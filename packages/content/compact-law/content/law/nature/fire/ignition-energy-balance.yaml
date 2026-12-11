@@ -1,0 +1,67 @@
+# Ignition is an energy balance — a law of nature, received from the code that
+# implements it (platform lib/fire/: CombustibleMixin.tryAutoignite/ignite;
+# TangibleMixin.getWetIgnitionPenaltyK and getIgnitionPointK; depositHeat;
+# Material.autoignitionTemperature and latentHeatOfVaporization). Census:
+# docs/slates/society/principle-census.md § Fire.
+title: Ignition Is an Energy Balance
+instrument: natural
+status: draft
+version: v0
+anchor: "autoignition temperature (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § 3. The combustion driver — ignition is a derivable energy balance (D3)
+departs:
+  - A body has one temperature; there is no surface heating ahead of its core.
+  - Held water raises the ignition point by a fixed amount; there is no boiling plateau while the water is driven off.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A thing ignites when its temperature reaches its ignition point:
+          its material's autoignition temperature plus the wetness penalty of
+          1.2.
+        enforcement: wall
+        deliberation: [TangibleMixin.getIgnitionPointK; tryAutoignite]
+      - id: "1.2"
+        text: >-
+          The penalty is ΔT_wet = w × (a / 100) × L_vap / c, in kelvin, where a
+          is the material's water absorption capacity in percent, c its
+          specific heat in J/(kg·K), L_vap = {fire.ignition.waterLatentHeatJPerKg}
+          J/kg, and w the water held: the surface saturation (0 to 1) plus,
+          for matter above the dried band, (m − {cure.band.driedAt}) / (1 −
+          {cure.band.driedAt}) capped at 1, m its moisture. The mass cancels,
+          so a soaked thing resists whatever its size.
+        enforcement: wall
+        cites: [ignition-energy-balance/S.1, ignition-energy-balance/S.2]
+        deliberation: [getWetIgnitionPenaltyK — the film plus held moisture]
+      - id: "1.3"
+        text: >-
+          Heat raises a thing's temperature by joules / (mass × specific
+          heat). A small flame cannot heat a large beam to its ignition point.
+        enforcement: wall
+        deliberation: [ThermalMixin.depositHeat — ΔT = J / thermalCapacity]
+      - id: "1.4"
+        text: >-
+          A deliberate light catches only if the wetness penalty is at most
+          {fire.ignition.maxManualDryingK} K; otherwise it is too wet to
+          catch.
+        enforcement: wall
+        parameter: { key: fire.ignition.maxManualDryingK, value: 150, range: [75, 300], setBy: the Prime Minister }
+        deliberation: [ignite — the light verb; FireLogic.tooWetToCatch]
+      - id: "1.5"
+        text: >-
+          A thing in a firing chamber catches at its dry ignition point, its
+          water having been driven off.
+        enforcement: wall
+        deliberation: [Burner.catchContents reads the dry point]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The latent heat of vaporization of water: {fire.ignition.waterLatentHeatJPerKg} J/kg.", parameter: { key: fire.ignition.waterLatentHeatJPerKg, value: 2260000 } }
+      - { id: S.2, text: "The dried band: moisture at or below {cure.band.driedAt}.", parameter: { key: cure.band.driedAt, value: 0.5, range: [0.3, 0.7], setBy: the Prime Minister } }

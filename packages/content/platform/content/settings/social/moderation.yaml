@@ -12,7 +12,7 @@ settings:
     value: /compact/constabulary
   # The conduct code, read by path.
   - key: moderation.conductPath
-    value: /platform/conduct/current
+    value: /compact/conduct/current
 
   # Holds and sentences (moderation-slate § 14a): no hold outlives the
   # backstop; the judge's act over `sentenceOver` is a sentence.

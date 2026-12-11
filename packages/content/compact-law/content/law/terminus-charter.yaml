@@ -1,0 +1,155 @@
+# The Terminus Charter — the act admitting Terminus to the commons. Received
+# law written by the founder (owner, 2026-12-09: "admission is legislative").
+#
+# ⭐ Admission is legislative. Deploying a pack's code and content is
+# executive work; a pack's claim to land it does not already hold, and any
+# power over that land, is law. The installer installs only the claims an act
+# of admission authorizes. Terminus came in as a content developer's work,
+# merged to master and installed with the `terminus` pack; this charter is
+# the act that admits it, received now and amendable by the legislature.
+#
+# ⭐ A Dillon's Rule charter (separation-of-powers slate § the statute book):
+# Terminus has only the powers expressly granted here; a power not granted
+# is not held. Code-first — the grants are what the code does; the city's
+# full commission form (Administrator, Treasurer, Watch, Works, Almonry,
+# terminus-city.md § 8) is charter prose not yet built and not granted.
+# In the fiction the realm charters the city; on the record, this charter is
+# the grant. The press may tell either honestly.
+title: The Terminus Charter
+instrument: charter
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/civics.md
+    - docs/slates/society/separation-of-powers-slate.md § the Terminus Charter
+    - 'owner, 2026-12-09 — admission is legislative; the pack''s claims and powers need an act'
+    - packages/content/terminus/pack.yaml (requires.title)
+articles:
+  - id: "0"
+    title: Institutions
+    provisions:
+      - id: "0.1"
+        text: >-
+          This charter admits Terminus. The group `terminus` holds title to
+          /world/terminus and to each extent beneath it that the terminus
+          pack claims, as the Schedule lists, and to nothing else by this act.
+        enforcement: wall
+        cites: [title-act/2.1]
+        deliberation: [terminus pack requires.title — 26 claims; requires.groups terminus]
+      - id: "0.2"
+        text: >-
+          Two governments are admitted: the Realm of Terminus, over the
+          locality at /world/terminus, and the City of Terminus, over the
+          locality at /world/terminus/city. One committee, the `terminus`
+          group, answers for both until the law divides it.
+        enforcement: wall
+        deliberation: [Government terminus-realm, terminus-city; Locality terminus, terminus-city; pack.yaml — "the realm committee and the city committee are one group until the Compact subdivides"]
+      - id: "0.3"
+        text: >-
+          Any member may read each government's description, departments,
+          seats and their holders, treasury, standards and register. Its
+          records are read as the act that creates each one provides.
+        enforcement: wall
+        cites: [interpretation-act/5.1]
+        deliberation: [government verb — public, read-only]
+  - id: "1"
+    title: Jurisdiction
+    provisions:
+      - id: "1.1"
+        text: >-
+          A government governs the places whose locality declares it, and the
+          places beneath them, most local first: a place under the city is
+          subject to the city and then the realm.
+        enforcement: wall
+        deliberation: [GovernmentApi.governmentChainAt — the coverage walk]
+      - id: "1.2"
+        text: >-
+          Only the holder of a locality's title may declare which government
+          it is under. A holder that repoints its locality leaves the
+          government; no government can hold a place that will not declare it.
+        enforcement: wall
+        cites: [access-act/2.1]
+        deliberation: [civics — consent-by-construction; federation is pointing, secession is repointing]
+      - id: "1.3"
+        text: >-
+          Aboard a ship, the law is first her port's, then her flag's. At sea
+          it is her flag's alone.
+        enforcement: wall
+        deliberation: [GovernmentApi.subjectTo — the ship first (harbors P16)]
+  - id: "2"
+    title: The powers granted
+    text: >-
+      Terminus holds these powers and no others.
+    provisions:
+      - id: "2.1"
+        text: >-
+          The City may keep the departments in the Schedule, and seats as
+          positions on their charts. A seat is filled as its department's
+          appointing authority fills it; a vacant seat's duties rest with that
+          authority.
+        enforcement: wall
+        cites: [offices-act/3]
+        deliberation: [Government.departments / seats; GovernmentApi.holdsSeat; owner, 2026-12-06 — a vacant seat's duties rest with its appointing authority]
+      - id: "2.2"
+        text: >-
+          The City keeps a treasury at the account in the Schedule. It spends
+          only what that account holds, by appropriation, and creates no money.
+          It receives its share of the polity's sales tax raised within it.
+        enforcement: wall
+        cites: [treasury-credit-act/1.2, conservation-of-money/1.2]
+        deliberation: [Government.treasury; BankingApi.appropriate]
+      - id: "2.3"
+        text: >-
+          The City may declare standard measures. A reading by its seated
+          gauger is the reading of record. A standard is never a prohibition:
+          a thing off the standard may still be sold and used.
+        enforcement: wall
+        deliberation: [Government.standards; the gauger seat; "the engine records and never forbids"]
+      - id: "2.4"
+        text: >-
+          The City may keep a register of ships. A ship entered there flies the
+          City's flag.
+        enforcement: wall
+        deliberation: [Government.shipRegister — ship.md]
+      - id: "2.5"
+        text: >-
+          A government enforces only by these means: its people acting within
+          the consent of those they act on; its title, as any holder's — who
+          may enter its land and be served there; moving money it holds;
+          keeping records; its standing in others' regard; and petitioning the
+          Compact about a member.
+        enforcement: wall
+        cites: [access-act/5.1]
+        deliberation: [civics — the six enforcement powers (staging-leftovers § 1.3); no legal machinery: no trials, arrest or sentencing]
+  - id: "3"
+    title: The duties
+    provisions:
+      - id: "3.1"
+        text: >-
+          The City lights the streets that declare its lighting service, each
+          night from sunset, in their order of seniority, paying for each
+          street-night from its treasury, as far as the treasury covers. A
+          street it cannot pay for stays dark.
+        enforcement: wall
+        deliberation: [Locality._publicLighting; AddressApi.settleStreetLighting — balance first, one appropriation leg]
+  - id: "4"
+    title: Not granted
+    text: >-
+      Named so that no one reads them in: the City may not zone, add to the
+      Conduct Code, bind land by covenant, levy a tax of its own, try, arrest
+      or sentence anyone, or govern any place that has not declared it. The
+      Realm holds identity and jurisdiction only. Each is the legislature's to
+      grant.
+    provisions: []
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The extents: /world/terminus and the 25 extents beneath it claimed by the terminus pack's requires.title, each with the land use the claim states." }
+      - { id: S.2, text: "The City's departments: the Registry (/world/terminus/city/registry/business), the municipal budget (/world/terminus/idea/budget), the Infirmary (/world/terminus/city/infirmary/business)." }
+      - { id: S.3, text: "The City's seats: Magistrate and Gauger (the Registry); Commissioner of Works and Keeper of the Works (the budget); Health Officer (the Infirmary)." }
+      - { id: S.4, text: "The City's treasury: the account of /world/terminus/idea/budget." }
+      - { id: S.5, text: "The City's standards: the cask, 25 L; the brick, 9 × 4.5 × 2.25 in." }

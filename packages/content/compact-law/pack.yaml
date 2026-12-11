@@ -1,0 +1,9 @@
+id: compact-law
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+root: /compact
+description: The Compact's own law — the law document kind, the constitution and the statutes (tiers A and C), received at the founding.
+# ⭐ No title claim, deliberately. Nothing writes /compact/law at runtime yet:
+# the pack installer is the only writer, which is exactly received law
+# (`process: founding`). An untitled path is DENIED to every other writer.
+# The writers branch policy (only LawApi.enact may write a law branch) arrives
+# with the legislature (legal-code-slate § Storage; branch-policy-slate).

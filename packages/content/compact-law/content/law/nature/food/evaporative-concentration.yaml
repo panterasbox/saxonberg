@@ -1,0 +1,58 @@
+# Evaporative concentration — a law of nature, received from the code that
+# implements it (platform lib/maturation/Maturing.ts: the evaporative mechanism,
+# reconcileEvaporativeWindow, BRINE_EQUILIBRIUM_RH_PCT; lib/material/Evaporation.ts).
+# Census: docs/slates/society/principle-census.md § Food, rot and decay.
+title: Evaporative Concentration
+instrument: natural
+status: draft
+version: v0
+anchor: "evaporation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/maturation.md § evaporative — the fourth mechanism (extraction W1)
+    - docs/subsystems/maturation.md § The second evaporative consumer — sap → syrup
+departs:
+  - Every evaporating solution is taken to sit in equilibrium with 75 percent humidity (saturated brine's figure), whatever it is and however concentrated.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          An evaporating batch loses water and grows smaller as it converts:
+          at converted fraction f its volume is V₀ × (1 − f × (1 − p)), where
+          V₀ is its starting volume and p its profile's product fraction.
+          Finished (f = 1), it is V₀ × p of the product material, and its
+          dissolved solids are conserved throughout.
+        enforcement: wall
+        deliberation: [reconcileEvaporativeWindow — startL × (1 − f·shrink); rescaleDissolvedSolids]
+      - id: "1.2"
+        text: >-
+          f rises by the profile's rate per game day × the evaporation factor
+          of the air it stands in, taken against an equilibrium humidity of
+          75 percent for every evaporative batch: ((75 − RH) / 75) × (1 +
+          wind / 5 m/s) × 2^((T − 293 K) / 10 K), T the warmer of the air and
+          the liquid, capped at 373 K. Air at or above 75 percent humidity
+          takes no water from it. At or below its profile's stall-below
+          temperature it does not advance.
+        enforcement: wall
+        cites: [equilibrium-moisture/1.2]
+        deliberation: [Evaporation.evaporationFactor(BRINE_EQUILIBRIUM_RH_PCT) — the only call; stallBelowK]
+      - id: "1.3"
+        text: >-
+          Rain puts water back through the batch's open mouth: each
+          millimeter on each square meter of aperture is a liter, and f falls
+          by the liters added over V₀ × (1 − p). The batch goes backward. That
+          is a setback, not spoilage.
+        enforcement: wall
+        deliberation: [reconcileEvaporativeWindow — rain through a derived aperture]
+      - id: "1.4"
+        text: >-
+          Heat above the profile's damage line lowers the batch's grade by the
+          rule of fermentation-arithmetic/1.6.
+        enforcement: wall
+        cites: [fermentation-arithmetic/1.6]
+        deliberation: [damageSat in reconcileEvaporativeWindow]

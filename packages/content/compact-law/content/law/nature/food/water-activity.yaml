@@ -1,0 +1,51 @@
+# Water activity — a law of nature, received from the code that implements it
+# (platform lib/material/Moisture.ts: MoistureMixin; Material.waterActivity;
+# the cure recipes in trade-cooking). Census:
+# docs/slates/society/principle-census.md § Food, rot and decay ("Water-activity
+# hurdle").
+title: Water Activity
+instrument: natural
+status: draft
+version: v0
+anchor: "hurdle technology (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/spoilage.md § The water state — what drying and curing actually change
+departs:
+  - A food's water is two numbers, how much remains and how much is bound by salt or sugar; there is no sorption isotherm.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          The water a microbe can use is a_w = a_w(material) · moisture ·
+          (1 − solute), each term 0 to 1, where moisture is the share of the
+          material's own water still in it and solute the share of what
+          remains bound by salt or sugar. A material that states no water
+          activity has {freshness.awDefault}.
+        enforcement: wall
+        parameter: { key: freshness.awDefault, value: 0.97, range: [0.9, 1], setBy: the Prime Minister }
+        deliberation: [MoistureMixin — a_w derives multiplicatively]
+      - id: "1.2"
+        text: >-
+          Drying and curing stack. A food at full moisture with no solute has
+          its material's own water activity.
+        enforcement: wall
+        deliberation: [the identity pinned by test]
+      - id: "1.3"
+        text: >-
+          Curing does not reverse: solute that went in stays in. Of two
+          treatments, the stronger on each axis holds.
+        enforcement: wall
+        deliberation: ["cure: { moisture?, solute? } applied as the stronger of each axis"]
+      - id: "1.4"
+        text: >-
+          Lower water activity slows or stops every population in the food,
+          pathogens included, and kills none of them.
+        enforcement: wall
+        cites: [microbial-spoilage/1.2, no-spontaneous-contamination/2.2]
+        deliberation: ["Contaminable reads the same a_w — curing preserves the contamination"]

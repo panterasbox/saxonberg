@@ -1,0 +1,175 @@
+# The Court Act — received law written by the founder, in force since the
+# code implemented it (MR !774: CourtLogic, Case, the advisory jury on the
+# Vote substrate), in class form. The court hears moderation cases only; the
+# fiction's courts, appeals, sealing (Doe) and reasoned votes are later
+# builds (courts-slate § What the court build shipped). Census: § C.
+title: The Court Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/slates/society/courts-slate.md
+    - docs/subsystems/court.md
+    - docs/slates/society/moderation-slate.md § 14a
+    - MR !774 (the court build)
+articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: 'The executive keeps the court''s record. Until the Clerk of the Courts
+        is seated, the record keeps itself: it serves each case, copies its evidence,
+        opens and closes the jury poll, enters each plea and verdict, lapses each
+        case whose hold has ended, and gives every notice, each on the record.'
+      enforcement: wall
+      cites:
+      - constitution/V.5
+      deliberation:
+      - court.md — the clerk is automatic
+    - id: '0.2'
+      text: A single member of the jury pool decides a case, and the first decision
+        binds.
+      enforcement: wall
+      deliberation:
+      - CourtLogic.decide — no panel or quorum; closedRefusal
+    - id: '0.3'
+      text: A verdict takes effect in the moderation record at once; the executive
+        applies it.
+      enforcement: wall
+      cites:
+      - moderation/1.3
+      deliberation:
+      - entryFor writes the court row
+    - id: '0.4'
+      text: Any member may read the docket and every case's act, rule, verdict, sentence and statement.
+        The accused is named only to the accused, the moderator who filed, and the jury pool,
+        until the accused contests. Private evidence is read only by the accused and the jury
+        pool. The poll's totals are hidden while it is open and public once it closes.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
+  - id: "1"
+    title: Definitions
+    provisions:
+      - id: "1.1"
+        text: >-
+          The jury pool is every member whose tenure is at least the jury
+          tenure in the Schedule.
+        cites: [constitution/I.2, constitution/V.3]
+        state: "uncodified — CompactApi.inJuryPool asks whether the person is the founder, not their tenure"
+        deliberation: [owner, 2026-12-06 — "it has nothing to do with being a founder, it has to do with tenure"; courts-slate § Who judges (the tenure threshold)]
+      - id: "1.2"
+        text: >-
+          A case is one question about one act: whether a hold should stand,
+          become the sentence proposed, or be lifted. The accused is the
+          account the act fell on, acting from any of its characters or from
+          the sign-in screen.
+        deliberation: [Case.ts; court.md § Who may]
+      - id: "1.3"
+        text: >-
+          The court hears moderation cases only.
+        enforcement: wall
+        deliberation: [Case.matter = 'moderation']
+  - id: "2"
+    title: Bringing a case
+    provisions:
+      - id: "2.1"
+        text: >-
+          A case may be brought on a hold of silence, emotes only, or a bar
+          against one person while the hold is in force: by the moderator who
+          takes it, proposing a sentence in the same act, or by the accused.
+          One case per act.
+        enforcement: wall
+        cites: [moderation/2.1, moderation/2.2, moderation/2.3]
+        deliberation: [CourtLogic.fileCase; isHold]
+      - id: "2.2"
+        text: >-
+          Where a moderator proposes barring an account or an address, the bar
+          takes effect only if the case is upheld or pleaded; until then the
+          hold binds the character.
+        enforcement: wall
+        deliberation: [actImpl proposal.level; D4]
+      - id: "2.3"
+        text: >-
+          The evidence is copied when the moderator brings the case, and never
+          after. A line delivered privately is shown only to the accused and
+          the jury pool. A case the accused brings carries no evidence.
+        enforcement: wall
+        deliberation: [fileCase evidence; G4]
+  - id: "3"
+    title: The accused
+    provisions:
+      - id: "3.1"
+        text: >-
+          Only the accused may plead or contest. A plea accepts the proposed
+          sentence without a hearing and closes the case.
+        enforcement: wall
+        judges: { criterion: the accused's own choice, appeal: none }
+      - id: "3.2"
+        text: >-
+          A contest requires a statement, may be made once, and makes the case
+          public under the accused's handle. Until then the public knows the
+          accused only as "a player"; a pleaded case never names them.
+        enforcement: wall
+        deliberation: [contestInTurn; G3, D23]
+  - id: "4"
+    title: Deciding
+    provisions:
+      - id: "4.1"
+        text: >-
+          Only the jury pool may decide a case: uphold it, making the proposal
+          (or the hold's own end) a sentence; lift it; or vary it to a stated
+          length, which becomes a sentence counted from when the act was
+          taken.
+        enforcement: wall
+        judges: { criterion: the Conduct Code, appeal: none }
+        deliberation: [CourtLogic.decide, entryFor]
+      - id: "4.2"
+        text: >-
+          Every verdict states its reasons on the record.
+        state: "uncodified — decide takes no reasons; reasoned votes are the next courts build"
+        cites: [constitution/V.4]
+      - id: "4.3"
+        text: >-
+          A verdict, a plea and a lapse are final. There is no appeal.
+        enforcement: wall
+      - id: "4.4"
+        text: >-
+          A case lapses if its hold ends before it is decided, at the hold's
+          own end.
+        enforcement: wall
+        deliberation: [lapseEnded; D6]
+      - id: "4.5"
+        text: >-
+          When a case is contested, the members are asked in a secret poll, one
+          ballot per account, its tallies hidden until it closes. The totals
+          are recorded beside the verdict as advice and never bind it.
+        enforcement: wall
+        cites: [votes-act]
+        deliberation: [contestCase → VoteApi.askFor; court.md § The clerk]
+  - id: "5"
+    title: Notice and the record
+    provisions:
+      - id: "5.1"
+        text: >-
+          The accused, the moderator who brought the case, and the jury pool
+          are each told once of every step that concerns them: at once if
+          signed in, otherwise at their next sign-in.
+        enforcement: wall
+      - id: "5.2"
+        text: >-
+          Every verdict is announced on the stream's overlay. The cases awaiting
+          decision are shown only on the overlay of a host in the jury pool.
+        enforcement: wall
+        deliberation: [Events.CourtVerdict; courtDay; P17, D25]
+  - id: S
+    title: Schedule
+    provisions:
+      - id: S.1
+        text: "The jury tenure: {court.juryTenure}."
+        parameter: { key: court.juryTenure, value: unset }
+        state: "uncodified — no such setting yet; tenure accrues only once the record survives the nightly wipe (data-and-backups-slate)"

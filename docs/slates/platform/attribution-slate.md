@@ -1222,3 +1222,19 @@ production heap walk, no per-object measurement.
 - [exertion.md](../../subsystems/exertion.md) +
   [encumbrance.md](../../subsystems/encumbrance.md) — *a limit is a read,
   not a figure*; the load/weight split § 3 borrows wholesale.
+
+## Contributing code and content — the owner's plan (2026-12-06)
+
+Raised while writing the Access Act's wizard duty (code authorship has holes: source writes record no author, and
+`git publish` credits whoever publishes). The owner:
+
+1. **Labor standing needs a contribution model**, and code and content have different needs. Today the founder does
+   all the work.
+2. **Now:** if anyone contributes, the founder grants them access in the GitLab repository, and the rest of the
+   permissions flow from there.
+3. **Soon, before anything else:** contributors **link their GitLab account to their game account**, so every
+   contribution to the main branch is credited to a member for sure.
+4. **Eventually:** a layer of our own over git that tracks contributors as members of the runtime, not as GitLab
+   accounts.
+
+Written into the Access Act 0.4 (uncodified until the link exists).

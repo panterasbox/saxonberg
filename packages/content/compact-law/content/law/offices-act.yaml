@@ -1,0 +1,139 @@
+# The Offices Act — received law written by the founder, in force since the
+# code implemented it (lib/governance/Office.ts OFFICE_APPARATUS,
+# OfficeRegistry, CompactLogic), framed by pen: each office is defined by what
+# it may write. Census: docs/compact/governance/legal-census.md § A.
+# ⚠ Owed to the code (owner, 2026-12-06): `speaker-producer-house` becomes the
+# Labor House (and the standing verb's "Make" its labor word); the Guild Master
+# and the Show Owner leave the office list — they head private bodies (the
+# Moderators' Guild; Bobalu Smallberries Productions) and become those bodies'
+# own heads. The Clerk of the Courts is a constitutional office not yet in
+# code.
+title: The Offices Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/governance.md
+    - front-page-sources D1–D11 (the Compact character)
+articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the roll of offices and their holders, and anyone
+        may read it.
+      enforcement: wall
+      deliberation:
+      - OfficeRegistry; office list
+    - id: '0.2'
+      text: Once the Constitution takes effect, the offices it creates are filled
+        and vacated as it provides, and every other office as the law provides.
+      cites:
+      - constitution/III.5
+      - constitution/IV.3
+      - constitution/IV.4
+      - constitution/V.5
+      state: uncodified — the law for filling the Schedule's offices after ratification
+        is not yet written
+    - id: '0.3'
+      text: The roll shows who holds each office now. It keeps no record of who held one before.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
+  - id: "1"
+    title: Definitions
+    provisions:
+      - id: "1"
+        text: >-
+          An office is a seat of the Compact held by one character, its holder.
+          The offices are those the Constitution creates — the Prime Minister,
+          the Speaker of each house, the Clerk of the Courts — and those in the
+          Schedule.
+        cites: [constitution/III.5, constitution/IV.3, constitution/V.5]
+  - id: "2"
+    title: Holding an office
+    provisions:
+      - id: "2"
+        text: >-
+          Only an account's Compact character may hold an office. A refusal to
+          seat another character never reveals which characters belong to the
+          account.
+        enforcement: wall
+        deliberation: [CompactLogic.assignOfficeImpl — office-needs-compact-character; D10a]
+      - id: "3"
+        text: >-
+          The founder holds the Prime Minister's seat. Before the Constitution
+          takes effect, the Prime Minister seats a member's Compact character in
+          every other office, and may vacate it. A vacant office's duties rest
+          with whoever appoints to it.
+        enforcement: wall
+        state: "uncodified — the code still seats by the founder's credential (requiresFoundingAuthority) and returns a vacated office to the founder; the archive build owes the general rule"
+        deliberation: ['owner, 2026-12-06 (data-and-backups-slate § 2) — "the founder is the PM, and that is the only rule that touches the founder"', OfficeRegistry.holderOf / vacate]
+      - id: "4"
+        text: >-
+          The founder, and so the Prime Minister, is known by a credential kept
+          outside the polity, in the server's configuration, and never shown.
+        enforcement: wall
+        deliberation: [OfficeRegistry.isFounder; legal census — a pen outside the polity]
+      - id: "5"
+        text: Anyone may read who holds each office.
+        enforcement: wall
+      - id: "6"
+        text: >-
+          No rule asks whether a person is the founder but the one that seats the
+          founder as Prime Minister. Authority goes
+          through offices.
+        enforcement: wall
+        state: "uncodified in one place — CompactApi.inJuryPool asks for the founder; the Court Act makes the jury pool a matter of tenure"
+        deliberation: [owner, 2026-12-02 — offices, not the founder (governance.md)]
+  - id: S
+    title: Schedule — the offices and their pens
+    text: >-
+      Note: the Constitution reserves to the legislature the levying of the
+      polity's taxes and the appropriation of its money (III.7). The pens of
+      the Governor and the Minister of Finance below describe the arrangement
+      before ratification; at ratification each becomes either a limit the
+      office may move within a range the law sets, or an act of the
+      legislature.
+    provisions:
+      - id: S.1
+        text: >-
+          The Prime Minister holds title to the platform's roots, and so is an
+          archwizard while seated; sets the operational settings; and may query
+          the whole realm.
+        enforcement: wall
+        deliberation: [platform pack.yaml (/compact/executive); AccessRegistry.holdsPrimeMinister; requiresPrimeMinister; CompactApi.readWorldAs]
+      - id: S.2
+        text: >-
+          The Speakers of the Labor House, the Capital House and the Consumer
+          House hold no pen yet.
+        deliberation: [the floor is not built]
+      - id: S.3
+        text: >-
+          The Governor of the Central Bank mints, within the Money Act, and sets
+          the reserve's limits.
+        enforcement: wall
+        deliberation: [reserve.yaml requiresGovernor; BankingLogic.overrideImpl]
+      - id: S.4
+        text: >-
+          The Minister of Finance appropriates from the treasury and sets the
+          fiscal limits: the sales tax and its local share, the corporations'
+          royalty, the consignment commission, the Arrival Note, and the
+          opening advance.
+        enforcement: wall
+        deliberation: [treasury.yaml requiresFinanceMinister; AppLogic.setSetting tiers]
+      - id: S.5
+        text: The Minister of Trade holds the trades' and the commons' extents.
+        enforcement: wall
+        deliberation: [/compact/trade (governance.md § Three more seats)]
+      - id: S.6
+        text: The Registrar of Corporations holds each corporation's committee.
+        enforcement: wall
+        deliberation: [corpo packs — the <key>-committee owner]
+      - id: S.7
+        text: The High Constable heads the Constabulary.
+        cites: [constabulary-charter/3]

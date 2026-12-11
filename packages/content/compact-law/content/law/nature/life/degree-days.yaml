@@ -1,0 +1,45 @@
+# The degree-day larval clock — a law of nature, received from the code that
+# implements it (trade-sericulture lib/LarvalClock, read by lib/Rearing and the
+# Silkworm). Census: docs/slates/society/principle-census.md § Life.
+title: The Degree-Day Larval Clock
+instrument: natural
+status: draft
+version: v0
+anchor: "growing degree-day (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/sericulture.md § The tray is the host, § One worm, three bodies
+departs:
+  - Development is linear above the base; there is no upper threshold.
+  - A worm taken off its tray does not age on its own.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A silkworm develops by degree-days: each game day adds the tray's
+          temperature above {sericulture.baseK} K, in kelvin, read off the
+          tray's own temperature through the day; below it adds nothing.
+        enforcement: wall
+        parameter: { key: sericulture.baseK, value: 283, range: [278, 288], setBy: the Prime Minister }
+        deliberation: [Rearing.advance — sericulture.baseK; the tray's thermal trajectory]
+      - id: "1.2"
+        text: >-
+          Eggs hatch at {sericulture.hatchDD} degree-days. The five ages end at
+          52, 97, 157, 232 and 352 degree-days after hatching, and the last
+          0.1 of each of the first four ages is a moult, in which the worm
+          sleeps and eats nothing.
+        enforcement: wall
+        parameter: { key: sericulture.hatchDD, value: 150, range: [75, 300], setBy: the Prime Minister }
+        deliberation: [LarvalClock — AGE_END_DD, MOULT_SHARE = 0.1; Rearing — sericulture.hatchDD]
+      - id: "1.3"
+        text: >-
+          Hunger slows the clock and never kills: a feeding worm gains the
+          warm degree-days × (0.5 + 0.5 × its feeding satisfaction), the
+          satisfaction running 0 to 1.
+        enforcement: wall
+        deliberation: [Rearing.advance — fullDD × (0.5 + 0.5 × sat); satisfaction weighted by leaf freshness]

@@ -1,0 +1,51 @@
+# Casting losses heat the caster — the first law through a working, received
+# from the code that implements it (MagicLogic.absorbWasteHeat, called at the
+# end of resolveCast and of every item discharge). Census:
+# docs/slates/society/principle-census.md § Magic — Casting losses heat the
+# caster.
+title: Casting Losses Heat the Caster
+instrument: natural
+status: draft
+version: v0
+anchor: "first law of thermodynamics (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § The price list (Where the losses go)
+departs:
+  - The waste is one fraction for every working, not set by the form delivered or the caster's skill.
+  - The waste is a share of what was committed, not of what was not delivered, so it does not close the energy balance (halloway-equivalence/2.1).
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Of the energy a working commits (k·C, halloway-equivalence/1.1), the
+          fraction {magic.wasteHeatFraction} becomes heat in the endpoint that
+          paid, at the end of every cast and every item discharge.
+        enforcement: wall
+        parameter: { key: magic.wasteHeatFraction, value: 0.1, range: [0.05, 0.2], setBy: the Prime Minister }
+        cites: [halloway-equivalence/2.1]
+        deliberation:
+          - "absorbWasteHeat — committed × magic.wasteHeatFraction"
+      - id: "1.2"
+        text: >-
+          A body that regulates its own temperature absorbs that heat as a
+          heat load. A charged item takes it into its own mass, and may catch
+          fire or crack by its materials.
+        enforcement: wall
+        deliberation:
+          - "absorbHeatLoad; depositHeat → tryAutoignite → reconcilePhase"
+        cites: [newton-cooling/1.1]
+      - id: "1.3"
+        text: >-
+          An endpoint that neither regulates its temperature nor holds a
+          charge takes no waste heat; nor does a charged item with no thermal
+          mass.
+        enforcement: wall
+        state: "the waste is then lost from the ledger — see issue #227"
+        deliberation:
+          - "absorbWasteHeat — the two early returns and the catch"

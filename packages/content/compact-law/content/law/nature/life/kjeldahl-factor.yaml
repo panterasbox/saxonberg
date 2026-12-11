@@ -1,0 +1,35 @@
+# The Kjeldahl factor — a law of nature, received from the code that
+# implements it (platform lib/husbandry/Soil PROTEIN_PER_NITROGEN; trade-farming
+# Field.cut, which exports the nitrogen a cut of hay carries). Census:
+# docs/slates/society/principle-census.md § Life.
+title: The Kjeldahl Factor
+instrument: natural
+status: draft
+version: v0
+anchor: "Kjeldahl method — nitrogen-to-protein factor (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/soil.md § Crude protein is nitrogen × 6.25
+departs:
+  - One factor, 6.25, for every feed; real factors differ a little by crop.
+  - Hay carries one fixed crude-protein figure, whatever field or season it came from.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Crude protein is nitrogen times 6.25.
+        enforcement: wall
+        deliberation: [lib/husbandry/Soil PROTEIN_PER_NITROGEN = 6.25]
+      - id: "1.2"
+        text: >-
+          A cut of hay carries its nitrogen off the field. Hay holds 120 g of
+          crude protein per kg; the field's nitrogen falls by 0.0004
+          percentage points per gram of nitrogen in the cut, that is the cut's
+          crude protein ÷ 6.25.
+        enforcement: wall
+        deliberation: ["trade-farming Field.cut — HAY_PROTEIN_MG_PER_KG = 120000 × NITROGEN_PER_PROTEIN × RESERVE_POINTS_PER_G_N = 0.0004"]

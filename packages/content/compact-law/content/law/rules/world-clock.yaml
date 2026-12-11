@@ -1,0 +1,65 @@
+# The world clock — one of the game's own rules, received from the code that
+# implements it (WorldClockApi / WorldClockRegistry, WorldClockState, the
+# snapshot backstop; the elapsed ≤ 0 guard in every reconcile-on-read host).
+# Census: docs/slates/society/principle-census.md § The game's own rules
+# (Nothing in the world advances the clock; World time runs at 12×; Backward
+# clock tolerated).
+title: The World Clock
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/time.md § Own-thing model, § Anchor math, § Why 12×, § Crash handling
+    - docs/subsystems/time.md § Nothing in the game can advance the clock
+    - docs/measurement.md § Tier A, A16; § The clock finding
+articles:
+  - id: "1"
+    title: One clock
+    provisions:
+      - id: "1.1"
+        text: >-
+          There is one world clock, and every place, circle and realm reads its
+          time from it.
+        enforcement: wall
+        deliberation: [WorldClockApi.getNow — the one arrow]
+      - id: "1.2"
+        text: >-
+          World time runs twelve times faster than real time while the server
+          is up: a day is two real hours, a season of 90 days 7.5 real days,
+          a year of 360 days 30 real days. A body's hunger and thirst run on
+          world time.
+        enforcement: wall
+        state: "a code constant (WorldClockApi.DEFAULT_SCALE) and clock state, not a setting"
+        deliberation: [time.md § Why 12× — held 2026-07-31; metabolic rates per game-minute]
+      - id: "1.3"
+        text: >-
+          World time does not pass while the server is down. After a clean
+          shutdown the clock resumes where it stopped; after a crash it resumes
+          from its last snapshot, taken every five real minutes.
+        enforcement: wall
+        deliberation: [WorldClockState; SNAPSHOT_INTERVAL_MS]
+  - id: "2"
+    title: Nothing in the world moves it
+    provisions:
+      - id: "2.1"
+        text: >-
+          Nothing done in the game moves the clock forward or back, by any
+          member, wizard, office or instrument. Only a test world may jump it.
+        enforcement: wall
+        deliberation: [WorldClockApi.advance is @TestOnly; the eval allowlist omits WorldClockApi; backend/TestHooks.advanceClock behind the test-mode route]
+  - id: "3"
+    title: When the clock runs back
+    provisions:
+      - id: "3.1"
+        text: >-
+          The clock can run backward, after a crash or a step in the server's
+          own clock. Whatever changes with time and finds less than no time has
+          passed since it last looked takes the new time as its own and changes
+          nothing. The worst a rewind does is lose a little change, never
+          corrupt a thing.
+        enforcement: norm
+        deliberation: ["the elapsed ≤ 0 guard in every *ClockStamp host and Vitals; convention only, lint:clock-guards designed and not shipped"]

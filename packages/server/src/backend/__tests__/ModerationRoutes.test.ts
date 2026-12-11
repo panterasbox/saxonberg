@@ -54,7 +54,7 @@ const RATE: SeatRate = { seat: "a constable", taken: 12, reversed: 3 };
 const PERSON = { subjectKey: "account:bea", playerId: "bea-1", handle: "Bea", statement: "I was quoting the bill" };
 
 const CODE: ConductCode = {
-  path: "/platform/conduct/current",
+  path: "/compact/conduct/current",
   title: "Saxonberg Conduct Code",
   version: "v0",
   status: "provisional",

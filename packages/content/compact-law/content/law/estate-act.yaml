@@ -1,0 +1,126 @@
+# The Estate Act — received law written by the founder, in force since the
+# code implemented it (PlayerLogic.estateStateOf / escheat / touchEstate,
+# BankingLogic.frozenReasonOf, EmploymentLogic vacate / bringCurrent,
+# ContractLogic recoverNote / reclaimUnclaimed). Class form, codified only.
+# Absence is measured in real days by design (a person away in life), from
+# the last sign-out. Census: § H. Constitution I.2 (the activity ground).
+title: The Estate Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/credit.md § The three estate states, § The escheat, § The reclaim
+    - docs/subsystems/parcel.md § Escheat walks the title tree
+    - docs/subsystems/employment.md § Hiring (D14)
+articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive reckons a member's absence whenever the member or their
+        estate is next touched; nothing runs on a schedule.
+      enforcement: wall
+      deliberation:
+      - PlayerLogic.estateStateOf / touchEstate
+    - id: '0.2'
+      text: The treasury holds what escheats and pays back what a returning member
+        is owed.
+      cites:
+      - money-act/1.2
+    - id: '0.3'
+      text: A returning member is told what passed while they were away and which
+        of their seats were vacated. No notice is given before.
+      enforcement: wall
+      deliberation:
+      - touchEstate returning scenes; no warning in code
+    - id: '0.4'
+      text: A member reads their own unclaimed sums; the treasury's total of them is read by the
+        Minister of Finance. The absence record and the beneficiary a member names are read by
+        no member.
+      enforcement: wall
+      state: 'a gap, not a design: a member cannot yet read back the beneficiary they named'
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
+  - id: "1"
+    title: Absence
+    provisions:
+      - id: "1.1"
+        text: >-
+          A member is active while signed in and for the dormancy period after
+          signing out; dormant once that period has passed; and escheated once
+          the escheat period has passed. A character the polity plays is never
+          absent.
+        enforcement: wall
+        judges: { criterion: days absent, appeal: none }
+        cites: [constitution/I.2]
+        deliberation: [PlayerLogic.estateStateOf]
+  - id: "2"
+    title: Dormancy
+    provisions:
+      - id: "2.1"
+        text: >-
+          A dormant member's accounts make no payments; payments to them still
+          land.
+        enforcement: wall
+        deliberation: [BankingLogic.frozenReasonOf — withdraw, transfer, draw, settle]
+      - id: "2.3"
+        text: >-
+          A house whose every keeper is dormant closes, unless a character the
+          polity plays holds a seat in it. A closed house sells nothing, runs no
+          shifts, and pays nothing.
+        enforcement: wall
+        deliberation: [Business.isClosed / setClosed; bringCurrent]
+      - id: "2.4"
+        text: >-
+          Signing in ends dormancy. What it did stays done.
+        enforcement: wall
+        deliberation: [credit.md — "a login lifts it — what dormancy did stays done"]
+  - id: "3"
+    title: Escheat
+    provisions:
+      - id: "3.1"
+        text: >-
+          When a member's estate escheats, in this order: the liens on it are
+          settled; the member's Arrival Note is recovered from the balance,
+          with no other recourse; each title passes to an active beneficiary
+          the member named, or else to the holder of its parent parcel, or else
+          to the treasury; leases end; a kept house's account passes with its
+          house; and the balance goes to the treasury as unclaimed property.
+          Goods never escheat.
+        enforcement: wall
+        judges: { criterion: days absent, appeal: none }
+        deliberation: [PlayerLogic.escheat; ContractLogic.recoverNote, writeUnclaimed; TREASURY_PATH]
+      - id: "3.2"
+        text: >-
+          A member may name a beneficiary.
+        enforcement: wall
+        deliberation: [wallet beneficiary]
+      - id: "3.3"
+        text: >-
+          A member who returns is paid every unclaimed sum held for them, and
+          the treasury may not refuse. Titles and seats that passed do not
+          return.
+        enforcement: wall
+        deliberation: [touchEstate(returning) → reclaimUnclaimed]
+  - id: "4"
+    title: Seats
+    provisions:
+      - id: "4.1"
+        text: >-
+          A position in an organization whose holder has been absent longer
+          than the vacancy period is vacated, and does not return to them, whether or not they are yet
+          dormant. Membership in a guild never
+          lapses through absence.
+        enforcement: wall
+        judges: { criterion: days absent, appeal: none }
+        deliberation: [EmploymentLogic.vacateImpl — membership seats skipped]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The dormancy period: {estate.dormantAfterDays} days.", parameter: { key: estate.dormantAfterDays, value: 30 } }
+      - { id: S.2, text: "The escheat period: {estate.escheatAfterDays} days.", parameter: { key: estate.escheatAfterDays, value: 180 } }
+      - { id: S.3, text: "The vacancy period: {employment.absenceVacatesAfterDays} days.", parameter: { key: employment.absenceVacatesAfterDays, value: 14 } }

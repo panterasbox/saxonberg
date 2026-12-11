@@ -1,0 +1,104 @@
+# No spontaneous contamination — a law of nature, received from the code that
+# implements it (platform lib/material/Contaminable.ts: ContaminableMixin; the
+# pathogen Condition rows under /platform/idea/Condition/pathogen/;
+# CraftVessel.wash; ButcherController; lint:pathogens). Census:
+# docs/slates/society/principle-census.md § Food, rot and decay.
+title: No Spontaneous Contamination
+instrument: natural
+status: draft
+version: v0
+anchor: "spontaneous generation (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/spoilage.md § The silent population
+departs:
+  - A load comes only from the four events in 1.2; there is no airborne, water-borne or animal-borne contamination.
+  - Only some kinds of thing can carry a load (1.4); a weapon or a general tool cannot.
+articles:
+  - id: "1"
+    title: Where a load comes from
+    provisions:
+      - id: "1.1"
+        text: >-
+          A pathogen is in a thing only when an event put it there. No food
+          becomes contaminated on its own, at any temperature, over any span.
+        enforcement: wall
+        deliberation: [ContaminableMixin — empty until loaded; no seeding path]
+      - id: "1.2"
+        text: >-
+          Four events put a load in a thing. (a) Butchering spills gut
+          flora — salmonella, perfringens, staph aureus — onto each cut, the
+          board and the blade at a severity of max(0.15, 1 − r), r the
+          butcher's competence rank over the expert's; the gut itself at 1.
+          No hand spills nothing. (b) A working puts staph aureus on its
+          food: {kitchen.surfaceInoculum} for each tool short of sanitised
+          (three quarters of it for a merely clean one), and
+          {kitchen.surfaceInoculum} × (1 − hand cleanliness) from a maker
+          whose hands are more than 0.05 dirty. (c) Milking with hands below
+          0.5 clean puts e. coli in the milk and the pail at (1 − hand
+          cleanliness) × 0.3. (d) Soiling a carrier with a dirt kind whose
+          row names pathogens puts each on it at that severity × the amount.
+        enforcement: wall
+        parameter: { key: kitchen.surfaceInoculum, value: 0.5, range: [0.25, 1], setBy: the Prime Minister }
+        deliberation: [Butcherable.spillGut — GUT_FLORA; CraftingLogic.kitInoculum; Producing.stampTheHand — MILKING_INOCULUM 0.3; Soilable.soil — a dirt row's contaminates]
+      - id: "1.3"
+        text: >-
+          A load passes onto what a dirty surface touches, onto the tools a
+          working used, through every pour by mass, and into the body that
+          eats it.
+        enforcement: wall
+        deliberation: [transferContaminationTo; both craft paths; both arms of eat]
+      - id: "1.4"
+        text: >-
+          Only these carry a load: provisions, craft vessels, kitchen tools,
+          corpses, bandages, and the things a trade pack gives the same
+          capability (a fish, a butcher block, a boning knife, a churn, a
+          setting pan, a surgical or suture kit).
+        enforcement: wall
+        deliberation: [the ContaminableMixin composers]
+  - id: "2"
+    title: Each organism its own
+    provisions:
+      - id: "2.1"
+        text: >-
+          No sense reports a pathogen: no reading, smell, taste, or sight.
+        enforcement: wall
+        deliberation: [Contaminable — the silent population]
+      - id: "2.2"
+        text: >-
+          Each organism grows and dies by its own temperature floor, ceiling,
+          Arrhenius steepness, and water-activity floor.
+        enforcement: wall
+        deliberation: [the pathogen Condition rows]
+      - id: "2.3"
+        text: >-
+          A spore-former keeps its survival fraction through any heat, and its
+          survivors grow again as the food cools past its germination ceiling.
+        enforcement: wall
+        deliberation: [survival fraction; germination ceiling]
+      - id: "2.4"
+        text: >-
+          An organism that infects grows in the eater once its dose is
+          reached. One that intoxicates has already made its toxin, and
+          killing it does not unmake that.
+        enforcement: wall
+        deliberation: ["reach: infect | intoxicate; lint:pathogens"]
+  - id: "3"
+    title: Vessels and washing
+    provisions:
+      - id: "3.1"
+        text: >-
+          A vessel carries a surface load apart from its contents. Filling a
+          contaminated vessel contaminates what goes in, at full strength.
+          Emptying a vessel does not clean it.
+        enforcement: wall
+        deliberation: [__tests__/VesselContamination.test.ts]
+      - id: "3.2"
+        text: >-
+          Washing clears a surface's load outright and never touches the
+          contents.
+        enforcement: wall
+        deliberation: [CraftVessel.wash; wash]
