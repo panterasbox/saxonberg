@@ -1,0 +1,47 @@
+# The suction head limit — a law of nature, received from the code that
+# implements it (platform lib/pump: PumpMechanism `pulls`, PumpingMixin;
+# BiomeApi.suctionHeadFor / columnHeightOf). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: The Suction Head Limit
+instrument: natural
+status: draft
+version: v0
+anchor: "Torricelli's experiment (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/pump.md § Two families, and the ceiling belongs to the mechanism"
+    - "docs/subsystems/pump.md § Nothing explains the number"
+departs:
+  - "The limit is the full column the air can hold up; vapor pressure and pipe losses are not subtracted."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A pump whose mechanism pulls can lift a fluid no higher than the air
+          where it stands will push it: h_max (m) = P_here / (ρ_fluid·g), with
+          P_here the place's pressure (Pa), ρ_fluid the density of the fluid
+          standing at the source (water's, 1000 kg/m³, when unknown) and g the
+          place's gravity. Higher ground lifts less, a denser fluid lifts
+          less, and where the pressure is zero or below it lifts nothing — about
+          10.3 m of water at sea level.
+        enforcement: wall
+        deliberation: ["BiomeApi.suctionHeadFor(scope, fluidDensity?)"]
+        cites: [pressure-falls-with-elevation/1.1]
+      - id: "1.2"
+        text: >-
+          The limit belongs to the mechanism, never the machine. A pump that
+          pushes has no such limit, and a bucket carried up has no limit at any
+          depth.
+        enforcement: wall
+        deliberation: ["PumpMechanism.pulls — suction true, force false", "bail over any LiftSource"]
+      - id: "1.3"
+        text: >-
+          A pump asked to lift past its limit draws nothing, and says only how
+          deep the water stands. No reading names the cause.
+        enforcement: norm
+        deliberation: ["pump.md § Nothing explains the number — the suction limit is left to be discovered"]

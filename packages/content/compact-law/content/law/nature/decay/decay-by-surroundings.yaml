@@ -1,0 +1,141 @@
+# Decay by surroundings — a law of nature, received from the code that
+# implements it (platform lib/material/DecayMark.ts — the band table;
+# lib/material/Degradation.ts — DegradationMixin, decayOver;
+# lib/material/DecayEnvironment.ts — driverFor, warmthFor;
+# lib/material/Durable.ts — seedDecay, seedHistory, markWhole;
+# lib/material/Dyed.ts — sunBleachDose, bleach; lint:reconcile-chains).
+# Every constant here is a fixed constant in code, not a setting. Census:
+# docs/slates/society/principle-census.md § Food, rot and decay. Moved out of
+# nature/food/ 2026-12-06 (cold read round 5): it is about durable parts,
+# not food.
+title: Decay by Surroundings
+instrument: natural
+status: draft
+version: v0
+anchor: "biodeterioration (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/decay.md § The vocabulary, § What a material suffers, § Where it happened, § Authoring, § What it does
+    - docs/compact/governance/law-cold-reads.md § Round 5 (Food + fire)
+departs:
+  - A durable part's decay does not progress live. It is set once, when the thing is made, from its row or its history.
+  - Decay is four mechanisms in fixed bands, not a continuous measure.
+  - A stay is summarized by one mean temperature, wetness, oxygen, pH and salinity; nothing varies within it.
+articles:
+  - id: "1"
+    title: What decays
+    provisions:
+      - id: "1.1"
+        text: >-
+          A decay mark sits on one part of a durable thing, or on the whole of
+          a thing of one piece. There are four mechanisms. Each has bands,
+          mildest first, and a progress (a pure number) at which each band
+          begins: corrosion — bloom 0.1, flaking 0.3, pitted 0.6, eaten
+          through 1.0; rot — soft 0.15, punky 0.5, rotted through 1.0; mold —
+          spotted 0.2, furred 0.6; frost — crazed, spalled, crumbled, with no
+          progress (1.4).
+        enforcement: wall
+        deliberation: [DecayMark — BANDS, the closed vocabulary]
+      - id: "1.2"
+        text: >-
+          A material suffers only the mechanisms its row names, and a row
+          naming any other mark on it is refused. Iron does not rot.
+        enforcement: wall
+        deliberation: [DegradationMixin.marksFrom throws]
+      - id: "1.3"
+        text: >-
+          A durable part's decay marks are set when the thing is made —
+          written by its row (1.5) or derived once from its history (2.1) —
+          and nothing advances them after. Time alone moves no mark; use wears
+          condition, not marks. Decay that does run on a clock is other law:
+          spoilage (microbial-spoilage) and a dye's fade (3.4).
+        enforcement: wall
+        deliberation: [Assembled.history.test.ts — a game year changes no mark; decayOver is called at mint only; lint:reconcile-chains]
+      - id: "1.4"
+        text: >-
+          Frost has no driver. Only a row writes a frost mark.
+        enforcement: wall
+        deliberation: [DecayEnvironment.baseDriver — frost 0; DecayLadder — frost bands have no from]
+      - id: "1.5"
+        text: >-
+          Marks a row writes replace any its history derived, whichever is
+          read first.
+        enforcement: wall
+        deliberation: [Durable.markWhole replaces; decayFromHistory skips a marked whole]
+  - id: "2"
+    title: Where it happened
+    provisions:
+      - id: "2.1"
+        text: >-
+          A history is an ordered list of stays, each a named surroundings and
+          a span in game years. For each mechanism its material rates, a
+          part's progress = Σ perYear × driver × years over the stays, by the
+          part's own material, where perYear is that material's rate at a
+          driver of 1. The mark is the last band whose start the progress
+          reaches; below the first, no mark.
+        enforcement: wall
+        deliberation: [Degradation.decayOver; DecayLadder.bandAt]
+      - id: "2.2"
+        text: >-
+          The drivers, before warmth: corrosion = wetness × oxygen × (1 +
+          3·salt); rot = oxygen × wetness × (1 − acid) × (1 − 0.7·salt), and
+          0 where wetness is below 0.2; mold = oxygen × wetness where 0.2 ≤
+          wetness < 0.9, else 0. Wetness and oxygen run 0 to 1; acid =
+          clamp((7 − pH) / 4, 0, 1); salt = min(salinity / 35 ‰, 1).
+        enforcement: wall
+        deliberation: [DecayEnvironment.driverFor, acidTerm, saltTerm; ROT_WETNESS_FLOOR, MOLD_WETNESS]
+      - id: "2.3"
+        text: >-
+          Each driver is multiplied by 2^((T − 10 °C) / 10 °C), T the stay's
+          mean temperature: 1 at the reference of 10 °C, doubling for every
+          10 °C warmer. At or below 0 °C rot and mold are 0; corrosion only
+          slows.
+        enforcement: wall
+        deliberation: [DecayEnvironment.warmthFor — REFERENCE_C 10, Q10 2]
+      - id: "2.4"
+        text: >-
+          A thing whose last stay had a wetness of 0.2 or more is made wet to
+          that wetness, and dries from there.
+        enforcement: wall
+        deliberation: [Durable.seedHistory — WET_FROM_HISTORY 0.2]
+  - id: "3"
+    title: What decay does
+    provisions:
+      - id: "3.1"
+        text: >-
+          A mark caps its part's condition, on a 0 to 1 scale: bloom 0.9,
+          flaking 0.6, pitted 0.35, eaten through 0; soft 0.5, punky 0.15,
+          rotted through 0; spotted 0.95, furred 0.8; crazed 0.7, spalled
+          0.35, crumbled 0. Under several marks the lowest cap holds. A cap of
+          0 is the part's failure: eaten through, rotted through and crumbled
+          fail it; mold never does.
+        enforcement: wall
+        deliberation: [DecayMark ceiling, failure; Durable.markWhole; Assembled lineCeiling]
+      - id: "3.2"
+        text: >-
+          Corrosion takes metal: flaking 3 percent of the part's mass, pitted
+          15, eaten through 50; bloom none. Under several marks the shares
+          add. Clearing the corrosion does not give the metal back; only new
+          metal does.
+        enforcement: wall
+        deliberation: [DecayMark lostShare; Durable.getLostMass; lostKg]
+      - id: "3.3"
+        text: >-
+          Repair mends a part only up to its marks' cap. Brushing clears mold;
+          a wire brush clears bloom and flaking and scours pitting, leaving
+          the pits and their cap. Rot and frost are cured only by fitting a
+          new part.
+        enforcement: wall
+        deliberation: [CraftingLogic mendOnePiece; BrushableMixin; DecayMark clearedBy, scourable]
+      - id: "3.4"
+        text: >-
+          Fade is not a mark and has no cap: it is the dye's, and only a dyed
+          thing takes it. A row's fade multiplies each dye's strength by
+          (1 − dose), with dose 0.5 for faded and 0.9 for bleached. A history
+          bleaches by the sun law: daylight hours h = Σ sky × years × 360 ×
+          12, n = 0.012 × h, dose = 0.5·n for n ≤ 1 and 1 − 0.5^n above.
+        enforcement: wall
+        deliberation: [Durable.seedDecay takes fade out; DecayMark fade dose; Dyed.sunBleachDose — SUN_DOSE_PER_HOUR 0.012, SUN_BLEACH_SHARE 0.5; Durable DAYS_PER_YEAR 360]

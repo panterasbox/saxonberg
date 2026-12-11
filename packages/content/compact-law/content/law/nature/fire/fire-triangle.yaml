@@ -1,0 +1,80 @@
+# The fire triangle — a law of nature, received from the code that implements
+# it (platform lib/fire/: CombustibleMixin, BurnerMixin, FireApi/FireLogic —
+# FireLogic.mediumBurns, igniteImpl, tryAutoigniteImpl, the light/douse verbs).
+# Folds the census lines "Fire triangle" and "A flame needs air" — the air
+# gate is the triangle's oxygen leg. Census:
+# docs/slates/society/principle-census.md § Fire.
+title: The Fire Triangle
+instrument: natural
+status: draft
+version: v0
+anchor: "fire triangle (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § 3. The combustion driver
+    - docs/subsystems/fire.md § A flame needs air — one gate, two arms
+departs:
+  - A material whose row states no autoignition temperature or heat of combustion never burns.
+  - Whether a chamber's air is enough to flame is one completeness threshold.
+  - A burning object's fuel is a percentage that falls at one rate, whatever its size or material.
+  - A burning object unread for more than 4 game hours burns nothing for that gap.
+articles:
+  - id: "1"
+    title: Fuel, heat, and air
+    provisions:
+      - id: "1.1"
+        text: >-
+          A fire needs fuel, heat, and air. An object can burn only if its
+          material's row states an autoignition temperature above 0 K; a
+          burner burns only fuel whose material's row states a heat of
+          combustion. Class never decides it.
+        enforcement: wall
+        deliberation: [Material.heatOfCombustion; getAutoignitionTemperatureK; Burner fuel bed]
+      - id: "1.2"
+        text: >-
+          A fire goes out when it loses any leg: water puts it out and wets
+          the fuel to saturation {wetness.immersionSaturation}, raising its
+          ignition point (ignition-energy-balance/1.2); smothering takes its
+          air (combustion-completeness/2.4); and a fire with no fuel left
+          burns down to embers.
+        enforcement: wall
+        cites: [ignition-energy-balance/1.2, combustion-completeness/2.4, wetness/1.6]
+        deliberation: [the three extinguishers; douseImpl]
+      - id: "1.3"
+        text: >-
+          A burning object's fuel falls by {fire.burnRatePerMin} percentage
+          points per game minute, worked out whenever it is read; a gap of
+          more than 4 game hours since the last read burns nothing. When the
+          fuel is gone the object cools from its flame temperature, its
+          material becomes its char or ash material, and a structural object
+          is destroyed.
+        enforcement: wall
+        parameter: { key: fire.burnRatePerMin, value: 0.5, range: [0.25, 1], setBy: the Prime Minister }
+        deliberation: [CombustibleMixin.reconcileBurning — MAX_REASONABLE_GAP_SEC 4 h; burnOut; charMaterialPath; hasBurnedThrough]
+  - id: "2"
+    title: A flame needs air
+    provisions:
+      - id: "2.1"
+        text: >-
+          Nothing catches, by a struck light or by heat, where no flame can
+          burn. Nothing burns immersed in a medium that does not support
+          combustion, such as water.
+        enforcement: wall
+        deliberation: [FireLogic.mediumBurns — called from igniteImpl and tryAutoigniteImpl]
+      - id: "2.2"
+        text: >-
+          A thing shut in a burner's chamber can catch only while the burner's
+          completeness is at least {fire.air.flamingCompleteness}.
+        enforcement: wall
+        parameter: { key: fire.air.flamingCompleteness, value: 0.6, range: [0.4, 0.8], setBy: the Prime Minister }
+        cites: [combustion-completeness/1.2]
+        deliberation: [fire.air.flamingCompleteness]
+      - id: "2.3"
+        text: >-
+          Below that, a material whose change is pyrolysis chars instead of
+          burning.
+        enforcement: wall
+        deliberation: [requiresStarvedAir; the clamp and the retort]

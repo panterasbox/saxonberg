@@ -96,6 +96,56 @@ content that applies it.
 **Every law is a node; the tree shows the ones content depends on** **[LEAN]**. A parking ordinance
 is a law nobody climbs. The frontier is visible without anyone curating it.
 
+## 2a. ⭐⭐⭐ One record: a law is a law **[DECIDED — the owner, 2026-12-06; supersedes the 2026-12-05 two-record ruling below]**
+
+The owner: *"I thought the whole point was that laws are laws regardless of whether they're natural or
+statutory … anything can be a law because it's all just 1s and 0s."* And: *"the compact does own the laws of
+nature. they own all of it. if they say up is down then up is down … laws are [not] always inspired by the
+same thing. some of these will have wikipedia articles and some won't and that's just fine."*
+
+- ⭐⭐⭐ **A law of nature is Compact law**, in the same `law` kind as any statute: `instrument: natural`,
+  received from the code that implements it, at `/compact/law/nature/<key>` (the game's own rules at
+  `/compact/law/rules/<key>`). The polity may amend it; an amendment is work for the executive, which must
+  change the code to match. There is no `Principle` class and no `lint:data-ideas` rise.
+- **Every law may carry an `anchor`** (its real-world counterpart — a Wikidata entry, a real statute) and
+  **`departs`** (where our world differs from the real one, simplifications included). Neither is required.
+- **The tiers collapse.** "Tier B — whoever ships the code" was a fact about *who implements*, not *who
+  decides*: the polity decides everything; the shipper implements. The table in § 5 reads that way now.
+- **The tech tree is the citation graph** of every law, natural and statutory alike. Curricula are laid over
+  it; the decorators take law keys.
+- First row: `/compact/law/nature/newton-cooling` (drafted 2026-12-06). The census of the rest:
+  [principle-census.md](./principle-census.md).
+
+### (Superseded) Two records: the `Principle` and the Compact's law — the owner, 2026-12-05
+
+The owner: *"the tech tree itself we want represented by some other record not controlled by the
+compact but external, the way biomes or materials or disciplines work now … the point is it's managed
+externally to the legal framework or any specific curriculum."*
+
+- ⭐⭐ **A node is a `Principle`** — its own record, shipped by whichever pack owns the code it
+  describes, under that pack's root (`/platform/idea/Principle/newton-cooling`,
+  `/system/arcana/idea/Principle/mana-price`), found by path infix the way materials are, never by an
+  allowlist. The Compact does not control it and no curriculum does: **statutes and covenants cite
+  it, courses are laid over it, and the decorators take its keys** (`@law(Principles.NewtonCooling)`).
+- **It sorts by tier.** Tier B — physics, chemistry, the arcane laws, the game's own rules
+  (conservation of money, the uncertainty doctrine), the substrates — is `Principle` rows, because
+  whoever ships the code changes it. Tiers A and C are the Compact's own law, documents at
+  `/compact/law/<leaf>` in the `compact-law` pack (shipped 2026-12-05: the `law` kind and the
+  constitution's Preamble and Article I). The measurement articles A1–A16 are tier A, so they go to
+  the constitution's entrenched schedule, not to `Principle`.
+- ⭐ **An `Idea`, by limb 3** of document-store.md § *Idea or document*: nothing acts on a node and it
+  has no state, but the tree exists to be **reached through** — to the authors credentialed in a node,
+  the content that runs on it, the statutes citing it, its prerequisites — the same reach that keeps
+  `Discipline` an Idea. A pure-data leaf Idea read by a catalogue, like `Discipline`; a new data-only
+  Idea class fails `lint:data-ideas`, and **the owner approved the ceiling rise** (13 → 14) on limb 3.
+- **What a row carries:** `key` (the durable join, never the path) · `field` (natural · rules ·
+  civics) · `wikidata` (the real-world anchor, `''` for laws of our own — the reality-seeded pattern
+  of `iscedf`, `formula`, `binomial`) · `cites` (the edges, by key) · the rule face · `departs` ·
+  clauses, each with its tier and a stable id.
+- **What remains a build:** the class and its catalogue, with the decorators and the step that turns
+  the rows into typed ids — one small kernel-led build whose first consumers are the pilot rows
+  (Newton cooling, Beer–Lambert, conservation of money).
+
 ## 3. ⭐⭐⭐ The shape: shallow and wide, with epoch as a color **[DECIDED in shape]**
 
 ```
@@ -260,6 +310,9 @@ decorator palette be used to also plug into governance or academia, or even the 
 methods), `@Shadowing`, `@TestOnly`, `@RequiresActive`, `@Final`, `@Unshadowable` all wrap, gate or
 replace. The only descriptive metadata is `static fieldMeta` (`authorable: true`), a plain table.
 This palette is a **new kind**, and must look different.
+
+> ⭐ **In the constitution (2026-12-06), IV.1:** *"Code that enforces the law cites the
+> provision that authorizes it, and the citation is public."* The palette is how the code meets it.
 
 ### Inert by construction
 
@@ -529,10 +582,10 @@ content for Tier C); the university teaches — which is all it does (the standi
 
 1. Who writes a Tier C statute's course — us, the polity's own faculty, or the bill's sponsor
    alongside the bill.
-2. Where the platform's received law lives — the root extent above every realm, with each realm's
-   received law under it **[LEAN]**.
-3. Node grain — one law, or one technology. **[LEAN: laws as nodes, technologies as derived
-   clusters]**
+2. ~~Where the platform's received law lives~~ — **RESOLVED § 2a (2026-12-05):** tier B is
+   `Principle` rows under each owning pack's root; the Compact's law (A and C) at `/compact/law/`.
+3. ~~Node grain~~ — **RESOLVED § 2a:** laws are nodes (`Principle`); technologies are derived
+   clusters.
 4. The social-technology line (§ 5).
 5. The course's remaining shape — assessment, the reader, credentials — over § 6a's units, with
    Wikipedia now and study.com later. ⚠ The repo is public: nothing internal to study.com goes in it.

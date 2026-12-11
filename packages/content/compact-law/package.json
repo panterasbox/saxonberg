@@ -1,0 +1,12 @@
+{
+  "name": "@saxonberg/content-compact-law",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Compact's own law — the law document kind, the constitution and the statutes, under /compact/law.",
+  "type": "module",
+  "dependencies": {
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  }
+}

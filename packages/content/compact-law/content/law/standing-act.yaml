@@ -1,0 +1,145 @@
+# The Standing Act — how the law measures influence (Constitution II.1:
+# "each as the law measures it"). Received law written by the founder, in
+# force since the code implemented it (InfluenceApi, ConsumerLogic,
+# ProducerLogic, RenownLogic, ParticipationLogic, ConvictionLogic,
+# StandingController). A function is stated as mathematics, never as code.
+# Capital standing has no code yet: the Capital Standing Act waits for it.
+# Census: § E.
+title: The Standing Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/influence.md
+    - docs/subsystems/participation.md
+    - docs/subsystems/renown.md
+articles:
+  - id: "0"
+    title: Institutions
+    provisions:
+      - id: "0.1"
+        text: >-
+          The executive measures each member's standing, every time it is read,
+          from three records: participation, written when a character gives a
+          command that names a verb, at most once a period; renown, written when
+          others react to a character; and labor, written to the author of the
+          place where a character gives such a command. Standing is never
+          stored and no one assigns it. No member reads these three records;
+          what they yield is read as 0.2 provides.
+        enforcement: wall
+        deliberation: [derive-on-read; participation_events, renown_events, authoring engagement]
+      - id: "0.2"
+        text: >-
+          A member reads their own standing. Others see it as the member sets,
+          under the Record Act.
+        enforcement: wall
+        cites: [record-act/2.1, interpretation-act/5.1]
+        deliberation: [standing verb; privacy.standing]
+  - id: "1"
+    title: The three kinds
+    provisions:
+      - id: "1.1"
+        text: >-
+          Consumer standing, acquired by playing, is a character's renown, never
+          below zero, multiplied by its participation: play = max(0, renown) ×
+          participation.
+        enforcement: wall
+        cites: [constitution/II.1]
+        deliberation: [ConsumerLogic.standingOf]
+      - id: "1.2"
+        text: >-
+          Participation counts one for each period in the Schedule in which the
+          character, played by a member at the keyboard, gave a command that
+          named a verb; an idle period counts nothing, a burst within one period
+          counts once, and a command a script or another body gave counts
+          nothing.
+        enforcement: wall
+        deliberation: [participation.bucketSeconds — anti-AFK, anti-spam]
+      - id: "1.3"
+        text: >-
+          Renown is esteem plus notoriety plus a small term for being heard,
+          times the quality weight: renown = (esteem + notoriety + v · ln(1 +
+          reception)) × q. Esteem is the sum of others' warm reactions, never
+          below zero; notoriety the sum of their cold ones, never above zero;
+          each decays on its own half-life. Notoriety can bring renown below
+          zero, and renown below zero counts as zero.
+        enforcement: wall
+        deliberation: [RenownLogic — reactions and reception; notoriety contributes nothing]
+      - id: "1.4"
+        text: >-
+          Labor standing, acquired by making, credits the author of a place each
+          time another member's character gives a command there: once for each
+          person, in each period in the Schedule. A member's own presence in
+          their own work counts nothing, and a home earns nothing.
+        enforcement: wall
+        cites: [constitution/II.1]
+        deliberation: ['ProducerLogic — once per author, actor and bucket']
+      - id: "1.5"
+        text: >-
+          Capital standing, acquired by funding, is bought, never earned. The
+          Capital Standing Act will say how it is bought and counted.
+        state: "uncodified — no stake ledger exists in code"
+        cites: [constitution/II.1]
+        deliberation: [StandingController — Fund not yet earnable; owner 2026-12-05 — capital is bought, at a fixed rate, in windows of the founder's choosing]
+  - id: "2"
+    title: Whose standing
+    provisions:
+      - id: "2.1"
+        text: >-
+          Labor and capital standing belong to the account, summed across its
+          characters, and show only on its Compact character. Consumer standing
+          belongs to each character. In a vote of the Compact, the consumer
+          standing that counts is that of the Compact character, which casts
+          the account's vote.
+        enforcement: wall
+        state: "uncodified in part — no vote uses standing yet, and the Compact-character rule for votes is owed (votes-act/2.1)"
+        deliberation: [InfluenceApi.standingForHost]
+      - id: "2.2"
+        text: >-
+          A character the polity plays earns no standing of any kind.
+        enforcement: wall
+        cites: [interpretation-act/1.4]
+        deliberation: [identity.md — players-only by arithmetic]
+  - id: "3"
+    title: Decay
+    provisions:
+      - id: "3.1"
+        text: >-
+          Participation and labor standing halve over the half-life in the
+          Schedule, in real time. Esteem and notoriety halve over theirs, in
+          game time.
+        enforcement: wall
+        deliberation: [participation.decayHalfLife; producer.decayHalfLife; renown.decayHalfLives]
+  - id: "4"
+    title: Showing standing
+    provisions:
+      - id: "4.1"
+        text: >-
+          Standing is shown only as a band from the Schedule, never as a
+          number.
+        enforcement: wall
+        cites: [record-act/1.2]
+        deliberation: [influence.bandThresholds]
+  - id: "5"
+    title: Conviction
+    provisions:
+      - id: "5.1"
+        text: >-
+          A position held by conviction carries the holder's whole standing,
+          weighted from nothing to full over the build period in the Schedule;
+          changing the position starts the weight again from nothing.
+        enforcement: wall
+        state: "codified, but no vote uses conviction yet"
+        deliberation: [ConvictionLogic — hold / flip / tally]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The participation period: {participation.bucketSeconds} seconds; the labor period: {producer.bucketSeconds} seconds.", parameter: { key: [participation.bucketSeconds, producer.bucketSeconds], value: [600, 600] } }
+      - { id: S.2, text: "Half-lives: participation {participation.decayHalfLife} s and labor {producer.decayHalfLife} s, real time; esteem and notoriety {renown.decayHalfLives}, game time.", parameter: { key: [participation.decayHalfLife, producer.decayHalfLife, renown.decayHalfLives], value: [1209600, 1209600, { esteem: 604800, notoriety: 2592000 }] } }
+      - { id: S.3, text: "The bands: dormant from 0, nascent from 1, familiar from 5, established from 20, pillar from 100.", parameter: { key: influence.bandThresholds, value: [[dormant, 0], [nascent, 1], [familiar, 5], [established, 20], [pillar, 100]] } }
+      - { id: S.4, text: "The conviction build period: {conviction.buildPeriodSeconds} seconds.", parameter: { key: conviction.buildPeriodSeconds, value: 604800 } }
+      - { id: S.5, text: "Renown: the being-heard weight v = {renown.receptionValence}; the quality weight q = {renown.qualityWeight}.", parameter: { key: [renown.receptionValence, renown.qualityWeight], value: [0.1, 1] } }
