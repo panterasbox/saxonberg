@@ -82,6 +82,23 @@ putting all that into one system does seem good."* Ruled into this build:
 One sentence for everyone: *a subject is a place to talk, kept at a path like any paper; whoever holds the path keeps
 the subject; posts are its record.*
 
+## ⭐ Standing at go-live — deliberate faucets only (the owner, 2026-12-10)
+
+- *"I dont want any standing being minted at all right now unless we're deliberate about how its being done all other
+  faucets need to get turned off before going live."* **Two faucets run at go-live, no others:** capital (the capital
+  faucet, build 0b, from the stream's support) and **the consumer grant** (below). Play-based consumer standing and
+  authored-place labor standing are **turned off** before go-live (this build).
+- ⭐ **The consumer grant** — *"an initial consumer grant for finishing char gen and entering the lounge for the first
+  time is a really good idea … it makes the consumer house a representative egalitarian projection of the entire
+  userbase … then they can do everything capital chamber can."* One equal grant **per account** (on its Compact
+  character), when its first character finishes char-gen and first enters the lounge. **No decay, for now** — *"I do
+  want to try to keep it egalitarian for all enfranchised players at least for a little while"*; dropping the inactive
+  off the rolls is a general roll model for every kind of standing, later (separation-of-powers-slate § 7q item 3),
+  not a consumer-only answer. So the Consumer House counts one person, one weight.
+- **Labor**: nothing now — *"that just leaves labor which we'll deal with when we get there"*; a baseline labor grant
+  means little once moderators earn labor standing.
+- **The houses differ by design** — *"that kind of asymmetry is the point"*.
+
 ## Goals
 
 - A member can draft, file, second and take a position on a bill, and see where every house stands on it.
@@ -110,6 +127,9 @@ the subject; posts are its record.*
 - **The floor's moderation deputies** → go-live build list, *Jurisdictions' moderation seats* (out of this round).
 - **The Labor and Consumer Speakers' elections** → the same mechanism, run when those houses have members (no code).
 - **Capital minting** → the capital faucet (build 0b); the floor only reads it.
+- **Decay and the rolls for every kind of standing** → a general roll model, later (§ 7q item 3).
+- **A consumer-standing framework through beats and tropes** → go-live § 14.3, when consumer opens beyond the grant.
+- **Any labor faucet** → when labor is designed.
 - **Turning off the nightly wipe** → data-and-backups-slate; while it runs, positions, accounts and seats are wiped
   nightly (the archive build's precedent).
 
