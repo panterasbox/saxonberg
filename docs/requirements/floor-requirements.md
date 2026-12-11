@@ -5,7 +5,7 @@ consumers:** the Capital House's members deliberating, and the first election �
 **Scope estimate:** about 9 waves · ~22 blocking-drive steps · platform pack (+ the law pack's Acts it cites) · the
 client's **Govern** screen · two shared mechanisms change: the vote substrate gains continuous, standing-weighted
 counting, and ⭐ **subjects move into the document tree at paths** (forums and chat ride them) — the plan censuses both.
-**Status:** ⚠ DRAFT for the owner — the open questions are at the end.
+**Status:** every question answered (2026-12-10); for the owner's read of the surface before `/plan`.
 
 The floor is the whole membership legislating continuously (constitution III.1, on !789): anyone drafts a bill, files
 it, a second puts it on the floor, every member holds a position whose weight grows the longer they hold it, each house
@@ -46,7 +46,7 @@ on the law pack (MR !789, unmerged).
 
 **Therefore what is genuinely new here is:** the bill and its lifecycle (draft → file → second → floor → passed →
 signed / enacted by silence / vetoed → overridden → enacted, or lapsed), the house rolls and quorums, the per-house
-count with Speaker certification (its deadline, the Clerk, certified-by-default, the founder as caretaker), the veto
+count certifying itself (the Speaker certifying early or holding it with a public reason), the veto
 window with the founder rule, the Capital House's room in the Speaker's namespace, the first election end to end
 (trigger, nominations, the founder's declaration, a capital-weighted ranked-choice vote, the count, certification,
 seating), and the owner's "what to watch" read.
@@ -145,9 +145,8 @@ rows, the Capital House's room, the interim election bylaws. **The law pack** (!
 law a bill amends. A private copy of the game that runs a Compact wants all of it; one that does not simply never
 files a bill. A second legislature (a city council) is a later question (§ 7l committees), not code here.
 
-⚠ **Depends on !789** for the `law` kind: a bill is a draft new version of a law document (or a new law), and enacting
-it makes that version in force. Recommendation: **!789 lands before this build's plan**; if it cannot, the plan carries
-the `law` kind itself.
+A bill is a draft new version of a law document (or a new law — the `law` kind, merged with the law pack), and enacting
+it makes that version in force.
 
 ## Collisions
 
@@ -238,7 +237,7 @@ You support bill 12. Your support grows the longer you hold it.
   Discussion: forum bill-12
 
 > chamber capital
-The Capital House — Speaker: vacant (the founder certifies as caretaker) · Clerk: none
+The Capital House — Speaker: vacant (counts certify themselves)
   Members: 14 · quorum 6 · present 9
   Room: /compact/legislature/capital (public)
   Waiting certification: bill 12 (carried at 14:02, deadline 16 Dec)
@@ -290,7 +289,7 @@ Speaker or Clerk · nominations are closed · not standing · the vote is not op
 
 **bill**, **the floor**, **a second**, **support / oppose / drop**, **the Capital House / the Labor House / the
 Consumer House**, **chamber**, **the roll**, **quorum**, **carried / not carried / no quorum**, **certify**, **the
-Clerk of the House**, **caretaker**, **signed / enacted by silence / vetoed / overridden / enacted / lapsed**, **the
+caretaker** (the founder running the first election), **hold**, **signed / enacted by silence / vetoed / overridden / enacted / lapsed**, **the
 room**, **the first election**, **the trigger**, **stand**, **declare**, **ballot**, **seated**.
 The **Producer House** is renamed the **Labor House** (the law's owed rename, decided), key `speaker-labor-house`.
 
@@ -410,15 +409,16 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    name, the other houses with no quorum.
 4. **staged.** Conviction built (time staged): the Capital House's count crosses; `chamber capital` shows it waiting
    certification with its deadline.
-5. **instant · player.** F certifies as caretaker; the record shows it; with the other houses at no quorum the bill is
-   not passed.
-6. **staged.** A second house reaches quorum and crosses (labor or consumer standing staged); F certifies it; the bill
-   is passed and goes to the PM with its window.
+5. **staged.** The certification window ends: the Capital House's count certifies itself, on the record; with the other
+   houses at no quorum the bill is not passed.
+6. **staged.** The Consumer House (every member holding the consumer grant) reaches quorum and crosses; it certifies
+   itself; the bill is passed and goes to the PM with its window.
 7. **instant · player.** F, who supported it, tries to veto: refused. A bill F never touched: F vetoes it with a
    reason; it stays on the floor needing three houses.
 8. **staged.** Silence: a passed bill's window closes with no act → enacted by silence; the law document's new version
    is in force; the crawl carries the line.
-9. **staged.** Certification deadline missed → the Clerk (none) → certified-by-default at the deadline, marked so.
+9. **instant · player.** The seated Speaker (after step 17's order, re-run here on a second bill) certifies a count
+   early, and holds another with a reason; the hold shows on `bill` and `chamber`; releasing it lets it certify.
 10. **staged.** Lapse: an unseconded bill lapses at its time; `bill` shows it under *recently*.
 11. **instant · player.** `bill amend`: a new version filed beside; positions on the old do not carry.
 12. **instant · player.** The Capital House's room: anyone reads it; it is public.
@@ -451,7 +451,7 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 - The owner can read the four watch numbers any time.
 - After a restart, all of it holds.
 
-## ⚠ Open questions for the owner
+## Questions the owner answered (2026-12-10)
 
 1. ~~The Capital House roll~~ — **decided** (the owner, 2026-12-10): *"everyone is in it, the question is can you
    participate if you have 0 standing"*. Everyone sits in all three houses (III.1); anyone drafts, files, discusses and
@@ -496,7 +496,8 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    everywhere a person reads it (the office, `standing`, `chamber`, the screen), and the seat's key becomes
    `speaker-labor-house` (seats are nightly-wiped: no migration).
 
-7. **!789 first** — this build depends on the `law` kind; land !789 before the plan?
+7. ~~!789 first~~ — **resolved**: the law pack (!789) merged as ee40859574; the `law` kind, the constitution and the
+   Acts with their subjects are on master.
 
 ## Cross-references
 
