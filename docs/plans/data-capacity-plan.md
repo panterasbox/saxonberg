@@ -4,50 +4,44 @@ Builds the bench (a bot crowd through the go-live venues, reported as KB per pla
 and the walls), the budget (the weekly check that files a soak issue), and the move (`archive restore … --into`, the
 first restore drill), with their runbooks. Executes
 [data-capacity-requirements](../requirements/data-capacity-requirements.md). **Kind:** infra. **Lead:** kernel tooling
-and operations. No pack changes, and no file under `packages/server/src/mud/` changes.
+and operations. One content row is added to the platform pack (the cluster's pen), and no file under
+`packages/server/src/mud/` changes. Revised 2026-12-10 for the owner's rulings on the product gaps.
 
 The live bench and the move are **post-merge live steps** with the owner present. This plan gives their runbooks; no
 code runs them on its own.
 
-## ⛔ Product gaps (P16) — for the owner, not decided here
+## Product gaps (P16) — RULED by the owner, 2026-12-10
 
-Each is something a person would perceive that the requirements' surface does not settle. G1 blocks live steps 1 and 3.
-None blocks the code waves or the blocking drive.
+Recorded in the requirements' *Surface decisions*. Each ruling and where the plan carries it:
 
-- **G1 — How the bot crowd signs in to the live world.** The wire harness signs in through `/auth/test-login`, which
-  is mounted only under `AUTH_MODE=test`, and the server **refuses to boot** with `AUTH_MODE=test` while
-  `NODE_ENV=production` (`packages/server/src/services/Server.ts:147`). The live box runs `NODE_ENV=production`
-  (`deploy/dev/saxonberg.service`). A guest (`/auth/guest`, always mounted) runs no command. So as shipped, thirty
-  bots cannot become ordinary players on the live box. The requirements rule the bench runs there and say players
-  see the bots. The ways through are all product or security calls: restart the live world in test mode for the
-  hour (an open auth bypass on a public host, behind `TEST_AUTH_TOKEN` at best); a new sign-in for bench bots; real
-  accounts; or a second world on the live box against the live cluster (bots nobody sees, and the venues' stock
-  untouched). The bench tool attaches to any world by URL, so the code does not change with the answer.
-- **G2 — The response-time wall.** *What this is* lists four walls: the pool, the ops cap, response time, storage.
-  The transcript prints three. No line and no threshold (which verb, which percentile, how slow) exists for
-  response time. The plan prints the response line as the transcript has it and computes no fourth wall.
-- **G3 — The crowd's pace.** Operations per player-second scale directly with how often a bot types. *Defaults and
-  settings* gives players, minutes and venues, and no pace. The plan keeps the pace as one number in the venues
-  fixture, seeded with the only figure the surface shows (the transcript's *3.0 a player-minute*). The slate's
-  estimate is a command every 5–10 seconds (6–12 a player-minute). The owner sets it before the live bench.
-- **G4 — How a run becomes the budget.** The report ends *budget unchanged*, and live step 3 says *the recorded
-  numbers become the budget*, but the sheet has no flag or act that sets it, and no closing line for the run that
-  is the budget. The plan ships a one-line pointer file changed by a commit (D4) and no new flag.
-- **G5 — The pool wall's inputs.** The transcript's line names three inputs (connections, ops a player-second, the
-  round-trip time). Those three alone give ~390 players for its own numbers, while waits are measured at 30. An
-  honest wall needs the crowd's measured burst (D3). May the line print a fourth input, and should the storage
-  wall say how much is already used?
-- **G6 — The *next lever* line.** One example is given (the database next to the box). The wording when a
-  different wall is lowest is not on the surface. The plan prints the slate's § 5 lever names verbatim.
-- **G7 — The new refusals of `restore --into`.** The target is not empty; the target cluster has no room; the
-  digests do not match after the restore. The plan names the cases (D5); their words are not on the surface.
-- **G8 — Play between the copy and the stop.** The move restores *last night's copy*, so whatever happened after
-  04:00 is not in the new database. The box tool has no "copy now" act (`rekey` is the only act that copies). The
-  runbook puts the window at the copy hour. Whether a copy act is wanted is a new surface item.
-- **G9 — The cluster as a pen.** `/ops` holds every pen outside the game. The Atlas account and the new cluster's
-  connection string are such pens, and no `/ops` document names them or their holder. Not in the requirements.
-- **G10 — The drill's cadence** (open in the requirements; not decided here). Nothing in this plan schedules,
-  reminds or checks a drill, so no code waits on the ruling.
+| gap | ruling | carried by |
+|---|---|---|
+| G1 bots cannot sign in to the live world | the live world is restarted **in test mode for the bench hour**; the refusal stays the default; the way through is narrow, needs the secret, is announced at boot, and is undone by the runbook | D9, W5, *The bench on the box* |
+| G2 the response wall | the player count at which `look`'s p95 passes 2 s | D3 |
+| G3 the pace | a command every 5–10 s, randomized | D2 |
+| G4 setting the budget | a commit to the one-line pointer file; no flag | D4 |
+| G5 the pool and storage lines | the pool line prints the measured burst; the storage line shows what is used | D3 |
+| G6 the *next lever* line | the slate's § 5 lever names, verbatim | D3 |
+| G7 the `--into` refusals | worded by the build, in the archive's style | D5 |
+| G8 play after the copy | a copy-now act, `archive copy`; the move copies after the world stops | D10, W4, *The move* |
+| G9 the cluster as a pen | an `/ops` pen for the Atlas account and the cluster's connection string, held by the owner | D11, W6 |
+| G10 the drill's cadence | monthly by the Archivist, plus after every re-key | D12: a docs line; no code |
+
+### New gaps the rulings opened — for the owner
+
+- **N1 — Who "the owner" is on the cluster's pen.** A pen's holder is whoever holds its title. A document under
+  `/ops` with no claim of its own is the executive's, which is the Prime Minister's seat, which the founder holds
+  today. That is what D11 builds. If the ruling means the founder **as a person**, the pen will read wrong the day
+  the seat changes hands (the Atlas account stays his), which is the pitfall archive.md already records for the
+  Prime Minister's own share. Naming a person as a pack's title holder is not something the plan verified the pack
+  manifest can do.
+- **N2 — The bench hour costs the live world four restarts in all** (in and out, for live step 1 and for live step
+  3), each a full boot (the cold boot was measured at 12–13 minutes). The runbook folds live step 3's first restart
+  into the move's own start, which saves one. The announcements must say *down for a restart*, not only *bots in
+  the bar*. No code turns on the answer.
+- **N3 — `archive copy` needs no share, so anyone at the box can run it.** That follows from the design (the box
+  seals to the public key; the server does the same every night), and a copy opens nothing. Said here because the
+  ruling added an act and did not say who may.
 
 **One finding about the requirements, not a gap.** They speak of *the `/ops` runbooks*. `/ops` is the document tree
 of pens (`packages/content/platform/content/ops/archive/*.yaml`, kind `pen`, private to the holding seat). The
@@ -92,6 +86,25 @@ Verified 2026-12-10, after the merge of `origin/master` into this branch (`7c49a
 - The 2026-12-05 trace was `packages/wire/tests/db-performance.wire.test.ts`: two `/stats` reads subtracted
   (`opsBetween`), `DBP_TRACE=1` for the caller table. No driver command monitoring exists, and none is needed.
 - `/stats` is public and unauthenticated. Nothing reports collection sizes.
+
+**Test mode, as the server reads it** (for D9)
+
+- `Server.ts:147`: `AUTH_MODE=test` mounts `TestAuthRoutes` and **throws at boot** under `NODE_ENV=production`.
+- `packages/server/src/services/auth/TestAuthRoutes.ts` mounts **twenty routes**, not one: `/auth/test-login`,
+  `test-return`, `test-clock`, `test-front`, `test-twitch`, `test-platform`, `test-weather`, `test-ship`,
+  `test-nourish`, `test-tire`, `test-stage`, `test-purge`, `test-datastore-fail`, `test-save-fail`, `test-save`,
+  `test-force-document`, `test-arrive`, `test-vote`, `test-ballots`, `test-hand`. `TEST_AUTH_TOKEN` is checked at
+  six sites (lines 58, 232, 270, 318, 337, 358) and **only when it is set**. `/auth/test-login` itself grants
+  `wizard`, `offices`, `committees`, `parcels`, `vacate` and more on request.
+- `TestHooks`' entry points refuse unless `AUTH_MODE === 'test'`. The `testharness` verb and `@TestOnly` statics
+  key on `SAXONBERG_TEST_WORLD`, which only the wire runner's boot sets. `PassportConfig` registers Google
+  whenever its credentials are present, whatever the mode, so real players still sign in under test mode.
+  `TwitchClient`, `KickClient` and `YoutubeClient` return the production client unless a staging one was
+  installed, and installing is a test route.
+- The session cookie is `secure` under `NODE_ENV=production` (`Server.ts:122`), so a bot must sign in over the
+  public HTTPS host, not `http://localhost:2010`.
+- In the game, `archive` already prints *Last drill: <when> · passed …* (`ArchiveLogic.ts:382`), and a failed
+  drill's words come from the `archive-drill-<failure>` reason rows.
 
 **The archive's box tool**
 
@@ -162,8 +175,11 @@ no `bench` package script.
 | `restore --into` in `scripts/archive.ts` | the move | ledger row 4, **generalize** `restore` with `drill`'s batch insert and digest check |
 | `tools/lib/soak-issue.sh` | `file_issue`, moved out of `tools/soak` | ledger row 6, **reuse** (a move, not a copy) |
 | the weekly entry in `tools/soak` | one scheduled run | ledger row 6 |
+| `archive copy` in `scripts/archive.ts` | a copy on demand | archive ledger: `rekey` already copies; the copy is **factored out of `rekey`**, not written twice |
+| the bench sign-in in `Server.ts` + `TestAuthRoutes.ts` | test mode in production, for an hour, sign-in only | *genuinely new*; searched `services/auth/`, `TestHooks.ts`: nothing mounts a subset of the test routes |
+| `content/ops/database/cluster.yaml` (platform pack) | the cluster's pen | **reuse** the `pen` kind and the `/ops` rule; a fourth row beside the archive's three |
 
-No mixin, Api, logic singleton, class under `src/mud`, hook, registry, document kind, collection, event or verb.
+No mixin, Api, logic singleton, class under `src/mud`, hook, registry, document kind, collection, event or game verb.
 
 **Per item, P10–P13** (P17: no event or broadcast is added).
 
@@ -175,6 +191,9 @@ No mixin, Api, logic singleton, class under `src/mud`, hook, registry, document 
 | `venues.json`, `tiers.json` | data files, not `Idea` rows; test tooling, outside the game's document store | n/a | none | `fixtures/` |
 | `restore --into` | n/a | the tool picks the insert path by the flag the operator typed, not by probing the target | not a new act: the same `restore`, one more option, as the surface shows | `scripts/archive.ts` |
 | `soak-issue.sh` | n/a | n/a | the same function, moved | `tools/lib/` |
+| `archive copy` | n/a | n/a | the name follows the tool's acts (`keygen`, `drill`, `restore`, `resplit`, `rekey`) and the log's own kind, `copy`; one word | `scripts/archive.ts` |
+| the bench sign-in | n/a | the server decides once, at boot, what it mounts; no route asks "is this production?" | not a second login route: the same `/auth/test-login`, mounted alone | `Server.ts`, where the refusal lives |
+| the cluster's pen | a document of the shipped `pen` kind | n/a | none | under `/ops`, whose sentence is *every pen outside the game* |
 
 ## The surface, by kind
 
@@ -191,6 +210,7 @@ No mixin, Api, logic singleton, class under `src/mud`, hook, registry, document 
   | `tools/bench --venues a,b,c --players N --minutes M` | `tools/bench` → `runner/bench.ts`; defaults 30, 60, `lounge,bar,market` |
   | `tools/bench --budget` | the same entry; 10 players, 10 minutes, the three venues, then compare and file |
   | `archive restore "<cause>" --shares <pm> <archivist> --into <new cluster>` | `scripts/archive.ts` `parse` + `restore` |
+  | `archive copy` | `scripts/archive.ts` `run` + `copyNow` (shared with `rekey`) |
   | `archive drill`, `archive log` | unchanged |
 
 - **Names:** *the bench*, *the budget*, *the walls*, *the move* as the requirements write them. ⚠ `ops/` (a repo
@@ -199,7 +219,8 @@ No mixin, Api, logic singleton, class under `src/mud`, hook, registry, document 
 - **Environment variables** (the tools' existing convention, not flags): `BENCH_DIR` (where reports go; default
   `<repo>/ops/bench`), `BENCH_WHERE` and `BENCH_TIER` and `BENCH_REGION` (the header's words; defaults
   `this worktree`, `M0`, `?`), `SOAK_BENCH_DAYS` (7), `SOAK_BENCH_LIMIT_PCT` (20: *the setting the soak lane
-  reads*), and the existing `WIRE_BOOT`, `WIRE_PORT`, `WIRE_SERVER_URL`, `SOAK_GLAB`.
+  reads*), `BENCH_LOGIN_UNTIL` (D9; the server's), and the existing `WIRE_BOOT`, `WIRE_PORT`, `WIRE_SERVER_URL`,
+  `TEST_AUTH_TOKEN`, `SOAK_GLAB`.
 
 ## A shared mechanism changed — census its consumers
 
@@ -207,6 +228,11 @@ No mixin, Api, logic singleton, class under `src/mud`, hook, registry, document 
   `packages/wire/tests/archive.dirty.wire.test.ts` (step on staged loss and restore),
   `archive.soak.dirty.wire.test.ts`, the *Total loss* runbook. Without `--into` its path and its output line are
   untouched; W4 re-runs the unit file and the archive drive's restore step.
+- **`rekey`'s immediate copy** becomes a call to the shared `copyNow`. Its readers: the unit file and the archive
+  drive's step 9 (`Made a copy under the new key…`). W4 keeps `rekey`'s output line byte for byte and re-runs both.
+- **The test-mode boot check** (`Server.ts`). Its readers: every wire and e2e world (not production, so the new
+  branch is never taken), and the three doc comments that state the three-gate rule (`TestHooks.ts`,
+  `TestAuthRoutes.ts`, `Server.ts`), which W5 rewrites to state the exception.
 - **`tools/soak`'s `file_issue`** moves to a sourced file. Its callers are the three sites in `tools/soak`. W3
   proves it with `tools/soak --dry-run` and one filed-then-closed canary issue through a stub `SOAK_GLAB`.
 - **`crowd.ts`** gains exports; `runCrowd` and its three test files are not edited. W1 runs `crowd.wire.test.ts`.
@@ -256,15 +282,17 @@ calls `bootOwnedWorld()` and `stopOwnedWorld()`; otherwise it attaches to `WIRE_
    them). Arrival in the lounge is every player's first reads.
 2. Assigns venues round-robin. A player types its venue's `way` (commands from the arrival point: `[]` for the
    lounge, `["go north"]` for the bar, the market's as W1 finds it).
-3. Until the minutes are up, each player types one act every `60 / pace` seconds, jittered from a seed
-   (seeded-not-drawn), cycling: `look`; `say <line>`; then what the venue affords, found by typing what a person
+3. Until the minutes are up, each player types one act, then waits 5–10 seconds, uniform, from a seeded
+   generator (seeded-not-drawn; the seed is in the record), cycling: `look`; `say <line>`; then what the venue affords, found by typing what a person
    would: `menu` and, if it lists, `order <first line>`; `buy <first offer>` where something is for sale;
    `shelf consign <what it bought>` where a shelf takes it. Every envelope's status is counted per venue and verb.
 4. Signs everyone out.
 
 A refused `way` step, or a venue where no act but `look` ever succeeds, throws a typed error naming the venue,
 the command and the refusal's reason (P3): a bench that measured people standing still is not reported.
-`packages/wire/fixtures/venues.json` holds `{ pace, venues: { <name>: { place, way } } }`; `--venues` names keys
+Before the second player arrives, the first types `look` five times alone: the solo baseline the response wall
+needs (D3). `packages/wire/fixtures/venues.json` holds `{ pace: { minS: 5, maxS: 10 }, venues: { <name>: { place,
+way } } }`; `--venues` names keys
 of it. Adding a venue is adding a line.
 
 **D3 — The walls, and where a report is recorded.**
@@ -274,8 +302,17 @@ With `P` players, `T` seconds from the first sign-in to the last act, `R` round 
 - **Pool wall:** `poolMax / (r · t · b)`, where `t` is the mean time a round trip holds a connection
   (`(Δops.ms − Δpool.waitMs) / Δops.n`) and `b` is the measured burst, the 95th percentile of sampled demand over
   its mean (1 when demand never rose). The *next lever* figure is the same formula at `t = 2 ms`.
-- **Storage wall:** `tier storage / g`, in player-hours.
-- **Next lever:** the lever of the lowest wall, by the slate's § 5 order (G6).
+  The line prints `b` (`burst ×7`).
+- **Response wall:** the player count at which `look`'s 95th percentile passes 2 s, by the line through two
+  measured points: the solo baseline `L1` (one player) and the crowd's `LP` (all `P` standing):
+  `1 + (2 − L1)·(P − 1) / (LP − L1)`. When `LP ≤ L1` the wall was not approached and the line reads `> P`; when
+  `L1 ≥ 2` it reads `1`.
+- **Storage wall:** `(tier storage − used) / g`, in player-hours, where `used` is the snapshot's total before
+  the run; the line prints `used`.
+- **Next lever:** the lever of the lowest wall, named with the slate's § 5 words verbatim: *put the database
+  next to the box* (the pool, while `t` is over 10 ms), *cache hot reads* (the ops cap, or the pool once the
+  database is near), *batch the writes that can wait*, *debounce the rest* (the response wall, by whether the top
+  `byOp` keys are reads or writes), *retention of ephemeral growth* (storage).
 `Walls` is a pure function of a `BenchRecord` and a tier table, so drive step 2 recomputes it and plants a cap.
 The report is `ops/bench/<YYYY-MM-DD>.md` in the repo (a second run that day is `-2`): the transcript's text in a
 code block, then the full `BenchRecord` in a fenced `json` block the tool reads back. It is a repo file, not a
@@ -284,7 +321,8 @@ while the soak lane, on another database, must read the budget; and a report in 
 diffable. On the box the operator carries the file into a docs MR (runbook).
 
 **D4 — The budget is a pointer, compared in ratios, filed through the lane's own function.**
-`ops/bench/budget` is one line: the report file that is the budget. Changing the budget is a commit (G4).
+`ops/bench/budget` is one line: the report file that is the budget. A commit to that file sets the budget;
+there is no flag (ruled). A report's last line reads `budget unchanged`, always: no run sets it.
 `tools/bench --budget` runs the weekly shape, loads the budget's `BenchRecord`, and compares `r` and `g`. A rise
 over `SOAK_BENCH_LIMIT_PCT` in either is exit 3. Top movers are the `byOp` keys ordered by the rise in operations
 **per command**, printed scaled to this run's commands. On exit 3 it calls `file_issue` (from
@@ -317,7 +355,9 @@ The surface shows `--into`, and the archive's rules decide the rest:
   `archive log` in the moved world shows both. No fact names the cluster: the log is public. No schema change.
 - A digest mismatch logs `restore` and a failed `drill`, prints the failure and exits 1; the runbook then drops
   the target database and never points the game at it.
-- Output is the transcript's three lines.
+- Output is the transcript's three lines. The refusals are worded in W4, in the archive's style (one plain
+  sentence, the remedy in it, as *"The world must be stopped first."*): the target is not empty; the target
+  cluster has no room; `--into` names no readable file.
 Swapping `MONGODB_URI` first was the alternative. It needs no code, but it would run the row-by-row path (two
 finds and an insert per row, for every row), prove no digest, and log only a restore.
 
@@ -325,6 +365,49 @@ finds and an insert per row, for every row), prove no digest, and log only a res
 copies* → *Runbooks*: *The bench on the box*, *The move*, *The budget*. `docs/testing.md` § *The soak lane* gains
 the weekly entry; `docs/subsystems/archive.md` gains `--into` in the box tool's table. The plan is retired at the
 sweep; the runbooks are not in it alone.
+
+**D9 — Test mode on the live world: one variable that opens the sign-in alone and closes itself.**
+The refusal of `AUTH_MODE=test` under `NODE_ENV=production` stays. It is lifted only when **all** of these hold
+at boot, and otherwise the server throws as today, saying which is missing:
+- `TEST_AUTH_TOKEN` is set and at least 32 characters;
+- `BENCH_LOGIN_UNTIL` is set to a time in the future and **no more than three hours ahead**.
+When lifted, in production:
+- **Only `/auth/test-login` is mounted.** None of the other nineteen test routes exists (several take no token
+  today, and `test-stage`, `test-purge` and `test-force-document` would be a hole in a live world).
+  `TestAuthRoutes.setup` gains a second entry, `setupSignInOnly`, and `Server` calls one or the other.
+- **The token is required** on every request to it (not "checked when set").
+- **It mints ordinary players only:** a request that asks for `wizard`, `offices`, `committees`, `parcels`,
+  `vacate`, `streamer`, `linked`, `accountAgeS`, `startLocation` or more than one character is answered 400.
+- **It closes itself:** after `BENCH_LOGIN_UNTIL` the route answers 404, whether or not anyone restarts.
+- **It is announced:** the boot log prints one loud line with the closing time, and repeats it when it closes.
+`SAXONBERG_TEST_WORLD` is not set, so no `testharness` verb and no `@TestOnly` static appears. Real players sign
+in with Google throughout. The two variables are written **into the box's `.env` by hand for the hour and never
+into SSM**, so the next deploy erases them even if everything else is forgotten. Bots sign in over the public
+HTTPS host (the secure cookie), with the token in `TEST_AUTH_TOKEN` in the tool's own environment, which the
+harness already sends.
+
+**D10 — `archive copy`: the nightly copy, on demand, from the box tool.**
+`pnpm -C packages/server archive copy`. It needs `ARCHIVE_RECIPIENT`, `ARCHIVE_DIR` and `ARCHIVE_OFFBOX_URL` and
+refuses without them; it refuses a public key that is not the log's newest re-key (the server's `key-mismatch`
+rule, as a refusal here because a person is watching). It reads everything (`ArchiveStore.readAll`), seals to the
+public key, lands on the box and off it, and logs a `copy` with the same facts as every other copy. It takes no
+share and opens nothing. It runs with the world up or stopped; the move runs it stopped, so the copy is complete.
+The body is `rekey`'s existing immediate copy, moved into one function both acts call. A failed landing is a
+logged `copy` with `outcome: 'failed'`, a line saying so, and exit 1. `restore` and `drill` open the newest copy
+on the box by default, which is now this one.
+
+**D11 — The cluster's pen.** `packages/content/platform/content/ops/database/cluster.yaml`, kind `pen` (shipped
+in-tree: any file under a directory named `ops`): *what* (the Atlas account, its project and the live cluster's
+connection string), *unlocks* (reading, changing and deleting the live database from outside the game; the
+tier and its bill), *kept* (the account's sign-in by the holder; the connection string in SSM and the box's
+config), *checks* (the archive's log: a copy every night and a drill each month). It claims no title of its own,
+so it is held through `/ops` by the Prime Minister's seat (N1). `OpsPaths` in `lib/paths.ts` lists the three
+archive pens by name for their readers; this pen has no code reader, so it gets no constant.
+
+**D12 — The drill's cadence is a docs line.** `docs/subsystems/archive.md` (*Who does what*, the Archivist's
+row) and the drill's runbook say *monthly, and after every re-key*. `archive` already shows the last drill's
+date to everyone. No reminder, no schedule and no "overdue" wording is built: each would be a new line a person
+reads, and none was ruled.
 
 **D7 — Regions are read in W0 and recorded in `docs/deployment.md`.** See W0.
 
@@ -340,7 +423,7 @@ questions are files, answered in the substrate table. `Walls` and `BudgetVerdict
 ## Convention conformance
 
 - `props:` / `cast:`, Locations, the namespace axes, module scope, the import boundary, verbs on objects: **not
-  touched** (no content, no `src/mud`).
+  touched** (no `src/mud`; the one content row is a `pen` document under `/ops`, shipped in-tree as its kind says).
 - **Module categories:** none new. `tools/bench` and `tools/lib/soak-issue.sh` are tools; `runner/bench.ts` is a
   runner script; the rest are additions to existing harness files and one server script. No exported free helper
   in `src/mud`.
@@ -408,45 +491,86 @@ before any crowd run and say when it ends.
   issue; an unplanted re-run exits 0. `tools/soak --dry-run` lists the weekly run as due when the stamp is old.
 - *Commit:* `feat(soak): the weekly bench budget`.
 
-**W4 — The move.** (D5)
-- `scripts/archive.ts`: `parse` takes `--into`; `restore` branches; the target connector joins `ToolContext`
-  beside `connect`. Unit tests in `scripts/__tests__/archive-tool.test.ts`: the three refusals, the world-up
-  refusal still first, both rows written to the target and none to the source, a mismatch logs a failed drill,
-  and the plain `restore` unchanged.
-- *Acceptance:* the unit file passes; the archive drive's restore step passes untouched.
-- *Commit:* `feat(archive): restore --into — the move is the drill`.
+**W4 — The copy and the move.** (D5, D10)
+- `scripts/archive.ts`: `copyNow` factored out of `rekey`; the `copy` act; `parse` takes `--into`; `restore`
+  branches; the target connector joins `ToolContext` beside `connect`. The header comment and `acts` list gain
+  `copy`.
+- Unit tests in `scripts/__tests__/archive-tool.test.ts`: `copy` lands and logs, refuses unconfigured and on a
+  key that is not the log's; `rekey`'s line unchanged; the three `--into` refusals; the world-up refusal still
+  first; both rows written to the target and none to the source; a mismatch logs a failed drill; the plain
+  `restore` unchanged.
+- *Acceptance:* the unit file passes; the archive drive's restore and re-key steps pass untouched.
+- *Commit:* `feat(archive): copy on demand; restore --into — the move is the drill`.
 
-**W5 — The drive and the runbooks.** (D6, D8)
-- `packages/wire/tests/data-capacity.dirty.wire.test.ts`, the six steps (below). The three runbooks in
-  `docs/deployment.md`; `docs/testing.md`; `docs/subsystems/archive.md`.
-- *Commit:* `test(data-capacity): the blocking drive; docs: the bench, the move and the budget runbooks`.
+**W5 — The bench sign-in.** (D9)
+- `Server.ts`: the boot check as D9 words it. `TestAuthRoutes.ts`: `setupSignInOnly` (token required, grants
+  refused, closes at the time). The three doc comments that state the three-gate rule now state the exception.
+- Unit tests beside `services/auth/`: production with test mode and nothing else throws; a short token throws; a
+  time more than three hours ahead or in the past throws; lifted, `/auth/test-login` answers and
+  `/auth/test-clock` and `/auth/test-stage` are 404; no token is 401; a `wizard: true` body is 400; after the
+  time the route is 404. Outside production every existing route is mounted exactly as before.
+- *Acceptance:* those tests; `pnpm wire` on one existing file still signs in (the ordinary path is untouched).
+- *Commit:* `feat(auth): the bench sign-in — test login alone, in production, for an hour`.
 
-**The runbooks' content (written into `docs/deployment.md` in W5).**
+**W6 — The drive, the pen and the runbooks.** (D6, D8, D11, D12)
+- `packages/wire/tests/data-capacity.dirty.wire.test.ts`, the seven steps (below).
+- `packages/content/platform/content/ops/database/cluster.yaml`. Check `ls /ops/database` lists it and a
+  non-holder's `cat` is refused (the archive drive's step 7 is the pattern); `lint:content-refs` and
+  `lint:document-kinds` pass.
+- The three runbooks in `docs/deployment.md`; `docs/testing.md` (the weekly entry); `docs/subsystems/archive.md`
+  (`copy`, `--into`, the cadence line); `docs/subsystems/access.md` § `/ops` and `document-store.md` (four pens,
+  not three).
+- *Commit:* `test(data-capacity): the blocking drive; the cluster's pen; the bench, move and budget runbooks`.
 
-*The bench on the box* (blocked on G1 for the sign-in):
-1. Ask the orchestrator for the box and pick the quiet hour before the wipe. Announce it.
-2. `cd /srv/saxonberg && set -a && . ./.env && set +a` (the storage read needs the database's address).
-3. `BENCH_WHERE="live box" BENCH_TIER=M0 BENCH_REGION=<W0's> WIRE_SERVER_URL=http://localhost:2010 tools/bench`.
-4. Read the report before the wipe. Carry `ops/bench/<date>.md` into a docs MR with the tier decision and its
-   numbers written under it.
-5. Note in the report whether the world stopped cleanly afterwards if it was stopped (the 30 s shutdown save).
+**The runbooks' content (written into `docs/deployment.md` in W6).**
 
-*The move* (both holders present; one announced window, at the copy hour):
-0. Confirm the two regions (W0). Read the newest copy's size and the box's free memory: the copy is opened whole
+*The bench on the box* (the owner's act; in the quiet hour before the wipe):
+1. Ask the orchestrator for the box. Announce the hour **and the two restarts**.
+2. On the box, make the secret and the closing time, and write them to the box's env file only:
+   ```bash
+   T=$(openssl rand -hex 32); U=$(date -u -d '+2 hours' +%Y-%m-%dT%H:%M:%SZ)
+   printf 'AUTH_MODE=test\nTEST_AUTH_TOKEN=%s\nBENCH_LOGIN_UNTIL=%s\n' "$T" "$U" | sudo tee -a /srv/saxonberg/.env >/dev/null
+   sudo systemctl restart saxonberg
+   journalctl -u saxonberg -n 50 | grep 'bench sign-in'      # the announcement, with the closing time
+   ```
+   Never put these three in SSM. Do not deploy during the hour: a deploy re-renders `.env` and closes the door.
+3. Load the env and run, over the public host:
+   ```bash
+   cd /srv/saxonberg && set -a && . ./.env && set +a
+   BENCH_WHERE="live box" BENCH_TIER=M0 BENCH_REGION=<W0's> WIRE_SERVER_URL=https://mud.panterasbox.com tools/bench
+   ```
+4. Read the report before the wipe.
+5. **Close it** (the last step, whatever happened above):
+   ```bash
+   sudo sed -i '/^AUTH_MODE=test$/d; /^TEST_AUTH_TOKEN=/d; /^BENCH_LOGIN_UNTIL=/d' /srv/saxonberg/.env
+   sudo systemctl restart saxonberg
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST https://mud.panterasbox.com/auth/test-login   # expect 404
+   journalctl -u saxonberg -n 80 | grep -c 'bench sign-in'                                         # expect 0 since this boot
+   grep -c 'AUTH_MODE\|TEST_AUTH_TOKEN\|BENCH_LOGIN_UNTIL' /srv/saxonberg/.env                     # expect 0
+   ```
+6. Note whether each stop was clean (the 30 s shutdown save). Carry `ops/bench/<date>.md` into a docs MR with the
+   tier decision and its numbers written under it.
+
+*The move* (the Prime Minister, with the Archivist's share brought to the box; one announced window):
+0. Confirm the two regions (W0). Read the newest copy's size and the box's free memory: a copy is opened whole
    in memory. If it does not fit, stop; do not improvise.
 1. Create the cluster on the tier the bench called for, in the box's region. A free cluster is one per Atlas
    project, so a second free cluster means a new project. Allow the box's address. Write its connection string,
    with the database name, to a file on the box (0600).
-2. After the 04:00 copy is on `archive log`: `sudo systemctl stop saxonberg`.
-3. `pnpm -C packages/server archive restore "<cause>" --shares pm.share archivist.share --into <file>`. All three
-   lines, digests matching. On a failure: drop the target database, start the world on the old one, stop here.
-4. Set `/saxonberg/dev/MONGODB_URI` (and the database name if it changed) in SSM, **deploy** so the box's `.env`
+2. Announce. `sudo systemctl stop saxonberg`.
+3. `pnpm -C packages/server archive copy`. The line says *on the box and off it*.
+4. `pnpm -C packages/server archive restore "<cause>" --shares pm.share archivist.share --into <file>`. All three
+   lines, digests matching: this is the drill. On a failure: drop the target database, start the world on the old
+   one, stop here.
+5. Set `/saxonberg/dev/MONGODB_URI` (and the database name if it changed) in SSM, **deploy** so the box's `.env`
    is rendered, and check the value **on the box**. Remove the file from step 1.
-5. `sudo systemctl start saxonberg`. `archive log` shows the restore and the drill. `look` in the lounge.
-6. Leave the old database untouched. Going back is pointing the two parameters back and deploying. Dropping it
-   is the owner's call, later.
+6. `sudo systemctl start saxonberg`. `archive log` shows the copy, the restore and the drill. `look` in the
+   lounge. (To run the confirm bench now, add the three lines of *The bench on the box* step 2 before this start,
+   and close as its step 5 says: one restart saved.)
+7. Leave the old database untouched. Going back is pointing the two parameters back and deploying. Dropping it
+   is the owner's call, later. Update the cluster's pen if what it says changed.
 
-*The budget:* run the confirm bench (`--players 10 --minutes 10`) on the moved database; commit its report and
+*The budget:* run the confirm bench (`--players 10 --minutes 10`, by *The bench on the box*) on the moved database; commit its report and
 `ops/bench/budget` naming it; the lane takes it from the next pass. Changing the budget later is the same commit.
 
 ## Reachability wiring
@@ -459,38 +583,45 @@ No game capability is added, so the five links reduce to: can each tool be reach
 | the budget | `tools/bench --budget`; `tools/soak`'s pass | `ops/bench/budget` → a report with its `json` block | at run | no budget: said, exit 0; an unreadable report: exit 2 |
 | the weekly run | `tools/soak --watch` (the lane's pane) | `.soak/bench.last` | each pass | no watcher means no run, as for every soak file; `--status` shows the stamp |
 | the move | `pnpm -C packages/server archive restore … --into` | a copy, two shares, the target file | at run | a refusal line and exit 1 |
+| the copy | `pnpm -C packages/server archive copy` | the public key, the box directory, the off-box address | at run | a refusal line, or a logged failed copy, and exit 1 |
+| the bench sign-in | `/auth/test-login`, production | the token and the closing time in the box's `.env` | at boot | the server throws naming what is missing; the route is 404 after the time |
+| the cluster's pen | `cat /ops/database/cluster` | the platform pack's row | at pack install | not listed by `ls /ops/database` |
 
 ## Acceptance-criteria coverage
 
 | criterion | waves | proved by |
 |---|---|---|
-| the three numbers and each wall from one report | W1, W2 | drive 1, 2 (the response-time wall: G2) |
-| the live database in the box's region on the report's tier, recorded | W0, W4, W5 | live steps 1 and 2 by the runbooks |
-| `archive log` shows the move as a restore and a drill; the world runs on it | W4, W5 | drive 5, 6; live step 2 |
+| the three numbers and each wall from one report | W1, W2 | drive 1, 2 |
+| the live database in the box's region on the report's tier, recorded | W0, W4, W5, W6 | live steps 1 and 2 by the runbooks |
+| `archive log` shows the move as a restore and a drill; the world runs on it | W4, W6 | drive 5, 6, 7; live step 2 |
 | a 20 % rise gets a soak issue within a week | W3 | drive 3, 4; the lane after merge |
-| repeatable from the runbooks alone | W5 | the runbooks; drive 5 follows *The move*'s steps 2–5 |
+| repeatable from the runbooks alone | W6 | the runbooks; drive 5–6 follow *The move*'s steps 2–6 |
 
-Unmapped: nothing in code. Live steps 1 and 3 wait on G1.
+Unmapped: nothing.
 
 ## Test and gate strategy
 
-**The blocking drive** (`data-capacity.dirty.wire.test.ts`; owned world; every step staged; about 25 minutes, of
+**The blocking drive** (`data-capacity.dirty.wire.test.ts`; owned world; every step staged; about 30 minutes, of
 which 19 are crowd time):
 
 | step | pace | what runs | the check, and how it is made to fail once (B2) |
 |---|---|---|---|
 | 1 | short | `runVenueCrowd` 10 × 10 through the three venues; the report written to a scratch `BENCH_DIR` | every number non-zero; each venue shows a successful `say`, the bar an `order`, the market a `buy`. Fail: a venue with a wrong way |
-| 2 | instant | `Walls` recomputed from the report's own numbers; again with a tier table whose cap is 10 | equal to the report's; the planted wall is `10 / r`. Fail: a cap the function ignores |
+| 2 | instant | `Walls` recomputed from the report's own numbers; again with a tier table whose cap is 10 | equal to the report's, the response and storage walls included; the planted wall is `10 / r`. Fail: a cap the function ignores |
 | 3 | short | a 10 × 3 run recorded as the scratch budget; a 10 × 3 run on the planted route | exit 3, the planted read named, the stub holds the issue's title. Fail: the limit set to 1000 |
 | 4 | short | a 10 × 3 run, unplanted | within 20 % of the scratch budget, exit 0 |
-| 5 | short | `testharness archive-night`; stop the world; **drop the worktree's own database**; `restore … --into` a file naming the same cluster and database; start | the three lines; `archive log` has both rows; `look` in the lounge. Fail: one row altered in the target before the read-back, in the unit test |
-| 6 | instant | restart | the character, the bar tab and the market consignment made in step 1 read back |
+| 5 | short | `archive keygen` in the fixture (as the archive drive does); stop the world; `archive copy` | the line; one more copy on the box and in the stand-in; with `ARCHIVE_RECIPIENT` unset, a refusal and no copy. Fail: the stand-in pre-filled so the landing is refused |
+| 6 | short | **drop the worktree's own database**; `restore … --into` a file naming the same cluster and database; start | the three lines; `archive log` has the copy, the restore and the drill; `look` in the lounge. Fail: one row altered in the target before the read-back, in the unit test |
+| 7 | instant | restart | the character, the bar tab and the market consignment made in step 1 read back |
 
-Step 5 uses the worktree's own database, emptied, as the "scratch cluster": this machine has no local Mongo, a
+The bench sign-in (D9) is proved by W5's unit tests, not the drive: a wire world is not a production boot, and
+making one would put a production-mode server on this box's dev cluster.
+
+Step 6 uses the worktree's own database, emptied, as the "scratch cluster": this machine has no local Mongo, a
 second database would break *one worktree, one database* and the wire runner refuses one, and `--into` treats
 any URI alike. What it cannot prove is a second cluster's network and limits; the live move does.
 
-**Unit:** `archive-tool.test.ts` for `--into`. The walls and the verdict are proved in drive steps 2–4 (the wire
+**Unit:** `archive-tool.test.ts` for `copy` and `--into`; the auth tests of W5. The walls and the verdict are proved in drive steps 2–4 (the wire
 package has no unit lane; they are pure and the same functions the tool calls).
 
 **Soak drive:** the weekly budget run. **Live steps:** the three in the requirements, by the runbooks.
@@ -508,17 +639,35 @@ unit file, the lints. Before each crowd run, one sentence on what it could catch
 | W1 | 3–4 h | the hand walk of the market is the unknown |
 | W2 | 3 h | |
 | W3 | 3 h | shell in `tools/soak`; proven with a stub |
-| W4 | 2 h | |
-| W5 | 3 h | the drive file and three runbooks |
+| W4 | 3 h | the copy and the move |
+| W5 | 3 h | the bench sign-in and its tests; the one wave that needs a server `tsc` |
+| W6 | 3–4 h | the drive file, the pen and three runbooks |
 | the blocking drive | 0.5 h a run; plan for 3 runs | never more than ten players; ask for the box |
 | the full suite | 2 × ~15 min | code-complete and `/finalize` |
-| review | the owner's | G1–G9 are answered here or deferred by name |
-| **to an open MR** | **about 2 working days** | |
-| after merge | live steps 1–3, three windows | step 1 and 3 wait on G1; step 2 needs both holders |
+| review | the owner's | N1–N3 are the open questions |
+| **to an open MR** | **about 2.5 working days** | |
+| after merge | live steps 1–3, two or three windows | each bench window is two restarts; step 2 needs both holders |
 
 ## Risks and opens
 
-- **G1** is the largest: as shipped, the live bench cannot sign its bots in.
+- ⚠⚠ **The bench hour opens an auth bypass on the public host.** For up to three hours, anyone holding the token
+  can mint ordinary accounts and characters on the live world without Google. What bounds it: the token (32
+  random bytes, made on the box, alive for the hour, never in SSM); sign-in only (no test route that stages,
+  purges, moves the clock or grants office is mounted); no grants (a request asking for one is refused); a closing
+  time the server enforces by itself; a deploy erases it; the runbook's last step removes it and checks for 404.
+  What it does not bound: a leaked token mints accounts without limit until the time, past automod's new-account
+  breaker only as fast as that breaker allows; and the three doc comments that promised *never in production*
+  now carry an exception that a later edit could widen. The unit tests of W5 are the fence.
+- **Bench bots are accounts in the live polity for an hour.** They hold no office and no tenure, and the wipe
+  takes them; anything that counts accounts in that hour (who is online, the front page, the ticker's *players
+  online*) counts thirty bots.
+- **All thirty bots arrive from one address** (the box's). A network-level limit or ban rule keyed on address
+  would see one very busy address. W1 reads moderation's network rules before the first crowd run.
+- **The response wall is a straight line through two points.** Response time does not grow linearly with
+  players; it turns up sharply at the pool wall. Below the benched size the line is fair; far above it, it
+  flatters. The report prints both points.
+- **`archive copy` with the world up** copies a moving database (as every nightly copy does). The move runs it
+  stopped; the runbook says so.
 - **A fresh arrival may not reach the market** (no carrier) or may not afford to buy. W1 finds out first.
 - **The budget crosses environments.** It is recorded from the live world and compared weekly in a fresh soak
   world. Ratios cancel latency, not world state (the live world's residents and history). If the first weekly run
@@ -531,8 +680,6 @@ unit file, the lints. Before each crowd run, one sentence on what it could catch
   breakdown line says so.
 - **The copy in memory.** A copy near the free tier's 512 MB may not open on the box. The move's step 0 checks;
   streaming is the archive's own deferred item.
-- **The move loses what is not in the copy** (G8), and a row deleted on purpose since the copy is not at issue
-  here only because the target is empty.
 - **The free tier's regions.** Whether a free or Flex cluster can be created in the box's region is checked when
   it is created; if not, the tier decision changes and goes back to the owner.
 - **The idle world is in the numbers.** NPC work counts toward operations a player-second, so small crowds read
@@ -542,12 +689,12 @@ unit file, the lints. Before each crowd run, one sentence on what it could catch
 
 ## Deferred seams
 
-- A response-time wall, a set-the-budget flag, a copy-now act, a pen for the cluster, a bot sign-in for the live
-  world: G1–G9, each to the owner; whichever is ruled in is a small follow-up on these files.
+- A reminder or an *overdue* line for the monthly drill: not built (D12); it would be new surface on `archive`.
+- A sign-in for bots that is not test mode at all (so the bench needs no restart): not built; go-live-slate if
+  the bench becomes routine on the live world.
 - Which lever is built next (caching, batching, debouncing) and the unclean shutdown under load →
   [db-performance-slate](../slates/tech-debt/db-performance-slate.md).
 - Streaming copies → archive.md's pitfall, db-performance-slate.
-- The drill's cadence → the owner at review (G10); data-and-backups-slate.
 - Local Mongo per worktree → data-and-backups-slate § 5a C.
 
 ## Critical files
@@ -556,6 +703,8 @@ unit file, the lints. Before each crowd run, one sentence on what it could catch
 - `packages/wire/tests/db-performance.wire.test.ts` (how `/stats.db` is read), `archive.dirty.wire.test.ts` (the
   fixture, `testharness archive-night`, `runArchiveTool`), `crowd.wire.test.ts`
 - `packages/server/scripts/archive.ts`, `scripts/__tests__/archive-tool.test.ts`
+- `packages/server/src/services/Server.ts` (line 147), `services/auth/TestAuthRoutes.ts`, `backend/TestHooks.ts`
+- `packages/content/platform/content/ops/archive/bucket.yaml`, `content/kinds/pen.yaml`, `docs/subsystems/access.md` § `/ops`
 - `packages/server/src/backend/PersistenceManager.ts` (`stats()`), `packages/server/src/services/Server.ts` (`/stats`)
 - `tools/soak`, `tools/lib/suite-lock.sh`, `tools/db-orphans`
 - `docs/deployment.md` (§ the Mongo policy, § the archive's copies), `docs/testing.md` (§ the soak lane),

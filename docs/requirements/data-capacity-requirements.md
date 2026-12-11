@@ -3,8 +3,9 @@
 **Kind:** infra.
 **Leads from:** kernel (tools and operations). The first consumer is the live world: the bench measures it, and build
 0b's first live mint is the first thing that waits on the result.
-**Scope estimate:** about 4 waves, a 6-step blocking drive, and 3 live steps after merge with the owner present. No pack
-is touched. No shared game mechanism changes; the database a world talks to changes, by configuration.
+**Scope estimate:** about 6 waves, a 7-step blocking drive, and 3 live steps after merge with the owner present. One row
+is added to the platform pack (the cluster's pen under `/ops`); no other pack is touched. No shared game mechanism
+changes; the database a world talks to changes, by configuration.
 
 The live world talks to a database about 100 ms away, at about 6 round trips per command. Thirty active players already
 saturate the connection pool, and the free tier's 100 operations per second is the next wall. Nobody has measured what
@@ -24,7 +25,7 @@ mint waits on hosting and a passed drill. Seeded by [data-and-backups-slate](../
     operation cap, response time, storage).
 - **Hosting** is the decision of where the live database runs: Atlas (ruled 2026-12-05, § 5a), in the box's own AWS
   region, on the tier the bench calls for.
-- **The drill** is the archive's restore, done for real: last night's encrypted copy, opened with the two shares,
+- **The drill** is the archive's restore, done for real: a fresh encrypted copy, opened with the two shares,
   restored into the new cluster and checked against its digests. Here the move to the new cluster **is** the drill
   (owner, 2026-12-09).
 - **The budget** is the bench's numbers kept as a standing limit. The soak lane re-runs a short crowd weekly and fails
@@ -105,27 +106,35 @@ Therefore what is genuinely new here is:
 ## The surface
 
 **The command sheet:** none in the game. The verbs this uses already ship: `archive drill`, `archive restore` and
-`archive log`.
+`archive log`. Two additions to the archive's box tool (owner, 2026-12-10):
+
+| act | does |
+|---|---|
+| `archive copy` | makes a full encrypted copy now, lands it on the box and off it as the nightly copy does, and logs a `copy`. It needs no share: the box seals to the public key. |
+| `archive restore … --into <new cluster>` | restores a copy into an empty database somewhere else, checks the digests, and logs a `restore` and a `drill`. |
 
 **How a person gets it:** the bench and the budget check are box tools, run by an operator on the box or by the soak
-lane. The move is run by the Prime Minister (`restore`, with both shares) and logged by the archive.
+lane. The move is run by the Prime Minister (`copy`, then `restore --into` with both shares) and logged by the archive.
+For the bench hour the live world is restarted in test mode so the bots can sign in, and restarted back afterwards
+(owner, 2026-12-10); the runbook carries both restarts and the check that the test sign-in is gone.
 
 **The transcript.** The bench's report, as an operator reads it:
 
 ```
 $ tools/bench --venues lounge,bar,market --players 30 --minutes 60
 bench 2026-12-10 03:10 · live box · Atlas M0 (us-west-2?) · 30 players · 60 min · go-live content
-  commands        10,840   (3.0 a player-minute)
-  db operations   65,900   6.1 a command · 0.61 a player-second
+  commands        14,400   (8.0 a player-minute)
+  db operations   87,800   6.1 a command · 0.81 a player-second
   growth          1.9 MB   65 KB a player-hour   (documents 41 · transcripts 12 · holder_snapshots 9 · other 3)
   response p50/p95   look 0.4/2.1 s · say 0.2/0.6 s · buy 0.9/3.8 s
   pool waits      12 (peak 31 waiting at 24)
   server loop     max stall 180 ms
 walls (at these ratios)
-  connection pool   ~45 players   (24 connections, 0.61 ops/player-s, ~100 ms a round trip)
-  M0 ops cap        ~160 players  (100 ops/s)
-  Flex ops cap      ~820 players  (500 ops/s)
-  storage (512 MB)  ~7,900 player-hours
+  connection pool   ~40 players   (24 connections, 0.81 ops/player-s, ~100 ms a round trip, burst ×7)
+  M0 ops cap        ~120 players  (100 ops/s)
+  Flex ops cap      ~620 players  (500 ops/s)
+  response          ~28 players   (look p95 passes 2 s)
+  storage (512 MB)  ~3,100 player-hours   (310 MB used)
 next lever: put the database next to the box (the pool wall moves to ~2,000 at 2 ms)
 recorded: ops/bench/2026-12-10.md · budget unchanged
 ```
@@ -134,7 +143,7 @@ The budget check, when a build makes play cost more:
 
 ```
 $ tools/bench --budget
-budget  ops a player-second 0.61 → 0.79 (+30 %) ✗ over the 20 % limit
+budget  ops a player-second 0.81 → 1.05 (+30 %) ✗ over the 20 % limit
         KB a player-hour    65 → 68 (+5 %) ✓
 top movers: find transcripts +4,100 · save documents +900
 → soak issue filed: "bench budget: ops/player-second +30 % since 2026-12-10"
@@ -143,16 +152,18 @@ top movers: find transcripts +4,100 · save documents +900
 The move, as the runbook reads to the Prime Minister:
 
 ```
+$ archive copy
+  copy 2026-12-11 03:12 · 412 collections · 1.2 GB · on the box and off it · logged
 $ archive restore "move to us-west-2 (data-capacity)" --shares <pm> <archivist> --into <new cluster>
-  copy 2026-12-11 04:00 · 412 collections · 1.2 GB · digest ✓
+  copy 2026-12-11 03:12 · 412 collections · 1.2 GB · digest ✓
   restored 412 collections · 3,904,118 rows · digests match ✓
   logged: restore · drill (the move)
 then: point the game at the new cluster · start · `archive log` shows both lines
 ```
 
 **What others see.** Players see an announcement of the bench hour and of the move's window, through the existing
-broadcast or a notice. During the bench they see bots in the lounge, bar and market. After the move, nothing changes but
-faster responses.
+broadcast or a notice. The bench hour begins and ends with a restart of the live world (into test mode and back).
+During the bench they see bots in the lounge, bar and market. After the move, nothing changes but faster responses.
 
 **Names.** *the bench*, *the budget*, *the walls*, *the move*. Each is used in the runbook and the report as written
 here.
@@ -160,18 +171,23 @@ here.
 **Defaults and settings.**
 - **Budget limit:** a 20 % rise in either number. It is a setting the soak lane reads.
 - **Bench defaults:** 30 players, 60 minutes, the three venues.
+- **The bots' pace:** each bot types a command every 5–10 seconds, randomized (owner, 2026-12-10).
+- **The response wall:** the player count at which `look`'s 95th percentile passes 2 seconds.
+- **The budget:** the report named by a one-line pointer file. A commit to that file sets it; there is no flag.
 - **The weekly check:** 10 players for 10 minutes.
 
 **Costs and who may.**
 - The bench on the live box is run by the owner or by the orchestrator with the owner's word, in a quiet hour.
 - The tier's monthly cost is the bench's verdict. Free stays free; Flex is about $8–30 a month.
-- The move needs both shares.
+- The move needs both shares. `archive copy` needs none.
+- The Atlas account and the new cluster's connection string are a pen under `/ops`, held by the owner.
+- The test-mode restart of the live world is the owner's act, by the runbook, for the bench hour only.
 
 **What happens on its own.** The weekly budget run in the soak lane (it files an issue, and never blocks a merge).
 
 **The law's notes.** The Archivist's office (archive build): *"keeps the copies; runs drills; never restores"*. The move
 is a restore, so the Prime Minister runs it, and the Archivist keeps it as the drill of record. The drill's **cadence**
-is not set by the law; it is ruled below.
+is not set by the law; it is ruled below (monthly, and after every re-key).
 
 **The author's surface:** a venue is added to the bench by naming it. No code.
 
@@ -194,8 +210,20 @@ Lens 1: what a world costs is derivable from what its people do.
 - ⚖ **The budget is enforced and loud** (owner, 2026-12-09): weekly, a 20 % limit, a soak issue, never a merge block.
 - ⚖ **Atlas, portable, in the box's region; the tier follows the bench** (owner, 2026-12-05, § 5a).
 - **The region:** the owner believes both the box and the usual AWS home are **us-west-2** (2026-12-09, *"I might be wrong"*). The plan's grounding confirms the box's and the current Atlas cluster's regions from the box and from Atlas before anything moves; if the box is elsewhere, the new cluster goes where the box is.
-- **The drill's cadence:** monthly by the Archivist, plus after every re-key. This is the build's proposal and is
-  open to the owner at review. *Lens 7: a duty the office can be judged on needs a date.*
+- ⚖ **The drill's cadence** (owner, 2026-12-10): monthly by the Archivist, plus after every re-key. *Lens 7: a duty the
+  office can be judged on needs a date.* `archive` already shows when the last drill ran; nothing reminds.
+- ⚖ **The live world runs in test mode for the bench hour** (owner, 2026-12-10), so the bots sign in as ordinary
+  players and are seen. The server's refusal of test mode in production stays the default; the way through needs a
+  secret, is announced when the server starts, closes itself, and is undone by the runbook's last step.
+- ⚖ **The bots' pace** (owner, 2026-12-10): a command every 5–10 seconds, randomized.
+- ⚖ **`archive copy`** (owner, 2026-12-10): a full encrypted copy on demand. The move is announce → stop the world →
+  copy → restore into the new cluster (the drill) → point the game at it → start, so nothing played is left behind.
+- ⚖ **The walls and the report** (owner, 2026-12-10): a response wall at `look` p95 2 s; the pool line prints the
+  measured burst; the storage line shows what is already used; the *next lever* line uses the slate's § 5 lever names.
+- ⚖ **The budget is set by a commit** to its pointer file (owner, 2026-12-10). No flag.
+- ⚖ **The restore-into refusals** are worded by the build, in the archive's style (owner, 2026-12-10).
+- ⚖ **The cluster is a pen** (owner, 2026-12-10): the Atlas account and the new cluster's connection string are
+  written down under `/ops`, held by the owner.
 
 ## Lens pass
 
@@ -225,11 +253,12 @@ On this worktree's own world and database, before merge. Every step is `instant`
 3. **The budget catches a regression** (`short`, staged): with a recorded budget, a planted change that adds one read
    per command makes `--budget` fail with the top mover named, and a soak issue is drafted (not filed, in the drive).
 4. **The budget passes when nothing changed** (`short`, staged): a re-run on the same code is within 20 %.
-5. **The move's runbook works on a scratch cluster** (`short`, staged):
-   - copy the worktree's database with the archive;
-   - restore it into an empty database with test shares, digests matching;
+5. **A copy on demand** (`short`, staged): with the world stopped, `archive copy` lands a copy on the box and off it,
+   and the log has a `copy`. With no key configured it refuses.
+6. **The move's runbook works on a scratch cluster** (`short`, staged):
+   - restore step 5's copy into an empty database with test shares, digests matching;
    - start the world against it, and `look` in the lounge.
-6. **Restart** (`instant`, staged): restart the world on the restored database. A character, a bar tab and a market
+7. **Restart** (`instant`, staged): restart the world on the restored database. A character, a bar tab and a market
    consignment read back.
 
 ### Live steps (after merge, the owner present)
@@ -237,12 +266,14 @@ On this worktree's own world and database, before merge. Every step is `instant`
 These steps run in the live world, so they are not a soak drive and they don't block the merge. Each is recorded in
 `archive log` or `/ops/bench`.
 
-1. **The live bench:** 30 players for 60 minutes on the live box, in the announced quiet hour before the wipe. The
-   tier is decided from its report and recorded with its numbers.
-2. **The move:** create the cluster in the box's region on that tier, then restore last night's copy into it with both
-   shares (the drill). Point the game at it, start, and confirm in `archive log`.
-3. **The confirm bench:** 10 players for 10 minutes on the moved database. The pool wall has moved, and the recorded
-   numbers become the budget.
+1. **The live bench:** 30 players for 60 minutes on the live box, in the announced quiet hour before the wipe, with
+   the world restarted in test mode for the hour and back afterwards. The tier is decided from its report and recorded
+   with its numbers.
+2. **The move:** create the cluster in the box's region on that tier. Announce, stop the world, `archive copy`, then
+   restore that copy into the new cluster with both shares (the drill). Point the game at it, start, and confirm in
+   `archive log`.
+3. **The confirm bench:** 10 players for 10 minutes on the moved database (test mode again, and back). The pool wall
+   has moved, and a commit names its report as the budget.
 
 ### Soak drive
 
