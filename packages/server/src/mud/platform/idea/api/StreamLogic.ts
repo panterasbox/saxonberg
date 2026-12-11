@@ -2030,6 +2030,7 @@ async function recordCapital(
       onAir,
     });
   } catch (err) {
+    // @quiet logged loudly; the ledger never gates the alert — the support event still plays
     console.error(`StreamLogic: the capital ledger could not record a ${service} ${n.kind}:`, err);
   }
 }

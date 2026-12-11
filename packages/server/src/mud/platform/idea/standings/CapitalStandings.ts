@@ -132,6 +132,7 @@ export default class CapitalStandings extends CapitalStandingsBase {
     try {
       logic.installLoginListener();
     } catch (err) {
+      // @quiet only a world with no event bus (a unit test); logged loudly, the next warm re-arms
       // Only a world with no event bus (a unit test that boots none): the
       // deed and the login re-answer then wait for the next warm. Loud.
       console.error('CapitalStandings: the login listener could not be armed', err);

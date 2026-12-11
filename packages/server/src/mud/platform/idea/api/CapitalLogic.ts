@@ -78,6 +78,7 @@ function bandThresholds(): readonly BandThreshold[] {
     const parsed = JSON.parse(raw) as BandThreshold[];
     return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_BAND_THRESHOLDS;
   } catch {
+    // @quiet a malformed band setting falls back to the shared default bands, as every stock's reader does
     return DEFAULT_BAND_THRESHOLDS;
   }
 }
@@ -174,6 +175,7 @@ async function readEraWeights(fold: CapitalFold, eras: Iterable<string>): Promis
       const w = (doc?.data as { weight?: unknown } | undefined)?.weight;
       if (typeof w === 'number' && Number.isFinite(w) && w >= 0) weight = w;
     } catch (err) {
+      // @quiet an unreadable era row counts its standing at weight 1 (the beta's own), warned
       console.warn(`capital: era '${era}' weight unread, counting it 1:`, err);
     }
     fold.eraWeight.set(era, weight);
@@ -398,6 +400,7 @@ async function readSplit(service: string): Promise<CapitalSplit | null> {
   try {
     return CapitalSplit.parse(doc.getData() as Record<string, unknown>);
   } catch (err) {
+    // @quiet a malformed split row is warned and its gifts are recorded unpriced (P3), never dropped
     console.warn(`capital: the ${service} split row is malformed:`, err);
     return null;
   }
@@ -416,6 +419,7 @@ function moneyWords(hundredths: number, currency: string): string {
   try {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(hundredths / 100);
   } catch {
+    // @quiet an unknown currency code prints as a plain amount with its code; the figure is unchanged
     return `${(hundredths / 100).toFixed(2)} ${currency}`;
   }
 }
@@ -425,6 +429,7 @@ function render(template: string, vars: Record<string, unknown>): string {
   try {
     return Mml.stripTags(ProseApi.format(template, vars).toString()).trim();
   } catch (err) {
+    // @quiet a split row's template that does not render prints as written; warned, the line is still recorded
     console.warn('capital: a split row template did not render:', err);
     return template;
   }
