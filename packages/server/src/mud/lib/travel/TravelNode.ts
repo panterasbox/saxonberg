@@ -98,6 +98,12 @@ export interface TravelNode {
   /** Take `traveller` to the stop they named. */
   ride(traveller: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
   /**
+   * ⭐ How this network's board is read, in the words bare `teleport` adds
+   * to *Teleport where?* (first-hour W3) — or null. The one thing the
+   * kernel's verb says for a node; it names no network itself.
+   */
+  boardHint(): string | null;
+  /**
    * ⭐ What this network advertises, as data. **Optional**, and a node
    * without it advertises nothing — which is an honest answer rather
    * than a gap: a network that publishes no timetable has not told
@@ -125,6 +131,11 @@ export function TravelNodeMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
     /** @hook The departures board; the default: no board. */
     public async renderDepartures(_viewer: Stuff & Sensor): Promise<string> {
       return 'There is no departures board here.';
+    }
+
+    /** @hook How the board is read, for bare `teleport`; the default says nothing. */
+    public boardHint(): string | null {
+      return null;
     }
 
     /** @hook Take a traveller to a stop; the default goes nowhere. */

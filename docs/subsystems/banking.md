@@ -66,6 +66,7 @@ interface CurrencyRecord {
   key: string;            // 'zorkmid' — the durable join
   unit: string;           // render, singular
   plural: string;         // render, plural
+  sign: string;           // '⊙' — where a line has no room for the word
   issuer: string;         // the institution that mints it
   governorOffice: string; // whose holder may mint it
   minorPerUnit: number;   // 100 — the zorkmid is stored in hundredths
@@ -80,7 +81,10 @@ the one currency (its own unnamed subunit), never a rate to another. An
 reader, through `BankingApi.money(units)`; a field whose name ends `Minor`
 already holds minor. A coin's `denomination` stays its face in whole units
 (`faceValueOf` answers in minor). `Money.render()` shows a fraction only
-when there is one — *3 zorkmids*, *2.06 zorkmids*. **Cash is whole
+when there is one — *3 zorkmids*, *2.06 zorkmids*; `Money.renderSign()`
+(`Currency.renderSign`) writes the same amount by the record's `sign` —
+*⊙12*, *⊙0.37* — for a board's fare column and `score`'s money line, the
+one rendering both use (first-hour D21). **Cash is whole
 zorkmids**: a cash total rounds to the nearest one (`Coinage.cashTotal`), a
 card pays exact; nothing below a hundredth is ever stored.
 
@@ -310,6 +314,26 @@ reissue).
 > `MixinApi.isCredentialWallet`. The verb surface and the ledger are
 > unchanged — only where the credential's state lives. See
 > [credential.md](./credential.md).
+
+### Reading a settlement before it happens (first-hour, 2026-12)
+
+A price shown must be the amount that will be taken, so three reads answer
+`settle`'s questions without acting:
+
+- **`BankingApi.quoteSettle(amount, reader?)`** (async) — which leg would
+  clear and what it would take: `{ by: 'credential', pays }` exactly, else
+  `{ by: 'cash', pays }` in whole zorkmids, else `null`. The same
+  preconditions `settle` checks, a frozen holder included; the TPA's board,
+  its gate and its ticket window all ask it
+  ([fasttravel.md](./fasttravel.md)).
+- **`canSettle(amount, reader?)`** stays synchronous for its callers and
+  composes the same primitives, so the two differ only on a frozen holder.
+  `reader` is the terminal the credential would be shown to, as on a
+  `Charge` — a carrier that shows the line to one kind of reader (the
+  travel card) counts only there.
+- **`BankingApi.cashOnHand(holder)`** — the coin a holder carries, as cash
+  settlement counts it. A player's answers only to that player and the
+  system (the `balanceOf` rule below); `score`'s Money line reads it.
 
 ## Tabs, wages, demo tax, the P&L (Phase 4)
 

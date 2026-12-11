@@ -9,6 +9,9 @@ data:
   keywords: [terminal, gate-a, teleport, authority]
   directionality: departure
   status: operational
+  # ⭐ What a ticket calls this gate (first-hour): *a TPA ticket (Gate A →
+  # Hinkley Hills)*, *That ticket is for Gate A.*
+  boardLabel: Gate A
   # ── the mana leg (TPA reform W6) ──
   # A CITY gate runs on the line: cheap mana, and an arming floor it
   # never approaches because the line refills faster than anything

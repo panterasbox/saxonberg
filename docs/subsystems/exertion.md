@@ -166,9 +166,13 @@ time, how their body is doing. Three surfaces, all words:
   `exhaustionFloorPct` lines), hunger (`full` · `fed` · `hungry` ·
   `starving`, on metabolism's own surplus/deficit lines), thirst
   (`fine` · `thirsty` · `parched`, on the recovery throttle), and the
-  build phrase. The client shows the breath word and adds hunger and
-  thirst only when they say something (*fresh*, not *fresh · fed ·
-  fine*). Default-pinned — it joined the default the day it started
+  build phrase. ⭐ The line is joined once, on the server
+  (`Creature.bodyWords()`, first-hour D1): *asleep* first when it is, the
+  breath word always, hunger and thirst only when they say something
+  (*fresh*, not *fresh · fed · fine*), then pain, sleepiness and the mind
+  while present. The payload carries it as `words`, which the shelf prints
+  and `score`'s Body line shows; the separate fields stay.
+  Default-pinned — it joined the default the day it started
   answering. ⭐ A fourth word, `pain` (`sore` · `hurting` · `in agony`),
   rides only while the body hurts — assembled on `Creature` from
   `Vitals.feltPain()`, poked and cued by `VitalsMixin.noticePain` on the

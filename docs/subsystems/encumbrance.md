@@ -40,6 +40,7 @@ surface directly:
 | `getStrainCeiling(): Quantity<'kg'>` | the absolute lift cap (`capacity × OVERLOAD_FACTOR`) |
 | `getLoadRatio(rho?): number` | `burden / capacity` (dimensionless), in that fluid when `rho` is given |
 | `wouldExceedCeiling(candidate): boolean` | the lift-gate predicate |
+| `burdenBand(): BurdenBand` | the load as a band — `none · light · fair · laden · heavy · over`, cut on the gauge's own dials; words are the reader's: `burdenWords()` gives `i` its sentence, `score`'s glance a short word (*light load* … *more than you can bear*) |
 
 ⚠ `drainForTraversal()` is gone (nutrition-and-fitness W1): the loaded
 traverse is one **exertion** now — `ExertingMixin.exertTraverse(mode)`

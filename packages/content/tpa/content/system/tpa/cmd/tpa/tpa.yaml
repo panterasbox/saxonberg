@@ -1,6 +1,7 @@
 # tpa — the Teleport Authority's own acts, under its noun (first-hour):
 # bare `tpa` reads the departures board of the terminal you stand at;
-# `tpa register` writes that stop onto your travel pass. Afforded by the
+# `tpa register` writes that stop onto your travel pass; `tpa ticket <stop>`
+# buys a ticket at a ticket window (TicketWindow affords the noun there). Afforded by the
 # terminal (FastTravelMixin / TpaTerminal commandContributions), so it is a
 # verb only where the network is; `help tpa` explains it everywhere.
 verbs: [tpa]
@@ -15,6 +16,13 @@ help: |
   broken into its parts: the gate's share, the network's fee, the
   arrival charge and the mana.
 
+  At a ticket office, `tpa ticket <stop>` buys a ticket for one ride
+  to a stop from the office's gate, from whoever is serving there. It
+  costs the board's fare on the gate's meter, paid when you buy. A ticket
+  is paper: whoever holds it may ride on it. It is taken at boarding only
+  when the stop is not already on your pass, and arriving on it records
+  the stop on your pass.
+
   `tpa register` writes the stop you are standing at onto your travel
   pass, so you can ride back to it from anywhere on the network. Your
   pass is shown by what you carry — a phone, an implant or a travel
@@ -26,11 +34,22 @@ examples:
     note: Read the departures board
   - cmd: tpa register
     note: Record this stop on your travel pass
+  - cmd: tpa ticket hinkley
+    note: At a ticket office, buy a ticket for one ride to Hinkley Hills
 validators:
   - /lib/command/validators/requiresAnimate
 subcommands:
   register:
     controller: /system/tpa/idea/cmd/tpa/TpaRegisterController
     description: "Record the stop you are standing at on your travel pass"
+    validators:
+      - /lib/command/validators/requiresAwake
+  ticket:
+    controller: /system/tpa/idea/cmd/tpa/TpaTicketController
+    description: "At a ticket office, buy a ticket for one ride to a stop"
+    args:
+      - name: stop
+        type: string
+        required: true
     validators:
       - /lib/command/validators/requiresAwake

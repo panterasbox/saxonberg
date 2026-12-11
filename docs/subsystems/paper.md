@@ -127,7 +127,12 @@ slate ([printing-slate](../slates/trades/printing-slate.md)).
   closing never mends it, a look says so.
 - **`TearableMixin`** + `tear`: sheet, book, garment (rags, mass for mass,
   not while worn), envelope, `Packet` (spills).
-- **`Ticket extends Sheet`.**
+- **`Ticket extends Sheet`** — the coat-check claim. Its sibling is the
+  tpa pack's **`TravelTicket extends Sheet`**: a trip (gate, stop) stamped
+  by the gate that sold it, one ride, bearer — not a bound edition, since
+  the Authority holds nothing of the buyer's to check against. See
+  [fasttravel.md § The board, the quote and the
+  ticket](./fasttravel.md#the-board-the-quote-and-the-ticket).
 
 ## Paper fails by its material
 
@@ -161,7 +166,8 @@ There is no "big paper" as a place; paper's large scale is the face coat.
 `ReceiptTerms.bearer` + `Store.receiptPaper`: a bearer deposit freezes the
 receipt as an edition and hands the depositor a sheet bound to it; a bearer
 withdraw presents the sheet (in hand or one wrapper down, never through a
-seal). The depositor without it is refused; a settled one is answered so
+seal — `Carrying.presentedSheets()`, the one walk, which a TPA ticket at its
+gate is presented by too). The depositor without it is refused; a settled one is answered so
 and stays in hand; a hand copy (bound to nothing) presents nothing. The
 depot's warehouse is bearer; the ice houses stay registered.
 

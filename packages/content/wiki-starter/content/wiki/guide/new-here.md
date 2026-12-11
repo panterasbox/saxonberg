@@ -23,7 +23,7 @@ Two ways lead on from it, and both are choices:
 
 - **North is Dave's Bar.** A neighborhood bar: the staff, the regulars, a drink if you want one. Going through the door
   is up to you.
-- **The Teleport Authority terminal** is the way out into the world. Standing in the lounge, type `teleport` to read its
+- **The Teleport Authority terminal** is the way out into the world. Standing in the lounge, type `tpa` to read its
   departures board, and `teleport <stop>` to ride.
 
 You don't have to do either yet.
@@ -35,5 +35,6 @@ You don't have to do either yet.
 3. [[guide:getting-around|Getting around]] — moving, the map, and the terminal.
 4. [[guide:you-and-your-character|You and your character]] — your account, your character, and linking Twitch.
 
-When you're done, `help` lists everything you can do, and the wiki holds the rest — `wiki guide:new-here` brings you
+Type `score` any time for a glance at yourself: who you are, how you're feeling, what you carry, your money and your
+work. When you're done, `help` lists everything you can do, and the wiki holds the rest — `wiki guide:new-here` brings you
 back to this page.

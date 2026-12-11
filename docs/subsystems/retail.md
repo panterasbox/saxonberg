@@ -714,6 +714,11 @@ wash is paid back by the house's posted `cover` through
 `BankingApi.indemnify` — never to one of the house's own seats. `bath` is
 durative on the customer. See [cleanliness.md](./cleanliness.md).
 
+⭐ A paid service need not be a `Tariff`: the TPA's ticket window sells a
+ride with no Tariff row — the gate prices it (`FastTravel.priceRide`) and
+the window only finds the hand (`fulfillingHand` takes anything with a
+`house()`). See [fasttravel.md](./fasttravel.md).
+
 ## Note — the potash build (2026-10-19)
 
 Three more buying lines: the Wharfside chandlery buys wood ash, black salts

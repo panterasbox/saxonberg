@@ -623,7 +623,12 @@ takes no money; reading the board never changes the light; `tpa register` twice;
 the stops on the reader's map. The pack's vitest, `test:near`, lints.
 Commit: `feat(tpa): W2 — the board's whole price and its parts, tpa and tpa register; register retires`.
 
-### W3 — `teleport` is only the act
+### W3 — `teleport` is only the act ✅
+
+> **Done.** `TravelNode.boardHint()`; `TeleportBareController` refuses `teleport-where` with the node's hint as a fact
+> (the row prints *Teleport where?* and the hint when there is one). The views' help and place prose name `tpa`;
+> `teleport-destination.yaml`'s help names no network. `duck-typing` re-pinned −1 (`publishedStops?.()` left).
+> `TeleportController`'s `!raw` branch was left (typed-optional arg; harmless).
 
 Goal: the kernel stops reading a board and names no network. Decisions: D12 (the hint), D13, D14.
 
@@ -640,7 +645,22 @@ Acceptance: bare `teleport` at a terminal prints the transcript's line and no bo
 no player-facing string under `packages/server/src/mud` names the TPA; `command-binder-shapes` still lands both shapes.
 Commit: `feat(first-hour): W3 — teleport is the act; the node says how its board is read`.
 
-### W4 — the ticket
+### W4 — the ticket ✅
+
+> **Done.** As planned, with these build decisions:
+> - **D26 — `setTrip` is gated `FromMixin('FastTravelMixin')`**, not `FromModule`: the caller is whatever node
+>   composes the mixin.
+> - **D27 — a ticket rides only if it is the Authority's own row** (`TpaPaths.travelTicket`), whole, and stamped
+>   for this gate and stop. The applier writes row data through the same setters a restore uses, so a row cannot be
+>   refused at hydrate; the path check is what makes a ticket some other row prints ride nothing (P24).
+> - **D28 — the ticket's name carries its trip** (`setShortDescription('TPA ticket (Gate A → Hinkley Hills)')` in
+>   `setTrip`), since a sheet's printed words are not in its name.
+> - **D29 — the sale's fare word**: `TicketSold.fare` is `⊙12` or `nothing`, so the controller decides nothing.
+> - The office's `window` detail is gone: the fixture is the window now (its keywords would have collided).
+>   The city house gains `call: rota` (`lint:menu-staff`: a `fulfills` seat with no call serves nobody).
+>   `lint:reachability` learns `gates:` as a citation.
+> - The pack's tests stand in for `Carrying.presentedSheets` at the gate's one read (`ticketsOn`) — the test body
+>   composes no `Carrying`.
 
 Goal: money buys one ride to a stop the pass does not know; arriving records it. Decisions: D12, D17–D20.
 

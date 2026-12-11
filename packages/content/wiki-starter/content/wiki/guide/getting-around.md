@@ -37,6 +37,8 @@ The **TPA** — the Teleport Authority — runs the terminals that cross the wor
 - `teleport <stop>` — ride there.
 - You can ride to any stop you've **arrived at by the TPA**, and any you've registered. Reached a terminal on foot?
   `tpa register` writes that stop onto your travel pass.
+- At the Terminus ticket office, `tpa ticket <stop>` buys a ticket for one ride from the clerk on shift. Arriving on it
+  writes the stop onto your pass.
 
 Your phone shows the terminal your pass — you don't need anything else. Your pass already knows the lounge and the
 terminal in the city, so you can ride between them from your first minute, and **those hops are free**. The lounge's

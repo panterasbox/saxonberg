@@ -3,8 +3,8 @@
  * (controller-liquidity W7a): the travel node standing here, found BY
  * SHAPE, and the prose.
  *
- *   - bare `teleport` — {@link TeleportBoardController}: the departures
- *     board of the node you stand at, for EVERYONE (a public timetable).
+ *   - bare `teleport` — {@link TeleportBareController}: *Teleport where?*,
+ *     with the node's word for its board when one stands here (first-hour W3).
  *   - `teleport <destination>` — {@link TeleportController}: free inside an
  *     extent you hold, the node's ride, or the anchored spell.
  *

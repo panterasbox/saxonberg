@@ -1226,7 +1226,7 @@ eager import chain. A view that scoped to `online` says what it meant:
 `dm` → `["~here", "~contacts"]`; the money and invite verbs → `["~reachable",
 "~contacts"]`; the add/invite/office verbs → `["~peers", "~contacts"]`; the speech
 verbs → `["~peers"]`. A stranger elsewhere is reached by `@<id>` (`who` and
-the profile card print it, withheld under a disguise that masks
+the `score` card print it, withheld under a disguise that masks
 identity). Engine code that needs the connected players asks
 `PlayerApi.connectedAvatars()`.
 

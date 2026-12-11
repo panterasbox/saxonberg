@@ -1,0 +1,4 @@
+# `tpa ticket` with no ticket window in reach (first-hour W4).
+facts: {}
+says: "There's no ticket office here."
+topic: act.deed
