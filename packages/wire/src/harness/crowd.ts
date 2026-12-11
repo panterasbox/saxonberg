@@ -808,6 +808,21 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
       if (!doing) throw new BenchVenueError(`bench: nobody at ${v.name} did anything but look: ${JSON.stringify(row)}`);
     }
 
+    // Let the last writes land before the storage read: recall frames flush
+    // once a second and a sign-out saves the body (the drive's first runs read
+    // growth before they had, and a 3-minute run's KB swung by half).
+    if (opts.storage) {
+      const settleUntil = performance.now() + 30_000;
+      let quietSince = 0;
+      while (performance.now() < settleUntil) {
+        const db = await dbStats().catch(() => null);
+        if (db && db.pool.inUse + db.pool.waiting === 0) {
+          quietSince ||= performance.now();
+          if (performance.now() - quietSince >= 3_000) break;
+        } else quietSince = 0;
+        await new Promise((r) => setTimeout(r, 500));
+      }
+    }
     const after = opts.storage ? await opts.storage() : null;
     const a = dbDelta(db0, db1);
     const b = dbDelta(db2, db3);
