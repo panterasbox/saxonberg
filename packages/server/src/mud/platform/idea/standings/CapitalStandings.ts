@@ -9,8 +9,9 @@
  * stored on a line, D2); each era's weight; the terms' state (the newest
  * `post` or `withdraw` line — posting is the switch, D8); and the ledger's
  * bookkeeping (the last line number, what each line's match and reversal
- * are). `onCreate` folds the whole ledger (`CapitalApi.recompute`) and arms
- * the login listener the founding-supporter deed rides (D12).
+ * are). `CapitalApi`'s declared need stands it and calls {@link warm}, which
+ * folds the whole ledger (`CapitalApi.recompute`) and arms the login listener
+ * the founding-supporter deed rides (D12) — no `onCreate` (the ceiling).
  *
  * The fold is read synchronously — the Capital House count and `standing`
  * read the SAME map, so they cannot disagree. `CapitalLogic` is its only
@@ -20,7 +21,6 @@
 import { Idea } from '../../../lib/stuff/Idea';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import { CapitalApi } from '../../../api/capital';
 import { StuffApi } from '../../../api/stuff';
 import { CapitalLogic } from '../api/CapitalLogic';
 import type { VetoResult } from '../../../lib/errors';
@@ -121,16 +121,21 @@ export default class CapitalStandings extends CapitalStandingsBase {
     return { ok: false, reason: 'system singleton; never culled' };
   }
 
-  public override async onCreate(_context?: unknown): Promise<void> {
-    await this.warm();
-  }
-
   /** Fold the whole ledger and arm the login listener (idempotent). */
   public async warm(): Promise<void> {
-    await CapitalApi.recompute();
+    // Straight to the logic: this runs INSIDE `CapitalApi`'s need, so going
+    // back through the Api would ask for the need again.
+    const logic = StuffApi.singletonSync('/platform/idea/api/capital', () => new CapitalLogic());
+    await logic.recompute();
     // The Api's own logic() factory is authoritative; at boot the
     // statically-imported class is identical (the ProducerStandings shape).
-    StuffApi.singletonSync('/platform/idea/api/capital', () => new CapitalLogic()).installLoginListener();
+    try {
+      logic.installLoginListener();
+    } catch (err) {
+      // Only a world with no event bus (a unit test that boots none): the
+      // deed and the login re-answer then wait for the next warm. Loud.
+      console.error('CapitalStandings: the login listener could not be armed', err);
+    }
   }
 
   /** The fold — the capital logic's alone. */

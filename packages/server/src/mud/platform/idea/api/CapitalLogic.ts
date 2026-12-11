@@ -7,7 +7,7 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import CapitalLine, { CHARTER_MATCH_HOLDER, PRIME_HOLDER } from '../../../lib/standing/CapitalLine';
 import { Band, DEFAULT_BAND_THRESHOLDS } from '../../../lib/standing/Band';
 import { CapitalSplit } from '../../../lib/standing/CapitalSplit';
-import type { BandThreshold } from '../../../lib/standing/Band';
+import type { BandName, BandThreshold } from '../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../lib/standing/InfluenceStanding';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -385,7 +385,7 @@ async function crawlLineImpl(channels: Partial<Record<string, string>>): Promise
   for (const [service, handle] of Object.entries(channels)) {
     if (!handle) continue;
     const split = await readSplit(service);
-    if (split?.channel && split.channel.trim().toLowerCase() === handle.trim().toLowerCase()) receiving = true;
+    if (split?.channel && split.channel === handle) receiving = true;
   }
   if (!receiving) return null;
   return (await readDraft())?.tickerLine ?? null;
@@ -444,7 +444,7 @@ async function recordImpl(entry: CapitalEntry): Promise<void> {
   if (!fold || !active()) return;
   const split = await readSplit(entry.service);
   // Not a receiving channel: not a capital fact (D7).
-  if (!split?.channel || split.channel.trim().toLowerCase() !== entry.channel.trim().toLowerCase()) return;
+  if (!split?.channel || split.channel !== entry.channel) return;
   const money = entry.money;
   const product = money.prime ? 'prime' : money.sticker ? 'supersticker' : entry.kind;
   const facts: CapitalMoneyFacts = {
@@ -633,10 +633,10 @@ async function holdersOfAccount(user: User): Promise<string[]> {
 const BAND_ORDER = ['dormant', 'nascent', 'familiar', 'established', 'pillar'] as const;
 
 /** The Fund line: its band as a bar, and its beta units (the requirements' transcript). */
-function fundLineImpl(standing: InfluenceStanding): string {
-  const filled = standing.scalar > 0 ? BAND_ORDER.indexOf(standing.band.name) + 1 : 0;
+function fundLineImpl(units: number, band: BandName): string {
+  const filled = units > 0 ? BAND_ORDER.indexOf(band) + 1 : 0;
   const bar = '▮'.repeat(filled) + '▯'.repeat(BAND_ORDER.length - filled);
-  return `Fund (capital): ${bar} beta — ${standing.scalar.toFixed(2)} units (it votes now; after 1.0, see \`capital terms\`).`;
+  return `Fund (capital): ${bar} beta — ${units.toFixed(2)} units (it votes now; after 1.0, see \`capital terms\`).`;
 }
 
 const LEDGER_HEAD = [
@@ -760,9 +760,9 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
 async function holdersNamed(who: string): Promise<{ holders: string[]; lines: CapitalLine[] } | null> {
   const word = who.trim();
   if (word === PRIME_HOLDER) return { holders: [PRIME_HOLDER], lines: [] };
-  const handle = /^(twitch|youtube|kick):(.+)$/i.exec(word);
+  const handle = /^(twitch|youtube|kick):(.+)$/.exec(word);
   if (handle) {
-    const service = handle[1]!.toLowerCase();
+    const service = handle[1]!;
     const name = handle[2]!.trim();
     const account = service === 'twitch' ? await PlayerApi.accountOfLogin({ twitch: name }) : null;
     const linked = account ? (await identitiesOf(account)).filter((h) => h.startsWith(`${service}:`)) : [];
@@ -945,8 +945,8 @@ export class CapitalLogic extends ApiLogic {
     return standingForAccountImpl(subject, members);
   }
 
-  /** See {@link CapitalApi.recompute}. */
-  @CallSecurity(CapitalApiCallers)
+  /** See {@link CapitalApi.recompute}. The standings' warm calls it directly (it runs inside the Api's need). */
+  @CallSecurity(CapitalBootCallers)
   public async recompute(): Promise<void> {
     return recomputeImpl();
   }
@@ -965,8 +965,8 @@ export class CapitalLogic extends ApiLogic {
 
   /** See {@link CapitalApi.fundLine}. */
   @CallSecurity(CapitalApiCallers)
-  public fundLine(standing: InfluenceStanding): string {
-    return fundLineImpl(standing);
+  public fundLine(units: number, band: BandName): string {
+    return fundLineImpl(units, band);
   }
 
   /** See {@link CapitalApi.reverse}. */

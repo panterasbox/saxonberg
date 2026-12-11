@@ -89,7 +89,7 @@ export default class StandingController extends CommandController<StandingModel>
       makeStanding.at === 'here'
         ? [
             `Make (creation): ${makeStanding.standing.band.name}.`,
-            ...(fundStanding.at === 'here' ? [CapitalApi.fundLine(fundStanding.standing)] : []),
+            ...(fundStanding.at === 'here' ? [CapitalApi.fundLine(fundStanding.standing.scalar, fundStanding.standing.band.name)] : []),
           ]
         : makeStanding.at === 'compact-character'
           ? [

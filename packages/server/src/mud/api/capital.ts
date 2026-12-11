@@ -20,6 +20,8 @@
  */
 
 import type { InfluenceStanding } from '../lib/standing/InfluenceStanding';
+import type { BandName } from '../lib/standing/Band';
+import CapitalStandings from '../platform/idea/standings/CapitalStandings';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { CapitalLogic } from '../platform/idea/api/CapitalLogic';
@@ -94,7 +96,9 @@ export class CapitalApi {
    * the Capital House count among them — so the ledger must be folded
    * before the first read, never on it. Without it every read is zero.
    */
-  static readonly needs: readonly ApiNeed[] = ['/platform/idea/standings/CapitalStandings'];
+  static readonly needs: readonly ApiNeed[] = [
+    () => StuffApi.singletonSync('/platform/idea/standings/CapitalStandings', () => new CapitalStandings()).warm(),
+  ];
 
   /**
    * A subject's capital standing — the weighted units of every platform
@@ -175,8 +179,8 @@ export class CapitalApi {
    * units …*). Pure wording; the figure is the caller's, read through
    * `InfluenceApi.standingForHost`.
    */
-  public static fundLine(standing: InfluenceStanding): string {
-    return logic().fundLine(standing);
+  public static fundLine(units: number, band: BandName): string {
+    return logic().fundLine(units, band);
   }
 
   /**

@@ -156,7 +156,8 @@ export class CapitalSplit {
       return { from, fromMs, products };
     });
     entries.sort((a, b) => a.fromMs - b.fromMs);
-    return new CapitalSplit(service, channel, entries);
+    // A handle is case-blind (the relay folds it so): kept folded, compared as is.
+    return new CapitalSplit(service, channel.trim().toLowerCase(), entries);
   }
 
   /** The entry in effect at `ms`, or null before the first. */

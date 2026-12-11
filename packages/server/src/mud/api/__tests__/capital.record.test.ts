@@ -83,8 +83,10 @@ beforeEach(async () => {
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
   // The login listener needs the event registry; the login path has its own test.
   vi.spyOn(CapitalLogic.prototype, 'installLoginListener').mockImplementation(() => undefined);
-  vi.spyOn(CapitalLine, 'all').mockImplementation(async () =>
-    posted ? [CapitalLine.of({ n: 1, day: '2026-01-01', at: 1, kind: 'post', version: 1, rate, era: 'beta', edition: '/e' })] : []);
+  vi.spyOn(CapitalLine, 'all').mockImplementation(async () => [
+    ...(posted ? [CapitalLine.of({ n: 1, day: '2026-01-01', at: 1, kind: 'post', version: 1, rate, era: 'beta', edition: '/e' })] : []),
+    ...saved,
+  ]);
   vi.spyOn(CapitalLine, 'lastNumber').mockImplementation(async () => saved.reduce((m, l) => Math.max(m, l.n), posted ? 1 : 0));
   vi.spyOn(CapitalLine, 'ofEvent').mockImplementation(async (s, id) => saved.find((l) => l.source?.service === s && l.source?.eventId === id) ?? null);
   vi.spyOn(CapitalLine.prototype, 'save').mockImplementation(async function (this: CapitalLine) {

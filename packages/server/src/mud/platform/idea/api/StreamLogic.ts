@@ -2428,7 +2428,9 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
   }
   // ⭐ The beta capital terms (capital-faucet D17): one standing line while
   // they are posted, and only on a host whose own channel receives.
-  const terms = await CapitalApi.crawlLineFor(channelsOf(playerId));
+  // Handles folded as the relay folds them (a YouTube channel id is mixed case).
+  const own = Object.fromEntries(Object.entries(channelsOf(playerId)).map(([k, v]) => [k, typeof v === 'string' ? v.trim().toLowerCase() : v]));
+  const terms = await CapitalApi.crawlLineFor(own);
   if (terms !== null) standing.push({ key: 'terms', source: 'terms', text: terms });
   // ⭐ G5 (D61): only the votes THIS host's overlay shows — its own polls,
   // and the juries when it holds the court — never every host's.
