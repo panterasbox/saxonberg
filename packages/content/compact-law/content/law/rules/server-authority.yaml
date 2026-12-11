@@ -1,0 +1,27 @@
+# Server-authoritative — one of the game's own rules, received from the code
+# that implements it (the whole server/client split: every state lives on the
+# server; the client renders what it is sent). Census:
+# docs/slates/society/principle-census.md § The game's own rules
+# (Server-authoritative).
+title: The Server Decides
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/measurement.md § Tier A, A8
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Every state of the world lives on the server, and every act is
+          decided there. A client only sends commands and shows what it is
+          sent; nothing it does changes the world or shows a member what the
+          server has not sent them.
+        enforcement: wall
+        deliberation: [message-rendering.md — server-authoritative parsing; cockpit.md — server-authoritative per-viewer state and input mode]

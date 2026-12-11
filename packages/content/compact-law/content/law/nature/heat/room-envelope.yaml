@@ -1,0 +1,113 @@
+# The room envelope — a law of nature, received from the code that implements
+# it (platform AtmosphericMixin.envelopeSteadyStateK / reconcileEnvelope, the
+# RoomHeatExchange protocol and its implementers: SpaceHeating, Store,
+# ThermalRegulationMixin, trade-ranching Herdbook; ClimateControlMixin).
+# Census: docs/slates/society/principle-census.md § Heat ("Room envelope
+# steady state" and "Bodies warm the room they share", merged — one balance).
+title: The Room Envelope
+instrument: natural
+status: draft
+version: v0
+anchor: "building heat balance, U-value (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § The envelope, § The arithmetic, § People and beasts warm the room they share, § The active twin
+    - docs/subsystems/construction.md
+departs:
+  - A room has one air temperature; there are no positions inside it.
+  - The still-air films either side of a wall are one fixed resistance.
+  - Only a fixed skin of a wall counts toward the room's capacity, not its whole mass.
+  - A running fridge rejects no heat into its kitchen.
+  - An indoor campfire does not warm the room by convection; outdoors it warms only the bodies at its seats.
+  - A housed herd's heat is fixed watts, not anchored at its core, so a herd can warm a room past body temperature.
+articles:
+  - id: "1"
+    title: The balance
+    provisions:
+      - id: "1.1"
+        text: >-
+          A place that holds air drifts toward the temperature its losses and
+          gains balance at: T_ss = (U·T_out + Σ fixed watts + drive + Σ G·anchor)
+          / (U + Σ G) K, with time constant τ = C / (U + Σ G) s. C = 1206 J/(m³·K)
+          × its volume + ρ·c·A·{envelope.activeDepthM} m of its wall.
+        enforcement: wall
+        cites: [newton-cooling/1.1]
+        parameter: { key: envelope.activeDepthM, value: 0.01, range: [0.005, 0.05], setBy: the Prime Minister }
+        deliberation: [AtmosphericMixin.envelopeSteadyStateK; envelopeCoefficients — air 1.2 × 1005]
+      - id: "1.2"
+        text: >-
+          A wall loses U = A / (Σ t/k + {envelope.surfaceResistanceM2KPerW})
+          W/K over its exposed area A, from the material and thickness of
+          each layer the place names; a place that names no thickness has
+          {enclosure.defaultThicknessM} m. No one writes a room's insulation.
+        enforcement: wall
+        parameter:
+          key: [envelope.surfaceResistanceM2KPerW, enclosure.defaultThicknessM]
+          value: [0.17, 0.3]
+          range: [[0.12, 0.25], [0.1, 0.6]]
+          setBy: the Prime Minister
+        deliberation: ["EnclosureSpec { material, thicknessM }; Exposure.exteriorAreaM2"]
+      - id: "1.3"
+        text: >-
+          Each open way to the outside loses {envelope.openingUPerM3} W/K per
+          m³ of the room's volume. An open way to an enclosed neighbor
+          exchanges {envelope.openingUPerM3} W/K per m³ of the smaller room; a
+          shut one conducts through both walls in series with the films, over
+          the smaller room's volume^(2/3) m². A face onto an enclosed neighbor
+          loses nothing to the weather.
+        enforcement: wall
+        parameter: { key: envelope.openingUPerM3, value: 6, range: [3, 12], setBy: the Prime Minister }
+        deliberation: [U_open = openingUPerM3 · V · n; interiorConductanceWperK]
+      - id: "1.4"
+        text: >-
+          A place with no volume holds no state of its own. A vessel's wall is
+          its own material, 0.01 m thick unless it says otherwise.
+        enforcement: wall
+        deliberation: [ExitableVessel.enclosureDefaults; VESSEL_WALL_M]
+      - id: "1.5"
+        text: >-
+          A room left alone keeps drifting; its time away is never dropped.
+        enforcement: wall
+        deliberation: [no far-past guard on the envelope]
+  - id: "2"
+    title: What is in the room
+    provisions:
+      - id: "2.1"
+        text: >-
+          A fire warms its room by fixed watts. A store of melting ice pulls
+          its room toward 273.15 K through its packing.
+        enforcement: wall
+        deliberation: [SpaceHeating; Store — RoomHeatExchange]
+      - id: "2.2"
+        text: >-
+          Every body warms the room it is in by exactly what it loses,
+          anchored at its core, so a crowd cannot heat a room past its bodies'
+          core temperature. A housed herd adds fixed watts: count ×
+          {thermal.herdWPerKg075} W/kg^0.75 × m^0.75 × {thermal.herdMaintenance}
+          × (1 − {thermal.insensibleShare}), m the species' adult mass in kg.
+        enforcement: wall
+        cites: [heat-budget/1.8, basal-metabolism/1.4, room-envelope/S.1, room-envelope/S.2]
+        state: "mass exponent 0.75 here, 1 in basal-metabolism/1.1, 2/3 in heat-budget/1.1 — see issue #227"
+        deliberation: [ThermalRegulationMixin.roomHeatExchange; Herdbook.roomHeatExchange]
+      - id: "2.3"
+        text: >-
+          A powered cooler or heater drives its air toward its setpoint at its
+          rated capacity while supplied, holds at the setpoint, and lets the
+          air drift when the supply is cut.
+        enforcement: wall
+        deliberation: [ClimateControlMixin.envelopeDriveW; poweredTrajectory segments]
+      - id: "2.4"
+        text: >-
+          A change in what heats the room is billed from the moment it
+          happens: the time before it at the old output, the time after at the
+          new.
+        enforcement: wall
+        deliberation: [Burner calls reconcileEnvelope first; onContainableAdded/Removed breakpoints]
+  - id: S
+    title: Schedule — the herd
+    provisions:
+      - { id: S.1, text: "Kleiber's coefficient: {thermal.herdWPerKg075} W/kg^0.75.", parameter: { key: thermal.herdWPerKg075, value: 3.4 } }
+      - { id: S.2, text: "A herd's maintenance multiple: {thermal.herdMaintenance}.", parameter: { key: thermal.herdMaintenance, value: 2, range: [1.5, 3], setBy: the Prime Minister } }

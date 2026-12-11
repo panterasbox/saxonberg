@@ -1,0 +1,95 @@
+# Kinetics — a law of nature, received from the code that implements it
+# (platform lib/material/Kinetics.ts and KineticRecord.ts, run by ThermalMixin's
+# kinetic record): firing, curing, calcining, staling and inversion as one
+# rule over a material's `kinetics:` list. Census:
+# docs/slates/society/principle-census.md § Heat ("Thermal dose kinetics" and
+# "Point-curve kinetics", merged — one evaluator, two rate laws).
+title: Kinetics
+instrument: natural
+status: draft
+version: v0
+anchor: "z-value, thermal death time (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § Kinetics
+    - docs/subsystems/spoilage.md § Staling, § Kinetics
+    - docs/subsystems/ceramics.md
+departs:
+  - A change has one of two rate laws, a dose or a table of rates by temperature; real reactions follow neither exactly.
+  - A point-curve clock starts at the good's first read, not when it was made.
+  - A body keeps its last 24 temperature breakpoints, so a very long unread burn may lose its oldest stretch.
+  - Liquids run no point-curve changes yet.
+articles:
+  - id: "1"
+    title: The dose law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A change with a dose law banks a dose in seconds from the body's own
+          temperature history: dose += ∫ 10^((T − T_ref)/z) dt, T, T_ref and z
+          in K, T_ref and z the material's. It banks nothing below
+          T_ref − 3z.
+        enforcement: wall
+        deliberation: [Kinetics.rateAt; the 3·zK floor]
+      - id: "1.2"
+        text: >-
+          The degree of the change is min(1, dose / full dose) × min(1, agent /
+          optimum), the full dose in seconds and the agent's optimum the
+          material's, the agent read from the piece's own composition only.
+        enforcement: wall
+        deliberation: [KineticRecord — degree]
+      - id: "1.3"
+        text: >-
+          Time finishes the band a body is in; it never carries a change to a
+          rung whose reference heat the body has not reached.
+        enforcement: wall
+        deliberation: ["earth/clay authors three transitions, each with its own referenceK"]
+  - id: "2"
+    title: The point curve
+    provisions:
+      - id: "2.1"
+        text: >-
+          A change with a point curve runs at a rate per hour read from the
+          material's table of rates by temperature, linearly interpolated,
+          flat past the ends, at every temperature. Order 0 adds the rate; order 1 turns that share of what
+          is left.
+        enforcement: wall
+        deliberation: ["Kinetics point-curve rate; order 0 staling, order 1 inversion"]
+      - id: "2.2"
+        text: >-
+          A negative rate reverses the change, never past its floor.
+        enforcement: wall
+        deliberation: [a stale loaf reheated comes back to refreshFloor]
+  - id: "3"
+    title: What a change does
+    provisions:
+      - id: "3.1"
+        text: >-
+          Both laws integrate over the body's temperature history, read or
+          unread, with no cap on the gap. The history holds the body's last
+          24 temperature breakpoints.
+        enforcement: wall
+        cites: [newton-cooling/1.1]
+        deliberation: [the trajectory contract; no far-past guard; TRAJECTORY_RING_CAPACITY 24]
+      - id: "3.2"
+        text: >-
+          At a rung's degree the piece's material changes and it keeps its
+          identity. Its mass falls by the share the change drives off, and
+          what is driven off leaves as vapor into the chamber or the room.
+        enforcement: wall
+        deliberation: [KineticRecord mass factor; BiomeApi.vent]
+      - id: "3.3"
+        text: >-
+          A change's extent may lower the good's grade, from the grade it had
+          when the clock started.
+        enforcement: wall
+        deliberation: [Kinetics grade bands]
+      - id: "3.4"
+        text: >-
+          A change that needs starved air banks only in a chamber burning below
+          flaming completeness. A burning thing banks nothing.
+        enforcement: wall
+        deliberation: [requiresStarvedAir; FireLogic.mediumBurns]

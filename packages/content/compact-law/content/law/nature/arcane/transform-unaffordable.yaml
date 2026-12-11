@@ -1,0 +1,38 @@
+# Transform is unaffordable — no working changes what a thing is made of,
+# received from the code that implements it (the closed Effect union in
+# lib/magic/Effect.ts, which has no material-changing kind; PriceList's
+# VERB_LABOUR, which prices `transform` at 1000). Census:
+# docs/slates/society/principle-census.md § Magic — Transform is unaffordable.
+title: Transform Is Unaffordable
+instrument: natural
+status: draft
+version: v0
+anchor: "nuclear binding energy (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § Transform is not forbidden. It is unaffordable.
+    - docs/subsystems/magic.md § The governing invariant
+departs:
+  - The real gap between chemical and nuclear energy is about a millionfold; the price list puts transform a thousandfold above the next verb.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          No working changes the material an existing thing is made of. A
+          spell whose effects try is not loaded.
+        enforcement: wall
+        deliberation:
+          - "Effect is a closed union; MagicEffects.validate throws; SpellCatalogue drops the row"
+      - id: "1.2"
+        text: >-
+          The transform verb carries a labor factor of 1000, against 0.5 to 3
+          for every other verb. An item holding a transform working derives a
+          rarity from that factor that keeps it out of circulation.
+        enforcement: wall
+        deliberation:
+          - "PriceList.VERB_LABOUR — perceive 0.5, destroy 1, create 2, control 3, transform 1000"

@@ -1,0 +1,163 @@
+# The Title Act — received law written by the founder, in force since the code
+# implemented it (ParcelRegistry / ParcelApi, parcel_events; ChattelRegistry /
+# ChattelLogic, chattel_events; the residence pack's ascent gate). Class form,
+# codified rules, plus the founding titles the owner decided (uncodified until
+# the subdivision is made). Census: § I. The separation-of-powers slate first
+# named this act (§ 7l, the statute book: "grants delegate, titles convey").
+title: The Title Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/parcel.md
+    - docs/subsystems/chattel.md
+    - docs/subsystems/access.md § Nearest title decides
+    - docs/slates/society/separation-of-powers-slate.md § 7l
+articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the parcel registry and the chattel registry, and
+        the chain of title of each. Only this Act's acts write them.
+      enforcement: wall
+      deliberation:
+      - ParcelRegistry; ChattelRegistry
+    - id: '0.2'
+      text: Title enters the world only through a pack's claim when it is installed — a claim an act of admission authorizes (access-act/3.5) —
+        or down from a holder who divides or conveys what it holds. An extent no one
+        has claimed stays held by no one.
+      enforcement: wall
+      deliberation:
+      - ParcelApi.grant at pack install; subdivide; transfer
+    - id: '0.3'
+      text: 'A parcel''s use is set when it is made: by the claim that grants it,
+        by the plat that divides it, or else taken from its parent. No office zones,
+        and no act yet changes the use of a parcel that exists.'
+      enforcement: wall
+      deliberation:
+      - ParcelRegistry.subdivide / grant; landUseOf
+    - id: '0.4'
+      text: A member may read the titles they hold. No act yet lets a member read
+        who holds another parcel, or a chain of title; who may read them is an
+        open question for the polity.
+      enforcement: wall
+      deliberation:
+      - title (own holdings); ParcelEvent.findByExtent has no reader
+  - id: "1"
+    title: Definitions
+    provisions:
+      - id: "1.1"
+        text: >-
+          Title is the right to hold an extent — a path in the world and
+          everything under it — or a good. A holder is a member, a group, an
+          organization, or an office, as the Interpretation Act defines.
+      - id: "1.2"
+        text: >-
+          Use is a right, for a term, to use an extent whose title is
+          another's. Custody is holding a good whose title is another's;
+          custody is never ownership.
+        deliberation: ["parcel.md § grants; chattel.md; retail.md — custody without title is theft"]
+  - id: "2"
+    title: Extents
+    provisions:
+      - id: "2.1"
+        text: >-
+          The holder of an extent is the holder of the nearest parcel covering
+          it; each person holds their own home. An extent no parcel covers is
+          held by no one, and every permission over it is refused.
+        enforcement: wall
+        deliberation: [ParcelApi.ownerOf; AccessApi fails closed on null]
+      - id: "2.2"
+        text: >-
+          Title is written only through the parcel registry or a pack's claim.
+          Making content gives its maker credit, never title. A pack's claim
+          never displaces a title someone else holds.
+        enforcement: wall
+        deliberation: [ParcelRegistry gated; lint:untitled; ParcelApi.grant — kept / conflict]
+      - id: "2.3"
+        text: >-
+          Only a holder may divide its parcel. A part must fit the area its use
+          allows and its parent's floor space. Land no one has zoned is wild,
+          and admits no use.
+        enforcement: wall
+        deliberation: [refusalToSubdivide; LandUse bands; landUseOf defaults to wild]
+      - id: "2.4"
+        text: >-
+          A title passes to a person only when that person accepts it; to a
+          group, on the giver's authority alone.
+        enforcement: wall
+        deliberation: [TitleTransferController — bilateral consent]
+      - id: "2.5"
+        text: >-
+          A holder may grant use of its extent for a term. Use ends at its term
+          or when the holder revokes it, and whoever's use has ended is removed.
+          Keys to an extent are made only when it is sold, leased or provided,
+          and changed when a use ends.
+        enforcement: wall
+        deliberation: [grantUse / revokeUse; Lock.mintKeyway]
+      - id: "2.6"
+        text: >-
+          A person whose leased homes are below the condition in the Schedule
+          may not buy or lease another home.
+        enforcement: wall
+        judges: { criterion: the condition of the homes they already lease, appeal: none }
+        deliberation: [residence pack Ascent.ts; holding.md § The ascent gate (D6)]
+  - id: "3"
+    title: Goods
+    provisions:
+      - id: "3.1"
+        text: >-
+          Title to a good is recorded in the chattel registry under an id never
+          used again. A good's holder is the holder its title names; failing
+          that, the holder of the parcel it belongs to; failing that, its maker.
+        enforcement: wall
+        deliberation: [ChattelRegistry; ChattelLogic.ownerOf]
+      - id: "3.2"
+        text: >-
+          A good made from other goods belongs to the holder of what it was made
+          from; a good made in another's vessel, to the holder of the contents.
+        enforcement: wall
+        deliberation: [ContainmentApi.move title derivation; the communal-oven rule (owner, 2026-10-21)]
+      - id: "3.3"
+        text: >-
+          A stack of more than one bears no title. A bound title never moves.
+        enforcement: wall
+        deliberation: [isFungibleStack; transfer refuses bound]
+      - id: "3.4"
+        text: >-
+          Every transfer of a good records why: a gift, a sale, terms, or a
+          restoration. Giving a good passes its title unless the giver lends it.
+        enforcement: wall
+        deliberation: [transferChattel basis; give --lend]
+  - id: "4"
+    title: The record
+    provisions:
+      - id: "4.1"
+        text: >-
+          Every change of title, to an extent or a good, is added to its chain
+          of title, which no one may alter.
+        enforcement: wall
+        deliberation: [parcel_events; chattel_events]
+      - id: "4.2"
+        text: >-
+          The titles of a member who is absent pass as the Estate Act provides.
+        cites: [estate-act]
+  - id: S
+    title: Schedule
+    provisions:
+      - id: S.1
+        text: "The condition below which a person may not buy or lease another home: {residence.ascent.minCondition}."
+        parameter: { key: residence.ascent.minCondition, value: 0.5 }
+      - id: S.2
+        text: >-
+          The founding titles. The lounge is held by the Prime Minister's seat.
+          Dave's Bar, a part of the lounge, is held by the founder's Compact
+          character; where that character does not exist, or its titles pass
+          under the Estate Act, the bar passes to the holder of the lounge.
+        state: "uncodified — today both sit in one extent, /world/lounge, held by the lounge group; the subdivision and the transfer are owed, openly, before ratification"
+        deliberation: [owner, 2026-12-06 — the founder's "personal Monticello"; the lounge alone the backstop]

@@ -1,0 +1,85 @@
+# Illuminance — a law of nature, received from the code that implements it
+# (platform VisionModality.signalAt / walkFluxAt and mergeCapped; the Light
+# value object; VisionModality.perceiveFor's band shift). Census:
+# docs/slates/society/principle-census.md § Light — "Illuminance is flux over
+# area", "An opening cannot brighten past its source" and "A band shift
+# cannot manufacture photons", folded here as one law.
+title: Illuminance
+instrument: natural
+status: draft
+version: v0
+anchor: "Illuminance (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/light.md § Propagation, § An opening cannot make you brighter than what is through it
+    - docs/subsystems/light.md § A carried light lights the room, § A band shift cannot manufacture photons
+departs:
+  - "The bands are compressed for play: the brightest begins at 200 lux, where real sunlight reaches about 120,000."
+  - Light reaches a place from at most two places away; real light has no such horizon.
+  - A neighboring place lends light only while it is loaded, so a place can brighten or dim as the world loads around it.
+  - "A place's receiving area is the square of its linear extent, not measured from its walls; a spherical place uses its radius in meters as its area."
+  - An open way passes all the light that reaches it, whatever its size.
+articles:
+  - id: "1"
+    title: How much light reaches a place
+    provisions:
+      - id: "1.1"
+        text: >-
+          The light at a place is the flux reaching it divided by the area
+          that receives it: E = Φ/A, in lux, from lumens over square meters.
+          A place's area is the square of its linear extent in meters (its
+          own, else its zone's cell size), or 1 m² when it has none.
+        enforcement: wall
+        deliberation: [VisionModality.signalAt — acc.flux / loc.getSizeScale(); Location.getSizeScale]
+      - id: "1.2"
+        text: >-
+          A place's own light is the sum of its ambient light, every lit thing
+          in it, its lit fixtures, and every lit thing a person in it is
+          carrying. A light sealed inside a container carried by a person
+          lights nothing.
+        enforcement: wall
+        deliberation: [walkFluxAt legs (a)–(c); the one-level look into an occupant]
+      - id: "1.3"
+        text: >-
+          Light passes between places only through their ways, and reaches a
+          place from at most two places away. Through a boundary it passes
+          at that boundary's transmissivity for light; through an open way,
+          at a transmissivity of 1. Each way is taken once.
+        enforcement: wall
+        cites: [beer-lambert/1.2]
+        deliberation: [walkFluxAt legs (d) and (e); MAX_HOPS = 2; boundary.transmissivityInto('light'), EXIT_TAU = 1]
+      - id: "1.4"
+        text: >-
+          All the light arriving from neighboring places, taken together,
+          never brings a place above the illuminance of its brightest
+          neighbor. A place's own light adds without that limit.
+        enforcement: wall
+        deliberation: [mergeCapped; the solar-noon browser walk 2026-09-25]
+      - id: "1.5"
+        text: >-
+          Where light from several sources mixes, its color temperature is
+          the average of theirs, weighted by flux.
+        enforcement: wall
+        deliberation: [Light.add — the flux-weighted average]
+  - id: "2"
+    title: Seeing by it
+    provisions:
+      - id: "2.1"
+        text: >-
+          A creature reads the band (2.2) shifted by its species' band shift:
+          one that sees better in the dark reads dim light as brighter than
+          it is. Where there is no light at all, it sees nothing. A raw band
+          below its species' darkest seen band reads pitch-black; one above
+          its brightest dazzles it and reads one band below that brightest.
+        enforcement: wall
+        deliberation: [VisionModality.perceiveFor — the shift applies only when lux > 0; scotopicMin, photopicMax]
+      - id: "2.2"
+        text: >-
+          Illuminance reads in six bands: pitch-black below 1 lux, very-dim
+          from 1, dim from 5, lit from 20, bright from 60 and blinding from
+          200.
+        enforcement: wall
+        deliberation: ["Light.bandFor; base-library quantity/quantity-tags.yaml lux table"]

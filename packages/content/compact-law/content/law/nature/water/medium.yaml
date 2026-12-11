@@ -1,0 +1,72 @@
+# The media — a law of nature, received from the code that implements it
+# (platform lib/biome/Medium.ts: MEDIA; BiomeApi.mediumProps; WeaponProfile's
+# drag; Vocal.canVocalize; FireLogic; BodyPlan.portMedia). Census:
+# docs/slates/society/principle-census.md § Water, air and earth
+# (Medium drag and properties).
+title: The Media
+instrument: natural
+status: draft
+version: v0
+anchor: "drag (physics) (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/underwater.md § The medium — what water does to everything in it"
+departs:
+  - "Drag is one dimensionless number per medium, not worked out from speed and shape."
+  - "Sound in water arrives from no direction at all."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Every place is filled with a medium — air, water, vacuum, smoke,
+          blackdamp, stinkdamp or carbon dioxide — and the medium alone fixes its density, how it conducts heat,
+          whether it can be breathed, whether it burns, whether it carries a
+          voice, how far and from where sound carries, how light passes, and
+          its drag.
+        enforcement: wall
+        deliberation: ["MEDIA — one record per medium; a new medium is one entry"]
+      - id: "1.2"
+        text: >-
+          A voice sounds only in the media its body plan lists. Elsewhere speech
+          comes out as bubbles nobody hears, and words of a spell cannot be
+          spoken.
+        enforcement: wall
+        deliberation: ["Vocal.canVocalize — voice.media, default air"]
+      - id: "1.3"
+        text: >-
+          Nothing ignites where the medium does not support burning, and a
+          water place douses whatever arrives in it and everything it carries.
+        enforcement: wall
+        deliberation: ["FireLogic ignition refuses no-air", "Burner.completeness() is 0 under water"]
+      - id: "1.4"
+        text: >-
+          A sense organ works only in its own media. Smell and taste work in
+          air unless a body plan says otherwise.
+        enforcement: wall
+        deliberation: ["BodyPlan.portMedia / getModalitiesIn"]
+      - id: "1.5"
+        text: >-
+          Drag slows a weapon's tempo by 1/(1 + k·drag), where drag is 0 in
+          every gas and 1 in water, and k is 4 for a bladed, hafted, flail or
+          blunt weapon, 6 for a whip and 0.5 for a pointed one. A launcher does
+          not work under water unless it is made to.
+        enforcement: wall
+        deliberation: ["WeaponProfile.derive — FORM_DRAG", "Launcher worksUnderwater"]
+      - id: "1.6"
+        text: >-
+          A body under water, not at the surface, cannot eat or drink unless
+          it breathes that medium, and an open, empty vessel arriving in water
+          fills with it.
+        enforcement: wall
+        deliberation: ["Metabolic.canIngest"]
+      - id: "1.7"
+        text: >-
+          The media's densities, in kg/m³: air 1.225, water 1000, vacuum 0,
+          smoke 1.1, blackdamp 1.29, stinkdamp 1.36, carbon dioxide 1.98.
+        enforcement: wall
+        deliberation: ["MEDIA[*].densityKgM3"]

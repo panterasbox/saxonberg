@@ -1,0 +1,35 @@
+# Worth lives on the offer — one of the game's own rules, received from the
+# code that implements it (PricedOfferMixin: the price map belongs to the
+# offer; Money is never stamped on a good; Currency.faceValueOf prices a
+# coin). Census: docs/slates/society/principle-census.md § The game's own
+# rules (Worth lives on the offer).
+title: Worth Lives on the Offer
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/slates/society/economy-slate.md § Law 1 — Count things, don't price things
+    - docs/subsystems/retail.md § The shared price-list
+    - docs/subsystems/banking.md § Law compliance
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          No good carries a worth. A price belongs to an offer — the seller's
+          price list — and is settled between the two parties to a trade.
+        enforcement: wall
+        deliberation: ["PricedOfferMixin — prices, priceFor, setPrice; Money is never a worth on a good"]
+      - id: "1.2"
+        text: >-
+          A coin's face value is set by its currency, not by the coin. A coin
+          its currency does not recognize is refused, not counted at what it
+          says.
+        enforcement: wall
+        cites: [conservation-of-money/1.3]
+        deliberation: ["Currency.faceValueOf — an unresolved (currency, denomination) throws"]

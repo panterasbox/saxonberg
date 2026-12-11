@@ -1,0 +1,44 @@
+# Tarn's Rule — a cast is governed by the weaker of its two competences,
+# received from the code that implements it (the band gate in prepareCast via
+# competenceBandFor on both axes; MagicLogic.potencyFactor's minimum rank).
+# Census: docs/slates/society/principle-census.md § Magic — Tarn's Rule.
+title: Tarn's Rule
+instrument: natural
+status: draft
+version: v0
+anchor: "Liebig's law of the minimum (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § Tarn's Rule — the limiting faculty
+    - docs/subsystems/magic.md § The cast pipeline
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Every spell draws on two competences, its verb and its noun. A
+          caster may cast it only when both are at or above the spell's
+          required band.
+        enforcement: wall
+        deliberation:
+          - "prepareCast — the band gate on both grid axes"
+      - id: "1.2"
+        text: >-
+          A cast's potency is set by the weaker of the two:
+          potency = 1 + p · max(0, min(verb band, noun band) − required band),
+          counted in bands, with p = {magic.potency.competenceFactor}.
+        enforcement: wall
+        parameter: { key: magic.potency.competenceFactor, value: 0.25, range: [0.1, 0.5], setBy: the Prime Minister }
+        state: "potency above 1 multiplies delivered energy past what the mana couples to — see issue #228"
+        deliberation:
+          - "MagicLogic.potencyFactor"
+      - id: "1.3"
+        text: >-
+          Every cast credits both competences.
+        enforcement: wall
+        deliberation:
+          - "resolveCast — two subchecks of one ActSignature"
