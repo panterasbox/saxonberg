@@ -279,7 +279,7 @@ The **Producer House** is renamed the **Labor House** (the law's owed rename, de
 Parameters the law will set (the Schedule's rows), set by the PM with `config` until the Rules of the Floor are law:
 the passage threshold and its basis, each house's quorum, the second's requirement, the PM's veto window, the
 certification window, a bill's lapse from the seeking-a-second list and from the floor. The placeholders are in
-*Questions the owner answered* 3. How a Speaker election is counted: ⚠ open (E2).
+*Questions the owner answered* 3. A Speaker election is counted by **weighted ranked choice** (E2).
 
 ### Costs and who may
 
@@ -483,7 +483,11 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
 - ~~**E1**~~ — how the house votes to close nominations: **decided** (the owner, 2026-12-10: *"a, same as a bill"*) —
   a standing position, support or oppose, weighted by the member's standing in that house and growing as it is held,
   counted by the same carry rule and quorum as a bill; when it carries, nominations close.
-- **E2** — how the house votes to elect: its window, whether it needs a quorum, how it is counted, a tie.
+- **E2** — how the house votes to elect:
+  - ~~counting~~ — **decided** (the owner, 2026-12-10: *"a, ranked choice"*): weighted ranked choice — each member
+    ranks the candidates, each ballot weighs the member's standing in this house, the lowest is dropped round by round
+    until one holds a majority of the weight.
+  - its window · whether it needs a quorum · a tie — open.
 - **E3** — what the Clerk of the Courts does to attest, and when the Clerk's seat is empty.
 - **E4** — which houses: the Capital House only, or every vacant Speaker seat.
 - **E5** — what others see when a Speaker is elected.
