@@ -358,8 +358,15 @@ a **backdoor offering** — a promise about the future with no entity behind it.
 8. **Said everywhere in the same words** — the terms page, the alert, the ticker line and every ledger line: *"Beta
    capital standing. It votes now. It may not count after 1.0 — that is decided at ratification. Your gift and your
    founding-supporter mark are permanent."* A term that is not posted does not exist.
-9. ⚠ **Before the first dollar, confirm the terms with a lawyer** — standing tied to money is the one place a plain
-   reading should be checked: no financial return, not property, not transferable, and may be reset.
+9. **The terms say it plainly — no lawyer for the beta** (the owner, 2026-12-11; replaces *"confirm the terms with a
+   lawyer"*). The posted terms state that beta standing **is not property; cannot be transferred or sold; gives no
+   claim on revenue, profit or equity; may be reset or reweighted at ratification; is refundable only on the
+   platform's own terms; and never converts into equity or any security** — the owner: *"if we ever got over the
+   hurdles to become a real security, we wouldn't be doing that with any of the existing standing we'd IPO like anyone
+   else. so this beta even if we had a future on real capital markets is inert either way."* Nothing anywhere — the
+   stream, the site, a post — promises future equity. The worst case weighed: a securities claim needs an expectation
+   of profit, which these statements remove; a reset invites chargebacks and complaints, not a case; a Twitch action
+   is a ban. ⚠ A lawyer IS required the day standing becomes transferable or is tied to equity — a separate offering.
 
 ### What it needs
 
@@ -476,6 +483,103 @@ account for.
 | chapters | `rodney next` (`RodneyNextController`) | widen, never a second verb |
 | conversion count | `Events.PlayerFirstArrival` + `arrivedFrom` (session only) | persist the fact at the first-ever arrival |
 | sounds | `MediaAsset` provenance ([media.md](../../subsystems/media.md)) | reuse — license + source per asset |
+
+## Roundup — where the go-live list stands (2026-12-11)
+
+The owner, 2026-12-11: *"we're closing in on the last parts of the go live track … a round up of what we have left
+and see if there's anything else we need."* Status of each group in the build list below, then what the list is missing.
+
+### The list, by group
+
+| group | state |
+|---|---|
+| Moderation go-live (build 0) | ✅ MR !755 |
+| Staffing | ✅ MR !766 |
+| Court | ✅ MR !774 (polls with it) |
+| The broadcast | ✅ MR !791 — viewer marks and hotspots (§ 1.5–6) and more ticker sources (§ 2.3) left |
+| Data, backups and capacity | archive ✅ MR !799; the bench, the budget and the archive copy in flight (MR !817, build-2); **the hosting decision** waits on the bench's numbers; **the restore drill** not yet passed |
+| Capital faucet (build 0b) | in flight (MR !822, build-4) — ships **off**; the first `capital post` waits on the archive, a passed drill and the lawyer |
+| The floor | in flight (build-1, plan written 12-10) |
+| First-hour gaps | `score` and the TPA's words in flight (MR !821, build-3); the beta terms page ships in !822 (`?terms`). **Not in either:** the Link Twitch / Kick button in Settings (the faucet keys gifts on linked identities, so a Google sign-in cannot be credited without it), the starter phone posting on arrival, the arrival sign to Gate A |
+| The TPA's words | in flight (MR !821) |
+| Jurisdictions' moderation seats | Constabulary ✅; the Post, the show's crew and the floor's deputies unbuilt |
+| The launch prison | unbuilt (prison-slate § 6a); after Court, so unblocked |
+| Show night | unbuilt (§ 7) |
+| The MCP | unbuilt; blocked on personal access tokens (game-mcp-slate) |
+| Soon after / Later | unchanged |
+
+### Missing from the list (found 2026-12-11)
+
+Each is a gap to decide, not a decision.
+
+1. ~~**The lawyer's read**~~ — **decided 2026-12-11: no lawyer for the beta.** § 8 item 9 now names the statements
+   the posted terms carry instead; the first `capital post` waits on those, not a read. ⚠ The terms draft in the
+   capital-faucet build (MR !822) must carry them, *never converts into equity or any security* included.
+2. **A published privacy policy and terms of use, and a minimum age** — **decided 2026-12-11: 13 and over** (the
+   owner: *"13+ is fine"*). An age question at sign-up, before any account or character is made; under 13 is refused
+   and nothing is kept. The terms of use state the minimum; the privacy policy says what is kept, for how long and who
+   reads it (privacy-slate § 5 and § 5a are its source). Owed: the age question (code — a build), and both documents
+   drafted and published on the front page before the Twitch launch.
+3. **Build 0c — capital for the demo** — **decided 2026-12-11: on the path, before the launch** (the owner: *"we should
+   build this I think we have time to fit it in"*). Its design is [capital-allocation-slate](../society/capital-allocation-slate.md):
+   PM bounties (§ 1), the time deposit at the Governor's rate and the escrowed raise (§ 4), the law and its offices
+   (§ 5), the pipeline, insurance and where it is seen (§ 5a–c). Three items stay open for its requirements (§ 7: the
+   opening rate and terms, what a raise's plan must state and its deadline, selling shares before a venture trades);
+   its received law is written when it ships, code-first. It follows the money audit (gap 5), which fixes #209 first.
+4. **Which world is live at launch** — **decided 2026-12-11: the lounge, Dave's Bar, and a very small Market Street**
+   (the owner: *"just the lounge and the bar and then we're gonna have a very small 'market street' area with some shops
+   and banking on it for the bar. no other content really just the lounge/bar and some of their economic inputs"*).
+   - **Terminus, Hinkley Hills and the rest are not public and not online.** Most of what is there moves to **the test
+     harness pack**; the university and its surrounding city start over from a clean slate later. The owner: *"terminus
+     and hinkley and all that other shit is not public or even online really."*
+   - **Later, in this order of interest:** onboarding in the university, and the bar's economic backend built out
+     further — *"probably will include a return to terminus"*. The Saxonberg capital (demand-slate § 6b ‖) is not on
+     the launch path.
+   - ⚠ Consequences for the list above: the first-hour build's Terminus pieces (the ticket window, Gate A, the arrival
+     sign) are not launch-facing; a launch build is owed that ships the small Market Street and moves the rest into the
+     test harness (a pack move — a build agent's); demand-slate § 6b's build 2 shrinks to that street.
+   - **The TPA terminal takes you to Market Street** (the owner) — so the TPA and its words ARE in the launch world: a
+     gate by the lounge and bar, and one on the street.
+   - **The runner job at launch is wanted, not required** — the owner: *"it'd be cool to have the runner job up for
+     launch but it's not necessary. but testing out the job market is something we need done by players and you gotta
+     start somewhere."* The bar's run (§ 6b build 3) and the homepage line (build 4) are stretch goals for launch, and
+     the first real test of the job market by players when they come.
+5. **Money before money is real** — **decided 2026-12-11: a money audit build before launch, ahead of 0c** (the owner:
+   *"I'm gonna want to go over every zorkmid with a finetooth comb before we launch to prevent leaks. we've been loosey
+   goosey with it till now but once players start participating in an economy we can't do that anymore. better to find
+   stuff now than later"*). Money moves on launch night regardless of 0c — wages, tips, drinks. The audit:
+   - **every path a zorkmid takes** — each mint (the perpetual, `reserve override`, `treasury appropriate`, the
+     window), each burn, each transfer and settlement — named, and each checked against the conservation chokepoint;
+   - **a standing conservation check** — money in existence equals mints less burns, checked on a schedule and loud
+     when it drifts, so a leak is found the day it starts;
+   - the open money issues fixed in it: **#209** (concurrent updates lost; the perpetual's day-one over-mint), #193 (a
+     wage lost silently at clock-off), #229 (royalty legs read in minor units).
+6. **A first-visit pass** — **decided 2026-12-11: all of it gets fixed; bundle for efficiency** (the owner). Bundled as
+   **the launch walk**, one sweep build late on the path, once the launch world stands: a walk of the whole launch
+   world from sign-up (the age question) through the lounge, the bar, the TPA and Market Street, fixing what it finds,
+   starting with #158 (re-login answers 500), #184 (`dm <name>` binds nobody), #181 (a directed emote misses a contact
+   elsewhere) and #235 (the arrival walk is stale). #185 and #176 are moot with Terminus offline.
+7. **The soak backlog** — **decided 2026-12-11: soak is continuous, not a launch gate** (the owner: *"the soak process
+   is supposed to just be this continuous thing that's always checking and fixing things and I don't expect that
+   process to stop once we're live. it just works whenever the box is quiet and orchestrates the builders when its
+   not"*). Its findings are fixed as they come; a fix is proved by a short staged test and confirmed by the lane's next
+   rerun, never by holding a merge for a long run. Issues in content going offline close with the test-harness move.
+   Two are on the launch path because they hit every live night, with the data-and-capacity work: **#211** (a world
+   grows from ~0.8 GB to ~9 GB and stalls the event loop) and **#197** (the shutdown save outlasts its grace — a
+   restart could lose state).
+8. **The constitution's comment route** — **decided 2026-12-11: the game's forum, never Discord** (the owner: *"I have a
+   Discord but I'm trying to get all business done in the engine as much as possible. it's the only way we'll figure
+   out if it works or not"*). One Subject for the constitution (it ships: `compact-law`'s `subjects/constitution.yaml`);
+   a sub-subject per article later. The public page now opens with *Argue it in the game* and the route
+   (`forum The Constitution`). **Forums are in the launch world**, and ⚠ **the client's forum design is owed a fresh
+   look** before launch — the owner: *"we're gonna need to take a look at the client design for all this stuff again."*
+9. **The launch date** — **decided 2026-12-11** (the owner, tentative): **small unadvertised streams in January** to
+   work out the kinks, then **the community launch after the Super Bowl** (mid-February 2027), when the first Reddit
+   post goes out — *"that's when we'll really start trying to build our community."* The show's slot: **Saturdays
+   10am–12pm Pacific.** So the path above must stand by the first unadvertised stream in January for the shakeout,
+   and everything a newcomer meets (the launch world, the age question, the terms and policy, the forum, the launch
+   walk) by early February. The faucet's gating chain is now hosting → a passed drill → the terms carrying § 8 item 9's
+   statements → the first `capital post`.
 
 ## The go-live build list (2026-11-29)
 
