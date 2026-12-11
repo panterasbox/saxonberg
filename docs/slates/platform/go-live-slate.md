@@ -515,9 +515,11 @@ Each is a gap to decide, not a decision.
 1. ~~**The lawyer's read**~~ — **decided 2026-12-11: no lawyer for the beta.** § 8 item 9 now names the statements
    the posted terms carry instead; the first `capital post` waits on those, not a read. ⚠ The terms draft in the
    capital-faucet build (MR !822) must carry them, *never converts into equity or any security* included.
-2. **A published privacy policy and terms of use** for accounts. privacy-slate § 5 assumes a published policy; none
-   exists. ⚠ With it, **a minimum age** — a visitor from a study site may be a student, and sign-in is Google, so
-   nothing today asks.
+2. **A published privacy policy and terms of use, and a minimum age** — **decided 2026-12-11: 13 and over** (the
+   owner: *"13+ is fine"*). An age question at sign-up, before any account or character is made; under 13 is refused
+   and nothing is kept. The terms of use state the minimum; the privacy policy says what is kept, for how long and who
+   reads it (privacy-slate § 5 and § 5a are its source). Owed: the age question (code — a build), and both documents
+   drafted and published on the front page before the Twitch launch.
 3. **Build 0c — capital for the demo** (demand-slate § 6b: PM bounties, time deposits, the venture raise) was ruled
    *"with build 0b, before the Twitch launch"*. Nothing is in flight. Still on the path?
 4. **Which world is live at launch.** demand-slate § 6b's builds 2–4 (Market Street, the bar's run, the homepage
