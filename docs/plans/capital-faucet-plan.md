@@ -570,3 +570,28 @@ real look"* at fixing the Consumer/Producer Apis now rather than slating them.
 **Cost (estimated):** the rename + Consumer/Producer fold-in: ~2–3 h, mechanical (≈30 files, mostly tests). The
 standing ledger (generalizing capital's ledger, terms and acts by chamber; `CapitalApi` deleted): ~a day, a schema
 change, the surface rulings above, the drive re-written, and a re-drive. Together they push `/merge` by about a day.
+
+### Re-plan in review — one standing (owner rulings 14–16, 2026-12-11)
+
+The owner: verbs → `standing` subcommands; Fund's office the Receiver-General, Make's the Prime Minister; merit awards
+ship now. Waves, each landable, each ending at typecheck + touched tests + the gates it moves:
+
+- **R1 — one standing Api.** `InfluenceApi` → **`StandingApi`** (`api/standing.ts`); `ConsumerApi` and `ProducerApi`
+  deleted — their outside callers (`StandingController`'s `participationOf`, `TestHarnessLogic`'s two staging appends)
+  and their logic singletons' gates move to `StandingApi`. `ConsumerLogic`/`ProducerLogic` stay: the Play and Make
+  earning sources, internal.
+- **R2 — the standing ledger.** `capital_ledger` → **`standing_ledger`** (every line carries `stock`); `CapitalLine` →
+  `StandingLine`; `CapitalLogic` → `StandingLogic` (`/platform/idea/api/standing`); `CapitalStandings` → the ledger's
+  fold, `LedgerStandings`, folding every chamber (a Make award adds to Make's figure, beside the engagement tap's).
+  `CapitalApi` deleted: its acts are `StandingApi`'s, each asked of the office that **keeps** the chamber — a new
+  optional field on the office row, `keeps: fund` (receiver-general) / `keeps: make` (prime-minister).
+- **R3 — the verbs.** `standing terms|post|withdraw|award|lines|reverse` on the `standing` view; the `capital` view,
+  its CitizenMixin entry and `governance/capital/` controllers deleted; reason rows `capital-*` → `standing-*`. The
+  award: `standing award make <who> <units> <reason…>` — `<who>` a character (its account's Compact character is the
+  holder), units > 0.
+- **R4 — payment integration out of standing.** Valuing a platform's money (the split row, the receiving channel, US
+  dollars, the event id's dedupe) is the stream intake's: `StreamLogic` values the gift and hands `StandingApi.record` a
+  valued Fund gift; `CapitalSplit` moves to `lib/livestream/`. Standing decides only the standing facts (on air → minted
+  or off-air, posted terms, the rate, the match).
+- **R5 — the drive and the docs.** The drive's verbs change (`capital …` → `standing …`), plus a step for the merit
+  award; `docs/subsystems/capital.md` → `standing-ledger.md`; re-drive once after the batch.

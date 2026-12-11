@@ -135,19 +135,25 @@ No second read, no floor-side copy. (Engineering names it in the plan; build-1 i
 
 ### The command sheet
 
+⭐ **One standing (the owner, 2026-12-11, rulings 14–16):** every chamber's standing is one thing, read and kept by
+`standing`; a chamber's ledger, terms and office acts are `standing` subcommands naming the chamber (`fund` · `make` ·
+`play`). There is no `capital` verb.
+
 | syntax | does |
 |---|---|
-| `standing` | *(widened)* the Fund line shows your capital standing band and *beta*, on your Compact character |
-| `standing --ledger` | your capital ledger: one line per gift or reversal, newest first, in the terms' words |
+| `standing` | the Fund line shows your capital standing band and *beta*, on your Compact character |
+| `standing --ledger` | your standing ledger: one line per award, gift or reversal, newest first, in the terms' words |
 | `standing --held` | gifts held under your linked platform accounts that are not yet counted (so: none once linked — and the off-air ones, which never count) |
-| `capital terms` | reads the posted terms (the same page as the web) — or, before any are posted, the draft marked *not in effect* |
-| `capital post` | *(the Receiver-General)* posts the drafted terms as the new version, dated. **This is the switch**: minting runs from the posted time, at the rate the posted terms state. Posting a new version (a new rate) applies from its own time; lines already earned never change |
-| `capital withdraw` | *(the Receiver-General)* withdraws the posted terms; minting stops from that moment; the page says *withdrawn*, with the date |
-| `capital lines <who>` | *(the Receiver-General)* lists one holder's lines with their ids — `<who>` a character name or a platform handle (`twitch:blueheron_tv`) — so a reversal can name its line |
-| `capital reverse <line> <reference> <reason…>` | *(the Receiver-General)* files a reversing line for a refund or chargeback the platform did not send, citing the platform's own reference |
+| `standing terms [fund]` | reads a chamber's posted terms (the same page as the web) — or, before any are posted, the draft marked *not in effect*. Only Fund has terms; `fund` is the default |
+| `standing post fund` | *(the Receiver-General)* posts Fund's drafted terms as the new version, dated. **This is the switch** for Fund: minting runs from the posted time, at the rate the posted terms state |
+| `standing withdraw fund` | *(the Receiver-General)* withdraws Fund's posted terms; minting stops from that moment; the page says *withdrawn* |
+| `standing award make <who> <units> <reason…>` | *(the Prime Minister)* a merit award of Make standing to a character's account, citing its reason — a line on the standing ledger, reversible like any other |
+| `standing lines <who>` | *(a chamber's office)* lists one holder's lines in the chambers whose office you hold, with their ids — `<who>` a character name or a platform handle (`twitch:blueheron_tv`, `twitch:prime`) |
+| `standing reverse <line> <reference> <reason…>` | *(the line's chamber's office)* files a reversing line — for Fund, a refund or chargeback the platform did not send, citing its reference; for an award, its correction |
 
-Doctrine check: `capital` is the institution's noun (the Capital House's ledger) and its acts are subcommands; `standing`
-reads, and its views are options (R9), never new verbs.
+Doctrine check: `standing` is the noun (one verb, one word); the chambers are its argument, and each act is a
+subcommand of it. A chamber's acts are its **office's** — Fund the Receiver-General, Make the Prime Minister; Play has
+none yet (ruling 15).
 
 ### How a person gets the verb
 
@@ -349,6 +355,12 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 13. **The office's law**: the Offices Act gains **Schedule S.8 — the Receiver-General**: *"Receives the stream's support
     until incorporation: posts and withdraws the beta capital terms, and files the reversals the platforms do not send.
     Its pen is the accounts the stream's money arrives in."* It holds `/compact/capital` through **the Receivership**.
+
+14. **One standing** (2026-12-11): the verbs are `standing` subcommands naming the chamber; `capital` goes. The
+    standing reads, the ledger, the terms and the office acts are one standing surface for every chamber.
+15. **Who acts per chamber**: Fund — the Receiver-General; Make — the Prime Minister; Play — nobody yet.
+16. **Merit awards ship now**: `standing award make <who> <units> <reason…>` *(syntax drafted by the build — for the
+    owner's check in review)*.
 
 ## Words (drafted for the owner, 2026-12-10)
 
