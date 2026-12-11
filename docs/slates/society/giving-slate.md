@@ -200,7 +200,7 @@ held claims, reversing entries, the wording rules and the firewall all stand.
      Pool units ÷ net money in is the round's **discovered price**.
 - **The next round's posted price is set from the last discovered price**, within a
   bounded step. Demand reads off the bits pool; recurring patrons are insulated from it.
-- **The concave curve applies per patron per month**: $50 a month earns meaningfully less
+- ⛔ **SUPERSEDED 2026-12-06 (owner): capital launches 1 for 1, linear** — *"I need the money and I don't want to discourage large donos"*; a curve favoring many small gifts is a later change the community may agree to (draft constitution III.4 leaves the method to law). The original line: **The concave curve applies per patron per month**: $50 a month earns meaningfully less
   than 10× $5 a month, but the same every month.
 - **Bounded issuance.** New rate locks open only in windows. Supply = the recurring rates
   × their months, plus one fixed pool per round, so issuance is predictable.
@@ -359,7 +359,13 @@ risk."* (Not legal advice; the shape of the question for counsel.)
    ⚠ **Delaware** governs the entity — a class of voting stock with limited economic rights is possible, and stock
    ledgers on a blockchain have been allowed since 2017 — but federal law governs the **sale**, wherever the entity is
    incorporated. (DAO-specific statutes are Wyoming's, Utah's and the Marshall Islands', not Delaware's.)
-3. ⭐ **The vote never transfers** (lenses 4 and 7). A market in votes is vote-buying built in as a feature, and it
+3. ⛔ **SUPERSEDED 2026-12-05 (owner) — capital's vote follows its stake, like voting stock.** *"corporations
+   work, I'm not trying to overturn centuries of proven capitalist institutions."* Equity that moves without its vote
+   is the odd case (founder-control share classes), and it rewards the wrong holder. The protection against capital is
+   the other two chambers: the constitution holds only that **labor and consumer influence never transfer** (proposed,
+   draft constitution, now II.2), so capital cannot buy them; capital's transfer is statute (the Capital Standing
+   Act), when the model earns it. ⚠ Beta protections built for stake that never moves (decay first) get re-checked
+   then. The original item, kept for the record: **The vote never transfers** (lenses 4 and 7). A market in votes is vote-buying built in as a feature, and it
    defeats every protection the [beta terms](../../compact/governance/beta-standing-terms.md) rest on: buying from many
    small holders beats the concave curve, a bought vote is not the presence decay measures, and alts undo *the act, not
    the amount* and one Compact character per account. With the founder majority, a buyer buys a stake that can never win.
@@ -374,3 +380,19 @@ risk."* (Not legal advice; the shape of the question for counsel.)
      will show.
    - **[CANDIDATE] A shadow price** — what beta standing *would* be worth if it traded, derived from discovered prices
      and published: a scoreboard, not a claim.
+
+## The founding-member mark (2026-12-06) **[CANDIDATE — the owner]**
+
+The owner, finalizing the constitution's founding article: pre-ratification influence is **provisional** (draft
+constitution IX.3 — ratification may reset everyone to zero), so the one guarantee on offer to early supporters is *"a
+founders badge of some sort … it could just be an NFT we mint and people can value that however they want."* Not
+constitutional — *"it's a constitution not a marketing doc."*
+
+- **Where it could live with no new machinery:** a *founding member* **deed in the chronicle**, the append-only
+  identity ledger ([chronicle.md](../../subsystems/chronicle.md)). Permanent, and under draft constitution VI.2 (the
+  record is closed, never erased) it outlasts the clean slate itself. No badge system exists anywhere yet; a visible
+  mark on the profile or `score` card is the display question.
+- **An NFT mirror, optionally, later** — a free mint is a collectible; ⚠ a **sold** token edges toward the securities
+  line the firewall was about (not legal advice; for counsel).
+- **Open:** who qualifies (beta givers, beta players, both), what the mark looks like, and whether it is minted at
+  ratification or as earned.

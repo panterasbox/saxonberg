@@ -1,0 +1,43 @@
+# Cullet — a law of nature, received from the code that implements it (glass
+# remelts by phase change: Meltable, poolVesselIn, the pool's payload blend;
+# the kernel salvage branch for meltable non-metals; trade-glass TintedMixin).
+# Census: docs/slates/society/principle-census.md § Materials and making
+# (cullet goes one way toward green).
+title: Cullet
+instrument: natural
+status: draft
+version: v0
+anchor: "Cullet (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/glass.md § Cullet goes one way toward green, § Colour is a grade, never a choice
+departs:
+  - The pot adds no iron of its own to what melts in it.
+  - There is no decolorizer, so nothing makes green glass clearer.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Glass melts above its melting point and keeps what is in it. A melted
+          piece pools into the pot beside it.
+        enforcement: wall
+        deliberation: [Meltable; poolVesselIn — the pool carries the piece's makeup]
+        cites: [glass-working-range/1.4]
+      - id: "1.2"
+        text: >-
+          Glass melted into a pot blends by volume with the glass already
+          there, and sets back into a lump of the blend.
+        enforcement: wall
+        deliberation: [the pool blends by volume]
+      - id: "1.3"
+        text: >-
+          So remelted glass is never clearer than what went in: one green
+          piece tints the whole pot.
+        enforcement: wall
+        cites: [beer-lambert/1.3]
+        deliberation: [glass.md § Cullet goes one way toward green]

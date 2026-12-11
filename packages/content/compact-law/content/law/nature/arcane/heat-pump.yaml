@@ -1,0 +1,66 @@
+# Cooling is a heat pump — no working destroys heat, received from the code
+# that implements it (MagicLogic.costOf → heatPumpWorkTau, heatMovedByCoolingJ,
+# absorbWasteHeat; lint:spell-cost requires a cold row to declare the model).
+# Census: docs/slates/society/principle-census.md § Magic — Cooling is a heat
+# pump.
+title: Cooling Is a Heat Pump
+instrument: natural
+status: draft
+version: v0
+anchor: "Carnot's theorem (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § The price list (Heat removal)
+    - docs/subsystems/magic.md § The cost gate — lint:spell-cost
+departs:
+  - The hot side is a fixed 310 K, whatever the caster's actual temperature.
+  - A real heat pump rejects Q + W at its hot side; ours rejects Q plus the waste share of its cost (1.3).
+  - The cold side is never taken below 1 K, so the cost near absolute zero is very large rather than infinite.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A cooling working moves heat out of its target into the caster. It
+          costs its floor plus the work to lift that heat:
+          W = Q·(T_hot − T_cold) / (T_cold · c) / 1000 τ, where Q is the
+          spell's stated joules at its strongest band, T_hot = 310 K, T_cold
+          the target's temperature in K after Q is removed (never below 1 K;
+          T_hot when the target has no temperature), and c the share of the
+          Carnot limit reached, {magic.heatPump.carnotFraction}.
+        enforcement: wall
+        parameter: { key: magic.heatPump.carnotFraction, value: 0.4, range: [0.2, 0.8], setBy: the Prime Minister }
+        cites: [halloway-equivalence/2.1]
+        deliberation:
+          - "heatPumpWorkTau"
+      - id: "1.2"
+        text: >-
+          Moving heat into something hotter than the caster costs the floor
+          and nothing more.
+        enforcement: wall
+        deliberation:
+          - "heatPumpWorkTau — max(0, T_hot − T_cold)"
+      - id: "1.3"
+        text: >-
+          A caster who regulates their temperature absorbs Q plus the
+          working's waste heat.
+        enforcement: wall
+        cites: [casting-losses/1.1, halloway-equivalence/2.1]
+        state: >-
+          Not Q + W as the balance requires: only the waste share of W lands
+          (see issue #227). The target loses Q times the working's potency
+          while the caster absorbs the unscaled Q (#228). A charged cooling
+          item takes only its waste; the heat it removes lands nowhere.
+        deliberation:
+          - "absorbWasteHeat(ctx, cost, heatMovedByCoolingJ(spell))"
+      - id: "1.4"
+        text: >-
+          A spell that removes heat must declare the heat-pump cost; a flat
+          price for cooling is refused.
+        enforcement: norm
+        deliberation:
+          - "lint:spell-cost — COOLING_CHANNELS"

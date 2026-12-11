@@ -1,0 +1,48 @@
+# Breathable air is a displacement figure — a law of nature, received from the
+# code that implements it (platform BiomeLogic.hasBreathableShare, read by
+# lib/respiration Respiration). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: Breathable Air
+instrument: natural
+status: draft
+version: v0
+anchor: "Hypoxia (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/respiration.md § A breathable TAG is not breathable AIR
+    - docs/subsystems/mining.md § The third damp
+departs:
+  - Air is breathable or not at one threshold; the oxygen's partial pressure is not worked out.
+  - Every other gas counts against the air by its share alone, whatever it is.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Air is breathable only while enough of it is left: the share not
+          taken by other gases, 1 − Σ(their fractions), must be at least
+          {atmosphere.breathableAirShare}.
+        enforcement: wall
+        parameter: { key: atmosphere.breathableAirShare, value: 0.76, range: [0.70, 0.85], setBy: the Prime Minister }
+        cites: [mine-air/1.2]
+        state: "a mine working's spent air is not measured on this share; see mine-air/1.2 and issue #227"
+        deliberation: [BiomeLogic.hasBreathableShare — atmosphere.breathableAirShare]
+      - id: "1.2"
+        text: >-
+          A medium that is not breathable by kind is not breathed, however
+          little else is in it. A body immersed in a liquid breathes that
+          liquid or nothing.
+        enforcement: wall
+        deliberation: [BiomeLogic.isBreathableMixture — the tag and the share both]
+      - id: "1.3"
+        text: >-
+          Breathability measures displacement, not poison. A gas that harms
+          does so by its own dose, folded into the body's toxin burden; it
+          does not make the air unbreathable below the displacement
+          threshold.
+        enforcement: wall
+        deliberation: ["applyMediumContents — a gas row's toxicity × fraction"]

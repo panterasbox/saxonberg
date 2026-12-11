@@ -1,0 +1,41 @@
+# Competence buys precision, never yield — one of the game's own rules,
+# received from the code that implements it (the per-viewer survey bracket,
+# COMPETENCE_HALF_WIDTH in lib/advancement/CompetenceBand; no yield or grade
+# term reads a competence band). Census:
+# docs/slates/society/principle-census.md § The game's own rules (Competence
+# buys precision, never yield).
+title: Competence Buys Precision
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/husbandry.md § Why competence sharpens instruments and never multiplies yield
+    - docs/subsystems/soil.md § D5
+    - docs/subsystems/instrumentation.md
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Competence narrows what a reading reports: the true value always lies
+          inside the bracket, whose half-width is a share of the value read —
+          untrained 8%, novice 5%, competent 2.5%, proficient 1.2%, expert
+          0.5%. A temperature is out by an absolute 8, 4, 2, 1 and 0.5 K by
+          the same bands; a sun or moon elevation by 12, 6, 2, 0.5 and 0.1
+          degrees. A reading in words has no bracket. The band read with is
+          the lower of the reader's and the instrument's ceiling.
+        enforcement: wall
+        deliberation: ["COMPETENCE_HALF_WIDTH[band]; TemperatureReading KELVIN_ERROR; ElevationReading ARC_ERROR; Reading.ceilingOf"]
+      - id: "1.2"
+        text: >-
+          Competence never multiplies what a field, a craft or a beast yields,
+          and never raises a grade. What the world gives depends on the world
+          and on what was done to it.
+        enforcement: wall
+        cites: [weakest-link-grade/1.1]
+        deliberation: [husbandry.md — no yield bonus; the band is read by instruments, not by the plant]

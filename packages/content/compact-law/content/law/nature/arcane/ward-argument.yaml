@@ -1,0 +1,42 @@
+# The Ward Argument — suppression can filter by grid address, received from
+# the code that implements it (lib/magic/Suppression.ts; MagicApi.suppressionAt
+# + suppressionAtDeep; the veto in prepareCast). Census:
+# docs/slates/society/principle-census.md § Magic — Ward Argument.
+title: The Ward Argument
+instrument: natural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/arcane-science.md § The Ward Argument
+    - docs/subsystems/magic.md § Impulse vs modifier; provenance; suppression
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A place may suppress all magic, or only workings of named verbs or
+          named nouns. A working is suppressed when its verb or its noun is
+          named.
+        enforcement: wall
+        deliberation:
+          - "Suppressions.suppresses — {all: true} or a verbs/nouns filter"
+      - id: "1.2"
+        text: >-
+          Whether a place is suppressed is found by walking outward from it
+          through what contains it, then its zone; the nearest field found
+          governs.
+        enforcement: wall
+        deliberation:
+          - "suppressionAt — the outward containment walk; suppressionAtDeep — the zone tier"
+      - id: "1.3"
+        text: >-
+          A cast is refused inside a field that suppresses it, and nothing is
+          spent.
+        enforcement: wall
+        deliberation:
+          - "prepareCast — the suppression veto"

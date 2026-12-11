@@ -1,0 +1,192 @@
+# The Commerce Act — received law written by the founder, in force since the
+# code implemented it (ContractLogic — escrow, conditions, breach;
+# EmploymentLogic — wages, shifts, hiring, arrears; TipController; ForSale,
+# ConsignmentShelf, Stock; HirableMixin). Class form, codified only. Prices a
+# shop sets for itself (the stocking rule, the terms margin, the import
+# backstop) are the market's mechanism, not law. Census: § J (and § G.7).
+# Revised 2026-12-06 (owner): a statute states its INSTITUTIONS (who provides
+# the service — escrow at the poster's bank) and its GUARANTEES (what a
+# person can rely on — the reward exists from posting), not only rules.
+title: The Commerce Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/contract.md
+    - docs/subsystems/employment.md
+    - docs/subsystems/retail.md
+    - docs/subsystems/credit.md § A wage is a loan or a refusal
+articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the contract registry, which alone writes gigs and
+        claims, and checks a gig's condition when its claimant asks.
+      enforcement: wall
+      deliberation:
+      - ContractLogic — the custodian rule; fulfill
+    - id: '0.2'
+      text: 'A house is run by its proprietor and its appointing authority: they create
+        its seats, set their wages, and read its books.'
+      enforcement: wall
+      cites:
+      - interpretation-act/2.2
+      deliberation:
+      - house verbs; HouseControllerBase
+    - id: '0.3'
+      text: A shop holds consigned goods in custody and keeps their listing; a hire
+        house keeps its hire book.
+      enforcement: wall
+      deliberation:
+      - ConsignmentShelf; HireBook
+    - id: '0.4'
+      text: Banks are as the Money Act provides.
+      cites:
+      - money-act/1.3
+    - id: '0.5'
+      text: A house's roster is read by its proprietor and its seat-holders, and by the appointing
+        authority of an employer that hires from it; its wage arrears by its proprietor and staff.
+        A breach is recorded and read by no member. A tip jar is read by anyone who looks into
+        it; a hire book by anyone who reads it, and it shows only hires that are overdue.
+      enforcement: wall
+      state: 'a gap, not a design: a worker cannot read what they are owed'
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
+  - id: "1"
+    title: Gigs
+    provisions:
+      - id: "1.1"
+        text: >-
+          A gig is a promise of a reward for a condition the world can check: a
+          delivery, a supply, or a cleaning. A gig may not promise a condition
+          that already holds, or particular pieces of a good that is counted
+          rather than told apart.
+        enforcement: wall
+        deliberation: [Condition.validate — CONDITION_TEMPLATES]
+      - id: "1.2"
+        text: >-
+          A gig's reward is held in escrow, in an account of its own at the
+          poster's bank, until it is paid or returned: an open bounty's from the
+          moment it is posted, an exclusive gig's from the moment it is
+          claimed. While it is held, the reward exists and no one may spend it,
+          the poster included. A poster who cannot fund an open bounty cannot
+          post it; an exclusive gig is funded when it is claimed, as 1.4
+          provides.
+        enforcement: wall
+        deliberation: [Account.escrowAccountFor; escrowClose asserts zero; contract.md § Escrow — "no credit is given"]
+      - id: "1.3"
+        text: >-
+          Gigs and claims are kept only by the contract registry, and each party
+          holds a paper of every gig they are party to.
+        enforcement: wall
+        deliberation: [ContractLogic — the custodian rule; DocumentApi.saveInstrument]
+      - id: "1.4"
+        text: >-
+          No one may claim their own gig. A claim lapses after the claim period,
+          and the gig opens again. An exclusive gig whose poster can no longer
+          fund it when it is claimed closes.
+        enforcement: wall
+        deliberation: [ContractLogic claim; expireStale]
+      - id: "1.5"
+        text: >-
+          A gig pays only when its claimant asks and the world finds the
+          condition met — for a delivery, the goods at the destination and out
+          of the claimant's hands.
+        enforcement: wall
+        deliberation: [ContractLogic fulfill / complete; holdsFor]
+      - id: "1.6"
+        text: >-
+          A claimant who abandons a gig, or lets the claim lapse, breaks it: the
+          reward returns to the poster, and the breach is recorded against the
+          claimant for good.
+        enforcement: wall
+        judges: { criterion: abandonment or lapse, appeal: none }
+        deliberation: [ContractLogic.breachClaim]
+  - id: "2"
+    title: Work
+    provisions:
+      - id: "2.1"
+        text: >-
+          A worker is paid their seat's wage, from the house's account at its
+          bank into theirs, for the game-hours they are on shift, at the
+          shift's end; a worker with no account is not paid. Only the worker starts their own shift;
+          holding a seat pays nothing. A shift ends when the worker leaves the
+          world. A proprietor is never paid a wage for keeping their own house.
+        enforcement: wall
+        deliberation: [settleShiftWage; clock on; Employed.leaveShifts]
+      - id: "2.2"
+        text: >-
+          A house pays what it owes its workers first. A wage it cannot pay is
+          recorded as owed to the worker, and its proprietor is told. A
+          character the polity plays, unpaid longer than the unpaid period,
+          quits.
+        enforcement: wall
+        deliberation: [payHouseWageImpl, refuseWage; Employed.onWageRefused]
+      - id: "2.3"
+        text: >-
+          A seat may require of an applicant only completed gigs, a discipline,
+          a band of competence in it, or membership in a guild — never species,
+          lineage, trait, renown, or wealth. A refusal names what was required
+          and what the applicant has.
+        enforcement: wall
+        judges: { criterion: the seat's stated requirements, and only those, appeal: none }
+        deliberation: [POSITION_REQUIREMENT_KEYS; lint:openings; employment.md § The opening, the criterion, and the sign]
+      - id: "2.4"
+        text: >-
+          A seat is filled on the spot, by a reviewed application, or from a
+          guild's members, as the seat says. Only its appointing authority
+          appoints or dismisses. A dismissed worker is owed only what their
+          shift has earned.
+        enforcement: wall
+        judges: { criterion: the appointing authority's judgment, appeal: none }
+      - id: "2.5"
+        text: >-
+          A tip in coin goes into the jar, off every ledger. A tip by transfer —
+          or from a patron with no coin — is paid to the worker on shift. Only a
+          worker on shift may empty the jar.
+        enforcement: wall
+        deliberation: [TipController; collect gated on isFulfilling]
+  - id: "3"
+    title: Selling
+    provisions:
+      - id: "3.1"
+        text: >-
+          A seller hands over nothing until payment clears, and every refusal
+          comes before any money moves. Title passes to the buyer, or to the
+          buyer's house when the house pays.
+        enforcement: wall
+        deliberation: [ForSale.sell; owner, 2026-11-15 — money first, goods after]
+      - id: "3.2"
+        text: >-
+          A member may leave a good with a shop to sell for them; the shop holds
+          it in custody, and the title stays the member's. The good must be the
+          member's or no one's, not bound, worn, or spoiled; it goes one at a
+          time; the member must hold an account and stay under the listing
+          limit.
+        enforcement: wall
+        cites: [title-act/1.2]
+        deliberation: [ConsignmentShelf.consignBy]
+      - id: "3.3"
+        text: >-
+          When the shop sells it, the shop keeps the commission, the rest goes
+          to the member, and the title passes to the buyer. Only the member may
+          take an unsold good back.
+        enforcement: wall
+      - id: "3.4"
+        text: >-
+          A hired good is paid for up front, for its term, and is held in
+          custody; keeping it past the term is shown, never charged.
+        enforcement: wall
+        deliberation: [RentController; HireBook; HirableMixin]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The claim period: {contract.claimExpiryGameHours} game-hours.", parameter: { key: contract.claimExpiryGameHours, value: 48 } }
+      - { id: S.2, text: "The unpaid period: {employment.unpaidStandGameDays} game-days.", parameter: { key: employment.unpaidStandGameDays, value: 3 } }
+      - { id: S.3, text: "The listing limit: {retail.consignment.listingCap}, unless a shelf sets its own.", parameter: { key: retail.consignment.listingCap, value: 24 } }
+      - { id: S.4, text: "The commission: {retail.consignment.commissionRate}.", parameter: { key: retail.consignment.commissionRate, value: 0.15, setBy: the Minister of Finance } }

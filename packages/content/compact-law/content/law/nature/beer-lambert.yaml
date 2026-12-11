@@ -1,0 +1,51 @@
+# The Beer–Lambert law — a law of nature, received from the code that
+# implements it (platform Exposure.faceTransmittance and the vision walk;
+# trade-glass TintedMixin; the water band's light). Census:
+# docs/slates/society/principle-census.md § Light.
+title: The Beer–Lambert Law
+instrument: natural
+status: draft
+version: v0
+anchor: "Beer–Lambert law (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/construction.md § The one rule (light)
+    - docs/subsystems/glass.md § Colour is a grade, never a choice
+    - docs/subsystems/underwater.md § The medium
+departs:
+  - Under water, light falls as a whole and its color shifts by a warmth figure; the colors are not folded one by one.
+  - A transmitting wall passes a quarter of the sky's light, whatever its angle to the sun.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Light passing through matter falls exponentially with the thickness
+          it crosses: T = e^(−α·t), where α is the matter's absorption per
+          meter and t its thickness.
+        enforcement: wall
+        deliberation: [Material.lightAbsorption; a layer passes e^(−α·t)]
+      - id: "1.2"
+        text: >-
+          A face passes the product of what each of its layers passes. Matter
+          with no absorption figure passes no light.
+        enforcement: wall
+        deliberation: [Exposure.faceTransmittance — the one place a face's transmittance is computed]
+      - id: "1.3"
+        text: >-
+          Absorption differs by color. So the color of glass follows from what
+          is in it: iron passes green and holds back red and blue, and carbon
+          holds back blue. More iron is greener and darker. No act makes glass
+          a color its contents do not.
+        enforcement: wall
+        deliberation: [trade-glass TintedMixin — per-channel; colour is a grade, never a choice]
+      - id: "1.4"
+        text: >-
+          In water, light falls to a hundredth of the surface's at the depth of
+          the water's clarity, and red goes first.
+        enforcement: wall
+        deliberation: [Band.getAmbientFlux × 0.01^(depth/clarity); color temperature 6500 + 1500·depth K]

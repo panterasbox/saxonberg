@@ -5,6 +5,7 @@
     "@saxonberg/content-arcana": "workspace:*",
     "@saxonberg/content-arcane-library": "workspace:*",
     "@saxonberg/content-base-library": "workspace:*",
+    "@saxonberg/content-compact-law": "workspace:*",
     "@saxonberg/content-corpo-aevex": "workspace:*",
     "@saxonberg/content-corpo-goodkin": "workspace:*",
     "@saxonberg/content-corpo-hollis": "workspace:*",

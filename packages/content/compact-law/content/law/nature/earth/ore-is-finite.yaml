@@ -1,0 +1,41 @@
+# Ore is finite — a law of nature, received from the code that implements it
+# (/system/ground Deposit.sampleAt; trade-mining Working.facesOf and the
+# per-face record). Census: docs/slates/society/principle-census.md § Water,
+# air and earth.
+title: Ore Is Finite
+instrument: natural
+status: draft
+version: v0
+anchor: "Non-renewable resource (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/mining.md § The body is finite
+    - docs/subsystems/mining.md § The geology field
+departs:
+  - A face of ore holds a fixed count of lumps, whatever its size or grade.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Ore lies only where the ground's deposit puts it, fixed by its seed
+          and never drawn. Nothing creates ore.
+        enforcement: wall
+        deliberation: [Deposit.sampleAt — pin over lean over procedural]
+      - id: "1.2"
+        text: >-
+          A fresh face of ore holds 8 lumps; each cut takes 1. In a working
+          that is held, each lump taken is taken for good: nothing restores a
+          worked face.
+        enforcement: wall
+        cites: [ground-stability/1.4]
+        deliberation: [FACE_LUMPS 8, HEW_LUMPS 1; workedFaces on the room's own record]
+      - id: "1.3"
+        text: >-
+          A sample split from a lot carries the lot's grade.
+        enforcement: wall
+        deliberation: [Ore.onSplit]

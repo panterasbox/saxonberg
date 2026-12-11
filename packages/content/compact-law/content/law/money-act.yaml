@@ -1,0 +1,183 @@
+# The Money Act — received law written by the founder, in force since the
+# code implemented it (BankingLogic.postTransaction — the conservation
+# chokepoint; Currency, Coinage, Terms, LedgerEntry; the reserve's mint lanes;
+# lint:no-authored-faucet). Institution-first (owner, 2026-12-06): who
+# provides money and banking, what a person can rely on, then the rules.
+# Taxes, appropriation, lending and the Arrival Note are the Treasury and
+# Credit Act's. Census: § F.
+title: The Money Act
+instrument: structural
+status: draft
+version: v0
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/banking.md
+    - docs/subsystems/credit.md § The one sentence, § The two lanes
+articles:
+  - id: '0'
+    title: Institutions
+    provisions:
+    - id: '0.1'
+      text: The executive keeps the ledger, which only the movements of this Act write.
+        The Central Bank is an institution of the executive, and its Governor an
+        office under the Offices Act.
+      enforcement: wall
+      deliberation:
+      - postTransaction the sole writer
+    - id: '0.2'
+      text: A member may read only their own accounts. A house's books are read by
+        its proprietor and appointing authority; the treasury's by the Minister of
+        Finance; the reserve's by the Governor.
+      enforcement: wall
+      deliberation:
+      - bank / bank statement via myAccountAt; house book; requiresFinanceMinister;
+        requiresGovernor
+    - id: '0.3'
+      text: A business is chartered to bank by whoever holds title to it; no office
+        charters banks.
+      enforcement: wall
+      deliberation:
+      - Business.charter — written with the business row
+    - id: '0.4'
+      text: A bank holds each depositor's money in the depositor's own account; it
+        is never the bank's, and a bank cannot spend it.
+      enforcement: wall
+      deliberation:
+      - banking.md — custodial banks
+    - id: '0.5'
+      text: The total money in the world and the count of active members are read by the Governor
+        alone. The reason for a creation or a retirement is read by the holder of the account
+        it touched.
+      enforcement: wall
+      deliberation:
+      - readers — code census 2026-12-06 (Interpretation 5.1)
+  - id: "1"
+    title: The institutions
+    provisions:
+      - id: "1.1"
+        text: >-
+          The polity's money is the zorkmid. It is backed by nothing; no good,
+          mined or made, becomes money.
+        enforcement: wall
+        deliberation: [Currency.ts; banking.md § The money model]
+      - id: "1.2"
+        text: >-
+          The Central Bank, headed by its Governor, alone creates money, by the
+          means in Article 3, and alone issues coin. It banks only for the
+          state; the treasury's account is held there.
+        enforcement: wall
+        cites: [offices-act/S.3]
+        deliberation: [issueCashImpl; ensureVenueAccount; banking.md § Every account names a real custodian]
+      - id: "1.3"
+        text: >-
+          Every other account is held at a commercial bank: a business
+          chartered to bank. Each of the five corporations runs a bank as its
+          finance arm; a bank may also stand on its own. A bank serves an
+          account at every one of its branches, and posts its Terms — its fees,
+          its minimum balance, and, if it lends, its rate.
+        enforcement: wall
+        deliberation: [Business.isChartered('bank'); BankMixin.getBank — the corpo key; Terms.ts]
+      - id: "1.4"
+        text: >-
+          An account belongs to a person, or to a house, never to a kind of
+          thing. A member has at most one account at each bank. No member is
+          given an account without opening it; a business banks where it says
+          it banks.
+        enforcement: wall
+        deliberation: [actingActorKey → getIdentityPath; ensurePayableWorker; operatingAccountOf]
+  - id: "2"
+    title: The guarantees
+    provisions:
+      - id: "2.1"
+        text: >-
+          Money is conserved, as the law of conservation of money provides;
+          Article 3 lists the only ways it is created or destroyed.
+        enforcement: wall
+        cites: [conservation-of-money/1.1]
+        deliberation: [BankTransaction.assertConserving; postTransaction]
+      - id: "2.2"
+        text: >-
+          No account may go below zero.
+        enforcement: wall
+        deliberation: [postTransaction — THE FLOOR (economic bootstrap D3)]
+      - id: "2.3"
+        text: >-
+          Every movement of money is recorded, and the record is never altered.
+        enforcement: wall
+        deliberation: [postTransaction the sole writer; Currency has no rate field]
+      - id: "2.4"
+        text: >-
+          Opening an account, depositing, and withdrawing your own money are
+          free; a bank charges only for moving money and for conveniences, as
+          its Terms post. Money left alone never shrinks; a minimum balance
+          only limits what may be withdrawn, and never takes money.
+        enforcement: wall
+        deliberation: [Terms.ts fees default to 0; banking.md § Law compliance (Law 2)]
+      - id: "2.5"
+        text: >-
+          Coin is money held in hand. A withdrawal pays out a branch's coin
+          against the account, and a deposit turns coin back into a balance;
+          only the Central Bank's issue brings new coin into the world. Coin
+          passed from hand to hand is off every ledger and names no one; a
+          payment by card or transfer is recorded.
+        enforcement: wall
+        deliberation: [BankingApi.settle — cash arm vs credential arm]
+  - id: "3"
+    title: Creating money
+    provisions:
+      - id: "3.1"
+        text: >-
+          No number anyone writes becomes money. Money is created only: by the
+          Central Bank buying the treasury's perpetual, up to the money per
+          active member times the active members; by advancing a chartered
+          bank, against goods it has lent upon, the principal less the
+          haircut, drained back as the loan is repaid; by the Governor, into a
+          named account, with a reason on the record; or by issuing coin.
+        enforcement: wall
+        deliberation: [lint:no-authored-faucet (ceiling 0); reconcilePerpetualImpl; windowAdvanceImpl; overrideImpl; issueCash]
+      - id: "3.2"
+        text: >-
+          The Governor may retire money from a named account only in full, with
+          a reason on the record, and never more than the account holds.
+        enforcement: wall
+        judges: { criterion: the reason the Governor records, appeal: none }
+        deliberation: [BankingLogic.retire — retire-over-balance (owner, 2026-11-20)]
+  - id: "4"
+    title: Using money
+    provisions:
+      - id: "4.1"
+        text: >-
+          Amounts are counted in hundredths. Coin comes in ones, fives and
+          twenty-fives, and weighs what its value says. A payment in coin that
+          cannot be made exactly is refused before any money moves.
+        enforcement: wall
+        deliberation: [Money minor units; Coinage; settle — inexact-cash]
+      - id: "4.2"
+        text: >-
+          A member moves money only from their own account. A card may carry a
+          spending limit, and may be frozen when lost.
+        enforcement: wall
+        deliberation: [transfer from context; PaymentCredential.authorize]
+      - id: "4.3"
+        text: >-
+          A member may withdraw no more coin in a game-day than the daily limit,
+          or the higher limit if they belong to the bank's circle; the limit is
+          never pooled across accounts. A branch pays out only coin it holds.
+        enforcement: wall
+        judges: { criterion: membership in the bank's circle, appeal: none }
+        deliberation: [withdrawalCapFor; floatTillImpl]
+      - id: "4.4"
+        text: >-
+          A proprietor may draw from their house only what the house holds.
+        enforcement: wall
+        deliberation: [payDrawImpl — business-short]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The money per active member: {reserve.moneyPerActiveMember} zorkmids.", parameter: { key: reserve.moneyPerActiveMember, value: 10000, setBy: the Governor } }
+      - { id: S.2, text: "The haircut on an advance: {reserve.haircut}; the rate on it: {reserve.windowRatePerYear} a year.", parameter: { key: [reserve.haircut, reserve.windowRatePerYear], value: [0.20, 0.08], setBy: the Governor } }
+      - { id: S.3, text: "The daily coin limit: {banking.withdrawalDailyCap}; for the bank's circle: {banking.withdrawalDailyCapCircle}.", parameter: { key: [banking.withdrawalDailyCap, banking.withdrawalDailyCapCircle], value: [500, 2000], setBy: the Governor } }
+      - { id: S.4, text: "The corporations' share of a bank's fees: {banking.corpoRoyaltyRate}.", parameter: { key: banking.corpoRoyaltyRate, value: 0.1, setBy: the Minister of Finance } }

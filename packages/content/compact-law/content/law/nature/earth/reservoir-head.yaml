@@ -1,0 +1,50 @@
+# Reservoir head drives fluid — a law of nature, received from the code that
+# implements it (/system/ground BodyRegister; trade-drilling Wellhead, bail,
+# measure head). Census: docs/slates/society/principle-census.md § Water, air
+# and earth ("Head drives fluid").
+title: Reservoir Head
+instrument: natural
+status: draft
+version: v0
+anchor: "Reservoir pressure (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/drilling.md § The bottom of the hole is not the wellhead
+    - docs/subsystems/drilling.md § Withdrawal — body documents
+departs:
+  - Head falls in a straight line with the share drawn; real reservoir pressure does not.
+  - A body never recharges.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body whose head at the wellhead is at least 0.25 atm drives its
+          fluid up the bore into the wellhead at 300 L an hour per atm of
+          head, up to what the wellhead holds. Below 0.25 atm the fluid seeps
+          into the bottom of the hole at 4 L an hour per meter of fluid
+          thickness where the bore meets the body, up to 400 L, and comes up
+          only when lifted: by a bailer on a derrick, one bailer-full a trip,
+          or by a pump.
+        enforcement: wall
+        deliberation: [Wellhead.reconcileInflow — FLOW_FLOOR_ATM 0.25, FLOW_L_PER_HOUR_PER_ATM 300, SEEP_L_PER_HOUR_PER_M 4, SUMP_L 400; bucketRefusal; liftInto]
+      - id: "1.2"
+        text: >-
+          Head falls with what has been drawn from the body by every bore in
+          it, whoever owns them: head = head₀ · (1 − Σdrawn / capacity), in
+          atm, never below 0, where head₀ is the body's stated head and
+          capacity is as trap-geometry/1.2 gives it. A body is debited when
+          the fluid enters the hole, and no hole takes more than the body has
+          left.
+        enforcement: wall
+        cites: [trap-geometry/1.2]
+        deliberation: [BodyRegister — per-straw draw, capacity never stored; Wellhead.headAtm]
+      - id: "1.3"
+        text: >-
+          Nothing refills a body. What is drawn from it is gone.
+        enforcement: wall
+        deliberation: [BodyRegister — recharge is zero]

@@ -1,0 +1,64 @@
+# Percolation leaching — a law of nature, received from the code that
+# implements it (platform lib/material/Percolating; BulkableApi.drip;
+# trade-fuel Ash and trade-potash Hopper; the clayed sugar loaf). Census:
+# docs/slates/society/principle-census.md § Materials and making.
+title: Percolation Leaching
+instrument: natural
+status: draft
+version: v0
+anchor: "Leaching (chemistry) (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/mould.md § Percolation — a liquid through a porous solid
+    - docs/subsystems/potash.md § The chain, § The numbers
+departs:
+  - Liquid works through a solid as one reach figure over the solid's authored time, not by flow through pores.
+  - Hardness wastes alkali as a straight line in degrees of hardness, not by the real precipitation chemistry.
+articles:
+  - id: "1"
+    title: Percolation
+    provisions:
+      - id: "1.1"
+        text: >-
+          A liquid poured on a porous solid works down through it over the
+          solid's own time. One liquid works through at a time.
+        enforcement: wall
+        deliberation: [PercolatingMixin — reach over percolationDays; mismatch]
+      - id: "1.2"
+        text: >-
+          As it works down, the liquid comes out of the bottom, carrying what
+          it took up, into the vessel below, else onto the floor.
+        enforcement: wall
+        deliberation: [percolateOut; BulkableApi.drip]
+      - id: "1.3"
+        text: >-
+          Percolation advances whether or not anyone looks.
+        enforcement: wall
+        deliberation: [percolationWakeAtS — finished on its own wake]
+  - id: "2"
+    title: Leaching ash
+    provisions:
+      - id: "2.1"
+        text: >-
+          Water through wood ash becomes lye. As the liquid's reach through a
+          heap advances from r₀ to r₁, it takes up
+          heap mass (kg) × the heap's alkali share × (r₁ − r₀) ÷ liters ×
+          max(0, 1 − {potash.lye.hardnessWastePerDgh} × °dH) kg of alkali per
+          liter, added to what it already carried.
+        enforcement: wall
+        deliberation: [Ash.onPercolated; Ash.strengthened; dissolvedSolidsKgPerL]
+        parameter: { key: potash.lye.hardnessWastePerDgh, value: 0.04, range: [0.02, 0.08], setBy: the Prime Minister }
+      - id: "2.2"
+        text: >-
+          Ash is left spent once the liquid's reach through it is whole.
+        enforcement: wall
+        deliberation: [Ash — spent ash]
+      - id: "2.3"
+        text: >-
+          A lye's strength comes from the wood that was burned and the share of
+          ash it leaves, and nothing else.
+        enforcement: wall
+        deliberation: [Material.ashFraction; Material.alkaliShare]

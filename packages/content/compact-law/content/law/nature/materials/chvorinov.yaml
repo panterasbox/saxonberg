@@ -1,0 +1,70 @@
+# Chvorinov's rule — a law of nature, received from the code that implements
+# it (platform lib/mould MouldMixin.receivedPour and the set; the misrun and
+# shrinkage flaws). Census: docs/slates/society/principle-census.md
+# § Materials and making.
+title: Chvorinov's Rule
+instrument: natural
+status: draft
+version: v0
+anchor: "Chvorinov's rule (Wikidata id to be looked up)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/mould.md § The pour fails by Chvorinov's rule, § The envelope
+departs:
+  - Rather than a freezing time, the rule sets the superheat a pour needs to fill the mold.
+  - A shape is read as a cube, or as a square prism when it states a length.
+  - Water in a mold flashes to steam at 373 K whatever the pressure.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Metal poured into a closed mold misruns if its superheat (pour
+          temperature − melting point, K) is less than
+          {mould.misrunKcm} K·cm × chill ÷ modulus. The modulus is the cast's
+          volume over its surface, in cm; the chill is
+          max(0.2, the mold's effusivity √(kρc) ÷ {mould.sandEffusivity}
+          W·s^½/(m²·K)).
+        enforcement: wall
+        deliberation: [Mould — the Chvorinov check; modulusCm]
+        parameter: { key: [mould.misrunKcm, mould.sandEffusivity], value: [15, 850], range: [[7.5, 30], [600, 1200]], setBy: the Prime Minister }
+      - id: "1.2"
+        text: >-
+          A pour of less than 0.98 of the cavity's mass misruns. A misrun
+          carries a visible flaw and is graded no better than poor.
+        enforcement: wall
+        deliberation: [the misrun flaw]
+        cites: [brittle-fracture/2.2]
+      - id: "1.3"
+        text: >-
+          A closed mold without a riser leaves the cast porous where it froze
+          last: a shrinkage flaw, graded no better than fair.
+        enforcement: wall
+        deliberation: [the shrinkage flaw; carve riser]
+        cites: [brittle-fracture/2.2]
+      - id: "1.4"
+        text: >-
+          An open mold is its own riser and is judged on neither.
+        enforcement: wall
+        deliberation: [closedCavity]
+      - id: "1.5"
+        text: >-
+          A metal pour above 373 K into a mold wetter than {mould.blowWetness}
+          blows: the cast carries a blowhole, graded no better than poor, and
+          the pourer takes a heat blow of {mould.blowBurnJ}.
+        enforcement: wall
+        deliberation: [afterPouredInBy inflicts heat through ConditionApi]
+        cites: [trauma-by-channel/1.5]
+        parameter: { key: [mould.blowWetness, mould.blowBurnJ], value: [0.3, 2], range: [[0.15, 0.6], [1, 4]], setBy: the Prime Minister }
+      - id: "1.6"
+        text: >-
+          How fast a mold draws heat decides what some metals set as: a metal
+          whose material names a chilled form sets as it in a mold whose
+          thermal conductivity is above that form's threshold. Cast iron sets
+          white in an iron mold and gray in sand.
+        enforcement: wall
+        deliberation: [Material.chillsTo by the mold's thermal conductivity]
