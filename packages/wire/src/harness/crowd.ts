@@ -787,7 +787,19 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
             left++;
             return;
           }
-          if (opts.plant) await p.s.cmd(opts.plant, answer);
+          if (opts.plant) {
+            // The plant is an act too: unanswered, its player leaves (never a crash).
+            const planted = await p.s.cmd(opts.plant, answer).catch((e: Error) => {
+              if (!/no dispatch-response/.test(e.message)) throw e;
+              return null;
+            });
+            if (planted === null) {
+              const row = ((acts[p.venue.name] ??= {})[opts.plant.split(' ')[0]!] ??= { ok: 0, refused: 0 });
+              row.unanswered = (row.unanswered ?? 0) + 1;
+              left++;
+              return;
+            }
+          }
           const waitMs = (opts.pace.minS + rand() * (opts.pace.maxS - opts.pace.minS)) * 1000;
           if (performance.now() + waitMs >= until) break;
           await new Promise((r) => setTimeout(r, waitMs));

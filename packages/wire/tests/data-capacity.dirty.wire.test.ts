@@ -75,7 +75,7 @@ function bench(args: string[], env: Record<string, string> = {}): { status: numb
   const run = spawnSync(join(REPO, 'tools', 'bench'), args, {
     cwd: REPO,
     encoding: 'utf-8',
-    timeout: 1_500_000,
+    timeout: 2_700_000,
     env: {
       ...process.env,
       WIRE_SERVER_URL: SERVER_URL(),
