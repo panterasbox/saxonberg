@@ -867,3 +867,21 @@ This slate boils down to:
 
 Smell trails/tracking, the magic-lens channel, touch sub-modality splits,
 and the full vision-convergence wait for their own waves.
+
+
+## From GitLab #78 — Design: sense as the cross-modality index (moved 2026-12-11)
+
+> Filed 2026-10-17; moved here when issues became defects only. The issue text, as filed:
+
+## Decided
+- Every modality supports **authored and derived** content. What shows where is a function of the command.
+- `look` is the place of record and the arrival verb. `listen` / `smell` / `feel` / `taste` cover one channel in depth.
+- **`sense` is an index, never redundant with the channel verbs:** per modality, *authored?* (detail slot maps, `<sense>` regions) · derived level as a word band · *normal?* · *named source?*, interesting rows first, each linking its verb (`→ smell rack`).
+- Notable = authored content exists, **or** a named source is present, **or** the level is outside normal.
+- **Normal = place type + climate** to start; "change since you were last here" later.
+- Model: one method per `Modality` singleton (vision, hearing, smell, touch, taste, alien later).
+- Arrival may add at most one salient ambient line. A sightless body's arrival falls back to the gestalt.
+- Note: `senses.md` "not in this build" is partly stale (the propagation walks shipped).
+
+---
+_Found in the 2026-10-17 live usability pass on mud.panterasbox.com._
