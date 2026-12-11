@@ -59,6 +59,14 @@ drive and a soak drive. The finding behind it, the enforcement and the lane →
 
 ### The soak lane — the convention, the refusal, the result, the runner
 
+- ⭐ **The weekly bench** (data-capacity D4). Once every `SOAK_BENCH_DAYS` (7), when no merge is
+  waiting, `tools/soak` runs `tools/bench --budget` (10 players, 10 minutes, the go-live venues) in a
+  world of its own under the same gate and yield as a soak world, and compares its ops a
+  player-second and KB a player-hour with the report `ops/bench/budget` names. A rise over
+  `SOAK_BENCH_LIMIT_PCT` (20) files, or comments on, the one `bench budget` soak issue; a run that
+  ends any other way files the lane's `no result` issue. `tools/soak --status` prints when it last
+  ran. It never blocks a merge. `file_issue` lives in `tools/lib/soak-issue.sh`, sourced by both.
+
 - **A soak file is `<feature>.soak.wire.test.ts`** (`*.soak.dirty.wire.test.ts` when it consumes
   something). `pnpm wire`, `wire:clean` and `wire:dirty` exclude `*.soak.*` — in
   `vitest.config.ts`, so no script's glob can sweep one in — and the teardown's report names the

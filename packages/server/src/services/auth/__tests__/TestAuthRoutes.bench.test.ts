@@ -147,7 +147,7 @@ describe('the bench sign-in (setupSignInOnly)', () => {
       { streamer: true },
       { linked: { twitch: 'bot' } },
       { accountAgeS: 86_400 },
-      { startLocation: '/world/lounge' },
+      { startLocation: '/test/somewhere' },
       { characters: 2 },
       { character: 1 },
     ]) {

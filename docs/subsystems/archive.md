@@ -16,7 +16,7 @@ never call each other**: the copy runs on its own hour, reads no `world.reset.*`
 | who | holds | does |
 |---|---|---|
 | the server | the **public** key (`ARCHIVE_RECIPIENT`) only | makes the nightly copy; cannot read what it wrote |
-| the **Archivist** (a statute office the PM appoints; custody only) | one share | keeps the copies; runs drills; never restores |
+| the **Archivist** (a statute office the PM appoints; custody only) | one share | keeps the copies; runs drills — **monthly, and after every re-key** (owner, 2026-12-10); never restores |
 | the **Prime Minister** | the other share — and the Archivist's while that seat is vacant | restores, at the box tool, with both shares |
 | everyone | — | reads `archive` and `archive log` |
 
@@ -79,6 +79,7 @@ A seat emptied and given back to the same person shows no gap: that person still
 | `keygen [--env <file>]` | once: makes the key, splits it, writes `./pm.share` and `./archivist.share` (0600), writes `ARCHIVE_RECIPIENT` into the env file, prints the one SSM command, logs `re-key` |
 | `drill --shares <a> <b> [--from <copy>]` | opens the newest copy into the scratch database `<MONGODB_DATABASE>_drill`, reads it back, compares the digest, drops the scratch, logs `drill`. Refuses when the cluster would pass 490 collections |
 | `restore "<cause>" --shares <a> <b> [--from <copy>]` | refuses while the world answers on `PORT`; inserts a row only when neither its `_id` nor any unique key of its collection is present — never an update, never a delete; logs `restore` last |
+| `copy` | the nightly copy on demand (data-capacity D10): reads everything, seals to the public key, lands on the box and off it, logs `copy`. Takes no share. Refuses without `ARCHIVE_RECIPIENT`/`ARCHIVE_DIR`/`ARCHIVE_OFFBOX_URL`, and refuses a key that is not the log's newest re-key; a refused landing is a logged failed `copy` and exit 1. `rekey`'s immediate copy is the same function |
 | `resplit --shares <a> <b>` | splits the same key afresh (after an appointment); writes the new pair beside the old, then renames |
 | `rekey "<reason>" [--env <file>]` | a new key and split (after a dismissal or a lost share), the env line and the SSM command, `re-key` logged, then **one copy at once** under the new key. Refuses to replace existing share files: older copies still need the old shares |
 

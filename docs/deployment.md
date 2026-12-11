@@ -855,6 +855,92 @@ Every act that opens a copy takes **both** shares, in any order.
   "$b" > key.txt`. `copy.json` is the copy as canonical EJSON:
   `{ format, takenAt, collections, digest }`.
 
+
+- **The drill's cadence** (owner, 2026-12-10): **monthly**, by the
+  Archivist, **and after every re-key**. `archive` shows everyone when the
+  last drill ran; nothing reminds. ⚠ The drill's scratch database sits on
+  the cluster every worktree shares, and it refuses past 490 collections
+  (`tools/db-orphans` prints the headroom: 364 of 500 on 2026-12-10, and a
+  drill of the live world adds about 47).
+
+- **A copy now** (any time; no share — the box seals to the public key):
+
+  ```bash
+  pnpm -C packages/server archive copy
+  ```
+
+  Makes the nightly copy on demand: lands it on the box and off it and
+  logs `copy`. It refuses without `ARCHIVE_RECIPIENT`, `ARCHIVE_DIR` and
+  `ARCHIVE_OFFBOX_URL`, and refuses a public key that is not the log's
+  newest re-key. With the world up it copies a moving database, as the
+  nightly copy does; stop the world first when the copy must be complete.
+
+### The bench, the first drill and the budget (data-capacity)
+
+The live database is already in the box's region (W0, 2026-12-10: the box
+and the Atlas cluster are both in us-west-2), so hosting is not a move.
+The bench measures what play costs; the tier follows its numbers.
+
+**The bench on the box** (the owner's act; in the quiet hour before the
+nightly wipe, which takes the bots' rows):
+
+1. Ask the orchestrator for the box. Announce the hour **and its two
+   restarts** (into test mode and back).
+2. On the box, make the secret and the closing time and write them to the
+   box's env file only — never to SSM, and do not deploy during the hour (a
+   deploy re-renders `.env` and closes the door):
+
+   ```bash
+   T=$(openssl rand -hex 32); U=$(date -u -d '+2 hours' +%Y-%m-%dT%H:%M:%SZ)
+   printf 'AUTH_MODE=test\nTEST_AUTH_TOKEN=%s\nBENCH_LOGIN_UNTIL=%s\n' "$T" "$U" | sudo tee -a /srv/saxonberg/.env >/dev/null
+   sudo systemctl restart saxonberg
+   journalctl -u saxonberg -n 50 | grep 'bench sign-in'      # the announcement, with the closing time
+   ```
+
+   Only `/auth/test-login` is mounted; it needs the token, mints ordinary
+   players only (a request for a grant is refused) and answers 404 after
+   the closing time, restart or not.
+3. Load the env and run, over the public host (the session cookie is
+   secure in production):
+
+   ```bash
+   cd /srv/saxonberg && set -a && . ./.env && set +a
+   BENCH_WHERE="live box" BENCH_TIER=M0 BENCH_REGION=us-west-2 WIRE_SERVER_URL=https://mud.panterasbox.com tools/bench
+   ```
+
+   The tool stops twice for the Prime Minister (owner, 2026-12-10: *stage
+   them on live*): once before the bots arrive, to stock Dave's Bar's rail
+   (one line of `clone`s, typed standing in the bar), and once after they
+   have arrived and opened their Goodkin accounts, to fund the market's
+   bots (one line of `reserve override`s). Type each line in the game, then
+   press Enter at the tool.
+4. Read the report (`ops/bench/<date>.md`) before the wipe.
+5. **Close it** — the last step, whatever happened above:
+
+   ```bash
+   sudo sed -i '/^AUTH_MODE=test$/d; /^TEST_AUTH_TOKEN=/d; /^BENCH_LOGIN_UNTIL=/d' /srv/saxonberg/.env
+   sudo systemctl restart saxonberg
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST https://mud.panterasbox.com/auth/test-login   # expect 404
+   grep -c 'AUTH_MODE\|TEST_AUTH_TOKEN\|BENCH_LOGIN_UNTIL' /srv/saxonberg/.env                     # expect 0
+   ```
+
+6. Note whether each stop was clean (the 30 s shutdown save). Carry the
+   report into a docs MR with the tier decision and its numbers written
+   under it. If the bench calls for a new tier, that is a cluster change
+   (and the move a later build's: `restore --into` is in
+   data-and-backups-slate).
+
+**The first drill on the box** (gates build 0b's first live mint): the
+Archivist (today the Prime Minister, holding both shares) runs
+*The drill* above against the newest nightly copy, or makes one first with
+*A copy now*. `archive log` then shows `drill passed`.
+
+**The budget**: run a confirm bench (`--players 10 --minutes 10`, by *The
+bench on the box*); commit its report and `ops/bench/budget` naming it (one
+line, the report's file name). The soak lane compares against it weekly
+(`tools/bench --budget`, `SOAK_BENCH_LIMIT_PCT`, default 20 %) and files a
+`soak` issue on a rise. Changing the budget later is the same commit.
+
 ## ⭐ The deployment repo — one per instance (designed 2026-11-29, not built)
 
 Today one repo holds everything because one operator runs one platform. When content packs move to their own repos,

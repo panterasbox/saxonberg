@@ -509,6 +509,23 @@ before any crowd run and say when it ends.
 - *Acceptance:* `WIRE_BOOT=1 BENCH_DIR=<scratch> tools/bench --players 10 --minutes 3` prints the transcript's
   shape with every number present and non-zero and writes a report the reader parses back to the same record.
 - *Commit:* `feat(tools): tools/bench — the report and the walls`.
+- ✅ **W2 + W3 done together (2026-12-10)** — they share `crowd.ts`, so one commit. `tools/bench` (bash, `--help`
+  is its header) runs `src/runner/bench.ts` with the server's `tsx`; the runner imports `harness/crowd` and
+  `harness/world` directly because `harness/index.ts` pulls in vitest. `storageSnapshot()` reads `$collStats`
+  per collection (it **works on M0**) and falls back to `db.stats()`. Fresh-world 10 × 3: 174 commands, 2,913
+  round trips, 0.77 ops a player-second, ~965 KB a player-hour, pool wall ~29, M0 wall ~129, look p95 5.6 s at
+  load 16. **Decided here:** (1) *next lever* never names lever 1, *put the database next to the box*, because W0
+  found it already true; a lowest pool or ops wall names *cache hot reads*. (2) An **operator stager** prints
+  one `;`-joined line for the Prime Minister to type (the clones at the bar, then the `reserve override`s once
+  the market's bots have opened their accounts) and waits for Enter; the pause is not counted. (3) A command
+  **unanswered** in the harness's 30 s is counted `unanswered` and that player leaves (a late answer would be
+  read as its next command's), with one report line, printed only when it happens; the run fails only if
+  everyone leaves. Found when a `buy bowl` went unanswered at load 16. (4) `--budget` defaults to 10 × 10;
+  `BENCH_PLANT` (drive only) types a command after every act without counting it. (5) The weekly entry runs
+  after `pass` in the same background job, only when no commit waits; its yield loop is `run_yielding`,
+  factored out of `run_world`. `tools/soak --dry-run` and `--status` were run against a scratch state. The pure
+  functions were checked on the recorded report (+30 % round trips → exit 3 with the planted key named); the
+  end-to-end W3 run on the tool is drive steps 3–4.
 
 **W3 — The budget and the weekly run.** (D4)
 - `BudgetVerdict`; `--budget`; `ops/bench/budget` (absent until live step 3; the tool says so);
@@ -529,6 +546,9 @@ before any crowd run and say when it ends.
   `restore` unchanged.
 - *Acceptance:* the unit file passes; the archive drive's restore and re-key steps pass untouched.
 - *Commit:* `feat(archive): copy on demand; restore --into — the move is the drill`.
+- ✅ **W4 done (`e1cb9b21d1`, by a delegated agent):** `copy` only, per the owner's ruling. `copyNow` is shared with
+  `rekey` (its line byte for byte). Refusals: missing env names what is missing; no key → *make one with
+  `archive keygen`*; a key not the log's newest names the newest re-key's public key. 20/20 unit tests.
 
 **W5 — The bench sign-in.** (D9)
 - `Server.ts`: the boot check as D9 words it. `TestAuthRoutes.ts`: `setupSignInOnly` (token required, grants
@@ -539,6 +559,10 @@ before any crowd run and say when it ends.
   time the route is 404. Outside production every existing route is mounted exactly as before.
 - *Acceptance:* those tests; `pnpm wire` on one existing file still signs in (the ordinary path is untouched).
 - *Commit:* `feat(auth): the bench sign-in — test login alone, in production, for an hour`.
+- ✅ **W5 done (`3b95d9baa7`, by a delegated agent):** `TestAuthRoutes.benchWindow(env, now)` decides at boot (null
+  outside production; throws naming every problem); `setupSignInOnly` mounts one route; a wrong token is 401 in
+  the bench; refused fields are refused whenever present; after the time an explicit JSON 404 and a log line.
+  32/32 auth tests; server `tsc` clean. Its test named `/world/lounge` (`lint:test-content`); now `/test/somewhere`.
 
 **W6 — The drive, the pen and the runbooks.** (D6, D8, D11, D12)
 - `packages/wire/tests/data-capacity.dirty.wire.test.ts`, the seven steps (below).
@@ -549,6 +573,13 @@ before any crowd run and say when it ends.
   (`copy`, `--into`, the cadence line); `docs/subsystems/access.md` § `/ops` and `document-store.md` (four pens,
   not three).
 - *Commit:* `test(data-capacity): the blocking drive; the cluster's pen; the bench, move and budget runbooks`.
+- ✅ **W6 written (2026-12-10).** The drive per the owner's *drill, not move*: step 6 is `archive drill` on step
+  5's copy; step 7 reads back a bar regular **where they stood** (Dave's Bar keeps no tab: a drink is set
+  down unpaid, and the bar bots are never funded) and a market seller who `shelf reclaim`s a consigned mug.
+  The pen says *us-west-2, beside the box*. Runbooks in `deployment.md`: *A copy now*, the drill's cadence
+  (with the 490-collection headroom: 364 of 500 on 2026-12-10), *The bench on the box* (with the Prime
+  Minister's two typed lines), *The first drill on the box*, *The budget*. `founderStager` opens the founder
+  with no committee (`lint:wire-content`'s ceiling held).
 
 **The runbooks' content (written into `docs/deployment.md` in W6).**
 

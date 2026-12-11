@@ -591,9 +591,11 @@ as a titled `pen` document ([document-store.md](./document-store.md)
 extent. The platform pack claims `/ops` (unheld, so the executive's —
 the Prime Minister's seat) and claims `/ops/archive/share-archivist` for
 the organization `/compact/archive`, "the Archive", whose appointing
-authority is the Archivist's office. Three documents ship:
+authority is the Archivist's office. Four documents ship:
 `/ops/archive/bucket`, `/ops/archive/share-pm`,
-`/ops/archive/share-archivist`. None holds a secret.
+`/ops/archive/share-archivist`, and `/ops/database/cluster` (the live
+database's Atlas account, held through `/ops` by the Prime Minister's
+seat; data-capacity). None holds a secret.
 
 The rule, in `AccessLogic` (no new class, no new static):
 
