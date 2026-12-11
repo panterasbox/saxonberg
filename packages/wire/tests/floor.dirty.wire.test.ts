@@ -93,6 +93,7 @@ let a: Session;
 let b: Session;
 let c: Session;
 const bystanders: Session[] = [];
+const bystanderHandles: string[] = [];
 const handles = { w: '', a: '', b: '', c: '' };
 const record: string[] = [];
 /** The bill steps 2, 3 and 11 drive. */
@@ -108,7 +109,10 @@ suite('the floor — the blocking drive', () => {
     a = await Session.open(handles.a, { startLocation: PLAZA });
     b = await Session.open(handles.b, { startLocation: PLAZA });
     c = await Session.open(handles.c, { startLocation: PLAZA });
-    for (let i = 0; i < 9; i++) bystanders.push(await Session.open(uniqueHandle(`floor-by${i}`), { startLocation: PLAZA }));
+    for (let i = 0; i < 9; i++) {
+      bystanderHandles.push(uniqueHandle(`floor-by${i}`));
+      bystanders.push(await Session.open(bystanderHandles[i]!, { startLocation: PLAZA }));
+    }
     // Capital standing, staged (the faucet's tool): the transcript's weights.
     await stageStanding(handles.a, 'capital', 900);
     await stageStanding(handles.c, 'capital', 640);
@@ -160,7 +164,11 @@ suite('the floor — the blocking drive', () => {
     const own = await say(w, `bill second ${bill}`);
     expect(own.text, own.text).toContain('A bill needs a second from another member.');
     expect(reasonOf(own.r)).toBe('floor-own-second');
+    // Every account holds the consumer grant, so a member with no standing
+    // at all is staged: this bystander's grant read as nothing.
+    await stageStanding(bystanderHandles[1]!, 'consumer', 0);
     const nobody = await say(bystanders[1]!, `bill second ${bill}`);
+    await stageStanding(bystanderHandles[1]!, 'consumer', null);
     expect(nobody.text, nobody.text).toContain('A second needs some standing, of any kind.');
     const seconded = await say(b, `bill second ${bill}`);
     expect(seconded.text, seconded.text).toContain(`Seconded bill ${bill}. It is on the floor. (A second is not support.)`);
