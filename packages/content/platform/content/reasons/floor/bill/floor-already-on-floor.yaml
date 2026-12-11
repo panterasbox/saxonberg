@@ -1,0 +1,5 @@
+# `bill second` of a bill already on the floor, with no new version waiting (§ The words).
+facts:
+  n: number
+says: "Bill {{ n }} is already on the floor."
+topic: shell.error

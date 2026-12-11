@@ -1,0 +1,10 @@
+# The bill register (floor S4, D5) — the legislature's book of bills. A
+# member files a bill; the legislature keeps it, on its own branch, where
+# its author cannot edit it. Each bill is a `bill` document at
+# /compact/legislature/bills/<n>, its versions and its events growing and
+# never altered.
+class: /platform/idea/registry/FloorRegister
+data:
+  registerPrefix: /compact/legislature/bills
+  registerOwner: /compact/legislature
+  registerKind: bill

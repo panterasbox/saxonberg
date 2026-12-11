@@ -36,6 +36,8 @@ import { createHash } from 'node:crypto';
 import { Release } from '../../../lib/press/Release';
 import {
   EDITIONS_DIR,
+  type DocumentDiff,
+  type DocumentDiffLine,
   type DocumentPages,
   type EditionData,
   type EditionRequest,
@@ -1288,12 +1290,26 @@ async function pagesOfImpl(path: string): Promise<DocumentPages | null> {
   if (doc === null) return null;
   const kind = kindNamed(doc.getKind());
   if (kind === null || kind.isSecret()) return null;
-  const data = doc.getData();
+  return renderPages(kind, path, doc.getData(), doc.getOwner(), summaryLine(doc));
+}
+
+/**
+ * A document's data rendered as paper by its kind — the one renderer
+ * {@link pagesOfImpl} and {@link diffOfImpl} share, so a stored document and
+ * a text that is not stored anywhere (a bill's frozen version) read the
+ * same. `summary` is what a kind with no `paper.template` prints.
+ */
+async function renderPages(
+  kind: DocumentKind,
+  path: string,
+  data: Record<string, unknown>,
+  owner: string,
+  summary: string,
+): Promise<DocumentPages | null> {
   const title = kind.titleOf(path, data);
   const template = kind.paperTemplate();
   let pages: string[];
   if (template !== null) {
-    const owner = doc.getOwner();
     const rendered = plainText(
       ProseApi.renderCompiled(ProseApi.compile(template), {
         ...data,
@@ -1308,7 +1324,7 @@ async function pagesOfImpl(path: string): Promise<DocumentPages | null> {
     );
     pages = rendered.split(PAGE_BREAK).map((p) => p.trim()).filter((p) => p !== '');
   } else {
-    pages = [summaryLine(doc)];
+    pages = [summary];
   }
   if (pages.length === 0) return null;
   const teaches = Array.isArray(data.teaches)
@@ -1317,6 +1333,74 @@ async function pagesOfImpl(path: string): Promise<DocumentPages | null> {
       ? [{ recipeId: data.recipeId, name: title }]
       : undefined;
   return { title, pages, ...(teaches ? { teaches } : {}) };
+}
+
+/** A rendering's lines, as a diff compares them: every page's lines, blank lines dropped. */
+function linesOf(pages: DocumentPages | null): string[] {
+  if (pages === null) return [];
+  return pages.pages.flatMap((p) => p.split('\n')).map((l) => l.trimEnd()).filter((l) => l.trim() !== '');
+}
+
+/**
+ * ⭐ The line diff of `before` into `after` (floor D9): a longest common
+ * subsequence over whole lines — every line of either, in order, kept
+ * (`' '`), removed (`'-'`) or added (`'+'`).
+ */
+function lineDiff(before: readonly string[], after: readonly string[]): DocumentDiffLine[] {
+  const n = before.length;
+  const m = after.length;
+  // lcs[i][j]: the common subsequence's length of before[i..] and after[j..].
+  const lcs: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      lcs[i]![j] = before[i] === after[j] ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
+    }
+  }
+  const out: DocumentDiffLine[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (before[i] === after[j]) {
+      out.push({ op: ' ', text: before[i]! });
+      i++;
+      j++;
+    } else if (lcs[i + 1]![j]! >= lcs[i]![j + 1]!) {
+      out.push({ op: '-', text: before[i]! });
+      i++;
+    } else {
+      out.push({ op: '+', text: after[j]! });
+      j++;
+    }
+  }
+  for (; i < n; i++) out.push({ op: '-', text: before[i]! });
+  for (; j < m; j++) out.push({ op: '+', text: after[j]! });
+  return out;
+}
+
+/**
+ * See {@link DocumentApi.diffOf}: the document at `path` (nothing, when
+ * `path` is null or holds none) against `data` read as a `kind` document —
+ * both rendered as paper by the same renderer, compared line by line.
+ */
+async function diffOfImpl(path: string | null, kindName: string, data: Record<string, unknown>): Promise<DocumentDiff> {
+  const kind = kindNamed(kindName);
+  if (kind === null) throw new Refusal('document-kind-undeclared', { path: path ?? '', kind: kindName });
+  if (kind.isSecret()) throw new Error(`DocumentApi.diffOf: a ${kindName} is never paper`);
+  const doc = path === null ? null : await readGated(path);
+  const beforeKind = doc === null ? null : kindNamed(doc.getKind());
+  const before =
+    doc === null || beforeKind === null || beforeKind.isSecret()
+      ? null
+      : await renderPages(beforeKind, doc.getPath(), doc.getData(), doc.getOwner(), summaryLine(doc));
+  const where = path ?? '';
+  const after = await renderPages(kind, where, data, '', kind.titleOf(where, data));
+  const beforeLines = linesOf(before);
+  const afterLines = linesOf(after);
+  return {
+    against: doc === null ? null : (before?.title ?? doc.getPath()),
+    text: afterLines,
+    lines: lineDiff(beforeLines, afterLines),
+  };
 }
 
 /**
@@ -1662,6 +1746,12 @@ export class DocumentLogic extends ApiLogic {
   public async pagesOf(path: string): Promise<DocumentPages | null> {
     await readGated(path);
     return pagesOfImpl(path);
+  }
+
+  /** See {@link DocumentApi.diffOf}. */
+  @CallSecurity(DocumentApiCallers)
+  public async diffOf(path: string | null, kind: string, data: Record<string, unknown>): Promise<DocumentDiff> {
+    return diffOfImpl(path, kind, data);
   }
 
   /** See {@link DocumentApi.callUp}. */

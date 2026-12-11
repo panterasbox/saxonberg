@@ -1,0 +1,5 @@
+# `bill <n>` — where it is argued (the requirements' transcript).
+facts:
+  leaf: text
+says: "  Discussion: forum {{ leaf }}"
+topic: system

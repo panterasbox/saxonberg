@@ -1,0 +1,9 @@
+# `bill <n>` — its first line (the requirements' transcript); a bill seeking a second has no seconder yet.
+facts:
+  n: number
+  title: text
+  version: number
+  author: text
+  seconder: text?
+says: "{{ n }}  {{ title }} — version {{ version }}, filed by {{ author }}{% if seconder %}, seconded by {{ seconder }}{% endif %}"
+topic: system

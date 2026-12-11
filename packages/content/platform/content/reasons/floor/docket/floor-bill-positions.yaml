@@ -1,0 +1,6 @@
+# `bill <n>` — the positions by name, each side's line (the requirements' transcript).
+facts:
+  side: text
+  names: text
+says: "  {% if side == 'support' %}Supporting{% else %}Opposing{% endif %}: {{ names }}"
+topic: system

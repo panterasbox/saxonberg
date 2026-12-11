@@ -81,8 +81,9 @@ describe('quorum and the carry rule (G6; Questions 3)', () => {
     expect(c.nextCrossingS()).toBeNull();
   });
 
-  it('an empty house carries nothing', () => {
+  it('an empty house carries nothing, and has no quorum', () => {
     const c = new HouseCount([], [], { ...RULE, atS: 0 });
+    expect(c.quorumMet()).toBe(false);
     expect(c.carries()).toBe(false);
     expect(c.nextCrossingS()).toBeNull();
   });

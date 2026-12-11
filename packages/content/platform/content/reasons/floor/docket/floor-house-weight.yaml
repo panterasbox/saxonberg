@@ -1,0 +1,6 @@
+# `bill <n>` — one house's weight of a named position (the requirements' transcript: `Capital 900`).
+facts:
+  house: text
+  weight: text
+says: "{{ house }} {{ weight }}"
+topic: system

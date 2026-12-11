@@ -160,6 +160,20 @@ export const AppSettingKeys = {
    * (`VoteApi.houseCount` takes it as an argument).
    */
   convictionBuildPeriodSeconds: "conviction.buildPeriodSeconds",
+  /**
+   * The legislature (floor D10; requirements Questions 3 — placeholders
+   * until the Rules of the Floor are law). `carryShare`: a house carries a
+   * bill when support exceeds oppose AND reaches this share of the house's
+   * total weight. `quorumShare`: this share of the house's total weight must
+   * hold support or oppose.
+   */
+  legislatureCarryShare: "legislature.carryShare",
+  legislatureQuorumShare: "legislature.quorumShare",
+  /**
+   * A filed bill (or a filed version) with no second lapses after this many
+   * GAME seconds (14 days; floor D12 — the game clock, never the wall).
+   */
+  legislatureSecondLapseSeconds: "legislature.secondLapseSeconds",
 
   /**
    * Traits — the disposition estimator dials (the personality layer). The
@@ -2977,6 +2991,9 @@ export const AppSettingTiers: Readonly<
   producerDecayHalfLife: "B",
   influenceBandThresholds: "B",
   convictionBuildPeriodSeconds: "B",
+  legislatureCarryShare: "B",
+  legislatureQuorumShare: "B",
+  legislatureSecondLapseSeconds: "B",
   traitsDecayHalfLifeDays: "B",
   traitsDefinedThreshold: "B",
   traitsEntrenchedThreshold: "B",

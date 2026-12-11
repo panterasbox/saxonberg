@@ -1,0 +1,6 @@
+# `bill <n>` — a bill of more than one version (§ The words).
+facts:
+  current: text
+  earlier: text
+says: "  On the floor: {{ current }}. Earlier: {{ earlier }}."
+topic: system

@@ -1,0 +1,5 @@
+# `bill` — the docket's first list (the requirements' transcript); empty, it reads as the PM's list does.
+facts:
+  count: number
+says: "Seeking a second:{% if count == 0 %} none.{% endif %}"
+topic: system

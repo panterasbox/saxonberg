@@ -1,0 +1,5 @@
+# `bill oppose` (§ The words).
+facts:
+  n: number
+says: "You oppose bill {{ n }}. Your opposition grows the longer you hold it."
+topic: system

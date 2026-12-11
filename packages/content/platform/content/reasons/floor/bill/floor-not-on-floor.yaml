@@ -1,0 +1,5 @@
+# A position, or an amendment, on a bill that is not on the floor (§ The words).
+facts:
+  n: number
+says: "Bill {{ n }} is not on the floor."
+topic: shell.error

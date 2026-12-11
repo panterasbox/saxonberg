@@ -1,0 +1,5 @@
+# `bill support` (the requirements' transcript).
+facts:
+  n: number
+says: "You support bill {{ n }}. Your support grows the longer you hold it."
+topic: system

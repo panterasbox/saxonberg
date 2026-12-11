@@ -1,0 +1,5 @@
+# `bill file` naming a document that is not a law draft (§ The words).
+facts:
+  name: text
+says: "{{ name }} is not a bill draft."
+topic: shell.error

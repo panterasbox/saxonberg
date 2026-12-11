@@ -178,6 +178,10 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
         // are public. Nothing here opens a copy; that takes both key shares,
         // on the box.
         'platform/cmd/governance/archive.yaml',
+        // ⭐ The legislature's bills: innate to every citizen (the floor
+        // build) — everyone sits in all three houses; the acts are refused
+        // by the model, never hidden.
+        'platform/cmd/governance/bill.yaml',
         'platform/cmd/system/committee.yaml',
         'platform/cmd/system/mod.yaml',
         'platform/cmd/system/conduct.yaml',

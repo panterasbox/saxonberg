@@ -1,0 +1,6 @@
+# `bill <n>` — one version, as part of the versions line (§ The words).
+facts:
+  version: number
+  filed: text
+says: "version {{ version }} (filed {{ filed }})"
+topic: system

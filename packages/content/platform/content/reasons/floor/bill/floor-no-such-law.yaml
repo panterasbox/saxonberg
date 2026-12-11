@@ -1,0 +1,5 @@
+# `bill draft --amends` naming no law (§ The words).
+facts:
+  law: text
+says: "There is no law called {{ law }}."
+topic: shell.error

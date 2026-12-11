@@ -37,7 +37,7 @@ import { fileURLToPath } from "url";
 import { CallSecurity } from "../lib/security/decorators";
 import { Mixins } from '../lib/mixin';
 import type { Registrar } from '../lib/document/Registrar';
-import type { DocumentPages, EditionRequest } from '../lib/document/Edition';
+import type { DocumentDiff, DocumentPages, EditionRequest } from '../lib/document/Edition';
 import type { Berthed } from '../platform/idea/BerthExit';
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { SecurityApi } from './security';
@@ -486,6 +486,18 @@ export class DocumentApi {
    */
   static pagesOf(path: string): Promise<DocumentPages | null> {
     return logic().pagesOf(path);
+  }
+
+  /**
+   * ⭐ A text set beside the document it would replace (floor S13, D9):
+   * `data`, read as a `kind` document, rendered as paper by the same
+   * renderer `pagesOf` uses, and the line diff from the document at `path`
+   * (none when `path` is null or holds nothing — a new law) into it. A
+   * longest common subsequence over whole lines. The read of `path` is the
+   * gated read: a path whoever is acting may not read refuses.
+   */
+  static diffOf(path: string | null, kind: string, data: Record<string, unknown>): Promise<DocumentDiff> {
+    return logic().diffOf(path, kind, data);
   }
 
   /**

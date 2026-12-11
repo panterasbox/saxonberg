@@ -1,0 +1,32 @@
+# A bill — a proposed law before the Compact's legislature (the floor build,
+# D5–D7). One document per bill, at /compact/legislature/bills/<n>, filed by
+# the bill register: a member files it, the legislature keeps it.
+#
+# Its text is frozen at filing: `versions` holds each version's law text
+# (`body`, a `law` document's data) with its author and filing time; `bill
+# amend` adds the next version beside it, never changing one. `events` is
+# what happened to it (a second, …). Both only grow (`ledger`). Its stage —
+# seeking a second, on the floor, lapsed, … — is derived from the two and
+# the game clock, never stored.
+#
+# `target` is the law it would write when enacted: the law it amends, or a
+# new one. `wipedWithAccounts` marks it for the nightly reset, which takes
+# the bill with the accounts that wrote it (G18).
+title: Bill
+traits:
+  filed: register
+  titled: { field: title }
+  dated: { field: filedAtS }
+  ledger: { grows: [versions, events] }
+fields:
+  n: { type: number, required: true }
+  title: { type: string, required: true }
+  target: { type: string, required: true }
+  amends: { type: string }
+  # The identity path of the member who filed it — on its card, so a
+  # member's bills are found by who wrote them (the author's notices, W5).
+  author: { type: string, required: true, index: author }
+  filedAtS: { type: number, required: true }
+  versions: { type: list, required: true }
+  events: { type: list, required: true }
+  wipedWithAccounts: { type: boolean }

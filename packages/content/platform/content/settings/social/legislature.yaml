@@ -1,0 +1,15 @@
+# legislature — the floor's settings, shipped by the platform pack (the
+# `settings` kind: merge-missing — a value changed with `config` is never
+# touched). The values are the requirements' placeholders (Questions 3),
+# each the Prime Minister's `config` until the Rules of the Floor are law.
+settings:
+  # A house carries a bill when support exceeds oppose and reaches a third
+  # of the house's total weight.
+  - key: legislature.carryShare
+    value: "0.3333"
+  # Quorum: a third of the house's total weight holds support or oppose.
+  - key: legislature.quorumShare
+    value: "0.3333"
+  # A filed bill with no second lapses after 14 days of game time.
+  - key: legislature.secondLapseSeconds
+    value: "1209600"

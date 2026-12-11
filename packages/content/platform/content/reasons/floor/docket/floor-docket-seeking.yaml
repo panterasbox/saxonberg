@@ -1,0 +1,8 @@
+# `bill` — a bill seeking a second (the requirements' transcript).
+facts:
+  n: number
+  title: text
+  author: text
+  filed: text
+says: "  {{ n }}  {{ title }}  — {{ author }}, filed {{ filed }}"
+topic: system

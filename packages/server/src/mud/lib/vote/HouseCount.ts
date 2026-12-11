@@ -14,7 +14,8 @@
  * - `present` is the scalars of everyone holding support or oppose, with
  *   no ramp — there is no abstention;
  * - `total` is the house's roll: every member's scalar;
- * - `quorumMet = present ≥ quorumShare × total`;
+ * - `quorumMet = total > 0 ∧ present ≥ quorumShare × total` (an empty house
+ *   has no quorum);
  * - `carries = quorumMet ∧ support > oppose ∧ support ≥ carryShare × total`.
  *
  * A ballot whose holder is not on the roll (no standing in this stock)
@@ -125,9 +126,13 @@ export class HouseCount {
     return this.rule.quorumShare * this.total;
   }
 
-  /** Has enough of the house taken a position? */
+  /**
+   * Has enough of the house taken a position? ⚠ A house with no weight at
+   * all has no quorum (nothing of it can take a position) — not a quorum
+   * of nothing: the Labor House has no faucet at go-live (floor W4).
+   */
   public quorumMet(): boolean {
-    return this.present >= this.quorumNeeded();
+    return this.total > 0 && this.present >= this.quorumNeeded();
   }
 
   /** Does the vote carry now? */

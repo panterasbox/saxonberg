@@ -1,0 +1,6 @@
+# `bill <n>` — one named position, with its weight in each house that weighs it (the requirements' transcript).
+facts:
+  name: text
+  weights: text?
+says: "{{ name }}{% if weights %} ({{ weights }}){% endif %}"
+topic: system

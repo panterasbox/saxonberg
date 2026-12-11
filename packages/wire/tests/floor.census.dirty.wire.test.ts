@@ -12,8 +12,9 @@
  *   - **C-a2** — a contested case opens the court's advisory jury, a juror
  *     votes, the verdict closes it with its totals (`askFor` now forwards
  *     to `askOwned`).
- *   C-a3 (the Compact-character lock against a bill position) needs `bill`:
- *   a unit test in W1 (`PlayerCompactController.test.ts`), a step here in W4.
+ *   - **C-a3** (W4) — the Compact-character lock: `player compact` is
+ *     refused while the account holds a bill position, allowed after
+ *     `bill drop`.
  *   C-a4 (the nightly wipe) is a server test (`vote.owned.test.ts`).
  * - **W2 — subjects at paths** (a subject is a `subject` document at a
  *   path; forums and chat ride it; who reads it is the path's readers):
@@ -44,7 +45,7 @@
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import WebSocket from 'ws';
-import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, SERVER_URL } from '../src/harness';
+import { Session, declareFile, uniqueHandle, plain, expectOk, stageStanding, PLAZA, SERVER_URL } from '../src/harness';
 import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -465,4 +466,39 @@ suite('the floor census — the vote substrate (W1)', () => {
       member.close();
     }
   }, 180_000);
+  it('C-a3 — `player compact` is refused while the account holds a bill position, allowed after `bill drop`', async () => {
+    const holderHandle = uniqueHandle('census-ca3');
+    const first = await Session.open(holderHandle, { startLocation: PLAZA, characters: 2, character: 0 });
+    const second = await Session.open(holderHandle, { startLocation: PLAZA, characters: 2, character: 1 });
+    try {
+      // A bill on the floor: bea drafts and files it, cal (with standing) seconds it.
+      const title = `Census lock ${Date.now().toString(36).slice(-6)}`;
+      const drafted = await say(bea, `bill draft "${title}"`);
+      expectOk(drafted.r);
+      const name = /bill file ([a-z0-9-]+)/.exec(drafted.text)?.[1] ?? '';
+      expect(name, drafted.text).not.toBe('');
+      const filed = await say(bea, `bill file ${name}`);
+      const n = /Filed bill (\d+)/.exec(filed.text)?.[1] ?? '';
+      expect(n, filed.text).not.toBe('');
+      await stageStanding(calName, 'capital', 100);
+      const seconded = await say(cal, `bill second ${n}`);
+      expect(seconded.text, seconded.text).toContain(`Seconded bill ${n}. It is on the floor.`);
+      // The holder's first character — a fresh account's Compact one — supports it.
+      const held = await say(first, `bill support ${n}`);
+      expect(held.text, held.text).toContain(`You support bill ${n}.`);
+      // Its other character may not take the Compact over while the position is held …
+      const locked = await second.cmd('player compact');
+      expect(reasonOf(locked), JSON.stringify(locked.notes)).toBe('compact-vote-open');
+      // … and may once it is dropped.
+      const dropped = await say(first, `bill drop ${n}`);
+      expect(dropped.text, dropped.text).toContain(`You no longer hold a position on bill ${n}.`);
+      expectOk(await second.cmd('player compact'));
+      record.push(`C-a3 green: bill ${n} — player compact refused (compact-vote-open) while supported; accepted after bill drop`);
+    } finally {
+      await first.cmd('player compact').catch(() => undefined);
+      first.close();
+      second.close();
+      await stageStanding(calName, 'capital', null).catch(() => undefined);
+    }
+  }, 240_000);
 });

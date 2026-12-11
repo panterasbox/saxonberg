@@ -106,6 +106,7 @@ export const SLEEP_MIND_VERBS: Readonly<Record<string, string>> = {
   government: "a government's record",
   title: "the title register",
   court: "the court's record — read, and (from the sign-in screen too) answered",
+  bill: "the legislature's record — read, drafted, filed and argued over the aether, like the court",
   power: "your own meter, on the utility's books",
   help: "the rulebook",
   cancel: "stopping what you are doing",

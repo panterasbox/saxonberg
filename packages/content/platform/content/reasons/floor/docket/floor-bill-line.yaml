@@ -1,0 +1,5 @@
+# `bill <n>` — one line of its text, or of its diff (`+` added, `-` removed).
+facts:
+  line: text
+says: "  {{ line }}"
+topic: system

@@ -50,9 +50,14 @@ describe('the filed record kinds', () => {
     expect(names).toContain('documents');
   });
 
-  it('a filed record survives the nightly reset — the collection is kept', () => {
+  it('a filed record survives the nightly reset — the collection keeps every row not marked to die with the accounts', () => {
     // A shipment, or a reservoir's withdrawal, that evaporated at 04:00 is
-    // the failure nobody would see until a player complained.
-    expect(RESET_DISPOSITIONS[Collections.Documents].verb).toBe('keep');
+    // the failure nobody would see until a player complained. Since the
+    // floor build (D32) the reset takes only rows marked
+    // `wipedWithAccounts` (a bill, an election, a bill's subject); a filed
+    // record carries no such marker.
+    const disposition = RESET_DISPOSITIONS[Collections.Documents];
+    expect(disposition.verb).toBe('wipe-except');
+    expect(disposition.verb === 'wipe-except' ? disposition.keep : null).toEqual({ 'data.wipedWithAccounts': null });
   });
 });

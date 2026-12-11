@@ -1,0 +1,5 @@
+# `bill support` when you already do (§ The words).
+facts:
+  n: number
+says: "You already support bill {{ n }}."
+topic: shell.error
