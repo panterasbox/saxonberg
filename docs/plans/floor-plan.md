@@ -1,11 +1,11 @@
 # The floor — implementation plan
 
-Executes [floor-requirements](../requirements/floor-requirements.md) (agreed 2026-12-10). **Kind:** feature.
-**Lead end:** kernel (the Compact's legislature), rows in the platform pack, the client's Govern screen last. It builds
-the bill and its lifecycle, the per-house count that certifies itself, the PM's window, a house electing its Speaker,
-the consumer grant with the other faucets off, and two shared-mechanism changes: **(a)** the vote substrate gains
-continuous, standing-weighted counting and the conviction store folds into it; **(b)** subjects move into the document
-tree at paths, and forums and chat ride them. Reuse ledger:
+Executes [floor-requirements](../requirements/floor-requirements.md) (agreed 2026-12-10; every planner gap ruled at
+`f8b637e9d7`). **Kind:** feature. **Lead end:** kernel (the Compact's legislature), rows in the platform pack, the
+client's Govern screen last. It builds the bill and its lifecycle, the per-house count that certifies itself, the PM's
+window, a house electing its Speaker, the consumer grant with the other faucets off, and two shared-mechanism changes:
+**(a)** the vote substrate gains continuous, standing-weighted counting and the conviction store folds into it;
+**(b)** subjects move into the document tree at paths, and forums and chat ride them. Reuse ledger:
 [separation-of-powers-slate § Reuse ledger for the plan](../slates/society/separation-of-powers-slate.md) (rows L1–L36).
 
 Sibling in flight: **build-4, the capital faucet** (`origin/build/capital-faucet`). The shared seam is one read,
@@ -13,95 +13,34 @@ Sibling in flight: **build-4, the capital faucet** (`origin/build/capital-faucet
 
 ---
 
-## ⛔ Product gaps for the owner
+## Product gaps for the owner
 
-Found by diffing everything a person would perceive against the requirements' surface (P16). **None is decided here.**
-Where a wave cannot be written without an answer it is marked *pending G n*; where a path or a key is needed to write
-code at all, the plan names a **stand-in** that is one row or one constant to change, and says so. The build does not
-start the marked waves on an unanswered gap.
+**None open from the first pass**: G1–G24 are ruled and recorded in the requirements (*Questions the planner raised*,
+*Subjects at paths*, the command sheet's subjects table), and folded in below, each cited where it lands.
 
-**Subjects at paths**
+**The words are a pre-build deliverable** (G10 · G11 · G14). Every reply, refusal, crawl line and notice the
+transcript does not word, and the words a deadline's date prints in, are drafted in one pass and read by the owner
+before `/build`. The build writes **no line of its own**: every reason row's text is the transcript's, verbatim, or
+that draft's. The lines that need words are listed in the [appendix](#appendix--the-lines-that-need-words), by command
+and situation, with no wording.
 
-- **G1 — a law's subject cannot sit "at the law's path".** A path holds one document, and `/compact/law/<leaf>` holds
-  the law. Where does a law's subject live? *Stand-in:* `/compact/subjects/<leaf>` (where the pack's files already
-  are); a bill that amends the law is its child, `/compact/subjects/<leaf>/bill-<n>`.
-- **G2 — paths the requirements do not give:** the floor's own subject (*stand-in* `/compact/legislature/floor`); Help
-  (*stand-in* `/platform/subjects/help`); where `subject make` / `forum make` / `chat make` put a new subject
-  (*stand-in* `/home/<you>/subjects/<name>`); where a party's chat and a committee's channel live (both are made by
-  code today, bound to the party or the committee, with no path holder). The requirements name *gossip* as an existing
-  subject; nothing ships one.
-- **G3 — the `forum`, `chat` and `subject` verbs after the move.** The requirements say they *"read through the new
-  model"* and give no sheet. Unanswered: how a person names a subject in a command (a path, its last word, both); what
-  `--group` and `--public` mean once the audience is the path's readers; and the default — a home is private by rule,
-  the requirements say *public unless its holder says otherwise*, and a player's own subject lands in their home.
-- **G4 — two acts with no command.** *"Who may open children under a subject is its holder's setting"*: no command,
-  no values, no default. *"A merge is closing a fork with a pointer to where it continues"*: no command.
+**Opened by the rulings** — four small ones, listed, not decided; each names the reading the wave is written against,
+which is one branch in `FloorLogic` or one row to change:
 
-**Counting and certification**
+- **N1 — a crossing that does not hold (G7).** A count certifies at the window's end *only if it still carries then*.
+  When it does not: the plan drops that crossing, and the next time the count carries a **new** three-day window
+  starts. Say if the window should instead keep running from the first crossing.
+- **N2 — three houses before a veto (G7).** *A third house certifying while the bill is with the PM changes nothing.*
+  Certification is final, so if the PM then vetoes, all three houses have already carried it. The plan reads that as
+  overridden at once. Say if the third house must certify **after** the veto.
+- **N3 — when the old version leaves the floor (G9).** `bill amend` is open to any member and a new version needs a
+  second like any filing. If the old version left the floor when the new one is **filed**, one member could take any
+  bill off the floor. The plan has the old version leave when the new one is **seconded**. Confirm.
+- **N4 — a party's chat when its leader changes (G2).** It lives at `/home/<leader>/party`. The plan leaves it where
+  it was made until the party disbands. Say if it should move.
 
-- **G5 — a weighted secret ballot names its voter.** Capital weights are public by name (`bill 12` prints *Ash
-  (Capital 900)*), so a published ballot that carries its weight — which a recount needs — identifies whoever holds a
-  distinct weight. What does a published ballot show? And **when** is a ballot's weight taken: when it is cast, or at
-  the close? (Only the cast is possible without keeping the link to the voter.)
-- **G6 — quorum's unit.** The placeholder table says a third of the house's total **weight**; the transcript prints
-  members (*quorum met (9 members present of 6 needed)*, *no quorum (2 of 6)*, *Members: 14 · quorum 6 · present 9*).
-  And *abstaining counts* — but the sheet has no way to abstain.
-- **G7 — after a crossing.** If the count falls back inside the certification window, does it still certify? Is a
-  house's certification final once made? When is a count certified *not carried*? If the third house certifies during
-  the PM's window, before any veto, is the bill enacted at once (constitution III.3: the PM may veto a bill *only two
-  chambers have passed*)?
-- **G8 — "took a position".** Ever, or holding one now? On any version of the bill, or this one? What of a position
-  taken before its holder became PM?
-- **G9 — `bill amend`.** Does the new version keep the number (*bill 12, version 2*) or take a new one? Does the old
-  version stay on the floor beside it?
-- **G24 — "not a member of the house".** Everyone sits in all three houses (Question 1), and zero standing is
-  arithmetic, not a gate — so when is this refusal given (to stand, to vote, to hold `election close`)?
-
-**Words**
-
-- **G10 — lines the transcript does not word.** The replies of `bill oppose`, `bill drop`, `bill amend`, `bill sign`,
-  `bill veto` (when allowed), bare `chamber`, `chamber certify`, `chamber hold`, `chamber release`, `election withdraw`,
-  `election keep`, `election drop`; a held count's line on `bill` and `chamber`; a runoff's and a reopened nomination's
-  lines; the docket's lines for *passed*, *signed*, *enacted by silence*, *vetoed*, *overridden*. And the refusals
-  listed as phrases, not sentences (*not your draft*, *already on the floor*, *not the PM*, *the window has closed*,
-  *no quorum*, *not the house's Speaker*, *nominations are closed*, *not a candidate*, *the vote is not open*, *not
-  the Clerk of the Courts*, *nothing to attest*).
-- **G11 — the crawl's words.** One line each for a certified carriage, an enactment and a veto: the transcript words
-  only the self-certified carriage. And the office-changed line for an **elected** seating — the two rows that exist
-  say *appointed* and *vacant*.
-- **G12 — notices.** *What others see* lists notices to a bill's author and to a candidate; E5 says the build adds no
-  listener of its own for an election, and no notice is worded anywhere. Which notices exist, and their words?
-- **G13 — the settings' names.** The PM types them into `config`. *Stand-ins* are in *The surface, by kind*.
-- **G14 — the dates.** The transcript prints *2 Dec*, *17 Dec 20:00*. The windows run on the game clock (D12); which
-  calendar words a deadline is printed in is not said.
-- **G15 — `standing`.** What its Play and Make lines say with the faucets off and the grant in; whether *Make* becomes
-  the labor word (the Offices Act's own note asks for it; the requirements rename only the house and the seat).
-- **G19 — the disclosure.** *"The Speaker's page and the oath say the operator promises not to read sealed data"*:
-  neither a page nor an oath is on the surface.
-- **G20 — the front page.** *"The Fund chamber row"* is listed under *What others see* with nothing said of what it
-  shows.
-
-**Law and the record**
-
-- **G16 — renown.** The requirements turn off *"participation, renown and authoring writers"*. Renown and authorship
-  have readers that are not standing (NPC regard, `profile`, who authored a place). The plan stops what **mints
-  standing** — the participation tap and the labor engagement tap — after which renown multiplies nothing (D28). Say
-  if the renown and authoring writers themselves must stop.
-- **G17 — the law's text.** The build makes several provisions' `state:` notes untrue and one provision false: Votes
-  Act 1.2 (*yea and nay* against *support / oppose*), 2.1, 2.2 (*every vote is secret … the ballots are destroyed*
-  against public positions); Standing Act 0.1, 1.1, 1.2, 1.4 (the faucets as written), 2.1, 4.1 (*never as a number*
-  against Question 2), 5.1; Offices Act S.2. The law is not the plan's to word. Who rewrites it, and does the build
-  touch only the `state:` notes?
-- **G18 — the nightly wipe.** The requirements say positions are wiped nightly. Folded into the vote substrate they
-  are `ballots`, which the reset **keeps**; bills and election records are documents, also kept; accounts and seats are
-  wiped. So after a night a bill still lists positions and an author whose accounts are gone (they weigh nothing).
-  Accept, or say what the wipe should take.
-- **G22 — the grant's edge.** It is given at an account's first character's first arrival (the existing once-ever
-  mark), wherever the start location is — the lounge in the shipped world. When the account changes its Compact
-  character the grant moves with it (D29). Confirm both readings.
-
-**Inconsistencies found in the requirements** (not edited): G1, G6, G12 and G24 above; *"MR !789, unmerged"* in the
-header against Question 7 (*merged*); the cockpit falls back to `explore`, not *play*.
+Also noted, not a gap: `chat promote` puts the new subject in the promoter's home, which is private by default; the
+plan lets the group DM's members read it (D23), since otherwise only the promoter could.
 
 ---
 
@@ -114,7 +53,8 @@ start with `packages/` or `docs/`.
 `reset: keep`), `api/vote.ts` ↔ `platform/idea/api/VoteLogic.ts` (737 lines). A vote has `n`, `question`, `answers`
 (2–6), `about`, `tallyWhileOpen`, `secrecy` (`public` · `secret-final` · `secret-changeable`), `opener`, `host`,
 `openedAt`, `closedAt`, `totals`. The voter is `account:<userId>` (`voterOfActor`). `countOf` counts rows, one each.
-Every vote ends by an act (`end`, `endFor`); none ends at a time. No read names a voter. Callers of `VoteApi`: the four
+A secret, changeable ballot is keyed by a slip, `slipOf(n, voter)` (`VoteLogic.ts:500`), and sealed at close. Every
+vote ends by an act (`end`, `endFor`); none ends at a time. No read names a voter. Callers of `VoteApi`: the four
 `poll` controllers (`platform/idea/cmd/social/gathering/poll/`), `CourtLogic` (`askFor` / `endFor` / `totalsOf`),
 `StreamLogic` and `backend/BroadcastFeed.ts` (`onAir`), `backend/TestHooks.ts` and `services/auth/TestAuthRoutes.ts`
 (the test seams).
@@ -130,7 +70,8 @@ verb, controller, client file or wire test uses it.
 **Standing.** `api/influence.ts`: `standingOf(subject, stock)` — `consumer` → `ConsumerApi`, `producer` →
 `ProducerApi`, anything else `InfluenceStanding.zero`; sync. `Stock = 'consumer' | 'capital' | 'producer'`
 (`lib/standing/InfluenceStanding.ts:27`). Standings are keyed on the identity path
-`/platform/agent/Avatar/<playerId>`. There is no roll: nothing enumerates the members of a stock.
+`/platform/agent/Avatar/<playerId>`. There is no roll: nothing enumerates the members of a stock. The `standing` verb
+is `platform/idea/cmd/social/people/StandingController.ts` (Play at `:94`, Make at `:78`, Fund at `:79`).
 
 **Every standing faucet today** (grep of every writer, not memory):
 
@@ -170,35 +111,45 @@ on `Avatar` only.
 
 **Seat-held title.** `AccessRegistry.canAtPath` → `ParcelApi.ownerOf` → for an organization, its staff or whoever
 holds its appointing authority (`EmploymentApi.holdsAuthority`, an office → `CompactApi.holdsOffice`). Claims are in
-`packages/content/platform/pack.yaml` (`title:`; `/compact` is the executive's). The precedent row is
+`packages/content/platform/pack.yaml` (`title:`; `/compact` and `/platform` are the executive's). The precedent row is
 `content/compact/archive.yaml` with the claim `{ extent: /ops/archive/share-archivist, holder: { organization:
 /compact/archive } }`. The law pack claims no title.
 
 **The document store.** `api/document.ts` ↔ `platform/idea/api/DocumentLogic.ts`; `lib/document/DocumentKind.ts`
 (kinds are declared documents; `FILING_TRANSPORTS` is a closed list; traits `shipped`, `catalogued`, `keyworded`,
 `titled`, `dated`, `filed`, `paper`, `ledger`, `tree`, `secret`); `lib/document/Registrar.ts` (the register
-transport). `documents` is `reset: keep`. The `law` kind (`packages/content/compact-law/content/kinds/law.yaml`) is
-plain: `status` and `version` are fields of one document per instrument; no code reads them; there is no versions
-store. Readers: `AccessApi.mayRead` / `readersOf` / `setReaders` (`api/access.ts:266-295`), stored as `readers`
-documents; `allow` takes a person or a managed group by name; `title readers` is
-`platform/idea/cmd/civics/TitleReadersController.ts`.
+transport; a shipped one is `packages/content/trade-ranching/src/idea/HerdRegistry.ts`). The `law` kind
+(`packages/content/compact-law/content/kinds/law.yaml`) is plain: `status` and `version` are fields of one document
+per instrument; no code reads them; there is no versions store. Readers: `AccessApi.mayRead` / `readersOf` /
+`setReaders` (`api/access.ts:266-295`), stored as `readers` documents; `allow` takes a person or a managed group by
+name; `title readers` is `platform/idea/cmd/civics/TitleReadersController.ts`. Nothing sits at `/platform/help`.
+
+**The nightly reset.** `RecordLogic.wipe` (`platform/idea/api/RecordLogic.ts:599`) walks `RESET_DISPOSITIONS`
+(generated, `lib/persistence/ResetPolicy.ts`, from each schema doc's `reset:`). Three verbs exist: `wipe`, `keep`, and
+**`wipe-except`** with an equality filter `keep` (the job deletes `{ $nor: [keep] }`); no collection uses the third
+today. `documents`, `votes` and `ballots` are `keep`; `users`, `office_holders`, `participation_events` and every
+`forum_*` collection are `wipe`. Nothing forces a wipe in a test world (build-4's plan owes `TestHooks.forceReset`).
 
 **Subjects today.** `lib/forum/Subject.ts` (`forum_subjects`, keyed by `_id`, addressed by a flat unique `title`,
 `owner` the creator, `groupRef` the audience, `manifestations` the lit surfaces), `platform/idea/catalogue/
 SubjectCatalogue.ts`, `api/subject.ts` ↔ `SubjectLogic`. `lib/forum/Board.ts` (`forum_boards`: subject, organizer,
 name, description), `Entry.ts` (`forum_entries`: a thread is a root entry), `ForumEvent.ts`, `Vote.ts` (`forum_votes`),
 `api/forums.ts` ↔ `ForumsLogic`. `lib/social/Channel.ts` (`channels`: name, kind, subject, procedure, anonymity,
-archived), `platform/idea/catalogue/ChannelCatalogue.ts` (the history ring is in memory), `api/chat.ts` ↔ `ChatLogic`.
-All six collections are `reset: wipe`. Subject ids are stored by `forum_boards.subject`, `channels.subject`,
+archived), `platform/idea/catalogue/ChannelCatalogue.ts` (the history ring is in memory; ad-hoc channels are runtime
+only), `api/chat.ts` ↔ `ChatLogic`. Subject ids are stored by `forum_boards.subject`, `channels.subject`,
 `forum_entries.subject`, `forum_events.subject`, `forum_subjects.parentSubject`, and the keys of
 `Avatar._subjectSubscriptions` (`lib/forum/SubjectSubscriber.ts`). Packs ship subjects through `PackLogic`'s `subject`
 contribution (`PackLogic.ts:2213-2392`, matched by title): `packages/content/platform/content/subjects/help.yaml` and
-seventeen in `packages/content/compact-law/content/subjects/`. The `forum` source is
-`platform/idea/registry/ForumSubscriptionRegistry.ts`.
+seventeen in `packages/content/compact-law/content/subjects/`. Code makes two more: a party's chat
+(`PartyLogic.ts:378`) and a committee's channel (`CompactLogic.ts:795-801`). The `forum` source is
+`platform/idea/registry/ForumSubscriptionRegistry.ts`. The views are
+`packages/content/platform/content/platform/cmd/social/gathering/{subject,forum,chat}.yaml`.
 
-**The crawl and notices.** `Broadcast.offerCrawlLine(line, nowMs)` (`lib/livestream/Broadcast.ts:540`, gated to
-`StreamLogic`); sources are a closed union in `packages/types/src/index.ts:3796`. Notices: `CourtLogic.tell` tells
-connected bodies, and `CourtApi.owedNotices` is read in `Avatar.enter` (`Avatar.ts:1206`) for the rest.
+**The crawl, notices, the front page.** `Broadcast.offerCrawlLine(line, nowMs)` (`lib/livestream/Broadcast.ts:540`,
+gated to `StreamLogic`); sources are a closed union in `packages/types/src/index.ts:3796`. Notices: `CourtLogic.tell`
+tells connected bodies, and `CourtApi.owedNotices` is read in `Avatar.enter` (`Avatar.ts:1206`) for the rest. The
+front page is served by `backend/FrontRoutes.ts` and drawn by `packages/client/src/components/front/Bands.tsx`
+(`FRONT_CHAMBERS`, `:584`) and `StartScreen.tsx:481`.
 
 **Time.** `WorldClockApi.after / at` are game-time and in memory; `WorldClockApi.advance` is `@TestOnly`
 (`api/worldclock.ts:202`); `ScheduleApi` wraps Node timers (real time). docs/subsystems/time.md: *persist state, not
@@ -215,11 +166,6 @@ Stages are in `packages/client/src/layouts/ModeStage.tsx`. Subject readers: `com
 
 **The wire harness.** `packages/wire/src/harness/`: `Session.open` (options `offices`, `vacate`, …), `session.cmd`,
 `advanceWorldClock` (a day at a time outside soak), `restartWorld`. Nothing stages standing for one named player.
-
-**What the code survey changed about the requirements' picture:** a law has no stored versions (a bill cannot be "a
-draft version" inside the law's own document); a law's path is taken (G1); `ballots` is kept by the reset and
-`positions` is not (G18); the audience of a subject is a group reference today, not readers; `Channel` and `Board`
-hold nothing a subject document cannot (D21).
 
 ---
 
@@ -244,20 +190,22 @@ hold nothing a subject document cannot (D21).
 | S15 | `StreamApi.offerRealmLine(candidate)` and the crawl source `floor` | L33 |
 | S16 | `FloorSource` (`platform/idea/source/FloorSource.ts`) — the subscription source | L29 |
 | S17 | organization row `/compact/legislature/capital-house` and its title claim | L19 |
-| S18 | reason rows `floor-*`; the views `bill`, `chamber`, `election`; their controllers | L31, L32 |
+| S18 | reason rows `floor-*` and `subject-*`; the views `bill`, `chamber`, `election`; their controllers; `SubjectChildrenController`, `SubjectCloseController` | L31, L32 |
 | S19 | the client's Govern stage | L30 |
+| S20 | `AccessApi.setReadersFor(path, change)` — a subject made by code gets its readers (a party's chat, a committee's channel) | L20 — a second door on the existing setter |
+| S21 | the marker `wipedWithAccounts` on floor rows, and `wipe-except` on `votes`, `ballots`, `documents` | *the existing third reset verb*, first use (G18) |
 
-No new mixin, hook, protocol or event. **Retired:** see *The surface, by kind*.
+No new mixin, hook, protocol, event or collection. **Retired:** see *The surface, by kind*.
 
 **Per item — P10 · P11 · P12 · P13 (P17 below the table).**
 
 | # | P10 metadata is a document | P11 no caller branches on the destination | P12 no synonym | P13 right host |
 |---|---|---|---|---|
 | S1 | n/a — an Api | one door per act; the logic decides by the record's state | not `CompactApi.*` (offices), not `VoteApi.*` (ballots): the bill, the house and the election are its own nouns | the Api↔Logic split, as every institution's |
-| S2 S3 | yes — documents; mutable state is their growing `events`, which is what `ledger: grows` and `filed` mean (document-store.md's test, limb 1) | — | not `law` (the text), not `vote` (the ballots) | the legislature's own branch, `/compact/legislature` |
+| S2 S3 | yes — documents; mutable state is their growing lists, which is what `ledger: grows` and `filed` mean (document-store.md's test, limb 1) | — | not `law` (the text), not `vote` (the ballots) | the legislature's own branch, `/compact/legislature` |
 | S4 | n/a — it has a gate and files | `saveToRegister` derives kind and prefix from the register | the existing transport, no new one | *a register lives on the branch of the institution that keeps it* |
-| S5 S6 | n/a — pure value classes | the vote's `counting` picks the class inside `VoteLogic`; no caller chooses | `HouseCount` replaces `ConvictionTally`, which is deleted | `lib/vote/` — the vote's counting rules |
-| S7 | n/a | `vote.counting` / `vote.method` decide inside `castIn` and the count | `cast` / `drop` are the continuous vote's words; `vote` stays the poll's one-shot | `VoteLogic`: *one substrate for every vote* |
+| S5 S6 | n/a — pure value classes | the vote's `counting` / `method` pick the class inside `VoteLogic`; no caller chooses | `HouseCount` replaces `ConvictionTally`, which is deleted | `lib/vote/` — the vote's counting rules |
+| S7 | n/a | `vote.counting` / `vote.method` decide inside `cast` and the count | `cast` / `drop` are the continuous vote's words; `vote` stays the poll's one-shot | `VoteLogic`: *one substrate for every vote* |
 | S8 | n/a | dispatches by stock as `standingOf` does | not `standingForAccount` (one account's sum) | `InfluenceApi`: *the thin cross-stock dispatcher* |
 | S9 | n/a | — | — | the seam it stages |
 | S10 | n/a | — | `grant` is not `append` (a played bucket): it is undecayed and once per account | `ConsumerApi`: *the consumer faucet* |
@@ -268,10 +216,13 @@ No new mixin, hook, protocol or event. **Retired:** see *The surface, by kind*.
 | S15 | n/a | — | generalizes nothing away: the two listeners stay events (D26) | `StreamApi` owns the crawl |
 | S16 | n/a | — | not the `forum` source (subjects) | `platform/idea/source/` |
 | S17 | a template row and a claim | — | — | the platform pack's `/compact` rows |
+| S20 | n/a | — | not `setReaders` (the holder's own act in their own frame): the same change, made by the code that made the subject | `AccessApi`: readers are its rule |
+| S21 | n/a — a field the reset job reads | the job's one filter | — | the row that must die with its accounts |
 
 **P17 — events and broadcasts.** The build adds **no event**. A Speaker's seating uses the existing
 `Events.OfficeChanged`, emitted by `CompactLogic` as now (E5). A bill's crawl lines are a **call** on `StreamApi`
-(S15), which offers them to the hosts on air — the narrower audience that exists. The Govern screen is told by a
+(S15), which offers them to the hosts on air — the narrower audience that exists. A bill author's notice is told to
+that author's connected bodies, else owed at their next entry (the court's shape). The Govern screen is told by a
 `SubscriptionApi.poke` on S16 (the standing witness's shape: one known consumer, a method call).
 
 ---
@@ -297,7 +248,8 @@ No new mixin, hook, protocol or event. **Retired:** see *The surface, by kind*.
 | `closing(house, side: 'close' \| 'keep' \| 'drop')` | `Promise<FloorAnswer>` | `requireActor` |
 | `ballot(house, names: readonly string[])` | `Promise<FloorAnswer>` | `requireActor` |
 | `attest(house)` | `Promise<FloorAnswer>` | `requireActor`; the logic asks the office |
-| `owedNotices(identityPath)` | `Promise<Mml[]>` | the owed themselves — *pending G12* |
+| `owedNotices(identityPath): Promise<Mml[]>` | a bill author's untold notices (G12) | the owed themselves (the court's `FromTheOwedThemselves` shape) |
+| `capitalHouseFigures(): Promise<{ total: number; members: number }>` | the front page's Fund row (G20) | public |
 
 `FloorAnswer` is `{ ok: true, reason, facts } | { ok: false, reason, facts }`; both arms are worded by a reason row.
 Not P1: no Api owns a bill, a house's count or an election. Not P12: each is the one door for its act.
@@ -306,30 +258,33 @@ Not P1: no Api owns a bill, a house's count or an election. Not P12: each is the
 
 | static | does |
 |---|---|
-| `askOwned(spec: OwnedVoteSpec): Promise<number>` | opens a vote its owner ends or that ends itself: `{ question, answers, about, secrecy, counting, electorate, method, weighs?, closesAt? }`. Generalizes `askFor`, which becomes a call to it |
+| `askOwned(spec: OwnedVoteSpec): Promise<number>` | opens a vote its owner ends or that ends itself: `{ question, answers, about, secrecy, counting, electorate, method, weighs?, closesAtS?, wipedWithAccounts }`. Generalizes `askFor`, which becomes a call to it |
 | `cast(n, answer: number \| readonly number[]): Promise<Refusal \| null>` | the actor's ballot on an owned vote (a position; a ranking) |
-| `drop(n): Promise<boolean>` | removes the actor's ballot from a continuous vote |
+| `drop(n): Promise<boolean>` | the actor stops holding their position on a continuous vote (the row stays, answerless — D16) |
+| `closeOwned(n): Promise<void>` | ends an owned vote (a bill's old version leaving the floor; a bill enacted or lapsed) |
 | `houseCount(n, stock, atS?): Promise<HouseCount>` | one house's count of a standing-counted vote |
 | `positionsOf(n): Promise<VotePosition[]>` | who holds which answer — **public votes only** (the read votes.md left as a seam) |
-| `rankedResult(n): Promise<RankedResult \| null>` | the sealed ballots and the rounds of a closed ranked vote |
+| `rankedResult(n): Promise<RankedResult \| null>` | a closed ranked vote: each round's totals and the rankings — no names, no weights (G5) |
 | `holdsOpenPosition(accountKey): Promise<boolean>` | the Compact-character lock's question (replaces `ConvictionApi.positionsOf`) |
-| `everCast(n, accountKey): Promise<boolean>` | did this account ever hold a ballot on this vote — *pending G8* |
+| `everCast(ns: readonly number[], accountKey): Promise<boolean>` | did this account ever hold a ballot on any of these votes (G8) |
 
-**`InfluenceApi`**: `rollOf(stock): Promise<RollMember[]>` — every account's Compact subject with its scalar in that
-stock, read as the world; `stageStandingForTest(subject, stock, scalar | null)` (`@TestOnly`).
+**`InfluenceApi`**: `rollOf(stock): Promise<RollMember[]>` — every account's `{ accountKey, subject, scalar }` in that
+stock (the Compact subject), read as the world; `stageStandingForTest(subject, stock, scalar | null)` (`@TestOnly`).
 **`ConsumerApi`**: `grant(subject, accountKey): Promise<boolean>`; `regrant(accountKey, subject): Promise<void>`
 (gated to `CompactLogic`). **`CompactApi`**: `seatElected(officeKey, playerId): Promise<OfficeAssignResult>` (gated to
 `FloorLogic`). **`DocumentApi`**: `enactLaw(billPath): Promise<string>`, `diffOf(a, b): Promise<DocumentDiff>`.
 **`StreamApi`**: `offerRealmLine(line: CrawlCandidate): void` (gated to `FloorLogic`).
-**`SubjectApi`** (reshaped, D19): `subjectAt(path)`, `resolve(actor, word)`, `make(actor, path, data)`,
-`childrenOf(path)`, `light(path, surface, opts)`, `close(path)`; `makeFor(path, data)` (gated: `FloorLogic`,
-`PartyLogic`, `CompactLogic`).
+**`AccessApi`**: `setReadersFor(path, change): Promise<void>` (gated to `SubjectLogic`).
+**`SubjectApi`** (reshaped, D19): `subjectAt(path)`, `resolve(actor, word)`, `make(actor, nameOrPath)`,
+`childrenOf(path)`, `light(actor, path, surface, opts)`, `setChildren(actor, path, who)`, `close(actor, path,
+continuesAt?)`, `fork(actor, parentPath, name, from)`; `makeFor(path, data, readers?)` and `closeFor(path)` (gated:
+`FloorLogic`, `PartyLogic`, `CompactLogic`).
 
 ### Mixin methods
 
 None added. `CitizenMixin.commandContributions` gains three views (its hosts: every `Avatar` — and every citizen
 means it). `SubjectSubscriberMixin` keeps its methods; its keys become paths. `Avatar.recordFirstArrival` gains one
-call (S10) and `Avatar.enter` one owed-notice read (*pending G12*) — see *Host placement*.
+call (S10) and `Avatar.enter` one owed-notice read (G12) — see *Host placement*.
 
 ### Protocols / interfaces
 
@@ -340,17 +295,32 @@ None new. `FloorRegister` implements the existing `Registrar`.
 | class | concept | built |
 |---|---|---|
 | `HouseCount` | one house, one vote, one moment: `total`, `present`, `support`, `oppose`, `quorumMet`, `carries`, `rows[]`, and `nextCrossingS()` | by `VoteLogic.houseCount` from the ballots, the roll and the rule's two shares |
-| `RankedCount` | the rounds of a weighted ranked count: who is dropped, each round's shares, the winner, a tie's members | by `VoteLogic` from the sealed ballots; pure, so anyone's recount is the same function |
+| `RankedCount` | the rounds of a weighted ranked count: who is dropped, each round's totals, the winner, a tie's members | by `VoteLogic` at a ranked vote's close, from the rankings and the weights it measures then; pure |
 
 ### Documents, kinds and catalogues
 
 | kind | where | traits | why a document |
 |---|---|---|---|
-| `bill` | `/compact/legislature/bills/<n>` | `filed: register`, `titled: { field: title }`, `dated: { field: filedAtS }`, `ledger: { grows: [events] }` | read by number (a path), grows with bills, a titled owner; its only mutation is appended events |
+| `bill` | `/compact/legislature/bills/<n>` | `filed: register`, `titled: { field: title }`, `dated: { field: filedAtS }`, `ledger: { grows: [versions, events] }`; `author` indexed on its card | read by number (a path), grows with bills, a titled owner; its only mutation is appended versions and events |
 | `election` | `/compact/legislature/elections/<house>/<n>` | `filed: register`, `ledger: { grows: [events] }` | the same |
 | `subject` | any path (D18) | `titled: { field: title }`, `keyworded: { leaf: true }`, `tree: { parent: folder }`, `catalogued: { by: /platform/idea/catalogue/SubjectCatalogue, load: per-path }` | the requirement |
 
 No Idea class is added. `SubjectCatalogue` becomes a `DocumentCatalogue` (per-path, on use).
+
+### Where each subject lives (G1–G2, ruled)
+
+| subject | path | made by |
+|---|---|---|
+| the floor | `/compact/legislature/floor` | the platform pack's `content/subjects/floor.yaml` |
+| each law's subject | `/compact/legislature/floor/<leaf>` (the law stays at `/compact/law/<leaf>`) | the law pack's seventeen `content/subjects/*.yaml` |
+| a bill | `/compact/legislature/floor/<leaf>/bill-<n>` (amends that law), or `/compact/legislature/floor/bill-<n>` (a new law); the ordered forum lit | `FloorLogic` at filing |
+| the Capital House's room | `/compact/legislature/capital` | the platform pack's `content/subjects/capital.yaml` |
+| Help | `/platform/help` | the platform pack's `content/subjects/help.yaml` |
+| a subject a person makes | `/home/<you>/<name>` for a bare name; any path they hold the pen at | `subject make` |
+| a committee's channel | `/compact/committees/<name>` | `CompactLogic.ensureCommitteeChannel` |
+| a party's chat | `/home/<leader>/party`, read by the party, closed when it disbands | `PartyLogic` |
+| a promoted thread | `<its subject>/<name>` | `forum promote` |
+| a promoted group DM | `/home/<you>/<name>`, chat lit | `chat promote` |
 
 ### Fields
 
@@ -361,14 +331,18 @@ No Idea class is added. `SubjectCatalogue` becomes a `DocumentCatalogue` (per-pa
 | `Vote.method: 'plurality' \| 'ranked'` | `votes` | absent on all but election votes |
 | `Vote.weighs: Stock` | `votes` | absent on all but election votes |
 | `Vote.closesAtS: number` | `votes` | absent on all but election votes |
+| `Vote.rounds` | `votes` | written at a ranked vote's close; absent elsewhere |
+| `Vote.wipedWithAccounts: true`, `Ballot.wipedWithAccounts: true` | `votes`, `ballots` | absent on every poll and jury — which is what the reset keeps |
 | `Ballot.sinceS`, `Ballot.subject` | `ballots` | kept only on a standing-counted public ballot (the existing rule: *a field the mode does not keep is left off the row*) |
-| `Ballot.ranking: number[]`, `Ballot.weight: number` | `ballots` | kept only on a ranked vote's rows |
+| `Ballot.ranking: number[]` | `ballots` | kept only on a ranked vote's rows. **No weight is stored on any ballot** (G5) |
 | `ParticipationEvent.kind: 'grant'`, `.account` | `participation_events` | `account` only on grant rows |
-| subject document data | `documents` | `{ title, description?, surfaces: { 'open-forum'?, 'ordered-forum'?, 'open-chat'?: { anonymity }, 'ordered-chat'? }, closed?: { continuesAt } }` |
+| `bill` data | `documents` | `{ n, title, target, amends?, author, filedAtS, versions: [{ version, body, author, filedAtS, vote? }], events, wipedWithAccounts: true }` |
+| `election` data | `documents` | `{ house, n, events, wipedWithAccounts: true }` |
+| `subject` data | `documents` | `{ title, description?, surfaces: { 'open-forum'?, 'ordered-forum'?, 'open-chat'?: { anonymity }, 'ordered-chat'? }, children?: 'holder', closed?: { continuesAt? }, wipedWithAccounts?: true }` — `children` absent means anyone who can read it (the ruled default); `wipedWithAccounts` only on a bill's subject |
 | `Entry.subject: string` (a path), `Entry.organizer` | `forum_entries` | on every row (replaces `board`) |
 
-These five `Vote` fields are the four attach points votes.md kept unbuilt *until the legislature build gives it a second
-value* — this is that build.
+The `Vote` fields are the attach points votes.md kept unbuilt *until the legislature build gives it a second value* —
+this is that build.
 
 ### Retired (each deleted in the wave named)
 
@@ -381,9 +355,12 @@ value* — this is that build.
   `channels` with their schema docs and policy entries; `Subject.owner`, `groupRef`, `manifestations`, `grain`,
   `parentSubject`, `boardScopedName`, `lifecycleClass`; `SubjectCatalogue.makeThreadSubject`, `resolveBoardScoped`,
   `backedGroupIds` and `getBackingGroupIds` (a subject mints no group); `migrateLegacySubscription`;
-  `PackLogic.writeSubject`'s three-collection writes.
+  `PackLogic.writeSubject`'s three-collection writes; **the subcommands `forum make`, `chat make`, `chat disband`,
+  `chat rename`** with `ForumMakeController`, `ChatMakeController`, `ChatDisbandController`, `ChatRenameController`,
+  `ForumsApi.makeForum`, `ChatApi.createPlayerChannel` / `disbandPlayerChannel` / `renamePlayerChannel`; **the options
+  `--group` and `--public`** on `subject make`; the reason rows only those used.
 
-### The command layer
+### The command layer — the floor
 
 All three views are `category: governance`, at
 `packages/content/platform/content/platform/cmd/governance/{bill,chamber,election}.yaml`, one word each, afforded by
@@ -410,37 +387,55 @@ call to `FloorApi` and a `this.refuse` or a worded reply. No controller decides 
 
 Every argument is a plain string resolved in `FloorLogic` (a bill number, a house word, a candidate's name by
 `GrammarApi.nameAmong` over the candidates) — none is MQL, since none names runtime Stuff. ⚠ Arg gate: every required
-string arg states `required: true` and has a `floor-*-usage` refusal — *those rows' words are part of G10*.
-⚠ `lint:subcommand-words`: `close`, `drop`, `hold`, `release`, `stand`, `sign`, `file`, `second` are new subcommand
-words; check each against the gate's census in W4–W6 and raise nothing without the caller audit CLAUDE.md asks for
-(`open`/`close` are the door's words there — `election close` is the sheet's, decided by E7).
+string arg states `required: true` and has a usage refusal row (words: the appendix).
+⚠ `lint:subcommand-words`: `close`, `drop`, `hold`, `release`, `stand`, `sign`, `file`, `second`, `children` are new
+subcommand words; check each against the gate's census and raise nothing without the caller audit CLAUDE.md asks for.
 
-### Settings (names *pending G13*; the values are the requirements' placeholders)
+### The command layer — subjects (G3–G4, ruled)
 
-| stand-in key | value |
+A subject is named in any command by its path, or by its last word when that is unambiguous among the subjects the
+actor may read — one resolution, `SubjectApi.resolve`, used by every controller below.
+
+| the sheet's command | view · subcommand | controller | what changes |
+|---|---|---|---|
+| `subject make <name \| path>` | `subject.yaml` · `make` | `SubjectMakeController` | arg `where: string`; a bare name → `/home/<you>/<name>`; the options `group` and `open` are **deleted** from the view |
+| `subject children <subject> anyone\|holder` | `subject.yaml` · `children` (new) | `SubjectChildrenController` (new) | args `subject: string`, `who: string` (`anyone` · `holder`) |
+| `subject close <subject> [<where it continues>]` | `subject.yaml` · `close` (new) | `SubjectCloseController` (new) | args `subject`, `continuesAt?: string` |
+| `subject list` | unchanged | `SubjectListController` | lists by path and readers (D19) |
+| `forum promote <board> <thread> <name>` | `forum.yaml` · `promote` | `ForumPromoteController` | forks to `<subject>/<name>` (`SubjectApi.fork`) |
+| `chat promote <handle> <name>` | `chat.yaml` · `promote` | `ChatPromoteController` | makes `/home/<you>/<name>`, chat lit |
+| `forum on`, `chat on` | unchanged syntax | `ForumOnController`, `ChatOnController` | the gate is the pen at the subject's path, asked in `SubjectLogic` (the controller's `ownsSubject` check is deleted — P5) |
+| `forum list\|post\|reply\|edit\|read\|vote\|mature\|follow`, `chat list\|join\|leave\|mute\|unmute\|who\|history\|anonymity`, bare `chat <channel> <message>` | unchanged | unchanged classes | each resolves its subject through `SubjectApi.resolve` |
+| **retired** | `forum make`, `chat make`, `chat disband`, `chat rename` | four controllers deleted | the views lose the subcommands; `chat.yaml`'s description and help lose the words |
+
+`RESERVED_NAMES` (a subject's leaf must not be a subcommand word) gains `children` and `close` and loses `make`'s
+retired siblings only where no view still uses them.
+
+### Settings (G13: under `legislature.*`; the values are the requirements' placeholders)
+
+| key | value |
 |---|---|
-| `floor.carryShare` | `0.3333` — support must reach this share of the house's total weight, and exceed oppose |
-| `floor.quorumShare` | `0.3333` |
-| `floor.secondLapseSeconds` | `1209600` |
-| `floor.floorLapseSeconds` | `5184000` |
-| `floor.vetoWindowSeconds` | `604800` |
-| `floor.certifyWindowSeconds` | `259200` |
-| `floor.speakerVoteSeconds` | `604800` |
-| `conviction.buildPeriodSeconds` | exists (`604800`) |
+| `legislature.carryShare` | `0.3333` — support must reach this share of the house's total weight, and exceed oppose |
+| `legislature.quorumShare` | `0.3333` — of the house's total weight, holding support or oppose |
+| `legislature.secondLapseSeconds` | `1209600` |
+| `legislature.floorLapseSeconds` | `5184000` |
+| `legislature.vetoWindowSeconds` | `604800` |
+| `legislature.certifyWindowSeconds` | `259200` |
+| `legislature.speakerVoteSeconds` | `604800` |
+| `conviction.buildPeriodSeconds` | exists (`604800`; Standing Act S.4) |
 
-Declared in `AppSettingKeys`, valued in `packages/content/platform/content/settings/social/floor.yaml`, read on use
-(never cached across a command). *The second's requirement* and *the threshold's basis* have one value each and are
-code, not keys.
+Declared in `AppSettingKeys`, valued in `packages/content/platform/content/settings/social/legislature.yaml`, read on
+use (never cached across a command). *The second's requirement* and *the threshold's basis* have one value each and
+are code, not keys.
 
 ### Names
 
 Checked against the command categories, the Apis and the subsystem docs: `bill` (free — `bill-of-lading` is a kind,
-not a verb), `chamber` (free; spatial.md's *chambers* are a container's interior — a different layer, no code name
-shared: the classes are `ChamberView` here and `Chambered…` there; the build greps `Chamber` before naming a type and
-uses `HouseView` if any collides), `election` (free), `floor` (collides in prose with ground.md's floor and
-`ground.floor.*` settings — the settings prefix is *pending G13* for that reason), `HouseCount` (banking's `house` is
-a verb and `House…` classes exist there: grep in W1, fall back to `ChamberCount`), `roll` (berth roll, `rollOf` free
-on `InfluenceApi`), `register` (the Registrar's own word).
+not a verb), `chamber` (free; spatial.md's *chambers* are a container's interior — a different layer: grep `Chamber`
+before naming a type and use `HouseView` if any collides), `election` (free), `legislature.*` (no existing settings
+prefix), `HouseCount` (banking has `House…` classes: grep in W1, fall back to `ChamberCount`), `roll` (`rollOf` is
+free on `InfluenceApi`; the berth roll is a document kind), `register` (the Registrar's own word), `Floor…` class names
+(ground.md's floor is `GroundFloor…`/`ground.floor.*`; no class is named `Floor…` — grep in W4).
 
 ---
 
@@ -457,6 +452,7 @@ Every reader (grep `VoteApi\.|ConvictionApi\.` over `packages/server/src` and `p
 | the overlay — `StreamLogic`, `backend/BroadcastFeed.ts` | `onAir` | **C-a1** asserts the host's `StreamShow.polls` |
 | the Compact-character lock — `CompactLogic.designateCompactCharacter` | `ConvictionApi.positionsOf` → `VoteApi.holdsOpenPosition` | **C-a3**: `player compact` is refused while the account holds a bill position, allowed after `bill drop` |
 | the test seams — `TestHooks`, `TestAuthRoutes` | `askForTest`, `storedBallotsForTest` | the stored-rows assertions in steps 15–16 |
+| **the nightly reset** — `RecordLogic.wipe` | `votes` and `ballots` go from `keep` to `wipe-except` | **C-a4** (server test, below): a poll, a jury and their ballots survive a wipe; a bill's vote and its ballots do not |
 | `ballots` schema's stated invariants | the rows' shape | unit: the property test extended to the two new shapes |
 
 Existing suites that must stay green untouched: `packages/wire/tests/court.dirty.wire.test.ts`,
@@ -467,40 +463,44 @@ Existing suites that must stay green untouched: `packages/wire/tests/court.dirty
 
 | consumer | files | drive step |
 |---|---|---|
-| `forum` (12 controllers) | `platform/idea/cmd/social/gathering/forum/*` | **C-b1**: make, post, reply, read, vote, promote (a child path) |
-| `chat` (11 controllers) | `…/gathering/chat/*` | **C-b2**: make, join, post, history, anonymity, rename, disband |
-| `subject` | `…/gathering/subject/*` | **C-b1** (`subject make`, `subject list`) |
+| `forum` (11 controllers after the retirement) | `platform/idea/cmd/social/gathering/forum/*` | **C-b1**: `subject make`, `forum on`, post, reply, read, vote, promote (a child path) |
+| `chat` (8 controllers after) | `…/gathering/chat/*` | **C-b2**: `subject make`, `chat on`, join, post, history, anonymity, mute; `chat promote` |
+| `subject` | `…/gathering/subject/*` | **C-b1** (`subject make` by name and by path, `subject list`, `subject children`, `subject close`) |
 | Help | `packages/content/platform/content/subjects/help.yaml`; `mod … --in help` (`api/moderation.ts:78`) | **C-b3**: a new player posts on Help; a moderator's act names it |
-| the law's Act subjects | `packages/content/compact-law/content/subjects/*` (17) | step 2 (a bill's subject is a child of one) and **C-b4**: `forum` reads an Act's board |
-| party chat | `PartyLogic.ts:378, 514` | **C-b5**: a party forms, its chat carries a line to both members only |
-| committee channels | `CompactLogic.ts:641, 795-801` | **C-b6**: `committee` channel made and read by a member — *path pending G2* |
+| the law's Act subjects | `packages/content/compact-law/content/subjects/*` (17) | step 2 (a bill's subject is a child of one) and **C-b4**: `forum read standing-act` |
+| party chat | `PartyLogic.ts:378, 514` | **C-b5**: a party forms, its chat at `/home/<leader>/party` carries a line to both members only, and closes at disband |
+| committee channels | `CompactLogic.ts:641, 795-801` | **C-b6**: a committee's channel at `/compact/committees/<name>` is made and read by a member, refused to a stranger |
 | moderation | `ModerationLogic.ts:1000-1002, 1024, 1107, 1166` (channel nodes, retraction) | **C-b3**; `moderation-go-live.dirty.wire.test.ts` |
 | `recall`'s forums corpus | `RecordLogic.ts:562-590` | **C-b1**: `recall` finds the post |
 | the terminal's privacy read | `platform/idea/registry/CardRegistry.ts:869` | **C-b2** on a private subject |
 | `group list` | `GroupListController.ts:19` (filters backing groups — retired with them) | unit |
+| readers | `AccessLogic` (`allow` generalized; `setReadersFor`), `TitleReadersController` | **C-b2**: `title readers <path> public` opens a home subject to a second player |
 | the `forum` source | `ForumSubscriptionRegistry.ts`; types `ForumSubjectRecord`, `FORUM_SCOPE_KINDS` | **C-b1** subscribes and takes a delta; the walk |
-| follow / mute | `SubjectSubscriber.ts` on `Avatar` | **C-b2** (mute, unfollow), and step 18 (the keys survive a restart) |
+| follow / mute | `SubjectSubscriber.ts` on `Avatar` | **C-b2** (mute, leave), and step 18 (the keys survive a restart) |
 | the pack installer | `PackLogic.ts:2132-2392, 3962` | boot of the wire world; `PackLogic.subject.test.ts` rewritten |
-| the client | `SubjectRail`, `SubjectHeader`, `TunedRail`, `surfaces.ts`, `ForumView`, `forumActions`, `store/index.ts`, `websocket.ts`, chat-line templates | the walk |
+| **the nightly reset** | `documents` goes from `keep` to `wipe-except` | **C-a4**: a law, a press release, a command view, Help and a player's subject survive; a bill, an election and a bill's subject do not |
+| the client | `SubjectRail`, `SubjectHeader`, `TunedRail`, `surfaces.ts`, `ForumView`, `forumActions`, `store/index.ts`, `websocket.ts`, chat-line templates; any button that sends a retired subcommand (grep `forum make\|chat make\|chat disband\|chat rename` in `packages/client/src`) | the walk |
 
 **Walks over the old home** (the 2026-12-04 lesson): anything that listed subjects by `Subject.find({})` or
 `visibleSubjects` now lists by path prefix and readers — `SubjectListController`, `ForumListController`,
 `ChatListController`, the `subjects` scope of the forum source, `ChannelCatalogue.visibleChannels`. Each is in C-b1 or
 C-b2.
 
-**Tests that build these from pieces (P26):** the suites listed in the census — `mud/api/__tests__/forums*.test.ts`
-(5), `chat.test.ts`, `mud/platform/__tests__/SubjectCatalogue.test.ts`, `ChannelCatalogue.*.test.ts` (2),
+**Tests that build these from pieces, or drive a retired subcommand (P26):** `mud/api/__tests__/forums*.test.ts` (5),
+`chat.test.ts`, `mud/platform/__tests__/SubjectCatalogue.test.ts`, `ChannelCatalogue.*.test.ts` (2),
 `Catalogues.archived.test.ts`, `ForumSubscriptionRegistry.test.ts`, `mud/lib/forum/__tests__/*`,
 `PackLogic.subject.test.ts`, `CompactLogic.test.ts`, `PartyLogic.test.ts`, `RecallController.test.ts`,
 `backend/__tests__/PersistenceManager.schema.test.ts` (counts collections), client `forumStore.test.ts`,
-`TunedRail.test.tsx`; wire `controller-liquidity.dirty`, `moderation-go-live.dirty`, `presentation`, `court.dirty`,
-`broadcast.dirty`, `platform-smoke`, `climate-and-water.dirty`, `controllers-are-io.dirty`; e2e `sandbox.spec.ts`,
+`TunedRail.test.tsx`; wire `controller-liquidity.dirty` (forum make/post, chat make/join),
+`moderation-go-live.dirty` (forum make/post), `presentation` (chat make, anonymity), `climate-and-water.dirty` (chat
+make), `court.dirty`, `broadcast.dirty`, `platform-smoke`, `controllers-are-io.dirty`; e2e `sandbox.spec.ts`,
 `court-walk.spec.ts`, `mobile-chrome.spec.ts`, `row-folders-walk.spec.ts`. Each is rewritten in W2/W3, not at the
 suite. Tests that read a pack's `content/subjects/` by a joined path: grep `'subjects'` under `packages/*/src/**/
 __tests__` in W2.
 
 **The Labor House rename (B4):** the row file, `office.yaml`'s help line, the two tests, the law pack's note, the
-Rodney comment, the docs listed in Grounding. `grep -ri 'producer.house\|speaker-producer' .` is empty at W0's commit.
+Rodney comment, the docs listed in Grounding. `grep -ri 'producer.house\|speaker-producer' .` is empty at W0's commit
+outside the labor-code-sweep slate.
 
 ---
 
@@ -509,28 +509,32 @@ Rodney comment, the docs listed in Grounding. `grep -ri 'producer.house\|speaker
 - **C1 — What already does this?** A position → a ballot (L1). Conviction → the vote's counting rule (L2). A bill's
   text → a `law` document (L11). A bill's and an election's record → the register transport (L12, L13). A subject → a
   document (L21). An audience → readers (L20). A seat's pen → organization-held title (L19). A deadline → reconcile on
-  read (L10). A notice → the court's told-once (L33).
+  read (L10). A notice → the court's told-once (L33). Dying with the accounts → the reset's own `wipe-except`.
 - **C2 — Unifying, or adding a head?** Unifying, and each old head is deleted in the wave that replaces it: the
   conviction store (W1); `Subject` / `Board` / `Channel` records and three collections (W2); a subject's group audience
-  (W2, into readers). **Survivors, named:** (1) `forum_votes` — an entry's up/down — beside `votes`/`ballots`: a
-  different thing (a toggle on a post, not a question put to an electorate); not folded, logged in C6. (2) `askFor`
-  stays as a one-line forward so `CourtLogic` is untouched; delete it when the court next changes. (3) The `subject`
-  pack contribution stays a strategy of its own in `PackLogic` beside the generic document install (D20) — retired
-  when a shipped document may state its own path. No second vote store, no second subject store survives.
-- **C3 — Generic names.** None of `State`, `Record`, `Activity`. `FloorAnswer` is the `CapitalAnswer` /
-  `OfficeAssignResult` shape; `HouseCount` names its noun.
-- **C4 — Look-alikes after this build.** `bill` and `election` documents (two kinds, one register class — intended:
-  two records with different events). `HouseCount` and `RankedCount` (two counting rules of one substrate —
-  intended). `FloorSource` and the `forum` source (the floor's numbers; a subject's posts — intended; the Govern
-  screen opens both). `CompactApi` and `FloorApi` (offices; the legislature) — a fault line, C6.
+  and the `--group` / `--public` options (W2, into readers); four make-and-manage subcommands (W2, into `subject make`,
+  `forum on` / `chat on`, `subject close`). **Survivors, named:** (1) `forum_votes` — an entry's up/down — beside
+  `votes`/`ballots`: a different thing (a toggle on a post, not a question put to an electorate); not folded, logged
+  in C6. (2) `askFor` stays as a one-line forward so `CourtLogic` is untouched; delete it when the court next changes.
+  (3) The `subject` pack contribution stays a strategy of its own in `PackLogic` beside the generic document install
+  (D20) — retired when a shipped document may state its own path. No second vote store, no second subject store
+  survives.
+- **C3 — Generic names.** None of `State`, `Record`, `Activity`. `FloorAnswer` is the `OfficeAssignResult` shape;
+  `HouseCount` names its noun; `wipedWithAccounts` says what it does.
+- **C4 — Look-alikes after this build.** `bill` and `election` documents (two kinds, one register class — intended).
+  `HouseCount` and `RankedCount` (two counting rules of one substrate — intended). `FloorSource` and the `forum`
+  source (the floor's numbers; a subject's posts — intended; the Govern screen opens both). `setReaders` and
+  `setReadersFor` (the holder's act; the making code's — one rule underneath). `CompactApi` and `FloorApi` — a fault
+  line, C6.
 - **C5 — Deliberate divergence.** The Speaker election is **not** counted by `HouseCount`: it is a fixed-window,
-  secret, ranked vote (E2), while the closing-nominations count **is** a bill's count (E1). Elections do not reuse the
-  court's case process for disputes — that is the court's shipped process, untouched. Floor times are **game seconds**
-  where a poll's are wall clock (owner doctrine: never real time; D12).
+  secret, ranked vote (E2), while the closing-nominations count **is** a bill's count (E1). The ranked count is not
+  recomputable by members (G5), where every house count is. Floor times are **game seconds** where a poll's are wall
+  clock (owner doctrine: never real time; D12).
 - **C6 — Fault lines for the Api pass** (api-normalization-slate Part 8, added in W8): `FloorApi` beside `CompactApi`;
   `forum_votes` beside `votes`; `InfluenceApi.rollOf` scanning accounts (a per-stock roll belongs to each stock's own
   aggregate once capital lands); the kernel naming the pack's `law` kind (D8); `enactLaw` as a transport for a kind
-  that is not `filed`.
+  that is not `filed`; a marker field as the reset's discriminator (a kind-level reset rule would be the general
+  answer).
 
 ---
 
@@ -539,14 +543,14 @@ Rodney comment, the docs listed in Grounding. `grep -ri 'producer.house\|speaker
 **Shape**
 
 - **D1 — One Api for the legislature.** `FloorApi` ↔ `FloorLogic` holds bills, the houses' counts and certification,
-  and the elections of the houses' Speakers. One institution, one facade; `CompactApi` is not grown (it is already the
-  largest facade, and the floor's acts are not office acts). Three Apis would be three for one concept each.
+  and the elections of the houses' Speakers. One institution, one facade; `CompactApi` is not grown.
 - **D2 — The floor keeps no state of its own in memory.** Everything is the `bill` / `election` documents, the
   votes and ballots, and the seat. `FloorLogic` is stateless but for a bill-number counter seeded lazily from the
-  highest filed number (the `VoteLogic` precedent) and a per-record promise chain for writes (D11).
+  highest filed number (the `VoteLogic` precedent; after a wipe it starts again at 1) and a per-record promise chain
+  for writes (D11).
 - **D3 — State is derived from events.** A bill's stage (seeking a second · on the floor · passed · signed · enacted
-  by silence · vetoed · overridden · enacted · lapsed) is a pure function of its `events` and the clock. No `state`
-  field. The same for an election's phase.
+  by silence · vetoed · overridden · enacted · lapsed) is a pure function of its `versions`, its `events` and the
+  clock. No `state` field. The same for an election's phase.
 
 **Bills**
 
@@ -555,150 +559,186 @@ Rodney comment, the docs listed in Grounding. `grep -ri 'producer.house\|speaker
   by leaf — the law pack's rule that a leaf is unique) with `status: draft`; without it, a skeleton with the title.
   The author edits it as any document.
 - **D5 — Filing freezes the text into the bill.** `file` reads the draft, checks it is a `law` document that passes
-  the kind's fields, and files a `bill` document: `{ n, title, version, parent?, amends?, target, body (the frozen law
-  data), author (identity path), filedAtS, events: [] }`. The draft is left where it is. `target` is the law path it
-  amends, or `/compact/law/<slug>` for a new law.
-- **D6 — One vote per bill, opened at the second.** `VoteApi.askOwned({ about: 'floor:bill:<n>', answers: ['support',
-  'oppose'], secrecy: 'public', counting: 'standing', electorate: 'compact' })`. Its number is on the bill's `seconded`
-  event. `bill support|oppose` is `VoteApi.cast`; `bill drop` is `VoteApi.drop`. One ballot holds the member in all
-  three houses (the count is asked per stock).
-- **D7 — `bill amend`** copies the bill's frozen body into a new draft in the actor's home with `parent: <n>`; filing
-  it is `file` as ever. Whether it keeps the number is *pending G9*; the record carries `version` and `parent` either
-  way, and a new filing always opens its own vote (positions never carry).
+  the kind's fields, and files a `bill` document with `versions: [{ version: 1, body (the frozen law data), author,
+  filedAtS }]`. The draft is left where it is. `target` is the law path it amends, or `/compact/law/<slug>` for a new
+  law.
+- **D6 — One vote per version, opened at its second.** `VoteApi.askOwned({ about: 'floor:bill:<n>:<version>',
+  answers: ['support', 'oppose'], secrecy: 'public', counting: 'standing', electorate: 'compact',
+  wipedWithAccounts: true })`. Its number is written on the version by the `seconded` event. `bill support|oppose` is
+  `VoteApi.cast` on the version on the floor; `bill drop` is `VoteApi.drop`. One ballot holds the member in all three
+  houses (the count is asked per stock).
+- **D7 — `bill amend` (G9): the same number, a new version.** `amend` copies the current version's frozen body into a
+  new draft in the actor's home, marked with the bill's number; filing it appends `versions[k]` to the **same** bill
+  document, seeking a second. When it is seconded, its vote opens and the old version's vote is ended
+  (`VoteApi.closeOwned`) — the old version has left the floor, and no position carries (*N3: the moment is the
+  second*). Certifications belong to a version and do not carry either. The bill's subject is one, `bill-<n>`, across
+  versions.
 - **D8 — Enacting writes the law.** `DocumentApi.enactLaw(billPath)` — gated to `FloorLogic`, the path pinned to a
-  `bill` document whose stage `FloorLogic` has just made *enacted* — writes the bill's `body` to its `target` through
-  the one write funnel with `by: 'enactment'`, setting `status: in-force`, the next `version`, and `enactment: {
-  process: 'enacted', body: 'the legislature', when, deliberation: [the bill's path] }`. The funnel's rule 2 gains one
-  clause: *`enactment` writes only the kind of the bill's frozen body.* The kernel names the kind `law` in one
-  constant in `FloorLogic`; with the law pack absent `bill draft` is refused (`document-kind-undeclared` is already a
-  refusal).
-- **D9 — The diff** is `DocumentApi.diffOf(target, billPath-as-pages)`: both documents rendered by `pagesOf`, compared
-  line by line (a longest-common-subsequence over lines; a new law diffs against nothing). Pure text, as the
-  requirements' non-goals leave typed clauses out.
+  `bill` document whose stage `FloorLogic` has just made *enacted* — writes the current version's `body` to the bill's
+  `target` through the one write funnel with `by: 'enactment'`, setting `status: in-force`, the next `version`, and
+  `enactment: { process: 'enacted', body: 'the legislature', when, deliberation: [the bill's path] }`. The funnel's
+  rule 2 gains one clause: *`enactment` writes only the kind of the bill's frozen body.* The kernel names the kind
+  `law` in one constant in `FloorLogic`; with the law pack absent `bill draft` is refused. The enacted law is a `law`
+  document without the wipe marker: an enacted law outlives the night its bill does not.
+- **D9 — The diff** is `DocumentApi.diffOf(target, the version's body as pages)`: both rendered by `pagesOf`, compared
+  line by line (a longest-common-subsequence over lines; a new law diffs against nothing).
 
 **Counting**
 
 - **D10 — The count is one pure function.** `HouseCount.of(ballots, roll, { carryShare, quorumShare, buildPeriodS,
-  atS })`: for each ballot whose subject is on the roll, `weight = scalar × clamp01((atS − sinceS) / buildPeriodS)`;
-  `support` and `oppose` sum weights by answer; `present` sums the scalars of everyone holding a ballot (no ramp);
-  `total` sums the roll. `quorumMet = present ≥ quorumShare × total`; `carries = quorumMet ∧ support > oppose ∧
-  support ≥ carryShare × total`. Changing the answer restarts `sinceS`; casting the same answer again keeps it (the
-  shipped rule). `nextCrossingS()` solves the earliest time `carries` becomes true with the ballots as they stand: the
-  weights are piecewise linear in time with a breakpoint where each ramp ends, so it evaluates the breakpoints and
-  interpolates. The unit in which quorum is **printed** is *pending G6*; the arithmetic is the table's.
+  atS })`: for each ballot with an answer whose subject is on the roll, `weight = scalar × clamp01((atS − sinceS) /
+  buildPeriodS)`; `support` and `oppose` sum weights by answer; `present` sums the scalars of everyone holding
+  support or oppose (no ramp; G6 — there is no abstention); `total` sums the roll. `quorumMet = present ≥ quorumShare
+  × total`; `carries = quorumMet ∧ support > oppose ∧ support ≥ carryShare × total`. Changing the answer restarts
+  `sinceS`; casting the same answer again keeps it. `nextCrossingS()` solves the earliest time `carries` becomes true
+  with the ballots as they stand: the weights are piecewise linear in time with a breakpoint where each ramp ends, so
+  it evaluates the breakpoints and interpolates. Quorum is printed in weight (*2,520 of 3,000 has taken a position;
+  1,000 needed*).
 - **D11 — Reconcile on read; wake in process.** Every `FloorApi` call first runs `reconcile()`: for each open bill
-  and each open election it appends the events whose time has come, **stamped with their true time** — a crossing
-  (`nextCrossingS() ≤ now`), a self-certification (crossing + the certify window, unless certified or held), passage
-  (two houses certified), silence (passage + the veto window), an override (the third house certified after a veto), a
-  lapse, nominations closing, a vote's close and its count, a seating, a runoff. One write at a time per record (a
-  promise chain per path, re-reading inside it — the `VoteLogic.inVote` shape). After any write, `FloorLogic` arms
-  one `WorldClockApi.at` wake at the record's next deadline (tagged, replaced on each arm); the wake calls
-  `reconcile()`. **Nothing is persisted but the events**; after a restart the first floor read re-arms. No boot entry
-  (P7). What a fall-back inside the window does is *pending G7*; until answered the build writes a `fell` event that
-  cancels the pending certification, and a certification once made stands.
+  and each open election it appends the events whose time has come, **stamped with their true time**. One write at a
+  time per record (a promise chain per path, re-reading inside it — the `VoteLogic.inVote` shape); an event is
+  appended only if its kind is absent for that version, house or phase. After any write, `FloorLogic` arms one
+  `WorldClockApi.at` wake at the record's next deadline (tagged, replaced on each arm); the wake calls `reconcile()`.
+  **Nothing is persisted but the events**; after a restart the first floor read re-arms. No boot entry (P7).
 - **D12 — The floor's clock is the game clock.** Every stored time is game seconds (`WorldClockApi.getNow()`), every
-  window a number of game seconds, every wake `WorldClockApi.at`. So `advanceWorldClock` stages all of it. `ScheduleApi`
-  (Node timers) is not used. How a time is printed is *pending G14*.
+  window a number of game seconds, every wake `WorldClockApi.at`. So `advanceWorldClock` stages all of it.
+  `ScheduleApi` (Node timers) is not used. The words a time prints in are the words draft's (G14); one formatter in
+  `FloorLogic` produces them for every line.
 - **D13 — The roll.** `InfluenceApi.rollOf(stock)` lists every account (`User` rows), takes each one's Compact
   subject (`Avatar.getTemplatePath(user.compactCharacterId())`) and its `standingOf(subject, stock).scalar` as the
   world, and keeps the non-zero. Memoized for the length of one `reconcile()`. A scan of accounts, not a search of the
-  world: the accounts **are** the roll's domain (logged in C6 for when each stock can answer its own).
+  world: the accounts **are** the roll's domain (C6).
 - **D14 — Who may cast.** `electorate: 'compact'` is checked in `VoteLogic.cast`: the actor must be an account's
-  Compact character (`getAccountSubjects().compact.subject === actor.getIdentityPath()`); a guest, an NPC and any
-  other character are refused. The ballot stores `voter: account:<userId>` (one per account, the shipped key) and
-  `subject: <identity path>` (whose standing weighs, and whose name `positionsOf` resolves). The Compact-character
-  lock keeps a held ballot's `subject` true.
+  Compact character; a guest, an NPC and any other character are refused. A public ballot stores `voter:
+  account:<userId>` (one per account, the shipped key) and `subject: <identity path>` (whose standing weighs, and
+  whose name `positionsOf` resolves). The Compact-character lock keeps a held ballot's `subject` true.
 
-**Certification and the PM**
+**Certification and the PM** (G7, G8)
 
-- **D15 — Certification is an event on the bill**, `{ kind: 'certified', house, atS, by: 'itself' | <identity path>,
-  count: <snapshot> }`, with the snapshot the record keeps. `chamber certify` (the Speaker, inside the window),
-  `chamber hold` (`{ kind: 'held', house, reason, by }`) and `chamber release` are refused unless
+- **D15 — A crossing, its window, its certification.** `reconcile()` appends `crossed { house, atS }` at
+  `nextCrossingS()`. At `atS + legislature.certifyWindowSeconds` it counts again: if the house **still carries**, it
+  appends `certified { house, atS, by: 'itself', count }`; if not, the crossing is void and the next time the count
+  carries a new `crossed` starts a new window (*N1*). What the count does in between does not matter. **A
+  certification is final** for that version. A bill is never certified *not carried*: a version that does not pass
+  lapses at `legislature.floorLapseSeconds`. `chamber certify` (inside a window, while the count carries), `chamber
+  hold` (`held { house, reason, by }` — no self-certification while held) and `chamber release` are refused unless
   `CompactApi.holdsOffice(actor, speaker-<house>-house)`. With the seat vacant `holdsOffice` is false for everyone, so
-  no one certifies early or holds — the seat's own rule, no extra check. No code path lets the PM stand in.
-- **D16 — The PM's acts.** `sign` and `veto` ask `CompactApi.holdsOffice(actor, 'prime-minister')` and the window;
-  `veto` also asks `VoteApi.everCast` for the PM's account (*the reading is pending G8*). A vetoed bill's stage is
-  *vetoed*; its vote stays open; a third certification makes it *overridden*, then enacted.
+  no one certifies early or holds. No code path lets the PM stand in.
+- **D16 — The PM's acts.** Two houses certified → `passed`, and the window opens. A third house certifying while the
+  bill is with the PM is recorded and changes nothing. `sign` and `veto` ask `CompactApi.holdsOffice(actor,
+  'prime-minister')` and the window; `veto` is refused when `VoteApi.everCast(<every version's vote>, <the PM's
+  account>)` — **ever**, on any version, including before they were PM. For that, `drop` keeps the ballot row with no
+  answer (it weighs and counts nothing) instead of deleting it, and a closed version's ballots stay until the wipe.
+  Silence at the window's end → `enacted-by-silence`. After a veto the version's vote stays open and the bill needs
+  all three houses certified → `overridden` (at once, if the third already is — *N2*). `signed`, `enacted-by-silence`
+  and `overridden` each call D8.
 - **D17 — A second** is refused for the author's own account, and for an account whose Compact subject has zero
   standing in all three stocks.
 
-**Subjects**
+**Subjects** (G1–G4)
 
 - **D18 — A subject is a document of kind `subject` at a path.** Its identity is the path. Its holder is the path's
-  titleholder; making one is `DocumentApi.save` — the existing title gate **is** *creating one needs the pen*. Its
-  audience is the path's readers. Its surfaces are fields of the document.
+  titleholder; making one is `DocumentApi.save` in the maker's frame — the existing title gate **is** *anyone with
+  the pen there*. `subject make` with a bare name writes `/home/<you>/<name>`; with a path, that path. Who reads it is
+  the path's readers: a home is private by default (the reply says so and names `title readers`), everything else
+  public until its holder says otherwise.
 - **D19 — `SubjectCatalogue` becomes a `DocumentCatalogue`** (per path, loaded on use, forgotten on a write).
-  `SubjectApi.resolve(actor, word)` takes a path, else finds by the leaf word through the kind's card
-  (`DocumentApi.findByKey`) and `GrammarApi.nameAmong` among those the actor may read; a tie resolves nothing. Listing
-  is `DocumentApi.list(prefix)` filtered to the kind. *How a command names a subject is pending G3; both forms work.*
-- **D20 — Packs keep shipping `content/subjects/*.yaml`**, and each file gains `path:`. `PackLogic`'s subject strategy
+  `SubjectApi.resolve(actor, word)`: a word starting `/` is a path; else the subjects whose leaf is that word are found
+  through the kind's card (`DocumentApi.findByKey`), filtered to those the actor may read, and one match resolves —
+  two or more is the ambiguity refusal, none the not-found one. Listing is `DocumentApi.list(prefix)` filtered to the
+  kind.
+- **D20 — Packs keep shipping `content/subjects/*.yaml`, and each file gains `path:`.** `PackLogic`'s subject strategy
   writes one `subject` document at that path (matched by path, stamped `sourcePack`), nothing else. Why not the
   generic `shipped` trait: it lands a file at `<root>/<dir>/<leaf>` or under a directory of the kind's name, and the
-  requirements put the Capital House's room at `/compact/legislature/capital`. The paths in the seventeen law files,
-  `help.yaml` and the two new files are *pending G1, G2*.
+  ruled paths (`/compact/legislature/capital`, `/platform/help`, `/compact/legislature/floor/<leaf>`) are neither.
 - **D21 — `Board` and the `Channel` record retire into the subject document.** A board was one per (subject,
   organizer) holding a name and a description; a channel row held a name, a kind, a procedure and an anonymity — all a
-  subject's own facts. So `surfaces` on the document is the truth, kept by `documents`' rule, and no wiped row mirrors
-  it (P6). Entries are keyed `{ subject: <path>, organizer }`; forum events carry `subject`, `thread`, `entry`.
-  `ChannelCatalogue` builds its channel objects from subject documents with a chat surface (ad-hoc channels stay in
-  memory, unchanged); a channel's name is the subject's leaf; a moderation node is `channel:<path>`.
+  subject's own facts. So `surfaces` on the document is the truth and no second row mirrors it (P6). Entries are keyed
+  `{ subject: <path>, organizer }`; forum events carry `subject`, `thread`, `entry`. `ChannelCatalogue` builds its
+  channel objects from subject documents with a chat surface (ad-hoc channels stay in memory, unchanged); a channel is
+  named in `chat` commands as its subject is (D19); a moderation node is `channel:<path>`. `forum on` / `chat on`
+  write the surface, needing the pen.
 - **D22 — The audience is the readers.** Who is told a chat line, who may post, who sees a board: `AccessApi.mayRead`
-  on the subject's path, asked per person. `setReaders`' `allow` is generalized from *a person or a managed group* to
-  any group reference `GroupApi` resolves (`party:`, `guild:`, `contacts:`, `mql:`), so a party's chat is a private
-  path that allows its party. `SubjectCatalogue.makeSubject` no longer mints a managed group.
-- **D23 — A fork is a child path.** `forum promote` writes a `subject` document at `<parent path>/<name>`, needing
-  the pen there (D18), and stamps the thread's root entry with it. A closed fork is `closed: { continuesAt }` on its
-  document. *Who else may open a child, and the command that closes a fork, are pending G4 — neither is built until
-  answered.*
-- **D24 — A bill's subject** is made by `FloorLogic` at filing through `SubjectApi.makeFor`: the child `bill-<n>` of
-  the amended law's subject, or of the floor's, with the ordered forum lit. (`forum bill-12` resolves by leaf.)
-- **D25 — The Capital House's room** is a `subject` file in the platform pack at `/compact/legislature/capital`, both
-  forum and chat lit, no readers setting (public). The pen: an `Organization` row `/compact/legislature/capital-house`
-  with `appointingAuthority: { kind: office, office: speaker-capital-house }` and no positions, and the claim
+  on the subject's path, asked per person. `allow` is generalized from *a person or a managed group* to any group
+  reference `GroupApi` resolves (`party:`, `guild:`, `contacts:`, `mql:`). A subject made by code gets its readers
+  through `AccessApi.setReadersFor` — gated to `SubjectLogic`, which calls it only from `makeFor` for the path it has
+  just written: a party's chat is `/home/<leader>/party`, private, allowing its party; a committee's channel is
+  `/compact/committees/<name>`, private, allowing the committee's group. `PartyLogic` closes its subject at disband
+  (`closeFor`).
+- **D23 — A fork is a child path.** `forum promote <board> <thread> <name>` → `SubjectApi.fork`: a `subject` document
+  at `<subject>/<name>`, the thread's root entry stamped with it. Who may: the parent's `children` — absent, anyone
+  who can read the parent; `holder`, only whoever holds the pen there (`subject children`, the holder's act). A reader
+  without the pen forks through `SubjectLogic`'s own write (the child is then kept by whoever holds that path, as
+  every subject is). `chat promote <handle> <name>` makes `/home/<you>/<name>` with the chat lit and, in the
+  promoter's own frame, allows the group DM's members to read it. `subject close` (the holder) writes `closed: {
+  continuesAt? }`: posting and new children are refused, reads go on, and the pointer is shown.
+- **D24 — A bill's subject** is made by `FloorLogic` at filing through `SubjectApi.makeFor`, at the ruled path, the
+  ordered forum lit, marked `wipedWithAccounts` (`forum read bill-12` resolves by leaf).
+- **D25 — The Capital House's room** is the platform pack's subject file at `/compact/legislature/capital`, forum and
+  chat lit, no readers setting (public). The pen: an `Organization` row `/compact/legislature/capital-house` with
+  `appointingAuthority: { kind: office, office: speaker-capital-house }` and no positions, and the claim
   `{ extent: /compact/legislature/capital, holder: { organization: /compact/legislature/capital-house } }` in
   `pack.yaml`. While the seat is vacant nobody holds it. ⚠ P23: the ancestors `/compact/legislature` and `/compact`
-  are the executive's; `AccessLogic.setReadersImpl` admits *the nearest ancestor that is an organization's own path* —
-  W6 adds the test that a readers setting filed at `/compact` or `/compact/legislature` by the PM does not govern
+  are the executive's — W6 adds the tests that a readers setting filed at either does not govern
   `/compact/legislature/capital` once a Speaker has set one, and that the PM cannot set one **at** it. The executive
   can still change the code and the claim; nothing here locks that (owner doctrine).
 
 **The world outside**
 
 - **D26 — Crawl lines are a call, not an event.** `StreamApi.offerRealmLine({ key, source: 'floor', text })` offers a
-  worded line to each host on air, exactly as `heardOffice` does with its own. `'floor'` joins `StreamCrawlSource`.
-  The lines' words are *pending G11*; the one the transcript words (a count certifying itself) ships.
+  worded line to each host on air, as `heardOffice` does with its own. `'floor'` joins `StreamCrawlSource`. Three
+  lines: a certified carriage, an enactment, a veto — worded by rows from the words draft (the self-certified
+  carriage is the transcript's).
 - **D27 — Seating.** At an election's close `FloorLogic` calls `CompactApi.seatElected`: the Compact-character check
-  and the write (`seatImpl`), then `announce` — the one emitter of `Events.OfficeChanged`. The row it words is
-  *pending G11*. No listener is added.
-- **D28 — The faucets.** The two taps and their arming calls are deleted (W0). `ConsumerApi.append` and
-  `ProducerApi.append` stay (the grant uses the first; the test harness both). Consumer standing becomes
-  `grant(subject) + max(0, renown) × participation`: with no played bucket written the second term is zero, so renown
-  keeps every other reader it has and mints nothing (*G16*).
-- **D29 — The grant.** `ConsumerApi.grant(subject, accountKey)` appends one `ParticipationEvent { kind: 'grant',
-  subject, account }` unless a grant row for that account exists; a grant contributes a constant 1, undecayed.
-  Called from `Avatar.recordFirstArrival` (once ever per character; the dedupe makes it once per account) with the
+  and the write (`seatImpl`), then `announce` with a new row for an elected seating (its words: the draft) — the one
+  emitter of `Events.OfficeChanged`. No listener is added.
+- **D28 — The faucets (G16).** Only the two taps that mint consumer and labor standing, with their arming calls, are
+  deleted (W0). Renown and authorship keep every writer and reader. `ConsumerApi.append` and `ProducerApi.append`
+  stay (the grant uses the first; the test harness both). Consumer standing becomes `grant(subject) + max(0, renown) ×
+  participation`: with no played bucket written the second term is zero. `standing` (G15) says *Play: the grant only*
+  and *Make: none yet* (rows; exact words in the appendix) — `StandingController`'s Play and Make lines are this
+  build's, its Fund line build-4's.
+- **D29 — The grant (G22).** `ConsumerApi.grant(subject, accountKey)` appends one `ParticipationEvent { kind:
+  'grant', subject, account }` unless a grant row for that account exists; a grant contributes a constant 1,
+  undecayed. Called from `Avatar.recordFirstArrival` — first arrival, wherever the start location is — with the
   account's Compact subject. `regrant(accountKey, subject)` re-keys that one row when
   `CompactLogic.designateCompactCharacter` moves the designation — one entry, inside the consumer log's own queue,
-  callable only by `CompactLogic` for the account it is designating (P24). The standing cache is poked as `append`
-  pokes it.
-- **D30 — Elections.** One `election` document per vacancy: `{ house, n, events }` with events `stood { subject,
-  statement }`, `withdrew`, `closing-opened { vote }`, `closed`, `vote-opened { vote, closesAtS, candidates }`,
-  `counted { rounds, winner | tied }`, `runoff-opened`, `reopened`, `seated`, `attested { by }`. The current election
-  of a house is derived: while the seat is vacant, the latest document with no `seated` event — made on the first act
-  that needs one (`stand`, `close`); while it is held, the latest with one. The closing count is a bill-shaped vote
-  (`about: 'floor:election:<house>:<n>:closing'`, answers `close` / `keep`) counted by `HouseCount` in the house's one
-  stock, certified by D11 with the seat vacant. The vote is `askOwned({ secrecy: 'secret-changeable', method:
-  'ranked', counting: 'standing', weighs: <stock>, electorate: 'compact', closesAtS })`; a ballot stores `ranking` and
-  the caster's `weight` at the cast (*G5*); at the close `VoteLogic` seals as it does today and `RankedCount` counts.
-  A tie opens a runoff vote among the tied; a runoff with no ballots appends `reopened`. `attest` is refused unless
+  callable only by `CompactLogic` for the account it is designating (P24).
+- **D30 — Elections.** One `election` document per vacancy, events `stood { subject, statement }`, `withdrew`,
+  `closing-opened { vote }`, `crossed`, `closed`, `vote-opened { vote, closesAtS, candidates }`, `counted { winner |
+  tied }`, `runoff-opened`, `reopened`, `seated`, `attested { by }`. The current election of a house is derived:
+  while the seat is vacant, the latest document with no `seated` event — made on the first act that needs one
+  (`stand`, `close`); while it is held, the latest with one. The closing count is a bill-shaped vote (`about:
+  'floor:election:<house>:<n>:closing'`, answers `close` / `keep`) counted by `HouseCount` in the house's one stock
+  and certified by D15's rule with the seat vacant. The vote is `askOwned({ secrecy: 'secret-changeable', method:
+  'ranked', counting: 'standing', weighs: <stock>, electorate: 'compact', closesAtS, wipedWithAccounts: true })`.
+  **At the close (G5)**, inside the vote's write turn and before sealing, `VoteLogic` walks `rollOf(weighs)`,
+  recomputes each member's slip (`slipOf`), pairs it in memory with that member's scalar **as it stands then**, runs
+  `RankedCount`, writes each round's totals to `Vote.rounds`, then seals as today — the rankings re-inserted shuffled,
+  slips deleted. No weight and no name is ever stored on a ballot or published. A tie opens a runoff among the tied;
+  a runoff with no ballots appends `reopened`. `attest` is refused unless
   `CompactApi.officeHolderOf('clerk-of-the-courts')` is **seated** and is the actor — never `holdsOffice`, whose
   vacancy walk would pass the duty to the PM (E3).
 - **D31 — The capital seam.** The floor reads `InfluenceApi.standingOf(subject, 'capital')` and nothing else of
   capital. On this branch that is zero; the drive stages it through `InfluenceApi.stageStandingForTest` — an override
   map held in a `#` static of the Api, consulted first by `standingOf`, settable only in a test world. It stages any
   stock (labor has no faucet at all after W0, and the override step needs three houses). It is lost at a restart, so
-  the drive restages after step 18's restart. When build-4 merges, its `standingOf` branch and this override compose
-  without a conflict of meaning (the override wins in a test world only).
+  the drive restages after step 18's restart.
+- **D32 — Dying with the accounts (G18).** Every floor row carries `wipedWithAccounts: true`: a bill's and an
+  election's document, a bill's subject, every floor vote and each of its ballots. Three schema docs change their
+  `reset:` to `wipe-except` — `votes` and `ballots` with `keep: { wipedWithAccounts: null }`, `documents` with
+  `keep: { 'data.wipedWithAccounts': null }` (an equality on a missing field: every other row, exactly today's kept
+  set) — each with its `because`. No code is added to the reset job. Drafts in a home and enacted laws carry no
+  marker. Why not two new wiped collections: the records are path-addressed papers of the legislature's branch (the
+  document rubric holds), a bill's subject must be a document either way, and the reset already has the verb.
+- **D33 — Notices (G12).** The bill's author is told when it is seconded, carried (a house certified), enacted,
+  vetoed or lapsed: at the event, `FloorLogic` words the row and tells the author's connected bodies, appending
+  `told { what }` to the bill; untold ones are returned by `FloorApi.owedNotices` at the author's next entry
+  (`Avatar.enter`, beside the court's read), found by the `author` key on the bill kind's card. No candidate notice
+  exists.
+- **D34 — The front page (G20).** `backend/FrontRoutes.ts` adds the Capital House's total capital and member count
+  (`FloorApi.capitalHouseFigures` — the roll's sum and size) to the front payload; `Bands.tsx`'s Fund row shows them
+  in place of its unwired figure. The row's label words: the appendix.
 
 ---
 
@@ -708,15 +748,15 @@ Rodney comment, the docs listed in Grounding. `grep -ri 'producer.house\|speaker
 |---|---|---|
 | a position, its age, its holder | a `Ballot` row | a person who never takes one holds nothing — no field on `Avatar`, `User` or `Character` |
 | candidacy, statements, the result, the attestation | the `election` document | the same |
-| a bill's author, seconder, certifications, the PM's act | the `bill` document | the same |
+| a bill's author, seconder, certifications, the PM's act, told notices | the `bill` document | the same |
 | the grant | a `participation_events` row | one per account |
-| the Speaker's pen | an `Organization` row + a title claim | one seat; the other two Speakers get none in this build (the requirements name only the Capital House's room) |
+| the Speaker's pen | an `Organization` row + a title claim | one seat; the other two Speakers get none in this build |
 | `bill`, `chamber`, `election` afforded | `CitizenMixin` (every `Avatar`) | **⚑ P2 flag 1** — 100% of hosts may read all three; acts are refused by the model. Innate by the requirements |
-| the grant's trigger (`ConsumerApi.grant` in `recordFirstArrival`) | `Avatar` | **⚑ P2 flag 2** — a call, no field. Every account's **first** character answers yes once; every later character and every re-entry is a no-op by the dedupe (at go-live roughly one call in each account's life). The alternative is the enroll controller, which misses a guest who later claims an account |
-| the owed-notice read in `Avatar.enter` | `Avatar` | **⚑ P2 flag 3** — *pending G12*. If built: every enter asks; only a bill's author or a candidate ever has one (a handful of accounts). The court's and hiring's reads sit in the same place for the same reason |
-| five optional fields | `Vote` rows | **⚑ P2 flag 4** — absent on every poll and jury; present on floor votes only (at go-live, a few dozen rows against every poll the show runs). Absent, never stored null |
-| four optional fields | `Ballot` rows | kept only by the mode that needs them (the collection's existing rule) |
-| `surfaces` | the `subject` document | every subject has at least one |
+| the grant's trigger (`ConsumerApi.grant` in `recordFirstArrival`) | `Avatar` | **⚑ P2 flag 2** — a call, no field. Every account's **first** character answers yes once; every later character and every re-entry is a no-op by the dedupe |
+| the owed-notice read in `Avatar.enter` | `Avatar` | **⚑ P2 flag 3** — every entry asks; only a bill's author ever has one (a handful of accounts at go-live). The court's and hiring's reads sit in the same place for the same reason. Ruled in by G12; the placement is still the owner's to accept |
+| six optional fields + the marker | `Vote` rows | **⚑ P2 flag 4** — absent on every poll and jury; present on floor votes only. Absent, never stored null |
+| three optional fields + the marker | `Ballot` rows | kept only by the mode that needs them (the collection's existing rule) |
+| `surfaces` | the `subject` document | every subject has at least one once lit; `children`, `closed`, the marker: absent on almost all |
 
 **P13, a person and an NPC.** Nothing here is a state of a body. Voting is a Compact character's (an account's), which
 an NPC cannot be by arithmetic; no NPC host gains anything. **P21.** No class gains a cluster: the floor's rules are
@@ -733,8 +773,8 @@ of a class.
 - **Namespace:** the build's template rows are `/compact/legislature/capital-house` (an `Organization`),
   `/compact/legislature/idea/BillRegister` and `/compact/legislature/idea/ElectionRegister` (class
   `/platform/idea/registry/FloorRegister` — a register's template path must sit under the branch it owns), shipped
-  in-tree by the platform pack beside `/compact/archive`. Documents: `/compact/legislature/…`, the subjects' paths.
-  No new root.
+  in-tree by the platform pack beside `/compact/archive`. Documents: `/compact/legislature/…`, `/compact/committees/…`,
+  `/platform/help`, homes. No new root.
 - **Module scope · import boundary · categories:** one Api (tail `SecurityApi.decorateApiClass(FloorApi)`), one logic
   singleton, one registry-role class, one source, two value classes in `lib/vote/`, controllers, views, rows. No new
   category, no free helper, no exception marker.
@@ -744,127 +784,161 @@ of a class.
   kind `FloorLogic` does not know throws at read.
 - **P4 — no duck typing.** `Avatar`'s account read is asked through the existing `AccountScoped` interface
   (`lib/standing/AccountScoped.ts`); the register through `Registrar`; nothing is probed by name.
-- **P5 — the mixin decides.** Here the logic decides; the nineteen controllers render.
+- **P5 — the logic decides.** The controllers render; `ForumOnController`'s `ownsSubject` check moves into
+  `SubjectLogic`.
 - **P6 — persistence, per piece:**
 
   | piece | collection | reset | depends on a collection with another rule | empty on |
   |---|---|---|---|---|
-  | a bill, an election | `documents` | keep | names people (`users`, wipe) — *G18* | n/a |
-  | a position, a ballot | `ballots` (+ `votes`) | keep | weighs standing of accounts that are wiped (they then weigh nothing) — *G18* | the new fields: every other mode's rows |
-  | a seat | `office_holders` | wipe | an `election` document (kept) may say *seated* of a seat the wipe emptied — D30 derives the current election from the seat, so a wiped seat opens a new one | n/a |
-  | the grant | `participation_events` | wipe | with `users` (wiped together) | `account`: every non-grant row |
-  | a subject | `documents` | keep | its posts (`forum_entries`, wipe) empty nightly; nothing mirrors | n/a |
+  | a bill, an election, a bill's subject | `documents` | **wiped** (the marker; `wipe-except`) | names people (`users`, wipe) — wiped the same night | n/a |
+  | a position, a ballot, a floor vote | `ballots`, `votes` | **wiped** (the marker) | standing of accounts wiped the same night | the new fields: every other mode's rows |
+  | a poll, a jury, their ballots | `ballots`, `votes` | kept, as today | — | — |
+  | a seat | `office_holders` | wipe | elections are wiped with it; a fresh vacancy opens fresh nominations | n/a |
+  | the grant | `participation_events` | wipe | with `users` | `account`: every non-grant row |
+  | an enacted law; a draft in a home | `documents` | kept | an enacted law cites its bill's path in `enactment.deliberation`, which is wiped — a dead pointer by the next morning, while the wipe runs (accepted with G18; said on the MR) | n/a |
+  | any other subject | `documents` | kept | its posts (`forum_entries`, wipe) empty nightly; nothing mirrors. A party's chat subject outlives its (wiped) party — the next party at that path overwrites it | n/a |
   | posts, their events, their votes | `forum_entries`, `forum_events`, `forum_votes` | wipe | — | — |
-  | follows and mutes | `holder_snapshots` (the Avatar) | wipe | keyed by a kept path: fine | — |
+  | follows and mutes | `holder_snapshots` (the Avatar) | wipe | keyed by a path | — |
   | staged standing | none (memory, test world) | — | — | — |
 
   **No collection is added; four are deleted** (`positions`, `forum_subjects`, `forum_boards`, `channels`). `pnpm
-  gen:schema` runs in W1 and W2; `ballots.yaml`, `votes.yaml`, `forum_entries.yaml`, `forum_events.yaml` and
-  `participation_events.yaml` are edited by hand first.
+  gen:schema` runs in W1 and W2; `ballots.yaml`, `votes.yaml`, `documents.yaml`, `forum_entries.yaml`,
+  `forum_events.yaml` and `participation_events.yaml` are edited by hand first.
 - **P7 — load on use.** Subjects per path; bills and elections by path or by a prefix list; the roll by reading
-  accounts; the registers by `StuffApi.singleton` on first filing. **No `boot:` entry is added**, and the three
-  `*Standings` entries stay as they are.
+  accounts; the registers by `StuffApi.singleton` on first filing. **No `boot:` entry is added.**
 - **P18, P20.** No value moves off a row.
 - **P19 — copied shapes.** The register (its reason — the filer is not the branch's owner — holds: a member files a
-  bill, the legislature keeps the book). The organization-held title (its reason — the pen follows the seat with no
-  write — is exactly the Speaker's case). The court's reconcile-on-read (its reason — a timer does not survive a
-  restart or see the test clock — holds). The told-once notice (holds if G12 says notices exist).
-- **P22 — no shim.** Nothing reads an old `forum_subjects` row, an old `positions` row or the old seat key. Stale
-  `documents` rows: none are created by a rename here. `office_holders` and the forum collections are wiped nightly;
-  ⚠ the retired collections are dropped by a **data reset at deploy**, noted on the MR.
-- **P23** — D25. **P24** — D29 (`regrant`), D8 (`enactLaw`), S9 (test world only). **P25** — no code table of
-  offices, houses' rooms or laws is added; the three houses are the three `Stock` values, the engine's own
-  vocabulary, each mapped to its seat key and its word in one place in `FloorLogic`. **P26** — the census above.
+  bill, the legislature keeps the book). The organization-held title (the pen follows the seat with no write —
+  exactly the Speaker's case). The court's reconcile-on-read (a timer does not survive a restart or see the test
+  clock). The told-once notice (the author may be offline when their bill is seconded).
+- **P22 — no shim.** Nothing reads an old `forum_subjects` row, an old `positions` row, the old seat key, or a
+  retired subcommand. ⚠ The retired collections are dropped by a **data reset at deploy**, noted on the MR.
+- **P23** — D25. **P24** — D29 (`regrant`), D8 (`enactLaw`), D22 (`setReadersFor`: one path, the one just made, one
+  caller), S9 (test world only). **P25** — no code table of offices, rooms or laws is added; the three houses are the
+  three `Stock` values, the engine's own vocabulary, each mapped to its seat key and its word in one place in
+  `FloorLogic`. **P26** — the census above.
 - **Lint gates every wave passes:** `pnpm -C packages/server lint:family` whole. Named because this build leans on
   them: `lint:schema`, `lint:imports`, `lint:module-scope`, `lint:instanceable`, `lint:object-verbs`,
   `lint:command-views`, `lint:one-word`, `lint:subcommand-words`, `lint:folders` (reason rows in
-  `content/reasons/floor/{bill,chamber,election}/`, 25 a folder), `lint:document-kinds`, `lint:untitled` (every new
-  document path is under a claimed extent), `lint:data-ideas`, `lint:wizard-axis`, `lint:wire-content`,
-  `lint:test-bootstrap`, `lint:row-repeats`, `lint:boundary-roles`. Plus ESLint and `tsc` in server, client, types,
-  wire.
+  `content/reasons/floor/{bill,chamber,election}/` and `content/reasons/subject/`, 25 a folder),
+  `lint:document-kinds`, `lint:untitled` (every new document path is under a claimed extent), `lint:data-ideas`,
+  `lint:wizard-axis`, `lint:wire-content`, `lint:test-bootstrap`, `lint:row-repeats`, `lint:boundary-roles`. Plus
+  ESLint and `tsc` in server, client, types, wire.
 
 ---
 
 ## Waves
 
 Each wave ends at a commit, passes `pnpm test:near` + the lint family, and leaves the game working without the next.
+**Before W0:** the words draft is read by the owner; a wave that reaches a row whose words are not in the transcript
+or the draft stops and asks.
 
-**W0 — The Labor House, the faucets, the grant, staged standing.** *(D28, D29, D31; S9, S10)*
+**W0 — The Labor House, the faucets, the grant, `standing`, staged standing.** *(D28, D29, D31; S9, S10)*
 Rename `speaker-producer-house.yaml` → `speaker-labor-house.yaml` (name *Speaker of the Labor House*), the help line
 in `office.yaml`, the two tests, the law pack's owed-rename note, the Rodney comment, governance.md's table. Delete
 the two taps and their arming calls; rewrite `ConsumerLogic.standingOf` (grant + play term) and its tests; delete the
 tap tests. Add `ConsumerApi.grant` / `regrant`, the call in `Avatar.recordFirstArrival`, the call in
-`CompactLogic.designateCompactCharacter`. Add `InfluenceApi.stageStandingForTest`, `TestHooks.stageStanding`, the
-`/auth/test-standing` route, the harness function `stageStanding(handle, stock, scalar)`. `StandingController` is
-**not** edited (*G15*; build-4 edits its Fund line).
-*Acceptance:* a fresh account's first character has consumer scalar 1 and a second character adds nothing; acting in
-the world writes no `participation_events` or `producer_events` row; `office` lists the Speaker of the Labor House;
-`grep -ri 'producer.house\|speaker-producer'` is empty outside the labor-code-sweep slate. Commit `feat(floor): W0`.
+`CompactLogic.designateCompactCharacter`. `StandingController`'s Play and Make lines (G15) from rows. Add
+`InfluenceApi.stageStandingForTest`, `TestHooks.stageStanding`, the `/auth/test-standing` route, the harness function
+`stageStanding(handle, stock, scalar)`.
+*Acceptance:* a fresh account's first character has consumer scalar 1, a second character adds nothing, and the grant
+follows `player compact`; acting in the world writes no `participation_events` or `producer_events` row while renown
+still writes; `standing` prints the two ruled lines; `office` lists the Speaker of the Labor House. *Lands alone:* no
+later wave is needed for any of it. Commit `feat(floor): W0`.
 
-**W1 — The vote substrate: continuous, standing-weighted, ranked; conviction folded in.** *(D10, D13, D14; S5–S8)*
-`Vote` and `Ballot` fields; `VoteLogic.askOwned`, `cast`, `drop`, `houseCount`, `positionsOf`, `rankedResult`,
-`holdsOpenPosition`, `everCast`, a vote closing on read at `closesAtS`; `HouseCount`, `RankedCount`;
-`InfluenceApi.rollOf`. `CompactLogic`'s lock asks `VoteApi.holdsOpenPosition`. Delete the conviction store whole
-(*Retired*). Schema docs, `pnpm gen:schema`. votes.md's *four settings* and *second vote store* sections rewritten;
-influence.md § Conviction points at votes.md.
-*Unit:* the ramp, a flip restarting it, quorum, the carry rule at its edges, `nextCrossingS` against a brute-force
-scan, ranked rounds, a tie, an empty ballot box, an exhausted ballot; the secrecy property test over the ranked
-shape (no stored row pairs an account with a ranking, open or closed); a non-Compact character refused.
-*Acceptance:* C-a1, C-a2 and C-a3 pass as wire steps in `floor.census.wire.test.ts`; `grep -r 'Conviction\|positions'
-packages/server/src` finds only the setting key. Commit `feat(floor): W1`.
+**W1 — The vote substrate: continuous, standing-weighted, ranked; conviction folded in.** *(D10, D13, D14, D32's
+`votes`/`ballots` half; S5–S8)*
+`Vote` and `Ballot` fields; `VoteLogic.askOwned`, `cast`, `drop` (the answerless row), `closeOwned`, `houseCount`,
+`positionsOf`, `rankedResult`, `holdsOpenPosition`, `everCast`, a vote closing on read at `closesAtS`, the weighted
+close of a ranked vote (D30's G5 walk); `HouseCount`, `RankedCount`; `InfluenceApi.rollOf`. `CompactLogic`'s lock asks
+`VoteApi.holdsOpenPosition`. Delete the conviction store whole. `votes.yaml` / `ballots.yaml` → `wipe-except`; `pnpm
+gen:schema`. votes.md's *four settings* and *second vote store* sections rewritten; influence.md § Conviction points
+at votes.md.
+*Unit:* the ramp, a flip restarting it, quorum by weight, the carry rule at its edges, `nextCrossingS` against a
+brute-force scan, ranked rounds, a tie, an empty ballot box, an exhausted ballot; the weight measured at the close,
+not the cast (a member's standing staged between the two); the secrecy property test over the ranked shape — **no
+stored row, open or closed, holds a weight or pairs an account with a ranking**, and `rankedResult` carries neither;
+a non-Compact character refused; `everCast` true after a `drop`; **C-a4's vote half** (a seeded poll and jury survive
+`RecordApi.wipe`, a marked vote and its ballots do not, and a dry run reads the same predicate).
+*Acceptance:* C-a1, C-a2 pass as wire steps in `floor.census.wire.test.ts` (C-a3 needs `bill`, so it is a unit test
+here and a wire step in W4); `grep -r 'Conviction\|positions' packages/server/src` finds only the setting key.
+*Lands alone:* nothing asks the new statics yet; polls and juries are untouched. Commit `feat(floor): W1`.
 
-**W2 — Subjects at paths, server.** *(D18–D23; S14)* — *paths pending G1, G2; verb surface pending G3; G4 unbuilt.*
-The `subject` kind; `SubjectCatalogue` as a `DocumentCatalogue`; `SubjectApi` reshaped; `ForumsLogic`,
-`ChannelCatalogue`, `ChatLogic`, `ForumSubscriptionRegistry`, `SubjectSubscriber`, `ModerationLogic`'s channel nodes,
-`RecordLogic.recallForums`, `CardRegistry`, `PartyLogic`, `CompactLogic.ensureCommitteeChannel`, `GroupListController`
-moved onto paths; `Board`, the `Channel` record and `Subject` deleted with their collections; `AccessLogic`'s `allow`
-generalized; `PackLogic`'s subject strategy rewritten; `path:` added to the eighteen pack files; the wire types
-(`ForumSubjectRecord`, scopes) carry paths. Every test in the census rewritten here. forums.md § The Subject layer and
-chat.md rewritten; document-store.md gains the kind.
-*Acceptance:* C-b1 … C-b6 pass in `floor.census.wire.test.ts`; the three collections are gone from `Collections`;
-`moderation-go-live.dirty`, `controller-liquidity.dirty`, `presentation` wire files pass. Commit `feat(floor): W2`.
+**W2 — Subjects at paths, server.** *(D18–D23, D32's `documents` half; S14, S20)*
+The `subject` kind; `SubjectCatalogue` as a `DocumentCatalogue`; `SubjectApi` reshaped with `resolve`, `make`,
+`setChildren`, `close`, `fork`, `makeFor`, `closeFor`; `AccessApi.setReadersFor` and the generalized `allow`;
+`ForumsLogic`, `ChannelCatalogue`, `ChatLogic`, `ForumSubscriptionRegistry`, `SubjectSubscriber`, `ModerationLogic`'s
+channel nodes, `RecordLogic.recallForums`, `CardRegistry`, `PartyLogic` (`/home/<leader>/party`, closed at disband),
+`CompactLogic.ensureCommitteeChannel` (`/compact/committees/<name>`), `GroupListController` moved onto paths; `Board`,
+the `Channel` record and `Subject` deleted with their collections. **The views:** `subject.yaml` (`make` takes a name
+or a path and loses its two options; `children` and `close` added), `forum.yaml` (`make` removed; `promote` forks),
+`chat.yaml` (`make`, `disband`, `rename` removed; `promote` to the home); the four controllers deleted, two added.
+`PackLogic`'s subject strategy rewritten; `path:` added to the pack files — `help.yaml` → `/platform/help`, the
+seventeen law files → `/compact/legislature/floor/<leaf>`, and the new `floor.yaml` → `/compact/legislature/floor`
+(the room's file is W6's). `documents.yaml` → `wipe-except`. The wire types (`ForumSubjectRecord`, scopes) carry
+paths. Every test in the census rewritten here, including the four wire files that drove `forum make` / `chat make`.
+forums.md § The Subject layer and chat.md rewritten; document-store.md gains the kind and the reset change.
+*Acceptance:* C-b1 … C-b6 pass in `floor.census.wire.test.ts`; **C-a4's document half**; the three collections are
+gone from `Collections`; `moderation-go-live.dirty`, `controller-liquidity.dirty`, `presentation`,
+`climate-and-water.dirty` pass. *Lands alone, with W3:* the server speaks paths on the wire from this commit, so the
+client's rail is stale until W3 — **W2 and W3 are pushed together** (two commits, one landing); the terminal works
+after W2 alone. Commit `feat(floor): W2`.
 
 **W3 — Subjects at paths, client.** `SubjectRail` (a tree by path), `SubjectHeader`, `TunedRail`, `surfaces.ts`,
-`ForumView`, `forumActions`, the store, `websocket.ts`, the chat-line templates' channel keys. Client tests rewritten.
+`ForumView`, `forumActions`, the store, `websocket.ts`, the chat-line templates' channel keys; any button that sent a
+retired subcommand now sends `subject make` then `forum on` / `chat on`, or `subject close`. Client tests rewritten.
 *Acceptance:* the existing e2e specs that touch chat and forum pass; the chat mode shows Help and a law's board.
 Commit `feat(floor): W3`.
 
-**W4 — The bill.** *(D1–D7, D9, D17, D24; S1, S2, S4, S13)* — *reply words pending G10; numbering pending G9.*
-`FloorApi` ↔ `FloorLogic` (docket, bill, draft, file, second, hold, drop, amend); the `bill` kind; `FloorRegister`
-and its bill row; `DocumentApi.diffOf`; the floor's subject file; the bill's child subject; the `bill` view and its
-controllers; `CitizenMixin` gains the view; the reason rows the transcript words. `FloorSource` is **not** here.
-*Acceptance:* drive steps 1 (bill half), 2, 3, 11. Commit `feat(floor): W4`.
+**W4 — The bill.** *(D1–D7, D9, D17, D24; S1, S2, S4, S13)*
+`FloorApi` ↔ `FloorLogic` (docket, bill, draft, file, second, hold, drop, amend with versions); the `bill` kind;
+`FloorRegister` and its bill row; `DocumentApi.diffOf`; the bill's subject under its law or the floor; the `bill`
+view and its controllers; `CitizenMixin` gains the view; the bill rows (the transcript's and the draft's). The stage
+function knows every stage; only *seeking a second*, *on the floor* and the unseconded lapse are reachable until W5.
+*Acceptance:* drive steps 1 (bill half), 2, 3, 11 (a new version keeps the number; the old leaves at the second;
+positions do not carry); C-a3 as a wire step. *Lands alone:* a bill can be drafted, filed, seconded, argued and
+counted live; nothing certifies yet, which is the same as every house lacking a quorum. Commit `feat(floor): W4`.
 
-**W5 — The houses, certification, the PM.** *(D11, D12, D15, D16, D8, D26; S12, S15)* — *G6, G7, G8, G10, G11.*
-`reconcile()` and the wake; the settings; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; passage, the
-window, `sign`, `veto`, silence, override, `DocumentApi.enactLaw`, lapse; the crawl call; the `chamber` view. The
-author's notices only if G12 says so.
-*Unit:* every stage transition as a pure function of events and the clock; a hold stops self-certification and a
-release restarts nothing but lets it run; two houses pass, one does not; a veto then a third house; silence; both
-lapses; the PM refused after a position.
-*Acceptance:* drive steps 1 (chamber half), 4–8, 10; step 9 with the Speaker seated by the test seam. Commit
-`feat(floor): W5`.
+**W5 — The houses, certification, the PM, the notices, the front page.** *(D8, D11, D12, D15, D16, D26, D33, D34;
+S12, S15)*
+`reconcile()` and the wake; the `legislature.*` settings; `chambers`, `chamber`, `certify`, `holdCount`,
+`releaseCount`; passage, the window, `sign`, `veto`, silence, override, `DocumentApi.enactLaw`, the floor lapse; the
+three crawl lines; the author's notices and the `Avatar.enter` read; `capitalHouseFigures`, the front route and the
+Fund row; the `chamber` view and its controllers; `CitizenMixin` gains it.
+*Unit:* every stage transition as a pure function of versions, events and the clock; a crossing that still carries at
+the window's end certifies and one that does not is void (N1's reading); certification final; a hold stops
+self-certification and a release lets it run; two houses pass, one does not; a third house during the PM's window
+changes nothing; a veto then a third house, and a veto with three already certified (N2's reading); silence; both
+lapses; the PM refused after a position, after a dropped position, and after a position on an earlier version; a
+notice told once, and owed when the author is away.
+*Acceptance:* drive steps 1 (chamber half), 4–8, 10; step 9 with the Speaker seated by the test seam. *Lands alone:*
+with no Speaker, counts certify themselves — the law's own vacant-seat case. Commit `feat(floor): W5`.
 
-**W6 — The election, the room, the pen.** *(D25, D27, D30; S3, S11, S17)* — *G5, G10, G11, G24.*
+**W6 — The election, the room, the pen.** *(D25, D27, D30; S3, S11, S17)*
 The `election` kind and its register row; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`;
-`CompactApi.seatElected`; the room's subject file, the organization row, the title claim; the `election` view.
+`CompactApi.seatElected` and the elected-seating row; the room's subject file, the organization row, the title claim;
+the `election` view and its controllers; `CitizenMixin` gains it.
 *Unit:* phases as a pure function; standing refused once nominations close; a ballot refused while they are open; the
 count, the tie, the empty runoff; attestation refused for the PM with the Clerk's seat vacant; P23's two tests.
 *Acceptance:* drive steps 1 (election half), 9 (with the elected Speaker), 12–17. Commit `feat(floor): W6`.
 
 **W7 — The Govern screen.** *(S16, S19)* `FloorSource` (scopes `docket`, `bill`, `chamber`, `election`; poked by
 `FloorLogic` after every write and every reconcile that appended); `MODE_REGISTRY.govern`; `GovernStage` (rail: the
-tree; stage: docket · house · elections · a law or a room through the existing forum and chat views; panel: the
+tree — the floor, the houses, the election, the laws under `/compact/legislature/floor`, the rooms the viewer may
+read; stage: docket · house · elections · a law or a room through the existing forum and chat views; panel: the
 opened bill) in `packages/client/src/layouts/` and `components/govern/`; the phone's stage-alone layout; every button
 sends the sheet's command. client-shell.md gains the screen.
-*Acceptance:* the mode no longer falls back; the walk's Govern steps. Commit `feat(floor): W7`.
+*Acceptance:* the mode no longer falls back to explore; the walk's Govern steps. Commit `feat(floor): W7`.
 
 **W8 — The drive, the walk, the docs.** `packages/wire/tests/floor.dirty.wire.test.ts` (steps 1–18, with a restart),
 `floor.census.wire.test.ts` finished, `floor.soak.dirty.wire.test.ts` (the two span steps),
 `e2e/tests/floor-walk.spec.ts`. B2: each checkpoint made to fail once. Subsystem doc `docs/subsystems/floor.md`
-(new); votes.md, influence.md, forums.md, chat.md, governance.md, document-store.md, access.md, participation.md
-brought current; api-normalization-slate Part 8 gains C6; the law pack's `state:` notes only if G17 says so. The MR
-opens here; `pnpm test` runs once, beside it. Commit `feat(floor): W8 — the drive`.
+(new); votes.md, influence.md, forums.md, chat.md, governance.md, document-store.md, access.md, participation.md,
+persistence.md (the reset verb's first use) brought current; api-normalization-slate Part 8 gains C6. **The law pack
+(G17): provisions' `state:` notes only** — Votes Act 1.2, 2.1; Standing Act 2.1, 5.1 and the notes the faucets and
+the grant make untrue; the Offices Act's owed-rename comment and S.2's note — no provision's `text` is touched; the
+provisions whose text the build contradicts are listed on the MR for the law conversation. The MR opens here; `pnpm
+test` runs once, beside it. Commit `feat(floor): W8 — the drive`.
 
 ---
 
@@ -873,17 +947,20 @@ opens here; `pnpm test` runs once, beside it. Commit `feat(floor): W8 — the dr
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
 | bills | `bill.yaml` + 8 controllers | `CitizenMixin.commandContributions` | `bill` documents; the `bill` kind declared in the platform pack; the `law` kind from the law pack (the wire world installs both — assert it in step 1) | the register by `StuffApi.singleton` at first filing; the kind roster stands with `DocumentApi` | `which`, `draft`, `title`, `reason` required, each with a usage row |
-| houses | `chamber.yaml` + 4 | the same | the settings file; the roll from accounts | settings read on use | `which`, `reason` required; `house` optional on the bare form |
+| houses | `chamber.yaml` + 4 | the same | `settings/social/legislature.yaml`; the roll from accounts | settings read on use | `which`, `reason` required; `house` optional on the bare form |
 | elections | `election.yaml` + 6 | the same | `election` documents; the three Speaker rows; the Clerk's row | offices by `OfficeCatalogue` on first ask | `house` required on every act; `names` at least one |
 | the room and the pen | — | — | the subject file, the organization row, the claim in `pack.yaml` | the organization stood up by `AccessRegistry.subjectHoldsOrganization` on use (as `/compact/archive`) | — |
-| subjects | `forum`, `chat`, `subject` (existing) | `ForumsMixin`, as now | `subject` documents; the kind in the platform pack | per path, on use | existing |
+| subjects | `subject` (`make`, `children`, `close`, `list`), `forum`, `chat` | `ForumsMixin`, as now — check `subject.yaml` is afforded by the same list | `subject` documents; the kind in the platform pack | per path, on use | `where` required on `make`; `subject` and `who` on `children` (a `who` outside the two words is a refusal, not a default); `subject` on `close` |
 | the grant | — | `Avatar.recordFirstArrival` | one row | — | — |
+| notices | — | `Avatar.enter` | `told` events; the bill card's `author` key | `findByKey` | — |
+| the front page | — | `FrontRoutes` | the roll | — | — |
 | the Govern screen | the sheet's commands | the rail's Govern entry (exists) | `FloorSource` | the source's row in the platform pack, opened by the client's subscribe | — |
 | crawl lines | — | — | reason rows | — | — |
 
 Silent-failure checks the drive carries: a view nothing affords (step 1 runs all three bare); a kind not declared
 (step 2 files); a register whose row is missing (step 2); a setting with no value (step 4 reads every one); a claim
-the title walk does not reach (step 17 writes in the room as the Speaker and is refused as the PM).
+the title walk does not reach (step 17 writes in the room as the Speaker and is refused as the PM); a subject a
+shipped `path:` did not land (C-b3, C-b4 read Help and a law's board by their ruled paths).
 
 ---
 
@@ -896,14 +973,15 @@ the title walk does not reach (step 17 writes in the room as the Speaker and is 
 | two certified houses → the PM; silence enacts; a veto needs all three; no veto after a position | W5 |
 | nothing passes while two houses lack a quorum | W1 (the rule), W5 |
 | the Capital House has a public room under its Speaker's pen | W2, W6 |
-| a vacant seat is filled by its own house …; the Clerk attests; seating never waits | W1, W6 |
+| a vacant seat is filled by its own house …; rounds and rankings published without names or weights; the Clerk attests; seating never waits | W1, W6 |
 | after a restart, all of it holds | W8 (step 18); D2, D11 |
 | *(goals)* every discussion has a home in the one tree | W2, W3 |
 | *(goals)* the Govern screen shows the floor | W7 |
-| *(standing at go-live)* two faucets only; the grant | W0 |
+| *(standing at go-live)* two faucets only; the grant; `standing`'s lines | W0 |
+| *(rulings)* wiped with accounts and seats (G18) | W1, W2 (C-a4) |
+| *(rulings)* the author's notices (G12); the front page's Fund row (G20) | W5 |
 
-Unmapped: none. **Not built until answered:** G4 (children's setting, closing a fork), G12 (notices), G19 (the
-disclosure), G20 (the front-page row).
+Unmapped: none.
 
 ---
 
@@ -912,7 +990,8 @@ disclosure), G20 (the front-page row).
 **Unit** (colocated `__tests__/`, importing `test-bootstrap` where they touch the runtime): the two value classes
 exhaustively; `VoteLogic`'s new paths and the secrecy property test; `FloorLogic`'s stage and phase functions over
 event lists; every refusal; `ConsumerLogic`'s grant; the subject catalogue, forums and chat suites rewritten; the
-readers `allow` generalization; P23's tests.
+readers `allow` generalization and `setReadersFor`'s gate; P23's tests; **C-a4** — the reset's three `wipe-except`
+filters against seeded rows through `RecordApi.wipe`, dry run and enforced.
 
 **Only the drive proves:** the views afforded and worded; the registers filing; self-certification by a wake under a
 staged clock; seating reaching `office`; the restart.
@@ -926,23 +1005,27 @@ window; the clock moves by `advanceWorldClock`.
 |---|---|---|---|
 | 1 empty `bill`, `chamber`, `election` | instant · player | — | W4–W6 |
 | 2 draft, write, file; own second refused; B seconds | instant · player | `write` on the draft | W4 |
-| 3 positions; the live count by name; other houses no quorum | instant · player | `stageStanding` (capital), the bystanders | W4 |
+| 3 positions; the live count by name, quorum in weight; other houses no quorum | instant · player | `stageStanding` (capital), the bystanders | W4 |
 | 4 conviction builds; the count crosses; waiting certification | staged | `config conviction.buildPeriodSeconds`, `advanceWorldClock` | W5 |
-| 5 the window ends; self-certified; not passed | staged | `advanceWorldClock` | W5 |
+| 5 the window ends; self-certified (it still carries); not passed | staged | `advanceWorldClock` | W5 |
 | 6 the Consumer House reaches quorum, crosses, certifies; passed | staged | bystanders `bill support`; `advanceWorldClock` | W5 |
 | 7 P's veto refused; P vetoes an untouched bill | instant · player | a second bill carried as in 3–6 | W5 |
 | 8 silence enacts; the law's version in force; the crawl line | staged | `advanceWorldClock`; the streamer cast for the crawl | W5 |
 | 9 the Speaker certifies early, holds, releases | instant · player | after 16–17; crossings staged as in 4 | W5, W6 |
 | 10 an unseconded bill lapses | staged | `advanceWorldClock` | W5 |
-| 11 `bill amend`; positions do not carry | instant · player | — | W4 |
+| 11 `bill amend`: the same number, version 2; the old leaves the floor; positions do not carry | instant · player | — | W4 |
 | 12 the room is public | instant · player | — | W6 |
 | 13 W and A stand; a ballot refused | instant · player | — | W6 |
 | 14 the closing count carries and certifies; the vote opens; standing refused | staged | `advanceWorldClock` | W6 |
 | 15 ranked ballots; one changed | instant · player | — | W6 |
-| 16 the close: seated, `office`, the event, ballots published and recomputed, unattested | staged | `advanceWorldClock`; the test recomputes with `RankedCount`'s published inputs. **Twins:** a tie (equal `stageStanding`) runs off; a runoff nobody votes in reopens nominations | W6 |
+| 16 the close: seated, `office`, the event, each round's totals and the rankings published with no names and no weights, unattested | staged | `advanceWorldClock`; the test asserts the published shape and, through `storedBallotsForTest`, that no stored row holds a weight or a voter. **Twins:** a tie (equal `stageStanding`) runs off; a runoff nobody votes in reopens nominations | W6 |
 | 17 K attests; W holds the pen | instant · player | — | W6 |
 | 18 restart | staged | `restartWorld`; `stageStanding` again (D31); every earlier read repeated | W8 |
-| C-a1 … C-a3, C-b1 … C-b6 | instant | — (`floor.census.wire.test.ts`) | W1, W2 |
+| C-a1 … C-a3, C-b1 … C-b6 | instant | — (`floor.census.wire.test.ts`) | W1, W2, W4 |
+
+G18 has no drive step (the requirements' drive has none, and nothing forces a wipe in a test world): it is proved by
+C-a4. If build-4's `TestHooks.forceReset` has merged by W8, the drive gains one staged step after 18; it does not wait
+for it.
 
 **The soak drive** — `floor.soak.dirty.wire.test.ts`, the soak lane, after merge: *a week of held positions* (span;
 staged twin = step 4, and the ramp's arithmetic in `HouseCount`'s unit test); *lapse times and the PM's window on the
@@ -955,8 +1038,9 @@ what ships.
 
 **The walk** — `e2e/tests/floor-walk.spec.ts`, once, at code-complete: the Govern mode opens without the fallback
 notice; the docket lists a bill; a bill's card shows text, diff, houses, positions; *support* sends `bill support`;
-a house's page; the election page with a statement and a ballot; a law's board and the room from the rail; the phone
-layout. Beside it, the existing chat and forum e2e specs.
+a house's page; the election page with a statement and a ballot; a law's board and the room from the rail; `subject
+make` then `forum on` from the chat mode; the front page's Fund row; the phone layout. Beside it, the existing chat
+and forum e2e specs.
 
 **The suite:** `pnpm test` at code-complete and at `/finalize`, nowhere else. Between: `pnpm test:near`, the lint
 family, `pnpm -C packages/wire wire floor`.
@@ -965,64 +1049,160 @@ family, `pnpm -C packages/wire wire floor`.
 
 ## Risks & opens
 
-1. **Subjects at paths is the largest change in the build and the least specified** (G1–G4): it deletes three
-   collections and re-keys forums, chat, moderation's channel nodes, party chat and the client's rail in two waves,
-   with no command sheet for the verbs it changes. The census has fifteen consumers. If G3 is answered late, W2 lands
-   with today's verb syntax over paths and the syntax changes in a review round.
-2. **The secret ballot's weights** (G5): as specified, the published ballots can name voters in a house whose weights
-   are public and distinct. The build cannot fix this by engineering.
-3. **Reconcile-on-read under concurrency and restart** (D11): self-certification, seating and enactment all happen in
-   `reconcile()`. A missed wake is harmless (the next read reconciles, stamped with the true time), but a reconcile
-   that appends twice is a double enactment — the per-record chain and the events' idempotence (an event is appended
-   only if its kind is absent for that house or phase) are the guard, and each has a unit test.
-4. **`enactLaw` is a system write to law** (D8). Its gate is one module and one bill; the audit should try to reach
-   it with a bill that is not enacted.
-5. **The roll scans accounts** on each reconcile (D13). Fine at go-live's size; the memo is per reconcile only.
-6. **build-4 edits `api/influence.ts` and `StandingController`.** This build adds two statics to the first and does
-   not touch the second. Merge master before W1 and before the MR.
-7. **`lint:subcommand-words`** may count the new words; no ceiling rises without the caller audit.
-8. **Stop and ask, do not guess:** any gap above when its wave is reached unanswered; a name collision the greps in
-   *Names* find; a consumer the census missed.
+1. **Subjects at paths is the largest change in the build.** It deletes three collections, retires four subcommands
+   and two options, and re-keys forums, chat, moderation's channel nodes, party chat, committee channels and the
+   client's rail across W2 and W3, which land together. Seventeen consumers are in the census; four existing wire
+   files are rewritten.
+2. **Three collections change their reset rule** (D32), `documents` among them. A wrong filter wipes the world's
+   documents. The filter keeps every row **lacking** the marker; C-a4 seeds one row of each kept kind and runs the
+   job dry and enforced; the audit should read the generated `ResetPolicy.ts` by eye.
+3. **Reconcile-on-read does everything "on its own"** (D11): self-certification, seating and enactment. A missed wake
+   is harmless (the next read reconciles, stamped with the true time); a double append would be a double enactment —
+   the per-record chain and the append-if-absent rule are the guard, each with a unit test.
+4. **The weighted close of a secret vote** (D30) pairs slips with accounts in memory for the length of one count. It
+   must leave nothing behind: no log line, no stored weight, no error that names a slip. The property test reads
+   every stored row; the audit should read the function.
+5. **`enactLaw` and `setReadersFor` are writes with no titleholder acting.** Each is gated to one module and pinned
+   to one path it has just produced; the audit should try to reach each with another path.
+6. **The roll scans accounts** on each reconcile (D13). Fine at go-live's size; the memo is per reconcile only.
+7. **build-4 edits `api/influence.ts` and `StandingController`.** This build adds two statics to the first and edits
+   the second's Play and Make lines; build-4 edits its Fund line. Merge master before W0 and before the MR.
+8. **`lint:subcommand-words`** may count the new words; no ceiling rises without the caller audit.
+9. **Stop and ask, do not guess:** a row with no words in the transcript or the draft; N1–N4 if a wave reaches one
+   unanswered; a name collision the greps in *Names* find; a consumer the census missed.
 
 ## Deferred seams
 
 | seam | attach point | leaves as |
 |---|---|---|
 | a suit against a hold | the `held` event's `by` and `reason` | separation-of-powers-slate § 7j |
-| seals' encryption | readers on the Speaker's extent | § 7q rule D |
+| seals' encryption and the disclosure (G19) | readers on the Speaker's extent | § 7q rule D |
 | verifiable voting | `Ballot`'s sealed rows | voting-slate § 2 |
 | the secret-ballot list for bills | `askOwned`'s `secrecy` (a bill always asks `public` today) | § 7b |
 | committees, bylaws, a house's own counting method | `HouseCount`'s rule argument; an `Organization` under the Speaker's extent | § 7d, § 7l |
-| typed clauses, the derived reports, watches | the `bill` document's `body` | § 7a, § 7b |
+| typed clauses, the derived reports, watches | the bill version's `body` | § 7a, § 7b |
 | the Labor and Consumer Speakers' namespaces | one organization row and one claim each | § 7q |
 | decay and the rolls | `InfluenceApi.rollOf` | § 7q item 3 |
 | each stock answering its own roll | `rollOf`'s dispatch | api-normalization-slate Part 8 |
+| a true merge of subjects | `closed.continuesAt` | the librarian's, later (requirements) |
 | the producer → labor code rename | untouched here | labor-code-sweep-slate |
-| a shipped document stating its own path | `PackLogic`'s subject strategy | content-packs' next installer change |
+| a shipped document stating its own path; a reset rule by kind | `PackLogic`'s subject strategy; the marker | content-packs' next installer change; data-and-backups-slate |
 
 ## Critical files
 
 Read first, in this order:
 
-1. `docs/requirements/floor-requirements.md`; this plan's gaps.
+1. `docs/requirements/floor-requirements.md` (with *Questions the planner raised* and the subjects table); this
+   plan's N1–N4 and appendix; the owner-read words draft.
 2. `packages/server/src/mud/platform/idea/api/VoteLogic.ts`, `lib/vote/Vote.ts`, `lib/vote/Ballot.ts`,
-   `packages/server/src/schema/{votes,ballots}.yaml`, `docs/subsystems/votes.md`.
+   `packages/server/src/schema/{votes,ballots,documents}.yaml`, `docs/subsystems/votes.md`.
 3. `platform/idea/api/ConvictionLogic.ts` (what is folded), `api/influence.ts`, `platform/idea/api/ConsumerLogic.ts`,
-   `platform/idea/standings/{Participation,Producer}Standings.ts`.
-4. `platform/idea/api/CompactLogic.ts` (`seatImpl`, `announce`, `designateCompactCharacter`), `api/compact.ts`,
-   `platform/idea/registry/OfficeRegistry.ts`, `lib/governance/Citizen.ts`.
+   `platform/idea/standings/{Participation,Producer}Standings.ts`,
+   `platform/idea/cmd/social/people/StandingController.ts`.
+4. `platform/idea/api/CompactLogic.ts` (`seatImpl`, `announce`, `designateCompactCharacter`,
+   `ensureCommitteeChannel`), `api/compact.ts`, `platform/idea/registry/OfficeRegistry.ts`,
+   `lib/governance/Citizen.ts`.
 5. `platform/idea/api/DocumentLogic.ts` (the write funnel, `saveToRegister`), `lib/document/DocumentKind.ts`,
-   `lib/document/Registrar.ts`, a shipped register for shape (`packages/content/trade-ranching/` `HerdRegistry`).
-6. `lib/forum/*`, `platform/idea/catalogue/{Subject,Channel}Catalogue.ts`, `platform/idea/api/{Forums,Chat,Subject}
-   Logic.ts`, `platform/idea/registry/ForumSubscriptionRegistry.ts`, `platform/idea/api/PackLogic.ts:2132-2392`.
+   `lib/document/Registrar.ts`, `packages/content/trade-ranching/src/idea/HerdRegistry.ts`.
+6. `lib/forum/*`, `platform/idea/catalogue/{Subject,Channel}Catalogue.ts`, `platform/idea/api/{Forums,Chat,Subject,
+   Party}Logic.ts`, `platform/idea/registry/ForumSubscriptionRegistry.ts`, `platform/idea/api/PackLogic.ts:2132-2392`,
+   the three views in `packages/content/platform/content/platform/cmd/social/gathering/`.
 7. `platform/idea/api/AccessLogic.ts` (readers), `platform/idea/registry/AccessRegistry.ts`,
    `packages/content/platform/pack.yaml`, `packages/content/platform/content/compact/archive.yaml`.
-8. `platform/idea/api/CourtLogic.ts` (reconcile on read, told once), `platform/idea/api/StreamLogic.ts:800-845`.
-9. `packages/client/src/layouts/{modes.ts,ModeStage.tsx}`, `components/social/SubjectRail.tsx`.
-10. `packages/wire/src/harness/{session,world,scaffold}.ts`, `packages/wire/tests/court.dirty.wire.test.ts`,
+8. `platform/idea/api/RecordLogic.ts:599-660` and `lib/persistence/ResetPolicy.ts` (the reset job and its verbs).
+9. `platform/idea/api/CourtLogic.ts` (reconcile on read, told once), `platform/idea/api/StreamLogic.ts:800-845`,
+   `backend/FrontRoutes.ts`.
+10. `packages/client/src/layouts/{modes.ts,ModeStage.tsx}`, `components/social/SubjectRail.tsx`,
+    `components/front/Bands.tsx`.
+11. `packages/wire/src/harness/{session,world,scaffold}.ts`, `packages/wire/tests/court.dirty.wire.test.ts`,
     `e2e/tests/court-walk.spec.ts`, `packages/server/src/backend/TestHooks.ts`.
-11. `packages/content/compact-law/content/kinds/law.yaml`, `content/law/{constitution,votes-act,standing-act,
+12. `packages/content/compact-law/content/kinds/law.yaml`, `content/law/{constitution,votes-act,standing-act,
     offices-act}.yaml`, `content/subjects/`.
+
+## Appendix — the lines that need words
+
+Every line below is a reason row whose words are **not** in the requirements' transcript. The words come from the
+pre-build draft the owner reads (G10 · G11 · G14); nothing here proposes any. Lines the transcript already words are
+not listed.
+
+**The date words (G14)** — one decision, used by every line that prints a time: a filing date (*filed …*), a
+deadline (*deadline …*), a window's end (*until …*), a seating time, a lapse.
+
+**`bill`**
+
+| command | situation |
+|---|---|
+| `bill` | the docket's line for a bill passed and awaiting the PM (with its window) |
+| `bill` | *recently*: signed · enacted by silence · vetoed · overridden · lapsed from the floor (only *lapsed, no second* is worded) |
+| `bill` · `bill <n>` | a house's count that is held (with the Speaker's reason) |
+| `bill <n>` | a house: carried and waiting certification · certified (by itself; by its Speaker) |
+| `bill <n>` | the PM's window, open; the PM's act once made (signed; vetoed, with the reason; silence) |
+| `bill <n>` | a bill with more than one version (which is on the floor; earlier ones) |
+| `bill <n>` | no such bill |
+| `bill draft` | the draft's name is already taken in your home · `--amends` names no law |
+| `bill file` | no such draft · not your draft (a phrase only) · the draft is not a law document that can be filed |
+| `bill second` | seconded by a member with no standing of any kind · already on the floor (a phrase only) · the bill has lapsed |
+| `bill support` | already supporting |
+| `bill oppose` | the reply · already opposing |
+| `bill drop` | the reply · you hold no position |
+| `bill support/oppose/drop` | the bill is not on the floor · the actor is not their account's Compact character |
+| `bill amend` | the reply (the new draft, and how to file it) · a bill that cannot be amended (enacted, lapsed) |
+| `bill file` (a new version) | the reply for a version filed beside an existing bill |
+| `bill sign` | the reply · not the PM (a phrase only) · nothing awaiting the PM · the window has closed (a phrase only) |
+| `bill veto` | the reply · not the PM · nothing awaiting the PM · the window has closed · no reason given |
+| every `bill` subcommand | the usage line when an argument is missing |
+
+**`chamber`**
+
+| command | situation |
+|---|---|
+| `chamber` | the three houses' lines (Speaker, members, quorum, counts waiting certification) |
+| `chamber <house>` | a seated Speaker (the transcript words the vacant case) · no counts waiting · a held count, with its reason · no such house |
+| `chamber certify` | the reply · not the house's Speaker (a phrase only) · nothing to certify (no crossing, or it no longer carries) · already certified |
+| `chamber hold` | the reply · not the house's Speaker · nothing to hold · already held · no reason given |
+| `chamber release` | the reply · not the house's Speaker · not held |
+| every `chamber` subcommand | the usage line |
+
+**`election`**
+
+| command | situation |
+|---|---|
+| `election` | a seat that is held (who, since when, attested or not) · a seat whose vote is open · a seat in a runoff |
+| `election <house>` | the closing count's line (its shares, quorum, waiting certification) · a runoff (who, until when) · nominations reopened after an empty runoff · attested (by whom, when) · no such house |
+| `election stand` | already standing · nominations are closed (a phrase only) · the seat is held · no statement given |
+| `election withdraw` | the reply · not a candidate (a phrase only) · nominations are closed |
+| `election close` | already holding that position · nominations are closed · the seat is held |
+| `election keep` | the reply · the same refusals |
+| `election drop` | the reply · you hold no position |
+| `election vote` | a name that is not a candidate · a name given twice · the vote is not open (a phrase only; the transcript words only *nominations are still open*) · the actor is not their account's Compact character |
+| `election attest` | not the Clerk of the Courts (a phrase only) · nothing to attest (a phrase only) · already attested |
+| every `election` subcommand | the usage line |
+
+**`subject`, `forum`, `chat`**
+
+| command | situation |
+|---|---|
+| `subject make` | made at a path outside your home (the transcript words the home case) · no pen there · a subject is already there · the name is a reserved word |
+| `subject children` | the reply for `anyone` · the reply for `holder` · not its holder · a word that is neither |
+| `subject close` | the reply, with and without a pointer · not its holder · already closed |
+| any command naming a subject | the word names more than one subject you may read · it names none |
+| `forum post/reply`, `chat <channel> <message>` | the subject is closed (with its pointer) |
+| `forum on`, `chat on` | no pen at the subject's path |
+| `forum promote` | the reply (the child's path) · children are the holder's only · a child of that name exists |
+| `chat promote` | the reply (the new subject's path, and that it is private like your home) |
+| `forum make`, `chat make`, `chat disband`, `chat rename` | nothing — the subcommands are gone, and the views' help text for what replaces them is the draft's |
+
+**`standing`** — the Play line with the grant only · the Make line with none yet (G15 gives the sense, not the row).
+
+**The crawl (G11)** — a house's count certified by its Speaker · a bill enacted (signed; by silence; by override) · a
+bill vetoed · a Speaker seated by election (the office-changed line; the existing rows say *appointed* and *vacant*).
+
+**Notices to a bill's author (G12)** — seconded · carried (a house certified) · enacted · vetoed · lapsed.
+
+**The front page (G20)** — the Fund row's label for the Capital House's total capital and its member count.
+
+**Help text** — the `bill`, `chamber` and `election` views' descriptions and help; the changed help of `subject`,
+`forum`, `chat`; `office.yaml`'s line naming the three Speakers.
 
 ## Drive record
 
