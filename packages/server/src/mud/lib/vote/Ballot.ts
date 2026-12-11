@@ -10,6 +10,9 @@
  * | `slip` | a **secret, changeable** vote's key for the ballot: a keyed digest of the vote and the account while it is open (`PersistApi.keyedDigest`), a random value once it has closed |
  * | `answer` | the answer's number (1 is the first) — absent on a roll row and an urn row |
  * | `urn` · `rev` | a **secret, final** vote's answers, each inserted at a random position, and the urn's revision — on that vote's one urn row |
+ * | `subject` · `sinceS` | a **standing-counted public** ballot's holder (the identity path whose standing weighs it) and the game second it took its answer — the ramp's start (floor D10, D14) |
+ * | `ranking` | a **ranked** vote's ballot: the answers in the order ranked (1 is the first answer). ⭐ No ballot ever carries a weight (G5) |
+ * | `wipedWithAccounts` | `true` on a ballot of a vote that dies with the accounts at the nightly reset (floor D32) |
  *
  * ⭐ **Each mode stored honestly** — the row keeps the promise, not only
  * the projection:
@@ -19,6 +22,13 @@
  * | public | `{ vote, voter, answer }`, one per account; voting again replaces it | kept as it is |
  * | secret, changeable | `{ vote, slip, answer }`, one per account; voting again replaces it | each `slip` replaced by a random value — nobody, the key's holder included, can pair an account with an answer; kept |
  * | secret, final | a roll row `{ vote, voter }` per voter (a second ballot is refused) and one urn row `{ vote, urn, rev }` | the roll deleted; the urn kept |
+ *
+ * ⭐ **A standing-counted public vote** (a bill's: floor D6) keeps
+ * `{ vote, voter, subject, answer, sinceS }`; a holder who drops their
+ * position keeps an answerless `{ vote, voter }` row — it weighs and counts
+ * nothing, and says the account once held one (G8). **A ranked vote** is
+ * secret and changeable: `{ vote, slip, ranking }` while open, each ranking
+ * re-inserted alone and shuffled at the close.
  *
  * ⭐ **A field this mode does not keep is not stored** — null here, and
  * left off the row ({@link Ballot.toDocument}), so a copy of the store
@@ -48,6 +58,10 @@ export default class Ballot extends Document {
     answer: { persistent: true },
     urn: { persistent: true },
     rev: { persistent: true },
+    subject: { persistent: true },
+    sinceS: { persistent: true },
+    ranking: { persistent: true },
+    wipedWithAccounts: { persistent: true },
   };
 
   vote = 0;
@@ -56,6 +70,10 @@ export default class Ballot extends Document {
   answer: number | null = null;
   urn: number[] | null = null;
   rev: number | null = null;
+  subject: string | null = null;
+  sinceS: number | null = null;
+  ranking: number[] | null = null;
+  wipedWithAccounts: true | null = null;
 
   /** A secret, final vote's urn row. */
   public isUrn(): boolean {
@@ -78,7 +96,7 @@ export default class Ballot extends Document {
    */
   protected override toDocument(): Record<string, unknown> {
     const doc = super.toDocument();
-    for (const field of ['voter', 'slip', 'answer', 'urn', 'rev'] as const) {
+    for (const field of ['voter', 'slip', 'answer', 'urn', 'rev', 'subject', 'sinceS', 'ranking', 'wipedWithAccounts'] as const) {
       if (doc[field] === null || doc[field] === undefined) delete doc[field];
     }
     // ⭐ A secret row carries no time (D92): when a slip, a roll row or an

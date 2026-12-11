@@ -27,6 +27,16 @@ purpose: |
     each answer inserted at a random position in `urn` by an optimistic
     update over `rev`; at close the roll is deleted and the urn kept.
 
+  ⭐ **The legislature's votes** (floor W1): a bill version's vote is
+  public and standing-counted — `{ vote, voter, subject, answer, sinceS }`,
+  `subject` the Compact character whose standing weighs it and `sinceS` the
+  game second it took that answer; a dropped position keeps an answerless
+  `{ vote, voter }` (it counts nothing, and says the account once held
+  one). A ranked election is secret and changeable — `{ vote, slip,
+  ranking }`, each ranking re-inserted alone and shuffled at the close.
+  **No ballot ever carries a weight** (G5): a ranked vote's are measured
+  at the close, in memory. Each carries `wipedWithAccounts: true`.
+
   A field the mode does not keep is left off the row, never stored null.
   ⭐ A secret row (a slip, a roll row, the urn, a sealed answer) carries no
   `createdAt` / `updatedAt`: when it was written is when somebody voted.
@@ -67,17 +77,24 @@ invariants:
   - >-
     `voter` is an account key (`account:<userId>`), never a guest's.
   - >-
-    Written only by `VoteLogic`; read only to be counted (and, in a test
-    world, by `VoteApi.storedBallotsForTest`).
+    No row carries a weight; no row of a ranked vote carries `voter`.
+  - >-
+    Written only by `VoteLogic`; read only to be counted, and a public
+    vote's to name its positions (and, in a test world, by
+    `VoteApi.storedBallotsForTest`).
   - >-
     REFUSE under the sandbox: a circle may not vote.
 sandbox: refuse
 reset:
-  verb: keep
+  verb: wipe-except
+  keep: { wipedWithAccounts: null }
   because: |
-    a nightly reset must never lose the ballots of a vote still open — an
-    advisory jury may stay open for days, and its ballots are counted only
-    when it ends — nor a closed vote's kept ballots, which a recount reads
+    a nightly reset must never lose the ballots of a poll or a jury still
+    open — an advisory jury may stay open for days, and its ballots are
+    counted only when it ends — nor a closed one's kept ballots, which a
+    recount reads. A ballot on a legislature's vote carries
+    `wipedWithAccounts` and goes with the accounts it was cast by (floor
+    G18, D32)
 indexes:
   - keys: { vote: 1, voter: 1 }
     unique: true

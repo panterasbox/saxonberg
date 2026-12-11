@@ -55,6 +55,10 @@ function matchOperators(have: unknown, want: Record<string, unknown>): boolean {
       case '$exists':
         if ((have !== undefined) !== Boolean(v)) return false;
         break;
+      case '$type':
+        // The one BSON alias the store's callers issue (`{ slip: { $type: 'string' } }`).
+        if (v !== 'string' || typeof have !== 'string') return false;
+        break;
       default:
         return false;
     }
@@ -104,7 +108,13 @@ function matches(
           row,
         )
       : row[key];
-    if (want !== null && typeof want === 'object' && !Array.isArray(want)) {
+    // ⭐ Mongo's `{ field: null }` matches a row without the field too —
+    // the nightly reset's `wipe-except` filters (floor D32) depend on it.
+    if (want === null) {
+      if (have !== null && have !== undefined) return false;
+      continue;
+    }
+    if (typeof want === 'object' && !Array.isArray(want)) {
       if (!matchOperators(have, want as Record<string, unknown>)) return false;
       continue;
     }

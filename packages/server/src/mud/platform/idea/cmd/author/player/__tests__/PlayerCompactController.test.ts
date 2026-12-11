@@ -5,8 +5,8 @@
  * select (`PlayController`) — driven as the dispatcher would: real
  * controller Stuff calling the gated `CompactApi.designateCompactCharacter`,
  * over a real `OfficeRegistry` and an in-memory store. Covers the default,
- * every refusal by its reason, the lock (a handed-off seat; a held
- * conviction position, and its release when dropped), the payload the
+ * every refusal by its reason, the lock (a handed-off seat; a position held
+ * on an open floor vote, and its release when dropped — floor D14), the payload the
  * character-select screen reads, `player show`'s Compact line, and that
  * `play --compact` enters only when the designation stands.
  */
@@ -22,7 +22,6 @@ import Login from '../../../../Login';
 import Interactive from '../../../../Interactive';
 import Avatar from '../../../../../agent/PrimaryAvatar';
 import { CompactApi } from '../../../../../../api/compact';
-import { ConvictionApi } from '../../../../../../api/conviction';
 import { PlayerApi } from '../../../../../../api/player';
 import { MessageApi } from '../../../../../../api/message';
 import { StuffApi } from '../../../../../../api/stuff';
@@ -38,7 +37,6 @@ import {
   makeStuff,
   makeStuffAtPath,
   withRootContext,
-  asSystem,
 } from '../../../../../../lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
 
@@ -285,15 +283,25 @@ describe('player compact (the Compact character, in the game)', () => {
     expect(user.compactCharacterId()).toBe('p2');
   });
 
-  it('is locked while the Compact character has a vote open, and unlocked when it is dropped', async () => {
+  it('is locked while the account holds a position on an open floor vote, and unlocked when it is dropped (floor D14, C-a3)', async () => {
     const user = await account(['p1', 'p2']);
     const second = body('p2', user);
-    await ConvictionApi.hold('/platform/agent/Avatar/p1', 'consumer', 'bill-1', { yea: 1, nay: 0 });
-    expect(await asSystem(() => ConvictionApi.positionsOf('/platform/agent/Avatar/p1'))).toHaveLength(1);
+    const voter = `account:${String(user._id)}`;
+    // A bill version's vote and the account's position on it, as `VoteLogic` stores them.
+    col('votes').push({ _id: 'v1', n: 1, about: 'floor:bill:1:1', answers: ['support', 'oppose'], secrecy: 'public', counting: 'standing', electorate: 'compact', closedAt: null, totals: null });
+    col('ballots').push({ _id: 'b1', vote: 1, voter, subject: '/platform/agent/Avatar/p1', answer: 1, sinceS: 0 });
     expect(refusedWith(await playerCompact(second))).toBe('compact-vote-open');
 
-    await ConvictionApi.drop('/platform/agent/Avatar/p1', 'consumer', 'bill-1');
+    // `bill drop` leaves the row answerless (G8): it holds nothing now.
+    col('ballots').splice(0, 1, { _id: 'b1', vote: 1, voter });
     expect(refusedWith(await playerCompact(second))).toBeUndefined();
+  });
+
+  it('a position on a vote that has closed does not lock it', async () => {
+    const user = await account(['p1', 'p2']);
+    col('votes').push({ _id: 'v1', n: 1, about: 'floor:bill:1:1', answers: ['support', 'oppose'], secrecy: 'public', counting: 'standing', closedAt: 5, totals: [1, 0] });
+    col('ballots').push({ _id: 'b1', vote: 1, voter: `account:${String(user._id)}`, subject: '/platform/agent/Avatar/p1', answer: 1, sinceS: 0 });
+    expect(refusedWith(await playerCompact(body('p2', user)))).toBeUndefined();
   });
 
   it('the lock is the CURRENT Compact character’s: another character’s seat does not lock it', async () => {

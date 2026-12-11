@@ -210,8 +210,8 @@ resulting influence **band** — qualitatively, never the raw scalar.
 
 ## Deferred (named, not built)
 
-The ballot / chambers / voting (though the **conviction spend substrate** is
-now built — `ConvictionApi`, no verb yet; see [influence.md](./influence.md));
+The ballot / chambers / voting (conviction — a position weighing standing —
+is the vote substrate's standing count now; see [votes.md](./votes.md));
 the capital faucet (Twitch subs); **second-order engagement** (register D2 —
 "the engagement you cause in others", the population-dependent quality
 enrichment; this build measures the solo-observable quantity); the

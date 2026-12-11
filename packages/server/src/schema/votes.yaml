@@ -11,8 +11,12 @@ purpose: |
   it with `poll ask` and ends it with `poll end`, its tallies live while
   it is open) and the court's **advisory jury** (the clerk asks it when a
   case is contested and ends it when the case is decided or lapses, its
-  tallies hidden until it closes). The legislature's votes are to be
-  built on it.
+  tallies hidden until it closes). The legislature's votes are built on
+  it (floor W1): a bill version's position vote — public, counted by
+  standing (`counting: standing`), cast only by Compact characters
+  (`electorate: compact`) — and a Speaker election — secret, ranked
+  (`method: ranked`), weighing one stock (`weighs`), ending at its own
+  game second (`closesAtS`), its `rounds` kept at the close.
 
   `about` is the key of the thing a vote belongs to (`court:case:7`;
   null on an ordinary poll) — non-null, its owner ends it.
@@ -43,16 +47,26 @@ invariants:
     `about` non-null means only its owner's logic ends it (`poll end`
     refuses).
   - >-
+    `counting`, `electorate`, `method`, `weighs`, `closesAtS`, `rounds`
+    and `wipedWithAccounts` are absent — never null — on every poll and
+    jury; `wipedWithAccounts`, when present, is `true`.
+  - >-
+    `rounds` holds each round's totals, the dropped, the winner or the
+    tied — never a name and never one ballot's weight (G5).
+  - >-
     Written only by `VoteLogic`.
   - >-
     REFUSE under the sandbox: a circle may not ask, vote in or end a vote.
 sandbox: refuse
 reset:
-  verb: keep
+  verb: wipe-except
+  keep: { wipedWithAccounts: null }
   because: |
-    a nightly reset must never lose a vote, its ballots or its totals — a
-    jury's advice stands beside a verdict; the record is the realm's, not
-    the day's
+    a nightly reset must never lose a poll or a jury, its ballots or its
+    totals — a jury's advice stands beside a verdict; the record is the
+    realm's, not the day's. A legislature's vote (a bill's, an
+    election's) carries `wipedWithAccounts` and goes with the accounts
+    whose standing weighed it (floor G18, D32)
 indexes:
   - keys: { n: 1 }
     unique: true

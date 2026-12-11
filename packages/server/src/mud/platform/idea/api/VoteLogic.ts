@@ -15,11 +15,25 @@ import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { StreamApi } from '../../../api/stream';
 import { CommandLineApi } from '../../../api/command-line';
 import { CompactApi } from '../../../api/compact';
+import { InfluenceApi, type RollMember } from '../../../api/influence';
+import { WorldClockApi } from '../../../api/worldclock';
 import type { StreamPoll } from '@saxonberg/types';
 import { Collections } from '../../../lib/persistence/Collections';
 import Vote, { VOTE_MAX_ANSWERS, VOTE_MIN_ANSWERS, type VoteSecrecy } from '../../../lib/vote/Vote';
 import Ballot from '../../../lib/vote/Ballot';
-import type { PollAsked, PollDone, PollRow, PollTotals } from '../../../api/vote';
+import { HouseCount } from '../../../lib/vote/HouseCount';
+import { RankedCount } from '../../../lib/vote/RankedCount';
+import type { Stock } from '../../../lib/standing/InfluenceStanding';
+import type {
+  HouseRuleShares,
+  OwnedVoteSpec,
+  PollAsked,
+  PollDone,
+  PollRow,
+  PollTotals,
+  RankedResult,
+  VotePosition,
+} from '../../../api/vote';
 
 const VoteApiCallers = SecurityPolicies.FromModule('/api/vote#VoteApi');
 
@@ -46,12 +60,14 @@ const COURT_CASE = /^court:case:(\d+)$/;
  * per account as a ballot stored in the vote's secrecy mode (privacy-holes
  * D9, `Ballot`), counts the ballots into the vote's totals when it ends and
  * seals them in the mode's closed form (kept, so a recount can be made),
- * and asks and ends the votes the court's clerk owns. Reached only through
- * `VoteApi`.
+ * asks and ends the votes the court's clerk owns, and runs the
+ * legislature's (floor W1): a bill version's public, standing-counted vote
+ * (`cast`, `drop`, `houseCount`, `positionsOf`) and a Speaker election's
+ * secret, ranked one, weighed at its close. Reached only through `VoteApi`.
  *
  * ⭐ A secret vote never names a voter: no method here returns a ballot
- * but the test world's {@link storedBallotsForTest}, and the only game read
- * of the ballots is {@link countOf}. ⭐⭐ And the store does not name one
+ * but the test world's {@link storedBallotsForTest}, and the only game reads
+ * of a secret vote's ballots are {@link countOf} and the ranked close. ⭐⭐ And the store does not name one
  * either: a secret, changeable ballot carries a keyed slip (none once
  * closed, re-inserted shuffled), a secret, final vote keeps who voted apart from the answers.
  *
@@ -91,7 +107,7 @@ export class VoteLogic extends ApiLogic {
   @CallSecurity(VoteApiCallers)
   public async list(): Promise<PollRow[]> {
     if (!PersistApi.isConnected()) return [];
-    const open = await Vote.find<Vote>({ closedAt: null }, { sort: { n: 1 } });
+    const open = VoteLogic.pollsOf(await Vote.find<Vote>({ closedAt: null }, { sort: { n: 1 } }));
     const rows: PollRow[] = [];
     for (const vote of open) rows.push(await this.rowOf(vote));
     return rows;
@@ -107,7 +123,7 @@ export class VoteLogic extends ApiLogic {
   @CallSecurity(VoteApiCallers)
   public async onAir(hostPlayerId: string): Promise<StreamPoll[]> {
     if (!PersistApi.isConnected()) return [];
-    const open = await Vote.find<Vote>({ closedAt: null }, { sort: { n: 1 } });
+    const open = VoteLogic.pollsOf(await Vote.find<Vote>({ closedAt: null }, { sort: { n: 1 } }));
     const own = open.filter((v) => v.about === null && v.host === hostPlayerId);
     const juries = open.filter((v) => this.caseOf(v) !== null);
     let holdsCourt = false;
@@ -216,24 +232,6 @@ export class VoteLogic extends ApiLogic {
     });
   }
 
-  /** See {@link VoteApi.askFor}. */
-  @CallSecurity(VoteApiCallers)
-  public async askFor(question: string, answers: readonly string[], about: string): Promise<number> {
-    this.requireRecord('askFor');
-    if (answers.length < VOTE_MIN_ANSWERS || answers.length > VOTE_MAX_ANSWERS) {
-      throw new Error(`VoteApi.askFor: a vote takes ${VOTE_MIN_ANSWERS}–${VOTE_MAX_ANSWERS} answers, not ${answers.length}`);
-    }
-    if (String(about ?? '').trim() === '') throw new Error('VoteApi.askFor: a vote its owner asks names what it is about');
-    const vote = await this.open(question, [...answers], {
-      about,
-      tallyWhileOpen: false,
-      opener: null,
-      host: null,
-      secrecy: 'secret-changeable',
-    });
-    return vote.n;
-  }
-
   /**
    * See {@link VoteApi.askForTest}: an ordinary poll in a named secrecy
    * mode, asked as the acting body (its opener, so `poll end` ends it) —
@@ -294,6 +292,294 @@ export class VoteLogic extends ApiLogic {
     return this.totalsFrom(vote, vote.totals);
   }
 
+  /* ───────────────── owned votes: the legislature's (floor W1) ───────────────── */
+
+  /**
+   * See {@link VoteApi.askOwned}. ⭐ The settings are checked as a whole,
+   * and a combination nothing counts is a defect (P3): a standing-counted
+   * one-answer vote is public (its ballots name whose standing weighs); a
+   * ranked vote is standing-counted, weighs one stock, is secret and
+   * changeable (G5) and ends at its own time.
+   */
+  @CallSecurity(VoteApiCallers)
+  public async askOwned(spec: OwnedVoteSpec): Promise<number> {
+    this.requireRecord('askOwned');
+    const about = String(spec.about ?? '').trim();
+    if (about === '') throw new Error('VoteApi.askOwned: a vote its owner asks names what it is about');
+    const answers = [...spec.answers];
+    const ranked = spec.method === 'ranked';
+    if (answers.length < VOTE_MIN_ANSWERS || (!ranked && answers.length > VOTE_MAX_ANSWERS)) {
+      throw new Error(`VoteApi.askOwned: a vote takes ${VOTE_MIN_ANSWERS}–${VOTE_MAX_ANSWERS} answers (a ranked one, any number from ${VOTE_MIN_ANSWERS}), not ${answers.length}`);
+    }
+    const probe = new Vote();
+    probe.secrecy = spec.secrecy;
+    if (probe.getSecrecy() !== spec.secrecy) throw new Error(`VoteApi.askOwned: "${String(spec.secrecy)}" is not a secrecy mode`);
+    if (spec.counting === 'standing' && !ranked && spec.secrecy !== 'public') {
+      throw new Error('VoteApi.askOwned: a standing-counted vote of one answer each is public — its ballots name whose standing weighs');
+    }
+    if (ranked) {
+      if (spec.counting !== 'standing' || spec.weighs === undefined) {
+        throw new Error('VoteApi.askOwned: a ranked vote is standing-counted and names the stock it weighs');
+      }
+      if (spec.secrecy !== 'secret-changeable') throw new Error('VoteApi.askOwned: a ranked vote is secret and changeable (G5)');
+      if (spec.closesAtS === undefined) throw new Error('VoteApi.askOwned: a ranked vote ends at its own time (closesAtS)');
+    }
+    const vote = await this.open(String(spec.question ?? '').trim(), answers, {
+      about,
+      tallyWhileOpen: false,
+      opener: null,
+      host: null,
+      secrecy: spec.secrecy,
+      owned: {
+        counting: spec.counting,
+        electorate: spec.electorate,
+        method: spec.method,
+        weighs: spec.weighs,
+        closesAtS: spec.closesAtS,
+        wipedWithAccounts: spec.wipedWithAccounts,
+      },
+    });
+    return vote.n;
+  }
+
+  /**
+   * See {@link VoteApi.cast}. The actor's ballot on an owned vote, in its
+   * turn: a standing-counted public vote's position (`answer`, a number —
+   * the same answer again keeps its `sinceS`, another restarts it: D10), or
+   * a ranked vote's ranking (an array). Refused for anyone who is not their
+   * account's Compact character on a Compact vote (D14), and on a vote not
+   * open — closed, or past its time (closed here, on read).
+   *
+   * @nothing `null` is *the ballot is cast*.
+   */
+  @CallSecurity(VoteApiCallers)
+  public async cast(n: number, answer: number | readonly number[]): Promise<Refusal | null> {
+    this.requireRecord('cast');
+    return this.inVote(n, async () => {
+      const vote = await this.ownedVote(n, 'cast');
+      const voter = this.castingVoter(vote);
+      if (voter instanceof Refusal) return voter;
+      if (!(await this.settled(vote)).isOpen()) return new Refusal('floor-vote-not-open', {});
+      if (vote.getMethod() === 'ranked') {
+        if (!Array.isArray(answer)) throw new Error(`VoteApi.cast: vote ${n} is ranked — cast a ranking`);
+        const ranking = this.rankingOf(vote, answer as readonly number[]);
+        const ballot = new Ballot();
+        ballot.vote = vote.n;
+        ballot.slip = this.slipOf(vote.n, voter.account);
+        ballot.ranking = ranking;
+        if (vote.wipedWithAccounts === true) ballot.wipedWithAccounts = true;
+        await this.writeBallot(ballot, ['vote', 'slip']);
+        return null;
+      }
+      if (typeof answer !== 'number' || !Number.isInteger(answer) || answer < 1 || answer > vote.answers.length) {
+        throw new Error(`VoteApi.cast: vote ${n} has no answer ${String(answer)}`);
+      }
+      if (vote.getCounting() !== 'standing' || vote.getSecrecy() !== 'public') {
+        throw new Error(`VoteApi.cast: vote ${n} is not a standing-counted public vote — nothing casts on it here`);
+      }
+      const [held] = await Ballot.find<Ballot>({ vote: vote.n, voter: voter.account });
+      const ballot = new Ballot();
+      ballot.vote = vote.n;
+      ballot.voter = voter.account;
+      ballot.subject = voter.subject;
+      ballot.answer = answer;
+      // ⭐ D10: the same answer keeps its ramp; a changed (or a first) one starts it now.
+      ballot.sinceS = held?.answer === answer && held.sinceS !== null ? held.sinceS : this.nowS();
+      if (vote.wipedWithAccounts === true) ballot.wipedWithAccounts = true;
+      await this.writeBallot(ballot, ['vote', 'voter']);
+      return null;
+    });
+  }
+
+  /**
+   * See {@link VoteApi.drop}. ⭐ G8, D16: the ballot stays, answerless —
+   * it weighs and counts nothing, and still says the account once held a
+   * position (`everCast`). The row is written again without its answer
+   * (a keyed write only ever sets fields, so the old row goes first, in the
+   * vote's turn). False when the actor held no position.
+   */
+  @CallSecurity(VoteApiCallers)
+  public async drop(n: number): Promise<boolean> {
+    this.requireRecord('drop');
+    return this.inVote(n, async () => {
+      const vote = await this.ownedVote(n, 'drop');
+      if (vote.getCounting() !== 'standing' || vote.getSecrecy() !== 'public' || vote.getMethod() === 'ranked') {
+        throw new Error(`VoteApi.drop: vote ${n} is not a continuous public vote — a position is dropped only there`);
+      }
+      const voter = this.castingVoter(vote);
+      if (voter instanceof Refusal) return false;
+      const [held] = await Ballot.find<Ballot>({ vote: vote.n, voter: voter.account });
+      if (!held || held.answer === null) return false;
+      await PersistApi.deleteMany(Collections.Ballots, { vote: vote.n, voter: voter.account });
+      const kept = new Ballot();
+      kept.vote = vote.n;
+      kept.voter = voter.account;
+      if (vote.wipedWithAccounts === true) kept.wipedWithAccounts = true;
+      await this.writeBallot(kept, ['vote', 'voter']);
+      return true;
+    });
+  }
+
+  /** See {@link VoteApi.closeOwned}: ends an owned vote in its turn; a closed one is left as it is. */
+  @CallSecurity(VoteApiCallers)
+  public async closeOwned(n: number): Promise<void> {
+    this.requireRecord('closeOwned');
+    await this.inVote(n, async () => {
+      const vote = await this.ownedVote(n, 'closeOwned');
+      await this.close(vote);
+    });
+  }
+
+  /**
+   * See {@link VoteApi.houseCount}: one house's count of a standing-counted
+   * public vote at `atS` (now, by default) — its positions, the roll of
+   * `stock`, and the rule's numbers (floor D10).
+   */
+  @CallSecurity(VoteApiCallers)
+  public async houseCount(n: number, stock: Stock, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
+    this.requireRecord('houseCount');
+    const vote = await this.ownedVote(n, 'houseCount');
+    if (vote.getCounting() !== 'standing' || vote.getSecrecy() !== 'public') {
+      throw new Error(`VoteApi.houseCount: vote ${n} is not a standing-counted public vote`);
+    }
+    const positions = await this.heldPositions(vote.n);
+    const roll: RollMember[] = await InfluenceApi.rollOf(stock);
+    return new HouseCount(positions, roll, { ...rule, atS: atS ?? this.nowS() });
+  }
+
+  /**
+   * See {@link VoteApi.positionsOf}: who holds which answer — a **public**
+   * vote's only (votes.md's seam): a secret vote is refused as a defect,
+   * never read.
+   */
+  @CallSecurity(VoteApiCallers)
+  public async positionsOf(n: number): Promise<VotePosition[]> {
+    this.requireRecord('positionsOf');
+    const vote = await this.ownedVote(n, 'positionsOf');
+    if (vote.getSecrecy() !== 'public') throw new Error(`VoteApi.positionsOf: vote ${n} is secret — no read names its voters`);
+    return this.heldPositions(vote.n);
+  }
+
+  /**
+   * See {@link VoteApi.rankedResult}: a closed ranked vote's rounds and its
+   * rankings (the sealed rows, in their shuffled order) — no name, no
+   * weight. Null while it is open (a vote past its time is closed here).
+   */
+  @CallSecurity(VoteApiCallers)
+  public async rankedResult(n: number): Promise<RankedResult | null> {
+    this.requireRecord('rankedResult');
+    const vote = await this.inVote(n, async () => this.settled(await this.ownedVote(n, 'rankedResult')));
+    if (vote.getMethod() !== 'ranked') throw new Error(`VoteApi.rankedResult: vote ${n} is not ranked`);
+    if (vote.isOpen()) return null;
+    const rounds = vote.rounds ?? [];
+    const last = rounds.at(-1);
+    const rankings = (await Ballot.find<Ballot>({ vote: vote.n }))
+      .filter((b) => b.slip === null && b.voter === null && b.ranking !== null)
+      .map((b) => [...(b.ranking ?? [])]);
+    return {
+      vote: vote.n,
+      answers: [...vote.answers],
+      rounds: rounds.map((r) => ({ ...r, totals: [...r.totals], dropped: [...r.dropped], tied: [...r.tied] })),
+      rankings,
+      winner: last?.winner ?? null,
+      tied: [...(last?.tied ?? [])],
+    };
+  }
+
+  /**
+   * See {@link VoteApi.holdsOpenPosition}: does the account hold an answer
+   * on an open standing-counted vote — the Compact-character lock's
+   * question (D14: a held ballot's `subject` must stay true).
+   */
+  @CallSecurity(VoteApiCallers)
+  public async holdsOpenPosition(accountKey: string): Promise<boolean> {
+    if (!PersistApi.isConnected()) return false;
+    const held = (await Ballot.find<Ballot>({ voter: accountKey })).filter((b) => b.answer !== null);
+    for (const ballot of held) {
+      const [vote] = await Vote.find<Vote>({ n: ballot.vote });
+      if (vote && vote.isOpen() && vote.getCounting() === 'standing') return true;
+    }
+    return false;
+  }
+
+  /**
+   * See {@link VoteApi.everCast}: has the account ever held a ballot on any
+   * of these votes — an answer held now, or one it dropped (G8).
+   */
+  @CallSecurity(VoteApiCallers)
+  public async everCast(ns: readonly number[], accountKey: string): Promise<boolean> {
+    this.requireRecord('everCast');
+    if (ns.length === 0) return false;
+    const wanted = new Set(ns);
+    return (await Ballot.find<Ballot>({ voter: accountKey })).some((b) => wanted.has(b.vote));
+  }
+
+  /** The held positions of a public vote — every ballot with an answer, as the count reads it. */
+  private async heldPositions(n: number): Promise<VotePosition[]> {
+    return (await Ballot.find<Ballot>({ vote: n }))
+      .filter((b) => b.answer !== null && b.subject !== null && b.sinceS !== null)
+      .map((b) => ({ subject: b.subject as string, answer: b.answer as number, sinceS: b.sinceS as number }));
+  }
+
+  /** An owned vote by its number — its owner asked it, so a missing one or a poll is a defect. */
+  private async ownedVote(n: number, what: string): Promise<Vote> {
+    const vote = await this.voteNumbered(n, what);
+    if (vote.about === null) throw new Error(`VoteApi.${what}: vote ${n} is a poll — whoever asked it runs it`);
+    return vote;
+  }
+
+  /**
+   * ⭐ A vote whose time has come is closed now (on read — floor D11's
+   * shape; nothing is scheduled). Called inside the vote's turn.
+   */
+  private async settled(vote: Vote): Promise<Vote> {
+    if (vote.isDue(this.nowS())) await this.close(vote);
+    return vote;
+  }
+
+  /**
+   * ⭐ D14: who casts — the acting body's account, and the identity path
+   * whose standing weighs; on a Compact vote only an account's Compact
+   * character, so a guest, an NPC and any other character are refused.
+   */
+  private castingVoter(vote: Vote): { account: string; subject: string } | Refusal {
+    const account = this.voterOfActor();
+    const actor: unknown = ExecutionContextApi.getActor();
+    const compact = vote.getElectorate() === 'compact';
+    if (account === null || !(actor instanceof Stuff) || !PlayerApi.isAvatarStuff(actor)) {
+      return compact ? new Refusal('floor-not-compact', {}) : new Refusal('poll-needs-account', {});
+    }
+    if (compact && actor.getUser()?.compactCharacterId() !== actor.getPlayerId()) {
+      return new Refusal('floor-not-compact', {});
+    }
+    const subject = actor.getIdentityPath();
+    if (subject === null) throw new Error('VoteLogic: a player body with no identity path cannot hold a position');
+    return { account, subject };
+  }
+
+  /**
+   * A ranking as cast: each answer's number once, each one the vote has.
+   * ⚠ The caller (the floor) resolves names and words a repeat or a
+   * stranger (*You ranked Wren twice.*); reaching here with one is a
+   * defect.
+   */
+  private rankingOf(vote: Vote, ranking: readonly number[]): number[] {
+    const seen = new Set<number>();
+    for (const a of ranking) {
+      if (!Number.isInteger(a) || a < 1 || a > vote.answers.length || seen.has(a)) {
+        throw new Error(`VoteApi.cast: [${ranking.join(', ')}] is not a ranking of vote ${vote.n}'s ${vote.answers.length} answers`);
+      }
+      seen.add(a);
+    }
+    if (seen.size === 0) throw new Error(`VoteApi.cast: an empty ranking on vote ${vote.n}`);
+    return [...ranking];
+  }
+
+  /** The game clock, in whole-or-fractional game seconds (floor D12: never the wall clock). */
+  private nowS(): number {
+    return WorldClockApi.getNow().value;
+  }
+
   /* ─────────────────────────── the record ───────────────────────────── */
 
   /**
@@ -312,9 +598,20 @@ export class VoteLogic extends ApiLogic {
       opener: string | null;
       host: string | null;
       secrecy: VoteSecrecy;
+      /** The legislature's settings (floor D6, D30) — absent on every poll and jury. */
+      owned?: Omit<OwnedVoteSpec, 'question' | 'answers' | 'about' | 'secrecy'>;
     },
   ): Promise<Vote> {
     const vote = new Vote();
+    const owned = how.owned;
+    if (owned) {
+      if (owned.counting === 'standing') vote.counting = 'standing';
+      if (owned.electorate === 'compact') vote.electorate = 'compact';
+      if (owned.method === 'ranked') vote.method = 'ranked';
+      vote.weighs = owned.weighs ?? null;
+      vote.closesAtS = owned.closesAtS ?? null;
+      if (owned.wipedWithAccounts === true) vote.wipedWithAccounts = true;
+    }
     vote.n = await this.claimVote();
     vote.question = question;
     vote.answers = answers;
@@ -369,11 +666,37 @@ export class VoteLogic extends ApiLogic {
       await vote.save();
     }
     const counts = await this.countOf(vote);
+    // ⭐ G5: a ranked vote is weighed NOW — inside its turn and before its
+    // slips are gone — and only its rounds are kept.
+    if (vote.getMethod() === 'ranked' && vote.rounds === null) {
+      vote.rounds = [...(await this.rankedCountOf(vote)).rounds];
+      await vote.save();
+    }
     await this.seal(vote);
     vote.totals = counts;
     await vote.save();
     this.voteMoved(vote);
     return this.totalsFrom(vote, counts);
+  }
+
+  /**
+   * ⭐⭐ The weighted ranked count at the close (floor D30, G5): the roll of
+   * the stock the vote weighs, read now; each member's slip recomputed
+   * (`slipOf`) and paired IN MEMORY with that member's scalar as it stands
+   * now; each open slip ballot's ranking given the weight of the slip it
+   * carries (none: not on the roll, weighs nothing). Nothing pairing an
+   * account, a weight or a ranking leaves this method — only the rounds.
+   */
+  private async rankedCountOf(vote: Vote): Promise<RankedCount> {
+    if (vote.weighs === null) throw new Error(`VoteLogic: ranked vote ${vote.n} weighs no stock`);
+    const weightOfSlip = new Map<string, number>();
+    for (const m of await InfluenceApi.rollOf(vote.weighs)) {
+      weightOfSlip.set(this.slipOf(vote.n, m.accountKey), m.scalar);
+    }
+    const ballots = (await Ballot.find<Ballot>({ vote: vote.n }))
+      .filter((b) => b.slip !== null && b.ranking !== null)
+      .map((b) => ({ ranking: b.ranking ?? [], weight: weightOfSlip.get(b.slip ?? '') ?? 0 }));
+    return new RankedCount(ballots, vote.answers.length);
   }
 
   /**
@@ -403,18 +726,23 @@ export class VoteLogic extends ApiLogic {
     // row, in a shuffled order under new ids, and the slip rows are deleted.
     // Inserted FIRST, so a crash between leaves both — and a second seal
     // sees sealed rows already standing and only deletes.
-    const sealedAlready = rows.some((b) => b.slip === null && b.voter === null && b.answer !== null);
+    const sealedAlready = rows.some(
+      (b) => b.slip === null && b.voter === null && (b.answer !== null || b.ranking !== null),
+    );
     if (!sealedAlready && slipped.length > 0) {
-      const answers = slipped.map((b) => b.answer);
+      // An answer, or a ranked vote's ranking — and nothing else of the row.
+      const answers = slipped.map((b) => ({ answer: b.answer, ranking: b.ranking }));
       for (let i = answers.length - 1; i > 0; i--) {
         const j = randomInt(i + 1);
         [answers[i], answers[j]] = [answers[j]!, answers[i]!];
       }
       const writes = [];
-      for (const answer of answers) {
+      for (const { answer, ranking } of answers) {
         const sealed = new Ballot();
         sealed.vote = vote.n;
         sealed.answer = answer;
+        sealed.ranking = ranking;
+        if (vote.wipedWithAccounts === true) sealed.wipedWithAccounts = true;
         writes.push(await sealed.toBatchWrite());
       }
       await PersistApi.saveMany(Collections.Ballots, writes);
@@ -443,7 +771,7 @@ export class VoteLogic extends ApiLogic {
     if (secrecy === 'public') {
       ballot.voter = voter;
       ballot.answer = choice;
-      await this.cast(ballot, ['vote', 'voter']);
+      await this.writeBallot(ballot, ['vote', 'voter']);
       return null;
     }
     if (secrecy === 'secret-changeable') {
@@ -453,7 +781,7 @@ export class VoteLogic extends ApiLogic {
       }
       ballot.slip = this.slipOf(vote.n, voter);
       ballot.answer = choice;
-      await this.cast(ballot, ['vote', 'slip']);
+      await this.writeBallot(ballot, ['vote', 'slip']);
       return null;
     }
     const roll = await Ballot.find<Ballot>({ vote: vote.n, voter });
@@ -517,7 +845,7 @@ export class VoteLogic extends ApiLogic {
       slipped.vote = n;
       slipped.slip = this.slipOf(n, voter);
       slipped.answer = row.answer;
-      await this.cast(slipped, ['vote', 'slip']);
+      await this.writeBallot(slipped, ['vote', 'slip']);
       await PersistApi.deleteMany(Collections.Ballots, { vote: n, voter });
     }
   }
@@ -531,7 +859,7 @@ export class VoteLogic extends ApiLogic {
    * the loser writes again and updates the winner's row. Anything else, or
    * a second failure, is thrown — sanitized ({@link ballotWriteFailed}).
    */
-  private async cast(ballot: Ballot, key: readonly ['vote', 'voter' | 'slip']): Promise<void> {
+  private async writeBallot(ballot: Ballot, key: readonly ['vote', 'voter' | 'slip']): Promise<void> {
     const write = await ballot.toBatchWrite({ key });
     try {
       await PersistApi.saveMany(Collections.Ballots, [write]);
@@ -597,7 +925,11 @@ export class VoteLogic extends ApiLogic {
     const answers =
       vote.getSecrecy() === 'secret-final'
         ? ballots.flatMap((b) => b.urn ?? [])
-        : ballots.flatMap((b) => (b.answer === null ? [] : [b.answer]));
+        : ballots.flatMap((b) => {
+            // A ranked ballot's count is its first preference (its rounds are `Vote.rounds`).
+            const a = b.answer ?? b.ranking?.[0] ?? null;
+            return a === null ? [] : [a];
+          });
     const counts = vote.answers.map(() => 0);
     for (const a of answers) {
       if (a >= 1 && a <= counts.length) counts[a - 1]! += 1;
@@ -693,8 +1025,20 @@ export class VoteLogic extends ApiLogic {
     const typed = String(which ?? '').trim();
     const noSuch = new Refusal('poll-no-such-poll', { poll: typed });
     if (!/^\d+$/.test(typed)) return noSuch;
-    const found = await Vote.find<Vote>({ n: Number(typed) });
+    const found = VoteLogic.pollsOf(await Vote.find<Vote>({ n: Number(typed) }));
     return found[0] ?? noSuch;
+  }
+
+  /**
+   * ⭐ The votes the `poll` verb and the overlay may see: every vote counted
+   * one ballot each — a show's poll, the court's jury. A legislature's vote
+   * (standing-counted: floor D6, D30) is the floor's, read through
+   * `FloorApi`, never `poll`: to the poll surfaces it does not exist.
+   * (Static: a call through the instance's proxy costs a gate check per
+   * read, which the poll reads felt.)
+   */
+  private static pollsOf(votes: readonly Vote[]): Vote[] {
+    return votes.filter((v) => v.getCounting() === 'heads');
   }
 
   /** The vote the clerk names — it asked it, so a missing one is a defect. */

@@ -140,7 +140,7 @@ the docs are right.
 > (`SandboxLogic:379`, `actor.save()` after the vessel is minted) already
 > writes the real snapshot row at the moment of crossing, for exactly
 > copy-on-enter's stated reason.
-| **REFUSE** | everything else (identity/auth, title registries `parcels`/`chattel` + event chains, `contracts`, `positions`, `groups`/`channels`/`parties`/forums, `bulletins`, `office_holders`, `app_settings`, `world_state`, `producer_events`, `blueprints`, `media_assets`) | Throws `SandboxWriteRefusedError`. Field-real state a sandbox session may not mutate. |
+| **REFUSE** | everything else (identity/auth, title registries `parcels`/`chattel` + event chains, `contracts`, `votes`/`ballots`, `groups`/`channels`/`parties`/forums, `bulletins`, `office_holders`, `app_settings`, `world_state`, `producer_events`, `blueprints`, `media_assets`) | Throws `SandboxWriteRefusedError`. Field-real state a sandbox session may not mutate. |
 
 Audit notes that changed the provisional classification:
 

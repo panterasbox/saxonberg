@@ -285,7 +285,8 @@ describe('the real tree', () => {
     // `account_addresses` (49 since the location-graph build).
     // 52 since hiring W2 added `hires`; 53 since court W0 added `court_cases`;
     // 55 since court W1 added `polls` and `poll_ballots` (`votes` and `ballots` since D29).
-    // 56 since the archive build added `archive_events`.
-    expect(Object.values(Collections).length).toBe(56);
+    // 56 since the archive build added `archive_events`; 55 since the floor
+    // build (W1) folded `positions` into `votes`/`ballots`.
+    expect(Object.values(Collections).length).toBe(55);
   });
 });

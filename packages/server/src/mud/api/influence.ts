@@ -27,7 +27,11 @@ import type {
   AccountSubjects,
 } from '../lib/standing/AccountScoped';
 import { SecurityApi } from './security';
-import { TestOnly } from '../lib/security/decorators';
+import { AccessApi } from './access';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { User } from '../lib/identity/User';
+import { TemplatePathPrefixes } from '../lib/paths';
 
 export type { Stock };
 
@@ -65,6 +69,29 @@ export type HostStanding =
   | { at: 'here'; standing: InfluenceStanding }
   | { at: 'compact-character'; subject: string; playerId: string }
   | { at: 'unresolved' };
+
+/**
+ * ⭐ One member of a stock's roll (floor D13): the account, the Compact
+ * character's subject its standing is under, and that standing's scalar.
+ */
+export interface RollMember {
+  /** The account, as a ballot keys it (`account:<userId>`). */
+  readonly accountKey: string;
+  /** The account's Compact character's identity path. */
+  readonly subject: string;
+  /** Its standing in the stock — never zero on the roll. */
+  readonly scalar: number;
+}
+
+/**
+ * Who may read a whole stock's roll: the vote's count and the floor's —
+ * it holds every account's standing, read as the world (privacy-holes
+ * D4), so it is no one else's.
+ */
+const RollReaders = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+);
 
 export class InfluenceApi {
   /**
@@ -211,6 +238,31 @@ export class InfluenceApi {
     const key = `${stock}|${subjectId}`;
     if (scalar === null) InfluenceApi.#staged.delete(key);
     else InfluenceApi.#staged.set(key, scalar);
+  }
+
+  /**
+   * ⭐ A stock's roll — a house of the legislature (floor D13): every
+   * account whose Compact character has standing in `stock`, with that
+   * standing's scalar, read as the world (`AccessApi.asWorld`: a private
+   * standing still weighs). An account with no characters, or none in this
+   * stock, is not on it. A scan of the accounts — they are the roll's
+   * domain (floor C6) — so a caller that counts more than once in one turn
+   * memoizes it.
+   *
+   * Gated to the counts that weigh a house (`VoteLogic`, `FloorLogic`).
+   */
+  @CallSecurity(RollReaders)
+  public static async rollOf(stock: Stock): Promise<RollMember[]> {
+    const members: RollMember[] = [];
+    for (const user of await User.find<User>({})) {
+      const playerId = user.compactCharacterId();
+      const id = String(user._id ?? '');
+      if (playerId === null || id === '') continue;
+      const subject = `${TemplatePathPrefixes.avatar}${playerId}`;
+      const scalar = AccessApi.asWorld('roll', () => InfluenceApi.standingOf(subject, stock).scalar);
+      if (scalar > 0) members.push({ accountKey: `account:${id}`, subject, scalar });
+    }
+    return members;
   }
 
   /** The band a subject sits in for `stock` (the player-facing surface). */

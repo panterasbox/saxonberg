@@ -13,6 +13,10 @@
  *   contested ({@link VoteApi.askFor}, `about` the case) and ends it at the
  *   verdict or the lapse ({@link VoteApi.endFor}); its tallies are hidden
  *   until it closes, everywhere — no read here returns them while it is open.
+ * - **the legislature's votes** (floor W1) — a bill version's, public and
+ *   counted by standing ({@link VoteApi.houseCount}), and a Speaker
+ *   election's, secret and ranked ({@link VoteApi.rankedResult}): asked,
+ *   cast and read only by `FloorLogic`. The poll surfaces never see one.
  *
  * ⭐ **Who may ask is decided in the logic** (D10), never by a validator on
  * the view: today the host — the body whose stream runs a program whose
@@ -43,7 +47,9 @@ import { SecurityApi } from './security';
 import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Refusal } from '../lib/errors';
-import type { VoteSecrecy } from '../lib/vote/Vote';
+import type { RankedRound, VoteCounting, VoteElectorate, VoteMethod, VoteSecrecy } from '../lib/vote/Vote';
+import type { HouseCount } from '../lib/vote/HouseCount';
+import type { Stock } from '../lib/standing/InfluenceStanding';
 import { VoteLogic } from '../platform/idea/api/VoteLogic';
 import type { StreamPoll } from '@saxonberg/types';
 
@@ -86,8 +92,69 @@ export interface PollDone {
 /** `ask`'s answer: the poll opened (its number and its numbered answers in words), or the refusal. */
 export type PollAsked = (PollDone & { question: string; choices: string }) | Refusal;
 
+/**
+ * ⭐ A vote its owner asks and runs (floor D6, D30; the court's jury through
+ * {@link VoteApi.askFor}). Every setting but the first four is absent on a
+ * poll and a jury, and stored only when given.
+ */
+export interface OwnedVoteSpec {
+  question: string;
+  answers: readonly string[];
+  /** The key of what it belongs to — `court:case:7`, `floor:bill:12:1`. */
+  about: string;
+  secrecy: VoteSecrecy;
+  /** `standing`: a ballot weighs its holder's standing, ramped (D10). */
+  counting?: VoteCounting;
+  /** `compact`: only an account's Compact character casts (D14). */
+  electorate?: VoteElectorate;
+  /** `ranked`: each ballot ranks the answers; counted in rounds at the close (D30). */
+  method?: VoteMethod;
+  /** The stock a ranked vote weighs its ballots in, at the close. */
+  weighs?: Stock;
+  /** The game second it ends on its own. */
+  closesAtS?: number;
+  /** It dies with the accounts at the nightly reset (D32). */
+  wipedWithAccounts?: boolean;
+}
+
+/** A house's rule, as the count takes it — its two shares and its ramp in game seconds (floor D10). */
+export interface HouseRuleShares {
+  carryShare: number;
+  quorumShare: number;
+  buildPeriodS: number;
+}
+
+/** One held position on a public vote: whose (an identity path), which answer, since which game second. */
+export interface VotePosition {
+  subject: string;
+  answer: number;
+  sinceS: number;
+}
+
+/**
+ * ⭐ A closed ranked vote as anyone may read it (G5): each round's totals and
+ * the rankings, in no order that says who cast them — never a name, never a
+ * ballot's weight.
+ */
+export interface RankedResult {
+  vote: number;
+  answers: string[];
+  rounds: RankedRound[];
+  rankings: number[][];
+  /** The answer that won, or null — a tie, or an empty ballot box. */
+  winner: number | null;
+  /** The answers left level (a runoff among them), or none. */
+  tied: number[];
+}
+
 /** Only the court's own logic asks, ends and reads a vote that is about something (today: its advisory jury). */
 const FromCourt = SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic');
+
+/** Only the legislature's logic asks and runs its votes (floor S7). */
+const FromFloor = SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic');
+
+/** The Compact-character lock asks whether an account holds an open position (floor D14). */
+const FromCompact = SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic');
 
 const LOGIC_PATH = '/platform/idea/api/vote';
 const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/VoteLogic', import.meta.url));
@@ -161,7 +228,7 @@ export class VoteApi {
    */
   @CallSecurity(FromCourt)
   public static askFor(question: string, answers: readonly string[], about: string): Promise<number> {
-    return logic().askFor(question, answers, about);
+    return logic().askOwned({ question, answers, about, secrecy: 'secret-changeable' });
   }
 
   /** The clerk ends a vote it asked (a jury's, at the verdict or the lapse): its totals, recorded. */
@@ -174,6 +241,69 @@ export class VoteApi {
   @CallSecurity(FromCourt)
   public static totalsOf(vote: number): Promise<PollTotals | null> {
     return logic().totalsOf(vote);
+  }
+
+  /**
+   * ⭐ Open a vote its owner runs (floor S7): a bill version's
+   * standing-counted public vote, an election's ranked one. Its number.
+   * `askFor` is this, for the court.
+   */
+  @CallSecurity(FromFloor)
+  public static askOwned(spec: OwnedVoteSpec): Promise<number> {
+    return logic().askOwned(spec);
+  }
+
+  /**
+   * The acting body's ballot on an owned vote — a position (an answer's
+   * number) or a ranking (the answers' numbers, first choice first).
+   * Refused for anyone who is not their account's Compact character on a
+   * Compact vote, and on a vote that is not open.
+   */
+  @CallSecurity(FromFloor)
+  public static cast(n: number, answer: number | readonly number[]): Promise<Refusal | null> {
+    return logic().cast(n, answer);
+  }
+
+  /** The acting body stops holding its position on a continuous vote — the row stays, answerless (G8). False: it held none. */
+  @CallSecurity(FromFloor)
+  public static drop(n: number): Promise<boolean> {
+    return logic().drop(n);
+  }
+
+  /** End an owned vote (a version leaving the floor; a bill enacted or lapsed). */
+  @CallSecurity(FromFloor)
+  public static closeOwned(n: number): Promise<void> {
+    return logic().closeOwned(n);
+  }
+
+  /** One house's count of a standing-counted vote, in `stock`, by `rule`, at game second `atS` (now by default). */
+  @CallSecurity(FromFloor)
+  public static houseCount(n: number, stock: Stock, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
+    return logic().houseCount(n, stock, rule, atS);
+  }
+
+  /** Who holds which answer on a **public** vote. */
+  @CallSecurity(FromFloor)
+  public static positionsOf(n: number): Promise<VotePosition[]> {
+    return logic().positionsOf(n);
+  }
+
+  /** A closed ranked vote's rounds and rankings — no names, no weights (G5); null while open. */
+  @CallSecurity(FromFloor)
+  public static rankedResult(n: number): Promise<RankedResult | null> {
+    return logic().rankedResult(n);
+  }
+
+  /** Does the account hold a position on an open standing-counted vote? (The Compact-character lock, D14.) */
+  @CallSecurity(FromCompact)
+  public static holdsOpenPosition(accountKey: string): Promise<boolean> {
+    return logic().holdsOpenPosition(accountKey);
+  }
+
+  /** Did the account ever hold a ballot on any of these votes — a dropped one included (G8)? */
+  @CallSecurity(FromFloor)
+  public static everCast(ns: readonly number[], accountKey: string): Promise<boolean> {
+    return logic().everCast(ns, accountKey);
   }
 
   /**

@@ -90,12 +90,17 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.AuthoringEvents]: { verb: 'wipe' },
   [Collections.Ballots]: {
-    verb: 'keep',
+    verb: 'wipe-except',
+    keep: {
+      wipedWithAccounts: null
+    },
     because:
-      'a nightly reset must never lose the ballots of a vote still open — ' +
-      'an advisory jury may stay open for days, and its ballots are ' +
-      'counted only when it ends — nor a closed vote\'s kept ballots, ' +
-      'which a recount reads',
+      'a nightly reset must never lose the ballots of a poll or a jury ' +
+      'still open — an advisory jury may stay open for days, and its ' +
+      'ballots are counted only when it ends — nor a closed one\'s kept ' +
+      'ballots, which a recount reads. A ballot on a legislature\'s vote ' +
+      'carries `wipedWithAccounts` and goes with the accounts it was cast ' +
+      'by (floor G18, D32)',
   },
   [Collections.BankAccounts]: { verb: 'wipe' },
   [Collections.BankLedger]: { verb: 'wipe' },
@@ -189,7 +194,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ParticipationEvents]: { verb: 'wipe' },
   [Collections.Parties]: { verb: 'wipe' },
   [Collections.PlayerFrames]: { verb: 'wipe' },
-  [Collections.Positions]: { verb: 'wipe' },
   [Collections.Producer]: { verb: 'wipe' },
   [Collections.ProducerEvents]: { verb: 'wipe' },
   [Collections.Renown]: { verb: 'wipe' },
@@ -198,11 +202,16 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.TwitchProfiles]: { verb: 'wipe' },
   [Collections.Users]: { verb: 'wipe' },
   [Collections.Votes]: {
-    verb: 'keep',
+    verb: 'wipe-except',
+    keep: {
+      wipedWithAccounts: null
+    },
     because:
-      'a nightly reset must never lose a vote, its ballots or its totals ' +
-      '— a jury\'s advice stands beside a verdict; the record is the ' +
-      'realm\'s, not the day\'s',
+      'a nightly reset must never lose a poll or a jury, its ballots or ' +
+      'its totals — a jury\'s advice stands beside a verdict; the record ' +
+      'is the realm\'s, not the day\'s. A legislature\'s vote (a bill\'s, an ' +
+      'election\'s) carries `wipedWithAccounts` and goes with the accounts ' +
+      'whose standing weighed it (floor G18, D32)',
   },
   [Collections.Wiki]: { verb: 'wipe' },
   [Collections.WikiRevisions]: { verb: 'wipe' },

@@ -639,8 +639,7 @@ to a `ForumsLogic` / `SubjectLogic` logic singleton; see
 [forums.md](./subsystems/forums.md)), `ConsumerApi` (forwarding to
 `ConsumerLogic`; the consumer influence stock — see
 [participation.md](./subsystems/participation.md)), `ProducerApi` (→
-`ProducerLogic`; the labor/make stock), `ConvictionApi` (→
-`ConvictionLogic`; the conviction spend half), `ProvenanceApi` (→
+`ProducerLogic`; the labor/make stock), `ProvenanceApi` (→
 `ProvenanceLogic`; the authorship ledger) — see
 [influence.md](./subsystems/influence.md) and
 [provenance.md](./subsystems/provenance.md). `InfluenceApi` is a thin

@@ -264,8 +264,9 @@ untouched — any character, by play standing.
   calls the same lock and relies on the first-character fallback; the
   ballot verb compares `CompactApi.compactCharacterOf(...)` with the voter
   before it casts. ⭐ That ballot is a `Ballot` on a `Vote` — the one vote
-  substrate ([votes.md](./votes.md)), whose weighted, continuous counting
-  rule is where `ConvictionApi.hold` folds in.
+  substrate ([votes.md](./votes.md)), counted by standing (`HouseCount`);
+  the conviction store folded into it (floor W1), and the lock asks
+  `VoteApi.holdsOpenPosition`.
 
 ## The Api / Logic surface
 

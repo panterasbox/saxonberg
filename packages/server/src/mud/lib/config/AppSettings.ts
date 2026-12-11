@@ -153,10 +153,11 @@ export const AppSettingKeys = {
    */
   influenceBandThresholds: "influence.bandThresholds",
   /**
-   * Conviction — the linear build-up period in REAL seconds. A held
-   * position's weight ramps `clamp01((now − heldSince) / buildPeriod)`;
-   * full conviction is reached after one period of unbroken hold. A flip
-   * resets the clock (the spend half of influence; no verb yet).
+   * Conviction — the linear build-up period, in GAME seconds (Standing Act
+   * S.4; floor D10, D12). A position on a standing-counted vote weighs
+   * `scalar × clamp01((now − sinceS) / buildPeriod)`: full after one period
+   * held unbroken; a changed answer restarts it. Read by the floor's count
+   * (`VoteApi.houseCount` takes it as an argument).
    */
   convictionBuildPeriodSeconds: "conviction.buildPeriodSeconds",
 

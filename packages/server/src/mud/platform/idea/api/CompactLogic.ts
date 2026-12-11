@@ -19,7 +19,7 @@ type OrganizationStuff = Stuff & Organization;
 import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
 import { User } from "../../../lib/identity/User";
 import { Refusal } from "../../../lib/errors";
-import { ConvictionApi } from "../../../api/conviction";
+import { VoteApi } from "../../../api/vote";
 import { ConsumerApi } from "../../../api/consumer";
 import { PersistableApi } from "../../../api/persistable";
 import { Mixins } from "../../../lib/mixin";
@@ -32,7 +32,6 @@ import type {
   OfficeRefusal,
 } from "../../../lib/governance/Office";
 import type OfficeRegistry from "../registry/OfficeRegistry";
-import { AccessApi } from "../../../api/access";
 import { CommandApi } from "../../../api/command";
 import { EventApi } from "../../../api/event";
 import { Events, type OfficeChangedEvent } from "../../../lib/events";
@@ -137,7 +136,7 @@ async function characterName(playerId: string): Promise<string> {
   return typeof surname === "string" && surname ? `${given} ${surname}` : given;
 }
 
-/** The durable subject key a character's standing and positions are under. */
+/** The durable subject key a character's standing is under. */
 function identityPathOf(playerId: string): string {
   return `${TemplatePathPrefixes.avatar}${playerId}`;
 }
@@ -156,13 +155,15 @@ async function everyOffice(): Promise<Office[]> {
  * ⭐ The lock (D4): why the account's Compact character may not change now,
  * or `null` when it may. Seated in an APPOINTED office (the Prime
  * Minister's seat, held by rule, follows the designation, so it is not a
- * lock) — or holding a conviction position, which is an open vote.
+ * lock) — or the account holding a position on an open vote of the
+ * floor, whose ballot names this character as whose standing weighs it
+ * (floor D14).
  * The future character-deletion act asks the same question (D2).
  *
  * @nothing no seat and no open vote holds the designation: there is no
  * lock to name, and the caller goes on to designate.
  */
-async function compactLockOf(playerId: string): Promise<Refusal | null> {
+async function compactLockOf(playerId: string, accountKey: string): Promise<Refusal | null> {
   const name = await characterName(playerId);
   const reg = lookupOfficeRegistry();
   if (reg) {
@@ -177,10 +178,8 @@ async function compactLockOf(playerId: string): Promise<Refusal | null> {
       }
     }
   }
-  // ⭐ The account's Compact character may not be the body acting
-  // (privacy-holes W4): the world's read, and only "has it open stakes" leaves.
-  const open = await AccessApi.asWorld('compact', async () => (await ConvictionApi.positionsOf(identityPathOf(playerId))).length > 0);
-  if (open) return new Refusal("compact-vote-open", { name });
+  // ⭐ Only "does it hold one" leaves the vote substrate — never which, or how.
+  if (await VoteApi.holdsOpenPosition(accountKey)) return new Refusal("compact-vote-open", { name });
   return null;
 }
 
@@ -243,7 +242,7 @@ async function designateImpl(
   const current = user.compactCharacterId();
   if (current === target) return new Refusal("compact-unchanged", { name });
   if (current !== null) {
-    const lock = await compactLockOf(current);
+    const lock = await compactLockOf(current, `account:${String(user._id ?? "")}`);
     if (lock) return lock;
   }
   user.setCompactCharacter(target);

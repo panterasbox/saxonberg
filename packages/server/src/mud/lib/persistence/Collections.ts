@@ -186,8 +186,6 @@ export enum Collections {
    * delivered.
    */
   PlayerFrames = 'player_frames',
-  /** Held conviction — one row per stake somebody currently holds. */
-  Positions = 'positions',
   /** The materialized per-author producer standing — a rebuildable cache. */
   Producer = 'producer',
   /**

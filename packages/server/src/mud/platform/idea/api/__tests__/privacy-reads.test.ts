@@ -7,8 +7,8 @@
  * `eval`, a pack's code) is refused exactly as a command is.
  *
  * Per read: own, another player's, a seat, a stranger at a business, the
- * system. `balanceOf` of a person and of an institution. The tally runs
- * inside another person's command and weighs every holder as the world.
+ * system. `balanceOf` of a person and of an institution. (A house's roll,
+ * read as the world, is the vote's: `api/__tests__/vote.owned.test.ts`.)
  */
 
 import "../../../../../test-bootstrap";
@@ -20,8 +20,6 @@ import { RenownApi } from "../../../../api/renown";
 import { ConsumerApi } from "../../../../api/consumer";
 import { ProducerApi } from "../../../../api/producer";
 import { ProvenanceApi } from "../../../../api/provenance";
-import { ConvictionApi } from "../../../../api/conviction";
-import { InfluenceApi } from "../../../../api/influence";
 import { ExecutionContextApi } from "../../../../api/execution-context";
 import { ContainmentApi } from "../../../../api/containment";
 import { AppApi } from "../../../../api/app";
@@ -236,31 +234,11 @@ describe("the standing logs (D6)", () => {
     }
   });
 
-  it("a holder's stakes: theirs and the system's", async () => {
-    expect(await as(ann, () => ConvictionApi.positionsOf(ANN))).toEqual([]);
-    expect(await asSystem(() => ConvictionApi.positionsOf(ANN))).toEqual([]);
-    await expect(as(bob, () => ConvictionApi.positionsOf(ANN))).rejects.toEqual(refused("standing-not-yours"));
-  });
-
   it("who wrote a document is read with the document: a home's is its member's, a public path anyone's", async () => {
     expect(await as(ann, () => ProvenanceApi.eventsFor("/home/ann/papers/note"))).toEqual([]);
     await expect(as(bob, () => ProvenanceApi.eventsFor("/home/ann/papers/note"))).rejects.toEqual(
       refused("document-read-denied"),
     );
     expect(await as(bob, () => ProvenanceApi.eventsFor("/wiki/somewhere"))).toEqual([]);
-  });
-});
-
-describe("the tally — the world weighs every holder (privacy-holes W4)", () => {
-  it("runs inside another person's command, and each holder's weight is read as the system", async () => {
-    await as(ann, () => ConvictionApi.hold(ANN, "consumer", "/test/bill/1", { yea: 1, nay: 0 }));
-    const systems: Array<string | null> = [];
-    vi.spyOn(InfluenceApi, "standingOf").mockImplementation(((subject: string) => {
-      systems.push(ExecutionContextApi.actingSystem());
-      return { subject, scalar: 2, band: "known" } as never;
-    }) as never);
-    const tally = await as(bob, () => ConvictionApi.tally("consumer", "/test/bill/1"));
-    expect(tally.count).toBe(1);
-    expect(systems).toEqual(["tally"]);
   });
 });

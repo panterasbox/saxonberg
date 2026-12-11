@@ -293,7 +293,7 @@ function literal(text: string, indent: string): string {
 export function emitReset(docs: SchemaDoc[]): string {
   const derivations = new Set(
     docs
-      .map((d) => (d.reset.verb === 'wipe-except' ? d.reset.keep : null))
+      .map((d) => (d.reset.verb === 'wipe-except' && typeof d.reset.keep === 'string' ? d.reset.keep : null))
       .filter((k): k is string => k !== null)
   );
   const imports = ["import { Collections } from './Collections';"];
@@ -341,9 +341,16 @@ export const RESET_DISPOSITIONS: Readonly<
       out += `    because:${resetBecause(reset.because)},\n  },\n`;
       continue;
     }
-    const derivation = KEEP_DERIVATIONS[reset.keep]!;
+    // A filter written out in the doc is emitted as it stands; a named
+    // derivation is expanded.
+    const expression =
+      typeof reset.keep === 'string'
+        ? KEEP_DERIVATIONS[reset.keep]!.expression
+        : Object.entries(reset.keep)
+            .map(([k, v]) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : `'${k}'`}: ${v === null ? 'null' : JSON.stringify(v).replace(/"/g, "'")}`)
+            .join(',\n      ');
     out += `  ${key}: {\n    verb: 'wipe-except',\n`;
-    out += `    keep: {\n      ${derivation.expression}\n    },\n`;
+    out += `    keep: {\n      ${expression}\n    },\n`;
     out += `    because:${resetBecause(reset.because)},\n  },\n`;
   }
   out += '};\n';
