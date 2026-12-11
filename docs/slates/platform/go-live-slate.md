@@ -596,8 +596,9 @@ everywhere (the owner: *"yes rename it to alpha everywhere"*).
   and build*.
 - **Ratification** (it was "1.0"; date versions have no 1.0 — the owner, 2026-12-11) — after beta: ratifying needs the chambers real. The constitution takes force, and standing
   earned before it is reweighted (the alpha terms).
-- **Releases** — see [releases-slate](./releases-slate.md): one box running only Friday's tagged release, versions
-  `YYYY.WW.N`, the phase shown beside the version, release notes published in the game.
+- **Releases** — see [releases-slate](./releases-slate.md): the destination is a game always running and always being
+  debugged; for the alpha, one box following master by hot reload, a weekly summary every Friday published in the game,
+  versions `YYYY.WW`, the phase shown beside the version.
 
 ## The go-live build list (2026-11-29)
 

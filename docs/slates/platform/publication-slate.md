@@ -1,6 +1,6 @@
 # Publication slate — how anyone's work reaches the world: sandbox, frontier, pack, admission
 
-> **Status: DESIGNING** — opened 2026-12-11 with the owner (*"yes write the publication slate"*). Nothing new is
+> **Status: DESIGNING** — opened 2026-12-11; § 4.1–3 ruled the same day with the owner (*"yes write the publication slate"*). Nothing new is
 > built. It is the ONE map over thirteen slates that each designed a piece of contribution, written so the **beta
 > gate** ([go-live-slate § The phases](./go-live-slate.md)) — *an outside author can build, through the game's
 > permissions, with credit* — has a design to be measured against.
@@ -32,16 +32,22 @@ there not attached to anything except our own production infra … separate from
 
 ## 2. Rulings that ride with it **[DECIDED — the owner, 2026-12-11]**
 
-1. **Workshop local, register at release.** Development, tests, wire worlds and their databases stay on whoever's
-   machine; nothing there reaches the live polity. A contribution becomes real when it ships in a release, and the
-   release records it ([releases-slate](./releases-slate.md) § 3): who made it, what it fixes, what authorizes it.
+1. **Workshop local, register at the act.** Development, tests, wire worlds and their databases stay on whoever's
+   machine (for now the owner's workstation — [releases-slate § 0](./releases-slate.md)). **The game MCP instruments the
+   work as it happens**: every authoring act, the owner's and every build agent's, is reported to the alpha server and
+   recorded there to the author's character — the owner: *"I still would prefer if this somehow ran through an MCP that
+   could instrument every little operation and inform the alpha server of all contributions being made, even by
+   myself."* The code still reaches the server by merge and hot reload; the record does not wait for it. The weekly notes
+   ([releases-slate § 3](./releases-slate.md)) summarize what was recorded.
 2. **The owner's own work is the dogfood** — the path an intern would take is the path the owner's merges take.
 3. **Pack versions are semantic** (`major.minor.patch`) because packs depend on each other (`requires`); the platform
    keeps date versions (`YYYY.WW.N`). A release reads *Saxonberg 2027.6 ships terminus 2.3.0*.
 4. **The monorepo is not split yet** — packs are already separate packages; an outside pack lives in its own repo from
    day one. Revisit when a second outside pack exists.
-5. **The game MCP moves up** ([game-mcp-slate](./game-mcp-slate.md)) — it is the bridge between the workshop and the
-   register: the release pipeline writes into the live game under an identity, and builds read the live record.
+5. **The game MCP moves up** ([game-mcp-slate](./game-mcp-slate.md)) — it is the wire between the workshop and the
+   register: every authoring act is reported through it under the author's identity, and builds read the live record.
+6. **The destination is live authoring** (releases-slate § 0): source is written through the game's writers, gated by
+   title and the wizard flag, and hot-reloaded. The workstation is where that happens *for now*.
 
 ## 3. What already exists, by rung
 
@@ -55,40 +61,37 @@ there not attached to anything except our own production infra … separate from
 | code gate | `isWizard` write gate; MRs | a pack that gains a module file stops loading until admitted; a CI guard on the MR author's linked identity | gitlab-and-packs-slate § 2a–c |
 | credit | `authoring_events` (Layer B); source provenance (Layer D); `CreditRouting.isReleased` | ownership resolver (Layer A), dependency credit (Layer C), the sampler and use counter | provenance-slate, attribution-slate |
 
-## 4. Conflicts between the slates — to rule on
+## 4. Conflicts between the slates
 
-Each with a recommendation; none is decided until the owner rules.
+Ruled 2026-12-11 (the owner: *"follow master with hot reload, and go with c on #3"*), after the owner set the
+destination (releases-slate § 0). #4–#12 are recommendations, open until ruled.
 
-1. **Live source writes vs a box that runs only tags.** git-workflow, game-mcp's `write:source` and sandbox.md all
-   assume source can be written on the live box; releases-slate § 1 makes the box run only a tagged release.
-   *Recommend:* **the live box takes content writes only** (rungs 2–3); source is never written there; code arrives
-   only by git → review → release. game-mcp's `write:source` scope goes.
-2. **Where credit comes from.** contribution-slate § 4–5: credit is `authoring_events`, written by in-game acts, git is
-   only evidence. The release ruling credits the MR author's linked account. *Recommend:* **the release is the in-game
-   act** — publishing a release writes the `authoring_events` for every change in it, from the MR author's linked
-   character. Content authored in the game keeps crediting at the act, as now.
-3. **Does frontier content earn labor credit with no review?** Today `CreditRouting.isReleased` credits anything outside
-   `/home`, so frontier already would. *Owner's call* — it decides whether labor standing can be farmed on your own land.
+1. **Source writes on the live box — KEPT** *(ruled)*. The destination is live authoring through the game's writers,
+   gated by title + the wizard flag, hot-reloaded; game-mcp's `write:source` scope stays. For now the owner writes on the
+   workstation and merges; that is where the work happens, not a rule against the box.
+2. **Credit is recorded at the act** *(ruled)* — content authored in the game credits at the act (as contribution-slate
+   § 4 says); code written on the workstation credits when the MCP reports the act, to the author's linked character.
+   Git is evidence. Not at release.
+3. **Frontier earns labor credit by USE** *(ruled — option c)* — credit follows players actually using it, measured by
+   attribution-slate's use counter, which makes building on your own land unfarmable. ⚠ The use counter is unbuilt, so
+   until it exists frontier content earns nothing; an installed pack is credited the same way.
 4. **Install grants claims; admission is legislative.** *Recommend:* install refuses a claim no act of admission cites
    (already owed in law-owed-code-slate).
 5. **"An operator admits a mod"** (gitlab-and-packs § 2a). There is no operator office. *Recommend:* **the executive**
    admits code, by a recorded wizard review.
-6. **Two meanings of "sandbox".** provenance-slate's is the `/home` prefix (unreleased); this ladder's is the holodeck.
-   *Recommend:* provenance's becomes **unreleased** (`/home`); *sandbox* means the holodeck only.
-7. **Three ownership models** — parcel title, pack `maintainers`, provenance Layer A's path owners. *Recommend:* title is
-   the frontier pen, `maintainers` the pack pen, and Layer A resolves to whichever holds the path — not a third model.
+6. **Two meanings of "sandbox".** *Recommend:* provenance's `/home` prefix becomes **unreleased**; *sandbox* means the
+   holodeck only.
+7. **Three ownership models** — parcel title, pack `maintainers`, provenance Layer A. *Recommend:* title is the frontier
+   pen, `maintainers` the pack pen, and Layer A resolves to whichever holds the path — not a third model.
 8. **content-packs Part 1 sends "local" changes to the locality's committee.** *Recommend:* the committee reviews only
    land the locality's government holds; a private holder's frontier is theirs.
 9. **attribution § 4e puts a state-reviewed publish gate between sandbox and live.** *Recommend:* re-home it to rung 4 —
    the measured profile is evidence for an admission, not a gate on the frontier.
-10. **Which way GitLab membership flows.** gitlab-and-discord § 3b: the game decides GitLab membership;
-    attribution's contributing plan: GitLab access granted by hand, permissions flowing from there. *Recommend:* by hand
-    in alpha; the game decides from beta.
-11. **gitlab-and-discord § 2 assumes deploy follows merge.** *Recommend:* live-detection keys on the release tag and the
-    in-game release document.
-12. **contribution § 7a makes a token content-only, but the MCP is the release pipeline's bridge.** *Recommend:* the
-    pipeline's token **publishes the release document and writes the authorship — never installs code**; code reaches
-    the box by deploying the tag.
+10. **Which way GitLab membership flows.** *Recommend:* granted by hand in alpha; the game decides from beta.
+11. **gitlab-and-discord § 2 keys "live" on the merge.** With the box following master that is now right: a merge goes
+    live by hot reload. *Recommend:* keep it, and announce the week through the weekly notes.
+12. **contribution § 7a makes a token content-only.** *Recommend:* tokens carry `write:source` only with title + the
+    wizard flag over the path — the same doors as a person (game-mcp § 3.2); code trust never comes from the token alone.
 
 ## 5. What no slate designs yet
 
@@ -111,6 +114,6 @@ Each with a recommendation; none is decided until the owner rules.
 ## 6. What the beta gate needs from this
 
 Beta (an outside author can build, through the game's permissions, with credit) needs: rung 2 with a working pen and
-its marker (§ 5.1–2), the export (§ 5.4), packs with versions (§ 5.5), credit at release (§ 4.2, § 5.8), and the
-conflicts in § 4 ruled. Admission (§ 5.6) and the code review record (§ 5.7) are needed the first time an outside pack
-claims land or ships code. The alpha needs only the register-at-release half — the owner's merges, credited.
+its marker (§ 5.1–2), the export (§ 5.4), packs with versions (§ 5.5), credit at the act through the MCP (§ 4.2,
+§ 5.8), the use counter (§ 4.3), and § 4.4–12 ruled. Admission (§ 5.6) and the code review record (§ 5.7) are needed the first time an outside pack
+claims land or ships code. The alpha needs the MCP's reporting half — the owner's work, recorded as it happens.
