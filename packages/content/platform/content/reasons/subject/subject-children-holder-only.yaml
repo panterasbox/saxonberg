@@ -1,0 +1,6 @@
+# `forum promote` under a subject whose children are its holder's only
+# (D23). § The words.
+topic: shell.error
+facts:
+  path: text
+says: "Only the holder of {{ path }} opens subjects under it."

@@ -1,0 +1,5 @@
+# `subject close` by somebody who does not hold the path. § The words.
+topic: shell.error
+facts:
+  path: text
+says: "Only the holder of {{ path }} closes it."

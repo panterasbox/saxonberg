@@ -1,0 +1,7 @@
+# A subject named by its last word when that names more than one subject the
+# actor may read (G3). § The words.
+topic: shell.error
+facts:
+  word: text
+  paths: text
+says: "{{ word }} names more than one subject: {{ paths }}. Give the path."

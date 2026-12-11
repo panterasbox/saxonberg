@@ -1,119 +1,49 @@
 /**
- * SubjectCatalogue — the Subject-layer runtime view. Covers the Wave 0
- * acceptance criteria at the catalogue level:
+ * Subjects at paths through `SubjectApi` and the `SubjectCatalogue` (the
+ * floor build, W2; D18–D23):
  *
- *   - `makeSubject` mints a managed group by default (curated); `--group`
- *     binds a ref and `--open` leaves it empty, both minting nothing.
- *   - `make` on a taken / reserved title throws.
- *   - case-insensitive title resolve.
- *   - per-subject follow / mute tunes all surfaces / silences one.
- *   - legacy per-channel subscription migrates onto the per-subject store.
- *   - `visibleSubjects`: open to everyone, ref-backed to members.
+ *   - `make`: a bare name lands in the maker's home, a path where they hold
+ *     the pen; the reply names the readers (home · public · a private
+ *     branch); refused `subject-no-pen`, `subject-exists`,
+ *     `subject-reserved`;
+ *   - `resolve` (G3): a path, or a last word among the subjects the actor
+ *     may read — one resolves, two are `subject-ambiguous`, none (or none
+ *     readable) `subject-not-found`;
+ *   - `children` and `close` are the holder's (the pen at the path), and a
+ *     close's pointer may be a word;
+ *   - the subscription store is keyed by PATH: follow toggles, mute
+ *     silences one surface without un-following.
  *
- * Mongo + GroupApi are faked in-memory.
+ * The store, the readers and the pen are the forum kit's (`forum-kit.ts`).
  */
 
-import "../../../test-bootstrap";
-import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
+import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import SubjectCatalogue from '../idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
 import { PropertiedMixin } from '../../lib/stuff/Propertied';
 import { SubjectSubscriberMixin } from '../../lib/forum/SubjectSubscriber';
-import {
-  makeStuff,
-  makeStuffAtPath,
-} from '../../lib/security/__tests__/test-setup';
-import { PersistenceManager } from '../../../backend/PersistenceManager';
+import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../../api/stuff';
-import { PlayerApi } from '../../api/player';
-import { GroupApi } from '../../api/group';
+import { SubjectApi } from '../../api/subject';
+import { ModerationApi } from '../../api/moderation';
+import { TestHarnessApi } from '../../api/test-harness';
 import type Avatar from '../../lib/character/Avatar';
+import type { Stuff } from '../../lib/stuff/Stuff';
+import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
 
-// ---- In-memory multi-collection PM ----------------------------------
+class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {}
 
-let store: Map<string, Map<string, Record<string, unknown>>>;
-let idCounter: number;
-
-function col(name: string): Map<string, Record<string, unknown>> {
-  let c = store.get(name);
-  if (!c) {
-    c = new Map();
-    store.set(name, c);
-  }
-  return c;
+/** A person whose home is `/home/<key>`. */
+function person(key: string): Avatar & Stuff {
+  return makeStuffAtPath(() => new FakeAvatar(), `/platform/agent/Avatar/${key}`) as unknown as Avatar & Stuff;
 }
 
-// ---- Propertied avatar double ---------------------------------------
-
-class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {
-  private _playerId: string;
-  constructor(playerId = 'p-anon') {
-    super();
-    this._playerId = playerId;
-  }
-  getPlayerId(): string {
-    return this._playerId;
-  }
-}
-
-function makeAvatar(playerId: string): Avatar {
-  // Stable path per playerId — group membership keys on templatePath, so two
-  // avatars with the same playerId must share `/platform/agent/Avatar/<playerId>`.
-  return makeStuffAtPath(
-    () => new FakeAvatar(playerId),
-    `/platform/agent/Avatar/${playerId}`,
-  ) as unknown as Avatar;
-}
-
-// Group membership the GroupApi mock answers from: managed ref -> playerIds.
-let groupMembers: Map<string, Set<string>>;
+let kit: ForumKit;
 
 beforeEach(() => {
   StuffApi.clearAll();
-  store = new Map();
-  idCounter = 0;
-  groupMembers = new Map();
-
-  const pm = PersistenceManager.get();
-  vi.spyOn(pm, 'isConnected').mockReturnValue(true);
-  vi.spyOn(pm, 'save').mockImplementation(
-    async (collection: string, doc: Record<string, unknown>) => {
-      const id = (doc._id as string | undefined) ?? `id-${idCounter++}`;
-      col(collection).set(id, { ...doc, _id: id });
-      return id;
-    }
-  );
-  spySaveMany(pm);
-  vi.spyOn(pm, 'find').mockImplementation(
-    async (collection: string, query: Record<string, unknown>) =>
-      [...col(collection).values()].filter((d) =>
-        Object.entries(query).every(([k, v]) => d[k] === v)
-      ) as never
-  );
-  vi.spyOn(pm, 'findById').mockImplementation(
-    async (collection: string, id: string) =>
-      (col(collection).get(id) ?? null) as never
-  );
-  vi.spyOn(pm, 'delete').mockImplementation(async (collection: string, id: string) => {
-    col(collection).delete(id);
-  });
-
-  // Treat FakeAvatar as an Avatar for identity resolution.
-  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(
-    (s: unknown): s is Avatar => s instanceof FakeAvatar
-  );
-
-  // GroupApi: managed:<groupId> membership answered from groupMembers,
-  // seeded by makeSubject's mint (owner is a member). parseRef splits on ':'.
-  vi.spyOn(GroupApi, 'parseRef').mockImplementation((ref: string) => {
-    const idx = ref.indexOf(':');
-    return { source: ref.slice(0, idx), id: ref.slice(idx + 1) };
-  });
-  vi.spyOn(GroupApi, 'isMember').mockImplementation(
-    async (playerId: string, ref: string) =>
-      groupMembers.get(ref)?.has(playerId) ?? false
-  );
+  kit = installForumKit();
+  vi.spyOn(ModerationApi, 'hostFilterRefusal').mockReturnValue(null);
 });
 
 afterEach(() => {
@@ -121,128 +51,201 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-function makeCatalogue(): SubjectCatalogue {
-  return makeStuff(() => new SubjectCatalogue());
-}
+const as = <T>(who: Stuff, fn: () => Promise<T>): Promise<T> => TestHarnessApi.actAs(who, fn);
 
-// When makeSubject mints a managed group, mirror its membership into the
-// GroupApi mock so isMember answers correctly. The group doc lives in the
-// `groups` collection; its ref is `managed:<_id>`.
-function syncGroupMembership(): void {
-  for (const [id, doc] of col('groups')) {
-    const ids = (doc.memberIds as string[]) ?? [];
-    groupMembers.set(`managed:${id}`, new Set(ids));
-  }
-}
-
-describe('SubjectCatalogue.makeSubject', () => {
-  it('mints a managed group by default (curated)', async () => {
-    const cat = makeCatalogue();
-    const owner = makeAvatar('p1');
-    const subject = await cat.makeSubject(owner, 'Gossip');
-    expect(subject.getOwner()).toBe('p1');
-    expect(subject.isOpen()).toBe(false);
-    expect(subject.getGroupRef().startsWith('managed:')).toBe(true);
-    // A backing group row was minted, owner-owned.
-    expect(col('groups').size).toBe(1);
-    expect([...cat.getBackingGroupIds()].length).toBe(1);
-  });
-
-  it('--open leaves the groupRef empty, minting nothing', async () => {
-    const cat = makeCatalogue();
-    const subject = await cat.makeSubject(makeAvatar('p1'), 'Lobby', {
-      open: true,
+describe('SubjectApi.make (D18)', () => {
+  it('a bare name lands in your home, private like your home', async () => {
+    const wren = person('wren');
+    kit.makePrivate('/home/wren', wren);
+    const answer = await as(wren, () => SubjectApi.make(wren, 'stargazers'));
+    expect(answer).toEqual({
+      ok: true,
+      reason: 'subject-made-home',
+      facts: { path: '/home/wren/stargazers' },
+      path: '/home/wren/stargazers',
     });
-    expect(subject.isOpen()).toBe(true);
-    expect(col('groups').size).toBe(0);
+    const made = await SubjectApi.subjectAt('/home/wren/stargazers');
+    expect(made?.getTitle()).toBe('stargazers');
+    expect(made?.getSurfaces()).toEqual([]);
   });
 
-  it('--group binds an existing ref, minting nothing', async () => {
-    const cat = makeCatalogue();
-    const subject = await cat.makeSubject(makeAvatar('p1'), 'Guildhall', {
-      groupRef: 'guild:knights',
+  it('a path where you hold the pen: public outside a home, or private like its branch', async () => {
+    const wren = person('wren');
+    kit.hold('/world/guild', wren);
+    expect(await as(wren, () => SubjectApi.make(wren, '/world/guild/hall'))).toMatchObject({
+      ok: true,
+      reason: 'subject-made-public',
+      path: '/world/guild/hall',
     });
-    expect(subject.getGroupRef()).toBe('guild:knights');
-    expect(col('groups').size).toBe(0);
-    // Not chat-owned (non-managed) — no backing-group bookkeeping.
-    expect([...cat.getBackingGroupIds()].length).toBe(0);
-  });
-
-  it('throws on a taken title (case-insensitive)', async () => {
-    const cat = makeCatalogue();
-    await cat.makeSubject(makeAvatar('p1'), 'Gossip', { open: true });
-    await expect(
-      cat.makeSubject(makeAvatar('p2'), 'gossip', { open: true })
-    ).rejects.toThrow(/already exists/);
-  });
-
-  it('throws on a reserved title', async () => {
-    const cat = makeCatalogue();
-    await expect(
-      cat.makeSubject(makeAvatar('p1'), 'list', { open: true })
-    ).rejects.toThrow(/Reserved/);
-  });
-
-  it('resolves by title case-insensitively', async () => {
-    const cat = makeCatalogue();
-    const made = await cat.makeSubject(makeAvatar('p1'), 'Gossip', {
-      open: true,
+    kit.makePrivate('/world/guild/back', wren);
+    expect(await as(wren, () => SubjectApi.make(wren, '/world/guild/back/room'))).toMatchObject({
+      ok: true,
+      reason: 'subject-made-private',
     });
-    const found = await cat.resolveByTitle('GOSSIP');
-    expect(found?._id).toBe(made._id);
+  });
+
+  it('refuses no pen, a subject already there, and a reserved word', async () => {
+    const wren = person('wren');
+    const ash = person('ash');
+    kit.hold('/world/guild', wren);
+    expect(await as(ash, () => SubjectApi.make(ash, '/world/guild/hall'))).toEqual({
+      ok: false,
+      reason: 'subject-no-pen',
+      facts: { path: '/world/guild/hall' },
+    });
+    kit.subject('/home/ash/gossip', []);
+    expect(await as(ash, () => SubjectApi.make(ash, 'gossip'))).toEqual({
+      ok: false,
+      reason: 'subject-exists',
+      facts: { path: '/home/ash/gossip' },
+    });
+    expect(await as(ash, () => SubjectApi.make(ash, 'close'))).toEqual({
+      ok: false,
+      reason: 'subject-reserved',
+      facts: { word: 'close' },
+    });
   });
 });
 
-describe('SubjectCatalogue subscriptions', () => {
-  it('follow toggles, mute silences one surface without un-following', async () => {
-    const cat = makeCatalogue();
-    const subject = await cat.makeSubject(makeAvatar('p1'), 'Gossip', {
-      open: true,
+describe('SubjectApi.resolve (G3)', () => {
+  it('a path, or a last word that names one subject you may read', async () => {
+    const wren = person('wren');
+    kit.subject('/compact/legislature/floor/standing-act', ['open-forum']);
+    const byPath = await as(wren, () => SubjectApi.resolve(wren, '/compact/legislature/floor/standing-act'));
+    expect(byPath.ok && byPath.subject.getPath()).toBe('/compact/legislature/floor/standing-act');
+    const byLeaf = await as(wren, () => SubjectApi.resolve(wren, 'Standing-Act'));
+    expect(byLeaf.ok && byLeaf.subject.getPath()).toBe('/compact/legislature/floor/standing-act');
+  });
+
+  it('two readable subjects of one word are ambiguous; an unreadable one does not count', async () => {
+    const wren = person('wren');
+    const ash = person('ash');
+    kit.subject('/world/a/gossip', []);
+    kit.subject('/world/b/gossip', []);
+    kit.subject('/home/ash/gossip', []);
+    kit.makePrivate('/home/ash', ash);
+    expect(await as(wren, () => SubjectApi.resolve(wren, 'gossip'))).toEqual({
+      ok: false,
+      reason: 'subject-ambiguous',
+      facts: { word: 'gossip', paths: '/world/a/gossip, /world/b/gossip' },
     });
-    const av = makeAvatar('p2');
-    const sid = subject._id!;
+    // ash reads all three.
+    const forAsh = await as(ash, () => SubjectApi.resolve(ash, 'gossip'));
+    expect(forAsh.ok).toBe(false);
+    expect(!forAsh.ok && forAsh.facts.paths).toBe('/home/ash/gossip, /world/a/gossip, /world/b/gossip');
+  });
+
+  it('names nothing it cannot read, by path or by word', async () => {
+    const wren = person('wren');
+    const ash = person('ash');
+    kit.subject('/home/ash/diary', []);
+    kit.makePrivate('/home/ash', ash);
+    expect(await as(wren, () => SubjectApi.resolve(wren, '/home/ash/diary'))).toEqual({
+      ok: false,
+      reason: 'subject-not-found',
+      facts: { word: '/home/ash/diary' },
+    });
+    expect(await as(wren, () => SubjectApi.resolve(wren, 'diary'))).toEqual({
+      ok: false,
+      reason: 'subject-not-found',
+      facts: { word: 'diary' },
+    });
+    expect((await as(wren, () => SubjectApi.readableBy(wren))).map((s) => s.getPath())).toEqual([]);
+    expect((await as(ash, () => SubjectApi.readableBy(ash))).map((s) => s.getPath())).toEqual(['/home/ash/diary']);
+  });
+});
+
+describe('the holder’s acts: children and close (D23)', () => {
+  it('children: anyone or holder, its holder only, and a word that is neither is refused', async () => {
+    const wren = person('wren');
+    const ash = person('ash');
+    kit.hold('/world/guild', wren);
+    kit.subject('/world/guild/hall', []);
+    expect(await as(wren, () => SubjectApi.setChildren(wren, 'hall', 'holder'))).toMatchObject({
+      ok: true,
+      reason: 'subject-children-holder',
+    });
+    expect((await SubjectApi.subjectAt('/world/guild/hall'))?.getChildren()).toBe('holder');
+    expect(await as(wren, () => SubjectApi.setChildren(wren, 'hall', 'anyone'))).toMatchObject({
+      ok: true,
+      reason: 'subject-children-anyone',
+    });
+    expect(await as(ash, () => SubjectApi.setChildren(ash, 'hall', 'holder'))).toEqual({
+      ok: false,
+      reason: 'subject-children-not-holder',
+      facts: { path: '/world/guild/hall' },
+    });
+    expect(await as(wren, () => SubjectApi.setChildren(wren, 'hall', 'everyone'))).toEqual({
+      ok: false,
+      reason: 'subject-children-say',
+      facts: {},
+    });
+  });
+
+  it('close: its holder only, with a pointer named by a word, and only once', async () => {
+    const wren = person('wren');
+    const ash = person('ash');
+    kit.hold('/world/guild', wren);
+    kit.subject('/world/guild/hall', ['open-chat']);
+    kit.subject('/world/guild/annex', []);
+    expect(await as(ash, () => SubjectApi.close(ash, 'hall', null))).toEqual({
+      ok: false,
+      reason: 'subject-close-not-holder',
+      facts: { path: '/world/guild/hall' },
+    });
+    expect(await as(wren, () => SubjectApi.close(wren, 'hall', 'annex'))).toEqual({
+      ok: true,
+      reason: 'subject-closed-to',
+      facts: { path: '/world/guild/hall', pointer: '/world/guild/annex' },
+      path: '/world/guild/hall',
+    });
+    expect((await SubjectApi.subjectAt('/world/guild/hall'))?.continuesAt()).toBe('/world/guild/annex');
+    expect(await as(wren, () => SubjectApi.close(wren, 'hall', null))).toEqual({
+      ok: false,
+      reason: 'subject-already-closed',
+      facts: { path: '/world/guild/hall' },
+    });
+    expect(await as(wren, () => SubjectApi.close(wren, 'annex', null))).toMatchObject({
+      ok: true,
+      reason: 'subject-closed',
+    });
+  });
+
+  it('a closed subject still resolves — read-only, not gone', async () => {
+    const wren = person('wren');
+    kit.subject('/platform/old', ['open-forum'], { closed: {} });
+    const named = await as(wren, () => SubjectApi.resolve(wren, 'old'));
+    expect(named.ok && named.subject.isClosed()).toBe(true);
+  });
+});
+
+describe('SubjectCatalogue subscriptions (keyed by path)', () => {
+  it('follow toggles, mute silences one surface without un-following', async () => {
+    const cat = kit.catalogue;
+    const av = person('p2');
+    const path = '/world/gossip';
 
     // Default: followed, nothing muted.
-    expect(cat.getSubscription(av, sid)).toEqual({
-      followed: true,
-      mutedSurfaces: [],
-    });
+    expect(cat.getSubscription(av, path)).toEqual({ followed: true, mutedSurfaces: [] });
 
-    cat.follow(av, sid, false);
-    expect(cat.getSubscription(av, sid).followed).toBe(false);
+    cat.follow(av, path, false);
+    expect(cat.getSubscription(av, path).followed).toBe(false);
+    expect(av.getSubjectSubscription(path)).toBeDefined();
 
-    cat.follow(av, sid, true);
-    cat.mute(av, sid, 'open-chat', true);
-    const sub = cat.getSubscription(av, sid);
+    cat.follow(av, path, true);
+    cat.mute(av, path, 'open-chat', true);
+    const sub = cat.getSubscription(av, path);
     expect(sub.followed).toBe(true);
     expect(sub.mutedSurfaces).toEqual(['open-chat']);
 
-    cat.mute(av, sid, 'open-chat', false);
-    expect(cat.getSubscription(av, sid).mutedSurfaces).toEqual([]);
+    cat.mute(av, path, 'open-chat', false);
+    expect(cat.getSubscription(av, path).mutedSurfaces).toEqual([]);
   });
 
-});
-
-describe('SubjectCatalogue.visibleSubjects', () => {
-  it('shows open subjects to everyone, ref-backed only to members', async () => {
-    const cat = makeCatalogue();
-    await cat.makeSubject(makeAvatar('p1'), 'Lobby', { open: true });
-    await cat.makeSubject(makeAvatar('p1'), 'Guild');
-    syncGroupMembership(); // owner p1 is in the Guild group
-
-    const insider = makeAvatar('p1');
-    const outsider = makeAvatar('p2');
-
-    const insiderTitles = (await cat.visibleSubjects(insider)).map((s) =>
-      s.getTitle()
-    );
-    expect(insiderTitles).toContain('Lobby');
-    expect(insiderTitles).toContain('Guild');
-
-    const outsiderTitles = (await cat.visibleSubjects(outsider)).map((s) =>
-      s.getTitle()
-    );
-    expect(outsiderTitles).toContain('Lobby');
-    expect(outsiderTitles).not.toContain('Guild');
+  it('reserves every subcommand word of subject, forum and chat', () => {
+    const words = kit.catalogue.reservedNames();
+    for (const w of ['make', 'children', 'close', 'list', 'on', 'post', 'promote', 'history', 'anonymity']) {
+      expect(words.has(w)).toBe(true);
+    }
   });
 });

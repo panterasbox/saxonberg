@@ -297,6 +297,31 @@ export class AccessApi {
   }
 
   /**
+   * ⭐ **May `person` read `path`?** — the one read rule, asked for somebody
+   * who is not acting (floor D22: a subject's audience is its readers, asked
+   * per person, so a chat line reaches exactly who may read the subject).
+   * Who may read a path is not secret, so the answer is anyone's to ask.
+   */
+  public static async mayReadAs(person: Stuff, path: string): Promise<boolean> {
+    return ExecutionContextApi.runRoot(AccessApi, 'access.query', () => logic().mayRead(path), {
+      acting: { actor: person },
+      circleScope: OMNI_SCOPE,
+    });
+  }
+
+  /**
+   * ⭐ **Set the readers of a subject the code has just made** (floor S20,
+   * P24) — the same change {@link setReaders} makes, by the code that made
+   * the subject rather than its holder: a party's chat (private, its party
+   * allowed), a committee's channel. Gated to the subject logic, which calls
+   * it only for the path it has just written. A path that is not one throws.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'))
+  public static async setReadersFor(path: string, change: ReadersChange): Promise<void> {
+    return asAuthorityQuery(() => logic().setReadersFor(path, change));
+  }
+
+  /**
    * Path-targeted title check: may `subject` perform `action` at `path`
    * in a path-addressed tree? Resolves the covering title through
    * `ParcelApi.ownerOf` (rung 1 a parcel, rung 2 the self-home, rung 3

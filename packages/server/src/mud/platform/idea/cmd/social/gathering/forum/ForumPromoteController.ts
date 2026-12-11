@@ -1,9 +1,11 @@
 /**
- * ForumPromoteController — `forum promote <board> <thread> <name>` — mint a thread-subject (light its chat with `chat on`) (over {@link ForumControllerBase}).
+ * ForumPromoteController — `forum promote <board> <thread> <name>` — fork a
+ * thread into the child subject `<subject>/<name>` (the floor build, D23)
+ * (over {@link ForumControllerBase}). Who may is the parent's `children`
+ * setting, asked in the subject logic.
  */
 
 import type { CommandContext } from '../../../../../../api/command';
-import { Mml } from '../../../../../../api/mml';
 import { ForumsApi } from '../../../../../../api/forums';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import type { SubjectSubscriber } from '../../../../../../lib/forum/SubjectSubscriber';
@@ -21,21 +23,18 @@ export default class ForumPromoteController extends ForumControllerBase {
     if (!handle || !threadId || !name) {
       return this.fail(context, 'board, thread and name required', 'arg-required');
     }
-    const view = await ForumsApi.resolveBoardByHandle(handle);
-    if (!view) return this.fail(context, `No board '${handle}'.`, 'no-such-board');
-    if (!this.ownsSubject(actor, view.subject)) {
-      return this.fail(context, 'Only the board owner may promote a thread.', 'not-owner');
-    }
+    const named = await ForumsApi.resolveBoard(actor, handle);
+    if (!named.ok) return this.refuse(context, named);
     const thread = await ForumsApi.getEntry(threadId);
-    if (!thread) return this.fail(context, `No thread '${threadId}'.`, 'no-such-thread');
+    if (!thread || thread.getSubject() !== named.board.subject.getPath()) {
+      return this.fail(context, `No thread '${threadId}'.`, 'no-such-thread');
+    }
     try {
-      const subject = await actor.promoteThread(thread, name);
-      this.send(
-        context,
-        Mml.compose`\nPromoted thread to '${subject.getTitle()}'. Light its chat with \`chat on ${subject.getTitle()}\`.\n`,
-      );
+      const answer = await actor.promoteThread(thread, name);
+      if (!answer.ok) return this.refuse(context, answer);
+      return this.sayRows(context, [{ reason: answer.reason, facts: answer.facts }]);
     } catch (err) {
-      return this.fail(context, (err as Error).message, 'promote-failed');
+      return this.failFrom(context, err, 'promote-failed');
     }
   }
 }

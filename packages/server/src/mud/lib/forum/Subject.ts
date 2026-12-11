@@ -1,44 +1,24 @@
 /**
- * Subject — the linking spine between a surface and its audience.
+ * Subject — a place to talk, kept at a path like any paper (the floor
+ * build, D18).
  *
- * A persisted `Document` (the row IS the subject) in
- * `Collections.ForumSubjects`. The Subject lifts the identity + audience
- * that chat formerly split across `Channel.owner` + `Channel.groupRef` +
- * name into one record, so a single subject can light up *à la carte*
- * across the four surfaces (chat + forum, each in two flavors) while all
- * of them inherit one `groupRef` audience binding.
+ * ⭐ A subject is a document of kind `subject` in the document tree. Its
+ * identity is its PATH; its holder is whoever holds that path (title — the
+ * pen); who reads it is the path's readers (`AccessApi.mayRead`), as for any
+ * document. Its posts are its record (`forum_entries`, keyed by the path).
+ * This class is the document's data read into a value — what the subject IS,
+ * nothing more: no statics, no store, no audience of its own. The
+ * `SubjectCatalogue` serves it per path, and `SubjectApi` is every door.
  *
- * Three audience bindings, mirroring chat's three channel kinds:
- *   - **curated** — a managed Group minted alongside the subject;
- *     `groupRef = 'managed:<groupId>'`. The `Subject.owner` gates
- *     mutations; the managed group carries owner/admin/member roles.
- *   - **bound** — an existing `guild:` / `mql:` / `contacts:` ref; the
- *     subject mints nothing, it just consumes the membership.
- *   - **open** — `groupRef` empty; audience is every player (chat tuned-in
- *     subscribers; forum: everyone can read).
- *
- * **Grain.** A subject manifests at one of two grains: a board-grain
- * **venue** (a standing Board / board-wide Channel, addressed by a
- * flat-global `title` handle) or a thread-grain **topic** (a promoted
- * Thread on a parent board, addressed by a board-scoped
- * `parentSubject/boardScopedName` handle). Cycle 1 exercises both.
- *
- * **Methods-only contract** — other Stuff reads/writes through the
- * accessor methods below, never the public fields (the applier carve-out
- * aside). Persistent fields are public so the persistence layer can
- * reflect into them.
+ * It replaces the `forum_subjects` record, the `Board` record and the
+ * `Channel` record (D21): a board was one per (subject, organizer) holding a
+ * name and a description, a channel row a name, a procedure and an
+ * anonymity — all a subject's own facts, now its `surfaces`.
  */
 
-import { Document } from '../persistence/Document';
-import { Collections } from '../persistence/Collections';
-import type { GroupRef } from '../social/GroupProvider';
-import type { FieldMeta } from '../mixin';
-
 /**
- * The four forum/chat surfaces a subject can light up. A subject lights
- * up any non-empty subset, at most one of each. Cycle 1 implements
- * `popularity-forum` + `free-chat`; the other two are reserved surface
- * types (taxonomy ships now, behavior later).
+ * The four forum/chat surfaces a subject can light, at most one of each.
+ * `ordered-chat` is reserved (the taxonomy ships, the behavior later).
  */
 export type SubjectSurface =
   | 'open-forum'
@@ -46,119 +26,171 @@ export type SubjectSurface =
   | 'open-chat'
   | 'ordered-chat';
 
-/** One lit surface: which kind, and the backing Document's id. */
-export interface SubjectManifestation {
-  surface: SubjectSurface;
-  /** `_id` of the backing `Board` (forum surfaces) or `Channel` (chat). */
-  ref: string;
+/** Every surface, in vocabulary order — deliberation, chatter, live rooms. */
+export const SUBJECT_SURFACES: readonly SubjectSurface[] = [
+  'ordered-forum',
+  'open-forum',
+  'open-chat',
+  'ordered-chat',
+];
+
+/** A forum surface's organizer: an open (vote-ranked) board or an ordered (claim-graph) one. */
+export type BoardOrganizer = 'open' | 'ordered';
+
+/** The surface each organizer reads. */
+export const ORGANIZER_SURFACE: Readonly<Record<BoardOrganizer, SubjectSurface>> = {
+  open: 'open-forum',
+  ordered: 'ordered-forum',
+};
+
+/** The chat procedure a chat surface runs: open, or rules of order (reserved). */
+export type ChannelProcedure = 'open' | 'ordered';
+
+/**
+ * ⭐⭐ **Whether a subject's chat lets somebody speak without being named.**
+ * A declared stance about a message, never a disguise (a channel is not
+ * looking at you): `permitted` is the default every chat had before the
+ * field existed.
+ */
+export type ChannelAnonymity = 'permitted' | 'forbidden';
+
+/** Who may open child subjects under a subject — absent means anyone who can read it. */
+export type SubjectChildren = 'anyone' | 'holder';
+
+/** One lit surface's own settings (only the open chat has any today). */
+export interface SubjectSurfaceSettings {
+  anonymity?: ChannelAnonymity;
 }
 
-export type SubjectLifecycle = 'standing' | 'ephemeral';
-export type SubjectState = 'active' | 'archived';
-export type SubjectGrain = 'venue' | 'topic';
+/** A subject document's data, as stored. */
+export interface SubjectData extends Record<string, unknown> {
+  title: string;
+  description?: string;
+  surfaces: Partial<Record<SubjectSurface, SubjectSurfaceSettings>>;
+  children?: 'holder';
+  closed?: { continuesAt?: string };
+  wipedWithAccounts?: true;
+}
 
-export default class Subject extends Document {
-  static collectionName = Collections.ForumSubjects;
-  static fieldMeta: FieldMeta = {
-    title: { persistent: true },
-    owner: { persistent: true },
-    groupRef: { persistent: true },
-    lifecycleClass: { persistent: true },
-    state: { persistent: true },
-    manifestations: { persistent: true },
-    grain: { persistent: true },
-    parentSubject: { persistent: true },
-    boardScopedName: { persistent: true },
-  };
+/**
+ * ⭐ Why a board refused a contribution — thrown as a `Refusal` with these
+ * codes, each a platform reason row (controller-liquidity D9).
+ */
+export type BoardRefusalReason = 'board-unowned' | 'not-board-member' | 'not-entry-author';
 
-  /** Addressing handle. Flat-global + unique for venues; board-scoped for topics. */
-  title = '';
+export default class Subject {
+  readonly #path: string;
+  readonly #data: SubjectData;
 
-  /** Player reference of the creator — the mutation gate (lifted from `Channel.owner`). */
-  owner = '';
+  constructor(path: string, data: SubjectData) {
+    this.#path = path;
+    this.#data = data;
+  }
 
-  /**
-   * Audience binding (lifted from `Channel.groupRef`). Empty = open.
-   * `'managed:<id>'` for the curated case, or any `GroupProvider` ref.
-   */
-  groupRef: GroupRef = '';
+  /** The subject's path — its identity. */
+  getPath(): string {
+    return this.#path;
+  }
 
-  /** Cycle 1 is always `'standing'`; the ephemeral lifecycle is deferred. */
-  lifecycleClass: SubjectLifecycle = 'standing';
+  /** The last word of the path — how a subject is named when that is unambiguous. */
+  getLeaf(): string {
+    return this.#path.slice(this.#path.lastIndexOf('/') + 1);
+  }
 
-  /** `'active'` until the deferred archive cascade flips it. */
-  state: SubjectState = 'active';
-
-  /** The lit surfaces — 1..4, at most one of each kind. */
-  manifestations: SubjectManifestation[] = [];
-
-  /** Board-grain venue vs thread-grain promoted topic. */
-  grain: SubjectGrain = 'venue';
-
-  /** For `grain: 'topic'` — the `_id` of the parent (board) subject. Null for venues. */
-  parentSubject: string | null = null;
-
-  /** For `grain: 'topic'` — the board-scoped handle segment. Null for venues. */
-  boardScopedName: string | null = null;
-
-  // --- Methods-only contract ----------------------------------------
+  /** The folder the subject sits in. */
+  getParentPath(): string {
+    const at = this.#path.lastIndexOf('/');
+    return at > 0 ? this.#path.slice(0, at) : '/';
+  }
 
   getTitle(): string {
-    return this.title;
+    return this.#data.title;
   }
 
-  setTitle(title: string): void {
-    this.title = title;
+  getDescription(): string {
+    return this.#data.description ?? '';
   }
 
-  getOwner(): string {
-    return this.owner;
+  /** The lit surfaces, in vocabulary order. */
+  getSurfaces(): SubjectSurface[] {
+    return SUBJECT_SURFACES.filter((s) => this.#data.surfaces[s] !== undefined);
   }
 
-  getGroupRef(): GroupRef {
-    return this.groupRef;
+  hasSurface(surface: SubjectSurface): boolean {
+    return this.#data.surfaces[surface] !== undefined;
   }
 
-  /** True when this subject binds no group — open to every player. */
-  isOpen(): boolean {
-    return this.groupRef === '';
+  /** The forum surface a board reads: open when lit, else ordered, else null. */
+  boardOrganizer(prefer?: BoardOrganizer): BoardOrganizer | null {
+    if (prefer !== undefined) return this.hasSurface(ORGANIZER_SURFACE[prefer]) ? prefer : null;
+    if (this.hasSurface('open-forum')) return 'open';
+    if (this.hasSurface('ordered-forum')) return 'ordered';
+    return null;
   }
 
-  getGrain(): SubjectGrain {
-    return this.grain;
+  /** Is a chat lit on this subject? */
+  hasChat(): boolean {
+    return this.hasSurface('open-chat') || this.hasSurface('ordered-chat');
   }
 
-  getParentSubject(): string | null {
-    return this.parentSubject;
+  /** The chat's procedure: open when the open chat is lit. */
+  chatProcedure(): ChannelProcedure {
+    return this.hasSurface('open-chat') ? 'open' : 'ordered';
   }
 
-  getBoardScopedName(): string | null {
-    return this.boardScopedName;
+  /** Whether the chat lets a poster withhold their name. */
+  permitsAnonymity(): boolean {
+    return this.#data.surfaces['open-chat']?.anonymity !== 'forbidden';
   }
 
-  getManifestations(): readonly SubjectManifestation[] {
-    return this.manifestations;
+  getAnonymity(): ChannelAnonymity {
+    return this.permitsAnonymity() ? 'permitted' : 'forbidden';
   }
 
-  hasManifestation(surface: SubjectSurface): boolean {
-    return this.manifestations.some((m) => m.surface === surface);
+  /** Who may open subjects under this one. */
+  getChildren(): SubjectChildren {
+    return this.#data.children === 'holder' ? 'holder' : 'anyone';
   }
 
-  /** The backing-doc ref for a lit surface, or null when unlit. */
-  manifestationRef(surface: SubjectSurface): string | null {
-    return this.manifestations.find((m) => m.surface === surface)?.ref ?? null;
+  isClosed(): boolean {
+    return this.#data.closed !== undefined;
   }
 
-  /**
-   * Light up a surface (idempotent on `surface` — at most one of each).
-   * Caller is responsible for persisting via `save()`.
-   */
-  addManifestation(surface: SubjectSurface, ref: string): void {
-    const existing = this.manifestations.find((m) => m.surface === surface);
-    if (existing) {
-      existing.ref = ref;
-      return;
-    }
-    this.manifestations.push({ surface, ref });
+  /** Where a closed subject's conversation continues, or null. */
+  continuesAt(): string | null {
+    return this.#data.closed?.continuesAt ?? null;
+  }
+
+  /** Is this subject wiped with the accounts each night (a bill's)? */
+  isWipedWithAccounts(): boolean {
+    return this.#data.wipedWithAccounts === true;
+  }
+
+  /** The document data to write — a copy, so a change is a new subject. */
+  toData(): SubjectData {
+    return JSON.parse(JSON.stringify(this.#data)) as SubjectData;
+  }
+
+  /** This subject with a surface lit (its settings kept when already lit). */
+  withSurface(surface: SubjectSurface, settings: SubjectSurfaceSettings = {}): Subject {
+    const data = this.toData();
+    data.surfaces[surface] = { ...(data.surfaces[surface] ?? {}), ...settings };
+    return new Subject(this.#path, data);
+  }
+
+  /** This subject with who may open children under it set. */
+  withChildren(who: SubjectChildren): Subject {
+    const data = this.toData();
+    if (who === 'holder') data.children = 'holder';
+    else delete data.children;
+    return new Subject(this.#path, data);
+  }
+
+  /** This subject closed, pointing where it continues. */
+  withClosed(continuesAt: string | null): Subject {
+    const data = this.toData();
+    data.closed = continuesAt ? { continuesAt } : {};
+    return new Subject(this.#path, data);
   }
 }
+

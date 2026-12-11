@@ -1,0 +1,5 @@
+# `chat promote` (D23): a group DM became a subject in the promoter's home.
+# § The words.
+facts:
+  path: text
+says: "Made {{ path }} with its chat on. It is private, like your home; the conversation's members can read it."

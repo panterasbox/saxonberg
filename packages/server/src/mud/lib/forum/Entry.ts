@@ -1,6 +1,10 @@
 /**
- * Entry — a node in a Board's reply tree: a Thread (root) or a Post
+ * Entry — a node in a board's reply tree: a Thread (root) or a Post
  * (child). A plain `Document` in `Collections.ForumEntries`.
+ *
+ * ⭐ A board is a subject's forum surface (the floor build, D21): an entry
+ * is keyed `{ subject: <the subject's path>, organizer }` — the posts are
+ * the subject's record, kept with its path and read by its readers.
  *
  * **Board → Thread → Post.** A **Thread** is a root `Entry` (`parent:
  * null`) — a submission carrying a `title` + `body`. A **Post** is a
@@ -18,8 +22,8 @@
  * `forum_votes` store) drives the popularity sorts and updates live via
  * the forum subscription.
  *
- * A promoted Thread carries its own thread-`subject` (a board-scoped
- * thread-subject with its own chat). Plain threads leave it null.
+ * A promoted Thread carries `promotedTo` — the path of the child subject
+ * it was forked into (D23). Plain threads leave it null.
  *
  * `createdAt` is the `Document` base stamp; `editedAt` is null until an
  * edit lands.
@@ -28,6 +32,7 @@
 import { Document } from '../persistence/Document';
 import { Collections } from '../persistence/Collections';
 import type { FieldMeta } from '../mixin';
+import type { BoardOrganizer } from './Subject';
 
 export type EntryRelation =
   | 'reply'
@@ -39,21 +44,25 @@ export type EntryState = 'active' | 'locked';
 export default class Entry extends Document {
   static collectionName = Collections.ForumEntries;
   static fieldMeta: FieldMeta = {
-    board: { persistent: true },
+    subject: { persistent: true },
+    organizer: { persistent: true },
     parent: { persistent: true },
     relation: { persistent: true },
     author: { persistent: true },
     title: { persistent: true },
     body: { persistent: true },
     editedAt: { persistent: true },
-    subject: { persistent: true },
+    promotedTo: { persistent: true },
     state: { persistent: true },
     up: { persistent: true },
     down: { persistent: true },
   };
 
-  /** The `_id` of the owning {@link Board}. */
-  board = '';
+  /** The path of the subject whose board this entry is on. */
+  subject = '';
+
+  /** Which of the subject's boards: its open forum or its ordered one. */
+  organizer: BoardOrganizer = 'open';
 
   /** Parent entry `_id`, or null for a root Thread. */
   parent: string | null = null;
@@ -83,8 +92,8 @@ export default class Entry extends Document {
   /** Last-edit timestamp, or null. */
   editedAt: Date | null = null;
 
-  /** Promoted thread's thread-subject `_id`, or null. */
-  subject: string | null = null;
+  /** The path of the child subject this thread was promoted to, or null. */
+  promotedTo: string | null = null;
 
   /** `'active'` or `'locked'` (no further replies). */
   state: EntryState = 'active';
@@ -95,8 +104,13 @@ export default class Entry extends Document {
   /** Denormalized downvote count (Wave 2). */
   down = 0;
 
-  getBoard(): string {
-    return this.board;
+  /** The path of the subject this entry is posted on. */
+  getSubject(): string {
+    return this.subject;
+  }
+
+  getOrganizer(): BoardOrganizer {
+    return this.organizer;
   }
 
   getParent(): string | null {
@@ -134,8 +148,8 @@ export default class Entry extends Document {
     return this.state;
   }
 
-  getSubject(): string | null {
-    return this.subject;
+  getPromotedTo(): string | null {
+    return this.promotedTo;
   }
 
   /** Net popularity score (`up − down`). */

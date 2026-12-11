@@ -186,19 +186,32 @@ describe('recall', () => {
     expect(body).toContain('wiki read main:oak');
   });
 
-  it('reaches the forums', async () => {
+  it('reaches the forums — only the subjects the asker may read (floor D22)', async () => {
     db.seed(Collections.ForumEntries, [
       {
-        board: 'b1',
+        _id: 'e1',
+        subject: '/platform/help',
+        organizer: 'open',
         parent: null,
         title: 'On the tithe',
         body: 'The tithe is set too high this season.',
+      },
+      {
+        _id: 'e2',
+        subject: '/home/p9/diary',
+        organizer: 'open',
+        parent: null,
+        title: 'My tithe secret',
+        body: 'Nobody reads this tithe but me.',
       },
     ]);
 
     const { body } = await run({ terms: 'tithe', scope: 'forums' });
     expect(body).toContain('On the tithe');
-    expect(body).toContain('forum thread');
+    // Every clickable previews exactly what it sends: the subject by its path.
+    expect(body).toContain('forum read /platform/help e1');
+    // A post is its subject's record, read by its readers: another's home is not.
+    expect(body).not.toContain('My tithe secret');
   });
 
   it('never reaches another player’s frames', async () => {

@@ -370,16 +370,13 @@ The verb surface is **for managed groups only**. There is no
 channel-creating subcommand. The other sources are consumed
 through their own paths: MQL queries are typed at call sites,
 contacts are managed through `contacts add` / `contacts remove`,
-channels through `chat make` / `chat promote`. `group list` lists
-the caller's managed Groups; the other sources are introspected
-through their owning subsystem's verbs.
+channels are a subject's chat (`subject make`, `chat on`, `chat
+promote`). `group list` lists the caller's managed Groups; the other
+sources are introspected through their owning subsystem's verbs.
 
-`chat make` mints a backing managed Group for each player-created
-channel — the chat substrate is the **owner** of those Groups,
-and the user-facing `group list` view filters them out by
-consulting `ChatApi.getBackingGroupIds()`. The Group model itself
-knows nothing about chat; ownership of "which groups did chat
-spawn?" lives on the consumer side, not on the substrate.
+A subject mints no group (the floor build, 2026-12): who reads it is its
+path's readers, which may *allow* any group reference — so `group list`
+has nothing to hide.
 
 ## Future directions
 

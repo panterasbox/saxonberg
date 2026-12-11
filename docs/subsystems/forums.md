@@ -36,35 +36,78 @@ the cooperative slate's *Deliberation* section is its governance framing.
 > Reddit fails both tests the Twitch relay passed: no diegetic fit, no
 > adjacent use-case pull (graduated from the delivery slate, 2026-09).
 
-## The Subject layer — the linking spine
+## The Subject layer — subjects at paths (the floor build, 2026-12)
 
-A `Subject` (`lib/forum/Subject.ts`, Document, `forum_subjects`) sits
-*between* a surface and its `GroupRef` audience. It lifts the identity +
-audience that chat formerly split across `Channel.owner` +
-`Channel.groupRef` + name into **one** record, so a single subject can
-light up *à la carte* across surfaces, all inheriting one `groupRef`.
+⭐ *A subject is a place to talk, kept at a path like any paper; whoever
+holds the path keeps the subject; posts are its record.*
 
-Fields (persistent, public for the Hydrator):
+A subject is a **document of kind `subject`** in the document tree
+([document-store.md](./document-store.md)), at a path under its holder's
+extent — never a fourth tree, and never its own collection. Its identity is
+its PATH. Everything a subject used to carry on three records
+(`forum_subjects`, `forum_boards`, `channels`, all dropped) is one document:
 
-- `title` — the addressing handle: flat-global + unique for venues,
-  board-scoped (`board/thread`) for promoted topics.
-- `owner` — the creator's playerId; the **mutation gate** (lifted from
-  `Channel.owner`).
-- `groupRef` — the audience binding (lifted from `Channel.groupRef`),
-  with three shapes mirroring chat's three channel kinds:
-  - **curated** — a managed Group minted alongside the subject;
-    `groupRef = 'managed:<id>'`. The managed group carries
-    owner/admin/member roles.
-  - **bound** — an existing `guild:`/`mql:`/`contacts:` ref; the subject
-    mints nothing, it just consumes the membership.
-  - **open** — `groupRef` empty; audience is every player.
-- `lifecycleClass: 'standing' | 'ephemeral'` — cycle 1 always
-  `'standing'` (the ephemeral bill lifecycle is deferred).
-- `state: 'active' | 'archived'` — `'active'` until the deferred archive
-  cascade flips it.
-- `manifestations: { surface, ref }[]` — the lit surfaces.
-- `grain: 'venue' | 'topic'` + `parentSubject` + `boardScopedName` — the
-  grain polymorphism (below).
+| on the document | means |
+|---|---|
+| the path | identity, and how every command names it |
+| the path's title holder | who keeps it — the pen ([access.md](./access.md)) |
+| the path's readers | who reads it, posts on it, hears its chat (`title readers`) |
+| `title` | what it is called (a made subject: its last word) |
+| `description` | optional prose |
+| `surfaces` | what is lit: `open-forum`, `ordered-forum`, `open-chat` (with `anonymity`), `ordered-chat` |
+| `children: holder` | only the holder opens children under it; absent, anyone who can read it |
+| `closed: { continuesAt? }` | read-only, pointing where it continues (the merge, for now) |
+| `wipedWithAccounts` | the nightly reset takes it with the accounts (a bill's subject) |
+
+Declared at `content/kinds/subject.yaml` (`titled`, `keyworded`, `tree: {
+parent: folder }`, `catalogued` per path by `SubjectCatalogue`). Read into
+the value class `lib/forum/Subject.ts` — what the subject IS, no store.
+
+**Where subjects live** (G1–G2): the floor `/compact/legislature/floor`,
+each law's subject under it (`…/floor/standing-act`), a bill under the law
+it amends (W4), the Capital House's room `/compact/legislature/capital`
+(W6), Help `/platform/help`, a subject you make `/home/<you>/<name>` (a
+bare name) or any path you hold the pen at, a committee's channel
+`/compact/committees/<name>`, a party's chat `/home/<leader>/party` (read
+by the party, closed at disband, left where it was made — N4).
+
+### The rules, each asked in `SubjectLogic`
+
+- **Making one is the pen.** `subject make <name | path>` is a plain
+  `DocumentApi.save` in the maker's frame — the store's title gate *is*
+  "anyone with the pen there". A home is private by default, everything
+  else public until its holder says otherwise; the reply says which and
+  names `title readers`. A leaf that is a `subject`/`forum`/`chat`
+  subcommand word is refused (`RESERVED_NAMES` on the catalogue).
+- **Naming one** (G3): a word starting `/` is a path; else its last word,
+  when that names exactly one subject the actor may read (the kind's card,
+  `keys.word`, filtered by `mayRead`). Two is `subject-ambiguous`, none
+  `subject-not-found`. Every `subject`, `forum` and `chat` command names a
+  subject this way (`SubjectApi.resolve`).
+- **Lighting a surface** (`forum on`, `chat on`, `chat anonymity`) needs
+  the pen at the subject's path — the controllers' old `ownsSubject` check
+  is gone (P5).
+- **Posting** needs the subject's readers (`mayRead`) and refuses a closed
+  subject with its pointer (`subject-is-closed`).
+- **A fork is a child path** (D23). `forum promote <board> <thread> <name>`
+  makes `<subject>/<name>` and stamps the thread's root `promotedTo`. Who
+  may: the parent's `children` — absent, anyone who can read it; `holder`,
+  only whoever holds the pen there (`subject children`, the holder's act).
+  A reader without the pen forks through the subject logic's own write;
+  the child is kept by whoever holds that path.
+- **Closing** (`subject close`) is the holder's: posts and new children
+  are refused, reads go on, and the pointer is shown.
+- **A subject made by code** — a party's chat, a committee's channel, a
+  bill's subject — goes through `SubjectApi.makeFor(path, data, readers?)`,
+  gated to `FloorLogic`, `PartyLogic` and `CompactLogic`. It writes through
+  `DocumentApi.saveSubjectFor` (the subject logic's own door: no
+  titleholder is acting) and sets the readers through
+  `AccessApi.setReadersFor` (gated to `SubjectLogic`, the path it has just
+  written). `closeFor` closes one.
+
+⚠ **A subject is a catalogued kind**, so the store serves its document to
+anyone who names the exact path (`cat`), as every catalogued kind — its
+title and surfaces are not secret; its posts and its chat are its readers'.
 
 ### The four surfaces — one axis, twice
 
@@ -72,142 +115,62 @@ Fields (persistent, public for the Hydrator):
 *Ordered* means a procedure governs what may be said and when: a typed
 claim-graph that matures to a vote, or rules of order with a recognized
 speaker. *Open* means no procedure — say what you like, and others rank
-it.
+it. A subject lights any subset of four, at most one of each:
 
-A subject declares **any non-empty subset of four surfaces**, at most one
-of each (`SubjectSurface`):
-
-| Surface | Backing doc | Status |
+| Surface | What it is | Status |
 |---|---|---|
-| `open-forum` | `Board`, `organizer: 'open'` | **shipped** (cycle 1) |
-| `ordered-forum` | `Board`, `organizer: 'ordered'` | **shipped** (cycle 2) |
-| `open-chat` | `Channel`, `procedure: 'open'` | **shipped** |
-| `ordered-chat` | `Channel`, `procedure: 'ordered'` | reserved (parked) |
+| `open-forum` | a board, `organizer: 'open'` | shipped |
+| `ordered-forum` | a board, `organizer: 'ordered'` | shipped |
+| `open-chat` | a chat, `anonymity: permitted \| forbidden` | shipped |
+| `ordered-chat` | rules of order | reserved (parked) |
 
-So the axis is `{forum, chat} × {ordered, open}`, and a subject may hold
-both organizers and/or both chat procedures at once.
+The verb flag is `--ordered` on both (`forum on <subject> --ordered`,
+`chat on <subject> --ordered`). A **board** is not a record: it is a
+subject's forum surface, `{ subject, organizer }` (`BoardView`), and a board
+named in a command is its subject's open forum when lit, else its ordered
+one.
 
-⚠ **These were four unrelated words until Wave 6** — `popularity` /
-`argument` for a board, `free` / `rules-of-order` for a channel — which
-hid the fact that a subject lighting an argument board AND a
-rules-of-order chat had made the same decision twice.
+### SubjectCatalogue — per path, on use
 
-⭐ **The rename shipped with NO migration, and that is a property of the
-reset policy rather than a shortcut.** `forum_subjects`, `forum_boards`
-and `channels` are all `wipe` in `lib/persistence/ResetPolicy.ts`, so a
-stored old value survives at most one night, and the seeders re-insert
-with the new vocabulary on the next boot. A one-shot migration was
-written and then deleted: it would have been a permanent line in
-`AppBootstrap` — which `SeederManager` explicitly puts out of scope
-(*"Schema migrations on already-seeded templates are out of scope"*) —
-paid at every boot forever to protect rows with a 24-hour lifespan.
-
-⚠ The window it leaves is real and bounded: between a deploy and the
-next reset, a subject whose manifestations still name the old surfaces
-lists with no surfaces. **Any future rename of these three collections
-gets the same answer for the same reason** — check the reset policy
-first; a `wipe` collection does not need a migration.
-
-⚠ The verb flag is `--ordered` on both: `forum on <subject> --ordered`
-and `chat on <subject> --ordered`. It replaced `--argument` and
-`--rules`.
-
-⚠ A subject's audience label reads **"everyone"**, not "open", precisely
-because `open` now names a surface and the audience chip shares a header
-with the surface tabs. The `SubjectAudience.kind` enum still uses
-`'open'`; only the displayed word changed.
-
-### Subject grain — venue vs topic
-
-A surface manifests at the subject's grain:
-
-- **venue** (board-grain) — a standing `Board` / board-wide `Channel`,
-  addressed by a flat-global `title`. Gossip, a guild board.
-- **topic** (thread-grain) — a **promoted** `Thread` on a parent board,
-  addressed by the board-scoped `parentSubject/boardScopedName` handle.
-  Promotion mints a thread-subject whose `groupRef` *inherits the
-  parent's* (`SubjectCatalogue.makeThreadSubject`).
-
-Cycle 1 exercises both grains. Promoted thread-subjects are **standing**
-(manually disbanded); the ephemeral lifecycle + archive cascade (bills)
-and the governance trigger remain deferred to the Compact-governance build.
-
-### SubjectCatalogue — the runtime view
-
-`obj/SubjectCatalogue.ts` is a singleton `Idea` + `onCreate`
-at `/platform/idea/catalogue/SubjectCatalogue`, named after its root entity like
-`ChannelCatalogue` / `SoulCatalogue`. The `forum_subjects` Documents are
-the source of truth; the catalogue warms them at `onCreate` via
-`Subject.find({})` and serves resolution off in-memory indexes:
-
-- `byId: Map<subjectId, Subject>` (the warm-gate) + `byTitle:
-  Map<lowerTitle, Subject>` — case-insensitive title resolution.
-- The `RESERVED_NAMES` set — a subject title must not collide with a
-  subcommand word (lifted from `ChannelCatalogue`).
-- `backedGroupIds: Set<string>` — the managed Group `_id`s minted to
-  back curated subjects, so `group list` can filter them out (the chat
-  `getBackingGroupIds` precedent).
-
-`makeSubject(owner, title, opts)` mints the curated managed group by
-default; `opts.groupRef` binds an existing ref (mints nothing);
-`opts.open` leaves it empty. Audience membership is read **read-only**
-through `GroupApi` (`isMember` / `parseRef`) — a subject is a *consumer*
-of the group substrate, never a provider. `visibleSubjects(actor)` lifts
-chat's `visibleChannels`: open subjects always shown, ref-backed shown to
-members.
+`platform/idea/catalogue/SubjectCatalogue.ts` is a `DocumentCatalogue`: a
+subject is read per path when something names it and forgotten on a write
+(the store's funnel tells it). It holds no roster and warms nothing at boot
+(no boot entry). It also keeps the follow / mute policy and the reserved
+words.
 
 ### Subscription storage — `SubjectSubscriberMixin`
 
-Per-subject subscription state lives on the **owner** (Avatar) via
-`SubjectSubscriberMixin` (`lib/forum/SubjectSubscriber.ts`), a typed
-keyed store `_subjectSubscriptions: Record<subjectId, SubjectSubscription>`
-persisted by reflection (the `ContactsMixin._contacts` /
-`AliasMixin.aliases` structured-value precedent). One entry per
-subscribed subject:
+Per-subject subscription state lives on the person via
+`SubjectSubscriberMixin` (`lib/forum/SubjectSubscriber.ts`), a typed keyed
+store `_subjectSubscriptions: Record<path, SubjectSubscription>`:
 
 ```ts
 interface SubjectSubscription {
-  followed: boolean;          // one toggle tunes all the subject's surfaces
-  mutedSurfaces: SubjectSurface[];  // per-surface mute overlay
+  followed: boolean;               // one toggle tunes all the subject's surfaces
+  mutedSurfaces: SubjectSurface[]; // per-surface mute overlay
 }
 ```
 
-The merge/default policy and the group-audience checks live on
-`SubjectCatalogue` (`getSubscription` / `setSubscription` / `follow` /
-`mute`); the mixin is the raw keyed store it delegates to. This
-**replaced an earlier per-subject `PropertiedMixin` property bag** (a
-review refactor) — the subscription surface is expected to grow
-(notification prefs, digests), so it earns a typed home + method contract
-now.
-
-`migrateLegacySubscription` ports a retrofitted channel's legacy
-`{tunedIn, muted}` onto the per-subject store **lazily on first read**,
-idempotently (`tunedIn → followed`, `muted → 'open-chat'` in
-`mutedSurfaces`). Lazy-on-read avoids a boot-time write storm.
+Keyed by PATH since the floor build; no shim reads an old id key (the
+Avatar snapshot is wiped nightly).
 
 ## The hierarchy — Board → Thread → Post
 
-- **`Board`** (`lib/forum/Board.ts`, `forum_boards`) — a long-lived venue
-  holding many Threads. Fields: `subject` ref (every board belongs to a
-  Subject — the universal root), `organizer: 'open' | 'ordered'`,
-  `name`, `description`, and an `override` bag (designed-in but inert —
-  the deferred per-board moderation layer).
+- **A board** is a subject's forum surface (above).
 - **`Entry`** (`lib/forum/Entry.ts`, `forum_entries`) — a node in a
-  board's reply tree. A **Thread** is a root Entry (`parent: null`)
-  carrying a `title` + `body`; a **Post** is a child Entry (`parent` =
-  another entry's `_id`). The `relation` edge is **organizer-scoped**: a
-  `'open'` board uses only `'reply'` (a strict reply-tree,
-  **Reddit-style nested** — a `parent` edge to any entry, arbitrary
-  depth); an `'ordered'` board uses only the typed claim-graph edges
-  `'supports' | 'objects-to' | 'responds-to'` (see [The argument
+  board's reply tree, keyed `{ subject: <path>, organizer }`. A **Thread**
+  is a root Entry (`parent: null`) carrying a `title` + `body`; a **Post**
+  is a child Entry. The `relation` edge is **organizer-scoped**: an
+  `'open'` board uses only `'reply'` (a Reddit-style nested reply tree); an
+  `'ordered'` board uses only the typed claim-graph edges `'supports' |
+  'objects-to' | 'responds-to'` (see [The argument
   organizer](#the-argument-organizer-cycle-2)).
 
 Entry also carries `author` (the durable id link — **never** a frozen
-name; the display name resolves FROM the id at read time so renames
-reflect and the byline can become viewer-aware later), an optional
-`subject` ref (set when the thread is promoted), `state: 'active' |
-'locked'`, `editedAt`, and the denormalized vote aggregate `up`/`down`
-(`getScore() = up − down`).
+name), `promotedTo` (the child subject's path, once forked), `state:
+'active' | 'locked'`, `editedAt`, and the denormalized vote aggregate
+`up`/`down` (`getScore() = up − down`). An entry's author, or whoever
+holds its subject's path, may edit it.
 
 ## Source of record — CRUD docs + an append-only event log
 
@@ -260,8 +223,11 @@ Forum live-reads are a **forum-specific document-change observer**
 **not** MQL-subscription and **not** a Mongo tail. It listens on the
 in-process `EventApi` bus (`EventApi.on(ForumEventFired.KIND)`), routes
 through a dependency index, `setImmediate`-batches the dirty
-subscriptions, and **re-resolves the current-state `Board`/`Entry`
-Documents** for each subscription's scope → diff → delta. It does NOT
+subscriptions, and **re-resolves the subject and `Entry` documents** for
+each subscription's scope → diff → delta. ⭐ Every read is the VIEWER's —
+a subject's readers are asked for the subscriber (`AccessApi.mayReadAs`,
+`SubjectApi.readableFor`, gated to this registry), never for whoever
+happens to be acting when the forum moves. It does NOT
 read `forum_events` (the durable twin, read only for history/audit).
 
 **Independent of MQL-subscription.** It is *informed by*
@@ -281,21 +247,21 @@ State + flow:
   subscriptions are **keyed by Interactive** (the delivery target).
   Each `ForumSubState` carries the scope + `lastResult: Map<id,
   ForumEntryRecord>` for diffing.
-- Three scope kinds (`ForumSubscriptionScope`): `index` (the forum
-  landing — the boards the viewer can see), `board` (a board's
-  thread-list), `thread` (a thread's post-tree). `byBoard` / `byThread`
-  dependency indexes + an `indexSubs` set route fired events to dirty
-  subscriptions.
+- Four scope kinds (`ForumSubscriptionScope`): `subjects` (the rail —
+  every subject the viewer reads, by path), `index` (the forum landing —
+  the boards the viewer reads), `board` (a board's thread-list: `id` the
+  subject's path, `organizer` which board), `thread` (a thread's
+  post-tree). `byBoard` (by subject path) / `byThread` dependency indexes
+  + an `indexSubs` set route fired events to dirty subscriptions.
 - A scope is **delivered to the Interactive but projected through the
   holder Avatar** — `viewerOf(interactive)` resolves the holder and
   requires it compose `Sensor`; `projectScope` re-reads the docs and runs
   them through `actor.forumBoards()` / `ForumsApi.readBoard` / `readThread`, which
   apply the viewer's audience filter. Re-resolved live each flush, so a
   subscription always reflects the current perception/access view.
-- `normalizeScope` canonicalizes a board scope's `id` (which the GUI may
-  pass as a flat title **handle**) to the board `_id` so the index keys
-  match the event payloads; `safeFind` swallows the `BSONError` Mongo
-  throws on a non-ObjectId id (a handle reaching `getBoard`).
+- `normalizeScope` canonicalizes a board scope to its subject's path and
+  lit organizer (the GUI may pass a leaf the viewer reads unambiguously),
+  so the index keys match the event payloads' `subject`.
 - `routeFire` marks all `indexSubs` dirty on any event (the board set is
   small) plus the `byBoard`/`byThread` matches; `markDirty` schedules one
   `setImmediate` drain; `drainDirty` → `reresolveAndEmit` re-projects and
@@ -446,8 +412,8 @@ highlight update live.
 
 ### Editing — edit-in-place with a lossless trail
 
-Claims refine in place: `ForumsLogic.editBody` (author or board-subject
-owner) re-MMLs the body and stamps `editedAt`, **and** records an
+Claims refine in place: `ForumsLogic.editBody` (the author, or whoever
+holds the subject's path) re-MMLs the body and stamps `editedAt`, **and** records an
 `'entry-edited'` event whose `data.priorBody` captures the prior text —
 the read stays clean (one current claim) while the append-only log keeps
 the lossless history (the grounded source the deferred dedup/summarization
@@ -460,7 +426,7 @@ marker.
 
 ### The mature → vote seam
 
-`forum mature <board>` (owner-gated, argument-only) calls
+`forum mature <board>` (the subject's holder only, ordered boards only) calls
 `ForumsLogic.matureArgument`, which records a `'mature'` event carrying
 the board/subject keys (and the spine as `thread`/`entry`) and **binds
 nothing** — the decoupled handoff the deferred vote / measure / docket
@@ -578,70 +544,51 @@ reaches one body field three ways:
    `<textarea>` (markdown, ⌘/Ctrl+Enter submits) with an "open in editor"
    escalation hook stubbed for the deferred CMS rich editor.
 
-## The verb model — `subject` + `on`, `make` as sugar
+## The verb model — `subject` makes, `on` lights
 
-Identity + audience own a `subject` verb; surfaces light up separately.
+A subject is made by `subject`, and its surfaces light separately
+(the floor build retired `forum make` / `chat make` as sugar).
 
-- `subject make <name>` — mint a subject. Default mints a managed group
-  (curated); `--group <ref>` binds an existing ref; `--public` leaves the
-  audience open. `subject list` — visible subjects + their lit surfaces.
-  (`platform/idea/cmd/social/Subject{Make,List}Controller.ts` + the platform pack's `content/platform/cmd/social/gathering/subject.yaml`.)
-  The three standing subjects (Help / Global / Chat) are the platform
-  pack's **`subject` content kind** (`content/subjects/<name>.yaml`:
-  `name`, `description`, optional `audience: {group}`, `channel` /
-  `board` à la carte) — archive-never-reap: a vanished file archives the
-  Subject and its surfaces (`Board.archived`, skipped by the board
-  listing); nothing is ever deleted. See
+- `subject make <name | path>` — a bare name in your home, a path where
+  you hold the pen. `subject children <subject> anyone|holder`, `subject
+  close <subject> [<where it continues>]` — the holder's acts. `subject
+  list` — the subjects you may read, by path and readers, with their lit
+  surfaces. (`platform/idea/cmd/social/gathering/subject/` + the platform
+  pack's `subject.yaml`.)
+- Packs ship subjects as `content/subjects/<name>.yaml` — `path`, `name`
+  (the title), `description`, and `board` / `ordered` / `channel` à la
+  carte — written by `PackLogic`'s subject strategy as `subject` documents
+  at the path the file names (Help at `/platform/help`, the floor and the
+  law's subjects under `/compact/legislature/floor`). A vanished file
+  closes its subject; nothing is deleted. A subject's readers are its
+  path's — a file has no `audience`. See
   [content-packs.md](./content-packs.md).
-- `forum on <subject>` / `chat on <subject>` — attach a surface to an
-  owned subject (gated by `Subject.owner`). `--argument` (forum) /
-  `--rules` (chat) select the deferred organizer/procedure (flag ships,
-  behavior doesn't).
-- `forum make` / `chat make` survive as **sugar** — subject-make +
-  light-up in one step, default popularity/free. `make` errors on a taken
-  name; `on` attaches to existing and is denied to a non-owner.
+- `forum on <subject> [--ordered]` / `chat on <subject>` — light a
+  surface; the pen at the subject's path, asked in `SubjectLogic`.
 
 `forum` (`forum.yaml`; one `Forum<Sub>Controller` per subcommand over
 `ForumControllerBase`, which holds the forums gate every subcommand asks
-first — controllers-are-io D9) has subcommand fallthrough (the
-`chat.yaml` pattern — bare `forum <board>` reads, through the verb-level
-`ForumReadController`): `list / make / on /
-post / reply / read / vote / promote / follow`. A **board-subject's title
-is a flat-global handle** (case-insensitive, unique; `RESERVED_NAMES`
-carries over); a **thread-subject's handle is board-scoped**
-(`board/thread`). A plain thread is **promoted** to a thread-subject with
-its own chat via `forum <board> promote <thread> <name>` →
-`chat on <thread>` (the `promoteAdHocToManaged` precedent;
-`ForumsLogic.promoteThread` mints the thread-subject + stamps
-`Entry.subject`).
-
-### Chat retrofit (Wave 0)
-
-Introducing Subjects refactors chat: `Channel` drops `owner` + `groupRef`
-(they move up to `Subject`) and gains a `subject` ref + a `procedure:
-'free' | 'rules-of-order'` field. The three channel kinds map:
-player-created → a **curated** subject, open-join-standalone → an
-**open** subject, ad-hoc → runtime-only (no subject, unchanged).
-`ChannelCatalogue` reads `groupRef` *via the Channel's Subject* and
-delegates discovery + subscription to `SubjectCatalogue`. The
-`Channel.kind` strings are **kept and mapped** at read (no enum rename,
-no data migration of existing docs). Existing chat behavior must not
-regress — both player-created and open channels keep working, now exposed
-as curated/open subjects.
+first — controllers-are-io D9) has subcommand fallthrough (bare `forum
+<board>` reads, through the verb-level `ForumReadController`): `list / on
+/ post / reply / edit / read / vote / mature / promote / follow`. A board
+is named by its subject's path or last word. A thread is **forked** into
+the child subject `<subject>/<name>` by `forum promote <board> <thread>
+<name>` (`SubjectApi.fork`, the parent's `children` rule) — its chat is
+lit by whoever holds that path (`chat on`).
 
 ## The Apis & module map
 
 | Element | Lives in | Role |
 |---|---|---|
-| `Subject` | `lib/forum/Subject.ts` | Linking-spine Document (`forum_subjects`) |
-| `Board` / `Entry` / `Vote` | `lib/forum/` | Forum Documents (`forum_boards`/`_entries`/`_votes`) |
+| `Subject` | `lib/forum/Subject.ts` | A `subject` document's data, read into a value |
+| `Entry` / `Vote` | `lib/forum/` | Forum Documents (`forum_entries` / `forum_votes`) |
 | `ForumEvent` + `ForumEventFired` | `lib/forum/ForumEvent.ts` | Append-only log row (`forum_events`) + its transient bus twin |
 | `ForumsMixin` / `ForumsApp` | `lib/forum/Forums.ts` / `ForumsApp.ts` | The capability mixin + the born-with hosted aether update |
 | `SubjectSubscriberMixin` | `lib/forum/SubjectSubscriber.ts` | Per-Avatar typed subscription store |
-| `SubjectCatalogue` | `obj/SubjectCatalogue.ts` | Subject runtime view + subscription store + group bookkeeping |
+| `SubjectCatalogue` | `platform/idea/catalogue/SubjectCatalogue.ts` | The `subject` kind's per-path `DocumentCatalogue` + the follow/mute policy |
 | `ForumSubscriptionRegistry` | `obj/ForumSubscriptionRegistry.ts` | The document-change observer |
-| `ForumsApi` / `ForumsLogic` | `api/forums.ts` / `platform/idea/api/ForumsLogic.ts` | Board/Entry CRUD + voting + promotion + the folded-in subscription surface |
-| `SubjectApi` / `SubjectLogic` | `api/subject.ts` / `platform/idea/api/SubjectLogic.ts` | Subject identity/audience facade |
+| `ForumsApi` / `ForumsLogic` | `api/forums.ts` / `platform/idea/api/ForumsLogic.ts` | Entry CRUD over a subject's boards + voting + promotion |
+| `SubjectApi` / `SubjectLogic` | `api/subject.ts` / `platform/idea/api/SubjectLogic.ts` | Subjects at paths: resolve, make, light, children, close, fork, makeFor |
 | `ForumControllerBase` + `Forum<Sub>Controller` / `Subject<Sub>Controller` | `platform/idea/cmd/social/` | The `forum` / `subject` verbs |
 
 `ForumsApi` is the thin gated forwarding facade over `ForumsLogic` (the
@@ -656,9 +603,9 @@ the facade is the only legitimate caller. The `subscribe` /
 `unsubscribe` inbound handlers and the disconnect teardown call
 through it.
 
-The new collections registered with `PersistenceManager`:
-`forum_subjects`, `forum_boards`, `forum_entries`, `forum_votes`,
-`forum_events`.
+The collections registered with `PersistenceManager`: `forum_entries`,
+`forum_votes`, `forum_events` (`forum_subjects` and `forum_boards` retired
+with the floor build — a subject is a document).
 
 ## Client channels
 
@@ -983,3 +930,15 @@ Two renames and one client catch-up, all in one branch:
   Popularity, an empty ordered board wearing popularity chrome, and a
   command reply with nowhere to land. Each is written up at its cause
   above; the generalisation is in [testing.md](../testing.md).
+
+### The floor build — subjects at paths (2026-12)
+
+`Subject`, `Board` and the chat `Channel` record retired with their three
+collections (`forum_subjects`, `forum_boards`, `channels`, dropped by a data
+reset at deploy — no migration, no shim): a subject is a `subject` document
+at a path, kept by whoever holds the path, read by its readers. `forum
+make`, `chat make`, `chat disband`, `chat rename` and `subject make`'s
+`--group` / `--public` retired; `subject children` and `subject close`
+added; `forum promote` forks a thread into a child path. A subject mints no
+group, so `group list` hides none. Entries and forum events carry the
+subject's path; the wire's `ForumSubjectRecord` and scopes carry paths.

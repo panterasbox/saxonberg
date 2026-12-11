@@ -6,21 +6,28 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
+import { AccessApi } from '../../../api/access';
+import { DocumentApi } from '../../../api/document';
+import { GrammarApi } from '../../../api/grammar';
+import { ModerationApi } from '../../../api/moderation';
 import { TemplatePaths } from '../../../lib/paths';
+import { Refusal } from '../../../lib/errors';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type Subject from '../../../lib/forum/Subject';
-import type { SubjectSurface } from '../../../lib/forum/Subject';
+import Subject, {
+  type SubjectChildren,
+  type SubjectData,
+  type SubjectSurface,
+  type SubjectSurfaceSettings,
+} from '../../../lib/forum/Subject';
 import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
-import type {
-  SubjectSubscription,
-  MakeSubjectOptions,
-} from '../catalogue/SubjectCatalogue';
+import type { SubjectSubscription } from '../catalogue/SubjectCatalogue';
 import type Avatar from '../../../lib/character/Avatar';
+import type { SubjectAnswer, SubjectNamed, SubjectReaders } from '../../../api/subject';
 
 const CATALOGUE_PATH = TemplatePaths.subjectCatalogue;
+const SUBJECT_KIND = 'subject';
 
-const SubjectApiCallers = SecurityPolicies.FromModule('/api/subject#SubjectApi',
-);
+const SubjectApiCallers = SecurityPolicies.FromModule('/api/subject#SubjectApi');
 /** The F2 actor face (SubjectSubscriber hosts) forwards here as the actor. */
 const SubjectActorCallers = SecurityPolicies.AnyOf(
   SubjectApiCallers,
@@ -31,146 +38,269 @@ const SubjectActorCallers = SecurityPolicies.AnyOf(
 );
 
 /**
- * SubjectLogic — the hot-reloadable logic singleton behind {@link SubjectApi}.
+ * SubjectLogic — the hot-reloadable logic singleton behind {@link SubjectApi}
+ * (the floor build, D18–D23).
  *
- * Lives at `/platform/idea/api/subject` (a stateless `Stuff` singleton, no backing
- * `Template`); `SubjectApi`'s public statics forward here via
- * `StuffApi.singletonSync`. Any module that grabs this singleton and
- * calls a method other than through the Api gets `SecurityError`.
+ * A subject is a `subject` document at a path. Making one is a write in the
+ * maker's own frame — the store's title gate IS *anyone with the pen there*;
+ * who reads it is the path's readers (`AccessApi.mayRead`). Every decision a
+ * `subject`, `forum` or `chat` command needs about a subject is taken here:
+ * naming one by path or leaf among those the actor may read, the pen for
+ * `make` / `forum on` / `chat on` / `children` / `close`, the children rule
+ * for a fork, a closed subject refusing a post. Controllers only word the
+ * answer (P5).
  *
- * Stateless by construction (no `onCreate` override); the
- * `SubjectCatalogue` is resolved through the module-private
- * `requireCatalogue` free function.
+ * Lives at `/platform/idea/api/subject` (a stateless `Stuff` singleton).
+ * Every helper is a module function, so no method calls another through the
+ * gate.
  *
  * @internal
  */
 @Unshadowable
 export class SubjectLogic extends ApiLogic {
-  /** See {@link SubjectApi.makeSubject}. */
+  /** See {@link SubjectApi.subjectAt}. */
   @CallSecurity(SubjectApiCallers)
-  public async makeSubject(
-    owner: Stuff,
-    title: string,
-    opts?: MakeSubjectOptions,
-  ): Promise<Subject> {
-    return (await requireCatalogue()).makeSubject(owner, title, opts);
+  public async subjectAt(path: string): Promise<Subject | null> {
+    return subjectAtImpl(path);
   }
 
-  /** See {@link SubjectApi.makeThreadSubject}. */
-  @CallSecurity(SubjectApiCallers)
-  public async makeThreadSubject(
-    owner: Stuff,
-    parent: Subject,
-    threadName: string,
-  ): Promise<Subject> {
-    return (await requireCatalogue()).makeThreadSubject(owner, parent, threadName);
+  /** See {@link SubjectApi.resolve}. */
+  @CallSecurity(SubjectActorCallers)
+  public async resolve(actor: Stuff, word: string): Promise<SubjectNamed> {
+    return resolveImpl(actor, word);
   }
 
-  /** See {@link SubjectApi.resolveByTitle}. */
-  @CallSecurity(SubjectApiCallers)
-  public async resolveByTitle(title: string): Promise<Subject | null> {
-    return (await requireCatalogue()).resolveByTitle(title);
+  /** See {@link SubjectApi.readableBy}. */
+  @CallSecurity(SubjectActorCallers)
+  public async readableBy(actor: Stuff): Promise<Subject[]> {
+    AccessApi.requireActor(actor);
+    return readableImpl();
   }
 
-  /** See {@link SubjectApi.resolveById}. */
+  /** See {@link SubjectApi.readableFor}. */
   @CallSecurity(SubjectApiCallers)
-  public async resolveById(id: string): Promise<Subject | null> {
-    return (await requireCatalogue()).resolveById(id);
+  public async readableFor(person: Stuff): Promise<Subject[]> {
+    return readableImpl(person);
   }
 
-  /** See {@link SubjectApi.resolveBoardScoped}. */
+  /** See {@link SubjectApi.childrenOf}. */
   @CallSecurity(SubjectApiCallers)
-  public async resolveBoardScoped(
-    boardTitle: string,
-    threadName: string,
-  ): Promise<Subject | null> {
-    return (await requireCatalogue()).resolveBoardScoped(boardTitle, threadName);
+  public async childrenOf(path: string): Promise<Subject[]> {
+    const under = await readableImpl();
+    return under.filter((s) => s.getParentPath() === path);
   }
 
-  /** See {@link SubjectApi.addManifestation}. */
+  /** See {@link SubjectApi.mayPost}. */
   @CallSecurity(SubjectApiCallers)
-  public async addManifestation(
-    subject: Subject,
+  public async mayPost(actor: Stuff, subject: Subject): Promise<Refusal | null> {
+    AccessApi.requireActor(actor);
+    if (!(await AccessApi.mayRead(subject.getPath()))) {
+      return new Refusal('not-board-member', { path: subject.getPath() });
+    }
+    return closedRefusal(subject);
+  }
+
+  /** See {@link SubjectApi.audienceOf}. */
+  @CallSecurity(SubjectApiCallers)
+  public async audienceOf(subject: Subject, candidates: readonly Stuff[]): Promise<Stuff[]> {
+    const readers = await AccessApi.readersOf(subject.getPath());
+    if (readers.mode === 'public') return [...candidates];
+    const out: Stuff[] = [];
+    for (const c of candidates) {
+      if (await AccessApi.mayReadAs(c, subject.getPath())) out.push(c);
+    }
+    return out;
+  }
+
+  /** See {@link SubjectApi.readersWord}. */
+  @CallSecurity(SubjectApiCallers)
+  public async readersWord(path: string): Promise<SubjectReaders> {
+    return (await AccessApi.readersOf(path)).mode;
+  }
+
+  /** See {@link SubjectApi.make}. */
+  @CallSecurity(SubjectApiCallers)
+  public async make(actor: Stuff, nameOrPath: string): Promise<SubjectAnswer> {
+    AccessApi.requireActor(actor);
+    const path = pathFor(actor, nameOrPath);
+    if (path === null) return refused('subject-no-pen', { path: nameOrPath });
+    const leaf = leafOf(path);
+    if ((await requireCatalogue()).reservedNames().has(leaf.toLowerCase())) {
+      return refused('subject-reserved', { word: leaf });
+    }
+    if (!(await DocumentApi.mayWrite(actor, path))) return refused('subject-no-pen', { path });
+    if ((await subjectAtImpl(path)) !== null) return refused('subject-exists', { path });
+    // The name is read by everyone who reads the path: the host's filter (D12).
+    const filtered = ModerationApi.hostFilterRefusal(leaf);
+    if (filtered !== null) return { ok: false, reason: filtered.reason, facts: filtered.facts ?? {} };
+    await DocumentApi.save(path, SUBJECT_KIND, { title: leaf, surfaces: {} });
+    return { ok: true, reason: await madeReason(actor, path), facts: { path }, path };
+  }
+
+  /** See {@link SubjectApi.light}. */
+  @CallSecurity(SubjectApiCallers)
+  public async light(
+    actor: Stuff,
+    word: string,
     surface: SubjectSurface,
-    ref: string,
-  ): Promise<void> {
-    return (await requireCatalogue()).addManifestation(subject, surface, ref);
+    settings: SubjectSurfaceSettings,
+  ): Promise<SubjectAnswer> {
+    const named = await resolveImpl(actor, word);
+    if (!named.ok) return named;
+    const subject = named.subject;
+    const path = subject.getPath();
+    if (!(await DocumentApi.mayWrite(actor, path))) return refused('subject-no-pen', { path });
+    await writeAsHolder(subject.withSurface(surface, settings));
+    return { ok: true, reason: 'subject-lit', facts: { path, surface }, path };
   }
 
-  /** See {@link SubjectApi.visibleSubjects}. */
-  @CallSecurity(SubjectActorCallers)
-  public async visibleSubjects(actor: Stuff): Promise<Subject[]> {
-    return (await requireCatalogue()).visibleSubjects(actor);
-  }
-
-  /** See {@link SubjectApi.isAudienceMember}. */
-  @CallSecurity(SubjectActorCallers)
-  public async isAudienceMember(actor: Stuff, subject: Subject): Promise<boolean> {
-    return (await requireCatalogue()).isAudienceMember(actor, subject);
-  }
-
-  /** See {@link SubjectApi.getSubscription}. */
-  @CallSecurity(SubjectActorCallers)
-  public async getSubscription(
-    avatar: Avatar,
-    subjectId: string,
-  ): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).getSubscription(avatar, subjectId);
-  }
-
-  /** See {@link SubjectApi.setSubscription}. */
-  @CallSecurity(SubjectActorCallers)
-  public async setSubscription(
-    avatar: Avatar,
-    subjectId: string,
-    next: Partial<SubjectSubscription>,
-  ): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).setSubscription(avatar, subjectId, next);
-  }
-
-  /** See {@link SubjectApi.follow}. */
-  @CallSecurity(SubjectActorCallers)
-  public async follow(
-    avatar: Avatar,
-    subjectId: string,
-    followed: boolean,
-  ): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).follow(avatar, subjectId, followed);
-  }
-
-  /** See {@link SubjectApi.mute}. */
-  @CallSecurity(SubjectActorCallers)
-  public async mute(
-    avatar: Avatar,
-    subjectId: string,
-    surface: SubjectSurface,
-    muted: boolean,
-  ): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).mute(avatar, subjectId, surface, muted);
-  }
-
-  /** See {@link SubjectApi.renameSubject}. */
+  /** See {@link SubjectApi.setChildren}. */
   @CallSecurity(SubjectApiCallers)
-  public async renameSubject(subject: Subject, newTitle: string): Promise<void> {
-    return (await requireCatalogue()).renameSubject(subject, newTitle);
+  public async setChildren(actor: Stuff, word: string, who: string): Promise<SubjectAnswer> {
+    const named = await resolveImpl(actor, word);
+    if (!named.ok) return named;
+    const subject = named.subject;
+    const path = subject.getPath();
+    if (who !== 'anyone' && who !== 'holder') return refused('subject-children-say', {});
+    if (!(await DocumentApi.mayWrite(actor, path))) {
+      return refused('subject-children-not-holder', { path });
+    }
+    await writeAsHolder(subject.withChildren(who as SubjectChildren));
+    return {
+      ok: true,
+      reason: who === 'holder' ? 'subject-children-holder' : 'subject-children-anyone',
+      facts: { path },
+      path,
+    };
   }
 
-  /** See {@link SubjectApi.deleteSubject}. */
+  /** See {@link SubjectApi.close}. */
   @CallSecurity(SubjectApiCallers)
-  public async deleteSubject(subject: Subject): Promise<void> {
-    return (await requireCatalogue()).deleteSubject(subject);
+  public async close(actor: Stuff, word: string, continuesAt: string | null): Promise<SubjectAnswer> {
+    const named = await resolveImpl(actor, word);
+    if (!named.ok) return named;
+    const subject = named.subject;
+    const path = subject.getPath();
+    if (!(await DocumentApi.mayWrite(actor, path))) {
+      return refused('subject-close-not-holder', { path });
+    }
+    if (subject.isClosed()) return refused('subject-already-closed', { path });
+    let pointer: string | null = null;
+    if (continuesAt !== null && continuesAt.trim() !== '') {
+      const typed = continuesAt.trim();
+      if (typed.startsWith('/')) {
+        pointer = typed;
+      } else {
+        const named = await resolveImpl(actor, typed);
+        if (!named.ok) return named;
+        pointer = named.subject.getPath();
+      }
+    }
+    await writeAsHolder(subject.withClosed(pointer));
+    return pointer !== null
+      ? { ok: true, reason: 'subject-closed-to', facts: { path, pointer }, path }
+      : { ok: true, reason: 'subject-closed', facts: { path }, path };
   }
 
-  /** See {@link SubjectApi.getBackingGroupIds}. */
+  /** See {@link SubjectApi.fork}. */
   @CallSecurity(SubjectApiCallers)
-  public async getBackingGroupIds(): Promise<ReadonlySet<string>> {
-    return (await requireCatalogue()).getBackingGroupIds();
+  public async fork(actor: Stuff, parentPath: string, name: string): Promise<SubjectAnswer> {
+    AccessApi.requireActor(actor);
+    const parent = await subjectAtImpl(parentPath);
+    if (parent === null || !(await AccessApi.mayRead(parentPath))) {
+      return refused('subject-not-found', { word: parentPath });
+    }
+    const closed = closedRefusal(parent);
+    if (closed !== null) return { ok: false, reason: closed.reason, facts: closed.facts ?? {} };
+    const leaf = name.trim();
+    if (!leaf || leaf.includes('/')) return refused('subject-no-pen', { path: `${parentPath}/${leaf}` });
+    if ((await requireCatalogue()).reservedNames().has(leaf.toLowerCase())) {
+      return refused('subject-reserved', { word: leaf });
+    }
+    const holdsParent = await DocumentApi.mayWrite(actor, parentPath);
+    if (parent.getChildren() === 'holder' && !holdsParent) {
+      return refused('subject-children-holder-only', { path: parentPath });
+    }
+    const path = `${parentPath}/${leaf}`;
+    if ((await subjectAtImpl(path)) !== null) return refused('subject-exists', { path });
+    const data: SubjectData = { title: leaf, surfaces: {} };
+    // ⭐ A reader without the pen forks through this logic's own write (D23):
+    // the child is kept by whoever holds the path, as every subject is.
+    if (await DocumentApi.mayWrite(actor, path)) await DocumentApi.save(path, SUBJECT_KIND, data);
+    else await DocumentApi.saveSubjectFor(path, data);
+    return { ok: true, reason: 'subject-promoted', facts: { path }, path };
+  }
+
+  /** See {@link SubjectApi.makeFor}. */
+  @CallSecurity(SubjectApiCallers)
+  public async makeFor(
+    path: string,
+    data: SubjectData,
+    readers?: { mode: SubjectReaders; allow?: readonly string[] },
+  ): Promise<Subject> {
+    // Refuse a malformed subject before anything is written.
+    const subject = (await requireCatalogue()).parse(data, path);
+    await DocumentApi.saveSubjectFor(path, subject.toData());
+    if (readers !== undefined) {
+      await AccessApi.setReadersFor(path, { mode: readers.mode });
+      for (const who of readers.allow ?? []) await AccessApi.setReadersFor(path, { allow: who });
+    }
+    return subject;
+  }
+
+  /** See {@link SubjectApi.allowReader}. */
+  @CallSecurity(SubjectApiCallers)
+  public async allowReader(actor: Stuff, path: string, who: string): Promise<boolean> {
+    AccessApi.requireActor(actor);
+    const answer = await AccessApi.setReaders(path, { allow: who });
+    return !(answer instanceof Refusal);
+  }
+
+  /** See {@link SubjectApi.closeFor}. */
+  @CallSecurity(SubjectApiCallers)
+  public async closeFor(path: string): Promise<void> {
+    const subject = await subjectAtImpl(path);
+    if (subject === null || subject.isClosed()) return;
+    await DocumentApi.saveSubjectFor(path, subject.withClosed(null).toData());
   }
 
   /** See {@link SubjectApi.reservedNames}. */
   @CallSecurity(SubjectApiCallers)
   public async reservedNames(): Promise<ReadonlySet<string>> {
     return (await requireCatalogue()).reservedNames();
+  }
+
+  /** See {@link SubjectApi.subscriptionOf}. */
+  @CallSecurity(SubjectActorCallers)
+  public async getSubscription(avatar: Avatar, path: string): Promise<SubjectSubscription> {
+    return (await requireCatalogue()).getSubscription(avatar, path);
+  }
+
+  /** The policy update of a person's subscription to `path`. */
+  @CallSecurity(SubjectActorCallers)
+  public async setSubscription(
+    avatar: Avatar,
+    path: string,
+    next: Partial<SubjectSubscription>,
+  ): Promise<SubjectSubscription> {
+    return (await requireCatalogue()).setSubscription(avatar, path, next);
+  }
+
+  /** Follow / unfollow `path`. */
+  @CallSecurity(SubjectActorCallers)
+  public async follow(avatar: Avatar, path: string, followed: boolean): Promise<SubjectSubscription> {
+    return (await requireCatalogue()).follow(avatar, path, followed);
+  }
+
+  /** Mute / unmute one surface of `path`. */
+  @CallSecurity(SubjectActorCallers)
+  public async mute(
+    avatar: Avatar,
+    path: string,
+    surface: SubjectSurface,
+    muted: boolean,
+  ): Promise<SubjectSubscription> {
+    return (await requireCatalogue()).mute(avatar, path, surface, muted);
   }
 
   /** See {@link SubjectApi.catalogue}. */
@@ -184,14 +314,127 @@ export class SubjectLogic extends ApiLogic {
 // Helpers (module-private, off-class, not part of the public surface).
 // ---------------------------------------------------------------------------
 
-// No module-level memo: memoizing would pin a stale catalogue across an
-// HMR reseed (and break test isolation, where each case registers a
-// fresh singleton).
-//
-// ⭐ `singleton` IS the get-or-create — it reads the registry first and
-// clones only on a miss — so it needs no sync pre-check in front of it.
-// (This once had one, "because the registry lookup is a cheap sync map
-// hit"; that hit is `singleton`'s own first line.)
+/** No module-level memo: a memo would pin a stale catalogue across an HMR reseed. */
 async function requireCatalogue(): Promise<SubjectCatalogue> {
   return StuffApi.singleton<SubjectCatalogue>(CATALOGUE_PATH);
+}
+
+/** A worded refusal. */
+function refused(reason: string, facts: Record<string, unknown>): SubjectAnswer {
+  return { ok: false, reason, facts };
+}
+
+function leafOf(path: string): string {
+  return path.slice(path.lastIndexOf('/') + 1);
+}
+
+/**
+ * The subject at `path`, or null. ⭐ A subject is a catalogued kind, so the
+ * store serves its document to anyone who names the exact path; when no
+ * document of the kind is there the read is the path's readers', and a
+ * refusal then means *no subject there* (the store never says what a
+ * private branch holds).
+ */
+async function subjectAtImpl(path: string): Promise<Subject | null> {
+  if (!path.startsWith('/')) return null;
+  const catalogue = await requireCatalogue();
+  const resident = catalogue.peek(path);
+  if (resident !== null) return resident;
+  let doc;
+  try {
+    doc = await DocumentApi.read(path);
+  } catch (err) {
+    // @quiet a refused read of an empty private path is "no subject there".
+    if (err instanceof Refusal && err.reason === 'document-read-denied') return null;
+    throw err;
+  }
+  if (doc === null || doc.getKind() !== SUBJECT_KIND) return null;
+  return catalogue.remember(path, catalogue.parse(doc.getData(), path));
+}
+
+/** Every subject whoever is acting may read — or `person`, when named. */
+async function readableImpl(person?: Stuff): Promise<Subject[]> {
+  const catalogue = await requireCatalogue();
+  const docs = await DocumentApi.listOfKind(SUBJECT_KIND);
+  const out: Subject[] = [];
+  for (const doc of docs) {
+    const path = doc.getPath();
+    const may = person !== undefined ? await AccessApi.mayReadAs(person, path) : await AccessApi.mayRead(path);
+    if (!may) continue;
+    out.push(catalogue.peek(doc.getPath()) ?? catalogue.remember(doc.getPath(), catalogue.parse(doc.getData(), doc.getPath())));
+  }
+  return out.sort((a, b) => a.getPath().localeCompare(b.getPath()));
+}
+
+/**
+ * ⭐ A subject named in a command (G3): a word starting `/` is a path; else
+ * its last word, when that names one subject the actor may read.
+ */
+async function resolveImpl(actor: Stuff, word: string): Promise<SubjectNamed> {
+  AccessApi.requireActor(actor);
+  const typed = word.trim();
+  if (typed.startsWith('/')) {
+    const path = typed.length > 1 ? typed.replace(/\/+$/, '') : typed;
+    const subject = await subjectAtImpl(path);
+    if (subject !== null && (await AccessApi.mayRead(path))) return { ok: true, subject };
+    return { ok: false, reason: 'subject-not-found', facts: { word: typed } };
+  }
+  const catalogue = await requireCatalogue();
+  // The card's words (the leaf, the title) find the candidates; the one
+  // naming rule picks among those the actor may read — by their LEAF only.
+  const docs = await DocumentApi.findByKey(SUBJECT_KIND, 'word', { eq: typed.toLowerCase() });
+  const readable: Subject[] = [];
+  for (const doc of docs) {
+    if (!(await AccessApi.mayRead(doc.getPath()))) continue;
+    readable.push(catalogue.peek(doc.getPath()) ?? catalogue.remember(doc.getPath(), catalogue.parse(doc.getData(), doc.getPath())));
+  }
+  const answer = GrammarApi.nameAmong(
+    typed,
+    readable.map((s) => ({ value: s, keywords: [s.getLeaf().toLowerCase()], title: s.getPath() })),
+  );
+  if (answer.kind === 'one') return { ok: true, subject: answer.one };
+  if (answer.kind === 'none') return { ok: false, reason: 'subject-not-found', facts: { word: typed } };
+  return {
+    ok: false,
+    reason: 'subject-ambiguous',
+    facts: { word: typed, paths: answer.tie.map((s) => s.getPath()).sort().join(', ') },
+  };
+}
+
+/** A closed subject refuses a post and a new child, showing where it continues. */
+function closedRefusal(subject: Subject): Refusal | null {
+  if (!subject.isClosed()) return null;
+  const pointer = subject.continuesAt();
+  return new Refusal('subject-is-closed', {
+    path: subject.getPath(),
+    ...(pointer !== null ? { pointer } : {}),
+  });
+}
+
+/** The actor's own home, `/home/<key>`, or null for one who has none. */
+function homeOf(actor: Stuff): string | null {
+  const key = actor.getIdentityPath()?.split('/').filter(Boolean).pop();
+  return key ? `/home/${key}` : null;
+}
+
+/** Where `subject make <name | path>` makes it: a path as typed, a bare name in the maker's home. */
+function pathFor(actor: Stuff, nameOrPath: string): string | null {
+  const typed = nameOrPath.trim();
+  if (!typed) return null;
+  if (typed.startsWith('/')) return typed.length > 1 ? typed.replace(/\/+$/, '') : null;
+  const home = homeOf(actor);
+  return home !== null ? `${home}/${typed.replace(/\/+$/, '')}` : null;
+}
+
+/** The reply `make` words: in your home, in a private branch, or public. */
+async function madeReason(actor: Stuff, path: string): Promise<string> {
+  const home = homeOf(actor);
+  if (home !== null && path.startsWith(`${home}/`)) return 'subject-made-home';
+  const readers = await AccessApi.readersOf(path);
+  return readers.mode === 'public' ? 'subject-made-public' : 'subject-made-private';
+}
+
+/** A holder's change to their subject — the plain save, in their own frame. */
+async function writeAsHolder(subject: Subject): Promise<void> {
+  await DocumentApi.save(subject.getPath(), SUBJECT_KIND, subject.toData());
 }

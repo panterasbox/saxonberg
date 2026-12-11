@@ -846,15 +846,20 @@ async function park(s: Session): Promise<void> {
  */
 suite('3. each protected act refuses another player, with nothing but the object to stop it', () => {
   afterAll(parkAll);
-  it('3a. renaming another player\'s chat channel', async () => {
+  it('3a. setting another player\'s chat\'s anonymity', async () => {
+    // (`chat rename` retired with subjects at paths — floor W2: a subject's
+    // name is its path. The holder's act on a channel is its anonymity.)
     const owner = await player('cliq-chan-a', SQUARE);
     const other = await player('cliq-chan-b', SQUARE);
     const name = `cliq${Date.now().toString(36)}`;
-    expect((await owner.cmd(`chat make ${name}`)).status).toBe('ok');
-    expect((await other.cmd(`chat join ${name}`)).status).toBe('ok');
-    const r = await other.cmd(`chat rename ${name} ${name}x`);
+    const path = `/home/${owner.playerId}/${name}`;
+    expect((await owner.cmd(`subject make ${name}`)).status).toBe('ok');
+    expect((await owner.cmd(`chat on ${name}`)).status).toBe('ok');
+    expect((await owner.cmd(`title readers ${path} public`)).status).toBe('ok');
+    expect((await other.cmd(`chat join ${path}`)).status).toBe('ok');
+    const r = await other.cmd(`chat anonymity ${path} forbid`);
     expect(r.status, notesOf(r)).not.toBe('ok');
-    expect(reasonOf(r), notesOf(r)).toMatch(/owner|not-/);
+    expect(reasonOf(r), notesOf(r)).toBe('subject-no-pen');
   }, 120_000);
 
   it('3b. `errors raw` without the right', async () => {
@@ -908,8 +913,9 @@ suite('3. each protected act refuses another player, with nothing but the object
     const owner = await player('cliq-board-a', SQUARE);
     const other = await player('cliq-board-b', SQUARE);
     const name = `cliqb${Date.now().toString(36)}`;
-    expect((await owner.cmd(`forum make ${name}`)).status).toBe('ok');
-    const r = await other.cmd(`forum post ${name} hello from outside`);
+    expect((await owner.cmd(`subject make ${name}`)).status).toBe('ok');
+    expect((await owner.cmd(`forum on ${name}`)).status).toBe('ok');
+    const r = await other.cmd(`forum post /home/${owner.playerId}/${name} hello from outside`);
     expect(r.status, notesOf(r)).not.toBe('ok');
     expect(reasonOf(r), notesOf(r)).toMatch(/member|audience|not-/);
   }, 120_000);

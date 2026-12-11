@@ -107,7 +107,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.BankSupply]: { verb: 'wipe' },
   [Collections.Beliefs]: { verb: 'wipe' },
   [Collections.Blueprints]: { verb: 'wipe' },
-  [Collections.Channels]: { verb: 'wipe' },
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
   [Collections.Chronicles]: { verb: 'wipe' },
@@ -130,21 +129,25 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.Diagnostics]: { verb: 'wipe' },
   [Collections.DispositionEvents]: { verb: 'wipe' },
   [Collections.Documents]: {
-    verb: 'keep',
+    verb: 'wipe-except',
+    keep: {
+      'data.wipedWithAccounts': null
+    },
     because:
       'every row is of a DECLARED document kind — an undeclared kind is ' +
-      'refused at the write (naming overhaul A1) — so the whole ' +
-      'collection is kept: pack-installed reference documents (emotes, ' +
-      'recipes, command views…), published press releases (the front door ' +
-      'reads them without an account), and the filed records (herds, ' +
-      'water rights, bills of lading, receipts, rate cards, maps) — a ' +
-      'record of something that happened, which nothing may erase because ' +
-      'a night went by.',
+      'refused at the write (naming overhaul A1) — so the collection is ' +
+      'kept: pack-installed reference documents (emotes, recipes, command ' +
+      'views…), published press releases (the front door reads them ' +
+      'without an account), the filed records (herds, water rights, bills ' +
+      'of lading, receipts, rate cards, maps) — a record of something ' +
+      'that happened, which nothing may erase because a night went by — ' +
+      'and every subject (Help, a law\'s, a player\'s). Except a document ' +
+      'marked `data.wipedWithAccounts`: the legislature\'s papers (a bill, ' +
+      'an election, a bill\'s subject) go with the accounts whose standing ' +
+      'weighed them (floor G18, D32).',
   },
-  [Collections.ForumBoards]: { verb: 'wipe' },
   [Collections.ForumEntries]: { verb: 'wipe' },
   [Collections.ForumEvents]: { verb: 'wipe' },
-  [Collections.ForumSubjects]: { verb: 'wipe' },
   [Collections.ForumVotes]: { verb: 'wipe' },
   [Collections.GoogleProfiles]: { verb: 'wipe' },
   [Collections.Groups]: { verb: 'wipe' },

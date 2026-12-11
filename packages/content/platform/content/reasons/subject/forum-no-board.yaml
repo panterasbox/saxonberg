@@ -1,0 +1,6 @@
+# A subject named as a board with no forum lit. The words `forum` always
+# said ("No board 'x'."), now a row.
+topic: shell.error
+facts:
+  word: text
+says: "No board '{{ word }}'."

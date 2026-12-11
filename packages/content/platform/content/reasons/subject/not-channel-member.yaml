@@ -1,0 +1,6 @@
+# A group DM's history or promotion asked by somebody not in it. The words
+# `chat` always said, now a row.
+topic: shell.error
+facts:
+  name: text
+says: "You are not in '{{ name }}'."

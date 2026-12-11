@@ -160,6 +160,14 @@ const BERTH_TRANSPORT_CALLERS = SecurityPolicies.AllOf(
 const READERS_TRANSPORT_CALLERS = SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry');
 
 /**
+ * ⭐ The subject logic alone writes a subject with no titleholder acting
+ * (floor D22–D24): a subject the code that keeps it makes (a party's chat, a
+ * committee's channel, a bill's), and a reader's fork under a subject whose
+ * children are anyone's.
+ */
+const SUBJECT_WRITE_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic');
+
+/**
  * A screen reading what it shows — the display itself, for itself
  * (`saveBerth`'s relational shape): the reader is the person who showed it,
  * fixed at `show`, so another's code cannot make a screen read for it.
@@ -387,6 +395,20 @@ export class DocumentApi {
    * been kept by breed societies rather than by the men selling the bulls
    * since 1822, for exactly this reason.
    */
+  /**
+   * ⚠⚠ **Write a subject document with no titleholder acting** (floor S20's
+   * write half) — the plain write, find-or-create through the one funnel,
+   * pinned to the `subject` kind. Gated to `SubjectLogic`, which calls it
+   * only for a subject an institution's code makes (a party's chat, a
+   * committee's channel, a bill's subject), the close of one, and a fork by
+   * a reader whose parent lets anyone open children. *Why not `save`:* the
+   * writer does not hold the pen at the path — that is the point.
+   */
+  @CallSecurity(SUBJECT_WRITE_CALLERS)
+  static saveSubjectFor(path: string, data: Record<string, unknown>): Promise<void> {
+    return logic().saveSubjectFor(path, data);
+  }
+
   @CallSecurity(REGISTER_TRANSPORT_CALLERS)
   static saveToRegister(
     register: Stuff & Registrar,

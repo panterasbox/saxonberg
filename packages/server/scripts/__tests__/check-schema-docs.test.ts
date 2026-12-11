@@ -287,6 +287,7 @@ describe('the real tree', () => {
     // 55 since court W1 added `polls` and `poll_ballots` (`votes` and `ballots` since D29).
     // 56 since the archive build added `archive_events`; 55 since the floor
     // build (W1) folded `positions` into `votes`/`ballots`.
-    expect(Object.values(Collections).length).toBe(55);
+    // 52 since the floor build's W2 dropped `forum_subjects`, `forum_boards` and `channels`.
+    expect(Object.values(Collections).length).toBe(52);
   });
 });

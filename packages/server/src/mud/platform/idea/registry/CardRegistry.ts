@@ -71,6 +71,7 @@ import { ShellApi } from '../../../api/shell';
 import { Mml } from '../../../api/mml';
 import { MqlApi } from '../../../api/mql';
 import { ChatApi } from '../../../api/chat';
+import { SubjectApi } from '../../../api/subject';
 import { PerceptionApi } from '../../../api/perception';
 import {
   SubscriptionApi,
@@ -866,11 +867,12 @@ export default class CardRegistry extends CardRegistryBase {
     const channel = state.payload?.kind === 'terminal' ? state.payload.filter.channel : undefined;
     let isPrivate = false;
     if (channel) {
-      const cat = await ChatApi.catalogue();
-      const named = await cat.resolveByName(channel);
-      isPrivate = named
-        ? named.kind === 'player-created'
-        : cat.resolveHandle(channel) !== null;
+      // ⭐ A subject's chat is named by its path (floor D21): private when
+      // its readers are; an ad-hoc handle is always private.
+      const subject = channel.startsWith('/') ? await SubjectApi.subjectAt(channel) : null;
+      isPrivate = subject
+        ? (await SubjectApi.readersWord(subject.getPath())) === 'private'
+        : (await ChatApi.catalogue()).resolveHandle(channel) !== null;
     }
     if ((state.private === true) === isPrivate) return;
     state.private = isPrivate;

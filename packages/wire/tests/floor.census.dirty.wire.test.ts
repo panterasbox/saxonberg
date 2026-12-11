@@ -15,7 +15,24 @@
  *   C-a3 (the Compact-character lock against a bill position) needs `bill`:
  *   a unit test in W1 (`PlayerCompactController.test.ts`), a step here in W4.
  *   C-a4 (the nightly wipe) is a server test (`vote.owned.test.ts`).
- * - **W2** adds C-b1 … C-b6 (subjects at paths).
+ * - **W2 — subjects at paths** (a subject is a `subject` document at a
+ *   path; forums and chat ride it; who reads it is the path's readers):
+ *   - **C-b1** — `subject make` by name and by path (refused without the
+ *     pen), `subject list`, `forum on`, post, reply, read, vote, `forum
+ *     promote` to a child path, `subject children`, `subject close` (a post
+ *     refused, the pointer shown), `recall` finds the post;
+ *   - **C-b2** — `subject make`, `chat on`, join, post (a second player
+ *     hears it only after `title readers <path> public`), history,
+ *     anonymity, mute; `chat promote` of a group DM (its members read it);
+ *   - **C-b3** — a new player posts on Help (`/platform/help`) and a
+ *     moderator's act names it (`--in help`);
+ *   - **C-b4** — `forum read standing-act` resolves the law's board at
+ *     `/compact/legislature/floor/standing-act`;
+ *   - **C-b5** — a party forms; its chat at `/home/<leader>/party` carries a
+ *     line to both members only, and is closed when the party disbands;
+ *   - **C-b6** — a committee's channel at `/compact/committees/<name>` is
+ *     made and read by a member, refused to a stranger.
+ *   C-a4's document half is a server test (`record.documents-wipe.test.ts`).
  *
  * ⚠ `.dirty.`: the plan named this file `floor.census.wire.test.ts`; C-a2
  * hires a constable, mutes a player and files a case — rows the nightly
@@ -37,7 +54,8 @@ export const DIRTY_REASON =
 declareFile({
   file: 'floor.census.dirty.wire.test.ts',
   // `terminus` ships the Moderators' Guild a constable is hired from.
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
+  // `compact-law` ships the Acts whose subjects sit on the floor (C-b4).
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus', 'compact-law'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -149,6 +167,8 @@ let dee: Session;
 let overlay: Overlay | undefined;
 let iffyName = '';
 let beaName = '';
+let calName = '';
+let deeName = '';
 const liveMutes: number[] = [];
 const record: string[] = [];
 
@@ -159,8 +179,10 @@ suite('the floor census — the vote substrate (W1)', () => {
     iffy = await Session.open(iffyName, { startLocation: PLAZA, accountAgeS: 86_400 });
     beaName = uniqueHandle('census-bea');
     bea = await Session.open(beaName, { startLocation: PLAZA, accountAgeS: 86_400 });
-    cal = await Session.open(uniqueHandle('census-cal'), { startLocation: PLAZA, accountAgeS: 86_400 });
-    dee = await Session.open(uniqueHandle('census-dee'), { startLocation: PLAZA, accountAgeS: 86_400 });
+    calName = uniqueHandle('census-cal');
+    cal = await Session.open(calName, { startLocation: PLAZA, accountAgeS: 86_400 });
+    deeName = uniqueHandle('census-dee');
+    dee = await Session.open(deeName, { startLocation: PLAZA, accountAgeS: 86_400 });
     for (const s of [founder, iffy, bea, cal, dee]) await s.cmd('chat join help');
     for (const s of [iffy, bea, cal, dee]) expectOk(await s.cmd('introduce'));
     await founder.cmd('testharness sanction-clock clear');
@@ -238,4 +260,209 @@ suite('the floor census — the vote substrate (W1)', () => {
     expect(reasonOf((await say(dee, `poll vote ${jury} 1`)).r)).toBe('poll-closed');
     record.push(`C-a2 green: case ${caseN} contested; jury poll ${jury} voted, closed by the verdict with its totals`);
   }, 240_000);
+
+  /* ───────────── W2 — subjects at paths ───────────── */
+
+  const stamp = (): string => Date.now().toString(36).slice(-6);
+  const heard = (s: Session, words: string): boolean =>
+    s.framesOf('speech.channel').some((f) => squash(String(f.body ?? '')).includes(words));
+  const sid = async (s: Session): Promise<string> => {
+    const me = await s.query('me', { fields: 'ref' });
+    return `#${String((me[0] as { stuffId?: unknown } | undefined)?.stuffId ?? '')}`;
+  };
+
+  it('C-b1 — subject make by name and by path, list; forum on, post, reply, read, vote, promote to a child; children; close; recall', async () => {
+    const name = `cb1${stamp()}`;
+    const path = `/home/${bea.playerId}/${name}`;
+    const made = await say(bea, `subject make ${name}`);
+    expectOk(made.r);
+    expect(made.text, made.text).toContain(`Made ${path} — private, like your home;`);
+    expect(made.text, made.text).toContain('opens it.');
+
+    const noPen = await say(bea, `subject make /compact/census-${name}`);
+    expect(reasonOf(noPen.r), JSON.stringify(noPen.r.notes)).toBe('subject-no-pen');
+    expect(noPen.text, noPen.text).toContain(`You do not hold the pen at /compact/census-${name}.`);
+    const byPath = await say(founder, `subject make /compact/census-${name}`);
+    expectOk(byPath.r);
+    expect(byPath.text, byPath.text).toContain(`Made /compact/census-${name} — public, like everything outside a home;`);
+    const again = await say(bea, `subject make ${name}`);
+    expect(again.text, again.text).toContain(`There is already a subject at ${path}.`);
+    const reserved = await say(bea, 'subject make close');
+    expect(reserved.text, reserved.text).toContain('close is a reserved word.');
+
+    const listed = await say(bea, 'subject list');
+    expect(listed.text, listed.text).toContain(`${path} [private]`);
+
+    expectOk((await say(bea, `forum on ${name}`)).r);
+    const outside = await say(cal, `forum post ${path} from outside`);
+    expect(outside.text, outside.text).toContain(`No subject you can read is called ${path}.`);
+    expectOk((await say(bea, `title readers ${path} public`)).r);
+
+    const title = `census thread ${name}`;
+    const posted = await say(bea, `forum post ${name} --title "${title}" the census reads this ${name}`);
+    expectOk(posted.r);
+    const thread = /#([0-9a-f]{24})/.exec(posted.text)?.[1] ?? '';
+    expect(thread, posted.text).not.toBe('');
+    expectOk((await say(cal, `forum reply ${thread} a reply from cal`)).r);
+    const read = await say(cal, `forum read ${path}`);
+    expect(read.text, read.text).toContain(title);
+    const voted = await say(cal, `forum vote ${thread} up`);
+    expectOk(voted.r);
+    expect(voted.text, voted.text).toContain('Voted. Score now 2.');
+
+    const promoted = await say(cal, `forum promote ${path} ${thread} sub`);
+    expectOk(promoted.r);
+    expect(promoted.text, promoted.text).toContain(`Promoted the thread to ${path}/sub.`);
+
+    const notHers = await say(cal, `subject children ${path} holder`);
+    expect(notHers.text, notHers.text).toContain(`Only the holder of ${path} sets that.`);
+    const say1 = await say(bea, `subject children ${name} sometimes`);
+    expect(say1.text, say1.text).toContain('Say anyone or holder.');
+    const holderOnly = await say(bea, `subject children ${name} holder`);
+    expectOk(holderOnly.r);
+    expect(holderOnly.text, holderOnly.text).toContain(`Only you may open subjects under ${path}.`);
+    const second = await say(bea, `forum post ${name} --title "second ${name}" another thread`);
+    const thread2 = /#([0-9a-f]{24})/.exec(second.text)?.[1] ?? '';
+    const refusedFork = await say(cal, `forum promote ${path} ${thread2} sub2`);
+    expect(refusedFork.text, refusedFork.text).toContain(`Only the holder of ${path} opens subjects under it.`);
+
+    const notHolder = await say(cal, `subject close ${path}`);
+    expect(notHolder.text, notHolder.text).toContain(`Only the holder of ${path} closes it.`);
+    const closed = await say(bea, `subject close ${name} ${path}/sub`);
+    expectOk(closed.r);
+    expect(closed.text, closed.text).toContain(`Closed ${path}. It continues at ${path}/sub.`);
+    const twice = await say(bea, `subject close ${name}`);
+    expect(twice.text, twice.text).toContain(`${path} is already closed.`);
+    const late = await say(cal, `forum post ${path} too late`);
+    expect(late.text, late.text).toContain(`${path} is closed. It continues at ${path}/sub.`);
+
+    const found = await say(cal, `recall --scope forums ${name}`);
+    expect(found.text, found.text).toContain(title);
+    record.push(`C-b1 green: ${path} made, opened, posted, replied, voted, forked to ${path}/sub, held, closed; recall finds it`);
+  }, 240_000);
+
+  it('C-b2 — subject make, chat on, join, post heard only once public; history, anonymity, mute; chat promote of a group DM', async () => {
+    const name = `cb2${stamp()}`;
+    const path = `/home/${dee.playerId}/${name}`;
+    expectOk((await say(dee, `subject make ${name}`)).r);
+    const lit = await say(dee, `chat on ${name}`);
+    expectOk(lit.r);
+    expect(lit.text, lit.text).toContain(`Attached chat to '${path}'.`);
+    const shut = await say(cal, `chat join ${path}`);
+    expect(shut.text, shut.text).toContain(`No subject you can read is called ${path}.`);
+    cal.clearCaptures();
+    expectOk((await say(dee, `chat ${name} only dee may hear this`)).r);
+    await cal.listen(800).catch(() => '');
+    expect(heard(cal, 'only dee may hear this'), 'a private subject reaches no stranger').toBe(false);
+
+    expectOk((await say(dee, `title readers ${path} public`)).r);
+    expectOk((await say(cal, `chat join ${path}`)).r);
+    cal.clearCaptures();
+    expectOk((await say(dee, `chat ${name} now everyone may hear ${name}`)).r);
+    await cal.listen(800).catch(() => '');
+    expect(heard(cal, `now everyone may hear ${name}`), 'heard once public').toBe(true);
+    const history = await say(cal, `chat history ${path}`);
+    expect(history.text, history.text).toContain(`now everyone may hear ${name}`);
+    const anon = await say(dee, `chat anonymity ${name} forbid`);
+    expectOk(anon.r);
+    expect(anon.text, anon.text).toContain(`'${path}' now shows every poster's name.`);
+    const notHers = await say(cal, `chat anonymity ${path} permit`);
+    expect(notHers.text, notHers.text).toContain(`You do not hold the pen at ${path}.`);
+    expectOk((await say(cal, `chat mute ${path}`)).r);
+    cal.clearCaptures();
+    expectOk((await say(dee, `chat ${name} muted line ${name}`)).r);
+    await cal.listen(800).catch(() => '');
+    expect(heard(cal, `muted line ${name}`), 'a muted chat delivers nothing').toBe(false);
+
+    // A group DM → a subject in the promoter's home, read by its members.
+    // One object slot takes one word: the recipients are a union (`a,b`).
+    const dm = await say(dee, `dm ${await sid(cal)},${await sid(bea)} a group thread ${name}`);
+    expectOk(dm.r);
+    const chats = await say(dee, 'chat list');
+    const handle = /(\S+)\s+\[ad-hoc/.exec(chats.text)?.[1] ?? '';
+    expect(handle, `${dm.text} | ${chats.text}`).not.toBe('');
+    const promoted = await say(dee, `chat promote ${handle} grp${name}`);
+    expectOk(promoted.r);
+    const grp = `/home/${dee.playerId}/grp${name}`;
+    expect(promoted.text, promoted.text).toContain(
+      `Made ${grp} with its chat on. It is private, like your home; the conversation's members can read it.`,
+    );
+    expectOk((await say(bea, `chat join ${grp}`)).r);
+    const stranger = await say(founder, `chat join ${grp}`);
+    expect(stranger.text, stranger.text).toContain(`No subject you can read is called ${grp}.`);
+    record.push(`C-b2 green: ${path} lit, private then public, history, anonymity, mute; ${handle} promoted to ${grp}`);
+  }, 240_000);
+
+  it('C-b3 — a new player posts on Help; a moderator\'s act names it', async () => {
+    const newName = uniqueHandle('census-new');
+    const fresh = await Session.open(newName, { startLocation: PLAZA, accountAgeS: 86_400 });
+    try {
+      expectOk(await fresh.cmd('introduce'));
+      const line = `a newcomer asks ${stamp()}`;
+      expectOk((await say(fresh, `chat help ${line}`)).r);
+      await iffy.listen(800).catch(() => '');
+      expect(heard(iffy, line), 'Help reaches who joined it').toBe(true);
+      const act = await say(iffy, `mod mute ${newName} --in help --for 10m`);
+      expectOk(act.r);
+      expect(act.text, act.text).toMatch(/in Help/);
+      liveMutes.push(Number(/Entry (\d+):/.exec(act.text)?.[1]));
+      const refused = await say(fresh, 'chat help still here');
+      expect(reasonOf(refused.r)).toBe('moderation-muted');
+      record.push('C-b3 green: a newcomer posted on /platform/help; the constable\'s mute named Help');
+    } finally {
+      fresh.close();
+    }
+  }, 180_000);
+
+  it('C-b4 — `forum read standing-act` resolves the law\'s board on the floor', async () => {
+    const byLeaf = await say(cal, 'forum read standing-act');
+    expectOk(byLeaf.r);
+    const byPath = await say(cal, 'forum read /compact/legislature/floor/standing-act');
+    expectOk(byPath.r);
+    const listed = await say(cal, 'subject list');
+    expect(listed.text, listed.text).toContain('/compact/legislature/floor/standing-act [public]');
+    expect(listed.text, listed.text).toContain('/compact/legislature/floor [public]');
+    record.push('C-b4 green: standing-act resolves to /compact/legislature/floor/standing-act');
+  }, 60_000);
+
+  it('C-b5 — a party\'s chat at /home/<leader>/party reaches its members only, and closes at disband', async () => {
+    const party = `wardens${stamp()}`;
+    expectOk(await cal.cmd(`party form ${party}`));
+    expectOk(await cal.cmd(`party invite ${deeName}`));
+    expectOk(await dee.cmd('party accept'));
+    const chat = `/home/${cal.playerId}/party`;
+    for (const s of [dee, bea]) s.clearCaptures();
+    const line = `party line ${party}`;
+    expectOk((await say(cal, `chat ${chat} ${line}`)).r);
+    await dee.listen(800).catch(() => '');
+    await bea.listen(200).catch(() => '');
+    expect(heard(dee, line), 'a member hears the party').toBe(true);
+    expect(heard(bea, line), 'a stranger does not').toBe(false);
+    expectOk(await cal.cmd('party disband'));
+    const after = await say(cal, `chat ${chat} after the end`);
+    expect(after.text, after.text).toContain(`${chat} is closed.`);
+    record.push(`C-b5 green: ${chat} reached dee and not bea; closed at disband`);
+  }, 180_000);
+
+  it('C-b6 — a committee\'s channel at /compact/committees/<name> is made and read by a member, refused to a stranger', async () => {
+    const member = await Session.open(uniqueHandle('census-cm'), {
+      startLocation: '/world/testbed/place/works',
+      committees: ['/world/testbed'],
+    });
+    try {
+      const made = await say(member, 'committee channel');
+      expectOk(made.r);
+      const chan = /(\/compact\/committees\/[a-z0-9-]+)/.exec(made.text)?.[1] ?? '';
+      expect(chan, made.text).not.toBe('');
+      const line = `committee line ${stamp()}`;
+      expectOk((await say(member, `chat ${chan} ${line}`)).r);
+      const history = await say(member, `chat history ${chan}`);
+      expect(history.text, history.text).toContain(line);
+      const stranger = await say(cal, `chat join ${chan}`);
+      expect(stranger.text, stranger.text).toContain(`No subject you can read is called ${chan}.`);
+      record.push(`C-b6 green: ${chan} made and read by a member; refused to a stranger`);
+    } finally {
+      member.close();
+    }
+  }, 180_000);
 });

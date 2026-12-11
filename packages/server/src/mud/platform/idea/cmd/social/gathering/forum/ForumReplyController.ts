@@ -20,9 +20,7 @@ export default class ForumReplyController extends ForumControllerBase {
     if (!entryId) return this.fail(context, 'entry required', 'entry-required');
     const parent = await ForumsApi.getEntry(entryId);
     if (!parent) return this.fail(context, `No entry '${entryId}'.`, 'no-such-entry');
-    const view = await this.boardViewFor(parent.getBoard());
-
-    const isOrdered = view?.board.getOrganizer() === 'ordered';
+    const isOrdered = parent.getOrganizer() === 'ordered';
     const { relation, count } = this.valence(model);
 
     if (isOrdered) {

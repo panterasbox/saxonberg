@@ -1,7 +1,10 @@
 /**
- * Board / Entry persistence — plain `Document`s in `forum_boards` /
- * `forum_entries`. Covers field round-trip + the Thread(root)/Post(child)
- * reply-tree shape (`parent: null` = thread; `parent: <id>` = post).
+ * Entry persistence — a plain `Document` in `forum_entries`, keyed by its
+ * subject's PATH and its board's organizer (the floor build, D21; the
+ * `Board` record retired into the subject document). Covers field
+ * round-trip + the Thread(root)/Post(child) reply-tree shape (`parent:
+ * null` = thread; `parent: <id>` = post), and a promoted thread's
+ * `promotedTo`.
  *
  * Mongo is faked in-memory.
  */
@@ -9,7 +12,6 @@
 import "../../../../test-bootstrap";
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import Board from '../Board';
 import Entry from '../Entry';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 
@@ -50,37 +52,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Board', () => {
-  it('round-trips + belongs to a subject', async () => {
-    const b = new Board();
-    b.subject = 'subj-1';
-    b.organizer = 'open';
-    b.name = 'Gossip';
-    b.description = 'idle chatter';
-    await b.save();
-
-    const [f] = await Board.find({ subject: 'subj-1' });
-    expect(f!.getOrganizer()).toBe('open');
-    expect(f!.getName()).toBe('Gossip');
-    expect(f!.getDescription()).toBe('idle chatter');
-  });
-
-  it('round-trips the argument organizer', async () => {
-    const b = new Board();
-    b.subject = 'subj-2';
-    b.organizer = 'ordered';
-    b.name = 'Ranked-choice voting';
-    await b.save();
-
-    const [f] = await Board.find({ subject: 'subj-2' });
-    expect(f!.getOrganizer()).toBe('ordered');
-  });
-});
-
 describe('Entry', () => {
   it('a Thread holds a Post reply-tree', async () => {
     const thread = new Entry();
-    thread.board = 'board-1';
+    thread.subject = '/world/gossip';
     thread.parent = null;
     thread.author = 'p1';
     thread.title = 'Best soup?';
@@ -89,16 +64,19 @@ describe('Entry', () => {
     expect(thread.isRoot()).toBe(true);
 
     const post = new Entry();
-    post.board = 'board-1';
+    post.subject = '/world/gossip';
     post.parent = thread._id!;
     post.author = 'p2';
     post.body = 'Tomato, obviously.';
     await post.save();
     expect(post.isRoot()).toBe(false);
 
-    const roots = await Entry.find({ board: 'board-1', parent: null });
+    const roots = await Entry.find({ subject: '/world/gossip', organizer: 'open', parent: null });
     expect(roots).toHaveLength(1);
     expect(roots[0]!.getTitle()).toBe('Best soup?');
+    expect(roots[0]!.getSubject()).toBe('/world/gossip');
+    expect(roots[0]!.getOrganizer()).toBe('open');
+    expect(roots[0]!.getPromotedTo()).toBeNull();
 
     const children = await Entry.find({ parent: thread._id });
     expect(children).toHaveLength(1);
@@ -114,15 +92,26 @@ describe('Entry', () => {
 
   it('round-trips a typed argument edge', async () => {
     const claim = new Entry();
-    claim.board = 'board-2';
+    claim.subject = '/world/rcv';
+    claim.organizer = 'ordered';
     claim.parent = 'spine-1';
     claim.author = 'p3';
     claim.relation = 'objects-to';
     claim.body = 'Ballots are harder to count.';
     await claim.save();
 
-    const [f] = await Entry.find({ board: 'board-2' });
+    const [f] = await Entry.find({ subject: '/world/rcv', organizer: 'ordered' });
     expect(f!.getRelation()).toBe('objects-to');
     expect(f!.isRoot()).toBe(false);
+  });
+
+  it('round-trips a promoted thread\'s child path', async () => {
+    const thread = new Entry();
+    thread.subject = '/world/gossip';
+    thread.title = 'Soup';
+    thread.promotedTo = '/world/gossip/soup';
+    await thread.save();
+    const [f] = await Entry.find({ subject: '/world/gossip' });
+    expect(f!.getPromotedTo()).toBe('/world/gossip/soup');
   });
 });

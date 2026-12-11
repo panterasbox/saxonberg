@@ -157,10 +157,6 @@ describe('plannedIndexes', () => {
     expect(ttl?.keys).toEqual({ expiresAt: 1 });
     expect(ttl?.options.expireAfterSeconds).toBe(0);
 
-    const subjects = plan.find(
-      (i) => i.collection === Collections.ForumSubjects && i.options.unique
-    );
-    expect(subjects?.options.collation).toEqual({ locale: 'en', strength: 2 });
   });
 
   it('routes a `text: true` index through the text path, not createIndex', () => {

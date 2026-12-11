@@ -1,52 +1,35 @@
 /**
- * ChannelCatalogue — singleton Idea owning all chat runtime state.
+ * ChannelCatalogue — singleton Idea owning chat's runtime state.
  *
- * Post-retrofit, identity + audience live on the {@link Subject} layer
- * (`Channel.subject` → `Subject.owner` + `Subject.groupRef`). This
- * catalogue owns the chat-specific runtime: the `Channel` cache, the
- * ad-hoc registry, the history rings, and the audience-fanout
- * chokepoint. Subject resolution, group minting, and the per-subject
- * subscription store live on `SubjectCatalogue` (reached via the peer
- * singleton); chat reads them through here.
+ * ⭐ A persistent channel is a SUBJECT with its chat lit (the floor build,
+ * D21): its identity is the subject's path, its holder the path's, its
+ * audience the path's readers asked per person (D22). There is no channel
+ * record any more — this catalogue builds nothing persistent, it holds:
+ *   - `byHandle: Map<string, AdHocChannel>` — the runtime-only ad-hoc
+ *     (group-DM) registry;
+ *   - `history: Map<channelId, MessageFrame[]>` — per-channel history rings
+ *     (FIFO, `chat.historyCap`), keyed by a subject's path or an ad-hoc
+ *     handle.
  *
- * Holds:
- *   - `byName: Map<string, Channel>` — persistent channel cache,
- *     warmed at `onCreate` via `Channel.find({})`.
- *   - `byHandle: Map<string, AdHocChannel>` — runtime-only ad-hoc
- *     registry (no subject — `'ad-hoc'` stays runtime-only in v1).
- *   - `history: Map<channelId, MessageFrame[]>` — per-channel history
- *     rings (FIFO cap 200).
+ * Subscription state is per subject, keyed by path (`SubjectSubscriberMixin`
+ * via `SubjectApi`); `getSubscription`/`setSubscription` here map the
+ * chat-facing `{tunedIn, muted}` shape onto `{followed, mutedSurfaces}`.
  *
- * Subscription state moved from per-channel to **per-subject**
- * (`SubjectCatalogue`); `getSubscription`/`setSubscription` here map the
- * chat-facing `{tunedIn, muted}` shape onto the subject's `{followed,
- * mutedSurfaces}` (`free-chat` surface), migrating any legacy
- * `chat.subscription.<channelId>` key on first read.
- *
- * `postToChannel` is the single audience-fanout chokepoint: resolve
- * members (open: tuned-in subscribers; player-created: backing-group
- * members via the Subject's `groupRef`; ad-hoc: byHandle members),
- * compose a Scene with `meta.channelId` on every frame, append to the
- * history ring.
+ * `postToChannel` is the single audience-fanout chokepoint: the readers'
+ * question and a closed subject first, then the moderation question, then
+ * the frames, then the history ring.
  *
  * Not persisted itself; seed YAML is `{ class: /platform/idea/catalogue/ChannelCatalogue,
  * data: {} }`.
  */
 
-import { GrammarApi } from '../../../api/grammar';
 import { SecurityApi } from '../../../api/security';
 import { Idea } from '../../../lib/stuff/Idea';
-import { Channel } from '../../../lib/social/Channel';
-import type {
-  ChannelAnonymity,
-  ChannelRefusalReason,
-} from '../../../lib/social/Channel';
-import type { ActRefusal } from '../../../lib/craft/ActPlan';
-import type { GroupRole } from '../../../lib/social/Group';
+import type { ChannelAnonymity, SubjectSurface } from '../../../lib/forum/Subject';
+import type Subject from '../../../lib/forum/Subject';
 import { AdHocChannel } from '../../../lib/social/AdHocChannel';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import { Property, type PropValue } from '../../../lib/stuff/Propertied';
 import { MixinApi } from '../../../api/mixin';
 import { MessageApi } from '../../../api/message';
 import { ReactionApi } from '../../../api/reaction';
@@ -54,13 +37,10 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { Mml } from '../../../api/mml';
 import type { PresentationForm } from '../../../lib/description/NounPhrase';
 import { PlayerApi } from '../../../api/player';
-import { GroupApi } from '../../../api/group';
-import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
+import { SubjectApi, type SubjectAnswer } from '../../../api/subject';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import type Avatar from '../../../lib/character/Avatar';
-import type SubjectCatalogue from './SubjectCatalogue';
-import type Subject from '../../../lib/forum/Subject';
 import type { MessageFrame } from '@saxonberg/types';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
@@ -72,7 +52,6 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 /** Fallback when app-settings is unread (pre-warm / tests); the seeded
  * `chat.historyCap` is authoritative at runtime. */
 const DEFAULT_HISTORY_CAP = 200;
-const SUBJECTS_PATH = '/platform/idea/catalogue/SubjectCatalogue';
 
 /** The per-channel history ring cap (operator-tunable via `chat.historyCap`). */
 function historyCap(): number {
@@ -84,61 +63,38 @@ function historyCap(): number {
   }
 }
 
-/** Chat-facing subscription shape, mapped from the per-subject store. */
 /**
- * ⭐ `<spoiler>` is the one piece of markup a channel admits.
- *
- * Chat is where a spoiler gets blurted — "the boss is a mimic" lands
- * in a channel long before anybody writes the article — so a
- * collapsible is worth having here, and the client already renders one
- * click-to-reveal. The APPETITE half of the reveal model is all that
- * applies: a chat line carries no authored capability level, so there
- * is nothing to gate, only something to fold.
- *
- * ⚠ `'spoiler'` and not `'inert'`, let alone `'all'`. A chat line has
- * no render pipeline behind it, and the tags a player must never be
- * able to write are the ones that ACT or CLAIM: `<link>`/`<mention>`
- * become clickables that issue commands, and `<speech>`/`<name>` are
- * identity the composer emits on the server's authority. Headings and
- * tables are merely absurd in a spoken line; those are the ones that
- * would be a hole.
+ * ⭐ `<spoiler>` is the one piece of markup a channel admits — chat is where
+ * a spoiler gets blurted, and a chat line has no render pipeline behind it,
+ * so nothing that ACTS or CLAIMS (`<link>`, `<mention>`, `<speech>`,
+ * `<name>`) may be written.
  */
 const CHAT_SPOILERS = { tags: 'spoiler' } as const;
 
-/** A channel act's answer: the channel acted on, or the refusal. */
-export type ChannelActResult =
-  | { ok: true; channel: Channel }
-  | ActRefusal<ChannelRefusalReason>;
+/** A channel named in a command: the subject whose chat it is, or why none. */
+export type ChannelNamed =
+  | { ok: true; channel: Subject }
+  | { ok: false; reason: string; facts: Record<string, unknown> };
 
 /** A history read's answer: the ring, or the refusal. */
 export type ChannelHistoryResult =
   | { ok: true; frames: readonly MessageFrame[] }
-  | ActRefusal<ChannelRefusalReason>;
+  | { ok: false; reason: string; facts: Record<string, unknown> };
 
+/** Chat-facing subscription shape, mapped from the per-subject store. */
 export interface ChannelSubscription {
   tunedIn: boolean;
   muted: boolean;
 }
 
-const DEFAULT_SUBSCRIPTION: ChannelSubscription = {
-  tunedIn: true,
-  muted: false,
-};
-
 const ChannelCatalogueBase = Idea;
 
 export default class ChannelCatalogue extends ChannelCatalogueBase {
   /**
-   * a seeded reference catalogue the engine reads to answer *what exists in the world* — every one of these was a verb that simply died inside a circle (`help`, `spells`, `recipes`/`craft`, `studio`, `competence`, `government`): a player standing in their own circle could not read the rulebook.
-   *
-   * ⭐ Declared, not enumerated. This was one of twenty-seven
-   * template-path strings in `api/security.ts`, listed there
-   * *"because each is a singleton rather than a class of many"* —
-   * which a static on the class makes irrelevant. See
-   * `lib/security/BoundaryRole.ts`.
+   * A seeded reference catalogue the engine reads to answer *what exists in
+   * the world* — readable from inside a circle like every catalogue.
    */
   static boundaryRole: BoundaryRole = 'commons';
-
 
   /**
    * Residency veto - a load-bearing process-lifetime singleton is
@@ -147,91 +103,20 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
   }
-  private byName: Map<string, Channel> | null = null;
   private byHandle: Map<string, AdHocChannel> = new Map();
   private history: Map<string, MessageFrame[]> = new Map();
-
-  public override async onCreate(_context?: unknown): Promise<void> {
-    await this.warmCache();
-  }
-
-  public async warmCache(): Promise<void> {
-    const channels = await Channel.find({});
-    const map = new Map<string, Channel>();
-    for (const c of channels) {
-      // An archived channel (the content installer's archive-never-reap)
-      // is invisible to every read but never reaped.
-      if (c.isArchived()) continue;
-      map.set(c.name.toLowerCase(), c);
-    }
-    this.byName = map;
-  }
-
-  public invalidateCache(): void {
-    this.byName = null;
-  }
-
-  // --- Subject-layer access -----------------------------------------
-
-  /**
-   * The peer SubjectCatalogue singleton (sync; throws if unregistered).
-   *
-   * Resolved on EVERY call and deliberately not cached. This used to
-   * hold a live ref with no invalidation, which is the A.4 replacement
-   * hazard exactly: a hot reload mints a fresh `SubjectCatalogue`, and
-   * the stale cached ref would keep this catalogue pointed at the dead
-   * one for the rest of the process.
-   *
-   * Note this is one of the cases where `weak` would be the WRONG rule
-   * rather than a weaker one. A weak ref heals to `null` — permanently,
-   * because nothing re-populates the cache — so a hot reload that
-   * produced a perfectly good replacement would leave this reading
-   * nothing at all. The question the field asks is "which catalogue",
-   * an identity question, and the answer is a path resolved on read.
-   * `findByTemplatePath` is an O(1) hashtable lookup.
-   */
-  private subjectsSync(): SubjectCatalogue {
-    const s = StuffApi.findByTemplatePath<SubjectCatalogue>(SUBJECTS_PATH);
-    if (!s) {
-      throw new Error(
-        'ChannelCatalogue: SubjectCatalogue singleton not registered ' +
-          '(bootstrap order: SubjectCatalogue must precede ChannelCatalogue).',
-      );
-    }
-    return s;
-  }
-
-  /**
-   * Async twin of {@link subjectsSync} — faults the singleton in when it
-   * is not registered yet. Also uncached, for the same reason.
-   */
-  private async requireSubjects(): Promise<SubjectCatalogue> {
-    // ⭐ "Faults the singleton in when it is not registered yet" is
-    // precisely what `singleton` does: index read first, clone on a miss.
-    return StuffApi.singleton<SubjectCatalogue>(SUBJECTS_PATH);
-  }
-
-  /** Resolve the Subject a channel manifests, or null. */
-  public async subjectFor(channel: Channel): Promise<Subject | null> {
-    if (!channel.subject) return null;
-    const subjects = await this.requireSubjects();
-    return subjects.resolveById(channel.subject);
-  }
 
   // --- Channel resolution -------------------------------------------
 
   /**
-   * ⭐ The channel a player's words name (naming overhaul D-C5 rule 6) —
-   * by its chosen name through the one rule: an exact unique name wins
-   * without asking, a word that begins one finds it. A tie is no channel.
+   * ⭐ The channel a player's words name (G3): the subject named by its path
+   * or its last word among those `actor` may read, with its chat lit.
    */
-  public async resolveByName(name: string): Promise<Channel | null> {
-    const map = await this.ensureNameCache();
-    const answer = GrammarApi.nameAmong(
-      name,
-      [...map.values()].map((c) => ({ value: c, keywords: [c.name.toLowerCase()], title: c.name })),
-    );
-    return answer.kind === 'one' ? answer.one : null;
+  public async resolveFor(actor: Stuff, word: string): Promise<ChannelNamed> {
+    const named = await SubjectApi.resolve(actor, word);
+    if (!named.ok) return named;
+    if (!named.subject.hasChat()) return { ok: false, reason: 'no-such-channel', facts: { name: word } };
+    return { ok: true, channel: named.subject };
   }
 
   public resolveHandle(handle: string): AdHocChannel | null {
@@ -266,31 +151,15 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   }
 
   /**
-   * List every channel visible to `actor`: persistent channels whose
-   * Subject audience includes the actor (open: everyone), plus ad-hoc
-   * handles they're a member of.
+   * Every channel visible to `actor`: the subjects they may read with a chat
+   * lit, plus the ad-hoc handles they are a member of.
    */
   public async visibleChannels(actor: Stuff): Promise<{
-    persistent: Channel[];
+    persistent: Subject[];
     adHoc: AdHocChannel[];
   }> {
     AccessApi.requireActor(actor);
-    const map = await this.ensureNameCache();
-    const subjects = await this.requireSubjects();
-    const persistent: Channel[] = [];
-    for (const c of map.values()) {
-      const subj = c.subject ? await subjects.resolveById(c.subject) : null;
-      if (!subj) {
-        // Unbound legacy channel — treat as open.
-        persistent.push(c);
-        continue;
-      }
-      if (subj.isOpen()) {
-        persistent.push(c);
-        continue;
-      }
-      if (await subjects.isAudienceMember(actor, subj)) persistent.push(c);
-    }
+    const persistent = (await SubjectApi.readableBy(actor)).filter((s) => s.hasChat());
     const adHoc: AdHocChannel[] = [];
     for (const ad of this.byHandle.values()) {
       if (this.isAdHocMember(actor, ad)) adHoc.push(ad);
@@ -299,70 +168,55 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   }
 
   /**
-   * Compute the live audience for a persistent channel — tuned-in
-   * subscribers (open) or backing-group members (player-created via the
-   * Subject's `groupRef`), filtered to those NOT muted.
+   * The live audience for a subject's chat — everyone in the world who may
+   * read its path (D22) and is tuned in and not muted.
    *
-   * The audience is always the REGISTRY (field) avatar, even for a
-   * player who is currently inside a circle. Comms are seamless across
-   * the boundary (Decision N), but the redirect belongs at the delivery
-   * seam — `Avatar.handleMessage` forwards a parked body's frames to
-   * whatever sockets the live vessel holds — not here. A recipient is
-   * also the *viewer* every per-recipient MML name is lensed for, so
-   * putting the vessel in the audience makes a field-context render
-   * read circle-resident perception state, which the boundary denies:
-   * one person stepping into their circle killed the channel post for
-   * everyone (found live).
+   * The audience is always the REGISTRY (field) avatar, even for a player
+   * who is currently inside a circle. Comms are seamless across the
+   * boundary (Decision N), but the redirect belongs at the delivery seam —
+   * `Avatar.handleMessage` forwards a parked body's frames to whatever
+   * sockets the live vessel holds — not here.
    */
-  public async audienceFor(channel: Channel): Promise<Stuff[]> {
-    const subject = await this.subjectFor(channel);
-    if (channel.kind === 'open-join-standalone' || !subject || subject.isOpen()) {
-      const out: Stuff[] = [];
-      for (const av of PlayerApi.getAllAvatars()) {
-        const sub = this.getSubscription(av, channel);
-        if (sub.tunedIn && !sub.muted) out.push(av);
-      }
-      return out;
-    }
-    // player-created: route through the group substrate via the Subject.
-    const members = subject.getGroupRef()
-      ? await GroupApi.membersOf(subject.getGroupRef())
-      : [];
+  public async audienceFor(channel: Subject): Promise<Stuff[]> {
+    const readers = await SubjectApi.audienceOf(channel, PlayerApi.getAllAvatars());
     const out: Stuff[] = [];
-    for (const m of members) {
-      if (!PlayerApi.isAvatarStuff(m)) continue;
-      const sub = this.getSubscription(m, channel);
-      if (sub.tunedIn && !sub.muted) out.push(m);
+    for (const r of readers) {
+      if (!PlayerApi.isAvatarStuff(r)) continue;
+      const sub = this.getSubscription(r, channel);
+      if (sub.tunedIn && !sub.muted) out.push(r);
     }
     return out;
   }
 
   /**
-   * Post a chat frame to a persistent channel. Composes the Scene
-   * (toSelf + toAudience), stamps `meta.channelId`, and pushes the frame
-   * into the channel's history ring.
+   * Post a chat frame to a subject's chat. Composes the Scene (toSelf +
+   * toAudience), stamps `meta.channelId`, and pushes the frame into the
+   * channel's history ring.
    *
-   * ⭐ The admission question first (moderation-go-live D2): the speaker is
-   * asked of itself, at the channel's node, before the fan-out — so a
-   * muted line reaches no member and no history ring. The refusal is
-   * thrown; the command's root words it.
+   * ⭐ The readers and a closed subject first (D22–D23), then the admission
+   * question (moderation-go-live D2): the speaker is asked of itself, at
+   * the channel's node, before the fan-out — so a refused line reaches no
+   * member and no history ring. The refusal is thrown; the command's root
+   * words it.
    */
   public async postToChannel(
     speaker: Stuff,
-    channel: Channel,
+    channel: Subject,
     body: string,
     opts?: { anonymous?: boolean },
   ): Promise<void> {
+    const refused = await SubjectApi.mayPost(speaker, channel);
+    if (refused !== null) throw refused;
     if (MixinApi.isCitizen(speaker)) {
-      const refused = speaker.expressionRefusal({
+      const moderated = speaker.expressionRefusal({
         kind: 'speech',
-        node: new ModerationNode(`channel:${channel._id ?? channel.name}`),
-        where: channel.name,
+        node: new ModerationNode(`channel:${channel.getPath()}`),
+        where: channel.getTitle(),
         text: body,
         freeSlots: [],
         private: false,
       });
-      if (refused) throw refused;
+      if (moderated) throw moderated;
     }
     await this.fanOutPost(speaker, channel, body, opts);
   }
@@ -434,7 +288,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   /** The persistent channel's fan-out, after the gate. */
   private async fanOutPost(
     speaker: Stuff,
-    channel: Channel,
+    channel: Subject,
     body: string,
     opts?: { anonymous?: boolean },
   ): Promise<void> {
@@ -470,32 +324,33 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       : channel.permitsAnonymity()
         ? 'concise'
         : 'bare';
-    const channelId = channel._id ?? channel.name;
-    const subject = await this.subjectFor(channel);
+    // ⭐ A subject's chat is named by its PATH on the wire (D21): the
+    // channel id, its tag and its reaction scope; its title is what a line
+    // shows.
+    const channelId = channel.getPath();
+    const channelName = channel.getTitle();
     const audience = await this.audienceFor(channel);
     const commandId = ExecutionContextApi.getCurrentCommandContext()?.commandId;
-    const reactionScope =
-      'channel:' + (subject?.getGroupRef() || channelId);
+    const reactionScope = `channel:${channelId}`;
     const speakerName = Mml.actor(speaker, { form });
     const safeBody = Mml.markdownToMml(
       body,
       Mml.perceiverMentionResolver(speaker),
       CHAT_SPOILERS,
     );
-    const selfBody = Mml.compose`[${channel.name}] You: ${safeBody}`;
-    const peerBody = Mml.compose`[${channel.name}] ${speakerName}: ${safeBody}`;
+    const selfBody = Mml.compose`[${channelName}] You: ${safeBody}`;
+    const peerBody = Mml.compose`[${channelName}] ${speakerName}: ${safeBody}`;
 
     // ⭐ The channel rides a TAG as well as meta/payload (client-surface
     // D6): the record layer stores tags verbatim and nothing else of the
     // frame's shape, so a backfilled line can only find its channel's
     // terminal by this.
-    const channelTag = `channel:${channel.name}`;
-    // ⭐ A player-made channel is a private frequency (chat.md); an
-    // open-join channel is a common band and stays in the clear
-    // (broadcast-ready D8 — the server says which, the client never
-    // guesses).
+    const channelTag = `channel:${channelId}`;
+    // ⭐ A subject only its readers read is a private frequency (chat.md);
+    // a public one is a common band and stays in the clear (broadcast-ready
+    // D8 — the server says which, the client never guesses).
     const privacyTags =
-      channel.kind === 'player-created' ? [MessageApi.Tags.Privacy.Private] : [];
+      (await SubjectApi.readersWord(channelId)) === 'private' ? [MessageApi.Tags.Privacy.Private] : [];
     // ⭐ The act is noted BEFORE the line fans out (moderation-go-live W10,
     // found by its drive): a witness's gutter ring maps a delivered frame to
     // its act only when the act is already known at delivery
@@ -523,7 +378,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       .toSelf(selfBody)
       .payload({
         channelId,
-        channelName: channel.name,
+        channelName,
         ...(anonymous ? {} : { speaker: MessageApi.refOf(speaker) }),
         text: body,
       })
@@ -537,7 +392,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     };
     const basePayload = {
       channelId,
-      channelName: channel.name,
+      channelName,
       // ⚠ The speaker REF is omitted entirely for an anonymous post, not
       // blanked: a `StuffRef` carries a `stuffId`, and a client that has
       // one can ask the world about it. The rendered line is not the only
@@ -626,36 +481,21 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
 
   /**
    * ⭐ The history ring of a channel, for a READER (controller-liquidity
-   * D9): an ad-hoc handle's members, a persistent channel's audience.
-   * Fail-closed — an unknown id or a channel with no Subject refuses.
-   * `channelId` is a persistent channel's `_id` (or its name) or an
-   * ad-hoc handle.
+   * D9): an ad-hoc handle's members, a subject's readers. `word` is an
+   * ad-hoc handle, or a subject named by its path or last word.
    */
-  public async historyFor(
-    reader: Stuff,
-    channelId: string,
-  ): Promise<ChannelHistoryResult> {
+  public async historyFor(reader: Stuff, word: string): Promise<ChannelHistoryResult> {
     AccessApi.requireActor(reader);
-    const ad = this.byHandle.get(channelId);
+    const ad = this.byHandle.get(word);
     if (ad) {
       if (!this.isAdHocMember(reader, ad)) {
-        return { ok: false, reason: 'not-member' };
+        return { ok: false, reason: 'not-channel-member', facts: { name: word } };
       }
-      return { ok: true, frames: this.history.get(channelId) ?? [] };
+      return { ok: true, frames: this.history.get(word) ?? [] };
     }
-    const map = await this.ensureNameCache();
-    const c =
-      [...map.values()].find((x) => x._id === channelId) ??
-      map.get(channelId.toLowerCase()) ??
-      null;
-    if (!c) return { ok: false, reason: 'no-such-channel' };
-    const subject = await this.subjectFor(c);
-    if (!subject) return { ok: false, reason: 'no-subject' };
-    const subjects = await this.requireSubjects();
-    if (!(await subjects.isAudienceMember(reader, subject))) {
-      return { ok: false, reason: 'not-member' };
-    }
-    return { ok: true, frames: this.history.get(c._id ?? c.name) ?? [] };
+    const named = await this.resolveFor(reader, word);
+    if (!named.ok) return named;
+    return { ok: true, frames: this.history.get(named.channel.getPath()) ?? [] };
   }
 
   /**
@@ -669,338 +509,92 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     return key !== '' && [...ad.members].some((m) => m.getIdentityPath() === key);
   }
 
-  /**
-   * ⭐ May `actor` GOVERN this channel — rename it, set its anonymity,
-   * disband it (controller-liquidity D9: the gate lives on what it
-   * protects, so a replaced controller cannot skip it)? Only a
-   * player-created channel, and only its Subject's owner or the holder
-   * of the `owner` role of its audience group (a party's captain, who
-   * may not be its founder). Fail-closed: no Subject, or an actor who is
-   * not a player and owns no group, refuses.
-   */
-  private async governRefusal(
-    actor: Stuff,
-    c: Channel,
-  ): Promise<ActRefusal<ChannelRefusalReason> | null> {
-    // who is acting must be who is named (call-security pass D5)
-    AccessApi.requireActor(actor);
-    if (c.kind !== 'player-created') {
-      return { ok: false, reason: 'not-player-created' };
-    }
-    const subject = await this.subjectFor(c);
-    if (!subject) return { ok: false, reason: 'no-subject' };
-    const playerId = PlayerApi.isAvatarStuff(actor) ? actor.getPlayerId() : '';
-    if (playerId && subject.getOwner() === playerId) return null;
-    if (!subject.isOpen()) {
-      const keys = [playerId, actor.getIdentityPath() ?? ''].filter((k) => k);
-      for (const key of keys) {
-        const role = await GroupApi.roleOf(key, subject.getGroupRef());
-        if (role === 'owner') return null;
-      }
-    }
-    return { ok: false, reason: 'not-owner' };
-  }
-
   // --- Subscription (mapped onto the per-subject store) -------------
 
-  /**
-   * Read a player's chat subscription for a channel. Resolves through the
-   * channel's Subject (`free-chat` surface).
-   */
-  public getSubscription(avatar: Avatar, channel: Channel): ChannelSubscription {
-    if (!channel.subject) return { ...DEFAULT_SUBSCRIPTION };
-    const subjects = this.subjectsSync();
-    const sub = subjects.getSubscription(avatar, channel.subject);
-    return {
-      tunedIn: sub.followed,
-      muted: sub.mutedSurfaces.includes('open-chat'),
-    };
+  /** A player's chat subscription for a subject's chat (its `open-chat` surface). */
+  public getSubscription(avatar: Avatar, channel: Subject): ChannelSubscription {
+    const sub = subscriptionsOf(avatar, channel.getPath());
+    return { tunedIn: sub.followed, muted: sub.mutedSurfaces.includes('open-chat') };
   }
 
   public setSubscription(
     avatar: Avatar,
-    channel: Channel,
+    channel: Subject,
     next: Partial<ChannelSubscription>,
   ): ChannelSubscription {
-    if (!channel.subject) return { ...DEFAULT_SUBSCRIPTION, ...next };
-    const subjects = this.subjectsSync();
-    if (next.tunedIn !== undefined) {
-      subjects.follow(avatar, channel.subject, next.tunedIn);
-    }
-    if (next.muted !== undefined) {
-      subjects.mute(avatar, channel.subject, 'open-chat', next.muted);
-    }
-    const sub = subjects.getSubscription(avatar, channel.subject);
-    return {
-      tunedIn: sub.followed,
-      muted: sub.mutedSurfaces.includes('open-chat'),
-    };
+    const path = channel.getPath();
+    const current = subscriptionsOf(avatar, path);
+    const muted = new Set(current.mutedSurfaces);
+    if (next.muted === true) muted.add('open-chat');
+    if (next.muted === false) muted.delete('open-chat');
+    avatar.setSubjectSubscription(path, {
+      followed: next.tunedIn ?? current.followed,
+      mutedSurfaces: [...muted],
+    });
+    return this.getSubscription(avatar, channel);
   }
 
-  // --- Lifecycle: create / promote / disband / rename ---------------
+  // --- Lifecycle: light / promote / anonymity -----------------------
 
   /**
-   * Promote an ad-hoc channel into a persistent player-created channel +
-   * a curated Subject (managed group from the cohort). Members + history
-   * transfer; the ad-hoc entry is disbanded.
+   * `chat on <subject>`: light a subject's chat — the pen at its path,
+   * asked in the subject logic (D21).
    */
-  public async promoteAdHocToManaged(
-    handle: string,
-    newName: string,
-    promoter: Stuff,
-  ): Promise<Channel> {
-    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
-    // shared state; denied under circle scope with a receipt.
-    SecurityApi.assertFieldMutation(this, 'promoteAdHocToManaged');
+  public async attachChat(actor: Stuff, word: string): Promise<SubjectAnswer> {
+    SecurityApi.assertFieldMutation(this, 'attachChat');
+    return SubjectApi.light(actor, word, 'open-chat');
+  }
+
+  /**
+   * ⭐ `chat promote <handle> <name>` (D23): a group DM becomes a subject in
+   * the promoter's home with its chat lit, readable by the conversation's
+   * members — allowed by the promoter, in their own frame. Members and
+   * history transfer; the ad-hoc entry is disbanded.
+   */
+  public async promoteAdHoc(handle: string, name: string, promoter: Stuff): Promise<SubjectAnswer> {
+    SecurityApi.assertFieldMutation(this, 'promoteAdHoc');
     const ad = this.byHandle.get(handle);
-    if (!ad) throw new Error(`No ad-hoc channel with handle '${handle}'`);
-    const existing = await this.resolveByName(newName);
-    if (existing) {
-      throw new Error(`A channel named '${newName}' already exists.`);
+    if (!ad || !this.isAdHocMember(promoter, ad)) {
+      return { ok: false, reason: 'not-channel-member', facts: { name: handle } };
     }
-
-    const curatedMembers: { id: string; role: GroupRole }[] = [];
+    const made = await SubjectApi.make(promoter, name);
+    if (!made.ok) return made;
+    const lit = await SubjectApi.light(promoter, made.path, 'open-chat');
+    if (!lit.ok) return lit;
     for (const m of ad.members) {
-      if (m === promoter) continue;
-      const key = m.getTemplatePath();
-      if (!key) continue;
-      curatedMembers.push({ id: key, role: 'member' });
+      const id = m.getIdentityPath();
+      if (m === promoter || !id || id === promoter.getIdentityPath()) continue;
+      await SubjectApi.allowReader(promoter, made.path, id);
     }
-
-    const subjects = await this.requireSubjects();
-    const subject = await subjects.makeSubject(promoter, newName, {
-      curatedMembers,
-    });
-
-    const c = new Channel();
-    c.name = newName;
-    c.kind = 'player-created';
-    c.subject = subject._id!;
-    c.procedure = 'open';
-    await c.save();
-    await subjects.addManifestation(subject, 'open-chat', c._id!);
-
-    const map = await this.ensureNameCache();
-    map.set(newName.toLowerCase(), c);
-
     const oldRing = this.history.get(handle) ?? [];
-    this.history.set(c._id ?? c.name, [...oldRing]);
+    this.history.set(made.path, [...oldRing]);
     this.history.delete(handle);
     this.byHandle.delete(handle);
-
-    // The server's own words, not the promoter's: no admission question.
-    await this.fanOutPost(
-      promoter,
-      c,
-      `Promoted this conversation to channel '${newName}'.`,
-    );
-    return c;
+    const channel = await SubjectApi.subjectAt(made.path);
+    if (channel !== null) {
+      // The server's own words, not the promoter's: no admission question.
+      await this.fanOutPost(promoter, channel, `Promoted this conversation to channel '${name}'.`);
+    }
+    return { ok: true, reason: 'subject-chat-promoted', facts: { path: made.path }, path: made.path };
   }
 
   /**
-   * Create a new player-created channel + its curated Subject (managed
-   * group). The Subject owns identity + audience; the channel is its
-   * `free-chat` surface.
-   */
-  public async createPlayerChannel(owner: Stuff, name: string): Promise<Channel> {
-    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
-    // shared state; denied under circle scope with a receipt.
-    SecurityApi.assertFieldMutation(this, 'createPlayerChannel');
-    const subjects = await this.requireSubjects();
-    if (RESERVED_NAMES.has(name.toLowerCase())) {
-      throw new Error(`Reserved name '${name}' — pick another.`);
-    }
-    const existing = await this.resolveByName(name);
-    if (existing) {
-      throw new Error(`A channel named '${name}' already exists.`);
-    }
-    // makeSubject mints the managed group + enforces the global handle.
-    const subject = await subjects.makeSubject(owner, name, {});
-    const c = new Channel();
-    c.name = name;
-    c.kind = 'player-created';
-    c.subject = subject._id!;
-    c.procedure = 'open';
-    await c.save();
-    await subjects.addManifestation(subject, 'open-chat', c._id!);
-
-    const map = await this.ensureNameCache();
-    map.set(name.toLowerCase(), c);
-    return c;
-  }
-
-  /**
-   * Create a channel whose Subject is **bound to an existing groupRef**
-   * (rather than minting a fresh managed group). The party subsystem uses
-   * this to give a party a chat surface keyed on its own `party:<id>`
-   * roster — so chat is a pure consumer of the grouping facade and no
-   * managed `Group` is created. Returns the minted Channel.
-   */
-  public async createBoundChannel(
-    owner: Stuff,
-    name: string,
-    groupRef: string,
-  ): Promise<Channel> {
-    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
-    // shared state; denied under circle scope with a receipt.
-    SecurityApi.assertFieldMutation(this, 'createBoundChannel');
-    const subjects = await this.requireSubjects();
-    if (RESERVED_NAMES.has(name.toLowerCase())) {
-      throw new Error(`Reserved name '${name}' — pick another.`);
-    }
-    const existing = await this.resolveByName(name);
-    if (existing) {
-      throw new Error(`A channel named '${name}' already exists.`);
-    }
-    // Bind the existing ref — makeSubject mints nothing when groupRef is
-    // supplied (the `opts.groupRef` branch).
-    const subject = await subjects.makeSubject(owner, name, { groupRef });
-    const c = new Channel();
-    c.name = name;
-    c.kind = "player-created";
-    c.subject = subject._id!;
-    c.procedure = "open";
-    await c.save();
-    await subjects.addManifestation(subject, "open-chat", c._id!);
-
-    const map = await this.ensureNameCache();
-    map.set(name.toLowerCase(), c);
-    return c;
-  }
-
-  /**
-   * Attach a chat surface to an existing Subject (`chat on <subject>`).
-   * Only the Subject owner may attach — asked here, of the actor
-   * (controller-liquidity D9). The channel takes the Subject's title as
-   * its name.
-   */
-  public async attachChatToSubject(
-    actor: Stuff,
-    subject: Subject,
-    procedure: 'open' | 'ordered' = 'open',
-  ): Promise<ChannelActResult> {
-    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
-    // shared state; denied under circle scope with a receipt.
-    SecurityApi.assertFieldMutation(this, 'attachChatToSubject');
-    const playerId = PlayerApi.isAvatarStuff(actor) ? actor.getPlayerId() : '';
-    if (!playerId || subject.getOwner() !== playerId) {
-      return { ok: false, reason: 'not-owner' };
-    }
-    const subjects = await this.requireSubjects();
-    const surface = procedure === 'open' ? 'open-chat' : 'ordered-chat';
-    if (subject.hasManifestation(surface)) {
-      const existingId = subject.manifestationRef(surface);
-      const existing = existingId
-        ? (await Channel.findById(existingId)) ?? null
-        : null;
-      if (existing) {
-        const map = await this.ensureNameCache();
-        map.set(existing.name.toLowerCase(), existing);
-        return { ok: true, channel: existing };
-      }
-    }
-    const c = new Channel();
-    c.name = subject.getTitle();
-    c.kind = subject.isOpen() ? 'open-join-standalone' : 'player-created';
-    c.subject = subject._id!;
-    c.procedure = procedure;
-    await c.save();
-    await subjects.addManifestation(subject, surface, c._id!);
-    const map = await this.ensureNameCache();
-    map.set(c.name.toLowerCase(), c);
-    return { ok: true, channel: c };
-  }
-
-  /** `actor` ends a player-created channel it governs ({@link governRefusal}). */
-  public async disbandPlayerChannel(
-    actor: Stuff,
-    name: string,
-  ): Promise<ChannelActResult> {
-    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
-    // shared state; denied under circle scope with a receipt.
-    SecurityApi.assertFieldMutation(this, 'disbandPlayerChannel');
-    const c = await this.resolveByName(name);
-    if (!c) return { ok: false, reason: 'no-such-channel' };
-    const refused = await this.governRefusal(actor, c);
-    if (refused) return refused;
-    if (c.subject) {
-      const subjects = await this.requireSubjects();
-      const subj = await subjects.resolveById(c.subject);
-      if (subj) await subjects.deleteSubject(subj);
-    }
-    await c.delete();
-    const map = await this.ensureNameCache();
-    map.delete(name.toLowerCase());
-    if (c._id) this.history.delete(c._id);
-    return { ok: true, channel: c };
-  }
-
-  /**
-   * Set whether a channel permits anonymous posts — the owner's call,
-   * asked here of the actor exactly as `disband` asks it
-   * ({@link governRefusal}).
+   * Set whether a subject's chat permits anonymous posts — the holder's call
+   * about their own space, the pen at the subject's path.
    */
   public async setAnonymity(
     actor: Stuff,
-    name: string,
+    word: string,
     anonymity: ChannelAnonymity,
-  ): Promise<ChannelActResult> {
-    // Sandbox needs-a-guard: field-visible shared state.
+  ): Promise<SubjectAnswer> {
     SecurityApi.assertFieldMutation(this, 'setAnonymity');
-    const c = await this.resolveByName(name);
-    if (!c) return { ok: false, reason: 'no-such-channel' };
-    const refused = await this.governRefusal(actor, c);
-    if (refused) return refused;
-    c.anonymity = anonymity;
-    await c.save();
-    return { ok: true, channel: c };
+    const named = await this.resolveFor(actor, word);
+    if (!named.ok) return named;
+    return SubjectApi.light(actor, named.channel.getPath(), 'open-chat', { anonymity });
   }
 
-  /** `actor` renames a channel it governs ({@link governRefusal}). */
-  public async renamePlayerChannel(
-    actor: Stuff,
-    oldName: string,
-    newName: string,
-  ): Promise<ChannelActResult> {
-    // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
-    // shared state; denied under circle scope with a receipt.
-    SecurityApi.assertFieldMutation(this, 'renamePlayerChannel');
-    const c = await this.resolveByName(oldName);
-    if (!c) return { ok: false, reason: 'no-such-channel' };
-    const refused = await this.governRefusal(actor, c);
-    if (refused) return refused;
-    if (RESERVED_NAMES.has(newName.toLowerCase())) {
-      return { ok: false, reason: 'reserved-name' };
-    }
-    const clash = await this.resolveByName(newName);
-    if (clash) return { ok: false, reason: 'name-taken' };
-    c.name = newName;
-    await c.save();
-    // Rename the Subject handle (and its backing group) to match.
-    if (c.subject) {
-      const subjects = await this.requireSubjects();
-      const subj = await subjects.resolveById(c.subject);
-      if (subj) await subjects.renameSubject(subj, newName);
-    }
-    const map = await this.ensureNameCache();
-    map.delete(oldName.toLowerCase());
-    map.set(newName.toLowerCase(), c);
-    return { ok: true, channel: c };
-  }
-
-  /**
-   * Ids of every managed Group backing a chat channel — now owned by the
-   * Subject layer. Delegates to `SubjectCatalogue.getBackingGroupIds` so
-   * the user-facing `group list` view still filters channel-backing
-   * Groups out.
-   */
-  public async getBackingGroupIds(): Promise<ReadonlySet<string>> {
-    const subjects = await this.requireSubjects();
-    return subjects.getBackingGroupIds();
-  }
-
-  public reservedNames(): ReadonlySet<string> {
-    return RESERVED_NAMES;
+  public async reservedNames(): Promise<ReadonlySet<string>> {
+    return SubjectApi.reservedNames();
   }
 
   public canDestruct(): VetoResult {
@@ -1011,38 +605,18 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         'use forceDestruct (admin-gated) if you really mean it',
     };
   }
-
-  private async ensureNameCache(): Promise<Map<string, Channel>> {
-    if (this.byName) return this.byName;
-    await this.warmCache();
-    return this.byName!;
-  }
 }
-
-/**
- * ⚠ **Every subcommand in `chat.yaml`, and it must stay that way.** The
- * bare post is a FALLTHROUGH, so a channel named `history` would be
- * unreachable — `chat history` resolves to the subcommand forever. A new
- * subcommand that is not listed here silently steals a name somebody
- * could already have taken.
- */
-const RESERVED_NAMES: ReadonlySet<string> = new Set([
-  'anonymity',
-  'list',
-  'join',
-  'leave',
-  'mute',
-  'unmute',
-  'who',
-  'make',
-  'on',
-  'rename',
-  'disband',
-  'history',
-  'promote',
-]);
 
 function avatarPlayerIdOf(s: Stuff): string {
   if (PlayerApi.isAvatarStuff(s)) return s.getPlayerId();
   return s.stuffId;
+}
+
+/** A person's stored subscription to `path`, with the default (followed, nothing muted). */
+function subscriptionsOf(avatar: Avatar, path: string): { followed: boolean; mutedSurfaces: SubjectSurface[] } {
+  const raw = avatar.getSubjectSubscription(path);
+  return {
+    followed: typeof raw?.followed === 'boolean' ? raw.followed : true,
+    mutedSurfaces: Array.isArray(raw?.mutedSurfaces) ? [...raw.mutedSurfaces] : [],
+  };
 }

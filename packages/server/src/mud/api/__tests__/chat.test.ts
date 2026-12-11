@@ -27,12 +27,12 @@ describe('ChatLogic singleton encapsulation', () => {
     // (the catalogue resolution that follows is async and irrelevant —
     // the singleton is registered before the first await). Swallow the
     // dangling promise; we only need the singleton to exist.
-    void ChatApi.getBackingGroupIds().catch(() => undefined);
+    void ChatApi.catalogue().catch(() => undefined);
     const logic = StuffApi.findByTemplatePath<ChatLogic>('/platform/idea/api/chat');
     expect(logic).toBeDefined();
     // The test module is not `mud/api/chat#ChatApi`, so the FromModule
     // gate on the logic's own methods denies the call. The gate fires
     // synchronously even for async methods.
-    expect(() => logic!.getBackingGroupIds()).toThrow(SecurityError);
+    expect(() => logic!.catalogue()).toThrow(SecurityError);
   });
 });

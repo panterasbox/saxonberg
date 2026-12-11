@@ -1,0 +1,6 @@
+# A subject named by a path or a word that names none the actor may read
+# (G3). § The words.
+topic: shell.error
+facts:
+  word: text
+says: "No subject you can read is called {{ word }}."

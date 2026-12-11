@@ -391,6 +391,12 @@ export class Session {
   public cookie = '';
 
   /**
+   * The character this session plays (set at `play`) — its home is
+   * `/home/<playerId>`, where `subject make <name>` lands (floor D18).
+   */
+  public playerId = '';
+
+  /**
    * Open a session and walk the roster handshake into the world.
    *
    * ⚠ A fresh socket lands on the CHARACTER-SELECT layer, not in the
@@ -668,6 +674,7 @@ export class Session {
    * cannot be mistaken for the probe's answer.
    */
   private async enterWorld(playerId: string, suffix = ''): Promise<void> {
+    this.playerId = playerId;
     this.ws.send(
       JSON.stringify({ type: 'command', payload: { text: `play ${playerId}${suffix}` } })
     );

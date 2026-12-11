@@ -1,0 +1,28 @@
+# A subject — a place to talk, kept at a path like any paper (the floor
+# build, D18): whoever holds the path keeps the subject, and who reads it is
+# the path's readers (`title readers`), as for any document. Its posts are
+# its record (`forum_entries`, keyed by this path); its chat is lit or not.
+#
+# `surfaces` names what is lit — `open-forum`, `ordered-forum`, `open-chat`
+# (with its `anonymity`: permitted · forbidden), `ordered-chat`. `children`
+# is `holder` when only the holder may open subjects under it; absent, anyone
+# who can read it may. `closed` (with an optional `continuesAt`) makes it
+# read-only. `wipedWithAccounts` marks a subject the nightly reset takes with
+# the accounts (a bill's).
+#
+# Written by the plain save (the maker holds the pen), or by the code that
+# made it (a party's chat, a committee's channel, a bill's subject). Packs
+# ship theirs from `content/subjects/*.yaml`, each naming its `path:`.
+title: Subject
+traits:
+  titled: { field: title }
+  keyworded: {}
+  tree: { parent: folder }
+  catalogued: { by: /platform/idea/catalogue/SubjectCatalogue, load: per-path }
+fields:
+  title: { type: string, required: true }
+  description: { type: string }
+  surfaces: { type: map, required: true }
+  children: { type: string }
+  closed: { type: map }
+  wipedWithAccounts: { type: boolean }

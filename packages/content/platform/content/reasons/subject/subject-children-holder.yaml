@@ -1,0 +1,4 @@
+# `subject children <subject> holder` (D23). § The words.
+facts:
+  path: text
+says: "Only you may open subjects under {{ path }}."

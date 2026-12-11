@@ -2802,22 +2802,24 @@ export interface MqlQueryErrorEnvelope {
 
 /**
  * What a forum subscription watches:
- *   - `subjects` — the Subjects the viewer can see, each with the
- *     surfaces it lights up; `id` is unused. This is the rail.
- *   - `index` — the set of boards the viewer can see (the forum landing
- *     list); `id` is unused.
- *   - `board` — a board's thread-list; `id` is the board `_id` or its flat
- *     title handle.
+ *   - `subjects` — the subjects the viewer may read, each with the surfaces
+ *     it lights up; `id` is unused. This is the rail.
+ *   - `index` — the boards the viewer may read (the forum landing list);
+ *     `id` is unused.
+ *   - `board` — a board's thread-list; `id` is the subject's PATH (the floor
+ *     build, D21), `organizer` which of its two boards (absent: its open
+ *     forum when lit, else its ordered one).
  *   - `thread` — a thread's post-tree; `id` is the thread-root entry `_id`.
  *
  * ⭐ `subjects` and `index` are not the same question. A board is one
  * SURFACE of a subject; the rail is a list of subjects, and a subject may
- * light up as many as four. Watching boards can only ever produce a flat
- * list of boards, which is the shape the client was stuck in.
+ * light up as many as four.
  */
 export interface ForumSubscriptionScope {
   kind: ForumScopeKind;
   id: string;
+  /** For a `board` scope: which of the subject's two boards. */
+  organizer?: 'open' | 'ordered';
 }
 
 /**
@@ -2826,10 +2828,7 @@ export interface ForumSubscriptionScope {
  * ⚠⚠ **Exported because the vocabulary had a second copy, and it
  * drifted.** The inbound WS handler listed the kinds literally as a
  * shape-check; adding `subjects` to the type and to the registry left
- * that list stale, and it **returned silently** — the client subscribed,
- * the server dropped the message with no error envelope, and the rail
- * rendered its honest empty state over a subject that existed. Nothing
- * failed, because the failure was the silence. Both sides read this now.
+ * that list stale, and it **returned silently**. Both sides read this now.
  */
 export const FORUM_SCOPE_KINDS = [
   'subjects',
@@ -2840,61 +2839,45 @@ export const FORUM_SCOPE_KINDS = [
 
 export type ForumScopeKind = (typeof FORUM_SCOPE_KINDS)[number];
 
-/** The audience a subject binds, projected for display. */
+/**
+ * Who reads a subject, projected for display: its path's readers (the floor
+ * build, D22) — `public`, everyone; `private`, its holder and whoever they
+ * allow.
+ */
 export interface SubjectAudience {
-  /**
-   * `open` — every player. `bound` — an existing group ref the subject
-   * consumes and did not mint. `curated` — a managed group minted
-   * alongside the subject, carrying owner/admin/member roles.
-   */
-  kind: 'open' | 'bound' | 'curated';
-  /** What to show beside the title: the ref, or a word for the kind. */
+  kind: 'public' | 'private';
+  /** What to show beside the title. */
   label: string;
 }
 
 /**
- * One Subject projected for the rail.
+ * One subject projected for the rail.
  *
- * ⭐ **A subject is ONE record: identity + audience + the surfaces it
- * lights up.** It is not a board — a board is one of the four surfaces a
- * subject can light. Which is why switching surfaces changes the
- * rendering and not the room: one audience, one membership, one invite
- * list, whichever surface you are looking at.
+ * ⭐ **A subject is ONE record: a path, its readers, and the surfaces it
+ * lights up** (the floor build, D18). It is not a board — a board is one of
+ * the four surfaces a subject can light. Every command names it by its path
+ * (or its last word, when that is unambiguous).
  */
 export interface ForumSubjectRecord {
+  /** The subject's path — its identity, and how every command names it. */
   id: string;
+  path: string;
   title: string;
   /**
-   * `venue` — board-grain, addressed by a flat-global handle.
-   * `topic` — a promoted thread, addressed by the board-scoped
-   * `parent/name` handle and inheriting the parent's audience.
+   * The nearest subject above this one in the tree (a promoted thread's
+   * parent, a bill's law), or null.
    */
-  grain: 'venue' | 'topic';
-  /** How every command addressing this subject names it. */
-  handle: string;
-  /** For a topic-grain subject, its parent subject's id. */
   parent: string | null;
   audience: SubjectAudience;
   /** The surfaces this subject has lit, in vocabulary order. */
   surfaces: SubjectSurfaceName[];
+  /** A closed subject: read-only, and where it continues (null: nowhere named). */
+  closed: { continuesAt: string | null } | null;
   /**
-   * The backing document id per lit surface — a `Board` for the forum
-   * surfaces, a `Channel` for the chat ones.
-   *
-   * ⚠⚠ **Without this the two forum surfaces are indistinguishable to a
-   * client.** A subject's handle addresses the SUBJECT, and
-   * `resolveBoardByHandle` resolves it to a board with a documented
-   * tie-break — *"Popularity wins the rare both-lit case."* That
-   * assumption held while no surface let you light both; the subject
-   * tabs invite exactly that, and switching to Argument then silently
-   * re-rendered the popularity board. Found by driving.
-   */
-  surfaceRefs: Partial<Record<SubjectSurfaceName, string>>;
-  /**
-   * Objections on this subject's argument board that nothing answers.
-   * Zero when there is no argument surface. ⚠ Derived from the SAME
-   * `openObjection` computation the entry projection uses — the badge and
-   * the rows must never be able to disagree.
+   * Objections on this subject's ordered board that nothing answers. Zero
+   * when there is no ordered board. ⚠ Derived from the SAME `openObjection`
+   * computation the entry projection uses — the badge and the rows must
+   * never be able to disagree.
    */
   openObjections: number;
 }
@@ -2918,7 +2901,8 @@ export interface ForumEntryRecord {
   id: string;
   /** Parent entry id, or null for a thread root. */
   parent: string | null;
-  board: string;
+  /** The path of the subject whose board this entry is on. */
+  subject: string;
   /** Author player reference (durable id; empty for anonymous guests). */
   author: string;
   /** Author display name captured at post time (the byline). */
@@ -2933,8 +2917,8 @@ export interface ForumEntryRecord {
   /** Anti-snowball display gate: the net score, or null while suppressed. */
   displayScore: number | null;
   state: 'active' | 'locked';
-  /** Promoted thread-subject id, or null. */
-  subject: string | null;
+  /** The path of the child subject this thread was promoted to, or null. */
+  promotedTo: string | null;
   /** Creation time (ms since epoch). */
   createdAt: number;
   /** Last-edit time (ms since epoch), or null — drives the "edited" marker. */

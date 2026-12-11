@@ -2,8 +2,9 @@
  * ChatApi — thin facade over the ChannelCatalogue singleton.
  *
  * Stable caller-facing surface for the chat controllers, the DM
- * handle-forwarding path (`resolveHandleForActor`), and the
- * promotion flow.
+ * handle-forwarding path, and the promotion flow. ⭐ A persistent channel is
+ * a SUBJECT with its chat lit (the floor build, D21): named by its path or
+ * its last word, read by the path's readers.
  *
  * Thin, security-gated forwarding shell: the logic lives in the
  * hot-reloadable {@link ChatLogic} singleton at `/platform/idea/api/chat`, reached
@@ -14,16 +15,13 @@
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
-import type { Channel } from '../lib/social/Channel';
-import type { ChannelAnonymity } from '../lib/social/Channel';
-import type Subject from '../lib/forum/Subject';
-import type { AdHocChannel } from '../lib/social/AdHocChannel';
+import type { ChannelAnonymity } from '../lib/forum/Subject';
 import type ChannelCatalogue from '../platform/idea/catalogue/ChannelCatalogue';
 import type {
-  ChannelActResult,
   ChannelHistoryResult,
-  ChannelSubscription,
+  ChannelNamed,
 } from '../platform/idea/catalogue/ChannelCatalogue';
+import type { SubjectAnswer } from './subject';
 import { ChatLogic } from '../platform/idea/api/ChatLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
@@ -46,99 +44,49 @@ function logic(): ChatLogic {
 }
 
 export class ChatApi {
-  static async resolveByName(name: string): Promise<Channel | null> {
-    return logic().resolveByName(name);
-  }
-
-  static async createPlayerChannel(
-    owner: Stuff,
-    name: string,
-  ): Promise<Channel> {
-    return logic().createPlayerChannel(owner, name);
-  }
-
-  static async createBoundChannel(
-    owner: Stuff,
-    name: string,
-    groupRef: string,
-  ): Promise<Channel> {
-    return logic().createBoundChannel(owner, name, groupRef);
-  }
-
-  /** `actor` lights a chat surface on a Subject it owns. */
-  static async attachChatToSubject(
-    actor: Stuff,
-    subject: Subject,
-    procedure?: 'open' | 'ordered',
-  ): Promise<ChannelActResult> {
-    return logic().attachChatToSubject(actor, subject, procedure);
-  }
-
   /**
-   * `actor` ends a player-created channel it governs — the Subject's
-   * owner, or the owner of its audience group (a party's captain). The
-   * gate is the catalogue's (controller-liquidity D9).
+   * The channel `word` names for `actor` (G3): the subject by its path or
+   * last word among those `actor` may read, with its chat lit.
    */
-  static async disbandPlayerChannel(
-    actor: Stuff,
-    name: string,
-  ): Promise<ChannelActResult> {
-    return logic().disbandPlayerChannel(actor, name);
+  static async resolveFor(actor: Stuff, word: string): Promise<ChannelNamed> {
+    return logic().resolveFor(actor, word);
+  }
+
+  /** `chat on <subject>` — `actor` lights the subject's chat (the pen at its path). */
+  static async attachChat(actor: Stuff, word: string): Promise<SubjectAnswer> {
+    return logic().attachChat(actor, word);
   }
 
   /**
-   * Set whether a channel permits anonymous posts. ⭐ The owner's call
-   * about their own space — a values question a community gets to
-   * answer. Refused unless `actor` governs the channel.
+   * Set whether a subject's chat permits anonymous posts. ⭐ The holder's
+   * call about their own space — the pen at the subject's path.
    */
   static async setAnonymity(
     actor: Stuff,
-    name: string,
+    word: string,
     anonymity: ChannelAnonymity,
-  ): Promise<ChannelActResult> {
-    return logic().setAnonymity(actor, name, anonymity);
-  }
-
-  /** `actor` renames a channel it governs. */
-  static async renamePlayerChannel(
-    actor: Stuff,
-    oldName: string,
-    newName: string,
-  ): Promise<ChannelActResult> {
-    return logic().renamePlayerChannel(actor, oldName, newName);
+  ): Promise<SubjectAnswer> {
+    return logic().setAnonymity(actor, word, anonymity);
   }
 
   /**
-   * A channel's history ring, for `reader` — refused unless the reader
-   * is in its audience (an ad-hoc handle's members).
+   * A channel's history ring, for `reader` — refused unless the reader may
+   * read it (an ad-hoc handle's members; a subject's readers).
    */
-  static async historyFor(
-    reader: Stuff,
-    channelId: string,
-  ): Promise<ChannelHistoryResult> {
-    return logic().historyFor(reader, channelId);
+  static async historyFor(reader: Stuff, word: string): Promise<ChannelHistoryResult> {
+    return logic().historyFor(reader, word);
   }
 
-  static async promoteAdHocToManaged(
-    handle: string,
-    newName: string,
-    promoter: Stuff,
-  ): Promise<Channel> {
-    return logic().promoteAdHocToManaged(handle, newName, promoter);
+  /**
+   * `chat promote <handle> <name>` (D23): the group DM becomes a subject in
+   * the promoter's home, chat lit, its members allowed to read it.
+   */
+  static async promoteAdHoc(handle: string, name: string, promoter: Stuff): Promise<SubjectAnswer> {
+    return logic().promoteAdHoc(handle, name, promoter);
   }
 
   static async catalogue(): Promise<ChannelCatalogue> {
     return logic().catalogue();
-  }
-
-  /**
-   * Set of Group `_id`s that back chat channels. Consumed by
-   * `GroupListController` to filter channel-backing Groups
-   * out of the user-facing `group list` view. Groups themselves know
-   * nothing about chat; ownership of this bookkeeping lives here.
-   */
-  static async getBackingGroupIds(): Promise<ReadonlySet<string>> {
-    return logic().getBackingGroupIds();
   }
 }
 

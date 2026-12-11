@@ -297,6 +297,21 @@ async function maySetReaders(
   return role === 'owner' || role === 'admin';
 }
 
+/** The shape of a group reference: `<source>:<id>`. */
+const GROUP_REF = /^[a-z][a-z-]*:\S+$/;
+
+/** Does the grouping facade resolve `ref` — a provider for its source answers its members? */
+async function groupRefResolves(ref: string): Promise<boolean> {
+  try {
+    await GroupApi.membersOf(ref);
+    return true;
+  } catch (err) {
+    // @quiet a ref no provider answers names no group: the caller refuses it as nobody named.
+    void err;
+    return false;
+  }
+}
+
 /** A managed group by name, as its ref — or null. */
 async function groupRefNamed(word: string): Promise<string | null> {
   const group = await (await GroupApi.registry()).managed().findByName(word);
@@ -308,6 +323,11 @@ async function groupRefNamed(word: string): Promise<string | null> {
  * path; else a group by name, by its ref; else null (nobody by that name).
  */
 async function allowEntryFor(word: string): Promise<string | null> {
+  // ⭐ Generalized (floor D22): a person's identity path, or any group
+  // reference the grouping facade resolves (`party:`, `guild:`, `contacts:`,
+  // `mql:`, `managed:`), is stored as it is given.
+  if (PlayerApi.isAvatarIdentityPath(word)) return word;
+  if (GROUP_REF.test(word) && (await groupRefResolves(word))) return word;
   const person = PlayerApi.findAvatarByName(word);
   const id = person?.getIdentityPath();
   if (id) return id;
@@ -321,6 +341,7 @@ async function allowEntryFor(word: string): Promise<string | null> {
  * still be taken off. -1 when nothing answers.
  */
 async function deniedIndex(allow: readonly string[], word: string): Promise<number> {
+  if (allow.includes(word)) return allow.indexOf(word);
   const online = PlayerApi.findAvatarByName(word)?.getIdentityPath();
   if (online && allow.includes(online)) return allow.indexOf(online);
   const group = await groupRefNamed(word);
@@ -352,7 +373,11 @@ interface ReadersSet {
  * is not one is thrown. `inherit` beside another change clears the folder's
  * own setting first, then files the rest over what it now follows (D42).
  */
-async function setReadersImpl(rawPath: string, change: ReadersChange): Promise<ReadersSet | Refusal> {
+async function setReadersImpl(
+  rawPath: string,
+  change: ReadersChange,
+  byMaker = false,
+): Promise<ReadersSet | Refusal> {
   const path = normalBranch(rawPath, 'setReaders');
   // Nobody holds the root of the tree, nor `/home` above every home: their
   // readers are nobody's to set (D89) — a setting there would open homes.
@@ -363,7 +388,9 @@ async function setReadersImpl(rawPath: string, change: ReadersChange): Promise<R
   const id = actor instanceof Stuff ? actor.getIdentityPath() : null;
   const holder = await holderOrRefusal(path);
   if (holder instanceof Refusal) return holder;
-  if (!(actor instanceof Stuff) || !id || !(await maySetReaders(actor, id, holder, path))) {
+  // ⭐ The code that just made a subject here sets its readers (floor S20):
+  // the same change the holder would make, with no holder acting.
+  if (!byMaker && (!(actor instanceof Stuff) || !id || !(await maySetReaders(actor, id, holder, path)))) {
     return new Refusal('title-not-held', { path });
   }
   let followed: ReadersRule | null = null;
@@ -593,6 +620,13 @@ export class AccessLogic extends ApiLogic {
     const set = await setReadersImpl(path, change);
     if (set instanceof Refusal) return set;
     return toldOf(normalBranch(path, 'setReaders'), set.rule, set.followed, set.allowed, set.denied);
+  }
+
+  /** See {@link AccessApi.setReadersFor}. */
+  @CallSecurity(AccessApiCallers)
+  public async setReadersFor(path: string, change: ReadersChange): Promise<void> {
+    const set = await setReadersImpl(path, change, true);
+    if (set instanceof Refusal) throw set;
   }
 
   /** See {@link AccessApi.mayRead}. */

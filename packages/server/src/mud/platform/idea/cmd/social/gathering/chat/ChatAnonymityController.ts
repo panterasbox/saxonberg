@@ -37,14 +37,12 @@ export default class ChatAnonymityController extends ChatControllerBase {
       name,
       setting === 'permit' ? 'permitted' : 'forbidden',
     );
-    if (!res.ok) {
-      return this.fail(context, this.refusalLine(res.reason, name), res.reason);
-    }
+    if (!res.ok) return this.refuse(context, res);
     this.send(
       context,
       setting === 'permit'
-        ? Mml.compose`\n'${res.channel.name}' now permits anonymous posts.\n`
-        : Mml.compose`\n'${res.channel.name}' now shows every poster's name.\n`,
+        ? Mml.compose`\n'${res.path}' now permits anonymous posts.\n`
+        : Mml.compose`\n'${res.path}' now shows every poster's name.\n`,
     );
   }
 }

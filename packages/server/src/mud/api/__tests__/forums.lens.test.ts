@@ -13,18 +13,11 @@
  */
 
 import "../../../test-bootstrap";
-import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../forums';
-import SubjectCatalogue from '../../platform/idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
-import {
-  makeStuff,
-  makeStuffAtPath,
-} from '../../lib/security/__tests__/test-setup';
-import { PersistenceManager } from '../../../backend/PersistenceManager';
+import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../stuff';
-import { PlayerApi } from '../player';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type Entry from '../../lib/forum/Entry';
 import {
@@ -32,18 +25,9 @@ import {
   type SubjectSubscriber,
 } from '../../lib/forum/SubjectSubscriber';
 import { TestHarnessApi } from '../test-harness';
+import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
 
-let store: Map<string, Map<string, Record<string, unknown>>>;
-let idCounter = 0;
-
-function col(name: string): Map<string, Record<string, unknown>> {
-  let c = store.get(name);
-  if (!c) {
-    c = new Map();
-    store.set(name, c);
-  }
-  return c;
-}
+let kit: ForumKit;
 
 class Actor extends SubjectSubscriberMixin(Idea) {}
 function makeActor(): Stuff & SubjectSubscriber {
@@ -52,29 +36,7 @@ function makeActor(): Stuff & SubjectSubscriber {
 
 beforeEach(() => {
   StuffApi.clearAll();
-  store = new Map();
-  idCounter = 0;
-  const pm = PersistenceManager.get();
-  vi.spyOn(pm, 'isConnected').mockReturnValue(true);
-  vi.spyOn(pm, 'save').mockImplementation(
-    async (c: string, doc: Record<string, unknown>) => {
-      const id = (doc._id as string | undefined) ?? `id-${idCounter++}`;
-      col(c).set(id, { ...doc, _id: id });
-      return id;
-    },
-  );
-  spySaveMany(pm);
-  vi.spyOn(pm, 'find').mockImplementation(
-    async (c: string, query: Record<string, unknown>) =>
-      [...col(c).values()].filter((d) =>
-        Object.entries(query).every(([k, v]) => d[k] === v),
-      ) as never,
-  );
-  vi.spyOn(pm, 'findById').mockImplementation(
-    async (c: string, id: string) => (col(c).get(id) ?? null) as never,
-  );
-  vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(false as never);
-  makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/catalogue/SubjectCatalogue');
+  kit = installForumKit();
 });
 
 afterEach(() => {
@@ -85,10 +47,7 @@ afterEach(() => {
 /** A spine with one pro, one con (open), and one question under it. */
 async function buildMap() {
   const creator = makeActor();
-  const { board } = await ForumsApi.makeForum(creator, 'RCV', {
-    open: true,
-    organizer: 'ordered',
-  });
+  const board = await kit.board('/world/rcv', 'ordered');
   const spine = await TestHarnessApi.actAs(creator, () => creator.postThread(
     board,
     'RCV',

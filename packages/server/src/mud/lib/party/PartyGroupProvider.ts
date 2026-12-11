@@ -50,14 +50,27 @@ export class PartyGroupProvider implements GroupProvider {
     return out;
   }
 
-  async roleOf(playerId: string, path: string): Promise<GroupRole | null> {
+  async roleOf(memberKey: string, path: string): Promise<GroupRole | null> {
     const party = this.resolve(path);
+    const playerId = this.rosterKey(memberKey);
     if (!party || !party.isMember(playerId)) return null;
     return party.isCaptain(playerId) ? "owner" : "member";
   }
 
-  async isMember(playerId: string, path: string): Promise<boolean> {
-    return this.resolve(path)?.isMember(playerId) ?? false;
+  async isMember(memberKey: string, path: string): Promise<boolean> {
+    return this.resolve(path)?.isMember(this.rosterKey(memberKey)) ?? false;
+  }
+
+  /**
+   * ⭐ The roster key for a member key. The grouping facade's uniform member
+   * key is a person's identity path (`/platform/agent/Avatar/<playerId>` —
+   * what the readers rule asks with, floor D22); a party's roster keys a
+   * player by their playerId. Anything else (a Mercenary's path) is as given.
+   */
+  private rosterKey(memberKey: string): string {
+    return PlayerApi.isAvatarIdentityPath(memberKey)
+      ? (memberKey.split("/").filter(Boolean).pop() ?? memberKey)
+      : memberKey;
   }
 
   onChange(path: string, cb: GroupChangeListener): GroupChangeHandle {

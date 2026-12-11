@@ -1,0 +1,6 @@
+# Making a subject, or lighting its forum or chat, where the actor does not
+# hold the pen (D18, D21). § The words.
+topic: shell.error
+facts:
+  path: text
+says: "You do not hold the pen at {{ path }}."

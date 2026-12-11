@@ -51,6 +51,9 @@ const CALENDAR_DOCUMENT_KIND = "calendar";
 const DocumentApiCallers = SecurityPolicies.FromModule("/api/document#DocumentApi",
 );
 
+/** The kind `saveSubjectFor` writes (floor S14). */
+const SUBJECT_KIND = 'subject';
+
 /* ─────────────────────────── impl ─────────────────────────── */
 //
 // All logic lives in module-private functions (the `ScriptLogic` /
@@ -1143,6 +1146,28 @@ async function deleteReadersImpl(path: string): Promise<boolean> {
   return true;
 }
 
+/**
+ * ⭐ A subject written by the code that keeps it (floor S20): the plain
+ * write's funnel, pinned to the `subject` kind, with no title gate — its
+ * one caller, `SubjectLogic`, asks its own rule first. Owned by whoever is
+ * acting, if anyone.
+ */
+async function saveSubjectForImpl(path: string, data: Record<string, unknown>): Promise<void> {
+  if (!path.startsWith('/')) throw new TypeError(`DocumentApi.saveSubjectFor: '${path}' is not a path`);
+  const existing = await StoredDocument.findByPath(path);
+  if (existing !== null && existing.getKind() !== SUBJECT_KIND) {
+    throw new Error(`DocumentApi.saveSubjectFor: ${path} holds a ${existing.getKind()}, not a subject`);
+  }
+  await writeDocument({
+    kind: SUBJECT_KIND,
+    path,
+    owner: actingAuthor()?.getIdentityPath() ?? '',
+    data,
+    by: 'save',
+    existing,
+  });
+}
+
 async function saveImpl(
   path: string,
   kind: string,
@@ -1527,6 +1552,12 @@ export class DocumentLogic extends ApiLogic {
    * narrowing lives on the **Api static** for `saveRelease`'s reason
    * exactly.
    */
+  /** See {@link DocumentApi.saveSubjectFor}. */
+  @CallSecurity(DocumentApiCallers)
+  public async saveSubjectFor(path: string, data: Record<string, unknown>): Promise<void> {
+    return saveSubjectForImpl(path, data);
+  }
+
   @CallSecurity(DocumentApiCallers)
   public async saveToRegister(
     register: Stuff & Registrar,

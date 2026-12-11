@@ -14,12 +14,8 @@ export default class ChatHistoryController extends ChatControllerBase {
   async execute(model: ChatModel, context: CommandContext): Promise<void> {
     const reader = context.commandGiver as Stuff;
     const name = (model.name ?? '').trim();
-    const channel = await ChatApi.resolveByName(name);
-    const channelId: string = channel ? (channel._id ?? channel.name) : name;
-    const res = await ChatApi.historyFor(reader, channelId);
-    if (!res.ok) {
-      return this.fail(context, this.refusalLine(res.reason, name), res.reason);
-    }
+    const res = await ChatApi.historyFor(reader, name);
+    if (!res.ok) return this.refuse(context, res);
     if (res.frames.length === 0) {
       this.send(context, Mml.fromMarkup(`\nNo history for ${name}.\n`));
       return;

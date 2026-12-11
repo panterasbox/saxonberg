@@ -1,0 +1,6 @@
+# Posting to (or forking under) a closed subject (D23). § The words.
+topic: shell.error
+facts:
+  path: text
+  pointer: text?
+says: "{{ path }} is closed.{% if pointer %} It continues at {{ pointer }}.{% endif %}"

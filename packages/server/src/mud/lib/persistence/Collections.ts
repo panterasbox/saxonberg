@@ -69,8 +69,6 @@ export enum Collections {
   Beliefs = 'beliefs',
   /** The Studio's composition catalogue — one row per authored blueprint. */
   Blueprints = 'blueprints',
-  /** Chat channels — one row per named channel, of three kinds. */
-  Channels = 'channels',
   /** Per-instance ownership of movable things: one row per owned object. */
   Chattel = 'chattel',
   /**
@@ -111,17 +109,10 @@ export enum Collections {
    * to command views.
    */
   Documents = 'documents',
-  /** One row per board — the forum manifestation of a subject. */
-  ForumBoards = 'forum_boards',
   /** The reply tree: threads and posts, one row each. */
   ForumEntries = 'forum_entries',
   /** The forums' append-only audit and archive log. */
   ForumEvents = 'forum_events',
-  /**
-   * The linking spine: the subject a board, a channel or an article can all be
-   * about.
-   */
-  ForumSubjects = 'forum_subjects',
   /** One row per (entry, voter) — the vote, and the enforcement of one vote. */
   ForumVotes = 'forum_votes',
   /** The Google OAuth profile behind an account, stored apart from it. */

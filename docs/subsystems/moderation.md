@@ -314,7 +314,7 @@ branches on nothing.
 It matches whole tokens — spaced, symbol-split and look-alike spellings
 included — never substrings (the Scunthorpe case passes). It is step 1 of the
 question and also guards every **name** a player writes (embody, `name`,
-contact and group lists, `chat make`, `forum make`, a field `mark`) and every
+contact and group lists, `subject make`, a field `mark`) and every
 relayed inbound line.
 
 **Automod** (D16): a `TokenBucket` per subject × node, repeats in a window,

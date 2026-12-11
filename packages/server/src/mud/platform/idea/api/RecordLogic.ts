@@ -7,6 +7,7 @@ import type {
   RecallScope,
   StoredFrameRecord,
 } from '@saxonberg/types';
+import { AccessApi } from '../../../api/access';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -579,7 +580,14 @@ export class RecordLogic extends ApiLogic {
         .filter((r) => looseMatch(r, ['title', 'body'], want))
         .slice(0, limit);
     }
-    return rows.map((r) => {
+    // ⭐ A post is its subject's record, read by the subject's readers (the
+    // floor build, D22): a hit on a subject the asker may not read is no hit.
+    const readable: Record<string, unknown>[] = [];
+    for (const r of rows) {
+      const subject = String(r.subject ?? '');
+      if (subject.startsWith('/') && (await AccessApi.mayRead(subject))) readable.push(r);
+    }
+    return readable.map((r) => {
       // A post has no title of its own; the thread it hangs under is the
       // addressable thing, so a post's hit opens its root.
       const threadId = String((r.parent as string | null) ?? r._id ?? '');
@@ -588,7 +596,7 @@ export class RecordLogic extends ApiLogic {
         scope: 'forums' as const,
         title,
         excerpt: excerpt(String(r.body ?? ''), want),
-        command: `forum thread ${threadId}`,
+        command: `forum read ${String(r.subject)} ${threadId}`,
       };
     });
   }

@@ -1,28 +1,27 @@
 /**
- * SubjectApi — thin facade over the SubjectCatalogue singleton.
+ * SubjectApi — subjects at paths (the floor build, D18–D23).
  *
- * Stable caller-facing surface for the `subject` controller, the chat
- * retrofit (`ChannelCatalogue` reads audience + subscriptions through
- * here), and the forum board substrate (Wave 1+). Mirrors `ChatApi`.
+ * ⭐ *A subject is a place to talk, kept at a path like any paper; whoever
+ * holds the path keeps the subject; posts are its record.* A subject is a
+ * document of kind `subject`; its readers are the path's readers; making,
+ * lighting, closing and setting who may open children are its holder's acts,
+ * asked of the pen at the path (`DocumentApi.mayWrite`). The forum and chat
+ * logic read every subject through here.
  *
  * Thin, security-gated forwarding shell: the logic lives in the
- * hot-reloadable {@link SubjectLogic} singleton at `/platform/idea/api/subject`,
- * reached synchronously via `StuffApi.singletonSync`. `dest
- * /platform/idea/api/subject` reloads it.
+ * hot-reloadable {@link SubjectLogic} singleton at `/platform/idea/api/subject`.
  */
 
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type Subject from '../lib/forum/Subject';
-import type { SubjectSurface } from '../lib/forum/Subject';
+import type { SubjectData, SubjectSurface, SubjectSurfaceSettings } from '../lib/forum/Subject';
 import type SubjectCatalogue from '../platform/idea/catalogue/SubjectCatalogue';
-import type {
-  SubjectSubscription,
-  MakeSubjectOptions,
-} from '../platform/idea/catalogue/SubjectCatalogue';
-import type Avatar from '../lib/character/Avatar';
+import type { Refusal } from '../lib/errors';
 import { SubjectLogic } from '../platform/idea/api/SubjectLogic';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 
@@ -43,58 +42,154 @@ function logic(): SubjectLogic {
   );
 }
 
+/**
+ * ⭐ The code that makes subjects for an institution (S20, P24): the
+ * legislature's bills, a party's chat, a committee's channel. Nothing else
+ * writes a subject without the pen.
+ */
+const FromSubjectMakers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/PartyLogic#PartyLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'),
+);
+
+/** A subject's readers in one word — the path's readers mode. */
+export type SubjectReaders = 'public' | 'private';
+
+/**
+ * A subject act's answer, worded by its reason row either way: the act done
+ * (`path` is the subject it was done to) or refused.
+ */
+export type SubjectAnswer =
+  | { ok: true; reason: string; facts: Record<string, unknown>; path: string }
+  | { ok: false; reason: string; facts: Record<string, unknown> };
+
+/** A subject named in a command (G3): the one it names, or why none. */
+export type SubjectNamed =
+  | { ok: true; subject: Subject }
+  | { ok: false; reason: string; facts: Record<string, unknown> };
+
 export class SubjectApi {
-  static async makeSubject(
-    owner: Stuff,
-    title: string,
-    opts?: MakeSubjectOptions,
-  ): Promise<Subject> {
-    return logic().makeSubject(owner, title, opts);
+  /** The subject at `path`, or null — read by the exact path, as any catalogued document. */
+  static async subjectAt(path: string): Promise<Subject | null> {
+    return logic().subjectAt(path);
   }
 
-  static async makeThreadSubject(
-    owner: Stuff,
-    parent: Subject,
-    threadName: string,
-  ): Promise<Subject> {
-    return logic().makeThreadSubject(owner, parent, threadName);
+  /**
+   * ⭐ The subject a word names (G3): a word starting `/` is a path; else its
+   * last word, when that names one subject `actor` may read. Two or more is
+   * `subject-ambiguous`, none `subject-not-found`.
+   */
+  static async resolve(actor: Stuff, word: string): Promise<SubjectNamed> {
+    return logic().resolve(actor, word);
   }
 
-  static async resolveByTitle(title: string): Promise<Subject | null> {
-    return logic().resolveByTitle(title);
+  /** Every subject `actor` may read, by path. */
+  static async readableBy(actor: Stuff): Promise<Subject[]> {
+    return logic().readableBy(actor);
   }
 
-  static async resolveById(id: string): Promise<Subject | null> {
-    return logic().resolveById(id);
+  /**
+   * Every subject `person` may read, asked for them while they are not
+   * acting — the rail's live subscription, re-read when the forum moves.
+   * Gated to the forum source (it names somebody else's private subjects).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
+  static async readableFor(person: Stuff): Promise<Subject[]> {
+    return logic().readableFor(person);
   }
 
-  static async resolveBoardScoped(
-    boardTitle: string,
-    threadName: string,
-  ): Promise<Subject | null> {
-    return logic().resolveBoardScoped(boardTitle, threadName);
+  /** The subjects directly under `path` that whoever is acting may read. */
+  static async childrenOf(path: string): Promise<Subject[]> {
+    return logic().childrenOf(path);
   }
 
-  static async addManifestation(
-    subject: Subject,
+  /**
+   * May `actor` post on `subject`? Its readers (`not-board-member`), and a
+   * closed subject refuses (`subject-is-closed`, with its pointer). Null when
+   * it may.
+   */
+  static async mayPost(actor: Stuff, subject: Subject): Promise<Refusal | null> {
+    return logic().mayPost(actor, subject);
+  }
+
+  /** Those of `candidates` who may read `subject` — its audience (D22). */
+  static async audienceOf(subject: Subject, candidates: readonly Stuff[]): Promise<Stuff[]> {
+    return logic().audienceOf(subject, candidates);
+  }
+
+  /** Whether `path` is read by everyone or only by its readers. */
+  static async readersWord(path: string): Promise<SubjectReaders> {
+    return logic().readersWord(path);
+  }
+
+  /**
+   * `subject make <name | path>` (D18): a bare name in `actor`'s home, a path
+   * anywhere `actor` holds the pen. Refused `subject-no-pen`,
+   * `subject-exists`, `subject-reserved`.
+   */
+  static async make(actor: Stuff, nameOrPath: string): Promise<SubjectAnswer> {
+    return logic().make(actor, nameOrPath);
+  }
+
+  /**
+   * `forum on` / `chat on` (D21): light a surface on the subject `word` names
+   * (its path, or its last word) — the pen at the subject's path.
+   */
+  static async light(
+    actor: Stuff,
+    word: string,
     surface: SubjectSurface,
-    ref: string,
-  ): Promise<void> {
-    return logic().addManifestation(subject, surface, ref);
+    settings: SubjectSurfaceSettings = {},
+  ): Promise<SubjectAnswer> {
+    return logic().light(actor, word, surface, settings);
   }
 
-  static async renameSubject(subject: Subject, newTitle: string): Promise<void> {
-    return logic().renameSubject(subject, newTitle);
+  /** `subject children <subject> anyone|holder` — the holder's setting. */
+  static async setChildren(actor: Stuff, word: string, who: string): Promise<SubjectAnswer> {
+    return logic().setChildren(actor, word, who);
   }
 
-  static async deleteSubject(subject: Subject): Promise<void> {
-    return logic().deleteSubject(subject);
+  /** `subject close <subject> [<where it continues>]` — the holder's act. */
+  static async close(actor: Stuff, word: string, continuesAt: string | null): Promise<SubjectAnswer> {
+    return logic().close(actor, word, continuesAt);
   }
 
-  static async getBackingGroupIds(): Promise<ReadonlySet<string>> {
-    return logic().getBackingGroupIds();
+  /** `forum promote` (D23): a child subject `<parent>/<name>`, under the parent's children rule. */
+  static async fork(actor: Stuff, parentPath: string, name: string): Promise<SubjectAnswer> {
+    return logic().fork(actor, parentPath, name);
   }
 
+  /**
+   * `actor` lets `who` (a person by identity path, or a group ref) read
+   * `path` — the holder's own act, in their own frame (`chat promote`'s
+   * conversation members). False when refused.
+   */
+  static async allowReader(actor: Stuff, path: string, who: string): Promise<boolean> {
+    return logic().allowReader(actor, path, who);
+  }
+
+  /**
+   * ⭐ A subject made by the code that keeps it (S20): written at `path`
+   * with no titleholder acting, and given its readers. Gated to the
+   * legislature, the party and the committee logic.
+   */
+  @CallSecurity(FromSubjectMakers)
+  static async makeFor(
+    path: string,
+    data: SubjectData,
+    readers?: { mode: SubjectReaders; allow?: readonly string[] },
+  ): Promise<Subject> {
+    return logic().makeFor(path, data, readers);
+  }
+
+  /** Close a subject its maker keeps (a party's chat at disband). */
+  @CallSecurity(FromSubjectMakers)
+  static async closeFor(path: string): Promise<void> {
+    return logic().closeFor(path);
+  }
+
+  /** The words a subject's leaf may not be. */
   static async reservedNames(): Promise<ReadonlySet<string>> {
     return logic().reservedNames();
   }

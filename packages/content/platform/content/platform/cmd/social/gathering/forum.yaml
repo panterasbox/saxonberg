@@ -3,11 +3,12 @@ category: social
 # ⭐ One controller per subcommand (controllers-are-io D9); the fallthrough
 # bare `forum <board>` reads, so the verb-level controller is the read's.
 controller: /platform/idea/cmd/social/gathering/forum/ForumReadController
-description: "Read and post on forum boards (list / make / on / post / reply / edit / read / vote / promote / follow)"
+description: "Read and post on forum boards (list / on / post / reply / edit / read / vote / mature / promote / follow)"
 help: |
   Forums are the game's persistent, asynchronous discussion boards —
-  threads that outlast the moment, unlike room chat. Each board hangs
-  off a subject (see `subject`) that owns who can see it.
+  threads that outlast the moment, unlike room chat. Each board is a
+  surface of a subject (see `subject`): make the subject, then light
+  its board with `forum on`. Who reads it is the subject's readers.
 
   A board has one of two organizers. The default is OPEN: threads and
   replies, sorted by votes. The other
@@ -20,8 +21,10 @@ help: |
   rules-of-order surface. Ordered means a procedure governs what may be
   said and when; open means it does not.
 
-  Bare `forum <board>` reads a board. The subcommands below manage and
-  post to them.
+  Bare `forum <board>` reads a board. A board is named by its
+  subject's path, or by its last word when that is unambiguous among
+  the subjects you may read. The subcommands below manage and post to
+  them.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresVerbalESP
@@ -33,46 +36,11 @@ subcommands:
     help: |
       Show every board you're allowed to see, across all subjects.
       Your starting point for finding a board's name.
-  make:
-    controller: /platform/idea/cmd/social/gathering/forum/ForumMakeController
-    description: "Create a subject + board (you become the owner)"
-    help: |
-      Spin up a new board and the subject that owns it in one step,
-      with you as owner. The audience is your contacts by default;
-      `--public` makes it world-visible, or `--group` binds an existing
-      ref. Add `--ordered` for a claim-graph board instead of a feed.
-    examples:
-      - cmd: forum make proposals --ordered Town charter debate
-        note: Create an ordered (claim-graph) board with a description
-    options:
-      # ⚠ `--public`, not `--open`: `--open` was the reach rung
-      # (controller-liquidity D4, retired by size-and-carrying D17); the word stays.
-      public:
-        type: boolean
-        field: open
-        description: "Leave the audience open to every player"
-      group:
-        short: g
-        type: string
-        field: group
-        description: "Bind an existing guild:/mql:/contacts:/managed: ref"
-      ordered:
-        type: boolean
-        field: ordered
-        description: "Use the ordered organizer (a typed claim-graph, not a ranked feed)"
-    args:
-      - name: name
-        type: string
-        required: true
-      - name: description
-        type: string
-        required: false
-        greedy: true
   on:
     controller: /platform/idea/cmd/social/gathering/forum/ForumOnController
-    description: "Attach a board to an existing subject you own"
+    description: "Light a board on a subject where you hold the pen"
     help: |
-      Add another board to a subject you already own — e.g. give a
+      Light a board on a subject whose path you hold — e.g. give a
       guild subject both an open board and an ordered board.
     options:
       ordered:
@@ -143,9 +111,9 @@ subcommands:
         greedy: true
   edit:
     controller: /platform/idea/cmd/social/gathering/forum/ForumEditController
-    description: "Edit a body in place (author or board owner); keeps a lossless trail"
+    description: "Edit a body in place (author or the subject's holder); keeps a lossless trail"
     help: |
-      Revise an entry you wrote (or any entry, if you own the board).
+      Revise an entry you wrote (or any entry, if you hold the subject).
       The prior text is kept in a lossless history — edits are
       transparent, not silent overwrites.
     args:
@@ -193,9 +161,9 @@ subcommands:
         required: true
   mature:
     controller: /platform/idea/cmd/social/gathering/forum/ForumMatureController
-    description: "Mark an ordered forum matured (owner only); hands it to the deferred vote layer"
+    description: "Mark an ordered forum matured (its holder only); hands it to the deferred vote layer"
     help: |
-      Owner-only: declare an ordered board's debate settled enough to
+      Its holder only: declare an ordered board's debate settled enough to
       hand off to the (deferred) voting layer. Closes the claim-graph
       to further structural change.
     args:
@@ -204,11 +172,11 @@ subcommands:
         required: true
   promote:
     controller: /platform/idea/cmd/social/gathering/forum/ForumPromoteController
-    description: "Promote a thread into a thread-subject with its own chat"
+    description: "Fork a thread into the child subject <subject>/<name>"
     help: |
-      Lift a hot thread into its own subject — giving it a dedicated
-      chat surface and a name — when a single thread outgrows its
-      board.
+      Fork a thread into a child subject, `<subject>/<name>`, when it
+      needs its own chat, board or readers. Who may open children under
+      a subject is its holder's setting (`subject children`).
     args:
       - name: board
         type: string

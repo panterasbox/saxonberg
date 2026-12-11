@@ -1,0 +1,6 @@
+# A subject named as a channel with no chat lit. The words `chat` always
+# said ("No channel 'x'."), now a row.
+topic: shell.error
+facts:
+  name: text
+says: "No channel '{{ name }}'."

@@ -1,46 +1,61 @@
 verbs: [subject]
 category: social
-description: "Own a subject's identity + audience (make / list); light up surfaces with `chat on` / `forum on`"
+description: "Make a subject at a path, and keep it (make / children / close / list); light its surfaces with `chat on` / `forum on`"
 help: |
-  A subject is the shared identity and audience that chat channels and
-  forum boards hang off of — a guild, a town hall, a study group. It
-  decides who can see and join the surfaces attached to it, so you set
-  that membership once instead of per board.
+  A subject is a place to talk, kept at a path like any paper: whoever
+  holds the path keeps the subject, and its posts are its record. Who
+  reads it is the path's readers — `title readers` — as for any
+  document: a home is private, everything else public until its holder
+  says otherwise.
 
-  Make a subject here, then light up its surfaces with `chat on` and
-  `forum on`.
+  Make one here, then light its surfaces with `chat on` and `forum on`.
+  A subject is named in any command by its path, or by its last word
+  when that is unambiguous among the subjects you may read.
 validators:
   - /lib/command/validators/requiresAnimate
 subcommands:
   make:
     controller: /platform/idea/cmd/social/gathering/subject/SubjectMakeController
-    description: "Create a subject (default mints a managed group; --group binds a ref; --public is audience-open)"
+    description: "Make a subject — a bare name in your home, or a path where you hold the pen"
     help: |
-      Create a subject you own. By default it mints a fresh managed
-      group for membership; `--group` binds an existing ref instead,
-      and `--public` makes the audience every player.
+      Make a subject. A bare name lands in your home; a path puts it
+      anywhere else you hold the pen. Who reads it is `title readers`.
     examples:
       - cmd: subject make stargazers
-        note: Create a subject with its own managed audience
-    options:
-      group:
-        short: g
-        type: string
-        field: group
-        description: "Bind an existing guild:/mql:/contacts:/managed: ref (mints nothing)"
-      # ⚠ `--public`, not `--open`: `--open` was the reach rung
-      # (controller-liquidity D4, retired by size-and-carrying D17); the word stays.
-      public:
-        type: boolean
-        field: open
-        description: "Leave the audience open to every player"
+        note: A subject in your home, private like your home
     args:
-      - name: name
+      - name: where
         type: string
         required: true
+  children:
+    controller: /platform/idea/cmd/social/gathering/subject/SubjectChildrenController
+    description: "Who may open child subjects under a subject: anyone who can read it, or its holder"
+    help: |
+      Its holder decides who may open child subjects under a subject —
+      `anyone` who can read it (the default) or only the `holder`.
+    args:
+      - name: subject
+        type: string
+        required: true
+      - name: who
+        type: string
+        required: true
+  close:
+    controller: /platform/idea/cmd/social/gathering/subject/SubjectCloseController
+    description: "Close a subject you hold: read-only, showing where it continues"
+    help: |
+      Its holder closes a subject: it stays readable, takes no more
+      posts or children, and shows where the conversation continues.
+    args:
+      - name: subject
+        type: string
+        required: true
+      - name: continuesAt
+        type: string
+        required: false
   list:
     controller: /platform/idea/cmd/social/gathering/subject/SubjectListController
-    description: "List subjects visible to you, with their lit surfaces"
+    description: "List the subjects you may read, by path and readers, with their lit surfaces"
     help: |
-      Show the subjects you can see and which surfaces — chats, boards —
-      each one currently has lit.
+      Show the subjects you may read — each by its path and who reads
+      it — and which surfaces, chats and boards, each one has lit.

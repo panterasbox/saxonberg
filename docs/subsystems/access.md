@@ -568,8 +568,19 @@ its default.
   `title-not-held` (also `/` and a holder that cannot be found),
   `readers-already-public`, `readers-nobody-named`. A folder's first
   setting starts from what it followed, then the change applies; `inherit`
-  clears the folder's own setting first. `--allow` resolves a person in the
-  world to an identity path, else a managed group by name.
+  clears the folder's own setting first. `--allow` takes an identity path
+  or any group reference the grouping facade resolves (`party:`, `guild:`,
+  `contacts:`, `mql:`, `managed:` — generalized by the floor build, D22) as
+  given; else it resolves a person in the world to an identity path, else
+  a managed group by name.
+- **`setReadersFor(path, change)`** (the floor build, S20) — the same
+  change, made by the code that has just made a subject at `path` (a
+  party's chat: private, its party allowed; a committee's channel: private,
+  its group allowed) with no holder acting. Gated to `SubjectLogic`, which
+  calls it only for the path it has just written.
+- **`mayReadAs(person, path)`** — the read rule asked for somebody who is
+  not acting (a subject's chat audience, asked per person; the forum
+  source's projections). Who may read a path is not secret.
 - **`mayRead(path)`** — the one rule for every document read. Public
   admits everyone (one trie lookup, no async work). Private admits, in
   order: the system; the holder (a home's member — an Avatar identity

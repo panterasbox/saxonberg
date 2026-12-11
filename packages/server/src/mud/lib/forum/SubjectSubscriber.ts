@@ -3,7 +3,8 @@
  * (the forum / chat audience spine). One entry per subscribed Subject:
  * a `follow` toggle plus a per-surface mute set.
  *
- * Storage is a typed keyed map (subjectId → SubjectSubscription),
+ * Storage is a typed keyed map (subject PATH → SubjectSubscription — the
+ * floor build moved subjects to paths, D18),
  * persisted as a plain JSON object on the owner — the same structured-
  * value precedent as `ContactsMixin._contacts` / `AliasMixin.aliases`.
  * This replaces the earlier per-subject `PropertiedMixin` keys: the
@@ -19,12 +20,11 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { SubjectSurface } from './Subject';
 import type Subject from './Subject';
 import type { Stuff } from '../stuff/Stuff';
-import type Board from './Board';
 import type Entry from './Entry';
 import type { VoteValue } from './Vote';
 import type { ArgumentRelation } from '../../api/forums';
 import type { BoardView } from '../../api/forums';
-import type { Channel } from '../social/Channel';
+import type { SubjectAnswer } from '../../api/subject';
 import type { AdHocChannel } from '../social/AdHocChannel';
 import type { ChannelSubscription } from '../../platform/idea/catalogue/ChannelCatalogue';
 import { StuffApi } from '../../api/stuff';
@@ -60,35 +60,33 @@ export interface SubjectSubscription {
 
 /** Method contract a Subject-subscribing owner (Avatar) exposes. */
 export interface SubjectSubscriber {
-  /** This owner's stored subscription for `subjectId`, or undefined. */
-  getSubjectSubscription(subjectId: string): SubjectSubscription | undefined;
-  /** True if this owner has any stored subscription for `subjectId`. */
-  hasSubjectSubscription(subjectId: string): boolean;
-  /** Upsert the stored subscription for `subjectId`. */
-  setSubjectSubscription(subjectId: string, sub: SubjectSubscription): void;
-  /** Drop the stored subscription for `subjectId`. True if one was removed. */
-  removeSubjectSubscription(subjectId: string): boolean;
-  /** Every subjectId this owner has a stored subscription for. */
-  subscribedSubjectIds(): string[];
+  /** This owner's stored subscription for `subjectPath`, or undefined. */
+  getSubjectSubscription(subjectPath: string): SubjectSubscription | undefined;
+  /** True if this owner has any stored subscription for `subjectPath`. */
+  hasSubjectSubscription(subjectPath: string): boolean;
+  /** Upsert the stored subscription for `subjectPath`. */
+  setSubjectSubscription(subjectPath: string, sub: SubjectSubscription): void;
+  /** Drop the stored subscription for `subjectPath`. True if one was removed. */
+  removeSubjectSubscription(subjectPath: string): boolean;
+  /** Every subjectPath this owner has a stored subscription for. */
+  subscribedSubjectPaths(): string[];
 
   // The actor face (F2) — subject/chat/forum verbs, forwarding into the
   // comms logic singletons (policy + audience checks live there).
-  /** Every Subject this actor may see (open + member-backed). */
+  /** Every subject this actor may read (its readers, D22). */
   visibleSubjects(): Promise<Subject[]>;
-  /** Is this actor in `subject`'s audience? */
-  isAudienceMemberOf(subject: Subject): Promise<boolean>;
-  /** The policy-merged subscription for `subjectId` (defaults applied). */
-  subjectSubscription(subjectId: string): Promise<SubjectSubscription>;
-  /** Policy update of the subscription for `subjectId`. */
+  /** The policy-merged subscription for `subjectPath` (defaults applied). */
+  subjectSubscription(subjectPath: string): Promise<SubjectSubscription>;
+  /** Policy update of the subscription for `subjectPath`. */
   updateSubjectSubscription(
-    subjectId: string,
+    subjectPath: string,
     next: Partial<SubjectSubscription>,
   ): Promise<SubjectSubscription>;
-  /** Follow / unfollow `subjectId`. */
-  followSubject(subjectId: string, followed: boolean): Promise<SubjectSubscription>;
-  /** Mute / unmute one surface of `subjectId`. */
+  /** Follow / unfollow `subjectPath`. */
+  followSubject(subjectPath: string, followed: boolean): Promise<SubjectSubscription>;
+  /** Mute / unmute one surface of `subjectPath`. */
   muteSubjectSurface(
-    subjectId: string,
+    subjectPath: string,
     surface: SubjectSurface,
     muted: boolean,
   ): Promise<SubjectSubscription>;
@@ -99,24 +97,24 @@ export interface SubjectSubscriber {
   openAdHocChat(members: Iterable<Stuff>): Promise<AdHocChannel>;
   /** Post to a channel as this actor (the audience-fanout chokepoint). */
   postToChannel(
-    channel: Channel,
+    channel: Subject,
     body: string,
     opts?: { anonymous?: boolean },
   ): Promise<void>;
   /** Every channel this actor may see. */
-  visibleChannels(): Promise<{ persistent: Channel[]; adHoc: AdHocChannel[] }>;
+  visibleChannels(): Promise<{ persistent: Subject[]; adHoc: AdHocChannel[] }>;
   /** The chat-facing subscription for `channel`. */
-  channelSubscription(channel: Channel): Promise<ChannelSubscription>;
+  channelSubscription(channel: Subject): Promise<ChannelSubscription>;
   /** Update the chat-facing subscription for `channel`. */
   updateChannelSubscription(
-    channel: Channel,
+    channel: Subject,
     next: Partial<ChannelSubscription>,
   ): Promise<ChannelSubscription>;
 
   /** Every board this actor may see. */
   forumBoards(): Promise<BoardView[]>;
   /** Post a new thread on `board` as this actor. */
-  postThread(board: Board, title: string, body: string): Promise<Entry>;
+  postThread(board: BoardView, title: string, body: string): Promise<Entry>;
   /** Reply under `parent` as this actor. */
   replyToEntry(parent: Entry, body: string): Promise<Entry>;
   /** Attach a typed claim (pro/con/question) on an argument board. */
@@ -129,10 +127,10 @@ export interface SubjectSubscriber {
   editEntryBody(entry: Entry, body: string): Promise<Entry>;
   /** Cast / retract a vote on `entry`. */
   castVote(entry: Entry, direction: VoteValue): Promise<Entry>;
-  /** Promote a thread to a first-class Subject. */
-  promoteThread(thread: Entry, threadName: string): Promise<Subject>;
+  /** Promote a thread into the child subject `<its subject>/<name>` (D23). */
+  promoteThread(thread: Entry, threadName: string): Promise<SubjectAnswer>;
   /** Mark an argument deliberation matured. */
-  matureArgument(board: Board): Promise<void>;
+  matureArgument(board: BoardView): Promise<void>;
 }
 
 export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
@@ -143,7 +141,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
 
     /**
      * The hydrator round-trips `_subjectSubscriptions` by reflection.
-     * Stored as a plain JSON object (subjectId → {followed,
+     * Stored as a plain JSON object (subjectPath → {followed,
      * mutedSurfaces}); structured-value persistence per the
      * `ContactsMixin._contacts` precedent. Default `{}` hydrates legacy
      * avatar docs (no field) cleanly.
@@ -155,68 +153,64 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     _subjectSubscriptions: Record<string, SubjectSubscription> = {};
 
     getSubjectSubscription(
-      subjectId: string,
+      subjectPath: string,
     ): SubjectSubscription | undefined {
-      return this._subjectSubscriptions[subjectId];
+      return this._subjectSubscriptions[subjectPath];
     }
 
-    hasSubjectSubscription(subjectId: string): boolean {
+    hasSubjectSubscription(subjectPath: string): boolean {
       return Object.prototype.hasOwnProperty.call(
         this._subjectSubscriptions,
-        subjectId,
+        subjectPath,
       );
     }
 
     setSubjectSubscription(
-      subjectId: string,
+      subjectPath: string,
       sub: SubjectSubscription,
     ): void {
-      this._subjectSubscriptions[subjectId] = sub;
+      this._subjectSubscriptions[subjectPath] = sub;
     }
 
-    removeSubjectSubscription(subjectId: string): boolean {
-      if (!this.hasSubjectSubscription(subjectId)) return false;
-      delete this._subjectSubscriptions[subjectId];
+    removeSubjectSubscription(subjectPath: string): boolean {
+      if (!this.hasSubjectSubscription(subjectPath)) return false;
+      delete this._subjectSubscriptions[subjectPath];
       return true;
     }
 
-    subscribedSubjectIds(): string[] {
+    subscribedSubjectPaths(): string[] {
       return Object.keys(this._subjectSubscriptions);
     }
     // -- the actor face (F2) — forwards into the comms logic singletons --
 
     public visibleSubjects(): Promise<Subject[]> {
-      return subjectLogic().visibleSubjects(this as unknown as Stuff);
+      return subjectLogic().readableBy(this as unknown as Stuff);
     }
 
-    public isAudienceMemberOf(subject: Subject): Promise<boolean> {
-      return subjectLogic().isAudienceMember(this as unknown as Stuff, subject);
-    }
-
-    public subjectSubscription(subjectId: string): Promise<SubjectSubscription> {
-      return subjectLogic().getSubscription(this as never, subjectId);
+    public subjectSubscription(subjectPath: string): Promise<SubjectSubscription> {
+      return subjectLogic().getSubscription(this as never, subjectPath);
     }
 
     public updateSubjectSubscription(
-      subjectId: string,
+      subjectPath: string,
       next: Partial<SubjectSubscription>,
     ): Promise<SubjectSubscription> {
-      return subjectLogic().setSubscription(this as never, subjectId, next);
+      return subjectLogic().setSubscription(this as never, subjectPath, next);
     }
 
     public followSubject(
-      subjectId: string,
+      subjectPath: string,
       followed: boolean,
     ): Promise<SubjectSubscription> {
-      return subjectLogic().follow(this as never, subjectId, followed);
+      return subjectLogic().follow(this as never, subjectPath, followed);
     }
 
     public muteSubjectSurface(
-      subjectId: string,
+      subjectPath: string,
       surface: SubjectSurface,
       muted: boolean,
     ): Promise<SubjectSubscription> {
-      return subjectLogic().mute(this as never, subjectId, surface, muted);
+      return subjectLogic().mute(this as never, subjectPath, surface, muted);
     }
 
     public resolveChatHandle(handle: string): Promise<AdHocChannel | null> {
@@ -228,7 +222,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     }
 
     public postToChannel(
-      channel: Channel,
+      channel: Subject,
       body: string,
       opts?: { anonymous?: boolean },
     ): Promise<void> {
@@ -241,18 +235,18 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     }
 
     public visibleChannels(): Promise<{
-      persistent: Channel[];
+      persistent: Subject[];
       adHoc: AdHocChannel[];
     }> {
       return chatLogic().visibleChannels(this as unknown as Stuff);
     }
 
-    public channelSubscription(channel: Channel): Promise<ChannelSubscription> {
+    public channelSubscription(channel: Subject): Promise<ChannelSubscription> {
       return chatLogic().getSubscription(this as never, channel);
     }
 
     public updateChannelSubscription(
-      channel: Channel,
+      channel: Subject,
       next: Partial<ChannelSubscription>,
     ): Promise<ChannelSubscription> {
       return chatLogic().setSubscription(this as never, channel, next);
@@ -263,7 +257,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
     }
 
     public postThread(
-      board: Board,
+      board: BoardView,
       title: string,
       body: string,
     ): Promise<Entry> {
@@ -295,7 +289,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
       return forumsLogic().castVote(this as unknown as Stuff, entry, direction);
     }
 
-    public promoteThread(thread: Entry, threadName: string): Promise<Subject> {
+    public promoteThread(thread: Entry, threadName: string): Promise<SubjectAnswer> {
       return forumsLogic().promoteThread(
         this as unknown as Stuff,
         thread,
@@ -303,7 +297,7 @@ export function SubjectSubscriberMixin<TBase extends MixinConstructor>(
       );
     }
 
-    public matureArgument(board: Board): Promise<void> {
+    public matureArgument(board: BoardView): Promise<void> {
       return forumsLogic().matureArgument(this as unknown as Stuff, board);
     }
   };

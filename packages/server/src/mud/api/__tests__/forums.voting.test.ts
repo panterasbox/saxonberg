@@ -3,24 +3,18 @@
  * + voting (toggle store, denormalized aggregate, auto-upvote-own),
  * popularity sorts, and the anti-snowball display gate.
  *
- * Mongo is faked in-memory; `EventApi.fire` is spied to assert the
+ * The store, the readers and the pen are the forum kit's; `EventApi.fire` is spied to assert the
  * transient `ForumEventFired` lands AFTER the durable row (persist-then-
  * fire); `AppApi.setting` is stubbed for the anti-snowball thresholds.
  */
 
 import "../../../test-bootstrap";
-import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../forums';
-import SubjectCatalogue from '../../platform/idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
-import {
-  makeStuff,
-  makeStuffAtPath,
-} from '../../lib/security/__tests__/test-setup';
-import { PersistenceManager, Collections } from '../../../backend/PersistenceManager';
+import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { Collections } from '../../../backend/PersistenceManager';
 import { StuffApi } from '../stuff';
-import { PlayerApi } from '../player';
 import { EventApi } from '../event';
 import { AppApi } from '../app';
 import { ForumEventFired } from '../../lib/forum/ForumEvent';
@@ -30,21 +24,14 @@ import {
   type SubjectSubscriber,
 } from '../../lib/forum/SubjectSubscriber';
 import { TestHarnessApi } from '../test-harness';
+import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
 
-let store: Map<string, Map<string, Record<string, unknown>>>;
-let idCounter = 0;
+let kit: ForumKit;
 let firedEvents: ForumEventFired[];
 /** At each fire, the count of forum_events rows already persisted. */
 let rowsPersistedAtFire: number[];
 
-function col(name: string): Map<string, Record<string, unknown>> {
-  let c = store.get(name);
-  if (!c) {
-    c = new Map();
-    store.set(name, c);
-  }
-  return c;
-}
+const col = (name: string): Map<string, Record<string, unknown>> => kit.col(name);
 
 class Actor extends SubjectSubscriberMixin(Idea) {}
 function makeActor(): Stuff & SubjectSubscriber {
@@ -53,33 +40,9 @@ function makeActor(): Stuff & SubjectSubscriber {
 
 beforeEach(() => {
   StuffApi.clearAll();
-  store = new Map();
-  idCounter = 0;
+  kit = installForumKit();
   firedEvents = [];
   rowsPersistedAtFire = [];
-  const pm = PersistenceManager.get();
-  vi.spyOn(pm, 'isConnected').mockReturnValue(true);
-  vi.spyOn(pm, 'save').mockImplementation(
-    async (c: string, doc: Record<string, unknown>) => {
-      const id = (doc._id as string | undefined) ?? (idCounter++).toString(16).padStart(24, "0"); // a real id shape: getEntry refuses a word that is no id
-      col(c).set(id, { ...doc, _id: id });
-      return id;
-    }
-  );
-  spySaveMany(pm);
-  vi.spyOn(pm, 'find').mockImplementation(
-    async (c: string, query: Record<string, unknown>) =>
-      [...col(c).values()].filter((d) =>
-        Object.entries(query).every(([k, v]) => d[k] === v)
-      ) as never
-  );
-  vi.spyOn(pm, 'findById').mockImplementation(
-    async (c: string, id: string) => (col(c).get(id) ?? null) as never
-  );
-  vi.spyOn(pm, 'delete').mockImplementation(async (c: string, id: string) => {
-    col(c).delete(id);
-  });
-  vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(false as never);
   vi.spyOn(EventApi, 'fire').mockImplementation((event) => {
     if (event instanceof ForumEventFired) {
       firedEvents.push(event);
@@ -91,7 +54,6 @@ beforeEach(() => {
     if (key === 'forums.antiSnowball.minMinutes') return '30';
     return '';
   });
-  makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/catalogue/SubjectCatalogue');
 });
 
 afterEach(() => {
@@ -101,7 +63,7 @@ afterEach(() => {
 
 async function freshBoard() {
   const creator = makeActor();
-  const { board } = await ForumsApi.makeForum(creator, 'Gossip', { open: true });
+  const board = await kit.board('/world/gossip');
   return { creator, board };
 }
 
@@ -112,26 +74,20 @@ describe('forum event log (dual-write, persist-then-fire)', () => {
     const voter = makeActor();
     await TestHarnessApi.actAs(voter, () => voter.castVote(thread, 'up'));
 
-    // makeForum mints a `board-created` event; the mutations under test
-    // are the post + the vote. Filter the setup event out.
-    const mutationRows = [...col(Collections.ForumEvents).values()].filter(
-      (r) => r.kind !== 'board-created'
-    );
+    const mutationRows = [...col(Collections.ForumEvents).values()];
     expect(mutationRows).toHaveLength(2);
     const kinds = mutationRows.map((r) => r.kind);
     expect(kinds).toContain('post-created');
     expect(kinds).toContain('vote-cast');
 
     // Persist-then-fire: each fire saw its own durable row already in the
-    // store (board-created=1, post=2, vote=3 → the row count at fire N is N).
-    expect(firedEvents).toHaveLength(3);
+    // store (post=1, vote=2 → the row count at fire N is N).
+    expect(firedEvents).toHaveLength(2);
     rowsPersistedAtFire.forEach((n, i) => expect(n).toBe(i + 1));
 
-    // Every entry-level event carries all four dependency keys.
+    // Every entry-level event carries its dependency keys — the subject by path.
     for (const ev of firedEvents) {
-      if (ev.payload.kind === 'board-created') continue;
-      expect(ev.payload.subject).toBeTruthy();
-      expect(ev.payload.board).toBe(board._id);
+      expect(ev.payload.subject).toBe(board.subject.getPath());
       expect(ev.payload.thread).toBe(thread._id);
       expect(ev.payload.entry).toBeTruthy();
     }
@@ -144,8 +100,8 @@ describe('forum event log (dual-write, persist-then-fire)', () => {
     await TestHarnessApi.actAs(voter, () => voter.castVote(thread, 'up')); // up
     await TestHarnessApi.actAs(voter, () => voter.castVote(thread, 'up')); // toggle off
     await TestHarnessApi.actAs(voter, () => voter.castVote(thread, 'down')); // down
-    // board-created + post + 3 votes = 5 rows, none rewritten.
-    expect(col(Collections.ForumEvents).size).toBe(5);
+    // post + 3 votes = 4 rows, none rewritten.
+    expect(col(Collections.ForumEvents).size).toBe(4);
   });
 });
 

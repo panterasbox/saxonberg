@@ -26,59 +26,34 @@ mints one off the cuff frame and does not lay down a channel) and from
 agents conversing with one another). Game-event feeds belong on
 `MudlogApi`; chat is for messages between actors.
 
-## Three channel kinds
+## Two channel kinds (the floor build, 2026-12)
 
-The v1 channel model is deliberately small. Three kinds, each with a
-fixed origin story and lifetime:
+⭐ **A persistent channel is a SUBJECT with its chat lit.** There is no
+channel record: a subject is a `subject` document at a path
+([forums.md § The Subject layer](./forums.md)), and its `open-chat`
+surface is its chat. So a channel is named by the subject's path, or by its
+last word when that is unambiguous among the subjects you may read; it is
+kept by whoever holds the path; and **its audience is the path's readers**,
+asked per person (`AccessApi.mayReadAs`) — a public subject's chat reaches
+everyone tuned in, a private one only its readers.
 
-- **player-created** — minted by an explicit `chat make <name>` verb.
-  Persistent: stored as a `Channel` Document in the `channels`
-  collection. Carries an explicit member roster (creator joins as
-  `owner`); only members are eligible to post or receive.
-- **open-join-standalone** — engine-seeded (`Help` — the one standing channel)
-  or, in time, committee-created. Persistent. Has no member
-  roster at all — eligibility is universal. Audience is gated only
-  by per-player subscription.
+- **a subject's chat** — made with `subject make` and lit with `chat on`
+  (the pen at the path). Help is the platform pack's subject at
+  `/platform/help`; a party's chat is `/home/<leader>/party` (read by the
+  party, closed when it disbands); a committee's is
+  `/compact/committees/<name>` (read by the committee's group).
 - **ad-hoc** — minted on the fly when a `dm` is sent to more than one
   target. Runtime-only: lives in the `ChannelCatalogue`'s in-memory
-  registry under a short generated handle and dies on disband or
-  server restart. Subscription is implicit (members are everyone in
-  the cohort).
+  registry under a short generated handle and dies on promotion or server
+  restart. Its members are the cohort.
 
-The three kinds share the same `speech.channel` topic, the same
-`meta.channelId` wire stamp, the same history ring, and the same
-audience-fanout chokepoint. What differs is *how the audience is
-resolved* and *where the membership lives*.
+The two share the same `speech.channel` topic, the same `meta.channelId`
+wire stamp (a subject's PATH, or the ad-hoc handle), the same `channel:<id>`
+tag, the same history ring, and the same audience-fanout chokepoint.
 
-## Two channel-document types
-
-The runtime-vs-persistent split shows up at the type level. Chat does
-not paper over the lifetime difference with a single union; the two
-shapes are distinct classes:
-
-```ts
-// lib/social/Channel.ts
-export class Channel extends Document {
-  static collectionName = 'channels';
-  static fieldMeta: FieldMeta = {
-    name: { persistent: true },
-    kind: { persistent: true },
-    subject: { persistent: true },
-    procedure: { persistent: true },
-    anonymity: { persistent: true },
-  };
-
-  name: string = '';
-  kind: ChannelKind = 'player-created';
-  subject: string = '';                 // _id of the owning Subject
-  procedure: ChannelProcedure = 'open'; // 'open' (cycle 1) | 'ordered'
-  anonymity: ChannelAnonymity = 'permitted';
-}
-
-export type ChannelKind = 'player-created' | 'open-join-standalone';
-export type ChannelProcedure = 'open' | 'ordered';
-export type ChannelAnonymity = 'permitted' | 'forbidden';
-```
+`chat make`, `chat disband` and `chat rename` are retired: make the subject
+then `chat on`; `subject close` closes it (read-only, with a pointer — a
+post to it is refused); a subject's name is its path.
 
 ### ⭐⭐ `anonymity` — whether somebody may speak without being named
 
@@ -89,9 +64,9 @@ export type ChannelAnonymity = 'permitted' | 'forbidden';
 | `permitted` | plain | the ordinary concise identity (today's behaviour) |
 | `permitted` | `--anon` | a short **handle** — *"a weaver"* |
 
-`chat anonymity <name> permit|forbid`, owner-only. The default is
-`permitted`, which is exactly what every channel did before the field
-existed, so a row minted earlier behaves identically — **no migration**.
+`chat anonymity <subject> permit|forbid`, its holder's (the pen at the
+subject's path). Stored on the subject as `surfaces['open-chat'].anonymity`;
+the default is `permitted`, what every channel did before the field existed.
 
 ⚠⚠ **This is not a disguise, and the distinction is the point.** A
 disguise is a *visual fact* defeated by perception; anonymity is a
@@ -113,209 +88,46 @@ somebody could already hold.
 
 Full argument: [presentation.md](./presentation.md).
 
-> **Since forums cycle-1:** `Channel` no longer carries its own
-> `owner` / `groupRef`. Identity (the mutation gate) and audience (the
-> membership binding) moved onto a shared **`Subject`** record (see
-> [forums.md](./forums.md)); a chat channel is now just *one surface*
-> on a Subject, addressed via `Channel.subject` (the Subject's `_id`).
-> The Channel additionally carries a `procedure` — `'open'` (cycle 1)
-> or the deferred `'ordered'` (recognized-speaker discipline; the
-> flag ships, the behavior doesn't). ⭐ It is the SAME word the forum's
-> organizer uses, because it is the same question: *does a procedure
-> govern what may be said and when?* See
-> [forums.md § The four surfaces](./forums.md). `Subject.owner` and
-> `Subject.groupRef` are the fields that `Channel.owner` /
-> `Channel.groupRef` lifted into. See [§ History](#history).
-
-```ts
-// lib/social/AdHocChannel.ts
-export class AdHocChannel {
-  readonly handle: string;
-  readonly members: Set<Stuff>;        // live refs, runtime-only
-  readonly createdBy: string;
-  readonly createdAt: number;
-}
-```
-
-`Channel extends Document` rides the plain-record persistence track
-(see [persistence.md](./persistence.md)); each `findById` rehydrates
-a fresh instance and `save()` writes back. `AdHocChannel` is a bare
-class — no Document base, no Stuff lifecycle, no persistence — held
-only by the in-memory `byHandle` map on the catalogue. Making the
-distinction visible at the type level means a function signature can
-declare "I take a persistent channel" or "I take an ad-hoc handle"
-without a runtime flag check.
-
-## Chat consumes the group substrate
-
-This is the load-bearing architectural decision in the v1 chat
-substrate. Player-created channels do not store membership inline;
-instead, the channel's `Subject` carries a `groupRef: GroupRef`
-(since forums cycle-1; formerly inline on `Channel`) pointing at the
-channel's membership source, and audience reads route through
-`GroupApi.membersOf(subject.getGroupRef())`. Chat is a **consumer**
-of the [grouping](./grouping.md) facade, not a provider — the same
-indirection that lets a future channel be backed by an MQL query
-("everyone in this guild"), a contacts list ("my friends"), or any
-other `GroupProvider` source without the chat layer caring.
-
-For the v1 wave, `chat make <name>` mints a fresh **managed Group**
-at create time, stamps the owning `Subject`'s `groupRef` with
-`'managed:<groupId>'`, and saves the documents. `chat disband`
-cascade-deletes the backing Group. Standalones leave the Subject's
-`groupRef` empty — they have no membership concept at all; audience is
-computed from per-player subscriptions, not a group.
-
-### Bound channels — the group-projected shape that shipped
-
-`ChatApi.createBoundChannel(owner, name, groupRef)` mints a
-`player-created` Channel whose Subject is bound to an **existing**
-`GroupRef` — no managed Group is created, and `audienceFor` reads
-`GroupApi.membersOf(groupRef)` live on every post. Two callers:
-`PartyLogic` mints one on party formation, named for the party
-(best-effort — a name clash never blocks the party), and disbands it
-with the party; `CompactLogic` mints a committee's channel on first
-ask. A member is in the audience without `chat join` because a subject
-subscription defaults to `followed: true`, and can `chat mute` it. That
-is the chat slate's *group-projected* kind — derived membership, the
-group's lifetime — in the shape v1 could ship: a projection with **no
-override layer** (a mute is the subscriber's, never the channel's on a
-person) and **no cached derived set** (`GroupApi.onMembershipChange`
-has no consumer here). See [party.md](./party.md), [access.md](./access.md)
-(`ensureCommitteeChannel`).
-
-The chat substrate **owns** the backing Groups it mints. The Group
-model knows nothing about chat — that's the right ownership
-direction, and the user-facing `group list` view filters out
-chat-backed Groups by consulting `ChatApi.getBackingGroupIds()`
-(maintained by the catalogue alongside its name cache). A player
-who runs `chat make raid-night` does not see a phantom
-`raid-night` row in `group list`; the substrate is invisible
-unless they ask through the chat verbs.
-
-The earlier round-3 design (membership stored inline on Channel +
-chat as its own `GroupProvider`) inverted this — it made chat a
-*provider*, which forced cross-cutting consumers to ask the chat
-substrate for membership instead of asking the grouping substrate.
-That foreclosed the "channel backed by an MQL group / a contacts
-list / a guild roster" composition entirely. v1 ships the correct
-direction.
 
 ## Membership ≠ subscription
 
-The other load-bearing chat-slate concept survives intact. *Membership*
-is eligibility — am I in the channel's audience at all? *Subscription*
-is reception tuning — am I currently listening, and am I muted?
+*Membership* is eligibility — may I read the subject at all (its readers)?
+*Subscription* is reception tuning — am I listening, and am I muted?
 
-The two states have different storage and different consumers:
+| Concern | Where it lives | Who reads it |
+|---|---|---|
+| Membership | the subject path's readers (`title readers`); `AdHocChannel.members` (ad-hoc) | `audienceFor` / `visibleChannels` / posting, via `SubjectApi` |
+| Subscription | `SubjectSubscriberMixin` on the Avatar, per subject PATH | `audienceFor`, `chat join` / `leave` / `mute` / `unmute` |
 
-| Concern         | Where it lives                                  | Who reads it             |
-|-----------------|-------------------------------------------------|--------------------------|
-| Membership      | Backing Group via the `Subject`'s `groupRef` (player-created); n/a (standalone); `AdHocChannel.members` (ad-hoc) | `audienceFor` / `visibleChannels` via `GroupApi`, the post path |
-| Subscription    | `SubjectSubscriberMixin` on Avatar, **per-subject** (not per-channel) | `audienceFor`, `chat join` / `leave` / `mute` / `unmute` |
-
-The chat-facing subscription record is small:
-
-```ts
-export interface ChannelSubscription {
-  tunedIn: boolean;
-  muted: boolean;
-}
-```
-
-Since forums cycle-1, subscription state moved off a per-channel
-`PropertiedMixin` key (`chat.subscription.<channelId>`) onto a
-**per-subject** store on `SubjectSubscriberMixin` (keyed
-`subjectId → { followed, mutedSurfaces }`). `ChannelCatalogue`'s
-`getSubscription` / `setSubscription` map the chat-facing
-`{ tunedIn, muted }` shape onto the subject's `{ followed,
-mutedSurfaces }` (`muted` ⇔ the `'open-chat'` surface being in
-`mutedSurfaces`), and migrate any legacy `chat.subscription.<channelId>`
-property on first read. See [forums.md](./forums.md) and
-[§ History](#history).
-
-Different channel kinds use the two states differently. Open-join
-standalones have no member roster at all — every player is eligible
-— so `audienceFor` walks every online avatar and filters by
-`(tunedIn && !muted)`. Player-created channels filter by both: the
-roster gates eligibility, and the per-channel subscription further
-gates reception. Ad-hoc channels skip subscriptions entirely —
-membership in the in-memory `Set` is the only check, and the cohort
-is implicitly tuned-in until the channel disbands.
-
-Persistent-channel subscriptions survive logout (they live on the
-Avatar's persistent per-subject `SubjectSubscriberMixin` store);
-ad-hoc subscriptions die with the channel.
+The chat-facing `{ tunedIn, muted }` maps onto the subject's `{ followed,
+mutedSurfaces }` (`muted` ⇔ `'open-chat'` in `mutedSurfaces`); a subject
+you may read is followed by default, so a party member hears the party's
+chat without `chat join`.
 
 ## `ChannelCatalogue` — the chat runtime chokepoint
 
-Every persistent and runtime piece of chat state lives on a single
-singleton Stuff at `/platform/idea/catalogue/ChannelCatalogue`. It holds three maps:
-
-- `byName: Map<string, Channel>` — persistent-channel cache, keyed
-  on lowercased name. Warmed at `onCreate` via `Channel.find({})`
-  and refreshed write-through on create / rename / disband.
-- `byHandle: Map<string, AdHocChannel>` — runtime-only ad-hoc
-  registry. An entry lives until disbanded or promoted to a
-  persistent Channel.
-- `history: Map<channelId, MessageFrame[]>` — per-channel FIFO ring
-  capped at 200 frames, shared across persistent + ad-hoc channels.
-  Lost on server restart; persistent history retention is its own
-  design problem and stays deferred.
-
-Public method surface:
-
-```ts
-// Resolution
-resolveByName(name: string): Promise<Channel | null>
-resolveHandle(handle: string): AdHocChannel | null
-resolveHandleForActor(actor: Stuff, handle: string): AdHocChannel | null
-
-// Ad-hoc lifecycle
-openAdHoc(creator: Stuff, members: Iterable<Stuff>): AdHocChannel
-disbandAdHoc(handle: string): boolean
-
-// Posting + audience
-postToChannel(speaker: Stuff, channel: Channel, body: string): Promise<void>
-appendToHistory(channelId: string, frame: MessageFrame): void
-historyFor(channelId: string): readonly MessageFrame[]
-audienceFor(channel: Channel): Promise<Stuff[]>
-
-// Subscription
-getSubscription(avatar: Avatar, channel: Channel): ChannelSubscription
-setSubscription(avatar: Avatar, channel: Channel,
-                next: Partial<ChannelSubscription>): ChannelSubscription
-
-// Promotion + player-channel CRUD
-promoteAdHocToManaged(handle: string, newName: string,
-                      promoter: Stuff): Promise<Channel>
-createPlayerChannel(owner: Stuff, name: string): Promise<Channel>
-disbandPlayerChannel(name: string): Promise<boolean>
-renamePlayerChannel(oldName: string, newName: string): Promise<Channel>
-
-// Listing + invariants
-visibleChannels(actor: Stuff): Promise<{ persistent: Channel[]; adHoc: AdHocChannel[] }>
-reservedNames(): ReadonlySet<string>
-```
-
-`ChatApi` (in `mud/api/`) is a thin static facade over these methods.
-It carries no state; every call resolves the catalogue lazily via
-`StuffApi.findByTemplatePath` / `StuffApi.singleton` and delegates.
-The pattern matches `SoulApi` and `GroupApi`: a sanctioned cross-
-cutting Api whose job is to thread call-security around a singleton
-that does the actual work.
+A singleton at `/platform/idea/catalogue/ChannelCatalogue` holding only
+runtime state: `byHandle` (the ad-hoc registry) and `history` (per-channel
+FIFO rings, `chat.historyCap`, keyed by a subject's path or an ad-hoc
+handle; lost on restart). It resolves a channel through `SubjectApi`
+(`resolveFor`), lists the subjects you may read with a chat lit
+(`visibleChannels`), computes `audienceFor` (online avatars who may read the
+subject, tuned in and not muted), posts (`postToChannel`), lights a chat
+(`attachChat`), sets anonymity (`setAnonymity`), reads history for a reader
+(`historyFor`) and promotes a group DM (`promoteAdHoc`). `ChatApi` is its
+thin gated facade (`ChatLogic` the HMR-able logic singleton).
 
 ## Posting — `postToChannel`
 
 `ChannelCatalogue.postToChannel(speaker, channel, body)` is the single
 audience-fanout chokepoint for persistent channels. The shape:
 
-1. Resolve audience via `audienceFor(channel)` — for `open-join-
-   standalone` (or any open Subject), walk every online avatar and keep
-   `(tunedIn && !muted)`; for `player-created`, read membership via
-   `GroupApi.membersOf(subject.getGroupRef())` (a `'managed:<groupId>'`
-   ref today, but any `GroupProvider` source tomorrow) and apply the
-   same tunedIn/!muted filter.
+0. Ask the subject first: the speaker must be one of its readers, and a
+   closed subject refuses (`subject-is-closed`, with its pointer) — then
+   the moderation question at the channel's node (`channel:<path>`).
+1. Resolve audience via `audienceFor(channel)` — every online avatar the
+   subject's path admits (a public path admits all; a private one is asked
+   per person, `AccessApi.mayReadAs`), kept when `(tunedIn && !muted)`.
 2. Compose the speaker's self frame through `MessageApi.scene` so it
    picks up the standard `commandId` / `causingCommandId` attribution
    and the per-channel `meta.channelId` stamp.
@@ -327,7 +139,7 @@ audience-fanout chokepoint for persistent channels. The shape:
    self frame got it free from Scene, but the hand-built frames omitted
    it until the reactions build, which made chat posts un-correlatable
    client-side. With it, a chat post is a reactable act (scope
-   `channel:<subject's groupRef, else channelId>`); see
+   `channel:<path>`); see
    [reactions.md](./reactions.md).
 4. Append the rendered self-frame to the per-channel history ring.
 
@@ -350,9 +162,9 @@ Every chat frame carries:
 
 - `topic: 'speech.channel'`
 - `meta.modality: 'verbal-esp'`
-- `meta.channelId: string` (channel `_id` for persistent, handle for
-  ad-hoc)
-- payload `{ channelId, channelName, speaker: StuffRef, text }`
+- `meta.channelId: string` (the subject's path for a subject's chat, the
+  handle for ad-hoc)
+- payload `{ channelId, channelName (the subject's title), speaker: StuffRef, text }`
 
 The cockpit groups and routes by `meta.channelId`. Topic strings
 stay channel-agnostic — the topic is the *kind* of event ("a chat
@@ -360,10 +172,10 @@ post"); the channel identity is metadata.
 
 ### ⭐ Which posts are private (broadcast-ready D8)
 
-A post on a **`player-created`** channel (the private frequency) and on an
-ad-hoc group handle carries `privacy:private` beside its `channel:<name>`
-tag, on the live frames and in the history ring; an **`open-join`**
-channel is a common band and stays in the clear. A terminal card filtered
+A post on a subject whose readers are private (the private frequency) and
+on an ad-hoc group handle carries `privacy:private` beside its
+`channel:<path>` tag, on the live frames and in the history ring; a public
+subject's chat is a common band and stays in the clear. A terminal card filtered
 to a private channel or handle is flagged `private` on its
 `card-opened`/`card-touched`. Both are what a streamer's client redacts on
 air — the server says which; the client never guesses from a topic.
@@ -392,10 +204,9 @@ subcommands:
   mute:   { args: [{ name: name, type: string, required: true }] }
   unmute: { args: [{ name: name, type: string, required: true }] }
   who:    { args: [{ name: name, type: string, required: true }] }
-  make:   { args: [{ name: name, type: string, required: true }] }
-  rename: { args: [{ name: old_name }, { name: new_name }] }
-  disband:{ args: [{ name: name, type: string, required: true }] }
+  on:     { args: [{ name: name, type: string, required: true }] }
   history:{ args: [{ name: name, type: string, required: true }] }
+  anonymity: { args: [{ name: name }, { name: setting, type: enum }] }
   promote:{ args: [{ name: handle }, { name: new_name }] }
 args:
   - name: channel
@@ -425,91 +236,29 @@ stanza names its own `Chat<Sub>Controller` over `ChatControllerBase`
 matched (`model.subcommand` absent), so the bare post is that
 controller's whole job (`channel` + `message` populated).
 
-The `chat make` subcommand cross-checks the requested channel name
-against the same reserved set the matcher uses, refusing names that
-would collide with a subcommand keyword:
+A subject's last word may not be a subcommand word of `subject`, `forum`
+or `chat` (`SubjectCatalogue`'s `RESERVED_NAMES`, asked at `subject make`
+and at a fork): the bare post is a fallthrough, and a subject named
+`history` would be unreachable by its leaf.
 
-```ts
-// ChannelCatalogue.RESERVED_NAMES
-new Set([
-  'anonymity', 'list', 'join', 'leave', 'mute', 'unmute', 'who',
-  'make', 'on', 'rename', 'disband', 'history', 'promote',
-]);
-```
+## Promote — a group DM becomes a subject
 
-The reserved-name check is shared between `createPlayerChannel`
-and `renamePlayerChannel`, so the matcher's subcommand-precedence
-guarantee is honored on the *creation* side too: a player cannot
-mint a channel that the parser would never route bare-post traffic
-to.
+`chat promote <handle> <name>` (D23): any member of the group DM makes
+`/home/<you>/<name>` (the plain `subject make` — its refusals are
+make's), lights its chat, and — in their own frame, as the holder — allows
+each of the conversation's members to read it (`title readers`' allow, by
+identity path). It is private, like your home; the conversation's members
+can read it. The ad-hoc ring moves to the new path, the handle is
+disbanded, and the catalogue posts the server's own line announcing the
+promotion.
 
-## Promote — ad-hoc to player-created
+## The standing channel — Help
 
-The conversational arc chat ships in v1 is: a player `dm`s a few
-friends; the multi-target send mints an ad-hoc channel under the
-hood; later, when the group decides to stick together, any member
-runs `chat promote <handle> <name>` to graduate it. The flow:
-
-1. Look up the ad-hoc via `byHandle.get(handle)`; refuse if the
-   target name is already taken.
-2. Build the new `Channel` with `kind: 'player-created'`. Each
-   ad-hoc member becomes a member of the new channel; the
-   promoter becomes `owner`, everyone else lands as `member`.
-3. `c.save()` writes the new Document; `byName` updates so the
-   channel is immediately resolvable.
-4. The runtime history ring keyed under the ad-hoc handle is
-   moved (`Map.set` + `Map.delete`) to the new channel's `_id`,
-   so the conversation's recent backlog survives the
-   graduation.
-5. The ad-hoc registry entry is disbanded
-   (`byHandle.delete(handle)`).
-6. The catalogue's own `postToChannel` fires a system frame
-   announcing the promotion. Members receive it on the new
-   channel id — their first sign that the conversation has a
-   name now.
-
-The promotion is one-way (no demote, no undo) by design — the
-conversation gets a name and grows up. Subsequent `dm <oldHandle>`
-fails with a clear error (the handle is gone from the registry).
-
-## Bootstrap and seeding
-
-The catalogue self-warms at registration time. Its `onCreate`
-hook awaits `Channel.find({})` and populates `byName`, so by the
-time any verb resolves a channel by name the cache is hot.
-
-The standing standalone channel — `Help` — is the
-**`platform` content pack's `subject` kind** (content-packs wave 2; the
-former `ChannelSeeder` + `mud/config/channels.yaml` are gone):
-`packages/content/platform/content/subjects/<name>.yaml`:
-
-```yaml
-name: Help
-description: Questions and answers for new players.
-channel: true          # or { name: … } to override the channel name; board: true likewise
-```
-
-`PackApi.install` mints the open Subject (owned by `pack:platform`) and
-its `open-chat` channel the way the seeder did, adopts a seeder-made
-row **by title** (same `_id`, same channel), and reconciles three-way
-thereafter — an author's `chat rename` is **kept** when the pack file
-did not change. The policy is **archive-never-reap**: a vanished file
-(or `channel: false`) sets `Channel.archived`, which `ChannelCatalogue`
-skips on every read; the row, its history and its subscriptions stay
-(`Channel.isArchived()`). Subjects with an `audience: { group }` bind to
-a managed group **by name**. See
-[content-packs.md](./content-packs.md).
-
-⭐ **Global and Chat are retired** (moderation go-live, 2026-11): their
-subject files were deleted, so archive-never-reap archives them on the next
-boot and no later boot resurrects them; `chat join global` answers *No
-channel*. Help is the one standing channel — a room for new players, the
-one place a moderator has to watch at launch.
-
-After Wave 1, the standalone roster is runtime-mutable through the
-same wizard-tier verbs that manage player-created channels (`chat
-rename`, `chat disband`, `chat make`). The seed YAML is bootstrap
-only.
+Help is the platform pack's subject at `/platform/help`
+(`content/subjects/help.yaml`: `path`, `name`, `description`, `channel:
+true`), written by `PackLogic`'s subject strategy as a `subject` document.
+A vanished file closes its subject; nothing is deleted. Global and Chat
+were retired by the moderation go-live build.
 
 ## Deferred — see the chat slate
 
@@ -635,3 +384,13 @@ from inside their own circle received their own line twice, once as
 [forums.md § The four surfaces](./forums.md)). The chat SURFACE in the
 client became a terminal that scopes the forum command line via
 `cockpit cli --prefix`, rather than carrying an input of its own.
+
+### The floor build — channels are subjects (2026-12)
+
+The `Channel` record and its `channels` collection retired (dropped by a
+data reset at deploy): a persistent channel is a subject document at a path
+with its chat lit; its audience is the path's readers, not a group. `chat
+make`, `chat disband`, `chat rename` retired; `chat promote` makes a subject
+in the promoter's home readable by the conversation. A subject mints no
+group, so `group list` hides nothing. Chat lines carry the subject's path
+as `channelId` and `channel:<path>` as the tag; `channelName` is its title.

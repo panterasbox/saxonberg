@@ -58,7 +58,6 @@ import type BlueprintCatalogue from '../catalogue/BlueprintCatalogue';
 import WikiRegistry, { WikiConflict } from '../registry/WikiRegistry';
 import type { WikiPage, WikiSubject } from '../../../lib/wiki/WikiPage';
 import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
-import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
 import type {
   PackManifest,
   PackReconcileResult,
@@ -208,6 +207,23 @@ function activeDocumentKinds(): DocumentKind[] {
   return declaredKindsCache;
 }
 
+/**
+ * Any declared kind by name, shipped or not (the `subject` kind, which packs
+ * ship by its own strategy) — read off disk like `activeDocumentKinds`.
+ */
+function declaredKindNamed(name: string): DocumentKind | null {
+  for (const pack of [...extraKindPacks, ...discoverUnfiltered()]) {
+    const dir = join(pack.contentRoot, 'kinds');
+    if (!existsSync(dir)) continue;
+    for (const file of walkFiles(dir, 'yaml')) {
+      if (basename(file).replace(/\.yaml$/, '') !== name) continue;
+      return new DocumentKind(name, readYamlObject(pack, file, 'kind declaration'));
+    }
+  }
+  const resident = StuffApi.findByTemplatePath<DocumentKindCatalogue>(KIND_CATALOGUE);
+  return resident?.declared().find((k) => k.getName() === name) ?? null;
+}
+
 /** Where the kind declarations are served. */
 const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
@@ -265,34 +281,19 @@ interface SettingsFile {
 }
 
 /**
- * One `content/subjects/<name>.yaml` — a forum/chat Subject the pack
- * ships (requirements D6): the title, an optional audience group (by
- * name), and which surfaces to light, with optional name overrides.
+ * One `content/subjects/<name>.yaml` — a subject the pack ships (the floor
+ * build, D20): where it lives (`path:`), its title (`name:`), an optional
+ * description, and which surfaces to light (`board: true` an open forum,
+ * `ordered: true` an ordered one, `channel: true` an open chat).
  */
 interface SubjectFile {
   /** Record key: `/subjects/<basename>`. */
   key: string;
-  name: string;
-  description: string;
-  /** A managed group NAME the subject's audience binds to; absent = open. */
-  audienceGroup?: string;
-  board: boolean;
-  channel: boolean;
-  /** Effective surface names (the title unless overridden). */
-  channelName: string;
-  boardName: string;
+  /** The document path the subject lives at. */
+  path: string;
+  /** The subject document's data. */
+  data: Record<string, unknown>;
   relFile: string;
-}
-
-/** The rendered, hash-preimage shape of a subject — file side and DB side alike. */
-interface SubjectBody extends Record<string, unknown> {
-  name: string;
-  description: string;
-  audience: string;
-  board: boolean;
-  channel: boolean;
-  channelName: string;
-  boardName: string;
 }
 
 /** A wiki page's frontmatter (the pack file's `---` block). */
@@ -1209,40 +1210,29 @@ function readContent(pack: ResolvedPack): PackContent {
     });
   }
 
-  // Subjects — the D6 shape.
+  // Subjects — each file names its own path (the floor build, D20).
   const subjects: SubjectFile[] = [];
   for (const file of walkYaml(join(pack.contentRoot, 'subjects'))) {
     const doc = readYamlObject(pack, file, 'subject');
+    const where = `pack '${pack.manifest.id}': subject at ${file}`;
     if (typeof doc.name !== 'string' || doc.name.trim().length === 0) {
-      throw new Error(
-        `PackApi: pack '${pack.manifest.id}': subject at ${file} is missing a string 'name'`,
-      );
+      throw new Error(`PackApi: ${where} is missing a string 'name'`);
     }
-    const name = doc.name.trim();
-    const surface = (v: unknown): { on: boolean; name?: string } => {
-      if (v === true) return { on: true };
-      if (v && typeof v === 'object' && !Array.isArray(v)) {
-        const n = (v as { name?: unknown }).name;
-        return { on: true, name: typeof n === 'string' ? n : undefined };
-      }
-      return { on: false };
-    };
-    const board = surface(doc.board);
-    const channel = surface(doc.channel);
-    const audience = doc.audience as { group?: unknown } | undefined;
-    const audienceGroup =
-      audience && typeof audience === 'object' && typeof audience.group === 'string'
-        ? audience.group
-        : undefined;
+    if (typeof doc.path !== 'string' || !/^\/[^\s]+[^/]$/.test(doc.path)) {
+      throw new Error(`PackApi: ${where} is missing a 'path' (where the subject lives)`);
+    }
+    if (doc.audience !== undefined) {
+      throw new Error(`PackApi: ${where}: a subject's readers are its path's (\`title readers\`), not an 'audience'`);
+    }
+    const surfaces: Record<string, Record<string, unknown>> = {};
+    if (doc.board === true) surfaces['open-forum'] = {};
+    if (doc.ordered === true) surfaces['ordered-forum'] = {};
+    if (doc.channel === true) surfaces['open-chat'] = {};
+    const description = typeof doc.description === 'string' ? doc.description.trim() : '';
     subjects.push({
       key: `/subjects/${basename(file).replace(/\.yaml$/, '')}`,
-      name,
-      description: typeof doc.description === 'string' ? doc.description.trim() : '',
-      ...(audienceGroup !== undefined ? { audienceGroup } : {}),
-      board: board.on,
-      channel: channel.on,
-      channelName: channel.name ?? name,
-      boardName: board.name ?? name,
+      path: doc.path,
+      data: { title: doc.name.trim(), ...(description ? { description } : {}), surfaces },
       relFile: relative(pack.root, file),
     });
   }
@@ -1698,21 +1688,9 @@ interface KindStrategy<F> {
   /**
    * KEY + COLLISION CLASS for a file that claims SEVERAL flat keys (a
    * settings file claims every key it carries; a subject claims its
-   * title and its surface names). Takes precedence over `flatKeyOf`.
+   * path). Takes precedence over `flatKeyOf`.
    */
   flatKeysOf?(f: F): string[];
-  /**
-   * Load this pack's stamped rows, RENDERED to the hash-preimage shape,
-   * when that needs async lookups (a subject's surfaces live in other
-   * collections). Default: `find(collection, {sourcePack, …stampedQuery})`.
-   */
-  loadStamped?(packId: string): Promise<StampedRow[]>;
-  /**
-   * Custom writer for insert / update when a row is not one
-   * `PersistApi.save` (a subject mints its surfaces too). Receives the
-   * file and, for update, the existing row's `_id`.
-   */
-  write?(op: 'insert' | 'update', f: F, packId: string, id?: string): Promise<void>;
   /** A pre-write gate over the kind's files (run at `gatePack`). */
   gate?(packId: string, files: F[]): Promise<void>;
   /**
@@ -1742,6 +1720,8 @@ interface KindStrategy<F> {
   exportBody(row: Record<string, unknown>): Record<string, unknown>;
   /** Archive a row (archive-never-reap kinds only). */
   archive?(id: string): Promise<void>;
+  /** Whether a stamped row is already archived (default: its `archived` flag). */
+  isArchived?(row: Record<string, unknown>): boolean;
 }
 
 /** The row shape PackLogic writes (a `content` template row + the stamp). */
@@ -2116,36 +2096,6 @@ async function submitWiki(
   }
 }
 
-// --- the subject kind (archive-never-reap, requirements D6) ----------------
-
-/** A URL-ish slug of a title, for a stamped row whose file is gone. */
-function slugOf(title: string): string {
-  return title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
-function subjectFileBody(f: SubjectFile): SubjectBody {
-  return {
-    name: f.name,
-    // A description lives on the BOARD (a Subject row has none), so a
-    // channel-only subject cannot carry one — rendering it here would
-    // read as a permanent DB divergence (`kept` every boot; found by the
-    // drive: platform's 3 subjects). Both sides render it the same way.
-    description: f.board ? f.description : '',
-    audience: f.audienceGroup ?? '',
-    board: f.board,
-    channel: f.channel,
-    channelName: f.channelName,
-    boardName: f.boardName,
-  };
-}
-
-/** A managed group's `managed:<id>` ref by NAME, or null. */
-async function managedGroupRefByName(name: string): Promise<string | null> {
-  const registry = await GroupApi.registry();
-  const g = await registry.managed().findByName(name);
-  return g?._id ? `managed:${g._id}` : null;
-}
-
 /** A managed group's name from its `managed:<id>` ref, or '' (open / unknown). */
 async function managedGroupNameOf(ref: string): Promise<string> {
   if (!ref) return '';
@@ -2153,8 +2103,7 @@ async function managedGroupNameOf(ref: string): Promise<string> {
     const { source, id } = GroupApi.parseRef(ref);
     if (source !== 'managed') return ref;
     // ⚠ By id through findById — a `{_id}` query with a string never
-    // matches a real ObjectId (found by the drive: the platform pack
-    // minted a duplicate "Chat" channel).
+    // matches a real ObjectId.
     const row = (await PersistApi.findById(Collections.Groups, id)) as { name?: string } | null;
     return row?.name ?? ref;
   } catch {
@@ -2162,229 +2111,68 @@ async function managedGroupNameOf(ref: string): Promise<string> {
   }
 }
 
-type SubjectRow = StampedRow & {
-  title?: string;
-  owner?: string;
-  groupRef?: string;
-  state?: string;
-  manifestations?: Array<{ surface: string; ref: string }>;
-};
-type SurfaceRow = StampedRow & { name?: string; description?: string; archived?: boolean };
+// --- the subject kind (the floor build, D20) --------------------------------
 
-async function surfaceRowOf(
-  col: Collections,
-  subject: SubjectRow,
-  surface: string,
-): Promise<SurfaceRow | null> {
-  const ref = subject.manifestations?.find((m) => m.surface === surface)?.ref;
-  if (!ref) return null;
-  return ((await PersistApi.findById(col, ref)) as SurfaceRow | null) ?? null;
-}
-
-/** Render a stored Subject (+ its surfaces) to the preimage shape. */
-async function renderSubjectRow(row: SubjectRow): Promise<SubjectBody> {
-  const channel = await surfaceRowOf(Collections.Channels, row, 'open-chat');
-  const board = await surfaceRowOf(Collections.ForumBoards, row, 'open-forum');
-  const channelOn = channel !== null && channel.archived !== true;
-  const boardOn = board !== null && board.archived !== true;
-  const name = row.title ?? '';
-  return {
-    name,
-    description: board?.description ?? '',
-    audience: await managedGroupNameOf(row.groupRef ?? ''),
-    board: boardOn,
-    channel: channelOn,
-    channelName: channelOn ? channel!.name ?? name : name,
-    boardName: boardOn ? board!.name ?? name : name,
-  };
+/** The `subject` declaration, read off disk like every other (it is not `shipped`). */
+function subjectKind(): DocumentKind {
+  const kind = declaredKindNamed('subject');
+  if (kind === null) throw new Error('PackApi: no pack declares the subject kind');
+  return kind;
 }
 
 /**
- * Write a subject from its file: the Subject row (owner `pack:<id>`, the
- * pack IS the author of what it ships), then each lit surface — minted
- * when missing, renamed when overridden, archived when switched off.
- * The rows are written the way the retired ChannelSeeder wrote them
- * (Documents through the PersistApi chokepoint): at boot the catalogues
- * are not yet resident, and they warm from these rows afterwards; a
- * live `pack sync` drops the resident caches in the go-live.
- */
-async function writeSubject(
-  f: SubjectFile,
-  packId: string,
-  existingId?: string,
-): Promise<void> {
-  const groupRef = f.audienceGroup ? await managedGroupRefByName(f.audienceGroup) : '';
-  if (f.audienceGroup && !groupRef) {
-    throw new Error(
-      `PackApi: pack '${packId}': subject '${f.name}' names audience group '${f.audienceGroup}', which does not exist`,
-    );
-  }
-  const existing = existingId
-    ? (((await PersistApi.findById(Collections.ForumSubjects, existingId)) as SubjectRow | null) ??
-      undefined)
-    : undefined;
-  const subjectRow: Record<string, unknown> = {
-    ...(existingId ? { _id: existingId } : {}),
-    title: f.name,
-    owner: `pack:${packId}`,
-    groupRef,
-    lifecycleClass: existing?.lifecycleClass ?? 'standing',
-    state: 'active',
-    grain: existing?.grain ?? 'venue',
-    parentSubject: existing?.parentSubject ?? null,
-    boardScopedName: existing?.boardScopedName ?? null,
-    // ⚠ `manifestations` is NOT set here: it is written once, at the end,
-    // after every surface is settled — an earlier revision reset it to
-    // `[]` on this save and, when the surface mint then threw, left the
-    // Subject unlinked from a channel that still existed (found by the
-    // drive: every retry tried to mint a second "Chat").
-    ...(existingId ? {} : { manifestations: [] }),
-    sourcePack: packId,
-  };
-  const subjectId = await PersistApi.save(Collections.ForumSubjects, subjectRow);
-  const manifestations = [...(existing?.manifestations ?? [])];
-  const ensureSurface = async (
-    on: boolean,
-    surface: string,
-    col: Collections,
-    mint: () => Record<string, unknown>,
-    name: string,
-    description?: string,
-  ): Promise<void> => {
-    const idx = manifestations.findIndex((m) => m.surface === surface);
-    const ref = idx >= 0 ? manifestations[idx]!.ref : null;
-    let row = ref
-      ? (((await PersistApi.findById(col, ref)) as SurfaceRow | null) ?? undefined)
-      : undefined;
-    if (on && !row) {
-      // Re-link before minting: a surface row that already points at this
-      // subject (the `manifestations` cache lost its ref) IS this surface.
-      const bySubject = (await PersistApi.find(col, { subject: subjectId })) as SurfaceRow[];
-      const found = bySubject[0];
-      if (found?._id) {
-        row = found;
-        if (idx >= 0) manifestations[idx] = { surface, ref: found._id };
-        else manifestations.push({ surface, ref: found._id });
-        await PersistApi.save(col, { _id: found._id, subject: subjectId });
-      }
-    }
-    if (on) {
-      if (row) {
-        const set: Record<string, unknown> = { _id: row._id, archived: false, name };
-        if (description !== undefined) set.description = description;
-        await PersistApi.save(col, set);
-      } else {
-        const id = await PersistApi.save(col, {
-          ...mint(),
-          name,
-          ...(description !== undefined ? { description } : {}),
-          archived: false,
-        });
-        manifestations.push({ surface, ref: id });
-      }
-    } else if (row && row.archived !== true) {
-      await PersistApi.save(col, { _id: row._id, archived: true });
-    }
-  };
-  await ensureSurface(
-    f.channel,
-    'open-chat',
-    Collections.Channels,
-    () => ({
-      kind: groupRef ? 'player-created' : 'open-join-standalone',
-      subject: subjectId,
-      procedure: 'open',
-    }),
-    f.channelName,
-  );
-  await ensureSurface(
-    f.board,
-    'open-forum',
-    Collections.ForumBoards,
-    () => ({ subject: subjectId, organizer: 'open', override: {} }),
-    f.boardName,
-    f.description,
-  );
-  await PersistApi.save(Collections.ForumSubjects, { _id: subjectId, manifestations });
-}
-
-/** Archive a subject and its surfaces. Never a delete. */
-async function archiveSubject(id: string): Promise<void> {
-  const row = (await PersistApi.findById(Collections.ForumSubjects, id)) as SubjectRow | null;
-  if (!row) return;
-  await PersistApi.save(Collections.ForumSubjects, { _id: id, state: 'archived' });
-  for (const m of row.manifestations ?? []) {
-    const col = m.surface.endsWith('-chat') ? Collections.Channels : Collections.ForumBoards;
-    await PersistApi.save(col, { _id: m.ref, archived: true });
-  }
-}
-
-/**
- * Subjects — `forum_subjects` rows (+ their channel / board surfaces),
- * keyed by TITLE, rendered to one preimage shape on both sides so the
- * three-way compares like-for-like.
- * `onVanish: 'archive'`: never reaped.
+ * Subjects — `subject` documents at the path each file names (D20), stamped
+ * with the pack, the preimage `{ data }` like every document. Why not the
+ * generic `shipped` trait: it lands a file at `<root>/<dir>/<leaf>` or under
+ * a directory of the kind's name, and the ruled paths
+ * (`/compact/legislature/floor/<leaf>`, `/platform/help`) are neither.
+ * `onVanish: 'archive'`: a vanished file closes its subject, never deletes it
+ * (its posts are its record).
  */
 function subjectStrategy(files: SubjectFile[]): KindStrategy<SubjectFile> {
-  const keyByTitle = new Map(files.map((f) => [f.name.toLowerCase(), f.key]));
+  const keyByPath = new Map(files.map((f) => [f.path, f.key]));
   return {
     kind: 'subject',
-    collection: Collections.ForumSubjects,
+    collection: Collections.Documents,
     noun: 'subject',
     policy: 'three-way',
     onVanish: 'archive',
     recordKeyOf: (f) => f.key,
     recordKeyOfRow: (r) => {
-      const title = String((r as SubjectRow).title ?? '');
-      return keyByTitle.get(title.toLowerCase()) ?? `/subjects/${slugOf(title)}`;
+      const path = String(r.path ?? '');
+      return keyByPath.get(path) ?? `/subjects/${path.slice(path.lastIndexOf('/') + 1)}`;
     },
-    dbKeyQuery: (f) => ({ title: f.name }),
-    rowOf: (f) => subjectFileBody(f),
-    canonicalBody: (r) =>
-      canonical(
-        (r as { rendered?: SubjectBody }).rendered ??
-          ({
-            name: r.name,
-            description: r.description,
-            audience: r.audience,
-            board: r.board,
-            channel: r.channel,
-            channelName: r.channelName,
-            boardName: r.boardName,
-          } as SubjectBody),
-      ),
-    flatKeysOf: (f) =>
-      [...new Set([f.name, f.channelName, f.boardName].map((n) => n.toLowerCase()))],
+    dbKeyQuery: (f) => ({ kind: 'subject', path: f.path }),
+    stampedQuery: () => ({ kind: 'subject' }),
+    rowOf: (f, packId) => ({
+      path: f.path,
+      owner: `pack:${packId}`,
+      kind: 'subject',
+      data: f.data,
+      keys: subjectKind().cardOf(f.path, f.data),
+      sourcePack: packId,
+    }),
+    canonicalBody: (r) => canonical({ data: r.data ?? {} }),
+    // A path is one subject across the install set.
+    flatKeysOf: (f) => [f.path],
     exportBody: (r) => {
-      const b = ((r as { rendered?: SubjectBody }).rendered ?? r) as SubjectBody;
-      const out: Record<string, unknown> = { name: b.name };
-      if (b.description) out.description = b.description;
-      if (b.audience) out.audience = { group: b.audience };
-      if (b.board) out.board = b.boardName !== b.name ? { name: b.boardName } : true;
-      if (b.channel) out.channel = b.channelName !== b.name ? { name: b.channelName } : true;
+      const data = (r.data ?? {}) as { title?: string; description?: string; surfaces?: Record<string, unknown> };
+      const surfaces = data.surfaces ?? {};
+      const out: Record<string, unknown> = { path: r.path, name: data.title ?? '' };
+      if (data.description) out.description = data.description;
+      if (surfaces['open-forum'] !== undefined) out.board = true;
+      if (surfaces['ordered-forum'] !== undefined) out.ordered = true;
+      if (surfaces['open-chat'] !== undefined) out.channel = true;
       return out;
     },
-    loadStamped: async (packId) => {
-      const rows = (await PersistApi.find(Collections.ForumSubjects, {
-        sourcePack: packId,
-      })) as SubjectRow[];
-      const out: StampedRow[] = [];
-      for (const r of rows) {
-        out.push({ ...r, rendered: await renderSubjectRow(r), archived: r.state === 'archived' });
-      }
-      return out;
-    },
-    write: (op, f, packId, id) => writeSubject(f, packId, op === 'insert' ? undefined : id),
-    archive: archiveSubject,
-    gate: async (packId, fs) => {
-      for (const f of fs) {
-        if (f.audienceGroup && !(await managedGroupRefByName(f.audienceGroup))) {
-          throw new Error(
-            `PackApi: pack '${packId}': subject '${f.name}' (${f.relFile}) names audience ` +
-              `group '${f.audienceGroup}', which does not exist`,
-          );
-        }
-      }
+    // A closed subject is an archived one: the install read window's rows
+    // say so by their data, with no read of their own.
+    isArchived: (r) => ((r.data ?? {}) as { closed?: unknown }).closed !== undefined,
+    archive: async (id) => {
+      const row = (await PersistApi.findById(Collections.Documents, id)) as StampedRow | null;
+      if (!row) return;
+      const data = { ...((row.data ?? {}) as Record<string, unknown>), closed: {} };
+      await PersistApi.save(Collections.Documents, { _id: id, data });
     },
   };
 }
@@ -2628,7 +2416,6 @@ async function computeKindPlan<F>(
   }
 
   const stampedRows =
-    (await strategy.loadStamped?.(packId)) ??
     (await stampedRowsOf(
       strategy.collection,
       strategy.stampedQuery?.() ?? {},
@@ -2735,7 +2522,7 @@ async function computeKindPlan<F>(
     }
     if (onVanish === 'archive') {
       // Already archived on an earlier run: nothing to do, nothing to report.
-      if ((r as { archived?: boolean }).archived !== true) {
+      if (!(strategy.isArchived?.(r) ?? (r as { archived?: boolean }).archived === true)) {
         actions.push({ op: 'archive', key, _id: r._id });
       }
       continue;
@@ -2893,14 +2680,12 @@ async function applyKindPlan<F>(
   for (const a of plan.actions) {
     switch (a.op) {
       case 'insert':
-        if (strategy.write) await strategy.write('insert', a.file as never, packId);
-        else await PersistApi.save(strategy.collection, a.row!);
+        await PersistApi.save(strategy.collection, a.row!);
         baseline(a);
         out.changes.inserted.push(a.key);
         break;
       case 'update':
-        if (strategy.write) await strategy.write('update', a.file as never, packId, a._id);
-        else await PersistApi.save(strategy.collection, { ...a.row!, _id: a._id });
+        await PersistApi.save(strategy.collection, { ...a.row!, _id: a._id });
         baseline(a);
         out.changes.updated.push(a.key);
         break;
@@ -3062,7 +2847,6 @@ async function dbRowForKey(
     };
   }
   const rows =
-    (await strategy.loadStamped?.(packId)) ??
     ((await PersistApi.find(strategy.collection, {
       sourcePack: packId,
       ...(strategy.stampedQuery?.() ?? {}),
@@ -3957,14 +3741,13 @@ async function reconcilePack(
   // Settings: the sync read cache is a full reload (AppApi unchanged).
   if (result.merged.length > 0) await AppSettings.warm();
 
-  // Subjects: drop the RESIDENT catalogues' caches (at boot they are not
-  // yet cloned and warm from these rows afterwards).
+  // Subjects: the resident catalogue forgets the touched paths (at boot it
+  // is not yet stood up and reads these rows on use).
   const sub = perKind.get('subject');
   if (sub) {
     const c = sub.changes;
-    if (c.inserted.length + c.updated.length + sub.archived.length > 0) {
-      StuffApi.findByTemplatePath<SubjectCatalogue>(TemplatePaths.subjectCatalogue)?.invalidateCache();
-      StuffApi.findByTemplatePath<ChannelCatalogue>(TemplatePaths.channelCatalogue)?.invalidateCache();
+    if (c.inserted.length + c.updated.length + c.deleted.length + sub.archived.length > 0) {
+      await StuffApi.findByTemplatePath<SubjectCatalogue>(TemplatePaths.subjectCatalogue)?.forget();
     }
   }
 
@@ -4419,8 +4202,6 @@ export class PackLogic extends ApiLogic {
         const r = emptyResult(packId);
         r.updated.push(path);
         return r;
-      } else if (strategy.write) {
-        await strategy.write(dbRow?._id ? 'update' : 'insert', file, packId, dbRow?._id);
       } else {
         await PersistApi.save(strategy.collection, dbRow?._id ? { ...row, _id: dbRow._id } : row);
       }

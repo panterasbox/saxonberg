@@ -17,31 +17,17 @@ export default class ForumMatureController extends ForumControllerBase {
       SubjectSubscriber;
     const handle = (model.board ?? '').trim();
     if (!handle) return this.fail(context, 'board required', 'board-required');
-    const view = await ForumsApi.resolveBoardByHandle(handle);
-    if (!view) return this.fail(context, `No board '${handle}'.`, 'no-such-board');
-    if (view.board.getOrganizer() !== 'ordered') {
-      return this.fail(
-        context,
-        'Only an ordered forum can be matured.',
-        'not-ordered',
-      );
-    }
-    if (!this.ownsSubject(actor, view.subject)) {
-      return this.fail(
-        context,
-        'Only the owner may mature this deliberation.',
-        'not-owner',
-      );
-    }
+    const named = await ForumsApi.resolveBoard(actor, handle, 'ordered');
+    if (!named.ok) return this.refuse(context, named);
     try {
-      await actor.matureArgument(view.board);
+      await actor.matureArgument(named.board);
       // The vote consumer is the deferred governance layer; be honest.
       this.send(
         context,
-        Mml.compose`\nMatured '${view.subject.getTitle()}'. The vote layer will pick it up when it ships.\n`,
+        Mml.compose`\nMatured '${named.board.subject.getPath()}'. The vote layer will pick it up when it ships.\n`,
       );
     } catch (err) {
-      return this.fail(context, (err as Error).message, 'mature-failed');
+      return this.failFrom(context, err, 'mature-failed');
     }
   }
 }

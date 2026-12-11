@@ -16,7 +16,7 @@
  * existing `group` verb suite (a committee IS a managed Group);
  * authority is exactly title (the access substrate, unchanged).
  * Committee chat channels ride the existing Subject binding
- * (`ChatApi.createBoundChannel`) — the audience walk resolves through
+ * (a subject at `/compact/committees/<name>`) — the audience walk resolves through
  * `GroupApi.membersOf` like any channel.
  *
  * Thin forwarding shell: the logic lives in the hot-reloadable
@@ -95,7 +95,7 @@ export interface CompactPublicFace {
   avatar?: string;
 }
 
-/** A committee's chat channel, by well-known name. */
+/** A committee's chat channel: `name` is its subject's path (`/compact/committees/<name>`). */
 export interface CommitteeChannelView {
   name: string;
 }
@@ -430,11 +430,10 @@ export class CompactApi {
   }
 
   /**
-   * Ensure the committee's channel exists (idempotent): resolve by its
-   * well-known name, else mint a persistent channel whose Subject binds
-   * the committee group's ref (the promotion-path shape — the committee
-   * group pre-exists; chat owns nothing new). The mint's actor derives
-   * from execution context; with no acting command this only resolves.
+   * Ensure the committee's channel exists (idempotent): the subject at
+   * `/compact/committees/<name>`, else make it — chat lit, private, read by
+   * the committee's group (the committee group pre-exists; chat owns
+   * nothing new). With no acting command this only resolves.
    */
   public static async ensureCommitteeChannel(
     path: string

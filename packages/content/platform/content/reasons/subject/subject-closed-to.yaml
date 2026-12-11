@@ -1,0 +1,5 @@
+# `subject close <subject> <where it continues>` (D23). § The words.
+facts:
+  path: text
+  pointer: text
+says: "Closed {{ path }}. It continues at {{ pointer }}."

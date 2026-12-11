@@ -1,42 +1,33 @@
 /**
- * ⭐ The channel gates live on the catalogue, asked with the actor
- * (controller-liquidity D9) — a bare caller that skips the controller is
- * refused exactly as the verb is: rename / anonymity / disband / chat-on
- * by a non-owner, history by a non-member, and an ad-hoc channel's
- * membership by the PERSON, never the lineage (D11).
+ * ⭐ The channel gates, asked with the actor (controller-liquidity D9) — now
+ * through the subject a channel IS (the floor build, D21–D23):
+ *
+ *   - naming a channel is naming a subject the actor may read, with its chat
+ *     lit; a subject with no chat is `no-such-channel`;
+ *   - `chat on` and `chat anonymity` are the subject's holder's acts — the
+ *     pen at the path, asked by `SubjectApi.light` with the actor, never by
+ *     the catalogue or the controller; a refusal passes through untouched;
+ *   - a history read is the subject's readers' (its naming), or an ad-hoc
+ *     handle's members — by the PERSON, never the lineage (D11);
+ *   - `chat promote` makes the subject in the promoter's home, lights its
+ *     chat, lets each other member read it, and moves the history.
+ *
+ * `SubjectApi` is faked at its seam: its own rules are its suite's.
  */
 
 import "../../../test-bootstrap";
-import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import ChannelCatalogue from '../idea/catalogue/ChannelCatalogue';
-import SubjectCatalogue from '../idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
-import { PropertiedMixin, Property, type PropValue } from '../../lib/stuff/Propertied';
+import { PropertiedMixin } from '../../lib/stuff/Propertied';
 import { SubjectSubscriberMixin } from '../../lib/forum/SubjectSubscriber';
-import {
-  makeStuff,
-  makeStuffAtPath,
-} from '../../lib/security/__tests__/test-setup';
-import { PersistenceManager } from '../../../backend/PersistenceManager';
+import Subject from '../../lib/forum/Subject';
+import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../../api/stuff';
 import { PlayerApi } from '../../api/player';
-import { GroupApi } from '../../api/group';
-import type { Stuff } from '../../lib/stuff/Stuff';
-import type Avatar from '../../lib/character/Avatar';
+import { SubjectApi, type SubjectAnswer } from '../../api/subject';
 import { TestHarnessApi } from '../../api/test-harness';
-
-let store: Map<string, Map<string, Record<string, unknown>>>;
-let idCounter: number;
-
-function col(name: string): Map<string, Record<string, unknown>> {
-  let c = store.get(name);
-  if (!c) {
-    c = new Map();
-    store.set(name, c);
-  }
-  return c;
-}
+import type Avatar from '../../lib/character/Avatar';
 
 class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {
   private _playerId: string;
@@ -56,61 +47,20 @@ function makeAvatar(playerId: string): Avatar {
   return makeStuff(() => new FakeAvatar(playerId)) as unknown as Avatar;
 }
 
-let groupMembers: Map<string, Set<string>>;
-let avatarsByPlayerId: Map<string, Avatar>;
+const GOSSIP = new Subject('/home/p1/gossip', { title: 'gossip', surfaces: { 'open-chat': {} } });
+const QUIET = new Subject('/home/p1/quiet', { title: 'quiet', surfaces: { 'open-forum': {} } });
+const NO_PEN: SubjectAnswer = { ok: false, reason: 'subject-no-pen', facts: { path: '/home/p1/gossip' } };
 
 beforeEach(() => {
   StuffApi.clearAll();
-  store = new Map();
-  idCounter = 0;
-  groupMembers = new Map();
-  avatarsByPlayerId = new Map();
-
-  const pm = PersistenceManager.get();
-  vi.spyOn(pm, 'isConnected').mockReturnValue(true);
-  vi.spyOn(pm, 'save').mockImplementation(
-    async (collection: string, doc: Record<string, unknown>) => {
-      const id = (doc._id as string | undefined) ?? `id-${idCounter++}`;
-      col(collection).set(id, { ...doc, _id: id });
-      return id;
-    }
-  );
-  spySaveMany(pm);
-  vi.spyOn(pm, 'find').mockImplementation(
-    async (collection: string, query: Record<string, unknown>) =>
-      [...col(collection).values()].filter((d) =>
-        Object.entries(query).every(([k, v]) => d[k] === v)
-      ) as never
-  );
-  vi.spyOn(pm, 'findById').mockImplementation(
-    async (collection: string, id: string) =>
-      (col(collection).get(id) ?? null) as never
-  );
-  vi.spyOn(pm, 'delete').mockImplementation(async (collection: string, id: string) => {
-    col(collection).delete(id);
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation((s: unknown): s is Avatar => s instanceof FakeAvatar);
+  vi.spyOn(PlayerApi, 'getAllAvatars').mockReturnValue([]);
+  vi.spyOn(SubjectApi, 'resolve').mockImplementation(async (_actor, word: string) => {
+    if (word === 'gossip' || word === '/home/p1/gossip') return { ok: true, subject: GOSSIP };
+    if (word === 'quiet') return { ok: true, subject: QUIET };
+    return { ok: false, reason: 'subject-not-found', facts: { word } };
   });
-
-  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(
-    (s: unknown): s is Avatar => s instanceof FakeAvatar
-  );
-  vi.spyOn(PlayerApi, 'getAllAvatars').mockImplementation(
-    () => [...avatarsByPlayerId.values()]
-  );
-  vi.spyOn(GroupApi, 'parseRef').mockImplementation((ref: string) => {
-    const idx = ref.indexOf(':');
-    return { source: ref.slice(0, idx), id: ref.slice(idx + 1) };
-  });
-  vi.spyOn(GroupApi, 'isMember').mockImplementation(
-    async (playerId: string, ref: string) =>
-      groupMembers.get(ref)?.has(playerId) ?? false
-  );
-  vi.spyOn(GroupApi, 'roleOf').mockResolvedValue(null);
-  vi.spyOn(GroupApi, 'membersOf').mockImplementation(async (ref: string) => {
-    const ids = groupMembers.get(ref) ?? new Set<string>();
-    return [...ids]
-      .map((id) => avatarsByPlayerId.get(id))
-      .filter((a): a is Avatar => a !== undefined) as unknown as Stuff[];
-  });
+  vi.spyOn(SubjectApi, 'light').mockResolvedValue(NO_PEN);
 });
 
 afterEach(() => {
@@ -118,116 +68,64 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-function setup(): { channels: ChannelCatalogue; subjects: SubjectCatalogue } {
-  const subjects = makeStuffAtPath(
-    () => new SubjectCatalogue(),
-    '/platform/idea/catalogue/SubjectCatalogue'
-  );
-  const channels = makeStuff(() => new ChannelCatalogue());
-  return { channels, subjects };
-}
-
-/** Mirror minted managed groups into the membership mock. */
-function syncGroups(): void {
-  for (const [id, doc] of col('groups')) {
-    groupMembers.set(`managed:${id}`, new Set((doc.memberIds as string[]) ?? []));
-  }
-}
-
-describe('ChannelCatalogue — the gates are the catalogue\'s (D9)', () => {
-  it('refuses a non-owner rename, anonymity and disband; the owner may', async () => {
-    const { channels } = setup();
-    const owner = makeAvatar('p1');
-    const other = makeAvatar('p2');
-    await channels.createPlayerChannel(owner, 'Gossip');
-
-    expect(await TestHarnessApi.actAs(other, () => channels.renamePlayerChannel(other, 'Gossip', 'Rumor'))).toEqual({
-      ok: false,
-      reason: 'not-owner',
-    });
-    expect(await TestHarnessApi.actAs(other, () => channels.setAnonymity(other, 'Gossip', 'forbidden'))).toEqual({
-      ok: false,
-      reason: 'not-owner',
-    });
-    expect(await TestHarnessApi.actAs(other, () => channels.disbandPlayerChannel(other, 'Gossip'))).toEqual({
-      ok: false,
-      reason: 'not-owner',
-    });
-    // Nothing moved under the refusals.
-    const c = await channels.resolveByName('Gossip');
-    expect(c?.permitsAnonymity()).toBe(true);
-
-    const set = await TestHarnessApi.actAs(owner, () => channels.setAnonymity(owner, 'Gossip', 'forbidden'));
-    expect(set.ok && set.channel.permitsAnonymity()).toBe(false);
-    const renamed = await TestHarnessApi.actAs(owner, () => channels.renamePlayerChannel(owner, 'Gossip', 'Rumor'));
-    expect(renamed.ok && renamed.channel.name).toBe('Rumor');
-    expect((await TestHarnessApi.actAs(owner, () => channels.disbandPlayerChannel(owner, 'Rumor'))).ok).toBe(true);
-    expect(await channels.resolveByName('Rumor')).toBeNull();
-  });
-
-  it("admits the audience group's owner role (a party captain who did not found it)", async () => {
-    const { channels } = setup();
-    const founder = makeAvatar('p1');
-    const captain = makeAvatar('p3');
-    await channels.createPlayerChannel(founder, 'Crew');
-    vi.mocked(GroupApi.roleOf).mockImplementation(async (key: string) =>
-      key === 'p3' ? 'owner' : null,
-    );
-    expect((await TestHarnessApi.actAs(captain, () => channels.disbandPlayerChannel(captain, 'Crew'))).ok).toBe(true);
-  });
-
-  it('refuses a rename onto a reserved word or a taken name, after the owner gate', async () => {
-    const { channels } = setup();
-    const owner = makeAvatar('p1');
-    await channels.createPlayerChannel(owner, 'Gossip');
-    await channels.createPlayerChannel(owner, 'Market');
-    expect(await TestHarnessApi.actAs(owner, () => channels.renamePlayerChannel(owner, 'Gossip', 'Market'))).toEqual({
-      ok: false,
-      reason: 'name-taken',
-    });
-    expect(await TestHarnessApi.actAs(owner, () => channels.renamePlayerChannel(owner, 'Nowhere', 'X'))).toEqual({
+describe('ChannelCatalogue — naming a channel names a subject (G3, D21)', () => {
+  it('resolves a readable subject with its chat lit, and refuses one without a chat or none at all', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const me = makeAvatar('p1');
+    const found = await channels.resolveFor(me, 'gossip');
+    expect(found.ok && found.channel.getPath()).toBe('/home/p1/gossip');
+    expect(await channels.resolveFor(me, 'quiet')).toEqual({
       ok: false,
       reason: 'no-such-channel',
+      facts: { name: 'quiet' },
+    });
+    expect(await channels.resolveFor(me, 'nowhere')).toEqual({
+      ok: false,
+      reason: 'subject-not-found',
+      facts: { word: 'nowhere' },
     });
   });
+});
 
-  it('attaches chat to a Subject only for its owner', async () => {
-    const { channels } = setup();
-    const owner = makeAvatar('p1');
+describe("ChannelCatalogue — the holder's acts are the subject's (D9, D21)", () => {
+  it('lights the chat through the subject, with the actor, and passes a refusal through', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
     const other = makeAvatar('p2');
-    const c = await channels.createPlayerChannel(owner, 'Gossip');
-    const subject = (await channels.subjectFor(c))!;
-    expect(await channels.attachChatToSubject(other, subject, 'open')).toEqual({
-      ok: false,
-      reason: 'not-owner',
-    });
-    expect((await channels.attachChatToSubject(owner, subject, 'open')).ok).toBe(true);
+    expect(await channels.attachChat(other, 'gossip')).toEqual(NO_PEN);
+    expect(SubjectApi.light).toHaveBeenCalledWith(other, 'gossip', 'open-chat');
   });
 
-  it("reads a channel's history only for its audience; fails closed on no channel", async () => {
-    const { channels } = setup();
-    const owner = makeAvatar('p1');
+  it('sets anonymity on the open chat through the subject, with the actor', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
     const other = makeAvatar('p2');
-    const c = await channels.createPlayerChannel(owner, 'Gossip');
-    syncGroups();
-    const ref = (await channels.subjectFor(c))!.getGroupRef();
-    groupMembers.get(ref)!.add(owner.getIdentityPath()!);
-    channels.appendToHistory(c._id!, { body: 'hello' } as never);
+    expect(await channels.setAnonymity(other, 'gossip', 'forbidden')).toEqual(NO_PEN);
+    expect(SubjectApi.light).toHaveBeenCalledWith(other, '/home/p1/gossip', 'open-chat', { anonymity: 'forbidden' });
+  });
 
-    expect(await TestHarnessApi.actAs(other, () => channels.historyFor(other, c._id!))).toEqual({
-      ok: false,
-      reason: 'not-member',
-    });
-    const mine = await TestHarnessApi.actAs(owner, () => channels.historyFor(owner, c._id!));
+  it('refuses anonymity on a subject with no chat, asking nothing of the subject', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const owner = makeAvatar('p1');
+    expect((await channels.setAnonymity(owner, 'quiet', 'forbidden')).reason).toBe('no-such-channel');
+    expect(SubjectApi.light).not.toHaveBeenCalled();
+  });
+});
+
+describe("ChannelCatalogue — history is its readers'", () => {
+  it("reads a subject's ring by its path, and fails closed on a name nobody may read", async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const owner = makeAvatar('p1');
+    channels.appendToHistory('/home/p1/gossip', { body: 'hello' } as never);
+    const mine = await TestHarnessApi.actAs(owner, () => channels.historyFor(owner, 'gossip'));
     expect(mine.ok && mine.frames.length).toBe(1);
-    expect(await TestHarnessApi.actAs(owner, () => channels.historyFor(owner, 'no-such-id'))).toEqual({
+    expect(await TestHarnessApi.actAs(owner, () => channels.historyFor(owner, 'nowhere'))).toEqual({
       ok: false,
-      reason: 'no-such-channel',
+      reason: 'subject-not-found',
+      facts: { word: 'nowhere' },
     });
   });
 
   it('keys ad-hoc membership on the person, not the lineage (D11)', async () => {
-    const { channels } = setup();
+    const channels = makeStuff(() => new ChannelCatalogue());
     const a = makeAvatar('p1');
     const b = makeAvatar('p2');
     const stranger = makeAvatar('p9');
@@ -236,13 +134,59 @@ describe('ChannelCatalogue — the gates are the catalogue\'s (D9)', () => {
     // Same row, another person: refused (a lineage key admitted everyone).
     expect(await TestHarnessApi.actAs(stranger, () => channels.historyFor(stranger, ad.handle))).toEqual({
       ok: false,
-      reason: 'not-member',
+      reason: 'not-channel-member',
+      facts: { name: ad.handle },
     });
     // The same person stood back up (a new body, one identity): admitted.
     const aAgain = makeAvatar('p1');
     const res = await TestHarnessApi.actAs(aAgain, () => channels.historyFor(aAgain, ad.handle));
     expect(res.ok && res.frames.length).toBe(1);
+    vi.spyOn(SubjectApi, 'readableBy').mockResolvedValue([]);
     const visible = await TestHarnessApi.actAs(stranger, () => channels.visibleChannels(stranger));
     expect(visible.adHoc).toHaveLength(0);
+  });
+});
+
+describe('ChannelCatalogue.promoteAdHoc — `chat promote` (D23)', () => {
+  it('makes the subject in the home, lights its chat, lets each other member read it, and moves the history', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const a = makeAvatar('p1');
+    const b = makeAvatar('p2');
+    const c = makeAvatar('p3');
+    const ad = channels.openAdHoc(a, [a, b, c]);
+    channels.appendToHistory(ad.handle, { body: 'psst' } as never);
+    const made = '/home/p1/finals-cram';
+    vi.spyOn(SubjectApi, 'make').mockResolvedValue({ ok: true, reason: 'subject-made-home', facts: { path: made }, path: made });
+    vi.mocked(SubjectApi.light).mockResolvedValue({ ok: true, reason: 'subject-lit', facts: { path: made }, path: made });
+    const allow = vi.spyOn(SubjectApi, 'allowReader').mockResolvedValue(true);
+    vi.spyOn(SubjectApi, 'subjectAt').mockResolvedValue(null);
+
+    const answer = await channels.promoteAdHoc(ad.handle, 'finals-cram', a);
+    expect(answer).toEqual({ ok: true, reason: 'subject-chat-promoted', facts: { path: made }, path: made });
+    expect(SubjectApi.make).toHaveBeenCalledWith(a, 'finals-cram');
+    expect(SubjectApi.light).toHaveBeenCalledWith(a, made, 'open-chat');
+    expect(allow.mock.calls.map((call) => call[2]).sort()).toEqual([
+      '/platform/agent/Avatar/p2',
+      '/platform/agent/Avatar/p3',
+    ]);
+    expect(channels.resolveHandle(ad.handle)).toBeNull();
+    vi.mocked(SubjectApi.resolve).mockResolvedValue({
+      ok: true,
+      subject: new Subject(made, { title: 'finals-cram', surfaces: { 'open-chat': {} } }),
+    });
+    const moved = await TestHarnessApi.actAs(a, () => channels.historyFor(a, 'finals-cram'));
+    expect(moved.ok && moved.frames.length).toBe(1);
+  });
+
+  it('refuses a stranger to the conversation, and passes a make refusal through', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const a = makeAvatar('p1');
+    const stranger = makeAvatar('p9');
+    const ad = channels.openAdHoc(a, [a]);
+    expect((await channels.promoteAdHoc(ad.handle, 'x', stranger)).reason).toBe('not-channel-member');
+    const exists: SubjectAnswer = { ok: false, reason: 'subject-exists', facts: { path: '/home/p1/x' } };
+    vi.spyOn(SubjectApi, 'make').mockResolvedValue(exists);
+    expect(await channels.promoteAdHoc(ad.handle, 'x', a)).toEqual(exists);
+    expect(channels.resolveHandle(ad.handle)).not.toBeNull();
   });
 });

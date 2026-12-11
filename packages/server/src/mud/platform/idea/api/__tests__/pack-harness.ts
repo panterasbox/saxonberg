@@ -326,7 +326,7 @@ export function writeSettingsFile(
   writeFileSync(file, YAML.stringify({ settings: entries }));
 }
 
-/** A subject fixture: `content/subjects/<name>.yaml` (the D6 shape). */
+/** A subject fixture: `content/subjects/<name>.yaml` — its `path:`, `name:`, and the surfaces it lights (floor D20). */
 export function writeSubjectFile(root: string, name: string, body: Record<string, unknown>): void {
   const file = join(root, 'content', 'subjects', `${name}.yaml`);
   mkdirSync(dirname(file), { recursive: true });

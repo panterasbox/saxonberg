@@ -1,10 +1,13 @@
 /**
- * The `subject` kind (content-packs wave 2, D6): à-la-carte surfaces
- * (channel / board / both / neither), derived vs overridden names, the
- * audience group resolved by name (a missing group fails the pack
- * pre-write), **archive-never-reap** on a vanished file, effective-name
- * collisions across packs at `flat-key`, and the re-link of a surface
- * ChannelSeeder's rows by title (`_id` preserved).
+ * The pack `subject` kind (the floor build, D20): each
+ * `content/subjects/*.yaml` names its own `path:`, and lands as ONE
+ * `subject` document there, stamped with the pack — à-la-carte surfaces
+ * (channel / board / ordered / neither) as the document's `surfaces`, and
+ * nothing in any other collection. A file with no `path` or with an
+ * `audience` is refused (who reads a subject is its path's readers);
+ * **archive-never-reap** closes a subject whose file vanished; a path
+ * claimed by two packs fails the second at `flat-key`; a document at the
+ * path nobody stamped is refused, never adopted.
  */
 
 import '../../../../../test-bootstrap';
@@ -12,7 +15,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { rmSync } from 'fs';
 import { join } from 'path';
 import { PackApi } from '../../../../api/pack';
-import { GroupApi } from '../../../../api/group';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import {
   store,
@@ -24,15 +26,12 @@ import {
   writePack,
   writeSubjectFile,
   cleanupPacks,
+  rowsOfKind,
   type Row,
 } from './pack-harness';
 
-const subjects = () => rowsIn('forum_subjects');
-const channels = () => rowsIn('channels');
-const boards = () => rowsIn('forum_boards');
-const subjectByTitle = (t: string): Row | undefined => subjects().find((r) => r.title === t);
-const refOf = (s: Row, surface: string): string | undefined =>
-  (s.manifestations as Array<{ surface: string; ref: string }>).find((m) => m.surface === surface)?.ref;
+const subjects = (): Row[] => rowsOfKind('subject');
+const at = (path: string): Row | undefined => subjects().find((r) => r.path === path);
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -40,168 +39,131 @@ beforeEach(() => {
   stubClassResolution();
   quietConsole();
   vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
-  vi.spyOn(GroupApi, 'registry').mockResolvedValue({
-    managed: () => ({
-      findByName: async (name: string) =>
-        name === 'staff' ? ({ _id: 'g-staff', name: 'staff' } as never) : null,
-    }),
-  } as never);
 });
 afterEach(() => {
   vi.restoreAllMocks();
   cleanupPacks();
 });
 
-describe('the subject kind — à la carte', () => {
-  it('channel only: an open Subject owned by pack:<id>, one open-chat channel named after it', async () => {
+describe('the subject kind — a document at its path', () => {
+  it('channel only: one subject document at the named path, owned by pack:<id>, chat lit', async () => {
     const root = writePack('platform', [], { root: '/platform' });
-    writeSubjectFile(root, 'help', { name: 'Help', description: 'Q&A', channel: true });
+    writeSubjectFile(root, 'help', { path: '/platform/help', name: 'Help', description: 'Q&A', channel: true });
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
     expect(r!.inserted).toEqual(['/subjects/help']);
-    const s = subjectByTitle('Help')!;
-    expect(s).toMatchObject({ owner: 'pack:platform', groupRef: '', state: 'active', grain: 'venue', sourcePack: 'platform' });
-    expect(channels()).toHaveLength(1);
-    expect(channels()[0]).toMatchObject({ name: 'Help', kind: 'open-join-standalone', subject: s._id, archived: false });
-    expect(refOf(s, 'open-chat')).toBe(channels()[0]!._id);
-    expect(boards()).toHaveLength(0);
+    expect(at('/platform/help')).toMatchObject({
+      kind: 'subject',
+      owner: 'pack:platform',
+      sourcePack: 'platform',
+      data: { title: 'Help', description: 'Q&A', surfaces: { 'open-chat': {} } },
+    });
+    // Found by its leaf through the kind's card.
+    expect((at('/platform/help')!.keys as { word?: string[] }).word).toContain('help');
+    // Nothing else is written: no subject, board or channel record.
+    for (const gone of ['forum_subjects', 'forum_boards', 'channels']) expect(rowsIn(gone)).toHaveLength(0);
     expect(recordOf('platform')!.rows['/subjects/help']!.kind).toBe('subject');
   });
 
-  it('board only / both / neither; overridden names; the audience group by name', async () => {
+  it('board / ordered / both / neither, at any path the file names', async () => {
     const root = writePack('p', [], { root: '/p' });
-    writeSubjectFile(root, 'lore', { name: 'Lore', description: 'The bible', board: true });
-    writeSubjectFile(root, 'staff-room', {
-      name: 'Staff Room',
-      audience: { group: 'staff' },
-      board: { name: 'Staff Board' },
-      channel: { name: 'staff-chat' },
-    });
-    writeSubjectFile(root, 'dark', { name: 'Dark' });
+    writeSubjectFile(root, 'lore', { path: '/compact/legislature/floor/lore', name: 'Lore', description: 'The bible', board: true });
+    writeSubjectFile(root, 'debate', { path: '/p/debate', name: 'Debate', ordered: true, channel: true });
+    writeSubjectFile(root, 'dark', { path: '/p/dark', name: 'Dark' });
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
-    expect(boards().find((b) => b.name === 'Lore')).toMatchObject({ description: 'The bible', organizer: 'open' });
-    const staff = subjectByTitle('Staff Room')!;
-    expect(staff.groupRef).toBe('managed:g-staff');
-    expect(boards().find((b) => b.subject === staff._id)!.name).toBe('Staff Board');
-    expect(channels().find((c) => c.subject === staff._id)).toMatchObject({ name: 'staff-chat', kind: 'player-created' });
-    expect(subjectByTitle('Dark')).toBeDefined();
-    expect((subjectByTitle('Dark')!.manifestations as unknown[]).length).toBe(0);
+    expect(at('/compact/legislature/floor/lore')!.data).toEqual({ title: 'Lore', description: 'The bible', surfaces: { 'open-forum': {} } });
+    expect(at('/p/debate')!.data).toEqual({ title: 'Debate', surfaces: { 'ordered-forum': {}, 'open-chat': {} } });
+    expect(at('/p/dark')!.data).toEqual({ title: 'Dark', surfaces: {} });
     // Second boot: all-zero.
     const [again] = await PackApi.install([root]);
     expect([...again!.inserted, ...again!.updated, ...again!.archived, ...again!.conflicts]).toEqual([]);
   });
 
-  it('a missing audience group fails the pack pre-write', async () => {
+  it('refuses a file with no path, and one that names an audience (readers are the path’s)', async () => {
     const root = writePack('p', [], { root: '/p' });
-    writeSubjectFile(root, 'x', { name: 'X', audience: { group: 'nobody' }, channel: true });
+    writeSubjectFile(root, 'x', { name: 'X', channel: true });
     const [r] = await PackApi.install([root]);
-    expect(r!.failure?.step).toBe('reconcile');
-    expect(r!.failure?.error).toMatch(/group 'nobody'/);
+    expect(r!.failure?.error).toMatch(/missing a 'path'/);
+    const root2 = writePack('q', [], { root: '/q' });
+    writeSubjectFile(root2, 'y', { path: '/q/y', name: 'Y', audience: { group: 'staff' }, channel: true });
+    const [r2] = await PackApi.install([root2]);
+    expect(r2!.failure?.error).toMatch(/not an 'audience'/);
     expect(subjects()).toHaveLength(0);
   });
 
-  it('update: a surface switched on is minted, switched off is archived; description follows the file', async () => {
+  it('update: the document follows the file', async () => {
     const root = writePack('p', [], { root: '/p' });
-    writeSubjectFile(root, 'lore', { name: 'Lore', description: 'v1', board: true });
+    writeSubjectFile(root, 'lore', { path: '/p/lore', name: 'Lore', description: 'v1', board: true });
     await PackApi.install([root]);
-    writeSubjectFile(root, 'lore', { name: 'Lore', description: 'v2', channel: true });
+    writeSubjectFile(root, 'lore', { path: '/p/lore', name: 'Lore', description: 'v2', channel: true });
     const r = await PackApi.sync('p', root);
     expect(r.updated).toEqual(['/subjects/lore']);
-    const s = subjectByTitle('Lore')!;
-    expect(boards().find((b) => b.subject === s._id)!.archived).toBe(true);
-    expect(channels().find((c) => c.subject === s._id)).toMatchObject({ name: 'Lore', archived: false });
-    // A board archived is "off": its description leaves the rendering.
+    expect(at('/p/lore')!.data).toEqual({ title: 'Lore', description: 'v2', surfaces: { 'open-chat': {} } });
     const r2 = await PackApi.sync('p', root);
     expect([...r2.updated, ...r2.conflicts]).toEqual([]);
   });
 });
 
 describe('archive-never-reap', () => {
-  it('a vanished file archives the subject and its surfaces; rows stay; reported archived', async () => {
+  it('a vanished file closes its subject; the document stays; reported archived', async () => {
     const root = writePack('p', [], { root: '/p' });
-    writeSubjectFile(root, 'help', { name: 'Help', channel: true, board: true });
+    writeSubjectFile(root, 'help', { path: '/p/help', name: 'Help', channel: true, board: true });
     await PackApi.install([root]);
     rmSync(join(root, 'content', 'subjects', 'help.yaml'));
     const r = await PackApi.sync('p', root);
     expect(r.archived).toEqual(['/subjects/help']);
     expect(r.deleted).toEqual([]);
     expect(subjects()).toHaveLength(1);
-    expect(subjectByTitle('Help')!.state).toBe('archived');
-    expect(channels()[0]!.archived).toBe(true);
-    expect(boards()[0]!.archived).toBe(true);
+    expect((at('/p/help')!.data as { closed?: unknown }).closed).toEqual({});
     expect(recordOf('p')!.rows['/subjects/help']).toBeUndefined();
     // Second sync: nothing to do.
     const r2 = await PackApi.sync('p', root);
     expect(r2.archived).toEqual([]);
   });
 
-  it('a file that returns re-activates the archived row in place (same _id)', async () => {
+  it('a file that returns re-opens the closed subject in place (same _id)', async () => {
     const root = writePack('p', [], { root: '/p' });
-    writeSubjectFile(root, 'help', { name: 'Help', channel: true });
+    writeSubjectFile(root, 'help', { path: '/p/help', name: 'Help', channel: true });
     await PackApi.install([root]);
-    const id = subjectByTitle('Help')!._id;
+    const id = at('/p/help')!._id;
     rmSync(join(root, 'content', 'subjects', 'help.yaml'));
     await PackApi.sync('p', root);
-    writeSubjectFile(root, 'help', { name: 'Help', channel: true });
+    writeSubjectFile(root, 'help', { path: '/p/help', name: 'Help', channel: true });
     const r = await PackApi.sync('p', root);
     expect(r.updated).toEqual(['/subjects/help']);
-    expect(subjectByTitle('Help')).toMatchObject({ _id: id, state: 'active' });
-    expect(channels()[0]!.archived).toBe(false);
+    expect(at('/p/help')).toMatchObject({ _id: id, data: { title: 'Help', surfaces: { 'open-chat': {} } } });
   });
 });
 
 describe('flat-key over subjects', () => {
-  it('an effective-name collision across two packs fails the second claimant', async () => {
+  it('a path claimed by two packs fails the second claimant', async () => {
     const a = writePack('a', [], { root: '/a' });
-    writeSubjectFile(a, 'help', { name: 'Help', channel: true });
+    writeSubjectFile(a, 'help', { path: '/platform/help', name: 'Help', channel: true });
     const b = writePack('b', [], { root: '/b' });
-    writeSubjectFile(b, 'support', { name: 'Support', channel: { name: 'help' } });
+    writeSubjectFile(b, 'support', { path: '/platform/help', name: 'Support', channel: true });
     const [ra, rb] = await PackApi.install([a, b]);
     expect(ra!.failure).toBeNull();
     expect(rb!.failure?.step).toBe('flat-key');
-    expect(rb!.failure?.error).toMatch(/subject key 'help'/);
   });
 });
 
-describe('surface re-link before minting', () => {
-  it('a Subject whose manifestations cache lost its ref re-links the channel that still points at it — no duplicate mint', async () => {
-    store.rows.push({ _id: 'ch-lobby', __col: 'channels', name: 'Lobby', kind: 'open-join-standalone', subject: 'subj-lobby', procedure: 'open' });
+describe('a subject document nobody stamped is refused, never adopted', () => {
+  it('a document at the path with no sourcePack fails the pack at reconcile and is left alone', async () => {
     store.rows.push({
-      _id: 'subj-lobby', __col: 'forum_subjects', title: 'Lobby', owner: 'pack:platform', groupRef: '',
-      lifecycleClass: 'standing', state: 'active', grain: 'venue', manifestations: [], sourcePack: 'platform',
+      _id: 'doc-help',
+      __col: 'documents',
+      path: '/platform/help',
+      kind: 'subject',
+      owner: '/home/p1',
+      data: { title: 'Mine', surfaces: {} },
     });
     const root = writePack('platform', [], { root: '/platform' });
-    writeSubjectFile(root, 'lobby', { name: 'Lobby', channel: true });
-    const [r] = await PackApi.install([root]);
-    expect(r!.failure).toBeNull();
-    expect(channels()).toHaveLength(1);
-    expect(refOf(subjectByTitle('Lobby')!, 'open-chat')).toBe('ch-lobby');
-  });
-
-});
-
-describe('a subject row nobody stamped is refused, never adopted', () => {
-  it('a same-title row with no sourcePack fails the pack at reconcile and is left alone', async () => {
-    store.rows.push({ _id: 'ch-help', __col: 'channels', name: 'Help', kind: 'open-join-standalone', subject: 'subj-help', procedure: 'open' });
-    store.rows.push({
-      _id: 'subj-help',
-      __col: 'forum_subjects',
-      title: 'Help',
-      owner: '',
-      groupRef: '',
-      lifecycleClass: 'standing',
-      state: 'active',
-      grain: 'venue',
-      manifestations: [{ surface: 'open-chat', ref: 'ch-help' }],
-    });
-    const root = writePack('platform', [], { root: '/platform' });
-    writeSubjectFile(root, 'help', { name: 'Help', channel: true });
+    writeSubjectFile(root, 'help', { path: '/platform/help', name: 'Help', channel: true });
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.step).toBe('reconcile');
     expect(r!.failure?.error).toMatch(/no sourcePack stamp/);
     expect(subjects()).toHaveLength(1);
-    expect(subjectByTitle('Help')).toMatchObject({ _id: 'subj-help', owner: '' });
-    expect(channels()).toHaveLength(1);
+    expect(at('/platform/help')).toMatchObject({ _id: 'doc-help', owner: '/home/p1' });
   });
 });

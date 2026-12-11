@@ -88,10 +88,29 @@ lands at its content-relative path (`content/ops/archive/bucket.yaml` →
 page rather than its raw data. Read only by the seat that holds its title
 ([access.md § `/ops`](./access.md)).
 
-The nightly reset **keeps the whole collection** (`documents.yaml`
-`reset: verb: keep`): an undeclared kind is refused at the write, so every
-row is of a declared kind. `wiki` is deliberately not a document kind (a
-page has a revision log and a CAS edit path of its own).
+The nightly reset **keeps the collection** but for one marker
+(`documents.yaml` `reset: verb: wipe-except`, `keep: {
+data.wipedWithAccounts: null }` — the floor build, D32): an undeclared kind
+is refused at the write, so every row is of a declared kind, and every row
+is kept except a document whose data carries `wipedWithAccounts: true` —
+the legislature's papers (a bill, an election, a bill's subject), which go
+with the accounts whose standing weighed them. A law, a press release, a
+command view, Help and a player's subject survive (C-a4's document half,
+`record.documents-wipe.test.ts`). `wiki` is deliberately not a document
+kind (a page has a revision log and a CAS edit path of its own).
+
+⭐ **`subject` — a place to talk, at a path** (the floor build, 2026-12).
+A subject is a document of kind `subject` (`content/kinds/subject.yaml`:
+`titled`, `keyworded`, `tree: { parent: folder }`, `catalogued` per path by
+`SubjectCatalogue`): `title`, `description`, the lit `surfaces`,
+`children`, `closed`, `wipedWithAccounts`. Whoever holds the path keeps
+it; who reads it is the path's readers. Written by the plain `save` in the
+maker's frame, or — when the code that keeps it makes it (a party's chat,
+a committee's channel, a bill's subject) — by `DocumentApi.saveSubjectFor`,
+the subject logic's own door (gated to `SubjectLogic`, pinned to the kind).
+Packs ship subjects through `PackLogic`'s own subject strategy, each file
+naming its `path:`. Forums and chat ride it: [forums.md](./forums.md),
+[chat.md](./chat.md).
 
 ⭐ **Four decisions the declarations carry, and why** (naming overhaul):
 
@@ -743,6 +762,11 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
   `AllOf(FromMixin(Display), SelfSubject(0))` — only a screen asks, for
   itself — so `display.show({ path })` from another's code reads nothing
   its author could not ([display.md](./display.md)).
+- ⚠⚠ `DocumentApi.saveSubjectFor(path, data)` — a `subject` document
+  written with no titleholder acting (the floor build): gated to
+  `SubjectLogic`, which calls it for a subject an institution's code makes,
+  its close, and a reader's fork under a parent whose children are
+  anyone's. The plain write's funnel, pinned to the kind.
 - ⚠⚠ `DocumentApi.saveReaders(path, data)` / `deleteReaders(path)` — the
   **`readers` transport**: a path's readers setting, filed at
   `/platform/readers<path>`, gated to `AccessRegistry` alone (§ The read

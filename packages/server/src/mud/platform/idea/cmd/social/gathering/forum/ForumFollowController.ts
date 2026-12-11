@@ -19,11 +19,9 @@ export default class ForumFollowController extends ForumControllerBase {
     if (!PlayerApi.isAvatarStuff(actor)) {
       return this.fail(context, 'Only Avatars follow in v1.', 'avatar-required');
     }
-    const title = (model.name ?? '').trim();
-    if (!title) return this.fail(context, 'subject name required', 'name-required');
-    const subject = await SubjectApi.resolveByTitle(title);
-    if (!subject) return this.fail(context, `No subject '${title}'.`, 'no-such-subject');
-    await actor.followSubject(subject._id!, true);
-    this.send(context, Mml.compose`\nFollowing '${subject.getTitle()}'.\n`);
+    const named = await SubjectApi.resolve(actor, (model.name ?? '').trim());
+    if (!named.ok) return this.refuse(context, named);
+    await actor.followSubject(named.subject.getPath(), true);
+    this.send(context, Mml.compose`\nFollowing '${named.subject.getPath()}'.\n`);
   }
 }

@@ -14,22 +14,20 @@
  */
 
 import "../../../test-bootstrap";
-import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../../api/forums';
 import Interactive from '../idea/Interactive';
 import ForumSubscriptionRegistry from '../idea/registry/ForumSubscriptionRegistry';
-import SubjectCatalogue from '../idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
 import { SensorMixin } from '../../lib/message/Sensor';
 import {
   makeStuff,
   makeStuffAtPath,
 } from '../../lib/security/__tests__/test-setup';
-import { PersistenceManager, Collections } from '../../../backend/PersistenceManager';
+import { Collections } from '../../../backend/PersistenceManager';
 import { StuffApi } from '../../api/stuff';
-import { PlayerApi } from '../../api/player';
 import { EventApi } from '../../api/event';
+import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
 
 import { MixinApi } from '../../api/mixin';
 import { ForumEventFired } from '../../lib/forum/ForumEvent';
@@ -42,20 +40,12 @@ import {
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { TestHarnessApi } from '../../api/test-harness';
 
-let store: Map<string, Map<string, Record<string, unknown>>>;
-let idCounter = 0;
+let kit: ForumKit;
 let busHandler: ((payload: unknown) => void) | null;
 let envelopes: Array<{ type: string; [k: string]: unknown }>;
 let rowsAtFire: number[];
 
-function col(name: string): Map<string, Record<string, unknown>> {
-  let c = store.get(name);
-  if (!c) {
-    c = new Map();
-    store.set(name, c);
-  }
-  return c;
-}
+const col = (name: string): Map<string, Record<string, unknown>> => kit.col(name);
 
 class Actor extends SubjectSubscriberMixin(SensorMixin(Idea)) {
   // Envelope capture: delivery is `viewer.onEnvelope(tpl)` since the
@@ -99,36 +89,11 @@ function interactiveWithCircle(playerIds: string[]): Interactive {
 
 beforeEach(() => {
   StuffApi.clearAll();
-  store = new Map();
-  idCounter = 0;
+  kit = installForumKit();
   busHandler = null;
   envelopes = [];
   rowsAtFire = [];
 
-  const pm = PersistenceManager.get();
-  vi.spyOn(pm, 'isConnected').mockReturnValue(true);
-  vi.spyOn(pm, 'save').mockImplementation(
-    async (c: string, doc: Record<string, unknown>) => {
-      const id = (doc._id as string | undefined) ?? `id-${idCounter++}`;
-      col(c).set(id, { ...doc, _id: id });
-      return id;
-    }
-  );
-  spySaveMany(pm);
-  vi.spyOn(pm, 'find').mockImplementation(
-    async (c: string, query: Record<string, unknown>) =>
-      [...col(c).values()].filter((d) =>
-        Object.entries(query).every(([k, v]) => d[k] === v)
-      ) as never
-  );
-  vi.spyOn(pm, 'findById').mockImplementation(
-    async (c: string, id: string) => (col(c).get(id) ?? null) as never
-  );
-  vi.spyOn(pm, 'delete').mockImplementation(async (c: string, id: string) => {
-    col(c).delete(id);
-  });
-
-  vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(false as never);
   vi.spyOn(MixinApi, 'isSensor').mockReturnValue(true as never);
   // Capture the registry's single EventApi.on handler...
   vi.spyOn(EventApi, 'on').mockImplementation(((_kind: string, handler: unknown) => {
@@ -144,7 +109,6 @@ beforeEach(() => {
     }
   });
 
-  makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/catalogue/SubjectCatalogue');
   makeStuffAtPath(
     () => new ForumSubscriptionRegistry(),
     '/platform/idea/registry/ForumSubscriptionRegistry'
@@ -165,12 +129,12 @@ async function flush(): Promise<void> {
 describe('ForumSubscriptionRegistry', () => {
   it('delivers an initial snapshot then a live delta on a vote', async () => {
     const creator = makeActor();
-    const { board } = await ForumsApi.makeForum(creator, 'Gossip', { open: true });
+    const board = await kit.board('/world/gossip');
     const thread = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'Best soup?', 'body'));
 
     const interactive = fakeInteractive();
     await interactive.subscribe('b1', SUBSCRIPTION_SOURCES.forum, {
-        scope: { kind: 'board', id: board._id! },
+        scope: { kind: 'board', id: board.subject.getPath() },
       });
 
     const snapshot = envelopes.find((e) => e.type === 'subscription-result');
@@ -203,10 +167,10 @@ describe('ForumSubscriptionRegistry', () => {
 
   it('a new thread surfaces as an add delta on a board subscription', async () => {
     const creator = makeActor();
-    const { board } = await ForumsApi.makeForum(creator, 'Gossip', { open: true });
+    const board = await kit.board('/world/gossip');
     const interactive = fakeInteractive();
     await interactive.subscribe('b1', SUBSCRIPTION_SOURCES.forum, {
-        scope: { kind: 'board', id: board._id! },
+        scope: { kind: 'board', id: board.subject.getPath() },
       });
     envelopes.length = 0;
 
@@ -220,11 +184,11 @@ describe('ForumSubscriptionRegistry', () => {
 
   it('stops delivering deltas after unsubscribe', async () => {
     const creator = makeActor();
-    const { board } = await ForumsApi.makeForum(creator, 'Gossip', { open: true });
+    const board = await kit.board('/world/gossip');
     const thread = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'T', 'body'));
     const interactive = fakeInteractive();
     await interactive.subscribe('b1', SUBSCRIPTION_SOURCES.forum, {
-        scope: { kind: 'board', id: board._id! },
+        scope: { kind: 'board', id: board.subject.getPath() },
       });
     interactive.cancelSubscription('b1');
     envelopes.length = 0;
@@ -246,10 +210,7 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
   }
 
   async function makeArgumentBoard(creator: Stuff & SubjectSubscriber) {
-    const { board } = await ForumsApi.makeForum(creator, 'RCV', {
-      open: true,
-      organizer: 'ordered',
-    });
+    const board = await kit.board('/world/rcv', 'ordered');
     const spine = await TestHarnessApi.actAs(creator, () => creator.postThread(
       board,
       'RCV',
@@ -269,7 +230,7 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
 
     const interactive = fakeInteractive();
     await interactive.subscribe('a1', SUBSCRIPTION_SOURCES.forum, {
-        scope: { kind: 'board', id: board._id! },
+        scope: { kind: 'board', id: board.subject.getPath() },
       });
 
     const snapshot = envelopes.find((e) => e.type === 'subscription-result');
@@ -320,10 +281,10 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
     const viewerB = interactiveWithCircle([]);
 
     await viewerA.subscribe('va', SUBSCRIPTION_SOURCES.forum, {
-        scope: { kind: 'board', id: board._id! },
+        scope: { kind: 'board', id: board.subject.getPath() },
       });
     await viewerB.subscribe('vb', SUBSCRIPTION_SOURCES.forum, {
-        scope: { kind: 'board', id: board._id! },
+        scope: { kind: 'board', id: board.subject.getPath() },
       });
 
     const snapshots = envelopes.filter(
@@ -342,9 +303,8 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
   });
   /* ─── the subject rail (`kind: 'subjects'`) ─── */
 
-  it('projects a subject with its lit surfaces, not a flat board list', async () => {
-    const creator = makeActor();
-    await ForumsApi.makeForum(creator, 'Gossip', { open: true });
+  it('projects a subject by its path with its lit surfaces, not a flat board list', async () => {
+    kit.subject('/world/gossip', ['open-forum']);
 
     const interactive = fakeInteractive();
     await interactive.subscribe('s1', SUBSCRIPTION_SOURCES.forum, {
@@ -359,23 +319,39 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
     ).snapshot.records;
     expect(records).toHaveLength(1);
     const gossip = records[0]!;
-    expect(gossip.title).toBe('Gossip');
-    // ⭐ The rail's unit is the SUBJECT: one record carrying the surfaces
-    // it lights. A board-index projection could only ever say "one
-    // board", which cannot express a subject that lights two.
+    // ⭐ The rail's unit is the SUBJECT, named by its path: one record
+    // carrying the surfaces it lights and who reads it.
+    expect(gossip.id).toBe('/world/gossip');
+    expect(gossip.path).toBe('/world/gossip');
+    expect(gossip.title).toBe('gossip');
     expect(gossip.surfaces).toEqual(['open-forum']);
-    expect(gossip.grain).toBe('venue');
-    expect(gossip.handle).toBe('Gossip');
-    expect(gossip.audience.kind).toBe('open');
+    expect(gossip.audience.kind).toBe('public');
+    expect(gossip.parent).toBeNull();
+    expect(gossip.closed).toBeNull();
     expect(gossip.openObjections).toBe(0);
+  });
+
+  it('a promoted child names its parent subject; a closed one carries its pointer', async () => {
+    kit.subject('/world/gossip', ['open-forum']);
+    kit.subject('/world/gossip/soup', [], { closed: { continuesAt: '/world/kitchen' } });
+
+    const interactive = fakeInteractive();
+    await interactive.subscribe('s1b', SUBSCRIPTION_SOURCES.forum, {
+        scope: { kind: 'subjects', id: '' },
+      });
+    const records = (
+      envelopes.find((e) => e.type === 'subscription-result') as unknown as {
+        snapshot: { records: ForumSubjectRecord[] };
+      }
+    ).snapshot.records;
+    const soup = records.find((r) => r.path === '/world/gossip/soup')!;
+    expect(soup.parent).toBe('/world/gossip');
+    expect(soup.closed).toEqual({ continuesAt: '/world/kitchen' });
   });
 
   it('counts open objections from the same read the rows use', async () => {
     const creator = makeActor();
-    const { board } = await ForumsApi.makeForum(creator, 'Measure', {
-      open: true,
-      organizer: 'ordered',
-    });
+    const board = await kit.board('/world/measure', 'ordered');
     const thesis = await TestHarnessApi.actAs(creator, () => creator.postThread(
       board,
       'Shorten it',
@@ -395,7 +371,7 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
     const records = (
       snapshot as unknown as { snapshot: { records: ForumSubjectRecord[] } }
     ).snapshot.records;
-    const measure = records.find((r) => r.title === 'Measure')!;
+    const measure = records.find((r) => r.path === '/world/measure')!;
     expect(measure.surfaces).toContain('ordered-forum');
     // An `objects-to` with nothing answering it. The badge and the rows
     // read ONE `readArgumentLens`, so they cannot disagree.
@@ -404,7 +380,7 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
 
   it('wakes on a forum event, like the board index does', async () => {
     const creator = makeActor();
-    await ForumsApi.makeForum(creator, 'Gossip', { open: true });
+    kit.subject('/world/gossip', ['open-forum']);
 
     const interactive = fakeInteractive();
     await interactive.subscribe('s3', SUBSCRIPTION_SOURCES.forum, {
@@ -412,39 +388,67 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
       });
     envelopes.length = 0;
 
-    // A second subject appears; the rail is a whole-set watcher, so any
-    // forum event re-resolves it.
-    await ForumsApi.makeForum(creator, 'Trade', { open: true });
+    // A second subject lights its board; the rail is a whole-set watcher,
+    // so the board-created event re-resolves it.
+    kit.subject('/world/trade', []);
+    await TestHarnessApi.actAs(creator, () => ForumsApi.lightBoard(creator, '/world/trade', 'open'));
     await flush();
 
     const delta = envelopes.find((e) => e.type === 'subscription-delta');
     expect(delta).toBeDefined();
     const changes = (
-      delta as unknown as { changes: Array<{ op: string }> }
+      delta as unknown as { changes: Array<{ op: string; key: string }> }
     ).changes;
-    expect(changes.some((c) => c.op === 'add')).toBe(true);
+    expect(changes.some((c) => c.op === 'add' && c.key === '/world/trade')).toBe(true);
   });
 
-  it('shows a viewer only the subjects their audience membership reaches', async () => {
-    const creator = makeActor();
-    await ForumsApi.makeForum(creator, 'Public', { open: true });
-    await ForumsApi.makeForum(creator, 'Private', {
-      groupRef: 'guild:smiths',
-    });
+  it('shows a viewer only the subjects their readers admit (D22)', async () => {
+    const owner = makeActor();
+    kit.subject('/world/public', ['open-forum']);
+    kit.subject('/world/private', ['open-forum']);
+    kit.makePrivate('/world/private', owner);
 
-    const interactive = fakeInteractive();
-    await interactive.subscribe('s4', SUBSCRIPTION_SOURCES.forum, {
+    const stranger = fakeInteractive();
+    await stranger.subscribe('s4', SUBSCRIPTION_SOURCES.forum, {
         scope: { kind: 'subjects', id: '' },
       });
-
-    const snapshot = envelopes.find(
-      (e) => e.type === 'subscription-result',
-    );
     const titles = (
-      snapshot as unknown as { snapshot: { records: ForumSubjectRecord[] } }
-    ).snapshot.records.map((r) => r.title);
-    expect(titles).toContain('Public');
-    // The viewer is in no guild, so the bound subject is not theirs to see.
-    expect(titles).not.toContain('Private');
+      envelopes.find((e) => e.type === 'subscription-result') as unknown as {
+        snapshot: { records: ForumSubjectRecord[] };
+      }
+    ).snapshot.records.map((r) => r.path);
+    expect(titles).toContain('/world/public');
+    expect(titles).not.toContain('/world/private');
+
+    // The holder reads it; and a stranger's board scope on it is refused.
+    envelopes.length = 0;
+    const mine = fakeInteractive(owner);
+    await mine.subscribe('s5', SUBSCRIPTION_SOURCES.forum, {
+        scope: { kind: 'subjects', id: '' },
+      });
+    const minePaths = (
+      envelopes.find((e) => e.type === 'subscription-result') as unknown as {
+        snapshot: { records: ForumSubjectRecord[] };
+      }
+    ).snapshot.records.map((r) => r.path);
+    expect(minePaths).toContain('/world/private');
+
+    envelopes.length = 0;
+    await stranger.subscribe('s6', SUBSCRIPTION_SOURCES.forum, {
+        scope: { kind: 'board', id: '/world/private' },
+      });
+    expect(envelopes.find((e) => e.type === 'subscription-result')).toBeUndefined();
+  });
+
+  it('a board scope named by its leaf canonicalizes to the path', async () => {
+    kit.subject('/world/gossip', ['open-forum']);
+    const interactive = fakeInteractive();
+    await interactive.subscribe('b9', SUBSCRIPTION_SOURCES.forum, {
+        scope: { kind: 'board', id: 'gossip' },
+      });
+    const result = envelopes.find((e) => e.type === 'subscription-result') as unknown as {
+      snapshot: { scope: { id: string; organizer?: string } };
+    };
+    expect(result.snapshot.scope).toEqual({ kind: 'board', id: '/world/gossip', organizer: 'open' });
   });
 });

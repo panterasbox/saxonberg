@@ -172,7 +172,7 @@ Three cardinality cases inside the controller (`comms` = the person):
    [chat.md § Three channel kinds](./chat.md).
 3. **> 10 targets** → refused with a `controller-rejected`
    (`recipient-cap-exceeded`) note and a self-frame steering the
-   player to `chat make <name>`. Groups that size belong on a real
+   player to `subject make <name>` then `chat on <name>`. Groups that size belong on a real
    channel with membership / subscription / moderation.
 
 DM **cohort state** (`getLastInboundCohort` / `getLastOutboundCohort`)

@@ -8,7 +8,7 @@ import { Stuff } from "../../../lib/stuff/Stuff";
 import { StuffApi } from "../../../api/stuff";
 import { ParcelApi } from "../../../api/parcel";
 import { GroupApi } from "../../../api/group";
-import { ChatApi } from "../../../api/chat";
+import { SubjectApi } from "../../../api/subject";
 import { PlayerApi } from "../../../api/player";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import { EmploymentApi } from "../../../api/employment";
@@ -534,9 +534,13 @@ function organizationOf(
   return org && MixinApi.isOrganization(org) ? org : null;
 }
 
-/** The committee channel's well-known name for a committee. */
-function channelNameFor(committee: CommitteeView): string {
-  return `${committee.name}-committee`;
+/**
+ * ⭐ The committee channel's path (the floor build, G2):
+ * `/compact/committees/<name>`, the committee's name as one path word.
+ */
+function channelPathFor(committee: CommitteeView): string {
+  const leaf = committee.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return `/compact/committees/${leaf || 'committee'}`;
 }
 
 /**
@@ -639,9 +643,8 @@ export class CompactLogic extends ApiLogic {
   ): Promise<CommitteeChannelView | null> {
     const committee = await committeeOfImpl(path);
     if (!committee || committee.kind === "organization") return null;
-    const name = channelNameFor(committee);
-    const channel = await ChatApi.resolveByName(name);
-    return channel ? { name } : null;
+    const channelPath = channelPathFor(committee);
+    return (await SubjectApi.subjectAt(channelPath)) ? { name: channelPath } : null;
   }
 
   // ─────────────────────── the office face ───────────────────────
@@ -793,14 +796,17 @@ export class CompactLogic extends ApiLogic {
     const committee = await committeeOfImpl(path);
     // An organization's channel is its own concern — none minted here.
     if (!committee || committee.kind === "organization") return null;
-    const name = channelNameFor(committee);
-    const existing = await ChatApi.resolveByName(name);
-    if (existing) return { name };
-    // The mint is an act, so its actor derives from execution context —
-    // never a parameter. No acting command → no mint (reads stay pure).
-    const giver = ExecutionContextApi.getCurrentCommandContext()?.commandGiver;
-    if (!giver) return null;
-    await ChatApi.createBoundChannel(giver, name, committee.groupRef);
-    return { name };
+    const channelPath = channelPathFor(committee);
+    if (await SubjectApi.subjectAt(channelPath)) return { name: channelPath };
+    // The mint is an act: no acting command → no mint (reads stay pure).
+    if (!ExecutionContextApi.getCurrentCommandContext()?.commandGiver) return null;
+    // A subject the Compact keeps for the committee: chat lit, private, read
+    // by the committee's group (D22).
+    await SubjectApi.makeFor(
+      channelPath,
+      { title: `${committee.name}-committee`, surfaces: { 'open-chat': {} } },
+      { mode: 'private', allow: [committee.groupRef] },
+    );
+    return { name: channelPath };
   }
 }

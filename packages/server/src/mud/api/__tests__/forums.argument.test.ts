@@ -2,9 +2,9 @@
  * ForumsApi — the argument organizer (forums cycle 2, Wave 1): the typed
  * claim-graph contribution surface over the shared Board/Entry store.
  *
- *   - `makeForum({ organizer: 'ordered' })` lights an `argument-forum`
- *     manifestation; a root Entry is the prose **spine** (no vote seeding —
- *     argument entries are reputation-blind).
+ *   - a subject's ordered forum is an argument board; a root Entry is the
+ *     prose **spine** (no vote seeding — argument entries are
+ *     reputation-blind).
  *   - `attachClaim` builds a typed edge (`supports` / `objects-to` /
  *     `responds-to`), at arbitrary depth (the depth-2 rebuttal).
  *   - the relation vocabulary is **organizer-scoped**: a popularity `reply`
@@ -13,45 +13,29 @@
  *   - `editBody` edits in place AND appends a lossless `'entry-edited'`
  *     event carrying the prior body.
  *
- * Harness mirrors forums.test.ts: Mongo faked in-memory; actors are
- * non-avatars (author = stuffId); open subjects skip the group machinery.
+ * The store, the readers and the pen are the forum kit's (`forum-kit.ts`);
+ * actors are non-avatars (author = stuffId).
  */
 
 import "../../../test-bootstrap";
-import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../forums';
-import SubjectCatalogue from '../../platform/idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
-import {
-  makeStuff,
-  makeStuffAtPath,
-} from '../../lib/security/__tests__/test-setup';
-import { PersistenceManager } from '../../../backend/PersistenceManager';
+import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../stuff';
-import { PlayerApi } from '../player';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import {
   SubjectSubscriberMixin,
   type SubjectSubscriber,
 } from '../../lib/forum/SubjectSubscriber';
 import { TestHarnessApi } from '../test-harness';
+import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
 
-let store: Map<string, Map<string, Record<string, unknown>>>;
-let idCounter = 0;
-
-function col(name: string): Map<string, Record<string, unknown>> {
-  let c = store.get(name);
-  if (!c) {
-    c = new Map();
-    store.set(name, c);
-  }
-  return c;
-}
+let kit: ForumKit;
 
 /** Event-log rows of a given kind (the append-only `forum_events`). */
 function eventsOfKind(kind: string): Record<string, unknown>[] {
-  return [...col('forum_events').values()].filter((e) => e.kind === kind);
+  return [...kit.col('forum_events').values()].filter((e) => e.kind === kind);
 }
 
 class Actor extends SubjectSubscriberMixin(Idea) {}
@@ -60,43 +44,18 @@ function makeActor(): Stuff & SubjectSubscriber {
 }
 
 async function makeArgumentBoard(creator: Stuff & SubjectSubscriber) {
-  const { board, subject } = await ForumsApi.makeForum(creator, 'RCV', {
-    open: true,
-    organizer: 'ordered',
-  });
+  const board = await kit.board('/world/rcv', 'ordered');
   const spine = await TestHarnessApi.actAs(creator, () => creator.postThread(
     board,
     'Ranked-choice voting',
     'Adopt ranked-choice voting.',
   ));
-  return { board, subject, spine };
+  return { board, subject: board.subject, spine };
 }
 
 beforeEach(() => {
   StuffApi.clearAll();
-  store = new Map();
-  idCounter = 0;
-  const pm = PersistenceManager.get();
-  vi.spyOn(pm, 'isConnected').mockReturnValue(true);
-  vi.spyOn(pm, 'save').mockImplementation(
-    async (c: string, doc: Record<string, unknown>) => {
-      const id = (doc._id as string | undefined) ?? `id-${idCounter++}`;
-      col(c).set(id, { ...doc, _id: id });
-      return id;
-    },
-  );
-  spySaveMany(pm);
-  vi.spyOn(pm, 'find').mockImplementation(
-    async (c: string, query: Record<string, unknown>) =>
-      [...col(c).values()].filter((d) =>
-        Object.entries(query).every(([k, v]) => d[k] === v),
-      ) as never,
-  );
-  vi.spyOn(pm, 'findById').mockImplementation(
-    async (c: string, id: string) => (col(c).get(id) ?? null) as never,
-  );
-  vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(false as never);
-  makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/catalogue/SubjectCatalogue');
+  kit = installForumKit();
 });
 
 afterEach(() => {
@@ -105,22 +64,22 @@ afterEach(() => {
 });
 
 describe('argument board creation + the spine', () => {
-  it('lights an argument-forum manifestation with a reputation-blind spine', async () => {
+  it('an ordered forum is an argument board with a reputation-blind spine', async () => {
     const creator = makeActor();
     const { board, subject, spine } = await makeArgumentBoard(creator);
 
-    expect(board.getOrganizer()).toBe('ordered');
-    expect(subject.hasManifestation('ordered-forum')).toBe(true);
-    expect(subject.manifestationRef('ordered-forum')).toBe(board._id);
+    expect(board.organizer).toBe('ordered');
+    expect(subject.hasSurface('ordered-forum')).toBe(true);
+    expect(spine.getOrganizer()).toBe('ordered');
     // The spine is a root (parent: null) and is NOT vote-seeded.
     expect(spine.isRoot()).toBe(true);
     expect(spine.up).toBe(0);
     expect(eventsOfKind('vote-cast')).toHaveLength(0);
 
-    // Resolvable by its flat handle (argument manifestation, not popularity).
-    const view = await ForumsApi.resolveBoardByHandle('RCV');
-    expect(view?.board._id).toBe(board._id);
-    expect(view?.board.getOrganizer()).toBe('ordered');
+    // Named by its leaf: the ordered board (its only forum).
+    const named = await TestHarnessApi.actAs(creator, () => ForumsApi.resolveBoard(creator, 'rcv'));
+    expect(named.ok && named.board.subject.getPath()).toBe('/world/rcv');
+    expect(named.ok && named.board.organizer).toBe('ordered');
   });
 });
 
@@ -175,9 +134,7 @@ describe('organizer-scoped vocabulary', () => {
 
   it('an open board refuses a typed edge', async () => {
     const creator = makeActor();
-    const { board } = await ForumsApi.makeForum(creator, 'Gossip', {
-      open: true,
-    });
+    const board = await kit.board('/world/gossip');
     const thread = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'Hi', 'body'));
     await expect(
       TestHarnessApi.actAs(creator, () => creator.attachClaim(thread, 'supports', 'nope')),
@@ -231,25 +188,35 @@ describe('edit-in-place with a lossless trail', () => {
 });
 
 describe('the mature → vote seam', () => {
-  it('emits a decoupled mature event with the board/subject keys and no consumer', async () => {
+  it('emits a decoupled mature event with the subject key and no consumer', async () => {
     const creator = makeActor();
     const { board, subject, spine } = await makeArgumentBoard(creator);
-    const entriesBefore = col('forum_entries').size;
+    const entriesBefore = kit.col('forum_entries').size;
 
-    await creator.matureArgument(board);
+    await TestHarnessApi.actAs(creator, () => creator.matureArgument(board));
 
     const mature = eventsOfKind('mature');
     expect(mature).toHaveLength(1);
-    expect(mature[0]!.board).toBe(board._id);
-    expect(mature[0]!.subject).toBe(subject._id);
+    expect(mature[0]!.subject).toBe(subject.getPath());
     // Keys carry the spine so a thread subscription re-resolves too.
     expect(mature[0]!.thread).toBe(spine._id);
     expect(mature[0]!.entry).toBe(spine._id);
 
     // No consumer: nothing was bound — no entry created, no measure/vote
     // collection materialized; the board is otherwise unchanged.
-    expect(col('forum_entries').size).toBe(entriesBefore);
-    expect(store.get('measures')).toBeUndefined();
-    expect(store.get('ballots')).toBeUndefined();
+    expect(kit.col('forum_entries').size).toBe(entriesBefore);
+    expect(kit.col('measures').size).toBe(0);
+    expect(kit.col('ballots').size).toBe(0);
+  });
+
+  it('is its holder’s act: refused without the pen at the subject', async () => {
+    const creator = makeActor();
+    const holder = makeActor();
+    const { board } = await makeArgumentBoard(creator);
+    kit.hold('/world/rcv', holder);
+    await expect(TestHarnessApi.actAs(creator, () => creator.matureArgument(board))).rejects.toMatchObject({
+      reason: 'subject-no-pen',
+    });
+    expect(eventsOfKind('mature')).toHaveLength(0);
   });
 });

@@ -1,0 +1,5 @@
+# `subject make` / `forum promote` at a path that already holds a subject.
+topic: shell.error
+facts:
+  path: text
+says: "There is already a subject at {{ path }}."

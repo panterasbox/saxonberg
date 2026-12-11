@@ -354,7 +354,8 @@ suite.skipIf(!isOwnedTestWorld())('6·12·13·14. snow deepens, ice thickens, a 
     // breaks dm/tell everywhere and is not this build's. A channel post
     // is the same comms path with no online binder in front of it.
     const ch = `pass${Date.now().toString(36).slice(-6)}`;
-    expectOk(await k.cmd(`chat make ${ch}`));
+    expectOk(await k.cmd(`subject make ${ch}`));
+    expectOk(await k.cmd(`chat on ${ch}`));
     expectOk(await k.cmd(`chat ${ch} the pass is shut`));
 
     await goto(PLATEAU);

@@ -11,7 +11,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { CompactApi } from "../../../../api/compact";
 import { ParcelApi } from "../../../../api/parcel";
 import { GroupApi } from "../../../../api/group";
-import { ChatApi } from "../../../../api/chat";
+import { SubjectApi } from "../../../../api/subject";
+import type Subject from "../../../../lib/forum/Subject";
 import { ExecutionContextApi } from "../../../../api/execution-context";
 import { TemplatePaths } from "../../../../lib/paths";
 import { Idea } from "../../../../lib/stuff/Idea";
@@ -26,6 +27,8 @@ import {
   makeStuffAtPath,
 } from "../../../../lib/security/__tests__/test-setup";
 
+/** The committee's channel: a subject at `/compact/committees/<name>` (floor G2). */
+const CHANNEL = "/compact/committees/terminus";
 const GROUP_REF = "managed:g-terminus";
 
 function makeAvatar(playerId: string): Avatar {
@@ -193,39 +196,33 @@ describe("CompactApi — the committee reads", () => {
     CompactApi._resetOfficeRegistryRefForReload();
   });
 
-  it("committeeChannelOf resolves an existing channel by well-known name", async () => {
-    const resolve = vi
-      .spyOn(ChatApi, "resolveByName")
-      .mockImplementation(async (name: string) =>
-        name === "terminus-committee"
-          ? ({ name } as unknown as Awaited<
-              ReturnType<typeof ChatApi.resolveByName>
-            >)
-          : null
+  it("committeeChannelOf names the committee's subject at /compact/committees/<name>", async () => {
+    const at = vi
+      .spyOn(SubjectApi, "subjectAt")
+      .mockImplementation(async (path: string) =>
+        path === CHANNEL ? ({} as Subject) : null
       );
     await expect(
       CompactApi.committeeChannelOf("/world/terminus/city/registry")
-    ).resolves.toEqual({ name: "terminus-committee" });
-    expect(resolve).toHaveBeenCalledWith("terminus-committee");
+    ).resolves.toEqual({ name: CHANNEL });
+    expect(at).toHaveBeenCalledWith(CHANNEL);
     // No committee → no channel.
     await expect(
       CompactApi.committeeChannelOf("/home/alice/parlor")
     ).resolves.toBeNull();
   });
 
-  it("ensureCommitteeChannel is idempotent and actor-derived", async () => {
-    const create = vi
-      .spyOn(ChatApi, "createBoundChannel")
-      .mockResolvedValue({} as never);
-    // Existing channel → no mint, same view.
-    vi.spyOn(ChatApi, "resolveByName").mockResolvedValue({} as never);
+  it("ensureCommitteeChannel is idempotent and makes the subject only inside an act", async () => {
+    const make = vi.spyOn(SubjectApi, "makeFor").mockResolvedValue({} as Subject);
+    // Existing subject → no make, same view.
+    vi.spyOn(SubjectApi, "subjectAt").mockResolvedValue({} as Subject);
     await expect(
       CompactApi.ensureCommitteeChannel("/world/terminus/city/registry")
-    ).resolves.toEqual({ name: "terminus-committee" });
-    expect(create).not.toHaveBeenCalled();
+    ).resolves.toEqual({ name: CHANNEL });
+    expect(make).not.toHaveBeenCalled();
 
-    // Absent channel, NO acting command context → no mint (reads pure).
-    vi.spyOn(ChatApi, "resolveByName").mockResolvedValue(null);
+    // Absent, NO acting command context → no make (reads pure).
+    vi.spyOn(SubjectApi, "subjectAt").mockResolvedValue(null);
     vi.spyOn(
       ExecutionContextApi,
       "getCurrentCommandContext"
@@ -233,9 +230,10 @@ describe("CompactApi — the committee reads", () => {
     await expect(
       CompactApi.ensureCommitteeChannel("/world/terminus/city/registry")
     ).resolves.toBeNull();
-    expect(create).not.toHaveBeenCalled();
+    expect(make).not.toHaveBeenCalled();
 
-    // Absent channel WITH an acting giver → mint bound to the group.
+    // Absent WITH an acting giver → a private subject, chat lit, read by
+    // the committee's group (D22).
     const giver = makeAvatar("op");
     vi.spyOn(
       ExecutionContextApi,
@@ -243,11 +241,11 @@ describe("CompactApi — the committee reads", () => {
     ).mockReturnValue({ commandGiver: giver } as never);
     await expect(
       CompactApi.ensureCommitteeChannel("/world/terminus/city/registry")
-    ).resolves.toEqual({ name: "terminus-committee" });
-    expect(create).toHaveBeenCalledWith(
-      giver,
-      "terminus-committee",
-      GROUP_REF
+    ).resolves.toEqual({ name: CHANNEL });
+    expect(make).toHaveBeenCalledWith(
+      CHANNEL,
+      { title: "terminus-committee", surfaces: { "open-chat": {} } },
+      { mode: "private", allow: [GROUP_REF] },
     );
   });
 });
