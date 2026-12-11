@@ -573,8 +573,13 @@ Each is a gap to decide, not a decision.
    a sub-subject per article later. The public page now opens with *Argue it in the game* and the route
    (`forum The Constitution`). **Forums are in the launch world**, and ⚠ **the client's forum design is owed a fresh
    look** before launch — the owner: *"we're gonna need to take a look at the client design for all this stuff again."*
-9. **The launch date.** The Twitch launch is *"after New Year"*; the critical path above (hosting → drill → lawyer →
-   post) needs it to plan against.
+9. **The launch date** — **decided 2026-12-11** (the owner, tentative): **small unadvertised streams in January** to
+   work out the kinks, then **the community launch after the Super Bowl** (mid-February 2027), when the first Reddit
+   post goes out — *"that's when we'll really start trying to build our community."* The show's slot: **Saturdays
+   10am–12pm Pacific.** So the path above must stand by the first unadvertised stream in January for the shakeout,
+   and everything a newcomer meets (the launch world, the age question, the terms and policy, the forum, the launch
+   walk) by early February. The faucet's gating chain is now hosting → a passed drill → the terms carrying § 8 item 9's
+   statements → the first `capital post`.
 
 ## The go-live build list (2026-11-29)
 
