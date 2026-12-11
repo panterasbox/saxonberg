@@ -1,28 +1,47 @@
-# Releases slate — one box, a release every Friday, versions by date, notes in the game
+# Releases slate — one box following master, a weekly summary, versions by date, notes in the game
 
 > **Status: DESIGNED** — 2026-12-11 with the owner (*"yes to all four, record it"*). Nothing is built. Supersedes the
 > two-box plan in [deployment.md](../../deployment.md) § *Two instances* for the alpha.
 
-## 1. One box, running only releases **[DECIDED]**
+## 0. ⭐⭐ The destination — always running, always being debugged **[DECIDED — the owner, 2026-12-11]**
 
-The owner: *"no two boxes. I can't afford to run multiple aws instances and as it is I'm really most worried about costs
-ballooning when players show up."*
+The owner: *"my ideal scenario would be the game is stable enough so there are no weekly or even monthly releases.
+maybe one annual restart if that would be done. no service interruptions ever and not because we have redundancy its
+just because the game is sort of always in a state of being debugged all the time."*
 
-- **The one box runs only a tagged release.** It no longer follows master.
-- **Merging is unchanged** — builds merge to master whenever they are ready (the owner: *"we do our merges to master
-  whenever we want and I dont want that to change"*); nothing reaches players until a release is deployed.
-- **A release every Friday** — and it is the Saturday show's material (*"a friday release gives material for
-  saturday's stream too"*). A critical fix mid-week ships as its own release.
-- **Testing lives on the workstation** — the build worktrees and wire worlds; there is no staging box, so the full suite
-  and the drives on the release's tag are the gate before players see it.
-- **Rollback** is redeploying the previous tag.
-- ⚠ **Open, for the contribution model:** in-game authoring on the live box writes outside any tag. How live authoring
-  becomes part of a release is decided with contributions, not here.
+- **Code changes land live**, through the game's own writers — hot reload, source writes gated by title, the wizard
+  flag. *"the wizard flag is a badge that lets you touch javascript code but that could be applied anywhere at any
+  level. it still needs permissions to actual code on disk which flows through all our own writers."*
+- **A restart is rare** — once a year at most, the goal.
+- ⚠ **Testing is the open problem.** Today every change runs hours of tests on the workstation (*"sometimes it overloads
+  the machine just from tests alone"*). In the destination that becomes several servers staging changes around a master
+  — *"a much later world where we can afford that kind of infra."*
+- **Now: the owner's workstation is the dev box** (32 GB, an i7, already paid for) — *"that's gonna stay part of the
+  workflow for the foreseeable future"* — and **the game MCP is the wire to the alpha server**, so every operation is
+  instrumented and every contribution reported to it as it happens, the owner's own included
+  ([publication-slate § 2](./publication-slate.md)).
+
+## 1. One box, following master, by hot reload **[DECIDED — the owner, 2026-12-11]**
+
+The owner: *"no two boxes. I can't afford to run multiple aws instances"* — then, on the destination: *"follow master
+with hot reload."*
+
+- **The one box follows master.** Builds merge whenever they are ready (*"we do our merges to master whenever we want
+  and I dont want that to change"*), and a merge goes live.
+- **Hot reload first** — a change the engine can reload in place goes live with no interruption; a **restart only when
+  it cannot**, and then with the countdown (§ 4).
+- **A weekly summary every Friday** — not a release: the week's changes as one document, and the Saturday show's
+  material (*"a friday release gives material for saturday's stream too"*).
+- **Testing stays on the workstation** — the build worktrees and wire worlds; there is no staging box, so the full suite
+  and the drives before a merge are the gate before players see it.
+- **Rollback** is reverting on master and reloading.
+- ~~One box running only tagged releases~~ — ruled earlier the same day and reversed: a release cycle is the habit the
+  destination removes.
 
 ## 2. Versions by date: `YYYY.WW.N` **[DECIDED]**
 
-- `YYYY` the year, `WW` the **ISO week**, `N` the release within that week: `2027.6.0` is week 6's Friday release,
-  `2027.6.1` a hotfix the same week. Every version names exactly one Friday.
+- `YYYY` the year, `WW` the **ISO week**: `2027.6` names week 6 — the week's summary. The exact build is the commit it
+  runs (`2027.6+e90f9e1`), which is what a bug report carries; `N` counts restarts within the week when one happens.
 - Players see **Saxonberg 2027.6** — the patch number appears where it matters (a bug report, the notes).
 - **The phase is shown beside the version, never in the name**: *Saxonberg 2027.6 · alpha*. The product is Saxonberg.
 - **There is no 1.0.** The milestone the plan called 1.0 is **Ratification** — the day the constitution takes force:
@@ -31,12 +50,12 @@ ballooning when players show up."*
 - Content packs keep their own versions (each pack's `version:` is reserved today); the law pack's version is its
   amendment history. Decided with the contribution model.
 
-## 3. Release notes are a document published in the game **[DECIDED]**
+## 3. The weekly notes are a document published in the game **[DECIDED]**
 
-- Each release's notes are **a release** — the shipped `release` document kind, the press releases the front page's
+- Each week's notes are **a release** — the shipped `release` document kind, the press releases the front page's
   press room shows (they survive a reset) — **from the Prime Minister's office**, readable in the game and on the front
   page, and copied into the repository as the version history.
-- **Generated from the merge requests** merged since the previous release, then edited by hand.
+- **Generated from the merge requests** merged that week, then edited by hand.
 - ⭐ **Every line carries its lineage** — the owner: *"this is really going to test our SDLC-as-democracy idea"*:
   - the merge request that made the change;
   - the bug report it fixes (the player's thread hears *"fixed in 2027.6"* — [bug-tracking.md](../../bug-tracking.md) § 3);
@@ -46,17 +65,17 @@ ballooning when players show up."*
 
 ## 4. The graceful restart **[DECIDED — owed before launch]**
 
-A release is a restart, so the game owes, before the January streams:
+When a change cannot hot-reload it needs a restart, so the game owes, before the January streams:
 
 1. an in-game countdown — *"The world pauses for an update in 10 minutes"* — on every connected client;
 2. a shutdown save that finishes ([#197](https://gitlab.com/panterasbox/saxonberg/-/issues/197));
 3. players reconnecting to where they were;
 4. a plain maintenance page while the box is down;
-5. the release deployed at a quiet hour on Friday.
+5. a restart timed for a quiet hour when it can wait.
 
 ## 5. What builds owe
 
-- **Deploy from tags on the one box** — the CI path to put a tag on the existing box (today it pulls master).
+- **Deploy by hot reload** — a merge reaches the box and reloads in place where it can (today a deploy restarts).
 - **The version in the client, the front page and `help`.**
 - **The release document** — generated draft from merged MRs, published by the PM's office, lineage links.
 - **The graceful restart** (§ 4).
