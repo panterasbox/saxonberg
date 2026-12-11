@@ -715,6 +715,10 @@ unit file, the lints. Before each crowd run, one sentence on what it could catch
 | open the MR | lint:family green | 5 min | |
 | the blocking drive (7 steps) | the MR open; one world | 60–75 min | a cold boot ~10 min; step 1 is 10 min of crowd plus arrivals; steps 3–4 are four 3-minute runs; a 10 × 3 took 13 min at load 16 |
 | `/finalize`: the suite | review done | ~15–45 min | the suite at this load |
+master 01fba61a92..c6986ef84f: brings compact-law rows (laws of nature, rules), the House Rules Act and the lounge's
+  `content/law/house-rules.yaml` (+ a pack dependency → `pnpm install`), `tools/source-fingerprint`
+  · drive: untouched — law documents change no verb, place or row the bench walks; the drive had not run yet anyway
+  · suite: at /finalize · cost: 0 min
 → ≈ 2 h to a reviewed MR with a drive record, then the owner's review and `/finalize`. Risk: load over 20 slows every crowd step (answers past 30 s now count as *unanswered* rather than failing).
 
 ## Risks and opens
