@@ -437,7 +437,7 @@ export const StartScreen: React.FC = () => {
             <p>
               The platform the Pantera&apos;s Box community is building
               together, run under a written Compact. It isn&apos;t finished —
-              you&apos;d be joining before 1.0.
+              you&apos;d be joining before Ratification.
             </p>
           </div>
           {masthead ? (
