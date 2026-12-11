@@ -157,7 +157,7 @@ none yet (ruling 15).
 
 ### How a person gets the verb
 
-`standing` is innate (every person). `capital terms` is innate. `capital post|withdraw|reverse` are acts of the
+`standing` is innate (every person), `standing terms` too. `standing post|withdraw fund`, `standing lines` and `standing reverse` (for Fund) are acts of the
 **Receiver-General** — an office, never a test of who someone is; vacant, so its default holder sits it, as with every
 vacant key office (the owner, 2026-12-10: *"founder … should not be a test anywhere but who sits PM and some other key
 offices when they're vacant"*). A supporter needs **no app** — capital is account standing, not a show tool.
@@ -168,7 +168,7 @@ offices when they're vacant"*). A supporter needs **no app** — capital is acco
 > standing
 Your standing (shown on your Compact character, Wren):
   …      (the Play and Make lines are the floor build's — see the 2026-12-10 ruling below)
-  Fund   ▮▮▯▯▯  beta — 37.50 units   (it votes now; after 1.0, see `capital terms`)
+  Fund   ▮▮▯▯▯  beta — 37.50 units   (it votes now; after 1.0, see `standing terms`)
 
 > standing --ledger
 Your capital ledger — beta capital standing. It votes now. It may not count after 1.0 —
@@ -183,23 +183,26 @@ No capital yet. Support given while the stream is live, from an account you've l
 > standing --held
 Nothing held — your linked accounts' support is all counted.
 
-> capital terms
+> standing terms
 (the posted terms page)
 
-> capital post               (the Receiver-General)
+> standing post fund               (the Receiver-General)
 Posted: the beta capital terms, version 1, in effect from 14:02 — 1 unit per net US dollar.
 Support given while the stream is live now earns capital standing.
 
-> capital post               (anyone else)
+> standing post fund               (anyone else)
 Posting the terms is the Receiver-General's act.
 
-> capital withdraw           (the Receiver-General)
+> standing withdraw fund           (the Receiver-General)
 Withdrawn: the beta capital terms, from 21:40. Nothing mints until terms are posted again.
 Standing already earned is unchanged.
 
-> capital reverse #1031 TW-REF-88231 refunded by Twitch
+> standing reverse 1031 TW-REF-88231 refunded by Twitch
 Reversed: −2.49 units from Wren's line #1031 of 2026-01-02 (Twitch reference TW-REF-88231).
 Both lines stay on the ledger.
+
+> standing award make wren 5 built the harbor survey     (the Prime Minister)
+Awarded: 5.00 units of Make standing to Wren (#1060) — built the harbor survey.
 ```
 
 ### What others see
@@ -207,7 +210,7 @@ Both lines stay on the ledger.
 - **The overlay alert** for a money event is unchanged in shape — never a number on stream (a gift's standing is the
   giver's to read).
 - **The ticker** carries one standing line while the terms are posted: *"Support while we're live becomes beta capital standing
-  — `capital terms` in game, or panterasbox.com/terms."*
+  — `standing terms` in game, or panterasbox.com/terms."*
 - **Others' standing** is not shown by this build (`standing` is self-only); the Capital House's published tally is the
   floor's.
 
@@ -234,7 +237,7 @@ token* (giving-slate's wording rule).
 ### Costs and who may
 
 - Gifts cost the giver what the platform charges; the platform keeps its cut; nothing is charged by us.
-- Only the Receiver-General runs `capital post|withdraw|reverse` (an office act, logged with the seat's holder at the
+- Only the Receiver-General runs `standing post|withdraw fund` and reverses Fund lines (an office act, logged with the seat's holder at the
   time). The draft's text is edited where the Compact's documents are edited; posting it is the act.
 - A supporter's ledger is theirs alone (`standing` is self-only); the Capital House's tally is public as the floor
   publishes it.
@@ -247,7 +250,7 @@ token* (giving-slate's wording rule).
 - From an **unlinked** account: held under the platform identity. **Linking that account** later attaches every held
   line, with its original broadcast and era.
 - **Off air**: recorded as support, mints nothing, ever.
-- **Every reversal is the Receiver-General's to file** (`capital reverse`): none of the platform reads we hold sends a
+- **Every reversal is the Receiver-General's to file** (`standing reverse`): none of the platform reads we hold sends a
   refund or chargeback (verified at planning, 2026-12-10). If a platform ever sends one, it files the same line.
 - A Twitch **gift sub** credits the **gifter** (who paid), never the recipient.
 - An **anonymous** gift is recorded and counts for nobody.
@@ -290,9 +293,9 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 
 ### Blocking drive
 
-1. *(staged)* Before anything: `capital terms` shows the draft marked *not in effect*; a gift on air mints nothing;
-   a person not holding the Receiver-General's seat is refused `capital post`.
-2. *(staged)* The Receiver-General (the vacant seat's default holder) runs `capital post` — the reply names the time
+1. *(staged)* Before anything: `standing terms` shows the draft marked *not in effect*; a gift on air mints nothing;
+   a person not holding the Receiver-General's seat is refused `standing post fund`.
+2. *(staged)* The Receiver-General (the vacant seat's default holder) runs `standing post fund` — the reply names the time
    it applies and the rate (1).
 3. *(player)* The streamer goes live; a **linked** viewer's Twitch sub (tier 1) arrives → `standing --ledger` shows the
    line with paid, kept, net, rate and broadcast; `standing`'s Fund band moves.
@@ -304,9 +307,12 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 7. *(staged)* An **unlinked** Twitch viewer's bits → nothing on any ledger; the viewer signs in and links Twitch → the
    held line attaches with its original broadcast; `standing --held` is empty after.
 8. *(staged)* An off-air gift (the stream offline) → recorded as support, no line, nothing minted.
-9. *(staged)* `capital reverse` → a reversing line; both lines show; the band falls.
+9. *(staged)* `standing reverse` → a reversing line; both lines show; the band falls.
 10. *(staged)* A new version posted at rate 2 mid-broadcast → later gifts at 2, earlier lines unchanged.
-11. *(staged)* `capital withdraw` → a gift on air mints nothing; the page says *withdrawn*.
+11. *(staged)* `standing withdraw fund` → a gift on air mints nothing; the page says *withdrawn*.
+12½. *(staged)* **A merit award** (ruling 16): the Prime Minister's `standing award make <who> 5 <reason>` → a ledger
+   line on the character's `standing --ledger`; Fund is refused (never awarded); anyone else is refused; the Prime
+   Minister reverses it.
 12. *(staged)* The Capital House count (the floor's read) sees the supporter's and the founder's standing.
 13. *(staged)* **A restart**: every line, the held line, the deed and the on/off state are read back.
 14. *(staged)* **The nightly reset** (forced): the ledger, held lines and deeds survive it.
@@ -347,10 +353,10 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
     contribution but … who would even exercise it? … track it as non-voting standing claimed by no one yet but maybe it
     could be leverage in dealing with twitch later"*): a Prime sub records its net under **Twitch itself** as the holder
     (`twitch:prime`, Prime Gaming) — held standing that no account can attach and that counts for nobody. Shown on
-    `capital lines twitch:prime` with the running total.
+    `standing lines twitch:prime` with the running total.
 11. **The match goes to the founder** (founding charter term 3, as written). A **held** gift is matched as it is made; the
     founder's **own** gift is not matched; a **reversal reverses its match**; **plus one** is a single unit, once.
-12. **The Receiver-General can find a line**: ledger lines carry a short id (`#1031`) and `capital lines <who>` lists a
+12. **The Receiver-General can find a line**: ledger lines carry a short id (`#1031`) and `capital lines <who>` (now `standing lines`, ruling 14) lists a
     holder's lines.
 13. **The office's law**: the Offices Act gains **Schedule S.8 — the Receiver-General**: *"Receives the stream's support
     until incorporation: posts and withdraws the beta capital terms, and files the reversals the platforms do not send.
@@ -371,7 +377,7 @@ The client's *Fund* chip stops being hatched and shows the band (client-shell's 
 - The founder's ledger: `#1032  2026-01-02  matched: Wren's sub (#1031), founding charter term 3 → 2.49 units` ·
   `#0001  2026-01-01  plus one: the founder's majority, founding charter term 3 → 1.00 unit`.
 - The founding-supporter deed (`chronicle`): *"Became a founding supporter of Pantera's Box, during The Bobalu Show."*
-- `capital terms`, posted: *"Beta capital terms — version 1, in effect since 2026-01-01 14:02."*
+- `standing terms`, posted: *"Beta capital terms — version 1, in effect since 2026-01-01 14:02."*
 - Refusals: *"Withdrawing the terms is the Receiver-General's act."* · *"Reversing a line is the Receiver-General's
   act."* · *"Listing someone's lines is the Receiver-General's act."* · *"There's no capital line #1099."* · *"Line #1031
   was already reversed, by #1038."* · *"No terms are posted — there's nothing to withdraw."* · *"The draft hasn't changed

@@ -593,5 +593,14 @@ ship now. Waves, each landable, each ending at typecheck + touched tests + the g
   dollars, the event id's dedupe) is the stream intake's: `StreamLogic` values the gift and hands `StandingApi.record` a
   valued Fund gift; `CapitalSplit` moves to `lib/livestream/`. Standing decides only the standing facts (on air → minted
   or off-air, posted terms, the rate, the match).
+**Landed (2026-12-11):** R1–R2 `7576e50301` · R3 `da3d91a364` · R4 `e32954e795` · R5 (this commit). Notes:
+- `standing lines` and `standing reverse` refuse a non-keeper BEFORE looking a line up (nothing about the ledger is told
+  to someone with no seat over it). Two refusal wordings now name the chamber's office instead of the Receiver-General
+  (*"Reversing a line is the act of the office that keeps its chamber."*, *"Listing someone's lines is the act of a
+  chamber's office."*) — for the owner.
+- The need is idempotent (`LedgerStandings.isWarm`): in tests a function need runs on every call.
+- `ConsumerApi`/`ProducerApi`'s test seams became `StandingApi.append|recompute|eventsFor(stock, …)`.
+- A re-drive is owed once after R1–R5 (the drive's verbs changed; step 12½ is the merit award).
+
 - **R5 — the drive and the docs.** The drive's verbs change (`capital …` → `standing …`), plus a step for the merit
   award; `docs/subsystems/capital.md` → `standing-ledger.md`; re-drive once after the batch.

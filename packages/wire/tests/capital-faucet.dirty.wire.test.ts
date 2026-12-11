@@ -1,6 +1,7 @@
 /**
  * ⭐⭐ **The capital faucet — the blocking drive** (capital-faucet
- * requirements § The drive, steps 1–14), against the real socket.
+ * requirements § The drive, steps 1–14, and the merit award of one standing
+ * — rulings 14–16), against the real socket. The verbs are `standing`'s.
  *
  * Real-dollar support given while the stream is live becomes beta capital
  * standing under posted terms. The drive stands up a streamer on air (a
@@ -150,6 +151,7 @@ let hostLogin: string;
 let hostYoutube: string;
 let fanHandle: string;
 let fanLogin: string;
+let fanName: string;
 let showName: string;
 const extras: Session[] = [];
 
@@ -194,7 +196,8 @@ beforeAll(async () => {
   }
   fanHandle = uniqueHandle('cf-fan');
   fanLogin = `cffan${RUN}`;
-  fan = await Session.embody(fanHandle, { name: `Wren${RUN.slice(-3).replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!)}x` }, { linked: { twitch: fanLogin } });
+  fanName = `Wren${RUN.slice(-3).replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!)}x`;
+  fan = await Session.embody(fanHandle, { name: fanName }, { linked: { twitch: fanLogin } });
 }, 300_000);
 
 afterAll(async () => {
@@ -218,7 +221,7 @@ async function onAir(): Promise<void> {
 
 suite('capital faucet — the blocking drive', () => {
   it('step 1 (staged) — the draft, not in effect; a gift on air mints nothing; anyone but the Receiver-General is refused', async () => {
-    const terms = await said(fan, 'capital terms');
+    const terms = await said(fan, 'standing terms');
     expect(terms).toMatch(/^Beta capital terms — DRAFT, not in effect\. Nothing earns standing until these terms are posted\./);
     expect(terms).toContain('each net US dollar earns 1 unit of capital standing');
     // The web page reads the same.
@@ -231,13 +234,13 @@ suite('capital faucet — the blocking drive', () => {
     await until('the held line', async () => (await said(fan, 'standing --held')).includes('no terms were posted'));
     expect(await said(fan, 'standing --held')).toMatch(/^#\d{4} \d{4}-\d\d-\d\d sub \(tier 1\) — no terms were posted: support, earns no standing$/);
     expect(await fundUnits(fan)).toBe(0);
-    expect(await said(fan, 'capital post')).toBe("Posting the terms is the Receiver-General's act.");
+    expect(await said(fan, 'standing post fund')).toBe("Posting the terms is the Receiver-General's act.");
   }, 180_000);
 
   it("step 2 (staged) — the vacant seat's default holder posts: the time it applies and the rate", async () => {
-    const out = await said(founder, 'capital post');
+    const out = await said(founder, 'standing post fund');
     expect(out).toMatch(/^Posted: the beta capital terms, version 1, in effect from \d\d:\d\d — 1 unit per net US dollar\. Support given while the stream is live now earns capital standing\.$/);
-    expect(await said(fan, 'capital terms')).toMatch(/^Beta capital terms — version 1, in effect since \d{4}-\d\d-\d\d \d\d:\d\d\./);
+    expect(await said(fan, 'standing terms')).toMatch(/^Beta capital terms — version 1, in effect since \d{4}-\d\d-\d\d \d\d:\d\d\./);
     // The ticker's standing line, on the receiving host.
     expect(await said(host, 'rodney ticker')).toContain("Support while we're live becomes beta capital standing");
   }, 60_000);
@@ -324,19 +327,19 @@ suite('capital faucet — the blocking drive', () => {
     await onAir();
   }, 90_000);
 
-  it('step 9 (staged) — capital reverse: a reversing line, both shown, the band falls', async () => {
-    const lines = await said(founder, `capital lines twitch:${fanLogin}`);
+  it('step 9 (staged) — standing reverse: a reversing line, both shown, the band falls', async () => {
+    const lines = await said(founder, `standing lines twitch:${fanLogin}`);
     const sub = /#(\d{4}) \d{4}-\d\d-\d\d [^#]*sub \(tier 1\) paid/.exec(lines);
     expect(sub, lines).not.toBeNull();
     const before = await fundUnits(fan);
-    const out = await said(founder, `capital reverse ${sub![1]} TW-REF-88231 refunded by Twitch`);
+    const out = await said(founder, `standing reverse ${sub![1]} TW-REF-88231 refunded by Twitch`);
     expect(out).toMatch(new RegExp(`^Reversed: −2\\.49 units from .+'s line #${sub![1]} of \\d{4}-\\d\\d-\\d\\d \\(Twitch reference TW-REF-88231\\)\\. Both lines stay on the ledger\\.$`));
     const ledger = await said(fan, 'standing --ledger');
     expect(ledger).toContain(`reversal of #${sub![1]}: refunded by Twitch (TW-REF-88231), filed by the Receiver-General → −2.49 units`);
     expect(ledger).toMatch(new RegExp(`#${sub![1]} .*sub \\(tier 1\\)`));
     expect(await fundUnits(fan)).toBeCloseTo(before - 2.49, 2);
-    expect(await said(founder, `capital reverse ${sub![1]} again twice`)).toMatch(new RegExp(`^Line #${Number(sub![1])} was already reversed, by #\\d+\\.$`));
-    expect(await said(fan, `capital reverse ${sub![1]} x y`)).toBe("Reversing a line is the Receiver-General's act.");
+    expect(await said(founder, `standing reverse ${sub![1]} again twice`)).toMatch(new RegExp(`^Line #${Number(sub![1])} was already reversed, by #\\d+\\.$`));
+    expect(await said(fan, `standing reverse ${sub![1]} x y`)).toBe('Reversing a line is the act of the office that keeps its chamber.');
   }, 60_000);
 
   it('step 10 (staged) — a new version at rate 2 mid-broadcast: later gifts at 2, earlier lines unchanged', async () => {
@@ -344,13 +347,13 @@ suite('capital faucet — the blocking drive', () => {
     const draft = {
       title: 'Beta capital terms',
       short: 'Beta capital standing. It votes now.',
-      tickerLine: "Support while we're live becomes beta capital standing — `capital terms` in game, or panterasbox.com/terms.",
+      tickerLine: "Support while we're live becomes beta capital standing — `standing terms` in game, or panterasbox.com/terms.",
       rate: 2,
       era: 'beta',
       sections: [{ heading: 'How standing is calculated', text: 'Each net US dollar earns 2 units of capital standing.' }],
     };
     await forceDocument('/compact/capital/terms/beta', 'capital-terms', draft);
-    expect(await said(founder, 'capital post')).toMatch(/^Posted: the beta capital terms, version 2, in effect from \d\d:\d\d — 2 units per net US dollar\./);
+    expect(await said(founder, 'standing post fund')).toMatch(/^Posted: the beta capital terms, version 2, in effect from \d\d:\d\d — 2 units per net US dollar\./);
     const before = await said(fan, 'standing --ledger');
     await twitchSupport('cheer', { id: linkedId(fanHandle), login: fanLogin }, { bits: 100 });
     await until('the rate-2 line', async () => (await said(fan, 'standing --ledger')).includes('×2 → 2.00 units'));
@@ -359,15 +362,15 @@ suite('capital faucet — the blocking drive', () => {
     for (const line of before.split(/(?=#\d{4} )/).filter((l) => /^#\d{4}/.test(l))) expect(after).toContain(line.trim());
   }, 60_000);
 
-  it('step 11 (staged) — capital withdraw: a gift on air mints nothing; the page says withdrawn', async () => {
-    expect(await said(founder, 'capital withdraw')).toMatch(/^Withdrawn: the beta capital terms, from \d\d:\d\d\. Nothing mints until terms are posted again\. Standing already earned is unchanged\.$/);
+  it('step 11 (staged) — standing withdraw fund: a gift on air mints nothing; the page says withdrawn', async () => {
+    expect(await said(founder, 'standing withdraw fund')).toMatch(/^Withdrawn: the beta capital terms, from \d\d:\d\d\. Nothing mints until terms are posted again\. Standing already earned is unchanged\.$/);
     const before = await fundUnits(fan);
     await twitchSupport('cheer', { id: linkedId(fanHandle), login: fanLogin }, { bits: 50 });
     await until('the no-terms line', async () => (await said(fan, 'standing --held')).includes('50 bits on Twitch — no terms were posted'));
     expect(await fundUnits(fan)).toBe(before);
-    expect(await said(fan, 'capital terms')).toMatch(/^Beta capital terms — version 2, withdrawn \d{4}-\d\d-\d\d \d\d:\d\d\./);
+    expect(await said(fan, 'standing terms')).toMatch(/^Beta capital terms — version 2, withdrawn \d{4}-\d\d-\d\d \d\d:\d\d\./);
     expect(((await (await fetch(`${SERVER_URL()}/api/front/terms`)).json()) as { state: string }).state).toBe('withdrawn');
-    expect(await said(founder, 'capital withdraw')).toBe("No terms are posted — there's nothing to withdraw.");
+    expect(await said(founder, 'standing withdraw fund')).toBe("No terms are posted — there's nothing to withdraw.");
   }, 60_000);
 
   it("step 12 (staged) — the Capital House count sees the supporter's and the founder's standing", async () => {
@@ -379,6 +382,18 @@ suite('capital faucet — the blocking drive', () => {
     expect(count.total).toBeCloseTo(fanUnits + founderUnits, 2);
     // The founder's majority: supporter units + 1 ≤ founder units.
     expect(fanUnits + 1).toBeLessThanOrEqual(founderUnits);
+  }, 60_000);
+
+  it("step 12½ (staged) — a merit award: the Prime Minister awards Make standing; it is a ledger line; it reverses; the Receiver-General's chamber is not the PM's to award", async () => {
+    const out = await said(founder, `standing award make ${fanName} 5 built the harbor survey`);
+    const m = new RegExp(`^Awarded: 5\\.00 units of Make standing to .+ \\(#(\\d{4})\\) — built the harbor survey\\.$`).exec(out);
+    expect(m, out).not.toBeNull();
+    expect(await said(fan, 'standing --ledger')).toContain(`#${m![1]}`);
+    expect(await said(fan, 'standing --ledger')).toMatch(/awarded by .+: built the harbor survey \(Make\) → 5\.00 units/);
+    expect(await said(founder, `standing award fund ${fanName} 5 x`)).toBe('Fund standing is earned by support, under its terms — it is never awarded.');
+    expect(await said(fan, `standing award make ${fanName} 5 x`)).toBe('Awarding make standing is the act of the office that keeps it.');
+    const reversed = await said(founder, `standing reverse ${m![1]} appeal-1 the survey was not hers`);
+    expect(reversed).toMatch(new RegExp(`^Reversed: −5\\.00 units from .+'s line #${m![1]} of`));
   }, 60_000);
 
   let ledgerBefore = '';
@@ -398,7 +413,7 @@ suite('capital faucet — the blocking drive', () => {
     expect(await said(fan, 'standing --held')).toBe(heldBefore);
     expect(await fundUnits(fan)).toBe(unitsBefore);
     expect(await said(fan, 'chronicle')).toContain("Became a founding supporter of Pantera's Box");
-    expect(await said(fan, 'capital terms')).toMatch(/version 2, withdrawn/);
+    expect(await said(fan, 'standing terms')).toMatch(/version 2, withdrawn/);
   }, 600_000);
 
   it('step 14 (staged) — the nightly reset, forced: the ledger, the held lines and the deed survive it', async () => {
@@ -412,6 +427,6 @@ suite('capital faucet — the blocking drive', () => {
     expect(await said(fan, 'standing --held')).toBe(heldBefore);
     expect(await fundUnits(fan)).toBe(unitsBefore);
     await until('the deed, again', async () => (await said(fan, 'chronicle')).includes("Became a founding supporter of Pantera's Box"));
-    expect(await said(fan, 'capital terms')).toMatch(/version 2, withdrawn/);
+    expect(await said(fan, 'standing terms')).toMatch(/version 2, withdrawn/);
   }, 600_000);
 });
