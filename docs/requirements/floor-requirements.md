@@ -98,6 +98,11 @@ the subject; posts are its record.*
 - **Labor**: nothing now — *"that just leaves labor which we'll deal with when we get there"*; a baseline labor grant
   means little once moderators earn labor standing.
 - **The houses differ by design** — *"that kind of asymmetry is the point"*.
+- **Who builds it**: the consumer grant and turning the other faucets off stay **in this build** (agreed with the
+  capital faucet's build, 2026-12-10 — scope by verification: the grant is proved by this build's Consumer House count,
+  and the faucets turned off are participation, renown and authoring writers the capital build never touches). The
+  grant writes **through the consumer stock itself** (the same read the tally uses), never a side table. The capital
+  faucet (build 0b) writes capital; this build only reads it.
 
 ## Goals
 
