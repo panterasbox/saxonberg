@@ -613,11 +613,15 @@ everywhere (the owner: *"yes rename it to alpha everywhere"*).
 
 - **Alpha** — the launch: the lounge and the bar, capital standing from stream support, moderation and the courts,
   bounties. Content is the team's own; outside contributions are not taken yet — imagining and sketching content is
-  welcome as play.
+  welcome as play. ⭐ **Alpha's content is the bar and whatever it needs to run economically** (the owner, 2026-12-11:
+  *"alpha remains the bar and the minimal amount of content we want to make to support it economically (which could be
+  quite a bit of content if we allow it to be)"*) — the small Market Street first, and the bar's economic backend may
+  grow it.
 - **Beta** — when someone outside the team can build real content: **a few quest types buildable with no code** (a
   monster hunt is the owner's bar), **a contribution path through the game's permissions with credit**, and that credit
   becoming **labor standing**, so the labor chamber has something to measure. Beta is when developers are told *go ahead
-  and build*.
+  and build*. ⭐ **Beta's content goal: publishing Terminus and the Eternal University** (the owner, 2026-12-11) — the
+  city and the university, rebuilt from the clean slate the launch-world move leaves (Roundup gap 4).
 - **Ratification** (it was "1.0"; date versions have no 1.0 — the owner, 2026-12-11) — after beta: ratifying needs the chambers real. The constitution takes force, and standing
   earned before it is reweighted (the alpha terms).
 - **Releases** — see [releases-slate](./releases-slate.md): the destination is a game always running and always being
