@@ -791,6 +791,41 @@ outside the labor-code-sweep slate.
   majority's base; no weight at all — an empty ballot box — is no rounds. A ranked vote takes two answers or more
   (the 2–6 cap is the poll's). Its `totals` are first preferences, one each. ⚠ For the owner: a round's total behind an
   answer only one member ranked equals that member's weight — G5 publishes totals as ruled; noted, not changed.
+- **D47 — The subject write's second door (W2, B1).** S20 gave code-made subjects their readers but no write:
+  a party's chat, a committee's channel and a bill's subject are written with no titleholder acting. So
+  `DocumentApi.saveSubjectFor(path, data)` — the plain write's funnel pinned to the `subject` kind, gated to
+  `SubjectLogic` — writes them, and a reader's fork under a parent whose children are anyone's. `makeFor` calls it
+  then `setReadersFor`; `closeFor` calls it.
+- **D48 — `SubjectApi`'s reads beyond the plan's list (W2, B1).** `readableBy(actor)` (the list), `readableFor(person)`
+  (gated to the forum source — it names somebody else's private subjects), `mayPost` (readers, then a closed subject),
+  `audienceOf` (a chat's audience), `readersWord` (the list lines), `allowReader` (`chat promote`'s members, in the
+  promoter's own frame), and `AccessApi.mayReadAs(person, path)` — the one read rule asked for somebody not acting
+  (the chat fan-out and the forum source run when the viewer is not the actor). All are the subject's own questions;
+  none is a second rule.
+- **D49 — No channel class survives.** A chat channel is the `Subject` value itself (its `open-chat` surface carries
+  `anonymity`); a board is `BoardView { subject, organizer }`; `Entry.board` → `subject` (path) + `organizer`, and the
+  promoted thread's stamp is `promotedTo`. The forum source keys board subscriptions by path, the wire's
+  `ForumSubjectRecord` is `{ id: path, path, title, parent, audience: public|private, surfaces, closed,
+  openObjections }` (no `grain`, `handle`, `surfaceRefs`), a board scope is `{ id: path, organizer? }`, and
+  `ForumEntryRecord` carries `subject` (path) and `promotedTo`. `SUBJECT_SURFACES` is declared closed by design.
+- **D50 — Words.** Every new line is a `content/reasons/subject/` row with § The words' text. `subject-made-private`
+  ("a private branch") takes the home case's tail (*`title readers ‹path› public` opens it*) — § The words gives
+  only the middle (⚑ owner to confirm). Four existing hard-coded lines became rows with their old words
+  (`forum-no-board`, `forum-not-ordered`, `no-such-channel`, `not-channel-member`); `forum on`, `chat on` and
+  `chat anonymity` keep their replies but name the subject's path. `subject list`, `forum list` and `chat list` print
+  `‹path›  [public|private]` (D19). The DM over-cap line said `chat make <name>`; it says `subject make <name>`, then
+  `chat on <name>` (⚑ the requirements' own replacement, worded here).
+- **D51 — A fork lights nothing** (as `forum promote` did before): the child subject is made with no surface, and
+  whoever holds its path lights it. The fork's chat line in the old reply is gone with its words.
+- **D52 — `recall`'s forum hits are the subject's readers'.** `recallForums` skips a post on a subject the asker may
+  not read; its command was `forum thread <id>` (no such subcommand) and is `forum read <path> <id>`.
+- **D53 — Packs.** A subject file needs `path:`; `audience:` is refused (readers are the path's); `ordered: true`
+  lights the ordered forum. A vanished file closes its subject (`closed: {}`) — archive-never-reap. The dead
+  `loadStamped` / `write` strategy hooks are deleted (the subject strategy was their only user); `isArchived` is
+  the strategy's say.
+- **D54 — Places.** A committee's channel is `/compact/committees/<slug of the committee's name>`, titled
+  `<name>-committee`; the party chat is titled with the party's name. `SubjectCatalogue`'s boot entry is deleted
+  (per path, on use); `ChannelCatalogue` keeps its entry (the history rings).
 ---
 
 ## ⭐⭐ Host placement
@@ -943,6 +978,18 @@ gone from `Collections`; `moderation-go-live.dirty`, `controller-liquidity.dirty
 `climate-and-water.dirty` pass. *Lands alone, with W3:* the server speaks paths on the wire from this commit, so the
 client's rail is stale until W3 — **W2 and W3 are pushed together** (two commits, one landing); the terminal works
 after W2 alone. Commit `feat(floor): W2`.
+✅ **Done** (`cfa546c597`, ~4.5h incl. a session restore and the wire runs). Landed as planned, with D47–D54. ⚠ **Pushed alone**: the client is stale against the
+new wire shapes until W3 (tsc: `SubjectRail`, `SubjectHeader`, `ModeStage`, `PhoneShell`, `forumStore.test`).
+Surprises: the plan's S20 had no write door (D47); the chat fan-out and the forum source run as nobody, so the
+readers rule needed a person-named read (D48); `subject close` raises `lint:subcommand-words` 52 → 53 against
+the flat `close` (the requirements' word; ceiling left for the coordinator — W5/W6 add `hold`, `close` again).
+Wire (WIRE_PORT=2112, owned worlds): `floor.census.dirty` 8/8 (C-a1, C-a2, C-b1…C-b6; 13 min),
+`moderation-go-live.dirty` 24/24 (16 min); `presentation`'s anonymity steps 5/5 alone — the file's other 8 fail on
+`look bar` / the bartender at Dave's Bar (content, not W2; a prompt then wedges the shared session);
+`controller-liquidity.dirty` 17/104 — its W2 steps (3a, 3g) pass, the 87 red are the before-record (step 1, 13) and
+the eat / duration / notify / introduce forms, none a subject; `climate-and-water.dirty` 6/13 — the snow and ice
+days (the pass reads blocked on day 0), which time out before the one W2 step (`subject make` + `chat on`) runs.
+Not proven pre-existing (no second database to run the parent on); none touches a W2 file.
 
 **W3 — Subjects at paths, client.** `SubjectRail` (a tree by path), `SubjectHeader`, `TunedRail`, `surfaces.ts`,
 `ForumView`, `forumActions`, the store, `websocket.ts`, the chat-line templates' channel keys; any button that sent a
