@@ -1,14 +1,16 @@
 /**
  * StandingController — the self-view over a character's influence standing
- * across all three stocks.
+ * across all three chambers, and the entry to the standing ledger's acts
+ * (its subcommands, `standing/`).
  *
  * A single-token, zero-arg, self-only, read-only verb. It reads the three
  * influence stocks — **play** (consumer = `engagement × renown`), **make**
- * (producer = attributed engagement on released content), and **fund**
+ * (labor = attributed engagement on released content, plus merit awards), and **fund**
  * (capital — the real-dollar support the capital ledger records, shown as
  * its band and its beta units) — and renders each as a band,
  * with the two inputs to the play band (participation + regard) described
- * qualitatively. It emits **bands**, never raw scalars (register D6:
+ * qualitatively. It emits **bands** — Fund adds its beta units, as the
+ * capital terms print them — never other raw scalars (register D6:
  * standing is shown qualitatively; the precise number is reserved for the
  * eventual ballot). The three stocks are three dimensions of every member,
  * each earned independently.

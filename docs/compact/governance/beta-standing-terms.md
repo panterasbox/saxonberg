@@ -1,9 +1,11 @@
 # Beta capital standing — the terms
 
-> **DRAFT v0 — for legal review. Not in effect.** Drafted 2026-11-29 from
-> [go-live-slate § 8](../../slates/platform/go-live-slate.md). Bracketed values are not yet set. When adopted it is
-> published canonically in the Compact's document tree and mirrored to panterasbox.com; every alert, ticker line and
-> ledger line uses the same words. **A term that is not posted does not exist.**
+> ⚠ **Superseded (2026-12-11).** The live draft is the platform pack's terms row,
+> `packages/content/platform/content/compact/capital/terms/beta.yaml` (read in game with `standing terms`, on the web at
+> `/?terms`), carrying the owner's rulings: rate 1, no decay in the beta, Patreon struck, only US dollars, two parties
+> until incorporation, and the six plain statements that stand in for a lawyer's read. Posting it
+> (`standing post fund`, the Receiver-General's act) is the switch. This page is the DRAFT v0 it grew from, kept for
+> history — see [standing-ledger.md](../../subsystems/standing-ledger.md).
 
 ---
 

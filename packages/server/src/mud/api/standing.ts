@@ -1,7 +1,7 @@
 /**
  * StandingApi — standing, for every chamber (the owner, 2026-12-11: *"standing
- * is standing"*). Renamed from `StandingApi`; `StandingApi`, `StandingApi`
- * and `StandingApi` were folded in.
+ * is standing"*). Renamed from `InfluenceApi`; `ConsumerApi`, `ProducerApi`
+ * and `CapitalApi` were folded in.
  *
  * Three things live here, and only here:
  *
@@ -156,7 +156,7 @@ function ledgerLogic(): StandingLogic {
 function play(): ConsumerLogic {
   return singleton('/platform/idea/api/consumer', '../platform/idea/api/ConsumerLogic', 'ConsumerLogic', ConsumerLogic);
 }
-/** Make's earning source (`/platform/idea/api/producer`). */
+/** Make's earning source (`/platform/idea/api/labor`). */
 function make(): LaborLogic {
   return singleton('/platform/idea/api/labor', '../platform/idea/api/LaborLogic', 'LaborLogic', LaborLogic);
 }
@@ -206,8 +206,9 @@ export class StandingApi {
 
   /**
    * A subject's measured standing in `stock`, carrying the `stock` tag and
-   * its band. `'consumer'` delegates to {@link StandingApi}, `'labor'` to
-   * {@link StandingApi}, `'capital'` to {@link StandingApi}.
+   * its band. `'consumer'` reads Play's earning source (`ConsumerLogic`),
+   * `'labor'` Make's (`LaborLogic`) plus the ledger's merit awards,
+   * `'capital'` the standing ledger.
    */
   public static standingOf(subjectId: string, stock: Stock): InfluenceStanding {
     StandingApi.#armLoginListener();
@@ -397,7 +398,6 @@ export class StandingApi {
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'),
-      SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'),
       SecurityPolicies.NetworkBoundary,
     ),
   )

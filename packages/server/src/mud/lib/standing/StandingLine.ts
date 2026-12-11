@@ -1,5 +1,5 @@
 /**
- * StandingLine — one line of the **`capital_ledger`**: one real-dollar fact
+ * StandingLine — one line of the **`standing_ledger`**: one real-dollar fact
  * the stream's channels reported, or one act on the beta capital terms
  * (capital-faucet D1).
  *
@@ -29,7 +29,7 @@
  * here is a float that compounds.
  *
  * It `extends Document` purely for persistence (the `ArchiveEvent`
- * precedent). Append-only. See docs/subsystems/capital.md.
+ * precedent). Append-only. See docs/subsystems/standing-ledger.md.
  */
 
 import { Document } from '../persistence/Document';

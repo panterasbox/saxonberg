@@ -20,8 +20,8 @@ Every real-dollar fact is **one line** of the append-only `standing_ledger` (`re
 ledger never touch). A line is keyed on the giver's **platform identity** (`twitch:<id>`, `youtube:<channel>`,
 `kick:<id>`), never an account: an account answers for the identities it has linked, derived when the ledger is folded.
 So a gift from an unlinked viewer, a wipe and a fresh start are the same case — linking attaches every held line, with
-its original broadcast and era. The fold (`CapitalStandings`, stood at boot as `CapitalApi`'s declared need) sums each
-Compact character's units × its era's weight; `InfluenceApi.standingOf(subject,'capital')` reads it **synchronously**,
+its original broadcast and era. The fold (`LedgerStandings`, stood at boot as `StandingApi`'s declared need) sums each
+Compact character's units × its era's weight; `StandingApi.standingOf(subject,'capital')` reads it **synchronously**,
 so `standing` and the Capital House count cannot disagree.
 
 ## Two parties, until incorporation

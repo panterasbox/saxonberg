@@ -1,6 +1,6 @@
 /**
- * LaborStanding — one row of the materialized per-author producer
- * aggregate, in the `producer` collection.
+ * LaborStanding — one row of the materialized per-author labor
+ * aggregate, in the `labor` collection.
  *
  * A **derived cache**, never authoritative: the batch recompute
  * (`LaborLogic.recompute`) rebuilds every row from the raw
@@ -9,7 +9,7 @@
  * in-memory `_cache` warmed at boot (mirroring `ParticipationStanding` /
  * `RenownStanding`), so the read surface never awaits.
  *
- * Producer has no scope partition — every standing is Compact-wide, the
+ * Labor has no scope partition — every standing is Compact-wide, the
  * sentinel `'*'`. The `scope` field + `{subject, scope}` shape are retained
  * for parity with its siblings (and so the read key composes the same way).
  * `subject` is the author's durable `templatePath`; `value` is the
@@ -26,7 +26,7 @@ import type { FieldMeta } from '../mixin';
 import { WarmedIndex } from '../persistence/WarmedIndex';
 import type { StandingPoint } from './InfluenceStanding';
 
-/** The stored `scope` sentinel — producer is Compact-wide only. */
+/** The stored `scope` sentinel — labor is Compact-wide only. */
 export const PRODUCER_WIDE = '*';
 
 export default class LaborStanding extends Document {

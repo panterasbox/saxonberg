@@ -25,7 +25,7 @@ import { KickProfile } from '../../../lib/identity/KickProfile';
 import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import type LedgerStandings from '../standings/LedgerStandings';
-import type { LedgerFold } from '../standings/LedgerStandings';
+import { LedgerFold } from '../standings/LedgerStandings';
 import type { StandingLineFields } from '../../../lib/standing/StandingLine';
 import type { StandingAnswer, FundGift, TermsPage } from '../../../api/standing';
 import type { CapitalOutcome } from '../../../lib/standing/StandingLine';
@@ -187,7 +187,7 @@ async function readEraWeights(fold: LedgerFold, eras: Iterable<string>): Promise
     let weight = 1;
     try {
       const doc = await DocumentApi.read(`${ERA_ROOT}/${era}`);
-      const w = (doc?.data as { weight?: unknown } | undefined)?.weight;
+      const w = (doc?.getData() as { weight?: unknown } | undefined)?.weight;
       if (typeof w === 'number' && Number.isFinite(w) && w >= 0) weight = w;
     } catch (err) {
       // @quiet an unreadable era row counts its standing at weight 1 (the beta's own), warned
@@ -640,12 +640,21 @@ async function ledgerImpl(which: 'ledger' | 'held'): Promise<string[]> {
     if (held.length === 0) return ["Nothing held — your linked accounts' support is all counted."];
     return Promise.all(held.map((l) => wordLine(fold!, l, new Map())));
   }
-  if (counted.length === 0) return ["No capital yet. Support given while the stream is live, from an account you've linked, counts here."];
   const cited = await Promise.all(
     [...new Set(counted.map((l) => l.cites).filter((n): n is number => n !== undefined))].map((n) => StandingLine.numbered(n)),
   );
   const byN = new Map(cited.filter((l): l is StandingLine => l !== null).map((l) => [l.n, l]));
-  return [...LEDGER_HEAD, ...(await Promise.all(counted.map((l) => wordLine(fold!, l, byN))))];
+  // Fund's lines under the terms' heading; another chamber's awards under their own (one standing).
+  const fund = counted.filter((l) => (l.stock ?? 'capital') === 'capital');
+  const awards = counted.filter((l) => (l.stock ?? 'capital') !== 'capital');
+  const out: string[] = fund.length === 0
+    ? ["No capital yet. Support given while the stream is live, from an account you've linked, counts here."]
+    : [...LEDGER_HEAD, ...(await Promise.all(fund.map((l) => wordLine(fold!, l, byN))))];
+  if (awards.length > 0) {
+    out.push('Merit awards — standing an office awarded you, and its corrections:');
+    out.push(...(await Promise.all(awards.map((l) => wordLine(fold!, l, byN)))));
+  }
+  return out;
 }
 
 // ─────────────────────────── the deed (D12) ───────────────────────────
@@ -715,7 +724,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
       ...(line.holder !== undefined ? { holder: line.holder } : {}),
       ...(line.display ? { display: line.display } : {}),
       cites: n,
-      era: line.era ?? 'beta',
+      ...(line.era !== undefined ? { era: line.era } : {}),
       units: -line.units,
       ...(line.terms ? { terms: line.terms } : {}),
       reference,
@@ -740,7 +749,8 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
         by: hands,
       });
     }
-    const who = await nameOfHolder(fold, line.holder, line.display);
+    // As the ledger lists the holder (the name they gave under) — never the character behind a platform handle.
+    const who = line.display || line.holder || 'someone';
     const service = SERVICE_WORDS[line.source?.service ?? ''] ?? line.source?.service ?? 'the platform';
     return {
       ok: true,
@@ -790,7 +800,8 @@ async function awardImpl(chamberWord: string, who: string, unitsWord: string, re
       reason: reason.trim(),
       by: hands,
     });
-    const name = (await CompactApi.publicFaceOf(playerId))?.name ?? body.getPresentation();
+    // The name the office typed — never the account's Compact character's, which would tie an alt to its account.
+    const name = body.getPresentation();
     return {
       ok: true,
       lines: [`Awarded: ${unitWords(centi)} of ${chamberWords(chamber)} standing to ${name} (${refOf(line.n)}) — ${line.reason}.`],
@@ -831,9 +842,9 @@ async function holdersNamed(who: string): Promise<{ holders: string[]; lines: St
 
 async function linesImpl(who: string): Promise<StandingAnswer> {
   const actor = actingStuff();
-  const kept: Stock[] = [];
-  for (const chamber of ['fund', 'make', 'play'] as const) if (await keeps(actor, chamber)) kept.push(STOCK_OF_CHAMBER[chamber]);
-  if (!actor || kept.length === 0) return refused('standing-lines-not-seat');
+  const keptStocks: Stock[] = [];
+  for (const chamber of ['fund', 'make', 'play'] as const) if (await keeps(actor, chamber)) keptStocks.push(STOCK_OF_CHAMBER[chamber]);
+  if (!actor || keptStocks.length === 0) return refused('standing-lines-not-seat');
   const fold = foldOrNull();
   if (!fold || !active()) return refused('standing-no-holder', { who });
   const named = await holdersNamed(who);
@@ -841,7 +852,7 @@ async function linesImpl(who: string): Promise<StandingAnswer> {
   const byN = new Map<number, StandingLine>();
   for (const l of [...(await StandingLine.ofHolders(named.holders)), ...named.lines]) byN.set(l.n, l);
   const lines = [...byN.values()]
-    .filter((l) => l.kind !== 'post' && l.kind !== 'withdraw' && kept.includes(l.stock ?? 'capital'))
+    .filter((l) => l.kind !== 'post' && l.kind !== 'withdraw' && keptStocks.includes(l.stock ?? 'capital'))
     .sort((a, b) => b.n - a.n);
   if (lines.length === 0) return { ok: true, lines: [`No standing lines under ${who}.`] };
   const cited = new Map(lines.map((l) => [l.n, l]));
@@ -907,17 +918,28 @@ function foldLine(fold: LedgerFold, line: StandingLine): void {
 async function recomputeImpl(): Promise<void> {
   const fold = foldOrNull();
   if (!fold) return;
-  if (!active()) {
+  // Inside the one writer (D13): no line lands between the read and the
+  // swap, and nothing reads a half-built fold — the new state is built
+  // aside, every await done, then swapped in at once.
+  return serially(async () => {
+    if (!active()) {
+      fold.clear();
+      fold.warmed = true;
+      return;
+    }
+    const lines = await StandingLine.all();
+    const scratch = new LedgerFold();
+    for (const line of lines) foldLine(scratch, line);
+    await readEraWeights(scratch, [...new Set(lines.map((l) => l.era).filter((e): e is string => !!e))]);
+    const answers = new Map<string, string | null>();
+    for (const holder of scratch.answers.keys()) answers.set(holder, await answerOf(holder));
+    // The swap: synchronous from here.
     fold.clear();
+    for (const line of lines) foldLine(fold, line);
+    for (const [era, weight] of scratch.eraWeight) fold.eraWeight.set(era, weight);
+    for (const [holder, answer] of answers) fold.answers.set(holder, answer);
     fold.warmed = true;
-    return;
-  }
-  const lines = await StandingLine.all();
-  fold.clear();
-  for (const line of lines) foldLine(fold, line);
-  await readEraWeights(fold, [...new Set(lines.map((l) => l.era).filter((e): e is string => !!e))]);
-  for (const holder of [...fold.answers.keys()]) fold.answers.set(holder, await answerOf(holder));
-  fold.warmed = true;
+  });
 }
 
 async function accountChangedImpl(userId: string): Promise<void> {
@@ -947,14 +969,6 @@ async function accountChangedImpl(userId: string): Promise<void> {
   if (subject) await grantDeed(fold, subject);
 }
 
-/**
- * StandingLogic — the logic behind {@link StandingApi}: the capital ledger,
- * the fold it becomes, and the Receiver-General's acts on it. Every public
- * method carries the `FromModule` gate; sub-logic lives in module-private
- * functions so there are no intra-singleton `this.x()` calls.
- *
- * @internal
- */
 /** A login: re-answer the account's holders (D4) — a first character is a Compact character no designation announced. */
 async function onLoginImpl(p: { playerId: string; userId: string }): Promise<void> {
   if (!p.userId) return;
@@ -966,6 +980,14 @@ async function onLoginImpl(p: { playerId: string; userId: string }): Promise<voi
   if (fold && subjectOfUser(user) === subject) await grantDeed(fold, subject);
 }
 
+/**
+ * StandingLogic — the logic behind {@link StandingApi}: the capital ledger,
+ * the fold it becomes, and the Receiver-General's acts on it. Every public
+ * method carries the `FromModule` gate; sub-logic lives in module-private
+ * functions so there are no intra-singleton `this.x()` calls.
+ *
+ * @internal
+ */
 @Unshadowable
 export class StandingLogic extends ApiLogic {
   /** See {@link StandingApi} — the login listener's answer (D4, D12), under the Api's root. */

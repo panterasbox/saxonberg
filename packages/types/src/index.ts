@@ -404,12 +404,11 @@ export interface PublicConductRule {
   retired?: true;
 }
 
-/** ⭐ The conduct code (`GET /api/conduct`, anonymous) — the canonical text. */
 /**
  * The beta capital terms as the web shows them (capital-faucet D16) —
  * `GET /api/front/terms`, anonymous: the posted terms, the draft (not in
  * effect) or withdrawn, the heading saying which; the same page as the
- * game's `capital terms`.
+ * game's `standing terms`.
  */
 export interface PublicCapitalTerms {
   state: "draft" | "posted" | "withdrawn";
@@ -418,6 +417,7 @@ export interface PublicCapitalTerms {
   pages: string[];
 }
 
+/** ⭐ The conduct code (`GET /api/conduct`, anonymous) — the canonical text. */
 export interface PublicConductCode {
   title: string;
   version: string;

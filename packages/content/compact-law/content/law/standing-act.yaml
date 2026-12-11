@@ -1,6 +1,6 @@
 # The Standing Act — how the law measures influence (Constitution II.1:
 # "each as the law measures it"). Received law written by the founder, in
-# force since the code implemented it (InfluenceApi, ConsumerLogic,
+# force since the code implemented it (StandingApi, ConsumerLogic,
 # LaborLogic, RenownLogic, ParticipationLogic, ConvictionLogic,
 # StandingController). A function is stated as mathematics, never as code.
 # Capital standing has no code yet: the Capital Standing Act waits for it.
@@ -97,7 +97,7 @@ articles:
           the account's vote.
         enforcement: wall
         state: "uncodified in part — no vote uses standing yet, and the Compact-character rule for votes is owed (votes-act/2.1)"
-        deliberation: [InfluenceApi.standingForHost]
+        deliberation: [StandingApi.standingForHost]
       - id: "2.2"
         text: >-
           A character the polity plays earns no standing of any kind.

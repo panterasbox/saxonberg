@@ -124,7 +124,7 @@ describe('the fold', () => {
   });
 
   it("an era's weight scales what it counts", async () => {
-    vi.spyOn(DocumentApi, 'read').mockResolvedValue({ data: { name: 'beta', weight: 0.5 } } as never);
+    vi.spyOn(DocumentApi, 'read').mockResolvedValue({ getData: () => ({ name: 'beta', weight: 0.5 }) } as never);
     await asSystem(() => standings.warm());
     expect(StandingApi.standingOf(WREN, 'capital').scalar).toBe(2.5);
   });

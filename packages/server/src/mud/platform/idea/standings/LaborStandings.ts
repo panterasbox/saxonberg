@@ -1,5 +1,5 @@
 /**
- * LaborStandings — the self-warming home of the producer standing aggregate — the make faucet, the third influence stock
+ * LaborStandings — the self-warming home of the labor standing aggregate — the make faucet, the third influence stock
  * (the MaturationProfileCatalogue shape; the boot()-retirement direction:
  * an operator-shaped warm does not belong on a consumer Api).
  *
@@ -12,7 +12,7 @@
  * re-assertion — so the install methods live there, their gates
  * widened to admit this singleton (P3's fallback arm).
  *
- * Eager via the platform pack's `boot:` manifest (role `producer`),
+ * Eager via the platform pack's `boot:` manifest (role `labor`),
  * NOT an AppBootstrap sequencer line.
  */
 

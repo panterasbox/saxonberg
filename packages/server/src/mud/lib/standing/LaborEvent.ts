@@ -1,5 +1,5 @@
 /**
- * LaborEvent — one row of the append-only producer signal log, one
+ * LaborEvent — one row of the append-only labor signal log, one
  * document per *attributed-engagement bucket* in the dedicated
  * `labor_events` collection.
  *
@@ -31,13 +31,13 @@ import { Collections } from '../persistence/Collections';
 import type { FieldMeta } from '../mixin';
 
 /**
- * Provenance of a producer signal. Open vocabulary; `engagement` (a
+ * Provenance of a labor signal. Open vocabulary; `engagement` (a
  * recognized player command inside attributed content) is the v1 kind.
  */
 export type ProducerEventKind = 'engagement';
 
 /**
- * The fields a caller supplies to append one producer signal — the
+ * The fields a caller supplies to append one labor signal — the
  * `StandingApi.append` call shape. `author` + `actor` are required; `weight`
  * defaults to 1, `kind` to `engagement`, `at` to the game-time witness,
  * `realAt` to the wall clock (the bucket is derived from `realAt` by the

@@ -33,7 +33,7 @@ import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { AccessApi } from '../../../api/access';
 
-const ProducerApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi'
+const LaborApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi'
 );
 
 /**
@@ -42,8 +42,8 @@ const ProducerApiCallers = SecurityPolicies.FromModule('/api/standing#StandingAp
  * schedule state stays HERE (hot-reload re-assertion), the manifest
  * home arms it at onCreate.
  */
-const ProducerBootCallers = SecurityPolicies.AnyOf(
-  ProducerApiCallers,
+const LaborBootCallers = SecurityPolicies.AnyOf(
+  LaborApiCallers,
   SecurityPolicies.FromTemplate('/platform/idea/standings/LaborStandings'),
 );
 
@@ -54,7 +54,7 @@ const ProducerBootCallers = SecurityPolicies.AnyOf(
  * (production standing measures *current* draw — the participation
  * divergence, not renown's game-time decay).
  */
-const PRODUCER_RECOMPUTE_MS = 60_000;
+const LABOR_RECOMPUTE_MS = 60_000;
 
 /**
  * ⭐ The authors whose ledger rows changed since the last pass
@@ -104,7 +104,7 @@ function decayHalfLifeS(): number {
   return settingNumber(AppSettingKeys.laborDecayHalfLife, 1_209_600);
 }
 
-/** What scoring reads from settings — the producer figure is one decay of weights. */
+/** What scoring reads from settings — the labor figure is one decay of weights. */
 function fingerprint(): string {
   return String(decayHalfLifeS());
 }
@@ -169,7 +169,7 @@ async function appendImpl(
 }
 
 /**
- * Map a captured dispatch into producer credit and append it. Resolves the
+ * Map a captured dispatch into labor credit and append it. Resolves the
  * credit shares for the engaged location (`CreditRouting.resolve` — covering
  * zone author, released-content gated), then for each share credits the
  * author UNLESS it is the engaging player (`author !== actor` — the **A≠P**
@@ -281,7 +281,7 @@ async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
  * pass at this instant would store, to rounding. Neutral 0 for a missing
  * author; a point with no instant reads flat.
  */
-function producerOfImpl(authorId: string): number {
+function laborOfImpl(authorId: string): number {
   const p = LaborStanding.cached().get(LaborStanding.key(authorId, PRODUCER_WIDE));
   if (!p) return 0;
   if (p.at === undefined) return p.value;
@@ -289,13 +289,13 @@ function producerOfImpl(authorId: string): number {
 }
 
 /**
- * The producer-stock projection: the decayed attributed-engagement scalar,
+ * The labor-stock projection: the decayed attributed-engagement scalar,
  * banded, tagged `'labor'`. No second input — engagement-only (decision:
  * production is measured by draw, not multiplied by quality). Pure
  * derive-on-read off the warmed cache.
  */
 function standingOfImpl(authorId: string): InfluenceStanding {
-  const scalar = producerOfImpl(authorId);
+  const scalar = laborOfImpl(authorId);
   return new InfluenceStanding(
     authorId,
     'labor',
@@ -325,7 +325,7 @@ function standingOfImpl(authorId: string): InfluenceStanding {
  *
  * ⚠ Banded with {@link bandThresholds}, the CONFIGURED cutoffs — never
  * `Band.fromScalar(total)` with no argument, which silently uses
- * `DEFAULT_BAND_THRESHOLDS` while every real producer band uses the
+ * `DEFAULT_BAND_THRESHOLDS` while every real labor band uses the
  * AppSettings ones. That mismatch is one of the three defects recorded
  * against the previous attempt at this roll-up.
  */
@@ -334,7 +334,7 @@ function standingForAccountImpl(
   members: readonly string[]
 ): InfluenceStanding {
   let total = 0;
-  for (const m of members) total += producerOfImpl(m);
+  for (const m of members) total += laborOfImpl(m);
   return new InfluenceStanding(
     subject,
     'labor',
@@ -347,16 +347,16 @@ function standingForAccountImpl(
  * LaborLogic — the hot-reloadable logic singleton behind
  * {@link StandingApi}.
  *
- * Lives at `/platform/idea/api/producer` (a stateless `Stuff` singleton, no backing
+ * Lives at `/platform/idea/api/labor` (a stateless `Stuff` singleton, no backing
  * `Template`); `StandingApi`'s public statics forward here via
- * `StuffApi.singletonSync`. Owns the producer faucet (the append-only
- * attributed-engagement log + the rebuildable standing) AND the producer
+ * `StuffApi.singletonSync`. Owns the labor faucet (the append-only
+ * attributed-engagement log + the rebuildable standing) AND the labor
  * projection (engagement-only — no renown read).
  *
  * The live-engagement tap (`appendFromEngagement` on `CommandDispatchedEvent`)
- * reuses the consumer's recognized-dispatch signal, routing producer credit
+ * reuses the consumer's recognized-dispatch signal, routing labor credit
  * from its location/actor templatePaths via `CreditRouting`. Its receive side
- * is locked to the shared consumer+producer `restrictSubscribe` allowlist
+ * is locked to the shared consumer+labor `restrictSubscribe` allowlist
  * (both taps assert the same pair so an HMR re-assert never evicts the other).
  *
  * Internal sub-logic lives in module-private free functions, so there are no
@@ -382,15 +382,15 @@ export class LaborLogic extends ApiLogic {
   private engagementSub: Subscription<CommandDispatchedPayload> | null = null;
 
   /**
-   * Install the command-dispatch → producer tap (idempotent). Reuses the
+   * Install the command-dispatch → labor tap (idempotent). Reuses the
    * consumer's `CommandDispatchedEvent` signal — the same recognized,
-   * interactive dispatch — and routes producer credit from its
-   * location/actor templatePaths. Asserts the FULL consumer+producer
+   * interactive dispatch — and routes labor credit from its
+   * location/actor templatePaths. Asserts the FULL consumer+labor
    * allowlist (both taps assert the same pair so an HMR re-assert never
    * evicts the other — see `ConsumerLogic.installDispatchTap`). Called at
    * the manifest warm (`LaborStandings.warm`).
    */
-  @CallSecurity(ProducerBootCallers)
+  @CallSecurity(LaborBootCallers)
   public installEngagementTap(): void {
     if (this.engagementSub) return;
     EventApi.restrictSubscribe(
@@ -420,7 +420,7 @@ export class LaborLogic extends ApiLogic {
   }
 
   /** See {@link StandingApi.append}. */
-  @CallSecurity(ProducerApiCallers)
+  @CallSecurity(LaborApiCallers)
   public async append(fields: LaborEventFields): Promise<void> {
     return appendImpl(fields, this.creditedBucket);
   }
@@ -430,10 +430,10 @@ export class LaborLogic extends ApiLogic {
    * re-scores all standings off the log. Cancellable via the retained
    * `ScheduleHandle`.
    */
-  @CallSecurity(ProducerBootCallers)
+  @CallSecurity(LaborBootCallers)
   public installRecomputeSchedule(): void {
     if (this.recomputeHandle) return;
-    this.recomputeHandle = ScheduleApi.recurring(PRODUCER_RECOMPUTE_MS, () => {
+    this.recomputeHandle = ScheduleApi.recurring(LABOR_RECOMPUTE_MS, () => {
       // ⚠ One pass at a time. The scheduler does not wait on a promise, and
       // a pass is a round-trip per subject: on a slow link one ran past the
       // interval, the next started beside it, and the passes stacked until
@@ -450,19 +450,19 @@ export class LaborLogic extends ApiLogic {
   }
 
   /** See {@link StandingApi.recompute}. */
-  @CallSecurity(ProducerApiCallers)
+  @CallSecurity(LaborApiCallers)
   public async recompute(opts?: { full?: boolean }): Promise<void> {
     return recomputeImpl(opts);
   }
 
   /** See {@link StandingApi.laborOf}. */
-  @CallSecurity(ProducerApiCallers)
+  @CallSecurity(LaborApiCallers)
   public laborOf(authorId: string): number {
-    return producerOfImpl(authorId);
+    return laborOfImpl(authorId);
   }
 
   /** See {@link StandingApi.standingForAccount}. */
-  @CallSecurity(ProducerApiCallers)
+  @CallSecurity(LaborApiCallers)
   public standingForAccount(
     subject: string,
     members: readonly string[]
@@ -474,7 +474,7 @@ export class LaborLogic extends ApiLogic {
   }
 
   /** See {@link StandingApi.standingOf}. */
-  @CallSecurity(ProducerApiCallers)
+  @CallSecurity(LaborApiCallers)
   public standingOf(authorId: string): InfluenceStanding {
     // A person's standing is shown by their `privacy.standing` (D8).
     AccessApi.requireShown(authorId, 'standing');
@@ -482,7 +482,7 @@ export class LaborLogic extends ApiLogic {
   }
 
   /** See {@link StandingApi.eventsFor}. */
-  @CallSecurity(ProducerApiCallers)
+  @CallSecurity(LaborApiCallers)
   public async eventsFor(authorId: string): Promise<LaborEvent[]> {
     if (!active()) return [];
     // An author's log is theirs (privacy-holes D6); `score` reads the digest.

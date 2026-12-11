@@ -13,8 +13,8 @@ authorship input lives in [provenance.md](./provenance.md).
 The make stock is called **labor** in prose (2026-10-31) and in code since the
 capital faucet's review (2026-12-11): the stock `'labor'`, `LaborLogic`,
 `LaborEvent`/`LaborStanding`, `labor_events`, the `labor.*` settings. ⭐ One
-standing (the same review): `StandingApi` is **`StandingApi`**, and
-`StandingApi`, `StandingApi` and `CapitalApi` are folded into it — see
+standing (the same review): `InfluenceApi` is **`StandingApi`**, and
+`ConsumerApi`, `ProducerApi` and `CapitalApi` are folded into it — see
 [standing-ledger.md](./standing-ledger.md).
 
 This build ships the labor faucet (measured standing only — it feeds no
@@ -53,11 +53,11 @@ chamber-weighting; only the `stock` tag and the faucet that produced
   magnitude (reserved for the ballot); `band` is the player-facing tier.
 - **`Band`** — a stock-agnostic qualitative tier (register D6: standing is
   shown as a band, never a grindable number). Cutoffs from AppSettings.
-- **`StandingApi`** (`api/influence.ts`) — the thin cross-stock dispatcher,
-  no faucet, no logic singleton. `standingOf(subject, stock)` delegates
-  `'consumer'` → `StandingApi`, `'labor'` → `StandingApi`; `'capital'`
-  stays a reserved value returning a defined zero standing (the Twitch
-  intake build), never a throw. `bandOf` reads the delegated band.
+- **`StandingApi`** (`api/standing.ts`) — standing for every chamber.
+  `standingOf(subject, stock)` reads `'consumer'` from `ConsumerLogic`,
+  `'labor'` from `LaborLogic` plus the standing ledger's merit awards, and
+  `'capital'` from the standing ledger ([standing-ledger.md](./standing-ledger.md)).
+  `bandOf` reads the band.
 
 The symmetry lives at the standing/band layer; the **asymmetry stays at the
 source** — capital is `concave($)`, not `engagement × quality`, so no shared
@@ -224,10 +224,10 @@ CommandDispatchedEvent ─► CreditRouting.resolve ─► labor_events ─► p
   identical standings. Its pass re-scores only the authors whose rows
   changed and its decay is applied at read — participation's shape
   (participation.md § The pass scores who changed).
-- **`StandingApi`** (`api/producer.ts`) → **`LaborLogic`**
-  (`platform/idea/api/LaborLogic.ts`, `/platform/idea/api/producer`): `boot` / `append` /
-  `recompute` / `producerOf(authorId)` / `standingOf(authorId)` /
-  `eventsFor`. Gated `FromModule('/api/producer#StandingApi')`.
+- **`StandingApi`** (`api/standing.ts`) → **`LaborLogic`**
+  (`platform/idea/api/LaborLogic.ts`, `/platform/idea/api/labor`): `append('labor', …)` /
+  `recompute('labor')` / `laborOf(authorId)` / `standingOf(authorId, 'labor')` /
+  `eventsFor('labor', …)`. Gated `FromModule('/api/standing#StandingApi')`.
 - **Formula is engagement-only** — the decayed, weighted attributed-bucket
   scalar, **no `× regard`** (an author earns from *draw*, not from being
   liked), so `LaborLogic` reads no `RenownApi`. **Real-time** decay (the
@@ -411,7 +411,7 @@ default): `ConsumerLogic.standingOf` and `LaborLogic.standingOf` ask
 standing reads `renownOf` inside, so a stranger asking for a public
 standing whose renown is private is refused `renown-kept-private`.
 `standingForAccount` is the account's characters' and the system's only.
-The raw logs (`StandingApi`/`StandingApi`/`RenownApi.eventsFor`) and
+The raw logs (`StandingApi.eventsFor('consumer'|'labor', …)`/`RenownApi.eventsFor`) and
 `ConvictionApi.positionsOf` (stakes) are fixed to the subject or the
 system (`standing-not-yours`); the tally and the quorum read each holder's
 weight as the world (`ConvictionLogic.weightOf`, `AccessApi.asWorld`), as

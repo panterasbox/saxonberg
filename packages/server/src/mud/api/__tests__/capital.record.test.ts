@@ -349,7 +349,7 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
     expect(answer).toEqual({
       ok: true,
       lines: [
-        "Reversed: −2.49 units from Wren's line #0002 of 2026-01-02 (Twitch reference TW-REF-88231).",
+        "Reversed: −2.49 units from wren_tv's line #0002 of 2026-01-02 (Twitch reference TW-REF-88231).",
         'Both lines stay on the ledger.',
       ],
     });
@@ -421,7 +421,9 @@ describe('a merit award (ruling 16)', () => {
 
   it('the Prime Minister awards Make standing: a line held by the character, added to Make', async () => {
     const answer = await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
-    expect(answer).toEqual({ ok: true, lines: ['Awarded: 5.00 units of Make standing to Wren (#0002) — built the harbor survey.'] });
+    // ⭐ Named as the office typed it — never the account's Compact character (an alt stays unlinked).
+    expect(answer.ok && answer.lines[0]).toBe(`Awarded: 5.00 units of Make standing to ${wren.getPresentation()} (#0002) — built the harbor survey.`);
+    expect(answer.ok && answer.lines[0]).not.toContain('Wren (');
     expect(saved[0]).toMatchObject({ stock: 'labor', kind: 'award', holder: '/platform/agent/Avatar/wren', units: 500 });
     // Make reads the award beside the engagement tap's figure (here none); Fund is untouched.
     expect(StandingApi.standingOf('/platform/agent/Avatar/wren', 'labor').scalar).toBe(5);
