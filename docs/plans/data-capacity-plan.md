@@ -461,6 +461,14 @@ before any crowd run and say when it ends.
   If neither can be read from here, record *unconfirmed* and leave it as step 0 of the move's runbook.
 - *Commit:* `docs(deployment): the box's and the cluster's regions`.
 
+> ⛔ **W0 DONE, 2026-12-10, and the build STOPPED here, as W0 says** (`2c757d96bc`). The box (`saxonberg-dev`,
+> read with `aws lightsail get-instances`) is in **us-west-2a**. The Atlas M0 cluster, which the live box uses too
+> (SSM's host equals this worktree's), is **also in us-west-2** (shard host `mtm-aws-uswest2-1-m0-21-…`, an EC2
+> address in us-west-2). So the requirements' premise is false: the ~100 ms a round trip was measured by drives
+> **on the dev machine** (a bare TCP connect from there takes ~43 ms), not from the box. The box's own round trip
+> to the cluster has never been measured. N1–N3 were not corrected when the owner started `/build`; they stand as
+> planned. W1–W6 wait on the owner's answer to the return to requirements.
+
 **W1 — The crowd walks the venues.** (D2)
 - First, by hand over the wire as a fresh character: reach the bar and the market from the arrival point; type
   `menu`, `order`, `buy`, `shelf consign` and `say` there. Write the ways. If a fresh arrival cannot reach the
