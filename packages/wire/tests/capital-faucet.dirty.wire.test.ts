@@ -423,7 +423,13 @@ suite('capital faucet — the blocking drive', () => {
     // Every account is gone; the fan signs in again, links again, and finds it all.
     founder = await Session.open('founder', { startLocation: PLAZA });
     fan = await Session.embody(fanHandle, { name: `Wren${RUN.slice(-3).replace(/\d/g, (d) => 'klmnopqrst'[Number(d)]!)}v` }, { linked: { twitch: fanLogin } });
-    await until('the ledger, attached again', async () => (await said(fan, 'standing --ledger')) === ledgerBefore, 30_000);
+    // Fund's lines are held by the Twitch identity, so they attach to the new
+    // character; a merit award was held by the wiped character, and goes with
+    // it (as Make's own events do — the nightly reset wipes them).
+    const fundPart = (ledger: string) => ledger.split('Merit awards')[0]!.trim();
+    await until('the ledger, attached again', async () => fundPart(await said(fan, 'standing --ledger')) === fundPart(ledgerBefore), 30_000);
+    expect(ledgerBefore).toContain('Merit awards');
+    expect(await said(fan, 'standing --ledger')).not.toContain('Merit awards');
     expect(await said(fan, 'standing --held')).toBe(heldBefore);
     expect(await fundUnits(fan)).toBe(unitsBefore);
     await until('the deed, again', async () => (await said(fan, 'chronicle')).includes("Became a founding supporter of Pantera's Box"));
