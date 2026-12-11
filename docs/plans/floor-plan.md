@@ -1205,6 +1205,19 @@ bill vetoed · a Speaker seated by election (the office-changed line; the existi
 **Help text** — the `bill`, `chamber` and `election` views' descriptions and help; the changed help of `subject`,
 `forum`, `chat`; `office.yaml`'s line naming the three Speakers.
 
+## Time to merge (updated 2026-12-10 19:30)
+
+| remaining step | depends on | est. | basis |
+|---|---|---|---|
+| W0 · W1 | — | 1h · 1h30 | no measured basis yet (wave agents, sequential) |
+| W2 + W3 (pushed together) | W1 | 3h | the largest wave; four wire files rewritten |
+| W4 · W5 · W6 | W3 | 1h30 · 2h · 2h | no basis |
+| W7 (Govern screen) | W6 | 1h30 | no basis |
+| W8 drive files, the whole lint family, MR | W7 | 1h30 | the lint family ~10 min |
+| drive + walk (alongside review) | MR | 1h | the table in /build |
+| /finalize full suite | review | 15–45 min | the suite runner |
+→ ≈ 14h of agent time to the MR's code-complete · risks: W2's census (seventeen consumers) and the client rail.
+
 ## Drive record
 
 *(appended at build time)*
