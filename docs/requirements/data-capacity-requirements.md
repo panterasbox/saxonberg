@@ -114,7 +114,7 @@ lane. The move is run by the Prime Minister (`restore`, with both shares) and lo
 
 ```
 $ tools/bench --venues lounge,bar,market --players 30 --minutes 60
-bench 2026-12-10 03:10 · live box · Atlas M0 (us-…) · 30 players · 60 min · go-live content
+bench 2026-12-10 03:10 · live box · Atlas M0 (us-west-2?) · 30 players · 60 min · go-live content
   commands        10,840   (3.0 a player-minute)
   db operations   65,900   6.1 a command · 0.61 a player-second
   growth          1.9 MB   65 KB a player-hour   (documents 41 · transcripts 12 · holder_snapshots 9 · other 3)
@@ -143,7 +143,7 @@ top movers: find transcripts +4,100 · save documents +900
 The move, as the runbook reads to the Prime Minister:
 
 ```
-$ archive restore "move to us-… (data-capacity)" --shares <pm> <archivist> --into <new cluster>
+$ archive restore "move to us-west-2 (data-capacity)" --shares <pm> <archivist> --into <new cluster>
   copy 2026-12-11 04:00 · 412 collections · 1.2 GB · digest ✓
   restored 412 collections · 3,904,118 rows · digests match ✓
   logged: restore · drill (the move)
@@ -193,6 +193,7 @@ Lens 1: what a world costs is derivable from what its people do.
   its rows go with the wipe.
 - ⚖ **The budget is enforced and loud** (owner, 2026-12-09): weekly, a 20 % limit, a soak issue, never a merge block.
 - ⚖ **Atlas, portable, in the box's region; the tier follows the bench** (owner, 2026-12-05, § 5a).
+- **The region:** the owner believes both the box and the usual AWS home are **us-west-2** (2026-12-09, *"I might be wrong"*). The plan's grounding confirms the box's and the current Atlas cluster's regions from the box and from Atlas before anything moves; if the box is elsewhere, the new cluster goes where the box is.
 - **The drill's cadence:** monthly by the Archivist, plus after every re-key. This is the build's proposal and is
   open to the owner at review. *Lens 7: a duty the office can be judged on needs a date.*
 
