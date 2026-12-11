@@ -47,6 +47,7 @@
  * realm's clock. The harness does, from outside the fiction, here.
  */
 
+import { timingSafeEqual } from 'crypto';
 import type { Express, Request, Response } from 'express';
 import type { Application } from '../../backend/Application';
 import { TestHooks, type TestLinkedAccounts, type TestCast } from '../../backend/TestHooks';
@@ -98,8 +99,11 @@ export class TestAuthRoutes {
    * ⚠ Whether this boot may run test mode, and on what terms (D9). Outside
    * production: null — every test route mounts as ever. In production: the
    * bench window when `TEST_AUTH_TOKEN` is 32+ characters and
-   * `BENCH_LOGIN_UNTIL` is a time after `now` and no more than three hours
-   * ahead; otherwise it THROWS, naming what is missing.
+   * `BENCH_LOGIN_UNTIL` is a time no more than three hours ahead; otherwise it
+   * THROWS, naming what is missing. ⚠ A closing time already PAST is not a
+   * refusal: it is a window that has closed, and a restart after the hour
+   * (a crash, a reboot, a forgotten close) must still boot the live world —
+   * `setupSignInOnly` then mounts nothing (finalize audit, 2026-12-10).
    */
   public static benchWindow(env: NodeJS.ProcessEnv, now: number): BenchWindow | null {
     if (env.NODE_ENV !== 'production') return null;
@@ -113,7 +117,6 @@ export class TestAuthRoutes {
     const until = Date.parse(raw);
     if (!raw) missing.push('BENCH_LOGIN_UNTIL is not set');
     else if (Number.isNaN(until)) missing.push(`BENCH_LOGIN_UNTIL is not a time: ${raw}`);
-    else if (until <= now) missing.push(`BENCH_LOGIN_UNTIL is not in the future: ${raw}`);
     else if (until - now > BENCH_MAX_AHEAD_MS) {
       missing.push(`BENCH_LOGIN_UNTIL is more than three hours ahead: ${raw}`);
     }
@@ -136,6 +139,13 @@ export class TestAuthRoutes {
    */
   public static setupSignInOnly(app: Express, application: Application, window: BenchWindow): void {
     const closes = new Date(window.until).toISOString();
+    if (Date.now() >= window.until) {
+      console.warn(
+        `Server: ⚠⚠ BENCH SIGN-IN CLOSED — its time (${new Date(window.until).toISOString()}) passed before this boot; ` +
+          'nothing is mounted. Remove AUTH_MODE, TEST_AUTH_TOKEN and BENCH_LOGIN_UNTIL from the env file.'
+      );
+      return;
+    }
     console.warn(
       `Server: ⚠⚠ BENCH SIGN-IN OPEN — /auth/test-login alone, token required, ordinary players only, until ${closes}`
     );
@@ -150,7 +160,9 @@ export class TestAuthRoutes {
         res.status(404).json({ error: 'not found' });
         return;
       }
-      if (req.get('x-test-auth') !== window.token) {
+      const sent = Buffer.from(req.get('x-test-auth') ?? '');
+      const want = Buffer.from(window.token);
+      if (sent.length !== want.length || !timingSafeEqual(sent, want)) {
         res.status(401).json({ error: 'the bench sign-in needs its token' });
         return;
       }

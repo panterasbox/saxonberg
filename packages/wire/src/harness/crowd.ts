@@ -1066,10 +1066,14 @@ export function budgetVerdict(now: BenchRecord, budget: BenchRecord, tiers: Tier
   const a = benchWalls(budget, tiers);
   const b = benchWalls(now, tiers);
   const pct = (x: number, y: number): number => (y / x - 1) * 100;
-  const kbBefore = a.g === null ? null : a.g / 1024;
+  // ⚠ A budget with no round trips cannot be compared with (P3: say so, never
+  // pass a NaN). Growth that is zero or negative (the store compacted under the
+  // run) is not a baseline either: that ratio is reported as not compared.
+  if (!(a.r > 0)) throw new BenchVenueError(`bench: the budget's record has no round trips to compare with (${budget.at})`);
+  const kbBefore = a.g !== null && a.g > 0 ? a.g / 1024 : null;
   const kbNow = b.g === null ? null : b.g / 1024;
   const opsPct = pct(a.r, b.r);
-  const kbPct = kbBefore && kbNow !== null ? pct(kbBefore, kbNow) : null;
+  const kbPct = kbBefore !== null && kbNow !== null ? pct(kbBefore, kbNow) : null;
   const perCommand = (rec: BenchRecord, k: string): number => (rec.byOp[k] ?? 0) / Math.max(1, rec.commands);
   const keys = new Set([...Object.keys(now.byOp), ...Object.keys(budget.byOp)]);
   const movers = [...keys]
@@ -1097,7 +1101,7 @@ export function formatBudget(v: BudgetVerdict): string {
   const lines = [
     `budget  ops a player-second ${v.opsBefore.toFixed(2)} → ${v.opsNow.toFixed(2)} (${signed(v.opsPct)}) ${mark(v.opsPct)}`,
     v.kbPct === null
-      ? '        KB a player-hour    not read'
+      ? '        KB a player-hour    not compared (growth was not read, or the budget grew nothing)'
       : `        KB a player-hour    ${Math.round(v.kbBefore!)} → ${Math.round(v.kbNow!)} (${signed(v.kbPct)}) ${mark(v.kbPct)}`,
   ];
   if (v.over) lines.push(`top movers: ${v.movers.map(([k, n]) => `${k} +${fmt(n)}`).join(' · ') || 'none rose per command'}`);

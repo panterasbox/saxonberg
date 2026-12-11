@@ -77,18 +77,22 @@ describe('the boot check (benchWindow)', () => {
     );
   });
 
-  it('a closing time more than three hours ahead, in the past, or not a time throws', () => {
+  it('a closing time more than three hours ahead, or not a time, throws', () => {
     const ahead = new Date(NOW + 3 * HOUR + 60_000).toISOString();
     expect(() => TestAuthRoutes.benchWindow(prod({ BENCH_LOGIN_UNTIL: ahead }), NOW)).toThrow(
       /BENCH_LOGIN_UNTIL is more than three hours ahead/
     );
-    const past = new Date(NOW - 60_000).toISOString();
-    expect(() => TestAuthRoutes.benchWindow(prod({ BENCH_LOGIN_UNTIL: past }), NOW)).toThrow(
-      /BENCH_LOGIN_UNTIL is not in the future/
-    );
     expect(() => TestAuthRoutes.benchWindow(prod({ BENCH_LOGIN_UNTIL: 'soon' }), NOW)).toThrow(
       /BENCH_LOGIN_UNTIL is not a time/
     );
+  });
+
+  it('⚠ a closing time already past still boots (a restart after the hour must not take the live world down)', () => {
+    const past = NOW - 60_000;
+    expect(TestAuthRoutes.benchWindow(prod({ BENCH_LOGIN_UNTIL: new Date(past).toISOString() }), NOW)).toEqual({
+      token: TOKEN,
+      until: past,
+    });
   });
 
   it('a long token and a time within three hours open the bench', () => {
@@ -122,6 +126,15 @@ describe('the bench sign-in (setupSignInOnly)', () => {
     expect(clock.status).toBe(404);
     const stage = await agent.post('/auth/test-stage').set('x-test-auth', TOKEN).send({});
     expect(stage.status).toBe(404);
+  });
+
+  it('a window already closed at boot mounts nothing and says so', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const app = benchApp({ token: TOKEN, until: Date.now() - 60_000 });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('BENCH SIGN-IN CLOSED — its time'));
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('BENCH SIGN-IN OPEN'));
+    const login = await request(app).post('/auth/test-login').set('x-test-auth', TOKEN).send({ handle: 'bot-1' });
+    expect(login.status).toBe(404);
   });
 
   it('no token, or a wrong one, is 401', async () => {

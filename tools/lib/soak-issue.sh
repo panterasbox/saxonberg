@@ -20,7 +20,8 @@ file_issue() {
     else
       echo "soak: glab failed to comment on #$iid — the failure is in ${SOAK_DIR:-the lane log}." >&2
     fi
-  elif url=$(cd "$SOAK_WORKTREE" && $SOAK_GLAB issue create -y -l soak -t "$title" -d "$body" 2>&1 | grep -o 'https://[^ ]*' | tail -1); then
+  elif url=$(cd "$SOAK_WORKTREE" && $SOAK_GLAB issue create -y -l soak -t "$title" -d "$body" 2>&1 | grep -o 'https://[^ ]*' | tail -1) &&
+       [ -n "$url" ]; then
     echo "soak: filed $url"
   else
     echo "soak: glab failed to file '$title' — the failure is in ${SOAK_DIR:-the lane log}." >&2

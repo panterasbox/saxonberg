@@ -496,15 +496,17 @@ bench_pass() {
   out="$SOAK_DIR/bench-$(date +%Y%m%d).out"
   echo "soak: the weekly bench runs (tools/bench --budget, ${SOAK_BENCH_LIMIT_PCT} % limit)."
   run_yielding "$head" bench "cd '$SOAK_WORKTREE' && $SOAK_RESET_CMD && $SOAK_BENCH_CMD" "$out" || return 0
+  # Any ending but a yield is this week's run: stamp it, so a failing bench
+  # waits a week rather than re-running at every idle poll.
+  touch "$stamp"
   case "$RC" in
     0|3)
-      touch "$stamp"
       log_line "$head" bench "$( [ "$RC" = 0 ] && echo pass || echo over-budget)"
       echo "soak: the weekly bench ended (rc=$RC)." ;;
     *)
       log_line "$head" bench fail "rc=$RC"
-      file_issue "soak: the weekly bench left no result" "weekly bench left no result" \
-        "$(no_result_body "$head" '(the weekly bench)' 'tools/bench --budget' "$out")" ;;
+      file_issue "soak: the weekly bench failed at $(echo "$head" | cut -c1-9)" "weekly bench failed" \
+        "$(bench_fail_body "$head" "$RC" "$out")" ;;
   esac
 }
 
@@ -563,6 +565,18 @@ fail_body() {
   jq -r --arg f "$f" '[.files[] | select(.file == $f)][0].tests[]? | "| \(.name) | \(.state) | \(.durationMs) |"' "$RESULT"
   printf '\n### Server log (last 120 lines)\n```\n'
   tail -120 "$SERVER_LOG" 2>/dev/null
+  printf '```\n'
+}
+
+# The weekly bench ended without a verdict: a refused venue (exit 1), bad
+# arguments or an unreadable budget (2). A bench writes no result.json.
+bench_fail_body() {
+  c=$1; rc=$2; out=$3
+  printf '**The weekly bench** (`tools/bench --budget`) ended with exit %s at `%s`. ' "$rc" "$c"
+  printf 'Exit 1 is a venue the bench could not use (a refused way, or nobody did anything but look) or a failed read; '
+  printf '2 is bad arguments or an unreadable budget. It runs again in %s days.\n\n' "$SOAK_BENCH_DAYS"
+  printf '### The bench output (last 120 lines)\n```\n'
+  tail -120 "$out" 2>/dev/null
   printf '```\n'
 }
 
