@@ -1,7 +1,7 @@
 # The floor — requirements
 
 **Kind:** feature. **Leads from:** kernel (the Compact's legislature), with its rows in the platform pack. **First
-consumers:** the Capital House's members deliberating, and the first election — the Speaker of the Capital House.
+consumers:** the Capital House's members deliberating, and its first Speaker election.
 **Scope estimate:** about 9 waves · ~22 blocking-drive steps · platform pack (+ the law pack's Acts it cites) · the
 client's **Govern** screen · two shared mechanisms change: the vote substrate gains continuous, standing-weighted
 counting, and ⭐ **subjects move into the document tree at paths** (forums and chat ride them) — the plan censuses both.
@@ -16,7 +16,7 @@ everything for when we're ready … I want deliberative body … I would probabl
 … we have to build trust first. that's also hopefully what them selecting a speaker will help do."* So the whole
 machinery is built to the law as written — a house without a quorum passes nothing — and the go-live value is the
 **deliberation** (the capital holders working out, among other things, how labor and consumer standing should be
-captured) and **the first election**.
+captured) and **the house electing its Speaker**.
 
 Seeded by [separation-of-powers-slate](../slates/society/separation-of-powers-slate.md) §§ 4, 7a, 7b, 7q (with the
 2026-12-10 ruling), [go-live-slate](../slates/platform/go-live-slate.md) § 14 and its build list's *The floor* row,
@@ -47,9 +47,9 @@ on the law pack (MR !789, unmerged).
 **Therefore what is genuinely new here is:** the bill and its lifecycle (draft → file → second → floor → passed →
 signed / enacted by silence / vetoed → overridden → enacted, or lapsed), the house rolls and quorums, the per-house
 count certifying itself (the Speaker certifying early or holding it with a public reason), the veto
-window with the founder rule, the Capital House's room in the Speaker's namespace, the first election end to end
-(trigger, nominations, the founder's declaration, a capital-weighted ranked-choice vote, the count, certification,
-seating), and the owner's "what to watch" read.
+window with the PM rule, the Capital House's room in the Speaker's namespace, and a house electing its own Speaker end
+to end (nominations open while the seat is vacant, the house's vote to close them, a weighted ranked-choice vote, the
+count certifying itself, the Clerk of the Courts' attestation, seating).
 
 The reuse ledger is in the slate (separation-of-powers-slate § *Reuse ledger for the plan* — to be written with this
 doc).
@@ -108,11 +108,11 @@ the subject; posts are its record.*
 
 - A member can draft, file, second and take a position on a bill, and see where every house stands on it.
 - Every count is re-derivable by any member (VI.1, VI.3); every certification is on the record, and none can be sat on.
-- The PM's veto and the override run as the law says, and the founder cannot veto a bill they took a position on.
+- The PM's veto and the override run as the law says, and the PM cannot veto a bill they took a position on.
 - The Capital House has a public room to deliberate in, governed by its Speaker's pen.
-- The Capital House elects its first Speaker: the trigger posted publicly by hand, nominations, the founder's
-  declaration, a capital-weighted vote, certification, seating.
-- The owner can read, any time, the numbers that say whether the polity is working (go-live § 14.4).
+- A house fills its own vacant Speaker seat, internally: nominations stay open while the seat is vacant, until the
+  house votes to close them; then it votes to elect; the count certifies itself and the Clerk of the Courts attests it
+  was honest. Nobody runs it — not the PM, not the Clerk (the owner, 2026-12-10, below).
 - Every discussion has a home in the one tree: namespaced by its root, kept by whoever holds its path, public unless
   they say otherwise, forkable by a child path.
 - The **Govern** screen shows the floor: the docket, a bill with its houses and its thread, the houses, the election.
@@ -125,7 +125,7 @@ the subject; posts are its record.*
   promises not to read sealed data).
 - **Coercion-resistant, verifiable voting (receipts)** → voting-slate § 2, before a high-stakes election.
 - **Rule B (one house's sealed rooms at a time)** → the owner's open question in § 7q; nothing here limits it.
-- **Committees, the budget committee, house bylaws beyond the interim election bylaws** → § 7d, § 7q item 7.
+- **Committees, the budget committee, house bylaws** → § 7d, § 7q item 7.
 - **The legislature's staff (LLM digests, duplicate checks)** → § 7c.
 - **Typed clauses and forms; the derived reports (fiscal arithmetic, affected counts, conflict checks); watches and
   alerts** → § 7a step 1, § 7b. Bills are prose; the generated diff against current law is in.
@@ -134,7 +134,11 @@ the subject; posts are its record.*
   officers, by its bylaws.
 - **Investiture, constructive no-confidence and amendments** (the big counts) → § 7e, constitution VIII.
 - **The floor's moderation deputies** → go-live build list, *Jurisdictions' moderation seats* (out of this round).
-- **The Labor and Consumer Speakers' elections** → the same mechanism, run when those houses have members (no code).
+- **The PM's election** (the only public election — the owner, 2026-12-10) → investiture, § 7e. The Labor and
+  Consumer Speakers' elections are **in**: the same mechanism opens for every vacant seat, and a house without a quorum
+  simply cannot close its nominations.
+- **The owner's "what to watch" read** (go-live § 14.4) — it served a hand-posted trigger, which is gone → go-live-slate
+  § 14.4.
 - **Capital minting** → the capital faucet (build 0b); the floor only reads it.
 - **Decay and the rolls for every kind of standing** → a general roll model, later (§ 7q item 3).
 - **A consumer-standing framework through beats and tropes** → go-live § 14.3, when consumer opens beyond the grant.
@@ -150,7 +154,7 @@ the subject; posts are its record.*
 
 **The kernel** owns the floor's mechanism — the bill lifecycle, the per-house count, certification, the election — as
 the Compact's own institution beside offices, the court and votes. **The platform pack** ships its rows: the reason
-rows, the Capital House's room, the interim election bylaws. **The law pack** (!789) holds the law it cites and the
+rows and the Capital House's room. **The law pack** (!789) holds the law it cites and the
 law a bill amends. A private copy of the game that runs a Compact wants all of it; one that does not simply never
 files a bill. A second legislature (a city council) is a later question (§ 7l committees), not code here.
 
@@ -163,7 +167,11 @@ it makes that version in force.
   **`chamber`**, as § 7q proposed.
 - **`poll`** stays the advisory poll; a bill is never a poll (voting-slate § 1: *"Tallies may be counted; they never
   rule"* for polls).
-- **The Speaker seats** (offices) gain a real filling path (the election's certification).
+- **The Speaker seats** (offices) gain a real filling path: their own house's election.
+- **The Clerk of the Courts** (constitution V.5: attests, decides nothing, its absence never stops an act) gains its
+  first act outside the court — attesting an election.
+- **The front page**'s *be part of the first Speaker vote* block retires (front-page-slate): the house's election is
+  its own business.
 - **The court** takes disputes of eligibility or procedure in an election (voting-slate § 2), through its shipped case
   process.
 - **The front page**: the Fund chamber row's "no source yet" and the *be part of the first Speaker vote* block
@@ -191,13 +199,12 @@ it makes that version in force.
 | `chamber <house>` | anyone | one house: its roll, quorum, Speaker, its room, its counts and any held counts |
 | `chamber certify <n>` | the house's Speaker | certifies the house's count now, ahead of the window (the leadership moment) |
 | `chamber hold <n> "<reason>"` · `chamber release <n>` | the house's Speaker | holds the count from certifying itself, with a public reason; releases it |
-| `election` | anyone | the Capital House's Speaker election: waiting (the posted trigger, and what to watch), nominations, the vote, the result |
-| `election trigger "<the trigger in words>"` | the founder (caretaker) | posts the condition, publicly |
-| `election open --nominations <span> --vote <span>` | the founder (caretaker) | opens nominations; the dates are fixed and public |
-| `election stand "<statement>"` · `election withdraw` | a Capital House member | stands, with a statement |
-| `election declare abstain` · `election declare vote` | the founder | between nominations and the vote, on the record |
-| `election vote <name> [<name> …]` | a Capital House member | a ranked ballot; changeable until the window closes |
-| `election certify` | the founder (caretaker) | certifies the count; the winner is seated |
+| `election` | anyone | every Speaker seat: vacant or held; for a vacant one, who stands (with statements), the motion to close nominations and its count, or the vote |
+| `election <house>` | anyone | one house's election: candidates and statements, the closing motion's count, the vote's window, the certified result with its ballots (no names) and the attestation |
+| `election stand <house> "<statement>"` · `election withdraw <house>` | a member of the house | stands, with a statement, while nominations are open |
+| `election close <house>` · `--oppose` · `--drop` | a member of the house | holds (or drops) a position on closing nominations — counted as the house counts a bill |
+| `election vote <house> <name> [<name> …]` | a member of the house | a ranked ballot; changeable until the vote closes |
+| `election attest <house>` | the Clerk of the Courts | attests that a certified election was honest; the seating never waits on it |
 
 Doctrine: one view, one word (`bill`, `chamber`, `election`); every act a subcommand of its noun; no new option imposes
 a choice.
@@ -206,7 +213,7 @@ a choice.
 
 All three are **innate to every citizen** (as `office`, `archive`, `court`). Whether an act is allowed is the law's
 answer in the model, worded by a refusal row: membership (standing in a house), authorship, the seat (Speaker,
-PM), caretaker status.
+PM, the Clerk of the Courts).
 
 ### The transcript
 
@@ -254,30 +261,37 @@ The Capital House — Speaker: vacant (counts certify themselves)
 (three days later, no Speaker)
 The Capital House's count on bill 12 certified itself: carried (support 64% · oppose 20% · quorum met).
 
-> bill veto 12 "not yet"     (the founder, who supported it)
+> bill veto 12 "not yet"     (the PM, who supported it)
 You took a position on bill 12, so you cannot veto it.
 
 > election
-The first election — Speaker of the Capital House.
-  Waiting. The founder's posted trigger: "When the Capital House has 25 members and steady weekly turnout."
-  What to watch: capital in per broadcast (last 4: 120 · 80 · 210 · 95) · linked members 31 ·
-    poll turnout 18% (last 30 days) · weekly returners 22 (last week)
+Speakers:
+  Capital House — vacant. Nominations open (since 1 Dec): Wren, Ash. Closing them: support 18% · not carried.
+  Labor House — vacant. Nominations open: nobody standing.
+  Consumer House — vacant. Nominations open: nobody standing.
 
-> election open --nominations 3d --vote 4d     (the founder)
-Nominations for Speaker of the Capital House are open until 13 Dec 20:00; the vote runs to 17 Dec 20:00.
-
-> election stand "I'll publish every count the day it's certified."
+> election stand capital "I'll publish every count the day it's certified."
 You stand for Speaker of the Capital House. Your statement is on the record.
 
-> election declare abstain     (the founder)
-The founder will not vote in this election. On the record.
+> election close capital
+You support closing nominations for Speaker of the Capital House. Your support grows the longer you hold it.
 
-> election vote Wren Ash
+> election vote capital Wren Ash      (before nominations close)
+Nominations are still open. The vote opens when the house closes them.
+
+(the motion carries; three days later it certifies itself)
+The Capital House closed nominations for its Speaker: Wren, Ash. The vote is open until 17 Dec 20:00.
+
+> election vote capital Wren Ash
 Your ballot: 1. Wren, 2. Ash. You can change it until 17 Dec 20:00. It is secret; the count will publish every ballot
 without names.
 
-> election certify      (the founder, after the close)
-Certified: Wren is Speaker of the Capital House (round 2: Wren 58% · Ash 42% of the weight cast). Wren is seated.
+(at the close)
+The Capital House elected Wren as its Speaker (round 2: Wren 58% · Ash 42% of the weight cast). Certified. Wren is
+seated.
+
+> election attest capital      (the Clerk of the Courts)
+You attest the Capital House's election of Wren. On the record.
 ```
 
 Refusals (rows): not a member of the house · not your draft · a second from another member · already on the floor ·
@@ -286,29 +300,28 @@ Speaker · nominations are closed · not standing · the vote is not open.
 
 ### What others see
 
-- The **livestream crawl** (the office-changed line, archive D37): *"Wren is Speaker of the Capital House."* when the
-  first Speaker is seated; a bill's certified carriage, enactment or veto as one crawl line each.
-- The **front page**: the Fund chamber row; *be part of the first Speaker vote* — waiting (the posted trigger, and
-  what to watch), open, closed.
-- **The Compact's press** (`/compact/press`): the election's opening and its certified result as releases.
+- The **livestream crawl**: a bill's certified carriage, enactment or veto as one crawl line each; a Speaker seated
+  carries only the office-changed line every seat change already carries (archive D37) — the election itself is the
+  house's business, with no release, no front-page block and no crawl line of its own.
+- The **front page**: the Fund chamber row.
 - **Notices**: the author when their bill is seconded, carried, enacted, vetoed or lapsed; a candidate when nominations
   close and when the count is certified.
 
 ### Names
 
 **bill**, **the floor**, **a second**, **support / oppose / drop**, **the Capital House / the Labor House / the
-Consumer House**, **chamber**, **the roll**, **quorum**, **carried / not carried / no quorum**, **certify**, **the
-caretaker** (the founder running the first election), **hold**, **signed / enacted by silence / vetoed / overridden / enacted / lapsed**, **the
-room**, **the first election**, **the trigger**, **stand**, **declare**, **ballot**, **seated**.
+Consumer House**, **chamber**, **the roll**, **quorum**, **carried / not carried / no quorum**, **certify**, **hold**, **signed / enacted by silence / vetoed / overridden / enacted / lapsed**, **the
+room**, **the election**, **nominations open / closed**, **stand**, **withdraw**, **close** (the motion), **ballot**,
+**seated**, **attest**.
 The **Producer House** is renamed the **Labor House** (the law's owed rename, decided), key `speaker-labor-house`.
 
 ### Defaults and settings
 
 Parameters the law will set (the Schedule's rows), set by the PM with `config` until the Rules of the Floor are law:
 the passage threshold and its basis, each house's quorum, the second's requirement, the PM's veto window, the
-certification window, a bill's lapse from the seeking-a-second list and from the floor. Defaults:
-⚠ open (below). The first election's method is **weighted ranked choice** (voting-slate § 2, the founder setting it
-as caretaker).
+certification window, a bill's lapse from the seeking-a-second list and from the floor. The placeholders are in
+*Questions the owner answered* 3. A Speaker election is **weighted ranked choice** (voting-slate § 2), weighted by the
+house's own standing.
 
 ### Costs and who may
 
@@ -317,7 +330,8 @@ as caretaker).
   votes; a position or a ballot weighs the member's standing in that house (zero weighs nothing). **A second needs
   some standing, of any kind.**
 - **The Speaker** may certify their house's count early or hold it with a public reason, and holds the pen over the
-  house's namespace; **the founder** runs the first election. A count with no Speaker certifies itself.
+  house's namespace. A count with no Speaker certifies itself. **Nobody runs an election**: a vacant seat's nominations
+are open, and the house closes them and elects; **the Clerk of the Courts** attests it.
 - **The PM** signs or vetoes; **cannot veto a bill they took a position on**.
 - Nothing costs money; filing is free (the second is the spam filter).
 
@@ -328,23 +342,27 @@ as caretaker).
 - When enough houses are certified, the bill goes to the PM; **silence enacts at the window's end**.
 - A vetoed bill stays on the floor; if all three houses then carry it, it is enacted (overridden).
 - Bills lapse: unseconded after a while; on the floor past their lifespan.
-- The election moves from nominations to the vote, and closes, **at its posted times**.
+- A Speaker seat falling vacant **opens its nominations**; the house's carried, certified motion to close them
+  **opens the vote** for its window; at the window's end the count **certifies itself** and the winner is seated. No
+  quorum in the vote, or a tie, **reopens nominations**.
 
 ### The law's notes
 
 - Votes Act **1.2** (*a vote on a bill has two answers*) and **2.1** (*only Compact characters*): built here.
 - Standing Act **2.1** (*no vote uses standing yet*) and **5.1** (*no vote uses conviction yet*): built here.
-- Offices Act **0.2** (*filling the Schedule's offices after ratification*): the election fills the Capital Speaker;
-  the rest is a non-goal. **S.2** (*the Speakers hold no pen yet*): the Capital Speaker gets the namespace here.
+- Offices Act **0.2** (*filling the Schedule's offices after ratification*): the houses' elections fill the three
+  Speakers; the rest is a non-goal.
+- Constitution **V.5** (the Clerk of the Courts attests and decides nothing): the Clerk attests an election. **S.2** (*the Speakers hold no pen yet*): the Capital Speaker gets the namespace here.
 - The **Producer → Labor House** rename: built here.
 - **The Rules of the Floor** (the procedure law) do not exist: this build's parameters are its first draft, set by
   `config` until it is enacted.
-- The legislature paper's *"pure arithmetic … no one need answer for it"* vs § 7q's Speaker certification: ⚠ open.
+- The legislature paper's *"pure arithmetic … no one need answer for it"* vs § 7q's Speaker certification: reconciled
+  (*Questions the owner answered* 4).
 
 ### The author's surface
 
-A bill is written as any document (the CMS, `write`); its text is prose. The interim election bylaws and the Capital
-House's room are rows in the platform pack.
+A bill is written as any document (the CMS, `write`); its text is prose. The Capital House's room is a row in the
+platform pack.
 
 ### Who carries it
 
@@ -354,7 +372,7 @@ players-only by arithmetic). NPCs never vote (memory: guilds — NPCs never vote
 ### The examples it ships
 
 The Capital House's room (public by default — the owner: *"it would be disappointing if they did all their
-deliberation in private"*), the interim election bylaws, and the reason rows. No example bill.
+deliberation in private"*) and the reason rows. No example bill.
 
 ### The screen
 
@@ -373,14 +391,14 @@ have a dedicated design session for it later once all the server machinery is fi
 │ Election      │  ├ Seeking a second ───────────────────┤  │ thread ↓   │
 │ Laws          │  │ 14 Capture labor standing … [second]│  │ (argument  │
 │ Rooms         │  ├ Awaiting the PM / recently ─────────┤  │  board)    │
-│               │  The first election: waiting · trigger…   │            │
+│               │  Speakers: Capital — nominations open (2) │            │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
 - **The rail is the tree**: the floor, the houses, the election, the laws (each law's subject), the rooms you may
   read — each a path.
-- **The stage**: the docket (default), a house (roll, quorum, Speaker, certifications), the election (phase,
-  statements, your ballot; while waiting, the trigger and what to watch), a law or a room (its board and chat).
+- **The stage**: the docket (default), a house (roll, quorum, Speaker, certifications), the elections (each
+  seat: who stands and their statements, the closing motion, your ballot, the result and its attestation), a law or a room (its board and chat).
 - **The panel**: the opened card — a bill's text, diff, houses, positions by name, certifications, your position's
   buttons, its argument thread. Every button sends a command, so the terminal and the screen are one interface.
 - **Phone**: the stage alone, the rail as a menu, a card full screen.
@@ -390,14 +408,17 @@ Elsewhere: the front page's Speaker-vote block and the Fund chamber row.
 ## Surface decisions
 
 - **A deliberative body at go-live** (the owner, 2026-12-10): built to the law, nothing passes before go-live, the
-  founder's hammer, trust first.
+  PM's hand on most votes, trust first.
 - **Where they deliberate**: each bill's public thread, and the house's room under the Speaker's pen, public by
   default; a seal's room list is on the record (rule A).
 - **Positions are public**; the secret-ballot list is empty until the law adds to it (§ 7b).
-- **The founder cannot veto a bill they took a position on** (§ 7q).
-- **The first election**: the trigger by hand, posted publicly (go-live § 14.4), nominations with statements, the
-  founder's declaration, a weighted ranked-choice secret ballot (no receipts), the founder certifying (§ 7q,
-  voting-slate § 2).
+- **The PM cannot veto a bill they took a position on** (§ 7q).
+- **A house elects its own Speaker** (the owner, 2026-12-10: *"the house's elections should be totally internal. only
+  the PM election needs to be public … I actually dont want the clerk having to do anything here. I think anytime the
+  position is vacant there should be open nominations until the body votes to close them and then votes to elect. the
+  clerk just needs to attest it was all honest which is why I'd prefer it be the courts than the executive doing it"*):
+  nominations with statements, the house's motion to close them, a weighted ranked-choice secret ballot (no receipts),
+  the count certifying itself, the Clerk of the Courts' attestation.
 
 ## Lens pass
 
@@ -405,13 +426,13 @@ Elsewhere: the front page's Speaker-vote block and the Fund chamber row.
 
 ## The drive
 
-On a fresh test world: **F** the founder (PM, caretaker), **W**, **A**, **B**, **C** — members with capital standing
+On a fresh test world: **P** the PM, **K** the Clerk of the Courts (seated by the test seam), **W**, **A**, **B**, **C** — members with capital standing
 staged (the faucet's staging tool), plus labor and consumer standing as they accrue.
 
 ### Blocking drive
 
-1. **instant · player.** Anyone's `bill` is empty; `chamber` shows three houses, no Speakers, quorums; `election` is
-   waiting with no trigger and the four watch numbers.
+1. **instant · player.** Anyone's `bill` is empty; `chamber` shows three houses, no Speakers, quorums; `election` shows
+   every Speaker seat vacant, nominations open, nobody standing.
 2. **instant · player.** W drafts a bill, writes its text, files it; it is seeking a second; W cannot second it; B
    seconds it; it is on the floor.
 3. **instant · player.** A, B, C support, W opposes; `bill <n>` shows the Capital House's live count, positions by
@@ -422,7 +443,7 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    houses at no quorum the bill is not passed.
 6. **staged.** The Consumer House (every member holding the consumer grant) reaches quorum and crosses; it certifies
    itself; the bill is passed and goes to the PM with its window.
-7. **instant · player.** F, who supported it, tries to veto: refused. A bill F never touched: F vetoes it with a
+7. **instant · player.** P, who supported it, tries to veto: refused. A bill P never touched: P vetoes it with a
    reason; it stays on the floor needing three houses.
 8. **staged.** Silence: a passed bill's window closes with no act → enacted by silence; the law document's new version
    is in force; the crawl carries the line.
@@ -431,14 +452,16 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 10. **staged.** Lapse: an unseconded bill lapses at its time; `bill` shows it under *recently*.
 11. **instant · player.** `bill amend`: a new version filed beside; positions on the old do not carry.
 12. **instant · player.** The Capital House's room: anyone reads it; it is public.
-13. **instant · player.** F posts the election's trigger; `election` shows it and the watch numbers.
-14. **instant · player.** F opens the election; W and A stand with statements; B cannot vote yet; nominations close
-    at their time (staged).
-15. **instant · player.** F declares abstain; the record shows it.
-16. **instant · player.** A, B, C vote ranked ballots; one changes their ballot; the window closes (staged).
-17. **instant · player.** F certifies: the ranked count is shown, W is seated as Speaker of the Capital House; the
-    crawl carries the line; `office` shows W; W now holds the pen over the house's namespace and certifies the
-    house's next count; anyone recounts from the published ballots.
+13. **instant · player.** W and A stand for the Capital Speaker with statements; `election capital` shows them; a
+    ballot is refused while nominations are open.
+14. **staged.** A, B and C support closing nominations, W opposes; conviction staged; the motion carries and certifies
+    itself at its window's end; the vote opens with its window; standing is now refused.
+15. **instant · player.** A, B, C vote ranked ballots; one changes their ballot.
+16. **staged.** The vote's window closes: the count certifies itself, W is seated; `office` shows W; the ballots are
+    published without names and the count recomputes from them; the office-changed crawl line is the only one.
+17. **instant · player.** K attests the election; `election capital` shows it attested. W now holds the pen over the
+    house's namespace and certifies the house's next count (step 9). A second run with nobody voting: no quorum,
+    nominations reopen.
 18. **restart.** Restart: bills, positions, counts, certifications, the election record and the seat read back.
 
 ### Soak drive
@@ -451,13 +474,13 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
 
 - A member can take a bill from draft to the floor, and anyone sees every house's count and the positions by name.
 - No house's count counts until certified; a certification is never sat on past its deadlines.
-- Two certified houses carry a bill to the PM; silence enacts; a veto leaves the bill needing all three; the founder
+- Two certified houses carry a bill to the PM; silence enacts; a veto leaves the bill needing all three; the PM
   cannot veto a bill they took a position on.
 - Nothing passes while two houses lack a quorum.
 - The Capital House has a public room under its Speaker's pen.
-- The first election runs from the posted trigger to a seated Speaker; the ballots are secret, published without names,
-  and the count is recomputable by anyone.
-- The owner can read the four watch numbers any time.
+- A vacant Speaker seat is filled by its own house — nominations open, the house closes them, the house elects — with
+  nobody running it; the ballots are secret, published without names, and the count is recomputable by anyone; the
+  Clerk of the Courts attests it, and the seating never waits on that.
 - After a restart, all of it holds.
 
 ## Questions the owner answered (2026-12-10)
@@ -484,7 +507,8 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    | on the floor | lapses after 60 days without passing |
    | the PM's window | 7 days; silence enacts |
    | certification | the count certifies itself 3 days after the crossing, unless its Speaker certified it earlier or holds it |
-   | the election | its windows set when the founder opens it |
+   | closing nominations | counted as a bill in that house (carry, quorum, certifies itself 3 days after the crossing) |
+   | the Speaker vote | open 7 days; needs the house's quorum; a tie or no quorum reopens nominations |
 
 4. ~~Certification vs arithmetic~~ — **decided** (the owner, 2026-12-10): *"certification should happen automatically but
    the speaker can intercept if they're so inclined. its more about the trust and leadership role that's their real
@@ -496,7 +520,7 @@ staged (the faucet's staging tool), plus labor and consumer standing as they acc
    no Speaker the count simply certifies itself: no caretaker certifies. This also reconciles the law branch's
    legislature paper (*"pure arithmetic … the code does it"*).
 
-5. ~~Verifiable voting~~ — **decided** (the owner: *"go with 3, verifiable voting later"*): the first election is a
+5. ~~Verifiable voting~~ — **decided** (the owner: *"go with 3, verifiable voting later"*): a Speaker election is a
    **secret ballot with no receipts** — the anonymous ballots and the count are published, so anyone can recount, but no
    voter can prove (or sell) how they voted. Coercion-resistant, end-to-end verifiable voting (voting-slate § 2) comes
    before elections where a single ballot decides something high-stakes → voting-slate § 2.
