@@ -21,7 +21,7 @@ captured) and **the house electing its Speaker**.
 Seeded by [separation-of-powers-slate](../slates/society/separation-of-powers-slate.md) §§ 4, 7a, 7b, 7q (with the
 2026-12-10 ruling), [go-live-slate](../slates/platform/go-live-slate.md) § 14 and its build list's *The floor* row,
 [voting-slate](../slates/society/voting-slate.md) §§ 1–2. Law: the constitution and the Votes, Standing and Offices Acts
-on the law pack (MR !789, unmerged).
+on the law pack (MR !789, merged).
 
 ## What already exists
 
@@ -174,7 +174,7 @@ it makes that version in force.
 - **The nightly wipe**: empties positions, accounts and seats while it runs (accepted, as the archive accepted it).
 - **Every forum and chat subject** moves to a path: Help, gossip, the law branch's Act subjects, any subject a player
   made — the `forum`, `chat` and `subject` verbs and the client's subject views all read through the new model.
-- **The Govern mode** has a name and no screen (it falls back to play); this build gives it one.
+- **The Govern mode** has a name and no screen (it falls back to explore); this build gives it one.
 
 ## The surface
 
@@ -241,7 +241,7 @@ You support bill 12. Your support grows the longer you hold it.
 > bill 12
 12  Consumer standing from tips — version 1, filed by Ash, seconded by Wren
   [text …] [diff against the Standing Act …]
-  Capital House: support 61% · oppose 22% · quorum met (9 members present of 6 needed) · not yet carried
+  Capital House: support 61% · oppose 22% · quorum met (2,520 of 3,000 has taken a position; 1,000 needed) · not yet carried
   Labor House: no quorum · Consumer House: no quorum
   Supporting: Ash (Capital 900 · Consumer 1), Wren (Capital 640 · Consumer 1), Bea (Capital 300 · Consumer 1)
   Opposing: Cal (Capital 660 · Consumer 1)
@@ -294,7 +294,7 @@ Speaker of the Capital House — Wren, seated 17 Dec 20:00. Unattested.
 You attest the Capital House's election of Wren. On the record.
 ```
 
-Refusals (rows): not a member of the house · not your draft · a second from another member · already on the floor ·
+Refusals (rows): not your draft · a second from another member · already on the floor ·
 not the PM · the window has closed · *you took a position on bill N, so you cannot veto it* · no quorum · not the house's
 Speaker · nominations are still open · nominations are closed · not a candidate · the vote is not open · not the Clerk of
 the Courts · nothing to attest.
