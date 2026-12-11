@@ -19,6 +19,7 @@ enactment:
 departs:
   - A blow is one energy figure on one channel; stress, strain and geometry are not modeled.
   - A construction's response to each channel is a table token, not worked out from its structure.
+  - "The figure called hardness is a strength in MPa: steel's is 600, its tensile strength, where its real indentation hardness is a few thousand MPa."
   - Hardness and toughness scale a response linearly against steel's figures, between a floor and a cap; no other mechanical property counts.
   - A covering's insulation against a pulse of heat is an exponential in its clo, not a transient conduction solution.
 articles:
@@ -46,13 +47,15 @@ articles:
         text: >-
           A material's scale on a channel is m = min(c, f + (1 − f) × r),
           where f is {response.material.scaleFloor} and c is
-          {response.material.scaleMax}. Against an edge r is its hardness
-          over {response.material.hardnessRef} MPa; against a blow (and a
+          {response.material.scaleMax}. Against an edge r is the figure its
+          row calls hardness, in MPa, over {response.material.hardnessRef}
+          MPa; against a blow (and a
           jarring shock) its toughness over {response.material.toughnessRef}
           MJ/m³; against a point the mean of the two. Each ratio is capped at
           c. Steel's figures are the reference, so steel scales by 1; a
-          harder or tougher material may scale above it, to c. No material
-          scales to 0.
+          harder or tougher material may scale above it, to at most
+          f + (1 − f) × c (1.2 at the present figures), so the outer cap c
+          never binds. No material scales below f.
         enforcement: wall
         deliberation: [MaterialLogic.materialScale]
       - id: "1.3"
@@ -153,6 +156,6 @@ articles:
     title: Schedule — the response figures
     provisions:
       - { id: S.1, text: "The construction tokens' base attenuation: deflect {response.attenuation.deflect}; absorb {response.attenuation.absorb}; resist {response.attenuation.resist}; moderate {response.attenuation.moderate}; poor {response.attenuation.poor}; transmit {response.attenuation.transmit}; fail {response.attenuation.fail}. A part with no covering form is a slab and answers moderate.", parameter: { key: [response.attenuation.deflect, response.attenuation.absorb, response.attenuation.resist, response.attenuation.moderate, response.attenuation.poor, response.attenuation.transmit, response.attenuation.fail], value: [0.98, 0.75, 0.7, 0.5, 0.2, 0.1, 0], range: [[0.9, 1], [0.5, 0.9], [0.5, 0.9], [0.3, 0.7], [0.1, 0.4], [0.05, 0.2], [0, 0.05]], setBy: the Prime Minister } }
-      - { id: S.2, text: "Steel's reference hardness {response.material.hardnessRef} MPa and toughness {response.material.toughnessRef} MJ/m³; the scale floor {response.material.scaleFloor} and cap {response.material.scaleMax}.", parameter: { key: [response.material.hardnessRef, response.material.toughnessRef, response.material.scaleFloor, response.material.scaleMax], value: [600, 200, 0.6, 1.5], range: [[300, 1200], [100, 400], [0.3, 0.9], [1, 3]], setBy: the Prime Minister } }
+      - { id: S.2, text: "Steel's reference figure for hardness, {response.material.hardnessRef} MPa (steel's tensile strength), and toughness {response.material.toughnessRef} MJ/m³; the scale floor {response.material.scaleFloor} and cap {response.material.scaleMax}.", parameter: { key: [response.material.hardnessRef, response.material.toughnessRef, response.material.scaleFloor, response.material.scaleMax], value: [600, 200, 0.6, 1.5], range: [[300, 1200], [100, 400], [0.3, 0.9], [1, 3]], setBy: the Prime Minister } }
       - { id: S.3, text: "Grade runs {response.grade.min} to {response.grade.max}; condition floors at {response.condition.min}.", parameter: { key: [response.grade.min, response.grade.max, response.condition.min], value: [0.85, 1.15, 0.5], range: [[0.7, 1], [1, 1.3], [0.25, 1]], setBy: the Prime Minister } }
       - { id: S.4, text: "The reference clo {response.heat.referenceClo}; the reference slab {response.heat.referenceThicknessM} m.", parameter: { key: [response.heat.referenceClo, response.heat.referenceThicknessM], value: [0.1, 0.005], range: [[0.05, 0.2], [0.0025, 0.01]], setBy: the Prime Minister } }

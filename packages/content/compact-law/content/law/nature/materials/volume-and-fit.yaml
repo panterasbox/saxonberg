@@ -80,8 +80,9 @@ articles:
       - id: "2.6"
         text: >-
           A body passes a gap by its outline: its height is its stature × 1.0
-          upright, 0.6 crouched, 0.4 prone; its width is its girth
-          2·√(m / (π · stature · ρ_body)), plus what it wears and hangs, a pack
+          upright, 0.6 crouched, 0.4 prone; its width is the diameter of a
+          cylinder of its mass and stature, 2·√(m / (π · stature · ρ_body)),
+          plus what it wears and hangs, a pack
           riding on top when it is low. Mounted, it is as wide as the wider of
           the pair and as high as the mount plus 0.6 × the rider's stature.
           With no gravity, or along a way up or down, it passes by its

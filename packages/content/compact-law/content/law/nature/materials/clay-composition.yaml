@@ -22,8 +22,10 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          A clay is what it is made of. Every property of a clay is read from
-          the shares of its constituents, and no clay has a property of its own.
+          A clay is what it is made of, and how long it has weathered. Every
+          property of a clay is read from the shares of its constituents;
+          plasticity alone also reads its weathering (1.2). No clay has a
+          property of its own.
         enforcement: wall
         deliberation: [Clay reads its effective makeup by material tag]
       - id: "1.2"
