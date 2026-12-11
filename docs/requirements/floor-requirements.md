@@ -494,7 +494,10 @@ The owner's ruling (*Surface decisions*) is all that is decided. To go through w
     the house closed nominations, and whoever votes in the window decides.
   - ~~a tie~~ — **decided** (the owner, 2026-12-10: *"a, runoff"*): a fresh 7-day vote between only the tied
     candidates; if nobody votes at all, nominations reopen.
-- **E3** — what the Clerk of the Courts does to attest, and when the Clerk's seat is empty.
+- ~~**E3**~~ — the Clerk's attestation: **decided** (the owner, 2026-12-10: *"a, leave it unattested"*) — after the
+  count certifies itself and the winner is seated, the Clerk of the Courts attests with one act, on the election's
+  record; the seating never waits on it. With the Clerk's seat empty the election stays **unattested** — the duty does
+  not pass to the PM (constitution V.5: *"its absence never stops one"*).
 - **E4** — which houses: the Capital House only, or every vacant Speaker seat.
 - **E5** — what others see when a Speaker is elected.
 - **E6** — the old hand-posted trigger and its "what to watch" numbers.
