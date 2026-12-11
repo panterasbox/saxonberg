@@ -103,7 +103,8 @@ registration by arriving.
 
 ## Collisions
 
-- **The lounge terminal, the city's arrival terminal (Gate A), the Crossroads terminal** — the born-with stops. Their
+- **The lounge terminal, the city's arrival terminal, the Crossroads terminal** — the born-with stops; **Gate A** in
+  Terminus, the departure gate whose board shows a free, a priced and an unrecorded stop. Their
   boards change shape; their gates do not.
 - **Hinkley Hills and every other non-born-with stop** — reached on foot today and `register`ed; now reachable by riding
   once from anywhere the board shows ✓.
@@ -215,27 +216,30 @@ Dave
 
 Nobody there: `Nobody here or online goes by "iffi".` (unchanged).
 
-**The board** (Ana at the Crossroads terminal, with her pass):
+**The board** (Ana at Gate A in Terminus, with her pass):
 
 ```
 > tpa
-Departures — the Crossroads terminal:
+Departures — Gate A:
   The Pantera's Box Lounge          free        ✓
-  Terminus — Arrival Terminal       free        ✓
-  Hinkley Hills                     ⊙12         ✗ not yet — reach it once, on foot or by another stop
-  Hearts Delight                    ⊙18         ✓ ticket
+  The Crossroads                    ⊙17         ✓
+  Hinkley Hills                     ⊙12         ✗ not yet — reach it once on foot, or ride on a ticket
 Mana is on the gate's meter (`teleport <stop> --channel` to bring your own).
-(Fares: Hinkley Hills ⊙12 = network 2 · arrival 1 · mana 9.)
+(The Crossroads ⊙17: gate 13 · network 2 · arrival 2 · mana 0. Hinkley Hills ⊙12: gate 8 · network 2 · arrival 1 · mana 1.)
 Ride with `teleport <stop>`.
 ```
+
+Holding a ticket for it, the row reads `Hinkley Hills  ⊙12  ✓ ticket`.
 
 - The fare is the **whole price** you would pay now, mana included; channeling your own changes it, and the board
   prices it the way your setting says.
 - **✓** you can go · **✓ ticket** you hold a ticket for it · **✗** why not, in words: *not yet — reach it once on foot,
   or ride on a ticket* (not on your pass), *you can't cover it* (the fare is more than you can pay), and the gate's
   own words when it is out of service or dark (once, under the title, when it is the whole terminal's).
-- The fare's parts are shown under the board for a priced stop (the owner's 11-29 ruling: *one total with the
-  breakdown, so gouging is visible*). Departure times stay on the row as today.
+- The fare's parts are shown under the board, one line per priced stop (the owner's 11-29 ruling: *one total with the
+  breakdown, so gouging is visible*): the shipped fare's four parts — **gate** (the departing gate's own share of the
+  route fee), **network** (the TPA's fee), **arrival** (the destination's surcharge), **mana** (at your channel/meter
+  setting). The 11-29 reform of who is paid for mana is not this build's. Departure times stay on the row as today.
 - No pass: the first line below the title is `You carry no travel pass — your phone shows it; without one you can read
   the board but not ride.`
 
@@ -254,15 +258,15 @@ pass to record onto.`
 **A ticket** (Ana at the Terminus ticket office, then at Gate A):
 
 ```
-> tpa ticket hearts delight
-Tootie prints you a ticket to Hearts Delight from Gate A for ⊙18.
+> tpa ticket hinkley
+Tootie prints you a ticket to Hinkley Hills from Gate A for ⊙12.
 > i
-In hand: a TPA ticket (Gate A → Hearts Delight)
+In hand: a TPA ticket (Gate A → Hinkley Hills)
 ...
-> teleport hearts delight
+> teleport hinkley
 You hand over your ticket.
 … (the ride, unchanged) …
-Your pass records Hearts Delight.
+Your pass records Hinkley Hills.
 ```
 
 - A ticket is **paper, a thing you carry**: one ride, from the named gate to the named stop, paid in full when bought
@@ -288,11 +292,12 @@ Teleport where?
 
 ### What others see
 
-None. `score` and `tpa` are read silently; registration says nothing to the room. (A ride's room lines are unchanged.)
+`score` and `tpa` are read silently; registration says nothing to the room. **The sale** shows the room what
+`procure card` already shows at the same counter: *Tootie prints Ana a ticket.* A ride's room lines are unchanged.
 
 ### Names
 
-`score`, `tpa`, `tpa register`, `tpa ticket`, *a TPA ticket (Gate A → Hearts Delight)*; the glance's labels **Body · Carrying · Money · Work**; *your Compact character*;
+`score`, `tpa`, `tpa register`, `tpa ticket`, *a TPA ticket (Gate A → Hinkley Hills)*; the glance's labels **Body · Carrying · Money · Work**; *your Compact character*;
 *travel pass* (the guide's word for the credential); ✓ / ✗ on the board.
 
 ### Defaults and settings
@@ -303,8 +308,10 @@ None. `score` and `tpa` are read silently; registration says nothing to the room
 ### Costs and who may
 
 - `score`, `tpa`, `tpa register`: free, instant.
-- A ticket costs the route's whole fare at the gate's meter rate, paid to the same parties as a ride (the network fee
-  to the TPA, the surcharge to the destination, mana to the supply's owner); the clerk's office takes nothing more.
+- A ticket costs the route's whole fare **on the meter** (the board's fare for a buyer set to the meter), paid to the
+  same parties as a ride — gate, network, arrival, mana — at the sale; the office takes nothing more. It covers **one
+  passenger, whoever holds it**: the gate carries the rider it is handed (a heavier rider than the buyer costs the gate
+  the difference — a passenger fare covers a person, fast-travel-slate § *Mass*).
 - An NPC's full sheet: whoever **holds the extent** the NPC stands in (authorial authority — the author's testing case).
   Wizardry alone grants nothing.
 - Registering by arrival costs nothing beyond the ride.
@@ -316,7 +323,10 @@ None. `score` and `tpa` are read silently; registration says nothing to the room
 
 ### The author's surface
 
-None new — the board reads the network's existing rows (routes, fees, surcharges, the born-with floor).
+- **A ticket office** is rows: a **ticket window** fixture naming the gates it sells for, in a place the house operates,
+  and a clerk's seat that serves there. A second office anywhere is these three rows, no code. (If any one is missing,
+  the window says *Nobody's selling tickets right now.*)
+- The board reads the network's existing rows (routes, fees, surcharges, the born-with floor).
 
 ### Who carries it
 
@@ -328,7 +338,11 @@ None new — the board reads the network's existing rows (routes, fees, surcharg
 
 ### The examples it ships
 
-None — this ships no substrate others build on; the glance's four lines are reads of systems that already exist.
+- **The ticket** — the story: *money buys an introduction to a place, never ongoing access*; you pay once, arrive,
+  and from then on your pass knows it. Lens 2 decided its shape (a bearer thing an author can sell from any office)
+  and lens 3b its seller (a person at a window, so it is a job).
+- **The ticket window** — the story: *a ticket is bought from someone*. Lens 3b.
+- The glance's four lines are reads of systems that already exist.
 
 ### The screen
 
@@ -378,7 +392,8 @@ pointer).
    balance to yourself decides nothing for anyone else.
 5. **Continuity** — `score` answers the same in every epoch; the board answers the same commands for any network a
    later epoch runs (the TravelNode shape), and *Work* lists seats of whatever institution exists.
-6. **Economy** — Produces nothing, consumes nothing; the fare is unchanged, only stated whole. Demand was there first:
+6. **Economy** — Produces a good (the ticket, a sheet of paper) and a sale at the window; the fare is unchanged, only
+   stated whole and paid at purchase instead of at the gate. Demand was there first:
    the guide's two pages were written and could not be followed.
 7. **Governance** — Judges no one. The author's full read rests on held extent (the existing criterion; appeal is the
    title chain).
@@ -420,7 +435,7 @@ All `instant`. Each step names how it asserts: **player** (player verbs only) or
     refuses.
 15. **staged** — A player who can't cover a fare: the board marks that stop ✗ *you can't cover it* before they try.
 16. **player** — At the Terminus ticket office with the clerk on shift: `tpa ticket <a stop not on the pass>`: the
-    ticket is in hand and the price is the board's fare; `i` shows it. With the clerk off shift: the refusal.
+    ticket is in hand and the price is the board's metered fare; `i` shows it. With the clerk off shift: the refusal.
 17. **player** — Back at Gate A, `tpa` shows that stop **✓ ticket**; `teleport <stop>`: the ticket is taken, the ride
     goes, *Your pass records <stop>.*; ride back and out again on the pass alone — nothing more said, no ticket needed.
 18. **staged** — A second player is handed the ticket (bearer): they ride on it; a ticket for Gate A refused at
@@ -471,5 +486,6 @@ None — nothing here runs on the clock.
 - Subsystems: [identity.md](../subsystems/identity.md) · [governance.md](../subsystems/governance.md) ·
   [fasttravel.md](../subsystems/fasttravel.md) · [banking.md](../subsystems/banking.md) ·
   [employment.md](../subsystems/employment.md) · [carrying.md](../subsystems/carrying.md) ·
-  [exertion.md](../subsystems/exertion.md) · [shell-alias.md](../subsystems/shell-alias.md)
+  [exertion.md](../subsystems/exertion.md) · [paper.md](../subsystems/paper.md) ·
+  [retail.md](../subsystems/retail.md) · [shell-alias.md](../subsystems/shell-alias.md)
 - The guide: `guide:getting-around`, `guide:you-and-your-character`, `guide:new-here`
