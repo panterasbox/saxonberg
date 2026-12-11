@@ -559,8 +559,14 @@ Each is a gap to decide, not a decision.
    world from sign-up (the age question) through the lounge, the bar, the TPA and Market Street, fixing what it finds,
    starting with #158 (re-login answers 500), #184 (`dm <name>` binds nobody), #181 (a directed emote misses a contact
    elsewhere) and #235 (the arrival walk is stale). #185 and #176 are moot with Terminus offline.
-7. **The soak backlog.** About forty `soak` issues are open; most are drive drift, some are real (#211 memory growth
-   to ~9 GB, #197 the shutdown save past its grace, #209). Triage before launch, so the red ones that matter are known.
+7. **The soak backlog** — **decided 2026-12-11: soak is continuous, not a launch gate** (the owner: *"the soak process
+   is supposed to just be this continuous thing that's always checking and fixing things and I don't expect that
+   process to stop once we're live. it just works whenever the box is quiet and orchestrates the builders when its
+   not"*). Its findings are fixed as they come; a fix is proved by a short staged test and confirmed by the lane's next
+   rerun, never by holding a merge for a long run. Issues in content going offline close with the test-harness move.
+   Two are on the launch path because they hit every live night, with the data-and-capacity work: **#211** (a world
+   grows from ~0.8 GB to ~9 GB and stalls the event loop) and **#197** (the shutdown save outlasts its grace — a
+   restart could lose state).
 8. **The constitution's comment route.** The public page links a read-only file; the laws' forum subjects exist in the
    game. A visitor has no way from the page to the argument. A line on the page pointing to the forum (or the
    ratification process) closes it.
