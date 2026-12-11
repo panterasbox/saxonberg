@@ -126,3 +126,14 @@ articles:
           states why.
         enforcement: wall
         deliberation: ['owner, 2026-12-06 — traits are hidden from the person they describe by design (the mirror, the therapy design); hiding is allowed, hiding silently is not']
+  - id: "6"
+    title: Who can be wronged
+    provisions:
+      - id: "6.1"
+        text: >-
+          Whether a being can be wronged turns on whether it is sentient, never
+          on whether it is a member. A character the polity plays can be
+          harmed, and the record says so. Standing and pens turn on membership
+          alone: a being may be protected without being a member.
+        cites: [harm-act/3.2, interpretation-act/1.4]
+        deliberation: ["owner, 2026-12-10 — do NPCs need any floor of rights; animal-welfare law protects beings with no political rights; unfree-labour-slate § 8 — a player is never registered, and registers are authored only (unbuilt)"]

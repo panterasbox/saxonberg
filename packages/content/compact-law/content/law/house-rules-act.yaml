@@ -36,6 +36,14 @@ articles:
           else, before acting under them.
         cites: [harm-act/1.3, interpretation-act/5.1]
         state: "uncodified in part — a document under a member's home is private by default (access-act/4.3); house rules there need an exception"
+      - id: "0.3"
+        text: >-
+          A place's written rules and what its staff and fixtures do must
+          agree. Where they differ, the difference is a defect for the holder
+          to mend, and a member may rely on the written rules.
+        enforcement: norm
+        cites: [house-rules-act/2.2]
+        deliberation: ['owner, 2026-12-10 — "we''re just looking for two things to be in agreement"; legal-code-slate — overlap-divergence is a defect']
   - id: "1"
     title: What house rules may do
     provisions:
@@ -62,6 +70,15 @@ articles:
           holder with none enforces only the Conduct Code.
         state: "uncodified — a moderation act cites the Conduct Code's rules only; a house rule cannot yet be cited"
         deliberation: [moderation-slate § 23 item 5]
+      - id: "1.4"
+        text: >-
+          Breaking a house rule is never a crime. Its only consequence is the
+          holder's: the breaker's leave to be there may be withdrawn and
+          service refused. One who stays after being told to leave is answered
+          only as the law over the place provides, never by the house rules.
+        enforcement: norm
+        cites: [harm-act/3.6]
+        deliberation: ['owner, 2026-12-10 — "are you criminally liable for breaking dave''s house rules? not really that''s why they''re house rules"; house rules are a license to enter; trespass is public law']
   - id: "2"
     title: Review
     provisions:

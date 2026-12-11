@@ -49,6 +49,7 @@ articles:
           the lounge by force.
         enforcement: witness
         state: "only while the barkeep is on shift and on the floor; his station is the office, from which he hears fights and nothing else; a concealed weapon passes"
+        cites: [harm-act/3.6, house-rules-act/1.4]
         deliberation: [enforces.ts — warn, 86, order out, fight rush south]
       - id: "2.2"
         text: >-
