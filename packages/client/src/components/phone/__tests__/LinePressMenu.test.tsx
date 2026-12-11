@@ -14,9 +14,10 @@ import { LinePressMenu, lineActions, reportCommand, reportableRules } from "../L
 const said: Frame = {
   id: "a",
   topic: "speech.channel",
-  body: "[help] Ada: hi",
+  body: "[Help] Ada: hi",
   timestamp: 1,
-  channelName: "help",
+  channelId: "/platform/help",
+  channelName: "Help",
   frameId: 12,
   speaker: { stuffId: "ada-1", displayName: "Ada Vask" },
 } as Frame;

@@ -53,8 +53,6 @@ test.describe('db-performance — your standing is yours, across death', () => {
         await runCommand(page, 'standing');
         expect(await page.getByText(/Play: the grant only/).count()).toBeGreaterThan(before);
       }).toPass({ timeout: 30_000 });
-      // (Not "no 'not yet shown up' anywhere": the polls before the first
-      // scoring pass said so, truly, and the scrollback keeps them.)
     } finally {
       await close();
     }

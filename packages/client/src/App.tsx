@@ -459,6 +459,12 @@ function App() {
         ...(frame.meta?.feeds !== undefined
           ? { feeds: frame.meta.feeds }
           : {}),
+        ...(typeof (frame.payload as { channelId?: unknown } | undefined)
+          ?.channelId === "string"
+          ? {
+              channelId: (frame.payload as { channelId: string }).channelId,
+            }
+          : {}),
         ...(typeof (frame.payload as { channelName?: unknown } | undefined)
           ?.channelName === "string"
           ? {

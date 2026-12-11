@@ -45,7 +45,7 @@ import { setActiveTab } from "../store/consoleActions";
 import { SubjectRail } from "../components/social/SubjectRail";
 import { SubjectHeader } from "../components/social/SubjectHeader";
 import { defaultSurface } from "../components/social/surfaces";
-import { isForumSurface } from "../components/social/surfaces";
+import { isForumSurface, organizerOf } from "../components/social/surfaces";
 import { ForumView } from "../components/ForumView";
 import { openForumBoard } from "../store/forumActions";
 import { TunedRail } from "../components/social/TunedRail";
@@ -588,9 +588,10 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
 };
 
 /**
- * ⭐ The chat panel: the subjects (channels and boards). Picking a chat
- * subject points the PRIMARY terminal at it (`cockpit terminal
- * #<handle>`); a forum subject opens its board over the terminal column.
+ * ⭐ The chat panel: the subjects (channels and boards), a tree by path.
+ * Picking a chat subject points the PRIMARY terminal at it (`cockpit
+ * terminal #<path>`); a forum subject opens its board over the terminal
+ * column.
  * The highlight is what the primary shows.
  */
 function SubjectPanel({
@@ -604,15 +605,15 @@ function SubjectPanel({
   const setSelected = useStore((s) => s.setStageSubject);
   return (
     <SubjectRail
-      selectedId={selected?.subject.id ?? null}
+      selectedId={selected?.subject.path ?? null}
       onSelect={(subject) => {
         const surface = defaultSurface(subject);
         setSelected({ subject, surface });
         if (surface && isForumSurface(surface)) {
-          openForumBoard(subject.handle, subject.surfaceRefs[surface] ?? null);
+          openForumBoard(subject.path, organizerOf(surface));
           return;
         }
-        const cmd = `cockpit terminal #${subject.handle}`;
+        const cmd = `cockpit terminal #${subject.path}`;
         onCommandPreview(cmd);
         onCommandClick(cmd);
       }}

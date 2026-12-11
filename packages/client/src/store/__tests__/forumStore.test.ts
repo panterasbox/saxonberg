@@ -13,7 +13,7 @@ function rec(id: string, over: Partial<ForumEntryRecord> = {}): ForumEntryRecord
   return {
     id,
     parent: null,
-    board: "b1",
+    subject: "/home/p1/b1",
     author: "p1",
     authorName: "Player One",
     title: `t-${id}`,
@@ -23,7 +23,7 @@ function rec(id: string, over: Partial<ForumEntryRecord> = {}): ForumEntryRecord
     score: 1,
     displayScore: 1,
     state: "active",
-    subject: null,
+    promotedTo: null,
     createdAt: 1000,
     ...over,
   };
@@ -31,7 +31,7 @@ function rec(id: string, over: Partial<ForumEntryRecord> = {}): ForumEntryRecord
 
 beforeEach(() => {
   useStore.setState({
-    forumNav: { boardHandle: null, boardId: null, threadId: null },
+    forumNav: { subject: null, organizer: null, threadId: null },
     forumRecords: {},
     forumScopes: {},
   });
@@ -65,42 +65,39 @@ describe("forum store slice", () => {
   });
 
   it("setForumNav patches board/thread independently", () => {
-    useStore.getState().setForumNav({ boardHandle: "gossip" });
+    useStore.getState().setForumNav({ subject: "/platform/help" });
     expect(useStore.getState().forumNav).toEqual({
-      boardHandle: "gossip",
-      boardId: null,
+      subject: "/platform/help",
+      organizer: null,
       threadId: null,
     });
     useStore.getState().setForumNav({ threadId: "e1" });
     expect(useStore.getState().forumNav).toEqual({
-      boardHandle: "gossip",
-      boardId: null,
+      subject: "/platform/help",
+      organizer: null,
       threadId: "e1",
     });
   });
 
   /**
-   * ⚠⚠ `boardHandle` and `boardId` are TWO facts, not one.
+   * ⚠⚠ A board is (subject path, organizer) — TWO facts, not one (D49).
    *
-   * The handle addresses the SUBJECT — it is what commands are composed
-   * from. The id addresses the BOARD. A subject that lights both forum
-   * surfaces has one handle and two boards, and resolving the handle
-   * picks a documented winner ("Popularity wins the rare both-lit
-   * case"), which is exactly how the Argument tab came to re-render the
-   * popularity board while appearing to do nothing.
+   * The path names the SUBJECT — it is what commands are composed from.
+   * A subject that lights both forum surfaces has one path and two
+   * boards, so switching surface must keep the path and change only the
+   * organizer, or the Ordered tab re-renders the open board.
    */
-  it("⭐ keeps the board id beside the handle, and patches it alone", () => {
+  it("⭐ keeps the organizer beside the path, and patches it alone", () => {
     useStore.getState().setForumNav({
-      boardHandle: "gossip",
-      boardId: "board-pop",
+      subject: "/compact/legislature/floor/standing-act",
+      organizer: "open",
     });
-    expect(useStore.getState().forumNav.boardId).toBe("board-pop");
+    expect(useStore.getState().forumNav.organizer).toBe("open");
 
-    // Switching surface keeps the handle and changes only the board.
-    useStore.getState().setForumNav({ boardId: "board-arg" });
+    useStore.getState().setForumNav({ organizer: "ordered" });
     expect(useStore.getState().forumNav).toEqual({
-      boardHandle: "gossip",
-      boardId: "board-arg",
+      subject: "/compact/legislature/floor/standing-act",
+      organizer: "ordered",
       threadId: null,
     });
   });

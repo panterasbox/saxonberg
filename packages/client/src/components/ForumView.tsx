@@ -5,8 +5,8 @@
  * command bus as plain strings; post/reply send a command string with the
  * body on the `fields` side-channel.
  *
- * Navigation is store-driven (`forumNav`): a board handle opens the
- * thread-list; selecting a thread opens its post-tree (parent reachable
+ * Navigation is store-driven (`forumNav`): a subject's path (and which of
+ * its two boards) opens the thread-list; selecting a thread opens its post-tree (parent reachable
  * via the breadcrumb). Sorting is client-side over the live record set
  * (the server always ships true scores; the display gate rides
  * `displayScore`).
@@ -709,37 +709,37 @@ export function ForumView({
   // Board-index subscription — live list of the boards you can see, open
   // whenever no specific board is selected (the forum landing).
   useEffect(() => {
-    if (forumNav.boardHandle) {
+    if (forumNav.subject) {
       setIndexSub(null);
       return;
     }
     const id = subscribeForumScope({ kind: "index", id: "" });
     setIndexSub(id);
     return () => unsubscribeForumScope(id);
-  }, [forumNav.boardHandle]);
+  }, [forumNav.subject]);
 
-  // Board subscription — re-opened when the board handle changes.
+  // Board subscription — re-opened when the subject or its board changes.
   useEffect(() => {
-    if (!forumNav.boardHandle) {
+    if (!forumNav.subject) {
       setBoardSub(null);
       return;
     }
     /*
-     * ⚠ Subscribe by board ID when the shell supplied one. The handle
-     * addresses the SUBJECT, and a subject with both forum surfaces lit
-     * resolves it to a documented winner — so a handle-only subscription
-     * showed the popularity board however you got here.
+     * ⚠ A board is (subject path, organizer) (D49). A subject with both
+     * forum surfaces lit has one path and two boards, so the organizer is
+     * named whenever the shell knows it; absent, the server opens its open
+     * board when lit, else its ordered one.
      */
     const id = subscribeForumScope({
       kind: "board",
-      id: forumNav.boardId ?? forumNav.boardHandle,
+      id: forumNav.subject,
+      ...(forumNav.organizer ? { organizer: forumNav.organizer } : {}),
     });
     setBoardSub(id);
     return () => unsubscribeForumScope(id);
-    // ⚠ `boardId` in the deps: switching surfaces keeps the handle and
-    // changes only the id, so a handle-only dep list never re-subscribed
-    // — which is what made the Argument tab appear to do nothing.
-  }, [forumNav.boardHandle, forumNav.boardId]);
+    // ⚠ `organizer` in the deps: switching surfaces keeps the path and
+    // changes only the board, so a path-only dep list never re-subscribed.
+  }, [forumNav.subject, forumNav.organizer]);
 
   // Thread subscription — opened only when a thread is selected.
   useEffect(() => {
@@ -789,29 +789,33 @@ export function ForumView({
   const preview: Preview = onCommandPreview;
   const submitted = () => onCommandPreview(null);
 
-  if (!forumNav.boardHandle) {
+  if (!forumNav.subject) {
     const boards = asEntries(indexSub ? forumRecords[indexSub] : undefined);
     return (
       <Wrap>
         <Bar>
           <strong style={{ color: "inherit" }}>Boards</strong>
           <span style={{ flex: 1 }} />
-          <Meta>`forum make &lt;name&gt;` to start one</Meta>
+          <Meta>`subject make &lt;name&gt;`, then `forum on &lt;name&gt;`</Meta>
         </Bar>
         {boards.length === 0 && (
           <Meta>
-            No boards yet. Create one with `forum make &lt;name&gt;` (add
-            `--public` so anyone can join).
+            No boards yet. Make a subject with `subject make &lt;name&gt;`,
+            then light its board with `forum on &lt;name&gt;`.
           </Meta>
         )}
+        {/*
+          A board row's id is its subject's PATH, and a subject lighting
+          both forums has two rows — keyed and opened by path + organizer.
+        */}
         {[...boards]
-          .sort((a, b) => b.createdAt - a.createdAt)
+          .sort((a, b) => a.id.localeCompare(b.id))
           .map((b) => (
             <Card
-              key={b.id}
+              key={`${b.id}:${b.organizer ?? "open"}`}
               as="button"
               onClick={() => {
-                openForumBoard(b.id);
+                openForumBoard(b.id, b.organizer ?? null);
                 submitted();
               }}
               {...hoverPreview(`forum ${b.id}`, preview)}
@@ -853,14 +857,14 @@ export function ForumView({
           <Crumb onClick={() => { openForumBoard(""); submitted(); }}>
             Boards
           </Crumb>
-          <span>/ {forumNav.boardHandle}</span>
+          <span>/ {forumNav.subject}</span>
           <span style={{ flex: 1 }} />
           <ReplyLink
             onClick={() => {
-              matureArgument(forumNav.boardHandle!);
+              matureArgument(forumNav.subject!);
               submitted();
             }}
-            {...hoverPreview(`forum mature ${forumNav.boardHandle}`, preview)}
+            {...hoverPreview(`forum mature ${forumNav.subject}`, preview)}
           >
             Mature ✓
           </ReplyLink>
@@ -868,7 +872,7 @@ export function ForumView({
         {!spine ? (
           <Meta>
             No proposal yet — the owner posts one with `forum post{" "}
-            {forumNav.boardHandle} &lt;thesis&gt;`.
+            {forumNav.subject} &lt;thesis&gt;`.
           </Meta>
         ) : (
           <ArgumentNode
@@ -888,7 +892,7 @@ export function ForumView({
     <Wrap>
       <Bar>
         <Crumb onClick={() => openForumThread("")} aria-label="board breadcrumb">
-          {forumNav.boardHandle}
+          {forumNav.subject}
         </Crumb>
         {root && <span>/ {root.title}</span>}
         <span style={{ flex: 1 }} />
@@ -907,11 +911,11 @@ export function ForumView({
         <>
           <ComposeBox
             label="thread"
-            previewVerb={`forum post ${forumNav.boardHandle}`}
+            previewVerb={`forum post ${forumNav.subject}`}
             onPreview={preview}
             onSubmitted={submitted}
             onSubmit={(body, title) =>
-              postForumThread(forumNav.boardHandle!, body, title)
+              postForumThread(forumNav.subject!, body, title)
             }
           />
           {threads.length === 0 && <Meta>No threads yet.</Meta>}
@@ -925,7 +929,7 @@ export function ForumView({
                     submitted();
                   }}
                   {...hoverPreview(
-                    `forum ${forumNav.boardHandle} ${t.id}`,
+                    `forum ${forumNav.subject} ${t.id}`,
                     preview,
                   )}
                 >

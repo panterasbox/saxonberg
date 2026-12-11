@@ -143,8 +143,8 @@ export function lineActions(frame: Frame, opts: LineMenuOptions = {}): LineActio
     out.push({ label: "React", command: `react --msg ${frame.frameId} …`, kind: "react" });
   }
   const who = frame.speaker?.displayName?.split(/\s+/)[0]?.toLowerCase();
-  if (frame.channelName) {
-    out.push({ label: "Reply", command: `chat ${frame.channelName} `, kind: "seed" });
+  if (frame.channelId) {
+    out.push({ label: "Reply", command: `chat ${frame.channelId} `, kind: "seed" });
   } else if (who) {
     out.push({ label: "Reply", command: "say ", kind: "seed" });
   }

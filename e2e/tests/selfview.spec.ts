@@ -9,8 +9,8 @@ import { openWorldAs, sendUntil } from './helpers';
  * are immune to lounge-population churn.
  *
  * We assert on each verb's stable section heading / baseline copy, not on
- * any number — the bands are deliberately wordy ("dormant", "not yet
- * shown up") and the framework never surfaces a raw score.
+ * any number — the bands are deliberately wordy ("dormant", "the grant
+ * only") and the framework never surfaces a raw score.
  */
 
 test('`score` summarizes the three influence stocks at their baseline', async ({
@@ -28,7 +28,7 @@ test('`score` summarizes the three influence stocks at their baseline', async ({
   }
 });
 
-test('`standing` reports the never-shown-up baseline for a fresh avatar', async ({
+test('`standing` reports the go-live baseline for a fresh avatar', async ({
   browser,
 }) => {
   const { page, close } = await openWorldAs(browser, 'view-standing');
@@ -36,7 +36,7 @@ test('`standing` reports the never-shown-up baseline for a fresh avatar', async 
     await sendUntil(
       page,
       'standing',
-      page.getByText(/have not yet shown up/i).first()
+      page.getByText(/Play: the grant only/).first()
     );
   } finally {
     await close();

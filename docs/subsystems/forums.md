@@ -682,17 +682,17 @@ live: a subject appearing moves it without a reload. Like `index`, it is
 a whole-set watcher with no backing doc, so it shares the broad bucket
 and re-resolves on any forum event.
 
-`ForumSubjectRecord` carries identity, grain, handle, parent, audience,
-lit surfaces and `openObjections`. Two things about it are load-bearing:
+`ForumSubjectRecord` carries the path (its `id`), title, parent (the
+nearest subject above it that the viewer may read), audience (`public` ·
+`private` — the path's readers), lit surfaces, `closed` and
+`openObjections`. Two things about it are load-bearing:
 
 - ⭐ **`openObjections` is counted from the SAME `readArgumentLens` read**
   whose `openObjection` flags the per-row projection uses. The rail badge
   and the rows it summarises therefore cannot disagree; a second count
   computed another way is exactly how they would.
-- ⭐ **The audience is recognised, not inferred from the ref's shape.**
-  `curated` is checked against `SubjectCatalogue`'s own record of the
-  managed groups it minted (`getBackingGroupIds`) — the only thing that
-  distinguishes it from `bound`, since both are `managed:` refs.
+- ⭐ **The audience is the path's readers** (`AccessApi.readersOf`), the
+  same answer `title readers` gives — never a second record of who reads.
 
 ⚠⚠ **`recordsEqual` dispatches on record kind.** Letting subject records
 fall through the entry comparison reads as working and never fires a
@@ -700,31 +700,30 @@ fall through the entry comparison reads as working and never fires a
 different subjects compare equal and the rail freezes at whatever it
 showed first — silently, with nothing thrown and nothing logged.
 
-**Client shape.** `SubjectRail` (live; topic-grain subjects nested under
-their parent, since a promoted thread is board-scoped and inherits its
-audience, so a flat list would present it as a peer venue it is not),
-`SubjectHeader` (identity + audience + surface tabs), `SubjectShell` (the
-app). The audience chip sits beside the **title**, not inside any one
+**Client shape.** `SubjectRail` (live; the tree by path — each subject
+under its `parent`, roots and siblings by path, each row its title over
+its path; a subject whose parent the viewer cannot read is a root, never
+dropped), `SubjectHeader` (title + readers + path + surface tabs; a closed
+subject shows its closed line), `SubjectShell` (the app). The audience chip sits beside the **title**, not inside any one
 surface, because it governs all of them at once — that placement is the
 claim the subject model makes.
 
-**An unlit surface is an affordance.** `+ Argument` previews and sends
-`forum on <handle> --argument`; `+ Chat` sends `chat on <handle>`. ⚠
+**An unlit surface is an affordance.** `+ Ordered` previews and sends
+`forum on <path> --ordered`; `+ Chat` sends `chat on <path>`. Every
+command the client composes names the subject by its PATH, never its
+last word. ⚠
 `ordered-chat` is the exception and it is a *server* fact: the surface is
 parked, so it renders in the not-wired treatment and sends nothing. A
 control that reliably refuses is worse than one that says it is not
 there yet.
 
-⚠⚠ **A subject's HANDLE does not address a BOARD.** `ForumSubjectRecord`
-carries `surfaceRefs` — the backing document id per lit surface —
-because `resolveBoardByHandle` resolves a handle with a documented
-tie-break (*"Popularity wins the rare both-lit case"*). That assumption
-held while nothing let a player light both forum surfaces; the subject
-tabs invite exactly that, and switching to Argument silently re-rendered
-the popularity board — the tab highlighted, the board did not change,
-nothing said why. `forumNav` now carries `boardId` beside `boardHandle`:
-the id is what the subscription watches, the handle is what commands are
-composed from.
+⚠⚠ **A subject's PATH does not address a BOARD.** A board is (subject
+path, organizer), and a subject lighting both forums has one path and two
+boards; a path-only `board` scope gets the server's default (the open
+board when lit). So `forumNav` is `{ subject, organizer, threadId }` and
+the board scope sends the organizer beside the path. (The handle-era
+version of this bug: switching to the ordered tab silently re-rendered the
+open board — the tab highlighted, the board did not change.)
 
 ⚠ **And an EMPTY argument board cannot describe itself.** `ForumView`
 derived its render mode from the projected rows
@@ -922,9 +921,8 @@ Two renames and one client catch-up, all in one branch:
   why the reset policy makes one unnecessary, and why that reasoning
   generalises.
 - **The client learned the Subject model.** It had known only boards;
-  `ForumSubscriptionScope` gained a `subjects` kind and
-  `ForumSubjectRecord` gained `surfaceRefs`, because a subject's handle
-  does not address a board.
+  `ForumSubscriptionScope` gained a `subjects` kind (and, with the floor
+  build, a board scope names its organizer beside the subject's path).
 - **Four faults found by DRIVING, none visible to the suite** — a
   silently-dropped subscription scope, the Argument tab re-rendering
   Popularity, an empty ordered board wearing popularity chrome, and a

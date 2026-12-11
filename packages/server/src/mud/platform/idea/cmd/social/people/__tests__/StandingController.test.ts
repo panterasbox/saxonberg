@@ -1,8 +1,8 @@
 /**
  * StandingController — the self-view render. With the faucets off at
  * go-live (floor G15, D28) its Play and Make lines are their rows' words —
- * `Play: the grant only`, `Make: none yet` — and the qualitative
- * participation/regard line still reads; it leaks NO raw scalar (no digits).
+ * `Play: the grant only`, `Make: none yet`; the presence/regard line is
+ * dropped (owner, 2026-12-11, D55). It leaks NO raw scalar (no digits).
  *
  * The faucet reads are stubbed; the reason rows are the shipped ones, read
  * off disk; the emitted scene body is captured by stubbing `MessageApi.scene`.
@@ -11,8 +11,6 @@
 import "../../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import StandingController from '../StandingController';
-import { ConsumerApi } from '../../../../../../api/consumer';
-import { RenownApi } from '../../../../../../api/renown';
 import { InfluenceApi } from '../../../../../../api/influence';
 import { CompactApi } from '../../../../../../api/compact';
 import { Band } from '../../../../../../lib/standing/Band';
@@ -93,8 +91,6 @@ function mockMakeBand(band: Band): void {
 
 describe('StandingController render', () => {
   it('⭐ prints the two ruled lines — Play: the grant only · Make: none yet (floor G15)', async () => {
-    vi.spyOn(ConsumerApi, 'participationOf').mockReturnValue(10);
-    vi.spyOn(RenownApi, 'renownOf').mockReturnValue(2);
     mockMakeBand(Band.of('pillar'));
 
     const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/render');
@@ -108,15 +104,14 @@ describe('StandingController render', () => {
     // No band stands in for either line any more.
     expect(body).not.toContain('established');
     expect(body).not.toContain('pillar');
-    expect(body).toContain('show up'); // positive participation line
-    expect(body).toContain('regards you well'); // positive renown line
+    // The presence/regard line is gone (D55), whatever the inputs.
+    expect(body).not.toContain('show');
+    expect(body).not.toContain('regard');
     // Register D6: never a grindable number — no digits leak.
     expect(/\d/.test(body)).toBe(false);
   });
 
-  it('reads the not-shown-up + no-view lines at zero', async () => {
-    vi.spyOn(ConsumerApi, 'participationOf').mockReturnValue(0);
-    vi.spyOn(RenownApi, 'renownOf').mockReturnValue(0);
+  it('prints no presence or regard line at zero either (D55)', async () => {
     mockMakeBand(Band.of('dormant'));
 
     const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/zero');
@@ -125,8 +120,8 @@ describe('StandingController render', () => {
 
     const body = captured!.toString();
     expect(body).toContain('Play: the grant only');
-    expect(body).toContain('not yet shown up');
-    expect(body).toContain('yet to form a view');
+    expect(body).not.toContain('shown up');
+    expect(body).not.toContain('form a view');
   });
 
   it('a row that will not word is a defect, never a quiet skip (P3)', async () => {
@@ -140,8 +135,6 @@ describe('StandingController render', () => {
   });
 
   it('on a character that is not the Compact character, says where Make and Fund are shown', async () => {
-    vi.spyOn(ConsumerApi, 'participationOf').mockReturnValue(3);
-    vi.spyOn(RenownApi, 'renownOf').mockReturnValue(1);
     vi.spyOn(InfluenceApi, 'standingForHost').mockReturnValue({
       at: 'compact-character',
       subject: '/platform/agent/Avatar/first',

@@ -295,15 +295,20 @@ export interface Frame {
    */
   feeds?: FeedDestination[];
   /**
-   * Chat channel name (`payload.channelName`), when this is a chat frame.
-   * Lets a client-side view (the forum chat sidecar) filter the feed to a
-   * single channel — a CLIENT filter, like the console tabs; nothing
-   * server-side keys on it.
+   * The chat channel's subject PATH (`payload.channelId`), when this is a
+   * chat frame — how a command names it (`chat <path> …`) and what a
+   * terminal's channel filter matches (the floor build, D21). A CLIENT
+   * filter, like the console tabs.
+   */
+  channelId?: string;
+  /**
+   * The chat channel's subject TITLE (`payload.channelName`) — what a line
+   * shows, never what a command sends.
    */
   channelName?: string;
   /**
    * ⭐ The frame's tags as the server sent them. A chat frame carries
-   * `channel:<name>` (client-surface D6), which the record layer keeps —
+   * `channel:<path>` (client-surface D6), which the record layer keeps —
    * so a BACKFILLED line, which has no payload, still finds its channel's
    * terminal.
    */
@@ -583,28 +588,24 @@ interface StoreState
   appendReleases: (rows: ReleaseRow[]) => void;
 
   /**
-   * The forum view's current navigation target. `boardHandle` is the
-   * subject-title handle of the open board; `threadId` is the open
-   * thread's entry id (null at the board's thread-list level).
-   */
-  /**
-   * Where the forum is pointed.
+   * Where the forum is pointed: a board is (subject path, organizer) — the
+   * floor build, D49. `subject` is the path every command is composed
+   * from (`forum post <path>`) and the `board` scope's id; `organizer`
+   * names which of its two boards (null: the server picks the open one
+   * when lit, else the ordered). `threadId` is the open thread's root
+   * entry id (null at the board's thread-list level).
    *
-   * ⚠ `boardHandle` addresses the SUBJECT and is what commands are
-   * composed from (`forum post <handle>`); `boardId` addresses the
-   * BOARD and is what the subscription watches. They are two facts, not
-   * one: a subject that lights both forum surfaces has one handle and
-   * two boards, and resolving the handle picks a documented winner —
-   * which made the Argument tab silently re-render Popularity.
+   * ⚠ Two facts, not one: a subject that lights both forum surfaces has one
+   * path and two boards, so the organizer travels beside the path.
    */
   forumNav: {
-    boardHandle: string | null;
-    boardId: string | null;
+    subject: string | null;
+    organizer: "open" | "ordered" | null;
     threadId: string | null;
   };
   setForumNav: (nav: {
-    boardHandle?: string | null;
-    boardId?: string | null;
+    subject?: string | null;
+    organizer?: "open" | "ordered" | null;
     threadId?: string | null;
   }) => void;
 
@@ -1380,16 +1381,13 @@ export const useStore = create<StoreState>((set, get) => ({
       return { feed, feedOrder: orderFeed(feed) };
     }),
 
-  forumNav: { boardHandle: null, boardId: null, threadId: null },
+  forumNav: { subject: null, organizer: null, threadId: null },
   setForumNav: (nav) =>
     set((state) => ({
       forumNav: {
-        boardHandle:
-          nav.boardHandle !== undefined
-            ? nav.boardHandle
-            : state.forumNav.boardHandle,
-        boardId:
-          nav.boardId !== undefined ? nav.boardId : state.forumNav.boardId,
+        subject: nav.subject !== undefined ? nav.subject : state.forumNav.subject,
+        organizer:
+          nav.organizer !== undefined ? nav.organizer : state.forumNav.organizer,
         threadId:
           nav.threadId !== undefined ? nav.threadId : state.forumNav.threadId,
       },

@@ -201,10 +201,11 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
   // Suggestions while typing: @names, #channels, :emotes.
   const roster = useStore((s) => s.roster);
   const emotes = useStore((s) => s.emoteCatalogue);
-  // #channels: the ones you have actually heard on, from the frames.
+  // #channels: the ones you have actually heard on, from the frames — by
+  // subject path, which is how a command names a channel.
   const allFrames = useStore((s) => s.frames);
   const channels = React.useMemo(
-    () => [...new Set(allFrames.map((f) => f.channelName).filter((c): c is string => !!c))],
+    () => [...new Set(allFrames.map((f) => f.channelId).filter((c): c is string => !!c))],
     [allFrames],
   );
   const suggest = React.useCallback(
@@ -339,7 +340,7 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
             selectedId={null}
             onSelect={(subject) => {
               setDrawer(null);
-              onCommandClick(`cockpit terminal #${subject.handle}`);
+              onCommandClick(`cockpit terminal #${subject.path}`);
             }}
           />
           {tray.length > 0 ? (
