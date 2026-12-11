@@ -1,0 +1,70 @@
+# Climate from four levers — a law of nature, received from the code that
+# implements it (platform WeatherApi.temperatureAt / climateAt, WeatherLogic's
+# climate expression, ClimateSite, SpatialZone.climateSite). Census:
+# docs/slates/society/principle-census.md § Water, air and earth.
+title: Climate
+instrument: natural
+status: draft
+version: v0
+anchor: "insolation (wikidata:Q216973); continentality (wikidata:Q908455)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - "docs/subsystems/weather.md § The climate — one temperature from four levers"
+departs:
+  - "There is no ice-albedo term, so polar summers run warm."
+  - "Mean temperature is a straight line between a pole figure and an equator figure, by insolation."
+  - "The day's swing is one cosine, coldest at 3 a.m. and warmest at 3 p.m."
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A place's climate is set by four things: its latitude, its elevation,
+          how far it is from the sea (continentality, 0 at the coast to 1 deep
+          inland), and an offset in K for what nothing local explains.
+        enforcement: wall
+        deliberation: ["ClimateSite — SpatialZone fields resolved through the zone chain"]
+      - id: "1.2"
+        text: >-
+          The climate's temperature (K) is computed in five steps. (1) The
+          day's mean: T_eq = {climate.poleMeanK} + ({climate.equatorMeanK} −
+          {climate.poleMeanK})·πQ, where πQ = H0·sinφ·sinδ + cosφ·cosδ·sin H0
+          (φ the latitude, δ the sun's declination, H0 the sunrise hour angle
+          in radians, 0 in polar night and π in polar day). (2) The lag: a mean
+          of past days' T_eq weighted by e^(−k/τ) over 4τ days, where τ runs
+          from {climate.tauContinentalDays} days at continentality 1 to
+          {climate.tauMaritimeDays} at 0. (3) The damping: the lagged value
+          drawn toward the latitude's annual mean by m = {climate.maritimeMixing}
+          × (1 − continentality). (4) Minus {water.snow.lapseRateKPerKm} per
+          km of elevation, plus the offset. (5) Plus the day's swing,
+          −{weather.solarDiurnalSwingK} × cos(2π(t − 3 h)/24 h).
+        enforcement: wall
+        parameter: { key: [climate.poleMeanK, climate.equatorMeanK, climate.tauContinentalDays, climate.tauMaritimeDays, climate.maritimeMixing, weather.solarDiurnalSwingK], value: [247 K, 299 K, 30, 55, 0.6, 4 K], range: [[237, 257], [294, 304], [15, 45], [40, 80], [0.3, 0.9], [2, 8]], setBy: the Prime Minister }
+        cites: [degree-day-snowmelt/1.3]
+        deliberation: ["WeatherLogic equilibriumK, seasonalK, climateK"]
+      - id: "1.3"
+        text: >-
+          A coast is both milder and later than an inland place at the same
+          latitude: its coldest month comes further after the solstice.
+        enforcement: wall
+        deliberation: ["lag and damping kept separate", "WeatherLogic.climate.test.ts calibration pins"]
+      - id: "1.4"
+        text: >-
+          A place that states no latitude takes the chart's, from its nearest
+          positioned locality. Failing that it is at 42°, at sea level, halfway
+          inland (0.5), with no offset.
+        enforcement: wall
+        deliberation: ["Locality._position", "DEFAULT_CLIMATE_SITE"]
+      - id: "1.5"
+        text: >-
+          Under the sky the temperature is the climate's plus the weather's
+          deviation: 0 K clear, −1 overcast, −1 fog, −3 rain, −5 storm, −6
+          snow, ramping from the last six-hour segment's figure. A place, biome or zone that states its own temperature
+          keeps it; the weather moves it only when a sky biome stated it. An
+          enclosed room's outside is the climate plus the weather.
+        enforcement: wall
+        deliberation: ["BiomeLogic outsideCurveFor / outsideScalarFor — fromSky", "lint:biome (d)"]

@@ -1,0 +1,36 @@
+# The incandescence scale — a law of nature, received from the code that
+# implements it (platform lib/fire/: FireApi.incandescenceOf, read by
+# analyze temperature, the glass gather and a lit burner's glow). Census:
+# docs/slates/society/principle-census.md § Fire.
+title: The Incandescence Scale
+instrument: natural
+status: draft
+version: v0
+anchor: "Draper point (wikidata:Q3449453)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/fire.md § 3. The combustion driver — incandescence is one scale
+departs:
+  - The glow is five named colors at fixed temperatures, not a black-body spectrum.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A hot body glows by its temperature alone: dull red from 800 K,
+          cherry red from 950 K, orange from 1150 K, yellow from 1300 K, and
+          white from 1500 K, each band up to the next. Below 800 K it does not
+          glow.
+        enforcement: wall
+        deliberation: [FireApi.incandescenceOf(K)]
+      - id: "1.2"
+        text: >-
+          Every hot body speaks the same scale: a kiln's spy-hole, a glass
+          gather, a burner seen in the dark. A light with no hot body is
+          described by its own color temperature.
+        enforcement: wall
+        deliberation: [analyze temperature; look — the burner's held heat]

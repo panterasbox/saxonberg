@@ -1,0 +1,66 @@
+# Green ware dries against the air — a law of nature, received from the code
+# that implements it (platform lib/material/Greenware over MoistureMixin; the
+# drying-crack rule cure.crackRate). Census:
+# docs/slates/society/principle-census.md § Materials and making.
+title: Green Ware Dries Against the Air
+instrument: natural
+status: draft
+version: v0
+anchor: "Greenware"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/ceramics.md § Green ware — the water decides
+departs:
+  - Drying is one moisture figure per piece, not a gradient from skin to core.
+  - Its water freezes at 273.15 K and boils at 373.15 K whatever the pressure or what is dissolved in it.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          Shaped clay is green until fired. Its dryness is measured against the
+          air: d = (1 − moisture) ÷ (1 − the air's equilibrium moisture).
+        enforcement: wall
+        deliberation: [GreenwareMixin]
+      - id: "1.2"
+        text: >-
+          Green ware is plastic below d = {green.leatherAt}, leather-hard below
+          {green.boneDryAt}, and bone-dry from it. Leather-hard ware can be trimmed, joined and
+          stamped; only bone-dry ware can be fired.
+        enforcement: wall
+        deliberation: [GreenwareMixin.greenState; canTrim/canJoin/canStamp; isFireable]
+        parameter: { key: [green.leatherAt, green.boneDryAt], value: [0.3, 0.85], range: [[0.2, 0.45], [0.75, 0.95]], setBy: the Prime Minister }
+      - id: "1.3"
+        text: >-
+          Rain wets uncovered green ware. Green ware whose wetness rises by
+          more than {green.slumpWetting} between two reads slumps, whatever its
+          dryness. Rain also soaks into it by equilibrium-moisture and holds it
+          back from drying.
+        enforcement: wall
+        deliberation: [GreenwareMixin.reconcileGreen; Wet.takeRain]
+        cites: [equilibrium-moisture/1.4]
+        parameter: { key: green.slumpWetting, value: 0.15, range: [0.08, 0.3], setBy: the Prime Minister }
+      - id: "1.4"
+        text: >-
+          Green ware short of bone-dry at either of two reads shatters if its
+          own temperature between them went below 273.15 K (frost) or above
+          373.15 K (steam).
+        enforcement: wall
+        deliberation: [GreenwareMixin weather read — frost, steam burst]
+      - id: "1.5"
+        text: >-
+          Green ware checks as it dries by equilibrium-moisture's rule, with its
+          clay's crack risk as its tolerance.
+        enforcement: wall
+        deliberation: [Moist.dryingCrackRisk; MaterialApi.dryingCrackRiskOf]
+        cites: [equilibrium-moisture/1.5, clay-composition/1.3]
+      - id: "1.6"
+        text: >-
+          Ruined green ware is still clay and can be trodden back into clay.
+          Firing ends green ware for good.
+        enforcement: wall
+        deliberation: [ceramics.md § Tempering — it reclaims; Green ends at firing]

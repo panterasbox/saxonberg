@@ -360,7 +360,7 @@ that channel (`moderator:manage:banned_users`,
 
 ## The conduct code and the public log
 
-The code is a `conduct-code` document at `/platform/conduct/current`
+The code is a `conduct-code` document at `/compact/conduct/current`
 (`moderation.conductPath`), shipped by the platform pack; rule numbers are
 never reused. It is read in the game by `conduct` and on the web,
 signed out, at `GET /api/conduct` (the front page's `?conduct` view).

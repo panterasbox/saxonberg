@@ -1,0 +1,29 @@
+# The Q10 temperature coefficient — a law of nature, received from the code
+# that implements it (platform MetabolicMixin.thermalMultiplier; dials in
+# METABOLIC_DEFAULTS). Census: docs/slates/society/principle-census.md § Heat
+# ("Q10 metabolic scaling").
+title: The Q10 Temperature Coefficient
+instrument: natural
+status: draft
+version: v0
+anchor: "Q10 temperature coefficient"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § Q10
+    - docs/subsystems/metabolism.md § Basal drain
+departs:
+  - One coefficient (2.5) and one reference core (310 K) serve every species.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body's basal drain (basal-metabolism/1.1) is
+          multiplied by its temperature factor 2.5^((T_core − 310 K) / 10 K),
+          T_core its core temperature in K.
+        enforcement: wall
+        deliberation: ["MetabolicMixin.thermalMultiplier; Q10_COEFFICIENT, Q10_REFERENCE_TEMP_K"]

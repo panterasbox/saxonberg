@@ -1,0 +1,76 @@
+# Sound and smell fade with distance — a law of nature, received from the
+# code that implements it (lib/perception/AudienceGather — the sound push;
+# SmellModality — HOP_TAU and the odor-unit walk; lib/place/Traversal; the
+# Medium vocabulary's soundHopTau). Census:
+# docs/slates/society/principle-census.md § Light — "Sound and smell
+# attenuate per hop".
+title: Sound and Smell Carry
+instrument: natural
+status: draft
+version: v0
+anchor: "Attenuation (wikidata:Q2357982)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/senses.md § Propagation walks (field modalities), § One smell
+    - docs/subsystems/underwater.md § The medium
+departs:
+  - Distance is counted in places crossed, not meters, and stops at two places away.
+  - A wall passes no sound or smell unless a boundary is authored in it; real walls leak.
+  - A place's standing sound reaches its neighbors undimmed except by their boundaries; only a sound event fades by distance.
+  - A vacuum blocks only where a place declares its own vacuum, not one it inherits.
+  - Every place crossed costs the same 20 dB, whatever its size.
+articles:
+  - id: "1"
+    title: The way between
+    provisions:
+      - id: "1.1"
+        text: >-
+          Sound and smell pass from place to place only through ways, and
+          reach at most two places away: through a boundary at that
+          boundary's transmissivity for the channel, and through an open way
+          at a transmissivity of 1. A place whose own air is a vacuum
+          receives neither.
+        enforcement: wall
+        deliberation: [getObviousNeighbours; MAX_HOPS = 2; EXIT_TAU = 1; transmissivityInto('sound' | 'smell'); atmosphereBlocks]
+  - id: "2"
+    title: Sound
+    provisions:
+      - id: "2.1"
+        text: >-
+          A sound event reaches a listener at L = L₀ + 10·log₁₀(τ), where L₀
+          is its level at the source in decibels and τ the product of every
+          way's transmissivity and every place's falloff (2.2) along the
+          path. A sound that arrives below 10 dB is not heard.
+        enforcement: wall
+        deliberation: [AudienceGather.linearToDb — the cumulative tau; Sound.DEFAULT_HEARING_THRESHOLD_DB = 10, Scene.toAudible]
+      - id: "2.2"
+        text: >-
+          Each place crossed in air costs a sound 20 dB (τ = 0.01). Each band
+          crossed under water costs it about 5 dB (τ = 0.3).
+        enforcement: wall
+        deliberation: [AudienceGather PER_HOP_TAU = 0.01; MEDIA.water.soundHopTau = 0.3]
+      - id: "2.3"
+        text: >-
+          In air a listener hears a sound from the direction of the first way
+          it left its source by. Under water a sound comes from no direction.
+        enforcement: wall
+        deliberation: [AudienceGather — first-hop direction; Medium.soundCarriesDirection]
+      - id: "2.4"
+        text: >-
+          Sounds from separate sources add by power, not by decibels: two 60
+          dB sources make about 63 dB.
+        enforcement: wall
+        deliberation: ["the hearing walk's 10^(dB/10) accumulator"]
+  - id: "3"
+    title: Smell
+    provisions:
+      - id: "3.1"
+        text: >-
+          A smell's strength is its amount over its odor threshold, in odor
+          units. Each place crossed leaves it one thirtieth as strong, times
+          any boundary's transmissivity for smell. Every source is kept.
+        enforcement: wall
+        deliberation: [SmellModality HOP_TAU = 1/30; DissolvedAromatics.thresholdFor]

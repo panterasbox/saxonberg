@@ -1,6 +1,13 @@
 # ⭐ The Saxonberg Conduct Code — draft v0 (moderation-slate § 15), verbatim.
 #
-# Canonical here, at /platform/conduct/current (the setting
+# ⭐ LAW, moved here 2026-12-06 from /platform/conduct/current (owner): it is the
+# criterion for judging persons, so the executive's pen (the PM's seat holds
+# /platform) must not hold it. It lives in the law pack's untitled /compact
+# root: written by the founding, received at ratification (constitution IX.4),
+# changed afterwards only by enactment. The floor every holder's house rules
+# sit on (the Moderation Act).
+#
+# Canonical here, at /compact/conduct/current (the setting
 # `moderation.conductPath` names it); mirrored to panterasbox.com, Discord's
 # rules screen, Twitch's chat rules and the YouTube channel description —
 # the mirrors follow this source.
@@ -10,7 +17,7 @@
 # it cited. A new rule takes the next number.
 title: Saxonberg Conduct Code
 version: v0
-status: provisional · v0 · set by the operator, amendable by the Compact
+status: provisional · v0 · received law, written by the founding, amendable by the Compact
 applies: >-
   This code applies everywhere Saxonberg gathers: the game, Discord, Twitch
   and YouTube. The rules and their numbers are the same in every place.
@@ -53,7 +60,7 @@ rules:
   - number: 7
     title: Nothing illegal, and no sexual content involving minors, ever.
     text: >-
-      The legal floor; not amendable.
+      The law of the land, which binds here whatever this code says.
   - number: 8
     title: Play your own character.
     text: >-

@@ -1,0 +1,103 @@
+# Power balance — a law of nature, received from the code that implements it
+# (/system/energy Dispatch, GridCatalogue, GridPoweredMixin; the kernel
+# PowerSourceMixin). Census: docs/slates/society/principle-census.md § Water,
+# air and earth.
+title: Power Balance
+instrument: natural
+status: draft
+version: v0
+anchor: "Balancing of electric grids"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/energy.md § Sources — the PowerSource protocol
+    - docs/subsystems/energy.md § Draw and load
+    - docs/subsystems/energy.md § Dispatch and the moving rate
+    - docs/subsystems/energy.md § Shedding — by consent first, nothing immune
+departs:
+  - Supply and load balance instantly; there is no frequency, voltage or line loss.
+  - An appliance's draw is one number, its rating; there is no starting surge or power factor.
+articles:
+  - id: D
+    title: Terms
+    provisions:
+      - id: D.1
+        text: >-
+          A supply is a set of sources and the premises their lines reach. A
+          premises is a parcel that declares a posture: off-grid, domestic,
+          commercial or industrial. A cut is a break in a line at a node; it
+          darkens that node and everything downstream of it. A source of its
+          own is a source a premises names on its own claim.
+        enforcement: norm
+        deliberation: [GridCatalogue — trunk, nodes, cuts; PowerBand; ParcelApi.powerOf]
+      - id: D.2
+        text: >-
+          A posted load is one appliance line's draw, as posted to the
+          premises' book. An enrolled premises has signed up to the
+          utility's demand response and posted the order its lines go in.
+          A source's rate is its posted price per kWh.
+        enforcement: norm
+        deliberation: [PowerLedger; Dispatch — DispatchLine, enrolled, order, rate]
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A source delivers what its own physics makes now, in watts, and
+          never more than its rating.
+        enforcement: wall
+        deliberation: [PowerSourceMixin.outputW — hydro ρ·g·h·Q·η, wind ½·ρ·A·v³·η, sun]
+      - id: "1.2"
+        text: >-
+          An appliance draws its rated watts × its duty (0–1; 1 unless the
+          appliance says otherwise) while it runs and is plugged in, and
+          nothing otherwise; one whose draw is its posture draws its premises'
+          whole ceiling.
+          A premises draws the sum of its running, unshed lines, capped at
+          its posture's ceiling: domestic {energy.band.domesticW} W,
+          commercial {energy.band.commercialW} W, industrial
+          {energy.band.industrialW} W. Over the ceiling, every line is scaled
+          down alike. An off-grid premises draws nothing from a supply.
+        enforcement: wall
+        cites: [power-balance/S.1]
+        deliberation: [GridPoweredMixin.drawW, drawDuty, ratedDrawW; PostureCap; energy.band.*]
+      - id: "1.3"
+        text: >-
+          A supply carries no more load than its sources deliver. Sources are
+          taken up in order of rate, cheapest first, ties in the order the
+          supply names them; the dearest source carrying anything is the
+          marginal one.
+        enforcement: wall
+        deliberation: [Dispatch — rebuilt on load and source events]
+      - id: "1.4"
+        text: >-
+          When a supply is short, load is shed until it is not: first the
+          posted loads of enrolled premises, round by round — every enrolled
+          premises' first line, then every second, the biggest draw first
+          within a round; then whole premises in the utility's posted order
+          of classes and named premises, a premises in arrears in the class
+          arrears and otherwise in its posture's class, the biggest draw first
+          within a class. A premises in no named class sheds last. Restoring
+          follows the same computation with more supply.
+        enforcement: wall
+        deliberation: [Dispatch shedding; power order, power enroll]
+      - id: "1.5"
+        text: >-
+          Nothing is immune. At zero supply every premises on the supply goes
+          dark, unless it has a source of its own.
+        enforcement: wall
+        cites: [power-balance/1.6]
+        deliberation: [energy.md § Own source and backup]
+      - id: "1.6"
+        text: >-
+          A place has power only while its supply delivers more than 0 W, no
+          cut lies between it and its sources, and it is not shed; or while a
+          source of its own delivers more than 0 W and has not shed its line.
+        enforcement: wall
+        deliberation: [GridCatalogue.energizedAtSync; GridPoweredMixin.isPowered — isShedSync, isOnOwnSupplySync]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "The posture ceilings: domestic {energy.band.domesticW} W; commercial {energy.band.commercialW} W; industrial {energy.band.industrialW} W.", parameter: { key: [energy.band.domesticW, energy.band.commercialW, energy.band.industrialW], value: [3000, 12000, 60000], range: [[1500, 6000], [6000, 24000], [30000, 120000]], setBy: the Prime Minister } }

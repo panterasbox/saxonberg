@@ -1,0 +1,110 @@
+title: Law
+# ⭐ An instrument of the Compact's own law (legal-code-slate): the
+# constitution, an act, a charter. One document per instrument, at
+# /compact/law/<leaf>; the leaf is the instrument's citation key.
+#
+# ⭐⭐ The Compact owns ALL of it (owner, 2026-12-06): "the compact does own
+# the laws of nature. they own all of it. if they say up is down then up is
+# down." A law of nature is a law like any statute — same kind, same shape —
+# received from whichever code implements it and amendable by the polity; an
+# amendment to one is work for the executive (the code must change to match).
+# Laws differ in what inspired them, never in kind: some have a real-world
+# anchor (a Wikipedia/Wikidata entry, a real statute) and some do not, and
+# that is fine. (This supersedes the 2026-12-05 separate `Principle` record
+# and the "tier B is not law" line.)
+#   - A natural law's constants are legal parameters like a statute's — the
+#     law holds the number (owner, 2026-12-06: "parameters with PM tuning").
+#     A tunable constant carries `setBy: the Prime Minister` and a `range`;
+#     the PM may move it within the range, and only a law moves the range. A
+#     constant of reality (the latent heat of water, g on Earth) carries no
+#     setBy: only amendment changes it.
+#   - Natural laws and the game's own rules live at /compact/law/nature/<key>
+#     and /compact/law/rules/<key>; a realm's own law lives at <extent>/law/
+#     and cites down into this.
+
+# ⛔ Provision ids are NEVER reused (the conduct code's rule). A repealed
+# provision keeps its id and is marked, so every citation — from a ruling, a
+# log line, later from code (`@clause`) — always points at the text it meant.
+# A provision's full citation is `<leaf>/<id>`: `constitution/I.7`. The leaf
+# is the file's own name, unique across /compact/law however deep it sits —
+# `newton-cooling/1.2`, never `nature/newton-cooling/1.2` — so a law may move
+# between folders without breaking a citation.
+#
+# The provisions only. Rationale lives in the slates and the drafting record
+# (docs/compact/governance/draft-constitution.md), never in the law.
+#
+# ⚠ Not yet here, named so nobody invents it: typed clauses (the closed
+# clause-`kind` vocabulary — legal-code-slate § A law is prose plus typed
+# clauses) arrive with the first statute that needs one, and with the
+# clerk's check that a clause matches the code citing it.
+traits:
+  shipped: { dir: law }
+  titled: { field: title }
+fields:
+  title: { type: string, required: true }
+  # The instrument type, from legal-code-slate § The instrument taxonomy:
+  # constitution · directive · parameter · prohibition · structural ·
+  # appropriation · charter · declaratory · natural (a law of how the world
+  # works, read by the code that implements it).
+  instrument: { type: string, required: true }
+  # draft · in-force · repealed · superseded · suspended
+  status: { type: string, required: true }
+  version: { type: string, required: true }
+  # { process, body, when, deliberation? } — `deliberation` lists where the
+  # law was actually decided (a slate section and its ruling, a requirements
+  # doc, an MR, a commit, a forum thread): its legislative history. Received
+  # law points at the development record that already exists (owner,
+  # 2026-12-06); every pre-ratification change is a new version with its MR.
+  # `process: founding` + `body: the founder` = received law: WRITTEN BY THE
+  # FOUNDER before ratification (constitution IX.1), with no seat's pen — the
+  # PM's included; the executive does not write law, and this pack claims no
+  # title, so only the pack (the founder's MRs, in git) writes /compact/law. It
+  # takes force at ratification by IX.4. After ratification no one holds a
+  # law's pen: only the enactment process writes it, each house's Speaker
+  # certifying its count (owner, 2026-12-06; a legislative Clerk is left to the
+  # floor build).
+  # `process: proprietary` + `body:` the holder = house rules (the House Rules
+  # Act): written by the title holder for its own extent, at <extent>/law/.
+  # `process: founding` is received law, honest
+  # and with the same force as any enacted law (legal-code-slate § received
+  # law). `when` is empty until the instrument takes force.
+  enactment: { type: map, required: true }
+  preamble: { type: string }
+  # ⭐ Any law may name what inspired it and where it departs (owner,
+  # 2026-12-06): `anchor` — its real-world counterpart (a Wikidata id or URL,
+  # a real statute), absent when there is none; `departs` — where our world
+  # differs from the real one, simplifications included.
+  anchor: { type: string }
+  departs: { type: list }
+  # Articles, each { id, title, text?, provisions: [ provision ] }.
+  #
+  # ⭐ A STATUTE IS A SPECIFICATION FOR THE EXECUTIVE (owner, 2026-12-06): its
+  # reader is the agents doing executive work and the code they write, not
+  # the public (the constitution is for people; the Compact Papers explain
+  # both). So every provision is testable — it says what happens ("is
+  # refused", "is recorded", "lapses when") — and openness appears only where
+  # judgment is intended, and says so. A provision:
+  #   id           stable, never reused; code cites it (`@clause`)
+  #   text         the rule; a parameter's value is INTERPOLATED, never
+  #                restated: "{moderation.holdBackstop}"
+  #   parameter?   { key, value, range?, setBy? } — ⭐ THE LAW IS THE RECORD
+  #                OF TRUTH for a legal parameter; settings (app_settings) is
+  #                its PROJECTION, which the code reads. The installer
+  #                projects `value`; `config` refuses a key a law names; it
+  #                changes only by a new version of the law. `range` +
+  #                `setBy` delegate a dial: the seat's order is a recorded act,
+  #                refused outside the range, and the value in force is the
+  #                law's default overridden by the latest valid order (law →
+  #                recorded order → projection; constitution VI.1).
+  #                A key a law clause names IS legal (derived, never tagged);
+  #                a key a Principle names is a constant of nature (tier B);
+  #                every other key is operational and stays settings'.
+  #   enforcement? wall (code refuses) · camera (code records, people judge) ·
+  #                witness (a person observes) · norm (stated) — what the
+  #                executive must build, and what violation is possible
+  #   judges?      { criterion, appeal } — required when the provision
+  #                decides something about a person (lens 7)
+  #   deliberation? where it was decided (slate section, MR, commit, thread)
+  #   cites?       other provisions (`<leaf>/<id>`) or `principle:<key>`
+  # The constitution's provisions use only id and text.
+  articles: { type: list, required: true }

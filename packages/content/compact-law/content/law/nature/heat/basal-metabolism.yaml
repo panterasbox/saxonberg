@@ -1,0 +1,56 @@
+# Basal metabolism — a law of nature, received from the code that implements
+# it (platform MetabolicMixin's basal drain; trade-ranching
+# Herdbook.roomHeatExchange). Census: docs/slates/society/principle-census.md
+# § Heat ("Basal drain scales with mass").
+title: Basal Metabolism
+instrument: natural
+status: draft
+version: v0
+anchor: "Kleiber's law (wikidata:Q911088)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/metabolism.md § Basal drain
+departs:
+  - A body's basal drain is linear in its mass (exponent 1), not Kleiber's mass^0.75.
+  - A body's heat made at rest scales with its skin (exponent 2/3); only a housed herd's heat uses mass^0.75.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A body drains satiation by 0.02 and hydration by 0.03 percentage
+          points per game-minute at rest, times (its mass / 70 kg), times
+          its temperature factor.
+        enforcement: wall
+        cites: [q10/1.1]
+        state: "mass exponent 1 here, 2/3 in heat-budget/1.1, 0.75 in room-envelope/2.2 — see issue #227"
+        deliberation: ["MetabolicMixin.basalDrain; BASAL_SATIATION_PER_MIN 0.02, BASAL_HYDRATION_PER_MIN 0.03, REFERENCE_MASS_KG 70"]
+      - id: "1.2"
+        text: >-
+          The heat a body makes at rest is set by heat-budget/1.1:
+          58.2 W per square meter of skin, A = 0.1·m^(2/3) m², m in kg.
+        enforcement: wall
+        cites: [heat-budget/1.1]
+        state: "see issue #227"
+        deliberation: [ThermalRegulationMixin.regBudget metRest]
+      - id: "1.3"
+        text: >-
+          Food and heat are tied at rest: one resting minute's satiation drain
+          (0.02 points) pays for one minute of the body's resting heat. Each
+          joule of shivering costs 0.02 / (58.2·A·60) satiation points.
+        enforcement: wall
+        cites: [heat-budget/1.4]
+        state: "the drain scales by m, the heat by m^(2/3), so the price of a joule in food differs by body size — see issue #227"
+        deliberation: ["regBudget shiverPctPerJ = BASAL_SATIATION_PER_MIN / (metRest × 60)"]
+      - id: "1.4"
+        text: >-
+          A housed herd's heat follows room-envelope/2.2, by
+          mass^0.75.
+        enforcement: wall
+        cites: [room-envelope/2.2]
+        state: "see issue #227"
+        deliberation: [Herdbook.roomHeatExchange]

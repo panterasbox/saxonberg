@@ -1,0 +1,53 @@
+# Evaporative cooling — a law of nature, received from the code that
+# implements it (platform lib/thermal: ThermalMixin.evaporativeDepressionK;
+# lib/material/Evaporation.wetBulbK; ThermalRegulation's sweat ceiling).
+# Census: docs/slates/society/principle-census.md § Heat ("Evaporative cooling").
+title: Evaporative Cooling
+instrument: natural
+status: draft
+version: v0
+anchor: "wet-bulb temperature (wikidata:Q3517825)"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/thermal.md § Evaporation carries heat away
+departs:
+  - The wet-bulb temperature comes from Stull's approximation at standard pressure.
+  - A wet body sits at a fixed share of the way to the wet bulb, not at a computed evaporation rate.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          A wet body in air sits below the air by wetness × (T_air −
+          T_wetbulb) × {thermal.evaporation.efficiency} K. A body wet to 0.01
+          or less, or in air at or below its wet bulb, is not cooled.
+        enforcement: wall
+        parameter: { key: thermal.evaporation.efficiency, value: 0.8, range: [0.5, 1.0], setBy: the Prime Minister }
+        deliberation: [ThermalMixin.evaporativeDepressionK]
+      - id: "1.2"
+        text: >-
+          The wet bulb, in °C, is T·atan(0.151977·√(RH + 8.313659)) +
+          atan(T + RH) − atan(RH − 1.676331) + 0.00391838·RH^1.5·atan(0.023101·RH)
+          − 4.686035, T the air in °C and RH its relative humidity in percent,
+          held between 1 and 100. Every reader uses this one formula.
+        enforcement: wall
+        deliberation: [Evaporation.wetBulbK — Stull 2011]
+      - id: "1.3"
+        text: >-
+          Evaporation cools only in air. A body immersed, on a lit fire, in a
+          shut cold box, or dry, is not cooled by it.
+        enforcement: wall
+        deliberation: [evaporativeDepressionK returns 0]
+      - id: "1.4"
+        text: >-
+          A vessel weeping its liquid through a porous wall counts its surface
+          as fully wet. Its unsealed porous wall loses porosity ×
+          {thermal.evaporation.seepLPerHourPerL} × the liters it holds, per
+          hour.
+        enforcement: wall
+        parameter: { key: thermal.evaporation.seepLPerHourPerL, value: 0.02, range: [0.01, 0.04], setBy: the Prime Minister }
+        deliberation: [faces.md — the weeping jar; Bulkable.leakLPerHour]

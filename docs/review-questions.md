@@ -399,6 +399,16 @@ guild, a company) belongs with that body, not in the polity's list. *Evidence:* 
 centralized list we hate."* Offices became `office` rows citing the law that creates each, and the Guild Master and the
 Show Owner left the Compact's list for their own bodies.
 
+### P26. When a build moves files, does the plan list the tests that build those paths from pieces?
+
+A move's proof greps every old path as a whole literal. A test that builds the path from pieces cannot be found that
+way: `join(root, "thing", "crop", "flax-sheaf.yaml")`, a category prefix plus a verb, a flat `readdir` of a folder that
+later splits. So the plan's citer census lists **two** sets: the literal citers, and the tests that compose a path under
+a folder the build moves (grep for the folder's segment names, not the full path). Each gets read through the shared
+reader or a catalogue lookup by word, or is rewritten in the wave that moves its folder. *Evidence:* row-folders !802.
+Every move wave broke such tests, about 60 files in all, and they surfaced only in `test:near` and the final suite
+(3 packages red). The census-and-ratchet lint for them is #234.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?

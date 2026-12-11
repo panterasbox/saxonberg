@@ -1,0 +1,62 @@
+# The hive winter equation — a law of nature, received from the code that
+# implements it (trade-apiculture lib/Colony and thing/Hive: the heat-loss
+# balance over the hive's envelope). Census:
+# docs/slates/society/principle-census.md § Life.
+title: The Hive Winter Equation
+instrument: natural
+status: draft
+version: v0
+anchor: "honey bee winter cluster"
+enactment:
+  process: founding
+  body: the founder
+  when: ""
+  deliberation:
+    - docs/subsystems/apiculture.md § The winter equation
+departs:
+  - The cluster heats only a fixed share of the hive's heat loss (1.2), with the entrance's leak folded into that share rather than modeled as an opening.
+  - The cluster holds one of two temperatures, switched by the outside temperature alone, not by the calendar.
+articles:
+  - id: "1"
+    title: The law
+    provisions:
+      - id: "1.1"
+        text: >-
+          It is brood season while the outside temperature is
+          {apiculture.flightK} K or warmer. A cluster holds
+          {apiculture.broodClusterK} K in brood season and
+          {apiculture.winterClusterK} K otherwise. An outside temperature not
+          yet resolved reads as {apiculture.mildK} K.
+        enforcement: wall
+        deliberation: [Colony.reconcileColony — clusterK; Colony.outsideK]
+      - id: "1.2"
+        text: >-
+          The power a colony spends is P = U × max(0, cluster − outside) ×
+          {apiculture.coupling} watts, where U is the hive's heat-loss
+          coefficient in W/K, computed from its walls as a room's is.
+        enforcement: wall
+        cites: [room-envelope/1.2]
+        deliberation: [Hive.lossCoefficientWperK — envelopeCoefficients().uWperK; apiculture.coupling]
+      - id: "1.3"
+        text: >-
+          Honey burned, in kg = ({apiculture.maintenanceKgPerDay} kg per game
+          day × strength + P × 86400 ÷ {apiculture.honeyJPerKg} J/kg) × game
+          days, where strength runs 0 to 1. Nothing about a single hive is
+          authored; a better-walled hive burns less.
+        enforcement: wall
+        deliberation: [Colony — burnKg]
+      - id: "1.4"
+        text: >-
+          A colony's clock runs while its keeper is away.
+        enforcement: wall
+        deliberation: [apiculture.md — no far-past guard]
+  - id: S
+    title: Schedule
+    provisions:
+      - { id: S.1, text: "Flying weather and brood season begin at {apiculture.flightK} K.", parameter: { key: apiculture.flightK, value: 283, range: [281, 287], setBy: the Prime Minister } }
+      - { id: S.2, text: "The brood-nest temperature: {apiculture.broodClusterK} K.", parameter: { key: apiculture.broodClusterK, value: 308 } }
+      - { id: S.3, text: "The winter cluster temperature: {apiculture.winterClusterK} K.", parameter: { key: apiculture.winterClusterK, value: 293, range: [288, 300], setBy: the Prime Minister } }
+      - { id: S.4, text: "An unresolved outside reads as {apiculture.mildK} K.", parameter: { key: apiculture.mildK, value: 293, range: [283, 298], setBy: the Prime Minister } }
+      - { id: S.5, text: "The share of the hive's heat loss the cluster pays: {apiculture.coupling}.", parameter: { key: apiculture.coupling, value: 0.35, range: [0.2, 0.7], setBy: the Prime Minister } }
+      - { id: S.6, text: "A full-strength colony's upkeep: {apiculture.maintenanceKgPerDay} kg of honey per game day.", parameter: { key: apiculture.maintenanceKgPerDay, value: 0.04, range: [0.02, 0.08], setBy: the Prime Minister } }
+      - { id: S.7, text: "The energy in honey: {apiculture.honeyJPerKg} J/kg.", parameter: { key: apiculture.honeyJPerKg, value: 12500000 } }
