@@ -926,7 +926,7 @@ nightly wipe, which takes the bots' rows):
 
 6. Note whether each stop was clean (the 30 s shutdown save). Carry the
    report into a docs MR with the tier decision and its numbers written
-   under it. If the bench calls for a new tier, that is a cluster change
+   under it, and `ops/bench/budget` naming it (*The budget* below). If the bench calls for a new tier, that is a cluster change
    (and the move a later build's: `restore --into` is in
    data-and-backups-slate).
 
@@ -935,11 +935,12 @@ Archivist (today the Prime Minister, holding both shares) runs
 *The drill* above against the newest nightly copy, or makes one first with
 *A copy now*. `archive log` then shows `drill passed`.
 
-**The budget**: run a confirm bench (`--players 10 --minutes 10`, by *The
-bench on the box*); commit its report and `ops/bench/budget` naming it (one
-line, the report's file name). The soak lane compares against it weekly
-(`tools/bench --budget`, `SOAK_BENCH_LIMIT_PCT`, default 20 %) and files a
-`soak` issue on a rise. Changing the budget later is the same commit.
+**The budget** (owner, 2026-12-10: no confirm bench; the live bench is the
+budget): commit `ops/bench/budget` naming the live bench's report (one
+line, the report's file name) in the same docs MR as the report. The soak
+lane compares against it weekly (`tools/bench --budget`,
+`SOAK_BENCH_LIMIT_PCT`, default 20 %) and files a `soak` issue on a rise.
+Changing the budget later is the same commit.
 
 ## ⭐ The deployment repo — one per instance (designed 2026-11-29, not built)
 

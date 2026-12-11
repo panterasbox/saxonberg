@@ -232,6 +232,9 @@ Lens 1: what a world costs is derivable from what its people do.
   bench calls for a new cluster; it goes to data-and-backups-slate. Blocking drive step 6 becomes the drill on step 5's
   copy, and live step 2 becomes *the first drill on the box* (and the tier change if the bench calls for one).
 
+- ⚖ **No confirm bench** (owner, 2026-12-10): with nothing moved, the live bench's report is the budget. Live step 3
+  is retired; live step 1's report is committed as `ops/bench/budget`.
+
 ## Lens pass
 
 - **1 Pedagogy.** The cost of a world is derived from what its people do, shown as a report anyone can read.
