@@ -7,16 +7,16 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { InfluenceApi } from '../influence';
+import { StandingApi } from '../standing';
 import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
 import { PersistApi } from '../persist';
 import { StuffApi } from '../stuff';
 import { AccessApi } from '../access';
 import { ExecutionContextApi } from '../execution-context';
-import CapitalStandings from '../../platform/idea/standings/CapitalStandings';
-import CapitalLine from '../../lib/standing/CapitalLine';
-import type { CapitalLineFields } from '../../lib/standing/CapitalLine';
+import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
+import StandingLine from '../../lib/standing/StandingLine';
+import type { StandingLineFields } from '../../lib/standing/StandingLine';
 import { User } from '../../lib/identity/User';
 import { TwitchProfile } from '../../lib/identity/TwitchProfile';
 import { Stuff } from '../../lib/stuff/Stuff';
@@ -25,8 +25,8 @@ import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 const WREN = '/platform/agent/Avatar/wren';
 const FOUNDER = '/platform/agent/Avatar/bob';
 
-let ledger: CapitalLineFields[];
-let standings: CapitalStandings;
+let ledger: StandingLineFields[];
+let standings: LedgerStandings;
 /** Twitch id → user id. */
 let links: Map<string, string>;
 const users: Record<string, { compact: string; twitch?: string }> = {
@@ -34,7 +34,7 @@ const users: Record<string, { compact: string; twitch?: string }> = {
   founder: { compact: 'bob' },
 };
 
-function line(f: Partial<CapitalLineFields> & Pick<CapitalLineFields, 'n' | 'kind'>): CapitalLineFields {
+function line(f: Partial<StandingLineFields> & Pick<StandingLineFields, 'n' | 'kind'>): StandingLineFields {
   return { day: '2026-01-02', at: 1_000 + f.n, ...f };
 }
 
@@ -67,7 +67,7 @@ beforeEach(async () => {
   ];
   links = new Map([['111', 'u1']]);
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
-  vi.spyOn(CapitalLine, 'all').mockImplementation(async () => ledger.map((f) => CapitalLine.of(f)));
+  vi.spyOn(StandingLine, 'all').mockImplementation(async () => ledger.map((f) => StandingLine.of(f)));
   vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockImplementation(async (id: string) => {
     const user = links.get(id);
     return user ? ({ _id: users[user]!.twitch } as TwitchProfile) : null;
@@ -83,7 +83,7 @@ beforeEach(async () => {
   vi.spyOn(DocumentApi, 'read').mockResolvedValue(null);
   vi.spyOn(AccessApi, 'requireShown').mockImplementation(() => undefined);
   vi.spyOn(AccessApi, 'requireReader').mockImplementation(() => undefined);
-  standings = makeStuffAtPath(() => new CapitalStandings(), '/platform/idea/standings/CapitalStandings');
+  standings = makeStuffAtPath(() => new LedgerStandings(), '/platform/idea/standings/LedgerStandings');
   await asSystem(() => standings.warm());
 });
 
@@ -94,21 +94,21 @@ afterEach(() => {
 
 describe('the fold', () => {
   it('a supporter answers for their linked identity: two gifts, one reversed', () => {
-    expect(InfluenceApi.standingOf(WREN, 'capital').scalar).toBe(5);
+    expect(StandingApi.standingOf(WREN, 'capital').scalar).toBe(5);
   });
 
   it("the founder's match follows each mint and its reversal, plus one", () => {
-    expect(InfluenceApi.standingOf(FOUNDER, 'capital').scalar).toBe(6);
+    expect(StandingApi.standingOf(FOUNDER, 'capital').scalar).toBe(6);
     // supporters + 1 ≤ founder, always (the founder's majority).
-    expect(InfluenceApi.standingOf(WREN, 'capital').scalar + 1).toBeLessThanOrEqual(InfluenceApi.standingOf(FOUNDER, 'capital').scalar);
+    expect(StandingApi.standingOf(WREN, 'capital').scalar + 1).toBeLessThanOrEqual(StandingApi.standingOf(FOUNDER, 'capital').scalar);
   });
 
   it("an account's roll-up reads its Compact character", () => {
-    expect(InfluenceApi.standingForAccount('account:u1', [WREN, '/platform/agent/Avatar/alt'], 'capital').scalar).toBe(5);
+    expect(StandingApi.standingForAccount('account:u1', [WREN, '/platform/agent/Avatar/alt'], 'capital').scalar).toBe(5);
   });
 
   it('Prime subs and unlinked or off-air lines count for nobody', () => {
-    expect(InfluenceApi.standingOf('/platform/agent/Avatar/anyone', 'capital').scalar).toBe(0);
+    expect(StandingApi.standingOf('/platform/agent/Avatar/anyone', 'capital').scalar).toBe(0);
   });
 
   it('linking moves a holder: the fold answers the new account at once', async () => {
@@ -116,21 +116,21 @@ describe('the fold', () => {
     links.set('999', 'u2');
     ledger.push(line({ n: 11, kind: 'gift', holder: 'twitch:999', outcome: 'minted', era: 'beta', units: 300 }));
     await asSystem(() => standings.warm());
-    expect(InfluenceApi.standingOf('/platform/agent/Avatar/ash', 'capital').scalar).toBe(3);
+    expect(StandingApi.standingOf('/platform/agent/Avatar/ash', 'capital').scalar).toBe(3);
     links.delete('999');
     await asSystem(() => standings.warm());
-    expect(InfluenceApi.standingOf('/platform/agent/Avatar/ash', 'capital').scalar).toBe(0);
+    expect(StandingApi.standingOf('/platform/agent/Avatar/ash', 'capital').scalar).toBe(0);
     delete users['u2'];
   });
 
   it("an era's weight scales what it counts", async () => {
     vi.spyOn(DocumentApi, 'read').mockResolvedValue({ data: { name: 'beta', weight: 0.5 } } as never);
     await asSystem(() => standings.warm());
-    expect(InfluenceApi.standingOf(WREN, 'capital').scalar).toBe(2.5);
+    expect(StandingApi.standingOf(WREN, 'capital').scalar).toBe(2.5);
   });
 
   it('with no ledger singleton every read is zero', () => {
     StuffApi.clearAll();
-    expect(InfluenceApi.standingOf(WREN, 'capital').scalar).toBe(0);
+    expect(StandingApi.standingOf(WREN, 'capital').scalar).toBe(0);
   });
 });

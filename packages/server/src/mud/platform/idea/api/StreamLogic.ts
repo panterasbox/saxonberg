@@ -45,7 +45,7 @@ import { TwitchRelayReader } from '../../../../backend/TwitchRelayReader';
 import { createHash, randomBytes } from 'node:crypto';
 import { DocumentApi } from '../../../api/document';
 import { CompactApi } from '../../../api/compact';
-import { CapitalApi } from '../../../api/capital';
+import { StandingApi } from '../../../api/standing';
 import { StandbyReason } from '../../../lib/livestream/StandbyReason';
 import { LowerThirdPanel } from '../../../lib/livestream/LowerThirdPanel';
 import { AlertPreset, type AlertDraft } from '../../../lib/livestream/AlertPreset';
@@ -2017,7 +2017,7 @@ async function recordCapital(
     onAir ??= { title: handle, startedAt: Date.now(), zone: 'UTC' };
   }
   try {
-    await CapitalApi.record({
+    await StandingApi.recordGift({
       service,
       channel: handle,
       kind: n.kind,
@@ -2431,7 +2431,7 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
   // they are posted, and only on a host whose own channel receives.
   // Handles folded as the relay folds them (a YouTube channel id is mixed case).
   const own = Object.fromEntries(Object.entries(channelsOf(playerId)).map(([k, v]) => [k, typeof v === 'string' ? v.trim().toLowerCase() : v]));
-  const terms = await CapitalApi.crawlLineFor(own);
+  const terms = await StandingApi.crawlLineFor(own);
   if (terms !== null) standing.push({ key: 'terms', source: 'terms', text: terms });
   // ⭐ G5 (D61): only the votes THIS host's overlay shows — its own polls,
   // and the juries when it holds the court — never every host's.

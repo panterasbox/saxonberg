@@ -5,7 +5,7 @@
  * A **derived cache**, never authoritative: the batch recompute
  * (`ProducerLogic.recompute`) rebuilds every row from the raw
  * `producer_events` log, so dropping this collection and replaying the log
- * reproduces identical standings. Reads (`ProducerApi.producerOf`) hit the
+ * reproduces identical standings. Reads (`StandingApi.producerOf`) hit the
  * in-memory `_cache` warmed at boot (mirroring `ParticipationStanding` /
  * `RenownStanding`), so the read surface never awaits.
  *
@@ -68,7 +68,7 @@ export default class ProducerStanding extends Document {
   /**
    * Load all standings into the read index. Called at boot + post-recompute.
    *
-   * @internal the callable door is `ProducerApi.producerOf`; the warm is
+   * @internal the callable door is `StandingApi.producerOf`; the warm is
    * `ProducerStandings.onCreate`'s. Not author surface.
    */
   static async warm(): Promise<void> {
@@ -81,7 +81,7 @@ export default class ProducerStanding extends Document {
   /**
    * The warmed read index (empty until first warm → neutral 0 reads).
    *
-   * @internal the callable door is `ProducerApi.producerOf`.
+   * @internal the callable door is `StandingApi.producerOf`.
    */
   static cached(): ReadonlyMap<string, StandingPoint> {
     return ProducerStanding.#index.entries();
@@ -116,7 +116,7 @@ export default class ProducerStanding extends Document {
    * Put this row into the read index — what a scoring pass does with each
    * row it wrote, instead of re-reading the whole collection.
    *
-   * @internal the scoring pass's; the callable door is `ProducerApi.producerOf`.
+   * @internal the scoring pass's; the callable door is `StandingApi.producerOf`.
    */
   public remember(): void {
     ProducerStanding.#index.put(ProducerStanding.key(this.subject, this.scope), this.point());

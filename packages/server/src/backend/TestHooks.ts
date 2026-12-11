@@ -88,7 +88,7 @@ import { PlayerApi } from '../mud/api/player';
 import { AppApi } from '../mud/api/app';
 import { RecordApi, type WipeReport } from '../mud/api/record';
 import { ConvictionApi } from '../mud/api/conviction';
-import { CapitalApi } from '../mud/api/capital';
+import { StandingApi } from '../mud/api/standing';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
 import Avatar from '../mud/lib/character/Avatar';
 import PrimaryAvatar from '../mud/platform/agent/PrimaryAvatar';
@@ -355,7 +355,7 @@ export class TestHooks {
     }
     await user.save();
     // As a real link does (capital-faucet D4): the ledger re-answers the account.
-    await CapitalApi.accountChanged(userId);
+    await StandingApi.accountChanged(userId);
   }
 
   /**
@@ -837,7 +837,7 @@ export class TestHooks {
    * D18) — the floor's verbs are build-1's, so the drive asks the count the
    * floor will ask: each named test account's Compact character holds a yea
    * position on a scratch capital target, the conviction count reads the
-   * quorum weight (`InfluenceApi.standingOf(subject,'capital')` per holder —
+   * quorum weight (`StandingApi.standingOf(subject,'capital')` per holder —
    * the one seam), and the positions are dropped. Answers the total and each
    * account's weight.
    */

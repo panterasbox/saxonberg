@@ -25,6 +25,15 @@ import { Band } from './Band';
  */
 export type Stock = 'consumer' | 'capital' | 'producer';
 
+/** A chamber as a person names it — Play, Make, Fund (`standing`'s argument). */
+export type Chamber = 'play' | 'make' | 'fund';
+
+/** Each chamber's stock: the one vocabulary for the words and the engine. */
+export const STOCK_OF_CHAMBER: Readonly<Record<Chamber, Stock>> = { play: 'consumer', make: 'producer', fund: 'capital' };
+
+/** Each stock's chamber, the other way. */
+export const CHAMBER_OF_STOCK: Readonly<Record<Stock, Chamber>> = { consumer: 'play', producer: 'make', capital: 'fund' };
+
 /**
  * ⭐ One entry of a stock's warmed read index (db-performance D5): the
  * figure a scoring pass computed and the instant it computed it at, so a

@@ -1,6 +1,6 @@
 /**
  * CapitalControllerBase — what the `capital` subcommands share: one
- * controller per subcommand, each calling one `CapitalApi` static and laying
+ * controller per subcommand, each calling one `StandingApi` static and laying
  * out the lines it answers, or passing its refusal to the reason row.
  *
  *   - bare `capital` / `capital terms` — the terms (`CapitalTermsController`);
@@ -14,7 +14,7 @@
 
 import { CommandController } from '../../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../../api/command';
-import type { CapitalAnswer } from '../../../../../api/capital';
+import type { StandingAnswer } from '../../../../../api/standing';
 import { MessageApi } from '../../../../../api/message';
 import { Mml } from '../../../../../api/mml';
 import { Refusal } from '../../../../../lib/errors';
@@ -31,7 +31,7 @@ export abstract class CapitalControllerBase extends CommandController<CapitalMod
   }
 
   /** An act's answer: its lines, or its refusal worded by its row. */
-  protected answer(context: CommandContext, answer: CapitalAnswer): void {
+  protected answer(context: CommandContext, answer: StandingAnswer): void {
     if (!answer.ok) return this.refuse(context, new Refusal(answer.reason, answer.facts));
     this.sendLines(context, answer.lines);
   }

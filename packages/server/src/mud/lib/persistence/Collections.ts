@@ -69,11 +69,6 @@ export enum Collections {
   Beliefs = 'beliefs',
   /** The Studio's composition catalogue — one row per authored blueprint. */
   Blueprints = 'blueprints',
-  /**
-   * The capital ledger: every real-dollar fact the stream's channels report,
-   * and the terms' acts, one append-only line each.
-   */
-  CapitalLedger = 'capital_ledger',
   /** Chat channels — one row per named channel, of three kinds. */
   Channels = 'channels',
   /** Per-instance ownership of movable things: one row per owned object. */
@@ -210,6 +205,12 @@ export enum Collections {
    * standing.
    */
   RenownEvents = 'renown_events',
+  /**
+   * The standing ledger: every chamber's awards — Fund's real-dollar gifts, an
+   * office's merit awards — reversals and terms acts, one append-only line
+   * each.
+   */
+  StandingLedger = 'standing_ledger',
   /**
    * The advancement evidence ledger: one row per sub-check a character
    * actually attempted.

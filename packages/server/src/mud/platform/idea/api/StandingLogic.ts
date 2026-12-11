@@ -1,14 +1,16 @@
-// CapitalLogic — the logic singleton behind CapitalApi (capital-faucet).
+// StandingLogic — the logic singleton behind StandingApi (capital-faucet).
 // (Doc comment on the class below so @internal lands on the reflection.)
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import CapitalLine, { CHARTER_MATCH_HOLDER, PRIME_HOLDER } from '../../../lib/standing/CapitalLine';
+import StandingLine, { CHARTER_MATCH_HOLDER, PRIME_HOLDER } from '../../../lib/standing/StandingLine';
 import { Band, DEFAULT_BAND_THRESHOLDS } from '../../../lib/standing/Band';
 import { CapitalSplit } from '../../../lib/standing/CapitalSplit';
 import type { BandName, BandThreshold } from '../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../lib/standing/InfluenceStanding';
+import { CHAMBER_OF_STOCK, STOCK_OF_CHAMBER } from '../../../lib/standing/InfluenceStanding';
+import type { Chamber, Stock } from '../../../lib/standing/InfluenceStanding';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { PersistApi } from '../../../api/persist';
@@ -23,13 +25,13 @@ import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
 import { KickProfile } from '../../../lib/identity/KickProfile';
 import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
-import type CapitalStandings from '../standings/CapitalStandings';
-import type { CapitalFold } from '../standings/CapitalStandings';
-import type { CapitalLineFields } from '../../../lib/standing/CapitalLine';
-import type { CapitalAnswer, CapitalEntry, CapitalTermsPage } from '../../../api/capital';
+import type LedgerStandings from '../standings/LedgerStandings';
+import type { LedgerFold } from '../standings/LedgerStandings';
+import type { StandingLineFields } from '../../../lib/standing/StandingLine';
+import type { StandingAnswer, FundGift, TermsPage } from '../../../api/standing';
 import { ProseApi } from '../../../api/prose';
 import { Mml } from '../../../api/mml';
-import type { CapitalOutcome } from '../../../lib/standing/CapitalLine';
+import type { CapitalOutcome } from '../../../lib/standing/StandingLine';
 import type { CapitalMoneyFacts } from '../../../lib/standing/CapitalSplit';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -37,24 +39,22 @@ import { MixinApi } from '../../../api/mixin';
 import { PlayerApi } from '../../../api/player';
 import type { RefusalFacts } from '../../../lib/errors';
 
-const CapitalApiCallers = SecurityPolicies.FromModule('/api/capital#CapitalApi');
+const StandingApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi');
 
 /** The fold's warm is also the standings singleton's (the ProducerStandings shape). */
 const CapitalBootCallers = SecurityPolicies.AnyOf(
-  CapitalApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/standings/CapitalStandings'),
+  StandingApiCallers,
+  SecurityPolicies.FromTemplate('/platform/idea/standings/LedgerStandings'),
 );
 
 /** Where the fold lives (a boot singleton; absent → every read is zero). */
-const STANDINGS_PATH = '/platform/idea/standings/CapitalStandings';
+const STANDINGS_PATH = '/platform/idea/standings/LedgerStandings';
 /** Where each era's weight is read (capital-faucet D9). */
 const ERA_ROOT = '/compact/eras';
 /** The terms draft the Receiver-General posts (D8). */
 const TERMS_PATH = '/compact/capital/terms/beta';
 /** Where each platform's split row is read (D5). */
 const SPLITS_ROOT = '/compact/capital/splits';
-/** The office that speaks for real dollars (ruling 7). */
-const RECEIVER_GENERAL = 'receiver-general';
 
 /**
  * The fold the logic last read from the standings singleton, and which
@@ -63,11 +63,11 @@ const RECEIVER_GENERAL = 'receiver-general';
  * a plain value the singleton owns, is kept here once a gated read has handed
  * it over, and reused while the singleton is the same one.
  */
-let kept: { standings: CapitalStandings; fold: CapitalFold } | null = null;
+let kept: { standings: LedgerStandings; fold: LedgerFold } | null = null;
 
 /** The fold, or null before the singleton stands (tests, pre-boot). */
-function foldOrNull(): CapitalFold | null {
-  const standings = StuffApi.findByTemplatePath<CapitalStandings>(STANDINGS_PATH);
+function foldOrNull(): LedgerFold | null {
+  const standings = StuffApi.findByTemplatePath<LedgerStandings>(STANDINGS_PATH);
   if (!standings) return null;
   if (kept?.standings === standings) return kept.fold;
   kept = { standings, fold: standings.getFold() };
@@ -99,7 +99,7 @@ function unitsOf(centi: number): number {
 
 function standingOfImpl(subject: string): InfluenceStanding {
   const fold = foldOrNull();
-  const scalar = fold ? unitsOf(fold.weightedForSubject(subject)) : 0;
+  const scalar = fold ? unitsOf(fold.weightedForSubject(subject, 'capital')) : 0;
   return new InfluenceStanding(subject, 'capital', scalar, Band.fromScalar(scalar, bandThresholds()));
 }
 
@@ -107,9 +107,19 @@ function standingOfImpl(subject: string): InfluenceStanding {
 function standingForAccountImpl(subject: string, members: readonly string[]): InfluenceStanding {
   const fold = foldOrNull();
   let centi = 0;
-  if (fold) for (const m of members) centi += fold.weightedForSubject(m);
+  if (fold) for (const m of members) centi += fold.weightedForSubject(m, 'capital');
   const scalar = unitsOf(centi);
   return new InfluenceStanding(subject, 'capital', scalar, Band.fromScalar(scalar, bandThresholds()));
+}
+
+/** A stock's earned figure plus the ledger's awards in that chamber, banded again. */
+function withAwardsImpl(base: InfluenceStanding, members: readonly string[], stock: Stock): InfluenceStanding {
+  const fold = foldOrNull();
+  let centi = 0;
+  if (fold) for (const m of members) centi += fold.weightedForSubject(m, stock);
+  if (centi === 0) return base;
+  const scalar = base.scalar + unitsOf(centi);
+  return new InfluenceStanding(base.subject, stock, scalar, Band.fromScalar(scalar, bandThresholds()));
 }
 
 // ─────────────────────────── identities ───────────────────────────
@@ -167,6 +177,8 @@ async function identitiesOf(user: User): Promise<string[]> {
 /** Who a holder answers to now: a Compact subject, or null (nobody). */
 async function answerOf(holder: string): Promise<string | null> {
   if (holder === PRIME_HOLDER) return null;
+  // An award's holder is the character's own identity (ruling 16).
+  if (holder.startsWith(AVATAR_IDENTITY_PREFIX)) return holder;
   if (holder === CHARTER_MATCH_HOLDER) {
     const beneficiary = await CompactApi.charterBeneficiary();
     return beneficiary ? subjectOfUser(await User.findById<User>(beneficiary.userId)) : null;
@@ -175,7 +187,7 @@ async function answerOf(holder: string): Promise<string | null> {
 }
 
 /** Read each era's weight from its row (absent or malformed → 1). */
-async function readEraWeights(fold: CapitalFold, eras: Iterable<string>): Promise<void> {
+async function readEraWeights(fold: LedgerFold, eras: Iterable<string>): Promise<void> {
   for (const era of eras) {
     if (fold.eraWeight.has(era)) continue;
     let weight = 1;
@@ -209,7 +221,7 @@ function stampOf(ms: number, zone: string): { day: string; time: string } {
 }
 
 /** The zone a line is dated in: the broadcast's, else the last one seen, else UTC (D15). */
-function zoneOf(fold: CapitalFold | null, zone?: string): string {
+function zoneOf(fold: LedgerFold | null, zone?: string): string {
   return zone ?? fold?.zone ?? 'UTC';
 }
 
@@ -219,14 +231,27 @@ function rateWords(rate: number): string {
 }
 
 /** A refusal answer, worded by its reason row. */
-function refused(reason: string, facts: RefusalFacts = {}): CapitalAnswer {
+function refused(reason: string, facts: RefusalFacts = {}): StandingAnswer {
   return { ok: false, reason, facts };
 }
 
 /** Who filed an office act, as it was. */
-async function handsOf(actor: Stuff): Promise<{ seat: string; playerId: string | null; name: string }> {
+async function handsOf(actor: Stuff, seat: string): Promise<{ seat: string; playerId: string | null; name: string }> {
   const playerId = MixinApi.isPersona(actor) ? actor.getPlayerId() : null;
-  return { seat: RECEIVER_GENERAL, playerId: playerId || null, name: actor.getPresentation() };
+  return { seat, playerId: playerId || null, name: actor.getPresentation() };
+}
+
+/** The office whose row says it keeps `chamber`'s ledger (ruling 15), or null. */
+async function seatKeeping(chamber: Chamber): Promise<string | null> {
+  for (const office of await CompactApi.offices()) if (office.getKeeps().includes(chamber)) return office.getKey();
+  return null;
+}
+
+/** The seat `actor` exercises over `chamber`'s ledger, or null — its holder, or its vacancy's default holder. */
+async function keeps(actor: Stuff | null, chamber: Chamber): Promise<string | null> {
+  if (!actor) return null;
+  const seat = await seatKeeping(chamber);
+  return seat !== null && (await CompactApi.holdsOffice(actor, seat)) ? seat : null;
 }
 
 // ─────────────────────────── the one writer (D13) ───────────────────────────
@@ -241,10 +266,11 @@ function serially<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /** Write one line (inside the queue): its number, its save, its fold, the poke. */
-async function writeLine(fold: CapitalFold, fields: Omit<CapitalLineFields, 'n' | 'day'> & { zone?: string }): Promise<CapitalLine> {
+async function writeLine(fold: LedgerFold, fields: Omit<StandingLineFields, 'n' | 'day'> & { zone?: string }): Promise<StandingLine> {
+  // (every caller names its chamber: Fund's gifts, matches and terms acts are `capital`)
   const { zone, ...rest } = fields;
-  const n = Math.max(fold.lastN, await CapitalLine.lastNumber()) + 1;
-  const line = CapitalLine.of({ ...rest, n, day: stampOf(rest.at, zoneOf(fold, zone)).day });
+  const n = Math.max(fold.lastN, await StandingLine.lastNumber()) + 1;
+  const line = StandingLine.of({ ...rest, n, day: stampOf(rest.at, zoneOf(fold, zone)).day });
   await line.save();
   foldLine(fold, line);
   if (zone) fold.zone = zone;
@@ -279,7 +305,7 @@ async function editionPages(path: string): Promise<string[]> {
   return Array.isArray(pages) ? pages.filter((p): p is string => typeof p === 'string') : [];
 }
 
-async function termsImpl(): Promise<CapitalTermsPage> {
+async function termsImpl(): Promise<TermsPage> {
   const fold = foldOrNull();
   const draft = await readDraft();
   const state = fold?.terms ?? { state: 'draft' as const };
@@ -319,7 +345,7 @@ async function termsImpl(): Promise<CapitalTermsPage> {
 }
 
 /** The edition the newest post froze (the fold keeps it while posted; a withdrawal keeps the line). */
-function lastPostedEdition(fold: CapitalFold): string {
+function lastPostedEdition(fold: LedgerFold): string {
   return fold.lastEdition;
 }
 
@@ -329,29 +355,31 @@ function actingStuff(): Stuff | null {
   return actor instanceof Stuff ? actor : null;
 }
 
-async function postImpl(): Promise<CapitalAnswer> {
+async function postImpl(): Promise<StandingAnswer> {
   const actor = actingStuff();
-  if (!actor || !(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-post-not-seat');
+  const seat = await keeps(actor, 'fund');
+  if (!actor || !seat) return refused('standing-post-not-seat');
   const fold = foldOrNull();
-  if (!fold || !active()) return refused('capital-no-draft');
+  if (!fold || !active()) return refused('standing-no-draft');
   const draft = await readDraft();
   const pages = (await DocumentApi.pagesOf(TERMS_PATH))?.pages ?? [];
-  if (!draft || pages.length === 0) return refused('capital-no-draft');
+  if (!draft || pages.length === 0) return refused('standing-no-draft');
   const edition = await DocumentApi.freezeEdition({ source: TERMS_PATH, pages, title: draft.title });
   return serially(async () => {
     if (fold.terms.state === 'posted' && fold.terms.edition === edition) {
-      return refused('capital-draft-unchanged', { version: fold.terms.version });
+      return refused('standing-draft-unchanged', { version: fold.terms.version });
     }
     const at = Date.now();
     const version = fold.posts + 1;
     const line = await writeLine(fold, {
+      stock: 'capital',
       at,
       kind: 'post',
       version,
       rate: draft.rate,
       era: draft.era,
       edition,
-      by: await handsOf(actor),
+      by: await handsOf(actor, seat),
     });
     const when = stampOf(line.at, zoneOf(fold)).time;
     return {
@@ -364,18 +392,20 @@ async function postImpl(): Promise<CapitalAnswer> {
   });
 }
 
-async function withdrawImpl(): Promise<CapitalAnswer> {
+async function withdrawImpl(): Promise<StandingAnswer> {
   const actor = actingStuff();
-  if (!actor || !(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-withdraw-not-seat');
+  const seat = await keeps(actor, 'fund');
+  if (!actor || !seat) return refused('standing-withdraw-not-seat');
   const fold = foldOrNull();
-  if (!fold || !active()) return refused('capital-nothing-to-withdraw');
+  if (!fold || !active()) return refused('standing-nothing-to-withdraw');
   return serially(async () => {
-    if (fold.terms.state !== 'posted') return refused('capital-nothing-to-withdraw');
+    if (fold.terms.state !== 'posted') return refused('standing-nothing-to-withdraw');
     const line = await writeLine(fold, {
+      stock: 'capital',
       at: Date.now(),
       kind: 'withdraw',
       version: fold.terms.version,
-      by: await handsOf(actor),
+      by: await handsOf(actor, seat),
     });
     const when = stampOf(line.at, zoneOf(fold)).time;
     return {
@@ -453,7 +483,7 @@ const HELD_WHY: Record<Exclude<CapitalOutcome, 'minted'>, string> = {
   anonymous: 'given anonymously',
 };
 
-async function recordImpl(entry: CapitalEntry): Promise<void> {
+async function recordImpl(entry: FundGift): Promise<void> {
   const fold = foldOrNull();
   if (!fold || !active()) return;
   const split = await readSplit(entry.service);
@@ -470,7 +500,7 @@ async function recordImpl(entry: CapitalEntry): Promise<void> {
   };
   const value = split.valueOf(product, facts, entry.at);
   await serially(async () => {
-    if (entry.eventId && (await CapitalLine.ofEvent(entry.service, entry.eventId))) return;
+    if (entry.eventId && (await StandingLine.ofEvent(entry.service, entry.eventId))) return;
     const holder = product === 'prime' ? PRIME_HOLDER : entry.supporterId ? `${entry.service}:${entry.supporterId}` : undefined;
     const terms = fold.terms;
     let outcome: CapitalOutcome;
@@ -498,6 +528,7 @@ async function recordImpl(entry: CapitalEntry): Promise<void> {
     const era = terms.state === 'posted' ? terms.era : 'beta';
     const units = outcome === 'minted' && value.ok && rate !== undefined ? halfEven(value.net * rate) : undefined;
     const gift = await writeLine(fold, {
+      stock: 'capital',
       at: entry.at,
       kind: 'gift',
       ...(holder !== undefined ? { holder } : {}),
@@ -542,6 +573,7 @@ async function recordImpl(entry: CapitalEntry): Promise<void> {
     const giver = fold.answers.get(gift.holder ?? '') ?? null;
     if (founder !== null && giver === founder) return;
     await writeLine(fold, {
+      stock: 'capital',
       at: entry.at,
       kind: 'match',
       holder: CHARTER_MATCH_HOLDER,
@@ -553,6 +585,7 @@ async function recordImpl(entry: CapitalEntry): Promise<void> {
     });
     if (!fold.plusOne) {
       await writeLine(fold, {
+        stock: 'capital',
         at: entry.at,
         kind: 'plus-one',
         holder: CHARTER_MATCH_HOLDER,
@@ -595,7 +628,7 @@ function unitWords(centi: number): string {
 }
 
 /** Who a holder is, as a ledger line names them: the Compact character's name, else the platform name. */
-async function nameOfHolder(fold: CapitalFold, holder: string | undefined, display: string | undefined): Promise<string> {
+async function nameOfHolder(fold: LedgerFold, holder: string | undefined, display: string | undefined): Promise<string> {
   const subject = holder !== undefined ? fold.answers.get(holder) ?? null : null;
   if (subject) {
     const face = await CompactApi.publicFaceOf(subject.slice(AVATAR_IDENTITY_PREFIX.length));
@@ -605,7 +638,7 @@ async function nameOfHolder(fold: CapitalFold, holder: string | undefined, displ
 }
 
 /** One ledger line in the terms' words. */
-async function wordLine(fold: CapitalFold, line: CapitalLine, byN: Map<number, CapitalLine>): Promise<string> {
+async function wordLine(fold: LedgerFold, line: StandingLine, byN: Map<number, StandingLine>): Promise<string> {
   const head = `${refOf(line.n)}  ${line.day}`;
   const units = line.units ?? 0;
   switch (line.kind) {
@@ -623,6 +656,10 @@ async function wordLine(fold: CapitalFold, line: CapitalLine, byN: Map<number, C
       const what = gift?.label ?? 'gift';
       return `${head}  matched: ${who}'s ${what} (${line.cites !== undefined ? refOf(line.cites) : '?'}), founding charter term 3 → ${unitWords(units)}`;
     }
+    case 'award': {
+      const office = line.by?.seat ? await CompactApi.seatWords(line.by.seat) : 'an office';
+      return `${head}  awarded by ${office}: ${line.reason ?? 'merit'} (${chamberWords(CHAMBER_OF_STOCK[line.stock ?? 'producer'])}) → ${unitWords(units)}`;
+    }
     case 'plus-one':
       return `${head}  plus one: the founder's majority, founding charter term 3 → ${unitWords(units)}`;
     case 'reversal': {
@@ -638,6 +675,9 @@ async function wordLine(fold: CapitalFold, line: CapitalLine, byN: Map<number, C
 /** The holders the acting account answers for: its linked identities, and the charter's match when it receives it. */
 async function holdersOfAccount(user: User): Promise<string[]> {
   const holders = await identitiesOf(user);
+  // Awards are held by the account's Compact character (ruling 16).
+  const compact = subjectOfUser(user);
+  if (compact) holders.push(compact);
   const beneficiary = await CompactApi.charterBeneficiary();
   if (beneficiary && beneficiary.userId === String(user._id ?? '')) holders.push(CHARTER_MATCH_HOLDER);
   return holders;
@@ -661,7 +701,7 @@ const LEDGER_HEAD = [
 async function ledgerImpl(which: 'ledger' | 'held'): Promise<string[]> {
   const fold = foldOrNull();
   const user = await actingAccount();
-  const lines = fold && user && active() ? await CapitalLine.ofHolders(await holdersOfAccount(user)) : [];
+  const lines = fold && user && active() ? await StandingLine.ofHolders(await holdersOfAccount(user)) : [];
   const counted = lines.filter((l) => (l.kind === 'gift' ? l.outcome === 'minted' : l.kind !== 'post' && l.kind !== 'withdraw'));
   const held = lines.filter((l) => l.kind === 'gift' && l.outcome !== 'minted');
   if (which === 'held') {
@@ -670,9 +710,9 @@ async function ledgerImpl(which: 'ledger' | 'held'): Promise<string[]> {
   }
   if (counted.length === 0) return ["No capital yet. Support given while the stream is live, from an account you've linked, counts here."];
   const cited = await Promise.all(
-    [...new Set(counted.map((l) => l.cites).filter((n): n is number => n !== undefined))].map((n) => CapitalLine.numbered(n)),
+    [...new Set(counted.map((l) => l.cites).filter((n): n is number => n !== undefined))].map((n) => StandingLine.numbered(n)),
   );
-  const byN = new Map(cited.filter((l): l is CapitalLine => l !== null).map((l) => [l.n, l]));
+  const byN = new Map(cited.filter((l): l is StandingLine => l !== null).map((l) => [l.n, l]));
   return [...LEDGER_HEAD, ...(await Promise.all(counted.map((l) => wordLine(fold!, l, byN))))];
 }
 
@@ -686,7 +726,7 @@ const DEED_KEY = 'founding-supporter';
  * world and a holder answering to it has a minted gift (D12). Once ever —
  * `recordChronicleOnce`; a body not loaded gets it at its next login.
  */
-async function grantDeed(fold: CapitalFold, subject: string): Promise<void> {
+async function grantDeed(fold: LedgerFold, subject: string): Promise<void> {
   let show: string | null = null;
   for (const [holder, answer] of fold.answers) {
     if (answer === subject && fold.firstMinted.has(holder)) {
@@ -714,21 +754,30 @@ function lineNumberOf(word: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-async function reverseImpl(lineWord: string, reference: string, reason: string): Promise<CapitalAnswer> {
+async function reverseImpl(lineWord: string, reference: string, reason: string): Promise<StandingAnswer> {
   const actor = actingStuff();
-  if (!actor || !(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-reverse-not-seat');
+  // Not a keeper of any chamber: refused before a line is looked up (nothing
+  // about the ledger is told to someone with no seat over it).
+  if (!actor || !(await keeps(actor, 'fund') ?? await keeps(actor, 'make') ?? await keeps(actor, 'play'))) {
+    return refused('standing-reverse-not-seat');
+  }
   const fold = foldOrNull();
   const n = lineNumberOf(lineWord);
-  if (!fold || !active() || n === null) return refused('capital-no-line', { line: n ?? 0 });
+  if (!fold || !active() || n === null) return refused('standing-no-line', { line: n ?? 0 });
   return serially(async () => {
-    const line = await CapitalLine.numbered(n);
-    if (!line) return refused('capital-no-line', { line: n });
+    const line = await StandingLine.numbered(n);
+    if (!line) return refused('standing-no-line', { line: n });
+    // The line's chamber's office reverses it (ruling 15).
+    const seat = await keeps(actor, CHAMBER_OF_STOCK[line.stock ?? 'capital']);
+    if (!seat) return refused('standing-reverse-not-seat');
     const by = fold.reversedBy.get(n);
-    if (by !== undefined) return refused('capital-already-reversed', { line: n, by });
-    if (line.kind !== 'gift' || line.outcome !== 'minted' || !line.units) return refused('capital-not-reversible', { line: n });
-    const hands = await handsOf(actor);
+    if (by !== undefined) return refused('standing-already-reversed', { line: n, by });
+    const awarded = line.kind === 'award' || (line.kind === 'gift' && line.outcome === 'minted');
+    if (!awarded || !line.units) return refused('standing-not-reversible', { line: n });
+    const hands = await handsOf(actor, seat);
     const at = Date.now();
     const reversal = await writeLine(fold, {
+      stock: line.stock ?? 'capital',
       at,
       kind: 'reversal',
       ...(line.holder !== undefined ? { holder: line.holder } : {}),
@@ -743,9 +792,10 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
     });
     // ⭐ A reversal reverses its match (ruling 11).
     const matchN = fold.matchOf.get(n);
-    const match = matchN !== undefined ? await CapitalLine.numbered(matchN) : null;
+    const match = matchN !== undefined ? await StandingLine.numbered(matchN) : null;
     if (match && match.units && !fold.reversedBy.has(match.n)) {
       await writeLine(fold, {
+        stock: 'capital',
         at,
         kind: 'reversal',
         holder: CHARTER_MATCH_HOLDER,
@@ -770,8 +820,59 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
   });
 }
 
+/** A units word (`5`, `2.5`) as centi-units, or null when it is not a positive amount. */
+function centiOf(word: string): number | null {
+  const n = Number(word.trim());
+  return Number.isFinite(n) && n > 0 && n <= 1_000_000 ? Math.round(n * 100) : null;
+}
+
+/**
+ * ⭐ An office's merit award (ruling 16): `units` of `chamber`'s standing to
+ * the character `who` names, citing `reason` — one `award` line held by
+ * that character's identity, reversible like any line. Fund is never awarded
+ * (it is earned by support, under its terms).
+ */
+async function awardImpl(chamberWord: string, who: string, unitsWord: string, reason: string): Promise<StandingAnswer> {
+  const actor = actingStuff();
+  const chamber = (['play', 'make', 'fund'] as const).find((c) => c === chamberWord);
+  if (!chamber) return refused('standing-no-chamber', { chamber: chamberWord });
+  if (chamber === 'fund') return refused('standing-fund-not-awarded');
+  const seat = await keeps(actor, chamber);
+  if (!actor || !seat) return refused('standing-award-not-seat', { chamber });
+  const centi = centiOf(unitsWord);
+  if (centi === null) return refused('standing-award-units', { units: unitsWord });
+  const fold = foldOrNull();
+  const body = PlayerApi.findAvatarByName(who.trim());
+  const playerId = body?.getUser()?.compactCharacterId() ?? null;
+  if (!fold || !active() || !body || !playerId) return refused('standing-no-holder', { who });
+  const holder = `${AVATAR_IDENTITY_PREFIX}${playerId}`;
+  const hands = await handsOf(actor, seat);
+  return serially(async () => {
+    const line = await writeLine(fold, {
+      stock: STOCK_OF_CHAMBER[chamber],
+      at: Date.now(),
+      kind: 'award',
+      holder,
+      display: body.getPresentation(),
+      units: centi,
+      reason: reason.trim(),
+      by: hands,
+    });
+    const name = (await CompactApi.publicFaceOf(playerId))?.name ?? body.getPresentation();
+    return {
+      ok: true,
+      lines: [`Awarded: ${unitWords(centi)} of ${chamberWords(chamber)} standing to ${name} (${refOf(line.n)}) — ${line.reason}.`],
+    };
+  });
+}
+
+/** A chamber as a line names it. */
+function chamberWords(chamber: Chamber): string {
+  return chamber === 'make' ? 'Make' : chamber === 'play' ? 'Play' : 'Fund';
+}
+
 /** The holders `who` names: a character's account's linked identities, a platform handle's, or `twitch:prime`. */
-async function holdersNamed(who: string): Promise<{ holders: string[]; lines: CapitalLine[] } | null> {
+async function holdersNamed(who: string): Promise<{ holders: string[]; lines: StandingLine[] } | null> {
   const word = who.trim();
   if (word === PRIME_HOLDER) return { holders: [PRIME_HOLDER], lines: [] };
   const handle = /^(twitch|youtube|kick):(.+)$/.exec(word);
@@ -786,7 +887,7 @@ async function holdersNamed(who: string): Promise<{ holders: string[]; lines: Ca
     } else if (service === 'kick') {
       for (const p of await KickProfile.find<KickProfile>({ slug: name })) if (p.kickUserId) linked.push(`kick:${p.kickUserId}`);
     }
-    const byName = await CapitalLine.ofDisplay(service, name);
+    const byName = await StandingLine.ofDisplay(service, name);
     if (linked.length === 0 && byName.length === 0) return null;
     return { holders: linked, lines: byName };
   }
@@ -796,20 +897,24 @@ async function holdersNamed(who: string): Promise<{ holders: string[]; lines: Ca
   return { holders: await holdersOfAccount(user), lines: [] };
 }
 
-async function linesImpl(who: string): Promise<CapitalAnswer> {
+async function linesImpl(who: string): Promise<StandingAnswer> {
   const actor = actingStuff();
-  if (!actor || !(await CompactApi.holdsOffice(actor, RECEIVER_GENERAL))) return refused('capital-lines-not-seat');
+  const kept: Stock[] = [];
+  for (const chamber of ['fund', 'make', 'play'] as const) if (await keeps(actor, chamber)) kept.push(STOCK_OF_CHAMBER[chamber]);
+  if (!actor || kept.length === 0) return refused('standing-lines-not-seat');
   const fold = foldOrNull();
-  if (!fold || !active()) return refused('capital-no-holder', { who });
+  if (!fold || !active()) return refused('standing-no-holder', { who });
   const named = await holdersNamed(who);
-  if (!named) return refused('capital-no-holder', { who });
-  const byN = new Map<number, CapitalLine>();
-  for (const l of [...(await CapitalLine.ofHolders(named.holders)), ...named.lines]) byN.set(l.n, l);
-  const lines = [...byN.values()].filter((l) => l.kind !== 'post' && l.kind !== 'withdraw').sort((a, b) => b.n - a.n);
+  if (!named) return refused('standing-no-holder', { who });
+  const byN = new Map<number, StandingLine>();
+  for (const l of [...(await StandingLine.ofHolders(named.holders)), ...named.lines]) byN.set(l.n, l);
+  const lines = [...byN.values()]
+    .filter((l) => l.kind !== 'post' && l.kind !== 'withdraw' && kept.includes(l.stock ?? 'capital'))
+    .sort((a, b) => b.n - a.n);
   if (lines.length === 0) return { ok: true, lines: [`No capital lines under ${who}.`] };
   const cited = new Map(lines.map((l) => [l.n, l]));
   for (const n of lines.map((l) => l.cites).filter((c): c is number => c !== undefined && !cited.has(c))) {
-    const l = await CapitalLine.numbered(n);
+    const l = await StandingLine.numbered(n);
     if (l) cited.set(n, l);
   }
   const total = lines.reduce((sum, l) => sum + (l.units ?? 0), 0);
@@ -826,7 +931,7 @@ async function linesImpl(who: string): Promise<CapitalAnswer> {
 // ─────────────────────────── the fold ───────────────────────────
 
 /** Fold one line into the bookkeeping (not the holder answers). */
-function foldLine(fold: CapitalFold, line: CapitalLine): void {
+function foldLine(fold: LedgerFold, line: StandingLine): void {
   fold.lastN = Math.max(fold.lastN, line.n);
   switch (line.kind) {
     case 'post':
@@ -861,7 +966,7 @@ function foldLine(fold: CapitalFold, line: CapitalLine): void {
       break;
   }
   if (line.holder !== undefined && line.units !== undefined && line.units !== 0) {
-    fold.add(line.holder, line.era ?? 'beta', line.units);
+    fold.add(line.stock ?? 'capital', line.holder, line.era ?? '', line.units);
     fold.holderOf.set(line.n, line.holder);
   }
   if (line.holder !== undefined && !fold.answers.has(line.holder)) fold.answers.set(line.holder, null);
@@ -875,7 +980,7 @@ async function recomputeImpl(): Promise<void> {
     fold.warmed = true;
     return;
   }
-  const lines = await CapitalLine.all();
+  const lines = await StandingLine.all();
   fold.clear();
   for (const line of lines) foldLine(fold, line);
   await readEraWeights(fold, [...new Set(lines.map((l) => l.era).filter((e): e is string => !!e))]);
@@ -911,7 +1016,7 @@ async function accountChangedImpl(userId: string): Promise<void> {
 }
 
 /**
- * CapitalLogic — the logic behind {@link CapitalApi}: the capital ledger,
+ * StandingLogic — the logic behind {@link StandingApi}: the capital ledger,
  * the fold it becomes, and the Receiver-General's acts on it. Every public
  * method carries the `FromModule` gate; sub-logic lives in module-private
  * functions so there are no intra-singleton `this.x()` calls.
@@ -930,90 +1035,108 @@ async function onLoginImpl(p: { playerId: string; userId: string }): Promise<voi
 }
 
 @Unshadowable
-export class CapitalLogic extends ApiLogic {
-  /** See {@link CapitalApi} — the login listener's answer (D4, D12), under the Api's root. */
-  @CallSecurity(CapitalApiCallers)
+export class StandingLogic extends ApiLogic {
+  /** See {@link StandingApi} — the login listener's answer (D4, D12), under the Api's root. */
+  @CallSecurity(StandingApiCallers)
   public async answerLogin(p: { playerId: string; userId: string }): Promise<void> {
     return onLoginImpl(p);
   }
 
-  /** See {@link CapitalApi.standingOf}. */
-  @CallSecurity(CapitalApiCallers)
+  /** See {@link StandingApi.standingOf}. */
+  @CallSecurity(StandingApiCallers)
   public standingOf(subject: string): InfluenceStanding {
     // A person's standing is shown by their `privacy.standing` (D8).
     AccessApi.requireShown(subject, 'standing');
     return standingOfImpl(subject);
   }
 
-  /** See {@link CapitalApi.standingForAccount}. */
-  @CallSecurity(CapitalApiCallers)
+  /** A stock's earned figure plus its ledger awards (Make's merit awards). See {@link StandingApi.standingOf}. */
+  @CallSecurity(StandingApiCallers)
+  public withAwards(base: InfluenceStanding, stock: Stock): InfluenceStanding {
+    return withAwardsImpl(base, [base.subject], stock);
+  }
+
+  /** The account roll-up's twin of {@link withAwards}. */
+  @CallSecurity(StandingApiCallers)
+  public withAwardsForAccount(base: InfluenceStanding, members: readonly string[], stock: Stock): InfluenceStanding {
+    return withAwardsImpl(base, members, stock);
+  }
+
+  /** See {@link StandingApi.standingForAccount}. */
+  @CallSecurity(StandingApiCallers)
   public standingForAccount(subject: string, members: readonly string[]): InfluenceStanding {
     AccessApi.requireReader(members, 'standing-not-yours');
     return standingForAccountImpl(subject, members);
   }
 
-  /** See {@link CapitalApi.recompute}. The standings' warm calls it directly (it runs inside the Api's need). */
+  /** See {@link StandingApi.recompute}. The standings' warm calls it directly (it runs inside the Api's need). */
   @CallSecurity(CapitalBootCallers)
   public async recompute(): Promise<void> {
     return recomputeImpl();
   }
 
-  /** See {@link CapitalApi.accountChanged}. */
-  @CallSecurity(CapitalApiCallers)
+  /** See {@link StandingApi.accountChanged}. */
+  @CallSecurity(StandingApiCallers)
   public async accountChanged(userId: string): Promise<void> {
     return accountChangedImpl(userId);
   }
 
-  /** See {@link CapitalApi.ledger}. */
-  @CallSecurity(CapitalApiCallers)
+  /** See {@link StandingApi.ledger}. */
+  @CallSecurity(StandingApiCallers)
   public async ledger(which: 'ledger' | 'held'): Promise<string[]> {
     return ledgerImpl(which);
   }
 
-  /** See {@link CapitalApi.fundLine}. */
-  @CallSecurity(CapitalApiCallers)
+  /** See {@link StandingApi.fundLine}. */
+  @CallSecurity(StandingApiCallers)
   public fundLine(units: number, band: BandName): string {
     return fundLineImpl(units, band);
   }
 
-  /** See {@link CapitalApi.reverse}. */
-  @CallSecurity(CapitalApiCallers)
-  public async reverse(line: string, reference: string, reason: string): Promise<CapitalAnswer> {
+  /** See {@link StandingApi.award}. */
+  @CallSecurity(StandingApiCallers)
+  public async award(chamber: string, who: string, units: string, reason: string): Promise<StandingAnswer> {
+    return awardImpl(chamber, who, units, reason);
+  }
+
+  /** See {@link StandingApi.reverse}. */
+  @CallSecurity(StandingApiCallers)
+  public async reverse(line: string, reference: string, reason: string): Promise<StandingAnswer> {
     return reverseImpl(line, reference, reason);
   }
 
-  /** See {@link CapitalApi.lines}. */
-  @CallSecurity(CapitalApiCallers)
-  public async lines(who: string): Promise<CapitalAnswer> {
+  /** See {@link StandingApi.lines}. */
+  @CallSecurity(StandingApiCallers)
+  public async lines(who: string): Promise<StandingAnswer> {
     return linesImpl(who);
   }
 
-  /** See {@link CapitalApi.record}. */
-  @CallSecurity(CapitalApiCallers)
-  public async record(entry: CapitalEntry): Promise<void> {
+  /** See {@link StandingApi.record}. */
+  @CallSecurity(StandingApiCallers)
+  public async record(entry: FundGift): Promise<void> {
     return recordImpl(entry);
   }
 
-  /** See {@link CapitalApi.terms}. */
-  @CallSecurity(CapitalApiCallers)
-  public async terms(): Promise<CapitalTermsPage> {
+  /** See {@link StandingApi.terms}. */
+  @CallSecurity(StandingApiCallers)
+  public async terms(): Promise<TermsPage> {
     return termsImpl();
   }
 
-  /** See {@link CapitalApi.post}. */
-  @CallSecurity(CapitalApiCallers)
-  public async post(): Promise<CapitalAnswer> {
+  /** See {@link StandingApi.post}. */
+  @CallSecurity(StandingApiCallers)
+  public async post(): Promise<StandingAnswer> {
     return postImpl();
   }
 
-  /** See {@link CapitalApi.withdraw}. */
-  @CallSecurity(CapitalApiCallers)
-  public async withdraw(): Promise<CapitalAnswer> {
+  /** See {@link StandingApi.withdraw}. */
+  @CallSecurity(StandingApiCallers)
+  public async withdraw(): Promise<StandingAnswer> {
     return withdrawImpl();
   }
 
-  /** See {@link CapitalApi.crawlLineFor}. */
-  @CallSecurity(CapitalApiCallers)
+  /** See {@link StandingApi.crawlLineFor}. */
+  @CallSecurity(StandingApiCallers)
   public async crawlLineFor(channels: Partial<Record<string, string>>): Promise<string | null> {
     return crawlLineImpl(channels);
   }

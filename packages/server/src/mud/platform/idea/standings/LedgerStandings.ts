@@ -1,7 +1,7 @@
 /**
- * CapitalStandings — the self-warming home of the capital standing fold
+ * LedgerStandings — the self-warming home of the capital standing fold
  * (capital-faucet D3): the fourth `*Standings` singleton, stood at boot as
- * `CapitalApi`'s declared need.
+ * `StandingApi`'s declared need.
  *
  * It holds, in memory, everything the capital ledger folds into: the units
  * each holder (a platform identity) has earned, per era; the Compact
@@ -9,25 +9,26 @@
  * stored on a line, D2); each era's weight; the terms' state (the newest
  * `post` or `withdraw` line — posting is the switch, D8); and the ledger's
  * bookkeeping (the last line number, what each line's match and reversal
- * are). `CapitalApi`'s declared need stands it and calls {@link warm}, which
+ * are). `StandingApi`'s declared need stands it and calls {@link warm}, which
  * folds the whole ledger — no `onCreate` (the ceiling). The login listener
  * the founding-supporter deed rides (D12) is the Api's.
  *
  * The fold is read synchronously — the Capital House count and `standing`
- * read the SAME map, so they cannot disagree. `CapitalLogic` is its only
- * writer and reader (the {@link CapitalFold} is handed to nobody else).
+ * read the SAME map, so they cannot disagree. `StandingLogic` is its only
+ * writer and reader (the {@link LedgerFold} is handed to nobody else).
  */
 
 import { Idea } from '../../../lib/stuff/Idea';
+import type { Stock } from '../../../lib/standing/InfluenceStanding';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
-import { CapitalLogic } from '../api/CapitalLogic';
+import { StandingLogic } from '../api/StandingLogic';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
 /** The terms' state, as the newest `post` / `withdraw` line says. */
-export type CapitalTermsState =
+export type TermsState =
   | { state: 'draft' }
   | { state: 'posted'; version: number; rate: number; era: string; at: number; edition: string; line: number }
   | { state: 'withdrawn'; version: number; at: number; line: number };
@@ -36,8 +37,8 @@ export type CapitalTermsState =
  * The capital ledger, folded (see the module header). A plain value the
  * singleton owns; every field is the logic's to read and move.
  */
-export class CapitalFold {
-  /** Holder → era → centi-units. */
+export class LedgerFold {
+  /** `<stock>|<holder>` → era → centi-units. */
   readonly units = new Map<string, Map<string, number>>();
   /** Holder → the Compact subject it answers to (null: nobody). */
   readonly answers = new Map<string, string | null>();
@@ -51,7 +52,7 @@ export class CapitalFold {
   readonly holderOf = new Map<number, string>();
   /** Holder → the broadcast its first minted gift was given during (the deed's words, D12). */
   readonly firstMinted = new Map<string, string>();
-  terms: CapitalTermsState = { state: 'draft' };
+  terms: TermsState = { state: 'draft' };
   /** Posts ever made (the next version is this + 1). */
   posts = 0;
   /** The highest line number written. */
@@ -83,34 +84,35 @@ export class CapitalFold {
     this.zone = null;
   }
 
-  /** Add `centi` units to `holder` in `era`. */
-  add(holder: string, era: string, centi: number): void {
-    let byEra = this.units.get(holder);
-    if (!byEra) this.units.set(holder, (byEra = new Map()));
+  /** Add `centi` units to `holder` in `stock`'s chamber, in `era` ('' — none, weight 1). */
+  add(stock: Stock, holder: string, era: string, centi: number): void {
+    const key = `${stock}|${holder}`;
+    let byEra = this.units.get(key);
+    if (!byEra) this.units.set(key, (byEra = new Map()));
     byEra.set(era, (byEra.get(era) ?? 0) + centi);
   }
 
-  /** A holder's weighted units (centi-units × era weight). */
-  weighted(holder: string): number {
+  /** A holder's weighted units in `stock` (centi-units × era weight). */
+  weighted(stock: Stock, holder: string): number {
     let total = 0;
-    for (const [era, centi] of this.units.get(holder) ?? []) total += centi * (this.eraWeight.get(era) ?? 1);
+    for (const [era, centi] of this.units.get(`${stock}|${holder}`) ?? []) total += centi * (this.eraWeight.get(era) ?? 1);
     return total;
   }
 
-  /** A subject's weighted units, over every holder that answers to it. */
-  weightedForSubject(subject: string): number {
+  /** A subject's weighted units in `stock`, over every holder that answers to it. */
+  weightedForSubject(subject: string, stock: Stock): number {
     let total = 0;
-    for (const [holder, answer] of this.answers) if (answer === subject) total += this.weighted(holder);
+    for (const [holder, answer] of this.answers) if (answer === subject) total += this.weighted(stock, holder);
     return total;
   }
 }
 
-const CapitalLogicOnly = SecurityPolicies.FromModule('/platform/idea/api/CapitalLogic#CapitalLogic');
+const CapitalLogicOnly = SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic');
 
 const CapitalStandingsBase = Idea;
 
-export default class CapitalStandings extends CapitalStandingsBase {
-  private readonly foldState = new CapitalFold();
+export default class LedgerStandings extends CapitalStandingsBase {
+  private readonly foldState = new LedgerFold();
 
   /** Residency veto — it holds the fold; a culled singleton would read zero. */
   public canEvict(_context: EvictionContext): VetoResult {
@@ -123,14 +125,19 @@ export default class CapitalStandings extends CapitalStandingsBase {
 
   /** Fold the whole ledger (idempotent). The login listener is the Api's. */
   public async warm(): Promise<void> {
-    // Straight to the logic: this runs INSIDE `CapitalApi`'s need, so going
+    // Straight to the logic: this runs INSIDE `StandingApi`'s need, so going
     // back through the Api would ask for the need again.
-    await StuffApi.singletonSync('/platform/idea/api/capital', () => new CapitalLogic()).recompute();
+    await StuffApi.singletonSync('/platform/idea/api/standing', () => new StandingLogic()).recompute();
   }
 
-  /** The fold — the capital logic's alone. */
+  /** Has the fold read the ledger since the process started? (The need's idempotence.) */
+  public isWarm(): boolean {
+    return this.foldState.warmed;
+  }
+
+  /** The fold — the ledger logic's alone. */
   @CallSecurity(CapitalLogicOnly)
-  public getFold(): CapitalFold {
+  public getFold(): LedgerFold {
     return this.foldState;
   }
 }

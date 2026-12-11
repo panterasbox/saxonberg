@@ -206,7 +206,7 @@ export class CompactApi {
    * this account (capital-faucet D11). Gated to the capital logic.
    */
   @CallSecurity(
-    SecurityPolicies.FromModule("/platform/idea/api/CapitalLogic#CapitalLogic")
+    SecurityPolicies.FromModule("/platform/idea/api/StandingLogic#StandingLogic")
   )
   public static async charterBeneficiary(): Promise<{ userId: string } | null> {
     return logic().charterBeneficiary();

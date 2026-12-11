@@ -22,11 +22,9 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { MessageApi } from '../../../../../api/message';
 import { Mml } from '../../../../../api/mml';
-import { ConsumerApi } from '../../../../../api/consumer';
+import { StandingApi } from '../../../../../api/standing';
 import { RenownApi } from '../../../../../api/renown';
 import { CompactApi } from '../../../../../api/compact';
-import { InfluenceApi } from '../../../../../api/influence';
-import { CapitalApi } from '../../../../../api/capital';
 
 /** Identity-family self readout — reuse, don't invent a topic. */
 const TOPIC = 'act.deed';
@@ -40,7 +38,7 @@ export default class StandingController extends CommandController<StandingModel>
     // ⭐ The capital ledger's two views (capital-faucet W3): the logic words
     // them; this prints. Self-only — it reads whoever is acting.
     if (model.ledger || model.held) {
-      const lines = await CapitalApi.ledger(model.held ? 'held' : 'ledger');
+      const lines = await StandingApi.ledger(model.held ? 'held' : 'ledger');
       MessageApi.scene(actor).topic(TOPIC).toSelf(Mml.fromMarkup(lines.map((l) => Mml.escape(l)).join('\n'))).send();
       return;
     }
@@ -54,7 +52,7 @@ export default class StandingController extends CommandController<StandingModel>
     // dimensions of every member, each earned and shown independently.
     // Bands throughout, never raw scalars (register D6: standing is shown
     // qualitatively; the precise number is reserved for the eventual ballot).
-    const playBand = InfluenceApi.bandOf(subjectId, 'consumer');
+    const playBand = StandingApi.bandOf(subjectId, 'consumer');
     // ⚠ Through the shared host seam, not `bandOf`, so this verb, the
     // `profile` digest and the live dashboard field cannot report
     // different make standings — they run the same roll-up.
@@ -63,14 +61,14 @@ export default class StandingController extends CommandController<StandingModel>
     // so in the machine voice rather than printing the per-character
     // band under an account-level label. "Commands refuse honestly" is
     // the same convention the hatched surfaces follow.
-    const makeStanding = InfluenceApi.standingForHost(actor, 'producer');
+    const makeStanding = StandingApi.standingForHost(actor, 'producer');
     // Capital (fund): the same host seam — the Capital House count reads
     // the same figure (capital-faucet D18).
-    const fundStanding = InfluenceApi.standingForHost(actor, 'capital');
+    const fundStanding = StandingApi.standingForHost(actor, 'capital');
 
     // The two inputs to the play (consumer) band, described in words so
     // there is no precise number to grind.
-    const participation = ConsumerApi.participationOf(subjectId);
+    const participation = StandingApi.participationOf(subjectId);
     const renown = RenownApi.renownOf(subjectId);
     const presence =
       participation <= 0
@@ -89,7 +87,7 @@ export default class StandingController extends CommandController<StandingModel>
       makeStanding.at === 'here'
         ? [
             `Make (creation): ${makeStanding.standing.band.name}.`,
-            ...(fundStanding.at === 'here' ? [CapitalApi.fundLine(fundStanding.standing.scalar, fundStanding.standing.band.name)] : []),
+            ...(fundStanding.at === 'here' ? [StandingApi.fundLine(fundStanding.standing.scalar, fundStanding.standing.band.name)] : []),
           ]
         : makeStanding.at === 'compact-character'
           ? [

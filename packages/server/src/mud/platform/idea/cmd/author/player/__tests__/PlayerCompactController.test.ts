@@ -23,7 +23,7 @@ import Interactive from '../../../../Interactive';
 import Avatar from '../../../../../agent/PrimaryAvatar';
 import { CompactApi } from '../../../../../../api/compact';
 
-import { CapitalApi } from '../../../../../../api/capital';
+import { StandingApi } from '../../../../../../api/standing';
 import { ConvictionApi } from '../../../../../../api/conviction';
 import { PlayerApi } from '../../../../../../api/player';
 import { MessageApi } from '../../../../../../api/message';
@@ -226,7 +226,7 @@ describe('player compact (the Compact character, in the game)', () => {
   it('makes the character giving it the Compact character, saved, and the payload carries the id', async () => {
     const user = await account(['p1', 'p2']);
     const second = body('p2', user);
-    const changed = vi.spyOn(CapitalApi, 'accountChanged').mockResolvedValue();
+    const changed = vi.spyOn(StandingApi, 'accountChanged').mockResolvedValue();
     const ctx = await playerCompact(second);
     expect(refusedWith(ctx)).toBeUndefined();
     expect(user.compactCharacterId()).toBe('p2');

@@ -7,7 +7,7 @@
  *   1. **The level declaration** — `STOCK_LEVEL` says producer/capital
  *      are account-level and consumer per-character. Vocabulary, not
  *      arithmetic; it would still be true under a different formula.
- *   2. **The seam** — `InfluenceApi.standingForHost` is the one read
+ *   2. **The seam** — `StandingApi.standingForHost` is the one read
  *      every in-world surface goes through, and
  *      `standingForAccount` is the roster's entry point to the same
  *      function. Neither surface may grow its own arithmetic.
@@ -43,7 +43,7 @@ import {
 import { collectSubscribableFields } from '../../api/subscription';
 import { ExecutionContextApi } from '../../api/execution-context';
 import Extra from '../agent/Extra';
-import { InfluenceApi, STOCK_LEVEL } from '../../api/influence';
+import { StandingApi, STOCK_LEVEL } from '../../api/standing';
 import RenownStanding, {
   COMPACT_WIDE,
 } from '../../lib/standing/RenownStanding';
@@ -63,7 +63,7 @@ import ProducerStanding, {
  */
 /** The seam's figure, asserting it is shown HERE (front-page-sources D12). */
 function here(host: Avatar, stock: 'producer' | 'consumer' = 'producer') {
-  const answer = InfluenceApi.standingForHost(host as unknown as Stuff, stock);
+  const answer = StandingApi.standingForHost(host as unknown as Stuff, stock);
   expect(answer.at).toBe('here');
   return answer.at === 'here' ? answer.standing : undefined;
 }
@@ -144,7 +144,7 @@ describe('standing splits by level', () => {
     // ⭐ And it is genuinely the ACCOUNT's figure, SHOWN on one body: bob
     // is not the account's Compact character, so his read names where
     // the figure lives and carries no number (front-page-sources D12).
-    expect(as(bob, () => InfluenceApi.standingForHost(bob as unknown as Stuff, 'producer'))).toEqual({
+    expect(as(bob, () => StandingApi.standingForHost(bob as unknown as Stuff, 'producer'))).toEqual({
       at: 'compact-character',
       subject: Avatar.getTemplatePath('alice'),
       playerId: 'alice',
@@ -156,7 +156,7 @@ describe('standing splits by level', () => {
     seedProducer(bob, 4);
     alice.getUser()!.setCompactCharacter('bob');
     expect(as(bob, () => here(bob))?.scalar).toBe(7);
-    expect(as(alice, () => InfluenceApi.standingForHost(alice as unknown as Stuff, 'producer')).at).toBe(
+    expect(as(alice, () => StandingApi.standingForHost(alice as unknown as Stuff, 'producer')).at).toBe(
       'compact-character',
     );
     expect(as(alice, () => readField('makeStanding', alice as unknown as Stuff))).toEqual({ elsewhere: true });
@@ -168,7 +168,7 @@ describe('standing splits by level', () => {
   });
 
   it('a character-level stock is always shown here, on any body', () => {
-    expect(as(bob, () => InfluenceApi.standingForHost(bob as unknown as Stuff, 'consumer')).at).toBe('here');
+    expect(as(bob, () => StandingApi.standingForHost(bob as unknown as Stuff, 'consumer')).at).toBe('here');
   });
 
   /*
@@ -195,7 +195,7 @@ describe('standing splits by level', () => {
     // presented at connect, inside the connection's system root (D87).
     const subjects = alice.getAccountSubjects();
     const viaAccount = asSystem(() =>
-      InfluenceApi.standingForAccount(subjects!.subject, subjects!.members, 'producer'),
+      StandingApi.standingForAccount(subjects!.subject, subjects!.members, 'producer'),
     );
     // What every in-world surface computes, from a body.
     const viaHost = as(alice, () => here(alice));
@@ -219,7 +219,7 @@ describe('standing splits by level', () => {
     seedProducer(bob, 4);
     const subjects = alice.getAccountSubjects()!;
     const roll = () =>
-      InfluenceApi.standingForAccount(subjects.subject, subjects.members, 'producer');
+      StandingApi.standingForAccount(subjects.subject, subjects.members, 'producer');
 
     expect(as(bob, roll).scalar).toBe(7);
 
@@ -262,7 +262,7 @@ describe('standing splits by level', () => {
     seedProducer(bob, 0);
     const rolled = as(alice, () => here(alice));
     const single = as(alice, () =>
-      InfluenceApi.standingOf(alice.getTemplatePath()!, 'producer'),
+      StandingApi.standingOf(alice.getTemplatePath()!, 'producer'),
     );
     // Same scalar (bob contributes nothing) ⇒ same band, or the two
     // paths are using different threshold tables.
@@ -339,7 +339,7 @@ describe('standing splits by level', () => {
     ).not.toThrow();
     expect(readField('makeStanding', loner as unknown as Stuff)).toBeUndefined();
     expect(
-      InfluenceApi.standingForHost(loner as unknown as Stuff, 'producer'),
+      StandingApi.standingForHost(loner as unknown as Stuff, 'producer'),
     ).toEqual({ at: 'unresolved' });
   });
 
@@ -353,7 +353,7 @@ describe('standing splits by level', () => {
     stampTemplatePathForTest(loner, Avatar.getTemplatePath('loner2'));
     loner.setPlayerId('loner2');
     expect(
-      as(loner, () => InfluenceApi.standingForHost(loner as unknown as Stuff, 'consumer')).at,
+      as(loner, () => StandingApi.standingForHost(loner as unknown as Stuff, 'consumer')).at,
     ).toBe('here');
   });
 

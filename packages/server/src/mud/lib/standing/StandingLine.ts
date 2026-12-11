@@ -1,5 +1,5 @@
 /**
- * CapitalLine — one line of the **`capital_ledger`**: one real-dollar fact
+ * StandingLine — one line of the **`capital_ledger`**: one real-dollar fact
  * the stream's channels reported, or one act on the beta capital terms
  * (capital-faucet D1).
  *
@@ -15,6 +15,7 @@
  *     match;
  *   - `reversal` — a refund or chargeback, citing the line it reverses, with
  *     the platform's own reference and negative units;
+ *   - `award` — an office's merit award: its holder, its units, its reason;
  *   - `post` / `withdraw` — the Receiver-General's two acts on the terms; the
  *     newest of them is the terms' state (posting is the switch, D8).
  *
@@ -34,9 +35,10 @@
 import { Document } from '../persistence/Document';
 import { Collections } from '../persistence/Collections';
 import type { FieldMeta } from '../mixin';
+import type { Stock } from './InfluenceStanding';
 
-/** What a line records. */
-export type CapitalLineKind = 'gift' | 'match' | 'plus-one' | 'reversal' | 'post' | 'withdraw';
+/** What a line records. `award` is an office's merit award (Make, the Prime Minister). */
+export type StandingLineKind = 'gift' | 'award' | 'match' | 'plus-one' | 'reversal' | 'post' | 'withdraw';
 
 /** What a gift became. Only `minted` carries units. */
 export type CapitalOutcome = 'minted' | 'off-air' | 'no-terms' | 'not-usd' | 'unpriced' | 'anonymous';
@@ -91,11 +93,13 @@ export interface CapitalHands {
 }
 
 /** The fields a line is written with. */
-export interface CapitalLineFields {
+export interface StandingLineFields {
+  /** The chamber the line is in: `capital` (Fund, the default) or `producer` (Make). */
+  stock?: Stock;
   n: number;
   day: string;
   at: number;
-  kind: CapitalLineKind;
+  kind: StandingLineKind;
   holder?: string;
   display?: string;
   source?: CapitalSource;
@@ -124,26 +128,27 @@ export interface CapitalLineFields {
 }
 
 const PERSISTENT_FIELDS = [
-  'n', 'day', 'at', 'kind', 'holder', 'display', 'source', 'money', 'split', 'broadcast', 'terms', 'era',
+  'stock', 'n', 'day', 'at', 'kind', 'holder', 'display', 'source', 'money', 'split', 'broadcast', 'terms', 'era',
   'units', 'outcome', 'cites', 'reference', 'reason', 'words', 'label', 'by', 'edition', 'version', 'rate',
 ] as const;
 
 /**
  * One line of the capital ledger (see the module header).
  *
- * @internal every caller sits in the capital subsystem (`CapitalLogic`, the
+ * @internal every caller sits in the capital subsystem (`StandingLogic`, the
  * fold) — its private collaborator, not author surface.
  */
-export default class CapitalLine extends Document {
-  static collectionName = Collections.CapitalLedger;
+export default class StandingLine extends Document {
+  static collectionName = Collections.StandingLedger;
   static fieldMeta: FieldMeta = Object.fromEntries(
     PERSISTENT_FIELDS.map((f) => [f, { persistent: true }]),
   ) as FieldMeta;
 
+  stock: Stock = 'capital';
   n = 0;
   day = '';
   at = 0;
-  kind: CapitalLineKind = 'gift';
+  kind: StandingLineKind = 'gift';
   declare holder?: string;
   declare display?: string;
   declare source?: CapitalSource;
@@ -165,8 +170,8 @@ export default class CapitalLine extends Document {
   declare rate?: number;
 
   /** A new line, unsaved. Absent fields stay absent. */
-  static of(fields: CapitalLineFields): CapitalLine {
-    const line = new CapitalLine();
+  static of(fields: StandingLineFields): StandingLine {
+    const line = new StandingLine();
     const target = line as unknown as Record<string, unknown>;
     for (const key of PERSISTENT_FIELDS) {
       const value = (fields as unknown as Record<string, unknown>)[key];
@@ -176,45 +181,45 @@ export default class CapitalLine extends Document {
   }
 
   /** Every line, oldest first — the fold's warm. */
-  static async all(): Promise<CapitalLine[]> {
-    return CapitalLine.find<CapitalLine>({}, { sort: { n: 1 } });
+  static async all(): Promise<StandingLine[]> {
+    return StandingLine.find<StandingLine>({}, { sort: { n: 1 } });
   }
 
   /** One holder set's lines, newest first. */
-  static async ofHolders(holders: readonly string[]): Promise<CapitalLine[]> {
+  static async ofHolders(holders: readonly string[]): Promise<StandingLine[]> {
     if (holders.length === 0) return [];
-    return CapitalLine.find<CapitalLine>({ holder: { $in: [...holders] } }, { sort: { at: -1, n: -1 } });
+    return StandingLine.find<StandingLine>({ holder: { $in: [...holders] } }, { sort: { at: -1, n: -1 } });
   }
 
   /** The line numbered `n`, or null. */
-  static async numbered(n: number): Promise<CapitalLine | null> {
-    const rows = await CapitalLine.find<CapitalLine>({ n }, { limit: 1 });
+  static async numbered(n: number): Promise<StandingLine | null> {
+    const rows = await StandingLine.find<StandingLine>({ n }, { limit: 1 });
     return rows[0] ?? null;
   }
 
   /** The line a platform event already wrote, or null. */
-  static async ofEvent(service: string, eventId: string): Promise<CapitalLine | null> {
-    const rows = await CapitalLine.find<CapitalLine>({ 'source.service': service, 'source.eventId': eventId }, { limit: 1 });
+  static async ofEvent(service: string, eventId: string): Promise<StandingLine | null> {
+    const rows = await StandingLine.find<StandingLine>({ 'source.service': service, 'source.eventId': eventId }, { limit: 1 });
     return rows[0] ?? null;
   }
 
   /** A platform's lines given under `display` (an unlinked giver's name), newest first. */
-  static async ofDisplay(service: string, display: string): Promise<CapitalLine[]> {
+  static async ofDisplay(service: string, display: string): Promise<StandingLine[]> {
     const exact = new RegExp(`^${display.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
-    return CapitalLine.find<CapitalLine>({ 'source.service': service, display: exact }, { sort: { at: -1, n: -1 } });
+    return StandingLine.find<StandingLine>({ 'source.service': service, display: exact }, { sort: { at: -1, n: -1 } });
   }
 
   /** The highest line number written, or 0. */
   static async lastNumber(): Promise<number> {
-    const rows = await CapitalLine.find<CapitalLine>({}, { sort: { n: -1 }, limit: 1 });
+    const rows = await StandingLine.find<StandingLine>({}, { sort: { n: -1 }, limit: 1 });
     return rows[0]?.n ?? 0;
   }
 
   /** The line's fields, plain. */
-  toFields(): CapitalLineFields {
+  toFields(): StandingLineFields {
     const out: Record<string, unknown> = {};
     const self = this as unknown as Record<string, unknown>;
     for (const key of PERSISTENT_FIELDS) if (self[key] !== undefined) out[key] = self[key];
-    return out as unknown as CapitalLineFields;
+    return out as unknown as StandingLineFields;
   }
 }

@@ -50,7 +50,7 @@ import type {
   FrontShow,
 } from "@saxonberg/types";
 import { PROGRAM_CARRIERS, type ProgramCarrier, type PublicCapitalTerms } from "@saxonberg/types";
-import { CapitalApi } from "../mud/api/capital";
+import { StandingApi } from "../mud/api/standing";
 import { StreamApi } from "../mud/api/stream";
 import { PressApi } from "../mud/api/press";
 import { CompactApi } from "../mud/api/compact";
@@ -126,7 +126,7 @@ export class FrontRoutes {
     // so nothing added to the Api's answer reaches the web by accident.
     app.get("/api/front/terms", async (_req, res) => {
       try {
-        const page = await CapitalApi.terms();
+        const page = await StandingApi.terms();
         const body: PublicCapitalTerms = {
           state: page.state,
           heading: page.heading,

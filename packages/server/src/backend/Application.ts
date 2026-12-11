@@ -32,7 +32,7 @@ import { BroadcastFeed } from './BroadcastFeed';
 import type Interactive from '../mud/platform/idea/Interactive';
 import Login from '../mud/platform/idea/Login';
 import { ReactionApi } from '../mud/api/reaction';
-import { CapitalApi } from '../mud/api/capital';
+import { StandingApi } from '../mud/api/standing';
 import { User } from '../mud/lib/identity/User';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
 import { KickProfile } from '../mud/lib/identity/KickProfile';
@@ -678,7 +678,7 @@ export class Application {
    */
   private async capitalAccountChanged(userId: string): Promise<void> {
     try {
-      await CapitalApi.accountChanged(userId);
+      await StandingApi.accountChanged(userId);
     } catch (err) {
       console.error(`Application: the capital ledger could not re-answer user ${userId}:`, err);
     }

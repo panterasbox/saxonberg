@@ -19,7 +19,7 @@ import { User } from '../../mud/lib/identity/User';
 import { TwitchProfile } from '../../mud/lib/identity/TwitchProfile';
 import { KickProfile } from '../../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../../mud/lib/identity/GoogleProfile';
-import { CapitalApi } from '../../mud/api/capital';
+import { StandingApi } from '../../mud/api/standing';
 import { YoutubeClient } from '../YoutubeClient';
 import type {
   PassportGoogleProfile,
@@ -241,7 +241,7 @@ describe('Application provider spine', () => {
         }
       );
 
-      const changed = vi.spyOn(CapitalApi, 'accountChanged').mockResolvedValue();
+      const changed = vi.spyOn(StandingApi, 'accountChanged').mockResolvedValue();
       const result = await app.linkProvider('u-1', 'twitch', twitchProfile());
       expect(result.status).toBe('linked');
       expect((user as Record<string, unknown>).twitchProfileId).toBe('tp-1');
@@ -305,7 +305,7 @@ describe('Application provider spine', () => {
         delete: del,
       } as unknown as TwitchProfile);
 
-      const changed = vi.spyOn(CapitalApi, 'accountChanged').mockResolvedValue();
+      const changed = vi.spyOn(StandingApi, 'accountChanged').mockResolvedValue();
       const result = await app.unlinkProvider('u-1', 'twitch');
       expect(result.status).toBe('unlinked');
       expect((user as Record<string, unknown>).twitchProfileId).toBeUndefined();
@@ -322,7 +322,7 @@ describe('Application provider spine', () => {
       vi.spyOn(GoogleProfile.prototype, 'save').mockResolvedValue();
       vi.spyOn(YoutubeClient.get(), 'userToken').mockResolvedValue('access');
       vi.spyOn(YoutubeClient.get(), 'myChannelId').mockResolvedValue('UC-1');
-      const changed = vi.spyOn(CapitalApi, 'accountChanged').mockResolvedValue();
+      const changed = vi.spyOn(StandingApi, 'accountChanged').mockResolvedValue();
       expect(await app.storeYoutubeStepUp('u-1', 'g-1', 'refresh')).toBe('success');
       expect(profile.youtubeChannelId).toBe('UC-1');
       expect(changed).toHaveBeenCalledWith('u-1');

@@ -49,7 +49,7 @@ import { HotReloadApi } from './hot-reload';
 import { ExecutionContextApi } from './execution-context';
 import { SecurityApi } from './security';
 import { PackApi } from './pack';
-import { CapitalApi } from './capital';
+import { StandingApi } from './standing';
 import { AccessApi } from './access';
 import { BankingApi } from './banking';
 import { AppApi } from './app';
@@ -275,7 +275,7 @@ export class RecordApi {
         // The capital ledger is kept, but the accounts its holders answered
         // to are gone: fold it again (capital-faucet W5) — every holder
         // answers nobody until its account links again.
-        await CapitalApi.recompute();
+        await StandingApi.refoldLedger();
       } catch (err) {
         // Loud, and not swallowed into the report: a wipe that left the
         // world without its system groups is a broken world, and the

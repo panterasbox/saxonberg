@@ -28,9 +28,8 @@ import { MixinApi } from '../../../api/mixin';
 import { PersistableApi } from '../../../api/persistable';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
-import { ConsumerApi } from '../../../api/consumer';
+import { StandingApi } from '../../../api/standing';
 import { RenownApi } from '../../../api/renown';
-import { ProducerApi } from '../../../api/producer';
 import { Quantity } from '../../../lib/quantity';
 import { BankingApi } from '../../../api/banking';
 import { CompactApi } from '../../../api/compact';
@@ -526,7 +525,7 @@ export class TestHarnessLogic extends ApiLogic {
       const subject = `${PAST_PLAYER_PREFIX}${i}`;
       for (let d = 1; d <= 3; d++) {
         const realAt = now - d * 2 * DAY_MS - i * 1000;
-        await ConsumerApi.append({ subject, kind: 'command', realAt, at: gameNow - d * 2 * 86_400 });
+        await StandingApi.append('consumer', { subject, kind: 'command', realAt, at: gameNow - d * 2 * 86_400 });
         rows++;
       }
       // A test world's staging reads a past player's log (privacy-holes W4):
@@ -544,7 +543,7 @@ export class TestHarnessLogic extends ApiLogic {
         });
         rows++;
       }
-      await ProducerApi.append({
+      await StandingApi.append('producer', {
         author: subject,
         actor: `${PAST_PLAYER_PREFIX}${(i + 1) % count}`,
         realAt: now - 3 * DAY_MS - i * 1000,

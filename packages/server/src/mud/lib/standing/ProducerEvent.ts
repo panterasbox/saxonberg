@@ -38,7 +38,7 @@ export type ProducerEventKind = 'engagement';
 
 /**
  * The fields a caller supplies to append one producer signal — the
- * `ProducerApi.append` call shape. `author` + `actor` are required; `weight`
+ * `StandingApi.append` call shape. `author` + `actor` are required; `weight`
  * defaults to 1, `kind` to `engagement`, `at` to the game-time witness,
  * `realAt` to the wall clock (the bucket is derived from `realAt` by the
  * `ProducerLogic` append seam).

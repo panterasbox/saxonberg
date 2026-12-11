@@ -6,7 +6,7 @@ import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { Stuff } from "../../../lib/stuff/Stuff";
 import { StuffApi } from "../../../api/stuff";
-import { CapitalApi } from "../../../api/capital";
+import { StandingApi } from "../../../api/standing";
 import { ParcelApi } from "../../../api/parcel";
 import { GroupApi } from "../../../api/group";
 import { ChatApi } from "../../../api/chat";
@@ -251,7 +251,7 @@ async function designateImpl(
   restampLiveAccounts(user, subject);
   // The capital ledger answers the account's holders to its Compact
   // character: a new one carries the account's capital (capital-faucet D4).
-  await CapitalApi.accountChanged(String(user._id ?? ""));
+  await StandingApi.accountChanged(String(user._id ?? ""));
   console.info(
     `[CompactLogic] account ${String(user._id ?? "")} took part in the Compact as ${target} (was ${current ?? "none"})`
   );

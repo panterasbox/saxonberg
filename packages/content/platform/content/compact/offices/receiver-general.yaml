@@ -8,3 +8,5 @@ branch: executive
 origin: established
 appointedBy: prime-minister
 createdBy: offices-act/S.8
+# Keeps the Fund chamber's standing ledger (one standing, ruling 15).
+keeps: [fund]

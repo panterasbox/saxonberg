@@ -1,13 +1,16 @@
-collection: capital_ledger
-owner: CapitalLine
-ownerModule: /lib/standing/CapitalLine
-subsystem: capital.md
+collection: standing_ledger
+owner: StandingLine
+ownerModule: /lib/standing/StandingLine
+subsystem: standing-ledger.md
 summary: >-
-  The capital ledger: every real-dollar fact the stream's channels report,
-  and the terms' acts, one append-only line each.
+  The standing ledger: every chamber's awards — Fund's real-dollar gifts, an
+  office's merit awards — reversals and terms acts, one append-only line each.
 purpose: |
-  One line per fact about real money given to the stream (capital-faucet
-  D1): a gift with what was paid, what the platform kept, what reached the
+  One line per award of standing, in one chamber (`stock`: `capital` = Fund,
+  `producer` = Make; the owner, 2026-12-11: *"standing is standing"*). An
+  office's merit award of Make standing is a line naming its holder (the
+  character's identity), its units and its reason. Fund's lines are a fact
+  about real money given to the stream (capital-faucet D1): a gift with what was paid, what the platform kept, what reached the
   project, the rate and era it was earned at — or why it earns nothing (off
   air, no terms posted, not US dollars, unpriced, anonymous). Its
   founder's match, the founder's plus one, a reversal citing the line it
@@ -23,7 +26,7 @@ purpose: |
   `archive_events` precedent).
 
   ⚠ Out of the fiction: nothing in the world reads this record but the
-  capital standing it folds into.
+  standing it folds into.
 invariants:
   - >-
     Append-only: nothing is ever edited or deleted. A refund is a reversal
@@ -38,12 +41,14 @@ invariants:
     Only a `minted` gift, its match, the plus one and a reversal carry
     units; every other outcome carries none.
   - >-
-    REFUSE under the sandbox: a circle may not write the capital ledger.
+    Every line names its chamber (`stock`).
+  - >-
+    REFUSE under the sandbox: a circle may not write the standing ledger.
 sandbox: refuse
 reset:
   verb: keep
   because: |
-    real-money record: a gift is kept forever and votes now (the beta terms),
+    real-money and award record: a gift is kept forever and votes now (the beta terms),
     so the nightly wipe and the ledger never touch
 indexes:
   - keys: { n: 1 }
@@ -62,3 +67,7 @@ indexes:
   - keys: { kind: 1, at: -1 }
     why: |
       The terms' state at boot (the newest post or withdraw).
+  - keys: { stock: 1, holder: 1 }
+    why: |
+      One chamber's lines for a holder — `standing lines`, scoped to the
+      chambers whose office is asking.

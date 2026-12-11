@@ -13,7 +13,7 @@ import { spySaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StreamApi } from '../../../../api/stream';
 
-import { CapitalApi } from '../../../../api/capital';
+import { StandingApi } from '../../../../api/standing';
 import { StuffApi } from '../../../../api/stuff';
 import { SocialApi } from '../../../../api/social';
 import { MixinApi } from '../../../../api/mixin';
@@ -335,7 +335,7 @@ describe("the crawl's poll lines — only this host's (G5, D61)", () => {
     }) as never);
     StuffApi.clearAll();
     // The capital terms line is the capital logic's (its own listener, its own test).
-    vi.spyOn(CapitalApi, 'crawlLineFor').mockResolvedValue(null);
+    vi.spyOn(StandingApi, 'crawlLineFor').mockResolvedValue(null);
     await asTickerVerb(() => StreamApi.tickerListing('host'));
     // chat, reactions, the court's verdict and an office changing hands (archive D37).
     expect(n).toBe(4);

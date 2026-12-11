@@ -13,7 +13,7 @@
 
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ProducerApi } from '../../../../api/producer';
+import { StandingApi } from '../../../../api/standing';
 import { AppSettings } from '../../../../lib/config/AppSettings';
 import ProducerStanding from '../../../../lib/standing/ProducerStanding';
 import { WorldClockApi } from '../../../../api/worldclock';
@@ -100,40 +100,40 @@ async function appendRecentBuckets(
 ): Promise<void> {
   const base = Date.now();
   for (let i = 0; i < n; i++) {
-    await ProducerApi.append({ author, actor, realAt: base + i * 700_000 });
+    await StandingApi.append('producer', { author, actor, realAt: base + i * 700_000 });
   }
 }
 
 describe('ProducerLogic.recompute', () => {
   it('materializes a scalar producerOf returns', async () => {
     await appendRecentBuckets(A, '/platform/agent/Avatar/p', 3);
-    expect(ProducerApi.producerOf(A)).toBe(0); // not yet recomputed
-    await ProducerApi.recompute({ full: true });
-    expect(ProducerApi.producerOf(A)).toBeCloseTo(3, 5);
+    expect(StandingApi.producerOf(A)).toBe(0); // not yet recomputed
+    await StandingApi.recompute('producer', { full: true });
+    expect(StandingApi.producerOf(A)).toBeCloseTo(3, 5);
   });
 
   it('is rebuildable: drop the aggregate + replay → identical standing', async () => {
     await appendRecentBuckets(A, '/platform/agent/Avatar/p', 4);
-    await ProducerApi.recompute({ full: true });
-    const before = ProducerApi.producerOf(A);
+    await StandingApi.recompute('producer', { full: true });
+    const before = StandingApi.producerOf(A);
 
     col(Collections.Producer).clear();
     ProducerStanding._resetForTesting();
-    expect(ProducerApi.producerOf(A)).toBe(0);
+    expect(StandingApi.producerOf(A)).toBe(0);
 
-    await ProducerApi.recompute({ full: true }); // replay the log
-    expect(ProducerApi.producerOf(A)).toBeCloseTo(before, 9);
+    await StandingApi.recompute('producer', { full: true }); // replay the log
+    expect(StandingApi.producerOf(A)).toBeCloseTo(before, 9);
   });
 
   it('scales a contribution by weight (the team-split seam)', async () => {
-    await ProducerApi.append({
+    await StandingApi.append('producer', {
       author: A,
       actor: '/platform/agent/Avatar/p',
       weight: 3,
       realAt: Date.now(),
     });
-    await ProducerApi.recompute({ full: true });
-    expect(ProducerApi.producerOf(A)).toBeCloseTo(3, 5);
+    await StandingApi.recompute('producer', { full: true });
+    expect(StandingApi.producerOf(A)).toBeCloseTo(3, 5);
   });
 
   it('decays an old bucket toward zero (real-time half-life)', async () => {
@@ -145,9 +145,9 @@ describe('ProducerLogic.recompute', () => {
       'producer.decayHalfLife': String(sevenDaysS),
     });
     const old = Date.now() - 14 * 86_400_000; // 14 days ago, half-life 7 days
-    await ProducerApi.append({ author: A, actor: '/platform/agent/Avatar/p', realAt: old });
-    await ProducerApi.recompute({ full: true });
-    const v = ProducerApi.producerOf(A);
+    await StandingApi.append('producer', { author: A, actor: '/platform/agent/Avatar/p', realAt: old });
+    await StandingApi.recompute('producer', { full: true });
+    const v = StandingApi.producerOf(A);
     expect(v).toBeGreaterThan(0);
     expect(v).toBeLessThan(0.5);
   });

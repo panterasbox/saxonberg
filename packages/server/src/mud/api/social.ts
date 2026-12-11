@@ -57,7 +57,7 @@ export interface ProfileDigest {
   /**
    * ⚠ `make` is OPTIONAL: it is account-level, and an account that
    * cannot be resolved yields no figure rather than the per-character
-   * one. See `InfluenceApi.standingForHost`.
+   * one. See `StandingApi.standingForHost`.
    */
   influence?: { play: string; make?: string };
   /**

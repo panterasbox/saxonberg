@@ -1,4 +1,4 @@
-// ConsumerLogic — the hot-reloadable logic singleton behind ConsumerApi.
+// ConsumerLogic — the hot-reloadable logic singleton behind StandingApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
@@ -36,7 +36,7 @@ import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { AccessApi } from '../../../api/access';
 
-const ConsumerApiCallers = SecurityPolicies.FromModule('/api/consumer#ConsumerApi'
+const ConsumerApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi'
 );
 
 /**
@@ -156,7 +156,7 @@ function bandThresholds(): readonly BandThreshold[] {
  * it). The value-function is NOT applied here; scoring happens only at
  * recompute. A module-private free function rather than an intra-singleton
  * self-call (which the gate would deny — caller would be `ConsumerLogic`,
- * not the `ConsumerApi` the gate allows).
+ * not the `StandingApi` the gate allows).
  */
 async function appendImpl(
   fields: ParticipationEventFields,
@@ -329,10 +329,10 @@ function standingOfImpl(subjectId: string): InfluenceStanding {
 
 /**
  * ConsumerLogic — the hot-reloadable logic singleton behind
- * {@link ConsumerApi}.
+ * {@link StandingApi}.
  *
  * Lives at `/platform/idea/api/consumer` (a stateless `Stuff` singleton, no backing
- * `Template`); `ConsumerApi`'s public statics forward here via
+ * `Template`); `StandingApi`'s public statics forward here via
  * `StuffApi.singletonSync`. Owns the participation faucet (the
  * append-only bucket log + the rebuildable standing) AND the consumer
  * projection (`max(0, renownOf) × participationOf`); reads `RenownApi` as a
@@ -408,7 +408,7 @@ export class ConsumerLogic extends ApiLogic {
     );
   }
 
-  /** See {@link ConsumerApi.append}. */
+  /** See {@link StandingApi.append}. */
   @CallSecurity(ConsumerApiCallers)
   public async append(fields: ParticipationEventFields): Promise<void> {
     return appendImpl(fields, this.creditedBucket);
@@ -438,19 +438,19 @@ export class ConsumerLogic extends ApiLogic {
     });
   }
 
-  /** See {@link ConsumerApi.recompute}. */
+  /** See {@link StandingApi.recompute}. */
   @CallSecurity(ConsumerApiCallers)
   public async recompute(opts?: { full?: boolean }): Promise<void> {
     return recomputeImpl(opts);
   }
 
-  /** See {@link ConsumerApi.participationOf}. */
+  /** See {@link StandingApi.participationOf}. */
   @CallSecurity(ConsumerApiCallers)
   public participationOf(subjectId: string): number {
     return participationOfImpl(subjectId);
   }
 
-  /** See {@link ConsumerApi.standingOf}. */
+  /** See {@link StandingApi.standingOf}. */
   @CallSecurity(ConsumerApiCallers)
   public standingOf(subjectId: string): InfluenceStanding {
     // A person's standing is shown by their `privacy.standing` (D8).
@@ -458,7 +458,7 @@ export class ConsumerLogic extends ApiLogic {
     return standingOfImpl(subjectId);
   }
 
-  /** See {@link ConsumerApi.eventsFor}. */
+  /** See {@link StandingApi.eventsFor}. */
   @CallSecurity(ConsumerApiCallers)
   public async eventsFor(subjectId: string): Promise<ParticipationEvent[]> {
     if (!active()) return [];

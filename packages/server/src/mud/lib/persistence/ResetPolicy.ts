@@ -102,12 +102,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.BankSupply]: { verb: 'wipe' },
   [Collections.Beliefs]: { verb: 'wipe' },
   [Collections.Blueprints]: { verb: 'wipe' },
-  [Collections.CapitalLedger]: {
-    verb: 'keep',
-    because:
-      'real-money record: a gift is kept forever and votes now (the beta ' +
-      'terms), so the nightly wipe and the ledger never touch',
-  },
   [Collections.Channels]: { verb: 'wipe' },
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
@@ -200,6 +194,12 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ProducerEvents]: { verb: 'wipe' },
   [Collections.Renown]: { verb: 'wipe' },
   [Collections.RenownEvents]: { verb: 'wipe' },
+  [Collections.StandingLedger]: {
+    verb: 'keep',
+    because:
+      'real-money and award record: a gift is kept forever and votes now ' +
+      '(the beta terms), so the nightly wipe and the ledger never touch',
+  },
   [Collections.Transcripts]: { verb: 'wipe' },
   [Collections.TwitchProfiles]: { verb: 'wipe' },
   [Collections.Users]: { verb: 'wipe' },

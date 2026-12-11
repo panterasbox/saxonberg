@@ -13,7 +13,7 @@
 import "../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ProducerApi } from '../../../../api/producer';
+import { StandingApi } from '../../../../api/standing';
 import { AppSettings } from '../../../../lib/config/AppSettings';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { StuffApi } from '../../../../api/stuff';
@@ -64,32 +64,32 @@ const A = '/platform/agent/Avatar/author';
 const P1 = '/platform/agent/Avatar/player1';
 const P2 = '/platform/agent/Avatar/player2';
 
-describe('ProducerApi.append ({author, actor, bucket} dedup)', () => {
+describe('StandingApi.append ({author, actor, bucket} dedup)', () => {
   it('credits one row per (author, actor) however many actions fall in a bucket', async () => {
-    await ProducerApi.append({ author: A, actor: P1, realAt: 1_000_000 });
-    await ProducerApi.append({ author: A, actor: P1, realAt: 1_100_000 }); // same bucket
-    await ProducerApi.append({ author: A, actor: P1, realAt: 1_500_000 }); // same bucket
-    const rows = await asSystem(() => ProducerApi.eventsFor(A));
+    await StandingApi.append('producer', { author: A, actor: P1, realAt: 1_000_000 });
+    await StandingApi.append('producer', { author: A, actor: P1, realAt: 1_100_000 }); // same bucket
+    await StandingApi.append('producer', { author: A, actor: P1, realAt: 1_500_000 }); // same bucket
+    const rows = await asSystem(() => StandingApi.eventsFor('producer', A));
     // 1_000_000 & 1_100_000 → bucket 1; 1_500_000 → bucket 2.
     expect(rows.length).toBe(2);
   });
 
   it('credits a separate row for a different actor in the same bucket', async () => {
-    await ProducerApi.append({ author: A, actor: P1, realAt: 1_000_000 });
-    await ProducerApi.append({ author: A, actor: P2, realAt: 1_000_000 }); // same bucket, diff actor
-    const rows = await asSystem(() => ProducerApi.eventsFor(A));
+    await StandingApi.append('producer', { author: A, actor: P1, realAt: 1_000_000 });
+    await StandingApi.append('producer', { author: A, actor: P2, realAt: 1_000_000 }); // same bucket, diff actor
+    const rows = await asSystem(() => StandingApi.eventsFor('producer', A));
     expect(rows.length).toBe(2);
     expect(new Set(rows.map((r) => r.actor)).size).toBe(2);
   });
 
   it('defaults weight to 1 and records the engaged zone path', async () => {
-    await ProducerApi.append({
+    await StandingApi.append('producer', {
       author: A,
       actor: P1,
       zonePath: '/world/lounge',
       realAt: 600_000,
     });
-    const [row] = await asSystem(() => ProducerApi.eventsFor(A));
+    const [row] = await asSystem(() => StandingApi.eventsFor('producer', A));
     expect(row).toBeDefined();
     expect(row!.weight).toBe(1);
     expect(row!.zonePath).toBe('/world/lounge');
@@ -99,7 +99,7 @@ describe('ProducerApi.append ({author, actor, bucket} dedup)', () => {
   it('is a no-op when the store is disconnected', async () => {
     const pm = PersistenceManager.get();
     vi.spyOn(pm, 'isConnected').mockReturnValue(false);
-    await ProducerApi.append({ author: A, actor: P1, realAt: 600_000 });
-    expect((await asSystem(() => ProducerApi.eventsFor(A))).length).toBe(0);
+    await StandingApi.append('producer', { author: A, actor: P1, realAt: 600_000 });
+    expect((await asSystem(() => StandingApi.eventsFor('producer', A))).length).toBe(0);
   });
 });

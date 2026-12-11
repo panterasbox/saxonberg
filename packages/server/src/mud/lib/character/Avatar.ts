@@ -88,7 +88,7 @@ import { TemplatePathPrefixes } from "../paths";
 import { EstateMixin } from "../chattel/Estate";
 import type { FieldMeta } from "../mixin";
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
-import { InfluenceApi } from '../../api/influence';
+import { StandingApi } from '../../api/standing';
 import { RenownApi } from '../../api/renown';
 import { EquanimityMixin } from '../mind/Equanimity';
 
@@ -651,7 +651,7 @@ export default abstract class Avatar extends AvatarBase {
         // would emit `{band: {name}}` — a shape nobody designed and no
         // test asserts as a contract. `practisingCompetence` already
         // puts its band on the wire as a plain string; this matches it.
-        return { band: InfluenceApi.bandOf(key, 'consumer').name };
+        return { band: StandingApi.bandOf(key, 'consumer').name };
       },
       durableKey: (stuff) => stuff.getIdentityPath() ?? undefined,
     },
@@ -675,7 +675,7 @@ export default abstract class Avatar extends AvatarBase {
         // the same "never measured vs measured at zero" distinction
         // `renown` draws below. Substituting the per-character figure
         // here is exactly the silent downgrade this roll-up replaced.
-        const standing = InfluenceApi.standingForHost(stuff, 'producer');
+        const standing = StandingApi.standingForHost(stuff, 'producer');
         if (standing.at === 'unresolved') return undefined;
         // ⭐ On any body but the account's Compact character the figure
         // is SHOWN elsewhere — say where, carry no number (D13).
@@ -882,7 +882,7 @@ export default abstract class Avatar extends AvatarBase {
    * the caller then rendered a per-character number under an
    * account-level label. Returning `undefined` is what makes that
    * failure visible instead of plausible. See
-   * `InfluenceApi.standingForHost`.
+   * `StandingApi.standingForHost`.
    *
    * Members are the durable `/platform/agent/Avatar/<playerId>` subject keys the
    * standing ledgers are stored under — NOT live objects, so a character

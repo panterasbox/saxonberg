@@ -37,7 +37,7 @@ import { SandboxApi } from "../../api/sandbox";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
 import { MixinApi } from "../../api/mixin";
-import { InfluenceApi } from "../../api/influence";
+import { StandingApi } from "../../api/standing";
 import { Template } from "../../lib/stuff/Template";
 import { HasInteractiveMixin } from "../../lib/connection/HasInteractive";
 import { ClientStateMixin } from "../../lib/connection/ClientState";
@@ -571,12 +571,12 @@ export default class Login extends LoginBase {
     try {
       const subjects = avatars[0]?.getAccountSubjects();
       if (!subjects) return undefined;
-      const make = InfluenceApi.standingForAccount(
+      const make = StandingApi.standingForAccount(
         subjects.subject,
         subjects.members,
         "producer",
       );
-      const fund = InfluenceApi.standingForAccount(subjects.subject, subjects.members, "capital");
+      const fund = StandingApi.standingForAccount(subjects.subject, subjects.members, "capital");
       return { make: make.band.name, fund: fund.band.name };
     } catch {
       // Same rule as the per-character figures: a roster that throws is
@@ -594,7 +594,7 @@ export default class Login extends LoginBase {
       // The person, never the lineage every player body shares (D1).
       const subject = a.getIdentityPath();
       if (subject) {
-        out.playStanding = InfluenceApi.bandOf(subject, "consumer").name;
+        out.playStanding = StandingApi.bandOf(subject, "consumer").name;
       }
 
       // Species presentation: the binomial the dossier prints, and the

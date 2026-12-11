@@ -22,7 +22,7 @@ import { MixinApi } from '../../../../api/mixin';
 import { PlayerApi } from '../../../../api/player';
 import { CompactApi } from '../../../../api/compact';
 import { RenownApi } from '../../../../api/renown';
-import { InfluenceApi } from '../../../../api/influence';
+import { StandingApi } from '../../../../api/standing';
 import { ConnectionApi } from '../../../../api/connection';
 import { ShellApi } from '../../../../api/shell';
 import { Band } from '../../../../lib/standing/Band';
@@ -118,14 +118,14 @@ function stubSubstrate(recognized: boolean): void {
   // Standing — empty / dormant without a DB; the composer must still
   // surface renown + competence outward.
   vi.spyOn(RenownApi, 'renownOf').mockReturnValue(0);
-  vi.spyOn(InfluenceApi, 'bandOf').mockReturnValue(Band.of('dormant'));
+  vi.spyOn(StandingApi, 'bandOf').mockReturnValue(Band.of('dormant'));
   // ⚠ Make is ACCOUNT-level and reads through the host seam, which
   // returns `undefined` for a target with no account — and this unit's
   // target is a bare Stuff, not an Avatar. Mocked so the assertion below
   // stays about "the digest carries make", which is what this test is
   // for; the account resolution itself is covered in
   // `Avatar.standing-split.test.ts`.
-  vi.spyOn(InfluenceApi, 'standingForHost').mockReturnValue({
+  vi.spyOn(StandingApi, 'standingForHost').mockReturnValue({
     at: 'here',
     standing: new InfluenceStanding('acct', 'producer', 0, Band.of('dormant')),
   });
@@ -255,7 +255,7 @@ describe('ProfileLogic.composeRow — country always, status gated', () => {
 
   it("on a self-card that is not the account's Compact character, names where Make is shown — and a stranger's card never does", async () => {
     stubSubstrate(true);
-    vi.spyOn(InfluenceApi, 'standingForHost').mockReturnValue({
+    vi.spyOn(StandingApi, 'standingForHost').mockReturnValue({
       at: 'compact-character',
       subject: '/platform/agent/Avatar/first',
       playerId: 'first',

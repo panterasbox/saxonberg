@@ -1,4 +1,4 @@
-// ProducerLogic — the hot-reloadable logic singleton behind ProducerApi.
+// ProducerLogic — the hot-reloadable logic singleton behind StandingApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
@@ -33,7 +33,7 @@ import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { AccessApi } from '../../../api/access';
 
-const ProducerApiCallers = SecurityPolicies.FromModule('/api/producer#ProducerApi'
+const ProducerApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi'
 );
 
 /**
@@ -345,10 +345,10 @@ function standingForAccountImpl(
 
 /**
  * ProducerLogic — the hot-reloadable logic singleton behind
- * {@link ProducerApi}.
+ * {@link StandingApi}.
  *
  * Lives at `/platform/idea/api/producer` (a stateless `Stuff` singleton, no backing
- * `Template`); `ProducerApi`'s public statics forward here via
+ * `Template`); `StandingApi`'s public statics forward here via
  * `StuffApi.singletonSync`. Owns the producer faucet (the append-only
  * attributed-engagement log + the rebuildable standing) AND the producer
  * projection (engagement-only — no renown read).
@@ -419,7 +419,7 @@ export class ProducerLogic extends ApiLogic {
     );
   }
 
-  /** See {@link ProducerApi.append}. */
+  /** See {@link StandingApi.append}. */
   @CallSecurity(ProducerApiCallers)
   public async append(fields: ProducerEventFields): Promise<void> {
     return appendImpl(fields, this.creditedBucket);
@@ -449,19 +449,19 @@ export class ProducerLogic extends ApiLogic {
     });
   }
 
-  /** See {@link ProducerApi.recompute}. */
+  /** See {@link StandingApi.recompute}. */
   @CallSecurity(ProducerApiCallers)
   public async recompute(opts?: { full?: boolean }): Promise<void> {
     return recomputeImpl(opts);
   }
 
-  /** See {@link ProducerApi.producerOf}. */
+  /** See {@link StandingApi.producerOf}. */
   @CallSecurity(ProducerApiCallers)
   public producerOf(authorId: string): number {
     return producerOfImpl(authorId);
   }
 
-  /** See {@link ProducerApi.standingForAccount}. */
+  /** See {@link StandingApi.standingForAccount}. */
   @CallSecurity(ProducerApiCallers)
   public standingForAccount(
     subject: string,
@@ -473,7 +473,7 @@ export class ProducerLogic extends ApiLogic {
     return standingForAccountImpl(subject, members);
   }
 
-  /** See {@link ProducerApi.standingOf}. */
+  /** See {@link StandingApi.standingOf}. */
   @CallSecurity(ProducerApiCallers)
   public standingOf(authorId: string): InfluenceStanding {
     // A person's standing is shown by their `privacy.standing` (D8).
@@ -481,7 +481,7 @@ export class ProducerLogic extends ApiLogic {
     return standingOfImpl(authorId);
   }
 
-  /** See {@link ProducerApi.eventsFor}. */
+  /** See {@link StandingApi.eventsFor}. */
   @CallSecurity(ProducerApiCallers)
   public async eventsFor(authorId: string): Promise<ProducerEvent[]> {
     if (!active()) return [];

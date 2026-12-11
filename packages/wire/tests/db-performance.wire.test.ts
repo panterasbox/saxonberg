@@ -285,7 +285,7 @@ async function evalSelf(s: Session, expr: string): Promise<string> {
 }
 /** The participation figure `s`'s person reads under — what every reader asks. */
 async function participationOf(s: Session): Promise<number> {
-  return Number(await evalSelf(s, 'ConsumerApi.participationOf(self.getIdentityPath())'));
+  return Number(await evalSelf(s, 'StandingApi.participationOf(self.getIdentityPath())'));
 }
 /** `standing`'s play band and its presence line. */
 async function standingOf(s: Session): Promise<{ band: string; presence: string; prose: string }> {
