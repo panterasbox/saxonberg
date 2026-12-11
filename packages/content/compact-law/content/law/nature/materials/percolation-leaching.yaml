@@ -58,7 +58,10 @@ articles:
         deliberation: [Ash — spent ash]
       - id: "2.3"
         text: >-
-          A lye's strength comes from the wood that was burned and the share of
-          ash it leaves, and nothing else.
+          The alkali a heap of ash holds comes from the wood that was burned
+          and the share of ash it leaves, and nothing else. A lye's strength
+          is that alkali as 2.1 takes it up: less what the water's hardness
+          wastes, over the liters poured.
         enforcement: wall
+        cites: [percolation-leaching/2.1]
         deliberation: [Material.ashFraction; Material.alkaliShare]

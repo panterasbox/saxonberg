@@ -17,6 +17,7 @@ enactment:
     - docs/subsystems/drilling.md § The structural read, and the bracket that may not leak
 departs:
   - Every trap is one fold — a crest, an axis and an elliptical footprint; there are no fault or stratigraphic traps.
+  - The fold's top falls linearly from the crest, so the body is a cone rather than a rounded dome.
   - The fluid fills the whole closure or nothing; there is no gas cap or water leg below the fluid.
 articles:
   - id: "1"
@@ -36,8 +37,9 @@ articles:
         deliberation: [the derived leg — no authored top or base]
       - id: "1.2"
         text: >-
-          A body's capacity is a third of its bounding prism times its pore
-          fraction: (π·a·b/3)·closure·porosity, with porosity 0.2 when the
+          The body is an elliptic cone, its apex at the crest and its base
+          at the spill point. Its capacity is a third of its bounding
+          elliptic cylinder times its pore fraction: (π·a·b/3)·closure·porosity, with porosity 0.2 when the
           body states none, unless its row states a capacity.
         enforcement: wall
         deliberation: ["∫(1 − r) dA over an ellipse — capacityL pins it; DEFAULT_POROSITY 0.2"]

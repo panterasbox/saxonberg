@@ -69,8 +69,11 @@ articles:
           One reckoning sums at most 120 segments (thirty days), counted back
           from its end. A longer window counts only its most recent thirty
           days, so 1.1's exactness and split rule hold only for windows of
-          thirty days or less.
+          thirty days or less. The cap is this reckoning's alone: the
+          snowpack walk (degree-day-snowmelt/1.4), and the ice reckoned
+          along it (stefan-ice/1.2), walk every segment of their window.
         enforcement: wall
+        cites: [degree-day-snowmelt/1.4, stefan-ice/1.2]
         deliberation: ["WEATHER_DEFAULTS.PRECIPITATION_MAX_SEGMENTS", "walkSegments keeps the tail; coveredS reports what was walked"]
       - id: "1.7"
         text: >-

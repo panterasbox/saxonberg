@@ -16,6 +16,7 @@ enactment:
     - docs/arcane-science.md § Transform is not forbidden. It is unaffordable.
     - docs/subsystems/magic.md § The governing invariant
 departs:
+  - Nuclear binding energy governs changing one element into another; changing a material's chemistry costs far less in the real world, and this law prices every transform the same.
   - The real gap between chemical and nuclear energy is about a millionfold; the price list puts transform a thousandfold above the next verb.
 articles:
   - id: "1"
@@ -23,8 +24,10 @@ articles:
     provisions:
       - id: "1.1"
         text: >-
-          No working changes the material an existing thing is made of. A
-          spell whose effects try is not loaded.
+          Transform is not forbidden; it is priced (1.2). No effect yet
+          changes the material an existing thing is made of: the effect
+          vocabulary has no such kind, and a spell row naming an effect
+          outside the vocabulary is not loaded.
         enforcement: wall
         deliberation:
           - "Effect is a closed union; MagicEffects.validate throws; SpellCatalogue drops the row"
