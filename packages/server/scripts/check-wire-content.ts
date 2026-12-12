@@ -107,7 +107,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 128 with row-folders (2026-12-06): its step 8 walks the Terminus
 // districts the build regrouped, because those places are its subject;
 // the rest stands in the testbed or reads rows from wherever they moved.
-export const WIRE_CONTENT_CEILING = 128;
+// → 129 with launch-world-fold (2026-12-11; a test-only ratchet, auto-approved):
+// `launch-world-fold.wire` walks a Terminus, a Rejection and a Newbie-Wilds
+// room at their old paths, because the fold keeping those paths is its claim.
+export const WIRE_CONTENT_CEILING = 129;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
