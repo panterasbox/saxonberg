@@ -14,7 +14,7 @@
  *
  * | trait | says |
  * |---|---|
- * | `shipped` | packs ship it: `{ dir, ext?, vanish? }`, or `{ in-tree: cmd }` (any `cmd/` dir in a tree, the path content-relative) |
+ * | `shipped` | packs ship it: `{ dir, ext?, vanish?, at? }`, or `{ in-tree: cmd }` (any `cmd/` dir in a tree, the path content-relative); `at: path` — each file names the path it lives at (`path:`), its file name that path's leaf |
  * | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot }` — the service's `forget` is how an edit goes live, its `parse` how a document's meaning is checked |
  * | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` |
  * | `titled` | what one is called: `{ field }` |
@@ -102,6 +102,13 @@ export interface FieldSpec {
 export interface ShippedTrait {
   /** A top-level dir of a pack's `content/` — or absent for an in-tree kind. */
   dir?: string;
+  /**
+   * `path`: each file names the path its document lives at (a `path:` key,
+   * stripped from the data), and the file's name is that path's leaf — a
+   * body at `/compact/legislature` from `content/bodies/legislature.yaml`.
+   * Absent: the file lands under the pack root at `<root>/<dir>/<key>`.
+   */
+  at?: 'path';
   /** Any dir of this name anywhere in a tree (command views' `cmd`). */
   inTree?: string;
   ext: DocumentExt;
@@ -427,15 +434,19 @@ function parseTrait(where: string, trait: DocumentTrait, value: unknown, out: Do
   switch (trait) {
     case 'shipped': {
       const v = recordOf(value, bad);
-      onlyKeys(v, ['dir', 'in-tree', 'ext', 'vanish'], bad);
+      onlyKeys(v, ['dir', 'in-tree', 'ext', 'vanish', 'at'], bad);
       const dir = optString(v.dir, 'dir', bad);
       const inTree = optString(v['in-tree'], 'in-tree', bad);
       if ((dir === undefined) === (inTree === undefined)) bad('names exactly one of dir, in-tree');
+      const at = optString(v.at, 'at', bad);
+      if (at !== undefined && at !== 'path') bad(`at '${at}' (path)`);
+      if (at !== undefined && dir === undefined) bad('at names a path per file of a dir: it needs dir');
       const ext = (v.ext ?? 'yaml') as DocumentExt;
       if (!['yaml', 'msh', 'md'].includes(ext)) bad(`ext '${String(v.ext)}' (yaml, msh, md)`);
       const vanish = (v.vanish ?? 'delete') as DocumentVanishPolicy;
       if (!['delete', 'archive', 'keep'].includes(vanish)) bad(`vanish '${String(v.vanish)}' (delete, archive, keep)`);
-      out.shipped = { ...(dir ? { dir } : {}), ...(inTree ? { inTree } : {}), ext, vanish };
+      if (at !== undefined && ext !== 'yaml') bad('at: path reads each file\'s path: key, so its files are yaml');
+      out.shipped = { ...(dir ? { dir } : {}), ...(inTree ? { inTree } : {}), ext, vanish, ...(at === 'path' ? { at } : {}) };
       return;
     }
     case 'catalogued': {

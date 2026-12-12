@@ -1,0 +1,29 @@
+# The Compact's legislature (constitution III): three houses, each
+# counting its own stock's standing and electing its own Speaker; two
+# houses' certifications pass a bill to the Prime Minister, who signs or
+# vetoes it, and all three override a veto; the Clerk of the Courts
+# attests the Speakers' elections. Its rule is the platform's settings
+# (`legislature.*`), set by the Prime Minister with `config`.
+path: /compact/legislature
+name: legislature
+passes: 2
+laws: /compact/law
+crawl: true
+executive: { office: prime-minister, veto: true }
+attests: { office: clerk-of-the-courts }
+houses:
+  - key: capital
+    name: Capital House
+    short: Capital
+    roll: { stock: capital }
+    seat: { office: speaker-capital-house, title: Speaker }
+  - key: labor
+    name: Labor House
+    short: Labor
+    roll: { stock: labor }
+    seat: { office: speaker-labor-house, title: Speaker }
+  - key: consumer
+    name: Consumer House
+    short: Consumer
+    roll: { stock: consumer }
+    seat: { office: speaker-consumer-house, title: Speaker }

@@ -1049,11 +1049,21 @@ function readDocumentKind(pack: ResolvedPack, kind: DocumentKind): DocumentFile[
   for (const { file, relKey } of files) {
     // A kind shipped by dir lives under the pack root; an in-tree kind's
     // path is its content-relative key (the dispatcher's key).
-    const key = shipped.dir !== undefined ? `/${shipped.dir}/${relKey}` : `/${relKey}`;
-    const path = shipped.dir !== undefined ? root + key : key;
+    let key = shipped.dir !== undefined ? `/${shipped.dir}/${relKey}` : `/${relKey}`;
+    let path = shipped.dir !== undefined ? root + key : key;
     let data: Record<string, unknown>;
     if (shipped.ext === 'yaml') {
       data = readYamlObject(pack, file, `${kind.getName()} document`);
+      if (shipped.at === 'path') {
+        // ⭐ Each file names its own path (bodies B4 — the subject files'
+        // rule, D20, as a trait); its name is that path's leaf, so a row
+        // finds its record key again by its path alone.
+        const named = atPathOf(pack, kind, file, data);
+        data = { ...data };
+        delete data.path;
+        path = named;
+        key = `/${shipped.dir}/${named.slice(named.lastIndexOf('/') + 1)}`;
+      }
       const shape = kind.fieldFailures(data);
       if (shape.length > 0) {
         throw new Error(
@@ -1066,6 +1076,23 @@ function readDocumentKind(pack: ResolvedPack, kind: DocumentKind): DocumentFile[
     out.push({ key, path, data, relFile: relative(pack.root, file) });
   }
   return out;
+}
+
+/**
+ * The path a `shipped … at: path` file names (`path:`), checked: absolute,
+ * no trailing slash, and its leaf the file's own name.
+ */
+function atPathOf(pack: ResolvedPack, kind: DocumentKind, file: string, data: Record<string, unknown>): string {
+  const where = `pack '${pack.manifest.id}': ${kind.getName()} document at ${file}`;
+  const named = data.path;
+  if (typeof named !== 'string' || !/^\/[^\s]+[^/]$/.test(named)) {
+    throw new Error(`PackApi: ${where} is missing a 'path' (where the ${kind.getName()} lives)`);
+  }
+  const leaf = basename(file).replace(/\.yaml$/, '');
+  if (named.slice(named.lastIndexOf('/') + 1) !== leaf) {
+    throw new Error(`PackApi: ${where}: its file is named for its path's leaf ('${named}' wants ${named.slice(named.lastIndexOf('/') + 1)}.yaml)`);
+  }
+  return named;
 }
 
 /**
@@ -1848,7 +1875,10 @@ const descriptorBankStrategy: KindStrategy<DescriptorBankFile> = {
 /** The record key of a document row: its path with the pack root stripped (command views: identity). */
 function rowKeyOf(kind: DocumentKind, root: string, r: Record<string, unknown>): string {
   const path = String(r.path ?? '');
-  if (kind.shipped()?.dir === undefined) return path;
+  const shipped = kind.shipped();
+  if (shipped?.dir === undefined) return path;
+  // A kind whose files name their paths: the key is the dir and the leaf (`atPathOf`).
+  if (shipped.at === 'path') return `/${shipped.dir}/${path.slice(path.lastIndexOf('/') + 1)}`;
   return path.startsWith(`${root}/`) ? path.slice(root.length) : path;
 }
 
@@ -1885,12 +1915,17 @@ function documentStrategy(kind: DocumentKind, root: string): KindStrategy<Docume
       keys: kind.cardOf(f.path, f.data),
       sourcePack: packId,
     }),
-    canonicalBody: (r) => canonical({ data: r.data ?? {} }),
+    // A kind whose files name their paths carries the path in its body: a
+    // file that moves its document is a change, and an export writes it back.
+    canonicalBody: (r) => canonical(shipped.at === 'path' ? { path: r.path, data: r.data ?? {} } : { data: r.data ?? {} }),
     // ⭐ A `unique` kind's word means one thing across the install set (an
     // emote, a formation, a kind's own name); any other kind's words may be
     // shared and prompt on a tie instead.
     flatKeysOf: kind.isUnique() ? (f) => kind.keywordsOf(f.path, f.data) : undefined,
-    exportBody: (r) => (r.data ?? {}) as Record<string, unknown>,
+    exportBody: (r) =>
+      shipped.at === 'path'
+        ? { path: r.path, ...((r.data ?? {}) as Record<string, unknown>) }
+        : ((r.data ?? {}) as Record<string, unknown>),
   };
 }
 
@@ -3725,16 +3760,20 @@ async function reconcilePack(
       // Live sync only: at boot the catalogues / the command preload run
       // after the install and read the rows themselves.
       const files = content.documents.get(kind) ?? [];
+      const shipped = activeDocumentKinds().find((k) => k.getName() === kind)?.shipped();
       const pathOf = (key: string): string =>
-        files.find((f) => f.key === key)?.path ??
-        (activeDocumentKinds().find((k) => k.getName() === kind)?.shipped()?.dir === undefined
-          ? key
-          : content.root + key);
-      await invalidateDocumentKind(
-        kind,
-        [...c.inserted, ...c.updated].map(pathOf),
-        c.deleted.map(pathOf),
-      );
+        files.find((f) => f.key === key)?.path ?? (shipped?.dir === undefined ? key : content.root + key);
+      // A deleted document of a kind whose files name their paths left no
+      // file to say where it lived: its catalogue forgets the whole kind.
+      if (shipped?.at === 'path' && c.deleted.some((key) => !files.some((f) => f.key === key))) {
+        await invalidateDocumentKind(kind);
+      } else {
+        await invalidateDocumentKind(
+          kind,
+          [...c.inserted, ...c.updated].map(pathOf),
+          c.deleted.map(pathOf),
+        );
+      }
     }
   }
 
