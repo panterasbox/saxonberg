@@ -24,7 +24,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wire-suite-growth](./wire-suite-growth-slate.md) | tail | UNBUILT | boot groups · the compressed-clock group (farming's arc as its first customer) · farming's yard legs (the one-actor problem) · metal-chain's provisioning leg … |
 | [world-slots](./world-slots-slate.md) | wave | UNBUILT | the admission rule · what a waiting boot does · the holder record and `tools/box` · which consumers join … |
 
-## Partial — substrate shipped, the remainder below (39)
+## Partial — substrate shipped, the remainder below (40)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -56,6 +56,7 @@ block, never this file. Back to [all slates](../README.md).
 | [records-as-documents](./records-as-documents-slate.md) | tail | PARTIAL | `ReachWarren`'s persisted `stops` index — derive it or file it · the census question (a gate, or not) |
 | [reference-lifetime](./reference-lifetime-slate.md) | tail | PARTIAL | the undeclared instance-ref sites still guarding by hand (`SandboxCrossingExit.crossing` · the `ExitableVessel` caches · `LoungeWarren._reapTimers` · the warren maps, now `CirculationWarren._holdingsByKey` / `_circulationByNode` / `_entriesByKey` and `HoldingWarren._roomsByKey`) … |
 | [row-composition](./row-composition-slate.md) | wave | MEASURED | ⭐⭐ fix `/stuff/agent/costume/student`, a modelling error that is cheap now and entrenches with every child (a wave, not gated on anything) · decide whether a row may be **abstract** (owed since 2026-09-24, deferred to a build that has since shipped) · ⏸ **a composition primitive — named value snippets a row includes — is PREMATURE and the data says so: three duplicated prose strings in the whole tree** · the three missing `inherit:` members (removal, deep object merge, and the prose case that is probably not an inheritance problem) |
+| [runtime](./runtime-slate.md) | build | OPEN | the spike (§ 3), its numbers, the owner's decision. |
 | [scan-sweep](./scan-sweep-slate.md) | build | PARTIAL | ~~the fourteen sync-read catalogues still booted~~ (done — !560 and load-on-use round two, MR !575) · where singleton-ness lives · AC 7 (log back in to a keyed room after a restart) merged unverified · unstaged content … |
 | [script-runner-decouple-findings](./script-runner-decouple-findings-slate.md) | wave | PARTIAL | 25 stranded recipes, by trade (no verb reaches them); two heat-tie shadows in the hand-build match; an explicit macro recorder; a gate for rows naming a class that does not exist |
 | [shore-as-place](./shore-as-place-slate.md) | wave | PARTIAL | only the tail — a waterside place of another class (a riverside dyehouse, a mill race) needs its own composed class, and a general way for any place to be made waterside from its own row is the open design. (Built since: the citation on the room, the cited water as a target, the verbs and brains that bind the place, the deck as a `Shore`, the prop's retirement — and in review, the `Pool`: a small water you are IN is the place itself, citing the water it is.) |
@@ -73,3 +74,10 @@ block, never this file. Back to [all slates](../README.md).
 | slate | size | status | left |
 |---|---|---|---|
 | [hydration-framework](./hydration-framework-slate.md) | tail | SHIPPED | nothing of this slate's own; its one live tail — the never-fault predicate on `check-on-create.ts` — was rehomed to eager-residency-slate § 2. |
+
+## ⚠ No readable status block — fix the block (2)
+
+| slate | size | status | left |
+|---|---|---|---|
+| [lint-ratchets](./lint-ratchets-slate.md) | ? | ? | — |
+| [topic-tree](./topic-tree-slate.md) | ? | ? | — |
