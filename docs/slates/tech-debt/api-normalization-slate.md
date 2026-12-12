@@ -612,6 +612,81 @@ merge**: it is mechanical, it needs no boundary ruling, and every fix
 makes the live-authoring loop strictly better. The sizing question can
 keep waiting; this one has a right answer today.
 
+# The handle audit — which Apis should be Ideas you find, not statics you call (2026-12-11)
+
+Asked by the owner while the floor build moved its legislature out of Api statics into a **body**: *"are there other
+Api classes we should have taken this approach with? … I'd like to run this audit now and add it to the slate."* The
+first pass read the pattern too narrowly — as *a government can have copies* — and the owner corrected it:
+
+> *"You're missing the broader pattern. It's using Idea classes that you point to from some other handle easily found
+> through MQL instead of through a static api call. You could literally apply that pattern to almost every single api
+> class if you wanted. I don't think we should, but I do think some of them are probably natural contenders, and being
+> a government institution doesn't have anything to do with it."*
+
+**The pattern:** state and behavior held by an **Idea instance** (its logic in `lib/` value classes, its shape declared
+as data), reached through a **handle MQL can find** — a counter, a board, a place, a person, a tool, a path — instead
+of a static call into a singleton. The employment `Business` is the precedent; the floor's body (a document at a path,
+named with `--in`, defaulting to the Compact) is the newest.
+
+## The test — a natural contender shows one of three tells
+
+1. **Its statics take a key that picks which one.** The instances already exist, hidden behind an argument.
+2. **There is something in the world you would point at** — a counter, a board, a sky, a venue.
+3. **Two instances could reasonably differ by data, not code** — terms, rules, a latitude.
+
+**Stays static:** a chokepoint that must be one (money's posting, persistence, security), pure mechanism (fire,
+electricity, containment, perception), a language or framework utility.
+
+## The contenders, strongest first
+
+1. ⭐⭐ **Banking** — about 60 statics with three things fused: **the ledger chokepoint** (`postTransaction`,
+   conservation — stays static, one door); **the central bank** (`mint`, `drain`, the reserve window, `moneySupply` —
+   one Idea, and Saxonberg's Central Bank room is its handle); **each bank** (`bankFor`, `branchOf`, `custodianOf`,
+   `defaultCustodianBank`, `openAccount`, `issueCard`, the escrow family) — a **Bank** Idea found through its branch
+   counter, its terms its own data. Tell 1 is in the method names.
+2. ⭐⭐ **The sky** — `CelestialApi` hard-codes `CAMPUS_LATITUDE`: one sky, the campus's. A sky belongs to a world —
+   another world, the lounge that sits outside everything, a ship at sea — found through the zone. Time stays one clock;
+   the sky is what multiplies.
+3. ⭐ **Combat venue rules** — venues state their own PvP rules in content (the owner's PvP stance; Dave's Bar checks
+   weapons, the gym spars). A venue's harm policy as an Idea on the place, read by combat.
+4. ⭐ **Job boards** — `JobBoard` is already a thing in the world ([contract.md](../../subsystems/contract.md)), but
+   `ContractApi` is static. The board owns its pool and its rules: a members-only guild board, a posting fee.
+5. **The holodeck** — the sandbox's policy table is one table ([sandbox.md](../../subsystems/sandbox.md)); each
+   holodeck should carry its own.
+6. **Chat channels and forum boards** — catalogue singletons over documents; a channel or a board as an Idea found
+   through its subject, with the [forums-full-slate](../platform/forums-full-slate.md) build.
+7. **Weather** — climate as an Idea per region; the biome already half is one.
+
+## The institutions — the same pattern, applied to government
+
+1. ⭐⭐ **Offices** — `CompactApi`'s office face over `OfficeRegistry` holds the Compact's seats only; an in-fiction
+   office is an employment position, a separate mechanism. A body elects officers, so a seat belongs **under its
+   body's path**, filled by the body's own rules; the *one Compact character per account* rule becomes something the
+   Compact **declares**. ⭐ **Half moved by the floor build** (build-1, 2026-12-11; `docs/plans/floor-bodies-plan.md` on `build/floor`, W9–W13): a non-Compact body's seat is **declared on the body** (the Moderators' Guild at `/guild/moderators`, its house's `seat: { title: Guild Master, … }`), its holder is the body's own latest `seated` election event (nothing new stored), seating does not touch `CompactApi`'s office face, it emits `Events.OfficeChanged` (the second emitter, D156), and employment reaches it through a `body-seat` PrincipalRef resolved by `FloorApi.holdsSeat` (the Clerk as caretaker while vacant, D150/D151). **The remaining half:** the Compact's own seats (the Speakers stay in `OfficeRegistry`, D129) and the one-Compact-character rule move onto the Compact's body — out of the floor build's scope.
+2. ⭐⭐ **Courts** — `CourtApi` is "the realm's court": one court, one jury pool (account tenure), moderation cases only.
+   A guild that ejects a member needs a court to appeal to. A court at a body's path declares **who judges** (the
+   courts-slate's seat · pool · drawn term, the pool from the body's roll) and **what it hears**; the courts-slate's
+   ladder of higher courts becomes bodies nesting.
+3. ⭐ **The conduct code** — moderation seats are already plural, and moderation by reach makes every surface owner a
+   moderator; the code itself is one. A body's rules are a document at its path, as house rules already are in prose.
+4. **How a member weighs** — a company's board weighs by shares (the ship cap table is the precedent), a guild one
+   member one vote. The body's **weight source** is an open vocabulary, not the Compact's three chambers.
+
+## Already this pattern
+
+`employment` (the precedent) · `government` (civics rows) · `party` · `group` · subjects with their forums and chat ·
+`press` (publishers) · `vote` (one per question) · `stream` (per streamer) · the catalogues — materials, species,
+corpos, Disciplines are rows found by key.
+
+## Stays as it is
+
+Title (`parcel` — the pen needs one register) · the ledger chokepoint · persistence and security · the archive · the
+record ledgers (`provenance`, `accountability`, `record`, `renown`) · physics · the language and framework utilities.
+
+**Order:** the government group first, possibly ahead of the normalization pass (the owner: *"we should do it, maybe even
+before the normalization happens"*) — offices with or right after the floor, then courts; banking's three-way split and
+the sky are the biggest non-government payoffs; the rest ride the builds that touch them.
+
 # Part 8 — convergence fault lines logged by builds
 
 A build's plan now carries a *Convergence and divergence* section; the fault
