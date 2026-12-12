@@ -116,6 +116,13 @@ requires:
     - { extent: /world/terminus/city/wharfside/ropewalk, parentParcel: /world/terminus/city/wharfside, holder: { group: terminus }, landUse: industrial, powerBand: off-grid }
     - { extent: /world/terminus/city/infirmary,   parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
     - { extent: /world/terminus/city/necropolis,  parentParcel: /world/terminus, holder: { group: terminus }, landUse: civic, powerBand: off-grid, waterSource: none }
+    # ⭐ The Moderators' Guild (floor bodies D148, owner G-B1): its own root,
+    # `/guild/moderators`, held by the guild's organization row at the same
+    # path — its government is the `body` document there. Members-only
+    # readers (G-B5, charter 0.4): a membership seat reads and does not
+    # write (D149), so the pen is the Guild Master's, or the caretaker's
+    # while the seat is vacant. `/guild` itself is unclaimed — nobody holds it.
+    - { extent: /guild/moderators, holder: { organization: /guild/moderators }, readers: private }
 boot:
   # ⛔ No structure and no sea is booted (maritime review, 2026-10-14):
   # each loads with the zone that names it — the clock tower when somebody

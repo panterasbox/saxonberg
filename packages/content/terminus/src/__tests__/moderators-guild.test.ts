@@ -25,13 +25,20 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     const constable = positionsOf(yamlAt('platform/content/compact/constabulary.yaml')).find((p) => p.key === 'constable')!;
     expect(constable.headcount).toBe(5);
     expect(constable.hiring).toBe('members');
-    expect(constable.requires).toEqual({ member: '/stuff/idea/Organization/the-moderators-guild' });
+    expect(constable.requires).toEqual({ member: '/guild/moderators' });
   });
 
-  it("the guild: a private guild under a caretaker office with one unpaid membership seat, hired from by the constable", () => {
-    const row = yamlAt('terminus/content/stuff/idea/Organization/the-moderators-guild.yaml');
+  it("the guild: a private guild headed by its body's elected seat (the Clerk's office caretaker) with one unpaid membership seat, hired from by the constable", () => {
+    const row = yamlAt('terminus/content/guild/moderators.yaml');
     const data = row.data as Record<string, unknown>;
-    expect(data.appointingAuthority).toEqual({ kind: 'office', office: 'clerk-of-the-courts' });
+    // ⭐ Floor bodies D150 / G-B3: the Guild Master its body elects; while
+    // the seat is vacant, the Clerk of the Courts' office as caretaker.
+    expect(data.appointingAuthority).toEqual({
+      kind: 'body-seat',
+      body: '/guild/moderators',
+      house: 'members',
+      caretaker: { kind: 'office', office: 'clerk-of-the-courts' },
+    });
     expect(data.realm ?? 'ooc').toBe('ooc'); // the publisher default — lint:row-repeats deletes it
     expect(data.description).toBe('a private guild');
     const [member, ...rest] = positionsOf(row);
@@ -61,7 +68,7 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     const [seat, ...rest] = positionsOf(row);
     expect(rest).toEqual([]);
     expect(seat).toMatchObject({ key: 'show-moderator', noun: 'show-moderator', headcount: 3, hiring: 'members', wageRate: 1 });
-    expect(seat!.requires).toEqual({ member: '/stuff/idea/Organization/the-moderators-guild' });
+    expect(seat!.requires).toEqual({ member: '/guild/moderators' });
     expect(seat!.payPhrase()).toBe('1 zorkmid a game-hour');
   });
 
@@ -78,5 +85,29 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
       'Are you 18 or over? (yes/no)',
       'Off-platform handles (Twitch, Discord, YouTube) — optional. Press enter to skip.',
     ]);
+  });
+
+  it("⭐ its government (floor bodies D146): one house of its members by heads, the Guild Master its seat, the Clerk attesting, no executive, its own rule numbers", () => {
+    const body = yamlAt('terminus/content/bodies/moderators.yaml');
+    expect(body.path).toBe('/guild/moderators');
+    expect(body.name).toBe("Moderators' Guild");
+    expect(body.passes).toBe(1);
+    expect(body.laws).toBe('/guild/moderators/rules');
+    expect(body.attests).toEqual({ office: 'clerk-of-the-courts' });
+    expect(body.executive).toBeUndefined();
+    expect(body.crawl).toBeUndefined();
+    expect(body.houses).toEqual([
+      { key: 'members', roll: { position: 'member' }, seat: { title: 'Guild Master', name: "Guild Master of the Moderators' Guild" } },
+    ]);
+    // Every rule number its own, at the placeholders' values (G-B4) — out of `config`'s reach.
+    expect(Object.keys(body.rule as Record<string, unknown>).sort()).toEqual([
+      'buildPeriodSeconds', 'carryShare', 'certifyWindowSeconds', 'floorLapseSeconds', 'quorumShare', 'seatVoteSeconds', 'secondLapseSeconds',
+    ]);
+  });
+
+  it("⭐ the guild holds its own path, members-only (D148, G-B5) — a claim whose readers is not stated leaves the guild public", () => {
+    const pack = yamlAt('terminus/pack.yaml') as { requires: { title: Array<Record<string, unknown>> } };
+    const claim = pack.requires.title.find((t) => t.extent === '/guild/moderators');
+    expect(claim).toEqual({ extent: '/guild/moderators', holder: { organization: '/guild/moderators' }, readers: 'private' });
   });
 });

@@ -28,7 +28,7 @@
  *   (a) the TOTAL is a ceiling that may fall and never rise;
  *   (b) every entry carries a non-empty `reason`;
  *   (c) every entry whose template is CONTENT — under `/world/`,
- *       `/trade/`, `/corpo/` or `/compact/` — cites `unobserved-economy`
+ *       `/trade/`, `/corpo/`, `/guild/` or `/compact/` — cites `unobserved-economy`
  *       in its reason. A world row booted for any other reason is exactly
  *       what the sweep removed. The count of entries that do not is its
  *       own ratchet ({@link UNCITED_CONTENT_CEILING}), driven to zero.
@@ -90,7 +90,7 @@ export const BOOT_ENTRY_CEILING = 68; // floor W2: SubjectCatalogue loads per pa
 export const UNCITED_CONTENT_CEILING = 0;
 
 /** The roots whose rows are CONTENT rather than the engine's own. */
-export const CONTENT_ROOTS = ["/world/", "/trade/", "/corpo/", "/compact/"];
+export const CONTENT_ROOTS = ["/world/", "/trade/", "/corpo/", "/guild/", "/compact/"];
 
 /** The phrase a kept content entry's reason must carry. */
 export const ECONOMY_CITATION = "unobserved-economy";

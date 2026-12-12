@@ -858,14 +858,18 @@ holders who have no row. The roster, the front page's *members* and a
 body's roll (`VoteApi.rollOf`, [votes.md](./votes.md)) all stand on it,
 so they agree; gated to the vote substrate.
 
-**Shipped:** the Moderators' Guild (`/stuff/idea/Organization/the-moderators-guild`,
-the `terminus` pack, `office: guild-master`, `realm: ooc`) and its ad
+**Shipped:** the Moderators' Guild (`/guild/moderators` — its own root, the
+`/corpo/<firm>` shape, floor bodies D148; the `terminus` pack; headed by a
+`body-seat`, its body's elected Guild Master with the Clerk of the Courts'
+office as caretaker; `realm: ooc`; the claim members-only) and its ad
 (`/world/terminus/ads/moderators-guild`); the Constabulary's constable
 (headcount 5, `hiring: members`); Bobalu Smallberries Productions
 (`/stuff/idea/Business/bobalu-smallberries-productions`, `office: show-owner`, no
 premises, `banksAt: goodkin`) and its show moderator (headcount 3,
 `hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
-(and the company's account) — moving them is a data migration.
+(and the company's account) — moving one is a `hires` reset at deploy (the
+guild's move from `/stuff/idea/Organization/the-moderators-guild` was one,
+bodies R4).
 
 ⭐ **An appropriation opens a business's account** (D12): `treasury
 appropriate` to a business that has never traded opens its account by the
