@@ -45,6 +45,6 @@ data:
     west:
       destination: /world/saxonberg/place/mall-pool
     north:
-      destination: /world/saxonberg/place/guild-hall
+      destination: /world/saxonberg/guild-hall/place/guild-hall
     east:
-      destination: /world/saxonberg/place/set
+      destination: /world/saxonberg/studio/place/set

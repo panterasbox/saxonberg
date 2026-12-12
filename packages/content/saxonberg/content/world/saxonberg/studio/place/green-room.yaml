@@ -40,9 +40,9 @@ data:
         Red carpet from wall to wall, deep and soft and worn into a path between the door and the sofa.
   exits:
     west:
-      destination: /world/saxonberg/place/set
-      door: /world/saxonberg/thing/door/green-room-door
+      destination: /world/saxonberg/studio/place/set
+      door: /world/saxonberg/studio/thing/green-room-door
       kind: /world/saxonberg/idea/way-front
   props:
-    - /world/saxonberg/thing/green-room-sign
-    - /world/saxonberg/thing/crew-jar
+    - /world/saxonberg/studio/thing/green-room-sign
+    - /world/saxonberg/studio/thing/crew-jar

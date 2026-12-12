@@ -840,11 +840,11 @@ of an employer the guild's `hiredBy` names **and** whose seat requires the
 guild back; refused (`hiring-roster-closed`) otherwise. ⚠ `openingsFor` and
 `holdersOf` still read live bodies only.
 
-**Shipped:** the Moderators' Guild (`/world/saxonberg/idea/the-moderators-guild`,
+**Shipped:** the Moderators' Guild (`/world/saxonberg/guild-hall/idea/the-moderators-guild`,
 the `saxonberg` pack, `office: guild-master`, `realm: ooc`) and its ad
 (`/world/saxonberg/ads/moderators-guild`); the Constabulary's constable
 (headcount 5, `hiring: members`); Pantera's Box Studios
-(`/world/saxonberg/idea/panteras-box-studios`, headed by its owner's account,
+(`/world/saxonberg/studio/idea/panteras-box-studios`, headed by its owner's account,
 operating the set and the green room on B Street, `banksAt: goodkin`) and its
 show moderator (headcount 3,
 `hiring: members`, 1z a game-hour). ⚠ Both paths key employment records

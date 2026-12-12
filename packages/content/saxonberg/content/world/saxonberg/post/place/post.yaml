@@ -48,8 +48,8 @@ data:
     southwest:
       destination: /world/saxonberg/place/square
     east:
-      destination: /world/saxonberg/place/post-back-room
-      door: /world/saxonberg/thing/door/post-back-door
+      destination: /world/saxonberg/post/place/post-back-room
+      door: /world/saxonberg/post/thing/post-back-door
       kind: /world/saxonberg/idea/way-back
   props:
-    - /world/saxonberg/thing/tips-box
+    - /world/saxonberg/post/thing/tips-box

@@ -39,6 +39,6 @@ data:
         A bare bulb under a green enamel shade, hung on a flex over the table and tied up short with a knot of string.
   exits:
     west:
-      destination: /world/saxonberg/place/post
-      door: /world/saxonberg/thing/door/post-back-door
+      destination: /world/saxonberg/post/place/post
+      door: /world/saxonberg/post/thing/post-back-door
       kind: /world/saxonberg/idea/way-front

@@ -1,7 +1,7 @@
 # The Charter of the Moderators' Guild — adopts the Model Guild Charter
 # (model-guild-charter), received law written by the founder, in force since
 # the code implemented it (the guild's row in the saxonberg pack:
-# /world/saxonberg/idea/the-moderators-guild). A PRIVATE guild (owner,
+# /world/saxonberg/guild-hall/idea/the-moderators-guild). A PRIVATE guild (owner,
 # 2026-12-06): ⚠ owed to the code — the Guild Master leaves the Compact's
 # office list (lib/governance/Office.ts) and becomes the guild's own head.
 # Open: when the first election is held.
@@ -15,7 +15,7 @@ enactment:
   when: ""
   deliberation:
     - docs/slates/society/moderation-slate.md § 25c, § 25e, § 25f, § 25h
-    - packages/content/saxonberg/content/world/saxonberg/idea/the-moderators-guild.yaml
+    - packages/content/saxonberg/content/world/saxonberg/guild-hall/idea/the-moderators-guild.yaml
 cites: [model-guild-charter]
 articles:
   - id: '0'

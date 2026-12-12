@@ -105,7 +105,7 @@ declareFile({
 });
 
 /** The guild a constable is admitted to before the Constabulary appoints them. */
-const GUILD = '/world/saxonberg/idea/the-moderators-guild';
+const GUILD = '/world/saxonberg/guild-hall/idea/the-moderators-guild';
 const CONSTABULARY = '/compact/constabulary';
 /** A governed eval runs inside a parcel its giver's committee holds. */
 const PARCEL = `--parcel ${TESTBED}`;

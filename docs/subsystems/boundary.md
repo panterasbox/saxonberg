@@ -648,12 +648,12 @@ row authors
 lockTechnology: keycard
 locked: true
 closesBehind: true
-freeFrom: /world/saxonberg/place/watch-house   # no lock refuses leaving
+freeFrom: /world/saxonberg/watch-house/place/watch-house   # no lock refuses leaving
 accessRecord:
   notice: CONSTABLES ONLY.                      # the plate's words
   admits:
     - { organization: /compact/constabulary, position: constable }
-    - { organization: /world/saxonberg/idea/the-moderators-guild }   # every member
+    - { organization: /world/saxonberg/guild-hall/idea/the-moderators-guild }   # every member
 ```
 
 `LockableMixin.setAccessRecord` builds an `AccessRecord`

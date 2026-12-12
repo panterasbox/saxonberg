@@ -35,7 +35,7 @@ import { mintSession, enterWorld, runCommand, uniqueHandle, commandInput } from 
 const CLIENT_URL = process.env.E2E_CLIENT_URL ?? 'http://localhost:5173';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const MARKET = '/world/testbed/place/market';
-const GUILD = '/world/saxonberg/idea/the-moderators-guild';
+const GUILD = '/world/saxonberg/guild-hall/idea/the-moderators-guild';
 const GUILD_AD = '/world/saxonberg/ads/moderators-guild';
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const AD_HEADLINE = "Moderators' Guild — posted by the Moderators' Guild";

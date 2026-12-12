@@ -51,7 +51,7 @@ data:
       headcount: 5
       hiring: members
       requires:
-        member: /world/saxonberg/idea/the-moderators-guild
+        member: /world/saxonberg/guild-hall/idea/the-moderators-guild
       reportsTo: high-constable
       moderates:
         acts: [delete, mute, eject, ban, inspect]

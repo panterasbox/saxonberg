@@ -10,8 +10,8 @@ data:
     A door padded in black leather and studded with brass, heavy enough to
     keep the set's silence in, with a plate at eye height — CREW ONLY — and
     a black glass reader set into the frame beside the handle.
-  freeFrom: /world/saxonberg/place/green-room
+  freeFrom: /world/saxonberg/studio/place/green-room
   accessRecord:
     notice: CREW ONLY
     admits:
-      - { organization: /world/saxonberg/idea/panteras-box-studios }
+      - { organization: /world/saxonberg/studio/idea/panteras-box-studios }

@@ -9,7 +9,7 @@ data:
   longDescription: >-
     A small round lamp of red glass in a brass bezel over the door to the
     set, ON AIR etched across it.
-  watches: /world/saxonberg/place/set
+  watches: /world/saxonberg/studio/place/set
   emittedIntensity: 120
   emittedColorTemperature: 1800
   mass: 1

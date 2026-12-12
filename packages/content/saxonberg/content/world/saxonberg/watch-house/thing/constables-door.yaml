@@ -10,7 +10,7 @@ data:
     A heavy door painted bottle green, with a brass plate screwed square at
     eye height — CONSTABLES ONLY — and a black glass reader set into the
     frame beside the handle.
-  freeFrom: /world/saxonberg/place/constables-room
+  freeFrom: /world/saxonberg/watch-house/place/constables-room
   accessRecord:
     notice: CONSTABLES ONLY
     admits:

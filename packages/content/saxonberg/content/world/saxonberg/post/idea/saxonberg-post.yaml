@@ -31,8 +31,8 @@ data:
       headcount: 2
       hiring: members
       requires:
-        member: /world/saxonberg/idea/the-moderators-guild
+        member: /world/saxonberg/guild-hall/idea/the-moderators-guild
   operatingLocations:
-    - /world/saxonberg/place/post
-    - /world/saxonberg/place/post-back-room
-    - /world/saxonberg/thing/tips-box
+    - /world/saxonberg/post/place/post
+    - /world/saxonberg/post/place/post-back-room
+    - /world/saxonberg/post/thing/tips-box

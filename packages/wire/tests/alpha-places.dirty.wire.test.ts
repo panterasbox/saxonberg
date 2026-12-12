@@ -89,34 +89,34 @@ const ALLEY = `${MS}/place/alley`;
 
 const SX = '/world/saxonberg/place';
 const SQUARE = `${SX}/square`;
-const BUTTONWOOD = `${SX}/buttonwood`;
-const POST = `${SX}/post`;
-const POST_BACK = `${SX}/post-back-room`;
-const CENTRAL_BANK = `${SX}/central-bank`;
+const BUTTONWOOD = '/world/saxonberg/buttonwood/place/buttonwood';
+const POST = '/world/saxonberg/post/place/post';
+const POST_BACK = '/world/saxonberg/post/place/post-back-room';
+const CENTRAL_BANK = '/world/saxonberg/central-bank/place/central-bank';
 const COURT_STREET = `${SX}/court-street`;
-const COURTHOUSE = `${SX}/courthouse`;
-const WATCH_HOUSE = `${SX}/watch-house`;
-const CONSTABLES_ROOM = `${SX}/constables-room`;
-const ARCHIVE = `${SX}/archive`;
+const COURTHOUSE = '/world/saxonberg/courthouse/place/courthouse';
+const WATCH_HOUSE = '/world/saxonberg/watch-house/place/watch-house';
+const CONSTABLES_ROOM = '/world/saxonberg/watch-house/place/constables-room';
+const ARCHIVE = '/world/saxonberg/archive/place/archive';
 const FENCED_LOT = `${SX}/fenced-lot`;
 const CHAMBER_ROW = `${SX}/chamber-row`;
 const EMBASSY_ROW = `${SX}/embassy-row`;
 const MALL_SOUTH = `${SX}/mall-south`;
 const MALL_POOL = `${SX}/mall-pool`;
 const B_STREET = `${SX}/b-street`;
-const GUILD_HALL = `${SX}/guild-hall`;
-const MEMBERS_ROOM = `${SX}/members-room`;
-const SET = `${SX}/set`;
-const GREEN_ROOM = `${SX}/green-room`;
+const GUILD_HALL = '/world/saxonberg/guild-hall/place/guild-hall';
+const MEMBERS_ROOM = '/world/saxonberg/guild-hall/place/members-room';
+const SET = '/world/saxonberg/studio/place/set';
+const GREEN_ROOM = '/world/saxonberg/studio/place/green-room';
 const RESIDENCE_GATE = `${SX}/residence-gate`;
-const PM_OFFICE = `${SX}/prime-ministers-office`;
+const PM_OFFICE = '/world/saxonberg/prime-ministers-office/place/prime-ministers-office';
 
 const BAR = '/world/lounge/place/bar';
 
 /** The houses a step appoints into. */
-const POST_HOUSE = '/world/saxonberg/idea/saxonberg-post';
-const STUDIO = '/world/saxonberg/idea/panteras-box-studios';
-const GUILD = '/world/saxonberg/idea/the-moderators-guild';
+const POST_HOUSE = '/world/saxonberg/post/idea/saxonberg-post';
+const STUDIO = '/world/saxonberg/studio/idea/panteras-box-studios';
+const GUILD = '/world/saxonberg/guild-hall/idea/the-moderators-guild';
 const BAR_HOUSE = '/world/lounge/idea/business';
 const CONSTABULARY = '/compact/constabulary';
 /** The studio is headed by its owner's account, named by his Twitch login (archive D52). */

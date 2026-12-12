@@ -9,8 +9,8 @@
 # membership — alpha-places D12). No NPC.
 #
 # The guild's title: a city grant at no rent (§ 8f item 1), written as
-# title because shell leasing is not a mechanic. The guild row moves to
-# `/world/saxonberg/idea/the-moderators-guild` in W7.
+# title because shell leasing is not a mechanic. The guild row is
+# `/world/saxonberg/guild-hall/idea/the-moderators-guild`, in this venue.
 extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
 data:
@@ -55,6 +55,6 @@ data:
     south:
       destination: /world/saxonberg/place/b-street
     north:
-      destination: /world/saxonberg/place/members-room
-      door: /world/saxonberg/thing/door/members-door
+      destination: /world/saxonberg/guild-hall/place/members-room
+      door: /world/saxonberg/guild-hall/thing/members-door
       kind: /world/saxonberg/idea/way-back

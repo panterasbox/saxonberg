@@ -40,10 +40,10 @@ data:
       headcount: 3
       hiring: members
       requires:
-        member: /world/saxonberg/idea/the-moderators-guild
+        member: /world/saxonberg/guild-hall/idea/the-moderators-guild
   operatingLocations:
-    - /world/saxonberg/place/set
-    - /world/saxonberg/place/green-room
+    - /world/saxonberg/studio/place/set
+    - /world/saxonberg/studio/place/green-room
   # Where the company banks — a commercial bank like any private account
   # (the city budget's `banksAt`).
   banksAt: goodkin

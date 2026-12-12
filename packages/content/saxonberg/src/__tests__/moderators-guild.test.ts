@@ -25,11 +25,11 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     const constable = positionsOf(yamlAt('platform/content/compact/constabulary.yaml')).find((p) => p.key === 'constable')!;
     expect(constable.headcount).toBe(5);
     expect(constable.hiring).toBe('members');
-    expect(constable.requires).toEqual({ member: '/world/saxonberg/idea/the-moderators-guild' });
+    expect(constable.requires).toEqual({ member: '/world/saxonberg/guild-hall/idea/the-moderators-guild' });
   });
 
   it("the guild: a private guild under a caretaker office with one unpaid membership seat, hired from by the constable, the show and the Post", () => {
-    const row = yamlAt('saxonberg/content/world/saxonberg/idea/the-moderators-guild.yaml');
+    const row = yamlAt('saxonberg/content/world/saxonberg/guild-hall/idea/the-moderators-guild.yaml');
     const data = row.data as Record<string, unknown>;
     expect(data.appointingAuthority).toEqual({ kind: 'office', office: 'clerk-of-the-courts' });
     expect(data.realm ?? 'ooc').toBe('ooc'); // the publisher default — lint:row-repeats deletes it
@@ -41,13 +41,13 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     expect(member!.ads).toEqual(['/world/saxonberg/ads/moderators-guild']);
     expect(member!.hiredBy).toEqual([
       { organization: '/compact/constabulary', position: 'constable' },
-      { organization: '/world/saxonberg/idea/panteras-box-studios', position: 'show-moderator' },
-      { organization: '/world/saxonberg/idea/saxonberg-post', position: 'moderator' },
+      { organization: '/world/saxonberg/studio/idea/panteras-box-studios', position: 'show-moderator' },
+      { organization: '/world/saxonberg/post/idea/saxonberg-post', position: 'moderator' },
     ]);
   });
 
   it("⭐ Pantera's Box Studios (W5 — D10, D11; alpha-places D23): the show's company, headed by Bobalu Smallberries' account, operating the set and the green room, paying a show moderator 1z a game-hour", () => {
-    const row = yamlAt('saxonberg/content/world/saxonberg/idea/panteras-box-studios.yaml');
+    const row = yamlAt('saxonberg/content/world/saxonberg/studio/idea/panteras-box-studios.yaml');
     expect(row.class).toBe('/platform/idea/Business');
     const data = row.data as Record<string, unknown>;
     expect(data.name).toBe("Pantera's Box Studios");
@@ -56,13 +56,13 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     expect(data.realm ?? 'ooc').toBe('ooc');
     // Its premises on B Street — the crew jar's house; the seat fulfils
     // nothing, so a show moderator still clocks on from anywhere (D11).
-    expect(data.operatingLocations).toEqual(['/world/saxonberg/place/set', '/world/saxonberg/place/green-room']);
+    expect(data.operatingLocations).toEqual(['/world/saxonberg/studio/place/set', '/world/saxonberg/studio/place/green-room']);
     // It banks at Goodkin, the realm's one branch (D12).
     expect(data.banksAt).toBe('goodkin');
     const [seat, ...rest] = positionsOf(row);
     expect(rest).toEqual([]);
     expect(seat).toMatchObject({ key: 'show-moderator', noun: 'show-moderator', headcount: 3, hiring: 'members', wageRate: 1 });
-    expect(seat!.requires).toEqual({ member: '/world/saxonberg/idea/the-moderators-guild' });
+    expect(seat!.requires).toEqual({ member: '/world/saxonberg/guild-hall/idea/the-moderators-guild' });
     expect(seat!.payPhrase()).toBe('1 zorkmid a game-hour');
   });
 

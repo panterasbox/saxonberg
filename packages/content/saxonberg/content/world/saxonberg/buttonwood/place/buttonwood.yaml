@@ -55,7 +55,7 @@ data:
     southeast:
       destination: /world/saxonberg/place/square
   props:
-    - /world/saxonberg/thing/menu
+    - /world/saxonberg/buttonwood/thing/menu
     # ⭐ The house's supplies stand loose behind the counter, as the bar's do
     # (an order's craft draws only on reachable matter, never on a priced
     # counter's stock — so no Stock row here). A fresh set each boot.

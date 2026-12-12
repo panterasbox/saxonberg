@@ -53,6 +53,6 @@ data:
         A bare bulb under a green enamel shade, hung on a flex over the table and tied up short with a knot of string.
   exits:
     north:
-      destination: /world/saxonberg/place/watch-house
-      door: /world/saxonberg/thing/door/constables-door
+      destination: /world/saxonberg/watch-house/place/watch-house
+      door: /world/saxonberg/watch-house/thing/constables-door
       kind: /world/saxonberg/idea/way-front

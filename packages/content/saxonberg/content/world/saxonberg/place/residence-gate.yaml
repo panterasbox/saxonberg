@@ -38,4 +38,4 @@ data:
     south:
       destination: /world/saxonberg/place/mall-pool
     north:
-      destination: /world/saxonberg/place/prime-ministers-office
+      destination: /world/saxonberg/prime-ministers-office/place/prime-ministers-office

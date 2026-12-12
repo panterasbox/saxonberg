@@ -9,8 +9,8 @@ data:
     A plain door of pale oak to match the tables, with a small brass plate
     lettered MEMBERS and a black glass reader set into the frame beside
     the handle.
-  freeFrom: /world/saxonberg/place/members-room
+  freeFrom: /world/saxonberg/guild-hall/place/members-room
   accessRecord:
     notice: MEMBERS
     admits:
-      - { organization: /world/saxonberg/idea/the-moderators-guild, position: member }
+      - { organization: /world/saxonberg/guild-hall/idea/the-moderators-guild, position: member }

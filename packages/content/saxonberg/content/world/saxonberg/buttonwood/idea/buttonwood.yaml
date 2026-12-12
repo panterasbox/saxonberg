@@ -32,15 +32,15 @@ data:
   # isn't loaded only when the on-shift slot names one.
   rosterSlots:
     - positionKey: barista
-      assignee: /world/saxonberg/agent/barista
-      station: /world/saxonberg/place/buttonwood
+      assignee: /world/saxonberg/buttonwood/agent/barista
+      station: /world/saxonberg/buttonwood/place/buttonwood
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 18] }
     - positionKey: barista
-      assignee: /world/saxonberg/agent/barista
-      station: /world/saxonberg/place/buttonwood
+      assignee: /world/saxonberg/buttonwood/agent/barista
+      station: /world/saxonberg/buttonwood/place/buttonwood
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [18, 24] }
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 6] }
   operatingLocations:
-    - /world/saxonberg/place/buttonwood
+    - /world/saxonberg/buttonwood/place/buttonwood

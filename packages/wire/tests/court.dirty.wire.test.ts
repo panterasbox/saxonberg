@@ -112,7 +112,7 @@ declareFile({
 });
 
 /** The guild a constable is admitted to before the Constabulary appoints them (hiring W4). */
-const GUILD = '/world/saxonberg/idea/the-moderators-guild';
+const GUILD = '/world/saxonberg/guild-hall/idea/the-moderators-guild';
 const CONSTABULARY = '/compact/constabulary';
 
 /**

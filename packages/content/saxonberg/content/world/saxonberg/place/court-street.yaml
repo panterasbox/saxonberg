@@ -44,10 +44,10 @@ data:
     east:
       destination: /world/saxonberg/place/fenced-lot
     southwest:
-      destination: /world/saxonberg/place/courthouse
+      destination: /world/saxonberg/courthouse/place/courthouse
     south:
-      destination: /world/saxonberg/place/watch-house
+      destination: /world/saxonberg/watch-house/place/watch-house
     southeast:
-      destination: /world/saxonberg/place/archive
+      destination: /world/saxonberg/archive/place/archive
   props:
     - /world/saxonberg/thing/intertie

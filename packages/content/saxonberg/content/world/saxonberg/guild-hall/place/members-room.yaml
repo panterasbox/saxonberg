@@ -36,6 +36,6 @@ data:
         A brass standard lamp between the armchairs, with a pleated silk shade the color of weak tea and a pull chain ending in a little brass acorn.
   exits:
     south:
-      destination: /world/saxonberg/place/guild-hall
-      door: /world/saxonberg/thing/door/members-door
+      destination: /world/saxonberg/guild-hall/place/guild-hall
+      door: /world/saxonberg/guild-hall/thing/members-door
       kind: /world/saxonberg/idea/way-front

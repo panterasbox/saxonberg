@@ -49,6 +49,6 @@ data:
     north:
       destination: /world/saxonberg/place/court-street
     south:
-      destination: /world/saxonberg/place/constables-room
-      door: /world/saxonberg/thing/door/constables-door
+      destination: /world/saxonberg/watch-house/place/constables-room
+      door: /world/saxonberg/watch-house/thing/constables-door
       kind: /world/saxonberg/idea/way-back

@@ -58,11 +58,11 @@ data:
     north:
       destination: /world/saxonberg/place/mall-south
     northwest:
-      destination: /world/saxonberg/place/buttonwood
+      destination: /world/saxonberg/buttonwood/place/buttonwood
     northeast:
-      destination: /world/saxonberg/place/post
+      destination: /world/saxonberg/post/place/post
     east:
-      destination: /world/saxonberg/place/central-bank
+      destination: /world/saxonberg/central-bank/place/central-bank
     southeast:
       destination: /world/saxonberg/place/court-street
     south:

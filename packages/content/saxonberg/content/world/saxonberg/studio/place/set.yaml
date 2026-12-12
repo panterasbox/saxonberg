@@ -7,8 +7,8 @@
 # lit exactly while somebody here is on the air — derived, never a flag);
 # soundproofing. No NPC.
 #
-# The studios' own title (the studio row moves to
-# `/world/saxonberg/idea/panteras-box-studios` in W7). The green room is
+# The studios' own title (the studio row is
+# `/world/saxonberg/studio/idea/panteras-box-studios`, in this venue). The green room is
 # behind a keyed door that opens for the crew's seats (alpha-places D12).
 extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
@@ -46,9 +46,9 @@ data:
     west:
       destination: /world/saxonberg/place/b-street
     east:
-      destination: /world/saxonberg/place/green-room
-      door: /world/saxonberg/thing/door/green-room-door
+      destination: /world/saxonberg/studio/place/green-room
+      door: /world/saxonberg/studio/thing/green-room-door
       kind: /world/saxonberg/idea/way-back
   props:
-    - /world/saxonberg/thing/broadcast-desk
-    - /world/saxonberg/thing/on-air-sign
+    - /world/saxonberg/studio/thing/broadcast-desk
+    - /world/saxonberg/studio/thing/on-air-sign

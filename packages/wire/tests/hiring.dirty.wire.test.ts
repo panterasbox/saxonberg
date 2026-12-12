@@ -59,7 +59,7 @@ declareFile({
 const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
 /** The guild's path (W4 shipped the rows; on B Street since alpha-places D23). */
-const GUILD = '/world/saxonberg/idea/the-moderators-guild';
+const GUILD = '/world/saxonberg/guild-hall/idea/the-moderators-guild';
 /** What Iffy answers the guild's seven questions with, in order (§ 25c). */
 const IFFY_ANSWERS = [
   'constable, show moderator',
@@ -82,7 +82,7 @@ const GUILD_ASKS = [
 ] as const;
 const CONSTABULARY = '/compact/constabulary';
 /** The show's company (W5; Pantera's Box Studios on B Street since alpha-places D23). */
-const COMPANY = '/world/saxonberg/idea/panteras-box-studios';
+const COMPANY = '/world/saxonberg/studio/idea/panteras-box-studios';
 /**
  * The company is headed by its owner's account, named by his Twitch login
  * (archive D52); the founder's session links it, so the founder appoints the
@@ -98,7 +98,7 @@ const EXECUTIVE = '/compact/executive';
  * only while the company had no premises). The green room's door admits the
  * studio's seat holders by record (alpha-places D12).
  */
-const GREEN_ROOM = '/world/saxonberg/place/green-room';
+const GREEN_ROOM = '/world/saxonberg/studio/place/green-room';
 /** A Goodkin branch, where a worker's balance is read (`bank` banks here). */
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 /** The founding release (requirements § Surface decisions; moderation-slate § 25d). */

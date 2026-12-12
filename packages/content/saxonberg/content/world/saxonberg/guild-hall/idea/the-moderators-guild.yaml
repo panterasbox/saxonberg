@@ -46,7 +46,7 @@ data:
       ads: [/world/saxonberg/ads/moderators-guild]
       hiredBy:
         - { organization: /compact/constabulary, position: constable }
-        - { organization: /world/saxonberg/idea/panteras-box-studios, position: show-moderator }
+        - { organization: /world/saxonberg/studio/idea/panteras-box-studios, position: show-moderator }
         # ⭐ The Saxonberg Post's two moderator seats (alpha-places D28).
-        - { organization: /world/saxonberg/idea/saxonberg-post, position: moderator }
+        - { organization: /world/saxonberg/post/idea/saxonberg-post, position: moderator }
   visibility: public
