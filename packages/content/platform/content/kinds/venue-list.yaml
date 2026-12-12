@@ -1,0 +1,9 @@
+# A house's list of people (eternal-city D16): the bar's runners, one
+# document per list at `<operating location>/records/<list>`. Written by the
+# house's own people (the venue-records carve-out) through the `venue-list`
+# dialogue effect; read by the `listed:` dialogue fact and by a TPA agency's
+# grant (`tpa.agencies` names the list it may issue tickets to).
+title: Venue list
+traits: {}
+fields:
+  subjects: { type: list, required: true }

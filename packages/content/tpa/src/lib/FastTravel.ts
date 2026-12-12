@@ -80,6 +80,8 @@ import {
   type ManaPowered,
 } from "@saxonberg/content-arcana/src/lib/ManaPowered";
 import type { ActOutcome, ActRefusal } from "@saxonberg/server/mud/lib/craft/ActPlan";
+import type { BusinessStuff } from "@saxonberg/server/mud/api/employment";
+import { DocumentApi } from "@saxonberg/server/mud/api/document";
 
 /**
  * The mixin marker, for `MixinApi.isActive` narrowing. A pack cannot add
@@ -154,6 +156,19 @@ export interface FastTravel {
    * the ride's payees with `at` (the window) as the reader; then the paper.
    */
   sellTicket(buyer: Stuff, ref: string, at: Stuff): Promise<ActOutcome<TicketSold> | CantCover>;
+  /**
+   * ⭐ An AGENT of the Authority hands `holder` a ticket to `ref` (fast-travel
+   * slate § Ticket agencies): `issuer` works for `agent`, the Authority's
+   * grant (`tpa.agencies`) lets `agent` issue to that stop, and `holder` is
+   * on the grant's list. Free while the hop is free; a priced hop is refused
+   * (the agency's money is the market run's build).
+   */
+  issueTicket(
+    agent: BusinessStuff,
+    issuer: Stuff,
+    holder: Stuff,
+    ref: string,
+  ): Promise<ActOutcome<{ stop: string; gate: string }> | AgencyRefusal>;
   /** The line a registration says: *Your pass records X.* / *Your pass already has X.* */
   passLine(done: RegisterDone): string;
 
@@ -277,6 +292,19 @@ export interface RideQuote {
 
 /** The fare is beyond the buyer's card and coin — *You can't cover ⊙18.* */
 export type CantCover = ActRefusal<"/system/tpa/reasons/cant-cover", { amount: string }>;
+
+/** Why an agent issues nothing — each a reason row. */
+export type AgencyRefusal =
+  | ActRefusal<"/system/tpa/reasons/not-an-agent">
+  | ActRefusal<"/system/tpa/reasons/no-agency", { stop: string }>
+  | ActRefusal<"/system/tpa/reasons/agency-priced", { amount: string }>;
+
+/** One grant on the Authority's record: `agent` may issue tickets to `stops`, to the people `to` lists. */
+interface AgencyGrant {
+  agent: string;
+  stops: string[];
+  to: string;
+}
 
 /** A ticket sold: the stop's and the gate's names, and what was paid. */
 export interface TicketSold {
@@ -908,12 +936,9 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const p = (await this.priceRide(buyer, ref, false)).places[0]!;
       const amount = Money.of(p.total, BankingApi.compactCurrency());
       let pays = Money.of(0, BankingApi.compactCurrency());
-      const stop = await (await StuffApi.singleton<Stuff & FastTravel>(ref)).getDestinationLabel();
-      const gate = this.getBoardLabel() ?? node.getPresentation();
       // The paper first, so a sale that settles always has its ticket to hand
       // over; discarded if the money does not clear.
-      const ticket = await StuffApi.clone<TravelTicket>(TpaPaths.travelTicket);
-      ticket.setTrip(here, ref, `${gate} → ${stop}`);
+      const { ticket, stop, gate } = await this.printTicket(here, ref);
       if (p.total > 0) {
         const q = await BankingApi.quoteSettle(amount, at);
         const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
@@ -926,6 +951,74 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       }
       ContainmentApi.move(ticket, buyer as Stuff & Container);
       return { ok: true, facts: { stop, gate, pays, fare: pays.minor === 0 ? "nothing" : pays.renderSign() } };
+    }
+
+    /** The paper for one ride from here to `ref`: stamped and worded, in nobody's hands yet. */
+    private async printTicket(here: string, ref: string): Promise<{ ticket: TravelTicket; stop: string; gate: string }> {
+      const stop = await (await StuffApi.singleton<Stuff & FastTravel>(ref)).getDestinationLabel();
+      const gate = this.getBoardLabel() ?? (this as unknown as Stuff).getPresentation();
+      const ticket = await StuffApi.clone<TravelTicket>(TpaPaths.travelTicket);
+      ticket.setTrip(here, ref, `${gate} → ${stop}`);
+      return { ticket, stop, gate };
+    }
+
+    async issueTicket(
+      agent: BusinessStuff,
+      issuer: Stuff,
+      holder: Stuff,
+      ref: string,
+    ): Promise<ActOutcome<{ stop: string; gate: string }> | AgencyRefusal> {
+      // ⭐ The agent's hand acts — never the holder (the ticket is given, not bought).
+      AccessApi.requireActor(issuer);
+      const node = this as unknown as Stuff;
+      const here = node.getTemplatePath();
+      if (!here) throw new ContentError(node.stuffId, null, "a TPA terminal with no template path cannot issue a ticket");
+      if (!agent.employs(issuer) && !(await agent.hasProprietor(issuer))) {
+        return { ok: false, reason: "/system/tpa/reasons/not-an-agent" };
+      }
+      const label = this.hasRoute(ref)
+        ? await (await StuffApi.singleton<Stuff & FastTravel>(ref)).getDestinationLabel()
+        : ref;
+      const agentKey = agent.getIdentityPath() ?? "";
+      const holderKey = holder.getIdentityPath() ?? "";
+      const grant = this.hasRoute(ref)
+        ? this.agencies().find((g) => g.agent === agentKey && g.stops.includes(ref))
+        : undefined;
+      const listed = grant !== undefined && holderKey !== "" && (await this.listNames(grant.to, holderKey));
+      if (!grant || !listed) {
+        return { ok: false, reason: "/system/tpa/reasons/no-agency", facts: { stop: label } };
+      }
+      // A ticket is one PLACE at the meter's price; an agency gives only a free one.
+      const p = (await this.priceRide(holder, ref, false)).places[0]!;
+      if (p.total > 0) {
+        const amount = Money.of(p.total, BankingApi.compactCurrency()).renderSign();
+        return { ok: false, reason: "/system/tpa/reasons/agency-priced", facts: { amount } };
+      }
+      const { ticket, stop, gate } = await this.printTicket(here, ref);
+      // Into the hand that gives it, then handed over.
+      ContainmentApi.move(ticket, issuer as Stuff & Container);
+      ContainmentApi.move(ticket, holder as Stuff & Container);
+      return { ok: true, facts: { stop, gate } };
+    }
+
+    /** The Authority's grants (`tpa.agencies`); a malformed record is an authoring error, thrown. */
+    private agencies(): AgencyGrant[] {
+      const raw = AppApi.setting(AppSettingKeys.tpaAgencies) || "[]";
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) throw new Error(`tpa.agencies: expected a list, got ${raw}`);
+      return parsed.map((g: unknown) => {
+        const o = (g ?? {}) as Record<string, unknown>;
+        if (typeof o.agent !== "string" || typeof o.to !== "string" || !Array.isArray(o.stops)) {
+          throw new Error(`tpa.agencies: each grant needs agent, stops and to (got ${JSON.stringify(g)})`);
+        }
+        return { agent: o.agent, to: o.to, stops: o.stops.map(String) };
+      });
+    }
+
+    /** Does the list document at `path` name `key`? */
+    private async listNames(path: string, key: string): Promise<boolean> {
+      const raw = (await DocumentApi.read(path))?.getData().subjects;
+      return Array.isArray(raw) && raw.includes(key);
     }
 
     /**

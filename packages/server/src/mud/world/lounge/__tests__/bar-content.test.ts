@@ -101,7 +101,8 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
     for (const l of lines ?? []) {
       expect(["L", "count", "kg"], l.category).toContain(l.unit);
       expect(l.level, l.category).toBeGreaterThan(0);
-      if (l.supplier) expect(l.supplier).toBe("/world/terminus/city/counting-houses/distributor/idea/business");
+      // ⭐ Market Street's four trade-only shops (eternal-city W4).
+      if (l.supplier) expect(l.supplier, l.category).toMatch(/^\/world\/eternal-city\/idea\/business\/(merchant|grocer|greengrocer|restaurant-supply)$/);
     }
     expect(lines?.find((l) => l.category === "coupe")?.level).toBe(12);
     expect(lines?.find((l) => l.category === "ice")?.unit).toBe("kg");
@@ -144,14 +145,18 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
   });
 });
 
-describe("Dave's Bar — no player staff yet", () => {
-  it("⭐ Dave hires nobody: no work offered and no appointment anywhere in his tree (owner, 2026-11-28)", () => {
-    const behaviors = loadLounge("agent/dave.yaml").data?.behaviors as { brain: string; config: { nodes: Record<string, { choices?: { line: string; effects?: { verb: string; command?: string }[] }[] }> } }[];
+describe("Dave's Bar — runners, not staff", () => {
+  it("⭐ Dave takes newcomers on as runners and hands the ticket; he appoints nobody (eternal-city W5; owner, 2026-11-28)", () => {
+    const behaviors = loadLounge("agent/dave.yaml").data?.behaviors as { brain: string; config: { nodes: Record<string, { choices?: { line: string; guard?: { fact: string; value: unknown }[]; effects?: { verb: string; command?: string; line?: string }[] }[] }> } }[];
     const tree = behaviors.find((b) => b.brain === "/lib/behavior/tree-dialogue")!.config;
     const choices = Object.values(tree.nodes).flatMap((n) => n.choices ?? []);
-    expect(choices.some((c) => /work/i.test(c.line))).toBe(false);
     expect(choices.some((c) => c.effects?.some((e) => /house appoint/.test(e.command ?? "")))).toBe(false);
-    expect(tree.nodes.work).toBeUndefined();
+    const work = choices.filter((c) => c.line === "Looking for work?");
+    const takeOn = work.find((c) => c.guard?.some((g) => g.fact === "listed:/world/lounge/place/bar/records/runners" && g.value === false));
+    expect(takeOn?.effects?.map((e) => e.verb)).toEqual(["venue-list", "tpa-ticket", "say", "end"]);
+    expect(takeOn?.effects?.find((e) => e.verb === "say")?.line).toBe("On the house. Don't get lost.");
+    const listed = work.find((c) => c.guard?.some((g) => g.value === true));
+    expect(listed?.effects?.find((e) => e.verb === "say")?.line).toBe("You're on the list. The board's by the door.");
   });
 });
 

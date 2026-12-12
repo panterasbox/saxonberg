@@ -88,13 +88,18 @@ export const GUARD_OPS = [
  *   - `position:<organization path>` → whether the player holds a
  *     non-exited position there (`EmploymentApi.holdsPosition`); an
  *     employer's "looking for work?" branch guards on it being false
+ *   - `listed:<document path>` → whether the player is on that house list
+ *     (a `venue-list` document — the bar's runners)
+ *   - `shift:<agent path>` → whether that person is on shift right now
  */
 export type GuardFact =
   | "regard"
   | `trait:${string}`
   | `time:${string}`
   | `state:${string}`
-  | `position:${string}`;
+  | `position:${string}`
+  | `listed:${string}`
+  | `shift:${string}`;
 
 /** A structured predicate over a {@link GuardFact}. */
 export interface DialogueGuard {
@@ -396,6 +401,8 @@ function isKnownFact(fact: string): boolean {
     case "state":
       return true;
     case "position":
+    case "listed":
+    case "shift":
       return key.startsWith("/");
     default:
       return false;

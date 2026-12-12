@@ -110,6 +110,21 @@ data:
           warm:
             beat: "There they are! Sit, sit — I've been saving one just for you."
             choices:
+              # ⭐ Dave takes on the house's runners (eternal-city W5): the
+              # bartender fetches him if he is in, else says when he is.
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "shift:/world/lounge/agent/dave", op: eq, value: true }
+                effects:
+                  - { verb: say, line: "Dave handles that. Hang on." }
+                  - { verb: call-out, who: /world/lounge/agent/dave }
+                  - { verb: end }
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "shift:/world/lounge/agent/dave", op: eq, value: false }
+                effects:
+                  - { verb: say, line: "Dave's gone home. He's in from noon." }
+                  - { verb: end }
               - { line: "Go on then, what's the word?", to: gossip }
               - line: "You know everyone — introduce me around?"
                 to: intro
@@ -121,6 +136,21 @@ data:
           neutral:
             beat: "Hey hey — new face! Well, not anymore. Remy's the name. What're we drinking, friend?"
             choices:
+              # ⭐ Dave takes on the house's runners (eternal-city W5): the
+              # bartender fetches him if he is in, else says when he is.
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "shift:/world/lounge/agent/dave", op: eq, value: true }
+                effects:
+                  - { verb: say, line: "Dave handles that. Hang on." }
+                  - { verb: call-out, who: /world/lounge/agent/dave }
+                  - { verb: end }
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "shift:/world/lounge/agent/dave", op: eq, value: false }
+                effects:
+                  - { verb: say, line: "Dave's gone home. He's in from noon." }
+                  - { verb: end }
               - { line: "What's the word around here?", to: gossip }
               - line: "You look like a man who hears things."
                 guard:

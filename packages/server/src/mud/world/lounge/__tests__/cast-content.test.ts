@@ -14,6 +14,8 @@ import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { StuffApi } from '../../../api/stuff';
+import { DialogueEffectRegistry } from '../../../lib/npc/DialogueEffects';
+import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../../../lib/employment/VenueEffects';
 import { DialogueTreeSchema } from '../../../lib/npc/tree';
 
 const NPC_DIR = fileURLToPath(
@@ -82,6 +84,12 @@ describe("Dave's Bar cast seeds", () => {
   });
 
   it('every authored dialogue tree is structurally valid (save-gate parity)', () => {
+    // The domain effects the trees name, registered as their live owners do
+    // (`NPC.onCreate`; the TPA terminal's `onCreate` for `tpa-ticket`, whose
+    // own shape the tpa pack tests — a stand-in here).
+    DialogueEffectRegistry.register('venue-list', VENUE_LIST_EFFECT);
+    DialogueEffectRegistry.register('call-out', CALL_OUT_EFFECT);
+    DialogueEffectRegistry.register('tpa-ticket', { apply: () => undefined });
     let trees = 0;
     for (const f of castFiles()) {
       for (const spec of load(f).data.behaviors ?? []) {

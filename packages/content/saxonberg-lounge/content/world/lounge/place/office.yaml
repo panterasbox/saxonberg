@@ -62,3 +62,5 @@ data:
     south:
       destination: /world/lounge/place/bar
       bidirectional: false
+      # The room sees the owner come out (eternal-city G7).
+      messageIn: "{{ mover }} comes out from the back."

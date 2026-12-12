@@ -44,6 +44,11 @@ import { DefaultCalendar } from '../time/DefaultCalendar';
 import { ShiftSchedule } from '../employment/ShiftSchedule';
 import type { ShiftEntry } from '../employment/Roster';
 import { Postures } from '../slot/Postured';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { BrainMoves } from '../behavior/BrainMoves';
+import { DialogueEffectRegistry } from './DialogueEffects';
+import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../employment/VenueEffects';
+import type { BusinessStuff } from '../../api/employment';
 
 // ⭐⭐ `CostumedMixin` — `costume:`, the third designation beside `props:`
 // and `cast:`. It shipped here as a `wears: string[]` field plus a
@@ -258,6 +263,29 @@ export class NPC extends NPCBase {
     await super.onCreate(context);
     // ⭐ And then take up whatever seats this person already holds.
     await this.reconcileSeats();
+    // ⭐ A live NPC is what makes a house's dialogue effects real (the
+    // `BankCounter.onCreate` shape): keeping the house's list, calling a
+    // colleague out (eternal-city D16/D17).
+    DialogueEffectRegistry.register('venue-list', VENUE_LIST_EFFECT);
+    DialogueEffectRegistry.register('call-out', CALL_OUT_EFFECT);
+  }
+
+  /**
+   * ⭐ A colleague calls this person to `place`, where `house` operates
+   * (eternal-city D17: a bartender fetches the owner out of the back). The
+   * walk is this person's OWN act — by its own `go`, as itself, the room
+   * seeing whatever the way it takes says. Only someone holding a seat at
+   * `house` may call (whoever is acting), only a person who works for or
+   * owns it answers, and only to a place it operates. `true` once it stands
+   * there.
+   */
+  public async answerCall(house: BusinessStuff, place: string): Promise<boolean> {
+    const self = this as unknown as Stuff;
+    const caller = ExecutionContextApi.getActor() as Stuff | null;
+    if (caller === null || !house.employs(caller)) return false;
+    if (!house.employs(self) && !(await house.hasProprietor(self))) return false;
+    if (!house.getOperatingLocations().includes(place)) return false;
+    return ExecutionContextApi.runAsSelf(() => new BrainMoves(self, {}).goTo(place));
   }
 
   /**

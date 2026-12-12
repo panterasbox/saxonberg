@@ -600,6 +600,8 @@ Terminus rows. **Commit:** `feat(lounge): the bar buys, banks and rides at Marke
 
 ### W5 — Dave takes on runners (D13, D16, D17)
 
+✅ **Done (checks owed).** First check passed: a domain effect runs AS THE NPC (`converse` opens as self; pinned). Re-planned in place: `call-out` cannot compel Dave's body (keeper rule), so `NPC.answerCall` walks him as himself; the agency grant is the realm-authored `tpa.agencies` dial read by `FastTravel.issueTicket` (the TPA pack names no realm), not a field on the Authority row; effects registered in `NPC.onCreate` (no new `onCreate`). **Owed:** `test:near`, wire drive of steps 12a–d. **Gap:** Dave's roster starts at 10, the line says noon; his 20–21 out-front stretch is the NPC content pass's.
+
 `platform/content/kinds/venue-list.yaml`; `lib/employment/VenueEffects.ts`; registration in
 `platform/idea/Business.ts` `onCreate`; two fact arms in `lib/npc/DialogueConversation.ts`; rows: the four
 bartenders' *Looking for work?* choice (branching on `shift:/world/lounge/agent/dave`, with `call-out`), Dave's

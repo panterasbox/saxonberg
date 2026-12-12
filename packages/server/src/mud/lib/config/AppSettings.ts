@@ -558,6 +558,16 @@ export const AppSettingKeys = {
    * real load; a load above the last band will not ride.
    */
   tpaPlaceFreightBandsKg: "tpa.place.freightBandsKg",
+  /**
+   * TPA — the Authority's ticket AGENCIES (fast-travel-slate § Ticket
+   * agencies): who may issue tickets, to which stops, to whom. JSON list
+   * of `{ agent, stops, to }` — `agent` a Business's identity path, `stops`
+   * the terminals it may issue to, `to` the document listing the people it
+   * may issue to (a venue's `venue-list`). A realm decision, authored by the
+   * realm's pack (the lounge grants Dave's Bar Market Street, to its
+   * runners), as `fasttravel.bornWithNodes` is; empty = no agencies.
+   */
+  tpaAgencies: "tpa.agencies",
 
   /**
    * Social-graph (attention management) — the reserved-baseline notify
@@ -3068,6 +3078,7 @@ export const AppSettingTiers: Readonly<
   tpaManaRateCell: "B",
   tpaPlacePersonKg: "B",
   tpaPlaceFreightBandsKg: "B",
+  tpaAgencies: "B",
   socialBaselineRules: "B",
   socialDefaultColor: "B",
   socialIdleAfter: "B",

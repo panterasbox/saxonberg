@@ -89,7 +89,11 @@ interface DialogueGuard { fact: GuardFact; op: GuardOp; value: string|number|boo
   conversation scratch), `position:<organization path>` (whether the
   interlocutor holds a non-exited position there — an employer's
   *"looking for work?"* branch guards on it being `false`; the lounge's
-  Dave is the first consumer). Operators: `eq/ne/gt/gte/lt/lte`.
+  Dave is the first consumer), `listed:<document path>` (whether the
+  interlocutor is on that house list — a `venue-list` document; Dave's
+  runners), `shift:<agent path>` (whether that person is standing up and on
+  shift now — the bartenders fetch Dave only when he is in). Operators:
+  `eq/ne/gt/gte/lt/lte`.
 - **Intrinsic effect verbs** (conversation primitives, hardcoded — they touch
   the conversation's own machinery): `set-state`, `regard` (delta NPC→player,
   persists), `say`, `emote`, `goto`, `end`, **`dispatch`** (the "NPCs do their
@@ -100,7 +104,21 @@ interface DialogueGuard { fact: GuardFact; op: GuardOp; value: string|number|boo
   `validate`/`job apply` here delegate to it — so the generic dialogue substrate
   never imports the domain (consumer → substrate). Banking's **`bank-circle`**
   (enrol the interlocutor into a corpo's Circle) is the first, registered from
-  `lib/banking/BankDialogueEffect.ts` at boot.
+  `lib/banking/BankDialogueEffect.ts` at boot. The house's two
+  (`lib/employment/VenueEffects.ts`, registered by `NPC.onCreate`):
+  **`venue-list`** `{path}` adds the interlocutor to the house's list (the
+  venue-records carve-out admits the NPC's write) and **`call-out`** `{who}`
+  fetches a colleague to where the speaker stands — he walks as HIMSELF
+  (`NPC.answerCall`: a dialogue effect runs as the speaking NPC, and one NPC
+  may not compel another's body, so the walk is the callee's own act, open
+  only to someone holding a seat at a house he works for, to a place it
+  operates). The TPA's **`tpa-ticket`** `{agent, gate, stop}` (registered by
+  `TpaTerminal.onCreate`) is an Authority agency handing out a ticket
+  (`FastTravel.issueTicket` — the grant is `tpa.agencies`).
+- ⭐ **Who acts in an effect: the NPC.** `Behaved.converse` opens the
+  conversation as the NPC (`runAsSelf`) and the loop's continuation carries
+  that actor across every pick, so a domain effect's writes are the NPC's —
+  never the player's who asked (pinned in `DialogueConversation.test.ts`).
 - **`DialogueTreeSchema.validate(tree): string[]`** — collect-all-errors,
   never throws, tolerates `unknown`. Checks dangling `entry[].node` /
   `choice.to`, unknown facts/axes/operators, unregistered effect verbs.

@@ -30,6 +30,8 @@ import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import Holder from "@saxonberg/server/mud/lib/stuff/Holder";
 import { FastTravelMixin } from "../lib/FastTravel";
+import { DialogueEffectRegistry, type DialogueEffectHandler } from "@saxonberg/server/mud/lib/npc/DialogueEffects";
+import { DiagnosticApi } from "@saxonberg/server/mud/api/diagnostics";
 import TpaBooth from "./TpaBooth";
 import { FixtureMixin } from "@saxonberg/server/mud/lib/stuff/Fixture";
 import { SingletonMixin } from "@saxonberg/server/mud/lib/stuff/Singleton";
@@ -208,7 +210,42 @@ export default class TpaTerminal extends TpaTerminalBase {
     await this.armSupply();
     await this.armNetwork();
     this.armTimetable();
+    DialogueEffectRegistry.register("tpa-ticket", TpaTerminal.TICKET_EFFECT);
   }
+
+  /**
+   * ⭐ `tpa-ticket` — an agent of the Authority hands the interlocutor a
+   * ticket (eternal-city D13 under the ticket-agency ruling): the NPC is
+   * acting, `agent` is the house it issues for, `gate` the departure
+   * terminal, `stop` the destination. The grant, the list and the price are
+   * the gate's (`FastTravel.issueTicket`); a refusal is a diagnostic for the
+   * row's keeper and nothing is handed over.
+   */
+  static TICKET_EFFECT: DialogueEffectHandler = {
+    validate(effect) {
+      return ["gate", "stop", "agent"]
+        .filter((k) => typeof effect[k] !== "string" || effect[k] === "")
+        .map((k) => `tpa-ticket requires a string '${k}'`);
+    },
+    async apply({ npc, player, effect }) {
+      const gate = await StuffApi.singleton<Stuff>(String(effect.gate));
+      const agent = await StuffApi.singleton<Stuff>(String(effect.agent));
+      if (!(gate instanceof TpaTerminal)) {
+        throw new Error(`tpa-ticket: '${String(effect.gate)}' is not a TPA terminal`);
+      }
+      if (!MixinApi.isBusiness(agent)) {
+        throw new Error(`tpa-ticket: '${String(effect.agent)}' is not a business`);
+      }
+      const issued = await gate.issueTicket(agent, npc, player, String(effect.stop));
+      if (issued.ok) return;
+      await DiagnosticApi.record({
+        path: npc.getTemplatePath(),
+        channel: "content-error",
+        severity: "warning",
+        message: `tpa-ticket: ${issued.reason} (${JSON.stringify(issued.facts ?? {})})`,
+      });
+    },
+  };
 
   /**
    * @hook Seat the authored cell — the spine's **no-record branch**.

@@ -1,0 +1,6 @@
+# An agent's ticket for a hop that costs something: an agency issues only
+# free tickets until the market run's money (eternal-city W5).
+facts:
+  amount: text
+says: "That ride costs {{ amount }}; an agency only hands out free ones."
+topic: act.deed

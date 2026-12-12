@@ -45,6 +45,12 @@ import {
   DIALOGUE_PARTNER_TYPE,
 } from "../DialogueConversation";
 import type { DialogueTree } from "../tree";
+import { DialogueEffectRegistry } from "../DialogueEffects";
+import { TestHarnessApi } from "../../../api/test-harness";
+import { ExecutionContextApi } from "../../../api/execution-context";
+import { ProxyApi } from "../../../api/proxy";
+import { DocumentApi } from "../../../api/document";
+import { MixinApi } from "../../../api/mixin";
 
 class TestRoom extends ContainerMixin(Idea) {}
 class TestNPC extends BeliefStoreMixin(
@@ -398,5 +404,88 @@ describe("DialogueConversation — effects", () => {
     expect(w.sayNpc).toHaveBeenCalledWith("And?", w.player);
     expect(w.pending).toHaveLength(0);
     expect(w.npc.getEngagementBySlot("voice")).toBeUndefined();
+  });
+});
+
+describe("DialogueConversation — who acts (eternal-city W5's first check)", () => {
+  it("a domain effect runs AS THE NPC that opened the conversation, after the player's pick", async () => {
+    const w = makeWorld();
+    let actor: unknown = "unset";
+    DialogueEffectRegistry.register("probe-actor", {
+      apply() {
+        actor = ExecutionContextApi.getActor();
+      },
+    });
+    const tree: DialogueTree = {
+      entry: [{ node: "root" }],
+      nodes: {
+        root: {
+          beat: "Hi.",
+          choices: [{ line: "Go on.", effects: [{ verb: "probe-actor" } as never, { verb: "end" }] }],
+        },
+      },
+    };
+    // `Behaved.converse` opens as the NPC (runAsSelf); stand that in here.
+    await TestHarnessApi.actAs(w.npc, () => openWith(w, tree));
+    await TestHarnessApi.actAs(w.player, () => w.pick(0));
+    expect(ProxyApi.identityOf(actor)).toBe(ProxyApi.identityOf(w.npc));
+  });
+});
+
+describe("DialogueConversation — the house's facts (eternal-city D16, D17)", () => {
+  function factTree(fact: string): DialogueTree {
+    return {
+      entry: [{ node: "root" }],
+      nodes: {
+        root: {
+          beat: "Hi.",
+          choices: [
+            { line: "Yes.", guard: [{ fact: fact as never, op: "eq", value: true }], to: "root" },
+            { line: "No.", guard: [{ fact: fact as never, op: "eq", value: false }], to: "root" },
+          ],
+        },
+      },
+    };
+  }
+
+  it("listed: reads the house's list for the interlocutor", async () => {
+    const w = makeWorld();
+    const read = vi.spyOn(DocumentApi, "read").mockResolvedValue({
+      getData: () => ({ subjects: [w.player.getIdentityPath()] }),
+    } as never);
+    await openWith(w, factTree("listed:/world/lounge/place/bar/records/runners"));
+    expect(read).toHaveBeenCalledWith("/world/lounge/place/bar/records/runners");
+    expect(w.pending[0]!.choices.map((c) => c.label)).toEqual(["Yes."]);
+  });
+
+  it("listed: is false for a name not on the list, and for no list at all", async () => {
+    const w = makeWorld();
+    const read = vi
+      .spyOn(DocumentApi, "read")
+      .mockResolvedValue({ getData: () => ({ subjects: ["/platform/agent/Avatar/someone-else"] }) } as never);
+    await openWith(w, factTree("listed:/x/records/runners"));
+    expect(w.pending[0]!.choices.map((c) => c.label)).toEqual(["No."]);
+    read.mockResolvedValue(null);
+    await w.pick(0);
+    expect(w.pending[0]!.choices.map((c) => c.label)).toEqual(["No."]);
+  });
+
+  it("shift: is whether that person is on shift, and false when nobody stands up there", async () => {
+    const w = makeWorld();
+    const dave = "/world/lounge/agent/dave";
+    let standing = true;
+    const onShift = { isOnShift: () => true };
+    const real = StuffApi.findByTemplatePath.bind(StuffApi);
+    const find = vi
+      .spyOn(StuffApi, "findByTemplatePath")
+      .mockImplementation(((p: string) => (p === dave ? (standing ? onShift : undefined) : real(p))) as never);
+    const isEmployed = MixinApi.isEmployed.bind(MixinApi);
+    vi.spyOn(MixinApi, "isEmployed").mockImplementation(((o: unknown) => o === onShift || isEmployed(o as never)) as never);
+    await openWith(w, factTree(`shift:${dave}`));
+    expect(find).toHaveBeenCalledWith(dave);
+    expect(w.pending[0]!.choices.map((c) => c.label)).toEqual(["Yes."]);
+    standing = false;
+    await w.pick(0);
+    expect(w.pending[0]!.choices.map((c) => c.label)).toEqual(["No."]);
   });
 });

@@ -95,6 +95,26 @@ data:
             choices:
               - { line: "What is the real you, Dave?", to: real }
               - { line: "How'd you end up running this place?", to: story }
+              # ⭐ Dave takes newcomers on as the house's runners and hands
+              # them the ticket out (eternal-city W5): the list is the
+              # bar's record; the ticket is the TPA agency the bar holds.
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "listed:/world/lounge/place/bar/records/runners", op: eq, value: false }
+                effects:
+                  - { verb: venue-list, path: /world/lounge/place/bar/records/runners }
+                  - verb: tpa-ticket
+                    agent: /world/lounge/idea/business
+                    gate: /world/lounge/thing/terminal
+                    stop: /world/eternal-city/thing/tpa-console
+                  - { verb: say, line: "On the house. Don't get lost." }
+                  - { verb: end }
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "listed:/world/lounge/place/bar/records/runners", op: eq, value: true }
+                effects:
+                  - { verb: say, line: "You're on the list. The board's by the door." }
+                  - { verb: end }
               - line: "Yippee-ki-yay, Dave."
                 to: warm
                 effects:
@@ -105,8 +125,26 @@ data:
             choices:
               - { line: "Do the Bruce Willis.", to: bit }
               - { line: "You own the place?", to: story }
-              # ⚠ No "Looking for work?" (owner, 2026-11-28): no player
-              # staff until the NPCs work, so Dave hires nobody.
+              # ⭐ Dave takes newcomers on as the house's runners and hands
+              # them the ticket out (eternal-city W5): the list is the
+              # bar's record; the ticket is the TPA agency the bar holds.
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "listed:/world/lounge/place/bar/records/runners", op: eq, value: false }
+                effects:
+                  - { verb: venue-list, path: /world/lounge/place/bar/records/runners }
+                  - verb: tpa-ticket
+                    agent: /world/lounge/idea/business
+                    gate: /world/lounge/thing/terminal
+                    stop: /world/eternal-city/thing/tpa-console
+                  - { verb: say, line: "On the house. Don't get lost." }
+                  - { verb: end }
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "listed:/world/lounge/place/bar/records/runners", op: eq, value: true }
+                effects:
+                  - { verb: say, line: "You're on the list. The board's by the door." }
+                  - { verb: end }
               - { line: "Just passing through.", to: done }
           bit:
             beat: >-

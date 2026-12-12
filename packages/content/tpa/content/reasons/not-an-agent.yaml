@@ -1,0 +1,5 @@
+# An agent's ticket from a hand that does not work for the agent
+# (eternal-city W5, fast-travel-slate § Ticket agencies).
+facts: {}
+says: "That isn't yours to hand out."
+topic: act.deed
