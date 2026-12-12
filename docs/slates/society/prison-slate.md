@@ -130,12 +130,64 @@ just clone whatever meals it needs for the time being."*
    actually working, and if no one else does it why should we have to?"* Runtime cloning is ordinary authoring; the
    engine conserves **money**, through its one posting door — goods an author places are content, not a mint.
 
-### 0i. Still open
+### 0i. ⭐⭐ The alpha: getting jailed, and the cell block (2026-12-12) **[DECIDED — the owner]**
+
+The owner: *"First, the experience of getting jailed. It has to immediately stop whatever harm was being committed,
+that's non negotiable"* — and *"we want intake to actually be an experience the player goes through, not just poof I'm
+in a jail cell … we want to present them an experience and not just cut them off with nothing to offer."* Scope: *"all
+these other little things like a day room … not needed in any way right now. Remember the goal is to stop the harm and
+keep the player."*
+
+**1. The act — the harm stops in the same instant.** One act by a Constabulary seat (`mod` grows a jail subcommand; the
+requirements name it), which opens the case as every confining hold must (§ 0g). In that one act, before anything else:
+- the **custody record** is written — the authority exists first;
+- **expression is muted** — the shipped `mod mute`;
+- the **phone and any carried tuner are confiscated** to the facility's property room — for nearly everyone that is the
+  aether gone;
+- the body is **`teleport()`ed** to intake — `MobileMixin`'s own exit-less move, narrated at both ends (the room sees them
+  taken; intake sees them arrive). ⛔ **Never `ContainmentApi.move`**, and not the mana spell: the owner, *"Agents are
+  mobile and mobile things don't move with move(), they use exits and they have a teleport() method"* (#301). § 6a's
+  custody summons — a priced spell — is not needed.
+
+**2. The aether — a field in the custody spaces, not a switch on a person.** The aether is a medium: it is cut by taking
+the device or by a **dead zone in a place**, which affects everyone in it. ⛔ *"You can't just cut the aether off a
+body — why does it work for me when I'm standing right next to them?"* So **intake and the cell block are an aether dead
+zone** — covering an implant or a born-attuned body, which cannot be confiscated — and the **public spaces sit outside
+it** (the gate; later the visiting room and the tour's gallery), so visitors keep theirs. The teleport is instant, so
+there is no gap between the act and the field.
+
+**3. Intake — an experience, a few beats, each waiting for the player:**
+1. **Arrival** — they are standing in a bare booking room, a painted line on the floor.
+2. **Booking** — the record read plainly: the rule, the moderator's reason, held or sentenced and for how long, how to
+   contest it (`court`). Facts, no speech — being taken across the game is loud enough.
+3. **Property** — what they carried, listed, with a receipt; kept in the property room, still theirs, returned at
+   release. They keep what they wear. Bank accounts are untouched (money is the ledger's, not the body's).
+4. **The walk** — they follow the painted line **themselves, through real doors** (`traverse`), to their cell; doors
+   open ahead and lock behind, and custody's boundary keeps them in. No NPC.
+
+**Later**, when prisons get good, intake grows staff, a search, a uniform and real time — *"the best way to tell the
+criminal 'this isn't your normal chat server'"* — same beats, more of each.
+
+**4. Logging out or dropping partway.** The act is instant, so only intake can be interrupted. A **dropped** connection
+leaves the body where it stood, inside the field, and intake resumes on return. A **logged-out** player **wakes in their
+cell** — the owner: *"no reason to replay intake … they knew what they were doing."* (The re-entry ladder's custody rule,
+§ 7d.)
+
+**5. What they are offered** — the experience itself, not a cut-off: a place, a clock that runs while they are connected
+(§ 5), people on the tier to talk to (speech is the floor, § 7c), a court to argue in, and a gate at the end.
+
+**6. The cell block — the dorm's dark twin, on shipped machinery** ([holding.md](../../subsystems/holding.md)): a
+`CirculationWarren` with a **linear** plan — tiers, cells along each — each **cell a one-room holding**, minted when
+custody assigns one and reaped when empty, so the block is never full. **Assigned by the custody book**, not a lease;
+**the door's key is custody's**, never the prisoner's. A bunk (the surface you wake on) and a basin. Cell doors stand open
+onto the tier; **solitary is the door locked** — the reach narrowed to one room, nothing more to build. The facility
+stands on the Fenced Lot ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8l). Meals per § 0h.
+
+### 0j. Still open
 
 - the cap on a confining hold;
-- the alpha facility's site — the Fenced Lot (saxonberg-city-slate § 8l) is the reserved site;
-- intake for the alpha — reusing `mod eject`'s move, narrated as the facility taking them, with § 6a's custody summons
-  (a third-party teleport, needing the magic doctrine change) later.
+- the jail subcommand's name and flags (requirements);
+- the facility's site confirmed as the Fenced Lot.
 
 ## 1. ⭐⭐⭐ Prison is a remedy, not a penalty for a crime type **[DECIDED — the owner]**
 
