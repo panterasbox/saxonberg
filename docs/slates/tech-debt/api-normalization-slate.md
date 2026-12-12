@@ -742,7 +742,7 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
    bodies already put elections under theirs.
 7. **The wiki** — ✅ *designed 2026-12-12: [wiki-slate](../platform/wiki-slate.md) § *The wiki by path* (and guild namespaces).* (`wiki`, keyed by namespace + slug) — a path in all but name, and `/wiki` is already a document root; making
    it literally a path joins it to everything else.
-8. **Smaller** — gig `contracts` under the board they are posted to (a members-only guild board comes free); `hires` under
+8. **Smaller** — ✅ *designed 2026-12-12: § *The small ones*, below.* Gig `contracts` under the board they are posted to (a members-only guild board comes free); `hires` under
    their organization; `blueprints` (the Studio's catalogue) and `descriptor_banks` (authored appearance pools) are authored
    data a document or row could carry.
 
@@ -768,6 +768,24 @@ path is the **holder** — `office_holders`, sparse, a missing row a vacant seat
    characters holds them.
 5. **`OfficeChanged` stays a global event** for any seat or office anywhere — the owner: *"office appointments of any kind
    are global events."*
+
+### The small ones (2026-12-12) **[DECIDED — the owner: *"do the small ones too"*]**
+
+1. **Gig contracts under their board** — a gig lives at `<board>/gigs/<n>`, numbered per board
+   ([contract.md](../../subsystems/contract.md) — the `JobBoard` is already a thing in a place, and its template path is
+   already the pool's key). **The board's pen sets its rules**: members-only (its audience a group by path —
+   [groups-by-path-slate](../platform/groups-by-path-slate.md)), a posting fee. Escrow and the `contract_events` ledger are
+   unchanged. (The prison's prisoners' board — prison-slate § 0p — is one such board.)
+2. **Hiring records under their organization** — an application or a seat's fill at `<org>/hires/<n>`
+   ([employment.md](../../subsystems/employment.md) § Hiring). **Readers are the organization's appointing authority and the
+   applicant only** — an application is personal; the path's readers carry that.
+3. **Blueprints — no move; delete the cache.** `blueprints` is a **persisted cache** (the 2026-09-03 collection audit,
+   [studio.md](../../subsystems/studio.md)): rows that survive a restart only to be discarded and re-derived by the one
+   code that reads them. The curated blueprints are **already** the `blueprint` document kind, at paths. The collection is a
+   deletion candidate, not a path candidate.
+4. **Descriptor banks become a document kind** — `descriptor-bank`, at its pack's path, as `name-bank` already is
+   ([magic-items.md](../../subsystems/magic-items.md): *"`descriptor_banks` should be a document kind, by its own class
+   comment … bulk authored content, not code"*). The collection retires.
 
 ⭐ **The pattern: anything a body, a place or a person owns, and others need permission over, wants to be a path — the path
 carries the permission.** Records of what happened, caches and private identity do not.
