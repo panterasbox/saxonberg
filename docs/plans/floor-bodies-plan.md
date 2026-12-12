@@ -702,13 +702,16 @@ ledgers' unit suites green with the Compact's shape; `grep -n "Capital\|Labor\|C
 clerk-of" FloorLogic.ts BillLedger.ts ElectionLedger.ts` finds only comments; the client's Govern tests green.
 Still on `FloorRegister` and stock rolls.
 
-**W9 status (2026-12-12): code complete, verification partly run.** Commits: the golden census (e779dc12ee), the
-`fluid-body` rename (7b2f30bda8, D164), the substrate (752b610684), the floor on the body (f22c93db99). Green: the
-golden census byte for byte; the ledger, `FloorLogic.mine`/`reconcile`, `FloorSource`, `PaperKinds`, ground's
-`BodyRegister` suites; client tsc + Govern tests; lints document-kinds, instanceable, folders, reason-rows, imports,
-module-scope, lib-statics, duck-typing, boundary-roles (after D168), data-ideas, controller-*, act-nulls,
-actor-claims, test-bootstrap, test-content, silent-catch. **Not yet run (box hold):** server tsc on the final code,
-`test:near`, the remaining lints, the census wire file and the 18-step drive on a fresh db.
+**✅ W9 done (2026-12-12).** Commits: the golden census (e779dc12ee), the `fluid-body` rename (7b2f30bda8, D164),
+the substrate (752b610684), the floor on the body (f22c93db99), `BodyCatalogue` commons (a4788bdba4, D168). Green:
+the golden census byte for byte; server tsc (2 m 41 s at 6144 MB); `test:near` (695 files, 7234 tests, 14 min);
+client tsc and the Govern tests; the lints read by this wave (document-kinds, instanceable, folders, reason-rows,
+imports, module-scope, lib-statics, duck-typing, boundary-roles 46/46, data-ideas, controller-*, act-nulls,
+actor-claims, test-bootstrap, test-content, silent-catch, object-verbs, schema, boot-entries, commons,
+closed-vocabularies, thin-forwarder, untitled, row-repeats, wire-content, command-views, one-word,
+subcommand-words, authored-prose, floating-promises, unconsumed-seams, mixin-names, wizard-axis). **The census wire
+file and the 18-step drive are deferred to W10 by owner ruling** (2026-12-12); neither file is edited but C-W9's
+addition to the census, captured green on the pre-W9 code.
 
 ### W10 — Rolls, seats, books: the mechanism for any body
 
