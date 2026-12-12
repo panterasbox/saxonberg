@@ -73,7 +73,7 @@ the breaks that leaves in the live packs become an honest list.
 - **The Moderators' Guild and the show's business:** absent in a live world. Hiring, moderation seats and the show's
   payroll that name them fail there.
 - **The Terminus Charter:** **stays in the law pack** — the law is real while the place is dark, and Terminus returns at
-  beta. ⚠ Decided by default; the owner may move it into the test pack instead.
+  beta (the owner agreed, 2026-12-11).
 - **Other live rows that name placeholder paths:**
   - the four platform ships and the reserve counters;
   - the trade-haulage depot, the trade-textiles bale store and the trade-smelting die;
