@@ -351,6 +351,38 @@ days comes back to pets and plants that lived through it.
 — and is worth having anyway: the prisoner's one contact with the outside. Care grants and the shelter arrive when
 dependents exist in the world.
 
+### 0p. ⭐⭐ The prisoners' market — a power of attorney and the prisoners' board (2026-12-12) **[DECIDED in shape — the owner: *"yes record it"*]**
+
+The owner: *"There being a market now for taking care of shit for prisoners — if you can make a few zorkmids taking care of
+someone's pet, even if it's just releasing it to the wild, that's still a market. I dunno how you give someone access to
+your shit from a jail cell, but we'd figure it out."* A prisoner's absence is a **demand**, and the pieces mostly ship.
+
+1. **Access from a cell — a power of attorney**, as real prisoners sign one: **a scoped, time-limited grant** — *this
+   person may do these things, to these things of mine, until my release* (feed and water my dog; enter my room to water the
+   plants; sell the milk before it spoils; release the goat to the wild; pay my rent from my account, up to 20z). It is
+   **the pen, delegated** — a temporary, narrow pen over a named slice of what is yours, the shape the access system is
+   built around ([access.md](../../subsystems/access.md)). § 0o's care grant is its simplest case. **Title never moves**: the
+   grantee acts *for* you, and every act under the grant is on the record — selling the dog under a *feed it* grant is
+   theft, and the record shows it.
+2. **Finding someone — the prisoners' board.** A prisoner cannot walk to a job board, so **the facility posts for them**: a
+   board **at the prison gate, on the public side outside the dead zone**, listing what prisoners need done — visitors see
+   it, so Just Visiting (§ 0e) is also a place to pick up work.
+3. **Each posting is an ordinary gig contract** ([contract.md](../../subsystems/contract.md)) — clauses over checkable
+   conditions, **paid from the prisoner's own account into escrow**, released when the work is done (*feed Mara's dog daily
+   for five days, 3z a day*). **Proof is the world's record** — a feeding event, a ledger line — so nobody pays for work that
+   did not happen.
+4. **Free or paid, both honest** — the friend from the one phone call (§ 0o) does it for nothing; a pet sitter can make a
+   living off the prison. Insurance's **absence mutual** — members tending one another's farms
+   ([insurance-slate](./insurance-slate.md) § *Absence insurance*) — is a third way; whether custody is a covered absence is
+   **each mutual's own rule** (suggested default: excluded unless the hold is lifted — insurance should not underwrite the
+   crime).
+5. **Bail** — none at the Compact's prison: it contradicts *money buys comfort, never time* (§ 5), and its real purpose
+   (making sure you appear) does not exist here (the court decides on the record; the speedy-trial week keeps pretrial
+   confinement short). A **town's lockup** may have cash bail if its law says so, with **the bail bondsman** a real business
+   there and bail reform that town's own fight.
+
+**Alpha:** no pets in the alpha world, so this arrives with dependents; nothing more needs designing before then.
+
 ### 0j. Still open
 
 - the jail subcommand's name and flags (requirements);
