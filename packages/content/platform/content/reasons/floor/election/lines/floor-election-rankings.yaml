@@ -1,0 +1,5 @@
+# `election <house>` — every ballot's ranking, no names of voters and no weights (G5; the requirements' transcript); each ranking `floor-election-ranked` parts, as a ballot's reply reads.
+facts:
+  rankings: text
+says: "  Rankings (no names, no weights): {{ rankings }}"
+topic: system

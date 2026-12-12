@@ -26,16 +26,39 @@
  *   never touched, with a reason; it stays on the floor;
  * - **step 8** — silence enacts the first; the law is in force; the vetoed
  *   one is overridden when its third house certifies;
- * - **step 9** — the seated Speaker (the test seam until W6 elects one)
- *   certifies one count early, holds another with a reason (shown on
- *   `bill` and `chamber`), and releasing it lets it certify itself;
+ * - **step 9** — the ELECTED Speaker (W, after steps 12–17 — the step
+ *   runs last) certifies one count early, holds another with a reason
+ *   (shown on `bill` and `chamber`), and releasing it lets it certify
+ *   itself;
  * - **step 10** — an unseconded bill lapses; its author, away, is told at
  *   their next entry.
+ *
+ * W6 lands the election, the room and the pen:
+ *
+ * - **step 1 (the election half)** — `election` shows every Speaker seat
+ *   vacant, nominations open, nobody standing;
+ * - **step 12** — the Capital House's room is public;
+ * - **step 13** — W and A stand with statements; `election capital` shows
+ *   them; a ballot is refused while nominations are open;
+ * - **step 14** — A, B and C close, W keeps; the closing count carries,
+ *   certifies itself, and the vote opens; standing is refused now;
+ * - **step 15** — ranked ballots; one changed;
+ * - **step 16** — the close: W seated (`office`), the rounds and rankings
+ *   published with no names and no weights, unattested; no stored ballot
+ *   holds a weight or a voter. Twins in the Consumer House: a tie between
+ *   equal standings runs off; a runoff nobody votes in reopens nominations;
+ * - **step 17** — the Prime Minister cannot attest; K, the Clerk of the
+ *   Courts, attests; W holds the pen over the house's namespace and the
+ *   Prime Minister does not.
+ *
+ * ⚠ The Capital seat starts VACANT (W5 seated a Speaker by the test seam
+ * from step 1): W is elected in step 16, so step 9 runs after step 17.
  *
  * ⚠ The crawl's lines are offered to hosts on air; this drive casts no
  * streamer, so it does not read them (W8's drive does).
  *
- * Cast: W, A, B, C — members with capital standing staged
+ * Cast: P the Prime Minister, K the Clerk of the Courts (both by the test
+ * seam), W, A, B, C — members with capital standing staged
  * (`stageStanding`, the faucet's staging tool) — and nine bystanders, every
  * account holding the consumer grant, so the Consumer House lacks a quorum.
  * The Labor House has no faucet: it has no weight and no quorum.
@@ -54,6 +77,7 @@ import {
   expectOk,
   stageStanding,
   advanceWorldClock,
+  storedBallotsForTest,
   PLAZA,
   SERVER_URL,
 } from '../src/harness';
@@ -125,12 +149,13 @@ let w: Session;
 let a: Session;
 let b: Session;
 let c: Session;
-/** The Prime Minister, and a Speaker of the Capital House seated by the test seam (W6 elects one). */
+/** The Prime Minister; K the Clerk of the Courts; SP a member whose labor standing step 8 stages (the third house). */
 let p: Session;
+let k: Session;
 let sp: Session;
 const bystanders: Session[] = [];
 const bystanderHandles: string[] = [];
-const handles = { w: '', a: '', b: '', c: '', p: '', sp: '' };
+const handles = { w: '', a: '', b: '', c: '', p: '', k: '', sp: '' };
 const record: string[] = [];
 /** The bill steps 2, 3 and 11 drive. */
 let bill = '';
@@ -181,8 +206,10 @@ suite('the floor — the blocking drive', () => {
     c = await Session.open(handles.c, { startLocation: PLAZA });
     handles.p = uniqueHandle('floor-p');
     handles.sp = uniqueHandle('floor-sp');
+    handles.k = uniqueHandle('floor-k');
     p = await Session.open(handles.p, { startLocation: PLAZA, offices: ['prime-minister'] });
-    sp = await Session.open(handles.sp, { startLocation: PLAZA, offices: ['speaker-capital-house'] });
+    k = await Session.open(handles.k, { startLocation: PLAZA, offices: ['clerk-of-the-courts'] });
+    sp = await Session.open(handles.sp, { startLocation: PLAZA });
     for (let i = 0; i < 9; i++) {
       bystanderHandles.push(uniqueHandle(`floor-by${i}`));
       bystanders.push(await Session.open(bystanderHandles[i]!, { startLocation: PLAZA }));
@@ -197,7 +224,8 @@ suite('the floor — the blocking drive', () => {
   afterAll(async () => {
     for (const h of Object.values(handles)) await stageStanding(h, 'capital', null).catch(() => undefined);
     for (const h of [handles.sp]) await stageStanding(h, 'producer', null).catch(() => undefined);
-    for (const s of [w, a, b, c, p, sp, ...bystanders]) if (s?.isOpen()) s.close();
+    for (const h of bystanderHandles) await stageStanding(h, 'consumer', null).catch(() => undefined);
+    for (const s of [w, a, b, c, p, k, sp, ...bystanders]) if (s?.isOpen()) s.close();
     console.log(`\n── floor drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -207,11 +235,10 @@ suite('the floor — the blocking drive', () => {
     expect(docket.text, docket.text).toContain('Seeking a second: none.');
     expect(docket.text, docket.text).toContain('On the floor: none.');
     expect(docket.text, docket.text).toContain('Awaiting the Prime Minister: none.');
-    // The chamber half (W5): three houses, no Speaker seated but the test
-    // seam's Capital one — so the Labor and Consumer seats read vacant.
+    // The chamber half (W5): three houses, no Speaker seated.
     const chambers = await say(bystanders[0]!, 'chamber');
     expectOk(chambers.r);
-    expect(chambers.text, chambers.text).toMatch(/The Capital House — Speaker: \S+ · members \d+ · quorum [\d,]+ of [\d,]+/);
+    expect(chambers.text, chambers.text).toMatch(/The Capital House — Speaker: vacant · members \d+ · quorum [\d,]+ of [\d,]+/);
     expect(chambers.text, chambers.text).toMatch(/The Labor House — Speaker: vacant · members 0 · quorum 0 of 0/);
     expect(chambers.text, chambers.text).toMatch(/The Consumer House — Speaker: vacant · members \d+ · quorum [\d,]+ of [\d,]+/);
     const consumer = await say(bystanders[0]!, 'chamber consumer');
@@ -220,7 +247,15 @@ suite('the floor — the blocking drive', () => {
     expect(consumer.text, consumer.text).toContain('Waiting certification: none.');
     const none = await say(bystanders[0]!, 'chamber senate');
     expect(none.text, none.text).toContain('There is no senate house. The houses are capital, labor and consumer.');
-    record.push('1 green: the docket is empty; three houses, quorums in weight; no such house');
+    // The election half (W6): every seat vacant, nominations open, nobody standing.
+    const elections = await say(bystanders[0]!, 'election');
+    expectOk(elections.r);
+    expect(elections.text, elections.text).toContain(
+      'Speakers: Capital House — vacant. Nominations open: nobody standing. Labor House — vacant. Nominations open: nobody standing. Consumer House — vacant. Nominations open: nobody standing.',
+    );
+    const noHouse = await say(bystanders[0]!, 'election senate');
+    expect(noHouse.text, noHouse.text).toContain('There is no senate house. The houses are capital, labor and consumer.');
+    record.push('1 green: the docket is empty; three houses, quorums in weight; no such house; every Speaker seat vacant, nobody standing');
   }, 60_000);
 
   it('step 2 [instant · player] — W drafts, writes, files; W cannot second it; B seconds it; it is on the floor', async () => {
@@ -395,48 +430,6 @@ suite('the floor — the blocking drive', () => {
     record.push(`8 green: bill ${carried} enacted by silence (the law in force, v1); bill ${vetoed} overridden by the third house`);
   }, 600_000);
 
-  it('step 9 [instant · player] — the Speaker certifies early, holds another with a reason, and releasing it lets it certify', async () => {
-    // A longer window here, so a hold can outlast it.
-    expectOk(await p.cmd('config legislature.certifyWindowSeconds 7200'));
-    const early = await fileAndSecond('Standing from attendance', 'Attendance is consumer standing.');
-    const heldBill = await fileAndSecond('Standing from repairs', 'A repair is labor standing.');
-    for (const n of [early.n, heldBill.n]) {
-      for (const s of [a, b, c]) expect((await say(s, `bill support ${n}`)).text).toContain(`You support bill ${n}.`);
-    }
-    await advanceWorldClock('40 minutes');
-    const notSpeaker = await say(a, `chamber certify ${early.n}`);
-    expect(notSpeaker.text, notSpeaker.text).toContain("Only the house's Speaker certifies its count early.");
-    const pm = await say(p, `chamber hold ${heldBill.n} "mine"`);
-    expect(pm.text, pm.text).toContain("Only the house's Speaker holds its count.");
-    const certified = await say(sp, `chamber certify ${early.n}`);
-    expect(certified.text, certified.text).toContain(`You certify the Capital House's count on bill ${early.n}: carried.`);
-    const again = await say(sp, `chamber certify ${early.n}`);
-    expect(again.text, again.text).toContain('Already certified.');
-    const one = await say(bystanders[8]!, `bill ${early.n}`);
-    expect(one.text, one.text).toMatch(/Capital House: carried — certified by its Speaker, \d+ [A-Z][a-z]+ \d\d:\d\d/);
-    const noReason = await say(sp, `chamber hold ${heldBill.n}`);
-    expect(noReason.text, noReason.text).toContain('A hold needs a reason.');
-    const held = await say(sp, `chamber hold ${heldBill.n} "a recusal is owed"`);
-    expect(held.text, held.text).toContain(
-      `You hold the Capital House's count on bill ${heldBill.n}: "a recusal is owed". It will not certify until you release it.`,
-    );
-    const docket = await say(bystanders[8]!, 'bill');
-    expect(docket.text, docket.text).toContain('Capital: held by its Speaker — "a recusal is owed"');
-    const house = await say(bystanders[8]!, 'chamber capital');
-    expect(house.text, house.text).toMatch(new RegExp(`Held: bill ${heldBill.n} — "a recusal is owed" \\(since \\d+ [A-Z][a-z]+\\)`));
-    // Held past its window, it does not certify itself.
-    await advanceWorldClock('3 hours');
-    expect((await say(bystanders[8]!, `bill ${heldBill.n}`)).text).toContain('Capital: held by its Speaker');
-    const released = await say(sp, `chamber release ${heldBill.n}`);
-    expect(released.text, released.text).toContain(`You release the Capital House's count on bill ${heldBill.n}.`);
-    const notHeld = await say(sp, `chamber release ${heldBill.n}`);
-    expect(notHeld.text, notHeld.text).toContain('Not held.');
-    // Released past its window's end: decided at the release — it still carries.
-    const after = await say(bystanders[8]!, `bill ${heldBill.n}`);
-    expect(after.text, after.text).toMatch(/Capital House: carried — certified \d+ [A-Z][a-z]+ \d\d:\d\d/);
-    record.push(`9 green: the Speaker certified bill ${early.n} early, held bill ${heldBill.n} with a reason, released it and it certified`);
-  }, 600_000);
-
   it('step 10 [staged] — an unseconded bill lapses; its author, away, is told at their next entry', async () => {
     const drafted = await say(w, 'bill draft "Standing from nothing"');
     const m = /Drafted (\/home\/\S+\/bills\/([a-z0-9-]+))\./.exec(drafted.text);
@@ -487,4 +480,188 @@ suite('the floor — the blocking drive', () => {
     expect(none.text, none.text).toContain(`You hold no position on bill ${bill}.`);
     record.push(`11 green: bill ${bill} version 2 filed beside version 1; seconded, version 1 left the floor; no position carried`);
   }, 180_000);
+  it('step 12 [instant · player] — the Capital House\'s room: anyone reads it; it is public', async () => {
+    const house = await say(bystanders[0]!, 'chamber capital');
+    expect(house.text, house.text).toContain('Room: /compact/legislature/capital (public)');
+    const read = await say(bystanders[0]!, 'forum read /compact/legislature/capital');
+    expect(reasonOf(read.r), read.text).toBeNull();
+    record.push('12 green: the Capital House\'s room is listed public and a bystander reads it');
+  }, 60_000);
+
+  it('step 13 [instant · player] — W and A stand with statements; a ballot is refused while nominations are open', async () => {
+    // The vote's window, shortened by the Prime Minister like the floor's others.
+    expectOk(await p.cmd('config legislature.speakerVoteSeconds 3600'));
+    const stood = await say(w, `election stand capital "I'll publish every count the day it's certified."`);
+    expect(stood.text, stood.text).toContain('You stand for Speaker of the Capital House. Your statement is on the record.');
+    expect((await say(a, 'election stand capital "Steady hands."')).text).toContain('You stand for Speaker of the Capital House.');
+    const twice = await say(w, 'election stand capital "again"');
+    expect(twice.text, twice.text).toContain('You already stand.');
+    const mute = await say(b, 'election stand capital');
+    expect(mute.text, mute.text).toContain('Standing needs a statement.');
+    // Bea stands and withdraws.
+    expect((await say(b, 'election stand capital "for a while"')).text).toContain('You stand for Speaker');
+    expect((await say(b, 'election withdraw capital')).text).toContain('You no longer stand for Speaker of the Capital House.');
+    expect((await say(b, 'election withdraw capital')).text).toContain('You are not standing.');
+    const ballot = await say(a, `election vote capital ${handles.w}`);
+    expect(ballot.text, ballot.text).toContain('Nominations are still open. The vote opens when the house closes them.');
+    const one = await say(bystanders[0]!, 'election capital');
+    expect(one.text, one.text).toMatch(/Capital House — vacant\. Nominations open: \S+, \S+\./);
+    expect(one.text, one.text).toContain(`: "I'll publish every count the day it's certified."`);
+    expect(one.text, one.text).toContain(': "Steady hands."');
+    // The Consumer House's twins (step 16): two bystanders stand there too.
+    for (const i of [0, 1]) expect((await say(bystanders[i]!, `election stand consumer "bystander ${i}"`)).text).toContain('You stand for Speaker of the Consumer House.');
+    record.push('13 green: W and A stand with statements; a statementless stand and a stand twice refused; a ballot refused while nominations are open');
+  }, 180_000);
+
+  it('step 14 [staged] — A, B, C close, W keeps; the closing count certifies itself; the vote opens; standing is refused', async () => {
+    for (const s of [a, b, c]) {
+      const r = await say(s, 'election close capital');
+      expect(r.text, r.text).toContain('You support closing nominations for Speaker of the Capital House. Your support grows the longer you hold it.');
+    }
+    expect((await say(a, 'election close capital')).text).toContain('You already support closing nominations.');
+    expect((await say(w, 'election keep capital')).text).toContain('You support keeping nominations open. Your support grows the longer you hold it.');
+    // Drop, and take it again.
+    expect((await say(w, 'election drop capital')).text).toContain('You no longer hold a position on closing nominations.');
+    expect((await say(w, 'election drop capital')).text).toContain('You hold no position on closing nominations.');
+    expect((await say(w, 'election keep capital')).text).toContain('You support keeping nominations open.');
+    const list = await say(bystanders[1]!, 'election');
+    expect(list.text, list.text).toMatch(/Capital House — vacant\. Nominations open: \S+, \S+\. Closing them: support \d+% · not carried\./);
+    // The twins: every bystander closes the Consumer House's nominations; the two standing hold equal standing.
+    await stageStanding(bystanderHandles[2]!, 'consumer', 5);
+    await stageStanding(bystanderHandles[3]!, 'consumer', 5);
+    for (const s of bystanders) expect((await say(s, 'election close consumer')).text).toContain('You support closing nominations for Speaker of the Consumer House.');
+    await advanceWorldClock('40 minutes');
+    const waiting = await say(bystanders[1]!, 'election capital');
+    expect(waiting.text, waiting.text).toMatch(/Closing nominations: support \d+% · keep \d+% · quorum met · certifies itself \d+ [A-Z][a-z]+ \d\d:\d\d/);
+    await advanceWorldClock('1 hour');
+    const open = await say(bystanders[1]!, 'election capital');
+    expect(open.text, open.text).toMatch(/Speaker of the Capital House — nominations closed \d+ [A-Z][a-z]+\. The vote is open until \d+ [A-Z][a-z]+ \d\d:\d\d\./);
+    const late = await say(c, 'election stand capital "late"');
+    expect(late.text, late.text).toContain('Nominations are closed.');
+    const list2 = await say(bystanders[1]!, 'election');
+    expect(list2.text, list2.text).toMatch(/Capital House — vote open until \d+ [A-Z][a-z]+ \d\d:\d\d: \S+, \S+\./);
+    expect(list2.text, list2.text).toMatch(/Consumer House — vote open until/);
+    record.push('14 green: the closing count carried, certified itself and closed nominations; the vote opened; a late stand refused');
+  }, 600_000);
+
+  it('step 15 [instant · player] — ranked ballots; one changed', async () => {
+    const first = await say(a, `election vote capital ${handles.a} ${handles.w}`);
+    expect(first.text, first.text).toMatch(
+      /Your ballot: 1\. \S+, 2\. \S+\. You can change it until \d+ [A-Z][a-z]+ \d\d:\d\d\. It is secret; the count will publish every ranking without names or weights\./,
+    );
+    expect((await say(c, `election vote capital ${handles.w} ${handles.a}`)).text).toContain('Your ballot: 1.');
+    expect((await say(w, `election vote capital ${handles.w}`)).text).toContain('Your ballot: 1.');
+    expect((await say(b, `election vote capital ${handles.a}`)).text).toContain('Your ballot: 1.');
+    // B changes theirs.
+    expect((await say(b, `election vote capital ${handles.w} ${handles.a}`)).text).toContain('Your ballot: 1.');
+    const stranger = await say(b, `election vote capital ${handles.c}`);
+    expect(stranger.text.toLowerCase(), stranger.text).toContain(`${handles.c.toLowerCase()} is not standing.`);
+    const twice = await say(b, `election vote capital ${handles.w} ${handles.w}`);
+    expect(twice.text.toLowerCase(), twice.text).toContain(`you ranked ${handles.w.toLowerCase()} twice.`);
+    // The twins: one ballot each for the two standing in the Consumer House — a tie.
+    expect((await say(bystanders[2]!, `election vote consumer ${bystanderHandles[0]}`)).text).toContain('Your ballot: 1.');
+    expect((await say(bystanders[3]!, `election vote consumer ${bystanderHandles[1]}`)).text).toContain('Your ballot: 1.');
+    record.push('15 green: A, B, C, W cast ranked ballots; B changed theirs; a stranger and a repeat refused');
+  }, 180_000);
+
+  it('step 16 [staged] — the close: W seated; the rounds and rankings published with no names or weights; unattested; the twins', async () => {
+    const before = await readDocument(bystanders[0]!, '/compact/legislature/elections/capital/1');
+    const vote = ((before.events as Array<{ kind: string; vote?: number }>).find((e) => e.kind === 'vote-opened') ?? {}).vote;
+    expect(vote, JSON.stringify(before)).toBeTypeOf('number');
+    await advanceWorldClock('70 minutes');
+    const one = await say(bystanders[4]!, 'election capital');
+    expect(one.text.toLowerCase(), one.text).toMatch(
+      new RegExp(`speaker of the capital house — ${handles.w.toLowerCase()}, seated \\d+ [a-z]+ \\d\\d:\\d\\d\\. unattested\\.`),
+    );
+    expect(one.text, one.text).toMatch(/Round 1: \S+ \d+% · \S+ \d+% of the weight cast\./);
+    expect(one.text, one.text).toMatch(/Rankings \(no names, no weights\): 1\. \S+/);
+    // No weight is published: every figure is a share.
+    expect(one.text, one.text).not.toMatch(/\b(900|640|660|300|1,?840|1,?600)\b/);
+    const office = await say(bystanders[4]!, 'office');
+    expect(office.text.toLowerCase(), office.text).toMatch(new RegExp(`speaker of the capital house[^.]*${handles.w.toLowerCase()}`));
+    const list = await say(bystanders[4]!, 'election');
+    expect(list.text.toLowerCase(), list.text).toMatch(new RegExp(`capital house — ${handles.w.toLowerCase()}, seated \\d+ [a-z]+\\. unattested\\.`));
+    // ⭐ G5: no stored row holds a weight or a voter.
+    const rows = await storedBallotsForTest(vote!);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.voter ?? null, JSON.stringify(row)).toBeNull();
+      expect(row.slip ?? null, JSON.stringify(row)).toBeNull();
+      expect(row.subject ?? null, JSON.stringify(row)).toBeNull();
+      expect(Object.keys(row).some((key) => /weight|scalar/i.test(key)), JSON.stringify(row)).toBe(false);
+    }
+    // The twins: the Consumer House tied, and runs off between the tied …
+    const runoff = await say(bystanders[4]!, 'election consumer');
+    expect(runoff.text, runoff.text).toMatch(/Consumer House — runoff until \d+ [A-Z][a-z]+ \d\d:\d\d: \S+, \S+ \(tied\)\./);
+    // … and a runoff nobody votes in reopens nominations.
+    await advanceWorldClock('70 minutes');
+    const reopened = await say(bystanders[4]!, 'election consumer');
+    expect(reopened.text, reopened.text).toContain('Nobody voted in the runoff. Nominations are open again.');
+    expect(reopened.text, reopened.text).toMatch(/Consumer House — vacant\. Nominations open: \S+, \S+\./);
+    record.push(`16 green: W seated by the ranked count (vote ${vote}); rounds and rankings published as shares; no stored ballot holds a voter or a weight; the Consumer twins tied, ran off, and reopened`);
+  }, 600_000);
+
+  it('step 17 [instant · player] — the Clerk attests; W holds the pen over the house\'s namespace', async () => {
+    const pm = await say(p, 'election attest capital');
+    expect(pm.text, pm.text).toContain('Only the Clerk of the Courts attests an election.');
+    const nothing = await say(k, 'election attest consumer');
+    expect(nothing.text, nothing.text).toContain('There is no certified election to attest.');
+    const attested = await say(k, 'election attest capital');
+    expect(attested.text.toLowerCase(), attested.text).toContain(`you attest the capital house's election of ${handles.w.toLowerCase()}. on the record.`);
+    expect((await say(k, 'election attest capital')).text).toContain('Already attested.');
+    const one = await say(bystanders[5]!, 'election capital');
+    expect(one.text, one.text).toMatch(/seated \d+ [A-Z][a-z]+ \d\d:\d\d\. Attested\./);
+    expect(one.text.toLowerCase(), one.text).toMatch(new RegExp(`attested by ${handles.k.toLowerCase()}, \\d+ [a-z]+\\.`));
+    // The pen: the Speaker makes a subject in the house's namespace; the Prime Minister cannot.
+    const made = await say(w, 'subject make /compact/legislature/capital/agenda');
+    expect(made.text, made.text).toContain('Made /compact/legislature/capital/agenda');
+    const refused = await say(p, 'subject make /compact/legislature/capital/minutes');
+    expect(refused.text, refused.text).toContain('You do not hold the pen at /compact/legislature/capital/minutes.');
+    const house = await say(bystanders[5]!, 'chamber capital');
+    expect(house.text.toLowerCase(), house.text).toMatch(new RegExp(`the capital house — speaker: ${handles.w.toLowerCase()} \\(since \\d+ [a-z]+\\)`));
+    record.push('17 green: the PM\'s attest refused; K attested; W made a subject in the room\'s namespace and the PM was refused');
+  }, 180_000);
+
+  it('step 9 [instant · player] — the elected Speaker (W) certifies early, holds another with a reason, and releasing it lets it certify', async () => {
+    // A longer window here, so a hold can outlast it.
+    expectOk(await p.cmd('config legislature.certifyWindowSeconds 7200'));
+    const early = await fileAndSecond('Standing from attendance', 'Attendance is consumer standing.');
+    const heldBill = await fileAndSecond('Standing from repairs', 'A repair is labor standing.');
+    for (const n of [early.n, heldBill.n]) {
+      for (const s of [a, b, c]) expect((await say(s, `bill support ${n}`)).text).toContain(`You support bill ${n}.`);
+    }
+    await advanceWorldClock('40 minutes');
+    const notSpeaker = await say(a, `chamber certify ${early.n}`);
+    expect(notSpeaker.text, notSpeaker.text).toContain("Only the house's Speaker certifies its count early.");
+    const pm = await say(p, `chamber hold ${heldBill.n} "mine"`);
+    expect(pm.text, pm.text).toContain("Only the house's Speaker holds its count.");
+    const certified = await say(w, `chamber certify ${early.n}`);
+    expect(certified.text, certified.text).toContain(`You certify the Capital House's count on bill ${early.n}: carried.`);
+    const again = await say(w, `chamber certify ${early.n}`);
+    expect(again.text, again.text).toContain('Already certified.');
+    const one = await say(bystanders[8]!, `bill ${early.n}`);
+    expect(one.text, one.text).toMatch(/Capital House: carried — certified by its Speaker, \d+ [A-Z][a-z]+ \d\d:\d\d/);
+    const noReason = await say(w, `chamber hold ${heldBill.n}`);
+    expect(noReason.text, noReason.text).toContain('A hold needs a reason.');
+    const held = await say(w, `chamber hold ${heldBill.n} "a recusal is owed"`);
+    expect(held.text, held.text).toContain(
+      `You hold the Capital House's count on bill ${heldBill.n}: "a recusal is owed". It will not certify until you release it.`,
+    );
+    const docket = await say(bystanders[8]!, 'bill');
+    expect(docket.text, docket.text).toContain('Capital: held by its Speaker — "a recusal is owed"');
+    const house = await say(bystanders[8]!, 'chamber capital');
+    expect(house.text, house.text).toMatch(new RegExp(`Held: bill ${heldBill.n} — "a recusal is owed" \\(since \\d+ [A-Z][a-z]+\\)`));
+    // Held past its window, it does not certify itself.
+    await advanceWorldClock('3 hours');
+    expect((await say(bystanders[8]!, `bill ${heldBill.n}`)).text).toContain('Capital: held by its Speaker');
+    const released = await say(w, `chamber release ${heldBill.n}`);
+    expect(released.text, released.text).toContain(`You release the Capital House's count on bill ${heldBill.n}.`);
+    const notHeld = await say(w, `chamber release ${heldBill.n}`);
+    expect(notHeld.text, notHeld.text).toContain('Not held.');
+    // Released past its window's end: decided at the release — it still carries.
+    const after = await say(bystanders[8]!, `bill ${heldBill.n}`);
+    expect(after.text, after.text).toMatch(/Capital House: carried — certified \d+ [A-Z][a-z]+ \d\d:\d\d/);
+    record.push(`9 green: the Speaker certified bill ${early.n} early, held bill ${heldBill.n} with a reason, released it and it certified`);
+  }, 600_000);
+
 });

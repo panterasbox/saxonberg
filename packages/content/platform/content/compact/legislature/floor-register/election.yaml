@@ -1,0 +1,11 @@
+# The election register (floor S4, D30) — the legislature's book of its
+# Speakers' elections. A member stands, a house closes its nominations and
+# votes; the legislature keeps the record, on its own branch, where no
+# candidate can edit it. Each election is an `election` document at
+# /compact/legislature/elections/<house>/<n>, its events growing and never
+# altered.
+class: /platform/idea/registry/FloorRegister
+data:
+  registerPrefix: /compact/legislature/elections
+  registerOwner: /compact/legislature
+  registerKind: election

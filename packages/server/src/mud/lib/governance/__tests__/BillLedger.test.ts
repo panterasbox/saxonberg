@@ -246,3 +246,27 @@ describe('told once (G12)', () => {
     expect(ledger.told('lapsed')).toBe(false);
   });
 });
+
+describe('the roll read now never reaches back before the last reading (D74)', () => {
+  it('a crossing is stamped no earlier than the last reading', () => {
+    // Supported since the second; a standing granted after a reading at
+    // SECOND + DAY makes the count carry — read the roll now and the
+    // crossing would land at the second, before the grant.
+    const lastReading = SECOND + DAY;
+    const due = new BillLedger(bill([seconded])).due(SECOND + 2 * DAY, WINDOWS, counts(['capital']), lastReading);
+    expect(kinds(due.events)).toEqual(['crossed:capital']);
+    expect(due.events[0]!.atS).toBe(lastReading);
+    expect(due.nextS).toBe(lastReading + WINDOWS.certifyWindowS);
+  });
+
+  it('with no reading to floor it, the crossing keeps its true time', () => {
+    const due = new BillLedger(bill([seconded])).due(SECOND + 2 * DAY, WINDOWS, counts(['capital']));
+    expect(due.events[0]!.atS).toBe(SECOND);
+  });
+
+  it('a floor before the true crossing moves nothing', () => {
+    // Supported from SECOND + DAY: the true crossing is after the reading at SECOND.
+    const due = new BillLedger(bill([seconded])).due(SECOND + 2 * DAY, WINDOWS, counts(['capital'], SECOND + DAY), SECOND);
+    expect(due.events[0]!.atS).toBe(SECOND + DAY);
+  });
+});

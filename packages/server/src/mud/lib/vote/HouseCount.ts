@@ -66,6 +66,21 @@ export interface HouseRow {
   readonly sinceS: number;
 }
 
+/** One step of a count's certification chain ({@link HouseCount.walk}): a crossing, a void, or the certification (with the count at it). */
+export type CountStep =
+  | { readonly kind: 'crossed'; readonly atS: number }
+  | { readonly kind: 'voided'; readonly atS: number }
+  | { readonly kind: 'certified'; readonly atS: number; readonly count: HouseCount };
+
+/** A walk of the chain: its steps, and the next moment anything falls due. */
+export interface CountWalk {
+  readonly steps: readonly CountStep[];
+  readonly nextS: number | null;
+}
+
+/** A runaway guard: crossings and voids within one reading (each a whole second apart). */
+const MAX_WALK = 64;
+
 /** The answer that is support; the one that is oppose. */
 const SUPPORT = 1;
 const OPPOSE = 2;
@@ -165,6 +180,58 @@ export class HouseCount {
       if (found !== null) return found;
     }
     return null;
+  }
+
+  /**
+   * ⭐⭐ D15's chain, walked from where a record stands (N1): with the
+   * ballots as they stand, a crossing at the count's next crossing, decided
+   * at its window's end — certified if the count still carries then, else
+   * void and the count read again from the second after — up to `nowS`.
+   * `open` is a crossing already on the record and not yet decided (its
+   * deadline, which a release may have moved), or null; `fromS` is where a
+   * new crossing may start (the vote's opening, or the second after the
+   * last void).
+   *
+   * ⭐ D74: a crossing is never stamped earlier than `notBeforeS` — the
+   * last moment the record was read. The roll is read NOW, so a standing
+   * that changed since that reading would otherwise reach back before the
+   * change; with the ballots and standings unchanged, the next crossing
+   * after a reading that found none is after it anyway, so the floor moves
+   * nothing true.
+   *
+   * Steps in time order, and the next moment anything falls due (null for
+   * none). A held count is the caller's to stop before walking.
+   */
+  public walk(
+    fromS: number,
+    open: { crossedAtS: number; deadlineS: number } | null,
+    nowS: number,
+    windowS: number,
+    notBeforeS: number,
+  ): CountWalk {
+    const steps: CountStep[] = [];
+    let crossing = open;
+    let from = fromS;
+    for (let step = 0; step < MAX_WALK; step++) {
+      if (crossing !== null) {
+        if (crossing.deadlineS > nowS) return { steps, nextS: crossing.deadlineS };
+        const at = this.at(crossing.deadlineS);
+        if (at.carries()) {
+          steps.push({ kind: 'certified', atS: crossing.deadlineS, count: at });
+          return { steps, nextS: null };
+        }
+        steps.push({ kind: 'voided', atS: crossing.deadlineS });
+        from = crossing.deadlineS + 1;
+        crossing = null;
+        continue;
+      }
+      const t = this.at(Math.max(from, notBeforeS)).nextCrossingS();
+      if (t === null) return { steps, nextS: null };
+      if (t > nowS) return { steps, nextS: t };
+      steps.push({ kind: 'crossed', atS: t });
+      crossing = { crossedAtS: t, deadlineS: t + windowS };
+    }
+    throw new Error(`HouseCount.walk: the count crossed and voided ${MAX_WALK} times in one reading`);
   }
 
   /** The count at another moment — the same ballots and roll, the rule's clock moved to `atS`. */

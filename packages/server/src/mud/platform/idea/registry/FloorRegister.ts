@@ -1,6 +1,6 @@
 /**
  * FloorRegister — the legislature's books (floor S4): the register that
- * files the `bill` documents (and, from W6, the `election` documents) of the
+ * files the `bill` documents and the `election` documents of the
  * Compact's legislature.
  *
  * ⭐ **A member files; the legislature keeps the book** (the register's
@@ -44,14 +44,17 @@ export default class FloorRegister extends RegistrarMixin(Idea) {
 
   /**
    * File (or file again) the record numbered `n` in this book: written at
-   * `<prefix>/<n>` through the register transport. Its kind is the book's
-   * one kind; a write that alters an earlier entry of a growing list is
-   * refused by the store (the kind's `ledger`). The path written.
+   * `<prefix>/<n>` — or `<prefix>/<folder>/<n>` for a book kept by house
+   * (the elections: `/compact/legislature/elections/capital/1`) — through
+   * the register transport. Its kind is the book's one kind; a write that
+   * alters an earlier entry of a growing list is refused by the store (the
+   * kind's `ledger`). The path written.
    */
   @CallSecurity(FromFloor)
-  public async file(n: number, data: Record<string, unknown>): Promise<string> {
+  public async file(n: number, data: Record<string, unknown>, folder?: string): Promise<string> {
     if (!Number.isInteger(n) || n < 1) throw new Error(`FloorRegister.file: ${String(n)} is not a record number`);
-    const path = `${this.getRegisterPrefix()}/${n}`;
+    if (folder !== undefined && !/^[a-z]+$/.test(folder)) throw new Error(`FloorRegister.file: '${folder}' is not a folder of the book`);
+    const path = folder !== undefined ? `${this.getRegisterPrefix()}/${folder}/${n}` : `${this.getRegisterPrefix()}/${n}`;
     await DocumentApi.saveToRegister(this as unknown as Stuff & Registrar, path, data);
     return path;
   }

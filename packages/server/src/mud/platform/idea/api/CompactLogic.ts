@@ -361,6 +361,35 @@ async function assignOfficeImpl(
 }
 
 /**
+ * ⭐ Floor D27 — a house seats the Speaker it elected: the Compact-character
+ * check and the write (`seatImpl`), then the announcement with the
+ * elected-seating row — the one emitter of `Events.OfficeChanged`, as for
+ * every office change (E5). An appointed seat reaching here is a defect.
+ */
+async function seatElectedImpl(
+  officeKey: string,
+  playerId: string,
+  electedBy: string
+): Promise<OfficeAssignResult> {
+  const reg = lookupOfficeRegistry();
+  const office = await officeOf(officeKey);
+  if (!reg || !office) return noSuchOffice(officeKey);
+  if (office.getAppointedBy() !== null) {
+    throw new Error(`CompactApi.seatElected: ${officeKey} is appointed, not elected`);
+  }
+  const id = playerId.trim();
+  const result = await seatImpl(reg, id, officeKey);
+  if (result.ok && result.changed) {
+    await announce(office, id, "office-ticker-elected", {
+      body: electedBy,
+      name: await characterName(id),
+      office: office.getDisplayName(),
+    });
+  }
+  return result;
+}
+
+/**
  * ⭐ D6 — an office changed hands: word the ticker's line from its row and
  * put it on the world-wide bus (the owner: *"this is something that should
  * go out far and wide"*). The appointment act's alone — the harness's
@@ -370,7 +399,7 @@ async function assignOfficeImpl(
 async function announce(
   office: Office,
   holderPlayerId: string | null,
-  row: "office-ticker-appointed" | "office-ticker-vacant",
+  row: "office-ticker-appointed" | "office-ticker-vacant" | "office-ticker-elected",
   facts: Record<string, string>
 ): Promise<void> {
   const worded = await CommandApi.wordReason(row, facts);
@@ -738,6 +767,16 @@ export class CompactLogic extends ApiLogic {
     officeKey: string
   ): Promise<OfficeAssignResult> {
     return assignOfficeImpl(playerId, officeKey);
+  }
+
+  /** See {@link CompactApi.seatElected}. */
+  @CallSecurity(CompactApiCallers)
+  public async seatElected(
+    officeKey: string,
+    playerId: string,
+    electedBy: string
+  ): Promise<OfficeAssignResult> {
+    return seatElectedImpl(officeKey, playerId, electedBy);
   }
 
   /**

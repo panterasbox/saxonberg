@@ -1,0 +1,5 @@
+# `election withdraw` (§ The words).
+facts:
+  house: text
+says: "You no longer stand for Speaker of the {{ house }} House."
+topic: system

@@ -52,6 +52,11 @@ requires:
     # The Archivist's half of the archive key — the Archive's, so it
     # follows the Archivist's seat with no write (archive D17, D32).
     - { extent: /ops/archive/share-archivist, holder: { organization: /compact/archive } }
+    # The Capital House's namespace — its room and whatever its Speaker
+    # files there — held by the house's organization, whose authority is
+    # the Speaker's elected seat: the pen follows the seat (floor D25,
+    # constitution S.2). Vacant, nobody holds it.
+    - { extent: /compact/legislature/capital, holder: { organization: /compact/legislature/organization/capital-house } }
 
 # Eager at boot — the union of every applied pack's list is what
 # BootstrapManager runs. `sync-read`: something resolves it synchronously;

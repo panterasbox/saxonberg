@@ -1,7 +1,8 @@
 /**
  * FloorApi — the Compact's legislature (floor S1, D1): bills and their
- * lifecycle, the houses' counts — and, as the build lands, certification,
- * the Prime Minister's window and the elections of the houses' Speakers.
+ * lifecycle, the houses' counts and certification, the Prime Minister's
+ * window, and the elections of the houses' Speakers (an `election` document
+ * per vacancy, `/compact/legislature/elections/<house>/<n>`).
  *
  * ⭐ **One institution, one facade.** A bill is a `bill` document the
  * legislature's register keeps (`/compact/legislature/bills/<n>`); each
@@ -172,6 +173,57 @@ export interface BillView {
   discussion: string;
 }
 
+/** A candidate for Speaker, by name, with their statement. */
+export interface ElectionCandidateView {
+  name: string;
+  statement: string;
+}
+
+/**
+ * The closing count of a round of nominations (E1), as its line prints it:
+ * the shares of the house's weight behind closing and behind keeping them
+ * open, a quorum or not, and — once it carries — when it certifies itself.
+ */
+export interface ClosingFigures {
+  support: number;
+  keep: number;
+  quorumMet: boolean;
+  carries: boolean;
+  /** When a crossing certifies itself, in the floor's date words; null while it does not carry. */
+  certifies: string | null;
+}
+
+/** One round of a ranked count, published without names of voters or weights (G5): each candidate's share, and who was dropped. */
+export interface ElectionRoundView {
+  shares: Array<{ name: string; share: number }>;
+  out: string[];
+}
+
+/**
+ * A house's election of its Speaker, as `election` shows it: nominations
+ * open (who stands, the closing count) · the vote or its runoff open ·
+ * the seat filled by its election (the rounds, the rankings, the
+ * attestation) · or held with no election on the record (a seat filled by
+ * the test seam).
+ */
+export type ElectionView = { house: HouseWord } & (
+  | { kind: 'nominations'; candidates: ElectionCandidateView[]; closing: ClosingFigures | null; reopened: boolean }
+  | { kind: 'voting'; runoff: boolean; closed: string; until: string; candidates: ElectionCandidateView[] }
+  | {
+      kind: 'seated';
+      name: string;
+      /** When the winner was seated: the full time words, and the day alone. */
+      seated: string;
+      seatedDay: string;
+      attested: { by: string; at: string } | null;
+      rounds: ElectionRoundView[];
+      /** Every ballot's ranking, by candidate name — no voter, no weight. */
+      rankings: string[][];
+      candidates: ElectionCandidateView[];
+    }
+  | { kind: 'held'; name: string }
+);
+
 /**
  * ⭐ The told-once read (D33, the court's shape): a body asks for ITSELF —
  * its own identity path — at `Avatar.enter`.
@@ -282,6 +334,53 @@ export class FloorApi {
   /** The house's Speaker releases a held count; past its window, it is decided at once. */
   public static releaseCount(which: string): Promise<FloorAnswer> {
     return logic().releaseCount(which);
+  }
+
+  /** Every Speaker seat: held or vacant; for a vacant one, who stands, the closing count, or the vote. Public. */
+  public static elections(): Promise<ElectionView[]> {
+    return logic().elections();
+  }
+
+  /**
+   * One house's election in full by the house's word — candidates and
+   * statements, the closing count, the vote's window, the result with its
+   * anonymous rounds and rankings, the attestation. Public.
+   */
+  public static election(house: string): Promise<ElectionView | Refusal> {
+    return logic().election(house);
+  }
+
+  /** Stand for the house's Speaker, with a statement on the record — while nominations are open (an account's Compact character). */
+  public static stand(house: string, statement: string): Promise<FloorAnswer> {
+    return logic().stand(house, statement);
+  }
+
+  /** Stop standing for the house's Speaker, while nominations are open. */
+  public static withdraw(house: string): Promise<FloorAnswer> {
+    return logic().withdraw(house);
+  }
+
+  /**
+   * A position on closing the house's nominations (E1) — `close` supports,
+   * `keep` opposes, `drop` lets it go — counted as a bill's, in the house's
+   * own stock, and certifying itself.
+   */
+  public static closing(house: string, side: 'close' | 'keep' | 'drop'): Promise<FloorAnswer> {
+    return logic().closing(house, side);
+  }
+
+  /**
+   * A ranked ballot for the house's Speaker, by the candidates' names,
+   * first choice first — secret, and changeable until the vote's window
+   * closes. A ballot answer's facts carry the names in order (`names`).
+   */
+  public static ballot(house: string, names: readonly string[]): Promise<FloorAnswer> {
+    return logic().ballot(house, names);
+  }
+
+  /** The Clerk of the Courts attests the house's election, after its winner is seated (E3). */
+  public static attest(house: string): Promise<FloorAnswer> {
+    return logic().attest(house);
   }
 
   /**

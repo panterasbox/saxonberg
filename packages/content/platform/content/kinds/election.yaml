@@ -1,0 +1,23 @@
+# An election — a house of the legislature electing its Speaker (the floor
+# build, D30; requirements E1–E7). One document per vacancy, at
+# /compact/legislature/elections/<house>/<n>, filed by the election
+# register: nobody runs it, the legislature keeps the record.
+#
+# `events` is everything that happened — who stood and with what
+# statement, who withdrew, the closing count's vote and its crossings,
+# nominations closed, the vote (or a runoff) opened, the count, the seating,
+# the Clerk's attestation — and only grows (`ledger`). Its phase is derived
+# from them and the game clock, never stored. No event names a ballot, a
+# weight or a voter (G5): the rounds are the vote's.
+#
+# `wipedWithAccounts` marks it for the nightly reset, which takes it with
+# the accounts and seats it is about (G18).
+title: Election
+traits:
+  filed: register
+  ledger: { grows: [events] }
+fields:
+  house: { type: string, required: true }
+  n: { type: number, required: true }
+  events: { type: list, required: true }
+  wipedWithAccounts: { type: boolean }

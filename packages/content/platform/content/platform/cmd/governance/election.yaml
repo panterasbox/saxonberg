@@ -1,0 +1,115 @@
+verbs: [election]
+category: governance
+# ⭐ The houses' elections of their Speakers (the floor build, D30). Bare
+# `election` is every Speaker seat, `election <house>` one house's election
+# in full (the fallthrough's `house`); every act is `election <subcommand>`.
+# Innate to every citizen (`CitizenMixin`). Nobody runs an election: the
+# house closes its nominations by a count, votes, and the winner is
+# seated on their own; whether an act is allowed is the record's answer,
+# worded by its row.
+controller: /platform/idea/cmd/governance/election/ElectionListController
+fallthrough: true
+description: "The houses' elections of their Speakers: who stands, closing nominations, the vote, the result, the attestation"
+help: |
+  Each house of the legislature elects its own Speaker, and nobody runs
+  the election. While a Speaker's seat is vacant its nominations are open;
+  the house closes them by a count, as it counts a bill; then it votes for
+  seven days, a secret ranked ballot weighed by each member's standing in
+  that house, and the winner is seated. A tie runs off between the tied.
+  The Clerk of the Courts attests the election after the seating.
+
+  `election` — every Speaker seat: held or vacant; for a vacant one, who
+  stands, the closing count, or the vote.
+
+  `election <house>` — one house's election in full: the candidates and
+  their statements, the closing count, the vote's window, the result with
+  its anonymous ballots and rounds, the attestation.
+
+  `election stand <house> "<statement>"` · `election withdraw <house>` —
+  stand, or stop standing, while nominations are open.
+
+  `election close <house>` · `election keep <house>` · `election drop
+  <house>` — support closing nominations, oppose it (keep them open), or
+  drop your position. It is counted as a bill is, and your position grows
+  the longer you hold it.
+
+  `election vote <house> <name> [<name> …]` — your ranked ballot, first
+  choice first. You can change it until the vote closes.
+
+  `election attest <house>` — the Clerk of the Courts attests the
+  election, after its winner is seated.
+examples:
+  - cmd: election
+    note: Every Speaker seat
+  - cmd: election capital
+    note: The Capital House's election in full
+args:
+  - name: house
+    type: string
+    required: false
+subcommands:
+  stand:
+    controller: /platform/idea/cmd/governance/election/ElectionStandController
+    description: "Stand for the house's Speaker, with a statement on the record, while nominations are open"
+    examples:
+      - cmd: election stand capital "I'll publish every count the day it's certified."
+        note: Stand for Speaker of the Capital House
+    args:
+      - name: house
+        type: string
+        required: true
+      # Not required by the parser: standing with no statement is the
+      # record's refusal, worded by its row ("Standing needs a statement.").
+      # One word, or a quoted phrase.
+      - name: statement
+        type: string
+        required: false
+  withdraw:
+    controller: /platform/idea/cmd/governance/election/ElectionWithdrawController
+    description: "Stop standing for the house's Speaker, while nominations are open"
+    args:
+      - name: house
+        type: string
+        required: true
+  close:
+    controller: /platform/idea/cmd/governance/election/ElectionClosingController
+    description: "Support closing the house's nominations"
+    args:
+      - name: house
+        type: string
+        required: true
+  keep:
+    controller: /platform/idea/cmd/governance/election/ElectionClosingController
+    description: "Oppose closing the house's nominations — keep them open"
+    args:
+      - name: house
+        type: string
+        required: true
+  drop:
+    controller: /platform/idea/cmd/governance/election/ElectionClosingController
+    description: "Drop your position on closing the house's nominations"
+    args:
+      - name: house
+        type: string
+        required: true
+  vote:
+    controller: /platform/idea/cmd/governance/election/ElectionVoteController
+    description: "Your ranked ballot for the house's Speaker, first choice first; changeable until the vote closes"
+    examples:
+      - cmd: election vote capital Wren Ash
+        note: Wren first, then Ash
+    args:
+      - name: house
+        type: string
+        required: true
+      - name: names
+        type: string
+        greedy: true
+        required: true
+  attest:
+    controller: /platform/idea/cmd/governance/election/ElectionAttestController
+    description: "The Clerk of the Courts attests the house's election, after its winner is seated"
+    args:
+      - name: house
+        type: string
+        required: true

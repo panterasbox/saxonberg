@@ -1,0 +1,6 @@
+# `election attest` (the requirements' transcript).
+facts:
+  house: text
+  name: text
+says: "You attest the {{ house }} House's election of {{ name }}. On the record."
+topic: system

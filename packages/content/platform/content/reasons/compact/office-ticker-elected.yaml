@@ -1,0 +1,10 @@
+# The livestream ticker's line when a house seats the Speaker it elected
+# (floor D27, E5) — beside the appointed and vacant rows, on the same
+# world-wide bus, never stored. The requirements' words (§ The words,
+# Elsewhere): "The Capital House elected Wren as its Speaker."
+facts:
+  body: text
+  name: text
+  office: text
+says: "The {{ body }} elected {{ name }} as its Speaker."
+topic: system

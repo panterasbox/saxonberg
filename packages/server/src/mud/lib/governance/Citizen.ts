@@ -184,6 +184,9 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/governance/bill.yaml',
         // ⭐ The houses: anyone reads them; only a house's Speaker acts.
         'platform/cmd/governance/chamber.yaml',
+        // ⭐ The houses' elections: anyone reads them; a member stands,
+        // closes nominations and votes; the Clerk of the Courts attests.
+        'platform/cmd/governance/election.yaml',
         'platform/cmd/system/committee.yaml',
         'platform/cmd/system/mod.yaml',
         'platform/cmd/system/conduct.yaml',

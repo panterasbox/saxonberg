@@ -35,6 +35,13 @@ import {
   type HouseCertification,
   type SecondedEvent,
 } from '../../../lib/governance/BillLedger';
+import {
+  ElectionLedger,
+  type ElectionEvent,
+  type ElectionRecord,
+  type ElectionPhase,
+  type ElectionRefusal,
+} from '../../../lib/governance/ElectionLedger';
 import type { Stock } from '../../../lib/standing/InfluenceStanding';
 import type Avatar from '../../../lib/character/Avatar';
 import type FloorRegister from '../registry/FloorRegister';
@@ -43,6 +50,10 @@ import type {
   BillVersionLine,
   BillView,
   ChamberView,
+  ClosingFigures,
+  ElectionCandidateView,
+  ElectionRoundView,
+  ElectionView,
   FloorAnswer,
   FloorDocket,
   HouseCertificationView,
@@ -60,6 +71,18 @@ const BILL_REGISTER = '/compact/legislature/floor-register/bill';
 
 /** Where the bills are filed (the register's branch). */
 const BILLS = '/compact/legislature/bills';
+
+/** The election register's row: it files the `election` documents. */
+const ELECTION_REGISTER = '/compact/legislature/floor-register/election';
+
+/** Where the elections are filed, a folder per house (`…/elections/capital/1`). */
+const ELECTIONS = '/compact/legislature/elections';
+
+/** The kind an election is filed as. */
+const ELECTION_KIND = 'election';
+
+/** The Clerk of the Courts' seat — who attests an election (E3). */
+const CLERK_OF_THE_COURTS = 'clerk-of-the-courts';
 
 /** The floor's own subject; a bill's discussion sits under it, or under the law it amends. */
 const FLOOR_SUBJECT = '/compact/legislature/floor';
@@ -84,7 +107,10 @@ const DRAFTS = 'bills';
  * ⭐ The three houses (P25): the engine's own three stocks, each with its
  * word and its Speaker's seat — in the order every line prints them.
  */
-const HOUSES: ReadonlyArray<{ stock: Stock; word: HouseWord; seat: string }> = [
+/** A house: its stock, its word, its Speaker's seat. */
+type House = { stock: Stock; word: HouseWord; seat: string };
+
+const HOUSES: ReadonlyArray<House> = [
   { stock: 'capital', word: 'Capital', seat: 'speaker-capital-house' },
   { stock: 'producer', word: 'Labor', seat: 'speaker-labor-house' },
   { stock: 'consumer', word: 'Consumer', seat: 'speaker-consumer-house' },
@@ -116,7 +142,9 @@ interface Member {
 
 /**
  * The legislature: bills and their lifecycle, the houses' counts and
- * certification, the elections of the houses' Speakers (floor D1). Its
+ * certification, the elections of the houses' Speakers (floor D1, D30 —
+ * their rules a pure {@link ElectionLedger}, as a bill's are a
+ * {@link BillLedger}). Its
  * votes are the vote substrate's (`VoteApi.askOwned` and the statics gated
  * to this class), and its records are `bill` and `election` documents filed
  * by the legislature's register.
@@ -138,6 +166,14 @@ interface Member {
 export class FloorLogic extends ApiLogic {
   /** The one write turn (D11's chain; one for the whole floor — its writes are few). */
   private turn: Promise<unknown> = Promise.resolve();
+
+  /**
+   * ⭐ D74: the game second of this process's last reconcile — no crossing
+   * is stamped before it (`HouseCount.walk`). Kept in the process only:
+   * after a restart a record's own newest event is the floor (every event
+   * was appended at a reading), which is never later than the truth.
+   */
+  private lastReadingS: number | null = null;
 
   /* ─────────────────────────── reads ─────────────────────────── */
 
@@ -614,6 +650,427 @@ export class FloorLogic extends ApiLogic {
     });
   }
 
+  /* ─────────────────────────── elections (D30) ─────────────────────────── */
+
+  /** See {@link FloorApi.elections}: every Speaker seat, in the houses' order. */
+  @CallSecurity(FloorApiCallers)
+  public async elections(): Promise<ElectionView[]> {
+    await this.reconcile();
+    const out: ElectionView[] = [];
+    for (const h of HOUSES) out.push(await this.electionOf(h));
+    return out;
+  }
+
+  /** See {@link FloorApi.election}. */
+  @CallSecurity(FloorApiCallers)
+  public async election(word: string): Promise<ElectionView | Refusal> {
+    const house = this.houseNamed(word);
+    if (house === null) return new Refusal('floor-no-such-house', { word: String(word ?? '').trim() });
+    await this.reconcile();
+    return this.electionOf(house);
+  }
+
+  /** See {@link FloorApi.stand}. */
+  @CallSecurity(FloorApiCallers)
+  public async stand(word: string, statement: string): Promise<FloorAnswer> {
+    const member = this.member();
+    const house = this.houseNamed(word);
+    if (house === null) return this.no('floor-no-such-house', { word: String(word ?? '').trim() });
+    if (!member.compact) return this.no('floor-not-compact', {});
+    await this.reconcile();
+    const said = String(statement ?? '').trim();
+    return this.inTurn(async () => {
+      if (await this.seatHeld(house)) return this.no('floor-election-seat-held', {});
+      const record = await this.openOrNewElection(house);
+      const refused = new ElectionLedger(record).standRefusal(member.subject, said);
+      if (refused !== null) return this.refusedBy(refused);
+      await this.appendElection(record, [{ kind: 'stood', subject: member.subject, statement: said, atS: this.nowS() }]);
+      return this.yes('floor-election-stood', { house: house.word });
+    });
+  }
+
+  /** See {@link FloorApi.withdraw}. */
+  @CallSecurity(FloorApiCallers)
+  public async withdraw(word: string): Promise<FloorAnswer> {
+    const member = this.member();
+    const house = this.houseNamed(word);
+    if (house === null) return this.no('floor-no-such-house', { word: String(word ?? '').trim() });
+    await this.reconcile();
+    return this.inTurn(async () => {
+      const record = (await this.seatHeld(house)) ? null : await this.openElection(house);
+      if (record === null) return this.no('floor-election-not-standing', {});
+      const refused = new ElectionLedger(record).withdrawRefusal(member.subject);
+      if (refused !== null) return this.refusedBy(refused);
+      await this.appendElection(record, [{ kind: 'withdrew', subject: member.subject, atS: this.nowS() }]);
+      return this.yes('floor-election-withdrew', { house: house.word });
+    });
+  }
+
+  /** See {@link FloorApi.closing}. */
+  @CallSecurity(FloorApiCallers)
+  public async closing(word: string, side: 'close' | 'keep' | 'drop'): Promise<FloorAnswer> {
+    if (side !== 'close' && side !== 'keep' && side !== 'drop') throw new Error(`FloorApi.closing: '${String(side)}' is not a side`);
+    const member = this.member();
+    const house = this.houseNamed(word);
+    if (house === null) return this.no('floor-no-such-house', { word: String(word ?? '').trim() });
+    if (!member.compact) return this.no('floor-not-compact', {});
+    await this.reconcile();
+    const answer = await this.inTurn(async (): Promise<FloorAnswer> => {
+      if (await this.seatHeld(house)) return this.no('floor-election-seat-held', {});
+      const record = side === 'drop' ? await this.openElection(house) : await this.openOrNewElection(house);
+      if (record === null) return this.no('floor-election-no-closing-position', {});
+      const ledger = new ElectionLedger(record);
+      const refused = ledger.closingRefusal();
+      if (refused !== null) return this.refusedBy(refused);
+      let vote = ledger.closingVote();
+      if (side === 'drop') {
+        if (vote === null || !(await VoteApi.drop(vote))) return this.no('floor-election-no-closing-position', {});
+        return this.yes('floor-election-closing-dropped', { house: house.word });
+      }
+      const choice = side === 'close' ? 1 : 2;
+      if (vote === null) {
+        // ⭐ E1: the closing count is a bill's — public, by standing, the
+        // Compact characters' — opened by the first position of this round.
+        vote = await VoteApi.askOwned({
+          question: `Close nominations for Speaker of the ${house.word} House`,
+          answers: ['close', 'keep'],
+          about: `floor:election:${house.stock}:${record.n}:closing:${record.events.filter((e) => e.kind === 'closing-opened').length + 1}`,
+          secrecy: 'public',
+          counting: 'standing',
+          electorate: 'compact',
+          wipedWithAccounts: true,
+        });
+        await this.appendElection(record, [{ kind: 'closing-opened', vote, atS: this.nowS() }]);
+      }
+      const held = (await VoteApi.positionsOf(vote)).find((p) => p.subject === member.subject);
+      if (held?.answer === choice) {
+        return this.no(side === 'close' ? 'floor-election-already-close' : 'floor-election-already-keep', {});
+      }
+      const castRefused = await VoteApi.cast(vote, choice);
+      if (castRefused !== null) return this.no(castRefused.reason, castRefused.facts);
+      return this.yes(side === 'close' ? 'floor-election-close' : 'floor-election-keep', { house: house.word });
+    });
+    this.arm(await this.nextDeadline());
+    return answer;
+  }
+
+  /** See {@link FloorApi.ballot}. */
+  @CallSecurity(FloorApiCallers)
+  public async ballot(word: string, names: readonly string[]): Promise<FloorAnswer> {
+    const member = this.member();
+    const house = this.houseNamed(word);
+    if (house === null) return this.no('floor-no-such-house', { word: String(word ?? '').trim() });
+    if (!member.compact) return this.no('floor-not-compact', {});
+    await this.reconcile();
+    return this.inTurn(async () => {
+      const record = (await this.seatHeld(house)) ? null : await this.openElection(house);
+      if (record === null) {
+        return (await this.seatHeld(house)) ? this.no('floor-vote-not-open', {}) : this.no('floor-election-vote-nominations-open', {});
+      }
+      const ledger = new ElectionLedger(record);
+      const refused = ledger.ballotRefusal();
+      if (refused !== null) return this.refusedBy(refused);
+      const phase = ledger.phase(this.windows().certifyWindowS);
+      if (phase.kind !== 'voting') return this.no('floor-vote-not-open', {});
+      const opening = ledger.opening(phase.vote);
+      if (opening === null) throw new Error(`FloorLogic: election ${house.stock}/${record.n} names vote ${phase.vote}, which it never opened`);
+      // ⭐ Each name, through the one naming rule, among those standing in
+      // this vote; a stranger or a repeat is refused before anything is cast (D44).
+      const among = await Promise.all(
+        opening.candidates.map(async (subject, i) => {
+          const name = await this.nameOf(subject);
+          return { value: { answer: i + 1, name }, keywords: [name.toLowerCase()], title: name };
+        }),
+      );
+      const ranking: number[] = [];
+      const ranked: string[] = [];
+      for (const typed of names.map((n) => String(n ?? '').trim()).filter((n) => n !== '')) {
+        const found = GrammarApi.nameAmong(typed, among);
+        if (found.kind !== 'one') return this.no('floor-election-not-candidate', { name: typed });
+        if (ranking.includes(found.one.answer)) return this.no('floor-election-ranked-twice', { name: found.one.name });
+        ranking.push(found.one.answer);
+        ranked.push(found.one.name);
+      }
+      if (ranking.length === 0) throw new Error('FloorApi.ballot: a ballot ranks at least one name (the view requires one)');
+      const castRefused = await VoteApi.cast(phase.vote, ranking);
+      if (castRefused !== null) return this.no(castRefused.reason, castRefused.facts);
+      return this.yes('floor-election-ballot', { names: ranked, until: this.dateWords(phase.closesAtS, true) });
+    });
+  }
+
+  /** See {@link FloorApi.attest}. */
+  @CallSecurity(FloorApiCallers)
+  public async attest(word: string): Promise<FloorAnswer> {
+    const member = this.member();
+    const house = this.houseNamed(word);
+    if (house === null) return this.no('floor-no-such-house', { word: String(word ?? '').trim() });
+    await this.reconcile();
+    return this.inTurn(async () => {
+      // ⭐ E3: the SEATED Clerk — never `holdsOffice`, whose vacancy walk
+      // would pass the duty to the office that appoints the Clerk.
+      const clerk = await CompactApi.officeHolderOf(CLERK_OF_THE_COURTS);
+      const clerkId = clerk.kind === 'seated' ? clerk.holderPlayerId : null;
+      const actorId = member.body.getPlayerId() ?? '';
+      const record = await this.decidedElection(house);
+      const ledger = new ElectionLedger(record ?? { house: house.stock, n: 0, events: [], wipedWithAccounts: true });
+      const refused = ledger.attestRefusal(actorId, clerkId);
+      if (refused !== null) return this.refusedBy(refused);
+      if (record === null) return this.no('floor-election-attest-nothing', {});
+      const phase = ledger.phase(0);
+      if (phase.kind !== 'seated') return this.no('floor-election-attest-nothing', {});
+      await this.appendElection(record, [{ kind: 'attested', by: member.subject, atS: this.nowS() }]);
+      return this.yes('floor-election-attested', { house: house.word, name: await this.nameOf(phase.subject) });
+    });
+  }
+
+  /**
+   * ⭐⭐ One house's election reconciled (D11, D30): what the clock has made
+   * due appended — the closing count's crossings and its certification —
+   * and what each step asks done: the vote opened at the moment
+   * nominations closed, counted at its close (G5: weighed then), the
+   * winner seated, a tie run off, an empty vote reopening nominations. A
+   * step whose time has also passed is taken in the same reading. The next
+   * moment anything falls due. Runs in the write turn.
+   */
+  private async reconcileElection(house: House, now: number): Promise<number | null> {
+    if (await this.seatHeld(house)) return null;
+    for (let step = 0; step < 16; step++) {
+      const record = await this.openElection(house);
+      if (record === null) return null;
+      const ledger = new ElectionLedger(record);
+      const windows = this.windows();
+      const due = ledger.due(now, windows.certifyWindowS, await this.closingCountOf(house, ledger), this.notBefore(record.events));
+      if (due.events.length > 0) {
+        await this.appendElection(record, due.events);
+        const closing = ledger.closingVote();
+        if (closing !== null && due.events.some((e) => e.kind === 'closed')) await VoteApi.closeOwned(closing);
+      }
+      const action = due.action;
+      if (action === null) return due.nextS;
+      const current = await this.electionNumbered(house, record.n);
+      if (action.kind === 'open-vote') {
+        if (action.candidates.length === 0) {
+          await this.appendElection(current, [{ kind: 'reopened', atS: action.atS, why: 'nobody-standing' }]);
+          continue;
+        }
+        await this.openVote(house, current, 'vote-opened', action.candidates, action.atS);
+        continue;
+      }
+      await this.countVote(house, current, action.vote, action.atS);
+    }
+    throw new Error(`FloorLogic: the ${house.word} House's election took 16 steps in one reading`);
+  }
+
+  /** Open the vote (or a runoff) among `candidates` at `atS`, for the house's vote window (E2). */
+  private async openVote(
+    house: House,
+    record: ElectionRecord,
+    kind: 'vote-opened' | 'runoff-opened',
+    candidates: readonly string[],
+    atS: number,
+  ): Promise<void> {
+    const closesAtS = atS + this.numberSetting(AppSettingKeys.legislatureSpeakerVoteSeconds);
+    const k = record.events.filter((e) => e.kind === 'vote-opened' || e.kind === 'runoff-opened').length + 1;
+    const vote = await VoteApi.askOwned({
+      question: `Speaker of the ${house.word} House`,
+      answers: [...candidates],
+      about: `floor:election:${house.stock}:${record.n}:vote:${k}`,
+      secrecy: 'secret-changeable',
+      method: 'ranked',
+      counting: 'standing',
+      weighs: house.stock,
+      electorate: 'compact',
+      closesAtS,
+      wipedWithAccounts: true,
+    });
+    await this.appendElection(record, [{ kind, vote, atS, closesAtS, candidates: [...candidates] }]);
+  }
+
+  /**
+   * Count a vote whose window has ended (G5 — `VoteApi` weighs it at its
+   * close and keeps only its rounds): the winner seated, a tie run off
+   * among the tied, nobody voting reopens nominations.
+   */
+  private async countVote(house: House, record: ElectionRecord, vote: number, atS: number): Promise<void> {
+    const result = await VoteApi.rankedResult(vote);
+    if (result === null) throw new Error(`FloorLogic: vote ${vote} is still open past its close`);
+    const opening = new ElectionLedger(record).opening(vote);
+    if (opening === null) throw new Error(`FloorLogic: election ${house.stock}/${record.n} never opened vote ${vote}`);
+    const subjectOf = (answer: number): string => {
+      const subject = opening.candidates[answer - 1];
+      if (subject === undefined) throw new Error(`FloorLogic: vote ${vote} has no answer ${answer}`);
+      return subject;
+    };
+    const winner = result.winner !== null ? subjectOf(result.winner) : null;
+    const tied = result.tied.map(subjectOf);
+    const counted: ElectionEvent = { kind: 'counted', vote, atS, winner, tied };
+    if (winner !== null) {
+      const playerId = winner.split('/').filter(Boolean).pop() ?? '';
+      const seated = await CompactApi.seatElected(house.seat, playerId, `${house.word} House`);
+      // A winner who is no longer their account's Compact character cannot
+      // be seated (as no seating can): nominations open again.
+      const next: ElectionEvent = seated.ok
+        ? { kind: 'seated', subject: winner, atS, vote }
+        : { kind: 'reopened', atS, why: 'winner-ineligible' };
+      await this.appendElection(record, [counted, next]);
+      return;
+    }
+    if (tied.length > 0) {
+      await this.appendElection(record, [counted]);
+      await this.openVote(house, await this.electionNumbered(house, record.n), 'runoff-opened', tied, atS);
+      return;
+    }
+    await this.appendElection(record, [
+      counted,
+      { kind: 'reopened', atS, why: opening.kind === 'runoff-opened' ? 'empty-runoff' : 'empty-vote' },
+    ]);
+  }
+
+  /** One house's election as `election` shows it. */
+  private async electionOf(house: House): Promise<ElectionView> {
+    const holder = await CompactApi.officeHolderOf(house.seat);
+    const windows = this.windows();
+    if (holder.kind === 'seated') {
+      const decided = await this.decidedElection(house);
+      const phase = decided !== null ? new ElectionLedger(decided).phase(windows.certifyWindowS) : null;
+      const name = (await PlayerApi.storedNameOf(holder.holderPlayerId)) ?? 'somebody no longer on the rolls';
+      if (phase === null || phase.kind !== 'seated' || !phase.subject.endsWith(`/${holder.holderPlayerId}`)) {
+        return { house: house.word, kind: 'held', name };
+      }
+      const result = await VoteApi.rankedResult(phase.vote);
+      const opening = new ElectionLedger(decided!).opening(phase.vote);
+      const names = await Promise.all((opening?.candidates ?? []).map((s) => this.nameOf(s)));
+      const nameOfAnswer = (a: number): string => names[a - 1] ?? 'somebody';
+      const rounds: ElectionRoundView[] = [];
+      const dropped = new Set<number>();
+      for (const r of result?.rounds ?? []) {
+        const standing = r.totals.map((_t, i) => i + 1).filter((a) => !dropped.has(a));
+        const behind = standing.reduce((sum, a) => sum + (r.totals[a - 1] ?? 0), 0);
+        rounds.push({
+          shares: standing.map((a) => ({
+            name: nameOfAnswer(a),
+            share: behind > 0 ? Math.round(((r.totals[a - 1] ?? 0) / behind) * 100) : 0,
+          })),
+          out: r.dropped.map(nameOfAnswer),
+        });
+        for (const a of r.dropped) dropped.add(a);
+      }
+      return {
+        house: house.word,
+        kind: 'seated',
+        name,
+        seated: this.dateWords(phase.atS, true),
+        seatedDay: this.dateWords(phase.atS, false),
+        attested:
+          phase.attested !== null ? { by: await this.nameOf(phase.attested.by), at: this.dateWords(phase.attested.atS, false) } : null,
+        rounds,
+        rankings: (result?.rankings ?? []).map((ranking) => ranking.map(nameOfAnswer)),
+        candidates: await this.candidateViews(phase.candidates),
+      };
+    }
+    const record = await this.openElection(house);
+    if (record === null) return { house: house.word, kind: 'nominations', candidates: [], closing: null, reopened: false };
+    const ledger = new ElectionLedger(record);
+    const phase: ElectionPhase = ledger.phase(windows.certifyWindowS);
+    if (phase.kind === 'voting') {
+      return {
+        house: house.word,
+        kind: 'voting',
+        runoff: phase.runoff,
+        closed: this.dateWords(phase.closedAtS, false),
+        until: this.dateWords(phase.closesAtS, true),
+        candidates: await this.candidateViews(phase.candidates),
+      };
+    }
+    if (phase.kind !== 'nominations') throw new Error(`FloorLogic: the ${house.word} House's open election reads seated`);
+    let closing: ClosingFigures | null = null;
+    if (phase.closing !== null) {
+      const count = await VoteApi.houseCount(phase.closing.vote, house.stock, this.rule());
+      const share = (w: number): number => (count.total > 0 ? Math.round((w / count.total) * 100) : 0);
+      closing = {
+        support: share(count.support),
+        keep: share(count.oppose),
+        quorumMet: count.quorumMet(),
+        carries: phase.closing.crossing !== null,
+        certifies: phase.closing.crossing !== null ? this.dateWords(phase.closing.crossing.deadlineS, true) : null,
+      };
+    }
+    return {
+      house: house.word,
+      kind: 'nominations',
+      candidates: await this.candidateViews(phase.candidates),
+      closing,
+      reopened: phase.reopened?.why === 'empty-runoff',
+    };
+  }
+
+  private async candidateViews(candidates: ReadonlyArray<{ subject: string; statement: string }>): Promise<ElectionCandidateView[]> {
+    return Promise.all(candidates.map(async (c) => ({ name: await this.nameOf(c.subject), statement: c.statement })));
+  }
+
+  /** The house's closing count this round of nominations, its ballots as they stand — or null. */
+  private async closingCountOf(house: House, ledger: ElectionLedger): Promise<HouseCount | null> {
+    const vote = ledger.closingVote();
+    return vote !== null ? VoteApi.houseCount(vote, house.stock, this.rule()) : null;
+  }
+
+  /** Is the house's Speaker seat filled — by its election or any other way? */
+  private async seatHeld(house: House): Promise<boolean> {
+    return (await CompactApi.officeHolderOf(house.seat)).kind === 'seated';
+  }
+
+  /** Every election of the house on the record, lowest number first. */
+  private async electionsFiled(house: House): Promise<ElectionRecord[]> {
+    const folder = `${ELECTIONS}/${house.stock}`;
+    return (await DocumentApi.list(folder))
+      .filter((d) => d.getKind() === ELECTION_KIND && d.getPath().startsWith(`${folder}/`))
+      .map((d) => d.getData() as unknown as ElectionRecord)
+      .sort((a, b) => a.n - b.n);
+  }
+
+  /** The house's election under way (D30): the latest with no seating — null for none. */
+  private async openElection(house: House): Promise<ElectionRecord | null> {
+    const latest = (await this.electionsFiled(house)).at(-1);
+    return latest !== undefined && !latest.events.some((e) => e.kind === 'seated') ? latest : null;
+  }
+
+  /** The house's latest election that seated a Speaker — null for none. */
+  private async decidedElection(house: House): Promise<ElectionRecord | null> {
+    return (await this.electionsFiled(house)).filter((r) => r.events.some((e) => e.kind === 'seated')).at(-1) ?? null;
+  }
+
+  /** The election under way, or a new one filed for the vacancy (made on the first act that needs one: D30). */
+  private async openOrNewElection(house: House): Promise<ElectionRecord> {
+    const open = await this.openElection(house);
+    if (open !== null) return open;
+    const n = (await this.electionsFiled(house)).reduce((top, r) => Math.max(top, r.n), 0) + 1;
+    const record: ElectionRecord = { house: house.stock, n, events: [], wipedWithAccounts: true };
+    await this.fileElection(record);
+    return record;
+  }
+
+  private async electionNumbered(house: House, n: number): Promise<ElectionRecord> {
+    const doc = await DocumentApi.read(`${ELECTIONS}/${house.stock}/${n}`);
+    if (doc === null || doc.getKind() !== ELECTION_KIND) throw new Error(`FloorLogic: election ${house.stock}/${n} vanished inside its own write turn`);
+    return doc.getData() as unknown as ElectionRecord;
+  }
+
+  /** File `events` on an election (re-read first, inside the turn), and arm the wake. */
+  private async appendElection(record: ElectionRecord, events: ElectionEvent[]): Promise<void> {
+    const current = await this.electionNumbered(this.houseOf(record.house), record.n);
+    await this.fileElection({ ...current, events: [...current.events, ...events] });
+  }
+
+  private async fileElection(record: ElectionRecord): Promise<void> {
+    const register = await StuffApi.singleton<FloorRegister>(ELECTION_REGISTER);
+    await register.file(record.n, record as unknown as Record<string, unknown>, record.house);
+  }
+
+  /** A refusal the election's record gave, as the act's answer. */
+  private refusedBy(reason: ElectionRefusal): FloorAnswer & { ok: false } {
+    return this.no(reason, {});
+  }
+
   /* ─────────────────────────── told once (D33) ─────────────────────────── */
 
   /**
@@ -654,10 +1111,13 @@ export class FloorLogic extends ApiLogic {
       const now = this.nowS();
       const windows = this.windows();
       let next: number | null = null;
-      for (const bill of await this.allBills()) {
-        const t = await this.reconcileBill(bill, now, windows);
+      const soonest = (t: number | null): void => {
         if (t !== null && (next === null || t < next)) next = t;
-      }
+      };
+      for (const bill of await this.allBills()) soonest(await this.reconcileBill(bill, now, windows));
+      for (const house of HOUSES) soonest(await this.reconcileElection(house, now));
+      // D74: the floor's last reading — no crossing is stamped before it.
+      this.lastReadingS = now;
       this.arm(next);
     });
   }
@@ -668,7 +1128,7 @@ export class FloorLogic extends ApiLogic {
     const state = ledger.stateAt(now, windows);
     if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) return null;
     const counts = state.onFloor !== null ? await this.countsOf(state.onFloor.second.vote) : null;
-    const due = ledger.due(now, windows, counts);
+    const due = ledger.due(now, windows, counts, this.notBefore(bill.events));
     if (due.events.length > 0) await this.append(bill, due.events);
     return due.nextS;
   }
@@ -678,15 +1138,34 @@ export class FloorLogic extends ApiLogic {
     const now = this.nowS();
     const windows = this.windows();
     let next: number | null = null;
+    const soonest = (t: number | null): void => {
+      if (t !== null && (next === null || t < next)) next = t;
+    };
     for (const bill of await this.allBills()) {
       const ledger = new BillLedger(bill);
       const state = ledger.stateAt(now, windows);
       if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) continue;
       const counts = state.onFloor !== null ? await this.countsOf(state.onFloor.second.vote) : null;
-      const t = ledger.due(now, windows, counts).nextS;
-      if (t !== null && (next === null || t < next)) next = t;
+      soonest(ledger.due(now, windows, counts, this.notBefore(bill.events)).nextS);
+    }
+    for (const house of HOUSES) {
+      const record = await this.openElection(house);
+      if (record === null) continue;
+      const ledger = new ElectionLedger(record);
+      const due = ledger.due(now, windows.certifyWindowS, await this.closingCountOf(house, ledger), this.notBefore(record.events));
+      soonest(due.action !== null ? now : due.nextS);
     }
     return next;
+  }
+
+  /**
+   * ⭐ D74: the earliest moment a crossing may be stamped on a record — the
+   * floor's last reading in this process, or, after a restart, the
+   * record's newest event (each was appended at a reading).
+   */
+  private notBefore(events: ReadonlyArray<{ atS: number }>): number {
+    const newest = events.reduce((top, e) => Math.max(top, e.atS), Number.NEGATIVE_INFINITY);
+    return Math.max(this.lastReadingS ?? Number.NEGATIVE_INFINITY, newest);
   }
 
   /** Arm the floor's one wake (replacing the last) — game time (D12); it reconciles. */
@@ -985,16 +1464,22 @@ export class FloorLogic extends ApiLogic {
   }
 
   /** One house as `chamber` shows it: its Speaker, roll, quorum, room, and the counts waiting or held. */
-  private async chamberOf(house: { stock: Stock; word: HouseWord; seat: string }, bills: BillRecord[]): Promise<ChamberView> {
+  private async chamberOf(house: House, bills: BillRecord[]): Promise<ChamberView> {
     const now = this.nowS();
     const windows = this.windows();
     const holder = await CompactApi.officeHolderOf(house.seat);
-    // ⚠ A seat's "since" is its election's record (W6); a seat filled
-    // another way has none to show.
-    const speaker =
-      holder.kind === 'seated'
-        ? { name: (await PlayerApi.storedNameOf(holder.holderPlayerId)) ?? 'somebody no longer on the rolls', since: null }
-        : null;
+    // ⭐ A seat's "since" is its election's record (D75): the seating of
+    // the holder there; a seat filled another way has none to show.
+    let speaker: ChamberView['speaker'] = null;
+    if (holder.kind === 'seated') {
+      const seated = (await this.decidedElection(house))?.events
+        .filter((e): e is Extract<ElectionEvent, { kind: 'seated' }> => e.kind === 'seated')
+        .at(-1);
+      speaker = {
+        name: (await PlayerApi.storedNameOf(holder.holderPlayerId)) ?? 'somebody no longer on the rolls',
+        since: seated !== undefined && seated.subject.endsWith(`/${holder.holderPlayerId}`) ? this.dateWords(seated.atS, false) : null,
+      };
+    }
     const roll = await InfluenceApi.rollOf(house.stock);
     const total = roll.reduce((sum, m) => sum + m.scalar, 0);
     const roomPath = `${ROOMS}/${house.word.toLowerCase()}`;
@@ -1023,13 +1508,13 @@ export class FloorLogic extends ApiLogic {
   }
 
   /** The house the actor is Speaker of — the first, in the houses' order — or null. */
-  private async speakersHouse(member: Member): Promise<{ stock: Stock; word: HouseWord; seat: string } | null> {
+  private async speakersHouse(member: Member): Promise<House | null> {
     for (const h of HOUSES) if (await CompactApi.holdsOffice(member.body, h.seat)) return h;
     return null;
   }
 
   /** A house by the word typed (`capital`, `labor`, `consumer`), or null. */
-  private houseNamed(word: string): { stock: Stock; word: HouseWord; seat: string } | null {
+  private houseNamed(word: string): House | null {
     const answer = GrammarApi.nameAmong(
       String(word ?? '').trim(),
       HOUSES.map((h) => ({ value: h, keywords: [h.word.toLowerCase()], title: h.word.toLowerCase() })),
@@ -1037,7 +1522,7 @@ export class FloorLogic extends ApiLogic {
     return answer.kind === 'one' ? answer.one : null;
   }
 
-  private houseOf(stock: Stock): { stock: Stock; word: HouseWord; seat: string } {
+  private houseOf(stock: Stock): House {
     const h = HOUSES.find((x) => x.stock === stock);
     if (h === undefined) throw new Error(`FloorLogic: '${stock}' is not a house`);
     return h;

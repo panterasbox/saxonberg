@@ -1,0 +1,6 @@
+# `election <house>` — a candidate and their statement (the requirements' transcript).
+facts:
+  name: text
+  statement: text
+says: "  {{ name }}: \"{{ statement }}\""
+topic: system

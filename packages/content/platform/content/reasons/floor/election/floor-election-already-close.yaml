@@ -1,0 +1,3 @@
+# `election close` when you already support closing (§ The words).
+says: "You already support closing nominations."
+topic: shell.error

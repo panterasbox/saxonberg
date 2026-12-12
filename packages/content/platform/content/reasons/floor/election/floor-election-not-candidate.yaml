@@ -1,0 +1,5 @@
+# `election vote` naming somebody not standing (§ The words).
+facts:
+  name: text
+says: "{{ name }} is not standing."
+topic: shell.error

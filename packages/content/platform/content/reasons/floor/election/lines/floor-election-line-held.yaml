@@ -1,0 +1,8 @@
+# `election` — a held seat: who, seated when, attested or not (§ The words); a seat filled with no election on the record shows only who.
+facts:
+  house: text
+  name: text
+  seated: text?
+  attested: text?
+says: "  {{ house }} House — {{ name }}{% if seated %}, seated {{ seated }}. {% if attested %}Attested.{% else %}Unattested.{% endif %}{% else %}.{% endif %}"
+topic: system

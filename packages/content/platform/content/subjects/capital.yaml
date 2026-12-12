@@ -1,0 +1,5 @@
+path: /compact/legislature/capital
+name: The Capital House
+description: The Capital House's room — its members talk here, under its Speaker's pen.
+board: true
+channel: true

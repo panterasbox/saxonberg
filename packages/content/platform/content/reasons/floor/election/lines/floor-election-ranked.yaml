@@ -1,0 +1,6 @@
+# A ranked name: its place and the candidate (`1. Wren`), as `election vote`'s reply reads it (the requirements' transcript).
+facts:
+  place: number
+  name: text
+says: "{{ place }}. {{ name }}"
+topic: system

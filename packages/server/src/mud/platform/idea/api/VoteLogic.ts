@@ -308,8 +308,10 @@ export class VoteLogic extends ApiLogic {
     if (about === '') throw new Error('VoteApi.askOwned: a vote its owner asks names what it is about');
     const answers = [...spec.answers];
     const ranked = spec.method === 'ranked';
-    if (answers.length < VOTE_MIN_ANSWERS || (!ranked && answers.length > VOTE_MAX_ANSWERS)) {
-      throw new Error(`VoteApi.askOwned: a vote takes ${VOTE_MIN_ANSWERS}–${VOTE_MAX_ANSWERS} answers (a ranked one, any number from ${VOTE_MIN_ANSWERS}), not ${answers.length}`);
+    // ⭐ A ranked vote is an election among whoever stands: one candidate
+    // is still a vote (it needs a ballot to win — floor W6); none is not.
+    if (ranked ? answers.length < 1 : answers.length < VOTE_MIN_ANSWERS || answers.length > VOTE_MAX_ANSWERS) {
+      throw new Error(`VoteApi.askOwned: a vote takes ${VOTE_MIN_ANSWERS}–${VOTE_MAX_ANSWERS} answers (a ranked one, any number from 1), not ${answers.length}`);
     }
     const probe = new Vote();
     probe.secrecy = spec.secrecy;

@@ -1,0 +1,8 @@
+# `election <house>` — the closing count (§ The words); the quorum, and when a crossing certifies itself.
+facts:
+  support: number
+  keep: number
+  quorum: text?
+  certifies: text?
+says: "  Closing nominations: support {{ support }}% · keep {{ keep }}% · {% if quorum %}quorum met{% else %}no quorum{% endif %}{% if certifies %} · certifies itself {{ certifies }}{% endif %}"
+topic: system

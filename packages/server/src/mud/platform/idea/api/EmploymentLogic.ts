@@ -468,14 +468,23 @@ function jobsInWords(jobs: readonly { noun: string; organizationLabel: string }[
  * ⚠ The override rides *on top of* an authority and is never one in its
  * own right — which is why there is no `author` `PrincipalRef` kind. For
  * an `entity` authority this is byte-identical to the shipped
- * `proprietorPath` check.
+ * `proprietorPath` check. ⚠ And it does not reach an organization headed by
+ * an elected seat (a house of the legislature, floor W6).
  */
 async function isProprietorOfImpl(
   subject: Stuff,
   organization: OrganizationStuff,
 ): Promise<boolean> {
-  if (await holdsAuthorityImpl(subject, organization.getAppointingAuthority())) {
+  const authority = organization.getAppointingAuthority();
+  if (await holdsAuthorityImpl(subject, authority)) {
     return true;
+  }
+  // ⭐ An organization an ELECTED seat heads is its house's, not the
+  // executive's (floor D25, P23): the Prime Minister appoints no Speaker,
+  // so the override does not reach the Capital House's namespace — its pen
+  // follows the seat and nothing else.
+  if (authority?.kind === 'office' && (await CompactApi.office(authority.office))?.getAppointedBy() === null) {
+    return false;
   }
   return CompactApi.holdsOffice(subject, 'prime-minister');
 }

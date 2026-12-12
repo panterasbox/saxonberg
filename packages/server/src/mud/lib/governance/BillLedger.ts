@@ -223,9 +223,6 @@ export interface BillDue {
 /** The three stocks, in the order every count of them runs. */
 const STOCKS: readonly Stock[] = ['capital', 'producer', 'consumer'];
 
-/** A runaway guard: a house's crossings and voids within one reading (each a whole second apart). */
-const MAX_STEPS = 64;
-
 export class BillLedger {
   private readonly record: BillRecord;
 
@@ -300,9 +297,15 @@ export class BillLedger {
    * the next moment anything will fall due. `counts` is each house's count
    * of the version on the floor, its ballots as they stand (null when no
    * version is on the floor); a count is moved to an earlier moment with
-   * `HouseCount.at`.
+   * `HouseCount.at`. ⭐ D74: no crossing is stamped before `notBeforeS`,
+   * the last moment the record was read (`HouseCount.walk`).
    */
-  public due(nowS: number, windows: FloorWindows, counts: ReadonlyMap<Stock, HouseCount> | null): BillDue {
+  public due(
+    nowS: number,
+    windows: FloorWindows,
+    counts: ReadonlyMap<Stock, HouseCount> | null,
+    notBeforeS = Number.NEGATIVE_INFINITY,
+  ): BillDue {
     const state = this.stateAt(nowS, windows);
     if (state.enacted !== null || this.last('lapsed') !== null) return { events: [], nextS: null };
     if (state.onFloor === null) {
@@ -320,7 +323,7 @@ export class BillLedger {
     for (const house of STOCKS) {
       const count = counts?.get(house) ?? null;
       if (count === null) continue;
-      const chain = this.houseChain(v, house, count, nowS, windows.certifyWindowS, state.onFloor.second.atS);
+      const chain = this.houseChain(v, house, count, nowS, windows.certifyWindowS, state.onFloor.second.atS, notBeforeS);
       houseEvents.push(...chain.events);
       soonest(chain.nextS);
     }
@@ -366,7 +369,8 @@ export class BillLedger {
    * stands, crossings and their decisions up to `nowS` — a crossing at the
    * count's next crossing, decided at its window's end (or a release
    * after it): certified if the count still carries then, else void and
-   * the count read again from the moment after.
+   * the count read again from the moment after ({@link HouseCount.walk}).
+   * A held count waits for its release.
    */
   private houseChain(
     v: number,
@@ -375,45 +379,36 @@ export class BillLedger {
     nowS: number,
     windowS: number,
     secondS: number,
+    notBeforeS: number,
   ): BillDue {
     const events: BillEvent[] = [];
     if (this.ofHouse('certified', v, house).length > 0) return { events, nextS: null };
-    let crossing = this.openCrossing(v, house);
-    const voided = this.ofHouse('voided', v, house).at(-1);
-    let from = voided !== undefined ? voided.atS + 1 : secondS;
-    for (let step = 0; step < MAX_STEPS; step++) {
-      if (crossing !== null) {
-        const hold = this.holdOf(v, house, crossing.atS);
-        if (hold.held !== null) return { events, nextS: null };
-        const deadline = this.deadlineOf(crossing.atS, hold.releasedAtS, windowS);
-        if (deadline > nowS) return { events, nextS: deadline };
-        const at = count.at(deadline);
-        if (at.carries()) {
-          const share = (w: number): number => (at.total > 0 ? Math.round((w / at.total) * 100) : 0);
-          events.push({
-            kind: 'certified',
-            version: v,
-            house,
-            atS: deadline,
-            by: 'itself',
-            support: share(at.support),
-            oppose: share(at.oppose),
-          });
-          return { events, nextS: null };
-        }
-        events.push({ kind: 'voided', version: v, house, atS: deadline });
-        crossing = null;
-        from = deadline + 1;
-        continue;
-      }
-      const t = count.at(from).nextCrossingS();
-      if (t === null) return { events, nextS: null };
-      if (t > nowS) return { events, nextS: t };
-      const crossed: CrossedEvent = { kind: 'crossed', version: v, house, atS: t };
-      events.push(crossed);
-      crossing = crossed;
+    const crossing = this.openCrossing(v, house);
+    let open: { crossedAtS: number; deadlineS: number } | null = null;
+    if (crossing !== null) {
+      const hold = this.holdOf(v, house, crossing.atS);
+      if (hold.held !== null) return { events, nextS: null };
+      open = { crossedAtS: crossing.atS, deadlineS: this.deadlineOf(crossing.atS, hold.releasedAtS, windowS) };
     }
-    throw new Error(`BillLedger: bill ${this.record.n}'s ${house} count crossed and voided ${MAX_STEPS} times in one reading`);
+    const voided = this.ofHouse('voided', v, house).at(-1);
+    const from = voided !== undefined ? voided.atS + 1 : secondS;
+    const walk = count.walk(from, open, nowS, windowS, notBeforeS);
+    for (const step of walk.steps) {
+      if (step.kind === 'certified') {
+        const at = step.count;
+        const share = (w: number): number => (at.total > 0 ? Math.round((w / at.total) * 100) : 0);
+        events.push({
+          kind: 'certified',
+          version: v,
+          house,
+          atS: step.atS,
+          by: 'itself',
+          support: share(at.support),
+          oppose: share(at.oppose),
+        });
+      } else events.push({ kind: step.kind, version: v, house, atS: step.atS });
+    }
+    return { events, nextS: walk.nextS };
   }
 
   /** The window's end for a crossing at `crossedAtS`, or the release that came after it. */

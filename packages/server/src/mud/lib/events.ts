@@ -174,9 +174,10 @@ export interface EventPayloads {
   /**
    * ⭐ An office changed hands (archive D6, P17), emitted only by
    * `CompactLogic` from the appointment act (`office assign` / `office
-   * vacate`) — never from the registry write, so the harness's seats are
-   * silent. `line` is worded server-side by the `office-ticker-appointed`
-   * / `office-ticker-vacant` rows. The backend `BroadcastFeed` puts it on
+   * vacate`) and a house seating its elected Speaker (floor D27) — never
+   * from the registry write, so the harness's seats are silent. `line` is
+   * worded server-side by the `office-ticker-appointed` /
+   * `office-ticker-vacant` / `office-ticker-elected` rows. The backend `BroadcastFeed` puts it on
    * every stream overlay's ticker (D37), exactly as a verdict; nothing
    * else is sent anything.
    */

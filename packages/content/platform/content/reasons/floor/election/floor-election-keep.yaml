@@ -1,0 +1,5 @@
+# `election keep` (§ The words).
+facts:
+  house: text
+says: "You support keeping nominations open. Your support grows the longer you hold it."
+topic: system

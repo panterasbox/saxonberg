@@ -298,6 +298,25 @@ export class CompactApi {
   }
 
   /**
+   * ⭐ Narrow-entry mutation (floor S11, D27): seat a house's elected
+   * Speaker — the winner of its election, counted by the floor. Refused,
+   * as every seating is, for a character that is not its account's Compact
+   * character (`office-needs-compact-character`); a seat that is not
+   * elected is a defect (it has an appointer — `assignOffice`). Announced
+   * on the world-wide bus with the elected-seating row, naming the body
+   * that elected (`electedBy`, *the Capital House*). Gated to the floor's
+   * logic: the house elects, nobody appoints.
+   */
+  @CallSecurity(SecurityPolicies.FromModule("/platform/idea/api/FloorLogic#FloorLogic"))
+  public static async seatElected(
+    officeKey: string,
+    playerId: string,
+    electedBy: string
+  ): Promise<OfficeAssignResult> {
+    return logic().seatElected(officeKey, playerId, electedBy);
+  }
+
+  /**
    * TEST-ONLY: seat `playerId` in `officeKey` — the same write
    * `assignOffice` makes, for the wire harness's `offices:` login option
    * (wizard-axis D13). It exists because `office assign` binds its target

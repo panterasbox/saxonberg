@@ -1,0 +1,6 @@
+# `election` — the closing count within a seat's line: support, then not carried or when it certifies itself (the transcript; § The words).
+facts:
+  support: number
+  certifies: text?
+says: "support {{ support }}%{% if certifies %} · certifies itself {{ certifies }}{% else %} · not carried{% endif %}"
+topic: system
