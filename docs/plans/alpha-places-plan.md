@@ -648,6 +648,15 @@ while they are signed out reaches them at sign-in, once.
 > other than the bell (follow-up: the told-once notice path, else a register keyed by office). `Ringable.struck(by)`
 > now receives the ringer. Flag words: *The flag flies <where>.* / *<Its name> is bare.* A watching sign says
 > *somebody in the set is on the air*. Abstract kind rows `/platform/thing/office-flagstaff`, `office-bell`.
+> **W4 follow-up (7f6814eebb).** A kept ring is held **for the office**, not the person: `OfficeBook`
+> (`/platform/idea/registry/OfficeBook`, `RegistrarMixin(SingletonMixin(Idea))`, BoothList's shape; document kind
+> `office-rings` at `/platform/offices/<office>`), read at sign-in by `CompactApi.owedOfficeNotices(playerId)` (one new
+> Api static, gated to the body signing in, beside the court's notices) over `officesOf`. A handover hands waiting
+> rings to the new holder. ⚠ Rings sit in `documents` (`reset: keep`), so a ring outlives the night — the plan's
+> D20b said `wipe`. `AccessRecord` now reads `getActiveEmployments()` (`lint:closed-vocabularies` back to 3).
+> ⛔ **Product gap, stopped:** the order line *The barista pours you a coffee. That's ⊙2.* has no honest source (recipe
+> rows carry no verb; *built* is the stamp for a toolless drink); the shipped line *<the drink> is set down in front
+> of you. (⊙2)* stands. The honest fix is serving words on the recipe row — the owner's call.
 
 ### W5 — Market Street (D1, D25; eternal-city-slate § 6o rooms 1–11; prices § 6d)
 
