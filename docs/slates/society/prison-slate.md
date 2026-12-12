@@ -192,7 +192,7 @@ the basin the drinking water, the toilet **real**, since every body produces was
 sewer; a **slot in the door** where the ration comes; a **high narrow window** (day and night through it — time felt); a
 **shelf with paper and a pencil** (`write` — a statement for the court, a journal). What you can do: contest your case,
 read your record, eat, drink, rest, write, look out, and wait. The facility
-stands on the Fenced Lot ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8l). Meals per § 0h.
+stands on **the Fenced Lot** — confirmed (the owner: *"fenced lot is fine"*) — ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8l). Meals per § 0h.
 
 ### 0k. ⭐⭐⭐ The sentence — indeterminate: a minimum, then parole (2026-12-12) **[DECIDED — the owner: *"yes indeterminate"*]**
 
@@ -217,11 +217,37 @@ keep-alives), **life with parole** (time alone never frees you — but hopeless,
 ⚠ **This supersedes § 5's release by time served** (hours connected) and the *idle counts* ruling with it; § 5's credit
 sources (voluntary work, rehabilitation) become **evidence for parole**, never a countdown.
 
+### 0l. The hold caps — a week in a cell, a month for any other hold (2026-12-12) **[DECIDED — the owner: *"A, write it up"*]**
+
+The owner, on the docket: *"I need at least a week to respond to a docket … these are internet edgelords and snarkers and
+we're just removing them from a video game"* and *"if we have to make a limit I'd say a month"* — then, reconsidering:
+*"30 days is a long time to wait if you're like a real player who's invested in the game and thinks you were wrongly
+jailed … if it's real members engaged with the Compact, that changes the math a lot for me. I would very much hope I
+could resolve these cases within a week."* (A 48-hour cap, after *County of Riverside v. McLaughlin*, was proposed and
+declined.)
+
+⭐ **The distinction is already in the design: only invested characters go to prison** (§ 0d rule 4) — a throwaway account
+is banned. So a stranger never waits in a cell; **everyone in a cell is the invested member** the owner is worried about.
+Two numbers follow:
+
+1. **Any other hold runs up to 30 days** — `moderation.holdBackstop` rises from **14 to 30 days**
+   ([moderation.md](../../subsystems/moderation.md) § The record): the ban or mute awaiting its case, on a docket that needs
+   time. A moderator may set less.
+2. ⭐ **Confinement on a hold is capped at 7 days — a speedy-trial rule.** If the court has not heard a confined member's
+   case within the week, **they are released and the case is closed** — told plainly: *"The court did not hear your case
+   within seven days. You're released, and the case is closed."* They walk out the gate with no restriction carried out of
+   the cell (the arrest's mute was only ever the instant's, § 0i). If they cause harm again, a moderator acts again,
+   fresh. The cost of a slow docket falls on the court, never the member. (Rejected the same day: releasing them still
+   muted — *"you get out of jail but can't talk? how is any of that explained?"* — and bail, release pending a case that
+   outlives its hold, which needs the court changed.)
+3. **Confined cases go first on the docket** — a right to a speedy hearing; the people in cells are heard first, so the
+   week is usually met.
+4. **A ruling in time** continues as the indeterminate sentence (§ 0k) or ends; the days held count toward the minimum
+   ([court.md](../../subsystems/court.md): a length counts from when the act was recorded).
+
 ### 0j. Still open
 
-- the cap on a confining hold;
 - the jail subcommand's name and flags (requirements);
-- the facility's site confirmed as the Fenced Lot.
 
 ## 1. ⭐⭐⭐ Prison is a remedy, not a penalty for a crime type **[DECIDED — the owner]**
 
