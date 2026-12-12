@@ -322,6 +322,20 @@ export class AccessApi {
   }
 
   /**
+   * ⭐ **Set the readers a pack's title claim states** (bodies plan B14,
+   * D153; the owner's G-B5) — the pack-side twin of {@link setReadersFor}:
+   * the installer, applying a `requires.title` entry with `readers:`, sets
+   * that mode on the claimed extent **only when the extent has no setting
+   * of its own** (merge-missing — a holder's later `title readers` is never
+   * overwritten by a reinstall). Gated to the installer, which passes only
+   * the installing pack's own claims.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'))
+  public static async setReadersForClaim(extent: string, mode: 'private' | 'public'): Promise<void> {
+    return asAuthorityQuery(() => logic().setReadersForClaim(extent, mode));
+  }
+
+  /**
    * Path-targeted title check: may `subject` perform `action` at `path`
    * in a path-addressed tree? Resolves the covering title through
    * `ParcelApi.ownerOf` (rung 1 a parcel, rung 2 the self-home, rung 3

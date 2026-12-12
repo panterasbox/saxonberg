@@ -507,6 +507,12 @@ function readRequires(m: Record<string, unknown>, file: string): PackRequires {
       }
       entry.areaM2 = t.areaM2;
     }
+    if (t.readers !== undefined) {
+      if (t.readers !== 'private' && t.readers !== 'public') {
+        throw new Error(`PackApi: manifest at ${file}: title '${t.extent}' readers must be private or public`);
+      }
+      entry.readers = t.readers;
+    }
     if (t.feeder !== undefined) {
       if (typeof t.feeder !== 'string' || t.feeder.length === 0) {
         throw new Error(`PackApi: manifest at ${file}: title '${t.extent}' has a malformed feeder`);
@@ -3592,6 +3598,12 @@ async function finishRequires(
 ): Promise<void> {
   const manifest = rp.pack.manifest;
   await ensureOrganizationsResident(manifest);
+  // ⭐ D153: a claim that states its readers sets them — once the holder
+  // stands, and only where the path has no setting of its own (merge-
+  // missing: a holder's later `title readers` is never overwritten).
+  for (const t of manifest.requires.title) {
+    if (t.readers !== undefined) await AccessApi.setReadersForClaim(t.extent, t.readers);
+  }
   record.requires = manifest.requires;
   record.boot = manifest.boot;
   record.maintainers = manifest.maintainers;

@@ -629,6 +629,15 @@ export class AccessLogic extends ApiLogic {
     if (set instanceof Refusal) throw set;
   }
 
+  /** See {@link AccessApi.setReadersForClaim}: the claim's mode, where the extent has no setting of its own. */
+  @CallSecurity(AccessApiCallers)
+  public async setReadersForClaim(extent: string, mode: 'private' | 'public'): Promise<void> {
+    const path = normalBranch(extent, 'setReadersForClaim');
+    if ((await settingFor(path))?.path === path) return;
+    const set = await setReadersImpl(path, { mode }, true);
+    if (set instanceof Refusal) throw set;
+  }
+
   /** See {@link AccessApi.mayRead}. */
   @CallSecurity(AccessApiCallers)
   public async mayRead(path: string): Promise<boolean> {

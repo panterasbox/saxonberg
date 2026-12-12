@@ -40,6 +40,7 @@ import { MqlApi } from '../../../api/mql';
 // gated methods below name a caller at all.
 import { EmploymentApi } from '../../../api/employment';
 import { CompactApi } from '../../../api/compact';
+import { FloorApi } from '../../../api/floor';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
@@ -185,6 +186,13 @@ async function holdsAuthorityImpl(
       const id = account?.compactCharacterId() ?? null;
       return id !== null && id === principal.getPlayerId();
     }
+    case 'body-seat':
+      // ⭐ D150: the seat's holder; while it is vacant, its caretaker (the
+      // charter's — the appointing authority until the first election).
+      {
+        const holds = await FloorApi.holdsSeat(principal, ref.body, ref.house);
+        return holds ?? holdsAuthorityImpl(principal, ref.caretaker, depth + 1);
+      }
   }
 }
 
@@ -340,6 +348,8 @@ function authorityKeyOf(ref: PrincipalRef | null): string {
       return `owners:${ref.organization ?? ''}`;
     case 'account':
       return `account:${ref.twitch ?? ''}/${ref.google ?? ''}`;
+    case 'body-seat':
+      return `body-seat:${ref.body}/${ref.house}`;
   }
 }
 
@@ -486,6 +496,10 @@ async function isProprietorOfImpl(
   if (authority?.kind === 'office' && (await CompactApi.office(authority.office))?.getAppointedBy() === null) {
     return false;
   }
+  // ⭐ D150: an organization a body's own seat heads is that body's, as one
+  // an elected office heads is its house's — while vacant its caretaker
+  // acts (the charter), never the executive's override.
+  if (authority?.kind === 'body-seat') return false;
   return CompactApi.holdsOffice(subject, 'prime-minister');
 }
 
@@ -2488,6 +2502,21 @@ export class EmploymentLogic extends ApiLogic {
     organization: OrganizationStuff,
   ): boolean {
     return holdsPositionImpl(principal, organization);
+  }
+
+  /** See {@link Organization.employsAsStaff} (bodies D149): a seat held that is not a membership seat. */
+  @CallSecurity(OrgArg1Callers)
+  public holdsStaffPosition(
+    principal: Stuff | null,
+    organization: OrganizationStuff,
+  ): boolean {
+    if (principal === null) return false;
+    const who = principal.getIdentityPath() ?? principal.getTemplatePath();
+    if (!who) return false;
+    for (const [key, holders] of holdersByPositionImpl(organization)) {
+      if (holders.has(who) && organization.getPosition(key)?.membership !== true) return true;
+    }
+    return false;
   }
 
   /** See {@link EmploymentApi.holdersOf}. */
