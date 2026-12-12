@@ -2,9 +2,12 @@
 
 Executes [floor-requirements § Bodies at paths](../requirements/floor-requirements.md) (the owner, 2026-12-11,
 reopened at review of !857). **Kind:** re-plan of a built feature. It continues
-[floor-plan](./floor-plan.md) (W0–W8b as built, D1–D117): waves here are **W9–W12**, decisions **D118–D147**.
+[floor-plan](./floor-plan.md) (W0–W8b as built, D1–D117): waves here are **W9–W13**, decisions **D118–D163**.
+**Revised 2026-12-11** after the owner ruled G-B1–G-B9 (requirements, *The planner's gaps, ruled*): D148–D163, W13,
+and the amendments marked *(ruled)*.
 **Lead end:** kernel (the legislature's mechanism stops naming the Compact), then the platform pack (the Compact as
-the first body), then the terminus pack (the Moderators' Guild's government, the second body).
+the first body), then the terminus pack (the Moderators' Guild's government, the second body, at the new root `/guild/moderators`),
+the client's rail last.
 
 What changes, in one sentence: *the three houses, their seats, the Prime Minister, the Clerk, the paths and the rule
 leave `FloorLogic`'s constants and become one `body` document's declaration; every act names a body (`--in`,
@@ -17,56 +20,32 @@ Not touched: `floor-plan.md` (a verification agent holds it), the requirements, 
 
 ## Product gaps for the owner
 
-Each is something a person would perceive that the approved surface does not word. **None is decided here.** Where a
-wave cannot be written without a value, the wave names the *reading it is written against* (one row or one field to
-change), as N1–N4 did. **G-B1 and G-B2 block W12** (the guild's content); W9–W11 depend on none of them.
+**G-B1–G-B9 are ruled** (requirements, *The planner's gaps, ruled*) and folded in below, each cited where it lands.
+The rulings opened these; **none is decided here**, and each names the reading its wave is written against.
 
-- **G-B1 — the guild's body's path.** The surface fixes its last word (`--in moderators`) and that the guild holds
-  it. The guild's organization sits at `/stuff/idea/Organization/the-moderators-guild` (*"commons, not a place: a
-  guild is nowhere"*), and holds no extent today. The full path (its root and folders above `moderators`) is a name.
-  The title claim that gives the guild that path ships with it.
-- **G-B2 — a bill that passes a body with no executive.** The Compact's bills end *signed*, *enacted by silence* or
-  *overridden*; each has its docket line, its `bill <n>` line and its crawl line. A guild rule is enacted the moment
-  its one house's count certifies, and no approved line says so: the docket's *Recently* line, and the line `bill <n>`
-  prints in the Prime Minister's place. (The author's notice *Your bill ‹n› is law.* fills in.) The mechanism is
-  built in W10; the two rows' words are owed before W12's drive can assert them.
-- **G-B3 — what a seated Guild Master may do.** The surface seats one. By the same machinery they hold the house's
-  seat, so `chamber certify|hold|release --in moderators` are theirs. Charter 2–3 also make them the guild's head
-  (admits applicants; the guild's pen). Today the guild's appointing authority is the Clerk's office as caretaker
-  (its row), and an organization's authority cannot name a body's seat. Reading the waves are written against:
-  **nothing in employment changes** — the caretaker stays, and charter 2's status note says so. Making the elected
-  Guild Master the guild's authority is a seventh `PrincipalRef` kind and a product decision.
-- **G-B4 — the guild's rule numbers.** *"By its own majority"* and `quorum 3 of 9` are all the surface says. A body's
-  declaration may state each number; one it leaves out takes the platform's placeholder (D123). Reading: the guild's
-  row states **none** — carry ⅓ and more support than oppose, quorum ⅓, the 7-day conviction build (the approved
-  line *Your support grows the longer you hold it.* is reused), 3-day certification, 14/60-day lapses, a 7-day vote.
-  Say which differ (a heads house with no conviction build is one field).
-- **G-B5 — who reads the guild's body.** A body is public unless its holder limits its path's readers; positions on
-  a bill are public by name. Charter 0.4: *the roll is read by the guild's members, its Guild Master and the
-  employers' authorities; anyone may read how many members it has.* A public guild body shows which members took a
-  position (never the whole roll — only the count). Reading: **no readers setting ships** (public).
-- **G-B6 — what others see of a non-Compact body.** The crawl's lines and the office-changed event are the
-  Compact's (*What others see*). Whether a guild's certified carriage, its enacted rule or its seated Guild Master
-  reach the livestream crawl, and whether a Guild Master's seating is a *global office-changed event* (E5 says
-  *office appointments of any kind*; the Guild Master is not an office — P25, archive D52), are not worded. Reading:
-  a body's crawl is a field of its declaration (`crawl`), the Compact's says yes, **the guild's says nothing**; a
-  body-kept seat emits no event. The author's notices are told for every body (the approved lines, names filled in).
-- **G-B7 — the Govern screen for a second body.** The bodies section words no screen. The server's source takes a
-  body (D141) so a screen *can* show any body; the client keeps showing the Compact alone. A body picker, a rail
-  entry per body the viewer is on the roll of, or nothing: not decided. **No client wave is planned for it.**
-- **G-B8 — `forum read bill-12` once two bodies file bills.** A bill's discussion is named by its leaf (`bill-<n>`),
-  and numbers are per body, so the Compact's `bill-1` and the guild's `bill-1` are two subjects with one last word;
-  the approved ambiguity line (*‹word› names more than one subject …*) then answers a command the Compact's
-  transcript prints as a hint (`Discussion: forum bill-12`). Reading: a non-default body's `bill <n>` prints its
-  discussion's **path**; the Compact's hint is unchanged and can become ambiguous for a reader of both.
-- **G-B9 — small fills the reuse rule does not quite cover.** (a) *all three houses can override* and *The houses are
-  capital, labor and consumer.* are filled from the body's own count and list (a number word, a joined list) — no
-  shipped body but the Compact reaches either. (b) The approved guild line for `election` leads with the **seat**
-  (*Guild Master of the Moderators' Guild — vacant. …*) where the Compact's built line for one house leads with the
-  **house** (*Capital House — vacant. …*, D90). Both are built as worded: a house that is the whole body leads with
-  its seat's name. (c) `bill file` takes no `--in`: a draft names its body as it names the law it amends (D139).
-  (d) The Compact's body document needs a name no line prints; it reuses *the legislature* (D8's enactment record).
-  (e) The guild's body ships no floor subject and no room — none is named.
+- **R1 — who holds the guild's pen once the guild holds `/guild/moderators`.** Organization-held title admits the
+  organization's **staff** to write, and *staff* is anyone holding any position (`Organization.employs`,
+  `AccessRegistry.ts:600`) — a membership seat included. As the code stands, every member of the guild could rewrite
+  the body's declaration, the guild's own organization row and the laws under `/guild/moderators/rules` without a
+  bill. Reading (D149): **a membership seat reads and does not write** — the guild row's own words (*"a member is a
+  member, not an employee"*) — so the pen is the head's (the Guild Master, or the caretaker while the seat is
+  vacant). This changes the write rule for every organization with a membership seat (today: this guild only).
+  **Blocks W12.**
+- **R2 — what somebody off the roll sees of a members-only body.** With G-B5, `bill`, `chamber` and `election --in
+  moderators` are refused for a non-member. Reading (D152): the body's **declaration** is always nameable (so the
+  approved *You are not on the Moderators' Guild's roll.* still answers an act), and a **read** of its books answers
+  the store's existing line (*You hold no title over ‹path›, and it is not public.*). Charter 0.4's *anyone may read
+  how many members it has* is then not served by `chamber`; it stays where it is served today (the front page's
+  count).
+- **R3 — the rail's list has no heading worded.** G-B7 words the entries (each body by its name). Reading: no
+  heading; the bodies are the rail's top level, the Compact first, and a body's empty sections (the guild has no
+  laws' subjects and no rooms) show as the Compact's empty ones do.
+- **R4 — the deploy.** `hires` is kept across resets and keys membership by the organization's path; `content` is
+  kept too. Moving the row leaves both naming a path nothing answers at. P22 says no shim: **a `content` reset and a
+  `hires` reset at deploy**, noted on the MR. A `hires` reset drops every application and admission on record — the
+  owner's call to make knowingly.
+- **Consequence to know, not a gap:** G-B6 fires the office-changed event with *no new listener*; the crawl's
+  existing listener therefore carries a Guild Master's seating line, as it carries a Speaker's.
 
 ---
 
@@ -135,6 +114,41 @@ Opened at `ce3e73e7d8`. Paths under `packages/server/src/mud/` unless rooted.
   (command-spec.md § Options). A missing required positional is a `shape` error that falls through
   (command-routing.md:909).
 
+### The rulings' ground (opened after G-B1–G-B9)
+
+- **The `/corpo` precedent for a root.** `packages/content/corpo-aevex/`: `content/corpo/aevex.yaml` is an
+  `Organization` row at `/corpo/aevex`; its `pack.yaml` claims `{ extent: /corpo/aevex, holder: … }`; a row and a
+  folder share one name (`corpo-goodkin/content/corpo/{goodkin.yaml,goodkin/}`). No `/corpo` zone seed row exists.
+  Root lists in code: `packages/server/scripts/check-boot-entries.ts:93` (`CONTENT_ROOTS`),
+  `check-wire-content.ts:112` (placeholder paths). `pack-roots.ts` / `classFileOf` read only packs with a `src/`.
+- **Who names the guild's path today (21 files):** `packages/content/platform/content/compact/constabulary.yaml:54`
+  (`requires.member`), `packages/content/terminus/content/stuff/idea/Business/bobalu-smallberries-productions.yaml`,
+  `packages/content/terminus/content/ads/moderators-guild.yaml`, `packages/content/platform/content/platform/cmd/
+  banking/house.yaml` (help), `packages/content/compact-law/content/law/{constabulary-charter,moderators-guild-
+  charter}.yaml`, `packages/content/terminus/src/__tests__/moderators-guild.test.ts`,
+  `packages/server/src/mud/platform/idea/cmd/banking/house/__tests__/house-hiring-view.test.ts`,
+  `packages/wire/tests/{broadcast,court,floor.census,hiring,moderation-go-live,moderation-go-live.soak,privacy-holes}
+  .dirty.wire.test.ts`, `e2e/tests/{court,hiring,privacy-holes}-walk.spec.ts`,
+  `docs/subsystems/{employment,moderation}.md`. Stored: `hires.organization` (`schema/hires.yaml`: `reset: keep`),
+  each member's employment record (`holder_snapshots`, wiped nightly), the `content` row (`keep`).
+- **Title through an organization admits its staff to write** (`platform/idea/registry/AccessRegistry.ts:596–612`:
+  `org.employs(subject)` → true, then the appointing authority); `employs` is *any non-exited position*
+  (`lib/employment/Organization.ts:737`). A private path admits the same people to read (`opensBooksTo`, `:759`).
+- **`PrincipalRef` has six kinds** (`lib/employment/Authority.ts:61–78`), parsed at `:160–190`, resolved at
+  `platform/idea/api/EmploymentLogic.ts:160–185` (`holdsAuthority`), keyed at `:330–342`, with the
+  elected-seat exemption from the executive's override at `:486` (D85) and two special cases
+  (`AccessRegistry.ts:606`, `Organization.ts:527`).
+- **Readers have one writer.** A `readers` document is `filed: readers`, written only by `AccessRegistry`
+  (`kinds/readers.yaml`); a pack cannot ship one, and `pack.yaml` has no readers field. A **catalogued** kind reads
+  regardless of mode (document-store.md § The read gate) — so a `body` document is readable by everyone while the
+  bills under it follow the path's readers.
+- **The naming rule is leaf-only** (`platform/idea/api/SubjectLogic.ts:373–402`): `findByKey(kind, 'word', leaf)`,
+  kept to the readable, `GrammarApi.nameAmong` on the leaf.
+- **`Events.OfficeChanged` has one emitter** (`CompactLogic.announce`, `:402–417`), worded by the row
+  `office-ticker-elected` with facts `{ body, name, office }`; listened to by `StreamLogic` (the crawl).
+- **The floor reads its books as the actor** (`DocumentApi.read` / `list` in the caller's frame) — public today, so
+  it never mattered; a wake has no actor.
+
 ---
 
 ## ⭐⭐ New substrate
@@ -151,13 +165,19 @@ Opened at `ce3e73e7d8`. Paths under `packages/server/src/mud/` unless rooted.
 | B8 | `DocumentApi.fileInBody(bodyPath, kind, data, where)` and the transport name `body` | replaces `saveToRegister` for `bill` and `election`; twin of `saveSubjectFor` (D47) and `saveStreamRecord` |
 | B9 | reason rows `floor-no-such-body`, `floor-body-ambiguous`, `floor-not-on-roll` | the approved table's three lines |
 | B10 | the Compact's body document (`packages/content/platform/content/bodies/legislature.yaml` → `/compact/legislature`) | content |
-| B11 | the Moderators' Guild's body document and its title claim (terminus pack) | content; path owed (G-B1) |
+| B11 | the root `/guild/<name>`; the guild's organization row at `/guild/moderators`; its body document at the same path; the claim (terminus pack) | the `/corpo/<firm>` shape *(ruled, G-B1)* |
+| B12 | `PrincipalRef` kind `body-seat` — `{ kind, body, house, caretaker }` (`lib/employment/Authority.ts`) | a seventh kind beside `office` and `seat`; *genuinely new* — `office` is the Compact's list, `seat` is civics' *(ruled, G-B3)* |
+| B13 | `FloorApi.holdsSeat(principal, bodyPath, houseKey)` — does this person hold a body's seat now | the read `body-seat` resolves through, as `CompactApi.holdsOffice` is `office`'s |
+| B14 | a title claim's `readers: private` in `pack.yaml`, applied by `AccessApi.setReadersForClaim` | the pack-side twin of `setReadersFor` (S20) *(ruled, G-B5)* |
+| B15 | `GrammarApi.pathAmong(typed, paths)` and `GrammarApi.shortestSuffix(path, paths)` | generalizes the leaf rule; beside `nameAmong`, *the one naming rule* *(ruled, G-B8)* |
+| B16 | the floor source's scope `bodies` (per viewer) and `FloorApi.myBodies()` | twin of the `mine` scope (D114) *(ruled, G-B7)* |
+| B17 | reason rows `floor-recent-passed`, `floor-bill-passed-by` | the two ruled lines (G-B2) |
 
 **Retired:** `FloorRegister` and its two rows (W10); `HOUSES` and every constant in the grounding table's first eight
 rows (W9); `StandingApi.rollOf`'s gate to `FloorLogic` (W10 — `VoteLogic` alone reads it); `HouseWord` (W9);
 `FloorApi.capitalHouseFigures` (W11 → `houseFigures`); the client's `HOUSES` (W9).
 
-No new mixin, hook, protocol, event, collection, Api class, setting key or subcommand word.
+No new mixin, hook, protocol, event, collection, Api class, setting key or subcommand word. One new top-level root.
 
 **Per item — P10 · P11 · P12 · P13.**
 
@@ -171,9 +191,15 @@ No new mixin, hook, protocol, event, collection, Api class, setting key or subco
 | B6 | n/a | one door for every roll kind | not `StandingApi.rollOf` (one stock; a guild's members are not standing — P13 fails there) | `VoteLogic`: *one substrate for every vote* |
 | B7 | n/a | — | not `holdersOf` (live bodies — employment.md's own ⚠), not `rosterOf` (a reader's view, names, gated to the roster's readers) | `EmploymentApi`: who holds a seat is its question |
 | B8 | n/a | the body's path and the kind derive the written path; the caller passes a number and a house key | not `saveToRegister` (needs a `Registrar` Stuff under the owner — a body is a document, and a row per body is what the ruling removes); not `save` (the holder's own write, which must not edit a filed bill) | `DocumentApi`, beside the other named transports |
-| B9–B11 | rows and documents | — | — | their packs |
+| B9–B11, B17 | rows and documents | — | — | their packs; `/guild/<name>` answers *who makes · who owns* beside `/corpo/<firm>` |
+| B12 | n/a — a value on a row | `holdsAuthority`'s switch is the one place kinds are told apart, as now | not `office` (the Compact's seats; P25 took the Guild Master off that list), not `seat` (a civics government's) | `Authority.ts`: *who may fill this position, as data* |
+| B13 | n/a | — | not `mine().seats` (the actor's own, with a walk); this asks of anybody, with no walk and no turn (D151) | `FloorApi`: a body's seat is the floor's record |
+| B14 | the setting stays a `readers` document | the installer calls one door | not `setReadersFor` (gated to `SubjectLogic`, for a subject it just made) | `AccessApi`: readers are its rule; the claim is where a pack states title |
+| B15 | n/a — pure, strings in | subjects and bodies call the same two | `nameAmong` matches a word to keywords; these match a trailing path | `GrammarApi`, beside `nameAmong` |
+| B16 | n/a | — | not `mine` (one body's positions and ballots) | the floor's source |
 
-**P17.** No event and no broadcast is added. A body-kept seat's seating emits nothing (G-B6). The screen's poke stays
+**P17.** No event and no broadcast is added. A body-kept seat's seating emits the **existing**
+`Events.OfficeChanged` (ruled, G-B6; D156) — world-wide by the owner's E5 ruling, no listener added. The screen's poke stays
 a method call, now carrying the body's path.
 
 ---
@@ -244,7 +270,7 @@ No `rule:` — the Compact's numbers stay the PM's `config` (*Defaults and setti
 |---|---|---|
 | a bill | `<body>/bills/<n>` | same |
 | an election | `<body>/elections/<house key>/<n>` | same (D111) |
-| a bill's discussion | `<body>/floor/<law leaf>/bill-<n>` · `<body>/floor/bill-<n>` | same |
+| a bill's discussion | under `<body>/floor` when a subject is there (`…/floor/<law leaf>/bill-<n>` · `…/floor/bill-<n>`), else `<body>/bill-<n>` | same; the guild's are `/guild/moderators/bill-<n>` (the ruling's `moderators/bill-3`) |
 | a house's room | `<body>/<house key>` if a subject is there | same |
 | a draft | `/home/<you>/bills/<name>`, carrying `body: <path>` beside its other markers | + the marker |
 | its laws | under `laws` | `/compact/law` |
@@ -255,7 +281,7 @@ No `rule:` — the Compact's numbers stay the PM's `config` (*Defaults and setti
 `docket`, `bill`, `chambers`, `chamber`, `draft`, `second`, `hold`, `drop`, `amend`, `sign`, `veto`, `certify`,
 `holdCount`, `releaseCount`, `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`, `mine`.
 `file(draft)` takes none (D139). `owedNotices(author)` covers every body (the author's bills by the `author` card
-key, as now, minus the path filter). New: `bodies()` → the `BodyCatalogue`; `houseFigures(houseKey, inBody?)`
+key, as now, minus the path filter). New: `bodies()` → the `BodyCatalogue`; `myBodies()` (D157); `holdsSeat(principal, bodyPath, houseKey)` (D151); `houseFigures(houseKey, inBody?)`
 (replaces `capitalHouseFigures`). The `election`-family statics take their positionals as given
 (`words: readonly string[]`) — the logic takes the house word off the front when the body has more than one (D138).
 
@@ -265,6 +291,10 @@ atS?)` — its second argument widens from a stock. `OwnedVoteSpec.weighs?: Roll
 `EmploymentApi.rollOf(organizationPath, positionKey): Promise<string[]>` — gated to `VoteLogic`; read as the world.
 
 `DocumentApi.fileInBody(bodyPath, kind, data, where: { n: number; house?: string })` — gated to `FloorLogic`.
+
+`GrammarApi.pathAmong(typed, paths)` → one · none · tie; `GrammarApi.shortestSuffix(path, paths)` → the fewest
+trailing segments of `path` no other of `paths` ends with. `AccessApi.setReadersForClaim(extent, mode)` — gated to
+`PackLogic`.
 
 ### Value classes
 
@@ -284,7 +314,8 @@ house's key; the Compact's keys equal its stocks, so its records are byte-identi
 `HouseWord` retires. `HouseFigures`, `ChamberView`, `ElectionView`, `BillPosition.weights[]` carry `house: string`
 (the house's **short**), `houseName: string`, and — where a seat prints — `seat: string` (*Speaker*) and
 `seatName: string` (*Speaker of the Capital House*). `FloorMine.speakerOf` becomes `seats: string[]` (house keys);
-`primeMinister` becomes `executive: boolean`. `FloorSubscriptionParams` gains `in?: string`. Every reason row's
+`primeMinister` becomes `executive: boolean`. `FloorSubscriptionParams` gains `in?: string` and the scope `bodies`. `BillView.discussion` becomes the
+subject's **path** (the hint is worded per reader, D155). Every reason row's
 facts gain the same names.
 
 ### The command layer
@@ -298,7 +329,8 @@ facts gain the same names.
 
 ### Rows
 
-New (the approved words, verbatim): `floor-no-such-body` — `There is no body called {{ word }}.` ·
+New (the approved and ruled words, verbatim): `floor-recent-passed` — `{{ n }} passed — enacted.` ·
+`floor-bill-passed-by` — `Passed by the {{ body }}, {{ date }}; enacted.` · `floor-no-such-body` — `There is no body called {{ word }}.` ·
 `floor-body-ambiguous` — `{{ word }} names more than one body: {{ paths }}. Give the path.` · `floor-not-on-roll` —
 `You are not on the {{ body }}'s roll.` Changed: the 45 rows naming a house or a seat take the names as facts
 (`{{ house }} House` → `{{ houseName }}`, `Speaker` → `{{ seat }}`, `Speaker of the {{ house }} House` →
@@ -365,14 +397,14 @@ defaulted: a body with no executive does not carry a veto that answers "no".
   `config` key would be a perceivable thing nobody worded).
 - **D121 — A body with no document refuses, never falls back.** The default body missing (a game that ships no
   Compact legislature) answers `floor-no-such-body` with the path's last word; nothing is synthesized (P3).
-- **D122 — Naming a body.** A word starting `/` is a path, read through `BodyCatalogue` (a path that refuses reading
-  throws `document-read-denied`, as any read). Any other word: `DocumentApi.findByKey('body', 'word', { eq })`,
-  kept to those the actor may read, then `GrammarApi.nameAmong` — one → it; none → `floor-no-such-body`; several →
-  `floor-body-ambiguous` with the paths sorted. The subject rule's twin (`SubjectLogic.resolveImpl`).
+- **D122 — Naming a body *(ruled, G-B8)*.** A word starting `/` is a path, read through `BodyCatalogue`. Any other
+  word is a trailing part of a path (`moderators`, `guild/moderators`): `DocumentApi.findByKey('body', 'word',
+  { eq: <its last segment> })`, then `GrammarApi.pathAmong` — one → it; none → `floor-no-such-body`; several →
+  `floor-body-ambiguous` with the paths sorted. A body's declaration is nameable by anyone (D152).
 - **D123 — The rule: the body's value, else the platform's setting.** `Body.ruleOver(defaults)` where `defaults` is
   today's `rule()` + `windows()` + the vote window, read on use. The Compact declares none, so *set by the PM with
-  `config`* stays true and its drive's `config` steps are untouched. ⚠ A body that declares none follows the PM's
-  `config` too (G-B4 names this).
+  `config`* stays true and its drive's `config` steps are untouched. A body that declares a value is out of `config`'s reach —
+  the guild declares every one *(ruled, G-B4; D146)*.
 - **D124 — Heads is a roll of ones.** `VoteLogic.rollOf` gives every member `scalar: 1` for `weighs: heads`;
   `HouseCount` and `RankedCount` are not changed. Quorum prints `Math.round(quorumShare × total)` of `total` for
   both (the approved `quorum 3 of 9` is ⅓ of 9 by the row the Compact's `1,000 of 3,000` uses).
@@ -401,8 +433,7 @@ defaulted: a body with no executive does not carry a veto that answers "no".
   a zero-standing one does). In a body of several houses an election act asks the named house's roll.
 - **D129 — Seats.** `{ office }`: `CompactApi.officeHolderOf` / `holdsOffice` / `seatElected` as built. `{ title,
   name }`: the holder is the subject of the latest `seated` event among the house's elections, vacant when there is
-  none; *holds* is the actor's identity path equal to it; seating appends `seated` and nothing else — no Compact
-  check, no event (G-B6). A body-kept seat has no vacate act (neither has an elected office: `office vacate`
+  none; *holds* is the actor's identity path equal to it; seating appends `seated` and announces it (D156) — no Compact check. A body-kept seat has no vacate act (neither has an elected office: `office vacate`
   refuses one); the nightly reset empties both.
 - **D130 — The executive and the attester are offices or absent.** `executive: { office }` and `attests: { office }`
   only: an executive seat a body keeps itself has no election (the PM's is a non-goal) and is a parse refusal naming
@@ -411,7 +442,7 @@ defaulted: a body with no executive does not carry a veto that answers "no".
 - **D131 — Passage without an executive.** `BillLedger` is built with `{ houses, passes, executive }`. With an
   executive: unchanged, the override at **every** house certified (the Compact: three). Without: the `passes`-th
   certification appends `enacted { how: 'passed' }` at that certification's time and `enactLaw` runs. Its two lines
-  are G-B2.
+  are D158's.
 - **D132 — The books: `DocumentApi.fileInBody`.** P24: **what it changes** — one `bill` or `election` document,
   whole, whose kind's `ledger` already refuses any change but growth; **when it reads** — the caller's write turn
   (D134) re-reads the record inside it, as now; **who** — `FromModule(FloorLogic)`; `bodyPath` must hold a `body`
@@ -466,13 +497,89 @@ defaulted: a body with no executive does not carry a veto that answers "no".
 - **D145 — No shim (P22).** `Vote.weighs`' old string form, the `floor-register` rows, `filed: register` on the two
   kinds: all simply change. `votes`, `ballots` and floor documents are wiped nightly; `content` is `keep`, so the two
   retired register rows are cleared by **a content reset at deploy** — noted on the MR.
-- **D146 — The guild's body states only what is its own:** `name`, one house (`key: members`, `roll: { position:
-  member }`, `seat: { title: Guild Master, name: Guild Master of the Moderators' Guild }`), `passes: 1`,
-  `attests: { office: clerk-of-the-courts }`, `laws: <body>/rules`. No `rule` (G-B4), no `executive`, no `crawl`
-  (G-B6), no readers (G-B5), no subject (G-B9e).
+- **D146 — The guild's body *(ruled, G-B1, G-B4, G-B6, G-B9)*.** At `/guild/moderators`: `name: Moderators' Guild`,
+  one house (`key: members`, `roll: { position: member }`, `seat: { title: Guild Master, name: Guild Master of the
+  Moderators' Guild }`), `passes: 1`, `attests: { office: clerk-of-the-courts }`, `laws: /guild/moderators/rules`,
+  and **every rule number stated** at the placeholders' values (carry ⅓, quorum ⅓, build 7 days, second lapse 14,
+  floor lapse 60, certification 3, seat vote 7; no veto window — it has no executive). No `executive`, no `crawl`,
+  no floor subject, no room.
 - **D147 — The law's notes (G17).** Notes only: charter provision 2's `state` (elections are built; the seat is the
-  guild's body's; the caretaker's duties stand as G-B3 is ruled), the charter header's *owed to the code* line, the
+  guild's body's; the appointing authority carries the duties only until the first election — G-B3), the charter header's *owed to the code* line, the
   guild row's comment (*"not built"*). No provision's `text`.
+
+- **D148 — The root `/guild/<name>` and the row's move *(ruled, G-B1)*.** `content/guild/moderators.yaml` (the
+  `Organization` row at `/guild/moderators`) replaces `content/stuff/idea/Organization/the-moderators-guild.yaml`;
+  the body document ships beside it (`content/bodies/moderators.yaml`, `path: /guild/moderators`); the claim is
+  `{ extent: /guild/moderators, holder: { organization: /guild/moderators }, readers: private }`. A template row and
+  a document at one path are two trees (the corpo rows already share a name with a folder); W12 proves the CMS tree
+  and `lint:instanceable` accept it before anything else moves. `/guild` itself is unclaimed, so nobody holds it
+  (untitled → denied) and no setting above the guild's extent exists to inherit (P23). **Every citer in the
+  grounding list changes in the same commit** — no alias, no second path (P22). `CONTENT_ROOTS` gains `/guild/`.
+- **D149 — A membership seat reads and does not write (R1 — the reading, not a ruling).** The organization leg of
+  the write test counts a holder of a seat that is not `membership: true`; `opensBooksTo` (the read) keeps counting
+  every seat. One predicate on `Organization` (`employsAsStaff`), asked at `AccessRegistry.ts:600`. Census first:
+  every organization row with a membership seat (today one) and every caller of `employs`.
+- **D150 — `body-seat` *(ruled, G-B3)*.** `{ kind: 'body-seat', body: <path>, house: <key>, caretaker: PrincipalRef }`
+  — `caretaker` required and never itself a `body-seat`. Held by whoever holds that seat; **while the seat is
+  vacant, by whoever satisfies `caretaker`** (charter 2). The guild's row: `{ kind: body-seat, body:
+  /guild/moderators, house: members, caretaker: { kind: office, office: clerk-of-the-courts } }`. Touch points,
+  all six: `PRINCIPAL_REF_KINDS` and the union, `Authority.fromData`, `holdsAuthority`, the authority key
+  (`body-seat:<path>/<house>`), the reviewer's words (*the guild master* already exists), and D85's exemption — an
+  organization a body's seat heads is outside the executive's override exactly as one an elected office heads
+  (`EmploymentLogic.ts:486`); while vacant its caretaker acts as caretaker, which is the charter, not the override.
+  The six-kinds table in `Authority.ts` and employment.md becomes seven.
+- **D151 — ⚠ `FloorApi.holdsSeat` takes no turn and walks nothing.** It is asked from inside access gates — which
+  the floor's own reads and writes pass through — so it must not reconcile, must not wait on the body's write turn,
+  and must not ask `mayRead` (the guild's path is private, and its read rule asks the organization, which asks its
+  authority, which asks this). It reads the house's election records as the world and answers from the latest
+  `seated` event; for an `{ office }` seat it forwards to `CompactApi.holdsOffice`. A seat won in a vote whose
+  window has closed but which no read has yet counted is not held until a read counts it — the floor's rule
+  everywhere (D11).
+- **D152 — The floor reads its books as the world and asks the reader's right once *(R2's reading)*.** Every read of
+  a body's bills, elections and votes inside `FloorLogic` runs under `AccessApi.asWorld('floor', …)`; each public
+  entry point first asks `AccessApi.mayRead(<body path>)` for the actor — a **read** refused answers the store's
+  `document-read-denied`; an **act** asks admission first (D128), so off-roll is *not on the roll*. A wake (no
+  actor) walks without asking. The source asks at subscribe (`mayReadAs` for the holder) and again before each push.
+  The body document itself is catalogued and reads for everyone.
+- **D153 — A claim states its readers *(ruled, G-B5)*.** `requires.title[]` entries take `readers: private | public`.
+  `PackLogic` applies it through `AccessApi.setReadersForClaim(extent, mode)` (gated to `PackLogic`; the extent must
+  be one of the installing pack's own claims) **only when the path has no setting of its own** — merge-missing, so
+  a holder's later `title readers` is never overwritten by a reinstall. Members read by the existing rule (an
+  organization's people).
+- **D154 — The naming rule is a trailing path *(ruled, G-B8)*.** `GrammarApi.pathAmong(typed, paths)`: the paths
+  that equal `typed` or end with `/` + `typed` — one, none or a tie. `SubjectLogic.resolveImpl` and D122 both: find
+  candidates by the typed word's last segment (the card's `word` key, as now), keep the readable, `pathAmong`. A
+  single word behaves exactly as today. The two ambiguity rows are unchanged. `RESERVED_NAMES` still guards a
+  subject's leaf only (a first segment is never read as a subcommand: the subcommand word comes before it).
+- **D155 — Every printed hint is the shortest unambiguous suffix, for its reader *(ruled, G-B8)*.**
+  `SubjectApi.nameFor(actor, path)` — the readable subjects sharing the leaf, then `GrammarApi.shortestSuffix`.
+  The lines that print a subject's name (`Discussion: forum ‹name›` on `bill <n>`; any other the W11 census of
+  `forum ` in the floor's rows finds) take it at wording time, in the actor's frame; the view carries the path.
+  With no other `bill-12` readable the Compact's line is byte-identical; beside a readable guild `bill-12` it reads
+  `forum standing-act/bill-12` — the ruling's own example. The screen's buttons send the path.
+- **D156 — A body-kept seat's seating is announced *(ruled, G-B6)*.** `FloorLogic` emits `Events.OfficeChanged`
+  `{ officeKey: '<body path>:<house key>', holderPlayerId, line, at }`, the line worded by the existing
+  `office-ticker-elected` row with the body's name and the seat's title (*The Moderators' Guild elected Wren as its
+  Guild Master.*). A second emitter of the event, stated in `lib/events.ts`: `CompactLogic` for offices, the floor
+  for a body's own seat. No listener is added; a guild's bills offer nothing to the crawl (`crawl` absent).
+- **D157 — The rail's bodies *(ruled, G-B7)*.** `FloorApi.myBodies()` — the default body, then every other `body`
+  document (`DocumentApi.listOfKind('body')`) whose roll admits the actor, by name: `[{ path, name }]`. The source's
+  `bodies` scope is per viewer like `mine`, re-read on any floor poke and when the viewer's own body is poked. ⚠ A
+  membership change does not poke: the list is current at the next floor write or re-opened page (D114's caveat).
+- **D158 — Passed, with no executive *(ruled, G-B2)*.** `enacted { how: 'passed' }` words the docket's *Recently*
+  as `floor-recent-passed` and takes the Prime Minister's place on `bill <n>` with `floor-bill-passed-by` (the
+  certification's date).
+- **D159 — The guild stays the terminus pack's content.** The row, the body, the claim and the ad ship from
+  `terminus` as the row does today; a pack of its own (`guild-moderators`, the `corpo-*` shape) is a carve for the
+  sweep — it would add a pack to every drive world that needs a moderator.
+- **D160 — The deploy (R4).** MR note: reset `content` (the retired commons row and the two register rows) and
+  `hires` (rows naming the old path). No migration code.
+- **D161 — The fixture body follows the guild's shape.** W10's fixture is a private-readers, organization-held,
+  body-seat-headed body under the test world's own root — so D149–D153 are proven before the guild's rows move.
+- **D162 — CLAUDE.md's namespace-axes table and its pack count are sweep items**, listed in the MR for
+  `/finalize`; this build edits neither. `docs/subsystems/content-packs.md` and `employment.md` take the root in W12.
+- **D163 — The Compact's census file changes in W12 only**, and only its literal guild path
+  (`floor.census.dirty.wire.test.ts`); the 18-step drive file is never edited.
 
 ---
 
@@ -496,10 +603,17 @@ defaulted: a body with no executive does not carry a veto that answers "no".
 | `backend/FrontRoutes.ts` | `capitalHouseFigures` | `houseFigures('capital')` | W11 |
 | `legislature.*` readers | `FloorLogic.rule/windows/openVote` | the same reads, as `Body.ruleOver`'s defaults | W9 |
 | the wire drive and census (`floor.dirty`, `floor.census.dirty`, `floor.soak.dirty`, `floor-speed.dirty`), the walk | — | **unchanged**; a new file drives the guild | W12 |
+| `SubjectLogic.resolveImpl`; every row that prints a subject's name | leaf only | a trailing path; the shortest suffix (D154, D155) | W11 |
+| `AccessRegistry`'s organization write leg; `employs` callers | every seat | not a membership seat (D149) | W10 |
+| `Authority.ts`, `EmploymentLogic.holdsAuthority` / key / override exemption, employment.md's table | six kinds | seven (D150) | W10 |
+| `pack.yaml` claims; `PackLogic`'s title installer | no readers | `readers:` (D153) | W10 |
+| the 21 citers of `/stuff/idea/Organization/the-moderators-guild`; `CONTENT_ROOTS`; `lint:folders` counts for `terminus/content/stuff/idea/Organization` and the new `content/guild` | the commons path | `/guild/moderators` (D148) | W12 |
+| `lib/events.ts`' *one emitter* note; the crawl's listener | offices | + a body's seat (D156) | W10 |
+| `GovernRail`, `GovernPhone`, `useFloor` | the Compact | each body by name; scopes carry `in` (D157) | W13 |
 | the nightly-reset marker | `wipedWithAccounts` on each record | the same (a marker follows any path); a body document carries none | — |
 | floor.md, votes.md, document-store.md, employment.md, governance.md | the Compact's legislature | a body's floor | each wave |
 
-**P26 — tests that build a path from pieces.** Grep for the segments, not the whole path: `'floor-register'`,
+**P26 — tests that build a path from pieces.** Grep for the segments, not the whole path: `'the-moderators-guild'`, `'Organization'` joined under `terminus/content`, `'floor-register'`,
 `'bills'`, `'elections'`, `legislature` joined with a house word, and `reasons/floor` readers. Each is read through
 `Body`'s path methods or rewritten in the wave that moves it.
 
@@ -524,8 +638,8 @@ defaulted: a body with no executive does not carry a veto that answers "no".
 - **P21:** `FloorLogic` loses constants and gains a per-body state record and three seat methods — one concern it
   already owns, no cluster.
 - **P23:** who holds a body's ancestors — the Compact's body is under the `/compact` claim (the executive), whose
-  pen already writes the code (never locked against; the court is its check). The guild's body is under whatever
-  G-B1 rules; **W12 lists the holder of every ancestor of that path and confirms none can file in the body's books
+  pen already writes the code (never locked against; the court is its check). The guild's body is at `/guild/moderators`,
+  under the unclaimed `/guild` (D148); **W12 lists the holder of every ancestor of that path and confirms none can file in the body's books
   or edit a filed bill** (the kind's `filed` and `ledger` refuse the plain save for every holder). The holder of a
   body's path may rewrite its declaration — that is the ruling (*kept by whoever holds the path*).
 - **P27:** n/a.
@@ -540,7 +654,7 @@ defaulted: a body with no executive does not carry a veto that answers "no".
 
 ## Waves
 
-Each ends at a commit, pushed, with `pnpm test:near`, the touched packages' `tsc`, and `lint:family` green. The
+W9–W11 depend on no open item; **W12 waits on R1**; W13 follows W12. Each ends at a commit, pushed, with `pnpm test:near`, the touched packages' `tsc`, and `lint:family` green. The
 full suite runs at code-complete and at `/finalize` only.
 
 ### W9 — The Compact is a body (no behavior change)
@@ -567,12 +681,16 @@ Still on `FloorRegister` and stock rolls.
 1. `RollRef`, `Vote.weighs`, `VoteApi.rollOf`, `houseCount`'s argument, the ranked count's read; `EmploymentApi.
    rollOf` with `membersOf` over it; `StandingApi.rollOf` gated to `VoteLogic` alone.
 2. Admission (D128), `floor-not-on-roll`; the second's rule (D140); body-kept seats (D129); no-executive passage
-   (D131, the mechanism — its two rows carry a `TODO(G-B2)` text the drive does not assert).
+   (D131, D158 — with its two ruled rows); the seating's announcement (D156).
 3. Per-body state and the roll fingerprint (D134, D135); `about` keys (D136).
 4. `DocumentApi.fileInBody`; `bill` and `election` become `filed: body`; `FloorRegister` and its rows retire;
    `enactLaw`'s pin (D133).
-5. A **fixture body** in `test-fixtures` (one house by `{ position }` of a fixture organization that holds the
-   fixture path, heads, a kept seat, no executive) — the unit and wire proof of everything above without the guild.
+4a. The pen and the readers: the floor reads as the world and gates the reader once (D152); a membership seat does
+   not write (D149, its census first); `body-seat` and `FloorApi.holdsSeat` (D150, D151); a claim's `readers`
+   (D153).
+5. A **fixture body** in `test-fixtures` (D161: one house by `{ position }` of a fixture organization that holds the
+   fixture path through a `readers: private` claim and is headed by the body's own seat with a caretaker; heads, no
+   executive, its own rule numbers) — the unit and wire proof of everything above without the guild.
 6. votes.md (the roll, heads), document-store.md (the `body` kind, the `body` transport, the register's exit),
    employment.md (`rollOf`; the ⚠ on `holdersOf` stays).
 
@@ -581,10 +699,16 @@ ballot weighs nothing; a logged-out member is on the roll; two characters of one
 a seat of an organization that does not hold its path refuses at parse; `laws` outside the holder's title refuses
 at parse and at enactment; `fileInBody` refuses a path with no body, a kind not `filed: body`, a house key the body
 does not declare, and any caller but `FloorLogic`; the plain `save` of a `bill` still refuses. Security: an audit
-test that a body document at `/home/<x>` cannot cause a write outside `/home/<x>` by any floor act.
+test that a body document at `/home/<x>` cannot cause a write outside `/home/<x>` by any floor act; on the private
+fixture, every `FloorApi` read and every source scope refuses a non-reader and serves a member, a wake walks with
+no actor, a member cannot write the declaration, the seat's holder can and the caretaker no longer can, and the
+seat is read from inside a floor write without waiting (risk B). The PM's `config` does not move the fixture's
+windows.
 
 ### W11 — `--in`
 
+0. The naming rule (D154) in `GrammarApi`, `SubjectLogic.resolveImpl` on it, `SubjectApi.nameFor` and the hints
+   (D155) — the subject suites unchanged for single words.
 1. The option on the three views and their subcommands; `house` not required on `election`'s six; `FloorApi`'s
    `inBody`; D122's resolution and its two rows; D138's shift with the census's bare-subcommand bytes; D139's draft
    marker.
@@ -594,33 +718,61 @@ test that a body document at `/home/<x>` cannot cause a write outside `/home/<x>
 **Acceptance.** Census and drive unchanged (every Compact command with no `--in`). Against W10's fixture body, over
 the wire: `--in <path>` and `--in <last word>` reach it; `--in nothing` and an ambiguous word answer the approved
 lines (two fixture bodies sharing a leaf); `election stand --in <fixture> "statement"` binds the statement;
-`election close` with no house in the Compact answers what it did.
+`election close` with no house in the Compact answers what it did; `forum read <a>/<leaf>` opens one of two
+subjects sharing a leaf, the bare leaf answers the ambiguity line, and each one's printed hint is its shortest suffix
+for that reader.
 
-### W12 — The Moderators' Guild's government *(blocked on G-B1, G-B2)*
+### W12 — The Moderators' Guild's government *(R1 confirmed first)*
 
-1. The terminus pack: `content/bodies/moderators.yaml` (D146) at the ruled path, the title claim giving the guild
-   that extent. P23's ancestor list.
-2. The law's notes (D147).
-3. The drive (below), in `packages/wire/tests/floor-bodies.dirty.wire.test.ts`, on a world that adds `terminus`.
-4. floor.md § The second body; the row's and charter's comments.
+1. **The root and the move (D148), one commit:** prove a row and a document share `/guild/moderators` (CMS tree,
+   `lint:instanceable`, the folder/leaf rule) on an empty pair first; then the row to `content/guild/moderators.yaml`
+   with its `body-seat` authority (D150), all 21 citers, `CONTENT_ROOTS`, the folder ratchets, the claim with
+   `readers: private`.
+2. `content/bodies/moderators.yaml` (D146). P23's ancestor list: `/guild` (unclaimed), `/guild/moderators` (the
+   guild) — confirm by test that no member, and nobody but the seat's holder or the caretaker, writes there, and
+   that nobody at all edits a filed bill.
+3. The two ruled rows (D158). The law's notes (D147), the row's and the charter's comments.
+4. The drive (below), in `packages/wire/tests/floor-bodies.dirty.wire.test.ts`, on a world that adds `terminus`.
+5. floor.md § The second body; content-packs.md (the root); employment.md and moderation.md (the path, the seventh
+   kind's shipped use).
 
-**Acceptance.** The guild's drive green; the Compact's drive, census and soak files untouched and green on the same
-world set; `lint:family` green; the MR notes the content reset (D145).
+**Acceptance.** The guild's drive green; every wire and e2e file in the citer list green or compiled against the
+new path (`hiring`, `court`, `moderation-go-live`, `privacy-holes`, `broadcast` re-run — they exercise the moved
+row); the Compact's drive untouched and green; `lint:family` green (`lint:openings` holds the constable's and the
+show moderator's `requires.member` pair on the new path); the MR notes D160 and D162.
+
+### W13 — The rail lists your bodies
+
+1. `FloorApi.myBodies`, the source's `bodies` scope (D157).
+2. `useFloor` carries `in` on every scope; `GovernRail` and `GovernPhone` list each body by its name, the Compact
+   first, each opening the Compact's own pages with that body's names (already name-driven since W9); the buttons
+   send `--in <path>` for a body that is not the default; the discussion button sends the subject's path.
+3. Render tests beside the Govern components; client-shell.md § Govern.
+
+**Acceptance.** A member of the guild sees two entries and reads the guild's docket, house and election on the
+Compact's pages; someone off its roll sees the Compact alone; a one-house body's pages show no empty house list;
+the Compact's screen is pixel-for-word what it was for a viewer on no other roll (the existing Govern tests,
+unedited). **One browser walk at code-complete** (B3): a guild member opens Govern, switches body, supports a rule.
 
 ---
 
 ## The drive — the Moderators' Guild's body
 
-World: the Compact's drive cast (**P** the PM, **K** the Clerk of the Courts) plus **M1–M4**, admitted to the guild
-by its shipped path (each applies through the guild's ad; K, its caretaker, admits), and **X**, never admitted. The
-PM shortens the windows with `config` as the Compact's drive does (D81, D123).
+World: the Compact's drive cast (**P** the PM, **K** the Clerk of the Courts — the guild's caretaker until its
+first election) plus **M1–M4**, admitted to the guild by its shipped path (each applies through the guild's ad; K
+admits), and **X**, never admitted.
 
-1. **instant · player.** X reads `bill --in moderators`, `chamber --in moderators`, `election --in moderators`: the
+1. **instant · player.** K, holding the guild's pen as caretaker, rewrites the body's rule numbers to the drive's
+   short windows (the plain document write); `config` is **not** used, and the PM's `config` change to
+   `legislature.certifyWindowSeconds` leaves `chamber --in moderators`'s deadlines where they were (G-B4).
+2. **instant · player.** M1 reads `bill --in moderators`, `chamber --in moderators`, `election --in moderators`: the
    approved empty docket; *The Moderators' Guild — Guild Master: vacant · members 4 · quorum 1 of 4 · waiting
    certification: none*; *Guild Master of the Moderators' Guild — vacant. Nominations open: nobody standing.*
-2. **instant · player.** `--in` by path answers the same; `--in nothing` → *There is no body called nothing.*
+   `--in guild/moderators` and `--in /guild/moderators` answer the same; `--in nothing` → *There is no body called
+   nothing.*
 3. **instant · player.** X: `bill draft "Publish every tally" --in moderators` → *You are not on the Moderators'
-   Guild's roll.*; X's `election stand --in moderators "…"` the same.
+   Guild's roll.*; X's `bill --in moderators` → the store's not-public line (G-B5, D152); `cat` of a guild bill's
+   path the same. M4, a member, cannot `save` over the body's declaration or the guild's row (D149).
 4. **instant · player.** M1 and M2 stand with statements (*You stand for Guild Master of the Moderators' Guild. Your
    statement is on the record.*); `election --in moderators` shows both; a ballot is refused while nominations are
    open.
@@ -628,20 +780,28 @@ PM shortens the windows with `config` as the Compact's drive does (D81, D123).
    heads and certifies itself at its window's end; the vote opens.
 6. **instant · player.** M1–M4 cast ranked ballots; one changes theirs.
 7. **staged.** The window closes: the winner is seated; `chamber --in moderators` names the Guild Master;
-   `election --in moderators` shows the rounds, the rankings without names, *Unattested.*; `office` does **not**
-   list a Guild Master and no office-changed event fired.
-8. **instant · player.** K attests: `election attest --in moderators`; it shows attested.
+   `election --in moderators` shows the rounds, the rankings without names, *Unattested.*; the office-changed event
+   fired once with *The Moderators' Guild elected ‹name› as its Guild Master.*; `office` lists no Guild Master.
+8. **instant · player.** K attests: `election attest --in moderators`. **The Guild Master now admits:** a fifth
+   applicant's application is decided by the Guild Master, and K's attempt to decide one is refused (G-B3); the
+   Guild Master, not K, now writes at `/guild/moderators`.
 9. **instant · player.** M2 drafts a guild rule with `--in moderators`, writes it, files it — **bill 1 of the
-   guild** while the Compact's own numbering is untouched (`bill` with no `--in` does not show it); M2 cannot second
-   it; X's second is refused (not on the roll); M3 seconds it.
+   guild**, while `bill` with no `--in` does not show it; M2 cannot second it; X's second is refused; M3 seconds it.
+   With a Compact `bill-1` also on the floor, M2's `bill 1 --in moderators` prints `Discussion: forum
+   moderators/bill-1` and the Compact's prints its own shortest suffix; `forum read moderators/bill-1` opens the
+   guild's; bare `forum read bill-1` answers the approved ambiguity line for M2 and opens the Compact's for X.
 10. **staged.** M1–M3 support; the count crosses and waits certification; the Guild Master `chamber certify 1 --in
-    moderators` (or the window ends) — with one house and no executive the rule is enacted: the `law` document under
-    the guild's laws is in force with `enactment.deliberation` naming the bill. *(The line: G-B2.)* No crawl line.
-11. **instant · player.** The Compact beside it: `bill`, `chamber`, `election` with no `--in` read exactly as step 1
-    of the Compact's drive on this world.
-12. **restart.** The guild's bill, its positions, the election record, the seat and the enacted rule read back.
+    moderators` — with one house and no executive the rule is enacted: `bill --in moderators` lists *1 passed —
+    enacted.*, `bill 1 --in moderators` prints *Passed by the Moderators' Guild, ‹date›; enacted.*, the `law`
+    document under `/guild/moderators/rules` is in force. Nothing was offered to the crawl.
+11. **instant · player.** The Compact beside it: `bill`, `chamber`, `election` with no `--in` read as step 1 of the
+    Compact's drive on this world.
+12. **restart.** The guild's bill, its positions, the election record, the seat (and with it who admits and who
+    holds the pen) and the enacted rule read back.
 13. **staged.** A member admitted after a settled read appears in `members` at the next read (D135); a member
     logged out stays on the roll (D127).
+14. **instant · player (render, W13).** M1's Govern rail lists the Compact and the Moderators' Guild; X's lists the
+    Compact alone.
 
 No soak step: the guild's windows are the platform's, already spanned by the Compact's soak file.
 
@@ -653,8 +813,8 @@ No soak step: the guild's windows are the platform's, already spanned by the Com
 |---|---|
 | verb | `bill`, `chamber`, `election` — unchanged, innate on `CitizenMixin` |
 | affordance | unchanged; no app, no new contribution |
-| data | the `body` kind's declaration; `content/bodies/legislature.yaml` (platform) and `moderators.yaml` (terminus) — ⚠ `content/bodies` must be a declared `shipped.dir` or the installer walks the files as template rows and refuses them for no `class:`; the guild's title claim in the terminus `pack.yaml`; the three new reason rows |
-| load | `BodyCatalogue`'s row at `/platform/idea/catalogue/BodyCatalogue` (a kind whose service is not resident parses through the class — confirm at install); the guild's `Organization` row loaded by path at the roll read; the drive world must list `terminus` |
+| data | the `body` kind's declaration; `content/bodies/legislature.yaml` (platform) and `moderators.yaml` (terminus), the row at `content/guild/moderators.yaml`, the claim with `readers: private` (⚠ a claim whose `readers` is not applied leaves the guild public and nothing fails — W12 asserts the setting exists) — ⚠ `content/bodies` must be a declared `shipped.dir` or the installer walks the files as template rows and refuses them for no `class:`; the five new reason rows |
+| load | `BodyCatalogue`'s row at `/platform/idea/catalogue/BodyCatalogue` (a kind whose service is not resident parses through the class — confirm at install); the guild's `Organization` row loaded by path at the roll read (⚠ every `requires.member` and `hiredBy` pair must name `/guild/moderators` on both sides or the seat silently has no guild — `lint:openings`); the drive world must list `terminus` |
 | arg gate | ⚠ `in` declared on **each** subcommand as well as the view — an option only on the top level is unknown after a subcommand word; ⚠ `house` required on a one-house body fails closed (`election close --in moderators` would be a shape error with no line): D138; ⚠ a `--in` value with an apostrophe or spaces is quoted like any value |
 
 ---
@@ -670,11 +830,38 @@ No soak step: the guild's windows are the platform's, already spanned by the Com
 | verbs innate; the roll decides | D128; drive 3, 9 |
 | separate from civics | no civics file in any wave's diff |
 | the second body: one house, heads, elects its Guild Master, the Clerk attests, rules as bills, no veto | W12; drive 4–10 |
+| G-B1 the root and the move · G-B2 the two lines · G-B3 admissions · G-B4 own numbers · G-B5 members-only · G-B6 the event · G-B7 the rail · G-B8 the suffix · G-B9 fills | D148 · D158 · D150 · D146 · D153 · D156 · D157/W13 · D154–D155 · D131, D139, D146 — drive 1, 3, 7–10, 14 |
 | every Compact line unchanged | W9's census; the 18-step drive untouched in every wave |
 
 ---
 
 ## Risks
+
+**New with the rulings (the first four are the ones to attack):**
+
+- **A. Title through the guild's organization hands every member the pen (R1, D149).** Unfixed, any member edits the
+  declaration, the guild's own row (its authority, its seats) and its laws. The fix changes a kernel access rule;
+  its census (every `employs` caller, every membership seat) comes before the change, and the `/finalize` audit
+  should start here.
+- **B. `holdsSeat` sits inside the access gate (D151).** Read rule → organization → authority → the body's seat →
+  the body's books, which are behind the same read rule and the floor's own write turn. A walk, a turn or a
+  `mayRead` anywhere in that read is a deadlock or an infinite regress. Proven on the fixture body (D161) with a
+  test that reads the seat from inside a floor write.
+- **C. The floor now reads as the world (D152).** One missed entry point leaks a members-only body's bills,
+  positions or roll count to anyone; one missed `asWorld` makes a wake's walk refuse. W10 lists every public static
+  of `FloorApi` and every source scope against a private fixture body, reader and non-reader each.
+- **D. The row's move (D148).** 21 citers, a kept collection keyed by the path (`hires`), and four other builds'
+  wire drives that hire through the guild. A missed `requires.member` fails closed and silent (a constable seat
+  with no guild). `lint:openings` and the re-run drives are the proof; the resets are D160.
+- **E. A second caretaker path to the PM.** While the Guild Master's seat is vacant the Clerk's office is caretaker,
+  and a vacant Clerk's duties are the PM's — so on a cold box the PM holds a private guild's pen and may rewrite its
+  body. That is the charter as written (and the nightly wipe re-vacates the seat every night); stated, not changed.
+- **F. A hint worded per reader (D155)** cannot live in a shared scope: the view carries the path and the terminal
+  line is worded in the actor's frame. A hint worded once and cached would print one reader's suffix to another.
+- **G. The suffix rule touches every `forum`/`chat`/`subject` command.** A single word must resolve exactly as
+  before; the subject suites and the floor's census pin it.
+
+**From the first pass:**
 
 1. **The roll of a guild (D127).** The only durable membership read is `hires`; a member appointed before that
    record exists only as a live holder and drops off the roll when they log out. The union keeps the built
@@ -699,11 +886,11 @@ No soak step: the guild's windows are the platform's, already spanned by the Com
 
 | seam | attach point | leaves as |
 |---|---|---|
-| the Guild Master as the guild's appointing authority | a `PrincipalRef` kind naming a body's seat | G-B3 |
 | an executive a body keeps itself | `Body.executive` | with the PM's election (§ 7e) |
 | a body's own counting method, committees | `Body.ruleOver` | § 7d, § 7l |
 | civics' councils legislating | a `Government` pointing at a body's path | the ruling's *later* |
-| Govern for other bodies | `FloorSubscriptionParams.in` | G-B7 |
+| a guild's own pack | the terminus pack's `content/guild/` | the sweep (D159) |
+| a guild's public member count beside a private body | `chamber`'s read gate (D152) | R2 |
 | a founding command | the plain `save` of a `body` document | not worded; none built |
 | a `hires` backfill for pre-record members | `EmploymentApi.rollOf` | employment |
 
@@ -716,7 +903,9 @@ ElectionLedger}.ts` · `platform/idea/catalogue/BodyCatalogue.ts` · `lib/vote/V
 `platform/idea/api/PackLogic.ts` · `platform/idea/source/FloorSource.ts` ·
 `platform/idea/registry/FloorRegister.ts` (retired) · `packages/types/src/index.ts` ·
 `packages/content/platform/content/{kinds,bodies,reasons/floor,platform/cmd/governance}/` ·
-`packages/content/terminus/{pack.yaml,content/bodies/}` ·
+`packages/content/terminus/{pack.yaml,content/bodies/,content/guild/}` · `lib/employment/Authority.ts` ·
+`platform/idea/registry/AccessRegistry.ts` · `api/grammar.ts` · `platform/idea/api/SubjectLogic.ts` · `lib/events.ts` ·
+`packages/server/scripts/check-boot-entries.ts` ·
 `packages/content/compact-law/content/law/moderators-guild-charter.yaml` ·
 `packages/client/src/components/govern/` · `packages/wire/tests/floor*.wire.test.ts` ·
 `docs/subsystems/{floor,votes,document-store,employment}.md`.
