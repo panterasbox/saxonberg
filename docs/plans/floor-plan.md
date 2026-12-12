@@ -1103,6 +1103,37 @@ outside the labor-code-sweep slate.
   `lint:lib-statics` to 334: master's new `CapitalSplit.parse` had been offset on master by a conviction static the floor
   had already deleted. Caller audit: StreamLogic only (plus two tests) — construction, so it belongs on the value class
   (CLAUDE.md, the 2026-12-11 audit: never `@internal`): `new CapitalSplit(data)`. 333 holds.
+- **D114 — Your own position and ballot, marked (W8b; the owner's ruling 1, 2026-12-11).** A fifth floor scope, `mine`
+  (`FloorMine` in `@saxonberg/types`: positions · ballots · `speakerOf` · `primeMinister`), the only scope that is not
+  everyone's. Chosen as the narrowest correct path: a subscription already names its session's own body
+  (`sub.holder()`), so `FloorSource` reads `mine` per subscription — never coalesced, never pushed to another — by
+  asking that body to read ITSELF: `Citizen.ownFloor()` (gated `FromModule(FloorSource)`) →
+  `ExecutionContextApi.runAsSelf` → `FloorApi.mine()` (gated `FromMixin(Citizen)` where the caller IS the actor, by a
+  non-null identity path) → `FloorLogic.mine()`. A command was rejected: it would print to the terminal (a P16 line the
+  sheet does not have) and the screen would still have to be told. The ballot is `VoteApi.ownRanking(n)` (gated to
+  FloorLogic): the actor's own slip, `slipOf(n, account)`, through `castingVoter` — so only the face that may cast
+  reads it back, nothing is written, a closed vote answers null (its slips are gone), and no argument can name anyone.
+  The G5 property test now reads every voter's own ranking back mid-run and checks the stored rows unchanged. Pokes: a
+  floor write (`null`) re-reads every `mine`; a ballot pokes its voter's BODY (`SubscriptionApi.poke(floor, body)`),
+  which re-reads only that body's `mine` and no public scope (D94's *a ballot pokes nothing* is now *its voter's own
+  screen only*). The card marks the position (`aria-pressed` on `support`/`oppose`); the elections page prints *Your
+  ballot: 1. Wren, 2. Ash* (the owner's words — no *You can change it until …*; that stays the terminal's reply).
+  ⚠ A non-Compact character of the account sees no position and no ballot (it cannot hold one — `castingVoter`);
+  a seat changed outside the floor (`office`) reaches an open screen at the next floor write or a re-opened page.
+  B1: `FloorApi.mine`, `VoteApi.ownRanking`, `Citizen.ownFloor` and the `FloorMine` type are new surface the plan's
+  table did not list — each the narrowest seam the ruling needs (no new mixin, Api, class or kind).
+- **D115 — A seat's buttons to its holder alone (W8b; the owner's ruling 2).** `certify`/`hold`/`release` show only
+  when `mine.speakerOf` holds the house; `sign`/`veto` only when `mine.primeMinister`. The seats are asked as the law
+  asks them — `CompactApi.holdsOffice`, the check `certify` and `sign` make — so the screen never shows a button the
+  law refuses nor hides one it admits (the Speaker and PM rows carry no `appointedBy`, so `holdsOffice` is the seated
+  holder exactly). D96 stands for every other button (by stage); the server still refuses everyone else (P5). `attest`
+  (the Clerk's) is unruled and stays by stage.
+- **D116 — Labels kept; Fund's singular (W8b; the owner's ruling 3).** *Houses*, *Positions*, *Text*, *Speakers*, a
+  house page titled with its word, the phone's *‹ ‹page›*, *Room:* as a link — kept as built until the Govern design
+  session. Fund's row is `capitalHouseLine` in `floorWords.ts` (*1 member*, *members* otherwise), the front page's
+  one printer of it; the walk's pattern accepts both.
+- **D117 — `check-object-verbs`'s stale `ConvictionApi` exemption removed (W8b; the coordinator's brief).** The store
+  was deleted in W1; the exemption list is 56 now and the census holds at 0.
 ---
 
 ## ⭐⭐ Host placement
@@ -1372,6 +1403,12 @@ blocking drive from a fresh database (steps 1–18), `floor.census.dirty`, B2 an
 — they run once, after it (the merge renames `InfluenceApi` → `StandingApi`, `producer` → `labor`; D101/D102 move with
 it). Surprise: the first cut (the roll passed into `VoteApi.houseCount`) still read 2–5 s — the vote, its ballots and
 the names were re-read per house per bill (D102).
+
+**W8b — The owner's Govern-screen rulings (2026-12-11).** ✅ **Done** (`b92e0ff446`, ~45 min). D114–D117: the `mine`
+scope (your position marked, your ballot read back by your own slip, your seats), a seat's buttons to its holder, Fund's
+*1 member*, the stale exemption gone. Surprise: the first gate on `FloorApi.mine` compared identity paths and admitted a
+cross-actor call in the unit world (both null) — it now requires a non-null path, and the test proves both a refusal and
+an admission. The walk gains a check that the screen reads the ballot back; drive/walk not run here (the coordinator's).
 
 ---
 
