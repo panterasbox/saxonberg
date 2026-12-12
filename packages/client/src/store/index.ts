@@ -509,6 +509,15 @@ interface StoreState
       surface: import("@saxonberg/types").SubjectSurfaceName | null;
     } | null,
   ) => void;
+  /**
+   * ⭐ What the Govern screen shows (floor S19): the stage's page — the
+   * docket, a house, the elections, or a subject (a law, a room) by path —
+   * and the bill opened in its panel, by number.
+   */
+  governView: import("../components/govern/GovernPage").GovernView;
+  setGovernView: (
+    next: Partial<import("../components/govern/GovernPage").GovernView>,
+  ) => void;
   setSocialPanelOpen: (open: boolean) => void;
 
   /**
@@ -1312,6 +1321,8 @@ export const useStore = create<StoreState>((set, get) => ({
   setModePanelOpen: (open) => set(() => ({ modePanelOpen: open })),
   stageSubject: null,
   setStageSubject: (next) => set(() => ({ stageSubject: next })),
+  governView: { page: { kind: "docket" }, bill: null },
+  setGovernView: (next) => set((s) => ({ governView: { ...s.governView, ...next } })),
   setSocialPanelOpen: (open) => set(() => ({ socialPanelOpen: open })),
 
   // Summoned-card tier (the no-modal side panel).

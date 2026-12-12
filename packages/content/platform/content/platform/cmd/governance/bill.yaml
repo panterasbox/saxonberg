@@ -68,9 +68,10 @@ subcommands:
         field: amends
         description: "Start the draft from this law's text (by its name, e.g. standing-act)."
     args:
+      # One word, or a quoted phrase — the quotes are the phrase's edges
+      # (a greedy field keeps its quotes literally, and the title with them).
       - name: title
         type: string
-        greedy: true
         required: true
   file:
     controller: /platform/idea/cmd/governance/bill/BillFileController

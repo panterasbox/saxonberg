@@ -17,6 +17,8 @@
  * - **Explore gets a button bar**: the exits first, the top things this
  *   place affords, "⋯" for the rest, with the placed-card chips above.
  * - **Watch**: the video above the game terminal; stream chat a swipe away.
+ * - **Govern** (floor S19): the stage alone, the rail as a menu, the
+ *   opened bill full screen; the terminal keeps a strip above the bar.
  * - Cards appear INLINE under the terminal; a tap opens one as a sheet.
  * - There is no status bar; the tray lives in the left drawer.
  */
@@ -49,6 +51,7 @@ import { LinePressMenu } from "./LinePressMenu";
 import { ButtonBar } from "./ButtonBar";
 import { CardSheet } from "./CardSheet";
 import { TargetChip } from "./TargetChip";
+import { GovernPhone } from "../govern/GovernPhone";
 
 /** A card key as a command argument: quoted when it has a space or a quote. */
 function quoteKey(key: string): string {
@@ -288,27 +291,41 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
         else if (dx < -SWIPE_PX) setDrawer("right");
       }}
     >
-      <DrawerButtons>
-        <DrawerButton type="button" data-testid="open-channels" onClick={() => setDrawer("left")}>
-          ‹ channels
-        </DrawerButton>
-        <DrawerButton type="button" data-testid="open-here" onClick={() => setDrawer("right")}>
-          who&rsquo;s here ›
-        </DrawerButton>
-      </DrawerButtons>
+      {mode !== "govern" ? (
+        <DrawerButtons>
+          <DrawerButton type="button" data-testid="open-channels" onClick={() => setDrawer("left")}>
+            ‹ channels
+          </DrawerButton>
+          <DrawerButton type="button" data-testid="open-here" onClick={() => setDrawer("right")}>
+            who&rsquo;s here ›
+          </DrawerButton>
+        </DrawerButtons>
+      ) : null}
       {mode === "watch" ? (
         <Video data-testid="phone-video">
           <StreamEmbed target={watchTarget} />
         </Video>
       ) : null}
-      <Terminal
-        frames={shown}
-        onCommandClick={onCommandClick}
-        onCommandPreview={onCommandPreview}
-        onCommandSend={onCommandSend}
-        onLineMenu={setLineMenu}
-      />
-      {inline.length > 0 ? (
+      {mode === "govern" ? (
+        <>
+          <GovernPhone onSend={onCommandClick} onPreview={onCommandPreview} />
+          <Terminal
+            frames={shown}
+            strip
+            onCommandClick={onCommandClick}
+            onCommandPreview={onCommandPreview}
+          />
+        </>
+      ) : (
+        <Terminal
+          frames={shown}
+          onCommandClick={onCommandClick}
+          onCommandPreview={onCommandPreview}
+          onCommandSend={onCommandSend}
+          onLineMenu={setLineMenu}
+        />
+      )}
+      {mode !== "govern" && inline.length > 0 ? (
         <InlineStack data-testid="inline-card-stack">
           {inline.map((card) => (
             <div

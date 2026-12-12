@@ -24,6 +24,8 @@ import { CommandApi } from '../../../api/command';
 import { MessageApi } from '../../../api/message';
 import { StreamApi } from '../../../api/stream';
 import { Mml } from '../../../api/mml';
+import { SubscriptionApi } from '../../../api/subscription';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import type { HouseCount } from '../../../lib/vote/HouseCount';
 import {
   BillLedger,
@@ -174,6 +176,9 @@ export class FloorLogic extends ApiLogic {
    * was appended at a reading), which is never later than the truth.
    */
   private lastReadingS: number | null = null;
+
+  /** A reconcile queued in the write turn and not yet started — the one later reads join. */
+  private queuedReconcile: Promise<void> | null = null;
 
   /* ─────────────────────────── reads ─────────────────────────── */
 
@@ -390,7 +395,7 @@ export class FloorLogic extends ApiLogic {
         events: [],
         wipedWithAccounts: true,
       };
-      await (await this.register()).file(n, record as unknown as Record<string, unknown>);
+      await this.refile(record);
       // ⭐ D24: its discussion — the ordered forum lit, under the law it
       // amends (or the floor), dying with the bill at the nightly reset.
       await SubjectApi.makeFor(this.subjectPathOf(record), {
@@ -461,6 +466,7 @@ export class FloorLogic extends ApiLogic {
     }
     const refused = await VoteApi.cast(onFloor.vote, answer);
     if (refused !== null) return this.no(refused.reason, refused.facts);
+    this.pokeScreen();
     this.arm(await this.nextDeadline());
     return this.yes(side === 'support' ? 'floor-supported' : 'floor-opposed', { n: onFloor.n });
   }
@@ -474,6 +480,7 @@ export class FloorLogic extends ApiLogic {
     if (onFloor.kind === 'refused') return onFloor.answer;
     if (!member.compact) return this.no('floor-not-compact', {});
     if (!(await VoteApi.drop(onFloor.vote))) return this.no('floor-no-position', { n: onFloor.n });
+    this.pokeScreen();
     this.arm(await this.nextDeadline());
     return this.yes('floor-dropped', { n: onFloor.n });
   }
@@ -725,6 +732,7 @@ export class FloorLogic extends ApiLogic {
       let vote = ledger.closingVote();
       if (side === 'drop') {
         if (vote === null || !(await VoteApi.drop(vote))) return this.no('floor-election-no-closing-position', {});
+        this.pokeScreen();
         return this.yes('floor-election-closing-dropped', { house: house.word });
       }
       const choice = side === 'close' ? 1 : 2;
@@ -748,6 +756,7 @@ export class FloorLogic extends ApiLogic {
       }
       const castRefused = await VoteApi.cast(vote, choice);
       if (castRefused !== null) return this.no(castRefused.reason, castRefused.facts);
+      this.pokeScreen();
       return this.yes(side === 'close' ? 'floor-election-close' : 'floor-election-keep', { house: house.word });
     });
     this.arm(await this.nextDeadline());
@@ -1064,6 +1073,7 @@ export class FloorLogic extends ApiLogic {
   private async fileElection(record: ElectionRecord): Promise<void> {
     const register = await StuffApi.singleton<FloorRegister>(ELECTION_REGISTER);
     await register.file(record.n, record as unknown as Record<string, unknown>, record.house);
+    this.pokeScreen();
   }
 
   /** A refusal the election's record gave, as the act's answer. */
@@ -1106,8 +1116,15 @@ export class FloorLogic extends ApiLogic {
    * ⭐ Append what the clock has made due on every bill, then arm the one
    * wake at the next deadline. Runs in the write turn.
    */
-  private async reconcile(): Promise<void> {
-    await this.inTurn(async () => {
+  private reconcile(): Promise<void> {
+    // ⭐ A reconcile already queued and not yet started is joined, never
+    // queued twice (W7): every read reconciles first, and the Govern
+    // screen's source reads several scopes at once, so N reads queued
+    // behind one act cost one walk of the floor, not N. One that has
+    // started is not joined — it may have read the clock before the caller.
+    if (this.queuedReconcile !== null) return this.queuedReconcile;
+    const run = this.inTurn(async () => {
+      this.queuedReconcile = null;
       const now = this.nowS();
       const windows = this.windows();
       let next: number | null = null;
@@ -1120,6 +1137,8 @@ export class FloorLogic extends ApiLogic {
       this.lastReadingS = now;
       this.arm(next);
     });
+    this.queuedReconcile = run;
+    return run;
   }
 
   /** One bill's due events appended and acted on; the next moment it falls due. */
@@ -1385,9 +1404,21 @@ export class FloorLogic extends ApiLogic {
     return StuffApi.singleton<FloorRegister>(BILL_REGISTER);
   }
 
-  /** File a bill again — only its growing lists changed (the kind's ledger refuses anything else). */
+  /** File a bill — first, or again when only its growing lists changed (the kind's ledger refuses anything else). */
   private async refile(bill: BillRecord): Promise<void> {
     await (await this.register()).file(bill.n, bill as unknown as Record<string, unknown>);
+    this.pokeScreen();
+  }
+
+  /**
+   * ⭐ P17: the Govern screen's source is told the floor may have changed —
+   * a method call to its one consumer, no event (floor S16). Called after
+   * every filing (an act's, and each reconcile that appended) and every
+   * position cast or dropped; a secret ballot changes no read, so it pokes
+   * nothing.
+   */
+  private pokeScreen(): void {
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null);
   }
 
   /** ⭐ D24: a bill's subject — under the law it amends, or the floor; one across its versions. */

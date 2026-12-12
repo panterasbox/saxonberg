@@ -102,6 +102,7 @@ interface SubscriptionChange { op: 'add' | 'replace' | 'update' | 'remove'; key:
 | `PressFeedSource` | — | the live window | the releaseId | the press's mutators (`null` holder) |
 | `MapCopySource` | `{ locality? }` | your map, claims tagged | `<locality>\|<claim key>` | `NavigationApi.recordPlace`, by owner key (one save per document per beat) |
 | `WhereaboutsSource` | — | `{ sections }` | the section's name | wakes itself — its declared table, `WHEREABOUTS_WAKES` — plus the clock and a moving place |
+| `FloorSource` | `{ scope: docket \| bill \| chamber \| election, bill?, house? }` | the scope's `FloorApi` read | the scope's word | `FloorLogic`, after every filing and every position cast or dropped (`null` holder; one read per scope per beat) |
 
 A new kind of state is a new SOURCE — a class composing the mixin, and a
 row — never a new message type and never a kernel list edit.

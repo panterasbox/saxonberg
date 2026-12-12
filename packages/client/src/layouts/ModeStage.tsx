@@ -51,6 +51,10 @@ import { openForumBoard } from "../store/forumActions";
 import { TunedRail } from "../components/social/TunedRail";
 import { useOnAir } from "../lib/stream/onAir";
 import { StreamEmbed } from "../components/embed/StreamEmbed";
+import { useSubjectRail } from "../components/social/SubjectRail";
+import { GovernRail } from "../components/govern/GovernRail";
+import { GovernPage } from "../components/govern/GovernPage";
+import { BillPanel } from "../components/govern/BillPanel";
 
 const Stage = styled.div`
   display: flex;
@@ -249,8 +253,14 @@ export function usePanelOpen(): { open: boolean; units: number } {
  * does, and the shipped phone surface (its own design, W6).
  */
 export interface StageConfig {
-  panel: "navigator" | "subjects" | "tuned" | null;
+  panel: "navigator" | "subjects" | "tuned" | "govern" | null;
   focal: "video" | "subject" | null;
+  /**
+   * ⭐ What the stage's center holds (floor S19): the terminal column and
+   * the card area, or — in govern — the page over the terminal, with the
+   * opened bill in a panel at the right.
+   */
+  body?: "govern";
 }
 
 const CONFIG = {
@@ -261,6 +271,9 @@ const CONFIG = {
   // the arrangement opens `stream`; the dead deck scaffold is gone.
   watchStreamer: { panel: "tuned", focal: null },
   build: { panel: null, focal: null },
+  // ⭐ Govern (floor S19): the rail is the tree, the stage a page, the
+  // panel the opened bill; the terminal stays under the page (law 1).
+  govern: { panel: "govern", focal: null, body: "govern" },
 } satisfies Record<string, StageConfig>;
 
 /** The phone renders `PhoneShell` (App); every stage here is a desktop's. */
@@ -274,6 +287,7 @@ export const ChatStage = stageFor(CONFIG.chat);
 export const WatchViewerStage = stageFor(CONFIG.watchViewer);
 export const WatchStreamerStage = stageFor(CONFIG.watchStreamer);
 export const BuildStage = stageFor(CONFIG.build);
+export const GovernStage = stageFor(CONFIG.govern);
 /** The explore stage — the default. */
 export const ModeStage = ExploreStage;
 
@@ -497,6 +511,9 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
           {config.panel === "subjects" ? (
             <SubjectPanel onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
           ) : null}
+          {config.panel === "govern" ? (
+            <GovernRailPanel onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
+          ) : null}
           {config.panel === "tuned" && !onAir ? (
             <TunedRail onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
           ) : null}
@@ -560,6 +577,26 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
             </StripChips>
           </StripRow>
         </FullStage>
+      ) : config.body === "govern" ? (
+        <GovernBody
+          terminal={terminalBits(false)}
+          chips={placeable.map((c) => {
+            const cmd = `client-card maximize ${quoteRef(c.key)}`;
+            return (
+              <StripChip
+                key={c.instanceId}
+                type="button"
+                onClick={() => onCommandClick(cmd)}
+                onMouseEnter={() => onCommandPreview(cmd)}
+                onMouseLeave={() => onCommandPreview(null)}
+              >
+                {titleOf(c)}
+              </StripChip>
+            );
+          })}
+          onCommandClick={onCommandClick}
+          onCommandPreview={onCommandPreview}
+        />
       ) : (
         <>
           <TerminalColumn data-testid="terminal-column">
@@ -618,6 +655,87 @@ function SubjectPanel({
         onCommandClick(cmd);
       }}
     />
+  );
+}
+
+/** The govern panel: the rail, the tree (floor S19). */
+function GovernRailPanel({
+  onCommandClick,
+  onCommandPreview,
+}: {
+  onCommandClick: (command: string) => void;
+  onCommandPreview: (command: string | null) => void;
+}): React.ReactElement {
+  const subjects = useSubjectRail();
+  return <GovernRail subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />;
+}
+
+const GovernCenter = styled.div`
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+`;
+
+const GovernPageRegion = styled.div`
+  flex: 3 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  border-bottom: 1px solid ${tokens.color.border};
+`;
+
+/** The terminal under the page — never falls off (law 1). */
+const GovernTerminal = styled.div`
+  flex: 2 1 0;
+  min-height: 12rem;
+  max-width: ${tokens.width.measure}rem;
+  display: flex;
+  flex-direction: column;
+`;
+
+const GovernPanelRegion = styled.div`
+  flex: none;
+  width: ${tokens.width.panel}rem;
+  min-height: 0;
+  display: flex;
+  border-left: 1px solid ${tokens.color.borderMuted};
+  background: ${tokens.color.surface};
+`;
+
+/**
+ * ⭐ Govern's center (floor S19): the stage's page over the terminal, the
+ * placed cards as chips beneath it (a card is reached, not shown — the
+ * mode argues for the page), and the opened bill in the panel at the right.
+ */
+function GovernBody({
+  terminal,
+  chips,
+  onCommandClick,
+  onCommandPreview,
+}: {
+  terminal: React.ReactElement;
+  chips: React.ReactElement[];
+  onCommandClick: (command: string) => void;
+  onCommandPreview: (command: string | null) => void;
+}): React.ReactElement {
+  const subjects = useSubjectRail();
+  const bill = useStore((s) => s.governView.bill);
+  return (
+    <>
+      <GovernCenter data-testid="govern-stage">
+        <GovernPageRegion>
+          <GovernPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
+        </GovernPageRegion>
+        <GovernTerminal data-testid="terminal-column">{terminal}</GovernTerminal>
+        {chips.length > 0 ? <StripChips data-testid="stage-chips">{chips}</StripChips> : null}
+      </GovernCenter>
+      {bill !== null ? (
+        <GovernPanelRegion>
+          <BillPanel n={bill} subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
+        </GovernPanelRegion>
+      ) : null}
+    </>
   );
 }
 

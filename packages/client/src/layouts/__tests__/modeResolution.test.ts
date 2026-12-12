@@ -118,12 +118,19 @@ describe("resolveMode", () => {
     });
   });
 
-  it("⚠ falls back VISIBLY for a mode with no surface", () => {
-    // `govern` has no component. A silent substitution would make an
-    // unbuilt mode indistinguishable from a finished one.
-    const r = resolveMode("govern", {}, null);
-    expect(r.fallbackFrom).toEqual({ mode: "govern", arrangement: "default" });
+  it("⚠ falls back VISIBLY for an arrangement with no surface", () => {
+    // A saved arrangement this client cannot render. A silent substitution
+    // would make an unbuilt surface indistinguishable from a finished one.
+    const r = resolveMode("watch", { watch: "mine" }, null);
+    expect(r.fallbackFrom).toEqual({ mode: "watch", arrangement: "mine" });
     expect(r.mode).toBe("explore");
+  });
+
+  it("⭐ govern has its own stage now (floor S19) — no fallback", () => {
+    const r = resolveMode("govern", {}, null);
+    expect(r.fallbackFrom).toBeNull();
+    expect(r.mode).toBe("govern");
+    expect(r.def.label).toBe("Govern");
   });
 
   it("floors to explore when nothing at all is known", () => {

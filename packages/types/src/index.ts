@@ -2995,6 +2995,8 @@ export const SUBSCRIPTION_SOURCES = {
   whereabouts: '/platform/idea/source/WhereaboutsSource',
   /** ⭐ What you can type here — the `which` answer, one change (key `answer`). */
   which: '/platform/idea/source/WhichSource',
+  /** ⭐ The legislature as the Govern screen shows it — one change per scope (floor S16). */
+  floor: '/platform/idea/source/FloorSource',
 } as const;
 
 /**
@@ -3145,6 +3147,12 @@ export interface SubscriptionSources {
     snapshot: WhichAnswer;
     fields: WhichAnswer;
   };
+  /** Change key: the scope's word, always `replace` — the whole answer re-read. */
+  '/platform/idea/source/FloorSource': {
+    params: FloorSubscriptionParams;
+    snapshot: FloorSnapshot;
+    fields: FloorSnapshot;
+  };
 }
 
 /**
@@ -3159,6 +3167,220 @@ export interface WhichSubscriptionParams {
   /** `which --clashes`. */
   clashes?: boolean;
 }
+
+// ============================================================================
+// ⭐ The floor — the Compact's legislature, as its reads answer (floor S1, S16)
+// ============================================================================
+
+/**
+ * One line of a bill's diff against the law it amends: kept (`' '`),
+ * removed (`'-'`) or added (`'+'`). The server's `DocumentDiffLine`.
+ */
+export interface FloorDiffLine {
+  op: ' ' | '-' | '+';
+  text: string;
+}
+
+/** A house of the legislature by its word. */
+export type HouseWord = 'Capital' | 'Labor' | 'Consumer';
+
+/** One house's count of a bill's version on the floor, now — the figures its lines print. */
+export interface HouseFigures {
+  house: HouseWord;
+  /** The weight behind support, and behind oppose, now (ramped), whole. */
+  support: number;
+  oppose: number;
+  /** Each side's share of the house's total weight, a whole percent. */
+  supportShare: number;
+  opposeShare: number;
+  /** The standing of everyone holding support or oppose (no ramp), whole. */
+  present: number;
+  /** The house's whole weight, whole. */
+  total: number;
+  /** The weight a quorum needs, whole. */
+  needed: number;
+  quorumMet: boolean;
+  carries: boolean;
+  /** Where its certification stands for the version on the floor. */
+  certification: HouseCertificationView;
+}
+
+/**
+ * A house's certification of the version on the floor, in the floor's date
+ * words: still counting · carried and waiting (when it crossed, when it
+ * certifies itself) · held by its Speaker · certified.
+ */
+export type HouseCertificationView =
+  | { kind: 'counting' }
+  | { kind: 'waiting'; crossed: string; deadline: string }
+  | { kind: 'held'; reason: string; since: string }
+  | { kind: 'certified'; at: string; bySpeaker: boolean };
+
+/** The Prime Minister's part in a passed bill: the window open, or what they did — or silence. */
+export type PrimeMinisterView =
+  | { kind: 'window'; until: string }
+  | { kind: 'signed'; at: string }
+  | { kind: 'vetoed'; at: string; reason: string }
+  | { kind: 'silence'; at: string };
+
+/** One house as `chamber` shows it. */
+export interface ChamberView {
+  house: HouseWord;
+  /** Its Speaker by name (and since when, where the record says), or null while the seat is vacant. */
+  speaker: { name: string; since: string | null } | null;
+  /** How many members carry weight in it — its roll. */
+  members: number;
+  /** The weight a quorum needs, and the house's whole weight, whole. */
+  quorum: number;
+  total: number;
+  /** Its room, where one is kept, and whether everyone reads it. */
+  room: { path: string; readers: 'public' | 'private' } | null;
+  /** The counts carried and waiting certification: when each crossed, and when it certifies itself. */
+  waiting: Array<{ n: number; carried: string; deadline: string }>;
+  /** The counts its Speaker holds, with the public reason. */
+  held: Array<{ n: number; reason: string; since: string }>;
+}
+
+/** One bill as the docket lists it. */
+export interface DocketBill {
+  n: number;
+  title: string;
+  /** The name of who filed the version in question. */
+  author: string;
+  /** When that version was filed, in the floor's date words. */
+  filed: string;
+  /** Who seconded the version on the floor, by name; null while it seeks a second. */
+  seconder: string | null;
+  /** Each house's count, on the floor; null while it seeks a second. */
+  houses: HouseFigures[] | null;
+  /** For a bill awaiting the Prime Minister: until when, in the floor's date words. */
+  pmUntil: string | null;
+}
+
+/** A bill that left the floor lately (or was vetoed), and how. */
+export interface RecentBill {
+  n: number;
+  how: 'lapsed-unseconded' | 'lapsed-floor' | 'signed' | 'enacted-by-silence' | 'vetoed' | 'overridden';
+  /** For a lapse: the days it had (to find a second, or on the floor). */
+  days?: number;
+  /** For a veto: the Prime Minister's reason. */
+  reason?: string;
+}
+
+/** The docket (`bill`): the four lists. */
+export interface FloorDocket {
+  seeking: DocketBill[];
+  floor: DocketBill[];
+  awaiting: DocketBill[];
+  recently: RecentBill[];
+}
+
+/** One named position on a bill: whose, and its weight (whole) in each house that weighs it. */
+export interface BillPosition {
+  name: string;
+  weights: Array<{ house: HouseWord; weight: number }>;
+}
+
+/** A version by its number and filing date words. */
+export interface BillVersionLine {
+  version: number;
+  filed: string;
+}
+
+/** One bill in full (`bill <n>`). */
+export interface BillView {
+  n: number;
+  title: string;
+  /** The version shown: the one on the floor, else the one seeking a second. */
+  version: number;
+  author: string;
+  seconder: string | null;
+  /** The version on the floor and the earlier ones — null for a bill of one version. */
+  versions: { current: BillVersionLine; earlier: BillVersionLine[] } | null;
+  /** The version's text, line by line. */
+  text: string[];
+  /** The law it amends, by title — null for a new law (no diff). */
+  against: string | null;
+  diff: FloorDiffLine[];
+  /** Each house's count, on the floor; null while it seeks a second. */
+  houses: HouseFigures[] | null;
+  /** The Prime Minister's part, once the bill has passed; null before. */
+  pm: PrimeMinisterView | null;
+  supporting: BillPosition[];
+  opposing: BillPosition[];
+  /** The leaf its discussion is named by (`forum bill-12`). */
+  discussion: string;
+}
+
+/** A candidate for Speaker, by name, with their statement. */
+export interface ElectionCandidateView {
+  name: string;
+  statement: string;
+}
+
+/**
+ * The closing count of a round of nominations (E1), as its line prints it:
+ * the shares of the house's weight behind closing and behind keeping them
+ * open, a quorum or not, and — once it carries — when it certifies itself.
+ */
+export interface ClosingFigures {
+  support: number;
+  keep: number;
+  quorumMet: boolean;
+  carries: boolean;
+  /** When a crossing certifies itself, in the floor's date words; null while it does not carry. */
+  certifies: string | null;
+}
+
+/** One round of a ranked count, published without names of voters or weights (G5): each candidate's share, and who was dropped. */
+export interface ElectionRoundView {
+  shares: Array<{ name: string; share: number }>;
+  out: string[];
+}
+
+/**
+ * A house's election of its Speaker, as `election` shows it: nominations
+ * open (who stands, the closing count) · the vote or its runoff open ·
+ * the seat filled by its election (the rounds, the rankings, the
+ * attestation) · or held with no election on the record (a seat filled by
+ * the test seam).
+ */
+export type ElectionView = { house: HouseWord } & (
+  | { kind: 'nominations'; candidates: ElectionCandidateView[]; closing: ClosingFigures | null; reopened: boolean }
+  | { kind: 'voting'; runoff: boolean; closed: string; until: string; candidates: ElectionCandidateView[] }
+  | {
+      kind: 'seated';
+      name: string;
+      /** When the winner was seated: the full time words, and the day alone. */
+      seated: string;
+      seatedDay: string;
+      attested: { by: string; at: string } | null;
+      rounds: ElectionRoundView[];
+      /** Every ballot's ranking, by candidate name — no voter, no weight. */
+      rankings: string[][];
+      candidates: ElectionCandidateView[];
+    }
+  | { kind: 'held'; name: string }
+);
+
+/**
+ * ⭐ What the Govern screen keeps current (`SUBSCRIPTION_SOURCES.floor`,
+ * floor S16): one scope per subscription — the docket, one bill by its
+ * number, the houses (one, by its word, or all three), or the elections
+ * (one house's, or every seat's). Each is `FloorApi`'s own read.
+ */
+export type FloorSubscriptionParams =
+  | { scope: 'docket' }
+  | { scope: 'bill'; bill: number }
+  | { scope: 'chamber'; house?: string }
+  | { scope: 'election'; house?: string };
+
+/** A floor scope's answer, as its read gave it. */
+export type FloorSnapshot =
+  | { scope: 'docket'; docket: FloorDocket }
+  | { scope: 'bill'; bill: BillView }
+  | { scope: 'chamber'; chambers: ChamberView[] }
+  | { scope: 'election'; elections: ElectionView[] };
 
 // ============================================================================
 // The emote catalogue (what the picker draws)

@@ -1,0 +1,167 @@
+/**
+ * BillPanel — the Govern screen's PANEL: the opened bill (floor S19) — its
+ * head and versions, its text, its diff against the law it amends, each
+ * house's count and certification, the Prime Minister's part, the
+ * positions by name, the buttons its stage takes, and its discussion.
+ *
+ * Every figure is `FloorApi.bill`'s, kept current by the floor source; a
+ * button sends the sheet's command and the reply is the terminal's.
+ */
+
+import React from "react";
+import styled from "styled-components";
+import type { BillView, ForumSubjectRecord } from "@saxonberg/types";
+import { useStore } from "../../store/index";
+import { tokens } from "../ui";
+import { useFloor } from "./useFloor";
+import { Act, ArgAct, Line, Opener, Row, Section, TextLine, type Preview, type Send } from "./GovernParts";
+import {
+  billActs,
+  billHead,
+  billHouseLine,
+  cmd,
+  positionLine,
+  primeMinisterLine,
+  versionsLine,
+} from "./floorWords";
+
+const Panel = styled.aside`
+  display: flex;
+  flex-direction: column;
+  gap: ${tokens.space.sm};
+  padding: ${tokens.space.md};
+  min-width: 0;
+  overflow-y: auto;
+`;
+
+const Top = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: ${tokens.space.sm};
+`;
+
+const Title = styled.h3`
+  margin: 0;
+  font-size: ${tokens.font.title};
+  color: ${tokens.color.fgEmphasis};
+`;
+
+const Close = styled.button`
+  font: inherit;
+  background: transparent;
+  border: none;
+  color: ${tokens.color.fgMuted};
+  cursor: pointer;
+  min-width: 2rem;
+  min-height: 2rem;
+`;
+
+export interface BillPanelProps {
+  n: number;
+  subjects: readonly ForumSubjectRecord[];
+  onSend: Send;
+  onPreview: Preview;
+}
+
+export function BillPanel({ n, subjects, onSend, onPreview }: BillPanelProps): React.ReactElement {
+  const snap = useFloor({ scope: "bill", bill: n });
+  const setView = useStore((s) => s.setGovernView);
+  const bill: BillView | null = snap?.scope === "bill" ? snap.bill : null;
+  return (
+    <Panel data-testid="bill-panel" data-bill={n}>
+      <Top>
+        <Title>Bill {n}</Title>
+        <Close type="button" aria-label={`close bill ${n}`} data-testid="bill-panel-close" onClick={() => setView({ bill: null })}>
+          ✕
+        </Close>
+      </Top>
+      {bill !== null ? <BillBody bill={bill} subjects={subjects} onSend={onSend} onPreview={onPreview} /> : null}
+    </Panel>
+  );
+}
+
+function BillBody({
+  bill,
+  subjects,
+  onSend,
+  onPreview,
+}: {
+  bill: BillView;
+  subjects: readonly ForumSubjectRecord[];
+  onSend: Send;
+  onPreview: Preview;
+}): React.ReactElement {
+  const setView = useStore((s) => s.setGovernView);
+  const acts = billActs(bill);
+  const versions = versionsLine(bill);
+  const changed = bill.diff.filter((d) => d.op !== " ");
+  // Its discussion's subject, among those this viewer may read (`forum bill-12`).
+  const discussion = subjects.find((s) => s.path.endsWith(`/${bill.discussion}`)) ?? null;
+  return (
+    <>
+      <Line data-testid="bill-head">{billHead(bill)}</Line>
+      {versions !== null ? <Line>{versions}</Line> : null}
+      <Row data-testid="bill-acts">
+        {acts.second ? <Act word="second" command={cmd.second(bill.n)} onSend={onSend} onPreview={onPreview} /> : null}
+        {acts.position ? (
+          <>
+            <Act word="support" command={cmd.support(bill.n)} onSend={onSend} onPreview={onPreview} />
+            <Act word="oppose" command={cmd.oppose(bill.n)} onSend={onSend} onPreview={onPreview} />
+            <Act word="drop" command={cmd.drop(bill.n)} onSend={onSend} onPreview={onPreview} />
+          </>
+        ) : null}
+        {acts.amend ? <Act word="amend" command={cmd.amend(bill.n)} onSend={onSend} onPreview={onPreview} /> : null}
+        {acts.primeMinister ? <Act word="sign" command={cmd.sign(bill.n)} onSend={onSend} onPreview={onPreview} /> : null}
+      </Row>
+      {acts.primeMinister ? (
+        <ArgAct word="veto" argName="reason" command={(r) => cmd.veto(bill.n, r)} onSend={onSend} onPreview={onPreview} />
+      ) : null}
+      {bill.houses !== null ? (
+        <Section head="Houses" testId="bill-houses">
+          {bill.houses.map((h) => (
+            <Line key={h.house} data-house={h.house}>
+              {billHouseLine(h)}
+            </Line>
+          ))}
+          {bill.pm !== null ? <Line>{primeMinisterLine(bill.pm)}</Line> : null}
+        </Section>
+      ) : null}
+      {bill.supporting.length > 0 || bill.opposing.length > 0 ? (
+        <Section head="Positions" testId="bill-positions">
+          {bill.supporting.length > 0 ? <Line>Supporting: {bill.supporting.map(positionLine).join(", ")}</Line> : null}
+          {bill.opposing.length > 0 ? <Line>Opposing: {bill.opposing.map(positionLine).join(", ")}</Line> : null}
+        </Section>
+      ) : null}
+      <Section head="Text" testId="bill-text">
+        {bill.text.map((t, i) => (
+          <TextLine key={i}>{t}</TextLine>
+        ))}
+      </Section>
+      {bill.against !== null ? (
+        <Section head={`Diff against ${bill.against}:`} testId="bill-diff">
+          {changed.map((d, i) => (
+            <TextLine key={i} $op={d.op}>
+              {d.op} {d.text}
+            </TextLine>
+          ))}
+        </Section>
+      ) : null}
+      <Row>
+        <Line>Discussion:</Line>
+        {discussion !== null ? (
+          // Opens its board on the stage (a page, not a command).
+          <Opener
+            type="button"
+            data-testid="bill-discussion"
+            onClick={() => setView({ page: { kind: "subject", path: discussion.path } })}
+          >
+            forum {bill.discussion}
+          </Opener>
+        ) : (
+          <Line>forum {bill.discussion}</Line>
+        )}
+      </Row>
+    </>
+  );
+}

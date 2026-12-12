@@ -15,9 +15,11 @@
  * that collapse is lossy in the mode column and only the arrangement
  * column keeps them apart.
  *
- * ⚠ `govern` has no surface yet and falls back to `play`. It falls back
- * VISIBLY — see `resolveMode` — because a mode that silently renders as
- * another one is indistinguishable from a mode that is finished.
+ * ⚠ A (mode, arrangement) with no surface falls back to explore VISIBLY —
+ * see `resolveMode` — because a mode that silently renders as another one
+ * is indistinguishable from a mode that is finished. Every mode has its
+ * default now (govern since the floor build, S19); a saved arrangement
+ * the client cannot render is what falls back.
  */
 
 import type { ComponentType } from "react";
@@ -34,6 +36,7 @@ import {
   WatchViewerStage,
   WatchStreamerStage,
   BuildStage,
+  GovernStage,
 } from "./ModeStage";
 
 export interface ArrangementDef {
@@ -60,6 +63,8 @@ export const MODE_REGISTRY: Partial<
     streamer: { label: "Streamer", Component: WatchStreamerStage },
   },
   build: { default: { label: "Builder", Component: BuildStage } },
+  // ⭐ The Compact's floor (floor S19): bills, the houses, the elections.
+  govern: { default: { label: "Govern", Component: GovernStage } },
 };
 
 /** What `resolveMode` decided, including whether it had to fall back. */
@@ -117,7 +122,7 @@ export function resolveMode(
   }
 
   // A mode whose arrangement has no component. Fall back to the floor,
-  // and SAY so — this is the seam `govern` sits in today.
+  // and SAY so.
   const floor = MODE_REGISTRY[FLOOR]!["default"]!;
   return {
     mode: FLOOR,

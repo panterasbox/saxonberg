@@ -1,0 +1,301 @@
+/**
+ * floorWords — what the Govern screen reads aloud and what its buttons send
+ * (floor S19).
+ *
+ * ⭐ **Every label is the requirements' own** — the transcript's and § The
+ * words' lines, as the server's reason rows word them for the terminal
+ * (`content/reasons/floor/**`), composed here from the same figures the
+ * floor source pushed. No count is derived: a share, a weight, a quorum, a
+ * date are `FloorApi`'s, and only their grouping by thousands (`1,840`) is
+ * the screen's, as it is the terminal's.
+ *
+ * ⭐ **Every button sends the sheet's command** — `bill support 12`, `chamber
+ * hold 12 "…"`, `election vote capital Wren Ash` — so the terminal and the
+ * screen are one interface, and the server's answer (worded by its row) is
+ * the reply, in the terminal, either way. The screen never decides who may
+ * act: the model's refusal says so (P5).
+ */
+
+import type {
+  BillView,
+  ChamberView,
+  ClosingFigures,
+  DocketBill,
+  ElectionView,
+  HouseFigures,
+  HouseWord,
+  PrimeMinisterView,
+  RecentBill,
+} from "@saxonberg/types";
+
+/** The legislature's own subject — the floor, where each law has its subject. */
+export const FLOOR_SUBJECT = "/compact/legislature/floor";
+
+/** The three houses, in the order every line prints them. */
+export const HOUSES: readonly HouseWord[] = ["Capital", "Labor", "Consumer"];
+
+/** A house as a command names it (`chamber capital`). */
+export function houseArg(house: HouseWord): string {
+  return house.toLowerCase();
+}
+
+/** A whole weight, grouped by thousands (`1,840`) — the terminal's grouping. */
+export function weight(w: number): string {
+  return w.toLocaleString("en-US");
+}
+
+/** An argument as a command takes it: quoted when it has a space or a quote. */
+export function arg(text: string): string {
+  if (!/\s|"/.test(text) && text !== "") return text;
+  return `"${text.replace(/(["\\])/g, "\\$1")}"`;
+}
+
+/** Free text a command takes in quotes (a reason, a statement), always quoted. */
+export function quoted(text: string): string {
+  return `"${text.replace(/(["\\])/g, "\\$1")}"`;
+}
+
+/* ───────────────────────── the commands (the sheet) ───────────────────────── */
+
+export const cmd = {
+  second: (n: number) => `bill second ${n}`,
+  support: (n: number) => `bill support ${n}`,
+  oppose: (n: number) => `bill oppose ${n}`,
+  drop: (n: number) => `bill drop ${n}`,
+  amend: (n: number) => `bill amend ${n}`,
+  sign: (n: number) => `bill sign ${n}`,
+  veto: (n: number, reason: string) => `bill veto ${n} ${quoted(reason)}`,
+  certify: (n: number) => `chamber certify ${n}`,
+  hold: (n: number, reason: string) => `chamber hold ${n} ${quoted(reason)}`,
+  release: (n: number) => `chamber release ${n}`,
+  stand: (house: HouseWord, statement: string) => `election stand ${houseArg(house)} ${quoted(statement)}`,
+  withdraw: (house: HouseWord) => `election withdraw ${houseArg(house)}`,
+  close: (house: HouseWord) => `election close ${houseArg(house)}`,
+  keep: (house: HouseWord) => `election keep ${houseArg(house)}`,
+  dropClosing: (house: HouseWord) => `election drop ${houseArg(house)}`,
+  vote: (house: HouseWord, names: readonly string[]) =>
+    `election vote ${houseArg(house)} ${names.map(arg).join(" ")}`.trimEnd(),
+  attest: (house: HouseWord) => `election attest ${houseArg(house)}`,
+  /** The terminal's own reads of each page — what the screen shows, typed. */
+  docket: () => "bill",
+  bill: (n: number) => `bill ${n}`,
+  chamber: (house: HouseWord) => `chamber ${houseArg(house)}`,
+  elections: () => "election",
+  /** Point the terminal at a subject's chat (the chat mode's own act). */
+  chat: (path: string) => `cockpit terminal #${path}`,
+} as const;
+
+/* ───────────────────────── the docket ───────────────────────── */
+
+/** `14  Capture labor standing … — Wren, filed 2 Dec` (the transcript's column spaces are one on a screen) */
+export function seekingLine(b: DocketBill): string {
+  return `${b.title} — ${b.author}, filed ${b.filed}`;
+}
+
+/** `12  Consumer standing from tips  — Ash · seconded by Wren` */
+export function floorLine(b: DocketBill): string {
+  return `${b.title} — ${b.author} · seconded by ${b.seconder ?? ""}`;
+}
+
+/** `12  Consumer standing from tips — the Prime Minister has until 24 Teliminus 20:00` */
+export function awaitingLine(b: DocketBill): string {
+  return `${b.title} — the Prime Minister has until ${b.pmUntil ?? ""}`;
+}
+
+/**
+ * One house's count on the docket: `Capital: support 61% (1,840) · oppose
+ * 22% (660) of 3,000 · quorum met` · `Labor: no quorum (0 of 6)` · held by
+ * its Speaker.
+ */
+export function docketHouseLine(h: HouseFigures): string {
+  if (h.certification.kind === "held") return `${h.house}: held by its Speaker — "${h.certification.reason}"`;
+  if (!h.quorumMet) return `${h.house}: no quorum (${weight(h.present)} of ${weight(h.total)})`;
+  return (
+    `${h.house}: support ${h.supportShare}% (${weight(h.support)}) · ` +
+    `oppose ${h.opposeShare}% (${weight(h.oppose)}) of ${weight(h.total)} · quorum met`
+  );
+}
+
+/** A bill that left the floor lately, as *Recently* lists it. */
+export function recentLine(r: RecentBill): string {
+  switch (r.how) {
+    case "lapsed-unseconded":
+      return `${r.n} lapsed (no second in ${r.days ?? 0} days).`;
+    case "lapsed-floor":
+      return `${r.n} lapsed (${r.days ?? 0} days on the floor without passing).`;
+    case "signed":
+      return `${r.n} signed.`;
+    case "enacted-by-silence":
+      return `${r.n} enacted by silence.`;
+    case "vetoed":
+      return `${r.n} vetoed: "${r.reason ?? ""}".`;
+    case "overridden":
+      return `${r.n} overridden — enacted.`;
+  }
+}
+
+/* ───────────────────────── one bill ───────────────────────── */
+
+/** `12  Consumer standing from tips — version 1, filed by Ash, seconded by Wren` */
+export function billHead(b: BillView): string {
+  return (
+    `${b.title} — version ${b.version}, filed by ${b.author}` +
+    (b.seconder !== null ? `, seconded by ${b.seconder}` : "")
+  );
+}
+
+/** `On the floor: version 2 (filed 9 Teliminus). Earlier: version 1 (filed 2 Teliminus).` */
+export function versionsLine(b: BillView): string | null {
+  if (b.versions === null) return null;
+  const v = (x: { version: number; filed: string }) => `version ${x.version} (filed ${x.filed})`;
+  return `On the floor: ${v(b.versions.current)}. Earlier: ${b.versions.earlier.map(v).join(", ")}.`;
+}
+
+/** One house's line on a bill — counting, waiting, certified, held, or no quorum. */
+export function billHouseLine(h: HouseFigures): string {
+  const c = h.certification;
+  if (c.kind === "waiting") return `${h.house} House: carried — certifies itself ${c.deadline} unless its Speaker acts`;
+  if (c.kind === "certified") {
+    return `${h.house} House: carried — certified${c.bySpeaker ? " by its Speaker," : ""} ${c.at}`;
+  }
+  if (c.kind === "held") return `${h.house}: held by its Speaker — "${c.reason}"`;
+  if (!h.quorumMet) return `${h.house} House: no quorum`;
+  return (
+    `${h.house} House: support ${h.supportShare}% · oppose ${h.opposeShare}% · quorum met ` +
+    `(${weight(h.present)} of ${weight(h.total)} has taken a position; ${weight(h.needed)} needed)` +
+    (h.carries ? "" : " · not yet carried")
+  );
+}
+
+/** The Prime Minister's line: the window, or what they did — or silence. */
+export function primeMinisterLine(pm: PrimeMinisterView): string {
+  switch (pm.kind) {
+    case "window":
+      return `The Prime Minister: until ${pm.until}; silence enacts.`;
+    case "signed":
+      return `Signed by the Prime Minister, ${pm.at}.`;
+    case "vetoed":
+      return `Vetoed by the Prime Minister, ${pm.at}: "${pm.reason}".`;
+    case "silence":
+      return `Enacted by silence, ${pm.at}.`;
+  }
+}
+
+/** `Ash (Capital 900 · Consumer 1)` */
+export function positionLine(p: BillView["supporting"][number]): string {
+  return p.weights.length === 0
+    ? p.name
+    : `${p.name} (${p.weights.map((w) => `${w.house} ${weight(w.weight)}`).join(" · ")})`;
+}
+
+/**
+ * What a bill can be asked now, read off its view — which of the sheet's
+ * acts apply to the stage it is at. Who may is the model's answer, never
+ * the screen's: a button any person sees sends the command, and the law
+ * refuses those it does not admit.
+ */
+export function billActs(b: BillView): {
+  second: boolean;
+  position: boolean;
+  amend: boolean;
+  primeMinister: boolean;
+} {
+  const enacted = b.pm !== null && (b.pm.kind === "signed" || b.pm.kind === "silence");
+  const onFloor = b.houses !== null && !enacted;
+  return {
+    second: b.seconder === null,
+    position: onFloor,
+    amend: onFloor,
+    primeMinister: b.pm?.kind === "window",
+  };
+}
+
+/* ───────────────────────── a house ───────────────────────── */
+
+/** `The Capital House — Speaker: Wren (since 17 Teliminus)` · `… vacant (counts certify themselves)` */
+export function chamberHead(c: ChamberView): string {
+  const speaker =
+    c.speaker === null
+      ? "vacant (counts certify themselves)"
+      : `${c.speaker.name}${c.speaker.since !== null ? ` (since ${c.speaker.since})` : ""}`;
+  return `The ${c.house} House — Speaker: ${speaker}`;
+}
+
+/** `Members: 14 · quorum 1,000 of 3,000` */
+export function membersLine(c: ChamberView): string {
+  return `Members: ${weight(c.members)} · quorum ${weight(c.quorum)} of ${weight(c.total)}`;
+}
+
+/** `bill 12 (carried at 14:02, deadline 16 Dec)` */
+export function waitingItem(w: ChamberView["waiting"][number]): string {
+  return `bill ${w.n} (carried at ${w.carried}, deadline ${w.deadline})`;
+}
+
+/** `Held: bill 12 — "reason" (since 15 Teliminus)` */
+export function heldItem(h: ChamberView["held"][number]): string {
+  return `Held: bill ${h.n} — "${h.reason}" (since ${h.since})`;
+}
+
+/* ───────────────────────── the elections ───────────────────────── */
+
+/** The closing count: `Closing nominations: support 41% · keep 12% · quorum met · certifies itself …` */
+export function closingLine(c: ClosingFigures): string {
+  return (
+    `Closing nominations: support ${c.support}% · keep ${c.keep}% · ${c.quorumMet ? "quorum met" : "no quorum"}` +
+    (c.certifies !== null ? ` · certifies itself ${c.certifies}` : "")
+  );
+}
+
+/** One seat as `election` lists it (the docket's *Speakers:* line). */
+export function speakerLine(e: ElectionView): string {
+  switch (e.kind) {
+    case "nominations": {
+      const names = e.candidates.map((c) => c.name).join(", ");
+      const closing =
+        e.closing === null
+          ? ""
+          : ` Closing them: support ${e.closing.support}%` +
+            (e.closing.certifies !== null ? ` · certifies itself ${e.closing.certifies}.` : " · not carried.");
+      return `${e.house} House — vacant. Nominations open: ${names === "" ? "nobody standing" : names}.${closing}`;
+    }
+    case "voting": {
+      const names = e.candidates.map((c) => c.name).join(", ");
+      return e.runoff
+        ? `${e.house} House — runoff until ${e.until}: ${names} (tied).`
+        : `${e.house} House — vote open until ${e.until}: ${names}.`;
+    }
+    case "seated":
+      return `${e.house} House — ${e.name}, seated ${e.seatedDay}. ${e.attested !== null ? "Attested." : "Unattested."}`;
+    case "held":
+      return `${e.house} House — ${e.name}.`;
+  }
+}
+
+/** One house's election in full: its head line. */
+export function electionHead(e: ElectionView): string {
+  switch (e.kind) {
+    case "nominations":
+      return speakerLine(e);
+    case "voting":
+      return e.runoff
+        ? `${e.house} House — runoff until ${e.until}: ${e.candidates.map((c) => c.name).join(", ")} (tied).`
+        : `Speaker of the ${e.house} House — nominations closed ${e.closed}. The vote is open until ${e.until}.`;
+    case "seated":
+      return `Speaker of the ${e.house} House — ${e.name}, seated ${e.seated}. ${e.attested !== null ? "Attested." : "Unattested."}`;
+    case "held":
+      return `${e.house} House — ${e.name}.`;
+  }
+}
+
+/** `Round 1: Wren 48% · Ash 40% · Bea 12% → Bea out.` · `Round 2: … of the weight cast.` */
+export function roundLine(r: { shares: Array<{ name: string; share: number }>; out: string[] }, n: number): string {
+  const shares = r.shares.map((s) => `${s.name} ${s.share}%`).join(" · ");
+  return `Round ${n}: ${shares}${r.out.length > 0 ? ` → ${r.out.join(", ")} out.` : " of the weight cast."}`;
+}
+
+/** `Rankings (no names, no weights): 1. Wren, 2. Ash; 1. Ash` */
+export function rankingsLine(rankings: readonly string[][]): string {
+  return `Rankings (no names, no weights): ${rankings
+    .map((r) => r.map((name, i) => `${i + 1}. ${name}`).join(", "))
+    .join("; ")}`;
+}

@@ -138,10 +138,10 @@ describe('the in-world chrome, by viewport', () => {
    */
   it('⭐ a mode with no layout SAYS so (client-surface D10)', () => {
     setViewport(false);
-    useStore.setState({ clientState: { 'cockpit.mode': 'govern' } });
+    useStore.setState({ clientState: { 'cockpit.mode': 'watch', 'cockpit.arrangements': { watch: 'mine' } } });
     render(<App />);
     expect(screen.getByTestId('mode-fallback-notice').textContent).toMatch(
-      /govern isn.t laid out yet — showing explore/,
+      /watch isn.t laid out yet — showing explore/,
     );
   });
 

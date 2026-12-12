@@ -48,8 +48,10 @@ The desktop frame is four pieces:
 - **The status bar** carries the one command preview and the **tray**
   of minimized cards at its right — see § *The status bar*.
 
-A mode with no stage renders its fallback VISIBLY: *govern isn't laid
-out yet — showing explore*.
+A (mode, arrangement) with no stage renders its fallback VISIBLY: *watch
+isn't laid out yet — showing explore* for a saved arrangement this client
+cannot draw. Every mode has its default stage since the floor build gave
+**govern** one — see § *Govern — the floor's screen*.
 
 ⛔ **B42 (2026-10-31): the build first retired the top bar** and moved
 its pieces into the rail and the status bar. That was never agreed and
@@ -660,7 +662,7 @@ bar stay where the hands are).
   the channels **and the tray**, left for who is here. There is no status
   bar on a phone, so the tray lives in the drawer.
 - **Mode tabs** along the bottom (`ModeTabs`), each a real `cockpit mode
-  <m>`, hidden while the keyboard is up; `govern` is not a tab yet.
+  <m>`, hidden while the keyboard is up; `govern` is the fifth (floor S19).
 - **Chat has no button bar.** The command bar carries a **target chip**
   (`TargetChip`, "say ▾") that sets the bar's server-side prefix —
   `cockpit cli <bar> --prefix "<target>"` / `--clear` — so what the chip
@@ -730,6 +732,76 @@ tokens collapse behind a single control.
 inside an overflowing document widens the initial containing block and
 pushes `position: fixed` chrome off-screen. jsdom lays out nothing, so
 only a real browser with `isMobile: true` can see it.
+
+## ⭐ Govern — the floor's screen (floor S19)
+
+The Compact's legislature as a screen: `MODE_REGISTRY.govern` →
+`GovernStage` (`layouts/ModeStage.tsx`, `config.panel: "govern"`,
+`body: "govern"`), its parts in `components/govern/`. **Provisional** — the
+owner: *"I'll just go with whatever you design for now"*; a design session
+follows once the server machinery is final.
+
+```
+┌ rail ─────────┬ stage ─────────────────────────────┬ panel ──────┐
+│ The floor     │ the page: docket · a house ·        │ Bill 12     │
+│  · docket     │   the elections · a law or a room   │ head, versions
+│ Houses        │                                     │ [buttons]   │
+│  · Capital …  ├─────────────────────────────────────┤ houses, PM  │
+│ Election      │ the terminal (never falls off)      │ positions   │
+│ Laws · Rooms  │ [placed cards as chips]             │ text · diff │
+└───────────────┴─────────────────────────────────────┴─────────────┘
+```
+
+- **The rail is the tree** (`GovernRail`): the floor's docket, the three
+  houses, the election, the **laws** — the subjects directly under
+  `/compact/legislature/floor` this viewer may read (the forum source's
+  `subjects` scope; a bill's own subject is opened from its bill, never
+  listed as a law) — and the **rooms**: a house's room
+  (`ChamberView.room`) that is among them. Each row shows the command or
+  path that names it (`bill`, `chamber capital`, `election`, the subject's
+  path), so the rail and the terminal name a page the same way. Picking a
+  subject with a chat points the primary terminal at it (`cockpit terminal
+  #<path>`, the chat mode's own act).
+- **The stage** (`GovernPage`): the **docket** (the default — *On the
+  floor* with each house's bar and line, *Seeking a second* with `second`,
+  *Awaiting the Prime Minister*, *Recently*, and the Speakers' lines); a
+  **house** (Speaker, members and quorum, its room, the counts waiting
+  certification with `certify` and `hold`, the held ones with `release`);
+  the **elections** (each seat: who stands and their statements, the
+  closing count, `stand`/`withdraw`/`close`/`keep`/`drop`, a ranked ballot
+  composed by picking candidates in order then `vote`, the rounds, the
+  rankings, `attest`); a **law or a room** through the existing
+  `SubjectHeader` + `ForumView`, its chat in the terminal under it.
+- **The panel** (`BillPanel`): the opened bill — head, versions, the
+  stage's buttons (`second` · `support`/`oppose`/`drop` · `amend` · `sign`
+  and `veto` with its reason), each house's line and certification, the
+  Prime Minister's line, the positions by name, the text, the diff (changed
+  lines only, as the terminal prints it), and its discussion, which opens
+  the bill's board on the stage.
+- **Phone** (`GovernPhone`, inside `PhoneShell`): the stage alone, the rail
+  as a menu (a drawer opened by the page's own name), the bill full screen
+  over it; the terminal keeps a strip above the bar.
+
+⭐⭐ **Every figure is the floor source's** — `SUBSCRIPTION_SOURCES.floor`
+(`FloorSource`, scopes `docket` · `bill` · `chamber` · `election`; see
+[subscription.md](./subscription.md)), each `FloorApi`'s own public read,
+held by `useFloor`. The client derives no count: a share, a weight, a
+quorum and a date are the server's; only grouping by thousands (`1,840`)
+is the screen's, as it is the terminal's.
+
+⭐⭐ **Every label is the requirements' words** (`floorWords.ts`, composing
+the same lines the reason rows word for the terminal), and **every button
+sends the sheet's command** — its label the subcommand's word, its hover
+the command in the status bar — so the terminal and the screen are one
+interface and the reply is the terminal's. A command with free text (a
+veto's or hold's reason, a statement) is a field named by the sheet's
+argument and the word, the forum composer's pattern.
+
+⚠ **The screen never decides who may act** (P5). A button shows by the
+STAGE the record is at (a bill seeking a second offers `second`, a count
+waiting certification `certify`/`hold`), never by whether the viewer
+holds a seat or a position: the model answers that, in the terminal, by
+its row (*Only the house's Speaker certifies its count early.*).
 
 ## The widget shelf
 
