@@ -1,0 +1,7 @@
+# Bare `teleport` (first-hour W3): the act needs a stop. A travel node
+# standing here may say how its board is read (`TravelNode.boardHint`); the
+# kernel names no network.
+facts:
+  hint: text
+says: "Teleport where?{% if hint != '' %} {{ hint }}{% endif %}"
+topic: act.deed

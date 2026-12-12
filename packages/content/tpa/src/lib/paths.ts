@@ -7,4 +7,6 @@
 export const TpaPaths = {
   /** The cloneable TPA travel card (a credential you can hand to someone). */
   travelCard: '/system/tpa/thing/travel-card',
+  /** A ticket for one ride, printed at a ticket window (first-hour W4). */
+  travelTicket: '/system/tpa/thing/travel-ticket',
 } as const;

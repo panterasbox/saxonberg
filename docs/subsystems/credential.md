@@ -40,7 +40,7 @@ A credential conflates two separable jobs. Keeping them apart is what makes
   record**, read by the smart consumer that already exists (`BankingApi`,
   the TPA fork).
 
-The travel credential only ever did authorization — its verbs (`register`,
+The travel credential only ever did authorization — its verbs (`tpa register`,
 `teleport`) come from the terminal and the general verb set, not the
 credential. The payment credential did both.
 
@@ -78,7 +78,7 @@ reflection). It knows its `kind` and serializes itself to a plain
   three paths and a kernel with no teleport pack has an empty floor and is
   correct); `fromData` unions saved entries on top of the floor, never
   clearing it. **Presentation-vs-clearance down-payment:** the record
-  satisfies the `teleport`/`register` *instrument* gate wherever it is held,
+  satisfies the `teleport`/`tpa register` *instrument* gate wherever it is held,
   but travel **clearance** is bound to the traveller's **identity** — read
   from and written to their aether-hosted wallet only, never a carried
   `TravelCard` (see [fasttravel.md](./fasttravel.md) § Identity-bound
@@ -138,7 +138,7 @@ for the kind (`CredentialByKind` map).
   — a carryable TPA card: a bearer **instrument**, never a clearance store (its
   floored `travel` record satisfies the instrument gate; authorization is
   identity-bound). `defaultCredentialKinds = ['travel']`; affords no
-  holder-verbs (the terminal affords `register`; the ticket clerk hands one out
+  holder-verbs (the terminal affords `tpa register`; the ticket clerk hands one out
   free via `procure card`).
 
 The cards stay **thin per-kind subclasses** — they share storage, resolution,
@@ -182,10 +182,10 @@ on-person-first emission keeps the implant-first preference.
   `PaymentCredential` value-object's own behavior — the wallet verb holds the
   record and calls it directly (no gate to route through `BankingApi`). See
   [banking.md](./banking.md).
-- **Fast travel** — the `teleport` TPA fork and `register`
-  (`TeleportController` / `RegisterController`), the
-  `requiresTravelCredential` validator, and `FastTravel.renderDepartures` all
-  resolve the holder and read the `travel` record. See
+- **Fast travel** — the node's `quoteRide` (which the ride and the board,
+  `FastTravel.renderDepartures`, both ask) and `tpa register`
+  (`FastTravel.registerFor`) present the `travel` record with
+  `presentCredential('travel', node)`. See
   [fasttravel.md](./fasttravel.md).
 
 ## Persistence
@@ -259,7 +259,7 @@ Registry: `Mixins.CredentialWallet` (`lib/mixin.ts`),
 - [banking.md](./banking.md) — the `payment` credential consumer (settlement,
   the risk ladder, the `wallet` verb).
 - [fasttravel.md](./fasttravel.md) — the `travel` credential consumer (the
-  TPA fork, `register`, the scan-to-register unlock + born-with floor).
+  TPA fork, `tpa register`, the scan-to-register unlock + born-with floor).
   ⚠ Since the TPA reform the credential gates the *network*, never
   teleportation itself: the kernel `teleport` verb's free-movement and
   anchored-spell forks read no credential at all.

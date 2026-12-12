@@ -87,6 +87,7 @@ describe("Coin identity includes the currency — no invisible mint by merge", (
       key: "testcoin",
       unit: "testcoin",
       plural: "testcoins",
+      sign: "T",
       issuer: "test-mint",
       governorOffice: "test-mint-governor",
       minorPerUnit: 1,

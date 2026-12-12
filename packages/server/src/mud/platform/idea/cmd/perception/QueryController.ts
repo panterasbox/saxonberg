@@ -312,9 +312,10 @@ export default class QueryController extends CommandController<QueryModel> {
     const out: CarriedTiers = { held: [], regions: [], worn: [], ready: [], packed: [], loose: [] };
     const regions = new Map<string, CarriedTiers['regions'][number]>();
     // ⭐ A holder has an inside of its own (W9): a satchel, a pack — never a
-    // coat, whose insides are its pockets (listed by region below).
-    const isHolder = (x: Stuff): x is Stuff & Container =>
-      MixinApi.isContainer(x) && !x.isAgent() && x.hasInterior();
+    // coat, whose insides are its pockets (listed by region below). The body
+    // says which of its things are (first-hour D3).
+    const holders = new Set(carrier.carriedHolders().map((h) => h.stuffId));
+    const isHolder = (x: Stuff): x is Stuff & Container => holders.has(x.stuffId);
     const group = (host: Stuff & Placing, region: string, x: Stuff): void => {
       const key = `${host.stuffId}\u0000${region}`;
       let g = regions.get(key);

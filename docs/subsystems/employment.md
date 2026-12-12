@@ -633,6 +633,14 @@ seat is the shipped one; a time-wage seat is paid by its shift. Nobody on
 shift is the refusal *"There's nobody here to do the work."* See
 [retail.md § A priced service is performed by a PERSON](./retail.md).
 
+⭐ The offer is anything with a `house()` (`Pick<PricedOffer, 'house'>`),
+not only a Tariff: a TPA **ticket window** asks
+`CraftingApi.fulfillingHand(buyer, window)` for whoever is on shift in a
+`fulfills` seat of the house the window is an operating location of, and
+nobody on shift is *Nobody's selling tickets right now.*
+([fasttravel.md § The board, the quote and the
+ticket](./fasttravel.md#the-board-the-quote-and-the-ticket)).
+
 ### ⚠ What this replaced, and why
 
 Until the trades-and-labor build a Position carried `confers: string[]` —

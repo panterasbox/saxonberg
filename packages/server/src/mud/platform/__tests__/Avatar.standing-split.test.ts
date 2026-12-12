@@ -176,7 +176,7 @@ describe('standing splits by level', () => {
    *
    * There are two entry points to this figure and they serve different
    * screens: `standingForHost` for everything in-world (the `standing`
-   * verb, `profile`, the dashboard field), and `standingForAccount` for
+   * verb, `score`, the dashboard field), and `standingForAccount` for
    * the character-select roster — where no host exists at all, because
    * the player is not embodied. The previous attempt at this roll-up
    * computed them separately and they drifted.
@@ -273,7 +273,7 @@ describe('standing splits by level', () => {
   /*
    * The seam is what stops the three surfaces disagreeing — the defect
    * the first attempt shipped, where the dashboard was account-level
-   * and `standing` / `profile` were not.
+   * and `standing` / `score` were not.
    */
   it('routes the dashboard field through the same seam the verbs use', () => {
     // ⚠ The wire carries the band NAME, not a serialized `Band` value

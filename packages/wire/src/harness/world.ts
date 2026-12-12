@@ -1009,4 +1009,31 @@ export function backdateCopies(byMs: number): void {
   );
 }
 
+/**
+ * ⭐ Every collection's size, data plus indexes, in bytes (data-capacity D1):
+ * what the bench's growth is read from, before the first arrival and after the
+ * last act. Read-only, so it runs against a listening world and against
+ * whatever database the environment names, the live one included. ⛔ Never a
+ * `/stats` field: `/stats` is public, and this is a command per collection.
+ * Falls back to the database's total when the tier refuses per-collection stats.
+ */
+export function storageSnapshot(): Record<string, number> {
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "const { MongoClient } = require('mongodb'); const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(async () => { const db = c.db(process.env.MONGODB_DATABASE || 'saxonberg'); const out = {}; " +
+        "try { for (const { name } of await db.listCollections({}, { nameOnly: true }).toArray()) { " +
+        "const [s] = await db.collection(name).aggregate([{ $collStats: { storageStats: {} } }]).toArray(); " +
+        "out[name] = (s?.storageStats?.size ?? 0) + (s?.storageStats?.totalIndexSize ?? 0); } } " +
+        "catch (e) { const s = await db.stats(); for (const k of Object.keys(out)) delete out[k]; out['(all: ' + e.codeName + ')'] = s.dataSize + s.indexSize; } " +
+        "console.log(JSON.stringify(out)); }).then(() => c.close()).catch((e) => { console.error(e.message); process.exit(1); });",
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8', env: { ...serverDotenv(), ...process.env, NODE_OPTIONS: '' } },
+  );
+  if (run.status !== 0) throw new Error(`storageSnapshot failed: ${run.stderr.trim()}`);
+  return JSON.parse(run.stdout.trim()) as Record<string, number>;
+}
+
 export { WIRE_ARCHIVE_DIR, WIRE_ARCHIVE_OFFBOX, WIRE_ARCHIVE_HANDS, WIRE_ARCHIVE_ENV };

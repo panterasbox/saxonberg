@@ -20,9 +20,18 @@ import type { PresenceStatus } from '@saxonberg/types';
 import { Band } from '../../../lib/standing/Band';
 import type { PrivacyKind } from '../../../lib/social/Privacy';
 import { SecurityApi } from '../../../api/security';
+import { BankingApi } from '../../../api/banking';
+import { ParcelApi } from '../../../api/parcel';
+import { PerceptionApi } from '../../../api/perception';
+import { StuffApi } from '../../../api/stuff';
+import { EmploymentApi } from '../../../api/employment';
+import { CorpoApi } from '../../../api/corpo';
+import { GrammarApi } from '../../../api/grammar';
+import { DiagnosticApi } from '../../../api/diagnostics';
 import type {
   ProfileCard,
   ProfileDigest,
+  ProfileGlance,
   ProfileNameSurface,
   RosterRow,
 } from '../../../api/social';
@@ -156,8 +165,10 @@ export class ProfileLogic extends ApiLogic {
   @CallSecurity(ProfileViewerCallers)
   public async composeCard(viewer: Stuff, target: Stuff): Promise<ProfileCard> {
     const self = viewer.stuffId === target.stuffId;
+    // ⭐ An author reads the character standing in their extent whole (D5).
+    const authored = self ? null : await this.authoredExtent(viewer, target);
     const recognized =
-      self || (MixinApi.isBeliefStore(viewer) && viewer.recognizes(target));
+      self || authored !== null || (MixinApi.isBeliefStore(viewer) && viewer.recognizes(target));
     const card: ProfileCard = {
       handle: handleOf(target),
       header: self
@@ -259,7 +270,14 @@ export class ProfileLogic extends ApiLogic {
     // --- Self-only digest, or observer-owned annotations ---
     if (self) {
       card.digest = await this.selfDigest(target, subjectId);
+      const compact = await this.compactOf(target);
+      if (compact) card.compact = compact;
+      card.glance = await this.glanceFor(target, 'your', 'you');
     } else {
+      if (authored !== null) {
+        card.authored = { extent: authored };
+        card.glance = await this.glanceFor(target, GrammarApi.possessive(target), GrammarApi.pronoun(target, 'obj'));
+      }
       const label = contactLabelFor(viewer, target);
       if (label) card.yourLabel = label;
       const word = regardWord(
@@ -268,6 +286,119 @@ export class ProfileLogic extends ApiLogic {
       if (word) card.yourRegard = word;
     }
     return card;
+  }
+
+  /**
+   * ⭐ The extent `viewer` authors that `target` stands in, when `target` is
+   * an authored character (first-hour D5): the holder of the title COVERING
+   * the place it stands in, as a writer of templates there — not any
+   * ancestor's. A player is never read this way (checked first).
+   */
+  private async authoredExtent(viewer: Stuff, target: Stuff): Promise<string | null> {
+    // The whole sheet is the reader's authority: they must be who is reading.
+    AccessApi.requireActor(viewer);
+    if (target.getPlayerId() !== null || !target.isAgent()) return null;
+    const chain = MixinApi.isContainable(target) ? target.getContainerChain() : [];
+    const place = chain.find((x) => x.isPlace()) ?? null;
+    const at = place?.getTemplatePath() ?? null;
+    if (at === null) return null;
+    if (!(await AccessApi.canAtPath(viewer, 'write-template', at))) return null;
+    return (await ParcelApi.coveringParcelOf(at))?.extent ?? at;
+  }
+
+  /** ⭐ Is this body the account's Compact character, and if not, who is (first-hour W1)? */
+  private async compactOf(target: Stuff): Promise<ProfileCard['compact'] | null> {
+    const view = await CompactApi.compactCharacterOf(target);
+    if (view === null) return null;
+    return view.playerId === target.getPlayerId()
+      ? { isCompact: true }
+      : { isCompact: false, name: view.name };
+  }
+
+  /**
+   * ⭐ The glance (first-hour W1) — Body · Carrying · Money · Work, each a
+   * read of a system that already says it: the body's words, the hands and
+   * the bags the body carries, the coin on it and its accounts' balances
+   * (the bank's reads, which refuse a player's money to anyone else), and
+   * its seats.
+   */
+  private async glanceFor(target: Stuff, possessive: string, them: string): Promise<ProfileGlance> {
+    const { Creature } = await import('../../../lib/creature/Creature');
+    const glance: ProfileGlance = {
+      body: target instanceof Creature ? target.bodyWords() : [],
+      hands: [],
+      holders: [],
+      load: MixinApi.isLoadBearing(target) ? target.burdenBand() : 'none',
+      coin: null,
+      accounts: [],
+      work: [],
+      possessive,
+      them,
+    };
+    if (MixinApi.isCarrying(target)) {
+      // Each hand in a person's words, with what it holds; a two-handed
+      // grip is one thing, told once.
+      const told = new Set<string>();
+      glance.hands = target.handSlots().map((slot) => {
+        const thing = [...target.getOccupants(slot)][0] ?? null;
+        const fresh = thing !== null && !told.has(thing.stuffId);
+        if (thing !== null) told.add(thing.stuffId);
+        return { slot: target.slotWord(slot), holds: fresh ? thing.getPresentation() : null };
+      });
+      glance.holders = target.carriedHolders().map((h) => {
+        const seen = PerceptionApi.visibleContentsOf(target, h);
+        return { holder: h.getPresentation(), count: seen.shut ? h.getContents().length : seen.carried.length };
+      });
+    }
+    const coin = BankingApi.cashOnHand(target);
+    glance.coin = coin.minor > 0 ? coin : null;
+    const key = target.getIdentityPath();
+    for (const id of key ? await BankingApi.accountIdsOf(key) : []) {
+      glance.accounts.push({ bank: await this.bankName(id), balance: BankingApi.balanceOf(id) });
+    }
+    glance.work = await this.workOf(target);
+    return glance;
+  }
+
+  /** A bank's name: the corpo behind it, else its branch, else *the bank* (R7). */
+  private async bankName(accountId: string): Promise<string> {
+    const corpo = await BankingApi.corpoKeyOf(accountId);
+    const label = corpo ? CorpoApi.getCorpo(corpo)?.label : undefined;
+    if (label) return label;
+    const custodian = await BankingApi.custodianOf(accountId);
+    const branch = custodian ? BankingApi.branchOf(custodian) : null;
+    return branch ? branch.getPresentation() : 'the bank';
+  }
+
+  /** Every seat held: jobs as *position at house*, then Compact offices by title (D6). */
+  private async workOf(target: Stuff): Promise<ProfileGlance['work']> {
+    const work: ProfileGlance['work'] = [];
+    if (MixinApi.isEmployed(target)) {
+      for (const e of target.getActiveEmployments()) {
+        // An employer loads on use; one that will not load is left out, and said.
+        const house = await StuffApi.singleton(e.organizationPath).catch(async (err: unknown) => {
+          await DiagnosticApi.record({
+            path: e.organizationPath,
+            severity: 'error',
+            message: `score could not load an employer — ${err instanceof Error ? err.message : String(err)}`,
+            stack: err instanceof Error ? (err.stack ?? null) : null,
+          });
+          return null;
+        });
+        if (!house || !MixinApi.isOrganization(house)) continue;
+        const seat = house.getPosition(e.positionKey);
+        work.push({
+          kind: 'job',
+          position: seat?.noun ?? seat?.label ?? e.positionKey,
+          at: EmploymentApi.organizationLabel(house),
+        });
+      }
+    }
+    for (const key of await CompactApi.officesOf(target)) {
+      const office = await CompactApi.office(key);
+      work.push({ kind: 'office', title: office?.getDisplayName() ?? key });
+    }
+    return work;
   }
 
   /**

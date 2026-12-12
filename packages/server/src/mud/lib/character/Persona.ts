@@ -186,7 +186,6 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/charactergen/traits.yaml',
         'platform/cmd/social/people/standing.yaml',
         'platform/cmd/social/people/who.yaml',
-        'platform/cmd/social/people/profile.yaml',
         'platform/cmd/social/people/score.yaml',
         // ⛔ The verbs of membership in the Compact — `court`, `office`,
         // `committee`, `mod`, `conduct`, `government` — are NOT here: they

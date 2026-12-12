@@ -3,7 +3,8 @@
 #
 #   both endpoints in one extent you HOLD → free, no network, no magic
 #   at a travel node, a stop named        → the node's ride
-#   at a travel node, nothing named       → the node's board, for EVERYONE
+#   nothing named                         → "Teleport where?" (a node here
+#                                           may say how its board is read)
 #   otherwise, a destination named        → the anchored spell
 #
 # ⭐⭐ **You must not need the Teleport Authority to teleport.** Moving
@@ -11,19 +12,21 @@
 # authority that lets you edit the place — and casting a working that
 # relocates you is MAGIC. Neither is a transit network's business, and
 # neither may stop working because a content pack is absent. Forks 1 and
-# 4 run on kernel capabilities alone; forks 2 and 3 are handed to
-# whatever travel node is standing here, over the `TravelNode` SHAPE.
+# 4 run on kernel capabilities alone; fork 2 is handed to whatever travel
+# node is standing here, over the `TravelNode` SHAPE, and fork 3 asks that
+# node only how its board is read (`boardHint`).
 #
 # ⭐ Two SHAPES, each its own view and controller (controller-liquidity
-# W7a): bare `teleport` reads the board (this view,
-# `TeleportBoardController`); `teleport <destination>` is
-# `teleport-destination.yaml`'s (`TeleportController`).
+# W7a): bare `teleport` asks where (this view, `TeleportBareController`;
+# first-hour W3 — `teleport` is only the act, and reads no board);
+# `teleport <destination>` is `teleport-destination.yaml`'s
+# (`TeleportController`).
 #
 # ⚠ To relocate an OBJECT, use `goto --subject`. One verb meaning two
 # unrelated things depending on who typed it was the wrong shape.
 verbs: [teleport]
 category: movement
-controller: /platform/idea/cmd/movement/TeleportBoardController
+controller: /platform/idea/cmd/movement/TeleportBareController
 description: "Teleport — free inside your own extent, by a travel network, or by the working."
 help: |
   Cross the world in a single step.
@@ -33,9 +36,8 @@ help: |
   around inside what you author — so it is free and needs nothing else.
   Leasing a place is not holding it.
 
-  Standing at a travel node, a bare `teleport` reads its departures
-  board — a timetable is public, so it shows every route the node runs
-  whether or not you have registered them. Name a stop and you ride.
+  Standing at a travel node, name a stop and you ride. The node's own
+  board says where it goes; a bare `teleport` there says how to read it.
 
   Anywhere else, naming a destination casts the working, if you have
   it. You can only reach somewhere you can honestly be said to hold in
@@ -43,14 +45,12 @@ help: |
   front of you. Naming something vague is refused rather than guessed
   at — holding the place precisely IS the difficulty.
 examples:
-  - cmd: teleport
-    note: Read the departures board at the node you're standing at
   - cmd: teleport hinkley
     note: Ride a travel network to a stop it serves
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresAwake
-# ⚠ Declared here too, though the board ignores them: an option a view
+# ⚠ Declared here too, though bare `teleport` ignores them: an option a view
 # does not declare is a BIND error, which ends the line before the hop's
 # shape (`teleport-destination.yaml`) is tried.
 options:

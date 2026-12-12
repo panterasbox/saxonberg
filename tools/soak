@@ -10,6 +10,9 @@
 # test and reading its result needs no judgment and spends no tokens; the
 # `soak` tmux window's Claude (the /soak skill) wakes only on the issue.
 #
+# ⭐ And once a week, when nothing is waiting, the bench's budget check
+# (`tools/bench --budget`, data-capacity D4) in a world of its own.
+#
 # What it does, per first-parent commit on SOAK_REF after the state file's
 # SHA, oldest first:
 #   1 finds the soak files the commit added or changed (and the canary,
@@ -93,6 +96,9 @@
 #   SOAK_RESET_CMD   the reset before a world      (pnpm -C packages/server reset:db)
 #   SOAK_RUN_CMD     the run; the files are appended
 #                    (WIRE_BOOT=1 WIRE_PORT=$SOAK_PORT pnpm -C packages/wire wire:soak)
+#   SOAK_BENCH_DAYS  days between weekly benches   (7)
+#   SOAK_BENCH_LIMIT_PCT the budget's limit, %     (20)
+#   SOAK_BENCH_CMD   the weekly bench's run        (tools/bench --budget in a world on SOAK_PORT)
 #   SUITE_LOCK, SUITE_RESERVE_GB   — tools/lib/suite-lock.sh (read, never taken)
 
 set -u
@@ -109,6 +115,7 @@ main() {
   WAIT=1
   # Sourced BEFORE any checkout, for the same reason.
   . "$SCRIPT_DIR/lib/suite-lock.sh"
+  . "$SCRIPT_DIR/lib/soak-issue.sh"
 
   MODE=once
   DRY=0
@@ -145,6 +152,9 @@ main() {
   # ⚠ A 30-minute boot budget (the wire default is 15): four builds share the
   # box, and a cold soak boot under that load ran past 15 (build-3, 11-29).
   SOAK_RUN_CMD=${SOAK_RUN_CMD:-"WIRE_BOOT=1 WIRE_PORT=$SOAK_PORT WIRE_BOOT_TIMEOUT=1800000 pnpm -C packages/wire wire:soak"}
+  SOAK_BENCH_DAYS=${SOAK_BENCH_DAYS:-7}
+  SOAK_BENCH_LIMIT_PCT=${SOAK_BENCH_LIMIT_PCT:-20}
+  SOAK_BENCH_CMD=${SOAK_BENCH_CMD:-"WIRE_BOOT=1 WIRE_PORT=$SOAK_PORT WIRE_BOOT_TIMEOUT=1800000 BENCH_WHERE='soak lane' BENCH_DIR='$SOAK_WORKTREE/.soak/bench' SOAK_BENCH_LIMIT_PCT=$SOAK_BENCH_LIMIT_PCT SOAK_GLAB='$SOAK_GLAB' tools/bench --budget"}
   SOAK_DIR="$SOAK_WORKTREE/.soak"
   RESULT="$SOAK_WORKTREE/packages/wire/.wire/result.json"
   SERVER_LOG="$SOAK_WORKTREE/packages/wire/.wire/server.log"
@@ -184,7 +194,7 @@ main() {
 
   while :; do
     [ "$DRY" = 1 ] || git -C "$SOAK_WORKTREE" fetch -q origin 2>/dev/null
-    ( pass; go_home ) &
+    ( pass; bench_pass; go_home ) &
     PASS_PID=$!
     wait "$PASS_PID"
     PASS_PID=''
@@ -386,6 +396,42 @@ stop_run() {
   reap_port
 }
 
+# Run `$3` in its own process group (setsid), output to `$4`, YIELDING while
+# it runs: on a stop, a pause or low memory it stops its whole group, logs
+# `$1 $2 yielded <why>`, marks the pass yielded and returns 1. Otherwise it
+# returns 0 with the command's exit status in RC. Shared by a soak world and
+# the weekly bench (data-capacity D4): one yield loop, not two.
+run_yielding() {
+  yc=$1; yworld=$2; ycmd=$3; yout=$4
+  # ⚠ `setsid` is the background job itself (no subshell around it), so
+  # `$!` is the new group's leader and `kill -- -$!` reaches all of it.
+  setsid sh -c "$ycmd" > "$yout" 2>&1 &
+  pid=$!
+  echo "$pid" > "$SOAK_DIR/run.pgid"
+  while kill -0 "$pid" 2>/dev/null; do
+    if stopping || paused || [ "$(avail_mb)" -lt "$SOAK_YIELD_MB" ]; then
+      why=$(stopping && echo stopped || { paused && echo paused; } || echo "$(avail_mb) MB free")
+      echo "soak: $(echo "$yc" | cut -c1-9) $yworld YIELDS ($why) — stopping its world; it runs again later."
+      stop_run
+      log_line "$yc" "$yworld" yielded "$why"
+      touch "$SOAK_DIR/yielded"
+      return 1
+    fi
+    sleep 5
+  done
+  wait "$pid"; RC=$?
+  # Ended because it was stopped from outside: not a verdict.
+  if stopping; then
+    log_line "$yc" "$yworld" yielded stopped
+    touch "$SOAK_DIR/yielded"
+    rm -f "$SOAK_DIR/run.pgid"
+    return 1
+  fi
+  rm -f "$SOAK_DIR/run.pgid"
+  reap_port
+  return 0
+}
+
 # One world: a dropped database, one boot, the batch's files, its verdicts.
 run_world() {
   c=$1; batch=$2; mr=$3; subj=$4
@@ -395,36 +441,11 @@ run_world() {
   out="$SOAK_DIR/run-$short-$world.out"
   started=$(date +%s)
   rm -f "$RESULT"
-  # Its own process group (setsid), so a yield or a stop takes the whole
-  # world — pnpm, vitest and the server it boots — and nothing else.
-  # ⚠ `setsid` is the background job itself (no subshell around it), so
-  # `$!` is the new group's leader and `kill -- -$!` reaches all of it.
-  setsid sh -c "cd '$SOAK_WORKTREE' && $SOAK_RESET_CMD && $SOAK_RUN_CMD $batch" > "$out" 2>&1 &
-  pid=$!
-  echo "$pid" > "$SOAK_DIR/run.pgid"
-  while kill -0 "$pid" 2>/dev/null; do
-    if stopping || paused || [ "$(avail_mb)" -lt "$SOAK_YIELD_MB" ]; then
-      why=$(stopping && echo stopped || { paused && echo paused; } || echo "$(avail_mb) MB free")
-      echo "soak: $short $world YIELDS ($why) — stopping its world; it runs again later."
-      stop_run
-      log_line "$c" "$world" yielded "$why"
-      touch "$SOAK_DIR/yielded"
-      return 0
-    fi
-    sleep 5
-  done
-  wait "$pid"; rc=$?
-  # Ended because it was stopped from outside: not a verdict.
-  if stopping; then
-    log_line "$c" "$world" yielded stopped
-    touch "$SOAK_DIR/yielded"
-    rm -f "$SOAK_DIR/run.pgid"
-    return 0
-  fi
-  rm -f "$SOAK_DIR/run.pgid"
-  reap_port
+  # Its own process group, so a yield or a stop takes the whole world —
+  # pnpm, vitest and the server it boots — and nothing else.
+  run_yielding "$c" "$world" "cd '$SOAK_WORKTREE' && $SOAK_RESET_CMD && $SOAK_RUN_CMD $batch" "$out" || return 0
   wall=$(( $(date +%s) - started ))
-  echo "soak: $short $world ran in $((wall / 60))m$((wall % 60))s (rc=$rc)."
+  echo "soak: $short $world ran in $((wall / 60))m$((wall % 60))s (rc=$RC)."
 
   # ⚠ A world that never booted still leaves a result.json — with no
   # files in it. Read as per-file verdicts it filed seventeen "missing"
@@ -455,6 +476,40 @@ run_world() {
   echo "$batch" >> "$SOAK_DIR/done/$c"
 }
 
+# ---- the weekly bench (data-capacity D4) ---------------------------------
+
+# Every SOAK_BENCH_DAYS days, when no commit is waiting: `tools/bench
+# --budget` in a world of its own, under the same gate and yield as a soak
+# world. It files its own issue on a rise (exit 3); a run that ends any other
+# way files the lane's `no result` issue. It never touches a merge.
+bench_pass() {
+  stamp="$SOAK_DIR/bench.last"
+  [ -e "$stamp" ] && [ -z "$(find "$stamp" -mmin "+$((SOAK_BENCH_DAYS * 1440))" 2>/dev/null)" ] && return 0
+  base=$(cat "$SOAK_STATE")
+  [ -n "$(git -C "$SOAK_WORKTREE" log --first-parent --format=%H "$base..$SOAK_REF" 2>/dev/null)" ] && return 0
+  if [ "$DRY" = 1 ]; then echo "soak: the weekly bench is due (tools/bench --budget)."; return 0; fi
+  movable || return 0
+  stopping && return 0
+  gate || return 0
+  rm -f "$SOAK_DIR/yielded"
+  head=$(git -C "$SOAK_WORKTREE" rev-parse HEAD)
+  out="$SOAK_DIR/bench-$(date +%Y%m%d).out"
+  echo "soak: the weekly bench runs (tools/bench --budget, ${SOAK_BENCH_LIMIT_PCT} % limit)."
+  run_yielding "$head" bench "cd '$SOAK_WORKTREE' && $SOAK_RESET_CMD && $SOAK_BENCH_CMD" "$out" || return 0
+  # Any ending but a yield is this week's run: stamp it, so a failing bench
+  # waits a week rather than re-running at every idle poll.
+  touch "$stamp"
+  case "$RC" in
+    0|3)
+      log_line "$head" bench "$( [ "$RC" = 0 ] && echo pass || echo over-budget)"
+      echo "soak: the weekly bench ended (rc=$RC)." ;;
+    *)
+      log_line "$head" bench fail "rc=$RC"
+      file_issue "soak: the weekly bench failed at $(echo "$head" | cut -c1-9)" "weekly bench failed" \
+        "$(bench_fail_body "$head" "$RC" "$out")" ;;
+  esac
+}
+
 # ---- the watcher --------------------------------------------------------
 
 # The live watcher's pid, or nothing (a stale pid file is cleared).
@@ -480,31 +535,13 @@ status() {
   n=$(git -C "$SOAK_WORKTREE" log --first-parent --format=%H "$base..$SOAK_REF" 2>/dev/null | wc -l)
   echo "soak: soaked through $(echo "$base" | cut -c1-9); $n commit(s) on $SOAK_REF after it."
   tail -1 "$SOAK_DIR/log" 2>/dev/null | sed 's/^/soak: last: /'
+  if [ -e "$SOAK_DIR/bench.last" ]; then echo "soak: the weekly bench last ran $(date -r "$SOAK_DIR/bench.last" +%F)."
+  else echo "soak: the weekly bench has not run yet."; fi
   o=$(cd "$SOAK_WORKTREE" && $SOAK_GLAB issue list -l soak -F ids 2>/dev/null | wc -l)
   echo "soak: $o open soak issue(s)."
 }
 
 # ---- the issue ----------------------------------------------------------
-
-# One open `soak` issue per file: a repeat failure comments on it.
-file_issue() {
-  title=$1; key=$2; body=$3
-  iid=$(cd "$SOAK_WORKTREE" && $SOAK_GLAB issue list -l soak --search "$key" --in title -F ids 2>/dev/null | head -1)
-  if [ -n "$iid" ]; then
-    # ⚠ Through the notes API, not `glab issue note`: 1.36.0's note
-    # command fails every call with "rate: Wait(n=1) exceeds limiter's
-    # burst 0" (found by this script's drive, 2026-10-30).
-    if (cd "$SOAK_WORKTREE" && $SOAK_GLAB api -X POST "projects/:id/issues/$iid/notes" -f "body=$body" >/dev/null); then
-      echo "soak: commented on #$iid ($key)."
-    else
-      echo "soak: glab failed to comment on #$iid — the failure is in $SOAK_DIR/log." >&2
-    fi
-  elif url=$(cd "$SOAK_WORKTREE" && $SOAK_GLAB issue create -y -l soak -t "$title" -d "$body" 2>&1 | grep -o 'https://[^ ]*' | tail -1); then
-    echo "soak: filed $url"
-  else
-    echo "soak: glab failed to file '$title' — the failure is in $SOAK_DIR/log." >&2
-  fi
-}
 
 fail_body() {
   c=$1; f=$2; mr=$3; subj=$4; wall=$5
@@ -528,6 +565,18 @@ fail_body() {
   jq -r --arg f "$f" '[.files[] | select(.file == $f)][0].tests[]? | "| \(.name) | \(.state) | \(.durationMs) |"' "$RESULT"
   printf '\n### Server log (last 120 lines)\n```\n'
   tail -120 "$SERVER_LOG" 2>/dev/null
+  printf '```\n'
+}
+
+# The weekly bench ended without a verdict: a refused venue (exit 1), bad
+# arguments or an unreadable budget (2). A bench writes no result.json.
+bench_fail_body() {
+  c=$1; rc=$2; out=$3
+  printf '**The weekly bench** (`tools/bench --budget`) ended with exit %s at `%s`. ' "$rc" "$c"
+  printf 'Exit 1 is a venue the bench could not use (a refused way, or nobody did anything but look) or a failed read; '
+  printf '2 is bad arguments or an unreadable budget. It runs again in %s days.\n\n' "$SOAK_BENCH_DAYS"
+  printf '### The bench output (last 120 lines)\n```\n'
+  tail -120 "$out" 2>/dev/null
   printf '```\n'
 }
 

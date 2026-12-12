@@ -467,7 +467,7 @@ host ever needs them, that is when it becomes a mixin.
 **Self-only.** A `standingSubject()` gate returns the durable subject
 key only when the viewer *is* the subject; anyone else gets `undefined`
 and the fields are omitted. Reading someone else's standing already has
-a surface with a redaction model — the `profile` verb — and a second
+a surface with a redaction model — `score <who>` — and a second
 implementation here would drift from it.
 
 ### ⚠ `read` is sync, and that is load-bearing

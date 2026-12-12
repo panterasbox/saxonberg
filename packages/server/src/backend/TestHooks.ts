@@ -58,11 +58,16 @@ export interface TestCast {
  *
  * SAFETY — these are auth and authority bypasses, defended in depth:
  *   1. `TestAuthRoutes` (the only caller) is mounted ONLY when
- *      `AUTH_MODE === 'test'` (see `Server`), never in production.
+ *      `AUTH_MODE === 'test'` (see `Server`).
  *   2. Every entry point here independently refuses unless
  *      `AUTH_MODE === 'test'`.
  *   3. `Server` throws on boot if `AUTH_MODE === 'test'` while
- *      `NODE_ENV === 'production'`.
+ *      `NODE_ENV === 'production'` — except for the bench hour
+ *      (data-capacity D9): a 32+-character `TEST_AUTH_TOKEN` and a
+ *      `BENCH_LOGIN_UNTIL` within three hours mount `/auth/test-login`
+ *      ALONE (token required, ordinary players only, closing by itself).
+ *      So in production only `authenticate` is reachable, and only for an
+ *      ordinary player; every other hook's route does not exist there.
  *
  * Authority is a GRANT, NOT A BYPASS — deliberately. Nothing in
  * `AccessApi` learns about test mode: the test character is simply a
@@ -576,9 +581,11 @@ export class TestHooks {
    *
    *   1. `AUTH_MODE === 'test'` — this process is a test fixture
    *      (`#assertTestMode`, below), and `Server` refuses to boot if
-   *      that is ever true while `NODE_ENV === 'production'`.
-   *   2. the ROUTE is mounted only in the same branch, so in an
-   *      ordinary server the endpoint does not exist.
+   *      that is ever true while `NODE_ENV === 'production'`, except
+   *      for the bench hour (D9), which mounts the sign-in alone.
+   *   2. the ROUTE is mounted only outside production, so in an
+   *      ordinary server — and in the bench hour — the endpoint does
+   *      not exist.
    *   3. `TestHarnessApi.advanceClock` (and `WorldClockApi.advance` under
    *      it) carries `@TestOnly`, so outside a test environment the
    *      method refuses with its own message whatever calls it.

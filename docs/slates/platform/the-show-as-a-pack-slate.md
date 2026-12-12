@@ -52,6 +52,25 @@ backend code** (CLAUDE.md § Module categories). Today the show's logic lives in
 4. **Wire types** — the show's envelopes in `@saxonberg/types` (and Rodney's hand mirror, § 8.11 item 3) move with
    the pack or become pack-declared.
 
+## The viewer's app — the show's first new resident (2026-12-11) **[DECIDED in shape — the owner]**
+
+The owner: *"I want to give people their own app they can install on their phone (in game) to interact with the
+livestream. so we'll have our own chat Subject for the stream managed by my personal mod team but those mods or even the
+viewers can use this app to see what questions are queued, I dunno anything else we find useful that we don't want to
+put in the general engine. like this wouldn't be for polling that's general purpose. this is just a little UI for
+saxonberg players to have on their phones that's made just for interacting with me the streamer on my personal stream."*
+
+- **Not Rodney.** Rodney is the *streamer's* app (the desk, the log, the crawl). This one is the **viewer's**: a player
+  installs it on their in-game phone to take part in one streamer's show.
+- **What it shows:** the stream's **chat subject** (moderated by the streamer's own crew — the show-moderator seat,
+  employment.md); the **question queue** the crew curates (the show rundown's chat beats and Mailbag pull from it,
+  [shows/README](../../shows/README.md) § Chat during prepared segments); whatever else proves useful on stream.
+- **Deliberately not general-purpose.** Polls, votes and anything the polity uses stay in the engine
+  ([votes.md](../../subsystems/votes.md)); this app is one show's UI.
+- **It lives in the show pack**, beside Rodney — so a private copy of the game never carries it (§ The test).
+- **Its name is open** — *"call it the Smallberries app I dunno whatever"*; how much the owner's own name appears in the
+  game is the open naming question ([brand README](../../design/brand/README.md) § Open).
+
 ## Open questions
 
 - **The root.** `/system/…` (*true whether or not anyone participates*) does not fit a show; a show is practised.

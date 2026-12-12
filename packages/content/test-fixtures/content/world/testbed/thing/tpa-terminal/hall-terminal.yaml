@@ -1,0 +1,14 @@
+# The hall's terminal (first-hour W5): both ways, with an arrival
+# surcharge. ⚠ TEST-ONLY.
+extends: /world/testbed/thing/tpa-terminal/kind/terminal
+data:
+  seatIn: /world/testbed/building/place/hall
+  keywords: [terminal, hall]
+  boardLabel: The Hall
+  surcharge: 2
+  routes:
+    # The yard too, so a ticket bought for the Plaza Gate's ride there is
+    # met at a gate that runs it, and refused by name (*That ticket is for
+    # Plaza Gate.*).
+    - to: /world/testbed/thing/tpa-terminal/yard-terminal
+      fee: 6

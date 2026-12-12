@@ -16,7 +16,7 @@ help: |
   - `--friends` (`-f`) — only people in your contacts.
   - `--country <name>` (`-c`) — only people from a matching country.
 
-  Use `profile <name>` to look someone up in full.
+  Use `score <name>` to look someone up in full.
 validators:
   - /lib/command/validators/requiresAnimate
 options:

@@ -94,3 +94,21 @@ rhombi that fall out of the shape. The hex also *is* a box, drawn in isometric.
   mark can move to a foundation or the Compact if Saxonberg outgrows the studio — that is how Rust, Python, Firefox and
   Blender keep an open name open. Pantera's Box and Bobalu are the studio's and the owner's outright.
 - **Merch is the studio's** — the hex seal on a hoodie is a Pantera's Box shirt.
+
+## Names inside the game (2026-12-11)
+
+**Decided:** the owner's production company in the game — today *Bobalu Smallberries Productions*, the show's crew and
+its moderation seat — becomes **Pantera's Box** plus a suffix. The owner: *"I'm gonna need discord mods … my personal
+staff is also gonna mod my discord that's part of their job if they apply for it. and the Discord is named Pantera's Box.
+so that kind of settles that, just the actual last part of the name if we append anything at all. I do kind of like
+'studio' because it works for broadcast studio and game studio."* **Leaning: Pantera's Box Studio**; the suffix is not
+final. The staff's job includes moderating the Discord.
+
+**Still open:**
+
+The owner: *"I keep trying to decide how much I want my name to be my brand in game, I dont really … we dont have to
+decide today but this is the stuff I'm wrestling with."* The pieces on the table:
+
+- the studio is **Pantera's Box**; the game instance is **mud.panterasbox.com**; the game itself is, *"for lack of a
+  better name"*, **Pantera's Box MUD**; the lounge is **the Pantera's Box Lounge**;
+- the viewer's stream app might be **the Smallberries app** — or the owner's name stays out of the game.

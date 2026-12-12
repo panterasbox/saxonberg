@@ -1735,7 +1735,7 @@ function RosterBody({
   return (
     <div data-testid="card-roster" aria-label="online characters">
       {rows.map((row) => {
-        const command = `profile ${row.header}`;
+        const command = `score ${row.header}`;
         return (
           <Tip key={row.handle} tip={commandDoc(command)}>
             <RosterRowButton

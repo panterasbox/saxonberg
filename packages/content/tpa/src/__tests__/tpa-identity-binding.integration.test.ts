@@ -6,14 +6,14 @@
  * terminal and holds nothing, so a card handed to another player rides on
  * their clearance, never yours.
  *
- * Also covers: `register` writes the line (the card holds nothing); a card or
+ * Also covers: `tpa register` writes the line (the card holds nothing); a card or
  * an implant each satisfies the carrier gate, and nothing at all is refused
  * `travel-no-carrier`; out-of-service departure gates refuse the ride.
  */
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import RegisterController from "../idea/cmd/movement/RegisterController";
+import TpaRegisterController from "../idea/cmd/tpa/TpaRegisterController";
 import TravelCard from "../thing/TravelCard";
 import AetherImplant from "@saxonberg/server/mud/platform/thing/AetherImplant";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
@@ -134,8 +134,8 @@ function ctx(
   });
 }
 
-function registerCtl(): RegisterController {
-  return makeStuff(() => new RegisterController());
+function registerCtl(): TpaRegisterController {
+  return makeStuff(() => new TpaRegisterController());
 }
 /**
  * ⭐ Drive the NODE, not the verb. Since the TPA reform's correction the
@@ -207,7 +207,7 @@ describe("TPA identity binding (integration)", () => {
     vi.restoreAllMocks();
   });
 
-  it("register writes the line, and the carried card holds nothing", async () => {
+  it("tpa register writes the line, and the carried card holds nothing", async () => {
     const a = await makeTraveller("alice");
     const card = giveCard(a);
 
@@ -223,12 +223,13 @@ describe("TPA identity binding (integration)", () => {
     const a = await makeTraveller("alice");
     const b = await makeTraveller("bob");
 
-    // A registers the restricted destination on their line.
+    // A registers the restricted destination on their line — shown by A's
+    // card (a pass is the line shown by something carried; first-hour D11).
+    const card = giveCard(a);
     const arrive = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => registerCtl().execute({} as CommandModel, ctx$)))(ctx(a, null, "register", arrive as unknown as Stuff));
 
     // A's card, handed to B.
-    const card = giveCard(a);
     ContainmentApi.move(card, b);
 
     const dRoom = await StuffApi.singleton<Stuff & Container>(D_ROOM);
@@ -302,6 +303,7 @@ describe("TPA identity binding (integration)", () => {
   it("the board reads per reader, and driving it puts nothing on the screen", async () => {
     const registered = await makeTraveller("gina");
     const stranger = await makeTraveller("hank");
+    giveCard(registered);
     giveCard(stranger);
 
     const arrive = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
@@ -317,8 +319,8 @@ describe("TPA identity binding (integration)", () => {
     const theirs = (await gate.readScreen(stranger as unknown as Stuff))?.toString();
     expect(mine).toContain("Departures");
     expect(theirs).toContain("Departures");
-    expect(mine).not.toContain("not yet registered");
-    expect(theirs).toContain("not yet registered");
+    expect(mine).not.toContain("✗ not yet");
+    expect(theirs).toContain("✗ not yet — reach it once on foot, or ride on a ticket");
 
     // And reading it leaves the screen dark: the board is COMPUTED, so
     // there is no shared payload for a bystander to inherit.

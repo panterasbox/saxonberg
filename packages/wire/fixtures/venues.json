@@ -1,0 +1,67 @@
+{
+  "about": "The bench's venues (data-capacity D2). A venue is one line: where a fresh arrival goes (`way`, typed from the lounge), what a person does there (`acts`, cycled after `look` and `say`), what its rail needs stocked before the hour (`stock`, template path and count; `clone --count` caps at 20), and whether its players need money (`fund`). `pace` is seconds between one bot's commands, drawn uniformly from a seeded generator.",
+  "pace": {
+    "minS": 5,
+    "maxS": 10
+  },
+  "fundZorkmids": 400,
+  "venues": {
+    "lounge": {
+      "place": "/world/lounge/idea/warren",
+      "way": [],
+      "acts": [
+        "teleport",
+        "inventory"
+      ]
+    },
+    "bar": {
+      "place": "/world/lounge/place/bar",
+      "way": [
+        "go north"
+      ],
+      "acts": [
+        "menu",
+        "order \"gin-tonic\""
+      ],
+      "stock": [
+        [
+          "/trade/distilling/thing/spirit-bottle/gin",
+          12
+        ],
+        [
+          "/trade/bottling/thing/tonic",
+          20
+        ],
+        [
+          "/trade/farming/thing/provision/lime",
+          20
+        ],
+        [
+          "/trade/bottling/thing/ice-bag",
+          12
+        ]
+      ]
+    },
+    "market": {
+      "place": "/world/terminus/city/market/square",
+      "way": [
+        "teleport terminus",
+        "go north",
+        "go west",
+        "go west",
+        "bank open",
+        "go east",
+        "go southwest"
+      ],
+      "acts": [
+        "buy mug",
+        "shelf consign mug --ask 4",
+        "buy bowl",
+        "shelf consign bowl --ask 4",
+        "buy flask",
+        "shelf consign flask --ask 4"
+      ],
+      "fund": true
+    }
+  }
+}

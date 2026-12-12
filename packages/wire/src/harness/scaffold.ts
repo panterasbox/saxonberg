@@ -162,6 +162,23 @@ export const TRAP = "/world/testbed/thing/trap";
 /** The shaft's ladder. */
 export const LADDER = "/world/testbed/thing/ladder";
 
+/**
+ * ⭐ The testbed's TPA network (first-hour W5): terminals at the plaza (the
+ * departure gate the drive stands at), the hall (an arrival surcharge), the
+ * works (a free stop) and the yard (nobody is born knowing it); the annex
+ * lot's is departures-only. The shop's ticket window sells the Plaza Gate's
+ * rides; the transit house operates them, and its ticket seat serves there.
+ */
+export const TPA = {
+  plaza: "/world/testbed/thing/tpa-terminal/plaza-terminal",
+  hall: "/world/testbed/thing/tpa-terminal/hall-terminal",
+  works: "/world/testbed/thing/tpa-terminal/works-terminal",
+  yard: "/world/testbed/thing/tpa-terminal/yard-terminal",
+  lot: "/world/testbed/thing/tpa-terminal/lot-terminal",
+  window: "/world/testbed/thing/ticket-window/window",
+  transit: "/world/testbed/idea/transit",
+} as const;
+
 // ── the businesses and NPCs ────────────────────────────────────────────────
 
 /** The bank's Business (positions `teller`, `officer`; chartered). */

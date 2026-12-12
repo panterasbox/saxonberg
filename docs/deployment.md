@@ -32,6 +32,10 @@ operational burden, not for scale.
     been built yet; the prod material below (`deploy/prod/`, the
     `/saxonberg/production` SSM tree, `build-image`/`deploy-prod`) is the
     forward plan, not running infrastructure.
+- **Regions (read 2026-12-10, data-capacity W0):** the Lightsail box `saxonberg-dev` is in **us-west-2**
+  (us-west-2a), and the Atlas M0 cluster every world uses, the live one included, is **also in us-west-2**
+  (its shard hosts are `mtm-aws-uswest2-…`, EC2 addresses in us-west-2). From the dev machine (the Bay Area),
+  a bare TCP connect to the cluster takes about 43 ms.
 - **No ALB, no CodeDeploy, no enterprise networking.** Those were the
   cost and complexity traps in the previous project (`panterasbot`).
 
@@ -133,6 +137,9 @@ credentials.
 > snapshotted (`snap-0afbf77eb589d026d`), and the old box died last.
 
 ## The Mongo environment policy — one database per worktree
+
+⭐ **Region:** the cluster is in us-west-2, the box's region (see the TL;DR). The database round trips the
+drives measured at 80–160 ms ran from worktree worlds on the dev machine, not from the box.
 
 The dev Atlas cluster caps at **500 collections cluster-wide**, and one
 world is ~46 collections. On 2026-08-25 the cluster hit the cap under
@@ -345,6 +352,32 @@ connections, so you merge freely and *click* deploy):
 - **`deploy-prod`** (git tags, needs `build-image`) — renders the prod
   env from SSM, `scp`s `deploy/prod/{docker-compose.yml,Caddyfile}` +
   `.env` to the prod box, then `docker compose pull && up -d`.
+
+⚠⚠ **Before a deploy: what the live database owes** (2026-12-11, the
+data-capacity deploy). The live database is the only one that lives
+across builds: every worktree's database is dropped before its drives,
+so it is the only place where drift collects. Two kinds bite.
+
+- **Owed content resets.** A build that moves or retires class paths,
+  rows or views (no shims, P22) says *"reset at deploy"* in its MR. Those
+  owings **stack** while nobody deploys: on 2026-12-11 the box had not been
+  deployed since 2026-11-02, and four builds' resets were owed at once.
+  Before clicking `deploy-dev`, list the MRs merged since the last deploy
+  (GitLab's job history has the date) and read each one's deploy note.
+- **Indexes the schema no longer declares.** Boot creates the indexes the
+  schema docs declare, and drops nothing else. An index from an older
+  schema stays on the live database, and a stale *unique* one fails
+  inserts. On 2026-12-11 a `{ kind, data.recipeId }` unique index (from a
+  derived loop deleted in 2026-11) failed every recipe-shipping pack's
+  install with `E11000 … recipeId: null`, and the world never came up.
+
+**In pre-alpha the reset is the whole database** (owner, 2026-12-11: *"we
+don't need to keep anything just do it"*): stop the world, drop
+`saxonberg_demo`, start it; the boot installs every pack fresh and builds
+only the declared indexes, as every worktree's world does. Afterwards: the
+archive has no key until `archive keygen` (and its SSM line and a restart),
+and everyone enrolls again. Read the boot for `FAILED at step` (the box's
+journal is in **UTC**: `journalctl -u saxonberg --since '<UTC time>'`).
 
 So: **push to master → click `deploy-dev`** for the mutable box;
 **tag a release → click `build-image` then `deploy-prod`** for the
@@ -847,6 +880,97 @@ Every act that opens a copy takes **both** shares, in any order.
   for x, y in zip(*map(bytes.fromhex, sys.argv[1:]))).decode())' "$a"
   "$b" > key.txt`. `copy.json` is the copy as canonical EJSON:
   `{ format, takenAt, collections, digest }`.
+
+
+- **The drill's cadence** (owner, 2026-12-10): **monthly**, by the
+  Archivist, **and after every re-key**. `archive` shows everyone when the
+  last drill ran; nothing reminds. ⚠ The drill's scratch database sits on
+  the cluster every worktree shares, and it refuses past 490 collections
+  (`tools/db-orphans` prints the headroom: 364 of 500 on 2026-12-10, and a
+  drill of the live world adds about 47).
+
+- **A copy now** (any time; no share — the box seals to the public key):
+
+  ```bash
+  pnpm -C packages/server archive copy
+  ```
+
+  Makes the nightly copy on demand: lands it on the box and off it and
+  logs `copy`. It refuses without `ARCHIVE_RECIPIENT`, `ARCHIVE_DIR` and
+  `ARCHIVE_OFFBOX_URL`, and refuses a public key that is not the log's
+  newest re-key. With the world up it copies a moving database, as the
+  nightly copy does; stop the world first when the copy must be complete.
+
+### The bench, the first drill and the budget (data-capacity)
+
+The live database is already in the box's region (W0, 2026-12-10: the box
+and the Atlas cluster are both in us-west-2), so hosting is not a move.
+The bench measures what play costs; the tier follows its numbers.
+
+**The bench on the box** (the owner's act; in the quiet hour before the
+nightly wipe, which takes the bots' rows):
+
+1. Ask the orchestrator for the box. Announce the hour **and its two
+   restarts** (into test mode and back).
+2. On the box, make the secret and the closing time and write them to the
+   box's env file only — never to SSM, and do not deploy during the hour (a
+   deploy re-renders `.env` and closes the door):
+
+   ```bash
+   T=$(openssl rand -hex 32); U=$(date -u -d '+2 hours' +%Y-%m-%dT%H:%M:%SZ)
+   printf 'AUTH_MODE=test\nTEST_AUTH_TOKEN=%s\nBENCH_LOGIN_UNTIL=%s\n' "$T" "$U" | sudo tee -a /srv/saxonberg/.env >/dev/null
+   sudo systemctl restart saxonberg
+   journalctl -u saxonberg -n 50 | grep 'bench sign-in'      # the announcement, with the closing time
+   ```
+
+   Only `/auth/test-login` is mounted; it needs the token, mints ordinary
+   players only (a request for a grant is refused) and answers 404 after
+   the closing time, restart or not.
+3. Load the env and run, over the public host (the session cookie is
+   secure in production):
+
+   ```bash
+   cd /srv/saxonberg && set -a && . ./.env && set +a
+   BENCH_WHERE="live box" BENCH_TIER=M0 BENCH_REGION=us-west-2 WIRE_SERVER_URL=https://mud.panterasbox.com tools/bench
+   ```
+
+   The tool stops twice for the Prime Minister (owner, 2026-12-10: *stage
+   them on live*): once before the bots arrive, to stock Dave's Bar's rail
+   (one line of `clone`s, typed standing in the bar), and once after they
+   have arrived and opened their Goodkin accounts, to fund the market's
+   bots (one line of `reserve override`s). Type each line in the game, then
+   press Enter at the tool.
+4. Read the report (`ops/bench/<date>.md`) before the wipe.
+5. **Close it** — the last step, whatever happened above:
+
+   ```bash
+   sudo sed -i '/^AUTH_MODE=test$/d; /^TEST_AUTH_TOKEN=/d; /^BENCH_LOGIN_UNTIL=/d' /srv/saxonberg/.env
+   sudo systemctl restart saxonberg
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST https://mud.panterasbox.com/auth/test-login   # expect 404
+   grep -c 'AUTH_MODE\|TEST_AUTH_TOKEN\|BENCH_LOGIN_UNTIL' /srv/saxonberg/.env                     # expect 0
+   ```
+
+6. Note whether each stop was clean (the 30 s shutdown save). Carry the
+   report into a docs MR with the tier decision and its numbers written
+   under it. If the bench calls for a new tier, that is a cluster change
+   (and the move a later build's: `restore --into` is in
+   data-and-backups-slate).
+
+**The first drill on the box** (gates build 0b's first live mint): the
+Archivist (today the Prime Minister, holding both shares) runs
+*The drill* above against the newest nightly copy, or makes one first with
+*A copy now*. `archive log` then shows `drill passed`.
+
+**The budget** (owner, 2026-12-10: the soak lane's own run, so the weekly
+check compares like with like — the same shape, 10 bots for 10 minutes, in
+the same freshly reset soak world). The lane's first weekly run after this
+merge finds no budget, reports its numbers and stops; its report is in the
+soak worktree's `.soak/bench/`. Copy that report into `ops/bench/` and commit
+it with `ops/bench/budget` naming it (one line, the file name). From the next
+week the lane compares against it (`tools/bench --budget`,
+`SOAK_BENCH_LIMIT_PCT`, default 20 %) and files a `soak` issue on a rise.
+Changing the budget later is the same commit. The live bench decides the
+tier only.
 
 ## ⭐ The deployment repo — one per instance (designed 2026-11-29, not built)
 

@@ -228,9 +228,9 @@ on a worktree-unique `WIRE_PORT`, and run them against it.
 the final merge of master and after the last change of this branch's own
 (a review fix, a doc-driven code tweak, an owner ask during the sweep).
 Order: merge master → drive → walk → suite (or the suite first; it is
-recorded by fingerprint either way). A change of this branch's own after
-the drive re-drives; a later merge of master is judged by `/merge` § 1b
-(does it touch what the drive exercises?), never assumed either way.
+recorded by fingerprint either way). Any source change after the drive —
+this branch's own or a merge of master — is judged by `/merge` § 1b (does
+it touch what the drive or walk exercises?), never assumed either way.
 
 **Record the run** the moment it is green — `/merge` checks 6–7 read this
 line and nothing else (the plan holding the drive record is retired by § 4
@@ -375,16 +375,21 @@ to the exact source. ⭐ And if the walk's subject changed since it last ran
 record "only small changes since" in place of a run; waiving a check is the
 owner's call, not yours.
 
-⭐ **The order is catch-up → drive → walk → suite.** A source commit of this
-branch's OWN after the drive stales it, always. ⛔ **A merge of master stales
-the drive and the walk only if what it brings touches what they exercise** —
+⭐ **The order is catch-up → drive → walk → suite.** ⛔ **A source change
+after the drive — this branch's own commit or a merge of master — stales the
+drive and the walk only if it touches what they exercise** (owner, 2026-12-11:
+*"if you have to completely start over for every merge that happens, well,
+why?"* — first-hour re-drove three times, for a `Store` fallback, a roster
+station and a pocket-merge fix, none of which the testbed drive goes through) —
 judge it with the impact line ([build § *Merging master*](../build/SKILL.md)),
 the same judgement `/merge` § 1b makes, written in the plan at the moment of the
 merge. Never re-drive by reflex: master moves several times a day while four
 builds land, and a rule of "any source re-drives" backs every build up behind
 every other (owner, 2026-12-05: *"are you even looking at the content that's
-being merged in?"*). The suite is the exception — it is fingerprinted and
-always re-runs. (The which build, 2026-11-24, is the other side: persistence-
+being merged in?"*). Write the judgement on the record line (`judged: …`), so
+`/merge` shows why the record stands. The suite record is fingerprinted, so a
+changed fingerprint wants either a run or a waiver line — see § 5's *what
+could the suite catch?* (The which build, 2026-11-24, is the other side: persistence-
 model touched what its drive exercised, nobody judged it, and `/merge`
 refused.) A docs-only master move spends nothing; merge it or leave it.
 
@@ -412,7 +417,11 @@ git status --short | grep -vE '^.. (docs/|CLAUDE\.md|.*\.md$|packages/content/)'
   docs-only sweep rides CI's gate job; re-running locally is doing CI's
   work by hand.
 - **Non-empty** — first ask, in one sentence: **what in this change could the suite catch?**
-  - Something → the full suite once, with `tools/suite` (never a bare `pnpm test`; see `/build` § 4).
+  - Something that reaches many packages (a kernel substrate others compose, a shared mechanism) → the full suite
+    once, with `tools/suite` (never a bare `pnpm test`; see `/build` § 4).
+  - ⭐ Something narrow (the change's own subsystem and the packs that read it) → run **those** tests
+    (`test:near`, the touched packs' vitest), then a **waiver line** naming the change, why nothing else can see it,
+    and the tests that covered it, with their counts. A master merge over a green suite is the usual case.
   - ⭐ Nothing (a tool nothing imports, a `package.json` script line, `e2e/`, `.claude/`) → **decide, don't ask**:
     run the cheap check that does cover it (the new gate itself, `lint:family --list` for its enrollment, the walk
     for `e2e/`), then record a **waiver line** in place of the run and move on:

@@ -3,7 +3,7 @@
  * Authority `TravelCard` from the terminal clerk, free of charge.
  *
  * The verb is afforded by a present clerk (`TicketClerk.commandContributions`),
- * so the clerk is `context.commandSource` (the `RegisterController` precedent).
+ * so the clerk is `context.commandSource`.
  * The card is an **instrument, not a fare** — no `Money`, no banking, no fee
  * gate. It clones a bare `TravelCard` — a carrier that shows the bearer's
  * line to a terminal (the Exchange build) — into the giver's inventory.

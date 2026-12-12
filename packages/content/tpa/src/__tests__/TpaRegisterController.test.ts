@@ -1,6 +1,7 @@
 /**
- * RegisterController — `register`, and the one thing the requirements ask
- * of it beyond working: **AC14 — it costs nothing, at every node.**
+ * TpaRegisterController — `tpa register` (first-hour W2), and the one thing
+ * the requirements ask of it beyond working: **AC14 — it costs nothing, at
+ * every node.**
  *
  * ⭐ The reason it is free is that the controller contains no fee code at
  * all — which is exactly why it needs a test. "Free by omission" is the
@@ -15,7 +16,9 @@
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import RegisterController from "../idea/cmd/movement/RegisterController";
+import TpaRegisterController from "../idea/cmd/tpa/TpaRegisterController";
+import TravelCard from "../thing/TravelCard";
+import { MessageApi } from "@saxonberg/server/mud/api/message";
 import { FastTravelMixin } from "../lib/FastTravel";
 import Good from "@saxonberg/server/mud/lib/stuff/Good";
 import { Agent } from "@saxonberg/server/mud/lib/stuff/Agent";
@@ -65,12 +68,12 @@ function ctx(giver: Stuff, location: Stuff, source: Stuff): CommandContext {
     commandGiver: giver as never,
     location: location as never,
     commandSource: source as never,
-    commandText: "register",
+    commandText: "tpa register",
     executionId: "t",
     commandId: "t",
-    verb: "register",
+    verb: "tpa",
     command: CommandDefinition.fromYaml(
-      "verbs: [register]\ncontroller: NoopController\ndescription: stub\n",
+      "verbs: [tpa]\ncontroller: NoopController\ndescription: stub\n",
       "<test>",
     ),
   });
@@ -84,6 +87,10 @@ async function makeTraveller(): Promise<Traveller> {
     return a;
   });
   await t.openLine();
+  // ⭐ A pass is the line shown by something carried (first-hour D11): a card.
+  const card = makeStuff(() => new TravelCard());
+  card.setManifestsAs("none");
+  ContainmentApi.move(card, t);
   return t;
 }
 
@@ -92,7 +99,7 @@ function travelCredential(t: Traveller): CredentialWallet {
   return t;
 }
 
-describe("RegisterController — AC14, registering costs nothing", () => {
+describe("tpa register — AC14, registering costs nothing", () => {
   beforeEach(() => StuffApi.clearAll());
   afterEach(() => vi.restoreAllMocks());
 
@@ -118,7 +125,7 @@ describe("RegisterController — AC14, registering costs nothing", () => {
       const post = vi.spyOn(BankingApi, "transfer");
 
       const c = ctx(giver, loc, node as unknown as Stuff);
-      await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new RegisterController()).execute(
+      await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new TpaRegisterController()).execute(
         {} as CommandModel,
         c,
       ));
@@ -126,7 +133,7 @@ describe("RegisterController — AC14, registering costs nothing", () => {
       expect(travelCredential(giver).getCredential("travel")!.isRegistered(NODE)).toBe(true);
       expect(settle).not.toHaveBeenCalled();
       expect(post).not.toHaveBeenCalled();
-      expect(c.getNotes().some((n) => n.kind === "controller-rejected")).toBe(
+      expect(c.getNotes().some((n) => n.kind === "refused")).toBe(
         false,
       );
     },
@@ -146,17 +153,66 @@ describe("RegisterController — AC14, registering costs nothing", () => {
 
     const settle = vi.spyOn(BankingApi, "settle");
     const c = ctx(giver, loc, node as unknown as Stuff);
-    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new RegisterController()).execute(
+    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new TpaRegisterController()).execute(
       {} as CommandModel,
       c,
     ));
 
     expect(
       c.getNotes().some(
-        (n) => n.kind === "controller-rejected" && n.reason === "not-arrival",
+        (n) => n.kind === "refused" && n.reason === "/system/tpa/reasons/only-sends",
       ),
     ).toBe(true);
     expect(travelCredential(giver).getCredential("travel")!.isRegistered(NODE)).toBe(false);
     expect(settle).not.toHaveBeenCalled();
+  });
+});
+
+describe("tpa register — what it says", () => {
+  beforeEach(() => StuffApi.clearAll());
+  afterEach(() => vi.restoreAllMocks());
+
+  it("records, then says the pass already has it", async () => {
+    const loc = makeStuff(() => new Place());
+    const giver = await makeTraveller();
+    const node = makeStuff(() => {
+      const n = new Node();
+      n.setName("the test gate");
+      n.setBoardLabel("Hinkley Hills");
+      return n;
+    });
+    stampTemplatePathForTest(node as unknown as Stuff, NODE);
+    ContainmentApi.move(giver, loc);
+    const said: string[] = [];
+    vi.spyOn(MessageApi, "scene").mockImplementation(() => {
+      const b: Record<string, unknown> = {};
+      b.topic = () => b;
+      b.toSelf = (m: unknown) => {
+        said.push(String(m));
+        return b;
+      };
+      b.send = () => {};
+      return b as never;
+    });
+    for (let i = 0; i < 2; i++) {
+      const c = ctx(giver, loc, node as unknown as Stuff);
+      await TestHarnessApi.actAs(c.commandGiver, () =>
+        makeStuff(() => new TpaRegisterController()).execute({} as CommandModel, c),
+      );
+    }
+    expect(said).toEqual(["Your pass records Hinkley Hills.", "Your pass already has Hinkley Hills."]);
+  });
+
+  it("with no terminal as the source, refuses by its row", async () => {
+    const loc = makeStuff(() => new Place());
+    const giver = await makeTraveller();
+    ContainmentApi.move(giver, loc);
+    const c = ctx(giver, loc, loc);
+    await TestHarnessApi.actAs(c.commandGiver, () =>
+      makeStuff(() => new TpaRegisterController()).execute({} as CommandModel, c),
+    );
+    expect(c.getNotes()).toContainEqual(
+      expect.objectContaining({ kind: "refused", reason: "/system/tpa/reasons/no-terminal" }),
+    );
   });
 });

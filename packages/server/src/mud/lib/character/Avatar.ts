@@ -132,7 +132,7 @@ function forwardingTargets(body: Avatar): Iterable<Interactive> {
  * no standing fields on it.
  *
  * Reading someone *else's* standing is a real feature and it already
- * has a surface: the `profile` verb, with its own redaction model. A
+ * has a surface: the `score` verb, with its own redaction model. A
  * second implementation here would be a second copy of those rules,
  * and the two would drift the first time one was changed. So this
  * surface answers for you and nobody else.
@@ -625,7 +625,7 @@ export default abstract class Avatar extends AvatarBase {
    *
    * **Self-only.** These resolve for the subscriber's own identity.
    * Reading someone *else's* standing already has a surface with a
-   * redaction model — the `profile` verb — and a second copy of those
+   * redaction model — the `score` verb — and a second copy of those
    * rules on a subscription is how two copies drift.
    *
    * ⚠ **These re-resolve through `durableKey`, not `changes`.** An
@@ -663,7 +663,7 @@ export default abstract class Avatar extends AvatarBase {
        * ⚠ Read through `standingForHost`, the shared seam — NOT through
        * a local aggregation. Deriving one here would put a formula in a
        * concrete class, which is where the previous attempt went wrong:
-       * it made the dashboard disagree with `standing` and `profile`.
+       * it made the dashboard disagree with `standing` and `score`.
        * The account roll-up now lives behind that seam, so all three
        * surfaces report the same figure by construction.
        */

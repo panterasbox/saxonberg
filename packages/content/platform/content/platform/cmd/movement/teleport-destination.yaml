@@ -1,6 +1,6 @@
 # `teleport <destination>` — free inside an extent you hold, a travel
-# node's ride, or the anchored spell, in that order. The bare board read
-# is `teleport.yaml`'s; naming somewhere is what makes it this shape (W7a).
+# node's ride, or the anchored spell, in that order. Bare `teleport` is
+# `teleport.yaml`'s; naming somewhere is what makes it this shape (W7a).
 verbs: [teleport]
 category: movement
 controller: /platform/idea/cmd/movement/TeleportController
@@ -10,8 +10,8 @@ help: |
   over, it simply moves you. Standing at a travel node, naming a stop
   rides it. Anywhere else, naming a destination casts the working, if
   you have it — and only somewhere you can honestly be said to hold in
-  mind. ⭐ One of two shapes of `teleport`: bare `teleport` reads the
-  departures board.
+  mind. At a travel node, the node's own board says
+  where it goes.
 examples:
   - cmd: teleport hinkley
     note: Ride a travel network to a stop it serves

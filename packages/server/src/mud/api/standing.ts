@@ -252,7 +252,7 @@ export class StandingApi {
 
   /**
    * A **host's** standing in `stock` — the seam every player-facing
-   * surface reads through, so `standing`, `profile` and the live
+   * surface reads through, so `standing`, `score` and the live
    * dashboard field cannot disagree.
    *
    * ⚠⚠ **Returns `undefined` when an account-level stock cannot resolve

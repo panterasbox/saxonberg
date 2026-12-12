@@ -23,7 +23,7 @@
  *
  * Where it stands (the scaffold, never a placeholder locality —
  * `lint:wire-content`): the testbed bank, where every person stands so a
- * person-addressed verb (`chronicle`, `competence`, `profile`) reaches its
+ * person-addressed verb (`chronicle`, `competence`, `score`) reaches its
  * subject. The plan's general store is the testbed hall here (a Business
  * whose appointing authority is the testbed committee, so its proprietor is
  * a seated player); the house whose books step 6 reads is the testbed bank.
@@ -468,7 +468,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     const wallet = await say(a, 'wallet');
     expectOk(wallet.r);
     expect(wallet.text, wallet.text).toMatch(/You hold an Arrival Note for twenty zorkmids, at no interest, to the Treasury/);
-    const card = await say(b, `profile ${aName}`);
+    const card = await say(b, `score ${aName}`);
     expectOk(card.r);
     expect(card.text, card.text).toMatch(/renown: \w+/);
     note('5 green: A\'s six own reads; B reads A\'s renown band on the card');
@@ -695,7 +695,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
 
   it('step 11 [instant · player] — A: competence to `list:friends` with B on it: B reads, C is refused, and C\'s card of A shows no bands', async () => {
     // Before: C's card shows A's bands (the check below can see them).
-    expect((await say(c, `profile ${aName}`)).text, 'the bands are on the card while public').toMatch(/skilled: horticulture \(\w+\)/);
+    expect((await say(c, `score ${aName}`)).text, 'the bands are on the card while public').toMatch(/skilled: horticulture \(\w+\)/);
     const filed = await say(a, `contacts add --char ${bName} friends`);
     expectOk(filed.r);
     const set = await say(a, 'privacy competence list:friends');
@@ -706,11 +706,11 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     expect(friend.text, friend.text).toMatch(/horticulture — \w+/);
     const stranger = await say(c, `competence ${aName}`);
     expect(stranger.text, stranger.text).toMatch(new RegExp(`${escape(aName)} keeps their competence private\\.`, 'i'));
-    const card = await say(c, `profile ${aName}`);
+    const card = await say(c, `score ${aName}`);
     expectOk(card.r);
     expect(card.text, card.text).toMatch(/renown: \w+/); // the card itself still reads
     expect(card.text, '⛔ no bands on a stranger\'s card').not.toMatch(/skilled:/);
-    expect((await say(b, `profile ${aName}`)).text, 'a friend\'s card keeps them').toMatch(/skilled: horticulture/);
+    expect((await say(b, `score ${aName}`)).text, 'a friend\'s card keeps them').toMatch(/skilled: horticulture/);
     note('11 green: B on the list reads, C refused, C\'s card without bands, B\'s with');
   }, 120_000);
 

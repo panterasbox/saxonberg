@@ -70,13 +70,15 @@ the gap instead, and show your working in the table:
 
 1. `git log --format='%h %s' <record sha>..HEAD -- . ':(exclude)docs' ':(exclude)*.md'`
    — every source commit since the recorded run.
-2. **A commit of this branch's own** (not a merge of master) **stales the
-   record.** The build changed what it drove: ✗, re-drive.
-3. **A merge of master** stales it only if what it brought touches what
-   the drive or walk exercises: `git diff --stat <merge>^1 <merge>` —
-   name the files, and say for each whether the drive's flows go through
-   it (its verbs, the subsystems its steps read, the harness). Untouched
-   → ✔, quote the reasoning in one line. Touched → ✗, re-drive.
+2. **Every source commit since the record is judged the same way** — a
+   commit of this branch's own or a merge of master alike (owner,
+   2026-12-11: *"can't you look at what merged and actually make a
+   judgement about what to rerun?"*). `git show --stat <commit>` (or
+   `git diff --stat <merge>^1 <merge>`) — name the files, and say for each
+   whether the drive's or the walk's flows go through it (its verbs, the
+   subsystems its steps read). Untouched → ✔, with the reasoning written
+   on the record line (`judged: …`). Touched → ✗, re-drive. A harness-only
+   change re-boots, it does not re-drive.
 4. Unsure is **?**, which counts as ✗ — say what you would check.
 
 The suite (check 4) is NOT judged this way: it is recorded mechanically,

@@ -14,6 +14,8 @@ import { HasLineMixin, type HasLine } from "@saxonberg/server/mud/lib/augmentati
 import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";
 import { CredentialWalletMixin } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
 import TravelCard from "../thing/TravelCard";
+import TravelTicket from "../thing/TravelTicket";
+import { TpaPaths } from "../lib/paths";
 import { MobileMixin } from "@saxonberg/server/mud/lib/spatial/Mobile";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
@@ -396,5 +398,197 @@ describe("TPA fare settlement (integration)", () => {
     const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
     expect(t.getContainer()).toBe(rRoom); // arrived
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  // ⭐ One decision (first-hour D9): the board's quote is the ride's. Over a
+  // matrix of travellers, `blocked === null` exactly when the ride goes, and
+  // `pays` is exactly what left the traveller; the parts sum to the price.
+  describe("the quote is the ride (first-hour W2)", () => {
+    const quoteFor = async (t: Traveller) => {
+      const node = StuffApi.findByTemplatePath<Stuff & FastTravel>(DEPART)!;
+      const route = node.getRoutes().get(ARRIVE)!;
+      return withRootContext(null, "quote.test", async () => {
+        ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
+        return node.quoteRide(t as unknown as Stuff, route, { keyword: "" });
+      });
+    };
+    const holding = async (t: Traveller, acct: string | null): Promise<number> => {
+      const coin = withRootContext(null, "coin", async () => {
+        ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
+        return BankingApi.cashOnHand(t as unknown as Stuff).minor;
+      });
+      return (await coin) + (acct ? await bal(acct) : 0);
+    };
+
+    it.each([
+      { name: "by card", fee: 15, surcharge: 2, card: 100, cash: 0 },
+      { name: "by coin", fee: 15, surcharge: 0, card: 0, cash: 20 },
+      { name: "short", fee: 15, surcharge: 0, card: 5, cash: 0 },
+      { name: "free", fee: 0, surcharge: 0, card: 0, cash: 0 },
+    ])("$name", async ({ fee, surcharge, card, cash }) => {
+      const { dRoom } = seedNetwork(fee, { surcharge, destOperator: surcharge > 0 });
+      const t = await makeWalletTraveller(`q-${fee}-${card}-${cash}`);
+      const acct = card > 0 ? `q-acct-${fee}-${card}` : null;
+      if (acct) await fundAccount(t, acct, card);
+      if (cash > 0) {
+        await withRootContext(null, "fund", async () => {
+          ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
+          await BankingApi.issueCash(t as unknown as Stuff & Container, BankingApi.money(cash));
+        });
+      }
+      ContainmentApi.move(t, dRoom);
+      const q = await quoteFor(t);
+      const p = q.price;
+      expect(p.gate + p.network + p.arrival + p.mana).toBe(p.total);
+      const before = await holding(t, acct);
+      await ride(t, dRoom);
+      const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
+      expect(t.getContainer() === rRoom).toBe(q.blocked === null);
+      const took = before - (await holding(t, acct));
+      expect(took).toBe(q.blocked === null ? q.pays.minor : 0);
+    });
+  });
+
+  // ⭐ A free route on the meter still owes its mana, and the departing gate's
+  // operator collects it (first-hour finalize: it had no payee, so the settle
+  // threw and the rider read "you can't cover the fare").
+  it("a mana-only fare settles to the departing gate's operator", async () => {
+    const { dRoom } = seedNetwork(0);
+    const t = await makeWalletTraveller("mona");
+    await fundAccount(t, "mona-acct", 10);
+    ContainmentApi.move(t, dRoom);
+    const gate = StuffApi.findByTemplatePath<Stuff & FastTravel>(DEPART)!;
+    const dest = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
+    const declined = await withRootContext(null, "mana.test", async () => {
+      ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
+      return (gate as unknown as { settleFare: (...a: unknown[]) => Promise<unknown> }).settleFare(0, 0, 37, dest, gate);
+    });
+    expect(declined).toBeNull();
+    expect(await bal("mona-acct")).toBe(1000 - 37);
+    expect(await bal(cityAccount)).toBe(37);
+  });
+
+  // ⭐ The ticket (first-hour W4): sold at the gate's own price on the meter,
+  // to the ride's own payees; taken at boarding only when needed; arriving
+  // on it records the stop.
+  describe("the ticket", () => {
+    /** The clone of a ticket mints a real ticket (the suite's clone stub mints coin). */
+    const ticketClones = (): void => {
+      const coin = vi.mocked(StuffApi.clone).getMockImplementation()!;
+      vi.mocked(StuffApi.clone).mockImplementation((async (path: string) =>
+        path === TpaPaths.travelTicket
+          ? makeStuffAtPath(() => new TravelTicket(), path)
+          : coin(path as never)) as unknown as typeof StuffApi.clone);
+    };
+    const asT = <T,>(t: Traveller, fn: () => Promise<T>): Promise<T> =>
+      withRootContext(null, "ticket.test", async () => {
+        ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
+        return fn();
+      });
+    const gate = () => StuffApi.findByTemplatePath<Stuff & FastTravel>(DEPART)!;
+    // The test body composes no `Carrying`; a person's body presents the
+    // paper it carries (`Carrying.presented`) — stood in here, at the
+    // gate's one read of it.
+    const ticketsOf = (t: Traveller) =>
+      (t as unknown as Stuff & Container).getContents().filter((x): x is TravelTicket => x instanceof TravelTicket);
+    const presenting = (): void => {
+      vi.spyOn(gate() as unknown as { ticketsOn: (t: Stuff) => TravelTicket[] }, "ticketsOn").mockImplementation(
+        (t: Stuff) => (t as Stuff & Container).getContents().filter((c): c is TravelTicket => c instanceof TravelTicket),
+      );
+    };
+
+    it("costs the meter's quote, paid to the ride's payees; riding takes it and records the stop", async () => {
+      ticketClones();
+      const { dRoom } = seedNetwork(15);
+      presenting();
+      const t = await makeWalletTraveller("tina");
+      walletOf(t).getCredential("travel")!.unregister(ARRIVE);
+      await fundAccount(t, "tina-acct", 100);
+      ContainmentApi.move(t, dRoom);
+      const route = gate().getRoutes().get(ARRIVE)!;
+      // What a registered rider on the meter would pay here.
+      const priced = await asT(t, () => gate().priceRide(t as unknown as Stuff, ARRIVE, false));
+      const sold = await asT(t, () => gate().sellTicket(t as unknown as Stuff, ARRIVE, gate()));
+      expect(sold.ok).toBe(true);
+      expect(await bal("tina-acct")).toBe(10000 - priced.total);
+      expect(await bal(cityAccount)).toBe(priced.gate);
+      expect(await tpaBal()).toBe(priced.network);
+      expect(ticketsOf(t)).toHaveLength(1);
+      expect(ticketsOf(t)[0]!.getShortDescription()).toContain("→");
+      // Not on the pass: the board says ✓ ticket, and the ride takes it.
+      const q = await asT(t, () => gate().quoteRide(t as unknown as Stuff, route, { keyword: "", channel: true }));
+      expect(q.by).toBe("ticket");
+      expect(q.powered).toBe(false);
+      expect(q.pays.minor).toBe(0);
+      await ride(t, dRoom);
+      const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
+      expect(t.getContainer()).toBe(rRoom);
+      expect(ticketsOf(t)).toHaveLength(0);
+      expect(await bal("tina-acct")).toBe(10000 - priced.total); // nothing more at boarding
+      expect(walletOf(t).getCredential("travel")!.isRegistered(ARRIVE)).toBe(true);
+    });
+
+    it("with the stop on the pass, the ticket is kept and the fare is paid", async () => {
+      ticketClones();
+      const { dRoom } = seedNetwork(15);
+      presenting();
+      const t = await makeWalletTraveller("uma"); // registered for ARRIVE
+      await fundAccount(t, "uma-acct", 100);
+      ContainmentApi.move(t, dRoom);
+      await asT(t, () => gate().sellTicket(t as unknown as Stuff, ARRIVE, gate()));
+      const afterSale = await bal("uma-acct");
+      await ride(t, dRoom);
+      expect(ticketsOf(t)).toHaveLength(1);
+      expect(await bal("uma-acct")).toBeLessThan(afterSale);
+    });
+
+    it("a torn ticket, and one some other row prints, ride nothing", async () => {
+      ticketClones();
+      const { dRoom } = seedNetwork(15);
+      presenting();
+      const t = await makeWalletTraveller("vic");
+      walletOf(t).getCredential("travel")!.unregister(ARRIVE);
+      ContainmentApi.move(t, dRoom);
+      const route = gate().getRoutes().get(ARRIVE)!;
+      const forged = makeStuffAtPath(() => new TravelTicket(), "/world/test/forged-ticket");
+      forged.gateRef = DEPART;
+      forged.stopRef = ARRIVE;
+      ContainmentApi.move(forged, t as unknown as Stuff & Container);
+      expect((await asT(t, () => gate().quoteRide(t as unknown as Stuff, route, { keyword: "" }))).by).not.toBe("ticket");
+      const torn = makeStuffAtPath(() => new TravelTicket(), TpaPaths.travelTicket);
+      torn.gateRef = DEPART;
+      torn.stopRef = ARRIVE;
+      torn.torn = true;
+      ContainmentApi.move(torn, t as unknown as Stuff & Container);
+      expect((await asT(t, () => gate().quoteRide(t as unknown as Stuff, route, { keyword: "" }))).by).not.toBe("ticket");
+    });
+
+    it("a ticket for another gate is refused by name, and kept", async () => {
+      ticketClones();
+      const { dRoom } = seedNetwork(15);
+      presenting();
+      const t = await makeWalletTraveller("wes");
+      walletOf(t).getCredential("travel")!.unregister(ARRIVE);
+      ContainmentApi.move(t, dRoom);
+      const elsewhere = makeStuffAtPath(() => new TravelTicket(), TpaPaths.travelTicket);
+      elsewhere.gateRef = ARRIVE; // a gate that is not this one
+      elsewhere.stopRef = ARRIVE;
+      ContainmentApi.move(elsewhere, t as unknown as Stuff & Container);
+      const c = await ride(t, dRoom);
+      expect(c.getNotes().some((n) => (n as { reason?: string }).reason === "ticket-elsewhere")).toBe(true);
+      expect(ticketsOf(t)).toHaveLength(1);
+    });
+
+    it("beyond the buyer's means takes nothing and prints nothing", async () => {
+      ticketClones();
+      seedNetwork(15);
+      presenting();
+      const t = await makeWalletTraveller("xan");
+      await fundAccount(t, "xan-acct", 1);
+      const sold = await asT(t, () => gate().sellTicket(t as unknown as Stuff, ARRIVE, gate()));
+      expect(sold.ok).toBe(false);
+      expect(await bal("xan-acct")).toBe(100);
+      expect(ticketsOf(t)).toHaveLength(0);
+    });
   });
 });

@@ -11,6 +11,7 @@
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-species-and-names": "workspace:*",
+    "@saxonberg/content-tpa": "workspace:*",
     "@saxonberg/content-trade-distilling": "workspace:*",
     "@saxonberg/content-trade-ranching": "workspace:*",
     "@saxonberg/content-trade-shopkeeping": "workspace:*",

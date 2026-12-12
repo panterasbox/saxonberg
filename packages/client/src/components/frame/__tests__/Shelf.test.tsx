@@ -227,52 +227,34 @@ describe('Shelf', () => {
   });
 
   describe('⭐ the BODY row — words, never a gauge', () => {
-    it('renders the breath word alone when hunger and thirst say nothing', () => {
+    // ⭐ The join is the server's (first-hour D1 — `Creature.bodyWords`, whose
+    // tests carry the cases); the row prints the words it is sent.
+    it('prints the words the server joined, and never a digit', () => {
       useStore.setState({
         shelfFigures: {
           stuffId: 'me',
-          bodyState: { breath: 'fresh', hunger: 'fed', thirst: 'fine', build: 'in good flesh' },
+          bodyState: {
+            breath: 'winded', hunger: 'hungry', thirst: 'parched', build: 'wiry',
+            words: ['winded', 'hungry', 'parched'],
+          },
         },
       });
       render(<Shelf />);
       const body = groupFor('BODY');
       expect(body.getAttribute('data-figure-state')).toBe('live');
-      expect(body.getAttribute('aria-label')).toBe('BODY: fresh');
-    });
-
-    it('adds hunger and thirst only when they are saying something, and never a digit', () => {
-      useStore.setState({
-        shelfFigures: {
-          stuffId: 'me',
-          bodyState: { breath: 'winded', hunger: 'hungry', thirst: 'parched', build: 'wiry' },
-        },
-      });
-      render(<Shelf />);
-      const body = groupFor('BODY');
       expect(body.getAttribute('aria-label')).toBe('BODY: winded · hungry · parched');
       expect(body.textContent ?? '').not.toMatch(/\d/);
     });
 
-    it('⭐ adds the pain word only while the body hurts', () => {
+    it('prints the breath word alone when that is all the body says', () => {
       useStore.setState({
         shelfFigures: {
           stuffId: 'me',
-          bodyState: { breath: 'fresh', hunger: 'fed', thirst: 'fine', build: 'wiry', pain: 'hurting' },
+          bodyState: { breath: 'fresh', hunger: 'fed', thirst: 'fine', build: 'in good flesh', words: ['fresh'] },
         },
       });
       render(<Shelf />);
-      expect(groupFor('BODY').getAttribute('aria-label')).toBe('BODY: fresh · hurting');
-    });
-
-    it('⭐ leads with asleep, and adds the sleepiness word while it says something (sleep D8)', () => {
-      useStore.setState({
-        shelfFigures: {
-          stuffId: 'me',
-          bodyState: { breath: 'fresh', hunger: 'fed', thirst: 'fine', build: 'wiry', sleepiness: 'weary', asleep: true },
-        },
-      });
-      render(<Shelf />);
-      expect(groupFor('BODY').getAttribute('aria-label')).toBe('BODY: asleep · fresh · weary');
+      expect(groupFor('BODY').getAttribute('aria-label')).toBe('BODY: fresh');
     });
 
     it('is empty, not unwired, before the body has been read', () => {

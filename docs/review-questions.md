@@ -129,6 +129,15 @@ instruments, merged **and in flight** — and list in the requirements every not
 Guild Master and the Show Owner leave the office list and head their own bodies; the requirements did not read them,
 the plan folded both into the Compact's list, and the vacancy rule made the Prime Minister carry the guild's duties —
 caught in review.
+
+### R11. Where was each number the premise rests on measured?
+
+For every measured number a build exists to fix or rests its scope on (a latency, a rate, a size, a cost), say
+**where it was measured** and whether that is where the product runs — the live box, a worktree world on the dev
+machine, CI — and confirm it there first if it is not. A number from the wrong place is a premise, not a fact.
+*Evidence:* data-capacity !817. The slate carried "~100 ms a round trip from the box to Atlas" and built a database
+move on it; the drives that measured it ran on the dev machine, and W0 found the box and the cluster already in the
+same region — the move was dropped ("drill, not move").
 ## P — plan
 
 ### P1. Every new mixin, Api, class, hook, registry and document kind cites the ledger

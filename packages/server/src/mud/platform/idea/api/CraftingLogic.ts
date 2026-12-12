@@ -3897,7 +3897,7 @@ async function diagnoseImpl(req: DiagnoseRequest): Promise<DiagnoseOutcome> {
  */
 async function fulfillingHandImpl(
   giver: Stuff,
-  offer: Stuff & PricedOffer,
+  offer: Pick<PricedOffer, 'house'>,
   discipline?: string,
 ): Promise<Stuff | null> {
   const house = await offer.house();
@@ -5453,7 +5453,7 @@ export class CraftingLogic extends ApiLogic {
   @CallSecurity(CraftingApiCallers)
   public async fulfillingHand(
     giver: Stuff,
-    offer: Stuff & PricedOffer,
+    offer: Pick<PricedOffer, 'house'>,
     discipline?: string,
   ): Promise<Stuff | null> {
     return fulfillingHandImpl(giver, offer, discipline);
