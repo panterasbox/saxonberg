@@ -535,7 +535,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
 1. **The Square** — a great level field of pale granite, swept to the joints; **the empty plinth** at its center, built
    for a statue no one has chosen (the people will decide who stands there, or whether anyone does); pale stone and
    columns keeping a respectful distance; the Mall north to a white house behind a fence; **Chamber Row south behind
-   scaffolding and sheeting** (rises with the floor); **the TPA booth on the west side** (one; painted the city's dark
+   scaffolding and sheeting** (rises with the floor); **the TPA console, in a booth, on the west side** (one; painted the city's dark
    bronze-green) at the foot of steps that lead up to the TPA headquarters' empty lot; Court Street and the Central Bank
    east; along the north edge, the Buttonwood's awning and the Post's windows; flagpoles (the flag is the Compact's to
    choose); *"the scale is a little too large for the number of people in it."* The booth is a prop, not a room.
@@ -581,7 +581,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     not serve people, it serves the money."* No counter, no NPC.
 12. **A Street — Residence Row** — six red-brick row houses with colored doors (the yellow one is number 4), stoops and
     boot scrapers, lindens behind a fence. **The six units open in the alpha** (the owner) — **the alpha's only real
-    beds: a lease on Residence Row is the first thing worth buying**, the lounge couch the free night. **One NPC, the
+    beds: a lease on Residence Row is the first thing worth buying**, the lounge's cushioned floor the free night. **One NPC, the
     letting agent**, in the lettings office at number 1 (LETTINGS — RESIDENCE ROW — ENQUIRE WITHIN), leasing by the
     shipped residence lease (Seznick House's precedent; cf. #203). The units are the city's; the rent is the city's.
 
@@ -637,6 +637,12 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
   string lines on pegs marking out buildings, a tripod with nothing on it. **The prison's site, which never says so** — the
   city's identity is not its prison, and a lot announcing one would be decoration before its time.
 - **The TPA headquarters** — not a room: the bare platform at the top of the Square's west steps.
+
+## 8m. Who reaches Saxonberg in the alpha (2026-12-12) **[DECIDED — the owner]**
+
+Only moderators: the Moderators' Guild is a TPA ticket agency and issues a Saxonberg ticket on joining; a first trip
+registers the stop for good, and a mod who leaves keeps it. Saxonberg is on no one's starting list.
+[fast-travel-slate](../engine/fast-travel-slate.md) § *Ticket agencies*.
 
 ## 9. Open
 

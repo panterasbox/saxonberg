@@ -356,7 +356,7 @@ and plan for it."*
 > shows today's four); `procure card` folding under `tpa` at the ticket window (then `TicketClerk` affords nothing and
 > goes).
 
-## ⭐⭐ The TPA booth — what a terminal looks like, and the jump (2026-12-11) **[DECIDED — the owner: *"this works, its gonna need a build"*]**
+## ⭐⭐ The TPA console — what a terminal looks like, and the jump (2026-12-11; corrected 2026-12-12) **[DECIDED — the owner: *"this works, its gonna need a build"*]**
 
 Designed room by room for Market Street ([eternal-city-slate](../world/eternal-city-slate.md) § Rooms). The owner:
 *"the terminal is usually very modest in its placement. a terminal at a crossroads just on the corner of the street would
@@ -366,26 +366,36 @@ surroundings like infoboards at a zoo or aquarium."* Look: steampunk and art dec
 timeless-noir city — the look borrowed, the specifics ours; styling, not steam power (it runs on mana and the street's
 power).
 
-1. **The standard terminal is a booth** — street furniture on a corner, painted to match the street, private, one
-   person. Terminus's university-district hub is the grand exception, not the rule.
-2. **The booth is an `ExitableVessel`, placed as a prop** (lens 2: a new terminal anywhere is one row in a place's
-   props — no room carved, no exits wired). It shows in the host place's contents; you `go booth`; inside has air, a
-   seal (its folding door) and an authored interior volume. The coach is the precedent; sandbox's public-booth rule
-   (*"a phone booth, not a claim"*) the same word.
-3. **Inside: the Authority's console and a plate.** A waist-high cabinet of brass riveted to green enamel, the
+⭐ **Correction (the owner, 2026-12-12): *"it's a console, and sometimes we put it in an ExitableVessel, but it's always
+a console."*** The first write-up made *the booth* the terminal. The terminal is **the console**, always; a booth is an
+optional enclosure some places put around one.
+
+1. **The terminal is always the console** — street furniture on a corner, in a square, in a room, painted to match its
+   place. Terminus's university-district hub is the grand exception, not the rule. A new terminal anywhere is one row in
+   a place's props (lens 2 — no room carved, no exits wired).
+2. **The console.** A waist-high cabinet of brass riveted to green enamel, the
    Authority's mark (a stylized gate inside a ring) in its grille; a **glass tube** on top is the status lamp (the
    shipped readiness — steady when ready, dimmer in the amber band, dark below the arming floor); a **needle gauge** for
    the gate's charge; a **small screen** behind glass (the board); a **brass lever** — you pull to go; the cells live in
-   its base (its hum answers `listen`). A **brass plate** in the floor marks where to stand.
+   its base (its hum answers `listen`). A **brass plate** in the floor beside it marks where to stand.
+3. **Sometimes in a booth** — a place that wants privacy encloses its console in a small booth, an `ExitableVessel`
+   placed as a prop (the coach is the precedent; sandbox's public-booth rule, *"a phone booth, not a claim"*, the same
+   word): you `go booth`; inside has air, a seal (its folding door), an authored volume, ribbed glass that hides who is
+   inside. **The enclosure is the place's choice; the console in it is the same console.** Market Street's corner
+   and Saxonberg's Square enclose theirs (eternal-city-slate § Rooms, saxonberg-city-slate § 8l); the lounge's lean is to
+   stand free (lounge-slate § *The way out*).
 4. **The TPA's jump always looks the same** — its signature — while every other teleport in the game (spells, items) is
    its author's to describe. Plain, because it is read dozens of times a session (the owner: *"dont get too flowery
    here"*):
    - you: *The console chimes.* — then the new place, as any move;
-   - watching someone leave: *Sasha steps into the TPA booth. The console chimes.*;
-   - watching someone arrive: *The console in the TPA booth chimes, and Sasha steps out.*
+   - watching someone leave: *Sasha pulls the lever at the TPA console. It chimes, and she's gone.* (in a booth: *Sasha
+     steps into the TPA booth. The console chimes.*);
+   - watching someone arrive: *The TPA console chimes, and Sasha is standing beside it.* (in a booth: *The console in the
+     TPA booth chimes, and Sasha steps out.*)
    - **taught once:** a character's first jump ever gets the full line — *You pull the lever. Something in the cabinet
      hisses, the glass tube flares white, a chime rings out, and for a heartbeat nothing moves.* — and never again.
-5. **One at a time — the booth enforces its own house rule** (the House Rules Act: the owner's premises, the owner's
+5. **In a booth, one at a time — the booth enforces its own house rule** (a freestanding console needs none: nobody
+   stands *in* a console, so nothing fills up) (the House Rules Act: the owner's premises, the owner's
    rule; the machine is the staff, as Dave is the bar's — there is no clerk work, so no clerk):
    - **after arriving**, an occupant who stays is asked to step out, then shown out after a short wait: *The console
      chimes twice and the door folds open.*;
@@ -395,7 +405,41 @@ power).
    - **harassment** (following someone to block them) is conduct — `report`, the Constabulary;
    - ⚠ **violence is not privileged**: removal is the owner's and its staff's (Harm Act 3.6), so a player who drags a
      loiterer out commits a harm the record reads as a crime.
-6. **For the plan to confirm:** the TPA's arrival room is the terminal's container, so a rider arrives *inside the
-   booth* — the seat/arrival path must work with a vessel host, not only a room or the lounge's warren; the board label
-   is authored (a vessel has no address); the booth is fixed in place (a vessel's on-move weather reset never fires);
-   the ribbed glass hides who is inside from the street.
+6. **For the plan to confirm:** a rider arrives **at the console** — in its place's room for a freestanding one, inside
+   the booth for an enclosed one; the seat/arrival path must work with a vessel host as well as a room or the lounge's
+   warren. The board label is authored where the console sits in a vessel (a vessel has no address); a booth is fixed in
+   place (a vessel's on-move weather reset never fires).
+
+## ⭐⭐ Ticket agencies — who may issue tickets to where (2026-12-12) **[DECIDED — the owner: *"automatic, they keep it, write it up"*]**
+
+The owner, on who reaches Saxonberg in the alpha: *"I dunno if I want people going to Saxonberg yet that aren't mods. I
+do think the TPA may want some more specialized bylaws for certain members of certain institutions or offices that get
+special treatment on its lines. I hesitate to make it too complicated, I feel like ticketing solves most of this without
+making the terminals too big of a deal … the TPA should issue them authority to make tickets to Saxonberg or something."*
+
+1. **The TPA appoints agents.** An **agency** is a grant held on the TPA Authority: *this organization may issue
+   tickets to this stop, to these people.* A transit authority's ticket agents (a travel agent, an employer's
+   commuter-pass office) are the real model. It is data on the Authority — the handle pattern
+   ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § The handle audit) — and nothing is
+   special-cased in a console.
+2. **The console asks one question, unchanged:** does this rider hold a ticket for that stop, or a registration? Who may
+   *issue* tickets is the TPA's record. A newcomer sees a stop on the board they cannot reach yet — honest, and a little
+   enticing.
+3. **The alpha's two agencies:**
+
+   | agent | issues tickets to | to whom | how |
+   |---|---|---|---|
+   | **Dave's Bar** | Market Street | its runners | **by hand** — Dave, in person: *"On the house. Don't get lost."* ([eternal-city-slate](../world/eternal-city-slate.md) § 6f item 4, § 6g) — now an agency, not a special case |
+   | **the Moderators' Guild** | **Saxonberg** | its members | **automatically, on joining** (the owner: *"automatic"*) — the guild is not a bar, and joining the moderators needs no ritual |
+
+4. **A first trip registers the stop for good** (the shipped rule — the ticket buys an introduction, never ongoing
+   access). **A mod who leaves the guild keeps Saxonberg** (the owner: *"they keep it"*); undoing a registration would
+   be a new mechanic for little gain.
+5. **Saxonberg is not on anyone's starting list.** The born-with floor stays the lounge alone
+   ([fasttravel.md](../../subsystems/fasttravel.md) § *Unlock = scan-to-register*); in the alpha only moderators reach
+   the capital. (Rejected the same day: Saxonberg on everyone's floor as *a citizen's right to reach the seat of
+   government*.) More stops and more agents are more grants on the same record — the *specialized bylaws* the owner
+   named, without making the terminals a bigger deal.
+6. **For the plan:** the shipped `TicketWindow`/`TravelTicket` (first-hour !821) is the issuing surface a hand agency
+   uses (§ *The ticket*); an automatic agency mints on the guild's join through the same gated door
+   (`FastTravel.sellTicket`'s tail, the slate's noted attach point).

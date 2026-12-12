@@ -66,7 +66,8 @@ together."* The fuller designs below (the pizza-as-consensus toy, the contested 
    **delivered room to room by Steward 6** ([daves-bar-slate](./daves-bar-slate.md) § *The kitchen and Steward 6*). A slice
    is consumption **at a price of zero** in the demand trace — real demand, not money waiting. Bars put out free food
    because people who eat stay and drink.
-2. **One screen in every room** (the shipped display subsystem, `watch <stream> on <screen>`), on the cellar's mana
+2. ⭐ *Designed in full 2026-12-11 — [screens-and-channels-slate](../client/screens-and-channels-slate.md): the chained
+   remote, C-PAN as the default, the screen as a card.* **One screen in every room** (the shipped display subsystem, `watch <stream> on <screen>`), on the cellar's mana
    converter, first to shed. **While the owner's show is live, it shows the show** — the watch party in every room — the
    operator's lounge, the operator's broadcast: a content rule. Otherwise anyone may put something on; the tolerated remote
    is the culture's. ⭐ **With nothing on, it falls back to an info screen** — the next show, from the calendar's sources —
@@ -427,21 +428,41 @@ the lounge is the wide social surface.**
    new player sees, but after the dorm people log in **at their bed** —
    because **beds are how you optimise the logged-out state.**
 
-## ⭐⭐⭐ The alpha: you live here — the couch night and the waking (2026-12-11) **[DECIDED — the owner]**
+## ⭐⭐⭐ The alpha: you live here — the cushioned floor, the night and the waking (2026-12-11) **[DECIDED — the owner]**
 
 The alpha world is the lounge, Dave's Bar and a small Market Street ([go-live-slate](../platform/go-live-slate.md)
 § Roundup gap 4) — no dorm, no bed anywhere, so § *The logout correction* below (*"after the dorm people log in at their
 bed"*) does not hold yet: **in the alpha everyone lives in the lounge.** The owner: *"I want the lounge to be self
 sustaining, you should be able to play the game without ever leaving the lounge that's important."*
 
-1. **No beds in the lounge — its seating is somewhere to crash** *(the owner: "b works")*. Logging out is a night
-   where you lie ([sleep.md](../../subsystems/sleep.md) § the player's night); on the lounge's couches and armchairs the
-   night is **middling** — better than the floor, worse than a bed (rest quality from what you lie on). So the lounge
-   is livable with no residence, **and a real bed stays worth wanting** — met in the alpha by **a lease on Saxonberg's
-   Residence Row** (six units, one letting agent — saxonberg-city-slate § 8l item 12). Rejected: floors only (a constant *"you slept badly"* nobody can act on — teach once, never
-   nag) and *logout returns you to the lounge* (breaks the night model; a safe-place switch soft limits refuse).
-2. **You wake up on a lounge couch, and nobody knows how anyone first got here** *(the owner: "c works")*. Every login
-   is a waking, so the first login is just the first waking — on a couch, a bar next door. **How anyone first arrives
+1. **No beds in the lounge — the whole floor is somewhere to crash.** ⭐ *Revised the same day* (the owner: *"I don't
+   want a lot of junk in the lounge really, it's for people not things … we don't need actual armchairs, it's fine if
+   people just stand around. Maybe model the floor to be comfy with pillows"*; then *"I don't think we need a dedicated
+   sleep space if the whole floor is comfy"*; *"I don't want this to be based on any one tradition"*; *"the bar is
+   gonna be art deco … so maybe the lounge should be too"*). The couches and armchairs are gone:
+   - **The floor is the furniture**: piled with mismatched rugs and floor cushions from everywhere, in a Deco key
+     (geometric rugs, fan-patterned cushions, brass) — *furnished by whoever passed through* — belonging to no single
+     tradition. People stand, sit or sprawl wherever they like.
+   - **Each lounge room holds three things**: the cushioned floor; **one low brass table** in the middle where Steward 6
+     sets down the pizza (the owner: *"make sure we have a place for the pizza to go"*); the wall TV and its chained
+     remote ([screens-and-channels-slate](../client/screens-and-channels-slate.md) § 7). ⭐ Later, each room in the
+     warren gets small touches of its own — that is where the games come in (§ *Themed booths*).
+   - **Sleep, as it actually works** ([sleep.md](../../subsystems/sleep.md) § The night): at logout the body is
+     **retired** from the world — there are no sleeping bodies — and on return the night is billed and the body is
+     restored lying down. ⭐ **The leaving and the arriving are narrated, never a materialization** (the owner: *"we also
+     don't want just people materializing in and out of the game"*): the room sees *"Mara stretches out on the cushions
+     and drifts off"* at logout and *"Mara stirs on the cushions and sits up"* at login. Watching others doze and wake is
+     how the night is taught.
+   - **The cushions rate as a middling night.** Rest quality is the surface you lie on; with none it is `ground` (1.0,
+     under the 1.5 *slept well* bar), so a bare floor would say *"you slept badly — on the ground"* at every login — the
+     nag rejected for floors. The cushioned floor reads **better than ground, worse than a bed**, so Residence Row stays
+     worth wanting (saxonberg-city-slate § 8l item 12). Whether the floor carries the quality or the cushions are a rest
+     surface is the plan's.
+   - **Where you wake**: a lounge login routes to the room with space (MultiLocation's least-full `admitArrival`), so you
+     wake on the cushions of whichever room takes you — the rooms are identical, so it does not matter.
+   - The coffee machine leaves the description (ruled 2026-11-29).
+2. **You wake up on the lounge's cushions, and nobody knows how anyone first got here** *(the owner: "c works")*. Every login
+   is a waking, so the first login is just the first waking — on the cushions, a bar next door. **How anyone first arrives
    is the lounge's standing mystery**: the regulars treat it as routine — *"First time? Everybody shows up like that"* —
    and the place is easy about it. ⭐ *The world publishes data and withholds explanation* ([uncertainty.md](../../uncertainty.md)
    Part 3b): everyone arrives the same way, it is observable, and nobody knows why — players may argue it, lore may grow
@@ -451,8 +472,25 @@ sustaining, you should be able to play the game without ever leaving the lounge 
    *newcomers, constantly; welcoming is renewable* (§ above). ⚠ That replaces greeting on every arrival (issue #61's
    spam): one greeting, at the first waking.
 
-What it needs built: the couch as rest furniture in the lounge rows; the first-waking line; the regulars' greeting moved
+What it needs built: the cushioned floor as a middling rest surface, the low table, the logout and login lines; the first-waking line; the regulars' greeting moved
 to the first waking. Small — the launch-world or launch-walk build.
+
+## ⭐⭐ The way out (2026-12-12) **[DECIDED — the owner]**
+
+- **The lounge's TPA console is the only way out** — the lounge shares no ground with any city
+  ([eternal-city-slate](./eternal-city-slate.md) § 4). The ride out is free (the cellar's mana); the ride back costs
+  about 1z. It is the console designed 2026-12-11 — the lean is that it **stands free** in the lounge, no booth, so the room sees
+  the leaving ([fast-travel-slate](../engine/fast-travel-slate.md)
+  § *The TPA console*) — and the leaving is ceremony on the act, not a doorway (§ *The threshold is PSYCHOLOGICAL*):
+  *"Mara pulls the lever at the TPA console. It chimes, and she's gone."*
+- **Market Street is reached by Dave's ticket** — ask a bartender *"looking for work?"*, Dave takes you on as a runner
+  and hands you the ticket (eternal-city-slate § 6g). Your first run registers Market Street for good.
+- **Saxonberg is reached only by moderators** in the alpha — the Moderators' Guild is a TPA **ticket agency** and issues
+  a Saxonberg ticket automatically on joining (fast-travel-slate § *Ticket agencies*).
+- **When Dave has gone home** (he is in from noon to about nine at night, game time) a newcomer waits for him — *"Dave's
+  gone home. He's in from noon."* Accepted: the lounge is self-sustaining.
+- ⚠ **Where the console stands** — *one terminal per place*, and the lounge is one place whose rooms bud: the lean is
+  one console in the room where arrivals land, the other rooms pointing to it. Not yet ruled.
 
 ## ⭐⭐⭐ Player-driven growth: it is not "spawn a room," it is START A TABLE
 
