@@ -493,8 +493,8 @@ to the first waking. Small — the launch-world or launch-walk build.
 
 - **The lounge's TPA console is the only way out** — the lounge shares no ground with any city
   ([eternal-city-slate](./eternal-city-slate.md) § 4). The ride out is free (the cellar's mana); the ride back costs
-  about 1z. It is the console designed 2026-12-11 — the lean is that it **stands free** in the lounge, no booth, so the room sees
-  the leaving ([fast-travel-slate](../engine/fast-travel-slate.md)
+  about 1z. It is the console designed 2026-12-11, **standing free** in the lounge's commons, no booth, so the room sees the
+  leaving ([fast-travel-slate](../engine/fast-travel-slate.md)
   § *The TPA console*) — and the leaving is ceremony on the act, not a doorway (§ *The threshold is PSYCHOLOGICAL*):
   *"Mara pulls the lever at the TPA console. It chimes, and she's gone."*
 - **Market Street is reached by Dave's ticket** — ask a bartender *"looking for work?"*, Dave takes you on as a runner
@@ -503,8 +503,9 @@ to the first waking. Small — the launch-world or launch-walk build.
   a Saxonberg ticket automatically on joining (fast-travel-slate § *Ticket agencies*).
 - **When Dave has gone home** (he is in from noon to about nine at night, game time) a newcomer waits for him — *"Dave's
   gone home. He's in from noon."* Accepted: the lounge is self-sustaining.
-- ⚠ **Where the console stands** — *one terminal per place*, and the lounge is one place whose rooms bud: the lean is
-  one console in the room where arrivals land, the other rooms pointing to it. Not yet ruled.
+- **One terminal, arrivals and departures both** — shipped ([location.md](../../subsystems/location.md) § *Where the
+  terminal stands*): the lounge's one console is a visible object in the commons, seated into whichever room the warren
+  makes live, so every arrival and every departure is witnessed there.
 
 ## ⭐⭐⭐ Player-driven growth: it is not "spawn a room," it is START A TABLE
 
