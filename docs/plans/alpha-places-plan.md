@@ -598,6 +598,19 @@ the document kind, the two reasons rows; `FastTravel.ride` narration and the mar
 out; the ask and the show-out on a staged clock; three marks list, the term lifts it; first jump once, then the chime;
 `first-hour` wire file green. **Commit:** `feat(tpa): the booth — one at a time, a plain chime, the first jump once`.
 
+> **W2 — DONE (74f7c794ff checks, 83581e7dc8 booth).** tpa 62/62, transport 160, trade-diving 17. ⚠ W0 check 3 was
+> **false**: nothing acting in a clock callback may `DocumentApi.save` (`canAtPath(null)`), so the list is filed by a
+> register — `/system/tpa/idea/BoothList` (`RegistrarMixin(SingletonMixin(Idea))`, `DocumentApi.saveToRegister`, the
+> herdbook's shape); the promise chain and an in-memory copy (because `canEnter` is synchronous) live on it, re-read
+> after writes and on a listed walker's refusal (B1: genuinely new, the shipped way to keep a book about others).
+> `canEnter` may now return `{ ok: false, refusal }` (`EntryVeto`, `Exitable.ts`), worded by `Mobile.entryGuard` —
+> `beforeTraverse`'s shape. `hints.tpa-jump` is declared on `MobileMixin`'s settings. The booth's light is an
+> `adornments:` NeonSign row (`booth-tube`), not `props:`. Clocks cancel themselves (no `host`). Only arrivals start
+> the clocks. ⚠ `lint:on-create` +1 (`TpaBooth.onCreate` seats the booth, as the console does) — a game-code rise for
+> the owner. Product gaps left: the inside look reads the booth's own name, not *Inside the TPA booth* (a vessel has
+> one name); a walker leaving reads the shipped *emerges from*. Pre-existing: `ExitableVessel`'s default sentences
+> double the article (*the a road coach*).
+
 ### W3 — counters (D13–D17)
 
 `tradeOnly`, `count`, the two skin keys, the `trade-only` reason; `buy.yaml`; the bank controllers' two prints;
