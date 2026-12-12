@@ -353,6 +353,32 @@ connections, so you merge freely and *click* deploy):
   env from SSM, `scp`s `deploy/prod/{docker-compose.yml,Caddyfile}` +
   `.env` to the prod box, then `docker compose pull && up -d`.
 
+⚠⚠ **Before a deploy: what the live database owes** (2026-12-11, the
+data-capacity deploy). The live database is the only one that lives
+across builds: every worktree's database is dropped before its drives,
+so it is the only place where drift collects. Two kinds bite.
+
+- **Owed content resets.** A build that moves or retires class paths,
+  rows or views (no shims, P22) says *"reset at deploy"* in its MR. Those
+  owings **stack** while nobody deploys: on 2026-12-11 the box had not been
+  deployed since 2026-11-02, and four builds' resets were owed at once.
+  Before clicking `deploy-dev`, list the MRs merged since the last deploy
+  (GitLab's job history has the date) and read each one's deploy note.
+- **Indexes the schema no longer declares.** Boot creates the indexes the
+  schema docs declare, and drops nothing else. An index from an older
+  schema stays on the live database, and a stale *unique* one fails
+  inserts. On 2026-12-11 a `{ kind, data.recipeId }` unique index (from a
+  derived loop deleted in 2026-11) failed every recipe-shipping pack's
+  install with `E11000 … recipeId: null`, and the world never came up.
+
+**In pre-alpha the reset is the whole database** (owner, 2026-12-11: *"we
+don't need to keep anything just do it"*): stop the world, drop
+`saxonberg_demo`, start it; the boot installs every pack fresh and builds
+only the declared indexes, as every worktree's world does. Afterwards: the
+archive has no key until `archive keygen` (and its SSM line and a restart),
+and everyone enrolls again. Read the boot for `FAILED at step` (the box's
+journal is in **UTC**: `journalctl -u saxonberg --since '<UTC time>'`).
+
 So: **push to master → click `deploy-dev`** for the mutable box;
 **tag a release → click `build-image` then `deploy-prod`** for the
 immutable box. GitLab's `environment` blocks (`dev` / `production`)
