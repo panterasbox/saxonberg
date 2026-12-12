@@ -447,7 +447,10 @@ suite('audience-shaped writes — the blocking drive', () => {
       15_000,
     );
     await pause(3_000);
-    const added = storedRows('renown_events', { subject: a.id, kind: 'reception' }).filter((r) => !seenIds.has(JSON.stringify(r._id))).map((r) => String(r.source));
+    const added = storedRows('renown_events', { subject: a.id, kind: 'reception' }).filter((r) => !seenIds.has(JSON.stringify(r._id)))
+      .map((r) => String(r.source))
+      // The players under test. A room NPC last counted more than a game day ago counts again, correctly (drive run 3).
+      .filter((src) => [b.id, c.id, d.id].includes(src));
     expect(after.length, 'the tap is armed after the restart').toBeGreaterThan(receptionsBefore);
     expect(added, 'only the fresh listener counted; B and C were heard earlier this day').toEqual([d.id]);
     d.s.close();

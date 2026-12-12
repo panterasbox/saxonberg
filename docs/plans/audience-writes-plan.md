@@ -657,3 +657,28 @@ line has ~9, so the pair is 51 %, and even removing it entirely lands at about �
 ceiling (41 %) clears its −40 % target only if W1 + W3 remove nearly all of what they target. **RULED (owner,
 2026-12-12): *"yes, check the cause instead."*** Step 7 asserts no `find groups` and at most one renown write per
 line said; the round-trip ratio is printed, not gated; growth keeps ≥ 40 %. The requirements doc carries it.
+
+**Step 7 — the after number** (run 2, `b22c7a3202`, fresh database, 2026-12-12; the step's last change since is
+a skip switch for re-runs):
+
+| | before | after | change |
+|---|---|---|---|
+| round trips a player-second | 1.005 | 0.482 | **−52.1 %** |
+| growth a player-hour | 3,390 KB | 1,777 KB | **−47.6 %** (target −40 %) |
+| `find groups` | 1,729 | 10 (one per sign-in) | per line: none |
+| renown writes | 1,719 `save` | 10 `saveMany` | lines said: 191 → 190 |
+| frames' text index | 1.83 MB | absent | |
+
+Run 1 (`b2aad3b9a2`) read −52.2 % / −42.8 %; growth varies a few points run to run.
+
+**What driving found** (each a check, not the feature):
+- run 1 — the 10 `find groups` are `Contacts.refreshGroups` at sign-in (step 7 now allows one per arrival); a
+  brand-new account's second line is refused by automod's first-hour flood limit (players are now a day old); a
+  `recall`'s own echo and answer are stored frames, so a later recall finds them (steps 4–6 look for the line).
+- run 2 — the same, one level deeper: B's earlier `recall quartz` answer quotes A's line and is B's own frame, so it
+  survives A's line being removed. Steps 4 and 5 now check for the line and use listeners who never searched.
+  ⚠ **Pre-existing, outside scope:** a removed line stays quoted inside any `recall` answer (or other output) that
+  already echoed it into that player's own record. Owner-only, so nobody else reads it; deferred as #302.
+- run 3 (`0268b3ebf7`, bench skipped — `AW_SKIP_BENCH`) — steps 1–5 green; step 6b also counted the testbed's NPC
+  smith, last counted at game second 2,818, before step 2's day jump: correctly counted again at 95,335. The check
+  now looks at the players under test (B, C, and the fresh D).
