@@ -66,7 +66,8 @@ together."* The fuller designs below (the pizza-as-consensus toy, the contested 
    **delivered room to room by Steward 6** ([daves-bar-slate](./daves-bar-slate.md) § *The kitchen and Steward 6*). A slice
    is consumption **at a price of zero** in the demand trace — real demand, not money waiting. Bars put out free food
    because people who eat stay and drink.
-2. **One screen in every room** (the shipped display subsystem, `watch <stream> on <screen>`), on the cellar's mana
+2. ⭐ *Designed in full 2026-12-11 — [screens-and-channels-slate](../client/screens-and-channels-slate.md): the chained
+   remote, C-PAN as the default, the screen as a card.* **One screen in every room** (the shipped display subsystem, `watch <stream> on <screen>`), on the cellar's mana
    converter, first to shed. **While the owner's show is live, it shows the show** — the watch party in every room — the
    operator's lounge, the operator's broadcast: a content rule. Otherwise anyone may put something on; the tolerated remote
    is the culture's. ⭐ **With nothing on, it falls back to an info screen** — the next show, from the calendar's sources —

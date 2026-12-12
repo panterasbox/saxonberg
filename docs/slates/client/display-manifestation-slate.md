@@ -10,6 +10,8 @@
 > mechanisms) · ⭐ (2026-11-18) the page boundary — one screen for on-page
 > and off-page sources, the on-page relay source, glance and watch, the
 > off-page program guide, video mode for off-page only
+> ⭐ **2026-12-11:** the addressing layer and the program guide are superseded by
+> [screens-and-channels-slate](screens-and-channels-slate.md) — a screen is a card; channels are documents at paths.
 > **Size:** a wave
 
 *Design slate, 2026-08-30, from the libations review (MR !206). The
