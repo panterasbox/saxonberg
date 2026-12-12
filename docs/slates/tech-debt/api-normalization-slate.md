@@ -727,7 +727,7 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
    § 6.* (`forum_subjects`, `forum_boards`, `channels`) — flat global titles
    and handles today. As documents at paths, a guild's subjects live **under the guild's path**, its pen decides who may
    make and moderate them, and moderation by reach reads the extent directly — what bodies just did for legislatures.
-2. ⭐⭐ **Groups** (`groups`, keyed by a typed `GroupRef`) — a group at a path (the guild's roll under the guild) lets **the
+2. ⭐⭐ **Groups** — ✅ *designed 2026-12-12: [groups-by-path-slate](../platform/groups-by-path-slate.md).* (`groups`, keyed by a typed `GroupRef`) — a group at a path (the guild's roll under the guild) lets **the
    pen govern who may change its membership**.
 3. ⭐ **Court cases** (`court_cases`, one realm-wide collection) — the handle audit already puts courts at a body's path;
    cases under the court's path (`<court>/cases/<n>`), as bills moved to `<body>/bills/<n>`.
