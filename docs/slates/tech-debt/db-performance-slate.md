@@ -12,6 +12,8 @@
 > one shape · a bounded first pass after a start · renown's raw-id
 > fallback · the scale envelope (§ 7). Out: cold boot and the 4 GB heap
 > (→ test-world-lifecycle)
+> **⭐ Next build (owner, 2026-12-11): § 8, audience-shaped writes** — the first live bench found 74 % of the
+> database's round trips and most of its growth scale with how many people HEAR a line.
 > **Size:** a tail (§ 3's remainder) + a build (§ 7)
 
 ## Why this exists
@@ -157,6 +159,55 @@ a player's act refused in words, an author's or a generator's failing with a
 diagnostic naming who and what. Never a silent trim. Open: the numbers (set
 from the benches), and who may raise a budget (lens 7 — tier B, whoever
 ships the code).
+
+## 8. ⭐⭐ Audience-shaped writes — the next build (the first live bench, 2026-12-11)
+
+**Evidence:** [ops/bench/2026-12-12.md](../../../ops/bench/2026-12-12.md) (data-capacity's live bench): 30 bots
+in the lounge for 45 minutes on the live box: 10,380 commands, 62,869 round trips, 43 MB of growth.
+
+| what | round trips | share | per command |
+|---|---|---|---|
+| `find groups` | 23,340 | 37 % | 2.25 |
+| `save renown_events` | 23,310 | 37 % | 2.25 |
+| everything else | 16,219 | 26 % | 1.6 |
+
+2,592 `say`s × about 9 listeners ≈ 23,300. **Every line someone hears costs a group lookup and a renown write, one
+hearer at a time** (renown's `reception` signal, [renown.md](../../subsystems/renown.md) § `reception`, which
+already says *"a debounce on that hot path is a future"*). Growth has the same shape: `player_frames` (the record
+layer's per-player copy of every line heard) was 34 MB of the 43, and `renown_events` 8.6 MB.
+
+**Why it matters:** it decides when the world needs a bigger, paid tier. On M0 the bench's walls are pool ~81 and
+ops cap ~138 people at once, and storage ~270 player-hours, against 129 ms a round trip in-region. The owner
+(2026-12-11): *"software solutions should be in the mix too … even if we start paying for stuff, we need to be
+efficient — costs can get crazy fast."* Flex was decided and then deferred; **this build comes first.**
+
+**The scope, in order of payoff:**
+1. **Reception renown once per utterance, not once per hearer**: one event per line carrying the audience (or
+   its size), or the per-hearer events batched into one write. It keeps what reception means (reward reaching new
+   people, the per-pair dedup and the log saturation) and changes only how it's stored. About −37 % of round
+   trips and the 8.6 MB.
+2. **Group membership read from memory, not per line heard**: a warmed map invalidated on join and leave (the
+   pattern already used for standing and balances). About −37 % of round trips. First find which reader asks.
+   The likely one is reception's scope recovery (`ReactionApi.actInfo`) or the listener's group check, but the
+   build's grounding confirms it with the query trace (`SAXONBERG_QUERY_TRACE=1`).
+3. **A heard line stored once, each listener given a reference** (or a shorter frame window, or both): most of
+   the 1.8 MB a player-hour. ⚠ The record layer's recall reads per player, and its privacy rule (only what *you*
+   heard) must hold. That's a design question for the requirements, not a guess.
+
+**The measure:** the bench, before and after, with the same shape in the same world (memory:
+baseline-same-shape-same-world). The target is ops a player-second 0.72 → about 0.2, which moves the pool wall to
+~300 and the M0 ops cap past 500 people at once, and a growth rate that leaves M0's storage a non-issue.
+
+**The bench's own fixes go with it** (needed for a fair before/after on live):
+- the lounge act `teleport` → `tpa` (after !821, bare `teleport` stopped reading the board: 2,582 refusals);
+- the bar route from **any copy** of the lounge warren (a crowded lounge puts arrivals in copies with no doorway
+  north);
+- the market route not depending on one TPA terminal's mana (ten riders in 2.5 minutes drain it, and the ride
+  falls through to casting). Either arrivals spaced per terminal, or a finding for the TPA itself: **can the
+  network carry a stream night's arrivals?** That's a go-live question in its own right.
+
+**Also seen, not in scope:** a server-loop stall of 8.4 s at most under 30 players (§ 7's envelope; profile it
+separately).
 
 ## What db-performance left (2026-11-19)
 
