@@ -523,8 +523,8 @@ export const AppSettingKeys = {
    * `BORN_WITH_TRAVEL_NODES` in `lib/credential/`, three `/world/**`
    * paths hard-coded into the kernel — which of a realm's stops are
    * universally reachable is a REALM decision, and the paths are
-   * authored in a realm pack (`test-fixtures`' settings in a
-   * test world). The seeded literal is empty, so a kernel
+   * authored in a realm pack (`saxonberg-lounge`'s settings name the
+   * lounge terminal). The seeded literal is empty, so a kernel
    * with no teleport pack has an empty floor and is *correct*.
    */
   fasttravelBornWithNodes: "fasttravel.bornWithNodes",

@@ -93,6 +93,9 @@ const ROOMS = [
   "/world/terminus/city/terminal/place/office",
 ];
 
+/** The tpa pack's city-gate kind the Terminus terminals extend (its row, by value). */
+const CITY_GATE: Doc = { path: "/system/tpa/thing/kind/city-gate", class: "/system/tpa/thing/TpaTerminal", abstract: true, data: { capacityTau: 4000, armingFloorTau: 200 } };
+
 /**
  * Forward-ref stubs (lounge terminal, crossroads, clerk, the avenue
  * crossing). This suite is about the TPA HUB standing up from a single
@@ -149,7 +152,7 @@ describe("Terminus content standup (real seeds)", () => {
       (d) => !stubbed.has(d.path as string),
     );
     const kinds = loadSeeds(KIND_ROOT, KIND_ROOT.length, "/stuff/place");
-    installStore([{ path: PH, class: PH, data: {} }, ...kinds, ...seeds, ...STUBS]);
+    installStore([{ path: PH, class: PH, data: {} }, CITY_GATE, ...kinds, ...seeds, ...STUBS]);
     await AppSettings.warm();
   });
   afterEach(() => {

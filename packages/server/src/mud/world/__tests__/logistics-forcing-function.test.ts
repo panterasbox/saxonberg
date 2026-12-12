@@ -231,15 +231,16 @@ describe('the content the switchover needed', () => {
     expect(gin!.level).toBe(6);
     const ale = (data.parLines ?? []).find((l) => l.category === 'ale');
     expect(ale!.level).toBe(60);
-    // The glassware lines are nobody's delivery and were left alone.
+    // The glassware lines' levels were left alone; since eternal-city
+    // (G4) Restaurant Supply delivers them.
     const coupe = (data.parLines ?? []).find((l) => l.category === 'coupe');
     expect(coupe!.level).toBe(12);
-    expect(coupe!.supplier).toBeUndefined();
+    expect(coupe!.supplier).toBe('/world/eternal-city/idea/business/restaurant-supply');
   });
 
   it('⭐⭐ the carter is the RESERVE SUPPLY, and his rate is authored data', () => {
     // ⭐ Hauling is the carter SEAT's work (agent-taxonomy W5).
-    const house = yamlAt('trade-haulage/content/trade/haulage/idea/carrier-business.yaml');
+    const house = yamlAt('eternal-city/content/world/eternal-city/idea/carrier.yaml');
     const seat = ((house.data as { positions?: Array<{ key: string; duties?: Array<{ brain: string; config?: Record<string, unknown> }> }> }).positions ?? [])
       .find((p) => p.key === 'carter');
     const hauls = (seat?.duties ?? []).find(

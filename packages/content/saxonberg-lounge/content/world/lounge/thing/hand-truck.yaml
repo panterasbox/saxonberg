@@ -1,0 +1,10 @@
+# The bar's hand truck (eternal-city requirements: "the bar owns a hand
+# truck", so a run can carry freight — kegs). A handcart by another name:
+# hitch it, load it, and it rides the TPA with whoever pulls it as one
+# place with its own fare (fast-travel per-place fares, #283).
+# ⚠ Owner ruling G9 keeps it in the bar's CELLAR; the bar has no cellar
+# room yet, so it stands in the bar (the plan's fallback) until one exists.
+extends: /stuff/thing/gear/handcart
+data:
+  shortDescription: hand truck
+  keywords: [truck, "hand truck", handcart, cart]

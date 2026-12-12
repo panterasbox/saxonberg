@@ -7,6 +7,4 @@
 abstract: true
 extends: /system/tpa/thing/kind/console
 data:
-  capacityTau: 4000
-  armingFloorTau: 200
   bornWithCell: /world/eternal-city/thing/street-cell

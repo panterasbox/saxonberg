@@ -23,7 +23,6 @@ data:
       station: /world/terminus/city/wharfside/lavoir/place/lavoir
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [7, 17] }
-  banksAt: goodkin
   operatingLocations:
     - /world/terminus/city/wharfside/lavoir/place/lavoir
     - /world/terminus/city/wharfside/lavoir/place/laundry

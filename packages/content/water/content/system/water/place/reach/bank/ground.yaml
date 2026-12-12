@@ -9,4 +9,3 @@ data:
   register: proper
   longDescription: >-
     The bank of the river.
-  _biomePath: /stuff/idea/biome/outdoor/baseline

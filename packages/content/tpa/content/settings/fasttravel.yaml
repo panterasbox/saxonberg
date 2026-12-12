@@ -10,7 +10,7 @@
 #
 # ⚠ `fasttravel.bornWithNodes` is deliberately NOT here — which of a realm's
 # stops every traveller is born knowing is realm content, and lives in
-# `world-seed`.
+# `saxonberg-lounge`'s settings.
 settings:
   # Fast-travel — the TPA network fee (a flat base + a percentage) levied on
   # every PAID ride into the TPA operating budget (both budgets recirculate;

@@ -3,7 +3,7 @@
 class: /platform/thing/ServingVessel
 data:
   shortDescription: champagne flute
-  keywords: [flute, glass, champagne-flute, champagne]
+  keywords: [flute, glass, champagne-flute, champagne, "champagne flute"]
   longDescription: A tall, narrow flute on a thin stem.
   category: flute
   interiorCapacity: 0.18

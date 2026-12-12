@@ -1,3 +1,6 @@
+/** The tpa pack's city-gate kind the Terminus terminals extend (its row, by value). */
+const CITY_GATE: Doc = { path: "/system/tpa/thing/kind/city-gate", class: "/system/tpa/thing/TpaTerminal", abstract: true, data: { capacityTau: 4000, armingFloorTau: 200 } };
+
 /**
  * Destination naming (D13) + the crossroads reachability — integration over
  * the REAL Terminus + crossroads + address-Locality seeds. Boots the network,
@@ -129,6 +132,7 @@ describe("destination naming + crossroads (real seeds)", () => {
     const stubbed = new Set(STUBS.map((d) => d.path as string));
     const docs = [
       { path: PH, class: PH, data: {} },
+      CITY_GATE,
       { path: "/platform/idea/registry/AddressRegistry", class: "/platform/idea/registry/AddressRegistry", data: {} },
       ...loadDir(join(GENERIC, "stuff/place"), "stuff/place"),
       ...loadDir(join(TERMINUS, "world/terminus"), "world/terminus"),

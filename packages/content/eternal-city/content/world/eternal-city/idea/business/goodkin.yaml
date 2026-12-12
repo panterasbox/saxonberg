@@ -2,14 +2,8 @@
 # (eternal-city-slate § 6e, § 6k). Goodkin's committee appoints and the
 # corpo is its parent; it is chartered and banks at itself. Unstaffed:
 # the machines are the counter, and tellers come later as seats here.
-class: /platform/idea/Business
+extends: /corpo/goodkin/idea/kind/branch
 data:
   name: "Goodkin's, Market Street Branch"
-  appointingAuthority:
-    kind: committee
-    parcel: /corpo/goodkin
-  parentOrganization: /corpo/goodkin
-  banksAt: goodkin
-  charter: [bank]
   operatingLocations:
     - /world/eternal-city/thing/bank-counter

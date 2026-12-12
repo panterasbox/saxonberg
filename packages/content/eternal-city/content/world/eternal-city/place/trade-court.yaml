@@ -2,7 +2,8 @@
 # deliveries are never seen, only their evidence (eternal-city-slate § 6o
 # item 9). The freight console stands free on the dock (item 12; owner
 # ruling 2026-12-12).
-extends: /world/eternal-city/place/kind/outdoors
+extends: /stuff/place/open-ground
+class: /platform/place/Locale
 data:
   shortDescription: Trade Court
   keywords: [court, "trade court", yard, dock, cobbles]
@@ -39,3 +40,5 @@ data:
   props:
     - /world/eternal-city/thing/freight-console
     - /world/eternal-city/thing/wall-lamp
+  cast:
+    - /world/eternal-city/agent/carter

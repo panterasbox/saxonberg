@@ -8,7 +8,6 @@ data:
   keywords: [pit, charcoal, hollow]
   _address: last-counted-mile/steading-pit
   coords: { x: 2, y: 0, z: 0 }
-  _biomePath: /stuff/idea/biome/outdoor/baseline
   longDescription: |
     A round hollow walled with turf, its floor black with a hundred old burns. Whoever ran the steading made charcoal here, and the ground has not forgotten it — it still smells of smoke after rain.
 

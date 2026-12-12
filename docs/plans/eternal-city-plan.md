@@ -571,6 +571,21 @@ line present at its price and every counter trade-only. **Commit:** `feat(eterna
 
 ### W4 — the lounge and the carter point at the street (D12, D14, D15)
 
+✅ **Done.** All 46 par lines name a street shop + import exemplar (kegs `rewardPerUnit: 2`/L = 40z a keg, the nearest
+whole rate over G12's 35z); lounge terminal → both street consoles; born-with key in the lounge's settings; hand truck in
+the bar (no cellar room — G9 gap). Haulage: kind `/trade/haulage/idea/kind/carrier`, Terminus venue rows into
+test-fixtures (the carter and warehouseman stay in the pack); Market Street Carriers (extends `state-outfit`) + carter
+with a travel card; `hauls` gains the gate leg, category buying to measure, and delivery onto a fixture. Imports moved
+into family folders; shops `Hall`, yards `Locale` (W3's `destination-is-a-kind`). #292 filed (86 list).
+**Checks (2026-12-12):** `tsc --noEmit` (server, all packs) clean, 1:33; `test:near` 8:39 → 7 failures, all fixed and
+re-run singly (row-repeats/location-graph census tests, logistics, PackLogic.discover 69→70, two Terminus
+integration tests); packs: trade-haulage 40 (11s), tpa 65 (14s), transport 160 (28s), test-fixtures 298 (63s),
+trade-hospitality 35 (19s); lints `location-graph` 1:07, `reachability` 13s, `locations` 17s, `row-repeats` (ceilings
+lowered: thing 846, idea 1723, place 422) and 20 more green. **Red:** `lint:folders` subject 847/841 — the new pack's
+own root and four branch folders and W3's `Locality/terminus`; no ceiling raised. **Owed:** the fold's
+`launch-world-fold-live` step 5/6 (the lounge now lists Market Street); the carter's lounge legs (`journey` inside the
+lounge warren) are unproven until W6's drive.
+
 - `saxonberg-lounge`: par lines' `supplier` and `exemplar` (G4, G5 bound which); the terminal's route →
   the corner console; `settings/lounge.yaml` gains the born-with key; a hand truck row (a `Cart`, extending the
   commons handcart) as a prop of the bar (G9). `package.json` gains `eternal-city`.

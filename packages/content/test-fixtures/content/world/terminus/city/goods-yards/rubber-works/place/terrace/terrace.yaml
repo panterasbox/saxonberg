@@ -8,6 +8,5 @@ data:
   shortDescription: "roof terrace"
   keywords: [roof, terrace, "roof terrace", leads]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/baseline
   longDescription: |
     A flat stretch of leaded roof between the slopes of the slates, with a low parapet and a view over the goods yards. Rubber sheets are laid out here to dry in fine weather.

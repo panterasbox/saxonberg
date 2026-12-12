@@ -3,7 +3,7 @@
 class: /platform/thing/ServingVessel
 data:
   shortDescription: wine glass
-  keywords: [wine, glass, wine-glass]
+  keywords: [wine, glass, wine-glass, "wine glass"]
   longDescription: A stemmed wine glass with a generous bowl.
   category: wine
   interiorCapacity: 0.25

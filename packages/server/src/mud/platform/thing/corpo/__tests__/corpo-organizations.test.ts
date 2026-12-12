@@ -55,6 +55,7 @@ const BRANCH = '/world/terminus/city/counting-houses/business';
 
 interface Seed {
   class?: string;
+  extends?: string;
   data?: Record<string, unknown>;
 }
 
@@ -68,8 +69,19 @@ interface Manifest {
   boot?: Array<{ template: string; role: string }>;
 }
 
-const readSeed = (rel: string): Seed =>
-  parse(readFileSync(join(SEEDS, rel), 'utf8')) as Seed;
+/**
+ * A seed row as the template layer sees it — with its `extends:` parent's
+ * data under its own (the branch extends Goodkin's branch kind; every
+ * field read here merges `replace`). Only the one hop the branch uses.
+ */
+const readSeed = (rel: string): Seed => {
+  const row = parse(readFileSync(join(SEEDS, rel), 'utf8')) as Seed;
+  if (!row.extends?.startsWith('/corpo/goodkin/')) return row;
+  const parent = parse(
+    readFileSync(join(CONTENT, `corpo-goodkin/content${row.extends}.yaml`), 'utf8'),
+  ) as Seed;
+  return { class: row.class ?? parent.class, data: { ...parent.data, ...row.data } };
+};
 const readChart = (key: string): Seed =>
   parse(readFileSync(join(CONTENT, `corpo-${key}/content/corpo/${key}.yaml`), 'utf8')) as Seed;
 const readManifest = (key: string): Manifest =>

@@ -11,3 +11,6 @@ class: /platform/place/Location
 data:
   enclosure: none
   roof: none
+  # Open ground is under the open sky: the baseline outdoor biome, unless
+  # a row says otherwise (water, a gorge).
+  _biomePath: /stuff/idea/biome/outdoor/baseline

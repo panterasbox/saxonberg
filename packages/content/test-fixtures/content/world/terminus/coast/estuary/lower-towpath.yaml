@@ -47,10 +47,10 @@ data:
   # trade's rows; only the PLACE is Terminus's. Trade = mechanism,
   # locality = expression.
   props:
-    - /trade/haulage/thing/depot-counter
-    - /trade/haulage/thing/warehouse
-    - /trade/haulage/thing/depot-book
-    - /trade/haulage/thing/rate-board
+    - /world/terminus/city/goods-yards/thing/depot-counter
+    - /world/terminus/city/goods-yards/thing/warehouse
+    - /world/terminus/city/goods-yards/thing/depot-book
+    - /world/terminus/city/goods-yards/thing/rate-board
     # ⭐ The depot's own board. A depot is where a lane touches the local
     # economy, so it is also where somebody looking for a haul goes to
     # find one — and where a hauler at the far end asks what wants
@@ -71,7 +71,7 @@ data:
     - /world/terminus/coast/nesbit-ferry/thing/near-bell
   cast:
     - /trade/haulage/agent/warehouseman
-    - /trade/haulage/agent/dispatcher
+    - /world/terminus/city/wharfside/agent/dispatcher
     - /world/terminus/coast/nesbit-ferry/agent/ferryman
 
   details:

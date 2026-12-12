@@ -11,3 +11,5 @@ data:
   appointingAuthority:
     kind: office
     office: prime-minister
+  # Every crown house banks at Goodkin (stated once here, not per house).
+  banksAt: goodkin

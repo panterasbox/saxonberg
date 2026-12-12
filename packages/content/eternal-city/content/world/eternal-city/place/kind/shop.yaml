@@ -1,7 +1,9 @@
-# The shop — how Market Street's shops are built: grey stone walls under
+# The shop — how Market Street's shops are built — each one particular interior
+# (a Hall, one live instance per row): grey stone walls under
 # slate (eternal-city-slate § 6o). Each shop states its words, its
 # machine and its lights. ABSTRACT: a kind.
 abstract: true
 extends: /stuff/place/granite-and-slate
+class: /platform/place/Hall
 data:
   register: definite

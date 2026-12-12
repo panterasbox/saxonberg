@@ -66,13 +66,15 @@ const SHOW_OUT = "The console chimes twice and the door folds open.";
 /**
  * The cast restores what the runtime knows — the `Coach` precedent:
  * TypeScript loses `ExitableVessel`'s mixin members through the nested
- * factories, so the chassis is re-typed once here.
+ * factories, so the chassis is re-typed once here — to a CONCRETE
+ * constructor: `MixinConstructor` is a union with `abstract new`, and
+ * `class extends <union>` loses the instance type altogether.
  */
-type BoothChassisShape = Stuff & Sealable & Container & Containable & Exitable & Fixture;
+type BoothChassisShape = ExitableVessel & Stuff & Sealable & Container & Containable & Exitable & Fixture;
 
 const BoothChassis = SingletonMixin(
   FixtureMixin(SealableMixin(ExitableVessel) as unknown as MixinConstructor<Stuff & Containable>),
-) as unknown as MixinConstructor<BoothChassisShape>;
+) as unknown as new (...args: unknown[]) => BoothChassisShape;
 
 export default class TpaBooth extends BoothChassis {
   /** Game seconds an arrival may stay before the console asks (G2). */
@@ -85,10 +87,9 @@ export default class TpaBooth extends BoothChassis {
     showOutWaitS: { persistent: true, authorable: true },
   };
 
-  public override fixedInPlace = true;
-
   constructor() {
     super();
+    this.setFixedInPlace(true);
     // Its folding door stands shut: ribbed glass that hides who is inside.
     this.setOpen(false);
   }

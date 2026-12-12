@@ -4,7 +4,7 @@
 # departure). Its keyword `terminus` is the typeable handle for `teleport
 # terminus`; the board DISPLAYS the covering Locality name ("Terminus City").
 # No advanceMode → the FastTravelMixin default `manual` applies.
-class: /system/tpa/thing/TpaTerminal
+extends: /system/tpa/thing/kind/city-gate
 data:
   seatIn: /world/terminus/city/terminal/place/arrival-gate
   shortDescription: Teleport Authority terminal
@@ -17,5 +17,3 @@ data:
   # drains it. `standbyWatts: 0` — a gate somebody is feeding
   # continuously has no absence to bill for.
   mainsRef: /world/terminus/city/terminal/thing/mana-main
-  capacityTau: 4000
-  armingFloorTau: 200

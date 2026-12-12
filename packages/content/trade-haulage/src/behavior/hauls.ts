@@ -49,11 +49,32 @@
  * It inherits `consigns`' guards line for line — bounded loops, never a
  * bare `get <keyword>`, and home is re-taken in `finally`.
  *
- * config: `{ boards: string[], lane?: string, batch?: number }` — the
- * boards it watches (template paths), the lane it travels (default
- * `city`), and how many gigs it will cover per beat (default 1, because
- * a haul is a long act and a carter who did four at once would be
- * teleporting in all but name).
+ * config: `{ boards: string[], lane?: string, batch?: number, gates?:
+ * Gate[] }` — the boards it watches (template paths), the lane it
+ * travels (default `city`), how many gigs it will cover per beat
+ * (default 1, because a haul is a long act and a carter who did four at
+ * once would be teleporting in all but name), and the TPA legs it may
+ * ride where no road reaches.
+ *
+ * ## ⭐ The gate leg (eternal-city D15)
+ *
+ * `journey` plans over ground and the TPA is not a lane (a derived TPA
+ * lane is logistics-slate's, and retires this config). So where the road
+ * ends, the carter rides like a player: a `gates:` entry `{ from, to, at,
+ * enter?, stop }` says that from somewhere under the extent `from`, to
+ * somewhere under `to`, he journeys to `at` (the place the console
+ * stands in), `go <enter>` when it stands in a booth, `tpa register`
+ * (so the way back is on his pass), `wallet use house`, `teleport
+ * <stop>`, `out` when he lands inside a vessel, and journeys on. Every
+ * step a typed verb; the TPA pack is never imported.
+ *
+ * ## ⭐ A supply order is bought to its measure, and put where it was asked
+ *
+ * A venue's order names a CATEGORY and a quantity (*supply 6 litres of
+ * gin*), and its destination is a fixture (the receiving bench), not a
+ * place. So he buys units of whatever on the counter answers the
+ * condition until he holds the measure (or can hold no more), journeys to
+ * the fixture's ROOM, and puts each one on (or in) it.
  */
 
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -76,6 +97,8 @@ import type {
   BrainStatics,
 } from '@saxonberg/server/mud/lib/behavior/brain';
 import { CommandLineApi } from '@saxonberg/server/mud/api/command-line';
+import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import type { ConditionData } from '@saxonberg/server/mud/lib/employment/Condition';
 /*
  * ⭐⭐ **The pack→pack import of `LaneCatalogue` is GONE**, and that is
  * the routing build's quietest win. This brain used to reach across
@@ -91,6 +114,17 @@ const DEFAULT_WINDOW_GAME_HOURS = 6;
 /** ⚠ One. A haul is a long act; a carter doing four a beat is teleporting. */
 const DEFAULT_BATCH = 1;
 const ONE_GAME_HOUR_S = 3_600;
+/** ⚠ A bound on one gig's purchases — a bad measure must never buy a counter out. */
+const MAX_UNITS = 24;
+
+/** One TPA leg the carter may ride (see the module doc). */
+interface Gate {
+  from: string;
+  to: string;
+  at: string;
+  enter: string;
+  stop: string;
+}
 
 type Carter = Stuff & Mobile & Containable & Container & CommandGiver;
 
@@ -122,6 +156,7 @@ export const brain = class {
     const carter = host as Carter;
     const boards = stringList(ctx.config.boards);
     if (boards.length === 0) return;
+    const gates = gateList(ctx.config.gates);
 
     const nowS = WorldClockApi.getNow().rawValue();
     const windowS = windowGameHours() * ONE_GAME_HOUR_S;
@@ -150,7 +185,7 @@ export const brain = class {
       // not a default. It used to fall back to `'city'`, which made
       // every carter in the realm a city carter whatever road it was
       // standing on; absent, the vehicle's mode decides the ways.
-      await cover(carter, gig, String(ctx.config.lane ?? ''));
+      await cover(carter, gig, String(ctx.config.lane ?? ''), gates);
     }
     // Back to the yard. In a `finally`-shaped position for the same
     // reason `consigns` re-takes home: a beat that died mid-route must
@@ -159,22 +194,27 @@ export const brain = class {
       // ⚠ No lane named: the home leg used to hard-code `'city'`,
       // which was only ever right because every carter happened to
       // live on it. The vehicle's mode decides the ways now.
-      await travel(carter, home.getTemplatePath() ?? '', '');
+      await travel(carter, home.getTemplatePath() ?? '', '', gates);
     }
   }
 } satisfies BrainStatics;
 
-/** Do one gig: fetch, carry, drop, turn in. */
+/** Do one gig: fetch, carry, put down, turn in. */
 async function cover(
   carter: Carter,
   gig: ContractRecord,
   lane: string,
+  gates: readonly Gate[],
 ): Promise<void> {
   const destination = gig.clause?.condition.destinationPath ?? '';
   if (destination === '') return;
+  // ⭐ An order lands on a FIXTURE (the receiving bench): the carter
+  // journeys to the room it stands in and puts the goods on it.
+  const target = destinationOf(destination);
+  if (!target) return;
 
   // 1 · To the origin.
-  if (!(await travel(carter, gig.origin, lane))) return;
+  if (!(await travel(carter, gig.origin, lane, gates))) return;
 
   // 2 · Pick the consignment up. ⚠⚠ `get 1 <kw>`, never a bare
   // `get <kw>`: `get` binds GREEDILY, and a floor holding many crates
@@ -182,7 +222,8 @@ async function cover(
   // batch cap above would then bound nothing at all. The `consigns`
   // brain learned this the expensive way (a profile put 54% of the
   // process in the resulting inventory walk).
-  let crate = crateFor(carter, gig);
+  let load: (Stuff & Containable)[] = [];
+  const crate = crateFor(carter, gig);
 
   // ⭐⭐ **A SUPPLY order is bought, not collected.** The two legs of
   // this economy are genuinely different acts:
@@ -193,33 +234,60 @@ async function cover(
   //   - a VENUE's order names goods standing on somebody's counter, and
   //     whoever fetches them **buys them and is reimbursed by the
   //     reward**. That is what a supply run actually is, it keeps the
-  //     distributor paid and the consignors' resale intact, and it makes
+  //     supplier paid and the consignors' resale intact, and it makes
   //     a real second rung with working capital.
   //
   // ⚠ The keeper could not do this herself: `buy` happens at a counter
   // and she no longer travels. So it is the hauler's, exactly as it
   // would be for a player taking the same job.
-  if (!crate) {
-    crate = await buyAtOrigin(carter, gig);
-    if (!crate) return;
-  }
-  const kw = keywordOf(crate);
-  if (!kw) return;
-  if (crate.getContainer() !== (carter as unknown as Stuff)) {
-    await carter.forceCommand(`get 1 ${CommandLineApi.word(kw)}`);
-    if (crate.getContainer() !== (carter as unknown as Stuff)) return;
+  if (crate) {
+    const kw = keywordOf(crate);
+    if (!kw) return;
+    if (crate.getContainer() !== (carter as unknown as Stuff)) {
+      await carter.forceCommand(`get 1 ${CommandLineApi.word(kw)}`);
+      if (crate.getContainer() !== (carter as unknown as Stuff)) return;
+    }
+    load = [crate];
+  } else {
+    load = await buyAtOrigin(carter, gig);
+    if (load.length === 0) return;
   }
 
   // 3 · Carry it. The same `Journey` a player drives — no second
   // movement implementation anywhere (AC14/AC5).
-  if (!(await travel(carter, destination, lane))) return;
+  if (!(await travel(carter, target.room, lane, gates))) return;
 
   // 4 · Put it down where it was wanted, and turn the gig in. The
   // completion pays the escrow to the carter's employer and announces
   // the issuer's `onContractSettled`, which files the bill of lading — so the
   // brain's carriage is on the paper exactly like a counter tender's.
-  await carter.forceCommand(`drop ${CommandLineApi.word(kw)}`);
+  for (const item of load) {
+    if (item.getContainer() !== (carter as unknown as Stuff)) continue;
+    const kw = keywordOf(item);
+    if (!kw) continue;
+    await carter.forceCommand(
+      target.onto
+        ? `put ${CommandLineApi.word(kw)} ${target.onto}`
+        : `drop ${CommandLineApi.word(kw)}`,
+    );
+  }
   await carter.forceCommand(`job complete ${gig.contractId.slice(0, 8)}`);
+}
+
+/**
+ * Where a gig's goods go: the destination's room, and — when the
+ * destination is a fixture rather than the place itself — the words that
+ * put a thing on or in it (`on bench`). `null` when the destination is a
+ * thing that is not standing anywhere live (nothing to deliver to).
+ */
+function destinationOf(path: string): { room: string; onto: string | null } | null {
+  const live = StuffApi.findAllByTemplatePath(path)[0] ?? null;
+  if (!live || !MixinApi.isContainable(live)) return { room: path, onto: null };
+  const room = live.getContainer()?.getTemplatePath() ?? '';
+  const kw = keywordOf(live);
+  if (room === '' || !kw) return null;
+  const prep = MixinApi.isPlacing(live) ? 'on' : 'in';
+  return { room, onto: `${prep} ${CommandLineApi.word(kw)}` };
 }
 
 /**
@@ -234,7 +302,28 @@ async function travel(
   carter: Carter,
   path: string,
   lane: string,
+  gates: readonly Gate[] = [],
 ): Promise<boolean> {
+  if (await journey(carter, path, lane)) return true;
+  // ⭐ No road: a TPA leg, if the house named one (eternal-city D15).
+  const here = carter.getContainer()?.getTemplatePath() ?? '';
+  const gate = gates.find((g) => within(here, g.from) && within(path, g.to));
+  if (!gate) return false;
+  if (!(await journey(carter, gate.at, lane))) return false;
+  if (gate.enter !== '') {
+    await carter.forceCommand(`go ${CommandLineApi.word(gate.enter)}`);
+  }
+  await carter.forceCommand('tpa register');
+  await carter.forceCommand('wallet use house');
+  await carter.forceCommand(`teleport ${CommandLineApi.word(gate.stop)}`);
+  const landed = carter.getContainer();
+  if (landed && MixinApi.isExitable(landed)) await carter.forceCommand('out');
+  if (within(carter.getContainer()?.getTemplatePath() ?? '', gate.from)) return false;
+  return journey(carter, path, lane);
+}
+
+/** One `journey`; true when it arrived. */
+async function journey(carter: Carter, path: string, lane: string): Promise<boolean> {
   if (path === '') return false;
   const here = carter.getContainer()?.getTemplatePath() ?? '';
   if (here === path) return true;
@@ -258,43 +347,118 @@ async function travel(
   return carter.getContainer()?.getTemplatePath() === path;
 }
 
+/** Whether `path` is the extent `extent` or under it. */
+function within(path: string, extent: string): boolean {
+  return extent !== '' && (path === extent || path.startsWith(`${extent}/`));
+}
+
 /**
  * Buy what the gig names, here, as the carrier's house — the supply
  * leg's first act.
  *
- * ⚠ It buys ONE. A gig names one line, and a carter who bought a
- * counter out would be doing something no player would be allowed to
- * afford. Returns what is now in hand, or `null` if the counter refused
- * (out of stock, or the house cannot pay — either way the gig stays on
- * the board for somebody who can).
+ * A gig bound to a KIND is one unit. A gig bound to a CATEGORY names a
+ * measure (*6 litres of gin*), so he buys units of the first good on the
+ * counter that answers the condition until what he holds meets the
+ * measure — bounded by {@link MAX_UNITS}, and stopping the moment a buy
+ * leaves nothing new in his hands (out of stock, the house cannot pay,
+ * or he cannot carry another). Returns what he bought.
  */
 async function buyAtOrigin(
   carter: Carter,
   gig: ContractRecord,
-): Promise<(Stuff & Containable) | null> {
-  const condition = gig.clause?.condition;
-  if (!condition || condition.item.kind !== 'template') return null;
-  const wanted = condition.item.path;
-
+): Promise<(Stuff & Containable)[]> {
+  const data = gig.clause?.condition;
+  if (!data) return [];
+  const condition = new Condition(data);
   const here = carter.getContainer();
-  if (!here || !MixinApi.isContainer(here)) return null;
-  // The counter's own goods carry the keyword a `buy` binds on. Reading
-  // the exemplar rather than guessing means the carter asks for exactly
-  // what the gig named.
-  const exemplar = (here.getContents() as Stuff[]).find(
-    (s) => s.getTemplatePath() === wanted,
-  );
-  const kw = exemplar ? keywordOf(exemplar) : null;
-  if (!kw) return null;
+  if (!here || !MixinApi.isContainer(here)) return [];
+  // The goods for sale: loose in the room, or on a counter in it.
+  const forSale: Stuff[] = [];
+  for (const s of here.getContents() as Stuff[]) {
+    forSale.push(s);
+    if (MixinApi.isConsignmentShelf(s) && MixinApi.isContainer(s)) {
+      forSale.push(...(s.getContents() as Stuff[]));
+    }
+  }
+  const item = data.item;
+  const exemplar =
+    item.kind === 'template'
+      ? forSale.find((s) => s.getTemplatePath() === item.path)
+      : forSale.find((s) => condition.matchesItem(s));
+  if (!exemplar) return [];
+  const wanted = exemplar.getTemplatePath() ?? '';
+  // The keyword that names THIS good among the others on the counter —
+  // a bag of limes and a bag of lemons are both a `bag`.
+  const kw = distinctKeyword(exemplar, forSale);
+  if (!kw || wanted === '') return [];
 
+  const target = data.item.kind === 'category' ? condition.countOf() : 1;
+  const bought: (Stuff & Containable)[] = [];
+  let held = 0;
   await carter.forceCommand('wallet use house');
-  await carter.forceCommand(`buy ${CommandLineApi.word(kw)}`);
-  const got = (carter.getContents() as Stuff[]).find(
-    (s) => s.getTemplatePath() === wanted,
+  while (held < target && bought.length < MAX_UNITS) {
+    await carter.forceCommand(`buy ${CommandLineApi.word(kw)}`);
+    const got = (carter.getContents() as Stuff[]).find(
+      (s) =>
+        s.getTemplatePath() === wanted &&
+        MixinApi.isContainable(s) &&
+        !bought.includes(s as Stuff & Containable),
+    );
+    if (!got || !MixinApi.isContainable(got)) break;
+    bought.push(got);
+    held += data.item.kind === 'category' ? measureOf(got, data.item) : 1;
+  }
+  return bought;
+}
+
+/**
+ * How much of a category line one bought unit is, in the line's unit —
+ * what a hauler reads off the label (a 0.75 L bottle, a bag of ten, a
+ * 5 kg bag of ice). It decides only WHEN TO STOP BUYING; whether the
+ * delivery holds is the contract's own count at turn-in.
+ */
+function measureOf(
+  thing: Stuff,
+  item: Extract<ConditionData['item'], { kind: 'category' }>,
+): number {
+  if (item.unit === 'count') {
+    if (MixinApi.isStackable(thing)) return thing.getQuantity();
+    // A bag of ten limes is ten limes: count what is inside that names it.
+    if (MixinApi.isContainer(thing)) {
+      const inside = (thing.getContents() as Stuff[]).filter((s) =>
+        new Condition({ template: 'supply', item, destinationPath: '' }).matchesItem(s),
+      ).length;
+      if (inside > 0) return inside;
+    }
+    return 1;
+  }
+  if (!MixinApi.isBulkable(thing) || !thing.hasInteriorBulk()) return 0;
+  const litres = thing.getBulkAmount('interior').rawValue();
+  if (item.unit === 'L') return litres;
+  const density = thing.getBulkMaterial('interior')?.getDensity().rawValue() ?? 1000;
+  return (litres / 1000) * density;
+}
+
+/** A keyword of `thing` that no other kind of good in `among` answers to. */
+function distinctKeyword(thing: Stuff, among: readonly Stuff[]): string | null {
+  if (!MixinApi.isPerceptible(thing)) return null;
+  const path = thing.getTemplatePath();
+  const others = among.filter(
+    (s) => s.getTemplatePath() !== path && MixinApi.isPerceptible(s),
   );
-  return got && MixinApi.isContainable(got)
-    ? (got as Stuff & Containable)
-    : null;
+  const words = [thing.getPrimaryKeyword(), ...thing.getKeywords()].filter(
+    (w): w is string => typeof w === 'string' && w.length > 0,
+  );
+  return (
+    words.find(
+      (w) =>
+        !others.some(
+          (o) =>
+            MixinApi.isPerceptible(o) &&
+            (o.getPrimaryKeyword() === w || o.getKeywords().includes(w)),
+        ),
+    ) ?? null
+  );
 }
 
 /** The consignment this gig is about, standing at the origin. */
@@ -334,6 +498,20 @@ function windowGameHours(): number {
   } catch {
     return DEFAULT_WINDOW_GAME_HOURS;
   }
+}
+
+/** The `gates:` config, entries missing a required word dropped. */
+function gateList(raw: unknown): Gate[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Gate[] = [];
+  for (const g of raw) {
+    if (!g || typeof g !== 'object') continue;
+    const r = g as Record<string, unknown>;
+    const word = (k: string): string => (typeof r[k] === 'string' ? (r[k] as string) : '');
+    const gate = { from: word('from'), to: word('to'), at: word('at'), enter: word('enter'), stop: word('stop') };
+    if (gate.from && gate.to && gate.at && gate.stop) out.push(gate);
+  }
+  return out;
 }
 
 function stringList(raw: unknown): string[] {

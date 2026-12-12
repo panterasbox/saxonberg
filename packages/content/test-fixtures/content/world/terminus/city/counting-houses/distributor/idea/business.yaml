@@ -27,7 +27,6 @@ data:
       assignee: /world/terminus/city/counting-houses/distributor/agent/clerk
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 22] }
-  banksAt: goodkin
   operatingLocations:
     # ⭐ The MECHANISM is distribution's; the ROOM is the locality's.
     # Fermentation cut the distributor out into its own pack (D10) so no

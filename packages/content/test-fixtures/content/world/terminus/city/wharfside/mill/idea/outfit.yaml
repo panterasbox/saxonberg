@@ -124,7 +124,6 @@ data:
       assignee: /world/terminus/city/wharfside/mill/agent/reeler
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 18] }
-  banksAt: goodkin
   operatingLocations:
     - /world/terminus/city/wharfside/mill/place/floor
     - /world/terminus/city/wharfside/mill/thing/stock

@@ -8,7 +8,6 @@ data:
   keywords: [paddock, field, overgrown]
   _address: last-counted-mile/steading-paddock
   coords: { x: 0, y: 1, z: 0 }
-  _biomePath: /stuff/idea/biome/outdoor/baseline
   longDescription: |
     A small walled paddock gone to rough grass and thistles, with a stone water trough cracked dry in one corner. Stock was kept here once.
 

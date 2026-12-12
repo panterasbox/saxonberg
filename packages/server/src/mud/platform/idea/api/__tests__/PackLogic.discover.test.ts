@@ -136,7 +136,13 @@ describe('the shipped packs (real discovery, no install)', () => {
     // `rejection` into `test-fixtures`; 76 → 69: W2 folds `terminus`,
     // `eternal-university`, `hearthworks`, `hearts-delight`, `hinkley-hills`,
     // `hollow-mere` and `waponi-woo` into it too.
-    expect(ids).toHaveLength(69);
+    // ⭐ 69 → 70: eternal-city adds `eternal-city` (Market Street, live).
+    expect(ids).toHaveLength(70);
+    // ⭐ The lounge buys at Market Street and rides there, and the street
+    // stands on the trades it imports from.
+    expect(ids.indexOf('saxonberg-lounge')).toBeGreaterThan(ids.indexOf('eternal-city'));
+    expect(ids.indexOf('eternal-city')).toBeGreaterThan(ids.indexOf('trade-shopkeeping'));
+    expect(ids.indexOf('eternal-city')).toBeGreaterThan(ids.indexOf('tpa'));
     // A house's plumbing names the trade's runs and lengths.
     expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf('trade-plumbing'));
     // The colorman's trade orders after the trades whose oil, lime and

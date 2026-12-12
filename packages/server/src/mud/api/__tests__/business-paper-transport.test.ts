@@ -40,7 +40,7 @@ class TestClerk extends Idea {
   static _mixinName = 'TestClerk';
 }
 
-const CARRIER = '/trade/haulage/idea/carrier-business';
+const CARRIER = '/test/haulage/idea/carrier';
 
 let store: Map<string, Record<string, unknown>>;
 let idCounter = 0;
@@ -164,7 +164,7 @@ describe('the business-filed-paper transport', () => {
     const mine = carrier();
     const theirs = makeStuffAtPath(
       () => new BusinessEntity(),
-      '/trade/haulage/idea/depot-business',
+      '/test/haulage/idea/depot',
     );
     await asClerk(async () => {
       await DocumentApi.saveAsBusiness(
@@ -175,7 +175,7 @@ describe('the business-filed-paper transport', () => {
       );
       await DocumentApi.saveAsBusiness(
         theirs,
-        '/trade/haulage/idea/depot-business/bills-of-lading/two',
+        '/test/haulage/idea/depot/bills-of-lading/two',
         'bill-of-lading',
         {},
       );

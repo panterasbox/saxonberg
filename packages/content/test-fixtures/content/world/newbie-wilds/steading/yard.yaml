@@ -15,7 +15,6 @@ data:
   register: definite
   _address: last-counted-mile/steading
   coords: { x: 0, y: 0, z: 0 }
-  _biomePath: /stuff/idea/biome/outdoor/baseline
   longDescription: |
     A farmyard the wood is taking back. Nettles stand in the old dung heap and a birch has come up through the cart track, but the stone walls still hold their shape, and so do the ways out of them.
 

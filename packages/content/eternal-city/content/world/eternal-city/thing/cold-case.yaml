@@ -12,5 +12,4 @@ data:
   setpointK: 279
   coolingCapacityW: 800
   drawW: 300
-  open: false
   mass: 200

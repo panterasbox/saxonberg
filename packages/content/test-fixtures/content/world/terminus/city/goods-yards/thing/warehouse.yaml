@@ -11,7 +11,7 @@ data:
   register: definite
   longDescription: |
     A long timber shed open at both ends, with a raised plank floor at cart-bed height and a chalked grid on the boards dividing it into bays. Most of the bays have something in them and every one of those has a docket nailed to the post beside it.
-  baileePath: /trade/haulage/idea/depot-business
+  baileePath: /world/terminus/idea/depot
   # Who can take a deposit or pay one out: the depot's warehouseman.
   keeperPositions: [warehouseman]
   # ⭐ BEARER paper: the depot's receipt is a sheet the keeper

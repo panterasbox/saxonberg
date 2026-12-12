@@ -5,7 +5,7 @@
 # object (energy.md § Street lighting). Each room states its stretch,
 # its words and its ways. ABSTRACT: a kind.
 abstract: true
-extends: /world/eternal-city/place/kind/outdoors
+extends: /stuff/place/open-ground
 class: /platform/place/Street
 data:
   publicLighting:

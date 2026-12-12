@@ -16,52 +16,52 @@ data:
     tradeOnly: "Nobody answers the tube. A card reads: TRADE ONLY."
     sale: "The whistle shrills down the tube. The dumbwaiter rises."
   stockLines:
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/gin, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/vodka, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/whiskey, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/light-rum, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/dark-rum, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/tequila, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-gin, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-vodka, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-whiskey, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-rum, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-tequila, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/orange-liqueur, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/bitter-liqueur, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/aperitivo, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/dry-vermouth, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/sweet-vermouth, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/bitters, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/red-wine, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/white-wine, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/sparkling-wine, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-red-wine, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-white-wine, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/ale-keg, par: 4 }
-    - { itemTemplatePath: /world/eternal-city/thing/merchant/lager-keg, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/gin, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/vodka, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/whiskey, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/light-rum, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/dark-rum, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/tequila, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/premium-gin, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/premium-vodka, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/premium-whiskey, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/premium-rum, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/premium-tequila, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/orange-liqueur, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/bitter-liqueur, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/aperitivo, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/wine-bottle/dry-vermouth, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/wine-bottle/sweet-vermouth, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/spirit-bottle/bitters, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/wine-bottle/red-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/wine-bottle/white-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/wine-bottle/sparkling-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/wine-bottle/premium-red-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/wine-bottle/premium-white-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/keg/ale-keg, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/keg/lager-keg, par: 4 }
   prices:
-    /world/eternal-city/thing/merchant/gin: 10
-    /world/eternal-city/thing/merchant/vodka: 10
-    /world/eternal-city/thing/merchant/whiskey: 10
-    /world/eternal-city/thing/merchant/light-rum: 10
-    /world/eternal-city/thing/merchant/dark-rum: 10
-    /world/eternal-city/thing/merchant/tequila: 10
-    /world/eternal-city/thing/merchant/premium-gin: 18
-    /world/eternal-city/thing/merchant/premium-vodka: 18
-    /world/eternal-city/thing/merchant/premium-whiskey: 18
-    /world/eternal-city/thing/merchant/premium-rum: 18
-    /world/eternal-city/thing/merchant/premium-tequila: 18
-    /world/eternal-city/thing/merchant/orange-liqueur: 14
-    /world/eternal-city/thing/merchant/bitter-liqueur: 14
-    /world/eternal-city/thing/merchant/aperitivo: 14
-    /world/eternal-city/thing/merchant/dry-vermouth: 7
-    /world/eternal-city/thing/merchant/sweet-vermouth: 7
-    /world/eternal-city/thing/merchant/bitters: 8
-    /world/eternal-city/thing/merchant/red-wine: 5
-    /world/eternal-city/thing/merchant/white-wine: 5
-    /world/eternal-city/thing/merchant/sparkling-wine: 5
-    /world/eternal-city/thing/merchant/premium-red-wine: 8
-    /world/eternal-city/thing/merchant/premium-white-wine: 8
-    /world/eternal-city/thing/merchant/ale-keg: 30
-    /world/eternal-city/thing/merchant/lager-keg: 30
+    /world/eternal-city/thing/spirit-bottle/gin: 10
+    /world/eternal-city/thing/spirit-bottle/vodka: 10
+    /world/eternal-city/thing/spirit-bottle/whiskey: 10
+    /world/eternal-city/thing/spirit-bottle/light-rum: 10
+    /world/eternal-city/thing/spirit-bottle/dark-rum: 10
+    /world/eternal-city/thing/spirit-bottle/tequila: 10
+    /world/eternal-city/thing/spirit-bottle/premium-gin: 18
+    /world/eternal-city/thing/spirit-bottle/premium-vodka: 18
+    /world/eternal-city/thing/spirit-bottle/premium-whiskey: 18
+    /world/eternal-city/thing/spirit-bottle/premium-rum: 18
+    /world/eternal-city/thing/spirit-bottle/premium-tequila: 18
+    /world/eternal-city/thing/spirit-bottle/orange-liqueur: 14
+    /world/eternal-city/thing/spirit-bottle/bitter-liqueur: 14
+    /world/eternal-city/thing/spirit-bottle/aperitivo: 14
+    /world/eternal-city/thing/wine-bottle/dry-vermouth: 7
+    /world/eternal-city/thing/wine-bottle/sweet-vermouth: 7
+    /world/eternal-city/thing/spirit-bottle/bitters: 8
+    /world/eternal-city/thing/wine-bottle/red-wine: 5
+    /world/eternal-city/thing/wine-bottle/white-wine: 5
+    /world/eternal-city/thing/wine-bottle/sparkling-wine: 5
+    /world/eternal-city/thing/wine-bottle/premium-red-wine: 8
+    /world/eternal-city/thing/wine-bottle/premium-white-wine: 8
+    /world/eternal-city/thing/keg/ale-keg: 30
+    /world/eternal-city/thing/keg/lager-keg: 30

@@ -30,4 +30,4 @@ data:
     - /world/terminus/coast/estuary/lower-towpath
     # ⚠ AFTER the room: index 0 is where the house stands its people.
     # The counter is the one a sale settles at (lint:shopfronts).
-    - /trade/haulage/thing/depot-counter
+    - /world/terminus/city/goods-yards/thing/depot-counter

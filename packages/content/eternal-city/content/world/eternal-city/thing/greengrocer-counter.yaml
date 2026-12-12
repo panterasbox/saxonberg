@@ -13,20 +13,20 @@ data:
   skin:
     tradeOnly: "The little doors stay shut. A card reads: TRADE ONLY."
   stockLines:
-    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/limes, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/lemons, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/oranges, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/grapefruit, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/mint, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/cranberries, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/olives, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/cherries, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/produce-bag/limes, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/produce-bag/lemons, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/produce-bag/oranges, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/produce-bag/grapefruit, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/produce-bag/mint, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/produce-bag/cranberries, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/jar/olives, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/jar/cherries, par: 6 }
   prices:
-    /world/eternal-city/thing/greengrocer/limes: 2
-    /world/eternal-city/thing/greengrocer/lemons: 2
-    /world/eternal-city/thing/greengrocer/oranges: 2
-    /world/eternal-city/thing/greengrocer/grapefruit: 2
-    /world/eternal-city/thing/greengrocer/mint: 1
-    /world/eternal-city/thing/greengrocer/cranberries: 2
-    /world/eternal-city/thing/greengrocer/olives: 3
-    /world/eternal-city/thing/greengrocer/cherries: 3
+    /world/eternal-city/thing/produce-bag/limes: 2
+    /world/eternal-city/thing/produce-bag/lemons: 2
+    /world/eternal-city/thing/produce-bag/oranges: 2
+    /world/eternal-city/thing/produce-bag/grapefruit: 2
+    /world/eternal-city/thing/produce-bag/mint: 1
+    /world/eternal-city/thing/produce-bag/cranberries: 2
+    /world/eternal-city/thing/jar/olives: 3
+    /world/eternal-city/thing/jar/cherries: 3

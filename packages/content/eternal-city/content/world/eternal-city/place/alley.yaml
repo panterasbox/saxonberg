@@ -1,7 +1,8 @@
 # An Alley — a shoulder-wide dead end to the high wall, and behind its
 # grille the intertie, where the up-country line comes in over the wall
 # (eternal-city-slate § 5, § 6o item 11). Its reading is the meter's.
-extends: /world/eternal-city/place/kind/outdoors
+extends: /stuff/place/open-ground
+class: /platform/place/Locale
 data:
   shortDescription: Alley
   keywords: [alley, "dead end"]

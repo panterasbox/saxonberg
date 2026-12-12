@@ -1,0 +1,44 @@
+# Market Street Carriers — the Compact's carrier house on the Trade Court
+# (owner ruling G10: state-owned, the carter only, no dispatcher). The
+# carter covers the bar's orders nobody else carried: he buys at the
+# street's trade counters on this house's account (a trade-only counter
+# serves a house's wallet), rides the freight console to the lounge, puts
+# the goods on the bar's receiving bench, and rides home (plan D15).
+#
+# ⚠ It extends the street's STATE OUTFIT (the appointer and the bank, as
+# every state house here) and names the carrier's class itself, rather
+# than extending the haulage kind (plan D14): one parent, and the state
+# house's lines are the ones it would otherwise repeat. The kind states
+# only the class and the bank.
+extends: /world/eternal-city/idea/state-outfit
+class: /trade/haulage/idea/CarrierBusiness
+data:
+  name: "Market Street Carriers"
+  positions:
+    - key: carter
+      noun: carter
+      label: on the road
+      wageRate: 5
+      duties:
+        - brain: /trade/haulage/behavior/hauls
+          trigger: candidate
+          while: held
+          config:
+            boards:
+              - /trade/haulage/thing/works-board
+            batch: 1
+            # ⭐ No road joins the street and the lounge: the TPA does. Out
+            # by the free-standing freight console on the dock, home by
+            # the lounge's terminal to the Trade Court.
+            gates:
+              - { from: /world/eternal-city, to: /world/lounge, at: /world/eternal-city/place/trade-court, stop: lounge }
+              - { from: /world/lounge, to: /world/eternal-city, at: /world/lounge/place/lounge, stop: "trade court" }
+      kit:
+        - /stuff/thing/clothes/field-jacket
+  rosterSlots:
+    - positionKey: carter
+      assignee: /world/eternal-city/agent/carter
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [5, 19] }
+  operatingLocations:
+    - /world/eternal-city/place/trade-court

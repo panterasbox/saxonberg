@@ -117,7 +117,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 851 (first-hour W5: +4, TEST-ONLY): the testbed's terminal kind states the
   // reservoir, floor and direction the shipped terminals each state (no
   // parent spans packs), and the lot's is the one departures-only.
-  thing: 851,
+  // 846 (eternal-city W4: −5): the city gate kind (`capacityTau` /
+  // `armingFloorTau` on five terminals), a cold store's default `open`.
+  thing: 846,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -158,7 +160,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // Itemized in row-composition-slate § What the idea-rows build left.
   // 1737 (first-hour W5: +2, TEST-ONLY): the testbed transit house states its
   // committee and bank as every testbed house does.
-  idea: 1737,
+  // 1723 (eternal-city W4: −14): Goodkin's branch kind, the crown outfit
+  // stating `banksAt` for its twenty houses.
+  idea: 1723,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
@@ -179,7 +183,8 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // Itemized in row-composition-slate § What the place-rows build left.
   // 429 (idea-rows W8: −3): `cellSize` is a zone's grid scale, a
   // measurement (D18), and three water patch places state it.
-  place: 429,
+  // 422 (eternal-city W4: −7): open ground states the baseline biome.
+  place: 422,
 };
 
 

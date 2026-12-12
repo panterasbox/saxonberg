@@ -8,3 +8,10 @@ settings:
   # first).
   - key: defaultStartLocation
     value: /world/lounge/idea/warren
+  # ⭐ The born-with TPA floor (eternal-city plan D12): every traveller is
+  # born knowing the lounge's terminal, so a fresh player can always ride
+  # home. The realm's backstop is the lounge's to state; test-fixtures'
+  # copy is gone (one merge-missing key in two packs is won by whichever
+  # installs first, and the lounge always precedes test-fixtures).
+  - key: fasttravel.bornWithNodes
+    value: /world/lounge/thing/terminal

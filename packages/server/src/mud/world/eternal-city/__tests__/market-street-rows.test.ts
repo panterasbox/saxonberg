@@ -30,26 +30,35 @@ function row(rel: string): Row {
   return YAML.parse(readFileSync(fileURLToPath(new URL(THING + rel, import.meta.url)), 'utf-8')) as Row;
 }
 
-/** § 6d, one entry per good, in whole zorkmids. */
+/**
+ * § 6d, one entry per good (its path under `thing/`, by family folder), in
+ * whole zorkmids.
+ */
 const PRICE_LIST: Record<string, Record<string, number>> = {
   merchant: {
-    gin: 10, vodka: 10, whiskey: 10, 'light-rum': 10, 'dark-rum': 10, tequila: 10,
-    'premium-gin': 18, 'premium-vodka': 18, 'premium-whiskey': 18, 'premium-rum': 18, 'premium-tequila': 18,
-    'orange-liqueur': 14, 'bitter-liqueur': 14, aperitivo: 14,
-    'dry-vermouth': 7, 'sweet-vermouth': 7, bitters: 8,
-    'red-wine': 5, 'white-wine': 5, 'sparkling-wine': 5,
-    'premium-red-wine': 8, 'premium-white-wine': 8,
-    'ale-keg': 30, 'lager-keg': 30,
+    'spirit-bottle/gin': 10, 'spirit-bottle/vodka': 10, 'spirit-bottle/whiskey': 10,
+    'spirit-bottle/light-rum': 10, 'spirit-bottle/dark-rum': 10, 'spirit-bottle/tequila': 10,
+    'spirit-bottle/premium-gin': 18, 'spirit-bottle/premium-vodka': 18, 'spirit-bottle/premium-whiskey': 18,
+    'spirit-bottle/premium-rum': 18, 'spirit-bottle/premium-tequila': 18,
+    'spirit-bottle/orange-liqueur': 14, 'spirit-bottle/bitter-liqueur': 14, 'spirit-bottle/aperitivo': 14,
+    'wine-bottle/dry-vermouth': 7, 'wine-bottle/sweet-vermouth': 7, 'spirit-bottle/bitters': 8,
+    'wine-bottle/red-wine': 5, 'wine-bottle/white-wine': 5, 'wine-bottle/sparkling-wine': 5,
+    'wine-bottle/premium-red-wine': 8, 'wine-bottle/premium-white-wine': 8,
+    'keg/ale-keg': 30, 'keg/lager-keg': 30,
   },
   greengrocer: {
-    limes: 2, lemons: 2, oranges: 2, grapefruit: 2, mint: 1, cranberries: 2, olives: 3, cherries: 3,
+    'produce-bag/limes': 2, 'produce-bag/lemons': 2, 'produce-bag/oranges': 2, 'produce-bag/grapefruit': 2,
+    'produce-bag/mint': 1, 'produce-bag/cranberries': 2, 'jar/olives': 3, 'jar/cherries': 3,
   },
   grocer: {
-    tonic: 2, 'soda-water': 2, 'ginger-beer': 2, cola: 2, 'grapefruit-soda': 2,
-    'orange-juice': 2, 'cranberry-juice': 2, sugar: 1, coffee: 6, syrup: 3, vinegar: 1, ice: 2,
+    'mixer-bottle/tonic': 2, 'mixer-bottle/soda-water': 2, 'mixer-bottle/ginger-beer': 2, 'mixer-bottle/cola': 2,
+    'mixer-bottle/grapefruit-soda': 2, 'mixer-bottle/orange-juice': 2, 'mixer-bottle/cranberry-juice': 2,
+    sugar: 1, coffee: 6, syrup: 3, 'mixer-bottle/vinegar': 1, ice: 2,
   },
   'restaurant-supply': {
-    rocks: 2, highball: 2, pint: 2, collins: 2, coupe: 3, wine: 3, flute: 3, 'copper-mug': 3, mug: 3,
+    'serving-vessel/rocks': 2, 'serving-vessel/highball': 2, 'serving-vessel/pint': 2, 'serving-vessel/collins': 2,
+    'serving-vessel/coupe': 3, 'serving-vessel/wine': 3, 'serving-vessel/flute': 3,
+    'serving-vessel/copper-mug': 3, 'serving-vessel/mug': 3,
   },
 };
 
@@ -71,10 +80,10 @@ describe('Market Street sells § 6d at § 6d prices, to the trade only', () => {
 
       it('stocks every line of the list at its price, and nothing unpriced', () => {
         const stocked = (counter.data?.stockLines ?? []).map((l) => l.itemTemplatePath).sort();
-        const expected = Object.keys(list).map((g) => `${ROOT}${shop}/${g}`).sort();
+        const expected = Object.keys(list).map((g) => `${ROOT}${g}`).sort();
         expect(stocked).toEqual(expected);
         for (const [good, price] of Object.entries(list)) {
-          expect(counter.data?.prices?.[`${ROOT}${shop}/${good}`], good).toBe(price);
+          expect(counter.data?.prices?.[`${ROOT}${good}`], good).toBe(price);
         }
       });
     });

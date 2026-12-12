@@ -8,7 +8,7 @@
 # The look is steampunk and art deco in a timeless-noir city: styling, not
 # steam power — it runs on mana and the street's power.
 abstract: true
-class: /system/tpa/thing/TpaTerminal
+extends: /system/tpa/thing/kind/city-gate
 data:
   shortDescription: TPA console
   keywords: [console, terminal, tpa, lever, plate]

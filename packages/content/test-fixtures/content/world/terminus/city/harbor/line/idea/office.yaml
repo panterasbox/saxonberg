@@ -13,6 +13,5 @@ data:
       label: at the line's desk
       wageRate: 3
       headcount: 1
-  banksAt: goodkin
   operatingLocations:
     - /world/terminus/city/harbor/line-desk

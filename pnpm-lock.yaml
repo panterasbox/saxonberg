@@ -704,6 +704,9 @@ importers:
       '@saxonberg/content-distribution':
         specifier: workspace:*
         version: link:../distribution
+      '@saxonberg/content-eternal-city':
+        specifier: workspace:*
+        version: link:../eternal-city
       '@saxonberg/content-generic-objects':
         specifier: workspace:*
         version: link:../generic-objects

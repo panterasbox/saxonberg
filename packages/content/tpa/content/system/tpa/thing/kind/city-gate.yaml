@@ -1,0 +1,10 @@
+# The city gate — a TPA terminal on the city line (TPA reform W6): cheap
+# mana off the main, and an arming floor it never approaches because the
+# line refills faster than anything drains it. What the realm's city
+# gates state alike; a gate states its own mains and where it goes.
+# ABSTRACT: a kind.
+abstract: true
+class: /system/tpa/thing/TpaTerminal
+data:
+  capacityTau: 4000
+  armingFloorTau: 200

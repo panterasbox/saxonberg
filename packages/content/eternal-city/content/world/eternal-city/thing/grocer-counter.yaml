@@ -15,28 +15,28 @@ data:
     tradeOnly: "The register stays silent. A card in its window reads: TRADE ONLY."
     sale: "The register rings."
   stockLines:
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/tonic, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/soda-water, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/ginger-beer, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/cola, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/grapefruit-soda, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/orange-juice, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/cranberry-juice, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/sugar, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/coffee, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/syrup, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/vinegar, par: 6 }
-    - { itemTemplatePath: /world/eternal-city/thing/grocer/ice, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/mixer-bottle/tonic, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/mixer-bottle/soda-water, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/mixer-bottle/ginger-beer, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/mixer-bottle/cola, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/mixer-bottle/grapefruit-soda, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/mixer-bottle/orange-juice, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/mixer-bottle/cranberry-juice, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/sugar, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/coffee, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/syrup, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/mixer-bottle/vinegar, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/ice, par: 6 }
   prices:
-    /world/eternal-city/thing/grocer/tonic: 2
-    /world/eternal-city/thing/grocer/soda-water: 2
-    /world/eternal-city/thing/grocer/ginger-beer: 2
-    /world/eternal-city/thing/grocer/cola: 2
-    /world/eternal-city/thing/grocer/grapefruit-soda: 2
-    /world/eternal-city/thing/grocer/orange-juice: 2
-    /world/eternal-city/thing/grocer/cranberry-juice: 2
-    /world/eternal-city/thing/grocer/sugar: 1
-    /world/eternal-city/thing/grocer/coffee: 6
-    /world/eternal-city/thing/grocer/syrup: 3
-    /world/eternal-city/thing/grocer/vinegar: 1
-    /world/eternal-city/thing/grocer/ice: 2
+    /world/eternal-city/thing/mixer-bottle/tonic: 2
+    /world/eternal-city/thing/mixer-bottle/soda-water: 2
+    /world/eternal-city/thing/mixer-bottle/ginger-beer: 2
+    /world/eternal-city/thing/mixer-bottle/cola: 2
+    /world/eternal-city/thing/mixer-bottle/grapefruit-soda: 2
+    /world/eternal-city/thing/mixer-bottle/orange-juice: 2
+    /world/eternal-city/thing/mixer-bottle/cranberry-juice: 2
+    /world/eternal-city/thing/sugar: 1
+    /world/eternal-city/thing/coffee: 6
+    /world/eternal-city/thing/syrup: 3
+    /world/eternal-city/thing/mixer-bottle/vinegar: 1
+    /world/eternal-city/thing/ice: 2
