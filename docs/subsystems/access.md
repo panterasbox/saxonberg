@@ -60,7 +60,10 @@ The substrate ships these predicates:
    `null` when nothing covers the path), and dispatches on the owner
    kind: a **group** owner resolves to a ref and checks
    `GroupApi.isMember`; a **player** owner is an identity match; an
-   **organization** owner admits its staff (`EmploymentApi.holdsPosition`)
+   **organization** owner admits its staff — every non-exited seat that is
+   not a membership seat (`Organization.employsAsStaff`; ⭐ bodies D149, the
+   owner's R1: *a membership seat reads but does not write* — a guild's
+   members read what it holds, by the read rule, and write none of it) —
    and its appointing authority (`EmploymentApi.holdsAuthority` — the
    office holder, or while the seat is vacant the office that appoints
    it). **A `null` owner denies** —
@@ -573,6 +576,12 @@ its default.
   `contacts:`, `mql:`, `managed:` — generalized by the floor build, D22) as
   given; else it resolves a person in the world to an identity path, else
   a managed group by name.
+- ⭐ **A pack's title claim may state its readers** (bodies D153; the
+  owner's G-B5): `requires.title[]` takes `readers: private | public`,
+  applied by the installer through `AccessApi.setReadersForClaim` (gated
+  to the installer) once the claim's holder stands — and **only where the
+  extent has no setting of its own**, so a holder's later `title readers`
+  is never overwritten by a reinstall.
 - **`setReadersFor(path, change)`** (the floor build, S20) — the same
   change, made by the code that has just made a subject at `path` (a
   party's chat: private, its party allowed; a committee's channel: private,

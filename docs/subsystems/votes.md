@@ -100,7 +100,8 @@ at the ask as a defect.
 | **secrecy** — may anyone ever learn who voted how | `secrecy`: `public` · `secret-final` · `secret-changeable` (§ Three secrecy modes) | a bill's vote is `public`; a Speaker election `secret-changeable` |
 | **who may vote** — the electorate | `electorate`: `account` (any account; a guest refused `poll-needs-account`) · `compact` — only an account's **Compact character**; a guest, an NPC or another character of the account is refused `floor-not-compact` (*Only your Compact character takes part in the Compact.* — floor D14) | the floor |
 | **how a ballot weighs** | `counting`: `heads` (one each — `countOf`) · `standing` — its holder's standing in a house's stock, ramped by how long it has been held (`HouseCount`, below) | the floor |
-| **how an answer is given** | `method`: `plurality` (one answer) · `ranked` — the answers in order, counted in rounds (`RankedCount`), weighing `weighs`'s stock | a Speaker election |
+| **how an answer is given** | `method`: `plurality` (one answer) · `ranked` — the answers in order, counted in rounds (`RankedCount`), weighing `weighs`'s roll | a Speaker election |
+| **whose roll it counts** | `weighs`: a `RollRef` — `{ source, weighs }`, the source a stock (`{ kind: stock }`), a seat's holders (`{ kind: position, organization, position }`) or a stored group's members (`{ kind: group, group: managed:<id> }`), weighed by `standing` (a stock's) or `heads` (one each) — § The roll | a body's house (bodies W10) |
 | **when it ends** | by an act (`poll end`, `endFor`, `closeOwned`) · **continuous** — a standing-counted vote has no end time: a position is held, changed or dropped any time and the count is always current, until its owner closes it · `closesAtS` — it ends on its own at a game second, closed on the first read at or after it (nothing is scheduled: the court's reconcile-on-read shape) | the floor |
 
 ### The count by standing (`HouseCount`, floor D10)
@@ -112,9 +113,8 @@ One house, one vote, one moment — every term the requirements':
   (`conviction.buildPeriodSeconds`, Standing Act S.4) from `sinceS`. A
   changed answer restarts `sinceS`; the same answer cast again keeps it.
 - `present` is the scalars of everyone holding support or oppose — no ramp,
-  and there is no abstention; `total` is the house's **roll**,
-  `StandingApi.rollOf(stock)`: every account's Compact character with
-  standing there, read as the world.
+  and there is no abstention; `total` is the house's **roll**
+  (`VoteApi.rollOf`, § The roll).
 - `quorumMet = total > 0 ∧ present ≥ quorumShare × total` (an empty house
   has no quorum — floor D62); `carries = quorumMet ∧
   support > oppose ∧ support ≥ carryShare × total`. The shares and the
@@ -137,12 +137,36 @@ not present, and `everCast` still answers that the account once held a
 ballot there (G8: the PM's veto is refused to anyone who ever took a
 position on any version).
 
+### The roll (`VoteApi.rollOf`, bodies W10, D124, D125)
+
+⭐ **One door for every roll.** A count is asked against a `RollRef` — whose
+roll, and how a member weighs — and `VoteLogic.rollOf` reads it, whatever
+its kind:
+
+- a **stock**: `StandingApi.rollOf(stock)` — every account's Compact
+  character with standing there, read as the world. Its gate is the vote
+  substrate's alone: the floor reads every roll through `VoteApi.rollOf`;
+- a **seat**'s holders, on the durable record (`EmploymentApi.rollOf` — the
+  un-ended appointments at the seat, unioned with live holders who have no
+  record): a member signed out is still on it;
+- a stored **group**'s members (`managed:` only — any other provider keeps
+  no durable membership, and is refused as a defect).
+
+A holder roll is people, and a vote keeps one ballot per account: each
+member's account is found by their character (one `User` query), a member
+whose account is gone is not on the roll, and **two characters of one
+account are one row** (the first by path). `heads` gives every member a
+scalar of 1 — ⭐ **a heads house is a roll of ones**: `HouseCount` and
+`RankedCount` are unchanged, and a quorum by heads prints `3 of 9` by the
+same arithmetic as `1,000 of 3,000`. `standing` is a stock's only. An
+off-roll ballot weighs nothing, as a zero-standing one does.
+
 ### The weighted ranked count (`RankedCount`, floor D30, G5)
 
 A Speaker election is secret and changeable: a ballot is `{ vote, slip,
 ranking }` while it is open, and **no weight is stored anywhere**. At the
 close, inside the vote's turn and before its slips are gone, `VoteLogic`
-reads the roll of the stock the vote `weighs`, recomputes each member's
+reads the roll the vote `weighs` (§ The roll), recomputes each member's
 slip and pairs it **in memory** with that member's scalar as it stands
 **then** — the weight is measured at the close, never at the cast — and
 counts (`RankedCount`, floor D46): each round every ballot stands behind its highest-ranked answer

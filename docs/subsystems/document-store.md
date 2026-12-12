@@ -49,7 +49,7 @@ An unknown trait or parameter is an error, never ignored:
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
-| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `stream-record`, `berth`, `edition`, `calendar` (closed: each is a security path) |
+| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `stream-record`, `berth`, `edition`, `calendar`, `readers`, `body` (closed: each is a security path) |
 | `paper` | how it prints: `{ template }`, Liquid |
 | `ledger` | writes may add, never alter: `immutable`, or `{ grows: [field…] }` |
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
@@ -112,24 +112,46 @@ Packs ship subjects through `PackLogic`'s own subject strategy, each file
 naming its `path:`. Forums and chat ride it: [forums.md](./forums.md),
 [chat.md](./chat.md).
 
-⭐ **`bill` and `election` — the legislature's books** (the floor build,
-2026-12; [floor.md](./floor.md)). Both are `filed: register`, written only
-by `FloorRegister` through `saveToRegister` (*a member files; the
-legislature keeps the book*), owner `/compact/legislature`:
+⭐ **`body` — a body that legislates** (bodies at paths, 2026-12;
+[floor.md](./floor.md)). A document at the body's own path (the Compact's
+legislature at `/compact/legislature`), kept by whoever holds the path:
+its houses (each a key, names, whose roll it counts — a stock, a seat of
+the path's holder organization, the path's holder group — how a member
+weighs, and its seat: a Compact office or one the body keeps), how many
+houses pass a bill, its executive and attester (Compact offices, or
+absent), where its laws live, its rule, and whether its lines go to the
+crawl. `catalogued` by `BodyCatalogue` (per path; so anyone may name a
+body, whatever its path's readers), `shipped: { dir: bodies, at: path }`.
+Everything the body does is derived from its path, never declared.
 
-- **`bill`** at `/compact/legislature/bills/<n>` — `titled: { field: title
+⭐ **`bill` and `election` — a body's books** (the floor build, 2026-12;
+bodies D132). Both are **`filed: body`**, written only through
+`DocumentApi.fileInBody(bodyPath, kind, data, { n, house? })` (*a member
+files; the body keeps the book*), gated to the floor's logic: the body
+must have its `body` document, the kind must be declared `filed: body`,
+the path is **derived** — `<body>/<kind>s/<n>`, or `<body>/<kind>s/<house>/<n>`
+for a house the body itself declares — and the owner stamped is the body
+document's. Nothing the caller passes can aim the write outside the body's
+branch. (Until bodies W10 they were `filed: register`, written by a
+`FloorRegister` row per book; the register and its rows are retired.)
+
+- **`bill`** at `<body>/bills/<n>` — `titled: { field: title
   }`, `dated: { field: filedAtS }`, `ledger: { grows: [versions, events] }`;
   fields `n`, `title`, `target`, `amends?`, `author` (an identity path,
   `index: author` on its card — how a member's bills are found for the
   owed notices), `filedAtS`, `versions`, `events`, `wipedWithAccounts`. A
   version's `body` is a frozen `law` document's data; its only mutations
   are appended versions and events.
-- **`election`** at `/compact/legislature/elections/<stock>/<n>` (the book
-  is kept by house: `FloorRegister.file` takes the folder) — `ledger: {
+- **`election`** at `<body>/elections/<house key>/<n>` (the book is kept
+  by house) — `ledger: {
   grows: [events] }`; fields `house`, `n`, `events`, `wipedWithAccounts`.
 
 Both carry `wipedWithAccounts: true` and so die at the nightly reset
-(below). ⭐ **The `law` kind prints** (the law pack's `paper` template: the
+(below). ⭐ **The enactment is pinned to the body's own laws** (bodies
+D133): `DocumentApi.enactLaw` reads the bill's body (two folders above
+it), refuses a target outside that body's `laws`, and refuses `laws` that
+lie neither under the body's path nor under a path its holder holds — so
+a body declared at `/home/<x>` cannot enact into `/compact/law`. ⭐ **The `law` kind prints** (the law pack's `paper` template: the
 title, the preamble, each article and provision by id, a provision to a
 line) — `bill <n>` prints a version's text through it, and `read` of any
 law now shows its text where it showed a title line.
