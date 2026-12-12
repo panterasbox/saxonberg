@@ -612,78 +612,80 @@ merge**: it is mechanical, it needs no boundary ruling, and every fix
 makes the live-authoring loop strictly better. The sizing question can
 keep waiting; this one has a right answer today.
 
-# The bodies audit — which institutions are written as if there were only one (2026-12-11)
+# The handle audit — which Apis should be Ideas you find, not statics you call (2026-12-11)
 
-Asked by the owner while the floor build moved its legislature from Api statics into a **body**: *"my question is are
-there other Api classes we should have taken this approach with? … I'd like to run this audit now and add it to the
-slate."*
+Asked by the owner while the floor build moved its legislature out of Api statics into a **body**: *"are there other
+Api classes we should have taken this approach with? … I'd like to run this audit now and add it to the slate."* The
+first pass read the pattern too narrowly — as *a government can have copies* — and the owner corrected it:
 
-**The pattern** (floor requirements § *Bodies at paths*, the owner at review of !857): an institution is **a document at
-a path that declares its shape as data**; its logic lives in `lib/` value classes; it is found through something
-perceptible (a place, a person, a tool) or named by path (`--in <body>`, defaulting to the Compact). The employment
-`Business` Idea is the precedent. The second body is the Moderators' Guild.
+> *"You're missing the broader pattern. It's using Idea classes that you point to from some other handle easily found
+> through MQL instead of through a static api call. You could literally apply that pattern to almost every single api
+> class if you wanted. I don't think we should, but I do think some of them are probably natural contenders, and being
+> a government institution doesn't have anything to do with it."*
 
-**The test, applied to all 99 `api/*.ts`:** *does this Api model an institution the code assumes there is only one of,
-when a guild, a city, a company or a group of players would plausibly run their own?* About 85 are mechanism — physics,
-persistence, parsing, perception — with no institution in them, and are out of scope. The rest sort into three:
+**The pattern:** state and behavior held by an **Idea instance** (its logic in `lib/` value classes, its shape declared
+as data), reached through a **handle MQL can find** — a counter, a board, a place, a person, a tool, a path — instead
+of a static call into a singleton. The employment `Business` is the precedent; the floor's body (a document at a path,
+named with `--in`, defaulting to the Compact) is the newest.
 
-## Already plural — the pattern working
+## The test — a natural contender shows one of three tells
 
-| Api | why it passes |
-|---|---|
-| `employment` | the precedent: an organization owns its chart; a `Business` is an `Idea` |
-| `government` | diegetic governments are plural authored rows, jurisdiction declared on the locality |
-| `party` · `group` | one row per party / group |
-| `subject` · `forums` · `chat` | everything hangs off a subject |
-| `press` | publishers are plural; a release lives under its publisher's feed |
-| `vote` | one `Vote` per question — already the substrate a body uses |
-| `contract` | `JobBoard` — many boards in many places |
-| `stream` | per streamer |
+1. **Its statics take a key that picks which one.** The instances already exist, hidden behind an argument.
+2. **There is something in the world you would point at** — a counter, a board, a sky, a venue.
+3. **Two instances could reasonably differ by data, not code** — terms, rules, a latitude.
 
-## Should become bodies — the findings
+**Stays static:** a chokepoint that must be one (money's posting, persistence, security), pure mechanism (fire,
+electricity, containment, perception), a language or framework utility.
 
-1. ⭐⭐ **Offices — `CompactApi`'s office face over `OfficeRegistry`.** The registry holds the Compact's seats only; an
-   in-fiction office is an employment position, a separate mechanism. A body elects officers (the Guild Master), so a
-   seat belongs **under its body's path** (`<body>/offices/<seat>`), citing the body's own law and filled by its
-   `appointedBy`. The Compact's seats become the rows under `/compact`. The *one Compact character per account* rule is
-   a rule the Compact **declares**, not a property of every office. ⚠ The floor build seats a Guild Master now — check
-   where that seat lives; if on the body, this is half-done.
-2. ⭐⭐ **Courts — `CourtApi`, "the realm's court".** One court; the judge is `CompactApi.inJuryPool` (account tenure);
-   every case is about a moderation act. A guild disciplines its own members (the Moderators' Guild's charter ejects a
-   member who refuses assessment) and needs a court to appeal to. A court at a body's path declares **who judges** as
-   data — the courts-slate's *seat · pool · drawn term*, with the pool drawn from the body's roll — and **what it hears**.
-   The courts-slate's **ladder** of higher courts becomes bodies nesting: a guild court's appeal goes up to the
-   Compact's.
-3. ⭐ **The conduct code — `ModerationApi`.** Seats are already plural (a seat's reach is its organization's extents),
-   and moderation by reach ([forums-full-slate](../platform/forums-full-slate.md) § 5) makes every surface owner a
-   moderator. What stays singular is **the code itself** and the realm organization (`moderation.realmOrganization`).
-   A body's rules should be a document at its path — house rules are already that in prose; the Compact's conduct code
-   is the Compact body's.
-4. **How a member weighs — `StandingApi`.** Play · Make · Fund are the Compact's three stocks. A floor body declares
-   *how a member weighs*; a company's board weighs by **shares** (the ship's cap table is the precedent), a guild by
-   one member one vote, a body might keep its own merit stock. Standing stays the realm's measures — the finding is
-   only that the body's **weight source** is an open vocabulary (a roll count, a standing stock, a cap table), not
-   the three chambers.
+## The contenders, strongest first
 
-## Singular on purpose — keep one
+1. ⭐⭐ **Banking** — about 60 statics with three things fused: **the ledger chokepoint** (`postTransaction`,
+   conservation — stays static, one door); **the central bank** (`mint`, `drain`, the reserve window, `moneySupply` —
+   one Idea, and Saxonberg's Central Bank room is its handle); **each bank** (`bankFor`, `branchOf`, `custodianOf`,
+   `defaultCustodianBank`, `openAccount`, `issueCard`, the escrow family) — a **Bank** Idea found through its branch
+   counter, its terms its own data. Tell 1 is in the method names.
+2. ⭐⭐ **The sky** — `CelestialApi` hard-codes `CAMPUS_LATITUDE`: one sky, the campus's. A sky belongs to a world —
+   another world, the lounge that sits outside everything, a ship at sea — found through the zone. Time stays one clock;
+   the sky is what multiplies.
+3. ⭐ **Combat venue rules** — venues state their own PvP rules in content (the owner's PvP stance; Dave's Bar checks
+   weapons, the gym spars). A venue's harm policy as an Idea on the place, read by combat.
+4. ⭐ **Job boards** — `JobBoard` is already a thing in the world ([contract.md](../../subsystems/contract.md)), but
+   `ContractApi` is static. The board owns its pool and its rules: a members-only guild board, a posting fee.
+5. **The holodeck** — the sandbox's policy table is one table ([sandbox.md](../../subsystems/sandbox.md)); each
+   holodeck should carry its own.
+6. **Chat channels and forum boards** — catalogue singletons over documents; a channel or a board as an Idea found
+   through its subject, with the [forums-full-slate](../platform/forums-full-slate.md) build.
+7. **Weather** — climate as an Idea per region; the biome already half is one.
 
-| Api | why one |
-|---|---|
-| `parcel` | **title is the pen.** One register is what makes `AccessApi` answerable; a city or guild can be the office that *records* a transfer in its jurisdiction, but the register stays one |
-| `banking` (the central bank) · credit's reserve window | one currency and its conservation chokepoint; banks are already plural. A body minting its own scrip is a later question |
-| `archive` | one copy of everything; a body's records are documents at its path, and so are in it |
-| `access` · `provenance` · `accountability` · `record` · `renown` | realm-wide records of fact, already read per scope |
-| `wiki` | one encyclopedia; a body's handbook is documents at its path |
+## The institutions — the same pattern, applied to government
 
-## Worth a look, not findings
+1. ⭐⭐ **Offices** — `CompactApi`'s office face over `OfficeRegistry` holds the Compact's seats only; an in-fiction
+   office is an employment position, a separate mechanism. A body elects officers, so a seat belongs **under its
+   body's path**, filled by the body's own rules; the *one Compact character per account* rule becomes something the
+   Compact **declares**. ⚠ The floor build seats a Guild Master now — check where that seat lives.
+2. ⭐⭐ **Courts** — `CourtApi` is "the realm's court": one court, one jury pool (account tenure), moderation cases only.
+   A guild that ejects a member needs a court to appeal to. A court at a body's path declares **who judges** (the
+   courts-slate's seat · pool · drawn term, the pool from the body's roll) and **what it hears**; the courts-slate's
+   ladder of higher courts becomes bodies nesting.
+3. ⭐ **The conduct code** — moderation seats are already plural, and moderation by reach makes every surface owner a
+   moderator; the code itself is one. A body's rules are a document at its path, as house rules already are in prose.
+4. **How a member weighs** — a company's board weighs by shares (the ship cap table is the precedent), a guild one
+   member one vote. The body's **weight source** is an open vocabulary, not the Compact's three chambers.
 
-- **The TPA Authority** (the `tpa` pack) — a second teleport network would be a second Authority; that is the pack's
-  question.
-- **The energy utility** — one utility per city or one realm-wide: check `energy.md` when a second city lights up.
+## Already this pattern
 
-**Suggested order:** offices with or right after the floor (bodies elect into them); courts next (the guild's
-discipline needs an appeal); the conduct code as a document when moderation by reach is built; the weight vocabulary
-when a body first weighs by something other than its roll.
+`employment` (the precedent) · `government` (civics rows) · `party` · `group` · subjects with their forums and chat ·
+`press` (publishers) · `vote` (one per question) · `stream` (per streamer) · the catalogues — materials, species,
+corpos, Disciplines are rows found by key.
+
+## Stays as it is
+
+Title (`parcel` — the pen needs one register) · the ledger chokepoint · persistence and security · the archive · the
+record ledgers (`provenance`, `accountability`, `record`, `renown`) · physics · the language and framework utilities.
+
+**Order:** the government group first, possibly ahead of the normalization pass (the owner: *"we should do it, maybe even
+before the normalization happens"*) — offices with or right after the floor, then courts; banking's three-way split and
+the sky are the biggest non-government payoffs; the rest ride the builds that touch them.
 
 # Part 8 — convergence fault lines logged by builds
 
