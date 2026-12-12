@@ -95,9 +95,9 @@ at **339, three below where the build found it.**
 
 > ⭐⭐ **A ratchet rise wants a CALLER AUDIT, not a doctrine quotation.**
 > Name every caller and ask whether any of them is the surface the gate
-> protects. If none is, the member is not surface and the gate has an
-> escape built for exactly that (`@internal`, counted separately) — so a
-> rise was never needed. ⚠ And when a gate's own prose supplies the
+> protects — and then put it where it belongs (a catalogue singleton for a
+> lookup, a logic singleton for a computation, the value class for
+> construction and guards). ⛔⛔ **`@internal` is not an escape** (the owner, 2026-11-10: *"I'm a little miffed you did this so aggressively when it's explicitly called out as something not to do and we even have linters that look for it"*; audit 2026-12-11). ⚠ And when a gate's own prose supplies the
 > justification, **fix the prose**: five rises landed on one branch
 > before anybody asked the question, and the header was why.
 
@@ -227,10 +227,14 @@ at **339, three below where the build found it.**
   an arbitrary `lib/` class is in neither, and that is the whole injury.
   So: *an author calls it* ⇒ it belongs on an **Api** (or is already
   reachable through one, in which case the static is plumbing); *only
-  `lib/` and `platform/idea/api/` call it* ⇒ it is not author surface,
-  and the honest disposition is a class-level **`@internal`** — counted
-  separately, excluded from the ceiling, invisible *because its author
-  said so*.
+  `lib/` and `platform/idea/api/` call it* ⇒ it is not author surface, and
+  it still does not stay: ⛔⛔ **a lookup moves to its family's catalogue
+  singleton (reached through the Api), a computation about the world to a
+  logic singleton** — never a class-level `@internal` to drop it from the
+  count. *(This bullet used to call `@internal` "the honest disposition…
+  excluded from the ceiling"; the September sweep and later builds tagged
+  235 statics that way. The owner ruled it out 2026-11-10; the audit of
+  2026-12-11 found the gate still recommending it.)*
 
   ⛔⛔ **This bullet used to read "the projection admits it as a
   `value-static`, its own consumer kind. Those were never the

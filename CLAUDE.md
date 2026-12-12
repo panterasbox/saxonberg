@@ -607,9 +607,13 @@ anyone has time to fix it.
 
 ⛔⛔ **A ceiling RISE wants a CALLER AUDIT, not a doctrine quotation.**
 Name every caller of the thing and ask whether any of them is the
-surface the gate protects; if none is, it is not surface and the gate
-has an escape built for that (`@internal`, counted separately) — so no
-rise was needed. ⚠ A legitimacy argument is not a growth argument: *this
+surface the gate protects — and then **put it where it belongs**: a
+lookup on its family's **catalogue singleton** reached through the Api, a
+computation about the world on a **logic singleton**, construction and
+guards on the value class. ⛔⛔ **`@internal` is never the answer to a
+ceiling** — tagging a static to drop it from the count is the escape the
+ratchet exists to stop (235 such statics on 75 classes by 2026-12-11; the
+gate now counts them). ⚠ A legitimacy argument is not a growth argument: *this
 member is the right shape for this class* says it may EXIST, and says
 nothing about whether the population may grow while the sweep runs.
 ⭐ And when a gate's own prose supplies the justification, **fix the
