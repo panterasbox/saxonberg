@@ -180,6 +180,41 @@ law pack's nitrogen-cycle row).
 6. ⭐ **Your own room's squalor is allowed** (the owner: *"yes allow it"*) — soft limits; the consequences answer it: smell,
    pests and disease, which reach neighbors through the air and the water, and in time public-health law.
 
+### 1c. ⭐⭐ Working restrooms and sewers at alpha (2026-12-12) **[DECIDED — the owner]**
+
+**The sewer half-ships** ([watershed.md](../../subsystems/watershed.md) § *A sewer is the same object reversed*): a
+`Conduit` carries water between an **extent** and a **reach**; **disposal is supply reversed** — from the extent, outfalling
+into the river — and the outfall is real: **contamination by kind** downstream (organic decays with distance, nutrient
+accumulates; *an outfall above an intake* is a fact about terrain nobody wrote). Nothing inside an extent is modelled —
+*coverage is legal, connection is physical* — and a tap already knows whether it is on the main
+([water-supply.md](../../subsystems/water-supply.md), `PlumbedMixin`).
+
+1. **A water closet is mostly wiring** — using it puts the waste, as bulk, into the bowl (§ 1b); **flushing** draws from the
+   supply and carries the load down the **extent's sewer** to its outfall, into the shipped contamination model. **No sewer,
+   no water closet** — that place needs a privy or a cesspit (the frontier, § 1).
+2. ⭐ **The lounge: an arcane reclaimer** (the owner: *"reclaimer for the lounge"*) — the lounge is outside every world, so
+   it has no river to drain to. A reclaimer in the cellar **unmakes waste on the cellar's mana**, priced as any working is
+   ([arcane-science.md](../../arcane-science.md) — conservation holds globally; the price to be derived under its rules). The
+   lounge already runs its water and lights on mana; its disposal is the one magical system of the place outside
+   everything.
+3. ⭐ **Saxonberg: the Tidewater** (the owner: *"author a river for saxonberg"*, *"the Tidewater"*) — a broad **tidal**
+   river along the city's west edge, where the Potomac runs past the Mall (the shipped water models tides; the Potomac at
+   DC is tidal). **The city's intake is upstream** (a supply conduit to Saxonberg's extent — the taps, the prison's basin);
+   **the sewer's outfall is downstream** (a disposal conduit). Put the outfall above the intake and the city would sicken
+   itself — Snow's lesson, kept by laying it out right. **The prison is on the city's sewer.** Content only: a watercourse
+   row with a couple of reaches, the intake and the outfall as named conduits, and **an embankment room** on the west
+   edge — a stone quay above the water ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8n).
+4. **Market Street — unmodelled for now** (the owner: *"leave market street unmodeled for now"*): it is in Eternal City, a
+   different world, so it cannot drain to the Tidewater; its toilets drain out of the world until Eternal City has a river
+   of its own.
+
+**The restroom, as a room** (the lounge's, downstairs — [lounge-slate](../world/lounge-slate.md) § *The restroom*):
+- **stalls** — each a small lockable space with a water closet; occupied means you wait; a paused body never holds one;
+- ⭐ **basins — washing your hands is the fecal-oral lesson.** Using the toilet leaves a little on your hands (cleanliness
+  models hand deposits; E. coli rides them); washing it off is the lesson, and it matters most for anyone serving food —
+  Dave's staff washing up is food safety, not flavor;
+- **it soils over time** like any floor and fixture; Steward 6's tidying round covers it (lounge-slate § *Cleanup*).
+
 ## 2. ⭐⭐ Air pollution **[DECIDED]**
 
 Water carries contamination; the air carries nothing yet. This is the
