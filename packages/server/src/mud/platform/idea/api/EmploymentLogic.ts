@@ -57,6 +57,8 @@ import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring } from '@saxonberg
 import { ContractApi } from '../../../api/contract';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
+import { LocomotionApi } from '../../../api/locomotion';
+import { Move } from '../../../lib/locomotion/Move';
 import type { ClockHandle } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import { DefaultCalendar } from '../../../lib/time/DefaultCalendar';
@@ -844,7 +846,7 @@ async function startWorkForHiredNpcImpl(
     }
     const current = actor.getContainer();
     if (current && current.stuffId === where.stuffId) return;
-    actor.teleport(where);
+    actor.teleport(where, { errand: true });
   } catch (err) {
     console.error(
       `EmploymentLogic: could not send a hand to '${target}'`,
@@ -1504,7 +1506,7 @@ async function moveForShift(
     const dest = place;
     const current = actor.getContainer();
     if (current && current.stuffId === dest.stuffId) return targetPath;
-    actor.teleport(dest as Stuff & Container);
+    actor.teleport(dest as Stuff & Container, { errand: true });
     return targetPath;
   } catch (err) {
     console.error(
@@ -1541,7 +1543,7 @@ async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<st
       return null;
     });
     if (!dest || !MixinApi.isContainer(dest) || dest.isThing()) return null;
-    actor.teleport(dest as Stuff & Container);
+    actor.teleport(dest as Stuff & Container, { errand: true });
     return called;
   }
   if (answer.kind === 'home') {
@@ -1551,14 +1553,15 @@ async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<st
       return null;
     });
     if (!home || !MixinApi.isContainer(home) || home.isThing()) return null;
-    actor.teleport(home as Stuff & Container);
+    actor.teleport(home as Stuff & Container, { errand: true });
     return answer.path;
   }
   if (here === null) return '';
   // ⭐ The house's pieces back on the peg first (cast-in-winter D14).
   if (MixinApi.isEmployed(actor)) await actor.leavingShift();
-  // ⭐ Out of the narrative: the departure line, then null.
-  MessageApi.scene(actor).topic('act.move').toPeers(Mml.compose`${Mml.actor(actor)} leaves.`).send();
+  // ⭐ Out of the narrative: the errand's departure line (*Mara leaves.*),
+  // then null — there is no arrival to say.
+  LocomotionApi.announceDeparture(new Move({ mover: actor, from: here, to: null, errand: true }));
   ContainmentApi.move(actor as Stuff & Containable, null);
   return '';
 }

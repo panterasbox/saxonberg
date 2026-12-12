@@ -271,8 +271,6 @@ const JUMP_HINT = "hints.tpa-jump";
 /** What the first ride a body ever takes reads (alpha-places, the transcript). */
 const FIRST_JUMP_LINE =
   "You pull the lever. Something in the cabinet hisses, the glass tube flares white, a chime rings out, and for a heartbeat nothing moves.";
-/** What every ride after the first reads. */
-const CHIME_LINE = "The console chimes.";
 
 /** "11:00" → { hour: 11, minute: 0 }; pass-through for an object pattern. */
 function parseCron(entry: string | CronPattern): CronPattern {
@@ -966,17 +964,16 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         if (!ticket) return nil("you have no ticket for that ride", "no-ticket");
         const one = ticket.getQuantity() > 1 ? await ticket.split(1) : ticket;
         await StuffApi.destruct(one);
-        MessageApi.scene(traveller).topic("act.deed").toSelf(Mml.escape("You hand over your ticket.")).send();
       }
 
-      // ⭐ The jump is the ride's to word (alpha-places D8): the first ride
-      // a body ever takes says what happened, in full; every ride after is
-      // the console's chime. The mark is the traveller's own setting, so a
-      // person and an NPC with settings are marked alike; a body without
-      // settings reads the chime.
+      // ⭐ The jump is the ride's to word (alpha-places D8, W9): the first
+      // ride a body ever takes says what happened, in full — a teaching line,
+      // once; every ride after says nothing, and the new room's look tells
+      // the rider where they are. The mark is the traveller's own setting,
+      // so a person and an NPC with settings are marked alike.
       const env = MixinApi.isEnvironment(traveller) ? traveller : null;
       const firstJump = env !== null && env.getSetting<boolean>(JUMP_HINT) !== true;
-      traveller.teleport(arrivalRoom, { narration: Mml.text(firstJump ? FIRST_JUMP_LINE : CHIME_LINE) });
+      traveller.teleport(arrivalRoom, firstJump ? { cause: { self: Mml.text(FIRST_JUMP_LINE) } } : {});
       if (firstJump) env.setSetting(JUMP_HINT, true, traveller);
       if (quote.by === "ticket" && MixinApi.isHasLine(traveller) && traveller.presentCredential("travel", node)) {
         const recorded = await destNode.registerFor(traveller);

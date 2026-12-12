@@ -15,7 +15,8 @@
  *     hides the occupant — a shut vessel keeps its light, sound and smell
  *     in (`ExitableVessel.getObviousNeighbours`).
  *   - **ExitableVessel**: `go booth` and `go out` are the shipped vessel
- *     ways; this class only words them ({@link exitWords}).
+ *     ways, worded by the row's `doorWords`; this class only chooses the
+ *     arrival's words while an arrival is inside ({@link exitWords}).
  *
  * ## The house rule (the TPA Authority's, on its own premises)
  *
@@ -49,6 +50,9 @@ import { Refusal } from "@saxonberg/server/mud/lib/errors";
 import { Quantity } from "@saxonberg/server/mud/lib/quantity";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { MessageApi } from "@saxonberg/server/mud/api/message";
+import { LocomotionApi } from "@saxonberg/server/mud/api/locomotion";
+import { Move } from "@saxonberg/server/mud/lib/locomotion/Move";
+import type { Container } from "@saxonberg/server/mud/lib/spatial/Container";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 import { WorldClockApi, type ClockHandle } from "@saxonberg/server/mud/api/worldclock";
@@ -67,7 +71,6 @@ const LISTED = "/system/tpa/reasons/booth-listed";
 
 /** The words the booth says — the requirements' surface, verbatim. */
 const ASK_LINE = "The console chimes twice: please step out.";
-const SHOWN_OUT_LINE = "The console chimes twice and the door folds open.";
 const CHIME_LINE = "The console chimes.";
 
 const TpaBoothBase = SingletonMixin(FixtureMixin(SealableMixin(ExitableVessel)));
@@ -78,7 +81,18 @@ export default class TpaBooth extends TpaBoothBase {
     showOutAfterS: { persistent: true, authorable: true },
     listAfter: { persistent: true, authorable: true },
     listTermS: { persistent: true, authorable: true },
+    arrivedWords: { persistent: true, authorable: true },
+    shownOutWords: { persistent: true, authorable: true },
   };
+
+  /**
+   * What the street reads when the one who arrived by the gate steps out
+   * (*The console in the TPA booth chimes, and Sasha steps out.*) — the
+   * way out's words while an arrival is inside; the row's.
+   */
+  public arrivedWords: string | null = null;
+  /** What the street reads when the booth shows a body out — the CAUSE's words; the row's. */
+  public shownOutWords: string | null = null;
 
   /** Game seconds after an arrival before the occupant is asked to step out. */
   public askAfterS = 120;
@@ -228,23 +242,25 @@ export default class TpaBooth extends TpaBoothBase {
   /**
    * ⭐ Show `occupant` out onto the booth's place — a MOVE, not a crossing
    * (D6): a crossing can be refused by the body (asleep, seated); the
-   * guarantee cannot. The occupant reads the door folding open, the street
-   * reads them step out, then the occupant reads the street. A `kept`
-   * show-out after the ask is noted on the Authority's list.
+   * guarantee cannot. The street reads the booth's own words for it (the
+   * cause); the occupant reads the street — nothing tells them they moved
+   * (W9). A `kept` show-out after the ask is noted on the Authority's list.
    */
   public showOut(occupant: Stuff, why: ShowOutReason): void {
     const street = this.getContainer();
     if (street === null || !MixinApi.isContainable(occupant)) return;
     const counted = why === "kept" && occupant === this.arrived && this.asked;
-    if (MixinApi.isSensor(occupant)) {
-      MessageApi.scene(occupant).topic("act.move").toSelf(Mml.text(SHOWN_OUT_LINE)).send();
-    }
+    const move = new Move({
+      mover: occupant,
+      from: this as unknown as Stuff & Container,
+      to: street,
+      way: this.getExit("out") ?? null,
+      ...(this.shownOutWords !== null ? { cause: { in: this.shownOutWords } } : {}),
+    });
+    LocomotionApi.announceDeparture(move);
     ContainmentApi.move(occupant, street);
     if (occupant === this.arrived) this.clearArrival();
-    MessageApi.scene(occupant)
-      .topic("act.move")
-      .toPeers(Mml.compose`The console in the ${Mml.fromMarkup(`<thing>${Mml.escape(this.boothName())}</thing>`)} chimes twice, and ${Mml.actor(occupant)} steps out.`)
-      .send();
+    LocomotionApi.announceArrival(move);
     if (MixinApi.isMobile(occupant)) {
       void occupant.autoLookOnArrival().catch((err: unknown) =>
         console.warn(`TpaBooth: the look after a show-out failed:`, err),
@@ -300,36 +316,13 @@ export default class TpaBooth extends TpaBoothBase {
   /* ── what the street reads ─────────────────────────────────────── */
 
   /**
-   * The booth's noun for the street's sentences — *the TPA booth*: its
-   * short description, never the presentation (*a TPA booth*), which a
-   * sentence that says "the" would double.
-   */
-  private boothName(): string {
-    return this.getShortDescription();
-  }
-
-  /**
-   * ⭐ The street reads *X steps into the TPA booth.* for the way in; for
-   * the way out, while the one stepping out arrived by the gate, *The
-   * console in the TPA booth chimes, and X steps out.* — and the shipped
-   * sentence otherwise. ⚠ Every sentence names the booth by its short
-   * description: the shipped default reads the presentation (*a TPA
-   * booth*) and so says *the a TPA booth*.
+   * ⭐ While the one who arrived by the gate is inside, the way out says the
+   * row's `arrivedWords` (*The console in the TPA booth chimes, and X steps
+   * out.*); otherwise the row's `doorWords`, as any vessel.
    */
   protected override exitWords(): VesselExitWords {
-    const name = this.boothName();
-    return {
-      out: {
-        messageOut: `{{ mover }} leaves the <thing>${name}</thing>.`,
-        messageIn:
-          this.arrivedInside() !== null
-            ? `The console in the <thing>${name}</thing> chimes, and {{ mover }} steps out.`
-            : `{{ mover }} emerges from the <thing>${name}</thing>.`,
-      },
-      in: {
-        messageOut: `{{ mover }} steps into the <thing>${name}</thing>.`,
-        messageIn: `{{ mover }} enters from outside.`,
-      },
-    };
+    const words = super.exitWords();
+    if (this.arrivedInside() === null || this.arrivedWords === null) return words;
+    return { ...words, out: { ...words.out, messageIn: this.arrivedWords } };
   }
 }

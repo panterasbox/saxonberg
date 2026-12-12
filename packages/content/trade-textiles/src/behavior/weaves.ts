@@ -156,7 +156,7 @@ export const brain = class {
     // to walk back to its own floor before it can work.
     const floor = StuffApi.findByTemplatePath(floorPath);
     if (!floor || !MixinApi.isContainer(floor)) return;
-    if (hand.getContainer() !== floor) hand.teleport(floor as Stuff & Container);
+    if (hand.getContainer() !== floor) hand.teleport(floor as Stuff & Container, { errand: true });
 
     const batch = positiveInt(ctx.config.batch, DEFAULT_BATCH);
     const configured = Array.isArray(ctx.config.stages)

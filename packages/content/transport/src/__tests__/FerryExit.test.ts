@@ -43,6 +43,8 @@ function person(id: string, band = 'untrained', job: unknown = null): Stuff {
     getPresentation: () => id,
     competenceBandFor: async () => band,
     getEmployment: () => job,
+    // Nowhere in this stub world: the movement lines (W9) have no room to say them in.
+    getContainer: () => null,
   } as unknown as Stuff;
 }
 

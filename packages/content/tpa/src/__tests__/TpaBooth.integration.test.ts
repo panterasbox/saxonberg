@@ -5,8 +5,8 @@
  *
  * - The console seats IN its booth (a singleton), the booth on its street;
  *   a ride lands inside the booth, and the booth is lit by its tube.
- * - The first ride a body ever takes reads the full line; every ride after
- *   reads the chime — in place of the out-and-in pair, never beside it.
+ * - The first ride a body ever takes reads the full line, once; every ride
+ *   after reads nothing about the jump (W9) — the booth's look says it.
  * - What the street reads: *X steps into the TPA booth.*, then the chime
  *   when they ride; *The console in the TPA booth chimes, and X steps out.*
  *   for an arrival walking out.
@@ -217,7 +217,7 @@ describe("the TPA booth", () => {
     expect(w.booth.getListTermS()).toBe(86_400);
   });
 
-  it("the first ride reads the full line, once; every ride after, the chime — and never the out-and-in pair", async () => {
+  it("the first ride reads the full line, once; every ride after, nothing — and never the out-and-in pair", async () => {
     const w = await stand();
     const sasha = await traveller("Sasha", w.hall);
     await rideTo(sasha, w.depart, "corner");
@@ -228,8 +228,9 @@ describe("the TPA booth", () => {
 
     await rideTo(sasha, w.console, "hall");
     const second = sasha.heard();
-    expect(second).toContain(CHIME);
-    expect(second.join("\n")).not.toMatch(/You pull the lever|dissolves|materialize/);
+    // ⭐ W9: the rider is told nothing about having moved — the look says it.
+    expect(second).not.toContain(CHIME);
+    expect(second.join("\n")).not.toMatch(/You pull the lever|dissolves|materialize|is gone|suddenly here/);
   });
 
   it("what the corner reads: steps in, the chime as they ride; the arrival stepping out", async () => {
@@ -263,7 +264,8 @@ describe("the TPA booth", () => {
     await rideTo(z, w.depart, "corner");
     expect(z.getContainer()).toBe(w.booth);
     expect(y.getContainer()).toBe(w.street);
-    expect(y.heard()).toContain(SHOWN_OUT);
+    // ⭐ W9: the one shown out reads no line about it; the street reads the booth's.
+    expect(y.heard()).not.toContain(SHOWN_OUT);
     expect(walker.heard()).toContain("The console in the TPA booth chimes twice, and Yan steps out.");
     await settle();
     expect(w.booth.listedUntil(y as unknown as Stuff)).toBeNull();
@@ -281,7 +283,7 @@ describe("the TPA booth", () => {
     expect(x.getContainer()).toBe(w.booth);
     WorldClockApi._advanceForTesting(realMs(240));
     expect(x.getContainer()).toBe(w.street);
-    expect(x.heard()).toContain(SHOWN_OUT);
+    expect(x.heard()).not.toContain(SHOWN_OUT);
     await settle();
     // Filed by the Authority's register, from inside a clock callback.
     const filed = await DocumentApi.read("/system/tpa/records/booth-list");

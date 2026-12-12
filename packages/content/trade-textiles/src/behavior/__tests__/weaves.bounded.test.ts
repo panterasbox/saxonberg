@@ -144,7 +144,7 @@ describe('the weaves beat is bounded and literal', () => {
 
   it('works the AUTHORED floor, not wherever the hand woke up', () => {
     expect(SRC).toContain('StuffApi.findByTemplatePath(floorPath)');
-    expect(SRC).toContain('hand.teleport(floor as Stuff & Container)');
+    expect(SRC).toContain('hand.teleport(floor as Stuff & Container, { errand: true })');
   });
 
   it('⚠⚠ does NOT ret — judgement stays the player\'s', () => {

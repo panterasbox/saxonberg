@@ -35,6 +35,17 @@ data:
   # look inside reads at night.
   adornments:
     - { template: /system/tpa/thing/booth-tube, slot: light:tube }
+  # What the street reads (alpha-places, What others see) — the booth's own
+  # words, under any cause's; a booth elsewhere names itself in its row.
+  # Stepping in, stepping out by the door, stepping out after a ride, and
+  # being shown out.
+  doorWords:
+    in:
+      messageOut: "{{ mover }} steps into the <thing>TPA booth</thing>."
+    out:
+      messageIn: "{{ mover }} emerges from the <thing>TPA booth</thing>."
+  arrivedWords: "The console in the <thing>TPA booth</thing> chimes, and {{ mover }} steps out."
+  shownOutWords: "The console in the <thing>TPA booth</thing> chimes twice, and {{ mover }} steps out."
   askAfterS: 120
   showOutAfterS: 360
   listAfter: 3

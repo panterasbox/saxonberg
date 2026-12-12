@@ -26,6 +26,8 @@ import { CommandApi } from '../../../api/command';
 import { RecordApi } from '../../../api/record';
 import { ConnectionApi } from '../../../api/connection';
 import { Mml } from '../../../api/mml';
+import { LocomotionApi } from '../../../api/locomotion';
+import { Move } from '../../../lib/locomotion/Move';
 import { Channel } from '../../../lib/social/Channel';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import ModerationEvent, {
@@ -1268,10 +1270,23 @@ async function putOut(body: Stuff, from: ModerationNode, notice: Mml | null): Pr
     console.warn(`ModerationLogic: nowhere outside ${from.key()} admits ${body.stuffId}; it stays`);
     return null;
   }
-  MessageApi.scene(body).topic('act.move').toPeers(Mml.compose`${Mml.actor(body)} is shown out.`).send();
+  // ⭐ The cause words its own departure (W9); the arrival is the errand's
+  // plain *X arrives.* — the walk out is skipped, not magicked.
+  const move = new Move({
+    mover: body,
+    from: body.getContainer(),
+    to,
+    errand: true,
+    cause: { out: '{{ mover }} is shown out.' },
+  });
+  LocomotionApi.announceDeparture(move);
   ContainmentApi.move(body as Stuff & Containable, to);
-  MessageApi.scene(body).topic('act.move').toPeers(Mml.compose`${Mml.actor(body)} arrives.`).send();
+  LocomotionApi.announceArrival(move);
   if (notice !== null) MessageApi.scene(body).topic('session.notice').toSelf(notice).send();
+  // The new place's look is how a body learns where it is.
+  if (MixinApi.isMobile(body)) {
+    void body.autoLookOnArrival().catch((err: unknown) => console.warn('ModerationLogic: the look after a put-out failed:', err));
+  }
   return to.getPresentation();
 }
 
