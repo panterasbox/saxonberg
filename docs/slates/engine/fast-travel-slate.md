@@ -382,8 +382,8 @@ optional enclosure some places put around one.
    placed as a prop (the coach is the precedent; sandbox's public-booth rule, *"a phone booth, not a claim"*, the same
    word): you `go booth`; inside has air, a seal (its folding door), an authored volume, ribbed glass that hides who is
    inside. **The enclosure is the place's choice; the console in it is the same console.** Market Street's corner
-   and Saxonberg's Square enclose theirs (eternal-city-slate § Rooms, saxonberg-city-slate § 8l); the lounge's lean is to
-   stand free (lounge-slate § *The way out*).
+   and Saxonberg's Square enclose theirs (eternal-city-slate § Rooms, saxonberg-city-slate § 8l); the lounge's one
+   console stands free in its commons and handles arrivals and departures both (location.md § *Where the terminal stands*).
 4. **The TPA's jump always looks the same** — its signature — while every other teleport in the game (spells, items) is
    its author's to describe. Plain, because it is read dozens of times a session (the owner: *"dont get too flowery
    here"*):
