@@ -156,6 +156,10 @@ build added a third meanwhile) beside it —
 *"now there's multiple subscription apis. we only need one for
 everything"*. See [antipatterns.md § An Api per implementer of a
 protocol](./antipatterns.md#an-api-per-implementer-of-a-protocol).
+⭐ **A one-per-X family is not a precedent.** Before a new piece joins one, ask whether the family should be one
+thing. *Evidence:* capital faucet !822 planned `CapitalApi` as "reuse the shape" of `ConsumerApi`/`ProducerApi` —
+three heads over one concept (*"standing is standing"*); review folded all four into `StandingApi`. Missed because
+the question was asked of the new piece, never of the siblings it copied (plan skill C2).
 
 ### P2. Host placement: does every host on it *mean* it?
 The shipped test — *a guard that re-narrows the host set means the host is
@@ -417,6 +421,16 @@ a folder the build moves (grep for the folder's segment names, not the full path
 reader or a catalogue lookup by word, or is rewritten in the wave that moves its folder. *Evidence:* row-folders !802.
 Every move wave broke such tests, about 60 files in all, and they surfaced only in `test:near` and the final suite
 (3 packages red). The census-and-ratchet lint for them is #234.
+
+### P27. For an input from outside (a payment, a platform event, a webhook), where does integration end and our own bookkeeping begin?
+
+Integration — which channel it came on, what the platform's money and fees are, how to word it — belongs to the
+intake that reads the outside service. Bookkeeping — what the thing earns or changes in the world — belongs to the
+subsystem that keeps the record, and it should receive an already-valued, platform-neutral input. A subsystem that
+prices a platform's money or knows a platform's products is integration on the wrong host. *Evidence:* capital faucet
+!822 valued gifts inside the standing code; the owner: *"if it's a lot of wiring for donos and stream events then it's
+not about capital at all, it's about backend integration with payment systems"* — the valuation moved to the stream
+intake, which hands `StandingApi.recordGift` a valued gift.
 
 ## B — build
 

@@ -196,7 +196,13 @@ on the code, the code's shape **is** the product. Answer each:
 - **C2 — Unifying, or adding a head?** Every *replaces X*: is X deleted
   in this build? List every survivor — two doors to one job — with the
   ratchet or build that retires it. A survivor with no retirement is a
-  multiheaded beast.
+  multiheaded beast. ⭐ **And the family a new piece joins:** when the
+  nearest precedent is a one-per-X family (an Api per stock, a catalogue
+  per kind), ask whether the family should be ONE before adding a member
+  — a family of heads is a suspect, not a precedent (capital faucet !822:
+  the plan's ledger said *"reuse the shape"* of `ConsumerApi`/`ProducerApi`
+  for `CapitalApi`; the owner: *"standing is standing"*, and review folded
+  all four into `StandingApi`).
 - **C3 — Generic names.** Any name that only says "a state / record /
   activity of a thing" — what already carries that shape?
 - **C4 — Look-alikes.** What will look like a sibling after this build
