@@ -62,8 +62,9 @@
  *       (≥ 200 lux) at its own size scale FAILS: `look` there shows only
  *       glare. The other direction from (d), and not a matter of taste
  *       (soak lane, 2026-12-10, #248).
- *   (e) ⭐⭐ **no lamp object anywhere** (acceptance 6). A row declaring
- *       `publicLighting` places nothing that emits light, and no class in
+ *   (e) ⭐⭐ **no lamp object anywhere** (acceptance 6). A STREET declaring
+ *       `lighting` (the town's service — a row whose class composes
+ *       `PublicLightingMixin`) places nothing that emits light, and no class in
  *       the kernel or any pack `src/` is named `*Lamppost*` / `*StreetLamp*`
  *       / `*StreetLight*`. The town's lamps are a PROPERTY of the street
  *       and prose beside it; minting one identical fuelled object per
@@ -718,7 +719,7 @@ function lint(): void {
   for (const f of lampClasses) {
     failures.push(
       `${f}: a class that IS a street lamp. ⭐⭐ The town's lamps are a ` +
-        `PROPERTY of the street (\`publicLighting:\`) and prose beside it — ` +
+        `PROPERTY of the street (\`lighting:\`) and prose beside it — ` +
         `nothing is minted (acceptance 6). If a later build wants ONE lamp ` +
         `smashed or climbed, that lamp becomes a prop at THAT spot; not ` +
         `41 of them on the chance.`,
@@ -726,7 +727,11 @@ function lint(): void {
   }
   let publicLit = 0;
   for (const r of rs) {
-    if (r.row.data.publicLighting === undefined) continue;
+    // ⭐ A street's lights are the town's; a room's own lights (W10) sit
+    // beside the lanterns and candles a verb binds, so only a street is held
+    // to "the service IS the light".
+    if (r.row.data.lighting === undefined) continue;
+    if (!composesMixin(r.row.class, "PublicLightingMixin", sources, new Map())) continue;
     publicLit++;
     for (const key of ["props", "adornments"] as const) {
       const placed = r.row.data[key];
@@ -741,7 +746,7 @@ function lint(): void {
           composesMixin(target.class, "LightSourceMixin", sources, new Map())
         ) {
           failures.push(
-            `${r.row.file}: a street declaring \`publicLighting\` also ` +
+            `${r.row.file}: a street declaring \`lighting\` also ` +
               `places '${path}', which emits light. The service IS the ` +
               `light; a lamp object beside it would be counted twice and ` +
               `would keep burning when the town stopped paying.`,

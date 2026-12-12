@@ -21,6 +21,10 @@ data:
     A black room built to be lit only where it matters. The walls are quilted in black baffles from floor to ceiling, and the floor is black rubber that gives a little underfoot; so little sound comes back from any of it that you can hear your own pulse. Under a grid of studio lamps stands a pale desk with two chairs behind it and one beside, and on the wall behind them the studio's mark is set in brass — a hexagon, a box seen from its corner. A wide screen hangs to one side, wired for the program. Over the door a red glass sign is lettered ON AIR. A second door at the back is plated in brass.
 
     The studios are Pantera's Box Studios' own.
+  lighting:
+    flux: 4500
+    drawW: 180
+    detail: lights
   details:
     mark:
       keywords: [mark, hexagon, hex, brass, box, logo]
@@ -35,9 +39,9 @@ data:
       description: |
         Black cloth quilted over thick felt, stitched in diamonds from floor to ceiling. Your own voice sounds small in here, and close.
     lights:
-      keywords: [lights, rig, grid]
+      keywords: [lights, rig, grid, lamp, lamps, "studio lamp", "studio lamps", light, fresnel]
       description: |
-        A grid of black pipe hangs under the ceiling, studio lamps clamped along it and aimed at the desk and nowhere else.
+        A grid of black pipe hangs under the ceiling, three black studio lamps clamped along it and aimed at the desk and nowhere else — each with a ribbed glass lens in its face and four black barn doors folded around it to keep its light on the desk and off everything else.
   exits:
     west:
       destination: /world/saxonberg/place/b-street
@@ -48,4 +52,3 @@ data:
   props:
     - /world/saxonberg/thing/broadcast-desk
     - /world/saxonberg/thing/on-air-sign
-    - { template: /world/saxonberg/thing/electric-light/studio-lamp, count: 3 }

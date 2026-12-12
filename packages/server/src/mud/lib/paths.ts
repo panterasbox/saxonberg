@@ -71,6 +71,9 @@ export const TemplatePaths = {
   spellCatalogue: "/platform/idea/catalogue/SpellCatalogue",
   recipeCatalogue: "/platform/idea/catalogue/RecipeCatalogue",
   helpCatalogue: "/platform/idea/catalogue/HelpCatalogue",
+  // The reading + meter-keeper roster (instrumentation.md) — a lit place
+  // asks it for the power meter keeper (light.md § a place's own lights).
+  readingCatalogue: "/platform/idea/catalogue/ReadingCatalogue",
   pressBoard: "/platform/idea/PressBoard",
 
   /**

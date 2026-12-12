@@ -22,6 +22,9 @@ data:
     The docket and the decisions are the court's, read with `court`.
 
     The room is held for the courts by the Prime Minister's office.
+  lighting:
+    flux: 3200
+    drawW: 120
   details:
     bench:
       keywords: [bench, chairs, walnut]
@@ -43,8 +46,10 @@ data:
       keywords: [curtains, curtain, windows, velvet]
       description: |
         Heavy velvet the color of dried blood, falling in straight folds from brass rods. They have never been drawn against anyone.
+    lights:
+      keywords: [chandelier, chandeliers, light, lights, lamp]
+      description: |
+        Two tiered chandeliers of bronze and frosted glass, each hung from the center of a coffer — stepped rings of glass panes, every one etched with a sunburst, narrowing toward the ceiling.
   exits:
     northeast:
       destination: /world/saxonberg/place/court-street
-  props:
-    - { template: /world/saxonberg/thing/electric-light/chandelier, count: 2 }

@@ -45,6 +45,9 @@ data:
       keywords: [door, vault, steel, round]
       description: |
         A round steel door taller than a man, set flush in the back wall, its face polished to a soft shine and engraved edge to edge with a sunrise. Great bolts sit in their sockets around its rim. The machines are between you and it; the money comes and goes through them and no other way.
+    lights:
+      keywords: [light, sunburst, fitting, lamp, lights]
+      description: |
+        A fitting of frosted glass rays set in a gilded ring at the top of the wall, shaped like the sun coming up — one more smiling face, if you look at it long enough.
   props:
     - /world/eternal-city/market-street/thing/bank-counter
-    - /world/eternal-city/market-street/thing/electric-light/goodkins-light

@@ -3,7 +3,7 @@
  * figure only while it runs, and never past its premises' posture.**
  *
  * The claims, per composer:
- *  - a light posts its rated draw while switched on, nothing while off;
+ *  - a switched appliance posts its rated draw while on, nothing while off;
  *  - the intake pump states no draw and draws its posture's ceiling (D6);
  *  - a charger draws while a battery on it is not full, never when carried;
  *  - a cold store draws its rated figure times its compressor's duty (D5);
@@ -11,7 +11,7 @@
  *    posted draw (what is asked of the feeder) does not fall with supply.
  *
  * The meter is forced through the GridPowered private seam (the
- * ElectricLight test precedent).
+ * test precedent the retired ElectricLight test set).
  */
 
 import '@saxonberg/server/test-bootstrap';
@@ -22,7 +22,7 @@ import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import ElectricLight from '../thing/ElectricLight';
+import SwitchedAppliance from './switched-appliance';
 import ElectricPump from '../thing/ElectricPump';
 import Charger from '../thing/Charger';
 import ColdStore from '../thing/ColdStore';
@@ -39,7 +39,10 @@ function meter(thing: object, band: string, live: boolean): void {
   p._resolved = true;
   p._powerBand = band;
   p._powerNodeRef = 'main:avenue';
-  p._gridCatalogue = { energizedAtSync: () => live };
+  p._gridCatalogue = {
+    energizedAtSync: () => live,
+    lineLiveSync: (power: { band: string }) => power.band !== 'off-grid' && live,
+  };
 }
 
 beforeEach(() => {
@@ -60,8 +63,8 @@ afterEach(() => {
 });
 
 describe('drawNowW — per composer', () => {
-  it('⭐ a light posts its rated draw while on, nothing while off', () => {
-    const l = makeStuff(() => new ElectricLight());
+  it('⭐ a switched appliance posts its rated draw while on, nothing while off', () => {
+    const l = makeStuff(() => new SwitchedAppliance());
     meter(l, 'commercial', true);
     l.setDrawW(60);
     expect(l.postedDrawW()).toBe(0); // a switch starts off
@@ -72,7 +75,7 @@ describe('drawNowW — per composer', () => {
   });
 
   it('⭐ unpowered, it draws nothing — but still asks its rated draw of the feeder', () => {
-    const l = makeStuff(() => new ElectricLight());
+    const l = makeStuff(() => new SwitchedAppliance());
     meter(l, 'commercial', false);
     l.setDrawW(60);
     l.setOn(true);
@@ -94,7 +97,7 @@ describe('drawNowW — per composer', () => {
   });
 
   it('a draw never passes the posture ceiling', () => {
-    const l = makeStuff(() => new ElectricLight());
+    const l = makeStuff(() => new SwitchedAppliance());
     meter(l, 'domestic', true);
     l.setDrawW(5_000);
     l.setOn(true);
@@ -151,7 +154,7 @@ describe('drawNowW — per composer', () => {
   });
 
   it('⚠ a negative draw is refused loudly', () => {
-    const l = makeStuff(() => new ElectricLight());
+    const l = makeStuff(() => new SwitchedAppliance());
     expect(() => l.setDrawW(-1)).toThrow(/0 or more/);
   });
 });

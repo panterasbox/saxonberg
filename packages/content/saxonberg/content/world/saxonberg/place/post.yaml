@@ -20,6 +20,9 @@ data:
     The front page is the press room's, read with `press`. A door at the back, plated in brass, leads to the Post's back room.
 
     These rooms are the Post's own, by its title.
+  lighting:
+    flux: 1600
+    drawW: 120
   details:
     case:
       keywords: [case, glass, "front page", page, front-page]
@@ -37,6 +40,10 @@ data:
       keywords: [windows, window, lettering, bronze]
       description: |
         Tall windows on the Square, each with a bronze transom worked into a fan. Across them THE SAXONBERG POST reads backwards from in here, so that every visitor arriving on the Square reads it the right way round.
+    lights:
+      keywords: [lamp, lamps, pendant, pendants, light, lights, globe]
+      description: |
+        Two opal glass globes banded in nickel, each hung on a bronze rod from a stepped ceiling rose — three tiers, like a wedding cake turned upside down.
   exits:
     southwest:
       destination: /world/saxonberg/place/square
@@ -46,4 +53,3 @@ data:
       kind: /world/saxonberg/idea/way-back
   props:
     - /world/saxonberg/thing/tips-box
-    - { template: /world/saxonberg/thing/electric-light/pendant, count: 2 }

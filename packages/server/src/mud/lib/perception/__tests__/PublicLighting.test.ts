@@ -45,9 +45,9 @@ function atGameSecond(t: number): void {
 }
 
 type Street = Location & {
-  publicLighting: unknown;
-  isPubliclyLitNow(): boolean;
-  publicLightingFlux(): number;
+  setLighting(spec: unknown): void;
+  isLitNow(): boolean;
+  lightingFlux(): number;
   getDetail(id: string): string | null;
 };
 
@@ -62,12 +62,12 @@ function makeStreet(seniority = 1): Street {
     STREET,
   ) as unknown as Street;
   zone.addLocation(s as unknown as Location, 0, 0, 0);
-  s.publicLighting = {
+  s.setLighting({
     flux: 400,
     colorTemperature: 2200,
     detail: 'lamps',
     seniority,
-  };
+  });
   // The covering locality is resolved once at onCreate in
   // production; the test wires it directly.
   (s as unknown as { _lightingLocalityPath: string })._lightingLocalityPath =
@@ -97,15 +97,15 @@ describe('lit iff night AND funded', () => {
   it('⭐ by day it is out, funded or not', () => {
     fund();
     atGameSecond(DAY / 2); // noon
-    expect(street.isPubliclyLitNow()).toBe(false);
-    expect(street.publicLightingFlux()).toBe(0);
+    expect(street.isLitNow()).toBe(false);
+    expect(street.lightingFlux()).toBe(0);
   });
 
   it('⭐ at night, funded, it burns — and the LIGHT WALK reads it', () => {
     fund();
     atGameSecond(0); // midnight
-    expect(street.isPubliclyLitNow()).toBe(true);
-    expect(street.publicLightingFlux()).toBe(400);
+    expect(street.isLitNow()).toBe(true);
+    expect(street.lightingFlux()).toBe(400);
     // ⭐ 400 lm over a 9 m² cell ≈ 44 lux, which is `lit` — enough to
     // walk and work by, and nothing like daylight. That is the right
     // band for a street lamp, and it is what makes the difference
@@ -119,8 +119,8 @@ describe('lit iff night AND funded', () => {
 
   it('⚠ at night, UNFUNDED, it is dark — that is the failure mode and it is the point', () => {
     atGameSecond(0);
-    expect(street.isPubliclyLitNow()).toBe(false);
-    expect(street.publicLightingFlux()).toBe(0);
+    expect(street.isLitNow()).toBe(false);
+    expect(street.lightingFlux()).toBe(0);
   });
 });
 
@@ -145,22 +145,29 @@ describe('the lamps are PROSE, and say which of three things is true', () => {
     expect(street.getDetail('lamps')).toMatch(/out; it is daylight/);
   });
 
-  it('a road the town never lit is not a lighting host AT ALL', () => {
-    // ⚠⚠ **This assertion flipped, and the flip is the point** (review,
-    // 2026-09-24). It used to read `isPublicLighting(dark) === true //
-    // inert` on a bare `Location` — i.e. it asserted that every
-    // cell in the game is a public-lighting host that happens to be
-    // switched off. That was the test agreeing with a mis-hosted mixin
-    // rather than checking it: a cellar, a smithy, a mine heading and a
-    // ploughed field were all lighting hosts.
-    //
-    // ⭐ The service lives on `Street` now, so a road the town never lit
-    // does not carry the concept, and the absence is structural rather
-    // than a null. `delight-road/crossroads` — the drive's unlit road —
-    // is exactly this row.
+  it('a road the town never lit is not the town\'s, and has no lights at all', () => {
+    // ⚠⚠ **This assertion flipped twice, and both flips are the point.**
+    // In 2026-09 every cell was a PUBLIC-lighting host switched off, which
+    // was the test agreeing with a mis-hosted mixin; the town's service
+    // moved to `Street`. In alpha-places W10 a place's OWN lights came back
+    // onto `Location` — so a road CAN state lights, and the town's service
+    // is still only a street's. A road that states none has no lamps
+    // detail: the absence is a null spec, honestly "no fixed lights".
+    // `delight-road/crossroads` — the drive's unlit road — is this row.
     const road = makeStuff(() => new Location());
     expect(MixinApi.isPublicLighting(road as never)).toBe(false);
+    expect(MixinApi.isLighting(road as never)).toBe(true);
     expect((road as unknown as Street).getDetail('lamps')).toBeNull();
+    expect((road as unknown as Street).lightingFlux()).toBe(0);
+  });
+
+  it('⚠ a street that states no seniority is refused at stand-up — the order is written in ADVANCE', async () => {
+    const unordered = makeStuffAtPath(
+      () => new StreetClass(),
+      '/world/_civic/unordered',
+    ) as unknown as Street & { resolveLightingSupply(): Promise<void> };
+    unordered.setLighting({ flux: 400, detail: 'lamps' });
+    await expect(unordered.resolveLightingSupply()).rejects.toThrow(/seniority/);
   });
 });
 
@@ -173,7 +180,7 @@ describe('⭐⭐ the extent decides, in an order written in ADVANCE', () => {
       () => new StreetClass(),
       '/world/_civic/street-2',
     ) as unknown as Street;
-    second.publicLighting = { flux: 400, detail: 'lamps', seniority: 9 };
+    second.setLighting({ flux: 400, detail: 'lamps', seniority: 9 });
     (
       second as unknown as { _lightingLocalityPath: string }
     )._lightingLocalityPath = CITY;
@@ -182,13 +189,13 @@ describe('⭐⭐ the extent decides, in an order written in ADVANCE', () => {
     (city as unknown as { _lightingLitStreets: string[] })
       ._lightingLitStreets = [STREET];
     atGameSecond(0);
-    expect(street.isPubliclyLitNow()).toBe(true);
-    expect(second.isPubliclyLitNow()).toBe(false);
+    expect(street.isLitNow()).toBe(true);
+    expect(second.isLitNow()).toBe(false);
   });
 
   it('an extent that funds nothing lights nothing — no lamps, no bill', () => {
     expect(city.getPublicLightingFunding()).toBeNull();
     atGameSecond(0);
-    expect(street.isPubliclyLitNow()).toBe(false);
+    expect(street.isLitNow()).toBe(false);
   });
 });

@@ -18,6 +18,10 @@ data:
     A round hall of gray granite under a shallow dome, the sound of every footstep coming back from the curve a half-beat late. At the center, under a canopy of bronze and glass, lies the Constitution, its pages open flat. Around the wall stand tall bronze cases, each holding one of the realm's instruments — acts, charters, the conduct code — and between two of them a black board is lettered THE NIGHTLY COPY. Facing the doors, set deep into the granite, is a round steel vault door with two keyholes.
 
     The nightly copy is read with `archive log`. This hall is the Archive's, and the Archivist's seat holds its pen.
+  lighting:
+    flux: 4800
+    drawW: 240
+    detail: lights
   details:
     constitution:
       keywords: [constitution, canopy, pages, glass]
@@ -39,8 +43,10 @@ data:
       keywords: [dome, ceiling, oculus]
       description: |
         A shallow dome of plain granite ribs, with no paint and no gilt: the one room in the city built to outlast the city, and it does not decorate for the occasion.
+    lights:
+      keywords: [torchiere, torchieres, lamp, lamps, light, lights, standard]
+      description: |
+        Four tall bronze standards, fluted like columns, each ending in a shallow bowl of alabaster that throws its light up against the ceiling and lets none of it fall in anybody's eyes.
   exits:
     northwest:
       destination: /world/saxonberg/place/court-street
-  props:
-    - { template: /world/saxonberg/thing/electric-light/torchiere, count: 4 }

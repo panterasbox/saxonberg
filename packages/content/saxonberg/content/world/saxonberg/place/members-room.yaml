@@ -13,6 +13,10 @@ data:
     A small quiet room at the back of the hall, with a deep window onto a yard of gray brick and a fern in a stone pot. Two worn leather armchairs face each other across a low table, a reading lamp stands between them, and a shelf holds a few books somebody brought from home. The street does not reach in here at all. It is the guild's privilege, and it is mostly silence.
 
     The door back to the hall is plated in brass. The room is the guild's.
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lights
   details:
     armchairs:
       keywords: [armchairs, armchair, chairs, chair, leather]
@@ -26,10 +30,12 @@ data:
       keywords: [fern, pot, window, yard]
       description: |
         A fern in a stone pot on the deep sill, green and unbothered, with a yard of gray brick and a strip of sky behind it.
+    lights:
+      keywords: [lamp, light, "reading lamp", shade, lights]
+      description: |
+        A brass standard lamp between the armchairs, with a pleated silk shade the color of weak tea and a pull chain ending in a little brass acorn.
   exits:
     south:
       destination: /world/saxonberg/place/guild-hall
       door: /world/saxonberg/thing/door/members-door
       kind: /world/saxonberg/idea/way-front
-  props:
-    - /world/saxonberg/thing/electric-light/reading-lamp

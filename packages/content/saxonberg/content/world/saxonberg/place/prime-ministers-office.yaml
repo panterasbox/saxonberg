@@ -20,6 +20,9 @@ data:
     There is no emblem anywhere. The seal is the Compact's to choose.
 
     The board of offices is read with `office list`. This is the office of the Prime Minister, ex officio.
+  lighting:
+    flux: 2400
+    drawW: 120
   details:
     screen:
       keywords: [screen, wall, "flat wall", board, offices]
@@ -41,8 +44,10 @@ data:
       keywords: [staircase, stairs, stair, rope, "private rooms", quarters]
       description: |
         Across the hall a staircase of white marble curves up to the private rooms. A red velvet rope hangs across its foot between two brass posts, and a small card is clipped to it: NOT OCCUPIED.
+    lights:
+      keywords: [torchiere, torchieres, lamp, lamps, light, lights, standard]
+      description: |
+        A pair of tall bronze standards, fluted like columns, each ending in a shallow bowl of alabaster that throws its light up against the ceiling and lets none of it fall in anybody's eyes.
   exits:
     south:
       destination: /world/saxonberg/place/residence-gate
-  props:
-    - { template: /world/saxonberg/thing/electric-light/torchiere, count: 2 }

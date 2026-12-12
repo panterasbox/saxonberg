@@ -18,6 +18,10 @@ data:
       destination: /world/eternal-city/market-street/place/far-end
     east:
       destination: /world/eternal-city/market-street/place/restaurant-supply
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lights
   details:
     dock:
       keywords: [dock, "loading dock", platform, oak]
@@ -35,5 +39,7 @@ data:
       keywords: [ruts, rut, wheels, tracks, cobbles]
       description: |
         Two grooves worn into the cobbles a wagon's width apart, running from the arch to the dock. They are old and smooth and deep. There is no fresh mud in them, no straw, no hoofprint. Whatever wears them comes and goes unseen.
-  props:
-    - /world/eternal-city/market-street/thing/electric-light/dock-lamp
+    lights:
+      keywords: [lamp, light, cage, bracket, lights]
+      description: |
+        A bulb in a wire cage on an iron bracket above the dock doors, its green enamel reflector tipped down over the boards.

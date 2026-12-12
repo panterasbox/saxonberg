@@ -18,7 +18,7 @@ data:
   # Paved in dressed granite unless a street says otherwise (Court Street
   # and B Street are brick, the Mall is lawn).
   floor: { material: /stuff/idea/material/rock/granite, worked: true }
-  publicLighting:
+  lighting:
     flux: 500
     colorTemperature: 3000
     # Each street's own `lamps` detail is the standards it describes.

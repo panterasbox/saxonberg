@@ -17,7 +17,7 @@ data:
   # JUNIOR way, the FIRST to stand cold when the store runs short: a lamp at
   # the fall matters less than a lamp at the gate, and the order is recorded
   # in advance so nobody is judged at the moment of refusal.
-  publicLighting:
+  lighting:
     flux: 300
     colorTemperature: 2200
     detail: lamps

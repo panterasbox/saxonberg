@@ -22,6 +22,10 @@ data:
     A long plain room of pale oak, like a meeting house waiting for its congregation. Oak tables run down the middle with benches drawn up to them, and the light falls evenly on all of it. One whole wall is a board, ruled into tall columns; beside it a smaller board is lettered THE ROLL. On a shelf at the end a single book stands bound in green cloth, and a card is propped against the nearest table. A door at the back is plated in brass.
 
     The roll is the guild's — `house roster at the-moderators-guild`. This hall is the guild's, granted by the city at no rent.
+  lighting:
+    flux: 2400
+    drawW: 180
+    detail: lights
   details:
     board:
       keywords: [board, columns, constabulary, show, wall]
@@ -43,6 +47,10 @@ data:
       keywords: [tables, table, benches, bench, oak]
       description: |
         Pale oak tables and benches, scrubbed and unmarked, set out for more people than have yet come.
+    lights:
+      keywords: [lantern, lanterns, lamp, lamps, light, lights]
+      description: |
+        Three plain square lanterns of oak and frosted glass hung on chains over the tables — a meeting house's light, without a scrap of gilt on it.
   exits:
     south:
       destination: /world/saxonberg/place/b-street
@@ -50,5 +58,3 @@ data:
       destination: /world/saxonberg/place/members-room
       door: /world/saxonberg/thing/door/members-door
       kind: /world/saxonberg/idea/way-back
-  props:
-    - { template: /world/saxonberg/thing/electric-light/lantern, count: 3 }

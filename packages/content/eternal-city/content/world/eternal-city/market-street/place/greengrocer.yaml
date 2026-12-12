@@ -28,6 +28,9 @@ data:
       keywords: [floor, tiles, tile]
       description: |
         Small hexagonal tiles, white with a border of green, clean enough to eat from and slightly damp, as though freshly mopped by nobody.
+    lights:
+      keywords: [lamps, lamp, light, lights, bulbs]
+      description: |
+        A small bulb sits at the back of every cubby, all on one circuit, so that the wall of doors can only ever be all lit or all dark.
   props:
     - /world/eternal-city/market-street/thing/greengrocer-counter
-    - /world/eternal-city/market-street/thing/electric-light/greengrocer-light

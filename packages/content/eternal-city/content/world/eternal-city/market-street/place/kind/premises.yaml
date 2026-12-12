@@ -1,9 +1,16 @@
 # A Market Street premises — the kind the five shop rooms extend: the
 # street's gray stone in the walls and slate over them, a room the street
-# opens into. Each room is lit by its own electric light (a prop, on the
-# Market Street feeder), never by prose.
+# opens into. Each room is lit by its own electric lights — a property of
+# the room (light.md § a place's own lights), drawing on its premises'
+# meter from the Market Street feeder: one fitting's worth here, 60 W, and
+# each room's `lights` detail says what the fitting is.
 #
 # ABSTRACT: a kind, never a place.
 abstract: true
 extends: /stuff/place/granite-and-slate
 class: /platform/place/Hall
+data:
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lights

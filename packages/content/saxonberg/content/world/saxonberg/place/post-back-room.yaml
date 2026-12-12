@@ -33,10 +33,12 @@ data:
       keywords: [table, chairs, chair, oak]
       description: |
         A heavy oak table scarred with rings, pen gouges and one long burn, and around it five chairs from five different sets. Nobody here has ever been issued furniture.
+    lights:
+      keywords: [lamp, light, "work lamp", bulb, shade, lights]
+      description: |
+        A bare bulb under a green enamel shade, hung on a flex over the table and tied up short with a knot of string.
   exits:
     west:
       destination: /world/saxonberg/place/post
       door: /world/saxonberg/thing/door/post-back-door
       kind: /world/saxonberg/idea/way-front
-  props:
-    - /world/saxonberg/thing/electric-light/work-lamp

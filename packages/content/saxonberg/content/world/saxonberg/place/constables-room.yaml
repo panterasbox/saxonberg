@@ -18,6 +18,10 @@ data:
     A narrow back room in the same red brick, warmer than the front and a good deal untidier. A row of tall green lockers runs down one wall, most of them standing open on nothing. A board lettered THE QUEUE · THE WATCH hangs over a deal table, a dented tea urn sits on a shelf by the window, and a black umbrella that nobody has claimed in a long time leans in the corner. On the wall by the door the charter's first article is framed, and under it a card in big printed capitals.
 
     The queue is read with `mod queue`. This room is the Constabulary's.
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lights
   details:
     board:
       keywords: [board, queue, watch, "the queue", "the watch"]
@@ -43,10 +47,12 @@ data:
       keywords: [urn, "tea urn", tea, shelf]
       description: |
         A dented tea urn on the shelf under the window, its tap wrapped in a rag. A tin of tea and a tin of sugar stand beside it.
+    lights:
+      keywords: [lamp, light, "work lamp", bulb, shade, lights]
+      description: |
+        A bare bulb under a green enamel shade, hung on a flex over the table and tied up short with a knot of string.
   exits:
     north:
       destination: /world/saxonberg/place/watch-house
       door: /world/saxonberg/thing/door/constables-door
       kind: /world/saxonberg/idea/way-front
-  props:
-    - /world/saxonberg/thing/electric-light/work-lamp

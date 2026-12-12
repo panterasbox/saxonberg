@@ -25,6 +25,7 @@ import Place from '../stuff/Place';
 import { CartesianCoordinatesMixin } from './CartesianCoordinates';
 import { ExitableMixin } from '../boundary/Exitable';
 import { StagedMixin } from '../stuff/Staged';
+import { LightingMixin } from '../perception/Lighting';
 import { NavigationApi } from '../../api/navigation';
 import { ZoneApi } from '../../api/zone';
 import { MixinApi } from '../../api/mixin';
@@ -53,20 +54,17 @@ import type { FieldMeta } from '../mixin';
 // otherwise silently produce two of them. It is wrong wherever a row
 // describes a KIND of place minted many times — nine reaches of one
 // lane, a landing per floor — which had nowhere to live before.
-// ⚠⚠ `PublicLightingMixin` is NOT here, and was for one build. It went
-// on this base on the reasoning that "any cartesian cell may be lit by a
-// funded public service" — which gave a cellar, a smithy, a mine heading
-// and a ploughed field a lighting field and a `onCreate` hook to
-// answer for. FIVE rows in the realm declare the service. It lives on
-// `platform/place/Street` now, which is what a town lights.
-const LocationBase =
-  StagedMixin(
-    
-      
-        ExitableMixin(CartesianCoordinatesMixin(Place))
-      
-    
-  );
+// ⭐ `LightingMixin` IS here (alpha-places W10): a place's fixed lights are
+// a property of the place — the street's lamps, a shop's ceiling lights,
+// the caged bulb over the alley's grille — and every place a light is
+// fitted to composes `Location`. An absent spec (the ordinary case) is no
+// fixed lights, the honest answer for a cave or a field, and resolves
+// nothing. ⚠ It was here once as PUBLIC lighting and narrowed to `Street`
+// (five rows declared the town's service); what came back is a place's OWN
+// light. Who runs it is the subclass's: `Street` adds the town's service.
+const LocationBase = LightingMixin(
+  StagedMixin(ExitableMixin(CartesianCoordinatesMixin(Place))),
+);
 
 export default class Location extends LocationBase {
 // ⭐ `coords` gained `authorable` in the base-class narrowing

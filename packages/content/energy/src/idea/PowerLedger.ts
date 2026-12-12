@@ -84,6 +84,9 @@ import { SecurityPolicies } from '@saxonberg/server/mud/lib/security/SecurityPol
 import { Zone } from '@saxonberg/server/mud/lib/zone/Zone';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
+import { AppApi } from '@saxonberg/server/mud/api/app';
+import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
+import type { PowerBand } from '@saxonberg/server/mud/lib/parcel/PowerBand';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import { Refusal, type VetoResult } from '@saxonberg/server/mud/lib/errors';
@@ -202,6 +205,21 @@ const TOPIC = 'sense.surroundings';
 /** ⭐ The line a street's lighting posts as (S14) — what its shed gate reads. */
 export const STREET_LINE = 'street-lighting';
 
+/**
+ * ⭐ The line a place's own fixed lights post as (alpha-places W10): a
+ * property of the place, not an appliance — every lit place of a premises
+ * is one line on its meter, *the lights*, shed and ordered together.
+ */
+export const LIGHTS_LINE = 'lights';
+
+/** What the lights line is called, and the words an order names it by. */
+const LIGHTS_NAME: LineName = {
+  one: 'the lights',
+  many: 'the lights',
+  words: ['lights', 'light', 'lamps', 'lamp'],
+  plural: true,
+};
+
 /** Seconds in a game day — the day index the settle keys on. */
 const DAY_S = 86_400;
 
@@ -248,6 +266,8 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   /** Runtime: the write in flight per document, and the latest state waiting behind it. */
   private inFlight = new Map<string, Promise<void>>();
   private waiting = new Map<string, Record<string, unknown>>();
+  /** Runtime: the places whose lights have been booked — the first ask posts them (W10). */
+  private lightsBooked = new Set<string>();
   /** Runtime: the grid, handed in as it finds this ledger. */
   private grid: GridCatalogue | null = null;
   /** Runtime: the game day every day before which is settled (D11); `-1` before the roll is read. */
@@ -461,6 +481,25 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       }
     }
 
+    // ⭐ The place's own fixed lights (W10) — one line, *the lights*, while
+    // its spec states a draw: wanted whenever the place stands, capped by
+    // the premises' posture as any appliance is. A street's lamps are the
+    // town's, posted at dusk on the town's book, never here.
+    if (MixinApi.isLighting(place) && !MixinApi.isPublicLighting(place)) {
+      const ratedW = place.getLighting()?.drawW ?? 0;
+      if (ratedW > 0) {
+        const postureW = PowerLedger.bandCeilingW(power.band);
+        ceilingW = Math.max(ceilingW, postureW);
+        names[LIGHTS_LINE] = LIGHTS_NAME;
+        byLine.set(LIGHTS_LINE, {
+          line: LIGHTS_LINE,
+          label: LIGHTS_NAME.one,
+          count: 1,
+          drawW: Math.min(ratedW, postureW),
+        });
+      }
+    }
+
     let book = this.books.get(extent);
     if (book === undefined) {
       if (byLine.size === 0) return null; // nothing drew here, and nothing had
@@ -474,6 +513,43 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     book.post(placePath, [...byLine.values()], nowS);
     this.fileBook(book);
     return book.feeder();
+  }
+
+  /**
+   * ⭐ Is a live supply reaching the fixed lights of the place at
+   * `placePath`, and are they not shed (the `MeterKeeper` seam, W10)? Sync —
+   * the light walk asks. The first ask for a place stands the grid up and
+   * books the place's draws, as an appliance's first read does (D9's "its
+   * place standing up"); every ask reads the citation fresh, so a premises
+   * whose registry had not warmed reads dark once and live after.
+   */
+  public override lightsLiveAt(placePath: string): boolean {
+    const power = ParcelApi.powerOf(placePath);
+    // No premises meters this ground (or the registry has not warmed yet):
+    // nothing to book and nothing supplying it. Not latched — the next ask,
+    // once the citation resolves, books it (GridPowered's rule).
+    if (power.premises === null) return false;
+    if (!this.lightsBooked.has(placePath)) {
+      this.lightsBooked.add(placePath);
+      void this.bookLights(placePath).catch((err: unknown) =>
+        CommandApi.reportFailure(err, null, POWER_LEDGER_PATH),
+      );
+    }
+    const grid = this.grid ?? PowerLedger.standingGrid();
+    if (grid === null) return false;
+    return grid.lineLiveSync(power, LIGHTS_LINE);
+  }
+
+  /** The grid if it already stands — a sync read never stands it up. */
+  private static standingGrid(): GridCatalogue | null {
+    const grid = StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH);
+    return grid instanceof GridCatalogue ? grid : null;
+  }
+
+  /** Stand the grid up and have it book the place's draws. */
+  private async bookLights(placePath: string): Promise<void> {
+    await this.standGrid();
+    this.grid?.postPlace(placePath);
   }
 
   /** The places with posted draws, across every book — what the hour re-reads. */
@@ -620,11 +696,11 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     if (change.wentDark) lines.push('The lights go out.');
     if (change.cameBack) lines.push('The lights come back on.');
     for (const line of change.shed) {
-      lines.push(`${GrammarApi.cap(book.labelOf(line))} ${book.countOf(line) > 1 ? 'go out' : 'goes out'}.`);
+      lines.push(`${GrammarApi.cap(book.labelOf(line))} ${book.isPluralLine(line) ? 'go out' : 'goes out'}.`);
     }
     for (const line of change.restored) {
       lines.push(
-        `${GrammarApi.cap(book.labelOf(line))} ${book.countOf(line) > 1 ? 'come back on' : 'comes back on'}.`,
+        `${GrammarApi.cap(book.labelOf(line))} ${book.isPluralLine(line) ? 'come back on' : 'comes back on'}.`,
       );
     }
     if (lines.length === 0) return;
@@ -888,7 +964,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
         label,
         position: placed,
         ordinal: placed === null ? '' : PowerLedger.ordinalOf(placed),
-        plural: book.countOf(line) > 1,
+        plural: book.isPluralLine(line),
         order: order.map((l) => book.labelOf(l)),
       },
     };
@@ -1621,6 +1697,27 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     };
     visit(place, 0);
     return out;
+  }
+
+  /**
+   * The posture ceiling a band caps a premises at, W — the dial the pack
+   * seeds (`energy.band.*W`), what `GridPowered.powerCeilingW` reads for an
+   * appliance; `0` off the grid or for a dial that does not read.
+   */
+  private static bandCeilingW(band: PowerBand): number {
+    if (band === 'off-grid') return 0;
+    const key =
+      band === 'industrial'
+        ? AppSettingKeys.energyBandIndustrialW
+        : band === 'commercial'
+          ? AppSettingKeys.energyBandCommercialW
+          : AppSettingKeys.energyBandDomesticW;
+    try {
+      const raw = Number(AppApi.setting(key));
+      return Number.isFinite(raw) && raw > 0 ? raw : 0;
+    } catch {
+      return 0;
+    }
   }
 
   /** The registry's holder key for a title holder — `''` for none. */

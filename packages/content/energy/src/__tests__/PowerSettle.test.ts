@@ -47,7 +47,7 @@ import {
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
 import Utility from '../idea/Utility';
-import ElectricLight from '../thing/ElectricLight';
+import SwitchedAppliance from './switched-appliance';
 import type { SourceReading, TrunkDispatch } from '../idea/GridCatalogue';
 import Locality from '@saxonberg/server/mud/platform/idea/Locality';
 import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
@@ -130,7 +130,7 @@ async function store(l: PowerLedger, dark = false): Promise<void> {
   room.setShortDescription('general store');
   room.setRegister('definite');
   for (let i = 0; i < 3; i++) {
-    const lamp = makeStuffAtPath(() => new ElectricLight(), LIGHT) as ElectricLight;
+    const lamp = makeStuffAtPath(() => new SwitchedAppliance(), LIGHT) as SwitchedAppliance;
     ContainmentApi.move(lamp as never, room as never);
     const seam = lamp as unknown as { _resolved: boolean; _powerBand: string; _powerNodeRef: string | null };
     seam._resolved = true;

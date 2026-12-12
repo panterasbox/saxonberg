@@ -550,8 +550,8 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     expect(m.header).toBe('The general store · commercial · terminus-main:avenue · the rate now is 0.15 zorkmids a kWh');
     expect(m.raw).toMatch(/^Drawing [\d.]+ k?W now; [\d.]+ kWh today, [\d.]+ zorkmids\.$/m);
     expect(lineOf(m, 'the cold room').shed).toBe(false);
-    // Three electric shop lights at 60 W: one meter line.
-    expect(lineOf(m, 'the shop lights').draw).toBe('180 W');
+    // The shop floor's own lights, three fittings' worth at 180 W: one meter line, the lights (W10).
+    expect(lineOf(m, 'the lights').draw).toBe('180 W');
     expect(lineOf(m, 'the charger').draw).toMatch(/^\d+ W$/);
     expect(m.raw).toMatch(/^No posted order\.\s+Not enrolled in Terminus Power's demand response\.$/m);
     // Someone who doesn't hold it (and holds no meter of their own).
@@ -564,20 +564,20 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     const away = meter(await say(holder, 'power'));
     log('4 power from the street', away.raw);
     expect(away.header).toBe('The general store · commercial · terminus-main:avenue · the rate now is 0.15 zorkmids a kWh');
-    expect(lineOf(away, 'the shop lights').draw).toBe('180 W');
+    expect(lineOf(away, 'the lights').draw).toBe('180 W');
     await rehome(holder, STORE);
   }, 300_000);
 
   // instant · player
   it('step 5 — the holder posts an order (lights, charger), a bad word is refused by name, and enrolls', async () => {
-    expect(await say(holder, 'power order lights 1')).toMatch(/^The shop lights are first in your order\.$/m);
+    expect(await say(holder, 'power order lights 1')).toMatch(/^The lights are first in your order\.$/m);
     expect(await say(holder, 'power order charger 2')).toMatch(
-      /^The charger is second in your order: 1 the shop lights · 2 the charger\.$/m,
+      /^The charger is second in your order: 1 the lights · 2 the charger\.$/m,
     );
-    expect(await say(holder, 'power order')).toMatch(/^1 the shop lights · 2 the charger$/m);
+    expect(await say(holder, 'power order')).toMatch(/^1 the lights · 2 the charger$/m);
     expect(await refused(holder, 'power order freezer 1')).toMatch(/^There's no appliance here called "freezer"\.$/m);
     expect(await refused(holder, 'power order lights 9')).toMatch(
-      /^There are only 2 places in your order; put the shop lights at 1 to 3\.$/m,
+      /^There are only 2 places in your order; put the lights at 1 to 3\.$/m,
     );
     expect(await refused(holder, 'power order lights first')).toMatch(/^Give a place as a number, or "off"\.$/m);
     expect(await say(holder, 'power enroll')).toMatch(
@@ -585,7 +585,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     );
     expect(await refused(holder, 'power enroll')).toMatch(/^The general store is already enrolled\.$/m);
     const m = meter(await say(holder, 'power'));
-    expect(m.raw).toMatch(/^1 the shop lights · 2 the charger\.\s+Enrolled in Terminus Power's demand response\.$/m);
+    expect(m.raw).toMatch(/^1 the lights · 2 the charger\.\s+Enrolled in Terminus Power's demand response\.$/m);
   });
 
   // short · player
@@ -718,12 +718,12 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
   let shortW = 0;
 
   // staged (+ two game hours held short, so the credit is a real figure)
-  it("step 10 — short by a little: the store's shop lights are shed by Terminus Power; nothing is shed whole", async () => {
+  it("step 10 — short by a little: the store's lights are shed by Terminus Power; nothing is shed whole", async () => {
     await rehome(holder, STORE);
     await rehome(visitor, SEZNICK_LOBBY);
     const base = carrying(await say(holder, 'analyze grid'));
     expect(base, 'the feeder reading before the limit').not.toBeNull();
-    // Short by ~100 W: less than the shop lights' 180 W. Search the contract
+    // Short by ~100 W: less than the lights' 180 W. Search the contract
     // until exactly the posted first choice is off (the reading rounds to 0.1 kW).
     let w = base!.tie * 1000 - 100;
     let told = '';
@@ -733,7 +733,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
       await contract(w);
       told += `\n${await heard(holder)}`;
       m = meter(await say(holder, 'power'));
-      const lights = m.lines.find((l) => l.label === 'the shop lights');
+      const lights = m.lines.find((l) => l.label === 'the lights');
       const charger = m.lines.find((l) => l.label === 'the charger');
       const whole = /shed by Terminus Power: the feeder is short/.test(m.header);
       if (lights?.shed && !charger?.shed && !whole) break;
@@ -742,18 +742,18 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     shortW = w;
     log('10 power', m!.raw);
     log('10 heard', told);
-    expect(told).toMatch(/The shop lights go out\./);
+    expect(told).toMatch(/The lights go out\./);
     expect(m!.header).toMatch(/^The general store · the rate now is 0\.20 · the feeder is short, and your posted loads are being shed:$/);
-    expect(m!.raw).toMatch(/^\s+the shop lights\s+off \(shed by Terminus Power\)$/m);
+    expect(m!.raw).toMatch(/^\s+the lights\s+off \(shed by Terminus Power\)$/m);
     expect(lineOf(m!, 'the charger').shed).toBe(false);
     const grid = await say(holder, 'analyze grid');
     expect(grid).toMatch(/^This premises is partly shed: Terminus Power has switched off its posted loads while the feeder is short\.$/m);
     expect(grid).not.toMatch(/^This premises is shed:/m);
-    // An unenrolled premises keeps its lights: Seznick House's hall light, and the infirmary.
+    // An unenrolled premises keeps its lights: Seznick House's lobby lights, and the infirmary.
     const lobby = await say(visitor, 'analyze grid');
     expect(lobby).not.toMatch(/This premises is (partly )?shed/);
     expect(lobby).toMatch(/and the line is live\./);
-    expect(await say(visitor, 'look light')).toMatch(/It is lit\./);
+    expect(await say(visitor, 'look light')).toMatch(/The lights are on\./);
     expect(await say(op, 'analyze grid')).not.toMatch(/This premises is (partly )?shed/);
     // Held short two game hours (the holder is indoors and fed): the shed kWh
     // become a real credit at step 14.
@@ -824,7 +824,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     expect(told).toMatch(/The lights come back on\./);
     const m = meter(await say(holder, 'power'));
     expect(m.header).toBe('The general store · commercial · terminus-main:avenue · the rate now is 0.20 zorkmids a kWh');
-    expect(lineOf(m, 'the shop lights').draw).toBe('180 W');
+    expect(lineOf(m, 'the lights').draw).toBe('180 W');
     const ward = await say(op, 'analyze grid');
     expect(ward).toMatch(/and the line is live\./);
     expect(ward).not.toMatch(/This premises is (partly )?shed/);
@@ -871,8 +871,10 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     log('15 heard', told);
     log('15 last power', `${w}\n${last}\n${await say(holder, 'analyze grid')}`);
     expect(whole, 'the store shed whole').toBe(true);
-    expect(told).toMatch(/The lights go out\./);
-    expect(told).not.toMatch(/The shop lights go out\./);
+    // Shed whole, never line by line first: the premises' one line — and
+    // since the shop's own lights are the line *the lights* (W10), the two
+    // sentences read alike, so it is heard exactly once.
+    expect(told.match(/The lights go out\./g) ?? []).toHaveLength(1);
     await holder.s.drainProse();
     await contract(CONTRACT_W);
     expect(await heard(holder, 5_000)).toMatch(/The lights come back on\./);
@@ -981,7 +983,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     const poleBefore = await say(visitor, 'analyze grid pole');
     const owedBefore = /You owe Terminus Power ([\d.]+) zorkmids?/.exec(before.raw)?.[1];
     expect(owedBefore, 'arrears before the restart').toBeTruthy();
-    const footerBefore = /^1 the shop lights · 2 the charger\.\s+Not enrolled in Terminus Power's demand response\.$/m;
+    const footerBefore = /^1 the lights · 2 the charger\.\s+Not enrolled in Terminus Power's demand response\.$/m;
     expect(before.raw).toMatch(footerBefore);
     log('20 before', before.raw);
 
@@ -1040,7 +1042,7 @@ suite.skipIf(!OWNED)('the power utility — step 21 (the test world)', () => {
     const own = await say(cottager, 'power');
     log('21 cottage', own);
     expect(own).toMatch(/^The testbed cottage · on its own source: the mana converter, making 378 W of the 400 W it can$/m);
-    expect(await say(cottager, 'power order lamp 1')).toMatch(/^The electric lamp is first in your order\.$/m);
+    expect(await say(cottager, 'power order lamp 1')).toMatch(/^The lights are first in your order\.$/m);
     expect(await refused(cottager, 'power enroll')).toMatch(
       /^The testbed cottage isn't served by a utility; it runs on its own source\.$/m,
     );
@@ -1050,7 +1052,7 @@ suite.skipIf(!OWNED)('the power utility — step 21 (the test world)', () => {
     const short = await say(cottager, 'power');
     log('21 cottage short', short);
     expect(short).toMatch(/making 33 W of the 400 W it can/);
-    expect(short).toMatch(/^\s+the electric lamp\s+off \(shed\)$/m);
+    expect(short).toMatch(/^\s+the lights\s+off \(shed\)$/m);
     expect(short).not.toMatch(/Power/);
     await stage(COTTAGE_CONVERTER, 'setFedTauPerHour', 3400);
     await stage(GRID, 'invalidateCache');

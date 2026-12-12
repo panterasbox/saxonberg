@@ -8,7 +8,7 @@
 #
 # ⭐ Lit by its own grid (alpha-places D25, G1): the Saxonberg intertie at
 # the Fenced Lot's edge of Court Street feeds the Saxonberg main, and a lit
-# street is a load on it — the street's own `publicLighting` says how
+# street is a load on it — the street's own `lighting` says how
 # bright, the grid says whether the line is live. A locality with no
 # `supply` lights nothing.
 extends: /system/energy/idea/kind/grid-lit

@@ -317,9 +317,9 @@ describe('the shipped packs (real discovery, no install)', () => {
     // shed it stands.
     expect(ids.indexOf('terminus')).toBeGreaterThan(ids.indexOf('trade-haulage'));
     // ⭐ The energy cut: the `/system/energy` pack ships the feeder grid, the
-    // parcel meter and the oil store (the `FuelStore`, `ElectricLight`,
-    // `LineAccess`, `GridCatalogue` classes). Terminus migrated its street
-    // lighting onto the grid and props the poles and the lobby light;
+    // parcel meter and the oil store (the `FuelStore`, `LineAccess`,
+    // `GridCatalogue` classes). Terminus migrated its street lighting onto
+    // the grid and props the poles;
     // world-seed ships the feeder rows; hearts-delight is oil-lit from a
     // store — so each names the energy pack's classes and installs after it.
     // The mechanism is the system's; a town's lamps are the realm's.

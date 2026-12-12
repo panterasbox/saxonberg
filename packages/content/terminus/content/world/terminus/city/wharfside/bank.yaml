@@ -17,7 +17,7 @@ data:
   # lamps are burning right now is DERIVED — the service is funded, it is
   # after dusk, therefore they burn.
   # The city lights the bank — a wharf at night without it is a drowning.
-  publicLighting:
+  lighting:
     flux: 300
     colorTemperature: 2200
     detail: lamps

@@ -31,7 +31,7 @@ data:
   # lamps are burning right now is DERIVED — the service is funded, it is
   # after dusk, therefore they burn.
   # The avenue keeps its crossing lit: it is the first thing anybody arriving sees.
-  publicLighting:
+  lighting:
     flux: 400
     colorTemperature: 2200
     detail: lamps

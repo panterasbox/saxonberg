@@ -125,7 +125,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // the Market Street keg's `open: false` (Sealable's state, no initializer),
   // the import bottle's `closure: sealed`, and `staffingPolicy:
   // self-service` on three counters of three classes — each its own.
-  thing: 849,
+  // 848 (alpha-places W10: −1, the electric-light kind's rows retired —
+  // a fixed light is a property of the place, `lighting:`).
+  thing: 848,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -195,7 +197,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // measurement (D18), and three water patch places state it.
   // 422 (alpha-places: −7): `/stuff/place/open-air` — open ground under
   // the baseline sky — which ten streets, yards and banks extend.
-  place: 422,
+  // 419 (alpha-places W10: −3, `lighting` is a place's own calibration —
+  // a street spec three rows stated alike is no longer counted as pasted).
+  place: 419,
 };
 
 
@@ -241,6 +245,11 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "coords",
   "_address",
   "ambientIntensity",
+  // ⭐ how bright THIS place's own fixed lights are and what they draw
+  // (alpha-places W10) — the calibration twin of `ambientIntensity`: two
+  // rooms with one 60 W fitting each agree by coincidence, and a kind
+  // states one fitting's worth for the rooms that state none
+  "lighting",
   // what a thing measures, is made of, holds and costs (thing-rows D16):
   // two jugs that weigh the same, hold the same pint of the same oil or
   // sell at the same price agree by measurement, not because they share a

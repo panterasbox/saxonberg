@@ -5,7 +5,7 @@
  * tower across the avenue.
  *
  * ⭐ It is a `Street` rather than a plain location because its row
- * declares `publicLighting:` — the avenue association pays for this
+ * declares `lighting:` — the avenue association pays for this
  * one, which is what the drive stands on to prove a funded street goes
  * dark when the town cannot pay.
  *

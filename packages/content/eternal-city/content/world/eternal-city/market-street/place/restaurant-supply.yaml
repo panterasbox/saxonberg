@@ -29,6 +29,9 @@ data:
       keywords: [shelves, shelf, tools]
       description: |
         Long shelves of bare oak along the back wall, dusted and empty, with brass label-holders waiting for labels. BAR TOOLS, says the only one filled in. Glassware now, tools later.
+    lights:
+      keywords: [lamps, lamp, light, shades, shade, lights]
+      description: |
+        Green glass shades on brass arms, one over each cabinet, angled so that the light falls straight down onto the samples.
   props:
     - /world/eternal-city/market-street/thing/restaurant-supply-counter
-    - /world/eternal-city/market-street/thing/electric-light/restaurant-supply-light

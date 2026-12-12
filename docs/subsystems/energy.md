@@ -114,7 +114,7 @@ composer one hook, **`wantsPower()`**:
 
 | appliance | wants power while | draws |
 |---|---|---|
-| `ElectricLight` | switched on | its `drawW` (an electric light: 60 W) |
+| a place's own lights (`lighting:`, no appliance) | whenever the place stands | its spec's `drawW` — one line, *the lights* |
 | `ColdStore` (a fridge, a freezer) · `ColdRoom` (a walk-in) | always | `drawW × climateDuty()` — what the compressor is doing: 1 while the interior is above the setpoint, `leak ÷ capacity` while it holds |
 | `Charger` | a battery on it is not full | its `drawW` (~10 W) |
 | `ElectricPump` | switched on | no `drawW`: its premises' posture ceiling (the Wharfside intake) |
@@ -124,11 +124,28 @@ drops, or shedding would flap); `drawNowW()` is that figure while powered.
 ⭐ **The posture still caps a premises**: its load is `min(Σ draws, its
 band's ceiling)` — `energy.band.domesticW` · `commercialW` · `industrialW`.
 
-An electric light row extends **`/system/energy/thing/electric-light`**
-(60 W, 800 lm), so a fixture states only its own name and look — the
-general store's three shop lights, Seznick House's hall light.
+⭐⭐ **A fixed light is a property of the place, not an appliance**
+(alpha-places W10; light.md § *A fixed light is a PROPERTY of the place*).
+A room states its lights once — `lighting: { flux, drawW, detail }`, on
+its premises kind where one exists (Market Street's `premises`,
+Saxonberg's `limestone-hall`: one fitting's worth, 800 lm and 60 W) and on
+the row where it differs (the Buttonwood's three pendants: 2,400 lm,
+180 W). The ledger books it in `postPlace` as **one line on the premises'
+meter, *the lights*** (`LIGHTS_LINE`; plural whatever the count, so *the
+lights go out*), capped by the posture like any draw; every lit place of a
+premises is that one line, ordered and shed together, and `power order
+lights 1` names it. Whether they burn is the kernel `MeterKeeper`'s
+`lightsLiveAt(place)` — the ledger reads the grid's one gate
+(`GridCatalogue.lineLiveSync`: off the grid no; a premises on its own
+source while it makes anything; else an energized feeder) for the lights
+line, live on every read, and books the place the first time it is asked.
+⚠ The bill did not change in kind: the same watts post on the same meter,
+named *the lights* instead of each fitting's name. The `ElectricLight`
+class and its `electric-light` kind are **retired** — no fixed fitting is
+an object, and a light a verb binds (a lantern, a candle) is a fire's.
+⏸ Deferred: a room light switch (darkness as a player's act).
 
-A **street** is a load too: a grid street's `publicLighting` spec states a
+A **street** is a load too: a grid street's `lighting` spec states a
 `drawW` (100 W in Terminus) that the grid posts at dusk and drops at
 sunrise, in the `streets` class.
 
@@ -189,7 +206,8 @@ A claim may seed both (`powerOrder`, `demandResponse` on the title row), and
 not a building.
 
 What people see stays inside the premises: everyone in a shed appliance's
-place reads `The shop lights go out.` / `… come back on.`, and a premises
+place reads `The charger goes out.` / `… comes back on.` (a place's own
+lights: `The lights go out.`), and a premises
 shed whole `The lights go out.` / `The lights come back on.` Nothing is
 broadcast beyond it.
 
@@ -229,8 +247,9 @@ a value class) per live premises and files each as a **`power-ledger`**
 document — the `WaterLedger` shape, no new collection. An appliance whose
 state changes **posts**: the ledger re-reads that one loaded place's grid
 appliances and books them by `(place, line)`, where `line` is the
-appliance's template path — so three shop lights of one row are **one line,
-*the shop lights***. A place that unloads leaves its entries standing; the
+appliance's template path — so three chargers of one row are **one line,
+*the chargers*** — and a lit place adds its own lights as the line *the
+lights* (§ Draw and load). A place that unloads leaves its entries standing; the
 book **accrues** `[lastS, now]` at the draws, rate and shed state that held,
 when read and at midnight — **never a sweep through empty premises**. A
 **roll** lists the extents with a live book, so a restart and the settle
@@ -432,7 +451,7 @@ dominant load on Terminus's grid. See [pump.md](./pump.md).
 | the up-country intertie | 250 kW at 0.08, in the goods yards |
 | the Terminus main · the Mayfield spur | sources (the dam, then the intertie) and nodes bank → square → avenue → crossing; the spur off the avenue |
 | Terminus Power | moving, `margin: 0.12`, serves `terminus-main`, `order: [/world/terminus/city/infirmary]` (named last), banks at Goodkin, the city's committee appointing; its house is kept at the up-country intertie (`operatingLocations`), so a member of the city's committee standing there reads its `house book` |
-| appliances | the hall light 60 W · the blood fridge 150 W · the freezer box 100 W · the general store's cold room 1.5 kW, three shop lights 60 W each, the charger at its counter 10 W · each dorm room's charger 10 W · five streets 100 W each · the intake pump its 60 kW posture |
+| appliances | the Seznick lobby's lights 60 W · the blood fridge 150 W · the freezer box 100 W · the general store's cold room 1.5 kW, the shop floor's lights 180 W, the charger at its counter 10 W · each dorm room's charger 10 W · five streets 100 W each · the intake pump its 60 kW posture |
 
 Every Terminus premises is held by the city (Duncan Hall's dorms and Seznick
 House were re-held under `group: terminus`), so by default nothing in

@@ -241,10 +241,9 @@ describe("general-store content integrity", () => {
       // ⚠ Bounded props, never a faucet — a starting condition, not a
       // supply. What restocks it is the trade that makes it.
       { template: "/stuff/thing/items/dry-log", count: 2 },
-      // ⭐ The store's loads on its meter (power-utility W6): three shop
-      // lights of one row — one line, *the shop lights* — and a charger
-      // plugged in at the counter.
-      { template: "/world/terminus/city/general-store/thing/shop-light", count: 3 },
+      // ⭐ The store's load on its meter among its props (power-utility W6):
+      // a charger plugged in at the counter. Its lights are the shop
+      // floor's own (`lighting:` — a property of the place, W10), no prop.
       "/world/terminus/city/general-store/thing/charger",
     ]);
     // The troupe is declared, not derived: the NPCs ride `cast:`.
@@ -701,8 +700,8 @@ describe("general-store content integrity", () => {
   });
 
   it("no shelf good uses an off-allowlist (Stackable-risking) class", () => {
-    // ⚠ The store's own fixtures (the shop lights, the counter's charger —
-    // power-utility W6) are props of the shop floor, not shelf goods.
+    // ⚠ The store's own fixture (the counter's charger — power-utility W6)
+    // is a prop of the shop floor, not a shelf good.
     const floorProps = new Set(
       ((load(STORE_DIR, "shop-floor.yaml").data?.props ?? []) as Array<
         string | { template: string }

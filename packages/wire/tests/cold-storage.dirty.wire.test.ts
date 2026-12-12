@@ -21,8 +21,8 @@
  * every premises on the Terminus main reads its feeder `dark`, and the
  * appliances read their *cut* state (`silent` / `compressor silent`). That the
  * same `GridPoweredMixin` DOES energize live is proven by the energy build's
- * browser walk (`ElectricLight` read `lit`); `ColdStore`/`ColdRoom` compose
- * that same meter.
+ * browser walk (the Seznick lobby's lights read on, through the same grid
+ * gate); `ColdStore`/`ColdRoom` compose that meter.
  *
  * So the COOLING behaviour — running on the setpoint, the pull-down, the
  * cut→warm curve, the freeze to a block, blood ruined by freezing, the

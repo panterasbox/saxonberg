@@ -4,7 +4,7 @@ class: /platform/place/Street
 data:
   # ⭐ Lit by the valley's oil after dusk (energy build). Seniority 2:
   # darkens before the gate but after the millsite when the oil runs short.
-  publicLighting:
+  lighting:
     flux: 300
     colorTemperature: 2200
     detail: lamps

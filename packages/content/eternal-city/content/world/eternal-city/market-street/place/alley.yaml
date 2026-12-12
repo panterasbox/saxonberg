@@ -14,6 +14,10 @@ data:
   exits:
     southeast:
       destination: /world/eternal-city/market-street/place/far-end
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lights
   details:
     grille:
       keywords: [grille, grate, bars, iron]
@@ -31,6 +35,9 @@ data:
       keywords: [smell, oil, ozone, air]
       description: |
         Hot oil and the sharp clean bite of ozone, the smell of a machine doing a great deal of quiet work.
+    lights:
+      keywords: [lamp, light, cage, lights]
+      description: |
+        A bulb in a heavy wire cage bolted above the grille, wired straight from the cabinet it lights.
   props:
     - /world/eternal-city/market-street/thing/intertie
-    - /world/eternal-city/market-street/thing/electric-light/alley-lamp

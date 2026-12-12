@@ -10,9 +10,17 @@ data:
   longDescription: |
     A one-room cottage with a mana converter humming in the corner and an electric lamp on the wall. The door opens east onto the lane.
   coords: { x: -4, y: -1, z: 0 }
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lights
+  details:
+    lights:
+      keywords: [lamp, light, "electric lamp", lights]
+      description: |
+        A plain electric lamp on a bracket.
   exits:
     east:
       destination: /world/testbed/place/lane
   props:
     - /world/testbed/thing/mana-converter/cottage-converter
-    - /world/testbed/thing/electric-lamp

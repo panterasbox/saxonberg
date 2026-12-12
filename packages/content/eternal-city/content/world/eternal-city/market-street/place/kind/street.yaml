@@ -11,7 +11,7 @@ abstract: true
 extends: /world/eternal-city/market-street/place/kind/outdoor
 class: /platform/place/Street
 data:
-  publicLighting:
+  lighting:
     flux: 400
     colorTemperature: 2700
     # Each stretch's own `lamps` detail is the lampposts it describes.

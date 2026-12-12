@@ -21,6 +21,9 @@ data:
     This bank does not serve people. It serves the money.
 
     The building is held by the Prime Minister's office; the money it guards is the Governor's, read with `reserve supply`.
+  lighting:
+    flux: 2400
+    drawW: 120
   details:
     letters:
       keywords: [letters, rules, issuance, wall, bronze, "money act"]
@@ -34,8 +37,10 @@ data:
       keywords: [door, "governor's door", governor, plate]
       description: |
         A tall single door of dark bronze, its face worked in a fan of fine ribs like the edge of a coin, and a small plate at eye height: THE GOVERNOR. It has no handle on this side.
+    lights:
+      keywords: [torchiere, torchieres, lamp, lamps, light, lights, standard]
+      description: |
+        A pair of tall bronze standards, fluted like columns, each ending in a shallow bowl of alabaster that throws its light up against the ceiling and lets none of it fall in anybody's eyes.
   exits:
     west:
       destination: /world/saxonberg/place/square
-  props:
-    - { template: /world/saxonberg/thing/electric-light/torchiere, count: 2 }

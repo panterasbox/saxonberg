@@ -3,8 +3,9 @@
  * loads reach its book under the transcript's names.**
  *
  * The claims, over the REAL rows cloned through the pipeline:
- *  - the three shop lights are one line, *the shop lights*, 60 W each — the
- *    electric light's draw, inherited, not restated;
+ *  - the shop floor's own lights are one line, *the lights*, 180 W — three
+ *    fittings' worth, stated once on the room (a fixed light is a property
+ *    of the place, alpha-places W10);
  *  - the charger plugged in at the counter is *the charger*, rated 10 W, and
  *    draws nothing with nothing on it;
  *  - the walk-in is *the cold room*, rated up to 1.5 kW;
@@ -37,14 +38,15 @@ import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
+import Location from '@saxonberg/server/mud/lib/place/Location';
+import type { LightingSpec } from '@saxonberg/server/mud/lib/perception/Lighting';
 import TemplateApplier from '@saxonberg/server/mud/platform/idea/TemplateApplier';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installStore, type Doc } from '@saxonberg/server/mud/lib/persistence/__tests__/backend-store';
 import { standMaterials } from '@saxonberg/server/mud/lib/material/__tests__/materials';
 import { standAddressIndex } from '@saxonberg/server/mud/lib/address/__tests__/address-index';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import PowerLedger, { POWER_LEDGER_PATH } from '@saxonberg/content-energy/src/idea/PowerLedger';
-import type ElectricLight from '@saxonberg/content-energy/src/thing/ElectricLight';
+import PowerLedger, { LIGHTS_LINE, POWER_LEDGER_PATH } from '@saxonberg/content-energy/src/idea/PowerLedger';
 import type Charger from '@saxonberg/content-energy/src/thing/Charger';
 import type ColdRoom from '@saxonberg/content-energy/src/place/ColdRoom';
 import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
@@ -66,7 +68,6 @@ const ENERGY_SRC = fileURLToPath(new URL('../../../energy/src', import.meta.url)
 const STORE = '/world/terminus/city/general-store';
 const SHOP_FLOOR = `${STORE}/shop-floor`;
 const COLD_ROOM = `${STORE}/cold-room`;
-const SHOP_LIGHT = `${STORE}/thing/shop-light`;
 const CHARGER = `${STORE}/thing/charger`;
 
 const POWER = '/world/terminus/idea/grid/terminus-power';
@@ -124,7 +125,6 @@ describe('⭐ the general store’s meter', () => {
       { path: PH, class: PH, data: {} },
       // The store's zone, which the walk-in's coords resolve against.
       doc(STORE),
-      doc(SHOP_LIGHT),
       doc(CHARGER),
       // The walk-in, without the room around it: its door and its stock are
       // other rows' business.
@@ -168,22 +168,17 @@ describe('⭐ the general store’s meter', () => {
     StuffApi.clearAll();
   });
 
-  it('three shop lights, the charger and the cold room are three lines on one book', async () => {
-    const floor = makeStuffAtPath(() => new Place(), SHOP_FLOOR) as Place;
-    const lights: ElectricLight[] = [];
-    for (let i = 0; i < 3; i++) {
-      const light = (await StuffApi.clone(SHOP_LIGHT)) as unknown as ElectricLight;
-      ContainmentApi.move(light as never, floor as never);
-      lights.push(light);
-    }
+  it('the shop floor’s lights, the charger and the cold room are three lines on one book', async () => {
+    // The shop floor as its row states its lights — the room itself, not a
+    // lamp object in it.
+    const floor = makeStuffAtPath(() => new Location(), SHOP_FLOOR);
+    floor.setLighting(effective(SHOP_FLOOR).data.lighting as LightingSpec);
     const charger = (await StuffApi.clone(CHARGER)) as unknown as Charger;
     ContainmentApi.move(charger as never, floor as never);
     const coldRoom = (await StuffApi.singleton(COLD_ROOM)) as unknown as ColdRoom;
 
-    // The rated draws the rows state — the lights' inherited from the
-    // electric light, not restated on the shop's row.
-    expect(lights.map((l) => l.getDrawW())).toEqual([60, 60, 60]);
-    expect(lights.every((l) => l.isOn())).toBe(true);
+    // The rated draws the rows state — the lights' on the shop floor's own row.
+    expect(floor.getLighting()?.drawW).toBe(180);
     expect(charger.getDrawW()).toBe(10);
     expect(coldRoom.getDrawW()).toBe(1500);
 
@@ -193,11 +188,10 @@ describe('⭐ the general store’s meter', () => {
 
     const book = l.bookOf(STORE)!;
     const labels = book.lines().map((line) => book.labelOf(line));
-    expect(labels.sort()).toEqual(['the charger', 'the cold room', 'the shop lights']);
-    expect(book.countOf(SHOP_LIGHT)).toBe(3);
-    // Three 60 W lamps switched on; the charger has nothing on it to fill.
+    expect(labels.sort()).toEqual(['the charger', 'the cold room', 'the lights']);
+    // The lights burn whenever the room stands; the charger has nothing on it to fill.
     const posted = new Map(book.entries().map((e) => [e.line, e.drawW]));
-    expect(posted.get(SHOP_LIGHT)).toBe(180);
+    expect(posted.get(LIGHTS_LINE)).toBe(180);
     expect(posted.get(CHARGER)).toBe(0);
     expect(posted.get(COLD_ROOM)).toBeLessThanOrEqual(1500);
     // ⭐ The premises is named by its zone's `name` — a zone presents as the

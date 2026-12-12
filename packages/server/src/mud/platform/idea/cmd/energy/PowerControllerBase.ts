@@ -28,14 +28,11 @@ import { Mml } from '../../../../api/mml';
 import { MixinApi } from '../../../../api/mixin';
 import { StuffApi } from '../../../../api/stuff';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import type { MeterKeeper, MeterWhere } from '../../../../lib/supply/MeterKeeper';
+import { POWER_METER_KIND, type MeterKeeper, type MeterWhere } from '../../../../lib/supply/MeterKeeper';
 import ReadingCatalogue, { READING_CATALOGUE_PATH } from '../../catalogue/ReadingCatalogue';
 
 /** Where `power` answers: what you hold. */
 const TOPIC = 'self.holding';
-
-/** The kind of meter `power` asks after. */
-const POWER_METER = 'power';
 
 export interface PowerModel extends CommandModel {
   /** `power order <appliance> …` — the appliance, as typed. */
@@ -66,7 +63,7 @@ export abstract class PowerControllerBase extends CommandController<PowerModel> 
    */
   protected async keeper(context: CommandContext): Promise<(Stuff & MeterKeeper) | null> {
     const catalogue = await StuffApi.singleton<ReadingCatalogue>(READING_CATALOGUE_PATH);
-    const keeper = await catalogue.meterKeeper(POWER_METER);
+    const keeper = await catalogue.meterKeeper(POWER_METER_KIND);
     if (keeper !== null) return keeper;
     this.refuse(context, { ok: false, reason: 'no-meter', facts: {} });
     return null;

@@ -20,6 +20,10 @@ data:
     There is no cell. The watch-house holds no one.
 
     The public log is read with `conduct log`, and a report is made with `conduct report` — here or anywhere. The watch-house is the Constabulary's.
+  lighting:
+    flux: 1600
+    drawW: 120
+    detail: lights
   details:
     code:
       keywords: [code, "conduct code", frame, rules]
@@ -37,6 +41,10 @@ data:
       keywords: [desk, "front desk", rail, counter]
       description: |
         A high oak desk with a brass rail along its front, the kind you lean on to tell somebody what happened. Nobody sits behind it; constables keep their own room at the back.
+    lights:
+      keywords: [lamp, lamps, globe, light, lights]
+      description: |
+        Two plain white glass globes on short brass stems, the kind every public office in the city is lit by.
   exits:
     north:
       destination: /world/saxonberg/place/court-street
@@ -44,5 +52,3 @@ data:
       destination: /world/saxonberg/place/constables-room
       door: /world/saxonberg/thing/door/constables-door
       kind: /world/saxonberg/idea/way-back
-  props:
-    - { template: /world/saxonberg/thing/electric-light/globe-lamp, count: 2 }

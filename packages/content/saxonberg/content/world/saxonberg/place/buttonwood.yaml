@@ -23,6 +23,9 @@ data:
     The menu stands on the counter; whoever is on behind it pours. The door gives back onto the Square.
 
     The Buttonwood is a concession on city ground. Until somebody takes it, the Prime Minister's office holds it, and appoints whoever stands behind the counter.
+  lighting:
+    flux: 2400
+    drawW: 180
   details:
     board:
       keywords: [board, slate, columns, raises, rate, money, circulation]
@@ -44,6 +47,10 @@ data:
       keywords: [counter, glass, nickel, black glass]
       description: |
         A long counter faced in black glass with nickel bands at its edges, cold under the hand. Behind it a low walnut shelf runs the length of the wall, where the house keeps its sacks and mugs.
+    lights:
+      keywords: [lamp, lamps, pendant, pendants, light, lights, globe]
+      description: |
+        Three opal glass globes banded in nickel, each hung on a bronze rod from a stepped ceiling rose — three tiers, like a wedding cake turned upside down.
   exits:
     southeast:
       destination: /world/saxonberg/place/square
@@ -58,4 +65,3 @@ data:
     - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-2 }
     - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-3 }
     - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-4 }
-    - { template: /world/saxonberg/thing/electric-light/pendant, count: 3 }

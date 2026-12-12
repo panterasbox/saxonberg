@@ -31,6 +31,9 @@ data:
       keywords: [trapdoor, trap, padlock, cellar, lock]
       description: |
         A square trapdoor of heavy planks with iron straps, locked with a padlock the size of a fist. The cellar is down there. The padlock has no keyhole on this side worth trying.
+    lights:
+      keywords: [lamp, light, shade, lights]
+      description: |
+        A single lamp under a deep green glass shade, hung low over the counter on a chain from the beams; past its circle the bins go dark.
   props:
     - /world/eternal-city/market-street/thing/wine-merchant-counter
-    - /world/eternal-city/market-street/thing/electric-light/wine-merchant-light
