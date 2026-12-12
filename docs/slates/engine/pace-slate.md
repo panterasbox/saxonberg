@@ -165,7 +165,25 @@ the `DEFAULT_SCALE` constant — [time.md](../../subsystems/time.md)); **re-deri
 change (time.md: *retuning the scale requires it*); the census of timed constants (§ 6 item 1) re-read against 3.75×
 — attended work (§ 7 item 3), dying windows in turns, travel (§ 7 item 5); the clock app's real-minute answers; the
 12× figures in other slates (live-instance-testing, ranching, horology, …) re-derived where they matter.
-⚠ **Still open:** the **absence** pace (pets, plants and stock in real days) — whether it too folds into the one clock.
+⭐ **The absence pace folds in too** (2026-12-12, the owner: *"1, fold them into the one clock"*) — § 5b.
+
+## 5b. ⭐⭐ Dependents on the one clock — the absence pace retired (2026-12-12) **[DECIDED — the owner]**
+
+What shipped: your own body is protected offline (the night floor — never starve or die while away), but **what you own
+is not** — plants and kept animals integrate the full absence ([husbandry.md](../../subsystems/husbandry.md): *"a plant
+is not a body"*; [ranching.md](../../subsystems/ranching.md) narrows the far-past guard to *"bodies nobody owns"*). Their
+dials, though, were **calibrated to real days** (a peace lily stressed after ~2 real days, dead after ~7), because at
+12× an honest game week was 14 real hours — a second clock hidden inside the numbers.
+
+1. **Dependents run honestly on the world clock** — plants dry and animals hunger and thirst at real rates, at 3.75×. A
+   weekend away is about **7½ game days**: a dog with no water will not last it, nor a potted plant.
+2. **The answer is the world, not a gentler rate — provision and people:** a bigger feeder, an automatic waterer, a
+   self-watering pot; a **pet sitter**, a **kennel**, a **farm hand**. Real needs, real jobs — the demand-first economy
+   ([vocations.md](../../vocations.md)). Going away means arranging care, as in life.
+3. **Dependents are a choice**, and the game says what an absence needs — *"the bowl lasts until about Tuesday"* (the clock
+   app, § 5a item 3; told as states and real times, never a gauge).
+4. **The build re-derives the dials** — husbandry's and ranching's real-day calibrations to honest per-game-day rates at
+   3.75×, so the hidden second clock goes. Your own body keeps its floor; only what you own lives through your absence.
 
 ## 6. What the build does **[LEAN]**
 

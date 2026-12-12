@@ -124,8 +124,61 @@ principle). Smell is honest and plain — an uncleaned restroom smells.
 **Where it goes at alpha** — every toilet a **water closet to a sewer** (Saxonberg, Market Street, the prison; the
 lounge through its cellar plumbing). The privy, the cesspit and the night-soil trade come with the frontier (§ 3).
 **The lounge's restroom** — stairs from the anchor room (the owner: *"I kind of want it up/down stairs from the anchor
-room"*); the lean is **down**, beside the cellar's plumbing (cistern, mana converter), a few lockable stalls serving the
+room"*) — **downstairs** (ruled), beside the cellar's plumbing (cistern, mana converter), a few lockable stalls serving the
 whole lounge ([lounge-slate](../world/lounge-slate.md)).
+
+### 1b. ⭐⭐ What waste IS, and where it lands (2026-12-12) **[DECIDED — the owner: *"yes allow it, write it up"*]**
+
+The owner: *"Do animals shit and what happens when they do. Is it any different than players/characters? Does it spawn
+feces and can you pee into a cup? … Remember here that people will fill rooms with shit if we let them. Maybe we're okay
+with that, we just need to think about the content we're designing on its own terms."*
+
+**The precedent already ships** ([cleanliness.md](../../subsystems/cleanliness.md)): **`manure` is a dirt kind** — a
+film, *dung-spattered*, carrying **E. coli**, with an **odor** — not an object; the **byre fouls by head × days**; and the
+cleanup chain is real — sweep the floor into a **heap** (muck), `dispose` into a **midden**, which becomes **compost**
+(a bulk material), which feeds the soil's **nitrogen and organic matter** ([soil.md](../../subsystems/soil.md); the
+law pack's nitrogen-cycle row).
+
+### Lens pass
+1. **Pedagogy** — water balance; **fecal-oral disease** (E. coli already rides manure); the nitrogen cycle; Snow's
+   pump; **urinalysis** (a sample says something true). Dominant: sanitation judgment — where waste goes decides who
+   gets sick.
+2. **Expression** — no new item kinds: dirt rows, bulk materials, fixtures. Constant: physiology and matter. Variable:
+   a place's facilities (water closet, privy, chamber pot, litter box) — the author's.
+3a. **Immersion** — waste shows as dirt already does: the floor's state and a smell, never a pile of objects; the
+   narrator plain ([textiles-slate](./textiles-slate.md) § *Nudity* item 2).
+3b. **Participation** — the night-soil man, the mucker, the dog walker, the restroom attendant, the plumber, a city's
+   sanitation department.
+4. **Values** — squalor in your own space is yours (soft limits); fouling another's is harm; smell and a soiled floor are
+   the signals, never a meter.
+5. **Continuity** — chamber pot and privy → cesspit → water closet and sewer → treatment plant: the same act, a
+   different sink.
+6. **Economy** — fertilizer (night soil to farms, the byre's muck to compost); ⭐ urine was an industrial input — fullers
+   bought it, tanners used it, saltpeter came from it (Vespasian's urine tax, *pecunia non olet*); consumes water and
+   labor; the demand existed first.
+7. **Governance** — fouling another's place or person is harm on the shipped harm-consent ledger
+   ([accountability.md](../../subsystems/accountability.md)), under house rules and a city's public-health law;
+   appealable.
+
+### Rulings
+1. **Animals produce waste, as the byre already shows** — every animal body deposits where it stands: outdoors the
+   ground takes it as fertility, indoors the floor is soiled with manure. A pet uses a **litter box** or a **walk**;
+   **housetraining** is a pet behavior grown from the bond ([pets.md](../../subsystems/pets.md)). Off-stage animals are
+   out of time. *Lens 1.*
+2. **People by the same mechanism; the difference is the sink** — a person chooses a fixture; an animal goes where it is,
+   unless trained. *Lens 1.*
+3. ⭐ **No discrete feces objects, ever.** Waste lands two ways: **as the floor's dirt** (a feces kind beside manure —
+   swept into a heap, disposed into a midden) or **as bulk in a vessel** (a toilet bowl to the sewer, a privy pit, a
+   chamber pot, a litter tray). Matter is conserved and collectable — night soil can be sold — and nothing spawns items.
+   *Lenses 1, 2.*
+4. **You can pee into a cup** — urine is a bulk liquid any vessel holds, with real chemistry: analyzable (urinalysis,
+   through `analyze`), it smells, and drinking it is honest and a bad idea. Its industrial uses (fulling, tanning,
+   saltpeter) are content for later. *Lens 1.*
+5. **Filling a room is bounded by physiology** — you produce only what you ate and drank, a few hundred grams a day — and a
+   floor's soiling is a **band**, never a count of objects. Past it, a filthy floor **smells**, breeds **pests**
+   (cleanliness derives them), and **spreads disease**. Throwing a cup of urine at someone soils them — harm.
+6. ⭐ **Your own room's squalor is allowed** (the owner: *"yes allow it"*) — soft limits; the consequences answer it: smell,
+   pests and disease, which reach neighbors through the air and the water, and in time public-health law.
 
 ## 2. ⭐⭐ Air pollution **[DECIDED]**
 
