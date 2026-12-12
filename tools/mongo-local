@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# mongo-local — the box's own MongoDB, for every worktree's dev and wire
+# worlds. Live stays on Atlas.
+#
+#   tools/mongo-local up       start it (idempotent): one container, every worktree
+#   tools/mongo-local status   is it up; each database and its size
+#   tools/mongo-local use      point THIS worktree's packages/server/.env at it
+#   tools/mongo-local use --atlas   point it back at the Atlas line `use` saved
+#   tools/mongo-local down     stop it (the data survives in its volume)
+#
+# WHY (2026-12-12, the fast-boot build). A cold wire boot took 16m15s against
+# the Atlas dev cluster, and its CPU sat idle 86% of that: the boot is
+# thousands of round trips over the network (the pack install alone, 7½ min,
+# is row-by-row writes). The same boot against a local mongo:7 took 4m13s,
+# with the pack install down to 44 s. Every drive, walk, bench and soak
+# run pays a cold boot, often twice, so this multiplies every lane.
+#
+# One worktree, one database still holds (owner, 2026-12-05): `use` keeps
+# this worktree's MONGODB_DATABASE and changes only where it lives. It
+# refuses saxonberg_demo, the live box's database, which stays on Atlas.
+# CI already runs its wire jobs on a throwaway mongo:7 service
+# (.gitlab-ci.yml), so dev, CI and the harness share one engine.
+#
+# Needs Docker (Docker Desktop with this distro's WSL integration on).
+set -euo pipefail
+
+NAME=saxonberg-mongo
+IMAGE=mongo:7
+PORT=${MONGO_LOCAL_PORT:-27017}
+VOLUME=saxonberg-mongo-data
+MEMORY=${MONGO_LOCAL_MEMORY:-1536m}
+CACHE_GB=${MONGO_LOCAL_CACHE_GB:-0.75}
+URI="mongodb://127.0.0.1:$PORT/"
+
+die() { echo "mongo-local: $*" >&2; exit 1; }
+need_docker() {
+  command -v docker >/dev/null 2>&1 || die "no docker here: turn on Docker Desktop's WSL integration for this distro"
+  docker info >/dev/null 2>&1 || die "docker is not answering: is Docker Desktop running?"
+}
+# (`docker inspect` prints an empty line before failing on a missing container.)
+state() { local s; s=$(docker inspect -f '{{.State.Status}}' "$NAME" 2>/dev/null | tr -d '[:space:]'); echo "${s:-absent}"; }
+ping() { docker exec "$NAME" mongosh --quiet --eval 'db.runCommand({ping:1}).ok' 2>/dev/null | tail -1; }
+
+up() {
+  need_docker
+  case "$(state)" in
+    running) ;;
+    absent)
+      docker run -d --name "$NAME" --restart unless-stopped \
+        -p "127.0.0.1:$PORT:27017" --memory "$MEMORY" \
+        -v "$VOLUME:/data/db" "$IMAGE" --wiredTigerCacheSizeGB "$CACHE_GB" >/dev/null ;;
+    *) docker start "$NAME" >/dev/null ;;
+  esac
+  for _ in $(seq 1 60); do [ "$(ping)" = 1 ] && { echo "mongo-local: up at $URI ($IMAGE, cap $MEMORY)"; return 0; }; sleep 1; done
+  die "started but not answering after 60 s: docker logs $NAME"
+}
+
+status() {
+  need_docker
+  local s; s=$(state)
+  echo "mongo-local: $NAME is $s (127.0.0.1:$PORT)"
+  [ "$s" = running ] || return 0
+  docker exec "$NAME" mongosh --quiet --eval '
+    db.adminCommand({listDatabases:1}).databases
+      .filter(d => !["admin","config","local"].includes(d.name))
+      .forEach(d => print("  " + d.name.padEnd(24) + (d.sizeOnDisk/1048576).toFixed(0) + " MB"))'
+}
+
+use_here() {
+  local root env db
+  root=$(git rev-parse --show-toplevel)
+  env="$root/packages/server/.env"
+  [ -f "$env" ] || die "no $env"
+  db=$(sed -n 's/^MONGODB_DATABASE=//p' "$env" | tail -1)
+  [ -n "$db" ] || die "$env names no MONGODB_DATABASE"
+  [ "$db" != saxonberg_demo ] || die "refused: saxonberg_demo is the live box's database and stays on Atlas"
+  if [ "${1:-}" = --atlas ]; then
+    grep -q '^# mongo-local saved: MONGODB_URI=' "$env" || die "no saved Atlas line in $env"
+    sed -i -e '/^MONGODB_URI=/d' -e 's/^# mongo-local saved: \(MONGODB_URI=.*\)/\1/' "$env"
+    echo "mongo-local: $(basename "$root") back on Atlas (database $db)"; return 0
+  fi
+  if grep -q "^MONGODB_URI=$URI\$" "$env"; then echo "mongo-local: $(basename "$root") already uses $URI (database $db)"; return 0; fi
+  # Save the Atlas line once, commented, so `use --atlas` can restore it.
+  grep -q '^# mongo-local saved: MONGODB_URI=' "$env" ||
+    sed -i 's/^\(MONGODB_URI=.*\)/# mongo-local saved: \1/' "$env"
+  sed -i '/^MONGODB_URI=/d' "$env"
+  printf 'MONGODB_URI=%s\n' "$URI" >> "$env"
+  echo "mongo-local: $(basename "$root") now uses $URI (database $db). Its first boot installs fresh: run reset:db if in doubt."
+}
+
+down() { need_docker; docker stop "$NAME" >/dev/null && echo "mongo-local: stopped (data kept in volume $VOLUME)"; }
+
+case "${1:-status}" in
+  up) up ;;
+  status) status ;;
+  use) shift; use_here "${1:-}" ;;
+  down) down ;;
+  -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command '${1}' (up · status · use [--atlas] · down)" ;;
+esac
