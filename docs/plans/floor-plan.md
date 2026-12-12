@@ -958,6 +958,9 @@ outside the labor-code-sweep slate.
   needs a ballot to win). Nominations closing with nobody standing, a first vote nobody cast in, and a winner no longer
   their account's Compact character each reopen nominations (`reopened { why }`); only the empty runoff is worded
   (*Nobody voted in the runoff…*), the others print nothing beyond nominations open again — for the owner.
+  ✅ **Resolved (owner, 2026-12-11; W8, D103):** each reopen has its words — *Nominations closed with nobody standing.
+  They are open again.* · *Nobody voted. Nominations are open again.* · *‹name› can no longer take the seat. Nominations
+  are open again.* — shown where the runoff's line is.
 - **D89 — Reopened nominations keep their candidates (W6).** Those who stood still stand (they never withdrew); the
   closing count starts afresh with a new vote.
 - **D90 — Composed lines (W6, ⚑ owner to confirm).** `election <house>` with nominations open heads with the list's
@@ -966,6 +969,8 @@ outside the labor-code-sweep slate.
   the transcript's *Rankings: …* prints each ballot as its reply does (`1. Wren, 2. Ash`), ballots joined by `; `; a
   seat filled with no election on record shows only its holder. `withdraw` with the seat held says *You are not
   standing.*
+  ✅ **Resolved (owner, 2026-12-11):** kept as built — the open-nominations head reusing the list's line, rankings
+  joined by `; `, and *certifies itself ‹time›* on a carried closing count.
 - **D91 — The drive's cast (W6).** The Capital seat starts vacant; K is Clerk by the seam (`offices:
   ['clerk-of-the-courts']`); SP is an ordinary member (step 8's labor). Step 9 runs LAST, with W — elected in step 16 —
   as the Speaker. Step 16's twins run in the Consumer House at once: two bystanders with equal staged standing, one
@@ -1005,7 +1010,66 @@ outside the labor-code-sweep slate.
 - **D100 — `bill draft`'s title is one word or a quoted phrase (W7, found by the walk).** It was `greedy`, which keeps
   the quotes literally, so `bill draft "Walk"` titled the bill `"Walk"` — quotes and all — on the docket, the card and
   `Filed bill 14, ""Walk""` (hidden in the drive, whose author rewrites the title). Now as `veto`/`hold`'s reason
-  (W5): the quotes are the phrase's edges.
+  (W5): the quotes are the phrase's edges. ⚠ **Unwalked**: the fix landed after W7's walk and no walk has run since.
+- **D101 — The floor settles: a read with nothing due does not walk it (W8).** D95 coalesced the reads; the cost
+  underneath was every read walking every bill. `FloorLogic` keeps what the last walk left — the earliest moment anything
+  falls due (or none), the write count, and the settings it was walked at (the windows, the rule, the Speaker vote's
+  window) — and a reconcile that finds the game clock short of that moment, nothing written and the settings the same
+  returns at once. A write is what pokes the Govern screen (D94: every filing, every position cast or dropped), so the
+  poke became `written()`, which also counts. A walk that something wrote during — its own appends included — does not
+  settle the floor; the next read walks again and finds it so. D83 holds: a skipped read is still a reading
+  (`lastReadingS`), so no crossing is stamped before it; D11's true times and append-if-absent are the walk's, unchanged.
+  ⚠ **A standing change wakes nothing**: a roll's figures and any crossing a standing change makes move at the next
+  write, deadline or restart. Nothing in the kernel says *standing changed* (no event, no revision), and a fingerprint
+  would need a new `asWorld` site (`lint:world-reads`). For the owner / the capital faucet: its write could unsettle
+  the floor. Unit: `FloorLogic.reconcile.test.ts` (6 new cases — no roll read on a second read, a write and a deadline
+  and a changed window each make the next walk; each fails with the skip disabled, B2).
+- **D102 — One roll per stock per walk; positions and names once (W8).** The walk reads the three rolls at once and
+  keeps them; every count in it and in the reads while settled uses them. `VoteApi.houseCount` re-read the vote, its
+  ballots and the roll per house per bill, so `FloorLogic` now builds `HouseCount` itself from `VoteApi.positionsOf`
+  (read once per vote until the next walk or write) and the kept roll — the same count; `houseCount` is unchanged
+  (its callers are the unit tests). The names a docket prints (`PlayerApi.storedNameOf`) are read once per walk.
+  `InfluenceApi.rollOf` is untouched (the capital-faucet merge moves it to `StandingApi`). **Measured** on a wire world
+  (fresh database, ten bills on the floor, fourteen accounts, Atlas; scratch file, not committed): before — `bill`
+  13.2–17.3 s, `chamber` 5.5–9.3 s, `chamber capital` 5.7 s, `election` 5.7 s, `bill <n>` 7.9–11.3 s; after the skip
+  and the roll alone — `bill` 4.9–5.4 s, `chamber` 0.42–0.46 s, `election` 0.53 s, `bill <n>` 2.0–2.4 s (the positions
+  and the vote re-read per house); after the positions and names (a fresh world, the final code) — a
+  settled read: `bill` 0.33–0.41 s, `bill <n>` 0.26–0.73 s, `chamber` 0.46 s, `chamber capital` 0.53 s, `election`
+  0.56 s; the first read after a write walks the floor: `bill` 3.1 s (ten bills, three houses each).
+- **D103 — Why nominations reopened, worded (W8; owner 2026-12-11).** `ElectionView`'s `reopened` is `{ why, name }
+  | null` (was a boolean for the empty runoff only); a `reopened` event for an ineligible winner carries the winner's
+  `subject`, so the line can name them. Three rows beside the runoff's in `reasons/floor/election/lines/`
+  (`floor-election-reopened-nobody-standing`, `-empty-vote`, `-ineligible`; the runoff keeps `floor-election-reopened`);
+  the Govern screen words the four in `floorWords.ts`, where it already worded the runoff's.
+- **D104 — Step 18 reads every earlier read again, as text (W8).** Before the restart the drive reads `bill`, each of
+  the six bills, the three houses, `chamber` and the three elections, and the enacted law's and the Capital election's
+  documents; after it (standing restaged, the Prime Minister, the Clerk and the Speaker NOT re-seated) each must read
+  the same, then the seat in `office`, the Speaker's pen and the Prime Minister's refusal. Step 16's stored-ballot
+  check moved to the step's end, so a failure there stops nothing later steps stand on (B2 grouping).
+- **D105 — The soak drive (W8).** `floor.soak.dirty.wire.test.ts`: two `[span]` steps on the real windows, nothing
+  shortened — a week of held positions (daily, support only grows; the Capital count crosses and certifies itself;
+  each position weighs its full standing at the week's end) and the lapse/the Prime Minister's window (14 days
+  unseconded lapses; a bill two houses pass is enacted by silence). The decay is stated not exercisable in the file's
+  header and the first step's name. Consumer standing staged large so the cast alone makes the Consumer quorum in a
+  world of any size. Not run (the soak lane's, after merge).
+- **D106 — The law pack's notes (W8, G17).** Notes only, no provision's `text`: the Votes Act's header (the
+  legislature's votes shipped), 0.3's state (only the floor's votes are `compact`), 1.2's state (codified with
+  different words — support and oppose), 2.1's state removed and its deliberation names the electorate check; the
+  Standing Act's header (ConvictionLogic and ParticipationLogic gone; the faucets off and the grant), 2.1's state
+  (codified in part — the Compact character's own standing), 5.1's state removed and its deliberation names
+  `HouseCount`; the Offices Act's header (offices are rows; the Clerk is in code) and S.2's state (contradicted in code
+  — the Capital Speaker holds a pen). **Provisions whose TEXT the build contradicts** (for the owner's law
+  conversation): Votes 0.1 (*every vote asked today is secret and changeable* — bill votes are public); Votes 1.1 (*at
+  least two answers* — a ranked Speaker vote may have one, D88); Votes 1.2 (*yea and nay* — support and oppose); Votes
+  2.2 (every vote secret, ballots destroyed at close — bill positions are public by name and kept); Standing 0.1, 1.2,
+  1.4 (records written on every command — both faucets are off); Standing 1.1 (the formula gains the grant); Standing
+  2.1 (labor and capital summed across an account's characters — the roll weighs the Compact character's own); Standing
+  3.1 (participation halves — the grant never decays); Offices S.2 (the Speakers hold no pen — the Capital Speaker
+  holds one); Constitution III.4 (no law changes a chamber's method unless it passes it — the shares and windows are the
+  PM's `config` settings today). And a gap, not a contradiction: Constitution III.5 (a chamber may remove its Speaker —
+  no removal is built).
+- **D107 — Owner confirmations recorded (W8).** W4's D63, D67, D68 and the unmentioned waiting version were confirmed
+  as built (2026-12-11, D92); D88's and D90's ⚑ are resolved above; D100's fix is unwalked.
 ---
 
 ## ⭐⭐ Host placement
@@ -1266,6 +1330,15 @@ persistence.md (the reset verb's first use) brought current; api-normalization-s
 the grant make untrue; the Offices Act's owed-rename comment and S.2's note — no provision's `text` is touched; the
 provisions whose text the build contradicts are listed on the MR for the law conversation. The MR opens here; `pnpm
 test` runs once, beside it. Commit `feat(floor): W8 — the drive`.
+🟡 **Code and docs done; the drive pending the master merge** (`1882daa46d` speed fix · `98f4996bff` election words ·
+`ffa4489485` step 18, soak, speed file · `e6f5af8180` docs and law notes; ~1h20). With D101–D107: a settled floor is
+not walked again and a walk reads each roll, each vote's positions and each name once — measured 5–17 s a read before,
+0.3–0.7 s settled after (≈3 s for the first read after a write); the owner's three reopen lines; `floor.md` and nine docs
+current; the law pack's notes. ⏸ **Pending the capital-faucet master merge (coordinator, 2026-12-11):** the full
+blocking drive from a fresh database (steps 1–18), `floor.census.dirty`, B2 and the speed re-measure on the merged code
+— they run once, after it (the merge renames `InfluenceApi` → `StandingApi`, `producer` → `labor`; D101/D102 move with
+it). Surprise: the first cut (the roll passed into `VoteApi.houseCount`) still read 2–5 s — the vote, its ballots and
+the names were re-read per house per bill (D102).
 
 ---
 
@@ -1547,8 +1620,23 @@ master ee40859574..147ce667de (after W0): brings the House Rules Act law row in 
   and lockfile, the source-fingerprint tool · drive/walk: untouched (no floor, vote, subject or standing flow reads a
   lounge law row) · suite: at its moment · cost: 0.
 
+W8 (2026-12-11 21:00): code and docs done in ~1h20 of agent time (two 17-min fresh-world boots for the measurement).
+Remaining: the capital-faucet master merge (coordinator) · the blocking drive + census from fresh (~35 min: a 17-min
+boot) · B2, three fresh runs (~1h45) · the speed re-measure (~20 min) · the walk (D100, ~10 min) · `pnpm test` at
+code-complete (~15 min).
+
 → ≈ 14h of agent time to the MR's code-complete · risks: W2's census (seventeen consumers) and the client rail.
 
 ## Drive record
 
-*(appended at build time)*
+⏸ **Pending the master merge** (coordinator, 2026-12-11: the capital-faucet build landed at `02809d6bdd`; drive once,
+after merging it).
+
+| what | state |
+|---|---|
+| blocking drive `floor.dirty.wire.test.ts`, steps 1–18 from a fresh database | **pending** — step 18 (the restart, D104) written, never run; steps 1–17 were 17/17 at W6 |
+| `floor.census.dirty.wire.test.ts` | **pending** — 9/9 at W4 |
+| B2 (each checkpoint made to fail once) | **pending** — planned in three fresh runs: (1) a count's printed figure + step 16's stored-ballot secrecy (a sealed row keeps its voter) + a post-restart read (a bill missing after a restart), each attributable to its own step (3, 16, 18); (2) the PM's veto refusal (everCast flipped) + the seating (`seatElected` refused) — steps 7 and 16 first red; (3) a certification append removed — step 5 first red. B2 done for the unit tests: with the skip disabled, 4 of the 8 reconcile tests go red |
+| the speed measurement (`floor-speed.dirty.wire.test.ts`, D102) | **run** before the merge: before 5.5–17.3 s; after 0.26–0.73 s settled, 3.1 s the first read after a write (fresh database, ten bills, fourteen accounts; 17-min boot each). Re-measure after the merge |
+| the soak drive `floor.soak.dirty.wire.test.ts` (D105) | written; the soak lane's, after merge — not run |
+| the walk `e2e/tests/floor-walk.spec.ts` | 9/9 at W7; D100 (`bill draft`'s title) unwalked |
