@@ -427,6 +427,33 @@ the lounge is the wide social surface.**
    new player sees, but after the dorm people log in **at their bed** —
    because **beds are how you optimise the logged-out state.**
 
+## ⭐⭐⭐ The alpha: you live here — the couch night and the waking (2026-12-11) **[DECIDED — the owner]**
+
+The alpha world is the lounge, Dave's Bar and a small Market Street ([go-live-slate](../platform/go-live-slate.md)
+§ Roundup gap 4) — no dorm, no bed anywhere, so § *The logout correction* below (*"after the dorm people log in at their
+bed"*) does not hold yet: **in the alpha everyone lives in the lounge.** The owner: *"I want the lounge to be self
+sustaining, you should be able to play the game without ever leaving the lounge that's important."*
+
+1. **No beds in the lounge — its seating is somewhere to crash** *(the owner: "b works")*. Logging out is a night
+   where you lie ([sleep.md](../../subsystems/sleep.md) § the player's night); on the lounge's couches and armchairs the
+   night is **middling** — better than the floor, worse than a bed (rest quality from what you lie on). So the lounge
+   is livable with no residence, **and a real bed stays worth wanting** — the first demand a flophouse or a lease on
+   Market Street can supply. Rejected: floors only (a constant *"you slept badly"* nobody can act on — teach once, never
+   nag) and *logout returns you to the lounge* (breaks the night model; a safe-place switch soft limits refuse).
+2. **You wake up on a lounge couch, and nobody knows how anyone first got here** *(the owner: "c works")*. Every login
+   is a waking, so the first login is just the first waking — on a couch, a bar next door. **How anyone first arrives
+   is the lounge's standing mystery**: the regulars treat it as routine — *"First time? Everybody shows up like that"* —
+   and the place is easy about it. ⭐ *The world publishes data and withholds explanation* ([uncertainty.md](../../uncertainty.md)
+   Part 3b): everyone arrives the same way, it is observable, and nobody knows why — players may argue it, lore may grow
+   on it. Rejected: no story (the first screen is the syllabus) and *you came through the TPA* (it promises an elsewhere
+   the alpha cannot show — lens 3a).
+3. **Waking the newcomer is the regulars' job.** Augie, Mara and Remy greet the **newly woken**, once, as a ritual —
+   *newcomers, constantly; welcoming is renewable* (§ above). ⚠ That replaces greeting on every arrival (issue #61's
+   spam): one greeting, at the first waking.
+
+What it needs built: the couch as rest furniture in the lounge rows; the first-waking line; the regulars' greeting moved
+to the first waking. Small — the launch-world or launch-walk build.
+
 ## ⭐⭐⭐ Player-driven growth: it is not "spawn a room," it is START A TABLE
 
 Reframing the *act* fixes the floor for free. You are not creating

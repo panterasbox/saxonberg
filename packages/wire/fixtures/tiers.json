@@ -1,0 +1,8 @@
+{
+  "about": "Atlas's published limits per tier, read by the bench's walls (data-capacity D3). opsPerS is the tier's operations-a-second cap (null: none); storageMB its storage. Checked 2026-12-10; change a line when Atlas does.",
+  "tiers": {
+    "M0": { "opsPerS": 100, "storageMB": 512 },
+    "Flex": { "opsPerS": 500, "storageMB": 5120 },
+    "M10": { "opsPerS": null, "storageMB": 10240 }
+  }
+}

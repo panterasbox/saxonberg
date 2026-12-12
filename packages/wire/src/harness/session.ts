@@ -1008,7 +1008,12 @@ export class Session {
    * settle. A test that asserts structurally pays nothing at all, which
    * is one more reason to prefer `notes` and `query()`.
    */
-  async cmd(text: string): Promise<CommandResult> {
+  /**
+   * @param opts.timeoutMs how long to wait for the dispatch-response
+   *   (default `WIRE_FRAME_TIMEOUT`, 30 s). The bench passes its own: on a
+   *   loaded box a slow answer is a measurement, not a hang.
+   */
+  async cmd(text: string, opts: { timeoutMs?: number } = {}): Promise<CommandResult> {
     if (this.pendingDispatch) {
       throw new Error(
         `wire: '${text}' was sent while another command is still in ` +
@@ -1050,9 +1055,9 @@ export class Session {
               `target unambiguous — an MQL seed like 'me:i:<keyword>' ` +
               `binds to what you are carrying and nothing else.`
             : `wire: no dispatch-response for '${text}' within ` +
-              `${FRAME_TIMEOUT_MS}ms (session '${this.handle}')`;
+              `${opts.timeoutMs ?? FRAME_TIMEOUT_MS}ms (session '${this.handle}')`;
           reject(new Error(why));
-        }, FRAME_TIMEOUT_MS);
+        }, opts.timeoutMs ?? FRAME_TIMEOUT_MS);
         this.pendingDispatch = { resolve, reject, timer };
         this.ws.send(
           JSON.stringify({ type: 'command', payload: { text } })

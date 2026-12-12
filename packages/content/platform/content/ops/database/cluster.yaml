@@ -1,0 +1,6 @@
+# The live database's cluster (data-capacity D11; owner, 2026-12-10: the
+# cluster is a pen). Titled through `/ops` to the Prime Minister's seat.
+what: "The live database: the Atlas account, its project, and the live cluster's connection string (us-west-2, beside the box)."
+unlocks: "reading, changing and deleting the live database from outside the game; the cluster's tier and its bill."
+kept: "the Atlas account's sign-in, by the holder; the connection string in SSM and the box's config."
+checks: "the archive's log: a copy every night, and a drill each month and after every re-key; the bench's reports under ops/bench."

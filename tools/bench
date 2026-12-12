@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# bench — what an hour of ordinary play costs the database (data-capacity).
+#
+#   tools/bench [--venues a,b,c] [--players N] [--minutes M]
+#   tools/bench --budget          the weekly check against ops/bench/budget
+#
+# A bot crowd signs in at the lounge, walks to the venues named in
+# packages/wire/fixtures/venues.json (default: all of them), and plays at a
+# command every 5–10 seconds. The report prints KB a player-hour, database
+# operations a player-second and the player count at each wall, and is
+# recorded under ops/bench/<date>.md. Defaults: 30 players, 60 minutes.
+#
+# Where it runs (environment):
+#   WIRE_BOOT=1          boot this worktree's own world, bench it, stop it
+#   WIRE_REUSE=1         attach to the world a WIRE_KEEP_WORLD=1 run kept
+#   WIRE_SERVER_URL=…    attach to a running world (the live box: its public
+#                        HTTPS host, with TEST_AUTH_TOKEN from its .env)
+# Labels and places:
+#   BENCH_WHERE BENCH_TIER BENCH_REGION   the report's header (defaults:
+#                        "this worktree", M0, ?)
+#   BENCH_DIR            where reports go (default <repo>/ops/bench)
+#   BENCH_STAGER         founder | operator — who stocks the bar and funds the
+#                        market's players (default: founder in a world this
+#                        tool booted or kept, else the operator, who types the
+#                        one line this prints, as the Prime Minister)
+# The budget (--budget): ops/bench/budget names the budget's report; a commit
+# to it sets the budget. A rise over SOAK_BENCH_LIMIT_PCT (20) in ops a
+# player-second or KB a player-hour exits 3 and files (or comments on) a
+# `soak` issue through tools/lib/soak-issue.sh, with SOAK_GLAB (default glab;
+# a stub in the drive) run in SOAK_WORKTREE (default this checkout).
+#   BENCH_BUDGET         the pointer file (default <repo>/ops/bench/budget)
+#
+# Growth is read with the database driver from MONGODB_URI/MONGODB_DATABASE
+# (this worktree's packages/server/.env, overridden by the environment).
+set -euo pipefail
+# ⚠ A VS Code terminal's debugger hook makes node wait for an inspector.
+unset NODE_OPTIONS VSCODE_INSPECTOR_OPTIONS
+case "${1:-}" in -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;; esac
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT/packages/wire"
+TSX="$ROOT/packages/server/node_modules/.bin/tsx"
+case " $* " in *' --budget '*) ;; *) exec "$TSX" src/runner/bench.ts "$@" ;; esac
+
+ISSUE=$(mktemp)
+trap 'rm -f "$ISSUE"' EXIT
+rc=0
+BENCH_ISSUE_FILE="$ISSUE" "$TSX" src/runner/bench.ts "$@" || rc=$?
+if [ "$rc" = 3 ] && [ -s "$ISSUE" ]; then
+  SOAK_WORKTREE=${SOAK_WORKTREE:-$ROOT}
+  SOAK_GLAB=${SOAK_GLAB:-glab}
+  . "$ROOT/tools/lib/soak-issue.sh"
+  title=$(head -1 "$ISSUE")
+  said=$(file_issue "$title" "bench budget" "$(tail -n +2 "$ISSUE")")
+  echo "$said" | grep -q '^soak: \(filed\|commented\)' &&
+    echo "→ soak issue filed: \"$title\"" || echo "$said"
+fi
+exit "$rc"

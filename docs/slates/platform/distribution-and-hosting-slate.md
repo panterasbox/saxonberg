@@ -21,6 +21,14 @@ whether ours is there or not."* Steam is the channel: *"steam is a great platfor
 for getting your game out there especially if its really niche like ours is
 gonna be."*
 
+## 0a. Other copies are separate sovereigns, for now (2026-12-11) **[DECIDED — the owner]**
+
+The owner: *"separate sovereign for now, write the page."* A copy of Saxonberg is its own realm and polity; nothing —
+characters, money, titles, records, standing — crosses between realms (the antecedents slate's Phase B rule: importing
+is counterfeiting). Federation between realms is not ruled out, only not now. During the alpha other copies are allowed
+and not supported. The public statement is [docs/policies/running-your-own.md](../../policies/running-your-own.md).
+⚠ The names (Saxonberg, Pantera's Box) protect only once registered as trademarks — the owner's to do.
+
 ## 1. ⭐⭐ The business is managed hosting **[DECIDED — already documented]**
 
 The platform business model names it: **managed operations** — the copyright holder runs the infrastructure

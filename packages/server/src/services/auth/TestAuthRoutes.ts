@@ -13,10 +13,23 @@
  *   2. `TestHooks.authenticate` independently refuses unless
  *      `AUTH_MODE === 'test'`.
  *   3. `Server` throws on boot if `AUTH_MODE === 'test'` while
- *      `NODE_ENV === 'production'`.
+ *      `NODE_ENV === 'production'` — with ONE exception, below.
  *   4. If `TEST_AUTH_TOKEN` is set, requests must present it in the
  *      `X-Test-Auth` header.
- * Production never sets `AUTH_MODE`, so this route does not exist there.
+ *
+ * ⚠⚠ **The one exception: the bench hour (data-capacity D9).** Production
+ * boots in test mode only when `TEST_AUTH_TOKEN` is 32+ characters AND
+ * `BENCH_LOGIN_UNTIL` is a time in the future, no more than three hours
+ * ahead ({@link TestAuthRoutes.benchWindow}); otherwise it throws as
+ * before. Then `Server` calls {@link TestAuthRoutes.setupSignInOnly}, not
+ * `setup`: `/auth/test-login` ALONE is mounted (none of the other test
+ * routes exists), the token is REQUIRED on every request (401 without),
+ * it mints ordinary players only (a body asking for a grant, a spawn or
+ * more than one character is 400), and after the closing time it answers
+ * 404 with no restart. The two variables go into the box's `.env` by hand
+ * for the hour and never into SSM, so the next deploy erases them. ⛔ This
+ * exception is fenced by its unit tests; widening it (another route,
+ * another grant) is a design change, not an edit.
  *
  * The login endpoint reaches the SAME session state as the real OAuth
  * path (`session.passport.user = { id }`, set via `req.login`), so
@@ -34,6 +47,7 @@
  * realm's clock. The harness does, from outside the fiction, here.
  */
 
+import { timingSafeEqual } from 'crypto';
 import type { Express, Request, Response } from 'express';
 import type { Application } from '../../backend/Application';
 import { TestHooks, type TestLinkedAccounts, type TestCast } from '../../backend/TestHooks';
@@ -44,6 +58,23 @@ import type { VoteSecrecy } from '../../mud/lib/vote/Vote';
 import { FrontRoutes } from '../../backend/FrontRoutes';
 
 const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
+
+/** The bench hour's opening (data-capacity D9): the token, and when it closes. */
+export interface BenchWindow {
+  token: string;
+  /** Epoch milliseconds; at and after it, the sign-in answers 404. */
+  until: number;
+}
+
+/** The shortest token the bench hour accepts. */
+const BENCH_TOKEN_MIN = 32;
+/** The furthest ahead the bench hour may close. */
+const BENCH_MAX_AHEAD_MS = 3 * 60 * 60 * 1000;
+/** What a bench sign-in may not ask for: a grant, a spawn, a stream, a linked account, an age. */
+const BENCH_REFUSED = [
+  'wizard', 'offices', 'committees', 'parcels', 'vacate',
+  'streamer', 'linked', 'accountAgeS', 'startLocation',
+] as const;
 
 export class TestAuthRoutes {
   /**
@@ -59,168 +90,261 @@ export class TestAuthRoutes {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
-
-      const body = req.body as
-        | {
-            handle?: unknown;
-            withCharacter?: unknown;
-            startLocation?: unknown;
-            wizard?: unknown;
-            parcels?: unknown;
-            committees?: unknown;
-            offices?: unknown;
-            streamer?: unknown;
-            linked?: unknown;
-            characters?: unknown;
-            character?: unknown;
-            accountAgeS?: unknown;
-            vacate?: unknown;
-          }
-        | undefined;
-      const handle = String(body?.handle ?? 'default');
-      // Opt-in: provision a ready-to-play character so in-world E2E
-      // tests skip char-gen. Char-gen specs omit it (0 chars → intake).
-      const withCharacter = body?.withCharacter === true;
-      // Optional spawn override (e.g. a stable singleton room) so
-      // co-location E2E tests bypass the elastic lounge Warren. Ignored
-      // unless `withCharacter` provisions a fresh avatar.
-      const startLocation =
-        typeof body?.startLocation === 'string'
-          ? body.startLocation
-          : undefined;
-      // Opt-in wizard axis — authoring TypeScript (eval, a .ts write), and
-      // nothing else: it confers NO title (wizard-axis D13).
-      const wizard = body?.wizard === true;
-      // ⭐ Title to stage in: `eval --parcel <it>` as its holder could
-      // (TestHooks.#grantParcels — a transfer, not a bypass).
-      const parcels = body?.parcels;
-      if (
-        parcels !== undefined &&
-        !(
-          Array.isArray(parcels) &&
-          parcels.every((p) => typeof p === 'string' && p.startsWith('/'))
-        )
-      ) {
-        res
-          .status(400)
-          .json({ error: 'parcels must be an array of /-rooted paths' });
-        return;
-      }
-
-      // ⭐ Authority is a SEAT: the committees over these extents
-      // (`<extent>[:owner]`) and these offices (wizard-axis D13).
-      const committees = body?.committees;
-      const offices = body?.offices;
-      const isStrings = (v: unknown, rooted: boolean): boolean =>
-        Array.isArray(v) &&
-        v.every((x) => typeof x === 'string' && (!rooted || x.startsWith('/')));
-      if (committees !== undefined && !isStrings(committees, true)) {
-        res.status(400).json({
-          error: 'committees must be an array of /-rooted extents (`:owner` to own)',
-        });
-        return;
-      }
-      if (offices !== undefined && !isStrings(offices, false)) {
-        res.status(400).json({ error: 'offices must be an array of office keys' });
-        return;
-      }
-      // Offices to empty first (archive D36) — a seat no verb vacates.
-      const vacate = body?.vacate;
-      if (vacate !== undefined && !isStrings(vacate, false)) {
-        res.status(400).json({ error: 'vacate must be an array of office keys' });
-        return;
-      }
-
-      // ⭐ Synthetic linked carrier accounts (stream arrival A-12).
-      const linkedRaw = (body?.linked ?? {}) as Record<string, unknown>;
-      const linked: TestLinkedAccounts = {};
-      for (const k of ['twitch', 'kick', 'youtube'] as const) {
-        const v = linkedRaw[k];
-        if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v)) linked[k] = v;
-      }
-
-      // ⭐ A second character (front-page-sources W7): how many the account
-      // has, and which one this login's options apply to and plays.
-      // Up to four characters, so an index is 0–3 and a count 1–4.
-      const MAX_CHARACTERS = 4;
-      const inRange = (v: unknown, lo: number, hi: number): v is number =>
-        typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
-      const count = (v: unknown): v is number => inRange(v, 1, MAX_CHARACTERS);
-      const index = (v: unknown): v is number => inRange(v, 0, MAX_CHARACTERS - 1);
-      if (body?.characters !== undefined && !count(body.characters)) {
-        res.status(400).json({ error: `characters must be 1–${MAX_CHARACTERS}` });
-        return;
-      }
-      if (body?.character !== undefined && !index(body.character)) {
-        res.status(400).json({ error: `character must be an index 0–${MAX_CHARACTERS - 1}` });
-        return;
-      }
-      // How old the account is, in seconds (moderation W6: automod's first hour).
-      const ageOk = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 10 * 365 * 86_400;
-      if (body?.accountAgeS !== undefined && !ageOk(body.accountAgeS)) {
-        res.status(400).json({ error: 'accountAgeS must be a number of seconds, 0 to ten years' });
-        return;
-      }
-      const cast: TestCast = {
-        ...(count(body?.characters) ? { characters: body.characters } : {}),
-        ...(index(body?.character) ? { character: body.character } : {}),
-        ...(ageOk(body?.accountAgeS) ? { accountAgeS: body.accountAgeS } : {}),
-        ...(Array.isArray(vacate) ? { vacate: vacate as string[] } : {}),
-      };
-
-      void TestHooks.authenticate(
-        application,
-        handle,
-        (err, user) => {
-          // ⭐ A refused sign-up (a network ban, moderation D7) is a 403
-          // naming its reason — the drive asserts it.
-          if (err instanceof Refusal) {
-            res.status(403).json({ error: `test-login refused: ${err.reason}`, refused: err.reason });
-            return;
-          }
-          if (err || !user) {
-            console.error('TestAuthRoutes: test-login failed:', err);
-            // The message, not a bare 500 — a wrong parcel names the right one.
-            res.status(500).json({
-              error:
-                err instanceof Error
-                  ? `test-login failed: ${err.message}`
-                  : 'test-login failed',
-            });
-            return;
-          }
-          // Establish the real Passport session (sets
-          // session.passport.user = { id }), then return status.
-          req.login(user, (loginErr) => {
-            if (loginErr) {
-              console.error('TestAuthRoutes: req.login failed:', loginErr);
-              res.status(500).json({ error: 'session establishment failed' });
-              return;
-            }
-            res.json({
-              isAuthenticated: true,
-              user: { id: user.id },
-              ...(user.playerId ? { playerId: user.playerId } : {}),
-            });
-          });
-        },
-        withCharacter,
-        startLocation,
-        wizard,
-        (parcels as string[] | undefined) ?? [],
-        (committees as string[] | undefined) ?? [],
-        (offices as string[] | undefined) ?? [],
-        // ⭐ A broadcaster (stream arrival A2): a program named for the
-        // handle, created and run by the character — typed, not granted.
-        body?.streamer === true,
-        linked,
-        cast,
-        // The forged `X-Forwarded-For` a drive sends (test world only) is
-        // the sign-up address, as behind the real proxy.
-        PassportConfig.clientIpOf(req)
-      );
+      TestAuthRoutes.signIn(application, req, res);
     });
+    TestAuthRoutes.setupHarness(app, application);
+  }
 
+  /**
+   * ⚠ Whether this boot may run test mode, and on what terms (D9). Outside
+   * production: null — every test route mounts as ever. In production: the
+   * bench window when `TEST_AUTH_TOKEN` is 32+ characters and
+   * `BENCH_LOGIN_UNTIL` is a time no more than three hours ahead; otherwise it
+   * THROWS, naming what is missing. ⚠ A closing time already PAST is not a
+   * refusal: it is a window that has closed, and a restart after the hour
+   * (a crash, a reboot, a forgotten close) must still boot the live world —
+   * `setupSignInOnly` then mounts nothing (finalize audit, 2026-12-10).
+   */
+  public static benchWindow(env: NodeJS.ProcessEnv, now: number): BenchWindow | null {
+    if (env.NODE_ENV !== 'production') return null;
+    const missing: string[] = [];
+    const token = env.TEST_AUTH_TOKEN ?? '';
+    if (!token) missing.push('TEST_AUTH_TOKEN is not set');
+    else if (token.length < BENCH_TOKEN_MIN) {
+      missing.push(`TEST_AUTH_TOKEN is shorter than ${BENCH_TOKEN_MIN} characters`);
+    }
+    const raw = env.BENCH_LOGIN_UNTIL ?? '';
+    const until = Date.parse(raw);
+    if (!raw) missing.push('BENCH_LOGIN_UNTIL is not set');
+    else if (Number.isNaN(until)) missing.push(`BENCH_LOGIN_UNTIL is not a time: ${raw}`);
+    else if (until - now > BENCH_MAX_AHEAD_MS) {
+      missing.push(`BENCH_LOGIN_UNTIL is more than three hours ahead: ${raw}`);
+    }
+    if (missing.length > 0) {
+      throw new Error(
+        `Server: refusing to boot — AUTH_MODE=test with NODE_ENV=production opens only the bench sign-in, ` +
+          `which needs TEST_AUTH_TOKEN (${BENCH_TOKEN_MIN}+ characters) and BENCH_LOGIN_UNTIL ` +
+          `(a time within the next three hours): ${missing.join('; ')}`
+      );
+    }
+    return { token, until };
+  }
+
+  /**
+   * ⚠⚠ The bench hour (D9): mount `/auth/test-login` ALONE, for production.
+   * The token is required on every request (401 without it); a body that
+   * asks for a grant, a spawn or more than one character is 400; at and
+   * after `window.until` the route answers 404. One loud line at boot with
+   * the closing time, and again when it closes.
+   */
+  public static setupSignInOnly(app: Express, application: Application, window: BenchWindow): void {
+    const closes = new Date(window.until).toISOString();
+    if (Date.now() >= window.until) {
+      console.warn(
+        `Server: ⚠⚠ BENCH SIGN-IN CLOSED — its time (${new Date(window.until).toISOString()}) passed before this boot; ` +
+          'nothing is mounted. Remove AUTH_MODE, TEST_AUTH_TOKEN and BENCH_LOGIN_UNTIL from the env file.'
+      );
+      return;
+    }
+    console.warn(
+      `Server: ⚠⚠ BENCH SIGN-IN OPEN — /auth/test-login alone, token required, ordinary players only, until ${closes}`
+    );
+    const timer = setTimeout(() => {
+      console.warn(`Server: ⚠⚠ BENCH SIGN-IN CLOSED at ${closes} — /auth/test-login now answers 404`);
+    }, Math.max(0, window.until - Date.now()));
+    // The announcement never holds the process open.
+    timer.unref();
+
+    app.post('/auth/test-login', (req: Request, res: Response) => {
+      if (Date.now() >= window.until) {
+        res.status(404).json({ error: 'not found' });
+        return;
+      }
+      const sent = Buffer.from(req.get('x-test-auth') ?? '');
+      const want = Buffer.from(window.token);
+      if (sent.length !== want.length || !timingSafeEqual(sent, want)) {
+        res.status(401).json({ error: 'the bench sign-in needs its token' });
+        return;
+      }
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const asked = BENCH_REFUSED.filter((k) => body[k] !== undefined);
+      if (asked.length > 0) {
+        res.status(400).json({ error: `the bench sign-in mints ordinary players only; refused: ${asked.join(', ')}` });
+        return;
+      }
+      if ((body.characters !== undefined && body.characters !== 1) || (body.character !== undefined && body.character !== 0)) {
+        res.status(400).json({ error: 'the bench sign-in mints one character only' });
+        return;
+      }
+      TestAuthRoutes.signIn(application, req, res);
+    });
+  }
+
+  /** The sign-in itself, after the caller's token check: read the body, mint, log in. */
+  private static signIn(application: Application, req: Request, res: Response): void {
+    const body = req.body as
+      | {
+          handle?: unknown;
+          withCharacter?: unknown;
+          startLocation?: unknown;
+          wizard?: unknown;
+          parcels?: unknown;
+          committees?: unknown;
+          offices?: unknown;
+          streamer?: unknown;
+          linked?: unknown;
+          characters?: unknown;
+          character?: unknown;
+          accountAgeS?: unknown;
+          vacate?: unknown;
+        }
+      | undefined;
+    const handle = String(body?.handle ?? 'default');
+    // Opt-in: provision a ready-to-play character so in-world E2E
+    // tests skip char-gen. Char-gen specs omit it (0 chars → intake).
+    const withCharacter = body?.withCharacter === true;
+    // Optional spawn override (e.g. a stable singleton room) so
+    // co-location E2E tests bypass the elastic lounge Warren. Ignored
+    // unless `withCharacter` provisions a fresh avatar.
+    const startLocation =
+      typeof body?.startLocation === 'string'
+        ? body.startLocation
+        : undefined;
+    // Opt-in wizard axis — authoring TypeScript (eval, a .ts write), and
+    // nothing else: it confers NO title (wizard-axis D13).
+    const wizard = body?.wizard === true;
+    // ⭐ Title to stage in: `eval --parcel <it>` as its holder could
+    // (TestHooks.#grantParcels — a transfer, not a bypass).
+    const parcels = body?.parcels;
+    if (
+      parcels !== undefined &&
+      !(
+        Array.isArray(parcels) &&
+        parcels.every((p) => typeof p === 'string' && p.startsWith('/'))
+      )
+    ) {
+      res
+        .status(400)
+        .json({ error: 'parcels must be an array of /-rooted paths' });
+      return;
+    }
+
+    // ⭐ Authority is a SEAT: the committees over these extents
+    // (`<extent>[:owner]`) and these offices (wizard-axis D13).
+    const committees = body?.committees;
+    const offices = body?.offices;
+    const isStrings = (v: unknown, rooted: boolean): boolean =>
+      Array.isArray(v) &&
+      v.every((x) => typeof x === 'string' && (!rooted || x.startsWith('/')));
+    if (committees !== undefined && !isStrings(committees, true)) {
+      res.status(400).json({
+        error: 'committees must be an array of /-rooted extents (`:owner` to own)',
+      });
+      return;
+    }
+    if (offices !== undefined && !isStrings(offices, false)) {
+      res.status(400).json({ error: 'offices must be an array of office keys' });
+      return;
+    }
+    // Offices to empty first (archive D36) — a seat no verb vacates.
+    const vacate = body?.vacate;
+    if (vacate !== undefined && !isStrings(vacate, false)) {
+      res.status(400).json({ error: 'vacate must be an array of office keys' });
+      return;
+    }
+
+    // ⭐ Synthetic linked carrier accounts (stream arrival A-12).
+    const linkedRaw = (body?.linked ?? {}) as Record<string, unknown>;
+    const linked: TestLinkedAccounts = {};
+    for (const k of ['twitch', 'kick', 'youtube'] as const) {
+      const v = linkedRaw[k];
+      if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v)) linked[k] = v;
+    }
+
+    // ⭐ A second character (front-page-sources W7): how many the account
+    // has, and which one this login's options apply to and plays.
+    // Up to four characters, so an index is 0–3 and a count 1–4.
+    const MAX_CHARACTERS = 4;
+    const inRange = (v: unknown, lo: number, hi: number): v is number =>
+      typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
+    const count = (v: unknown): v is number => inRange(v, 1, MAX_CHARACTERS);
+    const index = (v: unknown): v is number => inRange(v, 0, MAX_CHARACTERS - 1);
+    if (body?.characters !== undefined && !count(body.characters)) {
+      res.status(400).json({ error: `characters must be 1–${MAX_CHARACTERS}` });
+      return;
+    }
+    if (body?.character !== undefined && !index(body.character)) {
+      res.status(400).json({ error: `character must be an index 0–${MAX_CHARACTERS - 1}` });
+      return;
+    }
+    // How old the account is, in seconds (moderation W6: automod's first hour).
+    const ageOk = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 10 * 365 * 86_400;
+    if (body?.accountAgeS !== undefined && !ageOk(body.accountAgeS)) {
+      res.status(400).json({ error: 'accountAgeS must be a number of seconds, 0 to ten years' });
+      return;
+    }
+    const cast: TestCast = {
+      ...(count(body?.characters) ? { characters: body.characters } : {}),
+      ...(index(body?.character) ? { character: body.character } : {}),
+      ...(ageOk(body?.accountAgeS) ? { accountAgeS: body.accountAgeS } : {}),
+      ...(Array.isArray(vacate) ? { vacate: vacate as string[] } : {}),
+    };
+
+    void TestHooks.authenticate(
+      application,
+      handle,
+      (err, user) => {
+        // ⭐ A refused sign-up (a network ban, moderation D7) is a 403
+        // naming its reason — the drive asserts it.
+        if (err instanceof Refusal) {
+          res.status(403).json({ error: `test-login refused: ${err.reason}`, refused: err.reason });
+          return;
+        }
+        if (err || !user) {
+          console.error('TestAuthRoutes: test-login failed:', err);
+          // The message, not a bare 500 — a wrong parcel names the right one.
+          res.status(500).json({
+            error:
+              err instanceof Error
+                ? `test-login failed: ${err.message}`
+                : 'test-login failed',
+          });
+          return;
+        }
+        // Establish the real Passport session (sets
+        // session.passport.user = { id }), then return status.
+        req.login(user, (loginErr) => {
+          if (loginErr) {
+            console.error('TestAuthRoutes: req.login failed:', loginErr);
+            res.status(500).json({ error: 'session establishment failed' });
+            return;
+          }
+          res.json({
+            isAuthenticated: true,
+            user: { id: user.id },
+            ...(user.playerId ? { playerId: user.playerId } : {}),
+          });
+        });
+      },
+      withCharacter,
+      startLocation,
+      wizard,
+      (parcels as string[] | undefined) ?? [],
+      (committees as string[] | undefined) ?? [],
+      (offices as string[] | undefined) ?? [],
+      // ⭐ A broadcaster (stream arrival A2): a program named for the
+      // handle, created and run by the character — typed, not granted.
+      body?.streamer === true,
+      linked,
+      cast,
+      // The forged `X-Forwarded-For` a drive sends (test world only) is
+      // the sign-up address, as behind the real proxy.
+      PassportConfig.clientIpOf(req)
+    );
+  }
+
+  /** Every test route but the sign-in: mounted outside production only. */
+  private static setupHarness(app: Express, application: Application): void {
     // ⭐ The sign-in RETURN (stream arrival D8): a real navigation back to the
     // client, the way a provider's callback lands — signed in as
     // `test-login` signs in, then the SAME `AuthRoutes.finishSignIn`. The
@@ -705,7 +829,7 @@ export class TestAuthRoutes {
 
     console.warn(
       'TestAuthRoutes: ⚠  /auth/test-login, /auth/test-clock, /auth/test-weather, ' +
-        '/auth/test-ship, /auth/test-stage, /auth/test-nourish, /auth/test-tire, /auth/test-arrive and /auth/test-hand are MOUNTED (test seams). Never in production.'
+        '/auth/test-ship, /auth/test-stage, /auth/test-nourish, /auth/test-tire, /auth/test-arrive and /auth/test-hand are MOUNTED (test seams). Outside production only.'
     );
   }
 }
