@@ -754,13 +754,24 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
         }
         times['look:solo'] = solo;
       }
+      // ⭐ Every bot looks around first, as a person does on arrival. On the
+      // live box a way typed the instant the character was made was refused
+      // (the bar's gate; the network fell through to casting) — the body was
+      // not settled yet (2026-12-11, the first live bench).
+      if (i > 0) {
+        const start = performance.now();
+        const r = await s.cmd('look', answer);
+        commands++;
+        count(venue.name, 'look', r.status === 'ok', performance.now() - start);
+      }
       for (const step of venue.way) {
         const start = performance.now();
         const r = await s.cmd(step, answer);
         commands++;
         count(venue.name, step.split(' ')[0]!, r.status === 'ok', performance.now() - start);
         if (r.status !== 'ok') {
-          throw new BenchVenueError(`bench: the way to ${venue.name} was refused at \`${step}\`: ${why(r)}`);
+          const said = (await r.said()).replace(/\s+/g, ' ').trim().slice(0, 300);
+          throw new BenchVenueError(`bench: the way to ${venue.name} was refused at \`${step}\`: ${why(r)} — "${said}"`);
         }
       }
     });
