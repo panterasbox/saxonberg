@@ -581,7 +581,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     not serve people, it serves the money."* No counter, no NPC.
 12. **A Street — Residence Row** — six red-brick row houses with colored doors (the yellow one is number 4), stoops and
     boot scrapers, lindens behind a fence. **The six units open in the alpha** (the owner) — **the alpha's only real
-    beds: a lease on Residence Row is the first thing worth buying**, the lounge couch the free night. **One NPC, the
+    beds: a lease on Residence Row is the first thing worth buying**, the lounge's cushioned floor the free night. **One NPC, the
     letting agent**, in the lettings office at number 1 (LETTINGS — RESIDENCE ROW — ENQUIRE WITHIN), leasing by the
     shipped residence lease (Seznick House's precedent; cf. #203). The units are the city's; the rent is the city's.
 

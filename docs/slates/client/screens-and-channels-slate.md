@@ -140,7 +140,7 @@ until someone at the Post wants to run it.
 
 - **The TV** — a `Screen` row fixed to the wall (`fixedInPlace`), `pairing: remote`, **one in every lounge room**;
   budded rooms get theirs through the room's own props. On the cellar's mana converter, first to shed. Its line in the
-  room says what is on and who is watching (*"The screen over the couch shows C-PAN: Bill 12 closes in 52 minutes. Three
+  room says what is on and who is watching (*"The screen above the cushions shows C-PAN: Bill 12 closes in 52 minutes. Three
   people are watching."*). **Default: C-PAN.**
 - **The remote** — a real thing you can pick up and hold, **on a chain: it cannot leave the room** (the owner: *"the
   remote's on a chain, it can't leave the room"*). Cordage already models a thing tied to another
