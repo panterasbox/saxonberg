@@ -883,6 +883,53 @@ outside the labor-code-sweep slate.
   *Awaiting the Prime Minister: none.*; *Recently:* is omitted when empty, and lists every closed bill, newest first
   (bills die nightly with the accounts, so the list is the day's). ⚑ Both are readings of the transcript, for the
   owner to confirm.
+- **D69 — `BillLedger`, a value class (W5, B1).** D3's stage function and everything the clock makes due live in
+  `lib/governance/BillLedger.ts` — pure, built from the bill's record, the windows and each house's `HouseCount`
+  (moved in time with `HouseCount.at`), never reading the store or the clock: the `HouseCount` precedent, and what
+  makes *every stage transition as a pure function* unit-testable. `FloorLogic` appends what it says is due and does
+  what each event entails. Genuinely new beside S5/S6: neither counts a bill's stages.
+- **D70 — The events (W5).** `crossed`, `voided`, `certified { by: itself | the Speaker, support%, oppose% }`,
+  `held { reason }`, `released`, `vetoed { reason }`, `enacted { how: signed | silence | overridden }`, `lapsed { how:
+  unseconded | floor }`, `told { what }` — each per version and house where it has one. *Passed* is derived (the
+  version's second certification), never appended.
+- **D71 — The floor lapse (W5).** Counted from the bill's **first** second, so an amendment does not reset it; it
+  applies only to a bill that has not passed (*"60 days on the floor without passing"*) — a vetoed bill has passed, so
+  it stays on the floor until the houses override it (or the nightly wipe).
+- **D72 — A hold over the window's end (W5).** A held count does not certify itself; released after its window's end,
+  it is decided **at the release** — certified if it still carries then, else void (N1's rule at the moment the hold
+  lifts). `chamber certify` on a held count certifies it.
+- **D73 — Whose house a Speaker acts in (W5).** `certify`/`hold`/`release` act in the house whose Speaker seat the
+  actor holds (`holdsOffice`; the first, in the houses' order, for a test seam that seats two). Every refusal checks
+  the seat first; the PM holds no Speaker seat, so cannot stand in.
+- **D74 — ⚠ The roll is read now (W5, risk 3's neighbor).** A crossing is found from the count *as the ballots and
+  standings stand at the reading*, moved back in time; a standing that changes between readings is therefore applied
+  to the past it was not there for (a house crossing only because of standing granted later is stamped before the
+  grant). The wake and every read keep the gap short; the drive stages the third house's labor with a **fresh**
+  position, after the veto. For the owner/W8: a standing change could poke a reconcile (the faucet's write is the
+  natural moment), or a crossing be floored at the latest reading — neither built here.
+- **D75 — `chamber`'s lines (W5).** § The words govern where they differ from the transcript: quorum in weight
+  (`Members: 14 · quorum 1,000 of 3,000`, no *present*); *carried at* and *deadline* print the full time words; the
+  list line omits *waiting certification* when nothing waits; a held count is listed under *Held*, not waiting; the
+  room line prints only when the room's subject exists (W6 ships it); a Speaker's *(since …)* prints only when the
+  record has one — W6's election records it; a seat filled by the test seam has none.
+- **D76 — A missing reason is the logic's refusal (W5).** `bill veto`'s and `chamber hold`'s `reason` are not required
+  by the parser, so the words' *A veto needs a reason.* / *A hold needs a reason.* answer, not the usage line.
+- **D77 — `DocumentApi.enactLaw(billPath, kind)` (W5).** It takes the kind (the kernel names `law` only in
+  `FloorLogic`, D8) and refuses a target holding another; `enactment` is a write beside `save` in the funnel, refused
+  for a filed kind. It writes the enacted version's body with `status: in-force`, `version` the next `vN` (`v1` for a
+  new law), `enactment.when` the game date, `deliberation: [the bill's path]`. The `enacted` event is filed first and
+  `enactLaw` reads it — the pin.
+- **D78 — *Recently* lists a veto (W5).** § The words' `12 vetoed: "‹reason›".` is shown while the vetoed bill also
+  stays in *On the floor*; once overridden it reads `12 overridden — enacted.` A passed bill is under *Awaiting the
+  Prime Minister* only.
+- **D79 — The crawl's lines (W5).** The self-certified carriage is the transcript's line; a Speaker's, an enactment
+  and a veto are § Elsewhere's. Offered through `StreamApi.offerRealmLine` to hosts on air; the drive casts no
+  streamer, so no step reads them yet (W8).
+- **D80 — An empty Capital House sends no Fund row (W5).** The front route drops the slice when no member holds
+  capital (the hiring block's *an empty slice is not sent*); otherwise `capitalHouse: { capital, members }`.
+- **D81 — The drive's clock (W5).** A blocking drive's jump is a game day at most (`test clock … SPAN step`), so P
+  shortens `conviction.buildPeriodSeconds` and the windows with `config` to an hour or two each; the Capital Speaker
+  is seated by the test seam from step 1 (so step 1's `chamber` reads a Speaker for Capital until W6 elects one).
 ---
 
 ## ⭐⭐ Host placement
@@ -1060,6 +1107,8 @@ channel view filters out `cockpit terminal`'s own reply, so the new chat-mode e2
 chat template keys on `<chan id>`, which chat lines do not carry (only `broadcast` does) — the theme's
 `channelDefaults` (`gossip`/`trade`/`newbie`) match nothing, before and after W3; left. The client's vitest needs
 `--minWorkers=1` beside `--maxWorkers=2` (else tinypool refuses).
+✅ The composed hint lines (D58's empty note and forum landing naming `subject make` / `forum on`) are confirmed by the
+owner (2026-12-11: *"the hint lines are fine"*).
 
 **W4 — The bill.** *(D1–D7, D9, D17, D24; S1, S2, S4, S13)*
 `FloorApi` ↔ `FloorLogic` (docket, bill, draft, file, second, hold, drop, amend with versions); the `bill` kind;
@@ -1093,6 +1142,15 @@ lapses; the PM refused after a position, after a dropped position, and after a p
 notice told once, and owed when the author is away.
 *Acceptance:* drive steps 1 (chamber half), 4–8, 10; step 9 with the Speaker seated by the test seam. *Lands alone:*
 with no Speaker, counts certify themselves — the law's own vacant-seat case. Commit `feat(floor): W5`.
+✅ **Done** (`a59710a7ab` + the drive's fixes, ~2h10 incl. three ~17-min fresh-world boots). Landed as planned, with
+D69–D81: the rules are a pure `BillLedger` (19 unit tests), `FloorLogic` appends what it says is due and acts on it.
+Wire (WIRE_PORT=2112, owned world, reset first): `floor.dirty` **11/11** (steps 1–11; 27 min, 17 of them the boot).
+Surprises: a blocking drive may not move the clock past a game day, so the PM shortens the build period and windows
+(D81); a `greedy` arg keeps its quotes, so a veto's or hold's reason is one quoted word; the roll is read now, so a
+standing granted later reaches back (D74, for the owner); an empty Capital House sent `0 · 0` (D80). ⚠ Not raised:
+`lint:subcommand-words` 56 / 55 — `chamber release` against fishing's flat `release` (not one of the ruled words);
+`hold` and `certify` collide with nothing. Also fixed: `lint:test-content`'s nine W2 tests (one more than counted)
+name `/test/**`; `chamber` is a mind verb in `check-command-views` like `bill`. The crawl is wired, not driven (D79).
 
 **W6 — The election, the room, the pen.** *(D25, D27, D30; S3, S11, S17)*
 The `election` kind and its register row; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`;
