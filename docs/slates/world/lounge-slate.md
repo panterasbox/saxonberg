@@ -482,7 +482,7 @@ to the first waking. Small — the launch-world or launch-walk build.
   restage, and a teach-once line says so ([furnishing.md](../../subsystems/furnishing.md)). ⚠ In an always-running game a
   busy room may never restage, so the owner: *"we don't want people's clothes laying on the ground forever so we do need
   some sort of cleanup."*
-- ⚠ **Proposed, not yet ruled: Steward 6 tidies** — on its pizza rounds it buses Dave's glassware back to the bar (the
+- ⭐ **Steward 6 tidies** (the owner: *"steward tidying is fine"*) — on its pizza rounds it buses Dave's glassware back to the bar (the
   bar's stock of clean glasses depends on it), clears empty pizza boxes, and takes anything else left on the floor to a
   **lost-and-found box** at the bar, where title says whose each thing is and its owner can claim it for a while.
 - **The cushions do not keep dirt** — a guard while the alpha has no laundry ([textiles-slate](../trades/textiles-slate.md)
