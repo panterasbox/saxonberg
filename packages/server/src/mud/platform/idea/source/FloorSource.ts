@@ -9,21 +9,33 @@
  * not.
  *
  * ⭐ P17: it is told by a METHOD CALL, never an event — `FloorLogic` pokes
- * it (`SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null)`) after every
- * write it files and every position cast or dropped, which covers each
- * reconcile that appended (an append is a filing). The answer is
- * everyone's (every read is public), so the poke names no holder.
+ * it (`SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null, { body, isDefault })`)
+ * after every write it files and every position cast or dropped, which
+ * covers each reconcile that appended (an append is a filing). The poke
+ * names no holder; it names the body written.
  *
  * One flush per beat (`ScheduleApi.schedule(0, …)`, `WhichSource`'s shape),
  * and one read per distinct scope in a flush however many screens hold it.
  *
- * ⭐⭐ **`mine` is the one scope that is not everyone's** (D114, owner
+ * ⭐⭐ **`mine` is a scope that is not everyone's** (D114, owner
  * 2026-12-11): the viewer's own positions, ballots and seats, read by the
  * subscription's OWN body as itself (`Citizen.ownFloor`) and pushed to that
  * subscription alone — never shared between subscriptions, never read for a
  * holder the session does not drive. A floor poke (`null`) re-reads it with
  * every scope; a ballot pokes its voter's body, which re-reads only that
  * body's `mine`.
+ *
+ * ⭐⭐ **A scope that names a body (`in`, bodies D141) is not everyone's
+ * either** (D178): a body's books may be private to its members, and a
+ * flush has no viewer — so every scope with `in` is read by its
+ * subscription's own body as itself, with that body's own right to read
+ * (`Citizen.ownFloor`), and never shared: a reader and a non-reader of a
+ * private body subscribed to the same scope in one flush each get their
+ * own answer (the books, or the store's refusal). The default body's
+ * scopes (no `in` — the Compact's, public) are read once for everyone.
+ * A floor poke names the body written (`FloorPoke`): the default body's
+ * scopes re-read for the default body, a named scope for a body its word
+ * names.
  */
 
 import { Idea } from '../../../lib/stuff/Idea';
@@ -33,7 +45,8 @@ import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { ScheduleApi } from '../../../api/schedule';
-import { FloorApi } from '../../../api/floor';
+import { FloorApi, type FloorPoke } from '../../../api/floor';
+import { GrammarApi } from '../../../api/grammar';
 import { MixinApi } from '../../../api/mixin';
 import {
   SubscriptionSourceMixin,
@@ -62,10 +75,8 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
 
   /** Runtime: every open subscription — the answers are everyone's. */
   private subs: Set<Subscription> = new Set();
-  /** Every scope wants re-reading (a floor poke). */
-  private dirty = false;
-  /** Only these `mine` subscriptions do (their body's ballot). */
-  private dirtyMine: Set<Subscription> = new Set();
+  /** The subscriptions a poke since the last flush reaches — they re-read at the next beat. */
+  private due: Set<Subscription> = new Set();
   private flushing = false;
 
   @CallSecurity(SubscriptionSourceCallers)
@@ -75,7 +86,7 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
   ): Promise<FloorSnapshot | SubscriptionRefusal> {
     const p = this.paramsOf(params);
     if (p === null) return { refused: true, reason: 'resolve', detail: 'a floor scope is docket, bill, chamber or election' };
-    const answer = p.scope === 'mine' ? await this.readMine(sub) : await this.read(p);
+    const answer = await this.readFor(sub, p);
     if (answer instanceof Refusal) return { refused: true, reason: 'resolve', detail: answer.reason };
     if (!sub.isOpen()) return { refused: true, reason: 'closed', detail: 'unsubscribed while opening' };
     const state: SentState = { params: p, json: JSON.stringify(answer) };
@@ -87,7 +98,7 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
   @CallSecurity(SubscriptionSourceCallers)
   public override closeSubscription(sub: Subscription): void {
     this.subs.delete(sub);
-    this.dirtyMine.delete(sub);
+    this.due.delete(sub);
   }
 
   /**
@@ -96,82 +107,128 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
    * — only that body's `mine` subscriptions re-read.
    */
   @CallSecurity(SubscriptionSourceCallers)
-  public override pokeSubscriptions(holder: Stuff | null, _hint?: unknown): void {
+  public override pokeSubscriptions(holder: Stuff | null, hint?: unknown): void {
     if (this.subs.size === 0) return;
     if (holder === null) {
-      for (const sub of this.subs) sub.noteCause();
-      this.dirty = true;
+      const poke = (hint ?? null) as FloorPoke | null;
+      for (const sub of this.subs) {
+        if (poke !== null && !this.reads(sub, poke)) continue;
+        sub.noteCause();
+        this.due.add(sub);
+      }
+      if (this.due.size === 0) return;
     } else {
       for (const sub of this.subs) {
         if ((sub.state as SentState).params.scope !== 'mine' || sub.holder() !== holder) continue;
         sub.noteCause();
-        this.dirtyMine.add(sub);
+        this.due.add(sub);
       }
-      if (this.dirtyMine.size === 0) return;
+      if (this.due.size === 0) return;
     }
     this.arm();
+  }
+
+  /**
+   * Does a write to the poke's body reach this subscription? A scope of the
+   * default body for the default body's writes; a scope naming a body for
+   * a body its word names (`GrammarApi.pathAmong`, the one naming rule).
+   * `mine` reads its body's part, as any scope does.
+   */
+  private reads(sub: Subscription, poke: FloorPoke): boolean {
+    const named = (sub.state as SentState).params.in;
+    if (named === undefined) return poke.isDefault;
+    return GrammarApi.pathAmong(named, [poke.body]).kind === 'one';
   }
 
   /** A scope as the client asked it, or null for one this source does not answer. */
   private paramsOf(params: unknown): FloorSubscriptionParams | null {
     const p = (params ?? {}) as Partial<Record<string, unknown>>;
     const house = typeof p['house'] === 'string' ? { house: p['house'] } : {};
+    // D141: the body, as `--in` names it; absent (or blank), the default body.
+    const named = typeof p['in'] === 'string' && p['in'].trim() !== '' ? { in: p['in'].trim() } : {};
     switch (p['scope']) {
       case 'docket':
-        return { scope: 'docket' };
+        return { scope: 'docket', ...named };
       case 'bill':
-        return typeof p['bill'] === 'number' && Number.isInteger(p['bill']) ? { scope: 'bill', bill: p['bill'] } : null;
+        return typeof p['bill'] === 'number' && Number.isInteger(p['bill']) ? { scope: 'bill', bill: p['bill'], ...named } : null;
       case 'chamber':
-        return { scope: 'chamber', ...house };
+        return { scope: 'chamber', ...house, ...named };
       case 'election':
-        return { scope: 'election', ...house };
+        return { scope: 'election', ...house, ...named };
       case 'mine':
-        return { scope: 'mine' };
+        return { scope: 'mine', ...named };
       default:
         return null;
     }
   }
 
-  /**
-   * ⭐ The subscription's own body's part (D114), read by that body as
-   * itself. A session driving no citizen (no player body) holds nothing.
-   */
-  private async readMine(sub: Subscription): Promise<FloorSnapshot | Refusal> {
-    const holder = sub.holder();
-    if (holder === null || !MixinApi.isCitizen(holder)) {
-      return { scope: 'mine', mine: { positions: [], ballots: [], seats: [], executive: false } };
-    }
-    const mine = await holder.ownFloor();
-    return mine instanceof Refusal ? mine : { scope: 'mine', mine };
+  /** Is this subscription read for its own viewer alone — `mine`, or any scope naming a body (D114, D178)? */
+  private isOwn(p: FloorSubscriptionParams): boolean {
+    return p.scope === 'mine' || p.in !== undefined;
   }
 
-  /** The scope's answer, from `FloorApi`'s own read — or that read's refusal (no such bill, no such house). */
+  /**
+   * ⭐ One subscription's answer: a shared scope read for everyone, or — for
+   * `mine` and a scope naming a body — read by the subscription's own body
+   * as itself (`Citizen.ownFloor`). A session driving no citizen holds no
+   * part of its own, and reads a named body's scope with nobody's right to
+   * read it (a private body's then refuses).
+   */
+  private async readFor(sub: Subscription, p: FloorSubscriptionParams): Promise<FloorSnapshot | Refusal> {
+    const holder = sub.holder();
+    const citizen = holder !== null && MixinApi.isCitizen(holder) ? holder : null;
+    if (p.scope === 'mine') {
+      if (citizen === null) return { scope: 'mine', mine: { positions: [], ballots: [], seats: [], executive: false } };
+      const inBody = p.in;
+      const mine = await citizen.ownFloor(() => FloorApi.mine(inBody));
+      return mine instanceof Refusal ? mine : { scope: 'mine', mine };
+    }
+    if (p.in === undefined || citizen === null) return this.read(p);
+    return citizen.ownFloor(() => this.read(p));
+  }
+
+  /**
+   * The scope's answer, from `FloorApi`'s own read — or that read's refusal
+   * (no such bill, no such house, no such body, a private body's books).
+   * ⚠ A non-reader's `chamber` read answers counts alone (R2) — the
+   * terminal's line, not the screen's: the screen serves the body's readers
+   * (D152), so it is the store's refusal here.
+   */
   private async read(p: Exclude<FloorSubscriptionParams, { scope: 'mine' }>): Promise<FloorSnapshot | Refusal> {
-    switch (p.scope) {
-      case 'docket': {
-        const docket = await FloorApi.docket();
-        return docket instanceof Refusal ? docket : { scope: 'docket', docket };
-      }
-      case 'bill': {
-        const bill = await FloorApi.bill(String(p.bill));
-        return bill instanceof Refusal ? bill : { scope: 'bill', bill };
-      }
-      case 'chamber': {
-        if (p.house === undefined) {
-          const chambers = await FloorApi.chambers();
-          return chambers instanceof Refusal ? chambers : { scope: 'chamber', chambers };
+    try {
+      switch (p.scope) {
+        case 'docket': {
+          const docket = await FloorApi.docket(p.in);
+          return docket instanceof Refusal ? docket : { scope: 'docket', docket };
         }
-        const one = await FloorApi.chamber(p.house);
-        return one instanceof Refusal ? one : { scope: 'chamber', chambers: [one] };
-      }
-      case 'election': {
-        if (p.house === undefined) {
-          const elections = await FloorApi.elections();
-          return elections instanceof Refusal ? elections : { scope: 'election', elections };
+        case 'bill': {
+          const bill = await FloorApi.bill(String(p.bill), p.in);
+          return bill instanceof Refusal ? bill : { scope: 'bill', bill };
         }
-        const one = await FloorApi.election(p.house);
-        return one instanceof Refusal ? one : { scope: 'election', elections: [one] };
+        case 'chamber': {
+          if (p.house === undefined) {
+            const chambers = await FloorApi.chambers(p.in);
+            if (chambers instanceof Refusal) return chambers;
+            if (!Array.isArray(chambers)) return new Refusal('document-read-denied', { path: String(p.in ?? '') });
+            return { scope: 'chamber', chambers };
+          }
+          const one = await FloorApi.chamber(p.house, p.in);
+          return one instanceof Refusal ? one : { scope: 'chamber', chambers: [one] };
+        }
+        case 'election': {
+          if (p.house === undefined) {
+            const elections = await FloorApi.elections(p.in);
+            return elections instanceof Refusal ? elections : { scope: 'election', elections };
+          }
+          const one = await FloorApi.election(p.house, p.in);
+          return one instanceof Refusal ? one : { scope: 'election', elections: [one] };
+        }
       }
+    } catch (err) {
+      // A body named that is no body (or two) is the read's refusal, thrown
+      // by its naming (D122) — the subscription's answer, not a failure.
+      if (err instanceof Refusal) return err;
+      throw err;
     }
   }
 
@@ -184,27 +241,26 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
 
   private async flush(): Promise<void> {
     try {
-      const all = this.dirty;
-      this.dirty = false;
-      const only = this.dirtyMine;
-      this.dirtyMine = new Set();
+      const only = this.due;
+      this.due = new Set();
       // One read per distinct public scope, however many screens hold it —
       // all asked at once, so they share the floor's one reconcile. Each
       // `mine` is read for its own subscription alone (D114).
-      const subs = [...this.subs].filter((sub) => sub.isOpen() && (all || only.has(sub)));
+      const subs = [...this.subs].filter((sub) => sub.isOpen() && only.has(sub));
       const reads = new Map<string, Promise<FloorSnapshot | Refusal>>();
-      const mineSubs = subs.filter((sub) => (sub.state as SentState).params.scope === 'mine');
+      // ⭐ D178: `mine` and every scope naming a body are read per viewer.
+      const ownSubs = subs.filter((sub) => this.isOwn((sub.state as SentState).params));
       for (const sub of subs) {
         const params = (sub.state as SentState).params;
-        if (params.scope === 'mine') continue;
+        if (this.isOwn(params)) continue;
         const key = JSON.stringify(params);
-        if (!reads.has(key)) reads.set(key, this.read(params));
+        if (!reads.has(key)) reads.set(key, this.readFor(sub, params));
       }
-      const [mineRead] = await Promise.all([
-        Promise.allSettled(mineSubs.map((sub) => this.readMine(sub))),
+      const [ownRead] = await Promise.all([
+        Promise.allSettled(ownSubs.map((sub) => this.readFor(sub, (sub.state as SentState).params))),
         Promise.allSettled(reads.values()),
       ]);
-      const mine = new Map(mineSubs.map((sub, i) => [sub, mineRead[i]!]));
+      const mine = new Map(ownSubs.map((sub, i) => [sub, ownRead[i]!]));
       for (const sub of subs) {
         if (!sub.isOpen()) continue;
         const state = sub.state as SentState;
@@ -238,7 +294,7 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
       console.warn(`FloorSource: a flush failed: ${(err as Error).message}`);
     } finally {
       this.flushing = false;
-      if (this.dirty || this.dirtyMine.size > 0) this.arm();
+      if (this.due.size > 0) this.arm();
     }
   }
 }

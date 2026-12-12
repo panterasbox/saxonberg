@@ -13,7 +13,12 @@
  *   body as itself and pushed to that subscription alone: a floor poke
  *   re-reads every `mine`, a body's poke (its ballot) re-reads only that
  *   body's and no public scope; a session driving no citizen holds nothing;
- *   and neither `FloorApi.mine` nor `ownFloor` answers anybody else.
+ *   and neither `FloorApi.mine` nor `ownFloor` answers anybody else;
+ * - ⭐⭐ a scope naming a body (`in`, bodies D141, D178) is read per viewer,
+ *   as each subscription's own body: a reader and a non-reader of a private
+ *   body subscribed to one scope in ONE flush each get their own answer —
+ *   never one read shared — and a write to one body re-reads only the
+ *   scopes that body's poke reaches.
  */
 
 import '../../../test-bootstrap';
@@ -129,7 +134,7 @@ describe('FloorSource — the Govern screen’s wire (floor S16)', () => {
       scope: 'chamber',
       chambers: [{ house: 'Capital' }],
     });
-    expect(one).toHaveBeenCalledWith('capital');
+    expect(one).toHaveBeenCalledWith('capital', undefined);
     expect(await s.subscribe('e', SUBSCRIPTION_SOURCES.floor, { scope: 'election' })).toEqual({ scope: 'election', elections: [] });
 
     // A read that refuses is a refused open, in the source's word.
@@ -224,7 +229,7 @@ describe('FloorSource — the Govern screen’s wire (floor S16)', () => {
   it("⭐ nobody else reads a body's own part: `ownFloor` is the source's alone, `FloorApi.mine` the acting citizen's alone", async () => {
     const ash = person('ash');
     const wren = person('wren');
-    await expect((async () => ash.ownFloor())()).rejects.toThrow(/denied/i);
+    await expect((async () => ash.ownFloor(async () => 'read'))()).rejects.toThrow(/denied/i);
     // Wren's code, Ash acting: refused — a body reads only itself.
     await expect(
       (async () => ExecutionContextApi.runRoot(wren, 'test', () => FloorApi.mine(), { acting: { actor: ash } }))(),
@@ -235,6 +240,70 @@ describe('FloorSource — the Govern screen’s wire (floor S16)', () => {
     ).rejects.toThrow(/floor-not-compact/);
     // Code that is no citizen's: refused.
     await expect((async () => FloorApi.mine())()).rejects.toThrow(/denied/i);
+    // ⭐ Through the source, the body's own read passes `mine`'s gate (the body is
+    // the caller, acting as itself) — and the read then asks for a player's body.
+    const sink: Env[] = [];
+    expect(await session(sink, ash).subscribe('m', SUBSCRIPTION_SOURCES.floor, { scope: 'mine', in: 'assembly' })).toBeNull();
+    expect(sink.map((e) => [e.type, e.reason, (e as { detail?: string }).detail])).toEqual([
+      ['subscription-error', 'resolve', 'refused: floor-not-compact'],
+    ]);
+  });
+
+  it("⭐⭐ D178: a body's scope is read per viewer — a reader and a non-reader in one flush, never sharing a read", async () => {
+    const PRIVATE = '/world/testbed/assembly';
+    const readers = new Set(['wren']);
+    const asked: Array<[string, string | undefined]> = [];
+    let n = 1;
+    vi.spyOn(FloorApi, 'docket').mockImplementation(async (inBody?: string) => {
+      const actor = ExecutionContextApi.getActor();
+      const who = actor instanceof Person ? actor.getWho() : '-';
+      asked.push([who, inBody]);
+      // The logic's own read gate, as the acting body asks it: a private body's books are its readers' alone.
+      if (inBody !== undefined && !readers.has(who)) return new Refusal('document-read-denied', { path: PRIVATE });
+      return docket(n);
+    });
+    const wren = person('wren');
+    const ash = person('ash');
+    const sinkW: Env[] = [];
+    const sinkA: Env[] = [];
+    const w = session(sinkW, wren);
+    const a = session(sinkA, ash);
+    expect(await w.subscribe('d', SUBSCRIPTION_SOURCES.floor, { scope: 'docket', in: 'assembly' })).toEqual({ scope: 'docket', docket: docket(1) });
+    // Ash may not read it: refused at the open, as the read refuses.
+    expect(await a.subscribe('d', SUBSCRIPTION_SOURCES.floor, { scope: 'docket', in: 'assembly' })).toBeNull();
+    // Ash watches the Compact's docket (no `in`): shared, read with no viewer.
+    await a.subscribe('c', SUBSCRIPTION_SOURCES.floor, { scope: 'docket' });
+    expect(asked).toEqual([
+      ['wren', 'assembly'],
+      ['ash', 'assembly'],
+      ['-', undefined],
+    ]);
+
+    // Ash becomes a reader and subscribes; one write to the body: ONE flush,
+    // each viewer's own read, as themselves — two reads, not one shared.
+    readers.add('ash');
+    await a.subscribe('d2', SUBSCRIPTION_SOURCES.floor, { scope: 'docket', in: 'assembly' });
+    readers.delete('ash');
+    n = 2;
+    asked.length = 0;
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null, { body: PRIVATE, isDefault: false });
+    await tick();
+    expect(asked.sort()).toEqual([
+      ['ash', 'assembly'],
+      ['wren', 'assembly'],
+    ]);
+    // The reader gets the books; the one who no longer reads loses the subscription in a word — and never the books.
+    expect(deltas(sinkW).flatMap((e) => e.changes ?? [])).toEqual([{ op: 'replace', key: 'docket', fields: { scope: 'docket', docket: docket(2) } }]);
+    expect(deltas(sinkA)).toHaveLength(0);
+    expect(a.hasSubscription('d2')).toBe(false);
+    // The Compact's docket was not this body's write: not re-read.
+    expect(a.hasSubscription('c')).toBe(true);
+
+    // A Compact write reaches the Compact's scope alone.
+    asked.length = 0;
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null, { body: '/compact/legislature', isDefault: true });
+    await tick();
+    expect(asked).toEqual([['-', undefined]]);
   });
 
   it('a poke with nobody subscribed reads nothing', async () => {
