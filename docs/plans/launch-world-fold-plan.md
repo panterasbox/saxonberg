@@ -6,21 +6,13 @@ with the lounge, the bar and the live packs only. Executes
 [launch-world-fold-requirements](../requirements/launch-world-fold-requirements.md). **Kind:** refactor/sweep.
 **Lead end:** content. No new substrate; one kernel class (Gus) leaves the kernel.
 
-## ⛔ Before `/build` — two items for the owner
+## Owner rulings before `/build` (2026-12-11)
 
-1. **Product gap (P16): the lounge's own Locality row ships in `world-seed`.**
-   `packages/content/world-seed/content/stuff/idea/Locality/the-lounge.yaml` is what gives `/world/lounge` its address
-   (`saxonberg-lounge/content/world/lounge.yaml:22-25`: without it no lounge room resolves to a Locality). The
-   requirements sort *live rows that point at placeholder content*; they do not cover a *live place's own row sitting
-   in a folded pack*. The plan follows the standing rulings as written (world-seed folds whole, nothing is rescued), so
-   **the row folds and the lounge has no Locality in a live world; it goes on the break list.** If the owner instead
-   wants the row to stay live, it is one `git mv` into `saxonberg-lounge` at the same path in W1 (platform's `/stuff`
-   claim covers it). The build does not choose.
-2. **For the owner's eye (engineering, D2): eight *document* paths change.** Every template path and class path is
-   kept. A pack's dir-shipped documents land at `manifest root + key`, a manifest has one root, and that root has to
-   be `/world/terminus` (D1). So the testbed's four ads and three apps and Hearts Delight's one form re-path under
-   `/world/terminus/…`; Terminus's own four documents do not move. Keeping all twelve would need an installer change,
-   which the requirements rule out (*"no shared mechanism changes"*).
+1. **The lounge's Locality row stays live.** `world-seed/content/stuff/idea/Locality/the-lounge.yaml` moves by
+   `git mv` into `saxonberg-lounge` at the same path in W1 (platform's `/stuff` claim covers it). It is not on the
+   break list.
+2. **The eight document paths change** (D2, accepted): the testbed's four ads and three apps and Hearts Delight's one
+   form re-path under `/world/terminus/…`.
 
 ## Grounding
 
