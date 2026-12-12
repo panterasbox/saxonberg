@@ -232,7 +232,8 @@ the text index costs about as much again as the row. So:
   what `recall` matches: the index is stemmed and any-word; the scan is substring and all-words.
 - **Sharing a heard line's body** between listeners saves little while each listener keeps a row: a reference row
   still costs ~200 B of key and index against ~440 B. Estimated 3–5 points.
-- **The shape that does save it: one stored line that lists its listeners.** A drain groups its batch by
+- **⛔ Held (owner, 2026-12-11: the growth target was restated to −40 % instead) — the shape that does save it:
+  one stored line that lists its listeners.** A drain groups its batch by
   `(commandId, body, topic, tags)` and writes one document per group, `{seq, topic, body, tags?, at, commandId?,
   relayId?, heardBy: [{o, s, id}]}`, indexed `{heardBy.o: 1, seq: -1}` (multikey) in place of `{owner, seq}`. A
   listener then costs ~113 B instead of ~440 B, and a retraction is one write per rendering rather than one per
@@ -240,6 +241,11 @@ the text index costs about as much again as the row. So:
   past it. Its costs: every read, the window trim (pull one listener, delete at the last), the purge by owner and
   the retraction are rewritten; `FindOptions` needs a projection; stored rows of the old shape are unreadable, so
   recall history is cleared once at deploy.
+  What a build of it must hold: group only within one drain batch (no upsert, no content lookup); order a
+  player's lines by their own element's `s`, fetching by the document's `seq`; the trim reads the documents past
+  the window, deletes those with one listener and rewrites the rest without this listener as a compare-and-set
+  (`where:`; a lost race retries at the next trim); a retraction is one write per rendering and returns the union
+  of listeners; a purge by owner pulls, never deletes a shared line; no read returns `heardBy` to a caller.
 - **A player's own output is ~29 % and nothing here touches it.** The command echo alone (a 4-byte body in a
   256 B row, one per command) is ~8 %. Any target past about −60 % has to take something from this part, and that
   is a product question (what scrollback keeps), not a storage one.

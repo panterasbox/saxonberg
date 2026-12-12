@@ -6,38 +6,26 @@ Executes [audience-writes-requirements.md](../requirements/audience-writes-requi
 lookup per listener; reception counts once per listener per game day; the group scope of renown is read from memory
 and works; recall's storage loses its largest index; the bench can reach its venues again.
 
-## ⛔ For the owner before `/build` — two rulings and what the grounding found
+## Ruled by the owner (2026-12-11) — G1 and G2
 
-These are not engineering choices. The plan is written so W0–W2 do not depend on them; W3 and the drive's last step do.
+Both were put to the owner after the grounding; both are closed. The requirements doc carries them.
 
-**G1 — the growth target does not survive the measurement (a finding about the requirements).** The requirement is
-growth per player-hour down by at least 60 %. Its premise (slate § 8.3: a heard line's copy is *"most of the
-1.8 MB"*) is wrong. Measured (Grounding § 5): of the live bench's growth, `renown_events` is 20 %, the frame store's
-text index ~27 %, rows for lines a player heard ~23 %, rows for a player's own output ~29 %, the rest 2 %.
+**G1 — RULED: *"Restate it to −40 %."*** The grounding found the 60 % growth target's premise wrong (slate § 8.3:
+a heard line's copy is *"most of the 1.8 MB"*). Measured (Grounding § 5): of the live bench's growth,
+`renown_events` is 20 %, the frame store's text index ~27 %, rows for lines a player heard ~23 %, rows for a
+player's own output ~29 %, the rest 2 %. W1 + W3 are estimated at about −46 %. So the drive asserts **round trips
+≥ 60 % lower and growth ≥ 40 % lower**. Storing a heard line once with its listener list is **not built**: it is a
+held design in [db-performance-slate § 8](../slates/tech-debt/db-performance-slate.md), with this measurement as
+its evidence. No recall history is cleared at deploy.
 
-| what is built | growth, estimated | cost |
-|---|---|---|
-| reception once a game day + recall's text index dropped (**this plan, W1 + W3**) | **about −46 %** | small; see G2 |
-| the above + one stored line listing its listeners (**W4, held**) | −57 % to −60 %: at the line, not safely past it | the frame store's reads, trim, purge and retraction rewritten; recall history cleared once at deploy |
-| past −60 % with margin | needs something from a player's own output (the command echo alone is ~8 %) or a shorter window | a product change |
+**G2 — RULED: *"Substring, all words."*** Without the text index, `recall` over your own lines matches every
+searched word as a case-insensitive substring — today's fallback, made the rule. `recall lant` finds *lantern*;
+`recall wren lantern` needs both words; `recall lanterns` does not find *lantern*. (The match is over the stored
+body as today, markup words included: `recall speech` still returns every spoken line.)
 
-Round trips are not in question: about −70 % from W1 + W2 alone. **The ruling needed:** restate the growth criterion
-to what W1 + W3 deliver (the drive would assert ≥ 40 %), or hold 60 % and run W4 knowing it may land a few points
-short, or name something else to give up. Until ruled, drive step 7 asserts the requirement as written (60 %) and
-this plan predicts it fails on growth at about −46 %.
-
-**G2 — a product gap (P16): what `recall` matches once the text index is gone.** The requirements' surface says
-`recall` is unchanged. It cannot be exactly: today a search runs the stemmed, any-word text index first and falls
-back to a case-insensitive substring match of every word only when the index finds nothing. Without the index
-there is one rule. The engineering default in W3 is the existing fallback (record-layer.md calls it *"the same
-query with the index turned off"*). What a player could notice: `recall lanterns` no longer finds a line that says
-*lantern*; `recall wren lantern` finds only lines holding both words (it found either); `recall lant` now always
-finds *lantern*. (Both rules already match markup words, so `recall speech` returns every spoken line; unchanged.)
-**The ruling needed:** accept that rule, or say what the rule is.
-
-**Also found, no ruling needed:**
-- *"`standing`'s 'people who heard you' reads it"* (requirements, Surface decisions): no such reader exists. Nothing
-  reads a reception's `source` today; it is kept for the eigenvector upgrade only. Harmless.
+**Also found by the grounding:**
+- Nothing reads a reception's `source` today; it is kept for the eigenvector upgrade only (the requirements'
+  line about a `standing` reader was corrected).
 - *"The one content change is the platform pack's renown setting"*: settings are merge-missing, so a world that
   already holds `renown.receptionWindowS = 300` (live does) keeps it. D3 changes the code default too, and the MR
   carries a deploy step.
@@ -152,7 +140,7 @@ From the live record (`ops/bench/2026-12-12.md`) and from this worktree's own da
   output ~13.0 (10,380 echoes at 256 B, ~8,800 `look`/inventory rows at ~690 B, results, and ~117 B of index each)
   · other 0.9. The text figure is the residual and agrees with the 40 % measured locally.
 
-The durable copy of this table and of the W4 shape is
+The durable copy of this table, and the held design it argues for, is
 [db-performance-slate § 8](../slates/tech-debt/db-performance-slate.md) *What the plan's grounding measured*.
 
 ### 6. The lounge's copies
@@ -175,8 +163,6 @@ No new mixin, Api, Api static, class, hook, registry, event, collection, documen
 | `collectionStats(name)` beside `storageSnapshot` | `packages/wire/src/harness/world.ts` | *the measure*. Tooling; the drive needs index sizes, which the snapshot sums away |
 | `audience-writes.dirty.wire.test.ts` + `audience-writes.baseline.json` | `packages/wire/tests/` | the drive is born a wire file; the baseline follows `db-performance.baseline.json` |
 
-Held with W4 only: `FindOptions.projection` (the precedent is `skip`, added for this store) and the `heardBy` field.
-
 ## The surface, by kind
 
 - **Api statics.** None new. **Retired:** `GroupApi.sharedManagedGroups` (D7).
@@ -186,7 +172,7 @@ Held with W4 only: `FindOptions.projection` (the precedent is `skip`, added for 
   P12 (no existing call does it), P13: the window is the reception tap's own state and already lives on this
   singleton. Module-private functions in `RenownLogic.ts` change shape (D1, D6); none is exported.
 - **Protocols, value classes, documents, kinds, catalogues.** None.
-- **Fields.** None. (W4: `heardBy` on every frame row, never empty.)
+- **Fields.** None.
 - **Retired.** `GroupApi.sharedManagedGroups` + `GroupLogic.sharedManagedGroups` +
   `mud/api/__tests__/group.shared-managed-groups.test.ts`; the `{owner, body:text}` index; `recallFrames`' `$text`
   stage; the per-listener `save`; the three literal `300` fallbacks.
@@ -221,7 +207,7 @@ What a heard line writes, and what reads it. Every row is touched by a named dri
 | the group lookup | `resolveScope` only (`grep sharedManagedGroups`: `RenownLogic`, its test's spy, the Api, the logic, one test file) | replaced (D6, D7) | unit (W2); drive 3 |
 | in-memory groups | `Contacts.refreshGroups` callers (`Avatar.enter`, `GroupLogic.ensureMember`, `GroupAddController`), `api/mql/relations.ts` (`~contacts`) | none: read only | `Contacts.test.ts`, `holders.relations.test.ts` |
 | `player_frames` | `RecordLogic.recent` (backfill; `ModerationLogic`'s recent-lines read) | none in W3 | drive 6; the walk |
-| | `RecordLogic.recallFrames` → `RecallController` | one match rule (G2); wiki and forum scopes untouched | unit (W3); drive 4 |
+| | `RecordLogic.recallFrames` → `RecallController` | one match rule (G2, ruled); wiki and forum scopes untouched | unit (W3); drive 4 |
 | | `RecordLogic.retract` ← `ModerationLogic` (`mod delete`; `retractRelayed`) | none in W3 | drive 5 |
 | | the trim (`evict`) | counts frames, not drains (D10) | unit (W3) |
 | | `RecordLogic.wipe`, `ResetWarden`, `TestHooks.forceReset` | none | `record.reset.test.ts` |
@@ -325,7 +311,8 @@ Owner-only, retraction, backfill, the trim and the purge are untouched because t
 heard line:* ~690 B before (327 row + ~117 other indexes + ~250 text) → ~444 B after (−36 %). *Rejected, with
 numbers:* a shared line plus a per-listener reference row costs ~200–250 B a listener, needs a second write per
 drain and a way to delete a line nobody references any more, and buys 3–5 points; one stored line listing its
-listeners is the shape that pays (~113 B a listener) and is W4, held on G1. *What changes for a player:* G2.
+listeners is the shape that pays (~113 B a listener); the owner held it (G1) and it lives in the slate. *What
+changes for a player:* the match rule, as ruled (G2).
 
 **D10 — the trim counts frames.** `sinceEvict` adds the owner's row count in the drain, not 1, so the store runs to
 `window + 64` frames plus one drain, as record-layer.md and the schema doc already say. The docs stay; the code is
@@ -351,20 +338,12 @@ unchanged. If `go`'s answer does not carry the arrival's name, the round follows
 `crowd.ts` l. 1052's verb filter gains nothing (`go` is already excluded). The market's way is not touched (the
 terminal's burst capacity is a non-goal).
 
-**D13 — the MR's deploy notes**, since no code may do these (P22): set the stored window (D3); drop the index
-`owner_1_body_text` from the live `player_frames` (nothing drops an undeclared index; until then live saves
-nothing from D9). If W4 runs: clear `player_frames`.
+**D13 — the MR's deploy notes**, since no code may do these (P22): on live, `config set renown.receptionWindowS
+86400` (D3); on live, drop the index `owner_1_body_text` from `player_frames` (nothing drops an undeclared index; until then live saves
+nothing from D9). Nothing else: no collection is cleared.
 
 **D14 — `ops/bench/budget` is not set by this build.** The after-run is the budget's own shape and would be the
 natural budget, but which report is the budget is the operator's commit to make. The build says so in the MR.
-
-**D15 (held, with W4) — one stored line listing its listeners.** The shape and its numbers are in the slate
-(§ 8, *What the plan's grounding measured*). Engineering constraints the wave must hold: group only within one
-drain batch (no upsert, no content lookup); order a player's lines by their own element's `s`, fetching by the
-document's `seq`; the trim reads the documents past the window, deletes those with one listener and rewrites the
-rest without this listener using `where:` as compare-and-set (a lost race retries next trim); retraction is one
-write per rendering and returns the union of listeners; the purge by owner pulls, never deletes a shared line;
-no read returns `heardBy` to a caller.
 
 ## Host placement
 
@@ -375,7 +354,6 @@ Nothing is placed on a base class, and no host gains a field or a mixin.
 | `warmReceptionWindow`, the open-batch map, the prune | `RenownLogic` (a logic singleton; one instance) | nothing: no composers |
 | reading `residentGroups()` | `ContactsMixin`, already on `Avatar` only | nothing new. A body without it (every NPC) is skipped by the caller's own `isContacts` narrowing, which is the sanctioned local narrowing, not a guard re-narrowing a host |
 | reading the active party | `PartyMemberMixin`, already on `Avatar` and `Mercenary` | nothing new |
-| `heardBy` (W4 only) | every `player_frames` row | never empty: every stored line has at least one listener |
 
 No P2 flag: there is no new member whose honest answer is "no" on most hosts. P13's third test (what a person has,
 an NPC has too): reception and group scope are computed for any two bodies; an NPC's missing managed groups is
@@ -460,7 +438,7 @@ persistence fake's op log).
 *Acceptance:* those tests; `grep -rn sharedManagedGroups packages docs` returns only history; drive step 3 green.
 *Commit:* `fix(renown): W2 — the group scope reads memory and matches the right ids`.
 
-### W3 — recall, leaner *(needs G2 ruled)*
+### W3 — recall, leaner
 
 *Implements* D9, D10. *Files:* `schema/player_frames.yaml` (the index and its `why`; the `{owner, seq}` entry's
 `why` now names the search), then `pnpm gen:schema`; `mud/platform/idea/api/RecordLogic.ts` (`recallFrames`, the
@@ -468,25 +446,13 @@ persistence fake's op log).
 `mud/platform/idea/cmd/shell/__tests__/RecallController.test.ts`,
 `backend/__tests__/PersistenceManager.schema.test.ts`.
 *Tests:* a word finds the owner's line and not another owner's; every-word and substring behavior stated as
-assertions (whatever G2 ruled); the scan stops at the window; the trim fires at 64 frames, not 64 drains; no
+assertions (G2: `lant` finds *lantern*; two words need both; `lanterns` does not find *lantern*); the scan stops at the window; the trim fires at 64 frames, not 64 drains; no
 `$text` query is issued for the frames scope; the wiki and forum scopes still issue theirs.
 *Acceptance:* those tests; `lint:schema`; drive steps 4 and 5 green; `collectionStats('player_frames')` on a
 fresh database lists no text index.
 *Commit:* `perf(record): W3 — recall scans the owner's window; the text index is gone`.
 
-### W4 — one stored line listing its listeners *(held: runs only on the owner's word, G1)*
-
-*Implements* D15, from the slate's § 8 addendum. *Files:* `backend/PersistenceManager.ts` and `mud/api/persist.ts`
-(`FindOptions.projection`), `schema/player_frames.yaml`, `RecordLogic.ts` (drain grouping, `recent`, `recallFrames`,
-`evict`, `retract`, the test seams), `packages/types` only if `StoredFrameRecord` must change (it should not),
-`TestHarnessLogic.ts` purge table and `scripts/purge-test-characters.ts`, the record tests.
-*Acceptance:* W3's tests unchanged in meaning; plus: three listeners of one line store one document; the trim
-of one listener leaves the others' copy; a purge of one owner leaves the others' copy; a retraction writes once and
-returns all three owners; drive steps 4–6 green; step 7's growth read. If it is not run, it stays where it is, in
-the slate.
-*Commit:* `perf(record): W4 — one stored line, its listeners listed`.
-
-### W5 — the drive, the walk, the docs
+### W4 — the drive, the walk, the docs
 
 *Files:* the drive file completed (steps 2–7); `e2e/tests/audience-writes-walk.spec.ts`; `docs/subsystems/renown.md`
 (§ `reception`: per utterance, the day, the restart warm, the group scope's two sources and two limits; delete
@@ -496,8 +462,8 @@ the slate.
 the `party:` scope). CLAUDE.md's map lines are left to the sweep.
 *Acceptance:* the blocking drive green on a fresh database, each checkpoint made to fail once (B2); the walk run
 once; `lint:family`; `test:near`; the drive record appended below; the MR open with D13's notes, D14's line, the
-three lounge findings and G1/G2's outcomes.
-*Commit:* `docs(audience-writes): W5 — the drive record and the subsystem docs`.
+three lounge findings.
+*Commit:* `docs(audience-writes): W4 — the drive record and the subsystem docs`.
 
 ## Reachability wiring
 
@@ -515,10 +481,10 @@ No capability is added, so four links are empty by construction, and one is wher
 
 | criterion | waves | proved by |
 |---|---|---|
-| round trips and growth per player each ≥ 60 % lower, same shape, same world | W0 (before), W1 + W2 (round trips), W1 + W3 (growth), W4 if run | drive 1, 7. ⚠ Growth is predicted at about −46 % without W4: **G1** |
+| round trips per player-second ≥ 60 % lower and growth per player-hour ≥ 40 % lower, same shape, same world | W0 (before), W1 + W2 (round trips), W1 + W3 (growth) | drive 1, 7. Predicted: about −70 % and about −46 % |
 | each listener at most once per game day | W1 | unit; drive 2, 6b |
 | a reception between people in a shared party or guild counts in that group's scope | W2 | unit; drive 3 |
-| a player recalls exactly what they heard: same lines, same search, nothing removed by a moderator | W3 | drive 4, 5. ⚠ "the same search" is **G2** |
+| a player recalls exactly what they heard, matching every searched word as a substring, and nothing a moderator removed | W3 | unit; drive 4, 5 |
 | renown and recall read back the same after a restart | W1 (D5), W3 | drive 6 |
 
 Nothing else is unmapped.
@@ -537,10 +503,10 @@ Nothing else is unmapped.
 | 1 the before number | `instant` in the drive (the `short` bench ran once, at W0) | the committed baseline | shape, fixture hash, ancestor commit; prints ops a player-second and KB a player-hour |
 | 2 once per day | `short` | three players in one place; `advanceWorldClock(86_400)` | A's `eventsFor` (A's own `eval`) holds 2 receptions after five lines, their `source`s B's and C's identity paths; 4 after the jump and a sixth line. Fail once: set the window to 1 |
 | 3 group renown | `short` | `party` verbs for A and B; then `group` verbs for a managed group; a pass (`RenownApi.recompute()` by `eval`, else wait out the 60 s) | `renownOf(A, "party:<path>") > 0`; the same for the `managed:` ref; D with no shared group has no group-scoped standing. Fail once: restore the `stuffId` call |
-| 4 recall | `instant`, player | wait one flush (the search does not read the pending buffer) | B's `recall <word>` shows A's line; C's shows nothing |
+| 4 recall | `instant`, player | wait one flush (the search does not read the pending buffer) | B's `recall` shows A's line by part of a word and by two of its words together; a word plus one the line lacks shows nothing; C's shows nothing |
 | 5 retraction | `instant` | a moderator's `mod delete` of A's line, staged as `moderation-go-live.dirty.wire.test.ts` stages its seat | neither B nor a third listener recalls the word; the line reads as removed in each one's backfill |
 | 6 restart | `instant` + the restart | `restartWorld()` | B's `recall` and A's `standing` read as before; **6b:** A speaks again inside the same game day and A's receptions do not grow |
-| 7 the after number | `short` (about 11 minutes) | the same bench call as W0's, on HEAD | round trips a player-second ≥ 60 % under the baseline; growth a player-hour ≥ the ruled figure (G1; 60 % until ruled); prints both and the by-collection table |
+| 7 the after number | `short` (about 11 minutes) | the same bench call as W0's, on HEAD | round trips a player-second ≥ 60 % under the baseline; growth a player-hour ≥ 40 % under it (G1); prints both and the by-collection table |
 
   No `span` step, so no staged twin is owed and no tool is missing: the clock jump, the restart, `eval` reads, the
   founder stager and the bench call all exist.
@@ -555,7 +521,9 @@ Nothing else is unmapped.
 
 ## Risks & opens
 
-- **G1 and G2** (top). The build does not guess either.
+- **Growth has about six points of margin** (−46 % predicted against −40 %), and the prediction is a model. If
+  step 7 reads under 40 %, record the by-collection table and the index sizes and report it; do not reach for the
+  held design.
 - **`tpa`'s own cost.** If the board read is database-heavy the round-trip ceiling falls; W0 prints it (D11).
 - **Bots in a copy.** A fresh database and ten bots should fit the host. If the act table shows `tpa` refusals,
   some landed in a copy; the comparison is still same-shape, but say so in the record.
@@ -578,7 +546,8 @@ Nothing else is unmapped.
 
 ## Deferred seams
 
-- **One stored line listing its listeners** (W4 if not run) → db-performance-slate § 8, already written there.
+- **One stored line listing its listeners** → db-performance-slate § 8, a held design (owner, G1), with its
+  engineering constraints.
 - **What scrollback keeps** (the command echo, the lounge's repeated *"Not kept…"* line): product; § 8's last
   bullet.
 - **A reader for group renown** (a party's or a guild's standings): not in this build; attach point
@@ -607,25 +576,23 @@ Read first, in this order:
 9. `packages/server/src/backend/PersistenceManager.ts` (`saveMany` ~l. 820, `writePolicy` ~l. 1275,
    `createIndexes` ~l. 1804).
 
-## Time to merge (updated 2026-12-11, at plan time)
+## Time to merge (updated 2026-12-11, after the owner's rulings)
 
 No run of this build exists yet, so no estimate below has a measured basis except where a shape fixes it.
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| owner rules G1, G2 | — | owner's time | — |
 | W0: bench fixes + the baseline run | — | 1 h | the bench is 10 × 5 s of arrivals + 10 min; plus a world boot (unmeasured here) and a database reset |
 | W1 | W0 | 2 h | one logic file and its tests; no basis |
 | W2 | W1 | 1 h | one function, one retirement; no basis |
-| W3 | G2 | 1 h | one function, one schema doc, `gen:schema`; no basis |
-| W4 (held) | G1 | 4–6 h | a frame-store rewrite; no basis |
-| W5: drive (steps 2–7), B2 failures, walk | W1–W3 | 1 h 30 | step 7 alone is ~11 min + boot; a restart; no basis for the rest |
+| W3 | W2 | 1 h | one function, one schema doc, `gen:schema`; no basis |
+| W4: drive (steps 2–7), B2 failures, walk | W1–W3 | 1 h 30 | step 7 alone is ~11 min + boot; a restart; no basis for the rest |
 | `data-capacity.dirty` + `db-performance` 2a/2b, once | code-complete | 45 min | data-capacity step 1 is the same 10 × 10 bench |
 | `lint:family` · `test:near` per wave | — | 10 min each | this repo's usual; not this build's |
 | `pnpm test` (at `/finalize`) | — | 15–20 min | CLAUDE.md |
 
-→ about 8 h of build to MR-ready without W4, about 13 h with it · risks: a baseline re-record if `venues.json`
-changes after W0 (+25 min each time); G1 ruled late (W4 added after W5 means re-running steps 4–7, +40 min).
+→ about 8 h of build to MR-ready · risks: a baseline re-record if `venues.json` changes after W0 (+25 min each
+time); a growth read under 40 % at step 7 (a report, not more build).
 
 ## Drive record
 
