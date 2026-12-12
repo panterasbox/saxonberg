@@ -1,31 +1,52 @@
 /**
- * ⭐ W7: reads queued behind one another share ONE walk of the floor.
+ * ⭐ Reconcile on read, made cheap.
  *
- * Every `FloorApi` read reconciles first, and the Govern screen's source
- * reads several scopes at once; a reconcile already queued and not yet
- * started is joined, so N reads cost one walk — while a reconcile that has
- * started is never joined (it may have read the clock before the caller).
+ * W7: reads queued behind one another share ONE walk of the floor — a
+ * reconcile already queued and not yet started is joined.
+ *
+ * W8 (D101, D102): a walk reads each house's roll once; a read that finds
+ * the floor settled — nothing written since the last walk, the game clock
+ * short of the earliest moment anything falls due, the settings the same —
+ * does not walk it again and reads no roll. A write, the clock reaching
+ * that moment, or a changed setting makes the next read walk.
  */
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { FloorLogic } from '../FloorLogic';
+import { InfluenceApi } from '../../../../api/influence';
+import { SubscriptionApi } from '../../../../api/subscription';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 
-/** The logic's private walk, reached through its prototype as the test's observation seam. */
+/** The logic's private walk and write signal, reached through its prototype as the test's observation seam. */
 interface Walk {
   reconcile(): Promise<void>;
+  written(): void;
 }
 
-function logic(): { walk: Walk; bills: ReturnType<typeof vi.fn> } {
+interface Rig {
+  walk: Walk;
+  bills: ReturnType<typeof vi.fn>;
+  rolls: ReturnType<typeof vi.fn>;
+  clock: { now: number; due: number | null; window: number };
+}
+
+function logic(): Rig {
   const proto = FloorLogic.prototype as unknown as Record<string, unknown>;
+  const clock = { now: 1000, due: null as number | null, window: 3600 };
   const bills = vi.fn(async () => []);
   vi.spyOn(proto as never, 'allBills' as never).mockImplementation(bills as never);
-  vi.spyOn(proto as never, 'reconcileElection' as never).mockImplementation((async () => null) as never);
-  vi.spyOn(proto as never, 'windows' as never).mockImplementation((() => ({})) as never);
+  vi.spyOn(proto as never, 'reconcileElection' as never).mockImplementation((async () => clock.due) as never);
+  vi.spyOn(proto as never, 'windows' as never).mockImplementation((() => ({ certifyWindowS: clock.window })) as never);
+  vi.spyOn(proto as never, 'rule' as never).mockImplementation((() => ({})) as never);
+  vi.spyOn(proto as never, 'numberSetting' as never).mockImplementation((() => 1) as never);
+  vi.spyOn(proto as never, 'nowS' as never).mockImplementation((() => clock.now) as never);
   vi.spyOn(proto as never, 'arm' as never).mockImplementation((() => {}) as never);
+  const rolls = vi.fn(async () => []);
+  vi.spyOn(InfluenceApi, 'rollOf').mockImplementation(rolls as never);
+  vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => {});
   const walk = makeStuff(() => new FloorLogic()) as unknown as Walk;
-  return { walk, bills };
+  return { walk, bills, rolls, clock };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -37,7 +58,7 @@ describe('FloorLogic — one reconcile for the reads queued behind it (W7)', () 
     expect(bills).toHaveBeenCalledTimes(1);
   });
 
-  it('a read asked once a walk has started gets its own', async () => {
+  it('a read asked once a walk has started waits for it, then finds the floor settled', async () => {
     const { walk, bills } = logic();
     let release: () => void = () => {};
     const gate = new Promise<void>((r) => (release = r));
@@ -50,6 +71,66 @@ describe('FloorLogic — one reconcile for the reads queued behind it (W7)', () 
     const second = walk.reconcile();
     release();
     await Promise.all([first, second]);
+    expect(bills).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('FloorLogic — a settled floor is not walked again (W8, D101–D102)', () => {
+  it('a walk reads each house\'s roll once', async () => {
+    const { walk, rolls } = logic();
+    await walk.reconcile();
+    expect(rolls).toHaveBeenCalledTimes(3);
+    expect(rolls.mock.calls.map((c) => c[0]).sort()).toEqual(['capital', 'consumer', 'producer']);
+  });
+
+  it('a second read with nothing due walks nothing and reads no roll', async () => {
+    const { walk, bills, rolls } = logic();
+    await walk.reconcile();
+    await walk.reconcile();
+    expect(bills).toHaveBeenCalledTimes(1);
+    expect(rolls).toHaveBeenCalledTimes(3);
+  });
+
+  it('a write makes the next read reconcile', async () => {
+    const { walk, bills, rolls } = logic();
+    await walk.reconcile();
+    walk.written();
+    await walk.reconcile();
+    expect(bills).toHaveBeenCalledTimes(2);
+    expect(rolls).toHaveBeenCalledTimes(6);
+    // … and, nothing written since, the read after it does not.
+    await walk.reconcile();
+    expect(bills).toHaveBeenCalledTimes(2);
+  });
+
+  it('a read before the next deadline skips; one at it walks', async () => {
+    const { walk, bills, clock } = logic();
+    clock.due = 1500;
+    await walk.reconcile();
+    clock.now = 1499;
+    await walk.reconcile();
+    expect(bills).toHaveBeenCalledTimes(1);
+    clock.now = 1500;
+    await walk.reconcile();
+    expect(bills).toHaveBeenCalledTimes(2);
+  });
+
+  it('a changed window makes the next read reconcile', async () => {
+    const { walk, bills, clock } = logic();
+    await walk.reconcile();
+    clock.window = 7200;
+    await walk.reconcile();
+    expect(bills).toHaveBeenCalledTimes(2);
+  });
+
+  it('a walk something wrote during does not settle the floor', async () => {
+    const { walk, bills } = logic();
+    bills.mockImplementationOnce(async () => {
+      walk.written();
+      return [];
+    });
+    await walk.reconcile();
+    await walk.reconcile();
     expect(bills).toHaveBeenCalledTimes(2);
   });
 });

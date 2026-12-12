@@ -9,8 +9,8 @@ import { Refusal } from '../../../lib/errors';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
-import { VoteApi, type HouseRuleShares } from '../../../api/vote';
-import { InfluenceApi } from '../../../api/influence';
+import { VoteApi, type HouseRuleShares, type VotePosition } from '../../../api/vote';
+import { InfluenceApi, type RollMember } from '../../../api/influence';
 import { SubjectApi } from '../../../api/subject';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -26,7 +26,7 @@ import { StreamApi } from '../../../api/stream';
 import { Mml } from '../../../api/mml';
 import { SubscriptionApi } from '../../../api/subscription';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
-import type { HouseCount } from '../../../lib/vote/HouseCount';
+import { HouseCount } from '../../../lib/vote/HouseCount';
 import {
   BillLedger,
   type BillEvent,
@@ -180,6 +180,33 @@ export class FloorLogic extends ApiLogic {
   /** A reconcile queued in the write turn and not yet started — the one later reads join. */
   private queuedReconcile: Promise<void> | null = null;
 
+  /** Every write to the floor in this process, counted ({@link written}) — what unsettles it. */
+  private writes = 0;
+
+  /**
+   * ⭐⭐ D101: the floor as the last walk left it — the earliest moment
+   * anything falls due (null: nothing does), the write count and the
+   * settings it was walked at. While the game clock is short of that
+   * moment, nothing was written and the settings read the same, a read
+   * does not walk the floor again: nothing can be due. ⚠ A standing change
+   * wakes nothing — its figures and any crossing it makes move at the next
+   * write, deadline or restart. Null: walk.
+   */
+  private settled: { dueS: number | null; writes: number; settings: string } | null = null;
+
+  /**
+   * ⭐ D102: each house's roll as the last walk read it — once per stock per
+   * walk, shared by every count in it and in the reads that follow while the
+   * floor is settled (a roll is a scan of every account, D13).
+   */
+  private rolls = new Map<Stock, readonly RollMember[]>();
+
+  /** D102: each open vote's positions as read since the last walk or write — a write forgets them. */
+  private positions = new Map<number, Promise<VotePosition[]>>();
+
+  /** D102: the names a walk's reads print, read once until the next walk. */
+  private names = new Map<string, Promise<string>>();
+
   /* ─────────────────────────── reads ─────────────────────────── */
 
   /** See {@link FloorApi.docket}. */
@@ -268,8 +295,8 @@ export class FloorLogic extends ApiLogic {
     if (state.onFloor !== null) {
       const vote = state.onFloor.second.vote;
       const rule = this.rule();
-      const counts = await Promise.all(HOUSES.map(async (h) => ({ h, count: await VoteApi.houseCount(vote, h.stock, rule) })));
-      for (const p of await VoteApi.positionsOf(vote)) {
+      const counts = await Promise.all(HOUSES.map(async (h) => ({ h, count: await this.countOf(vote, h.stock, rule) })));
+      for (const p of await this.positionsFor(vote)) {
         const weights: BillPosition['weights'] = [];
         for (const { h, count } of counts) {
           const row = count.rows.find((r) => r.subject === p.subject);
@@ -466,7 +493,7 @@ export class FloorLogic extends ApiLogic {
     }
     const refused = await VoteApi.cast(onFloor.vote, answer);
     if (refused !== null) return this.no(refused.reason, refused.facts);
-    this.pokeScreen();
+    this.written();
     this.arm(await this.nextDeadline());
     return this.yes(side === 'support' ? 'floor-supported' : 'floor-opposed', { n: onFloor.n });
   }
@@ -480,7 +507,7 @@ export class FloorLogic extends ApiLogic {
     if (onFloor.kind === 'refused') return onFloor.answer;
     if (!member.compact) return this.no('floor-not-compact', {});
     if (!(await VoteApi.drop(onFloor.vote))) return this.no('floor-no-position', { n: onFloor.n });
-    this.pokeScreen();
+    this.written();
     this.arm(await this.nextDeadline());
     return this.yes('floor-dropped', { n: onFloor.n });
   }
@@ -580,7 +607,7 @@ export class FloorLogic extends ApiLogic {
       const cert = ledger.houseAt(house.stock, windows.certifyWindowS);
       if (cert.kind === 'certified') return this.no('floor-already-certified', {});
       if (cert.kind === 'counting') return this.no('floor-count-not-carried', facts);
-      const count = await VoteApi.houseCount(state.onFloor.second.vote, house.stock, this.rule());
+      const count = await this.countOf(state.onFloor.second.vote, house.stock, this.rule());
       if (!count.carries()) return this.no('floor-count-not-carried', facts);
       const now = this.nowS();
       const share = (w: number): number => (count.total > 0 ? Math.round((w / count.total) * 100) : 0);
@@ -732,7 +759,7 @@ export class FloorLogic extends ApiLogic {
       let vote = ledger.closingVote();
       if (side === 'drop') {
         if (vote === null || !(await VoteApi.drop(vote))) return this.no('floor-election-no-closing-position', {});
-        this.pokeScreen();
+        this.written();
         return this.yes('floor-election-closing-dropped', { house: house.word });
       }
       const choice = side === 'close' ? 1 : 2;
@@ -756,7 +783,7 @@ export class FloorLogic extends ApiLogic {
       }
       const castRefused = await VoteApi.cast(vote, choice);
       if (castRefused !== null) return this.no(castRefused.reason, castRefused.facts);
-      this.pokeScreen();
+      this.written();
       return this.yes(side === 'close' ? 'floor-election-close' : 'floor-election-keep', { house: house.word });
     });
     this.arm(await this.nextDeadline());
@@ -920,7 +947,7 @@ export class FloorLogic extends ApiLogic {
       // be seated (as no seating can): nominations open again.
       const next: ElectionEvent = seated.ok
         ? { kind: 'seated', subject: winner, atS, vote }
-        : { kind: 'reopened', atS, why: 'winner-ineligible' };
+        : { kind: 'reopened', atS, why: 'winner-ineligible', subject: winner };
       await this.appendElection(record, [counted, next]);
       return;
     }
@@ -978,7 +1005,7 @@ export class FloorLogic extends ApiLogic {
       };
     }
     const record = await this.openElection(house);
-    if (record === null) return { house: house.word, kind: 'nominations', candidates: [], closing: null, reopened: false };
+    if (record === null) return { house: house.word, kind: 'nominations', candidates: [], closing: null, reopened: null };
     const ledger = new ElectionLedger(record);
     const phase: ElectionPhase = ledger.phase(windows.certifyWindowS);
     if (phase.kind === 'voting') {
@@ -994,7 +1021,7 @@ export class FloorLogic extends ApiLogic {
     if (phase.kind !== 'nominations') throw new Error(`FloorLogic: the ${house.word} House's open election reads seated`);
     let closing: ClosingFigures | null = null;
     if (phase.closing !== null) {
-      const count = await VoteApi.houseCount(phase.closing.vote, house.stock, this.rule());
+      const count = await this.countOf(phase.closing.vote, house.stock, this.rule());
       const share = (w: number): number => (count.total > 0 ? Math.round((w / count.total) * 100) : 0);
       closing = {
         support: share(count.support),
@@ -1009,7 +1036,13 @@ export class FloorLogic extends ApiLogic {
       kind: 'nominations',
       candidates: await this.candidateViews(phase.candidates),
       closing,
-      reopened: phase.reopened?.why === 'empty-runoff',
+      reopened:
+        phase.reopened === null
+          ? null
+          : {
+              why: phase.reopened.why,
+              name: phase.reopened.subject !== undefined ? await this.nameOf(phase.reopened.subject) : null,
+            },
     };
   }
 
@@ -1020,7 +1053,7 @@ export class FloorLogic extends ApiLogic {
   /** The house's closing count this round of nominations, its ballots as they stand — or null. */
   private async closingCountOf(house: House, ledger: ElectionLedger): Promise<HouseCount | null> {
     const vote = ledger.closingVote();
-    return vote !== null ? VoteApi.houseCount(vote, house.stock, this.rule()) : null;
+    return vote !== null ? this.countOf(vote, house.stock, this.rule()) : null;
   }
 
   /** Is the house's Speaker seat filled — by its election or any other way? */
@@ -1073,7 +1106,7 @@ export class FloorLogic extends ApiLogic {
   private async fileElection(record: ElectionRecord): Promise<void> {
     const register = await StuffApi.singleton<FloorRegister>(ELECTION_REGISTER);
     await register.file(record.n, record as unknown as Record<string, unknown>, record.house);
-    this.pokeScreen();
+    this.written();
   }
 
   /** A refusal the election's record gave, as the act's answer. */
@@ -1127,6 +1160,16 @@ export class FloorLogic extends ApiLogic {
       this.queuedReconcile = null;
       const now = this.nowS();
       const windows = this.windows();
+      const settings = JSON.stringify([windows, this.rule(), this.numberSetting(AppSettingKeys.legislatureSpeakerVoteSeconds)]);
+      const settled = this.settled;
+      if (settled !== null && settled.writes === this.writes && settled.settings === settings && (settled.dueS === null || now < settled.dueS)) {
+        // D83: a read that finds nothing due is still a reading.
+        this.lastReadingS = now;
+        return;
+      }
+      this.settled = null;
+      const writes = this.writes;
+      await this.readRolls();
       let next: number | null = null;
       const soonest = (t: number | null): void => {
         if (t !== null && (next === null || t < next)) next = t;
@@ -1136,6 +1179,9 @@ export class FloorLogic extends ApiLogic {
       // D74: the floor's last reading — no crossing is stamped before it.
       this.lastReadingS = now;
       this.arm(next);
+      // Settled only by a walk nothing wrote during (its own appends
+      // included): otherwise the next read walks again, and finds it so.
+      if (this.writes === writes) this.settled = { dueS: next, writes, settings };
     });
     this.queuedReconcile = run;
     return run;
@@ -1185,6 +1231,45 @@ export class FloorLogic extends ApiLogic {
   private notBefore(events: ReadonlyArray<{ atS: number }>): number {
     const newest = events.reduce((top, e) => Math.max(top, e.atS), Number.NEGATIVE_INFINITY);
     return Math.max(this.lastReadingS ?? Number.NEGATIVE_INFINITY, newest);
+  }
+
+  /** D102: every house's roll, read afresh for a walk — the three at once. */
+  private async readRolls(): Promise<void> {
+    const read = await Promise.all(HOUSES.map(async (h) => [h.stock, await InfluenceApi.rollOf(h.stock)] as const));
+    this.rolls = new Map(read);
+    this.positions.clear();
+    this.names.clear();
+  }
+
+  /** A house's roll as this walk read it (D102); read now only if no walk has. */
+  private async rollFor(stock: Stock): Promise<readonly RollMember[]> {
+    const kept = this.rolls.get(stock);
+    if (kept !== undefined) return kept;
+    const roll = await InfluenceApi.rollOf(stock);
+    this.rolls.set(stock, roll);
+    return roll;
+  }
+
+  /**
+   * One house's count of `vote` now (D102): the vote's positions and the
+   * house's roll as this walk read them, counted at this moment — the
+   * count `VoteApi.houseCount` makes, with nothing read twice.
+   */
+  private async countOf(vote: number, stock: Stock, rule: HouseRuleShares): Promise<HouseCount> {
+    const [positions, roll] = await Promise.all([this.positionsFor(vote), this.rollFor(stock)]);
+    return new HouseCount(positions, roll, { ...rule, atS: this.nowS() });
+  }
+
+  /** Who holds which answer on `vote`, as this walk read it (D102) — one read per vote until a write. */
+  private positionsFor(vote: number): Promise<VotePosition[]> {
+    let kept = this.positions.get(vote);
+    if (kept === undefined) {
+      kept = VoteApi.positionsOf(vote);
+      this.positions.set(vote, kept);
+      // A read that failed is not kept: the next asks again.
+      kept.catch(() => this.positions.delete(vote));
+    }
+    return kept;
   }
 
   /** Arm the floor's one wake (replacing the last) — game time (D12); it reconciles. */
@@ -1407,17 +1492,20 @@ export class FloorLogic extends ApiLogic {
   /** File a bill — first, or again when only its growing lists changed (the kind's ledger refuses anything else). */
   private async refile(bill: BillRecord): Promise<void> {
     await (await this.register()).file(bill.n, bill as unknown as Record<string, unknown>);
-    this.pokeScreen();
+    this.written();
   }
 
   /**
-   * ⭐ P17: the Govern screen's source is told the floor may have changed —
-   * a method call to its one consumer, no event (floor S16). Called after
-   * every filing (an act's, and each reconcile that appended) and every
-   * position cast or dropped; a secret ballot changes no read, so it pokes
-   * nothing.
+   * ⭐ The floor was written: it is no longer settled (D101 — the next read
+   * walks it), and the Govern screen's source is told it may have changed —
+   * P17: a method call to its one consumer, no event (floor S16). Called
+   * after every filing (an act's, and each reconcile that appended) and
+   * every position cast or dropped; a secret ballot moves no deadline and
+   * changes no read, so it calls nothing.
    */
-  private pokeScreen(): void {
+  private written(): void {
+    this.writes += 1;
+    this.positions.clear();
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null);
   }
 
@@ -1440,8 +1528,9 @@ export class FloorLogic extends ApiLogic {
   private async housesOf(vote: number, ledger: BillLedger, windows: FloorWindows): Promise<HouseFigures[]> {
     const rule = this.rule();
     const out: HouseFigures[] = [];
-    for (const h of HOUSES) {
-      const count = await VoteApi.houseCount(vote, h.stock, rule);
+    const counts = await Promise.all(HOUSES.map((h) => this.countOf(vote, h.stock, rule)));
+    for (const [i, h] of HOUSES.entries()) {
+      const count = counts[i]!;
       // ⭐ The figures as a line prints them (Questions 2): weights whole,
       // each side's share of the house's total weight a whole percent.
       const share = (w: number): number => (count.total > 0 ? Math.round((w / count.total) * 100) : 0);
@@ -1466,7 +1555,9 @@ export class FloorLogic extends ApiLogic {
   private async countsOf(vote: number): Promise<Map<Stock, HouseCount>> {
     const rule = this.rule();
     const out = new Map<Stock, HouseCount>();
-    for (const h of HOUSES) out.set(h.stock, await VoteApi.houseCount(vote, h.stock, rule));
+    for (const [stock, count] of await Promise.all(HOUSES.map(async (h) => [h.stock, await this.countOf(vote, h.stock, rule)] as const))) {
+      out.set(stock, count);
+    }
     return out;
   }
 
@@ -1511,7 +1602,7 @@ export class FloorLogic extends ApiLogic {
         since: seated !== undefined && seated.subject.endsWith(`/${holder.holderPlayerId}`) ? this.dateWords(seated.atS, false) : null,
       };
     }
-    const roll = await InfluenceApi.rollOf(house.stock);
+    const roll = await this.rollFor(house.stock);
     const total = roll.reduce((sum, m) => sum + m.scalar, 0);
     const roomPath = `${ROOMS}/${house.word.toLowerCase()}`;
     const room = (await SubjectApi.subjectAt(roomPath)) !== null ? { path: roomPath, readers: await SubjectApi.readersWord(roomPath) } : null;
@@ -1616,9 +1707,16 @@ export class FloorLogic extends ApiLogic {
   }
 
   /** A character's name, by its identity path. */
-  private async nameOf(identityPath: string): Promise<string> {
-    const playerId = identityPath.split('/').filter(Boolean).pop() ?? '';
-    return (await PlayerApi.storedNameOf(playerId)) ?? 'somebody no longer on the rolls';
+  private nameOf(identityPath: string): Promise<string> {
+    // D102: a name is read once a walk — a docket names every bill's author and seconder.
+    let kept = this.names.get(identityPath);
+    if (kept === undefined) {
+      const playerId = identityPath.split('/').filter(Boolean).pop() ?? '';
+      kept = PlayerApi.storedNameOf(playerId).then((name) => name ?? 'somebody no longer on the rolls');
+      this.names.set(identityPath, kept);
+      kept.catch(() => this.names.delete(identityPath));
+    }
+    return kept;
   }
 
   /**
