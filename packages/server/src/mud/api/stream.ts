@@ -216,6 +216,27 @@ export interface NormalizedSupport {
   supporterDisplay: string;
   count?: number;
   months?: number;
+  /**
+   * ⭐ The money the event carries, RAW (capital-faucet D5) — what the
+   * platform sent, never a valuation: a sub's tier and whether Prime paid
+   * for it, a Super Chat's amount and currency, a sticker, a membership's
+   * level. Present on a money event (sub, gift, bits, member, superchat),
+   * absent on a raid or a follow. The capital ledger values it.
+   */
+  money?: SupportMoney;
+  /** The platform's own id for the event, when it sends one — a redelivery is one ledger line. */
+  eventId?: string;
+}
+
+/** The raw money facts on a support event (see {@link NormalizedSupport.money}). */
+export interface SupportMoney {
+  tier?: string;
+  prime?: boolean;
+  sticker?: boolean;
+  /** An amount the platform sent, in micros of `currency`. */
+  amountMicros?: number;
+  currency?: string;
+  level?: string;
 }
 
 /**

@@ -1,0 +1,5 @@
+# `standing terms|post|withdraw` naming a chamber with no terms: only Fund has them.
+facts:
+  chamber: text
+says: "Only Fund has terms — {{ chamber }} has none."
+topic: shell.error

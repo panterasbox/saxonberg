@@ -404,6 +404,19 @@ export interface PublicConductRule {
   retired?: true;
 }
 
+/**
+ * The alpha capital terms as the web shows them (capital-faucet D16) —
+ * `GET /api/front/terms`, anonymous: the posted terms, the draft (not in
+ * effect) or withdrawn, the heading saying which; the same page as the
+ * game's `standing terms`.
+ */
+export interface PublicCapitalTerms {
+  state: "draft" | "posted" | "withdrawn";
+  heading: string;
+  version?: number;
+  pages: string[];
+}
+
 /** ⭐ The conduct code (`GET /api/conduct`, anonymous) — the canonical text. */
 export interface PublicConductCode {
   title: string;
@@ -2716,6 +2729,11 @@ export interface SelfFigureRecord {
     asleep?: boolean;
     /** ⭐ How steady the mind is (mind D16): unsettled · frayed · ragged — absent at steady. */
     mind?: string;
+    /**
+     * ⭐ The body line, joined once on the server (first-hour D1): the words
+     * the BODY row prints, in order — never empty (the breath word always).
+     */
+    words: string[];
   };
   /**
    * ⭐ Whether you can reach past the room, as a WORD (aether-devices
@@ -4030,6 +4048,7 @@ export type StreamCrawlSource =
   | "verdict"
   | "office"
   | "floor"
+  | "terms"
   | "door";
 
 export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
@@ -4044,6 +4063,7 @@ export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
   "verdict",
   "office",
   "floor",
+  "terms",
   "door",
 ];
 
@@ -5639,7 +5659,7 @@ export interface CharGenRosterEntry {
 export interface AccountStandingPayload {
   /** Make (creation) band — summed across the account's characters. */
   make?: string;
-  /** Fund (capital) band. No faucet exists, so this never arrives yet. */
+  /** Fund (capital) band — the capital ledger's figure for the account. */
   fund?: string;
 }
 

@@ -181,6 +181,21 @@ export interface Carrying {
   /** ⭐ How near `thing` is to the hand (D15); `elsewhere` when it is not on this body. */
   tierOf(thing: Stuff): CarryTier;
   /**
+   * ⭐ The containers this body carries (first-hour D3): each thing with an
+   * inside of its own — a satchel, a pack, a purse — directly on the body
+   * or in a pocket of what it wears. Never a coat (its insides are its
+   * pockets) and never a body. The `i` ledger's bags and `score`'s.
+   */
+  carriedHolders(): (Stuff & Container)[];
+  /**
+   * ⭐ What this body PRESENTS (first-hour W4): what is in its hands or on
+   * it, and one wrapper down — a sheet in a satchel counts, a letter in a
+   * sealed envelope does not. Bearer paper is presented this way: a
+   * warehouse receipt at its depot, a ticket at its gate; each reader keeps
+   * the kind it honours.
+   */
+  presented(): Stuff[];
+  /**
    * ⭐ Is `item` honestly on this body (D11)? A slot occupant (held, worn);
    * or placed on a host that is itself honest here (a key in a worn coat's
    * pocket, a pouch hung from a worn belt); or inside such a thing. Loose in
@@ -423,6 +438,37 @@ export function CarryingMixin<TBase extends MixinConstructor<Creature>>(Base: TB
 
     // ── tiers (D15) ──
 
+    public presented(): Stuff[] {
+      const out: Stuff[] = [];
+      const look = (holder: Stuff, depth: number): void => {
+        if (!MixinApi.isContainer(holder)) return;
+        for (const c of holder.getContents()) {
+          out.push(c);
+          if (depth > 0 && !MixinApi.isSealable(c)) look(c, depth - 1);
+        }
+      };
+      look(this as unknown as Stuff, 1);
+      return out;
+    }
+
+    public carriedHolders(): (Stuff & Container)[] {
+      const self = this as unknown as Stuff & Container;
+      const isHolder = (x: Stuff): x is Stuff & Container =>
+        MixinApi.isContainer(x) && !x.isAgent() && x.hasInterior();
+      const out: (Stuff & Container)[] = [];
+      for (const x of self.getContents()) {
+        if (isHolder(x)) out.push(x);
+        // What is in a pocket of a garment it wears (the garment's own
+        // placed contents, never what is inside its interior).
+        if (MixinApi.isContainer(x) && !x.isAgent() && MixinApi.isPlacing(x)) {
+          for (const c of x.getPlaced()) {
+            if (c.getContainer() === x && c.getPlacement() !== null && isHolder(c)) out.push(c);
+          }
+        }
+      }
+      return out;
+    }
+
     public tierOf(thing: Stuff): CarryTier {
       const self = this as unknown as Stuff & Slotted;
       // Walk up to this body; `top` is the thing directly on it.
@@ -624,7 +670,12 @@ export function CarryingMixin<TBase extends MixinConstructor<Creature>>(Base: TB
       const hang = this.hangHostFor(item);
       if (hang !== null) return { kind: 'place', place: { host: hang, region: Placements.FROM }, item };
       const merge = this.mergeTargetFor(item);
-      if (merge !== null) return { kind: 'merge', into: merge, item };
+      if (merge !== null) {
+        // A stack in a POCKET merges by naming the pocket (soak #257).
+        return merge.region !== undefined
+          ? { kind: 'place', place: { host: merge.into as Stuff & Placing, region: merge.region }, item }
+          : { kind: 'merge', into: merge.into, item };
+      }
       const hands = this.handsFor(item);
       if (hands === null) return { kind: 'refused', refusal: { ok: false, reason: 'too-heavy' } };
       const order: CarryOrder = this.carryOrder();
@@ -681,16 +732,30 @@ export function CarryingMixin<TBase extends MixinConstructor<Creature>>(Base: TB
     /**
      * A carried stack `item` would merge into — in a hand, a pocket or a
      * carried container — answered as the container it would be moved into
-     * (this body for a held or pocketed stack). Null when none.
+     * (this body for a held stack), and the POCKET when the stack sits in one.
+     * Null when none.
+     *
+     * ⚠ (soak lane, 2026-12-11, #257) Since W9 a pocketed thing's container is
+     * the garment, so answering the coat alone lost the pocket: the move went
+     * to "the coat" with no region, and a coat with pockets that differ
+     * refused with "say which", which `move` threw (a 500 on `get` with full
+     * hands). A pocketed stack now answers its pocket, and only when the
+     * pocket can take the piece; otherwise the usual order decides.
      */
-    private mergeTargetFor(item: Stuff): Stuff | null {
+    private mergeTargetFor(item: Stuff): { into: Stuff; region?: string } | null {
       if (!MixinApi.isStackable(item)) return null;
       const self = this as unknown as Stuff & Container;
       for (const x of self.getCarriedContents()) {
         if (x.stuffId === item.stuffId || !MixinApi.isStackable(x) || !x.canMergeWith(item)) continue;
         if (this.tierOf(x) === 'packed' || this.tierOf(x) === 'elsewhere') continue;
         const at = x.getContainer();
-        if (at !== null) return at;
+        if (at === null) continue;
+        const pair = x.getPlacement();
+        if (pair !== null && pair.host.stuffId === at.stuffId) {
+          if (!MixinApi.isContainable(item) || !pair.host.canPlace(item, pair.name).ok) continue;
+          return { into: at, region: pair.name };
+        }
+        return { into: at };
       }
       return null;
     }

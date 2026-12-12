@@ -92,7 +92,7 @@ const RAG = '/stuff/thing/rag';
 /** The office `reserve override` asks for (`requiresGovernor`). */
 const GOVERNOR = 'central-bank-governor';
 /** The three scoring services' collections: what an idle world must not touch. */
-const SCORING = /^\S+ (participation|participation_events|renown|renown_events|producer|producer_events)$/;
+const SCORING = /^\S+ (participation|participation_events|renown|renown_events|producer|labor_events)$/;
 /** One scheduled scoring pass, and a margin. */
 const PASS_MS = 65_000;
 
@@ -131,7 +131,7 @@ const sumWhere = (ops: Record<string, number>, re: RegExp): number =>
  * is its ops per command typed in the working phase.
  */
 const PATHS: Record<string, RegExp> = {
-  'H1 taps dedup': /^find (participation_events|producer_events)$/,
+  'H1 taps dedup': /^find (participation_events|labor_events)$/,
   'H2 accounts and ledger': /^find (bank_accounts|bank_ledger)$/,
   'H3 competence bands': /^find transcripts$/,
   'H4 chattel place and stamp': /^(find|save|saveMany) (chattel|chattel_events)$/,
@@ -285,7 +285,7 @@ async function evalSelf(s: Session, expr: string): Promise<string> {
 }
 /** The participation figure `s`'s person reads under — what every reader asks. */
 async function participationOf(s: Session): Promise<number> {
-  return Number(await evalSelf(s, 'ConsumerApi.participationOf(self.getIdentityPath())'));
+  return Number(await evalSelf(s, 'StandingApi.participationOf(self.getIdentityPath())'));
 }
 /**
  * The play band `s`'s person reads under, and `standing`'s presence line.
@@ -295,7 +295,7 @@ async function participationOf(s: Session): Promise<number> {
 async function standingOf(s: Session): Promise<{ band: string; presence: string; prose: string }> {
   const prose = await s.prose('standing');
   return {
-    band: String(await evalSelf(s, "InfluenceApi.bandOf(self.getIdentityPath(), 'consumer').name")),
+    band: String(await evalSelf(s, "StandingApi.bandOf(self.getIdentityPath(), 'consumer').name")),
     presence: /You (have not yet shown up|show up and take part)/.exec(prose)?.[0] ?? '?',
     prose,
   };
@@ -386,7 +386,7 @@ suite('2 — a long-lived, quiet world', () => {
       // The PASSES' cost, not the acts': a player's own appends
       // (`save *_events`, the dedup reads) are what acting is.
       const passOps = sumWhere(ops, /^(saveMany|save) (participation|renown|producer)$|^find (participation|renown|producer)$/) +
-        sumWhere(ops, /^find (participation_events|renown_events|producer_events)$/);
+        sumWhere(ops, /^find (participation_events|renown_events|labor_events)$/);
       claim('2b one act costs a few scoring ops', passOps <= 12, `${passOps} pass ops of ${measured.actingScoringOps} scoring ops (≤ 12)`);
       const st = await standingOf(p);
       const fig = await participationOf(p);

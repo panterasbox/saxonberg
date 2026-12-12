@@ -46,14 +46,14 @@ export type ParticipationEventKind = 'command' | 'grant';
 
 /**
  * The fields a caller supplies to append one participation signal — the
- * `ConsumerApi.append` call shape. `subject` is required; `kind` defaults
+ * `StandingApi.append` call shape. `subject` is required; `kind` defaults
  * to `command`, `at` to the game-time witness, `realAt` to the wall clock
  * (resolved by the `ConsumerLogic` append seam when omitted).
  */
 export interface ParticipationEventFields {
   /** Durable subject id (the giver's `templatePath`). */
   subject: string;
-  /** A played bucket only: the grant has its own door (`ConsumerApi.grant`). */
+  /** A played bucket only: the grant has its own door (`StandingApi.grant`). */
   kind?: 'command';
   /** Game-time SECONDS witness (parity only). */
   at?: number;

@@ -69,6 +69,11 @@ export interface CurrencyRecord {
   readonly unit: string;
   /** Render unit, plural — `"zorkmids"`. */
   readonly plural: string;
+  /**
+   * ⭐ The sign written before a figure where a sentence has no room for the
+   * word — a board's fare column, a sheet's money line (first-hour): `⊙`.
+   */
+  readonly sign: string;
   /** The institution that mints it. */
   readonly issuer: string;
   /** The office whose holder may mint it (governance.md). */
@@ -97,6 +102,7 @@ const ZORKMID: CurrencyRecord = {
   key: "zorkmid",
   unit: "zorkmid",
   plural: "zorkmids",
+  sign: "⊙",
   issuer: "central-bank",
   governorOffice: "central-bank-governor",
   minorPerUnit: 100,
@@ -203,6 +209,26 @@ export class Currency {
    * `"2.06 zorkmids"`, `"-0.24 zorkmids"`. A whole amount renders exactly
    * as it did before money had a subunit.
    */
+  /**
+   * ⭐ An amount by its sign — `⊙12`, `⊙0.37` (first-hour): the board's
+   * column and the sheet's money line. Whole units print bare; a fraction
+   * prints its hundredths.
+   *
+   * @internal the callable door is `Money.renderSign()`; its one caller.
+   */
+  public static renderSign(minor: number, currency: string): string {
+    const record = Currency.of(currency);
+    const per = record.minorPerUnit;
+    const abs = Math.abs(minor);
+    const sign = minor < 0 ? "-" : "";
+    const whole = Math.floor(abs / per);
+    const fraction = abs % per;
+    const digits = String(per - 1).length;
+    return fraction === 0
+      ? `${sign}${record.sign}${whole}`
+      : `${sign}${record.sign}${whole}.${String(fraction).padStart(digits, "0")}`;
+  }
+
   public static renderMinor(minor: number, currency: string): string {
     const record = Currency.of(currency);
     const per = record.minorPerUnit;

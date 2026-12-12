@@ -137,6 +137,13 @@ export enum Collections {
    * store.
    */
   KickProfiles = 'kick_profiles',
+  /** The materialized per-author producer standing — a rebuildable cache. */
+  Labor = 'labor',
+  /**
+   * The append-only attributed-engagement log: whose work someone else spent
+   * time on.
+   */
+  LaborEvents = 'labor_events',
   /** The world's shape: one row per PLACE and the exits leading out of it. */
   LocationGraph = 'location_graph',
   /**
@@ -177,13 +184,6 @@ export enum Collections {
    * delivered.
    */
   PlayerFrames = 'player_frames',
-  /** The materialized per-author producer standing — a rebuildable cache. */
-  Producer = 'producer',
-  /**
-   * The append-only attributed-engagement log: whose work someone else spent
-   * time on.
-   */
-  ProducerEvents = 'producer_events',
   /**
    * The materialized per-(subject, scope) renown standing — a cache, and
    * disposable.
@@ -194,6 +194,12 @@ export enum Collections {
    * standing.
    */
   RenownEvents = 'renown_events',
+  /**
+   * The standing ledger: every chamber's awards — Fund's real-dollar gifts, an
+   * office's merit awards — reversals and terms acts, one append-only line
+   * each.
+   */
+  StandingLedger = 'standing_ledger',
   /**
    * The advancement evidence ledger: one row per sub-check a character
    * actually attempted.

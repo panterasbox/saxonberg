@@ -11,8 +11,9 @@ help: |
   Trade (the trades and the commons), the Registrar of Corporations (the
   corpos' committees), the High Constable (the Constabulary — see `help
   mute`), the Guild Master of the Moderators' Guild, the Owner of Bobalu
-  Smallberries Productions, and the Archivist (the archive's keeper — see
-  `help archive`). Offices seat characters, never accounts: only an
+  Smallberries Productions, the Archivist (the archive's keeper — see
+  `help archive`), and the Receiver-General (the stream's money until
+  incorporation — see `help capital`). Offices seat characters, never accounts: only an
   account's Compact character (see `help compact`) may hold one.
 
   A seat nobody holds is vacant. A vacant executive seat's duties rest

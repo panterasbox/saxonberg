@@ -6,6 +6,7 @@ import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { Stuff } from "../../../lib/stuff/Stuff";
 import { StuffApi } from "../../../api/stuff";
+import { StandingApi } from "../../../api/standing";
 import { ParcelApi } from "../../../api/parcel";
 import { GroupApi } from "../../../api/group";
 import { SubjectApi } from "../../../api/subject";
@@ -20,7 +21,6 @@ import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
 import { User } from "../../../lib/identity/User";
 import { Refusal } from "../../../lib/errors";
 import { VoteApi } from "../../../api/vote";
-import { ConsumerApi } from "../../../api/consumer";
 import { PersistableApi } from "../../../api/persistable";
 import { Mixins } from "../../../lib/mixin";
 import type { Office } from "../../../lib/governance/Office";
@@ -249,7 +249,10 @@ async function designateImpl(
   await user.save();
   restampLiveAccounts(user, subject);
   // ⭐ The consumer grant follows the Compact character (floor G22, D29).
-  await ConsumerApi.regrant(`account:${String(user._id ?? "")}`, identityPathOf(target));
+  await StandingApi.regrant("consumer", `account:${String(user._id ?? "")}`, identityPathOf(target));
+  // The capital ledger answers the account's holders to its Compact
+  // character: a new one carries the account's capital (capital-faucet D4).
+  await StandingApi.accountChanged(String(user._id ?? ""));
   console.info(
     `[CompactLogic] account ${String(user._id ?? "")} took part in the Compact as ${target} (was ${current ?? "none"})`
   );
@@ -698,6 +701,13 @@ export class CompactLogic extends ApiLogic {
     const playerId = playerIdOfQuick(subject);
     if (playerId === null) return false;
     return reg.holdsOffice(playerId, officeKey);
+  }
+
+  /** See {@link CompactApi.charterBeneficiary}. */
+  @CallSecurity(CompactApiCallers)
+  public async charterBeneficiary(): Promise<{ userId: string } | null> {
+    const reg = lookupOfficeRegistry();
+    return reg ? reg.charterBeneficiary() : null;
   }
 
   /** See {@link CompactApi.officesOf}. */

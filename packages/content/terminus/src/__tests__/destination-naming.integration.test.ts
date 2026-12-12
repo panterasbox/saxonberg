@@ -8,6 +8,7 @@
  */
 
 import "@saxonberg/server/test-bootstrap";
+import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { fileURLToPath } from "url";
@@ -117,6 +118,8 @@ const STUBS: Doc[] = [
 describe("destination naming + crossroads (real seeds)", () => {
   beforeEach(async () => {
     StuffApi.clearAll();
+    // The ticket window (first-hour) has a mass; a mass reads through its marshaller.
+    installV1QuantityMarshallers();
     // ⚠ A stub must WIN over a real row. University Avenue used to be
     // another pack's, so the walk below never saw it; it is this pack's
     // street now, and the real crossing `cast:`s Gus — a full NPC

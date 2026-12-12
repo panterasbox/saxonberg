@@ -1,5 +1,7 @@
 # Fast-travel slate (working doc)
 
+> **Maturity:** designed · 2026-12-09 (§ The TPA's words decided 12-03; its board, `tpa register` and registration by arrival are the first-hour build's)
+
 > **Status: PARTIAL** — v1 shipped (network · credential · on-demand
 > travel), and the TPA reform (2026-09-02) added fares and a gate `status`
 > derived from supply → [fasttravel.md](../../subsystems/fasttravel.md)
@@ -209,6 +211,12 @@ The direction maps onto how air travel actually splits:
 
 ### The ticket — a bearer token, not a credential
 
+> **Partly shipped (first-hour !821):** the paper ticket for one named trip (`TravelTicket`), sold by whoever serves a
+> ticket window (`TicketWindow`; Terminus's office, Tootie's seat), taken at boarding only when the stop is not already
+> on the rider's pass, and recording the stop on arrival. A ticket covers one passenger on the meter, whoever holds it.
+> **Not built:** the intake's bootstrap ticket and any NPC handing one out (the attach point is `FastTravel.sellTicket`'s
+> tail — minting without the settlement is a second, gated door there), carriers other than the TPA, and mass pricing.
+
 - **A new kind of thing:** a printed paper ticket (the paper system ships) for one named trip,
   **consumed by the carrier at boarding**. No registration, no wallet. The torn ticket stub already
   in the crossing's gutter is what's left of one.
@@ -336,3 +344,58 @@ and plan for it."*
 5. **The born-with floor stands** (the lounge, the city's arrival terminal, the paid starter destination), so a fresh
    player can get out and home.
 6. **A go-live build item** — the guide's page 4 is written against this.
+
+> **Shipped — the first-hour build (!821, 2026-12-11).** 1, 2, 4 and 5 as decided: `tpa` is the board (each stop's whole
+> fare, its parts — gate · network · arrival · mana — and ✓ / ✓ ticket / ✗ with the reason in words), `tpa register`
+> replaces `register` (which is gone, no alias), bare `teleport` says *Teleport where?*. ⚠ 3 shipped **through the
+> ticket** (owner, 12-10: *"we wanted tickets for this"*): arriving **on a ticket** records the stop; a pass ride cannot
+> reach a stop the pass does not have, so arriving by the network otherwise records nothing new. See
+> `docs/subsystems/fasttravel.md` § *The board, the quote and the ticket*. **Still open:** `route` showing a TPA hop's
+> needs (`FastTravel.quoteRide` is the read to call); a read-ahead for a channeled ride (whether the traveller can fuel
+> it is decided only by trying); the fare reform's three parts and the supply owner's mana (§ *Whose mana* — the board
+> shows today's four); `procure card` folding under `tpa` at the ticket window (then `TicketClerk` affords nothing and
+> goes).
+
+## ⭐⭐ The TPA booth — what a terminal looks like, and the jump (2026-12-11) **[DECIDED — the owner: *"this works, its gonna need a build"*]**
+
+Designed room by room for Market Street ([eternal-city-slate](../world/eternal-city-slate.md) § Rooms). The owner:
+*"the terminal is usually very modest in its placement. a terminal at a crossroads just on the corner of the street would
+be common. we don't need every terminal encased in some grand structure like the TPA terminal in Terminus. I actually
+imagine the standard is more like a small closet or kiosk, private but very modest and meant to blend into its
+surroundings like infoboards at a zoo or aquarium."* Look: steampunk and art deco (*"very bioshocky to me"*) in a
+timeless-noir city — the look borrowed, the specifics ours; styling, not steam power (it runs on mana and the street's
+power).
+
+1. **The standard terminal is a booth** — street furniture on a corner, painted to match the street, private, one
+   person. Terminus's university-district hub is the grand exception, not the rule.
+2. **The booth is an `ExitableVessel`, placed as a prop** (lens 2: a new terminal anywhere is one row in a place's
+   props — no room carved, no exits wired). It shows in the host place's contents; you `go booth`; inside has air, a
+   seal (its folding door) and an authored interior volume. The coach is the precedent; sandbox's public-booth rule
+   (*"a phone booth, not a claim"*) the same word.
+3. **Inside: the Authority's console and a plate.** A waist-high cabinet of brass riveted to green enamel, the
+   Authority's mark (a stylized gate inside a ring) in its grille; a **glass tube** on top is the status lamp (the
+   shipped readiness — steady when ready, dimmer in the amber band, dark below the arming floor); a **needle gauge** for
+   the gate's charge; a **small screen** behind glass (the board); a **brass lever** — you pull to go; the cells live in
+   its base (its hum answers `listen`). A **brass plate** in the floor marks where to stand.
+4. **The TPA's jump always looks the same** — its signature — while every other teleport in the game (spells, items) is
+   its author's to describe. Plain, because it is read dozens of times a session (the owner: *"dont get too flowery
+   here"*):
+   - you: *The console chimes.* — then the new place, as any move;
+   - watching someone leave: *Sasha steps into the TPA booth. The console chimes.*;
+   - watching someone arrive: *The console in the TPA booth chimes, and Sasha steps out.*
+   - **taught once:** a character's first jump ever gets the full line — *You pull the lever. Something in the cabinet
+     hisses, the glass tube flares white, a chime rings out, and for a heartbeat nothing moves.* — and never again.
+5. **One at a time — the booth enforces its own house rule** (the House Rules Act: the owner's premises, the owner's
+   rule; the machine is the staff, as Dave is the bar's — there is no clerk work, so no clerk):
+   - **after arriving**, an occupant who stays is asked to step out, then shown out after a short wait: *The console
+     chimes twice and the door folds open.*;
+   - **an inbound traveler takes priority** — an idle occupant is shown out first, so an arrival never fails;
+   - **a repeat blocker goes on the Authority's list** (Dave's machinery) and the booths refuse them for a while —
+     appealable;
+   - **harassment** (following someone to block them) is conduct — `report`, the Constabulary;
+   - ⚠ **violence is not privileged**: removal is the owner's and its staff's (Harm Act 3.6), so a player who drags a
+     loiterer out commits a harm the record reads as a crime.
+6. **For the plan to confirm:** the TPA's arrival room is the terminal's container, so a rider arrives *inside the
+   booth* — the seat/arrival path must work with a vessel host, not only a room or the lounge's warren; the board label
+   is authored (a vessel has no address); the booth is fixed in place (a vessel's on-move weather reset never fires);
+   the ribbed glass hides who is inside from the street.

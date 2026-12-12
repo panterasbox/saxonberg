@@ -234,7 +234,7 @@ suite('the floor — the blocking drive', () => {
 
   afterAll(async () => {
     for (const h of Object.values(handles)) await stageStanding(h, 'capital', null).catch(() => undefined);
-    for (const h of [handles.sp]) await stageStanding(h, 'producer', null).catch(() => undefined);
+    for (const h of [handles.sp]) await stageStanding(h, 'labor', null).catch(() => undefined);
     for (const h of bystanderHandles) await stageStanding(h, 'consumer', null).catch(() => undefined);
     for (const s of [w, a, b, c, p, k, sp, ...bystanders]) if (s?.isOpen()) s.close();
     console.log(`\n── floor drive record ──\n${record.join('\n')}\n`);
@@ -424,7 +424,7 @@ suite('the floor — the blocking drive', () => {
   it('step 8 [staged] — silence enacts; the law is in force; a third house overrides the veto', async () => {
     // The Labor House has no faucet: one member's labor standing is staged,
     // and they take a position now, so the third house crosses after the veto.
-    await stageStanding(handles.sp, 'producer', 100);
+    await stageStanding(handles.sp, 'labor', 100);
     expect((await say(sp, `bill support ${vetoed}`)).text).toContain(`You support bill ${vetoed}.`);
     await advanceWorldClock('2 hours');
     const docket = await say(w, 'bill', 1500);
@@ -706,7 +706,7 @@ suite('the floor — the blocking drive', () => {
     await stageStanding(handles.c, 'capital', 640);
     await stageStanding(handles.b, 'capital', 300);
     await stageStanding(handles.w, 'capital', 660);
-    await stageStanding(handles.sp, 'producer', 100);
+    await stageStanding(handles.sp, 'labor', 100);
     await stageStanding(bystanderHandles[2]!, 'consumer', 5);
     await stageStanding(bystanderHandles[3]!, 'consumer', 5);
     // Nobody's offices are re-seated: the Prime Minister, the Clerk and the

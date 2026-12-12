@@ -17,15 +17,19 @@ data:
   appointingAuthority:
     kind: committee
     parcel: /world/terminus/city/terminal
-  # The one city position: the terminal clerk. `wageRate` is minor units per
-  # game-hour on shift (demo). No `fulfills` — the clerk staffs the
-  # window, it doesn't make what anybody orders.
+  # The terminal clerk. `wageRate` is minor units per game-hour on shift
+  # (demo). ⭐ `fulfills` (first-hour D19): on shift at the ticket window,
+  # the clerk is the one who sells TPA tickets (`tpa ticket`) — whoever
+  # holds the seat, Tootie or a player hired into it.
+  # Who serves at the window when more than one could: in turn.
+  call: rota
   positions:
     - key: clerk
       hiring: on-the-spot
       noun: clerk
       label: staffing the ticket office
       wageRate: 4
+      fulfills: [personal-services]
     # ⭐ The public-works commissioner (energy build): the Government's
     # public-works seat points here. Vacant by default; the seat exists so the
     # polity can fill it. `purchases` so a holder can run city works on the
@@ -52,6 +56,10 @@ data:
   rosterSlots:
     - positionKey: clerk
       assignee: /world/terminus/city/terminal/agent/clerk
+      # ⭐ Where the shift is worked (first-hour finalize): without a station
+      # the roster never fetches the clerk back once she is parked off shift
+      # and evicted, and the window sells nothing all day.
+      station: /world/terminus/city/terminal/place/office
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 22] }
   # The operational departure TERMINAL (the fixture, not the room) — so
@@ -63,6 +71,8 @@ data:
   banksAt: goodkin
   operatingLocations:
     - /world/terminus/city/terminal/thing/departure-terminal-a
+    # ⭐ The ticket window (first-hour W4): the clerk serves there.
+    - /world/terminus/city/terminal/thing/ticket-window
     # ⭐ The embankment, where the city's waterworks are (the intake's
     # walkway, the outfall, the pump house). The works keeper clocks on HERE,
     # outside the locked door, and `clock on` hands over the key (D19): with

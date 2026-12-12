@@ -1,14 +1,30 @@
 verbs: [score]
 category: social
 controller: /platform/idea/cmd/social/people/ScoreController
-description: "Your own identity card and standing."
+description: "A character's sheet — yours in full, or someone else's card."
 help: |
-  `score` shows your own identity card in full — your name,
-  species, origin and story — plus a digest of where you
-  stand: your influence (play / make), renown, and most pronounced traits.
+  `score` (or `score me`) shows your character in full: whether it is
+  your Compact character, your identity card, a glance at how you are —
+  **Body** (the shelf's words), **Carrying** (what is in your hands, the
+  bags you carry and your load), **Money** (the coin on you and each bank
+  account's balance) and **Work** (the seats you hold) — and your
+  standing. For the detail behind the standing, see `standing`,
+  `traits`, `competence`, and `chronicle`.
 
-  It's the same card others get when they `profile` you, but unredacted
-  and with the standing digest. For the detail behind each line, see
-  `standing`, `traits`, `competence`, and `chronicle`.
+  `score <who>` shows another character's card: what you can learn of
+  them. A stranger's card is sparse — their description and country, not
+  their name or story until you've been introduced (`introduce`). Their
+  glance and standing are theirs alone. If you author the place an NPC
+  stands in, you see its whole sheet.
+
+  What others see of *you* is your choice: `notify` and the privacy
+  settings control how much you offer. Country is always shown.
 validators:
   - /lib/command/validators/requiresAnimate
+args:
+  - name: target
+    type: object
+    required: false
+    scope: ["~reachable", "~contacts"]
+    requires: class:Agent
+    onExcess: prompt

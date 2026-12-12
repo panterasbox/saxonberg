@@ -123,6 +123,14 @@ export const LOAD_BEARING_DEFAULTS = {
 } as const;
 
 /** The public surface added by LoadBearingMixin. */
+/**
+ * ⭐ How the load sits on a body, as a band (first-hour D2): `none` under
+ * a twentieth of what it can carry, then the five the burden line words.
+ * The band is the model's; each reader words it (`i`'s sentence, `score`'s
+ * short word).
+ */
+export type BurdenBand = 'none' | 'light' | 'fair' | 'laden' | 'heavy' | 'over';
+
 export interface LoadBearing {
   /**
    * ⭐ D12's awkwardness of holding `item` (size and carrying W8 — the
@@ -150,6 +158,8 @@ export interface LoadBearing {
    * carrying D28's burden line): `null` when it carries next to nothing.
    */
   burdenWords(): string | null;
+  /** ⭐ The band {@link burdenWords} words (first-hour D2). */
+  burdenBand(): BurdenBand;
   /** Would lifting `candidate` (as loose carry) push burden past the ceiling? */
   wouldExceedCeiling(candidate: Stuff): boolean;
   /**
@@ -217,6 +227,15 @@ function enduranceMargin(bearer: Stuff & Reserved): number {
   const floor = LOAD_BEARING_DEFAULTS.ENDURANCE_FLOOR;
   return floor + (1 - floor) * fraction;
 }
+
+const BURDEN_SENTENCE: Readonly<Record<BurdenBand, string | null>> = {
+  none: null,
+  light: 'Your load is light.',
+  fair: 'You are carrying a fair load.',
+  laden: 'You are well laden.',
+  heavy: 'You are heavily burdened.',
+  over: 'You are carrying more than you can bear.',
+};
 
 export function LoadBearingMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class LoadBearingMixin extends Base implements LoadBearing {
@@ -386,15 +405,19 @@ export function LoadBearingMixin<TBase extends MixinConstructor>(Base: TBase) {
       );
     }
 
-    public burdenWords(): string | null {
+    public burdenBand(): BurdenBand {
       const ratio = this.getLoadRatio();
-      if (!Number.isFinite(ratio)) return 'You are carrying more than you can bear.';
-      if (ratio < 0.05) return null;
-      if (ratio < LOAD_BEARING_DEFAULTS.LIGHT_LOAD_FLOOR) return 'Your load is light.';
-      if (ratio < 0.75) return 'You are carrying a fair load.';
-      if (ratio <= LOAD_BEARING_DEFAULTS.HEAVY_LOAD_THRESHOLD) return 'You are well laden.';
-      if (ratio <= LOAD_BEARING_DEFAULTS.OVERLOAD_FACTOR) return 'You are heavily burdened.';
-      return 'You are carrying more than you can bear.';
+      if (!Number.isFinite(ratio)) return 'over';
+      if (ratio < 0.05) return 'none';
+      if (ratio < LOAD_BEARING_DEFAULTS.LIGHT_LOAD_FLOOR) return 'light';
+      if (ratio < 0.75) return 'fair';
+      if (ratio <= LOAD_BEARING_DEFAULTS.HEAVY_LOAD_THRESHOLD) return 'laden';
+      if (ratio <= LOAD_BEARING_DEFAULTS.OVERLOAD_FACTOR) return 'heavy';
+      return 'over';
+    }
+
+    public burdenWords(): string | null {
+      return BURDEN_SENTENCE[this.burdenBand()];
     }
 
     public getLoadRatio(waterDensityKgM3?: number): number {

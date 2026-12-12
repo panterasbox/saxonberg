@@ -118,9 +118,9 @@ test.describe('privacy holes — the walk', () => {
       expect(listed).toMatch(/history\s+private/);
       // The footer renders its placeholders as text, not swallowed as markup (plan D86).
       expect(listed).toContain('Set one with: privacy <kind> <public|contacts|private|list:<name>>');
-      await sayAwaiting(b.page, `profile ${aHandle}`, /renown: \w+/);
+      await sayAwaiting(b.page, `score ${aHandle}`, /renown: \w+/);
       await sayAwaiting(a.page, 'privacy renown private', /Your renown can now be seen only by you\./);
-      const after = await sayAwaiting(b.page, `profile ${aHandle}`, /human|female|they/i);
+      const after = await sayAwaiting(b.page, `score ${aHandle}`, /human|female|they/i);
       expect(after, '⛔ the renown band is gone from B\'s card').not.toMatch(/renown:/);
 
       // 4 — a constable opens A's home with a cause; A is told; K reads; lifted.

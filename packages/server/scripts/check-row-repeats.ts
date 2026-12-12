@@ -114,7 +114,10 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //     the mixer bottles' `category`, the plant pots' slot — farming does
   //     not depend on the commons — and the like).
   // Itemized in row-composition-slate § What the thing-rows build left.
-  thing: 847,
+  // 851 (first-hour W5: +4, TEST-ONLY): the testbed's terminal kind states the
+  // reservoir, floor and direction the shipped terminals each state (no
+  // parent spans packs), and the lot's is the one departures-only.
+  thing: 851,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -153,7 +156,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //     warren lines, the `discipline`/`category` idea lines a global
   //     individual field would hide on the thing branch).
   // Itemized in row-composition-slate § What the idea-rows build left.
-  idea: 1735,
+  // 1737 (first-hour W5: +2, TEST-ONLY): the testbed transit house states its
+  // committee and bank as every testbed house does.
+  idea: 1737,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

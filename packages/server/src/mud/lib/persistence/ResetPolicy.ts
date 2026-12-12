@@ -160,6 +160,8 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
   [Collections.KickProfiles]: { verb: 'wipe' },
+  [Collections.Labor]: { verb: 'wipe' },
+  [Collections.LaborEvents]: { verb: 'wipe' },
   [Collections.LocationGraph]: {
     verb: 'keep',
     because:
@@ -197,10 +199,14 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ParticipationEvents]: { verb: 'wipe' },
   [Collections.Parties]: { verb: 'wipe' },
   [Collections.PlayerFrames]: { verb: 'wipe' },
-  [Collections.Producer]: { verb: 'wipe' },
-  [Collections.ProducerEvents]: { verb: 'wipe' },
   [Collections.Renown]: { verb: 'wipe' },
   [Collections.RenownEvents]: { verb: 'wipe' },
+  [Collections.StandingLedger]: {
+    verb: 'keep',
+    because:
+      'real-money and award record: a gift is kept forever and votes now ' +
+      '(the alpha terms), so the nightly wipe and the ledger never touch',
+  },
   [Collections.Transcripts]: { verb: 'wipe' },
   [Collections.TwitchProfiles]: { verb: 'wipe' },
   [Collections.Users]: { verb: 'wipe' },

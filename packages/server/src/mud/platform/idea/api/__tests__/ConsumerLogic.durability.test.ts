@@ -13,12 +13,12 @@
 
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ConsumerApi } from '../../../../api/consumer';
+import { StandingApi } from '../../../../api/standing';
 import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
 import ParticipationStandings from '../../standings/ParticipationStandings';
-import ProducerStandings from '../../standings/ProducerStandings';
+import LaborStandings from '../../standings/LaborStandings';
 import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
@@ -135,24 +135,24 @@ async function bootConsumer(): Promise<void> {
 }
 
 /** Warm the labor standings singleton the way production does. */
-async function bootProducer(): Promise<void> {
+async function bootLabor(): Promise<void> {
   const s =
-    StuffApi.findByTemplatePath<ProducerStandings>('/platform/idea/standings/ProducerStandings') ??
-    makeStuffAtPath(() => new ProducerStandings(), '/platform/idea/standings/ProducerStandings');
+    StuffApi.findByTemplatePath<LaborStandings>('/platform/idea/standings/LaborStandings') ??
+    makeStuffAtPath(() => new LaborStandings(), '/platform/idea/standings/LaborStandings');
   await s.warm();
 }
 
 describe('acting in the world writes no standing (floor D28)', () => {
-  it('⭐ a dispatch writes no participation_events and no producer_events row', async () => {
+  it('⭐ a dispatch writes no participation_events and no labor_events row', async () => {
     await bootConsumer();
-    await bootProducer();
+    await bootLabor();
     const giver = await mint(PRIMARY, '/platform/agent/Avatar/p1');
     fireDispatch(giver.stuffId, 'cmd-1');
     fireDispatch(giver.stuffId, 'cmd-2');
     await flush();
     const ledgers = [...store.values()].filter((d) => 'bucket' in d);
     expect(ledgers).toEqual([]);
-    expect(await asSystem(() => ConsumerApi.eventsFor('/platform/agent/Avatar/p1'))).toHaveLength(0);
+    expect(await asSystem(() => StandingApi.eventsFor('consumer', '/platform/agent/Avatar/p1'))).toHaveLength(0);
   });
 
   it('the event stays receive-locked: a class that is not its listener cannot subscribe (D35)', async () => {
@@ -206,7 +206,7 @@ describe('the scheduled recompute runs one pass at a time (ceramics drive, run 3
     await flush();
     expect(logReads).toHaveLength(1);
     // A row is written (the harness's append): the next fire reads the log again.
-    await ConsumerApi.append({ subject: '/platform/agent/Avatar/p9', realAt: 1_000_000 });
+    await StandingApi.append('consumer', { subject: '/platform/agent/Avatar/p9', realAt: 1_000_000 });
     await flush();
     fire!();
     await flush();

@@ -968,6 +968,10 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
  * until somebody decides which it is. Enumerate, never infer.
  */
 const IGNORED_PATH_FIELDS: readonly string[] = [
+  // ⭐ A ticket window's `gates` (first-hour W4) NAME departure terminals,
+  // which stand in their own rooms by `seatIn:`; the window brings none of
+  // them into the world.
+  'gates',
   // ⭐ An AROMA's path (a document, not a row): a material's `smells` and
   // `burning`, an impart's `type`. `lint:aromas` resolves every one against
   // the aroma documents the packs ship, with the dependency reach checked.

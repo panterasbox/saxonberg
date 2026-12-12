@@ -77,7 +77,7 @@ async function post(path: string, data: unknown): Promise<unknown> {
   }
 }
 
-const stage = (handle: string, stock: 'capital' | 'producer' | 'consumer', scalar: number | null) =>
+const stage = (handle: string, stock: 'capital' | 'labor' | 'consumer', scalar: number | null) =>
   post('/auth/test-standing', { handle, stock, scalar });
 
 /** Read and write a document the way its author does: the CMS, with the page's own session. */
@@ -162,7 +162,7 @@ test.describe('the floor — the Govern screen', () => {
       await a.page.getByTestId('govern-rail').locator('[data-govern="elections"]').click();
       await expect(a.page.getByTestId('election-Consumer')).toContainText('Consumer House', { timeout: 90_000 });
       const houses = [
-        { word: 'Labor', stock: 'producer' },
+        { word: 'Labor', stock: 'labor' },
         { word: 'Capital', stock: 'capital' },
         { word: 'Consumer', stock: 'consumer' },
       ] as const;
@@ -260,7 +260,7 @@ test.describe('the floor — the Govern screen', () => {
     } finally {
       for (const [key, , shipped] of SHORT) await runCommand(founder.page, `config ${key} ${shipped}`).catch(() => undefined);
       for (const h of [aHandle, bHandle]) {
-        for (const stock of ['capital', 'producer', 'consumer'] as const) await stage(h, stock, null).catch(() => undefined);
+        for (const stock of ['capital', 'labor', 'consumer'] as const) await stage(h, stock, null).catch(() => undefined);
       }
       for (const s of [a, b, founder]) await s.close().catch(() => undefined);
     }

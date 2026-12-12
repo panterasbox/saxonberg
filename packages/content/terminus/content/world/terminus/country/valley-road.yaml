@@ -4,7 +4,7 @@
 # have.** Nothing in shipped content had an exit INTO Hinkley Hills
 # except the Teleport Authority route; the arrival room's only exit ran
 # further in; and nothing granted Hinkley's travel node. Fast travel is
-# **reach-before-travel** — you walk somewhere once and `register` it —
+# **reach-before-travel** — you walk somewhere once and `tpa register` it —
 # and Hinkley is not among the three a character is born with. So a
 # player had to walk there, and there was nowhere to walk from. The e2e
 # reached it with `wizard: true`, which is the tell: **a wizard stand-in

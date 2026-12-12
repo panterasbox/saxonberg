@@ -898,21 +898,19 @@ export function StoreMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     private presentedReceiptIds(actor: Stuff): Set<string> {
       const prefix = `${this.businessPath}/${RECEIPTS_DIR}/`;
       const ids = new Set<string>();
-      const look = (holder: Stuff, depth: number): void => {
-        if (!MixinApi.isContainer(holder)) return;
-        for (const c of holder.getContents()) {
-          if (c instanceof Sheet) {
-            const bound = c.getBoundTo();
-            if (bound.startsWith(prefix)) {
-              const id = bound.slice(prefix.length).split('/')[0];
-              if (id) ids.add(id);
-            }
-          } else if (depth > 0 && !MixinApi.isSealable(c)) {
-            look(c, depth - 1);
-          }
+      // The walk is the body's (first-hour W4): what it presents, in hand or
+      // one wrapper down. A holder that is not a body presents what it holds.
+      const shown = MixinApi.isCarrying(actor)
+        ? actor.presented()
+        : MixinApi.isContainer(actor) ? actor.getContents() : [];
+      for (const c of shown) {
+        if (!(c instanceof Sheet)) continue;
+        const bound = c.getBoundTo();
+        if (bound.startsWith(prefix)) {
+          const id = bound.slice(prefix.length).split('/')[0];
+          if (id) ids.add(id);
         }
-      };
-      look(actor, 1);
+      }
       return ids;
     }
 

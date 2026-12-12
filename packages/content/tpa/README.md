@@ -22,7 +22,8 @@ here.
 | `lib/paths.ts` | the pack's own template paths, in one place |
 | `thing/TpaTerminal.ts` | the concrete terminal: a node that **runs on mana** (arcana's `ManaPoweredMixin`) and is **its own coupling** (`ConduitMixin`) |
 | `thing/TravelCard.ts` | the carryable instrument — a bearer credential holder, never a clearance store |
-| `idea/cmd/movement/RegisterController.ts` | `register` — writes to identity, never to a carried card |
+| `idea/cmd/tpa/TpaBoardController.ts` | `tpa` — the departures board: every stop's whole fare and whether you can go |
+| `idea/cmd/tpa/TpaRegisterController.ts` | `tpa register` — writes to your pass (your line), never to a carried card |
 | `idea/cmd/tpa/ProcureCardController.ts` | the clerk hands out a replacement card |
 
 Source mirrors path: `src/thing/TpaTerminal.ts` backs
@@ -44,8 +45,8 @@ somewhere else would not want it*:
 - **`TravelCard`** — the kernel's `CredentialWalletMixin` over a `Thing`
   with one `travel` kind. A payment card is the platform's; a key ring
   will be somebody's. This one is the travel kind's.
-- **`RegisterController` / `ProcureCardController`** — `register` and
-  `procure card` are genuinely the network's own acts, and are afforded
+- **`TpaBoardController` / `TpaRegisterController` / `ProcureCardController`** —
+  `tpa`, `tpa register` and `procure card` are genuinely the network's own acts, and are afforded
   by the node and the clerk respectively.
 
 ⚠ **What deliberately is NOT here:** ⭐⭐ **the `teleport` verb itself.**

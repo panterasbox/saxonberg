@@ -89,9 +89,8 @@ import { TemplatePathPrefixes } from "../paths";
 import { EstateMixin } from "../chattel/Estate";
 import type { FieldMeta } from "../mixin";
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
-import { InfluenceApi } from '../../api/influence';
+import { StandingApi } from '../../api/standing';
 import { RenownApi } from '../../api/renown';
-import { ConsumerApi } from '../../api/consumer';
 import { EquanimityMixin } from '../mind/Equanimity';
 
 /** Where the per-player routing table lives on `clientState`. */
@@ -134,7 +133,7 @@ function forwardingTargets(body: Avatar): Iterable<Interactive> {
  * no standing fields on it.
  *
  * Reading someone *else's* standing is a real feature and it already
- * has a surface: the `profile` verb, with its own redaction model. A
+ * has a surface: the `score` verb, with its own redaction model. A
  * second implementation here would be a second copy of those rules,
  * and the two would drift the first time one was changed. So this
  * surface answers for you and nobody else.
@@ -627,7 +626,7 @@ export default abstract class Avatar extends AvatarBase {
    *
    * **Self-only.** These resolve for the subscriber's own identity.
    * Reading someone *else's* standing already has a surface with a
-   * redaction model — the `profile` verb — and a second copy of those
+   * redaction model — the `score` verb — and a second copy of those
    * rules on a subscription is how two copies drift.
    *
    * ⚠ **These re-resolve through `durableKey`, not `changes`.** An
@@ -653,7 +652,7 @@ export default abstract class Avatar extends AvatarBase {
         // would emit `{band: {name}}` — a shape nobody designed and no
         // test asserts as a contract. `practisingCompetence` already
         // puts its band on the wire as a plain string; this matches it.
-        return { band: InfluenceApi.bandOf(key, 'consumer').name };
+        return { band: StandingApi.bandOf(key, 'consumer').name };
       },
       durableKey: (stuff) => stuff.getIdentityPath() ?? undefined,
     },
@@ -665,7 +664,7 @@ export default abstract class Avatar extends AvatarBase {
        * ⚠ Read through `standingForHost`, the shared seam — NOT through
        * a local aggregation. Deriving one here would put a formula in a
        * concrete class, which is where the previous attempt went wrong:
-       * it made the dashboard disagree with `standing` and `profile`.
+       * it made the dashboard disagree with `standing` and `score`.
        * The account roll-up now lives behind that seam, so all three
        * surfaces report the same figure by construction.
        */
@@ -677,7 +676,7 @@ export default abstract class Avatar extends AvatarBase {
         // the same "never measured vs measured at zero" distinction
         // `renown` draws below. Substituting the per-character figure
         // here is exactly the silent downgrade this roll-up replaced.
-        const standing = InfluenceApi.standingForHost(stuff, 'producer');
+        const standing = StandingApi.standingForHost(stuff, 'labor');
         if (standing.at === 'unresolved') return undefined;
         // ⭐ On any body but the account's Compact character the figure
         // is SHOWN elsewhere — say where, carry no number (D13).
@@ -884,7 +883,7 @@ export default abstract class Avatar extends AvatarBase {
    * the caller then rendered a per-character number under an
    * account-level label. Returning `undefined` is what makes that
    * failure visible instead of plausible. See
-   * `InfluenceApi.standingForHost`.
+   * `StandingApi.standingForHost`.
    *
    * Members are the durable `/platform/agent/Avatar/<playerId>` subject keys the
    * standing ledgers are stored under — NOT live objects, so a character
@@ -1370,7 +1369,7 @@ export default abstract class Avatar extends AvatarBase {
     // every later character and every re-entry is a no-op. A body with no
     // account behind it (a guest) has nothing to be granted.
     const account = this.getAccountSubjects();
-    if (account?.compact) await ConsumerApi.grant(account.compact.subject, account.subject);
+    if (account?.compact) await StandingApi.grant('consumer', account.compact.subject, account.subject);
   }
 
   /**

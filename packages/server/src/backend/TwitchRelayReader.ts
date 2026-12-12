@@ -351,12 +351,17 @@ function normalizeCheer(ev: Record<string, unknown>): NormalizedSupport | null {
   const channelKey = String(ev.broadcaster_user_id ?? '');
   const supporterId = String(ev.chatter_user_id ?? '');
   if (!channelKey || !supporterId) return null;
+  const eventId = typeof ev.message_id === 'string' && ev.message_id ? ev.message_id : undefined;
   return {
     channelKey,
     kind: 'bits',
     supporterId,
     supporterDisplay: String(ev.chatter_user_name ?? ev.chatter_user_login ?? ''),
     count: bits,
+    // ⭐ The money the event carries, raw (capital-faucet D5): the capital
+    // ledger values it from the split row; a reader never does.
+    money: {},
+    ...(eventId ? { eventId } : {}),
   };
 }
 
@@ -384,18 +389,29 @@ function normalizeNotice(ev: Record<string, unknown>): NormalizedSupport | null 
     supporterDisplay: ev.chatter_is_anonymous === true ? '' : String(ev.chatter_user_name ?? ev.chatter_user_login ?? ''),
   };
   const body = (ev[type] ?? {}) as Record<string, unknown>;
+  // ⭐ The money the notice carries, raw (capital-faucet D5): the tier and
+  // whether Prime paid for it; the platform's own id makes a redelivery one
+  // ledger line. Valued by the capital ledger's split row, never here.
+  const eventId = typeof ev.message_id === 'string' && ev.message_id ? ev.message_id : undefined;
+  const paid = {
+    money: {
+      ...(typeof body.sub_tier === 'string' && body.sub_tier ? { tier: body.sub_tier } : {}),
+      ...(body.is_prime === true ? { prime: true } : {}),
+    },
+    ...(eventId ? { eventId } : {}),
+  };
   switch (type) {
     case 'sub':
-      return { channelKey, kind: 'sub', ...chatter };
+      return { channelKey, kind: 'sub', ...chatter, ...paid };
     case 'resub': {
       const months = wholeOf(body.cumulative_months);
-      return { channelKey, kind: 'sub', ...chatter, ...(months !== undefined ? { months } : {}) };
+      return { channelKey, kind: 'sub', ...chatter, ...paid, ...(months !== undefined ? { months } : {}) };
     }
     case 'sub_gift':
       if (body.community_gift_id) return null;
-      return { channelKey, kind: 'gift', ...chatter, count: 1 };
+      return { channelKey, kind: 'gift', ...chatter, ...paid, count: 1 };
     case 'community_sub_gift':
-      return { channelKey, kind: 'gift', ...chatter, count: wholeOf(body.total) ?? 1 };
+      return { channelKey, kind: 'gift', ...chatter, ...paid, count: wholeOf(body.total) ?? 1 };
     case 'raid': {
       const viewers = wholeOf(body.viewer_count);
       return {

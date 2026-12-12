@@ -5,11 +5,11 @@
  * ```
  * both endpoints in one extent you HOLD → free, no network, no magic
  * at a travel node, a stop named        → the node's ride
- * at a travel node, nothing named       → the node's board, for EVERYONE
+ * nothing named                         → "Teleport where?" (the bare shape)
  * otherwise, a destination named        → the anchored spell
  * ```
  *
- * ⭐ The board is the bare shape's — {@link TeleportBoardController}, its
+ * ⭐ Bare `teleport` is its own shape — {@link TeleportBareController}, its
  * own view (controller-liquidity W7a); this controller is `teleport
  * <destination>`, over {@link TeleportControllerBase}.
  *
@@ -81,7 +81,7 @@ export default class TeleportController extends TeleportControllerBase {
 
     // 1 · Free movement inside an extent you hold AUTHORIAL AUTHORITY
     //     over (D11). Needs a named destination — a bare `teleport` is
-    //     the board's shape (`TeleportBoardController`), never this one.
+    //     the bare shape (`TeleportBareController`), never this one.
     if (model.destination?.stuff) {
       const from = context.location?.getTemplatePath() ?? null;
       const to = model.destination.stuff.getTemplatePath() ?? from;

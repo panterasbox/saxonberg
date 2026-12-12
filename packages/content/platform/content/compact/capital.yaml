@@ -1,0 +1,13 @@
+# The Receivership — the organization through which the Receiver-General's
+# seat holds title (capital-faucet D10): `/compact/capital` (the terms draft
+# and the platforms' split rows) and `/ops/capital` (the receiving accounts,
+# as pens) are claimed for it, and its appointing authority is the office,
+# so the pen follows whoever holds the seat. The `/compact/archive` shape.
+#
+# No positions: the Receivership's acts are the Receiver-General's. Realm `ooc`.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: office
+    office: receiver-general
+  name: "the Receivership"

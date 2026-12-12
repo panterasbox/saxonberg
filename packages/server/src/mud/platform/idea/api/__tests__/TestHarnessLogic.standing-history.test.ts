@@ -10,26 +10,29 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { TestHarnessApi } from '../../../../api/test-harness';
-import { ConsumerApi } from '../../../../api/consumer';
+import { StandingApi } from '../../../../api/standing';
 import { RenownApi } from '../../../../api/renown';
-import { ProducerApi } from '../../../../api/producer';
 import type RenownEvent from '../../../../lib/standing/RenownEvent';
 
 describe('testharness standing-history', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('appends 3 participation, 3 receptions and 1 producer credit per past player', async () => {
-    const part = vi.spyOn(ConsumerApi, 'append').mockResolvedValue();
+    const append = vi.spyOn(StandingApi, 'append').mockResolvedValue();
     const ren = vi.spyOn(RenownApi, 'append').mockResolvedValue();
-    const prod = vi.spyOn(ProducerApi, 'append').mockResolvedValue();
     vi.spyOn(RenownApi, 'eventsFor').mockResolvedValue([]);
 
     const r = await TestHarnessApi.stageStandingHistory(5);
 
+    // One door for both earning sources (one standing): the stock names which.
+    type Call = [string, { subject: string; realAt?: number; author: string; actor: string }];
+    const calls = append.mock.calls as unknown as Call[];
+    const part = { mock: { calls: calls.filter((c) => c[0] === 'consumer').map((c) => [c[1]] as const) } };
+    const prod = { mock: { calls: calls.filter((c) => c[0] === 'labor').map((c) => [c[1]] as const) } };
     expect(r).toEqual({ subjects: 5, rows: 35 });
-    expect(part).toHaveBeenCalledTimes(15);
+    expect(part.mock.calls).toHaveLength(15);
     expect(ren).toHaveBeenCalledTimes(15);
-    expect(prod).toHaveBeenCalledTimes(5);
+    expect(prod.mock.calls).toHaveLength(5);
     const subjects = new Set(part.mock.calls.map((c) => c[0].subject));
     expect(subjects.size).toBe(5);
     for (const s of subjects) expect(s).toMatch(/^\/platform\/agent\/Avatar\/dbp-past-\d+$/);
@@ -45,8 +48,7 @@ describe('testharness standing-history', () => {
   });
 
   it('a subject that already has its three receptions gets no more', async () => {
-    vi.spyOn(ConsumerApi, 'append').mockResolvedValue();
-    vi.spyOn(ProducerApi, 'append').mockResolvedValue();
+    vi.spyOn(StandingApi, 'append').mockResolvedValue();
     const ren = vi.spyOn(RenownApi, 'append').mockResolvedValue();
     const three = [1, 2, 3].map(() => ({ kind: 'reception' }) as RenownEvent);
     vi.spyOn(RenownApi, 'eventsFor').mockResolvedValue(three);

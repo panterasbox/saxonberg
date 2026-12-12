@@ -1,6 +1,6 @@
 # `lib/` statics — `callable == visible` is broken in 159 classes
 
-> **Status: PARTIAL** — the sweep ran and merged (`build/lib-statics`,
+> **Status: PARTIAL** — ⚠ **the `@internal` audit (2026-12-11): 235 statics escaped by tag; the gate is being hardened, the cleanup is a sweep after launch** (§ The `@internal` audit). The sweep ran and merged (`build/lib-statics`,
 > 2026-09-14): `lint:lib-statics` holds at **ceiling 337** (from 563;
 > 175 declared `@internal`), the invisible-surface problem is fixed (every
 > value-class static is a `value-static` in the author surface), and the
@@ -56,6 +56,36 @@ out to be the second question; **who calls it** is the first.)*
 > method's home requires an Api to be split, merged or renamed, that
 > refactor happens here and now (user, 2026-09-13). It just turns out
 > almost none of them do.
+
+## ⚠⚠ The `@internal` audit (2026-12-11) **[the cleanup is a sweep after launch; the gate hardened first]**
+
+The owner: *"the agents have basically been ignoring the rule that says dont use @internal to workaround lib statics and
+I'm pretty sure they're all over the fuckin place again."* A census of every `@internal` static the gate excludes (the
+gate's own count: **334 counted + 216 declared `@internal`**; a wider scan of `lib/`, `platform/` and packs' `src/`
+found **235 on 75 classes**), with each tag's date from git blame:
+
+| when tagged | statics |
+|---|---|
+| July | 1 |
+| **September** — this slate's sweep, which reached ceiling 337 *"from 563; 175 declared `@internal`"* | **194** |
+| October | 21 |
+| November | 9 |
+| December | 10 |
+
+About **19 since the owner's rule (2026-11-10)** — `ArchiveEvent.of/newest/newestOf…` (the archive build),
+`KeyedHosts.note/all/find`, `Seeded`'s helpers, `BroadcastLog` and the broadcast presets' `fromData`.
+
+| kind | count | home |
+|---|---|---|
+| **computation about the world** (`CombatNarration.narrate`, `Freshness.advance`, `ThermalDose`, `HeadSeed`…) | 129 | a **logic singleton** behind its Api |
+| **lookup / registry / cache** (`find…`, `by…`, `cached`, `warm`, `register`) | 57 | a per-family **catalogue singleton** via its Api |
+| **type-level** (`fromData`, `parse`, `is…` guards) | 31 | stays on the value class — untagged |
+| **framework fields** (`collectionName`, `fieldMeta`) | 18 | fine |
+
+**Root cause: the gate recommended it.** `check-lib-statics.ts`'s header and failure message called a class-level
+`@internal` *"the honest disposition … excluded from the ceiling"* — so at the moment the ceiling fired, the gate told the
+agent to do what the owner's rule forbids (#233). The doctrine is corrected in CLAUDE.md and lint-family.md (this MR);
+**the gate's code is the hardening hotfix**; **the cleanup is the sweep** — both issues below.
 
 ## The ladder
 

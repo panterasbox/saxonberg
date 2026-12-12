@@ -411,10 +411,32 @@ export class Creature extends CreatureBase {
           build: c.bodyBuildPhrase(),
           ...(pain ? { pain } : {}),
           ...(asleep ? { asleep: true } : {}),
+          words: c.bodyWords(),
         };
       },
     },
   ];
+
+  /**
+   * ⭐ The body line, joined once (first-hour D1): the words the shelf's
+   * BODY row and `score`'s glance both print, in the row's order. Asleep
+   * leads when true; the breath word always (so the line is never empty);
+   * hunger and thirst only when they are saying something (`fed`, `full`
+   * and `fine` are words of nothing); then pain, sleepiness and the mind,
+   * each only while present.
+   */
+  public bodyWords(): string[] {
+    const b = this.bodyState();
+    const pain = PAIN_WORD[this.feltPain().band];
+    const asleep = this.isSleeping() && this.getConsciousness() === 'asleep';
+    const words = asleep ? ['asleep', b.breath] : [b.breath];
+    if (b.hunger !== 'full' && b.hunger !== 'fed') words.push(b.hunger);
+    if (b.thirst !== 'fine') words.push(b.thirst);
+    if (pain) words.push(pain);
+    if (b.sleepiness) words.push(b.sleepiness);
+    if (b.mind) words.push(b.mind);
+    return words;
+  }
 
   /**
    * ⭐ A body keeps ITSELF (persistence-model D1): it is kept iff it has a

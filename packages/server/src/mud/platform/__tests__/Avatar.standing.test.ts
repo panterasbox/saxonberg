@@ -12,7 +12,7 @@
  *     `projectFields` OMITS — so the client shows **no value**, never a
  *     zero. A zero would be a claim the server never made.
  *   - the figures are self-only; another viewer's subscription must not
- *     carry them, because `profile` already owns other-viewer standing
+ *     carry them, because `score` already owns other-viewer standing
  *     and its redaction rules must not get a second copy here.
  */
 
@@ -253,7 +253,7 @@ describe('Avatar standing figures — projection', () => {
   });
 
   it('⭐ is self-only — another viewer sees no standing at all', () => {
-    // `profile` already owns other-viewer standing, redaction rules and
+    // `score` already owns other-viewer standing, redaction rules and
     // all. If these fields ever answer for a third party, there are two
     // implementations of that policy and they will drift.
     const subject = makeAvatar('subject');

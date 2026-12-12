@@ -221,7 +221,7 @@ export interface BillDue {
 }
 
 /** The three stocks, in the order every count of them runs. */
-const STOCKS: readonly Stock[] = ['capital', 'producer', 'consumer'];
+const STOCKS: readonly Stock[] = ['capital', 'labor', 'consumer'];
 
 export class BillLedger {
   private readonly record: BillRecord;

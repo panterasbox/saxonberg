@@ -1,16 +1,15 @@
 # Labor code sweep — the code says `labor` where the docs already do
 
-> **Status: UNBUILT** — the docs renamed the Compact's creation kind of influence from
-> *producer* to **labor** on 2026-10-31 (the owner: *"labor is canonical"*); prose says labor,
-> code identifiers still say `producer` → [influence.md](../../subsystems/influence.md),
-> [glossary](../../compact/governance/glossary.md)
-> **Left:** the influence stock value · the Api, logic singleton, standing and event classes ·
-> the two collections and their schema docs · the settings keys and the constitution's
-> parameter key · the Speaker's office key and title · the tests · the identifier note in
-> influence.md, deleted · the docs' backticked identifiers, renamed to match
-> **Size:** a tail — one refactor sweep, any build worktree, no design left
-> **When:** its own build **after the capital faucet (build 0b) lands** — the owner, 2026-12-10 (the faucet writes through
-> the same influence substrate this round). The floor build renames only the Labor House and its seat (`speaker-labor-house`).
+> **Status: MOSTLY BUILT** — the code renamed in the capital faucet's review (MR !822,
+> 2026-12-11): the stock value `'labor'`; `LaborLogic`, `LaborStanding`, `LaborStandings`,
+> `LaborEvent`; the collections `labor` and `labor_events`; the `labor.*` settings (and the
+> Standing Act's citations); the Speaker, `speaker-labor-house` / *Speaker of the Labor House*;
+> the tests; influence.md's identifier note. `ProducerApi` was folded into `StandingApi`
+> rather than renamed (one standing) → [influence.md](../../subsystems/influence.md)
+> **Left:** the docs' backticked identifiers in the slates and the glossary · ⚠ the owner's
+> 2026-12-06 ruling that the standing verb's *Make* becomes its labor word — open against
+> the one-standing chamber words (`make`, ruling 15), for the owner
+> **Size:** a tail — docs, and one product word
 
 ## Why
 

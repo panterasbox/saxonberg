@@ -28,8 +28,14 @@
 #
 #   published  — docs/subsystems/** (what is BUILT)
 #                docs/compact/governance/** (the instruments that BIND)
-#                + the standing top-level references
+#                docs/compact/constitution.md + docs/compact/papers/**
+#                docs/policies/** (terms of use, privacy)
+#                + the standing top-level references, the project's
+#                  doctrine included (design-philosophy, design-lenses,
+#                  measurement, uncertainty, stewardship-doctrine,
+#                  standard-model, settlement-model)
 #   withheld   — docs/slates/** (deliberative), docs/compact/manifesto/**,
+#                docs/shows/**,
 #                deployment.md + workflow.md (operational, not about the
 #                game), and the source tree
 #
@@ -83,6 +89,25 @@ TOP_LEVEL_DOCS=(
   docs/compact-political-science.md
   docs/vocations.md
   docs/mql-grammar.md
+  # ⭐ The standing doctrine (#267, owner 2026-12-11): the homepage "ask"
+  # bot could not answer "what's the power of the pen" because none of
+  # the docs that say it were published. These are standing references,
+  # current by the same rule as the rest of this list.
+  docs/design-philosophy.md
+  docs/design-lenses.md
+  docs/measurement.md
+  docs/uncertainty.md
+  docs/stewardship-doctrine.md
+  docs/standard-model.md
+  docs/settlement-model.md
+  docs/compact/constitution.md
+)
+
+# Whole trees published with their layout (#267): the Compact's papers
+# and the site policies (terms of use, privacy).
+TREES=(
+  docs/compact/papers
+  docs/policies
 )
 
 echo "docs-mirror: building into $OUT"
@@ -117,6 +142,17 @@ for f in "${TOP_LEVEL_DOCS[@]}"; do
     TOP_COUNT=$((TOP_COUNT + 1))
   else
     echo "docs-mirror: WARNING — whitelisted doc missing, skipped: $f" >&2
+  fi
+done
+
+TREE_COUNT=0
+for d in "${TREES[@]}"; do
+  if [ -d "$d" ]; then
+    mkdir -p "$OUT/$d"
+    cp -R "$d/." "$OUT/$d/"
+    TREE_COUNT=$((TREE_COUNT + $(find "$OUT/$d" -name '*.md' | wc -l | tr -d ' ')))
+  else
+    echo "docs-mirror: WARNING — whitelisted tree missing, skipped: $d" >&2
   fi
 done
 
@@ -272,6 +308,21 @@ summarize() {
     echo "- [$title]($rel) — $summary"
   done
   echo
+  for d in "${TREES[@]}"; do
+    [ -d "$OUT/$d" ] || continue
+    case "$d" in
+      docs/compact/papers) echo "## The Compact's papers" ;;
+      docs/policies)       echo "## Policies" ;;
+      *)                   echo "## $d" ;;
+    esac
+    echo
+    while IFS= read -r f; do
+      rel="${f#"$OUT"/}"
+      IFS=$'\t' read -r title summary < <(summarize "$f")
+      echo "- [$title]($rel) — $summary"
+    done < <(find "$OUT/$d" -name '*.md' | sort)
+    echo
+  done
   echo "## Subsystems"
   echo
   echo "One doc per subsystem; each is the source of truth for its area."
@@ -308,8 +359,8 @@ documentation and deliberately omits the deliberative half:
 
 | | |
 |---|---|
-| **published** | subsystem references (the source of truth for shipped behaviour) + the standing top-level docs |
-| **withheld** | design slates, video scripts, deployment/process docs, and the source tree |
+| **published** | subsystem references (the source of truth for shipped behaviour), the governance instruments, the constitution and the Compact's papers, the site policies, and the standing top-level docs (the project's design doctrine included) |
+| **withheld** | design slates, the manifesto, show scripts, deployment/process docs, and the source tree |
 
 The omission is not secrecy — the canonical repository is public, and the
 withheld material is all there. It is that a *slate* records proposals
@@ -327,7 +378,7 @@ carry no such ambiguity.
   canonical repository holds the history.
 EOF
 
-echo "docs-mirror: $SUB_COUNT subsystem docs + $GOV_COUNT governance instruments + $TOP_COUNT references"
+echo "docs-mirror: $SUB_COUNT subsystem docs + $GOV_COUNT governance instruments + $TOP_COUNT references + $TREE_COUNT papers/policies"
 echo "docs-mirror: $(find "$OUT" -name '*.md' | wc -l | tr -d ' ') files, $(du -sh "$OUT" | cut -f1) total"
 
 # ---------------------------------------------------------------------

@@ -1,0 +1,10 @@
+# The testbed's mana line (first-hour W5): every testbed terminal draws on
+# it. ⚠ TEST-ONLY.
+extends: /system/arcana/thing/mana-main
+data:
+  seatIn: /world/testbed/place/plaza
+  shortDescription: testbed mana line
+  keywords: [line, main, mains, mana]
+  register: definite
+  mass: 200
+  longDescription: A brass trunk runs under the plaza's paving, a spur rising to each terminal.

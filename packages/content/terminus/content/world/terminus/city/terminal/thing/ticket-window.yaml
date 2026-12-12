@@ -1,0 +1,16 @@
+# The Terminus ticket window (first-hour W4) — where Teleport Authority
+# tickets are sold, by whoever is serving the clerk's seat (the city's
+# budget Business lists this window among its operating locations, and the
+# seat `fulfills`). It sells rides from Gate A. A second office anywhere is
+# these rows: a window naming its gates, the house's operating location, a
+# seat that serves.
+class: /system/tpa/thing/TicketWindow
+data:
+  shortDescription: ticket window
+  keywords: [window, counter, ticket, ticket-window]
+  register: definite
+  mass: 60
+  longDescription: |
+    A brass-barred ticket window over a worn counter, a hollow scooped in the wood where a hundred thousand cards have been slid across. A card taped to the glass: LOST YOUR CARD? ASK HERE. Beside it, a newer card: TICKETS — ONE RIDE, ANY STOP FROM GATE A.
+  gates:
+    - /world/terminus/city/terminal/thing/departure-terminal-a

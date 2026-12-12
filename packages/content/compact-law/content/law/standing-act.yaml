@@ -1,7 +1,7 @@
 # The Standing Act — how the law measures influence (Constitution II.1:
 # "each as the law measures it"). Received law written by the founder, in
-# force since the code implemented it (InfluenceApi, ConsumerLogic,
-# ProducerLogic, RenownLogic, StandingController; conviction is the vote
+# force since the code implemented it (StandingApi, ConsumerLogic,
+# LaborLogic, RenownLogic, StandingController; conviction is the vote
 # substrate's standing count — HouseCount, VoteLogic — since the floor build).
 # Since the floor build no command writes participation or labor (the two
 # faucets are off, floor D28) and every account's first character holds a
@@ -80,7 +80,7 @@ articles:
           their own work counts nothing, and a home earns nothing.
         enforcement: wall
         cites: [constitution/II.1]
-        deliberation: ['ProducerLogic — once per author, actor and bucket']
+        deliberation: ['LaborLogic — once per author, actor and bucket']
       - id: "1.5"
         text: >-
           Capital standing, acquired by funding, is bought, never earned. The
@@ -99,8 +99,8 @@ articles:
           standing that counts is that of the Compact character, which casts
           the account's vote.
         enforcement: wall
-        state: "codified in part — the floor's votes weigh the Compact character's standing (InfluenceApi.rollOf); the roll reads that character's own standing, not the account's sum (floor D13)"
-        deliberation: [InfluenceApi.standingForHost]
+        state: "codified in part — the floor's votes weigh the Compact character's standing (StandingApi.rollOf); the roll reads that character's own standing, not the account's sum (floor D13)"
+        deliberation: [StandingApi.standingForHost]
       - id: "2.2"
         text: >-
           A character the polity plays earns no standing of any kind.
@@ -116,7 +116,7 @@ articles:
           Schedule, in real time. Esteem and notoriety halve over theirs, in
           game time.
         enforcement: wall
-        deliberation: [participation.decayHalfLife; producer.decayHalfLife; renown.decayHalfLives]
+        deliberation: [participation.decayHalfLife; labor.decayHalfLife; renown.decayHalfLives]
   - id: "4"
     title: Showing standing
     provisions:
@@ -140,8 +140,8 @@ articles:
   - id: S
     title: Schedule
     provisions:
-      - { id: S.1, text: "The participation period: {participation.bucketSeconds} seconds; the labor period: {producer.bucketSeconds} seconds.", parameter: { key: [participation.bucketSeconds, producer.bucketSeconds], value: [600, 600] } }
-      - { id: S.2, text: "Half-lives: participation {participation.decayHalfLife} s and labor {producer.decayHalfLife} s, real time; esteem and notoriety {renown.decayHalfLives}, game time.", parameter: { key: [participation.decayHalfLife, producer.decayHalfLife, renown.decayHalfLives], value: [1209600, 1209600, { esteem: 604800, notoriety: 2592000 }] } }
+      - { id: S.1, text: "The participation period: {participation.bucketSeconds} seconds; the labor period: {labor.bucketSeconds} seconds.", parameter: { key: [participation.bucketSeconds, labor.bucketSeconds], value: [600, 600] } }
+      - { id: S.2, text: "Half-lives: participation {participation.decayHalfLife} s and labor {labor.decayHalfLife} s, real time; esteem and notoriety {renown.decayHalfLives}, game time.", parameter: { key: [participation.decayHalfLife, labor.decayHalfLife, renown.decayHalfLives], value: [1209600, 1209600, { esteem: 604800, notoriety: 2592000 }] } }
       - { id: S.3, text: "The bands: dormant from 0, nascent from 1, familiar from 5, established from 20, pillar from 100.", parameter: { key: influence.bandThresholds, value: [[dormant, 0], [nascent, 1], [familiar, 5], [established, 20], [pillar, 100]] } }
       - { id: S.4, text: "The conviction build period: {conviction.buildPeriodSeconds} seconds.", parameter: { key: conviction.buildPeriodSeconds, value: 604800 } }
       - { id: S.5, text: "Renown: the being-heard weight v = {renown.receptionValence}; the quality weight q = {renown.qualityWeight}.", parameter: { key: [renown.receptionValence, renown.qualityWeight], value: [0.1, 1] } }

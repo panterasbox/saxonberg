@@ -12,7 +12,7 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ConsumerApi } from '../../../../api/consumer';
+import { StandingApi } from '../../../../api/standing';
 import { RenownApi } from '../../../../api/renown';
 import { StuffApi } from '../../../../api/stuff';
 import { WorldClockApi } from '../../../../api/worldclock';
@@ -48,10 +48,10 @@ function body(playerId: string, user: User): Avatar {
 
 /** The grant, called as the arriving body's first arrival calls it. */
 async function arrive(av: Avatar, subject: string, key: string): Promise<boolean> {
-  return withRootContext(av, 'recordFirstArrival', () => ConsumerApi.grant(subject, key));
+  return withRootContext(av, 'recordFirstArrival', () => StandingApi.grant('consumer', subject, key));
 }
 
-const scalar = (subject: string): number => asSystem(() => ConsumerApi.standingOf(subject).scalar);
+const scalar = (subject: string): number => asSystem(() => StandingApi.standingOf(subject, 'consumer').scalar);
 const grantRows = (): Array<Record<string, unknown>> =>
   db.all('participation_events').filter((r) => r.kind === 'grant');
 
@@ -113,11 +113,11 @@ describe('the consumer grant', () => {
     await arrive(body('p1', user), P1, key);
     now = T0 + 365 * DAY;
     expect(scalar(P1)).toBe(1);
-    await ConsumerApi.recompute({ full: true });
+    await StandingApi.recompute('consumer', { full: true });
     expect(scalar(P1)).toBe(1);
     // …and is rebuildable: drop the aggregate, replay the log.
     ParticipationStanding._resetForTesting();
-    await ConsumerApi.recompute({ full: true });
+    await StandingApi.recompute('consumer', { full: true });
     expect(scalar(P1)).toBe(1);
   });
 
@@ -127,14 +127,14 @@ describe('the consumer grant', () => {
     const av = body('p1', user);
     await expect(arrive(av, P1, other.key)).rejects.toThrow();
     await expect(arrive(av, '/platform/agent/Avatar/p9', key)).rejects.toThrow();
-    await expect(async () => asSystem(() => ConsumerApi.grant(P1, key))).rejects.toThrow();
+    await expect(async () => asSystem(() => StandingApi.grant('consumer', P1, key))).rejects.toThrow();
     expect(grantRows()).toHaveLength(0);
   });
 
   it('only CompactLogic moves a grant', async () => {
     const { user, key } = await account(['p1', 'p2']);
     await arrive(body('p1', user), P1, key);
-    await expect(async () => asSystem(() => ConsumerApi.regrant(key, P2))).rejects.toThrow();
+    await expect(async () => asSystem(() => StandingApi.regrant('consumer', key, P2))).rejects.toThrow();
     expect(grantRows()[0]?.subject).toBe(P1);
   });
 });

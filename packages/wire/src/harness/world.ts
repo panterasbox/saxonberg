@@ -689,7 +689,7 @@ export async function askVoteForTest(
  */
 export async function stageStanding(
   handle: string,
-  stock: 'consumer' | 'capital' | 'producer',
+  stock: 'consumer' | 'capital' | 'labor',
   scalar: number | null,
 ): Promise<void> {
   const res = await postTestRoute('/auth/test-standing', { handle, stock, scalar });
@@ -801,6 +801,22 @@ export async function purgeLitter(): Promise<PurgeReport | null> {
     throw new Error(`purgeLitter failed (${res.status}): ${out.error ?? JSON.stringify(out)}`);
   }
   return out as PurgeReport;
+}
+
+/**
+ * ⭐ Force the nightly reset now, enforced (capital-faucet W5): the staged
+ * twin of the night. Every collection the reset policy marks is wiped and
+ * the world re-provisioned, as the reset warden runs it. Refused unless the
+ * world is a test world this run owns (it destroys every account).
+ */
+export async function forceReset(): Promise<Record<string, unknown>> {
+  if (!isOwnedTestWorld()) throw new Error(`forceReset: ${SERVER_URL()} is not a test world this run owns`);
+  const refusal = databaseRefusal();
+  if (refusal) throw new Error(refusal);
+  const res = await postTestRoute('/auth/test-force-reset', {});
+  const out = (await res.json()) as Record<string, unknown> & { error?: string };
+  if (!res.ok) throw new Error(`forceReset failed (${res.status}): ${out.error ?? JSON.stringify(out)}`);
+  return out;
 }
 
 /** The line a purge prints. */
@@ -1010,6 +1026,33 @@ export function backdateCopies(byMs: number): void {
     'backdateCopies',
     `return (await db.collection('archive_events').updateMany({ kind: 'copy' }, { $inc: { at: -${byMs} } })).modifiedCount;`,
   );
+}
+
+/**
+ * ⭐ Every collection's size, data plus indexes, in bytes (data-capacity D1):
+ * what the bench's growth is read from, before the first arrival and after the
+ * last act. Read-only, so it runs against a listening world and against
+ * whatever database the environment names, the live one included. ⛔ Never a
+ * `/stats` field: `/stats` is public, and this is a command per collection.
+ * Falls back to the database's total when the tier refuses per-collection stats.
+ */
+export function storageSnapshot(): Record<string, number> {
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "const { MongoClient } = require('mongodb'); const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(async () => { const db = c.db(process.env.MONGODB_DATABASE || 'saxonberg'); const out = {}; " +
+        "try { for (const { name } of await db.listCollections({}, { nameOnly: true }).toArray()) { " +
+        "const [s] = await db.collection(name).aggregate([{ $collStats: { storageStats: {} } }]).toArray(); " +
+        "out[name] = (s?.storageStats?.size ?? 0) + (s?.storageStats?.totalIndexSize ?? 0); } } " +
+        "catch (e) { const s = await db.stats(); for (const k of Object.keys(out)) delete out[k]; out['(all: ' + e.codeName + ')'] = s.dataSize + s.indexSize; } " +
+        "console.log(JSON.stringify(out)); }).then(() => c.close()).catch((e) => { console.error(e.message); process.exit(1); });",
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8', env: { ...serverDotenv(), ...process.env, NODE_OPTIONS: '' } },
+  );
+  if (run.status !== 0) throw new Error(`storageSnapshot failed: ${run.stderr.trim()}`);
+  return JSON.parse(run.stdout.trim()) as Record<string, number>;
 }
 
 export { WIRE_ARCHIVE_DIR, WIRE_ARCHIVE_OFFBOX, WIRE_ARCHIVE_HANDS, WIRE_ARCHIVE_ENV };

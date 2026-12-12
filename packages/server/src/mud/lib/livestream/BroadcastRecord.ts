@@ -133,6 +133,8 @@ export interface BroadcastRecorder {
   countForBroadcast(what: keyof StreamTally, n: number): void;
   /** The zone the broadcast's wall times are told in: its program's calendar zone, else UTC. */
   getBroadcastZone(): string;
+  /** The broadcast on air now — its title, when it opened, its zone — or null (capital-faucet: a gift cites it). */
+  currentBroadcast(): Promise<{ title: string; startedAt: number; zone: string } | null>;
   goLive(): LiveAnswer;
   advanceStreamAgenda(): AgendaAnswer;
 }
@@ -338,6 +340,17 @@ export function BroadcastRecordMixin<
         if (zone) return zone;
       }
       return 'UTC';
+    }
+
+    /**
+     * The broadcast on air now, as a capital ledger line cites it (which
+     * broadcast a gift was given during): its log's title and the time it
+     * opened, and the zone its times are told in. Null when no log is open.
+     */
+    public async currentBroadcast(): Promise<{ title: string; startedAt: number; zone: string } | null> {
+      const log = await this.openLog();
+      if (!log) return null;
+      return { title: log.getTitle(), startedAt: log.getStartedAt(), zone: this.getBroadcastZone() };
     }
 
     // ---- internals --------------------------------------------------------

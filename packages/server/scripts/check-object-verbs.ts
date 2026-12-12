@@ -148,7 +148,7 @@ const EXEMPT_APIS = new Set<string>([
   // group-ref ownership resolution (refs are typed strings)
   "GroupApi",
   // the standing derive for host roll-ups (the account seam)
-  "InfluenceApi",
+  "StandingApi",
   // ParcelOwner ref resolution (a value object)
   "ParcelApi",
   // audience-scope key derivation (the Interactive tier moved in E)

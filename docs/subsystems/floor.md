@@ -147,7 +147,7 @@ total` (an empty house — the Labor House at go-live — has no quorum);
 Quorum prints in weight (*quorum met (2,500 of 2,500 has taken a position;
 833 needed)*).
 
-**The roll** (D13, D41) is `InfluenceApi.rollOf(stock)`: every account's
+**The roll** (D13, D41) is `StandingApi.rollOf(stock)`: every account's
 Compact character with standing in the stock, read as the world — a scan
 of the `users` rows, since the accounts are the roll's domain. Gated to
 `VoteLogic` and `FloorLogic`.
@@ -304,7 +304,7 @@ floor's settings (the windows and the rule) read the same. A skipped read
 still counts as a reading for D83.
 
 ⭐ **One roll per stock per walk** (W8, D102). The walk reads each house's
-roll once (`InfluenceApi.rollOf`, the three in parallel) and keeps it until
+roll once (`StandingApi.rollOf`, the three in parallel) and keeps it until
 the next walk; every count in that walk and in the reads that follow uses
 it. A vote's positions (`VoteApi.positionsOf`) are read once per vote until
 the next walk or write, and the names a read prints once per walk; the
@@ -438,7 +438,7 @@ law's refusal answers in the terminal (D96). See
 | committees, bylaws, a house's own counting method | `HouseCount`'s rule argument | § 7d, § 7l |
 | typed clauses, derived reports, watches | a version's `body` | § 7a, § 7b |
 | the Labor and Consumer Speakers' rooms and pens | one organization row and one claim each | § 7q |
-| decay and the rolls; each stock answering its own roll | `InfluenceApi.rollOf` | § 7q item 3; api-normalization-slate Part 8 |
+| decay and the rolls; each stock answering its own roll | `StandingApi.rollOf` | § 7q item 3; api-normalization-slate Part 8 |
 | a standing change unsettling the floor | the faucet's write | build-4 (capital) |
 | a true merge of subjects | `closed.continuesAt` | later |
 | the `producer` → labor code rename | untouched | labor-code-sweep-slate |

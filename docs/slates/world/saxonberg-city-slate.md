@@ -459,6 +459,185 @@ market began at Jonathan's Coffee-House, 1698): **the board of open raises**, **
 (the Central Bank's public read, § 8d), **closed raises**. A live system, so it passes § 3's windows test
 ([capital-allocation-slate](../society/capital-allocation-slate.md) § 5b).
 
+## 8k. ⭐⭐ The alpha's Saxonberg (2026-12-11) **[DECIDED — the owner]**
+
+The owner: *"we're going to build saxonberg but this one is sort of permanent sorta temporary. all the institutions are
+permanent content, but the theme and all the prose and all that is meant to be revised by a sitting compact on the floor
+once there is one. saxonberg is the expression of the compact in physical space so it should say what it looks like. In
+the meantime, it's basically Washington DC no reason to be coy about that. Make it look like DC just don't say it
+outright."* Saxonberg is **in the alpha** — the Saxonberg Post lives there — as real rooms and a stop on the TPA.
+
+1. **The institutions are permanent; the look is the Compact's to revise.** § 1a's *the frame is ours, the furniture is
+   theirs*, made concrete: every institution and its room stays, and the theme, prose and decoration are the sitting
+   Compact's to rewrite from the floor. Until then: Washington, unnamed — the axis, the Mall, the domes and columns, the
+   marble, the Square.
+2. **What stands, by the build rule (§ 8d, a building opens when its system ships), updated for what has shipped since
+   11-29:**
+
+   | building | at the alpha |
+   |---|---|
+   | the TPA station, the Square, the café, the Help desk, Residence Row, the Post's newsroom | open |
+   | the watch-house (Court Street) | open — moderation shipped (!755) |
+   | **the Courthouse** | **open** — the court shipped (!774) |
+   | **the Archive** | **open** — the archive shipped (!799) |
+   | Chamber Row, the Sergeant at Arms's office | rise with the floor build (in flight) |
+   | the Central Bank | open; still owes a public read of the money supply |
+   | the guild hall (B Street, § 8f) | open — moderator hiring is on the go-live list |
+   | the prison (off-axis) · Embassy Row | empty lots |
+
+3. **The PM's Residence opens as the office, and its quarters stay vacant until an elected PM** — the owner, acting PM:
+   *"that's supposedly for me but I dont want to move in while Im still acting PM."* The building is a window from day
+   one — the seat, the roster of offices on the wall, where the PM receives people — and nobody lives in it until the
+   polity puts somebody there. (§ 4b's ex officio quarters, held back for an acting holder.)
+4. **Saxonberg's terminal is permanent** — the seat of government's own stop, opening onto the Square (§ 8). Unlike
+   Market Street's, which is a stand-in until the university district's TPA exists
+   ([eternal-city-slate](./eternal-city-slate.md)).
+5. **B Street stays small** now that Market Street, in Terminus, is the market district: the guild hall and the studio
+   (item 6), and its other storefronts leasable lots.
+6. ⭐⭐ **The show's studio is in Saxonberg — because the show is the PM's** *(the owner, 2026-12-11)*. The owner first
+   called the show *"more like contracted 3rd party that also happens to be the acting PM"*, then settled it by the front
+   page: *"The front page has my stream on it because I'm the acting PM. if I weren't, it'd be someone else. that's why I
+   get to be on the homepage which means the stream is me acting within my authority as the PM and the minute it's not
+   that anymore it can't be on the front page. so Pantera's Box Studios goes in saxonberg somewhere, as does the
+   moderators guild."*
+   - **The homepage's show slot belongs to the office**, not the person: it carries the PM's stream, and the day the
+     owner no longer holds the seat, the slot carries whoever does — or nothing. (front-page-slate's show tile, keyed to
+     the office.)
+   - **The studio is on B Street**, beside the guild hall: Pantera's Box Studios stays the owner's company and premises,
+     producing the PM's broadcast — near the seat, not inside the Residence. (Reversible: a room.)
+   - **The rules for the PM's stream** (the pen test — a segment is the office acting only when it uses the PM's pen;
+     talking never is):
+     - **No adjudication on stream.** The Floor segment shows the docket and the verdicts and never makes them. ⚠ The
+       go-live slate's placeholder of the owner as the court's sole judge and clerk (go-live-slate § 6) ends the moment
+       cases involve other people — separation of powers.
+     - **The office's surfaces carry the PM's stream because it is the PM's** — and only while it is. They promote no
+       other personal content of the office-holder's.
+     - **Money is disclosed.** A seated PM earning from a show about running the government is a conflict-of-interest
+       question the Compact will want a say on — at least a disclosure of what the PM earns, and from where. Not decided
+       now.
+     - Everything else — the Big Idea, Under the Hood, the Fork, Live Design, casting the owner's own vote — is the person
+       (designer, citizen, legislator), unchanged by being seated. *This Week* is a report of executive work: a briefing,
+       which is accountability, not a conflict.
+7. **The Post gets broadcast studios of its own, eventually** — *"I would want the post to have its own broadcast
+   studios eventually for whatever it wanted to livestream as content. it's the fourth estate though, they have a
+   different mandate than I do."* The fourth estate's studios are civic and belong in Saxonberg; the owner's show is not
+   the Post's: the Post is the fourth estate, the PM's stream is the executive's voice.
+
+## 8l. ⭐ The rooms (2026-12-11, room by room with the owner) **[DECIDED — the alpha city, whole]**
+
+**Washington, unnamed — and only the NPCs the economy needs** (the owner: *"we can start making some npcs in this area
+but I still want them to be fairly 2 dimensional"*, then *"I said we could have like one npc here and there where the
+economy needs them maybe. we dont need a million people running around the city"*): an NPC exists only behind a counter
+with real work at it — an `Extra` (a role, not a person); everywhere else stays empty until players fill it. Every room
+says whose pen holds it. The prose rule holds (plain repeated lines; rich descriptions; no claims about changing state).
+**One TPA terminal per place** — a terminal is a node, the jump is instant; more than one is absurd (the owner).
+
+1. **The Square** — a great level field of pale granite, swept to the joints; **the empty plinth** at its center, built
+   for a statue no one has chosen (the people will decide who stands there, or whether anyone does); pale stone and
+   columns keeping a respectful distance; the Mall north to a white house behind a fence; **Chamber Row south behind
+   scaffolding and sheeting** (rises with the floor); **the TPA booth on the west side** (one; painted the city's dark
+   bronze-green) at the foot of steps that lead up to the TPA headquarters' empty lot; Court Street and the Central Bank
+   east; along the north edge, the Buttonwood's awning and the Post's windows; flagpoles (the flag is the Compact's to
+   choose); *"the scale is a little too large for the number of people in it."* The booth is a prop, not a room.
+2. **The Buttonwood** (coffee house) — the exchange's coffee house, after the buttonwood tree New York's brokers signed
+   under in 1792 (not the Tontine — tontines were later outlawed as insurance; a building where capital is watched
+   should not carry that). Walnut, tin ceiling, marble tables set close *"for people who wanted to overhear one
+   another"*; **the board**: RAISES OPEN · RAISES CLOSED · THE GOVERNOR'S RATE · MONEY IN CIRCULATION (displays; the money
+   column is the Central Bank's owed public read); copper urns. **One NPC — the barista** (`Extra`, a staff seat; posted
+   prices). **A private concession** on city ground, the PM's office appointing until someone takes it — the first
+   business for players to buy into once raises exist; it grows into the exchange, as the real one did. **The buttonwood
+   tree** stands at the corner outside, with a bench and a note on what was first agreed under a tree like it.
+3. **The Saxonberg Post — the front room** (the Post's title): the front page under glass (live display), the masthead
+   (brass name-slots from the office rows), the charter framed (its first article: independence from every branch), and
+   **the tips box** (money only). **No story desk** — nobody writes stories yet, and a box of unread submissions is a
+   small lie (the owner: *"drop it"*). No NPC.
+4. **The Post's back room** — replaces a newsroom (the owner: *"why do we need a newsroom is anyone writing stories? the
+   only staff is moderation"*): a small room for the Post's moderators — a scarred table, mismatched chairs, the board
+   (THE CHANNELS · ON SHIFT), a kettle and named mugs, the card HOW WE KEEP THE CHANNELS: time, place and manner — never
+   viewpoint. Keyed by the seat. The Editor in Chief may make it a newsroom the day the Post writes.
+5. ~~The Help desk~~ — **dropped** (the owner: *"I dont know what this room is … who built any of this?"*): it had no
+   pen and no work. `help` works everywhere; the help ladder (the book, the wiki, the Help channel, then a person) is
+   said by `help` itself; **the bell that reaches a person moves to the PM's office** — at launch the person is the PM.
+6. **Court Street** — herringbone brick, a short block east off the Square: **the Courthouse** (eight columns, a
+   weathered pediment, a line over the doors quoted from the constitution's article on the courts), **the Archive** (grey
+   granite, nearly windowless, behind bronze gates — *"designed to be the last building left standing"*), and between
+   them **the watch-house** (red brick, a blue lamp). Pens: the courts (by their clerk), the Archivist, the Constabulary.
+7. **The Courthouse** — one great room: marble columns, a coffered ceiling, curtains *"the color of dried blood"*, a
+   long raised bench with **more chairs than anyone now sits in**, the clerk's desk (its nameplate from the office row), a
+   twelve-seat jury box (the jury votes from anywhere — the box is a window), boards THE DOCKET and THE DECISIONS
+   (displays of the shipped court). No NPC.
+8. **The watch-house front room** — a public police front desk: the Conduct Code framed (from the law pack), the PUBLIC
+   LOG (the Constabulary's actions with reasons), **the report box — REPORTS — WE READ EVERY ONE** (true: the queue has
+   readers), CONSTABLES ONLY door. *"There is no cell … the watch-house holds no one."*
+9. **The constables' room** — keyed: THE QUEUE · THE WATCH board, the constable's oath (from the charter), the card THE
+   HOLD ENDS ITSELF. WRITE YOUR REASON., lockers mostly empty, a tea urn, a forgotten umbrella.
+10. **The Archive** — a round hall under a shallow dome: **the Constitution under glass** (the actual text), the
+    instruments in bronze cases (the law pack), THE NIGHTLY COPY board (`archive log`), and **a round steel vault door
+    with two keyholes — PRIME MINISTER and ARCHIVIST — "neither key alone will turn it"** (the archive's two-of-two
+    shares made visible; the copies are elsewhere). *"The one room in the city built to outlast the city."*
+11. **The Central Bank** — severe white marble: **the rules of issuance in bronze letters** (the Money Act), THE MONEY OF
+    THE COMPACT (money in circulation, the Governor's rate — **the public read the bank owes**, a small build), **BY HAND**
+    (every override and retirement with its reason — #274's guarantee made visible), the Governor's door. *"This bank does
+    not serve people, it serves the money."* No counter, no NPC.
+12. **A Street — Residence Row** — six red-brick row houses with colored doors (the yellow one is number 4), stoops and
+    boot scrapers, lindens behind a fence. **The six units open in the alpha** (the owner) — **the alpha's only real
+    beds: a lease on Residence Row is the first thing worth buying**, the lounge couch the free night. **One NPC, the
+    letting agent**, in the lettings office at number 1 (LETTINGS — RESIDENCE ROW — ENQUIRE WITHIN), leasing by the
+    shipped residence lease (Seznick House's precedent; cf. #203). The units are the city's; the rent is the city's.
+
+13. **B Street** — *"the one street in the capital that looks as though it expects to make money"*: buff brick, cast-iron
+    shopfronts in cream and gold. Two in use — **the Moderators' Guild** (north side) and **Pantera's Box Studios**
+    (smoked glass, a red ON AIR lamp in a cage — derived, lit while the show is live). The rest swept and empty, a card
+    in each: TO LET — ENQUIRE OF THE CITY (*enquire* until shell leasing ships — the guild's lease is a grant). A horse
+    trough at the corner. Pens: the city (street, empty fronts), the guild (a city lease at no rent, § 8f), the studios.
+14. **The Moderators' Guild** — *"like a meeting house waiting for its congregation"*: pale oak tables and benches; **the
+    board** (a column per body the guild staffs — THE CONSTABULARY, THE POST, THE SHOW, and empty columns waiting; who is
+    on shift, how much waits); **THE ROLL** (names only — no ranks, no scores, the no-gauge rule); **the charter** bound
+    in green cloth (the law pack's Moderators' Guild charter, a display — the shelf is no longer empty); TO JOIN — READ
+    THE CHARTER — ASK AT THE TABLE (the shipped guild admission). **The members' quiet room stays a door** (MEMBERS,
+    keyed by membership) — the owner. No NPC.
+15. **Pantera's Box Studios — the set** — a black room lit only where it matters; a pale desk with two chairs behind and
+    one beside (**the shipped broadcast desk**); the studio's mark in brass (the hex, *a box seen from its corner*); a
+    wide screen (the program, live); ON AIR over the door (derived); soundproofing — *"you can hear your own pulse."* A
+    private premises producing the PM's broadcast (§ 8k item 6). No NPC.
+16. **The green room** — *"not green; nobody's ever is"*: red carpet, a worn leather sofa, a lit mirror; **a row of
+    screens** — the program, every platform's chat side by side, the moderation queue, **the questions the crew has
+    lined up** (the viewer app's queue — the-show-as-a-pack slate), the rundown (⚠ the program document must carry the
+    rundown's segments — a small gap); a small ON AIR lamp; the jar FOR THE CREW (pooled tips). **The crew by a key with
+    their seat; guests by a one-show pass** (a one-use credential, spent after). No public side.
+17. **The Mall** (two rooms) — the south half: close lawn between double rows of American elms meeting overhead, raked
+    gravel, A Street off to the west, *"down the middle the grass is broken by nothing at all"* (monuments the Compact's
+    to place); the north half, **by the Pool**: a reflecting pool in which *the white house stands twice*, green iron
+    benches facing the water, B Street off to the east, the paths converging on the Residence gates. The city's.
+18. **The Residence Gate** — iron gates with gilded spearheads; a modest white house on a rise behind six columns; two
+    plates: THE RESIDENCE OF THE PRIME MINISTER, and, newer, THE OFFICE IS OPEN TO THE PUBLIC. THE RESIDENCE IS NOT
+    OCCUPIED. ⭐ **The flag flies while the Prime Minister is in the office** — derived from presence, the old custom of
+    the flag that says the sovereign is at home, a window readable from the Mall. *"Nobody stands guard. The gravel
+    crunches the same for everyone."* The office of the PM, ex officio.
+19. **The Prime Minister's Office** — ⭐ **a half-circle, not an oval** (the owner: *"not an oval office that's a little
+    too on the nose. what about a half circle. my old office in high school … one flat wall and then a rounded wall with
+    windows from end to end … I built a video editing and exhibition facility out of it with the flat wall the movie
+    screen"*): the curve all windows, looking down the lawn and the Mall; **the straight wall is a screen showing the
+    board of offices** (every office and its holder — the owed office-roster display, now the room's whole wall); **the
+    desk with its back to the screen and its face to the windows — the city's offices look over the shoulder of whoever
+    sits there**; a bench under the curve for visitors; **the bell — RING, AND A PERSON WILL ANSWER** (moved from the
+    dropped Help desk; at launch, the owner); across the hall, **the staircase to the private rooms roped off, NOT
+    OCCUPIED**. No emblem anywhere — the Compact's seal is the Compact's to choose.
+
+**The lots** — described as lots, never *coming soon* (the owner: *"describe them as lots"*):
+
+- **Chamber Row** (a room, south of the Square) — three halls as full-sized scaffolding hung with pale canvas, white stone
+  to a man's height and stopping, painted boards LABOR · CAPITAL · CONSUMER; a smaller sheeted structure at heel — **the
+  Sergeant at Arms's office**; the lampposts already standing. **They rise when the floor ships** — the sheeting comes
+  down and Chamber Row becomes rooms.
+- **Embassy Row** (a room, west beyond the booth) — plots behind granite curbs, a stone post on each with **a blank bronze
+  plate**, young trees with years to go: *"a street of addresses with no one at them"* — embassies of other realms one
+  day (a copy is a separate sovereign).
+- **A Fenced Lot** (a room, the eastern edge past Court Street) — steel mesh, a chained gate, PROPERTY OF THE COMPACT,
+  string lines on pegs marking out buildings, a tripod with nothing on it. **The prison's site, which never says so** — the
+  city's identity is not its prison, and a lot announcing one would be decoration before its time.
+- **The TPA headquarters** — not a room: the bare platform at the top of the Square's west steps.
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.

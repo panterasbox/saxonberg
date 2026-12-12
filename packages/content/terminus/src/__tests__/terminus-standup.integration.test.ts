@@ -9,6 +9,7 @@
  */
 
 import "@saxonberg/server/test-bootstrap";
+import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { fileURLToPath } from "url";
@@ -141,6 +142,8 @@ async function boot(): Promise<void> {
 describe("Terminus content standup (real seeds)", () => {
   beforeEach(async () => {
     StuffApi.clearAll();
+    // The ticket window (first-hour) has a mass; a mass reads through its marshaller.
+    installV1QuantityMarshallers();
     const stubbed = new Set(STUBS.map((d) => d.path as string));
     const seeds = loadSeeds(SEED_ROOT, SEED_ROOT.length).filter(
       (d) => !stubbed.has(d.path as string),

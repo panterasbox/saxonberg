@@ -35,6 +35,27 @@ The Pantera's Box Discord's channels:
 | **#saxonberg** (chat) | what players should know |
 | **#stream-alerts** | who is live, and where |
 
+## 0a. ⭐⭐ What happens where — decisions in the engine, reach wherever people are (2026-12-11) **[DECIDED — the owner]**
+
+The owner: *"we need some guidelines about what conversations should happen where. the floor needs to be in the engine
+that's the whole point … I've said I want everything in engine, and that's true in time. but that needs a lot to be
+built to work and its not all a priority, plus it all costs money and using someone else's free infra is probably worth
+losing ownership if we can still instrument around it."* Approved: *"yes write both in."*
+
+**The rule: decisions and records live in the engine; reach and hanging out happen wherever people already are;
+anything that should count moves into the engine.**
+
+| place | for | never for |
+|---|---|---|
+| **The engine** | the floor, the courts, moderation, bug reports (the *Bugs* subject — [bug-tracking.md](../../bug-tracking.md)), arguing the constitution, the stream's chat subject, and anything that earns standing or becomes a record | — |
+| **Discord** | hanging out, voice, go-live pings, announcements mirrored from the game (§ 1), recruiting — *come into the game* — and casual dev talk with contributors | decisions — nothing decided on Discord counts; when a Discord conversation becomes a decision, it moves to a forum thread in the game |
+| **Reddit** | discovery: posts, clips, long-form essays, answering where people already ask (no subreddit of our own yet) | governance or support |
+| **GitLab** | code and defects | players — they never need it |
+| **Twitch / YouTube chat** | watching — relayed into the stream's chat subject | anything else |
+
+The direction stays *everything in the engine, in time*: the free platforms carry reach until the engine can, and what
+matters is instrumented because it lands in the engine.
+
 ## 1. ⭐⭐ One pipeline — the game's record first **[LEAN]**
 
 ```

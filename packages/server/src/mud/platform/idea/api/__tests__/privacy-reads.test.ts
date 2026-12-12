@@ -17,8 +17,7 @@ import { BankingApi, Money } from "../../../../api/banking";
 import { ContractApi } from "../../../../api/contract";
 import { EmploymentApi } from "../../../../api/employment";
 import { RenownApi } from "../../../../api/renown";
-import { ConsumerApi } from "../../../../api/consumer";
-import { ProducerApi } from "../../../../api/producer";
+import { StandingApi } from "../../../../api/standing";
 import { ProvenanceApi } from "../../../../api/provenance";
 import { ExecutionContextApi } from "../../../../api/execution-context";
 import { ContainmentApi } from "../../../../api/containment";
@@ -216,15 +215,15 @@ describe("the standing logs (D6)", () => {
   beforeEach(async () => {
     const now = Date.now();
     await RenownApi.append({ subject: ANN, source: BOB, kind: "reception" });
-    await ConsumerApi.append({ subject: ANN, kind: "command", realAt: now, at: 1 });
-    await ProducerApi.append({ author: ANN, actor: BOB, realAt: now });
+    await StandingApi.append('consumer', { subject: ANN, kind: "command", realAt: now, at: 1 });
+    await StandingApi.append('labor', { author: ANN, actor: BOB, realAt: now });
   });
 
-  it("renown, participation and producer events: the subject and the system read; anyone else is refused", async () => {
+  it("renown, participation and labor events: the subject and the system read; anyone else is refused", async () => {
     const reads: Array<() => Promise<readonly unknown[]>> = [
       () => RenownApi.eventsFor(ANN),
-      () => ConsumerApi.eventsFor(ANN),
-      () => ProducerApi.eventsFor(ANN),
+      () => StandingApi.eventsFor('consumer', ANN),
+      () => StandingApi.eventsFor('labor', ANN),
     ];
     for (const read of reads) {
       expect((await as(ann, read)).length).toBe(1);

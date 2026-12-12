@@ -64,7 +64,7 @@ packages/server/src/mud/platform/idea/api/__tests__/PackLogic.document.test.ts
 packages/server/src/mud/platform/idea/api/__tests__/PackLogic.newbie-wilds.test.ts
 packages/server/src/mud/platform/idea/api/__tests__/PackLogic.test.ts
 packages/server/src/mud/platform/idea/api/__tests__/PersistableKeyedNesting.test.ts
-packages/server/src/mud/platform/idea/api/__tests__/ProducerLogic.test.ts
+packages/server/src/mud/platform/idea/api/__tests__/LaborLogic.test.ts
 packages/server/src/mud/platform/idea/api/__tests__/ProvenanceLogic.test.ts
 packages/server/src/mud/platform/idea/api/__tests__/StudioLogic.test.ts
 packages/server/src/mud/platform/idea/api/__tests__/comp-bases.integration.test.ts

@@ -40,7 +40,7 @@ CommandDispatchedEvent ─► participation_events ─► participation ─► I
 - **Capture — off** (floor D28). `CommandGiverMixin._emitInputEcho` still
   fires `CommandDispatchedEvent` once per recognized, interactive command,
   but `ConsumerLogic.installDispatchTap` and the labor tap are deleted:
-  **no dispatch writes a participation row**. `ConsumerApi.append` stays
+  **no dispatch writes a participation row**. `StandingApi.append('consumer', …)` stays
   (the test harness stages history with it).
 
   **The event's receive side stays locked** (D35) — `EventApi.restrictSubscribe`,
@@ -84,14 +84,14 @@ CommandDispatchedEvent ─► participation_events ─► participation ─► I
 lean for when consumer opened (*"we'll want to give some just for creating
 a character"*), egalitarian by choice, not derivation (lens 4).
 
-- **`ConsumerApi.grant(subject, account)`** appends one
+- **`StandingApi.grant('consumer', subject, account)`** appends one
   `ParticipationEvent { kind: 'grant', subject, account, bucket: 0 }`
   unless a grant row for that account exists (a unique partial index on
   `account` — only grant rows carry it). Called from
   `Avatar.recordFirstArrival` — first arrival, wherever the start location
   is — for the arriving body's own account and its own Compact subject; a
   second character and every re-entry add nothing.
-- **`ConsumerApi.regrant(account, subject)`** re-keys that one row when
+- **`StandingApi.regrant('consumer', account, subject)`** re-keys that one row when
   `CompactLogic.designateCompactCharacter` moves the account's Compact
   character — gated to `CompactLogic`, for the account it is designating.
 - `grant` and `regrant` run through one in-process queue and score at
@@ -154,26 +154,25 @@ capital / labor). It is built consumer-only, but against a shared
 - **`Band`** — a stock-agnostic qualitative tier (register D6: standing is
   shown as a band, never a grindable number; the scalar is reserved for the
   ballot). Cutoffs are an AppSettings dial.
-- **`InfluenceApi`** — the thin common dispatcher: `standingOf(subject,
-  stock)` delegates `'consumer'` to `ConsumerApi` and `'producer'` to
-  `ProducerApi` (both now live — see [influence.md](./influence.md));
-  `'capital'` is the one reserved value, returning a defined zero standing,
-  never a throw.
+- **`StandingApi`** (renamed from `InfluenceApi`, 2026-12) — standing for
+  every chamber: `standingOf(subject, stock)` reads `'consumer'` from
+  `ConsumerLogic`, `'labor'` from `LaborLogic` (plus the ledger's merit
+  awards) and `'capital'` from the standing ledger — see
+  [influence.md](./influence.md), [standing-ledger.md](./standing-ledger.md).
 
 The symmetry lives at the standing/band layer; the **asymmetry stays at
-the source** — each stock's faucet and formula differ (capital is
-`concave($)`, *not* `engagement × quality`, so no shared formula could
-fit). Raw logs stay per-faucet.
+the source** — each stock's faucet and formula differ (capital is linear
+in net US dollars at a posted rate, *not* `engagement × quality`, so no
+shared formula could fit). Raw logs stay per-faucet.
 
 ## Api topology
 
-- **`ConsumerApi`** (`api/consumer.ts`) → **`ConsumerLogic`**
+- **`StandingApi`** (`api/standing.ts`) → **`ConsumerLogic`**
   (`platform/idea/api/ConsumerLogic.ts`, `/platform/idea/api/consumer`) — owns the
-  participation faucet (`append` / `eventsFor` / `recompute` /
-  `participationOf` / `boot`) and the consumer projection (`standingOf`).
-  Reads `RenownApi`; never owns it.
-- **`InfluenceApi`** (`api/influence.ts`) — the common cross-stock
-  dispatcher; no faucet, no logic singleton.
+  participation faucet (`StandingApi.append('consumer', …)` / `eventsFor` /
+  `recompute` / `participationOf`) and the consumer projection
+  (`standingOf`). Reads `RenownApi`; never owns it. `ConsumerApi` was folded
+  into `StandingApi` (2026-12).
 - **`RenownApi`** — the shared, general social-standing substrate, read for
   the quality half. Untouched by this build (it is dual-projection —
   governance reads the Compact-wide roll-up; NPC/social/disguise read

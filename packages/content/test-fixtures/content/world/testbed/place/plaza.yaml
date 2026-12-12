@@ -27,6 +27,8 @@ data:
     northwest:
       destination: /world/testbed/annex/place/lot
   props:
+    - /world/testbed/thing/tpa-terminal/plaza-terminal
+    - /world/testbed/thing/mana-main/line
     - /world/testbed/thing/job-board
     # ⭐ The cat's straw (organism-sleep W2) — test-only.
     - /world/testbed/thing/furniture/straw

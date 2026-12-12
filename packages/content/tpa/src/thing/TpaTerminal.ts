@@ -12,7 +12,7 @@
  * terminal can carry `look`-able features), an `onCreate` override (cascade + arm
  * the timetable on boot), and Singleton (each terminal is network-resident).
  *
- * Surfaces the affordance two ways so bare-`teleport`-shows-the-board is
+ * Surfaces the affordance two ways so `tpa`-shows-the-board is
  * discoverable: a default **long description** that says how to use it, and a
  * diegetic **status light** — blue arrival / red departure / purple both /
  * grey offline. The light is the *colour of the terminal's name*: the
@@ -109,15 +109,15 @@ const DEFAULT_FLAVOR =
   "glowing departures board, the next outbound stop pulsing at its head.";
 
 const AFFORDANCE_HINT =
-  "Read the board with `teleport`; step up and name a stop — " +
-  "`teleport <place>` — to ride.";
+  "Read the board with `tpa`; step up and name a stop — " +
+  "`teleport <stop>` — to ride.";
 
 // Shown only on arrival-capable terminals — a departure-only node is one-way
 // out and has nothing to register. Tells a traveller who reached a new stop
 // how to add it to their network.
 const REGISTER_HINT =
-  "New to this stop? `register` adds it to your travel credential, so you can " +
-  "return here from anywhere on the network.";
+  "New to this stop? `tpa register` adds it to your travel pass, so you can " +
+  "ride back here from anywhere on the network.";
 
 export default class TpaTerminal extends TpaTerminalBase {
   /**
@@ -133,19 +133,20 @@ export default class TpaTerminal extends TpaTerminalBase {
    * `zap.yaml` growing `requires: [ArcaneMixin]` (a spell-bound shell),
    * which is the honest gate regardless.
    *
-   * `register` comes from `FastTravelMixin` and is re-declared here
-   * because a most-derived static REPLACES rather than extends.
+   * `tpa` (the board and `tpa register`) comes from `FastTravelMixin` and
+   * is re-declared here because a most-derived static REPLACES rather
+   * than extends.
    * `teleport` is the KERNEL's verb (`MobileMixin` affords it) — a node
    * adds the ride and the board, it does not grant the verb.
    */
   static commandContributions: CommandContributions = {
     self: [],
     peers: [
-      "system/tpa/cmd/movement/register.yaml",
+      "system/tpa/cmd/tpa/tpa.yaml",
       "system/arcana/cmd/magic/recharge.yaml",
     ],
     environment: [
-      "system/tpa/cmd/movement/register.yaml",
+      "system/tpa/cmd/tpa/tpa.yaml",
       "system/arcana/cmd/magic/recharge.yaml",
     ],
   };
@@ -254,12 +255,12 @@ export default class TpaTerminal extends TpaTerminalBase {
    * registered — wrong for everyone else, and nobody's business. So the
    * board resolves when you read the screen, per reader.
    *
-   * `look <terminal>` is therefore how you read the board; a bare
-   * `teleport` is the same text on demand.
+   * `look <terminal>` is therefore how you read the board; `tpa` is the
+   * same text on demand.
    */
   override async readScreen(viewer: Stuff): Promise<Mml | null> {
     if (!MixinApi.isSensor(viewer)) return super.readScreen(viewer);
-    return Mml.fromMarkup(await this.renderDepartures(viewer));
+    return Mml.fromMarkup(Mml.escape(await this.renderDepartures(viewer)));
   }
 
   /**

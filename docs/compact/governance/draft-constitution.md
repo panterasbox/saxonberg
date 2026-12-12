@@ -232,7 +232,7 @@
 >   not concave — *"I need the money and I don't want to discourage large
 >   donos"*; moving toward something that favors many small gifts is a later
 >   change the community may agree to. That is law (the Capital Standing Act /
->   the beta terms), and IV.4 lets it happen with no amendment.
+>   the alpha terms), and IV.4 lets it happen with no amendment.
 >
    > ⚠⚠ **A known limit of two-of-three, recorded 2026-09-29** —
    > [lenses/110-transformation.md](../../lenses/110-transformation.md). The
@@ -576,7 +576,7 @@
 >   ratify we may reset everyone to 0 or do some sorta weighted thing … I want
 >   to be able to start with a clean slate"*); the ratification terms the
 >   members vote on carry the carry-over rule, and the founding majority's
->   end falls under it. Agrees with the beta terms (*"It may not count after
+>   end falls under it. Agrees with the alpha terms (*"It may not count after
 >   1.0 — that is decided at ratification"*).
 > - ⭐ **IX.4 (new numbering) — reception** (owner, 2026-12-06): *"The law in
 >   force when this Constitution is ratified remains in force until changed by

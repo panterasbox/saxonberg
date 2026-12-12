@@ -831,8 +831,8 @@ const CONSTITUTION_URL =
 
 /**
  * The three chambers, in the manifesto's words — labor · capital · consumer,
- * make · fund · play, standing (the draft constitution calls the first the
- * Labor House). Labor and consumer standing is given by
+ * make · fund · play, standing (the draft constitution's own terms are
+ * Labor House and influence). Labor and consumer standing is given by
  * others; capital's is funded.
  */
 const CHAMBERS = [

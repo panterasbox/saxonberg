@@ -33,7 +33,7 @@ import { ExecutionContextApi } from '../execution-context';
 import { PlayerApi } from '../player';
 import { ModuleApi } from '../module';
 import { WorldClockApi } from '../worldclock';
-import { InfluenceApi } from '../influence';
+import { StandingApi } from '../standing';
 import { RecordApi } from '../record';
 import { PackApi } from '../pack';
 import { BankingApi } from '../banking';
@@ -100,8 +100,8 @@ function asFloor<T>(actor: Stuff | null, fn: () => Promise<T>): Promise<T> {
   return ExecutionContextApi.runRoot(floor, 'test', fn, actor ? { acting: { actor } } : { acting: { system: 'test' } });
 }
 
-const stage = (who: string, stock: 'consumer' | 'capital' | 'producer', scalar: number | null): void =>
-  InfluenceApi.stageStandingForTest(`${AVATAR}${who}-1`, stock, scalar);
+const stage = (who: string, stock: 'consumer' | 'capital' | 'labor', scalar: number | null): void =>
+  StandingApi.stageStandingForTest(`${AVATAR}${who}-1`, stock, scalar);
 
 const BILL: OwnedVoteSpec = {
   question: 'Bill 12, version 1',
@@ -150,7 +150,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  for (const who of ['dee', 'cal', 'bea']) for (const s of ['consumer', 'capital', 'producer'] as const) stage(who, s, null);
+  for (const who of ['dee', 'cal', 'bea']) for (const s of ['consumer', 'capital', 'labor'] as const) stage(who, s, null);
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   PersistApi._resetEncryptionKeyForTest();
@@ -384,23 +384,23 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
 
 describe('the roll (D13)', () => {
   it("⭐ reads every member's standing as the world, inside another person's command; keeps only the non-zero", async () => {
-    stage('dee', 'producer', 3);
+    stage('dee', 'labor', 3);
     const systems: Array<string | null> = [];
-    const real = InfluenceApi.standingOf.bind(InfluenceApi);
-    vi.spyOn(InfluenceApi, 'standingOf').mockImplementation((subject, stock) => {
+    const real = StandingApi.standingOf.bind(StandingApi);
+    vi.spyOn(StandingApi, 'standingOf').mockImplementation((subject, stock) => {
       systems.push(ExecutionContextApi.actingSystem());
       return real(subject, stock);
     });
     const n = await asFloor(null, () => VoteApi.askOwned(BILL));
     await asFloor(cal, () => VoteApi.cast(n, 1));
-    const count = await asFloor(cal, () => VoteApi.houseCount(n, 'producer', RULE));
+    const count = await asFloor(cal, () => VoteApi.houseCount(n, 'labor', RULE));
     expect(count.total).toBe(3);
     expect(systems.length).toBe(3);
     expect(new Set(systems)).toEqual(new Set(['roll']));
   });
 
   it('is refused to anyone but the counts', async () => {
-    await expect((async () => ExecutionContextApi.runRoot(dee, 'test', () => InfluenceApi.rollOf('capital'), { acting: { actor: dee } }))()).rejects.toThrow(/denied/);
+    await expect((async () => ExecutionContextApi.runRoot(dee, 'test', () => StandingApi.rollOf('capital'), { acting: { actor: dee } }))()).rejects.toThrow(/denied/);
   });
 });
 

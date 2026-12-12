@@ -1397,7 +1397,7 @@ each one is a rule rather than a detail:
   `terminus/city/counting-houses/market-square`.
 
 ⚠ **Still open after the build**: acceptance 20's live half (walk
-Terminus → Hinkley Hills and `register` the terminal) is proven as
+Terminus → Hinkley Hills and `tpa register` the terminal) is proven as
 content and asserted in both directions with no wizard in it, but has
 never been driven in a session — blocked by two boot failures in packs
 this build does not touch. And `wiki-spoiler-fields.snapshot` walks only

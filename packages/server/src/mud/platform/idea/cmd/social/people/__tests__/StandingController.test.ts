@@ -2,7 +2,7 @@
  * StandingController — the self-view render. With the faucets off at
  * go-live (floor G15, D28) its Play and Make lines are their rows' words —
  * `Play: the grant only`, `Make: none yet`; the presence/regard line is
- * dropped (owner, 2026-12-11, D55). It leaks NO raw scalar (no digits).
+ * dropped (owner, 2026-12-11, D55). It leaks NO raw scalar but Fund's units.
  *
  * The faucet reads are stubbed; the reason rows are the shipped ones, read
  * off disk; the emitted scene body is captured by stubbing `MessageApi.scene`.
@@ -11,7 +11,7 @@
 import "../../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import StandingController from '../StandingController';
-import { InfluenceApi } from '../../../../../../api/influence';
+import { StandingApi } from '../../../../../../api/standing';
 import { CompactApi } from '../../../../../../api/compact';
 import { Band } from '../../../../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../../../../lib/standing/InfluenceStanding';
@@ -73,12 +73,12 @@ afterEach(() => {
 });
 
 /**
- * ⚠ WHERE Make is shown reads through `InfluenceApi.standingForHost` — the
+ * ⚠ WHERE Make is shown reads through `StandingApi.standingForHost` — the
  * shared seam; its band is no longer printed (floor G15), so a band set
  * here must never appear in the body.
  */
 function mockMakeBand(band: Band): void {
-  vi.spyOn(InfluenceApi, 'standingForHost').mockImplementation((host, stock) => ({
+  vi.spyOn(StandingApi, 'standingForHost').mockImplementation((host, stock) => ({
     at: 'here',
     standing: new InfluenceStanding(
       host.getTemplatePath() ?? host.stuffId,
@@ -100,15 +100,16 @@ describe('StandingController render', () => {
     const body = captured!.toString();
     expect(body).toContain('Play: the grant only');
     expect(body).toContain('Make: none yet');
-    expect(body).toContain('Fund'); // the Fund line is not this build's — still there
+    expect(body).toContain('Fund (capital):'); // the Fund line is the capital faucet's — still there
     // No band stands in for either line any more.
     expect(body).not.toContain('established');
     expect(body).not.toContain('pillar');
     // The presence/regard line is gone (D55), whatever the inputs.
     expect(body).not.toContain('show');
     expect(body).not.toContain('regard');
-    // Register D6: never a grindable number — no digits leak.
-    expect(/\d/.test(body)).toBe(false);
+    // Register D6: never a grindable number — no digits leak, but Fund's
+    // alpha units, which the capital terms print (capital-faucet W3).
+    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false);
   });
 
   it('prints no presence or regard line at zero either (D55)', async () => {
@@ -135,7 +136,7 @@ describe('StandingController render', () => {
   });
 
   it('on a character that is not the Compact character, says where Make and Fund are shown', async () => {
-    vi.spyOn(InfluenceApi, 'standingForHost').mockReturnValue({
+    vi.spyOn(StandingApi, 'standingForHost').mockReturnValue({
       at: 'compact-character',
       subject: '/platform/agent/Avatar/first',
       playerId: 'first',

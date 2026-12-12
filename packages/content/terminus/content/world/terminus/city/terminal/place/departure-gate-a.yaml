@@ -25,4 +25,4 @@ data:
     rail:
       keywords: [rail, railing, platform]
       description: |
-        A brass rail worn bright by a thousand hands, ringing the departure platform. Step inside it, up to the terminal, and read the board with `teleport`.
+        A brass rail worn bright by a thousand hands, ringing the departure platform. Step inside it, up to the terminal, and read the board with `tpa`.

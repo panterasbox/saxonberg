@@ -40,7 +40,15 @@ export interface YoutubeInboundMessage {
    * memberships with their count, or a Super Chat / Super Sticker.
    * Absent on an ordinary line.
    */
-  support?: { kind: 'member' | 'gift' | 'superchat'; count?: number; months?: number };
+  support?: {
+    kind: 'member' | 'gift' | 'superchat';
+    count?: number;
+    months?: number;
+    /** The money the item carries, raw (capital-faucet D5): never valued here. */
+    money?: { amountMicros?: number; currency?: string; sticker?: boolean; level?: string };
+    /** The item's own id — a redelivery is one ledger line. */
+    eventId?: string;
+  };
 }
 
 /** A handle on an open per-liveChatId read; `close()` aborts it. */
@@ -478,10 +486,25 @@ interface YoutubeListItem {
   snippet?: {
     type?: string;
     displayMessage?: string;
-    memberMilestoneChatDetails?: { memberMonth?: number };
-    membershipGiftingDetails?: { giftMembershipsCount?: number };
+    memberMilestoneChatDetails?: { memberMonth?: number; memberLevelName?: string };
+    membershipGiftingDetails?: { giftMembershipsCount?: number; giftMembershipsLevelName?: string };
+    newSponsorDetails?: { memberLevelName?: string };
+    superChatDetails?: { amountMicros?: string | number; currency?: string };
+    superStickerDetails?: { amountMicros?: string | number; currency?: string };
   };
   authorDetails?: { channelId?: string; displayName?: string };
+  id?: string;
+}
+
+/** An amount in micros as YouTube sends it (a string), or undefined. */
+function microsOf(v: unknown): number | undefined {
+  const n = typeof v === 'string' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? Math.round(n) : undefined;
+}
+
+/** A level name, or nothing. */
+function levelOf(v: unknown): { level?: string } {
+  return typeof v === 'string' && v.trim() ? { level: v.trim() } : {};
 }
 
 /** A positive whole number, or undefined. */
@@ -501,16 +524,35 @@ function wholeOf(v: unknown): number | undefined {
 function supportOf(snippet: NonNullable<YoutubeListItem['snippet']>): YoutubeInboundMessage['support'] {
   switch (snippet.type) {
     case 'newSponsorEvent':
-      return { kind: 'member' };
+      return { kind: 'member', money: levelOf(snippet.newSponsorDetails?.memberLevelName) };
     case 'memberMilestoneChatEvent': {
       const months = wholeOf(snippet.memberMilestoneChatDetails?.memberMonth);
-      return { kind: 'member', ...(months !== undefined ? { months } : {}) };
+      return {
+        kind: 'member',
+        ...(months !== undefined ? { months } : {}),
+        money: levelOf(snippet.memberMilestoneChatDetails?.memberLevelName),
+      };
     }
     case 'membershipGiftingEvent':
-      return { kind: 'gift', count: wholeOf(snippet.membershipGiftingDetails?.giftMembershipsCount) ?? 1 };
+      return {
+        kind: 'gift',
+        count: wholeOf(snippet.membershipGiftingDetails?.giftMembershipsCount) ?? 1,
+        money: levelOf(snippet.membershipGiftingDetails?.giftMembershipsLevelName),
+      };
     case 'superChatEvent':
-    case 'superStickerEvent':
-      return { kind: 'superchat' };
+    case 'superStickerEvent': {
+      const sticker = snippet.type === 'superStickerEvent';
+      const details = sticker ? snippet.superStickerDetails : snippet.superChatDetails;
+      const amountMicros = microsOf(details?.amountMicros);
+      return {
+        kind: 'superchat',
+        money: {
+          ...(amountMicros !== undefined ? { amountMicros } : {}),
+          ...(details?.currency ? { currency: details.currency } : {}),
+          ...(sticker ? { sticker: true } : {}),
+        },
+      };
+    }
     default:
       return undefined;
   }
@@ -520,7 +562,8 @@ function normalizeItem(item: YoutubeListItem): YoutubeInboundMessage | null {
   const text = item.snippet?.displayMessage ?? '';
   const authorChannelId = item.authorDetails?.channelId ?? '';
   const authorName = item.authorDetails?.displayName ?? 'someone';
-  const support = item.snippet ? supportOf(item.snippet) : undefined;
+  const found = item.snippet ? supportOf(item.snippet) : undefined;
+  const support = found && item.id ? { ...found, eventId: item.id } : found;
   if (!text && !support) return null;
   return { authorChannelId, authorName, text, ...(support ? { support } : {}) };
 }

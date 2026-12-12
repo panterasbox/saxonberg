@@ -66,7 +66,49 @@ describe('the body as words, and the moment it changes', () => {
     expect(c.bodyState()).toEqual({ breath: 'fresh', hunger: 'full', thirst: 'fine' });
     const field = Creature.subscribableFields.find((f) => f.name === 'bodyState')!;
     expect(field.read!(c, c as never)).toEqual({
-      breath: 'fresh', hunger: 'full', thirst: 'fine', build: 'in good flesh',
+      breath: 'fresh', hunger: 'full', thirst: 'fine', build: 'in good flesh', words: ['fresh'],
+    });
+  });
+
+  // ⭐ The body line, joined once on the server (first-hour D1) — the cases
+  // the shelf's join carried, so the shelf and `score` say the same words.
+  describe('bodyWords — the line the BODY row and score print', () => {
+    it('is the breath word alone when hunger and thirst say nothing', () => {
+      const c = body();
+      expect(c.bodyWords()).toEqual(['fresh']);
+      set(c, 'satiation', 50); // fed: still a word of nothing
+      expect(c.bodyWords()).toEqual(['fresh']);
+    });
+
+    it('adds hunger and thirst only when they are saying something, in that order', () => {
+      const c = body();
+      set(c, 'endurance', 30);
+      set(c, 'satiation', 20);
+      set(c, 'hydration', 0);
+      expect(c.bodyWords()).toEqual(['winded', 'hungry', 'parched']);
+    });
+
+    it('adds the pain word, the sleepiness and the mind after them, each only while present', () => {
+      const c = body();
+      vi.spyOn(c, 'feltPain').mockReturnValue({ band: 'hurting' } as never);
+      vi.spyOn(c, 'bodyState').mockReturnValue({
+        breath: 'fresh', hunger: 'fed', thirst: 'fine', sleepiness: 'weary', mind: 'unsettled',
+      });
+      expect(c.bodyWords()).toEqual(['fresh', 'hurting', 'weary', 'unsettled']);
+    });
+
+    it('leads with asleep when the body is asleep', () => {
+      const c = body();
+      vi.spyOn(c, 'isSleeping').mockReturnValue(true);
+      vi.spyOn(c, 'getConsciousness').mockReturnValue('asleep' as never);
+      expect(c.bodyWords()).toEqual(['asleep', 'fresh']);
+    });
+
+    it('is what the bodyState payload carries as words', () => {
+      const c = body();
+      set(c, 'satiation', 20);
+      const field = Creature.subscribableFields.find((f) => f.name === 'bodyState')!;
+      expect((field.read!(c, c as never) as { words: string[] }).words).toEqual(c.bodyWords());
     });
   });
 

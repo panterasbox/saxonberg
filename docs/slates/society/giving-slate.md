@@ -234,7 +234,7 @@ bank accounts and corporate accounts until I actually have demand and I've prove
 keep up the demands regular livestream schedule on top of the regular commitment I give
 to development every week."*
 
-- ⭐ **2026-11-29 — beta capital standing mints from the first live broadcast** ([go-live-slate § 8](../platform/go-live-slate.md)): era-stamped, one posted rate, no promise past 1.0 — so it is not an offering, and the rule below still holds for the offering proper.
+- ⭐ **2026-11-29 — alpha capital standing mints from the first live broadcast** ([go-live-slate § 8](../platform/go-live-slate.md)): era-stamped, one posted rate, no promise past 1.0 — so it is not an offering, and the rule below still holds for the offering proper.
 - **Until incorporation there is no offering.** Gifts are plain support for the stream,
   exactly as money outside a window already is, and are said to be so on stream.
 - ⛔ **No promise that pre-offering gifts count later.** That would be a backdoor
@@ -364,9 +364,9 @@ risk."* (Not legal advice; the shape of the question for counsel.)
    is the odd case (founder-control share classes), and it rewards the wrong holder. The protection against capital is
    the other two chambers: the constitution holds only that **labor and consumer influence never transfer** (proposed,
    draft constitution, now II.2), so capital cannot buy them; capital's transfer is statute (the Capital Standing
-   Act), when the model earns it. ⚠ Beta protections built for stake that never moves (decay first) get re-checked
+   Act), when the model earns it. ⚠ Alpha protections built for stake that never moves (decay first) get re-checked
    then. The original item, kept for the record: **The vote never transfers** (lenses 4 and 7). A market in votes is vote-buying built in as a feature, and it
-   defeats every protection the [beta terms](../../compact/governance/beta-standing-terms.md) rest on: buying from many
+   defeats every protection the [alpha terms](../../compact/governance/alpha-standing-terms.md) rest on: buying from many
    small holders beats the concave curve, a bought vote is not the presence decay measures, and alts undo *the act, not
    the amount* and one Compact character per account. With the founder majority, a buyer buys a stake that can never win.
 4. **What the curiosity wants, without moving a vote:**
@@ -378,7 +378,7 @@ risk."* (Not legal advice; the shape of the question for counsel.)
    - **Equity markets inside the game** — venture raises in escrow and companies with cap tables in zorkmids
      ([capital-allocation-slate](./capital-allocation-slate.md)); *how it performs with real risk* is what that economy
      will show.
-   - **[CANDIDATE] A shadow price** — what beta standing *would* be worth if it traded, derived from discovered prices
+   - **[CANDIDATE] A shadow price** — what alpha standing *would* be worth if it traded, derived from discovered prices
      and published: a scoreboard, not a claim.
 
 ## The founding-member mark (2026-12-06) **[CANDIDATE — the owner]**
@@ -394,5 +394,37 @@ constitutional — *"it's a constitution not a marketing doc."*
   mark on the profile or `score` card is the display question.
 - **An NFT mirror, optionally, later** — a free mint is a collectible; ⚠ a **sold** token edges toward the securities
   line the firewall was about (not legal advice; for counsel).
-- **Open:** who qualifies (beta givers, beta players, both), what the mark looks like, and whether it is minted at
+- **Open:** who qualifies (alpha givers, alpha players, both), what the mark looks like, and whether it is minted at
   ratification or as earned.
+
+## Reuse ledger for the capital faucet (2026-12-10)
+
+For the capital faucet's plan (build 0b, built in MR !822; the plan and requirements are retired, and what shipped is
+[standing-ledger.md](../../subsystems/standing-ledger.md)). ⚠ Historical: review folded `CapitalApi` and the per-stock
+Apis into one `StandingApi`. Verified against the code at `990e6f5c77`.
+
+| # | the build needs | already doing it | reuse · generalize · new |
+|---|---|---|---|
+| L1 | an append-only record of dollar facts that survives every reset | `producer_events` / `participation_events` (per-stock logs, but `reset: wipe`); `archive_events` (append-only, `reset: keep`, stores a holder's name beside the id because `users` is wiped); `bank_ledger` (zorkmids, sealed chokepoint — never touched) | **new** collection `capital_ledger` + `CapitalLine`, in `archive_events`' shape; nothing existing holds a dollar |
+| L2 | a faucet and formula for the capital stock | `ConsumerApi`, `ProducerApi` → `ProducerLogic`; `InfluenceApi.standingOf` / `standingForAccount` dispatch by stock, capital a zero | **reuse the shape** — `CapitalApi` → `CapitalLogic`; the two zero branches forward |
+| L3 | a sync read for subjects who are offline | `ProducerStandings` / `ParticipationStandings` / `RenownStandings` — boot singletons that warm an in-memory aggregate | **reuse the shape** — `CapitalStandings`; no materialized collection (it would be a kept record mirroring wiped accounts) |
+| L4 | a frozen, dated copy of the terms at posting | `DocumentApi.freezeEdition` → `edition` (immutable, idempotent by pages) | **reuse** — a posting is a ledger line citing an edition |
+| L5 | the draft terms as an editable page | the `paper` trait + `DocumentApi.pagesOf`; `docs/compact/governance/beta-standing-terms.md` (a repo doc, mirrored by `tools/docs-mirror`) | **new kind** `capital-terms` (a declaration, no code) |
+| L6 | the net split per platform, dated | none (giving-slate § At net says *data, one row per channel*) | **new kind** `capital-split` + value class `CapitalSplit` |
+| L7 | an era and its weight | none (go-live § 8 term 2); law parameters live in the compact-law pack | **new kind** `era`, one row, beside the law |
+| L8 | an office that speaks for real dollars, and its pen | `office` rows + `OfficeCatalogue`; `CompactApi.holdsOffice` (a vacant appointed seat's duties rest with its appointer); the Archive: an `Organization` whose appointing authority is the seat, `pack.yaml` title claims, `pen` documents under `/ops` | **reuse** — rows only |
+| L9 | who receives matched-plus-one | `OfficeRegistry.founderAccount()` — the one founder recognizer, private, used only to seat the Prime Minister | **generalize narrowly** — one gated read, *who receives*; no `isFounder` |
+| L10 | the money on a support event | `NormalizedSupport` and the three readers (!791) hold the tier, the amount and the currency and drop them; `deliverSupport` is the marked seam | **widen** — two optional fields; valuation stays out of `backend/` |
+| L11 | a line on the ticker while terms are posted | the crawl's standing sources (`StreamCrawlSource`, `gatherCrawl`) | **reuse** — one source value |
+| L12 | the terms on the web, without an account | `FrontRoutes` (`/api/front`), `/api/conduct` + `front/Conduct.tsx` at `/?conduct` | **reuse the shape** |
+| L13 | refusals in words | reason rows (`<root>/reasons/<code>.yaml`) + `CommandController.refuse` | **reuse** |
+| L14 | a gift from an unlinked account, held | `linkedAccountOf(service, id)`; `stream-arrival` (identity-keyed, hashed, account → key only) | **reuse the read**; the line keeps the plain platform id so the fold can go line → account |
+| L15 | attaching on link | `Application.linkProvider` / `unlinkProvider`; `CompactLogic.designateCompactCharacter` | **derive** — no attach record; those sites tell the fold the account changed |
+| L16 | the founding-supporter mark | `PersonaMixin.recordChronicleOnce` / `hasDone` (`first-arrival`, the founding deed) — a loaded body only; `chronicles` is wiped | **reuse** — derived from the ledger, written when the Compact character is in the world |
+| L17 | knowing a person came in | `Events.PlayerLoggedIn {playerId, userId}` | **reuse** — listen; nothing added to `Avatar` |
+| L18 | which broadcast a gift was in, and *on air* | the Rodney app's phase (`onAirHosts`), the broadcast log's title and start | **reuse** |
+| L19 | the standing push after a write | `SubscriptionApi.poke(mql, null, {durableSubject})` | **reuse** |
+| L20 | staging platform events; forcing the reset | `TestHooks.stageTwitch`, `stageSupport`; `RecordApi.wipe` (no test hook) | **widen** the staging (tier, amounts); **new** `TestHooks.forceReset` |
+
+**Genuinely new:** the ledger and its line; the split and its arithmetic; the era row; the terms kind; one test hook.
+Everything else is a shape or a call that already ships.

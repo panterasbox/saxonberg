@@ -1,0 +1,407 @@
+// LaborLogic — the hot-reloadable logic singleton behind StandingApi.
+// (Doc comment on the class below so @internal lands on the reflection.)
+
+import { ApiLogic } from '../../../lib/stuff/ApiLogic';
+import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import LaborEvent from '../../../lib/standing/LaborEvent';
+import type { LaborEventFields } from '../../../lib/standing/LaborEvent';
+import LaborStanding, {
+  PRODUCER_WIDE,
+} from '../../../lib/standing/LaborStanding';
+import { Band, DEFAULT_BAND_THRESHOLDS } from '../../../lib/standing/Band';
+import type { BandThreshold } from '../../../lib/standing/Band';
+import { InfluenceStanding } from '../../../lib/standing/InfluenceStanding';
+import { AppApi } from '../../../api/app';
+import { AppSettingKeys } from '../../../lib/config/AppSettings';
+import { WorldClockApi } from '../../../api/worldclock';
+import { ScheduleApi } from '../../../api/schedule';
+import type { ScheduleHandle } from '../../../api/schedule';
+import { PersistApi } from '../../../api/persist';
+import { SubscriptionApi } from '../../../api/subscription';
+import { Decay } from '../../../lib/Decay';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import { AccessApi } from '../../../api/access';
+
+const LaborApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi'
+);
+
+/**
+ * The install/warm seam is also callable by the self-warming
+ * `LaborStandings` singleton (the boot()-retirement shape): the tap +
+ * schedule state stays HERE (hot-reload re-assertion), the manifest
+ * home arms it at onCreate.
+ */
+const LaborBootCallers = SecurityPolicies.AnyOf(
+  LaborApiCallers,
+  SecurityPolicies.FromTemplate('/platform/idea/standings/LaborStandings'),
+);
+
+/**
+ * Recompute cadence — a code constant (cadence is *mechanism*, not a
+ * legislated value; mirrors the consumer / renown decision). Cache refresh
+ * rides real-time `ScheduleApi`; the decay math inside also uses real time
+ * (production standing measures *current* draw — the participation
+ * divergence, not renown's game-time decay).
+ */
+const LABOR_RECOMPUTE_MS = 60_000;
+
+/**
+ * ⭐ The authors whose ledger rows changed since the last pass
+ * (db-performance D4) — `null` = everything, what a fresh module holds, so
+ * the first pass after a start or a hot reload is full. Marked after each
+ * write; taken by a pass before its first await.
+ */
+let dirty: Set<string> | null = null;
+/** What the last pass scored with (D6): a change forces a full pass. */
+let lastFingerprint: string | null = null;
+/** Rows per `saveMany`. */
+const STANDING_WRITE_CHUNK = 500;
+
+/** Mark `author` for the next pass (a no-op while a full pass is owed). */
+function markDirty(author: string): void {
+  dirty?.add(author);
+}
+
+/** Persistence is a no-op unless Mongo is connected (tests, pre-boot). */
+function active(): boolean {
+  return PersistApi.isConnected();
+}
+
+/** Read a numeric AppSetting with a pre-boot/tests fallback. */
+function settingNumber(key: string, fallback: number): number {
+  try {
+    const raw = AppApi.setting(key);
+    const n = raw ? Number(raw) : fallback;
+    return Number.isFinite(n) && n > 0 ? n : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** The attributed-engagement bucket width in MILLISECONDS. Default 10 min. */
+function bucketMs(): number {
+  return settingNumber(AppSettingKeys.laborBucketSeconds, 600) * 1000;
+}
+
+/** The real-time bucket key a wall-clock instant lands in. */
+function bucketOf(realAtMs: number): number {
+  return Math.floor(realAtMs / bucketMs());
+}
+
+/** The real-time decay half-life in SECONDS. Default 14 days. */
+function decayHalfLifeS(): number {
+  return settingNumber(AppSettingKeys.laborDecayHalfLife, 1_209_600);
+}
+
+/** What scoring reads from settings — the labor figure is one decay of weights. */
+function fingerprint(): string {
+  return String(decayHalfLifeS());
+}
+
+/** The band cutoffs from AppSettings (stock-agnostic), or the fallback. */
+function bandThresholds(): readonly BandThreshold[] {
+  try {
+    const raw = AppApi.setting(AppSettingKeys.influenceBandThresholds);
+    if (!raw) return DEFAULT_BAND_THRESHOLDS;
+    const parsed = JSON.parse(raw) as BandThreshold[];
+    return Array.isArray(parsed) && parsed.length > 0
+      ? parsed
+      : DEFAULT_BAND_THRESHOLDS;
+  } catch {
+    return DEFAULT_BAND_THRESHOLDS;
+  }
+}
+
+/**
+ * Append one raw attributed-engagement row — find-or-skip on `{author,
+ * actor, bucket}` (the dedup: one player engaging one author's content
+ * credits the author once per coarse bucket — anti-inflation). The
+ * value-function is NOT applied here; scoring happens only at recompute. A
+ * module-private free function (no intra-singleton self-call to trip the
+ * gate).
+ */
+async function appendImpl(
+  fields: LaborEventFields,
+  creditedBucket: Map<string, number>,
+): Promise<void> {
+  if (!active()) return;
+  const realAt = fields.realAt ?? Date.now();
+  const bucket = bucketOf(realAt);
+  // ⭐ The last bucket each author×actor pair is known credited in
+  // (db-performance H1): a burst reads the ledger once, not per command.
+  const pair = `${fields.author}\u0000${fields.actor}`;
+  if (creditedBucket.get(pair) === bucket) return;
+  const existing = await LaborEvent.find({
+    author: fields.author,
+    actor: fields.actor,
+    bucket,
+  });
+  if (existing.length > 0) {
+    creditedBucket.set(pair, bucket);
+    return; // already credited this author for this actor-bucket
+  }
+  const ev = new LaborEvent();
+  ev.author = fields.author;
+  ev.actor = fields.actor;
+  ev.zonePath = fields.zonePath ?? '';
+  ev.weight = fields.weight ?? 1;
+  ev.bucket = bucket;
+  ev.kind = fields.kind ?? 'engagement';
+  ev.at = fields.at ?? WorldClockApi.getNow().rawValue();
+  ev.realAt = realAt;
+  await ev.save();
+  creditedBucket.set(pair, bucket);
+  // AFTER the write, never before. The AUTHOR is the subject whose
+  // standing moved; the actor merely generated the engagement.
+  markDirty(ev.author);
+  SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: ev.author });
+}
+
+/**
+ * Score an author's attributed-engagement rows: the recency-decayed,
+ * weight-scaled count of attributed buckets. **Engagement-only** — no
+ * `× regard`, no `RenownApi` read (the deliberate divergence from the
+ * consumer projection; an author earns from *draw*, not from being liked).
+ * Decay is REAL-TIME — age is `(realNowMs − ev.realAt) / 1000` seconds.
+ */
+function scoreEvents(
+  events: LaborEvent[],
+  realNowMs: number,
+  halfLifeS: number
+): number {
+  let total = 0;
+  for (const ev of events) {
+    total +=
+      ev.weight *
+      Decay.byHalfLife(Math.max(0, (realNowMs - ev.realAt) / 1000), halfLifeS);
+  }
+  return total;
+}
+
+/**
+ * ⭐ The pass (db-performance D4): re-score the authors whose rows changed
+ * since the last one (all of them on the first pass after a start, on a
+ * changed value function, or when `full` is asked), write their standings
+ * in ONE chunked `saveMany` keyed on `{subject, scope}`, and put each into
+ * the read index. An idle world's pass makes no round trip; decay between
+ * passes is the read's (D5). A failed pass puts its authors back.
+ */
+async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
+  if (!active()) return;
+  const fp = fingerprint();
+  if (opts.full || fp !== lastFingerprint) dirty = null;
+  const taken = dirty;
+  dirty = new Set();
+  if (taken !== null && taken.size === 0) return;
+  try {
+    const halfLifeS = decayHalfLifeS();
+    const nowS = WorldClockApi.getNow().rawValue();
+    const realNow = Date.now();
+
+    const events =
+      taken === null
+        ? await LaborEvent.find({})
+        : await LaborEvent.find({ author: { $in: [...taken] } });
+    const byAuthor = new Map<string, LaborEvent[]>();
+    for (const ev of events) {
+      const list = byAuthor.get(ev.author);
+      if (list) list.push(ev);
+      else byAuthor.set(ev.author, [ev]);
+    }
+
+    const rows: LaborStanding[] = [];
+    for (const [author, list] of byAuthor) {
+      const row = new LaborStanding();
+      row.subject = author;
+      row.scope = PRODUCER_WIDE;
+      row.value = scoreEvents(list, realNow, halfLifeS);
+      row.recomputedAt = nowS;
+      row.recomputedRealAt = realNow;
+      rows.push(row);
+    }
+    const writes = await Promise.all(rows.map((r) => r.toBatchWrite({ key: ['subject', 'scope'] })));
+    for (let i = 0; i < writes.length; i += STANDING_WRITE_CHUNK) {
+      await PersistApi.saveMany(LaborStanding.collectionName, writes.slice(i, i + STANDING_WRITE_CHUNK));
+    }
+    for (const row of rows) row.remember();
+    lastFingerprint = fp;
+  } catch (err) {
+    if (taken === null) dirty = null;
+    else for (const a of taken) markDirty(a);
+    throw err;
+  }
+}
+
+/**
+ * Sync read off the warmed standing index, decayed to NOW (D5) — what a
+ * pass at this instant would store, to rounding. Neutral 0 for a missing
+ * author; a point with no instant reads flat.
+ */
+function laborOfImpl(authorId: string): number {
+  const p = LaborStanding.cached().get(LaborStanding.key(authorId, PRODUCER_WIDE));
+  if (!p) return 0;
+  if (p.at === undefined) return p.value;
+  return p.value * Decay.byHalfLife(Math.max(0, (Date.now() - p.at) / 1000), decayHalfLifeS());
+}
+
+/**
+ * The labor-stock projection: the decayed attributed-engagement scalar,
+ * banded, tagged `'labor'`. No second input — engagement-only (decision:
+ * production is measured by draw, not multiplied by quality). Pure
+ * derive-on-read off the warmed cache.
+ */
+function standingOfImpl(authorId: string): InfluenceStanding {
+  const scalar = laborOfImpl(authorId);
+  return new InfluenceStanding(
+    authorId,
+    'labor',
+    scalar,
+    Band.fromScalar(scalar, bandThresholds())
+  );
+}
+
+/**
+ * The account roll-up: **sum** the members' scalars, band the sum.
+ *
+ * ⭐ **Why sum, and not best or mean.** The account is the subject, so
+ * how a person distributes their work across bodies must not change
+ * their figure — and sum is the only combinator with that property.
+ * Max and mean both *penalise* minting a second character, which would
+ * make the level claim incoherent: a figure that moves when you create
+ * a body is not measuring the account. Sum is also neutral against
+ * splitting, so there is nothing to gain and nothing to lose by
+ * spreading authorship, which is the anti-gaming property worth having.
+ *
+ * The scalars are already recency-decayed rates and a sum of rates is a
+ * rate, so this stays consistent with *standing is a rate, not a total*.
+ * Double-counting is impossible by construction: appends dedupe on
+ * `{author, actor, bucket}` and each character is a distinct `author`,
+ * so two of one account's characters credit separately because they are
+ * separate content.
+ *
+ * ⚠ Banded with {@link bandThresholds}, the CONFIGURED cutoffs — never
+ * `Band.fromScalar(total)` with no argument, which silently uses
+ * `DEFAULT_BAND_THRESHOLDS` while every real labor band uses the
+ * AppSettings ones. That mismatch is one of the three defects recorded
+ * against the previous attempt at this roll-up.
+ */
+function standingForAccountImpl(
+  subject: string,
+  members: readonly string[]
+): InfluenceStanding {
+  let total = 0;
+  for (const m of members) total += laborOfImpl(m);
+  return new InfluenceStanding(
+    subject,
+    'labor',
+    total,
+    Band.fromScalar(total, bandThresholds())
+  );
+}
+
+/**
+ * LaborLogic — the hot-reloadable logic singleton behind
+ * {@link StandingApi}.
+ *
+ * Lives at `/platform/idea/api/labor` (a stateless `Stuff` singleton, no backing
+ * `Template`); `StandingApi`'s public statics forward here via
+ * `StuffApi.singletonSync`. Owns the labor faucet (the append-only
+ * attributed-engagement log + the rebuildable standing) AND the labor
+ * projection (engagement-only — no renown read).
+ *
+ * ⭐ No faucet writes the log at go-live (floor D28): the live-engagement
+ * tap that routed a command's credit to the place's author is gone, and
+ * `append` is the test harness's. Authorship itself keeps its own record
+ * (`authoring_events`) and every reader of it.
+ *
+ * Internal sub-logic lives in module-private free functions, so there are no
+ * intra-singleton `this.x()` calls to trip the gate. Each public method
+ * carries the `FromModule` gate.
+ *
+ * @internal
+ */
+@Unshadowable
+export class LaborLogic extends ApiLogic {
+  /**
+   * ⭐ Author×actor → the last bucket that pair is known credited in
+   * (db-performance H1). Instance state: a fresh singleton starts empty.
+   */
+  private creditedBucket = new Map<string, number>();
+
+  /** The recurring recompute handle — retained so re-install is a no-op. */
+  private recomputeHandle: ScheduleHandle | null = null;
+  /** The scheduled pass in flight, if any — a fire while it runs is skipped. */
+  private recomputing: Promise<void> | null = null;
+
+  /** See {@link StandingApi.append}. */
+  @CallSecurity(LaborApiCallers)
+  public async append(fields: LaborEventFields): Promise<void> {
+    return appendImpl(fields, this.creditedBucket);
+  }
+
+  /**
+   * Self-register the real-time recompute schedule (idempotent). Each fire
+   * re-scores all standings off the log. Cancellable via the retained
+   * `ScheduleHandle`.
+   */
+  @CallSecurity(LaborBootCallers)
+  public installRecomputeSchedule(): void {
+    if (this.recomputeHandle) return;
+    this.recomputeHandle = ScheduleApi.recurring(LABOR_RECOMPUTE_MS, () => {
+      // ⚠ One pass at a time. The scheduler does not wait on a promise, and
+      // a pass is a round-trip per subject: on a slow link one ran past the
+      // interval, the next started beside it, and the passes stacked until
+      // they held the whole Mongo pool — every login queued behind them for
+      // over five minutes (the ceramics drive, run 32). A fire that finds a
+      // pass still running is skipped; the next one picks up its work.
+      if (this.recomputing) return;
+      this.recomputing = recomputeImpl()
+        .catch((err) => console.error('LaborLogic: scheduled recompute failed', err))
+        .finally(() => {
+          this.recomputing = null;
+        });
+    });
+  }
+
+  /** See {@link StandingApi.recompute}. */
+  @CallSecurity(LaborApiCallers)
+  public async recompute(opts?: { full?: boolean }): Promise<void> {
+    return recomputeImpl(opts);
+  }
+
+  /** See {@link StandingApi.laborOf}. */
+  @CallSecurity(LaborApiCallers)
+  public laborOf(authorId: string): number {
+    return laborOfImpl(authorId);
+  }
+
+  /** See {@link StandingApi.standingForAccount}. */
+  @CallSecurity(LaborApiCallers)
+  public standingForAccount(
+    subject: string,
+    members: readonly string[]
+  ): InfluenceStanding {
+    // An account's roll-up is its own (privacy-holes D8): its characters'
+    // and the system's — no single character's setting speaks for it.
+    AccessApi.requireReader(members, 'standing-not-yours');
+    return standingForAccountImpl(subject, members);
+  }
+
+  /** See {@link StandingApi.standingOf}. */
+  @CallSecurity(LaborApiCallers)
+  public standingOf(authorId: string): InfluenceStanding {
+    // A person's standing is shown by their `privacy.standing` (D8).
+    AccessApi.requireShown(authorId, 'standing');
+    return standingOfImpl(authorId);
+  }
+
+  /** See {@link StandingApi.eventsFor}. */
+  @CallSecurity(LaborApiCallers)
+  public async eventsFor(authorId: string): Promise<LaborEvent[]> {
+    if (!active()) return [];
+    // An author's log is theirs (privacy-holes D6); `score` reads the digest.
+    AccessApi.requireReader([authorId], 'standing-not-yours');
+    return LaborEvent.find({ author: authorId });
+  }
+}

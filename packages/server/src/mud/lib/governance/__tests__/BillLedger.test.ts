@@ -54,7 +54,7 @@ function count(answer: 1 | 2 | null, sinceS = SECOND): HouseCount {
 /** Every house's count: `carrying` houses supported since `sinceS`, the rest empty. */
 function counts(carrying: Stock[], sinceS = SECOND): Map<Stock, HouseCount> {
   const out = new Map<Stock, HouseCount>();
-  for (const h of ['capital', 'producer', 'consumer'] as Stock[]) out.set(h, count(carrying.includes(h) ? 1 : null, sinceS));
+  for (const h of ['capital', 'labor', 'consumer'] as Stock[]) out.set(h, count(carrying.includes(h) ? 1 : null, sinceS));
   return out;
 }
 
@@ -180,8 +180,8 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
 
   it('a third house during the window changes nothing — silence still enacts at the same moment', () => {
     const passed = [seconded, cert('capital', SECOND), cert('consumer', SECOND)];
-    const due = new BillLedger(bill(passed)).due(SECOND + 8 * DAY, WINDOWS, counts(['producer']));
-    expect(kinds(due.events)).toEqual(['crossed:producer', 'certified:producer', 'enacted:silence']);
+    const due = new BillLedger(bill(passed)).due(SECOND + 8 * DAY, WINDOWS, counts(['labor']));
+    expect(kinds(due.events)).toEqual(['crossed:labor', 'certified:labor', 'enacted:silence']);
     expect(due.events.at(-1)!.atS).toBe(SECOND + WEEK);
   });
 
@@ -191,14 +191,14 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
     expect(new BillLedger(bill(record)).stateAt(SECOND + DAY, WINDOWS).stage).toBe('vetoed');
     // No silence after a veto, and no floor lapse for a bill that passed.
     expect(new BillLedger(bill(record)).due(SECOND + 100 * DAY, WINDOWS, counts([])).events).toEqual([]);
-    const due = new BillLedger(bill(record)).due(SECOND + 10 * DAY, WINDOWS, counts(['producer'], SECOND + 2 * DAY));
-    expect(kinds(due.events)).toEqual(['crossed:producer', 'certified:producer', 'enacted:overridden']);
+    const due = new BillLedger(bill(record)).due(SECOND + 10 * DAY, WINDOWS, counts(['labor'], SECOND + 2 * DAY));
+    expect(kinds(due.events)).toEqual(['crossed:labor', 'certified:labor', 'enacted:overridden']);
     expect(due.events.at(-1)!.atS).toBe(SECOND + 5 * DAY);
   });
 
   it('N2: a veto with all three houses already certified is overridden at once', () => {
     const vetoed: BillEvent = { kind: 'vetoed', version: 1, atS: SECOND + DAY, by: 'pm', reason: 'r' };
-    const record = [seconded, cert('capital', SECOND), cert('consumer', SECOND), cert('producer', SECOND), vetoed];
+    const record = [seconded, cert('capital', SECOND), cert('consumer', SECOND), cert('labor', SECOND), vetoed];
     const due = new BillLedger(bill(record)).due(SECOND + DAY, WINDOWS, counts([]));
     expect(due.events).toEqual([{ kind: 'enacted', version: 1, atS: SECOND + DAY, how: 'overridden' }]);
     expect(new BillLedger(bill([...record, ...due.events])).stateAt(SECOND + DAY, WINDOWS).stage).toBe('overridden');
@@ -208,7 +208,7 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
     const signed: BillEvent = { kind: 'enacted', version: 1, atS: SECOND + DAY, how: 'signed', by: 'pm' };
     const ledger = new BillLedger(bill([seconded, cert('capital', SECOND), cert('consumer', SECOND), signed]));
     expect(ledger.stateAt(SECOND + DAY, WINDOWS).stage).toBe('signed');
-    expect(ledger.due(SECOND + 100 * DAY, WINDOWS, counts(['producer']))).toEqual({ events: [], nextS: null });
+    expect(ledger.due(SECOND + 100 * DAY, WINDOWS, counts(['labor']))).toEqual({ events: [], nextS: null });
   });
 
   it('every version\'s vote is listed, for "ever took a position" (G8)', () => {

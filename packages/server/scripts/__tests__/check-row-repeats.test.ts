@@ -425,11 +425,11 @@ describe("⭐ idea armed (idea-rows W8)", () => {
     );
   }, 120_000);
 
-  it("the idea fields move no other branch: agent 68, place 429, thing 847", () => {
+  it("the idea fields move no other branch: agent 68, place 429, thing 851", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(68);
     expect(counts.get("place")).toBe(429);
-    expect(counts.get("thing")).toBe(847);
+    expect(counts.get("thing")).toBe(851); // first-hour W5: +4, the testbed's TPA terminals (test-only)
     expect(counts.get("idea")).toBeLessThanOrEqual(PASTED_CEILINGS.idea!);
   }, 120_000);
 });

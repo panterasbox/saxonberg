@@ -1,7 +1,7 @@
 verbs: [standing]
 category: social
 controller: /platform/idea/cmd/social/people/StandingController
-description: "See where you stand — your influence across all three stocks."
+description: "See where you stand in all three chambers; read Fund's terms; a chamber's office keeps its ledger"
 help: |
   `standing` reads back your own influence standing in the cooperative
   across its three stocks — three dimensions of every member, each earned
@@ -16,8 +16,11 @@ help: |
   - **Make** (creation): the engagement your released content draws — others
     spending time with what you built. Engagement-only; you earn nothing for
     engaging your own content.
-  - **Fund** (capital): not yet earnable — capital standing arrives with
-    paid capital.
+  - **Fund** (capital): money given to support the stream while it is
+    live, under the posted alpha capital terms (see `standing terms`) —
+    at net, at the posted rate, from the accounts you have linked. It
+    votes now; whether it counts after Ratification is decided at Ratification.
+    Shown as a band and its alpha units.
 
   Play is your character's own. Make and Fund are your ACCOUNT's — every
   one of your characters earns toward one figure — and they are shown on
@@ -26,4 +29,137 @@ help: |
   shown on instead.
 
   It's a read-only, self-only view — each stock shown as a band, not a
-  precise score, and the verb takes no arguments.
+  precise score (Fund adds its alpha units).
+
+  `standing --ledger` lists your capital ledger: one line per gift or
+  reversal, newest first, with what was paid, what the platform kept,
+  what reached the project, the rate and the broadcast. `standing --held`
+  lists the gifts under your linked accounts that earn nothing — given off
+  air, before terms were posted, or not in US dollars.
+
+  The standing ledger is kept chamber by chamber, each by its office: Fund
+  by the Receiver-General (the stream's money until Pantera's Box is
+  incorporated), Make by the Prime Minister. `standing terms` reads Fund's
+  terms — the same page as panterasbox.com/terms — and the office posts
+  and withdraws them (`standing post fund`, `standing withdraw fund`):
+  support given while the stream is live earns standing only while terms
+  are posted. The Prime Minister awards Make standing for merit
+  (`standing award make …`). A chamber's office lists a holder's lines
+  (`standing lines`) and reverses one (`standing reverse`). While a seat
+  is vacant its duties are the Prime Minister's.
+options:
+  ledger:
+    type: boolean
+    field: ledger
+    description: "Your capital ledger, one line per gift or reversal"
+  held:
+    type: boolean
+    field: held
+    description: "Gifts under your linked accounts that earn no standing"
+subcommands:
+  terms:
+    controller: /platform/idea/cmd/social/people/standing/StandingTermsController
+    description: "Read a chamber's posted terms (Fund's; the draft, until they are posted)"
+    help: |
+      Fund's terms — what support given while the stream is live earns —
+      with their version and when they took effect; before any are posted,
+      the draft, marked not in effect; after a withdrawal, the last version,
+      marked withdrawn. Only Fund has terms; `fund` is the default.
+    args:
+      - name: chamber
+        type: string
+        required: false
+  post:
+    controller: /platform/idea/cmd/social/people/standing/StandingPostController
+    description: "Post a chamber's drafted terms as the new version (its office)"
+    help: |
+      Post Fund's drafted terms as a new version, in effect from now, at the
+      rate the draft states. This is the switch: support given while the
+      stream is live earns standing from this moment. Standing already
+      earned never changes. Only the Receiver-General posts.
+    examples:
+      - cmd: standing post fund
+        note: Put Fund's drafted terms in effect
+    args:
+      - name: chamber
+        type: string
+        required: true
+  withdraw:
+    controller: /platform/idea/cmd/social/people/standing/StandingWithdrawController
+    description: "Withdraw a chamber's posted terms (its office)"
+    help: |
+      Withdraw Fund's posted terms: nothing earns standing from this moment
+      until terms are posted again. Standing already earned is unchanged.
+      Only the Receiver-General withdraws.
+    args:
+      - name: chamber
+        type: string
+        required: true
+  award:
+    controller: /platform/idea/cmd/social/people/standing/StandingAwardController
+    description: "Award merit standing in a chamber to a character (its office)"
+    help: |
+      Award a character standing in a chamber for merit, citing why: a line
+      on the standing ledger, held by that character's account, reversible
+      like any other. Make's awards are the Prime Minister's. Fund is never
+      awarded — it is earned by support, under its terms. Name a character
+      who is in the world.
+    examples:
+      - cmd: standing award make wren 5 built the harbor survey
+        note: Five units of Make standing to Wren, for the survey
+    args:
+      - name: chamber
+        type: string
+        required: true
+      - name: who
+        type: string
+        required: true
+      - name: units
+        type: string
+        required: true
+      - name: reason
+        type: string
+        required: true
+        greedy: true
+  lines:
+    controller: /platform/idea/cmd/social/people/standing/StandingLinesController
+    description: "One holder's ledger lines with their ids (a chamber's office)"
+    help: |
+      List one holder's standing lines in the chambers whose office you
+      hold, newest first, with each line's id and the total — so a reversal
+      can name its line. Name a character who is in the world, or a
+      platform handle (`twitch:name`, `youtube:name`, `kick:name`), which
+      finds a giver who never linked an account by the name they gave
+      under. `standing lines twitch:prime` lists the Prime subs, which
+      Twitch holds and nobody can claim.
+    examples:
+      - cmd: standing lines twitch:blueheron_tv
+        note: Every Fund line given under that Twitch name
+    args:
+      - name: who
+        type: string
+        required: true
+        greedy: true
+  reverse:
+    controller: /platform/idea/cmd/social/people/standing/StandingReverseController
+    description: "File a reversing line (the office keeping its chamber)"
+    help: |
+      File a reversing line: the line's id (from `standing lines`), a
+      reference — for Fund, the platform's own refund or chargeback id — and
+      the reason. The reversal is a new line — both stay on the ledger — and
+      a Fund gift's founder's match is reversed with it. A line reverses
+      once. Only the office keeping the line's chamber reverses it.
+    examples:
+      - cmd: standing reverse 1031 TW-REF-88231 refunded by Twitch
+        note: Reverse line #1031, citing Twitch's reference
+    args:
+      - name: line
+        type: string
+        required: true
+      - name: reference
+        type: string
+        required: true
+      - name: reason
+        type: string
+        required: true
+        greedy: true

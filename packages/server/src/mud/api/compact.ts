@@ -200,6 +200,19 @@ export class CompactApi {
   }
 
   /**
+   * ⭐ Who RECEIVES the founder's matched-plus-one (founding charter term 3):
+   * the founder account's id, or null. A read of who receives, never a
+   * permission — the capital ledger answers its `charter:match` lines to
+   * this account (capital-faucet D11). Gated to the capital logic.
+   */
+  @CallSecurity(
+    SecurityPolicies.FromModule("/platform/idea/api/StandingLogic#StandingLogic")
+  )
+  public static async charterBeneficiary(): Promise<{ userId: string } | null> {
+    return logic().charterBeneficiary();
+  }
+
+  /**
    * Every office `subject` is seated in (not the vacant seats whose duties
    * fall to it). Public read.
    */

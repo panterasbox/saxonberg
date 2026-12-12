@@ -58,11 +58,16 @@ export interface TestCast {
  *
  * SAFETY — these are auth and authority bypasses, defended in depth:
  *   1. `TestAuthRoutes` (the only caller) is mounted ONLY when
- *      `AUTH_MODE === 'test'` (see `Server`), never in production.
+ *      `AUTH_MODE === 'test'` (see `Server`).
  *   2. Every entry point here independently refuses unless
  *      `AUTH_MODE === 'test'`.
  *   3. `Server` throws on boot if `AUTH_MODE === 'test'` while
- *      `NODE_ENV === 'production'`.
+ *      `NODE_ENV === 'production'` — except for the bench hour
+ *      (data-capacity D9): a 32+-character `TEST_AUTH_TOKEN` and a
+ *      `BENCH_LOGIN_UNTIL` within three hours mount `/auth/test-login`
+ *      ALONE (token required, ordinary players only, closing by itself).
+ *      So in production only `authenticate` is reachable, and only for an
+ *      ordinary player; every other hook's route does not exist there.
  *
  * Authority is a GRANT, NOT A BYPASS — deliberately. Nothing in
  * `AccessApi` learns about test mode: the test character is simply a
@@ -76,7 +81,7 @@ export interface TestCast {
  */
 
 import type { PassportGoogleProfile } from '@saxonberg/types';
-import type { Application } from './Application';
+import { Application } from './Application';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { User } from '../mud/lib/identity/User';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
@@ -86,6 +91,8 @@ import { KickProfile } from '../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { PlayerApi } from '../mud/api/player';
 import { AppApi } from '../mud/api/app';
+import { RecordApi, type WipeReport } from '../mud/api/record';
+import { StandingApi } from '../mud/api/standing';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
 import Avatar from '../mud/lib/character/Avatar';
 import PrimaryAvatar from '../mud/platform/agent/PrimaryAvatar';
@@ -112,7 +119,6 @@ import { ContainmentApi } from '../mud/api/containment';
 import { ContractApi } from '../mud/api/contract';
 import type { IssueNoteResult } from '../mud/api/contract';
 import { VoteApi } from '../mud/api/vote';
-import { InfluenceApi } from '../mud/api/influence';
 import type { Stock } from '../mud/lib/standing/InfluenceStanding';
 import type { VoteSecrecy } from '../mud/lib/vote/Vote';
 import { TRAUMA_BEHAVIOR } from '../mud/platform/idea/Condition';
@@ -353,6 +359,8 @@ export class TestHooks {
       }
     }
     await user.save();
+    // As a real link does (capital-faucet D4): the ledger re-answers the account.
+    await StandingApi.accountChanged(userId);
   }
 
   /**
@@ -573,9 +581,11 @@ export class TestHooks {
    *
    *   1. `AUTH_MODE === 'test'` — this process is a test fixture
    *      (`#assertTestMode`, below), and `Server` refuses to boot if
-   *      that is ever true while `NODE_ENV === 'production'`.
-   *   2. the ROUTE is mounted only in the same branch, so in an
-   *      ordinary server the endpoint does not exist.
+   *      that is ever true while `NODE_ENV === 'production'`, except
+   *      for the bench hour (D9), which mounts the sign-in alone.
+   *   2. the ROUTE is mounted only outside production, so in an
+   *      ordinary server — and in the bench hour — the endpoint does
+   *      not exist.
    *   3. `TestHarnessApi.advanceClock` (and `WorldClockApi.advance` under
    *      it) carries `@TestOnly`, so outside a test environment the
    *      method refuses with its own message whatever calls it.
@@ -773,21 +783,27 @@ export class TestHooks {
         if (notice === 'cheer') {
           return staged.notify('channel.chat.message', {
             ...who,
-            message_id: str(spec.messageId),
+            message_id: str(spec.messageId) || `e2e-cheer-${Math.random().toString(36).slice(2, 10)}`,
             message: { text: str(spec.text) || `Cheer${num(spec.bits) ?? 1}` },
             cheer: { bits: num(spec.bits) ?? 1 },
           });
         }
+        // ⭐ The tier and Prime (capital-faucet W2): `tier` ('1000' · '2000' ·
+        // '3000', default tier 1) and `prime` stage what the capital ledger
+        // values; `messageId` names the event (a redelivery sends it again).
+        const tier = str(spec.tier) || '1000';
+        const prime = spec.prime === true;
         const bodies: Record<string, Record<string, unknown>> = {
-          sub: { sub_tier: '1000', is_prime: false, duration_months: 1 },
-          resub: { cumulative_months: num(spec.months) ?? 2, duration_months: 1, sub_tier: '1000', is_prime: false, is_gift: false },
-          sub_gift: { duration_months: 1, sub_tier: '1000', recipient_user_id: `e2e:giftee-${Math.random().toString(36).slice(2, 8)}`, community_gift_id: str(spec.communityGiftId) || null },
-          community_sub_gift: { id: str(spec.communityGiftId) || 'e2e-cg', total: num(spec.total) ?? 1, sub_tier: '1000' },
+          sub: { sub_tier: tier, is_prime: prime, duration_months: 1 },
+          resub: { cumulative_months: num(spec.months) ?? 2, duration_months: 1, sub_tier: tier, is_prime: prime, is_gift: false },
+          sub_gift: { duration_months: 1, sub_tier: tier, recipient_user_id: `e2e:giftee-${Math.random().toString(36).slice(2, 8)}`, community_gift_id: str(spec.communityGiftId) || null },
+          community_sub_gift: { id: str(spec.communityGiftId) || 'e2e-cg', total: num(spec.total) ?? 1, sub_tier: tier },
           raid: { user_id: str(chatter.id), user_login: str(chatter.login), user_name: str(chatter.name) || str(chatter.login), viewer_count: num(spec.viewers) ?? 0 },
         };
         const body = bodies[notice];
         if (!body) throw new Error(`TestHooks.stageTwitch: no support notice '${notice}'`);
-        return staged.notify('channel.chat.notification', { ...who, notice_type: notice, [notice]: body });
+        const messageId = str(spec.messageId) || `e2e-notice-${Math.random().toString(36).slice(2, 10)}`;
+        return staged.notify('channel.chat.notification', { ...who, message_id: messageId, notice_type: notice, [notice]: body });
       }
       case 'followers': {
         // ⭐ New follows of `channel` (broadcast W5), and — with `grant` — the
@@ -821,6 +837,48 @@ export class TestHooks {
   public static async purgeLitter(): Promise<PurgeReport> {
     TestHooks.#assertTestMode('purgeLitter');
     return ExecutionContextApi.runRoot(TestHooks, 'purgeLitter', () => TestHarnessApi.purgeTestLitter(), { acting: { system: 'test-harness' } });
+  }
+
+  /**
+   * TEST-ONLY: the Capital House count's staged twin (capital-faucet W5,
+   * D18): each named test account's Compact character's capital standing,
+   * read as the world exactly as the house's roll reads it
+   * (`StandingApi.rollOf` → `standingOf(subject, 'capital')` — the one
+   * seam), and their total. The conviction store this first held a scratch
+   * position in is gone (floor W1); the count weighs the roll's figure.
+   */
+  public static async capitalCount(handles: string[]): Promise<{ total: number; each: Record<string, number> }> {
+    TestHooks.#assertTestMode('capitalCount');
+    const app = Application.get();
+    return ExecutionContextApi.runRoot(
+      TestHooks,
+      'capitalCount',
+      async () => {
+        const each: Record<string, number> = {};
+        for (const handle of handles) {
+          const userId = await app.findOrCreateUserFromProvider('google', TestHooks.syntheticProfile(handle));
+          const playerId = (await User.findById(userId))?.compactCharacterId();
+          if (!playerId) throw new Error(`capitalCount: ${handle} has no Compact character`);
+          const subject = `/platform/agent/Avatar/${playerId}`;
+          each[handle] = AccessApi.asWorld('roll', () => StandingApi.standingOf(subject, 'capital').scalar);
+        }
+        const total = Object.values(each).reduce((a, b) => a + b, 0);
+        return { total, each };
+      },
+      { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * TEST-ONLY: run the nightly reset NOW, enforced (capital-faucet W5) —
+   * the staged twin of the night: every collection its policy marks is
+   * wiped and the world re-provisioned, exactly as `ResetWarden` runs it.
+   */
+  public static async forceReset(): Promise<WipeReport> {
+    TestHooks.#assertTestMode('forceReset');
+    return ExecutionContextApi.runRoot(TestHooks, 'forceReset', () => RecordApi.wipe({ dryRun: false }), {
+      acting: { system: 'reset' },
+    });
   }
 
   /** TEST-ONLY: stage an outage — the next `calls` record reads/writes fail (failure-model D8). */
@@ -1023,7 +1081,7 @@ export class TestHooks {
 
   /**
    * ⭐ TEST-ONLY: stage a character's standing in one stock (floor D31) —
-   * `InfluenceApi.stageStandingForTest`, which `eval` (rightly) never binds.
+   * `StandingApi.stageStandingForTest`, which `eval` (rightly) never binds.
    * `handle` names a resident character; its identity path is the subject
    * every standing read asks about. `null` clears what was staged. Memory
    * only: a restart drops it, and a drive restages.
@@ -1041,7 +1099,7 @@ export class TestHooks {
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       const subject = avatar.getIdentityPath() ?? '';
       if (subject === '') throw new Error(`'${handle}' has no identity to stage standing on`);
-      InfluenceApi.stageStandingForTest(subject, stock, scalar);
+      StandingApi.stageStandingForTest(subject, stock, scalar);
       return { subject, stock, scalar };
     }, { acting: { system: 'test-harness' } });
   }

@@ -1,0 +1,25 @@
+# The testbed transit house (first-hour W5): operates the plaza's and the
+# hall's terminals (the fare and the arrival surcharge settle to it) and the
+# shop's ticket window, whose seat `fulfills` — the one who sells tickets
+# there. Nobody is rostered: a drive hires a character on the spot.
+# ⚠ TEST-ONLY.
+class: /platform/idea/Business
+data:
+  name: "the testbed transit"
+  appointingAuthority:
+    kind: committee
+    parcel: /world/testbed
+  call: rota
+  positions:
+    - key: ticket-clerk
+      hiring: on-the-spot
+      noun: clerk
+      label: selling tickets at the testbed shop
+      wageRate: 4
+      headcount: 2
+      fulfills: [personal-services]
+  banksAt: testbed-bank
+  operatingLocations:
+    - /world/testbed/thing/tpa-terminal/plaza-terminal
+    - /world/testbed/thing/tpa-terminal/hall-terminal
+    - /world/testbed/thing/ticket-window/window

@@ -169,7 +169,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
         private: true,
         description:
           "Who may see your granular presence status (engaged / idle) on " +
-          "`who` / `profile`. `anyone` offers it to strangers; `contacts+` " +
+          "`who` / `score`. `anyone` offers it to strangers; `contacts+` " +
           "shows only bare online to strangers and the detail to your " +
           "contacts. Bare online is always public — privacy is a disclosure " +
           "floor, never a way to vanish.",

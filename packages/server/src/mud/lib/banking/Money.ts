@@ -117,4 +117,9 @@ export class Money {
   public render(): string {
     return Currency.renderMinor(this.minor, this.currency);
   }
+
+  /** By the currency's sign — `"⊙12"` (first-hour): where a line has no room for the word. */
+  public renderSign(): string {
+    return Currency.renderSign(this.minor, this.currency);
+  }
 }

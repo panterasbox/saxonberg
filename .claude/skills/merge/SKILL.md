@@ -57,7 +57,7 @@ decides whether the next step happens at all.
 | 5 | **lint family** | there is no record. Find the last `lint:family` run in this session and the last source commit | the run came after the last source commit. If you cannot show that, it is **unverified**, which is not a pass |
 | 6 | **drive** | `.suite/drive-green` (written by `/finalize` § 2: `<fingerprint> <sha> <time> drive <steps driven>/<steps in script> walk <n>/<m> [waived <steps>: "<owner's words>"]`) | its fingerprint equals `tools/source-fingerprint` **and** the drive count is the requirements doc's **steps** (check `m` against the blocking drive's step count in the doc, or in git history if the doc is retired; a count of tests is not this) **and** either `n = m` or every missing step is listed with the owner's waiver quoted. A missing step with no quoted waiver **fails**, however good the reason given for it. If the fingerprint differs, apply **§ 1b** — never fail it on timestamps alone |
 | 7 | **walk** | the same line's `walk` count | as 6 — the walk is recorded with the drive and judged with it |
-| 8 | **soak drive** | the MR description | names the soak drive file for the soak lane |
+| 8 | **soak drive** | the MR description, then `ls` the file on the branch | names the soak drive file for the soak lane **and that file exists on the branch** (`*.soak*.wire.test.ts`) — a name alone is not a drive (capital faucet !822 named `capital-month`, never wrote it, and passed this check) |
 | 9 | **MR** | `mcp__gitlab__get_merge_request` | open, not draft, no conflicts, `detailed_merge_status` mergeable; note the pipeline state |
 
 ## 1b. When the drive record's fingerprint is behind
@@ -70,13 +70,15 @@ the gap instead, and show your working in the table:
 
 1. `git log --format='%h %s' <record sha>..HEAD -- . ':(exclude)docs' ':(exclude)*.md'`
    — every source commit since the recorded run.
-2. **A commit of this branch's own** (not a merge of master) **stales the
-   record.** The build changed what it drove: ✗, re-drive.
-3. **A merge of master** stales it only if what it brought touches what
-   the drive or walk exercises: `git diff --stat <merge>^1 <merge>` —
-   name the files, and say for each whether the drive's flows go through
-   it (its verbs, the subsystems its steps read, the harness). Untouched
-   → ✔, quote the reasoning in one line. Touched → ✗, re-drive.
+2. **Every source commit since the record is judged the same way** — a
+   commit of this branch's own or a merge of master alike (owner,
+   2026-12-11: *"can't you look at what merged and actually make a
+   judgement about what to rerun?"*). `git show --stat <commit>` (or
+   `git diff --stat <merge>^1 <merge>`) — name the files, and say for each
+   whether the drive's or the walk's flows go through it (its verbs, the
+   subsystems its steps read). Untouched → ✔, with the reasoning written
+   on the record line (`judged: …`). Touched → ✗, re-drive. A harness-only
+   change re-boots, it does not re-drive.
 4. Unsure is **?**, which counts as ✗ — say what you would check.
 
 The suite (check 4) is NOT judged this way: it is recorded mechanically,

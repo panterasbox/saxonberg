@@ -15,7 +15,7 @@ import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { StreamApi } from '../../../api/stream';
 import { CommandLineApi } from '../../../api/command-line';
 import { CompactApi } from '../../../api/compact';
-import { InfluenceApi, type RollMember } from '../../../api/influence';
+import { StandingApi, type RollMember } from '../../../api/standing';
 import { WorldClockApi } from '../../../api/worldclock';
 import type { StreamPoll } from '@saxonberg/types';
 import { Collections } from '../../../lib/persistence/Collections';
@@ -445,7 +445,7 @@ export class VoteLogic extends ApiLogic {
       throw new Error(`VoteApi.houseCount: vote ${n} is not a standing-counted public vote`);
     }
     const positions = await this.heldPositions(vote.n);
-    const roll: RollMember[] = await InfluenceApi.rollOf(stock);
+    const roll: RollMember[] = await StandingApi.rollOf(stock);
     return new HouseCount(positions, roll, { ...rule, atS: atS ?? this.nowS() });
   }
 
@@ -692,7 +692,7 @@ export class VoteLogic extends ApiLogic {
   private async rankedCountOf(vote: Vote): Promise<RankedCount> {
     if (vote.weighs === null) throw new Error(`VoteLogic: ranked vote ${vote.n} weighs no stock`);
     const weightOfSlip = new Map<string, number>();
-    for (const m of await InfluenceApi.rollOf(vote.weighs)) {
+    for (const m of await StandingApi.rollOf(vote.weighs)) {
       weightOfSlip.set(this.slipOf(vote.n, m.accountKey), m.scalar);
     }
     const ballots = (await Ballot.find<Ballot>({ vote: vote.n }))

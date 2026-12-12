@@ -56,7 +56,7 @@ data:
     board:
       keywords: [board, departures, split-flap, timetable]
       description: |
-        A great split-flap board hangs over the concourse, its tiles clattering through place-names and times. Read it the honest way — step up to a gate and `teleport` to see where its line runs.
+        A great split-flap board hangs over the concourse, its tiles clattering through place-names and times. Read it the honest way — step up to a gate and `tpa` to see where its line runs.
     walls:
       keywords: [walls, advertisements, ads, posters]
       description: |

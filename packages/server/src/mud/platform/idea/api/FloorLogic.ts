@@ -10,7 +10,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
 import { VoteApi, type HouseRuleShares, type VotePosition } from '../../../api/vote';
-import { InfluenceApi, type RollMember } from '../../../api/influence';
+import { StandingApi, type RollMember } from '../../../api/standing';
 import { SubjectApi } from '../../../api/subject';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -114,7 +114,7 @@ type House = { stock: Stock; word: HouseWord; seat: string };
 
 const HOUSES: ReadonlyArray<House> = [
   { stock: 'capital', word: 'Capital', seat: 'speaker-capital-house' },
-  { stock: 'producer', word: 'Labor', seat: 'speaker-labor-house' },
+  { stock: 'labor', word: 'Labor', seat: 'speaker-labor-house' },
   { stock: 'consumer', word: 'Consumer', seat: 'speaker-consumer-house' },
 ];
 
@@ -345,7 +345,7 @@ export class FloorLogic extends ApiLogic {
   /** See {@link FloorApi.capitalHouseFigures}: the roll's sum and size. */
   @CallSecurity(FloorApiCallers)
   public async capitalHouseFigures(): Promise<{ total: number; members: number }> {
-    const roll = await InfluenceApi.rollOf('capital');
+    const roll = await StandingApi.rollOf('capital');
     return { total: Math.round(roll.reduce((sum, m) => sum + m.scalar, 0)), members: roll.length };
   }
 
@@ -455,7 +455,7 @@ export class FloorLogic extends ApiLogic {
       const authorId = state.pending.author.split('/').pop() ?? '';
       if (member.playerIds.includes(authorId)) return this.no('floor-own-second', {});
       // … and some standing, of any kind (Questions 1: against alts).
-      const standing = HOUSES.some((h) => InfluenceApi.standingOf(member.subject, h.stock).scalar > 0);
+      const standing = HOUSES.some((h) => StandingApi.standingOf(member.subject, h.stock).scalar > 0);
       if (!standing) return this.no('floor-second-no-standing', {});
       const version = state.pending.version;
       const vote = await VoteApi.askOwned({
@@ -1235,7 +1235,7 @@ export class FloorLogic extends ApiLogic {
 
   /** D102: every house's roll, read afresh for a walk — the three at once. */
   private async readRolls(): Promise<void> {
-    const read = await Promise.all(HOUSES.map(async (h) => [h.stock, await InfluenceApi.rollOf(h.stock)] as const));
+    const read = await Promise.all(HOUSES.map(async (h) => [h.stock, await StandingApi.rollOf(h.stock)] as const));
     this.rolls = new Map(read);
     this.positions.clear();
     this.names.clear();
@@ -1245,7 +1245,7 @@ export class FloorLogic extends ApiLogic {
   private async rollFor(stock: Stock): Promise<readonly RollMember[]> {
     const kept = this.rolls.get(stock);
     if (kept !== undefined) return kept;
-    const roll = await InfluenceApi.rollOf(stock);
+    const roll = await StandingApi.rollOf(stock);
     this.rolls.set(stock, roll);
     return roll;
   }

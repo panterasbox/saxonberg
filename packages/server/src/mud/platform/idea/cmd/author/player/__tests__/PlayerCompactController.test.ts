@@ -22,6 +22,7 @@ import Login from '../../../../Login';
 import Interactive from '../../../../Interactive';
 import Avatar from '../../../../../agent/PrimaryAvatar';
 import { CompactApi } from '../../../../../../api/compact';
+import { StandingApi } from '../../../../../../api/standing';
 import { PlayerApi } from '../../../../../../api/player';
 import { MessageApi } from '../../../../../../api/message';
 import { StuffApi } from '../../../../../../api/stuff';
@@ -222,9 +223,12 @@ describe('player compact (the Compact character, in the game)', () => {
   it('makes the character giving it the Compact character, saved, and the payload carries the id', async () => {
     const user = await account(['p1', 'p2']);
     const second = body('p2', user);
+    const changed = vi.spyOn(StandingApi, 'accountChanged').mockResolvedValue();
     const ctx = await playerCompact(second);
     expect(refusedWith(ctx)).toBeUndefined();
     expect(user.compactCharacterId()).toBe('p2');
+    // The account's capital follows its Compact character (capital-faucet D4).
+    expect(changed).toHaveBeenCalledWith(String(user._id));
     expect((await CompactApi.compactCharacterOf(second))?.playerId).toBe('p2');
     expect(payloadsSent()).toContainEqual({ compactPlayerId: 'p2' });
     expect(textSent()).toMatch(/Tamsin Reed is your Compact character now/);

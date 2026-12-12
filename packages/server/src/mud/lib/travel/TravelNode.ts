@@ -32,11 +32,13 @@
  * ⭐ A **protocol mixin** since controllers-are-io D8a
  * ({@link TravelNodeMixin}, `_mixinKind = 'protocol'`): a node COMPOSES it
  * and the verb asks `MixinApi.isTravelNode` — it used to probe `ride` and
- * `renderDepartures` by `typeof`. The kernel still names no pack's class.
+ * `renderDepartures` by `typeof`. The kernel still names no pack's class,
+ * and since first-hour it reads no board at all: the board is the
+ * network's own verb (`tpa` for the TPA), and the kernel asks a node only
+ * how that board is read (`boardHint`).
  */
 
 import type { Stuff } from '../stuff/Stuff';
-import type { Sensor } from '../message/Sensor';
 import type { MixinConstructor } from '../mixin';
 
 /** What the traveller asked for. */
@@ -70,7 +72,7 @@ export interface TravelRideOutcome {
  * ⭐ A stop this network ADVERTISES — the machine-readable half of a
  * departures board.
  *
- * `renderDepartures` is prose for a player; this is the same facts for
+ * A network's board is prose for a player; this is the same facts for
  * anything that needs to reason about them. The first consumer is a
  * player's map: reading a public timetable is knowledge of places you
  * have not been, and it lands on the map marked `publication` and
@@ -86,17 +88,18 @@ export interface PublishedStop {
 }
 
 /**
- * A stop on some travel network. The two things a front door needs: the
- * timetable, and the ride.
+ * A stop on some travel network. What the kernel's `teleport` needs: the
+ * ride, and how the network's own board is read.
  */
 export interface TravelNode {
-  /**
-   * The departures board as this VIEWER sees it — a timetable is
-   * public, so a front door may render it before any clearance read.
-   */
-  renderDepartures(viewer: Stuff & Sensor): Promise<string>;
   /** Take `traveller` to the stop they named. */
   ride(traveller: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
+  /**
+   * ⭐ How this network's board is read, in the words bare `teleport` adds
+   * to *Teleport where?* (first-hour W3) — or null. The one thing the
+   * kernel's verb says for a node; it names no network itself.
+   */
+  boardHint(): string | null;
   /**
    * ⭐ What this network advertises, as data. **Optional**, and a node
    * without it advertises nothing — which is an honest answer rather
@@ -122,9 +125,9 @@ export function TravelNodeMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
     static _mixinName: string = 'TravelNodeMixin';
     static _mixinKind = 'protocol' as const;
 
-    /** @hook The departures board; the default: no board. */
-    public async renderDepartures(_viewer: Stuff & Sensor): Promise<string> {
-      return 'There is no departures board here.';
+    /** @hook How the board is read, for bare `teleport`; the default says nothing. */
+    public boardHint(): string | null {
+      return null;
     }
 
     /** @hook Take a traveller to a stop; the default goes nowhere. */

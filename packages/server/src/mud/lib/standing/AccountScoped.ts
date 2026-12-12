@@ -3,14 +3,14 @@
  *
  * ⭐ **Why this exists at all.** `STOCK_LEVEL` says *Make* and *Fund*
  * measure the **person**, not the character. To band an account's figure
- * `InfluenceApi` needs two facts — which account a host belongs to, and
+ * `StandingApi` needs two facts — which account a host belongs to, and
  * which subjects that account owns — and both live on `Avatar`.
  *
- * ⚠ **It cannot ask `Avatar` directly.** `Avatar` imports `InfluenceApi`
+ * ⚠ **It cannot ask `Avatar` directly.** `Avatar` imports `StandingApi`
  * (its `subscribableFields` read standing), so an import from
- * `api/influence` back to `Avatar` — or to `api/player`, which reaches
+ * `api/standing` back to `Avatar` — or to `api/player`, which reaches
  * `Avatar` through `PlayerLogic` — closes a module cycle. This interface
- * is declared in `lib/standing/`, which `api/influence` already depends
+ * is declared in `lib/standing/`, which `api/standing` already depends
  * on and which depends on nothing, so the arrow only ever points one
  * way.
  *
@@ -56,7 +56,7 @@ export interface AccountSubjects {
  * A host that can name the account it belongs to.
  *
  * ⚠ The narrowing predicate for this lives as a private static on
- * `InfluenceApi`, not here — `lib/**` admits no free-floating exported
+ * `StandingApi`, not here — `lib/**` admits no free-floating exported
  * functions (export discipline), and the guard has exactly one caller.
  */
 export interface AccountScoped {

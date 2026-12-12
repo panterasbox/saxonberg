@@ -6,7 +6,7 @@
  * (`ConsumerLogic.recompute`) rebuilds every row from the raw
  * `participation_events` log, so dropping this collection and replaying
  * the log reproduces identical standings. Reads
- * (`ConsumerApi.participationOf`) hit the in-memory `_cache` warmed at boot
+ * (`StandingApi.participationOf`) hit the in-memory `_cache` warmed at boot
  * (mirroring `RenownStanding` / `AppSettings.warm`), so the read surface
  * never awaits.
  *
@@ -74,7 +74,7 @@ export default class ParticipationStanding extends Document {
   /**
    * Load all standings into the read index. Called at boot + post-recompute.
    *
-   * @internal the callable door is `ConsumerApi.participationOf`; the warm is
+   * @internal the callable door is `StandingApi.participationOf`; the warm is
    * `ParticipationStandings.onCreate`'s. Not author surface.
    */
   static async warm(): Promise<void> {
@@ -87,7 +87,7 @@ export default class ParticipationStanding extends Document {
   /**
    * The warmed read index (empty until first warm → neutral 0 reads).
    *
-   * @internal the callable door is `ConsumerApi.participationOf`.
+   * @internal the callable door is `StandingApi.participationOf`.
    */
   static cached(): ReadonlyMap<string, StandingPoint> {
     return ParticipationStanding.#index.entries();
@@ -124,7 +124,7 @@ export default class ParticipationStanding extends Document {
    * Put this row into the read index — what a scoring pass does with each
    * row it wrote, instead of re-reading the whole collection.
    *
-   * @internal the scoring pass's; the callable door is `ConsumerApi.participationOf`.
+   * @internal the scoring pass's; the callable door is `StandingApi.participationOf`.
    */
   public remember(): void {
     ParticipationStanding.#index.put(ParticipationStanding.key(this.subject, this.scope), this.point());

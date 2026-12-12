@@ -77,4 +77,4 @@ data:
     line:
       keywords: [line, terminal, tpa, kerb]
       description: |
-        The Teleport Authority terminal — the Line — hums at the kerb where the graded road ends. It runs one way from here: back to Terminus, and the counted world. `teleport` reads the board; there's no fare on the ride home.
+        The Teleport Authority terminal — the Line — hums at the kerb where the graded road ends. It runs one way from here: back to Terminus, and the counted world. `tpa` reads the board; there's no fare on the ride home.

@@ -636,15 +636,16 @@ Examples: `StuffApi`, `ConnectionApi`, `MixinApi`, `MessageApi`,
 `lint:pm`-locked — see [persistence.md](./subsystems/persistence.md)),
 `RenownApi`, `ForumsApi`, `SubjectApi` (the latter two each forwarding
 to a `ForumsLogic` / `SubjectLogic` logic singleton; see
-[forums.md](./subsystems/forums.md)), `ConsumerApi` (forwarding to
-`ConsumerLogic`; the consumer influence stock — see
-[participation.md](./subsystems/participation.md)), `ProducerApi` (→
-`ProducerLogic`; the labor/make stock), `ProvenanceApi` (→
+[forums.md](./subsystems/forums.md)), `StandingApi` (standing for every
+chamber — the reads, the earning sources `ConsumerLogic` (Play — see
+[participation.md](./subsystems/participation.md)) and `LaborLogic` (Make),
+and the standing ledger's `StandingLogic` — see
+[standing-ledger.md](./subsystems/standing-ledger.md)), `ProvenanceApi` (→
 `ProvenanceLogic`; the authorship ledger) — see
 [influence.md](./subsystems/influence.md) and
-[provenance.md](./subsystems/provenance.md). `InfluenceApi` is a thin
-cross-stock *dispatcher* with no logic singleton (it delegates to the
-per-stock Apis). `SocialApi` (→ `SocialLogic`; the attention-management
+[provenance.md](./subsystems/provenance.md). (`InfluenceApi`,
+`ConsumerApi`, `ProducerApi` and `CapitalApi` were folded into `StandingApi`
+by the capital faucet, 2026-12.) `SocialApi` (→ `SocialLogic`; the attention-management
 layer — the shared `ruleFor` resolution, the display-lensing occupant
 formatter, the login presence relay — see
 [social-graph.md](./subsystems/social-graph.md)). `StudioApi` (→

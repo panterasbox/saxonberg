@@ -14,7 +14,7 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { FloorLogic } from '../FloorLogic';
-import { InfluenceApi } from '../../../../api/influence';
+import { StandingApi } from '../../../../api/standing';
 import { SubscriptionApi } from '../../../../api/subscription';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 
@@ -43,7 +43,7 @@ function logic(): Rig {
   vi.spyOn(proto as never, 'nowS' as never).mockImplementation((() => clock.now) as never);
   vi.spyOn(proto as never, 'arm' as never).mockImplementation((() => {}) as never);
   const rolls = vi.fn(async () => []);
-  vi.spyOn(InfluenceApi, 'rollOf').mockImplementation(rolls as never);
+  vi.spyOn(StandingApi, 'rollOf').mockImplementation(rolls as never);
   vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => {});
   const walk = makeStuff(() => new FloorLogic()) as unknown as Walk;
   return { walk, bills, rolls, clock };
@@ -80,7 +80,7 @@ describe('FloorLogic — a settled floor is not walked again (W8, D101–D102)',
     const { walk, rolls } = logic();
     await walk.reconcile();
     expect(rolls).toHaveBeenCalledTimes(3);
-    expect(rolls.mock.calls.map((c) => c[0]).sort()).toEqual(['capital', 'consumer', 'producer']);
+    expect(rolls.mock.calls.map((c) => c[0]).sort()).toEqual(['capital', 'consumer', 'labor']);
   });
 
   it('a second read with nothing due walks nothing and reads no roll', async () => {

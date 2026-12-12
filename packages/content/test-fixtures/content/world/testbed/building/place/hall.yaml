@@ -16,6 +16,7 @@ data:
       destination: /world/testbed/place/plaza
       door: /world/testbed/thing/door/hall-doors
   props:
+    - /world/testbed/thing/tpa-terminal/hall-terminal
     - { template: /world/testbed/thing/hall-shelf, as: shelf }
     - { template: /platform/thing/book, count: 3, on: shelf }
     - /world/testbed/thing/tablet

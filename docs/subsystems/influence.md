@@ -10,9 +10,12 @@ quantity faucet + the `engagement × renown` projection) and
 [renown.md](./renown.md) (the quality measure). The labor faucet's
 authorship input lives in [provenance.md](./provenance.md).
 
-The make stock is called **labor** in prose (2026-10-31); code identifiers
-(`'producer'`, `ProducerApi`, `ProducerLogic`, `producer_events`) keep the
-old name until a code sweep renames them.
+The make stock is called **labor** in prose (2026-10-31) and in code since the
+capital faucet's review (2026-12-11): the stock `'labor'`, `LaborLogic`,
+`LaborEvent`/`LaborStanding`, `labor_events`, the `labor.*` settings. ⭐ One
+standing (the same review): `InfluenceApi` is **`StandingApi`**, and
+`ConsumerApi`, `ProducerApi` and `CapitalApi` are folded into it — see
+[standing-ledger.md](./standing-ledger.md).
 
 ⭐ **At go-live only two things confer standing** (the floor build, G16,
 D28): the **consumer grant** (one per account, at its first character's
@@ -30,8 +33,8 @@ settings).
 
 The standing value objects share one directory, `lib/standing/`:
 `Band`, `InfluenceStanding`, `ParticipationEvent`/`ParticipationStanding`
-(consumer), `RenownEvent`/`RenownStanding` (renown), `ProducerEvent`/
-`ProducerStanding` (labor),
+(consumer), `RenownEvent`/`RenownStanding` (renown), `LaborEvent`/
+`LaborStanding` (labor),
 plus `AuthoringEvent` and `CreditRouting` (provenance). They are **one
 system** — how contribution and conduct become standing. Named `standing`
 (not `influence`) because the value objects already *are* `*Standing`, and
@@ -54,15 +57,15 @@ chamber-weighting; only the `stock` tag and the faucet that produced
 `scalar` differ:
 
 - **`InfluenceStanding`** `{subject, stock, scalar, band}` — `stock` is
-  `'consumer' | 'capital' | 'producer'`. `scalar` is the host-internal
+  `'consumer' | 'capital' | 'labor'`. `scalar` is the host-internal
   magnitude (reserved for the ballot); `band` is the player-facing tier.
 - **`Band`** — a stock-agnostic qualitative tier (register D6: standing is
   shown as a band, never a grindable number). Cutoffs from AppSettings.
-- **`InfluenceApi`** (`api/influence.ts`) — the thin cross-stock dispatcher,
-  no faucet, no logic singleton. `standingOf(subject, stock)` delegates
-  `'consumer'` → `ConsumerApi`, `'producer'` → `ProducerApi`; `'capital'`
-  stays a reserved value returning a defined zero standing (the Twitch
-  intake build), never a throw. `bandOf` reads the delegated band.
+- **`StandingApi`** (`api/standing.ts`) — standing for every chamber.
+  `standingOf(subject, stock)` reads `'consumer'` from `ConsumerLogic`,
+  `'labor'` from `LaborLogic` plus the standing ledger's merit awards, and
+  `'capital'` from the standing ledger ([standing-ledger.md](./standing-ledger.md)).
+  `bandOf` reads the band.
 
 The symmetry lives at the standing/band layer; the **asymmetry stays at the
 source** — capital is `concave($)`, not `engagement × quality`, so no shared
@@ -88,8 +91,8 @@ nothing about *how* an account's figure derives from its characters'.
 
 ### ⭐ `standingForHost` — the seam, and the account roll-up
 
-`InfluenceApi.standingForHost(host, stock)` is the read every
-player-facing surface goes through: the `standing` verb, the `profile`
+`StandingApi.standingForHost(host, stock)` is the read every
+player-facing surface goes through: the `standing` verb, the `score`
 digest, and the `makeStanding` live field. That is the whole point —
 three surfaces reading one figure through one function **cannot
 disagree**.
@@ -100,12 +103,12 @@ one formula:
 | Function | Used by | What it does |
 |---|---|---|
 | `standingForAccount(subject, members, stock)` | `Login`'s roster — no host exists at character select, because the player is not embodied | Holds the arithmetic |
-| `standingForHost(host, stock)` | the `standing` verb, `profile`, `makeStanding` | Resolves the host's account, then delegates |
+| `standingForHost(host, stock)` | the `standing` verb, `score`, `makeStanding` | Resolves the host's account, then delegates |
 
 #### The formula: **sum**
 
 The members' labor scalars are summed and the sum is banded with the
-**configured** labor cutoffs (`ProducerLogic.standingForAccount`,
+**configured** labor cutoffs (`LaborLogic.standingForAccount`,
 which is where the thresholds already live).
 
 ⭐ **Sum, not best or mean, and the argument is the level claim itself.**
@@ -133,7 +136,7 @@ Two supporting facts:
 | answer | when | what the surfaces do |
 |---|---|---|
 | `{ at: 'here', standing }` | a character-level stock, or an account-level one on the account's **Compact character** (governance.md § The Compact character) | show the band |
-| `{ at: 'compact-character', subject }` | an account-level stock on any OTHER of the account's characters | say where it is shown: `standing` prints *Make and Fund are your account's — they are shown on <name>, your Compact character*; the owner's own `profile` adds the same pointer (`ProfileDigest.accountShownOn`); the `makeStanding` live field sends `{ elsewhere: true }` and the shelf says where |
+| `{ at: 'compact-character', subject }` | an account-level stock on any OTHER of the account's characters | say where it is shown: `standing` prints *Make and Fund are your account's — they are shown on <name>, your Compact character*; the owner's own `score` adds the same pointer (`ProfileDigest.accountShownOn`); the `makeStanding` live field sends `{ elsewhere: true }` and the shelf says where |
 | `{ at: 'unresolved' }` | the account could not be resolved | see below |
 
 ⭐ **The figure is shown on ONE character**, and labor done by any of the
@@ -157,7 +160,7 @@ is a reachable state — a guest, a seed, a body nobody has played.
 The convention is not invented here: `measuredRenownOf` already returns
 `undefined` for an unmaterialized scope, precisely so a reader can tell
 *never measured* from *measured at zero*. The three surfaces each handle
-it: the live field omits (and the client hatches), the `profile` digest
+it: the live field omits (and the client hatches), the `score` digest
 omits `make`, and the `standing` verb says so in the machine voice.
 
 ⚠ **This was a deliberate behaviour change.** A body with no account
@@ -178,12 +181,12 @@ was never the objection, which is why the retry could keep it:
 2. **Wrong cutoffs** — `Band.fromScalar(total)` with no argument
    silently uses `DEFAULT_BAND_THRESHOLDS` while every real labor
    band uses the configured ones. *Answered by placement:* the
-   arithmetic lives in `ProducerLogic` beside `bandThresholds()`.
+   arithmetic lives in `LaborLogic` beside `bandThresholds()`.
 3. **Silent downgrade** — it read `getUser()`, unset, and quietly fell
    back with nothing saying so. *Answered by the return type:*
    `undefined` is not a fallback, and every caller must handle it.
 
-⚠ `producer_events` is **not** re-keyed by any of this. Re-keying has a
+⚠ `labor_events` is **not** re-keyed by any of this. Re-keying has a
 wrong answer available — silently dropping the history of anyone with
 more than one character — so the aggregation happens on **read**, which
 derive-on-read makes possible.
@@ -191,11 +194,11 @@ derive-on-read makes possible.
 #### The account seam
 
 `standingForHost` cannot ask `Avatar` for its account directly: `Avatar`
-imports `InfluenceApi` (its `subscribableFields` read standing), so an
+imports `StandingApi` (its `subscribableFields` read standing), so an
 import back — or to `PlayerApi`, which reaches `Avatar` through
 `PlayerLogic` — closes a module cycle. The capability is therefore an
 interface, `AccountScoped` in `lib/standing/AccountScoped.ts`, which
-`api/influence` already depends on and which depends on nothing.
+`api/standing` already depends on and which depends on nothing.
 
 ⚠ Narrowing is a `typeof` guard on a private static rather than
 `MixinApi.isX`, because no mixin owns account ownership — it is a fact
@@ -208,19 +211,19 @@ true.
 
 An author was to earn labor standing from **engagement their released
 content draws** — others spending time with what they built. ⚠ **The
-faucet is off** (floor D28): `ProducerLogic.installEngagementTap` and its
-arming call are deleted, so no dispatch writes a row. `ProducerApi.append`
+faucet is off** (floor D28): `LaborLogic.installEngagementTap` and its
+arming call are deleted, so no dispatch writes a row. `StandingApi.append('labor', …)`
 stays (the test harness stages history through it), `CreditRouting` stays
 with no production caller (authorship's reader for labor credit, for when
 labor has a faucet), and the log, the aggregate and the formula below are
 unchanged — the shape a future faucet writes into.
 
 ```
-CommandDispatchedEvent ─► CreditRouting.resolve ─► producer_events ─► producer ─► InfluenceStanding
-   (shared, receive-gated)   (author + released gate)  (append log)    (rebuildable)  ('producer')
+CommandDispatchedEvent ─► CreditRouting.resolve ─► labor_events ─► producer ─► InfluenceStanding
+   (shared, receive-gated)   (author + released gate)  (append log)    (rebuildable)  ('labor')
 ```
 
-- **`ProducerEvent`** (`producer_events`) — the append-only log, one row per
+- **`LaborEvent`** (`labor_events`) — the append-only log, one row per
   attributed-engagement bucket. Fields: `author` (the credited author's
   durable `templatePath` — the **routing key**), `actor` (the engaging
   PERSON's identity path — ⚠ the lineage until db-performance W1, which
@@ -229,19 +232,19 @@ CommandDispatchedEvent ─► CreditRouting.resolve ─► producer_events ─�
   (`floor(realAt/bucketMs)`), `kind: 'engagement'`, `at`/`realAt`. Append is
   find-or-skip on **`{author, actor, bucket}`** — one player engaging one
   author's content credits that author **once per bucket** (anti-inflation).
-- **`ProducerStanding`** (`producer`) — the rebuildable per-author
+- **`LaborStanding`** (`producer`) — the rebuildable per-author
   aggregate (subject = author, `scope = '*'`): the recency-decayed,
   weight-scaled attributed-bucket count. Drop it, replay the log, get
   identical standings. Its pass re-scores only the authors whose rows
   changed and its decay is applied at read — participation's shape
   (participation.md § The pass scores who changed).
-- **`ProducerApi`** (`api/producer.ts`) → **`ProducerLogic`**
-  (`platform/idea/api/ProducerLogic.ts`, `/platform/idea/api/producer`): `boot` / `append` /
-  `recompute` / `producerOf(authorId)` / `standingOf(authorId)` /
-  `eventsFor`. Gated `FromModule('/api/producer#ProducerApi')`.
+- **`StandingApi`** (`api/standing.ts`) → **`LaborLogic`**
+  (`platform/idea/api/LaborLogic.ts`, `/platform/idea/api/labor`): `append('labor', …)` /
+  `recompute('labor')` / `laborOf(authorId)` / `standingOf(authorId, 'labor')` /
+  `eventsFor('labor', …)`. Gated `FromModule('/api/standing#StandingApi')`.
 - **Formula is engagement-only** — the decayed, weighted attributed-bucket
   scalar, **no `× regard`** (an author earns from *draw*, not from being
-  liked), so `ProducerLogic` reads no `RenownApi`. **Real-time** decay (the
+  liked), so `LaborLogic` reads no `RenownApi`. **Real-time** decay (the
   participation divergence — production standing measures *current* draw).
 - The credit routing — *who* gets credited and the released-content gate —
   is `CreditRouting`, in [provenance.md](./provenance.md). The faucet
@@ -272,15 +275,15 @@ bill version's vote**, counted by standing: see [votes.md](./votes.md)
 § The settings and § The count by standing (`HouseCount`), and § The
 conviction store, folded in. The floor build (W1) deleted `ConvictionApi`,
 `Position`, `ConvictionTally` and `positions`; what this doc still owns is
-the read the count weighs with: `InfluenceApi.standingOf`, and the roll
-`InfluenceApi.rollOf(stock)` — every account's Compact character with
+the read the count weighs with: `StandingApi.standingOf`, and the roll
+`StandingApi.rollOf(stock)` — every account's Compact character with
 standing in the stock, read as the world (gated to `VoteLogic` and
 `FloorLogic`; floor D13, D41). A scan of the `users` rows: the accounts are
 the roll's domain. The floor reads each stock's roll once per walk and
 keeps it until the next (floor W8, D102); a standing change does not wake
 the floor ([floor.md](./floor.md) § Reconcile on read).
 
-⭐ **Staged standing** (floor D31): `InfluenceApi.stageStandingForTest(subject,
+⭐ **Staged standing** (floor D31): `StandingApi.stageStandingForTest(subject,
 stock, scalar | null)` (`@TestOnly`) sets the figure `standingOf` answers
 first for that subject and stock — any stock, since capital has no faucet
 on this branch and labor none at go-live — held in a `#` static, **memory
@@ -317,7 +320,7 @@ written it told everyone they had not shown up). **Fund** is build-4's.
   game seconds (read by the floor's count).
 - `influence.bandThresholds` — **reused**, stock-agnostic band cutoffs.
 
-New `Collections`: `producer_events`, `producer` (`positions` retired by the
+New `Collections`: `labor_events`, `labor` (`positions` retired by the
 floor build). The
 entrenched invariants (engagement-only labor formula, full-weight/no-pool,
 non-fungible, derive-don't-track / rebuildable) are **code, never keys**.
@@ -376,14 +379,14 @@ rows are live as soon as the fold runs.
 ## Who may read it (privacy-holes, 2026-12)
 
 A person's standing answers by their **`privacy.standing`** (`private` by
-default): `ConsumerLogic.standingOf` and `ProducerLogic.standingOf` ask
-`AccessApi.requireShown(subject, 'standing')`, so `InfluenceApi.standingOf`
+default): `ConsumerLogic.standingOf` and `LaborLogic.standingOf` ask
+`AccessApi.requireShown(subject, 'standing')`, so `StandingApi.standingOf`
 / `bandOf` / `standingForHost` are covered by delegation. ⚠ Consumer
 standing reads `renownOf` inside, so a stranger asking for a public
 standing whose renown is private is refused `renown-kept-private`.
 `standingForAccount` is the account's characters' and the system's only.
-The raw logs (`ConsumerApi`/`ProducerApi`/`RenownApi.eventsFor`) are fixed
-to the subject or the system (`standing-not-yours`); a house's roll reads
-each member's weight as the world (`InfluenceApi.rollOf`, `AccessApi.asWorld`),
+The raw logs (`StandingApi.eventsFor('consumer'|'labor', …)`/`RenownApi.eventsFor`)
+are fixed to the subject or the system (`standing-not-yours`); a house's roll
+reads each member's weight as the world (`StandingApi.rollOf`, `AccessApi.asWorld`),
 gated to the counts that weigh with it. See [access.md § `isReader`](./access.md).
 `6a8386634f..HEAD`.

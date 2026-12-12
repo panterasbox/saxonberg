@@ -1,0 +1,5 @@
+# A chamber word `standing` does not know.
+facts:
+  chamber: text
+says: "There's no chamber called {{ chamber }} — fund, make or play."
+topic: shell.error

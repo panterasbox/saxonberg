@@ -664,7 +664,7 @@ export class CraftingApi {
    */
   public static async fulfillingHand(
     giver: Stuff,
-    offer: Stuff & PricedOffer,
+    offer: Pick<PricedOffer, 'house'>,
     discipline?: string,
   ): Promise<Stuff | null> {
     return logic().fulfillingHand(giver, offer, discipline);

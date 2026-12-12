@@ -444,7 +444,7 @@ does.
 ⚠ **The three standing figures above are still on `Avatar` and are the
 same smell.** They are left there deliberately for now: `makeStanding`'s
 home is entangled with the unbuilt account-aggregation question (see
-`InfluenceApi.standingForHost`), and moving the trio is worth doing as
+`StandingApi.standingForHost`), and moving the trio is worth doing as
 one deliberate pass rather than piecemeal.
 
 ⚠ **A trait position is deliberately NOT among them.** The engine
@@ -467,7 +467,7 @@ host ever needs them, that is when it becomes a mixin.
 **Self-only.** A `standingSubject()` gate returns the durable subject
 key only when the viewer *is* the subject; anyone else gets `undefined`
 and the fields are omitted. Reading someone else's standing already has
-a surface with a redaction model — the `profile` verb — and a second
+a surface with a redaction model — `score <who>` — and a second
 implementation here would drift from it.
 
 ### ⚠ `read` is sync, and that is load-bearing

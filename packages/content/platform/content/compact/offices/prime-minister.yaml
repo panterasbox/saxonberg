@@ -4,3 +4,5 @@ name: Prime Minister
 branch: executive
 origin: constituted
 createdBy: constitution/IV.3
+# Keeps the Make chamber's standing ledger (one standing, ruling 15).
+keeps: [make]

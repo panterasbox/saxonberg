@@ -1,0 +1,5 @@
+# `tpa` or `tpa register` with no terminal in reach (first-hour) — a ticket
+# window affords the noun too, and has no board.
+facts: {}
+says: "There's no terminal here."
+topic: act.deed

@@ -113,7 +113,7 @@ One house, one vote, one moment — every term the requirements':
   changed answer restarts `sinceS`; the same answer cast again keeps it.
 - `present` is the scalars of everyone holding support or oppose — no ramp,
   and there is no abstention; `total` is the house's **roll**,
-  `InfluenceApi.rollOf(stock)`: every account's Compact character with
+  `StandingApi.rollOf(stock)`: every account's Compact character with
   standing there, read as the world.
 - `quorumMet = total > 0 ∧ present ≥ quorumShare × total` (an empty house
   has no quorum — floor D62); `carries = quorumMet ∧
@@ -333,7 +333,7 @@ house by `HouseCount`. The Compact-character lock asks
   *"secrecy is the projection's"* is retired.
 - **The floor, W1 (2026-12)** — the settings became fields with second
   values (standing count, Compact electorate, ranked method, a closing game
-  second); `HouseCount`, `RankedCount`, `InfluenceApi.rollOf`; the
+  second); `HouseCount`, `RankedCount`, `StandingApi.rollOf`; the
   conviction store folded in and deleted; `votes`/`ballots` reset to
   `wipe-except`. W8: `houseCount` takes the floor's roll. See
   [floor.md](./floor.md).
