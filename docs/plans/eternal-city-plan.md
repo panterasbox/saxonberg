@@ -842,3 +842,35 @@ test-fixtures 298, trade-haulage 40, energy 186 ✓ (eternal-city, saxonberg-lou
 - **Live drive** (narrowed live world, three runs; the last is authoritative): **20/25**. Red: 10, 11, 12c and 12d
   (#295), and **12, the restart**. After the restart the account's roster came back empty (*no character on the
   roster*), with the newcomer at Market Street and the hand truck hitched. **Not diagnosed. Open.**
+
+### Fix round 2 (2026-12-12)
+
+- **Merge of origin/master (18 commits).** What it brought: docs and slates only, seven `docs/slates/**` files and no
+  non-doc file. None of the drives' flows go through them, so every earlier run still stands.
+- **Step 12, the restart. The character is not lost.** After the drive, the DB still had the account's
+  `playerIds: [uFZxJ8…]` and its `holder_snapshots` row, saved at shutdown at `/world/eternal-city/place/merchant`.
+  The character that failed was the staged street newcomer (`ec-street`), not the ticket runner. Its hitch had also
+  failed (*"That takes both hands"*), so there was no hitched truck. In a re-login against that state, with temporary
+  timing logs, `PlayerLogic.materializeAvatar` took **29.3 s**, then **57.2 s**. The time goes into
+  `PersistableApi.materialize(PrimaryAvatar)`. The cold restore stands up Market Street: the merchant's 96-clone boot
+  stock alone is 7.2 s, then the grocer, restaurant-supply and greengrocer counters, the consoles and the lounge
+  terminal. `Login.enter` fully materializes every body before it sends the roster frame, and the harness waits 30 s
+  for that frame. **Master has the same path:** the branch does not change it, and first-hour step 19 timed out the
+  same way. The fix is not small: build the roster without materializing the body. Filed **#303 (critical)**, not
+  fixed here. Step 12 stays red. The W6 run was green because the character was then restored at the corner.
+- **House money (#295). No money code or setting was changed.** Ledger amounts are in minor units, 100 per zorkmid.
+  - The opening advance **fires**. The bar: `advance` 5000 to `tmAKY3…`, contract `ENr8WS…`, at game t=371 s.
+  - At t=54240 Dave's beat escrowed **3000**: a 6 L gin supply bounty, `offXNV…`, still unclaimed. Step 7's tonic
+    took 182 + 18. That leaves the bar **1800 (18 zm)**.
+  - Every restock post wants a 30 zm reward escrowed (`ContractLogic` escrowHold → *you can't fund that reward*).
+  - 12c's keg is bought on the bar's house wallet at 30 zm (`merchant-counter` prices), which is more than 18 zm.
+  - Market Street Carriers (`G4Ts…`) got its advance of 5000 at t=165669 and still holds 5000. It never bought,
+    because no post existed.
+  - So the float is smaller than one restocking beat, by design (treasury.yaml). Steps 10, 11, 12c and 12d are left
+    red for the owner.
+- **Runs.**
+  - eternal-city live drive (reset:db, 20.2 min): 14/19 `it`s green. Red: 10, 11, 12c, 12d (#295), 12 (#303).
+  - fold-live drive (reset:db, 19.0 min): **6/6**.
+  - `lint:family` (`.build-phase` suite, 40.2 min): **131/131**.
+  - `test:near` and the pack suites were not re-run. No source changed this round: all instrumentation was reverted,
+    and the merge brought docs only.
