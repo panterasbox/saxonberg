@@ -28,13 +28,17 @@ data:
   # Who is called to an order: one barista is on shift at a time, so the
   # rota (lint:menu-staff rule 4 — with no rule the resolver declines).
   call: rota
+  # ⭐ Each slot names its station (#280): the roster tick fetches a hand who
+  # isn't loaded only when the on-shift slot names one.
   rosterSlots:
     - positionKey: barista
       assignee: /world/saxonberg/agent/barista
+      station: /world/saxonberg/place/buttonwood
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 18] }
     - positionKey: barista
       assignee: /world/saxonberg/agent/barista
+      station: /world/saxonberg/place/buttonwood
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [18, 24] }
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 6] }
