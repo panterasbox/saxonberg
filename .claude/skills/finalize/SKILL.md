@@ -177,7 +177,7 @@ at the sweep, and every span step must have its staged twin there. ⭐
 **the player's experience** — can a player do this with what a player
 has — assert through player verbs and player-held tools only; where it
 checks that nothing else broke, staged wizard setup is fine. The step's
-`player` / `staged` tag says which. Confirm the **soak drive** exists, its steps are tagged, and the
+`player` / `staged` tag says which. Confirm the **soak drive** exists — the FILE, `ls packages/wire/tests/<name>.soak*.wire.test.ts`, not its name in the MR (!822 named one that was never written) — its steps are tagged, and the
 MR description names it for the soak lane, which runs it after merge.
 If a span step is sitting in the blocking drive, move it to the soak
 drive — do not wait on it. See `docs/workflow.md § No merge waits on

@@ -1354,7 +1354,7 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       // per-(subject, bucket) dedup at the faucet collapses bursts. Fire-and-
       // forget; never blocks dispatch.
       //
-      // The event's RECEIVE side is locked to ConsumerLogic + ProducerLogic
+      // The event's RECEIVE side is locked to ConsumerLogic + LaborLogic
       // via `EventApi.restrictSubscribe` (it fires on private commands too —
       // inventory / settings / whisper / dm / char-gen — so an open-subscribe
       // broadcast would be a snooping side-channel). Emit stays open; only

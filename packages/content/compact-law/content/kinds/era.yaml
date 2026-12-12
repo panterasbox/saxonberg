@@ -1,0 +1,12 @@
+# An era of capital standing (capital-faucet D9): every minted line is
+# stamped with the era it was earned in, and its weight is how much that
+# era's standing counts now. `alpha` weighs 1 until ratification sets it —
+# the ratifying body's act, so the row is law's (installer-only), never the
+# Receiver-General's. Read by path (`/compact/eras/<key>`).
+title: Era
+traits:
+  shipped: { dir: eras }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  weight: { type: number, required: true }

@@ -77,7 +77,7 @@ export class PlatformStaging {
   public kickEvent(slug: string, eventType: string, payload: Record<string, unknown>): { delivered: boolean } {
     if (!this.#kickInstalled) throw new Error('PlatformStaging: Kick is not installed');
     const broadcaster = { user_id: PlatformStaging.kickChannelId(slug), channel_slug: slug.trim().toLowerCase() };
-    KickRelayReader.get().handleWebhook(eventType, { broadcaster, ...payload });
+    KickRelayReader.get().handleWebhook(eventType, { broadcaster, ...payload }, this.#next('e2e-kick-msg'));
     return { delivered: true };
   }
 

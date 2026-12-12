@@ -414,7 +414,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     refusedWith(await evalRead(w, `BankingApi.balanceOf(${acct})`), 'You may read only your own accounts.', 'A\'s balance');
     refusedWith(await evalRead(w, `(await ContractApi.instrumentsOf('${aId}')).length`), 'You may read only your own accounts.', 'A\'s instruments');
     refusedWith(await evalRead(w, `(await RenownApi.eventsFor('${aId}')).length`), 'You may read only your own standing.', 'A\'s renown events');
-    refusedWith(await evalRead(w, `(await ConsumerApi.eventsFor('${aId}')).length`), 'You may read only your own standing.', 'A\'s participation events');
+    refusedWith(await evalRead(w, `(await StandingApi.eventsFor('consumer', '${aId}')).length`), 'You may read only your own standing.', 'A\'s participation events');
     refusedWith(
       await evalRead(w, `(await StuffApi.findByIdentityPath('${aId}')[0].chronicleEntries()).length`),
       new RegExp(`${escape(aName)} keeps their history private\\.`, 'i'),
@@ -440,7 +440,7 @@ suite('privacy holes — the blocking drive, steps 1–14', () => {
     answered(await evalRead(w, `BankingApi.balanceOf(${own})`), 'W\'s balance');
     expect(answered(await evalRead(w, `(await ContractApi.instrumentsOf(self.getIdentityPath())).length`), 'W\'s instruments') as number).toBeGreaterThanOrEqual(1);
     answered(await evalRead(w, `(await RenownApi.eventsFor(self.getIdentityPath())).length`), 'W\'s renown events');
-    answered(await evalRead(w, `(await ConsumerApi.eventsFor(self.getIdentityPath())).length`), 'W\'s participation events');
+    answered(await evalRead(w, `(await StandingApi.eventsFor('consumer', self.getIdentityPath())).length`), 'W\'s participation events');
     answered(await evalRead(w, `(await self.chronicleEntries()).length`), 'W\'s chronicle');
     answered(await evalRead(w, `(await self.transcriptEntries()).length`), 'W\'s transcript');
     expect(answered(await evalRead(w, `(await DocumentApi.read('${wNote}'))?.getKind()`), 'W\'s Arrival Note')).toBe('instrument');

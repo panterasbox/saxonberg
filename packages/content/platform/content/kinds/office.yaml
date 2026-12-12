@@ -26,3 +26,6 @@ fields:
   origin: { type: string, required: true }
   appointedBy: { type: string }
   createdBy: { type: string, required: true }
+  # The standing chambers whose ledger the seat keeps (fund · make · play):
+  # it posts their terms, files and reverses their awards, lists their lines.
+  keeps: { type: list }

@@ -79,6 +79,7 @@ export class Office {
   private readonly _origin: OfficeOrigin;
   private readonly _appointedBy: string | null;
   private readonly _createdBy: string;
+  private readonly _keeps: readonly string[];
 
   constructor(
     key: string,
@@ -87,6 +88,7 @@ export class Office {
     origin: OfficeOrigin,
     appointedBy: string | null,
     createdBy: string,
+    keeps: readonly string[] = [],
   ) {
     this._key = key;
     this._displayName = displayName;
@@ -94,6 +96,7 @@ export class Office {
     this._origin = origin;
     this._appointedBy = appointedBy;
     this._createdBy = createdBy;
+    this._keeps = keeps;
   }
 
   /** Stable slug — the join key to the handoff store + the verb arg. */
@@ -125,6 +128,15 @@ export class Office {
   /** The provision that creates this office (`constitution/IV.3`, `offices-act/S.3`). */
   public getCreatedBy(): string {
     return this._createdBy;
+  }
+
+  /**
+   * The standing chambers whose ledger this seat keeps (`fund`, `make`) —
+   * whose terms it posts, whose awards it files and reverses, whose lines it
+   * lists (one standing, the owner 2026-12-11). Empty for most seats.
+   */
+  public getKeeps(): readonly string[] {
+    return this._keeps;
   }
 
   /** An elected seat: nobody appoints it, and vacant it has no duties. */

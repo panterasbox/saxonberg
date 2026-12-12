@@ -226,7 +226,8 @@ behavior. Read the relevant doc before editing in its area.
   - [trait.md](./docs/subsystems/trait.md) — the personality layer: 19 opposed pairs, `disposition_events`, derive-on-read TraitPosition, regard baseline
   - [narrative.md](./docs/subsystems/narrative.md) — acts, beats and tropes: who is acting on every root (`acting`), the act id on every ledger, the exercise record, the versioned beat vocabulary, the trope matcher, the optional roster (`morality-commons`); ⭐ the kernel holds no moral opinion
   - [renown.md](./docs/subsystems/renown.md) — measured standing: `renown_events` → RenownStanding, reaction + reception signals, per-scope derive
-  - [influence.md](./docs/subsystems/influence.md) — the three-stock contract: InfluenceApi dispatcher, the labor stock, the account roll-up seam, conviction hold/flip/tally
+  - [influence.md](./docs/subsystems/influence.md) — the three-stock contract: StandingApi (was InfluenceApi), the labor stock, the account roll-up seam, conviction hold/flip/tally
+  - [standing-ledger.md](./docs/subsystems/standing-ledger.md) — one standing: `StandingApi`, the append-only standing ledger every chamber's awards are lines of, each chamber kept by its office (Fund the Receiver-General, Make the PM), Fund's alpha terms and the support intake that values a gift
   - [provenance.md](./docs/subsystems/provenance.md) — authorship ledger: `authoring_events`, context-derived author, the `recordAuthoring` gate, CreditRouting
   - [crafting.md](./docs/subsystems/crafting.md) — craft-resolve, Grade/Tool/Durable/Crafted mixins, Recipe docs, the by-hand manual build, Dave's Bar
   - [assembly.md](./docs/subsystems/assembly.md) — a made thing that KEEPS its parts: ⭐ transformation destroys identity, assembly preserves it; the bill on the kind + the parts record on the instance, `Joint` rows (reversibility decides `salvage`), localized wear and `repair`, the one verb `fit`, the families it composes on (no bill = one piece) and part state on the line, the wood column (`rive`/`saw`/`carve`, seasoning, the grain carry) and the compartment
@@ -606,9 +607,13 @@ anyone has time to fix it.
 
 ⛔⛔ **A ceiling RISE wants a CALLER AUDIT, not a doctrine quotation.**
 Name every caller of the thing and ask whether any of them is the
-surface the gate protects; if none is, it is not surface and the gate
-has an escape built for that (`@internal`, counted separately) — so no
-rise was needed. ⚠ A legitimacy argument is not a growth argument: *this
+surface the gate protects — and then **put it where it belongs**: a
+lookup on its family's **catalogue singleton** reached through the Api, a
+computation about the world on a **logic singleton**, construction and
+guards on the value class. ⛔⛔ **`@internal` is never the answer to a
+ceiling** — tagging a static to drop it from the count is the escape the
+ratchet exists to stop (235 such statics on 75 classes by 2026-12-11; the
+gate now counts them). ⚠ A legitimacy argument is not a growth argument: *this
 member is the right shape for this class* says it may EXIST, and says
 nothing about whether the population may grow while the sweep runs.
 ⭐ And when a gate's own prose supplies the justification, **fix the

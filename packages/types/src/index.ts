@@ -404,6 +404,19 @@ export interface PublicConductRule {
   retired?: true;
 }
 
+/**
+ * The alpha capital terms as the web shows them (capital-faucet D16) —
+ * `GET /api/front/terms`, anonymous: the posted terms, the draft (not in
+ * effect) or withdrawn, the heading saying which; the same page as the
+ * game's `standing terms`.
+ */
+export interface PublicCapitalTerms {
+  state: "draft" | "posted" | "withdrawn";
+  heading: string;
+  version?: number;
+  pages: string[];
+}
+
 /** ⭐ The conduct code (`GET /api/conduct`, anonymous) — the canonical text. */
 export interface PublicConductCode {
   title: string;
@@ -3809,6 +3822,7 @@ export type StreamCrawlSource =
   | "polls"
   | "verdict"
   | "office"
+  | "terms"
   | "door";
 
 export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
@@ -3822,6 +3836,7 @@ export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
   "polls",
   "verdict",
   "office",
+  "terms",
   "door",
 ];
 
@@ -5417,7 +5432,7 @@ export interface CharGenRosterEntry {
 export interface AccountStandingPayload {
   /** Make (creation) band — summed across the account's characters. */
   make?: string;
-  /** Fund (capital) band. No faucet exists, so this never arrives yet. */
+  /** Fund (capital) band — the capital ledger's figure for the account. */
   fund?: string;
 }
 

@@ -1,0 +1,5 @@
+# `standing award` with an amount that is not a positive number.
+facts:
+  units: text
+says: "{{ units }} isn't an amount of standing — give a number above zero."
+topic: shell.error

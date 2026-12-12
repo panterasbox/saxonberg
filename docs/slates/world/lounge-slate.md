@@ -437,8 +437,8 @@ sustaining, you should be able to play the game without ever leaving the lounge 
 1. **No beds in the lounge — its seating is somewhere to crash** *(the owner: "b works")*. Logging out is a night
    where you lie ([sleep.md](../../subsystems/sleep.md) § the player's night); on the lounge's couches and armchairs the
    night is **middling** — better than the floor, worse than a bed (rest quality from what you lie on). So the lounge
-   is livable with no residence, **and a real bed stays worth wanting** — the first demand a flophouse or a lease on
-   Market Street can supply. Rejected: floors only (a constant *"you slept badly"* nobody can act on — teach once, never
+   is livable with no residence, **and a real bed stays worth wanting** — met in the alpha by **a lease on Saxonberg's
+   Residence Row** (six units, one letting agent — saxonberg-city-slate § 8l item 12). Rejected: floors only (a constant *"you slept badly"* nobody can act on — teach once, never
    nag) and *logout returns you to the lounge* (breaks the night model; a safe-place switch soft limits refuse).
 2. **You wake up on a lounge couch, and nobody knows how anyone first got here** *(the owner: "c works")*. Every login
    is a waking, so the first login is just the first waking — on a couch, a bar next door. **How anyone first arrives

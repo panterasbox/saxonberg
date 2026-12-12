@@ -1,0 +1,5 @@
+# The alpha: from the first posted terms to Ratification. Its weight is
+# 1 until the ratifying body sets it (go-live-slate § 8, term 5). The phase
+# ladder: alpha (the launch), beta (outside authors build), Ratification.
+name: alpha
+weight: 1

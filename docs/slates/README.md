@@ -49,7 +49,7 @@ README lists every slate in it by status, with size and what is left.
 
 | folder | what is in it | unbuilt | partial | done? | no block |
 |---|---|---|---|---|---|
-| [tech-debt/](./tech-debt/README.md) | refactors, sweeps, census-and-ratchet gates, performance, test tooling | 15 | 38 | 1 | 0 |
+| [tech-debt/](./tech-debt/README.md) | refactors, sweeps, census-and-ratchet gates, performance, test tooling | 14 | 39 | 1 | 0 |
 | [engine/](./engine/README.md) | the world's systems: bodies, senses, combat, movement, physics, NPCs, the command language | 47 | 77 | 3 | 3 |
 | [trades/](./trades/README.md) | industries and their supply chains: what is made, from what, by whom | 29 | 58 | 4 | 0 |
 | [society/](./society/README.md) | governance, law, money, institutions, education, faith, standing | 44 | 38 | 0 | 1 |
