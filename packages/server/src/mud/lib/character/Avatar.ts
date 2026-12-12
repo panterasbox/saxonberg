@@ -788,6 +788,18 @@ export default abstract class Avatar extends AvatarBase {
         "`settings unset hints.kept` to hear it again.",
     },
     {
+      // ⭐ A moment, not a rule (fast-travel-slate § The TPA console, item
+      // 4): a character's first TPA jump gets the whole line, once ever.
+      key: "hints.tpa.first-jump",
+      type: SettingTypes.List,
+      default: [],
+      lifetime: "persistent",
+      description:
+        "The game day of your first ride on the TPA, when the jump was told " +
+        "in full. Said once, then never. `settings unset hints.tpa.first-jump` " +
+        "to hear it again.",
+    },
+    {
       key: "world.autosave.interval",
       type: SettingTypes.Number,
       default: 5 * 60 * 1000, // 5 minutes in milliseconds
@@ -2114,13 +2126,16 @@ export default abstract class Avatar extends AvatarBase {
    * say `line` to this person if the hint `key` has been shown on no game
    * day yet, or on exactly one EARLIER day — so at most twice, never twice
    * in a day, then never again. The days live in the setting `hints.<key>`.
-   * Returns whether it spoke.
+   * Returns whether it spoke. `opts.times` lowers the ceiling: a line
+   * that is a moment rather than a rule (the TPA's first jump) is said
+   * once, ever (`times: 1`).
    */
-  public teachOnce(key: string, line: Mml): boolean {
+  public teachOnce(key: string, line: Mml, opts?: { times?: number }): boolean {
     const setting = `hints.${key}`;
     const shown = (this.getSetting<unknown[]>(setting) ?? []).filter((d): d is number => typeof d === "number");
     const today = Math.floor(WorldClockApi.getNow().rawValue() / 86_400);
-    if (shown.length >= 2 || shown.includes(today)) return false;
+    const times = Math.min(2, Math.max(1, opts?.times ?? 2));
+    if (shown.length >= times || shown.includes(today)) return false;
     this.setSetting(setting, [...shown, today], this);
     MessageApi.scene(this).topic("sense.survey").toSelf(line).send();
     return true;

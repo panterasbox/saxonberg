@@ -60,6 +60,9 @@ import { MessageApi } from "@saxonberg/server/mud/api/message";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import TravelTicket from "../thing/TravelTicket";
+import TpaBooth from "../thing/TpaBooth";
+import Avatar from "@saxonberg/server/mud/lib/character/Avatar";
+import { GrammarApi } from "@saxonberg/server/mud/api/grammar";
 import { TpaPaths } from "./paths";
 import { AppSettingKeys } from "@saxonberg/server/mud/lib/config/AppSettings";
 import {
@@ -198,6 +201,10 @@ export interface FastTravel {
 
   getSurcharge(): number;
   setSurcharge(value: number): void;
+
+  /** The most the console's plate takes, in kg; `null` states no limit (#283). */
+  getPlateMaxKg(): number | null;
+  setPlateMaxKg(value: number | null): void;
 }
 
 /** Why a node will not record itself on a traveller's pass — each a reason row (first-hour D14). */
@@ -223,6 +230,26 @@ export interface RidePrice {
   mana: number;
   total: number;
   costTau: number;
+  /**
+   * ⭐ The same parts per PLACE on the plate (#283, eternal-city D11): the
+   * rider (`you`), then a hitched cart by its name. The fields above are
+   * their sums. A person's mana part is the lift of a nominal person, a
+   * cart's the lift of its band — nobody is weighed for a fare — while
+   * `costTau` is the true lift the gate draws.
+   */
+  places: RidePlace[];
+  /** The plate is over its load, or a cart is above the last band. */
+  overloaded: boolean;
+}
+
+/** One place on the plate, its fare's parts in minor units. */
+export interface RidePlace {
+  label: string;
+  gate: number;
+  network: number;
+  arrival: number;
+  mana: number;
+  total: number;
 }
 
 /**
@@ -263,6 +290,13 @@ export interface TicketSold {
 /** The board's line for a reader who carries no pass (first-hour). */
 const NO_PASS_LINE =
   "You carry no travel pass — your phone shows it; without one you can read the board but not ride.";
+/** The gate's words when the plate is over its load (#283). */
+const OVERLOADED = "The console stays dark: the plate is over its load.";
+/** The rider's own line as the jump goes (fast-travel-slate § The TPA console, item 4). */
+const CHIME = "The console chimes.";
+/** A character's first jump ever, said once and never again. */
+const FIRST_JUMP =
+  "You pull the lever. Something in the cabinet hisses, the glass tube flares white, a chime rings out, and for a heartbeat nothing moves.";
 /** The board's ✗ words for a stop not on the reader's pass (first-hour R1). */
 const NOT_ON_PASS = "not yet — reach it once on foot, or ride on a ticket";
 
@@ -299,6 +333,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       advanceMode: { persistent: true, authorable: true },
       cycleInterval: { persistent: true, authorable: true },
       surcharge: { persistent: true, authorable: true },
+      plateMaxKg: { persistent: true, authorable: true },
       // `never`, for `exits:`' reason: a route is where THIS node
       // goes, and a child node is somewhere else.
       routes: { instruction: true, authorable: true, inherit: 'never' },
@@ -340,6 +375,12 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      * departure attribution. Optional, like the fee.
      */
     private _surcharge = 0;
+    /**
+     * ⭐ The most the console's plate takes, in kg (#283) — the CONSOLE's,
+     * not a booth's: the freight console on a dock stands free and still
+     * has a plate. `null` states no limit (the lounge's pillar).
+     */
+    private _plateMaxKg: number | null = null;
     private _advanceMode: AdvanceMode = "manual";
     private _cycleInterval: string | null = null;
     private _routes = new Map<string, TravelRoute>();
@@ -434,6 +475,23 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         throw new TypeError(`bad surcharge '${value}' (want a non-negative number)`);
       }
       this._surcharge = Math.floor(n);
+    }
+
+    /* ── the plate's load (#283) ─────────────────────────────────── */
+
+    getPlateMaxKg(): number | null {
+      return this._plateMaxKg;
+    }
+    setPlateMaxKg(value: number | null): void {
+      if (value === null || value === undefined) {
+        this._plateMaxKg = null;
+        return;
+      }
+      const n = Number(value);
+      if (!Number.isFinite(n) || n <= 0) {
+        throw new TypeError(`bad plateMaxKg '${value}' (want a positive number of kg)`);
+      }
+      this._plateMaxKg = n;
     }
 
     /* ── advance policy ─────────────────────────────────────────── */
@@ -582,7 +640,9 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
           const node = await StuffApi.singleton<Stuff & FastTravel & Sensor>(
             route.ref,
           );
-          const room = await node.getArrivalRoom();
+          // ⭐ A console in a booth arrives you inside the booth; the map
+          // names the place the booth stands in (eternal-city census 5).
+          const room = housingOf(node)?.getContainer() ?? (await node.getArrivalRoom());
           const arrival = (room as unknown as Stuff).getTemplatePath();
           if (!arrival) continue;
           out.push({
@@ -646,7 +706,12 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
               : b.board ? `✗ ${b.board}` : "";
         const active = route.ref === selected ? " «now boarding»" : "";
         const times = route.departures.length > 0 ? `  [${route.departures.map(formatCron).join(", ")}]` : "";
-        lines.push(`  ${label.padEnd(width)}  ${fare.padEnd(8)}  ${mark}${active}${times}`.trimEnd());
+        // ⭐ Each place's fare, when the reader brings more than one (#283).
+        const places =
+          quote.price.places.length > 1
+            ? `${quote.price.places.map((p) => `${p.label} ${moneyWord(p.total)}`).join(" · ")}   `
+            : "";
+        lines.push(`  ${label.padEnd(width)}  ${fare.padEnd(8)}  ${places}${mark}${active}${times}`.trimEnd());
       }
       // ⚠ **Which way THIS viewer's ride goes** (D8c): the board prices it the
       // way their setting says, and says so.
@@ -675,22 +740,56 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
 
     /* ── the price and the quote (first-hour D9) ────────────────── */
 
+    /**
+     * ⭐ Fares per PLACE on the plate (#283, eternal-city D11). The rider is
+     * one place; a hitched cart is another, with its own fare. Each place
+     * pays the route's fee, its network share and the arrival surcharge;
+     * its mana part is the lift of its NOMINAL mass (`tpa.place.personKg`;
+     * a cart's band in `tpa.place.freightBandsKg`) at the gate's rate.
+     * What the rider carries is in their place and free. The gate draws
+     * the TRUE lift (`costTau`): the physics stays in the mana.
+     */
     async priceRide(traveller: Stuff, ref: string, powered: boolean): Promise<RidePrice> {
       const route = this._routes.get(ref);
       const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
       const gate = this.poweredGate();
-      let costTau = 0;
-      if (gate) {
-        costTau = await MagicApi.relocationCost({ traveller, to: await dest.getArrivalRoom() });
-      }
+      const riderKg = bodyKg(traveller);
+      const cart = MixinApi.isHauling(traveller) ? traveller.getHauledCart() : null;
+      const cartKg = cart ? cartLoadKg(cart) : 0;
+      // The true lift of the rider; the lift is linear in mass, so it also
+      // gives the hop's lift per kg, which prices a nominal place and the cart.
+      const riderTau = gate ? await MagicApi.relocationCost({ traveller, to: await dest.getArrivalRoom() }) : 0;
+      const perKgTau = riderKg > 0 ? riderTau / riderKg : 0;
+      const costTau = riderTau + perKgTau * cartKg;
       // The route's fee and the arrival surcharge are posted in whole
       // zorkmids; the fare settles in minor units (D14). The mana rate is a
       // dial in zorkmids per τ, exact to the hundredth, rounded up.
       const fee = BankingApi.money(route?.fee ?? 0).minor;
       const arrival = BankingApi.money(dest.getSurcharge()).minor;
-      const mana = gate && !powered ? Math.ceil(costTau * gate.manaRatePerTau() * BankingApi.money(1).minor - 1e-9) : 0;
       const network = fee > 0 ? Math.min(fee, this.networkFeeBase() + Math.floor(fee * this.networkFeeRate())) : 0;
-      return { gate: fee - network, network, arrival, mana, total: fee + arrival + mana, costTau };
+      const place = (label: string, tau: number): RidePlace => {
+        const mana = gate && !powered ? Math.ceil(tau * gate.manaRatePerTau() * BankingApi.money(1).minor - 1e-9) : 0;
+        return { label, gate: fee - network, network, arrival, mana, total: fee + arrival + mana };
+      };
+      // A body with no mass of its own (a fixture in a suite) pays its own lift.
+      const personKg = placeSetting(AppSettingKeys.tpaPlacePersonKg);
+      const places = [place("you", riderKg > 0 && personKg > 0 ? perKgTau * personKg : riderTau)];
+      const band = cart ? freightBand(cartKg) : null;
+      if (cart) places.push(place(cart.presentationPhrase().bare(), perKgTau * (band ?? cartKg)));
+      const plate = this._plateMaxKg;
+      const overloaded = (cart !== null && band === null) || (plate !== null && riderKg + cartKg > plate);
+      const sum = (k: "gate" | "network" | "arrival" | "mana" | "total"): number =>
+        places.reduce((n, p) => n + p[k], 0);
+      return {
+        gate: sum("gate"),
+        network: sum("network"),
+        arrival: sum("arrival"),
+        mana: sum("mana"),
+        total: sum("total"),
+        costTau,
+        places,
+        overloaded,
+      };
     }
 
     async quoteRide(traveller: Stuff, route: TravelRoute, spec: TravelRideSpec): Promise<RideQuote> {
@@ -761,6 +860,8 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       if (!MixinApi.isMobile(traveller) || !MixinApi.isContainable(traveller)) {
         return block("immobile", "you can't travel", "You can't travel.", true);
       }
+      // ⭐ The plate will not arm over its load (#283) — before any draw or charge.
+      if (price.overloaded) return block("overloaded", OVERLOADED, OVERLOADED, true);
       // ⭐ The hop against the gate: a RELATIONSHIP, not a property — the same
       // gate runs a cheaper hop (AC13b). Read only: the light is the ride's.
       if (gate && !rideOn) {
@@ -773,8 +874,10 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
           );
         }
       }
-      if (by === "ticket" || price.total === 0) return quote(null, 0);
-      const settles = await BankingApi.quoteSettle(Money.of(price.total, BankingApi.compactCurrency()), node);
+      // A ticket is the rider's place; a cart's place is paid at boarding.
+      const owed = owedOn(price, by);
+      if (owed === 0) return quote(null, 0);
+      const settles = await BankingApi.quoteSettle(Money.of(owed, BankingApi.compactCurrency()), node);
       if (settles === null) return block("fare-declined", "you can't cover the fare", "you can't cover it");
       return quote(null, settles.pays.minor);
     }
@@ -801,7 +904,8 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const here = node.getTemplatePath();
       if (!here) throw new ContentError(node.stuffId, null, "a TPA terminal with no template path cannot sell a ticket");
       // The meter's price, always: a ticket ride brings no mana of its own.
-      const p = await this.priceRide(buyer, ref, false);
+      // ⭐ A ticket is one PLACE — the rider's (#283); a cart pays at boarding.
+      const p = (await this.priceRide(buyer, ref, false)).places[0]!;
       const amount = Money.of(p.total, BankingApi.compactCurrency());
       let pays = Money.of(0, BankingApi.compactCurrency());
       const stop = await (await StuffApi.singleton<Stuff & FastTravel>(ref)).getDestinationLabel();
@@ -813,7 +917,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       if (p.total > 0) {
         const q = await BankingApi.quoteSettle(amount, at);
         const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
-        const declined = q === null ? true : (await this.settleFare(p.gate + p.network, p.arrival, p.mana, dest, at)) !== null;
+        const declined = q === null ? true : (await this.settleFare(p.gate, p.network, p.arrival, p.mana, dest, at)) !== null;
         if (declined || q === null) {
           await StuffApi.destruct(ticket);
           return { ok: false, reason: "/system/tpa/reasons/cant-cover", facts: { amount: amount.renderSign() } };
@@ -943,9 +1047,11 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // Paid routes settle the fare BEFORE travelling — the quote already
       // said it would clear (first-hour D9), so the mana is never drawn for
       // a fare that cannot be paid. A ticket was paid at the sale.
-      const p = quote.price;
-      if (quote.by === "pass" && p.total > 0) {
-        const declined = await this.settleFare(p.gate + p.network, p.arrival, p.mana, destNode, node);
+      // ⭐ Every place that is not on a ticket pays here (#283).
+      const paid = quote.by === "ticket" ? quote.price.places.slice(1) : quote.price.places;
+      if (owedOn(quote.price, quote.by) > 0) {
+        const part = (k: "gate" | "network" | "arrival" | "mana"): number => paid.reduce((n, pl) => n + pl[k], 0);
+        const declined = await this.settleFare(part("gate"), part("network"), part("arrival"), part("mana"), destNode, node);
         if (declined) return declined;
       }
 
@@ -961,7 +1067,26 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         MessageApi.scene(traveller).topic("act.deed").toSelf(Mml.escape("You hand over your ticket.")).send();
       }
 
-      traveller.teleport(arrivalRoom);
+      // ⭐ The jump's lines (fast-travel-slate § The TPA console, item 4;
+      // eternal-city D7): the rider hears the chime — or, the first time
+      // ever, the whole of it; the room hears the console, or a booth's
+      // chime from outside it. An inbound traveller takes priority: a
+      // booth at the far end is cleared first, so an arrival never fails.
+      const fromBooth = housingOf(node);
+      const toBooth = housingOf(destNode);
+      if (toBooth) await toBooth.clearForArrival();
+      const first =
+        traveller instanceof Avatar &&
+        traveller.teachOnce("tpa.first-jump", Mml.text(FIRST_JUMP), { times: 1 });
+      traveller.teleport(arrivalRoom, {
+        hauling: "carry",
+        narration: {
+          out: { self: first ? null : Mml.text(CHIME), peers: fromBooth ? null : leverLine(traveller) },
+          in: { self: null, peers: toBooth ? null : besideLine(traveller) },
+        },
+      });
+      fromBooth?.chime();
+      toBooth?.noteArrival(traveller);
       if (quote.by === "ticket" && MixinApi.isHasLine(traveller) && traveller.presentCredential("travel", node)) {
         const recorded = await destNode.registerFor(traveller);
         if (recorded.ok && !recorded.facts.already) {
@@ -1018,7 +1143,8 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      * no-operator / insufficient funds.
      */
     private async settleFare(
-      fee: number,
+      gateShare: number,
+      network: number,
       surcharge: number,
       manaCharge: number,
       destNode: Stuff & FastTravel,
@@ -1030,6 +1156,10 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // owes the mana: before first-hour it had no payee (the surcharge-only
       // branch below assumed a surcharge), so the settle threw and the rider
       // read "you can't cover the fare".
+      // ⭐ The network's share is PASSED, never recomputed: a ride of two
+      // places owes two shares, which the formula on their summed fee
+      // would not give (#283).
+      const fee = gateShare + network;
       let cityBudgetAccount: string | null = null;
       if (fee > 0 || manaCharge > 0) {
         const here = (this as unknown as Stuff).getTemplatePath();
@@ -1067,7 +1197,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       }
 
       // The same arithmetic `priceRide` shows on the board.
-      let networkFee = fee > 0 ? Math.min(fee, this.networkFeeBase() + Math.floor(fee * this.networkFeeRate())) : 0;
+      let networkFee = network;
       // The network fee accrues to the Teleport Authority — a Business (its
       // operating account, custodied at its authored banksAt), never a bare
       // well-known account id. An unresolvable TPA (unseeded world) forfeits
@@ -1216,6 +1346,80 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       this._clockHandles = [];
     }
   };
+}
+
+/** The console a booth encloses it in, or null for one that stands free (D8). */
+function housingOf(node: Stuff): TpaBooth | null {
+  const at = MixinApi.isContainable(node) ? node.getContainer() : null;
+  return at instanceof TpaBooth ? at : null;
+}
+
+/** What a ride takes from the rider: every place, or every place but a ticket's. */
+function owedOn(price: RidePrice, by: RideQuote["by"]): number {
+  return by === "ticket" ? price.places.slice(1).reduce((n, p) => n + p.total, 0) : price.total;
+}
+
+/** A body's weight on the plate — itself and what it bears. */
+function bodyKg(s: Stuff): number {
+  let kg = MixinApi.isTangible(s) ? s.getMass().rawValue() : 0;
+  if (MixinApi.isLoadBearing(s)) kg += s.getBorneBurden().rawValue();
+  return Number.isFinite(kg) && kg > 0 ? kg : 0;
+}
+
+/** A hitched cart's weight on the plate — its frame and its load. */
+function cartLoadKg(cart: Stuff): number {
+  if (!MixinApi.isHaulable(cart)) return bodyKg(cart);
+  const factor = cart.getDraftFactor();
+  const kg = factor > 0 ? cart.getDraftLoad().rawValue() / factor : bodyKg(cart);
+  return Number.isFinite(kg) && kg > 0 ? kg : 0;
+}
+
+/** A tariff dial in kg; a missing or bad value states no nominal mass (0). */
+function placeSetting(key: string): number {
+  try {
+    const n = Number(AppApi.setting(key));
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  } catch {
+    // @quiet settings unwarmed (a suite): no nominal mass, so a person pays their own lift.
+    return 0;
+  }
+}
+
+/** The first freight band at or above `kg`, or null above the last (#283). */
+function freightBand(kg: number): number | null {
+  let bands: unknown = [];
+  try {
+    bands = JSON.parse(AppApi.setting(AppSettingKeys.tpaPlaceFreightBandsKg) || "[]");
+  } catch {
+    // @quiet an unparseable dial states no band: every cart is over it, and the gate says so.
+    bands = [];
+  }
+  const sorted = (Array.isArray(bands) ? bands : [])
+    .map(Number)
+    .filter((n) => Number.isFinite(n) && n > 0)
+    .sort((a, b) => a - b);
+  return sorted.find((b) => b >= kg) ?? null;
+}
+
+/** An amount as the board says it: `⊙1`, or `free`. */
+function moneyWord(minor: number): string {
+  return minor === 0 ? "free" : Money.of(minor, BankingApi.compactCurrency()).renderSign();
+}
+
+/** What a room sees as someone leaves from a console that stands free. */
+function leverLine(who: Stuff): Mml {
+  return Mml.compose`${Mml.actor(who)} pulls the lever at the TPA console. It chimes, and ${goneWord(who)}.`;
+}
+
+/** What a room sees as someone arrives at a console that stands free. */
+function besideLine(who: Stuff): Mml {
+  return Mml.compose`The TPA console chimes, and ${Mml.actor(who)} is standing beside it.`;
+}
+
+/** *she's gone* — or *they're gone* for a body the grammar calls they. */
+function goneWord(who: Stuff): string {
+  const subj = MixinApi.isGendered(who) ? GrammarApi.pronoun(who, "subj") : "it";
+  return subj === "they" ? "they're gone" : `${subj}'s gone`;
 }
 
 /** A gate's sentence as the start of a board line. */

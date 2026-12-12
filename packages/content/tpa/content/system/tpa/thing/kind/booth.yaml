@@ -1,0 +1,20 @@
+# ⭐ The TPA BOOTH kind (fast-travel-slate § The TPA console, item 3 and
+# item 5; eternal-city D4 – D7). ABSTRACT. A booth is an optional
+# ENCLOSURE a place puts around its console — the console in it is the
+# same console (`kind/console`), seated by its own `seatIn: <the booth>`.
+# A street's booth row states only where it sits (`seatIn`).
+#
+# One at a time, and an arrival who stays is chimed at and then shown out
+# (`arrivalWaitS`, `showOutWaitS` — game seconds, G2): the booth's house
+# rule, and `TpaBooth`'s code. Its folding door is its seal, shut: ribbed
+# glass that hides who is inside.
+abstract: true
+class: /system/tpa/thing/TpaBooth
+data:
+  shortDescription: TPA booth
+  keywords: [booth, tpa]
+  longDescription: |
+    A small booth of brass and green enamel, no wider than a wardrobe, its folding door glazed with ribbed glass that shows light and nothing else. The Teleport Authority's mark, a stylized gate inside a ring, is cast over the door.
+  _materialPath: /stuff/idea/material/alloy/brass
+  # A cupboard's worth of air: one person and the console.
+  interiorVolume: 2

@@ -546,6 +546,18 @@ export const AppSettingKeys = {
    * *Calibrate at launch.*
    */
   tpaManaRateCell: "tpa.manaRate.cell",
+  /**
+   * TPA — the nominal mass of a PERSON's place on the plate, in kg
+   * (#283, eternal-city D11): the lift a person's fare pays for,
+   * whatever they weigh. Nobody is weighed for a fare.
+   */
+  tpaPlacePersonKg: "tpa.place.personKg",
+  /**
+   * TPA — the freight bands, in kg, as a JSON list ascending (#283): a
+   * hitched cart's place pays the lift of the first band at or above its
+   * real load; a load above the last band will not ride.
+   */
+  tpaPlaceFreightBandsKg: "tpa.place.freightBandsKg",
 
   /**
    * Social-graph (attention management) — the reserved-baseline notify
@@ -3054,6 +3066,8 @@ export const AppSettingTiers: Readonly<
   fasttravelBornWithNodes: "B",
   tpaManaRateMains: "B",
   tpaManaRateCell: "B",
+  tpaPlacePersonKg: "B",
+  tpaPlaceFreightBandsKg: "B",
   socialBaselineRules: "B",
   socialDefaultColor: "B",
   socialIdleAfter: "B",

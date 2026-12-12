@@ -511,6 +511,14 @@ trade only`.
 
 ### W2 — the booth, the cart and the fare (D4 – D11, D13)
 
+✅ **Done (checks owed).** `TpaBooth` (one at a time, show-out on the game clock, arrival priority, the lines) seated by
+its console's `onCreate` (`lint:on-create` at its ceiling, so the booth has none); `teleport`'s `narration` + `hauling`;
+fares per place with `plateMaxKg` on the CONSOLE (the owner's correction: the freight console stands free — no booth
+`plateMaxKg`/`entryMedia`); `settleFare` takes the network share per place; D9 lives in `check-location-graph.ts`
+(the real reader); `hints.tpa.first-jump` declared on `Avatar`. **D13 moves to W5** (the ticket-agency ruling).
+**Owed (box overloaded):** `tsc --noEmit`, `pnpm test:near`, `lint:location-graph`; 16 + 3 + 1 new tests and 13 cheap
+lints green. **Gap for W3/owner:** a cart hauled to a console in a booth is carried inside the walkers-only booth.
+
 - Kernel: `lib/spatial/Mobile.ts` (`narration`, `hauling`); `lib/character/Avatar.ts` (`times`);
   `LocationGraphRegistry.travelOf` (D9); `lib/config/AppSettings.ts` (two keys).
 - tpa: `src/thing/TpaBooth.ts`; `src/lib/FastTravel.ts` (`housing`, places in `priceRide` / `quoteRide` / `ride` /

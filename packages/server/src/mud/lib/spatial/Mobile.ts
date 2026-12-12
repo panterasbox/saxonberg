@@ -156,6 +156,27 @@ export interface Mobile {
  */
 export interface TeleportOptions {
   silent?: boolean;
+  /**
+   * The lines the CALLER says instead of the defaults, per side (`out`
+   * as you leave, `in` as you arrive) and per audience. An audience
+   * left out keeps its default; `null` says nothing to it. A travel
+   * network's ride narrates its own jump this way rather than staging
+   * around `teleport` (eternal-city D7).
+   */
+  narration?: { out?: TeleportLines; in?: TeleportLines };
+  /**
+   * What happens to a hitched cart: `sever` (the default — the hitch
+   * slips and the cart stays) or `carry` (it goes with you, still
+   * hitched). Only a ride that moves the cart's place too passes `carry`
+   * (eternal-city D10, the TPA's plate). A seat is severed either way.
+   */
+  hauling?: 'sever' | 'carry';
+}
+
+/** One side's lines for {@link TeleportOptions.narration}; `null` = silence. */
+export interface TeleportLines {
+  self?: Mml | null;
+  peers?: Mml | null;
 }
 
 
@@ -553,7 +574,10 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
        * from their wagon and is not told has been robbed by a mechanic;
        * one who is told has made a choice.
        */
-      const detached = detachForTeleport(self);
+      const carry = opts?.hauling === 'carry';
+      const carried =
+        carry && MixinApi.isHauling(self) && self.isHitched() ? self.getHauledCart() : null;
+      const detached = carried ? null : detachForTeleport(self);
       const previous = (this as unknown as Containable).getContainer();
       if (!silent && previous && detached) {
         // ⚠⚠ `toSelf` THROWS for a non-Sensor actor, and a teleporting
@@ -574,9 +598,15 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         scene.send();
       }
       if (!silent && previous) {
-        this.announceDeparture(previous, undefined);
+        this.dispatchMovementScene(
+          overlayLines(this.resolveDepartureMessage(previous, undefined), opts?.narration?.out),
+        );
       }
       ContainmentApi.move(this as unknown as Stuff & Containable, destination);
+      // ⭐ A carried cart goes where its hauler went, hitch standing (D10).
+      if (carried && MixinApi.isContainable(carried)) {
+        ContainmentApi.move(carried, destination);
+      }
       // D14 — ripple what is ON you. The `traverse` ripple's own shape:
       // walk the immediate slot level, `seen`-deduped, and carry each
       // occupant. Worn gear and a pack are contents and came along with
@@ -600,7 +630,9 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         }
       }
       if (!silent) {
-        this.announceArrival(destination, undefined);
+        this.dispatchMovementScene(
+          overlayLines(this.resolveArrivalMessage(destination, undefined), opts?.narration?.in),
+        );
         // Auto-sense on arrival, same as `traverse`. Fire-and-forget
         // because `teleport` keeps a synchronous signature; failures
         // in the sense (rare — same room rendering) are swallowed.
@@ -1243,6 +1275,24 @@ function vetoGuard(result: VetoResult | undefined, mode: string): TraversalGuard
 }
 
 
+
+/**
+ * A caller's {@link TeleportLines} over the resolved bodies: an audience
+ * it names is replaced (`null` silences it), the rest keep their default.
+ */
+function overlayLines(bodies: MovementBodies, lines: TeleportLines | undefined): MovementBodies {
+  if (!lines) return bodies;
+  const out: MovementBodies = { ...bodies };
+  if (lines.self !== undefined) {
+    if (lines.self === null) delete out.self;
+    else out.self = lines.self;
+  }
+  if (lines.peers !== undefined) {
+    if (lines.peers === null) delete out.peers;
+    else out.peers = lines.peers;
+  }
+  return out;
+}
 
 /**
  * Sever whatever `mover` is coupled to, and name it for the prose.

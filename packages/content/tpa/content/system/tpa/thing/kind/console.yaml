@@ -1,0 +1,41 @@
+# ⭐ The TPA CONSOLE kind (fast-travel-slate § The TPA console, item 2;
+# eternal-city W2). ABSTRACT. The terminal is always the console — street
+# furniture on a corner, in a square, in a room — and a place that wants
+# privacy encloses it in a booth (`kind/booth`). A street's console row
+# states only where it sits (`seatIn`), where it goes (`routes`), its
+# board label, its keywords, its cell and its plate's load.
+#
+# The look is steampunk and art deco in a timeless-noir city: styling, not
+# steam power — it runs on mana and the street's power.
+abstract: true
+class: /system/tpa/thing/TpaTerminal
+data:
+  shortDescription: TPA console
+  keywords: [console, terminal, tpa, lever, plate]
+  longDescription: |
+    A waist-high cabinet of brass riveted to green enamel, the Teleport Authority's mark — a stylized gate inside a ring — cast in its grille. A glass tube stands on top of it, a needle gauge and a small screen are set behind glass in its face, and a brass lever stands out from its side. A brass plate is let into the floor beside it, to stand on.
+  details:
+    tube:
+      keywords: [tube, lamp, glass]
+      description: |
+        A glass tube on top of the cabinet, the gate's lamp: steady when it is ready to run, dimmer when a hop would ask too much of it, dark when there is not enough left in it to open at all.
+    gauge:
+      keywords: [gauge, needle, dial]
+      description: |
+        A needle gauge behind glass, reading the gate's charge.
+    screen:
+      keywords: [screen, board]
+      description: |
+        A small screen behind glass: the departures board. `tpa` reads it.
+    lever:
+      keywords: [lever, handle]
+      description: |
+        A brass lever, worn bright where hands take it. You pull it to go — name the stop first: `teleport <stop>`.
+    plate:
+      keywords: [plate, floor]
+      description: |
+        A brass plate let into the floor beside the cabinet, scuffed in the middle: where you stand, and where whatever you bring stands with you.
+    cabinet:
+      keywords: [cabinet, grille, mark, base]
+      description: |
+        Brass riveted to green enamel, the Authority's gate-in-a-ring in the grille. The cells live in its base, and they hum.

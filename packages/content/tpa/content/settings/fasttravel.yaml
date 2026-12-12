@@ -58,6 +58,18 @@ settings:
   - key: tpa.manaRate.cell
     value: "0.01"
 
+  # ⭐ Fares are per PLACE on the plate, never by weight (#283; the owner,
+  # 2026-12-12, G6). A person is one place and pays for the lift of a
+  # nominal 80 kg whatever they weigh or carry. A hitched cart is a place
+  # of its own and pays for its band — the first at or above its real
+  # load; above the last band it will not ride. The gate still DRAWS the
+  # true lift: the physics stays in the mana, the fare stays posted.
+  - key: tpa.place.personKg
+    value: "80"
+
+  - key: tpa.place.freightBandsKg
+    value: "[300]"
+
   # The traveller's standing preference for whose mana pays a ride —
   # `terminal` (the default: put it on the meter) or `self` (channel
   # your own). Overridden per ride by `--channel` / `--meter`.

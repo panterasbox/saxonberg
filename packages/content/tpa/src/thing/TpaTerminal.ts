@@ -30,6 +30,7 @@ import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import Holder from "@saxonberg/server/mud/lib/stuff/Holder";
 import { FastTravelMixin } from "../lib/FastTravel";
+import TpaBooth from "./TpaBooth";
 import { FixtureMixin } from "@saxonberg/server/mud/lib/stuff/Fixture";
 import { SingletonMixin } from "@saxonberg/server/mud/lib/stuff/Singleton";
 import { DisplayMixin } from "@saxonberg/server/mud/lib/display/Display";
@@ -199,6 +200,11 @@ export default class TpaTerminal extends TpaTerminalBase {
     // cache-registration, so reentrant route lookups (and the warren's
     // re-seat) hit the in-flight instance.
     await this.seatSelf();
+    // ⭐ A console in a booth stands its booth up where the booth sits
+    // (eternal-city D4): a remote route load arrives here first, and the
+    // booth has no birth hook of its own to seat itself with.
+    const at = this.getContainer();
+    if (at instanceof TpaBooth && at.getContainer() === null) await at.seatSelf();
     await this.armSupply();
     await this.armNetwork();
     this.armTimetable();
