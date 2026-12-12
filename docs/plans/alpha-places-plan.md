@@ -65,7 +65,7 @@ Opened 2026-12-11 on `design/alpha-places` at `6f2d3f46f5` (master merged). `pac
   `seatSelf()`, `armSupply()`, `armNetwork()`, `armTimetable()`. Its board is the class's `readScreen` override.
 - `src/lib/FastTravel.ts` — `getArrivalRoom()` (:525) returns the node's own **container**, whatever it is.
   `getDestinationLabel()` (:546) returns the authored `boardLabel` first. `ride()` (:859) ends in
-  `traveller.teleport(arrivalRoom)` (:964) with no options, so today a rider reads the mover's own
+  `traveler.teleport(arrivalRoom)` (:964) with no options, so today a rider reads the mover's own
   `messages.movement.teleport*` settings (*The world dissolves around you.* / *You materialize.*). `armNetwork()`
   (:1169) loads every route's node as a singleton.
 - `mud/lib/stuff/Fixture.ts` — `seatSelf()` resolves `seatIn` through `ContainmentApi.resolveLanding`
@@ -80,7 +80,7 @@ Opened 2026-12-11 on `design/alpha-places` at `6f2d3f46f5` (master merged). `pac
 - `fasttravel.bornWithNodes` is in `world-seed/content/settings/fasttravel.yaml:20` (three paths: the Terminus arrival
   terminal, the lounge terminal, the newbie-wilds crossroads). `settings` is merge-missing: the first installer of a
   key wins. It is read by `TravelCredential` (`mud/lib/credential/Credential.ts:263`).
-- No list of barred travellers exists. Dave's list is a `venue-eighty-six` document at
+- No list of barred travelers exists. Dave's list is a `venue-eighty-six` document at
   `<operatingLocation>/records/eighty-six` holding `subjects: string[]`, written and read only by
   `mud/lib/behavior/enforces.ts:150-180`; it has no times and never lifts. `AccessRegistry.canWriteVenueRecord`
   (`mud/platform/idea/registry/AccessRegistry.ts:304`) lets a venue's staff write `<operatingLocation>/records/…`.
@@ -380,8 +380,8 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   `listAfter`-th newest mark within a day, plus `listTermS`. Nothing is scheduled to lift it. Writes go through one
   static promise chain on `TpaBooth`, so two booths never interleave a read and a write (P24). The Authority's holder
   reads and edits the document by path; that is the appeal's remedy.
-- **D8 — the jump's words are the ride's.** `FastTravel.ride` calls `traveller.teleport(room, { narration })`:
-  *The console chimes.*, or the first-jump line when the traveller's own setting `hints.tpa-jump` is empty, which the
+- **D8 — the jump's words are the ride's.** `FastTravel.ride` calls `traveler.teleport(room, { narration })`:
+  *The console chimes.*, or the first-jump line when the traveler's own setting `hints.tpa-jump` is empty, which the
   ride then sets. Read and written through `EnvironmentMixin` (`MixinApi.isEnvironment`, as `resolvePower` already
   does), so an NPC with settings is marked the same way and one without reads the chime. With `narration`, the mover
   reads that one line in place of the out and in pair; peers on both sides read what they read today.
@@ -495,7 +495,7 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
 | `exitWords` seam | `ExitableVessel` | every vessel words its own door; three keep the default | 1 of 4 classes overrides — a default that is the right answer, not a "no" |
 | `narration` | `TeleportOptions` | any teleport may be worded by its caller | one caller of many; an option, absent elsewhere |
 | the house rule, the clocks | `TpaBooth` | every booth keeps the rule | 2 of 2 |
-| `hints.tpa-jump` | the traveller's own settings | set on whoever rides | every rider |
+| `hints.tpa-jump` | the traveler's own settings | set on whoever rides | every rider |
 | the list | a document under the Authority | — | holds only listed people |
 
 F1–F5 are **ruled** (top of this doc). The two new classes share their base's row shape and add one required field
@@ -654,7 +654,7 @@ the bar buys on Market Street; the guild and the studio live on B Street`.
 ### W8 — the drive, the walk, the soak file, the docs, the MR
 
 `packages/wire/tests/alpha-places.dirty.wire.test.ts` (the 16 steps; `DIRTY_REASON = 'appoints seats, moves money and
-stock, lists a traveller, and restarts the world'`), `e2e/tests/alpha-places-walk.spec.ts`,
+stock, lists a traveler, and restarts the world'`), `e2e/tests/alpha-places-walk.spec.ts`,
 `packages/wire/tests/alpha-places.soak.dirty.wire.test.ts` (**written and committed here**, both span checks).
 Make each checkpoint fail once (B2). Docs: `fasttravel.md`, `boundary.md`, `retail.md`, `attendant.md`,
 `content-packs.md` (two packs), a new `docs/subsystems/saxonberg.md` and `market-street.md` only if the sweep wants
