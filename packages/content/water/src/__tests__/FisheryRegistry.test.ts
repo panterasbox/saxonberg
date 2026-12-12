@@ -48,7 +48,7 @@ const DAY = 86_400;
 const SUMMER = 365 * DAY + 120 * DAY;
 
 const WORLD_SEED = fileURLToPath(
-  new URL('../../../world-seed/content/stuff/idea/Watercourse/', import.meta.url),
+  new URL('../../../test-fixtures/content/stuff/idea/Watercourse/', import.meta.url),
 );
 
 interface Row {

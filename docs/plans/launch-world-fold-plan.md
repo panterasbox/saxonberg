@@ -275,6 +275,13 @@ world-seed, newbie-wilds, rejection. The manifest root stays `/world/testbed` in
 `packs:` census) green.
 **Commit:** `refactor(packs): world-seed, newbie-wilds and rejection fold into test-fixtures`.
 
+✅ **Done** (wire acceptance pending, see the report). Folded with no collision; the lounge's Locality row went to
+`saxonberg-lounge` (owner ruling 1); READMEs to `test-fixtures/readme/`. hearts-delight dropped its world-seed line and
+nothing failed. Decided: `PackLogic.newbie-wilds.test.ts` rebuilds the old pack in a tmp dir from its folded rows (the
+installer is still proven on real content); the Rejection exemplar scans only Rejection's own subtree (`venueFiles`);
+the address roster test reads three Locality roots and now lists the testbed's two. Surprise: the
+`check-location-classes.ts` allowlist names pack directories, so it moved with the fold.
+
 ### W2 — fold Terminus and its six dependents (D1–D4, D6, D7, D9, D10)
 
 terminus, eternal-university, hearthworks, hearts-delight, hinkley-hills, hollow-mere, waponi-woo, in one commit

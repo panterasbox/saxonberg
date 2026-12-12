@@ -74,7 +74,7 @@ declareFile({
     'generic-objects',
     'base-library',
     'terminus',
-    'world-seed',
+    'test-fixtures',
     'hearts-delight',
   ],
   dirtyReason: DIRTY_REASON,

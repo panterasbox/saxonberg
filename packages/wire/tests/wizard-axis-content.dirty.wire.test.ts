@@ -28,7 +28,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'wizard-axis-content.dirty.wire.test.ts',
-  packs: ['platform', 'terminus', 'eternal-university', 'world-seed'],
+  packs: ['platform', 'terminus', 'eternal-university', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 

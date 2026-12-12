@@ -46,7 +46,7 @@ declareFile({
     'trade-fuel',
     'generic-objects',
     'base-library',
-    'world-seed',
+    'test-fixtures',
     'eternal-university',
     'terminus',
     'transport',

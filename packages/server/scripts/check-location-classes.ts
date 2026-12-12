@@ -489,10 +489,10 @@ export function unzonedCoords(rows: readonly Row[]): string[] {
  * rule 4 judges them; zone-instancing.)
  */
 export const WARREN_PLACED = [
-  "rejection/content/world/terminus/hills/rejection/ferrow/face.yaml",
-  "rejection/content/world/terminus/hills/rejection/ferrow/fall.yaml",
-  "rejection/content/world/terminus/hills/rejection/ferrow/junction.yaml",
-  "rejection/content/world/terminus/hills/rejection/ferrow/stope.yaml",
+  "test-fixtures/content/world/terminus/hills/rejection/ferrow/face.yaml",
+  "test-fixtures/content/world/terminus/hills/rejection/ferrow/fall.yaml",
+  "test-fixtures/content/world/terminus/hills/rejection/ferrow/junction.yaml",
+  "test-fixtures/content/world/terminus/hills/rejection/ferrow/stope.yaml",
   "trade-farming/content/trade/farming/place/tract.yaml",
   "water/content/system/water/place/band/bed.yaml",
   "water/content/system/water/place/band/dark.yaml",

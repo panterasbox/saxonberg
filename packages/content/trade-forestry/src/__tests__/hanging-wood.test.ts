@@ -15,7 +15,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = join(CONTENT, 'rejection', 'content', 'world', 'terminus', 'hills', 'rejection');
+const REJECTION = join(CONTENT, 'test-fixtures', 'content', 'world', 'terminus', 'hills', 'rejection');
 const WOOD = join(REJECTION, 'hanging-wood');
 
 interface Row {
@@ -153,7 +153,7 @@ describe('the Hanging Wood', () => {
         expect(panels.has(p), `${p} propped twice`).toBe(false);
         panels.add(p);
         expect(shipped(p), p).toBe(true);
-        expect(row(join(CONTENT, 'rejection', 'content', `${p}.yaml`)).class).toBe('/trade/forestry/thing/Panel');
+        expect(row(join(CONTENT, 'test-fixtures', 'content', `${p}.yaml`)).class).toBe('/trade/forestry/thing/Panel');
       }
     }
     expect(panels.size).toBe(2);
@@ -207,7 +207,7 @@ describe('the Hanging Wood', () => {
   });
 
   it('the title admits cultivation — agricultural, not wild', () => {
-    const pack = YAML.parse(readFileSync(join(CONTENT, 'rejection', 'pack.yaml'), 'utf8')) as {
+    const pack = YAML.parse(readFileSync(join(CONTENT, 'test-fixtures', 'pack.yaml'), 'utf8')) as {
       requires: { title: Array<{ extent: string; landUse?: string; holder: { group?: string } }> };
     };
     const wood = pack.requires.title.find((t) => t.extent === '/world/terminus/hills/rejection/hanging-wood')!;
@@ -217,7 +217,7 @@ describe('the Hanging Wood', () => {
   });
 
   it('⭐ the venue ships no code', () => {
-    expect(existsSync(join(CONTENT, 'rejection', 'src'))).toBe(false);
+    expect(existsSync(join(CONTENT, 'test-fixtures', 'src', 'hills', 'rejection'))).toBe(false);
   });
 });
 

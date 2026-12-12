@@ -30,7 +30,10 @@ import YAML from 'yaml';
 import { Archetype } from '@saxonberg/server/mud/lib/archetype/Archetype';
 
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = join(CONTENT, 'rejection');
+// ⭐ Rejection folded into `test-fixtures` (launch-world-fold W1). The venue
+// is still its own subtree there; `venueFiles` reads only the rows that were
+// Rejection's, so a scan never sweeps up the rest of the test world.
+const REJECTION = join(CONTENT, 'test-fixtures');
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 
 function files(dir: string, pred: (f: string) => boolean): string[] {
@@ -48,6 +51,17 @@ function files(dir: string, pred: (f: string) => boolean): string[] {
   return out;
 }
 
+/** Rejection's own rows: its locality subtree and its ecology. */
+function venueFiles(pred: (f: string) => boolean): string[] {
+  return files(join(REJECTION, 'content'), pred).filter(
+    (rel) =>
+      rel.startsWith('content/world/terminus/hills/rejection/') ||
+      rel === 'content/world/terminus/hills/rejection.yaml' ||
+      rel.startsWith('content/stuff/idea/species/') ||
+      rel.startsWith('content/stuff/idea/biome/'),
+  );
+}
+
 function row(rel: string): { class?: string; data?: Record<string, unknown> } {
   return YAML.parse(readFileSync(join(REJECTION, rel), 'utf8')) as {
     class?: string;
@@ -58,13 +72,13 @@ function row(rel: string): { class?: string; data?: Record<string, unknown> } {
 describe('⭐⭐ a second mining town needs zero pack code', () => {
   it('the reference venue ships NO TypeScript AT ALL', () => {
     // The proof a reviewer can run in one line:
-    //   find packages/content/rejection -name '*.ts' | wc -l   →   0
-    expect(files(REJECTION, (f) => f.endsWith('.ts') || f.endsWith('.tsx'))).toEqual([]);
+    //   ls packages/content/test-fixtures/src/hills/rejection   →   absent
+    expect(existsSync(join(REJECTION, 'src', 'hills', 'rejection'))).toBe(false);
   });
 
   it('every class the venue names belongs to a trade, a system, or the platform', () => {
     const classes = new Set<string>();
-    for (const rel of files(REJECTION, (f) => f.endsWith('.yaml'))) {
+    for (const rel of venueFiles((f) => f.endsWith('.yaml'))) {
       const cls = row(rel).class;
       if (cls) classes.add(cls);
     }
@@ -286,7 +300,7 @@ describe('the venue itself', () => {
      * radius of the road is two exit pairs.
      */
     const seams: string[] = [];
-    for (const rel of files(REJECTION, (f) => f.endsWith('.yaml'))) {
+    for (const rel of venueFiles((f) => f.endsWith('.yaml'))) {
       const text = readFileSync(join(REJECTION, rel), 'utf8');
       if (/destination: \/world\/(?!terminus\/hills\/rejection)/.test(text)) seams.push(rel);
     }
@@ -373,7 +387,7 @@ describe('the venue itself', () => {
     // A zone is a template row, so a zone minted per procedurally-
     // discovered chamber would be the rowless mint D17 forbids. Seeded
     // pockets that are not authored stay grid cells with their own prose.
-    const zones = files(REJECTION, (f) => f.endsWith('.yaml')).filter((rel) =>
+    const zones = venueFiles((f) => f.endsWith('.yaml')).filter((rel) =>
       (row(rel).class ?? '').includes('/zone/CartesianZone') ||
       (row(rel).class ?? '').includes('/zone/SphericalZone'),
     );

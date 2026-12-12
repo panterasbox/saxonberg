@@ -35,8 +35,7 @@ declareFile({
   file: 'decomposition-content.dirty.wire.test.ts',
   packs: [
     'terminus',
-    'rejection',
-    'world-seed',
+    'test-fixtures',
     'trade-mining',
     'trade-carpentry',
     'trade-cordage',
@@ -46,7 +45,6 @@ declareFile({
     'arcana',
     'generic-objects',
     'base-library',
-    'test-fixtures',
     'water',
   ],
   dirtyReason: DIRTY_REASON,

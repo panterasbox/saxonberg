@@ -132,7 +132,9 @@ describe('the shipped packs (real discovery, no install)', () => {
     // ⭐ 76 → 77: tropes adds `morality-commons` (the optional roster — content only).
     // ⭐ 77 → 78: the Exchange build adds `exchange` (the register of lines and the works).
     // ⭐ 78 → 79: the Compact's law adds `compact-law` (the law kind + the constitution — content only).
-    expect(ids).toHaveLength(79);
+    // ⭐ 79 → 76: launch-world-fold W1 folds `world-seed`, `newbie-wilds` and
+    // `rejection` into `test-fixtures`.
+    expect(ids).toHaveLength(76);
     // A house's plumbing names the trade's runs and lengths.
     expect(ids.indexOf('hinkley-hills')).toBeGreaterThan(ids.indexOf('trade-plumbing'));
     // The colorman's trade orders after the trades whose oil, lime and
@@ -184,7 +186,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // name the counter or the shelf orders after the trade that ships
     // them — the general store, the market stalls, the pithead store,
     // the bale store, the farm shelf.
-    for (const namer of ['terminus', 'rejection', 'trade-textiles', 'hearts-delight']) {
+    for (const namer of ['terminus', 'test-fixtures', 'trade-textiles', 'hearts-delight']) {
       expect(ids.indexOf(namer)).toBeGreaterThan(ids.indexOf('trade-shopkeeping'));
     }
     // ⭐ The quarrying cut (extraction): the trade reads `/system/ground`'s
@@ -193,7 +195,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // not depend on a mine, which is the whole reason the column left the
     // mining trade in the first place.
     expect(ids.indexOf('trade-quarrying')).toBeGreaterThan(ids.indexOf('ground'));
-    expect(ids.indexOf('rejection')).toBeGreaterThan(ids.indexOf('trade-quarrying'));
+    expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf('trade-quarrying'));
     // ⭐ …and TERMINUS too, because the saltings' pans and the salt house's
     // brine hearth are rows on the trade's classes. Salt has three sources in
     // three different places and one trade behind all of them.
@@ -202,7 +204,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // ⚠ Three localities now name this one trade's classes, in three different
     // landscapes, which is the second-instance claim holding: a quarry, a
     // saltern and a peat moss are the same mechanism on different columns.
-    expect(ids.indexOf('world-seed')).toBeGreaterThan(
+    expect(ids.indexOf('test-fixtures')).toBeGreaterThan(
       ids.indexOf('trade-quarrying'),
     );
     // The metal chain: three capability packs, one venue over all three.
@@ -213,7 +215,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // so the venue orders after that trade too — and the fuel trade does
     // NOT, a customer of wood being installable without a forester.)
     for (const trade of ['trade-mining', 'trade-fuel', 'trade-smelting', 'trade-forestry']) {
-      expect(ids.indexOf('rejection')).toBeGreaterThan(ids.indexOf(trade));
+      expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf(trade));
     }
     // ⭐ The ground cut (ground build): `Deposit` and `GroundCharacter` are
     // `/system/ground`'s now, not two trades'. Everything that names either
@@ -224,7 +226,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     for (const consumer of [
       'trade-mining',
       'trade-farming',
-      'rejection',
+      'test-fixtures',
       'eternal-university',
       'hearts-delight',
     ]) {
@@ -277,7 +279,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // The watershed cut: the three packs whose content names the water
     // pack's classes (`/system/water/thing/Conduit`, `StorageNode`) or its
     // `Watercourse` rows must install after it.
-    for (const namer of ['world-seed', 'terminus', 'hinkley-hills']) {
+    for (const namer of ['test-fixtures', 'terminus', 'hinkley-hills']) {
       expect(ids.indexOf(namer)).toBeGreaterThan(ids.indexOf('water'));
     }
     // ⭐ The TPA cut: every locality whose rows name
@@ -288,7 +290,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     for (const namer of [
       'terminus',
       'hinkley-hills',
-      'newbie-wilds',
+      'test-fixtures',
       'saxonberg-lounge',
     ]) {
       expect(ids.indexOf(namer)).toBeGreaterThan(ids.indexOf('tpa'));
@@ -308,7 +310,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // transport system's `FordExit` — so both install after the pack
     // that ships the classes. The mechanism is the system's; a road up
     // somebody's valley is the realm's.
-    for (const namer of ['world-seed', 'terminus', 'trade-haulage']) {
+    for (const namer of ['test-fixtures', 'terminus', 'trade-haulage']) {
       expect(ids.indexOf(namer)).toBeGreaterThan(ids.indexOf('transport'));
     }
     // …and the depot's rows are the trade's while the QUAY is the
@@ -322,7 +324,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // world-seed ships the feeder rows; hearts-delight is oil-lit from a
     // store — so each names the energy pack's classes and installs after it.
     // The mechanism is the system's; a town's lamps are the realm's.
-    for (const namer of ['world-seed', 'terminus', 'hearts-delight']) {
+    for (const namer of ['test-fixtures', 'terminus', 'hearts-delight']) {
       expect(ids.indexOf(namer)).toBeGreaterThan(ids.indexOf('energy'));
     }
   });

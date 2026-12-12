@@ -46,12 +46,11 @@ export const DIRTY_REASON =
 declareFile({
   file: 'climate-and-water.dirty.wire.test.ts',
   packs: [
-    'world-seed',
+    'test-fixtures',
     'water',
     'transport',
     'trade-quarrying',
     'trade-forestry',
-    'rejection',
     'terminus',
     'eternal-university',
     'generic-objects',

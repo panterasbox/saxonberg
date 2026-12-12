@@ -78,7 +78,7 @@ declareFile({
     'trade-forestry',
     'transport',
     'trade-distilling',
-    'rejection',
+    'test-fixtures',
     'hollow-mere',
   ],
   dirtyReason: DIRTY_REASON,

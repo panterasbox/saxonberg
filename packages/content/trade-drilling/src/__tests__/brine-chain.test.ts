@@ -28,7 +28,7 @@ import YAML from 'yaml';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = `${CONTENT}rejection/content/world/terminus/hills/rejection/`;
+const REJECTION = `${CONTENT}test-fixtures/content/world/terminus/hills/rejection/`;
 const QUARRYING = `${CONTENT}trade-quarrying/content/trade/quarrying/`;
 const BASE = `${CONTENT}base-library/content/`;
 

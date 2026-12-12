@@ -64,10 +64,9 @@ declareFile({
     'ground',
     'generic-objects',
     'base-library',
-    'rejection',
+    'test-fixtures',
     'terminus',
-    'world-seed',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

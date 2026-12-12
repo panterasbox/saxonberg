@@ -46,10 +46,10 @@ export const DIRTY_REASON =
 declareFile({
   file: 'paper.dirty.wire.test.ts',
   packs: [
-    'terminus', 'hearts-delight', 'rejection', 'residence', 'trade-papermaking', 'trade-printing',
+    'terminus', 'hearts-delight', 'test-fixtures', 'residence', 'trade-papermaking', 'trade-printing',
     'trade-painting', 'trade-milling', 'trade-haulage', 'trade-shopkeeping', 'trade-tanning',
     'trade-smelting', 'trade-diving', 'trade-dyeing', 'arcana', 'arcane-library', 'water',
-    'world-seed', 'generic-objects', 'base-library', 'distribution',
+    'generic-objects', 'base-library', 'distribution',
   ],
   dirtyReason: DIRTY_REASON,
 });

@@ -32,12 +32,14 @@ import YAML from 'yaml';
 const __filename = fileURLToPath(import.meta.url);
 // The Locality rows: the realm + city are the terminus pack's (at their
 // /platform paths — idea-rows D16: a world without the pack has no
-// Terminus), the rest world-seed's. Both roots are searched; the
+// Terminus), the lounge's the lounge pack's, the rest test-fixtures'.
+// Every root is searched; the
 // /platform/idea/Locality folder row itself stays the platform pack's.
 const PLATFORM_DIR = join(dirname(__filename), '../../../../../../content/platform/content/platform/idea/Locality');
 const TERMINUS_DIR = join(dirname(__filename), '../../../../../../content/terminus/content/platform/idea/Locality');
-const SEEDS_DIR = join(dirname(__filename), '../../../../../../content/world-seed/content/stuff/idea/Locality');
-const ROOTS = [SEEDS_DIR, TERMINUS_DIR];
+const SEEDS_DIR = join(dirname(__filename), '../../../../../../content/test-fixtures/content/stuff/idea/Locality');
+const LOUNGE_DIR = join(dirname(__filename), '../../../../../../content/saxonberg-lounge/content/stuff/idea/Locality');
+const ROOTS = [SEEDS_DIR, LOUNGE_DIR, TERMINUS_DIR];
 
 interface AddressSeed {
   class: string;
@@ -57,7 +59,7 @@ function listYamlsRelative(dir: string): string[] {
     if (statSync(full).isDirectory()) {
       out.push(...listYamlsRelative(full));
     } else if (entry.endsWith('.yaml')) {
-      out.push(relative(full.startsWith(TERMINUS_DIR) ? TERMINUS_DIR : SEEDS_DIR, full));
+      out.push(relative(ROOTS.find((r) => full.startsWith(r))!, full));
     }
   }
   return out;
@@ -145,7 +147,7 @@ describe('Address roster — slim demonstrative inventory', () => {
       // city, and a SIBLING of the city like Hinkley and Rejection:
       // `terminus/hearts-delight`.
       //
-      // ⚠⚠ It lives in `world-seed` rather than in its own pack, and
+      // ⚠⚠ It lived in `world-seed` (now `test-fixtures`) rather than in its own pack, and
       // that is the whole reason it is in this roster at all.
       // `AddressRegistry.onCreate` walks
       // `TemplatePathRosters.locality`, so a Locality row anywhere else
@@ -166,6 +168,10 @@ describe('Address roster — slim demonstrative inventory', () => {
       'south.yaml',
       'pair-wet.yaml',
       'pair-arid.yaml',
+      // The testbed's own two (launch-world-fold W1: they share the folded
+      // Locality folder with the rest of the test world).
+      'testbed.yaml',
+      'testbed-annex.yaml',
     ]);
     const actual = new Set(ROOTS.flatMap((r) => listYamlsRelative(r)));
     expect(actual).toEqual(expected);

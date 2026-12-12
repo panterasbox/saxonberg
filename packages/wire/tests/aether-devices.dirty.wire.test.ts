@@ -55,7 +55,7 @@ declareFile({
     'eternal-university',
     'terminus',
     'saxonberg-lounge',
-    'world-seed',
+    'test-fixtures',
     'energy',
     'arcana',
     'corpo-hollis',
@@ -67,8 +67,7 @@ declareFile({
     'corpo-goodkin',
     'tpa',
     'hinkley-hills',
-    'test-fixtures',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

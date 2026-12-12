@@ -88,7 +88,7 @@ const SEEDS = fileURLToPath(new URL('../../../../../../content/generic-objects/c
 /** The newbie-wilds content now ships as a pack; resolve its root the way
  *  the installer does (module resolution of the workspace package). */
 const WILDS = join(
-  dirname(createRequire(import.meta.url).resolve('@saxonberg/content-newbie-wilds/package.json')),
+  dirname(createRequire(import.meta.url).resolve('@saxonberg/content-test-fixtures/package.json')),
   'content',
 );
 

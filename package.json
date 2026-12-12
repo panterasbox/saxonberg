@@ -22,9 +22,7 @@
     "@saxonberg/content-hollow-mere": "workspace:*",
     "@saxonberg/content-hinkley-hills": "workspace:*",
     "@saxonberg/content-morality-commons": "workspace:*",
-    "@saxonberg/content-newbie-wilds": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
-    "@saxonberg/content-rejection": "workspace:*",
     "@saxonberg/content-residence": "workspace:*",
     "@saxonberg/content-saxonberg-lounge": "workspace:*",
     "@saxonberg/content-species-and-names": "workspace:*",
@@ -79,7 +77,6 @@
     "@saxonberg/content-waponi-woo": "workspace:*",
     "@saxonberg/content-water": "workspace:*",
     "@saxonberg/content-wiki-starter": "workspace:*",
-    "@saxonberg/content-world-seed": "workspace:*",
     "@saxonberg/content-trade-diving": "workspace:*"
   },
   "scripts": {

@@ -54,10 +54,10 @@ export const DIRTY_REASON =
 declareFile({
   file: 'paint.dirty.wire.test.ts',
   packs: [
-    'terminus', 'rejection', 'residence', 'trade-painting', 'trade-forestry', 'trade-distilling',
+    'terminus', 'test-fixtures', 'residence', 'trade-painting', 'trade-forestry', 'trade-distilling',
     'trade-chandlery', 'trade-coopering', 'trade-milling', 'trade-farming', 'trade-tanning', 'trade-fishing',
     'trade-ranching', 'trade-dairying', 'trade-quarrying', 'trade-shopkeeping', 'water',
-    'world-seed', 'generic-objects', 'base-library',
+    'generic-objects', 'base-library',
   ],
   dirtyReason: DIRTY_REASON,
 });

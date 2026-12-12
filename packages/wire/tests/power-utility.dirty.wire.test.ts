@@ -79,7 +79,7 @@ declareFile({
   file: 'power-utility.dirty.wire.test.ts',
   packs: [
     'platform',
-    'world-seed',
+    'test-fixtures',
     'terminus',
     'energy',
     'water',
@@ -87,7 +87,6 @@ declareFile({
     'trade-shopkeeping',
     'eternal-university',
     'residence',
-    'test-fixtures',
     'exchange',
   ],
   dirtyReason: DIRTY_REASON,

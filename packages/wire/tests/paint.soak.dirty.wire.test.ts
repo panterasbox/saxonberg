@@ -34,7 +34,7 @@ declareFile({
   file: 'paint.soak.dirty.wire.test.ts',
   packs: [
     'terminus', 'residence', 'trade-painting', 'trade-chandlery', 'trade-milling', 'trade-farming',
-    'trade-quarrying', 'trade-shopkeeping', 'water', 'world-seed', 'generic-objects', 'base-library',
+    'trade-quarrying', 'trade-shopkeeping', 'water', 'test-fixtures', 'generic-objects', 'base-library',
   ],
   dirtyReason: DIRTY_REASON,
 });

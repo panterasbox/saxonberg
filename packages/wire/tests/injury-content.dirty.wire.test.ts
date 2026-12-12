@@ -75,7 +75,7 @@ import { Session, declareFile, uniqueHandle, expectOk } from '../src/harness';
  */
 declareFile({
   file: 'injury-content.dirty.wire.test.ts',
-  packs: ['newbie-wilds', 'terminus', 'generic-objects', 'species-and-names'],
+  packs: ['test-fixtures', 'terminus', 'generic-objects', 'species-and-names'],
   dirtyReason:
     'reads the general store stock sheet, the newbie-wilds crossroads and ' +
     'meadow, and the spell catalogue — placeholder content, not the scaffold',

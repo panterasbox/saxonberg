@@ -49,7 +49,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKS = join(HERE, '..', '..', '..');
 const REJECTION = join(
   PACKS,
-  'rejection',
+  'test-fixtures',
   'content',
   'world',
   'terminus',

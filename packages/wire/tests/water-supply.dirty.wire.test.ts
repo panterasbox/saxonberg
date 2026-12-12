@@ -22,7 +22,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'water-supply.dirty.wire.test.ts',
-  packs: ['platform', 'water', 'terminus', 'hearts-delight', 'trade-plumbing', 'rejection'],
+  packs: ['platform', 'water', 'terminus', 'hearts-delight', 'trade-plumbing', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 

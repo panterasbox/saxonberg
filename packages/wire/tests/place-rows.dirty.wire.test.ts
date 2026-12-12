@@ -22,7 +22,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'place-rows.dirty.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'base-library', 'water', 'terminus', 'hearts-delight', 'newbie-wilds'],
+  packs: ['platform', 'generic-objects', 'base-library', 'water', 'terminus', 'hearts-delight', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 

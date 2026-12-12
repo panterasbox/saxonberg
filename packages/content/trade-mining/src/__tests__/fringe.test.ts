@@ -31,7 +31,7 @@ import Deposit from '@saxonberg/content-ground/src/idea/Deposit';
 import type { Point } from '@saxonberg/content-ground/src/idea/Deposit';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REJECTION = join(HERE, '..', '..', '..', 'rejection', 'content', 'world', 'terminus', 'hills', 'rejection');
+const REJECTION = join(HERE, '..', '..', '..', 'test-fixtures', 'content', 'world', 'terminus', 'hills', 'rejection');
 
 const GOETHITE = '/stuff/idea/material/mineral/goethite';
 const SIDERITE = '/stuff/idea/material/mineral/siderite';

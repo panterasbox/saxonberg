@@ -62,10 +62,9 @@ declareFile({
     'generic-objects',
     'base-library',
     'hearts-delight',
-    'rejection',
+    'test-fixtures',
     'terminus',
-    'world-seed',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

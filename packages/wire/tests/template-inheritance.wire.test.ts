@@ -62,7 +62,7 @@ declareFile({
     'trade-farming',
     'trade-bottling',
     'generic-objects',
-    'world-seed',
+    'test-fixtures',
     'eternal-university',
     'ground',
   ],

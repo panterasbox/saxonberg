@@ -68,7 +68,7 @@ declareFile({
     'hearts-delight',
     'terminus',
     'water',
-    'world-seed',
+    'test-fixtures',
   ],
   dirtyReason: DIRTY_REASON,
 });

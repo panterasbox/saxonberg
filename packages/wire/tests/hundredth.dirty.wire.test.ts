@@ -82,7 +82,6 @@ declareFile({
     'terminus',
     'transport',
     'tpa',
-    'newbie-wilds',
     'water',
     'trade-mining',
     'trade-ice',

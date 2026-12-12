@@ -32,7 +32,7 @@ declareFile({
     'trade-medicine',
     'corpo-goodkin',
     'energy',
-    'newbie-wilds',
+    'test-fixtures',
     'generic-objects',
     'species-and-names',
     'base-library',

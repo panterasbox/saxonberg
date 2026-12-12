@@ -13,7 +13,7 @@ export const DIRTY_REASON = 'pins Terminus at a winter dawn and moves the world 
 
 declareFile({
   file: 'cast-in-winter.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus', 'hearts-delight', 'hollow-mere', 'world-seed'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus', 'hearts-delight', 'hollow-mere', ],
   dirtyReason: DIRTY_REASON,
 });
 

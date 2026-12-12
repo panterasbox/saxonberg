@@ -39,7 +39,7 @@ describe('the steading paddock gate (drive 18)', () => {
   afterEach(() => StuffApi.clearAll());
 
   it('⭐ a bare mule passes; a mule with its pannier pair does not, and says why', async () => {
-    const yard = row('@saxonberg/content-newbie-wilds', 'world', 'newbie-wilds', 'steading', 'yard.yaml');
+    const yard = row('@saxonberg/content-test-fixtures', 'world', 'newbie-wilds', 'steading', 'yard.yaml');
     const opening = (yard.data['exits'] as Record<string, { opening: { width: number; height: number } }>)['north']!
       .opening;
     const species = row(

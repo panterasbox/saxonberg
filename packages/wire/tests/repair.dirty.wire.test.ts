@@ -57,7 +57,7 @@ declareFile({
     'base-library',
     'hearthworks',
     'hearts-delight',
-    'rejection',
+    'test-fixtures',
     'terminus',
   ],
   dirtyReason: DIRTY_REASON,

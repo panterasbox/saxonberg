@@ -85,7 +85,7 @@ declareFile({
     'ground',
     'generic-objects',
     'base-library',
-    'rejection',
+    'test-fixtures',
     'terminus',
   ],
   dirtyReason: DIRTY_REASON,

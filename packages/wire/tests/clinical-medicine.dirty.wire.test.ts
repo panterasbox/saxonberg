@@ -24,7 +24,7 @@ declareFile({
   packs: [
     'terminus',
     'trade-medicine',
-    'newbie-wilds',
+    'test-fixtures',
     'generic-objects',
     'species-and-names',
     'trade-forestry',

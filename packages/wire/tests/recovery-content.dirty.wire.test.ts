@@ -16,7 +16,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'recovery-content.dirty.wire.test.ts',
   packs: [
-    'newbie-wilds',
+    'test-fixtures',
     'terminus',
     'generic-objects',
     'species-and-names',

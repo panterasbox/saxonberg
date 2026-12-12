@@ -41,7 +41,7 @@ import {
 
 declareFile({
   file: 'logistics.wire.test.ts',
-  packs: ['transport', 'trade-haulage', 'terminus', 'rejection', 'world-seed'],
+  packs: ['transport', 'trade-haulage', 'terminus', 'test-fixtures', ],
 });
 
 const SQUARE = '/world/terminus/city/market/square';

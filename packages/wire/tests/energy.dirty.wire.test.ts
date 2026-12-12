@@ -59,7 +59,7 @@ declareFile({
   file: 'energy.dirty.wire.test.ts',
   packs: [
     'platform',
-    'world-seed',
+    'test-fixtures',
     'terminus',
     'hearts-delight',
     'trade-fuel',

@@ -39,7 +39,7 @@ import { DEPTH_FRACTION, SURVEYING } from '../lib/GroundChannel';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const REJECTION = fileURLToPath(
-  new URL('../../../rejection/content/world/terminus/hills/rejection/', import.meta.url),
+  new URL('../../../test-fixtures/content/world/terminus/hills/rejection/', import.meta.url),
 );
 const MINING = fileURLToPath(
   new URL('../../../trade-mining/content/trade/mining/', import.meta.url),

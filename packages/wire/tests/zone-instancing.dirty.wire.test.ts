@@ -58,7 +58,7 @@ declareFile({
     'generic-objects',
     'water',
     'transport',
-    'world-seed',
+    'test-fixtures',
     'trade-diving',
   ],
   dirtyReason: DIRTY_REASON,

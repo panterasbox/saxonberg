@@ -94,7 +94,7 @@ describe('⭐ a city holds its own feeders', () => {
   });
 
   it('the commons carries no feeder any more', () => {
-    expect(existsSync(content('world-seed', 'stuff/idea/Feeder'))).toBe(false);
+    expect(existsSync(content('test-fixtures', 'stuff/idea/Feeder'))).toBe(false);
   });
 });
 

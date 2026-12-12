@@ -56,7 +56,7 @@ declareFile({
     'eternal-university',
     'terminus',
     'hearts-delight',
-    'world-seed',
+    'test-fixtures',
     'water',
     'ground',
     'trade-farming',

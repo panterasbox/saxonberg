@@ -75,7 +75,6 @@ declareFile({
     'terminus',
     'hearts-delight',
     'hearthworks',
-    'rejection',
     'eternal-university',
     'trade-distilling',
     'trade-hospitality',

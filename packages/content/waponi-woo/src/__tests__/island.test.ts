@@ -30,7 +30,7 @@ describe('Waponi Woo', () => {
 
   it('⭐ is reachable by sea: the Greywater node lands at the landing, and the landing has a ring to make fast to', () => {
     const node = YAML.parse(
-      readFileSync(join(CONTENT, '../../world-seed/content/stuff/idea/WaterExpanse/greywater/waponi-woo.yaml'), 'utf8'),
+      readFileSync(join(CONTENT, '../../test-fixtures/content/stuff/idea/WaterExpanse/greywater/waponi-woo.yaml'), 'utf8'),
     );
     expect(node.data.kind).toBe('place');
     expect(node.data.destination).toBe(`${W}/place/landing`);

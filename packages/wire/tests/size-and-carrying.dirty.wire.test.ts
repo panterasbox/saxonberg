@@ -51,7 +51,7 @@ declareFile({
     'generic-objects',
     'species-and-names',
     'saxonberg-lounge',
-    'newbie-wilds',
+    'test-fixtures',
     'terminus',
     'eternal-university',
     'residence',

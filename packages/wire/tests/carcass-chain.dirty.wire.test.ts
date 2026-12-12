@@ -166,7 +166,7 @@ declareFile({
     'generic-objects',
     'base-library',
     'hearts-delight',
-    'rejection',
+    'test-fixtures',
     'terminus',
   ],
   dirtyReason: DIRTY_REASON,

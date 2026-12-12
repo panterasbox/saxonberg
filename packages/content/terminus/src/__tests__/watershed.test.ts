@@ -47,7 +47,7 @@ import StorageNode from '@saxonberg/content-water/src/thing/StorageNode';
 const YEAR = 365 * 86_400;
 
 /** The packs whose content this file reads. */
-const PACKS = ['world-seed', 'terminus', 'hinkley-hills'] as const;
+const PACKS = ['test-fixtures', 'terminus', 'hinkley-hills'] as const;
 
 function packFile(pack: string, rel: string): string {
   return fileURLToPath(new URL(`../../../${pack}/content/${rel}`, import.meta.url));

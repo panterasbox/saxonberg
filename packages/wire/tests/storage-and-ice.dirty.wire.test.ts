@@ -48,7 +48,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'storage-and-ice.dirty.wire.test.ts',
   packs: [
-    'world-seed',
+    'test-fixtures',
     'water',
     'trade-ice',
     'hollow-mere',

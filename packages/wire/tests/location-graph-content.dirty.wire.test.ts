@@ -35,7 +35,7 @@ declareFile({
     'wiki-starter',
     'generic-objects',
     'terminus',
-    'world-seed',
+    'test-fixtures',
     'eternal-university',
     'saxonberg-lounge',
     'tpa',

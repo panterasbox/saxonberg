@@ -90,7 +90,7 @@ function rowsUnder(pack: string): Array<{ file: string; data: Record<string, unk
 }
 
 describe('title is not content (metal chain R4)', () => {
-  const rows = [...rowsUnder('trade-mining'), ...rowsUnder('rejection')];
+  const rows = [...rowsUnder('trade-mining'), ...rowsUnder('test-fixtures')];
 
   it('⚠ the scan reads a real corpus — it would pass identically finding nothing', () => {
     expect(rows.length).toBeGreaterThan(50);

@@ -178,7 +178,7 @@ describe('the moor', () => {
     // ⚠ Not `mere`/`water` — the heath floor's pool answers to both.
     expect(heath.details.tarn!.keywords).not.toContain('mere');
     expect(heath.details.tarn!.keywords).not.toContain('water');
-    const pkg = JSON.parse(readFileSync(join(PACKS, 'world-seed', 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
+    const pkg = JSON.parse(readFileSync(join(PACKS, 'test-fixtures', 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
     expect(pkg.dependencies['@saxonberg/content-water']).toBeDefined();
     expect(pkg.dependencies['@saxonberg/content-trade-fishing']).toBeUndefined();
   });

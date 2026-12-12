@@ -34,10 +34,9 @@ export const DIRTY_REASON =
 declareFile({
   file: 'navigation.dirty.wire.test.ts',
   packs: [
-    'world-seed',
+    'test-fixtures',
     'terminus',
     'eternal-university',
-    'newbie-wilds',
     'residence',
     'transport',
     'water',

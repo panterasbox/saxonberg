@@ -43,7 +43,7 @@ declareFile({
   file: 'cold-storage.dirty.wire.test.ts',
   packs: [
     'platform',
-    'world-seed',
+    'test-fixtures',
     'terminus',
     'energy',
     'generic-objects',

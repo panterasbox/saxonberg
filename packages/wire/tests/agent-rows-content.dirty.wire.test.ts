@@ -16,7 +16,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'agent-rows-content.dirty.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'saxonberg-lounge', 'terminus', 'hearts-delight', 'transport', 'newbie-wilds', 'hollow-mere'],
+  packs: ['platform', 'generic-objects', 'saxonberg-lounge', 'terminus', 'hearts-delight', 'transport', 'test-fixtures', 'hollow-mere'],
   dirtyReason: DIRTY_REASON,
 });
 

@@ -47,7 +47,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'harbors.soak.dirty.wire.test.ts',
-  packs: ['platform', 'terminus', 'water', 'transport', 'world-seed', 'trade-diving', 'waponi-woo', 'generic-objects'],
+  packs: ['platform', 'terminus', 'water', 'transport', 'test-fixtures', 'trade-diving', 'waponi-woo', 'generic-objects'],
   dirtyReason: DIRTY_REASON,
 });
 

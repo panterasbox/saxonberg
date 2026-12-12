@@ -30,7 +30,7 @@ declareFile({
     'trade-smithing',
     'terminus',
     'hearthworks',
-    'rejection',
+    'test-fixtures',
     'generic-objects',
   ],
   dirtyReason: DIRTY_REASON,

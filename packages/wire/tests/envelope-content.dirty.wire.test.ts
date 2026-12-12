@@ -21,9 +21,8 @@ declareFile({
   file: 'envelope-content.dirty.wire.test.ts',
   packs: [
     'terminus',
-    'world-seed',
+    'test-fixtures',
     'hearthworks',
-    'rejection',
     'generic-objects',
     'eternal-university',
     'saxonberg-lounge',

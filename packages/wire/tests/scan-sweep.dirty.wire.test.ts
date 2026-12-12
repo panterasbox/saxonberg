@@ -62,7 +62,7 @@ declareFile({
   file: 'scan-sweep.dirty.wire.test.ts',
   packs: [
     'terminus', 'hearthworks', 'eternal-university', 'hearts-delight',
-    'hinkley-hills', 'residence', 'water', 'world-seed', 'trade-ranching',
+    'hinkley-hills', 'residence', 'water', 'test-fixtures', 'trade-ranching',
     'trade-cooking',
   ],
   dirtyReason: DIRTY_REASON,

@@ -56,7 +56,7 @@ declareFile({
     'trade-tanning',
     'trade-winemaking',
     'water',
-    'world-seed',
+    'test-fixtures',
   ],
   dirtyReason: DIRTY_REASON,
 });

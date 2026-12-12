@@ -17,7 +17,7 @@ const data = (pack: string, rel: string): Record<string, unknown> =>
   doc(pack, rel).data as Record<string, unknown>;
 
 describe('sulfur is caprock', () => {
-  const bands = (data('rejection', '/world/terminus/hills/rejection/idea/deposit/quarry-hill.yaml')
+  const bands = (data('test-fixtures', '/world/terminus/hills/rejection/idea/deposit/quarry-hill.yaml')
     .stratigraphy as Array<{ toZ: number; host: string; wins?: string }>);
 
   it('a dig past the coal and before the salt wins a nodule of sulfur', () => {

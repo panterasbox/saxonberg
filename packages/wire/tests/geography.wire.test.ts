@@ -56,7 +56,7 @@ declareFile({
   packs: [
     'saxonberg-lounge',
     'terminus',
-    'world-seed',
+    'test-fixtures',
     'hinkley-hills',
     'hollow-mere',
     'generic-objects',

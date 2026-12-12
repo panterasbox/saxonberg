@@ -92,9 +92,9 @@ describe('the tinker\'s round (D15)', () => {
   });
 
   it('⭐ the Rejection stop is the SMELTER — a fire for iron (D15, D19)', () => {
-    const smelter = row(`${PACKS}rejection/content/`, 'world/terminus/hills/rejection/place/smelter.yaml');
+    const smelter = row(`${PACKS}test-fixtures/content/`, 'world/terminus/hills/rejection/place/smelter.yaml');
     expect(JSON.stringify(smelter.data!.props)).toMatch(/mending-slate/);
-    const shed = row(`${PACKS}rejection/content/`, 'world/terminus/hills/rejection/place/provisioning.yaml');
+    const shed = row(`${PACKS}test-fixtures/content/`, 'world/terminus/hills/rejection/place/provisioning.yaml');
     expect(JSON.stringify(shed.data!.props)).not.toMatch(/mending-slate/);
   });
 });

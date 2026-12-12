@@ -71,15 +71,9 @@ importers:
       '@saxonberg/content-morality-commons':
         specifier: workspace:*
         version: link:packages/content/morality-commons
-      '@saxonberg/content-newbie-wilds':
-        specifier: workspace:*
-        version: link:packages/content/newbie-wilds
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:packages/content/platform
-      '@saxonberg/content-rejection':
-        specifier: workspace:*
-        version: link:packages/content/rejection
       '@saxonberg/content-residence':
         specifier: workspace:*
         version: link:packages/content/residence
@@ -242,9 +236,6 @@ importers:
       '@saxonberg/content-wiki-starter':
         specifier: workspace:*
         version: link:packages/content/wiki-starter
-      '@saxonberg/content-world-seed':
-        specifier: workspace:*
-        version: link:packages/content/world-seed
     devDependencies:
       '@typescript-eslint/eslint-plugin':
         specifier: ^7.0.0
@@ -774,9 +765,6 @@ importers:
       '@saxonberg/content-water':
         specifier: workspace:*
         version: link:../water
-      '@saxonberg/content-world-seed':
-        specifier: workspace:*
-        version: link:../world-seed
 
   packages/content/hinkley-hills:
     dependencies:
@@ -882,113 +870,8 @@ importers:
         specifier: workspace:*
         version: link:../../types
 
-  packages/content/newbie-wilds:
-    dependencies:
-      '@saxonberg/content-generic-objects':
-        specifier: workspace:*
-        version: link:../generic-objects
-      '@saxonberg/content-platform':
-        specifier: workspace:*
-        version: link:../platform
-      '@saxonberg/content-tpa':
-        specifier: workspace:*
-        version: link:../tpa
-      '@saxonberg/content-trade-tanning':
-        specifier: workspace:*
-        version: link:../trade-tanning
-      '@saxonberg/content-transport':
-        specifier: workspace:*
-        version: link:../transport
-      '@saxonberg/content-water':
-        specifier: workspace:*
-        version: link:../water
-      '@saxonberg/server':
-        specifier: workspace:*
-        version: link:../../server
-      '@saxonberg/types':
-        specifier: workspace:*
-        version: link:../../types
-
   packages/content/platform:
     dependencies:
-      '@saxonberg/server':
-        specifier: workspace:*
-        version: link:../../server
-      '@saxonberg/types':
-        specifier: workspace:*
-        version: link:../../types
-
-  packages/content/rejection:
-    dependencies:
-      '@saxonberg/content-base-library':
-        specifier: workspace:*
-        version: link:../base-library
-      '@saxonberg/content-generic-objects':
-        specifier: workspace:*
-        version: link:../generic-objects
-      '@saxonberg/content-ground':
-        specifier: workspace:*
-        version: link:../ground
-      '@saxonberg/content-platform':
-        specifier: workspace:*
-        version: link:../platform
-      '@saxonberg/content-species-and-names':
-        specifier: workspace:*
-        version: link:../species-and-names
-      '@saxonberg/content-trade-ceramics':
-        specifier: workspace:*
-        version: link:../trade-ceramics
-      '@saxonberg/content-trade-chandlery':
-        specifier: workspace:*
-        version: link:../trade-chandlery
-      '@saxonberg/content-trade-cooking':
-        specifier: workspace:*
-        version: link:../trade-cooking
-      '@saxonberg/content-trade-dairying':
-        specifier: workspace:*
-        version: link:../trade-dairying
-      '@saxonberg/content-trade-drilling':
-        specifier: workspace:*
-        version: link:../trade-drilling
-      '@saxonberg/content-trade-farming':
-        specifier: workspace:*
-        version: link:../trade-farming
-      '@saxonberg/content-trade-forestry':
-        specifier: workspace:*
-        version: link:../trade-forestry
-      '@saxonberg/content-trade-fuel':
-        specifier: workspace:*
-        version: link:../trade-fuel
-      '@saxonberg/content-trade-glass':
-        specifier: workspace:*
-        version: link:../trade-glass
-      '@saxonberg/content-trade-mining':
-        specifier: workspace:*
-        version: link:../trade-mining
-      '@saxonberg/content-trade-plumbing':
-        specifier: workspace:*
-        version: link:../trade-plumbing
-      '@saxonberg/content-trade-potash':
-        specifier: workspace:*
-        version: link:../trade-potash
-      '@saxonberg/content-trade-quarrying':
-        specifier: workspace:*
-        version: link:../trade-quarrying
-      '@saxonberg/content-trade-ranching':
-        specifier: workspace:*
-        version: link:../trade-ranching
-      '@saxonberg/content-trade-shopkeeping':
-        specifier: workspace:*
-        version: link:../trade-shopkeeping
-      '@saxonberg/content-trade-smelting':
-        specifier: workspace:*
-        version: link:../trade-smelting
-      '@saxonberg/content-trade-smithing':
-        specifier: workspace:*
-        version: link:../trade-smithing
-      '@saxonberg/content-transport':
-        specifier: workspace:*
-        version: link:../transport
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -1249,12 +1132,18 @@ importers:
       '@saxonberg/content-arcane-library':
         specifier: workspace:*
         version: link:../arcane-library
+      '@saxonberg/content-base-library':
+        specifier: workspace:*
+        version: link:../base-library
       '@saxonberg/content-energy':
         specifier: workspace:*
         version: link:../energy
       '@saxonberg/content-generic-objects':
         specifier: workspace:*
         version: link:../generic-objects
+      '@saxonberg/content-ground':
+        specifier: workspace:*
+        version: link:../ground
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
@@ -1264,18 +1153,69 @@ importers:
       '@saxonberg/content-tpa':
         specifier: workspace:*
         version: link:../tpa
+      '@saxonberg/content-trade-ceramics':
+        specifier: workspace:*
+        version: link:../trade-ceramics
+      '@saxonberg/content-trade-chandlery':
+        specifier: workspace:*
+        version: link:../trade-chandlery
+      '@saxonberg/content-trade-cooking':
+        specifier: workspace:*
+        version: link:../trade-cooking
+      '@saxonberg/content-trade-dairying':
+        specifier: workspace:*
+        version: link:../trade-dairying
       '@saxonberg/content-trade-distilling':
         specifier: workspace:*
         version: link:../trade-distilling
+      '@saxonberg/content-trade-drilling':
+        specifier: workspace:*
+        version: link:../trade-drilling
+      '@saxonberg/content-trade-farming':
+        specifier: workspace:*
+        version: link:../trade-farming
+      '@saxonberg/content-trade-forestry':
+        specifier: workspace:*
+        version: link:../trade-forestry
+      '@saxonberg/content-trade-fuel':
+        specifier: workspace:*
+        version: link:../trade-fuel
+      '@saxonberg/content-trade-glass':
+        specifier: workspace:*
+        version: link:../trade-glass
+      '@saxonberg/content-trade-mining':
+        specifier: workspace:*
+        version: link:../trade-mining
+      '@saxonberg/content-trade-plumbing':
+        specifier: workspace:*
+        version: link:../trade-plumbing
+      '@saxonberg/content-trade-potash':
+        specifier: workspace:*
+        version: link:../trade-potash
+      '@saxonberg/content-trade-quarrying':
+        specifier: workspace:*
+        version: link:../trade-quarrying
       '@saxonberg/content-trade-ranching':
         specifier: workspace:*
         version: link:../trade-ranching
       '@saxonberg/content-trade-shopkeeping':
         specifier: workspace:*
         version: link:../trade-shopkeeping
+      '@saxonberg/content-trade-smelting':
+        specifier: workspace:*
+        version: link:../trade-smelting
+      '@saxonberg/content-trade-smithing':
+        specifier: workspace:*
+        version: link:../trade-smithing
+      '@saxonberg/content-trade-tanning':
+        specifier: workspace:*
+        version: link:../trade-tanning
       '@saxonberg/content-transport':
         specifier: workspace:*
         version: link:../transport
+      '@saxonberg/content-water':
+        specifier: workspace:*
+        version: link:../water
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server
@@ -2922,36 +2862,6 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
-      '@saxonberg/server':
-        specifier: workspace:*
-        version: link:../../server
-      '@saxonberg/types':
-        specifier: workspace:*
-        version: link:../../types
-
-  packages/content/world-seed:
-    dependencies:
-      '@saxonberg/content-energy':
-        specifier: workspace:*
-        version: link:../energy
-      '@saxonberg/content-generic-objects':
-        specifier: workspace:*
-        version: link:../generic-objects
-      '@saxonberg/content-ground':
-        specifier: workspace:*
-        version: link:../ground
-      '@saxonberg/content-platform':
-        specifier: workspace:*
-        version: link:../platform
-      '@saxonberg/content-trade-quarrying':
-        specifier: workspace:*
-        version: link:../trade-quarrying
-      '@saxonberg/content-transport':
-        specifier: workspace:*
-        version: link:../transport
-      '@saxonberg/content-water':
-        specifier: workspace:*
-        version: link:../water
       '@saxonberg/server':
         specifier: workspace:*
         version: link:../../server

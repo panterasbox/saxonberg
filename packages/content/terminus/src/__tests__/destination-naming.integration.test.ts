@@ -65,7 +65,7 @@ function loadDir(dir: string, pathPrefixFrom: string): Doc[] {
 
 // The commons' construction kinds a premises row extends (place-rows).
 const GENERIC = fileURLToPath(new URL("../../../generic-objects/content", import.meta.url));
-const SEEDS = fileURLToPath(new URL("../../../world-seed/content", import.meta.url));
+const SEEDS = fileURLToPath(new URL("../../../test-fixtures/content", import.meta.url));
 // The terminus rows are this pack's; the suburb's are hinkley-hills' (residences D18).
 const TERMINUS = fileURLToPath(new URL("../../content", import.meta.url));
 const HINKLEY = fileURLToPath(new URL("../../../hinkley-hills/content", import.meta.url));
@@ -76,7 +76,7 @@ const PLATFORM = fileURLToPath(new URL("../../content", import.meta.url));
 // The newbie-wilds content ships as a pack now; resolve its root as the
 // installer does (module resolution of the workspace package).
 const WILDS = join(
-  dirname(createRequire(import.meta.url).resolve("@saxonberg/content-newbie-wilds/package.json")),
+  dirname(createRequire(import.meta.url).resolve("@saxonberg/content-test-fixtures/package.json")),
   "content",
 );
 const ARRIVAL = "/world/terminus/city/terminal/thing/arrival-terminal";

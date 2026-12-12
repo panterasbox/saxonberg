@@ -45,7 +45,7 @@ describe('the venues are rows', () => {
   const venueFiles = [
     ...yamls(join(CONTENT, 'hearts-delight', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'dairy')),
     ...yamls(join(CONTENT, 'hearts-delight', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'creamery')),
-    join(CONTENT, 'rejection', 'content', 'world', 'terminus', 'hills', 'rejection', 'kestrel-road', 'goat-pen.yaml'),
+    join(CONTENT, 'test-fixtures', 'content', 'world', 'terminus', 'hills', 'rejection', 'kestrel-road', 'goat-pen.yaml'),
   ];
 
   it('every template a dairy venue props resolves to a row on disk', () => {
@@ -62,7 +62,7 @@ describe('the venues are rows', () => {
   });
 
   it('⭐ Rejection still ships no TypeScript — the goats are rows', () => {
-    expect(existsSync(join(CONTENT, 'rejection', 'src'))).toBe(false);
+    expect(existsSync(join(CONTENT, 'test-fixtures', 'src', 'hills', 'rejection'))).toBe(false);
   });
 
   it('⭐ the dairy book seeds cows, with a bull among them; the ox register none', () => {

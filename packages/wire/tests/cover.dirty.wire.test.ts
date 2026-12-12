@@ -64,7 +64,7 @@ declareFile({
     'hearts-delight',
     'waponi-woo',
     'terminus',
-    'rejection',
+    'test-fixtures',
   ],
   dirtyReason: DIRTY_REASON,
 });

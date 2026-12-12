@@ -42,7 +42,7 @@ const PH = TemplateApplier.templatePath;
 // species-and-names, the rest in the platform / generic-objects packs.
 const PACKS = fileURLToPath(new URL("../../../", import.meta.url));
 const SEEDS = `${PACKS}terminus/content`;
-const ROOTS = ["terminus", "world-seed", "species-and-names", "generic-objects", "platform"].map(
+const ROOTS = ["terminus", "test-fixtures", "species-and-names", "generic-objects", "platform"].map(
   (p) => `${PACKS}${p}/content`,
 );
 
