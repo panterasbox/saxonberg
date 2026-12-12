@@ -39,6 +39,7 @@ import { Freshness } from "../material/Freshness";
 import type { Chattel } from "../chattel/Chattel";
 import type { ActOutcome, ActRefusal } from "../craft/ActPlan";
 import { AccessApi } from "../../api/access";
+import { ContentError } from "../errors";
 
 /** Why `consignBy` refused — each a gate of the shelf's, in order. */
 export type ConsignRefusal =
@@ -122,6 +123,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
 
     static fieldMeta: FieldMeta = {
       listingCapOverride: { persistent: true, authorable: true },
+      tradeOnly: { persistent: true, authorable: true },
     };
 
     // Re-surface the inherited HeldGoodsShelf members for TS — a
@@ -141,10 +143,78 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     declare accepts: HeldGoodsShelf["accepts"];
     declare checkIn: HeldGoodsShelf["checkIn"];
     declare purchaserOf: ForSale["purchaserOf"];
+    declare payingHouse: ForSale["payingHouse"];
     declare sellerFor: ForSale["sellerFor"];
 
     /** Authored per-shelf cap; null = the global dial. See the getter. */
     public listingCapOverride: number | null = null;
+
+    /**
+     * ⭐ The counter sells to the TRADE only (eternal-city D1): a buyer
+     * whose wallet routes from a house's account is served; a person on
+     * their own money or coin is refused with the row's `skin.tradeOnly`
+     * line, before anything resolves or settles. Off by default.
+     */
+    public tradeOnly = false;
+
+    /** Does this counter sell to the trade only? */
+    public isTradeOnly(): boolean {
+      return this.tradeOnly;
+    }
+
+    /**
+     * A trade-only counter's refusal is its machine's own line — a row that
+     * sets `tradeOnly` and writes none is a content error, never a silent
+     * default (eternal-city D3). `Stock` asks at create; every sale asks too,
+     * so a host with no create check still fails loudly, never silently.
+     */
+    protected requireTradeLine(): void {
+      if (this.tradeOnly && this.skinLine("tradeOnly") === "") {
+        const self = this as unknown as Stuff;
+        throw new ContentError(
+          self.getTemplatePath() ?? "",
+          "skin.tradeOnly",
+          "a trade-only counter must write its refusal line (skin.tradeOnly)",
+        );
+      }
+    }
+
+    /** The counter's own authored line for `key`, or "" — a shelf with no attendant writes none. */
+    private skinLine(key: string): string {
+      const self = this as unknown as Stuff;
+      return MixinApi.isAttendant(self) ? self.getSkin(key) : "";
+    }
+
+    /**
+     * ⭐ The trade-only gate (D1/D2): null when this buyer may buy here,
+     * else the refusal. Asked by every `sell` after its closed check and
+     * before anything resolves or settles; no money moves on a refusal.
+     */
+    protected async tradeRefusal(sale: SaleRequest): Promise<SaleOutcome | null> {
+      if (!this.tradeOnly) return null;
+      this.requireTradeLine();
+      if ((await this.payingHouse(sale.buyer)) !== null) return null;
+      return this.refused(Mml.text(this.skinLine("tradeOnly")), "trade-only", sale.word);
+    }
+
+    /**
+     * Settle a sale at this counter. A trade-only counter takes the house's
+     * account and nothing else: settlement falls back to cash, so a house
+     * buyer whose account cannot cover the price is answered by the shipped
+     * broke line (a null here), never served on coin (D2).
+     */
+    protected async settleHere(
+      amountMinor: number,
+      taxableMinor: number,
+      splits: RemittanceSplit[] = [],
+    ): Promise<{ tail: string; receipt: SettlementReceipt } | null> {
+      if (this.tradeOnly) {
+        const quote = await BankingApi.quoteSettle(Money.of(amountMinor, BankingApi.compactCurrency()));
+        if (quote?.by !== "credential") return null;
+      }
+      const venuePath = (this as unknown as Stuff).getIdentityPath();
+      return EmploymentApi.settleSale(venuePath, amountMinor, taxableMinor, "a purchase", splits);
+    }
 
     public getListingCapOverride(): number | null {
       return this.listingCapOverride;
@@ -207,6 +277,8 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** ⭐ Sell a consigned good off this shelf at its listing. */
     public async sell(sale: SaleRequest): Promise<SaleOutcome> {
+      const trade = await this.tradeRefusal(sale);
+      if (trade) return trade;
       const item = this.resolveConsigned(sale.word);
       if (item === null) {
         return {
@@ -354,7 +426,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
         // post, kind `payment`, category `terms` (the shop's P&L reads it as
         // cogs, the supplier's as sales; the ladder's rung-1 gate counts it).
         // Two posts, one command — the `remitDemoTax` precedent.
-        paid = await EmploymentApi.settleSale(venuePath, termsAsk, termsAsk, "a purchase");
+        paid = await this.settleHere(termsAsk, termsAsk);
         if (!paid) return this.refusedBroke(item, sale.word, termsAsk);
         await this.settleTerms(venuePath, consignorPrimary, listing.askMinor, item);
       } else {
@@ -371,11 +443,9 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
                 },
               ]
             : [];
-        paid = await EmploymentApi.settleSale(
-          venuePath,
+        paid = await this.settleHere(
           ask,
           commission, // only the commission is the store's taxable revenue
-          "a purchase",
           splits,
         );
         if (!paid) return this.refusedBroke(item, sale.word, ask);
@@ -450,9 +520,12 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       const forHouse = owner === giver ? "" : ` for ${owner.getPresentation()}`;
       // A piece that merged into a stack on arrival is named as it was.
       const what = item.isDestroyed() ? Mml.text(named ?? "it") : Mml.thing(item);
+      // ⭐ The machine's own sale line, when its row writes one (D3).
+      const sale = this.skinLine("sale");
+      const lead = sale === "" ? "" : `${sale} `;
       return {
         ok: true,
-        self: Mml.compose`You buy ${what}${forHouse}. ${paid}`,
+        self: Mml.compose`${lead}You buy ${what}${forHouse}. ${paid}`,
         peers: Mml.compose`${Mml.actor(giver)} buys ${what}${forHouse}.`,
       };
     }

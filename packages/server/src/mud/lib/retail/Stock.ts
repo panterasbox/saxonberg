@@ -379,6 +379,7 @@ export default class Stock extends StockBase {
   /** Boot-stock the shelf to par (then the reset sweep maintains it). */
   public override async onCreate(context?: unknown): Promise<void> {
     await super.onCreate(context);
+    this.requireTradeLine();
     await this.reset();
   }
 
@@ -478,6 +479,10 @@ export default class Stock extends StockBase {
         note: { kind: "controller-rejected", reason: "unattended", detail: "closed" },
       };
     }
+    // ⭐ A trade-only counter refuses a person on their own money before
+    // anything is brought up, resolved or settled (eternal-city D1).
+    const trade = await this.tradeRefusal(sale);
+    if (trade) return trade;
     let candidate = this.resolveBuy(word);
     // ⭐ A store-fed line is brought up TO ORDER (storage-and-ice D8): a
     // bare shelf asks the store for one before the counter says it is out.
@@ -569,7 +574,7 @@ export default class Stock extends StockBase {
     const { buyer: giver, word } = sale;
     const price = this.priceFor(item.getTemplatePath() ?? "");
     if (price == null) return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "not-priced", word);
-    const paid = await EmploymentApi.settleSale((this as unknown as Stuff).getIdentityPath(), price, price, "a purchase");
+    const paid = await this.settleHere(price, price);
     if (!paid) return this.refusedBroke(item, word, price);
     const owner = await this.purchaserOf(giver, paid.receipt);
     if (MixinApi.isChattel(item)) {
@@ -596,12 +601,7 @@ export default class Stock extends StockBase {
     if (price == null) return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "not-priced", word);
     // ⭐ The money, then the good (owner, 2026-11-15): a sale that does not
     // settle moves nothing — the heap is named as one.
-    const paid = await EmploymentApi.settleSale(
-      (this as unknown as Stuff).getIdentityPath(),
-      price,
-      price, // the whole price is the store's taxable revenue
-      "a purchase",
-    );
+    const paid = await this.settleHere(price, price); // the whole price is the store's taxable revenue
     if (!paid) return this.refusedBroke(item, word, price);
     // ⚠⚠ A price is per PIECE, and a restocked stackable sits on the shelf
     // as one heap: handing over the heap sold thirty staves for the price

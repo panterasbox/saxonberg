@@ -496,6 +496,11 @@ Rejection tree under `test-fixtures`.
 
 ### W1 — the counter sells to the trade only (D1 – D3)
 
+✅ **Done (checks owed).** `tradeOnly` + `tradeRefusal` + `settleHere` (one settle path that refuses a cash fallback) on
+`ConsignmentShelfMixin`; `payingHouse` on `ForSale`. The missing-line throw is `requireTradeLine`, asked in `Stock.onCreate`
+and at every sale — a new mixin `onCreate` would rise `lint:on-create`. **Owed (box overloaded):** `tsc --noEmit`,
+`pnpm test:near`; the new test and 22 lint gates are green (`act-nulls` red on master, `Conduit.ts` untouched).
+
 `lib/retail/ForSale.ts` (`payingHouse`; `purchaserOf` over the same read), `lib/retail/ConsignmentShelf.ts`
 (`tradeOnly`, the check in `sell`, `skin.sale` in `bought`, the hydrate throw), `lib/retail/Stock.ts` (the check in
 its `sell`). Tests beside `Stock.staffing.test.ts`: a person on coin is refused and no ledger row is written; a

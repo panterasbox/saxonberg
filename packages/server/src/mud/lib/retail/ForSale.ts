@@ -70,6 +70,13 @@ export interface ForSale {
    * the buyer. Cash always buys personally.
    */
   purchaserOf(buyer: Stuff, receipt: SettlementReceipt): Promise<Stuff>;
+  /**
+   * ⭐ The house a buyer would pay for, read BEFORE money moves: the live
+   * Business whose account the acting wallet routes from (the buyer ran
+   * `wallet use house`), else null — a person on their own money or coin.
+   * The pre-settle twin of {@link purchaserOf}, over the same owner read.
+   */
+  payingHouse(buyer: Stuff): Promise<Stuff | null>;
 }
 
 export function ForSaleMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -104,10 +111,20 @@ export function ForSaleMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
 
     public async purchaserOf(buyer: Stuff, receipt: SettlementReceipt): Promise<Stuff> {
       if (receipt.method !== "credential" || !receipt.accountId) return buyer;
-      const ownerKey = await BankingApi.ownerKeyOf(receipt.accountId);
-      if (!ownerKey || ownerKey === buyer.getIdentityPath()) return buyer;
+      return (await ForSaleMixin.houseOwning(receipt.accountId, buyer)) ?? buyer;
+    }
+
+    public async payingHouse(buyer: Stuff): Promise<Stuff | null> {
+      const accountId = BankingApi.activeCredential()?.getActiveAccount() ?? null;
+      return accountId ? ForSaleMixin.houseOwning(accountId, buyer) : null;
+    }
+
+    /** The live Business that owns `accountId`, when it is not the buyer. */
+    private static async houseOwning(accountId: string, buyer: Stuff): Promise<Stuff | null> {
+      const ownerKey = await BankingApi.ownerKeyOf(accountId);
+      if (!ownerKey || ownerKey === buyer.getIdentityPath()) return null;
       const live = StuffApi.findByTemplatePath(ownerKey);
-      return live && MixinApi.isBusiness(live) ? live : buyer;
+      return live && MixinApi.isBusiness(live) ? live : null;
     }
   }
   return ForSaleMixin;
