@@ -75,7 +75,6 @@ data:
       station: /world/terminus/eternal/campus-field/place/home-field
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 18] }
-  banksAt: goodkin
   operatingLocations:
     - /world/terminus/eternal/campus-farm/place/yard
     - /world/terminus/eternal/campus-field/place/home-field

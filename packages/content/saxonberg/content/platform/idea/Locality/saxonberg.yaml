@@ -11,9 +11,7 @@
 # street is a load on it — the street's own `publicLighting` says how
 # bright, the grid says whether the line is live. A locality with no
 # `supply` lights nothing.
-class: /platform/idea/Locality
+extends: /system/energy/idea/kind/grid-lit
 data:
   name: Saxonberg
   _address: saxonberg
-  _publicLighting:
-    supply: /system/energy/idea/GridCatalogue

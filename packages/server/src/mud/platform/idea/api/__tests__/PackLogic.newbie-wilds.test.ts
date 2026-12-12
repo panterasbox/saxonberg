@@ -88,6 +88,12 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
         class: '/platform/place/Location',
         data: { enclosure: 'none', roof: 'none' },
       },
+      // …and open ground under the baseline sky is `open-air` (alpha-places).
+      {
+        rel: 'stuff/place/open-air.yaml',
+        extends: '/stuff/place/open-ground',
+        data: { _biomePath: '/stuff/idea/biome/outdoor/baseline' },
+      },
       {
         rel: 'stuff/place/stone-steading.yaml',
         class: '/platform/place/Location',

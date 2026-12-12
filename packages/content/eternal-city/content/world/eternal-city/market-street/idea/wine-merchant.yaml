@@ -1,7 +1,7 @@
 # The Wine and Spirits Merchant — a state shop (eternal-city-slate § 2): goods that keep, a licensed trade: spirits, liqueurs, bitters, wine, vermouth, ale and lager.
 # Operates its one self-service, trade-only counter (where `buy` settles)
 # and its room.
-extends: /world/eternal-city/market-street/idea/state-shop
+extends: /platform/idea/kind/office-appointed
 data:
   name: "The Wine and Spirits Merchant"
   operatingLocations:

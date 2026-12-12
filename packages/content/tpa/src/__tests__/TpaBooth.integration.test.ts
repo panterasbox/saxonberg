@@ -77,6 +77,7 @@ function packRow(path: string): Doc {
 
 const rows = (): Doc[] => [
   packRow("/system/tpa/thing/booth"),
+  packRow("/system/tpa/thing/kind/terminal"),
   packRow("/system/tpa/thing/console"),
   packRow("/system/tpa/thing/booth-tube"),
   packRow("/system/tpa/idea/booth-list"),

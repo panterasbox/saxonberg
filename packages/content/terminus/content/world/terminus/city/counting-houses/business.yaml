@@ -12,31 +12,14 @@
 #
 # The banking affiliation (corpoKey: goodkin) lives on the BankCounter fixture,
 # NOT here — a Business has no corpoKey (the map convention).
-class: /platform/idea/Business
+#
+# ⭐ A Goodkin branch (the kind, corpo-goodkin): Goodkin's board hires
+# Goodkin's tellers — not the city, though the city owns the district this
+# counter stands in — and the branch sits inside the company, banks at
+# itself and is chartered (economic bootstrap D19: the only chartered bank
+# at launch).
+extends: /corpo/goodkin/idea/kind/branch
 data:
-  # What the branch calls itself on paper — the lender's name on every loan
-  # it holds (`bank book`: *Goodkin holds: …*). Unnamed, a Business
-  # presents as "something", and so did the bank.
-  name: "Goodkin"
-  # ⭐ GOODKIN's board hires Goodkin's tellers — not the city.
-  #
-  # The city owns the district this counter stands in
-  # (`/world/terminus/city/counting-houses` is the `terminus` group's), so the
-  # committee over the GROUND would have been the wrong appointer, and
-  # `entity` cannot name a corpo (that kind matches the principal's own
-  # templatePath, and a Corpo is a mark, not an actor). The branch shipped
-  # unauthored for exactly that reason.
-  #
-  # Giving each corpo its own `/corpo/<key>` branch and board group closes
-  # it with no new authority kind: the committee here is Goodkin's, over
-  # Goodkin's own ground, and the municipality satisfies it no more than a
-  # stranger does.
-  appointingAuthority:
-    kind: committee
-    parcel: /corpo/goodkin
-  # The branch sits INSIDE the company — the first content consumer of
-  # organization parentage. `organizationChainOf` walks it.
-  parentOrganization: /corpo/goodkin
   positions:
     - key: teller
       hiring: on-the-spot
@@ -91,13 +74,5 @@ data:
       station: /world/terminus/city/counting-houses/banking-hall
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
-  # The bank banks at itself — Goodkin's own operating account is
-  # custodied at Goodkin (the legitimate self-custody: the custodian IS
-  # a bank).
-  banksAt: goodkin
-  # ⭐ CHARTERED (economic bootstrap D19): Goodkin may lend, take deposits
-  # and present secured paper at the reserve's window. The one member of
-  # the closed vocabulary; the only chartered bank at launch.
-  charter: [bank]
   operatingLocations:
     - /world/terminus/city/counting-houses/bank-counter

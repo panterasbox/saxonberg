@@ -26,7 +26,6 @@ data:
       label: at the dip-pot
       wageRate: 4
       purchases: true
-  banksAt: goodkin
   operatingLocations:
     - /world/terminus/city/wharfside/chandlery/place/floor
     - /world/terminus/city/wharfside/chandlery/thing/counter

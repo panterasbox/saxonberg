@@ -6,17 +6,15 @@
 # ⚠ A finer Locality shadows the city for whatever the city's row carries
 # that is read off the FINEST covering locality and not walked up the
 # chain. Of the city's fields only the street lighting is (each street
-# settles with the locality that covers it), so the grid lighting is
-# copied here; the government key is walked up the chain (the city still
+# settles with the locality that covers it), so it is grid-lit too (the
+# kind); the government key is walked up the chain (the city still
 # governs Wharfside), and the city pins no weather and declares no reach.
-class: /platform/idea/Locality
+extends: /system/energy/idea/kind/grid-lit
 data:
   name: Wharfside
   _address: terminus/city/wharfside
   _position: { latDeg: 42.0229, lonDeg: -8.5008 }
   _radiusM: 1500
-  _publicLighting:
-    supply: /system/energy/idea/GridCatalogue
   # ⭐ What in the town is PUBLIC (cast-in-winter D11): the market
   # standpipe, the bread counter and the bathhouse baths. A hand whose work
   # and home do not answer a need comes here for it, among players.

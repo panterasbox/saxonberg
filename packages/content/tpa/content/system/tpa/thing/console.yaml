@@ -5,8 +5,9 @@
 # address, so the board's name for the stop is authored), its `routes` and
 # its `mainsRef` (a `mana-main` row seated in the same booth).
 abstract: true
-class: /system/tpa/thing/TpaTerminal
+extends: /system/tpa/thing/kind/terminal
 data:
+  _materialPath: /stuff/idea/material/alloy/brass
   shortDescription: console
   keywords: [console, cabinet, terminal]
   longDescription: |
@@ -21,6 +22,3 @@ data:
     grille:
       keywords: [grille, mark, ring, gate]
       description: A brass grille of fine vertical bars, and across it the Authority's mark — a gate drawn in three lines, standing inside a ring.
-  directionality: both
-  capacityTau: 4000
-  armingFloorTau: 200

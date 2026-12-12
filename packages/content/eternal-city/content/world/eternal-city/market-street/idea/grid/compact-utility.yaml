@@ -3,13 +3,13 @@
 # U6's municipal default, one level up). The intertie's plate names it:
 # COMPACT UTILITY · MARKET STREET INTERTIE.
 #
-# Owned by the Compact, as the shops beside it are — so it extends what a
-# state shop states (the Prime Minister's office appoints; it banks at
-# Goodkin) and is a Utility. Its rate moves with the intertie's import
+# Owned by the Compact, as the shops beside it are — so it is
+# office-appointed like them (the Prime Minister's office appoints; it
+# banks at Goodkin) and is a Utility. Its rate moves with the intertie's import
 # price, and it sells at cost: no margin, a public enterprise's price.
 # The street and every premises on it are one pen with the utility, so by
 # the pen rule nothing on Market Street posts a bill.
-extends: /world/eternal-city/market-street/idea/state-shop
+extends: /platform/idea/kind/office-appointed
 class: /system/energy/idea/Utility
 data:
   name: Compact Utility

@@ -14,7 +14,7 @@
 #   moderates what is not this build's (D28). Its holders are who the back
 #   room's door admits (D12).
 # - It operates its two rooms on the Square, which it holds by title (D24).
-extends: /world/saxonberg/idea/kind/office-appointed
+extends: /platform/idea/kind/office-appointed
 data:
   name: the Saxonberg Post
   positions:

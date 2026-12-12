@@ -11,7 +11,7 @@
 # by the Prime Minister's office are inside the utility's pen and post
 # nothing; the Post's, the Constabulary's, the Archive's, the guild's and
 # the studios' are other pens, and are billed at midnight.
-extends: /world/saxonberg/idea/kind/office-appointed
+extends: /platform/idea/kind/office-appointed
 class: /system/energy/idea/Utility
 data:
   name: Compact Utility

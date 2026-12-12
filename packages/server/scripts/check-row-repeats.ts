@@ -117,7 +117,14 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 851 (first-hour W5: +4, TEST-ONLY): the testbed's terminal kind states the
   // reservoir, floor and direction the shipped terminals each state (no
   // parent spans packs), and the lot's is the one departures-only.
-  thing: 851,
+  // 849 (alpha-places: −2 net): the Authority's terminal is a kind
+  // (`/system/tpa/thing/kind/terminal` — both ways, 4,000 τ, a 200 τ floor)
+  // that the console, the lounge's terminal and two Terminus gates extend;
+  // an office bell is fixed in place by its class. Left: the booth's and
+  // the Market Street keg's `open: false` (Sealable's state, no initializer),
+  // the import bottle's `closure: sealed`, and `staffingPolicy:
+  // self-service` on three counters of three classes — each its own.
+  thing: 849,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -158,7 +165,13 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // Itemized in row-composition-slate § What the idea-rows build left.
   // 1737 (first-hour W5: +2, TEST-ONLY): the testbed transit house states its
   // committee and bank as every testbed house does.
-  idea: 1737,
+  // 1714 (alpha-places: −23): one office-appointed kind on the platform
+  // (`/platform/idea/kind/office-appointed` — the PM's office appoints,
+  // Goodkin banks) that Terminus's crown outfit, Market Street's state
+  // shops and Saxonberg's houses extend (twenty `banksAt` lines died);
+  // a Goodkin branch kind in corpo-goodkin; a grid-lit Locality kind in
+  // energy that six localities extend.
+  idea: 1714,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
@@ -179,7 +192,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // Itemized in row-composition-slate § What the place-rows build left.
   // 429 (idea-rows W8: −3): `cellSize` is a zone's grid scale, a
   // measurement (D18), and three water patch places state it.
-  place: 429,
+  // 422 (alpha-places: −7): `/stuff/place/open-air` — open ground under
+  // the baseline sky — which ten streets, yards and banks extend.
+  place: 422,
 };
 
 

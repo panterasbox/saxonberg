@@ -1,0 +1,12 @@
+# ⭐ OPEN AIR — open ground under the ordinary sky: no walls, no roof (the
+# open-ground kind) and the baseline outdoor biome, so the weather, the
+# season and the hour reach it as they reach any street or yard. A place
+# under a different sky — open water, the water's underside — extends
+# open-ground and names its own biome (alpha-places: ten rows stated the
+# same sky).
+#
+# ABSTRACT: a kind, not a place.
+abstract: true
+extends: /stuff/place/open-ground
+data:
+  _biomePath: /stuff/idea/biome/outdoor/baseline

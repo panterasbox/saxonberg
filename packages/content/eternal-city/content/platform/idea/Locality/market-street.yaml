@@ -6,12 +6,10 @@
 # ⚠ Under `/platform/idea/Locality/`, the address roster's other root (the
 # `terminus-city` and `saxonberg` precedent): `/stuff/idea/Locality/` already
 # holds its 25 (`lint:folders`).
-class: /platform/idea/Locality
+extends: /system/energy/idea/kind/grid-lit
 data:
   name: Market Street
   _address: market-street
   # ⭐ Its street lamps (alpha-places D25): the three stretches of the
   # street are loads on the Market Street feeder, which the intertie in
   # the alley feeds. A locality with no supply lights nothing.
-  _publicLighting:
-    supply: /system/energy/idea/GridCatalogue

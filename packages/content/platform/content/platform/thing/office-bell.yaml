@@ -1,7 +1,7 @@
 # ⭐ An office's bell — the KIND (alpha-places D20b): struck, it sounds as
 # every bell does, and tells whoever holds the office it answers to,
-# wherever they are — or keeps the ring for their next sign-in (in memory;
-# see OfficeBell.ts — the sign-in half is the owner's open). It answers
+# wherever they are — or keeps the ring for their next sign-in (filed in
+# the platform's OfficeBook). It answers
 # to the SEAT, never a person. A row extends this and states its own
 # `answersTo: { office }`, its name and its words.
 abstract: true
@@ -9,4 +9,3 @@ class: /platform/thing/OfficeBell
 data:
   keywords: [bell]
   _materialPath: /stuff/idea/material/alloy/bronze
-  fixedInPlace: true

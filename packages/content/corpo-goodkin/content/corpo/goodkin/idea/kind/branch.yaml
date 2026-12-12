@@ -1,0 +1,21 @@
+# ⭐ A GOODKIN BRANCH — the Business a Goodkin counter belongs to. What
+# every branch states alike: it calls itself "Goodkin" on paper (the
+# lender's name on every loan it holds), Goodkin's own board appoints
+# (`committee` over `/corpo/goodkin`, never the city whose ground it stands
+# on), it sits inside the company (`parentOrganization`), it banks at
+# itself, and it is chartered — it may lend, take deposits and present
+# secured paper at the reserve's window. A branch states its own seats and
+# what it operates (alpha-places: the Terminus and Market Street branches
+# folded into this kind).
+#
+# ABSTRACT: a kind is never an organization.
+abstract: true
+class: /platform/idea/Business
+data:
+  name: "Goodkin"
+  appointingAuthority:
+    kind: committee
+    parcel: /corpo/goodkin
+  parentOrganization: /corpo/goodkin
+  banksAt: goodkin
+  charter: [bank]

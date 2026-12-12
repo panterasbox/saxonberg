@@ -36,7 +36,6 @@ data:
       assignee: /world/terminus/country/hearts-delight/ditch/agent/avila
       schedule:
         - { days: [1, 3, 5], hours: [22, 4] }
-  banksAt: goodkin
   operatingLocations:
     - /world/terminus/country/hearts-delight/ditch/place/bank
     - /world/terminus/country/hearts-delight/ditch/place/headgate

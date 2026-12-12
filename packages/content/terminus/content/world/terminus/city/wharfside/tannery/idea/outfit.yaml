@@ -30,6 +30,5 @@ data:
       # ⭐ A novice's hand. Not expertise — the trade's own Discipline at
       # its lowest real band, which is what *has done this before* means.
       requires: { discipline: leatherwork, band: novice }
-  banksAt: goodkin
   operatingLocations:
     - /world/terminus/city/wharfside/tannery/place/yard

@@ -1,7 +1,7 @@
 # Restaurant Supply — a state shop (eternal-city-slate § 2): trade equipment: glassware now, bar tools later.
 # Operates its one self-service, trade-only counter (where `buy` settles)
 # and its room.
-extends: /world/eternal-city/market-street/idea/state-shop
+extends: /platform/idea/kind/office-appointed
 data:
   name: "Restaurant Supply"
   operatingLocations:

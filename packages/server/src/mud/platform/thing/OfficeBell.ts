@@ -45,6 +45,9 @@ export default class OfficeBell extends SingletonMixin(Bell) {
   /** The office this bell answers to. Required on every row. */
   public answersTo: BellAnswersTo | null = null;
 
+  // An office's bell hangs where the office is: fixed in place.
+  public override fixedInPlace = true;
+
   public getAnswersTo(): BellAnswersTo | null {
     return this.answersTo;
   }

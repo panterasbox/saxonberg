@@ -31,7 +31,6 @@ data:
       assignee: /world/terminus/city/mayfield-row/cobbler/agent/cobbler
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
-  banksAt: goodkin
   operatingLocations:
     - /world/terminus/city/mayfield-row/cobbler/place/shop
     - /world/terminus/city/mayfield-row/cobbler/thing/slate

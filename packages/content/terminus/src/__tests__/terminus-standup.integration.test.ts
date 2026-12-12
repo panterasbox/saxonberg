@@ -31,6 +31,10 @@ const PH = TemplateApplier.templatePath;
 const KIND_ROOT = fileURLToPath(
   new URL("../../../generic-objects/content/stuff/place", import.meta.url),
 );
+/** The Authority's terminal kind the hub's gates extend (alpha-places). */
+const TPA_KIND_ROOT = fileURLToPath(
+  new URL("../../../tpa/content/system/tpa/thing/kind", import.meta.url),
+);
 const SEED_ROOT = fileURLToPath(
   new URL("../../../terminus/content/world/terminus", import.meta.url),
 );
@@ -148,7 +152,10 @@ describe("Terminus content standup (real seeds)", () => {
     const seeds = loadSeeds(SEED_ROOT, SEED_ROOT.length).filter(
       (d) => !stubbed.has(d.path as string),
     );
-    const kinds = loadSeeds(KIND_ROOT, KIND_ROOT.length, "/stuff/place");
+    const kinds = [
+      ...loadSeeds(KIND_ROOT, KIND_ROOT.length, "/stuff/place"),
+      ...loadSeeds(TPA_KIND_ROOT, TPA_KIND_ROOT.length, "/system/tpa/thing/kind"),
+    ];
     installStore([{ path: PH, class: PH, data: {} }, ...kinds, ...seeds, ...STUBS]);
     await AppSettings.warm();
   });

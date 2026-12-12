@@ -1,0 +1,14 @@
+# ⭐ The Authority's standard TERMINAL — what every gate the Authority sets
+# up states alike: it sends and receives (`both`, unless a row says it is a
+# departures or an arrivals gate), holds a 4,000 τ charge, and will not arm
+# below 200 τ. A terminal states its own place, its main, its board label,
+# its routes and its words (alpha-places: the lounge's terminal, the
+# booths' console and the Terminus gates folded onto one kind).
+#
+# ABSTRACT: a kind, not a thing.
+abstract: true
+class: /system/tpa/thing/TpaTerminal
+data:
+  directionality: both
+  capacityTau: 4000
+  armingFloorTau: 200

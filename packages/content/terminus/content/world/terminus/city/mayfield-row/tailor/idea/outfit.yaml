@@ -79,7 +79,6 @@ data:
   # it would ever have satisfied the line either.
   parLines:
     - { category: textile, unit: count, level: 3, supplier: /world/terminus/city/general-store/business, exemplar: /trade/textiles/thing/bolt }
-  banksAt: goodkin
   operatingLocations:
     - /world/terminus/city/mayfield-row/tailor/place/shop
     - /world/terminus/city/mayfield-row/tailor/thing/counter

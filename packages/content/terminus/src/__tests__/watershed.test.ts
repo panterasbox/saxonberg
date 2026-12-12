@@ -47,7 +47,7 @@ import StorageNode from '@saxonberg/content-water/src/thing/StorageNode';
 const YEAR = 365 * 86_400;
 
 /** The packs whose content this file reads. */
-const PACKS = ['world-seed', 'terminus', 'hinkley-hills'] as const;
+const PACKS = ['world-seed', 'terminus', 'hinkley-hills', 'energy'] as const;
 
 function packFile(pack: string, rel: string): string {
   return fileURLToPath(new URL(`../../../${pack}/content/${rel}`, import.meta.url));
@@ -100,6 +100,8 @@ function installShippedContent(): void {
   ]) {
     add(`/stuff/idea/Locality/${key}`, `stuff/idea/Locality/${key}.yaml`);
   }
+  // The grid-lit kind two of those localities extend (alpha-places).
+  add('/system/energy/idea/kind/grid-lit', 'system/energy/idea/kind/grid-lit.yaml');
   add('/world/terminus', 'world/terminus.yaml');
   add('/world/terminus/hills/hinkley-hills', 'world/terminus/hills/hinkley-hills.yaml');
   store.push({

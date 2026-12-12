@@ -64,6 +64,9 @@ function loadDir(dir: string, pathPrefixFrom: string): Doc[] {
 }
 
 // The commons' construction kinds a premises row extends (place-rows).
+/** The kinds a terminal and a grid-lit locality extend (alpha-places). */
+const TPA = fileURLToPath(new URL("../../../tpa/content", import.meta.url));
+const ENERGY = fileURLToPath(new URL("../../../energy/content", import.meta.url));
 const GENERIC = fileURLToPath(new URL("../../../generic-objects/content", import.meta.url));
 const SEEDS = fileURLToPath(new URL("../../../world-seed/content", import.meta.url));
 // The terminus rows are this pack's; the suburb's are hinkley-hills' (residences D18).
@@ -132,6 +135,8 @@ describe("destination naming + crossroads (real seeds)", () => {
       { path: PH, class: PH, data: {} },
       { path: "/platform/idea/registry/AddressRegistry", class: "/platform/idea/registry/AddressRegistry", data: {} },
       ...loadDir(join(GENERIC, "stuff/place"), "stuff/place"),
+      ...loadDir(join(TPA, "system/tpa/thing/kind"), "system/tpa/thing/kind"),
+      ...loadDir(join(ENERGY, "system/energy/idea/kind"), "system/energy/idea/kind"),
       ...loadDir(join(TERMINUS, "world/terminus"), "world/terminus"),
       ...loadDir(join(HINKLEY, "world/terminus"), "world/terminus"),
       ...loadDir(join(WILDS, "world/newbie-wilds"), "world/newbie-wilds"),
