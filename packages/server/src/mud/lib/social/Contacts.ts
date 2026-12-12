@@ -70,7 +70,8 @@ export interface ContactEntryAvatar {
 export interface ContactEntryNpc {
   kind: 'npc';
   /**
-   * Template path of the target NPC (e.g. `/platform/agent/Gus`). NPCs are
+   * Template path of the target NPC (e.g.
+   * `/world/terminus/city/university-avenue/agent/gus`). NPCs are
    * runtime clones; the template is the durable identifier.
    */
   templatePath: string;

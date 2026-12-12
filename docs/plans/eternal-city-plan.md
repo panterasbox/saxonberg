@@ -481,6 +481,9 @@ Each ends at a commit, staged by name, with `test:near`, the touched packs' vite
 
 ### W0 — the fold's audit leftovers
 
+✅ **Done.** Thirteen comments now name `test-fixtures` (several plan line numbers had drifted; Contacts lives in
+`lib/social/`). Both Rejection checks scan all of `test-fixtures/src` for code that sits in or names Rejection.
+
 Comments only, plus two tests. Fix the stale Terminus / world-seed wording at: `lib/contacts/Contacts.ts:73`,
 `test-fixtures/src/city/wharfside/agent/Tinker.ts:12`, `scripts/check-reachability.ts:133,180`,
 `scripts/check-presentation.ts:193`, `scripts/check-identity.ts:327`, `test-fixtures/readme/terminus.md:6`,

@@ -9,7 +9,7 @@
  * `StagedMixin` brings `props:` — the Katie/Walter/Realtor shape. ⚠ It
  * also brings `cast:`, which no person should claim; composing it on the
  * kernel `NPC` would claim every NPC may contain a cast of people. The
- * honest fix is the `props`-only split `platform/agent/Gus.ts` files —
+ * honest fix is the `props`-only split `city/university-avenue/agent/Gus.ts` files —
  * this is its fifth receipt.
  */
 

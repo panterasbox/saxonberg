@@ -125,8 +125,8 @@ export class AppBootstrap {
     // Content packs — reconcile every shipped `@saxonberg/content-*` pack
     // into the DB: the platform (pack zero — controllers, registries,
     // vocabularies, the Compact), base-library, species-and-names, the
-    // object / arcane / corpo / lounge / wiki packs, and the transitional
-    // world-seed (the locality rows). Three-way against each pack's
+    // object / arcane / corpo / lounge / wiki packs, and — in a test
+    // world only — test-fixtures (the folded test localities). Three-way against each pack's
     // `pack_installs` record; conflicts are reported, never merged. Each
     // pack's `requires:` is granted here too — its groups ensured, its
     // titles claimed (kept where already held) — and its `boot:` list

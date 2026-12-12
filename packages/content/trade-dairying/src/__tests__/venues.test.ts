@@ -7,7 +7,7 @@
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, existsSync, statSync } from 'fs';
+import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
 import { HeadSeed } from '@saxonberg/content-trade-ranching/src/lib/HeadSeed';
@@ -62,7 +62,24 @@ describe('the venues are rows', () => {
   });
 
   it('⭐ Rejection still ships no TypeScript — the goats are rows', () => {
-    expect(existsSync(join(CONTENT, 'test-fixtures', 'src', 'hills', 'rejection'))).toBe(false);
+    // The whole folded tree, not one folder: no source file under
+    // test-fixtures' `src/` sits in a Rejection folder or names a Rejection row.
+    const src = join(CONTENT, 'test-fixtures', 'src');
+    const code: string[] = [];
+    const walk = (d: string): void => {
+      for (const name of readdirSync(d)) {
+        const p = join(d, name);
+        if (statSync(p).isDirectory()) {
+          if (name !== '__tests__' && name !== 'node_modules') walk(p);
+        } else if (name.endsWith('.ts')) code.push(p);
+      }
+    };
+    walk(src);
+    expect(code.length).toBeGreaterThan(0);
+    const named = code.filter(
+      (p) => /rejection/i.test(p.slice(src.length)) || readFileSync(p, 'utf8').includes(`${REJECTION}`),
+    );
+    expect(named).toEqual([]);
   });
 
   it('⭐ the dairy book seeds cows, with a bull among them; the ox register none', () => {

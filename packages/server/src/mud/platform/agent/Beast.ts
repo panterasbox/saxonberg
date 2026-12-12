@@ -22,7 +22,7 @@
  * about people, there only because a wolf was standing on it.
  *
  * ⭐ **Three rows in three packs is the promotion threshold.** The wolf
- * (`newbie-wilds`), the draft horse (`transport`) and the pit pony
+ * (`newbie-wilds`, folded into `test-fixtures`), the draft horse (`transport`) and the pit pony
  * (`trade-mining`) were each on the person rung by a different route;
  * *promote at the third consumer* is exactly this.
  *

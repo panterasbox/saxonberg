@@ -1516,7 +1516,7 @@ function staleCodeOf(pack: ResolvedPack, recorded: Record<string, string> | unde
  *
  * ⚠ Other executable paths are still named in ways this does not read —
  * the door/exit classes an institution mints, for one, which is why the
- * residence and eternal-university packs still report four each. That
+ * residence and test-fixtures packs still report four each. That
  * is a wider fix and a slate line, not a silent widening here.
  */
 function brainsNamedBy(data: Record<string, unknown>): string[] {

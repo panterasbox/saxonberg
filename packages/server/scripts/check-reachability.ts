@@ -130,7 +130,7 @@
  * should contribute none, and prose is not the record.
  *
  * ⚠ **The file-wide literal scan is deliberate, not laziness.**
- * `terminus/src/city/market/thing/MarketStalls.ts` builds its list by
+ * `test-fixtures/src/city/market/thing/MarketStalls.ts` builds its list by
  * spreading `Stock.commandContributions.peers`, whose entries are
  * literals in `lib/retail/Stock.ts` — a scan confined to the initializer
  * would read that as unconferred. The cost is that a view path appearing
@@ -177,7 +177,7 @@
  * 4. **parent** — some row `extends:` it, and that child is reachable.
  * 5. **code-named** — a string literal in non-test kernel or pack `src/`
  *    equals the row's path, or equals a **directory prefix** of it.
- *    terminus's `agent/Gus.ts` holds `const ROOT =
+ *    test-fixtures' `agent/Gus.ts` holds `const ROOT =
  *    '/world/terminus/city/university-avenue/thing'` and places six rows by
  *    concatenation; a full-path scan misses every one. `--list` labels a
  *    prefix hit `prefix`, because it is the weaker evidence.

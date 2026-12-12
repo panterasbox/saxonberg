@@ -71,9 +71,20 @@ function row(rel: string): { class?: string; data?: Record<string, unknown> } {
 
 describe('⭐⭐ a second mining town needs zero pack code', () => {
   it('the reference venue ships NO TypeScript AT ALL', () => {
-    // The proof a reviewer can run in one line:
-    //   ls packages/content/test-fixtures/src/hills/rejection   →   absent
-    expect(existsSync(join(REJECTION, 'src', 'hills', 'rejection'))).toBe(false);
+    // The whole folded tree, not one folder: no source file under
+    // test-fixtures' `src/` sits in a Rejection folder or names a
+    // Rejection row — the venue cannot have hidden code anywhere.
+    //   grep -rl hills/rejection packages/content/test-fixtures/src  →  tests only
+    const code = files(join(REJECTION, 'src'), (f) => f.endsWith('.ts')).filter(
+      (rel) => !rel.includes('__tests__'),
+    );
+    expect(code.length).toBeGreaterThan(0);
+    const named = code.filter(
+      (rel) =>
+        /rejection/i.test(rel) ||
+        readFileSync(join(REJECTION, rel), 'utf8').includes('/hills/rejection'),
+    );
+    expect(named).toEqual([]);
   });
 
   it('every class the venue names belongs to a trade, a system, or the platform', () => {
