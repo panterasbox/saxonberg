@@ -456,8 +456,8 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   the key is deleted from the test pack's settings file, wherever build-3 has left it. A test that needs a Terminus or
   crossroads stop on a fresh pass sets the key in its own setup (`config`) — never a second copy in a pack.
 - **D23 — the guild and the studio move by `git mv` and take place paths:**
-  `/world/saxonberg/idea/the-moderators-guild` (the leaf is kept, so `house roster at the-moderators-guild` still
-  resolves), `/world/saxonberg/idea/panteras-box-studios`, the ad `/world/saxonberg/ads/moderators-guild`. No alias,
+  `/world/saxonberg/guild-hall/idea/the-moderators-guild` (the leaf is kept, so `house roster at the-moderators-guild` still
+  resolves), `/world/saxonberg/studio/idea/panteras-box-studios`, the ad `/world/saxonberg/ads/moderators-guild`. No alias,
   no shim (P22): the MR carries **content reset at deploy**. The studio's account is keyed by its path, so it starts
   empty at the new one; refunding it is the owner's appropriation, noted on the MR.
 - **D24 — pens are title.** Each premises is a `requires.title` extent under `/world/saxonberg` with the holder
@@ -476,7 +476,7 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   `headcount: 2`, `wageRate: 0`), so `job apply` at the bar seats a player who may buy at the trade counters (from
   their own wallet — the bounty pays goods + carriage; see W7's note). Mara's bounty is then completable by a player in a live world. The seat is a row on
   `saxonberg-lounge/content/world/lounge/idea/business.yaml`; no code.
-- **D28 — the Saxonberg Post** is `/world/saxonberg/idea/saxonberg-post`, a `Business` (so its tips box has a house):
+- **D28 — the Saxonberg Post** is `/world/saxonberg/post/idea/saxonberg-post`, a `Business` (so its tips box has a house):
   a chair `editor-in-chief` (`headcount: 1`, vacant) and a seat `moderator` (`headcount: 2`, `hiring: members`,
   `requires.member` the guild, named back in the guild's `hiredBy`). `appointingAuthority: { kind: office, office:
   prime-minister }` — the vacancy rule's answer while no Editor in Chief sits; handing appointment to the chair is the
@@ -813,6 +813,20 @@ watts on its premises' meter; the lamps are prose (a detail that says whether th
 where a light is the target of a verb — a lantern, a candle, a torch you carry. Every `electric-light` row converts;
 the kind and its class retire if nothing else needs them. Deferred: a room light switch (darkness as a player act) —
 nobody switches a room light today.
+
+### After !861 lands — the reconciliation (agreed with build-3, 2026-12-12; the owner hears both sides)
+
+!861 (launch-world-fold + eternal-city) merges first. Then this branch merges it and: **drops** its own Market Street,
+`TpaBooth` and arrival-in-booth, trade-only on `Stock`, the lounge repoints, the `runner` seat and its `bornWithNodes`
+value (the floor stays the lounge alone — fast-travel-slate § Ticket agencies item 5, the owner 12-12); **applies** W9
+(no rider movement lines — !861's per-jump chime, ticket line and in-booth ask chime go; its `narration` and `hauling:
+carry` fold into `Move`), W10 (its ceiling-light/wall-lamp rows → `lighting:`) and the venue folders to !861's Market
+Street; **adds** Goodkin's *Hello, neighbor.* lines on !861's bank counter (its skin vocabulary + one `served` key) and
+`buy <item> <count>` over !861's ConsignmentShelf trade-only; **builds** the Moderators' Guild's automatic Saxonberg
+ticket agency (§ Ticket agencies item 3). ⭐ **Engineering decision for that piece:** `tpa.agencies` is a single
+first-installer-wins setting (!861 W5's stopgap); a second agency needs the real shape — agencies as rows each pack
+contributes, merged by the reader (lens 2: a second agency is a row, no code), the Authority's record per the ruling.
+Not appended to the lounge's value.
 
 ## Reachability wiring
 
