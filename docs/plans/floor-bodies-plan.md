@@ -607,6 +607,60 @@ defaulted: a body with no executive does not carry a veto that answers "no".
 - **D171 — A `shipped … at: path` file is named for its path's leaf**, and its record key is `/<dir>/<leaf>`, so a row
   finds its key from its path alone; the canonical body and the export carry the path.
 
+*Decided while building W10 (2026-12-12):*
+
+- **D172 — The title checks run where title is in place: every time the floor reads a body, and at the enactment.**
+  `BodyCatalogue.parse` is synchronous and the installer's meaning check runs *before* the pack's claims are granted
+  (`meaningFailures` precedes `ParcelApi.grant`), so a holder check at parse would refuse the Compact's own body on a
+  fresh install. Parse refuses the structural (roll kinds, standing only on a stock, a self-kept executive, seat
+  forms); `FloorLogic.bindTitle` refuses, on every read of the body, laws neither under its path nor held by its
+  holder (D133) and a holder roll whose holder is of the wrong kind or lacks the seat (D126) — a thrown defect, so
+  the floor does nothing in such a body; `DocumentApi.enactLaw` refuses both again at the enactment. The audit
+  (risk A) is proven on that read and that write.
+- **D173 — W10's `inBody` is a path.** Every `FloorApi` static and logic method takes the trailing `inBody`; a path
+  with no `body` document answers `floor-no-such-body` (its row lands here); a body named by its last word (D122),
+  `floor-body-ambiguous` and the views' `--in` are W11's.
+- **D174 — B13 is `FloorApi.seatHolder(bodyPath, houseKey)` → an identity path or `null`, not `holdsSeat`.** The
+  `body-seat` authority must know *vacant* to pass the caretaker (D150), and a principal-first read that answers
+  `boolean | null` is a protective method `lint:actor-claims` refuses (only a `boolean` third-party read is exempt)
+  and a subject-first static `lint:object-verbs` counts. `EmploymentLogic` compares the holder with the principal's
+  identity path. An office seat answers its office's seated holder (a `body-seat` on an office seat is a body that
+  should name the `office` authority instead).
+- **D175 — R2's public count lands as `FloorApi.houseFigures(houseKey, inBody?)`** (W11's rename of
+  `capitalHouseFigures`, brought forward; `FrontRoutes` names `capital`): a count and a size, never a name, so it
+  asks no reader. Wiring it into `chamber --in` for someone off the readers is W11's — and see the gap below.
+- **D176 — One row words both emitters of the office bus.** `CompactApi.seatElected` takes the seat's title, and
+  `office-ticker-elected` says `as its {{ seat }}` (the Compact's every line byte-identical: its seats' title is
+  *Speaker*), so a kept seat's seating is worded by the same row (D156).
+- **D177 — `fileInBody` derives the folder from the kind: `<body>/<kind>s/[<house>/]<n>`** (`bills`, `elections`),
+  so the transport names no kind.
+- **D178 — The source's reader check comes with its `in` (W11, D141).** No source scope can name any body but the
+  default (public) until then. ⚠ For W11: a flush shares one read per scope with no actor, so a private body's scope
+  must be read per viewer (or read as the world and gated per subscriber, `mayReadAs`) — the shared read would
+  refuse with no actor.
+- **D179 — `bill sign`/`bill veto` in a body with no executive, and `election attest` in one with no attester,
+  throw** (a defect: unreachable by any shipped body — the fixture and the guild both name the Clerk). There are no
+  approved words for them (a product gap, reported).
+- **D180 — The floor's as-the-world read is one private helper (`FloorLogic.asWorld`)** — one `AccessApi.asWorld`
+  site; positions are read through it too. `lint:world-reads` counts it (11 → 12): **not raised** — reported for a
+  ruling with its caller audit (the doctrine's rule for a rise).
+- **D181 — The fixture's organization row and body path differ** (`/world/testbed/idea/assembly` holds
+  `/world/testbed/assembly`): a row and a document at one path is W12's step 1 to prove (D148). `visibility` left
+  off (a pasted line, `lint:row-repeats`).
+- **D182 — A draft names its body only when it is not the default** (D139 in the logic: `draft`/`amend` stamp
+  `body:`, `file` reads and strips it), so the Compact's drafts are byte-identical.
+- **D183 — `owedNotices` walks every body the author has bills in** (by the card's `author` key; a bill's body is
+  its grandparent path), each in that body's own turn.
+- **D184 — The test store's `$in` matches an array field by any element** (Mongo's rule) — `record-test-db`, so a
+  roll's one `User` query by `playerIds` is tested as it runs.
+- **D185 — Only the document store's reads go through the world frame.** `AccessApi.asWorld` roots a *system*
+  frame, so a call gated to the floor (`VoteApi.positionsOf`) made inside it is refused — the census caught it (a
+  second answered *Something went wrong*). A vote is no path: its positions are read as the floor.
+- **D186 — A claim's readers wait for the kind roster at boot** (D153): the installer runs before the Api needs
+  stand `DocumentApi.kinds()`, so filing a `readers` setting at install is refused (`document-kind-undeclared`,
+  which failed test-fixtures' reconcile on a fresh boot). The mode is kept in `AccessLogic` and filed by the first
+  readers read once the kinds stand (the needs, before the manifest); a runtime sync files it at once.
+
 ---
 
 ## The consumer census — what moves
@@ -741,6 +795,19 @@ fixture, every `FloorApi` read and every source scope refuses a non-reader and s
 no actor, a member cannot write the declaration, the seat's holder can and the caretaker no longer can, and the
 seat is read from inside a floor write without waiting (risk B). The PM's `config` does not move the fixture's
 windows.
+
+**✅ W10 done (2026-12-12).** Commits: RollRef and the rolls (d9806b4d13); a body's floor — admission, kept seats,
+passing with no executive, per-body state, the books, the enactment pin, the read gate (05184f44fc); the pen and
+the readers (98b1a29abc); the fixture body and its proofs (a280f0a48a); docs (e1fdb71d70); the gates — `seatHolder`
+(0a08b0f5bf, D174); the boot-order fixes found by the wire runs (f5458e94f0, 0b6d78810d, D186; 4ca178a366, D185).
+Decisions D172–D186. Green: server/client/wire tsc; `test:near` (724 files, 7598 tests); the named suites; the lints
+read by this wave but **`lint:world-reads` (11 → 12, not raised — D180, for a ruling)**; after `reset:db`, the census
+wire file (10/10, ~17 min) and, after `reset:db`, the 18-step blocking drive (18/18, ~37 min) with no edit to its
+file. ⚠ Surprises: the installer runs before both the access registry and the kind roster stand (D186), and the
+world frame is not the floor's (D185) — unit tests mocked both away; the wire runs found them. No new reset beyond
+D145/D160/D164/R4, but ⚠ the `bill`/`election` kinds' filing changes (`register` → `body`), and a kind's filing may
+not change while documents of it exist (`vetDeclarationEdit`): **deploy after the nightly wipe, or with the floor's
+documents cleared** — they die with the accounts anyway.
 
 ### W11 — `--in`
 
