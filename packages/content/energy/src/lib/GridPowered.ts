@@ -178,11 +178,14 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
           this._ownSource = null;
           this._resolved = false;
         }
-        const cat = StuffApi.findByTemplatePath(
-          GRID_CATALOGUE_PATH,
-        ) as GridCatalogue | null;
+        // ⚠ `findByTemplatePath` answers undefined, not null, when nothing
+        // stands: a world whose grid nobody had stood up (a live world with
+        // no Terminus) read `undefined.isOnOwnSupplySync` and every look in a
+        // metered room threw (eternal-city W6).
+        const cat = this.findCatalogue();
         this._gridCatalogue = cat;
-        void cat?.ensureCompiled?.();
+        if (cat !== null) void cat.ensureCompiled?.();
+        else this.standUpCatalogue();
       } catch {
         // A premises we cannot resolve reads as off-grid — fail closed. Allow a
         // retry next read (the registry may simply not be ready yet).
@@ -377,6 +380,25 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     // ---------- private helpers (folded in from module scope) ----------
 
     /** The grid catalogue if it stands — a post never stands it up. */
+    /**
+     * ⭐ Load on use: the grid this appliance's meter cites is stood up by
+     * the appliance that needs it, not only by a street's nightly settle
+     * (eternal-city W6 — a live world's shop lights read dark for want of
+     * a catalogue nobody had loaded). Once standing, the meter is told.
+     */
+    private standUpCatalogue(): void {
+      void StuffApi.singleton(GRID_CATALOGUE_PATH)
+        .then(async (cat) => {
+          if (!(cat instanceof GridCatalogue)) return;
+          this._gridCatalogue = cat;
+          await cat.ensureCompiled?.();
+          this.postDraw();
+        })
+        .catch((err: unknown) => {
+          console.error(`GridPowered: the grid catalogue would not stand up for ${this.resolveRoomPath() ?? '?'}:`, err);
+        });
+    }
+
     private findCatalogue(): GridCatalogue | null {
       const cat = StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH);
       return cat instanceof GridCatalogue ? cat : null;
