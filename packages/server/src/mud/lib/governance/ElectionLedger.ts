@@ -105,6 +105,8 @@ export interface ReopenedEvent {
   kind: 'reopened';
   atS: number;
   why: ReopenedWhy;
+  /** The winner who could not take the seat (`winner-ineligible` only). */
+  subject?: string;
 }
 
 /** The winner was seated (`CompactApi.seatElected`). */

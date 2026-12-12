@@ -21,6 +21,7 @@ import type {
   ChamberView,
   ClosingFigures,
   DocketBill,
+  ElectionReopenedView,
   ElectionView,
   HouseFigures,
   HouseWord,
@@ -244,6 +245,20 @@ export function closingLine(c: ClosingFigures): string {
     `Closing nominations: support ${c.support}% · keep ${c.keep}% · ${c.quorumMet ? "quorum met" : "no quorum"}` +
     (c.certifies !== null ? ` · certifies itself ${c.certifies}` : "")
   );
+}
+
+/** Why nominations are open again — the owner's words (2026-12-11), as `election <house>` prints them. */
+export function reopenedLine(r: ElectionReopenedView): string {
+  switch (r.why) {
+    case "nobody-standing":
+      return "Nominations closed with nobody standing. They are open again.";
+    case "empty-vote":
+      return "Nobody voted. Nominations are open again.";
+    case "winner-ineligible":
+      return `${r.name ?? "The winner"} can no longer take the seat. Nominations are open again.`;
+    case "empty-runoff":
+      return "Nobody voted in the runoff. Nominations are open again.";
+  }
 }
 
 /** One seat as `election` lists it (the docket's *Speakers:* line). */

@@ -37,6 +37,7 @@ import {
   awaitingLine,
   chamberHead,
   closingLine,
+  reopenedLine,
   cmd,
   docketHouseLine,
   electionHead,
@@ -253,7 +254,7 @@ function ElectionSection({ e, onSend, onPreview }: { e: ElectionView; onSend: Se
       ))}
       {e.kind === "nominations" ? (
         <>
-          {e.reopened ? <Line $muted>Nobody voted in the runoff. Nominations are open again.</Line> : null}
+          {e.reopened !== null ? <Line $muted>{reopenedLine(e.reopened)}</Line> : null}
           {e.closing !== null ? <Line>{closingLine(e.closing)}</Line> : null}
           <ArgAct word="stand" argName="statement" command={(s) => cmd.stand(e.house, s)} onSend={onSend} onPreview={onPreview} />
           <Row>

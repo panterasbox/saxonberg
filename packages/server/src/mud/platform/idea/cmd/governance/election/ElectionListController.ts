@@ -80,7 +80,16 @@ export default class ElectionListController extends CommandController<ElectionLi
         return [{ reason: 'floor-election-line-held', facts: { house: e.house, name: e.name } }];
       case 'nominations': {
         const lines: ReasonLine[] = [await this.openLine(e, true)];
-        if (e.reopened) lines.push({ reason: 'floor-election-reopened', facts: {} });
+        if (e.reopened !== null) {
+          // ⭐ Why nominations are open again — each its own row (owner, 2026-12-11).
+          const reason = {
+            'nobody-standing': 'floor-election-reopened-nobody-standing',
+            'empty-vote': 'floor-election-reopened-empty-vote',
+            'winner-ineligible': 'floor-election-reopened-ineligible',
+            'empty-runoff': 'floor-election-reopened',
+          }[e.reopened.why];
+          lines.push({ reason, facts: e.reopened.name !== null ? { name: e.reopened.name } : {} });
+        }
         for (const c of e.candidates) lines.push({ reason: 'floor-election-statement', facts: { ...c } });
         if (e.closing !== null) {
           lines.push({

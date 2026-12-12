@@ -3339,6 +3339,17 @@ export interface ElectionRoundView {
 }
 
 /**
+ * Why nominations are open again (owner, 2026-12-11): they closed with
+ * nobody standing · nobody voted · the winner could not take the seat
+ * (`name`) · nobody voted in the runoff.
+ */
+export interface ElectionReopenedView {
+  why: 'nobody-standing' | 'empty-vote' | 'winner-ineligible' | 'empty-runoff';
+  /** The winner who could not take the seat; null for every other reason. */
+  name: string | null;
+}
+
+/**
  * A house's election of its Speaker, as `election` shows it: nominations
  * open (who stands, the closing count) · the vote or its runoff open ·
  * the seat filled by its election (the rounds, the rankings, the
@@ -3346,7 +3357,7 @@ export interface ElectionRoundView {
  * the test seam).
  */
 export type ElectionView = { house: HouseWord } & (
-  | { kind: 'nominations'; candidates: ElectionCandidateView[]; closing: ClosingFigures | null; reopened: boolean }
+  | { kind: 'nominations'; candidates: ElectionCandidateView[]; closing: ClosingFigures | null; reopened: ElectionReopenedView | null }
   | { kind: 'voting'; runoff: boolean; closed: string; until: string; candidates: ElectionCandidateView[] }
   | {
       kind: 'seated';

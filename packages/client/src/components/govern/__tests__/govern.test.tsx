@@ -44,7 +44,7 @@ import { useStore } from "../../../store/index";
 import { GovernPage } from "../GovernPage";
 import { BillPanel } from "../BillPanel";
 import { GovernRail, isLawSubject } from "../GovernRail";
-import { cmd, docketHouseLine, billHouseLine, recentLine } from "../floorWords";
+import { cmd, docketHouseLine, billHouseLine, recentLine, reopenedLine } from "../floorWords";
 
 /** Answer the subscription to `scope` with `snapshot` (the source's `subscription-result`). */
 function answer(scope: string, snapshot: FloorSnapshot, type: "subscription-result" | "subscription-delta" = "subscription-result"): void {
@@ -144,6 +144,13 @@ beforeEach(() => {
 });
 
 describe("the words", () => {
+  it("says why nominations are open again, in the owner's words", () => {
+    expect(reopenedLine({ why: "nobody-standing", name: null })).toBe("Nominations closed with nobody standing. They are open again.");
+    expect(reopenedLine({ why: "empty-vote", name: null })).toBe("Nobody voted. Nominations are open again.");
+    expect(reopenedLine({ why: "winner-ineligible", name: "Wren" })).toBe("Wren can no longer take the seat. Nominations are open again.");
+    expect(reopenedLine({ why: "empty-runoff", name: null })).toBe("Nobody voted in the runoff. Nominations are open again.");
+  });
+
   it("a house on the docket: quorum, no quorum, held", () => {
     expect(docketHouseLine(capital)).toBe("Capital: support 61% (1,840) · oppose 22% (660) of 3,000 · quorum met");
     expect(docketHouseLine(house({ house: "Labor" }))).toBe("Labor: no quorum (0 of 6)");
@@ -228,7 +235,7 @@ describe("the elections", () => {
     const send = vi.fn();
     render(<GovernPage subjects={[]} onSend={send} onPreview={() => {}} />);
     const elections: ElectionView[] = [
-      { house: "Capital", kind: "nominations", candidates: [{ name: "Wren", statement: "I'll publish every count." }], closing: null, reopened: false },
+      { house: "Capital", kind: "nominations", candidates: [{ name: "Wren", statement: "I'll publish every count." }], closing: null, reopened: null },
       {
         house: "Labor",
         kind: "voting",
