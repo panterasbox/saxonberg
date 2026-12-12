@@ -59,6 +59,74 @@ engagement rule rejects c (*never a chore on a timer*).
 The meaningful decisions are a **settlement's** — build privies, pay the night-soil man,
 lay the sewer — the decisions ONI makes interesting.
 
+### 1a. ⭐⭐⭐ Made real, before the alpha (2026-12-12) **[DECIDED — the owner]**
+
+The owner: *"I wanna have this talk now and I think it should be done before the alpha ideally"* — *"without it there's
+some things that don't make sense pedagogically"* — and: *"we need answers to answering your metabolism no matter how
+you engage with the game."*
+
+**The body — derivable.** Metabolism already tracks intake (the digestion buffer, hydration —
+[metabolism.md](../../subsystems/metabolism.md)); waste falls out of it: **the bladder fills from what you drink** less
+what you sweat and breathe off (drink more, go more; a hot day, less); **the bowel from what food leaves undigested**, by
+mass. ⭐ **Alcohol and coffee are diuretics** — *breaking the seal* at Dave's Bar is true physiology. A species declares
+its habit as it does for sleep (a ghoul, a shade declare none); body mass scales capacity.
+
+**How often — the one clock.** On the world clock at **3.75×** ([pace-slate](../engine/pace-slate.md) § 5a) an honest
+body fits a session — about one meal and a couple of trips in two hours — with no second clock and no fudged
+physiology.
+
+**The urge, felt in words, never a meter** — *you could use a restroom* → *you really need to go* → *you need to go
+now* — then **the limit**, where the body will not wait (§ 1's tone: honest, plain, never humiliating). ⚠ *Lean:* set the
+limit long at alpha (most of a game day of ignored warnings) — the alpha has no laundry
+([textiles-slate](./textiles-slate.md) § *Nudity, undergarments*). An urge past its threshold **wakes a logged-in
+sleeper**, as other needs do; you wake, honestly.
+
+**The morning.** A logout is a night: at most a night's worth accrues and the floor holds, so **you wake needing to go**,
+as you wake hungry — the owner's morning routine. Nothing happens while you are away; a pause freezes it
+([absent-body-slate](../engine/absent-body-slate.md) § *Three ways to be in the game*).
+
+**What regulates wanting to go and not being able to** — never a refusal from the engine:
+1. **the body** — you can always hold it, uncomfortably, to the limit;
+2. **the fixture** — a stall holds one and locks; **occupied means you wait** (a real queue on a busy night); a paused
+   body never holds one;
+3. **the place's law and house rules** — the engine never forbids going on a floor (code never legislates culture); the
+   consequence does: the floor soiled (cleanliness ships), the house rule (*restrooms for customers*) and its staff, the
+   city's law (public indecency);
+4. **your situation** — restrained, in custody, aboard a vessel with no head; the act takes a few seconds, so mid-fight you
+   are exposed while you go.
+
+**Fights — no special rule** (the owner: *"if you're going into a long fight you should probably try and go beforehand,
+that's just good business"*): the body does not wait because you are busy. (A rule that needs never escalate in an
+encounter was proposed and declined.)
+
+**Privacy and the SFW narrator** ([textiles-slate](./textiles-slate.md) § *Nudity, undergarments* item 2): in a
+restroom the stall door is the privacy — the room sees *"Mara steps into a stall"*; nothing is narrated beyond *"uses the
+toilet"*, never the output. In the open the room sees one plain line; doing it **at** someone is conduct (the harm
+principle). Smell is honest and plain — an uncleaned restroom smells.
+
+**The use cases:**
+
+| how you are engaged | the answer |
+|---|---|
+| playing | the urge in words; going is one quick act at any toilet |
+| asleep in-game | the urge wakes you |
+| logged out | a night's worth at most; you wake needing to go |
+| dropped, idle, paused | frozen (absent-body-slate § *Three ways*) |
+| in a fight | no exemption — go beforehand |
+| watching a stream (watch mode) | honest; shown quietly (a status icon, never a line over the video) — get up at the break |
+| in prison | the cell's toilet ([prison-slate](../society/prison-slate.md) § 0i) |
+| in the holodeck | ⚠ for the plan: the parked field body frozen, as a pause |
+| a guest | honest, like anyone |
+| a long voyage | a ship needs a **head** — content |
+| another species | the species' declared habit |
+| NPCs | option b — every body: an on-stage NPC deliberates a restroom task, as it does sleep (the bartender steps away); off stage is out of time |
+
+**Where it goes at alpha** — every toilet a **water closet to a sewer** (Saxonberg, Market Street, the prison; the
+lounge through its cellar plumbing). The privy, the cesspit and the night-soil trade come with the frontier (§ 3).
+**The lounge's restroom** — stairs from the anchor room (the owner: *"I kind of want it up/down stairs from the anchor
+room"*); the lean is **down**, beside the cellar's plumbing (cistern, mana converter), a few lockable stalls serving the
+whole lounge ([lounge-slate](../world/lounge-slate.md)).
+
 ## 2. ⭐⭐ Air pollution **[DECIDED]**
 
 Water carries contamination; the air carries nothing yet. This is the

@@ -25,6 +25,8 @@ simulates bladders is the one that feels like a tamagotchi).
 
 ## Doctrine
 
+- ⚠ **Superseded** (2026-10-20, made real 2026-12-12 — [sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md)
+  § 1, § 1a): **every body produces waste**, and a toilet becomes a real fixture. The line below is history.
 - **No waste** — shipped as decided: the toilet is prose-LOD and
   composes no capability mixin
   ([furnishing.md § The LOD ladder](../../subsystems/furnishing.md)).
