@@ -11,5 +11,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
+    // The wire/ drives run under `pnpm wire`, never this suite.
+    include: ["src/**/*.test.ts"],
   },
 });
