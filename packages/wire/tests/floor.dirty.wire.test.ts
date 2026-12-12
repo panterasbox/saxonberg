@@ -51,11 +51,18 @@
  *   Courts, attests; W holds the pen over the house's namespace and the
  *   Prime Minister does not.
  *
+ * W8 lands the restart:
+ *
+ * - **step 18** — the world restarts; staged standing (memory only, D31) is
+ *   staged again; every read the drive made — the docket, each bill, the
+ *   three houses, the elections — reads the same as before it, and the
+ *   enacted law, the election's record, the seat and its pen hold.
+ *
  * ⚠ The Capital seat starts VACANT (W5 seated a Speaker by the test seam
  * from step 1): W is elected in step 16, so step 9 runs after step 17.
  *
  * ⚠ The crawl's lines are offered to hosts on air; this drive casts no
- * streamer, so it does not read them (W8's drive does).
+ * streamer, so it does not read them (floor D79: wired, not driven).
  *
  * Cast: P the Prime Minister, K the Clerk of the Courts (both by the test
  * seam), W, A, B, C — members with capital standing staged
@@ -78,6 +85,7 @@ import {
   stageStanding,
   advanceWorldClock,
   storedBallotsForTest,
+  restartWorld,
   PLAZA,
   SERVER_URL,
 } from '../src/harness';
@@ -162,6 +170,8 @@ let bill = '';
 /** Steps 4–8: one bill P supports (it is enacted by silence), one P never touches (P vetoes it). */
 let carried = '';
 let vetoed = '';
+/** Every bill the drive files, in order — step 18 reads each again after the restart. */
+const filedBills: string[] = [];
 
 /** The floor's windows, shortened by the Prime Minister for the drive (an hour stands for each). */
 const SHORT: ReadonlyArray<[string, number]> = [
@@ -189,6 +199,7 @@ async function fileAndSecond(title: string, provision: string): Promise<{ n: str
   const filed = await say(w, `bill file ${m![2]}`);
   const n = /Filed bill (\d+)/.exec(filed.text)?.[1];
   expect(n, filed.text).toBeTruthy();
+  filedBills.push(n!);
   const seconded = await say(b, `bill second ${n}`);
   expect(seconded.text, seconded.text).toContain(`Seconded bill ${n}.`);
   return { n: n!, law: `/compact/law/${m![2]}` };
@@ -281,6 +292,7 @@ suite('the floor — the blocking drive', () => {
     expect(n, filed.text).not.toBeNull();
     expect(n![2]).toBe(title);
     bill = n![1]!;
+    filedBills.push(bill);
     const seeking = await say(bystanders[0]!, 'bill');
     expect(seeking.text, seeking.text).toMatch(new RegExp(`Seeking a second: ${bill} ${title} — \\S+, filed \\d+ [A-Z][a-z]+`));
     expect(seeking.text, seeking.text).toContain('On the floor: none.');
@@ -437,6 +449,7 @@ suite('the floor — the blocking drive', () => {
     await writeDocument(w, m![1]!, lawText('Standing from nothing', 'Nothing is standing.'));
     const n = /Filed bill (\d+)/.exec((await say(w, `bill file ${m![2]}`)).text)?.[1];
     expect(n).toBeTruthy();
+    filedBills.push(n!);
     w.close();
     // Let the socket's close land, so W's body is signed out when the lapse is read.
     await new Promise((r) => setTimeout(r, 3000));
@@ -581,15 +594,6 @@ suite('the floor — the blocking drive', () => {
     expect(office.text.toLowerCase(), office.text).toMatch(new RegExp(`speaker of the capital house[^.]*${handles.w.toLowerCase()}`));
     const list = await say(bystanders[4]!, 'election');
     expect(list.text.toLowerCase(), list.text).toMatch(new RegExp(`capital house — ${handles.w.toLowerCase()}, seated \\d+ [a-z]+\\. unattested\\.`));
-    // ⭐ G5: no stored row holds a weight or a voter.
-    const rows = await storedBallotsForTest(vote!);
-    expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) {
-      expect(row.voter ?? null, JSON.stringify(row)).toBeNull();
-      expect(row.slip ?? null, JSON.stringify(row)).toBeNull();
-      expect(row.subject ?? null, JSON.stringify(row)).toBeNull();
-      expect(Object.keys(row).some((key) => /weight|scalar/i.test(key)), JSON.stringify(row)).toBe(false);
-    }
     // The twins: the Consumer House tied, and runs off between the tied …
     const runoff = await say(bystanders[4]!, 'election consumer');
     expect(runoff.text, runoff.text).toMatch(/Consumer House — runoff until \d+ [A-Z][a-z]+ \d\d:\d\d: \S+, \S+ \(tied\)\./);
@@ -598,6 +602,16 @@ suite('the floor — the blocking drive', () => {
     const reopened = await say(bystanders[4]!, 'election consumer');
     expect(reopened.text, reopened.text).toContain('Nobody voted in the runoff. Nominations are open again.');
     expect(reopened.text, reopened.text).toMatch(/Consumer House — vacant\. Nominations open: \S+, \S+\./);
+    // ⭐ G5: no stored row holds a weight or a voter (read last, so a failure here
+    // stops nothing the later steps stand on).
+    const rows = await storedBallotsForTest(vote!);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.voter ?? null, JSON.stringify(row)).toBeNull();
+      expect(row.slip ?? null, JSON.stringify(row)).toBeNull();
+      expect(row.subject ?? null, JSON.stringify(row)).toBeNull();
+      expect(Object.keys(row).some((key) => /weight|scalar/i.test(key)), JSON.stringify(row)).toBe(false);
+    }
     record.push(`16 green: W seated by the ranked count (vote ${vote}); rounds and rankings published as shares; no stored ballot holds a voter or a weight; the Consumer twins tied, ran off, and reopened`);
   }, 600_000);
 
@@ -664,4 +678,61 @@ suite('the floor — the blocking drive', () => {
     record.push(`9 green: the Speaker certified bill ${early.n} early, held bill ${heldBill.n} with a reason, released it and it certified`);
   }, 600_000);
 
+  it('step 18 [staged] — restart: standing restaged; every earlier read reads the same', async () => {
+    // Every read the drive made, as it stands now — then again after the restart.
+    const numbers = [...filedBills];
+    expect(numbers.length, 'steps 2–10 filed six bills').toBe(6);
+    const reads = [
+      'bill',
+      ...numbers.map((n) => `bill ${n}`),
+      'chamber',
+      'chamber capital',
+      'chamber labor',
+      'chamber consumer',
+      'election',
+      'election capital',
+      'election consumer',
+    ];
+    const before = new Map<string, string>();
+    for (const line of reads) before.set(line, (await say(bystanders[0]!, line)).text);
+    const lawBefore = await readDocument(w, '/compact/law/consumer-standing-from-tips');
+    const electionBefore = await readDocument(bystanders[0]!, '/compact/legislature/elections/capital/1');
+
+    for (const s of [w, a, b, c, p, k, sp, ...bystanders]) if (s.isOpen()) s.close();
+    await restartWorld();
+    // ⭐ D31: staged standing is memory only — lost at a restart, so restaged
+    // before the first floor read (a read reconciles, and counts with it).
+    await stageStanding(handles.a, 'capital', 900);
+    await stageStanding(handles.c, 'capital', 640);
+    await stageStanding(handles.b, 'capital', 300);
+    await stageStanding(handles.w, 'capital', 660);
+    await stageStanding(handles.sp, 'producer', 100);
+    await stageStanding(bystanderHandles[2]!, 'consumer', 5);
+    await stageStanding(bystanderHandles[3]!, 'consumer', 5);
+    // Nobody's offices are re-seated: the Prime Minister, the Clerk and the
+    // elected Speaker hold their seats from the store.
+    w = await Session.open(handles.w, { startLocation: PLAZA });
+    p = await Session.open(handles.p, { startLocation: PLAZA });
+    k = await Session.open(handles.k, { startLocation: PLAZA });
+    bystanders[0] = await Session.open(bystanderHandles[0]!, { startLocation: PLAZA });
+
+    // The docket first: every bill, at the stage it was at.
+    for (const line of reads) {
+      const after = (await say(bystanders[0]!, line)).text;
+      expect(after, `\`${line}\` after the restart\n  before: ${before.get(line)}\n  after:  ${after}`).toBe(before.get(line));
+    }
+    // The enacted law, the election's record, the seat and its pen.
+    expect(await readDocument(w, '/compact/law/consumer-standing-from-tips')).toEqual(lawBefore);
+    expect(await readDocument(bystanders[0]!, '/compact/legislature/elections/capital/1')).toEqual(electionBefore);
+    const office = await say(bystanders[0]!, 'office');
+    expect(office.text.toLowerCase(), office.text).toMatch(new RegExp(`speaker of the capital house[^.]*${handles.w.toLowerCase()}`));
+    const made = await say(w, 'subject make /compact/legislature/capital/after-the-restart');
+    expect(made.text, made.text).toContain('Made /compact/legislature/capital/after-the-restart');
+    const refused = await say(p, 'subject make /compact/legislature/capital/not-the-pm');
+    expect(refused.text, refused.text).toContain('You do not hold the pen at /compact/legislature/capital/not-the-pm.');
+    // The Prime Minister's position on the enacted bill outlived the restart: still no veto.
+    const late = await say(p, `bill sign ${carried}`);
+    expect(late.text, late.text).toMatch(new RegExp(`The window to act on bill ${carried} closed`));
+    record.push(`18 green: after a restart (standing restaged) ${reads.length} reads — bills ${numbers.join(', ')}, the houses, the elections — read the same; the law, the election record, the seat and its pen held`);
+  }, 2_000_000);
 });
