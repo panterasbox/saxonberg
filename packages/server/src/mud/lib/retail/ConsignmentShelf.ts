@@ -189,6 +189,8 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * ⭐ The trade-only gate (D1/D2): null when this buyer may buy here,
      * else the refusal. Asked by every `sell` after its closed check and
      * before anything resolves or settles; no money moves on a refusal.
+     *
+     * @nothing the buyer may buy here: there is nothing to refuse.
      */
     protected async tradeRefusal(sale: SaleRequest): Promise<SaleOutcome | null> {
       if (!this.tradeOnly) return null;

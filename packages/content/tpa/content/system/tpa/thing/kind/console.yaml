@@ -16,7 +16,7 @@ data:
     A waist-high cabinet of brass riveted to green enamel, the Teleport Authority's mark — a stylized gate inside a ring — cast in its grille. A glass tube stands on top of it, a needle gauge and a small screen are set behind glass in its face, and a brass lever stands out from its side. A brass plate is let into the floor beside it, to stand on.
   details:
     tube:
-      keywords: [tube, lamp, glass]
+      keywords: [tube, "gate lamp", glass]
       description: |
         A glass tube on top of the cabinet, the gate's lamp: steady when it is ready to run, dimmer when a hop would ask too much of it, dark when there is not enough left in it to open at all.
     gauge:

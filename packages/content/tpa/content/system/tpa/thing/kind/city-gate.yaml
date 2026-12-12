@@ -8,3 +8,5 @@ class: /system/tpa/thing/TpaTerminal
 data:
   capacityTau: 4000
   armingFloorTau: 200
+  # A cabinet of cells and brass bolted where it stands: no one lifts it (lint:mass).
+  mass: 400

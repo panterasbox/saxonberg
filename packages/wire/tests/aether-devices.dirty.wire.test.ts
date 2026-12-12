@@ -391,11 +391,15 @@ suite('aether devices', () => {
     console.log('DORM CHARGER:', charger.slice(0, 1500));
     console.log('DORM GRID:', await say(A, 'analyze grid'));
     expect(charger).toMatch(/has power/);
-    expect(await say(A, 'put phone on charger')).toMatch(/charger/i);
+    const put = await say(A, 'put phone on charger');
+    console.log('12 put:', put.slice(0, 400));
+    expect(put).toMatch(/charger/i);
     await advanceWorldClock('1 hour');
     B.clearCaptures();
-    await say(A, 'get phone');
-    const charged = chargeOf(await examine(A, 'phone'));
+    console.log('12 get:', (await say(A, 'get phone')).slice(0, 400));
+    const phoneLook = await examine(A, 'phone');
+    console.log('12 phone:', phoneLook.slice(0, 400));
+    const charged = chargeOf(phoneLook);
     expect(charged).not.toBeNull();
     expect(charged!).toBeGreaterThan(50);
     await say(A, 'look');

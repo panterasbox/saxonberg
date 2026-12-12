@@ -8,3 +8,5 @@ abstract: true
 class: /trade/shopkeeping/thing/Stock
 data:
   tradeOnly: true
+  # A machine counter set in the floor (lint:mass).
+  mass: 300

@@ -16,6 +16,8 @@ data:
       description: |
         A round steel door the height of a man, its face polished, the Goodkin sun engraved across it with rays reaching the rim. There is no handle on this side. The money is behind it, and the machines are the only way to it.
   corpoKey: goodkin
+  # The wall of machines and the vault behind it (lint:mass).
+  mass: 2000
   terms:
     minBalance: 0
     openingFee: 0

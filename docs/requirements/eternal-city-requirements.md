@@ -95,7 +95,7 @@ room)**, § 6d (prices), § 6e (the bank), § 6f (the terminal), § 6i–6k (cou
 **The command sheet:** no new verbs or options. Existing verbs at new places:
 - `buy` and `look` at the four counters;
 - `bank` at Goodkin's machines;
-- `go booth` / `out` (the booth is a vessel), then `tpa` and `teleport` inside it;
+- `go booth` / `go out` (the booth is a vessel), then `tpa` and `teleport` inside it;
 - `hitch` / `unhitch` the bar's hand truck, and `teleport` while it is hitched;
 - `talk to dave` gains the *Looking for work?* branch;
 - `measure` at the intertie's meter.
@@ -110,12 +110,12 @@ the TPA's from its terminal.
 > tpa                                   (at the lounge terminal)
   Market Street      ✓
   Ride with `teleport <stop>`.
-> teleport market street
+> teleport market
   The console chimes.          (a character's first jump ever, once: You pull the lever. Something in the
                                 cabinet hisses, the glass tube flares white, a chime rings out, and for a
                                 heartbeat nothing moves.)
   [inside the TPA booth on Market Street]
-> out
+> go out
   Market Street
   [the corner: grey slabs, green iron lampposts, unbroken shopfronts…]
 > go <shop> / look counter               (the grocer)
@@ -218,7 +218,7 @@ code here.
 
 1. `instant` · player — At the lounge terminal, `tpa` lists Market Street. A new player was born with the lounge's
    terminal.
-2. `instant` · player — `teleport market street` arrives at the corner; `look` shows § 6o's corner.
+2. `instant` · player — `teleport market` arrives at the corner; `look` shows § 6o's corner.
 3. `instant` · player — Walk all eleven rooms by their ways and `look` in each. Each describes itself, and none is
    dark.
 4. `short` · staged — At night (the clock staged), `look` on the street and in two shops: lit.

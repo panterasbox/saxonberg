@@ -23,6 +23,7 @@
 import { Watts } from '../lib/Watts';
 import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
+import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
 import {
@@ -33,7 +34,12 @@ import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState'
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import GridCatalogue, { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
 
-const IntertieBase = PowerSourceMixin(Thing);
+// ⭐ One per row, as a TPA terminal is: the grid reads its sources by path
+// (`StuffApi.singleton`), and a place lays the tie down among its props.
+// Not a singleton, whichever came second minted a second tie and the grid
+// read neither (eternal-city fix round: the Terminus import "did not stand
+// up … found 2", the main ran on the aqueduct house alone and shed).
+const IntertieBase = SingletonMixin(PowerSourceMixin(Thing));
 
 export default class Intertie extends IntertieBase {
   // A works on the line: the tie is a fenced pad, not a thing anyone carries.
