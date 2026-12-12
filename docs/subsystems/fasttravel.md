@@ -36,7 +36,9 @@ walkable form — the network's reach is the thesis made navigable.
 Teleportation used to be free, distance-priced by an author's intuition,
 and structurally the kernel's. Three things moved:
 
-1. **Teleportation is a SPELL** whose price is physics. `m·g·Δh`, and
+1. ⛔ *(Ruled out 2026-12-11 — the height term goes; the cost becomes flat and fares per place on the plate;
+   [arcane-science.md](../arcane-science.md) § the ruling. The code below still charges it until a build removes it.)*
+   **Teleportation is a SPELL** whose price is physics. `m·g·Δh`, and
    **distance appears nowhere in it** — the hard part is *specification*,
    not distance, so the spell's authored `cost` prices the survey and the
    physics prices the lift. See [magic.md](./magic.md) and

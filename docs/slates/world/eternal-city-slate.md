@@ -445,7 +445,7 @@ double duty ([moderation-slate](../society/moderation-slate.md) § 25h placed th
 - **The guild hall and the studio are not here** — both are in Saxonberg, on B Street
   ([saxonberg-city-slate](./saxonberg-city-slate.md) § 8f, § 8k).
 
-## 6o. ⭐ The rooms (2026-12-11, room by room with the owner) **[IN PROGRESS]**
+## 6o. ⭐ The rooms (2026-12-11, room by room with the owner) **[DECIDED — all eleven, and freight]**
 
 **Tone — a street that runs itself, in a timeless noir** (the owner: *"it actually reminds me … of Dark City the Alex
 Proyas movie. the titular city is actually more timeless sort of a every-era feeling. but there's an automat in it with
@@ -477,6 +477,65 @@ never small unless smallness is the point; no prose that claims a changing state
    float three ways); its voice plain: *"Hello, neighbor."* · *"There you go, neighbor."* The card kiosk (spending grants,
    unbuilt) is described; the build decides its fixture. The steel door is the vault — the counter's contents.
    (Vionne noted for the merchant's premium labels; Veshko for a freight terminal.)
+
+4. **Market Street, the middle** — the greengrocer's front is not a window but **a wall of small lit glass doors**
+   (the automat — Dark City's image, put where the goods are fresh and sold one at a time); across, the grocer's gold-
+   lettered window. No bells, *"because there is nobody inside to hear it."* A run of paler stone, *as though laid by
+   someone working from a slightly different order.* Details: the little doors, the tags (no prices in prose), the
+   grocer's window, the shelves, the pale stone.
+5. **The Greengrocer** — a cool narrow hall walled on three sides with the little doors, *"like standing inside a
+   honeycomb lit from within"*; a compressor's long breaths (the street's power load, the cold case — honest); a
+   **gap between two columns of doors, where hands would reach in to fill them, and no hands** (the reset sweep made
+   visible; described, never interactive). **One self-service counter** described as the wall of doors; TRADE ONLY.
+6. **The Grocer** — one long aisle, shelves faced *"with a precision no tired shopkeeper ever managed"*, a library ladder
+   never needed, a single floorboard creak *"and then never again"*. **One self-service counter** described as **a tall
+   brass register that rings up a sale by itself** — *THE REGISTER WILL ATTEND YOU*. Its line, plain: *The register
+   rings.*
+7. **Market Street, the far end** — the street **stops at a high blank wall of the same grey stone**, the last lampposts
+   a pace from it — the end that leads nowhere. The merchant's dark front (bottles necks-out behind old glass, no brands
+   until branding names them); an archway, TRADE ENTRANCE, to the court; an alley beside the merchant toward the hum; a
+   black cable on porcelain insulators carried down the street from lamppost to lamppost into each shop — the power,
+   visible.
+8. **The Wine and Spirits Merchant** — low, dim oak, diamond bins of bottles *"watching from a thousand small round
+   eyes"*; a bare counter; behind it **a speaking tube with a whistle and a dumbwaiter** — you call down the tube,
+   **nobody answers, and the dumbwaiter rises with your order**; a padlocked cellar trapdoor. **One self-service
+   counter** described as the tube and dumbwaiter. Lines, plain: *The whistle shrills down the tube.* · *The dumbwaiter
+   rises.* Card: TRADE ONLY · ASK THE CELLAR · CASKS AND KEGS DELIVERED — the kegs are freight (item 12).
+9. **The Trade Court** — worn cobbles, a square of sky, **an oak loading dock** at wagon-bed height, green sliding doors
+   shut on rails, empty crates stenciled with the importer's broad arrow, two wheel ruts to the dock *"though no wheels
+   have left any mark today"*. Deliveries are never seen, only their evidence. **The freight terminal stands on the
+   dock** (item 12).
+10. **Restaurant Supply** — **a catalog showroom**: one of every glass wired by the stem in glass cabinets, labeled in a
+    draughtsman's hand; you write an order slip, **send it down a pneumatic tube**, and it rolls out of a hatch on a
+    roller conveyor; bare shelves wait for bar tools (*glassware now, tools later*). **One self-service counter**
+    described as the slip, the tube and the conveyor; the samples are fixtures, never stock. Lines: *The tube thumps.* ·
+    *Something rattles down the rollers.*
+11. **An Alley** — a shoulder-wide dead end to the high wall; behind an iron grille, **the intertie** — a finned green
+    cast-iron cabinet; cable comes down to it **over the top of the high wall, the only thing on Market Street that
+    arrives from the other side**; a big meter behind round glass (its reading is the instrument's — `measure`);
+    COMPACT UTILITY · MARKET STREET INTERTIE · DANGER. Hot oil and ozone.
+
+Every shop has its own machine and no machine has a person behind it — the street that runs itself.
+
+12. ⭐ **Freight — the bar's runner hauls it, no NPC** (the owner: *"we need to give people handcarts of some kind don't
+    we? and then once we do that why even have an NPC do it why not just add it as part of the player route …
+    alternatively, we could have the vendor do the delivery but they only have one customer so it seems better to keep
+    everyone staff of the bar right now"*):
+    - **The run carries freight.** The runner buys at the counters, orders kegs at the merchant's tube, loads a hand
+      truck, and brings it home by TPA — keg delivery is the heavy part of the run, not a separate job.
+    - **The bar owns a hand truck** (the kernel `Cart` and haulage — `hitch`/`unhitch`; a row, no new mechanism), kept by
+      its back door; the house's tool. The court's hand truck is scenery, or the state's.
+    - **Two terminals:** passengers at **the corner booth** (temporary); freight at **a freight terminal on the trade
+      court's dock**, wide enough for a loaded hand truck — **the one that can stay** as the market district's freight
+      terminal when the passenger booth goes (the owner's exception, landed where it fits).
+    - **Freight through the lounge is fine** (the owner) — it lands at the lounge's terminal and the runner wheels it to
+      the bar's back door and down to the cellar.
+    - **Fares are per place on the plate, never by weight** (the owner, 2026-12-11: *"it feels weird for heavy freight to
+      cost more but a fat man and a child cost the same"*): a person is one place, a loaded hand truck one place with its
+      own fare, what you carry yourself rides free, bulk freight per load by container class, the plate's maximum load a
+      physical limit. A teleport's mana cost is flat — the height term is removed ([arcane-science.md](../../arcane-science.md)
+      § the ruling, issue #283). So a keg is worth fetching when the bar's margin covers one more fare — a real decision
+      for whoever posts the run.
 
 ## 7. Open
 
