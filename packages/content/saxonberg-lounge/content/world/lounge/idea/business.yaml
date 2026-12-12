@@ -157,9 +157,13 @@ data:
   # schedules are lifted verbatim from what each NPC's `shifts` brain read
   # before this build (the brain now just reacts to the state this drives).
   # Weekdays are 0-based; hours are a half-open [start, end) window.
+  # ⭐ Every bar seat names its STATION (#280): the roster tick fetches a hand
+  # who isn't loaded only when the on-shift slot names one, so a bartender
+  # parked off shift and evicted would otherwise never come back to serve.
   rosterSlots:
     - positionKey: bartender
       assignee: /world/lounge/agent/mara
+      station: /world/lounge/place/bar
       schedule:
         - { days: [0, 1, 2, 3, 4], hours: [6, 14] }
     # Mara is head bartender on the same window she tends it — the par
@@ -167,10 +171,12 @@ data:
     # and the wage line stays honest (0).
     - positionKey: head-bartender
       assignee: /world/lounge/agent/mara
+      station: /world/lounge/place/bar
       schedule:
         - { days: [0, 1, 2, 3, 4], hours: [6, 14] }
     - positionKey: bartender
       assignee: /world/lounge/agent/remy
+      station: /world/lounge/place/bar
       schedule:
         # ⭐ 12, not 14: a two-hour overlap with Mara is the LUNCH RUSH, and
         # it is the only window in the week where two people are on the rail
@@ -179,6 +185,7 @@ data:
         - { days: [0, 1, 2, 3, 4], hours: [12, 22] }
     - positionKey: bartender
       assignee: /world/lounge/agent/sloane
+      station: /world/lounge/place/bar
       schedule:
         # The after-hours close — two windows cover the midnight wrap.
         - { days: [0, 1, 2, 3, 4], hours: [22, 24] }
@@ -192,6 +199,7 @@ data:
         - { days: [5, 6], hours: [0, 6] }
     - positionKey: bartender
       assignee: /world/lounge/agent/augie
+      station: /world/lounge/place/bar
       schedule:
         # 6, not 10 — the other end of the weekend hole.
         - { days: [5, 6], hours: [6, 24] }
