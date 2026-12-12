@@ -372,8 +372,9 @@ Courthouse lot rising later — Court Street now holds the court, the record and
 **the moderators' guild hall**. Both show who is on shift and how deep the queue is (the windows test). ⭐ **The watch-house has two rooms** (the
 owner, 2026-11-29): a **public front room** — the conduct code on the wall, the Constabulary's part of the unnamed public
 log, a report desk (`report` works anywhere; this is where you would *go*) — and a **constables' back room** (key with
-the seat: shifts, the queue, a quiet place). ⛔ **No lockup**: a hold never confines a body; confinement is only a
-sentence, served at the Compact's facility after a court (moderation § 14a). The floor's
+the seat: shifts, the queue, a quiet place). ⛔ **No lockup** — the watch-house holds no one. ⚠ *Revised 2026-12-12:* a hold **may** confine, at the Compact's
+facility, only with a case open and under a cap ([prison-slate](../society/prison-slate.md) § 0g); the cells are the
+facility's, never the watch-house's. The floor's
 Sergeant at Arms's office rises inside the Assembly hall (§ 8h); the Post keeps its newsroom.
 
 ## 8f. The guild hall (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
@@ -637,6 +638,14 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
   string lines on pegs marking out buildings, a tripod with nothing on it. **The prison's site, which never says so** — the
   city's identity is not its prison, and a lot announcing one would be decoration before its time.
 - **The TPA headquarters** — not a room: the bare platform at the top of the Square's west steps.
+
+## 8n. The Tidewater and the embankment (2026-12-12) **[DECIDED — the owner]**
+
+Every body produces waste before the alpha, so the city needs a sewer, and a sewer needs a river
+([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1c). **The Tidewater** — a broad tidal
+river along the city's west edge, as the Potomac runs past the Mall. **The embankment** is one new room: a stone quay above
+the water, the river rising and falling through the day; its exit from the city is the room author's. The city's
+**intake is upstream** and **the sewer's outfall downstream**; the prison drains to the city's sewer.
 
 ## 8m. Who reaches Saxonberg in the alpha (2026-12-12) **[DECIDED — the owner]**
 

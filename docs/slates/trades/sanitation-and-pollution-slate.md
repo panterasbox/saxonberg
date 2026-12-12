@@ -59,6 +59,162 @@ engagement rule rejects c (*never a chore on a timer*).
 The meaningful decisions are a **settlement's** — build privies, pay the night-soil man,
 lay the sewer — the decisions ONI makes interesting.
 
+### 1a. ⭐⭐⭐ Made real, before the alpha (2026-12-12) **[DECIDED — the owner]**
+
+The owner: *"I wanna have this talk now and I think it should be done before the alpha ideally"* — *"without it there's
+some things that don't make sense pedagogically"* — and: *"we need answers to answering your metabolism no matter how
+you engage with the game."*
+
+**The body — derivable.** Metabolism already tracks intake (the digestion buffer, hydration —
+[metabolism.md](../../subsystems/metabolism.md)); waste falls out of it: **the bladder fills from what you drink** less
+what you sweat and breathe off (drink more, go more; a hot day, less); **the bowel from what food leaves undigested**, by
+mass. ⭐ **Alcohol and coffee are diuretics** — *breaking the seal* at Dave's Bar is true physiology. A species declares
+its habit as it does for sleep (a ghoul, a shade declare none); body mass scales capacity.
+
+**How often — the one clock.** On the world clock at **3.75×** ([pace-slate](../engine/pace-slate.md) § 5a) an honest
+body fits a session — about one meal and a couple of trips in two hours — with no second clock and no fudged
+physiology.
+
+**The urge, felt in words, never a meter** — *you could use a restroom* → *you really need to go* → *you need to go
+now* — then **the limit**, where the body will not wait (§ 1's tone: honest, plain, never humiliating). ⚠ *Lean:* set the
+limit long at alpha (most of a game day of ignored warnings) — the alpha has no laundry
+([textiles-slate](./textiles-slate.md) § *Nudity, undergarments*). An urge past its threshold **wakes a logged-in
+sleeper**, as other needs do; you wake, honestly.
+
+**The morning.** A logout is a night: at most a night's worth accrues and the floor holds, so **you wake needing to go**,
+as you wake hungry — the owner's morning routine. Nothing happens while you are away; a pause freezes it
+([absent-body-slate](../engine/absent-body-slate.md) § *Three ways to be in the game*).
+
+**What regulates wanting to go and not being able to** — never a refusal from the engine:
+1. **the body** — you can always hold it, uncomfortably, to the limit;
+2. **the fixture** — a stall holds one and locks; **occupied means you wait** (a real queue on a busy night); a paused
+   body never holds one;
+3. **the place's law and house rules** — the engine never forbids going on a floor (code never legislates culture); the
+   consequence does: the floor soiled (cleanliness ships), the house rule (*restrooms for customers*) and its staff, the
+   city's law (public indecency);
+4. **your situation** — restrained, in custody, aboard a vessel with no head; the act takes a few seconds, so mid-fight you
+   are exposed while you go.
+
+**Fights — no special rule** (the owner: *"if you're going into a long fight you should probably try and go beforehand,
+that's just good business"*): the body does not wait because you are busy. (A rule that needs never escalate in an
+encounter was proposed and declined.)
+
+**Privacy and the SFW narrator** ([textiles-slate](./textiles-slate.md) § *Nudity, undergarments* item 2): in a
+restroom the stall door is the privacy — the room sees *"Mara steps into a stall"*; nothing is narrated beyond *"uses the
+toilet"*, never the output. In the open the room sees one plain line; doing it **at** someone is conduct (the harm
+principle). Smell is honest and plain — an uncleaned restroom smells.
+
+**The use cases:**
+
+| how you are engaged | the answer |
+|---|---|
+| playing | the urge in words; going is one quick act at any toilet |
+| asleep in-game | the urge wakes you |
+| logged out | a night's worth at most; you wake needing to go |
+| dropped, idle, paused | frozen (absent-body-slate § *Three ways*) |
+| in a fight | no exemption — go beforehand |
+| watching a stream (watch mode) | honest; shown quietly (a status icon, never a line over the video) — get up at the break |
+| in prison | the cell's toilet ([prison-slate](../society/prison-slate.md) § 0i) |
+| in the holodeck | ⚠ for the plan: the parked field body frozen, as a pause |
+| a guest | honest, like anyone |
+| a long voyage | a ship needs a **head** — content |
+| another species | the species' declared habit |
+| NPCs | option b — every body: an on-stage NPC deliberates a restroom task, as it does sleep (the bartender steps away); off stage is out of time |
+
+**Where it goes at alpha** — every toilet a **water closet to a sewer** (Saxonberg, Market Street, the prison; the
+lounge through its cellar plumbing). The privy, the cesspit and the night-soil trade come with the frontier (§ 3).
+**The lounge's restroom** — stairs from the anchor room (the owner: *"I kind of want it up/down stairs from the anchor
+room"*) — **downstairs** (ruled), beside the cellar's plumbing (cistern, mana converter), a few lockable stalls serving the
+whole lounge ([lounge-slate](../world/lounge-slate.md)).
+
+### 1b. ⭐⭐ What waste IS, and where it lands (2026-12-12) **[DECIDED — the owner: *"yes allow it, write it up"*]**
+
+The owner: *"Do animals shit and what happens when they do. Is it any different than players/characters? Does it spawn
+feces and can you pee into a cup? … Remember here that people will fill rooms with shit if we let them. Maybe we're okay
+with that, we just need to think about the content we're designing on its own terms."*
+
+**The precedent already ships** ([cleanliness.md](../../subsystems/cleanliness.md)): **`manure` is a dirt kind** — a
+film, *dung-spattered*, carrying **E. coli**, with an **odor** — not an object; the **byre fouls by head × days**; and the
+cleanup chain is real — sweep the floor into a **heap** (muck), `dispose` into a **midden**, which becomes **compost**
+(a bulk material), which feeds the soil's **nitrogen and organic matter** ([soil.md](../../subsystems/soil.md); the
+law pack's nitrogen-cycle row).
+
+### Lens pass
+1. **Pedagogy** — water balance; **fecal-oral disease** (E. coli already rides manure); the nitrogen cycle; Snow's
+   pump; **urinalysis** (a sample says something true). Dominant: sanitation judgment — where waste goes decides who
+   gets sick.
+2. **Expression** — no new item kinds: dirt rows, bulk materials, fixtures. Constant: physiology and matter. Variable:
+   a place's facilities (water closet, privy, chamber pot, litter box) — the author's.
+3a. **Immersion** — waste shows as dirt already does: the floor's state and a smell, never a pile of objects; the
+   narrator plain ([textiles-slate](./textiles-slate.md) § *Nudity* item 2).
+3b. **Participation** — the night-soil man, the mucker, the dog walker, the restroom attendant, the plumber, a city's
+   sanitation department.
+4. **Values** — squalor in your own space is yours (soft limits); fouling another's is harm; smell and a soiled floor are
+   the signals, never a meter.
+5. **Continuity** — chamber pot and privy → cesspit → water closet and sewer → treatment plant: the same act, a
+   different sink.
+6. **Economy** — fertilizer (night soil to farms, the byre's muck to compost); ⭐ urine was an industrial input — fullers
+   bought it, tanners used it, saltpeter came from it (Vespasian's urine tax, *pecunia non olet*); consumes water and
+   labor; the demand existed first.
+7. **Governance** — fouling another's place or person is harm on the shipped harm-consent ledger
+   ([accountability.md](../../subsystems/accountability.md)), under house rules and a city's public-health law;
+   appealable.
+
+### Rulings
+1. **Animals produce waste, as the byre already shows** — every animal body deposits where it stands: outdoors the
+   ground takes it as fertility, indoors the floor is soiled with manure. A pet uses a **litter box** or a **walk**;
+   **housetraining** is a pet behavior grown from the bond ([pets.md](../../subsystems/pets.md)). Off-stage animals are
+   out of time. *Lens 1.*
+2. **People by the same mechanism; the difference is the sink** — a person chooses a fixture; an animal goes where it is,
+   unless trained. *Lens 1.*
+3. ⭐ **No discrete feces objects, ever.** Waste lands two ways: **as the floor's dirt** (a feces kind beside manure —
+   swept into a heap, disposed into a midden) or **as bulk in a vessel** (a toilet bowl to the sewer, a privy pit, a
+   chamber pot, a litter tray). Matter is conserved and collectable — night soil can be sold — and nothing spawns items.
+   *Lenses 1, 2.*
+4. **You can pee into a cup** — urine is a bulk liquid any vessel holds, with real chemistry: analyzable (urinalysis,
+   through `analyze`), it smells, and drinking it is honest and a bad idea. Its industrial uses (fulling, tanning,
+   saltpeter) are content for later. *Lens 1.*
+5. **Filling a room is bounded by physiology** — you produce only what you ate and drank, a few hundred grams a day — and a
+   floor's soiling is a **band**, never a count of objects. Past it, a filthy floor **smells**, breeds **pests**
+   (cleanliness derives them), and **spreads disease**. Throwing a cup of urine at someone soils them — harm.
+6. ⭐ **Your own room's squalor is allowed** (the owner: *"yes allow it"*) — soft limits; the consequences answer it: smell,
+   pests and disease, which reach neighbors through the air and the water, and in time public-health law.
+
+### 1c. ⭐⭐ Working restrooms and sewers at alpha (2026-12-12) **[DECIDED — the owner]**
+
+**The sewer half-ships** ([watershed.md](../../subsystems/watershed.md) § *A sewer is the same object reversed*): a
+`Conduit` carries water between an **extent** and a **reach**; **disposal is supply reversed** — from the extent, outfalling
+into the river — and the outfall is real: **contamination by kind** downstream (organic decays with distance, nutrient
+accumulates; *an outfall above an intake* is a fact about terrain nobody wrote). Nothing inside an extent is modelled —
+*coverage is legal, connection is physical* — and a tap already knows whether it is on the main
+([water-supply.md](../../subsystems/water-supply.md), `PlumbedMixin`).
+
+1. **A water closet is mostly wiring** — using it puts the waste, as bulk, into the bowl (§ 1b); **flushing** draws from the
+   supply and carries the load down the **extent's sewer** to its outfall, into the shipped contamination model. **No sewer,
+   no water closet** — that place needs a privy or a cesspit (the frontier, § 1).
+2. ⭐ **The lounge: an arcane reclaimer** (the owner: *"reclaimer for the lounge"*) — the lounge is outside every world, so
+   it has no river to drain to. A reclaimer in the cellar **unmakes waste on the cellar's mana**, priced as any working is
+   ([arcane-science.md](../../arcane-science.md) — conservation holds globally; the price to be derived under its rules). The
+   lounge already runs its water and lights on mana; its disposal is the one magical system of the place outside
+   everything.
+3. ⭐ **Saxonberg: the Tidewater** (the owner: *"author a river for saxonberg"*, *"the Tidewater"*) — a broad **tidal**
+   river along the city's west edge, where the Potomac runs past the Mall (the shipped water models tides; the Potomac at
+   DC is tidal). **The city's intake is upstream** (a supply conduit to Saxonberg's extent — the taps, the prison's basin);
+   **the sewer's outfall is downstream** (a disposal conduit). Put the outfall above the intake and the city would sicken
+   itself — Snow's lesson, kept by laying it out right. **The prison is on the city's sewer.** Content only: a watercourse
+   row with a couple of reaches, the intake and the outfall as named conduits, and **an embankment room** on the west
+   edge — a stone quay above the water ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8n).
+4. **Market Street — unmodelled for now** (the owner: *"leave market street unmodeled for now"*): it is in Eternal City, a
+   different world, so it cannot drain to the Tidewater; its toilets drain out of the world until Eternal City has a river
+   of its own.
+
+**The restroom, as a room** (the lounge's, downstairs — [lounge-slate](../world/lounge-slate.md) § *The restroom*):
+- **stalls** — each a small lockable space with a water closet; occupied means you wait; a paused body never holds one;
+- ⭐ **basins — washing your hands is the fecal-oral lesson.** Using the toilet leaves a little on your hands (cleanliness
+  models hand deposits; E. coli rides them); washing it off is the lesson, and it matters most for anyone serving food —
+  Dave's staff washing up is food safety, not flavor;
+- **it soils over time** like any floor and fixture; Steward 6's tidying round covers it (lounge-slate § *Cleanup*).
+
 ## 2. ⭐⭐ Air pollution **[DECIDED]**
 
 Water carries contamination; the air carries nothing yet. This is the
