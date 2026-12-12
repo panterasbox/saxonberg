@@ -1,0 +1,5 @@
+# `tpa ticket` at a window nobody is serving (first-hour W4): no seat that
+# serves there is on shift.
+facts: {}
+says: "Nobody's selling tickets right now."
+topic: act.deed

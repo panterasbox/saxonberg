@@ -1,0 +1,16 @@
+# The plaza's terminal (first-hour W5): both ways, and the drive's departure
+# gate — a free stop (the works), a priced one with an arrival surcharge
+# (the hall) and a cheap one nobody is born knowing (the yard). The shop's
+# ticket window sells its rides. ⚠ TEST-ONLY.
+extends: /world/testbed/thing/tpa-terminal/kind/terminal
+data:
+  seatIn: /world/testbed/place/plaza
+  keywords: [terminal, plaza]
+  boardLabel: Plaza Gate
+  routes:
+    - to: /world/testbed/thing/tpa-terminal/works-terminal
+      fee: 0
+    - to: /world/testbed/thing/tpa-terminal/hall-terminal
+      fee: 15
+    - to: /world/testbed/thing/tpa-terminal/yard-terminal
+      fee: 5

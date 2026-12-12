@@ -502,11 +502,11 @@ suite('aether devices', () => {
     expect(await say(A, 'apps uninstall teller')).toMatch(/You uninstall Teller/);
   });
 
-  it('X10 · clearance lives on A\'s line: register at Hinkley, ride there; a lent card carries nothing', async () => {
+  it('X10 · clearance lives on A\'s line: tpa register at Hinkley, ride there; a lent card carries nothing', async () => {
     await reopenA({ where: HINKLEY_ARRIVAL });
-    expect(await say(A, 'register')).toMatch(/records|registered|already/i);
+    expect(await say(A, 'tpa register')).toMatch(/records|registered|already/i);
     await reopenA({ where: GATE_A });
-    expect(await say(A, 'teleport hinkley', 3_000)).not.toMatch(/not registered|nothing you carry/i);
+    expect(await say(A, 'teleport hinkley', 3_000)).not.toMatch(/isn't on your pass|nothing you carry/i);
     expect(await say(A, 'look')).toMatch(/Hinkley/i);
     // B has never registered at Hinkley: with a travel card, B is still refused.
     // ⚠ Adapted (pre-existing, reported to employment): Tootie's shift call
@@ -563,7 +563,7 @@ suite('aether devices', () => {
     expect(apps).toMatch(/Installed: .*Goodkin/);
     expect(apps).not.toMatch(/Messages.*Messages/);
     expect(await say(A, 'wallet')).toMatch(/Your line holds .*key/);
-    expect(await say(A, 'teleport hinkley', 3_000)).not.toMatch(/not registered|nothing you carry/i);
+    expect(await say(A, 'teleport hinkley', 3_000)).not.toMatch(/isn't on your pass|nothing you carry/i);
     B = await Session.open(handleB);
   }, 2_400_000); // a whole-world reboot: ~20 min on this machine
 

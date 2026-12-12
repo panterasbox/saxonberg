@@ -202,7 +202,13 @@ no flag. `query --ledger` (`i`) buckets what is directly on a body by `tierOf`
 (held · regions · worn · ready containers · packed containers — the
 controller's `tiersOf`; a worn garment's pockets print by region under
 *Ready*, and a **holder** is a container with an inside of its own — a
-satchel, never a coat); the carrier's private `carryPlaces()` is the
+satchel, never a coat). **`carriedHolders()`** is that holder list, read
+once on the carrier: every holder directly on the body plus any in a worn
+garment's pockets, never a body; `tiersOf` and `score`'s Carrying line
+both ask it. **`presented()`** is the bearer-paper walk: the
+`Sheet`s on the body, or one wrapper down and never through a seal — a
+depot's bearer receipt and a TPA ticket are presented by it
+([paper.md § Bearer paper](./paper.md)). The carrier's private `carryPlaces()` is the
 arrival walk's order: a holder shaped for the thing's kind, worn pockets, then containers hung from or pocketed
 on a worn host (a purse in a coat pocket is one — W9), then worn
 containers with an inside off the back, then the back. A `CarryPlace` is

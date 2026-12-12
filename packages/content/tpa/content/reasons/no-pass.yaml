@@ -1,0 +1,5 @@
+# `tpa register` with nothing carried that shows your line to the terminal
+# (first-hour D11) — a phone, an implant or a travel card.
+facts: {}
+says: "You carry no travel pass to record onto."
+topic: act.deed

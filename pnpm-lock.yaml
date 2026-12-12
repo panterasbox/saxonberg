@@ -1261,6 +1261,9 @@ importers:
       '@saxonberg/content-species-and-names':
         specifier: workspace:*
         version: link:../species-and-names
+      '@saxonberg/content-tpa':
+        specifier: workspace:*
+        version: link:../tpa
       '@saxonberg/content-trade-distilling':
         specifier: workspace:*
         version: link:../trade-distilling

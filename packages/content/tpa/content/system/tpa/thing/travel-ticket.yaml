@@ -1,0 +1,12 @@
+# A Teleport Authority ticket (first-hour W4) — printed paper for one ride,
+# from a named gate to a named stop, sold at a ticket window and paid in
+# full there. A bearer ticket: whoever holds it rides on it. Its trip is
+# stamped by the gate that sold it (never authored here); a ticket this row
+# did not print rides nothing.
+extends: /platform/thing/sheet
+class: /system/tpa/thing/TravelTicket
+data:
+  shortDescription: TPA ticket
+  keywords: [ticket, tpa]
+  longDescription: A stiff card ticket printed with the Teleport Authority's spiral, a gate and a stop, and a franking stamp across the corner.
+  mass: 0.002

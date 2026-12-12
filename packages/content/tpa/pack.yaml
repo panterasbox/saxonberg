@@ -9,7 +9,7 @@ description: >-
   the WORKS — the `FastTravelMixin` a node composes, the `TpaTerminal`
   that is one, the `TravelCard` that registers you at one, the Authority
   that runs the network, and the verbs that are the NETWORK's own
-  (`register`, `procure card`). ⭐ The `teleport` verb is deliberately
+  (`tpa` — the board and `tpa register` — and `procure card`). ⭐ The `teleport` verb is deliberately
   NOT here — it is the kernel's, and reaches a node over the
   `TravelNode` shape, because you must not need the Teleport Authority
   to teleport. Nothing here is specific to

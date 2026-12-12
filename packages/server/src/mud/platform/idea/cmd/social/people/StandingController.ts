@@ -44,7 +44,7 @@ export default class StandingController extends CommandController<CommandModel> 
     // qualitatively; the precise number is reserved for the eventual ballot).
     const playBand = InfluenceApi.bandOf(subjectId, 'consumer');
     // ⚠ Through the shared host seam, not `bandOf`, so this verb, the
-    // `profile` digest and the live dashboard field cannot report
+    // `score` digest and the live dashboard field cannot report
     // different make standings — they run the same roll-up.
     //
     // ⭐ `unresolved` = the account could not be resolved. The verb says

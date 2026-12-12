@@ -20,7 +20,7 @@ settings:
     value: neutral
 
   # Social inspection: seconds of input inactivity after which a connected
-  # session is derived as idle (vs active) in `who`/`profile`. Idle is
+  # session is derived as idle (vs active) in `who`/`score`. Idle is
   # computed on read, never stored. Default 5 minutes.
   - key: social.idleAfter
     value: "300"

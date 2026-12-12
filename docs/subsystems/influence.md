@@ -81,7 +81,7 @@ nothing about *how* an account's figure derives from its characters'.
 ### ⭐ `standingForHost` — the seam, and the account roll-up
 
 `InfluenceApi.standingForHost(host, stock)` is the read every
-player-facing surface goes through: the `standing` verb, the `profile`
+player-facing surface goes through: the `standing` verb, the `score`
 digest, and the `makeStanding` live field. That is the whole point —
 three surfaces reading one figure through one function **cannot
 disagree**.
@@ -92,7 +92,7 @@ one formula:
 | Function | Used by | What it does |
 |---|---|---|
 | `standingForAccount(subject, members, stock)` | `Login`'s roster — no host exists at character select, because the player is not embodied | Holds the arithmetic |
-| `standingForHost(host, stock)` | the `standing` verb, `profile`, `makeStanding` | Resolves the host's account, then delegates |
+| `standingForHost(host, stock)` | the `standing` verb, `score`, `makeStanding` | Resolves the host's account, then delegates |
 
 #### The formula: **sum**
 
@@ -125,7 +125,7 @@ Two supporting facts:
 | answer | when | what the surfaces do |
 |---|---|---|
 | `{ at: 'here', standing }` | a character-level stock, or an account-level one on the account's **Compact character** (governance.md § The Compact character) | show the band |
-| `{ at: 'compact-character', subject }` | an account-level stock on any OTHER of the account's characters | say where it is shown: `standing` prints *Make and Fund are your account's — they are shown on <name>, your Compact character*; the owner's own `profile` adds the same pointer (`ProfileDigest.accountShownOn`); the `makeStanding` live field sends `{ elsewhere: true }` and the shelf says where |
+| `{ at: 'compact-character', subject }` | an account-level stock on any OTHER of the account's characters | say where it is shown: `standing` prints *Make and Fund are your account's — they are shown on <name>, your Compact character*; the owner's own `score` adds the same pointer (`ProfileDigest.accountShownOn`); the `makeStanding` live field sends `{ elsewhere: true }` and the shelf says where |
 | `{ at: 'unresolved' }` | the account could not be resolved | see below |
 
 ⭐ **The figure is shown on ONE character**, and labor done by any of the
@@ -149,7 +149,7 @@ is a reachable state — a guest, a seed, a body nobody has played.
 The convention is not invented here: `measuredRenownOf` already returns
 `undefined` for an unmaterialized scope, precisely so a reader can tell
 *never measured* from *measured at zero*. The three surfaces each handle
-it: the live field omits (and the client hatches), the `profile` digest
+it: the live field omits (and the client hatches), the `score` digest
 omits `make`, and the `standing` verb says so in the machine voice.
 
 ⚠ **This was a deliberate behaviour change.** A body with no account

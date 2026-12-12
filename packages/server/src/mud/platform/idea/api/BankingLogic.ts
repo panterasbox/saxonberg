@@ -33,6 +33,7 @@ import type {
   Charge,
   SettlementMethod,
   SettlementReceipt,
+  SettleQuote,
 } from "../../../lib/banking/Charge";
 import { Refusal } from "../../../lib/errors";
 import { AppApi } from "../../../api/app";
@@ -1454,21 +1455,71 @@ function autoLinkToWallet(actor: Stuff | null, accountId: string): void {
 }
 
 /**
+ * ⭐ The cash leg's preconditions (first-hour W0) — the whole-zorkmid total
+ * `amount` comes to in coin, when `payer` holds coin that makes it exactly;
+ * else null. `settle`'s cash leg and every quote ask this one function.
+ */
+function cashLegTotal(payer: Stuff, amount: Money): number | null {
+  if (!MixinApi.isContainer(payer)) return null;
+  const total = Coinage.cashTotal(amount.currency, amount.minor);
+  if (cashOnHand(payer) < total) return null;
+  return Coinage.planSpend(amount.currency, cashSupply(payer, amount.currency), total) ? total : null;
+}
+
+/**
+ * ⭐ The credential leg's synchronous preconditions (first-hour W0): the
+ * credential may clear `amount` (not frozen, within its cap) and its routing
+ * account holds it. `settle`'s credential leg and every quote ask this.
+ */
+function credentialLegClears(cred: PaymentCredential, account: string, amount: Money): boolean {
+  return cred.authorize(amount) && balanceMinor(account) >= amount.minor;
+}
+
+/**
  * ⭐ Could the acting principal settle `amount` now — by its routing
  * credential's balance, or by coin on hand? The question `settle` answers
  * by trying; asked first so a service nobody can pay for is refused
- * before it is performed (repair P1). Read-only.
+ * before it is performed (repair P1). Read-only. `reader` is the terminal
+ * the credential is shown to, as on a `Charge`. ⚠ Synchronous, so it does
+ * not ask whether the account's holder is frozen — {@link quoteSettleImpl}
+ * does.
  */
-function canSettleImpl(amount: Money): boolean {
+function canSettleImpl(amount: Money, reader: Stuff | null = null): boolean {
   const payer = ExecutionContextApi.getActor() as Stuff | null;
   if (!payer) return false;
-  const cred = reachableCredential(payer);
+  const cred = reachableCredential(payer, reader);
   const account = cred?.getActiveAccount() ?? null;
-  if (account && balanceMinor(account) >= amount.minor) return true;
-  return (
-    MixinApi.isContainer(payer) &&
-    cashOnHand(payer) >= Coinage.cashTotal(amount.currency, amount.minor)
-  );
+  if (cred && account && credentialLegClears(cred, account, amount)) return true;
+  return cashLegTotal(payer, amount) !== null;
+}
+
+/**
+ * ⭐ Which leg `settle` would clear `amount` by, and what it would take
+ * (first-hour W0) — the credential first, then coin, as every caller that
+ * falls back tries them. Null when neither would clear. Read-only.
+ */
+async function quoteSettleImpl(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+  const payer = ExecutionContextApi.getActor() as Stuff | null;
+  if (!payer) return null;
+  const cred = reachableCredential(payer, reader);
+  const account = cred?.getActiveAccount() ?? null;
+  if (cred && account && credentialLegClears(cred, account, amount) && !(await frozenReasonOf(account))) {
+    return { by: "credential", pays: amount };
+  }
+  const total = cashLegTotal(payer, amount);
+  return total === null ? null : { by: "cash", pays: Money.of(total, amount.currency) };
+}
+
+/**
+ * ⭐ Coin carried on `holder` (first-hour W0), as cash settlement counts
+ * it — what a person has on them. A player's answers only to that player
+ * (and the system), as `balanceOf` does.
+ */
+function cashOnHandImpl(holder: Stuff): Money {
+  const who = holder.getIdentityPath();
+  if (who && PlayerApi.isAvatarIdentityPath(who)) AccessApi.requireReader([who], "accounts-not-yours");
+  const minor = MixinApi.isContainer(holder) ? cashOnHand(holder) : 0;
+  return Money.of(minor, BankingApi.compactCurrency());
 }
 
 /**
@@ -3254,8 +3305,20 @@ export class BankingLogic extends ApiLogic {
 
   /** See {@link BankingApi.canSettle}. */
   @CallSecurity(BankingApiCallers)
-  public canSettle(amount: Money): boolean {
-    return canSettleImpl(amount);
+  public canSettle(amount: Money, reader: Stuff | null = null): boolean {
+    return canSettleImpl(amount, reader);
+  }
+
+  /** See {@link BankingApi.quoteSettle}. */
+  @CallSecurity(BankingApiCallers)
+  public quoteSettle(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+    return quoteSettleImpl(amount, reader);
+  }
+
+  /** See {@link BankingApi.cashOnHand}. */
+  @CallSecurity(BankingApiCallers)
+  public cashOnHand(holder: Stuff): Money {
+    return cashOnHandImpl(holder);
   }
 
   /** See {@link BankingApi.activeCredential}. The actor's routing credential. */

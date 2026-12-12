@@ -1,0 +1,10 @@
+# The yard's terminal (first-hour W5): both ways, and a free ride back to the
+# plaza. ⚠ TEST-ONLY.
+extends: /world/testbed/thing/tpa-terminal/kind/terminal
+data:
+  seatIn: /world/testbed/place/yard
+  keywords: [terminal, yard]
+  boardLabel: The Yard
+  routes:
+    - to: /world/testbed/thing/tpa-terminal/plaza-terminal
+      fee: 0

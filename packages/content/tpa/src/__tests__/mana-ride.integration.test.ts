@@ -373,10 +373,10 @@ describe("the gate runs on mana", () => {
     expect(affordances.some((v) => v.includes("recharge"))).toBe(true);
     expect(affordances.some((v) => v.includes("zap"))).toBe(false);
     // ⚠ The assertion that the collector reads the MOST-DERIVED static
-    // rather than unioning the chain: `register` survives the override,
+    // rather than unioning the chain: `tpa` survives the override,
     // `zap` does not. If it ever unions, the fix is `zap.yaml` growing
     // `requires: [ArcaneMixin]`.
-    expect(affordances.some((v) => v.includes("register"))).toBe(true);
+    expect(affordances.some((v) => v.endsWith("cmd/tpa/tpa.yaml"))).toBe(true);
     // ⭐⭐ And `teleport` is NOT here, deliberately. It is the KERNEL's
     // verb, afforded by `MobileMixin` beside `go` and `goto`: a node
     // adds the ride and the board to a verb everyone already has, it

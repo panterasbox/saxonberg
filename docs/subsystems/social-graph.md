@@ -457,11 +457,12 @@ country" remain deferred to the slate.
 ## The inspection surface — three kinds of fact, and the disclosure model
 
 (Graduated from the social-inspection slate, 2026-09 — the design behind
-`who`, `profile`, `score` and `privacy.showStatus`.)
+`who`, `score` (which absorbed `profile` in the first-hour build) and
+`privacy.showStatus`.)
 
 There are **three different kinds of fact about a person**, with three
-owners and three privacy semantics — which is why there is no one fat
-`score` verb:
+owners and three privacy semantics — which is why `score <who>` shows each
+by its own rule rather than one sheet for everyone:
 
 | layer | examples | owner | privacy |
 |---|---|---|---|
@@ -492,8 +493,8 @@ owners and three privacy semantics — which is why there is no one fat
 `privacy.standing` (private), `privacy.renown` (public), each `public` ·
 `contacts` · `private` · `list:<name>`, on `PrivacyMixin` and fronted by
 the `privacy` verb ([shell-environment.md § `privacy.*`](./shell-environment.md)).
-The read asks the subject (`showsTo`), so `profile`, `chronicle`,
-`competence`, `score` and `eval` agree. **The card**
+The read asks the subject (`showsTo`), so `score`, `chronicle`,
+`competence` and `eval` agree. **The card**
 (`ProfileLogic.composeCard`) asks the target per section: history gates
 the prologue and deeds **beside** recognition (a second condition, not a
 replacement); competence and renown each by their kind; the bio stays
@@ -503,6 +504,36 @@ and its reader `statusForViewer`; it folds into `PrivacyMixin` if the
 vocabularies are ever reconciled. *"Is this person my contact"* is
 `Contacts.keepsContact` ([contacts.md](./contacts.md)), which replaced
 `ProfileLogic`'s module-private copy.
+
+### `score` — one verb reads any character (first-hour, 2026-12)
+
+`profile` is retired outright (no alias); `ScoreController` renders what
+`viewer.composeProfileCard(target)` composes (`ProfileLogic.composeCard`),
+and decides nothing.
+
+- **`score`** (or `score me`) — your own sheet: a header naming your
+  **Compact character** (*— your Compact character*, or on another body
+  *Ana speaks for your account in the Compact*), the card, **the glance**,
+  and your standing.
+- **The glance** (`ProfileGlance`) is four lines, each a read of a system
+  that already says it: **Body** (`Creature.bodyWords()`,
+  [exertion.md](./exertion.md)); **Carrying** (what each hand holds, each
+  `Carrying.carriedHolders()` holder with a count of what the subject sees
+  in it, the load word from `LoadBearing.burdenBand()` —
+  [carrying.md](./carrying.md), [encumbrance.md](./encumbrance.md));
+  **Money** (`BankingApi.cashOnHand` and each account's balance by its
+  bank's name — [banking.md](./banking.md)); **Work** (active employments
+  as *position at place*, then Compact offices by title).
+- **`score <who>`** — another character's card with exactly `profile`'s
+  disclosure above; no glance and no standing, which are yours alone.
+- ⭐ **The author's read.** An **authored character** (a subject with no
+  player — checked first, so a player is never read this way) shows its
+  whole sheet, glance included, to a viewer who may `write-template` at
+  the place it stands in — the holder of the title **covering** that
+  place, not of any ancestor — with a first line naming the extent
+  (`ParcelApi.coveringParcelOf`). Wizardry alone grants nothing. The
+  money reads keep their own audiences whatever the sheet decided: a
+  player's coin and balances answer only to that player.
 
 ## A flagged deferral
 

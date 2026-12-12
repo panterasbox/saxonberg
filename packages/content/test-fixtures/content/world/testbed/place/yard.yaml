@@ -24,6 +24,7 @@ data:
       destination: /world/testbed/place/bare-field
   # ⭐ The yard's animals and their bedding (organism-sleep W2) — test-only.
   props:
+    - /world/testbed/thing/tpa-terminal/yard-terminal
     - /world/testbed/thing/furniture/straw-yard
     - /world/testbed/thing/cart
   cast:

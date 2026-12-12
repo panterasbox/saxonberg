@@ -46,6 +46,7 @@ import type {
   SettlementMethod,
   RemittanceSplit,
   SettlementReceipt,
+  SettleQuote,
 } from "../lib/banking/Charge";
 import { type SettleRefusalReason } from "../lib/banking/Charge";
 import type AccountBalance from "../lib/banking/AccountBalance";
@@ -79,6 +80,7 @@ export type {
   SettlementMethod,
   RemittanceSplit,
   SettlementReceipt,
+  SettleQuote,
   PaymentCredential,
   CredentialWallet,
 };
@@ -592,8 +594,29 @@ export class BankingApi {
    * service is performed, so a mend nobody can pay for is refused rather
    * than done on the house (repair P1).
    */
-  public static canSettle(amount: Money): boolean {
-    return logic().canSettle(amount);
+  public static canSettle(amount: Money, reader: Stuff | null = null): boolean {
+    return logic().canSettle(amount, reader);
+  }
+
+  /**
+   * ⭐ Which leg settling `amount` would clear by, and what it would take
+   * (first-hour W0): `{ by: 'credential', pays }` exactly, else
+   * `{ by: 'cash', pays }` in whole zorkmids, else null. `reader` is the
+   * terminal the credential would be shown to, as on a `Charge`. The same
+   * preconditions `settle` checks, the frozen holder included — read
+   * without acting, so a price can be shown as the amount it will take.
+   */
+  public static quoteSettle(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+    return logic().quoteSettle(amount, reader);
+  }
+
+  /**
+   * ⭐ The coin `holder` carries (first-hour W0), as cash settlement counts
+   * it. A player's answers only to that player and the system (the rule
+   * `balanceOf` keeps); anything else reads for anyone.
+   */
+  public static cashOnHand(holder: Stuff): Money {
+    return logic().cashOnHand(holder);
   }
 
   /** The acting owner's routing payment credential (implant-first), or null. */

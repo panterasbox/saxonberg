@@ -1,0 +1,5 @@
+# `tpa ticket <stop>` for a stop none of the window's gates runs to (first-hour W4).
+facts:
+  stop: text
+says: "The TPA doesn't run to \"{{ stop }}\" from here."
+topic: act.deed

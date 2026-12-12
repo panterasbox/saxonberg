@@ -2716,6 +2716,11 @@ export interface SelfFigureRecord {
     asleep?: boolean;
     /** ⭐ How steady the mind is (mind D16): unsettled · frayed · ragged — absent at steady. */
     mind?: string;
+    /**
+     * ⭐ The body line, joined once on the server (first-hour D1): the words
+     * the BODY row prints, in order — never empty (the breath word always).
+     */
+    words: string[];
   };
   /**
    * ⭐ Whether you can reach past the room, as a WORD (aether-devices

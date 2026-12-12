@@ -1,0 +1,5 @@
+# `tpa ticket` for a fare beyond the buyer's card and coin (first-hour W4).
+facts:
+  amount: text
+says: "You can't cover {{ amount }}."
+topic: act.deed

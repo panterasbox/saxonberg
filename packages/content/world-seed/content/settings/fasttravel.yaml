@@ -15,7 +15,7 @@ settings:
   # The Terminus arrival node (onboarding's lounge→campus hop lands here;
   # walk across to campus), the lounge (so a fresh player can always TPA
   # back to Dave's Bar — Gate A's free return works with no explicit
-  # `register`), and the paid destination (the newbie-wilds crossroads —
+  # `tpa register`), and the paid destination (the newbie-wilds crossroads —
   # reachable for a fare, not behind a registration gate).
   - key: fasttravel.bornWithNodes
     value: /world/terminus/city/terminal/thing/arrival-terminal,/world/lounge/thing/terminal,/world/newbie-wilds/crossroads/terminal

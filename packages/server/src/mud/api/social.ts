@@ -17,6 +17,8 @@
  */
 
 import type { Stuff } from "../lib/stuff/Stuff";
+import type { Money } from "../lib/banking/Money";
+import type { BurdenBand } from "../lib/encumbrance/LoadBearing";
 import type { Mml } from "./mml";
 import type { GroupRef } from "../lib/social/GroupProvider";
 import type {
@@ -70,6 +72,27 @@ export interface ProfileDigest {
   traits?: { axis: string; band: string }[];
 }
 
+/**
+ * ⭐ The glance (first-hour W1): what a character's sheet says at a glance —
+ * Body · Carrying · Money · Work — composed for yourself, and for an author
+ * reading the character standing in their extent. Words and counts, never a
+ * gauge. `possessive` is *your* on your own sheet, else the subject's
+ * pronoun (*his*, *her*, *their*); `them` likewise (*you*, *him*).
+ */
+export interface ProfileGlance {
+  body: string[];
+  hands: { slot: string; holds: string | null }[];
+  holders: { holder: string; count: number }[];
+  load: BurdenBand;
+  /** The coin carried, or null when there is none. */
+  coin: Money | null;
+  accounts: { bank: string; balance: Money }[];
+  work: ({ kind: "job"; position: string; at: string } | { kind: "office"; title: string })[];
+  possessive: string;
+  /** *you* on your own sheet, else the subject's object pronoun (*him*). */
+  them: string;
+}
+
 /** The full viewer-redacted inspection card (`composeCard`). */
 export interface ProfileCard {
   handle: string;
@@ -97,6 +120,15 @@ export interface ProfileCard {
   competenceBands?: { discipline: string; band: string }[];
   // self-only digest
   digest?: ProfileDigest;
+  /**
+   * ⭐ On your own sheet (first-hour W1): whether this body is your
+   * account's Compact character, and when not, which one is.
+   */
+  compact?: { isCompact: true } | { isCompact: false; name: string };
+  /** ⭐ The extent the viewer authors that this character stands in (D5). */
+  authored?: { extent: string };
+  /** ⭐ Body · Carrying · Money · Work — yours, or an author's of their NPC. */
+  glance?: ProfileGlance;
   // observer-owned annotations (your read, never the target's disclosure)
   yourLabel?: string;
   yourRegard?: string;
@@ -156,7 +188,7 @@ function profileLogic(): ProfileLogic {
 }
 
 export class SocialApi {
-  // --- Inspection reads (the `who` / `profile` / `score` surface) ---
+  // --- Inspection reads (the `who` / `score` surface) ---
 
   /**
    * Every currently-connected player avatar — the cheap filter over the
