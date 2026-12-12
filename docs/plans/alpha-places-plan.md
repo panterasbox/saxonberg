@@ -750,6 +750,24 @@ them — otherwise the slates carry the places. Index files are the sweep's. App
 the content-reset note, the studio's empty account, the `lint:wire-content` rise and build-3's leftovers.
 **Commit:** `docs(alpha-places): the drive record; the booth, the record lock and the counters in their docs`.
 
+> **W8 files — WRITTEN (75db0780ac), not yet run.** `alpha-places.dirty.wire.test.ts` (16 `step N` tests),
+> `alpha-places.soak.dirty.wire.test.ts` (S1 a week of restocking, S2 a mark lifting), `e2e/tests/alpha-places-walk.spec.ts`.
+> The drive asserts the shipped words where the surface has an open gap (the inside look, `menu`, the order line).
+> Step 6 deposits a coin stack (`bank deposit coins`). Step 8 picks bounties one shelf can fill — ⚠ gin, vodka,
+> whiskey, sugar, ale and lager pars cannot be met by one full shelf (two trips across a refill).
+>
+> **Code-complete gates (1c5c5f73c4 … 742092f9a6, + the wire-content raise).** Folded the row repeats into five
+> kinds: `/platform/idea/kind/office-appointed` (also Terminus's crown outfits; 20 `banksAt: goodkin` lines died),
+> `/corpo/goodkin/idea/kind/branch`, `/system/energy/idea/kind/grid-lit`, `/system/tpa/thing/kind/terminal`,
+> `/stuff/place/open-air` — re-pinned thing 849 · idea 1714 · place 422. `OfficeBook` sits flat at
+> `/platform/idea/OfficeBook`. ⚠ **Gate logic changed, for review:** `lint:folders` no longer counts pack roots,
+> branch folders and zone folders as subject folders (every new locality was a rise) — 852/841 → 292, re-pinned;
+> `lint:dossiers` and `lint:menu-staff` skip `Extra`s (D17); `lint:commons` reads a row's effective class.
+> `countRefusal` now returns a `Refusal` the seller throws. `lint:wire-content` 128 → 135 (test-only).
+> **Left red for the owner:** `lint:on-create` 73/72 (`OfficeFlagstaff.onCreate`, after `TpaBooth`'s +1 to 72 —
+> both game-code rises; the holder is only async-readable and a look is sync) and `lint:material-classes` (d)
+> 6934/6920 (tea's genuinely absent fields; coffee leaves the same ones).
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
@@ -867,18 +885,17 @@ Nothing unmapped, and nothing waits on a ruling.
    `…/idea/grid/` (the grid pattern) — in `test-fixtures` if build-3 has landed.
 8. `git show origin/build/launch-world-fold:docs/plans/launch-world-fold-plan.md` § The break list.
 
-## Time to merge (updated at plan time — no basis yet)
+## Time to merge (updated 2026-12-12, early morning)
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| W0 | — | 2 h | none — a guess |
-| W1 · W2 · W3 · W4 | W0 | 2 · 5 · 3 · 2 h | none |
-| W5 · W6 | W2–W4 | 5 · 8 h | none — the prose is the wide part |
-| W7 | W5, W6 | 3 h | build-3 measured 5–7 h for a larger citer sweep |
-| W8 drive · walk · lints · suite | W7 | 3 h · 30 min · 10 min · 45 min | other builds' last runs |
-
-→ about four build days to an open MR · risks: the list's write standing (+2 h), the barista (+2 h), a second round on
-Saxonberg's prose (the owner's read).
+| tsc + `test:near` | soak lane slot 4 (after build-2, -1, -3) | 15 min | this build: tsc 1:38–2:30, test:near 11 min |
+| `lint:family` → open the MR | the above | 10 min | the table in /build |
+| drive (first run — expect defects) | a wire-world slot after build-2's drive | 60–90 min | step 8 polls up to 72 game h; restart 40 min budget |
+| fixes + re-drive of the failing steps | drive | 1–2 h | every driven build found defects |
+| walk | drive green, its own slot | 20 min | capital-faucet's walk |
+→ MR opens at slot 4 (+25 min); drive-green ≈ 3–4 h after that, gated on the box queue · risks: the drive's first
+run (long steps 8, 15, 16), a box queue that moves slowly overnight.
 
 ## Drive record
 
