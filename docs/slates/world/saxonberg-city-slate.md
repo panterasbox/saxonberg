@@ -492,22 +492,36 @@ outright."* Saxonberg is **in the alpha** — the Saxonberg Post lives there —
 4. **Saxonberg's terminal is permanent** — the seat of government's own stop, opening onto the Square (§ 8). Unlike
    Market Street's, which is a stand-in until the university district's TPA exists
    ([eternal-city-slate](./eternal-city-slate.md)).
-5. **B Street stays small** now that Market Street, in Terminus, is the market district: the guild hall, and its other
-   storefronts leasable lots.
-6. **The show's studio — OPEN.** Each place says something different about the broadcast, and the owner has not chosen:
-   - **in Saxonberg**, beside the Post — the broadcast as *civic*, a press institution at the seat;
-   - **on Market Street** (as eternal-city § 6l has it) — the broadcast as *a business*, a private production;
-   - **off the map**, like the lounge — the broadcast as *interface*, not fiction.
-   The owner: *"I can't decide … Each says something different about the broadcast and its relationship to the game and
-   I honestly don't know which position I feel like I occupy right now, its very hard being a community of 1."* And on
-   what the show is: *"I'm more like the broadcasting arm of the executive but not institutional, more like contracted
-   3rd party that also happens to be the acting PM. it's complicated."* That leans against the civic reading — which
-   belongs to the Post (item 7). The studio stays where eternal-city § 6l put it until the owner (or a sitting floor)
-   decides; it is a private premises, so moving it is moving a room.
+5. **B Street stays small** now that Market Street, in Terminus, is the market district: the guild hall and the studio
+   (item 6), and its other storefronts leasable lots.
+6. ⭐⭐ **The show's studio is in Saxonberg — because the show is the PM's** *(the owner, 2026-12-11)*. The owner first
+   called the show *"more like contracted 3rd party that also happens to be the acting PM"*, then settled it by the front
+   page: *"The front page has my stream on it because I'm the acting PM. if I weren't, it'd be someone else. that's why I
+   get to be on the homepage which means the stream is me acting within my authority as the PM and the minute it's not
+   that anymore it can't be on the front page. so Pantera's Box Studios goes in saxonberg somewhere, as does the
+   moderators guild."*
+   - **The homepage's show slot belongs to the office**, not the person: it carries the PM's stream, and the day the
+     owner no longer holds the seat, the slot carries whoever does — or nothing. (front-page-slate's show tile, keyed to
+     the office.)
+   - **The studio is on B Street**, beside the guild hall: Pantera's Box Studio stays the owner's company and premises,
+     producing the PM's broadcast — near the seat, not inside the Residence. (Reversible: a room.)
+   - **The rules for the PM's stream** (the pen test — a segment is the office acting only when it uses the PM's pen;
+     talking never is):
+     - **No adjudication on stream.** The Floor segment shows the docket and the verdicts and never makes them. ⚠ The
+       go-live slate's placeholder of the owner as the court's sole judge and clerk (go-live-slate § 6) ends the moment
+       cases involve other people — separation of powers.
+     - **The office's surfaces carry the PM's stream because it is the PM's** — and only while it is. They promote no
+       other personal content of the office-holder's.
+     - **Money is disclosed.** A seated PM earning from a show about running the government is a conflict-of-interest
+       question the Compact will want a say on — at least a disclosure of what the PM earns, and from where. Not decided
+       now.
+     - Everything else — the Big Idea, Under the Hood, the Fork, Live Design, casting the owner's own vote — is the person
+       (designer, citizen, legislator), unchanged by being seated. *This Week* is a report of executive work: a briefing,
+       which is accountability, not a conflict.
 7. **The Post gets broadcast studios of its own, eventually** — *"I would want the post to have its own broadcast
    studios eventually for whatever it wanted to livestream as content. it's the fourth estate though, they have a
    different mandate than I do."* The fourth estate's studios are civic and belong in Saxonberg; the owner's show is not
-   the Post's.
+   the Post's: the Post is the fourth estate, the PM's stream is the executive's voice.
 
 ## 9. Open
 

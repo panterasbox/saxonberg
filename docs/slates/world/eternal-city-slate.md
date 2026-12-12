@@ -390,7 +390,7 @@ compact)."*
   what signed-in players see (*the books stay inside*, front-page-slate).
 - **Not the bank** — the branch stays Goodkin's, a corpo bank on state ground.
 
-## 6l. The broadcast studio — a generic place to broadcast from (2026-11-29) **[DECIDED — the owner]**
+## 6l. The broadcast studio — a generic place to broadcast from (2026-11-29) **[SUPERSEDED 2026-12-11 — the studio moved to Saxonberg's B Street: the show is the PM's stream, [saxonberg-city-slate](./saxonberg-city-slate.md) § 8k item 6]**
 
 *"we're gonna need one other piece of content on market street and that's the broadcasting studio I run my
 livestream out of … just a generic broadcast studio is fine nothing fancy. I just need a location to
@@ -406,7 +406,7 @@ broadcast from that's not the lounge or the bar."*
 - ⛔ **The show's team is not on the homepage** — *"they report directly to me, not the game."* The
   homepage's shipped show tile (live · offline · next show) is unchanged.
 
-## 6m. The studio's green room (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+## 6m. The studio's green room (2026-11-29) **[DECIDED — the owner: *"yes to all four"*; moves with the studio to Saxonberg, 2026-12-11]**
 
 A green room is where performers and guests wait off the set, watch the show on a monitor, and get called — so it does
 double duty ([moderation-slate](../society/moderation-slate.md) § 25h placed the show's mods here).
@@ -442,8 +442,8 @@ double duty ([moderation-slate](../society/moderation-slate.md) § 25h placed th
   and feeder), and its terminal's destination.
 - **Land first:** hotfix #269 (the lounge's mana-only ride posts to a null account) and the money audit (the branch's
   deposit and withdraw races, #273, are live-world now).
-- **The guild hall is not here** — it is in Saxonberg, on B Street ([saxonberg-city-slate](./saxonberg-city-slate.md)
-  § 8f, § 8k).
+- **The guild hall and the studio are not here** — both are in Saxonberg, on B Street
+  ([saxonberg-city-slate](./saxonberg-city-slate.md) § 8f, § 8k).
 
 ## 7. Open
 
