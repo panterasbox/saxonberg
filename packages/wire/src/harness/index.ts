@@ -36,6 +36,7 @@ export {
   installedPacks,
   storageSnapshot,
   collectionStats,
+  storedRows,
   isOwnedTestWorld,
   advanceWorldClock,
   advanceLiving,

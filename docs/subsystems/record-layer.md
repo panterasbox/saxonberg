@@ -88,8 +88,11 @@ those wants the attestation substrate, not a longer window here.
 ⭐ Eviction is **lazy** and reads its cut point from the store. Trimming
 on every flush would cost two indexed operations per active player per
 second to delete, on average, one row; letting the store run to
-`window + 64` and trimming in one range delete costs the same two
-operations per 64 frames. The store's contract is *bounded*, not
+`window + 64` frames and trimming in one range delete costs the same two
+operations per 64 frames. (The counter counts **frames**, not drains —
+until audience-writes it added one per drain, so a player who received a
+frame a second ran 64 seconds' worth of drains, not 64 frames, past the
+window.) The store's contract is *bounded*, not
 *exact*. The cut point is read (`sort seq desc, skip window, limit 1`)
 rather than computed, because `seq` is a clock value and `high - window`
 would be arithmetic on milliseconds.
@@ -157,8 +160,12 @@ client's `framesFor` reads the tag first and the live payload's
 untouched.
 
 Indexes: `{owner: 1, seq: -1}` serves the backfill read, the `recall`
-scan **and** the eviction delete; `{owner: 1, body: 'text'}` is the
-search index.
+search **and** the eviction delete. ⭐ There is **no text index** on this
+collection (audience-writes D9, 2026-12): the old `{owner: 1, body:
+'text'}` was about 40 % of the collection's bytes and every heard line
+paid for it. ⚠ Nothing drops an index the schema stops declaring, so a
+world built before that keeps `owner_1_body_text` until it is dropped by
+hand (a deploy step, not code).
 
 ## Retraction — the one write across owners
 
@@ -193,15 +200,23 @@ Every invocation is a real command on the wire.
 
 ### The search
 
-Mongo text indexes and a projection. No external service, no embedding
-model, no ranking design — the requirement is *find the thing you
-half-remember* and the corpora are small.
+No external service, no embedding model, no ranking design — the
+requirement is *find the thing you half-remember* and the corpora are
+small.
 
-⚠ `$text` is **stemmed and language-aware**, so it misses the substring
-searches players actually type (`recall thermo`). Every scope runs
-`$text` first and falls back to a bounded case-insensitive scan when it
-returns nothing. That is not a second search engine — it is the same
-query with the index turned off.
+⭐ **The match rule is every word, as a substring, case-insensitive**
+(owner, 2026-12-11): `recall lant` finds *lantern*, `recall wren lantern`
+needs both words, and `recall lanterns` does not find *lantern*. The
+match is over the stored body, markup words included.
+
+- **Your frames:** one read of your own window, newest first (`{owner}`
+  sorted `seq` desc, limit `window + 64` — the most the store ever holds
+  for you), matched in process. No text index. A frame is searchable once
+  it is flushed (within a second); the pending buffer is not read.
+- **The wiki and the forums** keep their text indexes: each runs `$text`
+  first (stemmed and language-aware, so it misses `recall thermo`) and
+  falls back to the same every-word substring scan, bounded, when it
+  returns nothing — the same query with the index turned off.
 
 ⚠ Excerpts are **quoted, not re-rendered**. `Mml.flatten` strips the
 stored body to plain text before it is escaped into the readout; pasting
@@ -226,8 +241,9 @@ rejected the compound `{owner:1, body:'text'}`, the server booted
 anyway, and `recall` fell back to its bounded scan **forever**. Worse:
 one failing `createIndex` aborted every index declared after it, so the
 wiki index, the forum index and every sandbox partial index went with
-it. The three search indexes and the sandbox partials now sit in their
-own `try`, and the outer catch says what a failure costs.
+it. The search indexes (the wiki's and the forums' since audience-writes)
+and the sandbox partials now sit in their own `try`, and the outer catch
+says what a failure costs.
 
 ## The nightly reset
 

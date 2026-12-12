@@ -1071,4 +1071,27 @@ export function collectionStats(name: string): CollectionStats {
   return JSON.parse(run.stdout.trim()) as CollectionStats;
 }
 
+/**
+ * ⭐ Read rows of one collection straight from this world's database — a
+ * STAGED read for what no player surface shows (audience-writes: renown
+ * rows by scope, who heard whom). Read-only; `filter` is a Mongo filter.
+ */
+export function storedRows(name: string, filter: Record<string, unknown> = {}): Array<Record<string, unknown>> {
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "const { MongoClient } = require('mongodb'); const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(async () => { const db = c.db(process.env.MONGODB_DATABASE || 'saxonberg'); " +
+        "const rows = await db.collection(process.argv[1]).find(JSON.parse(process.argv[2])).toArray(); " +
+        "console.log(JSON.stringify(rows)); }).then(() => c.close()).catch((e) => { console.error(e.message); process.exit(1); });",
+      name,
+      JSON.stringify(filter),
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8', env: { ...serverDotenv(), ...process.env, NODE_OPTIONS: '' }, maxBuffer: 64 * 1024 * 1024 },
+  );
+  if (run.status !== 0) throw new Error(`storedRows(${name}) failed: ${run.stderr.trim()}`);
+  return JSON.parse(run.stdout.trim()) as Array<Record<string, unknown>>;
+}
+
 export { WIRE_ARCHIVE_DIR, WIRE_ARCHIVE_OFFBOX, WIRE_ARCHIVE_HANDS, WIRE_ARCHIVE_ENV };

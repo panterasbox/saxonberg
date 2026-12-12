@@ -165,6 +165,12 @@ are roster entries, not chat recipients). **Party chat** is then just a
 `ChatApi.createBoundChannel`, which binds the ref without minting a managed
 group).
 
+⭐ **Renown reads the active party in memory** (audience-writes D6): a
+reception or reaction between two members of the same active party is
+tagged with the party's `party:<path>` ref (`Party.partyRef()`), so standing
+*within the party* is a scope like a locality. A dormant party neither
+member has active is not seen. See [renown.md § Scope](./renown.md).
+
 ## The combat seam (the crux)
 
 Combat asks the party subsystem exactly **two** pure, synchronous, gated

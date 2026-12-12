@@ -345,6 +345,18 @@ nothing from D9). Nothing else: no collection is cleared.
 **D14 — `ops/bench/budget` is not set by this build.** The after-run is the budget's own shape and would be the
 natural budget, but which report is the budget is the operator's commit to make. The build says so in the MR.
 
+**Decided by the build** (recorded for review):
+- **B1 — drive steps 2–6 talk in Dave's Bar, not the lounge**, and step 7 runs SECOND (right after step 1), on the
+  fresh world: the bench leaves ten bots' bodies in the lounge host, so later arrivals would be seated in copies and
+  not hear each other; and the after-bench must meet the world in the baseline's state. *Nearest pattern: venues.json
+  already names the bar as a place.*
+- **B2 — step 4's absentee is a fresh player W**, since C heard A in step 2; the requirement's "C, who wasn't there"
+  is the same check by a different name.
+- **B3 — `storedRows(collection, filter)`** joins `collectionStats` in the wire harness: a read-only staged read of
+  renown rows by scope (no player surface shows them, D8). Tooling, not substrate.
+- **B4 — the bodies sign out across step 2's day jump** (an offline body is frozen; a listener asleep after a day
+  awake would not hear).
+
 ## Host placement
 
 Nothing is placed on a base class, and no host gains a field or a mixin.
@@ -398,7 +410,16 @@ Checked against the tree at plan time.
 
 Each ends at a commit, staged by name, pushed.
 
-### W0 — the bench reaches its venues, and the before number is recorded
+### W0 — the bench reaches its venues, and the before number is recorded ✅
+
+> **Done** (`6eb1167d86`, `e21bef449f`, baseline `f09cc271dc` recorded on `e21bef449f`). `venues.json`: the lounge's
+> `teleport` → `tpa`; the bar's way is a `{try, until, max}` step. `collectionStats` added; the baseline also
+> records the box's load and the other worlds listening (orchestrator's ask, so the after-bench runs in a like slot).
+> ⚠ Two runs were lost: the first was stopped by me (I had started editing server source while the world was still
+> lazily loading modules: a baseline must be master's code, so the tree was set aside as a patch and the run
+> restarted clean); the second hit the 15-min cold-boot budget on a box at load 13 (`WIRE_BOOT_TIMEOUT=1800000`
+> fixed it). **The ceilings (D11):** round trips 51.3 % removable, growth 41.0 % — the round-trip one is **under 0.62**:
+> see the drive record.
 
 *Implements* D11, D12. *Files:* `packages/wire/fixtures/venues.json`, `packages/wire/src/harness/crowd.ts`
 (`VenueRoute.way` type, the way loop), `packages/wire/src/harness/world.ts` (`collectionStats`),
@@ -410,7 +431,15 @@ step and step 1 only), new `packages/wire/tests/audience-writes.baseline.json`.
 `ok > 0`; the ceilings are written into this plan's drive record. No server file is touched in this wave.
 *Commit:* `test(audience-writes): W0 — the bench's routes and the before number`.
 
-### W1 — a reception is written once per utterance, and counts once per game day
+### W1 — a reception is written once per utterance, and counts once per game day ✅
+
+> **Done with W2** in `12f8287fc4` (one file carries both). `EventApi.emit` queues ONE microtask per emit and runs
+> the listener synchronously in it, and a Scene delivers in a synchronous loop — so every listener of a delivery is
+> admitted before any continuation (verified, as the wave asked). Decided: a scope failure is logged (`console.error`)
+> and that pair alone un-admitted, the rest of the batch still writes; the closing continuation writes even when its
+> own listener failed (else the batch would be lost). `GroupApi.sharedManagedGroups`' swallowing `catch` went with
+> it: `lint:silent-catch` re-pinned 996 → 995. The unit clock is driven through the real-ms provider (game time
+> derives at the clock's rate), so boundary tests stay clear of the exact window edge.
 
 *Implements* D1–D5. *Files:* `mud/platform/idea/api/RenownLogic.ts`,
 `mud/platform/idea/standings/RenownStandings.ts`, `mud/lib/events/CommReceivedEvent.ts` and
@@ -426,7 +455,11 @@ subject still reaches its band; `RenownApi.append` of one row still writes and m
 *Acceptance:* those tests; `pnpm test:near`; drive step 2 written and green.
 *Commit:* `perf(renown): W1 — a reception once per utterance, once per listener per game day`.
 
-### W2 — the group scope, from memory
+### W2 — the group scope, from memory ✅
+
+> **Done** (`12f8287fc4`). Used `Party.partyRef()` (exists) rather than building the ref (P12). The keys helper is
+> `memberKeys` (module-private); `getIdentityPath()` can be null, so it is filtered. The scope-failure test moved
+> here from W1: in W1 the old group lookup's own `catch` swallowed the failure it needed.
 
 *Implements* D6–D8. *Files:* `mud/platform/idea/api/RenownLogic.ts` (`resolveScope`), `mud/api/group.ts`,
 `mud/platform/idea/api/GroupLogic.ts`, delete `mud/api/__tests__/group.shared-managed-groups.test.ts`,
@@ -438,7 +471,12 @@ persistence fake's op log).
 *Acceptance:* those tests; `grep -rn sharedManagedGroups packages docs` returns only history; drive step 3 green.
 *Commit:* `fix(renown): W2 — the group scope reads memory and matches the right ids`.
 
-### W3 — recall, leaner
+### W3 — recall, leaner ✅
+
+> **Done**. `recallFrames` reads `{owner}` sorted `seq` desc, limit `window + EVICT_SLACK`, matched by `looseMatch`;
+> the trim counts frames. Tests: G2's four transcript lines, owner-only, one read with no `$text`, the wiki still
+> tries `$text`, 64 frames in one drain trim / 63 do not. `gen:schema` had nothing to write (indexes are read from
+> the docs at boot).
 
 *Implements* D9, D10. *Files:* `schema/player_frames.yaml` (the index and its `why`; the `{owner, seq}` entry's
 `why` now names the search), then `pnpm gen:schema`; `mud/platform/idea/api/RecordLogic.ts` (`recallFrames`, the
@@ -576,24 +614,34 @@ Read first, in this order:
 9. `packages/server/src/backend/PersistenceManager.ts` (`saveMany` ~l. 820, `writePolicy` ~l. 1275,
    `createIndexes` ~l. 1804).
 
-## Time to merge (updated 2026-12-11, after the owner's rulings)
-
-No run of this build exists yet, so no estimate below has a measured basis except where a shape fixes it.
+## Time to merge (updated 2026-12-12 01:10)
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| W0: bench fixes + the baseline run | — | 1 h | the bench is 10 × 5 s of arrivals + 10 min; plus a world boot (unmeasured here) and a database reset |
-| W1 | W0 | 2 h | one logic file and its tests; no basis |
-| W2 | W1 | 1 h | one function, one retirement; no basis |
-| W3 | W2 | 1 h | one function, one schema doc, `gen:schema`; no basis |
-| W4: drive (steps 2–7), B2 failures, walk | W1–W3 | 1 h 30 | step 7 alone is ~11 min + boot; a restart; no basis for the rest |
-| `data-capacity.dirty` + `db-performance` 2a/2b, once | code-complete | 45 min | data-capacity step 1 is the same 10 × 10 bench |
-| `lint:family` · `test:near` per wave | — | 10 min each | this repo's usual; not this build's |
-| `pnpm test` (at `/finalize`) | — | 15–20 min | CLAUDE.md |
-
-→ about 8 h of build to MR-ready · risks: a baseline re-record if `venues.json` changes after W0 (+25 min each
-time); a growth read under 40 % at step 7 (a report, not more build).
+| `test:near` (running) | — | 15–25 min | this build's runs: 20 min quiet, timed out at 28 min at load 110 |
+| drive (steps 1, 7, 2–6) + B2 checks | the orchestrator's drive slot (after build-1, build-3) | 1 h 15 | W0: cold boot 13 min + bench 13 min; steps 2–6 ~25 min incl. a restart (unmeasured) |
+| `lint:family` | code-complete | 10 min | usual |
+| `data-capacity.dirty` + `db-performance` 2a/2b | code-complete | 45 min | data-capacity step 1 is the same bench |
+| walk | drive green | 20 min | no basis |
+→ ≈ 3 h to MR-ready after the drive slot opens · risks: the owner's ruling on the round-trip target (step 7);
+the queue for the box (one heavy job box-wide overnight).
 
 ## Drive record
 
-*(appended at build time)*
+**Step 1 — the before number** (`AW_RECORD=1` on `e21bef449f`, master's server code; fresh database; 2026-12-11
+23:45, box load 2.9 → 13.3, one other world listening):
+
+| | value |
+|---|---|
+| players × seconds | 10 × 668 |
+| round trips | 6,715 → **1.005 a player-second** |
+| growth | 6,440,467 B → **3,390 KB a player-hour** |
+| `find groups` + `save renown_events` | 1,729 + 1,719 = **51.3 % of round trips** |
+| `renown_events` + the frames' text index | **41.0 % of growth** (text index alone 1.83 MB of 6.44 MB) |
+| acts | look 203 · say 191 · tpa 189 · inventory 186, all ok, no refusals |
+
+⚠ **The round-trip target is out of reach on this shape** (D11's ceiling check: 0.513 < 0.62). On the 30-player live
+bench the audience-sized pair was 74 % of round trips, because each line had ~29 listeners; on this 10-player bench a
+line has ~9, so the pair is 51 %, and even removing it entirely lands at about −51 %, under the −60 % goal. Growth's
+ceiling (41 %) clears its −40 % target only if W1 + W3 remove nearly all of what they target. **Put to the owner**
+(their ruling goes here); the drive keeps the requirements' 60 % until they rule.

@@ -123,9 +123,11 @@ a single cooperative-wide roll-up — only persons vote, and they vote in
 one polity. See the [cooperative slate](./cooperative-slate.md).) The
 objective-groups-only / egocentric-circles-excluded split shipped exactly
 as designed: [renown.md](../../subsystems/renown.md) § Scope partitions
-on the objective `Group`s source & subject share
-(`GroupApi.sharedManagedGroups`) plus locality, and `ContactsMixin`
-"feeds nothing" (§ Where renown sits) — a renown input, that is; contacts
+on the objective `Group`s source & subject share (read from each side's
+resident managed groups and the active party since audience-writes, 2026-12)
+plus locality, and contacts "feed nothing" (§ Where renown sits) — a renown
+input, that is: the resident groups are the objective guilds, not the
+egocentric lists; contacts
 still do their own job as an attention lens (social-graph).
 
 The bridge: **my reaction to you counts toward your reputation, weighted

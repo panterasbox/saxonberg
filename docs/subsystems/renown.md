@@ -166,14 +166,42 @@ topics** by the data-driven `communicative` flag on the `Topic`
 via `MessageApi.isCommunicative` (→ the topic dictionary's `communicative`
 set), so non-comm frames never hit the bus. The reception tap recovers the
 speaker + scope from the reactable-act registry (`ReactionApi.actInfo`),
-skips non-comm frames (`null`) and self-receipt, and **dedups per
-`(speaker, listener)`** within `renown.receptionWindowS` (reward reaching
-*new* people, not repetition). At recompute, receptions are
+skips non-comm frames (`null`) and self-receipt, and **counts each
+`(speaker, listener)` pair once per game day** — `renown.receptionWindowS`,
+86,400 game seconds (*reaching someone new is once per listener per game
+day*; owner, 2026-12-11). At recompute, receptions are
 **log-saturated** — `receptionValence × ln(1 + Σ decayed)` — so the first
 public messages matter far more than the thousandth (the diminishing-
-returns the sociology predicts: mere-exposure / weak-ties). It fires per
-genuine receipt (N per utterance); a debounce on that hot path is a future
-optimization.
+returns the sociology predicts: mere-exposure / weak-ties).
+
+⭐ **Audience-shaped, not audience-sized** (audience-writes, 2026-12).
+The bus event still fires per genuine receipt, but the tap admits each
+listener **synchronously** (the window check and its mark happen before
+any `await`) and gathers one utterance's admitted listeners into a batch
+keyed by `commandId`. A Scene delivers in one synchronous loop and each
+receipt's listener is its own microtask, so every listener of a delivery is
+admitted before any continuation runs; the continuation that empties the
+batch writes it as **one `saveMany`**, in the speaker's own context (the
+`stamp` sandbox policy reads the circle from it — which is why this is not
+a timer drain like the record layer's). The row is unchanged — one per
+listener, `source` naming who heard, which the eigenvector upgrade needs.
+
+- **A failure un-admits.** A listener whose scope cannot be resolved is
+  dropped from the batch and from the window; a batch whose write throws
+  takes all its pairs back out. With a day-long window, a silent loss would
+  cost a day.
+- **The window survives a restart.** `RenownStandings.warm` calls
+  `warmReceptionWindow()` before arming the tap: one read of the reception
+  rows inside the window (seeded rows skipped — an authored reputation is
+  not somebody having heard you) sets each pair to its newest `at`.
+- **The window is pruned in the pass's tick** (the 60-second recompute
+  schedule), so it holds at most one game day of pairs.
+- ⚠ **A stored setting wins.** Settings are merge-missing: a world that
+  already holds `renown.receptionWindowS` keeps its value until an operator
+  `config`s it. The code default is the day too.
+- ⚠ **The nightly wipe** clears `renown_events` but not the in-memory
+  window; on a wiped world a pair heard before the wipe does not count again
+  until its day is out. The wipe is not armed on live (data-and-backups).
 
 ## The value-function
 
@@ -188,7 +216,8 @@ The polity sets **declarative parameters in a fixed engine algorithm**
   dials live on the **AppSettings** shape (governance-owned, no code
   defaults) — `renown.decayHalfLives` (esteem fast/fragile, notoriety
   slow/sticky), `renown.contextMultipliers`, `renown.qualityWeight`,
-  `renown.receptionValence` (≪ a reaction), `renown.receptionWindowS`.
+  `renown.receptionValence` (≪ a reaction), `renown.receptionWindowS`
+  (one game day).
   Per-**emote** valence is *not* central config — it lives on the emote.
 
 Re-legislating any of these re-scores standing on the next recompute
@@ -218,8 +247,16 @@ One value-function; **per-locality / per-guild standing is a *partition***
 of the scope-tagged log, not separate state. Scope is multi-axis —
 `locality` (the covering `Locality`'s `getAddress()`, resolved via
 `AddressApi`, soft-imported to avoid a static cycle) **and** `groups` (the
-objective `Group`s shared by source & subject, via the new
-`GroupApi.sharedManagedGroups`). The recompute derives each subject's
+objective `Group`s source & subject share). ⭐ **Groups are read from
+memory, never the database** (audience-writes D6): a channel act's own
+group; every managed group either side holds **resident** (`Contacts.
+residentGroups()`) that lists the other side by its identity path or its
+`playerId`; and the active **party** both belong to (`party:<path>`). Two
+known absences, recorded rather than patched: two NPCs share no managed
+group in memory (neither holds resident groups), and a party neither side
+has active is not seen. (Until 2026-12 the lookup was a database read per
+listener that compared live `stuffId`s against stored member ids and so
+always came back empty.) The recompute derives each subject's
 materialized scope set from that subject's own events:
 `{Compact-wide} ∪ groups ∪ localities`. **Two projections of one
 quantity:** governance reads the single Compact-wide roll-up;
