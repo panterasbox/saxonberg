@@ -35,6 +35,36 @@ What's missing is not the subject. It's the pedagogy.
 
 ---
 
+## ⭐⭐⭐ Power is the pen — the first principle
+
+**All power in Saxonberg is write access.** The owner: *"all power in a digital domain is derived by write access.
+write access to the code, the content, and the data. any office of the mayor or otherwise that you create and fill be it
+with players or npcs, exists only as a proxy to the real person with power which is the person who holds the pen."* It
+is the principle every other part of this course is read through, and it is the one the game teaches by being built on
+it.
+
+- **An office is worth exactly the pen it holds.** A seat with no grants is theater: electing someone to it changes
+  nothing. So every office must *show its pen* — which paths it may write, which operations, and whose title stands
+  behind it if it holds none. The TPA Authority *"has exactly the amount of power one would have by having write access
+  to the extent that controls TPA travel."*
+- **An NPC official is a proxy for its author.** NPCs write nothing; the authority an NPC appears to exercise belongs to
+  whoever wrote it.
+- **The second power is scarce value.** Beside the pen sits what cannot be freely made: money — zorkmids are conserved,
+  and only a published rule mints them — and the right to **clone**, which is minting value. Everything else in a digital
+  world can be copied.
+- **Where the pen lives in the engine.** The authoring surface is three trees — the templates (what things are), the
+  source (the code) and the document store — each addressed by path, with complementary paths, and **one rule says who
+  may write where: title over the path** ([access.md](./subsystems/access.md), [parcel.md](./subsystems/parcel.md),
+  [document-store.md](./subsystems/document-store.md)). The wizard flag is the one extra gate, on code — because code can
+  get round every other permission. Collections outside the three trees carry permissions particular to their schema.
+- **Who checks the pen.** The executive writes the code; if the code does not do what the law says, the courts
+  invalidate it — the check is judicial, not a lock. And a record is never kept by its subject: *you file, you do not
+  hold the pen.*
+
+**Real political science it touches:** Lessig's *code is law* (architecture as a regulator, beside law, norms and the
+market); Weber on the sources of legitimate authority; the principal–agent problem (an office as a proxy); and the old
+question of who guards the guardians, answered here by keeping the pen-holder and the record-keeper apart.
+
 ## The hard rule, in the social-science register
 
 The physics course has one rail: *nothing may contradict real
