@@ -64,10 +64,11 @@ describe('the lounge: off shift, its cast is out of the narrative', () => {
     }
   });
 
-  it('every bar seat stands at the bar, so no slot needs a `station` — but the owner\'s, in the office', () => {
-    // The house operates one room, so `operatingLocations[0]` is already
-    // right for every seat behind the bar. ⭐ The one `station:` is Dave's:
-    // in the office IS on shift (owner, 2026-11-28).
+  it('every bar seat names the bar as its station — and the owner\'s, the office', () => {
+    // ⭐ Every bar seat names its station (#280): the roster tick fetches a
+    // hand who isn't loaded only when the on-shift slot names one, so a
+    // bartender evicted off shift would otherwise never come back. Dave's
+    // is the office: in the office IS on shift (owner, 2026-11-28).
     const biz = load('idea/business.yaml').data;
     // ⚠ Index 0 is the room; the bar COUNTER follows it (a sale settles at
     // the counter's path — lint:shopfronts) and is never a place to stand.
@@ -80,7 +81,7 @@ describe('the lounge: off shift, its cast is out of the narrative', () => {
         expect(slot.station).toBe('/world/lounge/place/office');
         continue;
       }
-      expect(slot.station, slot.positionKey).toBeUndefined();
+      expect(slot.station, slot.positionKey).toBe('/world/lounge/place/bar');
     }
   });
 });
