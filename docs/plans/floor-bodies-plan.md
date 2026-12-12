@@ -581,6 +581,33 @@ defaulted: a body with no executive does not carry a veto that answers "no".
 - **D163 — The Compact's census file changes in W12 only**, and only its literal guild path
   (`floor.census.dirty.wire.test.ts`); the 18-step drive file is never edited.
 
+*Decided while building W9 (2026-12-12):*
+
+- **D164 — The ground pack's `body` kind is renamed `fluid-body`.** Kind names are global, and `ground` already
+  declared `body` (a reservoir's withdrawal record, `BodyRegister`, `filed: register`) — the plan's census missed it.
+  The requirements rule the legislature's kind `body`, so the ground's record kind moved (`BODY_KIND`,
+  `kinds/fluid-body.yaml`, `PaperKinds.test`, drilling.md, ground.md). ⚠ **Deploy:** `documents` rows of kind `body`
+  at `/system/ground/bodies/**` (written on a draw, kept across the nightly reset) are dropped or re-kinded — no shim
+  (P22); noted for the MR beside D160.
+- **D165 — An office seat declares its title.** `seat: { office, title }`: the full name (`seatName`, *Speaker of the
+  Capital House*) is the office row's own; the short title (*Speaker*) is the body's, since no office row holds it.
+- **D166 — W9's `BodyCatalogue.parse` accepts what W9 reads:** stock rolls, office seats, a required executive
+  (`veto: true`) and attester. W10 widens it (position/group rolls, body-kept seats, absent executive/attester).
+- **D167 — Words with no house to name.** The election list's head is `{{ seats }}:`, the plural of the seats' title
+  (`GrammarApi.pluralWord`, in the controller); a seat refusal with no house (`chamber certify` by a non-holder) takes
+  the first house's title — the Compact's are all *Speaker*.
+- **D168 — `BodyCatalogue` declares no `boundaryRole`.** `commons` (as `OfficeCatalogue`/`SubjectCatalogue`) would
+  raise `lint:boundary-roles` 45 → 46; left to the owner. Caller audit: `FloorLogic` and the installer's meaning
+  check only. Consequence: inside a sandbox circle a floor read may now stop at the catalogue (the floor's register
+  was already `place`).
+- **D169 — Views carry the house's key** (`HouseNames.key`); the client sends commands by key and keeps `house` (the
+  short) for its test ids, so every id and line is unchanged. The rail lists the houses the `chamber` scope answers
+  (the client's `HOUSES` is gone: the houses appear when the scope answers). The rail's, the phone's and the elections
+  page's literal *Speakers* stay for W13.
+- **D170 — D143 landed in W9:** `FloorLogic.crawl` is gated by `Body.crawls()`.
+- **D171 — A `shipped … at: path` file is named for its path's leaf**, and its record key is `/<dir>/<leaf>`, so a row
+  finds its key from its path alone; the canonical body and the export carry the path.
+
 ---
 
 ## The consumer census — what moves
@@ -675,6 +702,14 @@ full suite runs at code-complete and at `/finalize` only.
 ledgers' unit suites green with the Compact's shape; `grep -n "Capital\|Labor\|Consumer\|speaker-\|prime-minister\|
 clerk-of" FloorLogic.ts BillLedger.ts ElectionLedger.ts` finds only comments; the client's Govern tests green.
 Still on `FloorRegister` and stock rolls.
+
+**W9 status (2026-12-12): code complete, verification partly run.** Commits: the golden census (e779dc12ee), the
+`fluid-body` rename (7b2f30bda8, D164), the substrate (752b610684), the floor on the body (f22c93db99). Green: the
+golden census byte for byte; the ledger, `FloorLogic.mine`/`reconcile`, `FloorSource`, `PaperKinds`, ground's
+`BodyRegister` suites; client tsc + Govern tests; lints document-kinds, instanceable, folders, reason-rows, imports,
+module-scope, lib-statics, duck-typing, boundary-roles (after D168), data-ideas, controller-*, act-nulls,
+actor-claims, test-bootstrap, test-content, silent-catch. **Not yet run (box hold):** server tsc on the final code,
+`test:near`, the remaining lints, the census wire file and the 18-step drive on a fresh db.
 
 ### W10 — Rolls, seats, books: the mechanism for any body
 
