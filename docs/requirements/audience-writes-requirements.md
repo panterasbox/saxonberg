@@ -50,12 +50,14 @@ Therefore what is genuinely new here is:
 
 - **The database's round trips per player-second fall by at least 60 %** on the lounge bench, with the same shape
   in the same world (target: 0.72 → about 0.25 or lower).
-- **Growth per player-hour falls by at least 60 %** on the same bench (target: 1.8 MB → about 0.7 MB or lower).
+- **Growth per player-hour falls by at least 40 %** on the same bench (owner, 2026-12-11, after the plan measured
+  it: renown 20 %, recall's search index ~27 %, heard lines ~23 %, a player's own output ~29 %; the planned work
+  reaches about −46 %).
 - **Reaching someone new means once per listener per game day.**
 - **Renown within a group works:** people who share a party or guild earn standing within it from being heard by
   each other.
-- **Recall is unchanged for players:** the same 2,000 lines, word search, owner-only, and a moderator's removal
-  reaching every copy.
+- **Recall keeps what players rely on:** the same 2,000 lines, owner-only, a moderator's removal reaching every
+  copy, and search that matches **every word as a substring** (owner, 2026-12-11).
 
 ## Non-goals
 
@@ -68,6 +70,8 @@ Therefore what is genuinely new here is:
 - **The eigenvector renown upgrade** → renown.md's future list. This build keeps *who heard* recorded, so the
   upgrade stays possible.
 - **Other per-act write paths** (documents, transcripts, contracts) → db-performance-slate § 3–4.
+- **Storing a heard line once with its listener list** → db-performance-slate § 8, held (owner, 2026-12-11: the
+  growth target restated to −40 %; that rewrite would clear recall history at deploy and still land at the line).
 
 ## Placement
 
@@ -98,13 +102,18 @@ numbers behind them move (fewer receptions count). **No reader shows renown by g
 card and the play-stock roll-up all read realm-wide), so the group fix makes the data true for a future reader and
 changes nothing anyone sees now.
 
-`recall`, unchanged:
+`recall`, matching every word as a substring (owner, 2026-12-11; today's fallback made the rule):
 ```
 > recall lantern
   (2 lines you heard)
   today 19:04  Wren says, "Bring the lantern down to the bar."
   today 18:51  Remy says to you, "Lantern's behind the stool."
+> recall lant           → finds the same two (a word may be part of a longer one)
+> recall wren lantern   → only the 19:04 line (every word must be there)
+> recall lanterns       → nothing ("lanterns" is not in either line)
 ```
+*(Today a search is stemmed and matches any word, so `recall lanterns` found "lantern" and `recall wren lantern`
+found both lines.)*
 
 **What others see:** nothing different.
 
@@ -139,11 +148,11 @@ Animals and constructs don't earn reception, as today.
 - ⚖ **Group renown is fixed, not dropped** (owner, 2026-12-11). Groups come from what the game already holds in
   memory, with no database read per line. No reader shows a group scope today, so the fix is data-true and silent
   until a reader (a guild's or a party's standings) is built; that reader is not in this build.
-- ⚖ **Recall is unchanged for players and stored leaner** (owner, 2026-12-11). The 2,000-line window, word search,
-  owner-only reads and moderation's reach all stay.
+- ⚖ **Recall is stored leaner** (owner, 2026-12-11). The 2,000-line window, owner-only reads and moderation's reach
+  all stay. ⚖ **Search matches every word as a substring** (owner, 2026-12-11), so the word-search index can go.
+- ⚖ **Growth target −40 %, not −60 %** (owner, 2026-12-11, on the plan's measurement).
 - ⚖ **The nightly wipe stays a separate call** (owner, 2026-12-11).
-- **Who heard is still recorded** (lens 5): the eigenvector upgrade needs it, and `standing`'s "people who heard you"
-  reads it.
+- **Who heard is still recorded** (lens 5): the eigenvector upgrade needs it.
 
 ## Lens pass
 
@@ -168,12 +177,12 @@ On this worktree's own world, every step `instant` or `short`.
    not 10, each naming who heard. After a game day (a clock jump) A says one more, and it counts again.
 3. **Group renown** (`short`, staged): A and B form a party; B hears A; A's renown within the party's scope is above
    zero (read staged; no player surface shows it). Players with no shared group record none.
-4. **Recall, unchanged** (`instant`, player): B recalls A's line by a word; C, who wasn't there, recalls nothing of
-   it.
+4. **Recall** (`instant`, player): B recalls A's line by part of a word, and by two of its words together; C, who
+   wasn't there, recalls nothing of it.
 5. **Retraction** (`instant`, staged): a moderator removes A's line; neither B nor any other listener can recall it.
 6. **Restart** (`instant`, staged): restart the world; B's recall and A's `standing` read back the same.
 7. **The after number** (`short`, staged): the same bench, same shape, on this build's code. Round trips per
-   player-second and growth per player-hour are each at least 60 % lower than step 1.
+   player-second are at least 60 % lower than step 1, and growth per player-hour at least 40 % lower.
 
 ### Soak drive
 
@@ -186,11 +195,12 @@ compare with the first.
 
 ## Acceptance criteria
 
-- On the lounge bench, round trips per player-second and growth per player-hour are each at least 60 % lower than
-  before, with the same shape in the same world.
+- On the lounge bench, round trips per player-second are at least 60 % lower and growth per player-hour at least
+  40 % lower than before, with the same shape in the same world.
 - A speaker's reception counts each listener at most once per game day.
 - A reception between people in a shared party or guild counts toward renown in that group's scope (read staged).
-- A player recalls exactly what they heard: the same lines and the same search, and nothing removed by a moderator.
+- A player recalls exactly what they heard, matching every searched word as a substring, and nothing a moderator
+  removed.
 - Renown and recall read back the same after a restart.
 
 ## Cross-references
