@@ -732,7 +732,8 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
    cases under the court's path (`<court>/cases/<n>`), as bills moved to `<body>/bills/<n>`.
 4. **Office holders** (`office_holders`) — half done: body seats live on the body; the Compact's own seats are the remaining
    half (§ *The handle audit*, finding 1).
-5. ⭐⭐ **Settings, by path, inherited** (`app_settings`, one flat knob board) — the prison slate already ruled the custody
+5. ⭐⭐ **Settings, by path, inherited** — ✅ *designed 2026-12-12, legal parameters only:
+   [legal-code-slate](../society/legal-code-slate.md) § *Settings by path*.* (`app_settings`, one flat knob board) — the prison slate already ruled the custody
    limit *"just another parameter on the parcel"*, inherited down the title tree where a child may tighten and never
    loosen ([prison-slate](../society/prison-slate.md) § 3). Generalized: a town sets its own values under its own path, as
    zones inherit fields — the deepest of the candidates, because it is how localities get their own law.
