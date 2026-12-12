@@ -119,8 +119,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // parent spans packs), and the lot's is the one departures-only.
   // 849 (alpha-places: −2 net): the Authority's terminal is a kind
   // (`/system/tpa/thing/kind/terminal` — both ways, 4,000 τ, a 200 τ floor)
-  // that the console, the lounge's terminal and two Terminus gates extend;
-  // an office bell is fixed in place by its class. Left: the booth's and
+  // that the console, the lounge's terminal and two Terminus gates extend
+  // (the office bell went with the owner's ruling, 2026-12-12, at no change
+  // to the count). Left: the booth's and
   // the Market Street keg's `open: false` (Sealable's state, no initializer),
   // the import bottle's `closure: sealed`, and `staffingPolicy:
   // self-service` on three counters of three classes — each its own.

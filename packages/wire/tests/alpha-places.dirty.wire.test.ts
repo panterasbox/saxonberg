@@ -1,12 +1,12 @@
 /**
  * ⭐⭐ **The alpha's two places — the blocking drive** (alpha-places W8; the
- * requirements' § The drive, 16 blocking steps), against the real socket.
+ * requirements' § The drive, 15 blocking steps), against the real socket.
  * One `it` per step, named `step N — …`, so the record counts steps.
  *
  * It stands where the build put things — Market Street
  * (`/world/eternal-city`), Saxonberg (`/world/saxonberg`), the lounge and Dave's
  * Bar — because those rows ARE the subject: the booth on its corner, the four
- * trade counters, the keyed doors, the flag and the bell. Nothing here can
+ * trade counters, the keyed doors. Nothing here can
  * stand in the testbed (`lint:wire-content` counts this file; a test-only rise,
  * named on the MR).
  *
@@ -16,7 +16,7 @@
  * - **sasha** — a second traveler: steps 3 and 4 (the one the booth lists).
  * - **wil** — a bystander on Market Street's corner (3, 4).
  * - **zed** — the arrival that displaces sasha (4).
- * - **tia** — a stranger in Saxonberg: refused at every keyed door; tips; rings.
+ * - **tia** — a stranger in Saxonberg: refused at every keyed door; tips.
  * - **mo** — joins the guild (11), holds the Post's moderator seat (11), a
  *   constable's seat (12) and the studio's crew seat (13).
  * - **gil** — joins the guild and leaves it (12).
@@ -26,7 +26,7 @@
  *   Buttonwood's appointing authority) and the studio's owner (its Twitch).
  *
  * ⚠ Every checkpoint asserts the SENTENCE (B2) — the booth's, the counters',
- * the doors' plates, the flag's, the bell's — never only "not refused".
+ * the doors' plates — never only "not refused".
  *
  * Staged, and only these (the rest is played): the world clock (the booth's
  * ask and show-out, the list's term, Mara's restock beat, a pay tick, night),
@@ -126,7 +126,7 @@ const BACKPACK = '/stuff/thing/gear/backpack';
 
 /**
  * ⭐ Each room by a phrase of its own long description — what `look` reads
- * when the room can be seen, and what a dark room cannot show (step 15).
+ * when the room can be seen, and what a dark room cannot show (step 14).
  */
 const MARKET_ROOMS: ReadonlyArray<readonly [string, string]> = [
   [CORNER, 'Gray slabs run between green iron lampposts'],
@@ -227,12 +227,6 @@ async function heard(s: Session, ms = 1_500): Promise<string> {
   return squash(await s.listen(ms, { sinceDrain: true }));
 }
 
-/** ⭐ Everything said to a session as it signed in (hiring's `atTheDoor`). */
-async function atTheDoor(s: Session): Promise<string> {
-  const later = await s.listen(1_500, { sinceDrain: true });
-  return squash(`${s.arrival()} ${s.allFrames().map((f) => String(f.body ?? '')).join(' ')} ${later}`);
-}
-
 const named = (s: Session): string => `(?:${esc(s.handle)})`;
 
 // ── who and where ──────────────────────────────────────────────────────────
@@ -265,24 +259,6 @@ async function newcomer(prefix: string): Promise<Session> {
 /** The founder, re-homed to `place` — the Prime Minister and the studio's owner. */
 async function founderAt(place: string, extra: Record<string, unknown> = {}): Promise<Session> {
   return at('founder', place, { linked: { twitch: SHOW_OWNER_TWITCH }, ...extra });
-}
-
-/**
- * The founder signs in on the Square — WITHOUT draining, so what the world
- * told them at the door is still there for {@link atTheDoor} to read.
- */
-async function signIn(): Promise<Session> {
-  open.get('founder')?.close();
-  const s = await Session.open('founder', { startLocation: SQUARE, linked: { twitch: SHOW_OWNER_TWITCH } });
-  open.set('founder', s);
-  return s;
-}
-
-/** Sign out and wait for the leaving to land (hiring's `signOut`). */
-async function signOut(s: Session): Promise<void> {
-  s.close();
-  open.delete(s.handle);
-  await new Promise((r) => setTimeout(r, 3_000));
 }
 
 /** Walk: each word one `go`, every one of them succeeds. */
@@ -373,13 +349,6 @@ async function appoint(s: Session, seat: string, house: string, where: string, s
   expect(appointed.text, appointed.text).toMatch(said);
 }
 
-/** `look flagstaff`, twice: the staff asks who holds the office behind each read (D20), so the first may be stale. */
-async function flagRead(s: Session): Promise<string> {
-  await say(s, 'look flagstaff');
-  await new Promise((r) => setTimeout(r, 1_500));
-  return (await say(s, 'look flagstaff')).text;
-}
-
 /** A `house stock` line's on-hand and shortfall for a par category, in its unit. */
 function stockOf(sheet: string, category: string): { onHand: number; short: number } {
   const m = new RegExp(`(?:^|\\s)${esc(category)}: ([\\d.]+) / ([\\d.]+) (?:L|kg|count)(?: — short ([\\d.]+))?`).exec(sheet);
@@ -411,9 +380,9 @@ let wil: Session;
 let tia: Session;
 let mo: Session;
 let host: Session;
-/** What step 8 restocked, for step 16 to read back. */
+/** What step 8 restocked, for step 15 to read back. */
 const restocked: { category: string; onHand: number }[] = [];
-/** The Buttonwood's running balance before the restart (step 16). */
+/** The Buttonwood's running balance before the restart (step 15). */
 let buttonwoodBefore = Number.NaN;
 
 beforeAll(async () => {
@@ -928,45 +897,7 @@ suite('alpha places — Saxonberg', () => {
     note(`step 13: the crew paid ${paidAfter - paidBefore}z for two game-hours`);
   }, 600_000);
 
-  it('step 14 [instant · staged] — the flag flies while the PM is in the office and is bare after; the bell reaches the PM elsewhere, and at sign-in when away — once', async () => {
-    // ⭐ A handover: the seat is handed back to the founder (`vacate`), who
-    // stands in the office. The staff keeps the holder it last asked, so
-    // the first read after a handover may be stale (D20) — each read twice.
-    await founderAt(PM_OFFICE, { vacate: ['prime-minister'] });
-    tia = await at(tia.handle, MALL_POOL);
-    expect(await flagRead(tia)).toContain('The flag flies over the Residence.');
-    tia = await at(tia.handle, RESIDENCE_GATE);
-    expect(await flagRead(tia)).toContain('The flag flies over the Residence.');
-    // The PM leaves: struck.
-    await founderAt(SQUARE);
-    expect(await flagRead(tia)).toContain('The flagstaff over the Residence is bare.');
-    tia = await at(tia.handle, MALL_POOL);
-    expect(await flagRead(tia)).toContain('The flagstaff over the Residence is bare.');
-
-    // The bell, with the PM signed in on the Square.
-    const pm = open.get('founder')!;
-    tia = await at(tia.handle, PM_OFFICE);
-    await pm.drainProse();
-    const rung = await say(tia, 'ring bell');
-    expectOk(rung.r);
-    expect(rung.text, rung.text).toContain('You strike the bell.');
-    const told = await heard(pm, 2_000);
-    note(`step 14 bell: ${told}`);
-    expect(told, told).toMatch(new RegExp(`Someone rang at your office — ${named(tia)}, at \\d{1,2}:\\d\\d\\.`, 'i'));
-
-    // Rung while the PM is signed out: told at the next sign-in, once.
-    await signOut(pm);
-    expectOk((await say(tia, 'ring bell')).r);
-    const back = await signIn();
-    const door = await atTheDoor(back);
-    expect(door, door).toMatch(new RegExp(`Someone rang at your office — ${named(tia)}, at \\d{1,2}:\\d\\d\\.`, 'i'));
-    await signOut(back);
-    const again = await signIn();
-    const second = await atTheDoor(again);
-    expect(second, second).not.toContain('Someone rang at your office');
-  }, 300_000);
-
-  it('step 15 [short · staged] — at night, every street room of both places and each premises reads — none dark', async () => {
+  it('step 14 [short · staged] — at night, every street room of both places and each premises reads — none dark', async () => {
     await advanceToHour(22);
     const night = uniqueHandle('ap-night');
     for (const [place, phrase] of [...MARKET_ROOMS, ...SAXONBERG_ROOMS]) {
@@ -982,12 +913,12 @@ suite('alpha places — Saxonberg', () => {
     expect(inside, inside).toContain(BOOTH_INSIDE);
     expect(inside, inside).not.toMatch(/pitch dark|too dark to see/i);
     await walk(s, 'out');
-    note(`step 15: ${MARKET_ROOMS.length + 1 + SAXONBERG_ROOMS.length} rooms read at night`);
+    note(`step 14: ${MARKET_ROOMS.length + 1 + SAXONBERG_ROOMS.length} rooms read at night`);
   }, 900_000);
 });
 
 suite('alpha places — a restart', () => {
-  it("step 16 [staged] — after a restart: both booths on their stops and on the board, a keyed door for its seat's holder and not a stranger, the guild's member, the bar's stock, the Buttonwood's money", async () => {
+  it("step 15 [staged] — after a restart: both booths on their stops and on the board, a keyed door for its seat's holder and not a stranger, the guild's member, the bar's stock, the Buttonwood's money", async () => {
     expect(restocked.length, 'step 8 records what it restocked').toBe(2);
     // Morning, so the restart's few game hours cross no midnight bill.
     await advanceToHour(8);
@@ -1035,6 +966,6 @@ suite('alpha places — a restart', () => {
     // The Buttonwood's money is where it was.
     const after = await runningBalance(await founderAt(BUTTONWOOD));
     expect(after).toBe(buttonwoodBefore);
-    note(`step 16: after the restart — both booths, the constable's door, the guild's member, the rail, the Buttonwood's ${after}`);
+    note(`step 15: after the restart — both booths, the constable's door, the guild's member, the rail, the Buttonwood's ${after}`);
   }, 2_400_000);
 });

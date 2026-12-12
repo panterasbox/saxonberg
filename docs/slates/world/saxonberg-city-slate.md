@@ -559,7 +559,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
    viewpoint. Keyed by the seat. The Editor in Chief may make it a newsroom the day the Post writes.
 5. ~~The Help desk~~ — **dropped** (the owner: *"I dont know what this room is … who built any of this?"*): it had no
    pen and no work. `help` works everywhere; the help ladder (the book, the wiki, the Help channel, then a person) is
-   said by `help` itself; **the bell that reaches a person moves to the PM's office** — at launch the person is the PM.
+   said by `help` itself; ~~the bell that reaches a person moves to the PM's office~~ (⛔ removed in review — the owner, 2026-12-12: it assumed the Prime Minister works from the office; the owner works from the studio and the bar).
 6. **Court Street** — herringbone brick, a short block east off the Square: **the Courthouse** (eight columns, a
    weathered pediment, a line over the doors quoted from the constitution's article on the courts), **the Archive** (grey
    granite, nearly windowless, behind bronze gates — *"designed to be the last building left standing"*), and between
@@ -613,8 +613,8 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     benches facing the water, B Street off to the east, the paths converging on the Residence gates. The city's.
 18. **The Residence Gate** — iron gates with gilded spearheads; a modest white house on a rise behind six columns; two
     plates: THE RESIDENCE OF THE PRIME MINISTER, and, newer, THE OFFICE IS OPEN TO THE PUBLIC. THE RESIDENCE IS NOT
-    OCCUPIED. ⭐ **The flag flies while the Prime Minister is in the office** — derived from presence, the old custom of
-    the flag that says the sovereign is at home, a window readable from the Mall. *"Nobody stands guard. The gravel
+    OCCUPIED. ~~The flag flies while the Prime Minister is in the office — derived from presence, the old custom of
+    the flag that says the sovereign is at home, a window readable from the Mall.~~ (⛔ removed in review — the owner, 2026-12-12: it assumed the Prime Minister works from the office; the owner works from the studio and the bar). *"Nobody stands guard. The gravel
     crunches the same for everyone."* The office of the PM, ex officio.
 19. **The Prime Minister's Office** — ⭐ **a half-circle, not an oval** (the owner: *"not an oval office that's a little
     too on the nose. what about a half circle. my old office in high school … one flat wall and then a rounded wall with
@@ -622,8 +622,8 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     screen"*): the curve all windows, looking down the lawn and the Mall; **the straight wall is a screen showing the
     board of offices** (every office and its holder — the owed office-roster display, now the room's whole wall); **the
     desk with its back to the screen and its face to the windows — the city's offices look over the shoulder of whoever
-    sits there**; a bench under the curve for visitors; **the bell — RING, AND A PERSON WILL ANSWER** (moved from the
-    dropped Help desk; at launch, the owner); across the hall, **the staircase to the private rooms roped off, NOT
+    sits there**; a bench under the curve for visitors; ~~the bell — RING, AND A PERSON WILL ANSWER (moved from the
+    dropped Help desk; at launch, the owner)~~ (⛔ removed in review — the owner, 2026-12-12: it assumed the Prime Minister works from the office; the owner works from the studio and the bar); across the hall, **the staircase to the private rooms roped off, NOT
     OCCUPIED**. No emblem anywhere — the Compact's seal is the Compact's to choose.
 
 **The lots** — described as lots, never *coming soon* (the owner: *"describe them as lots"*):
@@ -682,8 +682,7 @@ must account for.
 | a counter's staff | Business `positions` + `rosterSlots`, `serverPositionKeys`; `Extra` (a role) | reuse; first `Extra` behind a counter |
 | the restock | the bar's par lines (`supplier:`), Mara's `restocks` duty, haulage bounties, the receiving bench | repoint the supplier only |
 | the guild, the studio's business | Terminus rows `the-moderators-guild`, `bobalu-smallberries-productions` | move (rename the studio) |
-| a flag | `Flag`/`Flagstaff` classes; `OnAirSign` (derived from presence in its room) | reuse; the flag reads a seat-holder's presence in a named room |
-| a bell | the `ring` verb; a bell rings into the next street | reuse; the bell also notices the PM's seat |
+| ~~a flag · a bell~~ | — | ⛔ removed in review (the owner, 2026-12-12) |
 | a tips box | the `tip` verb into a jar | reuse |
 | power | `/system/energy/thing/Intertie`, feeders | reuse for Market Street only |
 | new players' stops | `fasttravel.bornWithNodes` | repoint |

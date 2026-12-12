@@ -1,9 +1,6 @@
 # The Residence Gate (saxonberg-city-slate § 8l item 18) — iron gates with
 # gilded spearheads, a modest white house on a rise behind six columns, two
-# plates. ⭐ The flag flies while the Prime Minister is in the office —
-# derived from presence by an office's flagstaff (alpha-places D20),
-# readable from the Mall and from here with `look flagstaff`. "Nobody
-# stands guard."
+# plates. "Nobody stands guard."
 #
 # The office of the Prime Minister, ex officio: held by the Office of the
 # Prime Minister (D24).
@@ -15,7 +12,7 @@ data:
   register: definite
   floor: { material: /stuff/idea/material/rock/granite }
   longDescription: |
-    Tall iron gates hung between stone piers, painted black, each bar ending in a gilded spearhead. They stand open. Beyond them a gravel drive climbs a gentle rise to a modest white house behind six columns, a tall flagstaff above its roof. Two plates are set into the right-hand pier, one old and one newer. Nobody stands guard. The gravel crunches the same for everyone.
+    Tall iron gates hung between stone piers, painted black, each bar ending in a gilded spearhead. They stand open. Beyond them a gravel drive climbs a gentle rise to a modest white house behind six columns, its portico pale and quiet in the light. Two plates are set into the right-hand pier, one old and one newer. Nobody stands guard. The gravel crunches the same for everyone.
 
     The Mall runs south toward the Pool. The house is north, up the drive.
 
@@ -42,5 +39,3 @@ data:
       destination: /world/saxonberg/place/mall-pool
     north:
       destination: /world/saxonberg/place/prime-ministers-office
-  props:
-    - /world/saxonberg/thing/flagstaff

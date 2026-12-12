@@ -1,11 +1,10 @@
 # The alpha's two places — requirements
 
 **Kind:** content
-**Leads from:** content. The kernel's share is small pieces, nine in all: the TPA booth and its jump, a record lock that
-names seats and bodies, a counter staffed by a role rather than a named person, trade-only counters, a count on `buy`, a
-counter's own voice, and an office's flagstaff and bell. Their first consumers are this build's own
-rooms.
-**Scope estimate:** 9 waves (the plan's W0–W8) · blocking drive 16 steps · packs: a new Saxonberg pack, a new Market Street pack, `tpa`,
+**Leads from:** content. The kernel's share is small pieces, seven in all: the TPA booth and its jump, a record lock that
+names seats and bodies, a counter staffed by a role rather than a named person, trade-only counters, a count on `buy`,
+and a counter's own voice. Their first consumers are this build's own rooms.
+**Scope estimate:** 9 waves (the plan's W0–W8) · blocking drive 15 steps · packs: a new Saxonberg pack, a new Market Street pack, `tpa`,
 `residence` (untouched — see Non-goals), `saxonberg-lounge` (the bar's supply lines and the lounge's route),
 `compact-law` (the guild's path), `platform` (the price index's counters, new players' stops), and the cooking and
 hospitality trades (tea: a material, a sack and a recipe) · shared mechanisms changed:
@@ -51,8 +50,8 @@ Pantera's Box Studios now live. Both are reached by the **TPA booth**, the stand
 
 **Therefore what is genuinely new here is:** the rooms and their words; the booth as the standard terminal and its
 jump; a door that opens for a seat's holder or a body's members; an unnamed role behind a counter (the barista); trade-only
-counters, a count on `buy` and a counter's own voice; the Saxonberg Post as a body; a runner's seat at the bar; the PM's
-flag and the PM's bell; and moving the bar's supplies, the lounge's route, the guild and the studio onto live rows.
+counters, a count on `buy` and a counter's own voice; the Saxonberg Post as a body; a runner's seat at the bar; and
+moving the bar's supplies, the lounge's route, the guild and the studio onto live rows.
 
 ## Goals
 
@@ -108,8 +107,6 @@ flag and the PM's bell; and moving the bar's supplies, the lounge's route, the g
 - **The record lock** is the kernel's, as the locks requirements place it (the lock's physics are platform substrate). A
   private copy of the game wants locked doors that open for an office.
 - **The unnamed role behind a counter** is the kernel's staffing, with the role as a row.
-- **The flag and the bell** are the kernel's: an office's flagstaff and an office's bell, each a thing of its own (the
-  owner, 2026-12-11) — a ship's flagstaff and a cast bell are not asked to answer for an office.
 
 ## Collisions
 
@@ -144,7 +141,6 @@ flag and the PM's bell; and moving the bar's supplies, the lounge's route, the g
 | leave money | `tip <amount>` | the Post's front room (the tips box) · the green room (FOR THE CREW) |
 | report | `conduct report …` | anywhere, as today (the watch-house box is the same act) |
 | join the guild | `job apply <the guild's ad>` | anywhere, as today |
-| ring for the PM | `ring bell` | the PM's office |
 | take the runner's seat | `job apply` | Dave's Bar |
 | read the meter | `measure <intertie>` | the alley (and Saxonberg's, by Court Street) |
 | pass a keyed door | `go <door>` | the Post's back room, the constables' room, the guild's members' room, the green room |
@@ -241,14 +237,6 @@ The door is locked. CONSTABLES ONLY.
 > go back
 (the ordinary crossing — you walk through, and the door shuts behind you)
 ```
-**The PM's bell:**
-```
-> ring bell
-You strike the bell.
-(the bell sounds its own note, as every bell does, and it carries to the rooms beside)
-(to the Prime Minister, wherever they are): Someone rang at your office — Wren, at 14:02.
-```
-If the Prime Minister is signed out, the same line reaches them when they next sign in.
 **The tips box:**
 ```
 > tip 5
@@ -260,10 +248,6 @@ You drop ⊙5 into the Post's tips box.
 - At a booth, someone leaving: *Sasha steps into the TPA booth. The console chimes.*
 - Someone arriving: *The console in the TPA booth chimes, and Sasha steps out.*
 - Someone shown out: *The console in the TPA booth chimes twice, and Sasha steps out.*
-- The bell, in the PM's office and the rooms beside it: the shipped words — the ringer is seen striking it, and the
-  bell's own note is heard beside.
-- The flag, from the Mall and the Residence Gate: *The flag flies over the Residence* while the PM is in the office;
-  *The flagstaff over the Residence is bare* otherwise.
 - The ON AIR lamp in the studio's set, and the small one in the green room: lit while somebody on the set is on the
   air (the green room's lamp watches the set — new here).
 
@@ -307,8 +291,6 @@ TPA stop names on the board: **Market Street**, **Saxonberg**.
 - **A repeat blocker goes on the Authority's list** and the booths refuse them for a while; it lifts by itself. Only a
   show-out **after being asked to step out** counts; being shown out to make room for an arrival does not.
 - **A walker never displaces an occupant** — `go booth` is refused while somebody is inside.
-- **The flag** flies while the Prime Minister is in their office and is struck when they leave.
-- **The bell** sends its notice to the PM wherever they are, and holds it for their next sign-in when they are away.
 - **Saxonberg's and Market Street's street lamps** light at dusk, each place on its own intertie.
 - **The shops refill** in the nightly sweep, as today.
 - **A keyed door follows the seat live:** leave the seat or the body and it no longer opens for you; take it and it does.
@@ -322,14 +304,12 @@ TPA stop names on the board: **Market Street**, **Saxonberg**.
 - **The Moderators' Guild charter** — clause 0.4 keeps the roll private: **the guild's board shows the number of
   members, not their names** (the slate's public THE ROLL yields to the law). Owed to the code and **not** built here:
   the Guild Master leaving the Compact's office list; removal with a reason (→ guild-slate).
-- **The Offices Act** — the bell answers to the Prime Minister's seat, not to a person.
 - **The Constabulary charter** — the constables' room opens for its seats; the charter's oath is shown as written.
 
 ### Who carries it
 
 - **The booth's rule** applies to anyone in a booth — player or NPC; no NPC rides today.
 - **A keyed door** opens for anyone the record names — a seat held by a player or an NPC opens it the same.
-- **The flag** answers to whoever holds the PM's seat.
 
 ### The author's surface
 
@@ -337,8 +317,6 @@ TPA stop names on the board: **Market Street**, **Saxonberg**.
   prop line in the place.
 - **A keyed door** is a door row whose lock names seats or bodies.
 - **An unnamed counter role** is a staff row: the role, its words and its seat.
-- **The flag** is an office's flagstaff: a row naming the office whose presence it reports, and the room.
-- **A bell that reaches an office** is an office's bell: a row naming the office.
 - **A trade-only counter** is a counter row that says so.
 
 ### The examples it ships
@@ -352,8 +330,6 @@ TPA stop names on the board: **Market Street**, **Saxonberg**.
 | the guild's members' room | a private body's door, by membership | 4 (the guild's privacy is its own) |
 | the green room | the crew, by their seats; guests later | 3a |
 | the barista | the one NPC where the economy needs one — an unnamed role | 6 (demand was there: coffee) |
-| the PM's flag | the office's presence, readable from the Mall | 1 (a window onto who governs) |
-| the PM's bell | a person answers — the help ladder's last rung | 3b |
 
 ### The screen
 
@@ -374,8 +350,11 @@ None (no client work).
 - **Rulings of 2026-12-11** (the owner: *"yes go with your recommendations"*): Saxonberg has its own intertie; the
   Buttonwood is always open; the shops post § 6d's prices; the bar gains a runner's seat; an occupied booth refuses a
   walker; the booth runs on the game clock; a short shelf sells what it has; the Post is a body with two guild-hired
-  moderator seats; the bell holds its notice for an absent PM; only an asked-then-shown-out counts toward the list; the
-  flag and the bell are things of their own; the shipped words stand for `ring`, `tip` and a crossing.
+  moderator seats; ~~the bell holds its notice for an absent PM~~; only an asked-then-shown-out counts toward the list;
+  ~~the flag and the bell are things of their own~~ (both removed in review, below); the shipped words stand for `ring`,
+  `tip` and a crossing.
+- **The PM's bell and flag — removed in review (the owner, 2026-12-12):** both assumed the Prime Minister works from
+  the office; the owner works from the studio and the bar.
 
 ## Lens pass
 
@@ -386,11 +365,10 @@ None (no client work).
    guild the first body to join. A booth or a keyed door anywhere is a row (grain). *Long term:* the Compact rewrites the
    city's look from the floor (title — the institutions are invariant, the look is theirs).
 3a. **Immersion** — the street that runs itself is honest: a machine where no person works, the gap where hands would
-   fill the doors, the bell that a real person answers. No lamp, stock or weather is claimed in prose. The booth's
+   fill the doors. No lamp, stock or weather is claimed in prose. The booth's
    showing-out is the machine's house rule, not a hidden wall.
-3b. **Participation** — the guild admits, the Buttonwood's seat is appointable, the PM's office answers the bell, the
-   flag tells you whether the office is in. *Can the polity refuse us?* The look is theirs to rewrite; the PM's
-   presence is public by the flag.
+3b. **Participation** — the guild admits, the Buttonwood's seat is appointable. *Can the polity refuse us?* The look is
+   theirs to rewrite.
 4. **Values** — the one undecidable choice: the booth removes a person. Decided as a house rule on the Authority's
    premises, by the machine, with a list that lifts by itself and an appeal (invariant: no player may remove another).
 5. **Continuity** — the booth answers the same commands in every epoch (`teleport`, `tpa`); a record lock is the
@@ -436,11 +414,8 @@ None (no client work).
     guild closes it again.
 13. *(instant · staged)* The studio: the green room opens for the crew's seat only; while the show is live the set's ON
     AIR lamp is lit; the studio's payroll pays its crew (staged pay tick) — Pantera's Box Studios, live.
-14. *(instant · staged)* The PM: with the PM in their office, the Mall and the Residence Gate show the flag flying; the PM
-    leaves → the flagstaff is bare. Another player `ring bell` in the office → the PM, elsewhere, gets the notice;
-    rung while the PM is signed out, the notice is there when they sign in.
-15. *(short · staged)* **Light:** at night, `look` in every street room of both places and in each premises — none dark.
-16. *(staged)* **A restart:** both booths stand on their stops, the board still lists both, a keyed door still opens
+14. *(short · staged)* **Light:** at night, `look` in every street room of both places and in each premises — none dark.
+15. *(staged)* **A restart:** both booths stand on their stops, the board still lists both, a keyed door still opens
     for its seat's holder and refuses a stranger, the guild's member is still a member, the bar's restocked stock is
     still there, and the Buttonwood's money is where it was.
 
@@ -466,8 +441,6 @@ None (no client work).
   closes the door to them.
 - The guild admits through its ad and its board shows a count, not names.
 - Pantera's Box Studios pays its crew; the set's ON AIR lamp lights while the show is live.
-- The flag flies exactly while the PM is in their office; the bell reaches the PM wherever they are, or at their next
-  sign-in.
 - After a restart, everything above reads back.
 
 ## Cross-references

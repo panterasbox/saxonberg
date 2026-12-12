@@ -2,10 +2,6 @@
 # 17): a reflecting pool in which the white house stands twice, green iron
 # benches facing the water, B Street off to the east, the paths converging
 # on the Residence gates. The city's.
-#
-# ⭐ An office's flagstaff stands here (alpha-places D20): it reports
-# whether the Prime Minister is in the office (`OfficeFlagstaff`), and
-# `look flagstaff` reads it.
 extends: /world/saxonberg/place/kind/street
 data:
   coords: { x: 0, y: 2, z: 0 }
@@ -14,7 +10,7 @@ data:
   register: definite
   floor: { material: /stuff/idea/material/earth/loam }
   longDescription: |
-    The elms open out around a long reflecting pool of dark water held in a rim of white stone, so still that the white house at the end of the Mall stands in it twice, once upright and once upside down. Green iron benches face the water at intervals along the gravel. Off to the east, B Street turns away between buff brick fronts. Ahead, the paths gather and run together toward the iron gates of the Residence, and above the house a tall flagstaff stands against the sky.
+    The elms open out around a long reflecting pool of dark water held in a rim of white stone, so still that the white house at the end of the Mall stands in it twice, once upright and once upside down. Green iron benches face the water at intervals along the gravel. Off to the east, B Street turns away between buff brick fronts. Ahead, the paths gather and run together toward the iron gates of the Residence, and the white house waits at the end of them, small and bright on its rise.
 
     The Mall runs south to the Square. The Mall is the city's, under the Prime Minister's office.
   details:
@@ -41,5 +37,3 @@ data:
       destination: /world/saxonberg/place/residence-gate
     east:
       destination: /world/saxonberg/place/b-street
-  props:
-    - /world/saxonberg/thing/flagstaff
