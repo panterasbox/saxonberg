@@ -21,7 +21,7 @@ import { Quantity } from '../../../lib/quantity';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { DocumentApi } from '../../../api/document';
 import { TemplatePaths } from '../../../lib/paths';
-import OfficeBook from '../../idea/registry/OfficeBook';
+import OfficeBook from '../../idea/OfficeBook';
 import OfficeRegistry from '../../idea/registry/OfficeRegistry';
 import { CitizenMixin } from '../../../lib/governance/Citizen';
 import { ExecutionContextApi } from '../../../api/execution-context';

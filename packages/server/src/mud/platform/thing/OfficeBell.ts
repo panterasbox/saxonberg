@@ -27,7 +27,7 @@ import { MessageApi } from '../../api/message';
 import { WorldClockApi } from '../../api/worldclock';
 import { StuffApi } from '../../api/stuff';
 import { TemplatePaths } from '../../lib/paths';
-import OfficeBook, { type OfficeRing } from '../idea/registry/OfficeBook';
+import OfficeBook, { type OfficeRing } from '../idea/OfficeBook';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { FieldMeta } from '../../lib/mixin';
 

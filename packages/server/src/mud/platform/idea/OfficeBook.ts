@@ -25,16 +25,16 @@
  * Writes go one at a time through one chain, each reading fresh (P24).
  */
 
-import { Idea } from "../../../lib/stuff/Idea";
-import { SingletonMixin } from "../../../lib/stuff/Singleton";
-import { RegistrarMixin, type Registrar } from "../../../lib/document/Registrar";
-import { DocumentApi } from "../../../api/document";
-import { CommandApi } from "../../../api/command";
-import { DefaultCalendar } from "../../../lib/time/DefaultCalendar";
-import { Quantity } from "../../../lib/quantity";
-import type { Mml } from "../../../api/mml";
-import type { Stuff } from "../../../lib/stuff/Stuff";
-import type { FieldMeta } from "../../../lib/mixin";
+import { Idea } from "../../lib/stuff/Idea";
+import { SingletonMixin } from "../../lib/stuff/Singleton";
+import { RegistrarMixin, type Registrar } from "../../lib/document/Registrar";
+import { DocumentApi } from "../../api/document";
+import { CommandApi } from "../../api/command";
+import { DefaultCalendar } from "../../lib/time/DefaultCalendar";
+import { Quantity } from "../../lib/quantity";
+import type { Mml } from "../../api/mml";
+import type { Stuff } from "../../lib/stuff/Stuff";
+import type { FieldMeta } from "../../lib/mixin";
 
 /** A ring kept for a seat whose holder was away: who rang (as named), and when (game seconds). */
 export interface OfficeRing {

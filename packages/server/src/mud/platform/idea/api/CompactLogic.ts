@@ -32,7 +32,7 @@ import type {
   OfficeRefusal,
 } from "../../../lib/governance/Office";
 import type OfficeRegistry from "../registry/OfficeRegistry";
-import OfficeBook from "../registry/OfficeBook";
+import OfficeBook from "../OfficeBook";
 import { AccessApi } from "../../../api/access";
 import { CommandApi } from "../../../api/command";
 import { EventApi } from "../../../api/event";

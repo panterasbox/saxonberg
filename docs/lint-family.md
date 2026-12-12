@@ -478,7 +478,9 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   findings; the residue was rows in the wrong folder, moved, and two over-claims in the gate itself, fixed by
   rule: a folder is a family folder only when at least half its rows are that family, and only the nearest
   family sends a row anywhere). Arm S: a settings basename repeats within no pack (the record key). The
-  subject-folder count is a ratchet. ⭐ **One reader**: every gate that reads template rows iterates
+  subject-folder count is a ratchet. ⚠ An ADDRESS folder — a pack root and the namespaces above it, a branch, a
+  zone's own folder — is named by the path convention, not an author, and is counted apart (alpha-places: it
+  was counted as a subject, so every new locality was a ratchet rise; 841 → 292 with no folder moved). ⭐ **One reader**: every gate that reads template rows iterates
   `effectiveRows()` (`scripts/pack-roots.ts`, #213), and `lint:template-scans` holds every script to it; pack
   tests reach it as `@saxonberg/server/pack-roots`. The tests that still select rows by raw class are a
   ceiling (`TEST_CLASS_WALKERS_CEILING`), each with its reason.
