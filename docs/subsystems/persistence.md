@@ -1789,6 +1789,19 @@ draft (`storeField`) took any mixin and field and replaced the whole map; the fi
 
 ## Pitfalls
 
+### An index the schema stopped declaring stays on a long-lived database
+> **ap** · reach `local:persistence` · guard `judgment` · caught `deploy` · live
+> **Rule:** When a build removes an index from a schema doc (or from a derived loop), say so in its MR's deploy note; boot never drops an index it does not declare.
+
+**Don't** assume deleting an index's declaration deletes the index: `createIndexes()` only creates and replaces
+what is declared, and every worktree's database is dropped before its drives, so no test can see a stale one. Only
+the live database keeps it — and a stale **unique** index fails inserts the current code expects to succeed.
+**Do** name the removed index in the MR's deploy note (or reset the live database at deploy, pre-alpha). *Evidence:*
+2026-12-11, the data-capacity deploy: the `{ kind, data.recipeId }` partial-unique from the derived loop the
+documents path identity build deleted (2026-11) was still on `saxonberg_demo`; every recipe-shipping pack failed to
+install (`E11000 … recipeId: null`) and the world never came up. A boot step that drops undeclared indexes is
+#281.
+
 ### Read, modify and save one row from concurrent player acts with no lock
 > **ap** · reach `local:persistence` · guard `judgment` · caught `review` · live
 > **Rule:** When two player acts can read and rewrite the same Document row, serialize them (one in-process lock per row or per institution) or write atomically; never a bare read → await → save.

@@ -459,6 +459,70 @@ market began at Jonathan's Coffee-House, 1698): **the board of open raises**, **
 (the Central Bank's public read, § 8d), **closed raises**. A live system, so it passes § 3's windows test
 ([capital-allocation-slate](../society/capital-allocation-slate.md) § 5b).
 
+## 8k. ⭐⭐ The alpha's Saxonberg (2026-12-11) **[DECIDED — the owner]**
+
+The owner: *"we're going to build saxonberg but this one is sort of permanent sorta temporary. all the institutions are
+permanent content, but the theme and all the prose and all that is meant to be revised by a sitting compact on the floor
+once there is one. saxonberg is the expression of the compact in physical space so it should say what it looks like. In
+the meantime, it's basically Washington DC no reason to be coy about that. Make it look like DC just don't say it
+outright."* Saxonberg is **in the alpha** — the Saxonberg Post lives there — as real rooms and a stop on the TPA.
+
+1. **The institutions are permanent; the look is the Compact's to revise.** § 1a's *the frame is ours, the furniture is
+   theirs*, made concrete: every institution and its room stays, and the theme, prose and decoration are the sitting
+   Compact's to rewrite from the floor. Until then: Washington, unnamed — the axis, the Mall, the domes and columns, the
+   marble, the Square.
+2. **What stands, by the build rule (§ 8d, a building opens when its system ships), updated for what has shipped since
+   11-29:**
+
+   | building | at the alpha |
+   |---|---|
+   | the TPA station, the Square, the café, the Help desk, Residence Row, the Post's newsroom | open |
+   | the watch-house (Court Street) | open — moderation shipped (!755) |
+   | **the Courthouse** | **open** — the court shipped (!774) |
+   | **the Archive** | **open** — the archive shipped (!799) |
+   | Chamber Row, the Sergeant at Arms's office | rise with the floor build (in flight) |
+   | the Central Bank | open; still owes a public read of the money supply |
+   | the guild hall (B Street, § 8f) | open — moderator hiring is on the go-live list |
+   | the prison (off-axis) · Embassy Row | empty lots |
+
+3. **The PM's Residence opens as the office, and its quarters stay vacant until an elected PM** — the owner, acting PM:
+   *"that's supposedly for me but I dont want to move in while Im still acting PM."* The building is a window from day
+   one — the seat, the roster of offices on the wall, where the PM receives people — and nobody lives in it until the
+   polity puts somebody there. (§ 4b's ex officio quarters, held back for an acting holder.)
+4. **Saxonberg's terminal is permanent** — the seat of government's own stop, opening onto the Square (§ 8). Unlike
+   Market Street's, which is a stand-in until the university district's TPA exists
+   ([eternal-city-slate](./eternal-city-slate.md)).
+5. **B Street stays small** now that Market Street, in Terminus, is the market district: the guild hall and the studio
+   (item 6), and its other storefronts leasable lots.
+6. ⭐⭐ **The show's studio is in Saxonberg — because the show is the PM's** *(the owner, 2026-12-11)*. The owner first
+   called the show *"more like contracted 3rd party that also happens to be the acting PM"*, then settled it by the front
+   page: *"The front page has my stream on it because I'm the acting PM. if I weren't, it'd be someone else. that's why I
+   get to be on the homepage which means the stream is me acting within my authority as the PM and the minute it's not
+   that anymore it can't be on the front page. so Pantera's Box Studios goes in saxonberg somewhere, as does the
+   moderators guild."*
+   - **The homepage's show slot belongs to the office**, not the person: it carries the PM's stream, and the day the
+     owner no longer holds the seat, the slot carries whoever does — or nothing. (front-page-slate's show tile, keyed to
+     the office.)
+   - **The studio is on B Street**, beside the guild hall: Pantera's Box Studios stays the owner's company and premises,
+     producing the PM's broadcast — near the seat, not inside the Residence. (Reversible: a room.)
+   - **The rules for the PM's stream** (the pen test — a segment is the office acting only when it uses the PM's pen;
+     talking never is):
+     - **No adjudication on stream.** The Floor segment shows the docket and the verdicts and never makes them. ⚠ The
+       go-live slate's placeholder of the owner as the court's sole judge and clerk (go-live-slate § 6) ends the moment
+       cases involve other people — separation of powers.
+     - **The office's surfaces carry the PM's stream because it is the PM's** — and only while it is. They promote no
+       other personal content of the office-holder's.
+     - **Money is disclosed.** A seated PM earning from a show about running the government is a conflict-of-interest
+       question the Compact will want a say on — at least a disclosure of what the PM earns, and from where. Not decided
+       now.
+     - Everything else — the Big Idea, Under the Hood, the Fork, Live Design, casting the owner's own vote — is the person
+       (designer, citizen, legislator), unchanged by being seated. *This Week* is a report of executive work: a briefing,
+       which is accountability, not a conflict.
+7. **The Post gets broadcast studios of its own, eventually** — *"I would want the post to have its own broadcast
+   studios eventually for whatever it wanted to livestream as content. it's the fourth estate though, they have a
+   different mandate than I do."* The fourth estate's studios are civic and belong in Saxonberg; the owner's show is not
+   the Post's: the Post is the fourth estate, the PM's stream is the executive's voice.
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.
