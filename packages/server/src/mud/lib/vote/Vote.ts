@@ -18,7 +18,7 @@
  * | `counting` | how a ballot weighs — `standing` (its holder's standing, ramped by how long it has been held: floor D10); absent = one each (`heads`) |
  * | `electorate` | who may cast — `compact` (an account's Compact character only: floor D14); absent = any account |
  * | `method` | `ranked` (each ballot ranks the answers; counted in rounds at the close: floor D30); absent = one answer each (`plurality`) |
- * | `weighs` | the stock a ranked vote weighs its ballots in, measured at the close |
+ * | `weighs` | whose roll a standing-counted vote counts and how a member weighs ({@link RollRef}) — read at the close of a ranked vote |
  * | `closesAtS` | the game second it ends on its own (closed on the first read at or after it); absent = ended by an act |
  * | `rounds` | a closed ranked vote's rounds — each one's totals, never a name or a ballot's weight (G5) |
  * | `wipedWithAccounts` | `true` on a vote that dies with the accounts at the nightly reset (floor D32); absent on every poll and jury, which the reset keeps |
@@ -70,6 +70,31 @@ export type VoteElectorate = 'account' | 'compact';
 
 /** One answer per ballot, or a ranking of the answers counted in rounds (floor D30). */
 export type VoteMethod = 'plurality' | 'ranked';
+
+/**
+ * ⭐⭐ **Whose roll a vote counts, and how a member weighs** (bodies plan
+ * B5, D125) — self-contained, so the vote row alone says whose ballots
+ * weigh what at its close:
+ *
+ * - `{ kind: 'stock', stock }` — every account whose Compact character has
+ *   standing in the stock (a house of the Compact's legislature);
+ * - `{ kind: 'position', organization, position }` — the holders of an
+ *   organization's seat, on the durable record (`EmploymentApi.rollOf`);
+ * - `{ kind: 'group', group }` — the members of a stored group (a
+ *   `managed:` reference).
+ *
+ * `weighs` is `standing` (a stock roll's default: each member's scalar) or
+ * `heads` (one each). The roll is read by `VoteLogic.rollOf`, and nowhere
+ * else. ⚠ Two characters of one account are one roll row — a vote keeps
+ * one ballot per account.
+ */
+export interface RollRef {
+  source:
+    | { kind: 'stock'; stock: Stock }
+    | { kind: 'position'; organization: string; position: string }
+    | { kind: 'group'; group: string };
+  weighs: 'standing' | 'heads';
+}
 
 /**
  * ⭐ One round of a ranked count (G5): the weight standing behind each
@@ -126,7 +151,7 @@ export default class Vote extends Document {
   counting: VoteCounting | null = null;
   electorate: VoteElectorate | null = null;
   method: VoteMethod | null = null;
-  weighs: Stock | null = null;
+  weighs: RollRef | null = null;
   closesAtS: number | null = null;
   rounds: RankedRound[] | null = null;
   wipedWithAccounts: true | null = null;

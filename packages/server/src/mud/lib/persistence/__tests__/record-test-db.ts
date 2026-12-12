@@ -50,7 +50,8 @@ function matchOperators(have: unknown, want: Record<string, unknown>): boolean {
         if (have === v) return false;
         break;
       case '$in':
-        if (!Array.isArray(v) || !v.includes(have)) return false;
+        // Mongo's rule: an array field matches when any of its elements is listed.
+        if (!Array.isArray(v) || !(Array.isArray(have) ? have.some((h) => v.includes(h)) : v.includes(have))) return false;
         break;
       case '$exists':
         if ((have !== undefined) !== Boolean(v)) return false;

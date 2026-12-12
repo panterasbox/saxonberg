@@ -162,14 +162,12 @@ export interface RollMember {
 }
 
 /**
- * Who may read a whole stock's roll: the vote's count and the floor's —
- * it holds every account's standing, read as the world (privacy-holes
- * D4), so it is no one else's.
+ * Who may read a whole stock's roll: the vote substrate alone (bodies
+ * plan W10 — `VoteApi.rollOf` is every roll's one door, the floor's
+ * included). It holds every account's standing, read as the world
+ * (privacy-holes D4), so it is no one else's.
  */
-const RollReaders = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'),
-  SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
-);
+const RollReaders = SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic');
 
 /**
  * ⭐ Who may grant (floor D29): an arriving body, for its OWN account only —
@@ -441,7 +439,8 @@ export class StandingApi {
    * domain (floor C6) — so a caller that counts more than once in one turn
    * memoizes it.
    *
-   * Gated to the counts that weigh a house (`VoteLogic`, `FloorLogic`).
+   * Gated to the vote substrate (`VoteLogic`), whose `rollOf` is the one
+   * door every roll — a stock's, a seat's, a group's — is read through.
    */
   @CallSecurity(RollReaders)
   public static async rollOf(stock: Stock): Promise<RollMember[]> {

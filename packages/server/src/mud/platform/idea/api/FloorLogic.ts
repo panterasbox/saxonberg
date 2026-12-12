@@ -12,6 +12,7 @@ import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
 import { VoteApi, type HouseRuleShares, type VotePosition } from '../../../api/vote';
 import { StandingApi, type RollMember } from '../../../api/standing';
+import type { RollRef } from '../../../lib/vote/Vote';
 import { SubjectApi } from '../../../api/subject';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -177,7 +178,7 @@ export class FloorLogic extends ApiLogic {
    * walk, shared by every count in it and in the reads that follow while the
    * floor is settled (a roll is a scan of every account, D13).
    */
-  private rolls = new Map<Stock, readonly RollMember[]>();
+  private rolls = new Map<string, readonly RollMember[]>();
 
   /** D102: each open vote's positions as read since the last walk or write — a write forgets them. */
   private positions = new Map<number, Promise<VotePosition[]>>();
@@ -379,7 +380,7 @@ export class FloorLogic extends ApiLogic {
   /** See {@link FloorApi.capitalHouseFigures}: the roll's sum and size. */
   @CallSecurity(FloorApiCallers)
   public async capitalHouseFigures(): Promise<{ total: number; members: number }> {
-    const roll = await StandingApi.rollOf('capital');
+    const roll = await VoteApi.rollOf({ source: { kind: 'stock', stock: 'capital' }, weighs: 'standing' });
     return { total: Math.round(roll.reduce((sum, m) => sum + m.scalar, 0)), members: roll.length };
   }
 
@@ -974,7 +975,7 @@ export class FloorLogic extends ApiLogic {
       secrecy: 'secret-changeable',
       method: 'ranked',
       counting: 'standing',
-      weighs: house.roll.stock,
+      weighs: this.rollRef(house),
       electorate: 'compact',
       closesAtS,
       wipedWithAccounts: true,
@@ -1308,19 +1309,24 @@ export class FloorLogic extends ApiLogic {
 
   /** D102: every house's roll, read afresh for a walk — all at once. */
   private async readRolls(body: Body): Promise<void> {
-    const read = await Promise.all(body.getHouses().map(async (h) => [h.roll.stock, await StandingApi.rollOf(h.roll.stock)] as const));
+    const read = await Promise.all(body.getHouses().map(async (h) => [h.key, await VoteApi.rollOf(this.rollRef(h))] as const));
     this.rolls = new Map(read);
     this.positions.clear();
     this.names.clear();
   }
 
   /** A house's roll as this walk read it (D102); read now only if no walk has. */
-  private async rollFor(stock: Stock): Promise<readonly RollMember[]> {
-    const kept = this.rolls.get(stock);
+  private async rollFor(house: House): Promise<readonly RollMember[]> {
+    const kept = this.rolls.get(house.key);
     if (kept !== undefined) return kept;
-    const roll = await StandingApi.rollOf(stock);
-    this.rolls.set(stock, roll);
+    const roll = await VoteApi.rollOf(this.rollRef(house));
+    this.rolls.set(house.key, roll);
     return roll;
+  }
+
+  /** ⭐ A house's roll as the vote substrate reads it (D125): whose, and how a member weighs. */
+  private rollRef(house: House): RollRef {
+    return { source: { kind: 'stock', stock: house.roll.stock }, weighs: house.weighs };
   }
 
   /**
@@ -1329,7 +1335,7 @@ export class FloorLogic extends ApiLogic {
    * count `VoteApi.houseCount` makes, with nothing read twice.
    */
   private async countOf(vote: number, house: House, rule: HouseRuleShares): Promise<HouseCount> {
-    const [positions, roll] = await Promise.all([this.positionsFor(vote), this.rollFor(house.roll.stock)]);
+    const [positions, roll] = await Promise.all([this.positionsFor(vote), this.rollFor(house)]);
     return new HouseCount(positions, roll, { ...rule, atS: this.nowS() });
   }
 
@@ -1700,7 +1706,7 @@ export class FloorLogic extends ApiLogic {
         since: seated !== undefined && seated.subject.endsWith(`/${holder.holderPlayerId}`) ? this.dateWords(seated.atS, false) : null,
       };
     }
-    const roll = await this.rollFor(house.roll.stock);
+    const roll = await this.rollFor(house);
     const total = roll.reduce((sum, m) => sum + m.scalar, 0);
     const roomPath = body.roomPath(house.key);
     const room = (await SubjectApi.subjectAt(roomPath)) !== null ? { path: roomPath, readers: await SubjectApi.readersWord(roomPath) } : null;

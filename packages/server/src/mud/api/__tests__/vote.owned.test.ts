@@ -40,6 +40,8 @@ import { BankingApi } from '../banking';
 import { AccessApi } from '../access';
 import { PersistApi } from '../persist';
 import { VoteApi, type OwnedVoteSpec } from '../vote';
+import { EmploymentApi } from '../employment';
+import type { RollRef } from '../../lib/vote/Vote';
 import { Refusal } from '../../lib/errors';
 import { Quantity } from '../../lib/quantity';
 import { Document } from '../../lib/persistence/Document';
@@ -103,6 +105,9 @@ function asFloor<T>(actor: Stuff | null, fn: () => Promise<T>): Promise<T> {
 const stage = (who: string, stock: 'consumer' | 'capital' | 'labor', scalar: number | null): void =>
   StandingApi.stageStandingForTest(`${AVATAR}${who}-1`, stock, scalar);
 
+/** A house's roll by its stock's standing (bodies W10's `RollRef`). */
+const stockRoll = (stock: 'consumer' | 'capital' | 'labor'): RollRef => ({ source: { kind: 'stock', stock }, weighs: 'standing' });
+
 const BILL: OwnedVoteSpec = {
   question: 'Bill 12, version 1',
   answers: ['support', 'oppose'],
@@ -121,7 +126,7 @@ const election = (closesAtS: number): OwnedVoteSpec => ({
   counting: 'standing',
   electorate: 'compact',
   method: 'ranked',
-  weighs: 'capital',
+  weighs: stockRoll('capital'),
   closesAtS,
   wipedWithAccounts: true,
 });
@@ -181,13 +186,13 @@ describe("a bill version's vote — public, standing-counted, Compact-only (D6, 
     stage('cal', 'capital', 600);
     const n = await asFloor(null, () => VoteApi.askOwned(BILL));
     await asFloor(dee, () => VoteApi.cast(n, 1));
-    const now = await asFloor(null, () => VoteApi.houseCount(n, 'capital', RULE));
+    const now = await asFloor(null, () => VoteApi.houseCount(n, stockRoll('capital'), RULE));
     expect(now).toMatchObject({ total: 1200, present: 600, support: 0 });
-    const later = await asFloor(null, () => VoteApi.houseCount(n, 'capital', RULE, nowS + WEEK / 2));
+    const later = await asFloor(null, () => VoteApi.houseCount(n, stockRoll('capital'), RULE, nowS + WEEK / 2));
     expect(later.support).toBeCloseTo(300);
     expect(now.nextCrossingS()).toBe(nowS + Math.ceil((2 / 3) * WEEK));
     // The consumer house: nobody has standing there — an empty house.
-    expect(await asFloor(null, () => VoteApi.houseCount(n, 'consumer', RULE))).toMatchObject({ total: 0, present: 0 });
+    expect(await asFloor(null, () => VoteApi.houseCount(n, stockRoll('consumer'), RULE))).toMatchObject({ total: 0, present: 0 });
   });
 
   it('positionsOf names whose position it is and since when — a public vote only', async () => {
@@ -229,7 +234,7 @@ describe("a bill version's vote — public, standing-counted, Compact-only (D6, 
     expect(ballots()[0]).not.toHaveProperty('answer');
     expect(ballots()[0]).not.toHaveProperty('sinceS');
     expect(await asFloor(null, () => VoteApi.positionsOf(n))).toEqual([]);
-    expect((await asFloor(null, () => VoteApi.houseCount(n, 'capital', RULE))).present).toBe(0);
+    expect((await asFloor(null, () => VoteApi.houseCount(n, stockRoll('capital'), RULE))).present).toBe(0);
     expect(await asCompact(() => VoteApi.holdsOpenPosition('account:dee'))).toBe(false);
     expect(await asFloor(null, () => VoteApi.everCast([n], 'account:dee'))).toBe(true);
     expect(await asFloor(null, () => VoteApi.everCast([other], 'account:dee'))).toBe(false);
@@ -429,7 +434,7 @@ describe('the roll (D13)', () => {
     });
     const n = await asFloor(null, () => VoteApi.askOwned(BILL));
     await asFloor(cal, () => VoteApi.cast(n, 1));
-    const count = await asFloor(cal, () => VoteApi.houseCount(n, 'labor', RULE));
+    const count = await asFloor(cal, () => VoteApi.houseCount(n, stockRoll('labor'), RULE));
     expect(count.total).toBe(3);
     expect(systems.length).toBe(3);
     expect(new Set(systems)).toEqual(new Set(['roll']));
@@ -437,6 +442,56 @@ describe('the roll (D13)', () => {
 
   it('is refused to anyone but the counts', async () => {
     await expect((async () => ExecutionContextApi.runRoot(dee, 'test', () => StandingApi.rollOf('capital'), { acting: { actor: dee } }))()).rejects.toThrow(/denied/);
+  });
+});
+
+describe('⭐ every roll through one door — VoteApi.rollOf (bodies W10, D124, D125)', () => {
+  const seat: RollRef = { source: { kind: 'position', organization: '/world/testbed/idea/assembly', position: 'member' }, weighs: 'heads' };
+
+  it("a heads house counts one each: support 3 of 9 present, a quorum by heads", async () => {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+    for (const id of ids) account(id, '1');
+    vi.spyOn(EmploymentApi, 'rollOf').mockResolvedValue(ids.map((id) => `${AVATAR}${id}-1`));
+    const n = await asFloor(null, () => VoteApi.askOwned({ ...BILL, electorate: 'account' }));
+    for (const id of ['a', 'b', 'c']) await asFloor(body(id), () => VoteApi.cast(n, 1));
+    const count = await asFloor(null, () => VoteApi.houseCount(n, seat, { ...RULE, buildPeriodS: 0 }));
+    expect(count).toMatchObject({ total: 9, present: 3, support: 3 });
+    expect(Math.round(1 / 3 * count.total)).toBe(3);
+  });
+
+  it('an off-roll ballot weighs nothing', async () => {
+    account('x', '1');
+    vi.spyOn(EmploymentApi, 'rollOf').mockResolvedValue([`${AVATAR}dee-1`]);
+    const n = await asFloor(null, () => VoteApi.askOwned({ ...BILL, electorate: 'account' }));
+    await asFloor(body('x'), () => VoteApi.cast(n, 1));
+    expect(await asFloor(null, () => VoteApi.houseCount(n, seat, { ...RULE, buildPeriodS: 0 }))).toMatchObject({ total: 1, present: 0, support: 0 });
+  });
+
+  it('⭐ a member signed out is on the roll — the record, not the live bodies; two characters of one account are one row; a gone account is off', async () => {
+    StuffApi.clearAll();
+    vi.spyOn(EmploymentApi, 'rollOf').mockResolvedValue([`${AVATAR}dee-2`, `${AVATAR}dee-1`, `${AVATAR}cal-1`, `${AVATAR}gone-1`]);
+    const roll = await asFloor(null, () => VoteApi.rollOf(seat));
+    expect(roll).toEqual([
+      { accountKey: 'account:cal', subject: `${AVATAR}cal-1`, scalar: 1 },
+      { accountKey: 'account:dee', subject: `${AVATAR}dee-1`, scalar: 1 },
+    ]);
+  });
+
+  it('a stock roll by heads gives each member with standing one', async () => {
+    stage('dee', 'capital', 600);
+    stage('cal', 'capital', 2);
+    const roll = await asFloor(null, () => VoteApi.rollOf({ source: { kind: 'stock', stock: 'capital' }, weighs: 'heads' }));
+    expect(roll.map((m) => m.scalar)).toEqual([1, 1]);
+  });
+
+  it('a group roll reads a stored group only; a holder roll that claims standing is a defect', async () => {
+    await expect(asFloor(null, () => VoteApi.rollOf({ source: { kind: 'group', group: 'party:7' }, weighs: 'heads' }))).rejects.toThrow(/not a stored group/);
+    await expect(asFloor(null, () => VoteApi.rollOf({ ...seat, weighs: 'standing' }))).rejects.toThrow(/by heads/);
+  });
+
+  it('is the floor\'s alone; a seat\'s durable roll is the vote substrate\'s alone', async () => {
+    await expect((async () => ExecutionContextApi.runRoot(dee, 'test', () => VoteApi.rollOf(seat), { acting: { actor: dee } }))()).rejects.toThrow(/denied/);
+    await expect((async () => asFloor(null, () => EmploymentApi.rollOf('/world/testbed/idea/assembly', 'member')))()).rejects.toThrow(/denied/);
   });
 });
 

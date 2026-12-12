@@ -47,9 +47,9 @@ import { SecurityApi } from './security';
 import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Refusal } from '../lib/errors';
-import type { RankedRound, VoteCounting, VoteElectorate, VoteMethod, VoteSecrecy } from '../lib/vote/Vote';
+import type { RankedRound, RollRef, VoteCounting, VoteElectorate, VoteMethod, VoteSecrecy } from '../lib/vote/Vote';
 import type { HouseCount } from '../lib/vote/HouseCount';
-import type { Stock } from '../lib/standing/InfluenceStanding';
+import type { RollMember } from './standing';
 import { VoteLogic } from '../platform/idea/api/VoteLogic';
 import type { StreamPoll } from '@saxonberg/types';
 
@@ -109,8 +109,8 @@ export interface OwnedVoteSpec {
   electorate?: VoteElectorate;
   /** `ranked`: each ballot ranks the answers; counted in rounds at the close (D30). */
   method?: VoteMethod;
-  /** The stock a ranked vote weighs its ballots in, at the close. */
-  weighs?: Stock;
+  /** Whose roll the vote counts and how a member weighs (bodies D125) — a ranked vote's, read at the close. */
+  weighs?: RollRef;
   /** The game second it ends on its own. */
   closesAtS?: number;
   /** It dies with the accounts at the nightly reset (D32). */
@@ -276,10 +276,21 @@ export class VoteApi {
     return logic().closeOwned(n);
   }
 
-  /** One house's count of a standing-counted vote, in `stock`, by `rule`, at game second `atS` (now by default). */
+  /** One house's count of a standing-counted vote, against `roll`, by `rule`, at game second `atS` (now by default). */
   @CallSecurity(FromFloor)
-  public static houseCount(n: number, stock: Stock, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
-    return logic().houseCount(n, stock, rule, atS);
+  public static houseCount(n: number, roll: RollRef, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
+    return logic().houseCount(n, roll, rule, atS);
+  }
+
+  /**
+   * ⭐ A roll as a count reads it (bodies plan B6): every member — an
+   * account, the character whose ballot counts, its weight — of a stock's
+   * standing, a seat's holders or a stored group's members, weighed by
+   * standing or one each. The one door for every roll kind.
+   */
+  @CallSecurity(FromFloor)
+  public static rollOf(roll: RollRef): Promise<RollMember[]> {
+    return logic().rollOf(roll);
   }
 
   /** Who holds which answer on a **public** vote. */

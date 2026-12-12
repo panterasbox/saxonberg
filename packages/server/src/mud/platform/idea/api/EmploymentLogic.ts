@@ -3680,25 +3680,56 @@ export class EmploymentLogic extends ApiLogic {
   }
 
   /**
-   * ⭐⭐ **A guild's members — the one durable read** (D7): the appointed
-   * rows at its membership seat that have not ended (an absent member is
-   * still one — `holdersOf` reads live bodies only), unioned with live
-   * holders who have no row (members from before the record). Each with
-   * since when and every choose-any-of answer they gave (G10). The same
-   * read, counted, is the front page's *members* (W6).
+   * ⭐⭐ See {@link EmploymentApi.rollOf} (bodies plan B7, D127): who holds
+   * the seat on the durable record, as identity paths — exactly the people
+   * {@link membersOf} lists, so the front page's count, `house roster` and
+   * a body's roll agree. An organization that does not stand, or a seat it
+   * does not have, holds nobody.
    */
-  private async membersOf(organization: OrganizationStuff, seat: Position): Promise<RosterMember[]> {
+  @CallSecurity(EmploymentApiCallers)
+  public async rollOf(organizationPath: string, positionKey: string): Promise<string[]> {
+    const organization = await organizationAt(organizationPath);
+    if (organization === null || !MixinApi.isOrganization(organization)) return [];
+    if (organization.getPosition(positionKey) === undefined) return [];
+    const held = await this.seatHolders(organization as unknown as OrganizationStuff, positionKey);
+    return [...held.rows.map((r) => r.applicant), ...held.live];
+  }
+
+  /**
+   * ⭐⭐ **A seat's holders — the one durable read** (D7): the appointed
+   * rows at the seat that have not ended (an absent holder is still one —
+   * `holdersOf` reads live bodies only), one per person, earliest first,
+   * and the live holders who have no row (holders from before the record),
+   * by identity path.
+   */
+  private async seatHolders(organization: OrganizationStuff, positionKey: string): Promise<{ rows: Hire[]; live: string[] }> {
     const path = organization.getOrganizationPath();
-    const rows = await Hire.find<Hire>(
-      { organization: path, position: seat.key, state: 'appointed', endedAt: null },
+    const found = await Hire.find<Hire>(
+      { organization: path, position: positionKey, state: 'appointed', endedAt: null },
       { sort: { decidedAt: 1 } },
     );
-    const now = WorldClockApi.getNow().rawValue();
     const seen = new Set<string>();
-    const out: RosterMember[] = [];
-    for (const row of rows) {
+    const rows: Hire[] = [];
+    for (const row of found) {
       if (seen.has(row.applicant)) continue;
       seen.add(row.applicant);
+      rows.push(row);
+    }
+    const live = organization.holdersOf(positionKey).filter((key) => !seen.has(key));
+    return { rows, live: [...new Set(live)] };
+  }
+
+  /**
+   * ⭐⭐ **A guild's members** (D7) — the seat's durable holders
+   * ({@link seatHolders}), each with since when and every choose-any-of
+   * answer they gave (G10). The same read, counted, is the front page's
+   * *members* (W6).
+   */
+  private async membersOf(organization: OrganizationStuff, seat: Position): Promise<RosterMember[]> {
+    const held = await this.seatHolders(organization, seat.key);
+    const now = WorldClockApi.getNow().rawValue();
+    const out: RosterMember[] = [];
+    for (const row of held.rows) {
       const wants: string[] = [];
       for (const a of [...row.answers, ...row.supplement]) {
         if (a.kind !== 'any-of') continue;
@@ -3710,9 +3741,7 @@ export class EmploymentLogic extends ApiLogic {
         wants: wants.length > 0 ? wants.join(', ') : null,
       });
     }
-    for (const key of organization.holdersOf(seat.key)) {
-      if (seen.has(key)) continue;
-      seen.add(key);
+    for (const key of held.live) {
       const live = holderBody(key);
       out.push({ name: live ? personName(live) : 'someone', since: null, wants: null });
     }

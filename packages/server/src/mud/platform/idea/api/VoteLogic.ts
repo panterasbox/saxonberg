@@ -19,11 +19,13 @@ import { StandingApi, type RollMember } from '../../../api/standing';
 import { WorldClockApi } from '../../../api/worldclock';
 import type { StreamPoll } from '@saxonberg/types';
 import { Collections } from '../../../lib/persistence/Collections';
-import Vote, { VOTE_MAX_ANSWERS, VOTE_MIN_ANSWERS, type VoteSecrecy } from '../../../lib/vote/Vote';
+import Vote, { VOTE_MAX_ANSWERS, VOTE_MIN_ANSWERS, type RollRef, type VoteSecrecy } from '../../../lib/vote/Vote';
 import Ballot from '../../../lib/vote/Ballot';
 import { HouseCount } from '../../../lib/vote/HouseCount';
 import { RankedCount } from '../../../lib/vote/RankedCount';
-import type { Stock } from '../../../lib/standing/InfluenceStanding';
+import { EmploymentApi } from '../../../api/employment';
+import { User } from '../../../lib/identity/User';
+import { Group } from '../../../lib/social/Group';
 import type {
   HouseRuleShares,
   OwnedVoteSpec,
@@ -321,7 +323,7 @@ export class VoteLogic extends ApiLogic {
     }
     if (ranked) {
       if (spec.counting !== 'standing' || spec.weighs === undefined) {
-        throw new Error('VoteApi.askOwned: a ranked vote is standing-counted and names the stock it weighs');
+        throw new Error('VoteApi.askOwned: a ranked vote is standing-counted and names the roll it weighs');
       }
       if (spec.secrecy !== 'secret-changeable') throw new Error('VoteApi.askOwned: a ranked vote is secret and changeable (G5)');
       if (spec.closesAtS === undefined) throw new Error('VoteApi.askOwned: a ranked vote ends at its own time (closesAtS)');
@@ -434,19 +436,75 @@ export class VoteLogic extends ApiLogic {
 
   /**
    * See {@link VoteApi.houseCount}: one house's count of a standing-counted
-   * public vote at `atS` (now, by default) — its positions, the roll of
-   * `stock`, and the rule's numbers (floor D10).
+   * public vote at `atS` (now, by default) — its positions, the house's
+   * roll ({@link rollOf}), and the rule's numbers (floor D10).
    */
   @CallSecurity(VoteApiCallers)
-  public async houseCount(n: number, stock: Stock, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
+  public async houseCount(n: number, roll: RollRef, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
     this.requireRecord('houseCount');
     const vote = await this.ownedVote(n, 'houseCount');
     if (vote.getCounting() !== 'standing' || vote.getSecrecy() !== 'public') {
       throw new Error(`VoteApi.houseCount: vote ${n} is not a standing-counted public vote`);
     }
     const positions = await this.heldPositions(vote.n);
-    const roll: RollMember[] = await StandingApi.rollOf(stock);
-    return new HouseCount(positions, roll, { ...rule, atS: atS ?? this.nowS() });
+    return new HouseCount(positions, await this.readRoll(roll), { ...rule, atS: atS ?? this.nowS() });
+  }
+
+  /**
+   * ⭐⭐ See {@link VoteApi.rollOf} (bodies plan B6, D124, D125) — the one
+   * door every roll kind is read through:
+   *
+   * - a **stock**'s roll is the standing's (`StandingApi.rollOf`, which
+   *   this alone reads);
+   * - a **seat**'s holders on the durable record (`EmploymentApi.rollOf`);
+   * - a stored **group**'s members (a `managed:` reference; any other
+   *   provider's group keeps no durable membership, so it is a defect).
+   *
+   * A holder roll is people, and a vote keeps one ballot per account: each
+   * member's account is found by their character (`User` by `playerIds`,
+   * one query), a member whose account is gone is not on the roll, and two
+   * characters of one account are one row — the first by path. `heads`
+   * gives every member one; `standing` (a stock's) their scalar.
+   */
+  @CallSecurity(VoteApiCallers)
+  public async rollOf(roll: RollRef): Promise<RollMember[]> {
+    return this.readRoll(roll);
+  }
+
+  /** The roll itself ({@link rollOf}) — read by the counts inside this logic too. */
+  private async readRoll(roll: RollRef): Promise<RollMember[]> {
+    const source = roll.source;
+    if (source.kind === 'stock') {
+      const members = await StandingApi.rollOf(source.stock);
+      return roll.weighs === 'heads' ? members.map((m) => ({ ...m, scalar: 1 })) : members;
+    }
+    if (roll.weighs !== 'heads') throw new Error(`VoteApi.rollOf: a ${source.kind} roll weighs by heads (only a stock has standing)`);
+    const paths = source.kind === 'position' ? await EmploymentApi.rollOf(source.organization, source.position) : await this.groupMembers(source.group);
+    const playerIdOf = (path: string): string => path.split('/').filter(Boolean).pop() ?? '';
+    const ids = [...new Set(paths.map(playerIdOf).filter((id) => id !== ''))];
+    const accountOf = new Map<string, string>();
+    for (const user of ids.length > 0 ? await User.find<User>({ playerIds: { $in: ids } }) : []) {
+      const id = String(user._id ?? '');
+      if (id === '') continue;
+      for (const pid of user.playerIds) accountOf.set(pid, `account:${id}`);
+    }
+    const seen = new Set<string>();
+    const out: RollMember[] = [];
+    for (const subject of [...new Set(paths)].sort()) {
+      const accountKey = accountOf.get(playerIdOf(subject));
+      if (accountKey === undefined || seen.has(accountKey)) continue;
+      seen.add(accountKey);
+      out.push({ accountKey, subject, scalar: 1 });
+    }
+    return out;
+  }
+
+  /** A stored group's members, by their keys (identity paths) — a `managed:` reference only (D126). */
+  private async groupMembers(ref: string): Promise<string[]> {
+    const id = /^managed:(.+)$/.exec(ref)?.[1];
+    if (id === undefined) throw new Error(`VoteApi.rollOf: '${ref}' is not a stored group — only a managed group keeps its members`);
+    const group = await Group.findById<Group>(id);
+    return group === null ? [] : [...group.memberIds];
   }
 
   /**
@@ -703,16 +761,16 @@ export class VoteLogic extends ApiLogic {
 
   /**
    * ⭐⭐ The weighted ranked count at the close (floor D30, G5): the roll of
-   * the stock the vote weighs, read now; each member's slip recomputed
+   * the roll the vote weighs ({@link rollOf}), read now; each member's slip recomputed
    * (`slipOf`) and paired IN MEMORY with that member's scalar as it stands
    * now; each open slip ballot's ranking given the weight of the slip it
    * carries (none: not on the roll, weighs nothing). Nothing pairing an
    * account, a weight or a ranking leaves this method — only the rounds.
    */
   private async rankedCountOf(vote: Vote): Promise<RankedCount> {
-    if (vote.weighs === null) throw new Error(`VoteLogic: ranked vote ${vote.n} weighs no stock`);
+    if (vote.weighs === null) throw new Error(`VoteLogic: ranked vote ${vote.n} weighs no roll`);
     const weightOfSlip = new Map<string, number>();
-    for (const m of await StandingApi.rollOf(vote.weighs)) {
+    for (const m of await this.readRoll(vote.weighs)) {
       weightOfSlip.set(this.slipOf(vote.n, m.accountKey), m.scalar);
     }
     const ballots = (await Ballot.find<Ballot>({ vote: vote.n }))
