@@ -13,8 +13,8 @@
 > pace · the dying windows, the killing stroke and the combat beat moved to encounter pace ·
 > metabolism to played real time · pets to absence pace · aging · attended work
 > **Size:** a build
-> ⭐ **2026-12-12: § 5a supersedes the two-clocks answer** — one clock for world and body, at **4.25×**, crises in
-> turns, a clock app that answers in real minutes.
+> ⭐ **2026-12-12: § 5a supersedes the two-clocks answer** — one clock for world and body, at **4.25×**, crises
+> on it too (honest windows; stabilize fast, treat slow), a clock app that answers in real minutes.
 
 ## 0. The ask **[DECIDED — the owner]**
 
@@ -155,9 +155,30 @@ different clocks, one for your body and one for the rest of the game … I hate 
    *"oh it's 4pm game time so I have to wait 20 minutes"*), so the phone's clock **answers in real minutes**: *"Sunrise
    in about 20 minutes. Market Street opens in 45."* The shipped calendar app on the phone is its home
    ([calendar.md](../../subsystems/calendar.md)).
-4. **Crises are counted in turns, not a clock** — § 4's *encounter* pace stands: a dying window is *time for about four
-   acts*, as combat counts beats. Turns are not a second clock; no scale fixes a bleed-out (a severed artery kills in
-   real minutes even at 1×).
+4. ⭐ **Crises run on the one clock too — honest windows, and stabilize fast, treat slow** *(revised the same day; the
+   owner: "you said it was turn based … after combat ends we're just on a realtime clock again, unless you're proposing
+   some sort of minigame that has its own clock. This isn't just about bleeding out, it's about any vitals-related
+   condition or treatment")*. Counting a crisis in turns would be a local clock — the thing this section retires. What
+   ships: combat beats on a fixed **game-time** cadence (`combat.tickSeconds`), and the dying windows are game seconds
+   ([mortality.md](../../subsystems/mortality.md) § The dying clock — bleed-out 120 s, ~28 real seconds at 4.25×). The
+   real mismatch is that **reading and typing take real seconds while the world takes game seconds**; no scale removes it,
+   so the design makes it fair:
+   - **Honest windows** — today's are shorter than physiology. Starting values for playtest (the owner: *"we'll have to
+     playtest all of this"*): **bleeding out, asphyxiation and cardiac arrest ~300 s** (a major arterial bleed kills in
+     minutes; brain damage from no air begins around four to six minutes) — **~70 real seconds** at 4.25×; **hypo- and
+     hyperthermia ~30 min** (~7 real minutes); **starvation, dehydration and poison ~60 min** (~14 real minutes).
+   - **Stabilize fast, treat slow** — real emergency medicine: every acute condition has **one quick act that stops it
+     getting worse** (pressure or a tourniquet stops a bleed; pulling someone from the water and rescue breathing stop
+     drowning; getting them out of the cold stops hypothermia), and **that act stops the dying clock**. Everything after —
+     stitching, setting a bone, a transfusion, an antidote — runs on the world clock at its own pace, minutes to hours of
+     game time, unhurried. Only one command must fit the window; the lesson is *the first minutes are for stopping it, not
+     fixing it*.
+   - **One command does the right thing** — `treat` ([harm.md](../../subsystems/harm.md)), pointed at someone bleeding, uses
+     what you carry (hands for pressure; a tourniquet if you have one): a rescue is one command, ~10 real seconds, inside a
+     ~70-second window. **The victim can do it themselves** while conscious.
+   - **Preparedness is the skill** — carrying a tourniquet, knowing the command, a `def` script: the prepared save lives.
+   - **Slow conditions were never the problem** — an infection, a fracture, poison over hours run on the world clock at a
+     pace anyone can answer. No minigame, no local clock.
 5. **Night is not skipped.** One honest clock means waiting for morning is a real choice; the drift means night is
    never a routine player's permanent lot, and night is content (lamps, the grid, stealth, the bar at its busiest).
 6. **The morning routine** already works (the owner wants it — *"it kinda gives you a morning routine … we're trying to
@@ -168,7 +189,7 @@ different clocks, one for your body and one for the rest of the game … I hate 
 **What the build owes** (supersedes § 6 items 3 and the 12× arithmetic elsewhere): the scale to 4.25× (`WorldClockApi.setScale`,
 the `DEFAULT_SCALE` constant — [time.md](../../subsystems/time.md)); **re-deriving `METABOLIC_DEFAULTS`** in the same
 change (time.md: *retuning the scale requires it*); the census of timed constants (§ 6 item 1) re-read against 4.25×
-— attended work (§ 7 item 3), dying windows in turns, travel (§ 7 item 5); the clock app's real-minute answers; the
+— attended work (§ 7 item 3), the dying windows and the stabilizing acts (item 4), travel (§ 7 item 5); the clock app's real-minute answers; the
 12× figures in other slates (live-instance-testing, ranching, horology, …) re-derived where they matter.
 ⭐ **The absence pace folds in too** (2026-12-12, the owner: *"1, fold them into the one clock"*) — § 5b.
 
@@ -202,8 +223,8 @@ dials, though, were **calibrated to real days** (a peace lily stressed after ~2 
 
 ## 7. Open
 
-1. ⚠ **What the dying windows should be in real time** — the stated figures read as real seconds
-   (90 s to 10 min) match the emergency designs.
+1. ✅ **What the dying windows should be** — answered 2026-12-12 (§ 5a item 4): honest game-time windows at 4.25×,
+   with one stabilizing act that stops the clock; starting values for playtest.
 2. ✅ **Aging — answered 2026-10-29**: players do not age (an adult age band, [lineage-slate](../society/lineage-slate.md));
    lifespans are paced to be witnessed, pets on the calendar
    ([stage-and-simulation-slate](../world/stage-and-simulation-slate.md) § 4).
