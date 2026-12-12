@@ -768,6 +768,12 @@ the content-reset note, the studio's empty account, the `lint:wire-content` rise
 > both game-code rises; the holder is only async-readable and a look is sync) and `lint:material-classes` (d)
 > 6934/6920 (tea's genuinely absent fields; coffee leaves the same ones).
 
+> **Owner rulings 2026-12-12:** *"approve both ceilings, recipe serving words is fine."* `lint:on-create` 73 and
+> `lint:material-classes` 6934 raised with that line. **Serving words (7aebd962c7):** a recipe row may author
+> `served:` (a lowercase phrase); `order` then reads *<Maker> <served>. That's ⊙n.* — the maker is the craft result's
+> new `maker`, presented `.definite()` (*The barista*; a named Cast by name). Coffee `pours you a coffee` (so Mara says
+> it too), tea `pours you a cup of tea`; every other recipe keeps the shipped line. The corpo mark is not said.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
