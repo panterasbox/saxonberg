@@ -12,6 +12,7 @@ import { PlayerApi } from '../../../api/player';
 import { OpsPaths, TemplatePaths } from '../../../lib/paths';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import type AccessRegistry from '../registry/AccessRegistry';
+import { DocumentApi } from '../../../api/document';
 import type { ReadersSetting } from '../registry/AccessRegistry';
 import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import type { Organization } from '../../../lib/employment/Organization';
@@ -98,8 +99,42 @@ type ReadersRule = Omit<ReadersAnswer, 'told'>;
 
 /** The setting that governs `path`, or null — none filed, or no registry standing. */
 async function settingFor(path: string): Promise<ReadersSetting | null> {
+  await applyClaimReaders();
   const reg = lookupRegistry();
   return reg ? reg.readersSettingFor(path) : null;
+}
+
+/**
+ * ⭐ The readers a pack's title claims state, not yet filed (bodies D153):
+ * at boot the installer runs before the document kinds are resident (the
+ * Api needs stand after it), so a claim's setting cannot be filed when the
+ * claim is granted. Kept here, and filed by the first readers read once
+ * the kinds stand (the boot's Api needs, before the manifest: before any
+ * player can ask).
+ */
+const pendingClaimReaders = new Map<string, 'private' | 'public'>();
+
+/** One filing of the pending claims at a time (a filing reads the readers itself). */
+const claimFiling: { running: Promise<void> | null } = { running: null };
+
+/** File the pending claims' readers — each only where its extent has no setting of its own. */
+async function applyClaimReaders(): Promise<void> {
+  if (pendingClaimReaders.size === 0 || claimFiling.running !== null) return;
+  if (DocumentApi.kinds().byName('readers') === null) return;
+  claimFiling.running = (async () => {
+    if (lookupRegistry() === null) registryRef = await StuffApi.singleton<AccessRegistry>(REGISTRY_PATH);
+    for (const [path, mode] of [...pendingClaimReaders]) {
+      pendingClaimReaders.delete(path);
+      if ((await lookupRegistry()?.readersSettingFor(path))?.path === path) continue;
+      const set = await setReadersImpl(path, { mode }, true);
+      if (set instanceof Refusal) throw set;
+    }
+  })();
+  try {
+    await claimFiling.running;
+  } finally {
+    claimFiling.running = null;
+  }
 }
 
 /**
@@ -632,13 +667,8 @@ export class AccessLogic extends ApiLogic {
   /** See {@link AccessApi.setReadersForClaim}: the claim's mode, where the extent has no setting of its own. */
   @CallSecurity(AccessApiCallers)
   public async setReadersForClaim(extent: string, mode: 'private' | 'public'): Promise<void> {
-    const path = normalBranch(extent, 'setReadersForClaim');
-    // ⭐ At boot the installer runs before the manifest stands the registry
-    // up (a relation resolved at the act): the claim stands it, by its path.
-    if (lookupRegistry() === null) registryRef = await StuffApi.singleton<AccessRegistry>(REGISTRY_PATH);
-    if ((await settingFor(path))?.path === path) return;
-    const set = await setReadersImpl(path, { mode }, true);
-    if (set instanceof Refusal) throw set;
+    pendingClaimReaders.set(normalBranch(extent, 'setReadersForClaim'), mode);
+    await applyClaimReaders();
   }
 
   /** See {@link AccessApi.mayRead}. */

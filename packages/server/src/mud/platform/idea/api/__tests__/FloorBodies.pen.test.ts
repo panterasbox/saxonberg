@@ -42,6 +42,7 @@ import { FloorApi } from '../../../../api/floor';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { ProxyApi } from '../../../../api/proxy';
 import { AccessLogic } from '../AccessLogic';
+import { DocumentApi } from '../../../../api/document';
 import { makeStuffAtPath, seedKernelContentStore } from '../../../../lib/security/__tests__/test-setup';
 
 class OrganizationEntity extends OrganizationRow {
@@ -178,5 +179,17 @@ describe('⭐ R1 — a membership seat reads and does not write (D149)', () => {
     await expect(AccessApi.mayReadAs(member, `${BODY}/bills/1`)).resolves.toBe(true);
     await expect(AccessApi.mayReadAs(avatar('stranger-1'), `${BODY}/bills/1`)).resolves.toBe(false);
     await expect((async () => AccessApi.setReadersForClaim(BODY, 'public'))()).rejects.toThrow(/denied/);
+  });
+
+  it('⭐ at boot (the kinds not yet standing) a claim\'s readers wait, and the first read after they stand files them', async () => {
+    const kinds = DocumentApi.kinds();
+    const real = kinds.byName.bind(kinds);
+    let standing = false;
+    vi.spyOn(kinds, 'byName').mockImplementation((name: string) => (standing ? real(name) : null));
+    const logic = (StuffApi.createSync(() => new AccessLogic()) as never as Record<symbol, AccessLogic>)[ProxyApi.RAW_TARGET]!;
+    await ExecutionContextApi.runRoot(AccessApi, 'access.query', () => logic.setReadersForClaim(BODY, 'private'), { acting: { boundary: 'access' } });
+    expect((await AccessApi.readersOf(BODY)).mode).toBe('public');
+    standing = true;
+    expect((await AccessApi.readersOf(BODY)).mode).toBe('private');
   });
 });
