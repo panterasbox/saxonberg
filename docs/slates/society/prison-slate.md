@@ -173,15 +173,49 @@ leaves the body where it stood, inside the field, and intake resumes on return. 
 cell** — the owner: *"no reason to replay intake … they knew what they were doing."* (The re-entry ladder's custody rule,
 § 7d.)
 
-**5. What they are offered** — the experience itself, not a cut-off: a place, a clock that runs while they are connected
-(§ 5), people on the tier to talk to (speech is the floor, § 7c), a court to argue in, and a gate at the end.
+**5. What they are offered** — the experience itself, not a cut-off: a place, a horizon (§ 0k), a court to argue in, and
+a gate at the end. ⚠ **No talking between prisoners at alpha** (the owner: *"we can't let people talk to each other yet,
+too risky. When we figure out how to do it safely then we'll do that"*): every cell is **solitary** — the door shut and
+locked — and the ladder's cell-block rung waits for a safe way. **Speech is not muted inside**, it has no audience: the
+act's mute lifts once they are alone (the floor of § 7c kept). ⚠ For the plan: `shout` must not carry out of a cell.
 
 **6. The cell block — the dorm's dark twin, on shipped machinery** ([holding.md](../../subsystems/holding.md)): a
 `CirculationWarren` with a **linear** plan — tiers, cells along each — each **cell a one-room holding**, minted when
 custody assigns one and reaped when empty, so the block is never full. **Assigned by the custody book**, not a lease;
-**the door's key is custody's**, never the prisoner's. A bunk (the surface you wake on) and a basin. Cell doors stand open
-onto the tier; **solitary is the door locked** — the reach narrowed to one room, nothing more to build. The facility
+**the door's key is custody's**, never the prisoner's. A bunk (the surface you wake on) and a basin. At alpha the door is
+**locked** (solitary — § 5 of this list); later, open onto the tier is the cell-block rung, and **solitary is the door
+locked** — the reach narrowed to one room, nothing more to build.
+
+**What is in the cell** (*lean* — every object with a job): a **bunk** (where you wake); a **steel toilet and basin** —
+the basin the drinking water, the toilet **real**, since every body produces waste before the alpha
+([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1a), draining to the prison's
+sewer; a **slot in the door** where the ration comes; a **high narrow window** (day and night through it — time felt); a
+**shelf with paper and a pencil** (`write` — a statement for the court, a journal). What you can do: contest your case,
+read your record, eat, drink, rest, write, look out, and wait. The facility
 stands on the Fenced Lot ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8l). Meals per § 0h.
+
+### 0k. ⭐⭐⭐ The sentence — indeterminate: a minimum, then parole (2026-12-12) **[DECIDED — the owner: *"yes indeterminate"*]**
+
+The owner had assumed *"every sentence was basically a life sentence with some chance for parole, so the idle thing
+doesn't matter."* Three models were weighed — **fixed terms** (§ 5 as written: release when connected hours run out —
+legible, but it ties release to being logged in, and idle now pauses and ends in a logout, so prisoners would script
+keep-alives), **life with parole** (time alone never frees you — but hopeless, no horizon), and **indeterminate**, chosen:
+
+- **A minimum, counted in real days** — whether you are logged in or not, as time passes in a real prison. Nobody needs to
+  stay connected; the idle question is gone.
+- **Then parole — a decision, on behavior**, a case before the court ([court.md](../../subsystems/court.md)). Behavior
+  needs presence, so you cannot log off and wait it out either.
+- ⭐ **Parole is the reach ladder** (§ 0b): each step up — block, colony, halfway house, free — is a parole decision; **the
+  halfway house is parole** (out with conditions, back for breaking them). The ladder was already an indeterminate
+  sentence; this names it.
+- **At alpha**, with only the cell, parole is release to the gate, decided by the court — in the alpha, the owner (the one
+  juror). What *behavior* means alone in a cell is thin — the record, what they write for the court, how they conducted
+  the case — and that is fine for a promise. **Rehabilitation**, when it comes, is the evidence parole weighs (§ 5: teach a
+  Discipline, never grade a disposition).
+- **A hold is not a sentence** — a confining hold keeps its own cap (§ 0g), and held time counts toward the minimum.
+
+⚠ **This supersedes § 5's release by time served** (hours connected) and the *idle counts* ruling with it; § 5's credit
+sources (voluntary work, rehabilitation) become **evidence for parole**, never a countdown.
 
 ### 0j. Still open
 
