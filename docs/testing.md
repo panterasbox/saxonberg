@@ -1058,6 +1058,23 @@ platform drive:
   prove inheritance and removal — agent-taxonomy),
   a low door, a window, a keyless gate, a climb, a named Building, two
   Localities. It is never consumed: drives use it and stage around it.
+  ⭐ The same pack is also the **reference world** (launch-world-fold,
+  2026-12-11): Terminus and every placeholder locality — the ten former
+  packs terminus, eternal-university, hearthworks, hearts-delight,
+  hinkley-hills, hollow-mere, waponi-woo, rejection, newbie-wilds and
+  world-seed — folded in at their unchanged paths (root `/world/terminus`).
+  A content drive that still walks a Terminus place lists **`test-fixtures`**
+  in its `packs:`, never one of the old ids. A live world boots none of it.
+  To boot the **narrowed live world** (the deploy's own set: every root
+  `@saxonberg/content-*` dependency minus the `testOnly` packs) on a dropped
+  database — the recipe is the header of
+  `packages/wire/tests/launch-world-fold-live.dirty.wire.test.ts`:
+
+  ```bash
+  pnpm --filter @saxonberg/server reset:db
+  SAXONBERG_PACKS="$(node -e 'const fs=require("fs");const p=require("./package.json");console.log(Object.keys(p.dependencies).filter(k=>k.startsWith("@saxonberg/content-")).map(k=>k.slice(19)).filter(id=>!/^testOnly:\s*true/m.test(fs.readFileSync("packages/content/"+id+"/pack.yaml","utf8"))).join(","))')" \
+  WIRE_BOOT=1 WIRE_PORT=2033 WIRE_BOOT_TIMEOUT=1800000 pnpm -C packages/wire exec vitest run <file>
+  ```
   ⚠ The pack is `testOnly: true` — it installs only in a test world
   (`SAXONBERG_TEST_WORLD=1`, which every owned, kept, CI and soak world
   sets) and the live world refuses it on every boot

@@ -334,6 +334,10 @@ description. `CLAUDE.md`'s index line is the sweep's. Run the blocking drive, ap
 `pnpm test`, open the MR with the issue link and the **content-reset-at-deploy** note.
 **Commit:** `docs(launch-world-fold): one reference world; the break list; drive record`.
 
+✅ **Docs done.** content-packs.md (the test-only section, the table, the count 79 → 69, a history note),
+testing.md (the scaffold: the testbed and the reference world; tests name `test-fixtures`; the narrowed live boot
+recipe), the `check-wire-content.ts` header, the test-world-lifecycle slate, the `test-fixtures` description.
+
 ## The break list (final — confirmed against the running live world, W3)
 
 Every live row or line left pointing at folded content. None is fixed here; each is go-live work
@@ -470,4 +474,16 @@ needs the content reset and the owner's word.
 
 ## Drive record
 
-*(appended at build time)*
+**Batch 1** — one test world (boot 973 s, 2224 s total):
+
+| file | result | note |
+|---|---|---|
+| `launch-world-fold.wire` (steps 1–2) | 3/3 | |
+| `first-hour` | 18/19 | step 8 red: #288 (the greeter fends for warmth) — not the fold |
+| metal chain | 6/7 | `smelt` red: #289 — not the fold |
+| scaffold | 9/10 | #288 |
+
+**Batch 2** — the narrowed live world (boot 630 s, 953 s total): `launch-world-fold-live.dirty.wire` steps 4–7, 6/6.
+
+**Requirements drive:** steps 1–7 all driven green. Step 3 is three drives: hiring 1–14 green (#215 at 15),
+first-hour, and the metal-chain stand-in. Every red above is a pre-existing issue, not the fold.
