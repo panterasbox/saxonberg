@@ -309,6 +309,35 @@ kind is let). The hire ends when she is put down on the landing she was
 let from (`endHire`, from her own `onMoved`; there is no return verb).
 Overdue is a fact on the book's page, never a penalty.
 
+## ⭐ A counter may sell to the trade only (eternal-city, 2026-12)
+
+`ConsignmentShelfMixin.tradeOnly` (authorable, default `false`;
+`isTradeOnly()`) is a shop rule on the counter's ROW — Market Street's four
+state shops set it; every other counter leaves it off. "Trade" is the
+wallet's account: `ForSaleMixin.payingHouse(buyer)` reads the buyer's
+active credential's account owner and answers the live **Business** it
+belongs to (never the buyer), the pre-settle twin of `purchaserOf` (which
+reads the same owner off a receipt). Every `sell` asks
+(`tradeRefusal`) after the closed check and before anything resolves or
+settles:
+
+- no paying house → the row's own `skin.tradeOnly` line (*The register stays
+  silent. A card in its window reads: TRADE ONLY.*) as a `SaleOutcome`
+  refusal; **no money moves**;
+- a house → served, settled by `settleHere`, which on a trade-only counter
+  refuses the shipped cash fallback (`quoteSettle(...).by` must be
+  `credential`), so a house account that cannot cover it gets the shipped
+  broke line, never a sale in coin;
+- `skin.sale` (*The register rings.*) is prepended to the buyer's sale line
+  when the row writes one.
+
+A row with `tradeOnly: true` and no `skin.tradeOnly` is a `ContentError`
+(`requireTradeLine`, asked at `Stock.onCreate` and at every sale) — never a
+silent default. The carter buys at these counters on his carrier's account
+(`wallet use house`), which is why a trade-only counter still restocks the
+bar ([logistics.md](./logistics.md)). The bar's own `order` (the `Menu`
+path) is untouched.
+
 ## The buy loop (`buy <thing>`, stamps ownership)
 
 `BuyController` (`platform/idea/cmd/retail/`, the `retail` command

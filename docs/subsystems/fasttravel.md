@@ -501,6 +501,74 @@ rides on the pass and **keeps the ticket**. A ticket for another gate
 refuses with *That ticket is for Gate A.* Tickets are found by
 `Carrying.presented()` ([carrying.md](./carrying.md)).
 
+## ⭐ The console, the booth, and fares per place (eternal-city, 2026-12)
+
+**The terminal is always the console** (the owner, 2026-12-12). A **booth**
+is an optional enclosure around one: `TpaBooth`
+(`/system/tpa/thing/TpaBooth`, `Singleton(Fixture(Sealable(ExitableVessel)))`)
+is street furniture you `go booth` into and `out` of, with an ordinary
+`TpaTerminal` seated INSIDE it by the console row's own `seatIn`. So a rider
+arrives inside the booth with no code (`getArrivalRoom()` is the console's
+container), and a new booth anywhere is two rows — a booth and a console —
+over the pack's two kinds (`/system/tpa/thing/kind/booth`, `…/kind/console`).
+The console seats its booth in its own `onCreate`; the booth has none.
+
+- **The booth's house rule.** One at a time (`canEnter`: *Someone is in the
+  booth.*); an arrival who stays is chimed at after `arrivalWaitS` (*The
+  console chimes.*) and shown out `showOutWaitS` later (*The console chimes
+  twice and the door folds open.*), both on the **game** clock and cancelled
+  when they leave; an inbound rider takes priority — the ride calls
+  `clearForArrival()` on the destination's booth first, so an arrival never
+  fails. A free-standing console (the freight console on Market Street's
+  dock, the lounge's pillar) has none of this: nobody stands *in* it.
+- **The lines.** The ride asks its node's housing — `FastTravelMixin` reads
+  its container and checks `instanceof TpaBooth`, in-pack — and a node with
+  no booth narrates as shipped. Booth: *Sasha steps into the TPA booth.* ·
+  *The console chimes.* · *The console in the TPA booth chimes, and Sasha
+  steps out.* Free-standing: *Sasha pulls the lever at the TPA console. It
+  chimes, and she's gone.* · *The TPA console chimes, and Sasha is standing
+  beside it.* A character's first jump ever says the long line once
+  (`Avatar.teachOnce('tpa.first-jump', …, { times: 1 })`) in place of the
+  chime. `Mobile.teleport` carries the lines as its `narration` option.
+- **Fares per place** (#283). `priceRide` returns `places`: the rider, then a
+  hitched cart. Each place pays the route `fee`, its network share and the
+  arrival surcharge; its mana part is the lift of that place's **nominal**
+  mass — `tpa.place.personKg` (80) for a person, the first of
+  `tpa.place.freightBandsKg` at or above a cart's real mass — so nobody is
+  weighed for a fare, while the gate still DRAWS the true lift. `total` is
+  the sum. The board shows `you ⊙n · hand truck ⊙m` after the fare when the
+  reader has a cart hitched. A ticket covers the rider's place only; the
+  cart's is paid at boarding; what is carried is in the rider's place.
+- **The plate.** `plateMaxKg` is the CONSOLE's (a free-standing freight
+  console still has a plate): a load above the last band, or a total above
+  the plate, blocks with `overloaded` — *The console stays dark: the plate
+  is over its load.* — before any draw or charge.
+- **A cart on the TPA.** `teleport`'s `hauling: 'carry'` option (passed only
+  by the ride) moves a hitched cart with its hauler and keeps the hitch;
+  every other teleport still severs it ([logistics.md](./logistics.md)).
+- **The location graph** reads a console's `seatIn` through one hop: a
+  `seatIn` row whose own data has a `seatIn` (the booth) answers that place,
+  so Market Street's stop stays on the map.
+
+### Ticket agencies (fast-travel-slate § Ticket agencies)
+
+An **agency** is a house the Authority lets hand out tickets to named stops,
+to the people on a named list. `issueTicket(agent, issuer, holder, ref)` on
+the gate: the issuer must work for (or be a proprietor of) `agent`, a grant
+must name `agent` and the stop, and the holder's identity path must be in
+the grant's list document; the ticket is one place at the meter's price and
+an agency gives only a FREE one (a priced hop refuses with
+`agency-priced` — the agency's money is the market run's build). The ticket
+is printed into the issuer's hand and handed over.
+
+⚠ **As built, the grants are a setting, `tpa.agencies`** (a JSON list of
+`{ agent, stops, to }`), authored by the realm — the lounge pack grants
+Dave's Bar Market Street for the people on
+`/world/lounge/place/bar/records/runners` — rather than a field on the
+Authority's row as the slate draws it, because the TPA pack names no realm.
+**A departure the owner will review.** Dave runs it from dialogue with the
+`tpa-ticket` effect ([npc-dialogue.md](./npc-dialogue.md)).
+
 ## ⭐⭐ The gate runs on mana
 
 A `TpaTerminal` composes **exactly what a dorm room's wall lamp

@@ -5,8 +5,8 @@
  * dependency of the root `package.json` except the packs whose manifest says
  * `testOnly` (today, `test-fixtures` alone — plan D11). Step 4: it boots with
  * no error naming a missing pack, and a new player lands in the lounge and
- * walks to the bar. Step 5: the lounge terminal and the bar's menu answer
- * honestly, never a crash or a raw path. Step 6: no row under
+ * walks to the bar. Step 5: the bar's menu answers honestly and the lounge
+ * terminal lists Market Street, never a crash or a raw path. Step 6: no row under
  * `/world/terminus`, `/world/newbie-wilds` or `/world/north` loads. Step 7:
  * the world restarts and the player is still in the bar.
  *
@@ -27,7 +27,7 @@ export const DIRTY_REASON = 'needs a world whose packs omit every test-only pack
 
 declareFile({
   file: import.meta.url,
-  packs: ['platform', 'saxonberg-lounge', 'tpa'],
+  packs: ['platform', 'saxonberg-lounge', 'tpa', 'eternal-city'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -79,8 +79,8 @@ suite('the live world: the lounge and the bar, and nothing placeholder', () => {
   });
 
   it('step 5 — the bar reads its menu and its stock: answers, never a crash or a raw path', async () => {
-    // ⚠ The bar's supplier is folded content, so it does not restock: an
-    // order for what has run out is a refusal (the break list), not a crash.
+    // ⚠ An order for what has run out is a refusal (the break list), not a
+    // crash — the rail restocks from Market Street only over game hours.
     for (const c of ['menu', 'order pint']) {
       const r = await p.cmd(c);
       const said = squash(await r.said());
@@ -89,13 +89,17 @@ suite('the live world: the lounge and the bar, and nothing placeholder', () => {
     }
   });
 
-  it('step 5 — the lounge terminal lists no destination, honestly', async () => {
+  it('step 5 — the lounge terminal lists Market Street, honestly', async () => {
+    // ⭐ The fold left the terminal with no destination; Market Street
+    // (eternal-city W4) is its first live stop. Still never a crash or a
+    // raw placeholder path.
     expect((await p.cmd('go south')).status).toBe('ok');
     for (const c of ['look terminal', 'tpa']) {
       const r = await p.cmd(c);
       const said = squash(await r.said());
       expect(r.status, `${c}: ${said}`).not.toBe('error');
       expect(said, c).not.toMatch(RAW_PATH);
+      if (c === 'tpa') expect(said, 'the board lists Market Street').toMatch(/Market Street/);
     }
     expect((await p.cmd('go north')).status).toBe('ok');
   });

@@ -124,6 +124,20 @@ wants its own conversation.
 change to how lanes compile, and it needs the terminal→room mapping the
 two encodings currently disagree about.
 
+⭐ **Meanwhile the carter rides the TPA by verbs (eternal-city D15).** The
+`hauls` brain's config gains `gates: [{ from, to, at, enter?, stop }]`:
+when `journey` cannot reach the target and a gate's `from`/`to` extents
+match, the carter journeys to `at` (the place the console stands in), `go
+<enter>` when it stands in a booth, `tpa register`, `wallet use house`,
+`teleport <stop>`, `go out` when he lands in a vessel, and journeys on — every
+step a typed verb, the tpa pack never imported. Market Street Carriers'
+carter (`/world/eternal-city/agent/carter`, on the Trade Court) uses it to
+buy the bar's short lines at the street's trade-only counters on his
+carrier's account and put them on the bar's receiving bench. A supply order
+is bought **to its measure** (units of whatever answers the category until
+he holds the litres asked) and delivered onto the fixture it names. The
+derived lane above retires `gates:`.
+
 ## The Route: nodes plus a stop set
 
 A **value object**, never a Stuff. ⚠ That is a decision: a per-request
@@ -891,6 +905,17 @@ come apart together.
 
 > **Teleport ripples what is *on* you and severs what you are *attached
 > to* — and says so.**
+
+⭐ **The one exception: a cart on the TPA plate (eternal-city, 2026-12).**
+`Mobile.teleport` takes `hauling: 'sever' | 'carry'` (default `sever`, all
+of the above). Only `FastTravel.ride` passes `carry`: a hitched hand truck
+rides with its hauler, arrives hitched, and pays its own **place** on the
+plate — the freight bands price a nominal mass, the gate draws the true
+lift, and a console's `plateMaxKg` refuses an overload before any charge
+([fasttravel.md](./fasttravel.md) § The console, the booth, and fares per
+place). Every other teleport still severs. So freight DOES ride the network
+now — by the place, at a fare, up to a plate — which revises the
+capacity line below for the TPA alone.
 
 **Why the line is capacity, not goods** (graduated from the freight
 slate, 2026-09). Goods-versus-no-goods is unenforceable anyway — you
