@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saxonberg — choose a character</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500&family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#071224}
+a{color:#c9a227}a:hover{color:#e0bd4a}
+</style>
+</helmet>
+<div style="min-height: 960px; background: #071224; color: #f2f5fa; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <div style="height: 56px; border-bottom: 1px solid #22355e; background: #0d1c38; padding: 0 24px; display: flex; align-items: center; gap: 14px">
+    <svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFFFFF"></circle><circle cx="50" cy="50" r="45" fill="#BF0A30"></circle><g transform="translate(50 50) scale(0.6) translate(-50 -50)" fill="none" stroke="#FFFFFF" stroke-width="6"><circle cx="50" cy="64.3" r="26"></circle><circle cx="66.5" cy="35.7" r="26"></circle><circle cx="33.5" cy="35.7" r="26"></circle></g></svg>
+    <span style="font-family: Spectral, Georgia, serif; letter-spacing: 0.16em; font-size: 16px">SAXONBERG</span>
+    <span style="flex-grow: 1"></span>
+    <a href="#" style="font-size: 13px; color: #9fb0cc">Sign out</a>
+  </div>
+
+  <div style="padding: 32px 32px 0">
+    <div style="max-width: 1240px; margin: 0 auto; display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; border-bottom: 1px solid #22355e; padding-bottom: 24px">
+      <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 12px; letter-spacing: 0.16em; color: #c9a227; font-weight: 600">MEMBER OF THE COMPACT</div>
+        <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 40px; line-height: 1.1">Welcome back, [account name].</h1>
+      </div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap">
+        <div style="min-width: 150px; background: #0d1c38; border: 1px solid #22355e; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">MAKE</span>
+          <span style="font-family: Spectral, Georgia, serif; font-size: 20px">[band]</span>
+          <span style="font-size: 12px; color: #8494b3">across your characters</span>
+        </div>
+        <div style="min-width: 150px; background: #0d1c38; border: 1px solid #22355e; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">FUND</span>
+          <span style="font-family: Spectral, Georgia, serif; font-size: 20px">[band]</span>
+          <span style="font-size: 12px; color: #8494b3">what you've backed</span>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1; padding: 24px 32px 40px">
+    <div style="max-width: 1240px; margin: 0 auto; display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start">
+
+      <nav aria-label="Your characters" style="flex: 1 1 320px; max-width: 400px; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 12px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">YOUR CHARACTERS</div>
+        <sc-for list="{{roster}}" as="c" hint-placeholder-count="2">
+          <button onClick="{{c.pick}}" style="{{c.style}}">
+            <span style="width: 44px; height: 44px; border-radius: 50%; background: #35507f; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0">{{c.initials}}</span>
+            <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex-grow: 1">
+              <span style="font-family: Spectral, Georgia, serif; font-size: 19px">{{c.name}}</span>
+              <span style="font-size: 12px; color: #9fb0cc">{{c.sub}}</span>
+            </span>
+            <sc-if value="{{c.compact}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 10px; letter-spacing: 0.12em; font-weight: 700; color: #171204; background: #c9a227; border-radius: 4px; padding: 3px 6px">VOTES</span>
+            </sc-if>
+          </button>
+        </sc-for>
+        <a href="character-creation.dc.html" style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 14px; border: 1px dashed #35507f; border-radius: 10px; text-decoration: none; color: #f2f5fa">
+          <span style="width: 44px; height: 44px; border-radius: 50%; border: 1px dashed #35507f; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #9fb0cc">+</span>
+          <span style="display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 15px; font-weight: 600">Make another character</span>
+            <span style="font-size: 12px; color: #8494b3">Same membership, its own standing</span>
+          </span>
+        </a>
+        <sc-if value="{{live}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #9fb0cc"><span style="font-size: 10px; letter-spacing: 0.12em; font-weight: 700; color: #FFFFFF; background: #BF0A30; box-shadow: 0 0 0 1px #FFFFFF; border-radius: 3px; padding: 2px 6px">LIVE</span>[Program] with [host]</div>
+            <div data-picture-slot style="position: relative; width: 100%; max-width: 352px; aspect-ratio: 16 / 9; background: #040b17; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #8494b3">Stream player
+              <span style="position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px">
+                <span style="padding: 4px 8px; border-radius: 4px; background: #000000b3; color: #f2f5fa; font-size: 12px">sound on</span>
+                <span style="padding: 4px 8px; border-radius: 4px; background: #000000b3; color: #f2f5fa; font-size: 12px">✕</span>
+              </span>
+            </div>
+          </div>
+        </sc-if>
+      </nav>
+
+      <section style="flex: 999 1 560px; min-width: 0; background: #0d1c38; border: 1px solid #22355e; border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+          <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px">
+            <h2 style="margin: 0; font-family: Spectral, Georgia, serif; font-weight: 500; font-size: 32px">{{sel.name}}</h2>
+            <span style="font-size: 14px; color: #9fb0cc">{{sel.sub}}</span>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap">
+            <sc-if value="{{live}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+                <a href="in-world-chrome.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; background: #15274a; border: 1px solid #35507f; color: #f2f5fa; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px">Play, keep watching</a>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #8494b3">play {{sel.id}} --watch [program]</span>
+              </div>
+            </sc-if>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+              <a href="in-world-chrome.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #0A3161; border: 1px solid #35507f; color: #FFFFFF; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px">Play {{sel.first}}</a>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #8494b3">play {{sel.id}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+          <div style="background: #071224; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">WHERE YOU LEFT THEM</span>
+            <span style="font-size: 15px">{{sel.where}}</span>
+          </div>
+          <div style="background: #071224; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">PLAY STANDING</span>
+            <span style="font-size: 15px">{{sel.standing}}</span>
+          </div>
+          <div style="background: #071224; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">PRACTICE</span>
+            <span style="font-size: 15px">{{sel.practice}}</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">SINCE YOU LEFT</span>
+          <div style="border: 1px dashed #35507f; border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.5; color: #8494b3; background: repeating-linear-gradient(135deg, #0d1c38 0 10px, #122443 10px 20px)">Not built yet: the server keeps what you were told, but nothing gathers it into a digest.</div>
+        </div>
+
+        <sc-if value="{{sel.compact}}" hint-placeholder-val="{{ true }}">
+          <div style="border-top: 1px solid #22355e; padding-top: 18px; font-size: 14px; line-height: 1.55; color: #9fb0cc">
+            <strong style="color: #f2f5fa; font-weight: 600">{{sel.first}} speaks for your membership.</strong> Your one vote is cast as {{sel.first}}, and only {{sel.first}} can hold a Compact office.
+          </div>
+        </sc-if>
+        <sc-if value="{{sel.notCompact}}" hint-placeholder-val="{{ false }}">
+          <div style="border-top: 1px solid #22355e; padding-top: 18px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap">
+            <span style="flex: 1 1 320px; font-size: 14px; line-height: 1.55; color: #9fb0cc">{{sel.first}} plays and earns, but doesn't vote. Your membership speaks through Maren Holt.</span>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+              <button style="min-height: 44px; padding: 0 16px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 500 14px 'Public Sans', sans-serif; cursor: pointer">Play, and vote as {{sel.first}}</button>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #8494b3">play {{sel.id}} --compact</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <section aria-label="Console" style="background: #040b17; border: 1px solid #22355e; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; border-bottom: 1px solid #132441"><span style="font-family: Spectral, Georgia, serif; font-size: 11px; letter-spacing: 0.14em; color: #8494b3">WHAT YOU ARE TYPING</span><span style="font-size: 12px; color: #8494b3">Every button is a real command, the same one you could type below.</span></div>
+          <div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.45; color: #e6e9ef">
+            <div>Welcome back, [account name]. You have 2 characters.</div>
+            <div style="color: #9fb0cc">[Server line: e.g. who is on, any notice for your account]</div>
+          </div>
+        </section>
+
+        <div style="display: flex; justify-content: flex-end">
+          <button disabled title="There's no retire command yet" style="min-height: 36px; padding: 0 12px; background: transparent; border: 0; color: #8494b3; font: 13px 'Public Sans', sans-serif">Retire {{sel.first}} (not available yet)</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div style="border-top: 1px solid #22355e; background: #0d1c38">
+    <div style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 24px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8494b3"><span style="color: #c9a227">&gt;</span>hover a highlighted word to preview its command</div>
+    <label style="display: flex; align-items: center; gap: 10px; margin: 0 24px 16px; height: 44px; padding: 0 14px; background: #040b17; border: 1px solid #35507f; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #c9a227">›<input aria-label="Command" placeholder="{{barHint}}" style="flex-grow: 1; height: 42px; background: transparent; border: 0; color: #f2f5fa; font: 14px 'IBM Plex Mono', monospace; outline: none"></label>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"live":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pick: 'maren' }; }
+  renderVals() {
+    const R = [
+      { id: 'maren', name: 'Maren Holt', first: 'Maren', initials: 'MH', sub: 'Homo sapiens · last played 2 days ago', compact: true, where: '[last location]', standing: '[band]', practice: '[discipline · band]' },
+      { id: 'pip', name: 'Pip', first: 'Pip', initials: 'P', sub: 'Felis catus · never played', compact: false, where: 'Not taken out yet', standing: 'Nothing measured yet', practice: 'Nothing measured yet' },
+    ];
+    const sel = R.find((r) => r.id === this.state.pick) || R[0];
+    return {
+      roster: R.map((r) => ({ ...r, pick: () => this.setState({ pick: r.id }),
+        style: 'display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 14px; text-align: left; border-radius: 10px; cursor: pointer; color: #f2f5fa; font-family: Public Sans, sans-serif; ' +
+          (r.id === sel.id ? 'background: #15274a; border: 2px solid #c9a227' : 'background: #0d1c38; border: 2px solid #22355e') })),
+      sel: { ...sel, notCompact: !sel.compact },
+      live: this.props.live ?? true, barHint: 'play ' + sel.id,
+    };
+  }
+}
+</script>
+</body>
+</html>

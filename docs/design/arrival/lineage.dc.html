@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saxonberg — your family</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500&family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#071224}
+a{color:#c9a227}a:hover{color:#e0bd4a}
+</style>
+</helmet>
+<div style="min-height: 1540px; background: #071224; color: #f2f5fa; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <div style="height: 56px; border-bottom: 1px solid #22355e; background: #0d1c38; padding: 0 24px; display: flex; align-items: center; gap: 14px">
+    <svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFFFFF"></circle><circle cx="50" cy="50" r="45" fill="#BF0A30"></circle><g transform="translate(50 50) scale(0.6) translate(-50 -50)" fill="none" stroke="#FFFFFF" stroke-width="6"><circle cx="50" cy="64.3" r="26"></circle><circle cx="66.5" cy="35.7" r="26"></circle><circle cx="33.5" cy="35.7" r="26"></circle></g></svg>
+    <span style="font-family: Spectral, Georgia, serif; letter-spacing: 0.16em; font-size: 16px">SAXONBERG</span>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #8494b3">Signed in as <span style="color: #f2f5fa">[account name]</span></span>
+  </div>
+
+  <div style="flex-grow: 1; padding: 28px 28px 32px">
+    <div style="max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+      <div style="display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start">
+        <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+          <a href="character-creation.dc.html" style="font-size: 13px; color: #9fb0cc; text-decoration: none">← Step 1 · Maren, {{speciesWord}}</a>
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.1">Who were your parents?</h1>
+          <sc-if value="{{full}}" hint-placeholder-val="{{ false }}"><ol style="margin: 4px 0 0; padding: 0; list-style: none; display: flex; gap: 8px 22px; flex-wrap: wrap; font-size: 14px; color: #9fb0cc">
+            <li><strong style="color: #c9a227">1</strong> Pin what you want in a father and a mother</li>
+            <li><strong style="color: #c9a227">2</strong> Draw three of each and pick one</li>
+            <li><strong style="color: #c9a227">3</strong> Roll yourself from the two</li>
+          </ol></sc-if>
+        </div>
+        <div style="flex: 0 0 auto; display: flex; gap: 16px; align-items: flex-start">
+          <div style="background: #0d1c38; border: 1px solid #35507f; border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 170px">
+            <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">STARTING MONEY</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 26px">{{budget}} ⓩ</span>
+            <span style="font-size: 12px; color: #8494b3">{{spentLine}}</span>
+          </div>
+          <sc-if value="{{live}}" hint-placeholder-val="{{ true }}">
+            <div style="width: 240px; display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #9fb0cc"><span style="font-size: 10px; letter-spacing: 0.12em; font-weight: 700; color: #FFFFFF; background: #BF0A30; box-shadow: 0 0 0 1px #FFFFFF; border-radius: 3px; padding: 2px 6px">LIVE</span>[Program]</div>
+              <div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #040b17; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #8494b3">Stream player</div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <div role="radiogroup" aria-label="How do you want to find your family?" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{modes}}" as="o" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">
+            <span style="display: flex; align-items: baseline; gap: 10px; width: 100%">
+              <span style="font-family: Spectral, Georgia, serif; font-size: 20px">{{o.title}}</span>
+              <span style="flex-grow: 1"></span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #c9a227">{{o.price}}</span>
+            </span>
+            <span style="font-size: 13px; line-height: 1.5; color: #9fb0cc">{{o.desc}}</span>
+            <sc-if value="{{o.badge}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; font-size: 10px; letter-spacing: 0.12em; font-weight: 700; color: #171204; background: #c9a227; border-radius: 4px; padding: 2px 6px">WHAT MOST PEOPLE PICK</span></sc-if>
+          </button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{speciesRandom}}" hint-placeholder-val="{{ false }}">
+        <div style="align-self: center; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #0d1c38; border: 1px dashed #35507f; border-radius: 10px; padding: 10px 16px">
+          <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">THE FAMILY IS</span>
+          <span style="font-family: Spectral, Georgia, serif; font-size: 20px">{{familySpecies}}</span>
+          <button onClick="{{pinSpecies}}" style="{{speciesPinStyle}}">{{speciesPinLabel}}</button>
+          <button onClick="{{redrawSpecies}}" disabled="{{speciesPinned}}" style="min-height: 36px; padding: 0 12px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 500 13px 'Public Sans', sans-serif; cursor: pointer">Draw a new species <span style="font-family: 'IBM Plex Mono', monospace; color: #9fb0cc">−6 ⓩ</span></button>
+          <span style="font-size: 12px; color: #8494b3">Rolled because you chose Random. Both sides are drawn as one species.</span>
+        </div>
+      </sc-if>
+
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start">
+
+        <section aria-labelledby="fh" style="display: flex; flex-direction: column; gap: 12px">
+          <sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
+          <div style="border: 1px dashed #5b8fd6; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #0b1a36">
+            <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">1</span><h2 id="fh" style="margin: 0; font-size: 13px; letter-spacing: 0.14em; color: #8fb4e6; font-weight: 600">YOUR STANDING FATHER</h2></div>
+            <sc-if value="{{noPinsF}}" hint-placeholder-val="{{ true }}">
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9fb0cc">No pins yet, so fathers are drawn entirely at random. Pin a trait or a workplace on any drawn father and every later draw keeps it.</p>
+            </sc-if>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{pinsF}}" as="p" hint-placeholder-count="0">
+                <button onClick="{{p.unpin}}" aria-label="Unpin {{p.label}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; background: #e8705c26; border: 1px solid #e8705c; border-radius: 999px; color: #f2f5fa; font: 13px 'Public Sans', sans-serif; cursor: pointer"><span style="font-size: 11px; color: #9fb0cc">{{p.kind}}</span> {{p.label}} <span aria-hidden="true" style="color: #e8705c">×</span></button>
+              </sc-for>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid #22355e; padding-top: 10px">
+              <span style="font-size: 12px; color: #8494b3">{{pinsFCount}}</span>
+              <span style="flex-grow: 1"></span>
+              <button onClick="{{redrawF}}" style="min-height: 40px; padding: 0 14px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 600 13px 'Public Sans', sans-serif; cursor: pointer">Draw 3 fathers <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #9fb0cc">−{{costF}} ⓩ</span></button>
+            </div>
+          </div>
+          </sc-if>
+          <div style="display: flex; align-items: center; gap: 8px; min-height: 40px"><sc-if value="{{full}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">2</span></sc-if><span style="font-size: 13px; letter-spacing: 0.14em; color: #8fb4e6; font-weight: 600">{{headF}}</span><span style="font-size: 12px; color: #8494b3">{{subF}}</span><span style="flex-grow: 1"></span><sc-if value="{{standard}}" hint-placeholder-val="{{ false }}"><button onClick="{{redrawF}}" style="min-height: 36px; padding: 0 12px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 600 13px 'Public Sans', sans-serif; cursor: pointer">Draw 3 new <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #9fb0cc">{{stdCostF}}</span></button></sc-if></div>
+          <sc-for list="{{fathers}}" as="c" hint-placeholder-count="3">
+            <div style="{{c.style}}">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+                <span style="font-family: Spectral, Georgia, serif; font-size: 18px">{{c.name}}</span>
+                <span style="font-size: 12px; color: #8494b3">{{c.meta}}</span>
+              </div>
+              <div style="{{c.workStyle}}">
+                <span style="flex-grow: 1">Was {{c.posA}} <span title="[The workplace's place description, from content]" style="text-decoration: underline dotted; text-underline-offset: 3px">{{c.biz}}</span> for {{c.years}} years</span>
+                <sc-if value="{{c.canPin}}" hint-placeholder-val="{{ true }}"><button onClick="{{c.pinWork}}" aria-label="{{c.workPinLabel}}" style="{{c.workPinStyle}}"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M12 13v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></sc-if>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <sc-for list="{{c.traits}}" as="t" hint-placeholder-count="2">
+                  <button onClick="{{t.pin}}" aria-pressed="{{t.pinned}}" style="{{t.style}}"><sc-if value="{{t.canPin}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M12 13v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></sc-if>{{t.pole}} <span style="font-size: 11px; color: #8494b3">{{t.band}}</span></button>
+                </sc-for>
+              </div>
+              <sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 4px; font-family: Newsreader, Georgia, serif; font-style: italic; font-size: 14px; line-height: 1.4; color: #9fb0cc">
+                  <sc-for list="{{c.traits}}" as="t" hint-placeholder-count="2"><span><span style="font-style: normal; font-family: 'Public Sans', sans-serif; font-size: 12px; color: #c8d3e6">{{t.pole}}:</span> {{t.trope}}</span></sc-for>
+                </div>
+                <div style="border-top: 1px solid #22355e; padding-top: 8px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #9fb0cc"><span>{{c.looks}}</span><button style="background: none; border: 0; padding: 0; color: #c9a227; font: 12px 'Public Sans', sans-serif; text-decoration: underline; cursor: pointer">genes</button></div>
+              </sc-if>
+              <sc-if value="{{c.canPick}}" hint-placeholder-val="{{ true }}"><button onClick="{{c.pick}}" style="{{c.pickStyle}}">{{c.pickLabel}}</button></sc-if>
+            </div>
+          </sc-for>
+        </section>
+
+        <section aria-labelledby="yh" style="background: #0d1c38; border: 1px solid #c9a227; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">3</span><span style="font-size: 13px; letter-spacing: 0.14em; color: #c9a227; font-weight: 600">YOU</span></div>
+          <sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 32px 0; text-align: center">
+              <span style="font-family: Spectral, Georgia, serif; font-size: 24px">Maren ———</span>
+              <span style="font-size: 14px; color: #9fb0cc">{{waitLine}}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{rolled}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h2 id="yh" style="margin: 0; font-family: Spectral, Georgia, serif; font-weight: 500; font-size: 28px">Maren {{surname}}</h2>
+              <span style="font-size: 13px; color: #9fb0cc">{{speciesWordCap}}, the daughter of {{fatherFirst}} and {{motherFirst}}{{sibLine}}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">WHAT STANDS OUT</span>
+              <sc-for list="{{temper}}" as="t" hint-placeholder-count="3">
+                <div style="display: flex; align-items: baseline; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid #22355e">
+                  <span style="font-weight: 600; font-size: 15px">{{t.pole}}</span>
+                  <span style="font-size: 12px; color: #8494b3">{{t.band}}</span>
+                  <span style="flex-grow: 1"></span>
+                  <span style="{{t.fromStyle}}">{{t.from}}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">DRAWN TO</span>
+              <span style="font-size: 15px">{{drawn}}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">LOOKS</span><span style="font-size: 14px">{{looks}}</span></div>
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">BLOOD TYPE</span><span style="font-size: 14px">{{blood}}</span></div>
+            </div>
+            <button style="align-self: flex-start; background: none; border: 0; padding: 0; color: #c9a227; font: 13px 'Public Sans', sans-serif; text-decoration: underline; cursor: pointer">Show your genes, and whose they are</button>
+            <div style="background: #071224; border-radius: 8px; padding: 12px 14px; font-family: Newsreader, Georgia, serif; font-size: 15px; line-height: 1.5; color: #c8d3e6">You'll wake up a {{speciesWord}}, the daughter of {{fatherFirst}} and {{motherFirst}} {{surname}}. People will find you {{findYou}}. You start with {{budget}} ⓩ. What you carry, you'll find out when you get there.</div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+              <sc-if value="{{random}}" hint-placeholder-val="{{ false }}"><button onClick="{{rollAll}}" style="min-height: 44px; padding: 0 14px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 500 14px 'Public Sans', sans-serif; cursor: pointer">Roll everything again <span style="font-family: 'IBM Plex Mono', monospace; color: #9fb0cc">−5 ⓩ</span></button></sc-if>
+              <sc-if value="{{notRandom}}" hint-placeholder-val="{{ true }}"><button onClick="{{sibling}}" style="min-height: 44px; padding: 0 14px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 500 14px 'Public Sans', sans-serif; cursor: pointer">Roll again from these two <span style="font-family: 'IBM Plex Mono', monospace; color: #9fb0cc">−3 ⓩ</span></button></sc-if>
+              <span style="flex-grow: 1"></span>
+              <a href="in-world-chrome.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; background: #BF0A30; color: #FFFFFF; border-radius: 8px; box-shadow: 0 0 0 2px #FFFFFF; text-decoration: none; font-weight: 600; font-size: 15px">Become Maren {{surname}}</a>
+            </div>
+          </sc-if>
+        </section>
+
+        <section aria-labelledby="mh" style="display: flex; flex-direction: column; gap: 12px">
+          <sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
+          <div style="border: 1px dashed #4a9d8f; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #0a1d2e">
+            <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">1</span><h2 id="mh" style="margin: 0; font-size: 13px; letter-spacing: 0.14em; color: #6bbfaf; font-weight: 600">YOUR STANDING MOTHER</h2></div>
+            <sc-if value="{{noPinsM}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9fb0cc">No pins yet, so mothers are drawn entirely at random. Pin a trait or a workplace on any drawn mother and every later draw keeps it.</p>
+            </sc-if>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{pinsM}}" as="p" hint-placeholder-count="2">
+                <button onClick="{{p.unpin}}" aria-label="Unpin {{p.label}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; background: #e8705c26; border: 1px solid #e8705c; border-radius: 999px; color: #f2f5fa; font: 13px 'Public Sans', sans-serif; cursor: pointer"><span style="font-size: 11px; color: #9fb0cc">{{p.kind}}</span> {{p.label}} <span aria-hidden="true" style="color: #e8705c">×</span></button>
+              </sc-for>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid #22355e; padding-top: 10px">
+              <span style="font-size: 12px; color: #8494b3">{{pinsMCount}}</span>
+              <span style="flex-grow: 1"></span>
+              <button onClick="{{redrawM}}" style="min-height: 40px; padding: 0 14px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 600 13px 'Public Sans', sans-serif; cursor: pointer">Draw 3 mothers <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #9fb0cc">−{{costM}} ⓩ</span></button>
+            </div>
+          </div>
+          </sc-if>
+          <div style="display: flex; align-items: center; gap: 8px; min-height: 40px"><sc-if value="{{full}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">2</span></sc-if><span style="font-size: 13px; letter-spacing: 0.14em; color: #6bbfaf; font-weight: 600">{{headM}}</span><span style="font-size: 12px; color: #8494b3">{{subM}}</span><span style="flex-grow: 1"></span><sc-if value="{{standard}}" hint-placeholder-val="{{ false }}"><button onClick="{{redrawM}}" style="min-height: 36px; padding: 0 12px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 600 13px 'Public Sans', sans-serif; cursor: pointer">Draw 3 new <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #9fb0cc">{{stdCostM}}</span></button></sc-if></div>
+          <sc-for list="{{mothers}}" as="c" hint-placeholder-count="3">
+            <div style="{{c.style}}">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+                <span style="font-family: Spectral, Georgia, serif; font-size: 18px">{{c.name}}</span>
+                <span style="font-size: 12px; color: #8494b3">{{c.meta}}</span>
+              </div>
+              <div style="{{c.workStyle}}">
+                <span style="flex-grow: 1">Was {{c.posA}} <span title="[The workplace's place description, from content]" style="text-decoration: underline dotted; text-underline-offset: 3px">{{c.biz}}</span> for {{c.years}} years</span>
+                <sc-if value="{{c.canPin}}" hint-placeholder-val="{{ true }}"><button onClick="{{c.pinWork}}" aria-label="{{c.workPinLabel}}" style="{{c.workPinStyle}}"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M12 13v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></sc-if>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <sc-for list="{{c.traits}}" as="t" hint-placeholder-count="2">
+                  <button onClick="{{t.pin}}" aria-pressed="{{t.pinned}}" style="{{t.style}}"><sc-if value="{{t.canPin}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M12 13v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></sc-if>{{t.pole}} <span style="font-size: 11px; color: #8494b3">{{t.band}}</span></button>
+                </sc-for>
+              </div>
+              <sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 4px; font-family: Newsreader, Georgia, serif; font-style: italic; font-size: 14px; line-height: 1.4; color: #9fb0cc">
+                  <sc-for list="{{c.traits}}" as="t" hint-placeholder-count="2"><span><span style="font-style: normal; font-family: 'Public Sans', sans-serif; font-size: 12px; color: #c8d3e6">{{t.pole}}:</span> {{t.trope}}</span></sc-for>
+                </div>
+                <div style="border-top: 1px solid #22355e; padding-top: 8px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #9fb0cc"><span>{{c.looks}}</span><button style="background: none; border: 0; padding: 0; color: #c9a227; font: 12px 'Public Sans', sans-serif; text-decoration: underline; cursor: pointer">genes</button></div>
+              </sc-if>
+              <sc-if value="{{c.canPick}}" hint-placeholder-val="{{ true }}"><button onClick="{{c.pick}}" style="{{c.pickStyle}}">{{c.pickLabel}}</button></sc-if>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{console}}" hint-placeholder-val="{{ true }}">
+    <div style="border-top: 1px solid #22355e; background: #040b17">
+      <div style="display: flex; align-items: baseline; gap: 10px; padding: 6px 24px; border-bottom: 1px solid #132441"><span style="font-family: Spectral, Georgia, serif; font-size: 11px; letter-spacing: 0.14em; color: #8494b3">WHAT YOU ARE TYPING</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #9fb0cc">{{logCount}}</span><span style="font-size: 12px; color: #8494b3">Command names here are proposed; lineage has no verbs yet.</span></div>
+      <div style="height: 92px; overflow: hidden; padding: 8px 24px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.45">
+        <sc-for list="{{log}}" as="l" hint-placeholder-count="3">
+          <div><span style="color: #c9a227">›</span> <span style="color: #9fb0cc">{{l.cmd}}</span> <span style="color: #e6e9ef">{{l.said}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <div style="border-top: 1px solid #22355e; background: #0d1c38">
+    <div style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 24px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8494b3"><span style="color: #c9a227">&gt;</span>hover a highlighted word to preview its command</div>
+    <label style="display: flex; align-items: center; gap: 10px; margin: 0 24px 16px; height: 44px; padding: 0 14px; background: #040b17; border: 1px solid #35507f; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #c9a227">›<input aria-label="Command" placeholder="embody fathers draw" style="flex-grow: 1; height: 42px; background: transparent; border: 0; color: #f2f5fa; font: 14px 'IBM Plex Mono', monospace; outline: none"></label>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"live":{"editor":"boolean","default":true},"speciesRandom":{"editor":"boolean","default":false},"console":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1540}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'standard', selF: 0, selM: null, drawF: 0, drawM: 0, sib: 0, budget: 90, spent: 10, usedF: false, usedM: false,
+      pinsF: [], pinsM: [{ kind: 'trait', value: 'Patient' }],
+      spPinned: false, spIdx: 0,
+      log: [{ cmd: 'embody family standard', said: 'Three fathers and three mothers drawn (−10 ⓩ).' }, { cmd: 'embody pin mothers patient', said: 'Your one mother pin: Patient.' }] };
+  }
+  say(cmd, said, patch) { this.setState({ ...(patch || {}), log: [...this.state.log, { cmd, said }].slice(-4) }); }
+  renderVals() {
+    const POOL_F = [
+      { name: 'Otto Mercer', age: 52, posA: 'a dyer at', biz: 'the Wharfside dyehouse', years: 19, looks: 'Brown eyes, dark hair', traits: [['Patient', 'defined', 'Kept the woad vat sweet through two bad winters.'], ['Curious', 'leaning', 'Bought every new mordant the colorman stocked.']] },
+      { name: 'Bram Fletcher', age: 47, posA: 'a ferryman at', biz: 'Nesbit’s ferry', years: 11, looks: 'Blue eyes, fair hair', traits: [['Calm', 'defined', 'Brought the ferry in through the spring flood.'], ['Shy', 'leaning', 'Took the night crossings so he could work alone.']] },
+      { name: 'Jonas Reed', age: 58, posA: 'a teller at', biz: 'Goodkin', years: 24, looks: 'Green eyes, dark hair', traits: [['Honest', 'entrenched', 'Kept his word at the counting house for twenty years.'], ['Stubborn', 'defined', 'Refused the new ledger until they retired the old one.']] },
+      { name: 'Hal Ashby', age: 44, posA: 'a sawyer at', biz: 'the sawmill', years: 14, looks: 'Brown eyes, red hair', traits: [['Bold', 'defined', 'Went into the race to free the wheel himself.'], ['Warm', 'leaning', 'Fed the new hands from his own pot.']] },
+      { name: 'Finn Webb', age: 50, posA: 'a hand at', biz: 'the farm outfit', years: 20, looks: 'Blue eyes, dark hair', traits: [['Diligent', 'defined', 'Never missed a frost watch.'], ['Content', 'leaning', 'Turned down the foreman’s job twice.']] },
+      { name: 'Dane Cole', age: 61, posA: 'a plumber at', biz: 'the plumber’s yard', years: 30, looks: 'Grey eyes, grey hair', traits: [['Fair', 'defined', 'Charged the widow on Kestrel Row what he charged the mayor.'], ['Cautious', 'leaning', 'Tested every joint twice.']] },
+    ];
+    const POOL_M = [
+      { name: 'Greta Hale', age: 49, posA: 'a potter at', biz: 'the Delight pottery', years: 15, looks: 'Brown eyes, red hair', traits: [['Diligent', 'defined', 'Threw a hundred bowls a day the summer the kiln was new.'], ['Warm', 'leaning', 'Taught every apprentice’s child to center clay.']] },
+      { name: 'Iris Holt', age: 44, posA: 'a nurse at', biz: 'the infirmary', years: 12, looks: 'Blue eyes, fair hair', traits: [['Compassionate', 'entrenched', 'Gave blood every shortage.'], ['Bold', 'defined', 'Walked into the dyehouse fire for the apprentice.']] },
+      { name: 'Sela Brook', age: 55, posA: 'a chandler at', biz: 'the Wharfside chandlery', years: 20, looks: 'Brown eyes, dark hair', traits: [['Greedy', 'defined', 'Sold the yellow candles as the pale ones by lamplight.'], ['Candid', 'leaning', 'Told every customer which wick would smoke.']] },
+      { name: 'Cora Vance', age: 46, posA: 'a laundress at', biz: 'the Wharfside laundry', years: 17, looks: 'Green eyes, fair hair', traits: [['Gregarious', 'defined', 'Knew every family’s news before the paper did.'], ['Temperate', 'leaning', 'Never took the gin the bargemen offered.']] },
+      { name: 'Edda Nash', age: 53, posA: 'a reeler at', biz: 'the Wharfside mill', years: 22, looks: 'Brown eyes, dark hair', traits: [['Cautious', 'defined', 'Kept her savings in three different banks.'], ['Honest', 'leaning', 'Returned a purse she found on the mill floor.']] },
+      { name: 'Pia Greer', age: 41, posA: 'a teller at', biz: 'Goodkin', years: 9, looks: 'Hazel eyes, dark hair', traits: [['Ambitious', 'defined', 'Made head teller in four years.'], ['Curious', 'leaning', 'Read every ledger in the vault.']] },
+    ];
+    const TROPE_PH = '[A trope from this parent’s past that earned it]';
+    const st = this.state;
+    const SP = ['Human', 'Elf', 'Dwarf', 'Halfling'];
+    const spRandom = this.props.speciesRandom ?? false;
+    const spWord = spRandom ? SP[st.spIdx] : 'Human';
+    const cost = (n) => Math.round(4 * Math.pow(1 + n, 1.5));
+    const costF = cost(st.pinsF.length), costM = cost(st.pinsM.length);
+    const pinStyle = (on) => 'display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px; cursor: pointer; font: 500 13px Public Sans, sans-serif; color: #f2f5fa; ' +
+      (on ? 'background: #e8705c26; border: 1px solid #e8705c' : 'background: #071224; border: 1px solid #35507f');
+    const mode = st.mode, full = mode === 'full', standard = mode === 'standard', random = mode === 'random';
+    const side = (pool, draw, sel, pins, k, colour, word) => {
+      const key = k === 'f' ? 'pinsF' : 'pinsM';
+      const has = (kind, v) => pins.some((x) => x.kind === kind && x.value === v);
+      const toggle = (kind, value, extra) => {
+        if (random) return;
+        const on = has(kind, value);
+        const kept = standard ? [] : pins.filter((x) => kind !== 'work' || x.kind !== 'work');
+        const next = on ? pins.filter((x) => !(x.kind === kind && x.value === value)) : [...kept, { kind, value, ...(extra || {}) }];
+        this.say('embody pin ' + word + 's ' + (on ? '--off ' : '') + value.toLowerCase(), on ? 'Unpinned from your standing ' + word + '.' : 'Added to your standing ' + word + '. Next draw costs ' + cost(next.length) + ' ⓩ.', { [key]: next });
+      };
+      const list = [0, 1, 2].map((i) => {
+        const base = pool[(draw * 3 + i) % pool.length];
+        let p = { ...base, traits: base.traits.map((t) => t.slice()) };
+        const tp = pins.filter((x) => x.kind === 'trait').map((x) => x.value);
+        p.traits = [...tp.map((v) => p.traits.find((t) => t[0] === v) || [v, 'defined', TROPE_PH]), ...p.traits.filter((t) => tp.indexOf(t[0]) < 0)].slice(0, Math.max(3, tp.length));
+        const wp = pins.find((x) => x.kind === 'work');
+        if (wp) { p.posA = wp.posA; p.biz = wp.value; }
+        const open = sel === i;
+        return {
+          name: p.name, meta: spWord + ', ' + p.age, posA: p.posA, biz: p.biz, years: p.years, looks: p.looks, open,
+          style: 'display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px; ' + (open ? 'background: #15274a; border: 2px solid ' + colour : 'background: #0d1c38; border: 2px solid #22355e'),
+          workStyle: 'display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.45; color: #c8d3e6; padding: 6px 8px; border-radius: 8px; ' + (has('work', p.biz) ? 'background: #e8705c1a; border: 1px solid #e8705c' : 'border: 1px solid transparent'),
+          workPinLabel: (has('work', p.biz) ? 'Unpin ' : 'Pin ') + p.biz + ' for every ' + word,
+          workPinStyle: 'flex-shrink: 0; width: 30px; height: 30px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #f2f5fa; ' + (has('work', p.biz) ? 'background: #e8705c40; border: 1px solid #e8705c' : 'background: transparent; border: 1px solid #35507f'),
+          pinWork: () => toggle('work', p.biz, { posA: p.posA }),
+          traits: p.traits.map((t) => ({ pole: t[0], band: t[1], trope: t[2], pinned: has('trait', t[0]), style: pinStyle(has('trait', t[0])), pin: () => toggle('trait', t[0]) })),
+          pick: () => this.say('embody ' + word + ' ' + (i + 1), 'Your ' + word + ': ' + p.name + '.', { [k === 'f' ? 'selF' : 'selM']: i, sib: 0 }),
+          pickLabel: open ? 'Your ' + word : 'Choose ' + p.name.split(' ')[0],
+          pickStyle: 'min-height: 40px; border-radius: 8px; cursor: pointer; font: 600 13px Public Sans, sans-serif; ' + (open ? 'background: transparent; border: 1px solid ' + colour + '; color: #f2f5fa' : 'background: #15274a; border: 1px solid #35507f; color: #f2f5fa'),
+          first: p.name.split(' ')[0], surname: p.name.split(' ')[1],
+          canPin: !random, canPick: !random,
+        };
+      });
+      list.forEach((c) => c.traits.forEach((t) => { t.canPin = !random; }));
+      return random ? list.filter((c) => c.open) : list;
+    };
+    const F = side(POOL_F, st.drawF, st.selF, st.pinsF, 'f', '#5b8fd6', 'father');
+    const M = side(POOL_M, st.drawM, st.selM, st.pinsM, 'm', '#4a9d8f', 'mother');
+    const f = st.selF === null ? null : F[st.selF], m = st.selM === null ? null : M[st.selM];
+    const spend = (n, cmd, what, patch) => {
+      if (st.budget < n) { this.say(cmd, 'Not enough left for that.'); return; }
+      this.say(cmd, what + ' (−' + n + ' ⓩ, ' + (st.budget - n) + ' ⓩ left).', { ...patch, budget: st.budget - n, spent: st.spent + n });
+    };
+    const chips = (pins, key, word) => pins.map((p) => ({ kind: p.kind === 'work' ? 'worked at' : 'trait', label: p.value,
+      unpin: () => this.say('embody pin ' + word + 's --off ' + p.value.toLowerCase(), 'Unpinned from your standing ' + word + '.', { [key]: pins.filter((x) => x !== p) }) }));
+    const rolled = !!(f && m);
+    const sibs = rolled ? [
+      [['Patient', 'defined', 'from your mother, ' + m.first], ['Bold', 'leaning', 'from your father, ' + f.first], ['Curious', 'leaning', 'your own']],
+      [['Compassionate', 'defined', 'from your mother, ' + m.first], ['Guarded', 'leaning', 'your own']],
+    ][st.sib] : [];
+    const fromStyle = (s) => 'font-size: 12px; ' + (s.indexOf('father') >= 0 ? 'color: #8fb4e6' : s.indexOf('mother') >= 0 ? 'color: #6bbfaf' : 'color: #9fb0cc');
+    const pinCountLine = (n) => n ? n + ' pin' + (n > 1 ? 's' : '') + ' · each one raises the draw price' : 'Drawing at random';
+    return {
+      live: this.props.live ?? true, console: this.props.console ?? true,
+      speciesRandom: spRandom, familySpecies: SP[st.spIdx], speciesPinned: st.spPinned,
+      speciesPinLabel: st.spPinned ? 'Pinned' : 'Pin species',
+      speciesPinStyle: pinStyle(st.spPinned),
+      pinSpecies: () => this.say('embody pin species' + (st.spPinned ? ' --off' : ''), st.spPinned ? 'Species unpinned.' : 'The family stays ' + SP[st.spIdx] + '.', { spPinned: !st.spPinned }),
+      redrawSpecies: () => { if (!st.spPinned) spend(6, 'embody species reroll', 'A new species; both sides redrawn', { spIdx: (st.spIdx + 1) % SP.length, drawF: st.drawF + 1, drawM: st.drawM + 1, selF: null, selM: null }); },
+      speciesWord: spWord.toLowerCase(), speciesWordCap: spWord,
+      budget: st.budget, spentLine: st.spent ? st.spent + ' ⓩ spent on drawing' : 'nothing spent yet',
+      costF, costM,
+      pinsF: chips(st.pinsF, 'pinsF', 'father'), pinsM: chips(st.pinsM, 'pinsM', 'mother'),
+      noPinsF: st.pinsF.length === 0, noPinsM: st.pinsM.length === 0,
+      pinsFCount: pinCountLine(st.pinsF.length), pinsMCount: pinCountLine(st.pinsM.length),
+      fathers: F, mothers: M,
+      redrawF: () => (standard && !st.usedF) ? this.say('embody fathers draw', 'Three new fathers (your free redraw).', { drawF: st.drawF + 1, selF: null, usedF: true }) : spend(costF, 'embody fathers draw', 'Three new fathers, each with your pins', { drawF: st.drawF + 1, selF: null }),
+      redrawM: () => (standard && !st.usedM) ? this.say('embody mothers draw', 'Three new mothers (your free redraw).', { drawM: st.drawM + 1, selM: null, usedM: true }) : spend(costM, 'embody mothers draw', 'Three new mothers, each with your pins', { drawM: st.drawM + 1, selM: null }),
+      stdCostF: standard && !st.usedF ? 'free' : '−' + costF + ' ⓩ', stdCostM: standard && !st.usedM ? 'free' : '−' + costM + ' ⓩ',
+      full, standard, random, notRandom: !random,
+      headF: random ? 'YOUR FATHER' : full ? 'DRAWN' : 'FATHERS', headM: random ? 'YOUR MOTHER' : full ? 'DRAWN' : 'MOTHERS',
+      subF: random ? 'rolled for you' : full ? 'pick one · names are never pinnable' : 'pick one · pin one thing you want', subM: random ? 'rolled for you' : full ? 'pick one · names are never pinnable' : 'pick one · pin one thing you want',
+      rollAll: () => spend(5, 'embody family random', 'A new family, and a new you', { drawF: st.drawF + 1, drawM: st.drawM + 1, sib: (st.sib + 1) % 2 }),
+      modes: [
+        ['random', 'Surprise me', '0 ⓩ', 'Everything rolled for you: your parents and you. Keep all your starting money.', false],
+        ['standard', 'Pick your parents', '10 ⓩ', 'Choose from three fathers and three mothers. Pin one thing you want on each side, and redraw each side once.', true],
+        ['full', 'Full control', 'pay as you go', 'Build a standing father and mother from pins, draw as often as you can afford, and roll yourself again.', false],
+      ].map(([id, title, price, desc, badge]) => ({ title, price, desc, badge, on: mode === id,
+        style: 'text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; cursor: pointer; color: #f2f5fa; font-family: Public Sans, sans-serif; ' + (mode === id ? 'background: #15274a; border: 2px solid #c9a227' : 'background: #0d1c38; border: 2px solid #22355e'),
+        pick: () => { if (mode === id) return;
+          const base = { mode: id, sib: 0, usedF: false, usedM: false, drawF: st.drawF + 1, drawM: st.drawM + 1 };
+          if (id === 'random') this.say('embody family random', 'Your family is rolled. You keep all 100 ⓩ.', { ...base, selF: 0, selM: 0, pinsF: [], pinsM: [], budget: 100, spent: 0 });
+          else if (id === 'standard') this.say('embody family standard', 'Three fathers and three mothers drawn (−10 ⓩ).', { ...base, selF: null, selM: null, pinsF: [], pinsM: [], budget: 90, spent: 10 });
+          else this.say('embody family full', 'Pin what you want, then draw.', { ...base, selF: null, selM: null, budget: 100, spent: 0 }); } })),
+      waiting: !rolled, rolled,
+      waitLine: !f && !m ? 'Pick a father and a mother, and you’ll be rolled from them.' : !f ? 'Now pick a father.' : 'Now pick a mother.',
+      sibling: () => spend(3, 'embody roll', 'Rolled again from the same two', { sib: (st.sib + 1) % 2 }),
+      surname: rolled ? (st.sib ? m.surname : f.surname) : '', fatherFirst: f ? f.first : '', motherFirst: m ? m.first : '',
+      sibLine: st.sib ? ' · rolled again' : '',
+      temper: sibs.map(([pole, band, from]) => ({ pole, band, from, fromStyle: fromStyle(from) })),
+      findYou: sibs.map((t) => t[0].toLowerCase()).slice(0, 2).join(' and '),
+      drawn: st.sib ? 'Looking after people, from your mother' : 'How things react, from your father',
+      looks: st.sib ? 'Brown eyes, red hair' : 'Blue eyes, fair hair', blood: st.sib ? 'B' : 'A',
+      log: st.log, logCount: st.log.length,
+    };
+  }
+}
+</script>
+</body>
+</html>

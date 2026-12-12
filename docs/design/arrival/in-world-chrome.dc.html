@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saxonberg — in the world</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500&family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#071224}
+a{color:#c9a227}a:hover{color:#e0bd4a}
+</style>
+</helmet>
+<div style="height: 960px; background: #071224; color: #f2f5fa; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <header style="height: 56px; flex-shrink: 0; background: #0d1c38; border-bottom: 1px solid #22355e; display: flex; align-items: center; padding: 0 12px 0 16px; gap: 12px">
+    <svg viewBox="0 0 100 100" width="30" height="30" role="img" aria-label="Saxonberg"><circle cx="50" cy="50" r="49" fill="#FFFFFF"></circle><circle cx="50" cy="50" r="45" fill="#BF0A30"></circle><g transform="translate(50 50) scale(0.6) translate(-50 -50)" fill="none" stroke="#FFFFFF" stroke-width="6"><circle cx="50" cy="64.3" r="26"></circle><circle cx="66.5" cy="35.7" r="26"></circle><circle cx="33.5" cy="35.7" r="26"></circle></g></svg>
+
+    <button style="height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 8px; background: transparent; border: 1px solid #22355e; border-radius: 999px; color: #9fb0cc; font: 500 12px 'Public Sans', sans-serif; cursor: pointer">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: #4a9d8f"></span>connected</button>
+
+    <span style="width: 1px; height: 28px; background: #22355e"></span>
+
+    <button style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px 0 4px; background: transparent; border: 0; border-radius: 8px; color: #f2f5fa; font: 600 14px 'Public Sans', sans-serif; cursor: pointer">
+      <span style="width: 32px; height: 32px; border-radius: 50%; background: #35507f; display: flex; align-items: center; justify-content: center; font-size: 12px">MH</span>
+      Maren Holt
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="#9fb0cc" stroke-width="1.5"></path></svg>
+    </button>
+
+    <span style="width: 1px; height: 28px; background: #22355e"></span>
+
+    <nav aria-label="Shelf" style="flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden">
+      <sc-for list="{{shelf}}" as="w" hint-placeholder-count="6">
+        <button style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; height: 44px; padding: 0 10px; background: transparent; border: 0; border-radius: 6px; color: #f2f5fa; cursor: pointer; font-family: 'Public Sans', sans-serif">
+          <span style="font-size: 10px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">{{w.k}}</span>
+          <span style="font-size: 14px; white-space: nowrap">{{w.v}}</span>
+        </button>
+      </sc-for>
+      <button aria-label="Add a widget to the shelf" style="width: 32px; height: 32px; border: 1px dashed #35507f; border-radius: 6px; background: transparent; color: #9fb0cc; font-size: 16px; cursor: pointer">+</button>
+    </nav>
+
+    <sc-if value="{{onAirChip}}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{goWatch}}" style="height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 8px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 600 13px 'Public Sans', sans-serif; cursor: pointer">
+        <span style="font-size: 10px; letter-spacing: 0.12em; font-weight: 700; color: #FFFFFF; background: #BF0A30; box-shadow: 0 0 0 1px #FFFFFF; border-radius: 3px; padding: 2px 5px">LIVE</span>Watch the show</button>
+    </sc-if>
+
+    <button style="height: 36px; padding: 0 12px; background: transparent; border: 1px solid #22355e; border-radius: 8px; color: #f2f5fa; font: 500 13px 'Public Sans', sans-serif; cursor: pointer">Views</button>
+    <button style="height: 36px; padding: 0 12px; background: transparent; border: 1px solid #22355e; border-radius: 8px; color: #f2f5fa; font: 500 13px 'Public Sans', sans-serif; cursor: pointer">Settings</button>
+  </header>
+
+  <div style="flex-grow: 1; min-height: 0; display: flex">
+    <nav aria-label="Modes" style="width: 132px; flex-shrink: 0; background: #0d1c38; border-right: 1px solid #22355e; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="5">
+        <button onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button>
+      </sc-for>
+    </nav>
+
+    <aside style="width: 260px; flex-shrink: 0; border-right: 1px solid #22355e; background: #071224; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+      <sc-if value="{{isWatch}}" hint-placeholder-val="{{ true }}">
+        <div style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600; padding: 4px 4px 0">TUNED</div>
+        <div style="background: #15274a; border: 1px solid #35507f; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #e8705c"></span>[Program]</span>
+          <span style="font-size: 12px; color: #9fb0cc">[host] · on [carrier]</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{isExplore}}" hint-placeholder-val="{{ false }}">
+        <div style="font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600; padding: 4px 4px 0">HERE</div>
+        <div style="background: #0d1c38; border: 1px solid #22355e; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-family: Spectral, Georgia, serif; font-size: 18px">The Lounge</span>
+          <span style="font-size: 12px; color: #9fb0cc; line-height: 1.5">[place card: ways out, who's here, what's here]</span>
+        </div>
+      </sc-if>
+    </aside>
+
+    <main style="flex-grow: 1; min-width: 0; display: flex">
+      <section style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; background: #0b0f17">
+        <sc-if value="{{isWatch}}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 12px; border-bottom: 1px solid #1c2433">
+            <div data-picture-slot style="position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 420px; background: #000000; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #8494b3">Stream player (focal)
+              <span style="position: absolute; right: 10px; bottom: 10px; padding: 4px 8px; border-radius: 4px; background: #000000b3; color: #f2f5fa; font-size: 12px">sound on</span>
+            </div>
+          </div>
+        </sc-if>
+        <div style="height: 40px; flex-shrink: 0; border-bottom: 1px solid #1c2433; display: flex; align-items: center; gap: 4px; padding: 0 12px">
+          <span style="padding: 6px 12px; border-radius: 6px; background: #1c2433; font-size: 13px">All</span>
+          <span style="padding: 6px 12px; font-size: 13px; color: #9fb0cc">Aether</span>
+        </div>
+        <div style="flex-grow: 1; min-height: 0; overflow: hidden; padding: 16px 24px; display: flex; flex-direction: column; gap: 10px; font-family: Newsreader, Georgia, serif; font-size: 16px; line-height: 1.55; color: #e6e9ef">
+          <div style="font-family: Spectral, Georgia, serif; font-size: 19px; color: #f2f5fa">The Lounge</div>
+          <div>[Room description, from the world.]</div>
+          <div style="color: #9fb0cc">Ways out: <span style="color: #6bbfaf">[way]</span>, <span style="color: #6bbfaf">[way]</span>.</div>
+          <div><span style="color: #c9a227">Katie</span> says, “Welcome in. First time?”</div>
+        </div>
+        <div style="border-top: 1px solid #1c2433; padding: 12px 16px; display: flex; align-items: center; gap: 10px">
+          <span style="font-family: 'IBM Plex Mono', monospace; color: #c9a227">›</span>
+          <span style="flex-grow: 1; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #8494b3">type a command, or click something</span>
+        </div>
+      </section>
+
+      <aside style="width: 340px; flex-shrink: 0; border-left: 1px solid #22355e; background: #071224; padding: 12px; display: flex; flex-direction: column; gap: 12px">
+        <sc-if value="{{isWatch}}" hint-placeholder-val="{{ true }}">
+          <div style="flex-grow: 1; background: #0b0f17; border: 1px solid #22355e; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden">
+            <div style="padding: 10px 14px; border-bottom: 1px solid #1c2433; font-size: 11px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">STREAM CHAT</div>
+            <div style="flex-grow: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45">
+              <div><span style="color: #a78bfa">[viewer]</span> <span style="color: #c8d3e6">[relayed chat line]</span></div>
+              <div><span style="color: #6bbfaf">Maren Holt</span> <span style="color: #c8d3e6">[your line, from in the world]</span></div>
+              <div><span style="color: #a78bfa">[viewer]</span> <span style="color: #c8d3e6">[relayed chat line]</span></div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{isExplore}}" hint-placeholder-val="{{ false }}">
+          <div style="border: 1px dashed #22355e; border-radius: 10px; padding: 14px; font-size: 13px; color: #8494b3">Cards you open land here.</div>
+        </sc-if>
+      </aside>
+    </main>
+  </div>
+
+  <footer style="height: 36px; flex-shrink: 0; background: #0d1c38; border-top: 1px solid #22355e; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 12px">
+    <span style="font-family: 'IBM Plex Mono', monospace; color: #8494b3">{{preview}}</span>
+    <span style="flex-grow: 1"></span>
+    <span style="color: #8494b3">Tray</span>
+    <span style="padding: 3px 10px; border: 1px solid #22355e; border-radius: 999px; color: #9fb0cc">[minimized card]</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"live":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'watch' }; }
+  renderVals() {
+    const live = this.props.live ?? true;
+    const MODES = [['chat', 'Chat'], ['explore', 'Explore'], ['watch', 'Watch'], ['build', 'Build'], ['govern', 'Govern']];
+    const mode = this.state.mode === 'watch' || this.state.mode === 'explore' ? this.state.mode : 'explore';
+    return {
+      shelf: [
+        { k: 'TIME', v: '[time]' }, { k: 'COIN', v: '[balance]' }, { k: 'BODY', v: '[state]' },
+        { k: 'PLAY', v: '[band]' }, { k: 'AETHER', v: '[unread]' }, { k: 'ONLINE', v: '[N]' },
+      ],
+      modes: MODES.map(([id, label]) => ({ label, pick: () => this.setState({ mode: id }),
+        style: 'height: 40px; padding: 0 12px; text-align: left; border: 0; border-radius: 6px; cursor: pointer; font: 500 14px Public Sans, sans-serif; ' +
+          (id === this.state.mode ? 'background: #15274a; color: #f2f5fa; box-shadow: inset 3px 0 0 #c9a227' : 'background: transparent; color: #9fb0cc') })),
+      isWatch: mode === 'watch', isExplore: mode === 'explore',
+      onAirChip: live && mode !== 'watch',
+      goWatch: () => this.setState({ mode: 'watch' }),
+      preview: this.state.mode === 'watch' || !live ? 'cockpit mode ' + this.state.mode : 'Watch the show: sends cockpit mode watch',
+    };
+  }
+}
+</script>
+</body>
+</html>

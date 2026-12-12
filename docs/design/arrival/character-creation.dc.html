@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saxonberg — make a character</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500&family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#071224}
+a{color:#c9a227}a:hover{color:#e0bd4a}
+input::placeholder{color:#8494b3}
+</style>
+</helmet>
+<div style="min-height: 1320px; background: #071224; color: #f2f5fa; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <div style="height: 56px; border-bottom: 1px solid #22355e; background: #0d1c38; padding: 0 24px; display: flex; align-items: center; gap: 14px">
+    <svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFFFFF"></circle><circle cx="50" cy="50" r="45" fill="#BF0A30"></circle><g transform="translate(50 50) scale(0.6) translate(-50 -50)" fill="none" stroke="#FFFFFF" stroke-width="6"><circle cx="50" cy="64.3" r="26"></circle><circle cx="66.5" cy="35.7" r="26"></circle><circle cx="33.5" cy="35.7" r="26"></circle></g></svg>
+    <span style="font-family: Spectral, Georgia, serif; letter-spacing: 0.16em; font-size: 16px">SAXONBERG</span>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #8494b3">Signed in as <span style="color: #f2f5fa">[account name]</span></span>
+    <a href="#" style="font-size: 13px; color: #9fb0cc">Sign out</a>
+  </div>
+
+  <div style="flex-grow: 1; padding: 36px 32px">
+    <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <sc-if value="{{withLineage}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 12px; letter-spacing: 0.14em; color: #8494b3; font-weight: 600">STEP 1 OF 2</span>
+          </sc-if>
+          <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 36px; line-height: 1.1">Make your character</h1>
+          <p style="margin: 0; font-size: 15px; color: #9fb0cc">Pick a species and a name, or leave it to chance. No classes or stats: you get good at things by doing them.</p>
+        </div>
+
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 13px; letter-spacing: 0.14em; color: #c9a227; font-weight: 600">SPECIES</h2>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+            <button onClick="{{rollSpecies}}" style="{{randomStyle}}">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="#c9a227" stroke-width="1.6"></rect><circle cx="8.5" cy="8.5" r="1.5" fill="#c9a227"></circle><circle cx="15.5" cy="15.5" r="1.5" fill="#c9a227"></circle><circle cx="12" cy="12" r="1.5" fill="#c9a227"></circle></svg>
+              <span style="font-size: 15px; font-weight: 600">Random</span>
+            </button>
+            <sc-for list="{{species}}" as="s" hint-placeholder-count="10">
+              <button onClick="{{s.pick}}" style="{{s.style}}">
+                <span style="width: 40px; height: 40px; border-radius: 6px; background: #15274a; flex-shrink: 0"></span>
+                <span style="font-size: 15px; font-weight: 500">{{s.label}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{rolled}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; color: #9fb0cc">Rolled at random: <strong style="color: #f2f5fa">{{speciesLabel}}</strong>. <button onClick="{{rollSpecies}}" style="background: none; border: 0; padding: 0; color: #c9a227; font: inherit; text-decoration: underline; cursor: pointer">Roll again</button></span>
+          </sc-if>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 13px; letter-spacing: 0.14em; color: #c9a227; font-weight: 600">NAME</h2>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9fb0cc">Given name
+              <input value="{{given}}" onChange="{{setGiven}}" placeholder="—" style="height: 44px; padding: 0 12px; background: #040b17; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 16px 'Public Sans', sans-serif">
+            </label>
+            <sc-if value="{{noLineage}}" hint-placeholder-val="{{ true }}">
+              <label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9fb0cc">Surname
+                <input value="{{surname}}" onChange="{{setSurname}}" placeholder="optional" style="height: 44px; padding: 0 12px; background: #040b17; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 16px 'Public Sans', sans-serif">
+              </label>
+            </sc-if>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+            <sc-if value="{{nameSet}}" hint-placeholder-val="{{ false }}">
+              <span style="min-height: 40px; display: inline-flex; align-items: center; font-size: 14px; color: #6bbfaf">✓ {{fullName}}</span>
+            </sc-if>
+            <sc-if value="{{nameUnset}}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{keep}}" style="min-height: 40px; padding: 0 14px; background: #c9a227; border: 1px solid #c9a227; border-radius: 8px; color: #171204; font: 600 14px 'Public Sans', sans-serif; cursor: pointer">Use this name</button>
+            </sc-if>
+            <button onClick="{{suggest}}" style="min-height: 40px; padding: 0 14px; background: #15274a; border: 1px solid #35507f; border-radius: 8px; color: #f2f5fa; font: 500 14px 'Public Sans', sans-serif; cursor: pointer">Suggest another</button>
+            <sc-if value="{{withLineage}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 13px; color: #8494b3">Your surname comes from your family, next.</span>
+            </sc-if>
+          </div>
+        </section>
+
+        <div style="display: flex; gap: 32px; flex-wrap: wrap">
+          <section style="display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0; font-size: 13px; letter-spacing: 0.14em; color: #c9a227; font-weight: 600">SEX</h2>
+            <div style="display: flex; gap: 8px">
+              <sc-for list="{{sexes}}" as="o" hint-placeholder-count="3">
+                <button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button>
+              </sc-for>
+            </div>
+          </section>
+          <section style="display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0; font-size: 13px; letter-spacing: 0.14em; color: #c9a227; font-weight: 600">PRONOUNS</h2>
+            <div style="display: flex; gap: 8px">
+              <sc-for list="{{pronouns}}" as="o" hint-placeholder-count="3">
+                <button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+
+        <section aria-label="Console" style="background: #040b17; border: 1px solid #22355e; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; border-bottom: 1px solid #132441"><span style="font-family: Spectral, Georgia, serif; font-size: 11px; letter-spacing: 0.14em; color: #8494b3">WHAT YOU ARE TYPING</span><span style="font-size: 12px; color: #8494b3">Every click is a real command, the same one you could type below.</span></div>
+          <div style="height: 132px; overflow: hidden; padding: 10px 14px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.45">
+            <sc-for list="{{log}}" as="l" hint-placeholder-count="3">
+              <div><span style="color: #c9a227">›</span> <span style="color: #9fb0cc">{{l.cmd}}</span><br><span style="color: #e6e9ef">{{l.said}}</span></div>
+            </sc-for>
+          </div>
+        </section>
+
+        <div style="border-top: 1px solid #22355e; padding-top: 20px; display: flex; flex-direction: column; gap: 16px">
+          <sc-if value="{{first}}" hint-placeholder-val="{{ true }}">
+            <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #9fb0cc">You're joining <strong style="color: #f2f5fa; font-weight: 600">the Compact</strong>, Saxonberg's polity: an equal voice in every debate from today, and a vote that grows with what you do. This character casts it. <a href="#">What membership means</a></p>
+          </sc-if>
+          <sc-if value="{{later}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #9fb0cc">Another character on your membership. <strong style="color: #f2f5fa; font-weight: 600">[Compact character]</strong> still casts your vote.</p>
+          </sc-if>
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+            <sc-if value="{{hasMissing}}" hint-placeholder-val="{{ true }}">
+              <span style="font-size: 14px; color: #9fb0cc">Still missing: <span style="color: #f2f5fa">{{missingText}}</span></span>
+            </sc-if>
+            <span style="flex-grow: 1"></span>
+            <sc-if value="{{readyLive}}" hint-placeholder-val="{{ false }}">
+              <a href="in-world-chrome.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; background: #15274a; border: 1px solid #35507f; color: #f2f5fa; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px">Enter, keep watching</a>
+            </sc-if>
+            <sc-if value="{{readyEnter}}" hint-placeholder-val="{{ false }}">
+              <a href="in-world-chrome.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #BF0A30; color: #FFFFFF; border-radius: 8px; box-shadow: 0 0 0 2px #FFFFFF; text-decoration: none; font-weight: 600; font-size: 15px">Step into Saxonberg</a>
+            </sc-if>
+            <sc-if value="{{readyNext}}" hint-placeholder-val="{{ false }}">
+              <a href="lineage.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #0A3161; border: 1px solid #35507f; color: #FFFFFF; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px">Next: your family →</a>
+            </sc-if>
+            <sc-if value="{{hasMissing}}" hint-placeholder-val="{{ true }}">
+              <button disabled style="min-height: 48px; padding: 0 24px; background: #15274a; color: #8494b3; border: 1px solid #22355e; border-radius: 8px; font: 600 15px 'Public Sans', sans-serif">{{lockedLabel}}</button>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+
+      <aside style="flex: 1 1 380px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <sc-if value="{{live}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 8px; max-width: 352px">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #9fb0cc"><span style="font-size: 10px; letter-spacing: 0.12em; font-weight: 700; color: #FFFFFF; background: #BF0A30; box-shadow: 0 0 0 1px #FFFFFF; border-radius: 3px; padding: 2px 6px">LIVE</span>[Program] with [host]</div>
+            <div data-picture-slot style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #040b17; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #8494b3">Stream player</div>
+          </div>
+        </sc-if>
+
+        <section aria-label="Species" style="background: #0d1c38; border: 1px solid #22355e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+          <figure style="margin: 0; background: #f2ebdc; border: 1px solid #d8cdb4; border-radius: 4px; padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px #00000059">
+            <div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #e4d9c2; border: 1px solid #d8cdb4; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6b5f48">Species illustration</div>
+            <figcaption style="display: flex; justify-content: space-between; gap: 8px; font-family: Newsreader, Georgia, serif; font-size: 13px; color: #2a2418"><span style="font-style: italic">{{binomial}}</span><span style="font-family: Spectral, Georgia, serif; letter-spacing: 0.12em; font-size: 11px">PLATE · {{plateNo}}</span></figcaption>
+          </figure>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-family: Spectral, Georgia, serif; font-size: 26px; line-height: 1.1">{{speciesLabel}}</span>
+            <p style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 16px; line-height: 1.5; color: #c8d3e6">{{description}}</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; color: #9fb0cc">
+            <sc-for list="{{ladder}}" as="r" hint-placeholder-count="7">
+              <span style="padding: 2px 8px; border: 1px solid #22355e; border-radius: 999px; background: #071224">{{r.v}}</span>
+            </sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 11px; letter-spacing: 0.14em; color: #c9a227; font-weight: 600">BIOLOGY</span>
+              <sc-for list="{{biology}}" as="r" hint-placeholder-count="5">
+                <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 11px; color: #8494b3">{{r.k}}</span><span style="font-size: 14px">{{r.v}}</span></div>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 11px; letter-spacing: 0.14em; color: #c9a227; font-weight: 600">ANATOMY</span>
+              <sc-for list="{{anatomy}}" as="r" hint-placeholder-count="5">
+                <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 11px; color: #8494b3">{{r.k}}</span><span style="font-size: 14px">{{r.v}}</span></div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="border-top: 1px solid #22355e; padding-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #9fb0cc">
+            <span style="font-size: 11px; letter-spacing: 0.14em; color: #c9a227; font-weight: 600">COMPOSITION</span>
+            <span>[tissue]</span>
+            <button style="background: none; border: 0; padding: 0; color: #c9a227; font: inherit; text-decoration: underline; cursor: pointer">Show density and edibility</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <div style="border-top: 1px solid #22355e; background: #0d1c38">
+    <div style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 24px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8494b3"><span style="color: #c9a227">&gt;</span>hover a highlighted word to preview its command</div>
+    <label style="display: flex; align-items: center; gap: 10px; margin: 0 24px 16px; height: 44px; padding: 0 14px; background: #040b17; border: 1px solid #35507f; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #c9a227">›<input aria-label="Command" placeholder="{{barHint}}" style="flex-grow: 1; height: 42px; background: transparent; border: 0; color: #f2f5fa; font: 14px 'IBM Plex Mono', monospace; outline: none"></label>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"firstCharacter":{"editor":"boolean","default":true},"live":{"editor":"boolean","default":true},"lineage":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { species: 'human', rolled: false, sex: null, sexRandom: false, given: 'Maren', surname: 'Holt', nameSet: false, pronouns: null, n: 0,
+      log: [{ cmd: 'embody species human', said: 'You will be human. Suggested name: Maren Holt.' }] };
+  }
+  push(cmd, said, patch) { this.setState({ ...(patch || {}), log: [...this.state.log, { cmd, said }].slice(-4) }); }
+  renderVals() {
+    const SPECIES = [
+      { id: 'human', label: 'Human', bi: 'Homo sapiens', d: 'Adaptable and ambitious; the striving majority of the [campus].', ladder: ['Animalia', 'Chordata', 'Mammalia', 'Primates', 'Hominidae', 'Homo', 'sapiens'], names: [['Maren', 'Holt'], ['Edwin', 'Calloway'], ['Ada', 'Brisk']] },
+      { id: 'elf', label: 'Elf', d: 'Keen-eyed and long-lived, with a measured, watchful grace.', names: [['Aelar', 'Silverleaf'], ['Maelis', 'Dawnrunner']] },
+      { id: 'dwarf', label: 'Dwarf', d: 'Stone-sturdy and stout, at home in the dark and the deep.', names: [['Dagna', 'Ironfist'], ['Thrain', 'Coalfoot']] },
+      { id: 'halfling', label: 'Halfling', d: 'Small, quick, and comfortable; fond of a good meal and a warm hole.', names: [['Pip', 'Underbough'], ['Rosie', 'Goodbarrel']] },
+      { id: 'half-orc', label: 'Half-orc', d: 'Broad and powerful, with a keen nose and a quiet steadiness.', names: [['Dench', 'Gell'], ['Ovak', 'Rusk']] },
+      { id: 'tiefling', label: 'Tiefling', d: 'Horned and ember-eyed, carrying an old, infernal heat.', names: [['Nyx', 'Ashborne'], ['Lucan', 'Cinderfell']] },
+      { id: 'dragonborn', label: 'Dragonborn', d: 'Scaled and proud, with the bearing of an elder wyrm.', names: [['Arjhan', 'Myastan'], ['Sora', 'Yarjerit']] },
+      { id: 'gnome', label: 'Gnome', d: 'Small, wiry, and tirelessly curious; a tinker-folk of the deep places.', names: [['Orryn', 'Fizzlewick'], ['Bimpnottin', 'Gearsley']] },
+      { id: 'half-elf', label: 'Half-elf', d: 'Between two worlds; elven poise and human drive, at home in neither fully.', names: [['Tessa', 'Wren'], ['Corin', 'Vale']] },
+      { id: 'orc', label: 'Orc', d: 'Broad and fierce, keen-nosed and short-lived; intense from first breath to last.', names: [['Grusk', 'Ironhide'], ['Shura', 'Redmaw']] },
+    ];
+    const st = this.state;
+    const first = this.props.firstCharacter ?? true;
+    const live = this.props.live ?? true;
+    const lin = this.props.lineage ?? false;
+    const sp = SPECIES.find((s) => s.id === st.species) || SPECIES[0];
+    const chip = (on) => 'min-height: 44px; padding: 0 18px; border-radius: 999px; font: 500 14px Public Sans, sans-serif; cursor: pointer; ' +
+      (on ? 'background: #c9a227; color: #171204; border: 1px solid #c9a227' : 'background: #0d1c38; color: #f2f5fa; border: 1px solid #35507f');
+    const tile = (on) => 'display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px; border-radius: 10px; cursor: pointer; color: #f2f5fa; text-align: left; font-family: Public Sans, sans-serif; ' +
+      (on ? 'background: #15274a; border: 2px solid #c9a227' : 'background: #0d1c38; border: 2px solid #22355e');
+    const choose = (s, rolled) => {
+      const nm = s.names[0];
+      this.push('embody species ' + s.id, (rolled ? 'Rolled at random: ' : 'You will be ') + (rolled ? s.label : (/^[aeiou]/i.test(s.label) ? 'an ' : 'a ') + s.label.toLowerCase()) + '. Suggested name: ' + nm.join(' ').trim() + '.', { species: s.id, rolled, given: nm[0], surname: nm[1], nameSet: false, n: 0 });
+    };
+    const full = (lin ? [st.given] : [st.given, st.surname]).filter(Boolean).join(' ');
+    const missing = [];
+    if (!st.nameSet) missing.push('name');
+    if (!st.sex) missing.push('sex');
+    if (!st.pronouns) missing.push('pronouns');
+    const ready = missing.length === 0;
+    const ph = (k) => ({ k, v: '[' + k.toLowerCase() + ']' });
+    return {
+      first, later: !first, live, withLineage: lin, noLineage: !lin,
+      randomStyle: tile(false),
+      rollSpecies: () => { const others = SPECIES.filter((s) => s.id !== st.species); choose(others[Math.floor(Math.random() * others.length)], true); },
+      species: SPECIES.map((s) => ({ ...s, style: tile(s.id === st.species), pick: () => { if (s.id !== st.species || st.rolled) choose(s, false); } })),
+      rolled: st.rolled, plateNo: ['I','II','III','IV','V','VI','VII','VIII','IX','X'][SPECIES.indexOf(sp)], speciesLabel: sp.label, binomial: sp.bi || '[Binomial]', description: sp.d,
+      ladder: (sp.ladder || ['[Kingdom]', '[Phylum]', '[Class]', '[Order]', '[Family]', '[Genus]', '[species]']).map((v) => ({ v })),
+      biology: ['Lifespan', 'Active', 'Diet', 'Vision', 'Smell'].map(ph),
+      anatomy: ['Body plan', 'Senses', 'Locomotion', 'Held up by', 'Articulation'].map(ph),
+      sexes: [['female', 'Female'], ['male', 'Male'], ['random', 'Random']].map(([x, l]) => ({ label: x === 'random' && st.sexRandom ? 'Random: ' + st.sex : l,
+        style: chip(x === 'random' ? st.sexRandom : (!st.sexRandom && st.sex === x)),
+        pick: () => { if (x === 'random') { const r = Math.random() < 0.5 ? 'female' : 'male'; this.push('embody sex random', 'Rolled at random: ' + r + '.', { sex: r, sexRandom: true }); } else this.push('embody sex ' + x, 'Your body will be ' + x + '.', { sex: x, sexRandom: false }); } })),
+      pronouns: ['he', 'she', 'they'].map((x) => ({ label: x, style: chip(st.pronouns === x), pick: () => this.push('embody pronouns ' + x, 'People will say ' + x + '.', { pronouns: x }) })),
+      given: st.given, surname: st.surname, nameSet: st.nameSet, nameUnset: !st.nameSet, fullName: full,
+      setGiven: (e) => this.setState({ given: e.target.value, nameSet: false }),
+      setSurname: (e) => this.setState({ surname: e.target.value, nameSet: false }),
+      keep: () => { if (full) this.push('embody name ' + full, 'You will be called ' + full + '.', { nameSet: true }); },
+      suggest: () => { const n = (st.n + 1) % sp.names.length; const nm = sp.names[n]; this.push('embody name reroll', 'Suggested name: ' + nm.join(' ').trim() + '.', { n, given: nm[0], surname: nm[1], nameSet: false }); },
+      log: st.log, barHint: 'embody name Maren Holt',
+      hasMissing: !ready, missingText: missing.join(', '),
+      readyLive: ready && live && !lin, readyEnter: ready && !lin, readyNext: ready && lin,
+      lockedLabel: lin ? 'Next: your family →' : 'Step into Saxonberg',
+    };
+  }
+}
+</script>
+</body>
+</html>
