@@ -23,7 +23,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  Session,
+  plain,
+  uniqueHandle,
   declareFile,
+  storedRows,
+  advanceWorldClock,
+  restartWorld,
+  WORKS,
   storageSnapshot,
   collectionStats,
   runVenueCrowd,
@@ -55,6 +62,14 @@ const RECORD = process.env.AW_RECORD === '1';
 const SHAPE = { players: 10, minutes: 10, venues: ['lounge'], seed: 20_261_211 } as const;
 const WATCHED = ['player_frames', 'renown_events'] as const;
 const TEXT_INDEX = 'owner_1_body_text';
+/**
+ * Where steps 2–6 talk: the testbed's lit works room (plan B1). Not the lounge —
+ * the bench leaves its bots' bodies there and later arrivals are seated in copies.
+ */
+const ROOM = WORKS;
+/** The requirements' targets (owner, 2026-12-11). */
+const TRIPS_TARGET = 0.6;
+const GROWTH_TARGET = 0.4;
 
 interface Baseline {
   about: string;
@@ -141,6 +156,56 @@ function printBench(label: string, b: Pick<Baseline, 'bench' | 'collections'> & 
   }
 }
 
+
+/** A player, entered, with the identity path their renown rows are keyed by. */
+interface Player {
+  s: Session;
+  id: string;
+  /** The name others target them by once introduced. */
+  name: string;
+  handle: string;
+}
+
+async function enter(handle: string): Promise<Player> {
+  const { session, playerId } = await Session.openAtRoster(handle, { startLocation: ROOM });
+  await session.play(playerId);
+  return { s: session, id: `/platform/agent/Avatar/${playerId}`, name: handle.split(' ')[0]!.toLowerCase(), handle };
+}
+
+/** Back into the world as the same character (after a sign-out or a restart). */
+async function reenter(p: Player): Promise<void> {
+  const { session, playerId } = await Session.openAtRoster(p.handle, { startLocation: ROOM });
+  await session.play(playerId);
+  p.s = session;
+}
+
+async function text(s: Session, line: string): Promise<{ ok: boolean; said: string }> {
+  const r = await s.cmd(line);
+  return { ok: r.status === 'ok', said: plain(await r.said()).replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim() };
+}
+
+const pause = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** The speaker's reception rows, by who heard (a staged read: no player surface shows them). */
+function heardBy(speaker: Player, listeners: Player[]): string[] {
+  const ids = new Set(listeners.map((l) => l.id));
+  return storedRows('renown_events', { subject: speaker.id, kind: 'reception' })
+    .map((r) => String(r.source))
+    .filter((src) => ids.has(src))
+    .sort();
+}
+
+/** Re-read until `ok`, or the deadline. */
+async function until<T>(read: () => T, ok: (v: T) => boolean, ms: number): Promise<T> {
+  const deadline = Date.now() + ms;
+  let v = read();
+  while (!ok(v) && Date.now() < deadline) {
+    await pause(1_000);
+    v = read();
+  }
+  return v;
+}
+
 suite('audience-shaped writes — the blocking drive', () => {
   afterAll(() => {
     console.log(`\n── audience-writes drive record ──\n${record.join('\n')}\n`);
@@ -179,4 +244,173 @@ suite('audience-shaped writes — the blocking drive', () => {
     expect(baseline.bench.storage?.total ?? 0).toBeGreaterThan(0);
     printBench(`step 1 — before (${baseline.commit.slice(0, 10)})`, baseline);
   });
+
+  it('step 7 [short · staged] — the after number: the same bench on HEAD — round trips ≥ 60 % and growth ≥ 40 % under the baseline (run SECOND, on the fresh world, so its shape is the baseline\'s)', async () => {
+    const now = await lounge();
+    printBench(`step 7 — after (${git('rev-parse --short HEAD')})`, now);
+    const was = ratios(baseline.bench);
+    const is = ratios(now.bench);
+    const trips = 1 - is.r / was.r;
+    const growth = 1 - is.kb / was.kb;
+    note(
+      `step 7: round trips ${was.r.toFixed(3)} → ${is.r.toFixed(3)} a player-second (−${(trips * 100).toFixed(1)} %), ` +
+        `growth ${was.kb.toFixed(0)} → ${is.kb.toFixed(0)} KB a player-hour (−${(growth * 100).toFixed(1)} %)`,
+    );
+    // The cause, shape-independent: the audience-sized operations against the lines said.
+    const cause = (b: BenchRecord): string =>
+      `find groups ${b.byOp['find groups'] ?? 0}, renown writes ${(b.byOp['save renown_events'] ?? 0) + (b.byOp['saveMany renown_events'] ?? 0)}, ` +
+      `lines said ${b.acts.lounge?.say?.ok ?? 0}`;
+    note(`step 7 (cause): before — ${cause(baseline.bench)}; after — ${cause(now.bench)}`);
+    const by = (b: BenchRecord): Record<string, number> => b.storage?.byCollection ?? {};
+    for (const c of new Set([...Object.keys(by(baseline.bench)), ...Object.keys(by(now.bench))])) {
+      console.log(`    ${c}: ${by(baseline.bench)[c] ?? 0} → ${by(now.bench)[c] ?? 0} B`);
+    }
+    expect(now.bench.acts.lounge?.say?.ok ?? 0, 'the lounge talked').toBeGreaterThan(0);
+    expect(now.collections.player_frames!.after.indexSizes[TEXT_INDEX], 'no text index on a fresh world').toBeUndefined();
+    expect(growth, 'growth a player-hour ≥ 40 % lower').toBeGreaterThanOrEqual(GROWTH_TARGET);
+    expect(trips, 'round trips a player-second ≥ 60 % lower').toBeGreaterThanOrEqual(TRIPS_TARGET);
+  }, 3_600_000);
+
+  let founder: Session;
+  let a: Player;
+  let b: Player;
+  let c: Player;
+
+  it('step 2 [short · staged] — A says five lines to B and C: 2 receptions, each naming who heard; a game day later one more counts again (and a 1-second window counts every line)', async () => {
+    founder = await Session.open('founder', { startLocation: ROOM });
+    a = await enter(uniqueHandle('aw-a'));
+    b = await enter(uniqueHandle('aw-b'));
+    c = await enter(uniqueHandle('aw-c'));
+    for (const p of [a, b, c]) expect((await text(p.s, 'introduce')).ok).toBe(true);
+
+    expect((await text(a.s, 'say Bring the lantern down to the bar.')).ok).toBe(true);
+    for (let i = 2; i <= 5; i++) expect((await text(a.s, `say small talk number ${i}`)).ok).toBe(true);
+    await until(() => heardBy(a, [b, c]), (v) => v.length >= 2, 10_000);
+    await pause(2_000);
+    expect(heardBy(a, [b, c]), 'one reception per listener, not one per line').toEqual([b.id, c.id].sort());
+    note('step 2: five lines → 2 receptions (B, C)');
+
+    // A game day later — bodies signed out across the jump (plan B4).
+    for (const p of [a, b, c]) p.s.close();
+    await pause(2_000);
+    await advanceWorldClock('1 day');
+    for (const p of [a, b, c]) await reenter(p);
+    expect((await text(a.s, 'say one more, a day later')).ok).toBe(true);
+    const day = await until(() => heardBy(a, [b, c]), (v) => v.length >= 4, 15_000);
+    expect(day, 'a game day later, each listener counts again').toHaveLength(4);
+    note('step 2: a game day later → 4 receptions');
+
+    // B2 — the checkpoint can fail: a 1-second window counts every line.
+    expect((await text(founder, 'config renown.receptionWindowS 1')).ok).toBe(true);
+    try {
+      for (const i of [1, 2]) {
+        expect((await text(a.s, `say window check ${i}`)).ok).toBe(true);
+        await pause(2_500);
+      }
+      const many = await until(() => heardBy(a, [b, c]), (v) => v.length >= 8, 15_000);
+      expect(many, 'with the window at 1 game second every line counts').toHaveLength(8);
+      note('step 2 (B2): a 1-second window → every line counted (8)');
+    } finally {
+      expect((await text(founder, 'config renown.receptionWindowS 86400')).ok).toBe(true);
+    }
+  }, 600_000);
+
+  it('step 3 [short · staged] — renown within a shared party and a shared managed group is above zero; a stranger records no group', async () => {
+    const p = await enter(uniqueHandle('aw-p'));
+    const q = await enter(uniqueHandle('aw-q'));
+    const r = await enter(uniqueHandle('aw-r'));
+    const x = await enter(uniqueHandle('aw-x'));
+    for (const who of [p, q, r, x]) expect((await text(who.s, 'introduce')).ok).toBe(true);
+    await pause(1_000);
+    const crew = `awcrew${Date.now().toString(36)}`;
+    expect((await text(p.s, `party form ${crew}`)).ok).toBe(true);
+    const inv = await text(p.s, `party invite ${q.name}`);
+    expect(inv.ok, inv.said).toBe(true);
+    expect((await text(q.s, 'party accept')).ok).toBe(true);
+    const guild = `awguild${Date.now().toString(36)}`;
+    expect((await text(p.s, `group make ${guild}`)).ok).toBe(true);
+    const add = await text(p.s, `group add ${guild} ${r.name}`);
+    expect(add.ok, add.said).toBe(true);
+
+    expect((await text(p.s, 'say We sail at dawn.')).ok).toBe(true);
+    const rows = await until(
+      () => storedRows('renown_events', { subject: p.id, kind: 'reception' }),
+      (v) => [q, r, x].every((who) => v.some((row) => row.source === who.id)),
+      15_000,
+    );
+    const groupsOf = (who: Player): string[] => (rows.find((row) => row.source === who.id)?.groups as string[] | undefined) ?? ['(no row)'];
+    expect(groupsOf(q).some((g) => g.startsWith('party:')), `Q's row: ${JSON.stringify(groupsOf(q))}`).toBe(true);
+    expect(groupsOf(r).some((g) => g.startsWith('managed:')), `R's row: ${JSON.stringify(groupsOf(r))}`).toBe(true);
+    expect(groupsOf(x), "the stranger's row").toEqual([]);
+
+    // The pass (every 60 real seconds) folds them into standing by scope.
+    const standing = await until(
+      () => storedRows('renown', { subject: p.id }),
+      (v) => v.some((row) => String(row.scope).startsWith('party:')) && v.some((row) => String(row.scope).startsWith('managed:')),
+      150_000,
+    );
+    const scoped = (prefix: string): number => Number(standing.find((row) => String(row.scope).startsWith(prefix))?.value ?? 0);
+    expect(scoped('party:'), "P's renown within the party").toBeGreaterThan(0);
+    expect(scoped('managed:'), "P's renown within the guild").toBeGreaterThan(0);
+    note(`step 3: party ${scoped('party:').toFixed(3)}, guild ${scoped('managed:').toFixed(3)}; the stranger's reception names no group`);
+    for (const who of [p, q, r, x]) who.s.close();
+  }, 600_000);
+
+  it('step 4 [instant · player] — B recalls A\'s line by part of a word and by two of its words; a word it lacks finds nothing; someone who was not there recalls nothing', async () => {
+    await pause(1_500); // one flush: a search reads what is stored
+    const part = await text(b.s, 'recall lant');
+    expect(part.said, part.said).toMatch(/in frames for "lant"/);
+    expect(part.said).toMatch(/lantern/i);
+    const both = await text(b.s, 'recall bring lantern');
+    expect(both.said, both.said).toMatch(/1 in frames for "bring lantern"/);
+    const lacks = await text(b.s, 'recall lantern zebra');
+    expect(lacks.said, lacks.said).toMatch(/Nothing in frames matches/);
+    const w = await enter(uniqueHandle('aw-w'));
+    const absent = await text(w.s, 'recall lantern');
+    expect(absent.said, absent.said).toMatch(/Nothing in frames matches/);
+    w.s.close();
+    note('step 4: B recalls by part and by both words; a missing word and an absentee find nothing');
+  }, 300_000);
+
+  it('step 5 [instant · staged] — a moderator removes A\'s line: neither B nor C can recall it, and B\'s backfill no longer carries it', async () => {
+    founder.clearCaptures();
+    expect((await text(a.s, 'say the quartz kettle is cracked')).ok).toBe(true);
+    await founder.listen(1_000).catch(() => '');
+    const seen = founder.framesOf('speech.vocal').find((f) => String(f.body ?? '').includes('quartz kettle'));
+    const gutter = seen?.meta?.frameId;
+    expect(gutter, "the line has a gutter number on the moderator's screen").toBeTypeOf('number');
+    await pause(1_500);
+    expect((await text(b.s, 'recall quartz')).said).toMatch(/1 in frames/);
+    const act = await text(founder, `mod delete ${gutter} --rule 2`);
+    expect(act.ok, act.said).toBe(true);
+    await pause(1_500);
+    for (const who of [b, c]) {
+      const r = await text(who.s, 'recall quartz');
+      expect(r.said, r.said).toMatch(/Nothing in frames matches/);
+    }
+    b.s.close();
+    await reenter(b);
+    const back = b.s.connectionBackfill().map((f) => f.body).join(' ');
+    expect(back).not.toContain('quartz kettle');
+    note('step 5: removed — B and C recall nothing; B\'s backfill no longer carries it');
+  }, 300_000);
+
+  it('step 6 [instant · staged] — a restart: B\'s recall and A\'s standing read back the same; A speaks again inside the day and earns nothing more', async () => {
+    const recallBefore = (await text(b.s, 'recall lant')).said.match(/(\d+) in frames/)?.[1];
+    const standingBefore = (await text(a.s, 'standing')).said;
+    const receptionsBefore = storedRows('renown_events', { subject: a.id, kind: 'reception' }).length;
+    for (const p of [a, b, c]) p.s.close();
+    founder.close();
+    await restartWorld();
+    for (const p of [a, b, c]) await reenter(p);
+    const recallAfter = (await text(b.s, 'recall lant')).said.match(/(\d+) in frames/)?.[1];
+    expect(recallAfter, 'B recalls as many lines after the restart').toBe(recallBefore);
+    expect((await text(a.s, 'standing')).said, 'A\'s standing reads the same').toBe(standingBefore);
+    // 6b — the day's window survived the restart.
+    expect((await text(a.s, 'say still the same day')).ok).toBe(true);
+    await pause(5_000);
+    expect(storedRows('renown_events', { subject: a.id, kind: 'reception' }).length, 'no reception counted again inside the day').toBe(receptionsBefore);
+    note(`step 6: after a restart B recalls ${recallAfter} lines, A's standing unchanged; inside the day A earned nothing more`);
+    for (const p of [a, b, c]) p.s.close();
+  }, 1_800_000);
 });

@@ -346,10 +346,11 @@ nothing from D9). Nothing else: no collection is cleared.
 natural budget, but which report is the budget is the operator's commit to make. The build says so in the MR.
 
 **Decided by the build** (recorded for review):
-- **B1 — drive steps 2–6 talk in Dave's Bar, not the lounge**, and step 7 runs SECOND (right after step 1), on the
-  fresh world: the bench leaves ten bots' bodies in the lounge host, so later arrivals would be seated in copies and
-  not hear each other; and the after-bench must meet the world in the baseline's state. *Nearest pattern: venues.json
-  already names the bar as a place.*
+- **B1 — drive steps 2–6 talk in the testbed's works room, not the lounge**, and step 7 runs SECOND (right after
+  step 1), on the fresh world: the bench leaves ten bots' bodies in the lounge host, so later arrivals would be
+  seated in copies and not hear each other; and the after-bench must meet the world in the baseline's state. (Dave's
+  Bar was the first choice; `lint:wire-content` refuses a drive naming a real place — the scaffold is the testbed.)
+  The bench itself still reaches the lounge through `venues.json`, which is what it measures.
 - **B2 — step 4's absentee is a fresh player W**, since C heard A in step 2; the requirement's "C, who wasn't there"
   is the same check by a different name.
 - **B3 — `storedRows(collection, filter)`** joins `collectionStats` in the wire harness: a read-only staged read of
