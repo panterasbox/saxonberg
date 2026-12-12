@@ -391,23 +391,25 @@ refuses with *that stop isn't on your pass yet — reach it once on foot and
 `tpa register`, or ride there on a ticket*.
 
 **Born-with floor:** every credential is born registered for the nodes
-the **authored** `fasttravel.bornWithNodes` names — the **Terminus
-arrival node**, **the lounge**, and **the paid destination** (the
-newbie-wilds crossroads) — the documented exception to
-"reach-before-travel". The hub has no foot path to the rest of the world, so
-the interchange and the social hub are universally reachable by design:
-onboarding's lounge→campus hop lands at Terminus (walk across the avenue to
-campus), and the lounge floor node makes Gate A's free return to Dave's Bar
-work even for a fresh player who never explicitly registered it. The paid
-destination is on the floor because the **fare**, not registration, gates it.
+the **authored** `fasttravel.bornWithNodes` names — since alpha-places
+(D22) **the lounge terminal** and **the two booth consoles**, Market
+Street's (`/world/eternal-city/market-street/thing/console`) and
+Saxonberg's (`/world/saxonberg/thing/console`) — the documented exception to
+"reach-before-travel". The lounge has no foot path to the rest of the world,
+so the alpha's front door and the two places it rides to are universally
+reachable by design, and the lounge floor node makes the free return to
+Dave's Bar work even for a fresh player who never explicitly registered it.
+A test that needs another stop on a fresh pass (a Terminus gate, the
+newbie-wilds crossroads) sets the key in its own setup.
 The floor is preserved across hydration (the `TravelCredential` record's
 `fromData` unions saved entries on top of it, never clearing).
 
 ⭐ **It is authored DATA, not a code constant** (D12/AC22). It was three
 `/world/**` paths hard-coded in `lib/credential/Credential.ts` — content
 paths in the kernel, which is exactly what the pack cut exists to
-remove. *Which* of a realm's stops every traveller is born knowing is a
-REALM decision, so the values live in `world-seed`; the code fallback is
+remove. *Which* stops every traveler is born knowing is a
+front-door decision, so the values live in `platform`'s
+`settings/world/fasttravel.yaml` (in `world-seed` until alpha-places); the code fallback is
 **empty**, so a kernel with no teleport pack has an empty floor and is
 correct rather than born registered for stops that do not exist.
 

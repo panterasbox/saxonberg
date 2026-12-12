@@ -73,10 +73,10 @@ reflection). It knows its `kind` and serializes itself to a plain
 - **`TravelCredential`** — the registered-node set plus
   `register`/`unregister`/`isRegistered`/`authorize`. Born with the
   **authored `fasttravel.bornWithNodes` floor** — read from settings, not a
-  code constant (TPA reform D12/AC22: *which* of a realm's stops are
-  universally reachable is a realm decision, so `world-seed` authors the
-  three paths and a kernel with no teleport pack has an empty floor and is
-  correct); `fromData` unions saved entries on top of the floor, never
+  code constant (TPA reform D12/AC22; since alpha-places D22 `platform`'s
+  `settings/world/fasttravel.yaml` authors the three paths — the lounge
+  terminal and the Market Street and Saxonberg consoles — and a kernel with
+  no teleport pack has an empty floor and is correct); `fromData` unions saved entries on top of the floor, never
   clearing it. **Presentation-vs-clearance down-payment:** the record
   satisfies the `teleport`/`tpa register` *instrument* gate wherever it is held,
   but travel **clearance** is bound to the traveller's **identity** — read

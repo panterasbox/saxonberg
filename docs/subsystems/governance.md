@@ -551,7 +551,7 @@ are gone:
   the Clerk reviews applications (`hiring: reviewed`), and while the
   Clerk's seat is vacant the Prime Minister carries its duties — the
   authority's chain, not a founder rule.
-- **Bobalu Smallberries Productions** is headed by its owner, a person:
+- **Pantera's Box Studios** is headed by its owner, a person:
   `{kind: account, twitch: Bobalu_Smallberries}` — the Compact character of
   the account that login links, whichever login it signs in with
   (employment.md § the appointing authority).

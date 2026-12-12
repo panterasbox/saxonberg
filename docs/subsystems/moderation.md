@@ -28,7 +28,7 @@ authority is the office. Two positions carry a moderation grant
 - `constable` — filled by `house appoint <person> to constable at
   /compact/constabulary`; labeled *a constable*. ⭐ **Constables come from
   the Moderators' Guild** (the hiring build, 2026-12): five seats, `hiring:
-  members`, `requires: { member: /stuff/idea/Organization/the-moderators-guild }`
+  members`, `requires: { member: /world/saxonberg/idea/the-moderators-guild }`
   — only a guild member may be appointed, and nobody applies to the seat
   itself; a person applies to join the guild through its ad, and the High
   Constable appoints from the guild's roster (`house roster at` the guild).

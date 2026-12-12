@@ -174,7 +174,7 @@ that login links — accounts link their logins, so any of them finds the
 same person — and resolves to that account's Compact character. The one
 login → account read is `PlayerApi.accountOfLogin`, shared with the Prime
 Minister's seat by rule (D53). ⚠ Name a public handle in content, never an
-email: the repo is public. Bobalu Smallberries Productions is headed this
+email: the repo is public. Pantera's Box Studios is headed this
 way.
 
 ⭐ **Staff follows the seat.** Because the authority *is* the office, a
@@ -214,8 +214,7 @@ and those get filled by the founder tentatively until there's a userbase.
 but besides seating those offices nothing should be looking at whether
 someone is founder or not."* An organization with nobody yet to run it
 names an **office** — the Moderators' Guild `{kind: office, office:
-guild-master}`, Bobalu Smallberries Productions `{kind: office, office:
-show-owner}` — whose duties rest with the Prime Minister while the seat
+guild-master}` — whose duties rest with the Prime Minister while the seat
 is vacant, until the Prime Minister seats a holder with `office assign`
 (governance.md § Vacancy). ⚠ A private owner who is a player other than an office
 holder is still an `entity` no row can author — the open fault line.
@@ -228,10 +227,16 @@ that `appointingAuthority` overrides when both are present.
 ⭐ **The crown houses state their authority once.** The twenty Terminus
 businesses whose officers the realm's prime minister appoints extend the
 `crown-outfit` kind (`/world/terminus/idea/crown-outfit`, the terminus
-pack's), which carries `{kind: office, office: prime-minister}`; a new
-crown house is one `extends:` line (idea-rows D14). Each house still
-names its own bank (`banksAt`): a realm-level house bank is undesigned
-(banking.md). An organization has **one** name field, `name` — the old
+pack's), which extends the platform's **office-appointed** kind
+(`/platform/idea/kind/office-appointed`) carrying `{kind: office, office:
+prime-minister}` and `banksAt: goodkin`; a new crown house is one
+`extends:` line (idea-rows D14). Market Street's state shops and
+Saxonberg's own houses extend the same kind (alpha-places). ⚠ The bank
+moved onto the kind because every such house named Goodkin, not because a
+realm-level house bank was designed — that is still banking.md's open
+question, and a house that banks elsewhere states its own `banksAt`.
+Goodkin's own branches extend `/corpo/goodkin/idea/kind/branch` (the
+board appoints, inside the company, chartered). An organization has **one** name field, `name` — the old
 `label` (16 rows) folded into it, and a publisher's byline reads the
 house's name.
 
@@ -754,8 +759,9 @@ browser until the live drive found it. See
   candidates are the houses operating the room, plus the actor's employers
   that are Businesses with an empty `operatingLocations` (each loaded off
   the actor's own record). Two candidates still refuse `ambiguous-house`,
-  and `clock on at <house>` answers it. Bobalu Smallberries Productions is
-  the shipped one: its show moderators clock on from wherever they are.
+  and `clock on at <house>` answers it. ⚠ Pantera's Box Studios operates the
+  set and the green room on B Street (alpha-places), but its show-moderator
+  seat fulfils nothing, so its holders still clock on from wherever they are.
 
 ## ⭐⭐ Hiring — ads, applications and guilds (the hiring build, 2026-12)
 
@@ -834,14 +840,16 @@ of an employer the guild's `hiredBy` names **and** whose seat requires the
 guild back; refused (`hiring-roster-closed`) otherwise. ⚠ `openingsFor` and
 `holdersOf` still read live bodies only.
 
-**Shipped:** the Moderators' Guild (`/stuff/idea/Organization/the-moderators-guild`,
-the `terminus` pack, `office: guild-master`, `realm: ooc`) and its ad
-(`/world/terminus/ads/moderators-guild`); the Constabulary's constable
-(headcount 5, `hiring: members`); Bobalu Smallberries Productions
-(`/stuff/idea/Business/bobalu-smallberries-productions`, `office: show-owner`, no
-premises, `banksAt: goodkin`) and its show moderator (headcount 3,
+**Shipped:** the Moderators' Guild (`/world/saxonberg/idea/the-moderators-guild`,
+the `saxonberg` pack, `office: guild-master`, `realm: ooc`) and its ad
+(`/world/saxonberg/ads/moderators-guild`); the Constabulary's constable
+(headcount 5, `hiring: members`); Pantera's Box Studios
+(`/world/saxonberg/idea/panteras-box-studios`, headed by its owner's account,
+operating the set and the green room on B Street, `banksAt: goodkin`) and its
+show moderator (headcount 3,
 `hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
-(and the company's account) — moving them is a data migration.
+(and the company's account) — moving them is a content reset (alpha-places moved
+both from `terminus` and the commons; the studio's account starts empty).
 
 ⭐ **An appropriation opens a business's account** (D12): `treasury
 appropriate` to a business that has never traded opens its account by the
