@@ -174,6 +174,16 @@ You are not on the Moderators' Guild's roll.
   `bill file` takes no `--in` (the draft names its body); the Compact's body reads *the legislature*; the guild gets
   no room or floor subject.
 
+**The plan's second round, ruled** (the owner, 2026-12-11: *"agree with all"*):
+
+- **R1 — a membership seat reads but does not write.** The guild's pen is its Guild Master's, or the caretaker's while
+  the seat is vacant — never every member's.
+- **R2 — a non-member** may name the body (an act answers *You are not on the ‹body›'s roll.*); a read of its books
+  is refused like any private path; **`chamber --in <body>` prints its count line publicly** — the count, never names
+  (charter 0.4: *anyone may read how many members it has*).
+- **R3 — the rail lists bodies with no heading**, the Compact first.
+- **R4 — deploy resets `hires` as well as content** (guild membership is keyed by the moved row's path); no migration.
+
 **Lens pass for a body** (approved): **1** the same civic procedure in a second form — one house by heads against
 three by weight; the contrast is the lesson. **2** a group that holds its path writes its own government as data —
 houses, rule, executive — with no code. **3b** strong: a guild can elect a head the founder did not pick and pass its
