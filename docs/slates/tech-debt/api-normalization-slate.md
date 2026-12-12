@@ -731,7 +731,7 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
    pen govern who may change its membership**.
 3. ⭐ **Court cases** — ✅ *designed 2026-12-12: [courts-slate](../society/courts-slate.md) § *Courts by path*.* (`court_cases`, one realm-wide collection) — the handle audit already puts courts at a body's path;
    cases under the court's path (`<court>/cases/<n>`), as bills moved to `<body>/bills/<n>`.
-4. **Office holders** (`office_holders`) — half done: body seats live on the body; the Compact's own seats are the remaining
+4. **Office holders** — ✅ *designed 2026-12-12: § *Office holders by path*, below.* (`office_holders`) — half done: body seats live on the body; the Compact's own seats are the remaining
    half (§ *The handle audit*, finding 1).
 5. ⭐⭐ **Settings, by path, inherited** — ✅ *designed 2026-12-12, legal parameters only:
    [legal-code-slate](../society/legal-code-slate.md) § *Settings by path*.* (`app_settings`, one flat knob board) — the prison slate already ruled the custody
@@ -745,6 +745,29 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
 8. **Smaller** — gig `contracts` under the board they are posted to (a members-only guild board comes free); `hires` under
    their organization; `blueprints` (the Studio's catalogue) and `descriptor_banks` (authored appearance pools) are authored
    data a document or row could carry.
+
+### Office holders by path (2026-12-12) **[DECIDED — the owner: *"write it up"*]**
+
+Mostly done already: **offices are documents at paths** — an `office` row at `/compact/offices/<key>` citing its law, its
+`appointedBy` naming who fills it ([governance.md](../../subsystems/governance.md) § The office rows). What is not on a
+path is the **holder** — `office_holders`, sparse, a missing row a vacant seat.
+
+1. **The holder stays separate from the office row, keyed by the office's path.** The row is **law** (shipped in a pack,
+   changed only by a new version); *who sits in the seat today* is **state**. Folding the holder into the row would mix
+   them; the holder record keys on the office's path instead of a bare key, and history stays on the record.
+2. ⭐ **Offices work under any body** — the office kind is not the Compact's alone: **a guild's appointed officers are office
+   rows under the guild** (`<body>/offices/<key>` — a treasurer, an archivist), filled by what the row's `appointedBy`
+   names within that body. The office catalogue reads offices under any path (the handle pattern, § *The handle audit*),
+   not only `/compact/offices`.
+3. **Elected seats and appointed offices, both under the body** — an **appointed office** is an office row (item 2); an
+   **elected seat** is declared on the body and filled by its election (the floor build's Guild Master). **The Compact's
+   three Speakers are elected seats**, so they move onto the Compact's body as the Guild Master did — the half the floor
+   build left out of scope (§ *The handle audit*, finding 1).
+4. **The one-Compact-character-per-account rule is the Compact's declaration** — a rule on `/compact` applying to every
+   seat and office under it, never a property of offices everywhere; a guild's offices do not care which of your
+   characters holds them.
+5. **`OfficeChanged` stays a global event** for any seat or office anywhere — the owner: *"office appointments of any kind
+   are global events."*
 
 ⭐ **The pattern: anything a body, a place or a person owns, and others need permission over, wants to be a path — the path
 carries the permission.** Records of what happened, caches and private identity do not.
