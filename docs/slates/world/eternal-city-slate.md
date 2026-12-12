@@ -445,6 +445,39 @@ double duty ([moderation-slate](../society/moderation-slate.md) § 25h placed th
 - **The guild hall and the studio are not here** — both are in Saxonberg, on B Street
   ([saxonberg-city-slate](./saxonberg-city-slate.md) § 8f, § 8k).
 
+## 6o. ⭐ The rooms (2026-12-11, room by room with the owner) **[IN PROGRESS]**
+
+**Tone — a street that runs itself, in a timeless noir** (the owner: *"it actually reminds me … of Dark City the Alex
+Proyas movie. the titular city is actually more timeless sort of a every-era feeling. but there's an automat in it with
+all the little cubbies"*; and of the TPA, *"very bioshocky"* — art deco, brass and enamel). The look is borrowed, the
+specifics ours (no secret masters, no endless night: the real clock and weather hold); timelessness lives in materials
+and wording, never in mixed technology — every working thing passes the epoch check. **Prose rule** (memory): plain
+lines for anything read repeatedly (acts, the jump, the machine's voice); descriptions rich, with lookable details —
+never small unless smallness is the point; no prose that claims a changing state (lamps lit, stock, weather — #108).
+
+**Layout** — three stretches, the order the run walks; every street room is just *Market Street*:
+
+| stretch | opens off it |
+|---|---|
+| **the corner** | the TPA booth; Goodkin's branch |
+| **the middle** | the greengrocer, the grocer |
+| **the far end** | the wine and spirits merchant; a narrow court with the restaurant supply store; the blind alley (the intertie) |
+
+1. **The TPA booth** — the TPA's standard terminal ([fast-travel-slate](../engine/fast-travel-slate.md) § The TPA booth):
+   an `ExitableVessel` on the corner as street furniture, the console and plate inside, the plain chime, one at a time.
+   It replaces the "terminal hall" (no separate room). Temporary here (§ 6n).
+2. **Market Street, the corner** — grey slabs, green iron lampposts with frosted globes, a green bench, unbroken
+   shopfronts *"as though the street had been ordered whole from a catalogue and delivered in a single night"*; nobody
+   behind the counters. Details: the lampposts (`MARKET ST.` plates), the bench (unscuffed), the pavement, the
+   shopfronts, Goodkin's facade, the booth.
+3. **Goodkin's, Market Street Branch** — Goodkin kept (its corpo row: *the Paternalist*, *"your landlord, and your
+   grocer"*; the bar already banks there): the one warm room on a cool street — sunrise bands, thick carpet, a smell of
+   bread from nowhere, WE TAKE CARE OF OUR OWN, the smiling sun on everything (*"its eyes follow nothing, which is somehow
+   worse"*). **One `BankCounter` fixture** described as the wall of machines (one vault — three counters would split the
+   float three ways); its voice plain: *"Hello, neighbor."* · *"There you go, neighbor."* The card kiosk (spending grants,
+   unbuilt) is described; the build decides its fixture. The steel door is the vault — the counter's contents.
+   (Vionne noted for the merchant's premium labels; Veshko for a freight terminal.)
+
 ## 7. Open
 
 1. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is
