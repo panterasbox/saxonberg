@@ -324,9 +324,32 @@ days. You're released, and the case is closed."*
 teleports them home; the fuller prison gives release beats as intake has (§ 0i): the property window, their own clothes,
 the walk to the gate, the door opening onto Saxonberg — the mirror of the walk in.
 
-⚠ **A gap, named:** a prisoner's **dependents** run on the one clock ([pace-slate](../engine/pace-slate.md) § 5b), so a member
-held for weeks comes back to pets and plants that lived through it. Custody may owe a prisoner's dependents care (real
-arrests sometimes call someone for the dog). Not designed.
+### 0o. ⭐⭐ Custody care for a prisoner's dependents (2026-12-12) **[DECIDED — the owner: *"yeah write it up"*]**
+
+⭐ **The principle: custody takes away a prisoner's means to arrange care** — their phone, their aether, their freedom to
+walk home — **so custody owes them a way to arrange it.** The state does not keep the animals; it gives back the one
+capability it took. Dependents run on the one clock ([pace-slate](../engine/pace-slate.md) § 5b), so a member held for
+days comes back to pets and plants that lived through it.
+
+1. **The one phone call** — a beat of intake, after property (§ 0i): *"You may make one call."* **One message to one
+   contact**, through the facility, from outside the dead zone — to feed the dog, tell an employer, tell anyone.
+   Whether it is monitored is deferred to the [privacy-slate](../platform/privacy-slate.md), with the shared phone (§ 7c).
+2. **A care grant** — the custody record lists the prisoner's **dependents**, derived from what they hold title to that is
+   alive (pets, a herd, plants — [chattel.md](../../subsystems/chattel.md)). The prisoner may **grant a named person care
+   of them** for the custody's length: access to where they are (the home's door, the byre) and the right to feed, water
+   and handle them — nothing else. The friend accepts or declines. It is the prisoner's own consent, so none of an
+   inspection's privacy questions arise ([moderation.md](../../subsystems/moderation.md) § Homes). It ends at release.
+3. **If nobody can or will — the shelter** (animal control and the shelter are
+   [sanitation-slate](../trades/sanitation-slate.md)'s): a prisoner's animals are **boarded**, and **the boarding fee is
+   charged to the prisoner's own account**, as real impound and boarding fees are — the state cares, the owner pays. Plants
+   do not board; an untended plant lives through it honestly.
+4. **If it still goes wrong** — a pet nobody fed — it is the honest consequence, as any absence.
+5. **At release** the care grant ends and the friend is told (*"Mara is free; her dog is hers again"*). **A lifted hold
+   refunds the boarding fee** from the Compact — the person should not have been held.
+
+**Alpha:** the alpha world sells no pets and has no shelter, so **the one phone call** is the piece that matters at launch
+— and is worth having anyway: the prisoner's one contact with the outside. Care grants and the shelter arrive when
+dependents exist in the world.
 
 ### 0j. Still open
 
