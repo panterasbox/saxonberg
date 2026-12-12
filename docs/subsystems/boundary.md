@@ -47,7 +47,7 @@ Cross-references:
 ## Locks & keys (`lib/lock/`)
 
 Locking is **not** a `Boundary` concern — it's a credential check an exit/door
-performs. A `Lock` value-object (`lib/lock/Lock.ts`) is `{ keyway, technology }`
+performs. A `Lock` value-object (`lib/lock/Lock.ts`) is `{ keyway, technology, record }`
 (a `LockType`: `pin-tumbler` | `keycard`); a **key** is the third
 `CredentialKind` — a `KeyCredential` keychain (bearer `{keyway, technology}`
 entries + master technologies) held **either** in the implant wallet **or** on
@@ -636,6 +636,56 @@ The surface, and which half is which:
 with no keyway is sealed against the whole world — which is how the
 university gate kept working with its content row untouched: *shut,
 chained, and locked — the gown's, not the town's.*
+
+### ⭐⭐ The record rung — a lock that names seats and bodies
+
+A key is a bearer token. A lock can keep a second secret: a **record** of
+who it admits by name (alpha-places D11, D12; the record rung of
+[locks-requirements](../requirements/locks-requirements.md)). A lockable
+row authors
+
+```yaml
+lockTechnology: keycard
+locked: true
+closesBehind: true
+freeFrom: /world/saxonberg/place/watch-house   # no lock refuses leaving
+accessRecord:
+  notice: CONSTABLES ONLY.                      # the plate's words
+  admits:
+    - { organization: /compact/constabulary, position: constable }
+    - { organization: /world/saxonberg/idea/the-moderators-guild }   # every member
+```
+
+`LockableMixin.setAccessRecord` builds an `AccessRecord`
+(`lib/lock/AccessRecord.ts`, a value class) and throws on an unknown key or
+an entry with no organization — a typo'd record would otherwise be a door
+that opens for nobody, silently. `getLock()` hands it to the `Lock`, and
+`Lock.opensFor(mover)` is now **the record names them, OR their key fits**:
+
+- `AccessRecord.names(mover)` — the mover is `Employed` and holds a
+  not-exited `Employment` (anything but `quit` · `fired` · `vacated`) at an
+  entry's organization, and at its position when the entry names one. A
+  membership is an `Employment` too, so *a body's member* and *a seat's
+  holder* are the same read.
+- ⭐⭐ **Access follows the seat live.** Nothing is issued and nothing is
+  revoked: take the seat and the door opens for you; leave it and it does
+  not, in the same tick.
+- ⚠ **Synchronous by construction.** The lock answers inside
+  `Exit.canTraverse`, so the record names only what a person carries
+  synchronously. A Compact office and an ex officio chair (the High
+  Constable has no `Employment`) are asynchronous reads and are not
+  nameable yet; the attach point is a new **entry shape** on `admits`, not a
+  second class (locks-requirements' conditions build).
+- The refusal is the shipped line plus the notice — *The door is locked.
+  CONSTABLES ONLY.* — appended in `Exit.canTraverse` from
+  `getLock().record.notice`.
+- `open` still opens a bolted door for nobody (`Door.canOpen`); the named
+  walk through with `go` (the door shuts behind them) or `unlock` it to let
+  others in — `lock`/`unlock` ask the same `opensFor`, so the record governs
+  them as it governs passage.
+- `BerthExit` / `AshoreExit` override `getLock()` and pass no record: a
+  ship's gangway admits by key alone.
+- An authored field, not runtime state — nothing writes it but the row.
 
 > ⭐⭐ **What this model does NOT do, and where it is tracked.** A lens
 > pass over the shipped design

@@ -130,6 +130,7 @@ export default class AshoreExit extends LockableMixin(DeferredDestinationExit) {
   }
 
 
+  /** Her gangway's keyway; no record — a gangway admits by key alone (alpha-places D11). */
   public override getLock(): Lock {
     return new Lock(this.berthed()?.getGangwayKeyway() ?? '', 'pin-tumbler');
   }
