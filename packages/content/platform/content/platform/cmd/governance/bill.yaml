@@ -44,6 +44,11 @@ help: |
   the window once two houses have certified a bill; silence enacts. A
   vetoed bill stays on the floor, and all three houses can override. The
   Prime Minister cannot veto a bill they took a position on.
+
+  `--in <body>` — any of these in another body: its path, or the last part
+  of it when that names one body (`--in moderators`). Without it, the
+  Compact's legislature. A draft remembers its body, so `bill file` takes
+  none.
 examples:
   - cmd: bill
     note: The docket
@@ -51,6 +56,15 @@ examples:
     note: Bill 12 in full — its text, its diff, each house's count, who stands where
   - cmd: bill draft "Consumer standing from tips" --amends standing-act
     note: Draft a bill from the Standing Act's text
+options:
+  # ⭐ The body the command acts in (bodies D122, D137): one declaration at
+  # the verb, in scope after every subcommand word as well (a subcommand's
+  # scope includes the verb's options), so `bill --in moderators` and
+  # `bill draft "Publish every tally" --in moderators` both bind it.
+  in:
+    type: string
+    field: in
+    description: "The body to act in — its path, or the last part of it when that names one body (default: the Compact's legislature)"
 args:
   - name: which
     type: string

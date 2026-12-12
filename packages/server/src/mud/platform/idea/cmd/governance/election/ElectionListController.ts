@@ -19,13 +19,15 @@ import { CommandController, type ReasonLine } from '../../../../../lib/command/C
 
 interface ElectionListModel extends CommandModel {
   house?: string;
+  /** `--in <body>`: its path or a trailing part of it; absent, the Compact. */
+  in?: string;
 }
 
 export default class ElectionListController extends CommandController<ElectionListModel> {
   async execute(model: ElectionListModel, context: CommandContext): Promise<void> {
     const house = String(model.house ?? '').trim();
     if (house === '') {
-      const elections = await FloorApi.elections();
+      const elections = await FloorApi.elections(model.in);
       if (elections instanceof Refusal) return this.refuse(context, elections);
       // The seats under one head, by their title (`Speakers:`).
       const first = elections[0];
@@ -34,7 +36,7 @@ export default class ElectionListController extends CommandController<ElectionLi
       for (const e of elections) lines.push(await this.seatLine(e));
       return this.sayRows(context, lines);
     }
-    const election = await FloorApi.election(house);
+    const election = await FloorApi.election(house, model.in);
     if (election instanceof Refusal) return this.refuse(context, election);
     return this.sayRows(context, await this.electionLines(election));
   }

@@ -38,11 +38,25 @@ help: |
 
   `election attest <house>` — the Clerk of the Courts attests the
   election, after its winner is seated.
+
+  `--in <body>` — another body's elections: its path, or the last part of
+  it when that names one body (`--in moderators`). Without it, the
+  Compact's. In a body of one house, leave the house out:
+  `election stand --in moderators "<statement>"`.
 examples:
   - cmd: election
     note: Every Speaker seat
   - cmd: election capital
     note: The Capital House's election in full
+options:
+  # ⭐ The body the command acts in (bodies D122, D137): one declaration at
+  # the verb, in scope after every subcommand word as well (a subcommand's
+  # scope includes the verb's options), so `election --in moderators` and
+  # `election stand --in moderators "…"` both bind it.
+  in:
+    type: string
+    field: in
+    description: "The body to act in — its path, or the last part of it when that names one body (default: the Compact's legislature)"
 args:
   - name: house
     type: string
@@ -55,9 +69,12 @@ subcommands:
       - cmd: election stand capital "I'll publish every count the day it's certified."
         note: Stand for Speaker of the Capital House
     args:
+      # Not required by the parser (D138): a body of one house takes no
+      # house word, so the logic reads the positionals as typed — and a
+      # body of several answers a missing one as the parser did.
       - name: house
         type: string
-        required: true
+        required: false
       # Not required by the parser: standing with no statement is the
       # record's refusal, worded by its row ("Standing needs a statement.").
       # One word, or a quoted phrase.
@@ -68,30 +85,42 @@ subcommands:
     controller: /platform/idea/cmd/governance/election/ElectionWithdrawController
     description: "Stop standing for the house's Speaker, while nominations are open"
     args:
+      # Not required by the parser (D138): a body of one house takes no
+      # house word, so the logic reads the positionals as typed — and a
+      # body of several answers a missing one as the parser did.
       - name: house
         type: string
-        required: true
+        required: false
   close:
     controller: /platform/idea/cmd/governance/election/ElectionClosingController
     description: "Support closing the house's nominations"
     args:
+      # Not required by the parser (D138): a body of one house takes no
+      # house word, so the logic reads the positionals as typed — and a
+      # body of several answers a missing one as the parser did.
       - name: house
         type: string
-        required: true
+        required: false
   keep:
     controller: /platform/idea/cmd/governance/election/ElectionClosingController
     description: "Oppose closing the house's nominations — keep them open"
     args:
+      # Not required by the parser (D138): a body of one house takes no
+      # house word, so the logic reads the positionals as typed — and a
+      # body of several answers a missing one as the parser did.
       - name: house
         type: string
-        required: true
+        required: false
   drop:
     controller: /platform/idea/cmd/governance/election/ElectionClosingController
     description: "Drop your position on closing the house's nominations"
     args:
+      # Not required by the parser (D138): a body of one house takes no
+      # house word, so the logic reads the positionals as typed — and a
+      # body of several answers a missing one as the parser did.
       - name: house
         type: string
-        required: true
+        required: false
   vote:
     controller: /platform/idea/cmd/governance/election/ElectionVoteController
     description: "Your ranked ballot for the house's Speaker, first choice first; changeable until the vote closes"
@@ -99,17 +128,25 @@ subcommands:
       - cmd: election vote capital Wren Ash
         note: Wren first, then Ash
     args:
+      # Not required by the parser (D138): a body of one house takes no
+      # house word, so the logic reads the positionals as typed — and a
+      # body of several answers a missing one as the parser did.
       - name: house
         type: string
-        required: true
+        required: false
+      # Not required by the parser either (D138): in a body of one house the
+      # names may all land in `house`'s slot and after it.
       - name: names
         type: string
         greedy: true
-        required: true
+        required: false
   attest:
     controller: /platform/idea/cmd/governance/election/ElectionAttestController
     description: "The Clerk of the Courts attests the house's election, after its winner is seated"
     args:
+      # Not required by the parser (D138): a body of one house takes no
+      # house word, so the logic reads the positionals as typed — and a
+      # body of several answers a missing one as the parser did.
       - name: house
         type: string
-        required: true
+        required: false

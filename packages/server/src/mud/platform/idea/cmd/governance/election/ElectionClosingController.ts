@@ -14,6 +14,8 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 
 interface Model extends CommandModel {
   house?: string;
+  /** `--in <body>`: its path or a trailing part of it; absent, the Compact. */
+  in?: string;
 }
 
 export default class ElectionClosingController extends CommandController<Model> {
@@ -22,7 +24,7 @@ export default class ElectionClosingController extends CommandController<Model> 
     if (side !== 'close' && side !== 'keep' && side !== 'drop') {
       throw new Error(`ElectionClosingController: '${String(side)}' is not close, keep or drop`);
     }
-    const answer = await FloorApi.closing(model.house ?? '', side);
+    const answer = await FloorApi.closing([model.house ?? ''], side, model.in);
     if (!answer.ok) return this.refuse(context, answer);
     return this.sayRows(context, [answer]);
   }

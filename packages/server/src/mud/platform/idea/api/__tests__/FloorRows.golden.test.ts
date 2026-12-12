@@ -78,6 +78,7 @@ const TEXT: Readonly<Record<string, string>> = {
   opposeWeight: '300',
   houses: 'Labor House · Consumer House',
   path: '/home/wren-1/bills/publish-every-tally',
+  paths: '/guild/moderators, /test/moderators',
   law: 'standing-act',
   leaf: 'bill-12',
   word: 'guild',
@@ -182,6 +183,6 @@ describe('the floor\'s words — every row with the Compact\'s facts (bodies W9 
   });
 
   it('covers every row under reasons/floor', () => {
-    expect(rowFiles().length).toBe(144);
+    expect(rowFiles().length).toBe(148);
   });
 });

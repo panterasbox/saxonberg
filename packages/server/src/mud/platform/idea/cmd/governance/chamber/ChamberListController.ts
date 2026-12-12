@@ -1,6 +1,8 @@
 /**
- * ChamberListController — `chamber` (the three houses) and `chamber
- * <house>` (one house in full), the floor build's read of the houses.
+ * ChamberListController — `chamber` (the body's houses) and `chamber
+ * <house>` (one house in full), the floor build's read of the houses — of
+ * the Compact's, or of the body `--in` names. Somebody who may not read a
+ * body's books reads each house's count and its seat's holder alone (R2).
  *
  * Input and output only (P5): one `FloorApi.chambers` or `FloorApi.chamber`,
  * each line worded by its row. A line that joins several parts (the counts
@@ -12,25 +14,29 @@
 import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { CommandApi } from '../../../../../api/command';
 import { Mml } from '../../../../../api/mml';
-import { FloorApi, type ChamberView } from '../../../../../api/floor';
+import { FloorApi, type ChamberCountView, type ChamberView } from '../../../../../api/floor';
 import { Refusal } from '../../../../../lib/errors';
 import { CommandController, type ReasonLine } from '../../../../../lib/command/CommandController';
 
 interface ChamberListModel extends CommandModel {
   house?: string;
+  /** `--in <body>`: its path or a trailing part of it; absent, the Compact. */
+  in?: string;
 }
 
 export default class ChamberListController extends CommandController<ChamberListModel> {
   async execute(model: ChamberListModel, context: CommandContext): Promise<void> {
     const house = String(model.house ?? '').trim();
     if (house === '') {
-      const chambers = await FloorApi.chambers();
+      const chambers = await FloorApi.chambers(model.in);
       if (chambers instanceof Refusal) return this.refuse(context, chambers);
+      // ⭐ R2: off the body's readers, each house's count and its seat's holder alone.
+      if (!Array.isArray(chambers)) return this.sayRows(context, chambers.counts.map((c) => this.countLine(c)));
       const lines: ReasonLine[] = [];
       for (const c of chambers) lines.push(await this.chamberLine(c));
       return this.sayRows(context, lines);
     }
-    const chamber = await FloorApi.chamber(house);
+    const chamber = await FloorApi.chamber(house, model.in);
     if (chamber instanceof Refusal) return this.refuse(context, chamber);
     return this.sayRows(context, await this.chamberLines(chamber));
   }
@@ -48,6 +54,19 @@ export default class ChamberListController extends CommandController<ChamberList
         quorum: this.weight(c.quorum),
         total: this.weight(c.total),
         ...(waiting !== null ? { waiting } : {}),
+      },
+    };
+  }
+
+  /** One house's count, for somebody off the body's readers (R2): its seat's holder and its members, nothing else. */
+  private countLine(c: ChamberCountView): ReasonLine {
+    return {
+      reason: 'floor-chamber-count',
+      facts: {
+        houseName: c.houseName,
+        seat: c.seat,
+        ...(c.speaker !== null ? { speaker: c.speaker.name } : {}),
+        members: this.weight(c.members),
       },
     };
   }

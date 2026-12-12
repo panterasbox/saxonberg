@@ -268,7 +268,6 @@ describe('⭐ risk C — the private body: readers read, members act, strangers 
   const READS: Array<[string, (raw: FloorLogic) => Promise<unknown>]> = [
     ['docket', (raw) => raw.docket('/world/testbed/assembly')],
     ['bill', (raw) => raw.bill('1', '/world/testbed/assembly')],
-    ['chambers', (raw) => raw.chambers('/world/testbed/assembly')],
     ['chamber', (raw) => raw.chamber('members', '/world/testbed/assembly')],
     ['elections', (raw) => raw.elections('/world/testbed/assembly')],
     ['election', (raw) => raw.election('members', '/world/testbed/assembly')],
@@ -293,10 +292,10 @@ describe('⭐ risk C — the private body: readers read, members act, strangers 
     ['hold', (raw) => raw.hold('1', 'support', '/world/testbed/assembly')],
     ['drop', (raw) => raw.drop('1', '/world/testbed/assembly')],
     ['amend', (raw) => raw.amend('1', '/world/testbed/assembly')],
-    ['stand', (raw) => raw.stand('', 'a statement', '/world/testbed/assembly')],
-    ['withdraw', (raw) => raw.withdraw('', '/world/testbed/assembly')],
-    ['closing', (raw) => raw.closing('', 'close', '/world/testbed/assembly')],
-    ['ballot', (raw) => raw.ballot('', ['Wren'], '/world/testbed/assembly')],
+    ['stand', (raw) => raw.stand(['a statement'], '/world/testbed/assembly')],
+    ['withdraw', (raw) => raw.withdraw([], '/world/testbed/assembly')],
+    ['closing', (raw) => raw.closing([], 'close', '/world/testbed/assembly')],
+    ['ballot', (raw) => raw.ballot(['Wren'], '/world/testbed/assembly')],
   ];
 
   for (const [name, act] of ACTS) {

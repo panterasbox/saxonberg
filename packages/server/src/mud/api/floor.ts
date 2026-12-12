@@ -44,6 +44,8 @@ import type {
   HouseCertificationView,
   PrimeMinisterView,
   ChamberView,
+  ChamberCountView,
+  ChamberCounts,
   DocketBill,
   RecentBill,
   FloorDocket,
@@ -59,6 +61,16 @@ import type {
 import { FloorLogic } from '../platform/idea/api/FloorLogic';
 
 /** An act's answer: done or refused, worded by its reason row either way. */
+/**
+ * What a floor write tells the floor's source (`SubscriptionApi.poke`'s
+ * hint, bodies D141): the body written — its path, and whether it is the
+ * default body (the scopes that name none read it).
+ */
+export interface FloorPoke {
+  body: string;
+  isDefault: boolean;
+}
+
 export type FloorAnswer =
   | { ok: true; reason: string; facts: Record<string, unknown> }
   | { ok: false; reason: string; facts: Record<string, unknown> };
@@ -70,6 +82,8 @@ export type {
   HouseCertificationView,
   PrimeMinisterView,
   ChamberView,
+  ChamberCountView,
+  ChamberCounts,
   DocketBill,
   RecentBill,
   FloorDocket,
@@ -198,8 +212,12 @@ export class FloorApi {
     return logic().veto(which, reason, inBody);
   }
 
-  /** The three houses: Speaker, members, quorum, the counts waiting certification. Public. */
-  public static chambers(inBody?: string): Promise<ChamberView[] | Refusal> {
+  /**
+   * The body's houses: Speaker, members, quorum, the counts waiting
+   * certification. ⭐ For somebody who may not read the body's books, each
+   * house's count and its seat's holder alone (R2: {@link ChamberCounts}).
+   */
+  public static chambers(inBody?: string): Promise<ChamberView[] | ChamberCounts | Refusal> {
     return logic().chambers(inBody);
   }
 
@@ -237,37 +255,43 @@ export class FloorApi {
     return logic().election(house, inBody);
   }
 
-  /** Stand for the house's Speaker, with a statement on the record — while nominations are open (an account's Compact character). */
-  public static stand(house: string, statement: string, inBody?: string): Promise<FloorAnswer> {
-    return logic().stand(house, statement, inBody);
+  /**
+   * Stand for the house's seat, with a statement on the record — while
+   * nominations are open. ⭐ The election acts take their positionals as
+   * typed (D138): a body of several houses reads the house word first, a
+   * body of one none — here `[house?, statement]`.
+   */
+  public static stand(words: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    return logic().stand(words, inBody);
   }
 
-  /** Stop standing for the house's Speaker, while nominations are open. */
-  public static withdraw(house: string, inBody?: string): Promise<FloorAnswer> {
-    return logic().withdraw(house, inBody);
+  /** Stop standing for the house's seat, while nominations are open (`[house?]`). */
+  public static withdraw(words: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    return logic().withdraw(words, inBody);
   }
 
   /**
    * A position on closing the house's nominations (E1) — `close` supports,
-   * `keep` opposes, `drop` lets it go — counted as a bill's, in the house's
-   * own stock, and certifying itself.
+   * `keep` opposes, `drop` lets it go — counted as a bill's, by the house's
+   * roll, and certifying itself (`[house?]`).
    */
-  public static closing(house: string, side: 'close' | 'keep' | 'drop', inBody?: string): Promise<FloorAnswer> {
-    return logic().closing(house, side, inBody);
+  public static closing(words: readonly string[], side: 'close' | 'keep' | 'drop', inBody?: string): Promise<FloorAnswer> {
+    return logic().closing(words, side, inBody);
   }
 
   /**
    * A ranked ballot for the house's Speaker, by the candidates' names,
    * first choice first — secret, and changeable until the vote's window
-   * closes. A ballot answer's facts carry the names in order (`names`).
+   * closes (`[house?, ...names]`). A ballot answer's facts carry the names
+   * in order (`names`).
    */
-  public static ballot(house: string, names: readonly string[], inBody?: string): Promise<FloorAnswer> {
-    return logic().ballot(house, names, inBody);
+  public static ballot(words: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    return logic().ballot(words, inBody);
   }
 
-  /** The Clerk of the Courts attests the house's election, after its winner is seated (E3). */
-  public static attest(house: string, inBody?: string): Promise<FloorAnswer> {
-    return logic().attest(house, inBody);
+  /** The body's attester (the Clerk of the Courts) attests the house's election, after its winner is seated (E3; `[house?]`). */
+  public static attest(words: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    return logic().attest(words, inBody);
   }
 
   /**

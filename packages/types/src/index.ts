@@ -3272,6 +3272,25 @@ export interface ChamberView extends HouseNames {
   held: Array<{ n: number; reason: string; since: string }>;
 }
 
+/**
+ * ⭐ One house as `chamber --in <body>` shows it to somebody who may not
+ * read the body's books (bodies R2, owner 2026-12-12): its seat's holder
+ * and how many are on its roll — and nothing else (no quorum, no counts
+ * waiting, no names of members). Charter 0.4: *anyone may read how many
+ * members it has*.
+ */
+export interface ChamberCountView extends HouseNames {
+  /** The seat's holder by name, or null while it is vacant. */
+  speaker: { name: string } | null;
+  /** How many are on its roll. */
+  members: number;
+}
+
+/** `chamber --in <body>` for somebody off its readers: each house's count (R2). */
+export interface ChamberCounts {
+  counts: ChamberCountView[];
+}
+
 /** One bill as the docket lists it. */
 export interface DocketBill {
   n: number;
@@ -3423,12 +3442,19 @@ export type ElectionView = HouseNames & {
  * (one house's, or every seat's), or the viewer's own part ({@link FloorMine}).
  * Each is `FloorApi`'s own read.
  */
-export type FloorSubscriptionParams =
+export type FloorSubscriptionParams = (
   | { scope: 'docket' }
   | { scope: 'bill'; bill: number }
   | { scope: 'chamber'; house?: string }
   | { scope: 'election'; house?: string }
-  | { scope: 'mine' };
+  | { scope: 'mine' }
+) & {
+  /**
+   * The body the scope reads (bodies D141) — `--in`'s word: its path or a
+   * trailing part of it. Absent: the Compact's legislature.
+   */
+  in?: string;
+};
 
 /**
  * ⭐ The viewer's OWN part of the floor (owner, 2026-12-11) — read for the

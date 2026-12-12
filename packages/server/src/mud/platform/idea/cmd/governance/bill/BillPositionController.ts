@@ -13,6 +13,8 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 
 interface Model extends CommandModel {
   which?: string;
+  /** `--in <body>`: its path or a trailing part of it; absent, the Compact. */
+  in?: string;
 }
 
 export default class BillPositionController extends CommandController<Model> {
@@ -22,7 +24,7 @@ export default class BillPositionController extends CommandController<Model> {
     if (side !== 'support' && side !== 'oppose' && side !== 'drop') {
       throw new Error(`BillPositionController: '${String(side)}' is not support, oppose or drop`);
     }
-    const answer = side === 'drop' ? await FloorApi.drop(which) : await FloorApi.hold(which, side);
+    const answer = side === 'drop' ? await FloorApi.drop(which, model.in) : await FloorApi.hold(which, side, model.in);
     if (!answer.ok) return this.refuse(context, answer);
     return this.sayRows(context, [answer]);
   }

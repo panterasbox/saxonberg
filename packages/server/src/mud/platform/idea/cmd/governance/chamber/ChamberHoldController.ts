@@ -12,11 +12,13 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 interface Model extends CommandModel {
   which?: string;
   reason?: string;
+  /** `--in <body>`: its path or a trailing part of it; absent, the Compact. */
+  in?: string;
 }
 
 export default class ChamberHoldController extends CommandController<Model> {
   async execute(model: Model, context: CommandContext): Promise<void> {
-    const answer = await FloorApi.holdCount(model.which ?? '', model.reason ?? '');
+    const answer = await FloorApi.holdCount(model.which ?? '', model.reason ?? '', model.in);
     if (!answer.ok) return this.refuse(context, answer);
     return this.sayRows(context, [answer]);
   }

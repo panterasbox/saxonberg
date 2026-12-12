@@ -14,11 +14,13 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 interface Model extends CommandModel {
   house?: string;
   statement?: string;
+  /** `--in <body>`: its path or a trailing part of it; absent, the Compact. */
+  in?: string;
 }
 
 export default class ElectionStandController extends CommandController<Model> {
   async execute(model: Model, context: CommandContext): Promise<void> {
-    const answer = await FloorApi.stand(model.house ?? '', model.statement ?? '');
+    const answer = await FloorApi.stand([model.house ?? '', model.statement ?? ''], model.in);
     if (!answer.ok) return this.refuse(context, answer);
     return this.sayRows(context, [answer]);
   }

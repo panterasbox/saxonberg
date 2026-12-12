@@ -28,11 +28,25 @@ help: |
   `chamber hold <n> "<reason>"` · `chamber release <n>` — the house's
   Speaker holds the count from certifying itself, with a public reason;
   releases it.
+
+  `--in <body>` — another body's houses: its path, or the last part of it
+  when that names one body (`--in moderators`). Without it, the Compact's.
+  Somebody who may not read a body's books sees each house's seat and its
+  number of members, nothing more.
 examples:
   - cmd: chamber
     note: The three houses
   - cmd: chamber capital
     note: The Capital House in full
+options:
+  # ⭐ The body the command acts in (bodies D122, D137): one declaration at
+  # the verb, in scope after every subcommand word as well (a subcommand's
+  # scope includes the verb's options), so `chamber --in moderators` and
+  # `chamber certify 1 --in moderators` both bind it.
+  in:
+    type: string
+    field: in
+    description: "The body to act in — its path, or the last part of it when that names one body (default: the Compact's legislature)"
 args:
   - name: house
     type: string

@@ -59,6 +59,8 @@ import type {
   BillPosition,
   BillVersionLine,
   BillView,
+  ChamberCounts,
+  ChamberCountView,
   ChamberView,
   ClosingFigures,
   ElectionCandidateView,
@@ -67,6 +69,7 @@ import type {
   FloorAnswer,
   FloorDocket,
   FloorMine,
+  FloorPoke,
   HouseCertificationView,
   HouseFigures,
   HouseNames,
@@ -100,6 +103,13 @@ const ELECTION_KIND = 'election';
  * store refuses the kind (`document-kind-undeclared`).
  */
 const LAW_KIND = 'law';
+
+/**
+ * ⭐ The answer that a line did not fit the view (bodies D138): the binder's
+ * own reason, said by the command layer exactly as the binder says it (the
+ * view's usage) — never a row of the floor's.
+ */
+const SHAPE_FALL_THROUGH = 'shape-fall-through';
 
 /** The kind a bill is filed as. */
 const BILL_KIND = 'bill';
@@ -340,11 +350,15 @@ export class FloorLogic extends ApiLogic {
 
   /** See {@link FloorApi.chambers}. */
   @CallSecurity(FloorApiCallers)
-  public async chambers(inBody?: string): Promise<ChamberView[] | Refusal> {
+  public async chambers(inBody?: string): Promise<ChamberView[] | ChamberCounts | Refusal> {
     const body = await this.body(inBody);
-    const denied = await this.readRefusal(body);
-    if (denied !== null) return denied;
     await this.reconcile(body);
+    // ⭐ R2 (owner, 2026-12-12): somebody who may not read the body's books
+    // still reads each house's count and its seat's holder — charter 0.4,
+    // *anyone may read how many members it has* — and nothing else.
+    if ((await this.readRefusal(body)) !== null) {
+      return { counts: await Promise.all(body.getHouses().map((h) => this.chamberCountOf(body, h))) };
+    }
     const bills = await this.allBills(body);
     return Promise.all(body.getHouses().map((h) => this.chamberOf(body, h, bills)));
   }
@@ -679,6 +693,7 @@ export class FloorLogic extends ApiLogic {
     const member = this.member();
     const body = await this.body(inBody);
     const executive = await this.executiveOf(body);
+    if (executive === null) return this.no('floor-no-executive', { body: body.getName() });
     if (!(await CompactApi.holdsOffice(member.body, executive.office))) return this.no('floor-sign-not-pm', { executive: executive.name });
     await this.reconcile(body);
     return this.inTurn(body, async () => {
@@ -701,6 +716,7 @@ export class FloorLogic extends ApiLogic {
     const member = this.member();
     const body = await this.body(inBody);
     const executive = await this.executiveOf(body);
+    if (executive === null) return this.no('floor-no-executive', { body: body.getName() });
     if (!(await CompactApi.holdsOffice(member.body, executive.office))) return this.no('floor-veto-not-pm', { executive: executive.name });
     const why = String(reason ?? '').trim();
     if (why === '') return this.no('floor-veto-no-reason', {});
@@ -853,7 +869,7 @@ export class FloorLogic extends ApiLogic {
 
   /** See {@link FloorApi.stand}. */
   @CallSecurity(FloorApiCallers)
-  public async stand(word: string, statement: string, inBody?: string): Promise<FloorAnswer> {
+  public async stand(words: readonly string[], inBody?: string): Promise<FloorAnswer> {
     const member = this.member();
     const body = await this.body(inBody);
     // D128: a body whose roll is its holder's asks it first, at every act.
@@ -861,12 +877,13 @@ export class FloorLogic extends ApiLogic {
       const refused = await this.admission(body, member, null);
       if (refused !== null) return refused;
     }
-    const house = body.houseNamed(word);
-    if (house === null) return this.no('floor-no-such-house', this.noSuchHouse(body, word));
+    const named = this.houseAndRest(body, words, 1);
+    if (!named.ok) return named;
+    const house = named.house;
     const refused = await this.admission(body, member, house);
     if (refused !== null) return refused;
     await this.reconcile(body);
-    const said = String(statement ?? '').trim();
+    const said = String(named.rest[0] ?? '').trim();
     return this.inTurn(body, async () => {
       if (await this.seatHeld(body, house)) return this.no('floor-election-seat-held', {});
       const record = await this.openOrNewElection(body, house);
@@ -879,7 +896,7 @@ export class FloorLogic extends ApiLogic {
 
   /** See {@link FloorApi.withdraw}. */
   @CallSecurity(FloorApiCallers)
-  public async withdraw(word: string, inBody?: string): Promise<FloorAnswer> {
+  public async withdraw(words: readonly string[], inBody?: string): Promise<FloorAnswer> {
     const member = this.member();
     const body = await this.body(inBody);
     // D128: a body whose roll is its holder's asks it first, at every act.
@@ -887,8 +904,9 @@ export class FloorLogic extends ApiLogic {
       const refused = await this.admission(body, member, null);
       if (refused !== null) return refused;
     }
-    const house = body.houseNamed(word);
-    if (house === null) return this.no('floor-no-such-house', this.noSuchHouse(body, word));
+    const named = this.houseAndRest(body, words, 0);
+    if (!named.ok) return named;
+    const house = named.house;
     await this.reconcile(body);
     return this.inTurn(body, async () => {
       const record = (await this.seatHeld(body, house)) ? null : await this.openElection(body, house);
@@ -902,7 +920,7 @@ export class FloorLogic extends ApiLogic {
 
   /** See {@link FloorApi.closing}. */
   @CallSecurity(FloorApiCallers)
-  public async closing(word: string, side: 'close' | 'keep' | 'drop', inBody?: string): Promise<FloorAnswer> {
+  public async closing(words: readonly string[], side: 'close' | 'keep' | 'drop', inBody?: string): Promise<FloorAnswer> {
     if (side !== 'close' && side !== 'keep' && side !== 'drop') throw new Error(`FloorApi.closing: '${String(side)}' is not a side`);
     const member = this.member();
     const body = await this.body(inBody);
@@ -911,8 +929,9 @@ export class FloorLogic extends ApiLogic {
       const refused = await this.admission(body, member, null);
       if (refused !== null) return refused;
     }
-    const house = body.houseNamed(word);
-    if (house === null) return this.no('floor-no-such-house', this.noSuchHouse(body, word));
+    const named = this.houseAndRest(body, words, 0);
+    if (!named.ok) return named;
+    const house = named.house;
     const refused = await this.admission(body, member, house);
     if (refused !== null) return refused;
     await this.reconcile(body);
@@ -960,7 +979,7 @@ export class FloorLogic extends ApiLogic {
 
   /** See {@link FloorApi.ballot}. */
   @CallSecurity(FloorApiCallers)
-  public async ballot(word: string, names: readonly string[], inBody?: string): Promise<FloorAnswer> {
+  public async ballot(words: readonly string[], inBody?: string): Promise<FloorAnswer> {
     const member = this.member();
     const body = await this.body(inBody);
     // D128: a body whose roll is its holder's asks it first, at every act.
@@ -968,8 +987,13 @@ export class FloorLogic extends ApiLogic {
       const refused = await this.admission(body, member, null);
       if (refused !== null) return refused;
     }
-    const house = body.houseNamed(word);
-    if (house === null) return this.no('floor-no-such-house', this.noSuchHouse(body, word));
+    const named = this.houseAndRest(body, words, Infinity);
+    if (!named.ok) return named;
+    const house = named.house;
+    const names = named.rest.map((n) => String(n ?? '').trim()).filter((n) => n !== '');
+    // A ballot ranks at least one name — with none, the line did not fit
+    // (the parser's own answer when it required them; D138).
+    if (names.length === 0) return this.no(SHAPE_FALL_THROUGH, {});
     const refused = await this.admission(body, member, house);
     if (refused !== null) return refused;
     await this.reconcile(body);
@@ -995,14 +1019,13 @@ export class FloorLogic extends ApiLogic {
       );
       const ranking: number[] = [];
       const ranked: string[] = [];
-      for (const typed of names.map((n) => String(n ?? '').trim()).filter((n) => n !== '')) {
+      for (const typed of names) {
         const found = GrammarApi.nameAmong(typed, among);
         if (found.kind !== 'one') return this.no('floor-election-not-candidate', { name: typed });
         if (ranking.includes(found.one.answer)) return this.no('floor-election-ranked-twice', { name: found.one.name });
         ranking.push(found.one.answer);
         ranked.push(found.one.name);
       }
-      if (ranking.length === 0) throw new Error('FloorApi.ballot: a ballot ranks at least one name (the view requires one)');
       const castRefused = await VoteApi.cast(phase.vote, ranking);
       if (castRefused !== null) return this.no(castRefused.reason, castRefused.facts);
       // ⭐ The voter's own screen reads their ballot back (D114): poked for
@@ -1014,13 +1037,16 @@ export class FloorLogic extends ApiLogic {
 
   /** See {@link FloorApi.attest}. */
   @CallSecurity(FloorApiCallers)
-  public async attest(word: string, inBody?: string): Promise<FloorAnswer> {
+  public async attest(words: readonly string[], inBody?: string): Promise<FloorAnswer> {
     const member = this.member();
     const body = await this.body(inBody);
-    const house = body.houseNamed(word);
-    if (house === null) return this.no('floor-no-such-house', this.noSuchHouse(body, word));
-    await this.reconcile(body);
+    // A body that declares no attester: nobody attests its elections (owner, 2026-12-12).
     const attester = await this.attesterOf(body);
+    if (attester === null) return this.no('floor-election-not-attested', { body: body.getName() });
+    const named = this.houseAndRest(body, words, 0);
+    if (!named.ok) return named;
+    const house = named.house;
+    await this.reconcile(body);
     return this.inTurn(body, async () => {
       // ⭐ E3: the SEATED attester — never `holdsOffice`, whose vacancy walk
       // would pass the duty to the office that appoints the seat.
@@ -1849,7 +1875,8 @@ export class FloorLogic extends ApiLogic {
     const floor = this.floorOf(body);
     floor.writes += 1;
     floor.positions.clear();
-    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null);
+    const poke: FloorPoke = { body: body.getPath(), isDefault: body.getPath() === DEFAULT_BODY };
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null, poke);
   }
 
   /** ⭐ D24: a bill's subject — under the law it amends, or the floor; one across its versions. */
@@ -2018,6 +2045,22 @@ export class FloorLogic extends ApiLogic {
   }
 
   /**
+   * ⭐ One house as somebody off the body's readers reads it (R2, owner
+   * 2026-12-12): its seat's holder and how many are on its roll — never a
+   * member's name, the quorum or a count waiting.
+   */
+  private async chamberCountOf(body: Body, house: House): Promise<ChamberCountView> {
+    const holder = await this.holderOfSeat(body, house);
+    const holderPlayerId = holder?.split('/').filter(Boolean).pop() ?? null;
+    return {
+      ...this.namesOf(house),
+      speaker:
+        holderPlayerId !== null ? { name: (await PlayerApi.storedNameOf(holderPlayerId)) ?? 'somebody no longer on the rolls' } : null,
+      members: (await this.rollFor(body, house)).length,
+    };
+  }
+
+  /**
    * ⭐⭐ Admission (D128) — the roll kind's own answer, one place: may the
    * member act in `house` (or, with none named, in some house of the body)?
    * A stock's house admits an account's Compact character (zero standing
@@ -2078,6 +2121,36 @@ export class FloorLogic extends ApiLogic {
     return { word: String(word ?? '').trim(), keys: listed };
   }
 
+  /**
+   * ⭐ D138 — the house an election act names, and the words after it, as
+   * typed: a body of one house takes no house word (every word is the
+   * rest — the statement, the ranked names); a body of several takes the
+   * first. No word where a house is needed, or more words than the act
+   * takes (`most`), is the line not fitting the view — the binder's own
+   * answer, which the Compact's commands gave when the parser required the
+   * house (the census pins those bytes).
+   */
+  private houseAndRest(
+    body: Body,
+    words: readonly string[],
+    most: number,
+  ): { ok: true; house: House; rest: string[] } | (FloorAnswer & { ok: false }) {
+    const typed = words.map((w) => String(w ?? '')).filter((w) => w.trim() !== '');
+    const sole = body.soleHouse();
+    let house: House | null = sole;
+    let rest = typed;
+    if (sole === null) {
+      const [word, ...after] = typed;
+      if (word === undefined) return this.no(SHAPE_FALL_THROUGH, {});
+      house = body.houseNamed(word);
+      if (house === null) return this.no('floor-no-such-house', this.noSuchHouse(body, word));
+      rest = after;
+    }
+    if (house === null) throw new Error(`FloorLogic: the body ${body.getPath()} has no house`);
+    if (rest.length > most) return this.no(SHAPE_FALL_THROUGH, {});
+    return { ok: true, house, rest };
+  }
+
   /** A house as a view names it: its key, its short name, its name, its seat's title. */
   private namesOf(house: House): HouseNames {
     return { key: house.key, house: house.short, houseName: house.name, seat: house.seat.title };
@@ -2095,10 +2168,16 @@ export class FloorLogic extends ApiLogic {
     return office.getDisplayName();
   }
 
-  /** The executive's seat and its name — W9's bodies all have one (`BodyCatalogue.parse`). */
-  private async executiveOf(body: Body): Promise<{ office: string; name: string }> {
+  /**
+   * The executive's seat and its name, or null for a body that declares
+   * none — whose bills pass by its own majority (D131; `bill sign`/`veto`
+   * answer that, the owner's ruling of 2026-12-12).
+   *
+   * @nothing a body with no executive: nobody signs or vetoes.
+   */
+  private async executiveOf(body: Body): Promise<{ office: string; name: string } | null> {
     const executive = body.getExecutive();
-    if (executive === null) throw new Error(`FloorLogic: the body ${body.getPath()} has no executive`);
+    if (executive === null) return null;
     return { office: executive.office, name: await this.officeName(executive.office) };
   }
 
@@ -2108,31 +2187,57 @@ export class FloorLogic extends ApiLogic {
     return executive === null ? null : this.officeName(executive.office);
   }
 
-  /** The attester's seat and its name — W9's bodies all have one (`BodyCatalogue.parse`). */
-  private async attesterOf(body: Body): Promise<{ office: string; name: string }> {
+  /**
+   * The attester's seat and its name, or null for a body that declares
+   * none — whose elections are not attested (the owner's ruling of
+   * 2026-12-12).
+   *
+   * @nothing a body with no attester: nobody attests.
+   */
+  private async attesterOf(body: Body): Promise<{ office: string; name: string } | null> {
     const attests = body.getAttests();
-    if (attests === null) throw new Error(`FloorLogic: the body ${body.getPath()} has no attester`);
+    if (attests === null) return null;
     return { office: attests.office, name: await this.officeName(attests.office) };
   }
 
   /**
-   * ⭐ The body the floor acts in (D120): `inBody`, a body's path, or the
-   * default body when none is named — its `body` document, read per path
-   * through its catalogue (a catalogued kind reads for everyone, so anyone
-   * may name a body: D152). A path with no `body` document refuses
-   * (`floor-no-such-body`, D121) and nothing is synthesized. Its holder
-   * rolls are bound to the path's title, and its laws checked against it,
-   * on every read ({@link bindTitle}). A body named by a word rather than a
-   * path is `--in`'s (W11, D122).
+   * ⭐ The body the floor acts in (D120, D122): `inBody` as `--in` typed it
+   * — a path (`/guild/moderators`), or a trailing part of one (`moderators`,
+   * `guild/moderators`: the one naming rule, G-B8) — or the default body
+   * when none is named. Its `body` document is read per path through its
+   * catalogue: a catalogued kind reads for everyone, so anyone may name a
+   * body (D152). Nothing named answers `floor-no-such-body` (D121: the
+   * default body missing answers with its last word, and nothing is
+   * synthesized); a part two bodies' paths end with answers
+   * `floor-body-ambiguous`, the paths sorted. Its holder rolls are bound to
+   * the path's title, and its laws checked against it, on every read
+   * ({@link bindTitle}).
    */
   private async body(inBody?: string): Promise<Body> {
-    const path = String(inBody ?? DEFAULT_BODY).trim().replace(/\/+$/, '');
-    if (!path.startsWith('/')) throw new Error(`FloorLogic: '${path}' is not a body's path`);
+    const typed = String(inBody ?? '').trim();
+    const path = typed === '' ? DEFAULT_BODY : await this.bodyPathNamed(typed);
     const doc = await DocumentApi.read(path);
-    if (doc === null || doc.getKind() !== BODY_KIND) throw new Refusal('floor-no-such-body', { word: path.split('/').pop() ?? path });
+    if (doc === null || doc.getKind() !== BODY_KIND) {
+      throw new Refusal('floor-no-such-body', { word: typed !== '' ? typed : (path.split('/').pop() ?? path) });
+    }
     const body = await (await StuffApi.singleton<BodyCatalogue>(BODY_CATALOGUE)).ensure(path);
     await this.bindTitle(body);
     return body;
+  }
+
+  /**
+   * The path a typed body name names (D122): a word starting `/` is the
+   * path itself; any other is found among the `body` documents by its last
+   * segment (the card's `word`, the leaf) and named by `GrammarApi.pathAmong`.
+   */
+  private async bodyPathNamed(typed: string): Promise<string> {
+    if (typed.startsWith('/')) return typed.length > 1 ? typed.replace(/\/+$/, '') : typed;
+    const leaf = typed.replace(/\/+$/, '').split('/').pop() ?? typed;
+    const paths = (await DocumentApi.findByKey(BODY_KIND, 'word', { eq: leaf.toLowerCase() })).map((d) => d.getPath());
+    const named = GrammarApi.pathAmong(typed, paths);
+    if (named.kind === 'one') return named.one;
+    if (named.kind === 'none') throw new Refusal('floor-no-such-body', { word: typed });
+    throw new Refusal('floor-body-ambiguous', { word: typed, paths: [...named.tie].sort().join(', ') });
   }
 
   /**

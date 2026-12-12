@@ -342,6 +342,10 @@ zero: Standing needs a statement.
 all: Nominations are closed.
 required: Nominations are closed.
 zero: Nominations are closed.
+## floor-election-not-attested [shell.error]
+all: The legislature's elections are not attested.
+required: The legislature's elections are not attested.
+zero: The legislature's elections are not attested.
 ## floor-election-not-candidate [shell.error]
 all: Wren is not standing.
 required: Wren is not standing.
@@ -450,6 +454,14 @@ zero: Speakers:
 all:   Wren: "I'll publish every count the day it's certified."
 required:   Wren: "I'll publish every count the day it's certified."
 zero:   Wren: "I'll publish every count the day it's certified."
+## floor-body-ambiguous [shell.error]
+all: guild names more than one body: /guild/moderators, /test/moderators. Give the path.
+required: guild names more than one body: /guild/moderators, /test/moderators. Give the path.
+zero: guild names more than one body: /guild/moderators, /test/moderators. Give the path.
+## floor-chamber-count [system]
+all: The Capital House — Speaker: Wren · members 9
+required: The Capital House — Speaker: vacant · members 9
+zero: The Capital House — Speaker: Wren · members 9
 ## floor-no-such-body [shell.error]
 all: There is no body called guild.
 required: There is no body called guild.
@@ -506,6 +518,10 @@ zero: 0 signed.
 all: 12 vetoed: "a recusal".
 required: 12 vetoed: "a recusal".
 zero: 0 vetoed: "a recusal".
+## floor-no-executive [shell.error]
+all: The legislature has no executive. Its bills pass by its own majority.
+required: The legislature has no executive. Its bills pass by its own majority.
+zero: The legislature has no executive. Its bills pass by its own majority.
 ## floor-nothing-awaits [shell.error]
 all: No bill awaits the Prime Minister.
 required: No bill awaits the Prime Minister.

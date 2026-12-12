@@ -12,11 +12,13 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 
 interface Model extends CommandModel {
   house?: string;
+  /** `--in <body>`: its path or a trailing part of it; absent, the Compact. */
+  in?: string;
 }
 
 export default class ElectionWithdrawController extends CommandController<Model> {
   async execute(model: Model, context: CommandContext): Promise<void> {
-    const answer = await FloorApi.withdraw(model.house ?? '');
+    const answer = await FloorApi.withdraw([model.house ?? ''], model.in);
     if (!answer.ok) return this.refuse(context, answer);
     return this.sayRows(context, [answer]);
   }

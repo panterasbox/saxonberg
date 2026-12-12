@@ -17,6 +17,8 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 interface Model extends CommandModel {
   house?: string;
   names?: string;
+  /** `--in <body>`: its path or a trailing part of it; absent, the Compact. */
+  in?: string;
 }
 
 export default class ElectionVoteController extends CommandController<Model> {
@@ -25,7 +27,7 @@ export default class ElectionVoteController extends CommandController<Model> {
       .split(/\s+/)
       .map((n) => n.replace(/^["']|["']$/g, ''))
       .filter((n) => n !== '');
-    const answer = await FloorApi.ballot(model.house ?? '', names);
+    const answer = await FloorApi.ballot([model.house ?? '', ...names], model.in);
     if (!answer.ok) return this.refuse(context, answer);
     const ranked = Array.isArray(answer.facts.names) ? (answer.facts.names as string[]) : [];
     const parts: Mml[] = [];
