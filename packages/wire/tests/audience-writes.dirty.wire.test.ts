@@ -27,6 +27,7 @@ import {
   storageSnapshot,
   collectionStats,
   runVenueCrowd,
+  boxLoad,
   founderStager,
   benchVenues,
   type BenchRecord,
@@ -62,6 +63,8 @@ interface Baseline {
   shape: typeof SHAPE;
   bench: BenchRecord;
   collections: Record<string, { before: CollectionStats; after: CollectionStats }>;
+  /** The box around the run (orchestrator, 2026-12-11: run the after bench in a similar slot). */
+  box: { loadStart: number[]; loadEnd: number[]; otherWorlds: string[] };
 }
 
 const record: string[] = [];
@@ -81,6 +84,8 @@ function ratios(b: BenchRecord): { r: number; kb: number } {
 
 /** The lounge bench in the agreed shape, with the watched collections read either side. */
 async function lounge(): Promise<Omit<Baseline, 'about' | 'commit' | 'venuesSha' | 'shape'>> {
+  const loadStart = boxLoad();
+  const otherWorlds = listeningWorlds();
   const file = JSON.parse(readFileSync(VENUES, 'utf8')) as VenueFile;
   const before = Object.fromEntries(WATCHED.map((c) => [c, collectionStats(c)]));
   const bench = await runVenueCrowd({
@@ -95,7 +100,17 @@ async function lounge(): Promise<Omit<Baseline, 'about' | 'commit' | 'venuesSha'
     label: { staged: 'staged by the founder' },
   });
   const collections = Object.fromEntries(WATCHED.map((c) => [c, { before: before[c]!, after: collectionStats(c) }]));
-  return { bench, collections };
+  return { bench, collections, box: { loadStart, loadEnd: boxLoad(), otherWorlds } };
+}
+
+/** The other Saxonberg servers listening on this box (ports), not this world's. */
+function listeningWorlds(): string[] {
+  try {
+    const out = execSync("ss -ltnp 2>/dev/null | grep -E ':(20[0-9]{2}|21[0-9]{2}) ' || true", { encoding: 'utf-8' });
+    return out.split('\n').map((l) => l.trim().split(/\s+/)[3] ?? '').filter(Boolean);
+  } catch {
+    return [];
+  }
 }
 
 /** What the plan's two ceilings (D11) read on a run: the share this build can remove. */
@@ -109,7 +124,7 @@ function ceilings(b: Pick<Baseline, 'bench' | 'collections'>): { trips: number; 
   return { trips, growth: (renown + text) / Math.max(1, b.bench.storage?.total ?? 1) };
 }
 
-function printBench(label: string, b: Pick<Baseline, 'bench' | 'collections'>): void {
+function printBench(label: string, b: Pick<Baseline, 'bench' | 'collections'> & { box?: Baseline['box'] }): void {
   const { r, kb } = ratios(b.bench);
   const c = ceilings(b);
   note(
@@ -117,6 +132,7 @@ function printBench(label: string, b: Pick<Baseline, 'bench' | 'collections'>): 
       `${kb.toFixed(1)} KB a player-hour; removable share: trips ${(c.trips * 100).toFixed(1)} %, growth ${(c.growth * 100).toFixed(1)} %`,
   );
   console.log(`    acts: ${JSON.stringify(b.bench.acts)}`);
+  if (b.box) console.log(`    box: load ${b.box.loadStart.join('/')} → ${b.box.loadEnd.join('/')}; listening: ${b.box.otherWorlds.join(', ')}`);
   const top = Object.entries(b.bench.byOp).sort((x, y) => y[1] - x[1]).slice(0, 12);
   console.log(`    top ops: ${top.map(([k, n]) => `${k} ${n}`).join(' · ')}`);
   for (const [name, { before, after }] of Object.entries(b.collections)) {
