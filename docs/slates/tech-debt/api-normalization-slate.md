@@ -687,6 +687,66 @@ record ledgers (`provenance`, `accountability`, `record`, `renown`) · physics �
 before the normalization happens"*) — offices with or right after the floor, then courts; banking's three-way split and
 the sky are the biggest non-government payoffs; the rest ride the builds that touch them.
 
+# The path audit — which stored things should be path-addressed (2026-12-12)
+
+The owner: *"We've been banging out a lot of new kinds of information systems — lots of new things that are path-addressed:
+forums, governments … it's a general pattern now, and one we're using for most new things we're onboarding. People even
+have a use for their home directory now … I just wanna look at all our shipped systems through the same lens: should
+this thing be path-addressed to leverage all the different stuff we have on top of tree paths, or is it using some kind
+of more specialized key or scope that should stay its own thing."* The sibling of § *The handle audit* (where logic lives);
+this one is how things are addressed.
+
+**What a path buys** — the toolkit built on the trees: **the pen** (title decides who may write there — `canAtPath`,
+[access.md](../../subsystems/access.md)); **the handle pattern** (found through a place or by path); **browsing and editing**
+in the CMS; **shipping in packs** as rows or documents; **subscriptions** by path; **moderation by reach** read from an
+extent ([forums-full-slate](../platform/forums-full-slate.md) § 5); **inheritance down the tree** (zone fields).
+
+Surveyed: the 57 collections in `packages/server/src/schema/`.
+
+## Already path-addressed
+
+`content` (the template tree) · `documents` (bills, laws, releases, command views, now bodies) · the source tree ·
+`location_graph` (places) · `parcels` (an extent *is* a path) · `media_assets` (storage keys are paths).
+
+## Should stay keyed — correctly
+
+- **Ledgers and event logs** — `bank_ledger`, `moderation_events`, `accountability_events`, `authoring_events`,
+  `renown_events`, `participation_events`, `labor_events`, `disposition_events`, `parcel_events`, `chattel_events`,
+  `contract_events`, `forum_events`, `archive_events`, `standing_ledger`, `chronicles`, `transcripts`, `wiki_revisions`,
+  `ballots`, `player_frames`: records of **what happened**, not things you navigate. They point **at** paths instead of
+  being them.
+- **Caches** rebuilt from those ledgers — `bank_accounts`, `bank_supply`, `labor`, `participation`, `renown`, `positions`.
+- **Identity and private state** — `users`, the account profiles (→ [account-links-slate](../platform/account-links-slate.md)),
+  `account_addresses`, `beliefs`, `holder_snapshots`.
+- **Runtime instances** — `chattel` (a movable has an id, not a place in a tree); `parties` (short-lived crews).
+- **Money** — one posting door; and the singletons `world_state`, `pack_installs`, the TTL `diagnostics`.
+
+## The candidates — owned, authored and scoped, but keyed another way
+
+1. ⭐⭐ **Forum subjects, with their boards and channels** (`forum_subjects`, `forum_boards`, `channels`) — flat global titles
+   and handles today. As documents at paths, a guild's subjects live **under the guild's path**, its pen decides who may
+   make and moderate them, and moderation by reach reads the extent directly — what bodies just did for legislatures.
+2. ⭐⭐ **Groups** (`groups`, keyed by a typed `GroupRef`) — a group at a path (the guild's roll under the guild) lets **the
+   pen govern who may change its membership**.
+3. ⭐ **Court cases** (`court_cases`, one realm-wide collection) — the handle audit already puts courts at a body's path;
+   cases under the court's path (`<court>/cases/<n>`), as bills moved to `<body>/bills/<n>`.
+4. **Office holders** (`office_holders`) — half done: body seats live on the body; the Compact's own seats are the remaining
+   half (§ *The handle audit*, finding 1).
+5. ⭐⭐ **Settings, by path, inherited** (`app_settings`, one flat knob board) — the prison slate already ruled the custody
+   limit *"just another parameter on the parcel"*, inherited down the title tree where a child may tighten and never
+   loosen ([prison-slate](../society/prison-slate.md) § 3). Generalized: a town sets its own values under its own path, as
+   zones inherit fields — the deepest of the candidates, because it is how localities get their own law.
+6. **Votes** (`votes`) — a vote belongs to what asked it: under its owner's path (a bill's, an election's, a show's poll);
+   bodies already put elections under theirs.
+7. **The wiki** (`wiki`, keyed by namespace + slug) — a path in all but name, and `/wiki` is already a document root; making
+   it literally a path joins it to everything else.
+8. **Smaller** — gig `contracts` under the board they are posted to (a members-only guild board comes free); `hires` under
+   their organization; `blueprints` (the Studio's catalogue) and `descriptor_banks` (authored appearance pools) are authored
+   data a document or row could carry.
+
+⭐ **The pattern: anything a body, a place or a person owns, and others need permission over, wants to be a path — the path
+carries the permission.** Records of what happened, caches and private identity do not.
+
 # Part 8 — convergence fault lines logged by builds
 
 A build's plan now carries a *Convergence and divergence* section; the fault
