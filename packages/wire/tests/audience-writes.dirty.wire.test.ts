@@ -8,7 +8,8 @@
  * 4. recall by part of a word and by every word, owner-only;
  * 5. a moderator's removal reaches every listener's recall;
  * 6. a restart reads recall and standing back, and the day's window holds;
- * 7. the after number: the same bench on this build's code, compared.
+ * 7. the after number: the same bench on this build's code — the cause gone
+ *    (no group lookup, one renown write per line at most), growth ≥ 40 % lower.
  *
  *   AW_RECORD=1 → run the bench and write `audience-writes.baseline.json`.
  *   Run ONCE, at W0, on master's server code plus the fixed bench — the only
@@ -67,8 +68,12 @@ const TEXT_INDEX = 'owner_1_body_text';
  * the bench leaves its bots' bodies there and later arrivals are seated in copies.
  */
 const ROOM = WORKS;
-/** The requirements' targets (owner, 2026-12-11). */
-const TRIPS_TARGET = 0.6;
+/**
+ * The requirements' targets. Growth: −40 % (owner, 2026-12-11). Round trips:
+ * the CAUSE, not a share (owner, 2026-12-12, "check the cause instead") — on a
+ * 10-player bench the audience-sized operations are 51 % of round trips, so a
+ * −60 % share is out of reach whatever the build does; the ratios are printed.
+ */
 const GROWTH_TARGET = 0.4;
 
 interface Baseline {
@@ -245,7 +250,7 @@ suite('audience-shaped writes — the blocking drive', () => {
     printBench(`step 1 — before (${baseline.commit.slice(0, 10)})`, baseline);
   });
 
-  it('step 7 [short · staged] — the after number: the same bench on HEAD — round trips ≥ 60 % and growth ≥ 40 % under the baseline (run SECOND, on the fresh world, so its shape is the baseline\'s)', async () => {
+  it('step 7 [short · staged] — the after number: the same bench on HEAD — no group lookup reaches the database, at most one renown write per line said, growth ≥ 40 % under the baseline (run SECOND, on the fresh world, so its shape is the baseline\'s)', async () => {
     const now = await lounge();
     printBench(`step 7 — after (${git('rev-parse --short HEAD')})`, now);
     const was = ratios(baseline.bench);
@@ -257,9 +262,11 @@ suite('audience-shaped writes — the blocking drive', () => {
         `growth ${was.kb.toFixed(0)} → ${is.kb.toFixed(0)} KB a player-hour (−${(growth * 100).toFixed(1)} %)`,
     );
     // The cause, shape-independent: the audience-sized operations against the lines said.
+    const groupFinds = (b: BenchRecord): number => b.byOp['find groups'] ?? 0;
+    const renownWrites = (b: BenchRecord): number => (b.byOp['save renown_events'] ?? 0) + (b.byOp['saveMany renown_events'] ?? 0);
+    const linesSaid = (b: BenchRecord): number => b.acts.lounge?.say?.ok ?? 0;
     const cause = (b: BenchRecord): string =>
-      `find groups ${b.byOp['find groups'] ?? 0}, renown writes ${(b.byOp['save renown_events'] ?? 0) + (b.byOp['saveMany renown_events'] ?? 0)}, ` +
-      `lines said ${b.acts.lounge?.say?.ok ?? 0}`;
+      `find groups ${groupFinds(b)}, renown writes ${renownWrites(b)}, lines said ${linesSaid(b)}`;
     note(`step 7 (cause): before — ${cause(baseline.bench)}; after — ${cause(now.bench)}`);
     const by = (b: BenchRecord): Record<string, number> => b.storage?.byCollection ?? {};
     for (const c of new Set([...Object.keys(by(baseline.bench)), ...Object.keys(by(now.bench))])) {
@@ -267,8 +274,10 @@ suite('audience-shaped writes — the blocking drive', () => {
     }
     expect(now.bench.acts.lounge?.say?.ok ?? 0, 'the lounge talked').toBeGreaterThan(0);
     expect(now.collections.player_frames!.after.indexSizes[TEXT_INDEX], 'no text index on a fresh world').toBeUndefined();
+    expect(groupFinds(now.bench), 'no group lookup reaches the database').toBe(0);
+    expect(renownWrites(now.bench), 'at most one renown write per line said (it was one per listener)').toBeLessThanOrEqual(linesSaid(now.bench));
     expect(growth, 'growth a player-hour ≥ 40 % lower').toBeGreaterThanOrEqual(GROWTH_TARGET);
-    expect(trips, 'round trips a player-second ≥ 60 % lower').toBeGreaterThanOrEqual(TRIPS_TARGET);
+    expect(trips, 'round trips fell (printed; the share is the shape\'s)').toBeGreaterThan(0);
   }, 3_600_000);
 
   let founder: Session;

@@ -649,5 +649,6 @@ the queue for the box (one heavy job box-wide overnight).
 ⚠ **The round-trip target is out of reach on this shape** (D11's ceiling check: 0.513 < 0.62). On the 30-player live
 bench the audience-sized pair was 74 % of round trips, because each line had ~29 listeners; on this 10-player bench a
 line has ~9, so the pair is 51 %, and even removing it entirely lands at about −51 %, under the −60 % goal. Growth's
-ceiling (41 %) clears its −40 % target only if W1 + W3 remove nearly all of what they target. **Put to the owner**
-(their ruling goes here); the drive keeps the requirements' 60 % until they rule.
+ceiling (41 %) clears its −40 % target only if W1 + W3 remove nearly all of what they target. **RULED (owner,
+2026-12-12): *"yes, check the cause instead."*** Step 7 asserts no `find groups` and at most one renown write per
+line said; the round-trip ratio is printed, not gated; growth keeps ≥ 40 %. The requirements doc carries it.

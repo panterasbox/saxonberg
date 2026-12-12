@@ -48,8 +48,11 @@ Therefore what is genuinely new here is:
 
 ## Goals
 
-- **The database's round trips per player-second fall by at least 60 %** on the lounge bench, with the same shape
-  in the same world (target: 0.72 → about 0.25 or lower).
+- **The audience-sized round trips are gone** (owner, 2026-12-12, *"check the cause instead"*): on the lounge bench no
+  group lookup reaches the database and renown writes number at most one per line said; the round-trip ratio is
+  printed beside the baseline. (The −60 % share was set from the 30-player live bench, where those operations were
+  74 % of round trips; on the 10-player bench they are 51 %, so a share target measured the bench's shape, not the
+  build.)
 - **Growth per player-hour falls by at least 40 %** on the same bench (owner, 2026-12-11, after the plan measured
   it: renown 20 %, recall's search index ~27 %, heard lines ~23 %, a player's own output ~29 %; the planned work
   reaches about −46 %).
@@ -151,6 +154,8 @@ Animals and constructs don't earn reception, as today.
 - ⚖ **Recall is stored leaner** (owner, 2026-12-11). The 2,000-line window, owner-only reads and moderation's reach
   all stay. ⚖ **Search matches every word as a substring** (owner, 2026-12-11), so the word-search index can go.
 - ⚖ **Growth target −40 %, not −60 %** (owner, 2026-12-11, on the plan's measurement).
+- ⚖ **Round trips: the cause, not a share** (owner, 2026-12-12): the bench shows the per-listener lookups and writes
+  gone; the ratio is printed, since its share depends on how many hear each line.
 - ⚖ **The nightly wipe stays a separate call** (owner, 2026-12-11).
 - **Who heard is still recorded** (lens 5): the eigenvector upgrade needs it.
 
@@ -182,7 +187,8 @@ On this worktree's own world, every step `instant` or `short`.
 5. **Retraction** (`instant`, staged): a moderator removes A's line; neither B nor any other listener can recall it.
 6. **Restart** (`instant`, staged): restart the world; B's recall and A's `standing` read back the same.
 7. **The after number** (`short`, staged): the same bench, same shape, on this build's code. Round trips per
-   player-second are at least 60 % lower than step 1, and growth per player-hour at least 40 % lower.
+   player-second are printed beside step 1's; no group lookup reaches the database and renown writes number at most
+   one per line said (owner, 2026-12-12); growth per player-hour at least 40 % lower.
 
 ### Soak drive
 
@@ -195,8 +201,9 @@ compare with the first.
 
 ## Acceptance criteria
 
-- On the lounge bench, round trips per player-second are at least 60 % lower and growth per player-hour at least
-  40 % lower than before, with the same shape in the same world.
+- On the lounge bench, no group lookup reaches the database, renown writes number at most one per line said, and
+  growth per player-hour is at least 40 % lower than before, with the same shape in the same world (owner,
+  2026-12-12).
 - A speaker's reception counts each listener at most once per game day.
 - A reception between people in a shared party or guild counts toward renown in that group's scope (read staged).
 - A player recalls exactly what they heard, matching every searched word as a substring, and nothing a moderator
