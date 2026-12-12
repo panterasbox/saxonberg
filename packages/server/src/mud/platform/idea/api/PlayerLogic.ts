@@ -29,6 +29,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { MixinApi } from '../../../api/mixin';
 import { PersistableApi } from '../../../api/persistable';
 import { Mixins } from '../../../lib/mixin';
+import type { HostPlacement } from '../../../lib/persistence/PersistenceSlice';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { GrammarApi } from '../../../api/grammar';
@@ -41,6 +42,30 @@ import { AccessApi } from '../../../api/access';
 /** The state's own organization — where an estate passes with nobody to pass it to. */
 const TREASURY_PATH = '/compact/treasury';
 const ESTATE_TOPIC = 'act.deed';
+
+/**
+ * The slice `lib/character/Avatar`'s own `fieldMeta` captures under — a class
+ * slice is keyed by the declaring class's name (see the record in
+ * `holder_snapshots`).
+ */
+const AVATAR_SLICE = 'Avatar';
+
+/**
+ * ⭐ A body as its last record tells it, with nothing stood up (#303) — what
+ * the character-select roster reads for a character who is not resident.
+ */
+export interface StoredRosterBody {
+  playerId: string;
+  /** `Named.getFullName()`'s layout, off the record. */
+  fullName: string;
+  /** The species row, or `null` for none recorded. */
+  speciesPath: string | null;
+  shortDescription: string;
+  /** Epoch ms of the last logout; `undefined` = never played. */
+  lastSeen: number | undefined;
+  /** Where the record says the body stands. */
+  place: HostPlacement | null;
+}
 
 /** What one estate touch did — the caller's record, never a gauge. */
 export interface EstateTouch {
@@ -586,39 +611,83 @@ export class PlayerLogic extends ApiLogic {
   /** See {@link PlayerApi.loadAvatarsForUser}. */
   @CallSecurity(PlayerApiCallers)
   public async loadAvatarsForUser(user: User): Promise<Avatar[]> {
+    const avatars: Avatar[] = [];
+    for (const playerId of user.playerIds) {
+      avatars.push(await this.loadAvatarOf(user, playerId));
+    }
+    return avatars;
+  }
+
+  /** See {@link PlayerApi.loadAvatarForUser}. */
+  @CallSecurity(PlayerApiCallers)
+  public async loadAvatarForUser(user: User, playerId: string): Promise<Avatar | null> {
+    if (!user.playerIds.includes(playerId)) return null;
+    return this.loadAvatarOf(user, playerId);
+  }
+
+  /** See {@link PlayerApi.storedRosterBodyOf}. */
+  @CallSecurity(PlayerApiCallers)
+  public async storedRosterBodyOf(playerId: string): Promise<StoredRosterBody | null> {
+    const view = await PersistableApi.storedViewOf(`${AVATAR_IDENTITY_PREFIX}${playerId}`, [
+      [Mixins.Named, 'honorific'],
+      [Mixins.Named, 'name'],
+      [Mixins.Named, 'surname'],
+      [Mixins.Named, 'nameSuffix'],
+      [Mixins.Organism, '_speciesPath'],
+      [Mixins.Visible, 'shortDescription'],
+      [AVATAR_SLICE, 'lastSeen'],
+    ]);
+    if (!view) return null;
+    const [honorific, name, surname, nameSuffix, speciesPath, shortDescription, lastSeen] =
+      view.fields.map((v) => (typeof v === 'string' || typeof v === 'number' ? v : undefined));
+    // ⚠ The same layout as `Named.fullName`:
+    // `[honorific] [name] [surname][, nameSuffix]`.
+    const head = [honorific, name, surname].filter((p) => typeof p === 'string' && p !== '').join(' ').trim();
+    const suffix = typeof nameSuffix === 'string' ? nameSuffix : '';
+    const fullName = !suffix ? head : !head ? suffix : `${head}, ${suffix}`;
+    return {
+      playerId,
+      fullName,
+      speciesPath: typeof speciesPath === 'string' && speciesPath !== '' ? speciesPath : null,
+      shortDescription: typeof shortDescription === 'string' ? shortDescription : '',
+      lastSeen: typeof lastSeen === 'number' && lastSeen > 0 ? lastSeen : undefined,
+      place: view.place,
+    };
+  }
+
+  /**
+   * One owned body, live: the resident one claimed for this login, else
+   * materialized from its record (concurrent logins share one clone).
+   */
+  private async loadAvatarOf(user: User, playerId: string): Promise<Avatar> {
+    // Reuse if already in-world (multiplexing).
+    const resident = this.findAvatarByPlayerId(playerId);
+    if (resident) {
+      // A body on its way out comes back: this login has it now (D30).
+      resident.claimForLogin();
+      return resident;
+    }
     // Avatar lives in `obj/` (mudlib gameplay), which the `api/` layer
     // deliberately does not statically depend on — see
     // [architecture.md § Backend → mudlib import discipline] row 4.
     // Lazy-load to honor that discipline.
     const { default: AvatarClass } = await import('../../agent/PrimaryAvatar');
-    const avatars: Avatar[] = [];
-    for (const playerId of user.playerIds) {
-      // Reuse if already in-world (multiplexing).
-      let avatar = this.findAvatarByPlayerId(playerId);
-      if (avatar) {
-        // A body on its way out comes back: this login has it now (D30).
-        avatar.claimForLogin();
-      } else {
-        // Concurrent connections for the same user (multiplexing, or a
-        // dev StrictMode double-mount) can reach here before the first
-        // clone has registered. Coordinate on a per-playerId in-flight
-        // promise so the second connect awaits the first clone instead
-        // of starting a duplicate — a duplicate hits StuffApi's "clone
-        // already in flight" guard and tears down both connections.
-        let pending = this.inFlightClones.get(playerId);
-        if (!pending) {
-          pending = this.materializeAvatar(
-            AvatarClass as unknown as AvatarClassRef,
-            user,
-            playerId
-          ).finally(() => this.inFlightClones.delete(playerId));
-          this.inFlightClones.set(playerId, pending);
-        }
-        avatar = await pending;
-      }
-      avatars.push(avatar);
+    // Concurrent connections for the same user (multiplexing, or a
+    // dev StrictMode double-mount) can reach here before the first
+    // clone has registered. Coordinate on a per-playerId in-flight
+    // promise so the second connect awaits the first clone instead
+    // of starting a duplicate — a duplicate hits StuffApi's "clone
+    // already in flight" guard and tears down both connections.
+    let pending = this.inFlightClones.get(playerId);
+    if (!pending) {
+      pending = this.materializeAvatar(
+        AvatarClass as unknown as AvatarClassRef,
+        user,
+        playerId
+      ).finally(() => this.inFlightClones.delete(playerId));
+      this.inFlightClones.set(playerId, pending);
     }
-    return avatars;
+    return pending;
   }
 
   /**

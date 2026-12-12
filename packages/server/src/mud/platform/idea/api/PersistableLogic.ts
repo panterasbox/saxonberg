@@ -1738,6 +1738,28 @@ export class PersistableLogic extends ApiLogic {
     return undefined;
   }
 
+  /** See {@link PersistableApi.storedViewOf}. */
+  @CallSecurity(PersistableApiCallers)
+  public async storedViewOf(
+    scope: string,
+    asks: ReadonlyArray<readonly [mixin: string, field: string]>,
+  ): Promise<{ fields: unknown[]; place: HostPlacement | null } | null> {
+    const rows = await PersistedRecord.findByScope(scope);
+    if (rows.length === 0) return null;
+    // The first record carrying a field answers it — `storedField`'s rule.
+    const fields = asks.map(([mixin, field]) => {
+      for (const row of rows) {
+        const slice = row.getState()[mixin];
+        if (slice === undefined || !isFieldsSlice(slice)) continue;
+        const value = slice.fields[field];
+        if (value !== undefined) return value;
+      }
+      return undefined;
+    });
+    const place = rows.map((r) => r.getPlace()).find((p) => p !== null) ?? null;
+    return { fields, place };
+  }
+
   /** See {@link PersistableApi.storeReserveLevel}. */
   @CallSecurity(PersistableApiCallers)
   public async storeReserveLevel(scope: string, key: string, current: number): Promise<void> {

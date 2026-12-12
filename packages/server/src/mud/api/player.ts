@@ -24,7 +24,7 @@ import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { PlayerLogic } from '../platform/idea/api/PlayerLogic';
-import type { EstateTouch } from '../platform/idea/api/PlayerLogic';
+import type { EstateTouch, StoredRosterBody } from '../platform/idea/api/PlayerLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 
@@ -50,7 +50,7 @@ function logic(): PlayerLogic {
  */
 export type { EstateState } from '../lib/character/Estate';
 export { ESTATE_STATES } from '../lib/character/Estate';
-export type { EstateTouch } from '../platform/idea/api/PlayerLogic';
+export type { EstateTouch, StoredRosterBody } from '../platform/idea/api/PlayerLogic';
 
 export class PlayerApi {
   /**
@@ -251,6 +251,25 @@ export class PlayerApi {
    */
   public static async loadAvatarsForUser(user: User): Promise<Avatar[]> {
     return logic().loadAvatarsForUser(user);
+  }
+
+  /**
+   * Load ONE of this user's bodies into the runtime — the resident one
+   * (claimed for this login) or a fresh materialize from its record. `null`
+   * when the user does not own `playerId`. The character-select pick and a
+   * re-embody stand up only the body they need (#303).
+   */
+  public static async loadAvatarForUser(user: User, playerId: string): Promise<Avatar | null> {
+    return logic().loadAvatarForUser(user, playerId);
+  }
+
+  /**
+   * ⭐ A body as its last record tells it, with NOTHING stood up (#303): the
+   * character-select roster's read for a character who is not resident.
+   * `null` when the character has no record (never captured).
+   */
+  public static storedRosterBodyOf(playerId: string): Promise<StoredRosterBody | null> {
+    return logic().storedRosterBodyOf(playerId);
   }
 
   /**

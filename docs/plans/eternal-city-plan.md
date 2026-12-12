@@ -874,3 +874,50 @@ test-fixtures 298, trade-haulage 40, energy 186 ✓ (eternal-city, saxonberg-lou
   - `lint:family` (`.build-phase` suite, 40.2 min): **131/131**.
   - `test:near` and the pack suites were not re-run. No source changed this round: all instrumentation was reverted,
     and the merge brought docs only.
+
+### #303 — the roster before the body (2026-12-12)
+
+- **The defect.** `Login.enter` called `PlayerApi.loadAvatarsForUser`, which materialized every body (and its whole
+  surroundings: Market Street's counters, the merchant's 96 clones, the consoles) before `presentRoster` sent the
+  frame. 29.3 s and 57.2 s measured; the harness's `awaitRoster` gives up at 30 s.
+- **The fix.** The roster stands nothing up. For each `user.playerIds` entry, in order:
+  - a **resident** body (multiplexing, a linkdead return, a sign-out still settling) is claimed (`claimForLogin`) and
+    read live, exactly as before — it stays on `rosterBodies` and retires at Login's destruct if not chosen (D30);
+  - every **other** body is read off its record: `PlayerApi.storedRosterBodyOf` → one `PersistableApi.storedViewOf`
+    read of `holder_snapshots` (Named's name parts, `Organism._speciesPath`, `Visible.shortDescription`,
+    `Avatar.lastSeen`, and the record's `place`). Species and standing are the same reads the live path made; the
+    last location is the place's live presentation if it stands, else its row's proper name or description in its
+    register (nothing stood up). The account figures read `User.accountSubjects()` (the body's
+    `getAccountSubjects` now delegates to it).
+  - **One difference:** the practice digest is omitted for a cold body — it is a fold over a live owner, and a body
+    restored a moment before the roster had not folded it either.
+- **Materialize happens at the pick only:** `Login.playCharacter` → `PlayerApi.loadAvatarForUser(user, playerId)`,
+  the same per-body path `loadAvatarsForUser` ran (resident reuse + claim, else the shared in-flight clone of the
+  seed row under `asIdentityPath`). `ConditionApi.reembody` and the test hooks also stand up only the one body now.
+- **Census — readers of a body being live between login and the pick.** Before the fix the roster bodies were
+  resident but never connected, and were retired at Login's destruct (D30), so no reader could rely on them past
+  the pick; each reader below already serves a signed-out character.
+  - presence / `who` (`PresenceLogic`, `connectedAvatars`): connected bodies only — roster bodies never counted.
+  - contacts (`ContactsGroupProvider`, contacts controllers): durable identity paths; offline names via
+    `storedNameOf` — unchanged.
+  - social-graph relays + `notify` (`SocialLogic`): fire on `Avatar.enter`, which is the pick — unchanged.
+  - reconnect machine / linkdead / the two-hour drop hold: the linkdead body is resident → live path + claim, as before;
+    the sandbox circle reconnect runs before any load — unchanged.
+  - the multi-body family (Primary/Shade/Sandbox): keyed on the playerId; the pick loads the primary and
+    `ConditionApi.embodyForSession` makes the shade — unchanged.
+  - `ConditionApi.reembody`: now loads only the identity's own body (siblings stayed records — before, it stood up
+    and claimed every body on the account).
+  - sleep (logout is a night): billed from `leftAtS` at the restore, which is the pick — unchanged; the roster no
+    longer restores-and-recaptures unchosen bodies (it used to settle and re-save each one at Login's destruct).
+  - mail and DMs to an offline character (`CommsMixin` held queues, court notices): delivered from the record at
+    the pick's materialize; a sender between login and pick sees the character as offline, as for any signed-out
+    character.
+  - moderation / court / Compact / offices / votes / standing / streams (`findAvatarByPlayerId` readers): all have
+    an absent-body path already (they serve signed-out characters) — unchanged.
+  - estate (`touchEstate`): touched by acts and `Avatar.enter`, never the roster — unchanged.
+- **Tests.** `Login.test.ts`: the roster is sent off the records in `playerIds` order with no load and no clone (red
+  before: 4 failing against the old `Login.ts`); a resident body is read live and claimed; the pick loads only the
+  chosen body. `player.test.ts`: `loadAvatarForUser` clones exactly as before and refuses an unowned id;
+  `storedRosterBodyOf` reads the record in `Named.fullName`'s layout and matches a live body's `getFullName`.
+- **/finalize re-runs:** eternal-city step 12 (the restart: re-login against a restored body at the merchant) and
+  first-hour step 19 (the same timeout on master); any drive step that re-logs in (`awaitRoster`).

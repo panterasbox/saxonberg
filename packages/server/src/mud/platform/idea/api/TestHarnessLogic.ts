@@ -1295,7 +1295,7 @@ export class TestHarnessLogic extends ApiLogic {
     }
     // The bodies: loaded so each owner can act on them, then destructed.
     for (const { user, pid, key } of all) {
-      const body = PlayerApi.findAvatarByPlayerId(pid) ?? (await PlayerApi.loadAvatarsForUser(user)).find((a) => a.getIdentityPath() === key);
+      const body = PlayerApi.findAvatarByPlayerId(pid) ?? (await PlayerApi.loadAvatarForUser(user, pid));
       if (body) {
         report.appointments += (await EmploymentApi.vacate(body)).length;
         if (MixinApi.isContainer(body)) {

@@ -399,6 +399,83 @@ describe('PlayerApi', () => {
     });
   });
 
+  // #303 — the pick stands up ONE body, and the roster stands up none.
+  describe('loadAvatarForUser + storedRosterBodyOf (#303)', () => {
+    function makeUser(id: string, playerIds: string[] = []): User {
+      return Object.assign(new User(), { _id: id, playerIds: [...playerIds] });
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('materializes only the chosen body, exactly as loadAvatarsForUser would', async () => {
+      const chosen = makeStuff(() => new Avatar());
+      chosen.setPlayerId('player2');
+      const user = makeUser('user1', ['player1', 'player2']);
+      const cloneSpy = vi.spyOn(StuffApi, 'clone').mockResolvedValue(chosen);
+
+      const body = await PlayerApi.loadAvatarForUser(user, 'player2');
+
+      expect(body).toBe(chosen);
+      expect(cloneSpy).toHaveBeenCalledTimes(1);
+      expect(cloneSpy).toHaveBeenCalledWith(
+        Avatar.ROW_TEMPLATE_PATH,
+        { user, playerId: 'player2' },
+        { asIdentityPath: Avatar.getTemplatePath('player2') },
+      );
+    });
+
+    it('refuses a body the user does not own, standing nothing up', async () => {
+      const cloneSpy = vi.spyOn(StuffApi, 'clone');
+      expect(await PlayerApi.loadAvatarForUser(makeUser('u', ['p1']), 'p2')).toBeNull();
+      expect(cloneSpy).not.toHaveBeenCalled();
+    });
+
+    it('reads the roster body off the record, in Named.fullName\'s layout', async () => {
+      const { PersistableApi } = await import('../persistable');
+      const view = vi.spyOn(PersistableApi, 'storedViewOf').mockResolvedValue({
+        fields: ['Dr', 'Ada', 'Lovelace', 'PhD', '/stuff/idea/species/x', 'a mathematician', 1234],
+        place: { container: '/world/lounge/place/hall' },
+      });
+      const cloneSpy = vi.spyOn(StuffApi, 'clone');
+
+      const body = await PlayerApi.storedRosterBodyOf('p1');
+
+      expect(view).toHaveBeenCalledWith(Avatar.getTemplatePath('p1'), expect.any(Array));
+      expect(body).toEqual({
+        playerId: 'p1',
+        fullName: 'Dr Ada Lovelace, PhD',
+        speciesPath: '/stuff/idea/species/x',
+        shortDescription: 'a mathematician',
+        lastSeen: 1234,
+        place: { container: '/world/lounge/place/hall' },
+      });
+      expect(cloneSpy).not.toHaveBeenCalled();
+    });
+
+    it('a stored name matches the live getFullName for the same parts', async () => {
+      const live = makeStuff(() => new Avatar());
+      live.setName('Ada');
+      live.setSurname('Lovelace');
+      const { PersistableApi } = await import('../persistable');
+      vi.spyOn(PersistableApi, 'storedViewOf').mockResolvedValue({
+        fields: [null, 'Ada', 'Lovelace', null, null, '', 0],
+        place: null,
+      });
+      const body = await PlayerApi.storedRosterBodyOf('p1');
+      expect(body?.fullName).toBe(live.getFullName());
+      expect(body?.lastSeen).toBeUndefined();
+      expect(body?.speciesPath).toBeNull();
+    });
+
+    it('no record → null', async () => {
+      const { PersistableApi } = await import('../persistable');
+      vi.spyOn(PersistableApi, 'storedViewOf').mockResolvedValue(null);
+      expect(await PlayerApi.storedRosterBodyOf('p1')).toBeNull();
+    });
+  });
+
   describe('clearAll', () => {
     it('should clear all avatars', () => {
       const avatar1 = createMockAvatar('player1');

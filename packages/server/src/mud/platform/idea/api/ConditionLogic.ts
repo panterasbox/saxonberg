@@ -1286,10 +1286,8 @@ async function reembodyImpl(shade: Stuff): Promise<Stuff> {
 
   // Clone + materialize the identity's own body: the clean baseline the
   // death choreography captured, plus the arc it recorded.
-  const avatars = await PlayerApi.loadAvatarsForUser(user as never);
-  const body = (avatars as unknown as PlayerBody[]).find(
-    (a) => a.getPlayerId() === playerId,
-  );
+  // ⭐ Only this identity's body is stood up (#303) — its siblings stay records.
+  const body = (await PlayerApi.loadAvatarForUser(user as never, playerId)) as unknown as PlayerBody | null;
   if (!body) throw new Error('ConditionApi.reembody: no body to return to');
 
   const stuff = body as unknown as Stuff;

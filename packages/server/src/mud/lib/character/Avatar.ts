@@ -901,19 +901,10 @@ export default abstract class Avatar extends AvatarBase {
    * that is offline (or has never been loaded) still contributes.
    */
   public getAccountSubjects(): AccountSubjects | undefined {
-    const user = this.user;
-    if (!user) return undefined;
-    const ids = user.playerIds ?? [];
-    if (!ids.length) return undefined;
-    const compact = user.compactCharacterId();
-    return {
-      subject: `account:${String(user._id ?? '')}`,
-      members: ids.map((id) => Avatar.getTemplatePath(id)),
-      ...(compact
-        ? { compact: { subject: Avatar.getTemplatePath(compact), playerId: compact } }
-        : {}),
-    };
+    // The account's own read — the roster asks it with no body (#303).
+    return this.user?.accountSubjects();
   }
+
 
   /**
    * Character slot id (key under `/platform/agent/Avatar/<playerId>` and in `User.playerIds`).
