@@ -947,8 +947,8 @@ specification.**
 
 > ⚠ **Under revision (the owner, 2026-11-17).** Pricing a teleport by height climbed is to be
 > retired: it is tiny, makes a downhill hop free, and prices the wrong thing. Distance is out too.
-> ~~The direction is **mass**: a passenger fare covers a person and a personal allowance, freight and
-> excess are charged by weight and container class,~~ ⛔ superseded 2026-12-11 (fares per place, freight per load — see below); and **precision** (where an ad-hoc cast lands)
+> The direction is **mass**: a passenger fare covers a person and a personal allowance, freight and
+> excess are charged by weight and container class (✅ confirmed 2026-12-11, framed as fares per place with freight by container class — see the ruling below), and **precision** (where an ad-hoc cast lands)
 > belongs to casting, not the terminal network, which stays reliable. See
 > [fast-travel-slate § Carriers, tickets and mass](./slates/engine/fast-travel-slate.md) and
 > [spellbook-slate § 7d](./slates/engine/spellbook-slate.md). The text below describes the shipped
@@ -964,13 +964,16 @@ specification.**
 > [fasttravel.md](./subsystems/fasttravel.md) and
 > [magic.md](./subsystems/magic.md).
 
-> ⛔⛔ **RULED 2026-12-11 — the height term is gone.** The owner, 2026-12-11: *"that teleport math is garbage I thought we got rid of it. height you climb is very very dumb."* A teleport's mana cost is **flat**: the same for
-> every jump, whoever and whatever is on the plate, wherever it goes — no height, no distance, no mass. What varies is
-> economics: **fares are per place on the plate** (a person is one place, whatever their size; a loaded cart is one
-> place), **bulk freight is per load by container class, never by weight**, and the plate's maximum load is a physical
-> limit, not a price. The `m·g·Δh` text below and the *"charged by weight and container class"* direction are
-> **superseded**; the code still charges the height term until the build removes it. (The 2026-11-07 note kept
-> `m·g·Δh` as "cost scaling" — that is reversed here.)
+> ⭐⭐ **RULED 2026-12-11 — the physics stays in the mana; the fare is per place.** Talked through with the owner
+> (*"okay I buy this"*), after the owner first called the height term *"garbage"*. A teleport's mana is honest physics:
+> **specification** — the flat floor, the survey, the dominant cost and the same for everyone — plus **the lift**,
+> `m·g·Δh`, which is **the conservation guard** (without it, teleporting water up a mountain and running it down a
+> turbine is a free-energy machine). Distance costs nothing; the planet's rotation (momentum) is real but negligible at
+> city scale. **What a rider pays is a different thing — the operator's fare, per place on the plate**: a person is one
+> place, whatever their size, because the operator **averages a typical lift into the fare** (the airline precedent —
+> fuel scales with weight, a seat costs the same); **freight beyond what you carry yourself pays by container class**
+> (a hand truck, a crate, a pallet — each a weight band), so cargo pays its physics and nobody is weighed at the gate.
+> The plate's maximum load is a physical limit.
 
 **Teleportation is the third specification-limited effect, and the one
 where the economics are visible from the street.**

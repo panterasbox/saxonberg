@@ -532,9 +532,9 @@ Every shop has its own machine and no machine has a person behind it — the str
       the bar's back door and down to the cellar.
     - **Fares are per place on the plate, never by weight** (the owner, 2026-12-11: *"it feels weird for heavy freight to
       cost more but a fat man and a child cost the same"*): a person is one place, a loaded hand truck one place with its
-      own fare, what you carry yourself rides free, bulk freight per load by container class, the plate's maximum load a
-      physical limit. A teleport's mana cost is flat — the height term is removed ([arcane-science.md](../../arcane-science.md)
-      § the ruling, issue #283). So a keg is worth fetching when the bar's margin covers one more fare — a real decision
+      own fare, what you carry yourself rides free, bulk freight per load by container class (a weight band), the plate's maximum load a
+      physical limit. The mana stays honest physics (the specification floor plus the lift); the fare averages the lift
+      per place ([arcane-science.md](../../arcane-science.md) § the ruling). So a keg is worth fetching when the bar's margin covers one more fare — a real decision
       for whoever posts the run.
 
 ## 7. Open

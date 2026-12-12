@@ -4,13 +4,9 @@
 # which prices a ride through the same function). Census:
 # docs/slates/society/principle-census.md § Magic — Teleport costs only
 # potential energy.
-title: A Teleport Costs Only Potential Energy (repealed)
-# ⛔ REPEALED 2026-12-11 — The owner, 2026-12-11: "that teleport math is garbage I thought we got rid of it. height you climb is very very dumb."
-# A teleport's mana cost is flat: the same for every jump, whoever and whatever is on the plate, wherever it
-# goes. Fares are per place on the plate (a person or a loaded cart), bulk freight per load by container class —
-# never by weight. The code still charges the height term until the build in the issue below removes it.
+title: A Teleport Costs Only Potential Energy
 instrument: natural
-status: repealed
+status: draft
 version: v0
 anchor: "gravitational potential energy (wikidata:Q2297853)"
 enactment:
