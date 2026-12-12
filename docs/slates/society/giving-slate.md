@@ -399,8 +399,9 @@ constitutional — *"it's a constitution not a marketing doc."*
 
 ## Reuse ledger for the capital faucet (2026-12-10)
 
-For the plan of [capital-faucet-requirements](../../requirements/capital-faucet-requirements.md) (build 0b). Every row
-is one the plan must account for; verified against the code at `990e6f5c77`.
+For the capital faucet's plan (build 0b, built in MR !822; the plan and requirements are retired, and what shipped is
+[standing-ledger.md](../../subsystems/standing-ledger.md)). ⚠ Historical: review folded `CapitalApi` and the per-stock
+Apis into one `StandingApi`. Verified against the code at `990e6f5c77`.
 
 | # | the build needs | already doing it | reuse · generalize · new |
 |---|---|---|---|
