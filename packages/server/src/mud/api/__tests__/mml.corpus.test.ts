@@ -37,28 +37,21 @@ const MARKDOWN_CORPUS: ReadonlyArray<readonly [string, string]> = [
   ['> line one\n> line two', '<blockquote>line one\nline two</blockquote>'],
   ['- one\n- two\n- three', '<list><li>one</li><li>two</li><li>three</li></list>'],
   ['1. first\n2. second', '<list ordered="true"><li>first</li><li>second</li></list>'],
-  [
-    'mixed **bold** and *italic* and `code`',
-    // ⚠ RECORDED DEFECT, not a target. The chat dialect's sentinel
-    // passthrough copies each space-delimited word verbatim, so an
-    // emphasis run that starts mid-line never matches. Only the code
-    // span survives, because it was substituted out in Phase 1 before
-    // the inline pass ran. The article dialect narrows the passthrough
-    // and does not have this behaviour.
-    'mixed **bold** and *italic* and <code>code</code>',
-  ],
-  [
-    'a [label](mudcmd:look%20x) link',
-    // ⚠ Same recorded defect: a link after a space stays literal.
-    'a [label](mudcmd:look%20x) link',
-  ],
+  // ⭐ Re-recorded by #263 (a security fix, 2026-12-11): the chat dialect
+  // copied each space-delimited word raw, unescaped and unparsed — so a
+  // mid-line `<script>` reached other clients and mid-line markdown never
+  // parsed. These four entries recorded that defect; they now record the fix.
+  ['mixed **bold** and *italic* and `code`', 'mixed <strong>bold</strong> and <em>italic</em> and <code>code</code>'],
+  ['a [label](mudcmd:look%20x) link', 'a <link href="mudcmd:look%20x">label</link> link'],
   ['[X](mudcmd:look%20sword)', '<link href="mudcmd:look%20sword">X</link>'],
-  ['an [external](https://example.com) link', 'an [external](https://example.com) link'],
+  // An external link keeps its label only, as it does at the start of a line.
+  ['an [external](https://example.com) link', 'an external link'],
   ['email@addr.com is not a mention', 'email@addr.com is not a mention'],
   ['@Bobalu unresolved mention', '@Bobalu unresolved mention'],
   ['line one\nline two', 'line one\nline two'],
   ['text with <angle> brackets', 'text with &lt;angle&gt; brackets'],
-  [`ampersand & quote " apostrophe '`, `ampersand & quote " apostrophe '`],
+  // Escaped as the first word of a line always was.
+  [`ampersand & quote " apostrophe '`, `ampersand &amp; quote &quot; apostrophe '`],
   ['snake_case_word stays', 'snake_case_word stays'],
   [
     '**bold with *nested italic* inside**',
@@ -82,6 +75,7 @@ const MARKDOWN_CORPUS: ReadonlyArray<readonly [string, string]> = [
   ['## also not', '## also not'],
   ['text\n- list\ntext after', 'text\n<list><li>list</li></list>\ntext after'],
   ['```\nmultiline\nblock\n```', '<pre>\nmultiline\nblock\n</pre>'],
+  // Still literal: an emphasis run may not open or close on a space (#263's flanking rule).
   ['a * b * c', 'a * b * c'],
   ['~~strike **bold**~~', '<strike>strike <strong>bold</strong></strike>'],
   ['[nested [brackets]](mudref:abc)', '[nested [brackets]](mudref:abc)'],

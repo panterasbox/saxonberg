@@ -173,4 +173,41 @@ describe('Mml.markdownToMml — escape safety', () => {
       '<strong>&lt;x&gt;</strong>',
     );
   });
+
+  // ⛔ #263 (#86, #87): the chat dialect copied each word between two spaces
+  // raw, so player-typed markup mid-line reached other players' clients and
+  // mid-line markdown never parsed. Whole-line cases could not see it.
+  describe('mid-line input (#263)', () => {
+    it('a tag between words is escaped, never passed through', () => {
+      expect(Mml.markdownToMml('a <script> b').toString()).toBe('a &lt;script&gt; b');
+      expect(Mml.markdownToMml('a <bold>x</bold> b').toString()).toBe('a &lt;bold&gt;x&lt;/bold&gt; b');
+      expect(Mml.markdownToMml('hi <link href="mudcmd:quit">x</link> there').toString()).toBe(
+        'hi &lt;link href=&quot;mudcmd:quit&quot;&gt;x&lt;/link&gt; there',
+      );
+    });
+
+    it('a tab-delimited tag is escaped too', () => {
+      expect(Mml.markdownToMml('a\t<mention\tstuff-id="x">b').toString()).toBe(
+        'a\t&lt;mention\tstuff-id=&quot;x&quot;&gt;b',
+      );
+    });
+
+    it('markdown between words parses', () => {
+      expect(Mml.markdownToMml('say hi *there* you').toString()).toBe('say hi <em>there</em> you');
+      expect(Mml.markdownToMml('a **big** deal').toString()).toBe('a <strong>big</strong> deal');
+      expect(Mml.markdownToMml('so ~~not~~ yes').toString()).toBe('so <strike>not</strike> yes');
+      expect(Mml.markdownToMml('try [look](mudcmd:look) now').toString()).toBe(
+        'try <link href="mudcmd:look">look</link> now',
+      );
+    });
+
+    it('a code span mid-line still survives, and its contents stay opaque', () => {
+      expect(Mml.markdownToMml('x `<b>*y*</b>` z').toString()).toBe('x <code>&lt;b&gt;*y*&lt;/b&gt;</code> z');
+    });
+
+    it('spaced asterisks are arithmetic, not emphasis', () => {
+      expect(Mml.markdownToMml('a * b * c').toString()).toBe('a * b * c');
+      expect(Mml.markdownToMml('2 ** 3 ** 4').toString()).toBe('2 ** 3 ** 4');
+    });
+  });
 });

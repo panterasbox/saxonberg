@@ -301,14 +301,11 @@ export function parseMarkdown(
  * `decodeEntities` is unused here — input has not been through
  * tagged markup; it's user-typed plain text.
  *
- * ⚠ The chat dialect's sentinel passthrough is **wider than a
- * sentinel**: on hitting a space it copies everything up to the next
- * space verbatim, which swallows any construct that begins mid-line
- * after a space — `a [label](mudcmd:x) link` never becomes a `<link>`.
- * That is shipped behaviour on the chat path and the regression corpus
- * pins it, so it is not changed here. The article dialect narrows the
- * passthrough to actual sentinels, which is what makes an inline link
- * work in wiki prose.
+ * The sentinel passthrough copies a code sentinel (` CS3 `) and nothing
+ * else, in both dialects. ⛔ Until #263 the chat dialect copied everything
+ * from one space to the next verbatim — unescaped and unparsed — so a
+ * player's `<script>` between two words reached other clients as markup,
+ * and `a [label](mudcmd:x) link` or `hi *there* you` never parsed.
  */
 function processInline(
   text: string,
@@ -374,24 +371,18 @@ function processInline(
     }
     // Sentinel passthrough — leave code sentinels intact so Phase 4
     // can restore them.
+    // ⛔ Both dialects copy a sentinel and NOTHING else (#86, #87). The chat
+    // dialect used to copy everything from one space to the next, raw: a
+    // word typed between two spaces skipped escaping and parsing, so
+    // `a <script> b` reached other players' clients as markup and
+    // `hi *there* you` printed its asterisks.
     if (text[i] === ' ') {
-      if (ctx.longForm) {
-        // Article dialect: copy a sentinel and nothing else.
-        SENTINEL_RE.lastIndex = 0;
-        const m = SENTINEL_RE.exec(text.slice(i));
-        if (m) {
-          out += m[0];
-          i += m[0].length;
-          continue;
-        }
-      } else {
-        // Read up to the next
-        const end = text.indexOf(' ', i + 1);
-        if (end !== -1) {
-          out += text.slice(i, end + 1);
-          i = end + 1;
-          continue;
-        }
+      SENTINEL_RE.lastIndex = 0;
+      const m = SENTINEL_RE.exec(text.slice(i));
+      if (m) {
+        out += m[0];
+        i += m[0].length;
+        continue;
       }
     }
     out += escapeText(text[i]!);
@@ -657,6 +648,15 @@ function matchMention(
   };
 }
 
+/**
+ * An emphasis run's inside may not start or end with whitespace (the
+ * CommonMark flanking rule): `a * b * c` is arithmetic, not italics. Mattered
+ * once chat stopped hiding mid-line words from the inline pass (#263).
+ */
+function flanked(inner: string): boolean {
+  return inner.length > 0 && !/^\s/.test(inner) && !/\s$/.test(inner);
+}
+
 function matchStrong(
   text: string,
   i: number,
@@ -667,6 +667,7 @@ function matchStrong(
   const end = text.indexOf('**', i + 2);
   if (end === -1 || end === i + 2) return null;
   const inner = text.slice(i + 2, end);
+  if (!flanked(inner)) return null;
   return {
     markup: `<strong>${processInline(inner, resolver, ctx)}</strong>`,
     next: end + 2,
@@ -687,6 +688,7 @@ function matchEm(
   if (end === -1 || end === i + 1) return null;
   if (ch === '_' && /[A-Za-z0-9]/.test(text[end + 1] ?? '')) return null;
   const inner = text.slice(i + 1, end);
+  if (!flanked(inner)) return null;
   return {
     markup: `<em>${processInline(inner, resolver, ctx)}</em>`,
     next: end + 1,
@@ -703,6 +705,7 @@ function matchStrike(
   const end = text.indexOf('~~', i + 2);
   if (end === -1) return null;
   const inner = text.slice(i + 2, end);
+  if (!flanked(inner)) return null;
   return {
     markup: `<strike>${processInline(inner, resolver, ctx)}</strike>`,
     next: end + 2,
