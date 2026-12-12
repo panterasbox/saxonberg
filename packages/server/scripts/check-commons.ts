@@ -8,15 +8,17 @@
  * no row is a hand who goes to a pump that is not there and stays thirsty —
  * silently. And every seat's `pegs:` names a row. Ceiling 0.
  */
-import { templateRows } from './pack-roots';
+import { effectiveRow, inheritanceIndex, templateRows } from './pack-roots';
 
 const rows = templateRows();
+const idx = inheritanceIndex();
 const problems: string[] = [];
 let declared = 0;
 for (const row of rows.values()) {
   const data = (row.raw.data ?? {}) as Record<string, unknown>;
   if (data.commons != null) {
-    if (!String(row.raw.class ?? '').endsWith('/Locality')) problems.push(`${row.path} · commons: only a town (Locality) says what is public`);
+    // The EFFECTIVE class: a town may extend a kind (alpha-places' grid-lit locality).
+    if (!String(effectiveRow(row.path, idx.rows).class ?? '').endsWith('/Locality')) problems.push(`${row.path} · commons: only a town (Locality) says what is public`);
     if (!Array.isArray(data.commons)) problems.push(`${row.path} · commons is not a list`);
     else
       for (const p of data.commons) {

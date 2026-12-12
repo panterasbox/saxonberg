@@ -321,8 +321,8 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      */
     protected async sellListing(sale: SaleRequest, item: Stuff & Containable): Promise<SaleOutcome> {
       // ⭐ A listed good is one piece: a count over one is refused in words.
-      const counted = await this.countRefusal(sale);
-      if (counted !== null) return counted;
+      const counted = this.countRefusal(sale);
+      if (counted !== null) throw counted;
       const giver = sale.buyer;
       const listing = MixinApi.isChattel(item) ? this.listingFor(item.getChattelId()) : null;
       if (!listing) {

@@ -605,8 +605,8 @@ export default class Stock extends StockBase {
    */
   private async sellWhereItLies(sale: SaleRequest, item: Stuff & Containable): Promise<SaleOutcome> {
     // A good sold where it lies is one piece (a boat): no count over one.
-    const counted = await this.countRefusal(sale);
-    if (counted !== null) return counted;
+    const counted = this.countRefusal(sale);
+    if (counted !== null) throw counted;
     const { buyer: giver, word } = sale;
     const price = this.priceFor(item.getTemplatePath() ?? "");
     if (price == null) return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "not-priced", word);

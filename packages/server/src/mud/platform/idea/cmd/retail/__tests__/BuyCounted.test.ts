@@ -373,10 +373,12 @@ describe("alpha-places W3 — trade only, a count, a counter's voice", () => {
   it("⛔ a seller of one-of-a-kind goods refuses a count over one, in words", async () => {
     const stock = staveCounter(30);
     stock.setShortDescription("counter");
-    expect(await stock.countRefusal({ buyer: giver, word: "boat", ask: null })).toBeNull();
-    const out = await stock.countRefusal({ buyer: giver, word: "boat", ask: null, count: 2 });
-    expect(out).toMatchObject({ ok: false, note: { reason: "count-not-taken" } });
-    expect(Mml.flatten(String((out as { line: Mml }).line))).toMatch(/sells one at a time\./);
+    expect(stock.countRefusal({ buyer: giver, word: "boat", ask: null })).toBeNull();
+    const out = stock.countRefusal({ buyer: giver, word: "boat", ask: null, count: 2 });
+    expect(out).toMatchObject({ reason: "count-not-taken" });
+    // The row words it at emit (the seller throws it; the envelope's refused path).
+    const worded = await CommandApi.wordReason(out!.reason, out!.facts);
+    expect(Mml.flatten(String(worded!.line))).toMatch(/sells one at a time\./);
   });
 
   it("⭐ a two-line greet is said as authored, line break kept, before the sale (the wine merchant)", async () => {

@@ -30,7 +30,7 @@ import { BankingApi } from "../../api/banking";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { Mml } from "../../api/mml";
-import { CommandApi } from "../../api/command";
+import { Refusal } from "../errors";
 
 /** One sale, as `buy` hands it to the seller. */
 export interface SaleRequest {
@@ -82,9 +82,11 @@ export interface ForSale {
    * ⭐ The refusal for a count this seller does not take (alpha-places
    * D14): a seller of one-of-a-kind goods (a consigned piece, a hull, a
    * boat where she lies) asked for more than one says so — worded by the
-   * `count-not-taken` row — or `null` when the count is one.
+   * `count-not-taken` row at emit — or `null` when the count is one. The
+   * seller THROWS what this answers (a `Refusal`, the response envelope's
+   * refused path); nothing is sold.
    */
-  countRefusal(sale: SaleRequest): Promise<SaleOutcome | null>;
+  countRefusal(sale: SaleRequest): Refusal | null;
 }
 
 export function ForSaleMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -118,17 +120,9 @@ export function ForSaleMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     }
 
     /** @nothing a count of one asks nothing of a one-at-a-time seller. */
-    public async countRefusal(sale: SaleRequest): Promise<SaleOutcome | null> {
+    public countRefusal(sale: SaleRequest): Refusal | null {
       if ((sale.count ?? 1) <= 1) return null;
-      const worded = await CommandApi.wordReason("count-not-taken", {
-        seller: (this as unknown as Stuff).getPresentation(),
-      });
-      if (worded === null) throw new Error("ForSale: the 'count-not-taken' row did not word");
-      return {
-        ok: false,
-        line: worded.line,
-        note: { kind: "controller-rejected", reason: "count-not-taken", detail: sale.word },
-      };
+      return new Refusal("count-not-taken", { seller: (this as unknown as Stuff).getPresentation() });
     }
 
     public async purchaserOf(buyer: Stuff, receipt: SettlementReceipt): Promise<Stuff> {
