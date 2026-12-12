@@ -22,10 +22,13 @@ settings:
 
   # Being heard: a small per-listener engagement reward for the speaker,
   # well below a reaction (1). Contribution log-saturates over the count,
-  # and a listener only counts once per receptionWindowS (5 min) — reward
+  # and a listener only counts once per receptionWindowS — reward
   # reaching new people, not spamming the same ones.
   - key: renown.receptionValence
     value: "0.1"
 
+  # Once per listener per game day: 86,400 GAME seconds (about two real
+  # hours at the default clock). A speaker heard again by the same listener
+  # inside that day earns nothing more (owner, 2026-12-11).
   - key: renown.receptionWindowS
-    value: "300"
+    value: "86400"

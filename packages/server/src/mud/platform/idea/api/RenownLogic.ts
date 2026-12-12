@@ -28,7 +28,9 @@ import { ScheduleApi } from '../../../api/schedule';
 import type { ScheduleHandle } from '../../../api/schedule';
 import { StuffApi } from '../../../api/stuff';
 import { AddressApi } from '../../../api/address';
-import { GroupApi } from '../../../api/group';
+import { MixinApi } from '../../../api/mixin';
+import { PartyApi } from '../../../api/party';
+import { PlayerApi } from '../../../api/player';
 import { ReactionApi } from '../../../api/reaction';
 import { ReactionFiredEvent } from '../../../lib/events/ReactionFiredEvent';
 import type { ReactionFiredPayload } from '../../../lib/events/ReactionFiredEvent';
@@ -74,7 +76,7 @@ function active(): boolean {
  * Resolve a live `stuffId` to its **durable** identity key — the
  * `templatePath` standing banks on (`/platform/agent/Avatar/<playerId>` for an avatar,
  * a real template path for an NPC). The id is dual-use: a live-resolution
- * *handle* (passed to {@link resolveScope} / `ReactionApi.actInfo` as-is) and
+ * *handle* (passed to {@link resolveGroups} / `ReactionApi.actInfo` as-is) and
  * a stored aggregation *key*. Only the stored key converts; an Avatar's
  * `stuffId` is re-minted on re-clone (reboot / relog), so keying storage on
  * it silently resets standing. Falls back to the raw id when no template
@@ -86,31 +88,47 @@ function durableKey(stuffId: string): string {
 }
 
 /**
- * Append one raw, scope-tagged signal row. The value-function is NOT
- * applied here — the row stores the pre-valence signal; scoring happens
+ * Append raw, scope-tagged signal rows in ONE write. The value-function is
+ * NOT applied here — a row stores the pre-valence signal; scoring happens
  * only at recompute. `at` defaults to the game-time witness so callers
- * never re-derive game-time.
+ * never re-derive game-time. One builder and one write path at two sizes:
+ * `RenownApi.append` is a batch of one, an utterance's receptions a batch
+ * of its admitted listeners (audience-writes D1).
  *
  * A module-private free function rather than an intra-singleton self-call,
  * which the call-security gate would deny (the caller would be
  * `RenownLogic`, not the `RenownApi` the gate allows).
  */
-async function appendImpl(fields: RenownEventFields): Promise<void> {
-  if (!active()) return;
-  const ev = new RenownEvent();
-  ev.subject = fields.subject;
-  ev.source = fields.source;
-  ev.kind = fields.kind ?? 'reaction';
-  ev.signal = fields.signal ?? {};
-  ev.locality = fields.locality ?? null;
-  ev.groups = fields.groups ?? [];
-  ev.at = fields.at ?? WorldClockApi.getNow().rawValue();
-  ev.realAt = fields.realAt ?? Date.now();
-  await ev.save();
+async function appendManyImpl(batch: readonly RenownEventFields[]): Promise<void> {
+  if (!active() || batch.length === 0) return;
+  const nowS = WorldClockApi.getNow().rawValue();
+  const realNow = Date.now();
+  const events = batch.map((fields) => {
+    const ev = new RenownEvent();
+    ev.subject = fields.subject;
+    ev.source = fields.source;
+    ev.kind = fields.kind ?? 'reaction';
+    ev.signal = fields.signal ?? {};
+    ev.locality = fields.locality ?? null;
+    ev.groups = fields.groups ?? [];
+    ev.at = fields.at ?? nowS;
+    ev.realAt = fields.realAt ?? realNow;
+    return ev;
+  });
+  // Inserts (no key, no _id): `renown_events` carries no around-save hook,
+  // so the batch is one bulkWrite in the writer's own context — the
+  // sandbox stamp is read from it, as `save`'s was.
+  await PersistApi.saveMany(
+    RenownEvent.collectionName,
+    await Promise.all(events.map((ev) => ev.toBatchWrite())),
+  );
   // AFTER the write: a consumer that recomputes must not read a
-  // ledger that has not been written yet.
-  markDirty(ev.subject);
-  SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: ev.subject });
+  // ledger that has not been written yet. One poke per subject, not per row.
+  const subjects = new Set(events.map((ev) => ev.subject));
+  for (const subject of subjects) {
+    markDirty(subject);
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: subject });
+  }
 }
 
 /**
@@ -128,69 +146,87 @@ function inScope(ev: RenownEvent, scope: RenownScope): boolean {
 }
 
 /**
- * Resolve the two scope axes for a fired reaction at ingestion:
- *   - **locality** — for a `location:<stuffId>` reaction, the address
- *     prefix the covering `Locality` claims (or `null` = global); for a
- *     channel reaction, `null`.
- *   - **groups** — the objective `Group`s the signal occurred within: a
- *     channel reaction's own `groupRef`, plus the managed `Group`s the
- *     reactor & subject share.
- *
- * Every leg degrades to empty/`null` when its registry is absent (tests,
- * pre-boot) — scope tagging is best-effort and never blocks the append.
+ * The keys a body is listed by in a managed group's `memberIds`: its
+ * identity path, and for a player its `playerId` too — the two id kinds
+ * `Contacts.refreshGroups` itself queries by.
  */
-async function resolveScope(
-  sourceId: string,
-  subjectId: string,
-  scope: string
-): Promise<{ locality: string | null; groups: GroupRef[] }> {
+function memberKeys(body: Stuff): string[] {
+  const keys: string[] = [];
+  const identity = body.getIdentityPath();
+  if (identity) keys.push(identity);
+  if (PlayerApi.isAvatarStuff(body)) keys.push(body.getPlayerId());
+  return keys;
+}
+
+/**
+ * ⭐ The objective `Group`s a signal occurred within (audience-writes D6),
+ * read from memory — no database read per listener:
+ *   - a channel act's own `groupRef`;
+ *   - the managed groups either side holds resident (`Contacts`) that list
+ *     the OTHER side by one of its keys — so an NPC heard by a player in the
+ *     player's guild still counts, read from the player's side;
+ *   - the active party both sides are members of (`party:<path>`).
+ *
+ * Known limits, recorded rather than patched: two NPCs share no managed
+ * group in memory (neither holds resident groups), and a party neither side
+ * has active is not seen. Both are absences, never wrong answers.
+ */
+function resolveGroups(sourceId: string, subjectId: string, scope: string): GroupRef[] {
   const groups = new Set<GroupRef>();
 
   // A channel act carries its objective group directly.
   if (scope.startsWith('channel:')) {
     groups.add(scope.slice('channel:'.length) as GroupRef);
   }
-  // The managed circles the source & subject share.
-  try {
-    for (const g of await GroupApi.sharedManagedGroups(sourceId, subjectId)) {
-      groups.add(g);
-    }
-  } catch {
-    /* group registry absent — no group scope */
-  }
+  const a = StuffApi.findById(sourceId);
+  const b = StuffApi.findById(subjectId);
+  if (!a || !b) return [...groups];
 
-  // The locality covering a room-scoped act.
-  let locality: string | null = null;
-  if (scope.startsWith('location:')) {
-    const loc = StuffApi.findById(scope.slice('location:'.length));
-    if (loc) {
-      try {
-        const covered = await AddressApi.resolveLocalityFor(
-          loc as Stuff & Container
-        );
-        locality = covered ? covered.getAddress() : null;
-      } catch {
-        locality = null;
+  for (const [side, other] of [[a, b], [b, a]] as const) {
+    // The managed circles this side holds that list the other.
+    if (MixinApi.isContacts(side)) {
+      const keys = memberKeys(other);
+      for (const g of side.residentGroups()) {
+        if (keys.some((k) => g.memberIds.includes(k))) groups.add(g.ref as GroupRef);
       }
     }
   }
+  // The party both are in.
+  if (MixinApi.isPartyMember(a) && MixinApi.isPartyMember(b)) {
+    const party = PartyApi.activePartyOf(a);
+    if (party && party.isMember(b.partyMemberId())) groups.add(party.partyRef() as GroupRef);
+  }
+  return [...groups];
+}
 
-  return { locality, groups: [...groups] };
+/**
+ * The locality covering a room-scoped act (`location:<stuffId>`): the
+ * address prefix the covering `Locality` claims, or `null` = global (and
+ * for a channel act). An act's locality is the act's, not a listener's,
+ * so a reception batch resolves it once.
+ */
+async function resolveLocality(scope: string): Promise<string | null> {
+  if (!scope.startsWith('location:')) return null;
+  const loc = StuffApi.findById(scope.slice('location:'.length));
+  if (!loc) return null;
+  try {
+    const covered = await AddressApi.resolveLocalityFor(loc as Stuff & Container);
+    return covered ? covered.getAddress() : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
  * Map a fired reaction into a renown signal row and append it. The RAW
  * emote + tags are stored verbatim (scored only at recompute); the scope
- * axes are resolved by {@link resolveScope}; `at` defaults to the
- * game-time witness inside {@link appendImpl}.
+ * axes are resolved by {@link resolveGroups} and {@link resolveLocality};
+ * `at` defaults to the game-time witness inside {@link appendManyImpl}.
  */
 async function appendFromReaction(p: ReactionFiredPayload): Promise<void> {
-  const { locality, groups } = await resolveScope(
-    p.reactorId,
-    p.subjectId,
-    p.scope
-  );
-  await appendImpl({
+  const groups = resolveGroups(p.reactorId, p.subjectId, p.scope);
+  const locality = await resolveLocality(p.scope);
+  await appendManyImpl([{
     // Scope resolved above with the live ids; storage keys on the durable
     // templatePath so standing survives re-clone (Phase 0).
     subject: durableKey(p.subjectId),
@@ -204,18 +240,52 @@ async function appendFromReaction(p: ReactionFiredPayload): Promise<void> {
     },
     locality,
     groups,
-  });
+  }]);
 }
 
-/** The per-`(speaker, listener)` dedup window in game-seconds (default 300). */
+/**
+ * ⭐ The per-`(speaker, listener)` window: one game day (audience-writes
+ * D3, owner 2026-12-11 — *reaching someone new is once per listener per
+ * game day*). Game seconds, never real time.
+ */
+const DEFAULT_RECEPTION_WINDOW_S = 86_400;
+
+/** The per-`(speaker, listener)` window in game-seconds (default one game day). */
 function receptionWindowS(): number {
   try {
     const raw = AppApi.setting(AppSettingKeys.renownReceptionWindowS);
-    const n = raw ? Number(raw) : 300;
-    return Number.isFinite(n) && n > 0 ? n : 300;
+    const n = raw ? Number(raw) : DEFAULT_RECEPTION_WINDOW_S;
+    return Number.isFinite(n) && n > 0 ? n : DEFAULT_RECEPTION_WINDOW_S;
   } catch {
-    return 300; // AppSettings not warmed (pre-boot / tests) — sane default
+    return DEFAULT_RECEPTION_WINDOW_S; // AppSettings not warmed (pre-boot / tests)
   }
+}
+
+/**
+ * One utterance's receptions, open while its listeners' scopes resolve
+ * (audience-writes D1). Every listener of one delivery is admitted before
+ * any continuation runs — a Scene delivers in a synchronous loop and each
+ * receipt's listener is its own microtask — so the continuation that
+ * brings `pending` to zero writes the whole batch in one `saveMany`, in
+ * the speaker's own context (the sandbox stamp is read from it; a timer
+ * would have none — C5). A later delivery of the same command opens a
+ * second batch.
+ */
+interface ReceptionBatch {
+  pending: number;
+  rows: RenownEventFields[];
+  /** The window keys this batch admitted: un-admitted if its write fails. */
+  keys: string[];
+  /** The act's locality, resolved once for every listener. */
+  locality: Promise<string | null>;
+}
+
+/** The reception tap's transient state (on the singleton; HMR starts it empty). */
+interface ReceptionState {
+  /** `"subject|listener"` → the game second that pair last counted. */
+  seen: Map<string, number>;
+  /** `commandId` → its open batch. */
+  batches: Map<string, ReceptionBatch>;
 }
 
 /**
@@ -224,13 +294,18 @@ function receptionWindowS(): number {
  * filtering — so a deaf / shadowed listener never reaches here). The
  * speaker + scope are recovered from the reactable-act registry by
  * `commandId` (`ReactionApi.actInfo`); non-comm frames (`null`) and
- * self-receipt are skipped. Deduped per `(speaker, listener)` within
- * `receptionWindowS` (reward reaching new people, not repetition). `seen`
- * is the ephemeral per-singleton dedup map (`key → last game-time`).
+ * self-receipt are skipped. Counted once per `(speaker, listener)` per
+ * `receptionWindowS` (reward reaching new people, not repetition), and
+ * written with the rest of its utterance's receptions (D1).
+ *
+ * ⚠ Admission is synchronous — everything before the first `await` — and a
+ * failure un-admits (D2): a pair whose scope cannot be resolved, or a batch
+ * whose write throws, is deleted from the window, so a day-long window
+ * never silently swallows a reception.
  */
 async function appendFromReception(
   p: CommReceivedPayload,
-  seen: Map<string, number>
+  state: ReceptionState
 ): Promise<void> {
   if (!active()) return;
   const act = ReactionApi.actInfo(p.commandId);
@@ -243,27 +318,56 @@ async function appendFromReception(
   const listenerId = durableKey(listenerStuffId);
   if (listenerId === subjectId) return; // you don't earn renown hearing yourself
 
-  const windowS = receptionWindowS();
   const nowS = WorldClockApi.getNow().rawValue();
   const key = `${subjectId}|${listenerId}`;
-  const last = seen.get(key);
-  if (last !== undefined && nowS - last < windowS) return; // within window
-  seen.set(key, nowS);
+  const last = state.seen.get(key);
+  if (last !== undefined && nowS - last < receptionWindowS()) return; // within window
+  state.seen.set(key, nowS);
 
-  const { locality, groups } = await resolveScope(
-    listenerStuffId,
-    subjectStuffId,
-    act.scope
-  );
-  await appendImpl({
-    subject: subjectId,
-    source: listenerId,
-    kind: 'reception',
-    signal: { commandId: p.commandId },
-    locality,
-    groups,
-    at: nowS,
-  });
+  let batch = state.batches.get(p.commandId);
+  if (!batch) {
+    batch = { pending: 0, rows: [], keys: [], locality: resolveLocality(act.scope) };
+    state.batches.set(p.commandId, batch);
+  }
+  batch.pending++;
+  try {
+    const groups = resolveGroups(listenerStuffId, subjectStuffId, act.scope);
+    const locality = await batch.locality;
+    batch.rows.push({
+      subject: subjectId,
+      source: listenerId,
+      kind: 'reception',
+      signal: { commandId: p.commandId },
+      locality,
+      groups,
+      at: nowS,
+    });
+    batch.keys.push(key);
+  } catch (err) {
+    // This pair only: the rest of the utterance still writes (D2).
+    state.seen.delete(key);
+    console.error('RenownLogic: a reception\'s scope failed; that listener was not counted', err);
+  }
+  batch.pending--;
+  if (batch.pending > 0) return;
+  // The last continuation of this delivery closes the batch and writes it.
+  if (state.batches.get(p.commandId) === batch) state.batches.delete(p.commandId);
+  try {
+    await appendManyImpl(batch.rows);
+  } catch (err) {
+    for (const k of batch.keys) state.seen.delete(k);
+    throw err;
+  }
+}
+
+/**
+ * Prune the window (D4): drop every pair whose last count is a full window
+ * old — it would count again anyway. Run in the pass's own tick.
+ */
+function pruneReceptionWindow(seen: Map<string, number>): void {
+  const windowS = receptionWindowS();
+  const nowS = WorldClockApi.getNow().rawValue();
+  for (const [key, last] of seen) if (nowS - last >= windowS) seen.delete(key);
 }
 
 /* ───────── the pass: who changed (db-performance D4) ───────── */
@@ -700,6 +804,9 @@ export class RenownLogic extends ApiLogic {
    */
   private receptionSeen = new Map<string, number>();
 
+  /** Each utterance's open reception batch, by `commandId` (D1). Transient. */
+  private receptionBatches = new Map<string, ReceptionBatch>();
+
   /** The recurring recompute handle — retained so re-install is a no-op. */
   private recomputeHandle: ScheduleHandle | null = null;
   /** The scheduled pass in flight, if any — a fire while it runs is skipped. */
@@ -737,7 +844,7 @@ export class RenownLogic extends ApiLogic {
   /** See {@link RenownApi.append}. */
   @CallSecurity(RenownApiCallers)
   public async append(fields: RenownEventFields): Promise<void> {
-    return appendImpl(fields);
+    return appendManyImpl([fields]);
   }
 
   /**
@@ -754,15 +861,38 @@ export class RenownLogic extends ApiLogic {
     // who-heard-what snooping channel (broadcast reaches subscribers who
     // weren't even present). Receive-gate it to the sole consumer.
     EventApi.restrictSubscribe(CommReceivedEvent.KIND, RenownLogic);
-    const seen = this.receptionSeen;
+    const state: ReceptionState = { seen: this.receptionSeen, batches: this.receptionBatches };
     this.receptionSub = EventApi.on<CommReceivedPayload>(
       CommReceivedEvent.KIND,
       (p) => {
-        void appendFromReception(p, seen).catch((err) =>
+        void appendFromReception(p, state).catch((err) =>
           console.error('RenownLogic: reception signal append failed', err)
         );
       }
     );
+  }
+
+  /**
+   * ⭐ Rebuild the reception window from the log (audience-writes D5), so
+   * *once per listener per game day* survives a restart: every reception
+   * row inside the window sets its `subject|source` pair to its newest
+   * `at`. Seeded rows (an authored reputation, `source` = a scope) are not
+   * somebody having heard you and are skipped. Called by
+   * `RenownStandings.warm` BEFORE the reception tap is armed; one read per
+   * boot, unindexed by choice (the first pass after a start reads every
+   * event anyway, and an index would add bytes to every row).
+   */
+  @CallSecurity(RenownBootCallers)
+  public async warmReceptionWindow(): Promise<void> {
+    if (!active()) return;
+    const since = WorldClockApi.getNow().rawValue() - receptionWindowS();
+    const rows = await RenownEvent.find<RenownEvent>({ kind: 'reception', at: { $gt: since } });
+    for (const ev of rows) {
+      if (ev.signal?.seeded === true) continue;
+      const key = `${ev.subject}|${ev.source}`;
+      const last = this.receptionSeen.get(key);
+      if (last === undefined || ev.at > last) this.receptionSeen.set(key, ev.at);
+    }
   }
 
   /**
@@ -774,7 +904,11 @@ export class RenownLogic extends ApiLogic {
   @CallSecurity(RenownBootCallers)
   public installRecomputeSchedule(): void {
     if (this.recomputeHandle) return;
+    const seen = this.receptionSeen;
     this.recomputeHandle = ScheduleApi.recurring(RENOWN_RECOMPUTE_MS, () => {
+      // The window's prune rides the pass's tick (D4): the map holds at most
+      // one game day of pairs, and no second timer is armed.
+      pruneReceptionWindow(seen);
       // ⚠ One pass at a time. The scheduler does not wait on a promise, and
       // a pass is a round-trip per subject: on a slow link one ran past the
       // interval, the next started beside it, and the passes stacked until

@@ -10,8 +10,9 @@
  * speaker* (`subject`), credited *by* this listener (`source`),
  * rate-limited + log-saturated.
  *
- * Fires per genuine receipt (N per utterance) — the receive-side cost,
- * accepted for accuracy; a later debounce can coalesce it. Frames without
+ * Fires per genuine receipt (N per utterance); renown admits each listener
+ * once per game day and writes an utterance's receptions in one batch
+ * (audience-writes D1), so the bus event stays per receipt. Frames without
  * a reactable act (look results, system notices) are filtered out on the
  * renown side: `actInfo` returns `null` for them.
  */

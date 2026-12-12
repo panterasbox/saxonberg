@@ -57,8 +57,8 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
       // COMMUNICATION frame (say/whisper/shout/emote/chat — the topic's
       // `communicative` flag; NOT dm/narration/system) credits the
       // speaker. Renown recovers the speaker from the act registry and
-      // skips self-receipt. Fire-and-forget; a later debounce can coalesce
-      // this hot path.
+      // skips self-receipt. Fire-and-forget; renown counts each listener
+      // once per game day and writes an utterance's receptions as one batch.
       const commandId = transformed.meta?.commandId;
       if (
         commandId !== undefined &&
