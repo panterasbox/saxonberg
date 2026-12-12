@@ -1,6 +1,7 @@
 # Money-integrity slate — follow the money, end to end
 
-> **Status: PARTIAL** — findings 1 and 2 shipped with the currency build
+> **Status: PARTIAL** — ⭐ **pass 1 (the census) DONE 2026-12-11**: eleven findings filed as `money-audit` issues
+> #269–#279 (§ Pass 1). Findings 1 and 2 shipped with the currency build
 > (2026-08-05): the `Coin.setQuantity` gate and the complete
 > `fullReconcile` (snapshot coin, non-resident only; vault float reported
 > not counted) → [banking.md](../../subsystems/banking.md). Finding 3 was
@@ -129,6 +130,39 @@ about fifteen minutes on four surfaces; that hit rate is itself a finding
 code caught it. Each row below is a *question to answer*, not a known
 defect, and each deserves the same "what already represents this?" check
 that finding 3 failed.
+
+## ⭐⭐ Pass 1 — the census, run 2026-12-11 **[DONE — findings filed]**
+
+The owner: *"somewhere we have a zorkmid audit slate. I wonder if we can't do that in this session even without being
+able to build anything."* Four read-only agents traced every zorkmid path through the code at `a716d23fa7` — the banking
+core, physical coin and persistence, work and commerce, and fees, utilities and the platform — each marking a path
+conserved, LEAK, RACE or UNSURE with file and line. The three most serious were confirmed by reading the code. The
+findings are issues labeled **`money-audit`** — the money-audit build's worklist (go-live-slate § The build queue,
+item 4):
+
+| # | finding | severity | launch world? |
+|---|---|---|---|
+| #269 | a TPA mana-only fare posts the rider's money to a **null account** | critical | **yes** — every card ride from the lounge |
+| #270 | coin **minted by authoring a Coin row** (no clone veto); the `setQuantity` gate bypassable by field assignment; go-live can revalue live stacks | critical | yes (any extent holder) |
+| #271 | **death duplicates carried coin** — the body is captured before its gear moves to the corpse; a dead relog spills it again | critical | yes |
+| #274 | the **mint doors are open at the Api** (`mint`, `override`, `issueCash` ungated, eval-bound); the reserve dial changes unrecorded | critical | yes |
+| #272 | **check-then-act across an await** at a dozen sites (extends #209): escrow double release (value from nothing), double wages, retail double sales, card → cash double charge, duplicate idempotency | high | yes |
+| #273 | **coin ↔ ledger conversions lose value on a throw** — cash settle burns before posting; deposit, withdraw, split | high | yes (cash fares, sales) |
+| #275 | **business money authority** — `house payroll` pays anyone any amount; self-dealt house bounties; the bearer house card | high | yes (Dave's Bar) |
+| #276 | **persistence** loses or duplicates coin — the destruct backstop never writes; kept-container crash dupes; no restore latch | high | yes |
+| #277 | **the audit identity is wrong** (the till float, keyed-scope snapshots) — ⚠ **blocks the boot write-off**: rule 2's failure, live | medium | partly (floats are Terminus) |
+| #278 | smaller defects — supplier debt vanishes, the stocking **arbitrage pump**, sales tax as a second posting, the free ferry, display | medium | mixed |
+| #279 | **policy** — window money never extinguished on a clamped repay or a default | owner to rule | — |
+| #209, #193, #191 | the earlier money issues — confirmed and labeled | — | yes |
+
+**Clean, as traced:** capital standing never mints zorkmids; the courts and moderation have no money paths; the
+Exchange cut and royalty arithmetic and the bank fee/royalty conserve (#229 is a stale test, not a leak); the power
+ledger's per-day and per-supply-day posting markers prevent a double post; the import drain is a recorded sink;
+`bumpSupply` is serialized.
+
+⭐ **The one structural lesson:** the chokepoint conserves *within* a posting, but **nothing serializes postings**, and
+the websocket dispatches each frame fire-and-forget (`Backend.ts:170`) — so one client can run two commands at once.
+Most findings are that shape. Passes 2 and 3 (the gates, the conservation property test) are the build's.
 
 ## A. Creating a coin
 
