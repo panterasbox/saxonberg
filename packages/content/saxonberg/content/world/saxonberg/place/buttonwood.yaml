@@ -1,0 +1,61 @@
+# The Buttonwood (saxonberg-city-slate § 8l item 2, § 8j) — the
+# exchange's coffee house, named for the buttonwood tree New York's brokers
+# signed under in 1792. One NPC: the barista, an unnamed role (`Extra`) on
+# the Buttonwood's roster at every hour of the week (alpha-places D17, G2 —
+# always open in the alpha). The menu posts coffee and tea at ⊙2; the
+# house's sacks and mugs stand behind the counter, where the barista's
+# craft reaches them (D18 as the kernel waves found it: a priced counter's
+# stock is never drawn on).
+#
+# ⭐ A private concession on city ground — until somebody takes it, the
+# Prime Minister's office holds its title and appoints its seat. The board
+# of raises is a board: no command reads raises yet (capital-allocation is
+# unbuilt), so the prose names none.
+extends: /world/saxonberg/place/kind/limestone-hall
+data:
+  coords: { x: -1, y: 1, z: 0 }
+  shortDescription: Buttonwood
+  keywords: [buttonwood, coffee, "coffee house", cafe]
+  register: definite
+  longDescription: |
+    A long room paneled in walnut gone dark and glossy, under a pressed-tin ceiling painted cream and picked out in gold — sunbursts, fans and chevrons repeating to the far wall. Marble-topped tables stand on spindly brass legs, set close, for people who wanted to overhear one another, and a counter of black glass and nickel runs along one side with three copper urns gleaming at its back. A tall slate board fills the end wall, ruled into columns and lettered across the top in gilt.
+
+    The menu stands on the counter; whoever is on behind it pours. The door gives back onto the Square.
+
+    The Buttonwood is a concession on city ground. Until somebody takes it, the Prime Minister's office holds it, and appoints whoever stands behind the counter.
+  details:
+    board:
+      keywords: [board, slate, columns, raises, rate, money, circulation]
+      description: |
+        A slate board the height of two men, framed in walnut and ruled in white into four tall columns. Gilt capitals run across the head of it: RAISES OPEN · RAISES CLOSED · THE GOVERNOR'S RATE · MONEY IN CIRCULATION. A brass rail along the bottom holds the chalk. It is built for the business of capital — a board of open raises in a city where nothing yet is raised.
+    urns:
+      keywords: [urns, urn, copper, copper urns]
+      description: |
+        Three tall copper urns on the shelf behind the counter, hammered and polished to a rosy shine, each with a brass spigot and an ebony handle shaped like a stepped tower.
+    tables:
+      keywords: [tables, table, marble, chairs, chair]
+      description: |
+        Small round tables of white marble veined in gray, set so close that two conversations can hardly help becoming one. The chairs are bentwood, black, and not built for long sitting.
+    ceiling:
+      keywords: [ceiling, tin, pressed tin]
+      description: |
+        Pressed tin, painted cream, every sheet stamped with a sunburst in a square of chevrons and every sunburst touched with gold. It catches the lamplight and keeps it.
+    counter:
+      keywords: [counter, glass, nickel, black glass]
+      description: |
+        A long counter faced in black glass with nickel bands at its edges, cold under the hand. Behind it a low walnut shelf runs the length of the wall, where the house keeps its sacks and mugs.
+  exits:
+    southeast:
+      destination: /world/saxonberg/place/square
+  props:
+    - /world/saxonberg/thing/menu
+    # ⭐ The house's supplies stand loose behind the counter, as the bar's do
+    # (an order's craft draws only on reachable matter, never on a priced
+    # counter's stock — so no Stock row here). A fresh set each boot.
+    - { template: /trade/cooking/thing/package/coffee-sack, as: coffee }
+    - { template: /trade/cooking/thing/package/tea-sack, as: tea }
+    - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-1 }
+    - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-2 }
+    - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-3 }
+    - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-4 }
+    - { template: /world/saxonberg/thing/electric-light/pendant, count: 3 }

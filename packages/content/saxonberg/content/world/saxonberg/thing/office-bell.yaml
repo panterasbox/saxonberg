@@ -1,0 +1,17 @@
+# The Prime Minister's office bell (alpha-places D20b; saxonberg-city-slate
+# § 8l item 19) — RING, AND A PERSON WILL ANSWER: the help ladder's last
+# rung, moved here from the dropped Help desk. `ring bell` sounds it as
+# every bell sounds, and the bell tells whoever holds the Prime Minister's
+# office, wherever they are — or keeps the notice for their next sign-in.
+# It answers to the SEAT, never a person (the Offices Act).
+extends: /platform/thing/office-bell
+data:
+  shortDescription: bell
+  keywords: [bell, "office bell", "bronze bell", plate]
+  register: definite
+  longDescription: >-
+    A small bronze bell on a wrought bracket by the door, its clapper hung
+    on a short silk cord. A plate beneath it reads: RING, AND A PERSON WILL
+    ANSWER.
+  answersTo: { office: prime-minister }
+  mass: 4

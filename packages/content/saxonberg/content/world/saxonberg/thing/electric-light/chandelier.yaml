@@ -1,0 +1,10 @@
+# The Courthouse's chandeliers — electric lights on the Saxonberg grid.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: chandelier
+  keywords: [chandelier, chandeliers, light, lights, lamp]
+  longDescription: >-
+    A tiered chandelier of bronze and frosted glass hung from the center of
+    a coffer — stepped rings of glass panes, each etched with a sunburst,
+    narrowing toward the ceiling.
+  emittedIntensity: 1600

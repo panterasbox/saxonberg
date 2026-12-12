@@ -1,0 +1,9 @@
+# The work lamp — a back room's plain ceiling light (the Post's back room,
+# the constables' room): an electric light on the Saxonberg grid.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: work lamp
+  keywords: [lamp, light, "work lamp", bulb, shade]
+  longDescription: >-
+    A bare bulb under a green enamel shade, hung on a flex over the table
+    and tied up short with a knot of string.

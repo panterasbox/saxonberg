@@ -1,0 +1,8 @@
+# The watch-house's ceiling lamps — electric lights on the Saxonberg grid.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: globe lamp
+  keywords: [lamp, lamps, globe, light, lights]
+  longDescription: >-
+    A plain white glass globe on a short brass stem, the kind every public
+    office in the city is lit by.

@@ -18,8 +18,8 @@
 # - `hiredBy` names each employer seat that hires its members; each of
 #   those seats names this guild back in `requires.member` (D8 — a pair
 #   counts only when both rows agree; `lint:openings` holds it): the
-#   Constabulary's constable and Bobalu Smallberries Productions' show
-#   moderator.
+#   Constabulary's constable, Bobalu Smallberries Productions' show
+#   moderator and the Saxonberg Post's moderator.
 # - Being admitted hires you nowhere, and being away never ends membership
 #   (D14 — a membership seat is not a shift).
 #
@@ -43,4 +43,6 @@ data:
       hiredBy:
         - { organization: /compact/constabulary, position: constable }
         - { organization: /stuff/idea/Business/bobalu-smallberries-productions, position: show-moderator }
+        # ⭐ The Saxonberg Post's two moderator seats (alpha-places D28).
+        - { organization: /world/saxonberg/idea/saxonberg-post, position: moderator }
   visibility: public

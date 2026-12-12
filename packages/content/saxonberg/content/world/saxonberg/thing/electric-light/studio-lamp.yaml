@@ -1,0 +1,11 @@
+# The set's studio lamps — clamped to the grid over the desk; electric
+# lights on the Saxonberg grid.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: studio lamp
+  keywords: [lamp, lamps, "studio lamp", "studio lamps", light, lights, fresnel]
+  longDescription: >-
+    A black studio lamp clamped to the pipe grid, a ribbed glass lens in its
+    face and four black barn doors folded around it to keep its light on the
+    desk and off everything else.
+  emittedIntensity: 1500

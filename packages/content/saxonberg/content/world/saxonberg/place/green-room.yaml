@@ -1,0 +1,44 @@
+# The green room (saxonberg-city-slate § 8l item 16) — "not green; nobody's
+# ever is": red carpet, a worn leather sofa, a lit mirror, a row of screens,
+# a small ON AIR lamp that WATCHES THE SET (`OnAirSign.watches`, alpha-places
+# D19 — lit while somebody on the set is on the air), and the jar FOR THE
+# CREW (pooled tips — a `TipJar`, D16). The crew by a key with their seat
+# (D12); the guests' one-show pass is the show night's (non-goal). No
+# public side.
+extends: /stuff/place/brick-and-slate
+class: /platform/place/Hall
+data:
+  coords: { x: 3, y: 2, z: 0 }
+  shortDescription: green room
+  keywords: [green, "green room", room, back]
+  register: definite
+  longDescription: |
+    Not green; nobody's ever is. A red carpet, a worn leather sofa the color of oxblood, and a mirror ringed with round white bulbs over a narrow shelf of combs and powder. Along one wall a row of screens stands on a long black console, and above the door to the set a small ON AIR lamp is fixed in a brass bezel. On the console sits a glass jar with a label lettered by hand: FOR THE CREW.
+
+    The room is the studios' own.
+  details:
+    screens:
+      keywords: [screens, screen, console, monitors]
+      description: |
+        Five screens in a row on a long black console, each wired for a different feed of the show — the program, the chat from every platform side by side, the moderation queue, the questions the crew has lined up, and the rundown. The program is read with `program`.
+    sofa:
+      keywords: [sofa, couch, leather]
+      description: |
+        A long leather sofa in oxblood, its cushions worn pale where three people at a time have waited to go on. It sags in the middle.
+    mirror:
+      keywords: [mirror, bulbs, shelf, combs, powder]
+      description: |
+        A wide mirror ringed in round white bulbs, the kind that leaves nothing to the imagination, with a shelf beneath it holding combs, a powder tin and a lint roller.
+    carpet:
+      keywords: [carpet, rug, red]
+      description: |
+        Red carpet from wall to wall, deep and soft and worn into a path between the door and the sofa.
+  exits:
+    west:
+      destination: /world/saxonberg/place/set
+      door: /world/saxonberg/thing/door/green-room-door
+      kind: /world/saxonberg/idea/way-front
+  props:
+    - /world/saxonberg/thing/green-room-sign
+    - /world/saxonberg/thing/crew-jar
+    - /world/saxonberg/thing/electric-light/mirror-lights

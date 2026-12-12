@@ -1,0 +1,35 @@
+# A fenced lot (saxonberg-city-slate § 8l, the lots) — the eastern edge
+# past Court Street: steel mesh, a chained gate, PROPERTY OF THE COMPACT,
+# string lines on pegs marking out buildings, a tripod with nothing on it.
+# ⚠ The prison's site, which never says so — the city's identity is not its
+# prison. The city's.
+extends: /world/saxonberg/place/kind/street
+data:
+  coords: { x: 2, y: -1, z: 0 }
+  shortDescription: fenced lot
+  keywords: [lot, "fenced lot", fence, site]
+  floor: { material: /stuff/idea/material/earth/clay }
+  longDescription: |
+    A broad lot of leveled earth behind steel mesh, the eastern edge of the city. String lines run taut between wooden pegs across the whole of it, marking out walls and corners in a plan only the surveyors know, and a surveyor's tripod stands in the middle with nothing mounted on it. The gate in the mesh is closed with a chain and a padlock, and a sign is wired to it.
+
+    Court Street is west, through the gap where the fence meets the brick. The lot is the city's, under the Prime Minister's office.
+  details:
+    sign:
+      keywords: [sign, gate, chain, padlock]
+      description: |
+        A tin sign wired to the chained gate, painted in plain black capitals on white: PROPERTY OF THE COMPACT. Nothing more.
+    lines:
+      keywords: [lines, string, pegs, peg, plan]
+      description: |
+        Taut white string between pine pegs, crossing and recrossing the earth in long straight runs and neat right angles. Somebody has measured out a large building here, and something to go around it.
+    tripod:
+      keywords: [tripod, surveyor]
+      description: |
+        A surveyor's tripod of varnished wood with brass feet, legs planted wide in the middle of the lot. The head is bare: whatever instrument belongs on it has been taken away.
+    lamps:
+      keywords: [lamps, lamp, standards, standard, lampposts, globes]
+      description: |
+        A single bronze standard at the gap in the fence, an opal globe on top and a small enamel plate: SAXONBERG · COURT STREET.
+  exits:
+    west:
+      destination: /world/saxonberg/place/court-street

@@ -1,0 +1,38 @@
+# The Saxonberg Post — the fourth estate's body (alpha-places D28;
+# saxonberg-city-slate § 8g, § 8l items 3–4; journalism-slate). A Business,
+# so its tips box has a house: the tips settle to the Post's account and
+# are the Post's to `collect`.
+#
+# - Its CHAIR is the Editor in Chief — one seat, vacant at the alpha.
+#   Handing appointment to that chair is the journalism slate's, with the
+#   Post's charter; until then the appointing authority is the Prime
+#   Minister's OFFICE, as for every unheld seat (G8).
+# - Its MODERATORS are hired from the Moderators' Guild: two seats, members
+#   only, named back in the guild's `hiredBy` (hiring D8 — a pair counts
+#   only when both rows agree; `lint:openings` holds it). The guild is at
+#   its B Street path from W7. The seat carries NO `moderates:` grant: who
+#   moderates what is not this build's (D28). Its holders are who the back
+#   room's door admits (D12).
+# - It operates its two rooms on the Square, which it holds by title (D24).
+extends: /world/saxonberg/idea/kind/office-appointed
+data:
+  name: the Saxonberg Post
+  positions:
+    - key: editor-in-chief
+      noun: editor-in-chief
+      label: editing the Post
+      wageRate: 0
+      headcount: 1
+      hiring: reviewed
+    - key: moderator
+      noun: moderator
+      label: keeping the Post's channels
+      wageRate: 0
+      headcount: 2
+      hiring: members
+      requires:
+        member: /world/saxonberg/idea/the-moderators-guild
+  operatingLocations:
+    - /world/saxonberg/place/post
+    - /world/saxonberg/place/post-back-room
+    - /world/saxonberg/thing/tips-box

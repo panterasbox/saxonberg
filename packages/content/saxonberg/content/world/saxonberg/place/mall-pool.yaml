@@ -1,0 +1,45 @@
+# The Mall, by the Pool — the north half (saxonberg-city-slate § 8l item
+# 17): a reflecting pool in which the white house stands twice, green iron
+# benches facing the water, B Street off to the east, the paths converging
+# on the Residence gates. The city's.
+#
+# ⭐ An office's flagstaff stands here (alpha-places D20): it reports
+# whether the Prime Minister is in the office (`OfficeFlagstaff`), and
+# `look flagstaff` reads it.
+extends: /world/saxonberg/place/kind/street
+data:
+  coords: { x: 0, y: 2, z: 0 }
+  shortDescription: Mall, by the Pool
+  keywords: [mall, pool, "reflecting pool", water]
+  register: definite
+  floor: { material: /stuff/idea/material/earth/loam }
+  longDescription: |
+    The elms open out around a long reflecting pool of dark water held in a rim of white stone, so still that the white house at the end of the Mall stands in it twice, once upright and once upside down. Green iron benches face the water at intervals along the gravel. Off to the east, B Street turns away between buff brick fronts. Ahead, the paths gather and run together toward the iron gates of the Residence, and above the house a tall flagstaff stands against the sky.
+
+    The Mall runs south to the Square. The Mall is the city's, under the Prime Minister's office.
+  details:
+    pool:
+      keywords: [pool, "reflecting pool", water, reflection, rim]
+      description: |
+        A long rectangle of still dark water in a rim of white stone, edged with a thin band of gold mosaic just under the surface. The white house sits in it perfectly, columns and all, and so does the sky.
+    benches:
+      keywords: [benches, bench, iron]
+      description: |
+        Green iron benches with curled arms, set facing the water so that whoever sits looks at the Residence whether they mean to or not.
+    house:
+      keywords: [house, "white house", residence]
+      description: |
+        A modest white house on a rise at the end of the Mall, six columns across its front and a shallow roof behind a balustrade. It is smaller than it looks in the pool.
+    lamps:
+      keywords: [lamps, lamp, standards, standard, lampposts, globes]
+      description: |
+        Low bronze standards along the gravel, one opal globe apiece, their reflections standing upside down in the pool beside the house's. Each carries a small enamel plate: SAXONBERG · THE MALL.
+  exits:
+    south:
+      destination: /world/saxonberg/place/mall-south
+    north:
+      destination: /world/saxonberg/place/residence-gate
+    east:
+      destination: /world/saxonberg/place/b-street
+  props:
+    - /world/saxonberg/thing/flagstaff

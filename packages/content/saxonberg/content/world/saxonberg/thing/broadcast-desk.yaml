@@ -1,0 +1,14 @@
+# The set's broadcast desk (saxonberg-city-slate § 8l item 15): at it you
+# have `program` and `rodney` with no app (stream arrival D18). Whose
+# program you may run is that program's pen, never the desk.
+class: /platform/thing/BroadcastDesk
+data:
+  shortDescription: broadcast desk
+  keywords: [desk, "broadcast desk", microphone, mic, chairs]
+  register: definite
+  longDescription: >-
+    A long pale desk of bleached ash with two chairs behind it and one
+    beside, a pair of microphones on black swing arms and a slim screen set
+    flush into its top where the host can read without looking down.
+  _materialPath: /stuff/idea/material/wood/ash
+  mass: 70

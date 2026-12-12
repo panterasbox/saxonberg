@@ -1,0 +1,11 @@
+# The pendant lamps — the Buttonwood's and the Saxonberg Post's ceiling
+# lights (alpha-places D25): electric lights on the Saxonberg grid, drawing
+# their premises' meter, so the room reads by day and by night.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: pendant lamp
+  keywords: [lamp, lamps, pendant, pendants, light, lights, globe]
+  longDescription: >-
+    An opal glass globe banded in nickel, hung on a bronze rod from a
+    stepped ceiling rose — three tiers, like a wedding cake turned upside
+    down.

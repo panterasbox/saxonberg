@@ -1,0 +1,19 @@
+# The Buttonwood's menu (alpha-places D17; saxonberg-city-slate § 8l item
+# 2) — the offer: coffee and tea, ⊙2 each. Its presence affords `menu` and
+# `order`; whoever holds the barista seat and is on shift makes what is
+# ordered, from the sacks behind the counter, and the price settles to the
+# Buttonwood's account.
+class: /platform/thing/Menu
+data:
+  shortDescription: menu
+  keywords: [menu, card, "menu card", prices]
+  register: definite
+  longDescription: >-
+    A tall card in a nickel stand on the counter, lettered in black and gold
+    with a sunburst at its head: THE BUTTONWOOD.
+  offeredRecipes:
+    - /trade/hospitality/recipes/coffee
+    - /trade/hospitality/recipes/hot/tea
+  prices:
+    coffee: 2
+    tea: 2

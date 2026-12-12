@@ -1,0 +1,50 @@
+# B Street (saxonberg-city-slate § 8l item 13, § 8k item 5) — off the
+# Mall's north half: "the one street in the capital that looks as though it
+# expects to make money". Two fronts in use — the Moderators' Guild (north
+# side; a city grant at no rent, § 8f, authored as title) and Pantera's
+# Box Studios (smoked glass and a caged red lamp over the door; the ON AIR
+# sign that is lit while the show is live hangs on the set). The rest swept
+# and empty, a FOR LEASE card in each (the slate's TO LET — ENQUIRE, in
+# American).
+#
+# The street and the empty fronts are the city's (the Prime Minister's
+# office); the guild hall is the guild's, the studios the studios'.
+extends: /world/saxonberg/place/kind/street
+data:
+  coords: { x: 1, y: 2, z: 0 }
+  shortDescription: B Street
+  keywords: [b, street, "b street"]
+  register: proper
+  floor: { material: /stuff/idea/material/ceramic/brick, worked: true }
+  longDescription: |
+    The one street in the capital that looks as though it expects to make money. Buff brick fronts stand shoulder to shoulder under cast-iron shopfronts painted cream and picked out in gold, each with a fanlight over its door and a name-board waiting above its window. Two of them are in use. On the north side the Moderators' Guild has its name in plain green letters across the glass; at the street's east end, Pantera's Box Studios shows it a front of smoked glass and a red lamp in a wire cage over the door. The rest are swept and empty, a card propped in every window. A horse trough of gray granite stands at the corner where the street meets the Mall.
+
+    The street and its empty fronts are the city's, under the Prime Minister's office. The guild hall is the guild's, granted by the city; the studios are their own.
+  details:
+    cards:
+      keywords: [cards, card, "for lease", windows, empty, fronts]
+      description: |
+        A plain white card in each empty window, lettered by the same careful hand: FOR LEASE — INQUIRE OF THE CITY. Behind the glass the floors are swept and the walls are bare.
+    guild:
+      keywords: ["guild front", "green letters", lettering]
+      description: |
+        A cream-and-gold shopfront with THE MODERATORS' GUILD lettered across its window in plain green capitals, and nothing else in the glass. The door stands open on pale oak.
+    studios:
+      keywords: ["smoked glass", cage, "red lamp", hexagon, "studio front"]
+      description: |
+        Smoked glass from the pavement to the fanlight, PANTERA'S BOX STUDIOS in thin gilt capitals across it, and over the door a red glass lamp in a wire cage, ON AIR lettered on its face. Above the name a small brass hexagon is set into the frame: a box seen from its corner.
+    trough:
+      keywords: [trough, "horse trough", granite]
+      description: |
+        A long granite trough on stubby feet, its rim worn smooth by a century of leaning. It is dry, and there are no horses.
+    lamps:
+      keywords: [lamps, lamp, standards, standard, lampposts, globes]
+      description: |
+        Bronze standards along the curb, shorter than the Square's, each with a single opal globe and a small enamel plate: SAXONBERG · B STREET.
+  exits:
+    west:
+      destination: /world/saxonberg/place/mall-pool
+    north:
+      destination: /world/saxonberg/place/guild-hall
+    east:
+      destination: /world/saxonberg/place/set

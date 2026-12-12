@@ -1,0 +1,20 @@
+# The Compact Utility, as it serves Saxonberg (alpha-places D25;
+# eternal-city-slate § 6k) — the state utility, its tariff a public price:
+# the Prime Minister's office appoints, as for Market Street's. It sells
+# what the Saxonberg main carries — today all of it imported through the
+# intertie, whose plate names it (COMPACT UTILITY · SAXONBERG INTERTIE) —
+# at a rate that moves with the import price and no margin, a public
+# enterprise's price. Its house is kept at the intertie, where the import
+# is metered.
+#
+# ⭐ Money follows the pen (energy.md § The midnight settle): premises held
+# by the Prime Minister's office are inside the utility's pen and post
+# nothing; the Post's, the Constabulary's, the Archive's, the guild's and
+# the studios' are other pens, and are billed at midnight.
+extends: /world/saxonberg/idea/kind/office-appointed
+class: /system/energy/idea/Utility
+data:
+  name: Compact Utility
+  feeders: [saxonberg-main]
+  operatingLocations:
+    - /world/saxonberg/thing/intertie

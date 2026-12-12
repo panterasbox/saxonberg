@@ -1,0 +1,53 @@
+# Court Street (saxonberg-city-slate § 8l item 6, § 8e) — a short block
+# east off the Square: the Courthouse, the watch-house between, and the
+# Archive, side by side because the courts run on the record. At its
+# eastern end the fenced lot, and on the lot's edge the Saxonberg intertie
+# (alpha-places D25) — the one place the city's power comes in.
+#
+# The street is the city's (the platform's `/world/saxonberg` claim, the
+# Prime Minister's office); its three houses each hold their own.
+extends: /world/saxonberg/place/kind/street
+data:
+  coords: { x: 1, y: -1, z: 0 }
+  shortDescription: Court Street
+  keywords: [court, street, "court street"]
+  register: proper
+  floor: { material: /stuff/idea/material/ceramic/brick, worked: true }
+  longDescription: |
+    A short block of herringbone brick, red as a hearth, running east off the Square between three buildings that each hold a part of the law. The Courthouse stands on the south side behind eight columns and a weathered pediment, a line from the constitution cut across its frieze. Beside it the watch-house is plain red brick with a blue lamp over the door. Past that, behind bronze gates, the Archive rises gray and nearly windowless, as though it meant to be the last building left standing. At the far end the street gives out at a steel mesh fence, and against the fence, behind an iron grille, crouches the Saxonberg intertie.
+
+    The street is the city's, under the Prime Minister's office. The Courthouse is held for the courts by that office; the watch-house is the Constabulary's; the Archive is the Archive's.
+  details:
+    frieze:
+      keywords: [frieze, pediment, line, inscription, columns]
+      description: |
+        Eight fluted columns hold up a pediment the weather has softened at every edge. Across the frieze, in capitals a foot high: EVERY VERDICT STATES ITS REASONS ON THE RECORD.
+    lamp:
+      keywords: ["blue lamp", lantern, bracket]
+      description: |
+        A square blue lantern on an iron bracket over the watch-house door, WATCH lettered on its four faces in white. Red brick around it, a plain door under it, and a brass slot in the door marked REPORTS.
+    gates:
+      keywords: [gates, gate, "bronze gates", keys]
+      description: |
+        Tall bronze gates in a gray granite wall, worked in a pattern of interlocking keys. Behind them the Archive's front is nearly blind — a single high band of narrow windows like the slits in a strongbox.
+    fence:
+      keywords: [fence, mesh, "steel mesh", end]
+      description: |
+        Steel mesh on concrete posts closes off the end of the street, and through it the fenced lot runs east under string lines and pegs.
+    lamps:
+      keywords: [lamps, lamp, standards, standard, lampposts, globes]
+      description: |
+        Bronze standards stand along the curb, each crowned with a cluster of opal globes, with a small enamel plate at eye height: SAXONBERG · COURT STREET.
+  exits:
+    northwest:
+      destination: /world/saxonberg/place/square
+    east:
+      destination: /world/saxonberg/place/fenced-lot
+    southwest:
+      destination: /world/saxonberg/place/courthouse
+    south:
+      destination: /world/saxonberg/place/watch-house
+    southeast:
+      destination: /world/saxonberg/place/archive
+  props:
+    - /world/saxonberg/thing/intertie

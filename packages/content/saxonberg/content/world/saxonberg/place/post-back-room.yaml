@@ -1,0 +1,42 @@
+# The Post's back room (saxonberg-city-slate § 8l item 4) — a small room
+# for the Post's moderators, which replaced a newsroom (the owner: *"why do
+# we need a newsroom is anyone writing stories? the only staff is
+# moderation"*). Behind a keyed door that opens for a holder of the Post's
+# moderator seat and nobody else (alpha-places D12); the Editor in Chief
+# may make it a newsroom the day the Post writes.
+extends: /world/saxonberg/place/kind/limestone-hall
+data:
+  coords: { x: 2, y: 1, z: 0 }
+  shortDescription: Post's back room
+  keywords: [back, "back room", room]
+  register: definite
+  longDescription: |
+    A small square room behind the front, plainer than anything the Square shows — cream walls gone the color of weak tea, one high window, a scarred oak table with mismatched chairs pulled up to it. A board on the wall is lettered THE CHANNELS · ON SHIFT in white paint, and a kettle sits on a tin tray beside a row of mugs, each one with a name painted on it in a different hand. A printed card is tacked above the table.
+
+    The door back to the front room is plated in brass.
+
+    This room is the Post's own, by its title. Who is on shift is the Post's roster, read with `house roster at saxonberg-post`.
+  details:
+    board:
+      keywords: [board, channels, shift, "on shift"]
+      description: |
+        A painted board in two columns, THE CHANNELS on the left and ON SHIFT on the right, ruled in white with room for a hand to chalk beneath each heading. The roster it was made for is the Post's, read with `house roster at saxonberg-post`.
+    card:
+      keywords: [card, "printed card", rules]
+      description: |
+        A stiff printed card, its corners soft from being read: HOW WE KEEP THE CHANNELS — TIME, PLACE AND MANNER. NEVER VIEWPOINT.
+    mugs:
+      keywords: [mugs, mug, kettle, tray, names]
+      description: |
+        A tin tray with a dented kettle and a row of plain white mugs, each with a name painted on in a different hand and a different color. There are more mugs than chairs, which says something about the shifts.
+    table:
+      keywords: [table, chairs, chair, oak]
+      description: |
+        A heavy oak table scarred with rings, pen gouges and one long burn, and around it five chairs from five different sets. Nobody here has ever been issued furniture.
+  exits:
+    west:
+      destination: /world/saxonberg/place/post
+      door: /world/saxonberg/thing/door/post-back-door
+      kind: /world/saxonberg/idea/way-front
+  props:
+    - /world/saxonberg/thing/electric-light/work-lamp

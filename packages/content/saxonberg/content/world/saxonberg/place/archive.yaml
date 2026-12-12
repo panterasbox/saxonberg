@@ -1,0 +1,46 @@
+# The Archive (saxonberg-city-slate § 8l item 10) — the one room in the
+# city built to outlast the city: a round hall under a shallow dome, the
+# Constitution under glass, the instruments in bronze cases, THE NIGHTLY
+# COPY board (read with `archive log`) and the vault door with two
+# keyholes, PRIME MINISTER and ARCHIVIST — the archive's two-of-two key
+# shares made visible; the copies themselves are elsewhere (archive.md).
+#
+# The Archive's title (`/compact/archive`, whose appointing authority is
+# the Archivist's office — D24).
+extends: /stuff/place/granite-and-slate
+class: /platform/place/Hall
+data:
+  coords: { x: 2, y: -2, z: 0 }
+  shortDescription: Archive
+  keywords: [archive, hall, dome, rotunda]
+  register: definite
+  longDescription: |
+    A round hall of gray granite under a shallow dome, the sound of every footstep coming back from the curve a half-beat late. At the center, under a canopy of bronze and glass, lies the Constitution, its pages open flat. Around the wall stand tall bronze cases, each holding one of the realm's instruments — acts, charters, the conduct code — and between two of them a black board is lettered THE NIGHTLY COPY. Facing the doors, set deep into the granite, is a round steel vault door with two keyholes.
+
+    The nightly copy is read with `archive log`. This hall is the Archive's, and the Archivist's seat holds its pen.
+  details:
+    constitution:
+      keywords: [constitution, canopy, pages, glass]
+      description: |
+        The Constitution of the Compact, the actual text, laid open under a canopy of bronze ribs and thick green-tinted glass. Its articles run in a plain book hand, the legislature's and the courts' and the executive's, each in its turn.
+    cases:
+      keywords: [cases, case, instruments, acts, charters, bronze]
+      description: |
+        Tall cases of bronze and glass around the curve of the wall, each with one instrument in it and a small bronze label: THE MONEY ACT, THE MODERATION ACT, THE CHARTER OF THE CONSTABULARY, THE CHARTER OF THE MODERATORS' GUILD, and more beyond. They are the law pack's texts, kept where they can be read.
+    board:
+      keywords: [board, "nightly copy", copy, log]
+      description: |
+        A board of black glass framed in bronze, THE NIGHTLY COPY lettered across its head. The copy is made every night and kept elsewhere; its record is read with `archive log`.
+    vault:
+      keywords: [vault, door, "vault door", keyholes, keyhole, steel]
+      description: |
+        A round steel door taller than a man, sunk into the granite, its face turned in concentric rings like a coin. Two keyholes sit side by side at its center, each under a bronze label: PRIME MINISTER and ARCHIVIST. Cut into the steel below them: NEITHER KEY ALONE WILL TURN IT. What it guards is the copy's key; the copies themselves are elsewhere.
+    dome:
+      keywords: [dome, ceiling, oculus]
+      description: |
+        A shallow dome of plain granite ribs, with no paint and no gilt: the one room in the city built to outlast the city, and it does not decorate for the occasion.
+  exits:
+    northwest:
+      destination: /world/saxonberg/place/court-street
+  props:
+    - { template: /world/saxonberg/thing/electric-light/torchiere, count: 4 }

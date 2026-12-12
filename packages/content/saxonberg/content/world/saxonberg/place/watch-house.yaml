@@ -1,0 +1,48 @@
+# The watch-house — its public front room (saxonberg-city-slate § 8l item
+# 8, § 8e): the Constabulary's front desk on Court Street. The Conduct Code
+# framed (the law pack's `/compact/conduct/current`), the PUBLIC LOG (read
+# with `conduct log`), the report box (the act is `conduct report`, which
+# works anywhere — this is where you would GO), and the CONSTABLES ONLY
+# door to the constables' room (keyed, alpha-places D12). ⛔ No cell: a hold
+# never confines a body (§ 8e).
+#
+# The Constabulary's title (D24).
+extends: /stuff/place/brick-and-slate
+class: /platform/place/Hall
+data:
+  coords: { x: 1, y: -2, z: 0 }
+  shortDescription: watch-house
+  keywords: [watch-house, "watch house", watchhouse, watch, desk]
+  register: definite
+  longDescription: |
+    A plain front room of red brick and green tile, the floor worn into a shallow path from the door to a high oak desk with a brass rail along its front. On the wall behind the desk hangs the Conduct Code, framed in black, and beside it a long board lettered PUBLIC LOG. A stout box of riveted iron stands at the end of the desk with a slot in its lid and a painted plate: REPORTS — WE READ EVERY ONE. At the back, a door with a brass plate on it.
+
+    There is no cell. The watch-house holds no one.
+
+    The public log is read with `conduct log`, and a report is made with `conduct report` — here or anywhere. The watch-house is the Constabulary's.
+  details:
+    code:
+      keywords: [code, "conduct code", frame, rules]
+      description: |
+        The Saxonberg Conduct Code, framed in black and hung at eye height so nobody can say they did not see it. The preamble is set larger than the rules: ARGUE ABOUT ANYTHING. THIS IS A GAME ABOUT GOVERNING, AND DISAGREEMENT IS THE POINT. THESE RULES COVER HOW YOU TREAT PEOPLE, NOT WHAT YOU BELIEVE. Each rule beneath it keeps its number for good.
+    log:
+      keywords: [log, "public log", board]
+      description: |
+        A long board of black glass edged in brass, PUBLIC LOG lettered across the top: the Constabulary's acts, each with its reason, are kept on the record and read with `conduct log`.
+    box:
+      keywords: [box, "report box", reports, slot, plate]
+      description: |
+        A squat box of riveted iron, painted blue, with a brass-lipped slot in its lid. The plate on its front says REPORTS — WE READ EVERY ONE, and that is true: the queue has readers. The act is `conduct report`, and it works from anywhere; this is where you would come to make it.
+    desk:
+      keywords: [desk, "front desk", rail, counter]
+      description: |
+        A high oak desk with a brass rail along its front, the kind you lean on to tell somebody what happened. Nobody sits behind it; constables keep their own room at the back.
+  exits:
+    north:
+      destination: /world/saxonberg/place/court-street
+    south:
+      destination: /world/saxonberg/place/constables-room
+      door: /world/saxonberg/thing/door/constables-door
+      kind: /world/saxonberg/idea/way-back
+  props:
+    - { template: /world/saxonberg/thing/electric-light/globe-lamp, count: 2 }

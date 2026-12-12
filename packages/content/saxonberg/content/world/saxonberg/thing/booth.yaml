@@ -1,0 +1,14 @@
+# The Saxonberg booth — the seat of government's own TPA stop, permanent
+# (saxonberg-city-slate § 8k item 4), on the west side of the Square at the
+# foot of the TPA headquarters' steps (§ 8l item 1). One booth: a terminal
+# is a node and the jump is instant (the owner). The kind is the TPA's —
+# its interior, its door, its house rule and its clocks (alpha-places
+# D1–D7); this row states only where it stands and its paint: the city's
+# dark bronze-green, as a detail, so the interior's own words stand.
+extends: /system/tpa/thing/booth
+data:
+  seatIn: /world/saxonberg/place/square
+  details:
+    paint:
+      keywords: [paint, enamel, green, bronze-green, color]
+      description: The enamel here is the city's own dark bronze-green, the color of the Square's standards gone to verdigris, and the brass rivets are kept bright against it.

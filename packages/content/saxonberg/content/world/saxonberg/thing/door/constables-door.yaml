@@ -1,0 +1,17 @@
+# The door between the watch-house's front room and the constables' room —
+# it opens for the Constabulary's seats (alpha-places D12). ⚠ The High
+# Constable's chair is ex officio (no Employment), so the record does not
+# name it (plan C6); offices on a record are the locks build's.
+extends: /world/saxonberg/thing/door/keyed-door
+data:
+  shortDescription: green door
+  keywords: [door, "green door"]
+  longDescription: >-
+    A heavy door painted bottle green, with a brass plate screwed square at
+    eye height — CONSTABLES ONLY — and a black glass reader set into the
+    frame beside the handle.
+  freeFrom: /world/saxonberg/place/constables-room
+  accessRecord:
+    notice: CONSTABLES ONLY
+    admits:
+      - { organization: /compact/constabulary }

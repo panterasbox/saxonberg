@@ -1,0 +1,54 @@
+# The Moderators' Guild (saxonberg-city-slate § 8l item 14, § 8f) — "like a
+# meeting house waiting for its congregation". The board (a column per body
+# the guild staffs — THE CONSTABULARY, THE POST, THE SHOW, and empty columns
+# waiting), THE ROLL as a COUNT and never names (the guild's charter 0.4:
+# the roll is the members' and the hiring authorities'; anyone may read how
+# many — `house roster at the-moderators-guild`), the charter bound in green
+# cloth, and TO JOIN — READ THE CHARTER — ASK AT THE TABLE (the guild's ad,
+# `job apply`). The members' quiet room stays a door (MEMBERS, keyed by
+# membership — alpha-places D12). No NPC.
+#
+# The guild's title: a city grant at no rent (§ 8f item 1), written as
+# title because shell leasing is not a mechanic. The guild row moves to
+# `/world/saxonberg/idea/the-moderators-guild` in W7.
+extends: /stuff/place/brick-and-slate
+class: /platform/place/Hall
+data:
+  coords: { x: 1, y: 3, z: 0 }
+  shortDescription: Moderators' Guild
+  keywords: [guild, "moderators' guild", hall, "guild hall", moderators]
+  register: definite
+  longDescription: |
+    A long plain room of pale oak, like a meeting house waiting for its congregation. Oak tables run down the middle with benches drawn up to them, and the light falls evenly on all of it. One whole wall is a board, ruled into tall columns; beside it a smaller board is lettered THE ROLL. On a shelf at the end a single book stands bound in green cloth, and a card is propped against the nearest table. A door at the back is plated in brass.
+
+    The roll is the guild's — `house roster at the-moderators-guild`. This hall is the guild's, granted by the city at no rent.
+  details:
+    board:
+      keywords: [board, columns, constabulary, show, wall]
+      description: |
+        A board the length of the wall, ruled in white into tall columns, each headed in green capitals with a body the guild staffs: THE CONSTABULARY · THE POST · THE SHOW. The columns after them are headed with nothing yet and wait for whoever comes next. Under each heading there is room to chalk who is on shift and how much waits.
+    roll:
+      keywords: [roll, "the roll", members, count]
+      description: |
+        A small board lettered THE ROLL, with a single brass frame beneath the heading made to hold one number: how many members the guild has. It shows no names. The charter keeps the names for the members, and for those who hire from them; the count is anyone's. Both are read with `house roster at the-moderators-guild`.
+    charter:
+      keywords: [charter, book, "green cloth", shelf]
+      description: |
+        The Charter of the Moderators' Guild, bound in green cloth with its title stamped in gold on the spine. It opens easily at its first article: THE GUILD IS A WAY INTO MODERATING, NEVER THE ONLY ONE.
+    card:
+      keywords: [card, join, "to join"]
+      description: |
+        A neatly lettered card propped against a table: TO JOIN — READ THE CHARTER — ASK AT THE TABLE. The asking is `job apply` on the guild's notice, and the guild's caretaker answers.
+    tables:
+      keywords: [tables, table, benches, bench, oak]
+      description: |
+        Pale oak tables and benches, scrubbed and unmarked, set out for more people than have yet come.
+  exits:
+    south:
+      destination: /world/saxonberg/place/b-street
+    north:
+      destination: /world/saxonberg/place/members-room
+      door: /world/saxonberg/thing/door/members-door
+      kind: /world/saxonberg/idea/way-back
+  props:
+    - { template: /world/saxonberg/thing/electric-light/lantern, count: 3 }

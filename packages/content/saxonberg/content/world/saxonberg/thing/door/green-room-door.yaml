@@ -1,0 +1,17 @@
+# The door between Pantera's Box Studios' set and the green room — it opens
+# for the studio crew's seats (alpha-places D12). The guests' one-show pass
+# is the show night's, not this build's. The studio row is at its B Street
+# path from W7 on.
+extends: /world/saxonberg/thing/door/keyed-door
+data:
+  shortDescription: padded door
+  keywords: [door, "padded door"]
+  longDescription: >-
+    A door padded in black leather and studded with brass, heavy enough to
+    keep the set's silence in, with a plate at eye height — CREW ONLY — and
+    a black glass reader set into the frame beside the handle.
+  freeFrom: /world/saxonberg/place/green-room
+  accessRecord:
+    notice: CREW ONLY
+    admits:
+      - { organization: /world/saxonberg/idea/panteras-box-studios }

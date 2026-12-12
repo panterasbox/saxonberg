@@ -1,0 +1,11 @@
+# The green room's jar FOR THE CREW (alpha-places D16; saxonberg-city-slate
+# § 8l item 16) — pooled tips; `tip` drops coin into it and names it. Its
+# house is Pantera's Box Studios (the Business operating the green room).
+class: /platform/thing/TipJar
+data:
+  shortDescription: jar FOR THE CREW
+  keywords: [jar, "tip jar", crew, tips]
+  register: definite
+  longDescription: >-
+    A wide-mouthed glass jar on the console, its label lettered by hand in
+    red marker: FOR THE CREW.

@@ -1,0 +1,35 @@
+# The members' room (saxonberg-city-slate § 8f item 2: "a quiet room away
+# from the lounge; the privilege itself") — behind the MEMBERS door, keyed
+# by membership in the Moderators' Guild (alpha-places D12). The guild's
+# title, as the hall's.
+extends: /stuff/place/brick-and-slate
+class: /platform/place/Hall
+data:
+  coords: { x: 1, y: 4, z: 0 }
+  shortDescription: members' room
+  keywords: [members, "members' room", room, back, quiet]
+  register: definite
+  longDescription: |
+    A small quiet room at the back of the hall, with a deep window onto a yard of gray brick and a fern in a stone pot. Two worn leather armchairs face each other across a low table, a reading lamp stands between them, and a shelf holds a few books somebody brought from home. The street does not reach in here at all. It is the guild's privilege, and it is mostly silence.
+
+    The door back to the hall is plated in brass. The room is the guild's.
+  details:
+    armchairs:
+      keywords: [armchairs, armchair, chairs, chair, leather]
+      description: |
+        Two armchairs in leather the color of tobacco, cracked at the arms and sunk at the seats, angled toward each other as if in the middle of a conversation nobody is having.
+    books:
+      keywords: [books, book, shelf]
+      description: |
+        A short shelf of books that belong to nobody in particular — a field guide to ferns, a fat novel with its spine broken in three places, a book of crosswords with every one finished in pencil.
+    fern:
+      keywords: [fern, pot, window, yard]
+      description: |
+        A fern in a stone pot on the deep sill, green and unbothered, with a yard of gray brick and a strip of sky behind it.
+  exits:
+    south:
+      destination: /world/saxonberg/place/guild-hall
+      door: /world/saxonberg/thing/door/members-door
+      kind: /world/saxonberg/idea/way-front
+  props:
+    - /world/saxonberg/thing/electric-light/reading-lamp

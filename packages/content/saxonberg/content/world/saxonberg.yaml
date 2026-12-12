@@ -1,0 +1,21 @@
+# /world/saxonberg — Saxonberg, the seat of government (alpha-places W6;
+# saxonberg-city-slate § 8k–8l). ONE grid for the whole city: the Square
+# at the origin, the Mall running north to the Residence, Court Street and
+# the Central Bank east, Chamber Row south, Embassy Row west, B Street off
+# the Mall's north half. Premises sit in the cells beside the street they
+# open onto; a back room sits one cell further in.
+#
+# ⭐ The extent itself is the platform's (`/world/saxonberg`, the Office of
+# the Prime Minister): nobody re-declares it here. Each premises is a title
+# extent of its own in this pack's manifest, held by the office whose pen it
+# is (D24).
+class: /platform/idea/zone/CartesianZone
+data:
+  name: Saxonberg
+  # ⭐ Where the city sits in the address namespace — the Locality
+  # `/stuff/idea/Locality/saxonberg` claims `saxonberg`, so every room here
+  # resolves to it (and its streets light by its supply).
+  _address: saxonberg
+  # 4 m cells — the lounge's span. A street is several cells long in the
+  # prose; a cell is where the room is, not how big the city is.
+  cellSize: 4.0

@@ -1,0 +1,13 @@
+# Tea — a quarter litre from the urn into a mug, as coffee is. Bartending,
+# so whoever holds a seat that fulfils it (the Buttonwood's barista, any
+# barkeep) makes it. In `hot/` because the recipes folder holds its 25.
+name: Tea
+keywords: [tea, cup-of-tea]
+discipline: bartending
+difficulty: easy
+inputSlots:
+- { slot: tea, category: tea, minGrade: fair, measureL: 0.25 }
+toolCapabilities: []
+outputApplication: bulk
+outputTemplate: /trade/hospitality/thing/serving-vessel/mug
+outputAppearance: a mug of tea, amber and steaming

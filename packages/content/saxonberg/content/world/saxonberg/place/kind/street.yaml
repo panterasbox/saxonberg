@@ -1,0 +1,28 @@
+# A Saxonberg street — the kind every open place in the city extends: the
+# Square, Court Street, B Street, the two halves of the Mall, the Residence
+# Gate, Chamber Row, Embassy Row and the fenced lot.
+#
+# Open ground under the outdoor sky, lit by the street's own lighting
+# service — a property of the street, never a lamp object (energy.md
+# § Street lighting). The lamps are a load on the Saxonberg grid
+# (alpha-places D25, G1): each street is a node of a Saxonberg feeder, so
+# whether they burn is derived from the hour and the line, never stated in
+# prose. The capital's lamps run whiter and brighter than a market
+# street's: tall bronze standards with opal globes.
+#
+# ABSTRACT: a kind, never a place.
+abstract: true
+extends: /stuff/place/open-ground
+class: /platform/place/Street
+data:
+  _biomePath: /stuff/idea/biome/outdoor/baseline
+  # Paved in dressed granite unless a street says otherwise (Court Street
+  # and B Street are brick, the Mall is lawn).
+  floor: { material: /stuff/idea/material/rock/granite, worked: true }
+  publicLighting:
+    flux: 500
+    colorTemperature: 3000
+    # Each street's own `lamps` detail is the standards it describes.
+    detail: lamps
+    seniority: 1
+    drawW: 100

@@ -1,0 +1,16 @@
+# The Saxonberg console — the TPA node inside the Square's booth
+# (alpha-places D1). Its arrival room is the booth it seats in, so a
+# traveler arrives inside the booth and steps out onto the Square. A booth
+# has no address, so the board label is authored: Saxonberg.
+#
+# The stop's typed word is `saxonberg` (`teleport saxonberg`). It routes
+# to the lounge and to Market Street's console, and each routes back.
+extends: /system/tpa/thing/console
+data:
+  seatIn: /world/saxonberg/thing/booth
+  keywords: [console, terminal, saxonberg]
+  boardLabel: Saxonberg
+  mainsRef: /world/saxonberg/thing/mana-main
+  routes:
+    - to: /world/lounge/thing/terminal
+    - to: /world/eternal-city/market-street/thing/console

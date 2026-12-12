@@ -1,0 +1,52 @@
+# The constables' room (saxonberg-city-slate § 8l item 9, § 8e) — keyed:
+# it opens for the Constabulary's seats (alpha-places D12). THE QUEUE · THE
+# WATCH board (the queue is read with `mod queue`), the charter's first
+# article (the slate's "oath" — the charter has no oath; its own first
+# words stand in, verbatim), the card THE HOLD ENDS ITSELF. WRITE YOUR
+# REASON., lockers mostly empty, a tea urn, a forgotten umbrella.
+#
+# ⚠ The High Constable's chair is ex officio — no Employment — so the
+# record does not name it (plan D12, C6); the locks build's offices rung.
+extends: /stuff/place/brick-and-slate
+class: /platform/place/Hall
+data:
+  coords: { x: 1, y: -3, z: 0 }
+  shortDescription: constables' room
+  keywords: [constables, "constables' room", room, back]
+  register: definite
+  longDescription: |
+    A narrow back room in the same red brick, warmer than the front and a good deal untidier. A row of tall green lockers runs down one wall, most of them standing open on nothing. A board lettered THE QUEUE · THE WATCH hangs over a deal table, a dented tea urn sits on a shelf by the window, and a black umbrella that nobody has claimed in a long time leans in the corner. On the wall by the door the charter's first article is framed, and under it a card in big printed capitals.
+
+    The queue is read with `mod queue`. This room is the Constabulary's.
+  details:
+    board:
+      keywords: [board, queue, watch, "the queue", "the watch"]
+      description: |
+        A green board in two columns, THE QUEUE and THE WATCH, ruled in white with a ledge for chalk. The queue it was hung for is read with `mod queue`.
+    charter:
+      keywords: [charter, article, frame, oath]
+      description: |
+        The Charter of the Constabulary, its first article framed on its own where a constable reads it going out: THE CONSTABULARY IS THE COMPACT'S INSTITUTION FOR KEEPING THE PEACE BETWEEN MEMBERS. IT CONCERNS HOW PEOPLE TREAT EACH OTHER, NEVER WHAT ANYONE SAYS OR MAKES.
+    card:
+      keywords: [card, "printed card", hold, reason]
+      description: |
+        A stiff card in thick black capitals, tacked up square: THE HOLD ENDS ITSELF. WRITE YOUR REASON.
+    lockers:
+      keywords: [lockers, locker, green]
+      description: |
+        Tall steel lockers painted bottle green, a dozen of them, most standing open and empty. Two are shut. Nobody has written a name on any of them.
+    umbrella:
+      keywords: [umbrella, corner]
+      description: |
+        A black umbrella with a bamboo handle, furled and dusty, leaning in the corner where somebody left it in the rain and never came back for it.
+    urn:
+      keywords: [urn, "tea urn", tea, shelf]
+      description: |
+        A dented tea urn on the shelf under the window, its tap wrapped in a rag. A tin of tea and a tin of sugar stand beside it.
+  exits:
+    north:
+      destination: /world/saxonberg/place/watch-house
+      door: /world/saxonberg/thing/door/constables-door
+      kind: /world/saxonberg/idea/way-front
+  props:
+    - /world/saxonberg/thing/electric-light/work-lamp

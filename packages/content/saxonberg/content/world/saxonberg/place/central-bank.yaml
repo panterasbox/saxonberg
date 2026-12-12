@@ -1,0 +1,41 @@
+# The Central Bank (saxonberg-city-slate § 8l item 11) — severe white
+# marble: the rules of issuance in bronze letters (the Money Act, quoted),
+# THE MONEY OF THE COMPACT (money in circulation and the Governor's rate —
+# the public read the bank still owes; `reserve supply` reads it, for the
+# Governor alone, as the Money Act says), BY HAND (every override and
+# retirement with its reason), the Governor's door. No counter, no NPC:
+# *"This bank does not serve people, it serves the money."*
+#
+# ⚠ Title: held by the Prime Minister's office. The Central Bank is not an
+# organization that can hold title (`/platform/idea/CentralBank` is the
+# monetary anchor), so the building is the city's — reported as a gap.
+extends: /world/saxonberg/place/kind/limestone-hall
+data:
+  coords: { x: 1, y: 0, z: 0 }
+  shortDescription: Central Bank
+  keywords: [bank, "central bank", reserve]
+  register: definite
+  longDescription: |
+    A severe white hall with nothing in it to sit on. The walls are polished stone without a single picture, and across the whole of the long wall facing the door the rules of issuance run in bronze letters a hand high. Two boards hang below them in black glass and nickel, lettered THE MONEY OF THE COMPACT and BY HAND. There is no counter, no grille and no teller's window. At the far end stands a single tall door of dark bronze with a small plate: THE GOVERNOR.
+
+    This bank does not serve people. It serves the money.
+
+    The building is held by the Prime Minister's office; the money it guards is the Governor's, read with `reserve supply`.
+  details:
+    letters:
+      keywords: [letters, rules, issuance, wall, bronze, "money act"]
+      description: |
+        The Money Act's first rules, in bronze capitals pinned to the stone: THE POLITY'S MONEY IS THE ZORKMID. IT IS BACKED BY NOTHING; NO GOOD, MINED OR MADE, BECOMES MONEY. THE CENTRAL BANK, HEADED BY ITS GOVERNOR, ALONE CREATES MONEY, AND ALONE ISSUES COIN.
+    boards:
+      keywords: [boards, board, "money of the compact", "by hand"]
+      description: |
+        Two boards of black glass in nickel frames. THE MONEY OF THE COMPACT is ruled for money in circulation and the Governor's rate; BY HAND for every override and every retirement, each with its reason. The Money Act gives the totals to the Governor alone, and the Governor reads them with `reserve supply`.
+    door:
+      keywords: [door, "governor's door", governor, plate]
+      description: |
+        A tall single door of dark bronze, its face worked in a fan of fine ribs like the edge of a coin, and a small plate at eye height: THE GOVERNOR. It has no handle on this side.
+  exits:
+    west:
+      destination: /world/saxonberg/place/square
+  props:
+    - { template: /world/saxonberg/thing/electric-light/torchiere, count: 2 }

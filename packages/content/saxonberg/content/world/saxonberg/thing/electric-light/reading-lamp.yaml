@@ -1,0 +1,9 @@
+# The reading lamp in the guild's members' room — an electric light on the
+# Saxonberg grid.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: reading lamp
+  keywords: [lamp, light, "reading lamp", shade]
+  longDescription: >-
+    A brass standard lamp between the armchairs, with a pleated silk shade
+    the color of weak tea and a pull chain ending in a little brass acorn.

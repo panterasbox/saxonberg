@@ -1,0 +1,51 @@
+# Pantera's Box Studios — the set (saxonberg-city-slate § 8l item 15, § 8k
+# item 6): a private premises producing the PM's broadcast. A black room lit
+# only where it matters; a broadcast desk (a `BroadcastDesk` row — at it
+# you have `program` and `rodney` with no app, stream arrival D18); the
+# studio's mark in brass (the hex, a box seen from its corner); a wide
+# screen for the program; the ON AIR sign over the door (an `OnAirSign`,
+# lit exactly while somebody here is on the air — derived, never a flag);
+# soundproofing. No NPC.
+#
+# The studios' own title (the studio row moves to
+# `/world/saxonberg/idea/panteras-box-studios` in W7). The green room is
+# behind a keyed door that opens for the crew's seats (alpha-places D12).
+extends: /stuff/place/brick-and-slate
+class: /platform/place/Hall
+data:
+  coords: { x: 2, y: 2, z: 0 }
+  shortDescription: set
+  keywords: [set, studio, studios, "pantera's box studios", stage]
+  register: definite
+  longDescription: |
+    A black room built to be lit only where it matters. The walls are quilted in black baffles from floor to ceiling, and the floor is black rubber that gives a little underfoot; so little sound comes back from any of it that you can hear your own pulse. Under a grid of studio lamps stands a pale desk with two chairs behind it and one beside, and on the wall behind them the studio's mark is set in brass — a hexagon, a box seen from its corner. A wide screen hangs to one side, wired for the program. Over the door a red glass sign is lettered ON AIR. A second door at the back is plated in brass.
+
+    The studios are Pantera's Box Studios' own.
+  details:
+    mark:
+      keywords: [mark, hexagon, hex, brass, box, logo]
+      description: |
+        A hexagon of brushed brass the width of a man's arms, its three visible faces picked out in three different finishes, so that it reads at once as a flat sign and as a box seen from its corner. PANTERA'S BOX is engraved small along the lower edge.
+    screen:
+      keywords: [screen, "wide screen", monitor]
+      description: |
+        A wide flat screen hung on black arms, wired for the program — what goes out is shown here, and `program` reads it.
+    baffles:
+      keywords: [baffles, walls, soundproofing, quilting, black]
+      description: |
+        Black cloth quilted over thick felt, stitched in diamonds from floor to ceiling. Your own voice sounds small in here, and close.
+    lights:
+      keywords: [lights, rig, grid]
+      description: |
+        A grid of black pipe hangs under the ceiling, studio lamps clamped along it and aimed at the desk and nowhere else.
+  exits:
+    west:
+      destination: /world/saxonberg/place/b-street
+    east:
+      destination: /world/saxonberg/place/green-room
+      door: /world/saxonberg/thing/door/green-room-door
+      kind: /world/saxonberg/idea/way-back
+  props:
+    - /world/saxonberg/thing/broadcast-desk
+    - /world/saxonberg/thing/on-air-sign
+    - { template: /world/saxonberg/thing/electric-light/studio-lamp, count: 3 }

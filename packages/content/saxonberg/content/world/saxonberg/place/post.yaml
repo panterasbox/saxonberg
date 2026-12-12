@@ -1,0 +1,49 @@
+# The Saxonberg Post — the front room (saxonberg-city-slate § 8l item 3,
+# § 8g): the fourth estate made legible on the Square where every visitor
+# arrives. The front page under glass (the press room's releases — read
+# with `press`), the masthead's brass name-slots, the charter framed, and
+# the tips box (money only — alpha-places D16, D28). No story desk and no
+# NPC (the owner: *"drop it"*).
+#
+# ⭐ The Post's own title (D24): it holds these two rooms, so a new Editor
+# in Chief's first act can be redecorating. The back room is behind a
+# keyed door that opens for the Post's moderators' seat (D12).
+extends: /world/saxonberg/place/kind/limestone-hall
+data:
+  coords: { x: 1, y: 1, z: 0 }
+  shortDescription: Saxonberg Post
+  keywords: [post, "saxonberg post", newspaper, paper, "front room"]
+  register: definite
+  longDescription: |
+    A high front room of cream plaster and black terrazzo, with the Square framed in its tall windows and THE SAXONBERG POST cast backwards in bronze across the glass. A broad case of glass and nickel stands in the middle of the floor, built to hold the front page flat beneath it. On the wall above hangs the masthead — a long walnut board set with brass name-slots, EDITOR IN CHIEF at its head and the moderators' slots beneath — and beside it, framed in black lacquer, the Post's charter, its first article lettered larger than the rest. By the door stands a squat iron box with a brass mouth.
+
+    The front page is the press room's, read with `press`. A door at the back, plated in brass, leads to the Post's back room.
+
+    These rooms are the Post's own, by its title.
+  details:
+    case:
+      keywords: [case, glass, "front page", page, front-page]
+      description: |
+        A long display case of plate glass on nickel legs, the kind a museum keeps a map in, built to lay the day's front page flat for anyone to read. The page itself is the press room's — `press` reads what has been published.
+    masthead:
+      keywords: [masthead, slots, name-slots, nameplates, plates]
+      description: |
+        A walnut board the width of the wall, inlaid with a line of brass name-slots. EDITOR IN CHIEF heads the column in capitals cut deep enough to hold shadow; beneath it, two smaller slots are lettered MODERATOR. Each slot takes a little brass card, and each card is the Post's to engrave.
+    charter:
+      keywords: [charter, frame, article, independence]
+      description: |
+        A tall frame of black lacquer and gold fillet holding a single sheet. Its first article is set larger than the rest, as though somebody wanted it read from the door: THE POST ANSWERS TO ITS READERS AND TO NO BRANCH OF GOVERNMENT.
+    windows:
+      keywords: [windows, window, lettering, bronze]
+      description: |
+        Tall windows on the Square, each with a bronze transom worked into a fan. Across them THE SAXONBERG POST reads backwards from in here, so that every visitor arriving on the Square reads it the right way round.
+  exits:
+    southwest:
+      destination: /world/saxonberg/place/square
+    east:
+      destination: /world/saxonberg/place/post-back-room
+      door: /world/saxonberg/thing/door/post-back-door
+      kind: /world/saxonberg/idea/way-back
+  props:
+    - /world/saxonberg/thing/tips-box
+    - { template: /world/saxonberg/thing/electric-light/pendant, count: 2 }

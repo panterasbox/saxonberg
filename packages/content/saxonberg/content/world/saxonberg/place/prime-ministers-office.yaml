@@ -1,0 +1,52 @@
+# The Prime Minister's Office (saxonberg-city-slate § 8l item 19, § 8k item
+# 3) — ⭐ a half-circle, not an oval (the owner): the curve all windows down
+# the lawn and the Mall; the straight wall a screen made for the board of
+# offices (`office list`); the desk with its back to the screen — the
+# city's offices look over the shoulder of whoever sits there; a bench
+# under the curve; THE BELL — RING, AND A PERSON WILL ANSWER (an
+# `OfficeBell` answering to the Prime Minister's office, alpha-places D20b:
+# `ring bell` reaches the holder wherever they are, and waits for their
+# next sign-in when they are away); across the hall the staircase to the
+# private rooms, roped off, NOT OCCUPIED. No emblem anywhere — the seal is
+# the Compact's to choose.
+#
+# The office of the Prime Minister, ex officio (D24).
+extends: /world/saxonberg/place/kind/limestone-hall
+data:
+  coords: { x: 0, y: 4, z: 0 }
+  shortDescription: Prime Minister's Office
+  keywords: [office, "prime minister's office", "pm's office", study]
+  register: definite
+  longDescription: |
+    A half circle, not an oval: one flat wall, and then a long curve that is windows from end to end, looking down the lawn and the whole length of the Mall to the Square. The flat wall is given over entirely to a screen, built to carry the board of offices. A broad desk of pale ash stands with its back to the screen and its face to the windows, so that the city's offices look over the shoulder of whoever sits there. Under the curve a long bench is set for visitors, and on a bracket by the door hangs a small bronze bell with a plate beneath it. Across the hall, through the open doorway, a staircase climbs to the private rooms with a velvet rope across its foot.
+
+    There is no emblem anywhere. The seal is the Compact's to choose.
+
+    The board of offices is read with `office list`. This is the office of the Prime Minister, ex officio.
+  details:
+    screen:
+      keywords: [screen, wall, "flat wall", board, offices]
+      description: |
+        The whole flat wall is one screen, framed in a thin line of bronze, built to carry every office of the Compact and who holds it. The board is read with `office list`.
+    desk:
+      keywords: [desk, ash, chair]
+      description: |
+        A broad desk of pale ash on a plinth of black stone, its top bare but for a blotter and a pen tray. The chair behind it faces the windows. Whoever sits here has the city's offices at their back and the city in front of them.
+    windows:
+      keywords: [windows, window, curve, glass, view, lawn]
+      description: |
+        Tall panes in slender bronze frames run all the way round the curve, and through them the lawn falls away to the Pool, the Mall and, far off, the pale stone of the Square.
+    bench:
+      keywords: [bench, seat, visitors]
+      description: |
+        A long cushioned bench in green leather, set into the curve beneath the windows for whoever has come to be heard.
+    staircase:
+      keywords: [staircase, stairs, stair, rope, "private rooms", quarters]
+      description: |
+        Across the hall a staircase of white marble curves up to the private rooms. A red velvet rope hangs across its foot between two brass posts, and a small card is clipped to it: NOT OCCUPIED.
+  exits:
+    south:
+      destination: /world/saxonberg/place/residence-gate
+  props:
+    - /world/saxonberg/thing/office-bell
+    - { template: /world/saxonberg/thing/electric-light/torchiere, count: 2 }

@@ -1,0 +1,8 @@
+# The guild hall's lanterns — electric lights on the Saxonberg grid.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: hanging lantern
+  keywords: [lantern, lanterns, lamp, lamps, light, lights]
+  longDescription: >-
+    A plain square lantern of oak and frosted glass hung on a chain over
+    the tables — a meeting house's light, without a scrap of gilt on it.

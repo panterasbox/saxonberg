@@ -11,6 +11,7 @@
     "@saxonberg/content-energy": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/content-residence": "workspace:*",
     "@saxonberg/content-tpa": "workspace:*",
     "@saxonberg/content-trade-cooking": "workspace:*",
     "@saxonberg/content-trade-hospitality": "workspace:*",

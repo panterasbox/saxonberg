@@ -1,0 +1,15 @@
+# The door between the Saxonberg Post's front room and its back room — it
+# opens for a holder of the Post's moderator seat (alpha-places D12, D28).
+extends: /world/saxonberg/thing/door/keyed-door
+data:
+  shortDescription: brass-plated door
+  keywords: [door, "brass-plated door", "brass door"]
+  longDescription: >-
+    A narrow door of dark walnut, its push-plate and kickplate of polished
+    brass, with a small brass plate at eye height engraved MODERATORS ONLY
+    and a black glass reader set into the frame beside the handle.
+  freeFrom: /world/saxonberg/place/post-back-room
+  accessRecord:
+    notice: MODERATORS ONLY
+    admits:
+      - { organization: /world/saxonberg/idea/saxonberg-post, position: moderator }

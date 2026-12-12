@@ -1,0 +1,15 @@
+# The green room's small ON AIR lamp (alpha-places D19) — it WATCHES THE
+# SET: lit while somebody on the set is on the air, though nobody in the
+# green room is (`OnAirSign.watches`; unset, a sign reads its own room).
+class: /platform/thing/OnAirSign
+data:
+  shortDescription: small on-air lamp
+  keywords: [lamp, "on-air lamp", "on air", sign]
+  register: definite
+  longDescription: >-
+    A small round lamp of red glass in a brass bezel over the door to the
+    set, ON AIR etched across it.
+  watches: /world/saxonberg/place/set
+  emittedIntensity: 120
+  emittedColorTemperature: 1800
+  mass: 1

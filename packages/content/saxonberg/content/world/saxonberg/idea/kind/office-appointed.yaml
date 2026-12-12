@@ -1,0 +1,16 @@
+# An office-appointed Saxonberg house — one the Prime Minister's OFFICE
+# appoints for. The kind the city's own houses extend: the Buttonwood (a
+# concession, until somebody takes it), the Saxonberg Post (until its Editor
+# in Chief appoints) and the Compact Utility as it serves Saxonberg. The
+# authority is the office, never a person, so a handover moves who appoints
+# with no row touched (the `executive` shape). They bank at Goodkin, the
+# realm's one branch.
+#
+# ABSTRACT: a kind, never a house.
+abstract: true
+class: /platform/idea/Business
+data:
+  appointingAuthority:
+    kind: office
+    office: prime-minister
+  banksAt: goodkin

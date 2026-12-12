@@ -1,0 +1,8 @@
+# The Embassy Row spur — off the main at the Square, past the booth.
+class: /system/energy/idea/Feeder
+data:
+  key: saxonberg-embassy-row
+  name: the Embassy Row spur
+  branchesFrom: saxonberg-main:square
+  nodes:
+    - { name: embassy-row, at: /world/saxonberg/place/embassy-row }

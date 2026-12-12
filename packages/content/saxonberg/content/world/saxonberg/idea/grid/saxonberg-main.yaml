@@ -1,0 +1,17 @@
+# The Saxonberg main — the capital's trunk feeder (alpha-places D25, G1).
+# Source-first: the intertie at the fenced lot's edge of Court Street,
+# then the Square, the Mall, the Pool and the Residence Gate. A cut at a
+# node darkens it and everything below. Each consecutive pair stands on
+# streets a direct exit joins (the compile verifies it).
+class: /system/energy/idea/Feeder
+data:
+  key: saxonberg-main
+  name: the Saxonberg main
+  sources:
+    - /world/saxonberg/thing/intertie
+  nodes:
+    - { name: court, at: /world/saxonberg/place/court-street }
+    - { name: square, at: /world/saxonberg/place/square }
+    - { name: mall, at: /world/saxonberg/place/mall-south }
+    - { name: pool, at: /world/saxonberg/place/mall-pool }
+    - { name: gate, at: /world/saxonberg/place/residence-gate }

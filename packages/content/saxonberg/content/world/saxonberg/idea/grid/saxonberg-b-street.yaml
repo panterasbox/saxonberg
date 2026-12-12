@@ -1,0 +1,9 @@
+# The B Street spur — off the main at the Pool. The guild hall and the
+# studios draw on it.
+class: /system/energy/idea/Feeder
+data:
+  key: saxonberg-b-street
+  name: the B Street spur
+  branchesFrom: saxonberg-main:pool
+  nodes:
+    - { name: b-street, at: /world/saxonberg/place/b-street }

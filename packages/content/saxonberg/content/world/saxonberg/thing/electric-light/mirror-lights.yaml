@@ -1,0 +1,9 @@
+# The bulbs around the green room's mirror — electric lights on the
+# Saxonberg grid.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: mirror lights
+  keywords: [bulbs, bulb, "mirror lights", lights, light]
+  longDescription: >-
+    A ring of round white bulbs set into the mirror's frame, close enough
+    together that a face in front of them has nowhere left to hide.

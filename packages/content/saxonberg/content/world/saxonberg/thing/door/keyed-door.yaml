@@ -1,0 +1,19 @@
+# A Saxonberg keyed door — the kind the city's four keyed rooms share
+# (alpha-places D12): the Post's back room, the constables' room, the
+# guild's members' room and the studios' green room.
+#
+# ⭐ A RECORD lock (D11; locks-requirements' record rung): no key is cut or
+# carried. Each door's own `accessRecord` names the seat or the body it
+# admits, and the lock reads the mover's own employment live — take the
+# seat and it opens for you, leave it and it does not. `keycard` is the
+# technology the record is the rung of; there is no keyway, so no key
+# fits. It extends the commons' keyed door (bolted, on a latch that shuts
+# behind whoever passes); each door states its own words, the room it is
+# free from (`freeFrom` — no lock refuses leaving) and its record, whose
+# `notice` is the plate's words the refusal adds.
+#
+# ABSTRACT: a kind, never a door.
+abstract: true
+extends: /system/residence/thing/boundaries/keyed-door
+data:
+  lockTechnology: keycard

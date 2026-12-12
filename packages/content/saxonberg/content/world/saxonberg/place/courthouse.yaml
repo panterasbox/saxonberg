@@ -1,0 +1,50 @@
+# The Courthouse (saxonberg-city-slate § 8l item 7) — one great room: the
+# bench with more chairs than anyone now sits in, the clerk's desk, a
+# twelve-seat jury box (the jury votes from anywhere — the box is a
+# window), and two boards: THE DOCKET and THE DECISIONS. The shipped court
+# is read with `court` (bare `court` is the docket; `court case <#>` one
+# case and its verdict). No NPC.
+#
+# ⚠ Title: held by the Prime Minister's office FOR the courts. The slate
+# names the courts (by their clerk) as the pen, and no organization exists
+# through which the Clerk of the Courts' seat could hold title (the
+# Archive's `/compact/archive` is that shape for the Archivist) — a product
+# gap, reported, not invented here.
+extends: /world/saxonberg/place/kind/limestone-hall
+data:
+  coords: { x: 0, y: -2, z: 0 }
+  shortDescription: Courthouse
+  keywords: [courthouse, court, courtroom, bench]
+  register: definite
+  longDescription: |
+    One great room, cold and very quiet. Columns of white marble veined in gray rise to a coffered ceiling where every coffer holds a gilded sunburst, and tall curtains the color of dried blood fall from the windows to the floor. At the far end a long raised bench of black walnut runs nearly wall to wall, with a row of high-backed chairs behind it — more chairs than anyone now sits in. Below the bench stands the clerk's desk with a brass nameplate, and to one side a jury box of twelve seats behind a low walnut rail. Two boards hang either side of the bench, lettered THE DOCKET and THE DECISIONS.
+
+    The docket and the decisions are the court's, read with `court`.
+
+    The room is held for the courts by the Prime Minister's office.
+  details:
+    bench:
+      keywords: [bench, chairs, walnut]
+      description: |
+        A raised bench of black walnut, its front carved in a long frieze of scales and stepped towers. Behind it stand nine high-backed chairs of oxblood leather. The law decides who judges here; the bench was simply built big enough for whatever it decides.
+    desk:
+      keywords: [desk, "clerk's desk", nameplate, clerk]
+      description: |
+        A plain desk set low before the bench, with an inkstand, a ledger rack and a brass nameplate that reads CLERK OF THE COURTS. The Clerk keeps the courts' record and attests its acts, and decides nothing.
+    jury:
+      keywords: [jury, "jury box", box, seats, rail]
+      description: |
+        Twelve seats in two tiers behind a walnut rail. A jury votes from wherever it is; the box is here so the room remembers that it does.
+    boards:
+      keywords: [boards, board, docket, decisions]
+      description: |
+        Two tall boards of black lacquer either side of the bench, THE DOCKET on the left and THE DECISIONS on the right, each lettered in gold and ruled for a clerk's hand. The court's docket is read with `court`, and a case and its verdict with `court case` and its number.
+    curtains:
+      keywords: [curtains, curtain, windows, velvet]
+      description: |
+        Heavy velvet the color of dried blood, falling in straight folds from brass rods. They have never been drawn against anyone.
+  exits:
+    northeast:
+      destination: /world/saxonberg/place/court-street
+  props:
+    - { template: /world/saxonberg/thing/electric-light/chandelier, count: 2 }

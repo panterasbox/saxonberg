@@ -1,0 +1,7 @@
+# The way back — the exit kind into a back room, under each of Saxonberg's four
+# keyed doors on the front-room side (alpha-places D12). The way stays a
+# compass direction (a named way inside one zone has no known inverse), and
+# this kind adds the word a person actually types: `go back`.
+class: /platform/idea/Exit
+data:
+  keywords: [back]

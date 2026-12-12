@@ -1,0 +1,18 @@
+# The flagstaff over the Residence (alpha-places D20; saxonberg-city-slate
+# § 8l item 18) — an office's flagstaff: the flag flies exactly while the
+# holder of the Prime Minister's office is in the office, and the staff is
+# bare otherwise — the old custom of the flag that says the sovereign is at
+# home, made a window readable from the Mall. One row, placed twice: by the
+# Pool and at the Residence Gate; `look flagstaff` reads it.
+extends: /platform/thing/office-flagstaff
+data:
+  shortDescription: flagstaff over the Residence
+  keywords: [flagstaff, flag, staff, pole, "flagstaff over the residence"]
+  register: definite
+  longDescription: >-
+    A tall white flagstaff rising above the Residence roof, a gilded
+    spearhead at its top and a halyard running down its length.
+  reports:
+    office: prime-minister
+    place: /world/saxonberg/place/prime-ministers-office
+  mass: 60

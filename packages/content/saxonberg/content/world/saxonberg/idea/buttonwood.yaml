@@ -1,0 +1,39 @@
+# The Buttonwood — the Business (alpha-places D17; saxonberg-city-slate
+# § 8l item 2, § 8j). A private concession on city ground: until somebody
+# takes it, its appointing authority is the Prime Minister's OFFICE, so the
+# seat follows whoever holds that office (the `executive` shape).
+#
+# ONE seat, `barista`, that fulfils `bartending` — every drinkable recipe
+# authors that discipline, so coffee and tea are the barista's. The house
+# is always open in the alpha (G2): an unnamed role (`Extra`) is on the
+# roster at every hour of the week, in two shifts, so the counter changes
+# hands at six morning and evening like any real counter. No headcount: the
+# seat is appointed, never advertised (no help-wanted sign).
+#
+# The house account keys on THIS path: the ⊙2 of every coffee and tea
+# settles here (`Menu.orderPlanFor` → `settleSale`). No wage: the barista
+# is a role, not a person with a purse, and the house pays nobody it does
+# not have to.
+extends: /world/saxonberg/idea/kind/office-appointed
+data:
+  name: the Buttonwood
+  positions:
+    - key: barista
+      noun: barista
+      label: behind the counter
+      wageRate: 0
+      fulfills: [bartending]
+      hiring: reviewed
+      onShiftStatus: behind the counter
+  rosterSlots:
+    - positionKey: barista
+      assignee: /world/saxonberg/agent/barista
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 18] }
+    - positionKey: barista
+      assignee: /world/saxonberg/agent/barista
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [18, 24] }
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 6] }
+  operatingLocations:
+    - /world/saxonberg/place/buttonwood

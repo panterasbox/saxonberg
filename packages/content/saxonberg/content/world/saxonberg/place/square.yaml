@@ -1,0 +1,73 @@
+# The Square (saxonberg-city-slate § 8l item 1) — where every visitor to
+# the seat of government arrives: the TPA booth on the west side opens onto
+# it, and the first thing anyone reads is the empty plinth with the halls
+# behind it (§ 8). Washington, unnamed (§ 8k).
+#
+# The city's ground: no premises claim covers it, so it is held under the
+# platform's `/world/saxonberg` — the Office of the Prime Minister.
+extends: /world/saxonberg/place/kind/street
+data:
+  coords: { x: 0, y: 0, z: 0 }
+  shortDescription: Square
+  keywords: [square, plaza]
+  register: definite
+  longDescription: |
+    A great level field of pale granite, swept to the joints and laid in long fans that all draw the eye to the middle, where an empty plinth of polished black stone stands waiting for a statue no one has chosen. The buildings keep a respectful distance around it — limestone fronts stepped back in tiers like a wedding cake, fluted columns, bronze doors chased with sunbursts, cornices banded in gold leaf — and the whole place is a little too large for the number of people in it. Flagpoles ring the plinth, bare white shafts with gilded finials and nothing yet run up them.
+
+    North, between double rows of elms, the Mall runs away toward a white house behind a fence. South, Chamber Row stands under scaffolding hung with pale canvas. East, the Central Bank lifts its severe white face, and Court Street opens off the southeast corner. West, at the foot of a broad flight of steps, the TPA booth keeps its post, painted the city's dark bronze-green, and Embassy Row lies beyond it. Along the north edge, either side of the Mall's mouth, the Buttonwood's green-and-gold awning and the tall windows of the Saxonberg Post look out across the stone.
+
+    The Square is the city's ground, and the city's pen is the Prime Minister's office.
+  details:
+    plinth:
+      keywords: [plinth, pedestal, statue, base, black stone]
+      description: |
+        A plinth of polished black granite on three shallow steps, its corners cut in the stepped chevrons the whole city wears. The top is bare and dressed smooth, with four bronze sockets set into it for feet that have never been cast. There is no name cut into the front. The people will decide who stands here, or whether anyone does.
+    flagpoles:
+      keywords: [flagpoles, flagpole, poles, pole, finials, finial, flags]
+      description: |
+        A ring of tall white poles around the plinth, each capped with a gilded spearhead and fitted with a halyard that has never carried anything. Which flag flies over the Square is the Compact's to choose; so far the Compact has not chosen.
+    steps:
+      keywords: [steps, stair, stairs, platform, headquarters, lot]
+      description: |
+        A broad flight of pale steps climbs from the booth to a bare stone platform with nothing on it — a terrace laid for a building that has not been built. It is the TPA headquarters' ground, and for now the wind has it to itself.
+    buildings:
+      keywords: [buildings, fronts, facades, columns, cornices, limestone]
+      description: |
+        Limestone dressed to a soft shine, rising in setbacks like the tiers of a cake, fluted pilasters running up between tall windows, every cornice banded in a thin line of gold. The bronze doors are worked with sunbursts and zigzags, and there are more of them than anyone needs.
+    canvas:
+      keywords: [canvas, scaffolding, sheeting, "chamber row"]
+      description: |
+        To the south three great halls stand in scaffolding, wrapped in pale canvas laced tight to the poles. Where the sheeting parts, white stone shows to a man's height and stops.
+    elms:
+      keywords: [elms, elm, trees, avenue]
+      description: |
+        Two double rows of American elms march north from the Square's edge, their crowns meeting overhead to roof the Mall in green.
+    tree:
+      keywords: [tree, sycamore, bench, note, plaque]
+      description: |
+        At the corner by the coffee house stands a broad buttonwood tree, its bark peeling in patches of cream and olive, with a green iron bench beneath it. A small bronze note is set into the paving at its foot: UNDER A TREE LIKE THIS ONE, TWENTY-FOUR BROKERS SIGNED ONE PAGE AGREEING TO TRADE WITH EACH OTHER ON TERMS THEY SET THEMSELVES. THE AGREEMENT CAME FIRST. THE EXCHANGE CAME LATER.
+    awning:
+      keywords: [awning, windows, "post windows", "coffee house"]
+      description: |
+        On the north edge a green-and-gold striped awning runs over the Buttonwood's door, BUTTONWOOD lettered in gilt along its scalloped hem. Beside it the Saxonberg Post shows the Square a row of tall windows, its name in bronze capitals above them.
+    lamps:
+      keywords: [lamps, lamp, standards, standard, lampposts, globes]
+      description: |
+        Tall bronze standards stand at the corners of the Square, fluted like the columns and crowned with clusters of opal globes. A thin cable runs between them under the paving's edge, and each carries a small enamel plate: SAXONBERG · THE SQUARE.
+  exits:
+    north:
+      destination: /world/saxonberg/place/mall-south
+    northwest:
+      destination: /world/saxonberg/place/buttonwood
+    northeast:
+      destination: /world/saxonberg/place/post
+    east:
+      destination: /world/saxonberg/place/central-bank
+    southeast:
+      destination: /world/saxonberg/place/court-street
+    south:
+      destination: /world/saxonberg/place/chamber-row
+    west:
+      destination: /world/saxonberg/place/embassy-row
+  props:
+    - /world/saxonberg/thing/booth

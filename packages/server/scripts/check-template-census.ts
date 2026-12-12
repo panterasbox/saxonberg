@@ -150,6 +150,10 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // find. Read here rather than added to `UNREAD_PATH_FIELDS`,
     // because that list only ever shrinks.
     'mainsRef', 'bornWithCell',
+    // ⭐ `watches` (alpha-places D19) — the place an ON AIR sign reads,
+    // found live by `findByTemplatePath`. A rowless one is a lamp that is
+    // never lit and names no cause, so it is read here, not ignored.
+    'watches',
     // ⭐ `institution` (identity ledgers W3) — the standing party that
     // fields a character, and the ONLY attribution a role's harms carry.
     // A rowless one is a sentient Extra whose crimes name a body that

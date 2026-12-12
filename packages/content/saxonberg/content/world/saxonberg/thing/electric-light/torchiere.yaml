@@ -1,0 +1,12 @@
+# The torchières — tall standing lights thrown up at the ceiling: the
+# Archive's, the Central Bank's and the Prime Minister's office's.
+# Electric lights on the Saxonberg grid.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: torchiere
+  keywords: [torchiere, torchieres, lamp, lamps, light, lights, standard]
+  longDescription: >-
+    A tall bronze standard, fluted like a column, ending in a shallow bowl of
+    alabaster that throws its light up against the ceiling and lets none of
+    it fall in anybody's eyes.
+  emittedIntensity: 1200

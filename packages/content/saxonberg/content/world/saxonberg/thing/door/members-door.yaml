@@ -1,0 +1,16 @@
+# The door between the Moderators' Guild's hall and its members' room — it
+# opens for the guild's members (alpha-places D12; § 8f item 3). The guild
+# row is at its B Street path from W7 on.
+extends: /world/saxonberg/thing/door/keyed-door
+data:
+  shortDescription: oak door
+  keywords: [door, "oak door"]
+  longDescription: >-
+    A plain door of pale oak to match the tables, with a small brass plate
+    lettered MEMBERS and a black glass reader set into the frame beside
+    the handle.
+  freeFrom: /world/saxonberg/place/members-room
+  accessRecord:
+    notice: MEMBERS
+    admits:
+      - { organization: /world/saxonberg/idea/the-moderators-guild, position: member }
