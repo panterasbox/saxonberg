@@ -289,5 +289,4 @@ holds.
 4. ⭐ **Guild namespaces** (the owner: *"yes allow guild namespaces"*) — a namespace's ownership is a parcel, so **a guild
    may hold its own namespace** (`/wiki/moderators-guild`) as its handbook **inside the one encyclopedia** — edited by its
    members under its own protection, findable and linkable like every article. One encyclopedia with some shelves held by
-   the groups that wrote them, rather than handbooks scattered as documents at their owners' paths. (This revises the
-   handle audit's *"a body's handbook is documents at its path"*.)
+   the groups that wrote them, rather than handbooks scattered as documents at their owners' paths.
