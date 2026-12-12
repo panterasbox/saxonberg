@@ -1036,4 +1036,39 @@ export function storageSnapshot(): Record<string, number> {
   return JSON.parse(run.stdout.trim()) as Record<string, number>;
 }
 
+/** One collection's storage, with its indexes by name (what {@link storageSnapshot} sums away). */
+export interface CollectionStats {
+  count: number;
+  /** Uncompressed data bytes. */
+  size: number;
+  avgObjSize: number;
+  totalIndexSize: number;
+  indexSizes: Record<string, number>;
+}
+
+/**
+ * ⭐ One collection's `$collStats`, index by index — the drive's read of what a
+ * build removed (audience-writes D11: the frame store's text index is ~40 % of
+ * its footprint, and a sum cannot show it gone). A collection that does not
+ * exist yet reads as empty.
+ */
+export function collectionStats(name: string): CollectionStats {
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "const { MongoClient } = require('mongodb'); const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(async () => { const db = c.db(process.env.MONGODB_DATABASE || 'saxonberg'); " +
+        "const [s] = await db.collection(process.argv[1]).aggregate([{ $collStats: { storageStats: {} } }]).toArray().catch(() => []); " +
+        "const t = s?.storageStats ?? {}; " +
+        "console.log(JSON.stringify({ count: t.count ?? 0, size: t.size ?? 0, avgObjSize: t.avgObjSize ?? 0, totalIndexSize: t.totalIndexSize ?? 0, indexSizes: t.indexSizes ?? {} })); })" +
+        ".then(() => c.close()).catch((e) => { console.error(e.message); process.exit(1); });",
+      name,
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8', env: { ...serverDotenv(), ...process.env, NODE_OPTIONS: '' } },
+  );
+  if (run.status !== 0) throw new Error(`collectionStats(${name}) failed: ${run.stderr.trim()}`);
+  return JSON.parse(run.stdout.trim()) as CollectionStats;
+}
+
 export { WIRE_ARCHIVE_DIR, WIRE_ARCHIVE_OFFBOX, WIRE_ARCHIVE_HANDS, WIRE_ARCHIVE_ENV };

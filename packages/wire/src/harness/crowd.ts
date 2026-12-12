@@ -511,10 +511,24 @@ async function arriveOneAtATime(
 export interface VenueRoute {
   name: string;
   place: string;
-  way: string[];
+  way: WayStep[];
   acts: string[];
   stock?: Array<[string, number]>;
   fund?: boolean;
+}
+
+/**
+ * One step of a venue's way: a command, or — where where you stand decides
+ * which way leads on (a crowded lounge seats arrivals in copies of itself) —
+ * a step that tries alternatives. Each round types the first command in `try`
+ * that is not refused, and the step is done when the answer (or a `look`
+ * after it) contains `until`; `max` rounds without it is a refused way.
+ */
+export type WayStep = string | { try: string[]; until: string; max: number };
+
+/** The verbs a venue's way types — not counted as the venue's own business. */
+function wayVerbs(v: VenueRoute): string[] {
+  return v.way.flatMap((w) => (typeof w === 'string' ? [w] : w.try)).map((w) => w.split(' ')[0]!);
 }
 
 /** `fixtures/venues.json`. */
@@ -764,14 +778,45 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
         commands++;
         count(venue.name, 'look', r.status === 'ok', performance.now() - start);
       }
-      for (const step of venue.way) {
+      const typeWay = async (step: string): Promise<CommandResult> => {
         const start = performance.now();
         const r = await s.cmd(step, answer);
         commands++;
         count(venue.name, step.split(' ')[0]!, r.status === 'ok', performance.now() - start);
-        if (r.status !== 'ok') {
-          const said = (await r.said()).replace(/\s+/g, ' ').trim().slice(0, 300);
-          throw new BenchVenueError(`bench: the way to ${venue.name} was refused at \`${step}\`: ${why(r)} — "${said}"`);
+        return r;
+      };
+      const flat = async (r: CommandResult): Promise<string> => (await r.said()).replace(/\s+/g, ' ').trim();
+      for (const step of venue.way) {
+        if (typeof step === 'string') {
+          const r = await typeWay(step);
+          if (r.status !== 'ok') {
+            throw new BenchVenueError(`bench: the way to ${venue.name} was refused at \`${step}\`: ${why(r)} — "${(await flat(r)).slice(0, 300)}"`);
+          }
+          continue;
+        }
+        let arrived = false;
+        let last = '';
+        for (let round = 0; round < step.max && !arrived; round++) {
+          let moved: CommandResult | null = null;
+          for (const alt of step.try) {
+            const r = await typeWay(alt);
+            if (r.status === 'ok') {
+              moved = r;
+              break;
+            }
+            last = `${alt}: ${why(r)} — "${(await flat(r)).slice(0, 200)}"`;
+          }
+          if (!moved) break;
+          last = await flat(moved);
+          arrived = last.includes(step.until);
+          if (!arrived) {
+            const looked = await typeWay('look');
+            last = await flat(looked);
+            arrived = last.includes(step.until);
+          }
+        }
+        if (!arrived) {
+          throw new BenchVenueError(`bench: the way to ${venue.name} never reached "${step.until}" in ${step.max} rounds of ${JSON.stringify(step.try)}; last: ${last.slice(0, 300)}`);
         }
       }
     });
@@ -826,7 +871,7 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
     for (const v of venues) {
       const row = acts[v.name] ?? {};
       const doing = Object.entries(row).some(
-        ([verb, c]) => verb !== 'look' && !v.way.some((w) => w.startsWith(verb)) && c.ok > 0,
+        ([verb, c]) => verb !== 'look' && !wayVerbs(v).includes(verb) && c.ok > 0,
       );
       if (!doing) throw new BenchVenueError(`bench: nobody at ${v.name} did anything but look: ${JSON.stringify(row)}`);
     }

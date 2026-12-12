@@ -29,12 +29,13 @@ export {
   describe,
 } from './assertions';
 export { runCrowd, CROWD_SIZE, CROWD_PLACE, sampleLoop, boxLoad, foreignMeter, quietBoxRefusal, runVenueCrowd, founderStager, benchVenues, BenchVenueError, benchWalls, formatBenchReport, benchReportFile, readBenchReport, budgetVerdict, formatBudget } from './crowd';
-export type { CrowdRecord, CrowdOptions, Timing, LoopRead, BoxLoad, VenueRoute, VenueFile, BenchStager, BenchRecord, VenueCrowdOptions, DbStats, ActCount, TierTable, Walls, BudgetVerdict } from './crowd';
+export type { CrowdRecord, CrowdOptions, Timing, LoopRead, BoxLoad, VenueRoute, VenueFile, WayStep, BenchStager, BenchRecord, VenueCrowdOptions, DbStats, ActCount, TierTable, Walls, BudgetVerdict } from './crowd';
 export { declareFile } from './registry';
 export type { FileRecord } from './registry';
 export {
   installedPacks,
   storageSnapshot,
+  collectionStats,
   isOwnedTestWorld,
   advanceWorldClock,
   advanceLiving,
@@ -79,5 +80,5 @@ export {
   stageLoss,
   backdateCopies,
 } from './world';
-export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun } from './world';
+export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun, CollectionStats } from './world';
 export * from './scaffold';
