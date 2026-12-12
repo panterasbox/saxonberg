@@ -898,6 +898,10 @@ Nothing unmapped, and nothing waits on a ruling.
   [display-manifestation-slate](../slates/client/display-manifestation-slate.md).
 - **Booths everywhere, the lounge's included** → fast-travel-slate § The TPA booth.
 - **The runners' list, the grant, the price list** → eternal-city-slate.
+- **What else in the kernel belongs in a content pack** — a later sweep the owner named in review (2026-12-12, after the
+  PM's bell and flag were found in `packages/server`). This build's candidates: `hints.tpa-jump` declared on
+  `MobileMixin`; `OnAirSign.watches` (the show, already slated to leave — the-show-as-a-pack); the platform kind
+  `office-appointed` naming `banksAt: goodkin`; `fasttravel.bornWithNodes` in platform settings citing locality rows.
 
 ## Critical files
 
