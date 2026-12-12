@@ -245,6 +245,62 @@ Two numbers follow:
 4. **A ruling in time** continues as the indeterminate sentence (§ 0k) or ends; the days held count toward the minimum
    ([court.md](../../subsystems/court.md): a length counts from when the act was recorded).
 
+### 0m. ⭐⭐ The prison's legal situation — who runs it, who answers to whom (2026-12-12) **[DECIDED — the owner: *"commissioner of corrections works"*]**
+
+The owner: *"Is that executive or judicial? Is it a business? I don't really know how prisons/jails work. Actually which is
+it, a prison or a jail? … The Compact may run multiple prisons later, right, for different kinds of experiences. So
+they'd all have their own internal org chart, but there's still an office in the executive that sits above that and
+commissions all the prisons in the first place."*
+
+1. **A prison, with a holding function.** In the US a **jail** is local (a county sheriff's — pretrial detention and short
+   sentences) and a **prison** is state or federal (a department of corrections — long sentences after conviction). Ours
+   holds both (holds up to a week, indeterminate sentences — §§ 0k, 0l) and only the Compact imprisons, so it is legally a
+   **prison** — the federal model of a correctional institution that also holds people awaiting trial. A town's lockup
+   (§ 3) is the jail-shaped thing. As a system, anything can still be a prison (§ 4 — *a cardboard box*); this is the law's
+   distinction, not the mixin's.
+2. **The court sentences; the executive carries it out** — the real separation. **The court** decides whether and how long,
+   and parole (§ 0k) — a judgment about a person (⚠ real parole boards are usually executive; ours sits with the court on
+   purpose). **The executive** decides where and how.
+3. ⭐ **The Department of Corrections, headed by the Commissioner of Corrections** — a Compact executive organization (as
+   the Constabulary is one), the analog of the Federal Bureau of Prisons or a state department of corrections:
+   - it **designates prisons** — the prison slate's *only the Compact designates a prison* (§ 6) names who: the
+     Commissioner;
+   - it **commissions** them, and appoints their wardens;
+   - it **designates which prison a sentenced member goes to** — real *designation*, by need and security level, the judge
+     only recommending — which matters once there are prisons for different kinds of experience;
+   - **the Commissioner is a Compact office**, written into the Offices Act like every seat; vacant, its duties fall to the
+     PM, as every Compact seat's do.
+4. **Each prison is its own organization** with its own chart — a **warden** at the top, later officers, a cook, a medic
+   (§ 7a: NPCs first, then players). By the handle pattern each prison is found through its place, never known to the
+   Department's code. ⭐ **At alpha the warden stays vacant** (the owner: *"the warden can be an NPC if we need one at
+   all"*) — intake, rations and the doors are automated; an NPC warden is ordinary employment when the prison grows staff.
+5. **A public organization, not a business** — positions, a line in the Compact's budget, no trading. It can still be a
+   **customer** (the meals contract, § 0h). Private prisons are a separate thing the law allows, under strict time limits
+   (the Moderation Act).
+6. **What it produces** — prison industries and work crews later (§ 5's voluntary work: demand-led, never undercutting
+   wages, never worldcrafting, earning parole evidence and never standing); **nothing at alpha** (solitary cells).
+7. **Prison money** — later, the real shape: a **trust account** fed by prison wages and family deposits, spent at the
+   **commissary**. At alpha a prisoner's bank account is untouched with nothing inside to spend on. **Gate money** at
+   release: the lean is one TPA fare home, paid by the Compact (§ 6a).
+8. ⚠ *Proposed, not yet ruled:* **uniforms** — sentences are indeterminate now, so a member held for weeks in their own
+   clothes with no laundry ends up filthy. Real prisons issue uniforms and run a laundry exchange: **a uniform issued at
+   intake** (their own clothes to the property room) and **a soiled set exchanged for a clean one** through the door slot
+   on a schedule — cloned, like the rations. This would replace § 0i's *they keep what they wear*.
+
+**The inputs at alpha:**
+
+| input | source |
+|---|---|
+| food | rations, cloned, through the door slot (§ 0h) |
+| water | the city main, from the Tidewater intake ([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1c) |
+| waste | the cell's toilet, to the city's sewer |
+| clothing | uniforms, cloned and exchanged (item 8 — proposed) |
+| bedding, paper, pencils | cloned stock, like any shelf |
+| light | the city's power (Saxonberg's feeder — [energy.md](../../subsystems/energy.md)) |
+| movement | `teleport()` in (§ 0i), walking out — no mana |
+
+Loaded on demand: the gate, intake, and the cell block (a warren, a cell minted per prisoner).
+
 ### 0j. Still open
 
 - the jail subcommand's name and flags (requirements);
