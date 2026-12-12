@@ -12,6 +12,7 @@
 # six supply words a line can be in: `cut` and `off`.
 class: /system/arcana/thing/ManaMain
 data:
+  _materialPath: /stuff/idea/material/alloy/brass
   shortDescription: mana line
   keywords: [line, main, conduit, mana]
   longDescription: >

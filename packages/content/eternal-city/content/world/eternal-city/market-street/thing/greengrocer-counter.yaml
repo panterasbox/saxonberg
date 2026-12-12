@@ -3,6 +3,7 @@
 # `from:`): the reset sweep clones it to par. Prices are § 6d's (alpha-places G3).
 extends: /world/eternal-city/market-street/thing/trade-counter
 data:
+  _materialPath: /stuff/idea/material/glass/glass
   shortDescription: wall of little glass doors
   keywords: [doors, door, wall, counter, automat, cubbies, cubby]
   longDescription: "The hall's three walls of little glass doors, each a hand's breadth square with a brass knob and a tag behind its pane, and every one latched until somebody pays. A small enamel card is screwed to the wall at eye height: TRADE ONLY. The prices are posted on a brass board beside it, for the trade."

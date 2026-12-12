@@ -3,6 +3,7 @@
 # `from:`): the reset sweep clones it to par. Prices are § 6d's (alpha-places G3).
 extends: /world/eternal-city/market-street/thing/trade-counter
 data:
+  _materialPath: /stuff/idea/material/wood/oak
   shortDescription: brass register
   keywords: [register, till, counter, brass, machine]
   longDescription: "A tall brass register on a counter of dark wood, all scrollwork and enamel keys, its glass window ready to show a sum and its drawer shut. A card in a brass stand reads THE REGISTER WILL ATTEND YOU, and under it, smaller, TRADE ONLY. A slot at its side takes a trade order; the goods come up from beneath the counter by themselves."

@@ -5,6 +5,7 @@
 # Buttonwood's account.
 class: /platform/thing/Menu
 data:
+  _materialPath: /stuff/idea/material/organic/paper
   shortDescription: menu
   keywords: [menu, card, "menu card", prices]
   register: definite

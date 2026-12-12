@@ -5,11 +5,13 @@
 # ABSTRACT: a kind, not a thing — every spirit bottle row extends it and
 # nothing clones it (lint:instanceable invariants 17 and 18).
 #
-# It states the one line the family shares: its VESSEL KIND, the tie
-# between a bottle a recipe filled and a bottle you bought — an emptied
-# gin reads and counts as a spirit bottle. What it does NOT state: what
-# is in it, how much, its mark, its seal or its words.
+# It states the two lines the family shares: what it is made of (glass,
+# the mixer bottle's line) and its VESSEL KIND, the tie between a bottle a
+# recipe filled and a bottle you bought — an emptied gin reads and counts
+# as a spirit bottle. What it does NOT state: what is in it, how much, its
+# mark, its seal or its words.
 abstract: true
 class: /trade/distilling/thing/SpiritBottle
 data:
+  _materialPath: /stuff/idea/material/glass/glass
   category: spirit-bottle

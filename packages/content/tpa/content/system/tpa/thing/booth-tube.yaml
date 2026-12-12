@@ -3,6 +3,7 @@
 # `adornments:`, so every booth is lit inside without a lamp of its own.
 class: /platform/thing/NeonSign
 data:
+  _materialPath: /stuff/idea/material/glass/glass
   shortDescription: glass tube
   keywords: [tube, glass, lamp, light]
   longDescription: |

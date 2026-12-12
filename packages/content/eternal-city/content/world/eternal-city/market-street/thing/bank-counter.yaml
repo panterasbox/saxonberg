@@ -12,6 +12,7 @@
 # `operatingLocations` (`idea/goodkins`).
 class: /platform/thing/BankCounter
 data:
+  _materialPath: /stuff/idea/material/alloy/steel
   shortDescription: row of Goodkin machines
   keywords: [machines, machine, counter, bank, goodkin, row, keys, slot]
   register: definite

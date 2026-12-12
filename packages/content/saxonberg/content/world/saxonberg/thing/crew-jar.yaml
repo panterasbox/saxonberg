@@ -3,6 +3,7 @@
 # house is Pantera's Box Studios (the Business operating the green room).
 class: /platform/thing/TipJar
 data:
+  _materialPath: /stuff/idea/material/glass/glass
   shortDescription: jar FOR THE CREW
   keywords: [jar, "tip jar", crew, tips]
   register: definite

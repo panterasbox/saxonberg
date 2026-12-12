@@ -3,6 +3,7 @@
 # `from:`): the reset sweep clones it to par. Prices are § 6d's (alpha-places G3).
 extends: /world/eternal-city/market-street/thing/trade-counter
 data:
+  _materialPath: /stuff/idea/material/alloy/brass
   shortDescription: order desk
   keywords: [desk, slip, slips, tube, conveyor, rollers, hatch, counter]
   longDescription: "A sloping desk with a pad of order slips and a pencil on a chain. Beside it a brass pneumatic tube rises into the ceiling with a carrier waiting in its mouth, and a roller conveyor slopes down out of a hatch in the wall to a stop at the desk's end. A card on the desk reads TRADE ONLY, with the prices beneath it in a draftsman's hand."

@@ -3,6 +3,7 @@
 # `from:`): the reset sweep clones it to par. Prices are § 6d's (alpha-places G3).
 extends: /world/eternal-city/market-street/thing/trade-counter
 data:
+  _materialPath: /stuff/idea/material/alloy/brass
   shortDescription: speaking tube
   keywords: [tube, whistle, dumbwaiter, hatch, counter, speaking]
   longDescription: "A brass speaking tube comes out of the paneling behind the bare counter, a whistle stoppered in its mouth, and beside it the shuttered hatch of a dumbwaiter. You call your order down the tube; nobody answers, and the dumbwaiter rises with it. A brass board beside the hatch posts the trade prices."
