@@ -121,7 +121,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 130 with its live twin (W3; test-only, auto-approved):
 // `launch-world-fold-live.dirty.wire` asserts those roots load NOTHING in a
 // live world, so it has to name them.
-export const WIRE_CONTENT_CEILING = 130;
+// → 131 with the Eternal City drive (2026-12-12; test-only, auto-approved):
+// `eternal-city.dirty.wire` drives Market Street in a LIVE world, where no
+// testbed stands in — the street's places are its subject.
+export const WIRE_CONTENT_CEILING = 131;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

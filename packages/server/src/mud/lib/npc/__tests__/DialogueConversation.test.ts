@@ -453,8 +453,8 @@ describe("DialogueConversation — the house's facts (eternal-city D16, D17)", (
     const read = vi.spyOn(DocumentApi, "read").mockResolvedValue({
       getData: () => ({ subjects: [w.player.getIdentityPath()] }),
     } as never);
-    await openWith(w, factTree("listed:/world/lounge/place/bar/records/runners"));
-    expect(read).toHaveBeenCalledWith("/world/lounge/place/bar/records/runners");
+    await openWith(w, factTree("listed:/test/venue/place/bar/records/runners"));
+    expect(read).toHaveBeenCalledWith("/test/venue/place/bar/records/runners");
     expect(w.pending[0]!.choices.map((c) => c.label)).toEqual(["Yes."]);
   });
 
@@ -472,7 +472,7 @@ describe("DialogueConversation — the house's facts (eternal-city D16, D17)", (
 
   it("shift: is whether that person is on shift, and false when nobody stands up there", async () => {
     const w = makeWorld();
-    const dave = "/world/lounge/agent/dave";
+    const dave = "/test/venue/agent/owner";
     let standing = true;
     const onShift = { isOnShift: () => true };
     const real = StuffApi.findByTemplatePath.bind(StuffApi);

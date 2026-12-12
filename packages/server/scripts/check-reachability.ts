@@ -575,6 +575,7 @@ function recipeFiles(contentDir: string): string[] {
  * *Named by a field* is not enough; the field must mint.
  */
 const CITATIONS: Record<string, string> = {
+  stop: "the stop a dialogue's ticket names — named, not minted: the console stands in its own booth (eternal-city W5)",
   gates: "the departure gates a ticket window sells rides from — named, not minted: each stands in its own room (first-hour W4)",
   // ⭐ cast-in-winter D11/D12/D14: a town's public places, a seat's coat
   // pegs and a fire-tending duty's fire NAME rows a place's props stand up.

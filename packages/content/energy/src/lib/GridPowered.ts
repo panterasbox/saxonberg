@@ -182,9 +182,12 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
         // stands: a world whose grid nobody had stood up (a live world with
         // no Terminus) read `undefined.isOnOwnSupplySync` and every look in a
         // metered room threw (eternal-city W6).
-        const cat = this.findCatalogue();
+        // ⚠ Read by path, not `instanceof`: the catalogue's live instance is
+        // the pack class as the pack loader stood it, which `instanceof` here
+        // need not see (a world whose lights all read dark said so).
+        const cat = (StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH) as GridCatalogue | undefined) ?? null;
         this._gridCatalogue = cat;
-        if (cat !== null) void cat.ensureCompiled?.();
+        if (cat !== null) void cat.ensureCompiled();
         else this.standUpCatalogue();
       } catch {
         // A premises we cannot resolve reads as off-grid — fail closed. Allow a
@@ -388,10 +391,10 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
      */
     private standUpCatalogue(): void {
       void StuffApi.singleton(GRID_CATALOGUE_PATH)
-        .then(async (cat) => {
-          if (!(cat instanceof GridCatalogue)) return;
+        .then(async (stood) => {
+          const cat = stood as unknown as GridCatalogue;
           this._gridCatalogue = cat;
-          await cat.ensureCompiled?.();
+          await cat.ensureCompiled();
           this.postDraw();
         })
         .catch((err: unknown) => {

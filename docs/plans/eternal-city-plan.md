@@ -613,6 +613,20 @@ names the new effects and facts. **Commit:** `feat(lounge): Dave takes on runner
 
 ### W6 — the drive, the walk, docs, the MR
 
+✅ **Done (drive 11/17; six steps blocked — owner decisions below).** Master merge: already current (0 behind,
+nothing to merge — ledger: no impact). Fold live drive step 5 now asserts the lounge board lists Market Street; step 6
+unchanged. `packages/wire/tests/eternal-city.dirty.wire.test.ts` drives all 17 steps in the narrowed live world;
+`e2e/tests/launch-world-fold-walk.spec.ts` extended. Docs: fasttravel (console/booth, fares per place, carts, agencies
+as the `tpa.agencies` setting — a departure for review), retail (trade-only), logistics (the cart exception, the
+carter's gate leg), content-packs (the pack; 70 packs). **The drive found, and W6 fixed:** every street way was a
+named way inside one zone, refused at load (no street room ever stood up) → cardinal ways, all `media: [ground]`; the
+title cited no feeder → `powerBand: commercial`, `feeder: market-street-main:middle`; the main and the utility sat
+outside `idea/grid/` so the grid never compiled → moved; `GridPowered` read a missing catalogue as `undefined` (every
+metered room's look threw in a world nobody had stood the grid up in) and never loaded it → loads on use; the consoles
+had no fare operator (*"this gate has no operator to collect the fare"*) → the Compact Utility operates both (a
+departure for review); the carter's `out` is no verb → `go out`; a dialogue ending on an error was silent → logged;
+the harness may stage a house's `appoint` and name a character (`$character`).
+
 `packages/wire/tests/eternal-city-live.dirty.wire.test.ts` (the fold's live-world boot, `declareFile` packs plus
 `eternal-city`); extend `e2e/tests/launch-world-fold-walk.spec.ts` to ride out, walk the street and ride back. Docs:
 `fasttravel.md` (the booth, places, the cart), `retail.md` (trade-only), `logistics.md` (the exception; the carter's
@@ -736,7 +750,7 @@ Unmapped: none. Bounded by gaps: G4 (ice is not restocked), G10 (step 10 needs t
 | W3 | about 100 rows of content and prose | 6 – 8 |
 | W4 | repoint, the haulage split, the brain's leg | 5 – 7 |
 | W5 | three effects, two facts, five trees | 3 – 4 |
-| W6 | 17-step drive, walk, docs, one suite, MR | 5 – 7 |
+| W6 | 17-step drive, walk, docs, one suite, MR | 5 – 7 (spent ~8; 6 steps await the owner's gaps) |
 
 About four build days to an open MR, once the gaps that block (G1, G2, G6, G10; G3 and G7 for their rows) are
 answered. Review is likely to be about W2 (the ride's shape) and W5 (effects on `Business`); `/finalize` adds one
@@ -744,4 +758,51 @@ suite and covers the fold as well.
 
 ## Drive record
 
-*(appended at build time)*
+W6, 2026-12-12, one narrowed live world (every non-testOnly pack, 69; WIRE_PORT 2033), `eternal-city.dirty.wire`
+then `launch-world-fold-live.dirty.wire` (21 min). **11 / 17 steps driven green.**
+
+| step | result |
+|---|---|
+| 1 | ✓ board lists Market Street *free* (and The Trade Court) — marked *✗ not yet* for a newcomer (gap 1) |
+| 2 | ✗ by ticket (12a); the arrival at the corner is driven via a staged second newcomer and in 9a/9 |
+| 3 | ✓ eleven rooms, all lit by day |
+| 4 | ✓ lit at 22:00 (street + Grocer + Greengrocer); B2: intertie contract to 0 → *The lights go out. It is pitch dark* |
+| 5 | ✓ four counters, § 6d lines and prices |
+| 6 | ✓ the Grocer's TRADE ONLY line, balance unchanged |
+| 7 | ✓ staged buying seat: *The register rings. You buy a bottle of tonic water for Dave's Bar. (2 zorkmids)* |
+| 8 | ✓ `apps install goodkin`, `bank open`, `bank deposit coins` (20 staged coin), statement (no *Hello, neighbor* — W3 owed) |
+| 9a | ✓ console + plate read (`look lamp` is ambiguous with the corner's lampposts); *Someone is in the booth.*; *The console chimes.* then *…twice and the door folds open.* and shown out |
+| 9 | ✓ ⊙1 paid from the account, Market Street ✓ on the pass |
+| 10 | ✗ no keeper in the bar at 08:00 on a weekday (`--on mara` matched nothing) and no house money (#295) |
+| 11 | ✗ follows 10 |
+| 12a | ½ — off shift *"Dave's gone home. He's in from noon."* ✓; on shift the bartender's lines and *Dave comes out from the back.* ✓, Dave walks in ✓; **Dave's choice fails**: the runners' write is refused (*you don't have permission to write that document*) — the acting author inside a dialogue is the PLAYER (labor plane), so `venue-list` and `tpa-ticket` run as the player (gap 2) |
+| 12b | ✗ follows 12a (no ticket) |
+| 12c | ✗ the hand truck cannot leave the bar: the lounge↔bar way admits feet only (*You can't drag the cart that way.*) — the way is wired in `LoungeWarren` code; a kind with `media: [ground]` was tried and broke the way, reverted (gap 3) |
+| 12d | ✗ follows 12c |
+| 12 | ✓ restart, the street stands, the account is as left |
+
+Fold live drive: 6 / 6 ✓ (step 5: the lounge terminal lists Market Street). B2: steps 4 and 6/7 (refused vs served)
+and 12a's off-shift half each shown failing once in this run; the rest were shown failing in the iteration runs, not
+re-staged.
+
+**Gaps for the owner:** (1) a new player can't reach Market Street except on Dave's ticket (the board's *not yet*),
+and a fresh character has no money for the ⊙1 ride home — stranded without staging; (2) dialogue effects that write
+as the house (W5) meet the authorship doctrine — decide whether the house's act inside a talk is authored by the NPC;
+(3) the bar has no back door (G9) and its one way takes no cart — where does the hand truck leave from?; (4) the
+transcript's unquoted `teleport market street` is refused (*quote a name with a space*) — `teleport market` works;
+`out` is `go out`; (5) houses boot at zero in a live world (the bar can't fund a bounty, the carrier can't buy).
+
+**Verification (W6, once, after the fixes):** live world as above. Default test world (51 min): launch-world-fold.wire
+3/3 ✓, first-hour 18/19 (step 19's restart timed out at 10 min), aether-devices 25/28 (12, 13 a dorm charger never
+powers; 18 a gate) and logistics.wire 9/12 (the Wharfside depot and the yards read *something* — unlit), hundredth
+skipped. A rerun filtered to those steps was not chainable and is not evidence. Whether the aether/logistics reds are
+this build's `GridPowered` change is **not settled**: the change reads the catalogue as before in a test world (it
+stands), so the suspect is time of day, but it was not proven. Browser walk (live packs, NODE_ENV=test for the clock
+route): lounge → bar → menu → order → the lounge board lists Market Street ✓; it stops at the bartender's chip (*Dave
+comes out* not seen) — the walk's Dave half follows gap 2. `test:near` (9 min): 2 ratchet reds, both fixed and re-run
+green (duck probes 446 → 445, re-pinned; wire-content 130 → 131, a test-only rise for this drive). Pack suites: tpa 73,
+test-fixtures 298, trade-haulage 40, energy 186 ✓ (eternal-city, saxonberg-lounge have no `src/` tests).
+`lint:family` (14 min): 8 of 131 red → fixed here `duck-typing`, `water-posture` (`waterSource: none`),
+`reachability` (`stop` is a citation), `test-content` (W5's tests on `/test/` paths); **still red:** `folders` 848/841
+(the owner question), `act-nulls` 171/169, `mass` 228/205 (W3's import rows and consoles state no mass), `openings`
+(the Market Street carter's seat states no `hiring` — an owner call under G10).

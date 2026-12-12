@@ -17,8 +17,8 @@ import { BrainMoves } from "../../behavior/BrainMoves";
 import NPC from "../../npc/NPC";
 import type { Stuff } from "../../stuff/Stuff";
 
-const LIST = "/world/lounge/place/bar/records/runners";
-const BAR = "/world/lounge/place/bar";
+const LIST = "/test/venue/place/bar/records/runners";
+const BAR = "/test/venue/place/bar";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -68,7 +68,7 @@ describe("call-out", () => {
     vi.spyOn(StuffApi, "findByTemplatePath").mockReturnValue(dave as never);
     vi.spyOn(MixinApi, "isContainable").mockReturnValue(true);
     const businessAt = vi.spyOn(EmploymentApi, "businessAt").mockReturnValue(house);
-    await CALL_OUT_EFFECT.apply({ npc: bartender, player: person("/p"), effect: { who: "/world/lounge/agent/dave" } });
+    await CALL_OUT_EFFECT.apply({ npc: bartender, player: person("/p"), effect: { who: "/test/venue/agent/owner" } });
     expect(businessAt).toHaveBeenCalledWith(BAR);
     expect(answer).toHaveBeenCalledWith(house, BAR);
   });
@@ -76,7 +76,7 @@ describe("call-out", () => {
   it("does nothing when the colleague is not standing up anywhere", async () => {
     vi.spyOn(StuffApi, "findByTemplatePath").mockReturnValue(undefined);
     const businessAt = vi.spyOn(EmploymentApi, "businessAt");
-    await CALL_OUT_EFFECT.apply({ npc: bartender, player: person("/p"), effect: { who: "/world/lounge/agent/dave" } });
+    await CALL_OUT_EFFECT.apply({ npc: bartender, player: person("/p"), effect: { who: "/test/venue/agent/owner" } });
     expect(businessAt).not.toHaveBeenCalled();
   });
 });
