@@ -401,7 +401,7 @@ broadcast from that's not the lounge or the bar."*
   studio is simply where the owner stands to broadcast.
 - **Nothing fancy, and never a workplace** — the show's moderators work from anywhere, in channels
   (saxonberg-city-slate § 4).
-- **Operated by Bobalu Smallberries Productions** — the owner's company, which pays the show's mods
+- **Operated by the owner's company** — Bobalu Smallberries Productions, renamed Pantera's Box + a suffix, leaning *Studio* (2026-12-11, [brand README](../../design/brand/README.md)), which pays the show's mods
   ([moderation-slate](../society/moderation-slate.md) § 25d); a private premises, not the state's.
 - ⛔ **The show's team is not on the homepage** — *"they report directly to me, not the game."* The
   homepage's shipped show tile (live · offline · next show) is unchanged.
@@ -424,6 +424,26 @@ double duty ([moderation-slate](../society/moderation-slate.md) § 25h placed th
 4. **No public side** — the studio is the owner's private premises, not a public institution (unlike the watch-house and
    the newsroom).
 5. **The mods' tip jar** — pooled; no open-matter guard, since the show is private (§ 25h).
+
+## 6n. ⭐ Market Street is the market district — and its terminal is temporary (2026-12-11) **[DECIDED — the owner]**
+
+- **Market Street is permanent: the market district of the real Terminus**, kept at `/world/eternal-city` — ⚠ the path
+  now matters more, because the test-only reference pack keeps every placeholder path under `/world/terminus`
+  (go-live-slate § The build queue, item 3). The owner's first real Terminus content is three rooms — **the TPA, the
+  crossing and the university gate**.
+- **Its TPA terminal is temporary.** The owner: *"the TPA is in the university district, not the market district. so
+  that TPA terminal in market street is definitely going away. the only exception would be is if it became our freight
+  terminal which right now is in the industrial district wharfside."* The alpha's route is the lounge → the TPA →
+  Market Street; once the university district exists it becomes the lounge → the TPA → the crossing → a walk to Market
+  Street. **Open:** whether the stand-in becomes the city's freight terminal (moved from Wharfside), beside the shops
+  that import everything.
+- **What the bar repoints to it, in the build that folds the placeholders into tests:** its 37 par lines (the Terminus
+  distributor → the four shops), its bank (Goodkin's branch), its power (the Terminus grid → Market Street's intertie
+  and feeder), and its terminal's destination.
+- **Land first:** hotfix #269 (the lounge's mana-only ride posts to a null account) and the money audit (the branch's
+  deposit and withdraw races, #273, are live-world now).
+- **The guild hall is not here** — it is in Saxonberg, on B Street ([saxonberg-city-slate](./saxonberg-city-slate.md)
+  § 8f, § 8k).
 
 ## 7. Open
 

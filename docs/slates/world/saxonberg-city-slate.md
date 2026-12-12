@@ -459,6 +459,56 @@ market began at Jonathan's Coffee-House, 1698): **the board of open raises**, **
 (the Central Bank's public read, § 8d), **closed raises**. A live system, so it passes § 3's windows test
 ([capital-allocation-slate](../society/capital-allocation-slate.md) § 5b).
 
+## 8k. ⭐⭐ The alpha's Saxonberg (2026-12-11) **[DECIDED — the owner]**
+
+The owner: *"we're going to build saxonberg but this one is sort of permanent sorta temporary. all the institutions are
+permanent content, but the theme and all the prose and all that is meant to be revised by a sitting compact on the floor
+once there is one. saxonberg is the expression of the compact in physical space so it should say what it looks like. In
+the meantime, it's basically Washington DC no reason to be coy about that. Make it look like DC just don't say it
+outright."* Saxonberg is **in the alpha** — the Saxonberg Post lives there — as real rooms and a stop on the TPA.
+
+1. **The institutions are permanent; the look is the Compact's to revise.** § 1a's *the frame is ours, the furniture is
+   theirs*, made concrete: every institution and its room stays, and the theme, prose and decoration are the sitting
+   Compact's to rewrite from the floor. Until then: Washington, unnamed — the axis, the Mall, the domes and columns, the
+   marble, the Square.
+2. **What stands, by the build rule (§ 8d, a building opens when its system ships), updated for what has shipped since
+   11-29:**
+
+   | building | at the alpha |
+   |---|---|
+   | the TPA station, the Square, the café, the Help desk, Residence Row, the Post's newsroom | open |
+   | the watch-house (Court Street) | open — moderation shipped (!755) |
+   | **the Courthouse** | **open** — the court shipped (!774) |
+   | **the Archive** | **open** — the archive shipped (!799) |
+   | Chamber Row, the Sergeant at Arms's office | rise with the floor build (in flight) |
+   | the Central Bank | open; still owes a public read of the money supply |
+   | the guild hall (B Street, § 8f) | open — moderator hiring is on the go-live list |
+   | the prison (off-axis) · Embassy Row | empty lots |
+
+3. **The PM's Residence opens as the office, and its quarters stay vacant until an elected PM** — the owner, acting PM:
+   *"that's supposedly for me but I dont want to move in while Im still acting PM."* The building is a window from day
+   one — the seat, the roster of offices on the wall, where the PM receives people — and nobody lives in it until the
+   polity puts somebody there. (§ 4b's ex officio quarters, held back for an acting holder.)
+4. **Saxonberg's terminal is permanent** — the seat of government's own stop, opening onto the Square (§ 8). Unlike
+   Market Street's, which is a stand-in until the university district's TPA exists
+   ([eternal-city-slate](./eternal-city-slate.md)).
+5. **B Street stays small** now that Market Street, in Terminus, is the market district: the guild hall, and its other
+   storefronts leasable lots.
+6. **The show's studio — OPEN.** Each place says something different about the broadcast, and the owner has not chosen:
+   - **in Saxonberg**, beside the Post — the broadcast as *civic*, a press institution at the seat;
+   - **on Market Street** (as eternal-city § 6l has it) — the broadcast as *a business*, a private production;
+   - **off the map**, like the lounge — the broadcast as *interface*, not fiction.
+   The owner: *"I can't decide … Each says something different about the broadcast and its relationship to the game and
+   I honestly don't know which position I feel like I occupy right now, its very hard being a community of 1."* And on
+   what the show is: *"I'm more like the broadcasting arm of the executive but not institutional, more like contracted
+   3rd party that also happens to be the acting PM. it's complicated."* That leans against the civic reading — which
+   belongs to the Post (item 7). The studio stays where eternal-city § 6l put it until the owner (or a sitting floor)
+   decides; it is a private premises, so moving it is moving a room.
+7. **The Post gets broadcast studios of its own, eventually** — *"I would want the post to have its own broadcast
+   studios eventually for whatever it wanted to livestream as content. it's the fourth estate though, they have a
+   different mandate than I do."* The fourth estate's studios are civic and belong in Saxonberg; the owner's show is not
+   the Post's.
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.
