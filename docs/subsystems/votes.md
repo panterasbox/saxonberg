@@ -33,7 +33,7 @@ build (2026-12, W1 + W4) as *polls*; made the vote substrate at its review
 |---|---|---|
 | `Vote` | `lib/vote/Vote.ts`, collection `votes` | One row per vote. A record class, the `Hire` category. |
 | `Ballot` | `lib/vote/Ballot.ts`, collection `ballots` | The ballots, stored in the vote's secrecy mode (§ Three secrecy modes); kept after close. |
-| `VoteApi` ↔ `VoteLogic` | `api/vote.ts`, `platform/idea/api/VoteLogic.ts` (`/platform/idea/api/vote`) | `list`, `one`, `ask`, `vote`, `end`, `onAir`; `askFor` (a one-line forward to `askOwned`), `endFor`, `totalsOf` — gated to `CourtLogic` (the votes it owns: its jury); `askOwned`, `cast`, `drop`, `closeOwned`, `houseCount`, `positionsOf`, `rankedResult`, `everCast` — gated to `FloorLogic` (§ The legislature's votes); `holdsOpenPosition` — gated to `CompactLogic` (the Compact-character lock); `askForTest(question, answers, secrecy)` and `storedBallotsForTest(n)` — `@TestOnly`, the drive's staging (no command offers a mode). |
+| `VoteApi` ↔ `VoteLogic` | `api/vote.ts`, `platform/idea/api/VoteLogic.ts` (`/platform/idea/api/vote`) | `list`, `one`, `ask`, `vote`, `end`, `onAir`; `askFor` (a one-line forward to `askOwned`), `endFor`, `totalsOf` — gated to `CourtLogic` (the votes it owns: its jury); `askOwned`, `cast`, `drop`, `closeOwned`, `houseCount`, `positionsOf`, `rankedResult`, `ownRanking` (the acting voter's own open ranking, by their own slip — floor D114), `everCast` — gated to `FloorLogic` (§ The legislature's votes); `holdsOpenPosition` — gated to `CompactLogic` (the Compact-character lock); `askForTest(question, answers, secrecy)` and `storedBallotsForTest(n)` — `@TestOnly`, the drive's staging (no command offers a mode). |
 | `HouseCount` · `RankedCount` | `lib/vote/` | The two counting rules, pure value objects: one house's count of a standing-counted vote at one moment (and its next crossing); the rounds of a weighted ranked count. |
 | `poll` view | `content/platform/cmd/social/gathering/poll.yaml` | Bare `poll` (the open polls) and `poll <#>` (`fallthrough`, one poll, open or closed) — `PollListController`; `ask`, `vote` (`requiresAvatar`), `end` — one controller each. Afforded on `Persona`. |
 | reason rows | `content/reasons/poll-*.yaml` | Every line, verbatim from the court requirements' transcript. |
@@ -176,7 +176,9 @@ weighed them. No code in the reset job — the schema docs' filter.
   copy of the database, an operator, or a wizard's `eval` must not pair an
   account with an answer where the mode promises they cannot. The
   projection still names no voter: the only reads of a secret vote's
-  ballots are `VoteLogic.countOf` and the ranked close (and the test seam), and the property test drives
+  ballots are `VoteLogic.countOf`, the ranked close, `ownRanking` (the
+  actor's OWN slip, recomputed from the acting account — it reads back one
+  ballot to its own voter and can name no other; floor D114) and the test seam, and the property test drives
   `list`, `one`, `onAir`, `totalsOf`, the ends and every refusal — and now
   the **stored rows** of each mode, open and closed.
 - **A guest has no account** and is refused (`poll-needs-account`).

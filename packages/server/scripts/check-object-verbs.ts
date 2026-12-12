@@ -120,8 +120,6 @@ const EXEMPT_APIS = new Set<string>([
   "ChatApi",
   "SubjectApi",
   "ForumsApi",
-  // Stock-keyed conviction tallies (value-object subject)
-  "ConvictionApi",
   // resolve-on-read mark resolution (nullable results over any Stuff)
   "CorpoApi",
   // the conduction-graph walk pair (kept thin by D3's decision)

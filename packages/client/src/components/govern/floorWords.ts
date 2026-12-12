@@ -13,7 +13,9 @@
  * hold 12 "…"`, `election vote capital Wren Ash` — so the terminal and the
  * screen are one interface, and the server's answer (worded by its row) is
  * the reply, in the terminal, either way. The screen never decides who may
- * act: the model's refusal says so (P5).
+ * act: the model's refusal says so (P5). A seat's buttons show to the
+ * viewer who holds it (owner, 2026-12-11) — the viewer's seats are the law's
+ * own answer (`FloorApi.mine`), and the server still refuses everyone else.
  */
 
 import type {
@@ -23,6 +25,7 @@ import type {
   DocketBill,
   ElectionReopenedView,
   ElectionView,
+  FloorMine,
   HouseFigures,
   HouseWord,
   PrimeMinisterView,
@@ -85,6 +88,14 @@ export const cmd = {
   /** Point the terminal at a subject's chat (the chat mode's own act). */
   chat: (path: string) => `cockpit terminal #${path}`,
 } as const;
+
+/**
+ * Fund's row (floor G20): `The Capital House — 3,000 capital · 14 members` —
+ * `1 member` when there is one (owner, 2026-12-11); the front page prints it.
+ */
+export function capitalHouseLine(capital: number, members: number): string {
+  return `The Capital House — ${weight(capital)} capital · ${weight(members)} ${members === 1 ? "member" : "members"}`;
+}
 
 /* ───────────────────────── the docket ───────────────────────── */
 
@@ -193,13 +204,20 @@ export function positionLine(p: BillView["supporting"][number]): string {
  * What a bill can be asked now, read off its view — which of the sheet's
  * acts apply to the stage it is at. Who may is the model's answer, never
  * the screen's: a button any person sees sends the command, and the law
- * refuses those it does not admit.
+ * refuses those it does not admit. The one exception is a SEAT's buttons
+ * (sign, veto), shown only to the seat's holder as the law reads the
+ * viewer's seats (`mine`, owner 2026-12-11) — hidden, never decided.
  */
-export function billActs(b: BillView): {
+export function billActs(
+  b: BillView,
+  mine: FloorMine | null,
+): {
   second: boolean;
   position: boolean;
   amend: boolean;
   primeMinister: boolean;
+  /** The viewer's own position on it, marked on its button (owner, 2026-12-11). */
+  held: "support" | "oppose" | null;
 } {
   const enacted = b.pm !== null && (b.pm.kind === "signed" || b.pm.kind === "silence");
   const onFloor = b.houses !== null && !enacted;
@@ -207,7 +225,10 @@ export function billActs(b: BillView): {
     second: b.seconder === null,
     position: onFloor,
     amend: onFloor,
-    primeMinister: b.pm?.kind === "window",
+    // ⭐ The PM's buttons show to the seated Prime Minister alone (owner,
+    // 2026-12-11); the law still refuses anyone else (P5).
+    primeMinister: b.pm?.kind === "window" && mine?.primeMinister === true,
+    held: mine?.positions.find((p) => p.n === b.n)?.side ?? null,
   };
 }
 
@@ -306,6 +327,11 @@ export function electionHead(e: ElectionView): string {
 export function roundLine(r: { shares: Array<{ name: string; share: number }>; out: string[] }, n: number): string {
   const shares = r.shares.map((s) => `${s.name} ${s.share}%`).join(" · ");
   return `Round ${n}: ${shares}${r.out.length > 0 ? ` → ${r.out.join(", ")} out.` : " of the weight cast."}`;
+}
+
+/** `Your ballot: 1. Wren, 2. Ash` — the viewer's own, read back to them alone (owner, 2026-12-11). */
+export function yourBallotLine(names: readonly string[]): string {
+  return `Your ballot: ${names.map((name, i) => `${i + 1}. ${name}`).join(", ")}`;
 }
 
 /** `Rankings (no names, no weights): 1. Wren, 2. Ash; 1. Ash` */

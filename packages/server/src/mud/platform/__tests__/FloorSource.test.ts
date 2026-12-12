@@ -8,12 +8,20 @@
  *   changed;
  * - a bill the read refuses is refused at the open, and ends the
  *   subscription when it goes (the nightly wipe);
- * - a scope it does not answer is refused (it resolves to no read).
+ * - a scope it does not answer is refused (it resolves to no read);
+ * - ⭐ `mine` (W8b, owner 2026-12-11) is read by each subscription's OWN
+ *   body as itself and pushed to that subscription alone: a floor poke
+ *   re-reads every `mine`, a body's poke (its ballot) re-reads only that
+ *   body's and no public scope; a session driving no citizen holds nothing;
+ *   and neither `FloorApi.mine` nor `ownFloor` answers anybody else.
  */
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Idea } from '../../lib/stuff/Idea';
+import { Stuff } from '../../lib/stuff/Stuff';
+import { CitizenMixin } from '../../lib/governance/Citizen';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../../api/stuff';
 import { SubscriptionApi } from '../../api/subscription';
@@ -21,7 +29,7 @@ import { FloorApi, type FloorDocket, type BillView } from '../../api/floor';
 import { Refusal } from '../../lib/errors';
 import Interactive from '../idea/Interactive';
 import FloorSource from '../idea/source/FloorSource';
-import { SUBSCRIPTION_SOURCES, type FloorSnapshot } from '@saxonberg/types';
+import { SUBSCRIPTION_SOURCES, type FloorMine, type FloorSnapshot } from '@saxonberg/types';
 
 type Env = {
   type: string;
@@ -32,8 +40,22 @@ type Env = {
 
 class Body extends Idea {}
 
-function session(sink: Env[]): Interactive {
-  const body = makeStuff(() => new Body());
+/** A citizen body, known by a word — what `FloorApi.mine` (stubbed) answers for whoever is acting. */
+class Person extends CitizenMixin(Idea) {
+  public who = '';
+  public getWho(): string {
+    return this.who;
+  }
+}
+
+function person(who: string): Person {
+  const p = makeStuffAtPath(() => new Person(), `/test/person/${who}`);
+  p.who = who;
+  return p;
+}
+
+function session(sink: Env[], holder?: Stuff): Interactive {
+  const body = holder ?? makeStuff(() => new Body());
   const s = makeStuff(
     () => new Interactive(`sock-${Math.random()}`, 'sess', { _id: 'u' } as never),
   ) as unknown as Interactive;
@@ -135,6 +157,83 @@ describe('FloorSource — the Govern screen’s wire (floor S16)', () => {
     await tick();
     expect(sink.filter((e) => e.type === 'subscription-error').map((e) => e.reason)).toEqual(['resolve']);
     expect(s.hasSubscription('b')).toBe(false);
+  });
+
+  it("⭐ `mine` is each viewer's own, read as their own body and pushed to them alone (W8b)", async () => {
+    const held = new Map<string, FloorMine>([
+      ['ash', { positions: [{ n: 12, side: 'support' }], ballots: [], speakerOf: ['Capital'], primeMinister: false }],
+      ['wren', { positions: [], ballots: [{ house: 'Labor', names: ['Wren', 'Ash'] }], speakerOf: [], primeMinister: true }],
+    ]);
+    const asked: string[] = [];
+    const mine = vi.spyOn(FloorApi, 'mine').mockImplementation(async () => {
+      const actor = ExecutionContextApi.getActor();
+      const who = actor instanceof Person ? actor.getWho() : '?';
+      asked.push(who);
+      return held.get(who)!;
+    });
+    const docketRead = vi.spyOn(FloorApi, 'docket').mockImplementation(async () => docket(12));
+    const ash = person('ash');
+    const wren = person('wren');
+    const sinkA: Env[] = [];
+    const sinkW: Env[] = [];
+    const a = session(sinkA, ash);
+    const w = session(sinkW, wren);
+    expect(await a.subscribe('m', SUBSCRIPTION_SOURCES.floor, { scope: 'mine' })).toEqual({ scope: 'mine', mine: held.get('ash') });
+    expect(await w.subscribe('m', SUBSCRIPTION_SOURCES.floor, { scope: 'mine' })).toEqual({ scope: 'mine', mine: held.get('wren') });
+    await a.subscribe('d', SUBSCRIPTION_SOURCES.floor, { scope: 'docket' });
+    expect(asked).toEqual(['ash', 'wren']);
+
+    // Wren casts a ballot: only Wren's `mine` is read again, and no public scope.
+    held.set('wren', { ...held.get('wren')!, ballots: [{ house: 'Labor', names: ['Ash'] }] });
+    asked.length = 0;
+    docketRead.mockClear();
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, wren);
+    await tick();
+    expect(asked).toEqual(['wren']);
+    expect(docketRead).not.toHaveBeenCalled();
+    expect(deltas(sinkA)).toHaveLength(0);
+    expect(deltas(sinkW)).toHaveLength(1);
+    expect(deltas(sinkW)[0]!.changes).toEqual([{ op: 'replace', key: 'mine', fields: { scope: 'mine', mine: held.get('wren') } }]);
+
+    // A floor write: every `mine` is read again, each as its own body; unchanged ones send nothing.
+    held.set('ash', { ...held.get('ash')!, positions: [{ n: 12, side: 'oppose' }] });
+    asked.length = 0;
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null);
+    await tick();
+    expect(asked.sort()).toEqual(['ash', 'wren']);
+    const pushedToAsh = deltas(sinkA).flatMap((e) => e.changes ?? []).filter((c) => c.key === 'mine');
+    expect(pushedToAsh).toEqual([{ op: 'replace', key: 'mine', fields: { scope: 'mine', mine: held.get('ash') } }]);
+    expect(deltas(sinkW)).toHaveLength(1);
+    // ⭐ Nothing of one viewer's ever reaches the other's session.
+    expect(JSON.stringify(sinkA)).not.toContain('Labor');
+    expect(JSON.stringify(sinkW)).not.toContain('"Capital"');
+    expect(mine).toHaveBeenCalled();
+  });
+
+  it('a session driving no citizen holds nothing of its own', async () => {
+    const mine = vi.spyOn(FloorApi, 'mine');
+    const sink: Env[] = [];
+    expect(await session(sink).subscribe('m', SUBSCRIPTION_SOURCES.floor, { scope: 'mine' })).toEqual({
+      scope: 'mine',
+      mine: { positions: [], ballots: [], speakerOf: [], primeMinister: false },
+    });
+    expect(mine).not.toHaveBeenCalled();
+  });
+
+  it("⭐ nobody else reads a body's own part: `ownFloor` is the source's alone, `FloorApi.mine` the acting citizen's alone", async () => {
+    const ash = person('ash');
+    const wren = person('wren');
+    await expect((async () => ash.ownFloor())()).rejects.toThrow(/denied/i);
+    // Wren's code, Ash acting: refused — a body reads only itself.
+    await expect(
+      (async () => ExecutionContextApi.runRoot(wren, 'test', () => FloorApi.mine(), { acting: { actor: ash } }))(),
+    ).rejects.toThrow(/denied/i);
+    // ⭐ Ash's own code, Ash acting: admitted — the read itself then asks for a player's body.
+    await expect(
+      (async () => ExecutionContextApi.runRoot(ash, 'test', () => FloorApi.mine(), { acting: { actor: ash } }))(),
+    ).rejects.toThrow(/floor-not-compact/);
+    // Code that is no citizen's: refused.
+    await expect((async () => FloorApi.mine())()).rejects.toThrow(/denied/i);
   });
 
   it('a poke with nobody subscribed reads nothing', async () => {

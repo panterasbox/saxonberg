@@ -74,11 +74,17 @@ import { Mml } from '../../api/mml';
 import { CommandApi, type CommandContributions } from '../../api/command';
 import { ModerationApi } from '../../api/moderation';
 import { MessageApi } from '../../api/message';
+import { FloorApi } from '../../api/floor';
+import { ExecutionContextApi } from '../../api/execution-context';
+import type { FloorMine } from '@saxonberg/types';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 
 /** Only the moderation logic releases a held line (with the text the record kept). */
 const FromModerationLogic = SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic');
+
+/** Only the floor's subscription source asks a body for its own part — for that body's own session. */
+const FromFloorSource = SecurityPolicies.FromModule('/platform/idea/source/FloorSource');
 
 /**
  * ⭐ One expression, as its producer composed it — what moderation needs
@@ -133,6 +139,12 @@ export interface Citizen {
    * their account, worded by its row.
    */
   owedNotices(): Promise<Mml[]>;
+  /**
+   * ⭐ This body's own part of the floor (owner, 2026-12-11) — its
+   * positions, its secret ballots read back by its own slip, its seats —
+   * read AS ITSELF, for its own session's Govern screen alone.
+   */
+  ownFloor(): Promise<FloorMine>;
   /**
    * ⭐ The place ban is the MOVER's say (D6): walking into a place an act
    * in force bars you from is refused here, at `traverse` step 2, before
@@ -302,6 +314,15 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (made === undefined || made === null) return null;
       const ms = new Date(made).getTime();
       return Number.isFinite(ms) ? ms : null;
+    }
+
+    /**
+     * See {@link Citizen.ownFloor}. Run as this body itself, so the floor
+     * reads THIS body's position, slip and seats and nobody else's.
+     */
+    @CallSecurity(FromFloorSource)
+    async ownFloor(): Promise<FloorMine> {
+      return ExecutionContextApi.runAsSelf(() => FloorApi.mine());
     }
 
     async owedNotices(): Promise<Mml[]> {

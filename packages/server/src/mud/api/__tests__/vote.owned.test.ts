@@ -249,6 +249,7 @@ describe("a bill version's vote — public, standing-counted, Compact-only (D6, 
     const asDee = <T>(fn: () => Promise<T>): Promise<T> => (async () => ExecutionContextApi.runRoot(dee, 'test', fn, { acting: { actor: dee } }))();
     await expect(asDee(() => VoteApi.askOwned(BILL))).rejects.toThrow(/denied/);
     await expect(asDee(() => VoteApi.cast(1, 1))).rejects.toThrow(/denied/);
+    await expect(asDee(() => VoteApi.ownRanking(1))).rejects.toThrow(/denied/);
     await expect((async () => asFloor(null, () => VoteApi.holdsOpenPosition('account:dee')))()).rejects.toThrow(/denied/);
   });
 });
@@ -353,10 +354,19 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
               expect(text).not.toContain(AVATAR);
             }
           };
+          const last = new Map<number, number[]>();
           for (const c of casts) {
             await asFloor(people[c.who]!, () => VoteApi.cast(n, c.ranking));
+            last.set(c.who, c.ranking);
             check();
           }
+          // ⭐ W8b: each reads back their OWN last ranking (or nothing), and the read stores nothing.
+          const before = JSON.stringify(ballots());
+          for (let who = 0; who < people.length; who++) {
+            expect(await asFloor(people[who]!, () => VoteApi.ownRanking(n))).toEqual(last.get(who) ?? null);
+          }
+          expect(JSON.stringify(ballots())).toBe(before);
+          check();
           nowS += DAY;
           const result = await asFloor(null, () => VoteApi.rankedResult(n));
           check();
@@ -372,6 +382,32 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
       ),
       { numRuns: 25 },
     );
+  });
+
+  it("⭐ ownRanking reads the ACTOR's own ballot back, by their own slip — nobody else's, and nothing once it closes (W8b)", async () => {
+    const n = await asFloor(null, () => VoteApi.askOwned(election(nowS + DAY)));
+    expect(await asFloor(dee, () => VoteApi.ownRanking(n))).toBeNull();
+    await asFloor(dee, () => VoteApi.cast(n, [2, 1]));
+    await asFloor(cal, () => VoteApi.cast(n, [3]));
+    const stored = JSON.stringify(ballots());
+    expect(await asFloor(dee, () => VoteApi.ownRanking(n))).toEqual([2, 1]);
+    expect(await asFloor(cal, () => VoteApi.ownRanking(n))).toEqual([3]);
+    expect(await asFloor(bea, () => VoteApi.ownRanking(n))).toBeNull();
+    // A character that is not the account's Compact character reads nothing (it cannot cast either).
+    expect(await asFloor(deeAlt, () => VoteApi.ownRanking(n))).toBeNull();
+    // Nobody acting reads nothing.
+    expect(await asFloor(null, () => VoteApi.ownRanking(n))).toBeNull();
+    // Reading writes nothing.
+    expect(JSON.stringify(ballots())).toBe(stored);
+    // Voting again replaces it, and the read follows.
+    await asFloor(dee, () => VoteApi.cast(n, [1]));
+    expect(await asFloor(dee, () => VoteApi.ownRanking(n))).toEqual([1]);
+    nowS += DAY;
+    expect(await asFloor(dee, () => VoteApi.ownRanking(n))).toBeNull();
+    nowS -= DAY;
+    // A public vote has no ranking to read back: a defect to ask.
+    const bill = await asFloor(null, () => VoteApi.askOwned(BILL));
+    await expect(asFloor(dee, () => VoteApi.ownRanking(bill))).rejects.toThrow(/not ranked/);
   });
 
   it('a ranking must be one of the answers, once each (the floor words a repeat; here it is a defect)', async () => {

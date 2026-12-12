@@ -31,8 +31,9 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import { MixinApi } from './mixin';
+import { ExecutionContextApi } from './execution-context';
 import type { Mml } from './mml';
-import type { Stuff } from '../lib/stuff/Stuff';
+import { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal } from '../lib/errors';
 import type {
   HouseWord,
@@ -50,6 +51,7 @@ import type {
   ClosingFigures,
   ElectionRoundView,
   ElectionView,
+  FloorMine,
 } from '@saxonberg/types';
 import { FloorLogic } from '../platform/idea/api/FloorLogic';
 
@@ -75,6 +77,7 @@ export type {
   ClosingFigures,
   ElectionRoundView,
   ElectionView,
+  FloorMine,
 };
 
 /**
@@ -85,6 +88,26 @@ const FromTheOwedThemselves = SecurityPolicies.FromMixin(Mixins.Citizen, {
   where: (caller, _target, _method, args) => {
     const body = caller as Stuff;
     return MixinApi.isCitizen(body) && body.getIdentityPath() === args[0];
+  },
+});
+
+/**
+ * ⭐ The viewer's own read (owner, 2026-12-11): a citizen reading ITSELF —
+ * the caller is the body acting (`Citizen.ownFloor`, run as itself), so no
+ * body reads another's position, ballot or seats through it.
+ */
+const FromTheActorThemselves = SecurityPolicies.FromMixin(Mixins.Citizen, {
+  where: (caller) => {
+    const body = caller as Stuff;
+    const actor: unknown = ExecutionContextApi.getActor();
+    const self = body.getIdentityPath();
+    return (
+      MixinApi.isCitizen(body) &&
+      self !== null &&
+      actor instanceof Stuff &&
+      MixinApi.isCitizen(actor) &&
+      actor.getIdentityPath() === self
+    );
   },
 });
 
@@ -244,6 +267,18 @@ export class FloorApi {
   @CallSecurity(FromTheOwedThemselves)
   public static owedNotices(identityPath: string): Promise<Mml[]> {
     return logic().owedNotices(identityPath);
+  }
+
+  /**
+   * ⭐ The acting citizen's OWN part of the floor (owner, 2026-12-11): the
+   * position they hold on each bill on the floor, the ranking they cast in
+   * each open Speaker vote (by their own slip — `VoteApi.ownRanking`), and
+   * the seats they hold (the law's own `holdsOffice`). For the Govern
+   * screen's marks and buttons; the session's own subscription alone.
+   */
+  @CallSecurity(FromTheActorThemselves)
+  public static mine(): Promise<FloorMine> {
+    return logic().mine();
   }
 
   /** The Capital House's total capital and member count — the front page's Fund row (G20). Public. */

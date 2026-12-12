@@ -288,6 +288,16 @@ export class VoteApi {
     return logic().positionsOf(n);
   }
 
+  /**
+   * ⭐ The acting voter's OWN ranking on an open ranked vote — read back to
+   * them alone (owner, 2026-12-11), by their own slip, never by a name; null
+   * when they hold none, may not vote in it, or it is closed.
+   */
+  @CallSecurity(FromFloor)
+  public static ownRanking(n: number): Promise<number[] | null> {
+    return logic().ownRanking(n);
+  }
+
   /** A closed ranked vote's rounds and rankings — no names, no weights (G5); null while open. */
   @CallSecurity(FromFloor)
   public static rankedResult(n: number): Promise<RankedResult | null> {

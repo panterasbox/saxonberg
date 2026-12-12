@@ -489,6 +489,26 @@ export class VoteLogic extends ApiLogic {
   }
 
   /**
+   * See {@link VoteApi.ownRanking}. ⭐ Keyed by the ACTOR's own slip — the
+   * keyed digest of the vote and the acting account (`slipOf`), so no
+   * argument can name anybody else, and the voter must be one who may cast
+   * here ({@link castingVoter}: a Compact vote's ballot is its Compact
+   * character's). Nothing is written; a closed vote's slips are gone, so it
+   * answers null. A copy of the stored rows names no voter by this read.
+   */
+  @CallSecurity(VoteApiCallers)
+  public async ownRanking(n: number): Promise<number[] | null> {
+    this.requireRecord('ownRanking');
+    const vote = await this.inVote(n, async () => this.settled(await this.ownedVote(n, 'ownRanking')));
+    if (vote.getMethod() !== 'ranked') throw new Error(`VoteApi.ownRanking: vote ${n} is not ranked`);
+    if (!vote.isOpen()) return null;
+    const voter = this.castingVoter(vote);
+    if (voter instanceof Refusal) return null;
+    const [mine] = await Ballot.find<Ballot>({ vote: vote.n, slip: this.slipOf(vote.n, voter.account) });
+    return mine?.ranking ? [...mine.ranking] : null;
+  }
+
+  /**
    * See {@link VoteApi.holdsOpenPosition}: does the account hold an answer
    * on an open standing-counted vote — the Compact-character lock's
    * question (D14: a held ballot's `subject` must stay true).

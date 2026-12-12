@@ -18,7 +18,7 @@ import { ForumView } from "../ForumView";
 import { SubjectHeader } from "../social/SubjectHeader";
 import { defaultSurface, isForumSurface, organizerOf } from "../social/surfaces";
 import { openForumBoard } from "../../store/forumActions";
-import { useFloor } from "./useFloor";
+import { useFloor, useFloorMine } from "./useFloor";
 import {
   Act,
   ArgAct,
@@ -50,6 +50,7 @@ import {
   seekingLine,
   speakerLine,
   waitingItem,
+  yourBallotLine,
 } from "./floorWords";
 
 /** What the stage shows. */
@@ -181,9 +182,14 @@ function HousePage({
   onPreview: Preview;
 }): React.ReactElement {
   const snap = useFloor({ scope: "chamber", house: house.toLowerCase() });
+  const mine = useFloorMine();
   const open = useStore((s) => s.setGovernView);
   const c: ChamberView | undefined = snap?.scope === "chamber" ? snap.chambers[0] : undefined;
   if (!c) return <Page data-testid="govern-house" />;
+  // ⭐ The Speaker's buttons show to this house's seated Speaker alone (owner,
+  // 2026-12-11) — the law's own reading of the viewer's seats; it still
+  // refuses anyone else (P5).
+  const speaker = mine?.speakerOf.includes(c.house) === true;
   return (
     <Page data-testid="govern-house" data-house={c.house}>
       <PageTitle>{c.house}</PageTitle>
@@ -205,9 +211,11 @@ function HousePage({
               <Opener type="button" onClick={() => open({ bill: w.n })}>
                 {waitingItem(w)}
               </Opener>
-              <Act word="certify" command={cmd.certify(w.n)} onSend={onSend} onPreview={onPreview} />
+              {speaker ? <Act word="certify" command={cmd.certify(w.n)} onSend={onSend} onPreview={onPreview} /> : null}
             </Row>
-            <ArgAct word="hold" argName="reason" command={(r) => cmd.hold(w.n, r)} onSend={onSend} onPreview={onPreview} />
+            {speaker ? (
+              <ArgAct word="hold" argName="reason" command={(r) => cmd.hold(w.n, r)} onSend={onSend} onPreview={onPreview} />
+            ) : null}
           </div>
         ))}
       </Section>
@@ -218,8 +226,12 @@ function HousePage({
               <Opener type="button" onClick={() => open({ bill: h.n })}>
                 {heldItem(h)}
               </Opener>
-              <Act word="release" command={cmd.release(h.n)} onSend={onSend} onPreview={onPreview} />
-              <Act word="certify" command={cmd.certify(h.n)} onSend={onSend} onPreview={onPreview} />
+              {speaker ? (
+                <>
+                  <Act word="release" command={cmd.release(h.n)} onSend={onSend} onPreview={onPreview} />
+                  <Act word="certify" command={cmd.certify(h.n)} onSend={onSend} onPreview={onPreview} />
+                </>
+              ) : null}
             </Row>
           ))}
         </Section>
@@ -232,18 +244,36 @@ function HousePage({
 
 function ElectionsPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview }): React.ReactElement {
   const snap = useFloor({ scope: "election" });
+  const mine = useFloorMine();
   if (snap?.scope !== "election") return <Page data-testid="govern-elections" />;
   return (
     <Page data-testid="govern-elections">
       <PageTitle>Speakers:</PageTitle>
       {snap.elections.map((e) => (
-        <ElectionSection key={e.house} e={e} onSend={onSend} onPreview={onPreview} />
+        <ElectionSection
+          key={e.house}
+          e={e}
+          ballot={mine?.ballots.find((b) => b.house === e.house)?.names ?? null}
+          onSend={onSend}
+          onPreview={onPreview}
+        />
       ))}
     </Page>
   );
 }
 
-function ElectionSection({ e, onSend, onPreview }: { e: ElectionView; onSend: Send; onPreview: Preview }): React.ReactElement {
+function ElectionSection({
+  e,
+  ballot,
+  onSend,
+  onPreview,
+}: {
+  e: ElectionView;
+  /** The viewer's own ballot in this vote, read back to them alone (owner, 2026-12-11); null for none. */
+  ballot: readonly string[] | null;
+  onSend: Send;
+  onPreview: Preview;
+}): React.ReactElement {
   const statements = e.kind === "held" ? [] : e.candidates;
   return (
     <Section head={electionHead(e)} testId={`election-${e.house}`}>
@@ -266,7 +296,10 @@ function ElectionSection({ e, onSend, onPreview }: { e: ElectionView; onSend: Se
         </>
       ) : null}
       {e.kind === "voting" ? (
-        <Ballot house={e.house} names={e.candidates.map((c) => c.name)} onSend={onSend} onPreview={onPreview} />
+        <>
+          {ballot !== null ? <Line data-testid={`your-ballot-${e.house}`}>{yourBallotLine(ballot)}</Line> : null}
+          <Ballot house={e.house} names={e.candidates.map((c) => c.name)} onSend={onSend} onPreview={onPreview} />
+        </>
       ) : null}
       {e.kind === "seated" ? (
         <>

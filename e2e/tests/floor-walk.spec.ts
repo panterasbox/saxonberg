@@ -199,6 +199,8 @@ test.describe('the floor — the Govern screen', () => {
       await ballot.locator('[data-candidate]').first().click();
       await ballot.getByRole('button', { name: 'vote' }).click();
       await waitFor(a.page, /Your ballot: 1\. \S+/);
+      // ⭐ W8b: the screen reads the ballot back to its voter alone (owner, 2026-12-11).
+      await expect(a.page.getByTestId(`your-ballot-${word}`)).toHaveText(/^Your ballot: 1\. \S+/, { timeout: 30_000 });
       for (const h of [aHandle, bHandle]) await stage(h, stock, null);
 
       // 6 — a law's board and the room, from the rail.
@@ -227,7 +229,7 @@ test.describe('the floor — the Govern screen', () => {
       try {
         const front = await visitor.newPage();
         await front.goto('/');
-        await expect(front.getByText(/The Capital House — [\d,]+ capital · [\d,]+ members/)).toBeVisible({ timeout: 90_000 });
+        await expect(front.getByText(/The Capital House — [\d,]+ capital · [\d,]+ members?/)).toBeVisible({ timeout: 90_000 });
       } finally {
         await visitor.close();
       }

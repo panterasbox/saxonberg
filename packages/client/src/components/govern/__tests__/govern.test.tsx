@@ -8,6 +8,8 @@
  *   `support` sends `bill support <n>`, and the veto's reason rides quoted;
  * - the elections: a statement on the record, `stand` with one, and a
  *   ranked ballot that sends the names in the order picked;
+ * - the viewer's own part (`mine`, owner 2026-12-11): their position
+ *   marked, their ballot read back, a seat's buttons to its holder alone;
  * - the rail: the laws are the subjects under the floor (a bill's is not),
  *   the rooms the houses' rooms this viewer may read.
  */
@@ -15,7 +17,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
-import type { BillView, ElectionView, FloorDocket, FloorSnapshot, ForumSubjectRecord, HouseFigures } from "@saxonberg/types";
+import type { BillView, ChamberView, ElectionView, FloorDocket, FloorMine, FloorSnapshot, ForumSubjectRecord, HouseFigures } from "@saxonberg/types";
 
 const handlers = new Map<string, Array<(env: unknown) => void>>();
 const subscribed: Array<{ id: string; source: string; params: unknown }> = [];
@@ -44,7 +46,7 @@ import { useStore } from "../../../store/index";
 import { GovernPage } from "../GovernPage";
 import { BillPanel } from "../BillPanel";
 import { GovernRail, isLawSubject } from "../GovernRail";
-import { cmd, docketHouseLine, billHouseLine, recentLine, reopenedLine } from "../floorWords";
+import { capitalHouseLine, cmd, docketHouseLine, billHouseLine, recentLine, reopenedLine, yourBallotLine } from "../floorWords";
 
 /** Answer the subscription to `scope` with `snapshot` (the source's `subscription-result`). */
 function answer(scope: string, snapshot: FloorSnapshot, type: "subscription-result" | "subscription-delta" = "subscription-result"): void {
@@ -137,6 +139,10 @@ const subject = (path: string, parent: string | null, title: string, surfaces: F
   openObjections: 0,
 });
 
+/** The viewer's own part (`mine`): nothing held, no seat — as a stranger's screen hears it. */
+const nobody: FloorMine = { positions: [], ballots: [], speakerOf: [], primeMinister: false };
+const mine = (m: Partial<FloorMine>): FloorSnapshot => ({ scope: "mine", mine: { ...nobody, ...m } });
+
 beforeEach(() => {
   handlers.clear();
   subscribed.length = 0;
@@ -165,6 +171,13 @@ describe("the words", () => {
     );
     expect(billHouseLine(house({ house: "Labor" }))).toBe("Labor House: no quorum");
     expect(recentLine({ n: 11, how: "lapsed-unseconded", days: 14 })).toBe("11 lapsed (no second in 14 days).");
+  });
+
+  it("Fund's row: `1 member`, else `members` (owner, 2026-12-11); the viewer's ballot read back", () => {
+    expect(capitalHouseLine(3000, 14)).toBe("The Capital House — 3,000 capital · 14 members");
+    expect(capitalHouseLine(900, 1)).toBe("The Capital House — 900 capital · 1 member");
+    expect(capitalHouseLine(0, 0)).toBe("The Capital House — 0 capital · 0 members");
+    expect(yourBallotLine(["Wren", "Ash"])).toBe("Your ballot: 1. Wren, 2. Ash");
   });
 
   it("commands quote what they must", () => {
@@ -202,8 +215,8 @@ describe("a bill's card", () => {
   it("⭐ shows text, diff, houses, positions by name; `support` sends `bill support 12`", () => {
     const send = vi.fn();
     render(<BillPanel n={12} subjects={[]} onSend={send} onPreview={() => {}} />);
-    expect(subscribed.map((s) => s.params)).toEqual([{ scope: "bill", bill: 12 }]);
     answer("bill", { scope: "bill", bill });
+    expect(subscribed.map((s) => s.params)).toEqual([{ scope: "bill", bill: 12 }, { scope: "mine" }]);
     expect(screen.getByTestId("bill-head").textContent).toBe("Consumer standing from tips — version 1, filed by Ash, seconded by Wren");
     expect(screen.getByTestId("bill-text").textContent).toContain("1.1 A tip is consumer standing.");
     const diff = screen.getByTestId("bill-diff").textContent ?? "";
@@ -218,11 +231,39 @@ describe("a bill's card", () => {
     expect(send).toHaveBeenCalledWith("bill support 12");
   });
 
+  it("⭐ the viewer's own position is marked — theirs alone, from `mine` (owner, 2026-12-11)", () => {
+    render(<BillPanel n={12} subjects={[]} onSend={() => {}} onPreview={() => {}} />);
+    answer("bill", { scope: "bill", bill });
+    // Not heard yet, or holding nothing: neither is marked.
+    expect(screen.getByRole("button", { name: "support" }).getAttribute("aria-pressed")).toBe("false");
+    answer("mine", mine({ positions: [{ n: 11, side: "support" }] }));
+    expect(screen.getByRole("button", { name: "support" }).getAttribute("aria-pressed")).toBe("false");
+    answer("mine", mine({ positions: [{ n: 12, side: "oppose" }] }));
+    expect(screen.getByRole("button", { name: "oppose" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "support" }).getAttribute("aria-pressed")).toBe("false");
+    answer("mine", mine({ positions: [{ n: 12, side: "support" }] }), "subscription-delta");
+    expect(screen.getByRole("button", { name: "support" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "oppose" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("⭐ the Prime Minister's buttons show to the seated Prime Minister alone (owner, 2026-12-11)", () => {
+    render(<BillPanel n={12} subjects={[]} onSend={() => {}} onPreview={() => {}} />);
+    answer("bill", { scope: "bill", bill: { ...bill, pm: { kind: "window", until: "24 Teliminus 20:00" } } });
+    expect(screen.getByText("The Prime Minister: until 24 Teliminus 20:00; silence enacts.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "sign" })).toBeNull();
+    answer("mine", mine({ speakerOf: ["Capital"] }));
+    expect(screen.queryByRole("button", { name: "sign" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "veto" })).toBeNull();
+  });
+
   it("awaiting the Prime Minister: sign, and a veto with its reason quoted", () => {
     const send = vi.fn();
     render(<BillPanel n={12} subjects={[]} onSend={send} onPreview={() => {}} />);
     answer("bill", { scope: "bill", bill: { ...bill, pm: { kind: "window", until: "24 Teliminus 20:00" } } });
+    answer("mine", mine({ primeMinister: true }));
     expect(screen.getByText("The Prime Minister: until 24 Teliminus 20:00; silence enacts.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "sign" }));
+    expect(send).toHaveBeenCalledWith("bill sign 12");
     fireEvent.change(screen.getByLabelText("reason"), { target: { value: "not yet" } });
     fireEvent.click(screen.getByRole("button", { name: "veto" }));
     expect(send).toHaveBeenCalledWith('bill veto 12 "not yet"');
@@ -260,6 +301,45 @@ describe("the elections", () => {
     fireEvent.click(ballot.querySelector('[data-candidate="Wren"]')!);
     fireEvent.click(screen.getByRole("button", { name: "vote" }));
     expect(send).toHaveBeenCalledWith("election vote labor Ash Wren");
+
+    // ⭐ The viewer's own ballot, read back to them alone (owner, 2026-12-11).
+    expect(screen.queryByTestId("your-ballot-Labor")).toBeNull();
+    answer("mine", mine({ ballots: [{ house: "Labor", names: ["Wren", "Ash"] }] }));
+    expect(screen.getByTestId("your-ballot-Labor").textContent).toBe("Your ballot: 1. Wren, 2. Ash");
+    // Only the vote it was cast in shows it.
+    expect(screen.queryByTestId("your-ballot-Capital")).toBeNull();
+  });
+});
+
+describe("a house", () => {
+  const chamber: ChamberView = {
+    house: "Capital",
+    speaker: { name: "Wren", since: "17 Teliminus" },
+    members: 14,
+    quorum: 1000,
+    total: 3000,
+    room: null,
+    waiting: [{ n: 12, carried: "14:02", deadline: "16 Teliminus" }],
+    held: [{ n: 13, reason: "not yet", since: "15 Teliminus" }],
+  };
+
+  it("⭐ the Speaker's buttons show to that house's seated Speaker alone (owner, 2026-12-11)", () => {
+    useStore.setState({ governView: { page: { kind: "house", house: "Capital" }, bill: null } });
+    const send = vi.fn();
+    render(<GovernPage subjects={[]} onSend={send} onPreview={() => {}} />);
+    answer("chamber", { scope: "chamber", chambers: [chamber] });
+    expect(screen.getByText("bill 12 (carried at 14:02, deadline 16 Teliminus)")).toBeTruthy();
+    for (const word of ["certify", "hold", "release"]) expect(screen.queryByRole("button", { name: word })).toBeNull();
+    // Another house's Speaker, or the Prime Minister: still none.
+    answer("mine", mine({ speakerOf: ["Labor"], primeMinister: true }));
+    for (const word of ["certify", "hold", "release"]) expect(screen.queryByRole("button", { name: word })).toBeNull();
+    answer("mine", mine({ speakerOf: ["Capital"] }));
+    expect(screen.getAllByRole("button", { name: "certify" })).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "release" }));
+    expect(send).toHaveBeenCalledWith("chamber release 13");
+    fireEvent.change(screen.getByLabelText("reason"), { target: { value: "not yet" } });
+    fireEvent.click(screen.getByRole("button", { name: "hold" }));
+    expect(send).toHaveBeenCalledWith('chamber hold 12 "not yet"');
   });
 });
 

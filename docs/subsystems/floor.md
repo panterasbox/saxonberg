@@ -403,11 +403,24 @@ reason.*), not the usage line — the parser does not require it (D76).
 house or every seat) — each answer `FloorApi`'s own public read, pushed
 whole under the scope's word when it changed (D93). It is told by a method
 call: `FloorLogic` pokes it after every filing and every position cast or
-dropped (D94; a secret ballot changes no read and pokes nothing). The
-client's `GovernStage` (rail · page · bill panel) and `GovernPhone` never
-decide who may act: a button shows by the stage a record is at, and the
-law's refusal answers in the terminal (D96). See
-[client-shell.md § Govern](./client-shell.md).
+dropped (D94). The client's `GovernStage` (rail · page · bill panel) and
+`GovernPhone` never decide who may act: a button shows by the stage a
+record is at, and the law's refusal answers in the terminal (D96) — but
+for a SEAT's buttons (D115). See [client-shell.md § Govern](./client-shell.md).
+
+⭐⭐ **`mine` — the one scope that is not everyone's** (W8b, D114–D115; the
+owner, 2026-12-11). The viewer's own position on each bill on the floor,
+the ranking they cast in each open Speaker vote, and the seats they hold
+(`FloorMine`). `FloorSource` reads it per subscription, never shared, by
+asking the subscription's OWN body (`Citizen.ownFloor`, gated to the
+source) to read itself (`runAsSelf` → `FloorApi.mine`, gated to the citizen
+reading itself); the ballot comes from `VoteApi.ownRanking`, keyed by the
+actor's own slip (`slipOf(n, account)`) — no argument can name anybody, it
+writes nothing, and a closed vote's slips are gone (G5 holds: the secrecy
+property test reads every voter's own back). A floor poke re-reads every
+`mine`; a ballot pokes its voter's body alone, which re-reads only theirs
+and no public scope. ⚠ A seat changed outside the floor (`office`) reaches
+an open screen at the next floor write or a re-opened page.
 
 ## Pitfalls
 

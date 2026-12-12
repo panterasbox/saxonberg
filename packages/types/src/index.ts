@@ -3395,21 +3395,40 @@ export type ElectionView = { house: HouseWord } & (
 /**
  * ⭐ What the Govern screen keeps current (`SUBSCRIPTION_SOURCES.floor`,
  * floor S16): one scope per subscription — the docket, one bill by its
- * number, the houses (one, by its word, or all three), or the elections
- * (one house's, or every seat's). Each is `FloorApi`'s own read.
+ * number, the houses (one, by its word, or all three), the elections
+ * (one house's, or every seat's), or the viewer's own part ({@link FloorMine}).
+ * Each is `FloorApi`'s own read.
  */
 export type FloorSubscriptionParams =
   | { scope: 'docket' }
   | { scope: 'bill'; bill: number }
   | { scope: 'chamber'; house?: string }
-  | { scope: 'election'; house?: string };
+  | { scope: 'election'; house?: string }
+  | { scope: 'mine' };
+
+/**
+ * ⭐ The viewer's OWN part of the floor (owner, 2026-12-11) — read for the
+ * session's own body and pushed to that session alone, never shared:
+ * the position they hold on each bill on the floor, the ranking they cast
+ * in each open Speaker vote (read back by their own slip; nobody else's is
+ * ever read), and the seats they hold, so the screen shows a seat's
+ * buttons only to its holder (the law still refuses everyone else).
+ */
+export interface FloorMine {
+  positions: Array<{ n: number; side: 'support' | 'oppose' }>;
+  ballots: Array<{ house: HouseWord; names: string[] }>;
+  /** The houses whose Speaker the viewer is. */
+  speakerOf: HouseWord[];
+  primeMinister: boolean;
+}
 
 /** A floor scope's answer, as its read gave it. */
 export type FloorSnapshot =
   | { scope: 'docket'; docket: FloorDocket }
   | { scope: 'bill'; bill: BillView }
   | { scope: 'chamber'; chambers: ChamberView[] }
-  | { scope: 'election'; elections: ElectionView[] };
+  | { scope: 'election'; elections: ElectionView[] }
+  | { scope: 'mine'; mine: FloorMine };
 
 // ============================================================================
 // The emote catalogue (what the picker draws)

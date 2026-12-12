@@ -1,0 +1,107 @@
+/**
+ * ⭐ The viewer's own part of the floor (W8b, owner 2026-12-11) —
+ * `FloorLogic.mine`, white-box over the raw logic (`ProxyApi.RAW_TARGET`,
+ * the sanctioned seam; its gate is the facade's, tested in FloorSource):
+ *
+ * - the position the actor's own identity path holds on each bill on the
+ *   floor — not anybody else's, and nothing on a bill off the floor;
+ * - the ranking they cast in each open Speaker vote, by name, read through
+ *   `VoteApi.ownRanking` (their own slip) — only for a vote in its voting
+ *   phase, and only on a vacant seat;
+ * - the seats, asked as the law asks them (`CompactApi.holdsOffice`);
+ * - a character that is not its account's Compact character holds no
+ *   position and no ballot, and is never asked for one.
+ */
+
+import '../../../../../test-bootstrap';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { FloorLogic } from '../FloorLogic';
+import { StuffApi } from '../../../../api/stuff';
+import { ProxyApi } from '../../../../api/proxy';
+import { CompactApi } from '../../../../api/compact';
+import { VoteApi } from '../../../../api/vote';
+import { BillLedger } from '../../../../lib/governance/BillLedger';
+import { ElectionLedger } from '../../../../lib/governance/ElectionLedger';
+
+const ASH = '/platform/agent/Avatar/ash-1';
+const WREN = '/platform/agent/Avatar/wren-1';
+
+function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
+  const proto = FloorLogic.prototype as unknown as Record<string, unknown>;
+  const body = { getIdentityPath: () => ASH };
+  vi.spyOn(proto as never, 'member' as never).mockImplementation((() => ({
+    body,
+    subject: ASH,
+    homeKey: 'ash-1',
+    compact: opts.compact ?? true,
+    playerIds: ['ash-1'],
+    accountKey: 'account:ash',
+  })) as never);
+  vi.spyOn(proto as never, 'reconcile' as never).mockImplementation((async () => {}) as never);
+  vi.spyOn(proto as never, 'windows' as never).mockImplementation((() => ({ certifyWindowS: 3600 })) as never);
+  vi.spyOn(proto as never, 'nowS' as never).mockImplementation((() => 1000) as never);
+  // Bills 12 and 13 on the floor (votes 112, 113), 14 seeking a second.
+  vi.spyOn(proto as never, 'allBills' as never).mockImplementation((async () => [12, 13, 14].map((n) => ({ n, events: [] }))) as never);
+  vi.spyOn(BillLedger.prototype, 'stateAt').mockImplementation(function (this: BillLedger) {
+    const n = (this as unknown as { record: { n: number } }).record.n;
+    return { onFloor: n === 14 ? null : { second: { vote: 100 + n } } } as never;
+  });
+  vi.spyOn(proto as never, 'positionsFor' as never).mockImplementation((async (vote: number) =>
+    vote === 112
+      ? [
+          { subject: WREN, answer: 1, sinceS: 0 },
+          { subject: ASH, answer: 2, sinceS: 0 },
+        ]
+      : [{ subject: WREN, answer: 2, sinceS: 0 }]) as never);
+  // Capital: seat held. Labor: voting (vote 7, Wren and Ash standing). Consumer: nominations.
+  vi.spyOn(proto as never, 'seatHeld' as never).mockImplementation((async (h: { stock: string }) => h.stock === 'capital') as never);
+  vi.spyOn(proto as never, 'openElection' as never).mockImplementation((async (h: { stock: string }) => ({
+    house: h.stock,
+    n: 1,
+    events: [],
+  })) as never);
+  vi.spyOn(ElectionLedger.prototype, 'phase').mockImplementation(function (this: ElectionLedger) {
+    const house = (this as unknown as { record: { house: string } }).record.house;
+    return (house === 'labor' ? { kind: 'voting', vote: 7 } : { kind: 'nominations' }) as never;
+  });
+  vi.spyOn(ElectionLedger.prototype, 'opening').mockImplementation((() => ({ candidates: [WREN, ASH] })) as never);
+  vi.spyOn(proto as never, 'nameOf' as never).mockImplementation((async (s: string) => (s === WREN ? 'Wren' : 'Ash')) as never);
+  const own = vi.spyOn(VoteApi, 'ownRanking').mockImplementation(async (n) => (n === 7 ? [2, 1] : null));
+  const seats = opts.seats ?? [];
+  const holds = vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (who, key) => who === (body as never) && seats.includes(key));
+  const proxy = StuffApi.createSync(() => new FloorLogic());
+  const raw = (proxy as never as Record<symbol, FloorLogic>)[ProxyApi.RAW_TARGET]!;
+  return { raw, own, holds };
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("FloorLogic.mine — the viewer's own part (W8b)", () => {
+  it("⭐ their own position on each bill on the floor, their own ballot by name, no seat", async () => {
+    const { raw, own } = rig();
+    expect(await raw.mine()).toEqual({
+      positions: [{ n: 12, side: 'oppose' }],
+      ballots: [{ house: 'Labor', names: ['Ash', 'Wren'] }],
+      speakerOf: [],
+      primeMinister: false,
+    });
+    // Asked only of the vote in its voting phase, on a vacant seat.
+    expect(own.mock.calls).toEqual([[7]]);
+  });
+
+  it('the seats, as the law asks them', async () => {
+    const { raw, holds } = rig({ seats: ['speaker-labor-house', 'prime-minister'] });
+    const m = await raw.mine();
+    expect(m.speakerOf).toEqual(['Labor']);
+    expect(m.primeMinister).toBe(true);
+    expect(holds.mock.calls.map((c) => c[1]).sort()).toEqual(
+      ['prime-minister', 'speaker-capital-house', 'speaker-consumer-house', 'speaker-labor-house'].sort(),
+    );
+  });
+
+  it('not the Compact character: no position, no ballot asked for, the seats as they are', async () => {
+    const { raw, own } = rig({ compact: false, seats: ['prime-minister'] });
+    expect(await raw.mine()).toEqual({ positions: [], ballots: [], speakerOf: [], primeMinister: true });
+    expect(own).not.toHaveBeenCalled();
+  });
+});

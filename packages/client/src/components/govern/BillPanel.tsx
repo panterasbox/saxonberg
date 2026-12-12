@@ -2,7 +2,8 @@
  * BillPanel — the Govern screen's PANEL: the opened bill (floor S19) — its
  * head and versions, its text, its diff against the law it amends, each
  * house's count and certification, the Prime Minister's part, the
- * positions by name, the buttons its stage takes, and its discussion.
+ * positions by name, the buttons its stage takes (the viewer's own position
+ * marked; the Prime Minister's to the Prime Minister alone), and its discussion.
  *
  * Every figure is `FloorApi.bill`'s, kept current by the floor source; a
  * button sends the sheet's command and the reply is the terminal's.
@@ -13,7 +14,7 @@ import styled from "styled-components";
 import type { BillView, ForumSubjectRecord } from "@saxonberg/types";
 import { useStore } from "../../store/index";
 import { tokens } from "../ui";
-import { useFloor } from "./useFloor";
+import { useFloor, useFloorMine } from "./useFloor";
 import { Act, ArgAct, Line, Opener, Row, Section, TextLine, type Preview, type Send } from "./GovernParts";
 import {
   billActs,
@@ -93,7 +94,7 @@ function BillBody({
   onPreview: Preview;
 }): React.ReactElement {
   const setView = useStore((s) => s.setGovernView);
-  const acts = billActs(bill);
+  const acts = billActs(bill, useFloorMine());
   const versions = versionsLine(bill);
   const changed = bill.diff.filter((d) => d.op !== " ");
   // Its discussion's subject, among those this viewer may read (`forum bill-12`).
@@ -106,8 +107,8 @@ function BillBody({
         {acts.second ? <Act word="second" command={cmd.second(bill.n)} onSend={onSend} onPreview={onPreview} /> : null}
         {acts.position ? (
           <>
-            <Act word="support" command={cmd.support(bill.n)} onSend={onSend} onPreview={onPreview} />
-            <Act word="oppose" command={cmd.oppose(bill.n)} onSend={onSend} onPreview={onPreview} />
+            <Act word="support" command={cmd.support(bill.n)} onSend={onSend} onPreview={onPreview} on={acts.held === "support"} />
+            <Act word="oppose" command={cmd.oppose(bill.n)} onSend={onSend} onPreview={onPreview} on={acts.held === "oppose"} />
             <Act word="drop" command={cmd.drop(bill.n)} onSend={onSend} onPreview={onPreview} />
           </>
         ) : null}

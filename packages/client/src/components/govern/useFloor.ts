@@ -10,6 +10,7 @@
 
 import React from "react";
 import type {
+  FloorMine,
   FloorSnapshot,
   FloorSubscriptionParams,
   SubscriptionChange,
@@ -54,3 +55,16 @@ export function useFloor(params: FloorSubscriptionParams | null): FloorSnapshot 
   }, [key]);
   return snapshot;
 }
+
+/**
+ * ⭐ The viewer's own part of the floor (owner, 2026-12-11) — their
+ * positions, their ballots read back, their seats — pushed to this session
+ * alone. `null` until it answers: a screen that has not heard shows no mark
+ * and no seat's buttons.
+ */
+export function useFloorMine(): FloorMine | null {
+  const snap = useFloor(MINE);
+  return snap?.scope === "mine" ? snap.mine : null;
+}
+
+const MINE: FloorSubscriptionParams = { scope: "mine" };

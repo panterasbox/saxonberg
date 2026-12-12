@@ -783,7 +783,8 @@ follows once the server machinery is final.
   over it; the terminal keeps a strip above the bar.
 
 ⭐⭐ **Every figure is the floor source's** — `SUBSCRIPTION_SOURCES.floor`
-(`FloorSource`, scopes `docket` · `bill` · `chamber` · `election`; see
+(`FloorSource`, scopes `docket` · `bill` · `chamber` · `election` ·
+`mine`; see
 [subscription.md](./subscription.md)), each `FloorApi`'s own public read,
 held by `useFloor`. The client derives no count: a share, a weight, a
 quorum and a date are the server's; only grouping by thousands (`1,840`)
@@ -800,8 +801,22 @@ argument and the word, the forum composer's pattern.
 ⚠ **The screen never decides who may act** (P5). A button shows by the
 STAGE the record is at (a bill seeking a second offers `second`, a count
 waiting certification `certify`/`hold`), never by whether the viewer
-holds a seat or a position: the model answers that, in the terminal, by
-its row (*Only the house's Speaker certifies its count early.*).
+holds a position: the model answers that, in the terminal, by its row.
+⭐ **A seat's buttons are the one exception** (owner, 2026-12-11; floor
+D115): `certify`/`hold`/`release` show only to that house's Speaker and
+`sign`/`veto` only to the Prime Minister — read from the viewer's own
+`mine` scope, which asks the seats as the law does (`holdsOffice`). The
+screen hides; the server still refuses everyone else (*Only the house's
+Speaker certifies its count early.*).
+
+⭐ **The viewer's own, marked** (`useFloorMine`, the `mine` scope — pushed
+to this session alone, floor D114): their position on the bill card
+(`support`/`oppose` pressed), and on the elections page the ballot they
+already cast, read back — *Your ballot: 1. Wren, 2. Ash* — to them and
+nobody else. Fund's row on the front page says *1 member* for one
+(`capitalHouseLine`). Labels are kept as built (*Houses*, *Positions*,
+*Text*, *Speakers*, the back button *‹ ‹page›*, *Room:* as a link) until
+the owner's Govern design session.
 
 ## The widget shelf
 

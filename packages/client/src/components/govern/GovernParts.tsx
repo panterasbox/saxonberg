@@ -125,14 +125,14 @@ export const Opener = styled.button`
   }
 `;
 
-const ActButton = styled.button`
+const ActButton = styled.button<{ $on?: boolean }>`
   font: inherit;
   font-size: ${tokens.font.small};
   padding: 0 ${tokens.space.sm};
   min-height: 1.6rem;
-  border: 1px solid ${tokens.color.borderEmphasis};
+  border: 1px solid ${(p) => (p.$on ? tokens.color.accent : tokens.color.borderEmphasis)};
   border-radius: ${tokens.radius.sm};
-  background: ${tokens.color.actionBg};
+  background: ${(p) => (p.$on ? tokens.color.surfaceAlt : tokens.color.actionBg)};
   color: ${tokens.color.fg};
   cursor: pointer;
   &:hover {
@@ -144,25 +144,33 @@ const ActButton = styled.button`
   }
 `;
 
-/** A button that sends one command — its label the subcommand's word. */
+/**
+ * A button that sends one command — its label the subcommand's word. `on`
+ * marks the viewer's own standing choice (their position on a bill — owner,
+ * 2026-12-11); it is still the command, and sending it again is the law's to answer.
+ */
 export function Act({
   word,
   command,
   onSend,
   onPreview,
   disabled,
+  on,
 }: {
   word: string;
   command: string;
   onSend: Send;
   onPreview: Preview;
   disabled?: boolean;
+  on?: boolean;
 }): React.ReactElement {
   return (
     <ActButton
       type="button"
       data-command={command}
       disabled={disabled}
+      $on={on === true}
+      {...(on !== undefined ? { "aria-pressed": on } : {})}
       onClick={() => {
         onPreview(null);
         onSend(command);

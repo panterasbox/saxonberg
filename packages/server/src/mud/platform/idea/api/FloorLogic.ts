@@ -58,6 +58,7 @@ import type {
   ElectionView,
   FloorAnswer,
   FloorDocket,
+  FloorMine,
   HouseCertificationView,
   HouseFigures,
   HouseWord,
@@ -340,6 +341,55 @@ export class FloorLogic extends ApiLogic {
     if (house === null) return new Refusal('floor-no-such-house', { word: String(word ?? '').trim() });
     await this.reconcile();
     return this.chamberOf(house, await this.allBills());
+  }
+
+  /**
+   * See {@link FloorApi.mine}: the actor's own position on each bill on the
+   * floor (by their identity path, as the positions are held), their own
+   * ranking in each open Speaker vote (`VoteApi.ownRanking` — their slip,
+   * never a name), and the seats they hold, asked as the law asks them
+   * (`CompactApi.holdsOffice`, the check `certify`/`sign` make). Not their
+   * account's Compact character: no position and no ballot (they cannot
+   * hold one), the seats as they are.
+   */
+  @CallSecurity(FloorApiCallers)
+  public async mine(): Promise<FloorMine> {
+    const member = this.member();
+    await this.reconcile();
+    const speakerOf: HouseWord[] = [];
+    for (const h of HOUSES) if (await CompactApi.holdsOffice(member.body, h.seat)) speakerOf.push(h.word);
+    const primeMinister = await CompactApi.holdsOffice(member.body, PRIME_MINISTER);
+    const out: FloorMine = { positions: [], ballots: [], speakerOf, primeMinister };
+    if (!member.compact) return out;
+    const now = this.nowS();
+    const windows = this.windows();
+    for (const bill of await this.allBills()) {
+      const state = new BillLedger(bill).stateAt(now, windows);
+      if (state.onFloor === null) continue;
+      const held = (await this.positionsFor(state.onFloor.second.vote)).find((p) => p.subject === member.subject);
+      if (held?.answer === 1) out.positions.push({ n: bill.n, side: 'support' });
+      else if (held?.answer === 2) out.positions.push({ n: bill.n, side: 'oppose' });
+    }
+    for (const h of HOUSES) {
+      if (await this.seatHeld(h)) continue;
+      const record = await this.openElection(h);
+      if (record === null) continue;
+      const phase = new ElectionLedger(record).phase(windows.certifyWindowS);
+      if (phase.kind !== 'voting') continue;
+      const ranking = await VoteApi.ownRanking(phase.vote);
+      if (ranking === null) continue;
+      const opening = new ElectionLedger(record).opening(phase.vote);
+      if (opening === null) throw new Error(`FloorLogic: election ${h.stock}/${record.n} names vote ${phase.vote}, which it never opened`);
+      const names = await Promise.all(
+        ranking.map((a) => {
+          const subject = opening.candidates[a - 1];
+          if (subject === undefined) throw new Error(`FloorLogic: vote ${phase.vote} has no answer ${a}`);
+          return this.nameOf(subject);
+        }),
+      );
+      out.ballots.push({ house: h.word, names });
+    }
+    return out;
   }
 
   /** See {@link FloorApi.capitalHouseFigures}: the roll's sum and size. */
@@ -830,6 +880,9 @@ export class FloorLogic extends ApiLogic {
       if (ranking.length === 0) throw new Error('FloorApi.ballot: a ballot ranks at least one name (the view requires one)');
       const castRefused = await VoteApi.cast(phase.vote, ranking);
       if (castRefused !== null) return this.no(castRefused.reason, castRefused.facts);
+      // ⭐ The voter's own screen reads their ballot back (D114): poked for
+      // THEIR body alone — a secret ballot changes no public read.
+      SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, member.body);
       return this.yes('floor-election-ballot', { names: ranked, until: this.dateWords(phase.closesAtS, true) });
     });
   }
@@ -1511,7 +1564,8 @@ export class FloorLogic extends ApiLogic {
    * P17: a method call to its one consumer, no event (floor S16). Called
    * after every filing (an act's, and each reconcile that appended) and
    * every position cast or dropped; a secret ballot moves no deadline and
-   * changes no read, so it calls nothing.
+   * changes no public read, so it calls nothing (it pokes its voter's own
+   * screen alone, D114).
    */
   private written(): void {
     this.writes += 1;

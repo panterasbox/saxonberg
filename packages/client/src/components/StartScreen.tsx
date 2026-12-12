@@ -103,6 +103,7 @@ import { ModerationLog } from "./front/ModerationLog";
 import { Seal } from "./frame/Seal";
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
+import { capitalHouseLine } from "./govern/floorWords";
 
 const Glyph = styled.svg`
   flex: none;
@@ -501,7 +502,7 @@ export const StartScreen: React.FC = () => {
                               total capital and its members, real or absent. */}
                           {c.name === "Fund" && capitalHouse ? (
                             <CapitalHouseLine data-testid="capital-house">
-                              {`The Capital House — ${capitalHouse.capital.toLocaleString("en-US")} capital · ${capitalHouse.members.toLocaleString("en-US")} members`}
+                              {capitalHouseLine(capitalHouse.capital, capitalHouse.members)}
                             </CapitalHouseLine>
                           ) : null}
                         </ChamberBody>
