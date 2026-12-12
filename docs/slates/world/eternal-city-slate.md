@@ -1,5 +1,7 @@
 # Eternal City slate — the city stood up to supply the bar
 
+> **Maturity:** designed · 2026-12-11 (§ 6o room by room with the owner) — Market Street in requirements: [alpha-places](../../requirements/alpha-places-requirements.md); freight out
+
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only, self-service, importer labels) and the
@@ -438,8 +440,8 @@ double duty ([moderation-slate](../society/moderation-slate.md) § 25h placed th
   Street. **Open:** whether the stand-in becomes the city's freight terminal (moved from Wharfside), beside the shops
   that import everything.
 - **What the bar repoints to it, in the build that folds the placeholders into tests:** its 37 par lines (the Terminus
-  distributor → the four shops), its bank (Goodkin's branch), its power (the Terminus grid → Market Street's intertie
-  and feeder), and its terminal's destination.
+  distributor → the four shops), its bank (Goodkin's branch), its power (⚠ struck 2026-12-11: the bar has no grid wiring to repoint — Market Street's
+  intertie powers Market Street only), and its terminal's destination.
 - **Land first:** hotfix #269 (the lounge's mana-only ride posts to a null account) and the money audit (the branch's
   deposit and withdraw races, #273, are live-world now).
 - **The guild hall and the studio are not here** — both are in Saxonberg, on B Street

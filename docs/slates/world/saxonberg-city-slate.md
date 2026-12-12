@@ -1,5 +1,7 @@
 # Saxonberg city slate — the demo capital, built now because the prison is
 
+> **Maturity:** designed · 2026-12-11 (§ 8k–8l room by room with the owner) — in requirements: [alpha-places](../../requirements/alpha-places-requirements.md)
+
 > ⭐ **2026-11-29: the city grows with the Compact** (§ 8d) — buildings open where their systems ship;
 > the rest are empty lots on the axis until theirs do. ⚠ Corrected the same day: `/world/saxonberg` is a
 > declared, **empty** title extent in the platform pack, held — like every unheld extent — by the Office of
@@ -579,7 +581,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     THE COMPACT (money in circulation, the Governor's rate — **the public read the bank owes**, a small build), **BY HAND**
     (every override and retirement with its reason — #274's guarantee made visible), the Governor's door. *"This bank does
     not serve people, it serves the money."* No counter, no NPC.
-12. **A Street — Residence Row** — six red-brick row houses with colored doors (the yellow one is number 4), stoops and
+12. ⛔ **Not in the alpha** (the owner, 2026-12-11: *"there's no residences yet just the PM mansion which is empty"*) — A Street is not built; the text below is kept for when residences come. **A Street — Residence Row** — six red-brick row houses with colored doors (the yellow one is number 4), stoops and
     boot scrapers, lindens behind a fence. **The six units open in the alpha** (the owner) — **the alpha's only real
     beds: a lease on Residence Row is the first thing worth buying**, the lounge couch the free night. **One NPC, the
     letting agent**, in the lettings office at number 1 (LETTINGS — RESIDENCE ROW — ENQUIRE WITHIN), leasing by the
@@ -654,3 +656,28 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
 8. **Residency** (§ 8b) — may anyone become a resident, and so vote for the mayor, or is it the capital's
    own policy, like its TPA access?
 9. **The mayor's pen** (§ 8b) — confirm the municipal committee's grants.
+
+## Reuse ledger for the plan
+<a id="reuse-ledger-for-the-plan"></a>
+
+For [alpha-places-requirements](../../requirements/alpha-places-requirements.md) (2026-12-11). Every row is one the plan
+must account for.
+
+| concept | what already does it | this build |
+|---|---|---|
+| a terminal | `TpaTerminal` (tpa pack), `FastTravel` ride + `getArrivalRoom()` = the terminal's container | reuse; the booth is a terminal whose container is a vessel |
+| a room you step into | `ExitableVessel` + the coach row (`go <vessel>`, its own seal, interior volume) | reuse for the booth |
+| the house rule's list | Dave's machinery (the bar's barred list) | reuse for the booth's list |
+| a door that refuses | `LockableMixin` + `lib/lock/Lock`, `canPass = !isLocked() \|\| opensFor(mover)` | generalize `opensFor` by a record naming seats/bodies (locks-requirements' record rung) |
+| who holds a seat / is a member | `GovernmentApi.holdsSeat`, employment seats, Organization membership, `AccessApi.can` | reuse as the record's reader |
+| an unstaffed counter | `AttendancePoint` / `Stock` with `staffingPolicy: self-service`; the nightly refill | reuse for the four shops |
+| trade only | a seat that `purchases` (employment) | reuse |
+| a bank counter | `BankCounter` (Goodkin's Terminus row as the pattern) | reuse, one row |
+| a counter's staff | Business `positions` + `rosterSlots`, `serverPositionKeys`; `Extra` (a role) | reuse; first `Extra` behind a counter |
+| the restock | the bar's par lines (`supplier:`), Mara's `restocks` duty, haulage bounties, the receiving bench | repoint the supplier only |
+| the guild, the studio's business | Terminus rows `the-moderators-guild`, `bobalu-smallberries-productions` | move (rename the studio) |
+| a flag | `Flag`/`Flagstaff` classes; `OnAirSign` (derived from presence in its room) | reuse; the flag reads a seat-holder's presence in a named room |
+| a bell | the `ring` verb; a bell rings into the next street | reuse; the bell also notices the PM's seat |
+| a tips box | the `tip` verb into a jar | reuse |
+| power | `/system/energy/thing/Intertie`, feeders | reuse for Market Street only |
+| new players' stops | `fasttravel.bornWithNodes` | repoint |
