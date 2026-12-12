@@ -124,11 +124,35 @@ prompts — the same composed state the `look` pipeline reads (a location's
 description + contents + exits + door state; a species' description +
 bodyplan + material). The image is a render of the standard-model.
 
-- **Style**: one locked house aesthetic (Beatrix-Potter / E.H.-Shepard
-  watercolor) shared verbatim by every generation, so the library reads
-  as one book rather than variable AI output.
-- **Provider**: `gpt-image-1` (no Anthropic image model). `OPENAI_API_KEY`
-  in `packages/server/.env`.
+- **Style** ⭐ (owner, 2026-12-11 — replaces the Potter watercolor): still a
+  **storybook** — one plate beside a lot of text — but dressed to match the
+  Civic interface: **Art Deco over Greco-Roman civic, whimsical and gently
+  surreal, with ample saturated color** (the old plates' biggest lack). Two
+  registers, each one locked string shared verbatim:
+  - **Places — Deco engraving.** Fine engraved line and cross-hatching, boldly
+    hand-colored; Deco geometry everywhere (sunbursts, chevrons, stepped forms,
+    fluted columns, brass and bronze); neoclassical civic grandeur, played
+    straight. No people, no legible lettering.
+  - **Portraits — Deco poster.** Bold simplified shapes, clean geometric
+    contours, airbrushed gradients, a monumental neoclassical Deco backdrop.
+    One ADULT, full-length three-quarter, the same framing for every species
+    so the picker reads as a set; everyday clothes of the city — **never a
+    toga, armor or weapons** (the classical feel lives in the rendering and the
+    architecture, not the costume).
+  - **The palette, in both:** ultramarine and lapis, brass and gold,
+    verdigris and malachite, terracotta and ochre, a little crimson, ivory —
+    the interface's own colors. Luminous and jewel-toned, never sepia.
+  - ⚠ Deco in general, never a recreation of any one game's look. Name no
+    living-copyright artist in a prompt (the provider refuses it); describe
+    the style instead.
+  - The comparison that chose it (eight looks × bar, human, orc) is a private
+    artifact; the chosen strings are in the generation record of the alpha
+    set.
+- **Provider**: OpenAI image API. ⚠ `gpt-image-1` was retired — the pipeline
+  is broken until it names a current model (`gpt-image-2.6-sunburst` made the
+  2026-12-11 set). The style strings and the model belong in **data**, not in
+  `illustrate.ts` (#287).
+  `OPENAI_API_KEY` in `packages/server/.env`.
 - **Serving**: S3 bucket `panterasbox-media` (us-west-2, public-read).
   Content stores the key; the client builds the URL.
 
