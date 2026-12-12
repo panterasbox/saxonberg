@@ -639,6 +639,14 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
   city's identity is not its prison, and a lot announcing one would be decoration before its time.
 - **The TPA headquarters** — not a room: the bare platform at the top of the Square's west steps.
 
+## 8n. The Tidewater and the embankment (2026-12-12) **[DECIDED — the owner]**
+
+Every body produces waste before the alpha, so the city needs a sewer, and a sewer needs a river
+([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1c). **The Tidewater** — a broad tidal
+river along the city's west edge, as the Potomac runs past the Mall. **The embankment** is one new room: a stone quay above
+the water, the river rising and falling through the day; its exit from the city is the room author's. The city's
+**intake is upstream** and **the sewer's outfall downstream**; the prison drains to the city's sewer.
+
 ## 8m. Who reaches Saxonberg in the alpha (2026-12-12) **[DECIDED — the owner]**
 
 Only moderators: the Moderators' Guild is a TPA ticket agency and issues a Saxonberg ticket on joining; a first trip
