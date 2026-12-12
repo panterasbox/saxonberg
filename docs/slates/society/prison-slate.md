@@ -301,6 +301,33 @@ commissions all the prisons in the first place."*
 
 Loaded on demand: the gate, intake, and the cell block (a warren, a cell minted per prisoner).
 
+### 0n. When the court lifts a hold — release (2026-12-12) **[DECIDED for alpha — the owner: *"for alpha this is all fine"*]**
+
+The owner's case: *"I just meant I deny the hold … they have to get out of prison they're currently held in."* Lifting
+ships — **`court decide <#> lift`** ends the hold at once ([court.md](../../subsystems/court.md) § The states). For a person
+in a cell:
+
+1. **The custody record closes — *lifted by the court*.** Nothing is erased; the public log shows it was lifted.
+2. **The uniform comes off; their clothes and property come back** (the phone included), at once.
+3. **They are returned where they were taken**, by `teleport()` — the court found they should not have been held, so the
+   Saxonberg gate (somewhere they may have no way home from) would add insult. If that spot is gone or unsafe (a ship that
+   sailed, a sealed room), the re-entry ladder outside custody decides; offline, they wake free at next login the same way.
+4. **Told plainly** — *"The court lifted the hold. You're free."* — and the moderator told.
+5. **The moderator's reversal rate counts it** — the accountability that ships, published per seat
+   ([moderation.md](../../subsystems/moderation.md)).
+6. **No compensation** — a hold reviewed and lifted within the week is due process working, not a wrong.
+
+**The seven-day lapse** (§ 0l) takes the same path, with its own line: *"The court did not hear your case within seven
+days. You're released, and the case is closed."*
+
+⭐ **Later — a real release.** The owner: *"I'd prefer to give them a real 'getting released' experience."* The alpha
+teleports them home; the fuller prison gives release beats as intake has (§ 0i): the property window, their own clothes,
+the walk to the gate, the door opening onto Saxonberg — the mirror of the walk in.
+
+⚠ **A gap, named:** a prisoner's **dependents** run on the one clock ([pace-slate](../engine/pace-slate.md) § 5b), so a member
+held for weeks comes back to pets and plants that lived through it. Custody may owe a prisoner's dependents care (real
+arrests sometimes call someone for the dog). Not designed.
+
 ### 0j. Still open
 
 - the jail subcommand's name and flags (requirements);
