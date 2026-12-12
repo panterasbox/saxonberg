@@ -638,6 +638,12 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
   city's identity is not its prison, and a lot announcing one would be decoration before its time.
 - **The TPA headquarters** — not a room: the bare platform at the top of the Square's west steps.
 
+## 8m. Who reaches Saxonberg in the alpha (2026-12-12) **[DECIDED — the owner]**
+
+Only moderators: the Moderators' Guild is a TPA ticket agency and issues a Saxonberg ticket on joining; a first trip
+registers the stop for good, and a mod who leaves keeps it. Saxonberg is on no one's starting list.
+[fast-travel-slate](../engine/fast-travel-slate.md) § *Ticket agencies*.
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.

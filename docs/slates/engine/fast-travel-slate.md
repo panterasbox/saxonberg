@@ -399,3 +399,37 @@ power).
    booth* — the seat/arrival path must work with a vessel host, not only a room or the lounge's warren; the board label
    is authored (a vessel has no address); the booth is fixed in place (a vessel's on-move weather reset never fires);
    the ribbed glass hides who is inside from the street.
+
+## ⭐⭐ Ticket agencies — who may issue tickets to where (2026-12-12) **[DECIDED — the owner: *"automatic, they keep it, write it up"*]**
+
+The owner, on who reaches Saxonberg in the alpha: *"I dunno if I want people going to Saxonberg yet that aren't mods. I
+do think the TPA may want some more specialized bylaws for certain members of certain institutions or offices that get
+special treatment on its lines. I hesitate to make it too complicated, I feel like ticketing solves most of this without
+making the terminals too big of a deal … the TPA should issue them authority to make tickets to Saxonberg or something."*
+
+1. **The TPA appoints agents.** An **agency** is a grant held on the TPA Authority: *this organization may issue
+   tickets to this stop, to these people.* A transit authority's ticket agents (a travel agent, an employer's
+   commuter-pass office) are the real model. It is data on the Authority — the handle pattern
+   ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § The handle audit) — and nothing is
+   special-cased in a booth.
+2. **The booth asks one question, unchanged:** does this rider hold a ticket for that stop, or a registration? Who may
+   *issue* tickets is the TPA's record. A newcomer sees a stop on the board they cannot reach yet — honest, and a little
+   enticing.
+3. **The alpha's two agencies:**
+
+   | agent | issues tickets to | to whom | how |
+   |---|---|---|---|
+   | **Dave's Bar** | Market Street | its runners | **by hand** — Dave, in person: *"On the house. Don't get lost."* ([eternal-city-slate](../world/eternal-city-slate.md) § 6f item 4, § 6g) — now an agency, not a special case |
+   | **the Moderators' Guild** | **Saxonberg** | its members | **automatically, on joining** (the owner: *"automatic"*) — the guild is not a bar, and joining the moderators needs no ritual |
+
+4. **A first trip registers the stop for good** (the shipped rule — the ticket buys an introduction, never ongoing
+   access). **A mod who leaves the guild keeps Saxonberg** (the owner: *"they keep it"*); undoing a registration would
+   be a new mechanic for little gain.
+5. **Saxonberg is not on anyone's starting list.** The born-with floor stays the lounge alone
+   ([fasttravel.md](../../subsystems/fasttravel.md) § *Unlock = scan-to-register*); in the alpha only moderators reach
+   the capital. (Rejected the same day: Saxonberg on everyone's floor as *a citizen's right to reach the seat of
+   government*.) More stops and more agents are more grants on the same record — the *specialized bylaws* the owner
+   named, without making the terminals a bigger deal.
+6. **For the plan:** the shipped `TicketWindow`/`TravelTicket` (first-hour !821) is the issuing surface a hand agency
+   uses (§ *The ticket*); an automatic agency mints on the guild's join through the same gated door
+   (`FastTravel.sellTicket`'s tail, the slate's noted attach point).

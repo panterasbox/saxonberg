@@ -475,6 +475,22 @@ sustaining, you should be able to play the game without ever leaving the lounge 
 What it needs built: the cushioned floor as a middling rest surface, the low table, the logout and login lines; the first-waking line; the regulars' greeting moved
 to the first waking. Small — the launch-world or launch-walk build.
 
+## ⭐⭐ The way out (2026-12-12) **[DECIDED — the owner]**
+
+- **The lounge's TPA booth is the only way out** — the lounge shares no ground with any city
+  ([eternal-city-slate](./eternal-city-slate.md) § 4). The ride out is free (the cellar's mana); the ride back costs
+  about 1z. The booth is the one designed 2026-12-11 ([fast-travel-slate](../engine/fast-travel-slate.md) § *The TPA
+  booth*), and the leaving is ceremony on the act, not a doorway (§ *The threshold is PSYCHOLOGICAL*): *"Mara steps into
+  the booth. The console chimes, and she's gone."*
+- **Market Street is reached by Dave's ticket** — ask a bartender *"looking for work?"*, Dave takes you on as a runner
+  and hands you the ticket (eternal-city-slate § 6g). Your first run registers Market Street for good.
+- **Saxonberg is reached only by moderators** in the alpha — the Moderators' Guild is a TPA **ticket agency** and issues
+  a Saxonberg ticket automatically on joining (fast-travel-slate § *Ticket agencies*).
+- **When Dave has gone home** (he is in from noon to about nine at night, game time) a newcomer waits for him — *"Dave's
+  gone home. He's in from noon."* Accepted: the lounge is self-sustaining.
+- ⚠ **Where the booth stands** — *one booth per place*, and the lounge is one place whose rooms bud: the lean is one
+  booth in the room where arrivals land, the other rooms pointing to it. Not yet ruled.
+
 ## ⭐⭐⭐ Player-driven growth: it is not "spawn a room," it is START A TABLE
 
 Reframing the *act* fixes the floor for free. You are not creating
