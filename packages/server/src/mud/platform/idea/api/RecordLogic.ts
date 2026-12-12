@@ -165,15 +165,16 @@ function terms(search: string): string[] {
 }
 
 /**
- * The corpus-agnostic fallback matcher.
+ * The match rule `recall` uses (audience-writes G2, owner 2026-12-11:
+ * *substring, all words*): every searched word, case-insensitive, as a
+ * substring of the row's text — `lant` finds *lantern*, `wren lantern`
+ * needs both, `lanterns` does not find *lantern*.
  *
- * ⚠ Mongo `$text` is the fast path and the reason the indexes exist,
- * but it is **stemmed and language-aware**, which means it misses the
- * substring searches players actually type (`recall thermo`). Every
- * scope therefore runs `$text` first and falls back to a bounded
- * case-insensitive scan when it returns nothing. That is not a second
- * search engine — it is the same query with the index turned off, and
- * D5's "no relevance tuning" still holds.
+ * ⭐ For your own lines (the `frames` scope) it is THE rule: there is no
+ * text index on `player_frames` (it was ~40 % of the collection's bytes),
+ * and the scan is bounded by the player's own window. The wiki and forum
+ * scopes still try their `$text` index first and fall back to this — the
+ * same query with the index turned off.
  */
 function looseMatch(
   row: Record<string, unknown>,
@@ -305,8 +306,11 @@ export class RecordLogic extends ApiLogic {
     this.buffer = [];
     if (!connected()) return;
 
-    const touched = new Set<string>();
-    for (const row of batch) touched.add(row.owner);
+    // Frames per owner in this drain: the trim counts FRAMES (D10), so the
+    // store runs to `window + slack` frames as the schema doc says, not to
+    // `window` + 64 drains.
+    const touched = new Map<string, number>();
+    for (const row of batch) touched.set(row.owner, (touched.get(row.owner) ?? 0) + 1);
     // ⭐ One round trip for the drain, not one per frame (db-performance
     // H5): every row is an insert, so the batch is a list of docs.
     try {
@@ -319,8 +323,8 @@ export class RecordLogic extends ApiLogic {
     }
 
     const window = readInt(AppSettingKeys.recordFrameWindow, DEFAULT_WINDOW);
-    for (const owner of touched) {
-      const n = (this.sinceEvict.get(owner) ?? 0) + 1;
+    for (const [owner, frames] of touched) {
+      const n = (this.sinceEvict.get(owner) ?? 0) + frames;
       if (n < EVICT_SLACK) {
         this.sinceEvict.set(owner, n);
         continue;
@@ -500,24 +504,17 @@ export class RecordLogic extends ApiLogic {
     limit: number,
   ): Promise<RecallHit[]> {
     if (!owner) return [];
-    let rows: Record<string, unknown>[] = [];
-    try {
-      rows = await PersistApi.find(
-        Collections.PlayerFrames,
-        { owner, $text: { $search: want.join(' ') } },
-        { sort: { seq: -1 }, limit },
-      );
-    } catch {
-      rows = [];
-    }
-    if (rows.length === 0) {
-      const all = await PersistApi.find(
-        Collections.PlayerFrames,
-        { owner },
-        { sort: { seq: -1 }, limit: 5000 },
-      );
-      rows = all.filter((r) => looseMatch(r, ['body'], want)).slice(0, limit);
-    }
+    // ⭐ One read of the owner's own window, newest first (D9): the store
+    // holds at most `window + slack` frames per player, so this is bounded
+    // by what the player could ever recall. Not the pending buffer — a
+    // frame is searchable once it is flushed (within a second).
+    const window = readInt(AppSettingKeys.recordFrameWindow, DEFAULT_WINDOW);
+    const all = await PersistApi.find(
+      Collections.PlayerFrames,
+      { owner },
+      { sort: { seq: -1 }, limit: window + EVICT_SLACK },
+    );
+    const rows = all.filter((r) => looseMatch(r, ['body'], want)).slice(0, limit);
     return rows.map((r) => ({
       scope: 'frames' as const,
       title: String(r.topic ?? ''),

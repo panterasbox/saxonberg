@@ -42,17 +42,16 @@ indexes:
   - keys: { owner: 1, seq: -1 }
     why: |
       The load-bearing one. `{owner, seq}` serves the backfill read (newest
-      N for one owner), the `recall` scan, AND the eviction delete (`seq <=
-      high - window`) — which is why bounding the window costs one indexed
-      range delete rather than a count-and-scan.
-  - keys: { owner: 1, body: "text" }
-    text: true
-    why: |
-      ⚠ COMPOUND on `owner` first, deliberately. Mongo allows one text index
-      per collection, and an equality prefix is the only way a per-owner
-      text search uses it: a bare `{body:'text'}` would scan every player's
-      frames and filter afterwards, which on the highest-volume collection
-      in the system is the difference between a query and a crawl.
+      N for one owner), the `recall` search (the owner's window, newest
+      first, matched word by word in process), AND the eviction delete
+      (`seq <= high - window`) — which is why bounding the window costs one
+      indexed range delete rather than a count-and-scan.
+
+      ⚠ There is deliberately NO text index (audience-writes D9): the old
+      `{owner, body: text}` was ~40 % of this collection's bytes and every
+      heard line paid for it; a search reads at most one player's window.
+      A world that built it before keeps it until it is dropped by hand
+      (nothing drops an undeclared index).
   - keys: { commandId: 1 }
     partialFilterExpression: { commandId: { $exists: true } }
     why: |

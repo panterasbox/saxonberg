@@ -23,6 +23,7 @@ import Avatar from '../../platform/agent/PrimaryAvatar';
 import Interactive from '../../platform/idea/Interactive';
 import { User } from '../../lib/identity/User';
 import { RecordApi } from '../record';
+import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { AppApi } from '../app';
 import { AppSettingKeys } from '../../lib/config/AppSettings';
 import { Collections } from '../../lib/persistence/Collections';
@@ -319,6 +320,87 @@ describe('owner-only', () => {
     expect(hits).toHaveLength(1);
     expect(hits[0]!.scope).toBe('frames');
     expect(hits[0]!.excerpt).toContain('anvil');
+  });
+});
+
+/**
+ * ⭐ Recall over your own lines (audience-writes W3, G2 — owner,
+ * 2026-12-11: *substring, all words*). No text index: one read of the
+ * owner's window, matched in process.
+ */
+describe('recall over frames — every word, as a substring (audience-writes G2)', () => {
+  async function lines(...bodies: string[]): Promise<Avatar> {
+    const b = makeAvatar('p-b');
+    for (const body of bodies) deliver(b, frame(body));
+    await RecordApi.flush();
+    return b;
+  }
+  const found = async (who: Avatar, search: string): Promise<string[]> =>
+    (await recallAs(who, 'frames', search)).map((h) => h.excerpt);
+
+  it('part of a word finds it; two words need both; a longer word does not find a shorter', async () => {
+    const b = await lines('Wren says, "Bring the lantern down to the bar."', 'Remy says to you, "Lantern\'s behind the stool."');
+    expect(await found(b, 'lantern')).toHaveLength(2);
+    expect(await found(b, 'lant')).toHaveLength(2);
+    expect(await found(b, 'wren lantern')).toHaveLength(1);
+    expect((await found(b, 'wren lantern'))[0]).toContain('Wren');
+    expect(await found(b, 'lanterns')).toHaveLength(0);
+  });
+
+  it("another owner's line is never found", async () => {
+    const a = makeAvatar('p-a');
+    deliver(a, frame('the anvil rang'));
+    const b = await lines('a bell rings');
+    expect(await found(b, 'anvil')).toHaveLength(0);
+    expect(await found(a, 'anvil')).toHaveLength(1);
+  });
+
+  it('reads one owner-only window, newest first, and never asks for $text', async () => {
+    vi.spyOn(AppApi, 'setting').mockImplementation((key: string) =>
+      key === AppSettingKeys.recordFrameWindow ? '3' : '',
+    );
+    const b = await lines('lantern one', 'lantern two');
+    const pm = PersistenceManager.get();
+    vi.mocked(pm.find).mockClear();
+    await found(b, 'lantern');
+    const calls = vi.mocked(pm.find).mock.calls.filter(([c]) => c === Collections.PlayerFrames);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]![1]).toEqual({ owner: 'p-b' });
+    expect(calls[0]![2]).toMatchObject({ sort: { seq: -1 }, limit: 3 + 64 });
+  });
+
+  it('the wiki scope still tries its own text index first', async () => {
+    const pm = PersistenceManager.get();
+    vi.mocked(pm.find).mockClear();
+    const b = makeAvatar('p-b');
+    await ExecutionContextApi.runRoot(null, 'test.recall', async () => {
+      ExecutionContextApi.tagActingAuthor(b);
+      return RecordApi.recall('wiki', 'lantern');
+    }, { acting: { boundary: 'test' } });
+    const queries = vi.mocked(pm.find).mock.calls.map(([, q]) => q as Record<string, unknown>);
+    expect(queries.some((q) => '$text' in q)).toBe(true);
+  });
+});
+
+describe('the trim counts frames (audience-writes D10)', () => {
+  it('64 frames in ONE drain trim the owner back to the window', async () => {
+    vi.spyOn(AppApi, 'setting').mockImplementation((key: string) =>
+      key === AppSettingKeys.recordFrameWindow ? '2' : '',
+    );
+    const a = makeAvatar('p1');
+    for (let i = 1; i <= 64; i++) deliver(a, frame(`frame ${i}`));
+    await RecordApi.flush();
+    expect(storedFor('p1').map((r) => r.body)).toEqual(['frame 63', 'frame 64']);
+  });
+
+  it('63 frames do not trim yet', async () => {
+    vi.spyOn(AppApi, 'setting').mockImplementation((key: string) =>
+      key === AppSettingKeys.recordFrameWindow ? '2' : '',
+    );
+    const a = makeAvatar('p1');
+    for (let i = 1; i <= 63; i++) deliver(a, frame(`frame ${i}`));
+    await RecordApi.flush();
+    expect(storedFor('p1')).toHaveLength(63);
   });
 });
 

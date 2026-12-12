@@ -199,7 +199,7 @@ describe('reception — once per utterance, once per listener per game day (audi
     const now = gameNow();
     store.set('heard', { _id: 'heard', subject: SPEAKER, source: L1, kind: 'reception', signal: { commandId: 'old' }, at: now - 3600, groups: [], locality: null });
     store.set('stale', { _id: 'stale', subject: SPEAKER, source: L2, kind: 'reception', signal: { commandId: 'older' }, at: now - DAY - 1, groups: [], locality: null });
-    store.set('seed', { _id: 'seed', subject: SPEAKER, source: '/world/lounge', kind: 'reception', signal: { seeded: true }, at: now - 10, groups: [], locality: '/world/lounge' });
+    store.set('seed', { _id: 'seed', subject: SPEAKER, source: '/test/somewhere', kind: 'reception', signal: { seeded: true }, at: now - 10, groups: [], locality: '/test/somewhere' });
     await bootRenown();
     expect([...window().entries()]).toEqual([[`${SPEAKER}|${L1}`, now - 3600]]);
     utterance('c1', L1, L2);
@@ -318,7 +318,7 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
   });
 
   it("an NPC listener in a player's group: the ref, read from the player's side", async () => {
-    const NPC = '/world/lounge/agent/cast/remy';
+    const NPC = '/test/somewhere/agent/remy';
     body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [{ ref: 'managed:g5', name: 'Staff', memberIds: ['p-spk', NPC] }] });
     body({ stuffId: 's-npc', identity: NPC });
     await bootRenown();
