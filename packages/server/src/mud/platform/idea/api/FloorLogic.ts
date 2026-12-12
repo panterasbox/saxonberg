@@ -606,7 +606,7 @@ export class FloorLogic extends ApiLogic {
     const outside = await this.admission(body, member, null);
     if (outside !== null) return outside;
     const answer = side === 'support' ? 1 : 2;
-    const held = (await this.asWorld(() => VoteApi.positionsOf(onFloor.vote))).find((p) => p.subject === member.subject);
+    const held = (await VoteApi.positionsOf(onFloor.vote)).find((p) => p.subject === member.subject);
     if (held?.answer === answer) {
       return this.no(side === 'support' ? 'floor-already-support' : 'floor-already-oppose', { n: onFloor.n });
     }
@@ -945,8 +945,7 @@ export class FloorLogic extends ApiLogic {
         });
         await this.appendElection(body, record, [{ kind: 'closing-opened', vote, atS: this.nowS() }]);
       }
-      const open = vote;
-      const held = (await this.asWorld(() => VoteApi.positionsOf(open))).find((p) => p.subject === member.subject);
+      const held = (await VoteApi.positionsOf(vote)).find((p) => p.subject === member.subject);
       if (held?.answer === choice) {
         return this.no(side === 'close' ? 'floor-election-already-close' : 'floor-election-already-keep', {});
       }
@@ -1584,7 +1583,7 @@ export class FloorLogic extends ApiLogic {
     const positions = this.floorOf(body).positions;
     let kept = positions.get(vote);
     if (kept === undefined) {
-      kept = this.asWorld(() => VoteApi.positionsOf(vote));
+      kept = VoteApi.positionsOf(vote);
       positions.set(vote, kept);
       // A read that failed is not kept: the next asks again.
       kept.catch(() => positions.delete(vote));
@@ -1893,7 +1892,10 @@ export class FloorLogic extends ApiLogic {
    * bills, elections and votes may sit under a path only its people read,
    * and the floor's own walk — a wake has no actor — must read them all.
    * Whether the PERSON asking may read is asked once, at each public read's
-   * door ({@link readRefusal}); an act asks the roll instead (D128).
+   * door ({@link readRefusal}); an act asks the roll instead (D128). ⚠ Only
+   * the document store's reads go through here: the system frame is not the
+   * floor, so a call gated to the floor (`VoteApi`'s) is made outside it —
+   * a vote is no path, and its positions are read as the floor itself.
    */
   private asWorld<T>(read: () => Promise<T>): Promise<T> {
     return AccessApi.asWorld('floor', read);
