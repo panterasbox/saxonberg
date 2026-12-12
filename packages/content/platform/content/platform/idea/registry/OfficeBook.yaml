@@ -1,0 +1,9 @@
+# The offices' book of rings not yet answered (alpha-places D20b): one
+# `office-rings` document per office under the platform's own branch,
+# written only by this register — a bell rung while its office's holder is
+# away keeps the ring here, and the holder is told at their next sign-in.
+class: /platform/idea/registry/OfficeBook
+data:
+  registerOwner: /platform
+  registerPrefix: /platform/offices
+  registerKind: office-rings

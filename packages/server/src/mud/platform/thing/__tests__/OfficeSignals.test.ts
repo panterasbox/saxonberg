@@ -19,6 +19,12 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { Mml } from '../../../api/mml';
 import { Quantity } from '../../../lib/quantity';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+import { DocumentApi } from '../../../api/document';
+import { TemplatePaths } from '../../../lib/paths';
+import OfficeBook from '../../idea/registry/OfficeBook';
+import OfficeRegistry from '../../idea/registry/OfficeRegistry';
+import { CitizenMixin } from '../../../lib/governance/Citizen';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import Location from '../../../lib/place/Location';
 import { Idea } from '../../../lib/stuff/Idea';
 import { SensorMixin } from '../../../lib/message/Sensor';
@@ -37,6 +43,15 @@ class Person extends SensorMixin(ContainableMixin(NamedMixin(Idea))) {
   protected override handleMessage(msg: unknown): void {
     const body = (msg as { body?: unknown }).body ?? msg;
     this.heard.push(Mml.flatten(String(body)));
+  }
+}
+
+/** A Compact character signing in — the caller the read admits. */
+class Character extends CitizenMixin(ContainableMixin(NamedMixin(Idea))) {
+  static _mixinName = 'OfficeSignalsCharacter';
+  playerId = '';
+  public override getPlayerId(): string {
+    return this.playerId;
   }
 }
 
@@ -116,6 +131,16 @@ describe('OfficeFlagstaff — the flag flies while the holder is in the office (
 });
 
 describe('OfficeBell — a ring reaches the office (D20b)', () => {
+  /** The document store, as durable as the database: it outlives a restart. */
+  const filed = new Map<string, Record<string, unknown>>();
+
+  function standBook(): OfficeBook {
+    const book = makeStuffAtPath(() => new OfficeBook(), TemplatePaths.officeBook);
+    book.setRegisterOwner('/platform');
+    book.setRegisterPrefix('/platform/offices');
+    book.setRegisterKind('office-rings');
+    return book;
+  }
   function bell(): OfficeBell {
     const b = makeStuff(() => new OfficeBell());
     b.setAnswersTo({ office: 'prime-minister' });
@@ -127,6 +152,34 @@ describe('OfficeBell — a ring reaches the office (D20b)', () => {
     ContainmentApi.move(w, office);
     return w;
   }
+  /** Who holds which seats, as the office registry answers. */
+  function seats(byPlayer: Record<string, string[]>): void {
+    vi.spyOn(OfficeRegistry.prototype, 'officesOf').mockImplementation(async (id: string) => byPlayer[id] ?? []);
+  }
+  /** The sign-in's read (`Avatar.enter` → `CompactApi.owedOfficeNotices`), as the body signing in. */
+  async function signIn(playerId: string): Promise<string[]> {
+    const body = makeStuff(() => new Character());
+    body.playerId = playerId;
+    const lines = await ExecutionContextApi.runRoot(body, 'test', () => CompactApi.owedOfficeNotices(playerId), {
+      acting: { actor: body },
+    });
+    return lines.map((m) => Mml.flatten(String(m)));
+  }
+
+  beforeEach(() => {
+    filed.clear();
+    vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) =>
+      StuffApi.findByTemplatePath(path) ?? standBook()) as never);
+    vi.spyOn(DocumentApi, 'read').mockImplementation((async (path: string) => {
+      const data = filed.get(path);
+      return data ? { getData: () => data } : null;
+    }) as never);
+    vi.spyOn(DocumentApi, 'saveToRegister').mockImplementation((async (_reg: unknown, path: string, data: Record<string, unknown>) => {
+      filed.set(path, JSON.parse(JSON.stringify(data)) as Record<string, unknown>);
+    }) as never);
+    makeStuffAtPath(() => new OfficeRegistry(), TemplatePaths.officeRegistry);
+    standBook();
+  });
 
   it('⭐ reaches the holder wherever they are, and nobody else', async () => {
     const b = bell();
@@ -134,21 +187,27 @@ describe('OfficeBell — a ring reaches the office (D20b)', () => {
     b.struck(ringer);
     await vi.waitFor(() => expect(pm.heard).toContain('Someone rang at your office — Wren, at 14:02.'));
     expect(ringer.heard).toEqual([]);
-    expect(b.getUnanswered()).toEqual([]);
+    expect(filed.size).toBe(0);
   });
 
-  it('⭐ signed out: kept on the bell, told at sign-in once, then cleared', async () => {
+  it('⭐⭐ signed out: filed for the SEAT, kept across a restart, told at sign-in once', async () => {
     const b = bell();
     online = [];
     b.struck(wren());
-    await vi.waitFor(() => expect(b.getUnanswered()).toHaveLength(1));
+    await vi.waitFor(() => expect(filed.get('/platform/offices/prime-minister')).toBeDefined());
     expect(pm.heard).toEqual([]);
-    // Somebody who does not hold the seat is owed nothing.
-    expect(await b.owedNotices('someone-else')).toEqual([]);
-    const owed = await b.owedNotices('pm1');
-    expect(owed.map((m) => Mml.flatten(String(m)))).toEqual(['Someone rang at your office — Wren, at 14:02.']);
-    expect(b.getUnanswered()).toEqual([]);
-    expect(await b.owedNotices('pm1')).toEqual([]);
+
+    // A restart: every live object gone, the filed book reloaded.
+    StuffApi.clearAll();
+    makeStuffAtPath(() => new OfficeRegistry(), TemplatePaths.officeRegistry);
+    standBook();
+    seats({ pm1: ['prime-minister'] });
+
+    // Somebody who does not hold the seat is owed nothing — and takes nothing.
+    expect(await signIn('someone-else')).toEqual([]);
+    expect(await signIn('pm1')).toEqual(['Someone rang at your office — Wren, at 14:02.']);
+    // Told once.
+    expect(await signIn('pm1')).toEqual([]);
   });
 
   it('a vacant seat has nobody to tell — the ring is heard, not kept', async () => {
@@ -157,7 +216,7 @@ describe('OfficeBell — a ring reaches the office (D20b)', () => {
     b.struck(wren());
     await new Promise((r) => setImmediate(r));
     await new Promise((r) => setImmediate(r));
-    expect(b.getUnanswered()).toEqual([]);
+    expect(filed.size).toBe(0);
     expect(pm.heard).toEqual([]);
   });
 

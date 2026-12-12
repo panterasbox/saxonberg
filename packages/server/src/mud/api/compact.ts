@@ -38,6 +38,8 @@ import { ExecutionContextApi } from "./execution-context";
 import { HotReloadApi } from "./hot-reload";
 import { CallSecurity, TestOnly } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
+import { Mixins } from "../lib/mixin";
+import type { Mml } from "./mml";
 import { CompactLogic } from "../platform/idea/api/CompactLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from "./security";
@@ -125,6 +127,15 @@ function logic(): CompactLogic {
  */
 const PRIME_MINISTER = "prime-minister";
 
+/**
+ * An office's waiting rings are read only by the body signing in, for
+ * itself — `Avatar.enter`'s owed-notices path (alpha-places D20b), the
+ * court's notices' shape.
+ */
+const FromTheHolderThemselves = SecurityPolicies.FromMixin(Mixins.Citizen, {
+  where: (caller, _target, _method, args) => (caller as Stuff).getPlayerId() === args[0],
+});
+
 export class CompactApi {
   // ───────────────── the office face (the Compact's seats) ─────────────────
   // Absorbed from the retired OfficeApi: the government-office substrate's
@@ -197,6 +208,19 @@ export class CompactApi {
       { metadata: { worldRead: `office:${PRIME_MINISTER}` } },
       fn
     );
+  }
+
+  /**
+   * ⭐ What rang at the offices `playerId` holds while nobody holding them
+   * was signed in (alpha-places D20b, G9): each office's bell keeps its
+   * rings for the SEAT, and whoever holds it at sign-in is told them —
+   * *Someone rang at your office — Wren, at 14:02.* — once; reading clears
+   * them. Called from the sign-in's owed-notices path, for the body signing
+   * in.
+   */
+  @CallSecurity(FromTheHolderThemselves)
+  public static async owedOfficeNotices(playerId: string): Promise<Mml[]> {
+    return logic().owedOfficeNotices(playerId);
   }
 
   /**

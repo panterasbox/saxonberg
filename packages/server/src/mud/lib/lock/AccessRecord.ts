@@ -28,7 +28,6 @@
  */
 
 import { MixinApi } from "../../api/mixin";
-import { EXITED_STATUSES } from "../employment/Employment";
 import type { Stuff } from "../stuff/Stuff";
 
 /** One entry: an organization's members, or the holders of one of its seats. */
@@ -116,11 +115,16 @@ export class AccessRecord {
    */
   names(mover: Stuff): boolean {
     if (!MixinApi.isEmployed(mover)) return false;
-    return this.admits.some((entry) => {
-      const held = mover.getEmployment(entry.organization);
-      if (!held || EXITED_STATUSES.includes(held.status)) return false;
-      return entry.position === undefined || held.positionKey === entry.position;
-    });
+    // ⭐ The still-active records only (not quit · fired · vacated) — the
+    // employment's own read, so the record never re-lists what an exit is.
+    const held = mover.getActiveEmployments();
+    return this.admits.some((entry) =>
+      held.some(
+        (e) =>
+          e.organizationPath === entry.organization &&
+          (entry.position === undefined || e.positionKey === entry.position),
+      ),
+    );
   }
 
   /** The record as authored data (the row's shape). */

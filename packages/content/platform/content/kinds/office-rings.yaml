@@ -1,0 +1,7 @@
+title: Office rings
+# ⭐ An office's rings not yet answered (alpha-places D20b): one document per
+# office, `{ rings: { by, atS }[] }`, at `/platform/offices/<office key>`,
+# filed by the OfficeBook register when a bell rings while the office's
+# holder is signed out, read and cleared at the holder's next sign-in.
+traits:
+  filed: register

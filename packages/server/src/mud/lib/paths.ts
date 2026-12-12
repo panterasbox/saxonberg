@@ -46,6 +46,8 @@ export const TemplatePaths = {
   parcelRegistry: "/platform/idea/registry/ParcelRegistry",
   chattelRegistry: "/platform/idea/registry/ChattelRegistry",
   officeRegistry: "/platform/idea/registry/OfficeRegistry",
+  /** The offices' book of rings not yet answered (alpha-places D20b). */
+  officeBook: "/platform/idea/registry/OfficeBook",
   addressRegistry: "/platform/idea/registry/AddressRegistry",
   groupRegistry: "/platform/idea/registry/GroupRegistry",
   schedulerRegistry: "/platform/idea/registry/SchedulerRegistry",

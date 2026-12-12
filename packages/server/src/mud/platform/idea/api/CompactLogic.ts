@@ -32,6 +32,7 @@ import type {
   OfficeRefusal,
 } from "../../../lib/governance/Office";
 import type OfficeRegistry from "../registry/OfficeRegistry";
+import OfficeBook from "../registry/OfficeBook";
 import { AccessApi } from "../../../api/access";
 import { CommandApi } from "../../../api/command";
 import { EventApi } from "../../../api/event";
@@ -675,6 +676,24 @@ export class CompactLogic extends ApiLogic {
   public async charterBeneficiary(): Promise<{ userId: string } | null> {
     const reg = lookupOfficeRegistry();
     return reg ? reg.charterBeneficiary() : null;
+  }
+
+  /** See {@link CompactApi.owedOfficeNotices}. */
+  @CallSecurity(CompactApiCallers)
+  public async owedOfficeNotices(playerId: string): Promise<Mml[]> {
+    const reg = lookupOfficeRegistry();
+    if (!reg || playerId === "") return [];
+    const offices = await reg.officesOf(playerId);
+    if (offices.length === 0) return [];
+    const book = await StuffApi.singleton<Stuff>(TemplatePaths.officeBook);
+    if (!(book instanceof OfficeBook)) {
+      throw new Error(`CompactLogic: '${TemplatePaths.officeBook}' is not the office book`);
+    }
+    const out: Mml[] = [];
+    for (const office of offices) {
+      for (const ring of await book.take(office)) out.push((await book.word(ring)).line);
+    }
+    return out;
   }
 
   /** See {@link CompactApi.officesOf}. */
