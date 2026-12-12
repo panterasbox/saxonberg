@@ -67,6 +67,7 @@ export const FILING_TRANSPORTS = [
   'edition',
   'calendar',
   'readers',
+  'body',
 ] as const;
 export type FilingTransport = (typeof FILING_TRANSPORTS)[number];
 

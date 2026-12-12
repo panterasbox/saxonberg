@@ -19,6 +19,7 @@ import {
   type BodyAttester,
   type BodyExecutive,
   type BodyHouse,
+  type BodyRoll,
   type BodyRuleData,
   type BodySeat,
   type BodyWeighs,
@@ -29,8 +30,8 @@ import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 /** A house's key: lowercase letters — the word a command types, its elections' folder. */
 const HOUSE_KEY = /^[a-z]+$/;
 
-/** An office's key: a slug. */
-const OFFICE_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** An office's key, a seat's key: a slug. */
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** The keys a declaration may hold. */
 const BODY_KEYS: ReadonlySet<string> = new Set(['name', 'houses', 'passes', 'rule', 'executive', 'attests', 'laws', 'crawl']);
@@ -93,24 +94,48 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
     const name = typeof h.name === 'string' && h.name.trim() !== '' ? h.name.trim() : bodyName;
     const short = typeof h.short === 'string' && h.short.trim() !== '' ? h.short.trim() : bodyName;
     if (name === null || short === null) bad(`${where}: a body of several houses names each (name, short)`);
-    const roll = h.roll;
-    if (roll === null || typeof roll !== 'object' || Array.isArray(roll)) return bad(`${where}: roll must be a map`);
-    const stock = (roll as Record<string, unknown>).stock;
-    if (Object.keys(roll).length !== 1 || typeof stock !== 'string' || !(stock in CHAMBER_OF_STOCK)) {
-      bad(`${where}: roll must be { stock: ${Object.keys(CHAMBER_OF_STOCK).join(' | ')} }`);
-    }
-    const weighs = (h.weighs ?? 'standing') as BodyWeighs;
+    const roll = this.roll(h.roll, where, bad);
+    const weighs = (h.weighs ?? (roll.kind === 'stock' ? 'standing' : 'heads')) as BodyWeighs;
     if (weighs !== 'standing' && weighs !== 'heads') bad(`${where}: weighs is standing or heads`);
-    return { key, name: name as string, short: short as string, roll: { stock: stock as Stock }, weighs, seat: this.seat(h.seat, where, bad) };
+    if (weighs === 'standing' && roll.kind !== 'stock') bad(`${where}: only a stock's roll weighs by standing (a seat's or a group's weighs by heads)`);
+    return { key, name: name as string, short: short as string, roll, weighs, seat: this.seat(h.seat, where, bad) };
   }
 
+  /**
+   * A house's roll (D126): exactly one of `{ stock }`, `{ position: <key> }`
+   * (a seat of the organization holding the body's path) or `{ group: true }`
+   * (the group holding it). That the holder is of the kind the roll needs is
+   * asked where title is known — when the floor reads the body.
+   */
+  private roll(raw: unknown, where: string, bad: (why: string) => never): BodyRoll {
+    const form = `${where}: roll must be one of { stock: ${Object.keys(CHAMBER_OF_STOCK).join(' | ')} }, { position: <seat key> }, { group: true }`;
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return bad(form);
+    const r = raw as Record<string, unknown>;
+    if (Object.keys(r).length !== 1) return bad(form);
+    if (typeof r.stock === 'string' && r.stock in CHAMBER_OF_STOCK) return { kind: 'stock', stock: r.stock as Stock };
+    if (typeof r.position === 'string' && SLUG.test(r.position)) return { kind: 'position', position: r.position };
+    if (r.group === true) return { kind: 'group' };
+    return bad(form);
+  }
+
+  /**
+   * A house's seat (D129): `{ office, title }` — a Compact office, its
+   * title as a line names it — or `{ title, name }`, a seat the body keeps
+   * itself, held by its election's record.
+   */
   private seat(raw: unknown, where: string, bad: (why: string) => never): BodySeat {
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return bad(`${where}: seat must be a map`);
     const s = raw as Record<string, unknown>;
-    if (Object.keys(s).some((k) => k !== 'office' && k !== 'title')) bad(`${where}: seat is { office, title }`);
-    if (typeof s.office !== 'string' || !OFFICE_KEY.test(s.office)) bad(`${where}: seat.office must be an office key`);
     if (typeof s.title !== 'string' || s.title.trim() === '') bad(`${where}: seat.title is what a line calls the seat (Speaker)`);
-    return { office: s.office as string, title: (s.title as string).trim() };
+    const title = (s.title as string).trim();
+    if (s.office !== undefined) {
+      if (Object.keys(s).some((k) => k !== 'office' && k !== 'title')) bad(`${where}: an office seat is { office, title }`);
+      if (typeof s.office !== 'string' || !SLUG.test(s.office)) bad(`${where}: seat.office must be an office key`);
+      return { kind: 'office', office: s.office as string, title };
+    }
+    if (Object.keys(s).some((k) => k !== 'name' && k !== 'title')) bad(`${where}: a seat is { office, title } or { title, name }`);
+    if (typeof s.name !== 'string' || s.name.trim() === '') bad(`${where}: a seat the body keeps names itself in full (name)`);
+    return { kind: 'kept', title, name: (s.name as string).trim() };
   }
 
   private rule(raw: unknown, bad: (why: string) => never): BodyRuleData {
@@ -126,22 +151,31 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
     return out;
   }
 
-  private executive(raw: unknown, bad: (why: string) => never): BodyExecutive {
-    // W9: every body has an executive office that signs (a body without one passes by its houses alone — W10).
-    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return bad('executive must be { office, veto }');
+  /**
+   * The executive (D130): absent — the houses' passing enacts (D131) — or a
+   * Compact office that signs or vetoes. An executive the body keeps itself
+   * would need an election of its own, which is not built.
+   */
+  private executive(raw: unknown, bad: (why: string) => never): BodyExecutive | null {
+    if (raw === undefined || raw === null) return null;
+    if (typeof raw !== 'object' || Array.isArray(raw)) return bad('executive must be { office, veto }');
     const e = raw as Record<string, unknown>;
+    if (e.office === undefined && (e.title !== undefined || e.name !== undefined)) {
+      bad('executive must be a Compact office — an executive the body keeps itself has no election (not built)');
+    }
     if (Object.keys(e).some((k) => k !== 'office' && k !== 'veto')) bad('executive is { office, veto }');
-    if (typeof e.office !== 'string' || !OFFICE_KEY.test(e.office)) bad('executive.office must be an office key');
+    if (typeof e.office !== 'string' || !SLUG.test(e.office)) bad('executive.office must be an office key');
     if (e.veto !== true) bad('executive.veto must be true (an executive signs or vetoes)');
     return { office: e.office as string, veto: true };
   }
 
-  private attester(raw: unknown, bad: (why: string) => never): BodyAttester {
-    // W9: every body names the office that attests its elections (a body with none — W10).
-    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return bad('attests must be { office }');
+  /** Who attests its elections (D130): absent, or a Compact office. */
+  private attester(raw: unknown, bad: (why: string) => never): BodyAttester | null {
+    if (raw === undefined || raw === null) return null;
+    if (typeof raw !== 'object' || Array.isArray(raw)) return bad('attests must be { office }');
     const a = raw as Record<string, unknown>;
     if (Object.keys(a).some((k) => k !== 'office')) bad('attests is { office }');
-    if (typeof a.office !== 'string' || !OFFICE_KEY.test(a.office)) bad('attests.office must be an office key');
+    if (typeof a.office !== 'string' || !SLUG.test(a.office)) bad('attests.office must be an office key');
     return { office: a.office as string };
   }
 }

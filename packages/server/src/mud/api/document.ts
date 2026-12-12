@@ -422,6 +422,26 @@ export class DocumentApi {
     return logic().enactLaw(billPath, kind);
   }
 
+  /**
+   * ⚠⚠ **A body's books** (bodies plan B8, D132) — file (or file again)
+   * record `n` of a `filed: body` kind (`bill`, `election`) in the body at
+   * `bodyPath`. The path is DERIVED, never passed: `<body>/<kind>s/<n>`, or
+   * `<body>/<kind>s/<house>/<n>` for a record kept by house, the house a key
+   * of the body's own declaration. The body must have its `body` document;
+   * the owner stamped is that document's. The kind's `ledger` refuses any
+   * change but growth. A member files, the body keeps it; the plain `save`
+   * refuses the kind (`document-filed`). Gated to the floor's logic.
+   */
+  @CallSecurity(ENACTMENT_CALLERS)
+  static fileInBody(
+    bodyPath: string,
+    kind: string,
+    data: Record<string, unknown>,
+    where: { n: number; house?: string },
+  ): Promise<string> {
+    return logic().fileInBody(bodyPath, kind, data, where);
+  }
+
   @CallSecurity(SUBJECT_WRITE_CALLERS)
   static saveSubjectFor(path: string, data: Record<string, unknown>): Promise<void> {
     return logic().saveSubjectFor(path, data);

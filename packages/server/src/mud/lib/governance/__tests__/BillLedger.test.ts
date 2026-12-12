@@ -25,7 +25,9 @@ const WINDOWS: FloorWindows = {
 /** A build period of zero: a position weighs its full standing at once, so a crossing is the moment of the cast. */
 const RULE = { carryShare: 1 / 3, quorumShare: 1 / 3, buildPeriodS: 0 };
 /** The Compact's shape (its body's declaration): three houses, two pass a bill. */
-const COMPACT: BodyShape = { houses: ['capital', 'labor', 'consumer'], passes: 2 };
+const COMPACT: BodyShape = { houses: ['capital', 'labor', 'consumer'], passes: 2, executive: true };
+/** A guild's shape: one house of heads, one certification passes, no executive (bodies D131). */
+const GUILD: BodyShape = { houses: ['members'], passes: 1, executive: false };
 type Stock = string;
 
 const T0 = 1_000_000;
@@ -272,5 +274,24 @@ describe('the roll read now never reaches back before the last reading (D74)', (
     // Supported from SECOND + DAY: the true crossing is after the reading at SECOND.
     const due = new BillLedger(bill([seconded]), COMPACT).due(SECOND + 2 * DAY, WINDOWS, counts(['capital'], SECOND + DAY), SECOND);
     expect(due.events[0]!.atS).toBe(SECOND + DAY);
+  });
+});
+
+describe('⭐ a body with no executive (bodies W10, D131)', () => {
+  it("its passes-th certification enacts, at that certification's moment — no window, no veto", () => {
+    const crossed: BillEvent = { kind: 'crossed', version: 1, house: 'members', atS: SECOND };
+    const one = new Map<Stock, HouseCount>([['members', count(1)]]);
+    const due = new BillLedger(bill([seconded, crossed]), GUILD).due(SECOND + 4 * DAY, WINDOWS, one);
+    expect(kinds(due.events)).toEqual(['certified:members', 'enacted:passed']);
+    expect(due.events[1]).toMatchObject({ atS: SECOND + 3 * DAY, how: 'passed' });
+    expect(due.nextS).toBeNull();
+    const state = new BillLedger(bill([seconded, crossed, ...due.events]), GUILD).stateAt(SECOND + 4 * DAY, WINDOWS);
+    expect(state.stage).toBe('enacted-by-passing');
+  });
+
+  it('a certification by its seat enacts at once', () => {
+    const cert: BillEvent = { kind: 'certified', version: 1, house: 'members', atS: SECOND + DAY, by: '/platform/agent/Avatar/wren', support: 100, oppose: 0 };
+    const due = new BillLedger(bill([seconded, cert]), GUILD).due(SECOND + DAY, WINDOWS, new Map([['members', count(1)]]));
+    expect(due.events).toEqual([{ kind: 'enacted', version: 1, atS: SECOND + DAY, how: 'passed' }]);
   });
 });

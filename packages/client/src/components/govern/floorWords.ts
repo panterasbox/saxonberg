@@ -134,6 +134,8 @@ export function recentLine(r: RecentBill): string {
       return `${r.n} vetoed: "${r.reason ?? ""}".`;
     case "overridden":
       return `${r.n} overridden — enacted.`;
+    case "passed":
+      return `${r.n} passed — enacted.`;
   }
 }
 
@@ -181,6 +183,8 @@ export function primeMinisterLine(pm: PrimeMinisterView, executive: string): str
       return `Vetoed by the ${executive}, ${pm.at}: "${pm.reason}".`;
     case "silence":
       return `Enacted by silence, ${pm.at}.`;
+    case "passed":
+      return `Passed by the ${pm.body}, ${pm.at}; enacted.`;
   }
 }
 

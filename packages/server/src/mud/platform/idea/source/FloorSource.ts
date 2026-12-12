@@ -136,30 +136,39 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
    * ⭐ The subscription's own body's part (D114), read by that body as
    * itself. A session driving no citizen (no player body) holds nothing.
    */
-  private async readMine(sub: Subscription): Promise<FloorSnapshot> {
+  private async readMine(sub: Subscription): Promise<FloorSnapshot | Refusal> {
     const holder = sub.holder();
     if (holder === null || !MixinApi.isCitizen(holder)) {
       return { scope: 'mine', mine: { positions: [], ballots: [], seats: [], executive: false } };
     }
-    return { scope: 'mine', mine: await holder.ownFloor() };
+    const mine = await holder.ownFloor();
+    return mine instanceof Refusal ? mine : { scope: 'mine', mine };
   }
 
   /** The scope's answer, from `FloorApi`'s own read — or that read's refusal (no such bill, no such house). */
   private async read(p: Exclude<FloorSubscriptionParams, { scope: 'mine' }>): Promise<FloorSnapshot | Refusal> {
     switch (p.scope) {
-      case 'docket':
-        return { scope: 'docket', docket: await FloorApi.docket() };
+      case 'docket': {
+        const docket = await FloorApi.docket();
+        return docket instanceof Refusal ? docket : { scope: 'docket', docket };
+      }
       case 'bill': {
         const bill = await FloorApi.bill(String(p.bill));
         return bill instanceof Refusal ? bill : { scope: 'bill', bill };
       }
       case 'chamber': {
-        if (p.house === undefined) return { scope: 'chamber', chambers: await FloorApi.chambers() };
+        if (p.house === undefined) {
+          const chambers = await FloorApi.chambers();
+          return chambers instanceof Refusal ? chambers : { scope: 'chamber', chambers };
+        }
         const one = await FloorApi.chamber(p.house);
         return one instanceof Refusal ? one : { scope: 'chamber', chambers: [one] };
       }
       case 'election': {
-        if (p.house === undefined) return { scope: 'election', elections: await FloorApi.elections() };
+        if (p.house === undefined) {
+          const elections = await FloorApi.elections();
+          return elections instanceof Refusal ? elections : { scope: 'election', elections };
+        }
         const one = await FloorApi.election(p.house);
         return one instanceof Refusal ? one : { scope: 'election', elections: [one] };
       }

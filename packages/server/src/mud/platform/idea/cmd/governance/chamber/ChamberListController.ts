@@ -24,8 +24,10 @@ export default class ChamberListController extends CommandController<ChamberList
   async execute(model: ChamberListModel, context: CommandContext): Promise<void> {
     const house = String(model.house ?? '').trim();
     if (house === '') {
+      const chambers = await FloorApi.chambers();
+      if (chambers instanceof Refusal) return this.refuse(context, chambers);
       const lines: ReasonLine[] = [];
-      for (const c of await FloorApi.chambers()) lines.push(await this.chamberLine(c));
+      for (const c of chambers) lines.push(await this.chamberLine(c));
       return this.sayRows(context, lines);
     }
     const chamber = await FloorApi.chamber(house);

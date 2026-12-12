@@ -182,6 +182,6 @@ describe('the floor\'s words — every row with the Compact\'s facts (bodies W9 
   });
 
   it('covers every row under reasons/floor', () => {
-    expect(rowFiles().length).toBe(140);
+    expect(rowFiles().length).toBe(144);
   });
 });

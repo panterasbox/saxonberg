@@ -23,6 +23,7 @@ import { VoteApi } from '../../../../api/vote';
 import { BillLedger } from '../../../../lib/governance/BillLedger';
 import { ElectionLedger } from '../../../../lib/governance/ElectionLedger';
 import { Body } from '../../../../lib/governance/Body';
+import type { FloorMine } from '@saxonberg/types';
 
 const ASH = '/platform/agent/Avatar/ash-1';
 const WREN = '/platform/agent/Avatar/wren-1';
@@ -32,9 +33,9 @@ const house = (key: string, short: string) => ({
   key,
   name: `${short} House`,
   short,
-  roll: { stock: key as 'capital' | 'labor' | 'consumer' },
+  roll: { kind: 'stock' as const, stock: key as 'capital' | 'labor' | 'consumer' },
   weighs: 'standing' as const,
-  seat: { office: `speaker-${key}-house`, title: 'Speaker' },
+  seat: { kind: 'office' as const, office: `speaker-${key}-house`, title: 'Speaker' },
 });
 const COMPACT = new Body('/compact/legislature', {
   name: 'legislature',
@@ -68,7 +69,7 @@ function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
     const n = (this as unknown as { record: { n: number } }).record.n;
     return { onFloor: n === 14 ? null : { second: { vote: 100 + n } } } as never;
   });
-  vi.spyOn(proto as never, 'positionsFor' as never).mockImplementation((async (vote: number) =>
+  vi.spyOn(proto as never, 'positionsFor' as never).mockImplementation((async (_body: Body, vote: number) =>
     vote === 112
       ? [
           { subject: WREN, answer: 1, sinceS: 0 },
@@ -76,7 +77,7 @@ function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
         ]
       : [{ subject: WREN, answer: 2, sinceS: 0 }]) as never);
   // Capital: seat held. Labor: voting (vote 7, Wren and Ash standing). Consumer: nominations.
-  vi.spyOn(proto as never, 'seatHeld' as never).mockImplementation((async (h: { key: string }) => h.key === 'capital') as never);
+  vi.spyOn(proto as never, 'seatHeld' as never).mockImplementation((async (_body: Body, h: { key: string }) => h.key === 'capital') as never);
   vi.spyOn(proto as never, 'openElection' as never).mockImplementation((async (_body: Body, h: { key: string }) => ({
     house: h.key,
     n: 1,
@@ -113,7 +114,7 @@ describe("FloorLogic.mine — the viewer's own part (W8b)", () => {
 
   it('the seats, as the law asks them', async () => {
     const { raw, holds } = rig({ seats: ['speaker-labor-house', 'prime-minister'] });
-    const m = await raw.mine();
+    const m = (await raw.mine()) as FloorMine;
     expect(m.seats).toEqual(['labor']);
     expect(m.executive).toBe(true);
     expect(holds.mock.calls.map((c) => c[1]).sort()).toEqual(

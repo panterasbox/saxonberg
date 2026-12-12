@@ -317,16 +317,18 @@ export class CompactApi {
    * character (`office-needs-compact-character`); a seat that is not
    * elected is a defect (it has an appointer — `assignOffice`). Announced
    * on the world-wide bus with the elected-seating row, naming the body
-   * that elected (`electedBy`, *the Capital House*). Gated to the floor's
+   * that elected (`electedBy`, *the Capital House*) and the seat by its
+   * title (`seatTitle`, *Speaker* — the body's word). Gated to the floor's
    * logic: the house elects, nobody appoints.
    */
   @CallSecurity(SecurityPolicies.FromModule("/platform/idea/api/FloorLogic#FloorLogic"))
   public static async seatElected(
     officeKey: string,
     playerId: string,
-    electedBy: string
+    electedBy: string,
+    seatTitle: string
   ): Promise<OfficeAssignResult> {
-    return logic().seatElected(officeKey, playerId, electedBy);
+    return logic().seatElected(officeKey, playerId, electedBy, seatTitle);
   }
 
   /**

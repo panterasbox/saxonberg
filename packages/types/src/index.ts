@@ -3243,12 +3243,17 @@ export type HouseCertificationView =
   | { kind: 'held'; reason: string; since: string }
   | { kind: 'certified'; at: string; bySpeaker: boolean };
 
-/** The Prime Minister's part in a passed bill: the window open, or what they did — or silence. */
+/**
+ * The executive's part in a passed bill: the window open, or what they did
+ * — or silence. A body with no executive: its passing enacted the bill, on
+ * the day of its last certification (`passed`, with the body's name).
+ */
 export type PrimeMinisterView =
   | { kind: 'window'; until: string }
   | { kind: 'signed'; at: string }
   | { kind: 'vetoed'; at: string; reason: string }
-  | { kind: 'silence'; at: string };
+  | { kind: 'silence'; at: string }
+  | { kind: 'passed'; at: string; body: string };
 
 /** One house as `chamber` shows it. */
 export interface ChamberView extends HouseNames {
@@ -3286,7 +3291,7 @@ export interface DocketBill {
 /** A bill that left the floor lately (or was vetoed), and how. */
 export interface RecentBill {
   n: number;
-  how: 'lapsed-unseconded' | 'lapsed-floor' | 'signed' | 'enacted-by-silence' | 'vetoed' | 'overridden';
+  how: 'lapsed-unseconded' | 'lapsed-floor' | 'signed' | 'enacted-by-silence' | 'vetoed' | 'overridden' | 'passed';
   /** For a lapse: the days it had (to find a second, or on the floor). */
   days?: number;
   /** For a veto: the Prime Minister's reason. */

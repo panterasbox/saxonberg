@@ -372,7 +372,8 @@ async function assignOfficeImpl(
 async function seatElectedImpl(
   officeKey: string,
   playerId: string,
-  electedBy: string
+  electedBy: string,
+  seatTitle: string
 ): Promise<OfficeAssignResult> {
   const reg = lookupOfficeRegistry();
   const office = await officeOf(officeKey);
@@ -387,6 +388,7 @@ async function seatElectedImpl(
       body: electedBy,
       name: await characterName(id),
       office: office.getDisplayName(),
+      seat: seatTitle,
     });
   }
   return result;
@@ -784,9 +786,10 @@ export class CompactLogic extends ApiLogic {
   public async seatElected(
     officeKey: string,
     playerId: string,
-    electedBy: string
+    electedBy: string,
+    seatTitle: string
   ): Promise<OfficeAssignResult> {
-    return seatElectedImpl(officeKey, playerId, electedBy);
+    return seatElectedImpl(officeKey, playerId, electedBy, seatTitle);
   }
 
   /**

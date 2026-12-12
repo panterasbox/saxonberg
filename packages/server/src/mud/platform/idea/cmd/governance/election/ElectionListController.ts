@@ -26,6 +26,7 @@ export default class ElectionListController extends CommandController<ElectionLi
     const house = String(model.house ?? '').trim();
     if (house === '') {
       const elections = await FloorApi.elections();
+      if (elections instanceof Refusal) return this.refuse(context, elections);
       // The seats under one head, by their title (`Speakers:`).
       const first = elections[0];
       if (first === undefined) throw new Error('ElectionListController: a body with no house');

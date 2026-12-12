@@ -127,15 +127,23 @@ function logic(): FloorLogic {
   );
 }
 
+/**
+ * ⭐ A body's floor (bodies plan D118): its bills, its houses' counts, its
+ * seats' elections. Every static takes a trailing `inBody` — a body's path;
+ * absent, the Compact's legislature (`/compact/legislature`). A body's
+ * books may be private to its people: every read asks whether the person
+ * asking may read the body's path, and refuses with the store's own line
+ * when not; an act asks the body's roll instead.
+ */
 export class FloorApi {
   /** The docket: seeking a second · on the floor (each house's count) · awaiting the PM · recently. Public. */
-  public static docket(): Promise<FloorDocket> {
-    return logic().docket();
+  public static docket(inBody?: string): Promise<FloorDocket | Refusal> {
+    return logic().docket(inBody);
   }
 
   /** One bill by the number typed — its text, its diff, each house's count, the positions by name. Public. */
-  public static bill(which: string): Promise<BillView | Refusal> {
-    return logic().bill(which);
+  public static bill(which: string, inBody?: string): Promise<BillView | Refusal> {
+    return logic().bill(which, inBody);
   }
 
   /**
@@ -143,8 +151,8 @@ export class FloorApi {
    * (`/home/<you>/bills/<name>`), a copy of the law `amends` names (by its
    * leaf), or a new law's skeleton. They write its text as any document.
    */
-  public static draft(title: string, amends?: string): Promise<FloorAnswer> {
-    return logic().draft(title, amends);
+  public static draft(title: string, amends?: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().draft(title, amends, inBody);
   }
 
   /**
@@ -157,28 +165,28 @@ export class FloorApi {
   }
 
   /** Second a bill: puts its version seeking a second on the floor. Another account's Compact character, with some standing. */
-  public static second(which: string): Promise<FloorAnswer> {
-    return logic().second(which);
+  public static second(which: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().second(which, inBody);
   }
 
   /** Hold a position on a bill on the floor — support or oppose, in every house at once. */
-  public static hold(which: string, side: 'support' | 'oppose'): Promise<FloorAnswer> {
-    return logic().hold(which, side);
+  public static hold(which: string, side: 'support' | 'oppose', inBody?: string): Promise<FloorAnswer> {
+    return logic().hold(which, side, inBody);
   }
 
   /** Drop the actor's position on a bill on the floor. */
-  public static drop(which: string): Promise<FloorAnswer> {
-    return logic().drop(which);
+  public static drop(which: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().drop(which, inBody);
   }
 
   /** A new draft from a bill on the floor, to be filed beside it as its next version (G9). */
-  public static amend(which: string): Promise<FloorAnswer> {
-    return logic().amend(which);
+  public static amend(which: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().amend(which, inBody);
   }
 
   /** The Prime Minister signs a bill awaiting them, within the window: it is enacted. */
-  public static sign(which: string): Promise<FloorAnswer> {
-    return logic().sign(which);
+  public static sign(which: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().sign(which, inBody);
   }
 
   /**
@@ -186,38 +194,38 @@ export class FloorApi {
    * a reason: it stays on the floor, and all three houses can override.
    * Refused for a bill they ever took a position on, on any version (G8).
    */
-  public static veto(which: string, reason: string): Promise<FloorAnswer> {
-    return logic().veto(which, reason);
+  public static veto(which: string, reason: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().veto(which, reason, inBody);
   }
 
   /** The three houses: Speaker, members, quorum, the counts waiting certification. Public. */
-  public static chambers(): Promise<ChamberView[]> {
-    return logic().chambers();
+  public static chambers(inBody?: string): Promise<ChamberView[] | Refusal> {
+    return logic().chambers(inBody);
   }
 
   /** One house by its word — its roll, quorum, Speaker, room, its counts waiting and held. Public. */
-  public static chamber(house: string): Promise<ChamberView | Refusal> {
-    return logic().chamber(house);
+  public static chamber(house: string, inBody?: string): Promise<ChamberView | Refusal> {
+    return logic().chamber(house, inBody);
   }
 
   /** The house's Speaker certifies its count on a bill now, ahead of the window, while it carries. */
-  public static certify(which: string): Promise<FloorAnswer> {
-    return logic().certify(which);
+  public static certify(which: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().certify(which, inBody);
   }
 
   /** The house's Speaker holds its count on a bill from certifying itself, with a public reason. */
-  public static holdCount(which: string, reason: string): Promise<FloorAnswer> {
-    return logic().holdCount(which, reason);
+  public static holdCount(which: string, reason: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().holdCount(which, reason, inBody);
   }
 
   /** The house's Speaker releases a held count; past its window, it is decided at once. */
-  public static releaseCount(which: string): Promise<FloorAnswer> {
-    return logic().releaseCount(which);
+  public static releaseCount(which: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().releaseCount(which, inBody);
   }
 
   /** Every Speaker seat: held or vacant; for a vacant one, who stands, the closing count, or the vote. Public. */
-  public static elections(): Promise<ElectionView[]> {
-    return logic().elections();
+  public static elections(inBody?: string): Promise<ElectionView[] | Refusal> {
+    return logic().elections(inBody);
   }
 
   /**
@@ -225,18 +233,18 @@ export class FloorApi {
    * statements, the closing count, the vote's window, the result with its
    * anonymous rounds and rankings, the attestation. Public.
    */
-  public static election(house: string): Promise<ElectionView | Refusal> {
-    return logic().election(house);
+  public static election(house: string, inBody?: string): Promise<ElectionView | Refusal> {
+    return logic().election(house, inBody);
   }
 
   /** Stand for the house's Speaker, with a statement on the record — while nominations are open (an account's Compact character). */
-  public static stand(house: string, statement: string): Promise<FloorAnswer> {
-    return logic().stand(house, statement);
+  public static stand(house: string, statement: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().stand(house, statement, inBody);
   }
 
   /** Stop standing for the house's Speaker, while nominations are open. */
-  public static withdraw(house: string): Promise<FloorAnswer> {
-    return logic().withdraw(house);
+  public static withdraw(house: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().withdraw(house, inBody);
   }
 
   /**
@@ -244,8 +252,8 @@ export class FloorApi {
    * `keep` opposes, `drop` lets it go — counted as a bill's, in the house's
    * own stock, and certifying itself.
    */
-  public static closing(house: string, side: 'close' | 'keep' | 'drop'): Promise<FloorAnswer> {
-    return logic().closing(house, side);
+  public static closing(house: string, side: 'close' | 'keep' | 'drop', inBody?: string): Promise<FloorAnswer> {
+    return logic().closing(house, side, inBody);
   }
 
   /**
@@ -253,13 +261,13 @@ export class FloorApi {
    * first choice first — secret, and changeable until the vote's window
    * closes. A ballot answer's facts carry the names in order (`names`).
    */
-  public static ballot(house: string, names: readonly string[]): Promise<FloorAnswer> {
-    return logic().ballot(house, names);
+  public static ballot(house: string, names: readonly string[], inBody?: string): Promise<FloorAnswer> {
+    return logic().ballot(house, names, inBody);
   }
 
   /** The Clerk of the Courts attests the house's election, after its winner is seated (E3). */
-  public static attest(house: string): Promise<FloorAnswer> {
-    return logic().attest(house);
+  public static attest(house: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().attest(house, inBody);
   }
 
   /**
@@ -280,13 +288,33 @@ export class FloorApi {
    * screen's marks and buttons; the session's own subscription alone.
    */
   @CallSecurity(FromTheActorThemselves)
-  public static mine(): Promise<FloorMine> {
-    return logic().mine();
+  public static mine(inBody?: string): Promise<FloorMine | Refusal> {
+    return logic().mine(inBody);
   }
 
-  /** The Capital House's total capital and member count — the front page's Fund row (G20). Public. */
-  public static capitalHouseFigures(): Promise<{ total: number; members: number }> {
-    return logic().capitalHouseFigures();
+  /**
+   * One house's roll by its key — its whole weight and how many are on it —
+   * and nothing more (the front page's Fund row is the capital house's,
+   * G20). ⭐ Public whoever holds the body (R2): a count, never a name.
+   */
+  public static houseFigures(houseKey: string, inBody?: string): Promise<{ total: number; members: number }> {
+    return logic().houseFigures(houseKey, inBody);
+  }
+
+  /**
+   * ⭐ Does `principal` hold a body's seat now (bodies D150, D151) — the
+   * read a `body-seat` authority resolves through, as `holdsOffice` is an
+   * office's: `true` or `false`, or `null` while the seat is vacant (its
+   * caretaker then acts — the authority's rule, not this read's). It takes
+   * no turn, walks nothing and asks no reader: it is asked from inside the
+   * access gates the floor's own reads and writes pass through. A seat won
+   * in a vote no read has yet counted is not held until a read counts it
+   * (D11). An office seat answers by the law's own `holdsOffice`, and is
+   * never vacant here.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'))
+  public static holdsSeat(principal: Stuff | null, bodyPath: string, houseKey: string): Promise<boolean | null> {
+    return logic().holdsSeat(principal, bodyPath, houseKey);
   }
 }
 

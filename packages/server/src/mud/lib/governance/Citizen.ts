@@ -144,7 +144,7 @@ export interface Citizen {
    * positions, its secret ballots read back by its own slip, its seats —
    * read AS ITSELF, for its own session's Govern screen alone.
    */
-  ownFloor(): Promise<FloorMine>;
+  ownFloor(): Promise<FloorMine | Refusal>;
   /**
    * ⭐ The place ban is the MOVER's say (D6): walking into a place an act
    * in force bars you from is refused here, at `traverse` step 2, before
@@ -321,7 +321,7 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
      * reads THIS body's position, slip and seats and nobody else's.
      */
     @CallSecurity(FromFloorSource)
-    async ownFloor(): Promise<FloorMine> {
+    async ownFloor(): Promise<FloorMine | Refusal> {
       return ExecutionContextApi.runAsSelf(() => FloorApi.mine());
     }
 

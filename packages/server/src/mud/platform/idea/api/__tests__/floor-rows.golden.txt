@@ -450,14 +450,26 @@ zero: Speakers:
 all:   Wren: "I'll publish every count the day it's certified."
 required:   Wren: "I'll publish every count the day it's certified."
 zero:   Wren: "I'll publish every count the day it's certified."
+## floor-no-such-body [shell.error]
+all: There is no body called guild.
+required: There is no body called guild.
+zero: There is no body called guild.
 ## floor-not-compact [shell.error]
 all: Only your Compact character takes part in the Compact.
 required: Only your Compact character takes part in the Compact.
 zero: Only your Compact character takes part in the Compact.
+## floor-not-on-roll [shell.error]
+all: You are not on the legislature's roll.
+required: You are not on the legislature's roll.
+zero: You are not on the legislature's roll.
 ## floor-vote-not-open [shell.error]
 all: The vote is not open.
 required: The vote is not open.
 zero: The vote is not open.
+## floor-bill-passed-by [system]
+all:   Passed by the legislature, 19 Teliminus; enacted.
+required:   Passed by the legislature, 19 Teliminus; enacted.
+zero:   Passed by the legislature, 19 Teliminus; enacted.
 ## floor-bill-pm-signed [system]
 all:   Signed by the Prime Minister, 17 Teliminus 20:00.
 required:   Signed by the Prime Minister, 17 Teliminus 20:00.
@@ -498,6 +510,10 @@ zero: 0 vetoed: "a recusal".
 all: No bill awaits the Prime Minister.
 required: No bill awaits the Prime Minister.
 zero: No bill awaits the Prime Minister.
+## floor-recent-passed [system]
+all: 12 passed — enacted.
+required: 12 passed — enacted.
+zero: 0 passed — enacted.
 ## floor-sign-not-pm [shell.error]
 all: Only the Prime Minister signs a bill.
 required: Only the Prime Minister signs a bill.

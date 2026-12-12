@@ -1,7 +1,8 @@
-# An election — a house of the legislature electing its Speaker (the floor
-# build, D30; requirements E1–E7). One document per vacancy, at
-# /compact/legislature/elections/<house>/<n>, filed by the election
-# register: nobody runs it, the legislature keeps the record.
+# An election — a house of a body electing its seat (the floor build, D30;
+# requirements E1–E7; bodies D132). One document per vacancy, at
+# <body>/elections/<house>/<n> (the Compact's: /compact/legislature/
+# elections/<house>/<n>), filed through the body's books
+# (`DocumentApi.fileInBody`): nobody runs it, the body keeps the record.
 #
 # `events` is everything that happened — who stood and with what
 # statement, who withdrew, the closing count's vote and its crossings,
@@ -14,7 +15,7 @@
 # the accounts and seats it is about (G18).
 title: Election
 traits:
-  filed: register
+  filed: body
   ledger: { grows: [events] }
 fields:
   house: { type: string, required: true }

@@ -191,8 +191,9 @@ export class FrontRoutes {
       FrontRoutes.memoSlice("links", memo, async () => FrontRoutes.readLinks()),
       // ⭐ Make's hiring block (hiring D15): counts and authored words.
       FrontRoutes.memoSlice("hiring", memo, () => EmploymentApi.frontHiring()),
-      // ⭐ Fund's row (floor G20, D34): the Capital House's total and its members.
-      FrontRoutes.memoSlice("capitalHouse", memo, () => FloorApi.capitalHouseFigures()),
+      // ⭐ Fund's row (floor G20, D34): the capital house's total and its
+      // members — the default body's house keyed `capital` (bodies D142).
+      FrontRoutes.memoSlice("capitalHouse", memo, () => FloorApi.houseFigures("capital")),
     ]);
     const body: FrontResponse = {};
     if (masthead) body.masthead = FrontRoutes.faceRow(masthead);

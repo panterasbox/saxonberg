@@ -21,23 +21,30 @@
 import { GrammarApi } from '../../api/grammar';
 import type { Stock } from '../standing/InfluenceStanding';
 
-/** Whose roll a house counts: one of the engine's three stocks (W9 — the other kinds are W10's). */
-export interface BodyRoll {
-  stock: Stock;
-}
+/**
+ * Whose roll a house counts (bodies plan D126): one of the engine's three
+ * stocks (`{ stock }`), a seat of the organization that holds the body's
+ * path (`{ position }`), or the members of the group that holds it
+ * (`{ group: true }`). ⚠ A holder roll is always **the path holder's own**:
+ * a body cannot name somebody else's organization or group, so it cannot
+ * weigh by a roll its holder does not keep.
+ */
+export type BodyRoll = { kind: 'stock'; stock: Stock } | { kind: 'position'; position: string } | { kind: 'group' };
 
 /** How a member of a house weighs: by their standing in its stock, or one each. */
 export type BodyWeighs = 'standing' | 'heads';
 
 /**
- * A house's seat: a Compact office (`office_holders` holds it), with the
- * seat's title as a line names it (`Speaker`); its full name is the
- * office's own (`Speaker of the Capital House`).
+ * A house's seat (bodies plan D129), with its title as a line names it
+ * (`Speaker`, `Guild Master`):
+ *
+ * - `office` — a Compact office (`office_holders` holds it); its full name
+ *   is the office's own (`Speaker of the Capital House`);
+ * - `kept` — a seat the body keeps itself: held by its election's record
+ *   (the latest seating), its full name declared (`Guild Master of the
+ *   Moderators' Guild`).
  */
-export interface BodySeat {
-  office: string;
-  title: string;
-}
+export type BodySeat = { kind: 'office'; office: string; title: string } | { kind: 'kept'; title: string; name: string };
 
 /** One house: its key (the word a command types), its names, its roll, its weighing, its seat. */
 export interface BodyHouse {
@@ -116,10 +123,15 @@ export interface BodyData {
   crawl: boolean;
 }
 
-/** What a bill's ledger needs of a body: its houses' keys, in order, and how many pass a bill. */
+/**
+ * What a bill's ledger needs of a body: its houses' keys, in order, how
+ * many pass a bill, and whether an executive signs what passes (with none,
+ * passing enacts — D131).
+ */
 export interface BodyShape {
   houses: readonly string[];
   passes: number;
+  executive: boolean;
 }
 
 /** One body — see the module header. */
@@ -170,9 +182,29 @@ export class Body {
     return this.data.passes;
   }
 
-  /** What a bill's ledger needs: the houses' keys and the passes. */
+  /** What a bill's ledger needs: the houses' keys, the passes, and whether an executive signs. */
   public shape(): BodyShape {
-    return { houses: this.data.houses.map((h) => h.key), passes: this.data.passes };
+    return { houses: this.data.houses.map((h) => h.key), passes: this.data.passes, executive: this.data.executive !== null };
+  }
+
+  /**
+   * ⭐ Does acting here need a place on a roll (D128) — is any house's roll
+   * the path holder's (a seat's or a group's)? Then every act, drafting
+   * included, asks the roll; a body whose every house is a stock's admits
+   * an account's Compact character, and asks nothing to draft.
+   */
+  public gatesDrafting(): boolean {
+    return this.data.houses.some((h) => h.roll.kind !== 'stock');
+  }
+
+  /**
+   * Who may cast in its votes: `compact` (an account's Compact character)
+   * for a body whose every house is a stock's, `account` otherwise — an
+   * off-roll ballot then weighs nothing by arithmetic, as a zero-standing
+   * one does.
+   */
+  public electorate(): 'compact' | 'account' {
+    return this.gatesDrafting() ? 'account' : 'compact';
   }
 
   /** The executive's seat, or null for a body with none. */

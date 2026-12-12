@@ -74,7 +74,7 @@ beforeEach(() => {
   vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => settings[k] ?? "") as never);
   vi.spyOn(EmploymentApi, "frontHiring").mockResolvedValue(null);
   // An empty Capital House (no member holds capital) sends no Fund row.
-  vi.spyOn(FloorApi, "capitalHouseFigures").mockResolvedValue({ total: 0, members: 0 });
+  vi.spyOn(FloorApi, "houseFigures").mockResolvedValue({ total: 0, members: 0 });
   app = express();
   FrontRoutes.setup(app);
 });
@@ -141,7 +141,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
       [PressApi, "comingUp"],
       [StreamApi, "comingUp"],
       [EmploymentApi, "frontHiring"],
-      [FloorApi, "capitalHouseFigures"],
+      [FloorApi, "houseFigures"],
     ] as const) {
       vi.spyOn(api[0] as never, api[1] as never).mockRejectedValue(new Error("down") as never);
     }
@@ -160,9 +160,11 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
   });
 
   it("⭐ Fund's row (floor G20): the Capital House's total capital and its member count — and nothing else", async () => {
-    vi.spyOn(FloorApi, "capitalHouseFigures").mockResolvedValue({ total: 3000, members: 14 });
+    const figures = vi.spyOn(FloorApi, "houseFigures").mockResolvedValue({ total: 3000, members: 14 });
     const body = (await request(app).get("/api/front")).body;
     expect(body.capitalHouse).toEqual({ capital: 3000, members: 14 });
+    // The default body's house keyed `capital` (bodies D142) — the route names the key, no mud code does.
+    expect(figures).toHaveBeenCalledWith("capital");
   });
 
   it("an empty slice is not sent", async () => {

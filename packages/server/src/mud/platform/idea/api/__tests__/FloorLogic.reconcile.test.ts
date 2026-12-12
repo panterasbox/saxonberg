@@ -28,9 +28,9 @@ const COMPACT = new Body('/compact/legislature', {
     key,
     name: `${key} house`,
     short: key,
-    roll: { stock: key },
+    roll: { kind: 'stock' as const, stock: key },
     weighs: 'standing' as const,
-    seat: { office: `speaker-${key}-house`, title: 'Speaker' },
+    seat: { kind: 'office' as const, office: `speaker-${key}-house`, title: 'Speaker' },
   })),
   passes: 2,
   rule: {},
@@ -42,8 +42,8 @@ const COMPACT = new Body('/compact/legislature', {
 
 /** The logic's private walk and write signal, reached through its prototype as the test's observation seam. */
 interface Walk {
-  reconcile(): Promise<void>;
-  written(): void;
+  reconcile(body: Body): Promise<void>;
+  written(body: Body): void;
 }
 
 interface Rig {
@@ -82,7 +82,7 @@ afterEach(() => {
 describe('FloorLogic — one reconcile for the reads queued behind it (W7)', () => {
   it('three reads asked at once walk the floor once', async () => {
     const { walk, bills } = logic();
-    await Promise.all([walk.reconcile(), walk.reconcile(), walk.reconcile()]);
+    await Promise.all([walk.reconcile(COMPACT), walk.reconcile(COMPACT), walk.reconcile(COMPACT)]);
     expect(bills).toHaveBeenCalledTimes(1);
   });
 
@@ -94,9 +94,9 @@ describe('FloorLogic — one reconcile for the reads queued behind it (W7)', () 
       await gate;
       return [];
     });
-    const first = walk.reconcile();
+    const first = walk.reconcile(COMPACT);
     await vi.waitFor(() => expect(bills).toHaveBeenCalledTimes(1));
-    const second = walk.reconcile();
+    const second = walk.reconcile(COMPACT);
     release();
     await Promise.all([first, second]);
     expect(bills).toHaveBeenCalledTimes(1);
@@ -106,70 +106,70 @@ describe('FloorLogic — one reconcile for the reads queued behind it (W7)', () 
 describe('FloorLogic — a settled floor is not walked again (W8, D101–D102)', () => {
   it('a walk reads each house\'s roll once', async () => {
     const { walk, rolls } = logic();
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     expect(rolls).toHaveBeenCalledTimes(3);
     expect(rolls.mock.calls.map((c) => (c[0] as { source: { stock: string } }).source.stock).sort()).toEqual(['capital', 'consumer', 'labor']);
   });
 
   it('a second read with nothing due walks nothing and reads no roll', async () => {
     const { walk, bills, rolls } = logic();
-    await walk.reconcile();
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(1);
     expect(rolls).toHaveBeenCalledTimes(3);
   });
 
   it('a write makes the next read reconcile', async () => {
     const { walk, bills, rolls } = logic();
-    await walk.reconcile();
-    walk.written();
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
+    walk.written(COMPACT);
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(2);
     expect(rolls).toHaveBeenCalledTimes(6);
     // … and, nothing written since, the read after it does not.
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(2);
   });
 
   it('a read before the next deadline skips; one at it walks', async () => {
     const { walk, bills, clock } = logic();
     clock.due = 1500;
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     clock.now = 1499;
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(1);
     clock.now = 1500;
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(2);
   });
 
   it('a changed window makes the next read reconcile', async () => {
     const { walk, bills, clock } = logic();
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     clock.window = 7200;
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(2);
   });
 
   it('a walk something wrote during does not settle the floor', async () => {
     const { walk, bills } = logic();
     bills.mockImplementationOnce(async () => {
-      walk.written();
+      walk.written(COMPACT);
       return [];
     });
-    await walk.reconcile();
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(2);
   });
 
   it('⭐ a standing change makes the next read reconcile — and only the next (D108)', async () => {
     const { walk, bills, rolls } = logic();
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     StandingApi.stageStandingForTest(STAGED, 'capital', 40);
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(2);
     expect(rolls).toHaveBeenCalledTimes(6); // the rolls re-read with the new figure
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(2);
   });
 
@@ -179,8 +179,8 @@ describe('FloorLogic — a settled floor is not walked again (W8, D101–D102)',
       StandingApi.stageStandingForTest(STAGED, 'capital', 7);
       return [];
     });
-    await walk.reconcile();
-    await walk.reconcile();
+    await walk.reconcile(COMPACT);
+    await walk.reconcile(COMPACT);
     expect(bills).toHaveBeenCalledTimes(2);
   });
 });

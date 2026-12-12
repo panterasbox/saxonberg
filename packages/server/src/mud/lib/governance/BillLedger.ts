@@ -24,7 +24,9 @@
  * - the body's `passes` houses certified pass the version to the
  *   executive (the Compact's: two, to the Prime Minister): at that
  *   certification plus `vetoWindowS`, silence enacts. A further house
- *   while the bill is with the executive changes nothing;
+ *   while the bill is with the executive changes nothing. ⭐ A body with
+ *   no executive (bodies D131): the `passes`-th certification enacts, at
+ *   its own moment (`how: 'passed'`);
  * - after a veto the bill stays on the floor, and every house of the body
  *   certified overrides it — at once if every one already was (N2);
  * - a bill that has not passed lapses `floorLapseS` after it first went on
@@ -126,7 +128,7 @@ export interface VetoedEvent {
 }
 
 /** How a bill became law. */
-export type EnactedHow = 'signed' | 'silence' | 'overridden';
+export type EnactedHow = 'signed' | 'silence' | 'overridden' | 'passed';
 
 /** The bill became law (its target written once the event is on the record). */
 export interface EnactedEvent {
@@ -190,6 +192,7 @@ export type BillStage =
   | 'signed'
   | 'enacted-by-silence'
   | 'overridden'
+  | 'enacted-by-passing'
   | 'lapsed';
 
 /** One house's certification state for the version on the floor. */
@@ -261,7 +264,14 @@ export class BillLedger {
     const passedAtS = v === null ? null : this.passedAt(v);
     const base = { onFloor, pending, passedAtS, veto, enacted, lapsed: null };
     if (enacted !== null) {
-      const stage: BillStage = enacted.how === 'signed' ? 'signed' : enacted.how === 'silence' ? 'enacted-by-silence' : 'overridden';
+      const stage: BillStage =
+        enacted.how === 'signed'
+          ? 'signed'
+          : enacted.how === 'silence'
+            ? 'enacted-by-silence'
+            : enacted.how === 'passed'
+              ? 'enacted-by-passing'
+              : 'overridden';
       return { ...base, stage };
     }
     if (lapsedEvent !== null) return { ...base, stage: 'lapsed', lapsed: { atS: lapsedEvent.atS, how: lapsedEvent.how } };
@@ -353,6 +363,8 @@ export class BillLedger {
         if (sorted.length >= every) return { kind: 'enacted', version: v, atS: Math.max(veto.atS, sorted[every - 1]!.atS), how: 'overridden' };
         return null;
       }
+      // D131: with no executive, the `passes`-th certification enacts — at its own moment.
+      if (sorted.length >= passes && !this.shape.executive) return { kind: 'enacted', version: v, atS: sorted[passes - 1]!.atS, how: 'passed' };
       if (sorted.length >= passes) return { kind: 'enacted', version: v, atS: sorted[passes - 1]!.atS + windows.vetoWindowS, how: 'silence' };
       return { kind: 'lapsed', atS: firstSecondS + windows.floorLapseS, how: 'floor' };
     };

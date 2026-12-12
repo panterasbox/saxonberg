@@ -12,6 +12,7 @@ import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { AccessApi } from "../../../api/access";
 import { ParcelApi } from "../../../api/parcel";
+import type { ParcelOwner } from "../../../lib/parcel/ParcelRecord";
 import { ProvenanceApi } from "../../../api/provenance";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import {
@@ -1109,6 +1110,46 @@ async function saveToRegisterImpl(
   await writeDocument({ kind: kind, path, owner: owner, data: data, by: 'register' });
 }
 
+/** The kind a body that legislates is declared as (bodies plan B1). */
+const BODY_KIND = 'body';
+
+/**
+ * ⚠⚠ **A body's books** (bodies D132) — everything it refuses, it refuses
+ * structurally: the body is a `body` document at `bodyPath`; the kind is
+ * one declared `filed: body`; the path is derived from the body's own path,
+ * the kind and the number (and a house the body itself declares); the
+ * owner is the body document's. Nothing the caller passes can aim the write
+ * outside the body's own branch.
+ */
+async function fileInBodyImpl(
+  bodyPath: string,
+  kind: string,
+  data: Record<string, unknown>,
+  where: { n: number; house?: string },
+): Promise<string> {
+  const body = await StoredDocument.findByPath(bodyPath);
+  if (body === null || body.getKind() !== BODY_KIND) {
+    throw new Error(`DocumentApi.fileInBody: ${bodyPath} holds no body`);
+  }
+  if (kindNamed(kind)?.filedBy() !== 'body') {
+    throw new Error(`DocumentApi.fileInBody: ${kind} is not a body-filed kind (filed: body)`);
+  }
+  if (!Number.isInteger(where.n) || where.n < 1) {
+    throw new Error(`DocumentApi.fileInBody: ${String(where.n)} is not a record number`);
+  }
+  let folder = `${bodyPath}/${kind}s`;
+  if (where.house !== undefined) {
+    const houses = (body.getData().houses ?? []) as Array<{ key?: unknown }>;
+    if (!/^[a-z]+$/.test(where.house) || !houses.some((h) => h.key === where.house)) {
+      throw new Error(`DocumentApi.fileInBody: '${where.house}' is not a house of the body ${bodyPath}`);
+    }
+    folder = `${folder}/${where.house}`;
+  }
+  const path = `${folder}/${where.n}`;
+  await writeDocument({ kind, path, owner: body.getOwner(), data, by: 'body' });
+  return path;
+}
+
 /** Where every path's readers setting is filed — outside the branch it governs (D2). */
 const READERS_BRANCH = '/platform/readers';
 
@@ -1184,6 +1225,35 @@ async function saveSubjectForImpl(path: string, data: Record<string, unknown>): 
 }
 
 /**
+ * ⭐ The body a bill was filed in (`<body>/bills/<n>`), its name and its
+ * laws' root — refused unless the laws are the body's own: under its path,
+ * or under a path whose titleholder is the body path's (bodies D133).
+ */
+async function lawsOfBillImpl(billPath: string): Promise<{ name: string; laws: string }> {
+  const at = /^(\/.+)\/bills\/\d+$/.exec(billPath);
+  const bodyDoc = at === null ? null : await StoredDocument.findByPath(at[1]!);
+  if (at === null || bodyDoc === null || bodyDoc.getKind() !== BODY_KIND) {
+    throw new Error(`DocumentApi.enactLaw: ${billPath} was not filed in a body`);
+  }
+  const bodyPath = at[1]!;
+  const data = bodyDoc.getData();
+  const laws = typeof data.laws === 'string' ? data.laws.replace(/\/+$/, '') : '';
+  if (!laws.startsWith('/')) throw new Error(`DocumentApi.enactLaw: the body ${bodyPath} names no laws`);
+  if (laws !== bodyPath && !laws.startsWith(`${bodyPath}/`)) {
+    const [holder, lawsHolder] = await Promise.all([ParcelApi.ownerOf(bodyPath), ParcelApi.ownerOf(laws)]);
+    if (holder === null || lawsHolder === null || JSON.stringify(holderKeyOf(holder)) !== JSON.stringify(holderKeyOf(lawsHolder))) {
+      throw new Error(`DocumentApi.enactLaw: the body ${bodyPath} keeps its laws at ${laws}, which its holder does not hold`);
+    }
+  }
+  return { name: typeof data.name === 'string' ? data.name : '', laws };
+}
+
+/** A titleholder as one comparable value. */
+function holderKeyOf(owner: ParcelOwner): string {
+  return owner.kind === 'group' ? `group:${owner.ref ?? ''}:${owner.name ?? ''}` : `${owner.kind}:${owner.templatePath}`;
+}
+
+/**
  * ⭐ Enact a bill (floor S12, D8): write its enacted version's frozen text to
  * the bill's target, in force — the next version, its enactment naming the
  * legislature and the bill. Pinned to a `bill` document on the record whose
@@ -1209,6 +1279,16 @@ async function enactLawImpl(billPath: string, kind: string): Promise<string> {
   if (body === undefined || !target.startsWith('/')) {
     throw new Error(`DocumentApi.enactLaw: bill ${billPath} names no text or no target`);
   }
+  // ⭐⭐ D133: a body enacts only into its own laws — checked here, at the
+  // enactment, as well as when the floor reads the body (title moves). The
+  // bill's body is the document two folders above it; the target lies under
+  // that body's `laws`; and `laws` lies under the body's own path or under a
+  // path its holder holds. Otherwise anyone holding a path could declare
+  // `laws: /compact/law` and enact into it by their own majority.
+  const legislature = await lawsOfBillImpl(billPath);
+  if (target !== legislature.laws && !target.startsWith(`${legislature.laws}/`)) {
+    throw new Error(`DocumentApi.enactLaw: bill ${billPath} would enact ${target}, outside its body's laws (${legislature.laws})`);
+  }
   const existing = await StoredDocument.findByPath(target);
   if (existing !== null && existing.getKind() !== kind) {
     throw new Error(`DocumentApi.enactLaw: ${target} holds a ${existing.getKind()}, not a ${kind}`);
@@ -1226,7 +1306,7 @@ async function enactLawImpl(billPath: string, kind: string): Promise<string> {
       ...body,
       status: 'in-force',
       version,
-      enactment: { process: 'enacted', body: 'the legislature', when, deliberation: [billPath] },
+      enactment: { process: 'enacted', body: `the ${legislature.name}`, when, deliberation: [billPath] },
     },
     by: 'enactment',
     existing,
@@ -1704,6 +1784,17 @@ export class DocumentLogic extends ApiLogic {
   @CallSecurity(DocumentApiCallers)
   public async enactLaw(billPath: string, kind: string): Promise<string> {
     return enactLawImpl(billPath, kind);
+  }
+
+  /** See {@link DocumentApi.fileInBody}. */
+  @CallSecurity(DocumentApiCallers)
+  public async fileInBody(
+    bodyPath: string,
+    kind: string,
+    data: Record<string, unknown>,
+    where: { n: number; house?: string },
+  ): Promise<string> {
+    return fileInBodyImpl(bodyPath, kind, data, where);
   }
 
   /** See {@link DocumentApi.saveSubjectFor}. */

@@ -31,6 +31,7 @@ const RECENT_ROWS: Record<RecentBill['how'], string> = {
   'enacted-by-silence': 'floor-docket-enacted-by-silence',
   vetoed: 'floor-docket-vetoed',
   overridden: 'floor-docket-overridden',
+  passed: 'floor-recent-passed',
 };
 
 interface BillListModel extends CommandModel {
@@ -40,7 +41,11 @@ interface BillListModel extends CommandModel {
 export default class BillListController extends CommandController<BillListModel> {
   async execute(model: BillListModel, context: CommandContext): Promise<void> {
     const which = String(model.which ?? '').trim();
-    if (which === '') return this.sayRows(context, await this.docketLines(await FloorApi.docket()));
+    if (which === '') {
+      const docket = await FloorApi.docket();
+      if (docket instanceof Refusal) return this.refuse(context, docket);
+      return this.sayRows(context, await this.docketLines(docket));
+    }
     const bill = await FloorApi.bill(which);
     if (bill instanceof Refusal) return this.refuse(context, bill);
     return this.sayRows(context, await this.billLines(bill));
@@ -194,6 +199,8 @@ export default class BillListController extends CommandController<BillListModel>
         return { reason: 'floor-bill-pm-vetoed', facts: { at: pm.at, reason: pm.reason, ...executive } };
       case 'silence':
         return { reason: 'floor-bill-pm-silence', facts: { at: pm.at } };
+      case 'passed':
+        return { reason: 'floor-bill-passed-by', facts: { body: pm.body, date: pm.at } };
     }
   }
 

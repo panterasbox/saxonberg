@@ -1,6 +1,7 @@
-# A bill — a proposed law before the Compact's legislature (the floor build,
-# D5–D7). One document per bill, at /compact/legislature/bills/<n>, filed by
-# the bill register: a member files it, the legislature keeps it.
+# A bill — a proposed law before a body that legislates (the floor build,
+# D5–D7; bodies D132). One document per bill, at <body>/bills/<n> (the
+# Compact's: /compact/legislature/bills/<n>), filed through the body's
+# books (`DocumentApi.fileInBody`): a member files it, the body keeps it.
 #
 # Its text is frozen at filing: `versions` holds each version's law text
 # (`body`, a `law` document's data) with its author and filing time; `bill
@@ -14,7 +15,7 @@
 # the bill with the accounts that wrote it (G18).
 title: Bill
 traits:
-  filed: register
+  filed: body
   titled: { field: title }
   dated: { field: filedAtS }
   ledger: { grows: [versions, events] }
