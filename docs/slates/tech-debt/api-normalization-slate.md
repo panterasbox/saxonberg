@@ -612,6 +612,79 @@ merge**: it is mechanical, it needs no boundary ruling, and every fix
 makes the live-authoring loop strictly better. The sizing question can
 keep waiting; this one has a right answer today.
 
+# The bodies audit — which institutions are written as if there were only one (2026-12-11)
+
+Asked by the owner while the floor build moved its legislature from Api statics into a **body**: *"my question is are
+there other Api classes we should have taken this approach with? … I'd like to run this audit now and add it to the
+slate."*
+
+**The pattern** (floor requirements § *Bodies at paths*, the owner at review of !857): an institution is **a document at
+a path that declares its shape as data**; its logic lives in `lib/` value classes; it is found through something
+perceptible (a place, a person, a tool) or named by path (`--in <body>`, defaulting to the Compact). The employment
+`Business` Idea is the precedent. The second body is the Moderators' Guild.
+
+**The test, applied to all 99 `api/*.ts`:** *does this Api model an institution the code assumes there is only one of,
+when a guild, a city, a company or a group of players would plausibly run their own?* About 85 are mechanism — physics,
+persistence, parsing, perception — with no institution in them, and are out of scope. The rest sort into three:
+
+## Already plural — the pattern working
+
+| Api | why it passes |
+|---|---|
+| `employment` | the precedent: an organization owns its chart; a `Business` is an `Idea` |
+| `government` | diegetic governments are plural authored rows, jurisdiction declared on the locality |
+| `party` · `group` | one row per party / group |
+| `subject` · `forums` · `chat` | everything hangs off a subject |
+| `press` | publishers are plural; a release lives under its publisher's feed |
+| `vote` | one `Vote` per question — already the substrate a body uses |
+| `contract` | `JobBoard` — many boards in many places |
+| `stream` | per streamer |
+
+## Should become bodies — the findings
+
+1. ⭐⭐ **Offices — `CompactApi`'s office face over `OfficeRegistry`.** The registry holds the Compact's seats only; an
+   in-fiction office is an employment position, a separate mechanism. A body elects officers (the Guild Master), so a
+   seat belongs **under its body's path** (`<body>/offices/<seat>`), citing the body's own law and filled by its
+   `appointedBy`. The Compact's seats become the rows under `/compact`. The *one Compact character per account* rule is
+   a rule the Compact **declares**, not a property of every office. ⚠ The floor build seats a Guild Master now — check
+   where that seat lives; if on the body, this is half-done.
+2. ⭐⭐ **Courts — `CourtApi`, "the realm's court".** One court; the judge is `CompactApi.inJuryPool` (account tenure);
+   every case is about a moderation act. A guild disciplines its own members (the Moderators' Guild's charter ejects a
+   member who refuses assessment) and needs a court to appeal to. A court at a body's path declares **who judges** as
+   data — the courts-slate's *seat · pool · drawn term*, with the pool drawn from the body's roll — and **what it hears**.
+   The courts-slate's **ladder** of higher courts becomes bodies nesting: a guild court's appeal goes up to the
+   Compact's.
+3. ⭐ **The conduct code — `ModerationApi`.** Seats are already plural (a seat's reach is its organization's extents),
+   and moderation by reach ([forums-full-slate](../platform/forums-full-slate.md) § 5) makes every surface owner a
+   moderator. What stays singular is **the code itself** and the realm organization (`moderation.realmOrganization`).
+   A body's rules should be a document at its path — house rules are already that in prose; the Compact's conduct code
+   is the Compact body's.
+4. **How a member weighs — `StandingApi`.** Play · Make · Fund are the Compact's three stocks. A floor body declares
+   *how a member weighs*; a company's board weighs by **shares** (the ship's cap table is the precedent), a guild by
+   one member one vote, a body might keep its own merit stock. Standing stays the realm's measures — the finding is
+   only that the body's **weight source** is an open vocabulary (a roll count, a standing stock, a cap table), not
+   the three chambers.
+
+## Singular on purpose — keep one
+
+| Api | why one |
+|---|---|
+| `parcel` | **title is the pen.** One register is what makes `AccessApi` answerable; a city or guild can be the office that *records* a transfer in its jurisdiction, but the register stays one |
+| `banking` (the central bank) · credit's reserve window | one currency and its conservation chokepoint; banks are already plural. A body minting its own scrip is a later question |
+| `archive` | one copy of everything; a body's records are documents at its path, and so are in it |
+| `access` · `provenance` · `accountability` · `record` · `renown` | realm-wide records of fact, already read per scope |
+| `wiki` | one encyclopedia; a body's handbook is documents at its path |
+
+## Worth a look, not findings
+
+- **The TPA Authority** (the `tpa` pack) — a second teleport network would be a second Authority; that is the pack's
+  question.
+- **The energy utility** — one utility per city or one realm-wide: check `energy.md` when a second city lights up.
+
+**Suggested order:** offices with or right after the floor (bodies elect into them); courts next (the guild's
+discipline needs an appeal); the conduct code as a document when moderation by reach is built; the weight vocabulary
+when a body first weighs by something other than its roll.
+
 # Part 8 — convergence fault lines logged by builds
 
 A build's plan now carries a *Convergence and divergence* section; the fault
