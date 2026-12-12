@@ -190,6 +190,34 @@ rung lands in the moderation record ([moderation.md](../../subsystems/moderation
 their board (pin, lock, remove), per the Act's private-versus-public line. Lens 7: the criterion (claimed openness,
 measured reach), the appeal (the courts), the tier (law the floor can change).
 
+## 6. ⭐⭐ Subjects by path (2026-12-12) **[DECIDED — the owner: *"both, /forum works, write it up"*]**
+
+From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 1).
+**What ships** ([forums.md](../../subsystems/forums.md) § The Subject layer): a subject's `title` is **flat-global and
+unique** for a venue, `board/thread` for a promoted topic; its mutation gate is `owner` — **the creator's player id**,
+forever; its audience is a `groupRef` (curated · bound · open); one catalogue resolves by global title.
+
+1. **A subject is a document at a path** — the same shape as a body (floor's *bodies at paths*) — living under whoever it
+   belongs to: the Compact's constitution subject at `/compact/subjects/constitution`, a sub-subject per article beneath
+   it; a guild's subjects under the guild; the bar's gossip under Dave's Bar; ⭐ **a bill's debate at the bill's own path**,
+   so the floor and the forum meet.
+2. **The pen replaces `owner`** — whoever holds the subject's path controls it. A guild's subject belongs to **the guild**,
+   governed by its own rules, not to the member who typed `make`; handing a subject over is a title transfer.
+3. **A promoted thread is a child path** — `<subject>/<thread>` — inheriting the audience down the tree, which the
+   board-scoped handle does by hand today.
+4. **Names stop being globally unique** — two guilds may each have a *general*. A subject is named by its path, or its last
+   word when unambiguous (the `--in` rule bodies use); where you are and what you belong to break ties.
+5. ⭐ **Two homes for an ordinary player's subjects** (the owner: *"both"*):
+   - **personal** — under your home, `/home/<you>/subjects/…`, yours by your home's title;
+   - **the public commons — `/forum`** — **anyone may create a subject there**, and the creator is granted that subject's
+     path: today's *anyone can start a public topic*, with real ownership.
+6. **Free with the path** — packs ship subjects as documents (the law pack ships the constitution's); subscriptions key on
+   the path; the CMS browses them; moderation by reach (§ 5) reads the owner's extent directly.
+7. **The audience stays a `groupRef` for now** — groups by path is the audit's next candidate; openness (§ 5) is the audience
+   as claimed.
+8. **No migration** — `forum_subjects`, `forum_boards` and `channels` are nightly `wipe` today, so the alpha starts on the new
+   shape. ⚠ It must land **before the wipe is turned off for launch**.
+
 ## Open
 
 1. **The engine** — TipTap/ProseMirror is the candidate; the plan confirms it against MML round-tripping.
