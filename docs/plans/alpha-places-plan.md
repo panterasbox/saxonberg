@@ -473,8 +473,8 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   ends with **no live row naming `/world/terminus`**, checked by a grep in W7. If build-3 lands second, its `git mv`
   of the files W7 moved finds them gone and drops them; the MR says so and names the files.
 - **D27 — the runner.** Dave's Bar gains a position `runner` (`noun: runner`, `purchases: true`, `hiring: on-the-spot`,
-  `headcount: 2`, `wageRate: 0`), so `job apply` at the bar seats a player who may `wallet use house` and buy at the
-  trade counters. Mara's bounty is then completable by a player in a live world. The seat is a row on
+  `headcount: 2`, `wageRate: 0`), so `job apply` at the bar seats a player who may buy at the trade counters (from
+  their own wallet — the bounty pays goods + carriage; see W7's note). Mara's bounty is then completable by a player in a live world. The seat is a row on
   `saxonberg-lounge/content/world/lounge/idea/business.yaml`; no code.
 - **D28 — the Saxonberg Post** is `/world/saxonberg/idea/saxonberg-post`, a `Business` (so its tips box has a house):
   a chair `editor-in-chief` (`headcount: 1`, vacant) and a seat `moderator` (`headcount: 2`, `hiring: members`,
@@ -724,6 +724,20 @@ office`.
 
 **Acceptance:** steps 1, 2, 8, 12, 13 by hand; every file in both citer lists green. **Commit:** `feat(alpha-places):
 the bar buys on Market Street; the guild and the studio live on B Street`.
+
+> **W7 — DONE (6d4beab206).** Guild, studio (*Pantera's Box Studios*) and ad `git mv`'d to `saxonberg` at
+> `/world/saxonberg/idea/{the-moderators-guild,panteras-box-studios}`, `/world/saxonberg/ads/moderators-guild`; 28
+> citers repointed; the guild test moved to `saxonberg/src/__tests__/`. The bar's 37 lines name the four shops, eight
+> par lines gained Market Street exemplars, glassware names Restaurant Supply; the runner seat added (no `label` — none
+> in the surface). Lounge terminal routes to the two consoles only. `bornWithNodes` → `platform/settings/world/
+> fasttravel.yaml`; `indexBasket` → the four counters. The Market Street Locality moved to `/platform/idea/Locality`.
+> `lint:location-graph`: `travelSeats` follows `seatIn` row to row to the place (13 → 11, no raise). The studio's
+> premises mean a show moderator clocks on only in the set or green room (the `hiring` wire file follows).
+> ⚠ **The guild has no operator**: `operatingLocations` is `Business`-only and the guild is an `Organization`
+> (*a registry does not trade*) — its hall reads `house roster at the-moderators-guild` by name.
+> ⭐ **Decided (coordinator): the runner pays from their own wallet.** The restock bounty's reward is goods + carriage
+> (the shipped hauler flow); `wallet use house` would charge the bar twice. The seat is what passes trade-only. So D27's
+> `wallet use house` is struck, and drive step 8 asserts the bar pays once (the bounty). A bounty takes no claim.
 
 ### W8 — the drive, the walk, the soak file, the docs, the MR
 
