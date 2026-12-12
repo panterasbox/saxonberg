@@ -702,6 +702,18 @@ suite('the floor — the blocking drive', () => {
     await restartWorld();
     // ⭐ D31: staged standing is memory only — lost at a restart, so restaged
     // before the first floor read (a read reconciles, and counts with it).
+    // The hook stages a RESIDENT character, and after a restart nobody is:
+    // each staged character enters first. Entering walks the floor (the
+    // author's owed notices), with nothing due — every certification here
+    // is final and bill 1's version 2 holds no position — and the reads
+    // below are what prove the walk changed nothing.
+    w = await Session.open(handles.w, { startLocation: PLAZA });
+    a = await Session.open(handles.a, { startLocation: PLAZA });
+    b = await Session.open(handles.b, { startLocation: PLAZA });
+    c = await Session.open(handles.c, { startLocation: PLAZA });
+    sp = await Session.open(handles.sp, { startLocation: PLAZA });
+    bystanders[2] = await Session.open(bystanderHandles[2]!, { startLocation: PLAZA });
+    bystanders[3] = await Session.open(bystanderHandles[3]!, { startLocation: PLAZA });
     await stageStanding(handles.a, 'capital', 900);
     await stageStanding(handles.c, 'capital', 640);
     await stageStanding(handles.b, 'capital', 300);
@@ -711,7 +723,6 @@ suite('the floor — the blocking drive', () => {
     await stageStanding(bystanderHandles[3]!, 'consumer', 5);
     // Nobody's offices are re-seated: the Prime Minister, the Clerk and the
     // elected Speaker hold their seats from the store.
-    w = await Session.open(handles.w, { startLocation: PLAZA });
     p = await Session.open(handles.p, { startLocation: PLAZA });
     k = await Session.open(handles.k, { startLocation: PLAZA });
     bystanders[0] = await Session.open(bystanderHandles[0]!, { startLocation: PLAZA });
