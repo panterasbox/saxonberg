@@ -213,6 +213,8 @@ export class Currency {
    * ⭐ An amount by its sign — `⊙12`, `⊙0.37` (first-hour): the board's
    * column and the sheet's money line. Whole units print bare; a fraction
    * prints its hundredths.
+   *
+   * @internal the callable door is `Money.renderSign()`; its one caller.
    */
   public static renderSign(minor: number, currency: string): string {
     const record = Currency.of(currency);

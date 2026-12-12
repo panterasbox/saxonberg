@@ -1790,7 +1790,7 @@ draft (`storeField`) took any mixin and field and replaced the whole map; the fi
 ## Pitfalls
 
 ### An index the schema stopped declaring stays on a long-lived database
-> **ap** · reach `local:persistence` · guard `judgment` · caught `deploy` · live
+> **ap** · reach `local:persistence` · guard `judgment` · caught `after-merge` · live
 > **Rule:** When a build removes an index from a schema doc (or from a derived loop), say so in its MR's deploy note; boot never drops an index it does not declare.
 
 **Don't** assume deleting an index's declaration deletes the index: `createIndexes()` only creates and replaces
