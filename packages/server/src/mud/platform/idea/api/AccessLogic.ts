@@ -633,6 +633,9 @@ export class AccessLogic extends ApiLogic {
   @CallSecurity(AccessApiCallers)
   public async setReadersForClaim(extent: string, mode: 'private' | 'public'): Promise<void> {
     const path = normalBranch(extent, 'setReadersForClaim');
+    // ⭐ At boot the installer runs before the manifest stands the registry
+    // up (a relation resolved at the act): the claim stands it, by its path.
+    if (lookupRegistry() === null) registryRef = await StuffApi.singleton<AccessRegistry>(REGISTRY_PATH);
     if ((await settingFor(path))?.path === path) return;
     const set = await setReadersImpl(path, { mode }, true);
     if (set instanceof Refusal) throw set;
