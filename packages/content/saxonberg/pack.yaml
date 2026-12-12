@@ -1,0 +1,17 @@
+id: saxonberg
+version: 0.1.0
+root: /world/saxonberg
+description: >-
+  Saxonberg — the seat of government, a demo capital where every building
+  is a window onto a live system: the Square and its TPA booth, the
+  Buttonwood, the Saxonberg Post, Court Street (the courthouse, the
+  watch-house, the Archive, the Central Bank), B Street (the Moderators'
+  Guild, Pantera's Box Studios), the Mall, the Residence Gate and the
+  Prime Minister's office, and three fenced lots. The extent itself is
+  platform's (the Office of the PM); each premises is a title extent
+  under it, held by the office whose pen it is.
+maintainers: saxonberg
+requires:
+  groups:
+    - name: saxonberg
+      purpose: the Saxonberg city team

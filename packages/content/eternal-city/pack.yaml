@@ -1,0 +1,17 @@
+id: eternal-city
+version: 0.1.0
+root: /world/eternal-city
+description: >-
+  The Eternal City — the real Terminus (the placeholder city stays at
+  /world/terminus in the test pack). Today only Market Street: the market
+  district where Dave's Bar buys — three street rooms, four trade-only
+  shops, Goodkin's Market Street branch, an alley with the Market Street
+  intertie, and the TPA booth on the corner. Nobody works here: the
+  counters serve themselves and the shelves refill in the nightly sweep.
+maintainers: eternal-city
+requires:
+  groups:
+    - name: eternal-city
+      purpose: the Eternal City's municipality
+  title:
+    - { extent: /world/eternal-city, holder: { group: eternal-city }, landUse: commercial, powerBand: commercial, waterSource: none }

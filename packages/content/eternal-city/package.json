@@ -1,0 +1,19 @@
+{
+  "name": "@saxonberg/content-eternal-city",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Eternal City (the real Terminus) — Market Street: the market district where Dave's Bar buys, its four trade shops, Goodkin's branch and the TPA booth.",
+  "type": "module",
+  "dependencies": {
+    "@saxonberg/content-arcana": "workspace:*",
+    "@saxonberg/content-corpo-goodkin": "workspace:*",
+    "@saxonberg/content-energy": "workspace:*",
+    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/content-tpa": "workspace:*",
+    "@saxonberg/content-trade-hospitality": "workspace:*",
+    "@saxonberg/content-trade-shopkeeping": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  }
+}

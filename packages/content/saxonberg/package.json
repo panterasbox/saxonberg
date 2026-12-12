@@ -1,0 +1,21 @@
+{
+  "name": "@saxonberg/content-saxonberg",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Saxonberg — the seat of government: the Square to the Prime Minister's office, the Buttonwood, the Post, Court Street, B Street (the Moderators' Guild, Pantera's Box Studios), the Mall and the lots.",
+  "type": "module",
+  "dependencies": {
+    "@saxonberg/content-arcana": "workspace:*",
+    "@saxonberg/content-compact-law": "workspace:*",
+    "@saxonberg/content-corpo-goodkin": "workspace:*",
+    "@saxonberg/content-energy": "workspace:*",
+    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/content-tpa": "workspace:*",
+    "@saxonberg/content-trade-cooking": "workspace:*",
+    "@saxonberg/content-trade-hospitality": "workspace:*",
+    "@saxonberg/content-trade-shopkeeping": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  }
+}
