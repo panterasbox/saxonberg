@@ -1707,16 +1707,35 @@ master 379c9b528a..2a90e11462 (2026-12-11, `901772fbff`, after W8): brings the c
   D108/D109 work in progress during the run, green on rerun · drive/walk: **re-run in full next** (coordinator) ·
   suite: at its moment.
 
+Drive baseline (2026-12-11 23:55): the blocking drive 18/18 and the census 9/9 on the merged code (one test fix,
+`f23f5c7647`); ~1h35 wall clock, ~50 min of it three fresh boots. Remaining, all **after the bodies refactor
+(W9–W13)**: the drive + census again on its code (~35 min + ~18 min, a fresh boot each) · B2 in two fresh runs
+(~70 min) · the walk (~15 min) · the speed re-measure (~20 min) · `pnpm test` at code-complete (~15 min).
+
 ## Drive record
 
-⏸ **Pending the master merge** (coordinator, 2026-12-11: the capital-faucet build landed at `02809d6bdd`; drive once,
-after merging it).
+✅ **The baseline, on the merged code (2026-12-11, after master !822 and W8b)** — the drive and the census green from
+a fresh database each, on port 2112. This is what the bodies refactor (W9–W13) must preserve. B2, the walk and the
+speed re-measure were moved after the refactor (coordinator, 2026-12-11) and are not run here.
+
+Runs (each from `reset:db`, its own world; the fresh boot is 16–17 min of each):
+1. `floor.dirty` at `987d0c3a91` — **17/18**, 34 min. Steps 1–17 green; **step 18 red at its first line**:
+   `stageStanding(…) failed (500): no resident character named …`. The test's, not the product's: the standing hook
+   stages a RESIDENT character (`PlayerApi.findAvatarByName`), and after `restartWorld()` nobody is — step 18
+   restaged before anyone re-entered. Fix `f23f5c7647` *fix(floor): step 18 re-enters the staged characters before
+   restaging*: each staged character enters first, then the standing is staged, then the reads. Entering walks the
+   floor once with nothing staged (the author's owed notices reconcile) — nothing is due then (every certification
+   final, bill 1's version 2 holds no position), and the before/after reads are what prove it changed nothing.
+2. `floor.dirty` at `f23f5c7647` — **18/18**, 33 min (boot 16.3 min; tests 17.8 min; step 18 alone 9.9 min, two
+   boots of a kept database inside it). Step 18: 14 reads (bills 1–6, the houses, the elections) identical after the
+   restart; the law, the election record, the seat and its pen held; the PM's window still closed.
+3. `floor.census.dirty` at `f23f5c7647` — **9/9**, 18 min (boot 17.2 min; tests 2.1 min).
 
 | what | state |
 |---|---|
-| blocking drive `floor.dirty.wire.test.ts`, steps 1–18 from a fresh database | **pending** — step 18 (the restart, D104) written, never run; steps 1–17 were 17/17 at W6 |
-| `floor.census.dirty.wire.test.ts` | **pending** — 9/9 at W4 |
-| B2 (each checkpoint made to fail once) | **pending** — planned in three fresh runs: (1) a count's printed figure + step 16's stored-ballot secrecy (a sealed row keeps its voter) + a post-restart read (a bill missing after a restart), each attributable to its own step (3, 16, 18); (2) the PM's veto refusal (everCast flipped) + the seating (`seatElected` refused) — steps 7 and 16 first red; (3) a certification append removed — step 5 first red. B2 done for the unit tests: with the skip disabled, 4 of the 8 reconcile tests go red |
-| the speed measurement (`floor-speed.dirty.wire.test.ts`, D102) | **run** before the merge: before 5.5–17.3 s; after 0.26–0.73 s settled, 3.1 s the first read after a write (fresh database, ten bills, fourteen accounts; 17-min boot each). Re-measure after the merge |
+| blocking drive `floor.dirty.wire.test.ts`, steps 1–18 from a fresh database | ✅ **18/18** (run 2; driven 18 of the script's 18) — one test fix, `f23f5c7647` |
+| `floor.census.dirty.wire.test.ts` | ✅ **9/9** (run 3) |
+| B2 (each checkpoint made to fail once) | **after the refactor** (coordinator) — the breaks are ready: `needed` + 1 in `BillListController` (step 3), `false &&` before `everCast` in `FloorLogic.veto` (step 7), the seal's final slip-row delete skipped in `VoteLogic.seal` (step 16's end), the docket keeping only bills this process filed (step 18) — one run; then `certified` filtered from `reconcileBill`'s append + `seatElected` replaced by a refusal (steps 5 and 16) — a second. Originally planned in three fresh runs: (1) a count's printed figure + step 16's stored-ballot secrecy (a sealed row keeps its voter) + a post-restart read (a bill missing after a restart), each attributable to its own step (3, 16, 18); (2) the PM's veto refusal (everCast flipped) + the seating (`seatElected` refused) — steps 7 and 16 first red; (3) a certification append removed — step 5 first red. B2 done for the unit tests: with the skip disabled, 4 of the 8 reconcile tests go red |
+| the speed measurement (`floor-speed.dirty.wire.test.ts`, D102) | **run** before the merge: before 5.5–17.3 s; after 0.26–0.73 s settled, 3.1 s the first read after a write (fresh database, ten bills, fourteen accounts; 17-min boot each). Re-measure **after the refactor** (`FLOOR_SPEED_ONCE=1`, a fresh database) |
 | the soak drive `floor.soak.dirty.wire.test.ts` (D105) | written; the soak lane's, after merge — not run |
-| the walk `e2e/tests/floor-walk.spec.ts` | 9/9 at W7; D100 (`bill draft`'s title) unwalked |
+| the walk `e2e/tests/floor-walk.spec.ts` | 9/9 at W7; D100 (`bill draft`'s title) and W8b's ballot read-back unwalked — **after the refactor** |
