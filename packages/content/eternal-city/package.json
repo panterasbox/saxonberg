@@ -1,0 +1,27 @@
+{
+  "name": "@saxonberg/content-eternal-city",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Market Street — the market district stood up to supply the bar: eleven rooms, four state-owned trade-only shops, Goodkin's machine branch, the intertie and the TPA console in its booth.",
+  "type": "module",
+  "dependencies": {
+    "@saxonberg/content-arcana": "workspace:*",
+    "@saxonberg/content-base-library": "workspace:*",
+    "@saxonberg/content-corpo-goodkin": "workspace:*",
+    "@saxonberg/content-energy": "workspace:*",
+    "@saxonberg/content-generic-objects": "workspace:*",
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/content-tpa": "workspace:*",
+    "@saxonberg/content-trade-bottling": "workspace:*",
+    "@saxonberg/content-trade-brewing": "workspace:*",
+    "@saxonberg/content-trade-cooking": "workspace:*",
+    "@saxonberg/content-trade-distilling": "workspace:*",
+    "@saxonberg/content-trade-farming": "workspace:*",
+    "@saxonberg/content-trade-haulage": "workspace:*",
+    "@saxonberg/content-trade-hospitality": "workspace:*",
+    "@saxonberg/content-trade-shopkeeping": "workspace:*",
+    "@saxonberg/content-trade-winemaking": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  }
+}

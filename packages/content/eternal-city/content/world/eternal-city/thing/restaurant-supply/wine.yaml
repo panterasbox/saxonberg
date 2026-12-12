@@ -1,0 +1,3 @@
+extends: /trade/hospitality/thing/serving-vessel/wine
+data:
+  longDescription: "A stemmed wine glass with a generous bowl. A paper tag on a string reads: Imported by Restaurant Supply, Market Street."

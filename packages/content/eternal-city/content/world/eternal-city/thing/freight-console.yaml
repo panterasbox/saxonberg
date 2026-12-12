@@ -1,0 +1,13 @@
+# The freight console — standing free on the Trade Court's oak dock, wide
+# enough for a loaded hand truck (eternal-city-slate § 6o items 9 and 12;
+# owner ruling 2026-12-12: no booth). The one that stays when the corner
+# booth goes. Fares are per place (G6): the plate takes 1000 kg.
+extends: /world/eternal-city/thing/kind/street-console
+data:
+  seatIn: /world/eternal-city/place/trade-court
+  keywords: [console, terminal, tpa, lever, plate, freight, "freight console", court, "trade court"]
+  boardLabel: The Trade Court
+  plateMaxKg: 1000
+  routes:
+    - to: /world/lounge/thing/terminal
+      fee: 1

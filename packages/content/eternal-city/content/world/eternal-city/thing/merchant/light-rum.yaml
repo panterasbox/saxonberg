@@ -1,0 +1,4 @@
+extends: /trade/distilling/thing/spirit-bottle/rum-light
+data:
+  keywords: [rum, light-rum, bottle, spirit, "bottle of light rum"]
+  longDescription: "A plain bottle of light rum under a paper label and a wax seal. Imported by the Wine and Spirits Merchant, Market Street."

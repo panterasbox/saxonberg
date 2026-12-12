@@ -1,0 +1,27 @@
+# Goodkin's machines — the branch's one BankCounter (eternal-city-slate
+# § 6e, § 6o item 3). One vault, so one counter: three machines would
+# split the opening float three ways. The steel door is the vault, which
+# is the counter's contents. Unstaffed and open around the clock; the
+# opening float seeds on the first account opened here.
+class: /platform/thing/BankCounter
+data:
+  shortDescription: wall of machines
+  keywords: [machines, machine, wall, counter, goodkin, bank, atm]
+  register: definite
+  longDescription: |
+    A wall of cream enamel machines set flush in honey-colored wood, each with a brass slot for coin, a slot for cards, a little screen under curved glass and a keypad of round brass keys. Over every screen the smiling Goodkin sun is painted in gold leaf. Behind them, through a grille, a round steel door is set into the back wall.
+  details:
+    vault:
+      keywords: [vault, door, steel, "steel door"]
+      description: |
+        A round steel door the height of a man, its face polished, the Goodkin sun engraved across it with rays reaching the rim. There is no handle on this side. The money is behind it, and the machines are the only way to it.
+  corpoKey: goodkin
+  terms:
+    minBalance: 0
+    openingFee: 0
+    transactionFee: 0
+    wireFee: 0
+    crossCorpoFee: 2
+    cardReissueFee: 0
+    loanRatePerGameYear: 0.05
+    repaymentShare: 0.25

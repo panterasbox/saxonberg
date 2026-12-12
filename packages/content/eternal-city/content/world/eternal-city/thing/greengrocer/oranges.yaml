@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/produce-bag
+data:
+  shortDescription: bag of oranges
+  keywords: [oranges, orange, bag, "bag of oranges"]
+  longDescription: "A brown paper bag of four oranges, the top rolled down. Imported by the Greengrocer, Market Street."
+  props:
+    - { template: /trade/farming/thing/provision/orange, count: 4 }

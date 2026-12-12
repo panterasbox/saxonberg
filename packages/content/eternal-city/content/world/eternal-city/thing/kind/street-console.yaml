@@ -1,0 +1,12 @@
+# The street console — what Market Street's two TPA consoles state alike
+# (eternal-city-slate § 6f, § 6o; plan D20): both run to the
+# lounge on the street's one big cell, with no
+# standby draw. Each console row states where it sits, its name on the
+# board, its plate's load and its routes (read raw by the location graph,
+# so they are the row's own). ABSTRACT: a kind.
+abstract: true
+extends: /system/tpa/thing/kind/console
+data:
+  capacityTau: 4000
+  armingFloorTau: 200
+  bornWithCell: /world/eternal-city/thing/street-cell

@@ -1,0 +1,16 @@
+# The greengrocer's cold case — the compressor behind the wall of little
+# doors, the street's one cold load (eternal-city-slate § 5, § 6o item 5).
+class: /system/energy/thing/ColdStore
+data:
+  wallMaterial: /stuff/idea/material/wood/oak
+  shortDescription: cold case
+  keywords: [compressor, case, "cold case", cabinet]
+  longDescription: |
+    Behind a louvered panel low on the back wall a compressor takes long, slow breaths, and cold air sighs out across the floor.
+  enclosure: { material: /stuff/idea/material/wood/oak, thicknessM: 0.1 }
+  interiorVolumeM3: 1
+  setpointK: 279
+  coolingCapacityW: 800
+  drawW: 300
+  open: false
+  mass: 200

@@ -1,0 +1,9 @@
+# The merchant's keg — a full, sealed 20 L keg, about forty pints
+# (eternal-city-slate § 6d item 4); the shipped keg is thirty litres. The
+# ale and the lager extend it and state what is in it. ABSTRACT: a kind.
+abstract: true
+extends: /trade/brewing/thing/keg
+data:
+  interiorCapacity: 20
+  interiorAmount: 20
+  open: false

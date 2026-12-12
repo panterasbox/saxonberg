@@ -1,0 +1,31 @@
+# Restaurant Supply — a catalog showroom: one of every glass in the
+# cabinets, an order slip down a pneumatic tube, and the order out of a
+# hatch on rollers (eternal-city-slate § 6o item 10). The samples are the
+# room's, never stock. Glassware now, tools later.
+extends: /world/eternal-city/place/kind/shop
+data:
+  shortDescription: Restaurant Supply
+  keywords: [supply, "restaurant supply", showroom, shop]
+  register: proper
+  alternateNames: [supply, showroom, shop]
+  _address: market-street/restaurant-supply
+  coords: { x: 2, y: -2, z: 0 }
+  longDescription: |
+    A catalog showroom, clean and quiet. Glass cabinets line the walls, and in them one of every glass is wired upright by the stem or the base, each labeled beneath in a draughtsman's hand. At a slanted desk you write an order slip and send it off by pneumatic tube, and beside the desk a hatch opens onto a short roller conveyor. Along the back wall bare shelves wait, labeled for bar tools.
+
+    The Trade Court is back out to the north.
+  details:
+    cabinets:
+      keywords: [cabinets, cabinet, samples, sample, glasses, wire, labels]
+      description: |
+        Glass-fronted cabinets, each holding a single sample of every glass, wired in place by the stem and labeled in small, even capitals: COUPE, ROCKS, HIGHBALL, COLLINS, PINT, WINE, FLUTE, MUG, COPPER MUG. The samples are not for sale.
+    shelves:
+      keywords: [shelves, shelf, tools, "bar tools"]
+      description: |
+        Bare shelves along the back wall, each with an empty label holder: SHAKERS, STRAINERS, SPOONS, JIGGERS. Nothing on them yet.
+  exits:
+    court:
+      destination: /world/eternal-city/place/trade-court
+  props:
+    - /world/eternal-city/thing/restaurant-supply-counter
+    - { template: /world/eternal-city/thing/ceiling-light, count: 2 }

@@ -1,0 +1,3 @@
+extends: /trade/hospitality/thing/serving-vessel/copper-mug
+data:
+  longDescription: "A hammered copper mug. A paper tag on a string reads: Imported by Restaurant Supply, Market Street."

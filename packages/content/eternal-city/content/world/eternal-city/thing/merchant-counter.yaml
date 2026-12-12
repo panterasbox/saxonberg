@@ -1,0 +1,67 @@
+# The Merchant's speaking tube and dumbwaiter — the shop's one
+# self-service counter (eternal-city-slate § 6o item 8, § 6d, § 6i). You
+# call down the tube, nobody answers, and the dumbwaiter rises with your
+# order. Trade only; the reset sweep keeps it to par. Premium is an
+# unbranded premium of each of the five spirits plus a red and a white
+# (owner ruling G5); kegs are 20 L (§ 6d item 4).
+extends: /world/eternal-city/thing/kind/trade-counter
+data:
+  shortDescription: speaking tube
+  keywords: [tube, "speaking tube", whistle, dumbwaiter, counter, machine]
+  register: definite
+  longDescription: |
+    Behind the bare oak counter a brass speaking tube comes out of the wall at mouth height, a whistle stoppered in its bell on a little chain, and beside it the hatch of a dumbwaiter, its oak door rubbed smooth. A card is tacked between them in a careful hand: TRADE ONLY · ASK THE CELLAR · CASKS AND KEGS DELIVERED.
+  businessPath: /world/eternal-city/idea/business/merchant
+  skin:
+    tradeOnly: "Nobody answers the tube. A card reads: TRADE ONLY."
+    sale: "The whistle shrills down the tube. The dumbwaiter rises."
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/gin, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/vodka, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/whiskey, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/light-rum, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/dark-rum, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/tequila, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-gin, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-vodka, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-whiskey, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-rum, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-tequila, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/orange-liqueur, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/bitter-liqueur, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/aperitivo, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/dry-vermouth, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/sweet-vermouth, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/bitters, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/red-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/white-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/sparkling-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-red-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/premium-white-wine, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/ale-keg, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/thing/merchant/lager-keg, par: 4 }
+  prices:
+    /world/eternal-city/thing/merchant/gin: 10
+    /world/eternal-city/thing/merchant/vodka: 10
+    /world/eternal-city/thing/merchant/whiskey: 10
+    /world/eternal-city/thing/merchant/light-rum: 10
+    /world/eternal-city/thing/merchant/dark-rum: 10
+    /world/eternal-city/thing/merchant/tequila: 10
+    /world/eternal-city/thing/merchant/premium-gin: 18
+    /world/eternal-city/thing/merchant/premium-vodka: 18
+    /world/eternal-city/thing/merchant/premium-whiskey: 18
+    /world/eternal-city/thing/merchant/premium-rum: 18
+    /world/eternal-city/thing/merchant/premium-tequila: 18
+    /world/eternal-city/thing/merchant/orange-liqueur: 14
+    /world/eternal-city/thing/merchant/bitter-liqueur: 14
+    /world/eternal-city/thing/merchant/aperitivo: 14
+    /world/eternal-city/thing/merchant/dry-vermouth: 7
+    /world/eternal-city/thing/merchant/sweet-vermouth: 7
+    /world/eternal-city/thing/merchant/bitters: 8
+    /world/eternal-city/thing/merchant/red-wine: 5
+    /world/eternal-city/thing/merchant/white-wine: 5
+    /world/eternal-city/thing/merchant/sparkling-wine: 5
+    /world/eternal-city/thing/merchant/premium-red-wine: 8
+    /world/eternal-city/thing/merchant/premium-white-wine: 8
+    /world/eternal-city/thing/merchant/ale-keg: 30
+    /world/eternal-city/thing/merchant/lager-keg: 30

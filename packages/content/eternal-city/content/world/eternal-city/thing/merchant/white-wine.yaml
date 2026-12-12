@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/wine-bottle
+data:
+  shortDescription: bottle of white wine
+  keywords: [wine, white, bottle, "white wine", "bottle of white wine"]
+  longDescription: "A corked bottle of house white under a plain paper label. Imported by the Wine and Spirits Merchant, Market Street."
+  interiorMaterial: /trade/winemaking/idea/material/white
+  materialTags: [wine, white]

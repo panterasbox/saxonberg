@@ -1,0 +1,10 @@
+# The trade counter — what Market Street's four shop machines state alike
+# (eternal-city-slate § 6i, § 6j): a self-service Stock that sells to the
+# trade only. Each counter states its look, its house, its lines and
+# prices, and its own words — a trade-only row must write its refusal
+# (`skin.tradeOnly`), and may write its sale line (`skin.sale`).
+# ABSTRACT: a kind.
+abstract: true
+class: /trade/shopkeeping/thing/Stock
+data:
+  tradeOnly: true

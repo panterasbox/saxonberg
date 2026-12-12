@@ -1,0 +1,18 @@
+# The street — what Market Street's three street rooms state alike
+# (eternal-city-slate § 6o): every one is just *Market Street* (§ 0b),
+# outdoors, and lit by the town — its lampposts are a
+# property of the street and a load on the Market Street main, never an
+# object (energy.md § Street lighting). Each room states its stretch,
+# its words and its ways. ABSTRACT: a kind.
+abstract: true
+extends: /world/eternal-city/place/kind/outdoors
+class: /platform/place/Street
+data:
+  publicLighting:
+    flux: 400
+    colorTemperature: 2700
+    detail: lampposts
+    seniority: 1
+    drawW: 100
+  shortDescription: Market Street
+  register: proper

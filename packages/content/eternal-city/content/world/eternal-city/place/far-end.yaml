@@ -1,0 +1,42 @@
+# Market Street, the far end — the street stops at a high blank wall
+# (eternal-city-slate § 6o item 7). The merchant, the Trade Court's
+# archway and the alley toward the hum open off it.
+extends: /world/eternal-city/place/kind/street
+data:
+  keywords: [street, market, end, "far end", "market street"]
+  _address: market-street/far-end
+  coords: { x: 2, y: 0, z: 0 }
+  longDescription: |
+    Market Street stops here at a high blank wall of the same grey stone, the last lampposts standing a pace short of it, the end that leads nowhere. The wine and spirits merchant keeps a dark front on the north side, bottles laid necks-out behind old glass. Across from it an archway is lettered TRADE ENTRANCE, and beside the merchant a narrow alley runs back toward a low hum. A black cable on porcelain insulators comes down the street from lamppost to lamppost and branches into every shop.
+
+    The merchant is to the north and the court to the south. The alley is beside the merchant. The street runs back west.
+  details:
+    wall:
+      keywords: [wall, "blank wall", stone, end]
+      description: |
+        Grey stone, high and blank, without a door, a window or a mark. The street simply ends against it.
+    lampposts:
+      keywords: [lamppost, lampposts, lamp, lamps, post, posts, globe, globes]
+      description: |
+        The last two lampposts, green iron and frosted glass, MARKET ST. on their plates, a pace short of the wall.
+    cable:
+      keywords: [cable, insulators, insulator, wire, porcelain]
+      description: |
+        A thick black cable carried on white porcelain insulators, post to post down the length of the street, with a branch dropping into each shop. The power, in plain sight.
+    front:
+      keywords: [merchant, front, bottles, glass, "dark front"]
+      description: |
+        Old glass, slightly wavy, and behind it bottles laid on their sides in racks, necks out, their labels turned away.
+    archway:
+      keywords: [archway, arch, entrance, "trade entrance"]
+      description: |
+        A stone archway wide enough for a wagon, TRADE ENTRANCE cut into the keystone. Through it, cobbles.
+  exits:
+    merchant:
+      destination: /world/eternal-city/place/merchant
+    court:
+      destination: /world/eternal-city/place/trade-court
+    alley:
+      destination: /world/eternal-city/place/alley
+    west:
+      destination: /world/eternal-city/place/middle

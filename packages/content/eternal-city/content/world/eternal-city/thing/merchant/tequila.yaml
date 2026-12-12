@@ -1,0 +1,3 @@
+extends: /trade/distilling/thing/spirit-bottle/tequila
+data:
+  longDescription: "A plain bottle of tequila under a paper label and a wax seal. Imported by the Wine and Spirits Merchant, Market Street."

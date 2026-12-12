@@ -541,6 +541,13 @@ lints green. **Gap for W3/owner:** a cart hauled to a console in a booth is carr
 
 ### W3 — the street (D18 – D20)
 
+✅ **Done (checks owed).** Pack `eternal-city`: 10 places + booth/console + free freight console, 4 trade counters (a
+`kind/trade-counter`), 53 imports, Goodkin's branch, intertie/feeder/Compact Utility, Locality under
+`Locality/terminus/` (the family folder was at its cap); row test `server/src/mud/world/eternal-city/__tests__/`.
+**Owed:** owner OK for ratchet rises (`lint:row-repeats` thing +5 · idea +13 · place +1; `lint:folders` subject +10)
+— not raised; `tsc`, `test:near`, `lint:location-graph`, `lint:reachability`, `lint:locations`; Goodkin's *"Hello,
+neighbor."* lines need a `skin` on `BankCounter` (code) — not written.
+
 New pack `packages/content/eternal-city/` (`pack.yaml`, `package.json`, `README.md`; add it to the root
 `package.json`). Rows, all prose from § 6o under its prose rule:
 - zone `content/world/eternal-city.yaml`; a Locality `/stuff/idea/Locality/market-street` named *Market Street*.

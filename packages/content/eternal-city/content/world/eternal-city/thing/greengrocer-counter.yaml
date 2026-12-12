@@ -1,0 +1,32 @@
+# The Greengrocer's wall of little doors — the shop's one self-service
+# counter, an automat (eternal-city-slate § 6o item 5, § 6d, § 6i).
+# Trade only; the reset sweep keeps it to par. Fruit comes by the bag
+# and the jar, because whole zorkmids force trade pack sizes (§ 6d).
+extends: /world/eternal-city/thing/kind/trade-counter
+data:
+  shortDescription: wall of little doors
+  keywords: [doors, door, wall, counter, automat, machine, "little doors"]
+  register: definite
+  longDescription: |
+    Column after column of small glass doors, each in a polished brass frame no bigger than a hymnal, each lit from behind so whatever sits in it glows like a specimen. Every door has a brass knob and a slot beside it, and a little paper tag in a holder below. Beside the slot nearest the street a card is pinned: TRADE ONLY.
+  businessPath: /world/eternal-city/idea/business/greengrocer
+  skin:
+    tradeOnly: "The little doors stay shut. A card reads: TRADE ONLY."
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/limes, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/lemons, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/oranges, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/grapefruit, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/mint, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/cranberries, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/olives, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/greengrocer/cherries, par: 6 }
+  prices:
+    /world/eternal-city/thing/greengrocer/limes: 2
+    /world/eternal-city/thing/greengrocer/lemons: 2
+    /world/eternal-city/thing/greengrocer/oranges: 2
+    /world/eternal-city/thing/greengrocer/grapefruit: 2
+    /world/eternal-city/thing/greengrocer/mint: 1
+    /world/eternal-city/thing/greengrocer/cranberries: 2
+    /world/eternal-city/thing/greengrocer/olives: 3
+    /world/eternal-city/thing/greengrocer/cherries: 3

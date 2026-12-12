@@ -1,0 +1,41 @@
+# The Trade Court — worn cobbles, a square of sky and an oak loading dock;
+# deliveries are never seen, only their evidence (eternal-city-slate § 6o
+# item 9). The freight console stands free on the dock (item 12; owner
+# ruling 2026-12-12).
+extends: /world/eternal-city/place/kind/outdoors
+data:
+  shortDescription: Trade Court
+  keywords: [court, "trade court", yard, dock, cobbles]
+  register: definite
+  alternateNames: [court, dock]
+  _address: market-street/trade-court
+  coords: { x: 2, y: -1, z: 0 }
+  longDescription: |
+    A narrow court of worn cobbles under a square of sky. Along one side runs an oak loading dock at wagon-bed height, its edge shod with iron, and behind it a row of green sliding doors stands shut on their rails. Empty crates are stacked against the wall, each stenciled with the importer's broad arrow. Two wheel ruts run across the cobbles to the dock, though no wheels have left any mark today. On the dock stands a TPA console.
+
+    The street is back out through the archway to the north. Restaurant Supply opens off the court to the south.
+  details:
+    dock:
+      keywords: [dock, "loading dock", oak, edge]
+      description: |
+        Heavy oak planking at the height of a wagon bed, its edge shod in iron and worn bright along the middle where loads are slid across.
+    doors:
+      keywords: [doors, "sliding doors", rails, green]
+      description: |
+        Tall green doors hung on iron rails, shut and bolted from the inside.
+    crates:
+      keywords: [crates, crate, arrow, "broad arrow", stencil]
+      description: |
+        Empty slatted crates, lids off, each stenciled with a broad arrow, the importer's mark.
+    ruts:
+      keywords: [ruts, rut, cobbles, wheels, tracks]
+      description: |
+        Two shallow ruts worn into the cobbles from the archway to the dock, old and smooth. Nothing fresh in them.
+  exits:
+    street:
+      destination: /world/eternal-city/place/far-end
+    supply:
+      destination: /world/eternal-city/place/restaurant-supply
+  props:
+    - /world/eternal-city/thing/freight-console
+    - /world/eternal-city/thing/wall-lamp

@@ -1,0 +1,6 @@
+extends: /trade/bottling/thing/cola
+data:
+  keywords: [cola, bottle, mixer, "bottle of cola"]
+  longDescription: "A two-litre screw-capped bottle of cola. Imported by the Grocer, Market Street."
+  interiorCapacity: 2
+  interiorAmount: 2

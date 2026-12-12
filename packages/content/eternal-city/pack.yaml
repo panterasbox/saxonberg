@@ -1,0 +1,14 @@
+id: eternal-city
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+root: /world/eternal-city
+description: >-
+  Market Street — the market district stood up to supply the bar: three
+  street rooms, four self-service trade-only shops the Compact owns,
+  Goodkin's machine branch, the Trade Court, the alley with the intertie,
+  and the TPA console in its booth on the corner (with the free-standing
+  freight console on the dock). Rows only (eternal-city-slate § 6o).
+# The Compact owns the ground; the executive maintains it (eternal-city D18).
+maintainers: { organization: /compact/executive }
+requires:
+  title:
+    - { extent: /world/eternal-city }

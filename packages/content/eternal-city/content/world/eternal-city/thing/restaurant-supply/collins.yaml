@@ -1,0 +1,3 @@
+extends: /trade/hospitality/thing/serving-vessel/collins
+data:
+  longDescription: "A tall, narrow glass, taller than a highball. A paper tag on a string reads: Imported by Restaurant Supply, Market Street."

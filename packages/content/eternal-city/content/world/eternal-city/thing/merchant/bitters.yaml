@@ -1,0 +1,5 @@
+extends: /trade/distilling/thing/spirit-bottle/bitters
+data:
+  shortDescription: bottle of bitters
+  keywords: [bitters, bottle, "bottle of bitters"]
+  longDescription: "A small dropper-necked bottle of bitters, its paper label wrapped to the shoulder. Imported by the Wine and Spirits Merchant, Market Street."

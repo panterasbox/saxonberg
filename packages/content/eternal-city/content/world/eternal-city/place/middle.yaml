@@ -1,0 +1,45 @@
+# Market Street, the middle — the greengrocer's wall of little doors and
+# the grocer's gold-lettered window (eternal-city-slate § 6o item 4).
+extends: /world/eternal-city/place/kind/street
+data:
+  keywords: [street, market, middle, "market street"]
+  _address: market-street/middle
+  coords: { x: 1, y: 0, z: 0 }
+  longDescription: |
+    Midway along Market Street the greengrocer's front is not a window at all but a wall of small glass doors, row upon row of them, each lit from within. Across the way the grocer's window is lettered in gold leaf above shelves faced with tins. Neither door has a bell over it, because there is nobody inside to hear one. The lampposts keep their even pace, and halfway across, the grey slabs give way to a run of paler stone, as though laid by someone working from a slightly different order.
+
+    The greengrocer is to the north and the grocer to the south. The street runs west to the corner and east to its far end.
+  details:
+    lampposts:
+      keywords: [lamppost, lampposts, lamp, lamps, post, posts, globe, globes, cable]
+      description: |
+        Green iron lampposts with frosted globes and MARKET ST. plates, a black cable slung between them on porcelain insulators.
+    doors:
+      keywords: [doors, door, "little doors", glass, wall, greengrocer]
+      description: |
+        Dozens of small glass doors in brass frames, stacked from the pavement to the lintel, each one lit from behind like a specimen case.
+    tags:
+      keywords: [tags, tag, labels, label]
+      description: |
+        Below every little door a paper tag sits in a brass holder, written in the same neat hand. The prices are kept at the counter inside.
+    window:
+      keywords: [window, letters, gold, grocer, "grocer's window"]
+      description: |
+        The grocer's window, lettered in gold leaf in an arc: GROCER. Behind it the shelves rise in perfect rows.
+    shelves:
+      keywords: [shelves, shelf, tins, rows]
+      description: |
+        Tins and jars faced label-out to the glass, every row square, every gap closed up.
+    stone:
+      keywords: [stone, "pale stone", paving, slabs, pavement]
+      description: |
+        A run of paler stone across the street, the same size slabs, the same joints, only a shade lighter, as if a second order had filled out the first.
+  exits:
+    greengrocer:
+      destination: /world/eternal-city/place/greengrocer
+    grocer:
+      destination: /world/eternal-city/place/grocer
+    west:
+      destination: /world/eternal-city/place/corner
+    east:
+      destination: /world/eternal-city/place/far-end

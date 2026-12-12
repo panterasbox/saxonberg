@@ -1,0 +1,43 @@
+# Goodkin's, Market Street Branch — the one warm room on a cool street
+# (eternal-city-slate § 6e, § 6o item 3). Unstaffed: the machines are the
+# branch. The card kiosk (spending grants, unbuilt) is described, not a
+# fixture yet.
+extends: /world/eternal-city/place/kind/shop
+data:
+  shortDescription: "Goodkin's, Market Street Branch"
+  keywords: [goodkin, "goodkin's", bank, branch, lobby]
+  register: proper
+  alternateNames: [bank, goodkin]
+  _address: market-street/goodkin
+  coords: { x: 0, y: 1, z: 0 }
+  longDescription: |
+    Goodkin's is the one warm room on a cool street. The walls are painted in broad sunrise bands, rose at the floor and gold at the ceiling, and the carpet is so thick that footsteps vanish into it. Somewhere there is a smell of fresh bread, though there is no oven and no bakery and nowhere for it to come from. Along the back wall stands a row of cream enamel machines, and over them, in gold letters a foot high: WE TAKE CARE OF OUR OWN. The smiling Goodkin sun is on everything, the machines, the carpet's border, the pen chained to the writing ledge. Its eyes follow nothing, which is somehow worse. By the door stands a card kiosk.
+
+    The street is back out to the south.
+  details:
+    sun:
+      keywords: [sun, suns, smile, logo, mark]
+      description: |
+        A round gold sun with a wide, kind smile and two dots for eyes, repeated on every surface. The eyes are painted looking straight ahead, and they follow nothing at all.
+    motto:
+      keywords: [motto, letters, words, "we take care of our own"]
+      description: |
+        WE TAKE CARE OF OUR OWN, in gold letters a foot high over the machines.
+    carpet:
+      keywords: [carpet, floor, rug, border]
+      description: |
+        Deep honey-colored pile with a border of small gold suns. It swallows every footstep.
+    kiosk:
+      keywords: [kiosk, "card kiosk", cards]
+      description: |
+        A slim cream enamel kiosk by the door, a slot at the bottom marked CARDS and a sun over the top.
+    ledge:
+      keywords: [ledge, pen, chain, "writing ledge"]
+      description: |
+        A wooden writing ledge along the side wall, a pen on a little brass chain, a sun stamped on the pen.
+  exits:
+    street:
+      destination: /world/eternal-city/place/corner
+  props:
+    - /world/eternal-city/thing/bank-counter
+    - { template: /world/eternal-city/thing/ceiling-light, count: 2 }

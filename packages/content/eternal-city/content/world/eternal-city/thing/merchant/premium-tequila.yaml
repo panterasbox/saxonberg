@@ -1,0 +1,5 @@
+extends: /trade/distilling/thing/spirit-bottle/tequila
+data:
+  shortDescription: bottle of premium tequila
+  keywords: [tequila, premium, bottle, spirit, "premium tequila", "bottle of premium tequila"]
+  longDescription: "A heavy bottle of tequila with a deckled label, the seal pressed by hand. Imported by the Wine and Spirits Merchant, Market Street."

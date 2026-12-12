@@ -1,0 +1,5 @@
+extends: /trade/distilling/thing/spirit-bottle/rum-dark
+data:
+  shortDescription: bottle of premium rum
+  keywords: [rum, premium, bottle, spirit, "premium rum", "bottle of premium rum"]
+  longDescription: "A heavy bottle of dark rum with a deckled label, the seal pressed by hand. Imported by the Wine and Spirits Merchant, Market Street."

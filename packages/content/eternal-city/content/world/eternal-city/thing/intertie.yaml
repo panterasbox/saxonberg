@@ -1,0 +1,23 @@
+# The Market Street intertie — where the up-country line comes in over the
+# alley's high wall (eternal-city-slate § 5, § 6o item 11). Market Street
+# is born importing power, the way it imports goods. Its reading is the
+# meter's (`measure`).
+class: /system/energy/thing/Intertie
+data:
+  shortDescription: intertie
+  keywords: [intertie, cabinet, meter, line, cable, "market street intertie"]
+  register: definite
+  longDescription: |
+    Behind an iron grille stands a finned cabinet of green cast iron, taller than a man and humming. A thick black cable comes down to it over the top of the high wall, the only thing on Market Street that arrives from the other side. A big meter sits in its face behind round glass, and an enamel plate above it reads: COMPACT UTILITY · MARKET STREET INTERTIE · DANGER.
+  details:
+    grille:
+      keywords: [grille, bars, iron]
+      description: |
+        Iron bars set into the stone on both sides, a padlocked gate in the middle, the paint worn off the lock.
+    plate:
+      keywords: [plate, sign, enamel, danger]
+      description: |
+        White enamel, red letters: COMPACT UTILITY · MARKET STREET INTERTIE · DANGER.
+  contractedW: 50000
+  importPrice: 0.08
+  mass: 3000

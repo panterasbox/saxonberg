@@ -1,0 +1,8 @@
+extends: /world/eternal-city/thing/kind/produce-bag
+data:
+  shortDescription: bunch of mint
+  keywords: [mint, bunch, "bunch of mint"]
+  primaryKeyword: bunch
+  longDescription: "A bunch of fresh mint in a paper twist. Imported by the Greengrocer, Market Street."
+  props:
+    - { template: /trade/farming/thing/provision/mint, count: 12 }

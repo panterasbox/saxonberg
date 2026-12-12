@@ -1,0 +1,4 @@
+extends: /trade/bottling/thing/ginger-beer
+data:
+  keywords: [ginger-beer, bottle, mixer, "ginger beer", "bottle of ginger beer"]
+  longDescription: "A one-litre screw-capped bottle of ginger beer. Imported by the Grocer, Market Street."

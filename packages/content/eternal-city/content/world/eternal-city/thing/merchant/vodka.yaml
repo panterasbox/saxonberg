@@ -1,0 +1,3 @@
+extends: /trade/distilling/thing/spirit-bottle/vodka
+data:
+  longDescription: "A plain bottle of vodka under a paper label and a wax seal. Imported by the Wine and Spirits Merchant, Market Street."

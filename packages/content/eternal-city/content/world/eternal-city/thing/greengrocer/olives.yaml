@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/jar
+data:
+  shortDescription: jar of olives
+  keywords: [olives, olive, jar, "jar of olives"]
+  longDescription: "A glass jar of green olives in brine, the lid screwed down. Imported by the Greengrocer, Market Street."
+  props:
+    - { template: /trade/farming/thing/provision/olive, count: 24 }

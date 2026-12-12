@@ -1,0 +1,12 @@
+# The produce bag — the greengrocer's pack (eternal-city-slate § 6d item 2:
+# whole zorkmids force trade pack sizes, so limes come by the bag). A
+# paper bag of fruit is a Package holding the fruit itself (`props:`), so
+# a bar that buys a bag of limes has ten limes. ABSTRACT: a kind; each
+# bag row states what is in it.
+abstract: true
+class: /platform/thing/Package
+data:
+  category: produce-bag
+  primaryKeyword: bag
+  _materialPath: /stuff/idea/material/organic/paper
+  interiorCapacity: 3

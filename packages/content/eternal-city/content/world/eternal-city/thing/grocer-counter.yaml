@@ -1,0 +1,42 @@
+# The Grocer's register — the shop's one self-service counter
+# (eternal-city-slate § 6o item 6, § 6d, § 6i). A machine with nobody
+# behind it, trade only: a person on their own money is refused with
+# the card in its window; a house's buyer is rung up. The reset sweep
+# keeps it to par. Ice is the grocer's (owner ruling G4).
+extends: /world/eternal-city/thing/kind/trade-counter
+data:
+  shortDescription: brass register
+  keywords: [register, counter, till, brass, machine]
+  register: definite
+  longDescription: |
+    A tall brass register at the end of the aisle, as ornate as a church organ, its keys capped in ivory and its drawer shut flush. A card stands in its little window, and a plate across its crown is engraved in copperplate: THE REGISTER WILL ATTEND YOU. There is nobody behind it, and no stool for anybody to sit on.
+  businessPath: /world/eternal-city/idea/business/grocer
+  skin:
+    tradeOnly: "The register stays silent. A card in its window reads: TRADE ONLY."
+    sale: "The register rings."
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/tonic, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/soda-water, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/ginger-beer, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/cola, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/grapefruit-soda, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/orange-juice, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/cranberry-juice, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/sugar, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/coffee, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/syrup, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/vinegar, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/thing/grocer/ice, par: 6 }
+  prices:
+    /world/eternal-city/thing/grocer/tonic: 2
+    /world/eternal-city/thing/grocer/soda-water: 2
+    /world/eternal-city/thing/grocer/ginger-beer: 2
+    /world/eternal-city/thing/grocer/cola: 2
+    /world/eternal-city/thing/grocer/grapefruit-soda: 2
+    /world/eternal-city/thing/grocer/orange-juice: 2
+    /world/eternal-city/thing/grocer/cranberry-juice: 2
+    /world/eternal-city/thing/grocer/sugar: 1
+    /world/eternal-city/thing/grocer/coffee: 6
+    /world/eternal-city/thing/grocer/syrup: 3
+    /world/eternal-city/thing/grocer/vinegar: 1
+    /world/eternal-city/thing/grocer/ice: 2

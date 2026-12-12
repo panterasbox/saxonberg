@@ -1,0 +1,31 @@
+# The Greengrocer — the automat (eternal-city-slate § 6o item 5). Its
+# wall of little doors is the shop's one self-service counter; the
+# compressor behind it is the cold case, the street's one cold load. The
+# gap where hands would fill the doors is described, never interactive.
+extends: /world/eternal-city/place/kind/shop
+data:
+  shortDescription: Greengrocer
+  keywords: [greengrocer, shop, automat, hall]
+  alternateNames: [greengrocer, shop]
+  _address: market-street/greengrocer
+  coords: { x: 1, y: 1, z: 0 }
+  longDescription: |
+    A cool, narrow hall walled on three sides with small glass doors, floor to ceiling, each in its brass frame and each lit from within, like standing inside a honeycomb lit from within. The air is chilled and smells of green leaves and cut citrus. Somewhere behind the walls a compressor takes long, slow breaths. Between two of the columns of doors there is a narrow gap, a dark slot the width of a hand, where hands would reach in from behind to fill them. There are no hands.
+
+    The street is back out to the south.
+  details:
+    gap:
+      keywords: [gap, slot, behind, dark]
+      description: |
+        A narrow dark gap between two columns of doors, running from floor to ceiling. From behind, it would reach the back of every door. You cannot see anything in it, and nothing moves there.
+    honeycomb:
+      keywords: [honeycomb, walls, wall, frames, frame, brass]
+      description: |
+        Three walls of brass frames, each holding a little lit door, row on row until the eye gives up counting.
+  exits:
+    street:
+      destination: /world/eternal-city/place/middle
+  props:
+    - /world/eternal-city/thing/greengrocer-counter
+    - /world/eternal-city/thing/cold-case
+    - { template: /world/eternal-city/thing/ceiling-light, count: 2 }

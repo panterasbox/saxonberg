@@ -13,6 +13,7 @@
     "@saxonberg/content-corpo-vionne": "workspace:*",
     "@saxonberg/content-distribution": "workspace:*",
     "@saxonberg/content-energy": "workspace:*",
+    "@saxonberg/content-eternal-city": "workspace:*",
     "@saxonberg/content-expression": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-ground": "workspace:*",

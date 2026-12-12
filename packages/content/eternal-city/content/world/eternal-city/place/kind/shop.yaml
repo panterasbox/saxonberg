@@ -1,0 +1,7 @@
+# The shop — how Market Street's shops are built: grey stone walls under
+# slate (eternal-city-slate § 6o). Each shop states its words, its
+# machine and its lights. ABSTRACT: a kind.
+abstract: true
+extends: /stuff/place/granite-and-slate
+data:
+  register: definite

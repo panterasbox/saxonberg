@@ -1,0 +1,32 @@
+# The Grocer — one long aisle and a brass register that rings up a sale
+# by itself (eternal-city-slate § 6o item 6).
+extends: /world/eternal-city/place/kind/shop
+data:
+  shortDescription: Grocer
+  keywords: [grocer, shop, aisle]
+  alternateNames: [grocer, shop]
+  _address: market-street/grocer
+  coords: { x: 1, y: -1, z: 0 }
+  longDescription: |
+    One long aisle runs back from the door between shelves that reach the ceiling, every tin and jar and bottle faced label-out, with a precision no tired shopkeeper ever managed. A library ladder on a brass rail leans against the top shelves, though nothing up there is out of reach of the shelf below. At the far end of the aisle stands a tall brass register. Somewhere underfoot a single floorboard creaks as you come in, and then never again.
+
+    The street is back out to the north.
+  details:
+    shelves:
+      keywords: [shelves, shelf, tins, jars, rows, labels]
+      description: |
+        Shelf after shelf, every label turned square to the aisle, every row the same depth. It looks less stocked than set.
+    ladder:
+      keywords: [ladder, rail, "library ladder"]
+      description: |
+        A library ladder of dark wood on a brass rail, its rungs unworn. Nobody has ever needed it.
+    floorboard:
+      keywords: [floorboard, floor, board, boards, creak]
+      description: |
+        Plain boards, waxed. One of them creaked once. You cannot find which.
+  exits:
+    street:
+      destination: /world/eternal-city/place/middle
+  props:
+    - /world/eternal-city/thing/grocer-counter
+    - { template: /world/eternal-city/thing/ceiling-light, count: 3 }

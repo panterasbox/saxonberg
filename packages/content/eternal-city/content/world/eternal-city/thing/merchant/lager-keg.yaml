@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/keg
+data:
+  shortDescription: keg of lager
+  keywords: [keg, lager, beer, "keg of lager"]
+  longDescription: "A twenty-litre steel keg of lager, a tap-coupler on the crown and a paper tag wired to it. Imported by the Wine and Spirits Merchant, Market Street."
+  interiorMaterial: /trade/brewing/idea/material/lager
+  materialTags: [beer, lager]

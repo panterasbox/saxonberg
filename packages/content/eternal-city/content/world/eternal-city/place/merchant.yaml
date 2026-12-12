@@ -1,0 +1,29 @@
+# The Wine and Spirits Merchant — low, dim oak; you call down the tube,
+# nobody answers, and the dumbwaiter rises with your order
+# (eternal-city-slate § 6o item 8). The kegs are freight (item 12).
+extends: /world/eternal-city/place/kind/shop
+data:
+  shortDescription: Wine and Spirits Merchant
+  keywords: [merchant, shop, cellar, "wine and spirits merchant"]
+  alternateNames: [merchant, shop]
+  _address: market-street/merchant
+  coords: { x: 2, y: 1, z: 0 }
+  longDescription: |
+    A low room of dim oak, the ceiling close overhead. The walls are diamond bins of bottles laid on their sides, necks out, watching from a thousand small round eyes. A bare oak counter crosses the room with nothing on it, and behind it a brass speaking tube comes out of the wall beside the hatch of a dumbwaiter. In the floor beyond the counter is a cellar trapdoor with an iron ring and a padlock through the hasp.
+
+    The street is back out to the south.
+  details:
+    bins:
+      keywords: [bins, bin, bottles, racks, eyes, necks]
+      description: |
+        Diamond-shaped bins of dark oak from floor to ceiling, each filled with bottles laid necks-out, their round glass mouths catching what light there is.
+    trapdoor:
+      keywords: [trapdoor, cellar, ring, padlock, hasp]
+      description: |
+        A heavy oak trapdoor flush with the floor, an iron ring sunk in it and a padlock through the hasp. The cellar is below.
+  exits:
+    street:
+      destination: /world/eternal-city/place/far-end
+  props:
+    - /world/eternal-city/thing/merchant-counter
+    - { template: /world/eternal-city/thing/ceiling-light, count: 2 }

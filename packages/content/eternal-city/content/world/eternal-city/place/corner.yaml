@@ -1,0 +1,41 @@
+# Market Street, the corner — where the TPA booth stands and Goodkin's
+# branch opens (eternal-city-slate § 6o item 2). Every street room is just
+# *Market Street* (§ 0b). The town lights it: a property of the street, a
+# load on the Market Street main.
+extends: /world/eternal-city/place/kind/street
+data:
+  keywords: [street, market, corner, "market street"]
+  _address: market-street/corner
+  coords: { x: 0, y: 0, z: 0 }
+  longDescription: |
+    Market Street begins here, on a corner paved in great slabs of grey stone. Green iron lampposts with frosted globes stand along the kerb at even paces, and a green bench waits beneath the nearest of them. The shopfronts run unbroken down both sides of the street, glass and dark wood and gilt lettering, every one of them finished, as though the street had been ordered whole from a catalogue and delivered in a single night. Nobody is behind any of the counters. On the corner stands a small brass-and-green TPA booth, and across from it Goodkin's front glows warm.
+
+    Goodkin's is to the north. The street runs on to the east.
+  details:
+    lampposts:
+      keywords: [lamppost, lampposts, lamp, lamps, post, posts, globe, globes, plate, plates]
+      description: |
+        Green iron lampposts, fluted at the foot, each crowned with a frosted glass globe. A small enamel plate is screwed to every one at eye height: MARKET ST. A black cable runs from post to post on porcelain insulators.
+    bench:
+      keywords: [bench, seat]
+      description: |
+        A green slatted bench on iron legs. Its paint is unscuffed, as if nobody has ever waited here for anything.
+    pavement:
+      keywords: [pavement, slabs, stone, paving, kerb, ground]
+      description: |
+        Great slabs of grey stone, close-jointed and level, with no chewing gum in the cracks and no cracks to speak of.
+    shopfronts:
+      keywords: [shopfronts, shopfront, fronts, shops, windows, glass]
+      description: |
+        Plate glass in dark wood frames, gilt letters on every window, every door shut and every fanlight polished. Nothing about them is worn. They look delivered rather than built.
+    facade:
+      keywords: [goodkin, facade, front, sun, "goodkin's"]
+      description: |
+        Goodkin's front is painted in bands of sunrise color, rose into gold, with a smiling gold sun over the door. Its eyes follow nothing, which is somehow worse.
+  exits:
+    goodkin:
+      destination: /world/eternal-city/place/goodkin
+    east:
+      destination: /world/eternal-city/place/middle
+  props:
+    - /world/eternal-city/thing/tpa-booth

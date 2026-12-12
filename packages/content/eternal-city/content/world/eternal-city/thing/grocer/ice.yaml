@@ -1,0 +1,3 @@
+extends: /trade/bottling/thing/ice-bag
+data:
+  longDescription: "A five-kilo bag of ice. Imported by the Grocer, Market Street."

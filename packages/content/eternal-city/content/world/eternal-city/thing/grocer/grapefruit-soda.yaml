@@ -1,0 +1,6 @@
+extends: /trade/bottling/thing/grapefruit-soda
+data:
+  keywords: [grapefruit-soda, bottle, mixer, "grapefruit soda", "bottle of grapefruit soda"]
+  longDescription: "A two-litre screw-capped bottle of grapefruit soda. Imported by the Grocer, Market Street."
+  interiorCapacity: 2
+  interiorAmount: 2
