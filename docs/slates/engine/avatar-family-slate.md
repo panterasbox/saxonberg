@@ -739,11 +739,10 @@ whose resolution chain reaches into the **body plan**
 bodyplan default only absent an explicit override). Three candidates
 behind it: `combat.lethality`/`combat.stopCondition` (⚠ declared on
 `Combatant`, which is not on this stack — the store is **not**
-partitioned by composer); the **four peer-facing**
-`messages.movement.*Peers` keys (how others see you move is closer to a
-signature than a preference — the `*Self` four are unambiguously
-driver, and nobody has drawn that line inside one eight-key family);
-and `identity.portrait`, the only key already named for its bucket.
+partitioned by composer); and `identity.portrait`, the only key already
+named for its bucket. (The eight `messages.movement.*` keys were a fourth
+candidate; alpha-places W9 deleted them — a movement line is built from
+the move, not written by the mover.)
 
 ### The three that do not sort, at field level
 

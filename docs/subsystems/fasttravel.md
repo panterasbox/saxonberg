@@ -304,7 +304,7 @@ ticket](#the-board-the-quote-and-the-ticket)), and `ride` acts on its
 answer: **the mana leg** (below) → fare settlement (a pass ride; a ticket
 was paid at the sale) → the ticket handed over, if it rides on one →
 `Mobile.teleport` to the destination's `getArrivalRoom()`, **worded by
-the ride** (`{ narration }` — see [The jump's words](#the-jumps-words)) →
+the ride** (the first jump's `cause.self` — see [The jump's words](#the-jumps-words)) →
 the stop recorded, if it rode on a ticket.
 
 ⚠ The **one** refusal the kernel falls through on is
@@ -498,7 +498,7 @@ not.
 
 When `quote.by === 'ticket'`: the meter, whatever the flag or setting; no
 settlement; the gate draws its mana; one ticket leaves the stack and is
-destructed; the rider is told *You hand over your ticket.*; the move; then,
+destructed (nothing is said — W9: the ride is its own news); the move; then,
 if the rider has a pass, `destNode.registerFor(rider)` and, the first
 time, *Your pass records X.* — the node tells its own rider (D12). No
 pass: the ride happens and nothing is recorded. A stop already on the pass
@@ -782,8 +782,9 @@ occupant is a player — and things carried in are not bodies.
   `showOutAfterS: 360` (shown out). Both are cancelled when the arrival
   leaves, and with the booth.
 - **Showing out is a MOVE, not a crossing** (`ContainmentApi.move` to the
-  booth's place, then the scene, then the occupant's look): a crossing can
-  be refused by the body; the guarantee cannot.
+  booth's place between the two movement lines, then the occupant's look):
+  a crossing can be refused by the body; the guarantee cannot. The one
+  shown out reads no line about it — the street's look says it (W9).
 - **The list.** Only a `kept` show-out **after the ask** is noted. One
   document, `/system/tpa/records/booth-list` (kind `tpa-booth-list`,
   `{ marks: { subject, atS }[] }`, `subject` the identity path). A body is
@@ -804,30 +805,34 @@ wait), refreshed after every write and whenever a listed walker is refused.
 
 ### The jump's words
 
-The jump is the ride's to word: `FastTravel.ride` passes `Mobile.teleport`
-a `narration` — the one line the RIDER reads in place of the out-and-in
-pair; the peers on both sides read what they always read.
-
-- **The first ride a body ever takes**: *You pull the lever. Something in
-  the cabinet hisses, the glass tube flares white, a chime rings out, and
-  for a heartbeat nothing moves.*
-- **Every ride after**: *The console chimes.*
+⭐ **The rider is told nothing about having moved** (alpha-places W9) — the
+booth's look says where they are. One line is the exception, a teaching
+line said once: `FastTravel.ride` passes `Mobile.teleport` the cause's
+`self` on **the first ride a body ever takes** — *You pull the lever.
+Something in the cabinet hisses, the glass tube flares white, a chime rings
+out, and for a heartbeat nothing moves.* Every ride after says nothing; the
+peers on both sides read the jump's line (*Sasha is gone.* / *Sasha is
+suddenly here.*), built from the move
+([messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)).
 
 The mark is the traveller's own setting `hints.tpa-jump` (declared on
 `MobileMixin`, read and written through `EnvironmentMixin`), so a person and
-an NPC with settings are marked alike and a body without settings reads the
-chime. It is not `teachOnce` (that speaks its own line, twice).
+an NPC with settings are marked alike. It is not `teachOnce` (that speaks
+its own line, twice).
 
-What the street reads is the booth's (`ExitableVessel.exitWords()`, the
-seam over the four sentences a vessel's ways say):
+What the street reads is the booth's, and every sentence is its kind ROW's
+(`/system/tpa/thing/booth`): `doorWords:` for its two ways (the vessel's
+WAY tier, `ExitableVessel.exitWords`), `arrivedWords` for the way out while
+the one who arrived by the gate is inside, `shownOutWords` for a show-out
+(the CAUSE tier). A booth elsewhere names itself in its own row.
 
-| moment | the booth's place reads |
-|---|---|
-| a walker steps in | *Sasha steps into the TPA booth.* |
-| they ride away | *The console chimes.* (`onContainableRemoved`, to anywhere but the street) |
-| an arrival walks out | *The console in the TPA booth chimes, and Sasha steps out.* |
-| anyone else walks out | *Sasha emerges from the TPA booth.* |
-| a show-out | *The console in the TPA booth chimes twice, and Sasha steps out.* |
+| moment | the booth's place reads | from |
+|---|---|---|
+| a walker steps in | *Sasha steps into the TPA booth.* | `doorWords.in.messageOut` |
+| they ride away | *The console chimes.* | the booth itself (`onContainableRemoved`, to anywhere but the street) |
+| an arrival walks out | *The console in the TPA booth chimes, and Sasha steps out.* | `arrivedWords` |
+| anyone else walks out | *Sasha emerges from the TPA booth.* | `doorWords.out.messageIn` |
+| a show-out | *The console in the TPA booth chimes twice, and Sasha steps out.* | `shownOutWords` |
 
 The arrival's mark is cleared by `onExited`, after the crossing has said
 its line — `onContainableRemoved` fires mid-crossing, before the arrival

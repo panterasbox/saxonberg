@@ -378,28 +378,14 @@ ignores it. No special clear hook on disconnect: the store dies when
 the host instance does. Reconnects to a still-live Avatar see the
 warm shell.
 
-## Movement-message migration — canonical example
+## Movement settings
 
-`MobileMixin` declares 10 settings under `messages.movement.*` —
-schema-defaulted, player-overridable, **not private** (display-only
-prefs, no concrete threat to gate against). The default body
-factories `defaultDepartureSelf` etc. resolve via `resolveSetting`,
-so Avatars see overrides through `getSetting` while NPCs render at
-the schema default through the non-Environment fallback. Same code
-path either way.
-
-Override precedence inside `MobileMixin` (highest first):
-
-1. `Exit.messageOut` / `Exit.messageIn` — room-author per-exit strings.
-2. Source / destination room hooks — `getDepartureMessage`,
-   `getArrivalMessage`, `getTeleportOutMessage`,
-   `getTeleportInMessage`.
-3. `messages.movement.*` settings — the player-overridable defaults.
-
-Defaults are Liquid templates rendered by `ProseApi`; conditionals
-inside the template handle the directional/bland split, so a single
-`arriveSelf` / `arrivePeers` key covers both cases. See
-[prose.md](./prose.md) for the templating language and helpers.
+`MobileMixin` declares two movement settings: `movement.defaultMode` (the
+standing pace `go` walks at) and `movement.arrivalCommand` (what runs for
+you on arriving — `look`), plus the `hints.tpa-jump` teaching mark.
+⛔ The eight `messages.movement.*` templates it used to declare are **gone**
+(alpha-places W9): a movement line is built from the move, not written by
+the mover — see [messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move).
 
 ## The client mirror — `client: true`
 
