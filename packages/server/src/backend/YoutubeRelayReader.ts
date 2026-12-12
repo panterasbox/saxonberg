@@ -104,6 +104,8 @@ export class YoutubeRelayReader {
                   supporterDisplay: m.authorName,
                   ...(m.support.count !== undefined ? { count: m.support.count } : {}),
                   ...(m.support.months !== undefined ? { months: m.support.months } : {}),
+                  ...(m.support.money ? { money: m.support.money } : {}),
+                  ...(m.support.eventId ? { eventId: m.support.eventId } : {}),
                 });
               }
             },

@@ -1,0 +1,17 @@
+# One platform's split (capital-faucet D5, D7): what each product costs, what
+# the platform keeps, and so what reaches the project — dated, so a past line
+# keeps the split it was recorded under. `channel` names the ONE channel on
+# that service whose money is the project's; an event on any other channel
+# is not a capital fact. Each product's `words` is the ledger line's Liquid
+# template. Read by path (`/compact/capital/splits/<service>`).
+title: Capital split
+traits:
+  shipped: { in-tree: splits }
+  titled: { field: service }
+fields:
+  service: { type: string, required: true }
+  # The receiving channel's handle on that service (the login, as the
+  # streamer's program names it); absent, nothing is recorded.
+  channel: { type: string }
+  # [{ from: <ISO date>, products: { <product>: { price?, kept?, netEach?, words } } }]
+  effective: { type: list, required: true }

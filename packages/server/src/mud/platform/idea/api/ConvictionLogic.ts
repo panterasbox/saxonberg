@@ -8,7 +8,7 @@ import Position from '../../../lib/standing/Position';
 import type { ConvictionPosition } from '../../../lib/standing/Position';
 import { ConvictionTally } from '../../../lib/standing/ConvictionTally';
 import type { Stock } from '../../../lib/standing/InfluenceStanding';
-import { InfluenceApi } from '../../../api/influence';
+import { StandingApi } from '../../../api/standing';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -187,7 +187,7 @@ async function positionsOfImpl(
  * stock).scalar × convictionFraction × (yea − nay)` over every position.
  * **Full weight** (each position spends its holder's whole standing scalar —
  * no pool, no division across targets) and **non-fungible** (only positions
- * of `stock` count). Reads `InfluenceApi` (sync cached standing).
+ * of `stock` count). Reads `StandingApi` (sync cached standing).
  */
 async function tallyImpl(
   stock: Stock,
@@ -211,7 +211,7 @@ async function tallyImpl(
  * scalar leaves, summed into the total.
  */
 function weightOf(subject: string, stock: Stock): number {
-  return AccessApi.asWorld('tally', () => InfluenceApi.standingOf(subject, stock).scalar);
+  return AccessApi.asWorld('tally', () => StandingApi.standingOf(subject, stock).scalar);
 }
 
 /**
@@ -242,7 +242,7 @@ async function quorumWeightImpl(
  * Lives at `/platform/idea/api/conviction` (a stateless `Stuff` singleton, no backing
  * `Template`); `ConvictionApi`'s public statics forward here via
  * `StuffApi.singletonSync`. Owns the held-position store + the derive-on-read
- * conviction ramp + the tally (which reads `InfluenceApi` for each holder's
+ * conviction ramp + the tally (which reads `StandingApi` for each holder's
  * current standing). No stored weight is authoritative — conviction is
  * always recomputed from dwell time. No verb consumes it this build.
  *

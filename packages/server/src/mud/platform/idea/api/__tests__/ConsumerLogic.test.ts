@@ -11,7 +11,7 @@
 import "../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ConsumerApi } from '../../../../api/consumer';
+import { StandingApi } from '../../../../api/standing';
 import { AppSettings } from '../../../../lib/config/AppSettings';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { StuffApi } from '../../../../api/stuff';
@@ -60,28 +60,28 @@ afterEach(() => {
 
 const S = '/platform/agent/Avatar/subject';
 
-describe('ConsumerApi.append (active-bucket dedup)', () => {
+describe('StandingApi.append (active-bucket dedup)', () => {
   it('credits one row per bucket however many actions fall in it', async () => {
-    await ConsumerApi.append({ subject: S, realAt: 1_000_000 });
-    await ConsumerApi.append({ subject: S, realAt: 1_100_000 }); // same bucket (1)
-    await ConsumerApi.append({ subject: S, realAt: 1_500_000 }); // same bucket (2)...
+    await StandingApi.append('consumer', { subject: S, realAt: 1_000_000 });
+    await StandingApi.append('consumer', { subject: S, realAt: 1_100_000 }); // same bucket (1)
+    await StandingApi.append('consumer', { subject: S, realAt: 1_500_000 }); // same bucket (2)...
 
-    const rows = await asSystem(() => ConsumerApi.eventsFor(S));
+    const rows = await asSystem(() => StandingApi.eventsFor('consumer', S));
     // realAt 1_000_000 & 1_100_000 → bucket 1; 1_500_000 → bucket 2.
     expect(rows.length).toBe(2);
     expect(new Set(rows.map((r) => r.bucket)).size).toBe(2);
   });
 
   it('credits separate rows across distinct buckets', async () => {
-    await ConsumerApi.append({ subject: S, realAt: 600_000 }); // bucket 1
-    await ConsumerApi.append({ subject: S, realAt: 1_200_000 }); // bucket 2
-    await ConsumerApi.append({ subject: S, realAt: 1_800_000 }); // bucket 3
-    expect((await asSystem(() => ConsumerApi.eventsFor(S))).length).toBe(3);
+    await StandingApi.append('consumer', { subject: S, realAt: 600_000 }); // bucket 1
+    await StandingApi.append('consumer', { subject: S, realAt: 1_200_000 }); // bucket 2
+    await StandingApi.append('consumer', { subject: S, realAt: 1_800_000 }); // bucket 3
+    expect((await asSystem(() => StandingApi.eventsFor('consumer', S))).length).toBe(3);
   });
 
   it('records the game-time witness on the row', async () => {
-    await ConsumerApi.append({ subject: S, realAt: 600_000 });
-    const [row] = await asSystem(() => ConsumerApi.eventsFor(S));
+    await StandingApi.append('consumer', { subject: S, realAt: 600_000 });
+    const [row] = await asSystem(() => StandingApi.eventsFor('consumer', S));
     expect(row).toBeDefined();
     // `at` is the game-time witness (parity field); it's populated, not 0.
     expect(Number.isFinite(row!.at)).toBe(true);
@@ -90,8 +90,8 @@ describe('ConsumerApi.append (active-bucket dedup)', () => {
   it('is a no-op when the store is disconnected', async () => {
     const pm = PersistenceManager.get();
     vi.spyOn(pm, 'isConnected').mockReturnValue(false);
-    await ConsumerApi.append({ subject: S, realAt: 600_000 });
+    await StandingApi.append('consumer', { subject: S, realAt: 600_000 });
     // isConnected is false → eventsFor returns [] (and nothing was saved).
-    expect((await asSystem(() => ConsumerApi.eventsFor(S))).length).toBe(0);
+    expect((await asSystem(() => StandingApi.eventsFor('consumer', S))).length).toBe(0);
   });
 });

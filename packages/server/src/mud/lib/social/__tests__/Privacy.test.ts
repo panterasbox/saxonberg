@@ -27,7 +27,7 @@ import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import { Mml } from '../../../api/mml';
 import ReasonCatalogue from '../../../platform/idea/catalogue/ReasonCatalogue';
-import { ConsumerApi } from '../../../api/consumer';
+import { StandingApi } from '../../../api/standing';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { asSystem, makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { ProfileLogic } from '../../../platform/idea/api/ProfileLogic';
@@ -199,7 +199,7 @@ describe('the reads ask their subject', () => {
     expect(() => TestHarnessApi.actAs(s, () => RenownApi.renownOf(key))).toThrow(
       expect.objectContaining({ reason: 'renown-kept-private' }),
     );
-    expect(TestHarnessApi.actAs(s, () => ConsumerApi.standingOf(key)).subject).toBe(key);
+    expect(TestHarnessApi.actAs(s, () => StandingApi.standingOf(key, 'consumer')).subject).toBe(key);
   });
 });
 

@@ -32,6 +32,7 @@ import { BroadcastFeed } from './BroadcastFeed';
 import type Interactive from '../mud/platform/idea/Interactive';
 import Login from '../mud/platform/idea/Login';
 import { ReactionApi } from '../mud/api/reaction';
+import { StandingApi } from '../mud/api/standing';
 import { User } from '../mud/lib/identity/User';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
 import { KickProfile } from '../mud/lib/identity/KickProfile';
@@ -670,6 +671,20 @@ export class Application {
   }
 
   /**
+   * ⭐ An account's links changed: the capital ledger re-answers the
+   * platform identities it names (capital-faucet D4) — a held gift attaches
+   * the moment its account is linked, and an unlinked one detaches. A
+   * failure is logged; the link itself stands.
+   */
+  private async capitalAccountChanged(userId: string): Promise<void> {
+    try {
+      await StandingApi.accountChanged(userId);
+    } catch (err) {
+      console.error(`Application: the capital ledger could not re-answer user ${userId}:`, err);
+    }
+  }
+
+  /**
    * ⭐ The YouTube step-up's write (broadcast-ready D12): the refresh
    * token (encrypted at rest) and the channel it authorizes, onto the
    * user's OWN linked `GoogleProfile`. Refuses a grant from any other
@@ -689,6 +704,7 @@ export class Application {
     const access = await YoutubeClient.get().userToken(refreshToken);
     profile.youtubeChannelId = (access ? await YoutubeClient.get().myChannelId(access) : null) ?? '';
     await profile.save();
+    await this.capitalAccountChanged(userId);
     console.info(`Application: YouTube step-up stored for user ${userId}`);
     return 'success';
   }
@@ -739,6 +755,7 @@ export class Application {
 
     user[field] = profileId;
     await user.save();
+    await this.capitalAccountChanged(userId);
     console.info(
       `Application: Linked ${provider} profile ${profileId} to User ${userId}`
     );
@@ -798,6 +815,7 @@ export class Application {
       const doc = await GoogleProfile.findById(profileId);
       if (doc) await doc.delete();
     }
+    await this.capitalAccountChanged(userId);
 
     console.info(
       `Application: Unlinked ${provider} profile ${profileId} from User ${userId}`

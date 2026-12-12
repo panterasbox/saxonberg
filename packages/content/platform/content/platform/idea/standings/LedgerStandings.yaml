@@ -1,0 +1,7 @@
+# LedgerStandings — the singleton holding the standing ledger's fold: every
+# chamber's awards (Fund's gifts, an office's merit awards) folded into the
+# standing every reader reads synchronously (capital-faucet D3, one standing).
+# Stood at boot as StandingApi's declared need — without it every ledger read
+# is zero.
+class: /platform/idea/standings/LedgerStandings
+data: {}

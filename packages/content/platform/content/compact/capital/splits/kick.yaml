@@ -1,0 +1,19 @@
+# Kick's split (capital-faucet D5; ruling 9). A sub and a gifted sub at the
+# sub's US price, Kick keeping 5%. Kick's own kicks earn nothing (not US
+# dollars) and are not read. `channel:` (absent until the Receiver-General adds it) is the stream's own
+# Kick channel handle.
+service: kick
+
+effective:
+  - from: "2026-01-01"
+    products:
+      sub:
+        price: 4.99
+        kept: 0.05
+        label: "sub"
+        words: "paid {{ paid }} on Kick · Kick kept {{ kept }} · {{ net }} reached the project"
+      gift:
+        price: 4.99
+        kept: 0.05
+        label: "{{ count }} gifted sub{% if count != 1 %}s{% endif %}"
+        words: "paid {{ paid }} on Kick · Kick kept {{ kept }} · {{ net }} reached the project"

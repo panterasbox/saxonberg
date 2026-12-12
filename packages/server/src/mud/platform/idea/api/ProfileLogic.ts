@@ -11,7 +11,7 @@ import { PlayerApi } from '../../../api/player';
 import { MixinApi } from '../../../api/mixin';
 import { ConnectionApi } from '../../../api/connection';
 import { RenownApi } from '../../../api/renown';
-import { InfluenceApi } from '../../../api/influence';
+import { StandingApi } from '../../../api/standing';
 import { AccessApi } from '../../../api/access';
 import { CompactApi } from '../../../api/compact';
 import { ShellApi } from '../../../api/shell';
@@ -452,7 +452,7 @@ export class ProfileLogic extends ApiLogic {
     // account's Compact character it names where the figures are — this
     // digest is the owner's own (another player's view never carries it,
     // so the account's other characters stay unlinked; D13).
-    const make = InfluenceApi.standingForHost(target, 'producer');
+    const make = StandingApi.standingForHost(target, 'labor');
     const shownOn =
       make.at === 'compact-character'
         ? ((await CompactApi.compactCharacterOf(target))?.name ?? null)
@@ -460,7 +460,7 @@ export class ProfileLogic extends ApiLogic {
     const digest: ProfileDigest = {
       renown: Band.fromScalar(RenownApi.renownOf(subjectId)).name,
       influence: {
-        play: InfluenceApi.bandOf(subjectId, 'consumer').name,
+        play: StandingApi.bandOf(subjectId, 'consumer').name,
         ...(make.at === 'here' ? { make: make.standing.band.name } : {}),
       },
       ...(make.at === 'compact-character'

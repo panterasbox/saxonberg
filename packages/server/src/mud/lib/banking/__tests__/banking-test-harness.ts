@@ -1,6 +1,6 @@
 /**
  * Shared banking-test harness: a collection-aware in-memory Mongo fake
- * (the `ProducerLogic.recompute.test` precedent) plus the warm-cache resets,
+ * (the `LaborLogic.recompute.test` precedent) plus the warm-cache resets,
  * so the ledger / balance / supply tests round-trip through the real
  * `Document` save/find path without a live DB.
  */

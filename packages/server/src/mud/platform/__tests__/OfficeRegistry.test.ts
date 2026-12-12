@@ -172,7 +172,7 @@ describe('OfficeRegistry', () => {
     StuffApi.clearAll();
   });
 
-  it('the eleven office rows — the Compact\'s own seats — in the roster order, with branch, origin, appointer and the law that creates each', async () => {
+  it('the twelve office rows — the Compact\'s own seats — in the roster order, with branch, origin, appointer and the law that creates each', async () => {
     installInMemoryStore();
     await bootRegistry();
     const offices = await CompactApi.offices();
@@ -182,25 +182,29 @@ describe('OfficeRegistry', () => {
       'prime-minister',
       'speaker-capital-house',
       'speaker-consumer-house',
-      'speaker-producer-house',
+      'speaker-labor-house',
       'archivist',
       'central-bank-governor',
       'clerk-of-the-courts',
       'high-constable',
       'minister-of-finance',
       'minister-of-trade',
+      'receiver-general',
       'registrar-of-corporations',
     ]);
     // ⭐ Every office cites the provision that creates it (archive D50).
     for (const o of offices) expect(o.getCreatedBy(), o.getKey()).toMatch(/^[a-z-]+\/[A-Z0-9.]+$/);
     expect(office('prime-minister').getCreatedBy()).toBe('constitution/IV.3');
     expect(office('archivist').getCreatedBy()).toBe('constitution/VI.5');
+    // The Receiver-General speaks for real dollars until incorporation (capital-faucet ruling 13).
+    expect(office('receiver-general').getCreatedBy()).toBe('offices-act/S.8');
     for (const key of [
       'central-bank-governor',
       'minister-of-finance',
       'minister-of-trade',
       'registrar-of-corporations',
       'high-constable',
+      'receiver-general',
     ]) {
       expect(office(key).getBranch(), key).toBe('executive');
       expect(office(key).getOrigin(), key).toBe('established');
@@ -221,13 +225,13 @@ describe('OfficeRegistry', () => {
     expect(office('clerk-of-the-courts').getAppointedBy()).toBe('prime-minister');
     expect(office('clerk-of-the-courts').getCreatedBy()).toBe('constitution/V.5');
     // The four elected seats: nobody appoints them.
-    for (const key of ['prime-minister', 'speaker-producer-house', 'speaker-capital-house', 'speaker-consumer-house']) {
+    for (const key of ['prime-minister', 'speaker-labor-house', 'speaker-capital-house', 'speaker-consumer-house']) {
       expect(office(key).getOrigin(), key).toBe('constituted');
       expect(office(key).getAppointedBy(), key).toBeNull();
       expect(office(key).isElected(), key).toBe(true);
     }
     expect(office('prime-minister').getBranch()).toBe('executive');
-    expect(office('speaker-producer-house').getBranch()).toBe('legislative');
+    expect(office('speaker-labor-house').getBranch()).toBe('legislative');
     // No judiciary branch / jury office exists — the judge is the jury pool.
     expect(offices.some((o) => o.getKey().includes('jury') || o.getKey().includes('judic'))).toBe(false);
     // The value-object carries no cardinality / mustBeFilled.

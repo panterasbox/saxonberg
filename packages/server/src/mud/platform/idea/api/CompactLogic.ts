@@ -6,6 +6,7 @@ import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { Stuff } from "../../../lib/stuff/Stuff";
 import { StuffApi } from "../../../api/stuff";
+import { StandingApi } from "../../../api/standing";
 import { ParcelApi } from "../../../api/parcel";
 import { GroupApi } from "../../../api/group";
 import { ChatApi } from "../../../api/chat";
@@ -248,6 +249,9 @@ async function designateImpl(
   user.setCompactCharacter(target);
   await user.save();
   restampLiveAccounts(user, subject);
+  // The capital ledger answers the account's holders to its Compact
+  // character: a new one carries the account's capital (capital-faucet D4).
+  await StandingApi.accountChanged(String(user._id ?? ""));
   console.info(
     `[CompactLogic] account ${String(user._id ?? "")} took part in the Compact as ${target} (was ${current ?? "none"})`
   );
@@ -664,6 +668,13 @@ export class CompactLogic extends ApiLogic {
     const playerId = playerIdOfQuick(subject);
     if (playerId === null) return false;
     return reg.holdsOffice(playerId, officeKey);
+  }
+
+  /** See {@link CompactApi.charterBeneficiary}. */
+  @CallSecurity(CompactApiCallers)
+  public async charterBeneficiary(): Promise<{ userId: string } | null> {
+    const reg = lookupOfficeRegistry();
+    return reg ? reg.charterBeneficiary() : null;
   }
 
   /** See {@link CompactApi.officesOf}. */

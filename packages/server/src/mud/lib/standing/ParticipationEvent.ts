@@ -44,7 +44,7 @@ export type ParticipationEventKind = 'command';
 
 /**
  * The fields a caller supplies to append one participation signal — the
- * `ConsumerApi.append` call shape. `subject` is required; `kind` defaults
+ * `StandingApi.append` call shape. `subject` is required; `kind` defaults
  * to `command`, `at` to the game-time witness, `realAt` to the wall clock
  * (resolved by the `ConsumerLogic` append seam when omitted).
  */

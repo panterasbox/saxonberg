@@ -116,13 +116,16 @@ export class KickRelayReader {
    * subs to the support intake (broadcast D10). Malformed events and
    * every other type drop.
    */
-  public handleWebhook(eventType: string, event: unknown): void {
+  public handleWebhook(eventType: string, event: unknown, messageId?: string): void {
     if (eventType === 'chat.message.sent') {
       this.handleInbound(event);
       return;
     }
-    const support = normalizeKickSupport(eventType, event);
-    if (!support) return;
+    const found = normalizeKickSupport(eventType, event);
+    if (!found) return;
+    // ⭐ The delivery's own id (capital-faucet D13): a redelivered webhook
+    // is one capital ledger line.
+    const support = messageId && found.money ? { ...found, eventId: messageId } : found;
     void ExecutionContextApi.runRoot(
       null,
       'kick.support',
@@ -173,15 +176,17 @@ function normalizeKickSupport(eventType: string, ev: unknown): NormalizedSupport
   switch (eventType) {
     case 'channel.followed':
       return { channelKey, kind: 'follow', ...person('follower') };
+    // A sub and gifted subs carry no amount: the split row prices them
+    // (capital-faucet D5). `money` marks them as money events.
     case 'channel.subscription.new':
-      return { channelKey, kind: 'sub', ...person('subscriber') };
+      return { channelKey, kind: 'sub', ...person('subscriber'), money: {} };
     case 'channel.subscription.renewal': {
       const months = typeof o.duration === 'number' && o.duration > 0 ? Math.floor(o.duration) : undefined;
-      return { channelKey, kind: 'sub', ...person('subscriber'), ...(months !== undefined ? { months } : {}) };
+      return { channelKey, kind: 'sub', ...person('subscriber'), money: {}, ...(months !== undefined ? { months } : {}) };
     }
     case 'channel.subscription.gifts': {
       const giftees = Array.isArray(o.giftees) ? o.giftees.length : 0;
-      return { channelKey, kind: 'gift', ...person('gifter'), count: Math.max(1, giftees) };
+      return { channelKey, kind: 'gift', ...person('gifter'), money: {}, count: Math.max(1, giftees) };
     }
     default:
       return null;

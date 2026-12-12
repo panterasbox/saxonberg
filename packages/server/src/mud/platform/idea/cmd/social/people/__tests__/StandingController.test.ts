@@ -11,9 +11,8 @@
 import "../../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import StandingController from '../StandingController';
-import { ConsumerApi } from '../../../../../../api/consumer';
+import { StandingApi } from '../../../../../../api/standing';
 import { RenownApi } from '../../../../../../api/renown';
-import { InfluenceApi } from '../../../../../../api/influence';
 import { CompactApi } from '../../../../../../api/compact';
 import { Band } from '../../../../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../../../../lib/standing/InfluenceStanding';
@@ -57,12 +56,12 @@ afterEach(() => {
 });
 
 /**
- * ⚠ Make standing reads through `InfluenceApi.standingForHost` — the
+ * ⚠ Make standing reads through `StandingApi.standingForHost` — the
  * shared seam — while play still reads `bandOf`. A test that mocked only
  * `bandOf` would silently stop influencing the make line.
  */
 function mockMakeBand(band: Band): void {
-  vi.spyOn(InfluenceApi, 'standingForHost').mockImplementation((host, stock) => ({
+  vi.spyOn(StandingApi, 'standingForHost').mockImplementation((host, stock) => ({
     at: 'here',
     standing: new InfluenceStanding(
       host.getTemplatePath() ?? host.stuffId,
@@ -75,9 +74,9 @@ function mockMakeBand(band: Band): void {
 
 describe('StandingController render', () => {
   it('shows the influence band and qualitative lines, with no raw scalar', async () => {
-    vi.spyOn(ConsumerApi, 'participationOf').mockReturnValue(10);
+    vi.spyOn(StandingApi, 'participationOf').mockReturnValue(10);
     vi.spyOn(RenownApi, 'renownOf').mockReturnValue(2);
-    vi.spyOn(InfluenceApi, 'bandOf').mockReturnValue(Band.of('established'));
+    vi.spyOn(StandingApi, 'bandOf').mockReturnValue(Band.of('established'));
     mockMakeBand(Band.of('established'));
 
     const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/render');
@@ -88,14 +87,15 @@ describe('StandingController render', () => {
     expect(body).toContain('established'); // the band
     expect(body).toContain('show up'); // positive participation line
     expect(body).toContain('regards you well'); // positive renown line
-    // Register D6: a band, never a grindable number — no digits leak.
-    expect(/\d/.test(body)).toBe(false);
+    // Register D6: a band, never a grindable number — no digits leak, but
+    // Fund's alpha units, which the capital terms print (capital-faucet W3).
+    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false);
   });
 
   it('reads the not-shown-up + no-view lines at zero', async () => {
-    vi.spyOn(ConsumerApi, 'participationOf').mockReturnValue(0);
+    vi.spyOn(StandingApi, 'participationOf').mockReturnValue(0);
     vi.spyOn(RenownApi, 'renownOf').mockReturnValue(0);
-    vi.spyOn(InfluenceApi, 'bandOf').mockReturnValue(Band.of('dormant'));
+    vi.spyOn(StandingApi, 'bandOf').mockReturnValue(Band.of('dormant'));
     mockMakeBand(Band.of('dormant'));
 
     const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/zero');
@@ -109,10 +109,10 @@ describe('StandingController render', () => {
   });
 
   it('shows all three stocks (play / make / fund) as distinct bands', async () => {
-    vi.spyOn(ConsumerApi, 'participationOf').mockReturnValue(3);
+    vi.spyOn(StandingApi, 'participationOf').mockReturnValue(3);
     vi.spyOn(RenownApi, 'renownOf').mockReturnValue(1);
     // Stock-aware: consumer (play) vs producer (make) read different bands.
-    vi.spyOn(InfluenceApi, 'bandOf').mockReturnValue(Band.of('familiar'));
+    vi.spyOn(StandingApi, 'bandOf').mockReturnValue(Band.of('familiar'));
     mockMakeBand(Band.of('pillar'));
 
     const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/three');
@@ -125,15 +125,16 @@ describe('StandingController render', () => {
     expect(body).toContain('Make');
     expect(body).toContain('pillar'); // producer (make) band
     expect(body).toContain('Fund');
-    expect(body).toContain('not yet earnable'); // patron intake-gated
-    expect(/\d/.test(body)).toBe(false); // still no raw scalar
+    // Fund is the capital ledger's: its band as a bar and its alpha units (capital-faucet W3).
+    expect(body).toContain('Fund (capital): ▯▯▯▯▯ alpha — 0.00 units (it votes now; after Ratification, see `standing terms`).');
+    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false); // still no raw scalar but Fund's units
   });
 
   it('on a character that is not the Compact character, says where Make and Fund are shown', async () => {
-    vi.spyOn(ConsumerApi, 'participationOf').mockReturnValue(3);
+    vi.spyOn(StandingApi, 'participationOf').mockReturnValue(3);
     vi.spyOn(RenownApi, 'renownOf').mockReturnValue(1);
-    vi.spyOn(InfluenceApi, 'bandOf').mockReturnValue(Band.of('familiar'));
-    vi.spyOn(InfluenceApi, 'standingForHost').mockReturnValue({
+    vi.spyOn(StandingApi, 'bandOf').mockReturnValue(Band.of('familiar'));
+    vi.spyOn(StandingApi, 'standingForHost').mockReturnValue({
       at: 'compact-character',
       subject: '/platform/agent/Avatar/first',
       playerId: 'first',

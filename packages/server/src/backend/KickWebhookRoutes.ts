@@ -60,7 +60,7 @@ export class KickWebhookRoutes {
         // @quiet verified-but-unparseable: dropped (already acked)
         return;
       }
-      KickRelayReader.get().handleWebhook(headers.eventType, parsed);
+      KickRelayReader.get().handleWebhook(headers.eventType, parsed, headers.messageId);
       return;
     }
 

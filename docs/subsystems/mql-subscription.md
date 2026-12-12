@@ -444,7 +444,7 @@ does.
 ⚠ **The three standing figures above are still on `Avatar` and are the
 same smell.** They are left there deliberately for now: `makeStanding`'s
 home is entangled with the unbuilt account-aggregation question (see
-`InfluenceApi.standingForHost`), and moving the trio is worth doing as
+`StandingApi.standingForHost`), and moving the trio is worth doing as
 one deliberate pass rather than piecemeal.
 
 ⚠ **A trait position is deliberately NOT among them.** The engine

@@ -12,7 +12,7 @@
  * deletes the row.
  *
  * `subject` is the holder's durable `templatePath` — the SAME key
- * `InfluenceApi.standingOf(subject, stock)` reads, so the tally can weigh
+ * `StandingApi.standingOf(subject, stock)` reads, so the tally can weigh
  * each position by its holder's current standing. `stock` partitions
  * positions: conviction is **non-fungible** across stocks (a consumer stake
  * and a producer stake on the same target are distinct rows, tallied

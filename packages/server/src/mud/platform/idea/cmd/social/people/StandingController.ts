@@ -1,13 +1,16 @@
 /**
  * StandingController — the self-view over a character's influence standing
- * across all three stocks.
+ * across all three chambers, and the entry to the standing ledger's acts
+ * (its subcommands, `standing/`).
  *
  * A single-token, zero-arg, self-only, read-only verb. It reads the three
  * influence stocks — **play** (consumer = `engagement × renown`), **make**
- * (producer = attributed engagement on released content), and **fund**
- * (capital, intake-gated → not yet earnable) — and renders each as a band,
+ * (labor = attributed engagement on released content, plus merit awards), and **fund**
+ * (capital — the real-dollar support the capital ledger records, shown as
+ * its band and its alpha units) — and renders each as a band,
  * with the two inputs to the play band (participation + regard) described
- * qualitatively. It emits **bands**, never raw scalars (register D6:
+ * qualitatively. It emits **bands** — Fund adds its alpha units, as the
+ * capital terms print them — never other raw scalars (register D6:
  * standing is shown qualitatively; the precise number is reserved for the
  * eventual ballot). The three stocks are three dimensions of every member,
  * each earned independently.
@@ -21,17 +24,26 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { MessageApi } from '../../../../../api/message';
 import { Mml } from '../../../../../api/mml';
-import { ConsumerApi } from '../../../../../api/consumer';
+import { StandingApi } from '../../../../../api/standing';
 import { RenownApi } from '../../../../../api/renown';
 import { CompactApi } from '../../../../../api/compact';
-import { InfluenceApi } from '../../../../../api/influence';
 
 /** Identity-family self readout — reuse, don't invent a topic. */
 const TOPIC = 'act.deed';
 
-export default class StandingController extends CommandController<CommandModel> {
-  async execute(_model: CommandModel, context: CommandContext): Promise<void> {
+/** `standing --ledger` / `--held` (capital-faucet W3). */
+type StandingModel = CommandModel & { ledger?: boolean; held?: boolean };
+
+export default class StandingController extends CommandController<StandingModel> {
+  async execute(model: StandingModel, context: CommandContext): Promise<void> {
     const actor = context.commandGiver;
+    // ⭐ The capital ledger's two views (capital-faucet W3): the logic words
+    // them; this prints. Self-only — it reads whoever is acting.
+    if (model.ledger || model.held) {
+      const lines = await StandingApi.ledger(model.held ? 'held' : 'ledger');
+      MessageApi.scene(actor).topic(TOPIC).toSelf(Mml.fromMarkup(lines.map((l) => Mml.escape(l)).join('\n'))).send();
+      return;
+    }
     // Read under the durable templatePath the faucets re-key storage to
     // (Phase 0) — the live stuffId is re-minted on re-clone. Falls back to
     // the stuffId for an un-templated actor (e.g. a guest), matching the
@@ -42,7 +54,7 @@ export default class StandingController extends CommandController<CommandModel> 
     // dimensions of every member, each earned and shown independently.
     // Bands throughout, never raw scalars (register D6: standing is shown
     // qualitatively; the precise number is reserved for the eventual ballot).
-    const playBand = InfluenceApi.bandOf(subjectId, 'consumer');
+    const playBand = StandingApi.bandOf(subjectId, 'consumer');
     // ⚠ Through the shared host seam, not `bandOf`, so this verb, the
     // `score` digest and the live dashboard field cannot report
     // different make standings — they run the same roll-up.
@@ -51,13 +63,14 @@ export default class StandingController extends CommandController<CommandModel> 
     // so in the machine voice rather than printing the per-character
     // band under an account-level label. "Commands refuse honestly" is
     // the same convention the hatched surfaces follow.
-    const makeStanding = InfluenceApi.standingForHost(actor, 'producer');
-    // Capital (fund) is intake-gated — a defined zero until Twitch capital
-    // lands; shown as not-yet-earnable rather than a misleading 'dormant'.
+    const makeStanding = StandingApi.standingForHost(actor, 'labor');
+    // Capital (fund): the same host seam — the Capital House count reads
+    // the same figure (capital-faucet D18).
+    const fundStanding = StandingApi.standingForHost(actor, 'capital');
 
     // The two inputs to the play (consumer) band, described in words so
     // there is no precise number to grind.
-    const participation = ConsumerApi.participationOf(subjectId);
+    const participation = StandingApi.participationOf(subjectId);
     const renown = RenownApi.renownOf(subjectId);
     const presence =
       participation <= 0
@@ -76,7 +89,7 @@ export default class StandingController extends CommandController<CommandModel> 
       makeStanding.at === 'here'
         ? [
             `Make (creation): ${makeStanding.standing.band.name}.`,
-            'Fund (capital): not yet earnable.',
+            ...(fundStanding.at === 'here' ? [StandingApi.fundLine(fundStanding.standing.scalar, fundStanding.standing.band.name)] : []),
           ]
         : makeStanding.at === 'compact-character'
           ? [
@@ -87,7 +100,7 @@ export default class StandingController extends CommandController<CommandModel> 
             ]
           : [
               'Make (creation): not measurable — Make is account-level and this body is not attached to an account.',
-              'Fund (capital): not yet earnable.',
+              'Fund (capital): not measurable — Fund is account-level and this body is not attached to an account.',
             ];
 
     const blocks: string[] = [
