@@ -1272,6 +1272,39 @@ Mongo snapshot/restore reset path would attack the right 150s, and is
 recorded as a candidate in the wire-suite growth slate rather than built
 — nothing today needs a reset mid-run.
 
+### ⭐ Remeasured 2026-12-12: the network was the boot (the local database)
+
+The content grew, and with it the boot. In `soakprobe`, cold (`reset:db`),
+through the wire harness with `WIRE_CPU_PROF` and a timestamped server log:
+
+| database | cold boot to listening | pack install | CPU idle |
+|---|---|---|---|
+| Atlas dev cluster | **16m15s** | ~7½ min (row-by-row writes) | **86%** |
+| local `mongo:7` (`tools/mongo-local`) | **4m13s** | **44 s** | 39% |
+
+**What it decided.** An Atlas boot spends most of its wall time waiting on
+round trips, not computing, so the snapshot/restore idea above would have
+saved only the writes; the reads back would still cross the network. Every
+worktree's dev and wire worlds run on the box's own MongoDB now:
+
+```bash
+tools/mongo-local up      # once per boot of the machine (it restarts with Docker)
+tools/mongo-local use     # once per worktree: points packages/server/.env at it
+tools/mongo-local status  # what is in it
+```
+
+`use` keeps the worktree's own `MONGODB_DATABASE` (one worktree, one
+database, unchanged) and refuses `saxonberg_demo`; `use --atlas` puts the
+Atlas line back. CI already ran its wire jobs on a throwaway `mongo:7`
+service, so dev, CI and the harness share one engine. The live box stays on
+Atlas.
+
+What is left of the 4 minutes is CPU, and spread thin (2026-12-12 profile):
+module loading through `tsx` (~30 s across the main and loader threads), the
+call-security proxy and gates (~20 s), `MixinApi.getAllFieldMeta` (~6 s, a
+cache candidate, but callers may mutate its result), GC ~10 s. No single
+cheap win; a further cut is its own build.
+
 ⚠ **The 38 seconds after the world opens were a dev-only compile
 watcher**: a full TypeScript watch program started at boot, ~2.4 GB of
 heap that every wire run paid. It was removed on 2026-10-21; type-checking
