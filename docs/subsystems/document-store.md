@@ -83,8 +83,8 @@ document records the CLAIM, never the secret: `what` it is, what it
 adds *Held by: {{ holder }}*. Declared at `/platform/kinds/pen`,
 `shipped: { in-tree: ops }` — any file under a directory named `ops`
 lands at its content-relative path (`content/ops/archive/bucket.yaml` →
-`/ops/archive/bucket`). The platform ships three:
-`/ops/archive/{bucket,share-pm,share-archivist}`. `cat` prints a pen's
+`/ops/archive/bucket`). The platform ships four:
+`/ops/archive/{bucket,share-pm,share-archivist}` and `/ops/database/cluster` (the live database's Atlas account and connection string, data-capacity). `cat` prints a pen's
 page rather than its raw data. Read only by the seat that holds its title
 ([access.md § `/ops`](./access.md)).
 

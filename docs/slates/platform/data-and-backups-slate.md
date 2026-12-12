@@ -1,13 +1,15 @@
 # Data, backups and capacity — what we keep, how we protect it, and what it costs
 
 > **Status: PARTIAL** — § 2 (the archive, the two shares, the Archivist, offices as rows that cite law, the jury by
-> tenure, `/ops`) shipped in MR !799; the rest is designed or a direction.
-> **Left:** integrity — chained ledgers, published heads (§ 4); carry-over at the first fresh start (§ 3); the federated
-> Record and the public git mirror (§ 8); the drill's cadence; capacity (§ 6).
+> tenure, `/ops`) shipped in MR !799; § 6's tooling (the bench, the budget, `archive copy`, the bench sign-in) in the
+> data-capacity build (MR !817); the rest is designed or a direction.
+> **Left:** the live steps of § 5b (the live bench → the tier, the first drill on the box, the budget); integrity —
+> chained ledgers, published heads (§ 4); carry-over at the first fresh start (§ 3); the federated Record and the public
+> git mirror (§ 8); `restore --into` for a future tier move (§ 5b).
 > **Size:** a build (each of §§ 3, 4, 8)
 > **Maturity:** § 2 BUILT · 2026-12-06 (the archive build, MR !799: the nightly copy of everything, the two key shares, the
 > Archivist, offices as rows that cite law, the jury by tenure, `/ops` — docs/subsystems/archive.md, governance.md). Still
-> open: integrity (§ 4), carry-over (§ 3), the federated Record and the public git mirror (§ 8), the drill's cadence.
+> open: integrity (§ 4), carry-over (§ 3), the federated Record and the public git mirror (§ 8). The drill's cadence is ruled (monthly, and after every re-key; 2026-12-10).
 > **Go-live:** ⭐⭐ a **must-have** for go-live (the owner, 2026-12-05). It gates build 0b's first live mint
 > ([go-live-slate § 8](./go-live-slate.md)).
 > **Supersedes:** the *durable record* design in record-integrity-slate § The Archivist (the durable set, the reduced
@@ -421,6 +423,30 @@ concurrent players at which each wall arrives** (ops cap, pool, latency, storage
 and becomes a standing budget in the soak lane: db-performance-slate § 7's *scale envelope*, measured, enforced and
 loud.
 
+### 5b. What the data-capacity build found and left (2026-12-10, MR !817)
+
+- ⭐ **The database is already next to the box.** The Lightsail box (us-west-2a) and the Atlas M0 cluster are both in
+  **us-west-2**. The ~100 ms a round trip in § 5 was measured by drives **on the dev machine** (about 43 ms TCP from
+  there), not from the box. Lever 1 was already pulled. The owner ruled **"drill, not move"**: hosting is a tier
+  decision only, read from the live bench.
+- **Built:** `tools/bench` (the report: KB a player-hour, ops a player-second, the walls), `tools/bench --budget` (the
+  weekly soak check, a 20 % limit), `archive copy`, and the bench sign-in (test login alone, in production, for at
+  most 3 h). The runbooks are in [deployment.md](../../deployment.md) § *The bench, the first drill and the budget*.
+- ⭐ **A fresh arrival cannot trade.** No account or money, a phone bound to them, and an empty bar in a restaged
+  world. The owner ruled *stage them on live*: the Prime Minister stocks the bar and funds the market's bots for the
+  bench hour. This is go-live content to look at: a new player has nothing to spend. Dave's Bar also keeps no tab;
+  drinks are set down unpaid.
+- **Left, live (the owner present):** deploy; the live bench (its report decides the tier); the first drill on the box
+  (gates build 0b's first live mint). **Left, the lane:** its first weekly bench's report becomes the budget (owner,
+  2026-12-10: like with like — the live bench is a different shape in a different world).
+- **Left, design held for a tier move — `restore --into`** (not built; the plan's D5): `archive restore "<cause>"
+  --shares <pm> <archivist> --into <file>`, where the file's first line is the target's connection string (mode 0600,
+  never on the command line). It never connects to `MONGODB_URI`, still refuses while the world answers, and needs
+  an **empty** target database; the 490-collection rule applies to the target cluster. It batch-inserts as `drill`
+  does, reads the target back and compares the sealed digest, then logs `restore` and `drill` in the **target's**
+  `archive_events`. A mismatch logs a failed drill and exits 1. The move was to be: announce → stop → `archive copy`
+  → `restore --into` (the drill) → point SSM at the new cluster, deploy → start.
+
 ## 6. Sequencing for go-live
 
 | order | build | why here |
@@ -544,6 +570,18 @@ Every concept the archive build needs, what already does it, and whether the bui
 | a document kind for a pen | the document store's kinds | **new kind**, or an existing one; the plan decides |
 | off-box storage | nothing (no bucket, the box holds no AWS credentials) | **genuinely new**: S3 with Object Lock, write-only credentials on the box |
 | the banking re-warm after the wipe | `BankingApi.rewarm` on !778 (D27) | **carried** as the separate wipe fix |
+
+## Reuse ledger for the plan (the bench and hosting, 2026-12-09)
+
+| the build needs | already does it | reuse or generalize |
+|---|---|---|
+| a crowd of ordinary players | `packages/wire/src/harness/crowd.ts` (thirty players, `/healthz` loop sampling), `crowd.soak.wire.test.ts` | **generalize**: a route through named go-live venues instead of the plaza |
+| counting database operations | the db-performance drive's trace (2026-12-05: ops by collection and verb, pool waits) | **reuse** its counter; the report adds per-player and per-hour ratios |
+| storage growth | the archive's per-collection copy sizes; collection stats | **reuse** |
+| the move | `archive restore` (inserts missing rows, refuses while the world answers), `archive drill` (digests) | **reuse**; the plan decides whether `restore` needs an "into another cluster" target or the runbook swaps the URI |
+| the runbook home | `/ops` (archive build) | **reuse** |
+| the weekly budget run | the soak lane, `.soak/load.log`, the cost table in `.soak/catches.md`, soak issues | **reuse**; one scheduled entry |
+| quiet-hour scheduling | the orchestrator ([orchestration.md](../../orchestration.md)) | **reuse** |
 
 ## Open questions for the owner
 
