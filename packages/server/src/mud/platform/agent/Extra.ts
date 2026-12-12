@@ -66,6 +66,17 @@ export class Extra extends NPC {
   public override keepsPersonalRegard(): boolean {
     return false;
   }
+
+  /**
+   * ⭐ A role keeps no competence of its own (alpha-places D17): its post
+   * is its competence. *A* barista on shift behind the Buttonwood's counter
+   * pours a coffee because the seat is a barista's, not because this body
+   * learned to — there is no *this body* for a learning to belong to.
+   * Off the post it is no more able than the street.
+   */
+  public override holdsCompetence(): boolean {
+    return false;
+  }
 }
 
 export default Extra;

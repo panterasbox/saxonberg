@@ -55,6 +55,13 @@ import IceBin from '../thing/IceBin';
 import Tap from '../thing/Tap';
 import { BlendLabel } from '@saxonberg/server/mud/lib/metabolism/BlendLabel';
 import { PerceptionApi } from '@saxonberg/server/mud/api/perception';
+import StockBase from '@saxonberg/server/mud/lib/retail/Stock';
+import Extra from '@saxonberg/server/mud/platform/agent/Extra';
+import Business from '@saxonberg/server/mud/platform/idea/Business';
+import { rememberDisciplines } from '@saxonberg/server/mud/lib/advancement/__tests__/discipline-fixtures';
+
+/** A counter in the room — the kernel `Stock`, as the shopkeeping twin is. */
+class StockCounter extends StockBase {}
 
 const ROOT = '/trade/hospitality';
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url)); // packages/content/
@@ -461,5 +468,77 @@ describe('trade-hospitality — the menu, every line', () => {
     const again = await craftAs(maker, { recipeRef: 'martini', makerMode: 'self' });
     expect(again.ok, JSON.stringify(again)).toBe(true);
     expect((again as { output: Stuff }).output).toBe(dirty);
+  });
+});
+
+/**
+ * ⭐ alpha-places W0 checks 4 and 5 — asked of the shipped substrate before
+ * the Buttonwood was authored (plan D17, D18).
+ */
+describe('alpha-places W0 — a counter behind the bar, and a role behind it', () => {
+  it('⚠ check 4 (D18): an order\'s craft does NOT reach goods standing on a Stock counter — by design', async () => {
+    // `gatherMatter` descends one level into open room containers, but never
+    // a PricedOffer: *goods for sale are the shop's until they are bought*.
+    // So an unpriced back counter of import lines cannot feed the barista —
+    // the Buttonwood's supplies must stand where the bar's do (on the floor
+    // of the room, or in a plain open container), not on a `Stock` row.
+    const sack = venue
+      .getContents()
+      .find((c) => c.getTemplatePath() === '/trade/cooking/thing/package/coffee-sack')!;
+    expect(sack).toBeDefined();
+    const counter = makeStuff(() => new StockCounter());
+    ContainmentApi.move(counter as never, venue as never);
+    ContainmentApi.move(sack as never, counter as never);
+    try {
+      const out = await craftAs(maker, { recipeRef: 'coffee', makerMode: 'self' });
+      expect(out).toMatchObject({ ok: false, reason: 'insufficient-input' });
+    } finally {
+      ContainmentApi.move(sack as never, venue as never);
+    }
+    // The positive control: the same sack on the floor feeds it.
+    const back = await craftAs(maker, { recipeRef: 'coffee', makerMode: 'self' });
+    expect(back.ok, JSON.stringify(back)).toBe(true);
+    ContainmentApi.move((back as { output: Stuff }).output as never, maker as never);
+  });
+
+  it('⭐ check 5 (D17): an Extra on shift in a `fulfills` seat makes the order — its post is its competence', async () => {
+    // Found first as a FAILURE: `canMakeImpl` read `seededBandFor` — the
+    // `competence:` claims only a `Cast` row can author — so *a* barista
+    // (an Extra, no dossier) read the floor and refused coffee
+    // `not-learned`. Fixed at the reader: a role keeps no competence of its
+    // own (`Extra.holdsCompetence()`), and is as able as its seat HERE.
+    await rememberDisciplines();
+    const BIZ = '/world/test/buttonwood/idea/business';
+    const biz = makeStuffAtPath(() => new Business(), BIZ);
+    biz.positions = [{ key: 'barista', label: 'at the counter', wageRate: 0, fulfills: ['bartending'] }];
+    biz.setOperatingLocations([venue.getTemplatePath()!]);
+    biz.setCall('rota');
+    const barista = makeStuff(() => new Extra());
+    ContainmentApi.move(barista as never, venue as never);
+    const canMake = (who: Stuff) =>
+      ExecutionContextApi.runRoot(null, 'menu.test', () => {
+        ExecutionContextApi.tagActingAuthor(who);
+        return CraftingApi.canMake('coffee');
+      }, { acting: { boundary: 'test' } });
+
+    // Off the post, a role is no more able than the street.
+    expect(await canMake(barista)).toBe(false);
+
+    (barista as unknown as { employments: unknown[] }).employments = [
+      { organizationPath: BIZ, positionKey: 'barista', status: 'on-shift', hiredAt: 0, onShiftSince: now },
+    ];
+    expect(barista.isFulfilling('bartending')).toBe(true);
+    expect(await canMake(barista)).toBe(true);
+
+    // ⭐ And `order`'s maker: a patron asks, the house calls the barista.
+    const patron = makeStuff(() => new TestBartender());
+    ContainmentApi.move(patron as never, venue as never);
+    ContainmentApi.move(maker as never, patron as never); // the test's own bartender steps out of the room
+    try {
+      const out = await craftAs(patron, { recipeRef: 'coffee', makerMode: 'fulfilling-bartender' });
+      expect(out.ok, JSON.stringify(out)).toBe(true);
+    } finally {
+      ContainmentApi.move(maker as never, venue as never);
+    }
   });
 });

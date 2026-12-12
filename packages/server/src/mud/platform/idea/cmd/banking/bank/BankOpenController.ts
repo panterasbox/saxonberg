@@ -26,7 +26,7 @@ export default class BankOpenController extends BankControllerBase {
     const house = corpo ? corpo.label : "the bank";
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`You open an account with ${house}.`)
+      .toSelf(this.voiced(at, Mml.compose`You open an account with ${house}.`))
       .toPeers(Mml.compose`${Mml.actor(giver)} opens an account.`)
       .send();
   }

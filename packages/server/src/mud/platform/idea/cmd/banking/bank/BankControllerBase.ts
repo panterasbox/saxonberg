@@ -22,6 +22,7 @@ import type { MqlOneResult } from "../../../../../api/mql";
 import { BankingApi } from "../../../../../api/banking";
 import { MessageApi } from "../../../../../api/message";
 import { Mml } from "../../../../../api/mml";
+import { MixinApi } from "../../../../../api/mixin";
 import type { Stuff } from "../../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../../lib/banking/Bank";
 
@@ -78,6 +79,21 @@ export abstract class BankControllerBase<
     if (at.counter !== null) return at.counter;
     this.noBankHere(context);
     return null;
+  }
+
+  /**
+   * ⭐ The counter's own voice around this verb's line (alpha-places D15):
+   * its `skin.greet` said first, its `skin.served` after the line — an
+   * unset key says nothing, and so does a bank reached by its app with no
+   * counter in front of you. IO only: the counter's row holds the words.
+   */
+  protected voiced(at: BankAt, line: Mml): Mml {
+    const counter = at.counter;
+    if (counter === null || !MixinApi.isAttendant(counter)) return line;
+    const greet = counter.getSkin("greet");
+    const served = counter.getSkin("served");
+    const body = served ? Mml.compose`${line} ${Mml.text(served)}` : line;
+    return greet ? Mml.compose`${Mml.text(greet)}\n${body}` : body;
   }
 
   /** The giver's account at this bank, or the `no-account` refusal. */

@@ -13,17 +13,26 @@
  *
  * The `BankMixin` demonstrator class, homed beside the mixin (the
  * `TravelCredential` precedent).
+ *
+ * ⭐ **It attends** (`AttendantMixin`, alpha-places D15): a branch counter
+ * is a service point like the bar's and a shop's, so its row states its
+ * `staffingPolicy` (an unstaffed branch of machines is `self-service`) and
+ * its own voice — `skin.greet` / `skin.served`, which the bank verbs say
+ * around their own line (*Hello, neighbor.* … *There you go, neighbor.*).
  */
 
 import Holder from "../../lib/stuff/Holder";
 import { ContainerMixin } from "../../lib/spatial/Container";
 import { DialogueEffectRegistry } from "../../lib/npc/DialogueEffects";
 import { BankMixin } from "../../lib/banking/Bank";
+import { AttendantMixin } from "../../lib/attendant/Attendant";
 import { BANK_CIRCLE_EFFECT } from "../../lib/banking/BankDialogueEffect";
 import type { FieldMeta } from "../../lib/mixin";
 
-const BankCounterBase = BankMixin(
-  Holder,
+const BankCounterBase = AttendantMixin(
+  BankMixin(
+    Holder,
+  ),
 );
 
 export default class BankCounter extends BankCounterBase {

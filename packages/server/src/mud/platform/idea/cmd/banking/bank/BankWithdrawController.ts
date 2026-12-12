@@ -27,7 +27,7 @@ export default class BankWithdrawController extends BankControllerBase {
     }
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`You withdraw ${BankingApi.money(units).render()} in cash.`)
+      .toSelf(this.voiced(at, Mml.compose`You withdraw ${BankingApi.money(units).render()} in cash.`))
       .toPeers(Mml.compose`${Mml.actor(giver)} makes a withdrawal.`)
       .send();
   }

@@ -3,7 +3,8 @@ category: retail
 controller: /platform/idea/cmd/retail/BuyController
 description: "Buy something offered for sale here"
 help: |
-  Buy a good off a store counter — `buy torch`. The clerk rings it up;
+  Buy a good off a store counter — `buy torch`, or several at once —
+  `buy flour 2`. The clerk rings it up;
   you pay by card or in coin, and the good is yours (owned, not just
   carried). Consigned goods on the shelf are bought the same way.
 
@@ -30,6 +31,13 @@ args:
   - name: thing
     type: string
     required: true
+  # ⭐ How many (alpha-places D14): `buy flour 2`. Optional, default one.
+  # A positional `type: number` reaches the controller as its raw word, so
+  # the controller reads it — and a second word that is not a number is the
+  # binder's own quote hint (`buy "dog loaf"`), exactly as before.
+  - name: count
+    type: number
+    required: false
   # ⭐ WHERE you are buying from, DECLARED rather than re-derived. The
   # controller used to hunt for a counter itself; now the binder resolves
   # it like any other object and the controller just reads it.

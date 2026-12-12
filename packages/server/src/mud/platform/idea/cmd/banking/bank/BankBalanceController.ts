@@ -17,7 +17,7 @@ export default class BankBalanceController extends BankControllerBase {
     if (!accountId) return;
     MessageApi.scene(context.commandGiver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`Your balance is ${BankingApi.balanceOf(accountId).render()}.`)
+      .toSelf(this.voiced(at, Mml.compose`Your balance is ${BankingApi.balanceOf(accountId).render()}.`))
       .send();
   }
 }

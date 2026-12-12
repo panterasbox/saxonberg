@@ -30,6 +30,7 @@ import { BankingApi } from "../../api/banking";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { Mml } from "../../api/mml";
+import { CommandApi } from "../../api/command";
 
 /** One sale, as `buy` hands it to the seller. */
 export interface SaleRequest {
@@ -42,6 +43,13 @@ export interface SaleRequest {
    * will not answer. `null` when there is nobody to ask (a scripted caller).
    */
   ask: ((question: string) => Promise<string>) | null;
+  /**
+   * ⭐ How many they asked for (`buy flour 2`) — default 1. A seller that
+   * can sell several prices and hands over that many (a short shelf sells
+   * what it holds and says so); one that cannot REFUSES a count over 1 in
+   * words ({@link ForSale.countRefusal}) — never sells one and says nothing.
+   */
+  count?: number;
 }
 
 /** How a sale ended: what the buyer and the room are told, or the refusal. */
@@ -70,6 +78,13 @@ export interface ForSale {
    * the buyer. Cash always buys personally.
    */
   purchaserOf(buyer: Stuff, receipt: SettlementReceipt): Promise<Stuff>;
+  /**
+   * ⭐ The refusal for a count this seller does not take (alpha-places
+   * D14): a seller of one-of-a-kind goods (a consigned piece, a hull, a
+   * boat where she lies) asked for more than one says so — worded by the
+   * `count-not-taken` row — or `null` when the count is one.
+   */
+  countRefusal(sale: SaleRequest): Promise<SaleOutcome | null>;
 }
 
 export function ForSaleMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -99,6 +114,19 @@ export function ForSaleMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         ok: false,
         line: Mml.compose`"${sale.word}" isn't for sale here.`,
         note: { kind: "controller-rejected", reason: "not-on-shelf", detail: sale.word },
+      };
+    }
+
+    public async countRefusal(sale: SaleRequest): Promise<SaleOutcome | null> {
+      if ((sale.count ?? 1) <= 1) return null;
+      const worded = await CommandApi.wordReason("count-not-taken", {
+        seller: (this as unknown as Stuff).getPresentation(),
+      });
+      if (worded === null) throw new Error("ForSale: the 'count-not-taken' row did not word");
+      return {
+        ok: false,
+        line: worded.line,
+        note: { kind: "controller-rejected", reason: "count-not-taken", detail: sale.word },
       };
     }
 

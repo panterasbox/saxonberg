@@ -1,5 +1,5 @@
 /**
- * BuyController — `buy <thing>`.
+ * BuyController — `buy <thing> [<count>]`.
  *
  * ⭐ `buy` speaks ONE protocol (`ForSaleMixin`): the thing
  * in front of you that has something for sale. The view binds it; the
@@ -36,11 +36,26 @@ interface BuyModel extends CommandModel {
   /** Where you are buying from — bound by the view, `from`-addressable. */
   counter?: MqlOneResult;
   thing: string;
+  /** `buy flour 2` — how many; the raw word (a positional number binds as text). */
+  count?: string | number;
 }
 
 export default class BuyController extends CommandController<BuyModel> {
   async execute(model: BuyModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
+    // ⭐ The count (alpha-places D14): a whole number after the good, else
+    // the second word of an unquoted name — said as the binder says it
+    // (`buy dog loaf` → quote the name), so nothing shipped changes.
+    let count = 1;
+    if (model.count !== undefined && model.count !== "") {
+      const raw = String(model.count);
+      if (!/^[1-9]\d*$/.test(raw)) {
+        const quoted = `buy "${model.thing} ${raw}"`;
+        context.note({ kind: "command-rejected", reason: "bind-failed", detail: quoted, suggestion: quoted });
+        return;
+      }
+      count = Number(raw);
+    }
     // ⭐ Bound by the view (`buy.yaml` § counter), not hunted for here.
     const bound = model.counter?.stuff ?? null;
     if (bound === null || !MixinApi.isForSale(bound)) {
@@ -59,6 +74,7 @@ export default class BuyController extends CommandController<BuyModel> {
     const out = await seller.sell({
       buyer: giver,
       word: model.thing,
+      count,
       ask: interactive ? (question: string) => interactive.promptText(question) : null,
     });
     if (out.ok) {

@@ -55,6 +55,7 @@ import { AppApi } from "../../api/app";
 import { AppSettingKeys } from "../config/AppSettings";
 import { EmploymentApi } from "../../api/employment";
 import { BankingApi, Currency, Money } from "../../api/banking";
+import { CommandApi } from "../../api/command";
 
 /**
  * How a line is priced (economic bootstrap D14). `fixed`: the authored
@@ -154,7 +155,28 @@ export default class Stock extends StockBase {
   static fieldMeta: FieldMeta = {
     stockLines: { persistent: true, authorable: true },
     purchasing: { persistent: true, authorable: true },
+    tradeOnly: { persistent: true, authorable: true },
   };
+
+  /**
+   * ⭐ A TRADE counter (alpha-places D13): it sells only to someone buying
+   * for a business — a holder of a seat that purchases (`buysFor()`). Anyone
+   * else is told TRADE ONLY (the `trade-only` row) before any money moves.
+   * It does not ask which account pays — that is the wallet's, as always.
+   */
+  public tradeOnly = false;
+
+  public isTradeOnly(): boolean {
+    return this.tradeOnly;
+  }
+
+  /** The applier's Phase-1 setter: a non-boolean is an authoring error. */
+  public setTradeOnly(value: unknown): void {
+    if (typeof value !== "boolean") {
+      throw new TypeError(`Stock.tradeOnly must be a boolean, got ${typeof value}`);
+    }
+    this.tradeOnly = value;
+  }
 
   /**
    * ⭐ The counter's policy for what it accepts from a consignor (economic
@@ -464,6 +486,18 @@ export default class Stock extends StockBase {
    * line. Every refusal is returned before any money moves.
    */
   public override async sell(sale: SaleRequest): Promise<SaleOutcome> {
+    const out = await this.sellUnvoiced(sale);
+    if (!out.ok) return out;
+    // ⭐ The counter's own voice (alpha-places D15): `skin.greet` before
+    // the outcome, `skin.served` after it — an unset key says nothing.
+    const greet = this.getSkin("greet");
+    const served = this.getSkin("served");
+    const body = served ? Mml.compose`${out.self} ${Mml.text(served)}` : out.self;
+    return { ...out, self: greet ? Mml.compose`${Mml.text(greet)}\n${body}` : body };
+  }
+
+  /** The sale, before the counter's voice is put around it. */
+  private async sellUnvoiced(sale: SaleRequest): Promise<SaleOutcome> {
     const { buyer, word } = sale;
     // Attendant: a store with a counter refuses when it's closed. The
     // operator is brought current FIRST — its roster, and its closed sign
@@ -477,6 +511,10 @@ export default class Stock extends StockBase {
         line: Mml.compose`There's no one behind the counter just now.`,
         note: { kind: "controller-rejected", reason: "unattended", detail: "closed" },
       };
+    }
+    // ⭐ TRADE ONLY (D13) — asked before anything is resolved or paid.
+    if (this.tradeOnly && !(MixinApi.isEmployed(buyer) && (await buyer.buysFor()).length > 0)) {
+      return this.refusedByRow("trade-only", word);
     }
     let candidate = this.resolveBuy(word);
     // ⭐ A store-fed line is brought up TO ORDER (storage-and-ice D8): a
@@ -566,6 +604,9 @@ export default class Stock extends StockBase {
    * it (a boat's bow line) goes with it, because nothing moved.
    */
   private async sellWhereItLies(sale: SaleRequest, item: Stuff & Containable): Promise<SaleOutcome> {
+    // A good sold where it lies is one piece (a boat): no count over one.
+    const counted = await this.countRefusal(sale);
+    if (counted !== null) return counted;
     const { buyer: giver, word } = sale;
     const price = this.priceFor(item.getTemplatePath() ?? "");
     if (price == null) return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "not-priced", word);
@@ -578,7 +619,7 @@ export default class Stock extends StockBase {
       // the new owner keeps her is recorded here, as a move would.
       await item.followCustody();
     }
-    const out = this.bought(giver, item, paid.tail, owner);
+    const out = this.bought(giver, item, price, owner);
     if (!out.ok) return out;
     return { ...out, self: Mml.compose`${out.self} It is yours where it lies.` };
   }
@@ -588,40 +629,83 @@ export default class Stock extends StockBase {
     return this.priceFor(item.getTemplatePath() ?? "") ?? listing.askMinor;
   }
 
-  /** Buy a fresh stock good — settle full, hand over, stamp the buyer. */
+  /**
+   * Buy fresh stock goods — settle full, hand over, stamp the buyer.
+   *
+   * ⭐ A COUNT (alpha-places D14): `buy flour 2` prices two pieces, settles
+   * once and hands over two. A shelf holding fewer sells what it holds,
+   * charges for that many, and says so (the `short-shelf` row) — it never
+   * sells one and says nothing.
+   */
   private async sellShelfGood(sale: SaleRequest, shelfGood: Stuff & Containable): Promise<SaleOutcome> {
     const { buyer: giver, word } = sale;
-    let item = shelfGood;
-    const price = this.priceFor(item.getTemplatePath() ?? "");
-    if (price == null) return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "not-priced", word);
+    const asked = sale.count ?? 1;
+    if (!Number.isInteger(asked) || asked < 1) {
+      throw new RangeError(`Stock.sell: a count is a whole number of pieces, got ${String(asked)}`);
+    }
+    const path = shelfGood.getTemplatePath() ?? "";
+    const price = this.priceFor(path);
+    if (price == null) return this.refused(Mml.compose`${Mml.thing(shelfGood)} isn't for sale.`, "not-priced", word);
+    // The pieces of this good on the shelf — never a consigned one (a
+    // listing is the consignor's and sells at their ask).
+    const pieces = this.offeredItems().filter(
+      (item) =>
+        item.getTemplatePath() === path &&
+        !(MixinApi.isChattel(item) && this.listingFor(item.getChattelId()) !== null),
+    );
+    const held = pieces.reduce((n, item) => n + (MixinApi.isStackable(item) ? item.getQuantity() : 1), 0);
+    const n = Math.min(asked, held);
     // ⭐ The money, then the good (owner, 2026-11-15): a sale that does not
     // settle moves nothing — the heap is named as one.
+    const total = price * n;
     const paid = await EmploymentApi.settleSale(
       (this as unknown as Stuff).getIdentityPath(),
-      price,
-      price, // the whole price is the store's taxable revenue
+      total,
+      total, // the whole price is the store's taxable revenue
       "a purchase",
     );
-    if (!paid) return this.refusedBroke(item, word, price);
-    // ⚠⚠ A price is per PIECE, and a restocked stackable sits on the shelf
-    // as one heap: handing over the heap sold thirty staves for the price
-    // of one (found by the assembly drive). One comes off the heap.
-    if (MixinApi.isStackable(item) && item.getQuantity() > 1) {
-      item = (await item.split(1)) as unknown as Stuff & Containable;
-    }
-    // Named before the move: a piece that arrives where its like already
-    // is merges INTO it and is destroyed (the resident absorbs the arrival).
-    const named = item.getPresentation();
+    if (!paid) return this.refusedBroke(shelfGood, word, total, n);
+    const counted = n > 1 ? shelfGood.presentationPhrase().withCount(n).render() : undefined;
     const owner = await this.purchaserOf(giver, paid.receipt);
-    // Stamped before the hand-over, so `move` records the buyer's custody
-    // (the fishing drive's restart: a bought good never placed was in
-    // nobody's estate); a piece that then merges into the buyer's like is
-    // gone, and its like is theirs.
-    if (MixinApi.isChattel(item)) await item.stampChattel(owner);
-    // Handed: `move` routes it onto the buyer, or sets it down at their
-    // feet with the line.
-    this.handOver(item, giver);
-    return this.bought(giver, item, paid.tail, owner, named);
+    let left = n;
+    let last: Stuff & Containable = shelfGood;
+    let named = shelfGood.getPresentation();
+    for (const pile of pieces) {
+      if (left <= 0) break;
+      let item = pile;
+      // ⚠⚠ A price is per PIECE, and a restocked stackable sits on the
+      // shelf as one heap: handing over the heap sold thirty staves for the
+      // price of one (found by the assembly drive). What was bought comes
+      // off the heap.
+      if (MixinApi.isStackable(item) && item.getQuantity() > left) {
+        item = (await item.split(left)) as unknown as Stuff & Containable;
+      }
+      left -= MixinApi.isStackable(item) ? item.getQuantity() : 1;
+      // Stamped before the hand-over, so `move` records the buyer's
+      // custody (the fishing drive's restart: a bought good never placed
+      // was in nobody's estate); a piece that then merges into the
+      // buyer's like is gone, and its like is theirs.
+      if (MixinApi.isChattel(item)) await item.stampChattel(owner);
+      // Named before the move: a piece that arrives where its like already
+      // is merges INTO it and is destroyed (the resident absorbs it).
+      named = item.getPresentation();
+      // Handed: `move` routes it onto the buyer, or sets it down at their
+      // feet with the line.
+      this.handOver(item, giver);
+      last = item;
+    }
+    const out = this.bought(giver, last, total, owner, named, counted);
+    if (!out.ok || n === asked) return out;
+    const short = await CommandApi.wordReason("short-shelf", {});
+    if (short === null) throw new Error("Stock: the 'short-shelf' row did not word");
+    return { ...out, self: Mml.compose`${out.self} ${short.line}` };
+  }
+
+  /** A refusal worded by its reasons row (P3: a row that will not word is a defect). */
+  private async refusedByRow(code: string, word: string): Promise<SaleOutcome> {
+    const worded = await CommandApi.wordReason(code, {});
+    if (worded === null) throw new Error(`Stock: the '${code}' row did not word`);
+    return this.refused(worded.line, code, word);
   }
 
   /** The authored par depth for a line (by item template path). */

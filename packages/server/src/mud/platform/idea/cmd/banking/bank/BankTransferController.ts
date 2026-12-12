@@ -47,7 +47,7 @@ export default class BankTransferController extends BankControllerBase {
     }
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`You transfer ${BankingApi.money(units).render()} to ${Mml.actor(payee)}.`)
+      .toSelf(this.voiced(at, Mml.compose`You transfer ${BankingApi.money(units).render()} to ${Mml.actor(payee)}.`))
       .send();
   }
 }

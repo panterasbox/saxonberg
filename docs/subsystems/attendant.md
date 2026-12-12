@@ -57,7 +57,12 @@ Authored on the seed, read by the substrate:
   elsewhere, never a lockout) or `self-service` (a bounded machine, no human).
 - **attendDurationMs** — 0 = instant (a soda) / a real dwell (a loan talk).
 - **skin** — the diegetic strings (the poke, the eviction nudges): the anti-grief
-  *is* the characterization.
+  *is* the characterization. ⭐ Two more keys are the counter's own voice
+  (alpha-places D15): `greet`, said before a sale's outcome, and `served`,
+  after it — *The register rings.* / *You buy … There you go, neighbor.* No
+  default: an unset key says nothing. `Stock.sell` composes them into its
+  line; the bank verbs print them around theirs (`BankCounter` attends for
+  it). See [retail.md](./retail.md).
 
 ## The two anti-grief guards (completeness requirements, not options)
 
@@ -111,6 +116,8 @@ shape: the engine drives cadence and **informs** each point (`point.evictIdleLea
   at a bar, the bartender gets to you. `OrderController` consults the point
   before serving; instant, so behaviorally unchanged — it runs the substrate and
   earns the lease.
+- **A branch of machines** (Goodkin's on Market Street) — a `BankCounter`
+  that attends (`staffingPolicy: self-service`) so its row can carry a voice.
 - **The Goodkin bank** — reception; its being-attended for enrollment reuses the
   `DialogueConversation` engagement (the officer *receives* you), while quick
   service (a plain deposit) is instant. See [banking.md](./banking.md).

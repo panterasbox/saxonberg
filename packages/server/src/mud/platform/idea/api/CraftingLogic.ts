@@ -314,6 +314,14 @@ async function canMakeImpl(maker: Stuff, recipe: Recipe): Promise<boolean> {
   // false here would silently disable any future non-character maker, which
   // is the quiet kind of wrong.
   if (!MixinApi.isAdvancing(maker)) return true;
+  // ⭐ A ROLE's competence is its post's (alpha-places D17): an `Extra`
+  // keeps none of its own, so it may make what the seat it is on shift in
+  // HERE serves — and nothing else. Found by the Buttonwood's check: *a*
+  // barista rostered to a `fulfills: [bartending]` seat read the floor
+  // (no dossier) and refused every coffee `not-learned`.
+  if (!maker.holdsCompetence()) {
+    return MixinApi.isEmployed(maker) && maker.isFulfilling(discipline);
+  }
   const band = await maker.seededBandFor(discipline);
   const run = Competence.seedRunFor(band);
   if (!run || run.count <= 0) return false;

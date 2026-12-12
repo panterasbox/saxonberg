@@ -1,0 +1,5 @@
+# A trade counter refuses someone not buying for a business (alpha-places
+# D13) — a holder of a seat that purchases. Said before any money moves;
+# the requirements' words.
+says: "TRADE ONLY. These doors open for the trade."
+topic: act.deed

@@ -142,6 +142,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     declare checkIn: HeldGoodsShelf["checkIn"];
     declare purchaserOf: ForSale["purchaserOf"];
     declare sellerFor: ForSale["sellerFor"];
+    declare countRefusal: ForSale["countRefusal"];
 
     /** Authored per-shelf cap; null = the global dial. See the getter. */
     public listingCapOverride: number | null = null;
@@ -319,6 +320,9 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * the owner-stamp to the buyer, hand it over.
      */
     protected async sellListing(sale: SaleRequest, item: Stuff & Containable): Promise<SaleOutcome> {
+      // ⭐ A listed good is one piece: a count over one is refused in words.
+      const counted = await this.countRefusal(sale);
+      if (counted !== null) return counted;
       const giver = sale.buyer;
       const listing = MixinApi.isChattel(item) ? this.listingFor(item.getChattelId()) : null;
       if (!listing) {
@@ -341,6 +345,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       // seed row and its house operates the minted counter, not the seed.
       const venuePath = (this as unknown as Stuff).getIdentityPath();
       let paid: { tail: string; receipt: SettlementReceipt } | null;
+      let charged: number;
       // ⭐ The money, then the good (owner, 2026-11-15): a sale that does not
       // settle moves nothing; a settled one is handed over — `move` routes
       // it onto the buyer, or sets it down at their feet with the line.
@@ -354,11 +359,13 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
         // post, kind `payment`, category `terms` (the shop's P&L reads it as
         // cogs, the supplier's as sales; the ladder's rung-1 gate counts it).
         // Two posts, one command — the `remitDemoTax` precedent.
+        charged = termsAsk;
         paid = await EmploymentApi.settleSale(venuePath, termsAsk, termsAsk, "a purchase");
         if (!paid) return this.refusedBroke(item, sale.word, termsAsk);
         await this.settleTerms(venuePath, consignorPrimary, listing.askMinor, item);
       } else {
         const ask = listing.askMinor;
+        charged = ask;
         const commission = Math.round(ask * this.commissionRate());
         const remainder = ask - commission;
         const splits: RemittanceSplit[] =
@@ -389,7 +396,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       // Named before the move: a piece that meets its like merges into it.
       const named = item.getPresentation();
       this.handOver(item, giver);
-      return this.bought(giver, item, paid.tail, buyer, named);
+      return this.bought(giver, item, charged, buyer, named);
     }
 
     /**
@@ -445,14 +452,34 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       if (MixinApi.isContainer(giver)) ContainmentApi.move(item, giver);
     }
 
-    /** What the buyer and the room are told of a sale. */
-    protected bought(giver: Stuff, item: Stuff, paid: string, owner: Stuff, named?: string): SaleOutcome {
-      const forHouse = owner === giver ? "" : ` for ${owner.getPresentation()}`;
-      // A piece that merged into a stack on arrival is named as it was.
-      const what = item.isDestroyed() ? Mml.text(named ?? "it") : Mml.thing(item);
+    /**
+     * What the buyer and the room are told of a sale — the requirements'
+     * words (alpha-places): *You buy 2 sacks of flour for ⊙10 (charged to
+     * Dave's Bar).* The price is the whole sale's; the house is named only
+     * when the purchase was for one. `named` is said for a piece that merged
+     * into a stack on arrival; `counted` (*4 bottles of gin*) for a count.
+     */
+    protected bought(
+      giver: Stuff,
+      item: Stuff,
+      priceMinor: number,
+      owner: Stuff,
+      named?: string,
+      counted?: string,
+    ): SaleOutcome {
+      const house = owner === giver ? "" : owner.getPresentation();
+      const charged = house ? ` (charged to ${house})` : "";
+      const forHouse = house ? ` for ${house}` : "";
+      const price = Money.of(priceMinor, BankingApi.compactCurrency()).render();
+      const what =
+        counted !== undefined
+          ? Mml.text(counted)
+          : item.isDestroyed()
+            ? Mml.text(named ?? "it")
+            : Mml.thing(item);
       return {
         ok: true,
-        self: Mml.compose`You buy ${what}${forHouse}. ${paid}`,
+        self: Mml.compose`You buy ${what} for ${price}${charged}.`,
         peers: Mml.compose`${Mml.actor(giver)} buys ${what}${forHouse}.`,
       };
     }
@@ -471,8 +498,8 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * shelf as one stack — naming the heap told a broke buyer they had
      * tried to buy all three (found by the assembly browser walk).
      */
-    protected refusedBroke(item: Stuff, word: string, priceMinor: number): SaleOutcome {
-      const one = item.presentationPhrase().withCount(1).render();
+    protected refusedBroke(item: Stuff, word: string, priceMinor: number, count = 1): SaleOutcome {
+      const one = item.presentationPhrase().withCount(count).render();
       const currency = BankingApi.compactCurrency();
       if (BankingApi.canSettle(Money.of(priceMinor, currency))) {
         // The buyer could pay; the counter could not take it.
