@@ -615,6 +615,11 @@ Read first, in this order:
 9. `packages/server/src/backend/PersistenceManager.ts` (`saveMany` ~l. 820, `writePolicy` ~l. 1275,
    `createIndexes` ~l. 1804).
 
+**Master merges:**
+- `242089360f..95f9dfdaa5` (2026-12-12 09:58): brings `saxonberg-lounge`'s `business.yaml` (each bar seat names its
+  station, #280) and docs · drive/walk: untouched — the bench measures the lounge host and steps 2–6 stand in the
+  testbed; the baseline stays valid (same shape, the bar is not on its route) · suite: at `/finalize` · cost: 0.
+
 ## Time to merge (updated 2026-12-12 01:10)
 
 | remaining step | depends on | est. | basis |
