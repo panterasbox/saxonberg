@@ -161,7 +161,7 @@ there is no gap between the act and the field.
 2. **Booking** — the record read plainly: the rule, the moderator's reason, held or sentenced and for how long, how to
    contest it (`court`). Facts, no speech — being taken across the game is loud enough.
 3. **Property** — what they carried, listed, with a receipt; kept in the property room, still theirs, returned at
-   release. They keep what they wear. Bank accounts are untouched (money is the ledger's, not the body's).
+   release. ⭐ **A uniform is issued**, and their own clothes go to the property room with the rest (§ 0m item 8). Bank accounts are untouched (money is the ledger's, not the body's).
 4. **The walk** — they follow the painted line **themselves, through real doors** (`traverse`), to their cell; doors
    open ahead and lock behind, and custody's boundary keeps them in. No NPC.
 
@@ -282,10 +282,10 @@ commissions all the prisons in the first place."*
 7. **Prison money** — later, the real shape: a **trust account** fed by prison wages and family deposits, spent at the
    **commissary**. At alpha a prisoner's bank account is untouched with nothing inside to spend on. **Gate money** at
    release: the lean is one TPA fare home, paid by the Compact (§ 6a).
-8. ⚠ *Proposed, not yet ruled:* **uniforms** — sentences are indeterminate now, so a member held for weeks in their own
+8. ⭐ **Uniforms, issued and exchanged** (the owner: *"yes uniforms, issued and exchanged"*) — sentences are indeterminate now, so a member held for weeks in their own
    clothes with no laundry ends up filthy. Real prisons issue uniforms and run a laundry exchange: **a uniform issued at
    intake** (their own clothes to the property room) and **a soiled set exchanged for a clean one** through the door slot
-   on a schedule — cloned, like the rations. This would replace § 0i's *they keep what they wear*.
+   on a schedule — cloned, like the rations. This **replaces** § 0i's *they keep what they wear*.
 
 **The inputs at alpha:**
 
@@ -294,7 +294,7 @@ commissions all the prisons in the first place."*
 | food | rations, cloned, through the door slot (§ 0h) |
 | water | the city main, from the Tidewater intake ([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1c) |
 | waste | the cell's toilet, to the city's sewer |
-| clothing | uniforms, cloned and exchanged (item 8 — proposed) |
+| clothing | uniforms, cloned and exchanged (item 8) |
 | bedding, paper, pencils | cloned stock, like any shelf |
 | light | the city's power (Saxonberg's feeder — [energy.md](../../subsystems/energy.md)) |
 | movement | `teleport()` in (§ 0i), walking out — no mana |
