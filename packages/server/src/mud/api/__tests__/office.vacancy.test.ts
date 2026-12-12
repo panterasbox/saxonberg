@@ -137,7 +137,7 @@ describe('the vacancy rule (archive D3)', () => {
   });
 
   it("a vacant Speaker's seat passes for nobody, the Prime Minister included", async () => {
-    for (const key of ['speaker-capital-house', 'speaker-producer-house', 'speaker-consumer-house']) {
+    for (const key of ['speaker-capital-house', 'speaker-labor-house', 'speaker-consumer-house']) {
       expect(await CompactApi.holdsOffice(avatar('pm'), key), key).toBe(false);
       expect(await CompactApi.holdsOffice(avatar('bea'), key), key).toBe(false);
       const speaker = { kind: 'office', office: key } as const;

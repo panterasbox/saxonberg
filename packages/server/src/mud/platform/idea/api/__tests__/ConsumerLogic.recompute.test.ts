@@ -13,7 +13,7 @@
 
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ConsumerApi } from '../../../../api/consumer';
+import { StandingApi } from '../../../../api/standing';
 import { AppSettings } from '../../../../lib/config/AppSettings';
 import ParticipationStanding from '../../../../lib/standing/ParticipationStanding';
 import { WorldClockApi } from '../../../../api/worldclock';
@@ -91,30 +91,30 @@ const S = '/platform/agent/Avatar/subject';
 async function appendRecentBuckets(subject: string, n: number): Promise<void> {
   const base = Date.now();
   for (let i = 0; i < n; i++) {
-    await ConsumerApi.append({ subject, realAt: base + i * 700_000 });
+    await StandingApi.append('consumer', { subject, realAt: base + i * 700_000 });
   }
 }
 
 describe('ConsumerLogic.recompute', () => {
   it('materializes a scalar participationOf returns', async () => {
     await appendRecentBuckets(S, 3);
-    expect(ConsumerApi.participationOf(S)).toBe(0); // not yet recomputed
-    await ConsumerApi.recompute({ full: true });
-    expect(ConsumerApi.participationOf(S)).toBeCloseTo(3, 5);
+    expect(StandingApi.participationOf(S)).toBe(0); // not yet recomputed
+    await StandingApi.recompute('consumer', { full: true });
+    expect(StandingApi.participationOf(S)).toBeCloseTo(3, 5);
   });
 
   it('is rebuildable: drop the aggregate + replay → identical standing', async () => {
     await appendRecentBuckets(S, 4);
-    await ConsumerApi.recompute({ full: true });
-    const before = ConsumerApi.participationOf(S);
+    await StandingApi.recompute('consumer', { full: true });
+    const before = StandingApi.participationOf(S);
 
     // Drop the materialized aggregate + its cache; the log survives.
     col(Collections.Participation).clear();
     ParticipationStanding._resetForTesting();
-    expect(ConsumerApi.participationOf(S)).toBe(0);
+    expect(StandingApi.participationOf(S)).toBe(0);
 
-    await ConsumerApi.recompute({ full: true }); // replay the log
-    expect(ConsumerApi.participationOf(S)).toBeCloseTo(before, 9);
+    await StandingApi.recompute('consumer', { full: true }); // replay the log
+    expect(StandingApi.participationOf(S)).toBeCloseTo(before, 9);
   });
 
   it('decays an old bucket toward zero (real-time half-life)', async () => {
@@ -129,9 +129,9 @@ describe('ConsumerLogic.recompute', () => {
       'participation.decayHalfLife': String(sevenDaysS),
     });
     const old = Date.now() - 14 * 86_400_000; // 14 days ago
-    await ConsumerApi.append({ subject: S, realAt: old });
-    await ConsumerApi.recompute({ full: true });
-    const v = ConsumerApi.participationOf(S);
+    await StandingApi.append('consumer', { subject: S, realAt: old });
+    await StandingApi.recompute('consumer', { full: true });
+    const v = StandingApi.participationOf(S);
     expect(v).toBeGreaterThan(0);
     expect(v).toBeLessThan(0.5); // decayed well below a fresh 1.0
   });

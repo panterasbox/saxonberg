@@ -162,9 +162,10 @@ describe('KickRelayReader', () => {
       await settle();
       expect(support.mock.calls.map((c) => c[1])).toEqual([
         { channelKey: '123', kind: 'follow', supporterId: '7', supporterDisplay: 'heron' },
-        { channelKey: '123', kind: 'sub', supporterId: '8', supporterDisplay: 'plover' },
-        { channelKey: '123', kind: 'sub', supporterId: '8', supporterDisplay: 'plover', months: 6 },
-        { channelKey: '123', kind: 'gift', supporterId: '9', supporterDisplay: 'egret', count: 3 },
+        // A money event carries `money` (capital-faucet W2): Kick sends no amount; the split row prices it.
+        { channelKey: '123', kind: 'sub', supporterId: '8', supporterDisplay: 'plover', money: {} },
+        { channelKey: '123', kind: 'sub', supporterId: '8', supporterDisplay: 'plover', money: {}, months: 6 },
+        { channelKey: '123', kind: 'gift', supporterId: '9', supporterDisplay: 'egret', money: {}, count: 3 },
       ]);
       expect(support.mock.calls.every((c) => c[0] === 'kick')).toBe(true);
       expect(dispatch).not.toHaveBeenCalled();
@@ -186,7 +187,7 @@ describe('KickRelayReader', () => {
       const reader = KickRelayReader.forTest(makeMockClient().client);
       reader.handleWebhook('channel.subscription.gifts', { broadcaster, gifter: null, giftees: [{ user_id: 1 }] });
       await settle();
-      expect(support.mock.calls[0]?.[1]).toEqual({ channelKey: '123', kind: 'gift', supporterId: '', supporterDisplay: '', count: 1 });
+      expect(support.mock.calls[0]?.[1]).toEqual({ channelKey: '123', kind: 'gift', supporterId: '', supporterDisplay: '', money: {}, count: 1 });
     });
   });
 });

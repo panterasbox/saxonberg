@@ -194,6 +194,18 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   }
 
   /**
+   * ⭐ Who RECEIVES the founder's matched-plus-one (founding charter term 3;
+   * capital-faucet D11): the founder account's id, or null when no account
+   * is the founder's yet. A read of who receives — never a permission: the
+   * one rule that asks who someone is stays the Prime Minister's seat.
+   */
+  @CallSecurity(OfficeApiCallers)
+  public async charterBeneficiary(): Promise<{ userId: string } | null> {
+    const user = await this.founderAccount();
+    return user?._id ? { userId: String(user._id) } : null;
+  }
+
+  /**
    * Every office `playerId` is seated in. ⚠ Not the vacant seats whose
    * duties fall to it — the roster prints those as vacant.
    */

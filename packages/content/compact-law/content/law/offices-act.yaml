@@ -2,8 +2,9 @@
 # code implemented it (lib/governance/Office.ts OFFICE_APPARATUS,
 # OfficeRegistry, CompactLogic), framed by pen: each office is defined by what
 # it may write. Census: docs/compact/governance/legal-census.md § A.
-# ⚠ Owed to the code (owner, 2026-12-06): `speaker-producer-house` becomes the
-# Labor House (and the standing verb's "Make" its labor word); the Guild Master
+# ⚠ Owed to the code (owner, 2026-12-06): the standing verb's "Make" becomes
+# its labor word (the Speaker is the Labor House's since the capital faucet,
+# `speaker-labor-house`, 2026-12-11); the Guild Master
 # and the Show Owner leave the office list — they head private bodies (the
 # Moderators' Guild; Bobalu Smallberries Productions) and become those bodies'
 # own heads. The Clerk of the Courts is a constitutional office not yet in
@@ -137,3 +138,11 @@ articles:
       - id: S.7
         text: The High Constable heads the Constabulary.
         cites: [constabulary-charter/3]
+      - id: S.8
+        text: >-
+          The Receiver-General receives the stream's support until
+          incorporation: posts and withdraws the alpha capital terms, and files
+          the reversals the platforms do not send. Its pen is the accounts the
+          stream's money arrives in.
+        enforcement: wall
+        deliberation: [owner, 2026-12-10 — two parties until incorporation; authority from an office, not an ownership model (capital-faucet requirements)]

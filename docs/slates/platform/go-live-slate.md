@@ -498,7 +498,7 @@ and see if there's anything else we need."* Status of each group in the build li
 | Court | ✅ MR !774 (polls with it) |
 | The broadcast | ✅ MR !791 — viewer marks and hotspots (§ 1.5–6) and more ticker sources (§ 2.3) left |
 | Data, backups and capacity | archive ✅ MR !799; the bench, the budget and the archive copy in flight (MR !817, build-2); **the hosting decision** waits on the bench's numbers; **the restore drill** not yet passed |
-| Capital faucet (build 0b) | in flight (MR !822, build-4) — ships **off**; the first `capital post` waits on the archive, a passed drill and the lawyer |
+| Capital faucet (build 0b) | in flight (MR !822, build-4) — ships **off**; the first `standing post fund` waits on the archive, a passed drill and the lawyer |
 | The floor | in flight (build-1, plan written 12-10) |
 | First-hour gaps | `score` and the TPA's words in flight (MR !821, build-3); the alpha terms page ships in !822 (`?terms`). **Not in either:** the Link Twitch / Kick button in Settings (the faucet keys gifts on linked identities, so a Google sign-in cannot be credited without it), the starter phone posting on arrival, the arrival sign to Gate A |
 | The TPA's words | in flight (MR !821) |
@@ -513,7 +513,7 @@ and see if there's anything else we need."* Status of each group in the build li
 Each is a gap to decide, not a decision.
 
 1. ~~**The lawyer's read**~~ — **decided 2026-12-11: no lawyer for the alpha.** § 8 item 9 now names the statements
-   the posted terms carry instead; the first `capital post` waits on those, not a read. ⚠ The terms draft in the
+   the posted terms carry instead; the first `standing post fund` waits on those, not a read. ⚠ The terms draft in the
    capital-faucet build (MR !822) must carry them, *never converts into equity or any security* included.
 2. **A published privacy policy and terms of use, and a minimum age** — **decided 2026-12-11: 13 and over** (the
    owner: *"13+ is fine"*). An age question at sign-up, before any account or character is made; under 13 is refused
@@ -579,7 +579,7 @@ Each is a gap to decide, not a decision.
    10am–12pm Pacific.** So the path above must stand by the first unadvertised stream in January for the shakeout,
    and everything a newcomer meets (the launch world, the age question, the terms and policy, the forum, the launch
    walk) by early February. The faucet's gating chain is now hosting → a passed drill → the terms carrying § 8 item 9's
-   statements → the first `capital post`.
+   statements → the first `standing post fund`.
 
 ### ⭐ The build queue (2026-12-11) **[DECIDED — the owner: *"yes write it into the slate"*]**
 

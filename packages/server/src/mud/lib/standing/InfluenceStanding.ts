@@ -7,7 +7,7 @@
  * (consumer / capital / producer) emits this same shape, read uniformly by
  * the future chamber-weighting; only the `stock` tag and the faucet that
  * produced `scalar` differ. The contract lives here at the standing/band
- * layer — never at the formula layer (capital is `concave($)`, not
+ * layer — never at the formula layer (capital is linear in net dollars, not
  * `engagement × quality`, so a shared formula would not fit). Homed in
  * `lib/standing/` (the consumer-influence measurement substrate)
  * rather than a single-module `lib/influence/`.
@@ -20,11 +20,19 @@
 import { Band } from './Band';
 
 /**
- * The three influence stocks. Only `consumer` is implemented in this build;
- * `capital` and `producer` are reserved values (their faucets are the Twitch
- * and CMS/AOP builds), returned as a defined zero standing, never a throw.
+ * The three influence stocks: `consumer` (play), `producer` (make) and
+ * `capital` (fund — the capital ledger of real-dollar support).
  */
-export type Stock = 'consumer' | 'capital' | 'producer';
+export type Stock = 'consumer' | 'capital' | 'labor';
+
+/** A chamber as a person names it — Play, Make, Fund (`standing`'s argument). */
+export type Chamber = 'play' | 'make' | 'fund';
+
+/** Each chamber's stock: the one vocabulary for the words and the engine. */
+export const STOCK_OF_CHAMBER: Readonly<Record<Chamber, Stock>> = { play: 'consumer', make: 'labor', fund: 'capital' };
+
+/** Each stock's chamber, the other way. */
+export const CHAMBER_OF_STOCK: Readonly<Record<Stock, Chamber>> = { consumer: 'play', labor: 'make', capital: 'fund' };
 
 /**
  * ⭐ One entry of a stock's warmed read index (db-performance D5): the
@@ -47,7 +55,7 @@ export class InfluenceStanding {
     public readonly band: Band
   ) {}
 
-  /** A neutral, zero standing tagged with `stock` — the reserved-stock value. */
+  /** A neutral, zero standing tagged with `stock`. */
   static zero(subject: string, stock: Stock): InfluenceStanding {
     return new InfluenceStanding(subject, stock, 0, Band.fromScalar(0));
   }

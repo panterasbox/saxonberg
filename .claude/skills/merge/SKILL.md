@@ -57,7 +57,7 @@ decides whether the next step happens at all.
 | 5 | **lint family** | there is no record. Find the last `lint:family` run in this session and the last source commit | the run came after the last source commit. If you cannot show that, it is **unverified**, which is not a pass |
 | 6 | **drive** | `.suite/drive-green` (written by `/finalize` § 2: `<fingerprint> <sha> <time> drive <steps driven>/<steps in script> walk <n>/<m> [waived <steps>: "<owner's words>"]`) | its fingerprint equals `tools/source-fingerprint` **and** the drive count is the requirements doc's **steps** (check `m` against the blocking drive's step count in the doc, or in git history if the doc is retired; a count of tests is not this) **and** either `n = m` or every missing step is listed with the owner's waiver quoted. A missing step with no quoted waiver **fails**, however good the reason given for it. If the fingerprint differs, apply **§ 1b** — never fail it on timestamps alone |
 | 7 | **walk** | the same line's `walk` count | as 6 — the walk is recorded with the drive and judged with it |
-| 8 | **soak drive** | the MR description | names the soak drive file for the soak lane |
+| 8 | **soak drive** | the MR description, then `ls` the file on the branch | names the soak drive file for the soak lane **and that file exists on the branch** (`*.soak*.wire.test.ts`) — a name alone is not a drive (capital faucet !822 named `capital-month`, never wrote it, and passed this check) |
 | 9 | **MR** | `mcp__gitlab__get_merge_request` | open, not draft, no conflicts, `detailed_merge_status` mergeable; note the pipeline state |
 
 ## 1b. When the drive record's fingerprint is behind

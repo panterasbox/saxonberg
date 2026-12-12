@@ -286,6 +286,7 @@ describe('the real tree', () => {
     // 52 since hiring W2 added `hires`; 53 since court W0 added `court_cases`;
     // 55 since court W1 added `polls` and `poll_ballots` (`votes` and `ballots` since D29).
     // 56 since the archive build added `archive_events`.
-    expect(Object.values(Collections).length).toBe(56);
+    // 57 since the capital faucet added `capital_ledger`.
+    expect(Object.values(Collections).length).toBe(57);
   });
 });

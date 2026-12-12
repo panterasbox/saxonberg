@@ -137,26 +137,25 @@ capital / labor). It is built consumer-only, but against a shared
 - **`Band`** — a stock-agnostic qualitative tier (register D6: standing is
   shown as a band, never a grindable number; the scalar is reserved for the
   ballot). Cutoffs are an AppSettings dial.
-- **`InfluenceApi`** — the thin common dispatcher: `standingOf(subject,
-  stock)` delegates `'consumer'` to `ConsumerApi` and `'producer'` to
-  `ProducerApi` (both now live — see [influence.md](./influence.md));
-  `'capital'` is the one reserved value, returning a defined zero standing,
-  never a throw.
+- **`StandingApi`** (renamed from `InfluenceApi`, 2026-12) — standing for
+  every chamber: `standingOf(subject, stock)` reads `'consumer'` from
+  `ConsumerLogic`, `'labor'` from `LaborLogic` (plus the ledger's merit
+  awards) and `'capital'` from the standing ledger — see
+  [influence.md](./influence.md), [standing-ledger.md](./standing-ledger.md).
 
 The symmetry lives at the standing/band layer; the **asymmetry stays at
-the source** — each stock's faucet and formula differ (capital is
-`concave($)`, *not* `engagement × quality`, so no shared formula could
-fit). Raw logs stay per-faucet.
+the source** — each stock's faucet and formula differ (capital is linear
+in net US dollars at a posted rate, *not* `engagement × quality`, so no
+shared formula could fit). Raw logs stay per-faucet.
 
 ## Api topology
 
-- **`ConsumerApi`** (`api/consumer.ts`) → **`ConsumerLogic`**
+- **`StandingApi`** (`api/standing.ts`) → **`ConsumerLogic`**
   (`platform/idea/api/ConsumerLogic.ts`, `/platform/idea/api/consumer`) — owns the
-  participation faucet (`append` / `eventsFor` / `recompute` /
-  `participationOf` / `boot`) and the consumer projection (`standingOf`).
-  Reads `RenownApi`; never owns it.
-- **`InfluenceApi`** (`api/influence.ts`) — the common cross-stock
-  dispatcher; no faucet, no logic singleton.
+  participation faucet (`StandingApi.append('consumer', …)` / `eventsFor` /
+  `recompute` / `participationOf`) and the consumer projection
+  (`standingOf`). Reads `RenownApi`; never owns it. `ConsumerApi` was folded
+  into `StandingApi` (2026-12).
 - **`RenownApi`** — the shared, general social-standing substrate, read for
   the quality half. Untouched by this build (it is dual-projection —
   governance reads the Compact-wide roll-up; NPC/social/disguise read

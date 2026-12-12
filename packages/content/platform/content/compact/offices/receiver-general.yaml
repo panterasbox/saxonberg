@@ -1,0 +1,12 @@
+# The Receiver-General: the one seat that speaks for real dollars until
+# incorporation (capital-faucet ruling 7, 13). Posts and withdraws the alpha
+# capital terms — posting is the switch — and files the reversals the
+# platforms do not send. Never touches zorkmids (the Minister of Finance's).
+# Vacant at install, so its appointer's holder carries it.
+name: Receiver-General
+branch: executive
+origin: established
+appointedBy: prime-minister
+createdBy: offices-act/S.8
+# Keeps the Fund chamber's standing ledger (one standing, ruling 15).
+keeps: [fund]

@@ -121,18 +121,19 @@ describe('YoutubeRelayReader', () => {
 
     it('snippet.type names the support: membership, milestone, gifting, Super Chat and Super Sticker', () => {
       const items = [
-        { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!' }, authorDetails: author },
+        { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!', newSponsorDetails: { memberLevelName: 'Patron' } }, authorDetails: author },
         { snippet: { type: 'memberMilestoneChatEvent', memberMilestoneChatDetails: { memberMonth: 6 } }, authorDetails: author },
         { snippet: { type: 'membershipGiftingEvent', membershipGiftingDetails: { giftMembershipsCount: 5 } }, authorDetails: author },
-        { snippet: { type: 'superChatEvent', displayMessage: '$5.00 from Fan: hi' }, authorDetails: author },
-        { snippet: { type: 'superStickerEvent' }, authorDetails: author },
+        { id: 'yt-1', snippet: { type: 'superChatEvent', displayMessage: '$5.00 from Fan: hi', superChatDetails: { amountMicros: '5000000', currency: 'USD' } }, authorDetails: author },
+        { snippet: { type: 'superStickerEvent', superStickerDetails: { amountMicros: '1000000000', currency: 'JPY' } }, authorDetails: author },
       ];
+      // The money rides along raw (capital-faucet W2); the item id names the event.
       expect(items.map((i) => YoutubeClient.normalizeItem(i)?.support)).toEqual([
-        { kind: 'member' },
-        { kind: 'member', months: 6 },
-        { kind: 'gift', count: 5 },
-        { kind: 'superchat' },
-        { kind: 'superchat' },
+        { kind: 'member', money: { level: 'Patron' } },
+        { kind: 'member', months: 6, money: {} },
+        { kind: 'gift', count: 5, money: {} },
+        { kind: 'superchat', money: { amountMicros: 5_000_000, currency: 'USD' }, eventId: 'yt-1' },
+        { kind: 'superchat', money: { amountMicros: 1_000_000_000, currency: 'JPY', sticker: true } },
       ]);
     });
 

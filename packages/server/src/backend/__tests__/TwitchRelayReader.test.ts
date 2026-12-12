@@ -82,6 +82,7 @@ describe('TwitchRelayReader — the three chat notifications', () => {
     const notice = (notice_type: string, body: Record<string, unknown>) =>
       reader.onNotification({ subscriptionType: 'channel.chat.notification', event: { ...chatter, notice_type, [notice_type]: body } });
     notice('sub', { sub_tier: '1000', is_prime: false, duration_months: 1 });
+    notice('sub', { sub_tier: '1000', is_prime: true, duration_months: 1 });
     notice('resub', { cumulative_months: 6, duration_months: 1, sub_tier: '1000' });
     notice('sub_gift', { duration_months: 1, recipient_user_id: 'r-1', community_gift_id: null });
     notice('community_sub_gift', { id: 'cg-1', total: 8, sub_tier: '1000' });
@@ -90,10 +91,12 @@ describe('TwitchRelayReader — the three chat notifications', () => {
     notice('announcement', { color: 'BLUE' });
     await settle();
     expect(support.mock.calls.map((c) => c[1])).toEqual([
-      { channelKey: 'b-1', kind: 'sub', supporterId: 'c-1', supporterDisplay: 'Heron' },
-      { channelKey: 'b-1', kind: 'sub', supporterId: 'c-1', supporterDisplay: 'Heron', months: 6 },
-      { channelKey: 'b-1', kind: 'gift', supporterId: 'c-1', supporterDisplay: 'Heron', count: 1 },
-      { channelKey: 'b-1', kind: 'gift', supporterId: 'c-1', supporterDisplay: 'Heron', count: 8 },
+      // The money rides along raw (capital-faucet W2): the tier, and Prime.
+      { channelKey: 'b-1', kind: 'sub', supporterId: 'c-1', supporterDisplay: 'Heron', money: { tier: '1000' } },
+      { channelKey: 'b-1', kind: 'sub', supporterId: 'c-1', supporterDisplay: 'Heron', money: { tier: '1000', prime: true } },
+      { channelKey: 'b-1', kind: 'sub', supporterId: 'c-1', supporterDisplay: 'Heron', money: { tier: '1000' }, months: 6 },
+      { channelKey: 'b-1', kind: 'gift', supporterId: 'c-1', supporterDisplay: 'Heron', money: {}, count: 1 },
+      { channelKey: 'b-1', kind: 'gift', supporterId: 'c-1', supporterDisplay: 'Heron', money: { tier: '1000' }, count: 8 },
       { channelKey: 'b-1', kind: 'raid', supporterId: 'r-9', supporterDisplay: 'OtherShow', count: 42 },
     ]);
   });
@@ -107,7 +110,7 @@ describe('TwitchRelayReader — the three chat notifications', () => {
     await settle();
     expect(inbound).toHaveBeenCalledTimes(2);
     expect(support).toHaveBeenCalledTimes(1);
-    expect(support).toHaveBeenCalledWith('twitch', { channelKey: 'b-1', kind: 'bits', supporterId: 'c-1', supporterDisplay: 'Heron', count: 100 });
+    expect(support).toHaveBeenCalledWith('twitch', { channelKey: 'b-1', kind: 'bits', supporterId: 'c-1', supporterDisplay: 'Heron', count: 100, money: {}, eventId: 'm-1' });
   });
 
   it('⭐ a tuned channel subscribes a line, a delete, a cleared chatter and the chat\'s notices', async () => {

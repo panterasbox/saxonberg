@@ -1,4 +1,4 @@
-// ConsumerLogic — the hot-reloadable logic singleton behind ConsumerApi.
+// ConsumerLogic — the hot-reloadable logic singleton behind StandingApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
@@ -28,15 +28,15 @@ import { StuffApi } from '../../../api/stuff';
 import { CommandDispatchedEvent } from '../../../lib/events/CommandDispatchedEvent';
 import type { CommandDispatchedPayload } from '../../../lib/events/CommandDispatchedEvent';
 // Referenced only inside installDispatchTap (the restrictSubscribe allowlist),
-// so the ConsumerLogic ↔ ProducerLogic import cycle is runtime-only / safe.
+// so the ConsumerLogic ↔ LaborLogic import cycle is runtime-only / safe.
 // eslint-disable-next-line no-restricted-imports -- sibling logic singletons in one subsystem; class identities feed EventApi.restrictSubscribe's subscriber allowlist (cycle-safe, see comment)
-import { ProducerLogic } from './ProducerLogic';
+import { LaborLogic } from './LaborLogic';
 import { SubscriptionApi } from '../../../api/subscription';
 import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { AccessApi } from '../../../api/access';
 
-const ConsumerApiCallers = SecurityPolicies.FromModule('/api/consumer#ConsumerApi'
+const ConsumerApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi'
 );
 
 /**
@@ -156,7 +156,7 @@ function bandThresholds(): readonly BandThreshold[] {
  * it). The value-function is NOT applied here; scoring happens only at
  * recompute. A module-private free function rather than an intra-singleton
  * self-call (which the gate would deny — caller would be `ConsumerLogic`,
- * not the `ConsumerApi` the gate allows).
+ * not the `StandingApi` the gate allows).
  */
 async function appendImpl(
   fields: ParticipationEventFields,
@@ -329,10 +329,10 @@ function standingOfImpl(subjectId: string): InfluenceStanding {
 
 /**
  * ConsumerLogic — the hot-reloadable logic singleton behind
- * {@link ConsumerApi}.
+ * {@link StandingApi}.
  *
  * Lives at `/platform/idea/api/consumer` (a stateless `Stuff` singleton, no backing
- * `Template`); `ConsumerApi`'s public statics forward here via
+ * `Template`); `StandingApi`'s public statics forward here via
  * `StuffApi.singletonSync`. Owns the participation faucet (the
  * append-only bucket log + the rebuildable standing) AND the consumer
  * projection (`max(0, renownOf) × participationOf`); reads `RenownApi` as a
@@ -385,7 +385,7 @@ export class ConsumerLogic extends ApiLogic {
     EventApi.restrictSubscribe(
       CommandDispatchedEvent.KIND,
       ConsumerLogic,
-      ProducerLogic
+      LaborLogic
     );
     // ⭐ A settling ship counts the acts of the people aboard her:
     // she listens only while she settles and counts only givers
@@ -395,7 +395,7 @@ export class ConsumerLogic extends ApiLogic {
     // taps re-assert the same full set, so whichever lands last keeps it.
     void import('../Ship')
       .then(({ default: Ship }) =>
-        EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, ConsumerLogic, ProducerLogic, Ship),
+        EventApi.restrictSubscribe(CommandDispatchedEvent.KIND, ConsumerLogic, LaborLogic, Ship),
       )
       .catch((err) => console.warn('the settling-ship subscriber was not allowed:', err));
     this.dispatchSub = EventApi.on<CommandDispatchedPayload>(
@@ -408,7 +408,7 @@ export class ConsumerLogic extends ApiLogic {
     );
   }
 
-  /** See {@link ConsumerApi.append}. */
+  /** See {@link StandingApi.append}. */
   @CallSecurity(ConsumerApiCallers)
   public async append(fields: ParticipationEventFields): Promise<void> {
     return appendImpl(fields, this.creditedBucket);
@@ -438,19 +438,19 @@ export class ConsumerLogic extends ApiLogic {
     });
   }
 
-  /** See {@link ConsumerApi.recompute}. */
+  /** See {@link StandingApi.recompute}. */
   @CallSecurity(ConsumerApiCallers)
   public async recompute(opts?: { full?: boolean }): Promise<void> {
     return recomputeImpl(opts);
   }
 
-  /** See {@link ConsumerApi.participationOf}. */
+  /** See {@link StandingApi.participationOf}. */
   @CallSecurity(ConsumerApiCallers)
   public participationOf(subjectId: string): number {
     return participationOfImpl(subjectId);
   }
 
-  /** See {@link ConsumerApi.standingOf}. */
+  /** See {@link StandingApi.standingOf}. */
   @CallSecurity(ConsumerApiCallers)
   public standingOf(subjectId: string): InfluenceStanding {
     // A person's standing is shown by their `privacy.standing` (D8).
@@ -458,7 +458,7 @@ export class ConsumerLogic extends ApiLogic {
     return standingOfImpl(subjectId);
   }
 
-  /** See {@link ConsumerApi.eventsFor}. */
+  /** See {@link StandingApi.eventsFor}. */
   @CallSecurity(ConsumerApiCallers)
   public async eventsFor(subjectId: string): Promise<ParticipationEvent[]> {
     if (!active()) return [];

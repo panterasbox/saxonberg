@@ -1,0 +1,30 @@
+# YouTube's split (capital-faucet D5; ruling 9). Super Chats and Super
+# Stickers in US dollars at their amount, YouTube keeping 30%; memberships at
+# the posted price of their level — one entry per level under `levels`, by
+# the level's name as YouTube sends it, which the Receiver-General fills in
+# (an unpriced level is recorded as support and earns nothing). Only US
+# dollars earn standing (ruling 4). `channel:` (absent until the Receiver-General adds it) is the
+# stream's own channel handle.
+service: youtube
+
+effective:
+  - from: "2026-01-01"
+    products:
+      superchat:
+        kept: 0.3
+        label: "{{ amount }} Super Chat"
+        words: "paid {{ paid }} on YouTube · YouTube kept {{ kept }} · {{ net }} reached the project"
+      supersticker:
+        kept: 0.3
+        label: "{{ amount }} Super Sticker"
+        words: "paid {{ paid }} on YouTube · YouTube kept {{ kept }} · {{ net }} reached the project"
+      member:
+        levels: {}
+        kept: 0.3
+        label: "membership ({{ level }})"
+        words: "paid {{ paid }} on YouTube · YouTube kept {{ kept }} · {{ net }} reached the project"
+      gift:
+        levels: {}
+        kept: 0.3
+        label: "{{ count }} gifted membership{% if count != 1 %}s{% endif %} ({{ level }})"
+        words: "paid {{ paid }} on YouTube · YouTube kept {{ kept }} · {{ net }} reached the project"

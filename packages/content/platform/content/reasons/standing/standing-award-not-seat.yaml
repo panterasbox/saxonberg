@@ -1,0 +1,5 @@
+# `standing award` by anyone but the office keeping the chamber (ruling 15, 16).
+facts:
+  chamber: text
+says: "Awarding {{ chamber }} standing is the act of the office that keeps it."
+topic: shell.error

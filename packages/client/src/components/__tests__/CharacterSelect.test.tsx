@@ -130,7 +130,8 @@ describe('CharacterSelect', () => {
     // the DIGEST that reads it back, and that is what the hatch says.
     expect(since).toMatch(/nothing reads it back/i);
     expect(since).not.toMatch(/not kept for you between sessions/i);
-    expect(meters).toMatch(/no faucet/i);
+    // Fund is live now (capital-faucet W3): unresolved, it says so.
+    expect(meters).toMatch(/could not be resolved/i);
     expect(retire).toMatch(/no retire command exists/i);
 
     // Three gaps, three sentences — none of them the same words.
@@ -148,6 +149,14 @@ describe('CharacterSelect', () => {
     seed([entry()], { make: 'established' });
     renderSelect();
     expect(document.body.textContent).toMatch(/established/);
+  });
+
+  it('renders account Fund live when the server sent it (capital-faucet W3)', () => {
+    seed([entry()], { make: 'established', fund: 'nascent' });
+    renderSelect();
+    const meters = screen.getByTestId('account-standing').textContent ?? '';
+    expect(meters).toMatch(/nascent/);
+    expect(meters).toMatch(/alpha capital standing/);
   });
 
   /** ⭐ The axiom: every clickable previews exactly what it sends. */

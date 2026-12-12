@@ -5,7 +5,7 @@
  * non-fungible across stocks; conviction is recomputed from dwell, never
  * stored; tally signs follow the net (yea − nay).
  *
- * Mongo is faked collection-aware; `InfluenceApi.standingOf` is stubbed so
+ * Mongo is faked collection-aware; `StandingApi.standingOf` is stubbed so
  * the tally's standing input is deterministic. Build period seeded to 1000s.
  */
 
@@ -13,7 +13,7 @@ import "../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ConvictionApi } from '../../../../api/conviction';
-import { InfluenceApi } from '../../../../api/influence';
+import { StandingApi } from '../../../../api/standing';
 import { InfluenceStanding } from '../../../../lib/standing/InfluenceStanding';
 import { Band } from '../../../../lib/standing/Band';
 import { AppSettings } from '../../../../lib/config/AppSettings';
@@ -28,7 +28,7 @@ const BUILD_MS = 1000 * 1000; // build period 1000s → 1_000_000 ms
 
 /** Stub every holder's standing in `stock` to a fixed scalar. */
 function stubStanding(scalar: number): void {
-  vi.spyOn(InfluenceApi, 'standingOf').mockImplementation(
+  vi.spyOn(StandingApi, 'standingOf').mockImplementation(
     (subject, stock) =>
       new InfluenceStanding(subject, stock, scalar, Band.fromScalar(scalar))
   );
@@ -185,7 +185,7 @@ describe('ConvictionLogic.tally', () => {
 
     const at = t0 + BUILD_MS;
     expect((await ConvictionApi.tally('consumer', TARGET, at)).value).toBeCloseTo(10, 5);
-    const producer = await ConvictionApi.tally('producer', TARGET, at);
+    const producer = await ConvictionApi.tally('labor', TARGET, at);
     expect(producer.value).toBe(0);
     expect(producer.count).toBe(0);
   });
@@ -211,7 +211,7 @@ describe('ConvictionLogic.tally', () => {
 
   it('weights each holder by their own standing scalar', async () => {
     // Whale standing 100, minnow standing 1; both fully built, both yea.
-    vi.spyOn(InfluenceApi, 'standingOf').mockImplementation((subject, stock) => {
+    vi.spyOn(StandingApi, 'standingOf').mockImplementation((subject, stock) => {
       const scalar = subject === '/platform/agent/Avatar/whale' ? 100 : 1;
       return new InfluenceStanding(subject, stock, scalar, Band.fromScalar(scalar));
     });
@@ -271,6 +271,6 @@ describe('ConvictionLogic abstain + quorum', () => {
     const t0 = 5_000_000;
     await ConvictionApi.abstain(HOLDER, 'consumer', TARGET, t0);
     expect(await ConvictionApi.quorumWeight('consumer', TARGET)).toBeCloseTo(10, 5);
-    expect(await ConvictionApi.quorumWeight('producer', TARGET)).toBe(0);
+    expect(await ConvictionApi.quorumWeight('labor', TARGET)).toBe(0);
   });
 });

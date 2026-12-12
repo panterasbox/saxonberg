@@ -1,0 +1,5 @@
+# `standing post` while the draft is what is already posted.
+facts:
+  version: number
+says: "The draft hasn't changed since version {{ version }} was posted — there's nothing new to post."
+topic: shell.error
