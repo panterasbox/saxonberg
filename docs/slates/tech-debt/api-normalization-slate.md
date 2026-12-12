@@ -662,7 +662,7 @@ electricity, containment, perception), a language or framework utility.
 1. ⭐⭐ **Offices** — `CompactApi`'s office face over `OfficeRegistry` holds the Compact's seats only; an in-fiction
    office is an employment position, a separate mechanism. A body elects officers, so a seat belongs **under its
    body's path**, filled by the body's own rules; the *one Compact character per account* rule becomes something the
-   Compact **declares**. ⚠ The floor build seats a Guild Master now — check where that seat lives.
+   Compact **declares**. ⭐ **Half moved by the floor build** (build-1, 2026-12-11; `docs/plans/floor-bodies-plan.md` on `build/floor`, W9–W13): a non-Compact body's seat is **declared on the body** (the Moderators' Guild at `/guild/moderators`, its house's `seat: { title: Guild Master, … }`), its holder is the body's own latest `seated` election event (nothing new stored), seating does not touch `CompactApi`'s office face, it emits `Events.OfficeChanged` (the second emitter, D156), and employment reaches it through a `body-seat` PrincipalRef resolved by `FloorApi.holdsSeat` (the Clerk as caretaker while vacant, D150/D151). **The remaining half:** the Compact's own seats (the Speakers stay in `OfficeRegistry`, D129) and the one-Compact-character rule move onto the Compact's body — out of the floor build's scope.
 2. ⭐⭐ **Courts** — `CourtApi` is "the realm's court": one court, one jury pool (account tenure), moderation cases only.
    A guild that ejects a member needs a court to appeal to. A court at a body's path declares **who judges** (the
    courts-slate's seat · pool · drawn term, the pool from the body's roll) and **what it hears**; the courts-slate's
