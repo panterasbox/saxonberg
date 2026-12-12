@@ -1,0 +1,41 @@
+# ⭐ The TPA booth — the standard terminal (fast-travel-slate § The TPA booth,
+# alpha-places D1). ABSTRACT: a locality writes `<place>/thing/booth.yaml`
+# that `extends` this, names `seatIn` its place and paints it to match the
+# street, then lists it in the place's `props:`. The console inside is a
+# row of its own that extends `/system/tpa/thing/console` and seats in the
+# booth.
+#
+# The four clocks are the Authority's house rule, in GAME seconds (never
+# real time), all a row's to change: the ask about two game minutes after
+# arriving, the show-out about six; three counted show-outs inside a game
+# day list a body for one game day.
+abstract: true
+class: /system/tpa/thing/TpaBooth
+data:
+  shortDescription: TPA booth
+  keywords: [booth, tpa, kiosk]
+  longDescription: |
+    A narrow booth of brass riveted to green enamel. A waist-high console stands before you, and the walls rise around it in fluted panels to a stepped crown of brass, like the top of a skyscraper cut down to fit a street corner. The folding door is ribbed glass in thin brass frames; it lets the street's colors in as soft bands of jade and amber and lets nothing of you out. Set into the floor, a round brass plate marks where to stand.
+  details:
+    plate:
+      keywords: [plate, floor, brass]
+      description: A round brass plate set flush in the floor, worn bright in the middle by everybody who has ever stood on it.
+    door:
+      keywords: [door, glass, ribbed]
+      description: A folding door of ribbed glass in brass frames, hinged to fold in on itself like a fan. Through it the world is only color and movement.
+    crown:
+      keywords: [crown, panels, walls]
+      description: Fluted enamel panels, green as a bottle held to the light, climb to a crown of stepped brass with a sunburst of thin rays fanned across its face.
+  # Shut by default: the street sees the booth, not who is in it.
+  open: false
+  # A narrow box of air: a body, a console, a door.
+  interiorVolume: 2
+  _materialPath: /stuff/idea/material/alloy/brass
+  # The booth's own light — the glass tube on the console's head — so a
+  # look inside reads at night.
+  adornments:
+    - { template: /system/tpa/thing/booth-tube, slot: light:tube }
+  askAfterS: 120
+  showOutAfterS: 360
+  listAfter: 3
+  listTermS: 86400

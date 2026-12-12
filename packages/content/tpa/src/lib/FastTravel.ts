@@ -266,6 +266,14 @@ const NO_PASS_LINE =
 /** The board's ✗ words for a stop not on the reader's pass (first-hour R1). */
 const NOT_ON_PASS = "not yet — reach it once on foot, or ride on a ticket";
 
+/** The traveller's setting that marks their first ride (declared on `MobileMixin`). */
+const JUMP_HINT = "hints.tpa-jump";
+/** What the first ride a body ever takes reads (alpha-places, the transcript). */
+const FIRST_JUMP_LINE =
+  "You pull the lever. Something in the cabinet hisses, the glass tube flares white, a chime rings out, and for a heartbeat nothing moves.";
+/** What every ride after the first reads. */
+const CHIME_LINE = "The console chimes.";
+
 /** "11:00" → { hour: 11, minute: 0 }; pass-through for an object pattern. */
 function parseCron(entry: string | CronPattern): CronPattern {
   if (typeof entry !== "string") return entry;
@@ -961,7 +969,15 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         MessageApi.scene(traveller).topic("act.deed").toSelf(Mml.escape("You hand over your ticket.")).send();
       }
 
-      traveller.teleport(arrivalRoom);
+      // ⭐ The jump is the ride's to word (alpha-places D8): the first ride
+      // a body ever takes says what happened, in full; every ride after is
+      // the console's chime. The mark is the traveller's own setting, so a
+      // person and an NPC with settings are marked alike; a body without
+      // settings reads the chime.
+      const env = MixinApi.isEnvironment(traveller) ? traveller : null;
+      const firstJump = env !== null && env.getSetting<boolean>(JUMP_HINT) !== true;
+      traveller.teleport(arrivalRoom, { narration: Mml.text(firstJump ? FIRST_JUMP_LINE : CHIME_LINE) });
+      if (firstJump) env.setSetting(JUMP_HINT, true, traveller);
       if (quote.by === "ticket" && MixinApi.isHasLine(traveller) && traveller.presentCredential("travel", node)) {
         const recorded = await destNode.registerFor(traveller);
         if (recorded.ok && !recorded.facts.already) {

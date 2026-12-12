@@ -81,6 +81,8 @@ and structurally the kernel's. Three things moved:
 | `packages/server/src/mud/platform/idea/cmd/movement/TeleportController.ts` | **the verb** — free movement + the anchored spell, delegating the ride; bare `teleport` is `TeleportBareController` (*Teleport where?* + the node's `boardHint()`) |
 | `packages/content/tpa/src/lib/FastTravel.ts` | the node mixin — routes, board, timetable, `boardLabel`, `priceRide`/`quoteRide`, `sellTicket`, and `ride()`: everything the NETWORK decides |
 | `packages/content/tpa/src/thing/TpaTerminal.ts` | the concrete terminal: a node that runs on mana |
+| `packages/content/tpa/src/thing/TpaBooth.ts` | ⭐ **the booth** — the room a standard stop's console stands in: one at a time, the house rule's clocks ([The booth](#-the-booth--the-standard-stop)) |
+| `packages/content/tpa/src/idea/BoothList.ts` | the Authority's list of who kept a booth too long — a register (`/system/tpa/idea/booth-list`) |
 | `packages/content/tpa/src/thing/TravelCard.ts` | the carryable instrument |
 | `packages/content/tpa/src/thing/TravelTicket.ts`, `TicketWindow.ts` | the one-ride paper ticket and the fixture that sells it |
 | `packages/content/tpa/src/idea/cmd/tpa/` | `TpaBoardController`, `TpaRegisterController`, `TpaTicketController`, `ProcureCardController` |
@@ -301,8 +303,9 @@ through MQL. Then `quoteRide` decides ([The board, the quote and the
 ticket](#the-board-the-quote-and-the-ticket)), and `ride` acts on its
 answer: **the mana leg** (below) → fare settlement (a pass ride; a ticket
 was paid at the sale) → the ticket handed over, if it rides on one →
-`Mobile.teleport` to the destination's `getArrivalRoom()` → the stop
-recorded, if it rode on a ticket.
+`Mobile.teleport` to the destination's `getArrivalRoom()`, **worded by
+the ride** (`{ narration }` — see [The jump's words](#the-jumps-words)) →
+the stop recorded, if it rode on a ticket.
 
 ⚠ The **one** refusal the kernel falls through on is
 `route-not-found` — the network not going somewhere is not a refusal of
@@ -725,6 +728,108 @@ decision, *deferred*), **not** passive accumulation. Settlement is
 the equal value credited on-ledger to the city budget and split to the TPA;
 supply-neutral) so the split holds either way. P&L categories `fare` /
 `networkFee` (`lib/banking/LedgerEntry.ts`).
+
+## ⭐ The booth — the standard stop
+
+(alpha-places, 2026-12-11; the design is fast-travel-slate § The TPA booth.)
+**A standard TPA stop is a booth on a corner** — street furniture you step
+into, one person at a time. The booth is not a terminal: it is the ROOM,
+and the console inside it is an ordinary `TpaTerminal` row seated in it.
+**There is still one terminal class.** A ride arrives in the console's
+container (`getArrivalRoom()`), which is now the booth, so nothing in the
+network changed to land a rider inside one.
+
+**A booth anywhere is two short rows and a prop line** (lens 2):
+
+| row | extends | states |
+|---|---|---|
+| `<place>/thing/booth` | `/system/tpa/thing/booth` (`TpaBooth`, abstract) | `seatIn` its place; its paint |
+| `<place>/thing/console` | `/system/tpa/thing/console` (`TpaTerminal`, abstract) | `seatIn` the booth; `keywords` (the stop's word); `boardLabel` (**required** — a vessel has no address to name the stop by); `routes`; `mainsRef` |
+| `<place>/thing/mana-main` | `/system/arcana/thing/mana-main` | `seatIn` the booth |
+
+…and the place lists the booth in its `props:`. The booth kind carries the
+interior's words, `interiorVolume`, `open: false` (the ribbed glass: a shut
+vessel keeps its light, sound and smell in), its material, its light (the
+glass tube, an `adornments:` fixture, so a look inside reads at night) and
+the four clocks. The console kind carries `directionality: both`,
+`capacityTau`, `armingFloorTau`.
+
+`TpaBooth` is `SingletonMixin(FixtureMixin(SealableMixin(ExitableVessel)))`,
+`fixedInPlace`. ⚠ **Singleton is load-bearing**: the console's `seatIn`
+goes through `ContainmentApi.resolveLanding`, which CLONES anything that is
+not a singleton — a non-singleton booth would get a second, empty copy.
+
+### The house rule
+
+The TPA Authority's house rule on its own premises (the House Rules Act);
+the machine is its staff. It binds any body — nothing asks whether the
+occupant is a player — and things carried in are not bodies.
+
+- **One at a time.** `canEnter` — the walker's gate only — refuses
+  `/system/tpa/reasons/booth-occupied` while a body is inside, and
+  `/system/tpa/reasons/booth-listed` while the walker is on the list. A
+  place's `canEnter` is sync and a reason's row is read async, so the hook
+  hands back the refusal (`EntryVeto`) and the crossing words it — the
+  shape a mover's `beforeTraverse` already had.
+- **An arrival is never refused.** A teleport asks no place; the booth
+  sees the arrival in `onContainableAdded` (a body whose `from` is not the
+  booth's own place came by the gate), shows any body already inside out
+  first-come, and marks the arrival. **That show-out never counts.**
+- **The clocks are the game clock**, row-authored in game seconds:
+  `askAfterS: 120` (*The console chimes twice: please step out.*) and
+  `showOutAfterS: 360` (shown out). Both are cancelled when the arrival
+  leaves, and with the booth.
+- **Showing out is a MOVE, not a crossing** (`ContainmentApi.move` to the
+  booth's place, then the scene, then the occupant's look): a crossing can
+  be refused by the body; the guarantee cannot.
+- **The list.** Only a `kept` show-out **after the ask** is noted. One
+  document, `/system/tpa/records/booth-list` (kind `tpa-booth-list`,
+  `{ marks: { subject, atS }[] }`, `subject` the identity path). A body is
+  listed when `listAfter` (3) marks fall inside one game day, until the
+  last of them plus `listTermS` (one game day) — **derived on read; nothing
+  is scheduled to lift it.** Every booth reads the one list. The Authority's
+  holder reads and edits the document by path; that is the appeal's remedy.
+
+⚠⚠ **The list is filed through a REGISTER** (`BoothList`, the
+`RegistrarMixin` shape the water ledger and the herdbook use), not
+`DocumentApi.save`. A show-out happens in a world-clock callback where
+nobody is acting, and the ordinary save admits a *person* holding title —
+never an object (`booth-checks.integration.test.ts` keeps the proof). The
+register keeps the Authority's own book under its own extent. Its writes
+run one at a time through one promise chain, each reading the document
+fresh inside it; the booths read a copy it holds (a sync `canEnter` cannot
+wait), refreshed after every write and whenever a listed walker is refused.
+
+### The jump's words
+
+The jump is the ride's to word: `FastTravel.ride` passes `Mobile.teleport`
+a `narration` — the one line the RIDER reads in place of the out-and-in
+pair; the peers on both sides read what they always read.
+
+- **The first ride a body ever takes**: *You pull the lever. Something in
+  the cabinet hisses, the glass tube flares white, a chime rings out, and
+  for a heartbeat nothing moves.*
+- **Every ride after**: *The console chimes.*
+
+The mark is the traveller's own setting `hints.tpa-jump` (declared on
+`MobileMixin`, read and written through `EnvironmentMixin`), so a person and
+an NPC with settings are marked alike and a body without settings reads the
+chime. It is not `teachOnce` (that speaks its own line, twice).
+
+What the street reads is the booth's (`ExitableVessel.exitWords()`, the
+seam over the four sentences a vessel's ways say):
+
+| moment | the booth's place reads |
+|---|---|
+| a walker steps in | *Sasha steps into the TPA booth.* |
+| they ride away | *The console chimes.* (`onContainableRemoved`, to anywhere but the street) |
+| an arrival walks out | *The console in the TPA booth chimes, and Sasha steps out.* |
+| anyone else walks out | *Sasha emerges from the TPA booth.* |
+| a show-out | *The console in the TPA booth chimes twice, and Sasha steps out.* |
+
+The arrival's mark is cleared by `onExited`, after the crossing has said
+its line — `onContainableRemoved` fires mid-crossing, before the arrival
+sentence is read.
 
 ## Terminus — the transit hub (network content)
 

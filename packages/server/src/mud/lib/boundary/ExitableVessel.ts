@@ -83,6 +83,19 @@ import type { FieldMeta } from '../mixin';
  */
 const VESSEL_WALL_M = 0.01;
 
+/**
+ * The four sentences a vessel's two ways say (see
+ * {@link ExitableVessel.exitWords}): for each way, what the room being LEFT
+ * reads (`messageOut`) and what the room being ENTERED reads (`messageIn`).
+ * `{{ mover }}` is the one who moves.
+ */
+export interface VesselExitWords {
+  /** The way `out`, into the vessel's environment. */
+  out: { messageOut: string; messageIn: string };
+  /** The way `in`, from the environment into the vessel. */
+  in: { messageOut: string; messageIn: string };
+}
+
 // `Atmospheric` innermost of the additions: `Adornable` and `Exitable`
 // read nothing off it, and `openExteriorOpenings` needs `isExitable` to
 // be true of the COMPOSED class, which it is at any order.
@@ -275,7 +288,7 @@ export default class ExitableVessel extends ExitableVesselBase {
       this.entryCacheEnvId = null;
       return;
     }
-    const vesselName = (this as unknown as Stuff).getPresentation();
+    const words = this.exitWords();
     const outOpts = {
       direction: 'out',
       source: this as unknown as Stuff & Container,
@@ -284,8 +297,8 @@ export default class ExitableVessel extends ExitableVesselBase {
       // row has made (the river drive's three canoes on a shingle, and
       // `go canoe` crashed "expected singleton, found 3").
       keepLiveDestination: true,
-      messageOut: `{{ mover }} leaves the <thing>${vesselName}</thing>.`,
-      messageIn: `{{ mover }} emerges from the <thing>${vesselName}</thing>.`,
+      messageOut: words.out.messageOut,
+      messageIn: words.out.messageIn,
     };
     const entryOpts = {
       direction: 'in',
@@ -293,8 +306,8 @@ export default class ExitableVessel extends ExitableVesselBase {
       destination: this as unknown as Stuff & Container,
       keepLiveDestination: true,
       media: this.entryMediaIn(env),
-      messageOut: `{{ mover }} enters the <thing>${vesselName}</thing>.`,
-      messageIn: `{{ mover }} enters from outside.`,
+      messageOut: words.in.messageOut,
+      messageIn: words.in.messageIn,
     };
     if (out.isBound()) out.rebind(outOpts);
     else out.bind(outOpts);
@@ -302,6 +315,36 @@ export default class ExitableVessel extends ExitableVesselBase {
     else entry.bind(entryOpts);
     this.outCacheEnvId = env.stuffId;
     this.entryCacheEnvId = env.stuffId;
+  }
+
+  /**
+   * @hook The four sentences the vessel's two ways say, read at every
+   * rebind. The default keeps the vessel's NAME in each (a coach, a boat, a
+   * bell); a vessel whose doorway says something of its own (a booth's
+   * console that chimes) overrides it, and calls {@link restateExits} when
+   * what it would say has changed.
+   */
+  protected exitWords(): VesselExitWords {
+    const vesselName = (this as unknown as Stuff).getPresentation();
+    return {
+      out: {
+        messageOut: `{{ mover }} leaves the <thing>${vesselName}</thing>.`,
+        messageIn: `{{ mover }} emerges from the <thing>${vesselName}</thing>.`,
+      },
+      in: {
+        messageOut: `{{ mover }} enters the <thing>${vesselName}</thing>.`,
+        messageIn: `{{ mover }} enters from outside.`,
+      },
+    };
+  }
+
+  /**
+   * Re-say the two ways now — {@link exitWords} has changed its answer.
+   * A no-op while the vessel is nowhere (they are said again when it
+   * lands).
+   */
+  protected restateExits(): void {
+    this.rebindVesselExits(this.getContainer());
   }
 
   /**

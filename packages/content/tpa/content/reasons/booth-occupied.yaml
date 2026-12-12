@@ -1,0 +1,5 @@
+# `go booth` while a body is inside (alpha-places G5): one at a time, and a
+# walker never displaces an occupant — only an arrival takes priority.
+facts: {}
+says: "The booth is occupied."
+topic: act.deed

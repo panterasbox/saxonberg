@@ -1,0 +1,9 @@
+# The Authority's booth list, as a register (alpha-places D7): the one
+# `tpa-booth-list` document every booth reads and writes, filed under the
+# Authority's own extent. A pointer, not a database — the marks live in the
+# document store.
+class: /system/tpa/idea/BoothList
+data:
+  registerOwner: /system/tpa
+  registerPrefix: /system/tpa/records
+  registerKind: tpa-booth-list

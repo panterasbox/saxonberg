@@ -19,7 +19,7 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
-import type { VetoResult } from '../errors';
+import type { VetoResult, Refusal } from '../errors';
 import type { Boundary } from './Boundary';
 import type { Mobile, MovementBodies } from '../spatial/Mobile';
 import Exit from './Exit';
@@ -32,11 +32,19 @@ import { MixinApi } from '../../api/mixin';
 import { PerceptionApi } from '../../api/perception';
 
 /**
+ * ⭐ What a place's `canEnter` answers: a {@link VetoResult}, or a refusal
+ * whose row the crossing words (the hook is sync; `traverse` is async), as
+ * a mover's `beforeTraverse` already does.
+ */
+export type EntryVeto = VetoResult | { ok: false; reason?: undefined; refusal: Refusal };
+
+/**
  * One obvious exit and the live room it reaches — the propagation
  * walks' neighbour. ⭐ Both halves, because every caller needs the
  * exit (for its direction, its conduit, its edge minutes) *and* the
  * room, and resolving the room twice is how the guards got copied.
  */
+
 export interface ObviousNeighbour {
   exit: Exit;
   dest: Stuff & Container;
@@ -209,8 +217,12 @@ export interface Exitable {
    */
   getArrivalMessage?(mover: Stuff, exit: Exit): MovementBodies;
 
-  /** Optional pre-traversal veto: "may this mover ENTER via via?" */
-  canEnter?(mover: Stuff & Mobile & Containable, via: Exit): VetoResult;
+  /**
+   * Optional pre-traversal veto: "may this mover ENTER via via?" A sync
+   * hook that cannot word its row hands back the {@link EntryVeto}'s
+   * `refusal`, and the crossing (async) words it — `beforeTraverse`'s shape.
+   */
+  canEnter?(mover: Stuff & Mobile & Containable, via: Exit): EntryVeto;
   /** Optional pre-traversal veto: "may this mover EXIT via via?" */
   canExit?(mover: Stuff & Mobile & Containable, via: Exit): VetoResult;
   /** Fired after the mover entered through `via`. */

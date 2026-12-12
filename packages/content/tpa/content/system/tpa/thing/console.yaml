@@ -1,0 +1,26 @@
+# ⭐ The console inside a TPA booth (alpha-places D1) — an ordinary
+# `TpaTerminal`, seated in its booth. ABSTRACT: a locality writes
+# `<place>/thing/console.yaml` that `extends` this and names `seatIn` the
+# booth, the stop's word (`keywords`), its `boardLabel` (a vessel has no
+# address, so the board's name for the stop is authored), its `routes` and
+# its `mainsRef` (a `mana-main` row seated in the same booth).
+abstract: true
+class: /system/tpa/thing/TpaTerminal
+data:
+  shortDescription: console
+  keywords: [console, cabinet, terminal]
+  longDescription: |
+    A waist-high cabinet of brass riveted to green enamel, its corners stepped like a skyline. The Authority's mark, a stylized gate inside a ring, is worked into the grille across its front. A glass tube lies along its head; beside it a needle gauge sits under a domed glass, and behind a small pane a screen holds the departures board. A brass lever stands at its right hand, the grip worn pale by palms. Something in the base hums to itself.
+  details:
+    lever:
+      keywords: [lever, grip, handle]
+      description: A brass lever with a black grip, worn pale where every traveler's hand has closed on it. You pull it to go.
+    gauge:
+      keywords: [gauge, needle, dial]
+      description: A needle gauge under a domed glass, its face lettered in tall, narrow numerals. It reads the gate's charge.
+    grille:
+      keywords: [grille, mark, ring, gate]
+      description: A brass grille of fine vertical bars, and across it the Authority's mark — a gate drawn in three lines, standing inside a ring.
+  directionality: both
+  capacityTau: 4000
+  armingFloorTau: 200

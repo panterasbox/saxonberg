@@ -1,0 +1,11 @@
+# The booth's light: the glass tube on the console's head (fast-travel-slate
+# § The TPA booth, 3). A fixture of the booth, laid on by the booth kind's
+# `adornments:`, so every booth is lit inside without a lamp of its own.
+class: /platform/thing/NeonSign
+data:
+  shortDescription: glass tube
+  keywords: [tube, glass, lamp, light]
+  longDescription: |
+    A glass tube as long as a forearm, laid along the head of the console in a cradle of brass leaves. A white light lives in it, cold and even, and throws the booth's green enamel into deep sea colors.
+  emittedIntensity: 180
+  emittedColorTemperature: 6500

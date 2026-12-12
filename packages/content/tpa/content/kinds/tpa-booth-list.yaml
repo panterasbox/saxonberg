@@ -1,0 +1,10 @@
+title: TPA booth list
+# ⭐ The Teleport Authority's book of who kept a booth too long
+# (alpha-places D7): one document, `{ marks: { subject, atS }[] }`, at
+# `/system/tpa/records/booth-list`, filed by the BoothList register — a booth
+# shows somebody out in a world-clock callback, where nobody is acting, so
+# the book is the Authority's own, kept under its own extent. A listing is
+# derived on read from the marks and lifts by itself; the Authority's holder
+# edits the document by path to grant an appeal.
+traits:
+  filed: register

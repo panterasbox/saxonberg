@@ -38,6 +38,7 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Container } from './Container';
 import type { Containable } from './Containable';
 import type { VetoResult } from '../errors';
+import type { EntryVeto } from '../boundary/Exitable';
 import type Exit from '../boundary/Exit';
 import type { TraversalGuard } from '../boundary/Exit';
 import type { Slotted } from '../slot/Slotted';
@@ -156,6 +157,13 @@ export interface Mobile {
  */
 export interface TeleportOptions {
   silent?: boolean;
+  /**
+   * ⭐ The one line the MOVER reads for this jump, in place of the
+   * out-and-in pair (`teleportOutSelf` / `teleportInSelf`) — a caller that
+   * knows what the jump was (a terminal's chime) words it. Peers on both
+   * sides read what they read without it. Ignored when `silent`.
+   */
+  narration?: Mml;
 }
 
 
@@ -417,6 +425,22 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         default: '{{ mover }} appears out of nowhere.',
         description: 'Message peers see when you teleport in.',
       },
+      {
+        // ⭐ Teach once (alpha-places D8): the first ride through a TPA
+        // terminal says what happened, in full; every ride after is the
+        // console's chime. Here because the jump is a body's movement and
+        // every moving body with settings keeps it — a person and an NPC
+        // alike. The ride reads and writes it.
+        key: 'hints.tpa-jump',
+        type: SettingTypes.Boolean,
+        default: false,
+        lifetime: 'persistent',
+        description:
+          'Whether you have ridden a Teleport Authority terminal before. ' +
+          'The first ride is described in full; every ride after is the ' +
+          "console's chime. `settings unset hints.tpa-jump` to read the " +
+          'first one again.',
+      },
     ];
 
     /**
@@ -573,8 +597,13 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         }
         scene.send();
       }
+      // ⭐ A narrated jump: the mover reads the caller's one line, said
+      // with the departure (or with the arrival when there was nowhere to
+      // leave), and neither default self line; the peers' lines stand.
+      const narration = opts?.narration;
       if (!silent && previous) {
-        this.announceDeparture(previous, undefined);
+        const bodies = this.resolveDepartureMessage(previous, undefined);
+        this.dispatchMovementScene(narration ? { ...bodies, self: narration } : bodies);
       }
       ContainmentApi.move(this as unknown as Stuff & Containable, destination);
       // D14 — ripple what is ON you. The `traverse` ripple's own shape:
@@ -600,7 +629,9 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         }
       }
       if (!silent) {
-        this.announceArrival(destination, undefined);
+        const bodies = this.resolveArrivalMessage(destination, undefined);
+        const self = narration ? (previous ? undefined : narration) : bodies.self;
+        this.dispatchMovementScene({ ...bodies, self });
         // Auto-sense on arrival, same as `traverse`. Fire-and-forget
         // because `teleport` keeps a synchronous signature; failures
         // in the sense (rare — same room rendering) are swallowed.
@@ -1060,7 +1091,7 @@ async function crossExit(
     if (!out.ok) return out;
   }
   if (MixinApi.isExitable(destination)) {
-    const into = vetoGuard(callTraverseHook(destination, 'canEnter', [mover, exit]), mode);
+    const into = await entryGuard(callTraverseHook<EntryVeto>(destination, 'canEnter', [mover, exit]), mode);
     if (!into.ok) return into;
   }
 
@@ -1234,6 +1265,23 @@ function callTraverseHook<T>(
   const fn = (obj as Record<string, unknown>)[name];
   if (typeof fn !== 'function') return undefined;
   return (fn as (...a: unknown[]) => T).apply(obj, args);
+}
+
+/**
+ * A place's `canEnter` as the crossing's refusal: a worded veto as
+ * {@link vetoGuard}, a refusal worded by its row here (the hook is sync).
+ */
+async function entryGuard(result: EntryVeto | undefined, mode: string): Promise<TraversalGuard> {
+  if (!result || result.ok) return { ok: true };
+  if (result.reason !== undefined) return vetoGuard(result, mode);
+  const worded = await CommandApi.wordReason(result.refusal.reason, result.refusal.facts);
+  return {
+    ok: false,
+    gate: 'veto',
+    mode,
+    refusal: result.refusal,
+    ...(worded ? { reason: worded.line.toString() } : {}),
+  };
 }
 
 /** A witness's `VetoResult` as the crossing's refusal; `ok` when it said nothing. */
