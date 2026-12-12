@@ -136,7 +136,8 @@ subcommands:
         required: true
       # Not required by the parser: a veto with no reason is the
       # legislature's refusal, worded by its row ("A veto needs a reason.").
+      # One word, or a quoted phrase — the quotes are the phrase's edges
+      # (a greedy field keeps its quotes literally).
       - name: reason
         type: string
-        greedy: true
         required: false

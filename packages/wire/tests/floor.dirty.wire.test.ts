@@ -445,14 +445,18 @@ suite('the floor — the blocking drive', () => {
     const n = /Filed bill (\d+)/.exec((await say(w, `bill file ${m![2]}`)).text)?.[1];
     expect(n).toBeTruthy();
     w.close();
+    // Let the socket's close land, so W's body is signed out when the lapse is read.
+    await new Promise((r) => setTimeout(r, 3000));
     await advanceWorldClock('3 hours');
     const docket = await say(bystanders[8]!, 'bill');
     // The lapse shortened to two hours: the docket's days are whole, rounded.
     expect(docket.text, docket.text).toMatch(new RegExp(`${n} lapsed \\(no second in \\d+ days\\)\\.`));
     // W was away when it lapsed: told at their next entry, once.
     w = await Session.open(handles.w, { startLocation: PLAZA });
-    const entry = squash(await w.listen(3000).catch(() => ''));
+    await w.listen(3000).catch(() => '');
+    const entry = squash(w.allFrames().map((f) => String(f.body ?? '')).join(' '));
     expect(entry, entry).toContain(`Your bill ${n} lapsed.`);
+    expect(entry.split(`Your bill ${n} lapsed.`).length - 1, 'told once').toBe(1);
     record.push(`10 green: bill ${n} lapsed unseconded; its author was told at their next entry`);
   }, 600_000);
 
