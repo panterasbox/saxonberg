@@ -302,19 +302,18 @@ export class FloorApi {
   }
 
   /**
-   * ⭐ Does `principal` hold a body's seat now (bodies D150, D151) — the
-   * read a `body-seat` authority resolves through, as `holdsOffice` is an
-   * office's: `true` or `false`, or `null` while the seat is vacant (its
-   * caretaker then acts — the authority's rule, not this read's). It takes
-   * no turn, walks nothing and asks no reader: it is asked from inside the
-   * access gates the floor's own reads and writes pass through. A seat won
-   * in a vote no read has yet counted is not held until a read counts it
-   * (D11). An office seat answers by the law's own `holdsOffice`, and is
-   * never vacant here.
+   * ⭐ Who holds a body's seat now (bodies D150, D151) — an identity path,
+   * or `null` while it is vacant: the read a `body-seat` authority resolves
+   * through (its caretaker acts while the seat is vacant — the authority's
+   * rule, not this read's). It takes no turn, walks nothing and asks no
+   * reader: it is asked from inside the access gates the floor's own reads
+   * and writes pass through. A seat won in a vote no read has yet counted
+   * is not held until a read counts it (D11). An office seat answers its
+   * office's seated holder.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'))
-  public static holdsSeat(principal: Stuff | null, bodyPath: string, houseKey: string): Promise<boolean | null> {
-    return logic().holdsSeat(principal, bodyPath, houseKey);
+  public static seatHolder(bodyPath: string, houseKey: string): Promise<string | null> {
+    return logic().seatHolder(bodyPath, houseKey);
   }
 }
 

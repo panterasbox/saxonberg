@@ -190,8 +190,9 @@ async function holdsAuthorityImpl(
       // ⭐ D150: the seat's holder; while it is vacant, its caretaker (the
       // charter's — the appointing authority until the first election).
       {
-        const holds = await FloorApi.holdsSeat(principal, ref.body, ref.house);
-        return holds ?? holdsAuthorityImpl(principal, ref.caretaker, depth + 1);
+        const holder = await FloorApi.seatHolder(ref.body, ref.house);
+        if (holder === null) return holdsAuthorityImpl(principal, ref.caretaker, depth + 1);
+        return principal.getIdentityPath() === holder;
       }
   }
 }

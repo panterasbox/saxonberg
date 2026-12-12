@@ -167,7 +167,7 @@ becomes a tagged `PrincipalRef`:
 | `committee` | `CompactApi.isCommitteeMember` | nobody passes — no office holder sits on every committee (wizard-axis D18); an organization-held extent resolves through the organization's chart, so the executive's committee passes its PM |
 | `owners` | the majority holder of an organization's cap table | only if the majority holder's own authority does |
 | `account` | the Compact character of the account a linked login names (`PlayerApi.accountOfLogin`) | nobody passes — it is a person, and no seat stands in |
-| `body-seat` | a body's own seat (`FloorApi.holdsSeat` — its election's record), `{ body, house, caretaker }` | **its `caretaker`** (required, never itself a body seat) — a guild's charter: the appointing authority carries the duties only until the first election |
+| `body-seat` | a body's own seat (`FloorApi.seatHolder` — its election's record; `null` while vacant), `{ body, house, caretaker }` | **its `caretaker`** (required, never itself a body seat) — a guild's charter: the appointing authority carries the duties only until the first election |
 
 ⭐ **A person by a linked login (`account`)** (archive D52): `{kind:
 account, twitch: <login>}` (or `google: <email>`) names whoever's account
@@ -181,7 +181,7 @@ way.
 ⭐ **A body's own seat (`body-seat`)** (bodies W10, D150; the owner's
 G-B3: *the elected Guild Master takes over admissions*): `{ kind:
 body-seat, body: <path>, house: <key>, caretaker: <PrincipalRef> }` is held
-by whoever holds that house's seat of the body (`FloorApi.holdsSeat`,
+by whoever holds that house's seat of the body (`FloorApi.seatHolder`,
 which takes no turn, walks nothing and asks no reader — it is read from
 inside the access gates); while the seat is vacant, by whoever satisfies
 the caretaker. An organization a body's seat heads is outside the

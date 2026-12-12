@@ -43,7 +43,6 @@ import { ExecutionContextApi } from '../../../../api/execution-context';
 import { ProxyApi } from '../../../../api/proxy';
 import { AccessLogic } from '../AccessLogic';
 import { makeStuffAtPath, seedKernelContentStore } from '../../../../lib/security/__tests__/test-setup';
-import type { Stuff } from '../../../../lib/stuff/Stuff';
 
 class OrganizationEntity extends OrganizationRow {
   static _mixinName = 'OrganizationEntity';
@@ -62,14 +61,12 @@ function avatar(playerId: string): Avatar {
   return av;
 }
 
-/** Who holds the body's seat, as `FloorApi.holdsSeat` reads it: an identity path, or null while vacant. */
+/** Who holds the body's seat, as `FloorApi.seatHolder` reads it: an identity path, or null while vacant. */
 let seated: string | null;
 
 beforeEach(() => {
   seated = null;
-  vi.spyOn(FloorApi, 'holdsSeat').mockImplementation(async (who: Stuff | null) =>
-    seated === null ? null : who !== null && who.getIdentityPath() === seated,
-  );
+  vi.spyOn(FloorApi, 'seatHolder').mockImplementation(async () => seated);
 });
 
 afterEach(() => {
@@ -151,17 +148,17 @@ describe('⭐ R1 — a membership seat reads and does not write (D149)', () => {
 
   it("⭐ a member cannot write the body's declaration, its rules or the organization's path; its staff can", async () => {
     for (const path of [BODY, `${BODY}/rules/charter`]) {
-      await expect(AccessApi.canAtPath(member, 'write', path)).resolves.toBe(false);
-      await expect(AccessApi.canAtPath(clerk, 'write', path)).resolves.toBe(true);
+      await expect(AccessApi.canAtPath(member, 'write-document', path)).resolves.toBe(false);
+      await expect(AccessApi.canAtPath(clerk, 'write-document', path)).resolves.toBe(true);
     }
   });
 
   it('⭐ the pen is the seat\'s: the caretaker while it is vacant, then the holder — and the caretaker no longer', async () => {
     const kit = avatar('kit-1');
-    await expect(AccessApi.canAtPath(kit, 'write', BODY)).resolves.toBe(true);
+    await expect(AccessApi.canAtPath(kit, 'write-document', BODY)).resolves.toBe(true);
     seated = member.getIdentityPath();
-    await expect(AccessApi.canAtPath(member, 'write', BODY)).resolves.toBe(true);
-    await expect(AccessApi.canAtPath(kit, 'write', BODY)).resolves.toBe(false);
+    await expect(AccessApi.canAtPath(member, 'write-document', BODY)).resolves.toBe(true);
+    await expect(AccessApi.canAtPath(kit, 'write-document', BODY)).resolves.toBe(false);
   });
 
   it("a member still reads the organization's books (the read rule counts every seat)", async () => {

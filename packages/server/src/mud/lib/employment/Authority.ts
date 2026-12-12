@@ -24,7 +24,7 @@
  * | `committee` | `CompactApi.isCommitteeMember` | no — nobody sits on every committee (wizard-axis D18) |
  * | `owners` | the majority holder of an organization's cap table (`CapTableMixin`) | only if the majority holder's own authority does |
  * | `account` | the Compact character of the account a linked login names (`PlayerApi.compactCharacterOfLogin`) | no |
- * | `body-seat` | a body's own seat (`FloorApi.holdsSeat`); while it is vacant, its `caretaker` | only if the caretaker does |
+ * | `body-seat` | a body's own seat (`FloorApi.seatHolder`); while it is vacant, its `caretaker` | only if the caretaker does |
  *
  * ⚠ The last column is load-bearing, not trivia. Only `office` carries
  * the vacancy rule, so **an authority the Prime Minister cannot satisfy
@@ -137,7 +137,7 @@ export interface AccountPrincipalRef {
 /**
  * ⭐ A body's own seat (bodies plan B12, D150 — the owner's G-B3: *the
  * elected Guild Master takes over admissions*): held by whoever holds the
- * seat of house `house` of the body at `body` (`FloorApi.holdsSeat` — its
+ * seat of house `house` of the body at `body` (`FloorApi.seatHolder` — its
  * election's record); **while the seat is vacant, by whoever satisfies
  * `caretaker`** (a guild's charter: the appointing authority carries the
  * duties only until the first election). The caretaker is required and is

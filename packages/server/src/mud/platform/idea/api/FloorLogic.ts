@@ -428,20 +428,16 @@ export class FloorLogic extends ApiLogic {
   }
 
   /**
-   * ⭐⭐ See {@link FloorApi.holdsSeat} (D151): read from inside the access
+   * ⭐⭐ See {@link FloorApi.seatHolder} (D151): read from inside the access
    * gates — a `body-seat` authority heads an organization that holds a
    * path — so it takes no turn, walks nothing and asks no reader: the body
-   * document is catalogued (anyone reads it), the house's elections are
-   * read as the world, and an office seat is the law's own `holdsOffice`.
+   * document is catalogued (anyone reads it) and the house's elections are
+   * read as the world.
    */
   @CallSecurity(FloorApiCallers)
-  public async holdsSeat(principal: Stuff | null, bodyPath: string, houseKey: string): Promise<boolean | null> {
+  public async seatHolder(bodyPath: string, houseKey: string): Promise<string | null> {
     const body = await (await StuffApi.singleton<BodyCatalogue>(BODY_CATALOGUE)).ensure(bodyPath);
-    const house = body.houseOf(houseKey);
-    if (house.seat.kind === 'office') return principal !== null && (await CompactApi.holdsOffice(principal, house.seat.office));
-    const holder = await this.keptSeatHolder(body, house);
-    if (holder === null) return null;
-    return principal !== null && principal.getIdentityPath() === holder;
+    return this.holderOfSeat(body, body.houseOf(houseKey));
   }
 
   /* ─────────────────────────── acts ─────────────────────────── */
@@ -1184,7 +1180,7 @@ export class FloorLogic extends ApiLogic {
 
   /** One house's election as `election` shows it. */
   private async electionOf(body: Body, house: House): Promise<ElectionView> {
-    const holder = await this.seatHolder(body, house);
+    const holder = await this.holderOfSeat(body, house);
     const windows = this.windows(body);
     const names = { ...this.namesOf(house), seatName: await this.seatNameOf(house) };
     if (holder !== null) {
@@ -1280,7 +1276,7 @@ export class FloorLogic extends ApiLogic {
 
   /** Is the house's seat filled — by its election or any other way? */
   private async seatHeld(body: Body, house: House): Promise<boolean> {
-    return (await this.seatHolder(body, house)) !== null;
+    return (await this.holderOfSeat(body, house)) !== null;
   }
 
   /**
@@ -1289,7 +1285,7 @@ export class FloorLogic extends ApiLogic {
    * a seat the body keeps is the subject of the latest seating among the
    * house's elections, vacant when there is none.
    */
-  private async seatHolder(body: Body, house: House): Promise<string | null> {
+  private async holderOfSeat(body: Body, house: House): Promise<string | null> {
     const seat = house.seat;
     if (seat.kind === 'office') {
       const holder = await CompactApi.officeHolderOf(seat.office);
@@ -1976,7 +1972,7 @@ export class FloorLogic extends ApiLogic {
   private async chamberOf(body: Body, house: House, bills: BillRecord[]): Promise<ChamberView> {
     const now = this.nowS();
     const windows = this.windows(body);
-    const holder = await this.seatHolder(body, house);
+    const holder = await this.holderOfSeat(body, house);
     // ⭐ A seat's "since" is its election's record (D75): the seating of
     // the holder there; a seat filled another way has none to show.
     let speaker: ChamberView['speaker'] = null;
@@ -2027,6 +2023,8 @@ export class FloorLogic extends ApiLogic {
    * its roll. Null when admitted; else the refusal — `floor-not-compact`
    * for a stock's house, `floor-not-on-roll` (with the body's name) for a
    * holder's.
+   *
+   * @nothing admitted — no refusal: the act may proceed.
    */
   private async admission(body: Body, member: Member, house: House | null): Promise<(FloorAnswer & { ok: false }) | null> {
     const houses = house !== null ? [house] : body.getHouses();

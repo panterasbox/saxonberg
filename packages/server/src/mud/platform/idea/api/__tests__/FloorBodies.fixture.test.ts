@@ -219,7 +219,7 @@ describe('the books — DocumentApi.fileInBody (D132) and the enactment pin (D13
           return d;
         }),
         delete: vi.fn(async () => undefined),
-      }) as never,
+      }) as unknown as PersistenceManager,
     );
   });
 
@@ -324,7 +324,7 @@ describe('⭐ risk C — the private body: readers read, members act, strangers 
 });
 
 describe('⭐ risk B — the seat is read from inside a floor write, without waiting (D151)', () => {
-  it('holdsSeat inside the body\'s own write turn: no turn, no walk, no reader asked', async () => {
+  it('seatHolder inside the body\'s own write turn: no turn, no walk, no reader asked', async () => {
     const body = fixture();
     const seated: ElectionRecord = {
       house: 'members',
@@ -337,16 +337,15 @@ describe('⭐ risk B — the seat is read from inside a floor write, without wai
     const read = vi.spyOn(AccessApi, 'mayRead');
     const proto = FloorLogic.prototype as unknown as Record<string, unknown>;
     const walk = vi.spyOn(proto as never, 'reconcile' as never);
-    const raw = logic() as unknown as FloorLogic & {
+    const raw = logic() as unknown as {
       inTurn<T>(body: Body, step: () => Promise<T>): Promise<T>;
+      seatHolder(bodyPath: string, houseKey: string): Promise<string | null>;
     };
-    const wren = { getIdentityPath: () => WREN } as never;
-    const kit = { getIdentityPath: () => `${AVATAR}kit-1` } as never;
     const inside = await Promise.race([
-      raw.inTurn(body, async () => [await raw.holdsSeat(wren, body.getPath(), 'members'), await raw.holdsSeat(kit, body.getPath(), 'members')]),
+      raw.inTurn(body, async () => raw.seatHolder(body.getPath(), 'members')),
       new Promise((resolve) => setTimeout(() => resolve('deadlocked'), 2000)),
     ]);
-    expect(inside).toEqual([true, false]);
+    expect(inside).toBe(WREN);
     expect(read).not.toHaveBeenCalled();
     expect(walk).not.toHaveBeenCalled();
   });
@@ -356,7 +355,7 @@ describe('⭐ risk B — the seat is read from inside a floor write, without wai
     vi.spyOn(StuffApi, 'singleton').mockResolvedValue({ ensure: async () => body } as never);
     vi.spyOn(DocumentApi, 'list').mockResolvedValue([]);
     const raw = logic();
-    expect(await raw.holdsSeat({ getIdentityPath: () => WREN } as never, body.getPath(), 'members')).toBeNull();
+    expect(await raw.seatHolder(body.getPath(), 'members')).toBeNull();
   });
 });
 
