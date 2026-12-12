@@ -729,7 +729,7 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
    make and moderate them, and moderation by reach reads the extent directly — what bodies just did for legislatures.
 2. ⭐⭐ **Groups** — ✅ *designed 2026-12-12: [groups-by-path-slate](../platform/groups-by-path-slate.md).* (`groups`, keyed by a typed `GroupRef`) — a group at a path (the guild's roll under the guild) lets **the
    pen govern who may change its membership**.
-3. ⭐ **Court cases** (`court_cases`, one realm-wide collection) — the handle audit already puts courts at a body's path;
+3. ⭐ **Court cases** — ✅ *designed 2026-12-12: [courts-slate](../society/courts-slate.md) § *Courts by path*.* (`court_cases`, one realm-wide collection) — the handle audit already puts courts at a body's path;
    cases under the court's path (`<court>/cases/<n>`), as bills moved to `<body>/bills/<n>`.
 4. **Office holders** (`office_holders`) — half done: body seats live on the body; the Compact's own seats are the remaining
    half (§ *The handle audit*, finding 1).
