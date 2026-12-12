@@ -355,6 +355,11 @@ natural budget, but which report is the budget is the operator's commit to make.
   is the same check by a different name.
 - **B3 — `storedRows(collection, filter)`** joins `collectionStats` in the wire harness: a read-only staged read of
   renown rows by scope (no player surface shows them, D8). Tooling, not substrate.
+- **B5 — the /finalize audit's fixes** (2026-12-12): recall matches the flattened text the player read, not the stored
+  markup (supersedes G2's *"markup words included"*: `recall quot` matched every quoted line); a database gone
+  between admission and the write un-admits the batch, and only an unwritten batch is un-admitted; either side's
+  active party counts; step 7 also asserts no per-row `save renown_events`; step 6b has a positive control (a fresh
+  listener counts).
 - **B4 — the bodies sign out across step 2's day jump** (an offline body is frozen; a listener asleep after a day
   awake would not hear).
 

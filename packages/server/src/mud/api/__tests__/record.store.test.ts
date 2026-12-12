@@ -347,6 +347,12 @@ describe('recall over frames — every word, as a substring (audience-writes G2)
     expect(await found(b, 'lanterns')).toHaveLength(0);
   });
 
+  it('matches the text the player read, not its markup', async () => {
+    const b = await lines('Wren says, &quot;Bring the lantern down.&quot;');
+    expect(await found(b, 'quot')).toHaveLength(0);
+    expect(await found(b, '"bring')).toHaveLength(1);
+  });
+
   it("another owner's line is never found", async () => {
     const a = makeAvatar('p-a');
     deliver(a, frame('the anvil rang'));

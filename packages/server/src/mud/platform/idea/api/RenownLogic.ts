@@ -99,8 +99,16 @@ function durableKey(stuffId: string): string {
  * which the call-security gate would deny (the caller would be
  * `RenownLogic`, not the `RenownApi` the gate allows).
  */
-async function appendManyImpl(batch: readonly RenownEventFields[]): Promise<void> {
-  if (!active() || batch.length === 0) return;
+async function appendManyImpl(
+  batch: readonly RenownEventFields[],
+  /** Called when the rows were NOT written (no database, or the write threw) — and only then. */
+  notWritten?: () => void,
+): Promise<void> {
+  if (batch.length === 0) return;
+  if (!active()) {
+    notWritten?.();
+    return;
+  }
   const nowS = WorldClockApi.getNow().rawValue();
   const realNow = Date.now();
   const events = batch.map((fields) => {
@@ -118,10 +126,15 @@ async function appendManyImpl(batch: readonly RenownEventFields[]): Promise<void
   // Inserts (no key, no _id): `renown_events` carries no around-save hook,
   // so the batch is one bulkWrite in the writer's own context — the
   // sandbox stamp is read from it, as `save`'s was.
-  await PersistApi.saveMany(
-    RenownEvent.collectionName,
-    await Promise.all(events.map((ev) => ev.toBatchWrite())),
-  );
+  try {
+    await PersistApi.saveMany(
+      RenownEvent.collectionName,
+      await Promise.all(events.map((ev) => ev.toBatchWrite())),
+    );
+  } catch (err) {
+    notWritten?.();
+    throw err;
+  }
   // AFTER the write: a consumer that recomputes must not read a
   // ledger that has not been written yet. One poke per subject, not per row.
   const subjects = new Set(events.map((ev) => ev.subject));
@@ -165,7 +178,7 @@ function memberKeys(body: Stuff): string[] {
  *   - the managed groups either side holds resident (`Contacts`) that list
  *     the OTHER side by one of its keys — so an NPC heard by a player in the
  *     player's guild still counts, read from the player's side;
- *   - the active party both sides are members of (`party:<path>`).
+ *   - either side's active party that lists the other (`party:<path>`).
  *
  * Known limits, recorded rather than patched: two NPCs share no managed
  * group in memory (neither holds resident groups), and a party neither side
@@ -191,10 +204,12 @@ function resolveGroups(sourceId: string, subjectId: string, scope: string): Grou
       }
     }
   }
-  // The party both are in.
+  // A party both are in — either side's active party that lists the other.
   if (MixinApi.isPartyMember(a) && MixinApi.isPartyMember(b)) {
-    const party = PartyApi.activePartyOf(a);
-    if (party && party.isMember(b.partyMemberId())) groups.add(party.partyRef() as GroupRef);
+    for (const [side, other] of [[a, b], [b, a]] as const) {
+      const party = PartyApi.activePartyOf(side);
+      if (party && party.isMember(other.partyMemberId())) groups.add(party.partyRef() as GroupRef);
+    }
   }
   return [...groups];
 }
@@ -352,12 +367,13 @@ async function appendFromReception(
   if (batch.pending > 0) return;
   // The last continuation of this delivery closes the batch and writes it.
   if (state.batches.get(p.commandId) === batch) state.batches.delete(p.commandId);
-  try {
-    await appendManyImpl(batch.rows);
-  } catch (err) {
-    for (const k of batch.keys) state.seen.delete(k);
-    throw err;
-  }
+  // Un-admit only what was never written: a database gone since admission
+  // or a failed write (an audit found the gone database dropped the rows
+  // silently, holding every pair out for a day).
+  const keys = batch.keys;
+  await appendManyImpl(batch.rows, () => {
+    for (const k of keys) state.seen.delete(k);
+  });
 }
 
 /**

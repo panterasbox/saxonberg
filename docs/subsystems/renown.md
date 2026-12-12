@@ -251,7 +251,8 @@ objective `Group`s source & subject share). ⭐ **Groups are read from
 memory, never the database** (audience-writes D6): a channel act's own
 group; every managed group either side holds **resident** (`Contacts.
 residentGroups()`) that lists the other side by its identity path or its
-`playerId`; and the active **party** both belong to (`party:<path>`). Two
+`playerId`; and either side's active **party** that lists the other
+(`party:<path>`). Two
 known absences, recorded rather than patched: two NPCs share no managed
 group in memory (neither holds resident groups), and a party neither side
 has active is not seen. (Until 2026-12 the lookup was a database read per

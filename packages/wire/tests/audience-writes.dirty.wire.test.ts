@@ -275,6 +275,9 @@ suite('audience-shaped writes — the blocking drive', () => {
     expect(now.bench.acts.lounge?.say?.ok ?? 0, 'the lounge talked').toBeGreaterThan(0);
     expect(now.collections.player_frames!.after.indexSizes[TEXT_INDEX], 'no text index on a fresh world').toBeUndefined();
     expect(groupFinds(now.bench), 'no group lookup reaches the database').toBe(0);
+    // ⭐ The batch, not just the day (audit): with a day's window a 10-player bench admits at most 90 pairs, so
+    // "writes ≤ lines" alone would pass a per-listener write too. No per-row save may happen at all.
+    expect(now.bench.byOp['save renown_events'] ?? 0, 'receptions are written in batches, never one save a row').toBe(0);
     expect(renownWrites(now.bench), 'at most one renown write per line said (it was one per listener)').toBeLessThanOrEqual(linesSaid(now.bench));
     expect(growth, 'growth a player-hour ≥ 40 % lower').toBeGreaterThanOrEqual(GROWTH_TARGET);
     expect(trips, 'round trips fell (printed; the share is the shape\'s)').toBeGreaterThan(0);
@@ -406,8 +409,11 @@ suite('audience-shaped writes — the blocking drive', () => {
 
   it('step 6 [instant · staged] — a restart: B\'s recall and A\'s standing read back the same; A speaks again inside the day and earns nothing more', async () => {
     const recallBefore = (await text(b.s, 'recall lant')).said.match(/(\d+) in frames/)?.[1];
+    expect(recallBefore, 'B recalls the line before the restart').toBeTruthy();
     const standingBefore = (await text(a.s, 'standing')).said;
-    const receptionsBefore = storedRows('renown_events', { subject: a.id, kind: 'reception' }).length;
+    const rowsBefore = storedRows('renown_events', { subject: a.id, kind: 'reception' });
+    const receptionsBefore = rowsBefore.length;
+    const seenIds = new Set(rowsBefore.map((r) => JSON.stringify(r._id)));
     for (const p of [a, b, c]) p.s.close();
     founder.close();
     await restartWorld();
@@ -415,11 +421,21 @@ suite('audience-shaped writes — the blocking drive', () => {
     const recallAfter = (await text(b.s, 'recall lant')).said.match(/(\d+) in frames/)?.[1];
     expect(recallAfter, 'B recalls as many lines after the restart').toBe(recallBefore);
     expect((await text(a.s, 'standing')).said, 'A\'s standing reads the same').toBe(standingBefore);
-    // 6b — the day's window survived the restart.
+    // 6b — the day's window survived the restart, and the tap did too: a fresh
+    // listener (the positive control — the audit's) counts, B and C do not.
+    const d = await enter(uniqueHandle('aw-d'));
     expect((await text(a.s, 'say still the same day')).ok).toBe(true);
-    await pause(5_000);
-    expect(storedRows('renown_events', { subject: a.id, kind: 'reception' }).length, 'no reception counted again inside the day').toBe(receptionsBefore);
-    note(`step 6: after a restart B recalls ${recallAfter} lines, A's standing unchanged; inside the day A earned nothing more`);
+    const after = await until(
+      () => storedRows('renown_events', { subject: a.id, kind: 'reception' }),
+      (v) => v.length > receptionsBefore,
+      15_000,
+    );
+    await pause(3_000);
+    const added = storedRows('renown_events', { subject: a.id, kind: 'reception' }).filter((r) => !seenIds.has(JSON.stringify(r._id))).map((r) => String(r.source));
+    expect(after.length, 'the tap is armed after the restart').toBeGreaterThan(receptionsBefore);
+    expect(added, 'only the fresh listener counted; B and C were heard earlier this day').toEqual([d.id]);
+    d.s.close();
+    note(`step 6: after a restart B recalls ${recallAfter} lines, A's standing unchanged; inside the day only a fresh listener counted`);
     for (const p of [a, b, c]) p.s.close();
   }, 1_800_000);
 });

@@ -182,6 +182,20 @@ describe('reception — once per utterance, once per listener per game day (audi
     expect(await receptions()).toHaveLength(2);
   });
 
+  it('a database gone between admission and the write un-admits the batch (never silently)', async () => {
+    await bootRenown();
+    const pm = PersistenceManager.get();
+    // Admission sees a database; the closing write does not.
+    vi.mocked(pm.isConnected).mockReturnValueOnce(true).mockReturnValueOnce(false);
+    utterance('c1', L1);
+    await flush();
+    expect(await receptions()).toHaveLength(0);
+    expect(window().has(`${SPEAKER}|${L1}`)).toBe(false);
+    utterance('c2', L1);
+    await flush();
+    expect(await receptions()).toHaveLength(1);
+  });
+
   it("the pass's tick prunes exactly the pairs a full window old", async () => {
     await bootRenown();
     utterance('c1', L1);
@@ -306,6 +320,17 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
     utterance('c1', 's-lis');
     await flush();
     expect(await groupsOf(LIS)).toEqual(['party:/platform/idea/Party/x1']);
+  });
+
+  it("the speaker's active party lists the listener (the listener's is another): the party ref", async () => {
+    parties.set('/platform/idea/Party/spk', new Set(['p-spk', 'p-lis']));
+    parties.set('/platform/idea/Party/lis', new Set(['p-lis']));
+    body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [], party: '/platform/idea/Party/spk' });
+    body({ stuffId: 's-lis', identity: LIS, playerId: 'p-lis', groups: [], party: '/platform/idea/Party/lis' });
+    await bootRenown();
+    utterance('c1', 's-lis');
+    await flush();
+    expect(await groupsOf(LIS)).toEqual(['party:/platform/idea/Party/spk']);
   });
 
   it('no shared group: none', async () => {

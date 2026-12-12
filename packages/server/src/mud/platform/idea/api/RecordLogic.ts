@@ -167,7 +167,8 @@ function terms(search: string): string[] {
 /**
  * The match rule `recall` uses (audience-writes G2, owner 2026-12-11:
  * *substring, all words*): every searched word, case-insensitive, as a
- * substring of the row's text — `lant` finds *lantern*, `wren lantern`
+ * substring of the row's text (for frames, the flattened text the player
+ * read, not its markup) — `lant` finds *lantern*, `wren lantern`
  * needs both, `lanterns` does not find *lantern*.
  *
  * ⭐ For your own lines (the `frames` scope) it is THE rule: there is no
@@ -514,7 +515,12 @@ export class RecordLogic extends ApiLogic {
       { owner },
       { sort: { seq: -1 }, limit: window + EVICT_SLACK },
     );
-    const rows = all.filter((r) => looseMatch(r, ['body'], want)).slice(0, limit);
+    // ⭐ Matched against what the player READ — the flattened text, not the
+    // stored markup (an audit found `recall quot` matched every quoted line,
+    // and a search for `"` or `'` matched nothing).
+    const rows = all
+      .filter((r) => looseMatch({ body: Mml.flatten(String(r.body ?? '')) }, ['body'], want))
+      .slice(0, limit);
     return rows.map((r) => ({
       scope: 'frames' as const,
       title: String(r.topic ?? ''),

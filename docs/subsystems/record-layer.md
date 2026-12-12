@@ -207,7 +207,8 @@ small.
 ⭐ **The match rule is every word, as a substring, case-insensitive**
 (owner, 2026-12-11): `recall lant` finds *lantern*, `recall wren lantern`
 needs both words, and `recall lanterns` does not find *lantern*. The
-match is over the stored body, markup words included.
+match is over the text the player read (the flattened body), not its
+markup — an entity like `&quot;` is a quote mark, not a word.
 
 - **Your frames:** one read of your own window, newest first (`{owner}`
   sorted `seq` desc, limit `window + 64` — the most the store ever holds

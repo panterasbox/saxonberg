@@ -12,9 +12,12 @@
 > one shape · a bounded first pass after a start · renown's raw-id
 > fallback · the scale envelope (§ 7). Out: cold boot and the 4 GB heap
 > (→ test-world-lifecycle)
-> **Maturity:** § 8 sketched · 2026-12-11
-> **⭐ Next build (owner, 2026-12-11): § 8, audience-shaped writes** — the first live bench found 74 % of the
-> database's round trips and most of its growth scale with how many people HEAR a line.
+> **§ 8 BUILT** — the audience-writes build (MR !868, 2026-12): a heard line's receptions are one write per
+> utterance and count once per listener per game day; group renown reads memory; recall's text index is gone
+> (renown.md, record-layer.md). **Left of § 8:** one stored line listing its listeners (held by the owner — the
+> measurement below is its evidence), the market route's dependence on one TPA terminal, and the live re-bench
+> after deploy.
+> **Maturity:** § 8 built; the held design sketched · 2026-12-12
 > **Size:** a tail (§ 3's remainder) + a build (§ 7)
 
 ## Why this exists
@@ -161,7 +164,15 @@ diagnostic naming who and what. Never a silent trim. Open: the numbers (set
 from the benches), and who may raise a budget (lens 7 — tier B, whoever
 ships the code).
 
-## 8. ⭐⭐ Audience-shaped writes — the next build (the first live bench, 2026-12-11)
+## 8. ⭐⭐ Audience-shaped writes (the first live bench, 2026-12-11) — BUILT, one design held
+
+> **Built** by audience-writes (!868): items 1 and 2 below as written (batched per utterance, not one event
+> carrying the audience; groups from resident memberships and the active party — the old lookup also compared the
+> wrong ids and never matched), the bench's first two fixes, and of item 3 only the text index (−~40 % of the
+> collection). On the 10-player drive bench the removable share of round trips was 51 %, not 74 % (fewer
+> listeners a line), so the round-trip goal became the cause (no group lookup, at most one renown write per line;
+> owner, 2026-12-12). **Still open:** item 3's stored-once line (held, below), the market route, the stall.
+
 
 **Evidence:** [ops/bench/2026-12-12.md](../../../ops/bench/2026-12-12.md) (data-capacity's live bench): 30 bots
 in the lounge for 45 minutes on the live box: 10,380 commands, 62,869 round trips, 43 MB of growth.
