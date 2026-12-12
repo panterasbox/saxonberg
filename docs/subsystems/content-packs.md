@@ -1061,7 +1061,12 @@ them; the installer provisions them, adopt-by-name throughout.
   parentParcel? }` — a `TitleClaim`. `holder` is `{ group: <name> }` or
   `{ organization: </path> }`; **absent, the maintainers hold it** (the
   corpo packs claim `/corpo/<key>` for the corpo organization by
-  default). `landUse` must be one of the closed land uses; `areaM2`
+  default). ⭐ A guild takes the same shape under its own root,
+  `/guild/<name>` (floor bodies D148): `terminus` claims
+  `/guild/moderators` for the organization row at that path — beside
+  `/trade` and `/corpo` on the *who makes · who owns* axis. A claim may
+  state `readers: private | public` (D153), applied once to a path with
+  no readers setting of its own; the guild's is `private`. `landUse` must be one of the closed land uses; `areaM2`
   positive; `parentParcel` an absolute path (the Hinkley Hills lot under
   its estate). **There is no implicit root claim**: every claim is an
   explicit entry — the platform's own extents are nine explicit lines

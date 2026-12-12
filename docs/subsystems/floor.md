@@ -62,8 +62,10 @@ Compact's legislature. The option is declared **once, at each verb**: a
 subcommand's scope includes the verb's options, so `bill --in moderators`
 and `bill draft "…" --in moderators` both bind it (a field may not be
 declared at both levels — D137's question, answered by the scope rule).
-⚠ `bill file` binds `--in` too and ignores it: the draft names its body
-(D139), so `file` asks nothing else.
+`bill file` needs no `--in`: the draft names its body (D139). A `--in`
+that names that body is fine; one naming another is refused — `‹draft› is
+a draft for the ‹body›.` (`floor-draft-other-body`; owner, 2026-12-12,
+D196).
 
 | typed | answer |
 |---|---|
@@ -100,6 +102,53 @@ own majority.` (`floor-no-executive`); `election attest` answers `The
 vacant` when vacant; `floor-chamber-count`): no quorum, no counts waiting,
 no member's name (charter 0.4). A reader sees the full line. `chamber
 <house> --in` and every other read stay refused with the store's line.
+
+## The second body — the Moderators' Guild's government (bodies W12, D146–D150)
+
+**The guild has its own root, `/guild/<name>`** (G-B1 — *"guild does not
+live under compact. they're independent"*), the `/corpo/<firm>` shape: the
+`terminus` pack ships the guild's `Organization` row at `/guild/moderators`
+(`content/guild/moderators.yaml`) and its `body` document at the same path
+(`content/bodies/moderators.yaml`) — a template row and a document at one
+path are two trees, and neither shadows the other (`cms-same-path.test`).
+The pack claims `{ extent: /guild/moderators, holder: { organization:
+/guild/moderators }, readers: private }`; `/guild` itself is unclaimed, so
+nobody holds it.
+
+| the body | the guild's |
+|---|---|
+| houses | one — `members`, `roll: { position: member }` (the guild's membership seat), by heads; its name the body's (*The Moderators' Guild*) |
+| seat | `{ title: Guild Master, name: Guild Master of the Moderators' Guild }` — kept by the body: its holder is the latest `seated` event of its elections |
+| passes | 1 — no executive, no veto: the count's certification enacts (`1 passed — enacted.`, `Passed by the Moderators' Guild, ‹date›; enacted.`) |
+| attests | the Clerk of the Courts |
+| laws | `/guild/moderators/rules` |
+| rule | every number its own (the placeholders' values), so the Prime Minister's `config` does not reach them; whoever holds the path changes them by writing the document |
+| crawl, room, floor subject | none — a bill's discussion is `/guild/moderators/bill-<n>` (`forum moderators/bill-<n>`) |
+
+**Who holds what.** The guild's appointing authority is a `body-seat`
+(D150): the Guild Master; while the seat is vacant, its caretaker, the
+Clerk of the Courts' office (and with that seat vacant too, the Prime
+Minister, as every vacant executive seat's duties are). That one
+authority decides admissions (G-B3) **and** holds the pen over
+`/guild/moderators` — the body's declaration, the guild's row, its rules
+— because organization-held title admits the organization's staff and its
+authority, and a membership seat is not staff (D149, R1). Members read
+the books (the claim's private readers admit the organization's people);
+nobody off the roll does, but the bare `chamber --in moderators` count is
+public (R2). Nobody at all edits a filed bill (`filed: body`, its
+ledger).
+
+**Line for line**, the guild's surface is the Compact's with its names
+filled in; the drive (`packages/wire/tests/floor-bodies.dirty.wire.test.ts`)
+walks it — a caretaker's rule change, reads by member and stranger, the
+election by heads, the seating, the Clerk's attestation, the Guild Master
+taking over admissions and the pen, a guild rule filed, seconded, certified
+and enacted under its own path beside a Compact bill of the same number,
+and the restart.
+
+⚠ **The deploy** (R4): the row moved from `/stuff/idea/Organization/the-moderators-guild`,
+and `hires` (kept across resets) keys membership by the organization's
+path — a `content` reset and a `hires` reset, no migration.
 
 ## Bills
 
