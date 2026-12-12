@@ -401,7 +401,10 @@ async function resolveImpl(actor: Stuff, word: string): Promise<SubjectNamed> {
   };
 }
 
-/** A closed subject refuses a post and a new child, showing where it continues. */
+/**
+ * A closed subject refuses a post and a new child, showing where it continues.
+ * @nothing an open subject: no refusal.
+ */
 function closedRefusal(subject: Subject): Refusal | null {
   if (!subject.isClosed()) return null;
   const pointer = subject.continuesAt();

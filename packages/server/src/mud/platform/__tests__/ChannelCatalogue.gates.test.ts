@@ -27,6 +27,7 @@ import { StuffApi } from '../../api/stuff';
 import { PlayerApi } from '../../api/player';
 import { SubjectApi, type SubjectAnswer } from '../../api/subject';
 import { TestHarnessApi } from '../../api/test-harness';
+import { AccessApi } from '../../api/access';
 import type Avatar from '../../lib/character/Avatar';
 
 class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {
@@ -148,6 +149,9 @@ describe("ChannelCatalogue — history is its readers'", () => {
 });
 
 describe('ChannelCatalogue.promoteAdHoc — `chat promote` (D23)', () => {
+  // The promoter is the acting body in the live path; these unit tests call the catalogue directly.
+  beforeEach(() => { vi.spyOn(AccessApi, 'requireActor').mockImplementation(() => {}); });
+  afterEach(() => { vi.restoreAllMocks(); });
   it('makes the subject in the home, lights its chat, lets each other member read it, and moves the history', async () => {
     const channels = makeStuff(() => new ChannelCatalogue());
     const a = makeAvatar('p1');

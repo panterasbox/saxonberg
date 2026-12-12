@@ -6,6 +6,7 @@ import { Stuff } from '../../../lib/stuff/Stuff';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Refusal } from '../../../lib/errors';
+import { AccessApi } from '../../../api/access';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
@@ -1695,6 +1696,7 @@ export class FloorLogic extends ApiLogic {
 
   /** The house the actor is Speaker of — the first, in the houses' order — or null. */
   private async speakersHouse(member: Member): Promise<House | null> {
+    AccessApi.requireActor(member.body);
     for (const h of HOUSES) if (await CompactApi.holdsOffice(member.body, h.seat)) return h;
     return null;
   }

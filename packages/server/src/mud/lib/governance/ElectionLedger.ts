@@ -312,7 +312,9 @@ export class ElectionLedger {
 
   /* ─────────────────────────── the acts, as refusals ─────────────────────────── */
 
-  /** May `subject` stand with `statement` now? Null when they may. */
+  /** May `subject` stand with `statement` now? Null when they may.
+   * @nothing no refusal: the act may proceed.
+   */
   public standRefusal(subject: string, statement: string): ElectionRefusal | null {
     const phase = this.phase(0);
     if (phase.kind === 'seated') return 'floor-election-seat-held';
@@ -322,7 +324,9 @@ export class ElectionLedger {
     return null;
   }
 
-  /** May `subject` withdraw now? Null when they may. */
+  /** May `subject` withdraw now? Null when they may.
+   * @nothing no refusal: the act may proceed.
+   */
   public withdrawRefusal(subject: string): ElectionRefusal | null {
     const phase = this.phase(0);
     const standing = phase.candidates.some((c) => c.subject === subject);
@@ -331,7 +335,9 @@ export class ElectionLedger {
     return null;
   }
 
-  /** May a member take or drop a position on closing nominations now? Null when they may. */
+  /** May a member take or drop a position on closing nominations now? Null when they may.
+   * @nothing no refusal: the act may proceed.
+   */
   public closingRefusal(): ElectionRefusal | null {
     const phase = this.phase(0);
     if (phase.kind === 'seated') return 'floor-election-seat-held';
@@ -339,7 +345,9 @@ export class ElectionLedger {
     return null;
   }
 
-  /** May a member cast a ballot now? Null when the vote is open (the vote substrate decides its own close). */
+  /** May a member cast a ballot now? Null when the vote is open (the vote substrate decides its own close).
+   * @nothing no refusal: the act may proceed.
+   */
   public ballotRefusal(): ElectionRefusal | null {
     const phase = this.phase(0);
     if (phase.kind === 'nominations') return 'floor-election-vote-nominations-open';
@@ -352,6 +360,7 @@ export class ElectionLedger {
    * is the seat's holder's identity path, null while it is vacant (never
    * the office that would carry its duties: the duty passes to nobody) —
    * and only an election whose winner is seated, once.
+   * @nothing no refusal: the act may proceed.
    */
   public attestRefusal(actor: string, clerk: string | null): ElectionRefusal | null {
     if (clerk === null || clerk !== actor) return 'floor-election-attest-not-clerk';

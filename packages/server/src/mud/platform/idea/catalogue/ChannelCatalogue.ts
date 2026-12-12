@@ -552,6 +552,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * history transfer; the ad-hoc entry is disbanded.
    */
   public async promoteAdHoc(handle: string, name: string, promoter: Stuff): Promise<SubjectAnswer> {
+    AccessApi.requireActor(promoter);
     SecurityApi.assertFieldMutation(this, 'promoteAdHoc');
     const ad = this.byHandle.get(handle);
     if (!ad || !this.isAdHocMember(promoter, ad)) {
