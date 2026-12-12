@@ -28,7 +28,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'tracts.soak.dirty.wire.test.ts',
-  packs: ['platform', 'residence', 'trade-farming', 'hearts-delight', 'terminus'],
+  packs: ['platform', 'residence', 'trade-farming', 'test-fixtures', ],
   dirtyReason: DIRTY_REASON,
 });
 

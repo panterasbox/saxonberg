@@ -35,8 +35,6 @@ declareFile({
   file: 'navigation.dirty.wire.test.ts',
   packs: [
     'test-fixtures',
-    'terminus',
-    'eternal-university',
     'residence',
     'transport',
     'water',

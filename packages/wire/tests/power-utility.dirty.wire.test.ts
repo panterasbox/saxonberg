@@ -80,12 +80,10 @@ declareFile({
   packs: [
     'platform',
     'test-fixtures',
-    'terminus',
     'energy',
     'water',
     'arcana',
     'trade-shopkeeping',
-    'eternal-university',
     'residence',
     'exchange',
   ],

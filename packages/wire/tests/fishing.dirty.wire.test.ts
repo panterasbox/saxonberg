@@ -54,7 +54,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'fishing.dirty.wire.test.ts',
-  packs: ['trade-fishing', 'water', 'terminus', 'test-fixtures', 'hearts-delight', 'generic-objects'],
+  packs: ['trade-fishing', 'water', 'test-fixtures', 'generic-objects'],
   dirtyReason: DIRTY_REASON,
 });
 

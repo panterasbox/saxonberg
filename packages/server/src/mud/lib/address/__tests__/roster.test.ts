@@ -30,13 +30,13 @@ import { dirname, join, relative } from 'path';
 import YAML from 'yaml';
 
 const __filename = fileURLToPath(import.meta.url);
-// The Locality rows: the realm + city are the terminus pack's (at their
+// The Locality rows: the realm + city are test-fixtures' (at their
 // /platform paths — idea-rows D16: a world without the pack has no
 // Terminus), the lounge's the lounge pack's, the rest test-fixtures'.
 // Every root is searched; the
 // /platform/idea/Locality folder row itself stays the platform pack's.
 const PLATFORM_DIR = join(dirname(__filename), '../../../../../../content/platform/content/platform/idea/Locality');
-const TERMINUS_DIR = join(dirname(__filename), '../../../../../../content/terminus/content/platform/idea/Locality');
+const TERMINUS_DIR = join(dirname(__filename), '../../../../../../content/test-fixtures/content/platform/idea/Locality');
 const SEEDS_DIR = join(dirname(__filename), '../../../../../../content/test-fixtures/content/stuff/idea/Locality');
 const LOUNGE_DIR = join(dirname(__filename), '../../../../../../content/saxonberg-lounge/content/stuff/idea/Locality');
 const ROOTS = [SEEDS_DIR, LOUNGE_DIR, TERMINUS_DIR];
@@ -172,6 +172,11 @@ describe('Address roster — slim demonstrative inventory', () => {
       // Locality folder with the rest of the test world).
       'testbed.yaml',
       'testbed-annex.yaml',
+      // Three that shipped in their own packs and share the folder since
+      // launch-world-fold W2: Wharfside (terminus), the mere and the island.
+      'wharfside.yaml',
+      'hollow-mere.yaml',
+      'waponi-woo.yaml',
     ]);
     const actual = new Set(ROOTS.flatMap((r) => listYamlsRelative(r)));
     expect(actual).toEqual(expected);

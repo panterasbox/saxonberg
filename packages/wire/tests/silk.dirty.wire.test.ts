@@ -86,10 +86,8 @@ declareFile({
     'generic-objects',
     'base-library',
     'species-and-names',
-    'terminus',
-    'hearthworks',
-    'hearts-delight',
-  ],
+    'test-fixtures',
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

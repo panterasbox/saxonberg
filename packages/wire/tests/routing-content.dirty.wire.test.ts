@@ -21,7 +21,6 @@ declareFile({
   file: import.meta.url,
   packs: [
     'saxonberg-lounge',
-    'terminus',
     'test-fixtures',
     'transport',
     'generic-objects',

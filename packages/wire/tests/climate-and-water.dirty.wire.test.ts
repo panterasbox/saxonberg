@@ -51,8 +51,6 @@ declareFile({
     'transport',
     'trade-quarrying',
     'trade-forestry',
-    'terminus',
-    'eternal-university',
     'generic-objects',
     'base-library',
   ],

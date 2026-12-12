@@ -20,8 +20,6 @@ declareFile({
   file: 'navigation-server-content.dirty.wire.test.ts',
   packs: [
     'test-fixtures',
-    'terminus',
-    'eternal-university',
     'residence',
     'transport',
     'water',

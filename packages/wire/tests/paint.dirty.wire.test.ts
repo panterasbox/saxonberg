@@ -54,7 +54,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'paint.dirty.wire.test.ts',
   packs: [
-    'terminus', 'test-fixtures', 'residence', 'trade-painting', 'trade-forestry', 'trade-distilling',
+    'test-fixtures', 'residence', 'trade-painting', 'trade-forestry', 'trade-distilling',
     'trade-chandlery', 'trade-coopering', 'trade-milling', 'trade-farming', 'trade-tanning', 'trade-fishing',
     'trade-ranching', 'trade-dairying', 'trade-quarrying', 'trade-shopkeeping', 'water',
     'generic-objects', 'base-library',

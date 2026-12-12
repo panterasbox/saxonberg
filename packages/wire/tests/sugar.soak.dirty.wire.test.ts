@@ -55,8 +55,6 @@ declareFile({
     'generic-objects',
     'base-library',
     'test-fixtures',
-    'terminus',
-    'waponi-woo',
     'water',
     'ground',
     'trade-farming',

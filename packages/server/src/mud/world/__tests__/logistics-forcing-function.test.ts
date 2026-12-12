@@ -151,12 +151,12 @@ describe('the content the switchover needed', () => {
     // the hand teleports". The hands still never travel; the doors are
     // for the people who come to collect.
     const floors = [
-      'terminus/content/world/terminus/city/goods-yards/bottling/place/floor.yaml',
-      'terminus/content/world/terminus/city/goods-yards/pantry/place/floor.yaml',
-      'terminus/content/world/terminus/city/goods-yards/crowsfoot/place/floor.yaml',
-      'terminus/content/world/terminus/city/goods-yards/hollis/place/floor.yaml',
-      'terminus/content/world/terminus/city/goods-yards/veshko/place/distillery.yaml',
-      'terminus/content/world/terminus/city/goods-yards/farm/place/yard.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/bottling/place/floor.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/pantry/place/floor.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/crowsfoot/place/floor.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/hollis/place/floor.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/veshko/place/distillery.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/farm/place/yard.yaml',
     ];
     for (const rel of floors) {
       const data = (yamlAt(rel).data ?? {}) as Record<string, unknown>;
@@ -183,12 +183,12 @@ describe('the content the switchover needed', () => {
      * coordination lesson.
      */
     const floors = [
-      'terminus/content/world/terminus/city/goods-yards/bottling/place/floor.yaml',
-      'terminus/content/world/terminus/city/goods-yards/pantry/place/floor.yaml',
-      'terminus/content/world/terminus/city/goods-yards/crowsfoot/place/floor.yaml',
-      'terminus/content/world/terminus/city/goods-yards/hollis/place/floor.yaml',
-      'terminus/content/world/terminus/city/goods-yards/veshko/place/distillery.yaml',
-      'terminus/content/world/terminus/city/goods-yards/farm/place/yard.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/bottling/place/floor.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/pantry/place/floor.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/crowsfoot/place/floor.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/hollis/place/floor.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/veshko/place/distillery.yaml',
+      'test-fixtures/content/world/terminus/city/goods-yards/farm/place/yard.yaml',
     ];
     for (const rel of floors) {
       const data = (yamlAt(rel).data ?? {}) as Record<string, unknown>;

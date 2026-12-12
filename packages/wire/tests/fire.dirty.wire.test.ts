@@ -82,8 +82,6 @@ declareFile({
     'generic-objects',
     'base-library',
     'test-fixtures',
-    'hearthworks',
-    'terminus',
     ],
   dirtyReason: DIRTY_REASON,
 });

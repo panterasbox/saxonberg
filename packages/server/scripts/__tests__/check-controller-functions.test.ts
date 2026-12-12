@@ -19,7 +19,7 @@ describe("the classifier", () => {
 describe("⭐ the shared enumerator", () => {
   it("reaches the domain-local controllers and the pack bases", () => {
     const rels = controllerFiles().map((c) => c.rel);
-    expect(rels.some((r) => /src\/[a-z-]+\/idea\/cmd\//.test(r) && !r.includes("/src/idea/"))).toBe(true);
+    expect(rels.some((r) => /src\/(?:[a-z-]+\/)+idea\/cmd\//.test(r) && !r.includes("/src/idea/"))).toBe(true);
     expect(rels.some((r) => /content\/[^/]+\/src\/lib\/\w+Controller\.ts$/.test(r))).toBe(true);
     expect(rels.some((r) => r.endsWith("lib/command/CommandController.ts"))).toBe(true);
   });

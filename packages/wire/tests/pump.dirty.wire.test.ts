@@ -51,17 +51,13 @@ declareFile({
     'base-library',
     'generic-objects',
     'test-fixtures',
-    'terminus',
     'trade-tanning',
     'trade-mining',
     'trade-drilling',
     'ground',
-    'hinkley-hills',
-    'eternal-university',
     'energy',
     'water',
-    'hearthworks',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

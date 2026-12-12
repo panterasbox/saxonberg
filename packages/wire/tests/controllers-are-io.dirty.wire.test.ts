@@ -63,7 +63,7 @@ declareFile({
   file: 'controllers-are-io.dirty.wire.test.ts',
   packs: [
     'trade-farming',
-    'terminus',
+    'test-fixtures',
     'saxonberg-lounge',
     'trade-hospitality',
     'arcane-library',
@@ -78,9 +78,7 @@ declareFile({
     'trade-forestry',
     'transport',
     'trade-distilling',
-    'test-fixtures',
-    'hollow-mere',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

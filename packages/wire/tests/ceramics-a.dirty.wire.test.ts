@@ -65,10 +65,8 @@ declareFile({
     'trade-shopkeeping',
     'generic-objects',
     'base-library',
-    'hearts-delight',
-    'terminus',
     'test-fixtures',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

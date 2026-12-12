@@ -46,7 +46,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'paper.dirty.wire.test.ts',
   packs: [
-    'terminus', 'hearts-delight', 'test-fixtures', 'residence', 'trade-papermaking', 'trade-printing',
+    'test-fixtures', 'residence', 'trade-papermaking', 'trade-printing',
     'trade-painting', 'trade-milling', 'trade-haulage', 'trade-shopkeeping', 'trade-tanning',
     'trade-smelting', 'trade-diving', 'trade-dyeing', 'arcana', 'arcane-library', 'water',
     'generic-objects', 'base-library', 'distribution',

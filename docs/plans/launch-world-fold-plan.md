@@ -303,6 +303,12 @@ terminus, eternal-university, hearthworks, hearts-delight, hinkley-hills, hollow
 boot logs one install for the folded world and `reportUnreferencedClasses` names nothing new; drive steps 1–3 green.
 **Commit:** `refactor(packs): Terminus and its localities fold into test-fixtures — one reference world`.
 
+✅ **Done** (wire acceptance batched with W1). Seven packs folded, root `/world/terminus`, the eight documents re-pathed
+with nested keys (no fallback needed); `src/` per D3 with test depths fixed. Decided: the fishing test asserts the heath
+row names no `/trade/fishing` (the union now depends on it); the mining title scan and the roster test read Rejection's
+subtree and the three newly shared Locality rows; `tools/wire-indifference` leaves out `testOnly` packs. Surprise: the
+manifest union and the package union came out clean (no group, extent or boot entry twice); pack count 76 → 69.
+
 ### W3 — the live world boots and answers honestly (D11, D13)
 
 1. Drop the database; boot the narrowed world (D11). Record every boot failure and every warning that names a

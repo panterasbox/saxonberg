@@ -17,7 +17,6 @@ declareFile({
   file: 'recovery-content.dirty.wire.test.ts',
   packs: [
     'test-fixtures',
-    'terminus',
     'generic-objects',
     'species-and-names',
     'trade-medicine',

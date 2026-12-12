@@ -74,7 +74,7 @@ declareFile({
   file: 'placement-content.dirty.wire.test.ts',
   packs: [
     'trade-cooking',
-    'hearthworks',
+    'test-fixtures',
     'saxonberg-lounge',
     'generic-objects',
   ],

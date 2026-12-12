@@ -14,7 +14,7 @@ data:
   positions:
     - key: hand
       hiring: reviewed
-      ads: [/world/testbed/ads/market-street-hands]
+      ads: [/world/terminus/ads/testbed/market-street-hands]
       noun: hand
       label: working hides at the tannery's stall
       wageRate: 4

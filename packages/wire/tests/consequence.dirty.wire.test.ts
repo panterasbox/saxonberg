@@ -80,7 +80,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'consequence.dirty.wire.test.ts',
-  packs: ['trade-medicine', 'terminus', 'hearthworks'],
+  packs: ['trade-medicine', 'test-fixtures', ],
   dirtyReason: DIRTY_REASON,
 });
 

@@ -60,15 +60,12 @@ declareFile({
   packs: [
     'platform',
     'test-fixtures',
-    'terminus',
-    'hearts-delight',
     'trade-fuel',
     'energy',
     'trade-shopkeeping',
     'trade-haulage',
     'distribution',
-    'hinkley-hills',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

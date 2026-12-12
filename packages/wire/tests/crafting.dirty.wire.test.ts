@@ -45,7 +45,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'crafting.dirty.wire.test.ts',
-  packs: ['trade-smithing', 'trade-cooking', 'hearthworks', 'terminus'],
+  packs: ['trade-smithing', 'trade-cooking', 'test-fixtures', ],
   dirtyReason: DIRTY_REASON,
 });
 

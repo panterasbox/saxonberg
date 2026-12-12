@@ -52,7 +52,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'farming.dirty.wire.test.ts',
-  packs: ['trade-farming', 'hinkley-hills', 'terminus'],
+  packs: ['trade-farming', 'test-fixtures', ],
   dirtyReason: DIRTY_REASON,
 });
 

@@ -64,7 +64,7 @@ describe('rubber from a field', () => {
   });
 
   it('the seed is on the general store\'s counter, priced', () => {
-    const counter = data('terminus', '/world/terminus/city/general-store/counter.yaml');
+    const counter = data('test-fixtures', '/world/terminus/city/general-store/counter.yaml');
     const lines = counter.stockLines as Array<{ itemTemplatePath: string }>;
     expect(lines.some((l) => l.itemTemplatePath === '/trade/farming/thing/seed/kok-saghyz')).toBe(true);
   });

@@ -51,7 +51,7 @@ import {
 
 declareFile({
   file: 'pets.wire.test.ts',
-  packs: ['hinkley-hills', 'terminus', 'generic-objects', 'trade-ranching'],
+  packs: ['test-fixtures', 'generic-objects', 'trade-ranching'],
 });
 
 const LANE = '/world/terminus/hills/hinkley-hills/place/lane';

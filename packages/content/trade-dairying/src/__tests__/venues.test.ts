@@ -43,8 +43,8 @@ function headsOf(herdId: string, femaleFraction: number, sex: string, n: number)
 
 describe('the venues are rows', () => {
   const venueFiles = [
-    ...yamls(join(CONTENT, 'hearts-delight', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'dairy')),
-    ...yamls(join(CONTENT, 'hearts-delight', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'creamery')),
+    ...yamls(join(CONTENT, 'test-fixtures', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'dairy')),
+    ...yamls(join(CONTENT, 'test-fixtures', 'content', 'world', 'terminus', 'country', 'hearts-delight', 'creamery')),
     join(CONTENT, 'test-fixtures', 'content', 'world', 'terminus', 'hills', 'rejection', 'kestrel-road', 'goat-pen.yaml'),
   ];
 

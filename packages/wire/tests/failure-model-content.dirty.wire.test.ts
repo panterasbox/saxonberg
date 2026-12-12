@@ -16,7 +16,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'failure-model-content.dirty.wire.test.ts',
-  packs: ['test-fixtures', 'terminus', 'base-library', 'trade-forestry'],
+  packs: ['test-fixtures', 'base-library', 'trade-forestry'],
   dirtyReason: DIRTY_REASON,
 });
 

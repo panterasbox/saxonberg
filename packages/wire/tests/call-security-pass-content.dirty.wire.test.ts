@@ -26,8 +26,6 @@ declareFile({
   file: "call-security-pass-content.dirty.wire.test.ts",
   packs: [
     "test-fixtures",
-    "terminus",
-    "hinkley-hills",
     "residence",
     "generic-objects",
     "trade-ceramics",

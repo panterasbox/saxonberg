@@ -44,11 +44,8 @@ declareFile({
   file: 'instrumentation.dirty.wire.test.ts',
   packs: [
     'saxonberg-lounge',
-    'terminus',
-    'eternal-university',
     'test-fixtures',
     'generic-objects',
-    'hinkley-hills',
     'ground',
     'trade-farming',
     'trade-mining',

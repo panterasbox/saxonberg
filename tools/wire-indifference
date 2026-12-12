@@ -149,21 +149,18 @@ if has suite; then WIRE_REUSE=1 run_leg suite || say "(the whole suite's own red
 if has again; then WIRE_REUSE=1 run_leg again $SET || fail=1; fi
 if has absent; then
   stop_kept
-  # Every discovered pack minus terminus and everything that depends on it, from package.json files.
+  # Every discovered pack minus the test-only ones (their manifests say `testOnly: true`).
   packs=$(cd "$WORKTREE" && node -e '
     const fs = require("fs"); const path = require("path");
     const root = JSON.parse(fs.readFileSync("package.json", "utf8"));
     const ids = Object.keys(root.dependencies || {}).filter((n) => n.startsWith("@saxonberg/content-")).map((n) => n.slice(19));
-    const deps = {};
-    for (const id of ids) {
-      const p = path.join("packages/content", id, "package.json");
-      const pj = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
-      deps[id] = Object.keys(pj.dependencies || {}).filter((n) => n.startsWith("@saxonberg/content-")).map((n) => n.slice(19));
-    }
-    const out = new Set(["terminus"]);
-    for (let grew = true; grew; ) { grew = false; for (const id of ids) if (!out.has(id) && deps[id].some((d) => out.has(d))) { out.add(id); grew = true; } }
-    process.stderr.write("left out: " + [...out].sort().join(",") + "\n");
-    process.stdout.write(ids.filter((id) => !out.has(id)).join(","));
+    const testOnly = (id) => {
+      const p = path.join("packages/content", id, "pack.yaml");
+      return fs.existsSync(p) && /^testOnly:\s*true\b/m.test(fs.readFileSync(p, "utf8"));
+    };
+    const out = ids.filter(testOnly);
+    process.stderr.write("left out: " + out.sort().join(",") + "\n");
+    process.stdout.write(ids.filter((id) => !out.includes(id)).join(","));
   ' 2>>"$OUT/record.txt")
   SAXONBERG_PACKS=$packs WIRE_PACKS=$packs WIRE_BOOT=1 WIRE_KEEP_WORLD=1 run_leg absent $SET || fail=1
   stop_kept

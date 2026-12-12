@@ -54,7 +54,6 @@ declareFile({
     'base-library',
     'species-and-names',
     'expression',
-    'terminus',
     'trade-smithing',
     'trade-cooking',
     'trade-hospitality',

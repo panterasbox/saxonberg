@@ -76,8 +76,6 @@ declareFile({
     'generic-objects',
     'test-fixtures',
     'ground',
-    'terminus',
-    'hearts-delight',
     'water',
     'transport',
     'trade-sugar',

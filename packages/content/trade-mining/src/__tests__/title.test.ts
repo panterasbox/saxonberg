@@ -65,9 +65,9 @@ const OWNERSHIP_KEYS = [
   'parcelOwner',
 ];
 
-function rowsUnder(pack: string): Array<{ file: string; data: Record<string, unknown> }> {
+function rowsUnder(pack: string, sub = ''): Array<{ file: string; data: Record<string, unknown> }> {
   const out: Array<{ file: string; data: Record<string, unknown> }> = [];
-  const root = join(PACKS, pack, 'content');
+  const root = join(PACKS, pack, 'content', sub);
   const walk = (dir: string, rel: string): void => {
     for (const entry of readdirSync(dir)) {
       const full = join(dir, entry);
@@ -85,12 +85,13 @@ function rowsUnder(pack: string): Array<{ file: string; data: Record<string, unk
       }
     }
   };
-  walk(root, pack);
+  walk(root, sub ? `${pack}/${sub}` : pack);
   return out;
 }
 
 describe('title is not content (metal chain R4)', () => {
-  const rows = [...rowsUnder('trade-mining'), ...rowsUnder('test-fixtures')];
+  // The town is Rejection's own subtree of the reference world (launch-world-fold).
+  const rows = [...rowsUnder('trade-mining'), ...rowsUnder('test-fixtures', 'world/terminus/hills/rejection')];
 
   it('⚠ the scan reads a real corpus — it would pass identically finding nothing', () => {
     expect(rows.length).toBeGreaterThan(50);

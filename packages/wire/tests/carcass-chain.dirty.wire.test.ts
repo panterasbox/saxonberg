@@ -165,10 +165,8 @@ declareFile({
     'trade-apiculture',
     'generic-objects',
     'base-library',
-    'hearts-delight',
     'test-fixtures',
-    'terminus',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

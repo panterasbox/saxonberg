@@ -34,7 +34,6 @@ export const DIRTY_REASON =
 declareFile({
   file: 'decomposition-content.dirty.wire.test.ts',
   packs: [
-    'terminus',
     'test-fixtures',
     'trade-mining',
     'trade-carpentry',

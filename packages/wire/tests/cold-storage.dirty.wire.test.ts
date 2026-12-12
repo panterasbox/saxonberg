@@ -44,7 +44,6 @@ declareFile({
   packs: [
     'platform',
     'test-fixtures',
-    'terminus',
     'energy',
     'generic-objects',
     'base-library',

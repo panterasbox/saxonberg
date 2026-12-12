@@ -22,9 +22,8 @@ export const DIRTY_REASON =
 declareFile({
   file: 'clinical-medicine.dirty.wire.test.ts',
   packs: [
-    'terminus',
-    'trade-medicine',
     'test-fixtures',
+    'trade-medicine',
     'generic-objects',
     'species-and-names',
     'trade-forestry',

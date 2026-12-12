@@ -71,15 +71,12 @@ declareFile({
     'base-library',
     'generic-objects',
     'test-fixtures',
-    'terminus',
-    'hearts-delight',
     'trade-ranching',
     'trade-cooking',
     'trade-dairying',
     'trade-smelting',
     'trade-mining',
-    'hearthworks',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

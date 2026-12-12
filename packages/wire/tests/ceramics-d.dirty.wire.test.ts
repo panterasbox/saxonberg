@@ -67,8 +67,6 @@ declareFile({
     'base-library',
     'generic-objects',
     'test-fixtures',
-    'terminus',
-    'hearts-delight',
     'trade-smelting',
     'trade-smithing',
     'trade-carpentry',

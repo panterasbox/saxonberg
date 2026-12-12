@@ -51,10 +51,9 @@ declareFile({
   file: import.meta.url,
   packs: [
     'platform',
-    'terminus',
+    'test-fixtures',
     'saxonberg-lounge',
     'trade-hospitality',
-    'hearthworks',
     'trade-shopkeeping',
     'trade-baking',
   ],

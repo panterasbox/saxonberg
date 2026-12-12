@@ -28,8 +28,6 @@ declareFile({
     'trade-farming',
     'trade-baking',
     'trade-smithing',
-    'terminus',
-    'hearthworks',
     'test-fixtures',
     'generic-objects',
   ],

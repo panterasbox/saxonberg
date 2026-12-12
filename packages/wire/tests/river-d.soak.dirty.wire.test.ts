@@ -45,7 +45,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'river-d.soak.dirty.wire.test.ts',
-  packs: ['terminus', 'water', 'transport', 'test-fixtures', 'trade-forestry', 'generic-objects'],
+  packs: ['test-fixtures', 'water', 'transport', 'trade-forestry', 'generic-objects'],
   dirtyReason: DIRTY_REASON,
 });
 

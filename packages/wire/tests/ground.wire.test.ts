@@ -62,11 +62,7 @@ declareFile({
   file: 'ground.wire.test.ts',
   packs: [
     'saxonberg-lounge',
-    'terminus',
-    'hinkley-hills',
-    'eternal-university',
     'test-fixtures',
-    'hearthworks',
     'trade-forestry',
     'generic-objects',
     'ground',

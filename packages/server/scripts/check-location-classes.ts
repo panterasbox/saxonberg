@@ -139,12 +139,12 @@ function isCartesianClass(classPath: string): boolean {
  * hollow, a cookhouse — belongs on `Locale`.
  */
 const MINTED_ROWS = [
-  "hinkley-hills/content/world/terminus/hills/hinkley-hills/lots/road-segment.yaml",
+  "test-fixtures/content/world/terminus/hills/hinkley-hills/lots/road-segment.yaml",
   "platform/content/platform/place/venue.yaml",
-  "terminus/content/world/terminus/city/mayfield-row/seznick-house/corridor.yaml",
+  "test-fixtures/content/world/terminus/city/mayfield-row/seznick-house/corridor.yaml",
   // A valley farmstead's yard (tracts build): a plain kind, one copy per
   // holding, keeping nothing.
-  "hearts-delight/content/world/terminus/country/hearts-delight/farmstead/place/yard.yaml",
+  "test-fixtures/content/world/terminus/country/hearts-delight/farmstead/place/yard.yaml",
 ];
 
 /**
@@ -159,23 +159,23 @@ const FURNISHED = [
   // builds that *"`DormRoom` IS a room archetype … and it has been
   // carrying the correct composition all along"*. The warren assigns
   // its position at runtime, which is exactly what this list is for.
-  "eternal-university/content/world/terminus/eternal/duncan-hall/unit/room.yaml",
+  "test-fixtures/content/world/terminus/eternal/duncan-hall/unit/room.yaml",
   "generic-objects/content/stuff/place/room/bathroom.yaml",
   "generic-objects/content/stuff/place/room/bedroom.yaml",
   "generic-objects/content/stuff/place/room/living.yaml",
-  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/indoors/bathroom.yaml",
-  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/indoors/hall.yaml",
-  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/indoors/kitchen.yaml",
+  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/indoors/bathroom.yaml",
+  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/indoors/hall.yaml",
+  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/indoors/kitchen.yaml",
   // ⭐ The scullery (water-supply W4): a bought house's room like its
   // kitchen — the washing, the sink, and the pipe that freezes.
-  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/indoors/scullery.yaml",
-  "hinkley-hills/content/world/terminus/hills/hinkley-hills/house/yard.yaml",
+  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/indoors/scullery.yaml",
+  "test-fixtures/content/world/terminus/hills/hinkley-hills/house/yard.yaml",
   // ⭐ The valley farmstead's barn (tracts build): the farm's store, where a
   // holder's goods are laid back down; its holding places every copy.
-  "hearts-delight/content/world/terminus/country/hearts-delight/farmstead/place/barn.yaml",
-  "terminus/content/world/terminus/city/mayfield-row/seznick-house/place/bedroom.yaml",
-  "terminus/content/world/terminus/city/mayfield-row/seznick-house/place/hall.yaml",
-  "terminus/content/world/terminus/city/mayfield-row/seznick-house/place/main.yaml",
+  "test-fixtures/content/world/terminus/country/hearts-delight/farmstead/place/barn.yaml",
+  "test-fixtures/content/world/terminus/city/mayfield-row/seznick-house/place/bedroom.yaml",
+  "test-fixtures/content/world/terminus/city/mayfield-row/seznick-house/place/hall.yaml",
+  "test-fixtures/content/world/terminus/city/mayfield-row/seznick-house/place/main.yaml",
   // ⚠ The KITCHEN archetype, and its pack is misleading: it ships in
   // trade-cooking but it is one of the four D6 furnishing
   // archetypes — a HOME kitchen, whose whole point is the errand
@@ -497,7 +497,7 @@ export const WARREN_PLACED = [
   "water/content/system/water/place/band/bed.yaml",
   "water/content/system/water/place/band/dark.yaml",
   "water/content/system/water/place/band/lit.yaml",
-  "eternal-university/content/world/terminus/eternal/duncan-hall/place/corridor.yaml",
+  "test-fixtures/content/world/terminus/eternal/duncan-hall/place/corridor.yaml",
   "saxonberg-lounge/content/world/lounge/place/lounge.yaml",
 ];
 

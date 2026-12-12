@@ -30,7 +30,7 @@ import { Session, declareFile, uniqueHandle, plain } from '../src/harness';
 
 declareFile({
   file: 'presentation.wire.test.ts',
-  packs: ['terminus', 'saxonberg-lounge', 'eternal-university', 'test-fixtures'],
+  packs: ['test-fixtures', 'saxonberg-lounge', ],
 });
 
 // ⚠ The channel name is unique per run, so this file stays CLEAN: it

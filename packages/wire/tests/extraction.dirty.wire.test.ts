@@ -65,7 +65,6 @@ declareFile({
     'generic-objects',
     'base-library',
     'test-fixtures',
-    'terminus',
     ],
   dirtyReason: DIRTY_REASON,
 });

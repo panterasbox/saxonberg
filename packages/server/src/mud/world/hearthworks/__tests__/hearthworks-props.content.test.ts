@@ -16,7 +16,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
 const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
-const VENUE = join(CONTENT, 'hearthworks/content/world/terminus/city/hearthworks');
+const VENUE = join(CONTENT, 'test-fixtures/content/world/terminus/city/hearthworks');
 
 /** Every `.yaml` under the venue, recursively (branch subdirs). */
 function walk(dir: string): string[] {

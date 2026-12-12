@@ -23,7 +23,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'vocabularies-to-rows.soak.dirty.wire.test.ts',
-  packs: ['base-library', 'generic-objects', 'eternal-university', 'terminus', 'trade-baking'],
+  packs: ['base-library', 'generic-objects', 'test-fixtures', 'trade-baking'],
   dirtyReason: DIRTY_REASON,
 });
 

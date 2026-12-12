@@ -61,8 +61,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'scan-sweep.dirty.wire.test.ts',
   packs: [
-    'terminus', 'hearthworks', 'eternal-university', 'hearts-delight',
-    'hinkley-hills', 'residence', 'water', 'test-fixtures', 'trade-ranching',
+    'test-fixtures', 'residence', 'water', 'trade-ranching',
     'trade-cooking',
   ],
   dirtyReason: DIRTY_REASON,

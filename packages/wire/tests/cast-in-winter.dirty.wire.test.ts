@@ -18,8 +18,7 @@ declareFile({
   file: 'cast-in-winter.dirty.wire.test.ts',
   packs: [
     'platform', 'test-fixtures', 'generic-objects', 'trade-fuel', 'trade-ranching',
-    'hearts-delight', 'terminus', 'hollow-mere',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

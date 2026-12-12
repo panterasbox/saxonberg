@@ -44,7 +44,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'power-utility.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'terminus', 'energy', 'water', 'arcana', 'exchange'],
+  packs: ['platform', 'test-fixtures', 'energy', 'water', 'arcana', 'exchange'],
   dirtyReason: DIRTY_REASON,
 });
 

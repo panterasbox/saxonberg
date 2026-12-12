@@ -47,8 +47,6 @@ declareFile({
     'generic-objects',
     'base-library',
     'test-fixtures',
-    'eternal-university',
-    'terminus',
     'transport',
   ],
   dirtyReason: DIRTY_REASON,

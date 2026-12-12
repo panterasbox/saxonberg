@@ -201,7 +201,7 @@ function rows(dir: string): Row[] {
  * file; nothing here imports it.
  */
 const PREMISES = '/world/terminus/city/goods-yards';
-const TERMINUS = fileURLToPath(new URL('../../../terminus/content/world/terminus/city/goods-yards/', import.meta.url));
+const TERMINUS = fileURLToPath(new URL('../../../test-fixtures/content/world/terminus/city/goods-yards/', import.meta.url));
 const YARDS = ['crowsfoot', 'hollis', 'veshko'];
 function yardRows(branch: 'thing' | 'agent' | 'idea'): Row[] {
   const out: Row[] = [];

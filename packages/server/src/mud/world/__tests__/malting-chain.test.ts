@@ -478,7 +478,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     expect(offered).toContain('steep-barley');
 
     const outfit = row(
-      join(PACKS, 'terminus'),
+      join(PACKS, 'test-fixtures'),
       'content/world/terminus/city/goods-yards/crowsfoot/idea/outfit.yaml',
     );
     const seats = outfit.positions as { key: string; fulfills?: string[] }[];
@@ -489,7 +489,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     // and only `proficient` licenses standard work. A seat that fulfils
     // the trade at `competent` refuses with the seat reading as staffed.
     const hands = row(
-      join(PACKS, 'terminus'),
+      join(PACKS, 'test-fixtures'),
       'content/world/terminus/city/goods-yards/crowsfoot/agent/hand.yaml',
     );
     const claims = hands.competence as {

@@ -20,11 +20,8 @@ export const DIRTY_REASON =
 declareFile({
   file: 'envelope-content.dirty.wire.test.ts',
   packs: [
-    'terminus',
     'test-fixtures',
-    'hearthworks',
     'generic-objects',
-    'eternal-university',
     'saxonberg-lounge',
     'trade-fuel',
   ],

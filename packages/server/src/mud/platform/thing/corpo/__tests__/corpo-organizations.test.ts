@@ -47,7 +47,7 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import { installRecordTestDb } from '../../../../lib/persistence/__tests__/record-test-db';
 
-const SEEDS = fileURLToPath(new URL('../../../../../../../content/terminus/content/', import.meta.url));
+const SEEDS = fileURLToPath(new URL('../../../../../../../content/test-fixtures/content/', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../../../../../content/', import.meta.url));
 
 const KEYS = ['aevex', 'goodkin', 'hollis', 'veshko', 'vionne'] as const;

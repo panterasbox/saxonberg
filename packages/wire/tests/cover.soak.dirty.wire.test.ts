@@ -55,12 +55,8 @@ declareFile({
     'trade-farming',
     'trade-ranching',
     'trade-sugar',
-    'eternal-university',
-    'hearts-delight',
-    'waponi-woo',
-    'terminus',
     'test-fixtures',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

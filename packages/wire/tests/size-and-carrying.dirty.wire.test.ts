@@ -52,8 +52,6 @@ declareFile({
     'species-and-names',
     'saxonberg-lounge',
     'test-fixtures',
-    'terminus',
-    'eternal-university',
     'residence',
     'transport',
     'water',

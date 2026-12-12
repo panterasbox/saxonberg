@@ -44,11 +44,8 @@ declareFile({
     'residence',
     'trade-farming',
     'trade-ranching',
-    'hearts-delight',
-    'hinkley-hills',
-    'eternal-university',
-    'terminus',
-  ],
+    'test-fixtures',
+    ],
   dirtyReason: DIRTY_REASON,
 });
 
