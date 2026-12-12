@@ -1,12 +1,14 @@
 # The alpha's two places — requirements
 
 **Kind:** content
-**Leads from:** content. The kernel's share is three small pieces: the TPA booth, a record lock that names seats and
-bodies, and a counter staffed by a role rather than a named person. Their first consumers are this build's own
+**Leads from:** content. The kernel's share is small pieces, nine in all: the TPA booth and its jump, a record lock that
+names seats and bodies, a counter staffed by a role rather than a named person, trade-only counters, a count on `buy`, a
+counter's own voice, and an office's flagstaff and bell. Their first consumers are this build's own
 rooms.
-**Scope estimate:** 6–7 waves · blocking drive 16 steps · packs: a new Saxonberg pack, a new Market Street pack, `tpa`,
+**Scope estimate:** 9 waves (the plan's W0–W8) · blocking drive 16 steps · packs: a new Saxonberg pack, a new Market Street pack, `tpa`,
 `residence` (untouched — see Non-goals), `saxonberg-lounge` (the bar's supply lines and the lounge's route),
-`compact-law` (the guild's path), `platform` (the reserve's counters, new players' stops) · shared mechanisms changed:
+`compact-law` (the guild's path), `platform` (the price index's counters, new players' stops), and the cooking and
+hospitality trades (tea: a material, a sack and a recipe) · shared mechanisms changed:
 **the TPA's arrival** (a stop can be a booth, not a room) and **locks** (a lock can admit by record).
 
 The live world at the alpha is the lounge and Dave's Bar. Build-3 (the launch-world fold) moves every placeholder place
@@ -27,16 +29,19 @@ Pantera's Box Studios now live. Both are reached by the **TPA booth**, the stand
 - **The TPA:** terminals are fixed objects in a room. `tpa` reads the board and `teleport <stop>` rides; a rider arrives
   in the room the destination terminal stands in. The lounge's terminal routes to Terminus's arrival hall, a placeholder.
   There is no booth, and a vessel you can step into (the coach) has never been a terminal.
-- **Shops without a person:** self-service counters exist and are refilled by the nightly sweep; the import shops'
-  *trade only* rule is a seat that purchases. Goodkin's teller counter exists only in Terminus.
+- **Shops without a person:** self-service counters exist and are refilled by the nightly sweep. ⚠ **No counter is
+  trade-only today** — a counter sells to anyone, and a purchasing seat only decides whom the purchase is for — and
+  **`buy` takes no count** (one piece a time). Both are built here. Goodkin's teller counter exists only in Terminus.
 - **The bar's restock:** Mara posts haulage bounties naming a supplier; 37 of the bar's supply lines name the Terminus
-  distributor. The bar's bank is Goodkin (a brand, not a branch). The bar has no grid power.
+  distributor. The bar's bank is Goodkin (a brand, not a branch). The bar has no grid power. Its only seat that buys
+  for the house is the head bartender's — one place, Mara's, with no way in for a player.
 - **Displays:** a screen shows only what someone points at it, and is dark at boot — so a board on a wall cannot yet show
   a live source by itself. **Out of this build** (the owner: *"we'll deal with screens as its own thing"*).
 - **Shipped systems the rooms are windows onto:** the court (`court docket`), the archive (`archive log`), moderation
   (`conduct report`, `conduct log`), the offices (`office list`), the money (`reserve supply`, Governor only), the
   broadcast desk and the ON AIR sign (lit by a broadcaster in its room), guild admission (`job apply` on the guild's ad),
-  tipping (`tip`), `ring` (a bell rings loud enough to hear in the next street).
+  tipping (`tip`), `ring` (a bell rings loud enough to hear in the next street). **The Saxonberg Post is not one of
+  them: no such body exists yet.** Tea does not exist either.
 - **Keys:** a key is a bearer token; nothing opens a door by seat or membership. The locks requirements specify it — *a
   record lock names the seat, and access follows the seat live* — and are unbuilt.
 - **Rows on the placeholder side** that this build rescues: the Moderators' Guild, the show's business (to be Pantera's
@@ -45,7 +50,8 @@ Pantera's Box Studios now live. Both are reached by the **TPA booth**, the stand
   builds no rooms — its houses meet in forums.
 
 **Therefore what is genuinely new here is:** the rooms and their words; the booth as the standard terminal and its
-jump; a door that opens for a seat's holder or a body's members; an unnamed role behind a counter (the barista); the PM's
+jump; a door that opens for a seat's holder or a body's members; an unnamed role behind a counter (the barista); trade-only
+counters, a count on `buy` and a counter's own voice; the Saxonberg Post as a body; a runner's seat at the bar; the PM's
 flag and the PM's bell; and moving the bar's supplies, the lounge's route, the guild and the studio onto live rows.
 
 ## Goals
@@ -97,23 +103,27 @@ flag and the PM's bell; and moving the bar's supplies, the lounge's route, the g
   saxonberg-city-slate § 8l holds each.
 - **Market Street** is a live locality pack at `/world/eternal-city` (eternal-city-slate § 6n: the test pack keeps every
   placeholder at `/world/terminus`). It owns the street, the five premises and the four shops' businesses.
-- **The booth** is the `tpa` pack's: a terminal kind any place props. A second booth anywhere is one row — no code
-  (lens 2).
+- **The booth** is the `tpa` pack's: a booth and the console inside it, each a kind a place's own short row extends. A
+  second booth anywhere is two short rows and the place's prop line — no code (lens 2).
 - **The record lock** is the kernel's, as the locks requirements place it (the lock's physics are platform substrate). A
   private copy of the game wants locked doors that open for an office.
 - **The unnamed role behind a counter** is the kernel's staffing, with the role as a row.
-- **The flag and the bell** are rows of things that already exist (a flagstaff, a bell) told what they answer to.
+- **The flag and the bell** are the kernel's: an office's flagstaff and an office's bell, each a thing of its own (the
+  owner, 2026-12-11) — a ship's flagstaff and a cast bell are not asked to answer for an office.
 
 ## Collisions
 
 - **The lounge's terminal** — its route moves from Terminus's arrival hall to Market Street's booth.
 - **Dave's Bar** — its 37 supply lines move to the four Market Street shops; Mara's restock bounties then name them.
+  It gains a **runner** seat that buys for the house, hired by `job apply` — the restock run is a player's job.
 - **The Moderators' Guild** — moves from Terminus to B Street; the Constabulary row and the two charters name its new
   path. Its admission, positions and hiring are unchanged.
 - **The show's business** — renamed **Pantera's Box Studios** and moved to B Street; its payroll works again.
-- **The reserve's two counters** in Terminus — move to Goodkin's Market Street branch (one counter).
+- **The price index's basket** — the shop counters whose asks the index reads — moves from two Terminus counters to
+  the four Market Street shop counters. (Corrected 2026-12-11: these were never the reserve's own counters.)
 - **New players' stops** — born knowing the lounge, Market Street and Saxonberg (was Terminus).
 - **Goodkin** — its corpo row is kept; the branch is its first live premises.
+- **The Moderators' Guild's hiring** gains a third body that hires its members: the Saxonberg Post.
 - **Who lives there:** nobody. The only NPCs are the barista (an unnamed role) and, nowhere else, the machines. Saxonberg
   is empty until players fill it.
 
@@ -129,21 +139,24 @@ flag and the PM's bell; and moving the bar's supplies, the lounge's route, the g
 | read the board | `tpa` | inside a booth |
 | enter / leave the booth | `go booth` · `go out` | the corner / the Square; inside the booth |
 | bank | `bank`, `bank deposit <amount>`, `bank withdraw <amount>` | Goodkin's Market Street branch |
-| buy (trade) | `menu`, `buy <item> [<count>]` | the four shops |
+| buy (trade) | `menu`, `buy <item> [<count>]` (the count is new here) | the four shops |
 | buy a coffee | `menu`, `order <item>` | the Buttonwood |
 | leave money | `tip <amount>` | the Post's front room (the tips box) · the green room (FOR THE CREW) |
 | report | `conduct report …` | anywhere, as today (the watch-house box is the same act) |
 | join the guild | `job apply <the guild's ad>` | anywhere, as today |
 | ring for the PM | `ring bell` | the PM's office |
-| read the meter | `measure <intertie>` | the alley |
-| open a keyed door | `go <door>` · `open <door>` | the Post's back room, the constables' room, the guild's members' room, the green room |
+| take the runner's seat | `job apply` | Dave's Bar |
+| read the meter | `measure <intertie>` | the alley (and Saxonberg's, by Court Street) |
+| pass a keyed door | `go <door>` | the Post's back room, the constables' room, the guild's members' room, the green room |
 
 ### How a person gets each verb
 
 All innate or by place: `go`, `open`, `ring`, `tip`, `order`, `menu`, `measure` are every person's; `teleport` and `tpa`
 come with the TPA pass every player is born with; `bank` with the bank counter in front of you; `buy` at a trade
 counter answers only someone buying for a business (a seat that purchases) — anyone else is told TRADE ONLY. A keyed
-door opens for whoever its record names, live: a seat's holder, a body's member.
+door opens for whoever its record names, live: a seat's holder, a body's member. ⚠ `open` does not open a keyed
+door for anyone — a bolted door opens for nobody; a named person walks through with `go` (it shuts behind them), or
+`unlock`s it to let others in.
 
 ### The transcript
 
@@ -171,6 +184,11 @@ The console chimes twice: please step out.
 The console chimes twice and the door folds open.
 The Square
 ```
+**Somebody is inside:**
+```
+> go booth
+The booth is occupied.
+```
 **A repeat blocker:**
 ```
 > go booth
@@ -193,6 +211,13 @@ TRADE ONLY. These doors open for the trade.
 The register rings.
 You buy 2 sacks of flour for ⊙… (charged to Dave's Bar).
 ```
+**More than the shelf holds** (it sells what there is, and says so):
+```
+> buy gin 6
+The whistle shrills down the tube.
+The dumbwaiter rises.
+You buy 4 bottles of gin for ⊙40 (charged to Dave's Bar). That was all there was.
+```
 **The wine merchant:**
 ```
 > buy wine 6
@@ -214,18 +239,20 @@ The door is locked. CONSTABLES ONLY.
 **…and on it:**
 ```
 > go back
-You open the door and go through.
+(the ordinary crossing — you walk through, and the door shuts behind you)
 ```
 **The PM's bell:**
 ```
 > ring bell
-The bell rings out over the Mall.
+You strike the bell.
+(the bell sounds its own note, as every bell does, and it carries to the rooms beside)
 (to the Prime Minister, wherever they are): Someone rang at your office — Wren, at 14:02.
 ```
+If the Prime Minister is signed out, the same line reaches them when they next sign in.
 **The tips box:**
 ```
 > tip 5
-You drop ⊙5 in the Post's tips box.
+You drop ⊙5 into the Post's tips box.
 ```
 
 ### What others see
@@ -233,10 +260,12 @@ You drop ⊙5 in the Post's tips box.
 - At a booth, someone leaving: *Sasha steps into the TPA booth. The console chimes.*
 - Someone arriving: *The console in the TPA booth chimes, and Sasha steps out.*
 - Someone shown out: *The console in the TPA booth chimes twice, and Sasha steps out.*
-- The bell, in the PM's office and the rooms beside it: *A bell rings in the Prime Minister's office.*
+- The bell, in the PM's office and the rooms beside it: the shipped words — the ringer is seen striking it, and the
+  bell's own note is heard beside.
 - The flag, from the Mall and the Residence Gate: *The flag flies over the Residence* while the PM is in the office;
   *The flagstaff over the Residence is bare* otherwise.
-- The ON AIR lamp in the studio's set and green room: lit while the show is live (as shipped).
+- The ON AIR lamp in the studio's set, and the small one in the green room: lit while somebody on the set is on the
+  air (the green room's lamp watches the set — new here).
 
 ### Names
 
@@ -246,16 +275,17 @@ Alley · the TPA booth · Inside the TPA booth · the Market Street intertie.
 The Square · the Buttonwood · the Saxonberg Post · the Post's back room · Court Street · the Courthouse · the watch-house ·
 the constables' room · the Archive · the Central Bank · B Street · the Moderators' Guild · the members' room · Pantera's
 Box Studios · the set · the green room · the Mall (south) · the Mall, by the Pool · the Residence Gate · the Prime
-Minister's Office · Chamber Row · Embassy Row · a fenced lot.
+Minister's Office · Chamber Row · Embassy Row · a fenced lot · the Saxonberg intertie. The bar's new seat: **runner**.
 TPA stop names on the board: **Market Street**, **Saxonberg**.
 
 ### Defaults and settings
 
-- The booth's wait before showing an idle occupant out, and how long the list keeps a repeat blocker: authored on the
-  booth (grain). Proposed: 30 seconds to step out, then shown out; three show-outs in a day puts you on the list for a
-  day.
-- Prices: the Buttonwood posts its own (coffee ⊙2, tea ⊙2 proposed); the shops keep the prices their stock lines carry
-  today.
+- The booth's waits, authored on the booth (grain), all on the **game clock** (never real time): the ask to step out
+  about 2 game minutes after arriving; the show-out about 6 game minutes after arriving (near 30 real seconds); three
+  counted show-outs in a game day put you on the list for one game day.
+- Prices: the Buttonwood posts its own (coffee ⊙2, tea ⊙2); the shops post eternal-city-slate § 6d's list.
+- The Buttonwood is always open in the alpha.
+- The runner's seat: two places, no wage — the bounty is the pay (the plan's numbers, for the owner's read on the MR).
 - New players are born registered at the lounge, Market Street and Saxonberg.
 
 ### Costs and who may
@@ -266,14 +296,20 @@ TPA stop names on the board: **Market Street**, **Saxonberg**.
 - **Who may buy at the shops:** anyone buying for a business, in a seat that purchases.
 - **Who may appeal the booth's list:** anyone on it, to the TPA Authority, by `conduct report` (the existing path).
 - The Buttonwood is a private concession on city ground; until somebody takes it, the PM's office appoints its seat.
+- **The Saxonberg Post** has two moderator seats, hired from the Moderators' Guild. Its Editor in Chief appoints; while
+  that chair is vacant the Prime Minister does, as for every unheld seat.
+- **The runner's seat** at Dave's Bar is open to anyone by `job apply`.
 
 ### What happens on its own
 
 - **The booth shows out an idle occupant** after arriving, and **an inbound traveler always gets in** — an idle occupant
   is shown out first.
-- **A repeat blocker goes on the Authority's list** and the booths refuse them for a while; it lifts by itself.
+- **A repeat blocker goes on the Authority's list** and the booths refuse them for a while; it lifts by itself. Only a
+  show-out **after being asked to step out** counts; being shown out to make room for an arrival does not.
+- **A walker never displaces an occupant** — `go booth` is refused while somebody is inside.
 - **The flag** flies while the Prime Minister is in their office and is struck when they leave.
-- **The bell** sends its notice to the PM wherever they are.
+- **The bell** sends its notice to the PM wherever they are, and holds it for their next sign-in when they are away.
+- **Saxonberg's and Market Street's street lamps** light at dusk, each place on its own intertie.
 - **The shops refill** in the nightly sweep, as today.
 - **A keyed door follows the seat live:** leave the seat or the body and it no longer opens for you; take it and it does.
 
@@ -297,10 +333,13 @@ TPA stop names on the board: **Market Street**, **Saxonberg**.
 
 ### The author's surface
 
-- **A booth anywhere** is one prop row in a place, with its stop name and board label.
+- **A booth anywhere** is two short rows — the booth, and its console with the stop's name and board label — and a
+  prop line in the place.
 - **A keyed door** is a door row whose lock names seats or bodies.
 - **An unnamed counter role** is a staff row: the role, its words and its seat.
-- **The flag** is a flagstaff row naming the seat whose presence it reports, and the room.
+- **The flag** is an office's flagstaff: a row naming the office whose presence it reports, and the room.
+- **A bell that reaches an office** is an office's bell: a row naming the office.
+- **A trade-only counter** is a counter row that says so.
 
 ### The examples it ships
 
@@ -329,9 +368,14 @@ None (no client work).
   a reader would look (*the docket, posted by the clerk — `court docket`*). ⚠ The prose rule holds: no board claims a
   state that changes.
 - **The guild's roll shows a count** — the charter rules.
-- **Market Street's intertie powers Market Street only.**
-- **No new verb.** The lever is described; `teleport` rides.
-- **The repeat blocker list** — three show-outs in a day, a day's refusal (proposed; grain).
+- **Market Street's intertie powers Market Street only; Saxonberg has its own.**
+- **No new verb.** The lever is described; `teleport` rides. One new argument: `buy`'s count.
+- **The repeat blocker list** — three counted show-outs in a game day, a game day's refusal (grain).
+- **Rulings of 2026-12-11** (the owner: *"yes go with your recommendations"*): Saxonberg has its own intertie; the
+  Buttonwood is always open; the shops post § 6d's prices; the bar gains a runner's seat; an occupied booth refuses a
+  walker; the booth runs on the game clock; a short shelf sells what it has; the Post is a body with two guild-hired
+  moderator seats; the bell holds its notice for an absent PM; only an asked-then-shown-out counts toward the list; the
+  flag and the bell are things of their own; the shipped words stand for `ring`, `tip` and a crossing.
 
 ## Lens pass
 
@@ -370,29 +414,31 @@ None (no client work).
 3. *(instant · player)* A bystander on the corner sees *The console in the TPA booth chimes, and X steps out.*, and
    *X steps into the TPA booth. The console chimes.* when they leave.
 4. *(short · staged)* One at a time: X stays inside after arriving → *please step out*, then shown out after the wait.
-   While Y sits idle inside, Z rides in: Y is shown out first and Z arrives. Three show-outs → X is refused at the booth;
-   after the list's term, X gets in again (the term staged).
+   While Y sits inside, W's `go booth` is refused (*The booth is occupied.*); Z rides in: Y is shown out first and Z
+   arrives, and that show-out does not count against Y. Three asked-then-shown-out show-outs → X is refused at the
+   booth; after the list's term, X gets in again (the clock staged).
 5. *(instant · player)* Walk the street: corner → middle → far end; `look` in each of the eleven rooms (day), and
    `measure` the intertie in the alley.
 6. *(instant · player)* At Goodkin's: `bank deposit 20` then `bank withdraw 5` — *Hello, neighbor.* / *There you go,
    neighbor.*, and the balance moves.
 7. *(instant · player)* At the greengrocer, a person not buying for a business: `buy apples` → TRADE ONLY.
-8. *(short · staged)* **The bar restocks from Market Street:** Mara posts a restock naming a Market Street shop; a runner
-   on the bar's purchasing seat claims it, rides, buys at the grocer (*The register rings.*) and the wine merchant (*The
+8. *(short · player; Mara's beat staged by the clock)* **The bar restocks from Market Street:** Mara posts a restock
+   naming a Market Street shop; a player takes the runner's seat by `job apply`, claims it, rides, buys at the grocer (*The register rings.*) and the wine merchant (*The
    whistle shrills … The dumbwaiter rises.*), rides home, and the receiving bench takes it; the bar's stock rises and the
    bar's account is charged.
 9. *(instant · player)* `teleport saxonberg` → the Square's booth; `go out`; `look` the Square (the plinth, the booth,
    Chamber Row's sheeting). Walk to each room in § The rooms and `look` (day).
 10. *(instant · player)* The Buttonwood: `menu`, `order coffee` — the barista serves and the price is paid.
 11. *(instant · player)* The Post: `tip 5` drops coin in the tips box; `go back` is refused for a stranger, and opens for
-    a holder of the Post's moderators' seat (staged seat).
+    a holder of one of the Post's two moderator seats (staged seat).
 12. *(instant · staged)* The watch-house: the constables' room refuses a stranger and opens for a constable. The guild:
     `job apply` to the guild's ad, admitted; the members' room then opens for them and not for a non-member. Leaving the
     guild closes it again.
 13. *(instant · staged)* The studio: the green room opens for the crew's seat only; while the show is live the set's ON
     AIR lamp is lit; the studio's payroll pays its crew (staged pay tick) — Pantera's Box Studios, live.
 14. *(instant · staged)* The PM: with the PM in their office, the Mall and the Residence Gate show the flag flying; the PM
-    leaves → the flagstaff is bare. Another player `ring bell` in the office → the PM, elsewhere, gets the notice.
+    leaves → the flagstaff is bare. Another player `ring bell` in the office → the PM, elsewhere, gets the notice;
+    rung while the PM is signed out, the notice is there when they sign in.
 15. *(short · staged)* **Light:** at night, `look` in every street room of both places and in each premises — none dark.
 16. *(staged)* **A restart:** both booths stand on their stops, the board still lists both, a keyed door still opens
     for its seat's holder and refuses a stranger, the guild's member is still a member, the bar's restocked stock is
@@ -410,15 +456,18 @@ None (no client work).
 - Every one of Market Street's eleven rooms and Saxonberg's rooms and lots can be walked to and looked at, by day and by
   night, and none reads dark.
 - Each Saxonberg room names whose pen holds it, and each board names the command that reads its system.
-- A booth holds one person; an arriving traveler is never refused; an idle occupant is shown out; a repeat blocker is
-  refused for a while and then let in.
+- A booth holds one person; a walker is refused while it is occupied; an arriving traveler is never refused; an idle
+  occupant is shown out; a repeat blocker is refused for a while and then let in; a show-out for an arrival never counts.
 - The first jump shows the full line once; every later jump shows *The console chimes.*
-- A runner for the bar restocks from Market Street end to end, and no supply line of the bar points at a missing place.
+- A player who takes the bar's runner seat restocks from Market Street end to end with nothing staged but the clock,
+  and no supply line of the bar points at a missing place.
+- A trade counter refuses anyone not buying for a business; a count buys that many, or what the shelf holds.
 - A stranger is refused at every keyed door; a seat's holder or a body's member is admitted; leaving the seat or body
   closes the door to them.
 - The guild admits through its ad and its board shows a count, not names.
 - Pantera's Box Studios pays its crew; the set's ON AIR lamp lights while the show is live.
-- The flag flies exactly while the PM is in their office; the bell reaches the PM wherever they are.
+- The flag flies exactly while the PM is in their office; the bell reaches the PM wherever they are, or at their next
+  sign-in.
 - After a restart, everything above reads back.
 
 ## Cross-references

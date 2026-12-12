@@ -6,48 +6,52 @@ counter**, and moves the bar's supply lines, the lounge's route, the guild and t
 [alpha-places-requirements](../requirements/alpha-places-requirements.md). **Kind:** content. **Lead end:** content —
 the kernel waves (W1–W4) exist only because W5–W6's rooms need them, and each is proved by a row in those waves.
 
-## ⛔ Before `/build`: product gaps, and where the requirements are wrong
+## Rulings before `/build` — all RULED (the owner, 2026-12-11, relayed by the coordinator: *"yes go with your recommendations"*)
 
-The plan decides none of these. Each names the wave it blocks. A wave not named here does not wait.
+Nothing here is open. Both this plan and the requirements carry each ruling.
 
-### Product gaps (P16) — the surface does not say
+### Product gaps — RULED
 
-| # | gap | why it cannot be skipped | blocks |
-|---|---|---|---|
-| G1 | **What lights Saxonberg at night.** The requirements give Saxonberg no power (*the intertie powers Market Street only*), and a street lights only through its Locality's `supply` (a grid or an oil store). | drive step 15 and the night-light criterion | W6 (lighting only) |
-| G2 | **The Buttonwood's hours.** A seat is rostered by hours; off shift `order` is refused. The surface gives no hours and no off-hours line. | the barista's `rosterSlots` | W6 (the roster) |
-| G3 | **The shops' prices.** A stock line with no price refuses every sale (*"… isn't for sale."*). *The price list* is a non-goal, and *"the prices their stock lines carry today"* names lines that do not exist (the Terminus distributor prices two goods; the rest are consigned). eternal-city-slate § 6d has a list the owner approved. | drive step 8 | W5 (the counters' `prices:`) |
-| G4 | **Who can restock.** The bar's only purchasing seat is the head bartender's — one place, Mara's, *no player path* — and trade-only refuses everyone else. The drive stages a player into it; in a live world nobody can complete Mara's bounty. | step 8 is honest only if staged; the soak's week needs a runner | W7 (nothing to build — a ruling: staged only, or a seat) |
-| G5 | **`go booth` while somebody is inside** — the line, and whether a walker is refused or the idle occupant is shown out for them. | the booth's `canEnter` | W2 |
-| G6 | **The booth's clocks.** *30 seconds* and *a day* — of which clock? The game clock runs about twelve to one, so 30 game seconds is under three real seconds. Also when the *please step out* ask comes: at once, or after part of the wait. | the kind row's numbers | W2 (numbers only) |
-| G7 | **`buy <item> <count>` when the shelf holds fewer than asked** — sell what there is, or refuse, and the line. | `Stock.sell` with a count | W3 |
-| G8 | **The Saxonberg Post as a body.** No Post organization ships; the back room's key and the tips box need one. Who appoints its moderators, how many seats, and whether they are hired from the guild (the guild's ad already lists *the Post*) are not in the surface. | the back room's record, the tips box's house | W6 |
-| G9 | **The bell when the PM is not signed in** — nothing, or kept for their next sign-in. | `Bell` notice | W4 (the plan ships *nothing is kept*, the skip, until told) |
-| G10 | **Does a show-out caused by an arrival count toward the list** when the occupant had not yet been asked to step out. The plan follows the words as written (every show-out counts). | the list's fairness | W2 (one predicate) |
+| # | the gap | RULED |
+|---|---|---|
+| G1 | what lights Saxonberg at night | **Saxonberg gets its own intertie and feeder**, as Market Street has; its streets light by `publicLighting` (D25) |
+| G2 | the Buttonwood's hours | **always open in the alpha** — the barista's roster covers every hour |
+| G3 | the shops' prices | **eternal-city-slate § 6d's list**, authored on each counter's `prices:` |
+| G4 | who can restock | **a `runner` seat at Dave's Bar that purchases, hired by `job apply`.** The run is a player's job; the drive does it as a player, with no staged purchase (D27) |
+| G5 | `go booth` while somebody is inside | **refused: *The booth is occupied.*** Only an arrival takes priority |
+| G6 | the booth's clocks | **the game clock.** The ask about 2 game minutes after arriving (`askAfterS: 120`); the show-out about 6 (`showOutAfterS: 360`, near 30 real seconds). Three counted show-outs in a game day lists you for one game day |
+| G7 | a count larger than the shelf | **sells what there is and says so** |
+| G8 | the Post as a body | **an organization with two moderator seats hired from the Moderators' Guild; its Editor in Chief appoints**, and while that chair is vacant the Prime Minister does, as for every unheld seat (D28) |
+| G9 | the bell with the PM signed out | **the notice is delivered when they next sign in** (D20b) |
+| G10 | which show-outs count | **only a show-out after the ask.** Being shown out to make room for an arrival does not count |
 
-### Where the requirements turn out wrong
+⚠ One number the ruling on G4 leaves to the row: the runner seat's headcount and wage. The plan authors `headcount: 2`,
+`wageRate: 0` (the bounty is the pay, as it is for any hauler) and names both on the MR for the owner's read.
 
-1. **`platform` settings `economy/reserve.yaml:67` is not "the reserve's two counters".** It is `reserve.indexBasket`,
-   the **shop counters the price index reads** (`BankingLogic.ts:985`). Pointing it at Goodkin's bank counter gives an
-   index of nothing. The plan repoints it to the four Market Street shop counters (D21) and asks the owner to confirm.
-2. **`buy <item> [<count>]` does not ship.** `buy.yaml` has no count and `SaleRequest` carries one word. The count is a
-   new argument on a shipped view (D14) — in the surface, so built, but it is not *a verb that ships*.
-3. **Trade-only does not ship.** `Stock.sell` sells to anyone; a purchasing seat only decides *whom the purchase is
-   for* (`ForSale.purchaserOf`). The rule is new (D13).
-4. **Three transcript lines are not what the shipped verbs print**, and the plan keeps the shipped words: `ring` says
-   *You strike the bell.* and the bell sounds its own derived note (`Bell.ringSound`), not *The bell rings out over the
-   Mall.*; a named person passing a keyed door reads the ordinary crossing, not *You open the door and go through.*;
-   `tip` says *into*, not *in* (D16 makes it name the jar). Say if any of the three is wanted as written.
-5. **`open <door>` does not open a keyed door for anyone.** A bolted `Door` refuses `open` for every person
-   (`Door.canOpen`, water-supply D12); a named person passes with `go` (the door shuts behind them) or `unlock`s it.
-   The command sheet lists `open <door>`.
-6. **The green room's ON AIR lamp is not lit *as shipped*.** `OnAirSign` lights by a broadcaster in **its own** room.
-   D19 lets a sign name the room it watches.
-7. **A booth is not one prop row.** It is the booth and its console (two short rows over two kinds) and the place's
-   prop line (D2, C2).
-8. **Scope.** The kernel's share is nine small pieces, not three (§ New substrate); tea does not exist (a material, a
-   sack and a recipe in `trade-cooking` and `trade-hospitality`); the plan is nine waves (W0–W8), not six or seven.
-9. **Build-3's fold also strands `fasttravel.bornWithNodes` for test worlds** — see D22.
+### Host flags — RULED
+
+| flag | RULED |
+|---|---|
+| F1 `accessRecord` on `LockableMixin` | **kept** — the locks design's home |
+| F2 `tradeOnly` on `Stock` | **kept** |
+| F3 the flag | **a thin platform class, an office's flagstaff** — every row of it answers yes; nothing is added to `Flagstaff` |
+| F4 the bell | **a thin platform class, an office's bell** — nothing is added to `Bell` |
+| F5 `watches` on `OnAirSign` | **kept** |
+
+### The requirements, corrected (the same day; the requirements doc now says each)
+
+1. `reserve.indexBasket` (`platform` settings `economy/reserve.yaml:67`) is the price index's basket of **shop**
+   counters; it now names the four Market Street shop counters (D21).
+2. `buy <item> [<count>]` and trade-only are **built here** (D13, D14), not shipped.
+3. The shipped words stand for `ring` (*You strike the bell.* and the bell's own note), for `tip` (*into*, naming the
+   jar — D16) and for the crossing through a keyed door.
+4. `go <door>` passes a keyed door; `open` does not (a bolted door opens for nobody — `unlock` is how a named person
+   lets others through).
+5. The green room's lamp watches the set (D19).
+6. A booth is two short rows and a prop line (D1).
+7. The Post is an organization this build authors (D28).
+8. The kernel's share is nine small pieces; tea is three rows in two trade packs; the plan is W0–W8.
+9. `fasttravel.bornWithNodes` moves to `platform` (D22).
 
 ## Grounding
 
@@ -198,8 +202,8 @@ concept's synonyms in `mud/lib`, `mud/api` and the packs' `src/`.
 | N5 | `TpaBooth` — the booth: a singleton vessel that keeps the Authority's house rule | `tpa/src/thing/TpaBooth.ts` | *a room you step into* + *the house rule's list*. Genuinely new class; `TpaTerminal` is unchanged (C2) |
 | N6 | document kind `tpa-booth-list` — who kept a booth too long, and when | `tpa` (`content/kinds/` + `/system/tpa/records/booth-list`) | *the house rule's list* — Dave's document shape with times |
 | N7 | `tradeOnly` on `Stock`; `count` on `SaleRequest` and `buy.yaml`; skin keys `greet` / `served` | `Stock.ts`, `ForSale.ts`, `buy.yaml`, `Attendant.ts` | *trade only*, *an unstaffed counter* |
-| N8 | `reports` on `Flagstaff`; `answersTo` on `Bell`; `watches` on `OnAirSign` | the three classes | *a flag*, *a bell* |
-| N9 | reasons rows: `tpa` `booth-listed`, `booth-occupied` (G5); platform `trade-only`, `bell-rang` | `content/reasons/` | rows of the shipped `reasons` kind |
+| N8 | `OfficeFlagstaff` (a staff that reports an office's presence in a named place) and `OfficeBell` (a bell whose ring reaches an office's holder) — two thin platform classes (F3, F4); `watches` on `OnAirSign` | `mud/platform/thing/OfficeFlagstaff.ts`, `OfficeBell.ts`, `OnAirSign.ts` | *a flag*, *a bell*. Genuinely new classes by the owner's ruling: `OfficeFlagstaff extends Flagstaff`, `OfficeBell extends Bell`, each a different thing from its base (a ship's colors · a cast bell), so each takes its own name |
+| N9 | reasons rows: `tpa` `booth-listed`, `booth-occupied`; platform `trade-only`, `short-shelf`, `bell-rang` | `content/reasons/` | rows of the shipped `reasons` kind |
 
 **The slate's ledger, row by row**
 
@@ -216,10 +220,10 @@ concept's synonyms in `mud/lib`, `mud/api` and the packs' `src/`.
 | a counter's staff | shipped roster + `Extra`; W0's check, W3's fix if any (D17) |
 | the restock | only `supplier:` changes (W7) |
 | the guild, the studio's business | moved by `git mv`, re-pathed (D23) |
-| a flag | `Flagstaff.reports` (D20); `OnAirSign.watches` for the green room (D19) |
-| a bell | `Bell.answersTo` (D20b) |
+| a flag | `OfficeFlagstaff` over `Flagstaff` (D20); `OnAirSign.watches` for the green room (D19) |
+| a bell | `OfficeBell` over `Bell` (D20b) |
 | a tips box | two `TipJar` rows; `tip` names its jar (D16) |
-| power | Market Street's grid rows (D25); Saxonberg has none (G1) |
+| power | grid rows for each place (D25) |
 | new players' stops | D22 |
 
 **P10–P13, per item**
@@ -233,7 +237,7 @@ concept's synonyms in `mud/lib`, `mud/api` and the packs' `src/`.
 | N5 | the list is N6 | the booth reacts in its own `canEnter` / `onContainableAdded`; `FastTravel.ride` never asks whether the arrival is a booth | no new move; show-out is `ContainmentApi.move` | a booth is the thing with the rule |
 | N6 | yes — a document, read by path | n/a | n/a | n/a |
 | N7 | fields and an argument | the counter decides inside `sell` | `count` is `buy`'s, not a `buy-many` | `Stock`: *"holds, prices and attends"* |
-| N8 | row fields | each is read by its own thing | n/a | see § Host placement — three P2 flags |
+| N8 | row fields | each is read by its own thing | n/a | each new class's sentence is exactly its one job; `watches` is the sign's own question about a room |
 | N9 | rows | n/a | n/a | n/a |
 
 ## ⭐⭐⭐ The surface, by kind
@@ -250,9 +254,9 @@ concept's synonyms in `mud/lib`, `mud/api` and the packs' `src/`.
 | `exitWords()`, `restateExits()` (protected) | `ExitableVessel` | `Coach`, `Boat`, `DivingBell` keep the default | the sentences already live here |
 | `canEnter`, `onContainableAdded`, `onContainableRemoved`, `exitWords`, `showOut(occupant, why)`, `listedUntil(subject)`, `noteShowOut(subject)` | `TpaBooth` | new | the house rule, on the house |
 | `isTradeOnly()` / `setTradeOnly()`; `sell` honours `sale.count` and says `greet` / `served` | `Stock` (kernel base) | 40 rows | the counter's own rule and voice |
-| `getReports()` / `setReports()`, `flyingFor()` | `Flagstaff` | ships' staffs | P2 flag F3 |
-| `getAnswersTo()` / `setAnswersTo()`; `struck()` override | `Bell` | five rows | P2 flag F4 |
-| `getWatches()` / `setWatches()`; `isLit()` reads the watched place | `OnAirSign` | two rows | P2 flag F5 |
+| `getReports()` / `setReports()`, `flyingFor()` | `OfficeFlagstaff` | new — every row states it | the class's whole job (F3) |
+| `getAnswersTo()` / `setAnswersTo()`; `struck()` override; `owedNotices(playerId)` | `OfficeBell` | new — every row states it | the class's whole job (F4) |
+| `getWatches()` / `setWatches()`; `isLit()` reads the watched place | `OnAirSign` | two rows | kept on the sign (F5, ruled) |
 | `FastTravel.ride` — passes `narration`; marks `hints.tpa-jump` | `FastTravelMixin` | `TpaTerminal` | the ride's own words |
 
 **Protocols / interfaces** — none new. `canEnter` and `onContainableAdded` are the shipped witness hooks.
@@ -268,8 +272,8 @@ because it is a filed record the Authority's holder can read and edit by path (t
 |---|---|---|---|
 | `accessRecord` | `LockableMixin` | 4 | 17 lock-bearing rows (13 shipped + 4) |
 | `tradeOnly` | `Stock` | 4 | 44 Stock rows |
-| `reports` | `Flagstaff` | 1 (placed twice) | 2 rows |
-| `answersTo` | `Bell` | 1 | 6 rows |
+| `reports` | `OfficeFlagstaff` | 1 (placed twice) | 1 — every row |
+| `answersTo`, `unanswered` (runtime, persisted) | `OfficeBell` | 1 | 1 — every row |
 | `watches` | `OnAirSign` | 1 | 4 rows (2 shipped + 2) |
 | `askAfterS`, `showOutAfterS`, `listAfter`, `listTermS` | `TpaBooth` | the kind row | every booth |
 | `skin.greet`, `skin.served` | (existing map) | 5 | no new field |
@@ -331,7 +335,7 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   locks-requirements' *a lock is a set of conditions*, of which this is the second. No survivor: nothing is replaced.
 - **C3 — generic names.** `AccessRecord` says what it is (the record a lock reads). `reports`, `answersTo`,
   `watches` are each one authored reference on one thing.
-- **C4 — look-alikes after this build.** `OnAirSign.watches` and `Flagstaff.reports` are both *a fixture that says
+- **C4 — look-alikes after this build.** `OnAirSign.watches` and the office's flagstaff are both *a fixture that says
   whether somebody is in a named room*. Two, with different questions (on air · holds an office) and different outputs
   (light · words). Debt, named: the third consumer is [display-manifestation-slate](../slates/client/display-manifestation-slate.md)
   (a thing whose row names what it shows), and it should take both.
@@ -358,18 +362,20 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   seated. Shut (`open: false`), so the street does not see or light the inside — *the ribbed glass hides the occupant*
   by the shipped seal. Its interior light is a fixture row in the booth kind's `props:` (the console's lamp), so
   `look` inside reads at night.
-- **D3 — one at a time is the booth's `canEnter`.** A walker is refused when a body is inside (the line is G5) or when
+- **D3 — one at a time is the booth's `canEnter`.** A walker is refused when a body is inside (`/system/tpa/reasons/booth-occupied`: *The booth is occupied.*) or when
   `listedUntil(subject)` is in the future (`/system/tpa/reasons/booth-listed`, the surface's line). Things carried in
   are not bodies. `canEnter` is the walker's gate only.
 - **D4 — an arrival is never refused: `onContainableAdded`.** A body that arrives with `from` not the booth's own
   container came by the gate. Any other body inside is shown out first-come (`showOut(other, 'arrival')`); the arrival
   is marked *arrived* and its clock starts.
 - **D5 — the clock is the world clock** (`WorldClockApi`, hosted on the booth so it dies with it): at `askAfterS` the
-  occupant reads the ask, at `showOutAfterS` they are shown out. Both cancel when they leave. Numbers: G6.
+  occupant reads the ask, at `showOutAfterS` they are shown out. Both cancel when they leave. The kind row authors `askAfterS: 120`, `showOutAfterS: 360`, `listAfter: 3`,
+  `listTermS: 86400` — game seconds, all four a row's to change.
 - **D6 — showing out is a move, not a crossing.** `ContainmentApi.move(occupant, street)` and the booth's own scene
   (the occupant's line, the street's line, then the occupant's look at the street). A crossing can be refused by the
   body (asleep, seated); the guarantee cannot.
-- **D7 — the list is one document, `/system/tpa/records/booth-list`.** `noteShowOut(subject)` appends
+- **D7 — the list is one document, `/system/tpa/records/booth-list`.** Only a show-out **after the ask** is noted
+  (`showOut(occupant, 'kept')`); one made for an arrival (`'arrival'`) before the ask is not. `noteShowOut(subject)` appends
   `{ subject: identityPath, atS }` and drops marks older than `listTermS`; `listedUntil` is derived on read — the
   `listAfter`-th newest mark within a day, plus `listTermS`. Nothing is scheduled to lift it. Writes go through one
   static promise chain on `TpaBooth`, so two booths never interleave a read and a write (P24). The Authority's holder
@@ -406,14 +412,16 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   `sell` refuses a buyer whose `buysFor()` is empty with `/platform/reasons/trade-only` (the surface's line). It does
   not ask which account pays — that is the wallet's, as today.
 - **D14 — `count`.** `SaleRequest.count?: number` (default 1). `Stock.sell` prices `count` pieces, settles once, hands
-  over `count`; a short shelf is G7. A `ForSale` that does not take a count refuses one greater than 1 in words (P3) —
+  over `count`; a shelf holding fewer sells what it holds, charges for that many, and adds the
+  `/platform/reasons/short-shelf` line saying how many there were. A `ForSale` that does not take a count refuses one greater than 1 in words (P3) —
   never sells one and says nothing.
 - **D15 — a counter's voice is its `skin`.** Keys `greet` (before the outcome) and `served` (after). `Stock.sell`
   composes them into the `self` line it already words; the bank controllers print them around their own line. An unset
   key says nothing.
 - **D16 — `tip` names the jar** it found (`Mml.thing(jar)`); the two jars are `TipJar` rows named *the Post's tips box*
   and *the jar FOR THE CREW*.
-- **D17 — the barista is an `Extra` row on the Buttonwood's roster.** The Buttonwood is a `Business`
+- **D17 — the barista is an `Extra` row on the Buttonwood's roster, on at every hour** (two or more role slots whose
+  windows cover the week; always open). The Buttonwood is a `Business`
   (`appointingAuthority: { kind: office, office: prime-minister }`), one seat `barista` (`fulfills: [bartending]`),
   a menu board with the two posted prices, a back counter. W3 proves an `Extra` can hold a rostered serving seat with a
   failing test first and fixes only what the test shows, at the reader.
@@ -425,14 +433,21 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
 
 - **D19 — `OnAirSign.watches`** — the path of the place it reads; unset, its own place. The watched place is found
   live (`StuffApi.findByTemplatePath`); not standing means nobody is there.
-- **D20 — the flag.** `reports: { office, place }` on a `Flagstaff` row. A reporting staff's long description says it
+- **D20 — the flag is an `OfficeFlagstaff` row** (`mud/platform/thing/OfficeFlagstaff.ts`, `extends Flagstaff`; it takes
+  no physical flag — `canPlace` refuses with the shipped `only-a-flag` family's words). `reports: { office, place }`, both required. A reporting staff's long description says it
   flies or is bare (`OnAirSign`'s shape). Presence is read synchronously off the watched place; **who holds the office
   is not** (Grounding), so the staff keeps the holder's player id, asked at `onCreate` and again, in the background,
   after every read. ⚠ After the seat changes hands, one read may be stale. The staff is a prop in the Mall (by the
   Pool) and at the Residence Gate; `look flagstaff` is where it is read.
-- **D20b — the bell.** `answersTo: { office }` on a `Bell` row. `struck()` asks who holds the office, finds their
-  signed-in body, and tells that one body, worded by `/platform/reasons/bell-rang` with the ringer and the time.
-  Nobody signed in: nothing is sent and nothing is kept (G9).
+- **D20b — the bell is an `OfficeBell` row** (`mud/platform/thing/OfficeBell.ts`, `PersistableMixin(SingletonMixin(Bell))`).
+  `answersTo: { office }`, required. `struck()` asks who holds the office and tells their signed-in body, worded by
+  `/platform/reasons/bell-rang` with the ringer and the time. **With the holder signed out, the ring is kept** in the
+  bell's own `unanswered: { by, atS }[]` and delivered at their next sign-in, then cleared. The sign-in asks through the
+  shipped owed-notices path (`mud/lib/character/Avatar.ts:1202`, where the court's and hiring's told-once notices are
+  asked for): the bell is found by following the office row — ⚠ W4's first task is to read that path and attach
+  without a search and without a new event; if the only way is a new listener, stop and bring it back.
+  P6: `unanswered` → `holder_snapshots`, `reset: wipe` — a ring a night old is gone with the night; it depends on no
+  other collection; empty on a bell nobody rang while the holder was away.
 
 **Rows, moves and settings**
 
@@ -448,7 +463,8 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
 - **D24 — pens are title.** Each premises is a `requires.title` extent under `/world/saxonberg` with the holder
   § 8l names, and each room's prose names the pen and the command that reads its system. The plan does not re-declare
   `/world/saxonberg` itself (platform's line stands).
-- **D25 — Market Street's power is rows:** a `Feeder` whose one source is the intertie, a `Utility` the Prime
+- **D25 — power is rows, in both places.** Saxonberg gets the same set under its own names (*the Saxonberg intertie*,
+  on the Fenced Lot's edge of Court Street; a feeder; the same state utility appoints). Market Street's: a `Feeder` whose one source is the intertie, a `Utility` the Prime
   Minister's office appoints (eternal-city-slate § 6k), `feeder:` on the pack's extents, `publicLighting` on the three
   street rows, `ElectricLight` rows in the premises. The Locality names the grid as its `supply`.
 - **D26 — works whichever of build-3 and this lands first.** Every step names a row by **template path**; the build
@@ -456,26 +472,34 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   position. This build names no folded pack id (its drive names only live packs), adds no file to a folded pack, and
   ends with **no live row naming `/world/terminus`**, checked by a grep in W7. If build-3 lands second, its `git mv`
   of the files W7 moved finds them gone and drops them; the MR says so and names the files.
+- **D27 — the runner.** Dave's Bar gains a position `runner` (`noun: runner`, `purchases: true`, `hiring: on-the-spot`,
+  `headcount: 2`, `wageRate: 0`), so `job apply` at the bar seats a player who may `wallet use house` and buy at the
+  trade counters. Mara's bounty is then completable by a player in a live world. The seat is a row on
+  `saxonberg-lounge/content/world/lounge/idea/business.yaml`; no code.
+- **D28 — the Saxonberg Post** is `/world/saxonberg/idea/saxonberg-post`, a `Business` (so its tips box has a house):
+  a chair `editor-in-chief` (`headcount: 1`, vacant) and a seat `moderator` (`headcount: 2`, `hiring: members`,
+  `requires.member` the guild, named back in the guild's `hiredBy`). `appointingAuthority: { kind: office, office:
+  prime-minister }` — the vacancy rule's answer while no Editor in Chief sits; handing appointment to the chair is the
+  journalism slate's, with the Post's charter. The seat carries no `moderates:` grant (who moderates is not this
+  build's).
 
 ## ⭐⭐ Host placement
 
 | what | host | what composing it claims about the others | flag |
 |---|---|---|---|
-| `accessRecord` | `LockableMixin` | every lockable thing *may* name people. True of the concept (a lock's secret is a shape, a string or a record); empty on 13 of 17 rows today | **F1 — 4 of 17** |
-| `tradeOnly` | `Stock` | every counter may be trade-only; four are | **F2 — 4 of 44** |
-| `reports` | `Flagstaff` | every flagstaff may report an office; ships' staffs never will | **F3 — 1 of 2 rows; no ship's staff** |
-| `answersTo` | `Bell` | every cast bell may call an office; five do not | **F4 — 1 of 6** |
-| `watches` | `OnAirSign` | every sign may watch another room; one does | **F5 — 1 of 4** |
+| `accessRecord` | `LockableMixin` | every lockable thing *may* name people. True of the concept (a lock's secret is a shape, a string or a record); empty on 13 of 17 rows today | RULED F1 — kept (4 of 17) |
+| `tradeOnly` | `Stock` | every counter may be trade-only; four are | RULED F2 — kept (4 of 44) |
+| `reports` | `OfficeFlagstaff` | every office's flagstaff reports one | RULED F3 — a class; every row yes |
+| `answersTo`, `unanswered` | `OfficeBell` | every office's bell answers to one | RULED F4 — a class; every row yes |
+| `watches` | `OnAirSign` | every sign may watch another room; one does | RULED F5 — kept (1 of 4) |
 | `exitWords` seam | `ExitableVessel` | every vessel words its own door; three keep the default | 1 of 4 classes overrides — a default that is the right answer, not a "no" |
 | `narration` | `TeleportOptions` | any teleport may be worded by its caller | one caller of many; an option, absent elsewhere |
 | the house rule, the clocks | `TpaBooth` | every booth keeps the rule | 2 of 2 |
 | `hints.tpa-jump` | the traveller's own settings | set on whoever rides | every rider |
 | the list | a document under the Authority | — | holds only listed people |
 
-⛔ **F1–F5 are put to the owner at the once-over; the build does not start on an unanswered one.** F3 and F4 have a
-clean alternative the owner may prefer: a thin platform class each (a staff and a bell that exist only to answer for an
-office), on which every row answers yes. The requirements' Placement says *rows of things that already exist*, which
-is why the plan puts fields on the shipped classes.
+F1–F5 are **ruled** (top of this doc). The two new classes share their base's row shape and add one required field
+each, so `lint:instanceable` and `lint:row-repeats` hold with no exemption.
 
 No guard re-narrows a host. **P13 (a person and an NPC):** the record reads `EmployedMixin`, on `Character`; the
 booth's rule reads bodies; the first-jump mark reads `EnvironmentMixin`. The flag and the bell answer to a Compact
@@ -560,7 +584,7 @@ the snapshot; `docs/subsystems/boundary.md` § Locking. A testbed row is not nee
 same tick; a member of the named body passes; `lock` / `unlock` follow the record; `boundary` and `water-supply` wire
 files unchanged. **Commit:** `feat(lock): a lock can admit by record — a seat's holder, a body's member`.
 
-### W2 — the booth and the jump (D1–D10) · needs G5, G6
+### W2 — the booth and the jump (D1–D10)
 
 `Mobile.teleport` `narration`; `ExitableVessel` seam; `tpa/src/thing/TpaBooth.ts`; the two kinds, the interior light,
 the document kind, the two reasons rows; `FastTravel.ride` narration and the mark; `docs/subsystems/fasttravel.md`
@@ -569,7 +593,7 @@ the document kind, the two reasons rows; `FastTravel.ride` narration and the mar
 out; the ask and the show-out on a staged clock; three marks list, the term lifts it; first jump once, then the chime;
 `first-hour` wire file green. **Commit:** `feat(tpa): the booth — one at a time, a plain chime, the first jump once`.
 
-### W3 — counters (D13–D17) · needs G7
+### W3 — counters (D13–D17)
 
 `tradeOnly`, `count`, the two skin keys, the `trade-only` reason; `buy.yaml`; the bank controllers' two prints;
 `TipController`; the `Extra` test from W0 and its fix; `docs/subsystems/retail.md`, `attendant.md`.
@@ -577,14 +601,15 @@ out; the ask and the show-out on a staged clock; three marks list, the term lift
 a counter with a voice says it; `tip` names the jar; an `Extra` serves an order.
 **Commit:** `feat(retail): trade-only counters, a count, a counter's own voice`.
 
-### W4 — the office's signals (D19, D20, D20b) · F3–F5 answered first
+### W4 — the office's signals (D19, D20, D20b)
 
-`OnAirSign.watches`, `Flagstaff.reports`, `Bell.answersTo`, the `bell-rang` reason; unit tests; `display.md` is not
+`OnAirSign.watches`, `OfficeFlagstaff`, `OfficeBell` (and the owed-notice attach — D20b), the `bell-rang` reason; unit tests; `display.md` is not
 touched (no screen). **Acceptance:** a sign lights for a broadcaster in the watched room; the staff reads *flies* with
-the office-holder in the named place and *bare* without; a ring reaches the holder's body elsewhere and nobody else.
+the office-holder in the named place and *bare* without; a ring reaches the holder's body elsewhere and nobody else; a ring
+while they are signed out reaches them at sign-in, once.
 **Commit:** `feat(platform): a flag that reports an office's presence, a bell that reaches it`.
 
-### W5 — Market Street (D1, D25; eternal-city-slate § 6o rooms 1–11) · needs G3
+### W5 — Market Street (D1, D25; eternal-city-slate § 6o rooms 1–11; prices § 6d)
 
 The zone, the Locality (with `_publicLighting`), the three street rows, the seven premises, the booth, console and
 mana main, Goodkin's branch (`BankCounter` row with `staffingPolicy: self-service` and its voice; a Business under
@@ -595,10 +620,10 @@ category has exactly one Market Street line. **Acceptance:** drive steps 5, 6, 7
 each of the eleven by day and at night. **Commit:** `feat(eternal-city): Market Street — eleven rooms, four shops, a
 bank, a booth`.
 
-### W6 — Saxonberg (D12, D17, D18, D24; saxonberg-city-slate § 8l, the lots) · needs G1, G2, G8
+### W6 — Saxonberg (D12, D17, D18, D24, D25, D28; saxonberg-city-slate § 8l, the lots)
 
 The zone, the Locality, the 22 places, the booth set, the Buttonwood (Business, barista, menu, back counter; the tea
-material, sack and recipe in `trade-cooking` / `trade-hospitality`), the Post (G8) and its tips box, the four keyed
+material, sack and recipe in `trade-cooking` / `trade-hospitality`), the Post (D28) and its tips box, the Saxonberg intertie, feeder and street lighting (D25), the four keyed
 doors, the watch-house, the courthouse, the Archive, the Central Bank, B Street, the guild's hall (its board shows a
 count — prose that names `house roster`, no names), the studio's set (the shipped broadcast desk, an `OnAirSign`) and
 green room (a sign that `watches` the set, the crew's jar), the Mall, the gate, the PM's office (the bell, the roped
@@ -606,7 +631,7 @@ stair), the two staffs, the three lots. Title extents per pen. **Acceptance:** `
 night; steps 10, 11, 14 by hand. **Commit:** `feat(saxonberg): the alpha's city — the Square to the Prime Minister's
 office`.
 
-### W7 — the moves and the repoints (D21–D23, D26) · G4 answered first
+### W7 — the moves and the repoints (D21–D23, D26, D27)
 
 1. `git mv` the guild, the studio (renamed *Pantera's Box Studios*; its seat unchanged) and the guild's ad into
    `saxonberg`; fix `hiredBy`, `requires.member`, `ads`, `postedBy`, `jobs`. ⚠ Stage the new path; no ` M` left.
@@ -616,7 +641,8 @@ office`.
    `saxonberg/src/__tests__/`, a tests-only `src/` as `rejection` has).
    Citers that build the path from pieces: grep `the-moderators-guild`, `bobalu-smallberries`, `ads/moderators-guild`,
    `'Organization'` joined with a guild leaf, and `Bobalu Smallberries Productions` as text.
-3. The bar's 37 `supplier:` values → the four shops' businesses, by § 2's table in eternal-city-slate.
+3. The bar's 37 `supplier:` values → the four shops' businesses, by § 2's table in eternal-city-slate; the `runner`
+   seat (D27).
 4. The lounge terminal's `routes:` → the two consoles; each console routes to the other and to the lounge.
 5. `fasttravel.bornWithNodes` (D22) and `reserve.indexBasket` (D21); the tests in the census re-run and fixed.
 6. `grep -rn "/world/terminus" packages/content/{platform,saxonberg-lounge,saxonberg,eternal-city,compact-law,tpa}` —
@@ -657,18 +683,18 @@ the content-reset note, the studio's empty account, the `lint:wire-content` rise
 | criterion | waves |
 |---|---|
 | reach both places by `teleport`; both on the board | W2, W5, W6, W7 |
-| every room walked and looked at, day and night, none dark | W5, W6 (**G1**) |
+| every room walked and looked at, day and night, none dark | W5, W6 (D25) |
 | each Saxonberg room names its pen; each board its command | W6 (D24) |
 | one person; an arrival never refused; idle shown out; a repeat blocker refused, then let in | W2 |
 | the first jump once; then the chime | W2 |
-| a runner restocks end to end; no supply line points at a missing place | W3, W5, W7 (**G3, G4**) |
+| a runner restocks end to end; no supply line points at a missing place | W3, W5, W7 (D27) |
 | stranger refused; holder or member admitted; leaving closes it | W1, W6 |
 | the guild admits through its ad; its board shows a count | W6, W7 |
 | the studio pays its crew; ON AIR lights while live | W4, W6, W7 |
 | the flag flies exactly while the PM is in the office; the bell reaches the PM | W4, W6 (⚠ D20's one stale read after a handover) |
 | after a restart, everything reads back | W8 step 16 |
 
-Nothing unmapped. Four criteria wait on a gap.
+Nothing unmapped, and nothing waits on a ruling.
 
 ## Test & gate strategy
 
@@ -688,13 +714,13 @@ Nothing unmapped. Four criteria wait on a gap.
   | 5 walk Market Street, `measure` | instant | — |
   | 6 Goodkin's | instant | — |
   | 7 TRADE ONLY | instant | — |
-  | 8 the restock | short · staged | `house appoint` a player to the bar's purchasing seat (G4); Mara's beat by the clock |
+  | 8 the restock | short · player (Mara's beat staged by the clock) | the player `job apply`s for runner at the bar, `wallet use house`, claims the bounty, rides, buys, rides home — no staged purchase |
   | 9 Saxonberg, every room | instant | — |
-  | 10 coffee | instant | the clock inside the barista's hours (G2) |
+  | 10 coffee | instant | — (always open) |
   | 11 the tips box; the Post's back room | instant · staged | `house appoint` to the Post's seat |
   | 12 constables' room; join the guild; members' room; leave | instant · staged | `house appoint`; `job apply` + the caretaker's admit |
   | 13 green room; ON AIR; payroll | instant · staged | a staged on-air phase (the broadcast wire file's helper); the studio's account funded; a pay tick |
-  | 14 the flag; the bell | instant · staged | the founder session as PM |
+  | 14 the flag; the bell; a ring with the PM signed out, read at sign-in | instant · staged | the founder session as PM |
   | 15 night | short · staged | the clock set past dusk |
   | 16 restart | staged | `restartWorld()` |
 
@@ -734,7 +760,6 @@ Nothing unmapped. Four criteria wait on a gap.
   [display-manifestation-slate](../slates/client/display-manifestation-slate.md).
 - **Booths everywhere, the lounge's included** → fast-travel-slate § The TPA booth.
 - **The runners' list, the grant, the price list** → eternal-city-slate.
-- **A missed ring kept for the Prime Minister** → nowhere yet (G9).
 
 ## Critical files
 
@@ -758,11 +783,10 @@ Nothing unmapped. Four criteria wait on a gap.
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| owner: G1–G10, F1–F5, the nine wrong-requirement items | — | — | the owner's |
 | W0 | — | 2 h | none — a guess |
-| W1 · W2 · W3 · W4 | W0; G5–G7; F1–F5 | 2 · 5 · 3 · 2 h | none |
-| W5 · W6 | W2–W4; G1–G3, G8 | 5 · 8 h | none — the prose is the wide part |
-| W7 | W5, W6; G4 | 3 h | build-3 measured 5–7 h for a larger citer sweep |
+| W1 · W2 · W3 · W4 | W0 | 2 · 5 · 3 · 2 h | none |
+| W5 · W6 | W2–W4 | 5 · 8 h | none — the prose is the wide part |
+| W7 | W5, W6 | 3 h | build-3 measured 5–7 h for a larger citer sweep |
 | W8 drive · walk · lints · suite | W7 | 3 h · 30 min · 10 min · 45 min | other builds' last runs |
 
 → about four build days to an open MR · risks: the list's write standing (+2 h), the barista (+2 h), a second round on
