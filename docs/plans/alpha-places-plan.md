@@ -589,6 +589,10 @@ the snapshot; `docs/subsystems/boundary.md` § Locking. A testbed row is not nee
 same tick; a member of the named body passes; `lock` / `unlock` follow the record; `boundary` and `water-supply` wire
 files unchanged. **Commit:** `feat(lock): a lock can admit by record — a seat's holder, a body's member`.
 
+> **W1 — DONE (1029eff650).** `AccessRecord` validates in its constructor (no new static); `opensFor` reads the record
+> first, then the key; the refusal appends `getLock().record.notice`. Lock/Lockable/Door/Employed/BerthExit/Gate tests
+> green. C6 confirmed: an ex officio chair (the High Constable) has no `Employment`, so no record names it.
+
 ### W2 — the booth and the jump (D1–D10)
 
 `Mobile.teleport` `narration`; `ExitableVessel` seam; `tpa/src/thing/TpaBooth.ts`; the two kinds, the interior light,
@@ -619,6 +623,18 @@ out; the ask and the show-out on a staged clock; three marks list, the term lift
 a counter with a voice says it; `tip` names the jar; an `Extra` serves an order.
 **Commit:** `feat(retail): trade-only counters, a count, a counter's own voice`.
 
+> **W3 — DONE (67a099ec1d, with W0 checks 4–5).** ⚠ **D18 was false**: an order's craft never draws from a priced
+> container (`gatherMatter` skips it — goods for sale are the shop's), so the Buttonwood's coffee and tea stand loose
+> or in an open container, as the bar's do (test pins it). D17's test failed first: an `Extra` reads no competence
+> (claims are `Cast`'s), so `Advancement.holdsCompetence()` (default true; `Extra` false) and `canMakeImpl` lets a role
+> make what its on-shift seat in that room serves. `BankCounter` now composes `AttendantMixin` (it had no `skin`) — a
+> class gaining a mixin the plan did not list. The sale line now reads `You buy <what> for <price> (charged to
+> <house>).` for every counter (the corpo key is no longer said). Trade-only refuses before the item is matched;
+> `greet` prints as authored (two lines allowed), `served` follows the outcome; both only on a sale. `count` is parsed in
+> the controller (a positional number arrives raw). New reason `count-not-taken` (*<Seller> sells one at a time.* —
+> words the build chose). `tip` names the jar on the self line only. ⚠ The `stocks` brain buys one at a time: a
+> keeper restocking from a trade-only counter needs a purchasing seat.
+
 ### W4 — the office's signals (D19, D20, D20b)
 
 `OnAirSign.watches`, `OfficeFlagstaff`, `OfficeBell` (and the owed-notice attach — D20b), the `bell-rang` reason; unit tests; `display.md` is not
@@ -626,6 +642,12 @@ touched (no screen). **Acceptance:** a sign lights for a broadcaster in the watc
 the office-holder in the named place and *bare* without; a ring reaches the holder's body elsewhere and nobody else; a ring
 while they are signed out reaches them at sign-in, once.
 **Commit:** `feat(platform): a flag that reports an office's presence, a bell that reaches it`.
+
+> **W4 — DONE (09fb1c6d92), one follow-up running.** `OfficeBell` is `SingletonMixin(Bell)` — `lint:instanceable`
+> invariant 15 refuses a persistable class that is neither container nor body, so a held ring needs a durable store
+> other than the bell (follow-up: the told-once notice path, else a register keyed by office). `Ringable.struck(by)`
+> now receives the ringer. Flag words: *The flag flies <where>.* / *<Its name> is bare.* A watching sign says
+> *somebody in the set is on the air*. Abstract kind rows `/platform/thing/office-flagstaff`, `office-bell`.
 
 ### W5 — Market Street (D1, D25; eternal-city-slate § 6o rooms 1–11; prices § 6d)
 
