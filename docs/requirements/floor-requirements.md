@@ -117,6 +117,46 @@ Ruled, one question at a time:
   elects its Guild Master by the same nominations → close → ranked vote → seating (the Clerk attests); it passes
   guild rules as bills under its own path by its own majority; no executive veto. At a path the guild holds.
 
+**The surface for bodies** (approved by the owner, 2026-12-11). Every Compact line above is unchanged; a body's own
+lines reuse the approved ones with its names filled in (*The Moderators' Guild* where the Compact says *The Capital
+House*; *Guild Master of the Moderators' Guild* where it says *Speaker of the Capital House*). Commands take
+`--in <body>` (its path, or its last word when unambiguous; default the Compact).
+
+```
+> election --in moderators
+Guild Master of the Moderators' Guild — vacant. Nominations open: nobody standing.
+
+> election stand --in moderators "I'll publish every case's tally the day it closes."
+You stand for Guild Master of the Moderators' Guild. Your statement is on the record.
+
+> chamber --in moderators
+The Moderators' Guild — Guild Master: vacant · members 9 · quorum 3 of 9 · waiting certification: none
+
+> bill --in moderators
+Seeking a second: none.
+On the floor: none.
+
+> bill draft "Publish every tally" --in moderators      (someone not on its roll)
+You are not on the Moderators' Guild's roll.
+```
+
+| situation | words |
+|---|---|
+| `--in` names nothing | `There is no body called ‹word›.` |
+| `--in` is ambiguous | `‹word› names more than one body: ‹path›, ‹path›. Give the path.` |
+| an act by someone off the roll | `You are not on the ‹body›'s roll.` |
+| a house that is the whole body | the body's own name |
+| the elected seat | the seat's office name |
+| quorum by heads | `quorum 3 of 9` (heads), where a weighted house prints weight |
+
+**Lens pass for a body** (approved): **1** the same civic procedure in a second form — one house by heads against
+three by weight; the contrast is the lesson. **2** a group that holds its path writes its own government as data —
+houses, rule, executive — with no code. **3b** strong: a guild can elect a head the founder did not pick and pass its
+own rules. **4** one member one vote is the guild's choice written into its body, not the engine's; the engine holds
+no opinion on how a body weighs its members. **5** outside the fiction's epochs, as the floor. **6** nothing costs
+money; dues stay the charter's. **7** the criterion to act is the roll; the appeal is the guild's own process and, for
+eligibility, the court.
+
 ## ⭐ Standing at go-live — deliberate faucets only (the owner, 2026-12-10)
 
 - *"I dont want any standing being minted at all right now unless we're deliberate about how its being done all other
