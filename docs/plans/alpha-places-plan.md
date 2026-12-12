@@ -827,6 +827,10 @@ ticket agency (§ Ticket agencies item 3). ⭐ **Engineering decision for that p
 first-installer-wins setting (!861 W5's stopgap); a second agency needs the real shape — agencies as rows each pack
 contributes, merged by the reader (lens 2: a second agency is a row, no code), the Authority's record per the ruling.
 Not appended to the lounge's value.
+**Venue folders for !861's Market Street are this branch's** (build-3: re-laying it there would add a re-verification
+round to !861). What moves: `/world/eternal-city/{place,thing,idea,agent}/…` — goods in `thing/<family>/`, the
+Businesses in `idea/business/<shop>`, the carrier `idea/carrier`, the carter `agent/carter`; re-point the lounge's
+supply lines, `tpa.agencies`, the `eternal-city.dirty` wire drive and `e2e/tests/launch-world-fold-walk.spec.ts`.
 
 ## Reachability wiring
 
