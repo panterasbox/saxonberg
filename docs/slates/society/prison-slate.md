@@ -192,7 +192,7 @@ the basin the drinking water, the toilet **real**, since every body produces was
 sewer; a **slot in the door** where the ration comes; a **high narrow window** (day and night through it — time felt); a
 **shelf with paper and a pencil** (`write` — a statement for the court, a journal). What you can do: contest your case,
 read your record, eat, drink, rest, write, look out, and wait. The facility
-stands on the Fenced Lot ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8l). Meals per § 0h.
+stands on **the Fenced Lot** — confirmed (the owner: *"fenced lot is fine"*) — ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8l). Meals per § 0h.
 
 ### 0k. ⭐⭐⭐ The sentence — indeterminate: a minimum, then parole (2026-12-12) **[DECIDED — the owner: *"yes indeterminate"*]**
 
@@ -248,7 +248,6 @@ Two numbers follow:
 ### 0j. Still open
 
 - the jail subcommand's name and flags (requirements);
-- the facility's site confirmed as the Fenced Lot.
 
 ## 1. ⭐⭐⭐ Prison is a remedy, not a penalty for a crime type **[DECIDED — the owner]**
 
