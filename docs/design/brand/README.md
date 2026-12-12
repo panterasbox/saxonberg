@@ -101,8 +101,7 @@ rhombi that fall out of the shape. The hex also *is* a box, drawn in isometric.
 its moderation seat — becomes **Pantera's Box** plus a suffix. The owner: *"I'm gonna need discord mods … my personal
 staff is also gonna mod my discord that's part of their job if they apply for it. and the Discord is named Pantera's Box.
 so that kind of settles that, just the actual last part of the name if we append anything at all. I do kind of like
-'studio' because it works for broadcast studio and game studio."* **Leaning: Pantera's Box Studio**; the suffix is not
-final. The staff's job includes moderating the Discord.
+'studio' because it works for broadcast studio and game studio."* **Decided: Pantera's Box Studios** — plural (the owner, 2026-12-11: *"it's Studios plural"*). The staff's job includes moderating the Discord.
 
 **Still open:**
 

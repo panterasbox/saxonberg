@@ -503,7 +503,7 @@ outright."* Saxonberg is **in the alpha** — the Saxonberg Post lives there —
    - **The homepage's show slot belongs to the office**, not the person: it carries the PM's stream, and the day the
      owner no longer holds the seat, the slot carries whoever does — or nothing. (front-page-slate's show tile, keyed to
      the office.)
-   - **The studio is on B Street**, beside the guild hall: Pantera's Box Studio stays the owner's company and premises,
+   - **The studio is on B Street**, beside the guild hall: Pantera's Box Studios stays the owner's company and premises,
      producing the PM's broadcast — near the seat, not inside the Residence. (Reversible: a room.)
    - **The rules for the PM's stream** (the pen test — a segment is the office acting only when it uses the PM's pen;
      talking never is):

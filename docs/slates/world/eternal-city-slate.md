@@ -401,7 +401,7 @@ broadcast from that's not the lounge or the bar."*
   studio is simply where the owner stands to broadcast.
 - **Nothing fancy, and never a workplace** — the show's moderators work from anywhere, in channels
   (saxonberg-city-slate § 4).
-- **Operated by the owner's company** — Bobalu Smallberries Productions, renamed Pantera's Box + a suffix, leaning *Studio* (2026-12-11, [brand README](../../design/brand/README.md)), which pays the show's mods
+- **Operated by the owner's company** — Bobalu Smallberries Productions, renamed **Pantera's Box Studios** (2026-12-11, [brand README](../../design/brand/README.md)), which pays the show's mods
   ([moderation-slate](../society/moderation-slate.md) § 25d); a private premises, not the state's.
 - ⛔ **The show's team is not on the homepage** — *"they report directly to me, not the game."* The
   homepage's shipped show tile (live · offline · next show) is unchanged.
