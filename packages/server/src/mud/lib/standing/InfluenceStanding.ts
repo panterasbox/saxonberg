@@ -55,6 +55,14 @@ export class InfluenceStanding {
     public readonly band: Band
   ) {}
 
+  /**
+   * Whether there is any standing here at all — `standing` says *none yet*
+   * for a stock with nothing in it rather than a band (floor D109).
+   */
+  isNone(): boolean {
+    return this.scalar <= 0;
+  }
+
   /** A neutral, zero standing tagged with `stock`. */
   static zero(subject: string, stock: Stock): InfluenceStanding {
     return new InfluenceStanding(subject, stock, 0, Band.fromScalar(0));

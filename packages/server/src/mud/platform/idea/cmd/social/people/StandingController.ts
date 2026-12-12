@@ -7,8 +7,9 @@
  * influence stocks — **play** (consumer), **make** (labor) and **fund**
  * (capital — the real-dollar support the capital ledger records, shown as
  * its band and its alpha units). ⭐ With the play and labor faucets off at
- * go-live (floor G15, D28) the Play and Make lines say where each stands —
- * *the grant only*, *none yet* — in their rows' words. The presence/regard
+ * go-live (floor G15, D28) Play says *the grant only* in its row's words;
+ * Make says *none yet* (its row) while the account's labor is zero, and its
+ * band once an office's merit award has given it some (floor D109). The presence/regard
  * line is gone (owner, 2026-12-11, floor D55): with no played buckets
  * written it only ever said "You have not yet shown up." Never a raw
  * scalar but Fund's units (register D6: the precise number is reserved
@@ -46,10 +47,9 @@ export default class StandingController extends CommandController<StandingModel>
       MessageApi.scene(actor).topic(TOPIC).toSelf(Mml.fromMarkup(lines.map((l) => Mml.escape(l)).join('\n'))).send();
       return;
     }
-    // ⭐ Play and Make are worded by their rows (floor G15): with the
-    // faucets off, the grant is play's only source and labor has none.
+    // ⭐ Play is worded by its row (floor G15): with the faucets off, the
+    // grant is play's only source.
     const playLine = await this.lineOf(PLAY_LINE);
-    const makeLine = await this.lineOf(MAKE_LINE);
     // ⚠ Where Make and Fund are shown is the shared host seam's answer, so
     // this verb, the `score` digest and the live dashboard field cannot
     // report different standings — they run the same roll-up.
@@ -67,7 +67,12 @@ export default class StandingController extends CommandController<StandingModel>
     const accountLines: string[] =
       makeStanding.at === 'here'
         ? [
-            makeLine.toString(),
+            // ⭐ Make's row while the account has no labor; its band once a
+            // merit award (a ledger line, the only labor source) gives it
+            // some (floor D109).
+            makeStanding.standing.isNone()
+              ? (await this.lineOf(MAKE_LINE)).toString()
+              : Mml.escape(`Make (creation): ${makeStanding.standing.band.name}.`),
             ...(fundStanding.at === 'here'
               ? [Mml.escape(StandingApi.fundLine(fundStanding.standing.scalar, fundStanding.standing.band.name))]
               : []),

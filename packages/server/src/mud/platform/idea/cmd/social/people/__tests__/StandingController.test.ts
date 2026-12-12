@@ -1,7 +1,8 @@
 /**
  * StandingController — the self-view render. With the faucets off at
- * go-live (floor G15, D28) its Play and Make lines are their rows' words —
- * `Play: the grant only`, `Make: none yet`; the presence/regard line is
+ * go-live (floor G15, D28) its Play line is its row's words — `Play: the
+ * grant only` — and Make is `Make: none yet` while the account's labor is
+ * zero, its band once a merit award gives it some (D109); the presence/regard line is
  * dropped (owner, 2026-12-11, D55). It leaks NO raw scalar but Fund's units.
  *
  * The faucet reads are stubbed; the reason rows are the shipped ones, read
@@ -77,13 +78,13 @@ afterEach(() => {
  * shared seam; its band is no longer printed (floor G15), so a band set
  * here must never appear in the body.
  */
-function mockMakeBand(band: Band): void {
+function mockMakeBand(band: Band, scalar = 0): void {
   vi.spyOn(StandingApi, 'standingForHost').mockImplementation((host, stock) => ({
     at: 'here',
     standing: new InfluenceStanding(
       host.getTemplatePath() ?? host.stuffId,
       stock,
-      0,
+      stock === 'labor' ? scalar : 0,
       band,
     ),
   }));
@@ -123,6 +124,20 @@ describe('StandingController render', () => {
     expect(body).toContain('Play: the grant only');
     expect(body).not.toContain('shown up');
     expect(body).not.toContain('form a view');
+  });
+
+  it('⭐ Make prints its band once the account has labor — a merit award (D109)', async () => {
+    mockMakeBand(Band.of('established'), 20);
+
+    const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/awarded');
+    const ctrl = makeStuff(() => new StandingController());
+    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
+
+    const body = captured!.toString();
+    expect(body).toContain('Play: the grant only');
+    expect(body).toContain('Make (creation): established.');
+    expect(body).not.toContain('Make: none yet');
+    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false);
   });
 
   it('a row that will not word is a defect, never a quiet skip (P3)', async () => {

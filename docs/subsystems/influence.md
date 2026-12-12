@@ -308,14 +308,18 @@ or oppose.
 read-only self-view (afforded by `PersonaMixin`, sibling to `chronicle`).
 Renders all three stocks as **bands**, keyed on the actor's durable
 `templatePath`. Bands throughout, never raw scalars (D6). Since the floor
-build (G15) the Play and Make lines are rows: *Play: the grant only*
-(`standing-play-grant`) and *Make: none yet* (`standing-make-none`); the
-presence-and-regard line under Play is dropped (D55 — with no played bucket
-written it told everyone they had not shown up). **Fund** is build-4's.
+build (G15) the Play line is a row, *Play: the grant only*
+(`standing-play-grant`); Make is *Make: none yet* (`standing-make-none`)
+while the account's labor is zero (`InfluenceStanding.isNone()`) and
+*Make (creation): <band>.* once an office's merit award has given it some
+(floor D109). The presence-and-regard line under Play is dropped (D55 —
+with no played bucket written it told everyone they had not shown up).
+**Fund** is the capital ledger's band and alpha units (`StandingApi.fundLine`);
+`--ledger` / `--held` read the capital ledger.
 
 ## Tuning (AppSettings, no code defaults)
 
-- `producer.bucketSeconds` / `producer.decayHalfLife` — the labor
+- `labor.bucketSeconds` / `labor.decayHalfLife` — the labor
   faucet's bucket width + real-time recency half-life (mirror participation).
 - `conviction.buildPeriodSeconds` — the linear conviction ramp period, in
   game seconds (read by the floor's count).
