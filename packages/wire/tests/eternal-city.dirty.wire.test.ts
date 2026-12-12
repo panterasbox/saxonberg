@@ -18,9 +18,7 @@
  * Staged (the requirements' `staged` tag), always through the harness, never
  * by a verb a player could not type: the clock (4, 10, 12a), the bar's buying
  * seat for a trade buyer (7, 12c — `stage(business, 'appoint', …)`), the
- * houses' working capital and the newcomer's fare (the reserve's override —
- * see the drive record: a live world boots every account at zero), the short
- * line (10 — the rail ships empty, so the keeper's first beat finds every
+ * short line (10 — the rail ships empty, so the keeper's first beat finds every
  * line short), the overload (12d) and the cut feeder (B2 for 3/4).
  *
  * ⚠ `.dirty.`: a world of its own (the restart, the runners' list).
@@ -55,9 +53,8 @@ const BAR = '/world/lounge/place/bar';
 const CORNER = '/world/eternal-city/place/corner';
 const GOODKIN = '/world/eternal-city/place/goodkin';
 const BAR_HOUSE = '/world/lounge/idea/business';
-const RUNNERS = '/world/lounge/place/bar/records/runners';
+const RUNNERS = '/world/lounge/idea/business/records/runners';
 const INTERTIE = '/world/eternal-city/thing/intertie';
-const GOVERNOR = 'central-bank-governor';
 
 const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();
 const DARK = /pitch dark|too dark|can't see/i;
@@ -126,23 +123,6 @@ async function evalRead<T>(expr: string): Promise<T | undefined> {
     }
   }
   return undefined;
-}
-
-/** ⭐ Staging: the reserve's override, by the central bank's governor (the fundedAccount recipe, live). */
-async function fund(who: string, units: number): Promise<void> {
-  const gov = await Session.open(uniqueHandle('ec-gov'), { startLocation: GOODKIN, offices: [GOVERNOR] });
-  try {
-    const { said } = await say(gov, `reserve override ${units} to "${who}" "eternal-city drive staging"`);
-    expect(said, `the override for ${who}`).toMatch(/mints/i);
-  } finally {
-    gov.close();
-    const founder = await Session.open('founder', { startLocation: GOODKIN });
-    try {
-      await founder.cmd(`office vacate ${GOVERNOR}`);
-    } finally {
-      founder.close();
-    }
-  }
 }
 
 /** A Goodkin balance in zorkmids, read off `bank balance`. */
@@ -247,6 +227,11 @@ suite('Market Street, in the live world', () => {
     expect(listed.length, 'the runners\' list names the newcomer').toBe(listedBefore.length + 1);
 
     // Asked again: listed already, no second ticket.
+    // ⚠ A third "Looking for work?" inside the automod's one-minute window
+    // is a repeated line and trips its slow mode (the fix-round drive:
+    // `automod-slow`, and the talk ended). A person asking again a minute
+    // later is the honest pace; wait it out (real time).
+    await new Promise((done) => setTimeout(done, 65_000));
     expectOkTalk(await say(p, 'talk dave'));
     await choose(p, /Looking for work\?/);
     expect(await hear(p, 5_000)).toMatch(/You're on the list\. The board's by the door\./);
@@ -325,7 +310,9 @@ suite('Market Street, in the live world', () => {
   }, 120_000);
 
   it('step 7 — a trade buyer (staged: the bar\'s buying seat) buys at the grocer: the machine line, the goods in hand, the bar charged', async () => {
-    await fund("Dave's Bar", 200);
+    // ⚠ No reserve override (fix round): the bar's account is funded the
+    // way it is live — the Treasury's opening advance, asked by the house's
+    // operating-account read on its first purchase.
     await stage(BAR_HOUSE, 'appoint', { $character: p.handle }, 'head-bartender');
     const { said: wallet } = await say(p, 'wallet use house');
     note('7', wallet);
@@ -467,11 +454,22 @@ suite('Market Street, in the live world', () => {
     while ((await weekday()) >= 5) await advanceWorldClock('1 day');
     await rest(p);
     await toHour(8);
-    await fund('Market Street Carriers', 400);
     await rest(stager);
-    const beat = await say(stager, `eval ${BAR} --on mara return this.fireBeat('/lib/behavior/restocks')`);
-    note('10', `keeper's beat: ${beat.said.slice(0, 160)}`);
-    expect(beat.r.status, beat.said).toBe('ok');
+    // ⚠ Staged by PATH, not `eval … --on mara` (fix round): the first run's
+    // `--on mara` found nobody at 08:00 though Mara was live and acting —
+    // her own beat posted (the server log) while the stager's reach-scoped
+    // MQL missed her. The keeper's beat is fired on her row's live body
+    // (never stood up here: `findByTemplatePath`), asked again (bounded,
+    // real time) until her station has stood her up.
+    let fired: boolean | undefined;
+    for (let i = 0; i < 18 && fired !== true; i++) {
+      fired = await evalRead<boolean>(
+        `StuffApi.findByTemplatePath('/world/lounge/agent/mara')?.fireBeat('/lib/behavior/restocks') ?? false`,
+      );
+      if (fired !== true) await new Promise((done) => setTimeout(done, 10_000));
+    }
+    note('10', `keeper's beat: ${String(fired)}`);
+    expect(fired, "the keeper's beat fired on Mara").toBe(true);
     // To the bar: the booth, the fare home, and north.
     for (const w of ['go booth', 'teleport lounge', 'go north']) {
       const { r, said } = await say(p, w);

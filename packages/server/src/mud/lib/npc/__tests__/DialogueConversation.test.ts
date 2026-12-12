@@ -51,6 +51,14 @@ import { ExecutionContextApi } from "../../../api/execution-context";
 import { ProxyApi } from "../../../api/proxy";
 import { DocumentApi } from "../../../api/document";
 import { MixinApi } from "../../../api/mixin";
+import { CommandApi } from "../../../api/command";
+import { EmploymentApi } from "../../../api/employment";
+import { FrameKind } from "../../../api/execution-context";
+import { PersistenceManager } from "../../../../backend/PersistenceManager";
+import { spySaveMany } from "../../persistence/__tests__/pm-fake";
+import { matchesDocumentQuery } from "../../document/__tests__/document-query";
+import BusinessEntity from "../../../platform/idea/Business";
+import { VENUE_LIST_EFFECT } from "../../employment/VenueEffects";
 
 class TestRoom extends ContainerMixin(Idea) {}
 class TestNPC extends BeliefStoreMixin(
@@ -408,12 +416,73 @@ describe("DialogueConversation — effects", () => {
 });
 
 describe("DialogueConversation — who acts (eternal-city W5's first check)", () => {
-  it("a domain effect runs AS THE NPC that opened the conversation, after the player's pick", async () => {
+  /*
+   * ⚠ Rewritten in the fix round. The first version probed `getActor()`
+   * with no player command frame around the pick, so it proved the actor
+   * was the NPC and missed that the ACTING AUTHOR — what a document gate
+   * asks — is still the player (`runAsSelf` sets only the actor). The live
+   * walk found it: Dave's runners' list was refused (*you don't have
+   * permission to write that document*) and no ticket came. So the pick
+   * runs inside the player's command frame here, the list is filed for
+   * real (the store faked at the persistence layer only), and the effect
+   * after it — the ticket's stand-in — must still reach the player.
+   */
+  const HOUSE = "/test/venue/idea/business";
+  const LIST = `${HOUSE}/records/runners`;
+  let store: Map<string, Record<string, unknown>>;
+
+  function installStore(): void {
+    store = new Map();
+    let n = 0;
+    const pm = PersistenceManager.get();
+    vi.spyOn(pm, "isConnected").mockReturnValue(true);
+    vi.spyOn(pm, "find").mockImplementation(async (col: string, query: Record<string, unknown>) => {
+      if (col !== "documents") return [] as never;
+      return [...store.values()].filter((d) => matchesDocumentQuery(d, query)) as never;
+    });
+    vi.spyOn(pm, "save").mockImplementation(async (col: string, doc: Record<string, unknown>) => {
+      const id = (doc._id as string | undefined) ?? `id-${n++}`;
+      if (col === "documents") store.set(id, { ...doc, _id: id });
+      return id;
+    });
+    spySaveMany(pm);
+  }
+
+  /** Run `fn` inside a command frame the player gave, as dispatch does. */
+  function asPlayersCommand<T>(w: World, fn: () => T): T {
+    const ctx = CommandApi.createCommandContext({
+      commandGiver: w.player as never,
+      location: w.room as never,
+      commandText: "1",
+      executionId: "exec-w5",
+      commandId: "cmd-w5",
+      verb: "talk",
+      command: {} as never,
+    });
+    return ExecutionContextApi.runRoot(w.player, "test", () => {
+      ExecutionContextApi.tagCurrentFrame(FrameKind.Command);
+      ExecutionContextApi.updateCurrentFrameMetadata({ commandContext: ctx, causingCommandId: "cmd-w5", forced: false });
+      return fn();
+    }, { acting: { actor: w.player } });
+  }
+
+  it("the house files its runners' list though the player is the acting author, and the ticket still reaches the player", async () => {
+    installStore();
     const w = makeWorld();
-    let actor: unknown = "unset";
-    DialogueEffectRegistry.register("probe-actor", {
-      apply() {
-        actor = ExecutionContextApi.getActor();
+    const house =
+      StuffApi.findByTemplatePath<BusinessEntity>(HOUSE) ?? makeStuffAtPath(() => new BusinessEntity(), HOUSE);
+    // The house operates the bar Dave stands in.
+    const bar = makeStuffAtPath(() => new TestRoom(), "/test/venue/place/bar");
+    ContainmentApi.move(w.npc as never, bar as never);
+    ContainmentApi.move(w.player as never, bar as never);
+    const businessAt = vi.spyOn(EmploymentApi, "businessAt").mockReturnValue(house as never);
+    DialogueEffectRegistry.register("venue-list", VENUE_LIST_EFFECT);
+    let author: unknown = "unset";
+    let ticketFor: unknown = null;
+    DialogueEffectRegistry.register("probe-ticket", {
+      apply({ player }) {
+        author = ExecutionContextApi.getActingAuthor();
+        ticketFor = player;
       },
     });
     const tree: DialogueTree = {
@@ -421,14 +490,32 @@ describe("DialogueConversation — who acts (eternal-city W5's first check)", ()
       nodes: {
         root: {
           beat: "Hi.",
-          choices: [{ line: "Go on.", effects: [{ verb: "probe-actor" } as never, { verb: "end" }] }],
+          choices: [
+            {
+              line: "Looking for work?",
+              effects: [
+                { verb: "venue-list", path: LIST } as never,
+                { verb: "probe-ticket" } as never,
+                { verb: "end" },
+              ],
+            },
+          ],
         },
       },
     };
-    // `Behaved.converse` opens as the NPC (runAsSelf); stand that in here.
-    await TestHarnessApi.actAs(w.npc, () => openWith(w, tree));
-    await TestHarnessApi.actAs(w.player, () => w.pick(0));
-    expect(ProxyApi.identityOf(actor)).toBe(ProxyApi.identityOf(w.npc));
+    // `Behaved.converse` opens as the NPC (runAsSelf) inside the player's `talk`.
+    await asPlayersCommand(w, () => ExecutionContextApi.run(w.player, w.npc, "converse", undefined, () => ExecutionContextApi.runAsSelf(() => openWith(w, tree), { act: true })));
+    await asPlayersCommand(w, () => w.pick(0));
+    // The author a document gate would have asked is NOT the NPC (it is the
+    // player's command, or unattributable once the loop runs detached) …
+    expect(author).not.toBe("unset");
+    expect(author === null ? null : ProxyApi.identityOf(author)).not.toBe(ProxyApi.identityOf(w.npc));
+    // … and yet the list is filed, by the house …
+    const doc = await DocumentApi.read(LIST);
+    expect(doc?.getData().subjects).toEqual([w.player.getIdentityPath()]);
+    // … and the effect after it (the ticket) reached the player.
+    expect(ProxyApi.identityOf(ticketFor)).toBe(ProxyApi.identityOf(w.player));
+    expect(businessAt).toHaveBeenCalledWith("/test/venue/place/bar");
   });
 });
 

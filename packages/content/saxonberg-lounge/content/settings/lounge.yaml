@@ -21,4 +21,4 @@ settings:
   # hand. The grant is the Authority's record; the realm authors it here,
   # as it authors the born-with floor, because the TPA pack names no realm.
   - key: tpa.agencies
-    value: '[{"agent":"/world/lounge/idea/business","stops":["/world/eternal-city/thing/tpa-console"],"to":"/world/lounge/place/bar/records/runners"}]'
+    value: '[{"agent":"/world/lounge/idea/business","stops":["/world/eternal-city/thing/tpa-console"],"to":"/world/lounge/idea/business/records/runners"}]'

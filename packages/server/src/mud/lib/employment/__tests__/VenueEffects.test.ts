@@ -17,7 +17,7 @@ import { BrainMoves } from "../../behavior/BrainMoves";
 import NPC from "../../npc/NPC";
 import type { Stuff } from "../../stuff/Stuff";
 
-const LIST = "/test/venue/place/bar/records/runners";
+const LIST = "/test/venue/idea/business/records/runners";
 const BAR = "/test/venue/place/bar";
 
 afterEach(() => {
@@ -29,21 +29,38 @@ function person(key: string | null): Stuff {
 }
 
 describe("venue-list", () => {
-  it("adds the interlocutor to the house's list, as a venue-list document", async () => {
+  const house = { employs: () => true } as never;
+  const dave = { getContainer: () => ({ getTemplatePath: () => BAR }) } as unknown as Stuff;
+  function atTheBar(): void {
+    vi.spyOn(MixinApi, "isContainable").mockReturnValue(true);
+    vi.spyOn(EmploymentApi, "businessAt").mockReturnValue(house);
+  }
+
+  it("files the interlocutor on the house's list AS THE HOUSE, a venue-list document", async () => {
+    atTheBar();
     vi.spyOn(DocumentApi, "read").mockResolvedValue({ getData: () => ({ subjects: ["/a"] }) } as never);
-    const save = vi.spyOn(DocumentApi, "save").mockResolvedValue();
-    await VENUE_LIST_EFFECT.apply({ npc: person("/dave"), player: person("/newcomer"), effect: { verb: "venue-list", path: LIST } });
-    expect(save).toHaveBeenCalledWith(LIST, "venue-list", { subjects: ["/a", "/newcomer"] });
+    const save = vi.spyOn(DocumentApi, "saveAsBusiness").mockResolvedValue();
+    await VENUE_LIST_EFFECT.apply({ npc: dave, player: person("/newcomer"), effect: { verb: "venue-list", path: LIST } });
+    expect(save).toHaveBeenCalledWith(house, LIST, "venue-list", { subjects: ["/a", "/newcomer"] });
   });
 
   it("starts the list when there is none, and never lists a name twice", async () => {
+    atTheBar();
     const read = vi.spyOn(DocumentApi, "read").mockResolvedValue(null);
-    const save = vi.spyOn(DocumentApi, "save").mockResolvedValue();
-    await VENUE_LIST_EFFECT.apply({ npc: person("/dave"), player: person("/newcomer"), effect: { path: LIST } });
-    expect(save).toHaveBeenLastCalledWith(LIST, "venue-list", { subjects: ["/newcomer"] });
+    const save = vi.spyOn(DocumentApi, "saveAsBusiness").mockResolvedValue();
+    await VENUE_LIST_EFFECT.apply({ npc: dave, player: person("/newcomer"), effect: { path: LIST } });
+    expect(save).toHaveBeenLastCalledWith(house, LIST, "venue-list", { subjects: ["/newcomer"] });
     read.mockResolvedValue({ getData: () => ({ subjects: ["/newcomer"] }) } as never);
-    await VENUE_LIST_EFFECT.apply({ npc: person("/dave"), player: person("/newcomer"), effect: { path: LIST } });
+    await VENUE_LIST_EFFECT.apply({ npc: dave, player: person("/newcomer"), effect: { path: LIST } });
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("throws where no house operates", async () => {
+    vi.spyOn(MixinApi, "isContainable").mockReturnValue(true);
+    vi.spyOn(EmploymentApi, "businessAt").mockReturnValue(null);
+    await expect(
+      VENUE_LIST_EFFECT.apply({ npc: dave, player: person("/newcomer"), effect: { path: LIST } }),
+    ).rejects.toThrow(/no house operates/);
   });
 
   it("throws for someone with no identity to list", async () => {

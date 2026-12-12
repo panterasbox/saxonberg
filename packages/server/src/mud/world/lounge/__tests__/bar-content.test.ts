@@ -152,7 +152,7 @@ describe("Dave's Bar — runners, not staff", () => {
     const choices = Object.values(tree.nodes).flatMap((n) => n.choices ?? []);
     expect(choices.some((c) => c.effects?.some((e) => /house appoint/.test(e.command ?? "")))).toBe(false);
     const work = choices.filter((c) => c.line === "Looking for work?");
-    const takeOn = work.find((c) => c.guard?.some((g) => g.fact === "listed:/world/lounge/place/bar/records/runners" && g.value === false));
+    const takeOn = work.find((c) => c.guard?.some((g) => g.fact === "listed:/world/lounge/idea/business/records/runners" && g.value === false));
     expect(takeOn?.effects?.map((e) => e.verb)).toEqual(["venue-list", "tpa-ticket", "say", "end"]);
     expect(takeOn?.effects?.find((e) => e.verb === "say")?.line).toBe("On the house. Don't get lost.");
     const listed = work.find((c) => c.guard?.some((g) => g.value === true));

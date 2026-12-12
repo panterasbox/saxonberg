@@ -4,15 +4,19 @@
  * `BankDialogueEffect` shape. Registered by `NPC.onCreate`: a live NPC is
  * what makes them real.
  *
- * ⭐ Both run AS THE NPC: a conversation is the NPC's own act
- * (`Behaved.converse` opens it as itself), so whoever is acting when an
- * effect applies is the person the player is talking to — never the player.
+ * The conversation runs as the NPC (`Behaved.converse` opens it as itself),
+ * but ⚠ the ACTING AUTHOR is still the player: `runAsSelf` sets only the
+ * frame's actor, and the author is read off the player's command stack
+ * (`getActingAuthor`). So a document gate that asks the author would ask
+ * about the player (the live walk: *you don't have permission to write
+ * that document*).
  *
  * - `venue-list` `{ path }` — the house keeps a list (*its runners*): the
  *   interlocutor's identity path is added to the `venue-list` document at
- *   `path`, written as the NPC under the venue-records carve-out (only the
- *   house's own people may write `<operating location>/records/…`). One
- *   entry per call; a name already listed is not added twice.
+ *   `path`, filed AS THE HOUSE (`DocumentApi.saveAsBusiness`) — the house
+ *   operating where the speaker stands, and `path` must lie under that
+ *   house's own branch (`<business>/records/<list>`). One entry per call;
+ *   a name already listed is not added twice; no house here throws.
  * - `call-out` `{ who }` — the speaker calls a colleague to where it stands
  *   (a bartender fetching the owner out of the back). The colleague walks
  *   as itself (`NPC.answerCall`); nothing happens when `who` is not
@@ -32,14 +36,17 @@ const VENUE_LIST_KIND = "venue-list";
 export const VENUE_LIST_EFFECT: DialogueEffectHandler = {
   validate: (effect) =>
     typeof effect.path === "string" && effect.path !== "" ? [] : ["venue-list requires a string 'path'"],
-  async apply({ player, effect }) {
+  async apply({ npc, player, effect }) {
     const key = player.getIdentityPath();
     if (!key) throw new Error("venue-list: the interlocutor has no identity to list");
     const path = String(effect.path);
+    const place = MixinApi.isContainable(npc) ? (npc.getContainer()?.getTemplatePath() ?? "") : "";
+    const house = place === "" ? null : EmploymentApi.businessAt(place);
+    if (!house) throw new Error(`venue-list: no house operates where the speaker stands ('${place}')`);
     const raw = (await DocumentApi.read(path))?.getData().subjects;
     const subjects = Array.isArray(raw) ? raw.map(String) : [];
     if (subjects.includes(key)) return;
-    await DocumentApi.save(path, VENUE_LIST_KIND, { subjects: [...subjects, key] });
+    await DocumentApi.saveAsBusiness(house, path, VENUE_LIST_KIND, { subjects: [...subjects, key] });
   },
 };
 

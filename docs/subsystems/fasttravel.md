@@ -564,7 +564,7 @@ is printed into the issuer's hand and handed over.
 ⚠ **As built, the grants are a setting, `tpa.agencies`** (a JSON list of
 `{ agent, stops, to }`), authored by the realm — the lounge pack grants
 Dave's Bar Market Street for the people on
-`/world/lounge/place/bar/records/runners` — rather than a field on the
+`/world/lounge/idea/business/records/runners` — rather than a field on the
 Authority's row as the slate draws it, because the TPA pack names no realm.
 **A departure the owner will review.** Dave runs it from dialogue with the
 `tpa-ticket` effect ([npc-dialogue.md](./npc-dialogue.md)).

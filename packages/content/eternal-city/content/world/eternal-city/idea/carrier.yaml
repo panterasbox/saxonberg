@@ -18,6 +18,10 @@ data:
     - key: carter
       noun: carter
       label: on the road
+      # ⭐ Closed to players (owner ruling 2026-12-12): the state's carter
+      # is not a player job. Reviewed, and no ad names the seat, so there
+      # is nothing to apply through; the state appoints.
+      hiring: reviewed
       wageRate: 5
       duties:
         - brain: /trade/haulage/behavior/hauls

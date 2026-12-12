@@ -21,7 +21,7 @@ afterEach(() => vi.restoreAllMocks());
 
 const BAR = "/world/lounge/idea/business";
 const STREET = "/world/eternal-city/thing/tpa-console";
-const RUNNERS = "/world/lounge/place/bar/records/runners";
+const RUNNERS = "/world/lounge/idea/business/records/runners";
 const GRANT = JSON.stringify([{ agent: BAR, stops: [STREET], to: RUNNERS }]);
 
 const dave = { stuffId: "dave" } as unknown as Stuff;

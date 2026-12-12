@@ -81,10 +81,15 @@ function honest(said: string, cmd: string): void {
 test.setTimeout(900_000);
 
 test('the launch world: lounge, the bar, Dave\'s ticket, Market Street and home again', async ({ browser }) => {
-  // Dave keeps the office from 10 on every roster day: inside his hours.
-  await toHour(15, 19);
   const { page, handle, close } = await openWorldAs(browser, 'launch-world', { startLocation: BAR });
   try {
+    // Dave keeps the office from 10 on every roster day: inside his hours.
+    // ⚠ After login (fix round): a jump before it can leave Dave unstationed
+    // when the bartender calls. Then one game hour more, so the hourly
+    // roster tick runs inside his window and stations him.
+    await toHour(14, 17);
+    await route('/auth/test-clock', { advance: '3660 seconds' });
+    await page.waitForTimeout(5_000);
     await route('/auth/test-tire', { body: handle, pct: 0 });
 
     // The fold · the bar, its menu, an order; the lounge, and back.
@@ -120,7 +125,8 @@ test('the launch world: lounge, the bar, Dave\'s ticket, Market Street and home 
     const prices = await sayAwaiting(page, 'look register', /On the shelves:/);
     honest(prices, 'look register');
     expect(prices).toMatch(/tonic \(2\)/);
-    expect(prices).toMatch(/TRADE ONLY/);
+    // TRADE ONLY is the refusal's card (below), not the look's: the look
+    // says a card stands in the window and nothing more (fix round).
     honest(
       await sayAwaiting(page, 'buy tonic', /The register stays silent\. A card in its window reads: TRADE ONLY\./),
       'buy tonic',

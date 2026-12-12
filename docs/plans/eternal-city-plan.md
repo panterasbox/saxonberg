@@ -806,3 +806,39 @@ test-fixtures 298, trade-haulage 40, energy 186 ✓ (eternal-city, saxonberg-lou
 `reachability` (`stop` is a citation), `test-content` (W5's tests on `/test/` paths); **still red:** `folders` 848/841
 (the owner question), `act-nulls` 171/169, `mass` 228/205 (W3's import rows and consoles state no mass), `openings`
 (the Market Street carter's seat states no `hiring` — an owner call under G10).
+
+### Fix round 1 (2026-12-12)
+
+- **Regression check, default test world.** *aether-devices* 25/28 → **28/28**. The cause was the branch's: the Terminus
+  intertie stood up **twice**. The grid's `singleton` read raced the goods-yards props clone, and the server log said
+  *"did not stand up … found 2"*. Logs from worlds built on master show no duplicate. With that, the main ran on the
+  aqueduct house alone, and the dorm charger's 10 W shed the premises whole (*The lights go out.*). Fix: `Intertie`
+  composes `SingletonMixin`, as a TPA terminal does. *logistics.wire* stays **9/12**, and those reds predate the
+  branch (#300): the quay and the yards read dark at the boot hour, and `ship implant` ships something no avatar is
+  born with since aether-devices.
+- **Lints.** `mass` 228 → 188, re-pinned. The fixes sit on the kinds: the spirit-bottle kind states its glass, the
+  city-gate kind 400 kg, Market Street's trade-counter kind and bank wall a mass. `act-nulls` 171 → 169: the W1
+  `tradeRefusal` null is an `@nothing`. Owner rulings applied: `folders` ceiling 841 → 848 (+7 at the eternal-city
+  pack), and the carter's seat is `hiring: reviewed` with no ad, so it is closed to players.
+- **Transcript.** `teleport market`, `go out`.
+- **`look lamp` at the corner.** The console kind's tube keyword `lamp` became `gate lamp`.
+- **12a, authorship (coordinator A).** Inside a talk the acting author is the player, because `runAsSelf` sets only
+  the actor. `venue-list` now files the list **as the house** (`DocumentApi.saveAsBusiness`, kind `filed: business`).
+  The house is the one operating where the speaker stands. The list moved to `/world/lounge/idea/business/records/
+  runners`. The W5 test was rewritten inside a player command frame: it was red before the fix with the live refusal,
+  and is green after.
+- **The hand truck's way (B).** The lounge↔bar way gets `media: [ground]` where `LoungeWarren` wires it. It was a
+  kind row in the first runs; a new kind row raised `row-repeats` by one, so the medium is now set in code. Unit test:
+  the haulage gate's two questions both ways, red before the fix. In the live drive the truck rode out of the bar
+  (*out with the truck: The console chimes. Market Street…*). Why W6's kind attempt "removed the way" was not
+  reproduced: in this round's runs the kind-row version wired and crossed.
+- **Step 10 staging (C).** The reserve overrides are gone, so the houses fund the live way, by the opening advance.
+  The keeper's beat fires on Mara's live body by path: `--on mara` missed her while she was live and posting. With the
+  overrides gone, every post is refused (*you can't fund that reward*) and the grocer's keg sale too (*You can't
+  cover a keg of ale*). That is #295, the owner item. Steps 10, 11, 12c (the keg), 12d (follows 12c) are red for it.
+- **Walk (D).** The clock is staged after login, then one game hour for the roster tick. The look-register assertion
+  expected TRADE ONLY, which only the refusal says. **Walk ✓** (1.1 min): lounge → bar → Dave's ticket → Market
+  Street → home.
+- **Live drive** (narrowed live world, three runs; the last is authoritative): **20/25**. Red: 10, 11, 12c and 12d
+  (#295), and **12, the restart**. After the restart the account's roster came back empty (*no character on the
+  roster*), with the newcomer at Market Street and the hand truck hitched. **Not diagnosed. Open.**
