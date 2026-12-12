@@ -442,7 +442,7 @@ export function IntegrityMixin<TBase extends NestingConstructor<Stuff>>(Base: TB
       };
     }
 
-    public ringBy(_actor: Stuff): ActOutcome<RingFacts> {
+    public ringBy(actor: Stuff): ActOutcome<RingFacts> {
       const self = this as unknown as Stuff;
       const sound = this.ringSound();
       if (!MixinApi.isRingable(self)) return { ok: true, facts: { sound, signal: false } };
@@ -450,7 +450,7 @@ export function IntegrityMixin<TBase extends NestingConstructor<Stuff>>(Base: TB
       // through the audible system, and it remembers it was struck so a
       // listener (a ferryman across the water) can answer (river W16).
       if (MixinApi.isAudible(self)) self.emit(sound);
-      self.struck();
+      self.struck(actor);
       return { ok: true, facts: { sound, signal: true } };
     }
   };

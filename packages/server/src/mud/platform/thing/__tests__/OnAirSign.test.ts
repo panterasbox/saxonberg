@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ContainmentApi } from '../../../api/containment';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi, type AnyConstructor } from '../../../api/mixin';
-import { makeStuff } from '../../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import Location from '../../../lib/place/Location';
 import Thing from '../../../lib/stuff/Thing';
 import OnAirSign from '../OnAirSign';
@@ -86,6 +86,33 @@ describe('OnAirSign — lit by presence, derived', () => {
     ContainmentApi.move(b, booth);
     b.onAir = false;
     expect(sign.isLit()).toBe(false);
+  });
+
+  it('⭐ watches another place (alpha-places D19): lit by a broadcaster THERE, not here', () => {
+    const SET = '/world/test/place/set';
+    const set = makeStuffAtPath(() => new Location(), SET);
+    set.setShortDescription('set');
+    sign.setWatches(SET);
+    const b = makeStuff(() => new Broadcaster());
+    ContainmentApi.move(b, booth);
+    b.onAir = true;
+    // On the air in the green room itself: the lamp watches the set, so dark.
+    expect(sign.isLit()).toBe(false);
+    ContainmentApi.move(b, set);
+    expect(sign.isLit()).toBe(true);
+    expect(sign.getEmittedFlux().value).toBe(400);
+    expect(sign.getLong()).toMatch(/LIT — somebody in .*set is on the air/);
+    b.onAir = false;
+    expect(sign.isLit()).toBe(false);
+  });
+
+  it('a watched place that is not standing has nobody in it — dark, and a bad path throws', () => {
+    sign.setWatches('/world/test/place/nowhere');
+    expect(sign.isLit()).toBe(false);
+    expect(sign.getLong()).toMatch(/dark — nobody there/);
+    expect(() => sign.setWatches('the set')).toThrow(TypeError);
+    sign.setWatches(null);
+    expect(sign.getWatches()).toBe('');
   });
 
   it('stores nothing — no persistent field says it is lit', () => {

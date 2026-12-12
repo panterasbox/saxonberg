@@ -1,0 +1,12 @@
+# ⭐ An office's flagstaff — the KIND (alpha-places D20): the flag flies
+# exactly while the holder of an office stands in a named place, and the
+# staff is bare otherwise. It takes no physical flag. A row extends this and
+# states its own `reports: { office, place }`, its name and its words; it is
+# read with `look flagstaff` — *The flag flies over the Residence.* / *The
+# flagstaff over the Residence is bare.* (a name `flagstaff <where>` gives
+# the first sentence its `<where>`).
+abstract: true
+class: /platform/thing/OfficeFlagstaff
+data:
+  keywords: [flagstaff, flag, staff, pole]
+  _materialPath: /stuff/idea/material/wood/pine

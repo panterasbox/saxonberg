@@ -1,0 +1,9 @@
+# Told to the holder of an office when its bell is rung (alpha-places
+# D20b) — wherever they are, or at their next sign-in when they were away.
+# The bell answers to the SEAT, never a person (the Offices Act). The
+# requirements' words; `at` is the game clock's hh:mm.
+facts:
+  who: text
+  at: text
+says: "Someone rang at your office — {{ who }}, at {{ at }}."
+topic: session.notice

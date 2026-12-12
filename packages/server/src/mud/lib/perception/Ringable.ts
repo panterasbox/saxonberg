@@ -20,8 +20,8 @@ import { WorldClockApi } from '../../api/worldclock';
 export interface Ringable {
   /** When it was last rung, game-seconds; `-Infinity` when never. */
   getLastRungAtS(): number;
-  /** It was struck, now — the platform `ring` tells it. */
-  struck(): void;
+  /** It was struck, now, by `by` — the platform `ring` tells it. */
+  struck(by?: Stuff): void;
 }
 
 export function RingableMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -45,8 +45,14 @@ export function RingableMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       return this._lastRungAtS;
     }
 
-    /** @hook Struck now. Default: remember it (no clock — a unit world — remembers nothing). */
-    public struck(): void {
+    /**
+     * @hook Struck now, by `by` (the hand on the rope; absent when nothing
+     * struck it on purpose). Default: remember when (no clock — a unit world
+     * — remembers nothing); who rang is heard, not kept. An office's bell
+     * tells its office who rang (`OfficeBell`, alpha-places D20b).
+     */
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    public struck(_by?: Stuff): void {
       try {
         this._lastRungAtS = WorldClockApi.getNow().rawValue();
       } catch {
