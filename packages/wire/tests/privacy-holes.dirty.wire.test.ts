@@ -97,15 +97,15 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'privacy-holes.dirty.wire.test.ts',
-  // `terminus` ships the Moderators' Guild a constable is hired from (the
-  // court drive's precedent); `generic-objects` the person kind the testbed
-  // teller extends.
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
+  // `saxonberg` ships the Moderators' Guild a constable is hired from (the
+  // court drive's precedent; alpha-places D23); `generic-objects` the person
+  // kind the testbed teller extends.
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
 
 /** The guild a constable is admitted to before the Constabulary appoints them. */
-const GUILD = '/stuff/idea/Organization/the-moderators-guild';
+const GUILD = '/world/saxonberg/idea/the-moderators-guild';
 const CONSTABULARY = '/compact/constabulary';
 /** A governed eval runs inside a parcel its giver's committee holds. */
 const PARCEL = `--parcel ${TESTBED}`;

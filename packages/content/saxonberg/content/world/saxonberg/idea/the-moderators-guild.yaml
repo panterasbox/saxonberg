@@ -18,13 +18,17 @@
 # - `hiredBy` names each employer seat that hires its members; each of
 #   those seats names this guild back in `requires.member` (D8 — a pair
 #   counts only when both rows agree; `lint:openings` holds it): the
-#   Constabulary's constable, Bobalu Smallberries Productions' show
-#   moderator and the Saxonberg Post's moderator.
+#   Constabulary's constable, Pantera's Box Studios' show moderator and
+#   the Saxonberg Post's moderator.
 # - Being admitted hires you nowhere, and being away never ends membership
 #   (D14 — a membership seat is not a shift).
 #
-# Commons, not a place: a guild is nowhere (D10). ⚠ The path keys
-# employment records — moving it later is a data migration.
+# ⭐ Its house is on B Street (alpha-places D23): the hall and the members'
+# room are the guild's by title (a city grant at no rent). It stays an
+# ORGANIZATION, not a Business — it does not trade, and `operatingLocations`
+# is the trading face's field, so the hall names no operator; the roll is
+# read with `house roster at the-moderators-guild` from anywhere. ⚠ The path
+# keys employment records — the move from the commons was a content reset.
 class: /platform/idea/Organization
 data:
   name: "the Moderators' Guild"
@@ -39,10 +43,10 @@ data:
       wageRate: 0
       membership: true
       hiring: reviewed
-      ads: [/world/terminus/ads/moderators-guild]
+      ads: [/world/saxonberg/ads/moderators-guild]
       hiredBy:
         - { organization: /compact/constabulary, position: constable }
-        - { organization: /stuff/idea/Business/bobalu-smallberries-productions, position: show-moderator }
+        - { organization: /world/saxonberg/idea/panteras-box-studios, position: show-moderator }
         # ⭐ The Saxonberg Post's two moderator seats (alpha-places D28).
         - { organization: /world/saxonberg/idea/saxonberg-post, position: moderator }
   visibility: public

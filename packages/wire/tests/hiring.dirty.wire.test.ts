@@ -50,15 +50,16 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'hiring.dirty.wire.test.ts',
-  // `terminus` ships the Moderators' Guild, its ad and the realm's rows (W4).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
+  // `saxonberg` ships the Moderators' Guild, its ad and the show's company
+  // (alpha-places D23); `terminus` the realm's rows (the banking hall).
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg', 'terminus'],
   dirtyReason: DIRTY_REASON,
 });
 
 const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
-/** Plan D10's paths (W4 ships the rows, in the `terminus` pack). */
-const GUILD = '/stuff/idea/Organization/the-moderators-guild';
+/** The guild's path (W4 shipped the rows; on B Street since alpha-places D23). */
+const GUILD = '/world/saxonberg/idea/the-moderators-guild';
 /** What Iffy answers the guild's seven questions with, in order (§ 25c). */
 const IFFY_ANSWERS = [
   'constable, show moderator',
@@ -80,8 +81,8 @@ const GUILD_ASKS = [
   'Off-platform handles (Twitch, Discord, YouTube) — optional. Press enter to skip.',
 ] as const;
 const CONSTABULARY = '/compact/constabulary';
-/** Plan D10's path for the show's company (W5, the `terminus` pack). */
-const COMPANY = '/stuff/idea/Business/bobalu-smallberries-productions';
+/** The show's company (W5; Pantera's Box Studios on B Street since alpha-places D23). */
+const COMPANY = '/world/saxonberg/idea/panteras-box-studios';
 /**
  * The company is headed by its owner's account, named by his Twitch login
  * (archive D52); the founder's session links it, so the founder appoints the
@@ -90,14 +91,20 @@ const COMPANY = '/stuff/idea/Business/bobalu-smallberries-productions';
 const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
 /** The Office of the Prime Minister — it publishes the founding release. */
 const EXECUTIVE = '/compact/executive';
-/** Where Iffy clocks on from: the lounge, which the company does not operate. */
-const LOUNGE = '/world/lounge/place/lounge';
+/**
+ * Where Iffy clocks on: the studio's green room. Since alpha-places W7 the
+ * company operates its B Street premises (the set and the green room), so a
+ * show moderator clocks on there — no longer from anywhere (hiring D11 held
+ * only while the company had no premises). The green room's door admits the
+ * studio's seat holders by record (alpha-places D12).
+ */
+const GREEN_ROOM = '/world/saxonberg/place/green-room';
 /** A Goodkin branch, where a worker's balance is read (`bank` banks here). */
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 /** The founding release (requirements § Surface decisions; moderation-slate § 25d). */
-const FOUNDING_HEADLINE = 'Founding appropriation to Bobalu Smallberries Productions';
+const FOUNDING_HEADLINE = "Founding appropriation to Pantera's Box Studios";
 const FOUNDING_BODY =
-  "500 zorkmids from the treasury to Bobalu Smallberries Productions, founding capital for the show's moderation; " +
+  "500 zorkmids from the treasury to Pantera's Box Studios, founding capital for the show's moderation; " +
   'enacted by the founder, who owns the recipient; open to the first legislature\'s review.';
 const BAR = '/world/lounge/place/bar';
 const TESTBED = '/world/testbed';
@@ -435,7 +442,7 @@ suite('hiring — an ad, an application (W2)', () => {
     const again = await say(shopkeeper, `house decline ${shopHandsApp}`);
     expect(reasonOf(again.r)).toBe('hiring-decided');
 
-    // ⭐ The guild's ad (terminus, W4) and the chandlery's share a title:
+    // ⭐ The guild's ad (saxonberg, W4) and the chandlery's share a title:
     // two ads titled *Moderators' Guild* are told apart by number and by
     // who posted each.
     const tie = await say(bea, "job apply moderators' guild");
@@ -480,7 +487,7 @@ suite('hiring — an ad, an application (W2)', () => {
   /**
    * ⭐ **Iffy joins the guild** (steps 1–9, in order — W3's 3, 5, 8 and
    * W4's 1, 2, 4, 6, 7; step 9 is the staged shop's, above). The rows:
-   * `GUILD`, its ad, the constable's `requires.member` (terminus +
+   * `GUILD`, its ad, the constable's `requires.member` (saxonberg +
    * platform, W4). Step 2 fills `guildRun` — `iffyApp` (Iffy's application
    * number) and `founderHeard` (what the founder, signed in, heard when it
    * landed). Written, not run.
@@ -501,7 +508,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(ads.text, ads.text).toContain("constable — the Constabulary: hires members of the Moderators' Guild");
       // W5: the company's seat, its pay by the seat's own `payPhrase()` (G8).
       expect(ads.text, ads.text).toContain(
-        "show-moderator — Bobalu Smallberries Productions: hires members of the Moderators' Guild · 1 zorkmid a game-hour",
+        "show-moderator — Pantera's Box Studios: hires members of the Moderators' Guild · 1 zorkmid a game-hour",
       );
       const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
 
@@ -684,14 +691,14 @@ suite('hiring — an ad, an application (W2)', () => {
       note(`step 8: Bea's application ${app!} declined with a note while signed out; told once at sign-in; refused the constable seat`);
     }, 240_000);
 
-    it("step 14 [instant · player] — the founder appropriates 500z to Bobalu Smallberries Productions; the Office of the Prime Minister's release declares the conflict", async () => {
+    it("step 14 [instant · player] — the founder appropriates 500z to Pantera's Box Studios; the Office of the Prime Minister's release declares the conflict", async () => {
       const held = (t: string): number => Number(/holds: (\d+)/.exec(t)?.[1] ?? NaN);
       const advanced = (t: string): number => Number(/opening advances outstanding: (\d+)/.exec(t)?.[1] ?? NaN);
       const book0 = (await say(founder, 'treasury')).text;
       const appropriated = await say(founder, `treasury appropriate 500 to ${COMPANY}`);
       expectOk(appropriated.r);
       expect(appropriated.text, appropriated.text).toContain(
-        'The Treasury appropriates 500 zorkmids to Bobalu Smallberries Productions. The supply is unchanged.',
+        "The Treasury appropriates 500 zorkmids to Pantera's Box Studios. The supply is unchanged.",
       );
       // ⭐ D12: the company had no account; the appropriation opened it by
       // the shipped door. G5: the opening advance may land beside the leg,
@@ -712,17 +719,17 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(release!.publisher).toBe(EXECUTIVE);
       expect(release!.body).toContain('enacted by the founder, who owns the recipient');
       expect(release!.body).toContain("open to the first legislature's review");
-      note('step 14: 500z appropriated to Bobalu Smallberries Productions (its account opened at the act); the founding release is in the press room');
+      note("step 14: 500z appropriated to Pantera's Box Studios (its account opened at the act); the founding release is in the press room");
     }, 120_000);
 
     it('step 15 [short · player] — the founder appoints Iffy show moderator; Iffy clocks on from the lounge; two hours pass; `clock off` pays about 2z', async () => {
       const appointed = await say(founder, `house appoint ${iffy!.handle} to show-moderator at ${COMPANY}`);
       expectOk(appointed.r);
       expect(appointed.text, appointed.text).toMatch(
-        new RegExp(`${named(iffy!)} is now show-moderator at Bobalu Smallberries Productions\\.`, 'i'),
+        new RegExp(`${named(iffy!)} is now show-moderator at Pantera's Box Studios\\.`, 'i'),
       );
       const told = await iffy!.listen(800, { sinceDrain: true });
-      expect(told, told).toContain("You've been appointed show-moderator at Bobalu Smallberries Productions.");
+      expect(told, told).toContain("You've been appointed show-moderator at Pantera's Box Studios.");
 
       // Iffy's balance, read at a Goodkin branch (`bank` banks where you stand).
       const handle = iffy!.handle;
@@ -744,18 +751,18 @@ suite('hiring — an ad, an application (W2)', () => {
       };
       const before = await balance();
 
-      // ⭐ D11: the company has no premises, so the lounge is as good as anywhere.
+      // ⭐ The company's premises: Iffy clocks on in its green room.
       iffy!.close();
-      iffy = await Session.open(handle, { startLocation: LOUNGE });
+      iffy = await Session.open(handle, { startLocation: GREEN_ROOM });
       const on = await say(iffy, 'clock on');
       expectOk(on.r);
-      expect(on.text, on.text).toContain('You clock on at Bobalu Smallberries Productions. 1 zorkmid a game-hour.');
+      expect(on.text, on.text).toContain("You clock on at Pantera's Box Studios. 1 zorkmid a game-hour.");
       // Two game-hours, Iffy connected throughout (signing out ends the shift).
       await advanceWorldClock('2 hours');
       expect(iffy.isOpen()).toBe(true);
       const off = await say(iffy, 'clock off');
       expectOk(off.r);
-      expect(off.text, off.text).toContain('You clock off at Bobalu Smallberries Productions. The wage settles to your account');
+      expect(off.text, off.text).toContain("You clock off at Pantera's Box Studios. The wage settles to your account");
       const after = await balance();
       // About 2z: the rate times the game-hours stood (the clock may run a little past two).
       expect(after - before, `before ${before}, after ${after}`).toBeGreaterThanOrEqual(2);
@@ -848,8 +855,11 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(constables.text, constables.text).toMatch(new RegExp(named(iffy), 'i'));
       const company = await say(founder, `house roster at ${COMPANY}`);
       expect(company.text, company.text).toMatch(new RegExp(named(iffy), 'i'));
+      // On the company's premises (its green room), the show seat is the one to clock on to.
+      iffy.close();
+      iffy = await Session.open(iffyHandle, { startLocation: GREEN_ROOM });
       const on = await say(iffy, 'clock on');
-      expect(on.text, on.text).toContain('You clock on at Bobalu Smallberries Productions.');
+      expect(on.text, on.text).toContain("You clock on at Pantera's Box Studios.");
       expectOk(await iffy.cmd('clock off'));
       note(`step 17: after a restart — Dee's application ${deeApp!} with its answers, the founder's waiting count, Bea's decided jobs and her note, Iffy's membership and both seats all read back`);
     }, 2_400_000); // stop (a shutdown save takes 170–205 s; WIRE_STOP_GRACE) + a cold boot (867–1,620 s under load)
@@ -886,11 +896,11 @@ suite('hiring — an ad, an application (W2)', () => {
       // Iffy at least — every member counts, signed in or not (D7).
       expect(guild!.members).toBeGreaterThanOrEqual(1);
       expect(guild!.paid).toBe(false);
-      expect(guild!.ad).toBe('/world/terminus/ads/moderators-guild');
+      expect(guild!.ad).toBe('/world/saxonberg/ads/moderators-guild');
       const constabulary = guild!.employers.find((e) => e.name === 'the Constabulary');
       expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: false, line: 'keeping the peace as a constable' });
       expect(constabulary!.filled).toBeGreaterThanOrEqual(1);
-      const company = guild!.employers.find((e) => e.name === 'Bobalu Smallberries Productions');
+      const company = guild!.employers.find((e) => e.name === "Pantera's Box Studios");
       expect(company, text).toMatchObject({ seat: 'show-moderator', of: 3, paid: true });
       expect(company!.line, 'the seat authors no label, so the page draws no line').toBeUndefined();
       expect(company!.filled).toBeGreaterThanOrEqual(1);
@@ -920,7 +930,7 @@ suite('hiring — an ad, an application (W2)', () => {
     it("step 19 [instant · player] — the link's session half: `job ad <path>` signed in, from anywhere; a path naming nothing refused; the full guild's box absent", async () => {
       // The front page's link sends `job ad <path>` (G15).
       const reader = bea.isOpen() ? bea : founder;
-      const ad = await say(reader, 'job ad /world/terminus/ads/moderators-guild');
+      const ad = await say(reader, 'job ad /world/saxonberg/ads/moderators-guild');
       expectOk(ad.r);
       expect(ad.text, ad.text).toContain("Moderators' Guild — posted by the Moderators' Guild");
       // ⭐ From anywhere: the Lamplighters' ad is on nobody's board (its one

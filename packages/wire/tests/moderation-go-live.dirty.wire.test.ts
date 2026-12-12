@@ -112,8 +112,8 @@ const JUROR_AGE_S = 10 * 365 * 86_400;
 
 declareFile({
   file: 'moderation-go-live.dirty.wire.test.ts',
-  // `terminus` ships the Moderators' Guild a constable is hired from (hiring W4).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
+  // `saxonberg` ships the Moderators' Guild a constable is hired from (hiring W4; alpha-places D23).
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -764,7 +764,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(await dee.cmd('introduce'));
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
     // Dee as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
-    expectOk(await founder.cmd(`house appoint ${deeName} to member at /stuff/idea/Organization/the-moderators-guild`));
+    expectOk(await founder.cmd(`house appoint ${deeName} to member at /world/saxonberg/idea/the-moderators-guild`));
     expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
 
     const sentence = await say(dee, `mod ban ${beaName} --account --for 3d --yes`);

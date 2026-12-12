@@ -8,8 +8,8 @@ import { mintSession, enterWorld, runCommand, uniqueHandle, commandInput } from 
  * real client.
  *
  *   1  signed out, desktop: Make's block — the Moderators' Guild's box, its
- *      members and *membership is unpaid*, the Constabulary and Bobalu
- *      Smallberries Productions hanging off it with *filled of total* and pay,
+ *      members and *membership is unpaid*, the Constabulary and Pantera's
+ *      Box Studios hanging off it with *filled of total* and pay,
  *      *Shop hands* under ALSO HIRING; no participant's name
  *   2  signed out, phone width: the block stacks (guild, employers, ALSO
  *      HIRING) with no horizontal scroll
@@ -26,7 +26,7 @@ import { mintSession, enterWorld, runCommand, uniqueHandle, commandInput } from 
  *
  * Run: a test-world server on its own port and vite pointed at it —
  *
- *   AUTH_MODE=test SAXONBERG_TEST_WORLD=1 SAXONBERG_PACKS=…,terminus,test-fixtures … server on :2019
+ *   AUTH_MODE=test SAXONBERG_TEST_WORLD=1 SAXONBERG_PACKS=…,saxonberg,test-fixtures … server on :2019
  *   VITE_SERVER_URL=http://localhost:2019 VITE_WS_URL=ws://localhost:2019 vite --port 5179
  *   E2E_SERVER_URL=http://localhost:2019 E2E_CLIENT_URL=http://localhost:5179 \
  *     pnpm --filter @saxonberg/e2e exec playwright test hiring-walk
@@ -35,8 +35,8 @@ import { mintSession, enterWorld, runCommand, uniqueHandle, commandInput } from 
 const CLIENT_URL = process.env.E2E_CLIENT_URL ?? 'http://localhost:5173';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const MARKET = '/world/testbed/place/market';
-const GUILD = '/stuff/idea/Organization/the-moderators-guild';
-const GUILD_AD = '/world/terminus/ads/moderators-guild';
+const GUILD = '/world/saxonberg/idea/the-moderators-guild';
+const GUILD_AD = '/world/saxonberg/ads/moderators-guild';
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const AD_HEADLINE = "Moderators' Guild — posted by the Moderators' Guild";
 
@@ -88,7 +88,7 @@ test.describe('hiring — the walk', () => {
     await expect(desk.getByTestId('hiring-guild-meta')).toContainText(/a private guild · \d+ members? · membership is unpaid/);
     const employers = await desk.getByTestId('hiring-employer').allInnerTexts();
     expect(employers.join('\n')).toMatch(/The Constabulary[\s\S]*constable · \d+ of 5 seats filled[\s\S]*unpaid/);
-    expect(employers.join('\n')).toMatch(/Bobalu Smallberries Productions[\s\S]*show-moderator · \d+ of 3 seats filled[\s\S]*paid by the hour/);
+    expect(employers.join('\n')).toMatch(/Pantera's Box Studios[\s\S]*show-moderator · \d+ of 3 seats filled[\s\S]*paid by the hour/);
     await expect(desk.getByTestId('hiring-also')).toContainText('Shop hands · the testbed chandlery');
     // The block sits in Make's chamber, and nothing in it is a person.
     await expect(desk.getByTestId('chambers').locator('li', { hasText: 'Make' }).getByTestId('hiring')).toBeVisible();

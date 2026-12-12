@@ -59,9 +59,10 @@ settings:
   - key: reserve.defaultHorizonGameDays
     value: "30"
 
-  # The price index's basket: the NPC-shop counters (template paths,
-  # comma-separated) whose stocking asks are read against their base. An
+  # The price index's basket: the shop counters (template paths,
+  # comma-separated) whose stocking asks are read against their base — the
+  # four Market Street import shops the bar buys from (alpha-places D21). An
   # index over posted asks is journalism, never an oracle — the Gazette
-  # prints it.
+  # prints it. A counter a world does not ship reads as absent (par).
   - key: reserve.indexBasket
-    value: "/world/terminus/city/general-store/counter,/world/terminus/city/counting-houses/distributor/thing/counter"
+    value: "/world/eternal-city/market-street/thing/wine-merchant-counter,/world/eternal-city/market-street/thing/greengrocer-counter,/world/eternal-city/market-street/thing/grocer-counter,/world/eternal-city/market-street/thing/restaurant-supply-counter"

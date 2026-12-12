@@ -1,0 +1,20 @@
+# fasttravel — the born-with registration floor: which stops every traveler
+# is born knowing (the `settings` kind: merge-missing — a key the
+# app_settings singleton lacks is merged in; a value the operator changed via
+# `config` is never touched).
+#
+# ⭐ It lives with the platform, not with a realm pack (alpha-places D22):
+# the floor is the alpha's front door — the lounge every new player wakes
+# in, and the two places it rides to — and a world that does not ship a
+# stop named here reads it as nobody's (a credential names a path; nothing
+# is loaded by naming it). The TPA pack's own dials stay in `tpa`.
+#
+# A test that needs another stop on a fresh pass (a Terminus gate, the
+# newbie-wilds crossroads) sets this key in its own setup — never a second
+# copy in a pack.
+settings:
+  # The lounge (so a fresh player can always ride back to Dave's Bar — its
+  # free return works with no `tpa register`), the Market Street booth's
+  # console and the Saxonberg booth's console.
+  - key: fasttravel.bornWithNodes
+    value: /world/lounge/thing/terminal,/world/eternal-city/market-street/thing/console,/world/saxonberg/thing/console

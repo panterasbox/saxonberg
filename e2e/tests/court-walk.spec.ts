@@ -40,7 +40,7 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
 
 const PLAZA = '/world/testbed/place/plaza';
 /** The guild a constable is admitted to before the Constabulary appoints them (hiring W4). */
-const GUILD = '/stuff/idea/Organization/the-moderators-guild';
+const GUILD = '/world/saxonberg/idea/the-moderators-guild';
 const CONSTABULARY = '/compact/constabulary';
 const tag = Date.now().toString(36);
 

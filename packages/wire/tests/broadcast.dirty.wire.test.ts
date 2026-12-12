@@ -122,7 +122,8 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'broadcast.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures'],
+  // `saxonberg` ships the Moderators' Guild the constable is hired from (alpha-places D23).
+  packs: ['platform', 'test-fixtures', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -242,7 +243,7 @@ class TokenSocket {
 }
 
 /** The Moderators' Guild and the Constabulary — a constable files step 7's case. */
-const GUILD = '/stuff/idea/Organization/the-moderators-guild';
+const GUILD = '/world/saxonberg/idea/the-moderators-guild';
 const CONSTABULARY = '/compact/constabulary';
 
 /** The case number a seat's act gives (`Asked the court for 1 day: case 7.`). */

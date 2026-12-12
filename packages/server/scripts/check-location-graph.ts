@@ -214,13 +214,30 @@ function publishedAt(path: string, claims: ReadonlyMap<string, boolean>): boolea
  * Every travel stop's arrival room — read as DATA, by field name
  * (`seatIn`), because the kernel names no pack class. A stop is an
  * entrance to its zone: you can arrive there without walking in.
+ *
+ * ⭐ A stop may be seated in a fixture seated in a place — the TPA booth
+ * (alpha-places D1): the console's `seatIn` is the booth, the booth's is
+ * the street. The rider arrives inside the booth and steps out onto the
+ * street, so the PLACE the chain of seats ends at is the entrance. The
+ * walk follows `seatIn` row to row until it reaches a row that seats in
+ * nothing (bounded, so a cycle in bad data cannot hang the gate).
  */
 function travelSeats(rows: ReadonlyMap<string, TemplateRow>): Set<string> {
   const out = new Set<string>();
+  const seatOf = (path: string): string | null => {
+    const data = (rows.get(path)?.raw.data ?? {}) as Record<string, unknown>;
+    return typeof data.seatIn === "string" ? data.seatIn : null;
+  };
   for (const row of rows.values()) {
     const data = (row.raw.data ?? {}) as Record<string, unknown>;
     if (typeof data.seatIn === "string" && Array.isArray(data.routes)) {
-      out.add(data.seatIn);
+      let seat = data.seatIn;
+      for (let hops = 0; hops < 8; hops += 1) {
+        const next = seatOf(seat);
+        if (next === null) break;
+        seat = next;
+      }
+      out.add(seat);
     }
   }
   return out;

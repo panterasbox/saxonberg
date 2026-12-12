@@ -1,6 +1,6 @@
 /**
  * ⭐ **The Moderators' Guild, as shipped** (hiring W4 — D3, D10, D13): the
- * realm's guild row and its ad (this pack's), and the platform's constable
+ * guild row and its ad (this pack's, on B Street — alpha-places D23), and the platform's constable
  * seat that hires its members. The two rows name each other (D8); the pair
  * is proven both ways before boot by `lint:openings` — this reads each row
  * through the runtime classes, so a row the engine would refuse fails here.
@@ -25,11 +25,11 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     const constable = positionsOf(yamlAt('platform/content/compact/constabulary.yaml')).find((p) => p.key === 'constable')!;
     expect(constable.headcount).toBe(5);
     expect(constable.hiring).toBe('members');
-    expect(constable.requires).toEqual({ member: '/stuff/idea/Organization/the-moderators-guild' });
+    expect(constable.requires).toEqual({ member: '/world/saxonberg/idea/the-moderators-guild' });
   });
 
-  it("the guild: a private guild under a caretaker office with one unpaid membership seat, hired from by the constable", () => {
-    const row = yamlAt('terminus/content/stuff/idea/Organization/the-moderators-guild.yaml');
+  it("the guild: a private guild under a caretaker office with one unpaid membership seat, hired from by the constable, the show and the Post", () => {
+    const row = yamlAt('saxonberg/content/world/saxonberg/idea/the-moderators-guild.yaml');
     const data = row.data as Record<string, unknown>;
     expect(data.appointingAuthority).toEqual({ kind: 'office', office: 'clerk-of-the-courts' });
     expect(data.realm ?? 'ooc').toBe('ooc'); // the publisher default — lint:row-repeats deletes it
@@ -38,35 +38,36 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     expect(rest).toEqual([]);
     expect(member).toMatchObject({ key: 'member', noun: 'member', membership: true, wageRate: 0, hiring: 'reviewed' });
     expect(member!.headcount ?? null).toBeNull();
-    expect(member!.ads).toEqual(['/world/terminus/ads/moderators-guild']);
+    expect(member!.ads).toEqual(['/world/saxonberg/ads/moderators-guild']);
     expect(member!.hiredBy).toEqual([
       { organization: '/compact/constabulary', position: 'constable' },
-      { organization: '/stuff/idea/Business/bobalu-smallberries-productions', position: 'show-moderator' },
+      { organization: '/world/saxonberg/idea/panteras-box-studios', position: 'show-moderator' },
+      { organization: '/world/saxonberg/idea/saxonberg-post', position: 'moderator' },
     ]);
   });
 
-  it("⭐ Bobalu Smallberries Productions (W5 — D10, D11): the show's company, headed by Bobalu Smallberries' account, nowhere, paying a show moderator 1z a game-hour", () => {
-    const row = yamlAt('terminus/content/stuff/idea/Business/bobalu-smallberries-productions.yaml');
+  it("⭐ Pantera's Box Studios (W5 — D10, D11; alpha-places D23): the show's company, headed by Bobalu Smallberries' account, operating the set and the green room, paying a show moderator 1z a game-hour", () => {
+    const row = yamlAt('saxonberg/content/world/saxonberg/idea/panteras-box-studios.yaml');
     expect(row.class).toBe('/platform/idea/Business');
     const data = row.data as Record<string, unknown>;
-    expect(data.name).toBe('Bobalu Smallberries Productions');
+    expect(data.name).toBe("Pantera's Box Studios");
     // Headed by its owner, a person named by his public Twitch login (archive D52).
     expect(data.appointingAuthority).toEqual({ kind: 'account', twitch: 'Bobalu_Smallberries' });
     expect(data.realm ?? 'ooc').toBe('ooc');
-    // No premises: a show moderator clocks on from anywhere (D11).
-    expect(data.operatingLocations ?? []).toEqual([]);
-    // It banks where the city budget does — the appropriation opens it there (D12).
-    const budget = yamlAt('terminus/content/world/terminus/idea/budget.yaml').data as Record<string, unknown>;
-    expect(data.banksAt).toBe(budget.banksAt);
+    // Its premises on B Street — the crew jar's house; the seat fulfils
+    // nothing, so a show moderator still clocks on from anywhere (D11).
+    expect(data.operatingLocations).toEqual(['/world/saxonberg/place/set', '/world/saxonberg/place/green-room']);
+    // It banks at Goodkin, the realm's one branch (D12).
+    expect(data.banksAt).toBe('goodkin');
     const [seat, ...rest] = positionsOf(row);
     expect(rest).toEqual([]);
     expect(seat).toMatchObject({ key: 'show-moderator', noun: 'show-moderator', headcount: 3, hiring: 'members', wageRate: 1 });
-    expect(seat!.requires).toEqual({ member: '/stuff/idea/Organization/the-moderators-guild' });
+    expect(seat!.requires).toEqual({ member: '/world/saxonberg/idea/the-moderators-guild' });
     expect(seat!.payPhrase()).toBe('1 zorkmid a game-hour');
   });
 
   it("its ad: § 25c's questions in order — 6, plus 1 optional; read from anywhere", () => {
-    const ad = new Ad('/world/terminus/ads/moderators-guild', yamlAt('terminus/content/ads/moderators-guild.yaml'));
+    const ad = new Ad('/world/saxonberg/ads/moderators-guild', yamlAt('saxonberg/content/ads/moderators-guild.yaml'));
     expect(ad.title).toBe("Moderators' Guild");
     expect(ad.readFromAnywhere()).toBe(true);
     expect(ad.questions.map((q) => q.promptLine())).toEqual([

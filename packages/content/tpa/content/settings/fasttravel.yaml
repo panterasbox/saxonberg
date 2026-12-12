@@ -8,9 +8,9 @@
 # the pack imports them. A key NAME is shared vocabulary, so a typo fails;
 # the VALUES stay authored here.
 #
-# ⚠ `fasttravel.bornWithNodes` is deliberately NOT here — which of a realm's
-# stops every traveller is born knowing is realm content, and lives in
-# `world-seed`.
+# ⚠ `fasttravel.bornWithNodes` is deliberately NOT here — which stops every
+# traveler is born knowing is the front door's, and lives in `platform`'s
+# settings (alpha-places D22).
 settings:
   # Fast-travel — the TPA network fee (a flat base + a percentage) levied on
   # every PAID ride into the TPA operating budget (both budgets recirculate;

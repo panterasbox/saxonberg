@@ -1,7 +1,7 @@
 # The Charter of the Moderators' Guild — adopts the Model Guild Charter
 # (model-guild-charter), received law written by the founder, in force since
-# the code implemented it (the guild's row in the terminus pack:
-# /stuff/idea/Organization/the-moderators-guild). A PRIVATE guild (owner,
+# the code implemented it (the guild's row in the saxonberg pack:
+# /world/saxonberg/idea/the-moderators-guild). A PRIVATE guild (owner,
 # 2026-12-06): ⚠ owed to the code — the Guild Master leaves the Compact's
 # office list (lib/governance/Office.ts) and becomes the guild's own head.
 # Open: when the first election is held.
@@ -15,7 +15,7 @@ enactment:
   when: ""
   deliberation:
     - docs/slates/society/moderation-slate.md § 25c, § 25e, § 25f, § 25h
-    - packages/content/terminus/content/stuff/idea/Organization/the-moderators-guild.yaml
+    - packages/content/saxonberg/content/world/saxonberg/idea/the-moderators-guild.yaml
 cites: [model-guild-charter]
 articles:
   - id: '0'
@@ -56,7 +56,7 @@ articles:
           members.
         cites: [model-guild-charter/1]
         enforcement: wall
-        deliberation: [the guild row's hiredBy — the Constabulary's constables, Bobalu Smallberries Productions' show moderators]
+        deliberation: [the guild row's hiredBy — the Constabulary's constables, Pantera's Box Studios' show moderators, the Saxonberg Post's moderators]
       - id: "2"
         text: >-
           Its head is the Guild Master, elected by its members. Until the first

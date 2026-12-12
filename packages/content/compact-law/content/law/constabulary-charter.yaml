@@ -95,5 +95,5 @@ articles:
     title: Schedule
     provisions:
       - { id: S.1, text: "Constable seats: {constabulary.constableSeats}.", parameter: { key: constabulary.constableSeats, value: 5 } }
-      - { id: S.2, text: "The guilds whose members the High Constable may look to first: {constabulary.guilds}.", parameter: { key: constabulary.guilds, value: [/stuff/idea/Organization/the-moderators-guild] }, state: "uncodified — the Constabulary's row requires guild membership to appoint; that requirement must go" }
+      - { id: S.2, text: "The guilds whose members the High Constable may look to first: {constabulary.guilds}.", parameter: { key: constabulary.guilds, value: [/world/saxonberg/idea/the-moderators-guild] }, state: "uncodified — the Constabulary's row requires guild membership to appoint; that requirement must go" }
       - { id: S.3, text: "A constable's wage: {constabulary.constableWage} zorkmids a game-hour.", parameter: { key: constabulary.constableWage, value: 0 } }
