@@ -575,6 +575,11 @@ Each wave ends at its commit and a push; each leaves `test:near`, the touched pa
 **Acceptance:** a wire world boots with both packs in its log; the five tests exist (failing ones are W2/W3's first
 task). **Commit:** `feat(alpha-places): two empty localities stand — the packs, and five checks`.
 
+> **W0 — DONE (packs, 4dab3542a6).** Built on `build/alpha-places` (the design branch's commits plus master).
+> Build-3 had not landed (`terminus` present). Both packs scaffolded empty, `PackLogic.discover` count 79 → 81. The
+> waves then ran as four parallel agents in this worktree, heavy commands serialized by one `flock`; the five checks
+> went to the W2 (1–3) and W3 (4–5) agents.
+
 ### W1 — the record lock (D11, D12)
 
 `mud/lib/lock/AccessRecord.ts` + tests; `Lock`'s third field and `opensFor`; `LockableMixin` field, setter, `getLock`;
@@ -619,6 +624,18 @@ intertie, the lights, every detail the slate names. Prose by the prose rule. A p
 category has exactly one Market Street line. **Acceptance:** drive steps 5, 6, 7 by hand on a dev world; `look` in
 each of the eleven by day and at night. **Commit:** `feat(eternal-city): Market Street — eleven rooms, four shops, a
 bank, a booth`.
+
+> **W5 — DONE (e721fc9be4).** 96 files; the pack test (50) asserts every bar par category has one line. Decided:
+> *Gray slabs* (American English, the transcript said *Grey*); ice at the greengrocer (⊙1 a 5 kg bag) and the collins
+> glass and coffee mug at ⊙2 — none on § 6d; every good is a Market Street row extending the trade's row with an
+> importer's label; vermouth, wine, ale, lager and vinegar had no rows → a corked-bottle and a filled-keg kind; the
+> merchant's two lines are one two-line `greet` (served unset), Restaurant Supply's likewise; the utility is *the
+> Compact Utility* (the slate's intertie plate). Supplier map for W7: wine merchant = spirits, liqueurs, bitters,
+> vermouths, wines, ale, lager; greengrocer = fruit, mint, olives, cherries, cranberries, ice; grocer = mixers, juices,
+> sugar, coffee, syrup, vinegar; Restaurant Supply = glassware. ⚠ No `flour`/`apples` lines (nothing on the par sheet
+> calls for them), so the transcript's `buy apples` relies on trade-only refusing before the item matches (told W3);
+> the drive buys `limes`/`sugar`. Open: `/stuff/idea/Locality` at 26 files (cap 25) with both new Localities;
+> `lint:folders` subject ceiling and `lint:row-repeats` rises (Goodkin branch shape repeats across packs).
 
 ### W6 — Saxonberg (D12, D17, D18, D24, D25, D28; saxonberg-city-slate § 8l, the lots)
 
