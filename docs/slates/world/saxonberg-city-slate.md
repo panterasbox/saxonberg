@@ -523,7 +523,7 @@ outright."* Saxonberg is **in the alpha** — the Saxonberg Post lives there —
    different mandate than I do."* The fourth estate's studios are civic and belong in Saxonberg; the owner's show is not
    the Post's: the Post is the fourth estate, the PM's stream is the executive's voice.
 
-## 8l. ⭐ The rooms (2026-12-11, room by room with the owner) **[IN PROGRESS]**
+## 8l. ⭐ The rooms (2026-12-11, room by room with the owner) **[DECIDED — the alpha city, whole]**
 
 **Washington, unnamed — and only the NPCs the economy needs** (the owner: *"we can start making some npcs in this area
 but I still want them to be fairly 2 dimensional"*, then *"I said we could have like one npc here and there where the
@@ -584,6 +584,59 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     beds: a lease on Residence Row is the first thing worth buying**, the lounge couch the free night. **One NPC, the
     letting agent**, in the lettings office at number 1 (LETTINGS — RESIDENCE ROW — ENQUIRE WITHIN), leasing by the
     shipped residence lease (Seznick House's precedent; cf. #203). The units are the city's; the rent is the city's.
+
+13. **B Street** — *"the one street in the capital that looks as though it expects to make money"*: buff brick, cast-iron
+    shopfronts in cream and gold. Two in use — **the Moderators' Guild** (north side) and **Pantera's Box Studios**
+    (smoked glass, a red ON AIR lamp in a cage — derived, lit while the show is live). The rest swept and empty, a card
+    in each: TO LET — ENQUIRE OF THE CITY (*enquire* until shell leasing ships — the guild's lease is a grant). A horse
+    trough at the corner. Pens: the city (street, empty fronts), the guild (a city lease at no rent, § 8f), the studios.
+14. **The Moderators' Guild** — *"like a meeting house waiting for its congregation"*: pale oak tables and benches; **the
+    board** (a column per body the guild staffs — THE CONSTABULARY, THE POST, THE SHOW, and empty columns waiting; who is
+    on shift, how much waits); **THE ROLL** (names only — no ranks, no scores, the no-gauge rule); **the charter** bound
+    in green cloth (the law pack's Moderators' Guild charter, a display — the shelf is no longer empty); TO JOIN — READ
+    THE CHARTER — ASK AT THE TABLE (the shipped guild admission). **The members' quiet room stays a door** (MEMBERS,
+    keyed by membership) — the owner. No NPC.
+15. **Pantera's Box Studios — the set** — a black room lit only where it matters; a pale desk with two chairs behind and
+    one beside (**the shipped broadcast desk**); the studio's mark in brass (the hex, *a box seen from its corner*); a
+    wide screen (the program, live); ON AIR over the door (derived); soundproofing — *"you can hear your own pulse."* A
+    private premises producing the PM's broadcast (§ 8k item 6). No NPC.
+16. **The green room** — *"not green; nobody's ever is"*: red carpet, a worn leather sofa, a lit mirror; **a row of
+    screens** — the program, every platform's chat side by side, the moderation queue, **the questions the crew has
+    lined up** (the viewer app's queue — the-show-as-a-pack slate), the rundown (⚠ the program document must carry the
+    rundown's segments — a small gap); a small ON AIR lamp; the jar FOR THE CREW (pooled tips). **The crew by a key with
+    their seat; guests by a one-show pass** (a one-use credential, spent after). No public side.
+17. **The Mall** (two rooms) — the south half: close lawn between double rows of American elms meeting overhead, raked
+    gravel, A Street off to the west, *"down the middle the grass is broken by nothing at all"* (monuments the Compact's
+    to place); the north half, **by the Pool**: a reflecting pool in which *the white house stands twice*, green iron
+    benches facing the water, B Street off to the east, the paths converging on the Residence gates. The city's.
+18. **The Residence Gate** — iron gates with gilded spearheads; a modest white house on a rise behind six columns; two
+    plates: THE RESIDENCE OF THE PRIME MINISTER, and, newer, THE OFFICE IS OPEN TO THE PUBLIC. THE RESIDENCE IS NOT
+    OCCUPIED. ⭐ **The flag flies while the Prime Minister is in the office** — derived from presence, the old custom of
+    the flag that says the sovereign is at home, a window readable from the Mall. *"Nobody stands guard. The gravel
+    crunches the same for everyone."* The office of the PM, ex officio.
+19. **The Prime Minister's Office** — ⭐ **a half-circle, not an oval** (the owner: *"not an oval office that's a little
+    too on the nose. what about a half circle. my old office in high school … one flat wall and then a rounded wall with
+    windows from end to end … I built a video editing and exhibition facility out of it with the flat wall the movie
+    screen"*): the curve all windows, looking down the lawn and the Mall; **the straight wall is a screen showing the
+    board of offices** (every office and its holder — the owed office-roster display, now the room's whole wall); **the
+    desk with its back to the screen and its face to the windows — the city's offices look over the shoulder of whoever
+    sits there**; a bench under the curve for visitors; **the bell — RING, AND A PERSON WILL ANSWER** (moved from the
+    dropped Help desk; at launch, the owner); across the hall, **the staircase to the private rooms roped off, NOT
+    OCCUPIED**. No emblem anywhere — the Compact's seal is the Compact's to choose.
+
+**The lots** — described as lots, never *coming soon* (the owner: *"describe them as lots"*):
+
+- **Chamber Row** (a room, south of the Square) — three halls as full-sized scaffolding hung with pale canvas, white stone
+  to a man's height and stopping, painted boards LABOR · CAPITAL · CONSUMER; a smaller sheeted structure at heel — **the
+  Sergeant at Arms's office**; the lampposts already standing. **They rise when the floor ships** — the sheeting comes
+  down and Chamber Row becomes rooms.
+- **Embassy Row** (a room, west beyond the booth) — plots behind granite curbs, a stone post on each with **a blank bronze
+  plate**, young trees with years to go: *"a street of addresses with no one at them"* — embassies of other realms one
+  day (a copy is a separate sovereign).
+- **A Fenced Lot** (a room, the eastern edge past Court Street) — steel mesh, a chained gate, PROPERTY OF THE COMPACT,
+  string lines on pegs marking out buildings, a tripod with nothing on it. **The prison's site, which never says so** — the
+  city's identity is not its prison, and a lot announcing one would be decoration before its time.
+- **The TPA headquarters** — not a room: the bare platform at the top of the Square's west steps.
 
 ## 9. Open
 
