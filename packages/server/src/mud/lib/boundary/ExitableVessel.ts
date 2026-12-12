@@ -96,6 +96,15 @@ export interface VesselExitWords {
   in: { messageOut: string; messageIn: string };
 }
 
+/**
+ * A vessel ROW's own words for its two ways (`doorWords:`), any of the four
+ * sentences — what it states wins over the derived ones (alpha-places W9).
+ */
+export interface VesselDoorWords {
+  out?: { messageOut?: string; messageIn?: string };
+  in?: { messageOut?: string; messageIn?: string };
+}
+
 // `Atmospheric` innermost of the additions: `Adornable` and `Exitable`
 // read nothing off it, and `openExteriorOpenings` needs `isExitable` to
 // be true of the COMPOSED class, which it is at any order.
@@ -130,7 +139,22 @@ export default class ExitableVessel extends ExitableVesselBase {
       marshaller: QuantityMarshaller.pathFor('m³'),
       authorable: true,
     },
+    doorWords: { persistent: true, authorable: true },
   };
+
+  /**
+   * ⭐ The row's own words for its two ways (alpha-places W9) — the WAY tier
+   * of a movement line, stated on the vessel because its doorway is minted
+   * and rebound, never authored: *Sasha steps into the TPA booth.* `null`
+   * for a vessel that says what every vessel says (*Sasha enters the coach.*).
+   */
+  protected doorWords: VesselDoorWords | null = null;
+
+  public getDoorWords(): VesselDoorWords | null { return this.doorWords; }
+  public setDoorWords(value: VesselDoorWords | null): void {
+    this.doorWords = value && typeof value === 'object' ? { ...value } : null;
+    this.restateExits();
+  }
 
   /**
    * The accessor pair owns the invariant (the project rule); the
@@ -319,21 +343,23 @@ export default class ExitableVessel extends ExitableVesselBase {
 
   /**
    * @hook The four sentences the vessel's two ways say, read at every
-   * rebind. The default keeps the vessel's NAME in each (a coach, a boat, a
-   * bell); a vessel whose doorway says something of its own (a booth's
-   * console that chimes) overrides it, and calls {@link restateExits} when
-   * what it would say has changed.
+   * rebind: the row's own {@link doorWords} where it states them, else the
+   * derived sentence, which keeps the vessel's NAME (a coach, a boat, a
+   * bell). A vessel whose words turn on its state (a booth's console that
+   * chimes for an arrival) overrides it, and calls {@link restateExits}
+   * when its answer has changed.
    */
   protected exitWords(): VesselExitWords {
     const vesselName = (this as unknown as Stuff).getPresentation();
+    const row = this.doorWords ?? {};
     return {
       out: {
-        messageOut: `{{ mover }} leaves the <thing>${vesselName}</thing>.`,
-        messageIn: `{{ mover }} emerges from the <thing>${vesselName}</thing>.`,
+        messageOut: row.out?.messageOut ?? `{{ mover }} leaves the <thing>${vesselName}</thing>.`,
+        messageIn: row.out?.messageIn ?? `{{ mover }} emerges from the <thing>${vesselName}</thing>.`,
       },
       in: {
-        messageOut: `{{ mover }} enters the <thing>${vesselName}</thing>.`,
-        messageIn: `{{ mover }} enters from outside.`,
+        messageOut: row.in?.messageOut ?? `{{ mover }} enters the <thing>${vesselName}</thing>.`,
+        messageIn: row.in?.messageIn ?? `{{ mover }} enters from outside.`,
       },
     };
   }

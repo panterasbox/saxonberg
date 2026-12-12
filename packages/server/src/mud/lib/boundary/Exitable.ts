@@ -21,7 +21,7 @@ import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
 import type { VetoResult, Refusal } from '../errors';
 import type { Boundary } from './Boundary';
-import type { Mobile, MovementBodies } from '../spatial/Mobile';
+import type { Mobile } from '../spatial/Mobile';
 import Exit from './Exit';
 import type { ConcealmentLevel } from '../concealment/ConcealmentLevel';
 import type { ExitOptions } from './Exit';
@@ -89,10 +89,10 @@ import type { SubscribableFieldDescriptor } from '../../api/subscription';
  * `zone` is NOT declared here — it lives on `Stuff` base universally.
  * Exitable just reads `this.zone` when deriving cartesian exits.
  *
- * Movement messaging now lives on MobileMixin (the mover composes the
- * Scene). Exitable provides OPTIONAL hook methods that a specific
- * location may implement to override the bodies; default impls are
- * absent. See MobileMixin's `MovementHookProvider` for the shape.
+ * ⭐ A place may word the arrivals and departures it sees (alpha-places
+ * W9): `messageOut` / `messageIn` on its row, Liquid over the movement
+ * line's pieces — the PLACE tier of `LocomotionApi.announceDeparture` /
+ * `announceArrival`, under the cause and the way. A move by a way only.
  */
 export interface Exitable {
   /**
@@ -204,18 +204,14 @@ export interface Exitable {
   ): Promise<E>;
 
   /**
-   * Optional override for the bodies a Mover broadcasts when leaving
-   * this location through `exit`. Anything the implementation omits
-   * falls back to MobileMixin's default for that audience.
+   * What this place's room reads when a body leaves it by a way, in place
+   * of the derived line — a Liquid template over `mover`, `verb`, `way`,
+   * `direction` and `with`. `null` when the place says nothing of its own.
    */
-  getDepartureMessage?(mover: Stuff, exit: Exit): MovementBodies;
+  getMessageOut(): string | null;
 
-  /**
-   * Optional override for the bodies a Mover broadcasts when arriving
-   * in this location through `exit`. Anything the implementation omits
-   * falls back to MobileMixin's default.
-   */
-  getArrivalMessage?(mover: Stuff, exit: Exit): MovementBodies;
+  /** What this place's room reads when a body arrives by a way; see {@link getMessageOut}. */
+  getMessageIn(): string | null;
 
   /**
    * Optional pre-traversal veto: "may this mover ENTER via via?" A sync
@@ -394,6 +390,8 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
      * `applyExits` and `feedback_property_vs_instruction_fields`.
      */
     static fieldMeta: FieldMeta = {
+      messageOut: { persistent: true, authorable: true },
+      messageIn: { persistent: true, authorable: true },
       // One name, two lives: an authored instruction at hydrate
       // (`applyExits` installs from the spec) and a live
       // `Map<string, Exit>` at runtime. `owned` is the runtime half —
@@ -447,6 +445,16 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
      * `getExit(direction)`.
      */
     protected exits: Map<string, Exit> = new Map();
+
+    /** The place's own departure words (see {@link Exitable.getMessageOut}). */
+    protected messageOut: string | null = null;
+    /** The place's own arrival words (see {@link Exitable.getMessageIn}). */
+    protected messageIn: string | null = null;
+
+    public getMessageOut(): string | null { return this.messageOut; }
+    public setMessageOut(value: string | null): void { this.messageOut = value ?? null; }
+    public getMessageIn(): string | null { return this.messageIn; }
+    public setMessageIn(value: string | null): void { this.messageIn = value ?? null; }
 
     /**
      * Outbound exits awaiting mutual-exit verification. An exit lands

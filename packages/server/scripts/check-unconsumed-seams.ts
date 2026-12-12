@@ -89,8 +89,13 @@ const REPO = join(here, "..", "..", "..");
  * two new seams (`Corpse.conditionAtDeath`, `StandSpecies.barkPath`)
  * both shipped with their consumers in the same branch, which is the
  * whole point of the gate.
+ *
+ * ⭐ 18 → 16 (alpha-places W9, 2026-12-12). The two optional place hooks
+ * `Exitable.getDepartureMessage` / `getArrivalMessage` — implemented
+ * nowhere, probed by duck typing — were deleted: a place words its
+ * movement lines as row fields now (`messageOut` / `messageIn`).
  */
-const SEAM_CEILING = 18;
+const SEAM_CEILING = 16;
 
 /**
  * Seams that are deliberately extension-only: shipped for an author or a

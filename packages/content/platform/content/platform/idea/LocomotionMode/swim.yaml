@@ -4,6 +4,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: swim
+  verb: swims
   speed: 0.5
   noiseLevel: quiet
   bodyProfile: horizontal

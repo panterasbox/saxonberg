@@ -6,6 +6,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: crawl
+  verb: crawls
   speed: 0.3
   noiseLevel: quiet
   bodyProfile: prone

@@ -24,6 +24,11 @@ import type { EmissionData } from '../../../api/locomotion';
 import type { NoiseLevel } from '../LocomotionMode';
 import { AccessApi } from '../../../api/access';
 import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
+import type { Move } from '../../../lib/locomotion/Move';
+import { MessageApi } from '../../../api/message';
+import { Mml } from '../../../api/mml';
+import { ProseApi } from '../../../api/prose';
+import { NavigationApi } from '../../../api/navigation';
 
 /** Hard depth cap for the passthrough chain walk; matches the conveyance ripple. */
 const MAX_PASSTHROUGH_DEPTH = 16;
@@ -701,6 +706,40 @@ export class LocomotionLogic extends ApiLogic {
     return 'walk';
   }
 
+  // ── movement lines (alpha-places W9) ─────────────────────────────
+
+  /** See {@link LocomotionApi.announceDeparture}. */
+  @CallSecurity(LocomotionApiCallers)
+  public announceDeparture(move: Move): void {
+    const party = partyOf(move, this);
+    const scene = MessageApi.scene(party.subject).topic('act.move');
+    if (MixinApi.isContainable(party.subject) && party.subject.getContainer() !== null) {
+      scene.toPeers(lineFor('out', move, party, this));
+    }
+    // The mover's own line rides the departure when there was a room to
+    // leave; with nowhere to leave, the arrival says it.
+    if (move.cause.self !== undefined && move.from !== null && MixinApi.isSensor(move.mover)) {
+      scene.toSelf(move.cause.self);
+    }
+    scene.send();
+  }
+
+  /** See {@link LocomotionApi.announceArrival}. */
+  @CallSecurity(LocomotionApiCallers)
+  public announceArrival(move: Move): void {
+    const party = partyOf(move, this);
+    const scene = MessageApi.scene(party.subject).topic('act.move');
+    // ⭐ The pace it came at (organism-sleep D10): a light sleeper wakes to it.
+    if (move.mode !== null) scene.meta({ pace: move.mode });
+    if (move.to !== null && MixinApi.isContainable(party.subject) && party.subject.getContainer() !== null) {
+      scene.toPeers(lineFor('in', move, party, this));
+    }
+    if (move.cause.self !== undefined && move.from === null && MixinApi.isSensor(move.mover)) {
+      scene.toSelf(move.cause.self);
+    }
+    scene.send();
+  }
+
   // ── default-mode convenience ─────────────────────────────────────
 
   /** See {@link LocomotionApi.traverseWithDefault}. */
@@ -867,5 +906,206 @@ function waterDensityKgM3(): number {
     return BiomeApi.densityOf('water').rawValue() || 1000;
   } catch {
     return 1000;
+  }
+}
+
+
+/* ── movement lines (alpha-places W9) ─────────────────────────────── */
+
+/**
+ * Who a move's line names, and what it carries along: a mount's rider is
+ * the subject (*Wren rides north on a gray mule*), and everything that
+ * moves WITH the body is one clause — what it rides, pushes or pulls,
+ * carries as a body, and leads. One line for the whole party.
+ */
+interface Party {
+  subject: Stuff;
+  /** The mode whose verb the line says (a rider's `ride`), or `null` for the move's. */
+  verbMode: string | null;
+  /** The clause, its own leading punctuation included (`, leading a pack mule`), or `''`. */
+  with: Mml | string;
+}
+
+function partyOf(move: Move, logic: LocomotionLogic): Party {
+  const mover = move.mover;
+  if (move.kind !== 'way') return { subject: mover, verbMode: null, with: '' };
+  let subject: Stuff = mover;
+  let verbMode: string | null = null;
+  const clauses: Mml[] = [];
+  // Riders: a Mobile body in one of the mover's slots and not inside it
+  // (worn and wielded gear is inside its wearer).
+  const riders: Stuff[] = [];
+  if (MixinApi.isSlotted(mover)) {
+    const seen = new Set<Stuff>();
+    for (const [, occupants] of mover.getAllOccupants().entries()) {
+      for (const occupant of occupants) {
+        if (seen.has(occupant)) continue;
+        seen.add(occupant);
+        if (!MixinApi.isMobile(occupant) || !MixinApi.isContainable(occupant)) continue;
+        if ((occupant.getContainer() as Stuff | null) === (mover as Stuff)) continue;
+        riders.push(occupant);
+      }
+    }
+  }
+  const first = riders[0];
+  if (first !== undefined) {
+    subject = first;
+    const engaged = MixinApi.isMobile(first) ? first.getEngagedMode() : null;
+    verbMode = engaged !== null && engaged.getPassthrough() ? engaged.getName() : 'ride';
+    const others = riders.slice(1).map((r) => Mml.actor(r));
+    clauses.push(
+      others.length === 0
+        ? Mml.compose` ${MixinApi.isMountable(mover) ? 'on' : 'in'} ${Mml.actor(mover)}`
+        : Mml.compose` ${MixinApi.isMountable(mover) ? 'on' : 'in'} ${Mml.actor(mover)} with ${joinMml(others)}`,
+    );
+  }
+  // The cart: a body's own hands push it; a beast under a rider pulls it.
+  if (MixinApi.isHauling(mover)) {
+    const cart = mover.getHauledCart();
+    if (cart !== null) {
+      clauses.push(Mml.compose`, ${subject === mover ? 'pushing' : 'pulling'} ${Mml.thing(cart)}`);
+    }
+  }
+  // What the subject's hands hold: on hands and knees it all goes ahead of
+  // them; upright, only a body is said (*carrying Sasha*).
+  if (MixinApi.isCarrying(subject)) {
+    const held = subject.heldThings();
+    const prone = move.mode !== null && logic.modeOf(move.mode)?.getBodyProfile() === 'prone';
+    if (prone && held.length > 0) {
+      clauses.push(Mml.compose`, pushing ${joinMml(held.map((t) => Mml.thing(t)))} ahead`);
+    } else {
+      const bodies = held.filter((t) => MixinApi.isOrganism(t));
+      if (bodies.length > 0) clauses.push(Mml.compose`, carrying ${joinMml(bodies.map(nameOf))}`);
+    }
+  }
+  // The led: the subject's leads, and a beast's own when it is not the subject.
+  const led = new Set<Stuff>();
+  for (const body of [subject, mover]) {
+    if (MixinApi.isCarrying(body)) for (const a of body.ledAnimals()) led.add(a);
+  }
+  if (led.size > 0) clauses.push(Mml.compose`, leading ${joinMml([...led].map(nameOf))}`);
+  return { subject, verbMode, with: clauses.length === 0 ? '' : joinPlain(clauses) };
+}
+
+/** A body by its viewer-bound name; a thing by its own. */
+function nameOf(stuff: Stuff): Mml {
+  return stuff.isAgent() ? Mml.actor(stuff) : Mml.thing(stuff);
+}
+
+/** `a`, `a and b`, `a, b, and c` — over viewer-bound fragments. */
+function joinMml(items: readonly Mml[]): Mml {
+  if (items.length <= 1) return items[0] ?? Mml.text('');
+  if (items.length === 2) return Mml.compose`${items[0]} and ${items[1]}`;
+  const head = items.slice(0, -1).reduce((acc, item) => Mml.compose`${acc}, ${item}`);
+  return Mml.compose`${head}, and ${items[items.length - 1]}`;
+}
+
+/** Fragments one after another, each bringing its own punctuation. */
+function joinPlain(items: readonly Mml[]): Mml {
+  return items.reduce((acc, item) => Mml.compose`${acc}${item}`);
+}
+
+/**
+ * The line one side of a move reads. The CAUSE, then the WAY, then the
+ * PLACE (a way move only), else the derived default; the verb is the
+ * mover's KIND's word for the mode, else the mode's own.
+ */
+function lineFor(side: 'out' | 'in', move: Move, party: Party, logic: LocomotionLogic): Mml {
+  const way = move.way;
+  const template =
+    move.cause[side] ??
+    (way !== null ? (side === 'out' ? way.getMessageOut() : way.getMessageIn()) : null) ??
+    (way !== null ? placeWords(side, move) : null) ??
+    DEFAULT_LINES[move.kind][side];
+  const direction = way?.getDirection() ?? '';
+  const wayBack = way !== null ? (way.getInverse()?.getDirection() ?? NavigationApi.invertDirection(direction)) : undefined;
+  return ProseApi.format(template, {
+    mover: Mml.actor(party.subject),
+    verb: verbFor(party, move, logic),
+    direction: direction === '' ? '' : Mml.direction(direction),
+    way: way === null ? '' : side === 'out' ? towardPhrase(direction) : fromPhrase(wayBack),
+    with: party.with,
+  });
+}
+
+/** The room's own words for a body leaving or arriving by a way. */
+function placeWords(side: 'out' | 'in', move: Move): string | null {
+  const place = side === 'out' ? move.from : move.to;
+  if (place === null || !MixinApi.isExitable(place)) return null;
+  return side === 'out' ? place.getMessageOut() : place.getMessageIn();
+}
+
+/**
+ * The derived default, by how the body got there. ⭐ An errand is never
+ * *vanishes*: the world skipped a walk, it did not do magic.
+ */
+const DEFAULT_LINES: Record<Move['kind'], Record<'out' | 'in', string>> = {
+  way: {
+    out: '{{ mover }} {{ verb }} {{ way }}{{ with }}.',
+    in: '{{ mover }} {{ verb }} in{% if way != "" %} {{ way }}{% endif %}{{ with }}.',
+  },
+  jump: { out: '{{ mover }} is gone.', in: '{{ mover }} is suddenly here.' },
+  errand: { out: '{{ mover }} leaves.', in: '{{ mover }} arrives.' },
+};
+
+/**
+ * The verb: the subject's kind's own word for the mode (a snake slithers),
+ * else the mode's. A mode no row has stood up reads *goes* — the plain verb
+ * of moving, never a guessed inflection.
+ */
+function verbFor(party: Party, move: Move, logic: LocomotionLogic): string {
+  const name =
+    party.verbMode ??
+    move.mode ??
+    (move.kind === 'way' ? logic.defaultModeFor(party.subject) : null);
+  if (name === null) return 'goes';
+  const mode = logic.modeOf(name);
+  if (mode === null) return 'goes';
+  const species = MixinApi.isOrganism(party.subject) ? party.subject.getSpecies() : null;
+  return species?.movementVerbFor(mode.getName()) ?? mode.getVerb();
+}
+
+/**
+ * Ways named by an adverb, not a place: *walks downstream*, never "to the
+ * downstream" (the river's browser walk).
+ */
+const ADVERB_WAYS: ReadonlySet<string> = new Set(['upstream', 'downstream', 'across', 'ashore', 'aboard', 'overboard']);
+
+/**
+ * ⭐ The way a body leaves, as a phrase: a compass point, `up`, `down`,
+ * `in`, `out` and an adverb way bare (*walks north*, *climbs up*); any
+ * other way by name (*walks to the gate*).
+ */
+function towardPhrase(direction: string): Mml {
+  if (
+    (NavigationApi.cardinalDirections() as readonly string[]).includes(direction) ||
+    direction === 'in' ||
+    direction === 'out' ||
+    ADVERB_WAYS.has(direction)
+  ) {
+    return Mml.direction(direction);
+  }
+  return Mml.compose`to the ${Mml.direction(direction)}`;
+}
+
+/**
+ * Where an arrival came from, given the way BACK: back up means it came
+ * *from above*, not "from the up". A way back in or out, or none, says
+ * nothing (*walks in*).
+ */
+function fromPhrase(wayBack: string | undefined): Mml | string {
+  switch (wayBack) {
+    case undefined:
+    case 'in':
+    case 'out':
+      return '';
+    case 'up':
+      return Mml.compose`from above`;
+    case 'down':
+      return Mml.compose`from below`;
+    default:
+      return ADVERB_WAYS.has(wayBack)
+        ? Mml.compose`from ${Mml.direction(wayBack)}`
+        : Mml.compose`from the ${Mml.direction(wayBack)}`;
   }
 }
