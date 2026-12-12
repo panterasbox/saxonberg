@@ -1,0 +1,273 @@
+{
+  "about": "Written by AW_RECORD=1 on W0’s commit (master’s server code plus the fixed bench) — the before number step 1 prints and step 7 compares with. Re-record only on a commit with master’s server code.",
+  "commit": "e21bef449f4db5ecbbf3741017064f99e036845e",
+  "venuesSha": "1f5f6ae601dced70d1ebc7fd42ca4bd451bc19fde2a6862550e3f96c44e96d88",
+  "shape": {
+    "players": 10,
+    "minutes": 10,
+    "venues": [
+      "lounge"
+    ],
+    "seed": 20261211
+  },
+  "bench": {
+    "at": "2026-12-12T07:51:02.791Z",
+    "where": "this worktree",
+    "tier": "M0",
+    "region": "?",
+    "staged": "staged by the founder",
+    "seed": 20261211,
+    "players": 10,
+    "minutes": 10,
+    "venues": [
+      "lounge"
+    ],
+    "seconds": 668,
+    "commands": 774,
+    "roundTrips": 6715,
+    "ops": {
+      "n": 6698,
+      "ms": 773677
+    },
+    "byOp": {
+      "find documents": 936,
+      "find groups": 1729,
+      "save documents": 510,
+      "find bank_accounts": 70,
+      "find bank_supply": 44,
+      "find world_state": 3,
+      "find holder_snapshots": 44,
+      "saveMany holder_snapshots": 42,
+      "find transcripts": 143,
+      "find disposition_events": 63,
+      "find beliefs": 10,
+      "find chronicles": 10,
+      "save chronicles": 11,
+      "find authoring_events": 1,
+      "find renown_events": 13,
+      "find contracts": 70,
+      "find participation_events": 32,
+      "saveMany chattel": 44,
+      "save chattel_events": 44,
+      "save bank_accounts": 71,
+      "find google_profiles": 20,
+      "find bank_ledger": 131,
+      "find office_holders": 20,
+      "find twitch_profiles": 10,
+      "find users": 20,
+      "save google_profiles": 10,
+      "find account_addresses": 30,
+      "save users": 20,
+      "save account_addresses": 20,
+      "findById users": 50,
+      "find moderation_events": 32,
+      "findById google_profiles": 30,
+      "find player_frames": 40,
+      "find hires": 11,
+      "save participation_events": 25,
+      "find court_cases": 31,
+      "saveMany player_frames": 452,
+      "save bank_ledger": 46,
+      "save bank_supply": 22,
+      "save contracts": 24,
+      "save contract_events": 24,
+      "save world_state": 3,
+      "saveMany participation": 3,
+      "save transcripts": 4,
+      "save renown_events": 1719,
+      "saveMany renown": 10,
+      "save accountability_events": 1
+    },
+    "storage": {
+      "usedBefore": 18677889,
+      "total": 6440467,
+      "byCollection": {
+        "contract_events": 105519,
+        "google_profiles": 100894,
+        "chattel": 24870,
+        "authoring_events": 98527,
+        "contracts": 217329,
+        "wiki": 53248,
+        "documents": 89837,
+        "participation_events": 102880,
+        "account_addresses": 101564,
+        "participation": 67476,
+        "content": 12288,
+        "player_frames": 3809247,
+        "disposition_events": 8192,
+        "holder_snapshots": 148566,
+        "chattel_events": 29028,
+        "renown": 70386,
+        "renown_events": 814437,
+        "chronicles": 3912,
+        "world_state": 36989,
+        "bank_accounts": 65813,
+        "bank_ledger": 184519,
+        "location_graph": 106496,
+        "accountability_events": 49656,
+        "bank_supply": 37024,
+        "transcripts": -64070,
+        "users": 165840
+      }
+    },
+    "response": {
+      "look:solo": {
+        "n": 5,
+        "p50": 34,
+        "p95": 44,
+        "max": 44
+      },
+      "look": {
+        "n": 203,
+        "p50": 253,
+        "p95": 910,
+        "max": 1831
+      },
+      "say": {
+        "n": 191,
+        "p50": 441,
+        "p95": 890,
+        "max": 1656
+      },
+      "tpa": {
+        "n": 189,
+        "p50": 51,
+        "p95": 504,
+        "max": 931
+      },
+      "inventory": {
+        "n": 186,
+        "p50": 292,
+        "p95": 696,
+        "max": 1219
+      }
+    },
+    "pool": {
+      "max": 24,
+      "waited": 16,
+      "waitMs": 47528,
+      "peakDemand": 46,
+      "meanDemand": 2.23,
+      "p95Demand": 10
+    },
+    "loop": {
+      "samples": 1331,
+      "max": 904,
+      "over100": 212,
+      "over500": 9,
+      "server": {
+        "count": 44630,
+        "over100": 386,
+        "maxMs": 1252,
+        "p99Ms": 155.45
+      },
+      "serverCores": 0.327
+    },
+    "acts": {
+      "lounge": {
+        "look": {
+          "ok": 203,
+          "refused": 0
+        },
+        "say": {
+          "ok": 191,
+          "refused": 0
+        },
+        "tpa": {
+          "ok": 189,
+          "refused": 0
+        },
+        "inventory": {
+          "ok": 186,
+          "refused": 0
+        }
+      }
+    },
+    "handles": {
+      "lounge": [
+        "wire-bench-lounge-mxk3rc0j-4jc",
+        "wire-bench-lounge-mxk3rhqo-466",
+        "wire-bench-lounge-mxk3rn4d-5ee",
+        "wire-bench-lounge-mxk3rsmh-5z1",
+        "wire-bench-lounge-mxk3s113-5s3",
+        "wire-bench-lounge-mxk3s6pz-6uv",
+        "wire-bench-lounge-mxk3sccn-12r",
+        "wire-bench-lounge-mxk3shwg-1ur",
+        "wire-bench-lounge-mxk3snnf-7e8",
+        "wire-bench-lounge-mxk3sw1h-3zw"
+      ]
+    }
+  },
+  "collections": {
+    "player_frames": {
+      "before": {
+        "count": 0,
+        "size": 0,
+        "avgObjSize": 0,
+        "totalIndexSize": 20480,
+        "indexSizes": {
+          "_id_": 4096,
+          "owner_1_seq_-1": 4096,
+          "owner_1_body_text": 4096,
+          "commandId_1": 4096,
+          "relayId_1": 4096
+        }
+      },
+      "after": {
+        "count": 3545,
+        "size": 1417183,
+        "avgObjSize": 399,
+        "totalIndexSize": 2412544,
+        "indexSizes": {
+          "_id_": 184320,
+          "owner_1_seq_-1": 196608,
+          "owner_1_body_text": 1830912,
+          "commandId_1": 196608,
+          "relayId_1": 4096
+        }
+      }
+    },
+    "renown_events": {
+      "before": {
+        "count": 0,
+        "size": 0,
+        "avgObjSize": 0,
+        "totalIndexSize": 16384,
+        "indexSizes": {
+          "_id_": 4096,
+          "subject_1": 4096,
+          "subject_1_at_1": 4096,
+          "circleScope_1": 4096
+        }
+      },
+      "after": {
+        "count": 1719,
+        "size": 527717,
+        "avgObjSize": 306,
+        "totalIndexSize": 303104,
+        "indexSizes": {
+          "_id_": 102400,
+          "subject_1": 90112,
+          "subject_1_at_1": 106496,
+          "circleScope_1": 4096
+        }
+      }
+    }
+  },
+  "box": {
+    "loadStart": [
+      2.9,
+      3.68,
+      3.98
+    ],
+    "loadEnd": [
+      13.26,
+      11.45,
+      7.72
+    ],
+    "otherWorlds": [
+      "*:2081",
+      "*:2012"
+    ]
+  }
+}
