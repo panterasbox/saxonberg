@@ -125,10 +125,13 @@ const TestHarnessApiCallers = SecurityPolicies.FromModule(
 
 /**
  * What `stage` may call: the mutators a row authors (`set*`), the
- * additive ones (`add*`, `pond`), and a cache drop so a read sees what
- * was staged. Never an arbitrary method — the seam stages STATE.
+ * additive ones (`add*`, `pond`), a cache drop so a read sees what
+ * was staged, and a house's `appoint` — a seat a drive's character must
+ * hold that no player path reaches (eternal-city W6: the bar's buying
+ * seat, for a trade buyer). Never an arbitrary method — the seam stages
+ * STATE.
  */
-const STAGEABLE_METHOD = /^(set[A-Z]\w*|add[A-Z]\w*|pond|invalidateCache)$/;
+const STAGEABLE_METHOD = /^(set[A-Z]\w*|add[A-Z]\w*|pond|invalidateCache|appoint)$/;
 
 /** What `testharness stage` did. */
 export interface StageReport {
@@ -1027,7 +1030,11 @@ export class TestHarnessLogic extends ApiLogic {
     // ⭐ An argument `{ "$stuff": "<id>" }` is the live object of that id — a
     // setter that takes a PERSON (`setRegard(subject, n)`) can be staged
     // over the wire, which carries only JSON (tropes drive).
+    // ⭐ And `{ "$character": "<name>" }` is a resident character by name —
+    // a drive knows its handle, never its body's id (eternal-city W6).
     const resolved = args.map((a) => {
+      const named = a && typeof a === 'object' ? (a as { $character?: unknown }).$character : undefined;
+      if (typeof named === 'string') return this.residentCharacter(named, 'stage');
       const id = a && typeof a === 'object' ? (a as { $stuff?: unknown }).$stuff : undefined;
       if (typeof id !== 'string') return a;
       const stuff = StuffApi.findById(id) ?? null;

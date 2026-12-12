@@ -23,8 +23,9 @@ data:
       description: |
         Three walls of brass frames, each holding a little lit door, row on row until the eye gives up counting.
   exits:
-    street:
+    south:
       destination: /world/eternal-city/place/middle
+      media: [ground]
   props:
     - /world/eternal-city/thing/greengrocer-counter
     - /world/eternal-city/thing/cold-case

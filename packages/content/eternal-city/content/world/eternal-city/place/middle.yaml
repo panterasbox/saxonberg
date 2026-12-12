@@ -35,11 +35,15 @@ data:
       description: |
         A run of paler stone across the street, the same size slabs, the same joints, only a shade lighter, as if a second order had filled out the first.
   exits:
-    greengrocer:
+    north:
       destination: /world/eternal-city/place/greengrocer
-    grocer:
+      media: [ground]
+    south:
       destination: /world/eternal-city/place/grocer
+      media: [ground]
     west:
       destination: /world/eternal-city/place/corner
+      media: [ground]
     east:
       destination: /world/eternal-city/place/far-end
+      media: [ground]

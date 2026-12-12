@@ -22,8 +22,9 @@ data:
       description: |
         A heavy oak trapdoor flush with the floor, an iron ring sunk in it and a padlock through the hasp. The cellar is below.
   exits:
-    street:
+    south:
       destination: /world/eternal-city/place/far-end
+      media: [ground]
   props:
     - /world/eternal-city/thing/merchant-counter
     - { template: /world/eternal-city/thing/ceiling-light, count: 2 }

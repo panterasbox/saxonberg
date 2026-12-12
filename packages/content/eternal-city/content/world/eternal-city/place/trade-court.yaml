@@ -33,10 +33,12 @@ data:
       description: |
         Two shallow ruts worn into the cobbles from the archway to the dock, old and smooth. Nothing fresh in them.
   exits:
-    street:
+    north:
       destination: /world/eternal-city/place/far-end
-    supply:
+      media: [ground]
+    south:
       destination: /world/eternal-city/place/restaurant-supply
+      media: [ground]
   props:
     - /world/eternal-city/thing/freight-console
     - /world/eternal-city/thing/wall-lamp

@@ -279,9 +279,13 @@ export class DialogueConversation implements SustainedEngagement {
         if (!next) return this.end();
         this.currentNodeId = next;
       }
-    } catch {
+    } catch (err) {
       // Defensive: a detached loop must never leak an unhandled
-      // rejection. Any unexpected error ends the conversation cleanly.
+      // rejection. Any unexpected error ends the conversation cleanly —
+      // and SAYS SO in the log: a domain effect that threw used to end the
+      // talk with nothing said anywhere (eternal-city W6 found Dave's
+      // ticket failing in silence).
+      console.error(`DialogueConversation: the talk with ${this.npc.getTemplatePath() ?? "?"} ended on an error:`, err);
       this.end();
     }
   }

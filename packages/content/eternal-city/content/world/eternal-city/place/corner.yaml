@@ -32,10 +32,15 @@ data:
       keywords: [goodkin, facade, front, sun, "goodkin's"]
       description: |
         Goodkin's front is painted in bands of sunrise color, rose into gold, with a smiling gold sun over the door. Its eyes follow nothing, which is somehow worse.
+  # ⭐ Every way on the street takes a hand truck (`media: [ground]`; eternal-city
+  # W6, found by the drive: a way with no media admits feet only). The ways are
+  # cardinal: a named way inside one zone is refused at load.
   exits:
-    goodkin:
+    north:
       destination: /world/eternal-city/place/goodkin
+      media: [ground]
     east:
       destination: /world/eternal-city/place/middle
+      media: [ground]
   props:
     - /world/eternal-city/thing/tpa-booth

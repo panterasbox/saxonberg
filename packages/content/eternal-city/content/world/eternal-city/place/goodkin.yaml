@@ -36,8 +36,9 @@ data:
       description: |
         A wooden writing ledge along the side wall, a pen on a little brass chain, a sun stamped on the pen.
   exits:
-    street:
+    south:
       destination: /world/eternal-city/place/corner
+      media: [ground]
   props:
     - /world/eternal-city/thing/bank-counter
     - { template: /world/eternal-city/thing/ceiling-light, count: 2 }

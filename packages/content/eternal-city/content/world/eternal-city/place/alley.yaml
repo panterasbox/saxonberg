@@ -19,8 +19,9 @@ data:
       description: |
         The same high grey wall that ends the street, blank, with the black cable coming down over its top.
   exits:
-    street:
+    southwest:
       destination: /world/eternal-city/place/far-end
+      media: [ground]
   props:
     - /world/eternal-city/thing/intertie
     - /world/eternal-city/thing/wall-lamp

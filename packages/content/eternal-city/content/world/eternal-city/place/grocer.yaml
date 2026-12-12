@@ -25,8 +25,9 @@ data:
       description: |
         Plain boards, waxed. One of them creaked once. You cannot find which.
   exits:
-    street:
+    north:
       destination: /world/eternal-city/place/middle
+      media: [ground]
   props:
     - /world/eternal-city/thing/grocer-counter
     - { template: /world/eternal-city/thing/ceiling-light, count: 3 }

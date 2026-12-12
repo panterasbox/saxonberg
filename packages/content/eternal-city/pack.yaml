@@ -11,4 +11,8 @@ description: >-
 maintainers: { organization: /compact/executive }
 requires:
   title:
-    - { extent: /world/eternal-city }
+    # ⭐ The street's meter (eternal-city W6, found by the drive: with no
+    # feeder citation every premises read off-grid and every light — the
+    # lampposts and the shops' ceiling lights — was dark). One parcel, one
+    # node: the Market Street main's middle.
+    - { extent: /world/eternal-city, landUse: commercial, powerBand: commercial, feeder: "market-street-main:middle" }

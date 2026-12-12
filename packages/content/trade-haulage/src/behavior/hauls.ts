@@ -65,7 +65,7 @@
  * somewhere under `to`, he journeys to `at` (the place the console
  * stands in), `go <enter>` when it stands in a booth, `tpa register`
  * (so the way back is on his pass), `wallet use house`, `teleport
- * <stop>`, `out` when he lands inside a vessel, and journeys on. Every
+ * <stop>`, `go out` when he lands inside a vessel, and journeys on. Every
  * step a typed verb; the TPA pack is never imported.
  *
  * ## ⭐ A supply order is bought to its measure, and put where it was asked
@@ -317,7 +317,7 @@ async function travel(
   await carter.forceCommand('wallet use house');
   await carter.forceCommand(`teleport ${CommandLineApi.word(gate.stop)}`);
   const landed = carter.getContainer();
-  if (landed && MixinApi.isExitable(landed)) await carter.forceCommand('out');
+  if (landed && MixinApi.isExitable(landed)) await carter.forceCommand('go out');
   if (within(carter.getContainer()?.getTemplatePath() ?? '', gate.from)) return false;
   return journey(carter, path, lane);
 }

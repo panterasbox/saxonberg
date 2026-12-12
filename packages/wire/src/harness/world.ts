@@ -612,7 +612,9 @@ export async function unpinWeather(scope: string): Promise<WeatherPinResult> {
  * `pond`, `invalidateCache`) on the Stuff at `path`, outside the eval
  * sandbox (a parcel-bound `eval` may not reach a realm-level Idea).
  * An argument `{ $stuff: '<id>' }` is the live object of that id (a setter
- * that takes a person — `setRegard(subject, n)`). Returns the method's
+ * that takes a person — `setRegard(subject, n)`); `{ $character: '<name>' }`
+ * a resident character by name. A house's `appoint` is stageable too (a seat
+ * no player path reaches). Returns the method's
  * result. Only in a world this run owns.
  */
 export async function stage(path: string, method: string, ...args: unknown[]): Promise<unknown> {
