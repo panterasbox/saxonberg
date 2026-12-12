@@ -65,6 +65,7 @@ const GOVERNOR = 'central-bank-governor';
 const BACKPACK = '/stuff/thing/gear/backpack';
 const DAYS = 7;
 
+// ⭐ W9: the rider never reads the chime, the one shown out never the door.
 const CHIME = 'The console chimes.';
 const ASK = 'The console chimes twice: please step out.';
 const SHOWN_OUT = 'The console chimes twice and the door folds open.';
@@ -182,7 +183,7 @@ suite('alpha places — the soak', () => {
     await hand(runner, BACKPACK);
     await say(runner, 'wear backpack');
     await walk(runner, 'south');
-    expect((await say(runner, 'teleport market', 1_200)).text).toMatch(/You pull the lever|The console chimes\./);
+    expect((await say(runner, 'teleport market', 1_200)).text).not.toMatch(/The console chimes\./);
     await walk(runner, 'out', 'west');
     await say(runner, 'bank open');
     const gov = await Session.open(uniqueHandle('aps-gov'), { startLocation: GOODKINS, offices: [GOVERNOR] });
@@ -194,7 +195,7 @@ suite('alpha places — the soak', () => {
       await founder.cmd(`office vacate ${GOVERNOR}`);
     }
     await walk(runner, 'east', 'booth');
-    expect((await say(runner, 'teleport lounge', 1_200)).text).toContain(CHIME);
+    expect((await say(runner, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
     await walk(runner, 'north');
 
     for (let day = 1; day <= DAYS; day++) {
@@ -215,7 +216,7 @@ suite('alpha places — the soak', () => {
         note(`day ${day}: no grocer + wine merchant pair short on the board — the rail is near par`);
       } else {
         await walk(runner, 'south');
-        expect((await say(runner, 'teleport market', 1_200)).text).toContain(CHIME);
+        expect((await say(runner, 'teleport market', 1_200)).text).not.toContain(CHIME);
         await walk(runner, 'out', 'north', 'east');
         // ⭐ The shop still sells: the nightly sweep has refilled the shelf.
         const g = await say(runner, `buy ${grocer.kw} ${grocer.n}`);
@@ -228,7 +229,7 @@ suite('alpha places — the soak', () => {
         expect(w.text, `day ${day} wine: ${w.text}`).toMatch(/The whistle shrills down the tube\. The dumbwaiter rises\. You buy .+ for .+\./);
         expect(w.text, w.text).not.toContain('That was all there was.');
         await walk(runner, 'east', 'south', 'south', 'booth');
-        expect((await say(runner, 'teleport lounge', 1_200)).text).toContain(CHIME);
+        expect((await say(runner, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
         await walk(runner, 'north');
         for (const pick of [grocer, wine]) {
           for (let i = 0; i < pick.n; i++) expectOk((await say(runner, `put ${pick.kw} on bench`, 200)).r);
@@ -254,12 +255,12 @@ suite('alpha places — the soak', () => {
   it('S2 [span] — the booth’s list over a week: listed after three, lifted on its own, and old marks age out', async () => {
     const traveler = await newcomer('aps-sasha');
     const rideIn = async (): Promise<void> => {
-      expect((await say(traveler, 'teleport market', 1_200)).text).toMatch(/You pull the lever|The console chimes\./);
+      expect((await say(traveler, 'teleport market', 1_200)).text).not.toMatch(/The console chimes\./);
       expect(await looks(traveler)).toContain(BOOTH_INSIDE);
     };
     const rideHome = async (): Promise<void> => {
       await walk(traveler, 'booth');
-      expect((await say(traveler, 'teleport lounge', 1_200)).text).toContain(CHIME);
+      expect((await say(traveler, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
     };
     const keptTooLong = async (): Promise<void> => {
       await traveler.drainProse();
@@ -267,7 +268,7 @@ suite('alpha places — the soak', () => {
       expect(await heard(traveler)).toContain(ASK);
       await traveler.drainProse();
       await advanceWorldClock('4 minutes');
-      expect(await heard(traveler)).toContain(SHOWN_OUT);
+      expect(await heard(traveler)).not.toContain(SHOWN_OUT);
       expect(await looks(traveler)).toContain(CORNER_PHRASE);
     };
 

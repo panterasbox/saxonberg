@@ -648,7 +648,12 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the blocking drive', ()
     await finish(c, off.r);
     expect(await inv(c), 'the pack comes to hand, not loose on you').toMatch(/In hand: a canvas backpack/i);
     const through = await say(c, 'crawl east');
-    expectDone(through, /push the canvas backpack ahead/i);
+    // ⭐ W9: the crawler is told nothing about having moved; the pack goes
+    // through with them, and a bystander reads *…, pushing a canvas
+    // backpack ahead.*
+    expectDone(through);
+    expect(through.w).not.toMatch(/ahead of you/i);
+    expect(await inv(c), 'the pack went through in hand').toMatch(/In hand: a canvas backpack/i);
   }, 180_000);
 
   it('10. [instant · player] a ladder wants both hands; sheathe the sword, hang the lantern, and climb', async () => {

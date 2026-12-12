@@ -114,8 +114,8 @@ test('the first hour: score, the board at Gate A, a ticket from Tootie, the ride
     await sayAwaiting(page, 'go east', /Gate A|departure/i);
     await sayAwaiting(page, 'tpa', /Hinkley Hills\s+⊙[\d.]+\s+✓ ticket/);
     const rode = await sayAwaiting(page, 'teleport hinkley', /Your pass records Hinkley Hills\./, 120_000);
-    expect(rode).toMatch(/You hand over your ticket\./);
-    expect(rode.indexOf('You hand over')).toBeLessThan(rode.indexOf('Your pass records'));
+    // ⭐ W9: nothing says the ticket was handed over; the ride took it.
+    expect(rode).not.toMatch(/hand over/);
   } finally {
     await close();
   }

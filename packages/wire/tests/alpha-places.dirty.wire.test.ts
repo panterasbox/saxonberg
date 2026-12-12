@@ -174,8 +174,11 @@ const phraseOf = (place: string): string =>
 
 const FIRST_JUMP =
   'You pull the lever. Something in the cabinet hisses, the glass tube flares white, a chime rings out, and for a heartbeat nothing moves.';
+// ⭐ W9: the RIDER never reads the chime (the booth's look says where they
+// are); the street still hears the booth chime as somebody rides away.
 const CHIME = 'The console chimes.';
 const ASK = 'The console chimes twice: please step out.';
+// ⭐ W9: the one shown out never reads this — the street's look says it.
 const SHOWN_OUT = 'The console chimes twice and the door folds open.';
 const OCCUPIED = 'The booth is occupied.';
 const LISTED =
@@ -448,7 +451,7 @@ suite('alpha places — the booth and the jump', () => {
     expect(board, board).toContain('Ride with `teleport <stop>`.');
   }, 180_000);
 
-  it('step 2 [instant · player] — `teleport market`: the first-jump line, inside the booth; `go out` to the corner; the next jump only chimes', async () => {
+  it('step 2 [instant · player] — `teleport market`: the first-jump line, inside the booth; `go out` to the corner; the next jump says nothing of itself', async () => {
     const rode = (await say(ana, 'teleport market', 1_200)).text;
     note(`step 2 ride: ${rode.slice(0, 300)}`);
     expect(rode, rode).toContain(FIRST_JUMP);
@@ -463,11 +466,11 @@ suite('alpha places — the booth and the jump', () => {
     expect(corner, corner).toContain(phraseOf(CORNER));
     expect(corner, corner).toMatch(/TPA booth/);
     expect(corner, corner).toMatch(/Goodkin's/);
-    // The second jump: the chime, and never the first-jump line again.
+    // The second jump: nothing about the jump (W9), and never the first-jump line again.
     await walk(ana, 'booth');
     const again = (await say(ana, 'teleport lounge', 1_200)).text;
     note(`step 2 second ride: ${again.slice(0, 200)}`);
-    expect(again, again).toContain(CHIME);
+    expect(again, again).not.toContain(CHIME);
     expect(again, again).not.toContain('You pull the lever');
   }, 180_000);
 
@@ -482,7 +485,7 @@ suite('alpha places — the booth and the jump', () => {
     expect(arrival, arrival).toMatch(/The console in the TPA booth chimes, and .+ steps out\./);
     await wil.drainProse();
     await walk(sasha, 'booth');
-    expect((await say(sasha, 'teleport lounge', 1_200)).text).toContain(CHIME);
+    expect((await say(sasha, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
     const departure = await heard(wil);
     note(`step 3 departure: ${departure}`);
     const m = /(\S.*?) steps into the TPA booth\.(.*)/.exec(departure);
@@ -494,15 +497,15 @@ suite('alpha places — the booth and the jump', () => {
   it('step 4 [short · staged] — one at a time: the ask, the show-out, the occupied door, an arrival never refused, three counted show-outs list, the term lifts it', async () => {
     /** Sasha rides in from the lounge and is inside the booth. */
     const rideIn = async (): Promise<void> => {
-      expect((await say(sasha, 'teleport market', 1_200)).text).toContain(CHIME);
+      expect((await say(sasha, 'teleport market', 1_200)).text).not.toContain(CHIME);
       expect(await looks(sasha)).toContain(BOOTH_INSIDE);
     };
     /** Sasha, on the corner, walks in and rides home. */
     const rideHome = async (): Promise<void> => {
       await walk(sasha, 'booth');
-      expect((await say(sasha, 'teleport lounge', 1_200)).text).toContain(CHIME);
+      expect((await say(sasha, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
     };
-    /** Stays inside past the ask, then past the show-out: both lines, then the corner. */
+    /** Stays inside past the ask, then past the show-out: the ask, then the corner's look. */
     const keptTooLong = async (): Promise<void> => {
       await sasha.drainProse();
       await advanceWorldClock('3 minutes');
@@ -511,7 +514,7 @@ suite('alpha places — the booth and the jump', () => {
       await sasha.drainProse();
       await advanceWorldClock('4 minutes');
       const out = await heard(sasha);
-      expect(out, out).toContain(SHOWN_OUT);
+      expect(out, out).not.toContain(SHOWN_OUT);
       expect(await looks(sasha)).toContain(phraseOf(CORNER));
     };
 
@@ -544,7 +547,7 @@ suite('alpha places — the booth and the jump', () => {
     expectOk(zRode.r);
     expect(await looks(zed)).toContain(BOOTH_INSIDE);
     const displaced = await heard(sasha);
-    expect(displaced, displaced).toContain(SHOWN_OUT);
+    expect(displaced, displaced).not.toContain(SHOWN_OUT);
     expect(await looks(sasha)).toContain(phraseOf(CORNER));
     const street = await heard(wil, 300);
     expect(street, street).toMatch(/The console in the TPA booth chimes twice, and .+ steps out\./);
@@ -582,7 +585,7 @@ suite('alpha places — the booth and the jump', () => {
 suite('alpha places — Market Street', () => {
   it('step 5 [instant · player] — walk the street, look in every one of the eleven rooms by day, and read the intertie', async () => {
     await advanceToHour(12);
-    expect((await say(ana, 'teleport market', 1_200)).text).toContain(CHIME);
+    expect((await say(ana, 'teleport market', 1_200)).text).not.toContain(CHIME);
     expect(await looks(ana)).toContain(BOOTH_INSIDE); // the eleventh room
     await walk(ana, 'out');
     expect(await looks(ana)).toContain(phraseOf(CORNER));
@@ -646,7 +649,7 @@ suite('alpha places — Market Street', () => {
     // Home, and the runner's seat (D27): `job apply` at the bar, on the spot.
     await walk(ana, 'east', 'south');
     await walk(ana, 'booth');
-    expect((await say(ana, 'teleport lounge', 1_200)).text).toContain(CHIME);
+    expect((await say(ana, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
     await walk(ana, 'north');
     const hired = await say(ana, 'job apply for runner');
     expectOk(hired.r);
@@ -702,7 +705,7 @@ suite('alpha places — Market Street', () => {
     // The ride, and the two counters. The seat is what passes trade-only
     // (step 7 refused this same body before it held it).
     await walk(ana, 'south');
-    expect((await say(ana, 'teleport market', 1_200)).text).toContain(CHIME);
+    expect((await say(ana, 'teleport market', 1_200)).text).not.toContain(CHIME);
     await walk(ana, 'out', 'north', 'east');
     const register = await say(ana, `buy ${grocerPick!.kw} ${grocerPick!.n}`);
     note(`step 8 grocer: ${register.text}`);
@@ -719,7 +722,7 @@ suite('alpha places — Market Street', () => {
 
     // Home, to the bench; the board pays out each bounty, from escrow.
     await walk(ana, 'east', 'south', 'south', 'booth');
-    expect((await say(ana, 'teleport lounge', 1_200)).text).toContain(CHIME);
+    expect((await say(ana, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
     await walk(ana, 'north');
     for (const pick of [grocerPick!, winePick!]) {
       for (let i = 0; i < pick.n; i++) expectOk((await say(ana, `put ${pick.kw} on bench`, 200)).r);
@@ -752,7 +755,7 @@ suite('alpha places — Saxonberg', () => {
   it('step 9 [instant · player] — `teleport saxonberg`: the Square (the plinth, the booth, Chamber Row), then every room', async () => {
     await advanceToHour(12);
     await walk(ana, 'south');
-    expect((await say(ana, 'teleport saxonberg', 1_200)).text).toContain(CHIME);
+    expect((await say(ana, 'teleport saxonberg', 1_200)).text).not.toContain(CHIME);
     expect(await looks(ana)).toContain(BOOTH_INSIDE);
     await walk(ana, 'out');
     const square = await looks(ana);

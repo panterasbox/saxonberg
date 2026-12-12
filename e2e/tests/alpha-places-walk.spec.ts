@@ -10,7 +10,7 @@ import { openWorldAs, runCommand } from './helpers';
  *
  *   1  the lounge: `teleport market` — the first-jump line, once
  *   2  `go out` onto Market Street's corner, and up the street to its far end
- *   3  back into the booth: `teleport saxonberg` — *The console chimes.*
+ *   3  back into the booth: `teleport saxonberg` — nothing about the jump; the booth's look
  *   4  out onto the Square
  *   5  the Post: `go back` — a keyed door refuses, in its plate's words
  *   6  the Buttonwood: `order coffee`
@@ -57,10 +57,12 @@ test('the alpha places: the lounge → Market Street → Saxonberg, the first ju
     await sayAwaiting(page, 'go south', 'Halfway up the street');
     await sayAwaiting(page, 'go south', 'Gray slabs run between green iron lampposts');
 
-    // 3 — every jump after the first: the chime, and only the chime.
+    // 3 — every jump after the first says nothing of itself (W9): the
+    // booth's look is how you know you went.
     await sayAwaiting(page, 'go booth', 'A narrow booth of brass riveted to green enamel');
-    const again = await sayAwaiting(page, 'teleport saxonberg', 'The console chimes.', 120_000);
+    const again = await sayAwaiting(page, 'teleport saxonberg', 'A narrow booth of brass riveted to green enamel', 120_000);
     expect(again).not.toContain('You pull the lever');
+    expect(again).not.toContain('The console chimes.');
 
     // 4 — the Square.
     await sayAwaiting(page, 'go out', 'an empty plinth of polished black stone');

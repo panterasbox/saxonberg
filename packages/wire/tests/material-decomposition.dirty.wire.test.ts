@@ -169,7 +169,8 @@ suite.skipIf(!isOwnedTestWorld())('the material decomposition — blocking drive
       const strip = (t: string | undefined) =>
         (t ?? '')
           .replace(/\s*Someone has taken a bite of it\./g, '')
-          .replace(/[^.\n]*\b(arrives from|leaves to)\b[^.\n]*\./g, '')
+          .replace(/[^.\n]*\b(?:walks|runs|sneaks|rides|crawls|stoops) (?:in|north|south|east|west|up|down|out|to the)\b[^.\n]*\./g, '')
+          .replace(/[^.\n]*\b(?:is gone|is suddenly here|leaves|arrives)\./g, '')
           .replace(/You're shivering\./g, '')
           // Smell rides the AIR (source → air → nose): how strong it is
           // follows the room and how long the bottle has stood open; WHAT it
