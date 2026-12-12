@@ -661,6 +661,49 @@ defaulted: a body with no executive does not carry a veto that answers "no".
   which failed test-fixtures' reconcile on a fresh boot). The mode is kept in `AccessLogic` and filed by the first
   readers read once the kinds stand (the needs, before the manifest); a runtime sync files it at once.
 
+*Decided while building W11 (2026-12-12):*
+
+- **D187 — `lint:world-reads` 11 → 12 for `FloorLogic.asWorld`** (D180; **owner ruling 2026-12-12**): one audited
+  site; its closures read only the body's own bills, elections, laws and room; the person's right to read is asked
+  once at every public read before anything is returned. The caller audit is the gate's comment.
+- **D188 — A body with no executive or attester answers in words** (**owner ruling 2026-12-12**, replacing D179's
+  throws): `bill sign` / `bill veto` → `floor-no-executive` (*The ‹body› has no executive. Its bills pass by its own
+  majority.*); `election attest` → `floor-election-not-attested` (*The ‹body›'s elections are not attested.*) — asked
+  first, before the actor's seat or the house word.
+- **D189 — R2, a non-reader's `chamber --in <body>`** (**owner ruling 2026-12-12**): `FloorApi.chambers` answers
+  `ChamberCounts` (`{ counts: ChamberCountView[] }` — each house's names, its seat's holder by name or null, its
+  roll's size) to somebody off the body's readers; the controller words `floor-chamber-count` (*The Moderators' Guild —
+  Guild Master: Wren · members 9*; *vacant*). No quorum, no counts waiting, no member's name. `chamber <house> --in`
+  and every other read stay refused with the store's line (R2 names the bare `chamber`). The row sits at the floor
+  folder's root: `reasons/floor/chamber/` holds 25 (`lint:folders`).
+- **D190 — D137 answered: `in` is declared ONCE, at each verb.** Field uniqueness refuses one field at both levels,
+  and a subcommand's option scope already includes the verb's (`CommandDefinition.getOptions`), so `bill draft "…"
+  --in moderators` binds as the transcript types it — the plan's wiring ⚠ ("unknown after a subcommand word") predates
+  that scope rule. ⚠ `bill file` therefore binds `--in` and ignores it (the draft names its body, D139) — a typed
+  `--in` there is silently unused (reported).
+- **D191 — D138's "house needed" is the binder's own answer, said by the command layer.** The logic answers
+  `shape-fall-through` (a code, never a floor row) for no house word in a body of several, for more words than the
+  act takes, and for a ballot with no names (`names` is no longer required either — in a body of one house the names
+  start in `house`'s slot); `CommandContext.refuse` notes that code exactly as the binder does (`command-rejected`,
+  detail the view's usage), so the census's six bare-subcommand bytes are unchanged without the parser.
+- **D192 — `--in` naming nothing says the word as typed** (`--in /nothing` → *There is no body called /nothing.*);
+  the default body missing keeps its last word (D121). A body is found by its leaf (the `body` card's `word`), then
+  `GrammarApi.pathAmong`; ambiguity sorts the paths. No reader filter: a declaration is nameable by anyone (D152).
+- **D193 — Every scope with `in` is read per viewer** (D178), not only a private body's: the source cannot tell a
+  body's readers before it resolves the word, and the default body's scopes (no `in`) stay shared. `Citizen.ownFloor`
+  widens to run the source's read as the body itself (`ownFloor(read)`, still gated to `FloorSource`) — one method
+  for `mine` and a named scope, no second door. A session driving no citizen reads a named scope with no viewer (a
+  private body's refuses). The poke carries `FloorPoke { body, isDefault }`: no-`in` scopes re-read for the default
+  body, a named scope when its word names the poked body. The screen serves readers: a non-reader's `chamber` counts
+  are a refusal on the wire.
+- **D194 — The naming rule keeps a single word exactly as it was.** `SubjectLogic.resolve` sends a word with a `/`
+  through `pathAmong` and a single word through `nameAmong` as before (a title-word candidate whose leaf only begins
+  with the word still names it — `pathAmong` would not). `SubjectApi.nameFor` compares among readable subjects whose
+  leaf equals the path's; `floor-bill-discussion`'s fact keeps its name `leaf` (the golden byte-identical) and now
+  carries the reader's suffix.
+- **D195 — The Govern card names the discussion from the subjects it already holds** (`discussionName`, the client's
+  twin of `shortestSuffix`) and opens it by its exact path.
+
 ---
 
 ## The consumer census — what moves
@@ -825,6 +868,19 @@ lines (two fixture bodies sharing a leaf); `election stand --in <fixture> "state
 `election close` with no house in the Compact answers what it did; `forum read <a>/<leaf>` opens one of two
 subjects sharing a leaf, the bare leaf answers the ambiguity line, and each one's printed hint is its shortest suffix
 for that reader.
+
+**✅ W11 done (2026-12-12).** Commits: the naming rule (f02fa569d8); `--in`, the house word, the three rulings
+(dcb4c2105c); the source's per-viewer scopes (0c7f6a2aa4); `lint:world-reads` 11 → 12 by ruling (38a3277983); docs
+(2a399493eb). Decisions D187–D195. Green: server tsc (4 m 9 s) and client tsc; `test:near` (726 files, 7618 tests,
+22 min under load 20+ — two timeouts, `TestAuthRoutes` and `PackLogic`, green rerun alone); the golden census (every
+existing line byte-identical, four rows added); the named suites (FloorBodies.in/fixture, FloorSource, FloorLogic.mine,
+SubjectCatalogue, grammar.name, the views' binder, Govern); the lints read by this wave (world-reads 12/12, act-nulls,
+actor-claims, command-views, one-word, subcommand-words, reason-rows, folders, duck-typing, imports, module-scope,
+lib-statics, object-verbs, thin-forwarder, test-bootstrap, test-content, controller-*, boundary-roles, …). **No wire
+world** (drive cadence): the W11 acceptance's wire items — two fixture bodies sharing a leaf, `forum read` between two
+subjects, the census's bare subcommands — are proven by unit tests and land on the wire with W12's runs. ⚠ Surprise:
+the plan's wiring note (*an option only on the top level is unknown after a subcommand word*) predates the option
+scope rule — one declaration at the verb serves both (D190).
 
 ### W12 — The Moderators' Guild's government *(R1 confirmed first)*
 
