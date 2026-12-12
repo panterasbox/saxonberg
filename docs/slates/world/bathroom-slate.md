@@ -71,7 +71,7 @@ when it was not — needs this on top: a restroom that is only a sentence cannot
 grain, not a rule**; an author may depart from it.
 
 **1. Whether a place has one follows from how long people stay** — what decides it in life (a bank has no public restroom
-because nobody stays; a bar does). At 3.75× a body goes about twice a session ([pace-slate](../engine/pace-slate.md) § 5a):
+because nobody stays; a bar does). At 4.25× a body goes about twice a session ([pace-slate](../engine/pace-slate.md) § 5a):
 
 - **places you pass through** — a bank branch, a shop counter, a ticket window: **none for the public**;
 - **places you stay** — a bar, a café, a theater, the lounge, a courtroom you sit in all afternoon: **yes**;
