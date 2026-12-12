@@ -975,6 +975,37 @@ outside the labor-code-sweep slate.
   with `election stand|close|drop` (the ruled maximum); `election vote|withdraw|keep|attest` collide with nothing.
   `chamber <house>` shows the roll as a count only, as built. W4's D63, D67, D68 and the unmentioned waiting version
   are confirmed as built.
+- **D93 — The floor's view types live in `@saxonberg/types` (W7).** `HouseFigures` … `ElectionView`, `FloorDocket`,
+  `BillView`, `ChamberView` moved there (with `FloorDiffLine`, the server's `DocumentDiffLine` by shape) so the client
+  and the source speak one shape; `api/floor.ts` re-exports them (the `press.ts` precedent), so no server importer
+  moved. The source's params and snapshot are `FloorSubscriptionParams` / `FloorSnapshot`; the change key is the
+  scope's word, always `replace`, the whole read (`WhichSource`'s shape).
+- **D94 — The pokes (W7, P17).** `FloorLogic.pokeScreen()` after every filing (`refile`, `fileElection` — which covers
+  each reconcile that appended, since an append is a filing; the first filing now goes through `refile` too) and
+  every position cast or dropped (`hold`, `drop`, `closing`). A secret ballot changes no read, so `ballot` pokes
+  nothing. `null` holder: every read is public.
+- **D95 — One walk of the floor for the reads queued behind it (W7).** Every read reconciles first and the screen asks
+  three or four scopes at once; measured on the dev world (10 bills, 14 accounts, Atlas) each read took 6–18 s and
+  they queued in the write turn, so a page took ~25 s to answer. `FloorLogic.reconcile` now joins a reconcile
+  already queued and not yet started (never one that has started — it may have read the clock first), and the
+  source asks every distinct scope at once. ⚠ The cost underneath is not fixed: `VoteLogic.houseCount` calls
+  `InfluenceApi.rollOf`, which reads every `users` row, per house per open bill per read — for the owner / W8.
+- **D96 — The screen never decides who may act (W7, P5).** A button shows by the STAGE the record is at (`second`
+  on a bill seeking one, `certify`/`hold` on a count waiting, `sign`/`veto` in the PM's window, `attest` on an
+  unattested seat), never by the viewer's seat or position; the law refuses, worded by its row, in the terminal.
+- **D97 — The panel is the client's, from the `bill` scope (W7).** Not a server card: the card surface's one birth
+  path is a command, and no command opens a bill card; the panel is a page of the screen. On the phone it is full
+  screen (`bill-sheet`).
+- **D98 — Free text and the ballot (W7).** A veto's or hold's reason and a statement are a field named by the sheet's
+  argument (`reason`, `statement`) beside the word — the forum composer's pattern (`ForumView`'s ComposeBox); an
+  empty field still sends, and the law's refusal words it. A ranked ballot is composed by picking candidates in
+  order (a pick again takes it off), the command shown as it is built, then `vote`.
+- **D99 — The fallback tests (W7).** Every mode has a stage now, so the visible-fallback tests ask for a saved
+  arrangement the client cannot draw (`watch: mine`) instead of `govern`.
+- **D100 — `bill draft`'s title is one word or a quoted phrase (W7, found by the walk).** It was `greedy`, which keeps
+  the quotes literally, so `bill draft "Walk"` titled the bill `"Walk"` — quotes and all — on the docket, the card and
+  `Filed bill 14, ""Walk""` (hidden in the drive, whose author rewrites the title). Now as `veto`/`hold`'s reason
+  (W5): the quotes are the phrase's edges.
 ---
 
 ## ⭐⭐ Host placement
@@ -1218,6 +1249,13 @@ read; stage: docket · house · elections · a law or a room through the existin
 opened bill) in `packages/client/src/layouts/` and `components/govern/`; the phone's stage-alone layout; every button
 sends the sheet's command. client-shell.md gains the screen.
 *Acceptance:* the mode no longer falls back to explore; the walk's Govern steps. Commit `feat(floor): W7`.
+✅ **Done** (`307b75aa4c`, ~2h40 incl. two ~8-min server boots and six walk runs). Landed as planned with D93–D100: `FloorSource` (one `replace` per
+scope, `WhichSource`'s shape) poked by `FloorLogic.pokeScreen()`; `GovernStage` (rail · page over the terminal · bill
+panel) and `GovernPhone`; client-shell.md § *Govern*. The walk (`e2e/tests/floor-walk.spec.ts`, written here at the
+brief's word, W8 keeps it) passed once, all nine steps, 8.4 min on port 2112. Surprises: every floor read took 6–18 s
+on the dev world (each reconciles every bill, and `houseCount` reads every account per house — D95, coalesced here,
+the cost underneath left for W8); `bill draft`'s greedy title kept its quotes (D100 — fixed after the walk, not walked).
+`test:near` 675/676 files green (16 min; the one red, `TestAuthRoutes` 403, timed out at load 22 and passes alone).
 
 **W8 — The drive, the walk, the docs.** `packages/wire/tests/floor.dirty.wire.test.ts` (steps 1–18, with a restart),
 `floor.census.wire.test.ts` finished, `floor.soak.dirty.wire.test.ts` (the two span steps),
