@@ -41,16 +41,65 @@ bill's discussion and the house's room are subjects
 |---|---|---|
 | the body | `content/bodies/legislature.yaml` → the `body` document at `/compact/legislature` (kind `kinds/body.yaml`: shipped `{ dir: bodies, at: path }` — each file names its `path:`, the file named for its leaf) | The Compact's declaration: three houses (`capital` · `labor` · `consumer`, each counting its stock, its seat the house's Speaker office with the title *Speaker*), `passes: 2`, `executive: { office: prime-minister, veto: true }`, `attests: { office: clerk-of-the-courts }`, `laws: /compact/law`, `crawl: true`, no `rule:` (its rule is the `legislature.*` settings — D123). |
 | `Body` · `BodyCatalogue` | `lib/governance/Body.ts`; `platform/idea/catalogue/BodyCatalogue.ts` (`/platform/idea/catalogue/BodyCatalogue`) | A body's declaration read into a value — its houses (`houseNamed`, `houseOf`), `shape()` for the ledger, the paths of its things (`billPath`, `electionPath`, `floorSubject`, `roomPath`) derived from its own path, and `ruleOver(defaults)`; the catalogue's `parse` refuses a malformed declaration at install and at save. |
-| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `houseFigures` (a house's public count, R2), `seatHolder` (who holds a body's seat, for a `body-seat` authority — no turn, no walk, no reader: D151). Every static takes a trailing `inBody` (a body's path; absent: the Compact's). Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row; an act in a body whose roll is its holder's asks that roll first (`floor-not-on-roll`, D128). Every read asks once whether the person may read the body's path (`document-read-denied`), then reads the books as the world (D152). One state per body (its turn, its wake `floor-wake:<path>`, its settled walk — D134). |
+| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `houseFigures` (a house's public count, R2), `seatHolder` (who holds a body's seat, for a `body-seat` authority — no turn, no walk, no reader: D151). Every static takes a trailing `inBody` — `--in`'s word: a body's path, or a trailing part of it (§ Bodies); absent: the Compact's. The election acts take their positionals as typed (`words`, D138). Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row; an act in a body whose roll is its holder's asks that roll first (`floor-not-on-roll`, D128). Every read asks once whether the person may read the body's path (`document-read-denied`), then reads the books as the world (D152). One state per body (its turn, its wake `floor-wake:<path>`, its settled walk — D134). |
 | `BillLedger` | `lib/governance/BillLedger.ts` | A bill's record read at one moment, against its body's shape (its houses' keys and `passes`): its stage, the version on the floor, each house's certification, and every event the clock has made due. Pure (D69). |
 | `ElectionLedger` | `lib/governance/ElectionLedger.ts` | An election's record read at one moment: its phase, what is due, and every act's refusal. Pure (D82). |
 | `HouseCount` · `RankedCount` | `lib/vote/` | The two counting rules of the vote substrate ([votes.md](./votes.md)): one house's count of a standing-counted vote, its next crossing and its certification walk; the rounds of a weighted ranked count. |
 | the books | `DocumentApi.fileInBody` (`filed: body`) | A body's books (bodies D132): the `bill` and `election` documents filed at paths derived from the body's own path, owned by the body document's owner (*a member files; the body keeps the book* — [document-store.md](./document-store.md)). `FloorRegister` and its two rows are retired. |
 | `FloorSource` | `platform/idea/source/FloorSource.ts` | The Govern screen's subscription source (§ The Govern screen). |
 | views | `content/platform/cmd/governance/{bill,chamber,election}.yaml` | One word each, `category: governance`; controllers in `platform/idea/cmd/governance/{bill,chamber,election}/`. Afforded on `CitizenMixin` (every played body). |
-| reason rows | `content/reasons/floor/{bill,docket,chamber,pm,election,election/lines,told}/` + two at the folder's root | Every line the floor says (§ The words). |
+| reason rows | `content/reasons/floor/{bill,docket,chamber,pm,election,election/lines,told}/` + six at the folder's root | Every line the floor says (§ The words). |
 | settings | `content/settings/social/legislature.yaml` | `legislature.*` (§ The settings). |
 | the Capital House | `content/compact/legislature/organization/capital-house.yaml` + the claim in `pack.yaml` | The organization through which the Speaker holds the pen over `/compact/legislature/capital` (§ The room and the pen). |
+
+## Bodies — `--in` (bodies W11, D122, D137, D138)
+
+**Every `bill`, `chamber` and `election` command names its body with
+`--in <body>`** — its path (`/guild/moderators`) or a trailing part of it
+when that names one body (`moderators`, `guild/moderators`;
+`GrammarApi.pathAmong`, the one naming rule) — and defaults to the
+Compact's legislature. The option is declared **once, at each verb**: a
+subcommand's scope includes the verb's options, so `bill --in moderators`
+and `bill draft "…" --in moderators` both bind it (a field may not be
+declared at both levels — D137's question, answered by the scope rule).
+⚠ `bill file` binds `--in` too and ignores it: the draft names its body
+(D139), so `file` asks nothing else.
+
+| typed | answer |
+|---|---|
+| nothing | the default body, `/compact/legislature` (D120) |
+| a path | that body, or `There is no body called ‹word›.` (`floor-no-such-body`) |
+| a trailing part one body's path ends with | that body |
+| a part no body's path ends with | `There is no body called ‹word›.` |
+| a part two or more end with | `‹word› names more than one body: ‹path›, ‹path›. Give the path.` (`floor-body-ambiguous`, the paths sorted) |
+
+Bodies are found by their leaf (the `body` kind's card `word`) and are
+nameable by anyone — the declaration is catalogued (D152); reading a
+private body's books is what the readers gate.
+
+**The house word, in a body of one house (D138).** `election`'s six acts
+no longer require `house` at the parser: the controllers pass their
+positionals as typed (`FloorApi.stand(words, inBody)` …) and the logic
+takes the first as the house only in a body of several. So `election
+stand --in moderators "…"` binds the statement where the house would be,
+and is the statement. In a body of several houses, no house word — or a
+word too many for the act — is **the line not fitting the view**: the
+logic answers `shape-fall-through`, and `CommandContext.refuse` notes it
+exactly as the binder does (`command-rejected`, the view's usage), so the
+Compact's `election close` with no house says what it said when the
+parser required one (the census's bare-subcommand bytes).
+
+**A body with no executive, no attester (owner, 2026-12-12).** `bill sign`
+/ `bill veto` answer `The ‹body› has no executive. Its bills pass by its
+own majority.` (`floor-no-executive`); `election attest` answers `The
+‹body›'s elections are not attested.` (`floor-election-not-attested`).
+
+**`chamber --in` for somebody off a body's readers (R2, owner
+2026-12-12).** Each house's seat's holder and its count, nothing else —
+`The Moderators' Guild — Guild Master: Wren · members 9` (`Guild Master:
+vacant` when vacant; `floor-chamber-count`): no quorum, no counts waiting,
+no member's name (charter 0.4). A reader sees the full line. `chamber
+<house> --in` and every other read stay refused with the store's line.
 
 ## Bills
 
@@ -293,6 +342,21 @@ new law, made by `FloorLogic` at filing through `SubjectApi.makeFor`, the
 ordered forum lit, one across its versions, marked `wipedWithAccounts`.
 `forum read bill-12` finds it by its leaf.
 
+⭐ **A subject is named by the shortest trailing part of its path that is
+unambiguous among those you may read** (bodies D154–D155, the owner's
+G-B8): `forum read moderators/bill-3` beside `forum read
+standing-act/bill-12` — `GrammarApi.pathAmong` names one path by a
+trailing part (whole segments; a word starting `/` is the path itself),
+and `SubjectApi.resolve` uses it for any word with a `/` in it; a single
+word resolves exactly as before (its leaf, `GrammarApi.nameAmong`).
+**Every printed hint is the shortest suffix for its reader**:
+`BillView.discussion` carries the subject's *path*, and `bill <n>`'s
+`Discussion: forum ‹name›` is worded in the reader's own frame by
+`SubjectApi.nameFor` (`GrammarApi.shortestSuffix` among the subjects they
+may read sharing its leaf) — never a name worded once and kept for another
+reader (risk F). The Govern card names it the same way from the subjects
+the screen already holds.
+
 ## Reconcile on read (D11, D12, W8)
 
 Every `FloorApi` call first **reconciles**: for each open bill and each open
@@ -420,6 +484,20 @@ dropped (D94). The client's `GovernStage` (rail · page · bill panel) and
 `GovernPhone` never decide who may act: a button shows by the stage a
 record is at, and the law's refusal answers in the terminal (D96) — but
 for a SEAT's buttons (D115). See [client-shell.md § Govern](./client-shell.md).
+
+⭐⭐ **A scope naming a body is read per viewer** (bodies D141, D178).
+Every scope takes `in` (the body, as `--in` names it). The default body's
+scopes (no `in`) are read once for everyone, with no viewer; a scope with
+`in` is read like `mine` — by the subscription's own body as itself
+(`Citizen.ownFloor(read)`, the source's read run with that body's own
+right to read) — so a reader and a non-reader of a private body subscribed
+to the same scope in one flush each get their own answer, the books or the
+store's refusal (which ends their subscription), and no private body's
+read is ever shared. A floor poke carries the body written (`FloorPoke`:
+its path, and whether it is the default): the default body's scopes
+re-read for it, a named scope for a body its word names. ⚠ The screen
+serves a body's readers (D152): a non-reader's `chamber` read (R2's
+counts) is a refusal here — the counts are the terminal's line.
 
 ⭐⭐ **`mine` — the one scope that is not everyone's** (W8b, D114–D115; the
 owner, 2026-12-11). The viewer's own position on each bill on the floor,

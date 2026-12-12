@@ -86,7 +86,14 @@ by the party, closed at disband, left where it was made — N4).
   when that names exactly one subject the actor may read (the kind's card,
   `keys.word`, filtered by `mayRead`). Two is `subject-ambiguous`, none
   `subject-not-found`. Every `subject`, `forum` and `chat` command names a
-  subject this way (`SubjectApi.resolve`).
+  subject this way (`SubjectApi.resolve`). ⭐ **Or a trailing part of its
+  path** (bodies D154, the owner's G-B8): a word with a `/` in it —
+  `moderators/bill-3` — is found by its last segment and named among the
+  readable by `GrammarApi.pathAmong` (whole segments: `erators/bill-3`
+  names nothing); a single word resolves exactly as before. ⭐ **Every
+  printed hint is the shortest unambiguous suffix for its reader**
+  (`SubjectApi.nameFor` → `GrammarApi.shortestSuffix`, D155): worded in the
+  reader's own frame at the time, never kept for another reader.
 - **Lighting a surface** (`forum on`, `chat on`, `chat anonymity`) needs
   the pen at the subject's path — the controllers' old `ownsSubject` check
   is gone (P5).
