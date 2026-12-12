@@ -1,0 +1,568 @@
+## floor-already-on-floor [shell.error]
+all: Bill 12 is already on the floor.
+required: Bill 12 is already on the floor.
+zero: Bill 0 is already on the floor.
+## floor-already-oppose [shell.error]
+all: You already oppose bill 12.
+required: You already oppose bill 12.
+zero: You already oppose bill 0.
+## floor-already-support [shell.error]
+all: You already support bill 12.
+required: You already support bill 12.
+zero: You already support bill 0.
+## floor-amended [system]
+all: Drafted /home/wren-1/bills/publish-every-tally from bill 12. Write its changes, then `bill file Wren`.
+required: Drafted /home/wren-1/bills/publish-every-tally from bill 12. Write its changes, then `bill file Wren`.
+zero: Drafted /home/wren-1/bills/publish-every-tally from bill 0. Write its changes, then `bill file Wren`.
+## floor-bill-lapsed [shell.error]
+all: Bill 12 has lapsed.
+required: Bill 12 has lapsed.
+zero: Bill 0 has lapsed.
+## floor-cannot-amend [shell.error]
+all: Bill 12 is lapsed; it cannot be amended.
+required: Bill 12 is lapsed; it cannot be amended.
+zero: Bill 0 is lapsed; it cannot be amended.
+stage=lapsed: Bill 12 is lapsed; it cannot be amended.
+stage=enacted: Bill 12 is enacted; it cannot be amended.
+## floor-draft-not-yours [shell.error]
+all: That draft is not yours to file.
+required: That draft is not yours to file.
+zero: That draft is not yours to file.
+## floor-draft-taken [shell.error]
+all: You already have a draft called Wren.
+required: You already have a draft called Wren.
+zero: You already have a draft called Wren.
+## floor-drafted [system]
+all: Drafted /home/wren-1/bills/publish-every-tally. Write its text, then `bill file Wren`.
+required: Drafted /home/wren-1/bills/publish-every-tally. Write its text, then `bill file Wren`.
+zero: Drafted /home/wren-1/bills/publish-every-tally. Write its text, then `bill file Wren`.
+## floor-dropped [system]
+all: You no longer hold a position on bill 12.
+required: You no longer hold a position on bill 12.
+zero: You no longer hold a position on bill 0.
+## floor-filed-version [system]
+all: Filed version 2 of bill 12. Its text is frozen. It needs a second; version 1 stays on the floor until then.
+required: Filed version 2 of bill 12. Its text is frozen. It needs a second; version 1 stays on the floor until then.
+zero: Filed version 0 of bill 0. Its text is frozen. It needs a second; version 0 stays on the floor until then.
+## floor-filed [system]
+all: Filed bill 12, "Publish every tally". Its text is frozen. It needs a second.
+required: Filed bill 12, "Publish every tally". Its text is frozen. It needs a second.
+zero: Filed bill 0, "Publish every tally". Its text is frozen. It needs a second.
+## floor-no-draft [shell.error]
+all: You have no draft called Wren.
+required: You have no draft called Wren.
+zero: You have no draft called Wren.
+## floor-no-position [shell.error]
+all: You hold no position on bill 12.
+required: You hold no position on bill 12.
+zero: You hold no position on bill 0.
+## floor-no-such-bill [shell.error]
+all: There is no bill 12.
+required: There is no bill 12.
+zero: There is no bill 12.
+## floor-no-such-law [shell.error]
+all: There is no law called standing-act.
+required: There is no law called standing-act.
+zero: There is no law called standing-act.
+## floor-not-a-draft [shell.error]
+all: Wren is not a bill draft.
+required: Wren is not a bill draft.
+zero: Wren is not a bill draft.
+## floor-not-on-floor [shell.error]
+all: Bill 12 is not on the floor.
+required: Bill 12 is not on the floor.
+zero: Bill 0 is not on the floor.
+## floor-opposed [system]
+all: You oppose bill 12. Your opposition grows the longer you hold it.
+required: You oppose bill 12. Your opposition grows the longer you hold it.
+zero: You oppose bill 0. Your opposition grows the longer you hold it.
+## floor-own-second [shell.error]
+all: A bill needs a second from another member.
+required: A bill needs a second from another member.
+zero: A bill needs a second from another member.
+## floor-second-no-standing [shell.error]
+all: A second needs some standing, of any kind.
+required: A second needs some standing, of any kind.
+zero: A second needs some standing, of any kind.
+## floor-seconded [system]
+all: Seconded bill 12. It is on the floor. (A second is not support.)
+required: Seconded bill 12. It is on the floor. (A second is not support.)
+zero: Seconded bill 0. It is on the floor. (A second is not support.)
+## floor-supported [system]
+all: You support bill 12. Your support grows the longer you hold it.
+required: You support bill 12. Your support grows the longer you hold it.
+zero: You support bill 0. Your support grows the longer you hold it.
+## floor-already-certified [shell.error]
+all: Already certified.
+required: Already certified.
+zero: Already certified.
+## floor-already-held [shell.error]
+all: Already held.
+required: Already held.
+zero: Already held.
+## floor-bill-held [system]
+all:   Capital: held by its Speaker — "a recusal"
+required:   Capital: held by its Speaker — "a recusal"
+zero:   Capital: held by its Speaker — "a recusal"
+## floor-bill-house-certified [system]
+all:   Capital House: carried — certified by its Speaker, 17 Teliminus 20:00
+required:   Capital House: carried — certified 17 Teliminus 20:00
+zero:   Capital House: carried — certified by its Speaker, 17 Teliminus 20:00
+## floor-bill-house-waiting [system]
+all:   Capital House: carried — certifies itself 17 Teliminus 20:00 unless its Speaker acts
+required:   Capital House: carried — certifies itself 17 Teliminus 20:00 unless its Speaker acts
+zero:   Capital House: carried — certifies itself 17 Teliminus 20:00 unless its Speaker acts
+## floor-certified-early [system]
+all: You certify the Capital House's count on bill 12: carried.
+required: You certify the Capital House's count on bill 12: carried.
+zero: You certify the Capital House's count on bill 0: carried.
+## floor-certify-not-speaker [shell.error]
+all: Only the house's Speaker certifies its count early.
+required: Only the house's Speaker certifies its count early.
+zero: Only the house's Speaker certifies its count early.
+## floor-chamber-bill [system]
+all: bill 12
+required: bill 12
+zero: bill 0
+## floor-chamber-head [system]
+all: The Capital House — Speaker: Wren (since 3 Teliminus)
+required: The Capital House — Speaker: vacant (counts certify themselves)
+zero: The Capital House — Speaker: Wren (since 3 Teliminus)
+## floor-chamber-held [system]
+all:   Held: bill 12 — "a recusal" (since 3 Teliminus)
+required:   Held: bill 12 — "a recusal" (since 3 Teliminus)
+zero:   Held: bill 0 — "a recusal" (since 3 Teliminus)
+## floor-chamber-line [system]
+all: The Capital House — Speaker: Wren · members 9 · quorum 1,000 of 3,000 · waiting certification: bill 3
+required: The Capital House — Speaker: vacant · members 9 · quorum 1,000 of 3,000
+zero: The Capital House — Speaker: Wren · members 9 · quorum 1,000 of 3,000 · waiting certification: bill 3
+## floor-chamber-members [system]
+all:   Members: 9 · quorum 1,000 of 3,000
+required:   Members: 9 · quorum 1,000 of 3,000
+zero:   Members: 9 · quorum 1,000 of 3,000
+## floor-chamber-room [system]
+all:   Room: /home/wren-1/bills/publish-every-tally (public)
+required:   Room: /home/wren-1/bills/publish-every-tally (public)
+zero:   Room: /home/wren-1/bills/publish-every-tally (public)
+## floor-chamber-waiting-item [system]
+all: bill 12 (carried at 17 Teliminus 20:00, deadline 20 Teliminus 08:00)
+required: bill 12 (carried at 17 Teliminus 20:00, deadline 20 Teliminus 08:00)
+zero: bill 0 (carried at 17 Teliminus 20:00, deadline 20 Teliminus 08:00)
+## floor-chamber-waiting [system]
+all:   Waiting certification: bill 3, bill 4
+required:   Waiting certification: none.
+zero:   Waiting certification: bill 3, bill 4
+## floor-count-held [system]
+all: You hold the Capital House's count on bill 12: "a recusal". It will not certify until you release it.
+required: You hold the Capital House's count on bill 12: "a recusal". It will not certify until you release it.
+zero: You hold the Capital House's count on bill 0: "a recusal". It will not certify until you release it.
+## floor-count-not-carried [shell.error]
+all: The Capital House's count on bill 12 is not carried.
+required: The Capital House's count on bill 12 is not carried.
+zero: The Capital House's count on bill 0 is not carried.
+## floor-count-not-waiting [shell.error]
+all: The Capital House's count on bill 12 is not waiting certification.
+required: The Capital House's count on bill 12 is not waiting certification.
+zero: The Capital House's count on bill 0 is not waiting certification.
+## floor-count-released [system]
+all: You release the Capital House's count on bill 12.
+required: You release the Capital House's count on bill 12.
+zero: You release the Capital House's count on bill 0.
+## floor-docket-held [system]
+all:       Capital: held by its Speaker — "a recusal"
+required:       Capital: held by its Speaker — "a recusal"
+zero:       Capital: held by its Speaker — "a recusal"
+## floor-hold-no-reason [shell.error]
+all: A hold needs a reason.
+required: A hold needs a reason.
+zero: A hold needs a reason.
+## floor-hold-not-speaker [shell.error]
+all: Only the house's Speaker holds its count.
+required: Only the house's Speaker holds its count.
+zero: Only the house's Speaker holds its count.
+## floor-no-such-house [shell.error]
+all: There is no guild house. The houses are capital, labor and consumer.
+required: There is no guild house. The houses are capital, labor and consumer.
+zero: There is no guild house. The houses are capital, labor and consumer.
+## floor-not-held [shell.error]
+all: Not held.
+required: Not held.
+zero: Not held.
+## floor-release-not-speaker [shell.error]
+all: Only the house's Speaker releases a hold.
+required: Only the house's Speaker releases a hold.
+zero: Only the house's Speaker releases a hold.
+## floor-bill-diff-head [system]
+all:   Diff against standing-act:
+required:   Diff against standing-act:
+zero:   Diff against standing-act:
+## floor-bill-discussion [system]
+all:   Discussion: forum bill-12
+required:   Discussion: forum bill-12
+zero:   Discussion: forum bill-12
+## floor-bill-head [system]
+all: 12  Publish every tally — version 2, filed by Wren, seconded by Ash
+required: 12  Publish every tally — version 2, filed by Wren
+zero: 0  Publish every tally — version 0, filed by Wren, seconded by Ash
+## floor-bill-house [system]
+all:   Capital House: support 60% · oppose 20% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed)
+required:   Capital House: support 60% · oppose 20% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed)
+zero:   Capital House: support 0% · oppose 0% · quorum met (1,200 of 3,000 has taken a position; 1,000 needed) · not yet carried
+## floor-bill-line [system]
+all:   Wren — I will publish every count.
+required:   Wren — I will publish every count.
+zero:   Wren — I will publish every count.
+## floor-bill-no-quorum [system]
+all: Capital House: no quorum
+required: Capital House: no quorum
+zero: Capital House: no quorum
+## floor-bill-position [system]
+all: Wren (Capital 40 · Labor 12)
+required: Wren
+zero: Wren (Capital 40 · Labor 12)
+## floor-bill-positions [system]
+all:   Supporting: Wren, Ash
+required:   Supporting: Wren, Ash
+zero:   Supporting: Wren, Ash
+side=support:   Supporting: Wren, Ash
+side=oppose:   Opposing: Wren, Ash
+## floor-bill-quorumless [system]
+all:   Labor House · Consumer House
+required:   Labor House · Consumer House
+zero:   Labor House · Consumer House
+## floor-bill-version [system]
+all: version 2 (filed 2 Teliminus)
+required: version 2 (filed 2 Teliminus)
+zero: version 0 (filed 2 Teliminus)
+## floor-bill-versions [system]
+all:   On the floor: version 2, filed 4 Teliminus. Earlier: version 1, filed 2 Teliminus.
+required:   On the floor: version 2, filed 4 Teliminus. Earlier: version 1, filed 2 Teliminus.
+zero:   On the floor: version 2, filed 4 Teliminus. Earlier: version 1, filed 2 Teliminus.
+## floor-docket-awaiting-head [system]
+all: Awaiting the Prime Minister:
+required: Awaiting the Prime Minister:
+zero: Awaiting the Prime Minister: none.
+## floor-docket-floor-head [system]
+all: On the floor:
+required: On the floor:
+zero: On the floor: none.
+## floor-docket-floor [system]
+all:   12  Publish every tally  — Wren · seconded by Ash
+required:   12  Publish every tally  — Wren · seconded by Ash
+zero:   0  Publish every tally  — Wren · seconded by Ash
+## floor-docket-house [system]
+all:       Capital: support 60% (1,400) · oppose 20% (300) of 3,000 · quorum met
+required:       Capital: support 60% (1,400) · oppose 20% (300) of 3,000 · quorum met
+zero:       Capital: support 0% (1,400) · oppose 0% (300) of 3,000 · quorum met
+## floor-docket-lapsed-floor [system]
+all: 12 lapsed (14 days on the floor without passing).
+required: 12 lapsed (14 days on the floor without passing).
+zero: 0 lapsed (0 days on the floor without passing).
+## floor-docket-lapsed-unseconded [system]
+all: 12 lapsed (no second in 14 days).
+required: 12 lapsed (no second in 14 days).
+zero: 0 lapsed (no second in 0 days).
+## floor-docket-no-quorum [system]
+all: Capital: no quorum (1,200 of 3,000)
+required: Capital: no quorum (1,200 of 3,000)
+zero: Capital: no quorum (1,200 of 3,000)
+## floor-docket-quorumless [system]
+all:       Labor House · Consumer House
+required:       Labor House · Consumer House
+zero:       Labor House · Consumer House
+## floor-docket-recently [system]
+all: Recently: bill 3, bill 4
+required: Recently: bill 3, bill 4
+zero: Recently: bill 3, bill 4
+## floor-docket-seeking-head [system]
+all: Seeking a second:
+required: Seeking a second:
+zero: Seeking a second: none.
+## floor-docket-seeking [system]
+all:   12  Publish every tally  — Wren, filed 2 Teliminus
+required:   12  Publish every tally  — Wren, filed 2 Teliminus
+zero:   0  Publish every tally  — Wren, filed 2 Teliminus
+## floor-house-weight [system]
+all: Capital 40
+required: Capital 40
+zero: Capital 40
+## floor-election-already-attested [shell.error]
+all: Already attested.
+required: Already attested.
+zero: Already attested.
+## floor-election-already-close [shell.error]
+all: You already support closing nominations.
+required: You already support closing nominations.
+zero: You already support closing nominations.
+## floor-election-already-keep [shell.error]
+all: You already support keeping them open.
+required: You already support keeping them open.
+zero: You already support keeping them open.
+## floor-election-already-stand [shell.error]
+all: You already stand.
+required: You already stand.
+zero: You already stand.
+## floor-election-attest-not-clerk [shell.error]
+all: Only the Clerk of the Courts attests an election.
+required: Only the Clerk of the Courts attests an election.
+zero: Only the Clerk of the Courts attests an election.
+## floor-election-attest-nothing [shell.error]
+all: There is no certified election to attest.
+required: There is no certified election to attest.
+zero: There is no certified election to attest.
+## floor-election-attested [system]
+all: You attest the Capital House's election of Wren. On the record.
+required: You attest the Capital House's election of Wren. On the record.
+zero: You attest the Capital House's election of Wren. On the record.
+## floor-election-ballot [system]
+all: Your ballot: Wren, Ash. You can change it until 19 Teliminus 20:00. It is secret; the count will publish every ranking without names or weights.
+required: Your ballot: Wren, Ash. You can change it until 19 Teliminus 20:00. It is secret; the count will publish every ranking without names or weights.
+zero: Your ballot: Wren, Ash. You can change it until 19 Teliminus 20:00. It is secret; the count will publish every ranking without names or weights.
+## floor-election-close [system]
+all: You support closing nominations for Speaker of the Capital House. Your support grows the longer you hold it.
+required: You support closing nominations for Speaker of the Capital House. Your support grows the longer you hold it.
+zero: You support closing nominations for Speaker of the Capital House. Your support grows the longer you hold it.
+## floor-election-closing-dropped [system]
+all: You no longer hold a position on closing nominations.
+required: You no longer hold a position on closing nominations.
+zero: You no longer hold a position on closing nominations.
+## floor-election-keep [system]
+all: You support keeping nominations open. Your support grows the longer you hold it.
+required: You support keeping nominations open. Your support grows the longer you hold it.
+zero: You support keeping nominations open. Your support grows the longer you hold it.
+## floor-election-no-closing-position [shell.error]
+all: You hold no position on closing nominations.
+required: You hold no position on closing nominations.
+zero: You hold no position on closing nominations.
+## floor-election-no-statement [shell.error]
+all: Standing needs a statement.
+required: Standing needs a statement.
+zero: Standing needs a statement.
+## floor-election-nominations-closed [shell.error]
+all: Nominations are closed.
+required: Nominations are closed.
+zero: Nominations are closed.
+## floor-election-not-candidate [shell.error]
+all: Wren is not standing.
+required: Wren is not standing.
+zero: Wren is not standing.
+## floor-election-not-standing [shell.error]
+all: You are not standing.
+required: You are not standing.
+zero: You are not standing.
+## floor-election-ranked-twice [shell.error]
+all: You ranked Wren twice.
+required: You ranked Wren twice.
+zero: You ranked Wren twice.
+## floor-election-seat-held [shell.error]
+all: The seat is held.
+required: The seat is held.
+zero: The seat is held.
+## floor-election-stood [system]
+all: You stand for Speaker of the Capital House. Your statement is on the record.
+required: You stand for Speaker of the Capital House. Your statement is on the record.
+zero: You stand for Speaker of the Capital House. Your statement is on the record.
+## floor-election-vote-nominations-open [shell.error]
+all: Nominations are still open. The vote opens when the house closes them.
+required: Nominations are still open. The vote opens when the house closes them.
+zero: Nominations are still open. The vote opens when the house closes them.
+## floor-election-withdrew [system]
+all: You no longer stand for Speaker of the Capital House.
+required: You no longer stand for Speaker of the Capital House.
+zero: You no longer stand for Speaker of the Capital House.
+## floor-election-attested-by [system]
+all:   Attested by Rowan, 17 Teliminus 20:00.
+required:   Attested by Rowan, 17 Teliminus 20:00.
+zero:   Attested by Rowan, 17 Teliminus 20:00.
+## floor-election-closing-short [system]
+all: support 60% · certifies itself 20 Teliminus 08:00
+required: support 60% · not carried
+zero: support 0% · certifies itself 20 Teliminus 08:00
+## floor-election-closing [system]
+all:   Closing nominations: support 60% · keep 30% · quorum met · certifies itself 20 Teliminus 08:00
+required:   Closing nominations: support 60% · keep 30% · no quorum
+zero:   Closing nominations: support 0% · keep 0% · quorum met · certifies itself 20 Teliminus 08:00
+## floor-election-head-seated [system]
+all: Speaker of the Capital House — Wren, seated 18 Teliminus 20:00. Attested.
+required: Speaker of the Capital House — Wren, seated 18 Teliminus 20:00. Unattested.
+zero: Speaker of the Capital House — Wren, seated 18 Teliminus 20:00. Attested.
+## floor-election-head-voting [system]
+all: Speaker of the Capital House — nominations closed 11 Teliminus. The vote is open until 19 Teliminus 20:00.
+required: Speaker of the Capital House — nominations closed 11 Teliminus. The vote is open until 19 Teliminus 20:00.
+zero: Speaker of the Capital House — nominations closed 11 Teliminus. The vote is open until 19 Teliminus 20:00.
+## floor-election-line-held [system]
+all:   Capital House — Wren, seated 18 Teliminus 20:00. Attested.
+required:   Capital House — Wren.
+zero:   Capital House — Wren, seated 18 Teliminus 20:00. Attested.
+## floor-election-line-open [system]
+all: Capital House — vacant. Nominations open: Wren, Ash. Closing them: support 60% · not carried.
+required:   Capital House — vacant. Nominations open: nobody standing.
+zero: Capital House — vacant. Nominations open: Wren, Ash. Closing them: support 60% · not carried.
+## floor-election-line-runoff [system]
+all: Capital House — runoff until 19 Teliminus 20:00: Wren, Ash (tied).
+required:   Capital House — runoff until 19 Teliminus 20:00: Wren, Ash (tied).
+zero: Capital House — runoff until 19 Teliminus 20:00: Wren, Ash (tied).
+## floor-election-line-vote [system]
+all:   Capital House — vote open until 19 Teliminus 20:00: Wren, Ash.
+required:   Capital House — vote open until 19 Teliminus 20:00: Wren, Ash.
+zero:   Capital House — vote open until 19 Teliminus 20:00: Wren, Ash.
+## floor-election-ranked [system]
+all: 1. Wren
+required: 1. Wren
+zero: 0. Wren
+## floor-election-rankings [system]
+all:   Rankings (no names, no weights): Wren > Ash
+required:   Rankings (no names, no weights): Wren > Ash
+zero:   Rankings (no names, no weights): Wren > Ash
+## floor-election-reopened-empty-vote [system]
+all:   Nobody voted. Nominations are open again.
+required:   Nobody voted. Nominations are open again.
+zero:   Nobody voted. Nominations are open again.
+## floor-election-reopened-ineligible [system]
+all:   Wren can no longer take the seat. Nominations are open again.
+required:   Wren can no longer take the seat. Nominations are open again.
+zero:   Wren can no longer take the seat. Nominations are open again.
+## floor-election-reopened-nobody-standing [system]
+all:   Nominations closed with nobody standing. They are open again.
+required:   Nominations closed with nobody standing. They are open again.
+zero:   Nominations closed with nobody standing. They are open again.
+## floor-election-reopened [system]
+all:   Nobody voted in the runoff. Nominations are open again.
+required:   Nobody voted in the runoff. Nominations are open again.
+zero:   Nobody voted in the runoff. Nominations are open again.
+## floor-election-round [system]
+all: Round 12: Wren 55% · Ash 45% → Ash out.
+required: Round 12: Wren 55% · Ash 45% of the weight cast.
+zero: Round 0: Wren 55% · Ash 45% → Ash out.
+## floor-election-rounds [system]
+all:   Round 1: Wren 55% · Ash 45% of the weight cast.
+required:   Round 1: Wren 55% · Ash 45% of the weight cast.
+zero:   Round 1: Wren 55% · Ash 45% of the weight cast.
+## floor-election-share [system]
+all: Wren 55%
+required: Wren 55%
+zero: Wren 0%
+## floor-election-speakers [system]
+all: Speakers:
+required: Speakers:
+zero: Speakers:
+## floor-election-statement [system]
+all:   Wren: "I'll publish every count the day it's certified."
+required:   Wren: "I'll publish every count the day it's certified."
+zero:   Wren: "I'll publish every count the day it's certified."
+## floor-not-compact [shell.error]
+all: Only your Compact character takes part in the Compact.
+required: Only your Compact character takes part in the Compact.
+zero: Only your Compact character takes part in the Compact.
+## floor-vote-not-open [shell.error]
+all: The vote is not open.
+required: The vote is not open.
+zero: The vote is not open.
+## floor-bill-pm-signed [system]
+all:   Signed by the Prime Minister, 17 Teliminus 20:00.
+required:   Signed by the Prime Minister, 17 Teliminus 20:00.
+zero:   Signed by the Prime Minister, 17 Teliminus 20:00.
+## floor-bill-pm-silence [system]
+all:   Enacted by silence, 17 Teliminus 20:00.
+required:   Enacted by silence, 17 Teliminus 20:00.
+zero:   Enacted by silence, 17 Teliminus 20:00.
+## floor-bill-pm-vetoed [system]
+all:   Vetoed by the Prime Minister, 17 Teliminus 20:00: "a recusal".
+required:   Vetoed by the Prime Minister, 17 Teliminus 20:00: "a recusal".
+zero:   Vetoed by the Prime Minister, 17 Teliminus 20:00: "a recusal".
+## floor-bill-pm-window [system]
+all:   The Prime Minister: until 19 Teliminus 20:00; silence enacts.
+required:   The Prime Minister: until 19 Teliminus 20:00; silence enacts.
+zero:   The Prime Minister: until 19 Teliminus 20:00; silence enacts.
+## floor-docket-awaiting [system]
+all:   12  Publish every tally — the Prime Minister has until 19 Teliminus 20:00
+required:   12  Publish every tally — the Prime Minister has until 19 Teliminus 20:00
+zero:   0  Publish every tally — the Prime Minister has until 19 Teliminus 20:00
+## floor-docket-enacted-by-silence [system]
+all: 12 enacted by silence.
+required: 12 enacted by silence.
+zero: 0 enacted by silence.
+## floor-docket-overridden [system]
+all: 12 overridden — enacted.
+required: 12 overridden — enacted.
+zero: 0 overridden — enacted.
+## floor-docket-signed [system]
+all: 12 signed.
+required: 12 signed.
+zero: 0 signed.
+## floor-docket-vetoed [system]
+all: 12 vetoed: "a recusal".
+required: 12 vetoed: "a recusal".
+zero: 0 vetoed: "a recusal".
+## floor-nothing-awaits [shell.error]
+all: No bill awaits the Prime Minister.
+required: No bill awaits the Prime Minister.
+zero: No bill awaits the Prime Minister.
+## floor-sign-not-pm [shell.error]
+all: Only the Prime Minister signs a bill.
+required: Only the Prime Minister signs a bill.
+zero: Only the Prime Minister signs a bill.
+## floor-signed [system]
+all: You sign bill 12. It is enacted.
+required: You sign bill 12. It is enacted.
+zero: You sign bill 0. It is enacted.
+## floor-veto-no-reason [shell.error]
+all: A veto needs a reason.
+required: A veto needs a reason.
+zero: A veto needs a reason.
+## floor-veto-not-pm [shell.error]
+all: Only the Prime Minister vetoes a bill.
+required: Only the Prime Minister vetoes a bill.
+zero: Only the Prime Minister vetoes a bill.
+## floor-veto-position [shell.error]
+all: You took a position on bill 12, so you cannot veto it.
+required: You took a position on bill 12, so you cannot veto it.
+zero: You took a position on bill 0, so you cannot veto it.
+## floor-vetoed [system]
+all: You veto bill 12. It stays on the floor; all three houses can override.
+required: You veto bill 12. It stays on the floor; all three houses can override.
+zero: You veto bill 0. It stays on the floor; all three houses can override.
+## floor-window-closed [shell.error]
+all: The window to act on bill 12 closed 19 Teliminus.
+required: The window to act on bill 12 closed 19 Teliminus.
+zero: The window to act on bill 0 closed 19 Teliminus.
+## floor-crawl-certified-itself [system]
+all: The Capital House's count on bill 12 certified itself: carried (support 60% · oppose 20% · quorum met).
+required: The Capital House's count on bill 12 certified itself: carried (support 60% · oppose 20% · quorum met).
+zero: The Capital House's count on bill 0 certified itself: carried (support 0% · oppose 0% · quorum met).
+## floor-crawl-certified-speaker [system]
+all: The Capital House's Speaker certified its count on bill 12: carried.
+required: The Capital House's Speaker certified its count on bill 12: carried.
+zero: The Capital House's Speaker certified its count on bill 0: carried.
+## floor-crawl-enacted [system]
+all: Bill 12 is law — signed by the Prime Minister.
+required: Bill 12 is law — signed by the Prime Minister.
+zero: Bill 0 is law — signed by the Prime Minister.
+how=signed: Bill 12 is law — signed by the Prime Minister.
+how=silence: Bill 12 is law — enacted by silence.
+how=overridden: Bill 12 is law — the houses overrode the veto.
+how=passed: Bill 12 is law — the houses overrode the veto.
+## floor-crawl-vetoed [system]
+all: The Prime Minister vetoed bill 12.
+required: The Prime Minister vetoed bill 12.
+zero: The Prime Minister vetoed bill 0.
+## floor-notice-carried [system]
+all: The Capital House carried your bill 12.
+required: The Capital House carried your bill 12.
+zero: The Capital House carried your bill 0.
+## floor-notice-lapsed [system]
+all: Your bill 12 lapsed.
+required: Your bill 12 lapsed.
+zero: Your bill 0 lapsed.
+## floor-notice-law [system]
+all: Your bill 12 is law.
+required: Your bill 12 is law.
+zero: Your bill 0 is law.
+## floor-notice-seconded [system]
+all: Your bill 12 was seconded by Wren.
+required: Your bill 12 was seconded by Wren.
+zero: Your bill 0 was seconded by Wren.
+## floor-notice-vetoed [system]
+all: The Prime Minister vetoed your bill 12: "a recusal".
+required: The Prime Minister vetoed your bill 12: "a recusal".
+zero: The Prime Minister vetoed your bill 0: "a recusal".

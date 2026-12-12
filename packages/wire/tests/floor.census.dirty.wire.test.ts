@@ -501,4 +501,32 @@ suite('the floor census — the vote substrate (W1)', () => {
       await stageStanding(calName, 'capital', null).catch(() => undefined);
     }
   }, 240_000);
+
+  /* ───────────── bodies W9 — the bare subcommands, as they answer today ───────────── */
+
+  /**
+   * ⭐ The bodies extraction relaxes `election`'s `house` argument (W11,
+   * D138): a Compact command that leaves the house out must answer exactly
+   * what it answers now — the parser's own reply, pinned here first.
+   */
+  const ELECTION_SHAPE =
+    "That doesn't match any known command shape: election <stand|withdraw|close|keep|drop|vote|attest> [args...].";
+  const BARE: ReadonlyArray<readonly [line: string, text: string, reason: string | null]> = [
+    ['election close', ELECTION_SHAPE, 'shape-fall-through'],
+    ['election stand', ELECTION_SHAPE, 'shape-fall-through'],
+    ['election vote', ELECTION_SHAPE, 'shape-fall-through'],
+    ['election withdraw', ELECTION_SHAPE, 'shape-fall-through'],
+    ['election attest', ELECTION_SHAPE, 'shape-fall-through'],
+    ['chamber certify', "That doesn't match any known command shape: chamber <certify|hold|release> [args...].", 'shape-fall-through'],
+  ];
+
+  it('C-W9 — the bare election and chamber subcommands answer as they did', async () => {
+    const heardNow: string[] = [];
+    for (const line of ['election close', 'election stand', 'election vote', 'election withdraw', 'election attest', 'chamber certify']) {
+      const answered = await say(bea, line);
+      heardNow.push(JSON.stringify([line, answered.text, reasonOf(answered.r)]));
+    }
+    expect(heardNow).toEqual(BARE.map((b) => JSON.stringify(b)));
+    record.push('C-W9 green: the six bare subcommands answer as recorded');
+  }, 120_000);
 });
