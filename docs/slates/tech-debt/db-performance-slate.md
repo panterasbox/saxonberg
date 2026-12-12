@@ -12,6 +12,7 @@
 > one shape · a bounded first pass after a start · renown's raw-id
 > fallback · the scale envelope (§ 7). Out: cold boot and the 4 GB heap
 > (→ test-world-lifecycle)
+> **Maturity:** § 8 sketched · 2026-12-11
 > **⭐ Next build (owner, 2026-12-11): § 8, audience-shaped writes** — the first live bench found 74 % of the
 > database's round trips and most of its growth scale with how many people HEAR a line.
 > **Size:** a tail (§ 3's remainder) + a build (§ 7)
@@ -208,6 +209,22 @@ baseline-same-shape-same-world). The target is ops a player-second 0.72 → abou
 
 **Also seen, not in scope:** a server-loop stall of 8.4 s at most under 30 players (§ 7's envelope; profile it
 separately).
+
+## Reuse ledger for the plan (audience-shaped writes, 2026-12-11)
+
+From the survey of the say path (requirements: audience-writes). Every row is one the plan must account for.
+
+| concept | what already does it | reuse or generalize |
+|---|---|---|
+| a heard line's reception | `SensorMixin.onMessage` → `CommReceivedEvent` → `RenownLogic.installReceptionTap` → `appendFromReception` (one row per admitted listener) | **generalize**: one write per utterance carrying its admitted audience; `source` per listener kept for the eigenvector upgrade |
+| the per-pair window | `receptionSeen` (in memory, keyed `subject|listener`, never pruned) + `renown.receptionWindowS` | **reuse**, with the value one game day; prune entries past the window |
+| a person's groups | `Contacts.residentGroups()` / `refreshGroups` (in memory) | **reuse** in `resolveScope`, in place of `GroupApi.sharedManagedGroups` → `Group.find` |
+| the group-scope bug | `resolveScope` passes live stuffIds where `memberIds` holds identity paths or playerIds | **fix** in place |
+| batched frame writes | `RecordLogic` buffer → one `saveMany` per `record.frames.flushMs` | **reuse**; the storage shape is the plan's (one stored line, per-owner references, or a lighter index) |
+| owner-only recall | `RecordApi` reads by `actingOwner()` | **keep**, whatever the storage shape |
+| retraction across listeners | `player_frames` invariants; `RecordLogic` retraction by `commandId`/`relayId` | **keep**, proven in the drive |
+| the window trim | every 64 drains (code) vs every 64 frames (record-layer.md) | **reconcile** the doc and the code |
+| the measure | `tools/bench`, `ops/bench/2026-12-12.md` | **reuse**; fix the lounge act (`teleport` → `tpa`) and the bar route from any lounge copy |
 
 ## What db-performance left (2026-11-19)
 
