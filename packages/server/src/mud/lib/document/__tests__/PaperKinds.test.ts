@@ -33,7 +33,7 @@ function declared(name: string): DocumentKind {
   throw new Error(`no declaration for ${name}`);
 }
 
-const RECORDS = ['bill-of-lading', 'warehouse-receipt', 'rate-card', 'fishery', 'body'] as const;
+const RECORDS = ['bill-of-lading', 'warehouse-receipt', 'rate-card', 'fishery', 'fluid-body'] as const;
 
 describe('the filed record kinds', () => {
   it('each is declared, runtime-only (nothing ships it) and path-keyed (no words)', () => {

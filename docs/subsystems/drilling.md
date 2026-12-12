@@ -21,7 +21,7 @@ about it nobody can ever find out without paying.
 | the lift | a `Bailer`, which affords the acts you need **before** a rig | `trade-drilling` |
 | the payroll | a `DrillingOutfit extends Business` | `trade-drilling` |
 | the record | a `bore` document, filed under the trade | `trade-drilling` |
-| the withdrawal | a `body` document, keyed on the BODY | `ground` pack |
+| the withdrawal | a `fluid-body` document, keyed on the BODY | `ground` pack |
 | the reads | `measure structure` · `measure head` | two `Reading` rows |
 
 ## ⚠⚠ A bore is a POINT, not a PLACE
@@ -148,9 +148,9 @@ instrument that reports it, **nothing in the trade announces a decline**,
 and `house dismiss` is the only thing that stops the meter. That decision is
 the content.
 
-### Withdrawal — `body` documents
+### Withdrawal — `fluid-body` documents
 
-`BodyRegister` (`/system/ground/idea/BodyRegister`, kind `body`, filed at
+`BodyRegister` (`/system/ground/idea/BodyRegister`, kind `fluid-body`, filed at
 `/system/ground/bodies/<locality address>/<body key>`) holds the
 per-straw draw and nothing else. Capacity is **never stored**, so no copy
 of a record can outlive an edit to the row. ⚠ **Recharge is zero** —

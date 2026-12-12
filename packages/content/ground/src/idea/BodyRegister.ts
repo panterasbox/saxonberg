@@ -61,7 +61,7 @@ import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
 /** Where the register lives in the document tree — titled to the ground group. */
 export const BODY_PREFIX = '/system/ground/bodies';
 /** The document kind the platform declares for a body's withdrawal. */
-export const BODY_KIND = 'body';
+export const BODY_KIND = 'fluid-body';
 /** The branch the register's documents are owned by: the ground system. */
 export const BODY_OWNER = '/system/ground';
 /** The singleton's own template path — its row ships with this pack. */
