@@ -172,10 +172,11 @@ export class FloorApi {
   /**
    * File a draft (its author, as their Compact character): its text is
    * frozen into a bill seeking a second — or, for a draft made by `amend`,
-   * into that bill's next version.
+   * into that bill's next version. The draft names its body; `inBody`,
+   * when given, must name the same one (`floor-draft-other-body`).
    */
-  public static file(draft: string): Promise<FloorAnswer> {
-    return logic().file(draft);
+  public static file(draft: string, inBody?: string): Promise<FloorAnswer> {
+    return logic().file(draft, inBody);
   }
 
   /** Second a bill: puts its version seeking a second on the floor. Another account's Compact character, with some standing. */

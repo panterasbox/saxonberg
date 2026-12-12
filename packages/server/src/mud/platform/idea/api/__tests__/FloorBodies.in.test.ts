@@ -14,7 +14,8 @@
  * - the owner's rulings of 2026-12-12: `bill sign` / `bill veto` in a body
  *   with no executive, `election attest` in one with no attester — each its
  *   row; R2 — `chamber --in` for somebody off the body's readers answers
- *   each house's count and its seat's holder, nothing else.
+ *   each house's count and its seat's holder, nothing else; `bill file
+ *   --in` naming another body than its draft's is refused (D196).
  */
 
 import '../../../../../test-bootstrap';
@@ -252,6 +253,31 @@ describe('⭐ the owner’s rulings of 2026-12-12', () => {
     const full = await reader.chambers();
     expect(Array.isArray(full)).toBe(true);
     expect(full).toMatchObject([{ key: 'members', speaker: null, members: 1, quorum: 0, total: 1, waiting: [], held: [] }]);
+  });
+
+  it('⭐ `bill file <draft> --in <body>`: the draft names its body — a matching `--in` is fine, another body is refused (D196)', async () => {
+    const assembly = parsed(FIXTURE_FILE);
+    const compact = parsed(COMPACT_FILE);
+    rig(assembly, { member: true, reader: true });
+    vi.spyOn(proto as never, 'body' as never).mockImplementation((async (inBody?: string) =>
+      inBody === '/world/testbed/assembly' || inBody === 'assembly' ? assembly : compact) as never);
+    vi.spyOn(DocumentApi, 'read').mockResolvedValue({
+      getKind: () => 'law',
+      getData: () => ({ title: 'Publish every tally', body: '/world/testbed/assembly' }),
+    } as unknown as StoredDocument);
+    // Past the check, admission is the next thing asked — a sentinel stands for the rest of the filing.
+    vi.spyOn(proto as never, 'admission' as never).mockImplementation((async () => ({ ok: false, reason: 'past-the-check', facts: {} })) as never);
+    const raw = logic();
+    expect(await raw.file('publish-every-tally', 'legislature')).toEqual({
+      ok: false,
+      reason: 'floor-draft-other-body',
+      facts: { name: 'publish-every-tally', body: 'Testbed Assembly' },
+    });
+    expect(await raw.file('publish-every-tally', 'assembly')).toEqual({ ok: false, reason: 'past-the-check', facts: {} });
+    expect(await raw.file('publish-every-tally')).toEqual({ ok: false, reason: 'past-the-check', facts: {} });
+    expect(say('bill/floor-draft-other-body', { name: 'publish-every-tally', body: "Moderators' Guild" })).toBe(
+      "publish-every-tally is a draft for the Moderators' Guild.",
+    );
   });
 
   it('a non-reader’s one house is still refused with the store’s line (R2 is the bare `chamber`)', async () => {

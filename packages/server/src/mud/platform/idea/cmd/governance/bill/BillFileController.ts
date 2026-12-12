@@ -11,11 +11,13 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 
 interface Model extends CommandModel {
   draft?: string;
+  /** `--in <body>`: optional; the draft names its body, and this must agree. */
+  in?: string;
 }
 
 export default class BillFileController extends CommandController<Model> {
   async execute(model: Model, context: CommandContext): Promise<void> {
-    const answer = await FloorApi.file(model.draft ?? '');
+    const answer = await FloorApi.file(model.draft ?? '', model.in);
     if (!answer.ok) return this.refuse(context, answer);
     return this.sayRows(context, [answer]);
   }

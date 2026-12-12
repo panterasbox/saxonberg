@@ -47,8 +47,8 @@ help: |
 
   `--in <body>` — any of these in another body: its path, or the last part
   of it when that names one body (`--in moderators`). Without it, the
-  Compact's legislature. A draft remembers its body, so `bill file` takes
-  none.
+  Compact's legislature. A draft remembers its body, so `bill file` needs
+  none — and refuses one that names a different body.
 examples:
   - cmd: bill
     note: The docket

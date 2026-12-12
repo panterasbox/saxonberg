@@ -500,7 +500,7 @@ export class FloorLogic extends ApiLogic {
 
   /** See {@link FloorApi.file}. */
   @CallSecurity(FloorApiCallers)
-  public async file(draft: string): Promise<FloorAnswer> {
+  public async file(draft: string, inBody?: string): Promise<FloorAnswer> {
     const member = this.member();
     const word = String(draft ?? '').trim();
     // A draft is named in your own home (`bill file <name>`); a path names
@@ -511,9 +511,15 @@ export class FloorLogic extends ApiLogic {
     const doc = await DocumentApi.read(path);
     if (doc === null) return this.no('floor-no-draft', { name });
     if (doc.getKind() !== LAW_KIND) return this.no('floor-not-a-draft', { name });
-    // D139: the draft names its body (absent: the default) — `file` takes none.
+    // D139: the draft names its body (absent: the default). A `--in` that
+    // names that body is fine; one naming another is refused (owner ruling
+    // 2026-12-12, D196) — never silently unused.
     const marked = doc.getData().body;
     const body = await this.body(typeof marked === 'string' && marked !== '' ? marked : undefined);
+    if (String(inBody ?? '').trim() !== '') {
+      const named = await this.body(inBody);
+      if (named.getPath() !== body.getPath()) return this.no('floor-draft-other-body', { name, body: body.getName() });
+    }
     await this.reconcile(body);
     const refused = await this.admission(body, member, null);
     if (refused !== null) return refused;

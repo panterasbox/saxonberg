@@ -28,6 +28,10 @@ stage=enacted: Bill 12 is enacted; it cannot be amended.
 all: That draft is not yours to file.
 required: That draft is not yours to file.
 zero: That draft is not yours to file.
+## floor-draft-other-body [shell.error]
+all: Wren is a draft for the legislature.
+required: Wren is a draft for the legislature.
+zero: Wren is a draft for the legislature.
 ## floor-draft-taken [shell.error]
 all: You already have a draft called Wren.
 required: You already have a draft called Wren.
