@@ -269,6 +269,42 @@ log out in a dungeon* — priced by the world rather than forbidden by a rule.
 
 ---
 
+## ⭐⭐⭐ Three ways to be in the game, and PAUSE as one mechanic (2026-12-12) **[DECIDED — the owner: *"yes that settles it"*]**
+
+The owner: *"I basically want there to be two different mechanisms for engaging with the game — well three if you count
+just playing it actively. Besides that, you're either asleep, which usually means logged out, though you can go to sleep
+and stay logged in, it's just very boring. The other mechanism though is just a general 'pause button' … it's one
+mechanic and it's applied evenly in whatever situation we want."*
+
+1. **Playing** — the body runs on the one world clock ([pace-slate](./pace-slate.md) § 5a).
+2. **Asleep** — usually **logged out**: the body is retired and the night billed on return
+   ([sleep.md](../../subsystems/sleep.md) § The night). Sleeping logged in is honest, and boring.
+3. **Paused** — **the freeze a dropped connection already gets** (sleep.md § A dropped connection), generalized: the
+   body stays where it stands, **frozen in time** (hunger, thirst, sleep pressure, the bladder all stop), and is entered
+   more than one way:
+   - **a dropped connection** (ships);
+   - **going idle** — no input for a set time is treated **exactly as a drop** (the owner: *"probably it's better just to
+     make them go linkdead instead (not sleep)"*); any keystroke resumes, as a reconnect does; nothing is narrated as
+     sleep;
+   - **an explicit pause** — optional, a convenience (*"be right back"*) only if players ask; the two rules below make it
+     harmless.
+
+**The rules, from the incentives** (pause beats a logout for a short break — needs frozen, instant return — and that is
+fine; two of its advantages are not):
+
+- **A crisis never pauses.** Mortality's dying clock already does not freeze on a drop; the same holds for every way in.
+  Pause stops your **needs**, never your **danger**.
+- ⭐ **A paused body never holds a scarce thing.** Anything that admits one person — a restroom stall, a TPA booth, a
+  seat, a queue spot, a berth — releases a paused occupant (the booth's house rule, fast-travel-slate § *The TPA
+  console*, generalized). The owner's worry: *"the taking up space is something I hadn't considered — that never
+  happened on old MUDs."*
+- **Pause is bounded, then becomes a logout**, the night counted from when you stopped (as the shipped drop does). It
+  stops pause replacing sleep — leaving a tab open overnight to come back fed and rested, skipping the morning routine
+  the owner wants — and bothers nobody, since for a long absence a logout is what you want anyway (you rest; your body is
+  safe). The window may stay two real hours (one show), or be shorter for idling than for a drop.
+- **The paused crowd and memory are code's to mitigate** (the owner): a paused body does not count toward the lounge's
+  crowd, and residency may unload around it.
+
 ## The rule that describes what SHIPS — a clock versus a situation
 
 ⚠ **Superseded as a direction by § *logout is sleep* above**; kept because it

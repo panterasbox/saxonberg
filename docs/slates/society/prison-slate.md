@@ -173,21 +173,81 @@ leaves the body where it stood, inside the field, and intake resumes on return. 
 cell** — the owner: *"no reason to replay intake … they knew what they were doing."* (The re-entry ladder's custody rule,
 § 7d.)
 
-**5. What they are offered** — the experience itself, not a cut-off: a place, a clock that runs while they are connected
-(§ 5), people on the tier to talk to (speech is the floor, § 7c), a court to argue in, and a gate at the end.
+**5. What they are offered** — the experience itself, not a cut-off: a place, a horizon (§ 0k), a court to argue in, and
+a gate at the end. ⚠ **No talking between prisoners at alpha** (the owner: *"we can't let people talk to each other yet,
+too risky. When we figure out how to do it safely then we'll do that"*): every cell is **solitary** — the door shut and
+locked — and the ladder's cell-block rung waits for a safe way. **Speech is not muted inside**, it has no audience: the
+act's mute lifts once they are alone (the floor of § 7c kept). ⚠ For the plan: `shout` must not carry out of a cell.
 
 **6. The cell block — the dorm's dark twin, on shipped machinery** ([holding.md](../../subsystems/holding.md)): a
 `CirculationWarren` with a **linear** plan — tiers, cells along each — each **cell a one-room holding**, minted when
 custody assigns one and reaped when empty, so the block is never full. **Assigned by the custody book**, not a lease;
-**the door's key is custody's**, never the prisoner's. A bunk (the surface you wake on) and a basin. Cell doors stand open
-onto the tier; **solitary is the door locked** — the reach narrowed to one room, nothing more to build. The facility
-stands on the Fenced Lot ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8l). Meals per § 0h.
+**the door's key is custody's**, never the prisoner's. A bunk (the surface you wake on) and a basin. At alpha the door is
+**locked** (solitary — § 5 of this list); later, open onto the tier is the cell-block rung, and **solitary is the door
+locked** — the reach narrowed to one room, nothing more to build.
+
+**What is in the cell** (*lean* — every object with a job): a **bunk** (where you wake); a **steel toilet and basin** —
+the basin the drinking water, the toilet **real**, since every body produces waste before the alpha
+([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1a), draining to the prison's
+sewer; a **slot in the door** where the ration comes; a **high narrow window** (day and night through it — time felt); a
+**shelf with paper and a pencil** (`write` — a statement for the court, a journal). What you can do: contest your case,
+read your record, eat, drink, rest, write, look out, and wait. The facility
+stands on **the Fenced Lot** — confirmed (the owner: *"fenced lot is fine"*) — ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8l). Meals per § 0h.
+
+### 0k. ⭐⭐⭐ The sentence — indeterminate: a minimum, then parole (2026-12-12) **[DECIDED — the owner: *"yes indeterminate"*]**
+
+The owner had assumed *"every sentence was basically a life sentence with some chance for parole, so the idle thing
+doesn't matter."* Three models were weighed — **fixed terms** (§ 5 as written: release when connected hours run out —
+legible, but it ties release to being logged in, and idle now pauses and ends in a logout, so prisoners would script
+keep-alives), **life with parole** (time alone never frees you — but hopeless, no horizon), and **indeterminate**, chosen:
+
+- **A minimum, counted in real days** — whether you are logged in or not, as time passes in a real prison. Nobody needs to
+  stay connected; the idle question is gone.
+- **Then parole — a decision, on behavior**, a case before the court ([court.md](../../subsystems/court.md)). Behavior
+  needs presence, so you cannot log off and wait it out either.
+- ⭐ **Parole is the reach ladder** (§ 0b): each step up — block, colony, halfway house, free — is a parole decision; **the
+  halfway house is parole** (out with conditions, back for breaking them). The ladder was already an indeterminate
+  sentence; this names it.
+- **At alpha**, with only the cell, parole is release to the gate, decided by the court — in the alpha, the owner (the one
+  juror). What *behavior* means alone in a cell is thin — the record, what they write for the court, how they conducted
+  the case — and that is fine for a promise. **Rehabilitation**, when it comes, is the evidence parole weighs (§ 5: teach a
+  Discipline, never grade a disposition).
+- **A hold is not a sentence** — a confining hold keeps its own cap (§ 0g), and held time counts toward the minimum.
+
+⚠ **This supersedes § 5's release by time served** (hours connected) and the *idle counts* ruling with it; § 5's credit
+sources (voluntary work, rehabilitation) become **evidence for parole**, never a countdown.
+
+### 0l. The hold caps — a week in a cell, a month for any other hold (2026-12-12) **[DECIDED — the owner: *"A, write it up"*]**
+
+The owner, on the docket: *"I need at least a week to respond to a docket … these are internet edgelords and snarkers and
+we're just removing them from a video game"* and *"if we have to make a limit I'd say a month"* — then, reconsidering:
+*"30 days is a long time to wait if you're like a real player who's invested in the game and thinks you were wrongly
+jailed … if it's real members engaged with the Compact, that changes the math a lot for me. I would very much hope I
+could resolve these cases within a week."* (A 48-hour cap, after *County of Riverside v. McLaughlin*, was proposed and
+declined.)
+
+⭐ **The distinction is already in the design: only invested characters go to prison** (§ 0d rule 4) — a throwaway account
+is banned. So a stranger never waits in a cell; **everyone in a cell is the invested member** the owner is worried about.
+Two numbers follow:
+
+1. **Any other hold runs up to 30 days** — `moderation.holdBackstop` rises from **14 to 30 days**
+   ([moderation.md](../../subsystems/moderation.md) § The record): the ban or mute awaiting its case, on a docket that needs
+   time. A moderator may set less.
+2. ⭐ **Confinement on a hold is capped at 7 days — a speedy-trial rule.** If the court has not heard a confined member's
+   case within the week, **they are released and the case is closed** — told plainly: *"The court did not hear your case
+   within seven days. You're released, and the case is closed."* They walk out the gate with no restriction carried out of
+   the cell (the arrest's mute was only ever the instant's, § 0i). If they cause harm again, a moderator acts again,
+   fresh. The cost of a slow docket falls on the court, never the member. (Rejected the same day: releasing them still
+   muted — *"you get out of jail but can't talk? how is any of that explained?"* — and bail, release pending a case that
+   outlives its hold, which needs the court changed.)
+3. **Confined cases go first on the docket** — a right to a speedy hearing; the people in cells are heard first, so the
+   week is usually met.
+4. **A ruling in time** continues as the indeterminate sentence (§ 0k) or ends; the days held count toward the minimum
+   ([court.md](../../subsystems/court.md): a length counts from when the act was recorded).
 
 ### 0j. Still open
 
-- the cap on a confining hold;
 - the jail subcommand's name and flags (requirements);
-- the facility's site confirmed as the Fenced Lot.
 
 ## 1. ⭐⭐⭐ Prison is a remedy, not a penalty for a crime type **[DECIDED — the owner]**
 

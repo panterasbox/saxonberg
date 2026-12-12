@@ -13,6 +13,8 @@
 > pace · the dying windows, the killing stroke and the combat beat moved to encounter pace ·
 > metabolism to played real time · pets to absence pace · aging · attended work
 > **Size:** a build
+> ⭐ **2026-12-12: § 5a supersedes the two-clocks answer** — one clock for world and body, at **3.75×**, crises in
+> turns, a clock app that answers in real minutes.
 
 ## 0. The ask **[DECIDED — the owner]**
 
@@ -126,6 +128,62 @@ The 12× clock stays the one constant players know. The rest is experienced, not
 
 The four-row matrix lives in the rulebook — the ruling, the authors' requirement, the gate — and in
 `help time`, which opens with the one sentence.
+
+## 5a. ⭐⭐⭐ One clock, at 3.75× — revising §§ 3–5 (2026-12-12) **[DECIDED — the owner]**
+
+Reopened from the bathroom conversation (sanitation-and-pollution-slate § 1 — every body produces waste). The owner:
+*"I've been having second thoughts about a 12x clock, and we still have some unresolved threads about having two
+different clocks, one for your body and one for the rest of the game … I hate the idea of multiple clocks personally."*
+
+1. **One clock for the world AND the body.** The **session** pace (§ 4 — metabolism in played time) is **dropped**: an
+   honest body runs on the world clock like everything else, so *drink more, go more* stays derivable (lens 1) and
+   players learn one clock, not two (§ 5's *"the world turns twelve times faster than you do"* retires).
+2. **The scale is 3.75×** — a game day is **6 h 24 m** real. Why that number, from a table of scales:
+   - an **honest body fits a session**: a 2-hour session is about a third of a game day — about one meal, a couple of
+     bathroom trips — with no second clock and no fudged physiology (at 12× it was three meals and six trips);
+   - **a game year is about a real quarter** (96 days) — the owner: *"I like that a year is a real life quarter … we can
+     reason about game years by like 2027Q3"*; a season is about three weeks;
+   - ⭐ **the hour drifts**: at exactly 4× a game day divides 24 evenly, so a player who always plays at the same real
+     time would always see the **same time of day — forever**; at 3.75× a routine player is a quarter-day earlier each
+     real day, and sees morning, night, evening and afternoon every four days.
+3. **The clock app** (the owner: *"3.75x with the clock app"*): nobody converts 3.75× in their head (4×'s one virtue —
+   *"oh it's 4pm game time so I have to wait 20 minutes"*), so the phone's clock **answers in real minutes**: *"Sunrise
+   in about 20 minutes. Market Street opens in 45."* The shipped calendar app on the phone is its home
+   ([calendar.md](../../subsystems/calendar.md)).
+4. **Crises are counted in turns, not a clock** — § 4's *encounter* pace stands: a dying window is *time for about four
+   acts*, as combat counts beats. Turns are not a second clock; no scale fixes a bleed-out (a severed artery kills in
+   real minutes even at 1×).
+5. **Night is not skipped.** One honest clock means waiting for morning is a real choice; the drift means night is
+   never a routine player's permanent lot, and night is content (lamps, the grid, stealth, the bar at its busiest).
+6. **The morning routine** already works (the owner wants it — *"it kinda gives you a morning routine … we're trying to
+   mirror their real life choices"*): the shipped night ([sleep.md](../../subsystems/sleep.md) § The night) bills a
+   night on return, so you wake hungry and thirsty even if you ate before bed — and, once waste lands, needing the
+   bathroom.
+
+**What the build owes** (supersedes § 6 items 3 and the 12× arithmetic elsewhere): the scale to 3.75× (`WorldClockApi.setScale`,
+the `DEFAULT_SCALE` constant — [time.md](../../subsystems/time.md)); **re-deriving `METABOLIC_DEFAULTS`** in the same
+change (time.md: *retuning the scale requires it*); the census of timed constants (§ 6 item 1) re-read against 3.75×
+— attended work (§ 7 item 3), dying windows in turns, travel (§ 7 item 5); the clock app's real-minute answers; the
+12× figures in other slates (live-instance-testing, ranching, horology, …) re-derived where they matter.
+⭐ **The absence pace folds in too** (2026-12-12, the owner: *"1, fold them into the one clock"*) — § 5b.
+
+## 5b. ⭐⭐ Dependents on the one clock — the absence pace retired (2026-12-12) **[DECIDED — the owner]**
+
+What shipped: your own body is protected offline (the night floor — never starve or die while away), but **what you own
+is not** — plants and kept animals integrate the full absence ([husbandry.md](../../subsystems/husbandry.md): *"a plant
+is not a body"*; [ranching.md](../../subsystems/ranching.md) narrows the far-past guard to *"bodies nobody owns"*). Their
+dials, though, were **calibrated to real days** (a peace lily stressed after ~2 real days, dead after ~7), because at
+12× an honest game week was 14 real hours — a second clock hidden inside the numbers.
+
+1. **Dependents run honestly on the world clock** — plants dry and animals hunger and thirst at real rates, at 3.75×. A
+   weekend away is about **7½ game days**: a dog with no water will not last it, nor a potted plant.
+2. **The answer is the world, not a gentler rate — provision and people:** a bigger feeder, an automatic waterer, a
+   self-watering pot; a **pet sitter**, a **kennel**, a **farm hand**. Real needs, real jobs — the demand-first economy
+   ([vocations.md](../../vocations.md)). Going away means arranging care, as in life.
+3. **Dependents are a choice**, and the game says what an absence needs — *"the bowl lasts until about Tuesday"* (the clock
+   app, § 5a item 3; told as states and real times, never a gauge).
+4. **The build re-derives the dials** — husbandry's and ranching's real-day calibrations to honest per-game-day rates at
+   3.75×, so the hidden second clock goes. Your own body keeps its floor; only what you own lives through your absence.
 
 ## 6. What the build does **[LEAN]**
 
