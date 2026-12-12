@@ -210,6 +210,40 @@ baseline-same-shape-same-world). The target is ops a player-second 0.72 → abou
 **Also seen, not in scope:** a server-loop stall of 8.4 s at most under 30 players (§ 7's envelope; profile it
 separately).
 
+### What the plan's grounding measured (2026-12-11) — where the growth actually is
+
+Read from the live bench's own record and from a worktree database holding bench rows (`$collStats`, `$bsonSize`).
+**Item 3's premise above is wrong: a heard line's stored copy is not "most of" the growth.** Of the live bench's
+45.4 MB:
+
+| part | MB | share |
+|---|---|---|
+| `renown_events` (one row per listener per line) | 9.0 | 20 % |
+| `player_frames`: the `{owner, body:text}` index | ~12 | ~27 % |
+| `player_frames`: rows for lines a player HEARD (327 B a row + ~117 B of the other three indexes) | ~10 | ~23 % |
+| `player_frames`: rows for a player's OWN output (the command echo, `look`, results) and their indexes | ~13 | ~29 % |
+| everything else | 0.9 | 2 % |
+
+A frame row is small and mostly overhead: about 220 B of ids, keys and tags around a body that averages 167 B, and
+the text index costs about as much again as the row. So:
+
+- **Reception once a game day** removes the 20 %.
+- **Dropping the text index** (recall scans the owner's own window, at most ~2,064 rows) removes ~27 %. The cost is
+  what `recall` matches: the index is stemmed and any-word; the scan is substring and all-words.
+- **Sharing a heard line's body** between listeners saves little while each listener keeps a row: a reference row
+  still costs ~200 B of key and index against ~440 B. Estimated 3–5 points.
+- **The shape that does save it: one stored line that lists its listeners.** A drain groups its batch by
+  `(commandId, body, topic, tags)` and writes one document per group, `{seq, topic, body, tags?, at, commandId?,
+  relayId?, heardBy: [{o, s, id}]}`, indexed `{heardBy.o: 1, seq: -1}` (multikey) in place of `{owner, seq}`. A
+  listener then costs ~113 B instead of ~440 B, and a retraction is one write per rendering rather than one per
+  listener. Estimated total growth −57 % to −60 % with the two cuts above: at the requirement's line, not safely
+  past it. Its costs: every read, the window trim (pull one listener, delete at the last), the purge by owner and
+  the retraction are rewritten; `FindOptions` needs a projection; stored rows of the old shape are unreadable, so
+  recall history is cleared once at deploy.
+- **A player's own output is ~29 % and nothing here touches it.** The command echo alone (a 4-byte body in a
+  256 B row, one per command) is ~8 %. Any target past about −60 % has to take something from this part, and that
+  is a product question (what scrollback keeps), not a storage one.
+
 ## Reuse ledger for the plan (audience-shaped writes, 2026-12-11)
 
 From the survey of the say path (requirements: audience-writes). Every row is one the plan must account for.
