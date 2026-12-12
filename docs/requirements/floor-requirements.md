@@ -107,8 +107,15 @@ Ruled, one question at a time:
   floor's rules read the declaration; nothing names the Compact's three houses in code.
 - **Commands name a body with `--in <body>`** (its path, or its last word when unambiguous), **defaulting to the
   Compact**. Every transcript line above is the Compact's, unchanged.
-- Still open, in order: how a person reaches a body's verbs; where a guild's government sits beside civics'
-  `Government`; the second body this build ships to prove the shape.
+- **The verbs stay innate** (`bill`, `chamber`, `election` — every citizen's, as `office` and `court` are); **the
+  body's roll decides** who may act in it. Anyone reads a body unless its holder limits its path's readers. No app.
+- **Bodies are separate from civics' `Government`.** A body is the legislative mechanism only, meta or diegetic by
+  where its path sits; a guild's government is only a body at the guild's path; civics' `Government` (identity,
+  jurisdiction, residency) is untouched — a council that one day legislates points at a body, later.
+- **The second body: the Moderators' Guild's government** (its charter 2: *"Its head is the Guild Master, elected by
+  its members"* — *"elections are not built"*). One house, its members (the guild's roll), one member one vote; it
+  elects its Guild Master by the same nominations → close → ranked vote → seating (the Clerk attests); it passes
+  guild rules as bills under its own path by its own majority; no executive veto. At a path the guild holds.
 
 ## ⭐ Standing at go-live — deliberate faucets only (the owner, 2026-12-10)
 
