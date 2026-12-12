@@ -611,3 +611,14 @@ ship now. Waves, each landable, each ending at typecheck + touched tests + the g
 
 - **R5 — the drive and the docs.** The drive's verbs change (`capital …` → `standing …`), plus a step for the merit
   award; `docs/subsystems/capital.md` → `standing-ledger.md`; re-drive once after the batch.
+
+## Master merges in the sweep
+
+- master 576a…→cb8efe1428 (`dc6a2ff4d5`): brings the Carrying pocket-merge fix · drive/walk: untouched (no carrying in
+  either) · suite: re-ran.
+- master cb8efe1428→origin at `7cc212da8d`: brings first-hour (`profile` → `score`, coin on hand and a settlement quote
+  in BankingLogic, the bare `teleport`), data-capacity (TestAuthRoutes, the wire harness's crowd/session/world, bench) ·
+  drive/walk: untouched — StandingController changed in a comment only, the drive touches no bank, profile or
+  teleport; the harness and test-login changes are how the runs log in, not what they prove · conflicts: `influence.ts`
+  stays deleted (master had renamed a comment in it), ProfileLogic.test spies `StandingApi` · suite + lint:family +
+  typecheck: re-run.
