@@ -8,6 +8,42 @@ hand truck riding the TPA, fares per place (#283) and Dave's ticket. Executes
 Built on `build/launch-world-fold`, after the fold's W0–W4; one `/finalize` covers both. It closes #290 items 1, 2, 3
 and 9.
 
+## ⭐ Owner rulings (2026-12-12, by `/build` on the proposals) — these override anything below
+
+**Gaps answered:**
+- **G1** — occupied booth: *"Someone is in the booth."*
+- **G2** — show-out, after an arrival who stays: 1 game-minute idle → *"The console chimes."*; another minute →
+  *"The console chimes twice and the door folds open."* and they are shown out. Booths only.
+- **G3** — trade-only lines: Grocer *"The register stays silent. A card in its window reads: TRADE ONLY."* ·
+  Greengrocer *"The little doors stay shut. A card reads: TRADE ONLY."* · Merchant *"Nobody answers the tube. A card
+  reads: TRADE ONLY."* · Restaurant Supply *"The tube stays silent. A card reads: TRADE ONLY."*
+- **G4** — ice at the Grocer, 2z a bag; every glassware line at Restaurant Supply; collins and rocks 2z, mug 3z.
+- **G5** — premium = an unbranded premium of each of the five spirits, plus premium red and premium white wine.
+- **G6** — nominal person 80 kg; a loaded hand truck is one place up to 300 kg; plate max 400 kg (corner booth) and
+  1000 kg (freight console); board totals sum per place (⊙2 for rider + truck).
+- **G7** — bartenders: *"Dave handles that. Hang on."* / *"Dave's gone home. He's in from noon."*; the room sees *"Dave
+  comes out from the back."*; a listed runner hears *"You're on the list. The board's by the door."*
+- **G8** — the ticket prints the shipped board label (*The Pantera's Box Lounge → Market Street*).
+- **G9** — the hand truck is kept in the bar's cellar.
+- **G10** — a state-owned **Market Street Carriers**: the carter only, no dispatcher.
+- **G11** — accepted: no command reads the runners' list; the drive stages it.
+- **G12** — the keg line's reward covers the keg plus both fares (35z).
+
+**Other rulings:**
+- **P2:** `tradeOnly` on `ConsignmentShelfMixin` — yes.
+- **Correction from master (`54683078dc`, fast-travel-slate § The TPA console):** the terminal is always the console;
+  a booth is an optional enclosure.
+  - Market Street's **corner** console is enclosed in a booth; the **freight** console on the dock **stands free** (no
+    booth).
+  - Free-standing lines: *"Sasha pulls the lever at the TPA console. It chimes, and she's gone."* · *"The TPA console
+    chimes, and Sasha is standing beside it."* The booth lines are unchanged.
+  - One-at-a-time and show-out apply to a booth only.
+- **Ticket agencies (master `34d47b4889`, fast-travel-slate § Ticket agencies):** Dave's Bar holds an agency grant on
+  the TPA Authority (*may issue tickets to Market Street, to its runners*), as data on the Authority. Dave hands the
+  ticket out through the shipped `TicketWindow`/`TravelTicket` issuing surface (`FastTravel.sellTicket`'s tail),
+  replacing D-plan's bespoke `tpa-ticket` dialogue effect where they differ. The Moderators' Guild's automatic agency
+  is out of this build (the guild is folded; Saxonberg is unbuilt).
+
 ## Product gaps — for the owner before `/build` (P16)
 
 Each is something a person would read, or a number they would pay, that the requirements' surface does not give. None
