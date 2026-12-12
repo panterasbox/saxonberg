@@ -149,6 +149,31 @@ You are not on the Moderators' Guild's roll.
 | the elected seat | the seat's office name |
 | quorum by heads | `quorum 3 of 9` (heads), where a weighted house prints weight |
 
+**The planner's gaps, ruled** (the owner, 2026-12-11):
+
+- **G-B1 — a new root `/guild/<name>`**, like `/corpo/` (*"guild does not live under compact. they're independent"*).
+  The Moderators' Guild's namespace is `/guild/moderators`; its organization row moves there from the commons (with
+  every reference); its body is the document at `/guild/moderators` itself (bills `/guild/moderators/bills/<n>`,
+  elections under it); the guild holds title over `/guild/moderators` through its organization.
+- **G-B2 — no executive:** docket *Recently* `3 passed — enacted.`; on `bill <n>` `Passed by the ‹body›, 19 Teliminus;
+  enacted.`
+- **G-B3 — the elected Guild Master takes over admissions** (charter 2–3: the appointing authority carries the duties
+  only until the first election).
+- **G-B4 — the guild declares its own rule numbers** (the same placeholder values), changed by whoever holds its path;
+  the PM's `config` does not reach a guild's rule.
+- **G-B5 — members-only readers** on the guild's path (charter 0.4).
+- **G-B6 — a Guild Master's seating fires the global office-changed event** (*"office appointments of any kind should
+  be global events"*), no new listener; no crawl lines for a guild's bills.
+- **G-B7 — the Govern rail lists each body you are on the roll of, by its name;** its pages reuse the Compact's with
+  the body's names filled in.
+- **G-B8 — a subject (and a body) is named by the shortest trailing part of its path that is unambiguous** among those
+  you may read — the last-word rule generalized (*"this is why we need some sort of hierarchy of subjects to give
+  bills their own namespace"*): `forum read moderators/bill-3` beside `forum read standing-act/bill-12`; every printed
+  hint uses the shortest unambiguous suffix.
+- **G-B9 — small fills as planned:** a body's own house count and list where the Compact says *all three houses*;
+  `bill file` takes no `--in` (the draft names its body); the Compact's body reads *the legislature*; the guild gets
+  no room or floor subject.
+
 **Lens pass for a body** (approved): **1** the same civic procedure in a second form — one house by heads against
 three by weight; the contrast is the lesson. **2** a group that holds its path writes its own government as data —
 houses, rule, executive — with no code. **3b** strong: a guild can elect a head the founder did not pick and pass its
