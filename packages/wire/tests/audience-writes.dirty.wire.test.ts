@@ -1,6 +1,8 @@
 /**
- * ⭐ Audience-shaped writes — the blocking drive (audience-writes-requirements,
- * § Blocking drive; plan D11). Seven steps on this worktree's own world:
+ * ⭐ Audience-shaped writes — the blocking drive (the audience-writes build, MR
+ * !868; its requirements and plan are retired — renown.md § `reception` and
+ * record-layer.md § The search carry what it proves). Seven steps on this
+ * worktree's own world:
  *
  * 1. the before number: the lounge bench on master's code, a committed baseline;
  * 2. a speaker's reception counts each listener once per game day;
