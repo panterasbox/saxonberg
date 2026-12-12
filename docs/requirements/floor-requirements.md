@@ -91,6 +91,25 @@ putting all that into one system does seem good."* Ruled into this build:
 One sentence for everyone: *a subject is a place to talk, kept at a path like any paper; whoever holds the path keeps
 the subject; posts are its record.*
 
+## ⭐ Bodies at paths (the owner, 2026-12-11, reopened at review)
+
+The owner, scanning !857: *"if any of these parts want to get used in other systems its kind of hard to pull it all
+apart. like a guild that runs its own little in house government … they vote and pass laws and stuff. none of this is
+gonna do anything for them … everything else in this game is path addressed and I feel like this should be too."*
+Ruled, one question at a time:
+
+- **A body is a document at a path** (kind `body`), kept by whoever holds the path, the same way a subject is.
+  Everything the body does lives under its path: its bills (`<body>/bills/<n>`, numbered per body), its elections,
+  its subjects and rooms. Making one needs the pen there, so a group that holds its own path can found its own
+  government. The Compact's legislature is the body at `/compact/legislature`, shipped by the platform pack.
+- **The body declares its shape as data:** its houses (whose roll each counts, how a member weighs), its rule (carry,
+  quorum, the windows), how many houses pass a bill, its executive seat and veto (or none), where its laws live. The
+  floor's rules read the declaration; nothing names the Compact's three houses in code.
+- **Commands name a body with `--in <body>`** (its path, or its last word when unambiguous), **defaulting to the
+  Compact**. Every transcript line above is the Compact's, unchanged.
+- Still open, in order: how a person reaches a body's verbs; where a guild's government sits beside civics'
+  `Government`; the second body this build ships to prove the shape.
+
 ## ⭐ Standing at go-live — deliberate faucets only (the owner, 2026-12-10)
 
 - *"I dont want any standing being minted at all right now unless we're deliberate about how its being done all other
