@@ -683,6 +683,19 @@ stair), the two staffs, the three lots. Title extents per pen. **Acceptance:** `
 night; steps 10, 11, 14 by hand. **Commit:** `feat(saxonberg): the alpha's city — the Square to the Prime Minister's
 office`.
 
+> **W6 — DONE (364668b5f4).** 72 files; tea is `trade-cooking` material + sack and `/trade/hospitality/recipes/hot/tea`
+> (the recipes folder was full). Decided: the Locality at `/platform/idea/Locality/saxonberg` (the `/stuff` folder was
+> full); folders `thing/door/`, `thing/electric-light/` (family names); compass exits, with `idea/way-back` /
+> `way-front` exit kinds so the transcript's `go back` works; the keyed-door kind extends the residence pack's
+> `keyed-door` (+ `lockTechnology: keycard`); plates MODERATORS ONLY · CONSTABLES ONLY · MEMBERS · CREW ONLY; title
+> holders per § 8l (courts and the Central Bank held by the executive — no org can hold them yet); the Buttonwood's
+> supplies are loose props (D18 false); the barista's roster two slots 6–18 / 18–6; a second *Compact Utility* row.
+> Product gaps left: no `court docket` subcommand (prose names `court`); the Buttonwood's board has no command; the
+> Post's charter does not exist (its framed article is slate prose); `menu` prints the shipped *On the menu:* not the
+> transcript's one line; the Extra may present as *A barista*; the vacant EIC chair raises a derived opening.
+> ⚠ Arrears: the premises' pens are billed at midnight with no money. `lint:location-graph` +2 (a stop inside a booth
+> is not seen as an entrance) and `lint:material-classes` (d) +15 (tea's unauthored capabilities) → W7 / review.
+
 ### W7 — the moves and the repoints (D21–D23, D26, D27)
 
 1. `git mv` the guild, the studio (renamed *Pantera's Box Studios*; its seat unchanged) and the guild's ad into
