@@ -146,6 +146,12 @@ export interface CraftSuccess {
    * (made before, a generic build, or a maker with no ledger).
    */
   learned?: boolean;
+  /**
+   * The hand that made it — the called maker of a recipe craft (`order`'s
+   * barista, a bartender), so the house can say who poured it. Absent from
+   * a manual build, whose maker is the one holding the shaker.
+   */
+  maker?: Stuff;
 }
 
 export interface CraftFailure {

@@ -807,10 +807,9 @@ suite('alpha places — Saxonberg', () => {
     const ordered = await say(ana, 'order coffee', 1_200);
     note(`step 10: ${ordered.text}`);
     expectOk(ordered.r);
-    // ⚠ The transcript's *The barista pours you a coffee. That's ⊙2.* has no
-    // honest source (W4: recipe rows carry no verb) — an open product gap; the
-    // shipped serving line stands, with the posted price.
-    expect(ordered.text, ordered.text).toMatch(/is set down in front of you\. \((?:⊙2|2 zorkmids)\b/);
+    // The transcript's line: the recipe row authors its serving words
+    // (owner ruling 2026-12-12), the maker is the barista at its post.
+    expect(ordered.text, ordered.text).toMatch(/The barista pours you a coffee\. That's (?:⊙2|2 zorkmids)\./);
     const after = await runningBalance(founder);
     expect(after - before, `${before} → ${after}`).toBeGreaterThan(0);
     expect(after - before, `${before} → ${after}`).toBeLessThanOrEqual(2);

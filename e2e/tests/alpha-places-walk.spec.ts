@@ -69,10 +69,10 @@ test('the alpha places: the lounge → Market Street → Saxonberg, the first ju
     await sayAwaiting(page, 'go northeast', 'THE SAXONBERG POST');
     await sayAwaiting(page, 'go back', /door is locked\. MODERATORS ONLY\./);
 
-    // 6 — a coffee at the Buttonwood (the shipped serving line, the posted price).
+    // 6 — a coffee at the Buttonwood: the barista's words, the posted price.
     await sayAwaiting(page, 'go southwest', 'an empty plinth of polished black stone');
     await sayAwaiting(page, 'go northwest', 'A long room paneled in walnut');
-    await sayAwaiting(page, 'order coffee', /is set down in front of you\. \((?:⊙2|2 zorkmids)/, 120_000);
+    await sayAwaiting(page, 'order coffee', /The barista pours you a coffee\. That's (?:⊙2|2 zorkmids)\./, 120_000);
   } finally {
     await walker.close();
   }

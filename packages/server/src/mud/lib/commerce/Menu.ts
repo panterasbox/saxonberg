@@ -32,6 +32,8 @@ import type { Container } from '../spatial/Container';
 import { MqlApi } from '../../api/mql';
 import type { CommandContext, CommandContributions } from '../../api/command';
 import { CraftingApi } from '../../api/crafting';
+import { BankingApi } from '../../api/banking';
+import { Money } from '../banking/Money';
 import type { FieldMeta } from '../mixin';
 
 // Thing already composes Visible + Perceptible + Tangible + Containable;
@@ -178,7 +180,15 @@ export default class CommerceMenu extends CommerceMenuBase {
           price != null
             ? await EmploymentApi.settleSale(venuePath, price, price, 'a drink')
             : null;
-        return { ok: true, facts: { kind: 'drink', drink, tail: paid ? ` ${paid.tail}` : '' } };
+        // The recipe's serving words, said by the hand that made it; null
+        // (no words, no called hand) keeps the shipped line.
+        const recipe = CraftingApi.recipes().getRecipe(recipeId);
+        const charged = paid && price !== null ? Money.of(price, BankingApi.compactCurrency()).render() : null;
+        const said = recipe && outcome.maker ? recipe.getServedLine(outcome.maker, charged) : null;
+        return {
+          ok: true,
+          facts: { kind: 'drink', drink, tail: paid ? ` ${paid.tail}` : '', ...(said ? { said } : {}) },
+        };
       },
     };
   }

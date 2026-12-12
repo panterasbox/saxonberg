@@ -533,6 +533,25 @@ a base **class** is not a mixin and `getContributions` is a plain
 property read — so a subclass's static shadows its base's outright.
 **Mixins union; base classes shadow.**
 
+### ⭐ A recipe's serving words (alpha-places, 2026-12-12)
+
+A recipe row may author **`served:`** — what the hand that makes it to order
+is said to do, as the phrase after its name (`pours you a coffee`). When
+`order` off a menu calls a maker and the row has words, the outcome is the
+house's own line: *The barista pours you a coffee. That's ⊙2.* — the maker
+by its **definite** phrase (a role at its post is *the* barista; a named
+hand is its name), the words, and the price only when money moved
+(`Recipe.getServedLine`; the craft names its maker on `CraftSuccess.maker`,
+and `CommerceMenu.orderPlanFor` hands the line to `order` as `said`). A row
+with no words keeps the shipped line, *a martini is set down in front of
+you. (⊙9)* — every cocktail today. The verb had no other honest source (the
+owner's ruling: *"recipe serving words is fine"*). The words are a
+lowercase phrase with no closing stop, refused at read otherwise. Shipped
+on the two hot drinks: coffee (`pours you a coffee`, so Mara says it at
+the bar too) and tea (`pours you a cup of tea`). ⚠ The served line drops
+the bank's corpo mark the parenthesized tail carries (`(⊙2, hollis)`) —
+the transcript names the price alone.
+
 ### ⭐ One `cut` — the target or the tool plans it (storage-and-ice, 2026-10-17)
 
 `cut` is ONE kernel view (`platform/cmd/crafting/cut.yaml`, controller

@@ -267,7 +267,10 @@ export default class OrderController extends ManualBuildController<OrderModel> {
     switch (f.kind) {
       case 'drink':
         return {
-          self: Mml.compose`${Mml.thing(f.drink)} is set down in front of you.${f.tail}`,
+          // The recipe's serving words, when it authors them; else the shipped line.
+          self: f.said
+            ? OrderController.escaped(f.said)
+            : Mml.compose`${Mml.thing(f.drink)} is set down in front of you.${f.tail}`,
           peers: Mml.compose`${Mml.actor(giver)} is served ${Mml.thing(f.drink)}.`,
         };
       case 'treatment':

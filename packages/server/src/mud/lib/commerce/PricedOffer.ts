@@ -112,7 +112,16 @@ export type OrderBegin =
 
 /** What came of an order. */
 export type OrderDone = { tail: string } & (
-  | { kind: 'drink'; drink: Stuff }
+  | {
+      kind: 'drink';
+      drink: Stuff;
+      /**
+       * The house's whole line for the serve, when the recipe authors its
+       * serving words and a hand made it (*The barista pours you a coffee.
+       * That's ⊙2.*). Absent ⇒ the drink is set down in front of you.
+       */
+      said?: string;
+    }
   | { kind: 'treatment'; treated: string }
   | { kind: 'burial'; body: string }
   | { kind: 'repair'; who: string; item: string; short: boolean }

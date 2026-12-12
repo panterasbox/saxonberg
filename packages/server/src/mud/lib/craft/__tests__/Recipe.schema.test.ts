@@ -13,7 +13,9 @@ import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Recipe } from '../Recipe';
 import { ContentError } from '../../errors';
 import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
-import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import Extra from '../../../platform/agent/Extra';
+import Cast from '../../../platform/agent/Cast';
 
 let store: Record<string, Record<string, unknown>[]>;
 let catalogue: RecipeCatalogue;
@@ -227,5 +229,42 @@ describe('RecipeCatalogue.invalidateCache + warm', () => {
     await catalogue.warm();
     expect(catalogue.getRecipe('filed-thing')?.getName()).toBe('Filed');
     expect(catalogue.getRecipeAt('/generic-objects/recipes/part/filed-thing')?.getRecipeId()).toBe('filed-thing');
+  });
+});
+
+describe('a recipe\'s serving words (alpha-places, owner ruling 2026-12-12)', () => {
+  const coffee = { ...OLD_ROW, recipeId: 'coffee', name: 'Coffee', keywords: ['coffee'] };
+
+  it('a role at its post is THE barista: the words, then the price', () => {
+    const barista = makeStuff(() => new Extra());
+    barista.setShortDescription('barista');
+    const r = Recipe.fromData({ ...coffee, served: 'pours you a coffee' }, '/test/recipes/coffee');
+    expect(r.getServed()).toBe('pours you a coffee');
+    expect(r.getServedLine(barista, '⊙2')).toBe("The barista pours you a coffee. That's ⊙2.");
+    // Served on the house: no money moved, no price said.
+    expect(r.getServedLine(barista, null)).toBe('The barista pours you a coffee.');
+    // and the words survive the round trip
+    expect(Recipe.fromData(r.toData(), '/test/recipes/coffee').getServed()).toBe('pours you a coffee');
+  });
+
+  it('a named hand is its name', () => {
+    const mara = makeStuff(() => new Cast());
+    mara.setName('Mara');
+    const r = Recipe.fromData({ ...coffee, served: 'pours you a coffee' }, '/test/recipes/coffee');
+    expect(r.getServedLine(mara, '⊙2')).toBe("Mara pours you a coffee. That's ⊙2.");
+  });
+
+  it('no words ⇒ no line: the order keeps its shipped wording', () => {
+    const barista = makeStuff(() => new Extra());
+    barista.setShortDescription('barista');
+    const r = Recipe.fromData(coffee, '/test/recipes/coffee');
+    expect(r.getServed()).toBe('');
+    expect(r.getServedLine(barista, '⊙2')).toBeNull();
+  });
+
+  it('words that would misprint are refused at read', () => {
+    for (const bad of ['Pours you a coffee', 'pours you a coffee.', 'pours  you', 7, ['pours']]) {
+      expect(() => Recipe.fromData({ ...coffee, served: bad }, '/test/recipes/coffee')).toThrow(ContentError);
+    }
   });
 });

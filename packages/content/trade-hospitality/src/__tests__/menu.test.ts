@@ -537,6 +537,16 @@ describe('alpha-places W0 — a counter behind the bar, and a role behind it', (
     try {
       const out = await craftAs(patron, { recipeRef: 'coffee', makerMode: 'fulfilling-bartender' });
       expect(out.ok, JSON.stringify(out)).toBe(true);
+      // ⭐ The craft names the hand that made it, and the shipped coffee row
+      // authors its serving words: *The barista pours you a coffee.*
+      const made = out as { maker?: Stuff };
+      expect(made.maker).toBe(barista);
+      barista.setShortDescription('barista');
+      expect(CraftingApi.recipes().getRecipe('coffee')!.getServedLine(made.maker!, '⊙2')).toBe(
+        "The barista pours you a coffee. That's ⊙2.",
+      );
+      // A cocktail authors none: the bar's shipped line stands.
+      expect(CraftingApi.recipes().getRecipe('martini')!.getServedLine(made.maker!, '⊙2')).toBeNull();
     } finally {
       ContainmentApi.move(maker as never, venue as never);
     }

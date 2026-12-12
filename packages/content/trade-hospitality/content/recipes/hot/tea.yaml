@@ -11,3 +11,4 @@ toolCapabilities: []
 outputApplication: bulk
 outputTemplate: /trade/hospitality/thing/serving-vessel/mug
 outputAppearance: a mug of tea, amber and steaming
+served: pours you a cup of tea

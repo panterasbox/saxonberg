@@ -3783,7 +3783,7 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
     req.landing ?? (application === 'tangible' ? 'hands' : 'none'),
   );
 
-  return { ok: true, output, grade, recipeId: recipe.getRecipeId(), learned };
+  return { ok: true, output, grade, recipeId: recipe.getRecipeId(), learned, maker };
 }
 
 /**
