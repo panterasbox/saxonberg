@@ -740,7 +740,7 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
    zones inherit fields — the deepest of the candidates, because it is how localities get their own law.
 6. **Votes** — ✅ *designed 2026-12-12: [forums-full-slate](../platform/forums-full-slate.md) § 7.* (`votes`) — a vote belongs to what asked it: under its owner's path (a bill's, an election's, a show's poll);
    bodies already put elections under theirs.
-7. **The wiki** (`wiki`, keyed by namespace + slug) — a path in all but name, and `/wiki` is already a document root; making
+7. **The wiki** — ✅ *designed 2026-12-12: [wiki-slate](../platform/wiki-slate.md) § *The wiki by path* (and guild namespaces).* (`wiki`, keyed by namespace + slug) — a path in all but name, and `/wiki` is already a document root; making
    it literally a path joins it to everything else.
 8. **Smaller** — gig `contracts` under the board they are posted to (a members-only guild board comes free); `hires` under
    their organization; `blueprints` (the Studio's catalogue) and `descriptor_banks` (authored appearance pools) are authored

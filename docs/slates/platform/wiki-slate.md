@@ -269,3 +269,25 @@ a writer).*
   ordinary defences instead. The two concerns are orthogonal — spoiler
   tiers stay a *play-experience* feature, which is what they were
   always for.
+
+## ⭐⭐ The wiki by path, and guild namespaces (2026-12-12) **[DECIDED — the owner: *"yes allow guild namespaces, write it up"*]**
+
+From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 7).
+**What ships** ([wiki.md](../../subsystems/wiki.md) § Permissions, § The page model): a namespace is already a zone at
+`/wiki/<namespace>` under a `/wiki` root (*page data is deliberately not a Stuff, so the namespace tree supplies the
+anchor*); ownership is a parcel over `/wiki`, held by `wiki-editors`; edit protection is a field inherited down the tree,
+a page only **tightening** its namespace; a page is keyed by namespace + slug, with **identity an id and the slug a label**
+— a rename appends the old slug to `aliases`, so the names a page answers to only grow and every `pageId#anchor` citation
+holds.
+
+1. **A page is addressable at `/wiki/<namespace>/<slug>`** — a leaf of the tree it already hangs from: CMS browsing,
+   subscriptions, the path toolkit.
+2. **The id stays the identity; aliases become redirects** — a path is a page's current name, and its old names still
+   resolve. The citation guarantee is the wiki's most careful choice; paths sit on it, never replace it.
+3. **The wiki keeps its own storage** — revisions, the reveal model and the render pipeline stay; merging it into the
+   general document store would gain nothing.
+4. ⭐ **Guild namespaces** (the owner: *"yes allow guild namespaces"*) — a namespace's ownership is a parcel, so **a guild
+   may hold its own namespace** (`/wiki/moderators-guild`) as its handbook **inside the one encyclopedia** — edited by its
+   members under its own protection, findable and linkable like every article. One encyclopedia with some shelves held by
+   the groups that wrote them, rather than handbooks scattered as documents at their owners' paths. (This revises the
+   handle audit's *"a body's handbook is documents at its path"*.)
