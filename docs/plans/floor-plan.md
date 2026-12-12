@@ -930,6 +930,51 @@ outside the labor-code-sweep slate.
 - **D81 — The drive's clock (W5).** A blocking drive's jump is a game day at most (`test clock … SPAN step`), so P
   shortens `conviction.buildPeriodSeconds` and the windows with `config` to an hour or two each; the Capital Speaker
   is seated by the test seam from step 1 (so step 1's `chamber` reads a Speaker for Capital until W6 elects one).
+- **D82 — `ElectionLedger`, a value class, and `HouseCount.walk` (W6, B1).** An election's phases, what the clock
+  makes due and every act's refusal are pure in `lib/governance/ElectionLedger.ts` (the `BillLedger` precedent, D69);
+  `FloorLogic` appends and does what it asks (open the vote, count it, seat, run off, reopen). D15's chain — crossing,
+  window, certify-or-void — moved onto `HouseCount.walk`, so a bill's houses and an election's closing count walk one
+  rule (BillLedger keeps only the hold).
+- **D83 — D74 fixed: no crossing before the last reading (W6).** `HouseCount.walk` floors a new crossing at
+  `notBeforeS` — the floor's last reconcile in this process, or after a restart the record's newest event (each was
+  appended at a reading). With standings unchanged it moves nothing true; a standing changed between readings no
+  longer reaches back past the reading before it. Nothing new is persisted. Unit: BillLedger (3) and ElectionLedger.
+- **D84 — The house's organization row is `/compact/legislature/organization/capital-house` (W6).** The folder rule
+  (a family folder named for its class, no new subject folder) moved it from the plan's `…/capital-house`; the claim in
+  `pack.yaml` names that path.
+- **D85 — The executive override does not reach an organization an elected seat heads (W6, P23).** The proprietor test
+  (`EmploymentLogic.isProprietorOf`) carried the Prime Minister's override over every organization, so the PM could set
+  readers AT `/compact/legislature/capital`. An organization whose appointing authority is an office with no
+  `appointedBy` (a Speaker's) now answers to its seat alone; every other organization is unchanged. Tests:
+  `AccessRegistry.house-pen.test.ts` (an ancestor's setting does not govern once the Speaker set one; the PM refused
+  at it, seated or vacant) — the PM case fails without the change (B2).
+- **D86 — `CompactApi.seatElected(officeKey, playerId, electedBy)` (W6).** The third argument is the electing body
+  (*Capital House*) for the elected-seating row `office-ticker-elected`, which the office row cannot supply. An
+  appointed seat reaching it throws.
+- **D87 — Elections are filed at `/compact/legislature/elections/<stock>/<n>` (W6).** The folder is the house's stock
+  (`capital`, `producer`, `consumer` — the engine's word, P25), so the Labor House's is `producer/`;
+  `FloorRegister.file` takes the folder. Numbered per house; one per vacancy, made by the first `stand`/`close`/`keep`.
+- **D88 — Few candidates and empty votes (W6, ⚑ P16).** A ranked vote may now have ONE answer (a sole candidate still
+  needs a ballot to win). Nominations closing with nobody standing, a first vote nobody cast in, and a winner no longer
+  their account's Compact character each reopen nominations (`reopened { why }`); only the empty runoff is worded
+  (*Nobody voted in the runoff…*), the others print nothing beyond nominations open again — for the owner.
+- **D89 — Reopened nominations keep their candidates (W6).** Those who stood still stand (they never withdrew); the
+  closing count starts afresh with a new vote.
+- **D90 — Composed lines (W6, ⚑ owner to confirm).** `election <house>` with nominations open heads with the list's
+  own line unindented (no head is worded for it); the list's closing part says *certifies itself ‹time›* once it
+  carries (the transcript words only *not carried*); a round's share is of the weight behind a candidate in that round;
+  the transcript's *Rankings: …* prints each ballot as its reply does (`1. Wren, 2. Ash`), ballots joined by `; `; a
+  seat filled with no election on record shows only its holder. `withdraw` with the seat held says *You are not
+  standing.*
+- **D91 — The drive's cast (W6).** The Capital seat starts vacant; K is Clerk by the seam (`offices:
+  ['clerk-of-the-courts']`); SP is an ordinary member (step 8's labor). Step 9 runs LAST, with W — elected in step 16 —
+  as the Speaker. Step 16's twins run in the Consumer House at once: two bystanders with equal staged standing, one
+  ballot each, tie → runoff → nobody votes → reopened. The office-changed event is asserted through `office` (no
+  streamer is cast to read the crawl; W8).
+- **D92 — Owner rulings 2026-12-11 (W6).** `chamber release` is a ruled sheet word: `lint:subcommand-words` 55 → 59
+  with `election stand|close|drop` (the ruled maximum); `election vote|withdraw|keep|attest` collide with nothing.
+  `chamber <house>` shows the roll as a count only, as built. W4's D63, D67, D68 and the unmentioned waiting version
+  are confirmed as built.
 ---
 
 ## ⭐⭐ Host placement
@@ -1159,6 +1204,12 @@ the `election` view and its controllers; `CitizenMixin` gains it.
 *Unit:* phases as a pure function; standing refused once nominations close; a ballot refused while they are open; the
 count, the tie, the empty runoff; attestation refused for the PM with the Clerk's seat vacant; P23's two tests.
 *Acceptance:* drive steps 1 (election half), 9 (with the elected Speaker), 12–17. Commit `feat(floor): W6`.
+✅ **Done** (`a3357a62a8`, ~2h30 incl. a ~17-min fresh-world boot). Landed as planned, with D82–D92: the rules are a
+pure `ElectionLedger` (12 unit tests) and D15's chain moved onto `HouseCount.walk`; D74 fixed (no crossing before the
+last reading, 3 BillLedger tests). Surprises: the proprietor test gave the PM every organization's readers, so P23's
+second test needed D85; the organization row moved for the folder rule (D84); one or no candidate, and an empty first
+vote, have no words (D88, ⚑ owner). Wire (WIRE_PORT=2112, owned world, reset first): `floor.dirty` **17/17** (steps
+1–17 with step 9 last and the Consumer twins; 30 min, 17 of them the boot); `test:near` 674 files green (16 min).
 
 **W7 — The Govern screen.** *(S16, S19)* `FloorSource` (scopes `docket`, `bill`, `chamber`, `election`; poked by
 `FloorLogic` after every write and every reconcile that appended); `MODE_REGISTRY.govern`; `GovernStage` (rail: the
