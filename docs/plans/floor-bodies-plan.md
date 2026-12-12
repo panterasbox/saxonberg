@@ -596,10 +596,9 @@ defaulted: a body with no executive does not carry a veto that answers "no".
 - **D167 — Words with no house to name.** The election list's head is `{{ seats }}:`, the plural of the seats' title
   (`GrammarApi.pluralWord`, in the controller); a seat refusal with no house (`chamber certify` by a non-holder) takes
   the first house's title — the Compact's are all *Speaker*.
-- **D168 — `BodyCatalogue` declares no `boundaryRole`.** `commons` (as `OfficeCatalogue`/`SubjectCatalogue`) would
-  raise `lint:boundary-roles` 45 → 46; left to the owner. Caller audit: `FloorLogic` and the installer's meaning
-  check only. Consequence: inside a sandbox circle a floor read may now stop at the catalogue (the floor's register
-  was already `place`).
+- **D168 — `BodyCatalogue` is `commons`** (owner ruling 2026-12-12, as `OfficeCatalogue`): shared reference data any
+  circle may read; `lint:boundary-roles` 45 → 46 with the caller audit in the gate — its readers are `FloorLogic`
+  and the installer's meaning check.
 - **D169 — Views carry the house's key** (`HouseNames.key`); the client sends commands by key and keeps `house` (the
   short) for its test ids, so every id and line is unchanged. The rail lists the houses the `chamber` scope answers
   (the client's `HOUSES` is gone: the houses appear when the scope answers). The rail's, the phone's and the elections

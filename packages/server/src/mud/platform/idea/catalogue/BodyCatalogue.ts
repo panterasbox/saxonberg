@@ -24,6 +24,7 @@ import {
   type BodyWeighs,
 } from '../../../lib/governance/Body';
 import { CHAMBER_OF_STOCK, type Stock } from '../../../lib/standing/InfluenceStanding';
+import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 
 /** A house's key: lowercase letters — the word a command types, its elections' folder. */
 const HOUSE_KEY = /^[a-z]+$/;
@@ -38,9 +39,11 @@ const BODY_KEYS: ReadonlySet<string> = new Set(['name', 'houses', 'passes', 'rul
 const HOUSE_KEYS: ReadonlySet<string> = new Set(['key', 'name', 'short', 'roll', 'weighs', 'seat']);
 
 export default class BodyCatalogue extends DocumentCatalogue<Body> {
-  // ⚠ No `boundaryRole` (the default, `place`): declaring `commons`, as
-  // `OfficeCatalogue` and `SubjectCatalogue` do, would raise
-  // `lint:boundary-roles`' ceiling — a rise left to the owner (bodies W9).
+  /**
+   * A reference catalogue any circle may read — the roll of bodies, as the
+   * roll of offices (owner ruling 2026-12-12, D168).
+   */
+  static boundaryRole: BoundaryRole = 'commons';
 
   protected readonly kind = 'body';
 
