@@ -738,7 +738,7 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
    limit *"just another parameter on the parcel"*, inherited down the title tree where a child may tighten and never
    loosen ([prison-slate](../society/prison-slate.md) § 3). Generalized: a town sets its own values under its own path, as
    zones inherit fields — the deepest of the candidates, because it is how localities get their own law.
-6. **Votes** (`votes`) — a vote belongs to what asked it: under its owner's path (a bill's, an election's, a show's poll);
+6. **Votes** — ✅ *designed 2026-12-12: [forums-full-slate](../platform/forums-full-slate.md) § 7.* (`votes`) — a vote belongs to what asked it: under its owner's path (a bill's, an election's, a show's poll);
    bodies already put elections under theirs.
 7. **The wiki** (`wiki`, keyed by namespace + slug) — a path in all but name, and `/wiki` is already a document root; making
    it literally a path joins it to everything else.

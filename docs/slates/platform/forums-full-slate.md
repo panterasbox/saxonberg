@@ -218,6 +218,32 @@ forever; its audience is a `groupRef` (curated · bound · open); one catalogue 
 8. **No migration** — `forum_subjects`, `forum_boards` and `channels` are nightly `wipe` today, so the alpha starts on the new
    shape. ⚠ It must land **before the wipe is turned off for launch**.
 
+## 7. ⭐⭐ Votes by path — a vote lives under what it is about (2026-12-12) **[DECIDED — the owner: *"yes, write it up"*]**
+
+From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 6).
+**What ships** ([votes.md](../../subsystems/votes.md)): one substrate (a question, 2–6 answers, one vote per account,
+three secrecy modes); **numbered globally** (`n`, *the number people type*); **`about`** names the owner (a court case is
+`court:case:<n>`) and *its owner ends it*; an `opener` and a `host`. Already slated: *"a vote is slated to become a surface
+on a Subject — its audience, owner and listing from the subject, anyone free to ask"* (separation-of-powers-slate § 7u);
+until then a poll is host-only.
+
+1. **A vote lives under what it is about; `about` becomes its parent path** — a bill's vote under the bill
+   (`<body>/bills/<n>/vote`); an election under the body; a jury under its case (`<court>/cases/<n>/jury` —
+   [courts-slate](../society/courts-slate.md) § *Courts by path*); ⭐ **a poll under a subject** (`<subject>/polls/<n>`) — the
+   slated *vote as a subject's surface*, now addressed. The show's polls live under the show's subject.
+2. **Who may ask and end it is the parent's rules** — replacing `about` and its special cases: the court ends its jury; a
+   subject's pen and audience rules decide its polls (*anyone free to ask*, as slated); a body's law decides its bills. **The
+   opener stays — as attribution**, not authority.
+3. **Numbered per parent**, as bills and cases are — *poll 3* is the third poll of the subject you are in; the global number
+   goes. A vote is addressed by context or by path.
+4. **The electorate is declared on the vote** — any account, or a group by path
+   ([groups-by-path-slate](./groups-by-path-slate.md) — a body's roll, a guild's members).
+5. ⭐ **Ballots stay keyed and secret in the store — never addressable.** Secrecy depends on a ballot not being something you
+   can browse to.
+6. **A post's up/down votes stay separate** (`forum_votes` — a toggle on a post, not a question to an electorate; the floor
+   build's ruling).
+7. **No legacy shims** at deploy.
+
 ## Open
 
 1. **The engine** — TipTap/ProseMirror is the candidate; the plan confirms it against MML round-tripping.
