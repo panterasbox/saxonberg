@@ -9,6 +9,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '../../../api/stuff';
+import { MixinApi } from '../../../api/mixin';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Recipe } from '../Recipe';
 import { ContentError } from '../../errors';
@@ -249,6 +250,7 @@ describe('a recipe\'s serving words (alpha-places, owner ruling 2026-12-12)', ()
 
   it('a named hand is its name', () => {
     const mara = makeStuff(() => new Cast());
+    if (!MixinApi.isNamed(mara)) throw new Error('a Cast is Named');
     mara.setName('Mara');
     const r = Recipe.fromData({ ...coffee, served: 'pours you a coffee' }, '/test/recipes/coffee');
     expect(r.getServedLine(mara, '⊙2')).toBe("Mara pours you a coffee. That's ⊙2.");
