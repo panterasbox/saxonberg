@@ -124,7 +124,7 @@ principle). Smell is honest and plain — an uncleaned restroom smells.
 **Where it goes at alpha** — every toilet a **water closet to a sewer** (Saxonberg, Market Street, the prison; the
 lounge through its cellar plumbing). The privy, the cesspit and the night-soil trade come with the frontier (§ 3).
 **The lounge's restroom** — stairs from the anchor room (the owner: *"I kind of want it up/down stairs from the anchor
-room"*); the lean is **down**, beside the cellar's plumbing (cistern, mana converter), a few lockable stalls serving the
+room"*) — **downstairs** (ruled), beside the cellar's plumbing (cistern, mana converter), a few lockable stalls serving the
 whole lounge ([lounge-slate](../world/lounge-slate.md)).
 
 ## 2. ⭐⭐ Air pollution **[DECIDED]**
