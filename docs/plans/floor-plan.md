@@ -1070,6 +1070,39 @@ outside the labor-code-sweep slate.
   no removal is built).
 - **D107 — Owner confirmations recorded (W8).** W4's D63, D67, D68 and the unmentioned waiting version were confirmed
   as built (2026-12-11, D92); D88's and D90's ⚑ are resolved above; D100's fix is unwalked.
+- **D108 — A standing change unsettles the floor (master merge; D101's follow-up).** `StandingApi.revision()` — a
+  process counter bumped after every standing write lands (append, `grant`, `regrant`, a scoring pass, `refoldLedger`,
+  `accountChanged`, a gift, an award, a reversal, the login's re-answer, a staged figure; a write that throws still
+  counts), gated to `FloorLogic` (it says only that *something* changed). `FloorLogic.settled` keeps it beside the write
+  count: a moved revision makes the next read walk and re-read the rolls; a walk a standing changed during does not
+  settle. No `asWorld`, no event, no listener (decided by the coordinator's brief: the cheapest counter on the side that
+  writes). ⚠ Decay is not a write — a fading figure reaches the floor at its next walk. Units: FloorLogic.reconcile
+  (+2), StandingApi (+2). floor.md's pitfall *a standing change does not wake the floor* is gone.
+- **D109 — `standing`'s Make line once labor can be nonzero (master merge; G15, D55).** Master's labor merit awards are
+  ledger lines folded into Make, so Make can be nonzero with the faucets off: Make prints its row *Make: none yet* only
+  while the account's labor is zero, else master's own *Make (creation): <band>.*. The zero test is
+  `InfluenceStanding.isNone()` — a guard on the value class, not a threshold in the controller
+  (`lint:controller-decisions` 493 holds; the first cut put `scalar > 0` in the controller and rose it to 494). Play
+  keeps *the grant only*; the presence line stays dropped; the Fund line and `--ledger`/`--held` are master's.
+- **D110 — The floor's standing seams on `StandingApi` (master merge, the owner's "standing is standing").** S8–S10 moved
+  off the deleted `InfluenceApi`/`ConsumerApi`: `StandingApi.rollOf(stock)` (gate unchanged: VoteLogic, FloorLogic),
+  `StandingApi.stageStandingForTest` (the `#staged` map still answers `standingOf` first; InfluenceApi.test's two cases
+  ported to StandingApi.test), `StandingApi.grant('consumer', subject, account)` /
+  `regrant('consumer', account, subject)` (gates unchanged; the stock is the first argument per the ruling). The taps
+  stay deleted on the merged code: master's `installDispatchTap`, `installEngagementTap`, `appendFromEngagement` and
+  `LaborLogic.engagement.test.ts` were dropped again; `lockDispatchEvent` (D35) keeps the event's receive lock.
+- **D111 — The stock word is `labor` everywhere the floor wrote `producer` (master merge; supersedes D87's folder).**
+  FloorLogic's `HOUSES`, BillLedger's `STOCKS`, the `/auth/test-standing` route, the wire harness, `floor.dirty`,
+  `floor-walk`, and the unit tests; elections are filed at `/compact/legislature/elections/labor/<n>` (the folder is
+  the stock, D87's rule). No content row named the old folder.
+- **D112 — Master's `TestHooks.capitalCount` re-based off the conviction store (master merge).** It held a scratch
+  conviction position (the store the floor deleted in W1) to read the Capital House's quorum weight; it now reads each
+  named account's Compact character's capital standing exactly as the roll does (`AccessApi.asWorld` +
+  `StandingApi.standingOf(subject, 'capital')`) and sums — same `{ total, each }` for `capital-faucet.dirty`.
+- **D113 — `CapitalSplit.parse` became its constructor (master merge, a ratchet).** The merge would have raised
+  `lint:lib-statics` to 334: master's new `CapitalSplit.parse` had been offset on master by a conviction static the floor
+  had already deleted. Caller audit: StreamLogic only (plus two tests) — construction, so it belongs on the value class
+  (CLAUDE.md, the 2026-12-11 audit: never `@internal`): `new CapitalSplit(data)`. 333 holds.
 ---
 
 ## ⭐⭐ Host placement
@@ -1626,6 +1659,16 @@ boot) · B2, three fresh runs (~1h45) · the speed re-measure (~20 min) · the w
 code-complete (~15 min).
 
 → ≈ 14h of agent time to the MR's code-complete · risks: W2's census (seventeen consumers) and the client rail.
+
+master 379c9b528a..2a90e11462 (2026-12-11, `901772fbff`, after W8): brings the capital faucet (!822) — `StandingApi`
+  in place of `InfluenceApi`/`ConsumerApi`/`ProducerApi`/`CapitalApi`, `producer` → `labor` (classes, collections,
+  settings), the standing ledger and `standing terms|post|withdraw|award|lines|reverse`, era alpha, the first-hour
+  register/profile retirements, the Saxonberg room designs · touched: the drive's standing staging (stock word
+  `labor`, `StandingApi.stageStandingForTest`), the grant (`StandingApi.grant`), the counts (`StandingApi.rollOf`,
+  the revision, D108), `standing`'s Make line (D109) · 34 conflicts resolved (D110–D113) · checks: tsc server/client/
+  wire clean; the floor + standing units 274/274 + 2 new; the merge's near set 7739 passed, 4 failed — all four the
+  D108/D109 work in progress during the run, green on rerun · drive/walk: **re-run in full next** (coordinator) ·
+  suite: at its moment.
 
 ## Drive record
 
