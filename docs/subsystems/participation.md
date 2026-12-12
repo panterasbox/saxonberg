@@ -7,8 +7,13 @@ product is the consumer stock's standing: `engagement × renown`, the
 cooperative slate's consumer-contribution thesis made into a measured,
 banded output.
 
-This build ships the substrate and the projection; it wires **no
-consumer** — there is no ballot yet. It exists now because participation is
+⭐ **The floor build turned the played faucet off and gave every account a
+grant** (D28, D29 — § The grant). Consumer standing now weighs the
+Consumer House ([floor.md](./floor.md)): `grant + max(0, renown) ×
+participation`, and with no played bucket written the second term is zero,
+so at go-live it is the grant alone. The substrate below — the log, the
+aggregate, the projection — stays, the shape a future faucet writes into.
+It was built early because participation is
 **time-integrated and cannot be backfilled**: every day not logged is
 history lost. So the priority is a *sound raw log* running from day one,
 with the scoring as a rebuildable projection that can be re-legislated
@@ -32,35 +37,22 @@ CommandDispatchedEvent ─► participation_events ─► participation ─► I
                                                                        banded)
 ```
 
-- **Capture** — `CommandGiverMixin._emitInputEcho` (the single-fire,
-  sensor-gated dispatch tail) fires `CommandDispatchedEvent` once per
-  **recognized** command (a verb bound — parse failures carry no `verb`)
-  from an **interactive** origin (a real player, never NPC / programmatic /
-  cascaded). `ConsumerLogic.installDispatchTap` taps it. Mirrors renown
-  tapping `CommReceivedEvent` — the command framework stays ignorant of
-  participation.
+- **Capture — off** (floor D28). `CommandGiverMixin._emitInputEcho` still
+  fires `CommandDispatchedEvent` once per recognized, interactive command,
+  but `ConsumerLogic.installDispatchTap` and the labor tap are deleted:
+  **no dispatch writes a participation row**. `ConsumerApi.append` stays
+  (the test harness stages history with it).
 
-  **The event's receive side is locked to the `ConsumerLogic` +
-  `ProducerLogic` pair** via `EventApi.restrictSubscribe`.
+  **The event's receive side stays locked** (D35) — `EventApi.restrictSubscribe`,
+  claimed at boot by `ConsumerLogic.lockDispatchEvent`, which admits its one
+  remaining listener, a settling `Ship` counting the acts aboard her.
   `command.dispatched` fires on *private* commands too — `query`,
-  `settings`, a private `look`, a whisper, a DM, char-gen inputs — none
-  in-world-observable. EventApi's subscribe is open by default and `on` is
-  author-reachable, so an ungated broadcast would be a per-subject activity
-  **snooping** side-channel (any mudlib subscriber watching every player's
-  command cadence). Restricting the receive side to the two blessed
-  consumers closes that while keeping the bus's producer-ignorant
-  decoupling. The labor faucet **shares this same signal** (the event now
-  also carries optional `locationTemplatePath`/`actorIdentityPath` for credit
-  routing); both taps must assert the *full pair* so an HMR re-assert never
-  evicts the other — the clobber trap detailed in [influence.md](./influence.md).
-
-  The mechanism is `EventApi.restrictSubscribe(name, ...consumerClasses)` —
-  the first use of the EventRegistry prop-access apparatus's **receive**
-  (`Get`) half (emit = `Set` = transmit; subscribe = `Get` = receive). It
-  locks an event's subscribe side to an allowlist, tracks ownership by class
-  *name* (a hot-reload re-asserts; a different class can't hijack), and now
-  also gates renown's `reaction.fired` and `comm.received` taps (which carry
-  the same per-actor activity signal).
+  `settings`, a private `look`, a whisper, a DM, char-gen inputs — so an
+  open-subscribe event would be a per-subject activity **snooping**
+  side-channel. The mechanism is the EventRegistry's **receive** (`Get`)
+  half: an allowlist by class *name* (a hot reload re-asserts; a different
+  class can't hijack), which also gates renown's `reaction.fired` and
+  `comm.received` taps.
 
 - **`participation_events`** (`ParticipationEvent`) — the append-only log,
   **one row per active time-bucket**: a member is credited *once per coarse
@@ -80,11 +72,36 @@ CommandDispatchedEvent ─► participation_events ─► participation ─► I
   for parity with `RenownStanding`.
 
 - **Projection** — `ConsumerLogic.standingOf` derives, on read,
-  `max(0, renownOf(subject)) × participationOf(subject)`, wrapped in a
-  `Band`. Both inputs are sync cached reads, so there is no third stored
+  `grant(subject) + max(0, renownOf(subject)) × participationOf(subject)`,
+  wrapped in a `Band`. Both inputs are sync cached reads, so there is no third stored
   source of truth. The `max(0, …)` clamp is **load-bearing** (register D5):
   net-negative regard disenfranchises (zeroes the standing), it never
   drives influence below nothing.
+
+## The grant (the floor build, D29, D36)
+
+**One unit of consumer standing per account**, undecayed — the owner's
+lean for when consumer opened (*"we'll want to give some just for creating
+a character"*), egalitarian by choice, not derivation (lens 4).
+
+- **`ConsumerApi.grant(subject, account)`** appends one
+  `ParticipationEvent { kind: 'grant', subject, account, bucket: 0 }`
+  unless a grant row for that account exists (a unique partial index on
+  `account` — only grant rows carry it). Called from
+  `Avatar.recordFirstArrival` — first arrival, wherever the start location
+  is — for the arriving body's own account and its own Compact subject; a
+  second character and every re-entry add nothing.
+- **`ConsumerApi.regrant(account, subject)`** re-keys that one row when
+  `CompactLogic.designateCompactCharacter` moves the account's Compact
+  character — gated to `CompactLogic`, for the account it is designating.
+- `grant` and `regrant` run through one in-process queue and score at
+  once, so the first read after arrival already counts 1. The scoring pass
+  writes the grant beside the played figure as a second `participation` row
+  under scope `grant`, read flat (never decayed), and writes a figure down
+  to zero for a subject that still reads one with no rows behind it (a
+  grant moved away).
+- It dies with `users` at the nightly reset, as every participation row
+  does — a fresh account the next day is granted again.
 
 ## Two clocks (the divergence from renown)
 

@@ -1,0 +1,455 @@
+# The floor
+
+The floor is **the Compact's legislature**: how a member's bill becomes law,
+how each of the three houses counts it, how the Prime Minister signs or
+vetoes it, and how a house elects its own Speaker. It is out of the
+fiction — the Compact is the meta layer and says so — and it names only the
+offices the law prescribes: the Prime Minister, the three Speakers, the
+Clerk of the Courts.
+
+**Every member sits in all three houses** — the Capital House, the Labor
+House and the Consumer House — and a position on a bill weighs that
+member's standing in each house's stock (`capital`, `producer`,
+`consumer`; the Labor House's stock keeps the engine's old word, see
+[influence.md](./influence.md)). Zero standing weighs nothing: that is
+arithmetic, not a gate. Nothing about the floor is held in memory: a bill
+is a document, a position is a ballot, a seat is an office row, and every
+stage is derived from them and the **game** clock.
+
+Shipped by the floor build (2026-12); the requirements were
+`floor-requirements` and the plan `floor-plan` (both retired at the sweep;
+their decisions are cited here as D-numbers). Its slate is
+[separation-of-powers-slate](../slates/society/separation-of-powers-slate.md).
+The votes underneath are the one vote substrate ([votes.md](./votes.md)); a
+bill's discussion and the house's room are subjects
+([forums.md](./forums.md), [chat.md](./chat.md)).
+
+## The pieces
+
+| Piece | Where | Role |
+|---|---|---|
+| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for the legislature (D1): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `capitalHouseFigures`. Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row. |
+| `BillLedger` | `lib/governance/BillLedger.ts` | A bill's record read at one moment: its stage, the version on the floor, each house's certification, and every event the clock has made due. Pure (D69). |
+| `ElectionLedger` | `lib/governance/ElectionLedger.ts` | An election's record read at one moment: its phase, what is due, and every act's refusal. Pure (D82). |
+| `HouseCount` · `RankedCount` | `lib/vote/` | The two counting rules of the vote substrate ([votes.md](./votes.md)): one house's count of a standing-counted vote, its next crossing and its certification walk; the rounds of a weighted ranked count. |
+| `FloorRegister` | `platform/idea/registry/FloorRegister.ts`; rows `/compact/legislature/floor-register/{bill,election}` | The legislature's books — a `Registrar` that files the `bill` and `election` documents through the register transport (*a member files; the legislature keeps the book* — [document-store.md](./document-store.md) § The register transport). |
+| `FloorSource` | `platform/idea/source/FloorSource.ts` | The Govern screen's subscription source (§ The Govern screen). |
+| views | `content/platform/cmd/governance/{bill,chamber,election}.yaml` | One word each, `category: governance`; controllers in `platform/idea/cmd/governance/{bill,chamber,election}/`. Afforded on `CitizenMixin` (every played body). |
+| reason rows | `content/reasons/floor/{bill,docket,chamber,pm,election,election/lines,told}/` + two at the folder's root | Every line the floor says (§ The words). |
+| settings | `content/settings/social/legislature.yaml` | `legislature.*` (§ The settings). |
+| the Capital House | `content/compact/legislature/organization/capital-house.yaml` + the claim in `pack.yaml` | The organization through which the Speaker holds the pen over `/compact/legislature/capital` (§ The room and the pen). |
+
+## Bills
+
+### A draft, filing, a second
+
+- **A draft is a `law` document in its author's home**,
+  `/home/<key>/bills/<name>` (D4), written by the plain `save` — the
+  author edits it as any document. `bill draft "<title>"` makes a new
+  law's skeleton (`instrument: directive`, `status: draft`, `version: v0`,
+  no articles); `--amends <law>` copies the law found by its leaf under
+  `/compact/law`, its own title and text kept, with `amends: <law path>`
+  and `billTitle` beside them (D63). The name is the title's words,
+  hyphenated. ⚠ The kernel names the law pack's kind in one constant
+  (`LAW_KIND`); with `compact-law` absent the store refuses the kind.
+- **Filing freezes the text** (D5): `bill file <draft>` (the author only;
+  a path outside your home is *not yours to file*) strips the floor's
+  markers (`bill`, `amends`, `billTitle`) and files a `bill` document at
+  `/compact/legislature/bills/<n>` with `versions: [{ version: 1, body,
+  author, filedAtS }]`. The draft stays where it is. `target` is the law it
+  amends, or `/compact/law/<name>` for a new law. The number is the
+  highest filed plus one, read inside the write turn (after the nightly
+  wipe it starts again at 1).
+- **A second puts a version on the floor** and opens its vote (D6):
+  public, counted by standing, its electorate the Compact characters,
+  `about: floor:bill:<n>:<version>`. Refused for any character of the
+  author's own account, and for a member with no standing of any kind
+  (D17 — the requirements' guard against alts). A second is not support.
+- **Filing, seconding and holding a position are Compact acts** (D66):
+  only an account's Compact character does them (*Only your Compact
+  character takes part in the Compact.*); drafting and `amend` are not —
+  a draft is a private paper.
+
+### Positions
+
+`bill support|oppose <n>` is `VoteApi.cast` on the version on the floor;
+`bill drop <n>` is `VoteApi.drop`, which keeps the row answerless (it
+counts nothing, and `everCast` still remembers it — § The Prime Minister).
+One ballot holds its holder in all three houses: the count is asked per
+stock.
+
+### Versions — `bill amend` (D7, D64)
+
+`bill amend <n>` copies the version on the floor into a new draft,
+`bill-<n>-amendment`, marked with the bill's number. Filed, it is appended
+to the **same** bill as its next version, seeking a second; the old version
+stays on the floor until the new one is **seconded** (N3) — then the old
+vote is closed, and no position and no certification carries. A bill still
+seeking its first second has nothing to stand beside and is refused; a
+lapsed or enacted bill cannot be amended.
+
+### The stages (D3, D65, D70)
+
+A bill's stage is a pure function of its versions, its events and the
+clock — never a stored field: **seeking a second · on the floor · passed ·
+vetoed · enacted (signed · by silence · overridden) · lapsed**. The events
+a bill grows (`ledger: { grows: [versions, events] }`) are `seconded`,
+`crossed`, `voided`, `certified { by: itself | the Speaker, support%,
+oppose% }`, `held { reason }`, `released`, `vetoed { reason }`, `enacted {
+how }`, `lapsed { how: unseconded | floor }`, `told { what }`. *Passed* is
+derived (a version's second certification), never appended. An event kind
+the ledger does not know throws.
+
+- A version seeking a second lapses `legislature.secondLapseSeconds` after
+  it was filed.
+- A bill on the floor that has not passed lapses
+  `legislature.floorLapseSeconds` after its **first** second — an
+  amendment does not reset it, and a vetoed bill has passed, so it stays on
+  the floor until overridden (D71).
+
+### Enactment (D8, D77)
+
+`signed`, `enacted by silence` and `overridden` each call
+`DocumentApi.enactLaw(billPath, 'law')` — gated to `FloorLogic`, the path
+pinned to a `bill` whose `enacted` event is already filed (the pin). It
+writes the enacted version's body to the bill's `target` through the one
+write funnel (`by: 'enactment'`), with `status: in-force`, the next
+`version` (`v1` for a new law) and `enactment: { process: 'enacted', body:
+'the legislature', when, deliberation: [the bill's path] }`. It refuses a
+target that holds another kind. The law carries no wipe marker: an enacted
+law outlives the night its bill does not (its `deliberation` then points at
+a wiped path — accepted, G18).
+
+### How a bill prints (D67, D68, D75, D78)
+
+`bill <n>` prints the version's text through the law kind's `paper`
+template, then — for an amendment — *Diff against ‹law›:* and the changed
+lines marked `+`/`-` (`DocumentApi.diffOf(path | null, kind, data)`, a
+longest-common-subsequence over the two papers' lines). Then each house's
+count, the Prime Minister's part, the positions by name with each
+member's weight per house, and the discussion (`forum bill-<n>`). The
+docket lists *Seeking a second*, *On the floor*, *Awaiting the Prime
+Minister* (each *none.* when empty) and *Recently* (omitted when empty;
+every closed bill of the day, newest first, and a veto while the vetoed
+bill is still on the floor).
+
+## The houses
+
+### The count (`HouseCount`, D10, D45, D62)
+
+One house, one vote, one moment — the full rule is in
+[votes.md § The count by standing](./votes.md): a position weighs `scalar
+× clamp01((atS − sinceS) / buildPeriodS)`; `present` is the unramped
+scalars of everyone holding a side (there is no abstention, G6); `total`
+is the house's roll; `quorumMet = total > 0 ∧ present ≥ quorumShare ×
+total` (an empty house — the Labor House at go-live — has no quorum);
+`carries = quorumMet ∧ support > oppose ∧ support ≥ carryShare × total`.
+Quorum prints in weight (*quorum met (2,500 of 2,500 has taken a position;
+833 needed)*).
+
+**The roll** (D13, D41) is `InfluenceApi.rollOf(stock)`: every account's
+Compact character with standing in the stock, read as the world — a scan
+of the `users` rows, since the accounts are the roll's domain. Gated to
+`VoteLogic` and `FloorLogic`.
+
+### Certification and the window (D15, N1, D72, D82, D83)
+
+A count that **carries** is a crossing (`crossed`). At the crossing plus
+`legislature.certifyWindowSeconds` the house counts again: if it **still
+carries**, it certifies itself (`certified { by: itself }`); if not, the
+crossing is void, and the next time it carries a new window starts (N1).
+What the count does in between does not matter. **A certification is
+final** for its version. A bill is never certified *not carried*; a version
+that does not pass lapses.
+
+The chain — crossing, window, certify-or-void — is one walk,
+`HouseCount.walk`, shared by a bill's houses and an election's closing
+count. ⭐ **No crossing is stamped before the last reading** (D83): the
+walk floors a new crossing at the floor's last reconcile in this process —
+or, after a restart, the record's newest event — so a standing changed
+between readings never reaches back past the reading before it.
+
+**The Speaker's acts** (D73, D76): `chamber certify <n>` certifies early
+(inside a window, while the count carries); `chamber hold <n> "<reason>"`
+stops self-certification with a public reason; `chamber release <n>` lifts
+it — and a release past the window's end decides the count **at the
+release** (certified if it still carries then, else void). Each asks
+`CompactApi.holdsOffice(actor, speaker-<house>-house)` first, and acts in
+the house whose seat the actor holds. With the seat vacant `holdsOffice` is
+false for everyone: no one certifies early or holds, and **no code path
+lets the Prime Minister stand in** — the PM holds no Speaker seat.
+
+### Passage and the Prime Minister (D16, N2, G8)
+
+Two houses certified → **passed**, and the Prime Minister's window opens
+(`legislature.vetoWindowSeconds`). A third house certifying while the bill
+is with the PM is recorded and changes nothing.
+
+- `bill sign <n>` and `bill veto <n> "<reason>"` ask
+  `holdsOffice(actor, 'prime-minister')` and the window.
+- ⭐ **The PM cannot veto a bill they took a position on** — **ever**, on
+  any version, including before they were PM: `VoteApi.everCast(<every
+  version's vote>, <the PM's account>)`. That is why `drop` keeps the row.
+- **Silence** at the window's end enacts (`enacted { how: silence }`).
+- After a **veto** the bill stays on the floor, and **all three houses**
+  certified override it — at once if three already were (N2).
+
+## Elections of the Speakers (D30, E1–E7)
+
+**Nobody runs a house's election — the house does.** One `election`
+document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
+(D87 — the folder is the house's stock: `capital`, `producer`,
+`consumer`), made by the first act that needs one (`stand`, `close`,
+`keep`). Its events: `stood { subject, statement }`, `withdrew`,
+`closing-opened { vote }`, `crossed`, `voided`, `closed`, `vote-opened` /
+`runoff-opened { vote, closesAtS, candidates }`, `counted { winner | tied
+}`, `reopened { why }`, `seated`, `attested { by }`.
+
+1. **Nominations are open while the seat is vacant.** Any member of the
+   house stands with a statement (`election stand <house> "<statement>"`)
+   or withdraws, while they are open.
+2. **The house closes nominations by a bill's count** (E1): `election
+   close|keep|drop <house>` hold a position on a closing vote — public, by
+   standing, in the house's one stock — counted by `HouseCount` and
+   certified by D15's walk with the seat vacant (so it certifies itself).
+3. **The vote** (E2) opens at that moment for `legislature.speakerVoteSeconds`:
+   secret, changeable, **ranked**, weighed by the house's stock, the Compact
+   characters' (`election vote <house> <name> [<name> …]` — names resolved
+   among those standing; a stranger or a repeat refused before anything is
+   cast, D44). It closes on the first read at or after its time.
+4. **The count** (G5): at the close, inside the vote's turn, `VoteLogic`
+   pairs each slip with its member's scalar **as it stands then**, in
+   memory, runs `RankedCount` (D46: more than half of the weight still
+   standing wins; the least-weighted drop together; answers left all level
+   tie; an exhausted ballot counts for no one), writes each round's totals,
+   and seals the ballots shuffled. **No weight and no name is ever stored
+   or published**: `election <house>` prints each round as shares of the
+   weight behind the candidates in it, and the rankings as `1. Wren, 2.
+   Ash`, ballots joined by `; `.
+5. **Seated** (D27, D86): the winner is seated by
+   `CompactApi.seatElected(seat, playerId, electedBy)` (gated to
+   `FloorLogic`), which checks the Compact character, writes the seat, and
+   announces it through the one emitter of `Events.OfficeChanged` — the
+   crawl's elected line, *The Capital House elected Wren as its Speaker.*
+   A tie opens a **runoff** among the tied for another window.
+6. **Reopened.** Nominations open again — those who stood still stand
+   (D89), and the closing count starts afresh with a new vote — when the
+   closing count certifies with nobody standing, when nobody votes, when
+   the winner is no longer their account's Compact character, or when
+   nobody votes in a runoff. `election <house>` heads the reopened
+   nominations with why (W8; the owner's words, 2026-12-11):
+
+   | why | line |
+   |---|---|
+   | `nobody-standing` | *Nominations closed with nobody standing. They are open again.* |
+   | `empty-vote` | *Nobody voted. Nominations are open again.* |
+   | `winner-ineligible` | *‹name› can no longer take the seat. Nominations are open again.* |
+   | `empty-runoff` | *Nobody voted in the runoff. Nominations are open again.* |
+
+   A ranked vote may have **one** answer (D88): a sole candidate still needs
+   a ballot to win.
+7. **Attested** (E3): `election attest <house>` — refused unless the actor
+   is the **seated** Clerk of the Courts (`officeHolderOf`, never
+   `holdsOffice`, whose vacancy walk would pass the duty to the PM). With
+   the Clerk's seat empty the election stays unattested; **the seating
+   never waits on it**.
+
+## The room and the pen (D25, D84, D85)
+
+The Capital House's room is the subject `/compact/legislature/capital`
+(the platform pack's `content/subjects/capital.yaml`; forum and chat lit,
+public). Its pen is held through an `Organization`,
+`/compact/legislature/organization/capital-house`, whose appointing
+authority is the Speaker's elected seat, and the pack's claim `{ extent:
+/compact/legislature/capital, holder: { organization: … } }` — so the pen
+follows whoever the house elects, with no write, and nobody holds it while
+the seat is vacant. ⭐ **The executive's override does not reach it** (D85):
+the proprietor test gives the Prime Minister every organization **except**
+one an elected seat heads, so the PM can neither write nor set readers at
+the house's path ([access.md](./access.md)). The other two houses have no
+room or pen yet (a deferred seam).
+
+## Where the talk is — subjects at paths
+
+The floor's discussion rides the subject layer ([forums.md](./forums.md)
+§ The Subject layer, [chat.md](./chat.md)): the floor is
+`/compact/legislature/floor`; each law's subject sits under it
+(`…/floor/standing-act`); **a bill's subject** (D24) is
+`…/floor/<law leaf>/bill-<n>` for an amendment or `…/floor/bill-<n>` for a
+new law, made by `FloorLogic` at filing through `SubjectApi.makeFor`, the
+ordered forum lit, one across its versions, marked `wipedWithAccounts`.
+`forum read bill-12` finds it by its leaf.
+
+## Reconcile on read (D11, D12, W8)
+
+Every `FloorApi` call first **reconciles**: for each open bill and each open
+election it appends what the game clock has made due — crossings,
+certifications, voids, enactment by silence, the override, lapses, the
+election's steps — **each stamped with its true time**, once (append if
+absent), in one write turn for the whole floor (re-reading the record
+inside it). Then it arms one `WorldClockApi.at` wake at the next deadline
+(tagged, replaced on each arm), which reconciles again. Nothing is
+persisted but the events; after a restart the first read re-arms. No boot
+entry. Every time is **game** seconds (`WorldClockApi.getNow()`), so
+`advanceWorldClock` stages all of it; no Node timer is used. Reads queued
+behind one another join a reconcile that is queued and not yet started
+(W7, D95).
+
+⭐ **The floor skips the walk when nothing is due** (W8, D101). A walk is
+skipped while the floor is *settled*: the last walk left the earliest
+moment anything falls due (or none), no write has happened since — every
+filing and every position cast or dropped unsettles it, the same calls that
+poke the Govern screen — the game clock has not reached that moment, and the
+floor's settings (the windows and the rule) read the same. A skipped read
+still counts as a reading for D83.
+
+⭐ **One roll per stock per walk** (W8, D102). The walk reads each house's
+roll once (`InfluenceApi.rollOf`, the three in parallel) and keeps it until
+the next walk; every count in that walk and in the reads that follow uses
+it. A vote's positions (`VoteApi.positionsOf`) are read once per vote until
+the next walk or write, and the names a read prints once per walk; the
+floor builds each house's `HouseCount` from the two itself (the count
+`VoteApi.houseCount` makes, which reads the vote, its ballots and the roll
+on every call). A walk that something wrote during does not settle the
+floor — the next read walks again and finds it so. Measured: a floor read on a world
+with ten bills and fourteen accounts took 5–17 s before; after, a read of a
+settled floor takes 0.3–0.7 s, and the first read after a write — which
+walks it — about 3 s.
+
+⚠ **A standing change wakes nothing.** A roll's figures, and any crossing a
+standing change makes, move at the next write, the next deadline or a
+restart — not at once. A seam: build-4's capital faucet may want to
+unsettle the floor when it writes.
+
+## Notices, the crawl, the front page
+
+- **The author's notices** (D33, G12): a bill's author is told when it is
+  seconded, carried (a house certified), enacted, vetoed or lapsed — worded
+  by `content/reasons/floor/told/floor-notice-*`, told to the author's
+  connected bodies, and `told { what }` appended so it is told once.
+  Untold ones are returned by `FloorApi.owedNotices` at the author's next
+  entry (`Avatar.enter`, beside the court's read), found by the `author`
+  key on the bill kind's card.
+- **The crawl** (D26, D79): a certified carriage (by itself, or by its
+  Speaker), an enactment and a veto are offered to every host on air by
+  `StreamApi.offerRealmLine({ key, source: 'floor', text })` — a call, not
+  an event (P17). ⚠ Wired, **not driven**: the blocking drive casts no
+  streamer.
+- **The front page** (D34, D80): `FrontRoutes` sends `capitalHouse: {
+  total, members }` (`FloorApi.capitalHouseFigures` — the roll's sum and
+  size) for Fund's row; an empty Capital House sends no slice.
+
+## The settings
+
+Declared in `AppSettingKeys`, valued in
+`content/settings/social/legislature.yaml` (merge-missing: a `config`
+change is never overwritten), read on use. Each is the requirements'
+placeholder and the Prime Minister's `config` until the Rules of the Floor
+are law.
+
+| key | value | says |
+|---|---|---|
+| `legislature.carryShare` | `0.3333` | support must reach this share of the house's total weight, and exceed oppose |
+| `legislature.quorumShare` | `0.3333` | this share of the total weight holds support or oppose |
+| `legislature.secondLapseSeconds` | `1209600` (14 days) | a filed version with no second lapses |
+| `legislature.floorLapseSeconds` | `5184000` (60 days) | a bill on the floor that has not passed lapses |
+| `legislature.vetoWindowSeconds` | `604800` (7 days) | the PM's window; silence enacts |
+| `legislature.certifyWindowSeconds` | `259200` (3 days) | a crossing certifies itself at its end if it still carries |
+| `legislature.speakerVoteSeconds` | `604800` (7 days) | a Speaker election's vote |
+| `conviction.buildPeriodSeconds` | `604800` (Standing Act S.4) | a position's ramp to full weight |
+
+*The second's requirement* (some standing of any kind) and *the threshold's
+basis* (the house's total weight) have one value each and are code.
+
+## Persistence — dying with the accounts (D32, G18)
+
+| piece | collection | the nightly reset |
+|---|---|---|
+| a bill, an election, a bill's subject | `documents` | **wiped** — each carries `wipedWithAccounts: true`, and `documents` is `wipe-except { data.wipedWithAccounts: null }` |
+| a floor vote and each of its ballots | `votes`, `ballots` | **wiped** — the same marker; both collections `wipe-except { wipedWithAccounts: null }` |
+| a seat | `office_holders` | wiped (a fresh vacancy opens fresh nominations) |
+| the grant | `participation_events` | wiped with `users` |
+| an enacted law; a draft in a home | `documents` | kept (no marker) |
+| staged standing (a test world) | memory | lost at a restart |
+
+No code in the reset job: the schema docs' filters
+([persistence.md](./persistence.md)). Every other document, poll and jury is
+kept exactly as before.
+
+## The words
+
+Every line is a reason row whose text is the requirements' transcript or
+its *The words* section, verbatim — the build wrote no line of its own.
+The folders are families (`lint:folders`, 25 a folder): `bill/` (the acts'
+replies and refusals), `docket/` (the docket's and a bill's lines), `pm/`
+(the Prime Minister's acts and lines), `chamber/` (the houses), `election/`
+and `election/lines/` (the elections' acts and the lines `election`
+prints), `told/` (the author's notices and the crawl's lines), and the two
+substrate refusals at the root (`floor-not-compact`, `floor-vote-not-open`).
+A date prints through one formatter in `FloorLogic` (G14). A missing
+reason on `veto` or `hold` is the logic's refusal (*A veto needs a
+reason.*), not the usage line — the parser does not require it (D76).
+
+## The Govern screen (S16, S19)
+
+`FloorSource` keeps one **scope** current per subscription — `docket`,
+`bill` (by number), `chamber` (one house or all three), `election` (one
+house or every seat) — each answer `FloorApi`'s own public read, pushed
+whole under the scope's word when it changed (D93). It is told by a method
+call: `FloorLogic` pokes it after every filing and every position cast or
+dropped (D94; a secret ballot changes no read and pokes nothing). The
+client's `GovernStage` (rail · page · bill panel) and `GovernPhone` never
+decide who may act: a button shows by the stage a record is at, and the
+law's refusal answers in the terminal (D96). See
+[client-shell.md § Govern](./client-shell.md).
+
+## Pitfalls
+
+- ⚠ **A standing change does not wake the floor** (§ Reconcile on read): a
+  drive that stages standing must follow it with a write, or advance the
+  clock past a deadline, before it reads a crossing.
+- ⚠ **Staged standing is memory only** (D31): a restart drops it, and a
+  read before restaging reconciles with zero standing — a waiting crossing
+  could be voided. Restage before the first floor read.
+- ⚠ **A blocking drive's clock moves a game day at most** — the PM
+  shortens `conviction.buildPeriodSeconds` and the windows with `config`
+  (D81); the real windows are the soak drive's
+  (`floor.soak.dirty.wire.test.ts`, which also states that decay is not
+  exercisable at go-live — no stock decays).
+- ⚠ **`HouseCount.nextCrossingS` assumes the ballots as they stand.** A
+  position cast, changed or dropped unsettles the floor and the next read
+  re-walks; nothing else moves a predicted crossing.
+- ⚠ **A greedy arg keeps its quotes.** `bill draft`'s title, `veto`'s and
+  `hold`'s reason and a statement are one word or a quoted phrase, whose
+  quotes are its edges (D100).
+- ⚠ **Every account holds the consumer grant**, so "a member with no
+  standing" in a test needs a staged zero.
+- ⚠ **`Vote.closesAtS` and a ballot's `sinceS` are game seconds**;
+  `openedAt`/`closedAt` stay wall clock on every vote (D43).
+
+## Deferred seams
+
+| seam | attach point | leaves as |
+|---|---|---|
+| a suit against a hold | the `held` event's `by` and `reason` | separation-of-powers-slate § 7j |
+| seals' encryption and the disclosure | readers on the Speaker's extent | § 7q rule D |
+| verifiable voting | `Ballot`'s sealed rows | voting-slate § 2 |
+| the secret-ballot list for bills | `askOwned`'s `secrecy` (a bill always asks `public`) | § 7b |
+| committees, bylaws, a house's own counting method | `HouseCount`'s rule argument | § 7d, § 7l |
+| typed clauses, derived reports, watches | a version's `body` | § 7a, § 7b |
+| the Labor and Consumer Speakers' rooms and pens | one organization row and one claim each | § 7q |
+| decay and the rolls; each stock answering its own roll | `InfluenceApi.rollOf` | § 7q item 3; api-normalization-slate Part 8 |
+| a standing change unsettling the floor | the faucet's write | build-4 (capital) |
+| a true merge of subjects | `closed.continuesAt` | later |
+| the `producer` → labor code rename | untouched | labor-code-sweep-slate |
+| a reset rule by kind (not a marker) | `wipedWithAccounts` | data-and-backups-slate |
+
+## History
+
+- **The floor build (2026-12)** — W0 the Labor House, the faucets off, the
+  consumer grant, staged standing; W1 the vote substrate's standing and
+  ranked counts, the conviction store folded in; W2–W3 subjects at paths;
+  W4 the bill; W5 the houses, certification, the PM, the notices, the
+  front page; W6 the election, the room, the pen; W7 the Govern screen; W8
+  the restart drive, the reconcile skip and one roll per walk, the
+  election's reopen lines.

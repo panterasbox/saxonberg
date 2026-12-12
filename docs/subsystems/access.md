@@ -636,6 +636,30 @@ the title gate's, unchanged: the PM cannot `title transfer` the share's
 extent once the seat is filled, since the Archive's authority is the
 Archivist's office.
 
+### The house's pen — `/compact/legislature/capital` (the floor build, 2026-12)
+
+The Capital House's room ([floor.md](./floor.md) § The room and the pen) is
+titled, by the platform pack's claim, to the organization
+`/compact/legislature/organization/capital-house`, whose appointing
+authority is the **elected** Speaker's seat (an office with no
+`appointedBy`). So the pen follows whoever the house elects, with no write,
+and nobody holds it while the seat is vacant — an elected seat has no
+appointer whose holder carries its duties.
+
+⭐ **The executive's override stops at an elected seat** (floor D85, P23).
+The proprietor test (`EmploymentLogic.isProprietorOf`) gives the Prime
+Minister every organization — that is the executive's override. An
+organization whose appointing authority is an office with no `appointedBy`
+now answers to its seat **alone**: the Prime Minister neither writes at
+`/compact/legislature/capital`, nor sets its readers, seated or vacant.
+Every other organization is unchanged. And since the nearest title decides,
+a readers setting the executive files at `/compact/legislature` or
+`/compact` does not govern the house's path once its Speaker has set one.
+Tested in `AccessRegistry.house-pen.test.ts` (the PM case fails without the
+change). The executive can still change the code and the claim — nothing
+here locks that (owner doctrine: the executive writes the code; its check
+is the court).
+
 ## Source-path → template-path resolution
 
 `resolveSourceFolderZone(sourcePath)` walks the source path

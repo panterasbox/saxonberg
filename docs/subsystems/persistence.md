@@ -1337,6 +1337,22 @@ indexes:
       double entry.
 ```
 
+⭐ **`reset:` has three verbs** — `wipe`, `keep` (with its `because`), and
+**`wipe-except`**, which deletes every row but those a `keep:` filter
+matches (the job deletes `{ $nor: [keep] }`; the dry run counts the same
+predicate). Its **first use is the floor build** (D32, D42): `votes` and
+`ballots` are `wipe-except` with `keep: { wipedWithAccounts: null }`, and
+`documents` with `keep: { data.wipedWithAccounts: null }` — an equality on
+a missing field, so every row **without** the marker is kept (exactly
+yesterday's kept set: every poll, jury, law, release, command view and
+player subject) and the legislature's papers and votes, which carry
+`wipedWithAccounts: true`, go with the accounts whose standing weighed
+them. A `keep` may be one of the named derivations or **an equality filter
+written out** — fields to scalars or `null`, no operator — which
+`SchemaDoc` parses and `gen:schema` emits as it stands. No code was added
+to the reset job ([record-layer.md § The nightly reset](./record-layer.md),
+[floor.md](./floor.md) § Persistence).
+
 `mud/lib/persistence/SchemaDoc.ts` is the parser, and **all three readers
 go through it**, so a malformed doc fails the same way everywhere. It is
 a pure value object — no `fs`, no YAML parser; the caller hands it an

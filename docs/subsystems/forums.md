@@ -64,9 +64,12 @@ parent: folder }`, `catalogued` per path by `SubjectCatalogue`). Read into
 the value class `lib/forum/Subject.ts` — what the subject IS, no store.
 
 **Where subjects live** (G1–G2): the floor `/compact/legislature/floor`,
-each law's subject under it (`…/floor/standing-act`), a bill under the law
-it amends (W4), the Capital House's room `/compact/legislature/capital`
-(W6), Help `/platform/help`, a subject you make `/home/<you>/<name>` (a
+each law's subject under it (`…/floor/standing-act`), a bill's subject
+under the law it amends or the floor (`…/standing-act/bill-12`,
+`…/floor/bill-13` — made at filing by `FloorLogic`, the ordered forum lit,
+dying with the bill at the nightly reset), the Capital House's room
+`/compact/legislature/capital` (public; its pen the Speaker's — see
+[floor.md](./floor.md)), Help `/platform/help`, a subject you make `/home/<you>/<name>` (a
 bare name) or any path you hold the pen at, a committee's channel
 `/compact/committees/<name>`, a party's chat `/home/<leader>/party` (read
 by the party, closed at disband, left where it was made — N4).

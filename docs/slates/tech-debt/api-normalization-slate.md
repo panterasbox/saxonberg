@@ -854,3 +854,23 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 3. **Two caller-path policies assumed a singleton sits one level under `/platform/idea`** (the system-run policy
    and the frame allowlist); W5 taught both the role folders. A singleton's identity should not be read off its
    folder depth.
+
+## 8.13 The floor (2026-12-11) — [floor.md](../../subsystems/floor.md), [votes.md](../../subsystems/votes.md)
+
+1. **`FloorApi` beside `CompactApi`.** The legislature got its own facade (floor D1) rather than growing the Compact's
+   (offices and the Compact character); `CompactApi.seatElected` is the one seam between them. Two institutions of one
+   polity, two facades — the normalization pass decides whether the Compact's branches are one Api or several.
+2. **`forum_votes` beside `votes`.** An entry's up/down stays its own collection — a toggle on a post, not a question
+   put to an electorate (floor C2's named survivor). A second vote-shaped store; whether a post's tally is a `Vote` is
+   the pass's question.
+3. **`InfluenceApi.rollOf` scans accounts.** A house's roll reads every `users` row and asks each Compact character's
+   standing as the world (floor D13); W8 reads it once per walk and keeps it until the next (D102). Each stock should
+   answer its own roll from its own aggregate — capital's once build-4 lands — so the dispatcher stops scanning.
+4. **The kernel names the pack's `law` kind** — one constant in `FloorLogic` (floor D8). The legislature enacts law
+   documents the law pack declares; a kernel that names a pack's kind is a dependency pointing the wrong way.
+5. **`enactLaw` is a transport for a kind that is not `filed`.** `DocumentApi.enactLaw` writes through the funnel
+   `by: 'enactment'` with its own pin (a bill whose `enacted` event is filed), beside the eleven `filed:` transports;
+   the `law` kind declares no transport. One transport table (§ 8.11 item 2) would carry it.
+6. **A marker field is the reset's discriminator.** `wipedWithAccounts` on a document, a vote and a ballot is what
+   `wipe-except` keeps or takes (floor D32) — the first use of the third reset verb. A kind-level reset rule (*a bill
+   dies nightly*) would be the general answer; the marker is per row.

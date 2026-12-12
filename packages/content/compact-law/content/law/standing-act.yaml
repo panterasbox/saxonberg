@@ -1,8 +1,11 @@
 # The Standing Act — how the law measures influence (Constitution II.1:
 # "each as the law measures it"). Received law written by the founder, in
 # force since the code implemented it (InfluenceApi, ConsumerLogic,
-# ProducerLogic, RenownLogic, ParticipationLogic, ConvictionLogic,
-# StandingController). A function is stated as mathematics, never as code.
+# ProducerLogic, RenownLogic, StandingController; conviction is the vote
+# substrate's standing count — HouseCount, VoteLogic — since the floor build).
+# Since the floor build no command writes participation or labor (the two
+# faucets are off, floor D28) and every account's first character holds a
+# consumer grant of 1 that never decays (floor D29). A function is stated as mathematics, never as code.
 # Capital standing has no code yet: the Capital Standing Act waits for it.
 # Census: § E.
 title: The Standing Act
@@ -96,7 +99,7 @@ articles:
           standing that counts is that of the Compact character, which casts
           the account's vote.
         enforcement: wall
-        state: "uncodified in part — no vote uses standing yet, and the Compact-character rule for votes is owed (votes-act/2.1)"
+        state: "codified in part — the floor's votes weigh the Compact character's standing (InfluenceApi.rollOf); the roll reads that character's own standing, not the account's sum (floor D13)"
         deliberation: [InfluenceApi.standingForHost]
       - id: "2.2"
         text: >-
@@ -133,8 +136,7 @@ articles:
           weighted from nothing to full over the build period in the Schedule;
           changing the position starts the weight again from nothing.
         enforcement: wall
-        state: "codified, but no vote uses conviction yet"
-        deliberation: [ConvictionLogic — hold / flip / tally]
+        deliberation: [HouseCount — weight = scalar × ramp; VoteLogic.cast — a changed answer restarts sinceS (floor D10)]
   - id: S
     title: Schedule
     provisions:

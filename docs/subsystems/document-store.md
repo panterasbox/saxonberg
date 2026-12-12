@@ -112,6 +112,28 @@ Packs ship subjects through `PackLogic`'s own subject strategy, each file
 naming its `path:`. Forums and chat ride it: [forums.md](./forums.md),
 [chat.md](./chat.md).
 
+⭐ **`bill` and `election` — the legislature's books** (the floor build,
+2026-12; [floor.md](./floor.md)). Both are `filed: register`, written only
+by `FloorRegister` through `saveToRegister` (*a member files; the
+legislature keeps the book*), owner `/compact/legislature`:
+
+- **`bill`** at `/compact/legislature/bills/<n>` — `titled: { field: title
+  }`, `dated: { field: filedAtS }`, `ledger: { grows: [versions, events] }`;
+  fields `n`, `title`, `target`, `amends?`, `author` (an identity path,
+  `index: author` on its card — how a member's bills are found for the
+  owed notices), `filedAtS`, `versions`, `events`, `wipedWithAccounts`. A
+  version's `body` is a frozen `law` document's data; its only mutations
+  are appended versions and events.
+- **`election`** at `/compact/legislature/elections/<stock>/<n>` (the book
+  is kept by house: `FloorRegister.file` takes the folder) — `ledger: {
+  grows: [events] }`; fields `house`, `n`, `events`, `wipedWithAccounts`.
+
+Both carry `wipedWithAccounts: true` and so die at the nightly reset
+(below). ⭐ **The `law` kind prints** (the law pack's `paper` template: the
+title, the preamble, each article and provision by id, a provision to a
+line) — `bill <n>` prints a version's text through it, and `read` of any
+law now shows its text where it showed a title line.
+
 ⭐ **Four decisions the declarations carry, and why** (naming overhaul):
 
 - **Validation is not a trait.** Shape is the declaration's `fields:`;
@@ -762,6 +784,22 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
   `AllOf(FromMixin(Display), SelfSubject(0))` — only a screen asks, for
   itself — so `display.show({ path })` from another's code reads nothing
   its author could not ([display.md](./display.md)).
+- ⚠⚠ `DocumentApi.enactLaw(billPath, kind)` — **enactment**, a write
+  beside `save` in the funnel (`by: 'enactment'`), refused for a filed kind
+  (the floor build, D8, D77). Gated to `FloorLogic`; the path is pinned to
+  a `bill` document whose `enacted` event is already filed, and it writes
+  that version's frozen body to the bill's `target` — `status: in-force`,
+  `version` the next `vN` (`v1` for a new law), `enactment: { process:
+  'enacted', body: 'the legislature', when, deliberation: [the bill's
+  path] }`. It refuses a target holding another kind. The funnel's rule:
+  *`enactment` writes only the kind of the bill's frozen body* — the kernel
+  names `law` in one constant in `FloorLogic`, never here.
+- `DocumentApi.diffOf(path | null, kind, data)` → `DocumentDiff` — a body
+  that sits at no path (a bill's frozen version) read as paper beside the
+  document at `path` (or nothing, for a new law), compared line by line (a
+  longest common subsequence over lines): the body's text and its lines
+  marked same / added / removed (`lib/document/Edition.ts`, beside
+  `DocumentPages`).
 - ⚠⚠ `DocumentApi.saveSubjectFor(path, data)` — a `subject` document
   written with no titleholder acting (the floor build): gated to
   `SubjectLogic`, which calls it for a subject an institution's code makes,

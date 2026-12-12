@@ -17,6 +17,7 @@ long as we have room for both secret and not secret ballots"*). Its uses:
   vote, public and counted by standing, continuous while the bill is on the
   floor; and a Speaker election, secret and ranked, weighed at its close.
   They are the settings below given their second values — no second record.
+  The legislature itself is [floor.md](./floor.md).
 
 Out of the fiction: nothing in a room reads it. The `poll` view is `category:
 social` (moved off `stream` at review, 2026-12-04: a poll is a general-purpose
@@ -114,9 +115,15 @@ One house, one vote, one moment — every term the requirements':
   and there is no abstention; `total` is the house's **roll**,
   `InfluenceApi.rollOf(stock)`: every account's Compact character with
   standing there, read as the world.
-- `quorumMet = present ≥ quorumShare × total`; `carries = quorumMet ∧
+- `quorumMet = total > 0 ∧ present ≥ quorumShare × total` (an empty house
+  has no quorum — floor D62); `carries = quorumMet ∧
   support > oppose ∧ support ≥ carryShare × total`. The shares and the
   period are the caller's arguments (the floor's settings).
+- ⭐ **The floor counts without asking twice** (floor W8, D102): `houseCount`
+  reads the vote, its ballots and the roll on every call, so the floor
+  builds the same `HouseCount` itself from `positionsOf` (once per vote) and
+  the roll it read once for its walk. A walk that counted every bill in
+  every house through `houseCount` read every account per house per bill.
 - `nextCrossingS()` — the earliest whole game second the vote carries with
   the ballots as they stand: the weights are piecewise linear, bending
   where a ramp ends, so each piece is solved in closed form (and checked
@@ -138,10 +145,12 @@ close, inside the vote's turn and before its slips are gone, `VoteLogic`
 reads the roll of the stock the vote `weighs`, recomputes each member's
 slip and pairs it **in memory** with that member's scalar as it stands
 **then** — the weight is measured at the close, never at the cast — and
-counts: each round every ballot stands behind its highest-ranked answer
+counts (`RankedCount`, floor D46): each round every ballot stands behind its highest-ranked answer
 still in; more than half of the weight still standing wins; else the
 least-weighted answers drop together; answers left all level are **tied**;
-a ballot with no answer left is **exhausted**. Each round's totals (and
+a ballot with no answer left is **exhausted** and leaves the majority's
+base. A ranked vote takes **one** answer or more, uncapped (floor D88 — a sole
+candidate still needs a ballot to win; the 2–6 cap is the poll's). Each round's totals (and
 the dropped, the winner or the tied) are written to `Vote.rounds`, then
 the ballots are sealed as any changeable vote's are — each ranking
 re-inserted alone, shuffled. `rankedResult` reads the rounds and the
@@ -326,4 +335,5 @@ house by `HouseCount`. The Compact-character lock asks
   values (standing count, Compact electorate, ranked method, a closing game
   second); `HouseCount`, `RankedCount`, `InfluenceApi.rollOf`; the
   conviction store folded in and deleted; `votes`/`ballots` reset to
-  `wipe-except`. See [floor-plan](../plans/floor-plan.md) W1.
+  `wipe-except`. W8: `houseCount` takes the floor's roll. See
+  [floor.md](./floor.md).

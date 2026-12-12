@@ -1,5 +1,5 @@
 # The Offices Act — received law written by the founder, in force since the
-# code implemented it (lib/governance/Office.ts OFFICE_APPARATUS,
+# code implemented it (the office rows at /compact/offices,
 # OfficeRegistry, CompactLogic), framed by pen: each office is defined by what
 # it may write. Census: docs/compact/governance/legal-census.md § A.
 # Paid (the floor build, 2026-12-10): the Labor House's Speaker is
@@ -7,8 +7,7 @@
 # standing verb's "Make" its labor word; the Guild Master
 # and the Show Owner leave the office list — they head private bodies (the
 # Moderators' Guild; Bobalu Smallberries Productions) and become those bodies'
-# own heads. The Clerk of the Courts is a constitutional office not yet in
-# code.
+# own heads.
 title: The Offices Act
 instrument: structural
 status: draft
@@ -112,7 +111,8 @@ articles:
         text: >-
           The Speakers of the Labor House, the Capital House and the Consumer
           House hold no pen yet.
-        deliberation: [the floor is not built]
+        state: "contradicted in code — the Speaker of the Capital House holds the pen over /compact/legislature/capital and certifies, holds and releases the house's counts (floor D25, D73, D84); the Labor and Consumer Speakers hold none"
+        deliberation: [the floor build, 2026-12-11]
       - id: S.3
         text: >-
           The Governor of the Central Bank mints, within the Money Act, and sets

@@ -42,6 +42,9 @@ everyone tuned in, a private one only its readers.
   `/platform/help`; a party's chat is `/home/<leader>/party` (read by the
   party, closed when it disbands); a committee's is
   `/compact/committees/<name>` (read by the committee's group).
+  The Capital House's room `/compact/legislature/capital` lights a chat
+  beside its forum, public, its pen the elected Speaker's
+  ([floor.md](./floor.md) § The room and the pen).
 - **ad-hoc** — minted on the fly when a `dm` is sent to more than one
   target. Runtime-only: lives in the `ChannelCatalogue`'s in-memory
   registry under a short generated handle and dies on promotion or server

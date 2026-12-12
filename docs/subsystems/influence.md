@@ -14,10 +14,17 @@ The make stock is called **labor** in prose (2026-10-31); code identifiers
 (`'producer'`, `ProducerApi`, `ProducerLogic`, `producer_events`) keep the
 old name until a code sweep renames them.
 
-This build ships the labor faucet (measured standing only — it feeds no
-vote yet). Conviction — how a held position weighs — is the vote
-substrate's standing count now ([votes.md](./votes.md) § The settings;
-floor W1). The chambers and the capital faucet are deferred.
+⭐ **At go-live only two things confer standing** (the floor build, G16,
+D28): the **consumer grant** (one per account, at its first character's
+first arrival — [participation.md](./participation.md)) and **capital**
+(build-4's faucet). The two taps that minted consumer participation and
+labor from every command are deleted; renown and authorship keep every
+writer and reader. So the labor stock below is a mechanism with **no
+faucet**: nothing writes `producer_events` but the test harness. Each stock
+weighs a house of the legislature — the Capital, Labor and Consumer
+Houses ([floor.md](./floor.md)); conviction — how a held position weighs —
+is the vote substrate's standing count ([votes.md](./votes.md) § The
+settings).
 
 ## `lib/standing/` — one home
 
@@ -197,10 +204,16 @@ invent a subsystem concept nothing else needs. The guard is confined to
 one method so there is exactly one place to change if that stops being
 true.
 
-## The labor stock (the make faucet)
+## The labor stock (the make faucet — switched off)
 
-An author earns labor standing from **engagement their released content
-draws** — others spending time with what they built.
+An author was to earn labor standing from **engagement their released
+content draws** — others spending time with what they built. ⚠ **The
+faucet is off** (floor D28): `ProducerLogic.installEngagementTap` and its
+arming call are deleted, so no dispatch writes a row. `ProducerApi.append`
+stays (the test harness stages history through it), `CreditRouting` stays
+with no production caller (authorship's reader for labor credit, for when
+labor has a faucet), and the log, the aggregate and the formula below are
+unchanged — the shape a future faucet writes into.
 
 ```
 CommandDispatchedEvent ─► CreditRouting.resolve ─► producer_events ─► producer ─► InfluenceStanding
@@ -239,26 +252,17 @@ The per-Player → User rollup (the franchise-gate sum, the Sybil anchor) is
 **not stored** — production doesn't dilute under a sum, so banking stays
 per-Player; the rollup is a deferred franchise-gate read.
 
-### The shared signal + the `restrictSubscribe` pair
+### The dispatch event keeps its lock (floor D35)
 
-Labor reuses the consumer's `CommandDispatchedEvent` (the recognized,
-interactive dispatch from `CommandGiverMixin._emitInputEcho`) — no second
-signal. The payload now carries two **optional** fields,
-`locationTemplatePath` and `actorIdentityPath` (the giver's location's
-templatePath + the giver's own identity — the person, never the lineage
-every player body shares; db-performance W1), read at the fire block; the consumer tap ignores them, so its
-participation rows are byte-identical whether present or not.
-
-Both `ConsumerLogic.installDispatchTap` and `ProducerLogic.installEngagementTap`
-assert the **same full pair** `restrictSubscribe(KIND, ConsumerLogic,
-ProducerLogic)`. This is load-bearing: `restrictSubscribe` clobbers the
-policy with the latest call's list and its owner-guard refuses a subset, so
-a single-class re-assert (after HMR, in any order) would silently evict the
-other tap. Asserting the full pair from both makes every re-assert the full
-set (a dedicated regression test guards it). The engagement tap routes credit
-via `CreditRouting.resolve(location)` and credits each share's author
-**unless `author === actor`** (the **A≠P** self-credit exclusion — engaging
-your own content earns you nothing).
+Both taps on `CommandDispatchedEvent` are gone, but the event still fires
+and still has a listener: a settling `Ship` counts the acts aboard her. Its
+receive side stays locked — `ConsumerLogic.lockDispatchEvent` (was
+`installDispatchTap`, minus the subscription) holds the
+`restrictSubscribe` claim at boot and admits the ship — because an
+open-subscribe dispatch event would be a snooping channel on private
+commands ([participation.md](./participation.md)). The payload lost
+`locationTemplatePath` and `actorIdentityPath`, which only the labor tap
+read.
 
 ## Conviction (the spend half) → [votes.md](./votes.md)
 
@@ -271,7 +275,17 @@ conviction store, folded in. The floor build (W1) deleted `ConvictionApi`,
 the read the count weighs with: `InfluenceApi.standingOf`, and the roll
 `InfluenceApi.rollOf(stock)` — every account's Compact character with
 standing in the stock, read as the world (gated to `VoteLogic` and
-`FloorLogic`).
+`FloorLogic`; floor D13, D41). A scan of the `users` rows: the accounts are
+the roll's domain. The floor reads each stock's roll once per walk and
+keeps it until the next (floor W8, D102); a standing change does not wake
+the floor ([floor.md](./floor.md) § Reconcile on read).
+
+⭐ **Staged standing** (floor D31): `InfluenceApi.stageStandingForTest(subject,
+stock, scalar | null)` (`@TestOnly`) sets the figure `standingOf` answers
+first for that subject and stock — any stock, since capital has no faucet
+on this branch and labor none at go-live — held in a `#` static, **memory
+only, lost at a restart**. The wire harness reaches it as
+`stageStanding(handle, stock, scalar)` (`POST /auth/test-standing`).
 
 The reasoning that graduated with conviction holds unchanged: **full weight,
 no pool** (each position spends the holder's whole standing; a budget turns
@@ -288,10 +302,12 @@ or oppose.
 
 `platform/idea/cmd/social/people/StandingController.ts` — a zero-arg, self-only,
 read-only self-view (afforded by `PersonaMixin`, sibling to `chronicle`).
-Renders all three stocks as **bands** — **Play** (`consumer`, with its
-participation + regard inputs described qualitatively), **Make** (`producer`),
-**Fund** (`capital`, "not yet earnable") — keyed on the actor's durable
-`templatePath`. Bands throughout, never raw scalars (D6).
+Renders all three stocks as **bands**, keyed on the actor's durable
+`templatePath`. Bands throughout, never raw scalars (D6). Since the floor
+build (G15) the Play and Make lines are rows: *Play: the grant only*
+(`standing-play-grant`) and *Make: none yet* (`standing-make-none`); the
+presence-and-regard line under Play is dropped (D55 — with no played bucket
+written it told everyone they had not shown up). **Fund** is build-4's.
 
 ## Tuning (AppSettings, no code defaults)
 
@@ -308,13 +324,15 @@ non-fungible, derive-don't-track / rebuildable) are **code, never keys**.
 
 ## Deferred (named, not built)
 
-The **ballot / chambers / 2-of-3 / delegation** (population-deferred); the
-**capital** faucet (Twitch intake); the **labor team / co-authorship
+**Delegation** (population-deferred) — the ballot, the chambers and the
+two-of-three passage shipped with the floor build ([floor.md](./floor.md));
+the **capital** faucet (build-4); a **labor faucet** at all, and the **labor team / co-authorship
 split** (the weighted `CreditShare[]` vector + the richer team-sandbox +
 explicit `release` action); the **second-order engagement** quality
-enrichment (register D2); the per-Player → User franchise rollup; a
-conviction verb (the floor's `bill support|oppose|drop`). Labor feeds **no vote** this build — measured standing
-only.
+enrichment (register D2); the per-Player → User franchise rollup. The
+conviction verb is the floor's `bill support|oppose|drop`. Labor weighs
+the Labor House, which has no weight at go-live (no faucet) and so no
+quorum.
 
 
 ## The standing witness
