@@ -107,7 +107,12 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 128 with row-folders (2026-12-06): its step 8 walks the Terminus
 // districts the build regrouped, because those places are its subject;
 // the rest stands in the testbed or reads rows from wherever they moved.
-export const WIRE_CONTENT_CEILING = 128;
+// → 135 with alpha-places (2026-12-12, test-only): its drive and soak drive
+// walk the two live localities the build stands up (Market Street, Saxonberg),
+// and the five drives that touch the Moderators' Guild or the show's studio
+// (broadcast, court, privacy-holes, moderation-go-live + its soak) now name
+// them at /world/saxonberg, where they moved from the uncounted /stuff tree.
+export const WIRE_CONTENT_CEILING = 135;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
