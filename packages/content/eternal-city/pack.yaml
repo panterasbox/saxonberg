@@ -27,9 +27,9 @@ requires:
     # The feeder is cited here and not on the pack's root claim: the root
     # is the Eternal City's, and the city's other districts will not draw
     # from Market Street's line (the Terminus realm root's precedent).
-    - { extent: /world/eternal-city/market-street, parentParcel: /world/eternal-city, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:far-end }
-    - { extent: /world/eternal-city/market-street/place/greengrocer, parentParcel: /world/eternal-city/market-street, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:middle }
-    - { extent: /world/eternal-city/market-street/place/grocer, parentParcel: /world/eternal-city/market-street, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:middle }
+    - { extent: /world/eternal-city/market-street, parentParcel: /world/eternal-city, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:far-end, waterSource: none }
+    - { extent: /world/eternal-city/market-street/place/greengrocer, parentParcel: /world/eternal-city/market-street, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:middle, waterSource: none }
+    - { extent: /world/eternal-city/market-street/place/grocer, parentParcel: /world/eternal-city/market-street, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:middle, waterSource: none }
     # Goodkin's: a corpo bank on the state's ground (eternal-city-slate
     # § 6k) — the ground is the city's; the branch is Goodkin's business.
-    - { extent: /world/eternal-city/market-street/place/goodkins, parentParcel: /world/eternal-city/market-street, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:corner }
+    - { extent: /world/eternal-city/market-street/place/goodkins, parentParcel: /world/eternal-city/market-street, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:corner, waterSource: none }

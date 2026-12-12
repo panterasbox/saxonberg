@@ -117,6 +117,7 @@ export function ForSaleMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       };
     }
 
+    /** @nothing a count of one asks nothing of a one-at-a-time seller. */
     public async countRefusal(sale: SaleRequest): Promise<SaleOutcome | null> {
       if ((sale.count ?? 1) <= 1) return null;
       const worded = await CommandApi.wordReason("count-not-taken", {

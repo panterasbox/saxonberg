@@ -62,15 +62,15 @@ import { TestHarnessApi } from '../../../../../api/test-harness';
 // fixture over the base is the whole of what these tests need.
 class Stock extends StockBase {}
 
-const BANK = "/world/terminus/city/counting-houses/bank-counter";
-const STORE = "/world/terminus/city/general-store/counter";
-const SHELF = "/world/terminus/city/general-store/consignment-shelf";
+const BANK = "/test/city/counting-houses/bank-counter";
+const STORE = "/test/city/general-store/counter";
+const SHELF = "/test/city/general-store/consignment-shelf";
 
 /** The store's Business (operates the counter + shelf; authored custody). */
 async function makeStoreBusiness(): Promise<string> {
   const biz = makeStuffAtPath(
     () => new BusinessEntity(),
-    "/world/terminus/city/general-store/business",
+    "/test/city/general-store/business",
   );
   biz.proprietorPath = "";
   biz.positions = [];
@@ -328,7 +328,7 @@ describe("alpha-places W3 — trade only, a count, a counter's voice", () => {
 
   it("⭐ TRADE ONLY admits a holder of a seat that purchases", async () => {
     const stock = staveCounter(30, { tradeOnly: true });
-    const house = makeStuffAtPath(() => new BusinessEntity(), "/world/test/idea/the-bar");
+    const house = makeStuffAtPath(() => new BusinessEntity(), "/test/idea/the-bar");
     vi.spyOn(giver, "buysFor").mockResolvedValue([house as never]);
     const ctx = await buy(giver, stock, "stave");
     expect(rejection(ctx)).toBeUndefined();

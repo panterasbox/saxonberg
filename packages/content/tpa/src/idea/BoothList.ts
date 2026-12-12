@@ -66,7 +66,7 @@ export default class BoothList extends RegistrarMixin(SingletonMixin(Idea)) {
 
   /** The Authority's book is never culled while booths read it. */
   public canEvict(): VetoResult {
-    return { ok: false, reason: "the booth list is read by every booth" };
+    return { ok: false, reason: "system singleton; never culled" };
   }
 
   /** Where the list is filed. */

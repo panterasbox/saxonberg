@@ -62,6 +62,10 @@
  *      this PERSON claim the trade they are employed in*, which has no
  *      honest residue at all.
  *
+ *      ⚠ A PERSON — not a role. An `Extra` holds no competence (its
+ *      `holdsCompetence()` is false since alpha-places D17); it makes what
+ *      its on-shift seat in the room fulfils, so the rule skips it.
+ *
  *   5. WARN + RATCHET — a `Cast` row carrying no dossier at all. Census
  *      today's count as the ceiling; it may fall, never rise. ⚠ This is
  *      the reachability failure the plan flagged: *a Cast with no dossier
@@ -145,6 +149,17 @@ const rungCache = new Map<string, boolean>();
  */
 const isCast = (classPath: string): boolean =>
   composesMixin(classPath, 'CastMixin', SOURCES, rungCache);
+
+/**
+ * ⭐ A ROLE (`Extra`, or a class extending it) holds no competence of its
+ * own (`Advancing.holdsCompetence()` is false on the rung, alpha-places
+ * D17): what it may make is what its on-shift seat in that room fulfils,
+ * so rule 6 has nothing to ask of it — a claim on its row would license
+ * nothing either way.
+ */
+const EXTRA = '/platform/agent/Extra';
+const isRole = (classPath: string): boolean =>
+  classPath === EXTRA || composesMixin(classPath, 'Extra', SOURCES, rungCache);
 
 interface Row {
   path: string;
@@ -425,6 +440,9 @@ function main(): void {
     const row = rowByPath.get(who);
     // An assignee naming no row is `lint:openings`' finding, not this one.
     if (!row) continue;
+    // A role makes by its seat, never by a claim (above).
+    const cls = typeof row.raw.class === 'string' ? row.raw.class : '';
+    if (cls && isRole(cls)) continue;
     const has = assertedBy.get(who) ?? new Set<string>();
     for (const [discipline, why] of Array.from(needs).sort()) {
       if (has.has(discipline)) continue;

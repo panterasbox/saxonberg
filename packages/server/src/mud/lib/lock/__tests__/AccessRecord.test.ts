@@ -25,8 +25,8 @@ import { Idea } from "../../stuff/Idea";
 import type { EmploymentData, EmploymentStatus } from "../../employment/Employment";
 import { makeStuff, seedKernelContentStore } from "../../security/__tests__/test-setup";
 
-const POST = "/world/test/idea/the-post";
-const GUILD = "/world/test/idea/the-guild";
+const POST = "/test/idea/the-post";
+const GUILD = "/test/idea/the-guild";
 
 class Person extends EmployedMixin(
   NamedMixin(MobileMixin(CredentialWalletMixin(SensorMixin(ContainableMixin(Idea))))),

@@ -14,7 +14,7 @@
 # settles here (`Menu.orderPlanFor` → `settleSale`). No wage: the barista
 # is a role, not a person with a purse, and the house pays nobody it does
 # not have to.
-extends: /world/saxonberg/idea/kind/office-appointed
+extends: /platform/idea/kind/office-appointed
 data:
   name: the Buttonwood
   positions:
@@ -25,6 +25,9 @@ data:
       fulfills: [bartending]
       hiring: reviewed
       onShiftStatus: behind the counter
+  # Who is called to an order: one barista is on shift at a time, so the
+  # rota (lint:menu-staff rule 4 — with no rule the resolver declines).
+  call: rota
   rosterSlots:
     - positionKey: barista
       assignee: /world/saxonberg/agent/barista

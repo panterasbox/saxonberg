@@ -13,33 +13,27 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { join } from 'path';
-import { parse as parseYaml } from 'yaml';
+import { effectiveRow, inheritanceIndex } from '@saxonberg/server/pack-roots';
 
-type Row = { class?: string; extends?: string; abstract?: boolean; data?: Record<string, unknown> };
-
-const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const PACKS = readdirSync(CONTENT).filter((p) => existsSync(join(CONTENT, p, 'pack.yaml')));
+// Rows are read through the lint family's one merge (#213), so a kind's
+// lines reach the rows that extend it exactly as the applier gives them.
+const IDX = inheritanceIndex();
 const MS = '/world/eternal-city/market-street';
 const COUNTERS = ['greengrocer', 'grocer', 'wine-merchant', 'restaurant-supply'].map(
   (s) => `${MS}/thing/${s}-counter`,
 );
 
-function rowAt(path: string): Row {
-  for (const pack of PACKS) {
-    const file = join(CONTENT, pack, 'content', `${path}.yaml`);
-    if (existsSync(file)) return (parseYaml(readFileSync(file, 'utf8')) ?? {}) as Row;
-  }
-  throw new Error(`no pack ships a row at ${path}`);
+/** The effective row at `path` — its class and its merged data. */
+function rowAt(path: string): { class: string | null; data: Record<string, unknown> } {
+  if (!IDX.rows.has(path)) throw new Error(`no pack ships a row at ${path}`);
+  const eff = effectiveRow(path, IDX.rows, IDX.rules);
+  if (eff.error) throw new Error(`${path}: ${eff.error}`);
+  return eff;
 }
 
-/** The row's data with its `extends:` chain merged, child over parent. */
+/** The row's data with its `extends:` chain merged. */
 function dataOf(path: string): Record<string, unknown> {
-  const row = rowAt(path);
-  const parent = row.extends ? dataOf(row.extends) : {};
-  return { ...parent, ...(row.data ?? {}) };
+  return rowAt(path).data;
 }
 
 function tagsOf(materialPath: unknown): string[] {

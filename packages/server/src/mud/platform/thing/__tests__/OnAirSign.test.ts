@@ -89,7 +89,7 @@ describe('OnAirSign — lit by presence, derived', () => {
   });
 
   it('⭐ watches another place (alpha-places D19): lit by a broadcaster THERE, not here', () => {
-    const SET = '/world/test/place/set';
+    const SET = '/test/place/set';
     const set = makeStuffAtPath(() => new Location(), SET);
     set.setShortDescription('set');
     sign.setWatches(SET);
@@ -107,7 +107,7 @@ describe('OnAirSign — lit by presence, derived', () => {
   });
 
   it('a watched place that is not standing has nobody in it — dark, and a bad path throws', () => {
-    sign.setWatches('/world/test/place/nowhere');
+    sign.setWatches('/test/place/nowhere');
     expect(sign.isLit()).toBe(false);
     expect(sign.getLong()).toMatch(/dark — nobody there/);
     expect(() => sign.setWatches('the set')).toThrow(TypeError);

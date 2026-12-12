@@ -35,7 +35,7 @@ import OfficeFlagstaff from '../OfficeFlagstaff';
 import OfficeBell from '../OfficeBell';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 
-const OFFICE = '/world/test/place/prime-ministers-office';
+const OFFICE = '/test/place/prime-ministers-office';
 
 class Person extends SensorMixin(ContainableMixin(NamedMixin(Idea))) {
   static _mixinName = 'OfficeSignalsPerson';

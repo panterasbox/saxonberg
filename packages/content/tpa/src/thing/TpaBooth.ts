@@ -292,7 +292,9 @@ export default class TpaBooth extends TpaBoothBase {
       severity: "error",
       channel: "persistence",
       message: `the booth could not ${what} the Authority's list: ${err instanceof Error ? err.message : String(err)}`,
-    });
+    }).catch((failed: unknown) =>
+      console.error(`TpaBooth: could not record that the list ${what} failed`, failed, err),
+    );
   }
 
   /* ── what the street reads ─────────────────────────────────────── */
