@@ -46,7 +46,7 @@ import { useStore } from "../../../store/index";
 import { GovernPage } from "../GovernPage";
 import { BillPanel } from "../BillPanel";
 import { GovernRail, isLawSubject } from "../GovernRail";
-import { capitalHouseLine, cmd, docketHouseLine, billHouseLine, recentLine, reopenedLine, yourBallotLine } from "../floorWords";
+import { capitalHouseLine, cmd, discussionName, docketHouseLine, billHouseLine, recentLine, reopenedLine, yourBallotLine } from "../floorWords";
 
 /** Answer the subscription to `scope` with `snapshot` (the source's `subscription-result`). */
 function answer(scope: string, snapshot: FloorSnapshot, type: "subscription-result" | "subscription-delta" = "subscription-result"): void {
@@ -139,7 +139,7 @@ const bill: BillView = {
     },
   ],
   opposing: [{ name: "Cal", weights: [{ house: "Capital", houseName: "Capital House", weight: 660 }] }],
-  discussion: "bill-12",
+  discussion: "/compact/legislature/floor/bill-12",
 };
 
 const subject = (path: string, parent: string | null, title: string, surfaces: ForumSubjectRecord["surfaces"] = ["open-forum", "open-chat"]): ForumSubjectRecord => ({
@@ -164,6 +164,12 @@ beforeEach(() => {
 });
 
 describe("the words", () => {
+  it("names a bill's discussion by the shortest part of its path this viewer reads alone (D155)", () => {
+    const compact = "/compact/legislature/floor/standing-act/bill-12";
+    expect(discussionName(compact, [compact])).toBe("bill-12");
+    expect(discussionName(compact, [compact, "/guild/moderators/bill-12"])).toBe("standing-act/bill-12");
+  });
+
   it("says why nominations are open again, in the owner's words", () => {
     expect(reopenedLine({ why: "nobody-standing", name: null })).toBe("Nominations closed with nobody standing. They are open again.");
     expect(reopenedLine({ why: "empty-vote", name: null })).toBe("Nobody voted. Nominations are open again.");

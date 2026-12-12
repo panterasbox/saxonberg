@@ -20,6 +20,7 @@ import {
   type PrimeMinisterView,
   type RecentBill,
 } from '../../../../../api/floor';
+import { SubjectApi } from '../../../../../api/subject';
 import { Refusal } from '../../../../../lib/errors';
 import { CommandController, type ReasonLine } from '../../../../../lib/command/CommandController';
 
@@ -36,19 +37,24 @@ const RECENT_ROWS: Record<RecentBill['how'], string> = {
 
 interface BillListModel extends CommandModel {
   which?: string;
+  /** `--in <body>`: its path or a trailing part of it; absent, the Compact. */
+  in?: string;
 }
 
 export default class BillListController extends CommandController<BillListModel> {
   async execute(model: BillListModel, context: CommandContext): Promise<void> {
     const which = String(model.which ?? '').trim();
     if (which === '') {
-      const docket = await FloorApi.docket();
+      const docket = await FloorApi.docket(model.in);
       if (docket instanceof Refusal) return this.refuse(context, docket);
       return this.sayRows(context, await this.docketLines(docket));
     }
-    const bill = await FloorApi.bill(which);
+    const bill = await FloorApi.bill(which, model.in);
     if (bill instanceof Refusal) return this.refuse(context, bill);
-    return this.sayRows(context, await this.billLines(bill));
+    // ⭐ D155: the discussion is named for THIS reader — the shortest part
+    // of its path no other subject they may read ends with.
+    const discussion = await SubjectApi.nameFor(context.commandGiver, bill.discussion);
+    return this.sayRows(context, await this.billLines(bill, discussion));
   }
 
   /** The docket's four lists, each under its head. */
@@ -110,7 +116,7 @@ export default class BillListController extends CommandController<BillListModel>
   }
 
   /** One bill: its head, its versions, its text and diff, the houses, the positions, its discussion. */
-  private async billLines(bill: BillView): Promise<ReasonLine[]> {
+  private async billLines(bill: BillView, discussion: string): Promise<ReasonLine[]> {
     const lines: ReasonLine[] = [
       {
         reason: 'floor-bill-head',
@@ -159,7 +165,7 @@ export default class BillListController extends CommandController<BillListModel>
       );
       lines.push({ reason: 'floor-bill-positions', facts: { side, names: this.joined(names, ', ') } });
     }
-    lines.push({ reason: 'floor-bill-discussion', facts: { leaf: bill.discussion } });
+    lines.push({ reason: 'floor-bill-discussion', facts: { leaf: discussion } });
     return lines;
   }
 

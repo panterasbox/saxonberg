@@ -21,6 +21,7 @@ import {
   billHead,
   billHouseLine,
   cmd,
+  discussionName,
   positionLine,
   primeMinisterLine,
   versionsLine,
@@ -97,8 +98,10 @@ function BillBody({
   const acts = billActs(bill, useFloorMine());
   const versions = versionsLine(bill);
   const changed = bill.diff.filter((d) => d.op !== " ");
-  // Its discussion's subject, among those this viewer may read (`forum bill-12`).
-  const discussion = subjects.find((s) => s.path.endsWith(`/${bill.discussion}`)) ?? null;
+  // Its discussion's subject, by its path, when this viewer may read it —
+  // named as this viewer names it (`forum bill-12`, D155).
+  const discussion = subjects.find((s) => s.path === bill.discussion) ?? null;
+  const discussionWord = discussionName(bill.discussion, subjects.map((s) => s.path));
   return (
     <>
       <Line data-testid="bill-head">{billHead(bill)}</Line>
@@ -157,10 +160,10 @@ function BillBody({
             data-testid="bill-discussion"
             onClick={() => setView({ page: { kind: "subject", path: discussion.path } })}
           >
-            forum {bill.discussion}
+            forum {discussionWord}
           </Opener>
         ) : (
-          <Line>forum {bill.discussion}</Line>
+          <Line>forum {discussionWord}</Line>
         )}
       </Row>
     </>

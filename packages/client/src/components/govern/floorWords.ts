@@ -149,6 +149,22 @@ export function billHead(b: BillView): string {
   );
 }
 
+/**
+ * How this viewer names a bill's discussion (bodies D155): the fewest
+ * trailing parts of its path that no other subject they read ends with —
+ * `bill-12`, or `standing-act/bill-12` beside a `moderators/bill-12` — the
+ * terminal's `forum <name>`, from the subjects this screen already holds.
+ */
+export function discussionName(path: string, readable: readonly string[]): string {
+  const others = readable.filter((p) => p !== path);
+  const parts = path.split("/").filter((s) => s.length > 0);
+  for (let n = 1; n <= parts.length; n++) {
+    const suffix = parts.slice(-n).join("/");
+    if (!others.some((p) => p === suffix || p.endsWith(`/${suffix}`))) return suffix;
+  }
+  return path;
+}
+
 /** `On the floor: version 2 (filed 9 Teliminus). Earlier: version 1 (filed 2 Teliminus).` */
 export function versionsLine(b: BillView): string | null {
   if (b.versions === null) return null;

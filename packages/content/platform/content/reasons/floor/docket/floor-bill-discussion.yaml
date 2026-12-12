@@ -1,4 +1,7 @@
-# `bill <n>` — where it is argued (the requirements' transcript).
+# `bill <n>` — where it is argued (the requirements' transcript). `leaf` is
+# how this reader names the subject: the shortest trailing part of its path
+# no other subject they may read ends with (bodies D155) — its leaf alone
+# unless another readable subject shares it.
 facts:
   leaf: text
 says: "  Discussion: forum {{ leaf }}"

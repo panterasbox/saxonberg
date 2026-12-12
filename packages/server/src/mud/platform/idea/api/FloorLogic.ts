@@ -334,7 +334,7 @@ export class FloorLogic extends ApiLogic {
       executive: await this.executiveName(body),
       supporting,
       opposing,
-      discussion: this.subjectPathOf(body, bill).split('/').pop() ?? '',
+      discussion: this.subjectPathOf(body, bill),
     };
   }
 

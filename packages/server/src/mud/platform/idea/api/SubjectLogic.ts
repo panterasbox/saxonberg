@@ -70,6 +70,12 @@ export class SubjectLogic extends ApiLogic {
     return resolveImpl(actor, word);
   }
 
+  /** See {@link SubjectApi.nameFor}. */
+  @CallSecurity(SubjectActorCallers)
+  public async nameFor(actor: Stuff, path: string): Promise<string> {
+    return nameForImpl(actor, path);
+  }
+
   /** See {@link SubjectApi.readableBy}. */
   @CallSecurity(SubjectActorCallers)
   public async readableBy(actor: Stuff): Promise<Subject[]> {
@@ -379,14 +385,19 @@ async function resolveImpl(actor: Stuff, word: string): Promise<SubjectNamed> {
     if (subject !== null && (await AccessApi.mayRead(path))) return { ok: true, subject };
     return { ok: false, reason: 'subject-not-found', facts: { word: typed } };
   }
-  const catalogue = await requireCatalogue();
-  // The card's words (the leaf, the title) find the candidates; the one
-  // naming rule picks among those the actor may read — by their LEAF only.
-  const docs = await DocumentApi.findByKey(SUBJECT_KIND, 'word', { eq: typed.toLowerCase() });
-  const readable: Subject[] = [];
-  for (const doc of docs) {
-    if (!(await AccessApi.mayRead(doc.getPath()))) continue;
-    readable.push(catalogue.peek(doc.getPath()) ?? catalogue.remember(doc.getPath(), catalogue.parse(doc.getData(), doc.getPath())));
+  // ⭐ D154 (G-B8): a trailing part of a path — `moderators/bill-3` — is
+  // found by its last segment, as a single word is, and named among the
+  // readable by the path rule. A single word keeps the one naming rule
+  // exactly as it was (its leaf, through `nameAmong`).
+  const segments = typed.replace(/\/+$/, '').split('/').filter((s) => s.length > 0);
+  const leaf = segments.at(-1) ?? typed;
+  const readable = await readableByLeaf(leaf);
+  if (segments.length > 1) {
+    const byPath = new Map(readable.map((s) => [s.getPath(), s]));
+    const named = GrammarApi.pathAmong(typed, [...byPath.keys()]);
+    if (named.kind === 'one') return { ok: true, subject: byPath.get(named.one)! };
+    if (named.kind === 'none') return { ok: false, reason: 'subject-not-found', facts: { word: typed } };
+    return { ok: false, reason: 'subject-ambiguous', facts: { word: typed, paths: [...named.tie].sort().join(', ') } };
   }
   const answer = GrammarApi.nameAmong(
     typed,
@@ -399,6 +410,33 @@ async function resolveImpl(actor: Stuff, word: string): Promise<SubjectNamed> {
     reason: 'subject-ambiguous',
     facts: { word: typed, paths: answer.tie.map((s) => s.getPath()).sort().join(', ') },
   };
+}
+
+/**
+ * The subjects whoever is acting may read whose card carries `word` (the
+ * leaf, the title's words) — the candidates a name is chosen among.
+ */
+async function readableByLeaf(word: string): Promise<Subject[]> {
+  const catalogue = await requireCatalogue();
+  const docs = await DocumentApi.findByKey(SUBJECT_KIND, 'word', { eq: word.toLowerCase() });
+  const readable: Subject[] = [];
+  for (const doc of docs) {
+    if (!(await AccessApi.mayRead(doc.getPath()))) continue;
+    readable.push(catalogue.peek(doc.getPath()) ?? catalogue.remember(doc.getPath(), catalogue.parse(doc.getData(), doc.getPath())));
+  }
+  return readable;
+}
+
+/**
+ * ⭐ How `actor` names the subject at `path` (D155): the shortest trailing
+ * part of it no other subject they may read ends with — among those that
+ * share its leaf. Asked in the actor's own frame, every time.
+ */
+async function nameForImpl(actor: Stuff, path: string): Promise<string> {
+  AccessApi.requireActor(actor);
+  const leaf = path.replace(/\/+$/, '').split('/').pop() ?? path;
+  const among = (await readableByLeaf(leaf)).map((s) => s.getPath()).filter((p) => p.split('/').pop() === leaf);
+  return GrammarApi.shortestSuffix(path, among);
 }
 
 /**

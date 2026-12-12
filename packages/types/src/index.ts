@@ -3343,7 +3343,11 @@ export interface BillView {
   executive: string | null;
   supporting: BillPosition[];
   opposing: BillPosition[];
-  /** The leaf its discussion is named by (`forum bill-12`). */
+  /**
+   * Its discussion's subject, by PATH (bodies D155) — a reader names it by
+   * the shortest part of the path no other subject they may read ends with
+   * (`forum bill-12`, or `forum standing-act/bill-12` beside another).
+   */
   discussion: string;
 }
 

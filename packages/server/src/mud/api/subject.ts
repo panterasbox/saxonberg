@@ -76,12 +76,24 @@ export class SubjectApi {
   }
 
   /**
-   * ⭐ The subject a word names (G3): a word starting `/` is a path; else its
-   * last word, when that names one subject `actor` may read. Two or more is
+   * ⭐ The subject a word names (G3): a word starting `/` is a path; else a
+   * trailing part of one — its last word, or more (`moderators/bill-3`,
+   * D154) — when that names one subject `actor` may read. Two or more is
    * `subject-ambiguous`, none `subject-not-found`.
    */
   static async resolve(actor: Stuff, word: string): Promise<SubjectNamed> {
     return logic().resolve(actor, word);
+  }
+
+  /**
+   * ⭐ How `actor` names the subject at `path` in a hint they read (bodies
+   * plan D155, the owner's G-B8): the shortest trailing part of its path
+   * that no other subject they may read ends with — `bill-12` alone, or
+   * `standing-act/bill-12` beside a `moderators/bill-12`. Worded for that
+   * reader, at the time; never one reader's answer kept for another.
+   */
+  static async nameFor(actor: Stuff, path: string): Promise<string> {
+    return logic().nameFor(actor, path);
   }
 
   /** Every subject `actor` may read, by path. */

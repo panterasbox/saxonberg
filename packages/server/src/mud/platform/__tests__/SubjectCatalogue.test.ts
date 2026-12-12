@@ -153,6 +153,42 @@ describe('SubjectApi.resolve (G3)', () => {
     expect((await as(wren, () => SubjectApi.readableBy(wren))).map((s) => s.getPath())).toEqual([]);
     expect((await as(ash, () => SubjectApi.readableBy(ash))).map((s) => s.getPath())).toEqual(['/home/ash/diary']);
   });
+
+  it('a trailing part of a path names one of two subjects sharing a leaf (D154, G-B8)', async () => {
+    const wren = person('wren');
+    kit.subject('/compact/legislature/floor/standing-act/bill-12', ['ordered-forum']);
+    kit.subject('/guild/moderators/bill-12', ['ordered-forum']);
+    const guild = await as(wren, () => SubjectApi.resolve(wren, 'moderators/bill-12'));
+    expect(guild.ok && guild.subject.getPath()).toBe('/guild/moderators/bill-12');
+    const compact = await as(wren, () => SubjectApi.resolve(wren, 'standing-act/bill-12'));
+    expect(compact.ok && compact.subject.getPath()).toBe('/compact/legislature/floor/standing-act/bill-12');
+    // The bare leaf is the ambiguity line, as before.
+    expect(await as(wren, () => SubjectApi.resolve(wren, 'bill-12'))).toEqual({
+      ok: false,
+      reason: 'subject-ambiguous',
+      facts: { word: 'bill-12', paths: '/compact/legislature/floor/standing-act/bill-12, /guild/moderators/bill-12' },
+    });
+    // A part that is not a whole segment names nothing.
+    expect(await as(wren, () => SubjectApi.resolve(wren, 'erators/bill-12'))).toEqual({
+      ok: false,
+      reason: 'subject-not-found',
+      facts: { word: 'erators/bill-12' },
+    });
+  });
+
+  it('a hint is the shortest unambiguous suffix, for its reader (D155)', async () => {
+    const wren = person('wren');
+    const ash = person('ash');
+    kit.subject('/compact/legislature/floor/standing-act/bill-12', []);
+    kit.subject('/test/guild/bill-12', []);
+    kit.makePrivate('/test/guild', ash);
+    const compact = '/compact/legislature/floor/standing-act/bill-12';
+    // Wren reads only the Compact's: its leaf alone names it.
+    expect(await as(wren, () => SubjectApi.nameFor(wren, compact))).toBe('bill-12');
+    // Ash reads both: each is named by one more segment.
+    expect(await as(ash, () => SubjectApi.nameFor(ash, compact))).toBe('standing-act/bill-12');
+    expect(await as(ash, () => SubjectApi.nameFor(ash, '/test/guild/bill-12'))).toBe('guild/bill-12');
+  });
 });
 
 describe('the holder’s acts: children and close (D23)', () => {
