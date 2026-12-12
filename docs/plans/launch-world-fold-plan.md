@@ -322,6 +322,9 @@ manifest union and the package union came out clean (no group, extent or boot en
 **Acceptance:** steps 4–7 green on a dropped database.
 **Commit:** `fix(live-world): the lounge and the bar answer for what is missing` (or `test(...)` if nothing crashed).
 
+✅ **Done.** The live world booted clean (no crash, nothing naming a missing pack), so no reader needed a fix; steps 4–7
+green (16 min wall). The two W2 reds were not the fold: #288 (the greeter fends for warmth) and #289 (`smelt` next door).
+
 ### W4 — docs, the drive record, the MR
 
 `docs/subsystems/content-packs.md` (the test-only section, the pack table and count), `docs/testing.md` (the
@@ -331,21 +334,24 @@ description. `CLAUDE.md`'s index line is the sweep's. Run the blocking drive, ap
 `pnpm test`, open the MR with the issue link and the **content-reset-at-deploy** note.
 **Commit:** `docs(launch-world-fold): one reference world; the break list; drive record`.
 
-## The break list (draft; W3 confirms each against the running world)
+## The break list (final — confirmed against the running live world, W3)
 
-Every live row or line left pointing at folded content. None is fixed here.
+Every live row or line left pointing at folded content. None is fixed here; each is go-live work
+([go-live-slate § The build queue](../slates/platform/go-live-slate.md), item 3). The live world booted with **no
+crash and no error naming a missing pack**; the one boot line is the terminal's route (row 2), logged and skipped.
+Every command tried in the lounge and the bar answered (`look`, `tpa`, `teleport`, `menu`, `order`, `score`, `map`,
+`route`, `office`, `government`, `court`, `title`, `job`, `pay`, `apps`, `standing`, `help …`).
 
-| where | what it names | in a live world |
+| where | what it names | in the live world (observed) |
 |---|---|---|
-| `saxonberg-lounge/content/world/lounge/idea/business.yaml:264-300` | 37 supply lines to the counting-house distributor | the bar does not restock |
-| `saxonberg-lounge/content/world/lounge/thing/terminal.yaml:37` | route to Terminus's arrival terminal | the terminal lists no destination |
-| `world-seed` setting `fasttravel.bornWithNodes` (folded) | names the lounge terminal among born-with nodes | a new player is born with no nodes |
-| `/stuff/idea/Locality/the-lounge` (folded; see the top of this doc) | the lounge's address | lounge rooms resolve to no Locality |
-| `platform/content/compact/constabulary.yaml:54`; `compact-law/content/law/{constabulary,moderators-guild}-charter.yaml` | `/stuff/idea/Organization/the-moderators-guild` | the guild is absent; seats that name it are vacant |
-| `/stuff/idea/Business/bobalu-smallberries-productions` (folded) | the show's business | absent; its payroll fails |
-| `compact-law/content/law/terminus-charter.yaml` (+ its subject) | Terminus, its governments | stays law (owner ruling); its city is offline |
-| `platform/content/ships/terminus-city/{corrigan,hesper,kittiwake,ostrander}.yaml`; `platform/idea/ShipRegister/terminus-city` | government `terminus-city`, Terminus paths | a register with no government or harbor |
-| `platform/content/settings/economy/reserve.yaml:67` | two Terminus counters | the reserve's counters do not exist |
+| `saxonberg-lounge/content/world/lounge/idea/business.yaml:264-300` | 37 supply lines to the counting-house distributor | the bar does not restock: `order pint` → *"There isn't enough beer to make that."* |
+| `saxonberg-lounge/content/world/lounge/thing/terminal.yaml:37` | route to Terminus's arrival terminal | the board lists no departure; boot logs `fast-travel cascade: route … failed to load` and skips it |
+| `test-fixtures` setting `fasttravel.bornWithNodes` (folded with world-seed) | the realm's born-with nodes, the lounge terminal among them | a new player is born with no nodes (`teleport arrival` → *"you cannot bring 'arrival' to mind"*) |
+| `platform/content/compact/constabulary.yaml:54`; `compact-law/content/law/{constabulary,moderators-guild}-charter.yaml` | `/stuff/idea/Organization/the-moderators-guild` | the guild is absent; its ad is *"There is no ad … you can apply to from here"*; seats that name it are vacant |
+| `/stuff/idea/Business/bobalu-smallberries-productions` (folded) | the show's business | absent, so its payroll does not run. Its destination: renamed **Pantera's Box Studios**, on Saxonberg's B Street ([saxonberg-city-slate § 8k](../slates/world/saxonberg-city-slate.md) item 6) |
+| `compact-law/content/law/terminus-charter.yaml` (+ its subject) | Terminus, its governments | stays law (owner ruling); its city is offline; `government` in the lounge → *"No government claims this ground."* |
+| `platform/content/ships/terminus-city/{corrigan,hesper,kittiwake,ostrander}.yaml`; `platform/idea/ShipRegister/terminus-city` | government `terminus-city`, Terminus paths | installed without error; a register with no government or harbor |
+| `platform/content/settings/economy/reserve.yaml:67` | two Terminus counters | installed without error; the reserve's counters do not exist |
 | `trade-haulage/…/idea/{depot,carrier}-business.yaml` | the estuary towpath, the terminal job board | venue rows with no venue |
 | `trade-textiles/…/thing/bale-store.yaml:35` | the Wharfside mill's outfit | no business behind the store |
 | `trade-smelting/…/thing/die.yaml:19` | Rejection's founder | the die has no mark device |
@@ -353,7 +359,9 @@ Every live row or line left pointing at folded content. None is fixed here.
 | `generic-objects/…/traps/spike-pit.yaml:17` | the Delve's pit | the generic drops into nowhere |
 | `residence/content/settings/residence.yaml:19` | `hinkley-hills.lotCap` | a setting for an absent development |
 | `wiki-starter/content/wiki/main/beast.md` | newbie-wilds places | links to nowhere |
-| `platform/content/platform/cmd/{civics/title,civics/government,perception/map,banking/house}.yaml`; `TitleControllerBase.ts:77` | example lines naming Terminus places and the guild | help shows places that are not there |
+| `platform/content/platform/cmd/{civics/title,civics/government,perception/map,banking/house}.yaml`; `TitleControllerBase.ts:77`; `trade-cooking/pack.yaml` description; the `testharness` view's examples | example lines naming Terminus places and the guild | help shows places that are not there; `title` → *"… The city Registry keeps the plat book; Hinkley Hills has lots going."* |
+
+The lounge's own Locality row is **not** on the list: it moved live into `saxonberg-lounge` (owner ruling 1).
 
 ## Reachability wiring
 
@@ -453,10 +461,10 @@ No new capability. The links that must still close after the move:
 | W0 | one class, one row, two goldens | 1 |
 | W1 | 287 rows moved, 3 ids renamed in tests | 2–3 |
 | W2 | 808 rows, 31 class files and 51 tests moved; about 60 unit-test path fixes; 193 wire blocks | 5–7 |
-| W3 | two cold boots (about 15 min each), the live drive, reader fixes | 3–6, the wide one |
-| W4 | docs, drive record, one full suite, MR | 2–3 |
+| W3 | ✅ done: no reader crashed; the live drive, two reds diagnosed (#288, #289), the break list (actual about 3) | 3 |
+| W4 | docs, drive record, one full suite, MR (the W3 batch run is already recorded) | 2–3 |
 
-About two build days to an open MR. Review should be short (a move with no new substrate); the two items at the top
+Remaining: W4 only, about half a build day to an open MR. Review should be short (a move with no new substrate); the two items at the top
 of this doc are the likely review questions and are cheaper answered now. `/finalize` adds one suite run. The deploy
 needs the content reset and the owner's word.
 

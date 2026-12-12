@@ -110,7 +110,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 129 with launch-world-fold (2026-12-11; a test-only ratchet, auto-approved):
 // `launch-world-fold.wire` walks a Terminus, a Rejection and a Newbie-Wilds
 // room at their old paths, because the fold keeping those paths is its claim.
-export const WIRE_CONTENT_CEILING = 129;
+// → 130 with its live twin (W3; test-only, auto-approved):
+// `launch-world-fold-live.dirty.wire` asserts those roots load NOTHING in a
+// live world, so it has to name them.
+export const WIRE_CONTENT_CEILING = 130;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
