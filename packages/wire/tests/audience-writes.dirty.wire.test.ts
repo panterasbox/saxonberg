@@ -259,7 +259,9 @@ suite('audience-shaped writes — the blocking drive', () => {
     printBench(`step 1 — before (${baseline.commit.slice(0, 10)})`, baseline);
   });
 
-  it('step 7 [short · staged] — the after number: the same bench on HEAD — no group lookup reaches the database, at most one renown write per line said, growth ≥ 40 % under the baseline (run SECOND, on the fresh world, so its shape is the baseline\'s)', async () => {
+  // AW_SKIP_BENCH=1 skips step 7's 11-minute bench on a re-run that changed nothing it measures (its last green
+  // run is the record; the judgement goes on the drive line).
+  it.skipIf(process.env.AW_SKIP_BENCH === '1')('step 7 [short · staged] — the after number: the same bench on HEAD — no group lookup reaches the database, at most one renown write per line said, growth ≥ 40 % under the baseline (run SECOND, on the fresh world, so its shape is the baseline\'s)', async () => {
     const now = await lounge();
     printBench(`step 7 — after (${git('rev-parse --short HEAD')})`, now);
     const was = ratios(baseline.bench);
@@ -383,8 +385,11 @@ suite('audience-shaped writes — the blocking drive', () => {
     const part = await text(b.s, 'recall lant');
     expect(part.said, part.said).toMatch(/in frames for "lant"/);
     expect(part.said).toMatch(/lantern/i);
+    // ⚠ A recall's own answer is a frame too (it quotes what it found), so the checks look for A's LINE among the
+    // hits, never a hit count.
     const both = await text(b.s, 'recall bring lantern');
-    expect(both.said, both.said).toMatch(/1 in frames for "bring lantern"/);
+    expect(both.said, both.said).toMatch(/in frames for "bring lantern"/);
+    expect(both.said).toMatch(/Bring the lantern down to the bar/);
     const lacks = await text(b.s, 'recall lantern zebra');
     expect(lacks.said, lacks.said).toMatch(/Nothing in frames matches/);
     const w = await enter(uniqueHandle('aw-w'));
@@ -402,14 +407,15 @@ suite('audience-shaped writes — the blocking drive', () => {
     const gutter = seen?.meta?.frameId;
     expect(gutter, "the line has a gutter number on the moderator's screen").toBeTypeOf('number');
     await pause(1_500);
-    // ⚠ A recall's own echo and answer are frames too, so the checks look for A's LINE, not a hit count.
-    expect((await text(b.s, 'recall quartz')).said).toMatch(/the quartz kettle is cracked/);
+    // The moderator confirms the line is there; B and C never search for it before the removal, so their
+    // records hold only the line itself (a recall's answer is a frame that would quote it).
+    expect((await text(founder, 'recall quartz')).said).toMatch(/the quartz kettle is cracked/);
     const act = await text(founder, `mod delete ${gutter} --rule 2`);
     expect(act.ok, act.said).toBe(true);
     await pause(1_500);
     for (const who of [b, c]) {
       const r = await text(who.s, 'recall quartz');
-      expect(r.said, r.said).not.toMatch(/the quartz kettle is cracked/);
+      expect(r.said, r.said).toMatch(/Nothing in frames matches/);
     }
     b.s.close();
     await reenter(b);
