@@ -535,7 +535,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
 1. **The Square** — a great level field of pale granite, swept to the joints; **the empty plinth** at its center, built
    for a statue no one has chosen (the people will decide who stands there, or whether anyone does); pale stone and
    columns keeping a respectful distance; the Mall north to a white house behind a fence; **Chamber Row south behind
-   scaffolding and sheeting** (rises with the floor); **the TPA booth on the west side** (one; painted the city's dark
+   scaffolding and sheeting** (rises with the floor); **the TPA console, in a booth, on the west side** (one; painted the city's dark
    bronze-green) at the foot of steps that lead up to the TPA headquarters' empty lot; Court Street and the Central Bank
    east; along the north edge, the Buttonwood's awning and the Post's windows; flagpoles (the flag is the Compact's to
    choose); *"the scale is a little too large for the number of people in it."* The booth is a prop, not a room.
