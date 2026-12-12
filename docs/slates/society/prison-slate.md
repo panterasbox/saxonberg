@@ -217,9 +217,25 @@ keep-alives), **life with parole** (time alone never frees you — but hopeless,
 ⚠ **This supersedes § 5's release by time served** (hours connected) and the *idle counts* ruling with it; § 5's credit
 sources (voluntary work, rehabilitation) become **evidence for parole**, never a countdown.
 
+### 0l. The cap on a confining hold — a week (2026-12-12) **[DECIDED — the owner]**
+
+The owner: *"I need at least a week to respond to a docket. I don't care what we do in real life — these are internet
+edgelords and snarkers and we're just removing them from a video game. If the stakes of this game ever become high enough
+for that to carry weight, then that's a good problem to have."* (A 48-hour cap, after *County of Riverside v. McLaughlin*,
+was proposed and declined.)
+
+1. **Confinement on a hold is capped at 7 real days** — a law parameter (the Court Act's schedule); a moderator may set
+   less, never more. It sits under `moderation.holdBackstop` (14 days), which every hold already obeys
+   ([moderation.md](../../subsystems/moderation.md) § The record).
+2. ⭐ **If the court has not ruled by then, the cell lapses but the hold does not** — the prisoner walks out the gate, and
+   the hold's other terms (the mute, the ban from where they did harm) run on under the 14-day ceiling. The harm stays
+   stopped; only the confinement ends. The docket's delay costs the state the person, never the public its protection.
+3. **If the court rules in time**, confinement continues as the indeterminate sentence (§ 0k) or ends, as it decides; the
+   days held count toward the minimum ([court.md](../../subsystems/court.md): a length counts from when the act was
+   recorded).
+
 ### 0j. Still open
 
-- the cap on a confining hold;
 - the jail subcommand's name and flags (requirements);
 - the facility's site confirmed as the Fenced Lot.
 
