@@ -802,6 +802,18 @@ movement lines, and 32 `teleport` calls that are NPC errands telling bystanders 
 4. **It lives outside the movement mixin** — one kernel piece anything that moves something calls; the hand-written
    sites move onto it; a trap's fall, silent today, gets a line. The eight settings are deleted.
 
+### W10 — a room's light is a property of the place (added in review, the owner 2026-12-12)
+
+The owner, on the `electric-light/` folders: *"what are these objects doing for the player? yes they light the room but
+a light setting on the room itself is just as good"*; *"fold it into this one."* The shipped doctrine already decides it
+(`lib/perception/PublicLighting.ts`): *the town's lamps are a property of the street, not objects — the test is "is it
+the target of a verb?"* Nobody binds a room's ceiling light either. So the street's `publicLighting` spec generalizes to
+any place: a premises states its light once (on its kind), lit from its own supply, dark when shed or cut, drawing its
+watts on its premises' meter; the lamps are prose (a detail that says whether they burn). Light **objects** stay only
+where a light is the target of a verb — a lantern, a candle, a torch you carry. Every `electric-light` row converts;
+the kind and its class retire if nothing else needs them. Deferred: a room light switch (darkness as a player act) —
+nobody switches a room light today.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
