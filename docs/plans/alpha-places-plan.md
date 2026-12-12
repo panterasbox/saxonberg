@@ -774,6 +774,32 @@ the content-reset note, the studio's empty account, the `lint:wire-content` rise
 > new `maker`, presented `.definite()` (*The barista*; a named Cast by name). Coffee `pours you a coffee` (so Mara says
 > it too), tea `pours you a cup of tea`; every other recipe keeps the shipped line. The corpo mark is not said.
 
+### W9 — movement lines built from the move (added in review, the owner 2026-12-12)
+
+The owner, on seeing the booth's jump words: *"you can't rely on the Mobile mixin always being the thing generating the
+messaging … we don't need to print movement messages to the player moving"*; on the eight `messages.movement.*`
+settings (a player-written entrance and exit, carried over from old MUDs): *"yes delete them, build the line from the
+move"*; on the surface below: *"yes build it"*. A census (2026-12-12) found the four place hooks implemented nowhere
+(and probed by duck typing), no row setting a `messages.movement.*` value, ~45 sites in ~30 files composing their own
+movement lines, and 32 `teleport` calls that are NPC errands telling bystanders *X vanishes.*
+
+**The surface (agreed):**
+1. **The mover reads no line saying that they moved or where to** — the new room's look says it. They are still told
+   what happened to them that the look cannot show (a fall's harm, being swept off a ford, a capsize) and a warning
+   before a move (the booth's *please step out*). The TPA: *The console chimes.*, the show-out's *door folds open* and
+   *You hand over your ticket.* go; the first-jump line stays, once (teaching).
+2. **Bystanders read a line built from the move:** *Wren walks north.* / *Wren walks in from the south.*; the verb is
+   the mode (*runs*, *sneaks*, *swims*); *Wren rides north on a gray mule, leading a pack mule.*; *Wren walks north,
+   pushing a handcart.* / *…, carrying Sasha.*; a move with no way — a spell, a gate — *Wren is gone.* / *Wren is
+   suddenly here.*; an NPC errand that skips the walk *Mara leaves.* / *Mara arrives.*, never *vanishes*.
+3. **Who rewords it, most specific first, all rows:** the **cause** (what moved them words its own line — the booth's
+   show-out, moderation's put-out, a combat throw) → the **way** (an exit's `messageOut` / `messageIn`; a vessel's
+   door) → the **place** (a room's row may word arrivals and departures) → the **mover's kind** (a species row may give
+   its own verb per mode) → the derived default. Every template gets the same pieces: the mover, the way, the verb, and
+   the *pushing / carrying / leading* clause.
+4. **It lives outside the movement mixin** — one kernel piece anything that moves something calls; the hand-written
+   sites move onto it; a trap's fall, silent today, gets a line. The eight settings are deleted.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
