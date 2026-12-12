@@ -101,7 +101,7 @@ const OBJECTS = [
 ];
 
 // Gus + his gear (Phase 4). Gus is a plain populate into the room; his gear
-// is not populated — the `/platform/agent/Gus` class equips it at standup (there is no
+// is not populated — the `/world/terminus/city/university-avenue/agent/Gus` class equips it at standup (there is no
 // declarative seed path to wear/wield gear on a creature). His equip needs a
 // resolvable species + body plan, so the test store carries a minimal human
 // Species pointing at the real biped body plan.

@@ -177,7 +177,7 @@
  * 4. **parent** — some row `extends:` it, and that child is reachable.
  * 5. **code-named** — a string literal in non-test kernel or pack `src/`
  *    equals the row's path, or equals a **directory prefix** of it.
- *    `platform/agent/Gus.ts` holds `const ROOT =
+ *    terminus's `agent/Gus.ts` holds `const ROOT =
  *    '/world/terminus/city/university-avenue/thing'` and places six rows by
  *    concatenation; a full-path scan misses every one. `--list` labels a
  *    prefix hit `prefix`, because it is the weaker evidence.

@@ -254,6 +254,8 @@ move its test beside it, regenerate the goldens.
 **Acceptance:** terminus's vitest green; `test:near`; `lint:instanceable`, `lint:imports`, `lint:field-meta` green.
 **Commit:** `refactor(gus): the crossing guard's class ships with his crossing`.
 
+✅ **Done.** Gus moved by `git mv` with package-specifier imports; `gus.yaml` names `/world/terminus/city/university-avenue/agent/Gus`. No kernel test existed to move and neither golden names Gus, so nothing regenerated.
+
 ### W1 — fold the three packs with no `src/` and no Terminus dependency (D6, D7, D9, D10)
 
 world-seed, newbie-wilds, rejection. The manifest root stays `/world/testbed` in this wave.

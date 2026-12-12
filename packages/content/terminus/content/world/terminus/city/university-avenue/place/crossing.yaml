@@ -127,7 +127,7 @@ data:
   #   - the gutter ticket-stub — one takeable bit of an arrival's litter loose
   #     on the stone (the churn of the terminal made touchable).
   #   - Gus — a plain bare-string populate (an NPC clone moved into the room);
-  #     his gear is NOT populated here (the `/platform/agent/Gus` class equips it at
+  #     his gear is NOT populated here (the `/world/terminus/city/university-avenue/agent/Gus` class equips it at
   #     standup — no declarative seed path to wear/wield gear on a creature).
   # The thermos rides on Gus (his "won't open"), not loose here.
   props:

@@ -44,16 +44,16 @@
  * behaviour authored on the seed, not code here.
  */
 
-import type { Stuff } from '../../lib/stuff/Stuff';
-import type { Container } from '../../lib/spatial/Container';
-import type { Containable } from '../../lib/spatial/Containable';
-import type { Slottable } from '../../lib/slot/Slottable';
-import type { Slotted } from '../../lib/slot/Slotted';
-import { Cast } from './Cast';
-import { StuffApi } from '../../api/stuff';
-import { ContainmentApi } from '../../api/containment';
-import { SpeciesApi } from '../../api/species';
-import { MixinApi } from '../../api/mixin';
+import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
+import type { Container } from "@saxonberg/server/mud/lib/spatial/Container";
+import type { Containable } from "@saxonberg/server/mud/lib/spatial/Containable";
+import type { Slottable } from "@saxonberg/server/mud/lib/slot/Slottable";
+import type { Slotted } from "@saxonberg/server/mud/lib/slot/Slotted";
+import { Cast } from "@saxonberg/server/mud/platform/agent/Cast";
+import { StuffApi } from "@saxonberg/server/mud/api/stuff";
+import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
+import { SpeciesApi } from "@saxonberg/server/mud/api/species";
+import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 
 /** The branch Gus's gear templates live under — all six are Things. */
 const ROOT = '/world/terminus/city/university-avenue/thing';
