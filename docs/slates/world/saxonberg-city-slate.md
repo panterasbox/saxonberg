@@ -372,8 +372,9 @@ Courthouse lot rising later — Court Street now holds the court, the record and
 **the moderators' guild hall**. Both show who is on shift and how deep the queue is (the windows test). ⭐ **The watch-house has two rooms** (the
 owner, 2026-11-29): a **public front room** — the conduct code on the wall, the Constabulary's part of the unnamed public
 log, a report desk (`report` works anywhere; this is where you would *go*) — and a **constables' back room** (key with
-the seat: shifts, the queue, a quiet place). ⛔ **No lockup**: a hold never confines a body; confinement is only a
-sentence, served at the Compact's facility after a court (moderation § 14a). The floor's
+the seat: shifts, the queue, a quiet place). ⛔ **No lockup** — the watch-house holds no one. ⚠ *Revised 2026-12-12:* a hold **may** confine, at the Compact's
+facility, only with a case open and under a cap ([prison-slate](../society/prison-slate.md) § 0g); the cells are the
+facility's, never the watch-house's. The floor's
 Sergeant at Arms's office rises inside the Assembly hall (§ 8h); the Post keeps its newsroom.
 
 ## 8f. The guild hall (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**

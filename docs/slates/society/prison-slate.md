@@ -17,6 +17,8 @@
 > **Scheduled (2026-11-29):** the launch prison (§ 6a) is on the go-live build list after Court — it replaces the
 > character ban (moderation-slate § 8, *a stand-in*) for invested characters; rehabilitation stays its own conversation.
 > **Size:** a build
+> ⭐ **2026-12-12:** § 0 is the slate's organizing idea — a ban that keeps the customer, a sentence as a reach, the
+> reach ladder, Just Visiting, one custody for holds and sentences, the ration issue.
 
 **Captured 2026-08-01** out of the Saxonberg city design session; **rewritten 2026-11-07**. Related:
 [moderation-slate](./moderation-slate.md) (the sentencing side — who may sentence, the investment
@@ -30,6 +32,110 @@ machinery confinement inverts), [residence.md](../../subsystems/residence.md) (c
 ⭐ **The doctrine this slate supplies to the rubric:** a rule with no stated damage is an advisory
 rule ([lens #33 · Rules](../../lenses/33-rules.md)). It sits on two axes — **who may amend** versus
 **who enforces** (`wall · camera · witness · norm`).
+
+## 0. ⭐⭐⭐ What a prison is for — a ban that keeps the customer (2026-12-12) **[DECIDED — the owner: *"yeah this is all right"*]**
+
+The owner: *"The whole point is to essentially ban people while keeping them in the game. Why lose a customer if we
+don't have to. So we want two things: we want them to not be able to continue their malign behavior, yet still have some
+basic game experience … it's more a promise that, like, we even care about simulating criminals. It's about
+rehabilitation eventually, and maybe if you give them an interesting enough prison experience they'll think twice about
+positioning themselves as an antagonist and play along so they can stay. Just banning someone, they're usually gone
+forever."* And two limits: *"I don't wanna spend all my time making prisons, that's just not the kind of game I'm looking
+to make"*, and *"we can't make the prisons so interesting that people commit crimes to experience the content."*
+
+### 0a. Harm travels through channels, so a sentence is a REACH
+
+Malign behavior reaches people through something — speech to those nearby, the aether (DMs, chat, forums), acts on
+others (fights, theft, griefing), authorship. A prison is not walls: it **cuts the channels to everyone outside while the
+game keeps running inside.** It is the harm principle of moderation by reach
+([forums-full-slate](../platform/forums-full-slate.md) § 5) applied to a person rather than a surface.
+
+### 0b. The reach ladder — rehabilitation is climbing it
+
+| rung | who you can reach | what game you have |
+|---|---|---|
+| **solitary** | staff only | yourself — the clock, your body, time |
+| **the cell block** | other prisoners, staff | a small society — talk, cards, a pecking order |
+| **the colony** (an island, a work camp) | a whole community of prisoners | **the full simulation** — farm, cook, build, trade, govern yourselves |
+| **the halfway house** | the public, under conditions | nearly the real game — a job, a room, a curfew, a watched or absent aether |
+| **free** | everyone | everything |
+
+You climb by behavior and drop by repeating the harm: someone who harasses fellow prisoners in the block drops to
+solitary, where their reach is nobody. Harm stays among the people sharing the penalty, and even they are protected by
+the rung below. (§ 8's ladder of rungs — the same ingredients at every rung — is this ladder's machinery.)
+
+### 0c. The simulation is the prison's content — we author constraints, never content
+
+A prison is *a settlement whose residents cannot import* (§ 7). The colony is one locality using the trades that already
+ship; everything built for the free world becomes prison content for free. **We never author prison content, only prison
+constraints** — which keeps the owner's time free, and is what *we even simulate criminals* means: they still live in the
+same honest world, a walled-off part of it.
+
+### 0d. Not so interesting that people want in — four rules
+
+1. **Nothing exists only inside** — no exclusive items, recipes, places or achievements; everything inside exists outside,
+   minus the freedom.
+2. **Nothing comes out that you could not earn outside** — prison work earns sentence credit, never standing (§ 5); what
+   is made inside stays inside or sells to the commissary.
+3. **It always costs** — your reach, your aether, the lounge, your home, your job, your time; the sentence follows the
+   identity, and escaping adds time (§ 4a).
+4. **Only invested characters go to prison** (§ 1) — a throwaway account is simply banned; there is no customer to keep.
+
+### 0e. Just Visiting — curiosity never needs a crime
+
+The owner: *"maybe we can have a 'Just Visiting' experience so people can tour the prisons but don't feel the need to get
+themselves jailed."*
+
+- **Tours** — walk the guard walk, look into the block, see the colony from above: an Alcatraz tour, content with no
+  sentence.
+- **The visiting room** (§ 7) — friends visit in person; it is also the prisoner's tie to the outside.
+- **Staff jobs** — officer, cook, medic, the warden (§ 7a): players can work inside, the deepest way in, and it pays.
+
+### 0f. What gets built when
+
+- **Alpha: the cell block** — one rung, a warren of cells (§ 6a). A promise, not yet an experience.
+- **Later:** solitary (one cell, narrowed reach — cheap); the halfway house (the residence system plus conditions).
+- **Much later:** the colony, when the free world's trades make it rich for nothing.
+
+### 0g. One custody for holds and sentences (2026-12-12) **[DECIDED — the owner: *"I think we want both, and I'm not sure they need to be different things"*]**
+
+The same cells, the same boundary, the same rules inside; **the custody book records the basis**:
+
+| | **held** — pending a case | **sentenced** — after the court |
+|---|---|---|
+| who confines | a Constabulary seat, as one form of a hold beside mute and eject | the court |
+| what it requires | **a case filed at once** — a hold is already a case the court must decide ([court.md](../../subsystems/court.md)) | the ruling |
+| how long | until the court decides, **capped by law** | the term |
+| what ends it | lifted (you walk out), lapsed, or turned into a sentence | time served |
+| credit | **held time counts toward the sentence** | — |
+
+A prisoner never moves when the basis changes. ⚠ This **revises** *"a hold never confines a body"*
+([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8e): a hold **may** confine, only with a case open and under a
+cap — the court sees every confinement, a slow court cannot turn a hold into a sentence by delay, and waiting never costs
+the prisoner. The watch-house still has no cell; the cells are the facility's.
+
+### 0h. Feeding the prisoners — the ration issue (2026-12-12) **[DECIDED — the owner]**
+
+The owner: *"I forgot that we have to keep these people alive, so there's economic inputs needed … I guess the prison can
+just clone whatever meals it needs for the time being."*
+
+1. **Real food on the schedule**, cloned like any authored stock (a shelf that restocks, a cast member's clothes), with
+   real nutrition — metabolism keeps prisoners alive honestly; logged-out time is the night floor's
+   ([sleep.md](../../subsystems/sleep.md)). Water from the facility's tap.
+2. **Optionally**, the facility posts its need as an ordinary supply contract on the shipped job board
+   ([contract.md](../../subsystems/contract.md)); a player business that wants to feed the prison takes it and the
+   cloning stops. The facility being a customer — not a platform rule.
+3. ⛔ **Rejected: the Compact paying for each cloned meal.** The owner: *"the precedent being that as a content developer
+   when you need assets at runtime you can clone them but only if you pay for them … I have a hard time picturing that
+   actually working, and if no one else does it why should we have to?"* Runtime cloning is ordinary authoring; the
+   engine conserves **money**, through its one posting door — goods an author places are content, not a mint.
+
+### 0i. Still open
+
+- the cap on a confining hold;
+- the alpha facility's site — the Fenced Lot (saxonberg-city-slate § 8l) is the reserved site;
+- intake for the alpha — reusing `mod eject`'s move, narrated as the facility taking them, with § 6a's custody summons
+  (a third-party teleport, needing the magic doctrine change) later.
 
 ## 1. ⭐⭐⭐ Prison is a remedy, not a penalty for a crime type **[DECIDED — the owner]**
 
