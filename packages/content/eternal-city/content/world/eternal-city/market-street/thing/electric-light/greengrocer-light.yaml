@@ -1,0 +1,9 @@
+# The greengrocer's light — the little lamps behind the doors, one to a
+# cubby, on one circuit.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: circuit of cubby lamps
+  keywords: [lamps, lamp, light, lights, bulbs]
+  longDescription: >-
+    A small bulb sits at the back of every cubby, all on one circuit, so
+    that the wall of doors can only ever be all lit or all dark.

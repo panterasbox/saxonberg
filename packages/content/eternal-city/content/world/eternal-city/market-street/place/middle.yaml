@@ -1,0 +1,42 @@
+# Market Street, the middle — the daily trades: the greengrocer's wall of
+# little glass doors west, the grocer's gold-lettered window east
+# (eternal-city-slate § 6o room 4).
+extends: /world/eternal-city/market-street/place/kind/street
+data:
+  coords: { x: 0, y: 1, z: 0 }
+  shortDescription: Market Street, the middle
+  keywords: [street, middle, market, "market street"]
+  register: proper
+  _address: market-street/middle
+  longDescription: |
+    Halfway up the street the shopfronts turn their faces to each other. West, the greengrocer's front is not a window at all but a wall of small glass doors, row on row, each with a brass knob and a paper tag behind its pane — an automat for fruit. East, the grocer's long window is lettered in gold leaf, THE GROCER, over shelves that run back into the dark of the shop. Neither door has a bell over it, because there is nobody inside to hear it. Underfoot a run of paler stone crosses the gray, as though laid by someone working from a slightly different order. The corner is south; the far end, north.
+  exits:
+    south:
+      destination: /world/eternal-city/market-street/place/corner
+    north:
+      destination: /world/eternal-city/market-street/place/far-end
+    west:
+      destination: /world/eternal-city/market-street/place/greengrocer
+    east:
+      destination: /world/eternal-city/market-street/place/grocer
+  details:
+    lamps:
+      keywords: [lamps, lamppost, lampposts, post, posts, globe, globes]
+      description: |
+        The same green iron posts as the corner, the same frosted globes, the same MARKET ST. plates — set at the same distance apart to the inch. The cable overhead dips to each of them and drops a line into either shop.
+    doors:
+      keywords: [doors, door, glass, automat, knobs, knob, front]
+      description: |
+        Dozens of little doors, a hand's breadth square, glazed and brass-hinged, stacked from the knee to as high as a tall man can reach. Behind each pane there is a hollow the size of a hatbox and a tag. Through the glass the whole wall looks like a cabinet of curiosities that sells oranges.
+    tags:
+      keywords: [tags, tag, labels, label, card, cards]
+      description: |
+        Small paper tags, lettered by machine in a clean black hand — what the cubby holds and who imported it: IMPORTED BY THE GREENGROCER, MARKET STREET. The price is not on the tag. It is posted inside, for the trade.
+    window:
+      keywords: [window, lettering, gold, grocer]
+      description: |
+        A long plate of glass with THE GROCER across it in gold leaf, shaded in black so the letters seem to stand off the pane. Through it, an aisle runs back between tall shelves to a brass register on a counter at the far end. There is no one at it.
+    stone:
+      keywords: [stone, pale, paler, run, slabs]
+      description: |
+        A band of slabs a shade paler than the rest, running straight across the street from shop to shop. They are cut to the same size, laid to the same line, and simply the wrong gray, as if a second order had come in with a different swatch and nobody had sent it back.

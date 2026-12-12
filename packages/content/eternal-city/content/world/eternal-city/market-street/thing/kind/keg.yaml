@@ -1,0 +1,11 @@
+# A Market Street keg — the brewing trade's steel keg, filled, capped and
+# sold whole: twenty liters, about forty pints (eternal-city-slate § 6d).
+# Each row states what is in it and its tag.
+#
+# ABSTRACT: a kind, never a thing.
+abstract: true
+extends: /trade/brewing/thing/keg
+data:
+  interiorCapacity: 20
+  # Capped: a keg on the shelf is a full one (the empty it extends is open).
+  open: false

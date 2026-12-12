@@ -1,0 +1,10 @@
+# The Wine and Spirits Merchant's import of dry vermouth (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 7z.
+extends: /world/eternal-city/market-street/thing/kind/bottle
+data:
+  shortDescription: bottle of dry vermouth
+  keywords: [vermouth, dry, bottle, "bottle of dry vermouth"]
+  interiorCapacity: 0.75
+  interiorMaterial: /trade/winemaking/idea/material/dry-vermouth
+  interiorAmount: 0.75
+  longDescription: "A tall corked 750 ml bottle of dry vermouth, pale gold through the glass, labeled in plain type: DRY VERMOUTH · IMPORTED BY THE WINE AND SPIRITS MERCHANT, MARKET STREET."

@@ -1,0 +1,35 @@
+# The Grocer — one long aisle and a brass register that rings up a sale by
+# itself (eternal-city-slate § 6o room 6). One self-service, trade-only
+# counter, described as the register: THE REGISTER WILL ATTEND YOU.
+extends: /world/eternal-city/market-street/place/kind/premises
+data:
+  coords: { x: 1, y: 1, z: 0 }
+  shortDescription: The Grocer
+  keywords: [grocer, shop, aisle]
+  register: proper
+  _address: market-street/grocer
+  longDescription: |
+    One long aisle runs back from the window between shelves that climb to the ceiling, every edge squared and every label turned to the front with a precision no tired shopkeeper ever managed. A library ladder on a brass rail stands parked at one end, its wheels oiled, its rungs unworn. The first board inside the door creaks underfoot as you come in — once, and then never again, however you step on it. At the far end, on a counter of dark wood, stands a tall brass register, and propped against it a card: THE REGISTER WILL ATTEND YOU. The street is back west.
+  exits:
+    west:
+      destination: /world/eternal-city/market-street/place/middle
+  details:
+    shelves:
+      keywords: [shelves, shelf, aisle, labels]
+      description: |
+        Tall shelves of dark varnished wood with brass label-holders along every edge, each label typed in the same clean hand: what belongs there, and who imported it — IMPORTED BY THE GROCER, MARKET STREET. What stands on them is the register's to say.
+    ladder:
+      keywords: [ladder, rail, "library ladder", wheels]
+      description: |
+        A library ladder on a brass rail that runs the length of the aisle. It has the polish of something cared for and the rungs of something never climbed. Whatever is up high has never been fetched down by hand.
+    board:
+      keywords: [board, floorboard, creak, boards]
+      description: |
+        A plain pine board like all the others. It creaked when you came in. Step on it now and it says nothing at all.
+    card:
+      keywords: [card, sign, notice]
+      description: |
+        A stiff white card in a brass stand, lettered in green: THE REGISTER WILL ATTEND YOU. And under it, smaller: TRADE ONLY.
+  props:
+    - /world/eternal-city/market-street/thing/grocer-counter
+    - /world/eternal-city/market-street/thing/electric-light/grocer-light

@@ -1,0 +1,19 @@
+# The Market Street intertie — where a line from the other side of the
+# high wall meets Market Street (eternal-city-slate § 5, § 6o room 11).
+#
+# ⭐ Born importing: Market Street has no generation of its own, so this is
+# the Market Street feeder's one source, at its contract and its import
+# price. The load is small — three stretches of street lamps and a light
+# in each premises — so the contract is a fraction of the up-country
+# intertie's. `measure intertie` reads its meter.
+class: /system/energy/thing/Intertie
+data:
+  shortDescription: Market Street intertie
+  keywords: [intertie, cabinet, meter, tie, "market street intertie"]
+  register: definite
+  longDescription: |
+    A cabinet of green cast iron taller than a man, ribbed all over with cooling fins like a radiator for a giant. Behind a round glass in its door a big meter's dial and needle wait to be read. An enamel plate is riveted above it: COMPACT UTILITY · MARKET STREET INTERTIE · DANGER.
+  contractedW: 20000
+  importPrice: 0.08
+  # The cabinet and its transformer: a fixture no one lifts (lint:mass).
+  mass: 2000

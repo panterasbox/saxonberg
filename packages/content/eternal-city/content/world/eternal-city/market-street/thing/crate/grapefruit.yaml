@@ -1,0 +1,9 @@
+# The Greengrocer's import of grapefruit (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 2z.
+extends: /world/eternal-city/market-street/thing/kind/bag
+data:
+  shortDescription: bag of grapefruit
+  keywords: [grapefruit, grapefruit, bag, produce, "bag of grapefruit"]
+  props:
+    - { template: /trade/farming/thing/provision/grapefruit, count: 4 }
+  longDescription: "A green string bag of four grapefruit, tied at the neck with a paper tag: GRAPEFRUIT · 4 · IMPORTED BY THE GREENGROCER, MARKET STREET."

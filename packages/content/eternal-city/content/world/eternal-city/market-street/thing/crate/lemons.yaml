@@ -1,0 +1,9 @@
+# The Greengrocer's import of lemons (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 2z.
+extends: /world/eternal-city/market-street/thing/kind/bag
+data:
+  shortDescription: bag of lemons
+  keywords: [lemons, lemon, bag, produce, "bag of lemons"]
+  props:
+    - { template: /trade/farming/thing/provision/lemon, count: 10 }
+  longDescription: "A green string bag of ten lemons, tied at the neck with a paper tag: LEMONS · 10 · IMPORTED BY THE GREENGROCER, MARKET STREET."

@@ -1,0 +1,36 @@
+# An Alley — a shoulder-wide dead end to the high wall, and the Market
+# Street intertie behind its grille: the only thing on Market Street that
+# arrives from the other side of the wall (eternal-city-slate § 5, § 6o
+# room 11). The meter is the intertie's own; `measure intertie` reads it.
+extends: /world/eternal-city/market-street/place/kind/outdoor
+data:
+  coords: { x: -1, y: 3, z: 0 }
+  shortDescription: An Alley
+  keywords: [alley, passage, lane]
+  register: proper
+  _address: market-street/alley
+  longDescription: |
+    A passage barely wide enough for your shoulders, between the merchant's side wall and the high gray wall that ends the street. It runs a few paces and stops. At the end, behind an iron grille, stands the Market Street intertie: a tall finned cabinet of green cast iron, humming. A heavy cable comes down to it over the top of the high wall — the only thing on Market Street that arrives from the other side. The air smells of hot oil and ozone. The street is back southeast.
+  exits:
+    southeast:
+      destination: /world/eternal-city/market-street/place/far-end
+  details:
+    grille:
+      keywords: [grille, grate, bars, iron]
+      description: |
+        A grille of flat iron bars riveted in a lattice, set floor to lintel across the end of the alley, with a padlocked gate in it. You can see everything through it and touch nothing.
+    cable:
+      keywords: [cable, line, top, other side]
+      description: |
+        A cable as thick as a wrist, sheathed in black, comes over the coping of the high wall from somewhere you cannot see, drops down the stone on iron brackets and goes into the top of the cabinet. Where it comes from, the wall does not say.
+    walls:
+      keywords: [walls, wall, high wall, stone]
+      description: |
+        On one side, the merchant's plain side wall; on the other, ahead, the high gray wall that ends Market Street, rising out of sight of anything but sky.
+    smell:
+      keywords: [smell, oil, ozone, air]
+      description: |
+        Hot oil and the sharp clean bite of ozone, the smell of a machine doing a great deal of quiet work.
+  props:
+    - /world/eternal-city/market-street/thing/intertie
+    - /world/eternal-city/market-street/thing/electric-light/alley-lamp

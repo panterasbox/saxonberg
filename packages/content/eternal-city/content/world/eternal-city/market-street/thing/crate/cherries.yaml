@@ -1,0 +1,9 @@
+# The Greengrocer's import of cherries (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 3z.
+extends: /world/eternal-city/market-street/thing/kind/jar
+data:
+  shortDescription: jar of cocktail cherries
+  keywords: [cherries, cherry, jar, produce, "jar of cocktail cherries"]
+  props:
+    - { template: /trade/farming/thing/provision/cherry, count: 24 }
+  longDescription: "A squat glass jar of two dozen dark cherries on their stems, a green-painted lid screwed down tight and a paper label: COCKTAIL CHERRIES · IMPORTED BY THE GREENGROCER, MARKET STREET."

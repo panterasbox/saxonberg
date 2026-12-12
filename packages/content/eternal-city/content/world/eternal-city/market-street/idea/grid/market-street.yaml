@@ -1,0 +1,18 @@
+# The Market Street feeder — the street's one line, from the intertie in
+# the alley down the street (alpha-places D25). Source-first: the far end
+# (nearest the alley), the middle, the corner; each consecutive pair
+# stands on stretches a direct exit joins. A cut at a node darkens it and
+# everything below it.
+#
+# Under the street's own extent, so whoever holds the street holds its
+# grid's pen.
+class: /system/energy/idea/Feeder
+data:
+  key: market-street
+  name: the Market Street feeder
+  sources:
+    - /world/eternal-city/market-street/thing/intertie
+  nodes:
+    - { name: far-end, at: /world/eternal-city/market-street/place/far-end }
+    - { name: middle, at: /world/eternal-city/market-street/place/middle }
+    - { name: corner, at: /world/eternal-city/market-street/place/corner }

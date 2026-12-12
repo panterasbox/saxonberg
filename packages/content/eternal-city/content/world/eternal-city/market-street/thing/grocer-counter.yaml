@@ -1,0 +1,35 @@
+# The Grocer's counter — one self-service, trade-only Stock (eternal-city-slate
+# § 6i), described as the shop's own machine. Every line is an import (no
+# `from:`): the reset sweep clones it to par. Prices are § 6d's (alpha-places G3).
+extends: /world/eternal-city/market-street/thing/trade-counter
+data:
+  shortDescription: brass register
+  keywords: [register, till, counter, brass, machine]
+  longDescription: "A tall brass register on a counter of dark wood, all scrollwork and enamel keys, its glass window ready to show a sum and its drawer shut. A card in a brass stand reads THE REGISTER WILL ATTEND YOU, and under it, smaller, TRADE ONLY. A slot at its side takes a trade order; the goods come up from beneath the counter by themselves."
+  businessPath: /world/eternal-city/market-street/idea/grocer
+  skin:
+    greet: "The register rings."
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/soda-water, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/tonic, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/ginger-beer, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/orange-juice, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/cranberry-juice, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/cola, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/grapefruit-soda, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/sugar, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/coffee, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/syrup, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/vinegar, par: 6 }
+  prices:
+    /world/eternal-city/market-street/thing/package/soda-water: 2
+    /world/eternal-city/market-street/thing/package/tonic: 2
+    /world/eternal-city/market-street/thing/package/ginger-beer: 2
+    /world/eternal-city/market-street/thing/package/orange-juice: 2
+    /world/eternal-city/market-street/thing/package/cranberry-juice: 2
+    /world/eternal-city/market-street/thing/package/cola: 2
+    /world/eternal-city/market-street/thing/package/grapefruit-soda: 2
+    /world/eternal-city/market-street/thing/package/sugar: 1
+    /world/eternal-city/market-street/thing/package/coffee: 6
+    /world/eternal-city/market-street/thing/package/syrup: 3
+    /world/eternal-city/market-street/thing/package/vinegar: 1

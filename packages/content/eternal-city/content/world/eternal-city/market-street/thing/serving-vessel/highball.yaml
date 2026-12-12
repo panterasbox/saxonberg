@@ -1,0 +1,6 @@
+# Restaurant Supply's import of highball (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 2z.
+extends: /trade/hospitality/thing/serving-vessel/highball
+data:
+  keywords: [highball, glass, tall, "highball glass"]
+  longDescription: "A tall, straight highball glass, new from the crate, a small white card tied to it in a draftsman's hand: HIGHBALL · IMPORTED BY RESTAURANT SUPPLY, MARKET STREET."

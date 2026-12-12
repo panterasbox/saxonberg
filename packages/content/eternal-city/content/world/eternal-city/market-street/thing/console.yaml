@@ -1,0 +1,16 @@
+# The Market Street console — the TPA node inside the corner's booth
+# (alpha-places D1). Its arrival room is the booth it seats in, so a
+# traveler arrives inside the booth and steps out onto the corner. A
+# booth has no address, so the board label is authored.
+#
+# The stop's typed word is `market` (`teleport market`). It routes to the
+# lounge and to Saxonberg's console, and each of them routes back.
+extends: /system/tpa/thing/console
+data:
+  seatIn: /world/eternal-city/market-street/thing/booth
+  keywords: [console, terminal, market, "market street"]
+  boardLabel: Market Street
+  mainsRef: /world/eternal-city/market-street/thing/mana-main
+  routes:
+    - to: /world/lounge/thing/terminal
+    - to: /world/saxonberg/thing/console

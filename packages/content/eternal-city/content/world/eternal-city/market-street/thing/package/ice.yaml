@@ -1,0 +1,5 @@
+# The Greengrocer's import of ice (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 1z.
+extends: /trade/bottling/thing/ice-bag
+data:
+  longDescription: "A five-kilo bag of ice from the cold wall, beaded with cold, a paper tag tied to its neck: ICE · IMPORTED BY THE GREENGROCER, MARKET STREET."

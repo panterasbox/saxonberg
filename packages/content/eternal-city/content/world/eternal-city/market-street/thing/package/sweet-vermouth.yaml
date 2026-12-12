@@ -1,0 +1,10 @@
+# The Wine and Spirits Merchant's import of sweet vermouth (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 7z.
+extends: /world/eternal-city/market-street/thing/kind/bottle
+data:
+  shortDescription: bottle of sweet vermouth
+  keywords: [vermouth, sweet, bottle, "bottle of sweet vermouth"]
+  interiorCapacity: 0.75
+  interiorMaterial: /trade/winemaking/idea/material/sweet-vermouth
+  interiorAmount: 0.75
+  longDescription: "A tall corked 750 ml bottle of sweet vermouth, deep red-brown through the glass, labeled in plain type: SWEET VERMOUTH · IMPORTED BY THE WINE AND SPIRITS MERCHANT, MARKET STREET."

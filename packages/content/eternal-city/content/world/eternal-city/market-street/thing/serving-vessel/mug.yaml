@@ -1,0 +1,5 @@
+# Restaurant Supply's import of mug (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 2z.
+extends: /trade/hospitality/thing/serving-vessel/mug
+data:
+  longDescription: "A heavy ceramic coffee mug glazed a deep cobalt blue, new from the crate, a small white card tied to it in a draftsman's hand: MUG · IMPORTED BY RESTAURANT SUPPLY, MARKET STREET."

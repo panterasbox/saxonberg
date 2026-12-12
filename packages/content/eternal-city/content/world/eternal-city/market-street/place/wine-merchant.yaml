@@ -1,0 +1,36 @@
+# The Wine and Spirits Merchant — low, dim oak, a speaking tube and a
+# dumbwaiter: you call down the tube, nobody answers, and the dumbwaiter
+# rises with your order (eternal-city-slate § 6o room 8). One
+# self-service, trade-only counter, described as the tube and dumbwaiter.
+#
+# ⚠ The slate's card reads TRADE ONLY · ASK THE CELLAR · CASKS AND KEGS
+# DELIVERED. The last clause is left off: freight is out of this build
+# (alpha-places Non-goals) and nothing delivers here — the runner carries.
+extends: /world/eternal-city/market-street/place/kind/premises
+data:
+  coords: { x: -1, y: 2, z: 0 }
+  shortDescription: The Wine and Spirits Merchant
+  keywords: [merchant, shop, "wine merchant", cellar]
+  register: proper
+  _address: market-street/wine-merchant
+  longDescription: |
+    A low room of dark oak, close and dim, that smells of cork and old wood and something sweet gone into the grain. Diamond bins of oak lattice climb every wall to the beams, their thousand small round openings watching you like eyes. A bare oak counter crosses the room, and behind it, set into the paneling, are a brass speaking tube with a whistle in its mouth and the shuttered hatch of a dumbwaiter. A card stands on the counter. Under your feet, in the boards behind it, a trapdoor is shut with a padlock. The street is back east.
+  exits:
+    east:
+      destination: /world/eternal-city/market-street/place/far-end
+  details:
+    bins:
+      keywords: [bins, bin, lattice, diamonds, openings, eyes, walls]
+      description: |
+        Oak laths crossed into diamonds, floor to beams, each diamond just wide enough for a bottle laid on its side. Looking at them is like being looked at by a crowd. They are the cellar's face; what is kept is kept below.
+    card:
+      keywords: [card, sign, notice]
+      description: |
+        A card in a brass frame, in a copperplate hand: TRADE ONLY · ASK THE CELLAR.
+    trapdoor:
+      keywords: [trapdoor, trap, padlock, cellar, lock]
+      description: |
+        A square trapdoor of heavy planks with iron straps, locked with a padlock the size of a fist. The cellar is down there. The padlock has no keyhole on this side worth trying.
+  props:
+    - /world/eternal-city/market-street/thing/wine-merchant-counter
+    - /world/eternal-city/market-street/thing/electric-light/wine-merchant-light

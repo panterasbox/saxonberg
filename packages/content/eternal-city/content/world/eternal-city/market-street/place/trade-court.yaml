@@ -1,0 +1,39 @@
+# The Trade Court — worn cobbles, a square of sky, an oak loading dock:
+# deliveries are never seen, only their evidence (eternal-city-slate § 6o
+# room 9). Restaurant Supply opens east.
+#
+# ⚠ The slate stands a freight terminal on the dock (§ 6o item 12). Freight
+# is out of this build (alpha-places Non-goals), so the dock stands bare.
+extends: /world/eternal-city/market-street/place/kind/outdoor
+data:
+  coords: { x: 1, y: 2, z: 0 }
+  shortDescription: The Trade Court
+  keywords: [court, "trade court", yard, cobbles]
+  register: proper
+  _address: market-street/trade-court
+  longDescription: |
+    A narrow court of worn cobbles, walled in gray stone on three sides with a square of sky overhead. Along the north wall runs an oak loading dock at the height of a wagon bed, its edge shod with iron, and behind it a pair of green sliding doors stand shut on their rails. Empty crates are stacked at one end, each one stenciled with the importer's broad arrow. Two wheel ruts run across the cobbles to the dock, though no wheels have left any mark today. East, a glazed door is lettered RESTAURANT SUPPLY; the archway back to the street is west.
+  exits:
+    west:
+      destination: /world/eternal-city/market-street/place/far-end
+    east:
+      destination: /world/eternal-city/market-street/place/restaurant-supply
+  details:
+    dock:
+      keywords: [dock, "loading dock", platform, oak]
+      description: |
+        Heavy oak planks on stone piers, waist-high, the leading edge shod with an iron strip worn bright in two places where wheels would meet it. Nothing waits on it. Everything that is ever delivered here has already been delivered.
+    doors:
+      keywords: [doors, door, sliding, rails, rail]
+      description: |
+        Two broad doors of green-painted planking hung from iron rollers on a rail above the dock. A bar drops across them in an iron keeper on the inside, out of reach.
+    crates:
+      keywords: [crates, crate, arrow, stencil, stencils]
+      description: |
+        Plain pine crates, nailed and empty, each one stenciled on the side with a broad arrow in black — the importer's mark, the same on every crate, saying only that this came from somewhere else.
+    ruts:
+      keywords: [ruts, rut, wheels, tracks, cobbles]
+      description: |
+        Two grooves worn into the cobbles a wagon's width apart, running from the arch to the dock. They are old and smooth and deep. There is no fresh mud in them, no straw, no hoofprint. Whatever wears them comes and goes unseen.
+  props:
+    - /world/eternal-city/market-street/thing/electric-light/dock-lamp

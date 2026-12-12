@@ -1,0 +1,44 @@
+# Market Street, the corner — where the street begins, and where a traveler
+# steps out of the TPA booth (eternal-city-slate § 6o room 2). Goodkin's
+# branch opens west; the street runs north to the middle.
+#
+# ⭐ "Gray", not the slate's "grey" — American English (CLAUDE.md); the
+# requirements' transcript quotes the line as `Grey slabs run …`, and the
+# shipped spelling is the house's.
+extends: /world/eternal-city/market-street/place/kind/street
+data:
+  coords: { x: 0, y: 0, z: 0 }
+  shortDescription: Market Street, the corner
+  keywords: [street, corner, market, "market street"]
+  register: proper
+  _address: market-street/corner
+  longDescription: |
+    Gray slabs run between green iron lampposts, each one crowned with a frosted globe, and a green bench waits at the curb with not a scuff on it. The shopfronts stand unbroken from here to the far end, lacquer and brass and gold leaf, as though the street had been ordered whole from a catalog and delivered in a single night — and nobody stands behind any of their counters. On the corner itself the TPA booth keeps its post, painted to match the lampposts. West, a frontage of warm sunrise stone breaks the gray: Goodkin's. The street runs on north.
+  exits:
+    north:
+      destination: /world/eternal-city/market-street/place/middle
+    west:
+      destination: /world/eternal-city/market-street/place/goodkins
+  details:
+    lamps:
+      keywords: [lamps, lamppost, lampposts, post, posts, globe, globes, plate, plates]
+      description: |
+        Fluted green iron, cast in one long pour from foot to crown, with a frosted glass globe on top like a moon kept in a jar. A small enamel plate is bolted to each at eye height: MARKET ST., in white capitals on green. A black cable runs from post to post overhead, and the lamps hang from it.
+    bench:
+      keywords: [bench, seat]
+      description: |
+        A green slatted bench on curled iron legs, set square to the curb. The paint has never been sat through, the slats never carved with anybody's initials. It looks less like a place to rest than a picture of one.
+    pavement:
+      keywords: [pavement, slabs, slab, curb, stone]
+      description: |
+        Great gray slabs, each exactly the size of the last, laid so close a coin would not slip between them. No gum, no cracks, no worn path where feet have gone. The street has been walked, surely. It does not show it.
+    shopfronts:
+      keywords: [shopfronts, shopfront, fronts, shops, windows, frontages]
+      description: |
+        Black lacquer, brass kickplates and gold-leaf lettering, one shop after another up the street to the far end — every sign straight, every window clean, every door shut and waiting. Nobody stands inside any of them.
+    goodkin:
+      keywords: [goodkin, "goodkin's", sunrise, facade, frontage, branch]
+      description: |
+        The one warm front on a cool street: sunrise stone in bands of rose and amber and gold, a smiling sun carved over the door with rays running out to the corners, and GOODKIN'S · MARKET STREET BRANCH lettered beneath it. The door stands open to the west. The sun's eyes are carved wide, and they follow nothing, which is somehow worse.
+  props:
+    - /world/eternal-city/market-street/thing/booth

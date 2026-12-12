@@ -1,0 +1,10 @@
+# The Wine and Spirits Merchant's import of sparkling wine (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 5z.
+extends: /world/eternal-city/market-street/thing/kind/bottle
+data:
+  shortDescription: bottle of sparkling wine
+  keywords: [wine, sparkling, bottle, "bottle of sparkling wine"]
+  interiorCapacity: 0.75
+  interiorMaterial: /trade/winemaking/idea/material/sparkling
+  interiorAmount: 0.75
+  longDescription: "A corked 750 ml bottle of house sparkling wine, its cork wired down under a foil cap, labeled in plain type: HOUSE SPARKLING WINE · IMPORTED BY THE WINE AND SPIRITS MERCHANT, MARKET STREET."

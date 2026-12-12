@@ -1,0 +1,8 @@
+# The trade court's lamp — a caged bulb over the loading dock.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: dock lamp
+  keywords: [lamp, light, cage, bracket]
+  longDescription: >-
+    A bulb in a wire cage on an iron bracket above the dock doors, its
+    green enamel reflector tipped down over the boards.

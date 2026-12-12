@@ -1,0 +1,5 @@
+# The Grocer's import of syrup (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 3z.
+extends: /trade/cooking/thing/package/syrup
+data:
+  longDescription: "A squat half-liter bottle of clear sugar syrup, labeled in the grocer's clean black hand: SIMPLE SYRUP · IMPORTED BY THE GROCER, MARKET STREET."

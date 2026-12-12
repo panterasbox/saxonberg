@@ -1,0 +1,6 @@
+# Restaurant Supply's import of flute (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 3z.
+extends: /trade/hospitality/thing/serving-vessel/flute
+data:
+  keywords: [flute, glass, champagne-flute, champagne, "champagne flute"]
+  longDescription: "A tall stemmed champagne flute, new from the crate, a small white card tied to it in a draftsman's hand: CHAMPAGNE FLUTE · IMPORTED BY RESTAURANT SUPPLY, MARKET STREET."

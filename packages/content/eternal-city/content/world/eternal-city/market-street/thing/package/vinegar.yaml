@@ -1,0 +1,10 @@
+# The Grocer's import of vinegar (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 1z.
+extends: /world/eternal-city/market-street/thing/kind/bottle
+data:
+  shortDescription: bottle of vinegar
+  keywords: [vinegar, bottle, "bottle of vinegar"]
+  interiorCapacity: 0.5
+  interiorMaterial: /trade/winemaking/idea/material/wine-vinegar
+  interiorAmount: 0.5
+  longDescription: "A half-liter bottle of red wine vinegar, corked, labeled in the grocer's clean black hand: WINE VINEGAR · IMPORTED BY THE GROCER, MARKET STREET."

@@ -1,0 +1,9 @@
+# The Wine and Spirits Merchant's import of lager (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 30z.
+extends: /world/eternal-city/market-street/thing/kind/keg
+data:
+  shortDescription: keg of lager
+  keywords: [keg, lager, beer, "keg of lager"]
+  interiorMaterial: /trade/brewing/idea/material/lager
+  interiorAmount: 20
+  longDescription: "A twenty-liter steel keg of lager, about forty pints, heavy as a sack of coal, with a tap-coupler on its crown and a brass tag riveted to its shoulder: LAGER · IMPORTED BY THE WINE AND SPIRITS MERCHANT, MARKET STREET."

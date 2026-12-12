@@ -1,0 +1,29 @@
+# The Greengrocer's counter — one self-service, trade-only Stock (eternal-city-slate
+# § 6i), described as the shop's own machine. Every line is an import (no
+# `from:`): the reset sweep clones it to par. Prices are § 6d's (alpha-places G3).
+extends: /world/eternal-city/market-street/thing/trade-counter
+data:
+  shortDescription: wall of little glass doors
+  keywords: [doors, door, wall, counter, automat, cubbies, cubby]
+  longDescription: "The hall's three walls of little glass doors, each a hand's breadth square with a brass knob and a tag behind its pane, and every one latched until somebody pays. A small enamel card is screwed to the wall at eye height: TRADE ONLY. The prices are posted on a brass board beside it, for the trade."
+  businessPath: /world/eternal-city/market-street/idea/greengrocer
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/crate/limes, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/crate/lemons, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/crate/oranges, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/crate/grapefruit, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/crate/mint, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/crate/cranberries, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/crate/olives, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/crate/cherries, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/ice, par: 6 }
+  prices:
+    /world/eternal-city/market-street/thing/crate/limes: 2
+    /world/eternal-city/market-street/thing/crate/lemons: 2
+    /world/eternal-city/market-street/thing/crate/oranges: 2
+    /world/eternal-city/market-street/thing/crate/grapefruit: 2
+    /world/eternal-city/market-street/thing/crate/mint: 1
+    /world/eternal-city/market-street/thing/crate/cranberries: 2
+    /world/eternal-city/market-street/thing/crate/olives: 3
+    /world/eternal-city/market-street/thing/crate/cherries: 3
+    /world/eternal-city/market-street/thing/package/ice: 1

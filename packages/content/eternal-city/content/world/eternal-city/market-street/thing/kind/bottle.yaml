@@ -1,0 +1,14 @@
+# A Market Street import bottle — the kind for the imports no trade pack
+# bottles yet (vermouth, wine, vinegar): a corked glass bottle. Each row
+# states what is in it, how much, and its label.
+#
+# Its vessel kind is `bottle` — the tie between this row and the bottle
+# once it is emptied.
+#
+# ABSTRACT: a kind, never a thing.
+abstract: true
+class: /platform/thing/Package
+data:
+  _materialPath: /stuff/idea/material/glass/glass
+  category: bottle
+  closure: sealed

@@ -1,0 +1,9 @@
+# The Grocer's import of grapefruit soda (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 2z.
+extends: /trade/bottling/thing/grapefruit-soda
+data:
+  keywords: [grapefruit-soda, soda, bottle, mixer, grapefruit, "two-liter bottle of grapefruit soda"]
+  shortDescription: two-liter bottle of grapefruit soda
+  interiorCapacity: 2
+  interiorAmount: 2
+  longDescription: "A tall two-liter screw-capped bottle of grapefruit soda, the label typed in the grocer's clean black hand: GRAPEFRUIT SODA · IMPORTED BY THE GROCER, MARKET STREET."

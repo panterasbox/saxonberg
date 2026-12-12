@@ -1,0 +1,5 @@
+# The Grocer's import of orange juice (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 2z.
+extends: /trade/bottling/thing/orange-juice
+data:
+  longDescription: "A one-liter screw-capped bottle of orange juice, the label typed in the grocer's clean black hand: ORANGE JUICE · IMPORTED BY THE GROCER, MARKET STREET."

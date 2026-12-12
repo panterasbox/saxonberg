@@ -1,0 +1,49 @@
+# The Wine and Spirits Merchant's counter — one self-service, trade-only Stock (eternal-city-slate
+# § 6i), described as the shop's own machine. Every line is an import (no
+# `from:`): the reset sweep clones it to par. Prices are § 6d's (alpha-places G3).
+extends: /world/eternal-city/market-street/thing/trade-counter
+data:
+  shortDescription: speaking tube
+  keywords: [tube, whistle, dumbwaiter, hatch, counter, speaking]
+  longDescription: "A brass speaking tube comes out of the paneling behind the bare counter, a whistle stoppered in its mouth, and beside it the shuttered hatch of a dumbwaiter. You call your order down the tube; nobody answers, and the dumbwaiter rises with it. A brass board beside the hatch posts the trade prices."
+  businessPath: /world/eternal-city/market-street/idea/wine-merchant
+  skin:
+    greet: |-
+      The whistle shrills down the tube.
+      The dumbwaiter rises.
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/gin, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/vodka, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/whiskey, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/light-rum, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/dark-rum, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/tequila, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/orange-liqueur, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/bitter-liqueur, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/aperitivo, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/spirit-bottle/bitters, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/dry-vermouth, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/sweet-vermouth, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/red-wine, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/white-wine, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/sparkling-wine, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/ale, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/package/lager, par: 4 }
+  prices:
+    /world/eternal-city/market-street/thing/spirit-bottle/gin: 10
+    /world/eternal-city/market-street/thing/spirit-bottle/vodka: 10
+    /world/eternal-city/market-street/thing/spirit-bottle/whiskey: 10
+    /world/eternal-city/market-street/thing/spirit-bottle/light-rum: 10
+    /world/eternal-city/market-street/thing/spirit-bottle/dark-rum: 10
+    /world/eternal-city/market-street/thing/spirit-bottle/tequila: 10
+    /world/eternal-city/market-street/thing/spirit-bottle/orange-liqueur: 14
+    /world/eternal-city/market-street/thing/spirit-bottle/bitter-liqueur: 14
+    /world/eternal-city/market-street/thing/spirit-bottle/aperitivo: 14
+    /world/eternal-city/market-street/thing/spirit-bottle/bitters: 8
+    /world/eternal-city/market-street/thing/package/dry-vermouth: 7
+    /world/eternal-city/market-street/thing/package/sweet-vermouth: 7
+    /world/eternal-city/market-street/thing/package/red-wine: 5
+    /world/eternal-city/market-street/thing/package/white-wine: 5
+    /world/eternal-city/market-street/thing/package/sparkling-wine: 5
+    /world/eternal-city/market-street/thing/package/ale: 30
+    /world/eternal-city/market-street/thing/package/lager: 30

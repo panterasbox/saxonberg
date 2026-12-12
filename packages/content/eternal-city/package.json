@@ -2,18 +2,36 @@
   "name": "@saxonberg/content-eternal-city",
   "version": "0.1.0",
   "private": true,
-  "description": "The Eternal City (the real Terminus) — Market Street: the market district where Dave's Bar buys, its four trade shops, Goodkin's branch and the TPA booth.",
+  "description": "The Eternal City (the real Terminus) \u2014 Market Street: the market district where Dave's Bar buys, its four trade shops, Goodkin's branch and the TPA booth.",
   "type": "module",
   "dependencies": {
     "@saxonberg/content-arcana": "workspace:*",
+    "@saxonberg/content-base-library": "workspace:*",
     "@saxonberg/content-corpo-goodkin": "workspace:*",
     "@saxonberg/content-energy": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/content-saxonberg-lounge": "workspace:*",
     "@saxonberg/content-tpa": "workspace:*",
+    "@saxonberg/content-trade-bottling": "workspace:*",
+    "@saxonberg/content-trade-brewing": "workspace:*",
+    "@saxonberg/content-trade-cooking": "workspace:*",
+    "@saxonberg/content-trade-distilling": "workspace:*",
+    "@saxonberg/content-trade-farming": "workspace:*",
     "@saxonberg/content-trade-hospitality": "workspace:*",
     "@saxonberg/content-trade-shopkeeping": "workspace:*",
+    "@saxonberg/content-trade-winemaking": "workspace:*",
     "@saxonberg/server": "workspace:*",
     "@saxonberg/types": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^2.0.0",
+    "yaml": "^2.8.2"
   }
 }

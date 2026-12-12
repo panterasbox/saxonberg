@@ -1,0 +1,6 @@
+# Restaurant Supply's import of collins (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 2z.
+extends: /trade/hospitality/thing/serving-vessel/collins
+data:
+  keywords: [collins, glass, "collins glass"]
+  longDescription: "A tall, narrow collins glass, taller than the highball, new from the crate, a small white card tied to it in a draftsman's hand: COLLINS GLASS · IMPORTED BY RESTAURANT SUPPLY, MARKET STREET."

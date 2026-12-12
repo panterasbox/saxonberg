@@ -1,0 +1,7 @@
+# The Grocer's import of sugar (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 1z.
+extends: /trade/cooking/thing/package/sugar-sack
+data:
+  interiorCapacity: 1
+  interiorAmount: 0.625
+  longDescription: "A small one-kilo sack of white sugar, its neck tied with string, stenciled: SUGAR · 1 KG · IMPORTED BY THE GROCER, MARKET STREET."

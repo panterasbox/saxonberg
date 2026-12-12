@@ -1,0 +1,33 @@
+# Restaurant Supply's counter — one self-service, trade-only Stock (eternal-city-slate
+# § 6i), described as the shop's own machine. Every line is an import (no
+# `from:`): the reset sweep clones it to par. Prices are § 6d's (alpha-places G3).
+extends: /world/eternal-city/market-street/thing/trade-counter
+data:
+  shortDescription: order desk
+  keywords: [desk, slip, slips, tube, conveyor, rollers, hatch, counter]
+  longDescription: "A sloping desk with a pad of order slips and a pencil on a chain. Beside it a brass pneumatic tube rises into the ceiling with a carrier waiting in its mouth, and a roller conveyor slopes down out of a hatch in the wall to a stop at the desk's end. A card on the desk reads TRADE ONLY, with the prices beneath it in a draftsman's hand."
+  businessPath: /world/eternal-city/market-street/idea/restaurant-supply
+  skin:
+    greet: |-
+      The tube thumps.
+      Something rattles down the rollers.
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/serving-vessel/coupe, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/serving-vessel/tumbler, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/serving-vessel/highball, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/serving-vessel/collins, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/serving-vessel/pint, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/serving-vessel/wine-glass, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/serving-vessel/flute, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/serving-vessel/mug, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/market-street/thing/serving-vessel/copper-mug, par: 12 }
+  prices:
+    /world/eternal-city/market-street/thing/serving-vessel/coupe: 3
+    /world/eternal-city/market-street/thing/serving-vessel/tumbler: 2
+    /world/eternal-city/market-street/thing/serving-vessel/highball: 2
+    /world/eternal-city/market-street/thing/serving-vessel/collins: 2
+    /world/eternal-city/market-street/thing/serving-vessel/pint: 2
+    /world/eternal-city/market-street/thing/serving-vessel/wine-glass: 3
+    /world/eternal-city/market-street/thing/serving-vessel/flute: 3
+    /world/eternal-city/market-street/thing/serving-vessel/mug: 2
+    /world/eternal-city/market-street/thing/serving-vessel/copper-mug: 3

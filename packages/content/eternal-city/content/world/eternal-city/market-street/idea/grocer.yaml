@@ -1,0 +1,9 @@
+# The Grocer — a state shop (eternal-city-slate § 2): dry and shelf-stable goods: sugar, coffee, syrup, juices, soda and tonic, vinegar.
+# Operates its one self-service, trade-only counter (where `buy` settles)
+# and its room.
+extends: /world/eternal-city/market-street/idea/state-shop
+data:
+  name: "The Grocer"
+  operatingLocations:
+    - /world/eternal-city/market-street/thing/grocer-counter
+    - /world/eternal-city/market-street/place/grocer

@@ -1,0 +1,6 @@
+# Restaurant Supply's import of copper mug (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 3z.
+extends: /trade/hospitality/thing/serving-vessel/copper-mug
+data:
+  keywords: [copper-mug, copper, mug, mule-mug, "copper mug"]
+  longDescription: "A hammered copper mug with a brass handle, new from the crate, a small white card tied to it in a draftsman's hand: COPPER MUG · IMPORTED BY RESTAURANT SUPPLY, MARKET STREET."

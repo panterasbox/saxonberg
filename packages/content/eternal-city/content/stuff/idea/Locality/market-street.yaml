@@ -1,0 +1,13 @@
+# Market Street — the market district of the real Terminus, and for now a
+# street on its own in the middle of nothing (eternal-city-slate § 0b, § 6n).
+# Nothing in the content headlines a city: its name on the board and in the
+# breadcrumb is only *Market Street*.
+class: /platform/idea/Locality
+data:
+  name: Market Street
+  _address: market-street
+  # ⭐ Its street lamps (alpha-places D25): the three stretches of the
+  # street are loads on the Market Street feeder, which the intertie in
+  # the alley feeds. A locality with no supply lights nothing.
+  _publicLighting:
+    supply: /system/energy/idea/GridCatalogue

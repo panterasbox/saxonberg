@@ -1,0 +1,8 @@
+# Restaurant Supply's light — the green-shaded lamps over the cabinets.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: row of cabinet lamps
+  keywords: [lamps, lamp, light, shades, shade]
+  longDescription: >-
+    Green glass shades on brass arms, one over each cabinet, angled so
+    that the light falls straight down onto the samples.

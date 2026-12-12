@@ -1,0 +1,9 @@
+# The Greengrocer's import of cranberries (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 2z.
+extends: /world/eternal-city/market-street/thing/kind/bag
+data:
+  shortDescription: bag of cranberries
+  keywords: [cranberries, cranberry, bag, produce, "bag of cranberries"]
+  props:
+    - { template: /trade/farming/thing/provision/cranberry, count: 24 }
+  longDescription: "A small green string bag of two dozen cranberries, hard and red as beads, with a paper tag: CRANBERRIES · IMPORTED BY THE GREENGROCER, MARKET STREET."

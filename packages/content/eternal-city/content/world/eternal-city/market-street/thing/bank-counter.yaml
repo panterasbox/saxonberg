@@ -1,0 +1,36 @@
+# Goodkin's machines — the Market Street branch's one `BankCounter`,
+# described as the wall of machines (eternal-city-slate § 6e: an unstaffed
+# branch; one vault, so one counter — three would split the float three
+# ways). Its contents are the vault (the till, secured: vault coin leaves
+# only through the banking verbs).
+#
+# `self-service`: the branch is open around the clock with nobody in it.
+# Its voice is plain and Goodkin's (alpha-places D15), said around the
+# banking verbs' own line.
+#
+# The branch Business is found from this counter's path through its
+# `operatingLocations` (`idea/goodkins`).
+class: /platform/thing/BankCounter
+data:
+  shortDescription: row of Goodkin machines
+  keywords: [machines, machine, counter, bank, goodkin, row, keys, slot]
+  register: definite
+  longDescription: |
+    Five machines stand shoulder to shoulder along the wall, each as tall as a man and enameled in sunrise colors — rose at the base, gold at the crown — with a smiling sun in a brass ring above a small round window. Each has a slot for coin, a slot for cards, a row of brass keys and a brass grille where whatever it gives you is handed out. They are joined behind the wall to the one vault, and they serve whoever comes, at any hour.
+  corpoKey: goodkin
+  staffingPolicy: self-service
+  skin:
+    greet: "Hello, neighbor."
+    served: "There you go, neighbor."
+  # Goodkin's fee schedule (the Terminus branch's): the core custodial
+  # loop is free everywhere; the one live fee is a light cross-corpo wire
+  # fee. Lending ships and sits idle — all credit is business credit.
+  terms:
+    minBalance: 0
+    openingFee: 0
+    transactionFee: 0
+    wireFee: 0
+    crossCorpoFee: 2
+    cardReissueFee: 0
+    loanRatePerGameYear: 0.05
+    repaymentShare: 0.25

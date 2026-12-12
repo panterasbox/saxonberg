@@ -1,0 +1,8 @@
+# The alley's lamp — a caged bulb over the intertie's grille.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: caged lamp
+  keywords: [lamp, light, cage]
+  longDescription: >-
+    A bulb in a heavy wire cage bolted above the grille, wired straight
+    from the cabinet it lights.

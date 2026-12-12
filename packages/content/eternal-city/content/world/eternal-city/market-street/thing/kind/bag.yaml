@@ -1,0 +1,10 @@
+# A Market Street produce bag — the greengrocer's net bag, an open
+# container of a count of fruit (the `Crate` shape: the clones land
+# inside it). Whole zorkmids force trade pack sizes (eternal-city-slate
+# § 6d): a lime is worth less than one, so limes come by the bag.
+#
+# ABSTRACT: a kind, never a thing.
+abstract: true
+class: /platform/thing/Crate
+data:
+  _materialPath: /stuff/idea/material/textile/jute

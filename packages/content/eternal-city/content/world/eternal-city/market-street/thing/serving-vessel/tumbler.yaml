@@ -1,0 +1,7 @@
+# Restaurant Supply's import of tumbler (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 2z.
+extends: /trade/hospitality/thing/serving-vessel/rocks
+data:
+  shortDescription: tumbler
+  keywords: [tumbler, rocks, glass, old-fashioned-glass]
+  longDescription: "A heavy-bottomed tumbler, short and straight-sided, for a drink on the rocks, new from the crate, a small white card tied to it in a draftsman's hand: TUMBLER · IMPORTED BY RESTAURANT SUPPLY, MARKET STREET."

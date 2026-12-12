@@ -1,0 +1,8 @@
+# The merchant's light — one lamp over the counter, and the dark beyond.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: counter lamp
+  keywords: [lamp, light, shade]
+  longDescription: >-
+    A single lamp under a deep green glass shade, hung low over the
+    counter on a chain from the beams; past its circle the bins go dark.

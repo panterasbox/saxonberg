@@ -1,0 +1,33 @@
+# The Greengrocer — a cool narrow hall walled with little glass doors: the
+# automat, put where goods are fresh and sold one at a time
+# (eternal-city-slate § 6o room 5). One self-service, trade-only counter,
+# described as the wall of doors. The gap where hands would fill the
+# doors is the nightly sweep made visible — described, never interactive.
+extends: /world/eternal-city/market-street/place/kind/premises
+data:
+  coords: { x: -1, y: 1, z: 0 }
+  shortDescription: The Greengrocer
+  keywords: [greengrocer, shop, hall]
+  register: proper
+  _address: market-street/greengrocer
+  longDescription: |
+    A long, narrow hall, cool as a cellar, walled on three sides with little glass doors from the tiled floor to the height of a reaching hand — it is like standing inside a honeycomb with a lamp in every cell. The air smells green: citrus peel and cut stems and wet leaves. Somewhere behind the walls a compressor draws long, slow breaths. Between two columns of the doors, a narrow gap runs up into the dark, just wide enough for a pair of hands to reach in and fill them from behind; there are no hands. The street is back east.
+  exits:
+    east:
+      destination: /world/eternal-city/market-street/place/middle
+  details:
+    gap:
+      keywords: [gap, slot, hands, back, behind]
+      description: |
+        A slot between two columns of doors, a forearm wide, running from the floor up into darkness. Look along it and you can see the backs of the little cubbies, each with a hinged flap where something could be slid in from behind. The flaps are shut. Nothing moves in there, and nothing ever seems to.
+    compressor:
+      keywords: [compressor, breath, breaths, hum, cold]
+      description: |
+        You cannot see it, only hear it: a long in-breath, a pause, a long out-breath, somewhere behind the wall of doors. It keeps the hall cold enough to fog a breath.
+    floor:
+      keywords: [floor, tiles, tile]
+      description: |
+        Small hexagonal tiles, white with a border of green, clean enough to eat from and slightly damp, as though freshly mopped by nobody.
+  props:
+    - /world/eternal-city/market-street/thing/greengrocer-counter
+    - /world/eternal-city/market-street/thing/electric-light/greengrocer-light

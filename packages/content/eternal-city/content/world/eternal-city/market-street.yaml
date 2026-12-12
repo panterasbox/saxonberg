@@ -1,0 +1,19 @@
+# /world/eternal-city/market-street — Market Street's zone: a grid, as every
+# place plots on some coordinate system (the lounge's precedent).
+#
+# The street runs south to north — the corner (0,0), the middle (0,1), the
+# far end (0,2) against the high wall — with the premises either side of
+# it, the trade court and the restaurant supply store east of the far end,
+# and the alley tucked northwest between the merchant and the wall. The
+# order is the run's (eternal-city-slate § 6o): the bank, the produce, the
+# spirits, the court.
+#
+# Ownership lives in the gated `parcels` collection (the pack's title
+# claims), never on this editable zone row.
+class: /platform/idea/zone/CartesianZone
+data:
+  name: market-street
+  # The Locality `market-street` claims this address.
+  _address: market-street
+  # 10 m cells — a stretch of street, a shop front deep.
+  cellSize: 10.0

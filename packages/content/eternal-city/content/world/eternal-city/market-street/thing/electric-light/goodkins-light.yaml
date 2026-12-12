@@ -1,0 +1,9 @@
+# Goodkin's lights — the sunburst fitting at the ceiling's gold band.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: sunburst light
+  keywords: [light, sunburst, fitting, lamp]
+  longDescription: >-
+    A fitting of frosted glass rays set in a gilded ring at the top of the
+    wall, shaped like the sun coming up — one more smiling face, if you
+    look at it long enough.

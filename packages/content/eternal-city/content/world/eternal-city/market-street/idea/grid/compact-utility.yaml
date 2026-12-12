@@ -1,0 +1,19 @@
+# The Compact Utility — Market Street's power utility: a state utility,
+# whose tariff is a public price (eternal-city-slate § 6k; power-utility
+# U6's municipal default, one level up). The intertie's plate names it:
+# COMPACT UTILITY · MARKET STREET INTERTIE.
+#
+# Owned by the Compact, as the shops beside it are — so it extends what a
+# state shop states (the Prime Minister's office appoints; it banks at
+# Goodkin) and is a Utility. Its rate moves with the intertie's import
+# price, and it sells at cost: no margin, a public enterprise's price.
+# The street and every premises on it are one pen with the utility, so by
+# the pen rule nothing on Market Street posts a bill.
+extends: /world/eternal-city/market-street/idea/state-shop
+class: /system/energy/idea/Utility
+data:
+  name: Compact Utility
+  feeders: [market-street]
+  # Its house is kept at the intertie, where the import is metered.
+  operatingLocations:
+    - /world/eternal-city/market-street/thing/intertie

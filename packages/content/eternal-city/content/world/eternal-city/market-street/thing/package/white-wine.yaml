@@ -1,0 +1,10 @@
+# The Wine and Spirits Merchant's import of white wine (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 5z.
+extends: /world/eternal-city/market-street/thing/kind/bottle
+data:
+  shortDescription: bottle of white wine
+  keywords: [wine, white, bottle, "bottle of white wine"]
+  interiorCapacity: 0.75
+  interiorMaterial: /trade/winemaking/idea/material/white
+  interiorAmount: 0.75
+  longDescription: "A corked 750 ml bottle of house white wine, straw-gold through the clear glass, labeled in plain type: HOUSE WHITE WINE · IMPORTED BY THE WINE AND SPIRITS MERCHANT, MARKET STREET."

@@ -1,0 +1,50 @@
+# Goodkin's, Market Street Branch — the one warm room on a cool street
+# (eternal-city-slate § 6e, § 6o room 3). Unstaffed: one `BankCounter`
+# fixture described as the wall of machines (one vault — three counters
+# would split the float three ways), self-service, with Goodkin's plain
+# voice. The steel door is the vault — the counter's contents, glimpsed.
+# The card kiosk (spending grants, unbuilt) is described, never a fixture.
+extends: /world/eternal-city/market-street/place/kind/premises
+data:
+  coords: { x: -1, y: 0, z: 0 }
+  shortDescription: "Goodkin's, Market Street Branch"
+  keywords: [bank, goodkin, "goodkin's", branch, lobby]
+  register: proper
+  _address: market-street/goodkins
+  longDescription: |
+    Stepping in from the street is like stepping into a held breath of summer. The walls rise in broad painted bands of sunrise — rose, then coral, then amber, then gold at the ceiling — and the carpet is so thick it swallows your footsteps whole. There is a smell of fresh bread, warm and close, though there is no oven anywhere and no bread. Across the far wall stands a row of Goodkin machines in sunrise enamel, each with its slot and its brass keys and a small smiling sun above its glass. A slim kiosk waits beside them, and past them a round steel door is set into the back wall. Over it all, lettered in gold: WE TAKE CARE OF OUR OWN. The street is back east.
+  exits:
+    east:
+      destination: /world/eternal-city/market-street/place/corner
+  details:
+    sun:
+      keywords: [sun, suns, mascot, face, smile, eyes]
+      description: |
+        The smiling sun is everywhere — over each machine, on the carpet's border, on the kiosk, on the round door, in the bands of the wall where the gold meets the ceiling. Always the same round face, the same wide smile, the same eyes open wide in delight. They follow nothing, which is somehow worse.
+    bands:
+      keywords: [bands, walls, wall, sunrise, paint, ceiling]
+      description: |
+        Broad horizontal bands of color, each one painted flat and true: dusky rose at the floor, coral above it, amber, then a gold that runs up into the ceiling as if the room were forever on the point of morning.
+    carpet:
+      keywords: [carpet, floor, rug]
+      description: |
+        Deep pile the color of honey, with a border of little suns all the way round. It is the softest thing on Market Street by a wide margin.
+    bread:
+      keywords: [bread, smell, scent, oven]
+      description: |
+        Warm bread, just out of the oven, close enough to taste. You look for where it comes from — a vent, a basket, a door to a back kitchen — and there is nothing. It is simply the way the room smells.
+    motto:
+      keywords: [motto, lettering, words, "we take care of our own", own]
+      description: |
+        WE TAKE CARE OF OUR OWN, in tall gold Deco capitals across the top of the wall, with a sunburst at either end. It reads as a promise, and then, if you stand under it long enough, as a description.
+    kiosk:
+      keywords: [kiosk, cards, card, slot, plate]
+      description: |
+        A slim enamel pillar with a sun on its crown, lettered CARDS ISSUED WHILE YOU WAIT. A brass shutter is drawn down over its slot, and the sun on top goes on smiling about it.
+    door:
+      keywords: [door, vault, steel, round]
+      description: |
+        A round steel door taller than a man, set flush in the back wall, its face polished to a soft shine and engraved edge to edge with a sunrise. Great bolts sit in their sockets around its rim. The machines are between you and it; the money comes and goes through them and no other way.
+  props:
+    - /world/eternal-city/market-street/thing/bank-counter
+    - /world/eternal-city/market-street/thing/electric-light/goodkins-light

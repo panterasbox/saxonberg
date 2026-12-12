@@ -1,0 +1,15 @@
+# A Market Street trade counter — the kind the four shops' counters extend
+# (eternal-city-slate § 6i, § 6j; alpha-places D13). Self-service (the
+# shopkeeping twin's policy: a bounded machine, no human), and TRADE ONLY:
+# it sells to somebody buying for a business — a seat that purchases —
+# and refuses anybody else before any money moves.
+#
+# Each counter states its own machine (its words and its voice), its
+# house, its import lines and their prices.
+#
+# ABSTRACT: a kind, never a thing.
+abstract: true
+class: /trade/shopkeeping/thing/Stock
+data:
+  register: definite
+  tradeOnly: true

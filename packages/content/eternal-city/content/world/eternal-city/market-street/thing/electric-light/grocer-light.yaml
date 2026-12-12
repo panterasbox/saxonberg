@@ -1,0 +1,8 @@
+# The grocer's light — a row of brass pendants down the aisle.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: row of pendant lamps
+  keywords: [lamps, lamp, light, pendants, pendant]
+  longDescription: >-
+    Brass pendant lamps with milk-glass shades, hung on rods at exactly
+    the same height all the way down the aisle.

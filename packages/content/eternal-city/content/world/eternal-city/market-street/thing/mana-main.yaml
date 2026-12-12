@@ -1,0 +1,8 @@
+# The Market Street booth's mana line — the spur that feeds its console
+# (alpha-places D1). Seated in the booth, beside the console it feeds.
+extends: /system/arcana/thing/mana-main
+data:
+  seatIn: /world/eternal-city/market-street/thing/booth
+  longDescription: >
+    A slim brass conduit comes up through the booth's floor plate beside
+    the console's base and vanishes into it, warm to the back of a hand.

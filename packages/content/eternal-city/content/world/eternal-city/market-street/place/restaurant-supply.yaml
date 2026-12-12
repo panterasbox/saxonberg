@@ -1,0 +1,34 @@
+# Restaurant Supply — a catalog showroom: one of every glass, wired by the
+# stem in glass cabinets; you write an order slip, send it down a
+# pneumatic tube, and the order rolls out of a hatch on a roller conveyor
+# (eternal-city-slate § 6o room 10). One self-service, trade-only counter,
+# described as the slip, the tube and the conveyor; the samples are
+# scenery, never stock. Glassware now, tools later.
+extends: /world/eternal-city/market-street/place/kind/premises
+data:
+  coords: { x: 2, y: 2, z: 0 }
+  shortDescription: Restaurant Supply
+  keywords: [supply, shop, showroom, "restaurant supply"]
+  register: proper
+  _address: market-street/restaurant-supply
+  longDescription: |
+    A showroom with the hush of a museum. Tall glass cabinets stand in rows under green-shaded lamps, and inside each one, wired upright by the stem or the handle, is one of every glass a bar could want — coupe, flute, highball, tumbler, pint — every sample with a little card beneath it lettered in a draftsman's hand. Along the back wall run long bare shelves, waiting for the bar tools that have not come yet. At the order desk a brass pneumatic tube rises into the ceiling, and beside it a roller conveyor slopes down out of a hatch in the wall. The trade court is back west.
+  exits:
+    west:
+      destination: /world/eternal-city/market-street/place/trade-court
+  details:
+    cabinets:
+      keywords: [cabinets, cabinet, samples, sample, glasses, glassware, wire, wires]
+      description: |
+        Mahogany and plate glass, each cabinet holding a single sample of each glass wired to a velvet board: a shallow coupe, a tall flute, a highball, a heavy-bottomed tumbler, a collins, a pint, a wine glass, a coffee mug and a hammered copper mug. They are for looking at. The ones you buy come down the rollers.
+    cards:
+      keywords: [cards, card, labels, lettering]
+      description: |
+        Small white cards in a fine draftsman's hand, every letter the same height: the glass's name, its measure, and IMPORTED BY RESTAURANT SUPPLY, MARKET STREET.
+    shelves:
+      keywords: [shelves, shelf, tools]
+      description: |
+        Long shelves of bare oak along the back wall, dusted and empty, with brass label-holders waiting for labels. BAR TOOLS, says the only one filled in. Glassware now, tools later.
+  props:
+    - /world/eternal-city/market-street/thing/restaurant-supply-counter
+    - /world/eternal-city/market-street/thing/electric-light/restaurant-supply-light

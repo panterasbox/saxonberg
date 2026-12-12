@@ -1,0 +1,9 @@
+# The Greengrocer's import of mint (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 1z.
+extends: /world/eternal-city/market-street/thing/kind/bag
+data:
+  shortDescription: bunch of mint
+  keywords: [mint, bunch, sprigs, produce, "bunch of mint"]
+  props:
+    - { template: /trade/farming/thing/provision/mint, count: 12 }
+  longDescription: "A bunch of a dozen sprigs of mint, cool and green-smelling, its stems bound in a twist of green paper and a tag: MINT · IMPORTED BY THE GREENGROCER, MARKET STREET."

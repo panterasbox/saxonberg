@@ -1,0 +1,20 @@
+# A stretch of Market Street — the kind the three street rooms extend.
+#
+# Market Street's outdoors (open ground under the sky), lit by the
+# street's own lighting service: a property of the street, never a lamp
+# object. The lamps are a load on the Market Street feeder
+# (alpha-places D25) — 100 W a stretch from dusk to sunrise — so whether
+# they burn is derived from the hour and the line, never stated in prose.
+#
+# ABSTRACT: a kind, never a place.
+abstract: true
+extends: /world/eternal-city/market-street/place/kind/outdoor
+class: /platform/place/Street
+data:
+  publicLighting:
+    flux: 400
+    colorTemperature: 2700
+    # Each stretch's own `lamps` detail is the lampposts it describes.
+    detail: lamps
+    seniority: 1
+    drawW: 100

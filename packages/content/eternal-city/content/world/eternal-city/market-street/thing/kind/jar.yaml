@@ -1,0 +1,8 @@
+# A Market Street jar — the greengrocer's glass jar of olives or cocktail
+# cherries, an open container of a count of fruit (the `Crate` shape).
+#
+# ABSTRACT: a kind, never a thing.
+abstract: true
+class: /platform/thing/Crate
+data:
+  _materialPath: /stuff/idea/material/glass/glass

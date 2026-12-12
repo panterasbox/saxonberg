@@ -1,0 +1,16 @@
+# The Market Street booth — the TPA's standard terminal, street furniture
+# on the corner (fast-travel-slate § The TPA booth; alpha-places D1). The
+# kind is the TPA's: its words inside and out, its door, its tube, its
+# house rule and its clocks. This row states only where it stands and its
+# paint — a detail, merged by key into the kind's (`plate`, `door`,
+# `crown`): the green of Market Street's own lampposts.
+#
+# Temporary here: the TPA belongs in the university district, and this
+# booth goes when that district stands (eternal-city-slate § 6n).
+extends: /system/tpa/thing/booth
+data:
+  seatIn: /world/eternal-city/market-street/place/corner
+  details:
+    paint:
+      keywords: [paint, enamel, green, color]
+      description: The enamel is painted the exact green of Market Street's lampposts, so that from down the street the booth reads as one more piece of the street's iron. Its brass rivets are polished to the same pitch as the lampposts' plates.

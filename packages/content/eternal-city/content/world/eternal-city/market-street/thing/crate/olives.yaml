@@ -1,0 +1,9 @@
+# The Greengrocer's import of olives (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 3z.
+extends: /world/eternal-city/market-street/thing/kind/jar
+data:
+  shortDescription: jar of olives
+  keywords: [olives, olive, jar, produce, "jar of olives"]
+  props:
+    - { template: /trade/farming/thing/provision/olive, count: 24 }
+  longDescription: "A squat glass jar of two dozen green olives packed tight, a green-painted lid screwed down tight and a paper label: OLIVES · IMPORTED BY THE GREENGROCER, MARKET STREET."

@@ -1,0 +1,15 @@
+# A state shop on Market Street — what the four import shops (and the
+# Compact Utility) state alike
+# (eternal-city-slate § 6i–6k). The owner is the Compact; the Prime
+# Minister's office appoints, until anyone needs to. Each is still a
+# Business, with NO seat: there is no clerk work here (§ 6j), and an empty
+# seat would advertise a job with nothing in it. A clerk later is one row.
+#
+# ABSTRACT: a kind is never an organization.
+abstract: true
+class: /platform/idea/Business
+data:
+  appointingAuthority:
+    kind: office
+    office: prime-minister
+  banksAt: goodkin

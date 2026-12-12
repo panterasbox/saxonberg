@@ -1,0 +1,5 @@
+# The Wine and Spirits Merchant's import of aperitivo (eternal-city-slate § 2, § 6d, § 6i):
+# the label names the importer. Stocked on its counter at 14z.
+extends: /trade/distilling/thing/spirit-bottle/aperitivo
+data:
+  longDescription: "A square 750 ml bottle of aperitivo, its wax seal stamped with the importer's broad arrow and its label in plain type: APERITIVO · IMPORTED BY THE WINE AND SPIRITS MERCHANT, MARKET STREET."

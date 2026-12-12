@@ -1,0 +1,23 @@
+# Goodkin's, Market Street Branch — the Business (eternal-city-slate § 6e).
+# A corpo bank on the state's street: Goodkin's own board appoints, the
+# branch sits inside the company, and it banks at itself.
+#
+# No seat: the branch is machines (§ 6e — tellers come later, as seats on
+# this same row, when there is a reason to talk to a person). It operates
+# the machines (the BankCounter) and the lobby.
+class: /platform/idea/Business
+data:
+  # What the branch calls itself on paper — the lender's name on every
+  # loan it holds.
+  name: "Goodkin"
+  appointingAuthority:
+    kind: committee
+    parcel: /corpo/goodkin
+  parentOrganization: /corpo/goodkin
+  banksAt: goodkin
+  # ⭐ Chartered: Goodkin may lend, take deposits and present secured paper
+  # at the reserve's window. The live world's bank — the bar banks here.
+  charter: [bank]
+  operatingLocations:
+    - /world/eternal-city/market-street/thing/bank-counter
+    - /world/eternal-city/market-street/place/goodkins

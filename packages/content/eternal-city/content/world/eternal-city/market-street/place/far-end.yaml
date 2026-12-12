@@ -1,0 +1,48 @@
+# Market Street, the far end — the end that leads nowhere: a high blank
+# wall of the street's own stone. The wine and spirits merchant west, the
+# TRADE ENTRANCE arch east to the court, the alley northwest beside the
+# merchant (eternal-city-slate § 6o room 7). The feeder's first node: the
+# intertie is just up the alley.
+extends: /world/eternal-city/market-street/place/kind/street
+data:
+  coords: { x: 0, y: 2, z: 0 }
+  shortDescription: Market Street, the far end
+  keywords: [street, end, "far end", market, "market street"]
+  register: proper
+  _address: market-street/far-end
+  longDescription: |
+    The street stops dead at a high blank wall of the same gray stone, the last pair of lampposts standing a pace short of it as if they had been told to go no farther. Nothing shows above the wall but sky. West, the wine and spirits merchant keeps a dark front of old green glass, bottle necks turned out to the street behind it like a crowd at a rail. East, a stone archway lettered TRADE ENTRANCE gives onto a court. Between the merchant and the wall an alley slips away northwest, and from somewhere up it comes a low, steady hum. A black cable on porcelain insulators runs down the street from lamppost to lamppost, dropping a line into every shop. The middle of the street is back south.
+  exits:
+    south:
+      destination: /world/eternal-city/market-street/place/middle
+    west:
+      destination: /world/eternal-city/market-street/place/wine-merchant
+    east:
+      destination: /world/eternal-city/market-street/place/trade-court
+    northwest:
+      destination: /world/eternal-city/market-street/place/alley
+  details:
+    lamps:
+      keywords: [lamps, lamppost, lampposts, post, posts, globe, globes]
+      description: |
+        The last two green lampposts on Market Street, a pace from the wall and no closer, their frosted globes on a level with each other. Their MARKET ST. plates face back down the street, toward where people come from.
+    wall:
+      keywords: [wall, end, stone, blank]
+      description: |
+        Gray stone, coursed and pointed as neatly as the pavement, rising three times a man's height with no door, no window, no poster and no mark. Lay a hand on it and it is cool and quite ordinary. It is simply where Market Street ends, and nothing about it suggests there is anything on the other side.
+    merchant:
+      keywords: [merchant, front, glass, bottles, necks]
+      description: |
+        Small square panes of old glass, green and a little wavy, set in black-painted wood. Behind them bottle necks are turned out toward the street in ranks, plain glass with no labels to read from here. A brass plate on the door says THE WINE AND SPIRITS MERCHANT and, underneath, smaller: TRADE ONLY.
+    archway:
+      keywords: [archway, arch, entrance, "trade entrance"]
+      description: |
+        A round-headed arch of the street's gray stone, TRADE ENTRANCE cut into the keystone in square capitals and picked out in green. Through it, worn cobbles and a square of open sky.
+    cable:
+      keywords: [cable, wire, insulators, insulator, line, porcelain]
+      description: |
+        A black cable as thick as a thumb, carried on white porcelain insulators from one lamppost to the next all the way down the street, with a drop line from each post into the shop beside it. It is the street's power, plainly hung where anyone can see it, and it comes from up the alley.
+    hum:
+      keywords: [hum, alley, sound]
+      description: |
+        A low electrical hum from up the alley, steady as breathing. The alley is barely shoulder-wide.
