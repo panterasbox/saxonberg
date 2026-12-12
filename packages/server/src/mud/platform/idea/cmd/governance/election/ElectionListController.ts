@@ -13,6 +13,7 @@ import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { CommandApi } from '../../../../../api/command';
 import { Mml } from '../../../../../api/mml';
 import { FloorApi, type ElectionView } from '../../../../../api/floor';
+import { GrammarApi } from '../../../../../api/grammar';
 import { Refusal } from '../../../../../lib/errors';
 import { CommandController, type ReasonLine } from '../../../../../lib/command/CommandController';
 
@@ -24,8 +25,12 @@ export default class ElectionListController extends CommandController<ElectionLi
   async execute(model: ElectionListModel, context: CommandContext): Promise<void> {
     const house = String(model.house ?? '').trim();
     if (house === '') {
-      const lines: ReasonLine[] = [{ reason: 'floor-election-speakers', facts: {} }];
-      for (const e of await FloorApi.elections()) lines.push(await this.seatLine(e));
+      const elections = await FloorApi.elections();
+      // The seats under one head, by their title (`Speakers:`).
+      const first = elections[0];
+      if (first === undefined) throw new Error('ElectionListController: a body with no house');
+      const lines: ReasonLine[] = [{ reason: 'floor-election-speakers', facts: { seats: GrammarApi.pluralWord(first.seat) } }];
+      for (const e of elections) lines.push(await this.seatLine(e));
       return this.sayRows(context, lines);
     }
     const election = await FloorApi.election(house);
@@ -41,15 +46,15 @@ export default class ElectionListController extends CommandController<ElectionLi
       case 'voting':
         return {
           reason: e.runoff ? 'floor-election-line-runoff' : 'floor-election-line-vote',
-          facts: { house: e.house, until: e.until, names: e.candidates.map((c) => c.name).join(', ') },
+          facts: { houseName: e.houseName, until: e.until, names: e.candidates.map((c) => c.name).join(', ') },
         };
       case 'seated':
         return {
           reason: 'floor-election-line-held',
-          facts: { house: e.house, name: e.name, seated: e.seatedDay, ...(e.attested !== null ? { attested: 'yes' } : {}) },
+          facts: { houseName: e.houseName, name: e.name, seated: e.seatedDay, ...(e.attested !== null ? { attested: 'yes' } : {}) },
         };
       case 'held':
-        return { reason: 'floor-election-line-held', facts: { house: e.house, name: e.name } };
+        return { reason: 'floor-election-line-held', facts: { houseName: e.houseName, name: e.name } };
     }
   }
 
@@ -65,7 +70,7 @@ export default class ElectionListController extends CommandController<ElectionLi
     return {
       reason: 'floor-election-line-open',
       facts: {
-        house: e.house,
+        houseName: e.houseName,
         ...(e.candidates.length > 0 ? { names: e.candidates.map((c) => c.name).join(', ') } : {}),
         ...(closing !== null ? { closing } : {}),
         ...(full ? { full: 'yes' } : {}),
@@ -77,7 +82,7 @@ export default class ElectionListController extends CommandController<ElectionLi
   private async electionLines(e: ElectionView): Promise<ReasonLine[]> {
     switch (e.kind) {
       case 'held':
-        return [{ reason: 'floor-election-line-held', facts: { house: e.house, name: e.name } }];
+        return [{ reason: 'floor-election-line-held', facts: { houseName: e.houseName, name: e.name } }];
       case 'nominations': {
         const lines: ReasonLine[] = [await this.openLine(e, true)];
         if (e.reopened !== null) {
@@ -109,9 +114,9 @@ export default class ElectionListController extends CommandController<ElectionLi
           e.runoff
             ? {
                 reason: 'floor-election-line-runoff',
-                facts: { house: e.house, until: e.until, names: e.candidates.map((c) => c.name).join(', '), full: 'yes' },
+                facts: { houseName: e.houseName, until: e.until, names: e.candidates.map((c) => c.name).join(', '), full: 'yes' },
               }
-            : { reason: 'floor-election-head-voting', facts: { house: e.house, closed: e.closed, until: e.until } },
+            : { reason: 'floor-election-head-voting', facts: { seatName: e.seatName, closed: e.closed, until: e.until } },
         ];
         for (const c of e.candidates) lines.push({ reason: 'floor-election-statement', facts: { ...c } });
         return lines;
@@ -120,7 +125,7 @@ export default class ElectionListController extends CommandController<ElectionLi
         const lines: ReasonLine[] = [
           {
             reason: 'floor-election-head-seated',
-            facts: { house: e.house, name: e.name, seated: e.seated, ...(e.attested !== null ? { attested: 'yes' } : {}) },
+            facts: { seatName: e.seatName, name: e.name, seated: e.seated, ...(e.attested !== null ? { attested: 'yes' } : {}) },
           },
         ];
         if (e.attested !== null) lines.push({ reason: 'floor-election-attested-by', facts: { clerk: e.attested.by, at: e.attested.at } });

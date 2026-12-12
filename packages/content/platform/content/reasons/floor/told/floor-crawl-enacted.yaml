@@ -2,5 +2,6 @@
 facts:
   n: number
   how: text
-says: "Bill {{ n }} is law — {% if how == 'signed' %}signed by the Prime Minister{% elsif how == 'silence' %}enacted by silence{% else %}the houses overrode the veto{% endif %}."
+  executive: text
+says: "Bill {{ n }} is law — {% if how == 'signed' %}signed by the {{ executive }}{% elsif how == 'silence' %}enacted by silence{% else %}the houses overrode the veto{% endif %}."
 topic: system

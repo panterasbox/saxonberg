@@ -1,8 +1,8 @@
 # `election` — a vacant seat with nominations open (the requirements' transcript); `closing` is a `floor-election-closing-short` part. `full`: the line heads `election <house>`, unindented.
 facts:
-  house: text
+  houseName: text
   names: text?
   closing: text?
   full: text?
-says: "{% unless full %}  {% endunless %}{{ house }} House — vacant. Nominations open: {% if names %}{{ names }}{% else %}nobody standing{% endif %}.{% if closing %} Closing them: {{ closing }}.{% endif %}"
+says: "{% unless full %}  {% endunless %}{{ houseName }} — vacant. Nominations open: {% if names %}{{ names }}{% else %}nobody standing{% endif %}.{% if closing %} Closing them: {{ closing }}.{% endif %}"
 topic: system

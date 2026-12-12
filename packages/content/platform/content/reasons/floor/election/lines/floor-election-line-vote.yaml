@@ -1,7 +1,7 @@
 # `election` — a seat whose vote is open (§ The words).
 facts:
-  house: text
+  houseName: text
   until: text
   names: text
-says: "  {{ house }} House — vote open until {{ until }}: {{ names }}."
+says: "  {{ houseName }} — vote open until {{ until }}: {{ names }}."
 topic: system

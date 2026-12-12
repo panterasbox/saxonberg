@@ -1,6 +1,6 @@
 # `chamber release` — the reply (§ The words).
 facts:
-  house: text
+  houseName: text
   n: number
-says: "You release the {{ house }} House's count on bill {{ n }}."
+says: "You release the {{ houseName }}'s count on bill {{ n }}."
 topic: system

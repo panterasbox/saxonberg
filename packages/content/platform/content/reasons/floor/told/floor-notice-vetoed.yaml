@@ -2,5 +2,6 @@
 facts:
   n: number
   reason: text
-says: "The Prime Minister vetoed your bill {{ n }}: \"{{ reason }}\"."
+  executive: text
+says: "The {{ executive }} vetoed your bill {{ n }}: \"{{ reason }}\"."
 topic: system

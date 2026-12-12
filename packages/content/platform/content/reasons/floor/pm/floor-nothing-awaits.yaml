@@ -1,3 +1,5 @@
 # `bill sign` / `bill veto` on a bill that is not awaiting the Prime Minister (§ The words).
-says: "No bill awaits the Prime Minister."
+facts:
+  executive: text
+says: "No bill awaits the {{ executive }}."
 topic: shell.error

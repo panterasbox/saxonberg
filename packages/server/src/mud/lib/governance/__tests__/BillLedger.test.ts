@@ -12,7 +12,7 @@
 import { describe, it, expect } from 'vitest';
 import { BillLedger, type BillEvent, type BillRecord, type FloorWindows } from '../BillLedger';
 import { HouseCount, type HouseBallot, type HouseMember } from '../../vote/HouseCount';
-import type { Stock } from '../../standing/InfluenceStanding';
+import type { BodyShape } from '../Body';
 
 const DAY = 86_400;
 const WEEK = 7 * DAY;
@@ -24,6 +24,9 @@ const WINDOWS: FloorWindows = {
 };
 /** A build period of zero: a position weighs its full standing at once, so a crossing is the moment of the cast. */
 const RULE = { carryShare: 1 / 3, quorumShare: 1 / 3, buildPeriodS: 0 };
+/** The Compact's shape (its body's declaration): three houses, two pass a bill. */
+const COMPACT: BodyShape = { houses: ['capital', 'labor', 'consumer'], passes: 2 };
+type Stock = string;
 
 const T0 = 1_000_000;
 const SECOND = T0 + DAY;
@@ -54,7 +57,7 @@ function count(answer: 1 | 2 | null, sinceS = SECOND): HouseCount {
 /** Every house's count: `carrying` houses supported since `sinceS`, the rest empty. */
 function counts(carrying: Stock[], sinceS = SECOND): Map<Stock, HouseCount> {
   const out = new Map<Stock, HouseCount>();
-  for (const h of ['capital', 'labor', 'consumer'] as Stock[]) out.set(h, count(carrying.includes(h) ? 1 : null, sinceS));
+  for (const h of COMPACT.houses) out.set(h, count(carrying.includes(h) ? 1 : null, sinceS));
   return out;
 }
 
@@ -63,35 +66,35 @@ const kinds = (events: BillEvent[]): string[] =>
 
 describe('stages without a count (D3)', () => {
   it('seeks a second, goes on the floor at its second, and lapses unseconded', () => {
-    expect(new BillLedger(bill()).stateAt(T0 + 1, WINDOWS).stage).toBe('seeking-a-second');
-    expect(new BillLedger(bill([seconded])).stateAt(SECOND, WINDOWS).stage).toBe('on-the-floor');
-    const lapsed = new BillLedger(bill()).stateAt(T0 + 14 * DAY, WINDOWS);
+    expect(new BillLedger(bill(), COMPACT).stateAt(T0 + 1, WINDOWS).stage).toBe('seeking-a-second');
+    expect(new BillLedger(bill([seconded]), COMPACT).stateAt(SECOND, WINDOWS).stage).toBe('on-the-floor');
+    const lapsed = new BillLedger(bill(), COMPACT).stateAt(T0 + 14 * DAY, WINDOWS);
     expect(lapsed.stage).toBe('lapsed');
     expect(lapsed.lapsed).toEqual({ atS: T0 + 14 * DAY, how: 'unseconded' });
     // The lapse is appended by `due`, with its true time.
-    expect(new BillLedger(bill()).due(T0 + 20 * DAY, WINDOWS, null).events).toEqual([
+    expect(new BillLedger(bill(), COMPACT).due(T0 + 20 * DAY, WINDOWS, null).events).toEqual([
       { kind: 'lapsed', atS: T0 + 14 * DAY, how: 'unseconded' },
     ]);
   });
 
   it('an event it does not know throws (P3)', () => {
-    expect(() => new BillLedger(bill([{ kind: 'mystery' } as unknown as BillEvent]))).toThrow(/does not know/);
+    expect(() => new BillLedger(bill([{ kind: 'mystery' } as unknown as BillEvent]), COMPACT)).toThrow(/does not know/);
   });
 });
 
 describe('a crossing, its window, its certification (D15, N1)', () => {
   it('a crossing that still carries at the window\'s end certifies itself', () => {
-    const due = new BillLedger(bill([seconded])).due(SECOND + 4 * DAY, WINDOWS, counts(['capital']));
+    const due = new BillLedger(bill([seconded]), COMPACT).due(SECOND + 4 * DAY, WINDOWS, counts(['capital']));
     expect(kinds(due.events)).toEqual(['crossed:capital', 'certified:capital']);
     const cert = due.events[1]!;
     expect(cert).toMatchObject({ atS: SECOND + 3 * DAY, by: 'itself', support: 100, oppose: 0 });
   });
 
   it('inside the window it waits, and the next deadline is the window\'s end', () => {
-    const due = new BillLedger(bill([seconded])).due(SECOND + DAY, WINDOWS, counts(['capital']));
+    const due = new BillLedger(bill([seconded]), COMPACT).due(SECOND + DAY, WINDOWS, counts(['capital']));
     expect(kinds(due.events)).toEqual(['crossed:capital']);
     expect(due.nextS).toBe(SECOND + 3 * DAY);
-    const after = new BillLedger(bill([seconded, ...due.events]));
+    const after = new BillLedger(bill([seconded, ...due.events]), COMPACT);
     expect(after.houseAt('capital', WINDOWS.certifyWindowS)).toEqual({
       kind: 'waiting',
       crossedAtS: SECOND,
@@ -103,13 +106,13 @@ describe('a crossing, its window, its certification (D15, N1)', () => {
     const crossed: BillEvent = { kind: 'crossed', version: 1, house: 'capital', atS: SECOND };
     // The member now opposes: at the window's end it does not carry.
     const opposed = new Map<Stock, HouseCount>([['capital', count(2, SECOND + DAY)]]);
-    const due = new BillLedger(bill([seconded, crossed])).due(SECOND + 4 * DAY, WINDOWS, opposed);
+    const due = new BillLedger(bill([seconded, crossed]), COMPACT).due(SECOND + 4 * DAY, WINDOWS, opposed);
     expect(kinds(due.events)).toEqual(['voided:capital']);
     expect(due.events[0]!.atS).toBe(SECOND + 3 * DAY);
     // They support again: a new crossing, and a new window from it.
     const voided = due.events[0]!;
     const again = new Map<Stock, HouseCount>([['capital', count(1, SECOND + 5 * DAY)]]);
-    const next = new BillLedger(bill([seconded, crossed, voided])).due(SECOND + 6 * DAY, WINDOWS, again);
+    const next = new BillLedger(bill([seconded, crossed, voided]), COMPACT).due(SECOND + 6 * DAY, WINDOWS, again);
     expect(kinds(next.events)).toEqual(['crossed:capital']);
     expect(next.events[0]!.atS).toBe(SECOND + 5 * DAY);
     expect(next.nextS).toBe(SECOND + 8 * DAY);
@@ -118,7 +121,7 @@ describe('a crossing, its window, its certification (D15, N1)', () => {
   it('a certification is final — nothing is due for that house again', () => {
     const cert: BillEvent = { kind: 'certified', version: 1, house: 'capital', atS: SECOND, by: 'itself', support: 100, oppose: 0 };
     const opposed = new Map<Stock, HouseCount>([['capital', count(2)]]);
-    const ledger = new BillLedger(bill([seconded, cert]));
+    const ledger = new BillLedger(bill([seconded, cert]), COMPACT);
     expect(ledger.due(SECOND + 30 * DAY, WINDOWS, opposed).events.filter((e) => 'house' in e)).toEqual([]);
     expect(ledger.houseAt('capital', WINDOWS.certifyWindowS).kind).toBe('certified');
   });
@@ -126,11 +129,11 @@ describe('a crossing, its window, its certification (D15, N1)', () => {
   it('a hold stops self-certification; a release past the window decides it at the release', () => {
     const crossed: BillEvent = { kind: 'crossed', version: 1, house: 'capital', atS: SECOND };
     const held: BillEvent = { kind: 'held', version: 1, house: 'capital', atS: SECOND + DAY, by: 'w', reason: 'a recusal' };
-    const heldLedger = new BillLedger(bill([seconded, crossed, held]));
+    const heldLedger = new BillLedger(bill([seconded, crossed, held]), COMPACT);
     expect(heldLedger.due(SECOND + 10 * DAY, WINDOWS, counts(['capital'])).events).toEqual([]);
     expect(heldLedger.houseAt('capital', WINDOWS.certifyWindowS)).toMatchObject({ kind: 'held', reason: 'a recusal' });
     const released: BillEvent = { kind: 'released', version: 1, house: 'capital', atS: SECOND + 10 * DAY, by: 'w' };
-    const due = new BillLedger(bill([seconded, crossed, held, released])).due(SECOND + 10 * DAY, WINDOWS, counts(['capital']));
+    const due = new BillLedger(bill([seconded, crossed, held, released]), COMPACT).due(SECOND + 10 * DAY, WINDOWS, counts(['capital']));
     expect(kinds(due.events)).toEqual(['certified:capital']);
     expect(due.events[0]!.atS).toBe(SECOND + 10 * DAY);
   });
@@ -139,7 +142,7 @@ describe('a crossing, its window, its certification (D15, N1)', () => {
     const crossed: BillEvent = { kind: 'crossed', version: 1, house: 'capital', atS: SECOND };
     const held: BillEvent = { kind: 'held', version: 1, house: 'capital', atS: SECOND + DAY, by: 'w', reason: 'r' };
     const released: BillEvent = { kind: 'released', version: 1, house: 'capital', atS: SECOND + 2 * DAY, by: 'w' };
-    const due = new BillLedger(bill([seconded, crossed, held, released])).due(SECOND + 2 * DAY, WINDOWS, counts(['capital']));
+    const due = new BillLedger(bill([seconded, crossed, held, released]), COMPACT).due(SECOND + 2 * DAY, WINDOWS, counts(['capital']));
     expect(due.events).toEqual([]);
     expect(due.nextS).toBe(SECOND + 3 * DAY);
   });
@@ -157,8 +160,8 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
   });
 
   it('one house certified does not pass; two do, and the window opens', () => {
-    expect(new BillLedger(bill([seconded, cert('capital', SECOND)])).stateAt(SECOND + DAY, WINDOWS).stage).toBe('on-the-floor');
-    const two = new BillLedger(bill([seconded, cert('capital', SECOND), cert('consumer', SECOND + DAY)]));
+    expect(new BillLedger(bill([seconded, cert('capital', SECOND)]), COMPACT).stateAt(SECOND + DAY, WINDOWS).stage).toBe('on-the-floor');
+    const two = new BillLedger(bill([seconded, cert('capital', SECOND), cert('consumer', SECOND + DAY)]), COMPACT);
     const state = two.stateAt(SECOND + DAY, WINDOWS);
     expect(state.stage).toBe('passed');
     expect(state.passedAtS).toBe(SECOND + DAY);
@@ -166,21 +169,21 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
   });
 
   it('two houses crossing together pass the bill in one reading', () => {
-    const due = new BillLedger(bill([seconded])).due(SECOND + 4 * DAY, WINDOWS, counts(['capital', 'consumer']));
+    const due = new BillLedger(bill([seconded]), COMPACT).due(SECOND + 4 * DAY, WINDOWS, counts(['capital', 'consumer']));
     expect(kinds(due.events)).toEqual(['crossed:capital', 'crossed:consumer', 'certified:capital', 'certified:consumer']);
-    expect(new BillLedger(bill([seconded, ...due.events])).stateAt(SECOND + 4 * DAY, WINDOWS).stage).toBe('passed');
+    expect(new BillLedger(bill([seconded, ...due.events]), COMPACT).stateAt(SECOND + 4 * DAY, WINDOWS).stage).toBe('passed');
   });
 
   it('silence enacts at the window\'s end', () => {
     const passed = [seconded, cert('capital', SECOND), cert('consumer', SECOND)];
-    const due = new BillLedger(bill(passed)).due(SECOND + 8 * DAY, WINDOWS, counts([]));
+    const due = new BillLedger(bill(passed), COMPACT).due(SECOND + 8 * DAY, WINDOWS, counts([]));
     expect(due.events).toEqual([{ kind: 'enacted', version: 1, atS: SECOND + WEEK, how: 'silence' }]);
-    expect(new BillLedger(bill([...passed, ...due.events])).stateAt(SECOND + 8 * DAY, WINDOWS).stage).toBe('enacted-by-silence');
+    expect(new BillLedger(bill([...passed, ...due.events]), COMPACT).stateAt(SECOND + 8 * DAY, WINDOWS).stage).toBe('enacted-by-silence');
   });
 
   it('a third house during the window changes nothing — silence still enacts at the same moment', () => {
     const passed = [seconded, cert('capital', SECOND), cert('consumer', SECOND)];
-    const due = new BillLedger(bill(passed)).due(SECOND + 8 * DAY, WINDOWS, counts(['labor']));
+    const due = new BillLedger(bill(passed), COMPACT).due(SECOND + 8 * DAY, WINDOWS, counts(['labor']));
     expect(kinds(due.events)).toEqual(['crossed:labor', 'certified:labor', 'enacted:silence']);
     expect(due.events.at(-1)!.atS).toBe(SECOND + WEEK);
   });
@@ -188,10 +191,10 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
   it('a veto, then a third house: overridden at the third certification', () => {
     const vetoed: BillEvent = { kind: 'vetoed', version: 1, atS: SECOND + DAY, by: 'pm', reason: 'not yet' };
     const record = [seconded, cert('capital', SECOND), cert('consumer', SECOND), vetoed];
-    expect(new BillLedger(bill(record)).stateAt(SECOND + DAY, WINDOWS).stage).toBe('vetoed');
+    expect(new BillLedger(bill(record), COMPACT).stateAt(SECOND + DAY, WINDOWS).stage).toBe('vetoed');
     // No silence after a veto, and no floor lapse for a bill that passed.
-    expect(new BillLedger(bill(record)).due(SECOND + 100 * DAY, WINDOWS, counts([])).events).toEqual([]);
-    const due = new BillLedger(bill(record)).due(SECOND + 10 * DAY, WINDOWS, counts(['labor'], SECOND + 2 * DAY));
+    expect(new BillLedger(bill(record), COMPACT).due(SECOND + 100 * DAY, WINDOWS, counts([])).events).toEqual([]);
+    const due = new BillLedger(bill(record), COMPACT).due(SECOND + 10 * DAY, WINDOWS, counts(['labor'], SECOND + 2 * DAY));
     expect(kinds(due.events)).toEqual(['crossed:labor', 'certified:labor', 'enacted:overridden']);
     expect(due.events.at(-1)!.atS).toBe(SECOND + 5 * DAY);
   });
@@ -199,14 +202,14 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
   it('N2: a veto with all three houses already certified is overridden at once', () => {
     const vetoed: BillEvent = { kind: 'vetoed', version: 1, atS: SECOND + DAY, by: 'pm', reason: 'r' };
     const record = [seconded, cert('capital', SECOND), cert('consumer', SECOND), cert('labor', SECOND), vetoed];
-    const due = new BillLedger(bill(record)).due(SECOND + DAY, WINDOWS, counts([]));
+    const due = new BillLedger(bill(record), COMPACT).due(SECOND + DAY, WINDOWS, counts([]));
     expect(due.events).toEqual([{ kind: 'enacted', version: 1, atS: SECOND + DAY, how: 'overridden' }]);
-    expect(new BillLedger(bill([...record, ...due.events])).stateAt(SECOND + DAY, WINDOWS).stage).toBe('overridden');
+    expect(new BillLedger(bill([...record, ...due.events]), COMPACT).stateAt(SECOND + DAY, WINDOWS).stage).toBe('overridden');
   });
 
   it('a signature ends it: nothing more is due', () => {
     const signed: BillEvent = { kind: 'enacted', version: 1, atS: SECOND + DAY, how: 'signed', by: 'pm' };
-    const ledger = new BillLedger(bill([seconded, cert('capital', SECOND), cert('consumer', SECOND), signed]));
+    const ledger = new BillLedger(bill([seconded, cert('capital', SECOND), cert('consumer', SECOND), signed]), COMPACT);
     expect(ledger.stateAt(SECOND + DAY, WINDOWS).stage).toBe('signed');
     expect(ledger.due(SECOND + 100 * DAY, WINDOWS, counts(['labor']))).toEqual({ events: [], nextS: null });
   });
@@ -220,6 +223,7 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
           { version: 2, body: {}, author: 'a', filedAtS: T0 + 1 },
         ],
       }),
+      COMPACT,
     );
     expect(ledger.votes()).toEqual([7, 9]);
   });
@@ -227,13 +231,13 @@ describe('passage and the Prime Minister (D16, G7, N2)', () => {
 
 describe('the floor lapse (D15)', () => {
   it('a bill that has not passed lapses at its first second plus the floor lapse', () => {
-    const due = new BillLedger(bill([seconded])).due(SECOND + 61 * DAY, WINDOWS, counts([]));
+    const due = new BillLedger(bill([seconded]), COMPACT).due(SECOND + 61 * DAY, WINDOWS, counts([]));
     expect(due.events).toEqual([{ kind: 'lapsed', atS: SECOND + 60 * DAY, how: 'floor' }]);
-    expect(new BillLedger(bill([seconded])).due(SECOND + DAY, WINDOWS, counts([])).nextS).toBe(SECOND + 60 * DAY);
+    expect(new BillLedger(bill([seconded]), COMPACT).due(SECOND + DAY, WINDOWS, counts([])).nextS).toBe(SECOND + 60 * DAY);
   });
 
   it('a house crossing after the lapse is not recorded', () => {
-    const late = new BillLedger(bill([seconded])).due(SECOND + 70 * DAY, WINDOWS, counts(['capital'], SECOND + 65 * DAY));
+    const late = new BillLedger(bill([seconded]), COMPACT).due(SECOND + 70 * DAY, WINDOWS, counts(['capital'], SECOND + 65 * DAY));
     expect(kinds(late.events)).toEqual(['lapsed:floor']);
   });
 });
@@ -241,7 +245,7 @@ describe('the floor lapse (D15)', () => {
 describe('told once (G12)', () => {
   it('a notice is told once, by what it tells', () => {
     const told: BillEvent = { kind: 'told', what: 'seconded:1', atS: SECOND };
-    const ledger = new BillLedger(bill([seconded, told]));
+    const ledger = new BillLedger(bill([seconded, told]), COMPACT);
     expect(ledger.told('seconded:1')).toBe(true);
     expect(ledger.told('lapsed')).toBe(false);
   });
@@ -253,20 +257,20 @@ describe('the roll read now never reaches back before the last reading (D74)', (
     // SECOND + DAY makes the count carry — read the roll now and the
     // crossing would land at the second, before the grant.
     const lastReading = SECOND + DAY;
-    const due = new BillLedger(bill([seconded])).due(SECOND + 2 * DAY, WINDOWS, counts(['capital']), lastReading);
+    const due = new BillLedger(bill([seconded]), COMPACT).due(SECOND + 2 * DAY, WINDOWS, counts(['capital']), lastReading);
     expect(kinds(due.events)).toEqual(['crossed:capital']);
     expect(due.events[0]!.atS).toBe(lastReading);
     expect(due.nextS).toBe(lastReading + WINDOWS.certifyWindowS);
   });
 
   it('with no reading to floor it, the crossing keeps its true time', () => {
-    const due = new BillLedger(bill([seconded])).due(SECOND + 2 * DAY, WINDOWS, counts(['capital']));
+    const due = new BillLedger(bill([seconded]), COMPACT).due(SECOND + 2 * DAY, WINDOWS, counts(['capital']));
     expect(due.events[0]!.atS).toBe(SECOND);
   });
 
   it('a floor before the true crossing moves nothing', () => {
     // Supported from SECOND + DAY: the true crossing is after the reading at SECOND.
-    const due = new BillLedger(bill([seconded])).due(SECOND + 2 * DAY, WINDOWS, counts(['capital'], SECOND + DAY), SECOND);
+    const due = new BillLedger(bill([seconded]), COMPACT).due(SECOND + 2 * DAY, WINDOWS, counts(['capital'], SECOND + DAY), SECOND);
     expect(due.events[0]!.atS).toBe(SECOND + DAY);
   });
 });

@@ -1,11 +1,11 @@
 # `bill <n>` — a house's count with a quorum (the requirements' transcript). The figures are weights.
 facts:
-  house: text
+  houseName: text
   support: number
   oppose: number
   present: text
   total: text
   needed: text
   carried: number
-says: "  {{ house }} House: support {{ support }}% · oppose {{ oppose }}% · quorum met ({{ present }} of {{ total }} has taken a position; {{ needed }} needed){% if carried == 0 %} · not yet carried{% endif %}"
+says: "  {{ houseName }}: support {{ support }}% · oppose {{ oppose }}% · quorum met ({{ present }} of {{ total }} has taken a position; {{ needed }} needed){% if carried == 0 %} · not yet carried{% endif %}"
 topic: system

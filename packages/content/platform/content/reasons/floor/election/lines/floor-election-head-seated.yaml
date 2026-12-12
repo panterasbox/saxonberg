@@ -1,8 +1,8 @@
 # `election <house>` — the seat filled by its election (the requirements' transcript).
 facts:
-  house: text
+  seatName: text
   name: text
   seated: text
   attested: text?
-says: "Speaker of the {{ house }} House — {{ name }}, seated {{ seated }}. {% if attested %}Attested.{% else %}Unattested.{% endif %}"
+says: "{{ seatName }} — {{ name }}, seated {{ seated }}. {% if attested %}Attested.{% else %}Unattested.{% endif %}"
 topic: system

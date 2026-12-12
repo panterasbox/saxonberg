@@ -1,6 +1,6 @@
 # `chamber hold` on a count not waiting certification (§ The words).
 facts:
-  house: text
+  houseName: text
   n: number
-says: "The {{ house }} House's count on bill {{ n }} is not waiting certification."
+says: "The {{ houseName }}'s count on bill {{ n }} is not waiting certification."
 topic: shell.error

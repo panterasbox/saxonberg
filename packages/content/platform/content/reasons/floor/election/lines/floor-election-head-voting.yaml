@@ -1,7 +1,7 @@
 # `election <house>` — the vote open (the requirements' transcript).
 facts:
-  house: text
+  seatName: text
   closed: text
   until: text
-says: "Speaker of the {{ house }} House — nominations closed {{ closed }}. The vote is open until {{ until }}."
+says: "{{ seatName }} — nominations closed {{ closed }}. The vote is open until {{ until }}."
 topic: system

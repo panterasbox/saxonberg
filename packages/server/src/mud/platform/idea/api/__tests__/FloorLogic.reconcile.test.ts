@@ -18,6 +18,26 @@ import { FloorLogic } from '../FloorLogic';
 import { StandingApi } from '../../../../api/standing';
 import { SubscriptionApi } from '../../../../api/subscription';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
+import { Body } from '../../../../lib/governance/Body';
+
+/** The Compact's body — three houses, each its stock's roll (bodies W9). */
+const COMPACT = new Body('/compact/legislature', {
+  name: 'legislature',
+  houses: (['capital', 'labor', 'consumer'] as const).map((key) => ({
+    key,
+    name: `${key} house`,
+    short: key,
+    roll: { stock: key },
+    weighs: 'standing' as const,
+    seat: { office: `speaker-${key}-house`, title: 'Speaker' },
+  })),
+  passes: 2,
+  rule: {},
+  executive: { office: 'prime-minister', veto: true },
+  attests: { office: 'clerk-of-the-courts' },
+  laws: '/compact/law',
+  crawl: true,
+});
 
 /** The logic's private walk and write signal, reached through its prototype as the test's observation seam. */
 interface Walk {
@@ -36,6 +56,7 @@ function logic(): Rig {
   const proto = FloorLogic.prototype as unknown as Record<string, unknown>;
   const clock = { now: 1000, due: null as number | null, window: 3600 };
   const bills = vi.fn(async () => []);
+  vi.spyOn(proto as never, 'body' as never).mockImplementation((async () => COMPACT) as never);
   vi.spyOn(proto as never, 'allBills' as never).mockImplementation(bills as never);
   vi.spyOn(proto as never, 'reconcileElection' as never).mockImplementation((async () => clock.due) as never);
   vi.spyOn(proto as never, 'windows' as never).mockImplementation((() => ({ certifyWindowS: clock.window })) as never);

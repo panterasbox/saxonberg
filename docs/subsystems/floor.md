@@ -1,11 +1,22 @@
 # The floor
 
-The floor is **the Compact's legislature**: how a member's bill becomes law,
-how each of the three houses counts it, how the Prime Minister signs or
-vetoes it, and how a house elects its own Speaker. It is out of the
-fiction — the Compact is the meta layer and says so — and it names only the
-offices the law prescribes: the Prime Minister, the three Speakers, the
-Clerk of the Courts.
+The floor is **a body's legislature**: how a member's bill becomes law,
+how each of the body's houses counts it, how its executive signs or vetoes
+it, and how a house elects its own seat. **A body is a `body` document at a
+path** (bodies plan, D118–D119), kept by whoever holds the path, that
+declares its shape as data — its houses (each a key, its names, whose roll
+it counts and its seat), how many houses pass a bill, its executive and
+its attester, where its laws live, its rule — and everything it does lives
+under its path. Nothing in code names a house: `FloorLogic` reads the
+declaration (`lib/governance/Body.ts`, served per path by
+`BodyCatalogue`), and the lines take the names as facts.
+
+**The Compact's legislature is the body at `/compact/legislature`**
+(`content/bodies/legislature.yaml`, the platform pack's) and today the only
+one: every act is in it. It is out of the fiction — the Compact is the meta
+layer and says so — and its declaration names only the offices the law
+prescribes: the Prime Minister (its executive), the three Speakers (its
+houses' seats), the Clerk of the Courts (its attester).
 
 **Every member sits in all three houses** — the Capital House, the Labor
 House and the Consumer House — and a position on a bill weighs that
@@ -28,8 +39,10 @@ bill's discussion and the house's room are subjects
 
 | Piece | Where | Role |
 |---|---|---|
-| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for the legislature (D1): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `capitalHouseFigures`. Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row. |
-| `BillLedger` | `lib/governance/BillLedger.ts` | A bill's record read at one moment: its stage, the version on the floor, each house's certification, and every event the clock has made due. Pure (D69). |
+| the body | `content/bodies/legislature.yaml` → the `body` document at `/compact/legislature` (kind `kinds/body.yaml`: shipped `{ dir: bodies, at: path }` — each file names its `path:`, the file named for its leaf) | The Compact's declaration: three houses (`capital` · `labor` · `consumer`, each counting its stock, its seat the house's Speaker office with the title *Speaker*), `passes: 2`, `executive: { office: prime-minister, veto: true }`, `attests: { office: clerk-of-the-courts }`, `laws: /compact/law`, `crawl: true`, no `rule:` (its rule is the `legislature.*` settings — D123). |
+| `Body` · `BodyCatalogue` | `lib/governance/Body.ts`; `platform/idea/catalogue/BodyCatalogue.ts` (`/platform/idea/catalogue/BodyCatalogue`) | A body's declaration read into a value — its houses (`houseNamed`, `houseOf`), `shape()` for the ledger, the paths of its things (`billPath`, `electionPath`, `floorSubject`, `roomPath`) derived from its own path, and `ruleOver(defaults)`; the catalogue's `parse` refuses a malformed declaration at install and at save. |
+| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `capitalHouseFigures`. Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row. |
+| `BillLedger` | `lib/governance/BillLedger.ts` | A bill's record read at one moment, against its body's shape (its houses' keys and `passes`): its stage, the version on the floor, each house's certification, and every event the clock has made due. Pure (D69). |
 | `ElectionLedger` | `lib/governance/ElectionLedger.ts` | An election's record read at one moment: its phase, what is due, and every act's refusal. Pure (D82). |
 | `HouseCount` · `RankedCount` | `lib/vote/` | The two counting rules of the vote substrate ([votes.md](./votes.md)): one house's count of a standing-counted vote, its next crossing and its certification walk; the rounds of a weighted ranked count. |
 | `FloorRegister` | `platform/idea/registry/FloorRegister.ts`; rows `/compact/legislature/floor-register/{bill,election}` | The legislature's books — a `Registrar` that files the `bill` and `election` documents through the register transport (*a member files; the legislature keeps the book* — [document-store.md](./document-store.md) § The register transport). |

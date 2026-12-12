@@ -1,5 +1,5 @@
 # `election stand` (the requirements' transcript).
 facts:
-  house: text
-says: "You stand for Speaker of the {{ house }} House. Your statement is on the record."
+  seatName: text
+says: "You stand for {{ seatName }}. Your statement is on the record."
 topic: system

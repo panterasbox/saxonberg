@@ -76,16 +76,18 @@ export default class BillListController extends CommandController<BillListModel>
         );
         lines.push({ reason: 'floor-docket-quorumless', facts: { houses: this.joined(parts, ' · ') } });
       }
-      // A count its Speaker holds, with the public reason.
+      // A count its seat holds, with the public reason.
       for (const h of houses) {
         if (h.certification.kind === 'held') {
-          lines.push({ reason: 'floor-docket-held', facts: { house: h.house, reason: h.certification.reason } });
+          lines.push({ reason: 'floor-docket-held', facts: { house: h.house, seat: h.seat, reason: h.certification.reason } });
         }
       }
     }
-    lines.push({ reason: 'floor-docket-awaiting-head', facts: { count: docket.awaiting.length } });
+    // The executive by its office's name (`Prime Minister`) — a body's own.
+    const executive = docket.executive !== null ? { executive: docket.executive } : {};
+    lines.push({ reason: 'floor-docket-awaiting-head', facts: { count: docket.awaiting.length, ...executive } });
     for (const b of docket.awaiting) {
-      lines.push({ reason: 'floor-docket-awaiting', facts: { n: b.n, title: b.title, until: b.pmUntil ?? '' } });
+      lines.push({ reason: 'floor-docket-awaiting', facts: { n: b.n, title: b.title, until: b.pmUntil ?? '', ...executive } });
     }
     if (docket.recently.length > 0) {
       const parts = await Promise.all(
@@ -132,11 +134,11 @@ export default class BillListController extends CommandController<BillListModel>
       for (const h of bill.houses.filter((x) => x.quorumMet || x.certification.kind !== 'counting')) lines.push(this.houseLine(h));
       const short = bill.houses.filter((x) => !x.quorumMet && x.certification.kind === 'counting');
       if (short.length > 0) {
-        const parts = await Promise.all(short.map((h) => this.part('floor-bill-no-quorum', { house: h.house })));
+        const parts = await Promise.all(short.map((h) => this.part('floor-bill-no-quorum', { houseName: h.houseName })));
         lines.push({ reason: 'floor-bill-quorumless', facts: { houses: this.joined(parts, ' · ') } });
       }
     }
-    if (bill.pm !== null) lines.push(this.primeMinisterLine(bill.pm));
+    if (bill.pm !== null) lines.push(this.primeMinisterLine(bill.pm, bill.executive));
     for (const [side, positions] of [['support', bill.supporting], ['oppose', bill.opposing]] as const) {
       if (positions.length === 0) continue;
       const names = await Promise.all(
@@ -158,15 +160,18 @@ export default class BillListController extends CommandController<BillListModel>
 
   private houseLine(h: HouseFigures): ReasonLine {
     const c = h.certification;
-    if (c.kind === 'waiting') return { reason: 'floor-bill-house-waiting', facts: { house: h.house, at: c.deadline } };
+    if (c.kind === 'waiting') return { reason: 'floor-bill-house-waiting', facts: { houseName: h.houseName, seat: h.seat, at: c.deadline } };
     if (c.kind === 'certified') {
-      return { reason: 'floor-bill-house-certified', facts: { house: h.house, at: c.at, ...(c.bySpeaker ? { speaker: 1 } : {}) } };
+      return {
+        reason: 'floor-bill-house-certified',
+        facts: { houseName: h.houseName, seat: h.seat, at: c.at, ...(c.bySpeaker ? { speaker: 1 } : {}) },
+      };
     }
-    if (c.kind === 'held') return { reason: 'floor-bill-held', facts: { house: h.house, reason: c.reason } };
+    if (c.kind === 'held') return { reason: 'floor-bill-held', facts: { house: h.house, seat: h.seat, reason: c.reason } };
     return {
       reason: 'floor-bill-house',
       facts: {
-        house: h.house,
+        houseName: h.houseName,
         support: h.supportShare,
         oppose: h.opposeShare,
         present: this.weight(h.present),
@@ -177,15 +182,16 @@ export default class BillListController extends CommandController<BillListModel>
     };
   }
 
-  /** The Prime Minister's line: the window open, or what they did — or silence. */
-  private primeMinisterLine(pm: PrimeMinisterView): ReasonLine {
+  /** The executive's line (by its office's name): the window open, or what they did — or silence. */
+  private primeMinisterLine(pm: PrimeMinisterView, name: string | null): ReasonLine {
+    const executive = name !== null ? { executive: name } : {};
     switch (pm.kind) {
       case 'window':
-        return { reason: 'floor-bill-pm-window', facts: { until: pm.until } };
+        return { reason: 'floor-bill-pm-window', facts: { until: pm.until, ...executive } };
       case 'signed':
-        return { reason: 'floor-bill-pm-signed', facts: { at: pm.at } };
+        return { reason: 'floor-bill-pm-signed', facts: { at: pm.at, ...executive } };
       case 'vetoed':
-        return { reason: 'floor-bill-pm-vetoed', facts: { at: pm.at, reason: pm.reason } };
+        return { reason: 'floor-bill-pm-vetoed', facts: { at: pm.at, reason: pm.reason, ...executive } };
       case 'silence':
         return { reason: 'floor-bill-pm-silence', facts: { at: pm.at } };
     }

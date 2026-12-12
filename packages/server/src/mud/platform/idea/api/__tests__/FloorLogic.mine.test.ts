@@ -22,9 +22,30 @@ import { CompactApi } from '../../../../api/compact';
 import { VoteApi } from '../../../../api/vote';
 import { BillLedger } from '../../../../lib/governance/BillLedger';
 import { ElectionLedger } from '../../../../lib/governance/ElectionLedger';
+import { Body } from '../../../../lib/governance/Body';
 
 const ASH = '/platform/agent/Avatar/ash-1';
 const WREN = '/platform/agent/Avatar/wren-1';
+
+/** The Compact's body, as its document declares it (bodies W9). */
+const house = (key: string, short: string) => ({
+  key,
+  name: `${short} House`,
+  short,
+  roll: { stock: key as 'capital' | 'labor' | 'consumer' },
+  weighs: 'standing' as const,
+  seat: { office: `speaker-${key}-house`, title: 'Speaker' },
+});
+const COMPACT = new Body('/compact/legislature', {
+  name: 'legislature',
+  houses: [house('capital', 'Capital'), house('labor', 'Labor'), house('consumer', 'Consumer')],
+  passes: 2,
+  rule: {},
+  executive: { office: 'prime-minister', veto: true },
+  attests: { office: 'clerk-of-the-courts' },
+  laws: '/compact/law',
+  crawl: true,
+});
 
 function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
   const proto = FloorLogic.prototype as unknown as Record<string, unknown>;
@@ -38,6 +59,7 @@ function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
     accountKey: 'account:ash',
   })) as never);
   vi.spyOn(proto as never, 'reconcile' as never).mockImplementation((async () => {}) as never);
+  vi.spyOn(proto as never, 'body' as never).mockImplementation((async () => COMPACT) as never);
   vi.spyOn(proto as never, 'windows' as never).mockImplementation((() => ({ certifyWindowS: 3600 })) as never);
   vi.spyOn(proto as never, 'nowS' as never).mockImplementation((() => 1000) as never);
   // Bills 12 and 13 on the floor (votes 112, 113), 14 seeking a second.
@@ -54,9 +76,9 @@ function rig(opts: { compact?: boolean; seats?: string[] } = {}) {
         ]
       : [{ subject: WREN, answer: 2, sinceS: 0 }]) as never);
   // Capital: seat held. Labor: voting (vote 7, Wren and Ash standing). Consumer: nominations.
-  vi.spyOn(proto as never, 'seatHeld' as never).mockImplementation((async (h: { stock: string }) => h.stock === 'capital') as never);
-  vi.spyOn(proto as never, 'openElection' as never).mockImplementation((async (h: { stock: string }) => ({
-    house: h.stock,
+  vi.spyOn(proto as never, 'seatHeld' as never).mockImplementation((async (h: { key: string }) => h.key === 'capital') as never);
+  vi.spyOn(proto as never, 'openElection' as never).mockImplementation((async (_body: Body, h: { key: string }) => ({
+    house: h.key,
     n: 1,
     events: [],
   })) as never);
@@ -81,9 +103,9 @@ describe("FloorLogic.mine — the viewer's own part (W8b)", () => {
     const { raw, own } = rig();
     expect(await raw.mine()).toEqual({
       positions: [{ n: 12, side: 'oppose' }],
-      ballots: [{ house: 'Labor', names: ['Ash', 'Wren'] }],
-      speakerOf: [],
-      primeMinister: false,
+      ballots: [{ key: 'labor', names: ['Ash', 'Wren'] }],
+      seats: [],
+      executive: false,
     });
     // Asked only of the vote in its voting phase, on a vacant seat.
     expect(own.mock.calls).toEqual([[7]]);
@@ -92,8 +114,8 @@ describe("FloorLogic.mine — the viewer's own part (W8b)", () => {
   it('the seats, as the law asks them', async () => {
     const { raw, holds } = rig({ seats: ['speaker-labor-house', 'prime-minister'] });
     const m = await raw.mine();
-    expect(m.speakerOf).toEqual(['Labor']);
-    expect(m.primeMinister).toBe(true);
+    expect(m.seats).toEqual(['labor']);
+    expect(m.executive).toBe(true);
     expect(holds.mock.calls.map((c) => c[1]).sort()).toEqual(
       ['prime-minister', 'speaker-capital-house', 'speaker-consumer-house', 'speaker-labor-house'].sort(),
     );
@@ -101,7 +123,7 @@ describe("FloorLogic.mine — the viewer's own part (W8b)", () => {
 
   it('not the Compact character: no position, no ballot asked for, the seats as they are', async () => {
     const { raw, own } = rig({ compact: false, seats: ['prime-minister'] });
-    expect(await raw.mine()).toEqual({ positions: [], ballots: [], speakerOf: [], primeMinister: true });
+    expect(await raw.mine()).toEqual({ positions: [], ballots: [], seats: [], executive: true });
     expect(own).not.toHaveBeenCalled();
   });
 });

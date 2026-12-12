@@ -1,5 +1,6 @@
 # `bill veto` — the reply (§ The words).
 facts:
   n: number
-says: "You veto bill {{ n }}. It stays on the floor; all three houses can override."
+  houseCount: text
+says: "You veto bill {{ n }}. It stays on the floor; all {{ houseCount }} houses can override."
 topic: system

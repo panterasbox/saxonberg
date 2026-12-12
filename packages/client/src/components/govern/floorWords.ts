@@ -27,21 +27,12 @@ import type {
   ElectionView,
   FloorMine,
   HouseFigures,
-  HouseWord,
   PrimeMinisterView,
   RecentBill,
 } from "@saxonberg/types";
 
 /** The legislature's own subject — the floor, where each law has its subject. */
 export const FLOOR_SUBJECT = "/compact/legislature/floor";
-
-/** The three houses, in the order every line prints them. */
-export const HOUSES: readonly HouseWord[] = ["Capital", "Labor", "Consumer"];
-
-/** A house as a command names it (`chamber capital`). */
-export function houseArg(house: HouseWord): string {
-  return house.toLowerCase();
-}
 
 /** A whole weight, grouped by thousands (`1,840`) — the terminal's grouping. */
 export function weight(w: number): string {
@@ -72,18 +63,18 @@ export const cmd = {
   certify: (n: number) => `chamber certify ${n}`,
   hold: (n: number, reason: string) => `chamber hold ${n} ${quoted(reason)}`,
   release: (n: number) => `chamber release ${n}`,
-  stand: (house: HouseWord, statement: string) => `election stand ${houseArg(house)} ${quoted(statement)}`,
-  withdraw: (house: HouseWord) => `election withdraw ${houseArg(house)}`,
-  close: (house: HouseWord) => `election close ${houseArg(house)}`,
-  keep: (house: HouseWord) => `election keep ${houseArg(house)}`,
-  dropClosing: (house: HouseWord) => `election drop ${houseArg(house)}`,
-  vote: (house: HouseWord, names: readonly string[]) =>
-    `election vote ${houseArg(house)} ${names.map(arg).join(" ")}`.trimEnd(),
-  attest: (house: HouseWord) => `election attest ${houseArg(house)}`,
+  /* A house is named by its key — the word its body declares for a command (`capital`). */
+  stand: (key: string, statement: string) => `election stand ${key} ${quoted(statement)}`,
+  withdraw: (key: string) => `election withdraw ${key}`,
+  close: (key: string) => `election close ${key}`,
+  keep: (key: string) => `election keep ${key}`,
+  dropClosing: (key: string) => `election drop ${key}`,
+  vote: (key: string, names: readonly string[]) => `election vote ${key} ${names.map(arg).join(" ")}`.trimEnd(),
+  attest: (key: string) => `election attest ${key}`,
   /** The terminal's own reads of each page — what the screen shows, typed. */
   docket: () => "bill",
   bill: (n: number) => `bill ${n}`,
-  chamber: (house: HouseWord) => `chamber ${houseArg(house)}`,
+  chamber: (key: string) => `chamber ${key}`,
   elections: () => "election",
   /** Point the terminal at a subject's chat (the chat mode's own act). */
   chat: (path: string) => `cockpit terminal #${path}`,
@@ -109,9 +100,9 @@ export function floorLine(b: DocketBill): string {
   return `${b.title} — ${b.author} · seconded by ${b.seconder ?? ""}`;
 }
 
-/** `12  Consumer standing from tips — the Prime Minister has until 24 Teliminus 20:00` */
-export function awaitingLine(b: DocketBill): string {
-  return `${b.title} — the Prime Minister has until ${b.pmUntil ?? ""}`;
+/** `12  Consumer standing from tips — the Prime Minister has until 24 Teliminus 20:00` (the executive by its office's name) */
+export function awaitingLine(b: DocketBill, executive: string): string {
+  return `${b.title} — the ${executive} has until ${b.pmUntil ?? ""}`;
 }
 
 /**
@@ -120,7 +111,7 @@ export function awaitingLine(b: DocketBill): string {
  * its Speaker.
  */
 export function docketHouseLine(h: HouseFigures): string {
-  if (h.certification.kind === "held") return `${h.house}: held by its Speaker — "${h.certification.reason}"`;
+  if (h.certification.kind === "held") return `${h.house}: held by its ${h.seat} — "${h.certification.reason}"`;
   if (!h.quorumMet) return `${h.house}: no quorum (${weight(h.present)} of ${weight(h.total)})`;
   return (
     `${h.house}: support ${h.supportShare}% (${weight(h.support)}) · ` +
@@ -166,28 +157,28 @@ export function versionsLine(b: BillView): string | null {
 /** One house's line on a bill — counting, waiting, certified, held, or no quorum. */
 export function billHouseLine(h: HouseFigures): string {
   const c = h.certification;
-  if (c.kind === "waiting") return `${h.house} House: carried — certifies itself ${c.deadline} unless its Speaker acts`;
+  if (c.kind === "waiting") return `${h.houseName}: carried — certifies itself ${c.deadline} unless its ${h.seat} acts`;
   if (c.kind === "certified") {
-    return `${h.house} House: carried — certified${c.bySpeaker ? " by its Speaker," : ""} ${c.at}`;
+    return `${h.houseName}: carried — certified${c.bySpeaker ? ` by its ${h.seat},` : ""} ${c.at}`;
   }
-  if (c.kind === "held") return `${h.house}: held by its Speaker — "${c.reason}"`;
-  if (!h.quorumMet) return `${h.house} House: no quorum`;
+  if (c.kind === "held") return `${h.house}: held by its ${h.seat} — "${c.reason}"`;
+  if (!h.quorumMet) return `${h.houseName}: no quorum`;
   return (
-    `${h.house} House: support ${h.supportShare}% · oppose ${h.opposeShare}% · quorum met ` +
+    `${h.houseName}: support ${h.supportShare}% · oppose ${h.opposeShare}% · quorum met ` +
     `(${weight(h.present)} of ${weight(h.total)} has taken a position; ${weight(h.needed)} needed)` +
     (h.carries ? "" : " · not yet carried")
   );
 }
 
-/** The Prime Minister's line: the window, or what they did — or silence. */
-export function primeMinisterLine(pm: PrimeMinisterView): string {
+/** The Prime Minister's line (the executive by its office's name): the window, or what they did — or silence. */
+export function primeMinisterLine(pm: PrimeMinisterView, executive: string): string {
   switch (pm.kind) {
     case "window":
-      return `The Prime Minister: until ${pm.until}; silence enacts.`;
+      return `The ${executive}: until ${pm.until}; silence enacts.`;
     case "signed":
-      return `Signed by the Prime Minister, ${pm.at}.`;
+      return `Signed by the ${executive}, ${pm.at}.`;
     case "vetoed":
-      return `Vetoed by the Prime Minister, ${pm.at}: "${pm.reason}".`;
+      return `Vetoed by the ${executive}, ${pm.at}: "${pm.reason}".`;
     case "silence":
       return `Enacted by silence, ${pm.at}.`;
   }
@@ -227,7 +218,7 @@ export function billActs(
     amend: onFloor,
     // ⭐ The PM's buttons show to the seated Prime Minister alone (owner,
     // 2026-12-11); the law still refuses anyone else (P5).
-    primeMinister: b.pm?.kind === "window" && mine?.primeMinister === true,
+    primeMinister: b.pm?.kind === "window" && mine?.executive === true,
     held: mine?.positions.find((p) => p.n === b.n)?.side ?? null,
   };
 }
@@ -240,7 +231,7 @@ export function chamberHead(c: ChamberView): string {
     c.speaker === null
       ? "vacant (counts certify themselves)"
       : `${c.speaker.name}${c.speaker.since !== null ? ` (since ${c.speaker.since})` : ""}`;
-  return `The ${c.house} House — Speaker: ${speaker}`;
+  return `The ${c.houseName} — ${c.seat}: ${speaker}`;
 }
 
 /** `Members: 14 · quorum 1,000 of 3,000` */
@@ -292,18 +283,18 @@ export function speakerLine(e: ElectionView): string {
           ? ""
           : ` Closing them: support ${e.closing.support}%` +
             (e.closing.certifies !== null ? ` · certifies itself ${e.closing.certifies}.` : " · not carried.");
-      return `${e.house} House — vacant. Nominations open: ${names === "" ? "nobody standing" : names}.${closing}`;
+      return `${e.houseName} — vacant. Nominations open: ${names === "" ? "nobody standing" : names}.${closing}`;
     }
     case "voting": {
       const names = e.candidates.map((c) => c.name).join(", ");
       return e.runoff
-        ? `${e.house} House — runoff until ${e.until}: ${names} (tied).`
-        : `${e.house} House — vote open until ${e.until}: ${names}.`;
+        ? `${e.houseName} — runoff until ${e.until}: ${names} (tied).`
+        : `${e.houseName} — vote open until ${e.until}: ${names}.`;
     }
     case "seated":
-      return `${e.house} House — ${e.name}, seated ${e.seatedDay}. ${e.attested !== null ? "Attested." : "Unattested."}`;
+      return `${e.houseName} — ${e.name}, seated ${e.seatedDay}. ${e.attested !== null ? "Attested." : "Unattested."}`;
     case "held":
-      return `${e.house} House — ${e.name}.`;
+      return `${e.houseName} — ${e.name}.`;
   }
 }
 
@@ -314,12 +305,12 @@ export function electionHead(e: ElectionView): string {
       return speakerLine(e);
     case "voting":
       return e.runoff
-        ? `${e.house} House — runoff until ${e.until}: ${e.candidates.map((c) => c.name).join(", ")} (tied).`
-        : `Speaker of the ${e.house} House — nominations closed ${e.closed}. The vote is open until ${e.until}.`;
+        ? `${e.houseName} — runoff until ${e.until}: ${e.candidates.map((c) => c.name).join(", ")} (tied).`
+        : `${e.seatName} — nominations closed ${e.closed}. The vote is open until ${e.until}.`;
     case "seated":
-      return `Speaker of the ${e.house} House — ${e.name}, seated ${e.seated}. ${e.attested !== null ? "Attested." : "Unattested."}`;
+      return `${e.seatName} — ${e.name}, seated ${e.seated}. ${e.attested !== null ? "Attested." : "Unattested."}`;
     case "held":
-      return `${e.house} House — ${e.name}.`;
+      return `${e.houseName} — ${e.name}.`;
   }
 }
 

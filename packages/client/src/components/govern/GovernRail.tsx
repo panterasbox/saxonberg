@@ -15,13 +15,13 @@
 
 import React from "react";
 import styled from "styled-components";
-import type { ForumSubjectRecord, HouseWord } from "@saxonberg/types";
+import type { ForumSubjectRecord } from "@saxonberg/types";
 import { useStore } from "../../store/index";
 import { tokens } from "../ui";
 import { COMPACT_QUERY } from "../../lib/style/useIsCompact";
 import { useFloor } from "./useFloor";
 import type { GovernStagePage } from "./GovernPage";
-import { FLOOR_SUBJECT, HOUSES, cmd } from "./floorWords";
+import { FLOOR_SUBJECT, cmd } from "./floorWords";
 import type { Preview, Send } from "./GovernParts";
 
 const Rail = styled.nav`
@@ -104,6 +104,8 @@ export function GovernRail({ subjects, onSend, onPreview, onPicked }: GovernRail
     () => subjects.filter(isLawSubject).sort((a, b) => a.title.localeCompare(b.title)),
     [subjects],
   );
+  // ⭐ The houses are the body's (bodies W9): the chambers the floor answers, in its order.
+  const houses = chambers?.scope === "chamber" ? chambers.chambers : [];
   const rooms =
     chambers?.scope === "chamber"
       ? chambers.chambers
@@ -146,7 +148,7 @@ export function GovernRail({ subjects, onSend, onPreview, onPicked }: GovernRail
       <Head>The floor</Head>
       {item("docket", "docket", cmd.docket(), { kind: "docket" })}
       <Head>Houses</Head>
-      {HOUSES.map((h: HouseWord) => item(`house-${h}`, h, cmd.chamber(h), { kind: "house", house: h }))}
+      {houses.map((c) => item(`house-${c.house}`, c.house, cmd.chamber(c.key), { kind: "house", house: c.house, key: c.key }))}
       <Head>Election</Head>
       {item("elections", "Speakers", cmd.elections(), { kind: "elections" })}
       <Head>Laws</Head>

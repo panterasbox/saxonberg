@@ -33,7 +33,6 @@
  */
 
 import type { HouseCount } from '../vote/HouseCount';
-import type { Stock } from '../standing/InfluenceStanding';
 
 /** A member stood, with their statement. */
 export interface StoodEvent {
@@ -142,7 +141,8 @@ export type ElectionEvent =
 
 /** An election's record, as its document holds it. */
 export interface ElectionRecord {
-  house: Stock;
+  /** The house's key (the body's declaration — the Compact's are its stocks' words). */
+  house: string;
   n: number;
   events: ElectionEvent[];
   wipedWithAccounts: true;

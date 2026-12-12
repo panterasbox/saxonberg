@@ -3,5 +3,6 @@ facts:
   n: number
   title: text
   until: text
-says: "  {{ n }}  {{ title }} — the Prime Minister has until {{ until }}"
+  executive: text
+says: "  {{ n }}  {{ title }} — the {{ executive }} has until {{ until }}"
 topic: system

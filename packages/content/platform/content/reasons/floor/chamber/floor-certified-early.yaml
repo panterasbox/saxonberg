@@ -1,6 +1,6 @@
 # `chamber certify` — the reply (§ The words).
 facts:
-  house: text
+  houseName: text
   n: number
-says: "You certify the {{ house }} House's count on bill {{ n }}: carried."
+says: "You certify the {{ houseName }}'s count on bill {{ n }}: carried."
 topic: system

@@ -1,3 +1,5 @@
 # `chamber release` by anyone but a house's Speaker (§ The words).
-says: "Only the house's Speaker releases a hold."
+facts:
+  seat: text
+says: "Only the house's {{ seat }} releases a hold."
 topic: shell.error

@@ -1,3 +1,5 @@
 # `election attest` by anyone but the seated Clerk of the Courts — the duty passes to nobody (E3; § The words).
-says: "Only the Clerk of the Courts attests an election."
+facts:
+  attester: text
+says: "Only the {{ attester }} attests an election."
 topic: shell.error

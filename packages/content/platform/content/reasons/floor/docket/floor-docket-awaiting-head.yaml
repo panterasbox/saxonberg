@@ -1,5 +1,6 @@
 # `bill` — the bills awaiting the Prime Minister (the requirements' transcript).
 facts:
   count: number
-says: "Awaiting the Prime Minister:{% if count == 0 %} none.{% endif %}"
+  executive: text
+says: "Awaiting the {{ executive }}:{% if count == 0 %} none.{% endif %}"
 topic: system

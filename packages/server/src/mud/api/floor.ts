@@ -1,11 +1,14 @@
 /**
- * FloorApi — the Compact's legislature (floor S1, D1): bills and their
- * lifecycle, the houses' counts and certification, the Prime Minister's
- * window, and the elections of the houses' Speakers (an `election` document
- * per vacancy, `/compact/legislature/elections/<house>/<n>`).
+ * FloorApi — a body's floor (floor S1, D1; bodies D118): its bills and
+ * their lifecycle, its houses' counts and certification, its executive's
+ * window, and the elections of its houses' seats (an `election` document
+ * per vacancy, `<body>/elections/<house>/<n>`). A body is a `body`
+ * document at a path that declares its houses, seats, executive,
+ * attester, laws and rule; the Compact's legislature is the body at
+ * `/compact/legislature`, and every act is in it.
  *
  * ⭐ **One institution, one facade.** A bill is a `bill` document the
- * legislature's register keeps (`/compact/legislature/bills/<n>`); each
+ * body's register keeps (`<body>/bills/<n>`); each
  * version on the floor has one vote on the vote substrate (public, counted
  * by standing, its electorate the Compact characters); its discussion is a
  * subject (`bill-<n>`, under the law it amends or the floor). Nothing about
@@ -36,7 +39,7 @@ import type { Mml } from './mml';
 import { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal } from '../lib/errors';
 import type {
-  HouseWord,
+  HouseNames,
   HouseFigures,
   HouseCertificationView,
   PrimeMinisterView,
@@ -62,7 +65,7 @@ export type FloorAnswer =
 
 /** The legislature's reads, as the client and the Govern screen read them too (`@saxonberg/types`). */
 export type {
-  HouseWord,
+  HouseNames,
   HouseFigures,
   HouseCertificationView,
   PrimeMinisterView,

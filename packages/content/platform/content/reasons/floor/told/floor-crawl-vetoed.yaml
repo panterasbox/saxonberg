@@ -1,5 +1,6 @@
 # The crawl — a bill vetoed (§ The words).
 facts:
   n: number
-says: "The Prime Minister vetoed bill {{ n }}."
+  executive: text
+says: "The {{ executive }} vetoed bill {{ n }}."
 topic: system

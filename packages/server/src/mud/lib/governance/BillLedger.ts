@@ -21,20 +21,26 @@
  *   else the crossing is void and the next time it carries a new window
  *   starts (N1). A hold stops that until released; a release past the
  *   window's end decides it at the release. A certification is final;
- * - two houses certified pass the version to the Prime Minister: at the
- *   second certification plus `vetoWindowS`, silence enacts. A third house
- *   while the bill is with the Prime Minister changes nothing;
- * - after a veto the bill stays on the floor, and all three houses
- *   certified override it — at once if three already were (N2);
+ * - the body's `passes` houses certified pass the version to the
+ *   executive (the Compact's: two, to the Prime Minister): at that
+ *   certification plus `vetoWindowS`, silence enacts. A further house
+ *   while the bill is with the executive changes nothing;
+ * - after a veto the bill stays on the floor, and every house of the body
+ *   certified overrides it — at once if every one already was (N2);
  * - a bill that has not passed lapses `floorLapseS` after it first went on
  *   the floor (a vetoed bill has passed: it stays until overridden).
  *
- * Module category: a named value object (`lib/governance/` — the Compact's
- * institutions). Built (`new BillLedger(record)`) by `FloorLogic` only.
+ * ⭐ The houses are the body's (bodies W9): the ledger is built with the
+ * body's shape — its houses' keys, in order, and how many pass a bill —
+ * and names no house of its own.
+ *
+ * Module category: a named value object (`lib/governance/` — the
+ * legislature's own values). Built (`new BillLedger(record, shape)`) by
+ * `FloorLogic` only.
  */
 
 import type { HouseCount } from '../vote/HouseCount';
-import type { Stock } from '../standing/InfluenceStanding';
+import type { BodyShape } from './Body';
 
 /** A bill's version as frozen at filing. */
 export interface BillVersion {
@@ -61,7 +67,8 @@ export interface SecondedEvent {
 export interface CrossedEvent {
   kind: 'crossed';
   version: number;
-  house: Stock;
+  /** The house's key (the body's declaration). */
+  house: string;
   atS: number;
 }
 
@@ -69,7 +76,8 @@ export interface CrossedEvent {
 export interface VoidedEvent {
   kind: 'voided';
   version: number;
-  house: Stock;
+  /** The house's key (the body's declaration). */
+  house: string;
   atS: number;
 }
 
@@ -77,7 +85,8 @@ export interface VoidedEvent {
 export interface CertifiedEvent {
   kind: 'certified';
   version: number;
-  house: Stock;
+  /** The house's key (the body's declaration). */
+  house: string;
   atS: number;
   /** `itself`, or the identity path of the Speaker who certified it. */
   by: string;
@@ -90,7 +99,8 @@ export interface CertifiedEvent {
 export interface HeldEvent {
   kind: 'held';
   version: number;
-  house: Stock;
+  /** The house's key (the body's declaration). */
+  house: string;
   atS: number;
   by: string;
   reason: string;
@@ -100,7 +110,8 @@ export interface HeldEvent {
 export interface ReleasedEvent {
   kind: 'released';
   version: number;
-  house: Stock;
+  /** The house's key (the body's declaration). */
+  house: string;
   atS: number;
   by: string;
 }
@@ -220,14 +231,13 @@ export interface BillDue {
   nextS: number | null;
 }
 
-/** The three stocks, in the order every count of them runs. */
-const STOCKS: readonly Stock[] = ['capital', 'labor', 'consumer'];
-
 export class BillLedger {
   private readonly record: BillRecord;
+  private readonly shape: BodyShape;
 
-  constructor(record: BillRecord) {
+  constructor(record: BillRecord, shape: BodyShape) {
     this.record = record;
+    this.shape = shape;
     for (const e of record.events) {
       if (!this.knows(e)) {
         throw new Error(`BillLedger: bill ${record.n} has an event it does not know: ${String((e as { kind?: unknown }).kind)}`);
@@ -266,7 +276,7 @@ export class BillLedger {
   }
 
   /** One house's certification state for the version on the floor (counting when none is). */
-  public houseAt(house: Stock, certifyWindowS: number): HouseCertification {
+  public houseAt(house: string, certifyWindowS: number): HouseCertification {
     const onFloor = this.onFloor();
     if (onFloor === null) return { kind: 'counting' };
     const v = onFloor.version.version;
@@ -303,7 +313,7 @@ export class BillLedger {
   public due(
     nowS: number,
     windows: FloorWindows,
-    counts: ReadonlyMap<Stock, HouseCount> | null,
+    counts: ReadonlyMap<string, HouseCount> | null,
     notBeforeS = Number.NEGATIVE_INFINITY,
   ): BillDue {
     const state = this.stateAt(nowS, windows);
@@ -320,7 +330,7 @@ export class BillLedger {
     };
     // Each house's own chain — crossings, voids, its certification — up to now.
     const houseEvents: BillEvent[] = [];
-    for (const house of STOCKS) {
+    for (const house of this.shape.houses) {
       const count = counts?.get(house) ?? null;
       if (count === null) continue;
       const chain = this.houseChain(v, house, count, nowS, windows.certifyWindowS, state.onFloor.second.atS, notBeforeS);
@@ -334,14 +344,16 @@ export class BillLedger {
     const certs = this.ofVersion('certified', v).map((c) => ({ house: c.house, atS: c.atS }));
     const veto = state.veto;
     const firstSecondS = this.firstSecondS();
+    const every = this.shape.houses.length;
+    const passes = this.shape.passes;
     const billDeadline = (): BillEvent | null => {
       const sorted = [...certs].sort((a, b) => a.atS - b.atS);
       if (veto !== null) {
-        // N2: all three certified → overridden, at the later of the veto and the third.
-        if (sorted.length >= 3) return { kind: 'enacted', version: v, atS: Math.max(veto.atS, sorted[2]!.atS), how: 'overridden' };
+        // N2: every house certified → overridden, at the later of the veto and the last.
+        if (sorted.length >= every) return { kind: 'enacted', version: v, atS: Math.max(veto.atS, sorted[every - 1]!.atS), how: 'overridden' };
         return null;
       }
-      if (sorted.length >= 2) return { kind: 'enacted', version: v, atS: sorted[1]!.atS + windows.vetoWindowS, how: 'silence' };
+      if (sorted.length >= passes) return { kind: 'enacted', version: v, atS: sorted[passes - 1]!.atS + windows.vetoWindowS, how: 'silence' };
       return { kind: 'lapsed', atS: firstSecondS + windows.floorLapseS, how: 'floor' };
     };
     for (const ev of houseEvents) {
@@ -374,7 +386,7 @@ export class BillLedger {
    */
   private houseChain(
     v: number,
-    house: Stock,
+    house: string,
     count: HouseCount,
     nowS: number,
     windowS: number,
@@ -417,7 +429,7 @@ export class BillLedger {
   }
 
   /** The latest crossing of `house`'s count of `v` not yet decided (no void after it), or null. */
-  private openCrossing(v: number, house: Stock): CrossedEvent | null {
+  private openCrossing(v: number, house: string): CrossedEvent | null {
     const crossing = this.ofHouse('crossed', v, house).at(-1);
     if (crossing === undefined) return null;
     const voided = this.ofHouse('voided', v, house).at(-1);
@@ -425,7 +437,7 @@ export class BillLedger {
   }
 
   /** Whether `house`'s count of `v` is held now (the latest hold or release since the crossing), and its last release. */
-  private holdOf(v: number, house: Stock, sinceS: number): { held: HeldEvent | null; releasedAtS: number | null } {
+  private holdOf(v: number, house: string, sinceS: number): { held: HeldEvent | null; releasedAtS: number | null } {
     let held: HeldEvent | null = null;
     let releasedAtS: number | null = null;
     for (const e of this.record.events) {
@@ -439,12 +451,12 @@ export class BillLedger {
     return { held, releasedAtS };
   }
 
-  /** When version `v` passed — its second house certified — or null. */
+  /** When version `v` passed — its `passes`-th house certified — or null. */
   private passedAt(v: number): number | null {
     const times = this.ofVersion('certified', v)
       .map((c) => c.atS)
       .sort((a, b) => a - b);
-    return times[1] ?? null;
+    return times[this.shape.passes - 1] ?? null;
   }
 
   /** The version on the floor: the newest seconded one, with its second. */
@@ -498,11 +510,11 @@ export class BillLedger {
   private ofHouse<K extends 'crossed' | 'voided' | 'certified'>(
     kind: K,
     v: number,
-    house: Stock,
+    house: string,
   ): Array<Extract<BillEvent, { kind: K }>> {
     return this.record.events.filter(
       (e): e is Extract<BillEvent, { kind: K }> =>
-        e.kind === kind && (e as { version: number }).version === v && (e as { house: Stock }).house === house,
+        e.kind === kind && (e as { version: number }).version === v && (e as { house: string }).house === house,
     );
   }
 

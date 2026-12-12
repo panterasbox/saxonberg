@@ -139,7 +139,7 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
   private async readMine(sub: Subscription): Promise<FloorSnapshot> {
     const holder = sub.holder();
     if (holder === null || !MixinApi.isCitizen(holder)) {
-      return { scope: 'mine', mine: { positions: [], ballots: [], speakerOf: [], primeMinister: false } };
+      return { scope: 'mine', mine: { positions: [], ballots: [], seats: [], executive: false } };
     }
     return { scope: 'mine', mine: await holder.ownFloor() };
   }

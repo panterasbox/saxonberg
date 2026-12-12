@@ -1,6 +1,7 @@
 # `bill <n>` — vetoed, with the reason (§ The words).
 facts:
   at: text
+  executive: text
   reason: text
-says: "  Vetoed by the Prime Minister, {{ at }}: \"{{ reason }}\"."
+says: "  Vetoed by the {{ executive }}, {{ at }}: \"{{ reason }}\"."
 topic: system

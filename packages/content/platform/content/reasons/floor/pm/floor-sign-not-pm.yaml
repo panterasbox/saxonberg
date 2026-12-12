@@ -1,3 +1,5 @@
 # `bill sign` by anyone but the Prime Minister (§ The words).
-says: "Only the Prime Minister signs a bill."
+facts:
+  executive: text
+says: "Only the {{ executive }} signs a bill."
 topic: shell.error

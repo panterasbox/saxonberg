@@ -1,6 +1,6 @@
 # To a bill's author: a house certified it carried (G12) (§ The words).
 facts:
-  house: text
+  houseName: text
   n: number
-says: "The {{ house }} House carried your bill {{ n }}."
+says: "The {{ houseName }} carried your bill {{ n }}."
 topic: system

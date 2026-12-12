@@ -125,7 +125,7 @@ function BillBody({
               {billHouseLine(h)}
             </Line>
           ))}
-          {bill.pm !== null ? <Line>{primeMinisterLine(bill.pm)}</Line> : null}
+          {bill.pm !== null ? <Line>{primeMinisterLine(bill.pm, bill.executive ?? "")}</Line> : null}
         </Section>
       ) : null}
       {bill.supporting.length > 0 || bill.opposing.length > 0 ? (

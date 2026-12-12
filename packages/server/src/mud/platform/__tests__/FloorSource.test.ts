@@ -69,6 +69,7 @@ function session(sink: Env[], holder?: Stuff): Interactive {
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 5));
 
 const docket = (n: number): FloorDocket => ({
+  executive: 'Prime Minister',
   seeking: [{ n, title: 'Consumer standing from tips', author: 'Ash', filed: '2 Teliminus', seconder: null, houses: null, pmUntil: null }],
   floor: [],
   awaiting: [],
@@ -161,8 +162,8 @@ describe('FloorSource — the Govern screen’s wire (floor S16)', () => {
 
   it("⭐ `mine` is each viewer's own, read as their own body and pushed to them alone (W8b)", async () => {
     const held = new Map<string, FloorMine>([
-      ['ash', { positions: [{ n: 12, side: 'support' }], ballots: [], speakerOf: ['Capital'], primeMinister: false }],
-      ['wren', { positions: [], ballots: [{ house: 'Labor', names: ['Wren', 'Ash'] }], speakerOf: [], primeMinister: true }],
+      ['ash', { positions: [{ n: 12, side: 'support' }], ballots: [], seats: ['capital'], executive: false }],
+      ['wren', { positions: [], ballots: [{ key: 'labor', names: ['Wren', 'Ash'] }], seats: [], executive: true }],
     ]);
     const asked: string[] = [];
     const mine = vi.spyOn(FloorApi, 'mine').mockImplementation(async () => {
@@ -184,7 +185,7 @@ describe('FloorSource — the Govern screen’s wire (floor S16)', () => {
     expect(asked).toEqual(['ash', 'wren']);
 
     // Wren casts a ballot: only Wren's `mine` is read again, and no public scope.
-    held.set('wren', { ...held.get('wren')!, ballots: [{ house: 'Labor', names: ['Ash'] }] });
+    held.set('wren', { ...held.get('wren')!, ballots: [{ key: 'labor', names: ['Ash'] }] });
     asked.length = 0;
     docketRead.mockClear();
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, wren);
@@ -215,7 +216,7 @@ describe('FloorSource — the Govern screen’s wire (floor S16)', () => {
     const sink: Env[] = [];
     expect(await session(sink).subscribe('m', SUBSCRIPTION_SOURCES.floor, { scope: 'mine' })).toEqual({
       scope: 'mine',
-      mine: { positions: [], ballots: [], speakerOf: [], primeMinister: false },
+      mine: { positions: [], ballots: [], seats: [], executive: false },
     });
     expect(mine).not.toHaveBeenCalled();
   });

@@ -39,7 +39,8 @@ export default class ChamberListController extends CommandController<ChamberList
     return {
       reason: 'floor-chamber-line',
       facts: {
-        house: c.house,
+        houseName: c.houseName,
+        seat: c.seat,
         ...(c.speaker !== null ? { speaker: c.speaker.name } : {}),
         members: this.weight(c.members),
         quorum: this.weight(c.quorum),
@@ -55,7 +56,8 @@ export default class ChamberListController extends CommandController<ChamberList
       {
         reason: 'floor-chamber-head',
         facts: {
-          house: c.house,
+          houseName: c.houseName,
+          seat: c.seat,
           ...(c.speaker !== null ? { speaker: c.speaker.name } : {}),
           ...(c.speaker?.since ? { since: c.speaker.since } : {}),
         },

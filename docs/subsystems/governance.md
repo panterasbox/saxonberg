@@ -150,7 +150,9 @@ kind:
   (the floor build, W6): nominations, a closing count, a ranked vote, and
   `CompactApi.seatElected` at its close — see [floor.md](./floor.md)
   § Elections of the Speakers. The Clerk of the Courts attests, and the
-  seating never waits on it.
+  seating never waits on it. Which offices are the legislature's seats,
+  its executive and its attester is the legislature's **body** document's
+  declaration (`/compact/legislature`, floor.md), not code.
 
 `OfficeRegistry.holderOf` answers `seated` (the holder), `vacant`
 (`dutiesWith` — the appointing office's key, or `null` for an elected

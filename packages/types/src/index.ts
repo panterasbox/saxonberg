@@ -3199,12 +3199,21 @@ export interface FloorDiffLine {
   text: string;
 }
 
-/** A house of the legislature by its word. */
-export type HouseWord = 'Capital' | 'Labor' | 'Consumer';
+/**
+ * ⭐ A house as a line names it (bodies W9): its key (the word a command
+ * types — `capital`), its short name (`Capital`), its name (`Capital
+ * House`; a house that is the whole body is the body's own name) and its
+ * seat's title (`Speaker`). The body declares them; nothing in code does.
+ */
+export interface HouseNames {
+  key: string;
+  house: string;
+  houseName: string;
+  seat: string;
+}
 
 /** One house's count of a bill's version on the floor, now — the figures its lines print. */
-export interface HouseFigures {
-  house: HouseWord;
+export interface HouseFigures extends HouseNames {
   /** The weight behind support, and behind oppose, now (ramped), whole. */
   support: number;
   oppose: number;
@@ -3242,8 +3251,7 @@ export type PrimeMinisterView =
   | { kind: 'silence'; at: string };
 
 /** One house as `chamber` shows it. */
-export interface ChamberView {
-  house: HouseWord;
+export interface ChamberView extends HouseNames {
   /** Its Speaker by name (and since when, where the record says), or null while the seat is vacant. */
   speaker: { name: string; since: string | null } | null;
   /** How many members carry weight in it — its roll. */
@@ -3287,6 +3295,8 @@ export interface RecentBill {
 
 /** The docket (`bill`): the four lists. */
 export interface FloorDocket {
+  /** The executive's office by name (`Prime Minister`), who signs a passed bill — null for a body with none. */
+  executive: string | null;
   seeking: DocketBill[];
   floor: DocketBill[];
   awaiting: DocketBill[];
@@ -3296,7 +3306,7 @@ export interface FloorDocket {
 /** One named position on a bill: whose, and its weight (whole) in each house that weighs it. */
 export interface BillPosition {
   name: string;
-  weights: Array<{ house: HouseWord; weight: number }>;
+  weights: Array<{ house: string; houseName: string; weight: number }>;
 }
 
 /** A version by its number and filing date words. */
@@ -3324,6 +3334,8 @@ export interface BillView {
   houses: HouseFigures[] | null;
   /** The Prime Minister's part, once the bill has passed; null before. */
   pm: PrimeMinisterView | null;
+  /** The executive's office by name (`Prime Minister`) — null for a body with none. */
+  executive: string | null;
   supporting: BillPosition[];
   opposing: BillPosition[];
   /** The leaf its discussion is named by (`forum bill-12`). */
@@ -3374,7 +3386,10 @@ export interface ElectionReopenedView {
  * attestation) · or held with no election on the record (a seat filled by
  * the test seam).
  */
-export type ElectionView = { house: HouseWord } & (
+export type ElectionView = HouseNames & {
+  /** The seat by its office's name (`Speaker of the Capital House`). */
+  seatName: string;
+} & (
   | { kind: 'nominations'; candidates: ElectionCandidateView[]; closing: ClosingFigures | null; reopened: ElectionReopenedView | null }
   | { kind: 'voting'; runoff: boolean; closed: string; until: string; candidates: ElectionCandidateView[] }
   | {
@@ -3416,10 +3431,12 @@ export type FloorSubscriptionParams =
  */
 export interface FloorMine {
   positions: Array<{ n: number; side: 'support' | 'oppose' }>;
-  ballots: Array<{ house: HouseWord; names: string[] }>;
-  /** The houses whose Speaker the viewer is. */
-  speakerOf: HouseWord[];
-  primeMinister: boolean;
+  /** Each ballot by its house's key. */
+  ballots: Array<{ key: string; names: string[] }>;
+  /** The keys of the houses whose seat the viewer holds. */
+  seats: string[];
+  /** Does the viewer hold the executive's seat? */
+  executive: boolean;
 }
 
 /** A floor scope's answer, as its read gave it. */

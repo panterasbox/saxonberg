@@ -11,7 +11,7 @@
 
 import React from "react";
 import styled from "styled-components";
-import type { ChamberView, ElectionView, ForumSubjectRecord, HouseWord } from "@saxonberg/types";
+import type { ChamberView, ElectionView, ForumSubjectRecord } from "@saxonberg/types";
 import { useStore } from "../../store/index";
 import { tokens } from "../ui";
 import { ForumView } from "../ForumView";
@@ -56,7 +56,8 @@ import {
 /** What the stage shows. */
 export type GovernStagePage =
   | { kind: "docket" }
-  | { kind: "house"; house: HouseWord }
+  /** A house by its short name (`Capital`, the page's title) and its key (the word a command types). */
+  | { kind: "house"; house: string; key: string }
   | { kind: "elections" }
   | { kind: "subject"; path: string };
 
@@ -78,7 +79,7 @@ export function GovernPage({ subjects, onSend, onPreview }: GovernPageProps): Re
     case "docket":
       return <DocketPage onSend={onSend} onPreview={onPreview} />;
     case "house":
-      return <HousePage house={page.house} onSend={onSend} onPreview={onPreview} />;
+      return <HousePage houseKey={page.key} onSend={onSend} onPreview={onPreview} />;
     case "elections":
       return <ElectionsPage onSend={onSend} onPreview={onPreview} />;
     case "subject":
@@ -142,14 +143,14 @@ function DocketPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview })
         ))}
       </Section>
       <Section
-        head={d.awaiting.length === 0 ? "Awaiting the Prime Minister: none." : "Awaiting the Prime Minister"}
+        head={d.awaiting.length === 0 ? `Awaiting the ${d.executive ?? ""}: none.` : `Awaiting the ${d.executive ?? ""}`}
         testId="docket-awaiting"
       >
         {d.awaiting.map((b) => (
           <Row key={b.n} data-bill={b.n}>
             <Num>{b.n}</Num>
             <Opener type="button" onClick={openBill(b.n)} onMouseEnter={() => onPreview(cmd.bill(b.n))} onMouseLeave={() => onPreview(null)}>
-              {awaitingLine(b)}
+              {awaitingLine(b, d.executive ?? "")}
             </Opener>
           </Row>
         ))}
@@ -173,15 +174,15 @@ function DocketPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview })
 /* ───────────────────────── a house ───────────────────────── */
 
 function HousePage({
-  house,
+  houseKey,
   onSend,
   onPreview,
 }: {
-  house: HouseWord;
+  houseKey: string;
   onSend: Send;
   onPreview: Preview;
 }): React.ReactElement {
-  const snap = useFloor({ scope: "chamber", house: house.toLowerCase() });
+  const snap = useFloor({ scope: "chamber", house: houseKey });
   const mine = useFloorMine();
   const open = useStore((s) => s.setGovernView);
   const c: ChamberView | undefined = snap?.scope === "chamber" ? snap.chambers[0] : undefined;
@@ -189,7 +190,7 @@ function HousePage({
   // ⭐ The Speaker's buttons show to this house's seated Speaker alone (owner,
   // 2026-12-11) — the law's own reading of the viewer's seats; it still
   // refuses anyone else (P5).
-  const speaker = mine?.speakerOf.includes(c.house) === true;
+  const speaker = mine?.seats.includes(c.key) === true;
   return (
     <Page data-testid="govern-house" data-house={c.house}>
       <PageTitle>{c.house}</PageTitle>
@@ -253,7 +254,7 @@ function ElectionsPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview
         <ElectionSection
           key={e.house}
           e={e}
-          ballot={mine?.ballots.find((b) => b.house === e.house)?.names ?? null}
+          ballot={mine?.ballots.find((b) => b.key === e.key)?.names ?? null}
           onSend={onSend}
           onPreview={onPreview}
         />
@@ -286,19 +287,19 @@ function ElectionSection({
         <>
           {e.reopened !== null ? <Line $muted>{reopenedLine(e.reopened)}</Line> : null}
           {e.closing !== null ? <Line>{closingLine(e.closing)}</Line> : null}
-          <ArgAct word="stand" argName="statement" command={(s) => cmd.stand(e.house, s)} onSend={onSend} onPreview={onPreview} />
+          <ArgAct word="stand" argName="statement" command={(s) => cmd.stand(e.key, s)} onSend={onSend} onPreview={onPreview} />
           <Row>
-            <Act word="withdraw" command={cmd.withdraw(e.house)} onSend={onSend} onPreview={onPreview} />
-            <Act word="close" command={cmd.close(e.house)} onSend={onSend} onPreview={onPreview} />
-            <Act word="keep" command={cmd.keep(e.house)} onSend={onSend} onPreview={onPreview} />
-            <Act word="drop" command={cmd.dropClosing(e.house)} onSend={onSend} onPreview={onPreview} />
+            <Act word="withdraw" command={cmd.withdraw(e.key)} onSend={onSend} onPreview={onPreview} />
+            <Act word="close" command={cmd.close(e.key)} onSend={onSend} onPreview={onPreview} />
+            <Act word="keep" command={cmd.keep(e.key)} onSend={onSend} onPreview={onPreview} />
+            <Act word="drop" command={cmd.dropClosing(e.key)} onSend={onSend} onPreview={onPreview} />
           </Row>
         </>
       ) : null}
       {e.kind === "voting" ? (
         <>
           {ballot !== null ? <Line data-testid={`your-ballot-${e.house}`}>{yourBallotLine(ballot)}</Line> : null}
-          <Ballot house={e.house} names={e.candidates.map((c) => c.name)} onSend={onSend} onPreview={onPreview} />
+          <Ballot house={e.house} houseKey={e.key} names={e.candidates.map((c) => c.name)} onSend={onSend} onPreview={onPreview} />
         </>
       ) : null}
       {e.kind === "seated" ? (
@@ -313,7 +314,7 @@ function ElectionSection({
             </Line>
           ) : (
             <Row>
-              <Act word="attest" command={cmd.attest(e.house)} onSend={onSend} onPreview={onPreview} />
+              <Act word="attest" command={cmd.attest(e.key)} onSend={onSend} onPreview={onPreview} />
             </Row>
           )}
         </>
@@ -347,17 +348,20 @@ const Composed = styled.code`
  */
 function Ballot({
   house,
+  houseKey,
   names,
   onSend,
   onPreview,
 }: {
-  house: HouseWord;
+  /** The house's short name (the ballot's test id) and its key (what the command types). */
+  house: string;
+  houseKey: string;
   names: readonly string[];
   onSend: Send;
   onPreview: Preview;
 }): React.ReactElement {
   const [ranked, setRanked] = React.useState<string[]>([]);
-  const command = cmd.vote(house, ranked);
+  const command = cmd.vote(houseKey, ranked);
   return (
     <div data-testid={`ballot-${house}`}>
       <Row>
