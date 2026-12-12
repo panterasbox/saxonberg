@@ -300,8 +300,9 @@ skipped while the floor is *settled*: the last walk left the earliest
 moment anything falls due (or none), no write has happened since — every
 filing and every position cast or dropped unsettles it, the same calls that
 poke the Govern screen — the game clock has not reached that moment, and the
-floor's settings (the windows and the rule) read the same. A skipped read
-still counts as a reading for D83.
+floor's settings (the windows and the rule) read the same, and no standing
+has changed (`StandingApi.revision()`, D108). A skipped read still counts as
+a reading for D83.
 
 ⭐ **One roll per stock per walk** (W8, D102). The walk reads each house's
 roll once (`StandingApi.rollOf`, the three in parallel) and keeps it until
@@ -316,10 +317,15 @@ with ten bills and fourteen accounts took 5–17 s before; after, a read of a
 settled floor takes 0.3–0.7 s, and the first read after a write — which
 walks it — about 3 s.
 
-⚠ **A standing change wakes nothing.** A roll's figures, and any crossing a
-standing change makes, move at the next write, the next deadline or a
-restart — not at once. A seam: build-4's capital faucet may want to
-unsettle the floor when it writes.
+⭐ **A standing change unsettles the floor** (D108). `StandingApi` counts
+every standing write in the process — an append, the grant and its regrant,
+a scoring pass, every ledger line (a gift, an award, a reversal, a refold,
+an account's holders re-answered) and a staged figure — and the floor keeps
+that `revision()` with what its last walk left: when it has moved, the next
+read walks and re-reads the rolls; a walk a standing changed during does not
+settle. No event, no listener, no world read — a counter, read only by
+`FloorLogic`. ⚠ Decay moves no counter: a fading figure reaches the floor
+at its next walk (a write, a deadline or a restart).
 
 ## Notices, the crawl, the front page
 
@@ -405,9 +411,8 @@ law's refusal answers in the terminal (D96). See
 
 ## Pitfalls
 
-- ⚠ **A standing change does not wake the floor** (§ Reconcile on read): a
-  drive that stages standing must follow it with a write, or advance the
-  clock past a deadline, before it reads a crossing.
+- ⚠ **Decay does not wake the floor** (§ Reconcile on read, D108): a
+  standing write does, a figure fading with time does not.
 - ⚠ **Staged standing is memory only** (D31): a restart drops it, and a
   read before restaging reconciles with zero standing — a waiting crossing
   could be voided. Restage before the first floor read.
@@ -439,7 +444,6 @@ law's refusal answers in the terminal (D96). See
 | typed clauses, derived reports, watches | a version's `body` | § 7a, § 7b |
 | the Labor and Consumer Speakers' rooms and pens | one organization row and one claim each | § 7q |
 | decay and the rolls; each stock answering its own roll | `StandingApi.rollOf` | § 7q item 3; api-normalization-slate Part 8 |
-| a standing change unsettling the floor | the faucet's write | build-4 (capital) |
 | a true merge of subjects | `closed.continuesAt` | later |
 | the `producer` → labor code rename | untouched | labor-code-sweep-slate |
 | a reset rule by kind (not a marker) | `wipedWithAccounts` | data-and-backups-slate |

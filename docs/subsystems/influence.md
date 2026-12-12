@@ -280,8 +280,9 @@ the read the count weighs with: `StandingApi.standingOf`, and the roll
 standing in the stock, read as the world (gated to `VoteLogic` and
 `FloorLogic`; floor D13, D41). A scan of the `users` rows: the accounts are
 the roll's domain. The floor reads each stock's roll once per walk and
-keeps it until the next (floor W8, D102); a standing change does not wake
-the floor ([floor.md](./floor.md) § Reconcile on read).
+keeps it until the next (floor W8, D102); every standing write bumps
+`StandingApi.revision()`, which the floor keeps, so a standing change makes
+its next read walk (floor D108; [floor.md](./floor.md) § Reconcile on read).
 
 ⭐ **Staged standing** (floor D31): `StandingApi.stageStandingForTest(subject,
 stock, scalar | null)` (`@TestOnly`) sets the figure `standingOf` answers

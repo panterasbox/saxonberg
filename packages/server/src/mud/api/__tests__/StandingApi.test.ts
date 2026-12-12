@@ -17,6 +17,9 @@ import { LaborLogic } from '../../platform/idea/api/LaborLogic';
 import { StandingLogic } from '../../platform/idea/api/StandingLogic';
 import LedgerStandings from '../../platform/idea/standings/LedgerStandings';
 import { SecurityApi } from '../security';
+import { ExecutionContextApi } from '../execution-context';
+import { FloorLogic } from '../../platform/idea/api/FloorLogic';
+import { makeStuff } from '../../lib/security/__tests__/test-setup';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -84,5 +87,30 @@ describe('StandingApi', () => {
 
   it('staging is @TestOnly — withheld from any world that is not a test world', () => {
     expect(SecurityApi.getTestOnlyMembers(StandingApi)?.has('stageStandingForTest')).toBe(true);
+  });
+
+  it('⭐ every standing write moves the revision the floor keeps (floor D108)', async () => {
+    warmLedger();
+    // The read is the floor's alone: read it in FloorLogic's frame.
+    const floor = makeStuff(() => new FloorLogic());
+    const revision = (): number =>
+      ExecutionContextApi.runRoot(floor, 'test', () => StandingApi.revision(), { acting: { system: 'test' } });
+    const before = revision();
+    StandingApi.stageStandingForTest(S, 'capital', 5);
+    expect(revision()).toBe(before + 1);
+    vi.spyOn(ConsumerLogic.prototype, 'append').mockResolvedValue();
+    await StandingApi.append('consumer', { subject: S, realAt: 1 });
+    expect(revision()).toBe(before + 2);
+    // A write that throws still counts: something may have landed.
+    vi.spyOn(LaborLogic.prototype, 'recompute').mockRejectedValue(new Error('down'));
+    await expect(StandingApi.recompute('labor')).rejects.toThrow('down');
+    expect(revision()).toBe(before + 3);
+    // A read moves nothing.
+    StandingApi.standingOf(S, 'capital');
+    expect(revision()).toBe(before + 3);
+  });
+
+  it('the revision is the floor\'s alone — anyone else is refused', () => {
+    expect(() => StandingApi.revision()).toThrow();
   });
 });

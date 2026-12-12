@@ -185,14 +185,14 @@ export class FloorLogic extends ApiLogic {
 
   /**
    * ⭐⭐ D101: the floor as the last walk left it — the earliest moment
-   * anything falls due (null: nothing does), the write count and the
-   * settings it was walked at. While the game clock is short of that
-   * moment, nothing was written and the settings read the same, a read
-   * does not walk the floor again: nothing can be due. ⚠ A standing change
-   * wakes nothing — its figures and any crossing it makes move at the next
-   * write, deadline or restart. Null: walk.
+   * anything falls due (null: nothing does), the write count, the standing
+   * revision and the settings it was walked at. While the game clock is
+   * short of that moment, nothing was written, no standing changed
+   * (`StandingApi.revision`, D108) and the settings read the same, a read
+   * does not walk the floor again: nothing can be due. ⚠ Decay moves no
+   * revision — a fading figure reaches the floor at its next walk. Null: walk.
    */
-  private settled: { dueS: number | null; writes: number; settings: string } | null = null;
+  private settled: { dueS: number | null; writes: number; standing: number; settings: string } | null = null;
 
   /**
    * ⭐ D102: each house's roll as the last walk read it — once per stock per
@@ -1162,7 +1162,14 @@ export class FloorLogic extends ApiLogic {
       const windows = this.windows();
       const settings = JSON.stringify([windows, this.rule(), this.numberSetting(AppSettingKeys.legislatureSpeakerVoteSeconds)]);
       const settled = this.settled;
-      if (settled !== null && settled.writes === this.writes && settled.settings === settings && (settled.dueS === null || now < settled.dueS)) {
+      const standing = StandingApi.revision();
+      if (
+        settled !== null &&
+        settled.writes === this.writes &&
+        settled.standing === standing &&
+        settled.settings === settings &&
+        (settled.dueS === null || now < settled.dueS)
+      ) {
         // D83: a read that finds nothing due is still a reading.
         this.lastReadingS = now;
         return;
@@ -1180,8 +1187,11 @@ export class FloorLogic extends ApiLogic {
       this.lastReadingS = now;
       this.arm(next);
       // Settled only by a walk nothing wrote during (its own appends
-      // included): otherwise the next read walks again, and finds it so.
-      if (this.writes === writes) this.settled = { dueS: next, writes, settings };
+      // included) and no standing changed during (D108): otherwise the next
+      // read walks again, and finds it so.
+      if (this.writes === writes && StandingApi.revision() === standing) {
+        this.settled = { dueS: next, writes, standing, settings };
+      }
     });
     this.queuedReconcile = run;
     return run;

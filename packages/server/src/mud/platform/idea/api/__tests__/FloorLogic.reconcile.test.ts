@@ -8,7 +8,8 @@
  * the floor settled — nothing written since the last walk, the game clock
  * short of the earliest moment anything falls due, the settings the same —
  * does not walk it again and reads no roll. A write, the clock reaching
- * that moment, or a changed setting makes the next read walk.
+ * that moment, a changed setting or a standing change (D108 — the
+ * `StandingApi.revision` counter) makes the next read walk.
  */
 
 import '../../../../../test-bootstrap';
@@ -49,7 +50,12 @@ function logic(): Rig {
   return { walk, bills, rolls, clock };
 }
 
-afterEach(() => vi.restoreAllMocks());
+const STAGED = '/platform/agent/Avatar/floor-revision';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  StandingApi.stageStandingForTest(STAGED, 'capital', null);
+});
 
 describe('FloorLogic — one reconcile for the reads queued behind it (W7)', () => {
   it('three reads asked at once walk the floor once', async () => {
@@ -127,6 +133,28 @@ describe('FloorLogic — a settled floor is not walked again (W8, D101–D102)',
     const { walk, bills } = logic();
     bills.mockImplementationOnce(async () => {
       walk.written();
+      return [];
+    });
+    await walk.reconcile();
+    await walk.reconcile();
+    expect(bills).toHaveBeenCalledTimes(2);
+  });
+
+  it('⭐ a standing change makes the next read reconcile — and only the next (D108)', async () => {
+    const { walk, bills, rolls } = logic();
+    await walk.reconcile();
+    StandingApi.stageStandingForTest(STAGED, 'capital', 40);
+    await walk.reconcile();
+    expect(bills).toHaveBeenCalledTimes(2);
+    expect(rolls).toHaveBeenCalledTimes(6); // the rolls re-read with the new figure
+    await walk.reconcile();
+    expect(bills).toHaveBeenCalledTimes(2);
+  });
+
+  it('a walk a standing changed during does not settle the floor (D108)', async () => {
+    const { walk, bills } = logic();
+    bills.mockImplementationOnce(async () => {
+      StandingApi.stageStandingForTest(STAGED, 'capital', 7);
       return [];
     });
     await walk.reconcile();

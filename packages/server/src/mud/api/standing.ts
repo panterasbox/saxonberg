@@ -238,7 +238,7 @@ export class StandingApi {
     try {
       StandingApi.#loginSub = EventApi.on<{ playerId: string; userId: string }>(Events.PlayerLoggedIn, (p) => {
         void Promise.resolve(
-          ExecutionContextApi.runRoot(StandingApi, 'standing.login', () => ledgerLogic().answerLogin(p), {
+          ExecutionContextApi.runRoot(StandingApi, 'standing.login', () => StandingApi.#wrote(ledgerLogic().answerLogin(p)), {
             acting: { system: 'capital' },
           }),
         ).catch((err) => console.error('StandingApi: a login could not be answered', err));
@@ -255,6 +255,36 @@ export class StandingApi {
    * restart, so a drive restages after one.
    */
   static #staged = new Map<string, number>();
+
+  /**
+   * ⭐ Every standing write in this process, counted (floor D108): an
+   * append, a grant or regrant, a scoring pass, a ledger line (a gift, an
+   * award, a reversal, a refold, an account's holders re-answered) and a
+   * staged figure. Read by {@link revision}; bumped after the write lands.
+   */
+  static #revision = 0;
+
+  /** Count one standing write once it has landed (floor D108). */
+  static async #wrote<T>(write: Promise<T>): Promise<T> {
+    try {
+      return await write;
+    } finally {
+      StandingApi.#revision += 1;
+    }
+  }
+
+  /**
+   * ⭐ How many standing writes this process has seen (floor D108) — a
+   * counter, never a figure: the floor keeps it with what its last walk left
+   * and walks again when it moves, so a standing change reaches the next
+   * read of the floor. It says only *something* changed, so it is the
+   * floor's alone. ⚠ Decay is not a write: a figure fading with time moves
+   * no counter (the floor's deadlines and writes still walk it).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'))
+  public static revision(): number {
+    return StandingApi.#revision;
+  }
 
   /**
    * A subject's measured standing in `stock`, carrying the `stock` tag and
@@ -399,6 +429,7 @@ export class StandingApi {
     const key = `${stock}|${subjectId}`;
     if (scalar === null) StandingApi.#staged.delete(key);
     else StandingApi.#staged.set(key, scalar);
+    StandingApi.#revision += 1;
   }
 
   /**
@@ -454,9 +485,11 @@ export class StandingApi {
     stock: 'consumer' | 'labor',
     fields: ParticipationEventFields | LaborEventFields,
   ): Promise<void> {
-    return stock === 'consumer'
-      ? play().append(fields as ParticipationEventFields)
-      : make().append(fields as LaborEventFields);
+    return StandingApi.#wrote(
+      stock === 'consumer'
+        ? play().append(fields as ParticipationEventFields)
+        : make().append(fields as LaborEventFields),
+    );
   }
 
   /**
@@ -474,7 +507,7 @@ export class StandingApi {
    */
   @CallSecurity(FromTheArrivingAccount)
   public static async grant(stock: 'consumer', subject: string, account: string): Promise<boolean> {
-    return play().grant(subject, account);
+    return StandingApi.#wrote(play().grant(subject, account));
   }
 
   /**
@@ -488,12 +521,12 @@ export class StandingApi {
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'))
   public static async regrant(stock: 'consumer', account: string, subject: string): Promise<void> {
-    return play().regrant(account, subject);
+    return StandingApi.#wrote(play().regrant(account, subject));
   }
 
   /** Run Play's or Make's scoring pass now (`full` re-scores every subject). */
   public static async recompute(stock: 'consumer' | 'labor', opts?: { full?: boolean }): Promise<void> {
-    return stock === 'consumer' ? play().recompute(opts) : make().recompute(opts);
+    return StandingApi.#wrote(stock === 'consumer' ? play().recompute(opts) : make().recompute(opts));
   }
 
   /** One subject's raw Play or Make log — theirs and the system's alone. */
@@ -519,7 +552,7 @@ export class StandingApi {
     ),
   )
   public static async refoldLedger(): Promise<void> {
-    return ledgerLogic().recompute();
+    return StandingApi.#wrote(ledgerLogic().recompute());
   }
 
   /**
@@ -537,7 +570,7 @@ export class StandingApi {
   )
   public static async accountChanged(userId: string): Promise<void> {
     StandingApi.#armLoginListener();
-    return ledgerLogic().accountChanged(userId);
+    return StandingApi.#wrote(ledgerLogic().accountChanged(userId));
   }
 
   /**
@@ -550,7 +583,7 @@ export class StandingApi {
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'))
   public static async recordGift(entry: FundGift): Promise<void> {
     StandingApi.#armLoginListener();
-    return ledgerLogic().record(entry);
+    return StandingApi.#wrote(ledgerLogic().record(entry));
   }
 
   /**
@@ -581,7 +614,7 @@ export class StandingApi {
    * Receiver-General's act, asked of whoever is acting.
    */
   public static async reverse(line: string, reference: string, reason: string): Promise<StandingAnswer> {
-    return ledgerLogic().reverse(line, reference, reason);
+    return StandingApi.#wrote(ledgerLogic().reverse(line, reference, reason));
   }
 
   /**
@@ -591,7 +624,7 @@ export class StandingApi {
    * (Make: the Prime Minister), of whoever is acting.
    */
   public static async award(chamber: string, who: string, units: string, reason: string): Promise<StandingAnswer> {
-    return ledgerLogic().award(chamber, who, units, reason);
+    return StandingApi.#wrote(ledgerLogic().award(chamber, who, units, reason));
   }
 
   /**
