@@ -622,6 +622,81 @@ double the weight).
    acted first in it. ⚠ **Who may read the breakdown**: the player, of their own account, and analysis of the system — never
    other players (it would link alts).
 
+## Part 14 — ⭐⭐⭐ Consumer standing is minted by tropes (2026-12-12) **[DECIDED in shape — the owner: *"alright this works"*]**
+
+The owner, going back to basics: *"the thesis of the compact is that the age old tension between labor and capital can now
+be resolved by measuring the consumer at scale, which we can do for the first time with full duplex real time
+communication … labor wants the most compensation for the least work and capital wants the most work for the least
+compensation. neither is a morality choice, each agent is just acting in their own best interests. enter the consumer as a
+third party. we want them to decide, but we want them to decide based on what's good and right … so we want to award
+standing in a way that amplifies justice and fairness. these are moral equations … if we're going to talk about morality we
+need to talk about narratives, because that is where morality comes from. and narrative here comes from tropes."* And the
+two shapes of reward: *"an achievement like creating your character happens once ever … but some things happen over and
+over again and function more like microtransactions, where the aggregate is where the reward really comes from."*
+
+This takes up the open item in [compact-political-science.md](../../compact-political-science.md) (*how consumer influence
+is measured* — along a moral axis the Compact agrees on, the trope roster) and the morality engine
+([tropes-slate](../engine/tropes-slate.md) § 1a).
+
+**What ships today:** the floor build turns the participation tap off, leaving **one grant** — 1 unit, undecayed, on an
+account's first arrival — plus renown, recorded but multiplied by nothing. The `engagement × renown` formula is dormant.
+
+### The fit — the engine already draws the line here
+
+1. **Everything up to the beat is descriptive; the trope is the first prescriptive unit** (tropes-slate § 1a). The beats are
+   mostly **dealings between people** — `exchange`, `give`, `aid`, `harm`/`spare`, `promise`/`keep`/`break` — the record of
+   fair dealing the consumer's weight as a judge should rest on.
+2. **Micro and macro are already on every trope row.** `keep: once` is the achievement (the first arrival, a character's
+   making); `keep: every` with the row's `repeat` (diminishing returns as the pattern repeats) is the microtransaction — the
+   reward is the aggregate, each repeat worth less.
+3. ⭐ **The move is one more write.** A trope writes a trait, regard and renown today; it gains a fourth — **consumer
+   standing**. The first-arrival grant becomes the schedule's first `once` trope.
+4. ⭐ **The code-vs-content question dissolves for this chamber.** Beats come only from ledger rows (the bank, the harm
+   ledger, contracts, the transcript) — code in `/lib/` and content in `/world/market-street/` produce them the same way,
+   and neither can produce a trope match directly. An author builds situations in which players choose; the trope reads the
+   choice. Authoring a place never authors standing.
+
+### The pen
+
+- **Anyone may author trope rows** — characterizing is expression (`morality-commons` and any other roster).
+- **The floor writes the schedule** of which tropes pay consumer standing, and how much. A trope row on the schedule is law;
+  off it, it characterizes and pays nothing.
+- **The Nazi test holds as § 1a frames it — it is about who holds the pen.** The kernel stays descriptive; another community
+  ships another roster and its polity writes its own schedule.
+- ⚠ **Entrenchment, stated carefully.** Art. II.1 leaves measuring influence to ordinary law (*"each as the law measures
+  it"* — a bill, two houses of three); III.4 protects a chamber's *counting method*. Read narrowly, labor and capital
+  together could rewrite how the consumer — their referee — is measured, without consumers. **The lean: the Standing Act
+  declares a chamber's measure part of its method**, so III.4 binds: a change needs the Consumer House **and** a second
+  house — no house writes a morality that weights itself alone, and the two parties cannot rewrite the referee. Confirmed
+  with the owner before it is written as law.
+
+### Rulings
+
+1. ⭐ **Positive only** (*no evil people* — alignment-slate): a deed can earn standing; nothing ever subtracts. Cruelty goes
+   to the court and the private mirror; a player is never graded down.
+2. ⭐ **Renown comes out of the weight.** Multiplying a vote by how others react to you lets a faction vote down its rivals'
+   voting power. Trope-minted standing replaces the product; renown stays a public reputation. (Supersedes the
+   `engagement × renown` projection — participation.md, renown.md.)
+3. ⭐ **No standing for raw time.** Hours say nothing about fair dealing. A solo player earns through the solo tropes a
+   roster reads (perseverance, craft) — the roster's call, not a time faucet. Part 13's **account rule carries over**
+   (standing is the account's, a breakdown by character derivable, alts not linked); its per-bucket counting is superseded.
+
+### ⚠ The tension the floor will argue — crowding-out vs published weights
+
+Part 8: paying for generosity can destroy it (Titmuss — people give to earn, and the motive that made giving honest decays).
+Part 1: weights **must be published**, or the score is conditioning — social credit. So the schedule is public, and a public
+schedule is a price list for virtue. What softens it: standing pays **patterns**, not single acts; repeats diminish;
+spending something scarce is what makes a choice count (tropes-slate § 3.8). None removes it. Part 5: this layer is settled
+by evidence in play, never by design — and the wiki carries both sides (Part 9).
+
+### Still to work out — in this order
+
+1. **How a trope row declares its standing write** — the schema.
+2. **The pool and its split** — the consumer house's weekly pool and how trope awards share it.
+3. **Receipts** — what a player sees for each award.
+4. **Conflicts** — trope authors and schedule voters with a stake.
+5. **The entrenchment reading** — the Standing Act line above.
+
 ## Cross-references
 
 [aluminium-can-slate.md](../trades/aluminium-can-slate.md) (the worked example)
