@@ -14,7 +14,8 @@ import { openWorldAs, mintSession, enterWorld, runCommand } from './helpers';
  *      once; the booth's look
  *   2  out onto the Square
  *   3  the Post: `go back` — a keyed door refuses, in its plate's words
- *   4  the Buttonwood: `order coffee`
+ *   4  the Buttonwood: `order coffee` — ⚠ the order step is SKIPPED (#312,
+ *      waived for !870 by the owner 2026-12-13); the walk still goes in
  *   5  back into the booth: `teleport lounge` — nothing about the jump
  *
  * Market Street is the eternal-city pack's, and its walk is
@@ -102,9 +103,16 @@ test("the alpha places: the guild's ticket, the lounge → Saxonberg, the first 
     await sayAwaiting(page, 'go back', /door is locked\. MODERATORS ONLY\./);
 
     // 4 — a coffee at the Buttonwood: the barista's words, the posted price.
+    // The walk still goes in (the room is read); only the order is skipped.
     await sayAwaiting(page, 'go southwest', 'an empty plinth of polished black stone');
     await sayAwaiting(page, 'go northwest', 'A long room paneled in walnut');
-    await sayAwaiting(page, 'order coffee', /The barista pours you a coffee\. That's (?:⊙2|2 zorkmids)\./, 120_000);
+    // ⚠ SKIPPED, not weakened: #312 — waived for !870 by the owner
+    // (2026-12-13: "2 is fine"); re-enable when the money audit rules how a
+    // counter makes change. A newcomer pays in Arrival Note coin, and today
+    // the barista serves a coin buyer free and silent (no price line).
+    await test.step.skip("4 — order coffee (#312 — waived for !870 by the owner, 2026-12-13: \"2 is fine\"; re-enable when the money audit rules how a counter makes change)", async () => {
+      await sayAwaiting(page, 'order coffee', /The barista pours you a coffee\. That's (?:⊙2|2 zorkmids)\./, 120_000);
+    });
 
     // 5 — every jump after the first says nothing of itself (W9): the
     // room's look is how you know you went.

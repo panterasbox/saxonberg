@@ -1251,4 +1251,13 @@ left as written (it states what a person must read), and #312 is the owner's mon
 not reached; the drive's step 4 covers the second jump's silence. `.suite/drive-green` is NOT written: the walk is not
 green.
 
+*The walk, after the waiver* (2026-12-13, fresh `reset:db`, full test world, port 2014 / client 5184, `--retries=0`):
+**5 / 6 green, station 4 waived.** The owner waived station 4 for this MR and left #312 to the money audit (*"2 is
+fine"*). The spec keeps the order and its assertion unchanged inside a `test.step.skip` that cites #312 and the waiver;
+the walk still goes into the Buttonwood (the room's look is asserted), and station 5 runs. Re-enable the step when the
+money audit rules how a counter makes change. Two consecutive runs on one world: ✓ 21.7 s and ✓ 20.6 s. Stations 0–3
+and 5 are green; 5 is the silent way home (`go booth`, `teleport lounge`: no lever line, no chime). The JSON reporter
+recorded step 4 as skipped (1 ms, body not run). `.suite/drive-green` is written after the commit:
+drive 12/12, walk 5/6, with the waiver.
+
 *launch-world-fold-walk* (live pack set, 53 s): **✓ green.** Lounge, the bar, Dave's ticket, Market Street, home again.
