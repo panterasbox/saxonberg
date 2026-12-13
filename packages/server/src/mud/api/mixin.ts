@@ -320,6 +320,7 @@ import type { OnCall } from '../lib/employment/OnCall';
 import type { Pumpable } from '../lib/pump/Pumpable';
 import type { Splittable } from '../lib/ground/Splittable';
 import type { TravelNode } from '../lib/travel/TravelNode';
+import type { SeatIssuer } from '../lib/employment/SeatIssuer';
 import type { Cuttable } from '../lib/craft/Cuttable';
 import type { CutPlanner } from '../lib/craft/CutPlanner';
 import type { WaterDrawable } from '../lib/bulk/WaterDrawable';
@@ -2777,6 +2778,11 @@ export class MixinApi {
   /** ⭐ A stop on some travel network — `teleport` (`TravelNodeMixin`, a protocol). */
   public static isTravelNode(obj: Stuff): obj is Stuff & TravelNode {
     return this.hasMixin(obj, Mixins.TravelNode);
+  }
+
+  /** ⭐ Hands a new hire something on a seat's behalf — `issuedBy` (`SeatIssuerMixin`, a protocol). */
+  public static isSeatIssuer(obj: Stuff): obj is Stuff & SeatIssuer {
+    return this.hasMixin(obj, Mixins.SeatIssuer);
   }
 
   /** ⭐ Comes apart a piece per act — `split` (`SplittableMixin`, a protocol). */

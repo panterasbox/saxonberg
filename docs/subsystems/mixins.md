@@ -182,7 +182,10 @@ show it as the verb it serves rather than as a noun. The kernel's:
 D14; `SawableMixin` folded into `Bole.sawPlanFor` in W17 — one host; ⭐ a
 protocol with one host is a method on it — `WaterEntryMixin` likewise became
 `Shore.wayIntoWater`, see [architecture.md](../architecture.md)), `PourTargetMixin` (`lib/bulk/`, the one `pour`),
-`TravelNodeMixin` (`lib/travel/`), each with a `MixinApi.isX`; and the
+`TravelNodeMixin` (`lib/travel/`), `SeatIssuerMixin` (`lib/employment/` —
+asked by a HIRING, not a verb: each path in a seat's `issuedBy`, alpha-places
+W11; the TPA Authority is its first implementer, see
+[employment.md](./employment.md)), each with a `MixinApi.isX`; and the
 craft protocols with a null-or-refusing default (`lib/craft/`): `DipBathMixin`
 (`dip`), `CarvableMixin`, `ShapeableMixin`, `KneadVesselMixin`,
 `TurnableMixin`, `ImpressibleMixin`, `HandWorkedMixin`, `StrikingDieMixin`.

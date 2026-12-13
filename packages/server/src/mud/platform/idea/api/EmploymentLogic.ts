@@ -776,12 +776,63 @@ async function hireImpl(
   );
   if (record) {
     await issueHouseCardImpl(organization, actor, positionKey);
+    await issueOnJoiningImpl(organization, actor, positionKey);
     await startWorkForHiredNpcImpl(organization, actor, positionKey);
     // ⭐ A seat with a moderation grant lights the line menu's Moderate
     // item now, not at the next sign-in (moderation-go-live W9).
     if (MixinApi.isCitizen(actor)) await actor.refreshModerates();
   }
   return record;
+}
+
+/**
+ * ⭐ **Ask the seat's issuers to hand the new holder what they issue**
+ * (alpha-places W11) — each path in the seat's `issuedBy`, stood up on
+ * use and asked through the `SeatIssuerMixin` protocol. Once per hire;
+ * never on the roster tick (`ensureRostered`), which re-asserts a standing
+ * state rather than marking a joining.
+ *
+ * ⚠ The hire is ALREADY recorded when this runs, and an issue is a
+ * hand-over that comes with the seat, not a condition of holding it — so
+ * an issuer that is missing, is not an issuer, or throws is a content
+ * error told to whoever holds title over the seat's organization, and the
+ * remaining issuers are still asked. Unwinding a recorded hire because a
+ * ticket could not be printed would be the worse failure.
+ */
+async function issueOnJoiningImpl(
+  organization: OrganizationStuff,
+  actor: Stuff,
+  positionKey: string,
+): Promise<void> {
+  const position = organization.getPosition(positionKey);
+  if (!position || position.issuedBy.length === 0) return;
+  const orgPath = organization.getOrganizationPath();
+  const tell = (message: string): void => {
+    void DiagnosticApi.record({
+      path: orgPath,
+      channel: 'content-error',
+      severity: 'error',
+      message: `seat '${positionKey}' issuedBy: ${message}`,
+    }).catch((err) => console.warn('EmploymentLogic: issuedBy diagnostic not recorded:', err));
+  };
+  for (const path of position.issuedBy) {
+    let issuer: Stuff;
+    try {
+      issuer = await StuffApi.singleton<Stuff>(path);
+    } catch (err) {
+      tell(`'${path}' did not stand up, so it issued nothing: ${err instanceof Error ? err.message : String(err)}`);
+      continue;
+    }
+    if (!MixinApi.isSeatIssuer(issuer)) {
+      tell(`'${path}' is not a seat issuer (it composes no SeatIssuerMixin), so it issued nothing`);
+      continue;
+    }
+    try {
+      await issuer.issueOnJoining(actor, organization, positionKey);
+    } catch (err) {
+      tell(`'${path}' failed to issue to ${actor.getIdentityPath() ?? actor.getTemplatePath()}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
 }
 
 /**

@@ -1143,6 +1143,29 @@ and settlement never checks that the payer *owns* the routing account
   (`issueHouseCardImpl`, idempotent, `UNCAPPED` — seat authority, not a
   number). Same credential kind, same `wallet use house`, same `buy`.
   Players get nothing minted.
+- ⭐ **`issuedBy`** (alpha-places W11) — what a seat may ask an **issuer**
+  to hand its holder on hiring: `issuedBy: [<path>, …]` on the
+  `Position`, named beside `hiredBy` (a list of `/`-rooted paths; a
+  non-list or a non-path entry throws at the factory). `hireImpl`, after
+  the house card, stands each path up on use (`StuffApi.singleton`) and
+  asks it through the kernel protocol **`SeatIssuerMixin`**
+  (`lib/employment/SeatIssuer.ts`, `_mixinKind = 'protocol'`,
+  `MixinApi.isSeatIssuer`): `issueOnJoining(holder, organization,
+  positionKey)`. What is handed over, and whether the holder qualifies,
+  are the issuer's own business — employment names no issuer's class.
+  Once per hire (`house appoint`, `job apply` decided); **never** on the
+  roster tick (`ensureRostered`), which re-asserts a standing state rather
+  than marking a joining. No event. ⚠ The hire is already recorded when
+  the issuers are asked, and an issue comes WITH the seat rather than
+  gating it — so a path that is not an issuer, does not stand up, or
+  throws is a `content-error` diagnostic on the organization's path and
+  the next issuer is still asked; the hire stands. The protocol's default
+  throws (a seat naming an issuer that answers nothing is a content
+  error). ⭐ **The TPA Authority is the first issuer** — a guild member is
+  handed the ticket the guild's agency grants — and lands with W11's
+  second half; until then the protocol has no implementer. The kernel's
+  own seat issues (keys, the house card) stay where their data lives;
+  folding them in is open.
 
 **`house`** (`HouseBookController` · `HousePnlController` · `HousePayrollController` · `HouseRosterController`, over `HouseControllerBase`) no longer carries `requiresWizard` — that
 is the TypeScript code-trust axis and nothing else; venue authority is

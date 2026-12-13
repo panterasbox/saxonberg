@@ -805,6 +805,8 @@ export const Mixins = {
   Pumpable: 'PumpableMixin',
   Splittable: 'SplittableMixin',
   TravelNode: 'TravelNodeMixin',
+  // ⭐ A seat's `issuedBy` names it: hands a new hire something (alpha-places W11).
+  SeatIssuer: 'SeatIssuerMixin',
   AppWorks: 'AppWorksMixin',
   Cuttable: 'CuttableMixin',
   CutPlanner: 'CutPlannerMixin',
