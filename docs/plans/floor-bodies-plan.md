@@ -992,6 +992,14 @@ logic unit tests (a member and a non-member in one flush), the gates, and **the 
 read cached the guild's roll before A's admission (D209) — no unit test could see a cache that only a second read
 reuses; the walk did.
 
+master f4b14db91d..4c758d66ad (2026-12-12, after W13): brings audience writes (!868 — renown reception once per
+  listener per game day, `renown.receptionWindowS` 86400, the group scope from resident groups and parties with
+  `GroupApi.sharedManagedGroups` gone; `recall`'s frames scope a substring scan of the owner's window with
+  `player_frames`' text index dropped), the Votes Act's article 4 (uncodified provisions), the bar seats' stations,
+  `tools/mongo-local`, design docs · drive: untouched (no floor, floor-bodies or census step reads renown or the
+  frames scope; C-b1's `recall --scope forums` reads the forums branch master did not change; art. 4 adds no row the
+  floor reads — `FloorRows.golden` green) · one conflict (the silent-catch ceiling) · suite at /finalize.
+
 **Acceptance.** A member of the guild sees two entries and reads the guild's docket, house and election on the
 Compact's pages; someone off its roll sees the Compact alone; a one-house body's pages show no empty house list;
 the Compact's screen is pixel-for-word what it was for a viewer on no other roll (the existing Govern tests,
