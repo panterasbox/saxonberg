@@ -95,6 +95,11 @@ export const CONVERSION_CALLERS: Readonly<Record<string, number>> = {
   "packages/content/water/src/idea/ReachWarren.ts": 1,
   // `journey` prints the road left "by the clock on the wall".
   "packages/content/transport/src/idea/cmd/movement/JourneyStatusController.ts": 1,
+  // The phone's clock app (bare `calendar`, one-clock W6) speaks real time:
+  // the sun's next change and the house's next opening change, and how
+  // long until a game entry.
+  "packages/server/src/mud/platform/idea/cmd/social/gathering/calendar/CalendarController.ts": 2,
+  "packages/server/src/mud/lib/calendar/CalendarEntry.ts": 1,
   // The wire harness's test-clock route answers the scale (one-clock W1).
   "packages/server/src/backend/TestHooks.ts": 1,
 };
