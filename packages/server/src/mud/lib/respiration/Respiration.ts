@@ -1526,11 +1526,11 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
           // underwater browser walk): the dying clock counts game-seconds,
           // so a 90 s window handed over raw was 7½ real seconds at 12× —
           // a drowned diver died before anyone could reach the line.
-          const scale = WorldClockApi.getScale();
-          const toGame = Number.isFinite(scale) && scale > 0 ? scale : 1;
           host.beginDying(
             RESPIRATION_DEFAULTS.DEATH_CAUSE_BY_CAUSE[cause],
-            RESPIRATION_DEFAULTS.DYING_WINDOW_SEC * this.coldWindowFactor() * toGame,
+            WorldClockApi.toGameSeconds(
+              RESPIRATION_DEFAULTS.DYING_WINDOW_SEC * this.coldWindowFactor(),
+            ),
           );
           return true;
         }
@@ -1567,8 +1567,7 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
       // drowning response, the rescue window, the tread, the gas) reads
       // this clock, so dividing it once makes them all human-time. The
       // charged shell's standby draw is the precedent (`Charge.standbyDraw`).
-      const scale = WorldClockApi.getScale();
-      return WorldClockApi.getNow().rawValue() / (Number.isFinite(scale) && scale > 0 ? scale : 1);
+      return WorldClockApi.toRealSeconds(WorldClockApi.getNow().rawValue());
     }
 
     /* ──────────────────── voluntary breath control ──────────────────── */

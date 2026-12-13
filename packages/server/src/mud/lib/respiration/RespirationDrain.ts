@@ -37,13 +37,16 @@ import type { Respiration } from './Respiration';
  * 20 s of server work per game day from one frog treading water).
  */
 function breathBeatMs(): number {
-  let scale = 1;
+  const realMs = RESPIRATION_DEFAULTS.EMISSION_INTERVAL_MS;
+  let gameMs = realMs;
   try {
-    scale = WorldClockApi.getScale();
+    gameMs = WorldClockApi.toGameSeconds(realMs / 1000) * 1000;
   } catch {
-    scale = 1;
+    gameMs = realMs;
   }
-  return RESPIRATION_DEFAULTS.EMISSION_INTERVAL_MS * (Number.isFinite(scale) && scale > 1 ? scale : 1);
+  // Never finer than one beat per real interval (a clock slower than
+  // real time keeps the real-time beat).
+  return Math.max(realMs, gameMs);
 }
 
 /**

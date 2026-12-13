@@ -206,6 +206,8 @@ different natural rates, and 12× is the only value that suits both:
 WorldClockApi.getNow(): Quantity<'s'>;   // game-seconds since epoch
 WorldClockApi.getScale(): number;
 WorldClockApi.setScale(scale: number): void;   // re-anchors; admin
+WorldClockApi.toRealSeconds(gameS: number): number;  // gameS / scale
+WorldClockApi.toGameSeconds(realS: number): number;  // realS * scale
 WorldClockApi.pause(): void;
 WorldClockApi.resume(): void;
 WorldClockApi.isPaused(): boolean;
@@ -359,6 +361,147 @@ renaming public fields. The world clock runs each fire inside its own
 `runRoot(WorldClockApi, 'heartbeat')`; the scheduler keeps its inner
 `#runAtRoot(SchedulerApi, …)` wrap so the privileged
 `_setEngagement` / `_clearEngagement` calls still pass `ApiOnly`.
+
+---
+
+## What runs on real seconds, and what was tuned at 12×
+
+The census the one-clock build took before the scale moved (one-clock W0, 2026-12-12). Everything that takes time is
+on the world clock unless it reads the scale to get off it; `WorldClockApi.toRealSeconds(gameS)` and
+`toGameSeconds(realS)` are the one conversion, and every reader below goes through them. A reference list, one line
+per item; paths are from the repo root.
+
+### Real-time readers of the scale
+
+- `packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts` `elapsedFraction` — an engagement's progress is wall time since it started, raised to game ms against its game-ms duration (`toGameSeconds`).
+- `packages/server/src/mud/platform/idea/cmd/inventory/cordage/PullController.ts` — a haul's effort is reckoned in real seconds (time at the keyboard) and engaged as game ms (`toGameSeconds`).
+- `packages/server/src/mud/platform/idea/cmd/movement/LocomotionControllerBase.ts` — a swim's crossing is real seconds, as the breath is, engaged as game ms (`toGameSeconds`).
+- `packages/server/src/mud/lib/vitals/Vitals.ts` `payStandingBill` — a sustained working's standby draw is watts, real power, billed over real seconds (`toRealSeconds`).
+- `packages/server/src/mud/lib/vitals/Vitals.ts` the body alarm — the next transition is a game moment; the courtesy alarm is a real-ms `ScheduleApi.schedule` (`toRealSeconds`).
+- `packages/server/src/mud/lib/magic/Charged.ts` `reconcileCharge` — the always-on standby draw, real watts over real seconds (`toRealSeconds` into `Charge.standbyDraw`, which takes real seconds).
+- `packages/content/arcana/src/lib/ManaPowered.ts` `reconcileStandby` — the same standby draw for a mana-powered host; one-for-one when no clock runs.
+- `packages/server/src/mud/lib/respiration/Respiration.ts` `respirationNowSeconds` — a held breath is done at the keyboard, so every respiration interval runs on real seconds (`toRealSeconds`).
+- `packages/server/src/mud/lib/respiration/Respiration.ts` anoxia → `beginDying` — the rescue window is 90 real seconds handed to the game-second dying clock (`toGameSeconds`; W3 makes it game seconds).
+- `packages/server/src/mud/lib/respiration/RespirationDrain.ts` `breathBeatMs` — the breath's beat is a real interval written as a game-ms emission, never finer than one real interval (`toGameSeconds`).
+- `packages/server/src/mud/lib/spatial/Line.ts` `nowS` — a line's tug signals are read in real seconds, as the breath is (`toRealSeconds`).
+- `packages/content/trade-diving/src/behavior/tends.ts` — the tender counts a diver's silence in the line's real seconds (`toRealSeconds`).
+- `packages/content/transport/src/idea/FerryExit.ts` `crossingRealS` — the poling is game seconds, handed back as the real wait the crossing engages (`toRealSeconds`).
+- `packages/content/water/src/idea/ReachWarren.ts` `crossingSecondsFor` — a stroke through moving water is game seconds (the patch drifts in game time), returned as real (`toRealSeconds`).
+- `packages/content/transport/src/idea/cmd/movement/JourneyStatusController.ts` (`journey`) — prints the road left in game minutes and *"by the clock on the wall"* (`toRealSeconds`).
+- `packages/server/src/mud/platform/idea/reading/TimeReading.ts` (`analyze time`) — prints the scale; not a conversion.
+
+### Engaged-act durations (game ms)
+
+Every constant below is the length of a durative act in **game** milliseconds, run through
+`SchedulerRegistry.elapsedFraction`. Verdict for all: **unchanged in game time; takes 2.8× longer in real time at
+4.25×.** ⚠ marks the four whose comments state a real-time intent (reworded in W3).
+
+- `packages/server/src/mud/platform/idea/cmd/crafting/SteepController.ts` — `STEEP_MS`
+- `packages/server/src/mud/platform/idea/cmd/crafting/BatheController.ts` — `BATHE_MS`
+- `packages/server/src/mud/platform/idea/cmd/crafting/RepairController.ts` — `REPAIR_MS`
+- `packages/server/src/mud/platform/idea/cmd/device/FireController.ts` — `FIRE_MS`
+- `packages/server/src/mud/platform/idea/cmd/inventory/BrushController.ts` — `BRUSH_MS`
+- `packages/server/src/mud/platform/idea/api/MagicLogic.ts` — `MAGIC_DEFAULTS.PIN_DURATION_MS`
+- `packages/server/src/mud/platform/thing/GlazeTub.ts` — `DIP_MS`
+- `packages/server/src/mud/platform/thing/Tariff.ts` — `BATH_MS`
+- `packages/server/src/mud/lib/bulk/Bulkable.ts` — `STIR_LIQUID_MS`
+- `packages/server/src/mud/lib/cleanliness/Washable.ts` — `WASH_MS`
+- `packages/server/src/mud/lib/craft/HandWorked.ts` — `CHURN_MS`
+- `packages/server/src/mud/lib/craft/ManualBuild.ts` — `POUR_MS`, `STIR_MS`, `HEAT_MS`
+- `packages/server/src/mud/lib/material/Compounding.ts` — `KNEAD_MS`, `STIR_MS`
+- `packages/server/src/mud/lib/material/Keen.ts` — `KEEN_DEFAULTS.SHARPEN_MS` (setting `crafting.keenness.sharpenDurationMs`)
+- `packages/server/src/mud/lib/fire/Heated.ts` — `HOLD_MS`
+- `packages/server/src/mud/lib/fire/Burner.ts` — `GRATE_RAKE_MS`
+- `packages/server/src/mud/lib/fire/Flued.ts` — `FLUE_SWEEP_MS`
+- `packages/server/src/mud/lib/ground/Floor.ts` — `FLOOR_SWEEP_MS`
+- `packages/server/src/mud/lib/husbandry/Bonded.ts` — `APPROACH_MS` (the offer's engagement)
+- `packages/server/src/mud/lib/behavior/Behaved.ts` — `BEAT_MS` (a brain's engaged beat; the brain *cadences* `DEFAULT_BEAT_*` are real time and unaffected)
+- inline literals: `packages/server/src/mud/platform/thing/Rope.ts` (5 s), `packages/server/src/mud/lib/mould/Mould.ts` (2 min), `packages/server/src/mud/lib/material/Greenware.ts` (3 min), `packages/content/trade-papermaking/src/thing/PulpVat.ts` (20 s)
+- `packages/content/arcana/src/thing/Spellbook.ts` — `FULL_STUDY_MS`, `MIN_STUDY_MS`
+- `packages/content/trade-baking/src/thing/DoughTrough.ts` — `KNEAD_MS`
+- `packages/content/trade-carpentry/src/lib/PatternStock.ts` — `PATTERN_MS`
+- `packages/content/trade-ceramics/src/thing/Wheel.ts` — `THROW_MS`
+- `packages/content/trade-cooking/src/idea/cmd/crafting/PlateController.ts` — `PLATE_MS`
+- `packages/content/trade-dairying/src/thing/Wheel.ts` — `SPLIT_MS`
+- `packages/content/trade-drilling/src/thing/Wellhead.ts` — `SWING_MS`, `LINE_MS`
+- `packages/content/trade-dyeing/src/lib/DyeBath.ts` — `DYE_BASE_MS`, `MORDANT_BASE_MS`
+- `packages/content/trade-farming/src/place/Tract.ts` — `PLOW_BASE_MS`
+- `packages/content/trade-farming/src/thing/Field.ts` — `MOW_BASE_MS`
+- ⚠ `packages/content/trade-forestry/src/lib/Fellable.ts` — `FELL_MS` (comment: *"2.5 real seconds at the default 12×"*)
+- `packages/content/trade-forestry/src/thing/Bole.ts` — `CROSSCUT_MS`, `RIVE_MS`
+- `packages/content/trade-forestry/src/thing/SapStandard.ts` — `SET_SPILE_MS`
+- ⚠ `packages/content/trade-fuel/src/thing/CharcoalPit.ts` — `BURN_MS` (three game days; the fuel yard's comment prices it in real hours)
+- `packages/content/trade-glass/src/thing/Blowpipe.ts` — `SHAPE_MS`
+- `packages/content/trade-glass/src/thing/Gather.ts` — `CRACK_MS`, `REHEAT_MS`
+- `packages/content/trade-glass/src/thing/GlassSheet.ts` — `FLATTEN_MS`
+- ⚠ `packages/content/trade-glass/content/settings/glass.yaml` — `glass.hotwork.gatherRFactor` (comment: *"near 40 real seconds"*; a hot-work window, not an `_MS` constant)
+- `packages/content/trade-hospitality/src/idea/cmd/crafting/` — `GARNISH_MS`, `MUDDLE_MS`, `STRAIN_MS`
+- `packages/content/trade-mining/src/lib/Working.ts` — `HEW_MS`, `DRIVE_MS`, `SHORE_MS`, `DRAIN_MS` (`MIN_STEP_MS` the floor)
+- `packages/content/trade-quarrying/src/lib/OpenWorking.ts` — `ACT_MS`
+- `packages/content/trade-quarrying/src/thing/Block.ts` — `SPLIT_MS`
+- `packages/content/trade-sericulture/src/thing/Cocoons.ts` — `REEL_BASE_MS`
+- ⚠ `packages/content/trade-smelting/src/thing/SmeltingFurnace.ts` — `SMELT_MS` (comment: *"ten real seconds at the default clock scale"*)
+- `packages/content/trade-smithing/src/lib/Hammerable.ts` — `HAMMER_MS`
+- `packages/content/trade-smithing/src/lib/Quenchable.ts` — `QUENCH_MS`
+- `packages/content/trade-sugar/src/thing/SugarLoaf.ts` — `NIP_MS`
+- `packages/content/trade-tailoring/src/thing/CuttingTool.ts` — `BASE_MS`
+- `packages/content/trade-tailoring/src/thing/CutPieces.ts` — `SEW_BASE_MS`
+- `packages/content/trade-textiles/src/lib/TextileWork.ts` — `SCUTCH_BASE_MS`, `SPIN_BASE_MS`, `WEAVE_BASE_MS`
+
+Not act durations (same grep): game-ms emission ticks (`FishingEngagement.TICK_GAME_MS`, `Propel.BEAT_GAME_MS`)
+stay game time; the rest are real-time timeouts, sweeps, cadences and calendar spans (`AirPocket.POCKET_TICK_MS`,
+`ResidencyLogic`, `CardRegistry`, `Behaved.DEFAULT_BEAT_*`, `Avatar.DROP_GRACE_MS`, `WallTime`, …) and are
+unaffected.
+
+### Settings and text that cite 12× or a real span
+
+Verdicts: **W2** — text a player reads, changed when the scale moves; **W3** — a comment reworded in game terms, the
+value unchanged; **real** — real time by design, unaffected; **W3?** — a code comment stating 12× arithmetic that the
+plan's consumer table does not list (reword with W3's pass).
+
+Settings:
+- `packages/content/platform/content/settings/world/expanse.yaml` `expanse.watchGameHours` — W3 (*"twenty real minutes"*).
+- `packages/content/platform/content/settings/world/transport.yaml` `transport.defaultEdgeMinutes` — W3.
+- `packages/content/platform/content/settings/world/ship.yaml` `ship.leak.*` — W3; noted for playtest (a weekend is 10.6 game days now, not 24).
+- `packages/content/platform/content/settings/social/renown.yaml` `renown.receptionWindowS` — W3 (*"about two real hours"*).
+- `packages/content/platform/content/settings/economy/reserve.yaml` — W3 (*"a game-year is a real month at 12×"*).
+- `packages/content/platform/content/settings/economy/husbandry.yaml` `husbandry.vigorTauSec` — W3 (value re-derived there, W3 item 2).
+- `packages/content/platform/content/settings/economy/treasury.yaml` estate absence — real (real days by design).
+
+Law and player-facing text:
+- `packages/content/compact-law/content/law/rules/world-clock.yaml` l.5, l.16, l.31–34, l.37, l.42 — W2 (provision 1.2 replaced; *"five real minutes"* of the snapshot cadence is real and stays).
+- `packages/content/trade-ranching/content/trade/ranching/cmd/ranching/milk.yaml` help — W2.
+- `packages/content/trade-ranching/content/concepts/husbandry-clock.yaml` summary, l.15 — W2.
+- `packages/server/src/mud/lib/banking/Terms.ts` l.119–128 *"(a real month)"* — W2.
+- `packages/server/src/mud/platform/idea/api/ContractLogic.ts:1149` *"(a real month)"* — W2.
+- `packages/server/src/mud/platform/idea/cmd/banking/reserve/ReserveDashboardController.ts:57` — W2.
+- ⚠ `packages/content/terminus/content/world/terminus/city/counting-houses/banking-hall.yaml:48` the rate board, *"A GAME-YEAR (A REAL MONTH)"* — W2; player-facing description text, **not in the plan's list**.
+- `packages/content/compact-law/content/law/interpretation-act.yaml:102`, `estate-act.yaml:5` — real (estate clocks in real days).
+
+Content comments:
+- `packages/content/trade-farming/content/trade/farming/thing/plant/peace-lily.yaml` l.3–7, l.39 — W3 (W3 item 2).
+- `packages/content/trade-forestry/content/trade/forestry/thing/plant/oak-standard.yaml:8`, `ash-standard.yaml:8` — W3.
+- `packages/content/trade-forestry/content/trade/forestry/thing/plant/hazel-stool.yaml:9` — W3.
+- `packages/content/rejection/content/world/terminus/hills/rejection/thing/fuel-yard-panel.yaml:19` — W3.
+- `packages/content/rejection/content/world/terminus/hills/rejection/place/fuel-yard.yaml:58` — W3 (the `BURN_MS` price).
+- `packages/content/trade-distilling/content/maturation-profiles/whiskey-aging.yaml:13` — W3.
+- `packages/content/generic-objects/content/stuff/thing/gear/hollis-pal.yaml:27` — W3.
+- `packages/content/terminus/content/world/terminus/city/counting-houses/bank-counter.yaml:42` — W3.
+- `packages/content/transport/content/archetypes/passenger-conveyance.yaml:6` *"five real minutes"* — W3?.
+- Business shift schedules, *"⭐ Real hours (envelope S8)"* (22 rows, 26 schedules, under `terminus`, `rejection`, `hearthworks`, `hearts-delight`, `trade-haulage`; `rejection/.../foundry-business.yaml:3`) — real (wall-clock opening hours).
+
+Code comments:
+- `packages/server/src/mud/api/worldclock.ts:187`, `platform/idea/registry/WorldClockRegistry.ts:752–755`, `packages/server/src/backend/TestHooks.ts:48`, `packages/server/src/services/auth/TestAuthRoutes.ts:40` — W2 (W2 item 4).
+- `packages/server/src/mud/lib/respiration/Respiration.ts:160, 1527, 1564`, `RespirationDrain.ts:34` — W3 (the window moves to game seconds there).
+- `packages/server/src/mud/lib/magic/Charge.ts:44`, `Charged.ts:92` — W3?.
+- `packages/server/src/mud/lib/supply/Battery.ts:29` — W3?.
+- `packages/server/src/mud/lib/husbandry/Producing.ts:32`, `Handling.ts:54`, `Growing.ts:148` — W3?.
+- `packages/server/src/mud/lib/ground/Improvable.ts:178–180, 454` — W3?.
+- `packages/server/src/mud/lib/metabolism/Metabolic.ts:284` — W3 (rates re-derived there).
+- `packages/server/src/mud/platform/idea/species/Species.ts:186–187` — W3?.
+- `packages/content/trade-quarrying/src/place/Turbary.ts:56, 98, 114` — W3?.
+- `packages/content/transport/src/idea/FerryService.ts:92` — W3?.
+- `packages/server/src/mud/lib/calendar/CalendarEntry.ts:16`, `lib/time/WallTime.ts:8`, `lib/character/Avatar.ts:2052, 2109`, `platform/idea/api/PlayerLogic.ts:330`, `api/player.ts:158`, `lib/config/AppSettings.ts:401–405` — real.
 
 ---
 

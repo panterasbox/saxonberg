@@ -80,11 +80,10 @@ export default class PullController extends CommandController<PullModel> {
       PullController.land(giver, await takes.finish());
       return;
     }
-    const scale = WorldClockApi.getScale();
     const step = new ManualBuildStep({
       actor: giver,
       slots: ['hands'],
-      durationMs: takes.realS * 1000 * (Number.isFinite(scale) && scale > 0 ? scale : 1),
+      durationMs: WorldClockApi.toGameSeconds(takes.realS) * 1000,
       // ⚠ Never back into this controller: it is destructed when
       // `execute` returns (`lint:completion-this`).
       onComplete: () => {

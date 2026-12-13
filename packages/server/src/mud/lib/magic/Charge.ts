@@ -168,24 +168,16 @@ export class Charge {
    * the renomination: the conversion to τ over game-seconds is where
    * the unit discipline earns its keep.
    *
-   * `gameSecondsPerRealSecond` is the world clock's scale (12× today):
-   * a game-second is 1/12 of a real second of wall time, so an interval
-   * of game-seconds is a *shorter* interval of physical time, and an
-   * item draining "per game-second" at the naive rate would drain 12×
-   * too fast.
+   * `elapsedRealSec` is the interval in REAL seconds — the caller turns
+   * its game-second interval into wall time with
+   * `WorldClockApi.toRealSeconds`. A game-second is a fraction of a real
+   * second of wall time, so an interval of game-seconds is a *shorter*
+   * interval of physical time, and an item draining "per game-second" at
+   * the naive rate would drain the clock's scale too fast.
    */
-  public static standbyDraw(
-    drawWatts: number,
-    elapsedGameSec: number,
-    gameSecondsPerRealSecond: number,
-  ): number {
+  public static standbyDraw(drawWatts: number, elapsedRealSec: number): number {
     if (!Number.isFinite(drawWatts) || drawWatts <= 0) return 0;
-    if (!Number.isFinite(elapsedGameSec) || elapsedGameSec <= 0) return 0;
-    const scale =
-      Number.isFinite(gameSecondsPerRealSecond) && gameSecondsPerRealSecond > 0
-        ? gameSecondsPerRealSecond
-        : 1;
-    const realSeconds = elapsedGameSec / scale;
-    return (drawWatts * realSeconds) / 1000; // J → kJ ≡ τ
+    if (!Number.isFinite(elapsedRealSec) || elapsedRealSec <= 0) return 0;
+    return (drawWatts * elapsedRealSec) / 1000; // J → kJ ≡ τ
   }
 }

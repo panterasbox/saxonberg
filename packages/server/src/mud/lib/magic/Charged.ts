@@ -330,8 +330,7 @@ export function ChargedMixin<TBase extends MixinConstructor>(Base: TBase) {
                 AppSettingKeys.magicChargeStandbyWatts,
                 CHARGE_DEFAULTS.STANDBY_WATTS,
               ) * attentionOfWearer(this as unknown as Stuff),
-              elapsed,
-              WorldClockApi.getScale(),
+              WorldClockApi.toRealSeconds(elapsed),
             );
           }
           if (loss > 0) {

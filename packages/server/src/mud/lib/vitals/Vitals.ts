@@ -4922,8 +4922,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const attention = MixinApi.isAttired(self) ? self.attentionFactor() : 1;
       const bill = Charge.standbyDraw(
         magicDial(AppSettingKeys.magicChargeStandbyWatts, 5) * attention,
-        elapsedS,
-        WorldClockApi.getScale(),
+        WorldClockApi.toRealSeconds(elapsedS),
       );
       const left = pool.current.rawValue();
       if (bill > 0) self.adjustReserve('mana', Quantity.of(-Math.min(bill, left), pool.current.unit));
@@ -5554,9 +5553,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const nextAt = this.nextInterestingAt();
       if (nextAt === null) return;
       const nowS = WorldClockApi.getNow().rawValue();
-      const scale = WorldClockApi.getScale();
       // Game-seconds until the transition → real milliseconds.
-      const delayMs = Math.max(0, ((nextAt - nowS) / scale) * 1000);
+      const delayMs = Math.max(
+        0,
+        WorldClockApi.toRealSeconds(nextAt - nowS) * 1000,
+      );
       this._notifyHandle = ScheduleApi.schedule(delayMs, () =>
         this.onNotifyFire(),
       );

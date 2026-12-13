@@ -468,7 +468,9 @@ describe('RespirationMixin — the crisis core', () => {
     ContainmentApi.move(d, room('water'));
     const dying12 = vi.spyOn(d, 'beginDying');
     // The breath runs on game ÷ scale, so the same real time is 12× the ticks.
-    vi.spyOn(WorldClockApi, 'getScale').mockReturnValue(12);
+    // (The clock itself stays at scale 1; only the conversion reads 12.)
+    vi.spyOn(WorldClockApi, 'toRealSeconds').mockImplementation((gameS) => gameS / 12);
+    vi.spyOn(WorldClockApi, 'toGameSeconds').mockImplementation((realS) => realS * 12);
     await d.reassess();
     tick(120 * 12);
     expect(dying12.mock.calls[0]![1] as number).toBeCloseTo(unscaled * 12, 5);

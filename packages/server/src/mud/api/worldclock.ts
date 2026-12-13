@@ -142,6 +142,29 @@ export class WorldClockApi {
     logic().setScale(scale);
   }
 
+  /**
+   * Convert a span of game seconds to the real seconds it takes at the
+   * clock's current scale (`gameS / scale`). The one conversion off the
+   * world clock: a duration that must run on real seconds (a breath, a
+   * scheduler timer, a crossing's wall-clock wait) reads it here rather
+   * than dividing by {@link WorldClockApi.getScale} inline. A pure read of
+   * the scale — no guard, because {@link WorldClockApi.setScale} refuses a
+   * scale that is not a positive finite number.
+   */
+  public static toRealSeconds(gameS: number): number {
+    return logic().toRealSeconds(gameS);
+  }
+
+  /**
+   * Convert a span of real seconds to the game seconds the world clock
+   * advances in it at the current scale (`realS * scale`). The inverse of
+   * {@link WorldClockApi.toRealSeconds}, for the sites that scale a real
+   * duration up to game time.
+   */
+  public static toGameSeconds(realS: number): number {
+    return logic().toGameSeconds(realS);
+  }
+
   public static pause(): void {
     logic().pause();
   }
