@@ -152,10 +152,10 @@ describe('FloorLogic.myBodies — the rail lists your bodies (bodies D157)', () 
 
   function rigBodies(onRollOf: string[]) {
     const { raw } = rig({ compact: false });
-    vi.spyOn(proto(), 'body' as never).mockImplementation((async (path: string) => BODIES.get(path)!) as never);
+    vi.spyOn(proto() as never, 'body' as never).mockImplementation((async (path: string) => BODIES.get(path)!) as never);
     vi.spyOn(DocumentApi, 'listOfKind').mockImplementation((async () =>
       [...BODIES.keys()].map((path) => ({ getPath: () => path }))) as never);
-    vi.spyOn(proto(), 'rollFor' as never).mockImplementation((async (body: Body) =>
+    vi.spyOn(proto() as never, 'rollFor' as never).mockImplementation((async (body: Body) =>
       onRollOf.includes(body.getPath()) ? [{ accountKey: 'account:ash', subject: ASH, scalar: 1 }] : []) as never);
     return raw;
   }
