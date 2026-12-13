@@ -229,6 +229,11 @@ async function heard(s: Session, ms = 1_500): Promise<string> {
 }
 
 const named = (s: Session): string => `(?:${esc(s.handle)})`;
+/**
+ * A house as `job quit` names it — by its own word, the path's leaf (the
+ * matcher reads a house's name and key, never its path; drive run 4).
+ */
+const houseWord = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
 // ── who and where ──────────────────────────────────────────────────────────
 
@@ -407,7 +412,7 @@ afterAll(async () => {
     [mo, CONSTABULARY],
     [mo, GUILD],
   ] as const) {
-    if (s?.isOpen()) await s.cmd(`job quit ${house}`).catch(() => undefined);
+    if (s?.isOpen()) await s.cmd(`job quit ${houseWord(house)}`).catch(() => undefined);
   }
   await host?.cmd('rodney off').catch(() => undefined);
   for (const s of open.values()) if (s.isOpen()) s.close();
@@ -549,6 +554,10 @@ suite('alpha places — the booth and the jump', () => {
     // The term is a game day: past it, she gets in again (two jumps, each under a day).
     await advanceWorldClock('13 hours');
     await advanceWorldClock('13 hours');
+    // A day and more has passed: whoever is in the world slept through it
+    // (the sleep build) and wakes before the drive goes on (a no-op when
+    // already awake) — drive run 4: ana was asleep for steps 6–10.
+    for (const s of open.values()) if (s.isOpen()) await s.cmd('wake').catch(() => undefined);
     const lifted = await say(sasha, 'go booth');
     expectOk(lifted.r);
     expect(await looks(sasha)).toContain(BOOTH_INSIDE);
@@ -844,7 +853,7 @@ suite('alpha places — Saxonberg', () => {
     expectRefused(stranger.r);
     expect(stranger.text, stranger.text).toMatch(/door is locked\. MEMBERS\b/);
     // ⭐ Leaving the guild closes the door to them, in the same tick.
-    const quit = await say(gil, `job quit ${GUILD}`);
+    const quit = await say(gil, `job quit ${houseWord(GUILD)}`);
     expectOk(quit.r);
     expect(quit.text, quit.text).toContain("You quit the Moderators' Guild.");
     const after = await say(gil, 'go back');

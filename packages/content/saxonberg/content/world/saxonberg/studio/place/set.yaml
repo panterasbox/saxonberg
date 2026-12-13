@@ -51,4 +51,7 @@ data:
       kind: /world/saxonberg/idea/way-back
   props:
     - /world/saxonberg/studio/thing/broadcast-desk
-    - /world/saxonberg/studio/thing/on-air-sign
+  # ⭐ Hung, not propped: the sign reads the place it is hung in
+  # (`getAdornedTo`) — propped, it had no place and never lit (drive run 4).
+  adornments:
+    - { template: /world/saxonberg/studio/thing/on-air-sign, slot: sign:door }
