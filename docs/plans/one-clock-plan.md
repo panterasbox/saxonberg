@@ -796,3 +796,78 @@ that makes some dying bodies conscious (+3 h in W4); a ruling on G2 for an autho
 ## Drive record
 
 *(appended at build time)*
+
+**W7b, 2026-12-13 — the blocking drive, `packages/wire/tests/one-clock.dirty.wire.test.ts`, on `saxonberg_build2`,
+`WIRE_PORT=2013`, `reset:db` before every full run.** Seven full runs and one B2 run on a kept world. Final run (7):
+**12 of 13 steps green** (14 tests: 7a and 7b are one step); step 3 red on a product finding (below). Step 6 ran (G1 (a)
+ruled) and is green.
+
+| run | wall | boot | green (of 14 tests) | what it found |
+|---|---|---|---|---|
+| 1 | 17 min 23 s | 209 s | 3 | the wizard could not `clone` (no committee seat); step 6's `edge 4` made an avulsion, not a laceration; a game day's jump did not settle inside step 12's 300 s, and step 13 met the still-draining world |
+| 2 | 6 min 44 s | 106 s | 8 | **the world crashed** in step 11 (unhandled rejection — `releaseHeld`, below); the drive's name regex kept the harness's tag-space; water into a thirsty body answers *"You can't hold …"* and is not yet absorbed |
+| 3 | 13 min 24 s | 112 s | 8 | `assess` read *"is dying"* right after *"no longer dying"* (the band, below); a game day's jump settled in 252 s, *"NOT quiet"* |
+| 4 | 19 min 27 s | 191 s | 10 | thirst still dying after 10 game min (the reconcile order, below); a death reconciled inside the wizard's sandboxed `eval` cannot make its corpse; one login ECONNRESET (step 6, not seen again) |
+| 5 | 16 min 17 s | 157 s | 12 | the thirst lag confirmed through `assess` |
+| 6 | 11 min 43 s | 100 s | 12 | step 5's four-minute read had one game minute (14 real s) of slack: the body was already dead |
+| B2 | 5 min 17 s | kept | 0 of 14, each at its planted checkpoint | — |
+| 7 | 11 min 12 s | 86 s | **13** (12 of 13 steps) | step 3 only |
+
+**Defects found and fixed in the product** (each a small commit, `fix(one-clock): … (drive)`):
+- `581e26cc60` — **a body that passes out crashed the server.** `CitizenMixin.releaseHeld(commandText)` (automod's
+  held line, gated to `ModerationLogic`) shadowed `CarryingMixin.releaseHeld(slots?)` on every Avatar; when a player's
+  consciousness dropped, `Vitals` asked the hands to let go, met the moderation gate, and the async `SecurityError`
+  took the world down. Pre-existing on master (any player who passes out); the moderation method is
+  `releaseHeldLine` now.
+- `be40a517b1` — **blood at the floor read `dying` with no dying record**, so `assess` contradicted the rescue line
+  the moment after pressure (R2 made such a body *not* dying). The floor alone reads `critical`; the record decides
+  dying. Two shipped tests that pinned `dying` for a bare floored vital now pin `critical`.
+- `b3a100cebd` — **a read of the conditions did not bring the metabolism current**, so a thirst (or hunger) window
+  ticked on past a rescue the reserve had already paid for until something read a reserve; with nothing reading one, it
+  could kill a body that had drunk. While dying, `reconcileConditions` reconciles the metabolism first. The per-driver
+  window test now stages starvation on an empty stomach.
+
+**Drive defects fixed** (in `test(one-clock): the drive record`): the wizard opens with `committees: [TESTBED]`
+(both opens); step 6 wounds `edge 1` (a laceration); step 4 trims the harness's tag-space from the name and accepts
+the staged avulsion; step 5 reads at three game minutes (two of slack) and has the medic `assess` first; step 9 waits
+ten game minutes for the drink to absorb and checks the medic's `assess`; step 12's `look` and step 13's
+`analyze time` wait up to five minutes after a game day's jump; step 3 dresses its body (`dress`, the winter coat)
+and logs the core.
+
+**Found, not fixed — for the owner:**
+- ⛔ **Step 3 — eight game hours leave the body `fed` and `fine`** (satiation ~26–31, hydration ~35–50 from 50/100)
+  in every run, dressed or not. Two causes: (1) the testbed's air (~276–282 K) chills a wire character to a core of
+  ~303–306 K in eight game hours, and `Metabolic.thermalMultiplier` (Q10 on the core) slows the basal drain ~30 % — a
+  cold, shivering body burning *less* food is the thermal model's, not this build's; (2) the W3 rates put the 8-hour
+  figure 1.4 points under the *hungry* line (50 − 26.4 = 23.6 vs the band at 25), so any slowdown flips it. Measured
+  in 2-hour chunks in the cold hall: 25.1 at 8 h. The requirements' line (*"hungry and thirsty"*) stands; whether the
+  fix is the band, the rate's margin or the thermal coupling is the owner's call. The check is unchanged.
+- **`treat <body> --with <water>` on a body dying of thirst prints *"You can't hold <body>."*** (the shipped graded
+  path: an untrained treater's fluid outcome fails, so `lost`), though the water saves the body minutes later. The
+  surface has no line for this rescue; not invented.
+- **A sentence that opens with an unnamed patient is lower-case** (*"a stand-in is no longer dying."*) — W4 avoided
+  `| cap` because of the shipped `[Stuff id]` defect.
+- **A death reconciled inside a wizard's `eval --parcel` cannot mint its corpse** (`SandboxBoundary` on
+  `setConditionAtDeath`); the body reads dead, the corpse is not made. Real play never reads through `eval`.
+- **One unread window of a plant integrates the window's MEAN soil moisture**, so at the honest two-day vigor tau a
+  pot nobody looks at fails at ~45 game days, one looked at twice a day at ~12½ (WaterVerb, W7b).
+- **A game day's jump** takes 20 s–4 min to settle on this box under sibling load (Shore readings of 70 s each); the
+  drive's wall time is 11–19 min, not the planned ten.
+
+**B2 — each checkpoint made to fail once** (one run on a kept world with every planted change at once; each step went
+red *at the planted assertion*, read from its message; restored from a saved copy, `B2` count 0 after):
+
+| step | planted | red with |
+|---|---|---|
+| 1 | scale expected `12` | `expected '4.25' to be '12'` |
+| 2 | rate measured against 12 | `0.646 … ≤ 0.05` |
+| 3 | hunger expected `starving` | `expected 'fed' to be 'starving'` (and red in every real run) |
+| 4 | line expected *"is still dying"* | the treat line did not contain it |
+| 5 | at three minutes expected not dying | `{ dying: true … }` |
+| 6 | the wound expected still bleeding after `treat me` | `… to match /bleeding laceration/` |
+| 7a · 7b · 8 | each line's regex prefixed `B2` | each act's line did not match |
+| 9 | the medic's read expected *"is dying"* | *"looks unhurt"* |
+| 10 | sleep level expected under 40 | `43.1 < 40` |
+| 11 | the place's span computed at 12× | `closes: read 6900s, expected 2399s` |
+| 12 | the lily expected *thriving* after a dry day | the look did not match |
+| 13 | scale after restart expected `12` | **by reasoning**: the kept world's founder no longer answered `analyze` (*"I don't understand 'analyze'"*, a dirty-world body), so the run went red before the planted line; the planted assertion is step 1's, which went red on the same read |

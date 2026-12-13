@@ -39,6 +39,7 @@ import {
   restartWorld,
   advanceWorldClock,
   advanceToHour,
+  dress,
   worldClockNow,
   realMsFor,
   standIn,
@@ -73,9 +74,12 @@ let wiz: Session;
 const opened: Session[] = [];
 const log = (label: string, text: string): void => console.info(`[one-clock drive] ${label}: ${text.slice(0, 900)}`);
 
-async function say(s: Session, text: string): Promise<string> {
-  return plain(await (await s.cmd(text)).said());
+async function say(s: Session, text: string, timeoutMs?: number): Promise<string> {
+  return plain(await (await s.cmd(text, timeoutMs ? { timeoutMs } : {})).said());
 }
+
+/** A game day's jump can leave the world draining its backlog for minutes (drive record). */
+const AFTER_A_DAY_MS = 300_000;
 
 /** A fresh player standing at `where`. A wire character's name is its handle. */
 async function person(tag: string, where: string): Promise<Session> {
@@ -101,10 +105,10 @@ async function ev<T = unknown>(expr: string): Promise<T> {
 const byId = (id: string): string => `StuffApi.findById('${id}')`;
 
 /** Is the body dying, and of what (the record's own cause)? */
-async function dying(id: string): Promise<{ dying: boolean; cause: string | null; state: string }> {
+async function dying(id: string): Promise<{ dying: boolean; cause: string | null; state: string; left: number | null }> {
   return ev(
-    `(() => { const b = ${byId(id)}; if (!b) return { dying: false, cause: null, state: 'gone' }; ` +
-      `return { dying: b.isDying(), cause: b.getDyingCause(), state: b.getLifecycleState() }; })()`,
+    `(() => { const b = ${byId(id)}; if (!b) return { dying: false, cause: null, state: 'gone', left: null }; ` +
+      `return { dying: b.isDying(), cause: b.getDyingCause(), state: b.getLifecycleState(), left: b.getDyingRemainingSec() }; })()`,
   );
 }
 
@@ -193,7 +197,7 @@ function expectSpan(label: string, actual: number, expected: number): void {
 
 /** `analyze time` → its game-seconds and scale. */
 async function analyzeTime(s: Session): Promise<{ gameS: number; scale: string; text: string }> {
-  const text = await say(s, 'analyze time');
+  const text = await say(s, 'analyze time', AFTER_A_DAY_MS);
   const m = /game-time: (\d+)s · scale: (\S+)x/.exec(text);
   expect(m, text).toBeTruthy();
   return { gameS: Number(m![1]), scale: m![2]!, text };
@@ -204,7 +208,7 @@ let keeper: Session | null = null;
 let keeperHandle = '';
 
 beforeAll(async () => {
-  wiz = await Session.open('founder', { startLocation: SHOP, wizard: true });
+  wiz = await Session.open('founder', { startLocation: SHOP, wizard: true, committees: [TESTBED] });
   opened.push(wiz);
   await wiz.drainProse();
 }, 300_000);
@@ -248,6 +252,11 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
 
   it('3 · an honest body: eight game hours cost a meal and most of a day\'s water', async () => {
     const p = await person('body', HALL);
+    // ⚠ Dressed for the hall: in its shirt a wire character chills (core
+    // ~304 K in eight game hours at the testbed's ~280 K), and a cold core
+    // slows the basal drain by Q10 (drive record) — this step is about an
+    // ordinary body, not a cold one.
+    await dress(p);
     expectOk(await wiz.cmd(`testharness pool ${p.handle} satiation 50`));
     expectOk(await wiz.cmd(`testharness pool ${p.handle} hydration 100`));
     const before = await bodyRow(p);
@@ -255,7 +264,9 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
     expect(before.thirst).toBe('fine');
     await advanceWorldClock('8 hours');
     const after = await bodyRow(p);
-    log('3 after 8h', JSON.stringify(after));
+    // A diagnostic, never a check: the harness report's core temperature.
+    const core = /coreK&quot;:([\d.]+)|coreK":([\d.]+)/.exec(await say(wiz, `testharness body ${p.handle}`))?.slice(1).find(Boolean);
+    log('3 after 8h', `${JSON.stringify(after)} core ${core} K`);
     // At the old rates eight hours cost 9.6 satiation and 14.4 hydration:
     // `fed` and `fine` — this is what moved.
     expect(after.hunger).toBe('hungry');
@@ -287,7 +298,8 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
     log('4 treat', treated);
     const done = /You press both hands hard over (.+)'s wound\. The bleeding slows to a seep\./.exec(treated);
     expect(done, treated).toBeTruthy();
-    expect(treated).toContain(`${done![1]} is no longer dying. The wound still needs stitching.`);
+    // ⚠ `plain` turns the name's tag into a space ("a stand-in 's"): trim it.
+    expect(treated).toContain(`${done![1]!.trim()} is no longer dying. The wound still needs stitching.`);
     expect(await awaitFrame(wiz, /presses both hands over .+'s wound\./)).toMatch(/presses both hands over .+'s wound\./);
     expect((await dying(b)).dying).toBe(false);
     await advanceWorldClock('10 minutes');
@@ -296,17 +308,27 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
     const seen = await say(medic, `assess #${b}`);
     log('4 after 10m', seen);
     expect(seen).not.toMatch(/is dying/);
-    expect(seen).toMatch(/laceration/);
-    expect(seen).not.toMatch(/bleeding laceration/);
+    // The staged wound is the driver's own (an avulsion at this severity).
+    expect(seen).toMatch(/\b(laceration|avulsion)\b/);
+    expect(seen).not.toMatch(/bleeding (laceration|avulsion)/);
   }, 180_000);
 
-  it('5 · a bleed, alone: dying at four game minutes, dead by six', async () => {
+  it('5 · a bleed, alone: dying at three game minutes, dead by six', async () => {
     const b = await patient();
     await stageDying(b, 'exsanguination');
-    await advanceWorldClock('4 minutes');
-    // At the old 120-second window this body was dead two minutes ago.
-    expect(await dying(b)).toMatchObject({ dying: true, cause: 'exsanguination' });
-    await advanceWorldClock('2 minutes');
+    // ⚠ Three minutes, not four: the clock runs on in real time between the
+    // staging and the read (a minute of game time at four was too little
+    // slack on a loaded box — drive record).
+    await advanceWorldClock('3 minutes');
+    await say(medic, `assess #${b}`);
+    // At the old 120-second window this body was dead a minute ago.
+    const at3 = await dying(b);
+    log('5 after 3m', JSON.stringify(at3));
+    expect(at3).toMatchObject({ dying: true, cause: 'exsanguination' });
+    await advanceWorldClock('3 minutes');
+    // ⚠ A person reads the body first: a death reconciled inside the
+    // wizard's sandboxed `eval` cannot make its corpse (drive record).
+    await say(medic, `assess #${b}`);
     const after = await dying(b);
     log('5 after 6m', JSON.stringify(after));
     expect(after.dying).toBe(false);
@@ -315,7 +337,8 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
 
   it('6 · self-aid: a conscious player presses their own bleed before it is a dying clock', async () => {
     const c = await person('self', SHOP);
-    await say(wiz, `testharness body-wound ${c.handle} body.arm.left edge 4`);
+    // ⚠ A small cut: at `edge 4` the wound is an avulsion, not a laceration.
+    await say(wiz, `testharness body-wound ${c.handle} body.arm.left edge 1`);
     const before = await say(c, 'assess me');
     log('6 before', before);
     expect(before).toMatch(/bleeding laceration/);
@@ -381,6 +404,16 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
     const poured = await medic.cmd(`treat #${b} --with #${flask}`);
     log('9 treat', plain(await poured.said()));
     expectOk(poured);
+    // The water is DRUNK (the shipped ingest path): it is absorbed over game
+    // minutes, and the thirst cascade takes the body out of its window as the
+    // reserve rises (D2) — well inside the hour (out by seven game minutes
+    // when probed).
+    await advanceWorldClock('10 minutes');
+    // The medic looks: no longer dying (a read of the conditions brings the
+    // metabolism current first — fixed by this drive).
+    const looked = await say(medic, `assess #${b}`);
+    log('9 after 10m', looked);
+    expect(looked).not.toMatch(/is dying/);
     expect((await dying(b)).dying).toBe(false);
     const hyd = await ev<number>(`${byId(b)}.getReserve('hydration').current.rawValue()`);
     expect(hyd).toBeGreaterThan(0);
@@ -470,19 +503,19 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
     const dried = await say(wiz, `testharness soil-moisture #${pot} 0`);
     expect(dried).toMatch(/soil moisture — 0%\./);
     await advanceWorldClock('1 day');
-    const after = await say(wiz, 'look lily');
+    const after = await say(wiz, 'look lily', AFTER_A_DAY_MS);
     log('12 after a day', after);
     // At the old two-month vigor constant a day dry moved nothing.
     expect(after).toMatch(/It looks stressed\./);
     expect(after).toMatch(/The soil is dry\./);
-  }, 300_000);
+  }, 900_000); // a game day's jump settled in 20 s to 4 min on this box (drive record)
 
   it('13 · restart: still 4.25×, the clock resumed where it stopped, the calendar answers', async () => {
     const t0 = await analyzeTime(wiz);
     const r0 = Date.now();
     for (const s of opened) if (s.isOpen()) s.close();
     await restartWorld();
-    wiz = await Session.open('founder', { startLocation: SHOP, wizard: true });
+    wiz = await Session.open('founder', { startLocation: SHOP, wizard: true, committees: [TESTBED] });
     opened.push(wiz);
     const t1 = await analyzeTime(wiz);
     const realS = (Date.now() - r0) / 1000;
