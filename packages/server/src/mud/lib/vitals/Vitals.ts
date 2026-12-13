@@ -327,8 +327,11 @@ export interface RestRead {
   host: (Stuff & Postured) | null;
 }
 
-/** What woke a sleeper (sleep D3) — each has its own told line. */
-export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return' | 'disturbed';
+/** What woke a sleeper (sleep D3) — each has its own told line. `nap` is
+ * the end of a sleep a person chose the length of (`sleep --for`): the
+ * nap's own row tells the sleeper (the sleep layer words it), so `wake`
+ * tells only the room. */
+export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return' | 'disturbed' | 'nap';
 
 /** The answer to `fallAsleep` / `wake` (sleep D3): a refusal names its
  * reason row (`reasons/<reason>.yaml`). */
@@ -968,8 +971,10 @@ export interface Vitals {
   sleepsStanding(): boolean;
   /** Fall asleep where you are — refused standing (unless its kind sleeps
    * on its feet), mounted, already asleep, or by a body that does not
-   * sleep. Changes no posture. */
-  fallAsleep(): SleepAnswer;
+   * sleep. Changes no posture. `lengthS` — a nap's chosen length, game
+   * seconds (`sleep --for`): the sleep layer begins a bout of it, and the
+   * nap's row (the verb's) tells the sleeper, so this tells only the room. */
+  fallAsleep(lengthS?: number): SleepAnswer;
   /** Wake — yourself, shaken by `by`, by your name, by harm, or at a
    * return. Relieves every affliction declaring `sleep`, and narrates. */
   wake(cause: WakeCause, by?: Stuff): SleepAnswer;
@@ -2308,7 +2313,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return species?.getSleepHabit()?.standing ?? false;
     }
 
-    public fallAsleep(): SleepAnswer {
+    public fallAsleep(lengthS?: number): SleepAnswer {
       const self = this as unknown as Stuff;
       const no = (reason: Extract<SleepAnswer, { ok: false }>['reason']): SleepAnswer => ({
         ok: false,
@@ -2331,15 +2336,17 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // THEN. Reconcile-on-read means reconcile at the change.
       this.settleBeforeSleepChange();
       this.afflict({ kind: 'affliction', templatePath: TemplatePaths.dormancyAsleep, stage: 0, elapsed: 0 });
-      if (MixinApi.isSensor(self)) {
+      // ⭐ A nap is told by its own row, the verb's (one-clock D3): the
+      // sleeper reads one line, never two.
+      if (MixinApi.isSensor(self) && lengthS === undefined) {
         MessageApi.scene(self)
           .topic('self.body')
           .toSelf(Mml.compose`You fall asleep.`)
           .toPeers(Mml.compose`${Mml.actor(self)} falls asleep.`)
           .send();
       } else {
-        // A body with no senses of its own (a head of stock): peers only —
-        // `toSelf` needs a Sensor (organism-sleep R5).
+        // A body with no senses of its own (a head of stock), or a nap:
+        // peers only — `toSelf` needs a Sensor (organism-sleep R5).
         MessageApi.scene(self)
           .topic('self.body')
           .toPeers(Mml.compose`${Mml.actor(self)} falls asleep.`)
@@ -2369,7 +2376,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       // Eyes again: what a phone held while you slept can move now.
       if (MixinApi.isComms(self)) self.noticeTuning();
-      if (cause !== 'return' && MixinApi.isSensor(self)) {
+      // A nap's end is told by the nap's row (the sleep layer's), so here
+      // only the room hears it.
+      if (cause !== 'return' && cause !== 'nap' && MixinApi.isSensor(self)) {
         const line =
           cause === 'shaken' && by !== undefined
             ? Mml.compose`${Mml.actor(by)} shakes you awake.`

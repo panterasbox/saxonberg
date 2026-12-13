@@ -7,6 +7,9 @@ help: |
   can sleep sitting up too, but not as well. Standing, you are told to
   lie down.
 
+  `sleep --for 20m` (or `--for 1h30m`) is a nap: you wake on your own
+  when it is up. Without `--for` you sleep until something wakes you.
+
   Asleep, your body is taken: you cannot look, speak, move or pick
   anything up, and the room goes unseen — nobody's talk or comings and
   goings reach you. Your mind is not taken: through an implant, a worn
@@ -25,3 +28,11 @@ help: |
 # animate, and it must be told it does not sleep, not that it cannot act.
 validators:
   - /lib/command/validators/requiresConscious
+options:
+  # ⭐ A nap (one-clock D3): how long, in game time. At least a minute; a
+  # bad length is the `bad-duration` row. The body wakes itself at the end.
+  for:
+    type: duration
+    field: for
+    min: "1 minute"
+    description: "How long to sleep (e.g. 20m, 1h30m); you wake on your own when it is up"

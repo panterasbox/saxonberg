@@ -588,6 +588,27 @@ export class GrammarApi {
     if (hours < 48) return `about ${unit(hours, 'hour')}`;
     return `about ${unit(Math.round(s / 86_400), 'day')}`;
   }
+
+  /**
+   * ⭐ A length of time as a person says it, in WORDS (one-clock W5): the
+   * nap's line — *"twenty minutes"*, *"an hour"*, *"an hour and a half"*,
+   * *"two hours and five minutes"*, *"forty-eight hours"*. Exact to the
+   * nearest minute and never under one (*"a minute"*); a negative or
+   * non-finite span reads as a minute. Units are the clock's own (seconds,
+   * any scale): {@link aboutSpan} words a real span on the phone, this one
+   * a length the speaker chose.
+   */
+  static spanInWords(seconds: number): string {
+    const total = Math.max(1, Math.round((Number.isFinite(seconds) ? seconds : 0) / 60));
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    const minutes = (n: number): string => (n === 1 ? 'a minute' : `${GrammarApi.inWords(n)} minutes`);
+    if (h === 0) return minutes(m);
+    const hours = h === 1 ? 'an hour' : `${GrammarApi.inWords(h)} hours`;
+    if (m === 0) return hours;
+    if (m === 30) return h === 1 ? 'an hour and a half' : `${GrammarApi.inWords(h)} and a half hours`;
+    return `${hours} and ${minutes(m)}`;
+  }
 }
 
 const NUMBER_WORDS_SMALL = [

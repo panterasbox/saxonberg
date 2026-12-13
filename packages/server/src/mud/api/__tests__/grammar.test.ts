@@ -306,3 +306,24 @@ describe('GrammarApi.aboutSpan — a real span as the phone says it (one-clock D
     expect(GrammarApi.aboutSpan(Number.NaN)).toBe('under a minute');
   });
 });
+
+describe('GrammarApi.spanInWords — a chosen length, in words (one-clock W5)', () => {
+  const min = 60;
+  const hour = 3600;
+  it("the nap's lengths: minutes, an hour, an hour and a half, hours and minutes", () => {
+    expect(GrammarApi.spanInWords(20 * min)).toBe('twenty minutes');
+    expect(GrammarApi.spanInWords(45 * min)).toBe('forty-five minutes');
+    expect(GrammarApi.spanInWords(hour)).toBe('an hour');
+    expect(GrammarApi.spanInWords(90 * min)).toBe('an hour and a half');
+    expect(GrammarApi.spanInWords(2 * hour + 30 * min)).toBe('two and a half hours');
+    expect(GrammarApi.spanInWords(hour + 20 * min)).toBe('an hour and twenty minutes');
+    expect(GrammarApi.spanInWords(2 * hour + min)).toBe('two hours and a minute');
+    expect(GrammarApi.spanInWords(48 * hour)).toBe('forty-eight hours');
+  });
+  it('to the nearest minute, never under one', () => {
+    expect(GrammarApi.spanInWords(min)).toBe('a minute');
+    expect(GrammarApi.spanInWords(90)).toBe('two minutes');
+    expect(GrammarApi.spanInWords(10)).toBe('a minute');
+    expect(GrammarApi.spanInWords(Number.NaN)).toBe('a minute');
+  });
+});
