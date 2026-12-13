@@ -24,6 +24,7 @@ import Good from '../../../../../lib/stuff/Good';
 import Place from '../../../../../lib/stuff/Place';
 import { Creature } from '../../../../../lib/creature/Creature';
 import { MessageApi } from '../../../../../api/message';
+import { GrammarApi } from '../../../../../api/grammar';
 import { ContainmentApi } from '../../../../../api/containment';
 import { StuffApi } from '../../../../../api/stuff';
 import { WorldClockApi } from '../../../../../api/worldclock';
@@ -105,10 +106,10 @@ function stubScene(): void {
 }
 
 /** A shipped medicine reason row, worded as the game words it (one-clock W4). */
-function wordRow(code: string, facts: Readonly<Record<string, unknown>>): { line: Mml; topic: string } | null {
-  const file = fileURLToPath(new URL(`../../../../../../../../content/platform/content/reasons/medicine/${code}.yaml`, import.meta.url));
+function wordRow(code: string, facts: Readonly<Record<string, unknown>>, dir = 'medicine'): { line: Mml; topic: string } | null {
+  const file = fileURLToPath(new URL(`../../../../../../../../content/platform/content/reasons/${dir}/${code}.yaml`, import.meta.url));
   const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
-  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/medicine/${code}`);
+  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${dir}/${code}`);
   expect(row.mismatch(facts)).toBeNull();
   return { line: row.say(facts), topic: row.getTopic() };
 }
@@ -389,9 +390,9 @@ describe('TreatController — stabilization', () => {
     const p = patient.getPresentation();
     expect(selfSaid.at(-1)).toBe(
       `You press both hands hard over ${p}'s wound. The bleeding slows to a seep.\n` +
-        `${p} is no longer dying. The wound still needs stitching.`,
+        `${GrammarApi.cap(p)} is no longer dying. The wound still needs stitching.`,
     );
-    expect(peersSaw.at(-1)).toBe(`${medic.getPresentation()} presses both hands over ${p}'s wound.`);
+    expect(peersSaw.at(-1)).toBe(`${GrammarApi.cap(medic.getPresentation())} presses both hands over ${p}'s wound.`);
     const cut = woundOf(patient);
     expect(cut.bleeding).toBe(false);
     expect(cut.dressed).not.toBe(true);
@@ -678,10 +679,22 @@ describe('TreatController — the treatment matches the condition', () => {
     const w = (code: string, facts: Record<string, unknown>): string => Mml.flatten(String(wordRow(code, facts)!.line));
     expect(w('first-aid-rescue-breathing', { patient })).toBe(`You tilt ${p}'s head back and breathe into it. It coughs, and breathes.`);
     expect(w('first-aid-rescue-breathing', { patient, they: 'yes' })).toMatch(/ cough, and breathe\.$/);
-    expect(w('first-aid-rescue-breathing-seen', { by, patient })).toBe(`${by.getPresentation()} breathes into ${p}'s mouth.`);
+    expect(w('first-aid-rescue-breathing-seen', { by, patient })).toBe(`${GrammarApi.cap(by.getPresentation())} breathes into ${p}'s mouth.`);
     expect(w('first-aid-chest-compressions', { patient })).toBe(`You press hard and fast on ${p}'s chest. Its heart catches.`);
     expect(w('first-aid-chest-compressions-seen', { by, patient })).toBe(
-      `${by.getPresentation()} presses hard on ${p}'s chest, again and again.`,
+      `${GrammarApi.cap(by.getPresentation())} presses hard on ${p}'s chest, again and again.`,
     );
+  });
+
+  it('⭐ a line that opens with a thing names it, capitalized (D10, #307 — was `[Stuff id]`)', () => {
+    const patient = makeStuff(() => new MedicCreature());
+    const P = GrammarApi.cap(patient.getPresentation());
+    const w = (code: string, facts: Record<string, unknown>, dir?: string): string =>
+      Mml.flatten(String(wordRow(code, facts, dir)!.line));
+    expect(w('not-lying', { patient })).toBe(`${P} is not lying still.`);
+    expect(w('no-such-part', { patient, label: 'it' })).toBe(`${P} has nothing for it to take.`);
+    expect(w('no-wound', { patient })).toBe(`${P} isn't in any danger you can stop right now.`);
+    expect(w('first-aid-saved-pressure', { patient })).toBe(`${P} is no longer dying. The wound still needs stitching.`);
+    expect(w('bound', { target: patient }, 'command')).toBe(`${P} is bound to you — nobody else can own it.`);
   });
 });

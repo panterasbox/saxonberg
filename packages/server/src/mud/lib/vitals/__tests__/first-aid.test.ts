@@ -32,7 +32,7 @@ import '../../../platform/idea/registry/WorldClockRegistry';
 import type { Trauma, SustainedShock } from '../../../platform/idea/Condition';
 import type { TreatmentAnswer, TreatmentDone } from '../Vitals';
 import { Quantity } from '../../quantity';
-import { asSystem, makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
+import { asSystem, makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 import { standShippedConditions } from './conditions';
@@ -40,9 +40,36 @@ import { standMaterials, TEST_TISSUES } from '../../material/__tests__/materials
 import { setFlatParts } from '../../species/__tests__/flat-body';
 import { rememberDisciplines } from '../../advancement/__tests__/discipline-fixtures';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
+import { BulkableApi } from '../../../api/bulk';
+import { BulkableMixin } from '../../bulk/Bulkable';
+import LiquidFood from '../../../platform/idea/material/LiquidFood';
+import type Material from '../../material/Material';
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 
 const RoomBase = ContainerMixin(Good);
+class Flask extends BulkableMixin(Good) {
+  static _mixinName = 'TestFirstAidFlask';
+}
+const WATER = '/stuff/idea/material/_test/first-aid-water';
+
+/** A flask holding half a litre of water. */
+function flask(): Flask {
+  const water =
+    StuffApi.findByTemplatePath<Material>(WATER) ??
+    (makeStuffAtPath(() => {
+      const m = new LiquidFood();
+      m.setName('water');
+      m.setDensity(Quantity.of(1000, 'kg/m³'));
+      return m;
+    }, WATER) as unknown as Material);
+  const f = makeStuff(() => new Flask());
+  (f as unknown as { interiorBulk: boolean }).interiorBulk = true;
+  f.setInteriorCapacity(Quantity.of(1, 'L'));
+  const slot = BulkableApi.slotFor(f, undefined)!;
+  slot.setMaterial(water);
+  slot.setAmount(Quantity.of(0.5, 'L'));
+  return f;
+}
 class Room extends RoomBase {}
 /** A body that can earn a deed (the treater's transcript). */
 class Person extends AdvancementMixin(Creature) {}
@@ -252,6 +279,17 @@ describe('first aid — one quick act stops a crisis (one-clock W4)', () => {
     patient.setMetabolicClockStamp(Math.max(0, clockS - 120));
     patient.reconcileMetabolism();
     expect(patient.isDying()).toBe(false);
+  });
+
+  it('⭐ D9: water poured into a body dying of thirst by an UNTRAINED hand is the rescue, never "lost"', async () => {
+    const patient = body();
+    const medic = body();
+    await stage(patient, 'thirst');
+    const water = flask();
+    const out = await treat(patient, medic, water);
+    // The fluid path's own words for this body (a skilled pour's), whatever the grade.
+    expect(out).toEqual({ kind: 'stabilized' });
+    expect(water.getBulkAmount('interior').rawValue()).toBeLessThan(0.5);
   });
 
   it('⭐ a read of the conditions alone brings the metabolism current first (drive)', async () => {

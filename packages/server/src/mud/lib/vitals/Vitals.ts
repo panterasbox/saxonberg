@@ -729,16 +729,19 @@ function treatmentOutcome(band: string, quality: number): Outcome {
 }
 
 /**
- * ⭐ First aid's deed (one-clock R1): the act is ungraded — anyone's hands
- * do it — and competence still earns the deed, at the shipped difficulty,
- * its computed outcome floored at `partial` (bare hands are a middling
- * article, as `treat`'s are).
+ * ⭐ `treat`'s nursing deed — the ONE place it is credited, by name. A graded
+ * treatment passes its `outcome`. First aid passes none (one-clock R1): the act
+ * is ungraded — anyone's hands do it — and competence still earns the deed, at
+ * the shipped difficulty, its computed outcome floored at `partial` (bare
+ * hands are a middling article, as `treat`'s are).
  */
-async function creditFirstAid(by: Stuff, difficulty: Difficulty): Promise<void> {
+async function creditNursing(by: Stuff, difficulty: Difficulty, graded?: Outcome): Promise<void> {
   if (!MixinApi.isAdvancing(by)) return;
-  const band = await by.competenceBandFor('nursing');
-  const graded = treatmentOutcome(band, 0.5);
-  const outcome: Outcome = graded === 'failure' ? 'partial' : graded;
+  let outcome = graded;
+  if (outcome === undefined) {
+    const computed = treatmentOutcome(await by.competenceBandFor('nursing'), 0.5);
+    outcome = computed === 'failure' ? 'partial' : computed;
+  }
   await by.creditDeed({ discipline: 'nursing', difficulty, outcome });
 }
 
@@ -813,15 +816,16 @@ function worstTreatable(target: Stuff & Vitals, by: string): Trauma | Affliction
 /**
  * Fluid, drunk. Routed through the shipped `Metabolic.ingest` path so the water
  * is a real supply that runs out — a medic with an empty skin has nothing to
- * give, which is the whole point of pricing a treatment.
+ * give, which is the whole point of pricing a treatment. Answers the litres
+ * drunk.
  */
-function pourTreatmentInto(target: Stuff & Vitals, vessel: Stuff): void {
-  if (!MixinApi.isBulkable(vessel) || !MixinApi.isMetabolic(target)) return;
+function pourTreatmentInto(target: Stuff & Vitals, vessel: Stuff): number {
+  if (!MixinApi.isBulkable(vessel) || !MixinApi.isMetabolic(target)) return 0;
   const material = vessel.getBulkMaterial('interior');
-  if (!material) return;
+  if (!material) return 0;
   const have = vessel.getBulkAmount('interior').rawValue();
   const dose = Math.min(have, TREAT_FLUID_LITRES);
-  if (!(dose > 0)) return;
+  if (!(dose > 0)) return 0;
   const taken = target.ingest(
     material,
     Quantity.of(dose, 'L'),
@@ -830,6 +834,7 @@ function pourTreatmentInto(target: Stuff & Vitals, vessel: Stuff): void {
     (have * material.getDensity().rawValue()) / 1000,
   );
   if (taken > 0) vessel.debitBulk('interior', taken);
+  return taken;
 }
 
 /**
@@ -5351,7 +5356,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         if (act !== null && HAND_ACTS.has(act)) {
           return now(async () => {
             const stoppedDying = this.giveFirstAid(act, by);
-            await creditFirstAid(by, 'formidable');
+            await creditNursing(by, 'formidable');
             return stoppedDying ? { kind: 'first-aid', act, stoppedDying } : { kind: 'lost' };
           });
         }
@@ -5409,7 +5414,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           const wound = worst;
           return now(async () => {
             this.giveFirstAid('pressure', by);
-            await creditFirstAid(by, woundDifficulty(wound));
+            await creditNursing(by, woundDifficulty(wound));
             return { kind: 'first-aid', act: 'pressure', stoppedDying: false };
           });
         }
@@ -5437,6 +5442,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // are worth a middling article.
         const quality = treatment.by === 'dressing' ? treatment.item.getDressingQuality() : 0.5;
         const outcome = treatmentOutcome(band, quality);
+        // The act the dying body's own driver names, read before the remedy.
+        const wanted = dying ? this.firstAidFor(this.getDyingCause()) : null;
+        let drank = 0;
         // A dressing arrests the bleed and begins the clot through the ONE
         // treatment primitive (D5). Fluid is DRUNK, through the shipped
         // ingest path.
@@ -5454,7 +5462,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           // ⭐ Water into a body dying with no wound to wash (thirst) is DRUNK
           // too (one-clock D2): the reserve its metabolism floored rises, and
           // the cascade takes it out of the window as it is absorbed.
-          pourTreatmentInto(target, treatment.item);
+          drank = pourTreatmentInto(target, treatment.item);
         }
         // The stabilization: pull them out of the dying window. RESCUED, NOT
         // HEALED — whatever drove them under is untouched, so a body still
@@ -5463,10 +5471,13 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // The dressing is spent either way; a vessel is emptied, not destroyed.
         if (treatment.by === 'dressing') await StuffApi.destruct(treatment.item);
         // Mint the graded deed into the treater's Transcript.
-        if (MixinApi.isAdvancing(by)) {
-          await by.creditDeed({ discipline: 'nursing', difficulty, outcome });
-        }
+        await creditNursing(by, difficulty, outcome);
         if (stabilized) return { kind: 'stabilized' };
+        // ⭐ Water into a body dying of thirst is the rescue whoever pours it
+        // (one-clock D9, lens 3a): its driver ends the window as the water is
+        // absorbed, so the words are the fluid path's own for this body — the
+        // ones a skilled pour already says — never "can't hold".
+        if (!wound && wanted === 'water' && drank > 0) return { kind: 'stabilized' };
         // Dying, and the attempt was not good enough to hold them.
         if (!wound) return { kind: 'lost' };
         return { kind: 'wound', fluid: treatment.by === 'fluid', wound };

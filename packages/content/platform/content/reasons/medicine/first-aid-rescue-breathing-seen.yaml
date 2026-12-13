@@ -2,5 +2,5 @@
 facts:
   by: thing
   patient: thing
-says: "{{ by | item }} breathes into {{ patient | item }}'s mouth."
+says: "{{ by | item | cap }} breathes into {{ patient | item }}'s mouth."
 topic: act.deed

@@ -39,7 +39,6 @@ import {
   restartWorld,
   advanceWorldClock,
   advanceToHour,
-  dress,
   worldClockNow,
   realMsFor,
   standIn,
@@ -251,38 +250,53 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
   }, 120_000);
 
   it('3 · an honest body: eight game hours cost a meal and most of a day\'s water', async () => {
-    const p = await person('body', HALL);
-    // ⚠ Dressed for the hall: in its shirt a wire character chills (core
-    // ~304 K in eight game hours at the testbed's ~280 K), and a cold core
-    // slows the basal drain by Q10 (drive record) — this step is about an
-    // ordinary body, not a cold one.
-    await dress(p);
-    expectOk(await wiz.cmd(`testharness pool ${p.handle} satiation 50`));
-    expectOk(await wiz.cmd(`testharness pool ${p.handle} hydration 100`));
-    const before = await bodyRow(p);
-    expect(before.hunger).toBe('fed');
-    expect(before.thirst).toBe('fine');
-    await advanceWorldClock('8 hours');
-    const after = await bodyRow(p);
-    // A diagnostic, never a check: the harness report's core temperature.
-    const core = /coreK&quot;:([\d.]+)|coreK":([\d.]+)/.exec(await say(wiz, `testharness body ${p.handle}`))?.slice(1).find(Boolean);
-    log('3 after 8h', `${JSON.stringify(after)} core ${core} K`);
-    // At the old rates eight hours cost 9.6 satiation and 14.4 hydration:
-    // `fed` and `fine` — this is what moved.
-    expect(after.hunger).toBe('hungry');
-    expect(after.thirst).toBe('thirsty');
-    const ration = await hand(p, RATIONS);
-    const flask = await hand(p, THERMOS, { interiorMaterial: WATER, interiorAmount: 0.5 });
-    await say(p, `open #${flask}`);
-    expectOk(await p.cmd(`eat #${ration}`));
-    expectOk(await p.cmd(`drink #${flask}`));
-    // Intake is absorbed over game minutes (the digestion buffer), not at the swallow.
-    await advanceWorldClock('1 hour');
-    const fed = await bodyRow(p);
-    log('3 after a meal', JSON.stringify(fed));
-    expect(fed.hunger).not.toMatch(/hungry|starving/);
-    expect(fed.thirst).toBe('fine');
-  }, 300_000);
+    // ⭐ D8 (lens 1): the step measures the body's own RATE, so it stands
+    // where nothing else moves the rate. The testbed's air (~269–282 K)
+    // chills a wire body and the core's Q10 slows the basal drain, and a lit
+    // hearth does not warm the air a body reads (W7c probe: 269.5 K by the
+    // fire). So the air is held at a room's 293 K for the step — staged, and
+    // released after; nothing about the body or its rates is staged.
+    expect(await say(wiz, 'testharness air-pin 293')).toMatch(/held at 293 K/);
+    try {
+      // The hall's air follows the pinned outside before the body arrives.
+      await advanceWorldClock('2 hours');
+      const p = await person('body', HALL);
+      expectOk(await wiz.cmd(`testharness pool ${p.handle} satiation 50`));
+      expectOk(await wiz.cmd(`testharness pool ${p.handle} hydration 100`));
+      const before = await bodyRow(p);
+      expect(before.hunger).toBe('fed');
+      expect(before.thirst).toBe('fine');
+      const me = ((await p.query('me', { fields: 'ref' }))[0] as { stuffId?: string } | undefined)?.stuffId ?? '';
+      expect(me).not.toBe('');
+      await advanceWorldClock('8 hours');
+      const after = await bodyRow(p);
+      // Diagnostics, never checks: the core and the air the body reads, and the reserves.
+      const report = await bodyReport(p.handle);
+      const budget = report.budget as { airK?: number; regime?: string } | undefined;
+      // ⚠ Best effort: a diagnostic read must not fail the step.
+      const reserves = await ev<string[]>(
+        `['satiation','hydration'].map((k) => ${byId(me)}.getReserve(k).current.rawValue().toFixed(1))`,
+      ).catch(() => ['?', '?']);
+      log('3 after 8h', `${JSON.stringify(after)} core ${String(report.coreK)} K, air ${budget?.airK?.toFixed(1)} K (${budget?.regime}); satiation ${reserves[0]} (from 50), hydration ${reserves[1]} (from 100)`);
+      // At the old rates eight hours cost 9.6 satiation and 14.4 hydration:
+      // `fed` and `fine` — this is what moved.
+      expect(after.hunger).toBe('hungry');
+      expect(after.thirst).toBe('thirsty');
+      const ration = await hand(p, RATIONS);
+      const flask = await hand(p, THERMOS, { interiorMaterial: WATER, interiorAmount: 0.5 });
+      await say(p, `open #${flask}`);
+      expectOk(await p.cmd(`eat #${ration}`));
+      expectOk(await p.cmd(`drink #${flask}`));
+      // Intake is absorbed over game minutes (the digestion buffer), not at the swallow.
+      await advanceWorldClock('1 hour');
+      const fed = await bodyRow(p);
+      log('3 after a meal', JSON.stringify(fed));
+      expect(fed.hunger).not.toMatch(/hungry|starving/);
+      expect(fed.thirst).toBe('fine');
+    } finally {
+      await say(wiz, 'testharness air-unpin');
+    }
+  }, 420_000);
 
   it('4 · a bleed, saved: `treat` stops the dying clock, and the wound remains', async () => {
     const b = await patient();
@@ -299,7 +313,9 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
     const done = /You press both hands hard over (.+)'s wound\. The bleeding slows to a seep\./.exec(treated);
     expect(done, treated).toBeTruthy();
     // ⚠ `plain` turns the name's tag into a space ("a stand-in 's"): trim it.
-    expect(treated).toContain(`${done![1]!.trim()} is no longer dying. The wound still needs stitching.`);
+    // The line opens with the patient, so its name is capitalized (D10, #307).
+    const named = done![1]!.trim();
+    expect(treated).toContain(`${named[0]!.toUpperCase()}${named.slice(1)} is no longer dying. The wound still needs stitching.`);
     expect(await awaitFrame(wiz, /presses both hands over .+'s wound\./)).toMatch(/presses both hands over .+'s wound\./);
     expect((await dying(b)).dying).toBe(false);
     await advanceWorldClock('10 minutes');
@@ -402,8 +418,13 @@ suite('the one clock — 4.25×, honest bodies, a quick act, a nap, the day ahea
     const flask = await hand(medic, THERMOS, { interiorMaterial: WATER, interiorAmount: 0.5 });
     await say(medic, `open #${flask}`);
     const poured = await medic.cmd(`treat #${b} --with #${flask}`);
-    log('9 treat', plain(await poured.said()));
+    const pouredSaid = plain(await poured.said());
+    log('9 treat', pouredSaid);
     expectOk(poured);
+    // The water is the rescue whoever pours it: the fluid path's own words,
+    // never "can't hold" (D9).
+    expect(pouredSaid).toMatch(/You drag .+ back from the edge\./);
+    expect(pouredSaid).not.toMatch(/can't hold/);
     // The water is DRUNK (the shipped ingest path): it is absorbed over game
     // minutes, and the thirst cascade takes the body out of its window as the
     // reserve rises (D2) — well inside the hour (out by seven game minutes

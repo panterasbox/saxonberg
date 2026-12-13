@@ -3,5 +3,5 @@
 facts:
   self: text?
   patient: thing
-says: "{% if self %}You aren't{% else %}{{ patient | item }} isn't{% endif %} in any danger you can stop right now."
+says: "{% if self %}You aren't{% else %}{{ patient | item | cap }} isn't{% endif %} in any danger you can stop right now."
 topic: act.deed

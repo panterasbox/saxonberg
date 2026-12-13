@@ -2,5 +2,5 @@
 # dying body out of its window (one-clock D2, R2).
 facts:
   patient: thing
-says: "{{ patient | item }} is no longer dying. The wound still needs stitching."
+says: "{{ patient | item | cap }} is no longer dying. The wound still needs stitching."
 topic: act.deed

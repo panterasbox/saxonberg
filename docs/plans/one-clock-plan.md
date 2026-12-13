@@ -391,6 +391,38 @@ as prose in time.md, not as a gate.
 unchanged, comments reworded. `basal-pin.test.ts` is updated to the new numbers and keeps its purpose (it now says
 these were set by the one-clock build).
 
+**D8 — Drive step 3 stands in neutral air (W7c; lens 1: the step tests the body's RATE, so it stands where nothing
+else moves the rate).** The testbed's air is ~269–282 K; a wire body there spends its eight hours shivering, and its
+core falls (dressed, ~306 K by hour 8) and the Q10 on the core slows the basal drain. A lit hearth is not the answer:
+the W7c probe read **269.5 K by the shop's lit fire, the same as the unheated hall** — a hearth does not warm the air
+a body reads (thermal.md: *indoors, trapped convection would warm the room's ambient — still a follow-on*). So the step
+holds the testbed's air at 293 K (`testharness air-pin`, the shipped staging verb), lets the hall follow for two game
+hours, stages the body, and releases the pin after. Rates and bands are unchanged; the check is unchanged (hungry AND
+thirsty). Probed: at 293 K core 310 throughout, hungry and thirsty; at 280.5 K dressed, core 310, satiation 50 → 23.4
+(1.6 under the band) and hydration 100 → 27.5 — the warm margin is thin but honest. The cold-body coupling (a
+shivering body burns LESS: Q10 on an endotherm's core, and the shiver spend not visibly reaching satiation) is #317,
+not fixed here.
+
+**D9 — Water into a body dying of thirst is the rescue whoever pours it (W7c; lens 3a: the fiction cannot betray
+itself — "You can't hold X." is a lie when the water saves X minutes later).** When `treat <b> --with <water>` pours
+into a dying body whose driver's `firstAidFor` names `water`, and water went in, the answer is the fluid path's own
+words for that body — `stabilized`, *"You drag X back from the edge."*, which a skilled pour already says — whatever
+the grade. Never `lost`. The window itself still ends through the cascade as the water is absorbed (an immediate
+`stabilize()` would re-open a fresh window on the next tick, the reserve still at zero), so `assess` may read *dying*
+for a few game minutes after the line. No new words. `food` has no `treat --with` path (it is eaten), so only water
+is wired.
+
+**D10 — `| cap` on a presentation (W7c; lens 3a — a sentence starts with a capital; #307).** The filter capitalized
+`String(v)`: a Stuff printed `[Stuff id]`, an `Mml` printed its markup escaped. Now an `Mml` fragment answers
+`Mml.capitalized()` (the first letter of rendered TEXT, past any tags, taken at render beside the viewer so each
+reader's name is capitalized) and a Stuff reads as `| item | cap`; a string is unchanged. W4's rows that open with a
+person (`first-aid-saved-pressure`, the three `-seen` rows, `no-wound`) use `| item | cap`; the shipped `not-lying`,
+`no-such-part`, `bound` print names now (pinned in `TreatController.test.ts`).
+
+**D11 — One nursing credit (W7c; `lint:discipline-by-name` at 92 > 91).** W4's `creditFirstAid` was a second
+`creditDeed` beside `treat`'s graded one. Both now reach one `creditNursing(by, difficulty, outcome?)` — an outcome
+passed for a graded treatment, computed and floored at `partial` for first aid. Back to 91; the ceiling is unchanged.
+
 ## ⭐⭐ Host placement
 
 | new thing | host | what composing it claims | P2 |

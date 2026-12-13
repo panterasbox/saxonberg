@@ -2,5 +2,5 @@
 facts:
   by: thing
   patient: thing
-says: "{{ by | item }} presses both hands over {{ patient | item }}'s wound."
+says: "{{ by | item | cap }} presses both hands over {{ patient | item }}'s wound."
 topic: act.deed
