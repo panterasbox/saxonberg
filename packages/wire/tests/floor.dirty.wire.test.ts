@@ -460,7 +460,11 @@ suite('the floor — the blocking drive', () => {
     // W was away when it lapsed: told at their next entry, once.
     w = await Session.open(handles.w, { startLocation: PLAZA });
     await w.listen(3000).catch(() => '');
-    const entry = squash(w.allFrames().map((f) => String(f.body ?? '')).join(' '));
+    // ⚠ The sign-in notices land on either side of the harness's `look`
+    // probe: before it they are the ARRIVAL, after it they are frames. Read
+    // both (the hiring drive's `atTheDoor`) — the record shows the notice
+    // told at entry; reading only the frames made this step a race.
+    const entry = squash(`${w.arrival()} ${w.allFrames().map((f) => String(f.body ?? '')).join(' ')}`);
     expect(entry, entry).toContain(`Your bill ${n} lapsed.`);
     expect(entry.split(`Your bill ${n} lapsed.`).length - 1, 'told once').toBe(1);
     record.push(`10 green: bill ${n} lapsed unseconded; its author was told at their next entry`);
