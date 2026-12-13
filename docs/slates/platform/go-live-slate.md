@@ -626,7 +626,8 @@ Alpha standing is provisional (resettable at ratification), so governance machin
 **After launch, or when a lane is idle:** screens and C-PAN ([screens-and-channels-slate](../client/screens-and-channels-slate.md));
 account links beyond GitLab ([account-links-slate](./account-links-slate.md)); photography; the handle and path audits
 ([api-normalization-slate](../tech-debt/api-normalization-slate.md)); the image pipeline (#287); the moderation seats for the
-show's crew and the floor's deputies.
+show's crew and the floor's deputies; ⭐ **the bar's lambret** — Dave's cellar creature, a pet with staged bonds (built with the cellar —
+[daves-bar-slate](../world/daves-bar-slate.md) § *The bar's lambret*), with species temperament ([species-slate](../world/species-slate.md)).
 
 **Not a build:** the constitution's clarification — *a chamber's measure is part of its method*
 ([draft-constitution](../../compact/governance/draft-constitution.md) Article III, [OPEN]) — a writing session, word by word.

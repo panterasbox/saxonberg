@@ -295,6 +295,36 @@ in real life, so should the game."*
   started). The place-names slate waits on the second
   ([place-names-slate](./place-names-slate.md)).
 
+### ⭐⭐ Species temperament — a resting point for animals, a fading seed for persons (2026-12-13) **[DECIDED — the owner: *"this sounds right"*]**
+
+The owner: *"we talk about phenotypes having traits and we don't really have that here … individual actors would still have
+their own trait, but if I remember traits move towards an equilibrium, and maybe that equilibrium should start from wherever the
+species trait is."*
+
+Today a trait's position is the sum of fading evidence, so everyone **drifts back toward neutral** ([trait.md](../../subsystems/trait.md)).
+A species baseline can enter two ways, and they differ: as a **resting point** (fading pulls you back toward the species, for life)
+or as a **starting seed** (a claim at birth that fades like any evidence while your own choices take over).
+
+1. **Animals — a resting point.** A breed's temperament is real, heritable biology; the lambret's kind is sociable and curious, and
+   each animal's own seeded history sits on top. ⚠ Decay toward a baseline instead of toward zero is a kernel change (build work).
+2. **Persons — a starting seed at most, never a resting point.** A person's character is theirs: what they chose, not what they
+   were born as. Player traits are hidden (the therapy design), so a lifelong species pull would let a char-gen choice shape the
+   mirror forever. The 19 axes are axes, not virtues, so a lean is no moral claim — but a pull that never ends is the essentialism
+   the owner was wary of. The seed row carries **`archetype: species`** (the field ships), so *how far a person has moved from
+   where their people start* stays computable. Uses shipped seeding machinery.
+3. **Animal versus person keys on the personhood flag** — today's `sentient` on the species row, which in practice means *person*
+   (you can bargain with it, it can be blamed). ⚠ The bestiary renames it: real sentience is the capacity to suffer, which a
+   tiger has without being a person ([bestiary-slate](./bestiary-slate.md) § 1). The line is clear in the data; only its name is
+   wrong until the sweep.
+4. **The values are content** — on the species row, whoever holds its pen (the species pack today, tier B).
+
+### ⚠ A gap: knowing a species' name is knowledge (2026-12-13)
+
+The lambret raised it: most people should not know what a rare creature is called — *"a ring-tailed creature, its tail rings
+glowing"* until they have learned the field guide, *"a lambret"* after. Competence buys detail, never access. **Today the handle
+chain names a creature's species to everyone** ([presentation.md](../../subsystems/presentation.md)); recognizing a species by what
+you know is undesigned. Recorded, not designed.
+
 ### Open, from the roster
 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.
