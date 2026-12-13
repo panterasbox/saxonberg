@@ -697,6 +697,38 @@ rest ([guild-slate](./guild-slate.md) § *Authors' conflict of interest*).
 **Altitude:** the (identity, matter) bar, the stake shown on every ballot, and the status quo holding when all are conflicted
 are **invariant**; the 20% threshold is a **legal parameter**.
 
+### ⭐⭐ Receipts — every Make credit is a line (2026-12-12) **[DECIDED — the owner: *"let's get this stuff finished out"*]**
+
+The physics receipt ([tech-tree-slate](./tech-tree-slate.md) § 6d) shows *which laws ran*; labor reads the same record, so a
+labor receipt is that receipt turned to *who was credited*. Fund already has lines ([standing-ledger.md](../../subsystems/standing-ledger.md));
+Make joins it.
+
+1. **Every Make credit is a line on the standing ledger.** Draw is one line **per person per week**, drillable (10-minute
+   buckets are far too many to list); each award (statutory, merit, private act) is its own line.
+2. **A line answers four questions:**
+   - **source** — the faucet and the week (*draw, week of 12-07: pool 10,000, draw 7,000, yours 6,950 (99%)*);
+   - **rule** — the clause that paid it, with its version (for draw: the content-share clause, or a law clause and its weight);
+   - **act** — what triggered it (*report #212 resolved, standing past its window*; the case a juror sat; the PM's award act;
+     for draw, the counts of acts behind the week);
+   - **reason** — written, for a merit award or a private act; derived for draw (*players spent 41 hours in the bar*).
+3. **Drilling into a draw line follows the split:** the content part **by path** (the bar, the lounge, Market Street); the
+   law part **by clause, then by binding** — each binding with your measured maintainer share, its decay, and its verification
+   (*verified at commit X by tests Y*, or *not earning since deploy Z — test failing*).
+4. **The arithmetic is on the line:** scaling (*20, paid at 0.8 this week*), lapse (*the rest of the statutory share lapsed,
+   nothing redistributed*), decay (*minted 1,000 on 12-01, worth 610 now*), reversals citing the line they reverse (as
+   Fund's), the era (alpha lines are provisional), and the backfill mark (*backfilled from git* with its commits).
+5. ⭐ **A receipt cannot watch a player.** Draw shows units and distinct-player counts per path and clause per week — never
+   who, never when a single act happened. The physics receipt's banding, applied to authors.
+6. **Who sees what:** your lines are **yours**, as standing is today; **award lines are public** — an award is the government
+   spending the pool, listed on a public award log with its clause, act and recipient; **stakes on ballots are public**
+   (§ *Conflict rules*, rule 4); **authorship of a path and maintainer shares are public** (they are git's).
+7. **The surface:** `standing --ledger` lists every chamber's lines, `--chamber make|fund|play` to narrow;
+   **`standing receipt <#line>`** opens one line's receipt — its parts, then the acts behind them (a card in the client); the
+   office's `standing lines <who>` is unchanged.
+
+**Altitude:** every line names its clause and its act, and no receipt shows a player's identity — **invariant**; the weekly
+period — a **legal parameter**; the wording of a line — **grain**.
+
 ### The alpha, concretely
 
 - **Backfill authorship from git** (the owner: *"yes to git backfill"*) — every path in the lounge, bar, Market Street and
@@ -723,7 +755,7 @@ are **invariant**; the 20% threshold is a **legal parameter**.
 5. ✅ **The pool and its split** — designed (§ *The pool and its split*, above).
 6. ✅ **Sizing** — designed (§ *Sizing the moderator bounty*, above).
 7. ✅ **Conflict rules for law-writers** — designed (§ *Conflict rules for law-writers*, above); the threshold is a legal parameter.
-8. **Receipts** in the standing view.
+8. ✅ **Receipts** — designed (§ *Receipts*, above).
 9. **The backfill** — authorship from git, and the existing code decorated with clause bindings (the instrumentation work).
 
 ## 10. Open questions
