@@ -114,6 +114,7 @@ function DocketPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview })
   const open = useStore((s) => s.setGovernView);
   if (snap?.scope !== "docket") return <Page data-testid="govern-docket" />;
   const d = snap.docket;
+  const executive = d.executive;
   const openBill = (n: number) => () => open({ bill: n });
   return (
     <Page data-testid="govern-docket">
@@ -150,16 +151,16 @@ function DocketPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview })
         ))}
       </Section>
       {/* A body with no executive awaits nobody (bodies D131): its bills pass by its own majority. */}
-      {d.executive !== null ? (
+      {executive !== null ? (
       <Section
-        head={d.awaiting.length === 0 ? `Awaiting the ${d.executive}: none.` : `Awaiting the ${d.executive}`}
+        head={d.awaiting.length === 0 ? `Awaiting the ${executive}: none.` : `Awaiting the ${executive}`}
         testId="docket-awaiting"
       >
         {d.awaiting.map((b) => (
           <Row key={b.n} data-bill={b.n}>
             <Num>{b.n}</Num>
             <Opener type="button" onClick={openBill(b.n)} onMouseEnter={() => onPreview(cmd.bill(b.n, body))} onMouseLeave={() => onPreview(null)}>
-              {awaitingLine(b, d.executive)}
+              {awaitingLine(b, executive)}
             </Opener>
           </Row>
         ))}
