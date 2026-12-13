@@ -16,6 +16,8 @@
 > · anon read-only · the CMS-live delta channel (`cms-delta`) · the
 > cost-to-create seam (game-phase)
 > **Size:** a build
+> ⭐ **Alpha scope (the owner, 2026-12-13):** browse the trees, the text editor, and the image card and set
+> ([image-provenance-slate](./image-provenance-slate.md) § 12). The per-type editors, object creators and wizards are **beta**.
 
 Working slate for the **CMS / authoring tools** — how content gets *made*.
 It is **not** a separate application in the build sense; it's surfaces of

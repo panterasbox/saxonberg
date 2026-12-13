@@ -275,6 +275,32 @@ The scratch scripts, the broken `illustrate.ts`, the `aws` CLI uploads. § 10's 
 record are answered here; **the pen over the pens** (who may add a pen row) is the PM's at alpha with everything else, and is
 beta's to widen.
 
+## 12. ⭐⭐ The CMS face — the illustration card and the set (2026-12-13) **[DECIDED — the owner: *"sure we can do that"*]**
+
+The owner: *"I'll need to use the CMS to actually preview the images now, not whatever you've been using to show them to me."* The
+design sessions reviewed images on hand-built pages; the CMS shows none today (*inline preview* is on [cms-slate](./cms-slate.md)'s
+left list). **What the hand-built review needed is the requirement:** variant grids (one subject, several pens or backdrops); before
+and after (a rerun beside the live image); **the set** (a family at once, each one's choices captioned — consistency is judged
+across it); in context (the image where it will be shown); the label; approve, with the replaced image archived; the lineage (the
+kind beside its individuals).
+
+In the CMS's card model (`cms`, `git`, `studio` are cards, each opened by its own verb — [cms.md](../../subsystems/cms.md)):
+
+1. **`illustrate <thing>` opens the illustration card** for one subject: the current image (or the chip to the ancestor whose image
+   it shows); its label; its **drafts as a variant grid**, before and after beside the live one; the commission form (pen,
+   statement, marks); **approve**.
+2. **`illustrate --set <path>` opens a set** — every image under a path as a captioned grid (all species, all the bar's things):
+   where consistency is judged and reruns are queued.
+3. **In context** — the card previews a draft in its slot (a portrait in the char-gen picker, a room on its Where card) before it
+   goes live.
+4. **The lineage** — a strip along the card: kind ▸ individual ▸ later portraits.
+5. **Pens and marks are row data**, edited in the Studio's schema form; the card reads them.
+
+**The alpha CMS, the owner's scope:** *"all I really need out of the CMS is a way to browse the trees and a text editor, plus now
+this image stuff. all the different wizards and object creators and stuff can wait till beta."* The explorer and Monaco ship; the
+illustration card and the set are 5a's; the per-type editors, the object creators and the wizards are **beta** (cms-slate). Until 5a
+ships, review stays on hand-built pages — a stand-in, not the tool.
+
 ## Altitude
 
 Every image carries a label with a grade, and the recipe is published — **invariant**. The four grade words — **grain**. The
