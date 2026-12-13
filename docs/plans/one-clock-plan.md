@@ -944,3 +944,7 @@ no longer matches its own echoed `body-dying` (a flake in run 3). Run 2 on a kep
 run 1's sleeper still lay on the bed (*"a bed is occupied"*). Found: `lie bed` then `sleep --for` reads *"You lie
 down."* twice over; the refusal *"a bed is occupied"* is lower-case with no period; `assess` prints *"a stand-in is
 dying."* twice, lower-case. Screenshots: the build's scratchpad `walk-shots/`.
+
+**Walk run 4** (fresh world, after the step-4 pattern fix, 2026-12-13): **4/4 stations green** in 25.9 s
+(`analyze time` 4.25× · a bystander's `treat` stops a bleed-out · `sleep --for 20m` wakes on its own · bare `calendar`
+leads with the day ahead). Server and vite torn down by PID.
