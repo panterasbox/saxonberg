@@ -22,6 +22,11 @@
 import type { Stuff } from '../stuff/Stuff';
 import type { MixinConstructor } from '../mixin';
 import type { Organization } from './Organization';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
+
+/** Only employment asks an issuer to issue — at a hire, never anyone else. */
+const FromEmployment = SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic');
 
 /** Something a seat may ask to hand its holder something on hiring. */
 export interface SeatIssuer {
@@ -44,11 +49,12 @@ export interface SeatIssuer {
  * nothing is a content error, never a quiet no-op.
  */
 export function SeatIssuerMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
-  return class SeatIssuerMixin extends Base implements SeatIssuer {
+  class SeatIssuerMixin extends Base implements SeatIssuer {
     static _mixinName: string = 'SeatIssuerMixin';
     static _mixinKind = 'protocol' as const;
 
-    /** @hook Hand a new holder what this issuer issues; the default issues nothing and throws. */
+    /** @hook Hand a new holder what this issuer issues; the default issues nothing and throws. Called by employment only (an override keeps the gate). */
+    @CallSecurity(FromEmployment)
     public async issueOnJoining(
       _holder: Stuff,
       organization: Stuff & Organization,
@@ -59,5 +65,6 @@ export function SeatIssuerMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
           `(${organization.getTemplatePath()} seat '${positionKey}' names it in \`issuedBy\`)`,
       );
     }
-  };
+  }
+  return SeatIssuerMixin;
 }

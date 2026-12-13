@@ -73,6 +73,7 @@ import type { MeterKeeper } from '../supply/MeterKeeper';
 import { POWER_METER_KIND } from '../supply/MeterKeeper';
 import type ReadingCatalogue from '../../platform/idea/catalogue/ReadingCatalogue';
 import { StuffApi } from '../../api/stuff';
+import { DiagnosticApi } from '../../api/diagnostics';
 import { TemplatePaths } from '../paths';
 
 /**
@@ -198,10 +199,17 @@ export function LightingMixin<TBase extends MixinConstructor<Stuff>>(
           TemplatePaths.readingCatalogue,
         );
         this._lightingKeeper = await catalogue.meterKeeper(POWER_METER_KIND);
-      } catch {
-        // A roster that cannot be read (a bare harness with no rows) keeps
-        // no meter: the lights read dark, which `look` then says.
+      } catch (err) {
+        // A roster that cannot be read keeps no meter: the lights read dark,
+        // which `look` then says — and the place's author is told why.
         this._lightingKeeper = null;
+        const where = (this as unknown as Stuff).getTemplatePath() ?? '/';
+        void DiagnosticApi.record({
+          path: where,
+          channel: 'content-error',
+          severity: 'error',
+          message: `the lights read dark: the reading roster could not be read: ${err instanceof Error ? err.message : String(err)}`,
+        }).catch((failed: unknown) => console.warn('Lighting: the dark lights were not recorded:', failed));
       }
     }
 

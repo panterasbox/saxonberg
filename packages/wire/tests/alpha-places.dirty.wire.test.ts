@@ -16,7 +16,8 @@
  * - **sasha** — a second traveler: steps 3 and 4 (the one the booth lists).
  * - **wil** — a bystander on Market Street's corner (3, 4).
  * - **zed** — the arrival that displaces sasha (4).
- * - **tia** — a stranger in Saxonberg: refused at every keyed door; tips.
+ * - **tia** — a newcomer, a stranger in Saxonberg: refused at every keyed
+ *   door; tips from the Arrival Note's coin.
  * - **mo** — joins the guild (11), holds the Post's moderator seat (11), a
  *   constable's seat (12) and the studio's crew seat (13).
  * - **gil** — joins the guild and leaves it (12).
@@ -247,10 +248,15 @@ async function at(handle: string, place: string, opts: Record<string, unknown> =
   return s;
 }
 
-/** A new player in the lounge — the world's default landing (no start location). */
+/**
+ * A new player in the lounge — the world's default landing — through
+ * char-gen itself (`embody … confirm`), so they carry what a newcomer
+ * carries: the Arrival Note's coin (drive run 3: a bare `Session.open`
+ * body has none, and `bank deposit coins` / `tip 5` had nothing to give).
+ */
 async function newcomer(prefix: string): Promise<Session> {
   const handle = uniqueHandle(prefix);
-  const s = await Session.open(handle);
+  const s = await Session.embody(handle);
   open.set(handle, s);
   await s.drainProse();
   return s;
@@ -627,18 +633,18 @@ suite('alpha places — Market Street', () => {
     // ⭐ Mara's beat, staged by the clock: she reads the sheet and posts a
     // carriage bounty for every short line. The drive needs one at the
     // grocer and one at the wine merchant whose shortfall the shelf can fill.
-    type Line = { category: string; words: string; kw: string; litres: number };
+    type Line = { category: string; words: string; kw: string; liters: number };
     const GROCER_LINES: Line[] = [
-      { category: 'vinegar', words: 'vinegar', kw: 'vinegar', litres: 0.5 },
-      { category: 'syrup', words: 'syrup', kw: 'syrup', litres: 0.5 },
-      { category: 'coffee', words: 'coffee', kw: 'coffee', litres: 0.5 },
+      { category: 'vinegar', words: 'vinegar', kw: 'vinegar', liters: 0.5 },
+      { category: 'syrup', words: 'syrup', kw: 'syrup', liters: 0.5 },
+      { category: 'coffee', words: 'coffee', kw: 'coffee', liters: 0.5 },
     ];
     const WINE_LINES: Line[] = [
-      { category: 'red', words: 'red', kw: 'red', litres: 0.75 },
-      { category: 'white', words: 'white', kw: 'white', litres: 0.75 },
-      { category: 'sparkling', words: 'sparkling', kw: 'sparkling', litres: 0.75 },
-      { category: 'dry-vermouth', words: 'dry vermouth', kw: 'dry', litres: 0.75 },
-      { category: 'sweet-vermouth', words: 'sweet vermouth', kw: 'sweet', litres: 0.75 },
+      { category: 'red', words: 'red', kw: 'red', liters: 0.75 },
+      { category: 'white', words: 'white', kw: 'white', liters: 0.75 },
+      { category: 'sparkling', words: 'sparkling', kw: 'sparkling', liters: 0.75 },
+      { category: 'dry-vermouth', words: 'dry vermouth', kw: 'dry', liters: 0.75 },
+      { category: 'sweet-vermouth', words: 'sweet vermouth', kw: 'sweet', liters: 0.75 },
     ];
     type Pick = Line & { id: string; reward: string; n: number; onHand: number };
     const pickFrom = (lines: Line[], board: string, sheet: string): Pick | null => {
@@ -646,7 +652,7 @@ suite('alpha places — Market Street', () => {
         const m = new RegExp(`\\[([^\\]]+)\\] deliver ${esc(line.words)} to the receiving bench — (.+?) \\(open bounty`).exec(board);
         if (!m) continue;
         const { onHand, short } = stockOf(sheet, line.category);
-        const n = Math.ceil(short / line.litres - 1e-9);
+        const n = Math.ceil(short / line.liters - 1e-9);
         if (n >= 1 && n <= 4) return { ...line, id: m[1]!, reward: m[2]!, n, onHand };
       }
       return null;
@@ -723,6 +729,9 @@ suite('alpha places — Market Street', () => {
 suite('alpha places — Saxonberg', () => {
   it('step 9 [instant · player] — `teleport saxonberg`: the Square (the plinth, the booth, Chamber Row), then every room', async () => {
     await advanceToHour(12);
+    // From the bar, where step 8 leaves the runner — on a fresh connection,
+    // so nothing step 8 left unanswered is read as this step's answer.
+    ana = await at(ana.handle, BAR);
     await walk(ana, 'south');
     expect((await say(ana, 'teleport saxonberg', 1_200)).text).not.toContain(CHIME);
     expect(await looks(ana)).toContain(BOOTH_INSIDE);
@@ -788,7 +797,8 @@ suite('alpha places — Saxonberg', () => {
   }, 180_000);
 
   it("step 11 [instant · staged] — the Post: `tip 5` into the tips box; `go back` refused a stranger, opened for a moderator", async () => {
-    tia = await at(uniqueHandle('ap-tia'), POST);
+    // A newcomer, so she carries the Arrival Note's coin to tip with.
+    tia = await at((await newcomer('ap-tia')).handle, POST);
     const tipped = await say(tia, 'tip 5');
     expectOk(tipped.r);
     expect(tipped.text, tipped.text).toContain("You drop 5 zorkmids into the Post's tips box.");

@@ -53,7 +53,7 @@ import type {
   SettlementReceipt,
 } from '../../../api/banking';
 import { WorldClockApi } from '../../../api/worldclock';
-import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring } from '@saxonberg/types';
+import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring, RuntimeDiagnostic } from '@saxonberg/types';
 import { ContractApi } from '../../../api/contract';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
@@ -807,30 +807,36 @@ async function issueOnJoiningImpl(
   const position = organization.getPosition(positionKey);
   if (!position || position.issuedBy.length === 0) return;
   const orgPath = organization.getOrganizationPath();
-  const tell = (message: string): void => {
-    void DiagnosticApi.record({
-      path: orgPath,
-      channel: 'content-error',
-      severity: 'error',
-      message: `seat '${positionKey}' issuedBy: ${message}`,
-    }).catch((err) => console.warn('EmploymentLogic: issuedBy diagnostic not recorded:', err));
-  };
+  // Told to whoever holds title over the organization — a content error on its path.
+  const problem = (message: string): RuntimeDiagnostic => ({
+    path: orgPath,
+    channel: 'content-error',
+    severity: 'error',
+    message: `seat '${positionKey}' issuedBy: ${message}`,
+  });
+  const unrecorded = (err: unknown): void => console.warn('EmploymentLogic: issuedBy diagnostic not recorded:', err);
   for (const path of position.issuedBy) {
     let issuer: Stuff;
     try {
       issuer = await StuffApi.singleton<Stuff>(path);
     } catch (err) {
-      tell(`'${path}' did not stand up, so it issued nothing: ${err instanceof Error ? err.message : String(err)}`);
+      void DiagnosticApi.record(
+        problem(`'${path}' did not stand up, so it issued nothing: ${err instanceof Error ? err.message : String(err)}`),
+      ).catch(unrecorded);
       continue;
     }
     if (!MixinApi.isSeatIssuer(issuer)) {
-      tell(`'${path}' is not a seat issuer (it composes no SeatIssuerMixin), so it issued nothing`);
+      void DiagnosticApi.record(
+        problem(`'${path}' is not a seat issuer (it composes no SeatIssuerMixin), so it issued nothing`),
+      ).catch(unrecorded);
       continue;
     }
     try {
       await issuer.issueOnJoining(actor, organization, positionKey);
     } catch (err) {
-      tell(`'${path}' failed to issue to ${actor.getIdentityPath() ?? actor.getTemplatePath()}: ${err instanceof Error ? err.message : String(err)}`);
+      void DiagnosticApi.record(
+        problem(`'${path}' failed to issue on a hire: ${err instanceof Error ? err.message : String(err)}`),
+      ).catch(unrecorded);
     }
   }
 }

@@ -22,6 +22,7 @@ import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 const GUILD = '/test/issued/idea/guild';
 const ISSUER = '/test/issued/idea/issuer';
 const THROWER = '/test/issued/idea/thrower';
+const BARE = '/test/issued/idea/bare';
 const NOT_AN_ISSUER = '/test/issued/idea/plain';
 const KEEPER = '/test/issued/agent/keeper';
 const MARA = '/test/issued/agent/mara';
@@ -42,6 +43,8 @@ class TestIssuer extends SeatIssuerMixin(Idea) {
     calls.push([holder.getTemplatePath() ?? '', organization.getTemplatePath() ?? '', positionKey]);
   }
 }
+
+class BareIssuer extends SeatIssuerMixin(Idea) {}
 
 class ThrowingIssuer extends SeatIssuerMixin(Idea) {
   public override async issueOnJoining(): Promise<void> {
@@ -114,6 +117,17 @@ describe('a seat asks its issuers on hiring', () => {
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({ channel: 'content-error', message: expect.stringContaining('the printer is jammed') }),
     );
+  });
+
+  it('an issuer that does not override refuses loudly, and the diagnostic names the seat and the issuer — not the person', async () => {
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+    makeStuffAtPath(() => new BareIssuer(), BARE);
+    const guild = seedGuild([BARE]);
+    const verdict = await guild.appoint(seedWorker(MARA), 'member');
+    expect(verdict.ok).toBe(true);
+    const message = String((record.mock.calls[0]?.[0] as { message?: string } | undefined)?.message ?? '');
+    expect(message).toMatch(/seat 'member' issuedBy: '.*bare' failed to issue on a hire: .*issues nothing on joining/);
+    expect(message).not.toContain(MARA);
   });
 
   it('the roster tick (`ensureRostered`) never asks — a rostered hand is not a joining', () => {

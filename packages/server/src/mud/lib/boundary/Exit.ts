@@ -1821,12 +1821,15 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
         !boundary.opensFor(mover)
       ) {
         // ⭐ A record lock's plate (alpha-places D12): *The door is
-        // locked. CONSTABLES ONLY.* — the shipped line, then the notice.
+        // locked. CONSTABLES ONLY.* — the shipped line, then the notice,
+        // which is the plate's own text (`CONSTABLES ONLY`) and is closed
+        // as a sentence here unless it already ends one.
         const notice = boundary.getLock().record?.notice;
+        const plate = notice && !/[.!?]$/.test(notice) ? `${notice}.` : notice;
         return {
           ok: false,
           gate: 'locked',
-          reason: notice ? `${name} is locked. ${notice}` : `${name} is locked.`,
+          reason: plate ? `${name} is locked. ${plate}` : `${name} is locked.`,
         };
       }
       // ⭐ Nothing crosses that its movement channel refuses: a shut door

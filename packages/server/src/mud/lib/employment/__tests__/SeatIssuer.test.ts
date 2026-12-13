@@ -8,12 +8,18 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SeatIssuerMixin } from '../SeatIssuer';
 import { Idea } from '../../stuff/Idea';
+import type { Stuff } from '../../stuff/Stuff';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import BusinessEntity from '../../../platform/idea/Business';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
 class BareIssuer extends SeatIssuerMixin(Idea) {}
+class OverridingIssuer extends SeatIssuerMixin(Idea) {
+  public override async issueOnJoining(_holder: Stuff, _organization: Stuff, _positionKey: string): Promise<void> {
+    // issues nothing, quietly — reachable only if the gate is not inherited
+  }
+}
 
 describe('SeatIssuerMixin', () => {
   beforeEach(() => StuffApi.clearAll());
@@ -25,10 +31,22 @@ describe('SeatIssuerMixin', () => {
     expect(MixinApi.isSeatIssuer(plain)).toBe(false);
   });
 
-  it('refuses by default — it issues nothing and throws', async () => {
+  it('only employment asks an issuer to issue — any other caller is refused by the gate', async () => {
     const issuer = makeStuffAtPath(() => new BareIssuer(), '/test/issuer/idea/bare');
     const org = makeStuffAtPath(() => new BusinessEntity(), '/test/issuer/idea/guild');
     const holder = makeStuffAtPath(() => new Idea(), '/test/issuer/agent/mara');
-    await expect(issuer.issueOnJoining(holder, org, 'member')).rejects.toThrow(/issues nothing on joining/);
+    // The gate refuses before the method runs: a SecurityError, not the default's refusal.
+    await expect(Promise.resolve().then(() => issuer.issueOnJoining(holder, org, 'member'))).rejects.toThrow(
+      /denied issueOnJoining/,
+    );
+  });
+
+  it('an override keeps the gate', async () => {
+    const issuer = makeStuffAtPath(() => new OverridingIssuer(), '/test/issuer/idea/over');
+    const org = makeStuffAtPath(() => new BusinessEntity(), '/test/issuer/idea/guild');
+    const holder = makeStuffAtPath(() => new Idea(), '/test/issuer/agent/mara');
+    await expect(Promise.resolve().then(() => issuer.issueOnJoining(holder, org, 'member'))).rejects.toThrow(
+      /denied issueOnJoining/,
+    );
   });
 });

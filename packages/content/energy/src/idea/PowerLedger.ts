@@ -530,10 +530,13 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     // once the citation resolves, books it (GridPowered's rule).
     if (power.premises === null) return false;
     if (!this.lightsBooked.has(placePath)) {
+      // Marked while the booking is in flight, so a second ask does not
+      // book twice — and unmarked if it fails, so the next ask retries.
       this.lightsBooked.add(placePath);
-      void this.bookLights(placePath).catch((err: unknown) =>
-        CommandApi.reportFailure(err, null, POWER_LEDGER_PATH),
-      );
+      void this.bookLights(placePath).catch((err: unknown) => {
+        this.lightsBooked.delete(placePath);
+        CommandApi.reportFailure(err, null, POWER_LEDGER_PATH);
+      });
     }
     const grid = this.grid ?? PowerLedger.standingGrid();
     if (grid === null) return false;
@@ -1712,12 +1715,10 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
         : band === 'commercial'
           ? AppSettingKeys.energyBandCommercialW
           : AppSettingKeys.energyBandDomesticW;
-    try {
-      const raw = Number(AppApi.setting(key));
-      return Number.isFinite(raw) && raw > 0 ? raw : 0;
-    } catch {
-      return 0;
-    }
+    // An unseeded dial reads '' — no ceiling, `0`. `AppApi.setting` throws
+    // only before the settings are warmed at boot: a fault, not a reading.
+    const raw = Number(AppApi.setting(key));
+    return Number.isFinite(raw) && raw > 0 ? raw : 0;
   }
 
   /** The registry's holder key for a title holder — `''` for none. */

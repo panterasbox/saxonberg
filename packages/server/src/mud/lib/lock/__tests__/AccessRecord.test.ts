@@ -44,8 +44,9 @@ function hold(p: Person, ...records: EmploymentData[]): void {
   (p as unknown as { employments: EmploymentData[] }).employments = records;
 }
 
+// The plate's own text, as the rows author it — no full stop (the line adds it).
 const RECORD = {
-  notice: "CONSTABLES ONLY.",
+  notice: "CONSTABLES ONLY",
   admits: [{ organization: POST, position: "moderator" }, { organization: GUILD }],
 };
 
@@ -113,6 +114,13 @@ describe("a record lock at the door", () => {
     expect(r.ok).toBe(false);
     expect(r.gate).toBe("locked");
     expect(r.reason).toMatch(/^.+ is locked\. CONSTABLES ONLY\.$/i);
+  });
+
+  it("a plate that already ends a sentence is not given a second full stop", async () => {
+    const { door, exit } = await keyedDoor();
+    door.setAccessRecord({ ...RECORD, notice: "KEEP OUT!" });
+    const r = await exit.canTraverse(stranger);
+    expect(r.reason).toMatch(/^.+ is locked\. KEEP OUT!$/i);
   });
 
   it("⭐ a holder of the named seat passes the shut door, and the bolt stays thrown", async () => {
