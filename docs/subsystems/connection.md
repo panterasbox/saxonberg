@@ -927,9 +927,17 @@ visit only — `cockpit.sessionMode`, transient; the stored mode is never
 touched — and is told *"Watching <title> on <carrier> — for this visit."*
 (`Avatar.enter(…, { watching })`). See [cockpit.md](./cockpit.md).
 
-The character-select roster stands up every character a user has in order to
-describe them. The ones not chosen go back when the screen ends
-(`Login.onDestruct` → `retireIfSessionless`).
+⭐ **The character-select roster stands nothing up (#303).** A character
+who is not resident is described off their RECORD —
+`PlayerApi.storedRosterBodyOf(playerId)` reads the name parts, species,
+short description, last-seen and captured place in ONE read
+(`PersistableApi.storedViewOf`), with no body materialized; a resident body
+is described live. Only the pick stands up a body
+(`PlayerApi.loadAvatarForUser(user, playerId)` — the chosen one, nothing
+else). Both record reads are gated to their one caller (the sign-in screen;
+the player logic for the view): a record is nobody else's to read. Before
+#303 the roster stood up every character to describe them and retired the
+unchosen ones when the screen ended — a restart was a slow roster.
 
 A linkdead body is bounded by the drop window (`connection.dropGraceMs`,
 sleep D13): when it ends, the body signs out through the path above, holds
@@ -1252,3 +1260,5 @@ in this subsystem:
 
 See [sandbox.md](./sandbox.md).
 - **Sleep build (2026-11-30, MR !756).** A dropped connection is held `connection.dropGraceMs` (two real hours), then signs out from the drop; `Avatar.leftAtS` (an accessor, `clock: false`) anchors the night a return bills. See [sleep.md](./sleep.md).
+
+- 2026-12-12 (eternal-city, #303): the roster reads bodies off their records (`storedRosterBodyOf`) and stands up only the pick (`loadAvatarForUser`); both record reads gated to their caller.

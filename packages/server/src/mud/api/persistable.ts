@@ -244,8 +244,10 @@ export class PersistableApi {
    * with nothing loaded (#303): the character-select roster describes a body
    * it has not stood up. Each ask is `[mixin, field]`; the answers come back
    * in the same order, `undefined` where no record carries one. `null` when
-   * the scope has no record at all.
+   * the scope has no record at all. Gated to the player logic's roster read,
+   * its one caller.
    */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
   static storedViewOf(
     scope: string,
     asks: ReadonlyArray<readonly [mixin: string, field: string]>,

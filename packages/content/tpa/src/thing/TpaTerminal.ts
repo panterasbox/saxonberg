@@ -32,6 +32,7 @@ import Holder from "@saxonberg/server/mud/lib/stuff/Holder";
 import { FastTravelMixin } from "../lib/FastTravel";
 import { DialogueEffectRegistry, type DialogueEffectHandler } from "@saxonberg/server/mud/lib/npc/DialogueEffects";
 import { DiagnosticApi } from "@saxonberg/server/mud/api/diagnostics";
+import { Refusal } from "@saxonberg/server/mud/lib/errors";
 import TpaBooth from "./TpaBooth";
 import { FixtureMixin } from "@saxonberg/server/mud/lib/stuff/Fixture";
 import { SingletonMixin } from "@saxonberg/server/mud/lib/stuff/Singleton";
@@ -217,17 +218,25 @@ export default class TpaTerminal extends TpaTerminalBase {
    * ⭐ `tpa-ticket` — an agent of the Authority hands the interlocutor a
    * ticket (eternal-city D13 under the ticket-agency ruling): the NPC is
    * acting, `agent` is the house it issues for, `gate` the departure
-   * terminal, `stop` the destination. The grant, the list and the price are
-   * the gate's (`FastTravel.issueTicket`); a refusal is a diagnostic for the
-   * row's keeper and nothing is handed over.
+   * terminal, `stop` the destination, and `joins` (optional) the grant's
+   * list the interlocutor is put on in this same act, AFTER the ticket. The
+   * grant, the list and the price are the gate's (`FastTravel.issueTicket`).
+   *
+   * ⭐ A refusal THROWS (a `Refusal`, and a diagnostic for the row's keeper):
+   * the effects after it — the list, *"On the house"* — never run, so the
+   * outcome is all-or-nothing and the newcomer can ask again.
    */
-  static TICKET_EFFECT: DialogueEffectHandler = {
-    validate(effect) {
-      return ["gate", "stop", "agent"]
+  static readonly TICKET_EFFECT: DialogueEffectHandler = Object.freeze({
+    validate(effect: Record<string, unknown>) {
+      const bad = ["gate", "stop", "agent"]
         .filter((k) => typeof effect[k] !== "string" || effect[k] === "")
         .map((k) => `tpa-ticket requires a string '${k}'`);
+      if (effect.joins !== undefined && (typeof effect.joins !== "string" || effect.joins === "")) {
+        bad.push("tpa-ticket's 'joins' must be a list's path");
+      }
+      return bad;
     },
-    async apply({ npc, player, effect }) {
+    async apply({ npc, player, effect }: Parameters<DialogueEffectHandler["apply"]>[0]) {
       const gate = await StuffApi.singleton<Stuff>(String(effect.gate));
       const agent = await StuffApi.singleton<Stuff>(String(effect.agent));
       if (!(gate instanceof TpaTerminal)) {
@@ -236,7 +245,8 @@ export default class TpaTerminal extends TpaTerminalBase {
       if (!MixinApi.isBusiness(agent)) {
         throw new Error(`tpa-ticket: '${String(effect.agent)}' is not a business`);
       }
-      const issued = await gate.issueTicket(agent, npc, player, String(effect.stop));
+      const joining = typeof effect.joins === "string" ? { joining: effect.joins } : undefined;
+      const issued = await gate.issueTicket(agent, npc, player, String(effect.stop), joining);
       if (issued.ok) return;
       await DiagnosticApi.record({
         path: npc.getTemplatePath(),
@@ -244,8 +254,9 @@ export default class TpaTerminal extends TpaTerminalBase {
         severity: "warning",
         message: `tpa-ticket: ${issued.reason} (${JSON.stringify(issued.facts ?? {})})`,
       });
+      throw new Refusal(issued.reason, issued.facts ?? {});
     },
-  };
+  });
 
   /**
    * @hook Seat the authored cell — the spine's **no-record branch**.

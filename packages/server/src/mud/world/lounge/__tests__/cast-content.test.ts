@@ -102,6 +102,34 @@ describe("Dave's Bar cast seeds", () => {
     expect(trees).toBeGreaterThan(0);
   });
 
+  // ⭐ All-or-nothing: a refused ticket THROWS (the tpa pack's test), so the
+  // ticket must come before the list — a newcomer is never listed without
+  // one, and can ask again (the /finalize audit of eternal-city).
+  it("Dave hands the ticket BEFORE he lists a runner, joining that same list", () => {
+    const text = readFileSync(`${NPC_DIR}dave.yaml`, 'utf8');
+    const doc = YAML.parse(text) as { data: { behaviors?: Spec[] } };
+    let hires = 0;
+    const walk = (x: unknown): void => {
+      if (Array.isArray(x)) {
+        const verbs = x.map((e) => (e as { verb?: string })?.verb);
+        const list = verbs.indexOf('venue-list');
+        if (list >= 0) {
+          hires++;
+          const ticket = verbs.indexOf('tpa-ticket');
+          expect(ticket).toBeGreaterThanOrEqual(0);
+          expect(ticket).toBeLessThan(list);
+          const t = x[ticket] as { joins?: string };
+          expect(t.joins).toBe((x[list] as { path?: string }).path);
+        }
+        x.forEach(walk);
+      } else if (x && typeof x === 'object') {
+        Object.values(x).forEach(walk);
+      }
+    };
+    walk(doc.data.behaviors);
+    expect(hires).toBe(2);
+  });
+
   it('the bar casts the five cast templates (its `cast:` list)', () => {
     const bar = YAML.parse(readFileSync(BAR_YAML, 'utf8')) as {
       data: { cast?: string[] };

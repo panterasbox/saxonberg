@@ -102,10 +102,10 @@ export default class TpaBooth extends BoothChassis {
   private waits: ClockHandle[] = [];
 
   public setArrivalWaitS(v: number): void {
-    this.arrivalWaitS = nonNegative(v, "arrivalWaitS");
+    this.arrivalWaitS = TpaBooth.nonNegative(v, "arrivalWaitS");
   }
   public setShowOutWaitS(v: number): void {
-    this.showOutWaitS = nonNegative(v, "showOutWaitS");
+    this.showOutWaitS = TpaBooth.nonNegative(v, "showOutWaitS");
   }
 
   public override onDestruct(): void {
@@ -216,11 +216,11 @@ export default class TpaBooth extends BoothChassis {
     for (const h of this.waits) h.cancel();
     this.waits = [];
   }
-}
 
-/** A wait in game seconds, refused when it is not one. */
-function nonNegative(v: number, field: string): number {
-  const n = Number(v);
-  if (!Number.isFinite(n) || n < 0) throw new TypeError(`TpaBooth.${field} must be a non-negative number, got ${v}`);
-  return n;
+  /** A wait in game seconds, refused when it is not one. */
+  private static nonNegative(v: number, field: string): number {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0) throw new TypeError(`TpaBooth.${field} must be a non-negative number, got ${v}`);
+    return n;
+  }
 }

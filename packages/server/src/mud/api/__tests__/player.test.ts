@@ -20,6 +20,9 @@ import SandboxAvatar from '../../platform/agent/sandbox/SandboxAvatar';
 import { Idea } from '../../lib/stuff/Idea';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { User } from '../../lib/identity/User';
+import Login from '../../platform/idea/Login';
+import type Interactive from '../../platform/idea/Interactive';
+import { ExecutionContextApi } from '../execution-context';
 import {
   makeStuff,
   stampTemplatePathForTest,
@@ -409,6 +412,21 @@ describe('PlayerApi', () => {
       vi.restoreAllMocks();
     });
 
+    /** Read the roster as the sign-in screen does — its one admitted caller. */
+    function rosterBodyOf(playerId: string) {
+      const interactive = { getUser: () => ({ _id: 'u' }) } as unknown as Interactive;
+      const login = makeStuff(() => new Login(interactive));
+      return ExecutionContextApi.runRoot(login, 'test', () => PlayerApi.storedRosterBodyOf(playerId), {
+        acting: { system: 'test' },
+      });
+    }
+
+    it('refuses any caller but the sign-in screen, for the roster read and the record view', async () => {
+      await expect((async () => PlayerApi.storedRosterBodyOf('p1'))()).rejects.toThrow(/denied/);
+      const { PersistableApi } = await import('../persistable');
+      await expect((async () => PersistableApi.storedViewOf('/platform/agent/Avatar/p1', []))()).rejects.toThrow(/denied/);
+    });
+
     it('materializes only the chosen body, exactly as loadAvatarsForUser would', async () => {
       const chosen = makeStuff(() => new Avatar());
       chosen.setPlayerId('player2');
@@ -440,7 +458,7 @@ describe('PlayerApi', () => {
       });
       const cloneSpy = vi.spyOn(StuffApi, 'clone');
 
-      const body = await PlayerApi.storedRosterBodyOf('p1');
+      const body = await rosterBodyOf('p1');
 
       expect(view).toHaveBeenCalledWith(Avatar.getTemplatePath('p1'), expect.any(Array));
       expect(body).toEqual({
@@ -463,7 +481,7 @@ describe('PlayerApi', () => {
         fields: [null, 'Ada', 'Lovelace', null, null, '', 0],
         place: null,
       });
-      const body = await PlayerApi.storedRosterBodyOf('p1');
+      const body = await rosterBodyOf('p1');
       expect(body?.fullName).toBe(live.getFullName());
       expect(body?.lastSeen).toBeUndefined();
       expect(body?.speciesPath).toBeNull();
@@ -472,7 +490,7 @@ describe('PlayerApi', () => {
     it('no record → null', async () => {
       const { PersistableApi } = await import('../persistable');
       vi.spyOn(PersistableApi, 'storedViewOf').mockResolvedValue(null);
-      expect(await PlayerApi.storedRosterBodyOf('p1')).toBeNull();
+      expect(await rosterBodyOf('p1')).toBeNull();
     });
   });
 

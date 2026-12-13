@@ -439,8 +439,10 @@ export class DocumentApi {
    * Three rails, all structural: **no caller-supplied owner** (derived
    * from the business), **the path must lie under that business's own
    * branch** (which is also what makes a depot's records cover exactly
-   * what it handled, read by prefix), and **the `kind` must be one of the
-   * closed three** — `bill-of-lading`, `warehouse-receipt`, `rate-card`.
+   * what it handled, read by prefix), and **the `kind` must declare
+   * `filed: business`** — the kind's own row says so (`bill-of-lading`,
+   * `warehouse-receipt`, `rate-card`, a venue's `venue-list`, …), so a new
+   * business paper is a kind row, never a kernel edit.
    *
    * ⚠ Deliberately **no caller-module allowlist**, unlike `saveRelease`:
    * its callers are pack registries, and a `FromModule` list here would

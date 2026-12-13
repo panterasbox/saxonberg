@@ -101,12 +101,15 @@ data:
               - line: "Looking for work?"
                 guard:
                   - { fact: "listed:/world/lounge/idea/business/records/runners", op: eq, value: false }
+                # ⭐ The ticket FIRST, then the list: a refused ticket throws
+                # and nothing after it runs, so nobody is listed without one.
                 effects:
-                  - { verb: venue-list, path: /world/lounge/idea/business/records/runners }
                   - verb: tpa-ticket
                     agent: /world/lounge/idea/business
                     gate: /world/lounge/thing/terminal
                     stop: /world/eternal-city/thing/tpa-console
+                    joins: /world/lounge/idea/business/records/runners
+                  - { verb: venue-list, path: /world/lounge/idea/business/records/runners }
                   - { verb: say, line: "On the house. Don't get lost." }
                   - { verb: end }
               - line: "Looking for work?"
@@ -131,12 +134,15 @@ data:
               - line: "Looking for work?"
                 guard:
                   - { fact: "listed:/world/lounge/idea/business/records/runners", op: eq, value: false }
+                # ⭐ The ticket FIRST, then the list: a refused ticket throws
+                # and nothing after it runs, so nobody is listed without one.
                 effects:
-                  - { verb: venue-list, path: /world/lounge/idea/business/records/runners }
                   - verb: tpa-ticket
                     agent: /world/lounge/idea/business
                     gate: /world/lounge/thing/terminal
                     stop: /world/eternal-city/thing/tpa-console
+                    joins: /world/lounge/idea/business/records/runners
+                  - { verb: venue-list, path: /world/lounge/idea/business/records/runners }
                   - { verb: say, line: "On the house. Don't get lost." }
                   - { verb: end }
               - line: "Looking for work?"

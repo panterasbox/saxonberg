@@ -546,6 +546,9 @@ The console seats its booth in its own `onCreate`; the booth has none.
 - **A cart on the TPA.** `teleport`'s `hauling: 'carry'` option (passed only
   by the ride) moves a hitched cart with its hauler and keeps the hitch;
   every other teleport still severs it ([logistics.md](./logistics.md)).
+  A cart that would not fit the arrival room (`fitRefusal` — a booth, a
+  small room) blocks the quote with the tape measure's reason and *The
+  cart won't fit.*, before any draw or charge.
 - **The location graph** reads a console's `seatIn` through one hop: a
   `seatIn` row whose own data has a `seatIn` (the booth) answers that place,
   so Market Street's stop stays on the map.
@@ -553,10 +556,14 @@ The console seats its booth in its own `onCreate`; the booth has none.
 ### Ticket agencies (fast-travel-slate § Ticket agencies)
 
 An **agency** is a house the Authority lets hand out tickets to named stops,
-to the people on a named list. `issueTicket(agent, issuer, holder, ref)` on
-the gate: the issuer must work for (or be a proprietor of) `agent`, a grant
+to the people on a named list. `issueTicket(agent, issuer, holder, ref, opts?)` on
+the gate — callable only by an NPC handing its own ticket (`FromClass(NPC)`,
+caller = issuer; never eval), to a holder standing beside it (else it
+throws): the issuer must work for (or be a proprietor of) `agent`, a grant
 must name `agent` and the stop, and the holder's identity path must be in
-the grant's list document; the ticket is one place at the meter's price and
+the grant's list document — or `opts.joining` names that same list, the
+holder being put on it in the same act after the ticket (all-or-nothing;
+the `tpa-ticket` effect throws on a refusal, so the list write never runs); the ticket is one place at the meter's price and
 an agency gives only a FREE one (a priced hop refuses with
 `agency-priced` — the agency's money is the market run's build). The ticket
 is printed into the issuer's hand and handed over.
@@ -945,3 +952,7 @@ Two things found by driving the Hinkley Hills commute route
   When a route is added to an existing terminal, the row has to be
   re-seeded — content-pack reconcile does this, a bare dev restart does
   not.
+
+## History
+
+- 2026-12-12 (eternal-city /finalize): `issueTicket` gated to an NPC issuer beside the holder, `joining` for all-or-nothing hiring; a carried cart that won't fit the arrival room is refused before charging.

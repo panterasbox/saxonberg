@@ -47,6 +47,8 @@ import { Postures } from '../slot/Postured';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { BrainMoves } from '../behavior/BrainMoves';
 import { DialogueEffectRegistry } from './DialogueEffects';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../employment/VenueEffects';
 import type { BusinessStuff } from '../../api/employment';
 
@@ -277,8 +279,10 @@ export class NPC extends NPCBase {
    * seeing whatever the way it takes says. Only someone holding a seat at
    * `house` may call (whoever is acting), only a person who works for or
    * owns it answers, and only to a place it operates. `true` once it stands
-   * there.
+   * there. Only another NPC calls (the `call-out` dialogue effect runs as
+   * the speaking NPC) — never eval, never a player's code.
    */
+  @CallSecurity(SecurityPolicies.FromClass(() => NPC))
   public async answerCall(house: BusinessStuff, place: string): Promise<boolean> {
     const self = this as unknown as Stuff;
     const caller = ExecutionContextApi.getActor() as Stuff | null;

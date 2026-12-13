@@ -112,9 +112,13 @@ interface DialogueGuard { fact: GuardFact; op: GuardOp; value: string|number|boo
   (`NPC.answerCall`: a dialogue effect runs as the speaking NPC, and one NPC
   may not compel another's body, so the walk is the callee's own act, open
   only to someone holding a seat at a house he works for, to a place it
-  operates). The TPA's **`tpa-ticket`** `{agent, gate, stop}` (registered by
-  `TpaTerminal.onCreate`) is an Authority agency handing out a ticket
-  (`FastTravel.issueTicket` — the grant is `tpa.agencies`).
+  operates; gated to an NPC caller). The TPA's **`tpa-ticket`**
+  `{agent, gate, stop, joins?}` (registered by `TpaTerminal.onCreate`) is an
+  Authority agency handing out a ticket (`FastTravel.issueTicket` — the
+  grant is `tpa.agencies`). ⭐ **A refusing effect THROWS** and the effects
+  after it never run, so order is the transaction: Dave's choice runs
+  `tpa-ticket` (with `joins:` the runners' list) BEFORE `venue-list`, and a
+  refused ticket lists nobody and says nothing — the newcomer can ask again.
 - ⭐ **Who acts in an effect: the NPC.** `Behaved.converse` opens the
   conversation as the NPC (`runAsSelf`) and the loop's continuation carries
   that actor across every pick, so a domain effect's writes are the NPC's —
@@ -355,3 +359,5 @@ verb + the `InstanceContributor` affordance seam, Wave 3 CMS save-gate +
 seed cast (Mara). Post-build UX iteration added the pinned prompt
 (named, left-truncated pill), numbered choices with hover-preview, the
 speech-brain `requiresFree` fix (quiet while engaged), and auto-introduce.
+
+- 2026-12-12 (eternal-city /finalize): a refusing domain effect throws; Dave's ticket runs before the list (`joins:`); `answerCall` gated to an NPC caller.

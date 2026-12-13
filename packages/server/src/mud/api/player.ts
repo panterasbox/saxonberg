@@ -266,8 +266,10 @@ export class PlayerApi {
   /**
    * ⭐ A body as its last record tells it, with NOTHING stood up (#303): the
    * character-select roster's read for a character who is not resident.
-   * `null` when the character has no record (never captured).
+   * `null` when the character has no record (never captured). Gated to the
+   * sign-in screen, its one caller: a record is nobody else's to read.
    */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/Login'))
   public static storedRosterBodyOf(playerId: string): Promise<StoredRosterBody | null> {
     return logic().storedRosterBodyOf(playerId);
   }

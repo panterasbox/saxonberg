@@ -24,8 +24,13 @@ const STREET = "/world/eternal-city/thing/tpa-console";
 const RUNNERS = "/world/lounge/idea/business/records/runners";
 const GRANT = JSON.stringify([{ agent: BAR, stops: [STREET], to: RUNNERS }]);
 
-const dave = { stuffId: "dave" } as unknown as Stuff;
-const runner = { stuffId: "r", getIdentityPath: () => "/platform/agent/Avatar/r" } as unknown as Stuff;
+const bar = { stuffId: "bar" } as unknown as Stuff;
+const dave = { stuffId: "dave", getContainer: () => bar } as unknown as Stuff;
+const runner = {
+  stuffId: "r",
+  getIdentityPath: () => "/platform/agent/Avatar/r",
+  getContainer: () => bar,
+} as unknown as Stuff;
 function house(staff: Stuff[] = [dave], key = BAR): never {
   return {
     employs: (s: Stuff) => staff.includes(s),
@@ -47,6 +52,7 @@ function stage(opts: { grant?: string; listed?: string[]; total?: number } = {})
   vi.spyOn(gate, "getBoardLabel").mockReturnValue("The Pantera's Box Lounge");
   vi.spyOn(gate, "priceRide").mockResolvedValue({ places: [{ total: opts.total ?? 0 }] } as never);
   vi.spyOn(AccessApi, "requireActor").mockImplementation(() => {});
+  vi.spyOn(MixinApi, "isContainable").mockReturnValue(true);
   vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => (k === AppSettingKeys.tpaAgencies ? (opts.grant ?? GRANT) : "")) as never);
   vi.spyOn(DocumentApi, "read").mockResolvedValue({ getData: () => ({ subjects: opts.listed ?? ["/platform/agent/Avatar/r"] }) } as never);
   vi.spyOn(StuffApi, "singleton").mockResolvedValue({ getDestinationLabel: async () => "Market Street" } as never);
@@ -98,23 +104,42 @@ describe("FastTravel.issueTicket", () => {
   });
 });
 
+describe("issueTicket: the hand and the list", () => {
+  it("throws for a holder not standing beside the issuer", async () => {
+    const s = stage();
+    const away = { ...runner, getContainer: () => ({ stuffId: "street" }) } as unknown as Stuff;
+    await expect(s.gate.issueTicket(house(), dave, away, STREET)).rejects.toThrow(/beside/);
+    expect(s.moves).toEqual([]);
+  });
+
+  it("issues to someone joining the grant's list in the same act, and only that list", async () => {
+    const s = stage({ listed: [] });
+    expect((await s.gate.issueTicket(house(), dave, runner, STREET, { joining: RUNNERS })).ok).toBe(true);
+    const t = stage({ listed: [] });
+    const out = await t.gate.issueTicket(house(), dave, runner, STREET, { joining: "/some/other/list" });
+    expect(out).toMatchObject({ ok: false, reason: "/system/tpa/reasons/no-agency" });
+  });
+});
+
 describe("the tpa-ticket dialogue effect", () => {
   const effect = { verb: "tpa-ticket", gate: "/world/lounge/thing/terminal", stop: STREET, agent: BAR };
 
-  it("validates its three paths", () => {
+  it("validates its three paths and an optional list", () => {
     expect(TpaTerminal.TICKET_EFFECT.validate!({ gate: "/g" })).toHaveLength(2);
     expect(TpaTerminal.TICKET_EFFECT.validate!(effect)).toEqual([]);
+    expect(TpaTerminal.TICKET_EFFECT.validate!({ ...effect, joins: RUNNERS })).toEqual([]);
+    expect(TpaTerminal.TICKET_EFFECT.validate!({ ...effect, joins: "" })).toHaveLength(1);
   });
 
   it("has the gate issue for the agent, the NPC handing it to the player", async () => {
     const gate = Object.create(TpaTerminal.prototype) as TpaTerminal;
     const issue = vi.spyOn(gate, "issueTicket").mockResolvedValue({ ok: true, facts: { stop: "s", gate: "g" } });
-    const bar = house();
-    vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) => (p === BAR ? bar : gate)) as never);
+    const theHouse = house();
+    vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) => (p === BAR ? theHouse : gate)) as never);
     vi.spyOn(MixinApi, "isBusiness").mockReturnValue(true);
     const npc = { getTemplatePath: () => "/world/lounge/agent/dave" } as unknown as Stuff;
     await TpaTerminal.TICKET_EFFECT.apply({ npc, player: runner, effect });
-    expect(issue).toHaveBeenCalledWith(bar, npc, runner, STREET);
+    expect(issue).toHaveBeenCalledWith(theHouse, npc, runner, STREET, undefined);
   });
 
   it("a refusal is told to the row's keeper, and nothing is handed", async () => {
@@ -124,7 +149,8 @@ describe("the tpa-ticket dialogue effect", () => {
     vi.spyOn(MixinApi, "isBusiness").mockReturnValue(true);
     const record = vi.spyOn(DiagnosticApi, "record").mockResolvedValue();
     const npc = { getTemplatePath: () => "/world/lounge/agent/dave" } as unknown as Stuff;
-    await TpaTerminal.TICKET_EFFECT.apply({ npc, player: runner, effect });
+    // ⭐ It THROWS, so the effects after it (the list, "On the house") never run.
+    await expect(TpaTerminal.TICKET_EFFECT.apply({ npc, player: runner, effect })).rejects.toThrow(/not-an-agent/);
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ path: "/world/lounge/agent/dave", channel: "content-error" }));
   });
 });

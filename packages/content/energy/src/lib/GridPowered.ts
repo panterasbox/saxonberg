@@ -51,7 +51,8 @@ import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { PowerBand } from '@saxonberg/server/mud/lib/parcel/PowerBand';
 import { PoweredMixin, type Powered } from '@saxonberg/server/mud/lib/supply/Powered';
 import { Piecewise } from '@saxonberg/server/mud/lib/Trajectory';
-import GridCatalogue, { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
+import type GridCatalogue from '../idea/GridCatalogue';
+import { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
 
 /** The mixin marker — a pack cannot add to the kernel `Mixins` registry. */
 export const GRID_POWERED_MIXIN = 'GridPoweredMixin';
@@ -185,7 +186,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
         // ⚠ Read by path, not `instanceof`: the catalogue's live instance is
         // the pack class as the pack loader stood it, which `instanceof` here
         // need not see (a world whose lights all read dark said so).
-        const cat = (StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH) as GridCatalogue | undefined) ?? null;
+        const cat = this.findCatalogue();
         this._gridCatalogue = cat;
         if (cat !== null) void cat.ensureCompiled();
         else this.standUpCatalogue();
@@ -293,7 +294,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       const place = this.resolveRoomPath();
       if (place === null) return;
       const cat = this._gridCatalogue ?? this.findCatalogue();
-      if (cat instanceof GridCatalogue) cat.postPlace(place);
+      if (cat !== null) cat.postPlace(place);
     }
 
     /**
@@ -340,7 +341,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       // told as it resolves there (D9's "a move").
       const left = from !== null ? this.outermostPlacePath(from) : null;
       const cat = this._gridCatalogue ?? this.findCatalogue();
-      if (left !== null && cat instanceof GridCatalogue) cat.postPlace(left);
+      if (left !== null && cat !== null) cat.postPlace(left);
       this.postDraw();
     }
 
@@ -382,7 +383,6 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
 
     // ---------- private helpers (folded in from module scope) ----------
 
-    /** The grid catalogue if it stands — a post never stands it up. */
     /**
      * ⭐ Load on use: the grid this appliance's meter cites is stood up by
      * the appliance that needs it, not only by a street's nightly settle
@@ -392,7 +392,8 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     private standUpCatalogue(): void {
       void StuffApi.singleton(GRID_CATALOGUE_PATH)
         .then(async (stood) => {
-          const cat = stood as unknown as GridCatalogue;
+          const cat = this.asCatalogue(stood as Stuff);
+          if (cat === null) throw new Error(`'${GRID_CATALOGUE_PATH}' stood up as something other than the grid catalogue`);
           this._gridCatalogue = cat;
           await cat.ensureCompiled();
           this.postDraw();
@@ -402,9 +403,22 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
         });
     }
 
+    /**
+     * The grid catalogue if it stands — a read never stands it up
+     * ({@link standUpCatalogue} does). `null` when nothing stands there.
+     */
     private findCatalogue(): GridCatalogue | null {
-      const cat = StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH);
-      return cat instanceof GridCatalogue ? cat : null;
+      return this.asCatalogue(StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH));
+    }
+
+    /**
+     * ⭐ The catalogue, narrowed by its PATH (its identity) — not
+     * `instanceof`: the live instance is the pack class as the pack loader
+     * stood it, which this module's import of the class need not be (a
+     * world whose lights all read dark said so).
+     */
+    private asCatalogue(x: Stuff | null | undefined): GridCatalogue | null {
+      return x != null && x.getTemplatePath() === GRID_CATALOGUE_PATH ? (x as GridCatalogue) : null;
     }
 
     /** The template path of the outermost place holding `s` (or `s` itself). */

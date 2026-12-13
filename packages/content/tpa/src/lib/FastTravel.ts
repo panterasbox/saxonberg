@@ -82,6 +82,9 @@ import {
 import type { ActOutcome, ActRefusal } from "@saxonberg/server/mud/lib/craft/ActPlan";
 import type { BusinessStuff } from "@saxonberg/server/mud/api/employment";
 import { DocumentApi } from "@saxonberg/server/mud/api/document";
+import { CallSecurity } from "@saxonberg/server/mud/lib/security/decorators";
+import { SecurityPolicies } from "@saxonberg/server/mud/lib/security/SecurityPolicies";
+import NPC from "@saxonberg/server/mud/lib/npc/NPC";
 
 /**
  * The mixin marker, for `MixinApi.isActive` narrowing. A pack cannot add
@@ -160,14 +163,18 @@ export interface FastTravel {
    * ⭐ An AGENT of the Authority hands `holder` a ticket to `ref` (fast-travel
    * slate § Ticket agencies): `issuer` works for `agent`, the Authority's
    * grant (`tpa.agencies`) lets `agent` issue to that stop, and `holder` is
-   * on the grant's list. Free while the hop is free; a priced hop is refused
-   * (the agency's money is the market run's build).
+   * on the grant's list — or, with `opts.joining`, is being put on that list
+   * in the same act, after the ticket (all-or-nothing: no list without the
+   * ticket). Free while the hop is free; a priced hop is refused (the
+   * agency's money is the market run's build). Only an NPC handing its own
+   * ticket may call (the dialogue effect), to someone standing beside it.
    */
   issueTicket(
     agent: BusinessStuff,
     issuer: Stuff,
     holder: Stuff,
     ref: string,
+    opts?: { joining?: string },
   ): Promise<ActOutcome<{ stop: string; gate: string }> | AgencyRefusal>;
   /** The line a registration says: *Your pass records X.* / *Your pass already has X.* */
   passLine(done: RegisterDone): string;
@@ -349,7 +356,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
 ) {
   // ⭐ Composes the kernel's travel PROTOCOL (`TravelNodeMixin`): a TPA node
   // is what `teleport` talks to, and this overrides the refusing defaults.
-  return class FastTravelMixin extends TravelNodeMixin(Base) implements FastTravel {
+  class FastTravelMixin extends TravelNodeMixin(Base) implements FastTravel {
     static _mixinName = FAST_TRAVEL_MIXIN;
 
     /** `routes` is authored content applied once at hydrate (Phase 2). */
@@ -670,7 +677,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
           );
           // ⭐ A console in a booth arrives you inside the booth; the map
           // names the place the booth stands in (eternal-city census 5).
-          const room = housingOf(node)?.getContainer() ?? (await node.getArrivalRoom());
+          const room = this.housingOf(node)?.getContainer() ?? (await node.getArrivalRoom());
           const arrival = (room as unknown as Stuff).getTemplatePath();
           if (!arrival) continue;
           out.push({
@@ -737,7 +744,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         // ⭐ Each place's fare, when the reader brings more than one (#283).
         const places =
           quote.price.places.length > 1
-            ? `${quote.price.places.map((p) => `${p.label} ${moneyWord(p.total)}`).join(" · ")}   `
+            ? `${quote.price.places.map((p) => `${p.label} ${this.moneyWord(p.total)}`).join(" · ")}   `
             : "";
         lines.push(`  ${label.padEnd(width)}  ${fare.padEnd(8)}  ${places}${mark}${active}${times}`.trimEnd());
       }
@@ -781,9 +788,9 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const route = this._routes.get(ref);
       const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
       const gate = this.poweredGate();
-      const riderKg = bodyKg(traveller);
+      const riderKg = this.bodyKg(traveller);
       const cart = MixinApi.isHauling(traveller) ? traveller.getHauledCart() : null;
-      const cartKg = cart ? cartLoadKg(cart) : 0;
+      const cartKg = cart ? this.cartLoadKg(cart) : 0;
       // The true lift of the rider; the lift is linear in mass, so it also
       // gives the hop's lift per kg, which prices a nominal place and the cart.
       const riderTau = gate ? await MagicApi.relocationCost({ traveller, to: await dest.getArrivalRoom() }) : 0;
@@ -800,9 +807,9 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         return { label, gate: fee - network, network, arrival, mana, total: fee + arrival + mana };
       };
       // A body with no mass of its own (a fixture in a suite) pays its own lift.
-      const personKg = placeSetting(AppSettingKeys.tpaPlacePersonKg);
+      const personKg = this.placeSetting(AppSettingKeys.tpaPlacePersonKg);
       const places = [place("you", riderKg > 0 && personKg > 0 ? perKgTau * personKg : riderTau)];
-      const band = cart ? freightBand(cartKg) : null;
+      const band = cart ? this.freightBand(cartKg) : null;
       if (cart) places.push(place(cart.presentationPhrase().bare(), perKgTau * (band ?? cartKg)));
       const plate = this._plateMaxKg;
       const overloaded = (cart !== null && band === null) || (plate !== null && riderKg + cartKg > plate);
@@ -890,6 +897,18 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       }
       // ⭐ The plate will not arm over its load (#283) — before any draw or charge.
       if (price.overloaded) return block("overloaded", OVERLOADED, OVERLOADED, true);
+      // ⭐ A carried cart must fit where the ride puts it (a booth, a small
+      // room) — refused here, before any draw or charge, in the tape
+      // measure's own words.
+      const cart = MixinApi.isHauling(traveller) ? traveller.getHauledCart() : null;
+      if (cart) {
+        const room = await (await StuffApi.singleton<Stuff & FastTravel>(route.ref)).getArrivalRoom();
+        const fit = room.fitRefusal(cart);
+        if (fit) {
+          const words = `The ${cart.presentationPhrase().bare()} won't fit.`;
+          return block(fit.reason, words, null);
+        }
+      }
       // ⭐ The hop against the gate: a RELATIONSHIP, not a property — the same
       // gate runs a cheaper hop (AC13b). Read only: the light is the ride's.
       if (gate && !rideOn) {
@@ -903,7 +922,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         }
       }
       // A ticket is the rider's place; a cart's place is paid at boarding.
-      const owed = owedOn(price, by);
+      const owed = this.owedOn(price, by);
       if (owed === 0) return quote(null, 0);
       const settles = await BankingApi.quoteSettle(Money.of(owed, BankingApi.compactCurrency()), node);
       if (settles === null) return block("fare-declined", "you can't cover the fare", "you can't cover it");
@@ -962,17 +981,29 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       return { ticket, stop, gate };
     }
 
+    // ⭐ Only an NPC handing its OWN ticket (the `tpa-ticket` dialogue
+    // effect, which runs as the speaking NPC) — never eval, never a player.
+    @CallSecurity(SecurityPolicies.FromClass(() => NPC, {
+      where: (caller, _target, _method, args) =>
+        (caller as Stuff).stuffId === (args?.[1] as Stuff | undefined)?.stuffId,
+    }))
     async issueTicket(
       agent: BusinessStuff,
       issuer: Stuff,
       holder: Stuff,
       ref: string,
+      opts?: { joining?: string },
     ): Promise<ActOutcome<{ stop: string; gate: string }> | AgencyRefusal> {
       // ⭐ The agent's hand acts — never the holder (the ticket is given, not bought).
       AccessApi.requireActor(issuer);
       const node = this as unknown as Stuff;
       const here = node.getTemplatePath();
       if (!here) throw new ContentError(node.stuffId, null, "a TPA terminal with no template path cannot issue a ticket");
+      // A ticket is handed across, so the two stand together.
+      const at = (s: Stuff): Stuff | null => (MixinApi.isContainable(s) ? s.getContainer() : null);
+      if (at(issuer) === null || at(issuer) !== at(holder)) {
+        throw new Error("issueTicket: the holder is not standing beside the issuer");
+      }
       if (!agent.employs(issuer) && !(await agent.hasProprietor(issuer))) {
         return { ok: false, reason: "/system/tpa/reasons/not-an-agent" };
       }
@@ -984,7 +1015,10 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const grant = this.hasRoute(ref)
         ? this.agencies().find((g) => g.agent === agentKey && g.stops.includes(ref))
         : undefined;
-      const listed = grant !== undefined && holderKey !== "" && (await this.listNames(grant.to, holderKey));
+      const listed =
+        grant !== undefined &&
+        holderKey !== "" &&
+        (opts?.joining === grant.to || (await this.listNames(grant.to, holderKey)));
       if (!grant || !listed) {
         return { ok: false, reason: "/system/tpa/reasons/no-agency", facts: { stop: label } };
       }
@@ -1142,7 +1176,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // a fare that cannot be paid. A ticket was paid at the sale.
       // ⭐ Every place that is not on a ticket pays here (#283).
       const paid = quote.by === "ticket" ? quote.price.places.slice(1) : quote.price.places;
-      if (owedOn(quote.price, quote.by) > 0) {
+      if (this.owedOn(quote.price, quote.by) > 0) {
         const part = (k: "gate" | "network" | "arrival" | "mana"): number => paid.reduce((n, pl) => n + pl[k], 0);
         const declined = await this.settleFare(part("gate"), part("network"), part("arrival"), part("mana"), destNode, node);
         if (declined) return declined;
@@ -1165,8 +1199,8 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // ever, the whole of it; the room hears the console, or a booth's
       // chime from outside it. An inbound traveller takes priority: a
       // booth at the far end is cleared first, so an arrival never fails.
-      const fromBooth = housingOf(node);
-      const toBooth = housingOf(destNode);
+      const fromBooth = this.housingOf(node);
+      const toBooth = this.housingOf(destNode);
       if (toBooth) await toBooth.clearForArrival();
       const first =
         traveller instanceof Avatar &&
@@ -1174,8 +1208,8 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       traveller.teleport(arrivalRoom, {
         hauling: "carry",
         narration: {
-          out: { self: first ? null : Mml.text(CHIME), peers: fromBooth ? null : leverLine(traveller) },
-          in: { self: null, peers: toBooth ? null : besideLine(traveller) },
+          out: { self: first ? null : Mml.text(CHIME), peers: fromBooth ? null : this.leverLine(traveller) },
+          in: { self: null, peers: toBooth ? null : this.besideLine(traveller) },
         },
       });
       fromBooth?.chime();
@@ -1438,81 +1472,84 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       for (const h of this._clockHandles) h.cancel();
       this._clockHandles = [];
     }
-  };
-}
 
-/** The console a booth encloses it in, or null for one that stands free (D8). */
-function housingOf(node: Stuff): TpaBooth | null {
-  const at = MixinApi.isContainable(node) ? node.getContainer() : null;
-  return at instanceof TpaBooth ? at : null;
-}
+    /* ── folded helpers ───────────────────────────────────────────── */
 
-/** What a ride takes from the rider: every place, or every place but a ticket's. */
-function owedOn(price: RidePrice, by: RideQuote["by"]): number {
-  return by === "ticket" ? price.places.slice(1).reduce((n, p) => n + p.total, 0) : price.total;
-}
+    /** The console a booth encloses it in, or null for one that stands free (D8). */
+    private housingOf(node: Stuff): TpaBooth | null {
+      const at = MixinApi.isContainable(node) ? node.getContainer() : null;
+      return at instanceof TpaBooth ? at : null;
+    }
 
-/** A body's weight on the plate — itself and what it bears. */
-function bodyKg(s: Stuff): number {
-  let kg = MixinApi.isTangible(s) ? s.getMass().rawValue() : 0;
-  if (MixinApi.isLoadBearing(s)) kg += s.getBorneBurden().rawValue();
-  return Number.isFinite(kg) && kg > 0 ? kg : 0;
-}
+    /** What a ride takes from the rider: every place, or every place but a ticket's. */
+    private owedOn(price: RidePrice, by: RideQuote["by"]): number {
+      return by === "ticket" ? price.places.slice(1).reduce((n, p) => n + p.total, 0) : price.total;
+    }
 
-/** A hitched cart's weight on the plate — its frame and its load. */
-function cartLoadKg(cart: Stuff): number {
-  if (!MixinApi.isHaulable(cart)) return bodyKg(cart);
-  const factor = cart.getDraftFactor();
-  const kg = factor > 0 ? cart.getDraftLoad().rawValue() / factor : bodyKg(cart);
-  return Number.isFinite(kg) && kg > 0 ? kg : 0;
-}
+    /** A body's weight on the plate — itself and what it bears. */
+    private bodyKg(s: Stuff): number {
+      let kg = MixinApi.isTangible(s) ? s.getMass().rawValue() : 0;
+      if (MixinApi.isLoadBearing(s)) kg += s.getBorneBurden().rawValue();
+      return Number.isFinite(kg) && kg > 0 ? kg : 0;
+    }
 
-/** A tariff dial in kg; a missing or bad value states no nominal mass (0). */
-function placeSetting(key: string): number {
-  try {
-    const n = Number(AppApi.setting(key));
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  } catch {
-    // @quiet settings unwarmed (a suite): no nominal mass, so a person pays their own lift.
-    return 0;
+    /** A hitched cart's weight on the plate — its frame and its load. */
+    private cartLoadKg(cart: Stuff): number {
+      if (!MixinApi.isHaulable(cart)) return this.bodyKg(cart);
+      const factor = cart.getDraftFactor();
+      const kg = factor > 0 ? cart.getDraftLoad().rawValue() / factor : this.bodyKg(cart);
+      return Number.isFinite(kg) && kg > 0 ? kg : 0;
+    }
+
+    /** A tariff dial in kg; a missing or bad value states no nominal mass (0). */
+    private placeSetting(key: string): number {
+      try {
+        const n = Number(AppApi.setting(key));
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      } catch {
+        // @quiet settings unwarmed (a suite): no nominal mass, so a person pays their own lift.
+        return 0;
+      }
+    }
+
+    /** The first freight band at or above `kg`, or null above the last (#283). */
+    private freightBand(kg: number): number | null {
+      let bands: unknown = [];
+      try {
+        bands = JSON.parse(AppApi.setting(AppSettingKeys.tpaPlaceFreightBandsKg) || "[]");
+      } catch {
+        // @quiet an unparseable dial states no band: every cart is over it, and the gate says so.
+        bands = [];
+      }
+      const sorted = (Array.isArray(bands) ? bands : [])
+        .map(Number)
+        .filter((n) => Number.isFinite(n) && n > 0)
+        .sort((a, b) => a - b);
+      return sorted.find((b) => b >= kg) ?? null;
+    }
+
+    /** An amount as the board says it: `⊙1`, or `free`. */
+    private moneyWord(minor: number): string {
+      return minor === 0 ? "free" : Money.of(minor, BankingApi.compactCurrency()).renderSign();
+    }
+
+    /** What a room sees as someone leaves from a console that stands free. */
+    private leverLine(who: Stuff): Mml {
+      return Mml.compose`${Mml.actor(who)} pulls the lever at the TPA console. It chimes, and ${this.goneWord(who)}.`;
+    }
+
+    /** What a room sees as someone arrives at a console that stands free. */
+    private besideLine(who: Stuff): Mml {
+      return Mml.compose`The TPA console chimes, and ${Mml.actor(who)} is standing beside it.`;
+    }
+
+    /** *she's gone* — or *they're gone* for a body the grammar calls they. */
+    private goneWord(who: Stuff): string {
+      const subj = MixinApi.isGendered(who) ? GrammarApi.pronoun(who, "subj") : "it";
+      return subj === "they" ? "they're gone" : `${subj}'s gone`;
+    }
   }
-}
-
-/** The first freight band at or above `kg`, or null above the last (#283). */
-function freightBand(kg: number): number | null {
-  let bands: unknown = [];
-  try {
-    bands = JSON.parse(AppApi.setting(AppSettingKeys.tpaPlaceFreightBandsKg) || "[]");
-  } catch {
-    // @quiet an unparseable dial states no band: every cart is over it, and the gate says so.
-    bands = [];
-  }
-  const sorted = (Array.isArray(bands) ? bands : [])
-    .map(Number)
-    .filter((n) => Number.isFinite(n) && n > 0)
-    .sort((a, b) => a - b);
-  return sorted.find((b) => b >= kg) ?? null;
-}
-
-/** An amount as the board says it: `⊙1`, or `free`. */
-function moneyWord(minor: number): string {
-  return minor === 0 ? "free" : Money.of(minor, BankingApi.compactCurrency()).renderSign();
-}
-
-/** What a room sees as someone leaves from a console that stands free. */
-function leverLine(who: Stuff): Mml {
-  return Mml.compose`${Mml.actor(who)} pulls the lever at the TPA console. It chimes, and ${goneWord(who)}.`;
-}
-
-/** What a room sees as someone arrives at a console that stands free. */
-function besideLine(who: Stuff): Mml {
-  return Mml.compose`The TPA console chimes, and ${Mml.actor(who)} is standing beside it.`;
-}
-
-/** *she's gone* — or *they're gone* for a body the grammar calls they. */
-function goneWord(who: Stuff): string {
-  const subj = MixinApi.isGendered(who) ? GrammarApi.pronoun(who, "subj") : "it";
-  return subj === "they" ? "they're gone" : `${subj}'s gone`;
+  return FastTravelMixin;
 }
 
 /** A gate's sentence as the start of a board line. */

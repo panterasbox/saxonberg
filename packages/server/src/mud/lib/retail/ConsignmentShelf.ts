@@ -157,11 +157,6 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      */
     public tradeOnly = false;
 
-    /** Does this counter sell to the trade only? */
-    public isTradeOnly(): boolean {
-      return this.tradeOnly;
-    }
-
     /**
      * A trade-only counter's refusal is its machine's own line — a row that
      * sets `tradeOnly` and writes none is a content error, never a silent

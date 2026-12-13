@@ -911,7 +911,8 @@ come apart together.
 of the above). Only `FastTravel.ride` passes `carry`: a hitched hand truck
 rides with its hauler, arrives hitched, and pays its own **place** on the
 plate — the freight bands price a nominal mass, the gate draws the true
-lift, and a console's `plateMaxKg` refuses an overload before any charge
+lift, a console's `plateMaxKg` refuses an overload and a cart that would
+not fit the arrival room is refused, both before any charge
 ([fasttravel.md](./fasttravel.md) § The console, the booth, and fares per
 place). Every other teleport still severs. So freight DOES ride the network
 now — by the place, at a fare, up to a plate — which revises the
@@ -1146,3 +1147,5 @@ class — `static conditional`, idea-rows D13): the route planner costs it and s
 passable*; a journey's leg across it is the ordinary traverse with the rig
 towed. Fords read the BODY now (`FordExit.verdictFor`) — the flood threshold
 is retired. See [river.md](./river.md).
+
+- **2026-12-12 (eternal-city /finalize).** A cart carried on the TPA is refused before charging when it would not fit the arrival room.

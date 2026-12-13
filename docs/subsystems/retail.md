@@ -311,8 +311,7 @@ Overdue is a fact on the book's page, never a penalty.
 
 ## ⭐ A counter may sell to the trade only (eternal-city, 2026-12)
 
-`ConsignmentShelfMixin.tradeOnly` (authorable, default `false`;
-`isTradeOnly()`) is a shop rule on the counter's ROW — Market Street's four
+`ConsignmentShelfMixin.tradeOnly` (authorable, default `false`) is a shop rule on the counter's ROW — Market Street's four
 state shops set it; every other counter leaves it off. "Trade" is the
 wallet's account: `ForSaleMixin.payingHouse(buyer)` reads the buyer's
 active credential's account owner and answers the live **Business** it
@@ -808,3 +807,5 @@ result); a named one (`from` / `at`) is held to its own refusal.
 false }`, `resolveHeldFor` (#155), the part-name key that makes a staged
 counter keep, and lease end boxing into the house's storeroom locker.
 `lint:counters` rose 4 → 5 for `Locker` (a stated rise).
+
+- 2026-12-12 (eternal-city /finalize): the uncalled `isTradeOnly()` accessor was removed; `tradeOnly` is read on the counter itself.
