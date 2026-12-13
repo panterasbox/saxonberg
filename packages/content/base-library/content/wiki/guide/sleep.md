@@ -37,7 +37,13 @@ you wake.
 - when someone says your name aloud (a whisper won't do it);
 - when someone shouts nearby — a shout from the next room carries less,
   and may not;
-- when you're hurt.
+- when you're hurt;
+- when a nap you chose is over.
+
+A nap is `sleep --for <time>` (`sleep --for 20m`, `sleep --for 1h30m`):
+you sleep that long by the world's clock and wake on your own. It rests
+you exactly as much as that much sleep would; there is nothing special
+about a nap except that it ends.
 
 A quiet room won't wake you, and neither will ordinary talk, footsteps,
 or a poison working slowly. See `help sleep` and `help wake`.
