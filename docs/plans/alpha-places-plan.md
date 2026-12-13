@@ -1077,5 +1077,44 @@ run (long steps 8, 15, 16), a box queue that moves slowly overnight.
 
 ## Drive record
 
-*(appended at build time — the blocking drive's output and what it found; the soak file's name for the lane:
-`alpha-places.soak.dirty.wire.test.ts`.)*
+**Runs 1–2 (2026-12-12):** never reached a test — no `WIRE_BOOT`, then the slow cold boot on Atlas (#127); fixed by local
+Mongo (`mongo-local use`, boot ~2–4 min) and `WIRE_BOOT_TIMEOUT=1800000`.
+
+**Run 3 (fresh, all of W0–W10 + removals):** 3/15. Found: a bare `look` inside any enclosed vessel showed the place
+outside (`~here` walks past vessels) — fixed in `LookController` (a vessel with an interior shows itself; the booth, the
+coach, the diving bell); the keyed-door refusal had lost its full stop; drive mistakes (coinless test bodies; a shifted
+answer after a hung `house stock`). Plus the audit batch (the rusher named per viewer, swallowed catches, a store-fed
+count, prose state claims, spelling). `9195b8030c`, `a8cc5be27a`.
+
+**Runs 4–8 (2026-12-12/13, across a machine reboot):** found and fixed — NPCs dispatching looks they cannot read after
+W9 (583 `empty-result[target]` → 0; `81c77525b1`); the set's ON AIR sign propped instead of hung (never lit); bodies
+asleep after step 4's 26-hour jump (the drive wakes them); `job quit` takes a house's name, not its path; ⚠ **a master
+crash**: `CitizenMixin.releaseHeld` shadowed `CarryingMixin.releaseHeld`, so a player going unconscious threw a
+SecurityError and took the server down — renamed `rerunHeldLine` (`03fefcb2d6`; #311, live hotfix is the owner's call);
+the harness retries a test login on `ECONNRESET` (`a4b351a026`).
+
+**Standing, per step (blocking drive, 15 steps):**
+
+| step | result | basis |
+|---|---|---|
+| 1 board | ✓ | every run |
+| 2, 4, 5, 6, 7, 8 Market Street | replaced by !861 | 3, 6, 7 ✓ in run 5; 2, 5 content; 8 can't fund a runner bounty — re-driven on !861's rows after the merge |
+| 9 Saxonberg walk | ✓ | fresh world (runs 6, 7) |
+| 10 the Buttonwood | ✓ by hand | *The barista pours you a coffee. That's 2 zorkmids.* with a bank account; the harness run needs step 6's account — and a coin buyer exposed #312 (free, silent, can't make change) |
+| 11 the Post | ✓ | fresh (runs 6, 7) |
+| 12 constables, the guild | ✓ | fresh |
+| 13 the studio | ✓ | fresh |
+| 14 night, 33 rooms | ✓ | kept world |
+| 15 restart | ✗ on step 8 only | `restocked.length === 2` depends on Market Street's restock; left unweakened |
+
+No single full run is green for 9–15: step 8's known-red bounty loop runs ~23 min of clock and ages the world until 9–14
+time out. The final drive runs after the !861 merge, on its Market Street.
+
+**Night decisions (2026-12-13, owner away — decided by the lenses, recorded for morning):**
+- The walk waits for the !861 merge: half of it walks Market Street, which !861 replaces (lens 2 — a cycle spent on
+  content that is going away is waste).
+- Parked for the owner: #312 (money — how a counter makes change), #311 (a live hotfix of the master crash).
+- Filed: #313 (a boot race — the roster fetch vs a ward's cast).
+
+**Soak drive:** `packages/wire/tests/alpha-places.soak.dirty.wire.test.ts` (S1 a week of restocking — rewritten onto
+!861's restock after the merge; S2 a booth-list mark lifting — goes with our BoothList if !861's booth has no list).
