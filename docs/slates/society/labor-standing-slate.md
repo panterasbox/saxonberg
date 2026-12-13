@@ -514,6 +514,52 @@ I'm not sure that still fits … wizards vs non-wizards is more a downstream eff
   cause).
 - A constitutional matter — how the Labor House votes; it can wait until there are other laborers.
 
+### ⭐⭐ Share derivation — who wrote it, and how often it was needed (2026-12-12) **[DECIDED in shape — the owner: *"I guess this is fine"*]**
+
+**Where `@law` goes.** On **the methods where a law's rule actually lives** — as many as the law spans (the owner: *"not
+every law is a single method call"*); each annotated method is a **binding** of its clause, and the clause's part splits
+among them. **Not every method in a call stack**: controllers, persistence, security and the proxy plumbing implement no
+particular law — they carry everything — so they earn through **the maintenance faucet** (per fix) and the codification
+bounty, never a share of every unit (which would seat the framework's authors on every unit in the game). **Class-level
+only when the class is the law's unit** (a small mixin whose whole job is one rule); a large class spans many laws, so
+method level is the default.
+
+**How often a binding was needed — a flat list per execution** (the owner: *"in my mind … ExecutionContext, and there's
+basically just some flat list of laws that fired in that stack … how do you really weight 1000 vs 3 … probably just a flat
+laws-per-exec"*):
+- **per execution, a flat, deduplicated list** of the bindings that fired in that execution context — fired 1,000 times or 3,
+  it appears once; loops cannot matter (counting calls would pay the slowest implementation most — Goodhart);
+- **across a player's 10-minute bucket, the lists add up** — a binding on all 12 executions' lists outweighs one on 3. That is
+  the only *how often*: how many executions needed it.
+
+**Who wrote it — surviving lines, weighted by recency.**
+- **The unit**: `git blame` over **the annotated method's body** — who last wrote each line still there. It measures who the
+  code currently belongs to and cannot be farmed without the work staying (commit counts reward tiny commits; churn rewards
+  rewriting back and forth).
+- **Recency**: each line weighted by age at **the one global half-life** (a legal parameter — § *The binding's schema*);
+  recent maintenance counts more, original work never reaches zero.
+- **An original creator's floor** — a legal parameter: a system's founder keeps a minimum share after many hands.
+- **Three corrections**: **mechanical commits are ignored** (a formatting pass, a rename sweep, a codemod — git's ignore list,
+  entered by a marker in the commit message, reviewed like any change); **an agent's commits credit the human behind them**
+  (authorship is the labor plane, never the tool); **deleting code earns nothing through blame** — simplification is paid by
+  the **maintenance faucet** (per fix), not by shares.
+- **Content rows, the same at field level** — the authorship ledger records each save, so **whoever last set each field
+  still there**, recency-weighted, gives a row's shares (fixing a typo earns one small field's share, decaying).
+- **One account, one share** — a character, an account and an alt are one for Make (Make is the account's).
+
+**How a bucket's law part splits:** each clause by its **weight** → within a clause, each binding by **how many of the
+bucket's executions it appeared on** → within a binding, its maintainers by **measured share**.
+
+**Performance — almost nothing on the live path:**
+1. the proxy already intercepts every call; **each annotated method's interception carries a flag precomputed at class
+   registration** — a flagged call does **one set insert** into the current execution's list; an unflagged call does nothing
+   more; no annotation is read at runtime, nothing is allocated per call;
+2. **one small counter per active player**, incremented once per binding per execution, closed into **the one bucket row
+   already written** — still one write per player per 10 minutes;
+3. **shares are never computed at runtime** — blame, recency and the creator floor are computed **at build time from git,
+   into the static projection**, a lookup table per binding; content-row shares in the standing pass that already
+   re-scores only the authors whose rows changed.
+
 ### Awards anchored in law — discretion written down
 
 ⭐ The owner: *"you can write a law that's just 'this act earns 10 labor standing for x', and some of those discretionary
@@ -559,8 +605,7 @@ law-routed code draw, statutory awards, frontier use. *Is maintenance underpaid?
 
 1. ✅ **The binding's schema** — designed (§ *The binding's schema*, above).
 2. ✅ **Verification** — designed (§ *Verification*, above).
-3. **Share derivation** — how git and the authorship ledger become shares (lines? commits? acts?), the decay half-life, and
-   whether an original creator keeps a floor.
+3. ✅ **Share derivation** — designed (§ *Share derivation*, above); the half-life and the floor's size are legal parameters.
 4. **The statutory award vocabulary** — what an award clause may say (on which recorded act, how much, any cap), and how the
    floor writes one.
 5. **The pool and its split** — the period and the faucets' shares; starting values as received law.
