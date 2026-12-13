@@ -75,10 +75,10 @@ export interface Mobile {
    * Fire `look` on this mover as a forced command. Used by the
    * traversal pipeline (after a successful move) and by the goto
    * verb's raw-move fallback (`-l` flag re-fires this when
-   * Mobile.teleport's polished path was bypassed). No-op for
-   * movers that aren't CommandGivers — scripted NPCs can move
-   * without auto-sensing. Errors are swallowed: a flaky sense
-   * shouldn't fail the movement.
+   * Mobile.teleport's polished path was bypassed). No-op for a
+   * mover with no focus (an NPC): the look's target is `$focus`, so
+   * only a body that keeps one reads a look. Errors are swallowed: a
+   * flaky sense shouldn't fail the movement.
    *
    * Switched from `look` to `sense` by the senses build so the
    * mover perceives the new room across every channel they possess
@@ -570,8 +570,12 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      * identically because the augmenter's filter ∩ sensorium =
      * vision for any room with no `<sense>` regions authored.
      *
-     * No-op for movers that aren't CommandGivers — scripted NPCs
-     * can move without auto-sensing. Errors are swallowed: a flaky
+     * ⭐ Only a mover who READS a look gets one: a Focused command
+     * giver — the player's shell body. The look's target is `$focus`,
+     * so a body that keeps no focus (every NPC, `Character`-based)
+     * could only decline it (`empty-result[target]` — 583 in one drive
+     * world after W9 sent every errand through here); it learns where
+     * it is from its brain, not a transcript. Errors are swallowed: a flaky
      * sense shouldn't fail the movement. ⭐ This look IS how the mover
      * learns where they are — no line tells them they moved (alpha-places
      * W9) — so every path that changes a player's room ends in it.
@@ -585,8 +589,8 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      */
     async autoLookOnArrival(interactive?: Interactive): Promise<void> {
       const self = this as unknown as Stuff;
-      if (!MixinApi.isCommandGiver(self)) return;
-      if (MixinApi.isFocused(self)) self.clearFocus();
+      if (!MixinApi.isCommandGiver(self) || !MixinApi.isFocused(self)) return;
+      self.clearFocus();
       try {
         // ⭐ `look`, not `sense` (client-surface D10, #52): arriving shows
         // the room exactly as `look` does — band, notices, presence, the
