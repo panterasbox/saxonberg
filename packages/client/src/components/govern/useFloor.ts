@@ -10,6 +10,7 @@
 
 import React from "react";
 import type {
+  FloorBody,
   FloorMine,
   FloorSnapshot,
   FloorSubscriptionParams,
@@ -20,6 +21,7 @@ import type {
 } from "@saxonberg/types";
 import { SUBSCRIPTION_SOURCES } from "@saxonberg/types";
 import { websocketClient } from "../../services/websocket";
+import { useStore } from "../../store/index";
 
 export function useFloor(params: FloorSubscriptionParams | null): FloorSnapshot | null {
   const [snapshot, setSnapshot] = React.useState<FloorSnapshot | null>(null);
@@ -63,8 +65,34 @@ export function useFloor(params: FloorSubscriptionParams | null): FloorSnapshot 
  * and no seat's buttons.
  */
 export function useFloorMine(): FloorMine | null {
-  const snap = useFloor(MINE);
+  const within = useWithin();
+  const snap = useFloor({ scope: "mine", ...within });
   return snap?.scope === "mine" ? snap.mine : null;
 }
 
-const MINE: FloorSubscriptionParams = { scope: "mine" };
+/**
+ * ⭐ The body the screen shows (bodies D157): its path, or `undefined` for
+ * the default body — the Compact's legislature, which every scope and
+ * command reads when no `--in` names another.
+ */
+export function useGovernBody(): string | undefined {
+  return useStore((s) => s.governView.body);
+}
+
+/** The `in` a scope carries for the body the screen shows — nothing for the default body, so its scopes are as they were. */
+export function useWithin(): { in?: string } {
+  const body = useGovernBody();
+  return body === undefined ? {} : { in: body };
+}
+
+/**
+ * ⭐ The bodies the viewer is on the roll of (bodies D157, G-B7) — the
+ * default body first, then each other by name — pushed to this session
+ * alone. `null` until it answers.
+ */
+export function useFloorBodies(): FloorBody[] | null {
+  const snap = useFloor(BODIES);
+  return snap?.scope === "bodies" ? snap.bodies : null;
+}
+
+const BODIES: FloorSubscriptionParams = { scope: "bodies" };

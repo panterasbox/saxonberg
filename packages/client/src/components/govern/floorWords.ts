@@ -31,8 +31,27 @@ import type {
   RecentBill,
 } from "@saxonberg/types";
 
+/** The default body — the Compact's legislature, which every command reads when no `--in` names another (bodies D120). */
+export const DEFAULT_BODY = "/compact/legislature";
+
 /** The legislature's own subject — the floor, where each law has its subject. */
-export const FLOOR_SUBJECT = "/compact/legislature/floor";
+export const FLOOR_SUBJECT = `${DEFAULT_BODY}/floor`;
+
+/** A body's floor subject — where each of its laws has its subject (`<body>/floor`). */
+export function floorSubjectOf(body?: string): string {
+  return body === undefined ? FLOOR_SUBJECT : `${body}/floor`;
+}
+
+/**
+ * The plural of a seat's title — `Speakers`, `Guild Masters` — the head
+ * `election` prints over a body's seats (bodies D167; the twin of
+ * `GrammarApi.pluralWord`, the regular English plural).
+ */
+export function seatsTitle(seat: string): string {
+  if (/(s|x|z|ch|sh)$/i.test(seat)) return `${seat}es`;
+  if (/[^aeiou]y$/i.test(seat)) return `${seat.slice(0, -1)}ies`;
+  return `${seat}s`;
+}
 
 /** A whole weight, grouped by thousands (`1,840`) — the terminal's grouping. */
 export function weight(w: number): string {
@@ -52,30 +71,50 @@ export function quoted(text: string): string {
 
 /* ───────────────────────── the commands (the sheet) ───────────────────────── */
 
+/**
+ * ` --in <path>` for a body that is not the default (bodies D157): the
+ * screen names the body it shows by its path, the default body by nothing,
+ * so the Compact's commands are as they were.
+ */
+function within(body?: string): string {
+  return body === undefined ? "" : ` --in ${arg(body)}`;
+}
+
+/** A house's key after an election act — none in a body of one house, whose acts take no house word (D138). */
+function houseWord(key: string | null): string {
+  return key === null ? "" : ` ${key}`;
+}
+
+/**
+ * Every command takes the body it acts in last (`body`, a path; absent,
+ * the default body). `--in` goes where the sheet types it: after a bill's
+ * or a house's words, and after an election act's word.
+ */
 export const cmd = {
-  second: (n: number) => `bill second ${n}`,
-  support: (n: number) => `bill support ${n}`,
-  oppose: (n: number) => `bill oppose ${n}`,
-  drop: (n: number) => `bill drop ${n}`,
-  amend: (n: number) => `bill amend ${n}`,
-  sign: (n: number) => `bill sign ${n}`,
-  veto: (n: number, reason: string) => `bill veto ${n} ${quoted(reason)}`,
-  certify: (n: number) => `chamber certify ${n}`,
-  hold: (n: number, reason: string) => `chamber hold ${n} ${quoted(reason)}`,
-  release: (n: number) => `chamber release ${n}`,
-  /* A house is named by its key — the word its body declares for a command (`capital`). */
-  stand: (key: string, statement: string) => `election stand ${key} ${quoted(statement)}`,
-  withdraw: (key: string) => `election withdraw ${key}`,
-  close: (key: string) => `election close ${key}`,
-  keep: (key: string) => `election keep ${key}`,
-  dropClosing: (key: string) => `election drop ${key}`,
-  vote: (key: string, names: readonly string[]) => `election vote ${key} ${names.map(arg).join(" ")}`.trimEnd(),
-  attest: (key: string) => `election attest ${key}`,
+  second: (n: number, body?: string) => `bill second ${n}${within(body)}`,
+  support: (n: number, body?: string) => `bill support ${n}${within(body)}`,
+  oppose: (n: number, body?: string) => `bill oppose ${n}${within(body)}`,
+  drop: (n: number, body?: string) => `bill drop ${n}${within(body)}`,
+  amend: (n: number, body?: string) => `bill amend ${n}${within(body)}`,
+  sign: (n: number, body?: string) => `bill sign ${n}${within(body)}`,
+  veto: (n: number, reason: string, body?: string) => `bill veto ${n} ${quoted(reason)}${within(body)}`,
+  certify: (n: number, body?: string) => `chamber certify ${n}${within(body)}`,
+  hold: (n: number, reason: string, body?: string) => `chamber hold ${n} ${quoted(reason)}${within(body)}`,
+  release: (n: number, body?: string) => `chamber release ${n}${within(body)}`,
+  /* A house is named by its key — the word its body declares for a command (`capital`); null in a body of one house. */
+  stand: (key: string | null, statement: string, body?: string) => `election stand${within(body)}${houseWord(key)} ${quoted(statement)}`,
+  withdraw: (key: string | null, body?: string) => `election withdraw${within(body)}${houseWord(key)}`,
+  close: (key: string | null, body?: string) => `election close${within(body)}${houseWord(key)}`,
+  keep: (key: string | null, body?: string) => `election keep${within(body)}${houseWord(key)}`,
+  dropClosing: (key: string | null, body?: string) => `election drop${within(body)}${houseWord(key)}`,
+  vote: (key: string | null, names: readonly string[], body?: string) =>
+    `election vote${within(body)}${houseWord(key)} ${names.map(arg).join(" ")}`.trimEnd(),
+  attest: (key: string | null, body?: string) => `election attest${within(body)}${houseWord(key)}`,
   /** The terminal's own reads of each page — what the screen shows, typed. */
-  docket: () => "bill",
-  bill: (n: number) => `bill ${n}`,
-  chamber: (key: string) => `chamber ${key}`,
-  elections: () => "election",
+  docket: (body?: string) => `bill${within(body)}`,
+  bill: (n: number, body?: string) => `bill ${n}${within(body)}`,
+  chamber: (key: string, body?: string) => `chamber ${key}${within(body)}`,
+  elections: (body?: string) => `election${within(body)}`,
   /** Point the terminal at a subject's chat (the chat mode's own act). */
   chat: (path: string) => `cockpit terminal #${path}`,
 } as const;
@@ -230,7 +269,7 @@ export function billActs(
   /** The viewer's own position on it, marked on its button (owner, 2026-12-11). */
   held: "support" | "oppose" | null;
 } {
-  const enacted = b.pm !== null && (b.pm.kind === "signed" || b.pm.kind === "silence");
+  const enacted = b.pm !== null && (b.pm.kind === "signed" || b.pm.kind === "silence" || b.pm.kind === "passed");
   const onFloor = b.houses !== null && !enacted;
   return {
     second: b.seconder === null,
@@ -293,8 +332,13 @@ export function reopenedLine(r: ElectionReopenedView): string {
   }
 }
 
-/** One seat as `election` lists it (the docket's *Speakers:* line). */
-export function speakerLine(e: ElectionView): string {
+/**
+ * One seat as `election` lists it (the docket's line under the seats'
+ * title). `bySeat` — a body's only seat, named by the seat (bodies D201:
+ * `Guild Master of the Moderators' Guild — vacant. Nominations open: …`).
+ */
+export function speakerLine(e: ElectionView, bySeat = false): string {
+  if (bySeat && e.kind === "nominations") return speakerLine({ ...e, houseName: e.seatName });
   switch (e.kind) {
     case "nominations": {
       const names = e.candidates.map((c) => c.name).join(", ");
@@ -318,11 +362,11 @@ export function speakerLine(e: ElectionView): string {
   }
 }
 
-/** One house's election in full: its head line. */
-export function electionHead(e: ElectionView): string {
+/** One house's election in full: its head line (`bySeat`, a body's only seat — D201). */
+export function electionHead(e: ElectionView, bySeat = false): string {
   switch (e.kind) {
     case "nominations":
-      return speakerLine(e);
+      return speakerLine(e, bySeat);
     case "voting":
       return e.runoff
         ? `${e.houseName} — runoff until ${e.until}: ${e.candidates.map((c) => c.name).join(", ")} (tied).`

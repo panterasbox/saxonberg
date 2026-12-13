@@ -14,7 +14,7 @@ import styled from "styled-components";
 import type { BillView, ForumSubjectRecord } from "@saxonberg/types";
 import { useStore } from "../../store/index";
 import { tokens } from "../ui";
-import { useFloor, useFloorMine } from "./useFloor";
+import { useFloor, useFloorMine, useGovernBody, useWithin } from "./useFloor";
 import { Act, ArgAct, Line, Opener, Row, Section, TextLine, type Preview, type Send } from "./GovernParts";
 import {
   billActs,
@@ -67,7 +67,8 @@ export interface BillPanelProps {
 }
 
 export function BillPanel({ n, subjects, onSend, onPreview }: BillPanelProps): React.ReactElement {
-  const snap = useFloor({ scope: "bill", bill: n });
+  const within = useWithin();
+  const snap = useFloor({ scope: "bill", bill: n, ...within });
   const setView = useStore((s) => s.setGovernView);
   const bill: BillView | null = snap?.scope === "bill" ? snap.bill : null;
   return (
@@ -95,6 +96,7 @@ function BillBody({
   onPreview: Preview;
 }): React.ReactElement {
   const setView = useStore((s) => s.setGovernView);
+  const body = useGovernBody();
   const acts = billActs(bill, useFloorMine());
   const versions = versionsLine(bill);
   const changed = bill.diff.filter((d) => d.op !== " ");
@@ -107,19 +109,19 @@ function BillBody({
       <Line data-testid="bill-head">{billHead(bill)}</Line>
       {versions !== null ? <Line>{versions}</Line> : null}
       <Row data-testid="bill-acts">
-        {acts.second ? <Act word="second" command={cmd.second(bill.n)} onSend={onSend} onPreview={onPreview} /> : null}
+        {acts.second ? <Act word="second" command={cmd.second(bill.n, body)} onSend={onSend} onPreview={onPreview} /> : null}
         {acts.position ? (
           <>
-            <Act word="support" command={cmd.support(bill.n)} onSend={onSend} onPreview={onPreview} on={acts.held === "support"} />
-            <Act word="oppose" command={cmd.oppose(bill.n)} onSend={onSend} onPreview={onPreview} on={acts.held === "oppose"} />
-            <Act word="drop" command={cmd.drop(bill.n)} onSend={onSend} onPreview={onPreview} />
+            <Act word="support" command={cmd.support(bill.n, body)} onSend={onSend} onPreview={onPreview} on={acts.held === "support"} />
+            <Act word="oppose" command={cmd.oppose(bill.n, body)} onSend={onSend} onPreview={onPreview} on={acts.held === "oppose"} />
+            <Act word="drop" command={cmd.drop(bill.n, body)} onSend={onSend} onPreview={onPreview} />
           </>
         ) : null}
-        {acts.amend ? <Act word="amend" command={cmd.amend(bill.n)} onSend={onSend} onPreview={onPreview} /> : null}
-        {acts.primeMinister ? <Act word="sign" command={cmd.sign(bill.n)} onSend={onSend} onPreview={onPreview} /> : null}
+        {acts.amend ? <Act word="amend" command={cmd.amend(bill.n, body)} onSend={onSend} onPreview={onPreview} /> : null}
+        {acts.primeMinister ? <Act word="sign" command={cmd.sign(bill.n, body)} onSend={onSend} onPreview={onPreview} /> : null}
       </Row>
       {acts.primeMinister ? (
-        <ArgAct word="veto" argName="reason" command={(r) => cmd.veto(bill.n, r)} onSend={onSend} onPreview={onPreview} />
+        <ArgAct word="veto" argName="reason" command={(r) => cmd.veto(bill.n, r, body)} onSend={onSend} onPreview={onPreview} />
       ) : null}
       {bill.houses !== null ? (
         <Section head="Houses" testId="bill-houses">

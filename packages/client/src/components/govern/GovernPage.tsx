@@ -18,7 +18,7 @@ import { ForumView } from "../ForumView";
 import { SubjectHeader } from "../social/SubjectHeader";
 import { defaultSurface, isForumSurface, organizerOf } from "../social/surfaces";
 import { openForumBoard } from "../../store/forumActions";
-import { useFloor, useFloorMine } from "./useFloor";
+import { useFloor, useFloorMine, useGovernBody, useWithin } from "./useFloor";
 import {
   Act,
   ArgAct,
@@ -47,6 +47,7 @@ import {
   rankingsLine,
   recentLine,
   roundLine,
+  seatsTitle,
   seekingLine,
   speakerLine,
   waitingItem,
@@ -61,10 +62,14 @@ export type GovernStagePage =
   | { kind: "elections" }
   | { kind: "subject"; path: string };
 
-/** The screen's state: the stage's page, and the bill opened in the panel. */
+/**
+ * The screen's state: the stage's page, the bill opened in the panel, and
+ * the body it shows — its path, absent for the default body (bodies D157).
+ */
 export interface GovernView {
   page: GovernStagePage;
   bill: number | null;
+  body?: string;
 }
 
 export interface GovernPageProps {
@@ -102,8 +107,10 @@ const Indent = styled.div`
 `;
 
 function DocketPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview }): React.ReactElement {
-  const snap = useFloor({ scope: "docket" });
-  const elections = useFloor({ scope: "election" });
+  const body = useGovernBody();
+  const within = useWithin();
+  const snap = useFloor({ scope: "docket", ...within });
+  const elections = useFloor({ scope: "election", ...within });
   const open = useStore((s) => s.setGovernView);
   if (snap?.scope !== "docket") return <Page data-testid="govern-docket" />;
   const d = snap.docket;
@@ -116,7 +123,7 @@ function DocketPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview })
           <div key={b.n} data-bill={b.n}>
             <Row>
               <Num>{b.n}</Num>
-              <Opener type="button" onClick={openBill(b.n)} onMouseEnter={() => onPreview(cmd.bill(b.n))} onMouseLeave={() => onPreview(null)}>
+              <Opener type="button" onClick={openBill(b.n)} onMouseEnter={() => onPreview(cmd.bill(b.n, body))} onMouseLeave={() => onPreview(null)}>
                 {floorLine(b)}
               </Opener>
             </Row>
@@ -135,39 +142,54 @@ function DocketPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview })
         {d.seeking.map((b) => (
           <Row key={b.n} data-bill={b.n}>
             <Num>{b.n}</Num>
-            <Opener type="button" onClick={openBill(b.n)} onMouseEnter={() => onPreview(cmd.bill(b.n))} onMouseLeave={() => onPreview(null)}>
+            <Opener type="button" onClick={openBill(b.n)} onMouseEnter={() => onPreview(cmd.bill(b.n, body))} onMouseLeave={() => onPreview(null)}>
               {seekingLine(b)}
             </Opener>
-            <Act word="second" command={cmd.second(b.n)} onSend={onSend} onPreview={onPreview} />
+            <Act word="second" command={cmd.second(b.n, body)} onSend={onSend} onPreview={onPreview} />
           </Row>
         ))}
       </Section>
+      {/* A body with no executive awaits nobody (bodies D131): its bills pass by its own majority. */}
+      {d.executive !== null ? (
       <Section
-        head={d.awaiting.length === 0 ? `Awaiting the ${d.executive ?? ""}: none.` : `Awaiting the ${d.executive ?? ""}`}
+        head={d.awaiting.length === 0 ? `Awaiting the ${d.executive}: none.` : `Awaiting the ${d.executive}`}
         testId="docket-awaiting"
       >
         {d.awaiting.map((b) => (
           <Row key={b.n} data-bill={b.n}>
             <Num>{b.n}</Num>
-            <Opener type="button" onClick={openBill(b.n)} onMouseEnter={() => onPreview(cmd.bill(b.n))} onMouseLeave={() => onPreview(null)}>
-              {awaitingLine(b, d.executive ?? "")}
+            <Opener type="button" onClick={openBill(b.n)} onMouseEnter={() => onPreview(cmd.bill(b.n, body))} onMouseLeave={() => onPreview(null)}>
+              {awaitingLine(b, d.executive)}
             </Opener>
           </Row>
         ))}
       </Section>
+      ) : null}
       {d.recently.length > 0 ? (
         <Section head="Recently" testId="docket-recently">
           <Line>{d.recently.map(recentLine).join(" ")}</Line>
         </Section>
       ) : null}
-      {elections?.scope === "election" ? (
-        <Section head="Speakers:" testId="docket-speakers">
-          {elections.elections.map((e) => (
-            <Line key={e.house}>{speakerLine(e)}</Line>
-          ))}
-        </Section>
-      ) : null}
+      {elections?.scope === "election" ? <SeatsSection elections={elections.elections} /> : null}
     </Page>
+  );
+}
+
+/**
+ * The seats' line on the docket: each seat as `election` lists it, under
+ * the plural of the seats' title (`Speakers:`, D167) — or, for a body's
+ * only seat, its one line named by the seat (D201).
+ */
+function SeatsSection({ elections }: { elections: readonly ElectionView[] }): React.ReactElement | null {
+  const first = elections[0];
+  if (first === undefined) return null;
+  if (elections.length === 1) return <Section head={electionHead(first, true)} testId="docket-speakers" />;
+  return (
+    <Section head={`${seatsTitle(first.seat)}:`} testId="docket-speakers">
+      {elections.map((e) => (
+        <Line key={e.house}>{speakerLine(e)}</Line>
+      ))}
+    </Section>
   );
 }
 
@@ -182,7 +204,9 @@ function HousePage({
   onSend: Send;
   onPreview: Preview;
 }): React.ReactElement {
-  const snap = useFloor({ scope: "chamber", house: houseKey });
+  const body = useGovernBody();
+  const within = useWithin();
+  const snap = useFloor({ scope: "chamber", house: houseKey, ...within });
   const mine = useFloorMine();
   const open = useStore((s) => s.setGovernView);
   const c: ChamberView | undefined = snap?.scope === "chamber" ? snap.chambers[0] : undefined;
@@ -212,10 +236,10 @@ function HousePage({
               <Opener type="button" onClick={() => open({ bill: w.n })}>
                 {waitingItem(w)}
               </Opener>
-              {speaker ? <Act word="certify" command={cmd.certify(w.n)} onSend={onSend} onPreview={onPreview} /> : null}
+              {speaker ? <Act word="certify" command={cmd.certify(w.n, body)} onSend={onSend} onPreview={onPreview} /> : null}
             </Row>
             {speaker ? (
-              <ArgAct word="hold" argName="reason" command={(r) => cmd.hold(w.n, r)} onSend={onSend} onPreview={onPreview} />
+              <ArgAct word="hold" argName="reason" command={(r) => cmd.hold(w.n, r, body)} onSend={onSend} onPreview={onPreview} />
             ) : null}
           </div>
         ))}
@@ -229,8 +253,8 @@ function HousePage({
               </Opener>
               {speaker ? (
                 <>
-                  <Act word="release" command={cmd.release(h.n)} onSend={onSend} onPreview={onPreview} />
-                  <Act word="certify" command={cmd.certify(h.n)} onSend={onSend} onPreview={onPreview} />
+                  <Act word="release" command={cmd.release(h.n, body)} onSend={onSend} onPreview={onPreview} />
+                  <Act word="certify" command={cmd.certify(h.n, body)} onSend={onSend} onPreview={onPreview} />
                 </>
               ) : null}
             </Row>
@@ -244,16 +268,22 @@ function HousePage({
 /* ───────────────────────── the elections ───────────────────────── */
 
 function ElectionsPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview }): React.ReactElement {
-  const snap = useFloor({ scope: "election" });
+  const within = useWithin();
+  const snap = useFloor({ scope: "election", ...within });
   const mine = useFloorMine();
   if (snap?.scope !== "election") return <Page data-testid="govern-elections" />;
+  // ⭐ A body of one house has one seat (D201): its election in full, named
+  // by the seat, under no head — as `election` prints it.
+  const sole = snap.elections.length === 1;
+  const first = snap.elections[0];
   return (
     <Page data-testid="govern-elections">
-      <PageTitle>Speakers:</PageTitle>
+      {!sole && first !== undefined ? <PageTitle>{seatsTitle(first.seat)}:</PageTitle> : null}
       {snap.elections.map((e) => (
         <ElectionSection
           key={e.house}
           e={e}
+          sole={sole}
           ballot={mine?.ballots.find((b) => b.key === e.key)?.names ?? null}
           onSend={onSend}
           onPreview={onPreview}
@@ -265,19 +295,24 @@ function ElectionsPage({ onSend, onPreview }: { onSend: Send; onPreview: Preview
 
 function ElectionSection({
   e,
+  sole,
   ballot,
   onSend,
   onPreview,
 }: {
   e: ElectionView;
+  /** The body's only seat: its acts take no house word (D138), its head names the seat (D201). */
+  sole: boolean;
   /** The viewer's own ballot in this vote, read back to them alone (owner, 2026-12-11); null for none. */
   ballot: readonly string[] | null;
   onSend: Send;
   onPreview: Preview;
 }): React.ReactElement {
+  const body = useGovernBody();
+  const key = sole ? null : e.key;
   const statements = e.kind === "held" ? [] : e.candidates;
   return (
-    <Section head={electionHead(e)} testId={`election-${e.house}`}>
+    <Section head={electionHead(e, sole)} testId={`election-${e.house}`}>
       {statements.map((c) => (
         <Line key={c.name} data-candidate={c.name}>
           {c.name}: &ldquo;{c.statement}&rdquo;
@@ -287,19 +322,19 @@ function ElectionSection({
         <>
           {e.reopened !== null ? <Line $muted>{reopenedLine(e.reopened)}</Line> : null}
           {e.closing !== null ? <Line>{closingLine(e.closing)}</Line> : null}
-          <ArgAct word="stand" argName="statement" command={(s) => cmd.stand(e.key, s)} onSend={onSend} onPreview={onPreview} />
+          <ArgAct word="stand" argName="statement" command={(s) => cmd.stand(key, s, body)} onSend={onSend} onPreview={onPreview} />
           <Row>
-            <Act word="withdraw" command={cmd.withdraw(e.key)} onSend={onSend} onPreview={onPreview} />
-            <Act word="close" command={cmd.close(e.key)} onSend={onSend} onPreview={onPreview} />
-            <Act word="keep" command={cmd.keep(e.key)} onSend={onSend} onPreview={onPreview} />
-            <Act word="drop" command={cmd.dropClosing(e.key)} onSend={onSend} onPreview={onPreview} />
+            <Act word="withdraw" command={cmd.withdraw(key, body)} onSend={onSend} onPreview={onPreview} />
+            <Act word="close" command={cmd.close(key, body)} onSend={onSend} onPreview={onPreview} />
+            <Act word="keep" command={cmd.keep(key, body)} onSend={onSend} onPreview={onPreview} />
+            <Act word="drop" command={cmd.dropClosing(key, body)} onSend={onSend} onPreview={onPreview} />
           </Row>
         </>
       ) : null}
       {e.kind === "voting" ? (
         <>
           {ballot !== null ? <Line data-testid={`your-ballot-${e.house}`}>{yourBallotLine(ballot)}</Line> : null}
-          <Ballot house={e.house} houseKey={e.key} names={e.candidates.map((c) => c.name)} onSend={onSend} onPreview={onPreview} />
+          <Ballot house={e.house} houseKey={key} body={body} names={e.candidates.map((c) => c.name)} onSend={onSend} onPreview={onPreview} />
         </>
       ) : null}
       {e.kind === "seated" ? (
@@ -314,7 +349,7 @@ function ElectionSection({
             </Line>
           ) : (
             <Row>
-              <Act word="attest" command={cmd.attest(e.key)} onSend={onSend} onPreview={onPreview} />
+              <Act word="attest" command={cmd.attest(key, body)} onSend={onSend} onPreview={onPreview} />
             </Row>
           )}
         </>
@@ -349,19 +384,23 @@ const Composed = styled.code`
 function Ballot({
   house,
   houseKey,
+  body,
   names,
   onSend,
   onPreview,
 }: {
   /** The house's short name (the ballot's test id) and its key (what the command types). */
   house: string;
-  houseKey: string;
+  /** Null in a body of one house, whose acts take no house word (D138). */
+  houseKey: string | null;
+  /** The body voted in — its path, absent for the default body. */
+  body: string | undefined;
   names: readonly string[];
   onSend: Send;
   onPreview: Preview;
 }): React.ReactElement {
   const [ranked, setRanked] = React.useState<string[]>([]);
-  const command = cmd.vote(houseKey, ranked);
+  const command = cmd.vote(houseKey, ranked, body);
   return (
     <div data-testid={`ballot-${house}`}>
       <Row>

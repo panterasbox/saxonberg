@@ -5,6 +5,13 @@
  * or the command that names it, so the rail and the terminal name a page
  * the same way.
  *
+ * ⭐ **Each body the viewer is on the roll of, by its name** (bodies D157,
+ * G-B7, R3): the rail's top level, with no heading, the Compact first —
+ * picking one shows that body on the Compact's own pages, its names filled
+ * in, every scope and command carrying its path (`--in`). A viewer on no
+ * other body's roll sees the Compact's rail as it always was: one body is
+ * not a list.
+ *
  * ⭐ Nothing here is a list of the screen's own: the laws are the subjects
  * under `/compact/legislature/floor` this viewer may read (the forum
  * source's `subjects` scope, the same records the chat mode's rail shows),
@@ -15,13 +22,13 @@
 
 import React from "react";
 import styled from "styled-components";
-import type { ForumSubjectRecord } from "@saxonberg/types";
+import type { FloorBody, ForumSubjectRecord } from "@saxonberg/types";
 import { useStore } from "../../store/index";
 import { tokens } from "../ui";
 import { COMPACT_QUERY } from "../../lib/style/useIsCompact";
-import { useFloor } from "./useFloor";
+import { useFloor, useFloorBodies, useGovernBody, useWithin } from "./useFloor";
 import type { GovernStagePage } from "./GovernPage";
-import { FLOOR_SUBJECT, cmd } from "./floorWords";
+import { FLOOR_SUBJECT, cmd, floorSubjectOf, seatsTitle } from "./floorWords";
 import type { Preview, Send } from "./GovernParts";
 
 const Rail = styled.nav`
@@ -76,10 +83,15 @@ const Names = styled.span`
   overflow-wrap: anywhere;
 `;
 
-/** Is `s` a law's subject — directly under the floor, and not a bill's? */
+/** Is `s` a law's subject — directly under the Compact's floor, and not a bill's? */
 export function isLawSubject(s: ForumSubjectRecord): boolean {
-  if (!s.path.startsWith(`${FLOOR_SUBJECT}/`)) return false;
-  const rest = s.path.slice(FLOOR_SUBJECT.length + 1);
+  return isLawUnder(s, FLOOR_SUBJECT);
+}
+
+/** Is `s` a law's subject of the body whose floor is `floor` — directly under it, and not a bill's? */
+function isLawUnder(s: ForumSubjectRecord, floor: string): boolean {
+  if (!s.path.startsWith(`${floor}/`)) return false;
+  const rest = s.path.slice(floor.length + 1);
   return !rest.includes("/") && !/^bill-\d+$/.test(rest);
 }
 
@@ -98,12 +110,15 @@ export interface GovernRailProps {
 export function GovernRail({ subjects, onSend, onPreview, onPicked }: GovernRailProps): React.ReactElement {
   const page = useStore((s) => s.governView.page);
   const setView = useStore((s) => s.setGovernView);
-  const chambers = useFloor({ scope: "chamber" });
+  const body = useGovernBody();
+  const within = useWithin();
+  const bodies = useFloorBodies();
+  const chambers = useFloor({ scope: "chamber", ...within });
   const readable = React.useMemo(() => new Map(subjects.map((s) => [s.path, s])), [subjects]);
-  const laws = React.useMemo(
-    () => subjects.filter(isLawSubject).sort((a, b) => a.title.localeCompare(b.title)),
-    [subjects],
-  );
+  const laws = React.useMemo(() => {
+    const floor = floorSubjectOf(body);
+    return subjects.filter((s) => isLawUnder(s, floor)).sort((a, b) => a.title.localeCompare(b.title));
+  }, [subjects, body]);
   // ⭐ The houses are the body's (bodies W9): the chambers the floor answers, in its order.
   const houses = chambers?.scope === "chamber" ? chambers.chambers : [];
   const rooms =
@@ -143,14 +158,42 @@ export function GovernRail({ subjects, onSend, onPreview, onPicked }: GovernRail
   const subjectItem = (s: ForumSubjectRecord): React.ReactElement =>
     item(s.path, s.title, s.path, { kind: "subject", path: s.path });
 
+  // ⭐ A body is picked by its path; the default body is the screen with no `in` (D157).
+  const pickBody = (path: string | undefined): void => {
+    setView({ body: path, page: { kind: "docket" }, bill: null });
+    onPreview(null);
+    onPicked?.();
+  };
+  const bodyItem = (b: FloorBody): React.ReactElement => {
+    const path = b.isDefault ? undefined : b.path;
+    const on = path === body;
+    return (
+      <Item
+        key={b.path}
+        type="button"
+        data-govern="body"
+        data-body={b.path}
+        $on={on}
+        aria-current={on ? "true" : undefined}
+        onClick={() => pickBody(path)}
+      >
+        <Name>{b.name}</Name>
+        <Names>{b.path}</Names>
+      </Item>
+    );
+  };
+  // The seats' title, plural (D167) — the body's own (`Speakers`, `Guild Masters`), once its houses answer.
+  const seat = houses[0]?.seat;
+
   return (
     <Rail data-testid="govern-rail" aria-label="Govern">
+      {bodies !== null && bodies.length > 1 ? bodies.map(bodyItem) : null}
       <Head>The floor</Head>
-      {item("docket", "docket", cmd.docket(), { kind: "docket" })}
+      {item("docket", "docket", cmd.docket(body), { kind: "docket" })}
       <Head>Houses</Head>
-      {houses.map((c) => item(`house-${c.house}`, c.house, cmd.chamber(c.key), { kind: "house", house: c.house, key: c.key }))}
+      {houses.map((c) => item(`house-${c.house}`, c.house, cmd.chamber(c.key, body), { kind: "house", house: c.house, key: c.key }))}
       <Head>Election</Head>
-      {item("elections", "Speakers", cmd.elections(), { kind: "elections" })}
+      {seat !== undefined ? item("elections", seatsTitle(seat), cmd.elections(body), { kind: "elections" }) : null}
       <Head>Laws</Head>
       {laws.map(subjectItem)}
       <Head>Rooms</Head>

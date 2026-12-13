@@ -14,6 +14,8 @@ import { useSubjectRail } from "../social/SubjectRail";
 import { GovernRail } from "./GovernRail";
 import { GovernPage, type GovernStagePage } from "./GovernPage";
 import { BillPanel } from "./BillPanel";
+import { useFloor, useWithin } from "./useFloor";
+import { seatsTitle } from "./floorWords";
 import type { Preview, Send } from "./GovernParts";
 
 const Region = styled.div`
@@ -46,15 +48,15 @@ const Sheet = styled.div`
   overflow-y: auto;
 `;
 
-/** The page's own name — what the menu button reads. */
-function nameOf(page: GovernStagePage, titleOf: (path: string) => string): string {
+/** The page's own name — what the menu button reads (the elections by the body's seats' title, plural — D167). */
+function nameOf(page: GovernStagePage, titleOf: (path: string) => string, seats: string): string {
   switch (page.kind) {
     case "docket":
       return "docket";
     case "house":
       return page.house;
     case "elections":
-      return "Speakers";
+      return seats;
     case "subject":
       return titleOf(page.path);
   }
@@ -66,10 +68,14 @@ export function GovernPhone({ onSend, onPreview }: { onSend: Send; onPreview: Pr
   const bill = useStore((s) => s.governView.bill);
   const [menu, setMenu] = React.useState(false);
   const titleOf = (path: string): string => subjects.find((s) => s.path === path)?.title ?? path;
+  // The body's houses, for its seats' title (bodies D157: the body the screen shows).
+  const chambers = useFloor({ scope: "chamber", ...useWithin() });
+  const seat = chambers?.scope === "chamber" ? chambers.chambers[0]?.seat : undefined;
+  const seats = seat !== undefined ? seatsTitle(seat) : "";
   return (
     <>
       <MenuButton type="button" data-testid="govern-menu" onClick={() => setMenu(true)}>
-        ‹ {nameOf(page, titleOf)}
+        ‹ {nameOf(page, titleOf, seats)}
       </MenuButton>
       <Region data-testid="govern-stage">
         <GovernPage subjects={subjects} onSend={onSend} onPreview={onPreview} />

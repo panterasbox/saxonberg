@@ -391,3 +391,122 @@ describe("the rail", () => {
     expect(screen.queryByText("/compact/legislature/labor")).toBeNull();
   });
 });
+
+describe("⭐ the rail lists your bodies (bodies D157, G-B7, R3)", () => {
+  const COMPACT = { path: "/compact/legislature", name: "legislature", isDefault: true };
+  const GUILD = { path: "/guild/moderators", name: "Moderators' Guild", isDefault: false };
+  const guildNames = { key: "members", house: "Moderators' Guild", houseName: "Moderators' Guild", seat: "Guild Master" };
+  const guildChamber: ChamberView = {
+    ...guildNames,
+    speaker: null,
+    members: 4,
+    quorum: 1,
+    total: 4,
+    room: null,
+    waiting: [],
+    held: [],
+  };
+  const guildElection: ElectionView = {
+    ...guildNames,
+    seatName: "Guild Master of the Moderators' Guild",
+    kind: "nominations",
+    candidates: [],
+    closing: null,
+    reopened: null,
+  };
+
+  it("a member sees the Compact first, then the guild, by name — no heading; picking the guild shows it", () => {
+    render(<GovernRail subjects={[]} onSend={() => {}} onPreview={() => {}} />);
+    answer("bodies", { scope: "bodies", bodies: [COMPACT, GUILD] });
+    answer("chamber", { scope: "chamber", chambers: [{ ...names("Capital"), speaker: null, members: 0, quorum: 0, total: 0, room: null, waiting: [], held: [] }] });
+    const listed = [...document.querySelectorAll('[data-govern="body"]')].map((e) => e.getAttribute("data-body"));
+    expect(listed).toEqual([COMPACT.path, GUILD.path]);
+    expect(screen.getByText("legislature")).toBeTruthy();
+    // The Compact's seats' title, plural — the body's own.
+    expect(screen.getByText("Speakers")).toBeTruthy();
+
+    fireEvent.click(screen.getByText("Moderators' Guild"));
+    expect(useStore.getState().governView).toEqual({ page: { kind: "docket" }, bill: null, body: GUILD.path });
+    // Every scope now carries the guild's path.
+    expect(subscribed.map((s) => s.params)).toContainEqual({ scope: "chamber", in: GUILD.path });
+    answer("chamber", { scope: "chamber", chambers: [guildChamber] });
+    expect(screen.getByText("Guild Masters")).toBeTruthy();
+    expect(screen.getByText("chamber members --in /guild/moderators")).toBeTruthy();
+    expect(screen.getByText("election --in /guild/moderators")).toBeTruthy();
+
+    // Back to the Compact: the screen with no `in`.
+    fireEvent.click(screen.getByText("legislature"));
+    expect(useStore.getState().governView.body).toBeUndefined();
+  });
+
+  it("somebody on no other roll sees the Compact's rail as it was: one body is not a list", () => {
+    render(<GovernRail subjects={[]} onSend={() => {}} onPreview={() => {}} />);
+    answer("bodies", { scope: "bodies", bodies: [COMPACT] });
+    expect(document.querySelectorAll('[data-govern="body"]')).toHaveLength(0);
+    expect(screen.queryByText("Moderators' Guild")).toBeNull();
+  });
+
+  it("the guild's elections: its one seat under no head, its acts with `--in` and no house word", () => {
+    useStore.setState({ governView: { page: { kind: "elections" }, bill: null, body: GUILD.path } });
+    const send = vi.fn();
+    render(<GovernPage subjects={[]} onSend={send} onPreview={() => {}} />);
+    expect(subscribed.map((s) => s.params)).toEqual([
+      { scope: "election", in: GUILD.path },
+      { scope: "mine", in: GUILD.path },
+    ]);
+    answer("election", { scope: "election", elections: [guildElection] });
+    expect(screen.getByText("Guild Master of the Moderators' Guild — vacant. Nominations open: nobody standing.")).toBeTruthy();
+    expect(screen.queryByText("Speakers:")).toBeNull();
+    expect(screen.queryByText("Guild Masters:")).toBeNull();
+    fireEvent.change(screen.getByLabelText("statement"), { target: { value: "Steady hands." } });
+    fireEvent.click(screen.getByRole("button", { name: "stand" }));
+    expect(send).toHaveBeenCalledWith('election stand --in /guild/moderators "Steady hands."');
+    fireEvent.click(screen.getByRole("button", { name: "close" }));
+    expect(send).toHaveBeenCalledWith("election close --in /guild/moderators");
+
+    answer("election", {
+      scope: "election",
+      elections: [{ ...guildElection, kind: "voting", runoff: false, closed: "10 Teliminus", until: "17 Teliminus 20:00", candidates: [{ name: "Wren", statement: "a" }, { name: "Ash", statement: "b" }] }],
+    });
+    const ballot = screen.getByTestId("ballot-Moderators' Guild");
+    fireEvent.click(ballot.querySelector('[data-candidate="Ash"]')!);
+    fireEvent.click(screen.getByRole("button", { name: "vote" }));
+    expect(send).toHaveBeenCalledWith("election vote --in /guild/moderators Ash");
+  });
+
+  it("the guild's docket: no executive awaited; its seat named by the seat; a bill's acts carry `--in`", () => {
+    useStore.setState({ governView: { page: { kind: "docket" }, bill: null, body: GUILD.path } });
+    const send = vi.fn();
+    render(<GovernPage subjects={[]} onSend={send} onPreview={() => {}} />);
+    expect(subscribed.map((s) => s.params)).toEqual([
+      { scope: "docket", in: GUILD.path },
+      { scope: "election", in: GUILD.path },
+    ]);
+    answer("docket", { scope: "docket", docket: { ...docket, executive: null, floor: [], recently: [{ n: 1, how: "passed" }] } });
+    answer("election", { scope: "election", elections: [guildElection] });
+    expect(screen.queryByTestId("docket-awaiting")).toBeNull();
+    expect(screen.getByText("1 passed — enacted.")).toBeTruthy();
+    expect(screen.getByTestId("docket-speakers").textContent).toBe("Guild Master of the Moderators' Guild — vacant. Nominations open: nobody standing.");
+    fireEvent.click(screen.getByRole("button", { name: "second" }));
+    expect(send).toHaveBeenCalledWith("bill second 14 --in /guild/moderators");
+  });
+
+  it("a guild bill's card: its scope and its buttons carry `--in`; a passed bill takes no position", () => {
+    useStore.setState({ governView: { page: { kind: "docket" }, bill: 1, body: GUILD.path } });
+    const send = vi.fn();
+    render(<BillPanel n={1} subjects={[]} onSend={send} onPreview={() => {}} />);
+    answer("bill", { scope: "bill", bill: { ...bill, n: 1, executive: null, pm: null, houses: [house({ ...guildNames, house: "Moderators' Guild" })] } });
+    expect(subscribed.map((s) => s.params)).toEqual([
+      { scope: "bill", bill: 1, in: GUILD.path },
+      { scope: "mine", in: GUILD.path },
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "support" }));
+    expect(send).toHaveBeenCalledWith("bill support 1 --in /guild/moderators");
+    answer("bill", {
+      scope: "bill",
+      bill: { ...bill, n: 1, executive: null, pm: { kind: "passed", body: "Moderators' Guild", at: "19 Teliminus" }, houses: [house({ ...guildNames, house: "Moderators' Guild" })] },
+    });
+    expect(screen.getByText("Passed by the Moderators' Guild, 19 Teliminus; enacted.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "support" })).toBeNull();
+  });
+});
