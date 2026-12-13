@@ -30,14 +30,14 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 |---|---|---|---|---|
 | 1 | **Clips and VODs** — marking clippable moments live, the cut list, audience help later | ⭐ critical — *"this is actually really important"* | here; [shows/README](../../shows/README.md) chapter command | built — the broadcast, MR !791 ([livestream.md](../../subsystems/livestream.md)); viewer marks + hotspots (§ 1.5–6) left |
 | 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | built — MR !791; more sources (§ 2.3) left |
-| 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | built — MR !791 (sounds synthesized; real CC0 recordings to audition) |
-| 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | ✅ shipped MR !755 |
+| 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live · **hiring records under their organization** (`<org>/hires/<n>` — the path audit, the small ones) | here; broadcast-ready-slate § Alerts | built — MR !791 (sounds synthesized; real CC0 recordings to audition) |
+| 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live · **gigs under their board** — the runner jobs at `<board>/gigs/<n>`, the board's pen setting its rules (the path audit, the small ones) | moderation-slate § 19, § 25 | ✅ shipped MR !755 |
 | 5 | **Hiring mods** — review applications, follow-up, hire, onboard, fire | for go-live | moderation-slate § 25c–g | ✅ SHIPPED (MR !766) — ads, applications, the Moderators' Guild, the constable and show-moderator seats → [employment.md](../../subsystems/employment.md) |
 | 6 | **Court** — the owner as sole judge and clerk: docket, summons, court-day overlay, verdict | for go-live | moderation-slate § 14a | ✅ BUILT (MR !774) — the case filed in the act (`--propose`), plead/contest/decide by the jury pool, lapse, reversal rates, Court Day + the verdict line; `conduct appeal` retired ([court.md](../../subsystems/court.md)) |
-| 7 | **The night before** — the rundown into the game, the chapter button, the MCP as the prep agent's hands | for go-live | shows/README; game-mcp-slate | to design |
-| 8 | **Donations and goals** — the goal bar fed by the offering; the money panel on the real feed | for go-live | giving-slate (build 0b) | designed |
+| 7 | **The night before** — the rundown into the game, the chapter button, the MCP as the prep agent's hands | for go-live · ⭐ **settings by path** — legal parameters only, inherited, a child only tightens: each chamber's bounds and tuning live at its path ([legal-code-slate](../society/legal-code-slate.md) § *Settings by path*) · ⭐ **#247** — authorship keyed on the person, not the lineage path (every player shares one today, so no credit reaches anyone) | shows/README; game-mcp-slate | to design |
+| 8 | **Donations and goals** — the goal bar fed by the offering; the money panel on the real feed | for go-live · ⭐ **by path:** forum boards and channels (subjects ride the floor), **votes** under what asked them (forums-full § 6–7), **the wiki** and guild namespaces ([wiki-slate](./wiki-slate.md)), **groups** — a guild's roll under the guild ([groups-by-path-slate](./groups-by-path-slate.md)) | giving-slate (build 0b) | designed |
 | 9 | **Giving back** — a show purse, rewards for being in the game, a standing reserve (held) | for go-live | here; standing-mint-slate Open 4 | to design |
-| 10 | **Go-live notifications** (Discord, socials) | soon after go-live | here | to design |
+| 10 | **Go-live notifications** (Discord, socials) | soon after go-live · **court cases under the court's path** (`<court>/cases/<n>` — [courts-slate](../society/courts-slate.md) § *Courts by path*) | here | to design |
 | 11 | **Title and category sync** to Twitch / YouTube from `program` | soon after go-live | here | to design |
 | 12 | **Polls** (also court day's advisory jury) | soon after go-live | here | ✅ BUILT (MR !774) — one vote substrate (`Vote`/`Ballot`, secret or public) for the show, the jury and the legislature later; `poll ask` host-only until votes become a Subject surface ([votes.md](../../subsystems/votes.md)) |
 | — | **Raids and shoutouts** | later — *"raiding without any viewers is pointless"* | — | parked |
@@ -588,6 +588,17 @@ finishing the bar and the lounge, client changes, a basic lineage for char gen, 
 the real pipeline (*"being able to show not tell is better"*), forums and chat, the front page's demand line, real calendar events —
 into the existing queue, **bundled into ten builds**. The two dates still frame it: the **January soft open** (money that cannot
 break, a box that updates without dropping anyone) and the **public push after the Super Bowl** (what strangers test).
+
+⭐⭐ **Keys before the public push** — the owner: *"I wanna do anything on this list, or anything that affects keys we use for
+long-term recognition."* Anything that changes a key long-lived records point at — a path move, a rename, a re-key — **lands before
+the public push**; after it, every such change is a migration of players' data. The key-moving items, wherever they ride: every
+path move from the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit* — all eight
+designed), **#247** (authorship keyed on the person), the **species binomial renames** (#3), the **personhood flag** rename (species
+`sentient` → personhood — [bestiary-slate](../world/bestiary-slate.md) § 1, with #3), and descriptor banks as a document kind.
+
+**Right after the floor merges (small):** **office holders by path** — the Compact's Speakers onto its body as the Guild Master
+did, offices under any body (§ *The path audit* — *Office holders by path*; the half the floor left out of scope) · the small
+paths: **descriptor banks become a document kind**, **the blueprints cache is deleted**.
 
 **In flight, before any of these:** build-1 — **the floor** (!857) · build-2 — **the one clock** · build-4 — **alpha places** (!870,
 Market Street and Saxonberg) · build-3 — **the money audit**, planned, parked until the weekly reset.
