@@ -19,8 +19,9 @@
  *   a name already listed is not added twice; no house here throws.
  * - `call-out` `{ who }` — the speaker calls a colleague to where it stands
  *   (a bartender fetching the owner out of the back). The colleague walks
- *   as itself (`NPC.answerCall`); nothing happens when `who` is not
- *   standing up anywhere, or works for no house that operates here.
+ *   as itself (`NPC.answerCall`), stood up by the call if he is not
+ *   standing yet; nothing happens when he works for no house that operates
+ *   here.
  */
 
 import type { DialogueEffectHandler } from "../npc/DialogueEffects";
@@ -29,6 +30,7 @@ import { EmploymentApi } from "../../api/employment";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import NPC from "../npc/NPC";
+import type { Stuff } from "../stuff/Stuff";
 
 /** The document kind a venue's list is filed as. */
 const VENUE_LIST_KIND = "venue-list";
@@ -54,7 +56,10 @@ export const CALL_OUT_EFFECT: DialogueEffectHandler = {
   validate: (effect) =>
     typeof effect.who === "string" && effect.who !== "" ? [] : ["call-out requires a string 'who'"],
   async apply({ npc, effect }) {
-    const who = StuffApi.findByTemplatePath(String(effect.who));
+    // ⭐ Load on use: a colleague in the back is stood up by the call, not
+    // only by somebody walking into his room first.
+    const path = String(effect.who);
+    const who = StuffApi.findByTemplatePath(path) ?? (await StuffApi.singleton<Stuff>(path));
     if (!(who instanceof NPC)) return;
     const place = MixinApi.isContainable(npc) ? (npc.getContainer()?.getTemplatePath() ?? "") : "";
     const house = place === "" ? null : EmploymentApi.businessAt(place);

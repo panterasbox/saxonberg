@@ -598,6 +598,7 @@ export default class Login extends LoginBase {
       try {
         species = await StuffApi.singleton<Species>(b.speciesPath);
       } catch (err) {
+        // @quiet the roster line degrades to no species; the sign-in must still complete (logged).
         console.warn(`Login.storedEntry: species '${b.speciesPath}' did not stand`, err);
       }
     }
@@ -621,6 +622,7 @@ export default class Login extends LoginBase {
     } catch (err) {
       // Same rule as `rosterFigures`: a roster that throws is a login the
       // player cannot complete. Degrade to the four base fields.
+      // @quiet a roster that throws is a login the player cannot complete (logged).
       console.warn(`Login.storedEntry: figures for ${b.playerId} degraded`, err);
     }
     return entry;

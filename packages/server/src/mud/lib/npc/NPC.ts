@@ -282,7 +282,9 @@ export class NPC extends NPCBase {
    * there. Only another NPC calls (the `call-out` dialogue effect runs as
    * the speaking NPC) — never eval, never a player's code.
    */
-  @CallSecurity(SecurityPolicies.FromClass(() => NPC))
+  // By module id, not `instanceof`: a class loaded through the clone
+  // pipeline need not be this module's copy of `NPC`.
+  @CallSecurity(SecurityPolicies.FromModule('/lib/npc/NPC#NPC', { includeSubclasses: true }))
   public async answerCall(house: BusinessStuff, place: string): Promise<boolean> {
     const self = this as unknown as Stuff;
     const caller = ExecutionContextApi.getActor() as Stuff | null;

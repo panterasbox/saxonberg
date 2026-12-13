@@ -90,10 +90,13 @@ describe("call-out", () => {
     expect(answer).toHaveBeenCalledWith(house, BAR);
   });
 
-  it("does nothing when the colleague is not standing up anywhere", async () => {
+  it("stands a colleague up by the call when he is not standing yet (load on use)", async () => {
     vi.spyOn(StuffApi, "findByTemplatePath").mockReturnValue(undefined);
+    const stood = vi.spyOn(StuffApi, "singleton").mockResolvedValue(person("/x") as never);
     const businessAt = vi.spyOn(EmploymentApi, "businessAt");
     await CALL_OUT_EFFECT.apply({ npc: bartender, player: person("/p"), effect: { who: "/test/venue/agent/owner" } });
+    expect(stood).toHaveBeenCalledWith("/test/venue/agent/owner");
+    // Not a person who can answer: nothing else happens.
     expect(businessAt).not.toHaveBeenCalled();
   });
 });

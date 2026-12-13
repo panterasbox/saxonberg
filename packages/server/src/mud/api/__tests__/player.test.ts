@@ -454,7 +454,7 @@ describe('PlayerApi', () => {
       const { PersistableApi } = await import('../persistable');
       const view = vi.spyOn(PersistableApi, 'storedViewOf').mockResolvedValue({
         fields: ['Dr', 'Ada', 'Lovelace', 'PhD', '/stuff/idea/species/x', 'a mathematician', 1234],
-        place: { container: '/world/lounge/place/hall' },
+        place: { container: '/test/venue/place/hall' },
       });
       const cloneSpy = vi.spyOn(StuffApi, 'clone');
 
@@ -467,7 +467,7 @@ describe('PlayerApi', () => {
         speciesPath: '/stuff/idea/species/x',
         shortDescription: 'a mathematician',
         lastSeen: 1234,
-        place: { container: '/world/lounge/place/hall' },
+        place: { container: '/test/venue/place/hall' },
       });
       expect(cloneSpy).not.toHaveBeenCalled();
     });

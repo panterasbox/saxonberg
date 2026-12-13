@@ -84,7 +84,6 @@ import type { BusinessStuff } from "@saxonberg/server/mud/api/employment";
 import { DocumentApi } from "@saxonberg/server/mud/api/document";
 import { CallSecurity } from "@saxonberg/server/mud/lib/security/decorators";
 import { SecurityPolicies } from "@saxonberg/server/mud/lib/security/SecurityPolicies";
-import NPC from "@saxonberg/server/mud/lib/npc/NPC";
 
 /**
  * The mixin marker, for `MixinApi.isActive` narrowing. A pack cannot add
@@ -983,10 +982,13 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
 
     // ⭐ Only an NPC handing its OWN ticket (the `tpa-ticket` dialogue
     // effect, which runs as the speaking NPC) — never eval, never a player.
-    @CallSecurity(SecurityPolicies.FromClass(() => NPC, {
-      where: (caller, _target, _method, args) =>
-        (caller as Stuff).stuffId === (args?.[1] as Stuff | undefined)?.stuffId,
-    }))
+    @CallSecurity(SecurityPolicies.AllOf(
+      SecurityPolicies.FromModule("/lib/npc/NPC#NPC", { includeSubclasses: true }),
+      SecurityPolicies.Custom(
+        (caller, _target, _method, args) =>
+          (caller as Stuff).stuffId === (args?.[1] as Stuff | undefined)?.stuffId,
+      ),
+    ))
     async issueTicket(
       agent: BusinessStuff,
       issuer: Stuff,
