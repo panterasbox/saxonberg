@@ -1032,6 +1032,7 @@ ParcelRecord.owner = 0
 ParcelRecord.parentParcel = 0
 ParcelRecord.powerBand = 0
 ParcelRecord.powerOrder = 0
+ParcelRecord.powerPayer = 0
 ParcelRecord.powerSource = 0
 ParcelRecord.published = 0
 ParcelRecord.reach = 0
