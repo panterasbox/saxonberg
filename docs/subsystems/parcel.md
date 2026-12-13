@@ -50,12 +50,13 @@ class ParcelRecord extends Document {
   powerSource: string;          // its own power source's path (alone, or a backup); '' = inherit
   powerOrder: string[];         // seed: the posted order a new meter starts with
   demandResponse: boolean;      // seed: whether a new meter starts enrolled
+  powerPayer: string;           // who pays the premises' power bill (an identity path); '' = inherit → the holder
 }
 ```
 
 ⭐ **`feeder` + `powerBand` are the ENERGY meter** (energy build) — the same
 citation shape as `reach`, for the same reason. `ParcelApi.powerOf(path)` →
-`{ band, feeder, source, parcel, premises }` (longest-prefix then inherit) is
+`{ band, feeder, source, parcel, premises, payer }` (longest-prefix then inherit) is
 the consumption boundary: a thing draws power because its covering parcel's
 line is live, never by walking the interior. `premises` is the extent of the
 first row on the walk that declares a band, a feeder or a source — the

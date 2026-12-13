@@ -634,7 +634,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
         origin = book.locality();
       }
     } else {
-      const payer = await PowerLedger.payerOfHolder(await ParcelApi.ownerOf(extent));
+      const payer = await PowerLedger.payerOfPremises(extent);
       key = payer.ok ? payer.key : '';
     }
     const now = key !== '' && (await ContractApi.arrearsOwed(key, origin)) !== null;
@@ -903,7 +903,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
         enrolled: book.isEnrolled(),
         arrears: await this.arrearsWorded(extent),
         credit: await (async () => {
-          const payer = await PowerLedger.payerOfHolder(await ParcelApi.ownerOf(extent));
+          const payer = await PowerLedger.payerOfPremises(extent);
           const owed = payer.ok ? await this.creditOwedMinor(utility, extent, payer.key) : 0;
           return owed > 0 ? Money.of(owed, BankingApi.compactCurrency()).render() : null;
         })(),
@@ -911,11 +911,11 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     };
   }
 
-  /** What the premises' holder owes its utility, rendered (`2.06 zorkmids`), or `null`. */
+  /** What the premises' payer owes its utility, rendered (`2.06 zorkmids`), or `null`. */
   private async arrearsWorded(extent: string): Promise<string | null> {
-    const owner = await ParcelApi.ownerOf(extent);
-    if (owner === null || owner.kind === 'group') return null;
-    const owed = await ContractApi.arrearsOwed(PowerLedger.debtorKeyOf(owner), extent);
+    const payer = await PowerLedger.payerOfPremises(extent);
+    if (!payer.ok) return null;
+    const owed = await ContractApi.arrearsOwed(payer.key, extent);
     return owed === null ? null : Money.of(owed.owedMinor, BankingApi.compactCurrency()).render();
   }
 
@@ -1247,7 +1247,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     // Arrears first, collected whole when the account covers them — on a
     // day it drew nothing too.
     if (priced && book.locality() === '' && (await this.acrossPen(extent, utility))) {
-      const payer = await PowerLedger.payerOfHolder(await ParcelApi.ownerOf(extent));
+      const payer = await PowerLedger.payerOfPremises(extent);
       if (payer.ok) {
         const house = await EmploymentApi.operatingAccountOf(utility);
         await this.collectArrears(payer, house, extent, `arrears paid for ${premises}`, currency);
@@ -1269,7 +1269,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
         streets.set(book.locality(), list);
         continue;
       }
-      const payer = await PowerLedger.payerOfHolder(await ParcelApi.ownerOf(extent));
+      const payer = await PowerLedger.payerOfPremises(extent);
       if (!payer.ok) {
         await this.unbillable(extent, utility, `${premises} ${payer.why}`);
         book.dropClosed(closed.day);
@@ -1790,6 +1790,23 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       if (err instanceof Refusal && err.reason === 'insufficient-funds') return null;
       throw err;
     }
+  }
+
+  /**
+   * ⭐ Who pays premises `extent`'s bill: the payer its ground names
+   * (`powerPayer`, the first up the parcel walk — the owner's ruling,
+   * 2026-12-12: the Treasury pays Saxonberg's electricity), else its title
+   * holder (D2).
+   */
+  private static async payerOfPremises(extent: string): Promise<Payer> {
+    const named = ParcelApi.powerOf(extent).payer ?? null;
+    if (named === null) return PowerLedger.payerOfHolder(await ParcelApi.ownerOf(extent));
+    // The Treasury is no house: its account is the one state account.
+    const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
+    if ((await BankingApi.ownerKeyOf(treasury)) === named) {
+      return { ok: true, account: treasury, key: named, kind: 'organization' };
+    }
+    return PowerLedger.payerOfHolder({ kind: 'organization', templatePath: named });
   }
 
   /**

@@ -73,6 +73,8 @@ export interface RequiredTitle {
   powerOrder?: string[];
   /** Whether this premises' power meter starts enrolled in demand response (power-utility S11). */
   demandResponse?: boolean;
+  /** Who pays the power bill of the premises on this ground: an account owner's identity path (alpha-places). */
+  powerPayer?: string;
 }
 
 export interface PackRequires {

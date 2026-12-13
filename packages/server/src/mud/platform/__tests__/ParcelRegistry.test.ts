@@ -116,6 +116,7 @@ function seedParcel(entry: {
   powerSource?: string;
   powerOrder?: string[];
   demandResponse?: boolean;
+  powerPayer?: string;
 }): void {
   col("parcels").push({
     _id: `seed-${++idCounter}`,
@@ -133,6 +134,7 @@ function seedParcel(entry: {
     ...(entry.powerSource !== undefined ? { powerSource: entry.powerSource } : {}),
     ...(entry.powerOrder !== undefined ? { powerOrder: entry.powerOrder } : {}),
     ...(entry.demandResponse !== undefined ? { demandResponse: entry.demandResponse } : {}),
+    ...(entry.powerPayer !== undefined ? { powerPayer: entry.powerPayer } : {}),
   });
 }
 
@@ -789,6 +791,34 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     const p = ParcelApi.powerOf("/world/terminus/city/mayfield-row/seznick-house");
     expect(p.band).toBe("domestic"); // its own
     expect(p.feeder).toBe("terminus-main:mayfield"); // the district's
+  });
+
+  it("⭐ the payer a city's parcel names covers every premises under it; none named, the holder pays", async () => {
+    // The owner, 2026-12-12: the Treasury pays Saxonberg's electricity.
+    seedParcel({
+      extent: "/world/saxonberg",
+      owner: { kind: "organization", templatePath: "/compact/executive" },
+      powerPayer: "/compact/treasury",
+    });
+    seedParcel({
+      extent: "/world/saxonberg/post/place/post",
+      owner: { kind: "organization", templatePath: "/world/saxonberg/post/idea/saxonberg-post" },
+      parentParcel: "/world/saxonberg",
+      feeder: "saxonberg-main:square",
+      powerBand: "commercial",
+    });
+    seedParcel({
+      extent: "/world/market-street/shop",
+      owner: { kind: "group", name: "market-street" },
+      feeder: "market-street:alley",
+      powerBand: "commercial",
+    });
+    await boot();
+
+    const post = ParcelApi.powerOf("/world/saxonberg/post/place/post");
+    expect(post.payer).toBe("/compact/treasury");
+    expect(post.premises).toBe("/world/saxonberg/post/place/post"); // a payer makes no premises
+    expect(ParcelApi.powerOf("/world/market-street/shop").payer).toBeNull();
   });
 
   it("⚠ ground nothing reaches or declares reads off-grid with no line", async () => {

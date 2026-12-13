@@ -563,6 +563,15 @@ function readRequires(m: Record<string, unknown>, file: string): PackRequires {
       }
       entry.demandResponse = t.demandResponse;
     }
+    if (t.powerPayer !== undefined) {
+      if (typeof t.powerPayer !== 'string' || !isAbsolutePath(t.powerPayer)) {
+        throw new Error(
+          `PackApi: manifest at ${file}: title '${t.extent}' has a malformed powerPayer ` +
+            `(expected an absolute identity path)`,
+        );
+      }
+      entry.powerPayer = t.powerPayer;
+    }
     if (t.parentParcel !== undefined) {
       if (!isAbsolutePath(t.parentParcel)) {
         throw new Error(`PackApi: manifest at ${file}: title '${t.extent}' has a malformed parentParcel`);
@@ -3740,6 +3749,7 @@ async function applyRequiresFor(
     if (t.powerSource !== undefined) claim.powerSource = t.powerSource;
     if (t.powerOrder !== undefined) claim.powerOrder = [...t.powerOrder];
     if (t.demandResponse !== undefined) claim.demandResponse = t.demandResponse;
+    if (t.powerPayer !== undefined) claim.powerPayer = t.powerPayer;
     const r = await ParcelApi.grant(claim);
     switch (r.outcome) {
       case 'granted': out.titlesGranted.push(t.extent); break;

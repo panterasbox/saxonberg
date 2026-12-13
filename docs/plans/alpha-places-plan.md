@@ -36,7 +36,7 @@ Nothing here is open. Both this plan and the requirements carry each ruling.
 | F2 `tradeOnly` on `Stock` | **kept** |
 | ~~F3 the flag~~ | ⛔ REMOVED (owner, 2026-12-12) |
 | ~~F4 the bell~~ | ⛔ REMOVED (owner, 2026-12-12) |
-| F5 `watches` on `OnAirSign` | **kept** |
+| ~~F5 `watches` on `OnAirSign`~~ | ⛔ REMOVED (owner, 2026-12-12) — the green room's lamp is cut; the set's plain sign stays |
 
 ### The requirements, corrected (the same day; the requirements doc now says each)
 
@@ -47,7 +47,7 @@ Nothing here is open. Both this plan and the requirements carry each ruling.
    jar — D16) and for the crossing through a keyed door.
 4. `go <door>` passes a keyed door; `open` does not (a bolted door opens for nobody — `unlock` is how a named person
    lets others through).
-5. The green room's lamp watches the set (D19).
+5. ~~The green room's lamp watches the set (D19).~~ ⛔ REMOVED (owner, 2026-12-12).
 6. A booth is two short rows and a prop line (D1).
 7. The Post is an organization this build authors (D28).
 8. The kernel's share is nine small pieces; tea is three rows in two trade packs; the plan is W0–W8.
@@ -202,7 +202,7 @@ concept's synonyms in `mud/lib`, `mud/api` and the packs' `src/`.
 | N5 | `TpaBooth` — the booth: a singleton vessel that keeps the Authority's house rule | `tpa/src/thing/TpaBooth.ts` | *a room you step into* + *the house rule's list*. Genuinely new class; `TpaTerminal` is unchanged (C2) |
 | N6 | document kind `tpa-booth-list` — who kept a booth too long, and when | `tpa` (`content/kinds/` + `/system/tpa/records/booth-list`) | *the house rule's list* — Dave's document shape with times |
 | N7 | `tradeOnly` on `Stock`; `count` on `SaleRequest` and `buy.yaml`; skin keys `greet` / `served` | `Stock.ts`, `ForSale.ts`, `buy.yaml`, `Attendant.ts` | *trade only*, *an unstaffed counter* |
-| N8 | ⛔ the flag/bell half REMOVED in review (the owner, 2026-12-12) — ~~`OfficeFlagstaff` (a staff that reports an office's presence in a named place) and `OfficeBell` (a bell whose ring reaches an office's holder) — two thin platform classes (F3, F4)~~; `watches` on `OnAirSign` | `mud/platform/thing/OfficeFlagstaff.ts`, `OfficeBell.ts`, `OnAirSign.ts` | *a flag*, *a bell*. Genuinely new classes by the owner's ruling: `OfficeFlagstaff extends Flagstaff`, `OfficeBell extends Bell`, each a different thing from its base (a ship's colors · a cast bell), so each takes its own name |
+| N8 | ⛔ the flag/bell half REMOVED in review (the owner, 2026-12-12) — ~~`OfficeFlagstaff` (a staff that reports an office's presence in a named place) and `OfficeBell` (a bell whose ring reaches an office's holder) — two thin platform classes (F3, F4)~~; ~~`watches` on `OnAirSign`~~ ⛔ REMOVED (owner, 2026-12-12) | ~~`mud/platform/thing/OfficeFlagstaff.ts`, `OfficeBell.ts`, `OnAirSign.ts`~~ | *a flag*, *a bell*. Genuinely new classes by the owner's ruling: `OfficeFlagstaff extends Flagstaff`, `OfficeBell extends Bell`, each a different thing from its base (a ship's colors · a cast bell), so each takes its own name |
 | N9 | reasons rows: `tpa` `booth-listed`, `booth-occupied`; platform `trade-only`, `short-shelf`, ~~`bell-rang`~~ (removed, owner 2026-12-12) | `content/reasons/` | rows of the shipped `reasons` kind |
 
 **The slate's ledger, row by row**
@@ -237,7 +237,7 @@ concept's synonyms in `mud/lib`, `mud/api` and the packs' `src/`.
 | N5 | the list is N6 | the booth reacts in its own `canEnter` / `onContainableAdded`; `FastTravel.ride` never asks whether the arrival is a booth | no new move; show-out is `ContainmentApi.move` | a booth is the thing with the rule |
 | N6 | yes — a document, read by path | n/a | n/a | n/a |
 | N7 | fields and an argument | the counter decides inside `sell` | `count` is `buy`'s, not a `buy-many` | `Stock`: *"holds, prices and attends"* |
-| N8 | row fields | each is read by its own thing | n/a | each new class's sentence is exactly its one job; `watches` is the sign's own question about a room |
+| N8 | row fields | each is read by its own thing | n/a | each new class's sentence is exactly its one job; ~~`watches` is the sign's own question about a room~~ ⛔ REMOVED (owner, 2026-12-12) |
 | N9 | rows | n/a | n/a | n/a |
 
 ## ⭐⭐⭐ The surface, by kind
@@ -256,7 +256,7 @@ concept's synonyms in `mud/lib`, `mud/api` and the packs' `src/`.
 | `isTradeOnly()` / `setTradeOnly()`; `sell` honours `sale.count` and says `greet` / `served` | `Stock` (kernel base) | 40 rows | the counter's own rule and voice |
 | ~~`getReports()` / `setReports()`, `flyingFor()`~~ | ~~`OfficeFlagstaff`~~ | ~~new — every row states it~~ | ⛔ REMOVED (owner, 2026-12-12) |
 | ~~`getAnswersTo()` / `setAnswersTo()`; `struck()` override; `owedNotices(playerId)`~~ | ~~`OfficeBell`~~ | ~~new — every row states it~~ | ⛔ REMOVED (owner, 2026-12-12) |
-| `getWatches()` / `setWatches()`; `isLit()` reads the watched place | `OnAirSign` | two rows | kept on the sign (F5, ruled) |
+| ~~`getWatches()` / `setWatches()`; `isLit()` reads the watched place~~ | `OnAirSign` | two rows | ⛔ REMOVED (owner, 2026-12-12) |
 | `FastTravel.ride` — passes `narration`; marks `hints.tpa-jump` | `FastTravelMixin` | `TpaTerminal` | the ride's own words |
 
 **Protocols / interfaces** — none new. `canEnter` and `onContainableAdded` are the shipped witness hooks.
@@ -274,7 +274,7 @@ because it is a filed record the Authority's holder can read and edit by path (t
 | `tradeOnly` | `Stock` | 4 | 44 Stock rows |
 | ~~`reports`~~ | ~~`OfficeFlagstaff`~~ | ~~1 (placed twice)~~ | ⛔ REMOVED (owner, 2026-12-12) |
 | ~~`answersTo`, `unanswered` (runtime, persisted)~~ | ~~`OfficeBell`~~ | ~~1~~ | ⛔ REMOVED (owner, 2026-12-12) |
-| `watches` | `OnAirSign` | 1 | 4 rows (2 shipped + 2) |
+| ~~`watches`~~ | `OnAirSign` | 1 | ⛔ REMOVED (owner, 2026-12-12) |
 | `askAfterS`, `showOutAfterS`, `listAfter`, `listTermS` | `TpaBooth` | the kind row | every booth |
 | `skin.greet`, `skin.served` | (existing map) | 5 | no new field |
 
@@ -326,7 +326,7 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   sits beside `SeatKey` (a seat's *shape* key): the same seat, the other secret. The trade-only rule sits beside
   `ForSale.purchaserOf`. The list sits beside Dave's eighty-six document and beside moderation's place ban
   (`moderation_events`); the Authority is not a moderating seat and the requirements' appeal is the Authority's own, so
-  the document, not a sanction. The flag and the green-room lamp sit beside `OnAirSign`.
+  the document, not a sanction. ~~The flag and the green-room lamp sit beside `OnAirSign`.~~ (both ⛔ REMOVED, owner, 2026-12-12)
 - **C2 — unifying, or adding a head.** ⭐ *Should `TpaTerminal` simply be placeable in a vessel?* Yes, and that is the
   plan: **there is still one terminal class.** The booth is not a terminal; it is the room, and the console inside is an
   ordinary `TpaTerminal` row. Making the booth *be* the node (one row per booth) would need a second class composing
@@ -335,7 +335,7 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
   locks-requirements' *a lock is a set of conditions*, of which this is the second. No survivor: nothing is replaced.
 - **C3 — generic names.** `AccessRecord` says what it is (the record a lock reads). `reports`, `answersTo`,
   `watches` are each one authored reference on one thing.
-- **C4 — look-alikes after this build.** `OnAirSign.watches` and the office's flagstaff are both *a fixture that says
+- **C4 — look-alikes after this build.** ⛔ Moot — both REMOVED in review (owner, 2026-12-12). `OnAirSign.watches` and the office's flagstaff are both *a fixture that says
   whether somebody is in a named room*. Two, with different questions (on air · holds an office) and different outputs
   (light · words). Debt, named: the third consumer is [display-manifestation-slate](../slates/client/display-manifestation-slate.md)
   (a thing whose row names what it shows), and it should take both.
@@ -431,8 +431,9 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
 
 **The office's signals**
 
-- **D19 — `OnAirSign.watches`** — the path of the place it reads; unset, its own place. The watched place is found
-  live (`StuffApi.findByTemplatePath`); not standing means nobody is there.
+- ⛔ REMOVED in review (the owner, 2026-12-12): the green room's lamp is cut; the set's plain ON AIR sign stays.
+  ~~**D19 — `OnAirSign.watches`** — the path of the place it reads; unset, its own place. The watched place is found
+  live (`StuffApi.findByTemplatePath`); not standing means nobody is there.~~
 - ⛔ REMOVED in review (the owner, 2026-12-12): both assumed the PM works from the office; the owner works from the studio and the bar. ~~**D20 — the flag is an `OfficeFlagstaff` row** (`mud/platform/thing/OfficeFlagstaff.ts`, `extends Flagstaff`; it takes
   no physical flag — `canPlace` refuses with the shipped `only-a-flag` family's words). `reports: { office, place }`, both required. A reporting staff's long description says it
   flies or is bare (`OnAirSign`'s shape). Presence is read synchronously off the watched place; **who holds the office
@@ -491,7 +492,7 @@ reads `seatIn`, `routes` or `boardLabel` (grep `findWhereDataHas` at W2 to confi
 | `tradeOnly` | `Stock` | every counter may be trade-only; four are | RULED F2 — kept (4 of 44) |
 | ~~`reports`~~ | ~~`OfficeFlagstaff`~~ | ~~every office's flagstaff reports one~~ | ⛔ REMOVED (owner, 2026-12-12) |
 | ~~`answersTo`, `unanswered`~~ | ~~`OfficeBell`~~ | ~~every office's bell answers to one~~ | ⛔ REMOVED (owner, 2026-12-12) |
-| `watches` | `OnAirSign` | every sign may watch another room; one does | RULED F5 — kept (1 of 4) |
+| ~~`watches`~~ | `OnAirSign` | ~~every sign may watch another room; one does~~ | ⛔ REMOVED (owner, 2026-12-12) |
 | `exitWords` seam | `ExitableVessel` | every vessel words its own door; three keep the default | 1 of 4 classes overrides — a default that is the right answer, not a "no" |
 | `narration` | `TeleportOptions` | any teleport may be worded by its caller | one caller of many; an option, absent elsewhere |
 | the house rule, the clocks | `TpaBooth` | every booth keeps the rule | 2 of 2 |
@@ -637,7 +638,7 @@ a counter with a voice says it; `tip` names the jar; an `Extra` serves an order.
 
 ### W4 — the office's signals (D19, D20, D20b)
 
-> ⛔ REMOVED in review (the owner, 2026-12-12): both assumed the PM works from the office; the owner works from the studio and the bar. Only D19 (`OnAirSign.watches`) stands from W4; the flag, the bell, `OfficeBook`, `owedOfficeNotices` and the ringer on `struck()` are gone, and `lint:on-create` is back to 72.
+> ⛔ REMOVED in review (the owner, 2026-12-12): both assumed the PM works from the office; the owner works from the studio and the bar. D19 (`OnAirSign.watches`) was then REMOVED too (owner, 2026-12-12) — nothing of W4 stands; the flag, the bell, `OfficeBook`, `owedOfficeNotices` and the ringer on `struck()` are gone, and `lint:on-create` is back to 72.
 
 `OnAirSign.watches`, `OfficeFlagstaff`, `OfficeBell` (and the owed-notice attach — D20b), the `bell-rang` reason; unit tests; `display.md` is not
 touched (no screen). **Acceptance:** a sign lights for a broadcaster in the watched room; the staff reads *flies* with
@@ -689,7 +690,7 @@ The zone, the Locality, the 22 places, the booth set, the Buttonwood (Business, 
 material, sack and recipe in `trade-cooking` / `trade-hospitality`), the Post (D28) and its tips box, the Saxonberg intertie, feeder and street lighting (D25), the four keyed
 doors, the watch-house, the courthouse, the Archive, the Central Bank, B Street, the guild's hall (its board shows a
 count — prose that names `house roster`, no names), the studio's set (the shipped broadcast desk, an `OnAirSign`) and
-green room (a sign that `watches` the set, the crew's jar), the Mall, the gate, the PM's office (the bell, the roped
+green room (~~a sign that `watches` the set~~ ⛔ REMOVED, owner, 2026-12-12; the crew's jar), the Mall, the gate, the PM's office (the bell, the roped
 stair), the two staffs, the three lots. Title extents per pen. **Acceptance:** `look` in every place by day and at
 night; steps 10, 11, 14 by hand. **Commit:** `feat(saxonberg): the alpha's city — the Square to the Prime Minister's
 office`.
@@ -704,8 +705,11 @@ office`.
 > Product gaps left: no `court docket` subcommand (prose names `court`); the Buttonwood's board has no command; the
 > Post's charter does not exist (its framed article is slate prose); `menu` prints the shipped *On the menu:* not the
 > transcript's one line; the Extra may present as *A barista*; the vacant EIC chair raises a derived opening.
-> ⚠ Arrears: the premises' pens are billed at midnight with no money. `lint:location-graph` +2 (a stop inside a booth
-> is not seen as an entrance) and `lint:material-classes` (d) +15 (tea's unauthored capabilities) → W7 / review.
+> ⚠ Arrears: the premises' pens are billed at midnight with no money → fixed: the Treasury pays. `lint:location-graph`
+> +2 (a stop inside a booth is not seen as an entrance) and `lint:material-classes` (d) +15 (tea's unauthored
+> capabilities) → W7 / review.
+> ⭐ The Treasury pays the capital's electricity (the owner, 2026-12-12): a title claim's `powerPayer`, inherited down
+> the parcel walk, names `/compact/treasury` once on `/world/saxonberg`; Saxonberg's Compact Utility sets `billsOwn`.
 
 ### W7 — the moves and the repoints (D21–D23, D26, D27)
 
@@ -932,7 +936,7 @@ Nothing unmapped, and nothing waits on a ruling.
 - **The runners' list, the grant, the price list** → eternal-city-slate.
 - **What else in the kernel belongs in a content pack** — a later sweep the owner named in review (2026-12-12, after the
   PM's bell and flag were found in `packages/server`). This build's candidates: `hints.tpa-jump` declared on
-  `MobileMixin`; `OnAirSign.watches` (the show, already slated to leave — the-show-as-a-pack); the platform kind
+  `MobileMixin`; ~~`OnAirSign.watches`~~ (⛔ removed, owner, 2026-12-12); the platform kind
   `office-appointed` naming `banksAt: goodkin`; `fasttravel.bornWithNodes` in platform settings citing locality rows.
 
 ## Critical files

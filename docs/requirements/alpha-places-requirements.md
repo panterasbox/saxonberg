@@ -248,8 +248,8 @@ You drop ⊙5 into the Post's tips box.
 - At a booth, someone leaving: *Sasha steps into the TPA booth. The console chimes.*
 - Someone arriving: *The console in the TPA booth chimes, and Sasha steps out.*
 - Someone shown out: *The console in the TPA booth chimes twice, and Sasha steps out.*
-- The ON AIR lamp in the studio's set, and the small one in the green room: lit while somebody on the set is on the
-  air (the green room's lamp watches the set — new here).
+- The ON AIR lamp in the studio's set: lit while somebody on the set is on the air. (⛔ The green room's small lamp
+  that watched the set was REMOVED in review — the owner, 2026-12-12.)
 
 ### Names
 
@@ -283,6 +283,7 @@ TPA stop names on the board: **Market Street**, **Saxonberg**.
 - **The Saxonberg Post** has two moderator seats, hired from the Moderators' Guild. Its Editor in Chief appoints; while
   that chair is vacant the Prime Minister does, as for every unheld seat.
 - **The runner's seat** at Dave's Bar is open to anyone by `job apply`.
+- The Treasury pays Saxonberg's electricity (the owner, 2026-12-12).
 
 ### What happens on its own
 

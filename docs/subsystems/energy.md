@@ -362,6 +362,22 @@ account, a Business's operating account, a locality's treasury (street
 lighting). ⚠ A holder with **no account** (a group) across a pen is a
 recorded authoring diagnostic at every settle — never a silent skip.
 
+⭐ **Who pays is the ground's to say** (alpha-places, the owner 2026-12-12:
+*"treasury pays"*). A title claim's **`powerPayer`** names the account owner
+a premises' bill goes to — `/compact/treasury` for the Treasury (the one
+state account), a house's path for a house — inherited down the parcel walk
+like `feeder` (`ParcelApi.powerOf(…).payer`), so a city declares it **once**
+on its own parcel. Nothing named up the walk: the title holder pays, as
+above. The named payer is billed, owes the arrears and earns the credit;
+the holder is never touched. The pen rule still decides *whether* a bill
+posts. **Saxonberg** names the Treasury on `/world/saxonberg` (the platform
+manifest), and its Compact Utility sets `billsOwn`, so the executive's own
+premises are billed too: each midnight the Treasury pays the utility for
+the capital's day, and the utility pays the intertie's import out of it —
+Treasury → utility → beyond, a leg each on the ledger. The streets already
+bill Saxonberg's treasury, which is the Treasury. A Treasury short of a day
+carries the arrears itself. Market Street and Terminus name no payer.
+
 The utility's operator reads its side on **`house book`**: one `power: …`
 line per leg of the latest settle (`BankingApi.latestDayOf`, worded from the
 payee's side by `LedgerEntry.bookLineFor`), and arrears owed to it under

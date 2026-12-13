@@ -7,14 +7,19 @@
 # enterprise's price. Its house is kept at the intertie, where the import
 # is metered.
 #
-# ⭐ Money follows the pen (energy.md § The midnight settle): premises held
-# by the Prime Minister's office are inside the utility's pen and post
-# nothing; the Post's, the Constabulary's, the Archive's, the guild's and
-# the studios' are other pens, and are billed at midnight.
+# ⭐ The Treasury pays the capital's electricity (the owner, 2026-12-12):
+# every Saxonberg premises names `/compact/treasury` as its payer (the
+# `/world/saxonberg` claim's `powerPayer`), and the streets bill the
+# city's treasury, which is the Treasury's. So the utility bills its own
+# pen too (`billsOwn`) — the Prime Minister's office's premises are
+# metered and paid for like the rest, and what the Treasury pays is what
+# the intertie's import costs. Money moves Treasury → utility → beyond,
+# one leg each, on the ledger.
 extends: /platform/idea/kind/office-appointed
 class: /system/energy/idea/Utility
 data:
   name: Compact Utility
+  billsOwn: true
   feeders: [saxonberg-main]
   operatingLocations:
     - /world/saxonberg/thing/intertie
