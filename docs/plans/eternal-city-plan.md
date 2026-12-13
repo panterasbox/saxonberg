@@ -921,3 +921,7 @@ test-fixtures 298, trade-haulage 40, energy 186 ✓ (eternal-city, saxonberg-lou
   `storedRosterBodyOf` reads the record in `Named.fullName`'s layout and matches a live body's `getFullName`.
 - **/finalize re-runs:** eternal-city step 12 (the restart: re-login against a restored body at the merchant) and
   first-hour step 19 (the same timeout on master); any drive step that re-logs in (`awaitRoster`).
+
+### /finalize drive (2026-12-12, after the audit fixes and the master merge)
+
+One narrowed live world on a fresh local DB, run 6 (682 s): Eternal City **12 / 17**. Green: 1, 2 (via 12b), 3, 4, 5, 6, 7, 8, 9, 9a, 12a, 12b. Steps 12a and 12b turned green only after the answerCall and issueTicket gates moved to the acting NPC. Runs 1, 3 and 4 had the frame-caller gate, which denied Dave's call-out. Waived by the owner: 10, 11, 12c, 12d ("yes I waive whatever", 2026-12-12, the money audit). **Not driven, no waiver: 12.** After the restart, `look` timed out in run 6. Step 12 was green in runs 2 and 4. The flake is #305. Fold live 4–7 green in run 6 (fold step 7 red in runs 1–3 and 5, #305).
