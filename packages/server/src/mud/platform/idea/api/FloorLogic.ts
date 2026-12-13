@@ -2145,9 +2145,14 @@ export class FloorLogic extends ApiLogic {
     const roll = await this.rollFor(body, house);
     const total = roll.reduce((sum, m) => sum + m.scalar, 0);
     const roomPath = body.roomPath(house.key);
-    const room = await this.asWorld(async () =>
-      (await SubjectApi.subjectAt(roomPath)) !== null ? { path: roomPath, readers: await SubjectApi.readersWord(roomPath) } : null,
-    );
+    // ⚠ D219: `subjectAt` is gated to its callers, so it is asked in the
+    // floor's own frame — a world read's frame is the system's, not ours.
+    // The reader has been asked at the door (`readRefusal`): only the
+    // readers word is the world's read.
+    const room =
+      (await SubjectApi.subjectAt(roomPath)) !== null
+        ? { path: roomPath, readers: await this.asWorld(() => SubjectApi.readersWord(roomPath)) }
+        : null;
     const waiting: ChamberView['waiting'] = [];
     const held: ChamberView['held'] = [];
     for (const bill of bills) {

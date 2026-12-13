@@ -36,6 +36,7 @@ import { SubjectApi } from '../../../../api/subject';
 import { PlayerApi } from '../../../../api/player';
 import { MessageApi } from '../../../../api/message';
 import { VoteApi } from '../../../../api/vote';
+import { SubjectLogic } from '../SubjectLogic';
 import { Office } from '../../../../lib/governance/Office';
 import { Body } from '../../../../lib/governance/Body';
 import { BillLedger, type BillRecord } from '../../../../lib/governance/BillLedger';
@@ -322,6 +323,18 @@ describe('#10 — an author off the body\'s readers is told nothing of it (D218)
 });
 
 describe('#8 — a subject read by its path is gated to its callers (D219)', () => {
+  it("⭐ the floor asks it in its own frame — `chamber` reads the house's room (the drive found it read in the world's)", async () => {
+    const body = fixture();
+    rigMember(body);
+    vi.spyOn(proto() as never, 'holderOfSeat' as never).mockImplementation((async () => null) as never);
+    const room = vi.spyOn(SubjectLogic.prototype, 'subjectAt').mockResolvedValue({ getPath: () => `${ASSEMBLY}/members` } as never);
+    vi.spyOn(SubjectApi, 'readersWord').mockResolvedValue('private');
+    const raw = logic() as unknown as { chamberOf(body: Body, house: unknown, bills: BillRecord[]): Promise<{ room: unknown }> };
+    const view = await raw.chamberOf(body, body.getHouses()[0], []);
+    expect(view.room).toEqual({ path: `${ASSEMBLY}/members`, readers: 'private' });
+    expect(room).toHaveBeenCalledWith(`${ASSEMBLY}/members`);
+  });
+
   it("subjectAt and audienceOf refuse anyone else — they would name a private subject's title and readers", async () => {
     const stranger = makeStuff(() => new BodyCatalogue());
     const as = <T>(fn: () => Promise<T>): Promise<T> =>
