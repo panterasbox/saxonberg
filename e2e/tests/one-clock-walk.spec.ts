@@ -13,7 +13,12 @@ import { openWorldAs, runCommand } from './helpers';
  *  10. `sleep --for 20m` on the hall's bed, the clock moved past it, and
  *      the sleeper wakes on their own with the nap's line;
  *  11. bare `calendar` leads with the day ahead in real time.
+ *
+ * The transcript moments (the rescue, the nap, the calendar) are
+ * screenshotted for a person to read: `ONE_CLOCK_WALK_OUT` names the directory.
  */
+
+const OUT = process.env.ONE_CLOCK_WALK_OUT ?? 'test-results/one-clock-walk';
 
 const SHOP = '/world/testbed/building/place/shop';
 const HALL = '/world/testbed/building/place/hall';
@@ -21,6 +26,20 @@ const STAND_IN = '/world/testbed/agent/stand-in';
 
 async function transcript(page: Page): Promise<string> {
   return page.getByTestId('terminal').innerText();
+}
+
+async function snap(page: Page, name: string): Promise<void> {
+  // The transcript does not follow a reply that lands below the fold: scroll
+  // it to the newest line, or the shot shows the act's question and not its answer.
+  await page
+    .getByTestId('terminal')
+    .evaluate((t) => {
+      for (const el of [t, ...Array.from(t.querySelectorAll('*'))]) {
+        if (el.scrollHeight > el.clientHeight + 4) el.scrollTop = el.scrollHeight;
+      }
+    })
+    .catch(() => undefined);
+  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
 }
 
 /** Run `cmd`, wait for a reply matching `reply`; return what it added. */
@@ -58,7 +77,8 @@ test.describe('the one clock — walked', () => {
       const cloned = await sayAwaiting(wiz.page, `clone ${STAND_IN} --here`, /→ [^(]*\([^)]+\)/);
       const id = /→ [^(]*\(([^)]+)\)/.exec(cloned)?.[1] ?? '';
       expect(id, cloned).not.toBe('');
-      const staged = await sayAwaiting(wiz.page, `testharness body-dying #${id} exsanguination`, /dying|not dying|cannot/);
+      // The awaited words are the reply's: the echoed command reads `body-dying` too.
+      const staged = await sayAwaiting(wiz.page, `testharness body-dying #${id} exsanguination`, /is dying of|is not dying|cannot|can't/);
       expect(staged).toMatch(/is dying of exsanguination — \d+s left\./);
       const seen = await sayAwaiting(medic.page, `assess #${id}`, /is dying/);
       expect(seen).toMatch(/is dying/);
@@ -67,6 +87,7 @@ test.describe('the one clock — walked', () => {
       expect(treated).toMatch(/is no longer dying\. The wound still needs stitching\./);
       // The room saw the act.
       await expect(wiz.page.getByTestId('terminal')).toContainText(/presses both hands over .+'s wound\./, { timeout: 20_000 });
+      await snap(medic.page, 'step4-treat-rescue');
     } finally {
       await medic.close();
       await wiz.close();
@@ -84,6 +105,7 @@ test.describe('the one clock — walked', () => {
       await expect(me.page.getByTestId('terminal')).toContainText('You wake after twenty minutes, a little less tired.', {
         timeout: 30_000,
       });
+      await snap(me.page, 'step10-sleep-for');
     } finally {
       await wiz.close();
       await me.close();
@@ -98,6 +120,7 @@ test.describe('the one clock — walked', () => {
       expect(said).toMatch(/(Sunset|Sunrise) in (about .+|under a minute)\./);
       // The hall is the testbed venue's, open 08:00–22:00: it closes or opens.
       expect(said).toMatch(/The testbed hall (closes|opens) in (about .+|under a minute)\./);
+      await snap(page, 'step11-calendar');
     } finally {
       await close();
     }

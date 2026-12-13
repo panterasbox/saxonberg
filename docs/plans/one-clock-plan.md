@@ -925,3 +925,22 @@ longer dying."* (D10). Step 9 — *"You drag a stand-in back from the edge."* (D
 - **A cold, shivering body burns less food than a warm one** — #317 (D8).
 - The lit hearth does not warm the air a body reads (269.5 K in the shop by the fire) — thermal.md already lists the
   indoor convection as a follow-on; the drive no longer relies on it.
+
+**W7d, 2026-12-13 — the body row fixed, step 3 re-driven, the walk walked.**
+- **The BODY row reads a current body.** A card's projection holds the world still (crowded-rooms D9), so every
+  reconcile-on-read getter the row reaches (metabolism, sleep, conditions, the mind) answered as banked. A body's
+  projection to ITSELF no longer holds (`projectStuffInto`): one reader, so the world cannot depend on who looked —
+  it is the read `score` makes. Anyone else's projection still reads as banked (unit test pins both;
+  perception.md updated). The drive's `score` glances are gone.
+- **Step 3 re-run** (`-t "3 ·"`, `reset:db`, `WIRE_BOOT=1 WIRE_PORT=2013`, `drive-11.log`): green, 4 min 56 s
+  (boot 186 s). The row alone read `hungry`/`thirsty`/`drowsy` at satiation 23.6, hydration 27.9; after the meal
+  `fed`/`fine`.
+- ⚠ The live shelf still re-projects only when something pokes it: a body nobody acts on has no wake for its
+  metabolism (thermal and sleep have one), so a fully idle shelf can still lag until the next act or read.
+
+**Walk record** (`e2e/tests/one-clock-walk.spec.ts`, server 2012 + vite 5173, test world): run 1 on a fresh world
+**4 of 4 stations green** (15 s). Spec fixes: the screenshot scrolls the transcript first; step 4's awaited reply
+no longer matches its own echoed `body-dying` (a flake in run 3). Run 2 on a kept world failed step 10 only because
+run 1's sleeper still lay on the bed (*"a bed is occupied"*). Found: `lie bed` then `sleep --for` reads *"You lie
+down."* twice over; the refusal *"a bed is occupied"* is lower-case with no period; `assess` prints *"a stand-in is
+dying."* twice, lower-case. Screenshots: the build's scratchpad `walk-shots/`.
