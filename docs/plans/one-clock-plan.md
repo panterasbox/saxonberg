@@ -630,6 +630,15 @@ Acceptance: those tests; `lint:controller-rows`. Commit `feat(calendar): the day
 
 Commit `test(one-clock): the drive, the staging tools, the docs (one-clock W7)`.
 
+> ✅ **W7a done** (`4fb5e07b41`, written, not run): `testharness body-dying` (each cause staged through its own
+> driver's public surface — no bare `beginDying`) and `soil-moisture`; the blocking drive, the soak drive, the walk.
+> Open for W4: **asphyxiation cannot be staged** — the breath's window opens only inside `respirationDrainTick` via the
+> protected `reconcileAnoxiaCascade`, and in air any reassess recovers instead; W4 adds one narrow public member on
+> `RespirationMixin` to run the cascade, and the tool then stages it. Found: **no player verb reads the law** (the
+> requirements' step 1 says *"`law` shows 1.2"*; there is no `law` verb), so step 1 reads the installed law document
+> (staged) — flagged for the owner, not invented. `assess` prints minutes only for a proficient medic, so step 4 reads
+> the window from the staging tool. Step 11's tolerance is 5 % plus half the clock app's rounding step.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
