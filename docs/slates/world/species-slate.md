@@ -318,12 +318,76 @@ or as a **starting seed** (a claim at birth that fades like any evidence while y
    wrong until the sweep.
 4. **The values are content** — on the species row, whoever holds its pen (the species pack today, tier B).
 
-### ⚠ A gap: knowing a species' name is knowledge (2026-12-13)
+### ⭐⭐⭐ Identifying a creature — a rung, from marks, perception and two kinds of knowing (2026-12-13) **[DECIDED in shape — the owner: *"yeah okay write this down. we'll want to do it with our other species work"*]**
 
-The lambret raised it: most people should not know what a rare creature is called — *"a ring-tailed creature, its tail rings
-glowing"* until they have learned the field guide, *"a lambret"* after. Competence buys detail, never access. **Today the handle
-chain names a creature's species to everyone** ([presentation.md](../../subsystems/presentation.md)); recognizing a species by what
-you know is undesigned. Recorded, not designed.
+The owner: *"being able to recognize which species an organism is needs to be discipline bound. but we also need the species
+themselves to have some sort of recognizable property … at some rungs of the living tree species blend together. none of this
+variance is modelled, and we'll wanna let people get better or worse at identifying things by the species."* And the question
+that completed it: *"why is it easy to know a troll is a troll … in this fantasy world different species walk around and everyone
+knows who's a what, even if they can't tell a daisy from a rose or an owl from an eagle."*
+
+**What ships:** the living tree is **already in the data** — every species row sits on its Linnaean path
+(`/stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae/…`), kingdom rows and family kinds along it; nothing reads
+the rungs. Identification exists **for items only** and is binary (`IdentifiableMixin`; the belief store's `IDENTIFICATION` realm,
+which can hold a **false** belief — `believedName`; [belief.md](../../subsystems/belief.md)). For creatures the handle chain names the
+true species to everyone ([presentation.md](../../subsystems/presentation.md)). No Discipline covers it.
+
+1. **Identifying yields a rung, not yes or no** — the deepest rung of the tree you can resolve: *an animal* → *a mammal* → *something
+   like a cat* → *a ringtail* → *a lambret*. Each rung's row carries a **folk name** for its level.
+2. **Every rung has field marks** (the birders' term) — its recognizable properties: diagnostic features as **data on the rung's
+   row, inherited down** (the ringed tail; the glowing rings; tusks). Each mark names the **sense** that reads it and its
+   **conditions** (seen close in good light; heard; smelled).
+3. **Three things decide the rung:** **what the creature shows** (its marks); **what you can perceive now** (light, distance, your
+   species' senses — the scent readers see more — concealment, disguise); **what you know** (below).
+4. **Blending falls out of the marks** — when two species share every mark you can perceive at your knowledge and in these
+   conditions, identification stops at their common ancestor. Sister species differ by one subtle mark only an expert sees, close, in
+   good light. Derivable, never looked up (lens 1).
+5. ⭐⭐ **Two ways of knowing — the deeper one decides:**
+   - **Familiarity — what you live among.** Everyone knows a dog from a cat without studying zoology; in a world where trolls, orcs
+     and elves share the streets, **everyone grows up knowing them** the same way. The cultural part: deep for what is common in your
+     life (the peoples, pets, livestock, the city's pigeons), shallow for the rest (*a bird*, maybe *an owl*). **That is why a troll is
+     easy** — no special case for peoples.
+   - **Competence — the naturalist's skill**, a Discipline: it **generalizes**, identifying what you have **never seen** from its
+     marks (the daisy against the rose, the owl against the eagle).
+6. **Where familiarity comes from:**
+   - **seeded by where you come from** — a culture or locality carries what its people know by sight: the peoples who live there,
+     the common animals and plants. ⚠ Lineage (the cultures list) is undesigned, so **at alpha everyone starts with the city's
+     common knowledge: all the realm's peoples and the everyday animals**. Someone from a remote hold, once lineage exists, may meet
+     a centaur and see only *"a horse with a man's body"*;
+   - **grown by encounters** — meet enough of a kind and you know it;
+   - ⭐ **passed on by telling** — Dave says *"that's Pilot — he's a lambret"*, and now you know (the `tell` beat is in the narrative
+     vocabulary — [narrative.md](../../subsystems/narrative.md)). Rare creatures become known in a community because someone who
+     knew said so: how real folk knowledge spreads.
+7. **You get better and worse** — competence grows by identifying and fades with disuse (derive-on-read, as all competence); ⭐ **and
+   you can be wrong**: an overconfident identification is a **false belief** (`believedName`), never a die roll — identification is
+   epistemic ([uncertainty.md](../../uncertainty.md)).
+8. **The Discipline: natural history** — the naturalist's, dominant for wild creatures; trades count for their own kinds (stockmanship
+   for breeds, horticulture for plants, fishing for fish). *Lean:* one Discipline, split by branch (zoology, botany, mycology) when a
+   trade needs the depth.
+9. **It shows in the client** — the species chip (the porter's **troll** — [image-provenance-slate](../platform/image-provenance-slate.md)
+   § 9) names **the rung you have identified** and opens that rung's card and its plate: the field guide's plates are the rungs'
+   portraits, so identification and the image genealogy are one system.
+
+**The culture axis — a sibling, designed with lineage.** Telling a German from a Swede is not the body (form) but **culture** — dress,
+speech, names, manners. Same reading shape (a ladder of marks, familiarity and competence) over **cultures** instead of bodies; it
+waits on the cultures list (§ *Form apart from culture*; [lineage-slate](../society/lineage-slate.md)).
+
+**Lens pass.** *Pedagogy* — taxonomy, field marks and observation conditions are real natural history; derivable from marks and
+conditions (invariant). *Expression* — a species is identifiable by writing its marks; inheritance gives the ancestors' free (grain).
+*Immersion* — the fiction never names what you could not know. *Participation* — the naturalist becomes a vocation (guide, appraiser,
+the field guide's authors). *Values* — being wrong is allowed and honest; an identification is never graded, only believed.
+*Continuity* — marks and senses hold at every epoch; instruments (a lens, later a DNA test) are higher rungs of the reading ladder.
+*Economy* — identification gates trade value (a rare kind is worth more to whoever can tell); appraisal and guiding become work.
+*Governance* — ⚠ a doctrine conflict, below.
+
+**Open:**
+1. ⚠ **Presentation doctrine** — `bare` and `handle` consult no perception gate (anonymity is declarative, disguise perceptual). A
+   viewer-relative species name is perceptual, so it belongs on the perceptual forms; **what an anonymous chat handle names** (*"a
+   troll says…"*) — the truth, or the viewer's rung — needs its own ruling.
+2. **One Discipline or several** — the lean above.
+3. **Each species' field marks** — written with the species work (the launch roster, sizes, missing anatomy).
+
+**Built with the other species work** (the roster switch with the new char-gen designs — § *The roster*).
 
 ### Open, from the roster
 
