@@ -565,8 +565,8 @@ bucket's executions it appeared on** → within a binding, its maintainers by **
 ⭐ The owner: *"you can write a law that's just 'this act earns 10 labor standing for x', and some of those discretionary
 grants can become anchored in something written down."* **The legislature uses its discretion once, writing the clause; the
 machine carries it out every time.** The alpha's:
-- **the moderator bounty** — *an upheld moderation act earns n* (the owner: *"yes to … mod bounties"*); a moderation act that
-  stands (not reversed by the court, or past its window) earns its moderator a fixed unit — the reversal rate ships;
+- **the moderator bounty** (the owner: *"yes to … mod bounties"*) — ⭐ **per report resolved, not per sanction** (§ *Sizing the
+  moderator bounty*, below): a resolution that stands earns its moderator a fixed unit;
 - **a founding grant** (the owner: *"founding grant in law"*) — the PM cannot award the PM (self-dealing), so the founder's
   award for building the platform is a clause: received law now, ratified later;
 - ⭐ **the PM's labor bonus, set by the legislature** (the owner: *"I think the PM should get some labor bonus direct from the
@@ -605,6 +605,22 @@ never a template language*). It says five things:
 
 **Honest by construction:** every award line on a receipt cites its clause and its act; **no holder is paid by a clause they
 alone enacted** (the PM's bonus comes from the floor — self-dealing is the court's).
+
+### ⭐⭐ Sizing the moderator bounty — per report resolved (2026-12-12) **[DECIDED — the owner: *"yes, per report resolved"*]**
+
+1. ⭐ **The unit is a report resolved, whatever the outcome** — acted on, or dismissed as nothing — **never a sanction.** Paying
+   per sanction rewards sanctioning (the quota problem real policing has; *upheld* only partly guards it, since many needless
+   acts would still be upheld). A moderator who reads a report and rightly finds nothing earns the same as one who mutes
+   someone: **the incentive is attention, not severity.** It is still the moderator bounty the owner approved, aimed at the
+   right act. **Durable** = the resolution stands — not reversed by the court, or past its window (§ *The statutory award
+   vocabulary*, item 2).
+2. **The anchor: a diligent moderator earns about what a modestly successful content author does.** With the fixed pool,
+   draw is 7,000 a week; an author hosting 5% of all play earns ~350. **Starting value (received law): 20 units per resolved
+   report, capped at 400 a week** — a mod resolving 20 a week earns 400. It says *a week of steady moderation is worth about
+   as much as running a modestly popular corner of the game*; higher would say keeping order outweighs making things,
+   lower the reverse — the floor's to retune.
+3. **At alpha's volume** (tens of reports a week) the bounties use well under half of the statutory 2,000, leaving room for
+   the PM's bonus and the amortized founding grant.
 
 ### Frontier and the outlaws
 
@@ -667,7 +683,7 @@ underpaid?* is one amendment):
 3. ✅ **Share derivation** — designed (§ *Share derivation*, above); the half-life and the floor's size are legal parameters.
 4. ✅ **The statutory award vocabulary** — designed (§ *The statutory award vocabulary*, above).
 5. ✅ **The pool and its split** — designed (§ *The pool and its split*, above).
-6. **Sizing** — a moderation act against an hour of draw (the attribution slate's open question).
+6. ✅ **Sizing** — designed (§ *Sizing the moderator bounty*, above).
 7. **Conflict rules for law-writers** — a legislator writing a clause their own code satisfies.
 8. **Receipts** in the standing view.
 9. **The backfill** — authorship from git, and the existing code decorated with clause bindings (the instrumentation work).
