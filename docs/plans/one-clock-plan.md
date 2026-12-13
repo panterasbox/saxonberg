@@ -993,3 +993,13 @@ dying."* twice, lower-case. Screenshots: the build's scratchpad `walk-shots/`.
 **Walk run 4** (fresh world, after the step-4 pattern fix, 2026-12-13): **4/4 stations green** in 25.9 s
 (`analyze time` 4.25× · a bystander's `treat` stops a bleed-out · `sleep --for 20m` wakes on its own · bare `calendar`
 leads with the day ahead). Server and vite torn down by PID.
+
+## Resume note (2026-12-13, paused for the token budget)
+
+/finalize is mid-sweep. Done: master merged (`731d2feda3`, the launch-world fold; clock gate green), the sleep wiki
+names the nap, the independent audit and its fixes (D12–D19, `5869aefaf8`), and the **final drive 13/13 + walk 4/4**
+on a fresh world, recorded in `.suite/drive-green` at `5869aefaf8`. Running at pause: `lint:family` then `tools/suite`
+(logs `final-lint.log`, `final-suite.log` in the session scratchpad). Next: read those; if green write `.suite/green`
+(else fix, re-run what it staled); retire `docs/requirements/one-clock-requirements.md` and this plan (deferred seams
+point at slates; pace-slate and organism-sleep-slate stay); update the MR description with D8–D19; fetch master again;
+run `/merge`'s nine checks and report the table. No step of the drive is waived.
