@@ -452,6 +452,17 @@ own vitest, the touched packs' vitest, and the gates named. One `tsc` at a time 
 
 Acceptance: no behavior change; `test:near` green. Commit `refactor(clock): one conversion between game and real seconds (one-clock W0)`.
 
+> ✅ **W0 done** (`e4387cec24`). 15 conversion sites now call N1; the only non-test `getScale()` readers are the
+> clock's three files and `TimeReading`. Decided in the wave: `Charge.standbyDraw(watts, elapsedGameSec, scale)`
+> became `standbyDraw(watts, elapsedRealSec)` (three callers passed the scale in; keeping it would leave three
+> `getScale()` readers outside the gate's rule); `RespirationDrain`'s `scale > 1` guard kept as
+> `Math.max(realMs, toGameSeconds(…))`. Census found what the plan missed: the Terminus banking hall's rate board says
+> *"(A REAL MONTH)"* (→ W2 item 3), a sixth 12× settings file (`husbandry.yaml`, already W3), ~12 more 12× code
+> comments (→ W3 item 3), 131 `_MS` declarations of which ~60 are act durations (not ~107), and 22 roster rows whose
+> comments say *"Real hours (envelope S8)"* (shift hours are calendar hours; read again in W6). build-4 already
+> dropped its *"near 30 real seconds"*; the note gives `showOutAfterS: 360` ≈ 85 real seconds. Checks: tsc 6 min,
+> `test:near` 10.5 min (5584 pass), four packs, five gates.
+
 ### W1 — tests stop depending on the scale (est. 5 h)
 
 1. Convert the ~78 unit files: `SCALE = 12` and `/ 12` become `WorldClockApi.toRealSeconds(...)` at the point of
