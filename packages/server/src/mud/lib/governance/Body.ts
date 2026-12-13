@@ -21,6 +21,9 @@
 import { GrammarApi } from '../../api/grammar';
 import type { Stock } from '../standing/InfluenceStanding';
 
+/** The Compact's root: only a body under it goes to the crawl (D214). */
+const COMPACT_ROOT = '/compact';
+
 /**
  * Whose roll a house counts (bodies plan D126): one of the engine's three
  * stocks (`{ stock }`), a seat of the organization that holds the body's
@@ -222,9 +225,18 @@ export class Body {
     return this.data.laws;
   }
 
-  /** Do its lines go to the livestream crawl? */
+  /**
+   * Do its lines go to the livestream crawl? Only a body of the Compact's
+   * (D214): `BodyCatalogue.parse` refuses `crawl: true` anywhere else, and
+   * this asks again of a body built by hand.
+   */
   public crawls(): boolean {
-    return this.data.crawl;
+    return this.data.crawl && this.isOfTheCompact();
+  }
+
+  /** Is it a body of the Compact's — at `/compact` or under it (D214: the only bodies whose lines go to the crawl)? */
+  public isOfTheCompact(): boolean {
+    return this.path === COMPACT_ROOT || this.path.startsWith(`${COMPACT_ROOT}/`);
   }
 
   /** Where its bills are filed: `<body>/bills`. */

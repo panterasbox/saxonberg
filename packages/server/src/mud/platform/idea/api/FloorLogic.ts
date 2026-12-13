@@ -1195,7 +1195,7 @@ export class FloorLogic extends ApiLogic {
         await this.announceSeating(body, house, playerId);
         return;
       }
-      const seated = await CompactApi.seatElected(seat.office, playerId, house.name, seat.title);
+      const seated = await CompactApi.seatElected(seat.office, playerId, body.getPath(), house.name, seat.title);
       // A winner who is no longer their account's Compact character cannot
       // be seated (as no seating can): nominations open again.
       const next: ElectionEvent = seated.ok
@@ -2318,6 +2318,17 @@ export class FloorLogic extends ApiLogic {
     }
     const refs = new Map<string, RollRef>();
     for (const h of body.getHouses()) {
+      // ⭐⭐ D213 (floor audit #1): an office seat only in the body its office's
+      // row names — else anyone holding a path could seat themselves in a
+      // Compact office by their own body's vote. `seatElected` asks again.
+      if (h.seat.kind === 'office') {
+        const office = await CompactApi.office(h.seat.office);
+        if (office === null || office.getElectedIn() !== path) {
+          throw new Error(
+            `FloorLogic: the body ${path} seats the office '${h.seat.office}', which ${office === null ? 'does not exist' : `is elected in ${office.getElectedIn() ?? 'no body'}`}`,
+          );
+        }
+      }
       const roll = h.roll;
       if (roll.kind === 'stock') continue;
       if (roll.kind === 'position') {

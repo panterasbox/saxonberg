@@ -71,7 +71,7 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
     const laws = typeof data.laws === 'string' ? data.laws.trim().replace(/\/+$/, '') : '';
     if (!laws.startsWith('/') || laws === '') bad('laws must name the absolute path its laws live under');
     if (data.crawl !== undefined && typeof data.crawl !== 'boolean') bad('crawl is true or false');
-    return new Body(path, {
+    const body = new Body(path, {
       name,
       houses,
       passes: passes as number,
@@ -81,6 +81,11 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
       laws,
       crawl: data.crawl === true,
     });
+    // ⭐⭐ D214 (floor audit #1): the livestream crawl is the realm's, and only
+    // the Compact's bodies speak on it — a body anyone writes at a path they
+    // hold would otherwise put its own words on every on-air host's crawl.
+    if (data.crawl === true && !body.isOfTheCompact()) bad('only a body of the Compact (under /compact) goes to the crawl');
+    return body;
   }
 
   private house(raw: unknown, i: number, bodyName: string | null, bad: (why: string) => never): BodyHouse {

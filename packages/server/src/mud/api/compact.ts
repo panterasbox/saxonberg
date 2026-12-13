@@ -319,16 +319,20 @@ export class CompactApi {
    * on the world-wide bus with the elected-seating row, naming the body
    * that elected (`electedBy`, *the Capital House*) and the seat by its
    * title (`seatTitle`, *Speaker* — the body's word). Gated to the floor's
-   * logic: the house elects, nobody appoints.
+   * logic: the house elects, nobody appoints. ⭐ `bodyPath` is the body
+   * whose vote it counted: an office whose row names another body
+   * (`electedIn`), or none, is never seated by it — a defect, thrown
+   * (floor audit #1, D213).
    */
   @CallSecurity(SecurityPolicies.FromModule("/platform/idea/api/FloorLogic#FloorLogic"))
   public static async seatElected(
     officeKey: string,
     playerId: string,
+    bodyPath: string,
     electedBy: string,
     seatTitle: string
   ): Promise<OfficeAssignResult> {
-    return logic().seatElected(officeKey, playerId, electedBy, seatTitle);
+    return logic().seatElected(officeKey, playerId, bodyPath, electedBy, seatTitle);
   }
 
   /**

@@ -372,6 +372,7 @@ async function assignOfficeImpl(
 async function seatElectedImpl(
   officeKey: string,
   playerId: string,
+  bodyPath: string,
   electedBy: string,
   seatTitle: string
 ): Promise<OfficeAssignResult> {
@@ -380,6 +381,14 @@ async function seatElectedImpl(
   if (!reg || !office) return noSuchOffice(officeKey);
   if (office.getAppointedBy() !== null) {
     throw new Error(`CompactApi.seatElected: ${officeKey} is appointed, not elected`);
+  }
+  // ⭐⭐ D213 (floor audit #1): only the body the office's row names seats
+  // it — the floor refuses such a body when it reads it, and this is the
+  // second lock, at the seating itself.
+  if (office.getElectedIn() !== bodyPath) {
+    throw new Error(
+      `CompactApi.seatElected: ${officeKey} is elected in ${office.getElectedIn() ?? "no body"}, not ${bodyPath}`
+    );
   }
   const id = playerId.trim();
   const result = await seatImpl(reg, id, officeKey);
@@ -786,10 +795,11 @@ export class CompactLogic extends ApiLogic {
   public async seatElected(
     officeKey: string,
     playerId: string,
+    bodyPath: string,
     electedBy: string,
     seatTitle: string
   ): Promise<OfficeAssignResult> {
-    return seatElectedImpl(officeKey, playerId, electedBy, seatTitle);
+    return seatElectedImpl(officeKey, playerId, bodyPath, electedBy, seatTitle);
   }
 
   /**
