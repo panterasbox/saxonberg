@@ -114,6 +114,26 @@ That isn't zorkmid coin; the bank takes zorkmids.
 A lost race reads as the ordinary refusal of the state it finds: *"Someone else just bought the last one."* · *"That
 job is already claimed."* · *"That shift is already settled."*
 
+**Added from the plan's gaps (owner, 2026-12-13):**
+```
+> give iffy 50 zorkmids              (coin is named by value; ⊙0.50 or 0.5 zorkmids for hundredths)
+You give Iffy ⊙50.00 in coin.
+> house payroll iffy 9               (Iffy is owed ⊙6.00)
+Iffy is owed ⊙6.00; paying more is for whoever appointed you.
+> bank deposit 5 zorkmids            (the coin is on the floor, not in hand)
+You need the coin in hand to deposit it.
+> reserve supply                     (the boot audit could not read every snapshot)
+Last boot audit (06:00): incomplete — nothing written off.
+(author) clone /stuff/thing/Coin
+Coin is issued by the reserve, not authored or cloned.
+```
+*"That's ⊙2.00 — you have ⊙1.00."* is the short-of-cash wording everywhere (fares, hires, sales). One coin weighs
+0.02 g (⊙500 = 1 kg). Money Act 4.1 reads: *"Amounts are counted in hundredths. Coin is a single piece worth one
+hundredth, and weighs what its value says. Coin pays any amount exactly."* A defaulting bank's uncovered window
+remainder stands as its debt to the reserve, drained as money arrives. An unbanked worker absent at settlement is owed
+the wage (`house book`) and paid in coin at their next `clock on`/`clock off`. The coin keeps a one-value
+denomination so a second piece is a list entry.
+
 **What others see** — unchanged; a refused sale shows nothing to the room.
 
 **Names** — *write-off*, *shrinkage* (the reason on a destroyed-coin entry), *boot audit*. Checked against

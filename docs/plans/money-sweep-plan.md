@@ -12,24 +12,20 @@ Paths are under `packages/server/src/mud/` unless they start `packages/`. `BL` =
 
 ---
 
-## ⛔ Product gaps — for the owner, before `/build`
+## ✅ Product gaps — ruled by the owner 2026-12-13 (*"sure this is fine"*)
 
-The requirements' surface does not decide these. The plan does not either. Each wave that needs one says so.
+The planner raised six gaps the requirements' surface left open. The owner approved every recommendation, and the
+requirements' surface now carries each of them.
 
-| # | gap | why it is product | blocks |
-|---|---|---|---|
-| **PG1** | **What one coin weighs.** One coin is ⊙0.01, so ⊙20 is 2,000 coins and ⊙500 is 50,000. The old pieces were 2 g / 4 g / 8 g for ⊙1 / ⊙5 / ⊙25. Keeping the old ⊙1 piece's weight per value gives 0.02 g a coin (⊙500 = 1 kg, the Arrival Note 40 g); keeping the old ⊙25 piece's gives 0.0032 g (⊙500 = 160 g). | The number sets how much cash a body can carry — the brake the owner asked to keep (Q1) and drive step 1's *"weighs enough to notice"*. | W1 |
-| **PG2** | **How a person names an amount of coin.** The stack grammar counts pieces (`drop 5 coins`, stacks.md), and `zorkmid`/`zorkmids` are coin keywords today. With one piece at ⊙0.01, `drop 5 zorkmids` drops ⊙0.05 and drive step 11's *"give away ⊙50"* is `give 5000 coins`. | What a person types. The command sheet says no new verb and does not say how cash amounts are named in `give`/`drop`/`put`/`bank deposit`. | W1 |
-| **PG3** | **Money Act 4.1's text.** It reads *"Coin comes in ones, fives and twenty-fives, and weighs what its value says. A payment in coin that cannot be made exactly is refused before any money moves."* (`packages/content/compact-law/content/law/money-act.yaml:153-156`). Q1 makes both sentences false. | A law's words are the owner's. The plan updates only the `deliberation:` citations. | W1 |
-| **PG4** | **Wordings the transcript does not give:** (a) `house payroll` over the wage owed; (b) `bank deposit` of coin not in your hands; (c) the `reserve supply` line when the boot audit could not read everything (*"says so"*); (d) the author-facing reason when a Coin row is refused at load and when `clone` of coin is refused; (e) whether *"That's ⊙2.00 — you have ⊙1.00."* is the wording of the `insufficient-coin` reason everywhere (fares, hires, sales) or only at `order`. | Output lines. | W2, W3, W5, W7 |
-| **PG5** | **Q4 when the lending bank cannot cover the remainder.** The ruling drains the unpaid window money *"against the lending bank's reserve position"*. No doc defines that position, and the floor refuses a drain the bank's account cannot cover — which is the usual case after a default. | Whether the remainder stands as the bank's debt to the reserve (drained as money arrives), or something else, changes what a bank owes. | W5 (the part past the bank's balance) |
-| **PG6** | **An unbanked worker who is not present when the wage settles** (the roster tick ends a shift for somebody with no hands in the world). Q2 pays coin *into the worker's hands*. | What happens on its own. The plan's default uses the shipped wage-arrears path (the wage is owed, shown in `house book`), which adds no line — but it is a behavior the requirements do not state. | W5 |
-
-Two things the requirements DO decide whose cost the owner may not have priced are under
-[Risks & opens](#risks--opens): commands ordered per account, and what *"adding a piece is a list change"* really
-costs in code.
-
----
+| # | ruling |
+|---|---|
+| **PG1** | **One coin weighs 0.02 g** (the old ⊙1 piece's weight per value): ⊙20 is 40 g, ⊙500 is 1 kg. |
+| **PG2** | **Coin is named by value, never by pieces.** `give iffy 50 zorkmids` gives ⊙50; `⊙0.50` / `0.5 zorkmids` name hundredths, in `give`, `drop`, `put`, `bank deposit` and every other verb that takes an amount of coin. A person never types a piece count. |
+| **PG3** | **Money Act 4.1 reads:** *"Amounts are counted in hundredths. Coin is a single piece worth one hundredth, and weighs what its value says. Coin pays any amount exactly."* |
+| **PG4** | (a) payroll over the wage: *"Iffy is owed ⊙6.00; paying more is for whoever appointed you."* · (b) deposit of coin not in hand: *"You need the coin in hand to deposit it."* · (c) incomplete audit: *"Last boot audit (06:00): incomplete — nothing written off."* · (d) a Coin row or clone: *"Coin is issued by the reserve, not authored or cloned."* · (e) *"That's ⊙2.00 — you have ⊙1.00."* is the `insufficient-coin` wording everywhere (fares, hires, sales). |
+| **PG5** | A defaulting bank's uncovered window remainder **stands as the bank's debt to the reserve**, drained as money reaches its account. Nothing is forgiven and nothing is created. |
+| **PG6** | An unbanked worker absent when the wage settles is **owed it through the shipped wage-arrears path** (shown in `house book`) and paid in coin at their next `clock on`/`clock off`. |
+| **+** | **The coin keeps a one-value `denomination`** (owner, same answer), so adding a piece later is a list entry plus the recorded change-making design, not a new stack-identity field. See D5. |
 
 ## Grounding
 
@@ -248,8 +244,8 @@ No new persisted field. (P6's four questions therefore have no rows; the two new
 `bank_ledger`, `reset: wipe`.)
 
 **Retired**
-- `Coin.denomination` (field, getter, `fieldMeta` entry) and `Coin`'s own `currency` field and `setQuantity`
-  (moved to `CashMixin`).
+- `Coin`'s own `currency`/`denomination` fields and `setQuantity` (moved to `CashMixin`, which keeps `denomination`
+  as a sealed, birth-only stack-identity field with the list's one value, D5).
 - `Currency.faceValueOf`, `stackValue`, `perCoinMass`, `baseDenomination`, `describeDenomination`; `Denomination.value`
   (renamed `valueMinor`, D5).
 - `Coinage.cashTotal`, `planSpend`, `dispense`, the `CoinLine`/`CoinSupply` types — the file is deleted if nothing
@@ -436,10 +432,12 @@ With one stack per currency there is no change to make, so:
 
 **D5 — One coin, by a list of one.** `Denomination` becomes `{ valueMinor, massKg, label? }` (the rename makes
 every reader fail to compile until it is fixed) and the zorkmid's list is `[{ valueMinor: 1, massKg: <PG1> }]`.
-`Currency` gains `coinValueMinor(currency)` and `coinMass(currency)`, which read the list's single entry and
-**throw when the list holds more than one** — so growing the list fails loudly at every valuation instead of
-mis-valuing. `Coin` carries `currency` and `quantity` only; value is `quantity × coinValueMinor`; mass is
-`quantity × coinMass`. `Coinage`'s rounding and planning are deleted. The stack presents by value (the transcript's
+⭐ **Owner, 2026-12-13: the coin keeps a one-value `denomination`** so a second piece stays close to a list edit.
+`CashMixin` carries `currency`, `denomination` (a `valueMinor`, stack identity, birth-only, sealed like `quantity`)
+and `quantity`; value is `quantity × denomination`, mass is `quantity × massOf(currency, denomination)`, both read
+from the list by the stack's own entry. Issuance, splits and payment speak only the list's ONE entry today, and
+`Currency.soleDenomination(currency)` **throws when the list holds more than one** — the single place a second
+piece fails loudly until the change-making design (requirements Q1, recorded) is built. `Coinage`'s rounding and planning are deleted. The stack presents by value (the transcript's
 `a purse of coin (⊙18.00)`; `Money` gains a fixed-places render for the lines the transcript shows with `.00`).
 `treasury.arrivalPrincipal` stays `"20"` (whole zorkmids → 2,000 coins). **The migration is the content reset:**
 no alias, no read-back of `denomination` (P22). `content` is `reset: keep`, so the MR's deploy note says *reset
@@ -599,7 +597,7 @@ alone. The property test grows every wave.
   `insufficient-funds`; two frames from two sockets of one user run in arrival order.
 - **Commit:** `build(money-sweep W0): one order for every posting; commands per account`
 
-### W1 — One coin (D5) — ⛔ needs PG1, PG2, PG3
+### W1 — One coin (D5; PG1–PG3 ruled)
 - **Goal:** cash is one weighed stack per currency, worth the ledger's unit, shown by value.
 - **Files:** new `lib/banking/Cash.ts`; `lib/mixin.ts` (`Mixins.Cash`), `api/mixin.ts` (`isCash`);
   `platform/thing/Coin.ts`; `lib/banking/Currency.ts`, `Coinage.ts`, `Money.ts`, `Bank.ts`, `Charge.ts`,
@@ -608,10 +606,10 @@ alone. The property test grows every wave.
   lines; `reasons/banking/inexact-cash.yaml` deleted; every test in census B.
 - **Acceptance:** a ⊙20.00 purse pays ⊙2.00 exactly and reads ⊙18.00; a fare priced in hundredths is paid exactly;
   ⊙500 in coin moves the encumbrance gauge; `grep -rn "denomination" packages/server/src packages/content` returns
-  only the currency record and the law.
+  only `Currency`, `Cash` and the law.
 - **Commit:** `build(money-sweep W1): one coin at the ledger's unit, weighed`
 
-### W2 — Only the reserve makes coin (D6, D7) — needs PG4(d)
+### W2 — Only the reserve makes coin (D6, D7)
 - **Goal:** no row, clone, field write or `eval` makes or resizes coin; every reserve door names its callers.
 - **Files:** `lib/banking/Cash.ts` (birth check, the accessor seal, `birthOnly`); `api/security.ts`
   (`assertWithin`); `api/banking.ts` (the gates), `BL` (seat checks, `assertNotFromEval`); `api/stackable.ts` /
@@ -623,7 +621,7 @@ alone. The property test grows every wave.
   `denomination:` added leaves a live stack's value alone; a PM `config set reserve.*` leaves a deed.
 - **Commit:** `build(money-sweep W2): coin is issued, never cloned; the reserve's doors gated`
 
-### W3 — Conversions whole or nothing; the write-off where coin dies (D4) — needs PG4(b)
+### W3 — Conversions whole or nothing; the write-off where coin dies (D4)
 - **Goal:** no conversion can end with the coin and the ledger disagreeing; destroyed coin is on the record.
 - **Files:** `BL` (cash settle, `disburseImpl`, `issueCashImpl`, `deposit`, `withdraw`, coin-to-till);
   `lib/banking/Cash.ts` (`onDestruct`); `lib/banking/Transaction.ts` (a `drain` from the bridge);
@@ -650,7 +648,7 @@ alone. The property test grows every wave.
   it posted is not followed by a cash charge; one sale is one transaction id carrying its tax leg.
 - **Commit:** `build(money-sweep W4): the state flips before the money moves`
 
-### W5 — Authority and the smaller defects (Q2–Q4, #278, #279, #312, #193, #191, #260) — needs PG4(a), PG5, PG6
+### W5 — Authority and the smaller defects (Q2–Q4, #278, #279, #312, #193, #191, #260)
 - **Goal:** the four rulings and every remaining row of the worklist.
 - **Files:** `EL` (`payHouseWage`: roster and wage-owed checks; the wage in coin through `disburse`; the house
   card dealt and unlinked on death and leaving; the card's derived rule in `authorize`'s caller); `CL`
@@ -680,7 +678,7 @@ alone. The property test grows every wave.
   throws; every `restoreOrSeed` caller in the Grounding list still passes its own pack test.
 - **Commit:** `build(money-sweep W6): capture before destruct, the restore latch, death in order`
 
-### W7 — The boot audit (D9) — needs PG4(c)
+### W7 — The boot audit (D9)
 - **Goal:** after any restart `reserve supply` balances or says why not.
 - **Files:** `BL` (`floatTillImpl`, `liveCoinOf`, `snapshotCoinOf`, `fullReconcileImpl`, `bootAuditImpl`,
   `lastBootAudit`); `api/banking.ts`; `backend/AppBootstrap.ts`; `PL` (a read of records with their residency by
@@ -790,10 +788,8 @@ vitest, the gates above.
 - ⚠ **Per-account command order has a cost the owner should price.** A command that is waiting on a prompt holds
   the account's lane, so a second tab on the same account waits until the prompt is answered (the reply itself
   rides the other lane). Today that only blocks its own socket.
-- ⚠ **"Adding a piece is a list change" is not fully true at the instance.** With `denomination` off the coin, a
-  second piece needs the list entry AND a stack-identity field back on `Cash` AND the change-making design the
-  requirements recorded. D5 keeps every reader behind two `Currency` statics that throw when the list grows, so
-  the later change touches three files and fails loudly until it is done — but it is a build, not an edit.
+- ✅ **"Adding a piece is a list change"** — the owner kept the one-value `denomination` on the coin (D5), so a
+  second piece is a list entry plus the recorded change-making design, gated by `soleDenomination`'s throw.
 - **The capture on every cash move** (D8) writes up to two host records per coin handover. Coalescing bounds a
   burst; the soak bench is where a regression would show. If it does, the fallback is capturing only the giving
   host.
