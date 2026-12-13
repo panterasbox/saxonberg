@@ -1760,3 +1760,24 @@ line: `Your bill <n> lapsed.` was missing from W's entry frames, while the docke
 run broke anything aimed at step 10. Both runs did break the bill flow before it, so this may be a cascade. A red on
 the unbroken code is not ruled out, and only a clean run can tell them apart. Wall clock: run 1 13.4 min, run 2
 10.6 min (boot included), about 26 min end to end.
+
+**The clean drive after the refactor (2026-12-13).** Each run from `reset:db` on local Mongo, port 2112.
+1. `floor.dirty` at `40c295614c`: **16/18**. The bill flow was green, so B2's step-10 red was not a cascade. Two
+   reds, both in the test, not the product:
+   - **Step 10.** The owed notice *was* told at entry. Bill 4's stored record carries `told: lapsed` stamped about
+     100 game seconds after the lapse, which is W's re-entry, not the lapse, and owedNotices is the only path that
+     marks it then. The drive read only the frames after the harness's `look` probe, and the notice can land before
+     the probe, in the arrival. W12's green was the race going the other way. Fix `137f2f730e`: read `arrival()` plus
+     the frames (the hiring drive's `atTheDoor`); "told once" is still asserted. No product code changed, so there
+     is no unit test: nothing in the server was wrong.
+   - **Step 18.** `bill 4` after the restart was prefixed by `You're shivering.`, a thermal cue on `self.body`. Fix
+     `5ab745735a`: the before and after reads both compare the command's reply less `self.body` frames. Every other
+     frame is still compared whole.
+2. `floor.dirty` at the fixes: 17/18, 10.7 min. Steps 1–17 green, step 10 included. **Step 18's restart boot died**,
+   outside the floor: `BootstrapManager: failed to clone '/world/terminus/city/counting-houses/cash-and-carry':
+   ThermalMixin.setThermalClockStamp: expected a finite number >= 0, got -172.668`. A `clock: 's'` stamp was
+   persisted negative (a signed `shiftOwnClocks`/`shiftHeldClocks` shift, a candidate) and the setter refuses it at
+   restore. It is intermittent (runs 1 and 3 restarted cleanly). Not this build's; it goes to the soak lane or an
+   issue.
+3. `floor-bodies.dirty` (the guild drive, W13's reads): ✅ **13/13**, 8.1 min.
+4. `floor.dirty` at the fixes: ✅ **18/18**, 12.4 min (boot 3.5 min).
