@@ -1186,6 +1186,13 @@ ElectionLedger}.ts` · `platform/idea/catalogue/BodyCatalogue.ts` · `lib/vote/V
   own root `/guild/moderators`. Whichever MR lands second reconciles. Recommendation (lens 5): keep
   `/guild/moderators` and move the three files into the `saxonberg` pack — the hall on B Street names the guild, and
   the guild survives its hall. Meanwhile: `test-fixtures`, the reversible option.
+  ✅ **Owner ruling (2026-12-13, Q-M1): *"keep /guild/moderators".*** The guild keeps its own root; whichever lane
+  lands second reconciles alpha-places' D23 to it. The move into a live pack waits for one: this branch has **no
+  `saxonberg` pack** (master's fold shipped `saxonberg-lounge`, root `/world/lounge` — the lounge, not the city;
+  checked on `origin/master` too), so the row `content/guild/moderators.yaml`, the body `content/bodies/moderators.yaml`
+  and the `/guild/moderators` claim (`readers: private`) stay in `test-fixtures` at unchanged paths. When the
+  `saxonberg` pack lands (alpha-places), the three move into it at the same paths — no `hires` reset — and the ad and
+  the business row stay where the fold put them.
 
 ## The `/finalize` audit's fixes (2026-12-13)
 
