@@ -119,6 +119,22 @@ async function say(s: Session, line: string, ms = 600): Promise<{ r: CommandResu
   return { r, text };
 }
 
+/**
+ * A command's own reply, for a before/after comparison: what `say` reads,
+ * less the body's ambient cues (`self.body` — *"You're shivering."*), which
+ * land on the same socket between any two reads and are not the reply.
+ */
+async function reply(s: Session, line: string): Promise<string> {
+  await say(s, line);
+  return squash(
+    s
+      .allFrames()
+      .filter((f) => f.topic !== 'self.body')
+      .map((f) => f.body)
+      .join(' '),
+  );
+}
+
 function reasonOf(r: CommandResult): string | null {
   for (const n of r.notes as Array<{ kind?: string; reason?: string }>) {
     if (n.kind === 'refused' || n.kind === 'command-rejected' || n.kind === 'controller-rejected' || n.kind === 'validator-failed') {
@@ -698,7 +714,7 @@ suite('the floor — the blocking drive', () => {
       'election consumer',
     ];
     const before = new Map<string, string>();
-    for (const line of reads) before.set(line, (await say(bystanders[0]!, line)).text);
+    for (const line of reads) before.set(line, await reply(bystanders[0]!, line));
     const lawBefore = await readDocument(w, '/compact/law/consumer-standing-from-tips');
     const electionBefore = await readDocument(bystanders[0]!, '/compact/legislature/elections/capital/1');
 
@@ -733,7 +749,7 @@ suite('the floor — the blocking drive', () => {
 
     // The docket first: every bill, at the stage it was at.
     for (const line of reads) {
-      const after = (await say(bystanders[0]!, line)).text;
+      const after = await reply(bystanders[0]!, line);
       expect(after, `\`${line}\` after the restart\n  before: ${before.get(line)}\n  after:  ${after}`).toBe(before.get(line));
     }
     // The enacted law, the election's record, the seat and its pen.
