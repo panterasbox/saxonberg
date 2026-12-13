@@ -276,3 +276,33 @@ describe('GrammarApi.pluralize', () => {
     expect(GrammarApi.pluralize(p, 'glass of water')).toBe('glasses of water');
   });
 });
+
+describe('GrammarApi.aboutSpan — a real span as the phone says it (one-clock D4)', () => {
+  const min = 60;
+  const hour = 3600;
+  it("the transcript's three: minutes, hours and minutes, hours", () => {
+    expect(GrammarApi.aboutSpan(40 * min)).toBe('about 40 minutes');
+    expect(GrammarApi.aboutSpan(hour + 25 * min)).toBe('about 1 hour 25 minutes');
+    expect(GrammarApi.aboutSpan(9 * hour)).toBe('about 9 hours');
+  });
+  it('the nearest five minutes under three hours', () => {
+    expect(GrammarApi.aboutSpan(42 * min)).toBe('about 40 minutes');
+    expect(GrammarApi.aboutSpan(43 * min)).toBe('about 45 minutes');
+    expect(GrammarApi.aboutSpan(2 * hour + 1 * min)).toBe('about 2 hours');
+    expect(GrammarApi.aboutSpan(hour + 5 * min)).toBe('about 1 hour 5 minutes');
+    expect(GrammarApi.aboutSpan(2 * hour + 58 * min)).toBe('about 3 hours');
+  });
+  it('the nearest hour from three hours, days past two days', () => {
+    expect(GrammarApi.aboutSpan(3 * hour + 20 * min)).toBe('about 3 hours');
+    expect(GrammarApi.aboutSpan(47 * hour)).toBe('about 47 hours');
+    expect(GrammarApi.aboutSpan(47.8 * hour)).toBe('about 2 days');
+    expect(GrammarApi.aboutSpan(3 * 24 * hour + 5 * hour)).toBe('about 3 days');
+  });
+  it('the short end: minutes counted, then under a minute; nothing negative', () => {
+    expect(GrammarApi.aboutSpan(4 * min)).toBe('about 4 minutes');
+    expect(GrammarApi.aboutSpan(70)).toBe('about 1 minute');
+    expect(GrammarApi.aboutSpan(59)).toBe('under a minute');
+    expect(GrammarApi.aboutSpan(-30)).toBe('under a minute');
+    expect(GrammarApi.aboutSpan(Number.NaN)).toBe('under a minute');
+  });
+});

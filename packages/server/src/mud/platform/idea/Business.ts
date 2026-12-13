@@ -44,6 +44,10 @@ import { ParLine, type ParLineData } from '../../lib/employment/ParLine';
 import type { ContractRecord } from '../../lib/employment/ContractRecord';
 import { PublisherMixin } from '../../lib/press/Publisher';
 import { OnCallMixin, type OnCall } from '../../lib/employment/OnCall';
+import { SEASONS, type ShiftEntry } from '../../lib/employment/Roster';
+import { ShiftSchedule } from '../../lib/employment/ShiftSchedule';
+import { DefaultCalendar } from '../../lib/time/DefaultCalendar';
+import type { Season } from '../../lib/time/CelestialProfile';
 
 /**
  * The trading half of the surface — what a Business adds to the chart
@@ -67,6 +71,17 @@ export interface PayrollArrear {
   at: number;
 }
 
+/**
+ * ⭐ What a house's opening hours say from a moment on (one-clock W6) —
+ * the clock app's place line. `always`: the hours cover the whole week, so
+ * it is open around the clock (derived, never authored as a value);
+ * `closes`/`opens`: the next change, `inS` GAME seconds from the moment.
+ */
+export type OpeningChange =
+  | { kind: 'always' }
+  | { kind: 'closes'; inS: number }
+  | { kind: 'opens'; inS: number };
+
 export interface BusinessTrade {
   /** The locations this Business operates in (templatePaths). */
   getOperatingLocations(): readonly string[];
@@ -89,6 +104,17 @@ export interface BusinessTrade {
   isClosed(): boolean;
   /** The roster tick's write of the closed sign — runtime state, never authored. */
   setClosed(value: boolean): void;
+  /** The authored opening hours — the roster's window shape; empty when none are authored. */
+  getOpeningHours(): readonly ShiftEntry[];
+  /** The applier's setter: a malformed window is refused loudly. */
+  setOpeningHours(value: unknown): void;
+  /**
+   * ⭐ The next change in this house's hours after `nowS` (game seconds) —
+   * open around the clock, closing, or opening — or `null` when it has no
+   * hours authored or none fall within the coming week. `season` is the
+   * house's season, read only by a season-bound window (off without it).
+   */
+  openingChangeAfter(nowS: number, season?: Season): OpeningChange | null;
   getAccountPath(): string;
   /** The bank branch custodying the operating account ('' = unauthored). */
   getBanksAt(): string;
@@ -185,7 +211,85 @@ export function BusinessMixin<
       parLines: { persistent: true, authorable: true },
       charter: { persistent: true, authorable: true },
       payrollArrears: { persistent: true },
+      openingHours: { persistent: true, authorable: true },
     };
+
+    /**
+     * ⭐ When the house is open to the public (one-clock W6; owner,
+     * 2026-12-12) — an authored fact about the business, in the roster's
+     * own window shape ({@link ShiftEntry}: weekdays, a half-open
+     * `[start, end)` span of the game day's calendar hours, an optional
+     * season) and read by the roster's own reader ({@link ShiftSchedule}),
+     * so an evening window runs past midnight here exactly as a night turn
+     * does there. ⚠ Not the roster: the roster says who is working, this
+     * says when the door is open, and nothing derives one from the other.
+     * Empty = no hours authored (the clock app says nothing of the place).
+     * Hours that cover the whole week ARE "open around the clock" — there
+     * is no special value for it.
+     */
+    public openingHours: ShiftEntry[] = [];
+
+    public getOpeningHours(): readonly ShiftEntry[] {
+      return this.openingHours.map((e) => ({ ...e }));
+    }
+
+    public setOpeningHours(value: unknown): void {
+      const list = Array.isArray(value) ? value : [];
+      this.openingHours = list.map((raw, i) => this.openingWindow(raw, i));
+    }
+
+    public openingChangeAfter(nowS: number, season?: Season): OpeningChange | null {
+      const schedule = new ShiftSchedule(this.openingHours);
+      if (schedule.isEmpty()) return null;
+      const cal = DefaultCalendar.singleton();
+      // A week and a day: long enough that hours covering every day run
+      // unbroken past its end, which is what "around the clock" means.
+      const horizonS = (cal.daysPerWeek + 1) * cal.hoursPerDay * 3600;
+      const seasonAt = season === undefined ? undefined : (): Season => season;
+      const first = schedule.windowsBetween(nowS, nowS + horizonS, seasonAt)[0];
+      if (!first) return null;
+      if (first.fromS > nowS) return { kind: 'opens', inS: first.fromS - nowS };
+      if (first.toS >= nowS + horizonS) return { kind: 'always' };
+      return { kind: 'closes', inS: first.toS - nowS };
+    }
+
+    /**
+     * One authored opening window, checked: weekdays of the calendar's week,
+     * two hours within the day, seasons from the celestial model's four. A
+     * malformed window throws (the `setCharter` precedent) — an hours line
+     * that silently covered nothing would read as a house that never opens.
+     */
+    private openingWindow(raw: unknown, index: number): ShiftEntry {
+      const where = `Business.openingHours[${index}]`;
+      const e = (raw ?? {}) as Partial<Record<keyof ShiftEntry, unknown>>;
+      const week = DefaultCalendar.singleton().daysPerWeek;
+      const hoursPerDay = DefaultCalendar.singleton().hoursPerDay;
+      const days = Array.isArray(e.days) ? e.days : null;
+      if (!days || days.length === 0 || !days.every((d) => Number.isInteger(d) && d >= 0 && d < week)) {
+        throw new Error(`${where}.days: expected weekday indices 0–${week - 1}, got ${JSON.stringify(e.days)}`);
+      }
+      const hours = Array.isArray(e.hours) ? e.hours : null;
+      if (
+        !hours ||
+        hours.length !== 2 ||
+        !hours.every((h) => typeof h === 'number' && h >= 0 && h <= hoursPerDay)
+      ) {
+        throw new Error(`${where}.hours: expected [start, end) within 0–${hoursPerDay}, got ${JSON.stringify(e.hours)}`);
+      }
+      let season: Season[] | undefined;
+      if (e.season !== undefined) {
+        const list = Array.isArray(e.season) ? e.season : null;
+        if (!list || !list.every((x) => SEASONS.includes(x as Season))) {
+          throw new Error(`${where}.season: expected some of ${SEASONS.join(', ')}, got ${JSON.stringify(e.season)}`);
+        }
+        season = list as Season[];
+      }
+      return {
+        days: days as number[],
+        hours: [hours[0] as number, hours[1] as number],
+        ...(season && season.length > 0 ? { season } : {}),
+      };
+    }
 
     /**
      * ⭐ The charters this business holds (economic bootstrap D19) — a

@@ -94,9 +94,10 @@ stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
 **`calendar`** verb onto the host (view
 `platform/cmd/social/gathering/calendar.yaml`):
 
-- `calendar` — your own: game entries overdue first (on the world's
-  calendar, `DefaultCalendar.formatDate`), then wall entries by their next
-  occurrence in their own zone, the past ones last; each with its `[id]`.
+- `calendar` — your own, led by **the day ahead** (below): game entries
+  overdue first (on the world's calendar, `DefaultCalendar.formatDate`),
+  then wall entries by their next occurrence in their own zone, the past
+  ones last; each with its `[id]`.
 - `calendar add <date> [<time>] <what> [--zone <iana>] [--every week]` — a
   wall entry. A time needs `--zone`. Game-clock entries stay code-written
   (medicine); there is no game-date parser.
@@ -113,6 +114,46 @@ One controller per subcommand (`CalendarController`,
 `CalendarAddController`, `CalendarDeleteController` over
 `CalendarControllerBase`); they are IO — every refusal is the holder's,
 passed on to its row.
+
+### ⭐ The day ahead — the phone's clock app (one-clock W6)
+
+Bare `calendar` on your own calendar is the clock app (one-clock D4; owner,
+2026-12-12): **the one place the game speaks REAL time**. It leads with the
+world's time and date, then what is coming where you stand, then your
+entries — every span in real minutes, so a player reads *Sunset in about
+1 hour 25 minutes* and knows what that means at the keyboard:
+
+```
+Now: 14:20, Fourday the 4th of Arienle.
+  Sunset in about 1 hour 25 minutes.
+  Dave's Bar is open around the clock.
+  Your entries:
+    Fiveday, 4 Arienle 1 23:20: stitches out [7Hk2pQ9x]  (in about 2 hours)
+```
+
+- **Now** — `calendar-now`, the date by `DefaultCalendar.formatDate`'s
+  `{weekday} the {dayOrdinal} of {month}`.
+- **The sun** — `calendar-sun`: `CelestialApi.isDayAt` picks
+  `nextSunset` or `nextSunrise` at your place; a time not after now (the
+  sky's answer on a polar day or night) skips the line.
+- **The place** — the business you stand in (`EmploymentApi.businessAt`)
+  answers its own next change from its authored opening hours
+  (`Business.openingChangeAfter`, [employment.md § Opening
+  hours](./employment.md)): `calendar-place-closes` /
+  `calendar-place-opens` / `calendar-place-always`. No business, or no
+  hours authored, says nothing.
+- **Your entries** — `calendar-entries`, then `calendar-entry-in` per
+  entry: the shipped entry line, `[id]` kept, plus *(in about …)* while it
+  is ahead (`CalendarEntry.realSecondsUntil` — a game entry's span through
+  `WorldClockApi.toRealSeconds`, a wall entry's real already); an overdue
+  or past entry has no span. With none, `calendar-empty`.
+
+Every span is worded by **`GrammarApi.aboutSpan(realSeconds)`**: the
+nearest five minutes under three hours, the nearest hour under two days,
+whole days past that; *about N minutes* under five, *under a minute* under
+one. The rows carry the indents; the controller only picks rows (P5). With
+`--as`, the calendar reads as it always did — an organization or a program
+has no place to stand in and no clock app.
 
 ⚠ **Still no `CalendarApi`.** Each holder's seam is its own (the mixin
 method; `PressApi`; `StreamApi`), and `CalendarApi.add(holder, …)` would

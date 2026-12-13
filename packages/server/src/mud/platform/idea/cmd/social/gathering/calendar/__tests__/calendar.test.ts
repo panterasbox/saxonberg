@@ -16,6 +16,7 @@ import { PressApi } from '../../../../../../../api/press';
 import { StreamApi } from '../../../../../../../api/stream';
 import { MessageApi } from '../../../../../../../api/message';
 import { Mml } from '../../../../../../../api/mml';
+import { CommandApi } from '../../../../../../../api/command';
 import { TestHarnessApi } from '../../../../../../../api/test-harness';
 import { makeStuff } from '../../../../../../../lib/security/__tests__/test-setup';
 import { CalendarMixin } from '../../../../../../../lib/calendar/Calendar';
@@ -80,9 +81,11 @@ describe('the calendar controllers', () => {
     const entry = keeper.getCalendar().getEntries()[0]!;
     expect(entry.getLabel()).toBe('The show');
     expect(output.at(-1)).toContain(`Added to your calendar: Saturdays at 10:00 UTC, from 2027-01-02: The show [${entry.getId()}]`);
+    // Bare `calendar` leads with the day ahead (one-clock W6, its own suite);
+    // the entry line it carries is the shipped one, id and all.
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code) => ({ line: Mml.text(code), topic: 'shell.result' }));
     await run({});
-    expect(output.at(-1)).toContain('Your calendar:');
-    expect(output.at(-1)).toContain(`The show [${entry.getId()}]`);
+    expect(output.some((o) => o.includes(`The show [${entry.getId()}]`))).toBe(true);
   });
 
   it('each bad part is refused by its row and nothing is stored', async () => {

@@ -62,6 +62,10 @@ data:
       station: /world/testbed/building/place/shop
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
+  # Real hours, not around the clock (one-clock W6): the clock app's
+  # "closes in about …" / "opens in about …" is driven here (drive step 11).
+  openingHours:
+    - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 22] }
   banksAt: testbed-bank
   operatingLocations:
     # ⚠ Both the counter and the room it stands in (the general store's

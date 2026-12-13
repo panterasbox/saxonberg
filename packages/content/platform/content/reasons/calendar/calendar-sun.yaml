@@ -1,0 +1,10 @@
+# The day ahead's sun line (one-clock W6): whichever of sunrise and sunset
+# comes next where you stand, in REAL time ("about 1 hour 25 minutes" —
+# GrammarApi.aboutSpan, which carries its own "about"). Not said on a polar
+# day or night, when neither comes. The transcript:
+# "  Sunset in about 1 hour 25 minutes."
+facts:
+  which: text
+  span: text
+says: "  {{ which }} in {{ span }}."
+topic: shell.result

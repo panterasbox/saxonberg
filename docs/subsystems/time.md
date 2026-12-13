@@ -488,7 +488,10 @@ Content comments:
 - `packages/content/generic-objects/content/stuff/thing/gear/hollis-pal.yaml:27` — W3.
 - `packages/content/terminus/content/world/terminus/city/counting-houses/bank-counter.yaml:42` — W3.
 - `packages/content/transport/content/archetypes/passenger-conveyance.yaml:6` *"five real minutes"* — W3?.
-- Business shift schedules, *"⭐ Real hours (envelope S8)"* (22 rows, 26 schedules, under `terminus`, `rejection`, `hearthworks`, `hearts-delight`, `trade-haulage`; `rejection/.../foundry-business.yaml:3`) — real (wall-clock opening hours).
+- Business shift schedules, *"⭐ Real hours (envelope S8)"* (22 rows, 26 schedules, under `terminus`, `rejection`, `hearthworks`, `hearts-delight`, `trade-haulage`; `rejection/.../foundry-business.yaml:3`) — **game hours; no change.** *"Real"* there means *realistic*, not
+  wall-clock: the envelope build (S8, `277dc0584d`) moved 22 houses off `[0, 24]` onto a trade's hours of the game
+  day (a baker `[4, 14]`, works floors `[6, 18]`), read by `ShiftSchedule` against the world calendar's hour, so
+  the street empties at the game's night. A business's opening hours (one-clock W6) are the same calendar hours.
 
 Code comments:
 - `packages/server/src/mud/api/worldclock.ts:187`, `platform/idea/registry/WorldClockRegistry.ts:752–755`, `packages/server/src/backend/TestHooks.ts:48`, `packages/server/src/services/auth/TestAuthRoutes.ts:40` — W2 (W2 item 4).
@@ -657,6 +660,8 @@ default.
   shifts 3) — a feature, asserted by tests.
 - `formatDate` (token string, default `'{weekday}, {day} {month} {year}
   {hh}:{mm}'`) / `parseDate` (inverse of the default shape) round-trip.
+  `{dayOrdinal}` words the day as `3rd` — the clock app's *Fourday the
+  3rd of Ingot* (one-clock W6).
 
 **`cron`** computes the next absolute game-time matching a partial
 pattern (`weekday`/`monthday`/`month`/`hour`/`minute`, names resolved

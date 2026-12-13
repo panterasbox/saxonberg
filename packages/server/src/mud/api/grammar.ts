@@ -561,6 +561,33 @@ export class GrammarApi {
       ? `${head} and ${GrammarApi.inWords(rest)}`
       : `${head}, ${GrammarApi.inWords(rest)}`;
   }
+
+  /**
+   * ⭐ A span of REAL seconds as a person says it on the phone (one-clock
+   * D4): *"about 40 minutes"*, *"about 1 hour 25 minutes"*, *"about 9
+   * hours"*, *"about 3 days"*. Rounded to what the clock app may honestly
+   * claim — the nearest five minutes under three hours, the nearest hour
+   * under two days, whole days past that. Under five minutes it counts
+   * the minutes (*"about 2 minutes"*), and under one it says *"under a
+   * minute"* (never *"about 0 minutes"*). A negative or non-finite span is
+   * read as none. Digits, not words: it is a reading, like the clock.
+   */
+  static aboutSpan(realSeconds: number): string {
+    const s = Number.isFinite(realSeconds) ? Math.max(0, realSeconds) : 0;
+    const unit = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
+    if (s < 60) return 'under a minute';
+    if (s < 5 * 60) return `about ${unit(Math.max(1, Math.round(s / 60)), 'minute')}`;
+    const fives = Math.round(s / 300) * 5;
+    if (fives < 3 * 60) {
+      const h = Math.floor(fives / 60);
+      const m = fives % 60;
+      if (h === 0) return `about ${unit(m, 'minute')}`;
+      return m === 0 ? `about ${unit(h, 'hour')}` : `about ${unit(h, 'hour')} ${unit(m, 'minute')}`;
+    }
+    const hours = Math.round(s / 3600);
+    if (hours < 48) return `about ${unit(hours, 'hour')}`;
+    return `about ${unit(Math.round(s / 86_400), 'day')}`;
+  }
 }
 
 const NUMBER_WORDS_SMALL = [
