@@ -827,6 +827,10 @@ curious; it purrs and chirrs, **never words**.
 10. **It can suffer** (sentient, not a person — the bestiary's two properties): harming it is a deed the tropes read and the court
     can judge.
 
+**Its portrait:** **school of Art Deco (poster)** — the owner: *"we'll wanna keep the art deco theme"*. Three drafts (after
+Audubon, after the Encyclopédie, Deco) are stored at `drafts/2026-12-13/` in the media bucket; the assets are regenerated once the
+content locks, with an image for the cellar itself.
+
 **Later, recorded:** it **dims when the spring is overdrawn** — the lounge's power and the TPA draw on the same node, so a
 brownout shows in its fur (the bestiary's *beasts interact through shared supplies*); and **mice and cellar spoilage** get
 modeled, so its one job has an economic effect (⚠ today it has none — the lens pass's gap).
@@ -836,4 +840,28 @@ voice away from the spring is a consequence you can work out. *Expression* — a
 diegetic light, never a *bond +1*. *Participation* — mousing, never the bar back's work. *Values* — it can suffer. *Continuity* — a
 field organ works at any epoch. *Economy* — eats the bar's waste; its mousing awaits a spoilage model. *Governance* — Dave's private
 premises; the cellar staff-only by grant of title.
+
+## ⭐⭐ Dave lives at the bar — his room behind the office (2026-12-13) **[DECIDED — the owner: *"this works for now, write it down"*]**
+
+The owner: *"I do want Dave to live at the bar/lounge area … the NPCs can live in town eventually but not Dave. one reason is I
+just don't want him to ever leave the lounge area ever, but also I think we could use Dave to teach the residency systems — if he
+has to take care of his space like you would your dorm room or home."*
+
+1. **His room is behind the office** — the inner sanctum one door deeper: the office by day, his room behind it at night. One
+   room, no new floor. (Weighed: **the cellar** — beside the spring and the lambret, but the cellar is the stockroom the staff work
+   in daily, a cot in a workplace; **upstairs over the bar** — the publican's flat, but a whole floor for one room.)
+2. ⭐ **He never leaves.** The roster's *"gone overnight"* (which sent him off the map, contradicting his own description — § *Meeting
+   Dave*) becomes: **at closing he says goodnight and goes back to his room; in the morning he comes out to the office.** He sleeps
+   in a bed like anyone ([sleep.md](../../subsystems/sleep.md) — every body sleeps by its species).
+3. **His room is a real home on the residence ladder's substrate** ([residence.md](../../subsystems/residence.md),
+   [holding.md](../../subsystems/holding.md)) — a bed, belongings kept by their container, **condition** that weathers, **dirt as a
+   state** ([cleanliness.md](../../subsystems/cleanliness.md)). He lives the same rules a player's dorm will.
+4. **It teaches through what people see**, because the room itself is private — closed even to staff:
+   - **his routine** — goodnight at closing, out to the office in the morning; he never vanishes;
+   - **upkeep that shows** — keeping his room is part of his day, and it surfaces in what he says, what the staff notice, and the
+     chronicle's tellings;
+   - ⭐ **the rare invitation** — a regular he trusts may be shown in: the *earned inner sanctum* pattern, one level deeper, and a
+     story players will tell.
+5. **The bar area, expanded:** the bar · the office, and Dave's room behind it · the cellar with its spring and the lambret · the
+   kitchen · the restroom below the lounge. Every room teaches something; Dave never needs to leave.
 
