@@ -1,0 +1,842 @@
+# Money sweep — implementation plan
+
+Executes [money-sweep-requirements](../requirements/money-sweep-requirements.md). **Kind:** refactor/sweep with one
+design piece (the boot write-off). **Lead end:** kernel; the first consumer is the launch world. Nine waves (W0–W8).
+The build makes every money movement ordered, every coin↔ledger conversion whole or nothing, coin something only the
+reserve's issuance makes, and adds the boot audit and the object-layer conservation property test
+([money-integrity-slate](../slates/tech-debt/money-integrity-slate.md) passes 2 and 3).
+
+Paths are under `packages/server/src/mud/` unless they start `packages/`. `BL` = `platform/idea/api/BankingLogic.ts`,
+`CL` = `platform/idea/api/ContractLogic.ts`, `EL` = `platform/idea/api/EmploymentLogic.ts`,
+`PL` = `platform/idea/api/PersistableLogic.ts`.
+
+---
+
+## ⛔ Product gaps — for the owner, before `/build`
+
+The requirements' surface does not decide these. The plan does not either. Each wave that needs one says so.
+
+| # | gap | why it is product | blocks |
+|---|---|---|---|
+| **PG1** | **What one coin weighs.** One coin is ⊙0.01, so ⊙20 is 2,000 coins and ⊙500 is 50,000. The old pieces were 2 g / 4 g / 8 g for ⊙1 / ⊙5 / ⊙25. Keeping the old ⊙1 piece's weight per value gives 0.02 g a coin (⊙500 = 1 kg, the Arrival Note 40 g); keeping the old ⊙25 piece's gives 0.0032 g (⊙500 = 160 g). | The number sets how much cash a body can carry — the brake the owner asked to keep (Q1) and drive step 1's *"weighs enough to notice"*. | W1 |
+| **PG2** | **How a person names an amount of coin.** The stack grammar counts pieces (`drop 5 coins`, stacks.md), and `zorkmid`/`zorkmids` are coin keywords today. With one piece at ⊙0.01, `drop 5 zorkmids` drops ⊙0.05 and drive step 11's *"give away ⊙50"* is `give 5000 coins`. | What a person types. The command sheet says no new verb and does not say how cash amounts are named in `give`/`drop`/`put`/`bank deposit`. | W1 |
+| **PG3** | **Money Act 4.1's text.** It reads *"Coin comes in ones, fives and twenty-fives, and weighs what its value says. A payment in coin that cannot be made exactly is refused before any money moves."* (`packages/content/compact-law/content/law/money-act.yaml:153-156`). Q1 makes both sentences false. | A law's words are the owner's. The plan updates only the `deliberation:` citations. | W1 |
+| **PG4** | **Wordings the transcript does not give:** (a) `house payroll` over the wage owed; (b) `bank deposit` of coin not in your hands; (c) the `reserve supply` line when the boot audit could not read everything (*"says so"*); (d) the author-facing reason when a Coin row is refused at load and when `clone` of coin is refused; (e) whether *"That's ⊙2.00 — you have ⊙1.00."* is the wording of the `insufficient-coin` reason everywhere (fares, hires, sales) or only at `order`. | Output lines. | W2, W3, W5, W7 |
+| **PG5** | **Q4 when the lending bank cannot cover the remainder.** The ruling drains the unpaid window money *"against the lending bank's reserve position"*. No doc defines that position, and the floor refuses a drain the bank's account cannot cover — which is the usual case after a default. | Whether the remainder stands as the bank's debt to the reserve (drained as money arrives), or something else, changes what a bank owes. | W5 (the part past the bank's balance) |
+| **PG6** | **An unbanked worker who is not present when the wage settles** (the roster tick ends a shift for somebody with no hands in the world). Q2 pays coin *into the worker's hands*. | What happens on its own. The plan's default uses the shipped wage-arrears path (the wage is owed, shown in `house book`), which adds no line — but it is a behavior the requirements do not state. | W5 |
+
+Two things the requirements DO decide whose cost the owner may not have priced are under
+[Risks & opens](#risks--opens): commands ordered per account, and what *"adding a piece is a list change"* really
+costs in code.
+
+---
+
+## Grounding
+
+Verified by opening the file on 2026-12-13 at `a29fb326a5` (branch `build/money-sweep`). Lines marked ◦ are from
+the grounding file and were not re-opened; re-check before relying on the number.
+
+**The ledger and its order**
+- `postTransaction` (BL:2434) is a module-private function. The floor (BL:2477-2486) reads `balanceMinor` (the warmed
+  cache, BL:140) and throws a plain `Error`; rows are then saved one leg at a time and `applyDelta` (BL:2600-2613)
+  does find → `+=` → save with no queue. Only `bumpSupply` (BL:2644) is serialized, by `_supplyWrites` (BL:2636), a
+  per-currency promise chain.
+- First touch creates rows by find-or-create in `applyDelta` and in `escrowHoldImpl` (BL:1799-1842).
+- `reconcilePerpetualImpl` (BL:717-748) reads `laneOutstanding`, then mints the difference: check-then-mint.
+- The persistence layer has no atomic update: `PersistenceManager` saves by whole-document `$set` and a `bulkWrite`
+  batch (`backend/PersistenceManager.ts:835-879`); nothing in `src/` uses `$inc` or `findOneAndUpdate`.
+- Serial chains, each a private `Map<string, Promise>`: `_supplyWrites` (BL:2636) · `recordWrites` +
+  `serialRecordWrite` (PL:1431-1444) · `orderedChains`/`outOfBandChains` (`ConnectionLogic.ts:77-78`) · `custodyQueue`
+  (`ChattelLogic.ts:219`) · `berthWrites` (`DocumentLogic.ts:937`) · `matching` (`NarrativeLogic.ts:359`) ·
+  `arrivalsTelling` (`StreamLogic.ts:2408`). `mapWrites` (`NavigationLogic.ts:241`) is a batcher. `inFlight` in
+  `packages/content/energy/src/idea/PowerLedger.ts:249` and `packages/content/water/src/idea/WaterLedger.ts:55` are
+  coalescers (await the running one). There is no shared class (`grep "class .*(Serial|Mutex|Queue)" lib` → only
+  `lib/lock/Lock.ts`, a door lock).
+- Inbound frames: `Backend.ts:239` → `ConnectionApi.sequenceInbound(socketId, …)`; the chain is keyed by socket
+  (`ConnectionLogic.ts:127-145`); prompt replies ride a second lane (:90-93). `Interactive.getUserId()` exists
+  (`lib/character/Avatar.ts:1287`).
+
+**Coin**
+- `platform/thing/Coin.ts` (243 lines) is `StackableMixin(Good)` with public fields `currency`, `denomination`
+  (:121, :127) and a gated `setQuantity` (:133-138). `quantity` is a public field on `Stackable`
+  (`lib/stuff/Stackable.ts:131`), `birthOnly` (:154). `Coin.fieldMeta` has no `birthOnly` (:113-116). The gate
+  admits the `TemplateApplier` (:95-98); the comment at :81-86 admits the row-fortune. No clone veto, no
+  `onDestruct`.
+- `StuffApi.clone` refuses only an abstract row (`api/stuff.ts:575-583`). `StackableLogic.split` checks, awaits a
+  clone of the source's own template path, then sets both quantities with no re-check
+  (`platform/idea/api/StackableLogic.ts:96-152`). `StuffApi.copyField` prefers `set<Field>` (`api/stuff.ts:2106-2119`).
+- `Currency` (`lib/banking/Currency.ts`) holds the record in code: `minorPerUnit: 100`, `denominations` 25/5/1 at
+  8 g/4 g/2 g, `value` in WHOLE units (`faceValueOf` multiplies by `minorPerUnit`). `Coinage`
+  (`lib/banking/Coinage.ts`) rounds cash to whole units (`cashTotal`) and plans largest-first (`dispense`,
+  `planSpend`).
+- `BL` duck-types cash (`isCashLike`, BL:209-215) and so does `lib/banking/Bank.ts:99`. `dispenseCoin` (BL:2176-2198)
+  clones `COIN_PATH` and assigns `currency`/`denomination` by field write. `liveCoinOf` (BL:2200-2216) counts
+  `findAllByTemplatePath(COIN_PATH)`.
+- `TemplateApplier` skips `birthOnly` fields only in `go-live` (`platform/idea/TemplateApplier.ts:183`).
+- `backend/TestHooks.ts:1117-1135` `handCharacter` clones any row with a `dataOverlay` in test mode.
+- The canonical row is `packages/content/generic-objects/content/stuff/thing/Coin.yaml` (`quantity: 1`,
+  `mass: 0.002`). No content row places coin (`grep stuff/thing/Coin packages/content` → one comment).
+
+**Conversions**
+- Cash settle with no till: `drainCoins` destructs pieces, then `postTransaction("deposit")` (BL:1597-1630); a
+  failed post leaves the coin burned. `takeCoins` (BL:479-507) can dispose some lines and then return false.
+- `disburseImpl` posts then `dispenseCoin` (BL:961-972); `issueCashImpl` the same (BL:2156-2166).
+- `deposit` moves the coin into the vault, then posts, and compares no currency and no location (BL:3101-3135).
+- `withdraw` posts the debit, then calls `moveCoins` and ignores its result (BL:3218-3238).
+
+**The mint doors**
+- `api/banking.ts` has one `@CallSecurity` (:471). `mint` :150, `drain` :166, `payTerms` :224, `windowAdvance` :259,
+  `override` :281, `retire` :296, `issueCash` :819 are undecorated, so they take `PUBLIC_FALLBACK`
+  (`api/security.ts:149-152`) and are bound into `eval` (`decoratedApiClasses`, :565). `assertNotFromEval` exists
+  (:577) and `@TestOnly` exists (:730-745).
+- Production callers (grep, tests excluded): `mint` — none; `issueCash` — none; `override` —
+  `cmd/banking/reserve/ReserveOverrideController.ts:63`; `retire` — `ReserveRetireController.ts:48`,
+  `TestHarnessLogic.ts:1359`; `windowAdvance`/`windowRepay` — CL:1475, CL:1911; `drain` —
+  `packages/content/energy/src/idea/PowerLedger.ts:1473`; `payTerms` — `lib/retail/ConsignmentShelf.ts:482`,
+  `lib/retail/Stock.ts:768`, `PowerLedger.ts:1691`, `packages/content/trade-potash/src/behavior/ashes.ts:124`;
+  `disburse` — CL:1587. About 150 test call sites use `mint`/`issueCash` to stage money.
+- `scripts/check-no-authored-faucet.ts:88-95` matches `postTransaction("mint"`, `BankingApi.mint(`, `issueCash`,
+  `float`, `seedFloat`; not `override` or `windowAdvance`.
+- `AppLogic.setSetting` (`platform/idea/api/AppLogic.ts:121-154`) lets the PM or the Governor set `reserve.*` and
+  records nothing; the Governor's controller records a deed itself
+  (`cmd/banking/bank/BankingControllerBase.ts:100-106`).
+
+**State flips**
+- Escrow: `completeImpl` re-reads, flips and saves, then releases (CL:906-915) — two commands each re-read `open`.
+  `claimImpl` holds escrow then saves (CL:727-755). Breach and expiry revert before the state is saved (CL:463-468,
+  522-527). `escrowMoveImpl`'s over-release guard reads the cache (BL:1873).
+- Shifts: `clock off` settles then ends the shift (EL:2705-2711); the roster tick settles then ends it
+  (EL:2397-2408); `leaveShifts` the same (EL:2745-2755). `payHouseWage` reads arrears, pays, then clears them
+  (EL:1744-1774).
+- Retail: `Stock` settles then hands over (`lib/retail/Stock.ts:604-623`); `ConsignmentShelf` settles, then removes
+  the listing (:426-455); `buyFrom` pays then transfers (:765-775); `RentController.ts:91-99` settles then hires —
+  and decides in the controller.
+- Three copies of *credential, else cash* swallow every error from the credential attempt:
+  `packages/content/tpa/src/lib/FastTravel.ts:1387-1396`, EL:4077-4085, `lib/commerce/PricedOffer.ts:373-381`.
+  `settleImpl` posts, then loops `ContractApi.recordRepayment` (BL:1540-1543), so a throw there reads as "the card
+  failed".
+- Sales tax is a second posting after the sale (EL:4086-4095; `PricedOffer.ts:383`).
+- The Arrival Note checks `already-issued`, saves the record, then disburses (CL:1561-1587), with no in-flight
+  guard. The opening advance has one (`openingInFlight`, CL:2226).
+- Exchange: `install` re-quotes and buys; the license is granted after `works.sell` (`lib/augmentation/HasLine.ts:534-582`);
+  `_renewalTried` is a runtime `Set` (:207).
+- Harbor `payBillsBy` settles each bill then calls `onPaid` (`lib/banking/Payable.ts:88-103`). Power arrears and
+  credits pay then record (`PowerLedger.ts:1316-1339`).
+
+**Persistence and death**
+- `prepareCapture` awaits `preloadTreeMarshallers`, then returns null for a destroyed host (PL:1291-1296), so the
+  fire-and-forget backstops (`lib/persistence/Persistable.ts:481-492`, `lib/character/Avatar.ts:1933-1940`) write
+  nothing. Sign-out awaits `save()` and destructs later (`Avatar.ts:2228-2239`).
+- `materializeImpl` (PL:1446-1467) has no latch. `restoreOrSeed` callers: `lib/place/FloorplanWarren.ts:314`,
+  `lib/stuff/Template.ts:825`, and packs `MineWarren`, `Bailer`, `BuildingWarren`, `PlatWarren`, `MarketStalls`,
+  `DormWarren`, `HullBook`, `ColumnWarren`.
+- `Avatar.restore()` (`Avatar.ts:1086-1088`) is public and ungated; its one caller is
+  `platform/__tests__/Avatar.test.ts:552` ◦.
+- A destructing persistable host that `shouldPersist()` destroys its contents; one that does not (a reverting
+  host) spills them to its outer container (`lib/spatial/Container.ts:903-912`).
+- Death: `avatar.save()` (step e, `ConditionLogic.ts:716-720`) runs before `mintCorpseFrom` (:729), which moves the
+  loadout (:1060-1064). A dead relog marks for revert and destructs (:1214-1216); `reembody` loads the body from the
+  record (:1290).
+
+**The audit**
+- `floatTillImpl` (BL:630-657) `disburse`s from the branch account into the vault; `fullReconcileImpl`
+  (BL:2334-2360) leaves vault coin out of the identity, so every float reads as a shortfall.
+- `snapshotCoinOf` (BL:2227-2267) skips a record when anything is resident at its SCOPE; records are keyed
+  `(scope, owner)`. It matches `templatePath === COIN_PATH` and `collectCoinFields` takes the first
+  `quantity`/`currency`/`denomination` found anywhere below the entry (BL:2270-2293).
+- `holder_snapshots` is `sandbox: pass`; `bank_ledger`, `bank_supply`, `bank_accounts`, `holder_snapshots` and
+  `contracts` are all `reset: wipe` (`packages/server/src/schema/*.yaml`).
+- `fullReconcile` has one caller, `cmd/banking/reserve/ReserveSupplyController.ts:26`. `recomputeSupplyImpl`
+  (BL:2717) and `rebuildBalanceImpl` (BL:2706) exist and nothing runs them.
+
+**Smaller**
+- `Menu.ts:172-181` serves on a failed settle. EL:1916-1921 warns and drops a wage with no account.
+- `ConsignmentShelf.settleTerms` warns and loses the debt (:478-492). `house book` already lists what the house
+  owes from `ContractApi.instrumentsOf` (`cmd/banking/house/HouseBookController.ts:37-49`), and
+  `writeArrearsImpl` exists (CL:1696).
+- `Stock.bidFor` is `floor(ask / (1 + margin))` on the ask BEFORE the unit is in stock (`Stock.ts:350-355`); the ask
+  falls as stock rises (:286-289).
+- `FastTravel.ts:1170` draws mana before `settleFare` (:1185); the comment at :1177-1179 says the reverse.
+  `packages/content/transport/src/idea/FerryExit.ts:288` swallows a failed fare and poles on.
+- `recordRepaymentImpl` (CL:1892-1915) is read-modify-save; `windowRepayImpl` clamps to the bank's balance
+  (BL:779) while CL:1912 subtracts the whole share; `reconcileLoansImpl` defaults a loan and drains nothing
+  (CL:1960-1986). `issueLoanImpl` saves the record before either advance (CL:1473-1477).
+- Refusal reasons are rows: `packages/content/platform/content/reasons/banking/` holds 18, including
+  `insufficient-coin`, `inexact-cash`, `insufficient-funds`.
+- ◦ Not re-opened: `TipJar.ts:87` / `CollectController.ts:82`; `HasLine.ts:237`, `:596`, `:671`; `AetherHost.ts:274`;
+  `bankForImpl` BL:1419-1426; `quoteSettleImpl`'s actor read (seen at BL:1502) against `FastTravel.ts:719/927`;
+  `house.yaml:54`; `bank.yaml:74`; `packages/wire/tests/hiring.dirty.wire.test.ts:741`;
+  `the-exchange.wire.test.ts:262,294`; `api/proxy.ts:168/208`.
+
+**Harness** — `packages/wire/src/harness/world.ts` has `restartWorld({ graceMs })` (:846), `stopWorld`,
+`failDatastore(calls)` (:633), `failSavesOf`, `saveBatch`, `stage(path, method, …args)` (:620), `hand`, `arrive`.
+
+---
+
+## ⭐⭐ New substrate
+
+| item | kind | ledger |
+|---|---|---|
+| `SerialQueue` (`lib/SerialQueue.ts`) | value class | **Generalizes** `serialRecordWrite` (PL:1434) and six identical idioms; all seven are deleted in W0 (C2). Searched `lib/` for a queue/mutex class: none. |
+| `CashMixin` (`lib/banking/Cash.ts`, `Mixins.Cash`) | mixin | **Genuinely new**, and it is the slate's open question 2 (the value-bearing marker). Searched: `lib/banking/`, `lib/stuff/Stackable.ts`, `Mixins`. It replaces two duck types (`isCashLike` ×2) and `COIN_PATH` scans, and it has five askers (the settle paths, the audit, `move`'s capture rule, the `bank deposit` arg gate, the destruct write-off). One host today (`Coin`); scrip is the second. |
+| `BankingApi.recordShrinkage` | Api static | New door on an existing Api; the attributed tier's ONE posting site (slate rule 4). Not `drain`: a drain names an account, destroyed coin has none. |
+| `BankingApi.bootAudit` / `lastBootAudit` | Api statics | New doors on an existing Api, over `fullReconcileImpl` (shipped). No new Api, no new logic singleton. |
+| `PersistableApi.retire(host)` | Api static | Replaces the *capture, await, then destruct* pair at its call sites (sign-out, eviction) with one call whose snapshot and destruct share a tick. The fire-and-forget backstops are deleted. |
+| `SecurityApi.assertWithin` | Api static | The positive twin of `assertNotFromEval` (shipped): *this may only happen inside these modules*. One consumer now (coin birth). |
+| Reason rows (≈8) | content rows | The shipped `reasons` family. |
+| `PnlCategory` values `shrinkage`, `write-off` | vocabulary | Two values in an engine-defined vocabulary (P25: the engine's own). |
+
+No new Api class, logic singleton, hook, registry, catalogue, document kind, collection or event.
+
+**P10–P13, per item**
+
+| item | P10 metadata is a Document | P11 no caller branches on the destination | P12 not a synonym | P13 fits its host's sentence |
+|---|---|---|---|---|
+| `SerialQueue` | n/a — behavior, no table | callers pass a key and a function; none branch | replaces seven idioms, adds no second name | *"runs work for one key in arrival order"* — the whole class |
+| `CashMixin` | n/a — state and rules | askers narrow with `MixinApi.isCash`; no caller picks a call by coin kind | `getValueMinor()` replaces `Currency.stackValue(c, d, q)` at every site, which is deleted | *"conserved bearer value: a stack that is money"* — currency, gated size, birth, destruct write-off are all that sentence |
+| `recordShrinkage` | n/a | one caller (`CashMixin.onDestruct`) | not `drain` (no account), not `retire` (no office) | `BankingApi`: the ledger's doors |
+| `bootAudit` / `lastBootAudit` | the report is runtime state of one boot, written by code — not a document | n/a | `fullReconcile` reads; `bootAudit` proves the read and posts | `BankingApi` |
+| `PersistableApi.retire` | n/a | the host decides what it captures, as today | replaces `capture` + `destruct` pairs; those call sites are converted, so no pair survives | `PersistableApi`: the spine's lifecycle |
+| `assertWithin` | n/a | n/a | the inverse of `assertNotFromEval`, not a rename | `SecurityApi`: caller checks |
+| reason rows | rows already | n/a | each code is new only where no shipped reason says it | the `reasons` family |
+
+P17: the build adds no event and no broadcast. The surplus alarm is a log line and a `reserve supply` line.
+
+---
+
+## ⭐⭐⭐ The surface, by kind
+
+**Api statics**
+
+| static | on | why not P1 / P12 / P13 |
+|---|---|---|
+| `recordShrinkage(currency, minor, where)` | `BankingApi`, gated `FromMixin(Cash)` | see above |
+| `bootAudit(): Promise<BootAuditReport[]>` | `BankingApi`, gated to `backend/AppBootstrap` | the one caller is boot |
+| `lastBootAudit(currency): BootAuditReport \| null` | `BankingApi` | read by `ReserveSupplyController` |
+| `settle(charge, { kind: "any" })` | `BankingApi` (a third `SettlementMethod` kind) | the choice of leg moves INSIDE the primitive (P11); three caller-side try/catch ladders are deleted |
+| `retire(host)` | `PersistableApi` | see above |
+| `assertWithin(op, moduleIds)` | `SecurityApi` | see above |
+
+`BankingApi.mint` and `BankingApi.issueCash` stay and become `@TestOnly` (D7). `ConnectionApi.clearInboundSequencing`
+is retired.
+
+**Mixin methods**
+
+| method | mixin (hosts) | note |
+|---|---|---|
+| `getCurrency()`, `setCurrency(c)` (write-once), `getValueMinor()`, `getMass()`, `setQuantity(n)` (gated, moved from `Coin`), `onCreate` (birth check), `onDestruct` (write-off) | `CashMixin` (`Coin`) | everything a caller asked `Coin` or `Currency.stackValue` for |
+| `markRestored()` / the latch | `PersistableMixin` (every persistable host) | every host means it |
+| `hire(…)` decision moved from `RentController` | `HirableMixin` (`lib/retail/Hirable.ts`, shipped) | P5: the controller keeps IO |
+| `reserve(piece)` / `release(piece)` / `commit(piece)` on the sale | `Stock`, `ConsignmentShelf` (shipped) | private steps of `sell`; not new public surface |
+
+**Protocols** — none new.
+
+**Value classes** — `SerialQueue` (built at module scope by each logic singleton that orders something);
+`BootAuditReport` (a type on `BankingApi`'s call shapes, not a class).
+
+**Documents, kinds, catalogues** — none.
+
+**Fields**
+
+| field | host | empty on |
+|---|---|---|
+| `currency` | `CashMixin` (moved from `Coin`) | never empty on a live coin |
+| `_restored` (runtime) | `PersistableMixin` | false until a restore or a seed; every host sets it |
+| `lastBootAudit` (runtime, module state in `BL`) | — | one entry per currency after boot |
+
+No new persisted field. (P6's four questions therefore have no rows; the two new ledger categories ride
+`bank_ledger`, `reset: wipe`.)
+
+**Retired**
+- `Coin.denomination` (field, getter, `fieldMeta` entry) and `Coin`'s own `currency` field and `setQuantity`
+  (moved to `CashMixin`).
+- `Currency.faceValueOf`, `stackValue`, `perCoinMass`, `baseDenomination`, `describeDenomination`; `Denomination.value`
+  (renamed `valueMinor`, D5).
+- `Coinage.cashTotal`, `planSpend`, `dispense`, the `CoinLine`/`CoinSupply` types — the file is deleted if nothing
+  is left (D5).
+- `BL`: `isCashLike` + `CashLike`, `cashSupply`, `takeCoins`, `moveCoins`, `drainCoins`, `dispenseCoin`,
+  `collectCoinFields`, `COIN_PATH`, `_supplyWrites`. `lib/banking/Bank.ts`: its `isCashLike`.
+- The `inexact-cash` reason row and its two throw sites.
+- `PL`: `recordWrites` + `serialRecordWrite`; `ConnectionLogic`: `orderedChains`, `outOfBandChains`,
+  `clearInboundSequencing`; `ChattelLogic.custodyQueue`; `DocumentLogic` `berthWrites`; `NarrativeLogic.matching`;
+  `StreamLogic` `arrivalsTelling`.
+- `Avatar.restore()`; `PersistableMixin.cleanupOnDestruct`'s fire-and-forget capture; `Avatar.onDestruct`'s
+  fire-and-forget save.
+- `EmploymentLogic.settleSale`'s and `PricedOffer`'s and `FastTravel.settleFare`'s credential-then-cash ladders;
+  the separate `remitDemoTax` posting after a sale (the function stays for its other callers only if any remain —
+  grep in W4).
+- `HasLine._renewalTried`.
+- The deed call in `BankingControllerBase` (moved into `AppLogic.setSetting`).
+
+**The command layer** — no new view, verb, option or subcommand.
+
+| command (from the sheet) | view | controller | change |
+|---|---|---|---|
+| `house payroll <worker> <amount>` | `…/cmd/banking/house.yaml` | `HousePayrollController` | none in the controller; `EmploymentLogic.payHouseWage` answers `not-on-roster` / over-the-wage and the controller `refuse`s |
+| `bank deposit` | `…/cmd/banking/bank.yaml` | `BankDepositController` | the coin arg gains `requires: [Cash]`; `BankingLogic.deposit` answers the two refusals |
+| `reserve supply` | `…/cmd/banking/reserve.yaml` | `ReserveSupplyController` | prints `BankingApi.lastBootAudit` lines; *"In balance."* per the transcript |
+
+`RentController` loses its decisions to `HirableMixin` (a finding fixed, not a new row).
+
+**Names** — `Cash` (mixin): no `Cash*` in `Mixins`, no `cash` command category; `cashOnHand` (shipped Api static)
+is the same concept. `SerialQueue`: no collision. `retire` on `PersistableApi` vs `BankingApi.retire` (the
+Governor's): two Apis, two concepts — ⚠ if review dislikes the echo the fallback is `PersistableApi.putToSleep`;
+the build uses `retire` unless a grep shows `retire` already means something in persistence.md. `shrinkage`,
+`write-off`, `boot audit` are the requirements' names.
+
+---
+
+## ⭐⭐ A shared mechanism changed — the consumer census
+
+### A. *Every posting is ordered* (W0) — every caller of a posting door
+
+From `grep -rnoE "(BankingApi|EmploymentApi|ContractApi)\.<posting door>\("` over `packages/server/src` and
+`packages/content/*/src`, tests excluded.
+
+| consumer (file) | doors | touched by |
+|---|---|---|
+| `lib/commerce/Menu.ts` (order a drink) | `settleSale` | drive 1 |
+| `lib/retail/Stock.ts`, `ConsignmentShelf.ts` (buy, sell, consign) | `settleSale`, `payTerms` | drive 2, 15 |
+| `cmd/retail/RentController.ts` → `Hirable` | `settleSale` | `harbors.dirty.wire` (hire) + the W4 unit race |
+| `lib/storage/Store.ts` | `settleSale` | `storage-and-ice.dirty.wire` |
+| `lib/banking/Payable.ts`, `packages/content/transport/src/thing/HullBook.ts` (harbor `pay`, dues) | `settleSale` | `harbors.dirty.wire` |
+| `packages/content/transport/src/idea/FerryExit.ts` | `settleSale` | drive 16 |
+| `packages/content/tpa/src/lib/FastTravel.ts` | `settle` | drive 1, 6 |
+| `packages/content/exchange/src/idea/Exchange.ts` + `lib/augmentation/HasLine.ts` | `settle` | `the-exchange.wire` (fixed in W8) |
+| `packages/content/residence/src/idea/PlatBook.ts` (lot sale, rent) | `settle` | `tracts.dirty.wire` |
+| `packages/content/trade-mining/src/lib/Assaying.ts` | `settle` | `metal-chain.dirty.wire` |
+| `packages/content/water/src/agent/Pilot.ts` | `settle` | `harbors.dirty.wire` |
+| `lib/employment/CapTable.ts` (share transfer) | `settle` | `harbors.dirty.wire` (title transfer) |
+| `lib/commerce/PricedOffer.ts` | `settle`, `remitDemoTax` | drive 1 (the Buttonwood counter) |
+| `cmd/banking/PayController.ts` | `settle` | `harbors.dirty.wire` |
+| `cmd/employment/TipController.ts`, `TipJar` | `settle`, `transfer` | drive 16 |
+| `cmd/banking/bank/*` (open, transfer, borrow, deposit, withdraw) | `openAccount`, `transfer`, `issueLoan`, `deposit`, `withdraw` | drive 14; `economic-bootstrap.dirty.wire` |
+| `cmd/banking/house/*` (draw, payroll) | `payDraw`, `payHouseWage` | drive 5; `hiring.dirty.wire` |
+| `cmd/banking/reserve/*`, `treasury/*` | `override`, `retire`, `appropriate` | drive 9, 13; `economic-bootstrap.dirty.wire` |
+| `EmploymentLogic` (wages, sales, house card, opening advance) | `payWage`, `settle`, `issueCard`, `openingAdvance` | drive 4, 5, 7 |
+| `ContractLogic` (escrow, loans, notes, estates) | `escrow*`, `advance`, `window*`, `disburse`, `escheat`, `reclaim` | drive 1, 3, 7; `work.wire`; `economic-bootstrap.dirty.wire` |
+| `PlayerLogic` (the estate) | `escheat`, `reclaim` | `economic-bootstrap.dirty.wire` (estate steps) |
+| `packages/content/energy/src/idea/PowerLedger.ts` | `drain`, `payTerms`, `recordRepayment` | `power-utility.dirty.wire` |
+| `packages/content/trade-potash/src/behavior/ashes.ts` | `payTerms` | `potash.dirty.wire` |
+| `platform/thing/Tariff.ts` | `indemnify` | `energy.dirty.wire` |
+| `packages/content/test-fixtures/…/MarketStalls.ts` | `transfer` | `eternal-city.dirty.wire` |
+| `backend/TestHooks.ts`, `cmd/charactergen/EmbodyController.ts` | `issueNote` | drive 1 |
+| `TestHarnessLogic` (wire purge) | `retire` | every wire run's teardown |
+
+Every consumer has a drive step or a named wire file. The build runs each named file once in W8 (they are the
+blocking drive's companions, not the full suite).
+
+### B. *One coin* (W1) — every reader of a denomination, a face value or coin mass
+
+From `grep -rnlE "getDenomination|denomination|Coinage\.|faceValueOf|stackValue|perCoinMass|cashTotal|inexact-cash|planSpend"`.
+
+| reader | wave | proof |
+|---|---|---|
+| `lib/banking/Currency.ts`, `Coinage.ts`, `Money.ts`, `Charge.ts`, `AccountBalance.ts`, `Bank.ts`; `lib/persistence/WarmedIndex.ts`; `platform/thing/Coin.ts`; `BL` | W1 | unit tests rewritten in place (18 files under `lib/banking/__tests__`, `platform/__tests__/Coin.test.ts`, `api/__tests__/stackable.test.ts`, `lib/stuff/__tests__/Stackable.test.ts`) |
+| Rows: `…/generic-objects/content/stuff/thing/Coin.yaml`, `…/platform/content/blueprints/coin.yaml` | W1 | `lint:instanceable`, `lint:mass` |
+| Law: `money-act.yaml` 4.1 (PG3), `rules/worth-on-the-offer.yaml` 1.2 `deliberation:` | W1 | `law-compliance.test.ts` |
+| Encumbrance (`LoadBearing` reads `getMass()` through the tree walk) | W1 | drive 1 (⊙500 weighs) |
+| Presentation and the parser (`getShortDescription`, `getPluralForm`, `getKeywords`; `DropController`, `GetController` tests) | W1 | drive 1, 11; PG2 |
+| The till (`Bank.getTillLiquidity`), `TipJar`, `DonationBank` | W1, W5 | drive 14, 16 |
+| Controllers' tests: `BankingControllers.test.ts`, `HouseAccount.test.ts`, `tips.test.ts`, `BuyController.test.ts`, `Consignment.test.ts`, `restocks.test.ts`, `privacy-reads.test.ts`, `StudioLogic.test.ts`, `credit.note.test.ts` | W1 | rewritten in place |
+| Pack tests: `tpa-fare.integration.test.ts`, `counting-houses.test.ts`, `stall.test.ts`, `distilling.test.ts`, `farms.test.ts` | W1 | each pack's own vitest |
+| Wire: `hundredth.dirty.wire`, `eternal-city.dirty.wire`, `failure-model.wire`, `hiring.dirty.wire` (#215), `the-exchange.wire` (#229), `first-hour.dirty.wire` | W1 (units), W8 (#215/#229) | run in W8 |
+| e2e: `first-hour-walk.spec.ts`, `launch-world-fold-walk.spec.ts` | W8 | the walk |
+| Content that prices around whole zorkmids (comments only): `eternal-city/…/greengrocer-counter.yaml`, `kind/produce-bag.yaml`, `saxonberg-lounge/…/business.yaml:269` | — | prices do not change; the comments go stale and are corrected in W1 |
+
+**P20 (a value moves off rows):** `quantity` and `mass` leave the Coin row. Row queries of them: none
+(`grep "findWhereDataHas" src` for `quantity`/`mass` on coin → nothing; `snapshotCoinOf` reads RECORDS, not rows,
+and is rewritten in W7).
+
+**P26 (paths built from pieces):** no file moves. `Coinage.ts` may be deleted; its test is deleted with it.
+
+**Walks that change:** `CashMixin` changes nothing about where a coin lives. The dormant-host rule (W6) changes
+what a reverting host does with its contents — the census of readers of `Container.cleanupOnDestruct`'s spill is
+the death path and guest sign-out; both are drive 8 and `avatar-family.wire`.
+
+---
+
+## ⭐⭐⭐ Convergence and divergence
+
+- **C1 — what already does this.** Ordering: seven private chains (Grounding). The value-bearing marker: the
+  slate's question 2, half-answered by `birthOnly`. Attributed loss: nothing. The audit: `fullReconcile`. State
+  claims before money: `openingInFlight` (CL) and the power ledger's per-day posting markers. Refusal words: the
+  `reasons` rows. A debt the house could not pay: `ContractApi.writeArrears`. A seat check: `CompactApi.holdsOffice`.
+- **C2 — unifying or adding a head.** `SerialQueue` replaces all seven chains in W0; none survives.
+  `NavigationLogic.mapWrites` (a batcher) and the two pack `inFlight` coalescers are different concepts and stay
+  (C5). `settle`'s `any` kind replaces three ladders, all deleted in W4. `CashMixin` replaces both duck types,
+  deleted in W1. `PersistableApi.retire` replaces the capture-then-destruct pairs and both backstops, in W6.
+  ⭐ The family question: `BankingApi` gains four statics and no sibling Api appears; the audit is NOT a new
+  `AuditApi`.
+- **C3 — generic names.** `Cash` is the specific thing. `BootAuditReport` is one boot's result. Nothing named
+  *State*, *Record* or *Entry* is added.
+- **C4 — look-alikes after this build.** `SerialQueue` vs the two coalescers: one orders, the other shares one
+  in-flight read. Intended; the class doc says so. `BankingApi.retire` vs `PersistableApi.retire`: see Names.
+- **C5 — deliberate divergence.** (a) No Mongo-level atomic update: the world is one process and the one writer
+  (D1). (b) Per-account command ordering AND money-level ordering both ship: the first is the requirement, the
+  second is what orders ticks and NPCs (D2). (c) The currency record stays a table in `Currency.ts`: moving it to
+  rows is currency-slate's.
+- **C6 — fault lines** for api-normalization-slate Part 8: `BankingApi` is ~75 statics and one logic file of 3,500
+  lines; the settle path, the reserve's doors and the audit are three concerns. `EmploymentLogic.settleSale` is a
+  commerce door living in employment.
+
+---
+
+## Plan-level decisions
+
+**D1 — Postings are serialized per currency, around the whole of `postTransaction`, in process.**
+`BL` holds `const postings = new SerialQueue()`. Everything from the floor read to `bumpSupply` runs inside
+`postings.run(currency, …)`: the floor reads a cache no other posting can be mid-way through changing, find-or-create
+happens once, and `_supplyWrites` folds in. Per currency, not per account: a posting's legs share one currency, a
+per-account scheme needs lock ordering across legs, and conservation is already one domain per currency. No
+`$inc`/`findOneAndUpdate`: the deployment is one process and `postTransaction` is the single writer, so an
+in-process section is exact, and an atomic Mongo write would have to bypass `PersistenceManager`'s save hooks.
+The floor's throw becomes `Refusal('insufficient-funds')` so a lost race is worded. `reconcilePerpetualImpl`'s
+read-and-mint and `escrowHoldImpl`'s row creation move inside the same section (a `withinPosting` variant that
+does not re-enter the queue). `SerialQueue` is one class in `lib/`; the six other chains migrate to it in the same
+wave (C2). ⚠ A queue is never entered from inside itself: `postTransaction` is innermost and awaits no other
+queue.
+
+**D2 — Commands are ordered per account; money does not rely on it.** `ConnectionLogic.sequenceInbound` keys both
+lanes by `Interactive.getUserId()`, falling back to the socket id before login and for a guest. Money-level
+ordering (D1, D3) is what covers a tick or an NPC against a command.
+
+**D3 — A state flip is claimed before money moves, and a lost race is the ordinary refusal of the state found.**
+One idiom, three steps: **claim → move money → commit, or release on a refusal.**
+- *Live objects* (a shelf, a listing, a shift, a boat, a license): the claim is synchronous — check and flip with no
+  `await` between — so no queue is needed.
+- *Stored records re-read per call* (`ContractRecord`, a power ledger row): the read-check-flip-save runs in a
+  `SerialQueue` keyed by the record id, and the section ENDS before money moves. No section ever waits on another.
+- The second arrival finds the flipped state and answers the reason that state already has (*that gig is closed*,
+  *is out on hire already*, *nothing owed*), or one of the three rows the requirements name: `sold-just-now`
+  (*"Someone else just bought the last one."*), `job-already-claimed`, `shift-already-settled`.
+- A money refusal after a claim releases the claim and passes the refusal through unchanged. A throw that is not a
+  `Refusal` propagates; it is never re-worded.
+
+**D4 — A coin↔ledger conversion changes the coin in one synchronous block and the ledger in one posting.**
+With one stack per currency there is no change to make, so:
+- *Coin → ledger* (cash settle with no till, deposit): take the coin first — `setQuantity(q − n)` (to zero, then
+  destruct, when it is the whole stack) — then post; a failed posting puts the quantity back in the same tick it is
+  caught, or re-issues into the holder when the stack is gone.
+- *Ledger → coin* (disburse, withdraw, the wage in coin, the Arrival Note): make sure a stack exists in the receiver
+  BEFORE posting (a fresh stack is born with quantity 0 and no currency — worth nothing); post; then raise the
+  quantity synchronously. A receiver that cannot take a stack refuses before the ledger moves.
+- *Coin → coin inside banking* (payer to a till, vault to hand): lower one stack and raise the other in one
+  synchronous block; the destination stack is prepared first.
+- `StackableLogic.split` re-checks the source after its clone resolves and destroys the empty split-off if the
+  source no longer covers `n`.
+- **The write-off:** `CashMixin.onDestruct` is the ONE posting site (slate rule 4). It posts
+  `recordShrinkage(currency, valueMinor, where)` — a `drain`, `CASH_BRIDGE → ISSUANCE`, category `shrinkage` —
+  unless the coin is already accounted. ⭐ **The accounted mark is the quantity itself:** every path that has
+  accounted for a coin has set its quantity to zero through the gated setter before the destruct (a banking burn,
+  a merge's absorbed stack). Three more cases post nothing, each decided by the coin: its keeping host is itself
+  being destructed (the host's record holds it — dormancy, or a reverting host, D11); it was born in a circle scope;
+  it has no currency. `BankTransaction` admits `CASH_BRIDGE` as a `drain`'s source for this. `onDestruct` is
+  synchronous, so it reads the numbers and enqueues the posting; a crash before it lands shows in the residual.
+
+**D5 — One coin, by a list of one.** `Denomination` becomes `{ valueMinor, massKg, label? }` (the rename makes
+every reader fail to compile until it is fixed) and the zorkmid's list is `[{ valueMinor: 1, massKg: <PG1> }]`.
+`Currency` gains `coinValueMinor(currency)` and `coinMass(currency)`, which read the list's single entry and
+**throw when the list holds more than one** — so growing the list fails loudly at every valuation instead of
+mis-valuing. `Coin` carries `currency` and `quantity` only; value is `quantity × coinValueMinor`; mass is
+`quantity × coinMass`. `Coinage`'s rounding and planning are deleted. The stack presents by value (the transcript's
+`a purse of coin (⊙18.00)`; `Money` gains a fixed-places render for the lines the transcript shows with `.00`).
+`treasury.arrivalPrincipal` stays `"20"` (whole zorkmids → 2,000 coins). **The migration is the content reset:**
+no alias, no read-back of `denomination` (P22). `content` is `reset: keep`, so the MR's deploy note says *reset
+content* (the Coin row changes); the money collections wipe nightly.
+
+**D6 — Coin is born only inside issuance, a split or a restore; its value fields cannot be assigned.**
+- *Birth:* `CashMixin.onCreate` calls `SecurityApi.assertWithin('coin', [BankingLogic, StackableLogic,
+  PersistableLogic])` and throws a `Refusal` otherwise. That refuses the `clone` verb, `props:`, a recipe output and
+  `TestHooks.handCharacter` alike (the hook is re-routed to `issueCash`).
+- *Stamp:* `setCurrency` is write-once, and it asserts the coin's row is the currency record's coin row
+  (`CurrencyRecord.coinRow`, replacing `COIN_PATH`) — so enumerating live coin by that row is complete by
+  construction, and narrowing is `MixinApi.isCash`.
+- *Fields:* `CashMixin`'s constructor replaces `quantity` and `currency` on the instance with accessor properties
+  whose setters throw unless a gated method (`setQuantity`, `setCurrency`) is in progress (a TypeScript-private
+  flag — the proxy rules out `#`). The Hydrator and capture read by name through the getter; the applier writes
+  through `set<Field>`, which it already prefers. `currency` gains `birthOnly`.
+- *Rows:* the canonical row loses `quantity` and `mass`. `lint:instanceable` gains an invariant: one row may name a
+  class composing `Cash` (the currency record's), and it may state no `quantity` or `currency`. A row saved live is
+  stopped at birth by the check above.
+- *The setter's gate:* the applier arm stays (restore needs it); with the birth check in front of it, a row can no
+  longer reach it.
+
+**D7 — The doors are gated where they are called, the seat is checked where the money moves.**
+
+| door | module gate (on the `BankingApi` static) | in the logic |
+|---|---|---|
+| `mint`, `issueCash` | `@TestOnly` (no production caller exists) | `assertNotFromEval` |
+| `override` | `ReserveOverrideController` | acting author holds the Governor's seat, by the call `requiresGovernor` makes; `assertNotFromEval` |
+| `retire` | `ReserveRetireController`, `TestHarnessLogic` | the same seat check for the controller arm; `assertNotFromEval` |
+| `windowAdvance`, `windowRepay` | `ContractLogic` | `assertNotFromEval` |
+| `drain` | the energy pack's `PowerLedger` (absolute module id) | `assertNotFromEval` |
+| `payTerms` | `FromMixin(Stock)`, `FromMixin(ConsignmentShelf)`, `PowerLedger`, the potash `ashes` brain | the payer account belongs to an organization, never a person |
+| `disburse` | `ContractLogic`, `EmploymentLogic` | — |
+| `recordShrinkage` | `FromMixin(Cash)` | — |
+
+`lint:no-authored-faucet` gains `BankingApi.override(`, `BankingApi.windowAdvance(`, `overrideImpl(`,
+`windowAdvanceImpl(` and `recordShrinkage` is NOT a faucet (it drains). `AppLogic.setSetting` records the deed for
+every `reserve.*` write itself, with the text the Governor's controller writes today; the controller's own call is
+deleted, so the PM's `config set reserve.*` is recorded by the same line.
+
+**D8 — Persistence.**
+- *Capture before destruct:* `PersistableApi.retire(host)` warms the marshallers (the only await), then takes the
+  snapshot and calls `StuffApi.destruct(host)` in one synchronous block, then awaits the queued write. Sign-out and
+  the residency sweep call it. The two fire-and-forget backstops are deleted; a persistable host destructed any
+  other way while `shouldPersist()` writes a diagnostic naming the caller (loud, never a silent no-op).
+- *The latch:* `restoreRecord` and `restoreOrSeed`'s seed branch set `_restored`; a second restore onto the same
+  instance throws, as `assertUniqueKey` throws. It needs no clearing: a host that sleeps is a new instance when it
+  wakes.
+- *Value leaving a kept host:* inside `ContainmentLogic.move`, when the thing is cash and its keeping host changes,
+  the GIVING host's record is written first and the RECEIVING host's after it (two queued captures, in that order,
+  coalesced per host). A crash between them loses the coin (a shortfall the audit writes off) and never doubles it.
+- *`Avatar.restore()`* is deleted; its test builds a fresh instance instead.
+
+**D9 — The boot audit.** It runs once in `AppBootstrap`, after the warm, the pack reconcile and the residency pin
+roll, and before the listener opens. Per currency:
+1. **Rebuild** balances and supply from the ledger (`rebuildBalance`/`recomputeSupply` under the posting queue);
+   the caches are a copy of the record, so this is a repair of a copy, never a write-up. A difference is logged.
+2. **Read every term and prove it:** the snapshot scan must visit as many records as the collection counts, every
+   coin entry must resolve a currency and a number, no ledger row may lack a currency, and no restore may be in
+   flight or have started during the scan. Any failure → post nothing, record `incomplete` with the reason, log it.
+3. **Compare.** Supply above reality → one `drain`, `CASH_BRIDGE → ISSUANCE`, category `write-off`, memo
+   `boot audit` (the residual tier). Reality above supply → post nothing, log an error, record `surplus`.
+4. **Report.** `lastBootAudit(currency)` holds the time, the residual, and the attributed tier since the newest
+   `write-off` row (count and sum of `shrinkage` rows) — what `reserve supply` prints.
+
+It depends on three fixes in the same wave: **the till float** becomes a `transfer` from the branch's source account
+to the branch's till account (`ensureVenueAccount('till:' + bankPath, …)`, the `corpo:` precedent) and the vault is
+stocked from issuance, so vault coin stays out of the identity and stays true; **residency is by `(scope, owner)`**
+(`KeyedHosts.find`), not by scope; **a coin's fields are read from its own entry only**, and coin is matched by its
+row's class composing `Cash`. Circle-born coin is skipped by capture and by the live count. **The keep set:** every
+money collection is `reset: wipe` today, so nothing changes now; the two categories are what the keep rule will
+select when money stops being wiped (Deferred seams).
+
+**D10 — The conservation property test** lives at `lib/banking/__tests__/conservation.property.test.ts` (imports
+`test-bootstrap`). It builds a small world (two people, a house with a roster, a bank counter with a till, a kept
+chest, a shop shelf, a corpse-capable body) and runs seeded sequences of operations from a table. After every
+operation it computes value **independently of the audit** — Σ balances by ledger replay + Σ `isCash` over the
+live registry outside vaults + Σ cash in non-resident records — and asserts it moved only by that operation's
+declared mint or drain. It also asserts cache = replay, supply row = ledger, and no negative account. The table
+covers: each settle consumer by cash and by card, deposit, withdraw (with a float), transfer, split, merge, give,
+drop, get, sign-out and sign-in, a second restore (must throw), death → corpse → dead relog ×2 → `passage`, escrow
+hold/release/revert/expire, wages (banked and in coin), `payTerms` (paid and failed), a loan through default,
+the Arrival Note, an Exchange install, destroying coin (the declared drain), go-live on the Coin row, and each
+racing pair from the drive as `Promise.all`. ⭐ **Completeness guard:** the test lists `BankingApi`'s statics and
+fails when one is in neither the operations table nor an explicit list of reads — a new posting door breaks it
+until it is added. The skeleton lands in W0 and each wave adds its rows.
+
+**D11 — Death.** The loadout moves to the corpse BEFORE the body's baseline is saved (step f before step e), with
+the destroyed-body check after each await. And a reverting host never spills: `Container.cleanupOnDestruct` treats
+a host whose record stands (it persists, or it is reverting to its record) as dormant — its contents are destroyed
+with it, and cash among them posts nothing (D4). A person held inside still steps out, as today.
+
+---
+
+## ⭐⭐ Host placement
+
+| new thing | host | what it claims about the host's other composers | share answering yes |
+|---|---|---|---|
+| `CashMixin` | `platform/thing/Coin` | nothing — one composer | 1 of 1 |
+| the accessor seal on `quantity` | the `CashMixin` instance, NOT `Stackable` | nothing: a pile of ore keeps its plain field | — |
+| `_restored` latch | `PersistableMixin` | every persistable host may be restored once | all |
+| the giving-then-receiving capture | `ContainmentLogic.move` (the primitive), asked of the moved thing | nothing on any host | — |
+| `currency` | `CashMixin` | — | all |
+| the house-card rule | derived at `authorize` from the account's owner and the presenter's seat — **no field** on `PaymentCredential` | a personal card is untouched | — |
+| the shrinkage posting | `CashMixin.onDestruct` | — | all |
+
+No guard re-narrows a host, and no new member answers "no" on most of its hosts. **There is no P2 flag to put to
+the owner.** P13's third test: everything here that a person has, an NPC has — the wage in coin, the purse, the
+death order and the house-card rule are on `Character`/`Creature` paths and `EmploymentLogic`, never `Avatar`.
+P21: the cash concern is a mixin, not members on `Coin`.
+
+---
+
+## Convention conformance
+
+- `props:`/`cast:` — no placement rows added; coin is never a `props:` entry (it would be refused at birth).
+- Locations, not rooms; namespace roots — no new class path outside `/lib/banking/` and `/lib/`.
+- Module scope declares — `const postings = new SerialQueue()` is value construction.
+- Import boundary — `CashMixin` (lib) calls `BankingApi`; no pack imports another pack.
+- Module categories — `SerialQueue` is a named value class in `lib/`; no free helper, no new category.
+- Verbs on objects — no `XApi.verb(host)`; `getValueMinor()` is the coin's.
+- **P3** every money path refuses in words, skips on an empty read, or throws typed; W3–W5 delete nine swallowing
+  `catch` blocks (`lint:silent-catch` falls). **P4** both duck types go (`lint:duck-typing` falls). **P5**
+  `RentController` and `BankingControllerBase`'s deed move onto the model. **P6** no new persisted field. **P7** the
+  audit's one collection scan is at boot by design (D9) — it is the audit, not a roster. **P18** the Coin row's
+  `quantity: 1` and `mass` are deleted because the class now refuses them, not because they equal a default.
+  **P19** the till account copies `corpo:<key>`'s shape for its reason (a well-known owner key for an account an
+  institution holds). **P22** no shim. **P23** the Coin-row rule is per class, not per subtree — a holder of
+  `/stuff` cannot author around the birth check. **P24** `recordShrinkage` writes one leg, inside the posting
+  queue, callable only by a coin about itself. **P25** no code table gains an entry for a thing a law or a person
+  creates (the denominations list loses two). **P27** no outside input.
+- Gates this build must pass: `lint:no-authored-faucet`, `lint:gates`, `lint:eval-surface`, `lint:reason-rows`,
+  `lint:silent-catch`, `lint:floating-promises`, `lint:duck-typing`, `lint:mixin-names`, `lint:mixin-clusters`,
+  `lint:mixin-files`, `lint:field-meta`, `lint:instanceable`, `lint:mass`, `lint:on-create`, `lint:lib-statics`
+  (⚠ `Currency` gains two statics and loses five — net down; `SerialQueue` has none), `lint:test-seams`,
+  `lint:controller-decisions`, `lint:controller-mutations`, `lint:whole-table` and `lint:record-reads` (the boot
+  scan — if either ceiling would rise, do the caller audit CLAUDE.md asks for; do not tag `@internal`),
+  `lint:module-scope`, `lint:imports`, `lint:schema`, `lint:drive-scripts`, `lint:wire-content`,
+  `lint:test-bootstrap`, `lint:person-keys`.
+
+---
+
+## Waves
+
+Each wave ends at a commit, passes `pnpm test:near` + the touched packs' vitest + the gates named, and is landable
+alone. The property test grows every wave.
+
+### W0 — The order of postings (D1, D2)
+- **Goal:** two postings never interleave; two sockets on one account never run commands at once.
+- **Files:** new `lib/SerialQueue.ts` + test; `BL` (`postTransaction`, `applyDelta`, `bumpSupply`,
+  `reconcilePerpetualImpl`, `escrowHoldImpl`, the floor's `Refusal`); `PL`, `ConnectionLogic.ts`,
+  `api/connection.ts`, `backend/Backend.ts:294`, `ChattelLogic.ts`, `DocumentLogic.ts`, `NarrativeLogic.ts`,
+  `StreamLogic.ts`; new `lib/banking/__tests__/conservation.property.test.ts` (skeleton: transfer, mint, drain,
+  first touch, the completeness guard).
+- **Acceptance:** the #209 probe as a unit test — 25 concurrent first-touch mints leave one supply row, one
+  account row each, cache = replay; two whole-balance spends from one account: one posts, one refuses
+  `insufficient-funds`; two frames from two sockets of one user run in arrival order.
+- **Commit:** `build(money-sweep W0): one order for every posting; commands per account`
+
+### W1 — One coin (D5) — ⛔ needs PG1, PG2, PG3
+- **Goal:** cash is one weighed stack per currency, worth the ledger's unit, shown by value.
+- **Files:** new `lib/banking/Cash.ts`; `lib/mixin.ts` (`Mixins.Cash`), `api/mixin.ts` (`isCash`);
+  `platform/thing/Coin.ts`; `lib/banking/Currency.ts`, `Coinage.ts`, `Money.ts`, `Bank.ts`, `Charge.ts`,
+  `AccountBalance.ts`; `lib/persistence/WarmedIndex.ts`; `BL` (every `isCashLike`/`stackValue` reader, the
+  whole-zorkmid refusals in `disburse`/`issueCash`/`withdraw`/`floatTill`); the two rows; the law's `deliberation:`
+  lines; `reasons/banking/inexact-cash.yaml` deleted; every test in census B.
+- **Acceptance:** a ⊙20.00 purse pays ⊙2.00 exactly and reads ⊙18.00; a fare priced in hundredths is paid exactly;
+  ⊙500 in coin moves the encumbrance gauge; `grep -rn "denomination" packages/server/src packages/content` returns
+  only the currency record and the law.
+- **Commit:** `build(money-sweep W1): one coin at the ledger's unit, weighed`
+
+### W2 — Only the reserve makes coin (D6, D7) — needs PG4(d)
+- **Goal:** no row, clone, field write or `eval` makes or resizes coin; every reserve door names its callers.
+- **Files:** `lib/banking/Cash.ts` (birth check, the accessor seal, `birthOnly`); `api/security.ts`
+  (`assertWithin`); `api/banking.ts` (the gates), `BL` (seat checks, `assertNotFromEval`); `api/stackable.ts` /
+  `StackableLogic.ts` (the split re-check); `backend/TestHooks.ts` (`handCharacter` routes coin to `issueCash`);
+  `AppLogic.ts` + `BankingControllerBase.ts` (the deed); `packages/server/scripts/check-no-authored-faucet.ts` and
+  the instanceable gate's script; a reason row for the birth refusal.
+- **Acceptance:** drive 9 and 10 as unit tests — a second Coin row fails `lint:instanceable` and its clone is
+  refused; `coin.quantity = 5` throws; `eval BankingApi.mint(…)` is refused; go-live on the Coin row with
+  `denomination:` added leaves a live stack's value alone; a PM `config set reserve.*` leaves a deed.
+- **Commit:** `build(money-sweep W2): coin is issued, never cloned; the reserve's doors gated`
+
+### W3 — Conversions whole or nothing; the write-off where coin dies (D4) — needs PG4(b)
+- **Goal:** no conversion can end with the coin and the ledger disagreeing; destroyed coin is on the record.
+- **Files:** `BL` (cash settle, `disburseImpl`, `issueCashImpl`, `deposit`, `withdraw`, coin-to-till);
+  `lib/banking/Cash.ts` (`onDestruct`); `lib/banking/Transaction.ts` (a `drain` from the bridge);
+  `lib/banking/LedgerEntry.ts` (`shrinkage`, `write-off`); `api/banking.ts` (`recordShrinkage`);
+  `CL` (`issueNoteImpl`: a `SerialQueue` claim per member, the record saved after the coin is in hand);
+  `…/cmd/banking/bank.yaml` (`requires: [Cash]`); reason rows for foreign coin (the transcript's line) and coin
+  not in hand.
+- **Acceptance:** drive 6 and 14 as unit tests with a forced posting failure at each conversion — value unchanged
+  every time; destroying a ⊙3.00 stack posts one ⊙3.00 `shrinkage` drain and a banking burn posts none; a merge
+  posts none; two Arrival Notes asked at once issue one.
+- **Commit:** `build(money-sweep W3): conversions whole or nothing; destroyed coin posts its write-off`
+
+### W4 — State flips before money (D3)
+- **Goal:** every racing pair ends in one money movement and one worded refusal.
+- **Files:** `CL` (complete, claim, breach, expiry, `recordRepaymentImpl` under a per-contract queue);
+  `EL` (`settleShiftWageImpl` and its three callers claim the shift first; `payHouseWage` clears arrears before
+  paying and restores them on a refusal; `settleSale` uses `settle … any` and folds the tax into the sale's
+  posting); `BL` (`settle`'s `any` kind; the tax legs); `lib/retail/Stock.ts`, `ConsignmentShelf.ts`,
+  `Hirable.ts`, `cmd/retail/RentController.ts`; `lib/commerce/PricedOffer.ts`; `lib/augmentation/HasLine.ts`
+  (license claimed before the sale and released on a refusal; a renewal captured at once);
+  `lib/banking/Payable.ts`; `packages/content/tpa/src/lib/FastTravel.ts` (`settleFare`);
+  `packages/content/energy/src/idea/PowerLedger.ts:1316-1339`; three reason rows.
+- **Acceptance:** drive 2, 3, 4 (the race half) and 7 as `Promise.all` unit tests; a card posting that throws after
+  it posted is not followed by a cash charge; one sale is one transaction id carrying its tax leg.
+- **Commit:** `build(money-sweep W4): the state flips before the money moves`
+
+### W5 — Authority and the smaller defects (Q2–Q4, #278, #279, #312, #193, #191, #260) — needs PG4(a), PG5, PG6
+- **Goal:** the four rulings and every remaining row of the worklist.
+- **Files:** `EL` (`payHouseWage`: roster and wage-owed checks; the wage in coin through `disburse`; the house
+  card dealt and unlinked on death and leaving; the card's derived rule in `authorize`'s caller); `CL`
+  (`claimImpl`/`fulfillImpl`/`completeImpl` refuse the issuing house's own people; `issueLoanImpl` advances before
+  the record is `open` and voids it on a failure; Q4's drain at default and at a clamped repay); `BL`
+  (`windowRepayImpl` returns what it drained; `bankForImpl`'s license check; `quoteSettleImpl` takes its payer);
+  `lib/commerce/Menu.ts` (a failed settle serves nothing and refuses); `lib/retail/ConsignmentShelf.ts`
+  (`settleTerms` writes arrears on a failure); `lib/retail/Stock.ts` (`bidFor` from the ask WITH the unit in
+  stock); `FastTravel.ts` (fare before mana; the board prices for its reader, no ✓ for anyone else);
+  `packages/content/transport/src/idea/FerryExit.ts`; `platform/thing/TipJar.ts` +
+  `cmd/employment/CollectController.ts`; `HasLine.ts` + `AetherHost.ts` (gated mutators, uninstall by full key,
+  the quoted price carried into `install` with a re-prompt when it moved, works re-found on use);
+  `cmd/employment/ClockController.ts` (the transcript's coin line); reason rows.
+- **Acceptance:** drive 5, 15, 16 and the coin half of 4 as unit tests; a defaulted window loan leaves the window
+  lane's outstanding lower by what the bank's account held.
+- **Commit:** `build(money-sweep W5): roster, wage, bound; the wage in coin; the smaller defects`
+
+### W6 — Persistence and death (D8, D11)
+- **Goal:** no save, restore, sign-out, crash or death makes or loses coin without a record.
+- **Files:** `api/persistable.ts`, `PL` (`retire`, the latch, capture coalescing); `lib/persistence/Persistable.ts`;
+  `lib/character/Avatar.ts` (sign-out through `retire`; `restore()` and the `onDestruct` save deleted);
+  `platform/idea/api/ResidencyLogic.ts` (eviction through `retire`); `platform/idea/api/ContainmentLogic.ts`
+  (the giving-then-receiving capture); `lib/spatial/Container.ts:903`; `platform/idea/api/ConditionLogic.ts`
+  (the order); `platform/__tests__/Avatar.test.ts`.
+- **Acceptance:** drive 8, 11, 12 as unit tests over the spine (a give followed by an immediate destruct; a chest
+  take, an autosave and a discarded world; die, relog twice, return); a second `restoreOrSeed` on one instance
+  throws; every `restoreOrSeed` caller in the Grounding list still passes its own pack test.
+- **Commit:** `build(money-sweep W6): capture before destruct, the restore latch, death in order`
+
+### W7 — The boot audit (D9) — needs PG4(c)
+- **Goal:** after any restart `reserve supply` balances or says why not.
+- **Files:** `BL` (`floatTillImpl`, `liveCoinOf`, `snapshotCoinOf`, `fullReconcileImpl`, `bootAuditImpl`,
+  `lastBootAudit`); `api/banking.ts`; `backend/AppBootstrap.ts`; `PL` (a read of records with their residency by
+  `(scope, owner)`, and the in-flight restore count); `cmd/banking/reserve/ReserveSupplyController.ts`;
+  `backend/TestHooks.ts` + the test routes + `packages/wire/src/harness/world.ts` (the staging tools below).
+- **Acceptance:** unit tests for each rule — a shortfall posts one `write-off`; a surplus posts nothing and
+  reports; an unreadable record posts nothing and reports; a float no longer reads as a shortfall; one live dorm
+  room no longer hides its siblings' coin; circle coin is not counted.
+- **Commit:** `build(money-sweep W7): the boot audit — write-offs automatic, write-ups never, fail closed`
+
+### W8 — The drive, the soak file, the stale tests
+- **Goal:** the exit criterion.
+- **Files:** new `packages/wire/tests/money-sweep.dirty.wire.test.ts` (the 16 steps); new
+  `packages/wire/tests/money-month.soak.dirty.wire.test.ts`; `hiring.dirty.wire.test.ts` (#215),
+  `the-exchange.wire.test.ts` (#229); new `e2e/tests/money-sweep-walk.spec.ts`; the property test's completeness
+  guard switched from warn to fail; subsystem-doc edits (banking, persistence, stacks, mortality, credit,
+  employment, retail, fasttravel, exchange, lint-family).
+- **Acceptance:** the blocking drive green, each checkpoint made to fail once first (B2); the census-A wire files
+  green; the walk done; then the ONE full `pnpm test`.
+- **Commit:** `build(money-sweep W8): the drive, the soak file, #215 and #229`
+
+---
+
+## Reachability wiring
+
+| capability | verb | affordance | data | load | arg gate |
+|---|---|---|---|---|---|
+| paying exactly in coin | `order`, `buy`, `rent`, `pay`, the TPA console — all shipped | unchanged | the currency record's one piece | the coin row loads when issuance clones it | unchanged |
+| `bank deposit` refusals | `bank deposit` (shipped) | the counter (shipped) | reason rows | on use | ⚠ `requires: [Cash]` on the coin arg — a required arg with no default fails closed and silent; the wire step asserts the refusal text, not only a non-ok |
+| `house payroll` refusals | shipped | shipped | reason rows; the roster | on use | unchanged |
+| the boot audit lines | `reserve supply` (shipped) | the Governor's seat (shipped) | `lastBootAudit` — runtime, set at boot | ⚠ empty until the audit has run; the controller prints nothing for it then, and the drive reads it only after a restart | unchanged |
+| the wage in coin | `clock off` (shipped) and the roster tick | shipped | the house's account | on use | unchanged |
+| coin birth | no verb | — | `CurrencyRecord.coinRow` | cloned by issuance | — |
+| the write-off | no verb | — | the two ledger categories | — | — |
+
+Nothing here needs a boot entry besides the audit's one call in `AppBootstrap`, which is a boot step by its nature.
+
+---
+
+## Acceptance-criteria coverage
+
+| criterion | waves |
+|---|---|
+| `reserve supply` reads *In balance* after every step and restart | W0–W7 together; proved by drive 13 and the property test |
+| every racing pair in steps 2–7 and 14 ends with one money movement | W0 (7), W3 (6, 14), W4 (2, 3, 4), W5 (5) |
+| no way a player or author makes coin: row, clone, field, `eval`, save, restore, death | W2 (row, clone, field, eval), W6 (save, restore, death) |
+| every refusal is said in words; no money path succeeds silently on a failure | W3, W4, W5 |
+| the audit never posts a surplus and never posts on an incomplete read | W7 |
+
+Worklist rows: #209/#272 → W0, W4 · #271 → W6 · #273 → W3 · #270 → W1, W2 · #274 → W2 · #276 → W6 · #277 → W7 ·
+#275 → W5 · #278 → W4 (tax), W5 · #279 → W5 · #312 → W1, W5 · #193 → W5 · #191 → W5 · #260 → W5 ·
+#215, #229 → W8. Nothing is unmapped.
+
+---
+
+## Test & gate strategy
+
+**Unit** — every wave's acceptance list; the property test (D10) is the durable one.
+**Only the drive can prove** — two real sockets on one account; a killed process; the audit at a real boot; the
+weight of ⊙500 on a real body; the board as two readers see it.
+
+### The blocking drive — `packages/wire/tests/money-sweep.dirty.wire.test.ts`
+
+Racing steps open two `Session`s for one handle and send both frames without awaiting the first.
+
+| # | step | pace | wave | staging |
+|---|---|---|---|---|
+| 1 | coffee from the Arrival Note's coin; ⊙1 refused; exact TPA cash fare; ⊙500 weighs | instant, player | W1, W5 | `arrive`; ⊙500 by test-world `issueCash` through `hand` |
+| 2 | two `buy` of the last good | instant, player | W4 | a shelf at one unit |
+| 3 | two `job complete` on one escrowed job | instant | W4 | a posted, claimed, fulfilled job |
+| 4 | `clock off` against the roster tick; no account → coin | instant, player | W4, W5 | `stage` the roster tick for the same instant; a worker with no account |
+| 5 | payroll to a non-employee and over the wage; own bounty; a dead holder's card | instant, player | W5 | a house with one worker; the card on a corpse |
+| 6 | cash fare with a forced posting failure | instant, player | W3 | `failDatastore(1)` before the fare |
+| 7 | 25 businesses take the perpetual's first touch at once | instant | W0 | `stage` 25 houses, fire together |
+| 8 | carry ⊙100, die, log in twice dead, `passage` | short, player | W6 | the shipped harm tools |
+| 9 | Coin row with a fortune; `clone`; `eval` mint; field write | instant | W2 | a wizard session with an extent |
+| 10 | go-live on the Coin row with `denomination:` added | instant | W2 | a CMS save of the row |
+| 11 | give ⊙50, sign out at once, sign in | staged | W6 | `close()` straight after the give |
+| 12 | ⊙500 from a kept chest, autosave, kill, restart | staged | W6 | `saveBatch`, then **`killWorld()`** |
+| 13 | ⭐ restart; audit lines; a doubled snapshot → alarm; unreadable snapshots → nothing posted | staged | W7 | `restartWorld()`; **`forceSnapshot()`** twice |
+| 14 | deposit foreign coin and coin not in hand; two withdraws at once | instant | W3 | a test currency's coin (test world only) |
+| 15 | a failed supplier-terms payment shows in `house book`; sell-then-buy-back | instant | W5 | a house with an empty account; a line at par 1 |
+| 16 | a failed ferry fare; `collect` from the tip jar | instant | W5 | a rider with nothing |
+
+**Staging tools this build owes (W7):**
+- **`killWorld()`** in the wire harness — stop the owned world with no shutdown save. `restartWorld({ graceMs: 0 })`
+  sends SIGTERM first; confirm whether that already cuts the save short, and add the SIGKILL form only if it does
+  not.
+- **`forceSnapshot(scope, owner, state)`** — a test route beside `/auth/test-save` that writes a `holder_snapshots`
+  record as given: a copy of a real one under a second non-resident key (the doubled snapshot) and a malformed
+  one (the unreadable read). Test worlds only.
+- A second currency for step 14 through `Currency._registerForTesting` reached from a test route, or — if that
+  seam cannot be reached across the socket — step 14's foreign-coin half stays a unit test and the drive says so.
+
+### The soak drive — `packages/wire/tests/money-month.soak.dirty.wire.test.ts`
+`span`. A month of the launch world with a nightly `restartWorld()`; after each, `reserve supply` reads *In
+balance*, the residual is near zero and no surplus is reported. Its staged twin is drive 13. The soak lane runs it
+after merge; it does not block.
+
+`pnpm test` runs once at code-complete (W8) and once at `/finalize`. Between: `test:near`, the touched packs'
+vitest, the gates above.
+
+---
+
+## Risks & opens
+
+- ⚠ **Per-account command order has a cost the owner should price.** A command that is waiting on a prompt holds
+  the account's lane, so a second tab on the same account waits until the prompt is answered (the reply itself
+  rides the other lane). Today that only blocks its own socket.
+- ⚠ **"Adding a piece is a list change" is not fully true at the instance.** With `denomination` off the coin, a
+  second piece needs the list entry AND a stack-identity field back on `Cash` AND the change-making design the
+  requirements recorded. D5 keeps every reader behind two `Currency` statics that throw when the list grows, so
+  the later change touches three files and fails loudly until it is done — but it is a build, not an edit.
+- **The capture on every cash move** (D8) writes up to two host records per coin handover. Coalescing bounds a
+  burst; the soak bench is where a regression would show. If it does, the fallback is capturing only the giving
+  host.
+- **The boot ledger scan** (D9 step 1) reads the whole ledger. Fine while the ledger wipes nightly; when money is
+  kept it needs a checkpoint row. Logged as a seam.
+- **`SerialQueue` sections must not nest.** D3's rule (the section ends before money moves) is what prevents a
+  deadlock; a reviewer should check every new `run(` for an `await` of another queue inside it.
+- **The accessor seal on a mixin instance** (D6) is the least conventional piece. If `defineProperty` on the
+  instance fights the Hydrator or capture, stop and re-plan in place — do not fall back to a hook on `Stackable`
+  (that puts a quiet "no" on every stack, P2).
+- **`assertWithin` checks the stack, not the immediate caller.** That is the mistake-level boundary the
+  requirements chose (a hostile wizard is a non-goal).
+- **Coin crossing the sandbox door** (slate § D) is not closed here: circle coin is kept out of the audit and the
+  record, but a coin carried out through the wardrobe door would read as a surplus. The audit alarms on it.
+- **Siblings:** `build/floor` and `build/alpha-places` edit `EL`; `build/one-clock` edits `CL`. Merge master before
+  W4 and W5.
+- Stop and ask, do not guess: any product gap above; any gate ceiling that would rise in game code; any
+  `restoreOrSeed` caller that turns out to restore twice by design.
+
+## Deferred seams
+
+- **Shrinkage in the reset keep set** — the two categories are the selector; the rule lands when money stops
+  being wiped → money-integrity-slate § *The reset will eat the audit trail* (kept).
+- **The sandbox cash crossing** → money-integrity-slate § D (kept).
+- **Implant shows the line** → aether-devices, a slate line (the requirements' deferral).
+- **The currency record as rows; more pieces; change-making** → currency-slate.
+- **A ledger checkpoint for the boot scan** → money-integrity-slate, a new line at the sweep.
+- **Returning a till's float to the branch** → banking.md § Deferred seams.
+
+## Critical files
+
+Read first, in this order: `docs/requirements/money-sweep-requirements.md` ·
+`docs/slates/tech-debt/money-integrity-slate.md` (§ the write-off doctrine, § the surplus side) ·
+`platform/idea/api/BankingLogic.ts` (2434-2670 the chokepoint; 459-560 and 2145-2360 coin and the audit;
+1487-1700 settle; 3101-3240 deposit and withdraw) · `platform/thing/Coin.ts` · `lib/banking/Currency.ts` ·
+`lib/stuff/Stackable.ts` · `platform/idea/api/StackableLogic.ts` · `platform/idea/api/PersistableLogic.ts`
+(1270-1300, 1425-1470, 1593-) · `lib/persistence/Persistable.ts` · `lib/spatial/Container.ts` (880-920) ·
+`platform/idea/api/ConditionLogic.ts` (690-740, 1050-1066, 1205-1310) · `platform/idea/api/ContractLogic.ts`
+(453-530, 717-760, 833-960, 1362-1600, 1892-1990) · `platform/idea/api/EmploymentLogic.ts` (1730-1930, 2390-2410,
+2690-2760, 4040-4100) · `platform/idea/api/ConnectionLogic.ts` · `api/banking.ts` · `api/security.ts` (565-600,
+730-760) · `lib/retail/Stock.ts`, `ConsignmentShelf.ts` · `packages/content/tpa/src/lib/FastTravel.ts`
+(1160-1400) · `packages/server/scripts/check-no-authored-faucet.ts` · `packages/wire/src/harness/world.ts`.
+
+## Drive record
+
+*(appended at build time)*
