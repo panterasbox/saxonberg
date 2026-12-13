@@ -579,8 +579,8 @@ The PM's **merit award** (`standing award make` — ships) stays for what no cla
 An award clause is **structured fields on a law clause, never code** (legal-code-slate: *function as data is mathematics,
 never a template language*). It says five things:
 
-1. **The trigger — a fact already on the record, never a claim.** A recorded act the engine itself produces: a moderation act
-   **upheld** (the moderation record and court verdicts); a court case **decided** (paying its jurors and its clerk); a gig
+1. **The trigger — a fact already on the record, never a claim.** A recorded act the engine itself produces: a report
+   **resolved** and standing (the moderation record and court verdicts); a court case **decided** (paying its jurors and its clerk); a gig
    contract **settled**; a seat **filled by election**, a term **served**; a clause **codified and verified**; a fix
    **merged**. **The trigger kinds are a closed list, and adding one is code** (the executive's — the engine must produce the
    fact); the legislature chooses *which* recorded acts earn and how much, never invents a fact.
@@ -592,14 +592,14 @@ never a template language*). It says five things:
    individuals — **the founding grant's shape**: it names the owner's Compact character as a person, by identity, its reason
    written out. It never says *the founder*: the founder is never written into a rule as a role, and a private act naming a
    person for something done is a different thing from a standing role.
-4. **How much — a fixed amount, an optional cap** (*10 units per upheld act, at most 200 per moderator per month*); awards
+4. **How much — a fixed amount, an optional cap** (*20 units per resolved report, at most 400 per moderator per week*); awards
    decay at the one global half-life like all labor standing — current standing, never a permanent title.
 5. **From where — the period's labor pool**: the statutory awards' share of the one pool, never minted outside it, so every
    award the floor adds competes with draw — the floor feels the cost of its generosity.
 
 | shape | example |
 |---|---|
-| **per act** | *on a moderation act upheld, award 10 to its moderator, at most 200 a month* |
+| **per act** | *on a report resolved and standing, award 20 to its moderator, at most 400 a week* |
 | **per period** | *each month, award n to the holder of the PM's seat* |
 | **once, by name** | *award n to [identity], once, for building the platform before ratification* |
 
