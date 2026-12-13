@@ -16,9 +16,9 @@ import "../../../platform/idea/registry/WorldClockRegistry"; // register the reg
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { Postures } from "../../slot/Postured";
+import { METABOLIC_DEFAULTS } from "../Metabolic";
 
-const SCALE = 12; // default game-seconds per real-second
-let real = 0;
+let clockS = 0;
 
 /** Advance game-time by `gameSec`, in chunks under the far-past guard,
  *  reconciling every body in `cs` (via a reserve read) at each chunk —
@@ -29,7 +29,7 @@ function advanceAll(cs: Creature[], gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    clockS += s;
     for (const c of cs) c.getReserve("endurance"); // force the lazy reconcile
     remaining -= s;
   }
@@ -66,8 +66,8 @@ describe("MetabolicMixin reconcile — digestion absorption", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000; // a positive base so the stamp seeds non-zero
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200; // a positive base so the stamp seeds non-zero
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -117,8 +117,8 @@ describe("MetabolicMixin reconcile — basal drain", () => {
     // metabolism reconcile probes for it by templatePath). Fresh bodies
     // per test keep them independent.
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -143,8 +143,8 @@ describe("MetabolicMixin reconcile — basal drain", () => {
     c.setMass(Quantity.of(70, "kg"));
     sat(c);
     advance(c, 6000); // 100 game-min
-    // basal satiation = 0.02 %/min * 100 min * 1 * 1 = 2.0
-    expect(100 - sat(c)).toBeCloseTo(2.0, 1);
+    // basal satiation = BASAL_SATIATION_PER_MIN * 100 min * 1 * 1
+    expect(100 - sat(c)).toBeCloseTo(METABOLIC_DEFAULTS.BASAL_SATIATION_PER_MIN * 100, 1);
   });
 });
 
@@ -157,8 +157,8 @@ describe("MetabolicMixin reconcile — coupled recovery", () => {
     // metabolism reconcile probes for it by templatePath). Fresh bodies
     // per test keep them independent.
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -217,8 +217,8 @@ describe("MetabolicMixin reconcile — honest integration", () => {
     // metabolism reconcile probes for it by templatePath). Fresh bodies
     // per test keep them independent.
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -240,7 +240,7 @@ describe("MetabolicMixin reconcile — honest integration", () => {
     // reconcile over the whole gap (sub-stepping internally) and `small`
     // does 120 small reconciles. Honest integration ⇒ they agree.
     for (let i = 0; i < 120; i++) {
-      real += (60 / SCALE) * 1000;
+      clockS += 60;
       end(small);
     }
     end(big);

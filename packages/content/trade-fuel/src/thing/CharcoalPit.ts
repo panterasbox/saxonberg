@@ -41,7 +41,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 /** The Discipline a burn credits. Fuel is its own trade. */
 const COLLIERY = 'colliery';
 /**
- * Three days, compressed. ⚠ It is long ON PURPOSE: a burn you can watch
+ * Three game days. ⚠ It is long ON PURPOSE: a burn you can watch
  * to the end in one sitting is not a burn you can lose track of, and
  * losing track of it is the failure the craft is about.
  */

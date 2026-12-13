@@ -311,11 +311,11 @@ export const THERMAL_DEFAULTS = {
   CONDITION_CLEAR_MARGIN_K: 2,
 
   /**
-   * Dying window (game-seconds) for hypo/hyperthermia. The longest of the
-   * driver windows on purpose: a body lost to cold is the classic case
-   * where someone can still reach you.
+   * Dying window (game-seconds) for hypo/hyperthermia: half a game hour.
+   * Long on purpose: a body lost to cold is the classic case where someone
+   * can still reach you.
    */
-  DYING_WINDOW_SEC: 300,
+  DYING_WINDOW_SEC: 1800,
 } as const;
 
 /** Atmosphere medium tags a `barrier` override may carry. */

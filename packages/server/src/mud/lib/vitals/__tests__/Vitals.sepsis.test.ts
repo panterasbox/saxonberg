@@ -17,8 +17,7 @@ import { rememberShippedDirt } from '../../cleanliness/__tests__/soil-fixtures';
 import { standShippedConditions } from './conditions';
 
 const atGameSeconds = (g: number): void => {
-  const scale = WorldClockApi.getScale();
-  WorldClockApi._setNowProviderForTesting(() => (g * 1000) / scale);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(g) * 1000);
 };
 
 /** Whether the body is carrying a wound-sepsis infection. */

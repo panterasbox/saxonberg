@@ -111,7 +111,8 @@ const CONTENT = fileURLToPath(
 );
 
 const DAY = 86_400; // game-seconds per game-day
-const BASE = 20_000_000;
+/** The game second the clock starts at: day 2, 18:40 (the light and the season the dorm reads). */
+const BASE = 240_000;
 let now = BASE;
 function setNow(gameSeconds: number): void {
   now = BASE + gameSeconds;
@@ -595,13 +596,12 @@ describe('the dorm houseplant — content and placement', () => {
     await bootTaxonomy();
     // The clock LAST: `AppSettings.warm()` applies the configured scale, so
     // installing the test provider before it would have the scale reset out
-    // from under the anchor. Scale 1000 makes one provider unit one
-    // game-second, so `setNow(gameSeconds)` means what it says (the
-    // Wet.test.ts idiom).
+    // from under the anchor. The provider hands `now` to the clock
+    // through `toRealSeconds`, so `setNow(gameSeconds)` means what it says
+    // at any scale (the Wet.test.ts idiom).
     setNow(0);
     WorldClockApi._resetForTesting();
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     AppSettings._resetForTesting();
@@ -735,7 +735,10 @@ describe('the dorm houseplant — content and placement', () => {
     // inside the `seedling` stage (30 good game-days), because the starter
     // pot's 0.5 L cannot carry the lily's `young` root demand and ROOT would
     // otherwise become the limiting factor instead.
-    for (let d = 4; d <= 12; d += 4) {
+    // Every two game days: the starter pot holds about four days' water,
+    // and on the one clock's vigor (two game days to follow its limit) a
+    // dry last day shows (one-clock W3).
+    for (let d = 2; d <= 12; d += 2) {
       setNow(d * DAY);
       plant.waterPlant(1);
     }
@@ -745,15 +748,17 @@ describe('the dorm houseplant — content and placement', () => {
     expect(luxAt(corridor)).toBeLessThan(luxAt(room as unknown as Stuff & Container));
 
     // Out into the corridor.
+    // A game day there, not four: a dark place starves a lily inside a
+    // few game days on the one clock (one-clock W3).
     ContainmentApi.move(pot, corridor);
-    setNow(16 * DAY);
+    setNow(13 * DAY);
     plant.waterPlant(1);
     expect(plant.getLimitingFactor()).toBe('light');
     expect(conditionLines(plant)).toContain('not getting enough light');
 
     // Back out onto the desk and the cause clears.
     ContainmentApi.move(pot, room as unknown as Stuff & Container);
-    setNow(20 * DAY);
+    setNow(14 * DAY);
     plant.waterPlant(1);
     expect(plant.getLimitingFactor()).toBeNull();
   });
@@ -882,13 +887,12 @@ describe('the dorm houseplant — durability', () => {
     await bootTaxonomy();
     // The clock LAST: `AppSettings.warm()` applies the configured scale, so
     // installing the test provider before it would have the scale reset out
-    // from under the anchor. Scale 1000 makes one provider unit one
-    // game-second, so `setNow(gameSeconds)` means what it says (the
-    // Wet.test.ts idiom).
+    // from under the anchor. The provider hands `now` to the clock
+    // through `toRealSeconds`, so `setNow(gameSeconds)` means what it says
+    // at any scale (the Wet.test.ts idiom).
     setNow(0);
     WorldClockApi._resetForTesting();
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     AppSettings._resetForTesting();

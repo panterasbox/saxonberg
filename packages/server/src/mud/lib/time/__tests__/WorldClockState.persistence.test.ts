@@ -58,37 +58,31 @@ describe('WorldClockState persistence (AC3)', () => {
     WorldClockApi._resetForTesting();
   });
 
-  it('fresh DB seeds a zero clock (scale 12, no _id)', async () => {
+  it('fresh DB seeds a zero clock (no _id); restore runs at the default scale', async () => {
     pm.setFindResult([]);
     const state = await WorldClockState.loadOrSeed();
     expect(state.elapsedGameTimeS).toBe(0);
-    expect(state.scale).toBe(12);
     expect(state._id).toBeUndefined();
 
     WorldClockApi.restore({
       elapsedGameTimeS: state.elapsedGameTimeS,
-      scale: state.scale,
       lastShutdownRealMs: state.lastShutdownRealMs,
     });
     expect(WorldClockApi.getNow().rawValue()).toBe(0);
+    expect(WorldClockApi.getScale()).toBe(WorldClockApi.DEFAULT_SCALE);
   });
 
   it('snapshot → save → reload → restore yields continuous game-time', async () => {
     // Stand the clock up at a known elapsed game-time.
-    WorldClockApi.restore({
-      elapsedGameTimeS: 3600,
-      scale: 8,
-      lastShutdownRealMs: 999,
-    });
+    WorldClockApi.restore({ elapsedGameTimeS: 3600, lastShutdownRealMs: 999 });
     const snap = WorldClockApi.snapshot();
     expect(snap.elapsedGameTimeS).toBe(3600);
-    expect(snap.scale).toBe(8);
+    expect(snap).not.toHaveProperty('scale');
 
     // Shutdown write.
     pm.setFindResult([]);
     const state = await WorldClockState.loadOrSeed();
     state.elapsedGameTimeS = snap.elapsedGameTimeS;
-    state.scale = snap.scale;
     state.lastShutdownRealMs = snap.lastShutdownRealMs;
     await state.save();
 
@@ -96,37 +90,63 @@ describe('WorldClockState persistence (AC3)', () => {
     const savedDoc = pm.saves[0]!.doc;
     expect(pm.saves[0]!.collection).toBe('world_state');
     expect(savedDoc.elapsedGameTimeS).toBe(3600);
-    expect(savedDoc.scale).toBe(8);
+    expect(savedDoc).not.toHaveProperty('scale');
 
     // Next boot: the row is found, restored into a fresh clock.
     pm.setFindResult([savedDoc]);
     const reloaded = await WorldClockState.loadOrSeed();
     expect(reloaded.elapsedGameTimeS).toBe(3600);
-    expect(reloaded.scale).toBe(8);
 
     WorldClockApi._resetForTesting();
     WorldClockApi.restore({
       elapsedGameTimeS: reloaded.elapsedGameTimeS,
-      scale: reloaded.scale,
       lastShutdownRealMs: reloaded.lastShutdownRealMs,
     });
     expect(WorldClockApi.getNow().rawValue()).toBe(3600);
-    expect(WorldClockApi.getScale()).toBe(8);
+    expect(WorldClockApi.getScale()).toBe(WorldClockApi.DEFAULT_SCALE);
+  });
+
+  it('a restore resumes at the default scale whatever a test set before', () => {
+    WorldClockApi.setScale(8);
+    WorldClockApi.restore({ elapsedGameTimeS: 60, lastShutdownRealMs: 0 });
+    expect(WorldClockApi.getScale()).toBe(WorldClockApi.DEFAULT_SCALE);
   });
 
   it('loadOrSeed returns the existing singleton row when present', async () => {
-    pm.setFindResult([
-      { elapsedGameTimeS: 42, scale: 3, lastShutdownRealMs: 7 },
-    ]);
+    pm.setFindResult([{ elapsedGameTimeS: 42, lastShutdownRealMs: 7 }]);
     const state = await WorldClockState.loadOrSeed();
     expect(state.elapsedGameTimeS).toBe(42);
-    expect(state.scale).toBe(3);
+    expect(state.lastShutdownRealMs).toBe(7);
+  });
+
+  it('a live row with a stale `scale: 12` loads, boots at the constant, and saves (one-clock R6)', async () => {
+    // The live world_state row was written while the scale was stored.
+    // The key is never read: the boot runs at DEFAULT_SCALE, and the
+    // shutdown save writes only the persistent fields.
+    pm.setFindResult([
+      { _id: 'live-row', elapsedGameTimeS: 7200, scale: 12, lastShutdownRealMs: 1 },
+    ]);
+    const state = await WorldClockState.loadOrSeed();
+    expect(state.elapsedGameTimeS).toBe(7200);
+    expect(state).not.toHaveProperty('scale');
+
+    const registry = StuffApi.findByTemplatePath<WorldClockRegistry>(
+      TemplatePaths.worldClockRegistry,
+    )!;
+    await registry.onCreate();
+    expect(WorldClockApi.getScale()).toBe(WorldClockApi.DEFAULT_SCALE);
+    expect(WorldClockApi.DEFAULT_SCALE).toBe(4.25);
+    expect(WorldClockApi.getNow().rawValue()).toBe(7200);
+
+    await WorldClockApi.shutdown();
+    expect(pm.saves).toHaveLength(1);
+    expect(pm.saves[0]!.collection).toBe('world_state');
+    expect(pm.saves[0]!.doc.elapsedGameTimeS).toBe(7200);
+    expect(pm.saves[0]!.doc).not.toHaveProperty('scale');
   });
 
   it('onCreate restores the persisted anchor; shutdown() persists the snapshot', async () => {
-    pm.setFindResult([
-      { elapsedGameTimeS: 7200, scale: 6, lastShutdownRealMs: 1 },
-    ]);
+    pm.setFindResult([{ elapsedGameTimeS: 7200, lastShutdownRealMs: 1 }]);
 
     // The self-warming boot: the manifest clone's onCreate runs
     // `this.boot()` (SelfOnly arm). The lazy test registry stands in
@@ -136,7 +156,7 @@ describe('WorldClockState persistence (AC3)', () => {
     )!;
     expect(registry).toBeTruthy();
     await registry.onCreate();
-    expect(WorldClockApi.getScale()).toBe(6);
+    expect(WorldClockApi.getScale()).toBe(WorldClockApi.DEFAULT_SCALE);
     expect(WorldClockApi.getNow().rawValue()).toBe(7200);
 
     await WorldClockApi.shutdown();
@@ -144,7 +164,6 @@ describe('WorldClockState persistence (AC3)', () => {
     expect(pm.saves).toHaveLength(1);
     expect(pm.saves[0]!.collection).toBe('world_state');
     expect(pm.saves[0]!.doc.elapsedGameTimeS).toBe(7200);
-    expect(pm.saves[0]!.doc.scale).toBe(6);
   });
 
   it('shutdown() is SystemRoot-gated and registry.boot() is caller-gated — denied under any caller frame', () => {

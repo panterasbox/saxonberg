@@ -44,7 +44,12 @@ import { GoogleProfile } from '../../../lib/identity/GoogleProfile';
 import { Refusal } from '../../../lib/errors';
 import { PersistedRecord } from '../../../lib/persistence/PersistedRecord';
 import type { ContentEntry, MixinSlice } from '../../../lib/persistence/PersistenceSlice';
-import Condition, { HARM_DEFAULTS, type Trauma, type AfflictionRecord } from '../Condition';
+import Condition, { HARM_DEFAULTS, type Trauma, type AfflictionRecord, type SustainedShock } from '../Condition';
+import { THERMAL_DEFAULTS } from '../../../lib/thermal/Thermal';
+import { METABOLIC_DEFAULTS } from '../../../lib/metabolism/Metabolic';
+import { RESPIRATION_DEFAULTS } from '../../../lib/respiration/Respiration';
+import { SOIL_MOISTURE_RESERVE_KEY } from '../../../lib/husbandry/Soil';
+import { TemplatePaths } from '../../../lib/paths';
 import { ConditionApi, type InflictSpec, type InflictOutcome } from '../../../api/condition';
 import { PerceptionApi } from '../../../api/perception';
 import { CelestialApi } from '../../../api/celestial';
@@ -334,6 +339,42 @@ export interface BodyWoundReport {
   readonly afflicted: boolean;
   readonly missing: readonly string[];
 }
+
+/**
+ * What `testharness body-dying` staged (one-clock W7): the crisis asked
+ * for, and whether the body's own driver opened its dying window — the
+ * window's cause as the body reads it (`dehydration` for `thirst`) and the
+ * game seconds left in it.
+ */
+export interface DyingReport {
+  readonly body: string;
+  readonly asked: string;
+  readonly dying: boolean;
+  readonly cause: string | null;
+  /** Whole game seconds left in the window, or null when none is open. */
+  readonly remainingS: number | null;
+}
+
+/** What `testharness soil-moisture` set (one-clock W7). */
+export interface SoilMoistureReport {
+  readonly pot: string;
+  /** The root zone's moisture as a fraction after the stage. */
+  readonly fraction: number;
+  /** The same, as a percent to one decimal — what the verb says. */
+  readonly pct: number;
+}
+
+/**
+ * The crises `testharness body-dying` stages, each at its own driver's
+ * lethal threshold (see {@link TestHarnessLogic.stageDying}).
+ */
+const DYING_CAUSES = ['exsanguination', 'asphyxiation', 'electrocution', 'hypothermia', 'thirst'] as const;
+
+/** Where a staged bleed is cut: a limb first, then any outside part. */
+const BLEED_SITES = ['body.arm.left', 'body.arm.right', 'body.leg.left', 'body.leg.right'] as const;
+
+/** A laceration's energy for a staged bleed — the sleep drive's cut, through a sleeve. */
+const STAGED_BLEED_ENERGY = 4;
 
 /** What `testharness daylight-pin` / `daylight-unpin` left. */
 export interface DaylightPinReport {
@@ -843,6 +884,144 @@ export class TestHarnessLogic extends ApiLogic {
     const name = body.getPresentation();
     await ConditionApi.die(body, 'staged');
     return { body: name, alive: body.isAlive() };
+  }
+
+  /**
+   * See {@link TestHarnessApi.stageDying}. ⭐ The body is put at its
+   * DRIVER's own lethal threshold through the body's public surface and then
+   * read, so the window opens through the driver exactly as in play — never
+   * a bare `beginDying`, which would stage a record no driver stands behind
+   * (and no first aid could honestly answer):
+   *
+   * - `exsanguination` — a bleeding laceration on an outside part (the
+   *   channel's own fold, as `body-wound`) and blood at its survivable floor;
+   * - `electrocution` — a shock record on the body and the heart at its
+   *   floor (no live source: the circuit is open, so nothing drives the
+   *   heart further down and a rescue holds);
+   * - `hypothermia` — the core under its floor and the cold dwell spent,
+   *   brought through one regulation step;
+   * - `thirst` — hydration at zero and the dehydration dwell spent, brought
+   *   through one metabolism step (the window's cause is the cascade's
+   *   effect, `dehydration`).
+   *
+   * - `asphyxiation` — the blood at the anoxia floor and the anoxia cascade
+   *   run for its whole lethal dwell, through the breath's one staging door
+   *   (`Respiration.stageAnoxia`, one-clock W4): the drain tick is the only
+   *   other way in, and a body in air never runs it.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageDying(handle: string, asked: string): Promise<DyingReport> {
+    if (!(DYING_CAUSES as readonly string[]).includes(asked)) {
+      throw new Error(`testharness body-dying: '${asked}' is not a crisis — ${DYING_CAUSES.join(', ')}`);
+    }
+    const body = await this.bodyByHandle(handle, 'body-dying');
+    const name = body.getPresentation();
+    if (!MixinApi.isVitals(body) || !MixinApi.isOrganism(body) || !body.isLivingBody()) {
+      throw new Error(`testharness body-dying: '${name}' is not a living body`);
+    }
+    await body.ensureSpecies();
+    const nowS = WorldClockApi.getNow().rawValue();
+    switch (asked) {
+      case 'exsanguination': {
+        const plan = body.getBody();
+        const outside = (key: string): boolean => {
+          const p = body.getPart(key);
+          return p !== null && !p.missing && !(plan?.isInterior(key) ?? false);
+        };
+        const site =
+          BLEED_SITES.find(outside) ??
+          body.getParts().find((p) => p.parent !== null && outside(p.key))?.key;
+        if (site === undefined) throw new Error(`testharness body-dying: '${name}' has no outside part to bleed from`);
+        const out = ConditionApi.inflict(body, { mechanism: 'edge', site, energy: STAGED_BLEED_ENERGY });
+        if (out.trauma.bleeding !== true) {
+          throw new Error(`testharness body-dying: the cut at ${out.trauma.site} on '${name}' does not bleed`);
+        }
+        body.setVitalSign('bloodVolume', Quantity.of(body.getVitalBand('bloodVolume').survivableMin, 'L'));
+        break;
+      }
+      case 'asphyxiation': {
+        if (!MixinApi.isRespiration(body) || !body.isRespiring()) {
+          throw new Error(`testharness body-dying: '${name}' does not breathe`);
+        }
+        body.stageAnoxia(RESPIRATION_DEFAULTS.ANOXIA_LETHAL_SEC);
+        break;
+      }
+      case 'electrocution': {
+        const site = body.getPart('body.torso') ? 'body.torso' : (body.getParts()[0]?.key ?? 'body');
+        const shock: SustainedShock = { kind: 'shock', current: 0.1, sites: [site] };
+        body.afflict(shock);
+        body.setVitalSign('heartRate', Quantity.of(body.getVitalBand('heartRate').survivableMin, 'bpm'));
+        break;
+      }
+      case 'hypothermia': {
+        if (!MixinApi.isThermalRegulation(body)) {
+          throw new Error(`testharness body-dying: '${name}' keeps no core temperature`);
+        }
+        // Bring the body current first, so the step below integrates one
+        // regulation gap and no more.
+        body.reconcileThermalRegulation();
+        const floor = body.getVitalBand('coreTemperature').survivableMin;
+        body.setVitalSign('coreTemperature', Quantity.of(floor - 6, 'K'));
+        this.restageAffliction(body, TemplatePaths.thermalHypothermia, THERMAL_DEFAULTS.THERMAL_LETHAL_SEC);
+        body.setThermalRegStamp(Math.max(0, nowS - THERMAL_DEFAULTS.REG_MIN_GAP_SEC));
+        body.reconcileThermalRegulation();
+        break;
+      }
+      case 'thirst': {
+        if (!MixinApi.isMetabolic(body) || !MixinApi.isReserved(body)) {
+          throw new Error(`testharness body-dying: '${name}' does not drink`);
+        }
+        body.reconcileMetabolism();
+        const r = body.getReserve('hydration');
+        if (!r) throw new Error(`testharness body-dying: '${name}' carries no 'hydration' reserve`);
+        body.adjustReserve('hydration', Quantity.of(-r.current.rawValue(), r.current.unit));
+        this.restageAffliction(body, TemplatePaths.metabolismDehydration, METABOLIC_DEFAULTS.DEHYDRATION_LETHAL_SEC);
+        body.setMetabolicClockStamp(Math.max(0, nowS - METABOLIC_DEFAULTS.STEP_SEC));
+        body.reconcileMetabolism();
+        break;
+      }
+    }
+    const dying = body.isDying();
+    const left = body.getDyingRemainingSec();
+    return {
+      body: name,
+      asked,
+      dying,
+      cause: body.getDyingCause(),
+      remainingS: left === null ? null : Math.round(left),
+    };
+  }
+
+  /** Replace the body's `path` affliction with one whose dwell is `elapsedS` (a driver's lethal accrual). */
+  private restageAffliction(body: Stuff & Vitals, path: string, elapsedS: number): void {
+    for (const c of [...body.getConditions()]) {
+      if (c.kind === 'affliction' && c.templatePath === path) body.relieve(c);
+    }
+    body.afflict({ kind: 'affliction', templatePath: path, stage: 0, elapsed: elapsedS });
+  }
+
+  /**
+   * See {@link TestHarnessApi.setSoilMoisture}: the pot's soil brought
+   * current, then its moisture reserve set to `fraction` of what it holds —
+   * the staged twin of a pot nobody watered.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async setSoilMoisture(handle: string, fraction: number): Promise<SoilMoistureReport> {
+    if (!(Number.isFinite(fraction) && fraction >= 0 && fraction <= 1)) {
+      throw new Error(`testharness soil-moisture: a fraction is a number from 0 to 1 (got ${fraction})`);
+    }
+    const pot = await this.bodyByHandle(handle, 'soil-moisture');
+    const name = pot.getPresentation();
+    if (!MixinApi.isSoil(pot) || !MixinApi.isReserved(pot)) {
+      throw new Error(`testharness soil-moisture: '${name}' holds no soil`);
+    }
+    pot.reconcileSoil();
+    const r = pot.getReserve(SOIL_MOISTURE_RESERVE_KEY);
+    if (!r) throw new Error(`testharness soil-moisture: '${name}' keeps no moisture`);
+    const target = r.capacity.rawValue() * fraction;
+    pot.adjustReserve(SOIL_MOISTURE_RESERVE_KEY, Quantity.of(target - r.current.rawValue(), r.current.unit));
+    const now = pot.soilMoistureFraction() ?? fraction;
+    return { pot: name, fraction: now, pct: Math.round(now * 1000) / 10 };
   }
 
   /** See {@link TestHarnessApi.pinDaylight}. */

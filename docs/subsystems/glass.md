@@ -84,7 +84,8 @@ framework's lazy-revalidation doctrine applied to a precondition that
 decays continuously. `cancel glasswork` stops the watch, not the cooling.
 
 ⭐ `Gather.effectiveR()` is overridden by `glass.hotwork.gatherRFactor`
-(×10) so the window lasts ~40 real seconds: the lumped thermal `R` is
+(×10) so the window lasts about eight game minutes (about two real
+minutes at 4.25×; ~40 real seconds when it was tuned at 12×): the lumped thermal `R` is
 tuned for an open mug, a compact blob on a pipe loses heat slower per
 kilogram, and that factor is the one playtest knob dressed as physics — a
 dial, and the one place the build's "derivable throughout" bends.

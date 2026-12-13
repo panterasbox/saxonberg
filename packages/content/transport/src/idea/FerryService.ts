@@ -88,8 +88,8 @@ export default class FerryService extends PositionedService {
    * ⭐ Is a boat wanted at `landing` — boarding open there, or its next
    * departure close enough that she must set off now to be alongside when
    * boarding opens (a crossing plus the boarding window)? What the ferryman
-   * brings her over for. Waiting for boarding to open was too late: at the
-   * world's 12× a ten-minute window is under a minute, and after any gap
+   * brings her over for. Waiting for boarding to open was too late: a
+   * ten-minute game window is a couple of real minutes, and after any gap
    * (a restart, a quiet night) she lies at the other landing (river E36,
    * the browser walk).
    */

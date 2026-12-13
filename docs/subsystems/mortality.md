@@ -134,17 +134,17 @@ that knows the mechanism knows the number:
 
 | cause | window | home |
 |---|---|---|
-| asphyxiation | 90 s | `RESPIRATION_DEFAULTS` |
-| electrocution | 90 s | `HARM_DEFAULTS` |
-| exsanguination | 120 s | `HARM_DEFAULTS` |
-| hypo/hyperthermia | 300 s | `THERMAL_DEFAULTS` |
-| starvation / dehydration / toxin | 600 s | `METABOLIC_DEFAULTS` |
+| asphyxiation | 300 s (× the cold factor) | `RESPIRATION_DEFAULTS` |
+| electrocution | 300 s | `HARM_DEFAULTS` |
+| exsanguination | 300 s | `HARM_DEFAULTS` |
+| hypo/hyperthermia | 1800 s | `THERMAL_DEFAULTS` |
+| starvation / dehydration / toxin | 3600 s | `METABOLIC_DEFAULTS` |
+| a vital organ gone | 30 s | `HARM_DEFAULTS` |
+| no opinion (the default) | 180 s | `HARM_DEFAULTS` |
 
-Slow deaths leave the longest chance that someone reaches you.
-
-> ⚠⚠ **These are GAME seconds** (the record ticks on the world clock), so at 12× the real windows
-> run 2.5 s to 50 s — a bleed-out leaves time for about one typed command. Found 2026-10-29; the
-> proposed fix is encounter pace → [pace-slate](../slates/engine/pace-slate.md).
+Slow deaths leave the longest chance that someone reaches you. **These are GAME
+seconds** (the record ticks on the world clock), set by the one-clock build: at
+4.25× a bleed-out's five game minutes are about seventy real seconds.
 
 ### The clock runs while you are disconnected
 
@@ -193,19 +193,71 @@ thirst, toxin and electrocution all read `conscious` right up to death.
 
 ## Stabilization
 
-`treat` on a dying body pulls it out — the first time a non-combat
-Discipline decides a life-or-death outcome, and it rides entirely on the
-shipped medic loop.
+⭐ **Stabilize fast, treat slow** (one-clock, 2026-12-13). A crisis has two
+halves: the quick act that stops it getting worse, and the slow treatment
+that heals what caused it. A condition's `resolution` names the second; a
+cause's **`StabilizingAct`** (`Condition.ts` — `pressure · rescue-breathing ·
+chest-compressions · warmth · cooling · water · food`) names the first.
 
-- A dying body is treatable with **no wound to dress** (cold or a toxin
-  leaves nothing to bandage; the controller used to refuse outright).
-- The graded outcome gates the rescue; a failed attempt spends the dressing
+- **The body picks the act; each driver owns its causes.**
+  `Vitals.firstAidFor(cause)` / `giveFirstAid(act, by)` are a `@hook` pair:
+  Vitals answers `exsanguination` → `pressure` and `electrocution` →
+  `chest-compressions`; Respiration the breath's deaths → `rescue-breathing`;
+  ThermalRegulation `hypothermia`/`hyperthermia` → `warmth`/`cooling`;
+  Metabolic `dehydration`/`starvation` → `water`/`food`. Each changes ITS
+  OWN state so its threshold no longer holds, then drops the record through
+  `stabilize()`, and chains `super` for the rest. `decerebration` has no
+  act.
+- **`treat` on a dying body, nothing offered and nothing named**, gives a
+  hand act (`pressure`, `rescue-breathing`, `chest-compressions`) at once.
+  ⭐ **Ungraded** (R1): anyone's hands do it, an untrained treater's
+  included; competence still earns the `nursing` deed (at `formidable`, the
+  outcome floored at `partial`) — ⭐ **only for a rescue** (D14): a press
+  that cannot hold — an interior bleed still draining — answers *"You can't
+  hold …"* and credits nothing, or first aid is a deed farm. Rescue
+  breathing gives no breath where the patient cannot breathe (under water,
+  a room with no air left; D15) and answers the same. `warm`/`cool` stop a
+  thermal clock; water drunk stops a thirst clock with no verb at all (the
+  cascade drops the record when the reserve is above zero again). Any other
+  cause keeps the graded path below.
+- **Self-aid happens before you pass out** (owner ruling G1 a): a dying body
+  is always unconscious, so once dying only someone else can save you. But
+  bare hands on your own outside bleed that is not yet killing you press it
+  shut (`treat me`) — the bleeding stops, nothing is dressed, the wound
+  still wants a bandage or stitches. A thirsty body drinks for itself until
+  it is dying.
+- ⭐ **Pressure holds a bleed only while it is held** (D12): `pressure`
+  stamps each wound it stops with `pressedUntil` — **30 game minutes**
+  (`HARM_DEFAULTS.PRESSURE_HOLD_SEC`, a playtest default: long enough to
+  fetch a dressing). When it passes and the wound is still undressed, the
+  reconcile re-opens it through the wound's own `reopen` (a wound that
+  clotted under the hand stays shut). A dressing in time ends the question.
+  A body at its floor whose wound opens again is losing blood, and re-enters
+  the window — honest.
+- **The two re-entry rules** that make a rescue hold: the bleed floor opens
+  the window only while the body is still **losing** blood by any drain it
+  carries (R2, D13) — an undressed bleeding wound, or a condition whose
+  signature drains `bloodVolume` (a burn's or a caustic's weep). A body bled
+  to its floor whose loss has stopped (pressed, dressed, clotted, a one-time
+  over-draw) stays down on low blood until fluids or a transfusion — read
+  `critical`, unconscious — but is not dying of it;
+  the electrocution floor reads the shocks LEFT after the per-shock pass, so
+  a relieved shock cannot re-open it and a live circuit drives the heart
+  down again and does.
+- For a cause with no hand act (cold, a toxin, thirst) `treat` keeps its
+  graded path: a dying body is treatable with **no wound to dress**, the
+  graded outcome gates the rescue, and a failed attempt spends the dressing
   without holding them.
 - **Rescued, not healed.** `stabilize()` drops the dying record and touches
   nothing else — the wound is still open, the blood is still gone, the cold
-  is still cold. A body still under its threshold falls back into the
-  window on the next reconcile. Stabilizing someone in a snowdrift buys
+  is still cold. A body whose driver's threshold still holds falls back into
+  the window on the next reconcile. Stabilizing someone in a snowdrift buys
   them time, not a life.
+
+The words are reason rows in the platform pack
+(`content/reasons/medicine/first-aid-*`, `warm-dying`, `no-wound`) — the
+kernel's innate verb words a rescue in a copy of the game without
+trade-medicine.
 
 `assess` reports the clock, and **competence buys information, not
 outcomes**: a novice sees that someone is going, a competent medic names

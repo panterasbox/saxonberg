@@ -23,8 +23,7 @@ import { standShippedConditions } from './conditions';
 const SEPSIS = '/platform/idea/Condition/pathogen/wound-sepsis';
 
 const atGameSeconds = (g: number): void => {
-  const scale = WorldClockApi.getScale();
-  WorldClockApi._setNowProviderForTesting(() => (g * 1000) / scale);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(g) * 1000);
 };
 
 /** A sepsis record whose symptoms begin at `symptomsAt` game-seconds. */

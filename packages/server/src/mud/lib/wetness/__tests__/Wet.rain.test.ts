@@ -46,10 +46,9 @@ class Sack extends ContainerMixin(Good) {
 class Yard extends Place {}
 class Shed extends Place {}
 
-let real = 0;
-const SCALE = 12;
+let clockS = 0;
 const advance = (gameS: number): void => {
-  real += (gameS / SCALE) * 1000;
+  clockS += gameS;
 };
 
 let seq = 0;
@@ -103,8 +102,8 @@ function weather(wet: Set<Stuff>, mmPerH: number, rainy: (s: number) => boolean 
 beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 1_000_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 12_000;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   terracotta = ceramic('terracotta', 15);
   glaze = ceramic('glaze', 0);
 });
@@ -219,7 +218,7 @@ describe('⭐⭐ the soak — off the rain record, into a porous body', () => {
       p.getMoisture();
       advance(6 * 3600);
       results.push(p.getMoisture());
-      real -= ((6 * 3600) / SCALE) * 1000;
+      clockS -= 6 * 3600;
     }
     expect(results[0]).toBeLessThan(1);
     expect(results[0]).toBeGreaterThan(0.9);

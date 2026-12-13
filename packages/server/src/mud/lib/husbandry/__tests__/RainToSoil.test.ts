@@ -131,8 +131,7 @@ function litres(bed: GardenBed): number {
 beforeEach(() => {
   WorldClockApi._resetForTesting();
   setNow(0);
-  WorldClockApi._setNowProviderForTesting(() => now);
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
 });
 
 // NO StuffApi.clearAll() — it wipes the WorldClockRegistry out of the

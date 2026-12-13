@@ -430,40 +430,36 @@ discards it.
 
 ## Calibration — every number is a dial
 
-Under the 12× clock one real day is 12 game days, so **every threshold is
-calibrated against the login, not the game-day**. All values are
-`AppSetting` keys under `husbandry.*` with seeded literal fallbacks, and all
+Every threshold is in **game** days (the one-clock build, 2026-12-12). All values
+are `AppSetting` keys under `husbandry.*` with seeded literal fallbacks, and all
 of them are **placeholders for a running game**.
 
 | dial | ships | governs |
 |---|---|---|
 | `husbandry.stepSec` | 43200 | integration step (half a game-day) |
 | `husbandry.maxSteps` | 2000 | the step cap (never a time cap) |
-| `husbandry.vigorTauSec` | 3801600 | the neglect fuse's slope |
+| `husbandry.vigorTauSec` | 172800 | the neglect fuse's slope (two game days) |
 | `husbandry.goodAt` | 0.6 | satisfaction at which maturity accrues |
 | `husbandry.deathAt` | 0.12 | the terminal floor |
 | `husbandry.rootFloor` | 0.4 | how far root-binding can depress condition |
 | `husbandry.band.{thriving,healthy,stressed}At` | 0.8 / 0.55 / 0.3 | the band ladder |
 | `husbandry.warmth{Factor,ReferenceK}` | 0.03 / 295 | transpiration accelerant |
 
-Behaviour the shipped literals produce, with the peace lily's profile. The
-neglect figures are measured from a **`healthy`** plant (the band a fresh one
-starts in) and run from a *full* pot, so they include the ~1 real day the
-moisture reserve buffers before satisfaction starts to dip at all; a
-`thriving` plant takes roughly half again as long at every rung, because the
-decay is exponential from wherever it started.
+Behaviour the shipped literals produce: a peace lily (0.08 L a game day) in its
+full 0.35 L starter pot, never watered (`Growing.test.ts`):
 
 | behaviour | lands at |
 |---|---|
-| a full pot → `stressed` | ~1.5–2 real days of total neglect |
-| → `failing` | ~4 real days |
-| → `dead` | ~7 real days |
-| `seedling` → `mature`, well kept | ~2 real weeks |
+| the pot runs dry | ~4½ game days |
+| → `stressed` | within a game day of that |
+| → `dead` | ~8 game days — it does not last a weekend away |
+| `seedling` → `mature`, well kept | 168 game days |
 
-Two consequences worth keeping in view. **A daily player who waters at each
-login never leaves `healthy`** — the reserve is sized against the login, not
-the game-day. And **one skipped day is recoverable at every rung above
-`dead`**: farming's forgiveness contract governs the slope, not the floor.
+**One skipped watering is recoverable at every rung above `dead`**: farming's
+forgiveness contract governs the slope, not the floor. ⚠ `vigorTauSec` is one
+dial for every plant, crops included, so a crop now tracks a drought in days; if
+yields move in playtest, the honest fix is a per-profile tau (a row field, its own
+change).
 
 ---
 
@@ -774,7 +770,7 @@ A composer writes `CultivableMixin(SoilMixin(…))`; a field writes
 Growth answers to **temperature** as well as water, light, root and
 nutrient — the minimum, never a product. *Winter is not a mode; it is
 cold and short days at a place*, so the dorm houseplant does not die
-every real month, the greenhouse falls out for free, and the mechanism is
+every winter, the greenhouse falls out for free, and the mechanism is
 identical indoors, outdoors, under glass and underground.
 
 ⚠ `coldStopK` is **optional**: a profile declaring neither cold field is

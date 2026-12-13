@@ -176,7 +176,6 @@ async function runningClock() {
     makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   }
   WorldClockApi._resetForTesting();
-  WorldClockApi.setScale(1000);
   return WorldClockApi;
 }
 
@@ -190,8 +189,7 @@ describe('⭐⭐ the ambient freeze — a pool freezes because it is COLD (the c
     await import('../../../platform/idea/registry/WorldClockRegistry');
     let now = 0;
     WorldClockApi._resetForTesting();
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     now = 100; // ⚠ a thermal stamp of 0 means "never touched"
     try {
       const water = liquid({ mp: 273.15, latent: 334_000 });
@@ -231,7 +229,7 @@ describe('⭐⭐ the ambient freeze — a pool freezes because it is COLD (the c
     // and a damp-blown flask of pewter stayed liquid.
     const WorldClockApi = await runningClock();
     let now = 100;
-    WorldClockApi._setNowProviderForTesting(() => now);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     try {
       const pewter = liquid({ mp: 500, latent: 60_000, density: 7300, specificHeat: 200 });
       const p = pan(pewter, 1.2 / 7.3, 600);
@@ -251,7 +249,7 @@ describe('⭐⭐ the ambient freeze — a pool freezes because it is COLD (the c
     // drift alone cannot tell from one that has sat there for ever.
     const WorldClockApi = await runningClock();
     let now = 100;
-    WorldClockApi._setNowProviderForTesting(() => now);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     try {
       const pewter = liquid({ mp: 500, latent: 60_000, density: 7300, specificHeat: 200 });
       const p = pan(pewter, 1.2 / 7.3, 290);
@@ -283,7 +281,6 @@ describe('⭐⭐ the ambient freeze — a pool freezes because it is COLD (the c
     let now = 100;
     WorldClockApi._resetForTesting();
     WorldClockApi._setNowProviderForTesting(() => (now += 1));
-    WorldClockApi.setScale(1000);
     try {
       const blood = liquid({ mp: 272.6, latent: 334_000, ruined: true });
       const bag = pan(blood, 0.45, 276);

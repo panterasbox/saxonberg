@@ -82,7 +82,6 @@ export interface ClockHandle {
 
 export interface WorldClockSnapshot {
   elapsedGameTimeS: number;
-  scale: number;
   lastShutdownRealMs: number;
 }
 
@@ -122,8 +121,14 @@ function logic(): WorldClockLogic {
 export class WorldClockApi {
   private constructor() {}
 
-  /** Default time scale (game-seconds per real-second). Requirements D2. */
-  static readonly DEFAULT_SCALE = 12;
+  /**
+   * The time scale (game-seconds per real-second): 4.25, the Compact's
+   * *The World Clock* provision 1.2 — a game day is about five hours and
+   * forty minutes. A code constant, never stored: a boot resumes the
+   * elapsed time at this rate, so changing the scale is this line and
+   * the law, nothing else (one-clock D5).
+   */
+  static readonly DEFAULT_SCALE = 4.25;
 
   /** Crash-backstop snapshot cadence (module constant, not a setting). */
   static readonly SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
@@ -138,8 +143,38 @@ export class WorldClockApi {
     return logic().getScale();
   }
 
+  /**
+   * Move the clock's rate. ⛔ Test code only (one-clock D18): the scale is a
+   * constant ({@link WorldClockApi.DEFAULT_SCALE}) and nothing in the game
+   * changes it — a test sets one for its own arithmetic (`lint:clock-scale`
+   * counts them). Refuses a scale that is not a positive finite number.
+   */
   public static setScale(scale: number): void {
+    SecurityApi.assertTestOnly('setScale');
     logic().setScale(scale);
+  }
+
+  /**
+   * Convert a span of game seconds to the real seconds it takes at the
+   * clock's current scale (`gameS / scale`). The one conversion off the
+   * world clock: a duration that must run on real seconds (a breath, a
+   * scheduler timer, a crossing's wall-clock wait) reads it here rather
+   * than dividing by {@link WorldClockApi.getScale} inline. A pure read of
+   * the scale — no guard, because {@link WorldClockApi.setScale} refuses a
+   * scale that is not a positive finite number.
+   */
+  public static toRealSeconds(gameS: number): number {
+    return logic().toRealSeconds(gameS);
+  }
+
+  /**
+   * Convert a span of real seconds to the game seconds the world clock
+   * advances in it at the current scale (`realS * scale`). The inverse of
+   * {@link WorldClockApi.toRealSeconds}, for the sites that scale a real
+   * duration up to game time.
+   */
+  public static toGameSeconds(realS: number): number {
+    return logic().toGameSeconds(realS);
   }
 
   public static pause(): void {
@@ -161,8 +196,8 @@ export class WorldClockApi {
    * interval contains — one-shots once, an `every` once per missed
    * period, in deadline order.
    *
-   * It exists because a game day is about two real hours, so a *test*
-   * cannot observe anything a slow system does over a season. The slow
+   * It exists because a game day is about five real hours and forty
+   * minutes, so a *test* cannot observe anything a slow system does over a season. The slow
    * systems themselves need nothing from it: a sap run, a lactation
    * curve and a fleece's year are all reconcile-on-read, and the realm
    * reaches them by living. Only a scheduled act needs the interval

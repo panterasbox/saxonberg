@@ -71,7 +71,7 @@ const setNow = (s: number): void => {
  */
 const advanceTo = (s: number): void => {
   const by = 1_000_000 + s - now;
-  WorldClockApi._advanceForTesting(by);
+  WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(by) * 1000);
   now = 1_000_000 + s;
 };
 
@@ -142,8 +142,7 @@ describe('the screw press (ceramics S16)', () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     mats();
     // A bare unit room has no biome: the clay's water reads against 50 %.
     vi.spyOn(BiomeApi, 'localHumidityFor').mockReturnValue(50 as never);

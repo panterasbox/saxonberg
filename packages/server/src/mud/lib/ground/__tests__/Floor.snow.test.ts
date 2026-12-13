@@ -115,8 +115,7 @@ beforeEach(() => {
   installRootBiome();
   WorldClockApi._resetForTesting();
   now = 0;
-  WorldClockApi._setNowProviderForTesting(() => now);
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   WeatherApi._forceTypeForTesting('snow');
 });
 

@@ -223,49 +223,33 @@ read, or a day of bouts starves it (pets.md § the guard).
 
 ## Rates — what the shipped defaults actually mean
 
-Measured 2026-07-31 from `METABOLIC_DEFAULTS`, at the shipped clock scale
-of **12×** (1 game day = 2 real hours). These are *played* hours, since the
-clock above presence-freezes.
+Set by the one-clock build (2026-12-12, D7) from a body's day in **game** time,
+pinned by `basal-pin.test.ts`, retuned only by playtest. The clock's scale says
+how long a game day is in real time (about five hours forty minutes at 4.25×); it
+does not change these.
 
-| Reserve | Basal drain | Full → empty | In real play-time |
-|---|---|---|---|
-| **hydration** | `0.03 %/game-min` | 2.3 game-days | **~4.6 h** |
-| **satiation** | `0.02 %/game-min` | 3.5 game-days | **~6.9 h** |
+| constant | value | derivation |
+|---|---|---|
+| `BASAL_SATIATION_PER_MIN` | `0.055 %/game-min` | three plain meals a game day (a 0.4 L portion ≈ 25 points) ≈ 79 points; eight game hours cost about 26, one meal; full → empty in ~30 game hours |
+| `BASAL_HYDRATION_PER_MIN` | `0.15 %/game-min` | about 1.8 L drunk a game day at 120 points a liter; eight game hours cost 72 — from full, *thirsty*; full → empty in ~11 game hours |
+| `DEHYDRATION_LETHAL_SEC` | 61 game hours | death about three game days after the last drink |
+| `STARVATION_LETHAL_SEC` | 21 game days | death by hunger takes weeks |
+| `DYING_WINDOW_SEC` | 3600 (one game hour) | the slow deaths leave the longest chance of help |
 
-At basal rate a player drinks **about once every two sessions** — deliberately
-below the threshold of notice.
+So eight game hours from half-fed and fully watered read *hungry* and *thirsty*
+(the felt bands, `Exerting.bodyState`), and one portion and a drink clear both
+(`Metabolic.day.test.ts`). NPCs eat and drink at the same rates.
 
-### Exertion is the real driver — a ~47× ratio
+### Exertion multiplies it — about 9×
 
-Basal drain is nearly irrelevant to the felt experience. Coupled recovery
-(§ *Coupled recovery*) spends `RECOVERY_HYDRATION_COST = 0.7` hydration per
-point of endurance, at up to `MAX_RECOVERY_PER_MIN = 2.0` — so sustained
-recovery draws **1.4 %-hydration per game-minute, ~47× basal**, and could drain
-a full bar in roughly **six real minutes** at the cap.
-
-> **This ratio is the design, not an accident of tuning.** It means a player who
-> talks, trades, and farms never thinks about water, while a player who fights,
-> hauls, or treks thinks about it constantly. Consumption is driven by
-> **exertion and environment, not by the clock** — which is also the
-> physiologically honest model (you lose water sweating, not ticking), and it is
-> what the slate's *fun trap* section asks for: gentle at baseline, biting only
-> at the margins.
-
-Tuning consequence: **tune the exertion end, not the basal end.** Basal is
-already safely below notice; the whole felt curve lives in the recovery draw and
-its `RECOVERY_HYDRATION_THROTTLE_PCT = 30` throttle.
-
-### ⚠ `setScale` silently rescales metabolism
-
-Every rate here is **per game-minute**, and game-minutes flow at the world
-clock's `scale`. So `WorldClockApi.setScale` is not only "how long is a day" —
-it is also **"how fast do you get thirsty, in real time."** Doubling the scale
-to 24× halves the real-time hydration budget.
-
-The two are separable decisions that share one number today. If the clock scale
-is ever retuned for daylight or seasonal reasons, **the metabolic constants must
-be re-derived in the same change**, or survival silently gets harsher or softer
-as a side effect. See [time.md § Why 12×](./time.md).
+Coupled recovery (§ *Coupled recovery*) spends `RECOVERY_HYDRATION_COST = 0.7`
+hydration per point of endurance, at up to `MAX_RECOVERY_PER_MIN = 2.0` — so
+sustained recovery draws **1.4 %-hydration per game-minute, about 9× basal**,
+and could drain a full bar in a little over a game hour at the cap. A player who
+fights, hauls or treks drinks far more than one who talks and trades: consumption
+follows **exertion and environment** on top of the day's basal need, which is the
+physiologically honest model (you lose water sweating). Tune the exertion end for
+the felt curve at the margins; the basal end is the body's day.
 
 ## Wave 2 — meal chemistry
 

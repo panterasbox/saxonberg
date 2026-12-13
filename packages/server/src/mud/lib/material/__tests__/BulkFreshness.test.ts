@@ -78,8 +78,7 @@ describe('the spoilage gauge on a bulk slot', () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     ensureMaterial(BROTH, 80_000);
     ensureMaterial(WATER, 0); // tabulates nothing → inert
   });

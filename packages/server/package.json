@@ -66,6 +66,7 @@
     "lint:envelope": "tsx scripts/check-envelope.ts",
     "lint:commons": "tsx scripts/check-commons.ts",
     "lint:clock-fields": "tsx scripts/check-clock-fields.ts",
+    "lint:clock-scale": "tsx scripts/check-clock-scale.ts",
     "lint:field-meta": "tsx scripts/check-field-meta.ts --lint",
     "lint:folders": "tsx scripts/check-folders.ts",
     "lint:row-repeats": "tsx scripts/check-row-repeats.ts",

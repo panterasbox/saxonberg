@@ -206,7 +206,7 @@ describe('the pain notice', () => {
   });
 
   it('⭐ the alarm — NOW on an unnoted change, a re-read while hurt, nothing when well', () => {
-    WorldClockApi._setNowProviderForTesting(() => (10_000 * 1000) / WorldClockApi.getScale());
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(10_000) * 1000);
     const c = player();
     read(c);
     expect(c.nextInterestingAt()).toBeNull();

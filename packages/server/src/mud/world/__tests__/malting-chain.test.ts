@@ -57,8 +57,7 @@ const FARMING = join(PACKS, 'trade-farming');
 const BASE = join(PACKS, 'base-library');
 const DISTILLING = join(PACKS, 'trade-distilling');
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 function row(pack: string, rel: string): Record<string, unknown> {
   const raw = parse(readFileSync(join(pack, rel), 'utf8')) as {
@@ -105,8 +104,8 @@ beforeEach(() => {
     TemplatePaths.worldClockRegistry,
   );
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
 });
 
 afterEach(() => {
@@ -322,7 +321,7 @@ describe('⭐⭐ the floor\'s clock runs on a mechanism that is TRUE', () => {
     let remaining = 5 * 86_400;
     while (remaining > 0) {
       const step = Math.min(3600, remaining);
-      real += (step / SCALE) * 1000;
+      clockS += step;
       bed.getMaturationPhase();
       remaining -= step;
     }

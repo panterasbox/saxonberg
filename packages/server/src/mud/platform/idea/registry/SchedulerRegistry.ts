@@ -595,7 +595,8 @@ export default class SchedulerRegistry extends Idea {
 
   private elapsedFraction(e: DurativeActivity): number {
     if (e.duration <= 0 || !e.startedAt) return 0;
-    const gameMs = (Date.now() - e.startedAt) * WorldClockApi.getScale();
+    const gameMs =
+      WorldClockApi.toGameSeconds((Date.now() - e.startedAt) / 1000) * 1000;
     return gameMs / (e.duration * (this.stretches.get(e.engagementId) ?? 1));
   }
 

@@ -33,10 +33,9 @@ class Crock extends ThermalMixin(BulkableMixin(ContainerMixin(Good))) {
 }
 class Room extends Place {}
 
-let real = 0;
-const SCALE = 12;
+let clockS = 0;
 function advance(gameS: number): void {
-  real += (gameS / SCALE) * 1000;
+  clockS += gameS;
 }
 
 const WATER = '/stuff/idea/material/_filter/water';
@@ -92,9 +91,8 @@ beforeEach(() => {
   StuffApi.clearAll();
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 1_000_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
-  WorldClockApi.setScale(SCALE);
+  clockS = 12_000;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   // ⚠ `clearAll` dropped the clock's registry, and with none the face
   // exchange cannot time a seep (the freeze test's precedent).
   if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {

@@ -170,8 +170,8 @@ full stand on a small cell run its ground dry in a dry month.
 `trade/forestry/cmd/forestry/fell.yaml` + `FellController extends
 ManualBuildController` (the kernel's engaged-act base; the endurance is
 spent in the completion, when the tree comes down — never before the
-engagement could refuse, controller-liquidity C12). `FELL_MS = 30 000` game-ms (2.5 real s at
-12×), `FELL_COST = 10`; `CROSSCUT_MS = 15 000`, `CROSSCUT_COST = 5`.
+engagement could refuse, controller-liquidity C12). `FELL_MS = 30 000` game-ms (about 7 real s at
+4.25×), `FELL_COST = 10`; `CROSSCUT_MS = 15 000`, `CROSSCUT_COST = 5`.
 
 **The target is polymorphic, so the view declares `requires: any`** (the
 `heat.yaml` shape — declared, gating nothing; `lint:arg-kinds` refuses an
@@ -334,7 +334,7 @@ null` (a standard is felled, not harvested), `discipline: silviculture`,
 `standardMaterialPath`, `seedTemplatePath` (a mature standard sets a
 seed into its panel — a wood that seeds itself), and
 `daysToStage.mature: 5400` — **fifteen game years, stated on the row
-and promised nowhere** (450 real days; nothing can observe it yet).
+and promised nowhere** (about 3½ real years at 4.25×; nothing can observe it yet).
 
 **The deed is written by the ground and told to its room.**
 `PlantController` is kernel and must not learn forestry; `Panel.occupy`
@@ -443,7 +443,7 @@ poles, rods, fuel, charcoal) and standards (scattered trees left for
 decades into structural timber) on the same ground; *coppice with
 standards* is the sharpest multi-timescale decision the game offers,
 because every standard left shades the coppice beneath it. A game year
-is 30 real days, so the rotations compress the absolute scale and
+is about 85 real days at 4.25× (a real quarter), so the rotations compress the absolute scale and
 preserve the ratio — real hazel 7 years to real oak 80–120, near 1:15 —
 into one game year and fifteen. Hence the panel's `fruitFillDays: 360`
 and the sapling's `daysToStage.mature: 5400`: **coppice is a crop you

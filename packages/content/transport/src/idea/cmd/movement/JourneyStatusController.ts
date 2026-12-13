@@ -41,8 +41,8 @@ export default class JourneyStatusController extends JourneyControllerBase {
       return;
     }
     const minutes = await journey.estimateRemainingGameMinutes();
-    const scale = WorldClockApi.getScale();
-    const realMinutes = scale > 0 ? minutes / scale : minutes;
+    // Minutes in, minutes out: the conversion is linear in its unit.
+    const realMinutes = WorldClockApi.toRealSeconds(minutes * 60) / 60;
     this.tell(
       driver,
       `You are at ${JourneyStatusController.leafOf(journey.currentNode())}, ${legs} ` +

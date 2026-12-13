@@ -59,8 +59,7 @@ class TestCharacter extends Character {
   }
 }
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 let seq = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
@@ -137,7 +136,7 @@ function advanceAll(cs: TestCharacter[], gameSec: number, chunk = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunk, remaining);
-    real += (s / SCALE) * 1000;
+    clockS += s;
     for (const c of cs) c.getMana();
     remaining -= s;
   }
@@ -149,8 +148,8 @@ describe('AC10 — mana recovery spends satiation and hydration', () => {
     await standShippedConditions();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -231,8 +230,8 @@ describe('AC7 — the endpoint takes the reaction', () => {
   beforeEach(async () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     await installCatalogue();
     testBand = 'competent';
   });

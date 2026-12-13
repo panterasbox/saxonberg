@@ -119,8 +119,7 @@ function fillWithStraw(v: Vat, litres = 20): void {
 beforeEach(() => {
   WorldClockApi._resetForTesting();
   setNow(0);
-  WorldClockApi._setNowProviderForTesting(() => now);
-  WorldClockApi.setScale(1000); // one provider unit = one game-second
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   standFixtures();
 });
 afterEach(() => {

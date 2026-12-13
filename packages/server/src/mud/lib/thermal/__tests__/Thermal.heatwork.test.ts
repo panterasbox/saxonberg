@@ -55,10 +55,9 @@ class TestRetort extends Oven {
   }
 }
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 }
 
 let seq = 0;
@@ -117,8 +116,8 @@ describe('heat-work — the one rule', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     quick = material('quicklime', { appearance: 'chalk-white and light' });
     lime = material('limestone', {
       transitions: [
@@ -191,8 +190,8 @@ describe('pyrolysis — a flame needs air', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     charcoal = material('charcoal');
     wood = material('hazel', {
       transitions: [
@@ -266,8 +265,8 @@ describe('the atmosphere of a firing', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -301,8 +300,8 @@ describe('vapor in the chamber’s air', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -425,7 +424,7 @@ describe('vapor in the chamber’s air', () => {
     const due = lump.getVaporWakeAtS();
     expect(due).toBeGreaterThan(WorldClockApi.getNow().rawValue());
     // Nothing reads it: the clock passes the moment and the wake does it.
-    WorldClockApi._advanceForTesting(((due - WorldClockApi.getNow().rawValue() + 60) / SCALE) * 1000);
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(due - WorldClockApi.getNow().rawValue() + 60) * 1000);
     expect(lump.isDestroyed()).toBe(true);
     expect(kiln.getChamberVapors()[vaporPath] ?? 0).toBeCloseTo(450, 0);
   });

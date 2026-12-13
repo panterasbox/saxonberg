@@ -1,0 +1,10 @@
+# One of your entries in the day ahead (one-clock W6): the calendar's own
+# entry line — its date, its label and the [id] `calendar delete` names —
+# and, while it is still ahead, how long until it in REAL time. An overdue
+# or past entry has no span. The transcript:
+# "    Saturday 09:00 · stitches out  (in about 9 hours)"
+facts:
+  line: text
+  span: text?
+says: "    {{ line }}{% if span %}  (in {{ span }}){% endif %}"
+topic: shell.result

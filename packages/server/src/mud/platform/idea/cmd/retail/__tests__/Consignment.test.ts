@@ -295,8 +295,8 @@ describe("Consignment — sell loop over real ownership", () => {
 
     it("a LIVE body lists; a body whose flesh has turned is refused", async () => {
       WorldClockApi._resetForTesting();
-      let real = 100_000;
-      WorldClockApi._setNowProviderForTesting(() => real);
+      let clockS = 1_200;
+      WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
       makeStuffAtPath(() => new WorldClockRegistry(), "/platform/idea/registry/WorldClockRegistry");
       const loc = makeStuff(() => new Place());
       const shelf = makeStuffAtPath(() => new ConsignmentShelf(), SHELF);
@@ -331,7 +331,7 @@ describe("Consignment — sell loop over real ownership", () => {
       await asOwner(alice, () => dead.stampChattel(alice));
       dead.setLifecycleState("dead");
       dead.markDeceasedAt(WorldClockApi.getNow().rawValue());
-      real += (2 * 86_400 / 12) * 1000; // two game-days at the default scale
+      clockS += 2 * 86_400; // two game-days
       expect(Freshness.bandFor(dead.freshnessLoad())).not.toBe("fresh");
       const c = await consign(alice, loc, shelf, dead, "fish");
       expect(dead.getContainer()).toBe(alice);

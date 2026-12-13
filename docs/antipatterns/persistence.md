@@ -48,7 +48,7 @@ reports where CPU went, and there is a query trace at the persistence
 chokepoint (`SAXONBERG_QUERY_TRACE=1`) for where the wall clock went.
 
 ## A lookup that answers before the object has finished loading
-> **ap** · reach `layer:persistence` · guard `test` · caught `drive` · live
+> **ap** · reach `layer:persistence` · guard `judgment` · caught `drive` · live
 > **Rule:** A get-or-load must not hand an instance to an outside caller while its own restore is still running.
 
 `StuffApi.singleton` registered a clone and returned it at once, so while its `materialize` (or `seedBornWith`) was still

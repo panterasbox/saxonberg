@@ -28,11 +28,10 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 
 class Mind extends MemorizedMixin(Idea) {}
 
-const SCALE = 12;
-let real = 100000;
+let clockS = 1_200;
 
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 }
 
 /** The neutral four axes — vary ONE at a time against this. */
@@ -148,8 +147,8 @@ describe('MemorizedMixin — the held repertoire', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();

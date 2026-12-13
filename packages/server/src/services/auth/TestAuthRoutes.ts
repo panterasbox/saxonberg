@@ -37,8 +37,8 @@
  * `session.passport.user.id` check all work with no other changes.
  *
  * ⭐⭐ **Why the clock is a ROUTE and not a verb.** A game day is about
- * two real hours, so a seasonal system is unobservable to any test that
- * finishes. The taps build first reached for the `eval` sandbox, which
+ * five real hours and forty minutes, so a seasonal system is
+ * unobservable to any test that finishes. The taps build first reached for the `eval` sandbox, which
  * was a category error twice over: it dressed scaffolding as an in-world
  * authoring act, and it could not work anyway — an `eval` always runs
  * inside a sandbox boundary (a quarantined circle, or a parcel-bound
@@ -400,10 +400,11 @@ export class TestAuthRoutes {
         | undefined;
       const advance = body?.advance;
       // No `advance` is a pure READ, which is what a drive uses to
-      // assert the jump landed.
+      // assert the jump landed — and, with `scale`, to turn a game span
+      // into the real wait it takes.
       if (advance === undefined) {
         try {
-          res.json({ now: TestHooks.clockNow() });
+          res.json({ now: TestHooks.clockNow(), scale: TestHooks.clockScale() });
         } catch (err) {
           console.error('TestAuthRoutes: test-clock read failed:', err);
           res.status(500).json({ error: String(err) });

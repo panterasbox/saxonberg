@@ -8,8 +8,8 @@
 # system's Journey spends them. See docs/subsystems/logistics.md.
 settings:
   # Game minutes for one baseline (unloaded, walk-mode) traverse of an edge
-  # that names no `edgeMinutes` of its own. At the 12x clock, five game
-  # minutes is 25 real seconds.
+  # that names no `edgeMinutes` of its own: five game minutes, a short
+  # walk.
   - key: transport.defaultEdgeMinutes
     value: "5"
 

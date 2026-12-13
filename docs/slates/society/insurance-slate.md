@@ -1157,7 +1157,7 @@ actually depends on.
 **Record it as conditional with the condition named. More useful than
 either a yes or a no.**
 
-> ⭐ **CONDITION MET — shipped.** The schedule is the employment shift roster: `shifts` reads `EmploymentApi.shiftStateOf` and a shop is shut because nobody is rostered — [behavior.md](../../subsystems/behavior.md) § *The roster is the schedule, and that makes opening hours a business strategy*; the 12× clock is [time.md](../../subsystems/time.md) § *Why 12×*. The innkeeper itself is still unbuilt.
+> ⭐ **CONDITION MET — shipped.** The schedule is the employment shift roster: `shifts` reads `EmploymentApi.shiftStateOf` and a shop is shut because nobody is rostered — [behavior.md](../../subsystems/behavior.md) § *The roster is the schedule, and that makes opening hours a business strategy*; the clock (4.25× since the one-clock build) is [time.md](../../subsystems/time.md) § *Why 4.25×*. The innkeeper itself is still unbuilt.
 
 ## The veterinarian — not a medic for animals
 

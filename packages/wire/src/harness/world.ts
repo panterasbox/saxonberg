@@ -171,8 +171,8 @@ async function postTestRoute(path: string, body: unknown): Promise<Response> {
 /**
  * ⭐⭐ **Move world-time, from OUTSIDE the fiction.**
  *
- * A game day is about two real hours, so nothing a seasonal system does
- * is observable to a test that finishes. This posts to
+ * A game day takes real hours (`WorldClockApi.DEFAULT_SCALE`), so nothing
+ * a seasonal system does is observable to a test that finishes. This posts to
  * `/auth/test-clock`, a route mounted only when `AUTH_MODE === 'test'`
  * and backed by `TestHooks.advanceClock`.
  *
@@ -288,6 +288,26 @@ export async function worldClockNow(): Promise<number> {
     );
   }
   return body.now;
+}
+
+/**
+ * ⭐ **The real milliseconds a game span takes** at the world's own scale,
+ * read through the same test-only route. A drive that must WAIT for game
+ * time to pass in real time (a fishing tick, a watch, an idle body) asks
+ * here instead of dividing by a scale it assumed — the scale is the
+ * world's, and moves. Prefer {@link advanceWorldClock} wherever the drive
+ * may jump; this is for the waits that must be walked.
+ */
+export async function realMsFor(gameSeconds: number): Promise<number> {
+  const res = await postTestRoute('/auth/test-clock', {});
+  const body = (await res.json()) as { scale?: number; error?: string };
+  if (!res.ok || typeof body.scale !== 'number' || !(body.scale > 0)) {
+    throw new Error(
+      `realMsFor(${gameSeconds}) failed (${res.status}): ` +
+        `${body.error ?? JSON.stringify(body)}`
+    );
+  }
+  return (gameSeconds / body.scale) * 1000;
 }
 
 /**

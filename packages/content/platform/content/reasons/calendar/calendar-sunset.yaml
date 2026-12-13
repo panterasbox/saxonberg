@@ -1,0 +1,9 @@
+# The day ahead's sun line by day (one-clock W6, D19): the next sunset where
+# you stand, in REAL time ("about 1 hour 25 minutes" — GrammarApi.aboutSpan,
+# which carries its own "about"). By night it is `calendar-sunrise`; on a
+# polar day or night, when neither comes, nothing is said. The transcript:
+# "  Sunset in about 1 hour 25 minutes."
+facts:
+  span: text
+says: "  Sunset in {{ span }}."
+topic: shell.result

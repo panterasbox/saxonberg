@@ -117,10 +117,9 @@ function batch(vat: Vat) {
 beforeEach(() => {
   WorldClockApi._resetForTesting();
   setNow(0);
-  WorldClockApi._setNowProviderForTesting(() => now);
-  // Provider units are real ms × scale; scale 1000 makes one provider
-  // unit one game-second (the Growing.test harness rule).
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
+  // `now` is in game seconds; the provider hands it to the clock through
+  // `toRealSeconds`, so it means the same at any scale.
   standFixtures();
 });
 afterEach(() => {

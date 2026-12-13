@@ -874,17 +874,19 @@ for weather, seasons, soil reversion and herd metabolism. **Nobody ages
 through a shutdown.** (This is worth stating because the opposite is the
 natural assumption, and designing around a phantom is expensive.)
 
-**2. ⭐⭐ The scale factor is the whole effect.** `DEFAULT_SCALE = 12`, so:
+**2. ⭐⭐ The scale factor is the whole effect.** `DEFAULT_SCALE = 4.25`
+(12 until the one-clock build, 2026-12), so:
 
-> **one real year of uptime is TWELVE game years.**
+> **one real year of uptime is about FOUR AND A QUARTER game years** — a
+> game year is about a real quarter.
 
 That is the arithmetic to design against, and it is unforgiving:
 
 | species lifespan | visibly old after |
 |---|---|
-| 15 years (a dog) | ~15 months of real operation |
-| 40 years | ~3⅓ real years |
-| 120 years (a human) | ~a real decade |
+| 15 years (a dog) | ~3½ real years of operation |
+| 40 years | ~9 real years |
+| 120 years (a human) | ~28 real years |
 
 So author a curve **only on a species whose ageing you actually want to
 watch**. A long-lived, persistent, named NPC either wants no curve at all
@@ -905,9 +907,10 @@ sentient.** No person dies of old age.
 
 That is a decision, not an omission, and it should not be quietly
 "finished" by a later build wiring `lifespanMax` into mortality for
-people. The reason is the table above: under 12× compression, lifespans
-that bite mean a named NPC reliably dies inside the game's ordinary
-operational life, and *"does the innkeeper die, and who replaces her?"*
+people. The reason is the table above (decided under 12×, when a human
+lifespan was a real decade; at 4.25× the compression is gentler and the
+reasoning holds): lifespans that bite mean a named NPC dies inside the
+game's operational life, and *"does the innkeeper die, and who replaces her?"*
 is a succession problem nobody has solved. **Ability from age, yes; death
 from age, not for persons.**
 

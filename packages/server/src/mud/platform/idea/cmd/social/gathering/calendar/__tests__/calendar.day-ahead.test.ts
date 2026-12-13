@@ -1,0 +1,205 @@
+/**
+ * Bare `calendar` — the day ahead (one-clock W6, D4): the world's time and
+ * date, the next sunrise or sunset where you stand, the hours of the
+ * business you stand in, then your entries, every span in REAL time.
+ *
+ * The clock is pinned by overriding the controller's two clock reads; the
+ * sky (`CelestialApi`) and the house lookup (`EmploymentApi.businessAt`)
+ * are stubbed, the house itself is real. Lines are worded by the shipped
+ * rows, so the assertions are the transcript's words. Every real span is
+ * derived through `WorldClockApi.toRealSeconds` / `toGameSeconds` — never a
+ * literal scale.
+ */
+
+import '../../../../../../../../test-bootstrap';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { readFileSync, readdirSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { parse as parseYaml } from 'yaml';
+import CalendarController from '../CalendarController';
+import type { CalendarModel } from '../CalendarControllerBase';
+import { CelestialApi } from '../../../../../../../api/celestial';
+import { CommandApi } from '../../../../../../../api/command';
+import { EmploymentApi } from '../../../../../../../api/employment';
+import { GrammarApi } from '../../../../../../../api/grammar';
+import { MessageApi } from '../../../../../../../api/message';
+import { Mml } from '../../../../../../../api/mml';
+import { TestHarnessApi } from '../../../../../../../api/test-harness';
+import { WorldClockApi } from '../../../../../../../api/worldclock';
+import { makeStuff } from '../../../../../../../lib/security/__tests__/test-setup';
+import { CalendarMixin } from '../../../../../../../lib/calendar/Calendar';
+import Good from '../../../../../../../lib/stuff/Good';
+import BusinessEntity from '../../../../../Business';
+import ReasonCatalogue from '../../../../../catalogue/ReasonCatalogue';
+import type { CommandContext } from '../../../../../../../api/command';
+import type { BusinessStuff } from '../../../../../../../api/employment';
+
+class Keeper extends CalendarMixin(Good) {}
+
+const HOUR = 3600;
+const DAY = 24 * HOUR;
+/** 14:20 on day 3 (weekday 3, Fourday) of Arienle, year 1 — the transcript's hour. */
+const NOW_S = 3 * DAY + 14 * HOUR + 20 * 60;
+/** Saturday 2027-01-02, 00:00 UTC — the wall clock the test stands at. */
+const NOW_MS = Date.UTC(2027, 0, 2, 0, 0, 0);
+
+class PinnedCalendar extends CalendarController {
+  protected override nowS(): number {
+    return NOW_S;
+  }
+  protected override nowMs(): number {
+    return NOW_MS;
+  }
+}
+
+/** Where a reason's row sits under `reasons/`, found by its word. */
+function reasonRel(code: string): string {
+  const root = fileURLToPath(new URL(`../../../../../../../../../../content/platform/content/reasons/`, import.meta.url));
+  const hit = (readdirSync(root, { recursive: true }) as string[]).find((f) => f === `${code}.yaml` || f.endsWith(`/${code}.yaml`));
+  if (!hit) throw new Error(`no reason row for ${code}`);
+  return hit.slice(0, -5);
+}
+
+/** ⭐ A shipped reason row, worded as the game words it. */
+function wordRow(code: string, facts: Readonly<Record<string, unknown>>): { line: Mml; topic: string } | null {
+  const file = fileURLToPath(
+    new URL(`../../../../../../../../../../content/platform/content/reasons/${reasonRel(code)}.yaml`, import.meta.url),
+  );
+  const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${reasonRel(code)}`);
+  expect(row.mismatch(facts)).toBeNull();
+  return { line: row.say(facts), topic: row.getTopic() };
+}
+
+const flat = (m: unknown): string => Mml.flatten(String(m));
+
+/** What the phone says for `gameS` of world time. */
+const realSpan = (gameS: number): string => GrammarApi.aboutSpan(WorldClockApi.toRealSeconds(gameS));
+
+describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () => {
+  let said: string[];
+  let keeper: Keeper;
+  let place: Good;
+  let house: BusinessStuff | null;
+
+  beforeEach(() => {
+    said = [];
+    const chain = {
+      topic: () => chain,
+      meta: () => chain,
+      toSelf: (m: unknown) => (said.push(flat(m)), chain),
+      toPeers: () => chain,
+      send: () => undefined,
+    };
+    vi.spyOn(MessageApi, 'scene').mockReturnValue(chain as never);
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => wordRow(code, facts));
+    // A game entry books its ping on the world clock; the ping is not this suite's.
+    vi.spyOn(WorldClockApi, 'at').mockReturnValue({ cancel: () => undefined } as never);
+    keeper = makeStuff(() => new Keeper());
+    place = makeStuff(() => new Good());
+    house = null;
+    vi.spyOn(EmploymentApi, 'businessAt').mockImplementation(() => house);
+    vi.spyOn(CelestialApi, 'currentSeason').mockResolvedValue('summer');
+    sky({ day: true, nextInS: WorldClockApi.toGameSeconds(85 * 60) });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** The sky where you stand: day or night, and the next change `nextInS` game seconds on (0 = polar). */
+  function sky(opts: { day: boolean; nextInS: number }): void {
+    vi.spyOn(CelestialApi, 'nextSunChange').mockResolvedValue(
+      opts.nextInS > 0 ? { which: opts.day ? 'sunset' : 'sunrise', atS: NOW_S + opts.nextInS, inS: opts.nextInS } : null,
+    );
+  }
+
+  function business(name: string, hours: unknown): BusinessStuff {
+    const b = makeStuff(() => new BusinessEntity());
+    b.setName(name);
+    b.setOpeningHours(hours);
+    return b as unknown as BusinessStuff;
+  }
+
+  async function calendar(where: unknown = place): Promise<string[]> {
+    const ctrl = makeStuff(() => new PinnedCalendar());
+    const context = {
+      commandGiver: keeper,
+      location: where,
+      note: vi.fn(),
+      refuse: vi.fn(),
+    } as unknown as CommandContext;
+    await TestHarnessApi.actAs(keeper as never, () => ctrl.execute({} as CalendarModel, context));
+    expect(said).toHaveLength(1);
+    return said[0]!.split('\n').filter((l) => l.length > 0);
+  }
+
+  it("⭐ the transcript's shape: now, the sun, the place, your entries", async () => {
+    house = business("Dave's Bar", [{ days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }]);
+    const entry = keeper.addCalendarEntry({ label: 'stitches out', whenGameS: NOW_S + 9 * HOUR, source: 'treat' });
+    const lines = await calendar();
+    expect(lines[0]).toBe('Now: 14:20, Fourday the 4th of Arienle.');
+    expect(lines[1]).toBe('  Sunset in about 1 hour 25 minutes.');
+    expect(lines[2]).toBe("  Dave's Bar is open around the clock.");
+    expect(lines[3]).toBe('  Your entries:');
+    expect(lines[4]).toMatch(new RegExp(`^ {4}.*: stitches out \\[${entry.id}\\]  \\(in ${realSpan(9 * HOUR)}\\)$`));
+    expect(lines).toHaveLength(5);
+  });
+
+  it('at night the line is the sunrise', async () => {
+    sky({ day: false, nextInS: 7 * HOUR });
+    const lines = await calendar();
+    expect(lines[1]).toBe(`  Sunrise in ${realSpan(7 * HOUR)}.`);
+  });
+
+  it('a polar day or night (no sun change comes) says no sun line', async () => {
+    sky({ day: true, nextInS: 0 });
+    const lines = await calendar();
+    expect(lines.some((l) => /Sunset|Sunrise/.test(l))).toBe(false);
+    expect(lines[1]).toBe('  Nothing on your calendar.');
+  });
+
+  it('a business closing, then opening, by its authored hours (the testbed hall)', async () => {
+    house = business('the testbed hall', [{ days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 22] }]);
+    let lines = await calendar();
+    expect(lines[2]).toBe(`  The testbed hall closes in ${realSpan(22 * HOUR - (14 * HOUR + 20 * 60))}.`);
+    said = [];
+    house = business('the testbed hall', [{ days: [0, 1, 2, 3, 4, 5, 6], hours: [16, 22] }]);
+    lines = await calendar();
+    expect(lines[2]).toBe(`  The testbed hall opens in ${realSpan(16 * HOUR - (14 * HOUR + 20 * 60))}.`);
+  });
+
+  it('no business here, or one with no hours authored: no place line', async () => {
+    let lines = await calendar();
+    expect(lines.some((l) => /open|close/.test(l))).toBe(false);
+    said = [];
+    house = business('the testbed hall', []);
+    lines = await calendar();
+    expect(lines.some((l) => /testbed hall/i.test(l))).toBe(false);
+  });
+
+  it('nowhere at all: the time, then your calendar', async () => {
+    const lines = await calendar(null);
+    expect(lines).toEqual(['Now: 14:20, Fourday the 4th of Arienle.', '  Nothing on your calendar.']);
+  });
+
+  it("⭐ a wall entry's span is real already; a game entry's is turned real", async () => {
+    keeper.amendCalendar({
+      kind: 'add',
+      words: { date: '2027-01-02', words: '09:00 The show', zone: 'UTC', source: 'calendar' },
+    });
+    keeper.addCalendarEntry({ label: 'stitches out', whenGameS: NOW_S + 2 * DAY, source: 'treat' });
+    const lines = await calendar();
+    const show = lines.find((l) => l.includes('The show'))!;
+    const stitches = lines.find((l) => l.includes('stitches out'))!;
+    expect(show).toMatch(/\(in about 9 hours\)$/);
+    expect(stitches).toMatch(new RegExp(`\\(in ${realSpan(2 * DAY)}\\)$`));
+  });
+
+  it('an overdue entry keeps its shipped line and has no span', async () => {
+    keeper.addCalendarEntry({ label: 'stitches out', whenGameS: NOW_S - HOUR, source: 'treat' });
+    const lines = await calendar();
+    const line = lines.find((l) => l.includes('stitches out'))!;
+    expect(line).toMatch(/stitches out — overdue \[\w+\]$/);
+  });
+});

@@ -1,0 +1,9 @@
+# The clock app's lead (one-clock W6): bare `calendar` opens with the world's
+# time and date. The requirements' transcript:
+# "Now: 14:20, Thursday the 3rd of Harvest." — on the default calendar,
+# "Now: 14:20, Fourday the 3rd of Ingot."
+facts:
+  time: text
+  date: text
+says: "Now: {{ time }}, {{ date }}."
+topic: shell.result

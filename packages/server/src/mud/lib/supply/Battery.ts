@@ -26,9 +26,8 @@
  * ⚠ A battery arriving from nowhere (a restore) keeps its stamp, so the
  * next settle on a charger charges across the whole absence.
  *
- * Arithmetic, at 12× game time: 12 Wh ÷ 0.10 W = 120 game hours = five
- * game days = ten real hours of standby. Numbers are a grain (authored on
- * the row).
+ * Arithmetic, in game time: 12 Wh ÷ 0.10 W = 120 game hours = five game
+ * days of standby. Numbers are a grain (authored on the row).
  */
 
 import type { FieldMeta, MixinConstructor } from '../mixin';

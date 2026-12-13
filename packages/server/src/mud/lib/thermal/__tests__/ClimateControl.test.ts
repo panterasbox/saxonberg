@@ -94,10 +94,10 @@ class CCRoom extends ClimateControlMixin(FakePoweredMixin(Location)) {
   static _mixinName = 'CCRoom';
 }
 
-let nowS = 1000;
+let clockS = 12;
 const gnow = (): number => WorldClockApi.getNow().rawValue();
 const advance = (g: number): void => {
-  nowS += (g / WorldClockApi.getScale()) * 1000;
+  clockS += g;
 };
 
 function reconcile(scope: { envelopeTemperatureSync(): number | null }): void {
@@ -111,8 +111,8 @@ describe('ClimateControl — Thing ≡ Location', () => {
     standRootBiome(); // after the clear (load-on-use W8)
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    nowS = 1000;
-    WorldClockApi._setNowProviderForTesting(() => nowS);
+    clockS = 12;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
       makeStuffAtPath(
         () => new WorldClockRegistry(),

@@ -308,7 +308,7 @@ describe('a basin the ebb leaves (D21, D25)', () => {
     expect(tidepool.depthNow()).toBeCloseTo(0.4, 5);
     expect(tidepool.stateNow()).toBe('wading');
     expect(tidepool.oxygenNowMgL()).toBeCloseTo(8, 5);
-    WorldClockApi._advanceForTesting(5 * 3600 * 1000);
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(60 * 3600) * 1000);
     expect(tidepool.oxygenNowMgL()!).toBeLessThan(4);
   });
 });

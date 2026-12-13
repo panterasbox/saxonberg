@@ -165,9 +165,15 @@ function engine(): Liquid {
   );
 
   // Grammar filters.
-  built.registerFilter('cap', (v) =>
-    v == null ? '' : GrammarApi.cap(String(v)),
-  );
+  // ⭐ `| cap` on a presentation capitalizes its rendered first letter and
+  // keeps the markup (one-clock D10, #307): a thing reads as `| item | cap`,
+  // per viewer. Only a raw string is capitalized as text.
+  built.registerFilter('cap', (v) => {
+    if (v == null) return '';
+    if (v instanceof Mml) return v.capitalized();
+    const s = asStuff(v);
+    return s ? Mml.thing(s).capitalized() : GrammarApi.cap(String(v));
+  });
   built.registerFilter('pronoun', (v, kind) => {
     const s = asStuff(v);
     if (!s || !MixinApi.isGendered(s)) return '';
