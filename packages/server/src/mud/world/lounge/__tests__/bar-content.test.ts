@@ -102,7 +102,7 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
       expect(["L", "count", "kg"], l.category).toContain(l.unit);
       expect(l.level, l.category).toBeGreaterThan(0);
       // ⭐ Market Street's four trade-only shops (eternal-city W4).
-      if (l.supplier) expect(l.supplier, l.category).toMatch(/^\/world\/eternal-city\/idea\/business\/(merchant|grocer|greengrocer|restaurant-supply)$/);
+      if (l.supplier) expect(l.supplier, l.category).toMatch(/^\/world\/eternal-city\/(merchant|grocer|greengrocer|restaurant-supply)\/idea\/\1$/);
     }
     expect(lines?.find((l) => l.category === "coupe")?.level).toBe(12);
     expect(lines?.find((l) => l.category === "ice")?.unit).toBe("kg");
