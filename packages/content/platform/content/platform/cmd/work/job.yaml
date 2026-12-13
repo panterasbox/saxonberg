@@ -373,13 +373,16 @@ subcommands:
     controller: /platform/idea/cmd/work/JobQuitController
     help: |
       Leave a job. Bare `job quit` leaves the one position you hold; if you hold
-      several, name the organization — `job quit /world/lounge/idea/business`.
+      several, name the organization by its name or the last word of its path —
+      `job quit the-moderators-guild`.
       Leaving a position is what takes the house account back out of your
       wallet, if you'd put it there with `wallet use house`. Your record is
       kept (you quit; you weren't fired).
     examples:
     - cmd: job quit
       note: Leave the one position you hold
+    - cmd: job quit the-moderators-guild
+      note: Leave one of several — the organization by name
     args:
     - name: organization
       type: string
