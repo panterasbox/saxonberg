@@ -12,8 +12,12 @@
 > one shape · a bounded first pass after a start · renown's raw-id
 > fallback · the scale envelope (§ 7). Out: cold boot and the 4 GB heap
 > (→ test-world-lifecycle)
-> **⭐ Next build (owner, 2026-12-11): § 8, audience-shaped writes** — the first live bench found 74 % of the
-> database's round trips and most of its growth scale with how many people HEAR a line.
+> **§ 8 BUILT** — the audience-writes build (MR !868, 2026-12): a heard line's receptions are one write per
+> utterance and count once per listener per game day; group renown reads memory; recall's text index is gone
+> (renown.md, record-layer.md). **Left of § 8:** one stored line listing its listeners (held by the owner — the
+> measurement below is its evidence), the market route's dependence on one TPA terminal, and the live re-bench
+> after deploy.
+> **Maturity:** § 8 built; the held design sketched · 2026-12-12
 > **Size:** a tail (§ 3's remainder) + a build (§ 7)
 
 ## Why this exists
@@ -160,7 +164,15 @@ diagnostic naming who and what. Never a silent trim. Open: the numbers (set
 from the benches), and who may raise a budget (lens 7 — tier B, whoever
 ships the code).
 
-## 8. ⭐⭐ Audience-shaped writes — the next build (the first live bench, 2026-12-11)
+## 8. ⭐⭐ Audience-shaped writes (the first live bench, 2026-12-11) — BUILT, one design held
+
+> **Built** by audience-writes (!868): items 1 and 2 below as written (batched per utterance, not one event
+> carrying the audience; groups from resident memberships and the active party — the old lookup also compared the
+> wrong ids and never matched), the bench's first two fixes, and of item 3 only the text index (−~40 % of the
+> collection). On the 10-player drive bench the removable share of round trips was 51 %, not 74 % (fewer
+> listeners a line), so the round-trip goal became the cause (no group lookup, at most one renown write per line;
+> owner, 2026-12-12). **Still open:** item 3's stored-once line (held, below), the market route, the stall.
+
 
 **Evidence:** [ops/bench/2026-12-12.md](../../../ops/bench/2026-12-12.md) (data-capacity's live bench): 30 bots
 in the lounge for 45 minutes on the live box: 10,380 commands, 62,869 round trips, 43 MB of growth.
@@ -208,6 +220,62 @@ baseline-same-shape-same-world). The target is ops a player-second 0.72 → abou
 
 **Also seen, not in scope:** a server-loop stall of 8.4 s at most under 30 players (§ 7's envelope; profile it
 separately).
+
+### What the plan's grounding measured (2026-12-11) — where the growth actually is
+
+Read from the live bench's own record and from a worktree database holding bench rows (`$collStats`, `$bsonSize`).
+**Item 3's premise above is wrong: a heard line's stored copy is not "most of" the growth.** Of the live bench's
+45.4 MB:
+
+| part | MB | share |
+|---|---|---|
+| `renown_events` (one row per listener per line) | 9.0 | 20 % |
+| `player_frames`: the `{owner, body:text}` index | ~12 | ~27 % |
+| `player_frames`: rows for lines a player HEARD (327 B a row + ~117 B of the other three indexes) | ~10 | ~23 % |
+| `player_frames`: rows for a player's OWN output (the command echo, `look`, results) and their indexes | ~13 | ~29 % |
+| everything else | 0.9 | 2 % |
+
+A frame row is small and mostly overhead: about 220 B of ids, keys and tags around a body that averages 167 B, and
+the text index costs about as much again as the row. So:
+
+- **Reception once a game day** removes the 20 %.
+- **Dropping the text index** (recall scans the owner's own window, at most ~2,064 rows) removes ~27 %. The cost is
+  what `recall` matches: the index is stemmed and any-word; the scan is substring and all-words.
+- **Sharing a heard line's body** between listeners saves little while each listener keeps a row: a reference row
+  still costs ~200 B of key and index against ~440 B. Estimated 3–5 points.
+- **⛔ Held (owner, 2026-12-11: the growth target was restated to −40 % instead) — the shape that does save it:
+  one stored line that lists its listeners.** A drain groups its batch by
+  `(commandId, body, topic, tags)` and writes one document per group, `{seq, topic, body, tags?, at, commandId?,
+  relayId?, heardBy: [{o, s, id}]}`, indexed `{heardBy.o: 1, seq: -1}` (multikey) in place of `{owner, seq}`. A
+  listener then costs ~113 B instead of ~440 B, and a retraction is one write per rendering rather than one per
+  listener. Estimated total growth −57 % to −60 % with the two cuts above: at the requirement's line, not safely
+  past it. Its costs: every read, the window trim (pull one listener, delete at the last), the purge by owner and
+  the retraction are rewritten; `FindOptions` needs a projection; stored rows of the old shape are unreadable, so
+  recall history is cleared once at deploy.
+  What a build of it must hold: group only within one drain batch (no upsert, no content lookup); order a
+  player's lines by their own element's `s`, fetching by the document's `seq`; the trim reads the documents past
+  the window, deletes those with one listener and rewrites the rest without this listener as a compare-and-set
+  (`where:`; a lost race retries at the next trim); a retraction is one write per rendering and returns the union
+  of listeners; a purge by owner pulls, never deletes a shared line; no read returns `heardBy` to a caller.
+- **A player's own output is ~29 % and nothing here touches it.** The command echo alone (a 4-byte body in a
+  256 B row, one per command) is ~8 %. Any target past about −60 % has to take something from this part, and that
+  is a product question (what scrollback keeps), not a storage one.
+
+## Reuse ledger for the plan (audience-shaped writes, 2026-12-11)
+
+From the survey of the say path (requirements: audience-writes). Every row is one the plan must account for.
+
+| concept | what already does it | reuse or generalize |
+|---|---|---|
+| a heard line's reception | `SensorMixin.onMessage` → `CommReceivedEvent` → `RenownLogic.installReceptionTap` → `appendFromReception` (one row per admitted listener) | **generalize**: one write per utterance carrying its admitted audience; `source` per listener kept for the eigenvector upgrade |
+| the per-pair window | `receptionSeen` (in memory, keyed `subject|listener`, never pruned) + `renown.receptionWindowS` | **reuse**, with the value one game day; prune entries past the window |
+| a person's groups | `Contacts.residentGroups()` / `refreshGroups` (in memory) | **reuse** in `resolveScope`, in place of `GroupApi.sharedManagedGroups` → `Group.find` |
+| the group-scope bug | `resolveScope` passes live stuffIds where `memberIds` holds identity paths or playerIds | **fix** in place |
+| batched frame writes | `RecordLogic` buffer → one `saveMany` per `record.frames.flushMs` | **reuse**; the storage shape is the plan's (one stored line, per-owner references, or a lighter index) |
+| owner-only recall | `RecordApi` reads by `actingOwner()` | **keep**, whatever the storage shape |
+| retraction across listeners | `player_frames` invariants; `RecordLogic` retraction by `commandId`/`relayId` | **keep**, proven in the drive |
+| the window trim | every 64 drains (code) vs every 64 frames (record-layer.md) | **reconcile** the doc and the code |
+| the measure | `tools/bench`, `ops/bench/2026-12-12.md` | **reuse**; fix the lounge act (`teleport` → `tpa`) and the bar route from any lounge copy |
 
 ## What db-performance left (2026-11-19)
 

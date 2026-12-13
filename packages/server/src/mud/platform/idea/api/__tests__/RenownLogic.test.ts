@@ -22,7 +22,6 @@ import RenownStandings from '../../standings/RenownStandings';
 import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { Idea } from '../../../../lib/stuff/Idea';
-import { GroupApi } from '../../../../api/group';
 import { ReactionApi } from '../../../../api/reaction';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { ScheduleApi } from '../../../../api/schedule';
@@ -177,7 +176,6 @@ describe('RenownLogic reception tap (receive-side)', () => {
         ? { subjectId: SPEAKER, scope: 'channel:study-group' }
         : null
     );
-    vi.spyOn(GroupApi, 'sharedManagedGroups').mockResolvedValue([]);
   });
 
   it('credits the speaker once per genuine listener, skips self + non-comm', async () => {

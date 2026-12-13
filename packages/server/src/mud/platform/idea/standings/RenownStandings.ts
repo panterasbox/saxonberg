@@ -56,6 +56,9 @@ export default class RenownStandings extends RenownStandingsBase {
       () => new RenownLogic(),
     );
     logic.installReactionTap();
+    // The day's window first (audience-writes D5): a pair heard before a
+    // restart does not count again inside its game day.
+    await logic.warmReceptionWindow();
     logic.installReceptionTap();
     logic.installRecomputeSchedule();
   }
