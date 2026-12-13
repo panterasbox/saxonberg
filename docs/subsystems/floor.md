@@ -174,7 +174,12 @@ path — a `content` reset and a `hires` reset, no migration.
   markers (`bill`, `amends`, `billTitle`) and files a `bill` document at
   `/compact/legislature/bills/<n>` with `versions: [{ version: 1, body,
   author, filedAtS }]`. The draft stays where it is. `target` is the law it
-  amends, or `/compact/law/<name>` for a new law. The number is the
+  amends, or `/compact/law/<name>` for a new law. ⭐ **Nothing on the draft
+  is trusted** (audit #2, #3, D215): the law it amends is found again at
+  filing — a `law` under the body's own laws that the author may read, else
+  *There is no law called …* — and a new law whose place already holds one
+  is refused (`floor-law-exists`, *There is already a law at ‹path›.*), never
+  overwritten. `draft --amends` asks the same read. The number is the
   highest filed plus one, read inside the write turn (after the nightly
   wipe it starts again at 1).
 - **A second puts a version on the floor** and opens its vote (D6):
@@ -233,7 +238,10 @@ writes the enacted version's body to the bill's `target` through the one
 write funnel (`by: 'enactment'`), with `status: in-force`, the next
 `version` (`v1` for a new law) and `enactment: { process: 'enacted', body:
 'the legislature', when, deliberation: [the bill's path] }`. It refuses a
-target that holds another kind. The law carries no wipe marker: an enacted
+target that holds another kind. ⭐ Since the pin needs the event filed
+first, `append` asks what the write would refuse (the target under the
+body's laws, nothing there but a law) **before** it files `enacted` — an
+enactment is never recorded that cannot land (D215). The law carries no wipe marker: an enacted
 law outlives the night its bill does not (its `deliberation` then points at
 a wiped path — accepted, G18).
 
@@ -344,11 +352,17 @@ document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
    weight behind the candidates in it, and the rankings as `1. Wren, 2.
    Ash`, ballots joined by `; `.
 5. **Seated** (D27, D86): the winner is seated by
-   `CompactApi.seatElected(seat, playerId, electedBy)` (gated to
+   `CompactApi.seatElected(seat, playerId, bodyPath, electedBy)` (gated to
    `FloorLogic`), which checks the Compact character, writes the seat, and
    announces it through the one emitter of `Events.OfficeChanged` — the
    crawl's elected line, *The Capital House elected Wren as its Speaker.*
    A tie opens a **runoff** among the tied for another window.
+   ⭐⭐ **An office seat only in the body its office names** (audit #1,
+   D213): the `office` row's `electedIn` names the body whose vote seats it
+   (the Speakers: `/compact/legislature`; the Prime Minister: none). The
+   floor refuses a body whose office seat names another body when it reads
+   it, and `seatElected` asks again — so nobody holding a path declares a
+   body that seats itself in a Compact office.
 6. **Reopened.** Nominations open again — those who stood still stand
    (D89), and the closing count starts afresh with a new vote — when the
    closing count certifies with nobody standing, when nobody votes, when
@@ -464,14 +478,17 @@ at its next walk (a write, a deadline or a restart).
 - **The author's notices** (D33, G12): a bill's author is told when it is
   seconded, carried (a house certified), enacted, vetoed or lapsed — worded
   by `content/reasons/floor/told/floor-notice-*`, told to the author's
-  connected bodies, and `told { what }` appended so it is told once.
+  connected bodies, and `told { what }` appended so it is told once. An
+  author who may no longer read the body is told nothing of it, and owed it
+  until they may (D218).
   Untold ones are returned by `FloorApi.owedNotices` at the author's next
   entry (`Avatar.enter`, beside the court's read), found by the `author`
   key on the bill kind's card.
 - **The crawl** (D26, D79): a certified carriage (by itself, or by its
   Speaker), an enactment and a veto are offered to every host on air by
   `StreamApi.offerRealmLine({ key, source: 'floor', text })` — a call, not
-  an event (P17). ⚠ Wired, **not driven**: the blocking drive casts no
+  an event (P17). ⭐ Only a body of the Compact's crawls: `crawl: true` is
+  refused at parse off `/compact` (audit #1, D214). ⚠ Wired, **not driven**: the blocking drive casts no
   streamer.
 - **The front page** (D34, D80): `FrontRoutes` sends `capitalHouse: {
   total, members }` (`FloorApi.houseFigures('capital')` — the roll's sum and
@@ -506,7 +523,7 @@ basis* (the house's total weight) have one value each and are code.
 | a bill, an election, a bill's subject | `documents` | **wiped** — each carries `wipedWithAccounts: true`, and `documents` is `wipe-except { data.wipedWithAccounts: null }` |
 | a floor vote and each of its ballots | `votes`, `ballots` | **wiped** — the same marker; both collections `wipe-except { wipedWithAccounts: null }` |
 | a seat | `office_holders` | wiped (a fresh vacancy opens fresh nominations) |
-| the grant | `participation_events` | wiped with `users` |
+| the grant | `consumer_events` | wiped with `users` |
 | an enacted law; a draft in a home | `documents` | kept (no marker) |
 | staged standing (a test world) | memory | lost at a restart |
 

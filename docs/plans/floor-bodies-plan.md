@@ -1186,3 +1186,65 @@ ElectionLedger}.ts` · `platform/idea/catalogue/BodyCatalogue.ts` · `lib/vote/V
   own root `/guild/moderators`. Whichever MR lands second reconciles. Recommendation (lens 5): keep
   `/guild/moderators` and move the three files into the `saxonberg` pack — the hall on B Street names the guild, and
   the guild survives its hall. Meanwhile: `test-fixtures`, the reversible option.
+
+## The `/finalize` audit's fixes (2026-12-13)
+
+Each finding fixed with a unit test that failed before the fix (`FloorBodies.audit.test.ts`, plus the touched suites),
+one `fix(floor)` commit each. #6 (the ranked count reads the roll at the read's close-time, not `closesAtS`) is
+deferred — the owner files it.
+
+- **D213 — #1: an office seat only in the body its office names.** The `office` row gains `electedIn` (an absolute
+  body path; refused on an appointed office): the three Speakers name `/compact/legislature`; the Prime Minister names
+  none — the PM's election is not built (§ 7e), so **no body seats the PM**. The floor refuses a body whose office seat's
+  row names another body, or none, when it reads it (`bindTitle`, beside the laws check — `BodyCatalogue.parse` is
+  synchronous and cannot read an office row, so the body's read is its parse for the floor); `CompactApi.seatElected`
+  takes the body path and asks again (a throw — the read already refused). A kept seat's announcement is unchanged
+  (G-B6); its names are the body's own declaration. **Limb: lens 7** (governance — who may seat a Compact office is
+  the law's, and the law's row says it).
+- **D214 — #1: the crawl only for a body of the Compact's.** `crawl: true` is refused at parse for a body not at
+  `/compact` or under it, and `Body.crawls()` asks the same of a body built by hand. Chosen over "the body the office
+  rows name": the crawl is the realm's, and a body's lines are not an office's. **Limb: lens 3a.**
+- **D215 — #2, #3: a bill's target is asked at filing, never read off the draft.** The law a draft amends is found
+  again at `file`: a `law` under the body's own laws that the author may read (`AccessApi.mayRead`), else
+  `floor-no-such-law` — so a draft edited to point at a private paper never puts its text in a bill's diff, and one
+  pointing outside the laws never records an enactment `enactLaw` refuses. `draft --amends` asks the same read. A new
+  law whose place (`<laws>/<name>`) already holds a document is refused with a **new row, `floor-law-exists`:**
+  *"There is already a law at ‹path›."* — ⚑ **owner-pending** (the approved pattern; the census re-recorded, 150 rows).
+  `append` asks what the enactment's write would refuse (the target under the laws, nothing there but a law) BEFORE
+  it files an `enacted` event; `enactLaw` is pinned to a record that already says enacted, so the event cannot follow
+  the write — the pre-check is the equivalent, and a failure is a defect thrown before anything is filed. Residual,
+  accepted: two new-law bills of one name both filed before either is enacted — the second enacts as that law's next
+  version (the amend path's behavior).
+- **D216 — #4: one body that will not bind is skipped in `myBodies`** with a diagnostic (`console.warn`, the
+  catalogues' skip precedent), never the whole rail.
+- **D217 — #7: `sign`/`veto` ask the window against the clock inside the act** — `passed + vetoWindowS ≤ now` answers
+  `floor-window-closed` (its end), whatever the record was last told.
+- **D218 — #10: an author off a body's readers is told nothing of it.** `tellAuthor` and `owedNotices` ask
+  `AccessApi.mayReadAs(author, body)` at tell time; a notice not told stays owed (and is told if they read again).
+- **D219 — #8: the read rule asked for somebody else is gated to its callers.** `AccessApi.mayReadAs` →
+  `SubjectLogic`, `ForumSubscriptionRegistry`, `FloorLogic` (FloorSource and the chat fan-out reach it through
+  those); `SubjectApi.audienceOf` → `ChannelCatalogue`; `SubjectApi.subjectAt` → its seven callers (ChannelCatalogue,
+  ForumSubscriptionRegistry, CardRegistry, ForumsLogic, ModerationLogic, CompactLogic, FloorLogic). Tests that read a
+  subject do it in a ForumsLogic frame.
+- **D220 — #5: `StandingApi.append` and `recompute` are `@TestOnly`.** Every caller is the harness
+  (`stageStandingHistory`, itself `@TestOnly`) or a unit test; the scoring passes run on the standings singletons'
+  schedule, not through the facade. Withheld in a world somebody plays in, so no `eval` mints house weight.
+- **Leftovers:** `ConsumerApiCallers` → `StandingApiCallers` (it names StandingApi); the `saveToRegister` /
+  `saveSubjectFor` docblocks moved onto their methods in `api/document.ts`, the orphaned herd docblock in
+  `DocumentLogic.ts` folded into `saveToRegisterImpl`'s. `conviction.buildPeriodSeconds` kept (the Standing Act's name).
+
+### D221 — the consumer stock's internal names (owner, 2026-12-13; issue #318)
+
+`ParticipationStanding` → `ConsumerStanding`, `ParticipationStandings` → `ConsumerStandings` (its template path
+`/platform/idea/standings/ConsumerStandings`), `ParticipationEvent` → `ConsumerEvent` (`…Fields`, `…Kind`),
+`PARTICIPATION_WIDE`/`_GRANT` → `CONSUMER_WIDE`/`_GRANT`; the collections `participation_events` → `consumer_events`
+and **`participation` → `consumer`** (the source was `participation`, not `participation_standing`; `consumer`
+mirrors `labor`/`labor_events` and `renown`/`renown_events`); their schema docs, `gen:schema`, the subsystem doc
+`participation.md` → `consumer.md`. **Kept, as the quantity the Standing Act names** (*play = max(0, renown) ×
+participation*): `StandingApi.participationOf`, the settings `participation.bucketSeconds` /
+`participation.decayHalfLife` (the Act's Schedule parameters, as `conviction.buildPeriodSeconds`), the Act's prose,
+and prose about participating. The Act's `deliberation` citations name the new collection and doc. ⚑ CLAUDE.md's map
+line (`participation.md`) is left for the sweep — it points at a moved file until then.
+⚠ **Deploy: a data reset** — the two collections are renamed with no migration (P22): `participation` and
+`participation_events` are dropped (the cache rebuilds from its log; the log is wiped nightly with `users` anyway),
+noted for the MR beside D160 and D164.

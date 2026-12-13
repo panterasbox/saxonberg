@@ -86,7 +86,11 @@ category — one module, one concept).
 - **`Office`** — an immutable value-object: `key` (stable slug),
   `displayName`, `branch`, `origin`, `createdBy`, and **`appointedBy`** — the key of
   the office that seats this one, or `null` for an **elected** seat
-  (`isElected()`). Accessors only, no persistence, no Stuff. There is
+  (`isElected()`); and **`electedIn`** — the path of the body whose vote
+  seats it (the three Speakers: `/compact/legislature`), or `null` — no
+  body's election seats it (the Prime Minister's is not built). A body's
+  `seat: { office }` is valid only in that body (floor audit #1, D213).
+  Accessors only, no persistence, no Stuff. There is
   **no `cardinality` and no `mustBeFilled`** field — every v1 office is
   singular, and a seat is held or vacant (§ Vacancy).
 - **`OfficeBranch`** = `executive | legislative` (+ `OFFICE_BRANCHES`).
