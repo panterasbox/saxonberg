@@ -55,9 +55,9 @@ class TestRetort extends Oven {
   }
 }
 
-let real = 0;
+let clockS = 0;
 function advance(gameSec: number): void {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+  clockS += gameSec;
 }
 
 let seq = 0;
@@ -116,8 +116,8 @@ describe('heat-work — the one rule', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     quick = material('quicklime', { appearance: 'chalk-white and light' });
     lime = material('limestone', {
       transitions: [
@@ -190,8 +190,8 @@ describe('pyrolysis — a flame needs air', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     charcoal = material('charcoal');
     wood = material('hazel', {
       transitions: [
@@ -265,8 +265,8 @@ describe('the atmosphere of a firing', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -300,8 +300,8 @@ describe('vapor in the chamber’s air', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

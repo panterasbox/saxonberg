@@ -72,7 +72,7 @@ const DISTILLING = join(PACKS, 'trade-distilling');
 const FARMING = join(PACKS, 'trade-farming');
 const BASE = join(PACKS, 'base-library');
 
-let real = 0;
+let clockS = 0;
 
 /**
  * A row as the game reads it: a row that extends a kind (idea-rows W4 — the
@@ -210,7 +210,7 @@ function age(host: { getMaturationPhase(): string }, gameDays: number): void {
   let remaining = gameDays * 86_400;
   while (remaining > 0) {
     const step = Math.min(3600, remaining);
-    real += WorldClockApi.toRealSeconds(step) * 1000;
+    clockS += step;
     host.getMaturationPhase();
     remaining -= step;
   }
@@ -238,8 +238,8 @@ beforeEach(() => {
     TemplatePaths.worldClockRegistry,
   );
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
 
   tags = {
     barley: material(FARMING, 'content/stuff/idea/material/food/cereal/barley-grain.yaml', P.barley),

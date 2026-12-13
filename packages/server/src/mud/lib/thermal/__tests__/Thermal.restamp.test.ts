@@ -29,9 +29,9 @@ class ThermalThing extends ThermalMixin(Good) {
 }
 class TestRoom extends Place {}
 
-let real = 0;
+let clockS = 0;
 function tick(gameSec: number): void {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+  clockS += gameSec;
 }
 
 let matCounter = 0;
@@ -66,8 +66,8 @@ describe("ThermalMixin — re-stamp triggers", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();

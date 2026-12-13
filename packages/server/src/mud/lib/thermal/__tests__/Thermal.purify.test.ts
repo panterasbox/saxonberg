@@ -49,11 +49,11 @@ function water(path: string, purifiedInto: string): Water {
   }, path) as unknown as Water;
 }
 
-let realMs = 0;
+let clockS = 0;
 const advanceGameS = (s: number): void => {
   const before = WorldClockApi.getNow().rawValue();
   // Step the real clock until the game clock has moved `s` — scale-agnostic.
-  realMs += WorldClockApi.toRealSeconds(s) * 1000;
+  clockS += s;
   expect(WorldClockApi.getNow().rawValue()).toBeGreaterThan(before);
 };
 
@@ -76,8 +76,8 @@ describe('purification is the phase engine’s — held at the boil', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    realMs = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => realMs);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     seq += 1;
     CLEAN = `/stuff/idea/material/_test/purify-clean-${seq}`;
     FOULED = `/stuff/idea/material/_test/purify-fouled-${seq}`;

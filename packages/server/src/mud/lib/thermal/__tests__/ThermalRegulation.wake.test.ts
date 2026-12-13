@@ -30,7 +30,7 @@ import { standShippedConditions } from "../../vitals/__tests__/conditions";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 
-let real = 0;
+let clockS = 0;
 
 type RegBody = Creature & {
   setEffectiveAmbientK(k: number): void;
@@ -47,16 +47,15 @@ const core = (c: Creature): number => c.getVitalSign("coreTemperature").rawValue
 
 /** Move the clock without firing anything — a restart, a day's jump. */
 function jump(gameSec: number): void {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS += gameSec;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
 }
 
 /** Move the clock and fire every wake the interval holds. */
 function run(gameSec: number): void {
-  const ms = WorldClockApi.toRealSeconds(gameSec) * 1000;
-  WorldClockApi._advanceForTesting(ms);
-  real += ms;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(gameSec) * 1000);
+  clockS += gameSec;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
 }
 
 function body<T extends RegBody>(make: () => T, ambientK: number, kg = 70): T {
@@ -107,8 +106,8 @@ describe("W6b — a read is a projection, the reconcile the only writer", () => 
     await standShippedConditions();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -161,8 +160,8 @@ describe("W6b — bodies wake on the game clock", () => {
     await standShippedConditions();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

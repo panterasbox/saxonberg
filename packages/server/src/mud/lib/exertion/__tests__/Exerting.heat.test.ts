@@ -19,7 +19,7 @@ import { installV1QuantityMarshallers } from "../../persistence/__tests__/quanti
 import type { LocomotionMode } from "../../../platform/idea/LocomotionMode";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 
-let real = 0;
+let clockS = 0;
 
 type RegBody = Creature & {
   setEffectiveAmbientK(k: number): void;
@@ -55,7 +55,7 @@ function advanceAll(bodies: Creature[], gameSec: number, chunkSec = 60): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += WorldClockApi.toRealSeconds(s) * 1000;
+    clockS += s;
     for (const c of bodies) c.getVitalSign("coreTemperature");
     remaining -= s;
   }
@@ -71,8 +71,8 @@ describe("exertion is heat", () => {
     installV1QuantityMarshallers();
     vi.spyOn(AppApi, "setting").mockReturnValue("");
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   // ⚠ No `StuffApi.clearAll()` here: it would take the WorldClockRegistry
   // the import above stood up with it, and a body with no time source

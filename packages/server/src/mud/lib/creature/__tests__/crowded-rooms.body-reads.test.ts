@@ -25,11 +25,11 @@ import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 
-let real = 0;
+let clockS = 0;
 
 /** Push game-time forward WITHOUT reading the body. */
 function pass(gameSec: number): void {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+  clockS += gameSec;
 }
 
 /** A living body, its clocks seeded by one deliberate read. */
@@ -61,8 +61,8 @@ describe('⭐⭐ a body read does not integrate the body (crowded-rooms D13–D1
     installV1QuantityMarshallers();
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
-    real = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();

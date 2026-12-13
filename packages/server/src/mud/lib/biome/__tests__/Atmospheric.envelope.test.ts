@@ -49,9 +49,9 @@ const BRICK = '/stuff/idea/material/_env/brick';
 const INDOOR = '/stuff/idea/biome/_env/indoor';
 const OUTDOOR = '/stuff/idea/biome/_env/outdoor';
 
-let real = 0;
+let clockS = 0;
 const advance = (gameSec: number): void => {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+  clockS += gameSec;
 };
 
 class SkyBiome extends SkyExposedMixin(Biome) {}
@@ -111,8 +111,8 @@ function tauHours(r: Location): number {
 beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
     makeStuffAtPath(
       () => new WorldClockRegistry(),

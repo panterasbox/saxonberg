@@ -43,9 +43,9 @@ class Piece extends GreenwareMixin(MoistureMixin(ThermalMixin(CompositionMixin(G
   static _mixinName = 'GreenwareTestPiece';
 }
 
-let real = 0;
+let clockS = 0;
 const advance = (s: number): void => {
-  real += WorldClockApi.toRealSeconds(s) * 1000;
+  clockS += s;
 };
 
 let seq = 0;
@@ -82,8 +82,8 @@ function piece(moisture: number, alloying: { materialPath: string; fraction: num
 beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 1_000_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 12_000;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   clay = mat('clay', ['earth', 'plastic', 'clay']);
   terracotta = mat('terracotta', ['ceramic', 'fired', 'brittle']);
   mineral = mat('clay mineral', ['mineral', 'clay-mineral']);

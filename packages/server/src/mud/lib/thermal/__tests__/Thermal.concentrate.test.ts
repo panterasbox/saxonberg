@@ -46,9 +46,9 @@ class Copper extends ThermalMixin(BulkableMixin(Good)) {
 }
 class TestRoom extends Place {}
 
-let real = 0;
+let clockS = 0;
 const tick = (gameS: number): void => {
-  real += WorldClockApi.toRealSeconds(gameS) * 1000;
+  clockS += gameS;
 };
 
 const SUCROSE: Array<[number, number]> = [
@@ -145,8 +145,8 @@ describe('⭐⭐ the staged boil (sugar D1)', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     seq += 1;
     P = `/stuff/idea/material/_test/concentrate-${seq}`;
     standSolvent();

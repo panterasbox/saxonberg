@@ -369,8 +369,8 @@ describe('GridCatalogue — poweredTrajectory (the cut log)', () => {
       await import('@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry')
     ).default;
     WorldClockApi._resetForTesting();
-    let nowMs = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => nowMs);
+    let clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
       makeStuffAtPath(
         () => new WorldClockRegistry(),
@@ -379,7 +379,7 @@ describe('GridCatalogue — poweredTrajectory (the cut log)', () => {
     }
     const gs = (): number => WorldClockApi.getNow().rawValue();
     const advanceGame = (g: number): void => {
-      nowMs += WorldClockApi.toRealSeconds(g) * 1000;
+      clockS += g;
     };
 
     const cat = makeStuffAtPath(

@@ -60,7 +60,7 @@ const BANKS_DIR = join(
 );
 
 let seq = 0;
-let real = 100000;
+let clockS = 1_200;
 
 /** Warm the real authored banks — the sync read path production uses. */
 function installBanks(): DescriptorBank[] {
@@ -93,8 +93,8 @@ describe('Appearance — derived, never stored', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     Appearance.clearMemo();
     DescriptorBank.clearCache();
     installBanks();
@@ -227,7 +227,7 @@ describe('Appearance — derived, never stored', () => {
     expect(progress).toBeLessThanOrEqual(1);
     // Advance a whole generation and the number moves, with nothing
     // stored, swept, or migrated.
-    real += WorldClockApi.toRealSeconds(GENERATION_DEFAULTS.LENGTH_GAME_SEC) * 1000;
+    clockS += GENERATION_DEFAULTS.LENGTH_GAME_SEC;
     expect(Appearance.currentGeneration().generation).toBe(generation + 1);
   });
 
@@ -244,8 +244,8 @@ describe('Identification — per-viewer, per-class', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     Appearance.clearMemo();
     DescriptorBank.clearCache();
     installBanks();
@@ -341,7 +341,7 @@ describe('Identification — per-viewer, per-class', () => {
     // Roll the world forward a whole generation: what the WORLD calls
     // the thing rotates; what YOU call it does not. That asymmetry is
     // the entire point of the feature.
-    real += WorldClockApi.toRealSeconds(GENERATION_DEFAULTS.LENGTH_GAME_SEC) * 1000;
+    clockS += GENERATION_DEFAULTS.LENGTH_GAME_SEC;
     expect(flask.describeFor(viewer)).toBe('the good stuff');
   });
 
@@ -361,8 +361,8 @@ describe('Globbing — what merges and what must not', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     Appearance.clearMemo();
     DescriptorBank.clearCache();
     installBanks();

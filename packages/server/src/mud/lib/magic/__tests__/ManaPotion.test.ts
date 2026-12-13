@@ -26,7 +26,7 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 
 class TestCharacter extends Character {}
 
-let real = 0;
+let clockS = 0;
 let seq = 0;
 
 function makeCaster(caster = true): TestCharacter {
@@ -64,7 +64,7 @@ function advanceAll(cs: TestCharacter[], gameSec: number, chunk = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunk, remaining);
-    real += WorldClockApi.toRealSeconds(s) * 1000;
+    clockS += s;
     for (const c of cs) c.getReserve('satiation');
     remaining -= s;
   }
@@ -88,8 +88,8 @@ describe('the mana potion — metabolic, never a generator', () => {
     await standShippedConditions();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => vi.restoreAllMocks());
 

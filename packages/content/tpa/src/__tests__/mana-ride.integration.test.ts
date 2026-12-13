@@ -269,8 +269,8 @@ describe("the gate runs on mana", () => {
   // ─────────────────────────── AC13c ───────────────────────────
 
   it("AC13c — a gate with NO traffic at all drains to `dry` over time", async () => {
-    let now = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => now);
+    let clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     const { depart } = seedNetwork({
       capacity: 1200,
       stored: 1200,
@@ -282,9 +282,8 @@ describe("the gate runs on mana", () => {
     // Nobody rides. Absence is a cost — reconcile-on-read, no clock, the
     // same shape `GrowingMixin` and the soil use. THIS is what gives a
     // cell swap a schedule, and gives the Authority its first real job.
-    // ⓘ The provider is in REAL MILLISECONDS; the world clock scales
-    // them into game-seconds. Six game weeks of nobody riding.
-    now += WorldClockApi.toRealSeconds(3_600_000) * 1000;
+    // Six game weeks of nobody riding.
+    clockS += 3_600_000;
     expect(depart.isArmed()).toBe(false);
     expect(depart.supplyState()).toBe("dry");
   });

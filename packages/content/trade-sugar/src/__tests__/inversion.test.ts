@@ -27,17 +27,17 @@ const KINETICS = (
   ) as { data: { kinetics: KineticSpec[] } }
 ).data.kinetics;
 
-let real = 9_000_000;
+let clockS = 108_000;
 const tick = (gameHours: number): void => {
-  real += WorldClockApi.toRealSeconds(gameHours * 3600) * 1000;
+  clockS += gameHours * 3600;
 };
 
 describe('cut cane inverts — the stalk’s kinetics', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real += 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS += 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     if (!StuffApi.findByTemplatePath(STALK)) {
       makeStuffAtPath(() => {
         const m = new SolidFood();

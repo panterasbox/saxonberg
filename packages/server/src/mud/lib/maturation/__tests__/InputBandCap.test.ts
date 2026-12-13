@@ -39,7 +39,7 @@ import { rememberProfile } from './profiles';
 
 const MUST = '/stuff/idea/material/_test/cap-must';
 const WINE = '/stuff/idea/material/_test/cap-wine';
-let real = 0;
+let clockS = 0;
 
 /** A markable source — the crusher's bucket. */
 class Pail extends CraftedMixin(BulkableMixin(Good)) {
@@ -119,7 +119,7 @@ function ferment(v: Vat, gameSec = 86_400 * 3): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const step = Math.min(3600, remaining);
-    real += WorldClockApi.toRealSeconds(step) * 1000;
+    clockS += step;
     v.getMaturationPhase();
     remaining -= step;
   }
@@ -137,8 +137,8 @@ beforeEach(() => {
     TemplatePaths.worldClockRegistry,
   );
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   material(MUST, ['liquid', 'must', 'cap-must'], 200);
   material(WINE, ['liquid', 'beverage', 'alcoholic', 'cap-wine']);
   profile();

@@ -37,10 +37,10 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 import { standShippedConditions } from './conditions';
 
-let real = 0;
+let clockS = 0;
 
 function tick(c: Creature, gameSec: number): void {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+  clockS += gameSec;
   c.getVitalSign('bloodVolume');
 }
 
@@ -58,8 +58,8 @@ describe('each driver opens a window rather than ending the story', () => {
     // row that a unit world has no store for. See the helper.
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     vi.restoreAllMocks();

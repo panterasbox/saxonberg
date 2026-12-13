@@ -82,7 +82,7 @@ const DAVE = '/stuff/agent/_test/lib/dave';
 const BLEND = '/platform/idea/material/blend';
 
 let store: Record<string, Record<string, unknown>[]>;
-let now = 1000;
+let clockS = 12;
 
 function registerMaterial<K extends Material = Material>(
   path: string,
@@ -197,9 +197,9 @@ beforeEach(async () => {
       return [] as never;
     },
   );
-  now = 1000;
+  clockS = 12;
   WorldClockApi._resetForTesting();
-  WorldClockApi._setNowProviderForTesting(() => now);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   // `clearAll` wiped the registry's template-path entry while the logic
   // holds its (test-mode) pointer; Thermal's reconcile looks the entry up
   // before reading the clock, so stand a registered one up again.
@@ -469,7 +469,7 @@ describe('the recipe substrate (1d)', () => {
     // Game-time passes: the room's heat melts ice into the drink.
     const before = slot(highball).getAmount().rawValue();
     const iceBefore = highball.getIceKg();
-    now += WorldClockApi.toRealSeconds(43.2) * 1000;
+    clockS += 43.2;
     const after = highball.getBulkAmount('interior').rawValue();
     expect(after).toBeGreaterThan(before);
     expect(highball.getIceKg()).toBeLessThan(iceBefore);

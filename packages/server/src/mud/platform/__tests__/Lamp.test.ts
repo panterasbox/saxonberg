@@ -48,11 +48,11 @@ import { ConnectionManager } from "../../../backend/ConnectionManager";
 import { handsSpecies, Body } from "../../lib/slot/__tests__/carrying-fixture";
 import { CommandGiverMixin } from "../../lib/command/CommandGiver";
 
-let real = 0;
+let clockS = 0;
 
 /** Advance the world clock by `gameSec`. */
 function advance(gameSec: number): void {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+  clockS += gameSec;
 }
 
 /**
@@ -76,8 +76,8 @@ describe("Lamp — a small furnace with a light on it", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     // ⚠ `burnerNowSeconds()` returns null unless the clock registry
     // singleton is REGISTERED at its template path — importing the
     // module is not enough. Without it the fuel reconcile is a silent
@@ -230,8 +230,8 @@ describe("a hung lantern burns oil", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
       makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
     }

@@ -15,9 +15,9 @@ import { Postures } from '../../slot/Postured';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-let real = 0;
+let clockS = 0;
 function advance(c: Creature, gameSec: number): void {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+  clockS += gameSec;
   c.getVitalSign('bloodVolume'); // fire the lazy reconcile
 }
 
@@ -33,8 +33,8 @@ beforeEach(() => {
   WorldClockApi._resetForTesting();
   // ⚠ Monotonic across tests — never rewind the clock (a backwards jump
   // between tests confuses a fresh wound's first-touch integration).
-  real += 10_000_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS += 120_000;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
 });
 afterEach(() => {
   WorldClockApi._resetForTesting();

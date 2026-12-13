@@ -26,9 +26,9 @@ import '../../../platform/idea/registry/WorldClockRegistry';
 class TestRoom extends Place {}
 
 let seq = 0;
-let realMs = 0;
+let clockS = 0;
 const advanceGameS = (s: number): void => {
-  realMs += WorldClockApi.toRealSeconds(s) * 1000;
+  clockS += s;
 };
 
 function water(): Water {
@@ -66,8 +66,8 @@ describe('a pot on the boil holds what is in it at the boil (D8c)', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    realMs = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => realMs);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

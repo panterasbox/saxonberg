@@ -41,9 +41,9 @@ class Tiles extends StackableMixin(Good) {
   static _mixinName = 'FacedTestTiles';
 }
 
-let real = 0;
+let clockS = 0;
 function advance(gameS: number): void {
-  real += WorldClockApi.toRealSeconds(gameS) * 1000;
+  clockS += gameS;
 }
 
 let seq = 0;
@@ -88,8 +88,8 @@ function jarOf(body: Material, contents?: { m: Material; l: number }): Jar {
 beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 1_000_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 12_000;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   terracotta = mat(() => new Ceramic(), 'terracotta', (m) => {
     m.setTags(['ceramic', 'fired', 'porous', 'brittle']);
     m.setWaterAbsorptionCapacity(Quantity.of(15, '%'));

@@ -42,7 +42,7 @@ beforeEach(() => void standRootBiome());
 const BIOME_K = 283;
 const INDOOR = "/stuff/idea/biome/_traj/indoor";
 let counter = 0;
-let nowS = 1000;
+let clockS = 12;
 
 class Loaf extends ThermalMixin(Good) {
   static _mixinName = "TrajLoaf";
@@ -98,8 +98,8 @@ describe("the temperature trajectory contract", () => {
     standRootBiome(); // after the clear (load-on-use W8)
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    nowS = 1000;
-    WorldClockApi._setNowProviderForTesting(() => nowS);
+    clockS = 12;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
       makeStuffAtPath(
         () => new WorldClockRegistry(),
@@ -131,7 +131,7 @@ describe("the temperature trajectory contract", () => {
   // is advanced through the API, never by poking a stamp to an absolute.
   const gnow = (): number => WorldClockApi.getNow().rawValue();
   const advanceGameSeconds = (g: number): void => {
-    nowS += WorldClockApi.toRealSeconds(g) * 1000;
+    clockS += g;
   };
 
   it("a body with no scope drifts toward its cached ambient (one stretch)", () => {

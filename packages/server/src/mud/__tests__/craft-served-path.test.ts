@@ -39,12 +39,12 @@ import { installV1QuantityMarshallers } from '../lib/persistence/__tests__/quant
 import BusinessEntity from '../platform/idea/Business';
 import { Body, withHands } from '../lib/slot/__tests__/carrying-fixture';
 
-let real = 0;
+let clockS = 0;
 function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += WorldClockApi.toRealSeconds(s) * 1000;
+    clockS += s;
     c.getReserve('endurance');
     remaining -= s;
   }
@@ -132,8 +132,8 @@ beforeEach(async () => {
   StuffApi.clearAll();
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 100000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   store = {
     recipes: [
       {

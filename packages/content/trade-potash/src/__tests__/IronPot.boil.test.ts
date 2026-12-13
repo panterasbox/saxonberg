@@ -27,9 +27,9 @@ import { standSolvent } from '@saxonberg/server/mud/lib/material/__tests__/mater
 class TestRoom extends Place {}
 
 let seq = 0;
-let realMs = 0;
+let clockS = 0;
 const advanceGameS = (s: number): void => {
-  realMs += WorldClockApi.toRealSeconds(s) * 1000;
+  clockS += s;
 };
 
 function lye(): Alkali {
@@ -59,8 +59,8 @@ describe('an iron pot of lye on a lit hearth', () => {
     standSolvent();
     vi.spyOn(IronPot.prototype, 'castInto').mockResolvedValue(null as never);
     WorldClockApi._resetForTesting();
-    realMs = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => realMs);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(async () => {
     // The boil's salts cast loads its material first (load-on-use D2 c): let

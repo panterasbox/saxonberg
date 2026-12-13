@@ -340,11 +340,11 @@ function headedCreature(): Creature {
 }
 
 describe('the anatomy death floor', () => {
-  // The clock idiom from Vitals.dying-disconnect: the provider returns a
-  // wall-ms `real`, and the clock's scale turns it into game-seconds.
-  let real = 100000;
+  // The clock idiom: `clockS` is game seconds, handed to the world clock
+  // through `toRealSeconds`.
+  let clockS = 1_200;
   const advance = (c: Creature, gameSec: number): void => {
-    real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+    clockS += gameSec;
     c.getConditions();
   };
   beforeEach(() => {
@@ -353,8 +353,8 @@ describe('the anatomy death floor', () => {
     // row that a unit world has no store for. See the helper.
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     // ⚠ Stand the registry if an earlier describe's `clearAll` took it.
     if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
       makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);

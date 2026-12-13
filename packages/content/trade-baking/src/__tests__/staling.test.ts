@@ -71,9 +71,9 @@ const BRAN = '/stuff/idea/material/food/cereal/bran';
  * reconcile then bails on `elapsed <= 0` and the gauge silently never
  * moves. It only ever advances; each test gets a fresh gap instead.
  */
-let real = 1_000_000;
+let clockS = 12_000;
 function tick(gameHours: number): void {
-  real += WorldClockApi.toRealSeconds(gameHours * 3600) * 1000;
+  clockS += gameHours * 3600;
 }
 
 function loaf(tempK = 293): Loaf {
@@ -104,8 +104,8 @@ function loaf(tempK = 293): Loaf {
 beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real += 1_000_000; // forward, never back — see above
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS += 12_000; // forward, never back — see above
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   for (const [p, n, d] of [
     [BREAD, 'bread', 280],
     [FLOUR, 'wheat flour', 570],

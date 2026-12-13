@@ -28,9 +28,9 @@ import Clay from '../thing/Clay';
 class Yard extends Place {}
 
 const DAY = 86_400;
-let real = 0;
+let clockS = 0;
 function advanceDays(days: number): void {
-  real += WorldClockApi.toRealSeconds(days * DAY) * 1000;
+  clockS += days * DAY;
 }
 
 let seq = 0;
@@ -66,8 +66,8 @@ function lumpOf(mat: ClayMaterial, kg = 12): Clay {
 beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 10_000_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 120_000;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   if (!StuffApi.findByTemplatePath('/platform/idea/registry/WorldClockRegistry')) {
     makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   }
@@ -192,7 +192,7 @@ describe('a clay’s year', () => {
     const spy = vi.spyOn(yard, 'freezeThawDaysSince');
     expect(heap.getWeatheredDays()).toBe(0); // first read stamps
     // Ten days, every one a crossing: whole days count, today's does not.
-    spy.mockImplementation((atS: number) => Math.ceil(WorldClockApi.toGameSeconds(real / 1000) / DAY) - Math.floor(atS / DAY));
+    spy.mockImplementation((atS: number) => Math.ceil(clockS / DAY) - Math.floor(atS / DAY));
     advanceDays(10);
     const ten = heap.getWeatheredDays();
     expect(ten).toBeGreaterThanOrEqual(9);

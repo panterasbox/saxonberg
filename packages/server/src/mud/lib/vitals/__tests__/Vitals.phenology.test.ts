@@ -120,12 +120,12 @@ describe('phenology — the seasons on the body', () => {
   });
 
   it('⭐ the thermal reconcile is the one caller — a body brought current reads its season', () => {
-    let real = 10_000_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    let clockS = 120_000_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     const ewe = body('female');
     CelestialApi.pinDaylightFraction(0.4);
     ewe.reconcileThermalRegulation(); // seed
-    real += WorldClockApi.toRealSeconds(2 * 3600) * 1000; // two game hours
+    clockS += 2 * 3600; // two game hours
     ewe.reconcileThermalRegulation();
     expect(carries(ewe, IN_SEASON)).toBe(true);
   });

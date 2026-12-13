@@ -46,7 +46,7 @@ function rows(): Array<{ name: string; data: Row; water: [number, number] }> {
 }
 
 let seq = 0;
-let real = 0;
+let clockS = 0;
 function ectotherm(row: Row): Creature {
   const id = seq++;
   const plan = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-ecto-${id}`);
@@ -72,7 +72,7 @@ function soak(c: Creature, waterK: number, hours: number): void {
   (c as unknown as { setEffectiveAmbientK(k: number): void }).setEffectiveAmbientK(waterK);
   c.reconcileThermalRegulation();
   for (let h = 0; h < hours; h++) {
-    real += WorldClockApi.toRealSeconds(3600) * 1000;
+    clockS += 3600;
     c.reconcileThermalRegulation();
   }
 }
@@ -82,8 +82,8 @@ describe('ectotherms in the water they tolerate', () => {
     await standShippedConditions();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

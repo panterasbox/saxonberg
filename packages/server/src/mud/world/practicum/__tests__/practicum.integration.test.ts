@@ -76,7 +76,7 @@ const __filename = fileURLToPath(import.meta.url);
 const SPELL_SEEDS_DIR = join(dirname(__filename), "../../../../../../content/arcane-library/content/stuff/idea/magic/Spell");
 
 let seq = 0;
-let real = 0;
+let clockS = 0;
 let catalogueSingleton: SpellCatalogue | null = null;
 
 async function installCatalogue(): Promise<void> {
@@ -224,8 +224,8 @@ describe("The Practicum — the magic demonstrators", () => {
   beforeEach(async () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     await installCatalogue();
     standMaterials(TEST_TISSUES); // body-plan tissues (load-on-use W8)
   });
@@ -331,7 +331,7 @@ describe("The Practicum — the magic demonstrators", () => {
     expect(refused.refusal).toMatch(/suppresses/);
 
     // the carried working winks out on the next read…
-    real += WorldClockApi.toRealSeconds(12) * 1000;
+    clockS += 12;
     caster.getVitalSign("heartRate");
     expect(orb.getEmittedFlux().rawValue()).toBe(0);
     // …while the impulse-real fire keeps burning — nothing to un-happen
@@ -339,7 +339,7 @@ describe("The Practicum — the magic demonstrators", () => {
 
     // step out — the working re-lights
     ContainmentApi.move(caster as never, yard as never);
-    real += WorldClockApi.toRealSeconds(12) * 1000;
+    clockS += 12;
     caster.getVitalSign("heartRate");
     expect(orb.getEmittedFlux().rawValue()).toBe(500);
   });

@@ -60,9 +60,9 @@ class ThermalThing extends ThermalMixin(Good) {
 }
 class TestRoom extends Place {}
 
-let real = 0;
+let clockS = 0;
 function tick(gameSec: number): void {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+  clockS += gameSec;
 }
 
 /** Drain the fan-out's fire-and-forget `restamp()` promises. */
@@ -122,8 +122,8 @@ describe("the furnace couple — a furnace heats what it holds", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

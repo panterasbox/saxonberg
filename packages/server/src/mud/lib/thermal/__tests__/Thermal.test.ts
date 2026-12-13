@@ -30,14 +30,14 @@ class ThermalThing extends ThermalMixin(Good) {
   static _mixinName = "ThermalThing";
 }
 
-let real = 0;
+let clockS = 0;
 
 /** Advance game-time by `gameSec`, forcing the lazy reconcile via a read. */
 function advance(t: ThermalThing, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += WorldClockApi.toRealSeconds(s) * 1000;
+    clockS += s;
     t.getTemperature();
     remaining -= s;
   }
@@ -93,8 +93,8 @@ describe("ThermalMixin — drift on a running clock", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     // Reset the clock but keep the registry instance alive (a clearAll

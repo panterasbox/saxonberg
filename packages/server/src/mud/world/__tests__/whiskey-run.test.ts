@@ -69,7 +69,7 @@ const PLATFORM = join(PACKS, 'platform');
 const DISTILLER = '/platform/agent/Avatar/the-distiller';
 const DRINKER = '/platform/agent/Avatar/the-drinker';
 
-let realMs = 0;
+let clockS = 0;
 let recorded: Array<Record<string, unknown>>;
 
 function row(pack: string, rel: string): Record<string, unknown> {
@@ -271,7 +271,7 @@ function settle(c: Creature, gameSec = 21600): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const step = Math.min(600, remaining);
-    realMs += WorldClockApi.toRealSeconds(step) * 1000;
+    clockS += step;
     c.getReserve('endurance');
     remaining -= step;
   }
@@ -284,8 +284,8 @@ beforeEach(() => {
     TemplatePaths.worldClockRegistry,
   );
   WorldClockApi._resetForTesting();
-  realMs = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => realMs);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   recorded = [];
   vi.spyOn(AccountabilityApi, 'record').mockImplementation(((
     r: Record<string, unknown>,
@@ -531,7 +531,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     let remaining = gameDays * 86_400;
     while (remaining > 0) {
       const step = Math.min(3600, remaining);
-      realMs += WorldClockApi.toRealSeconds(step) * 1000;
+      clockS += step;
       v.getMaturationPhase();
       remaining -= step;
     }

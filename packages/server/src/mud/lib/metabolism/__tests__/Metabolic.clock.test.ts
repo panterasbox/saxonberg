@@ -24,13 +24,13 @@ class TestBody extends HasInteractiveMixin(Creature) {
   static _mixinName = "TestBody";
 }
 
-let real = 0;
+let clockS = 0;
 
 function advance(b: TestBody, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += WorldClockApi.toRealSeconds(s) * 1000;
+    clockS += s;
     b.getReserve("endurance"); // force the lazy reconcile
     remaining -= s;
   }
@@ -46,8 +46,8 @@ describe("MetabolicMixin clock freeze — presence", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -84,7 +84,7 @@ describe("MetabolicMixin clock freeze — presence", () => {
     const b = makeStuff(() => new TestBody());
     connect(b); // present
     sat(b); // seed
-    real += WorldClockApi.toRealSeconds(50000) * 1000; // ~13.9 game-hours
+    clockS += 50000; // ~13.9 game-hours
     expect(sat(b)).toBeLessThan(100);
   });
 
@@ -104,8 +104,8 @@ describe("introduceToxin brings the body current first (pain drive finding)", ()
     await standShippedConditions(); // analgesia's clearance is its row's
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -113,7 +113,7 @@ describe("introduceToxin brings the body current first (pain drive finding)", ()
     const b = makeStuff(() => new TestBody());
     connect(b);
     sat(b); // stamp the clock
-    real += WorldClockApi.toRealSeconds(3600) * 1000; // an hour nobody read
+    clockS += 3600; // an hour nobody read
     b.introduceToxin("analgesia", 2);
     sat(b); // the next read
     expect(b.toxinBurdens["analgesia"] ?? 0).toBeGreaterThan(1.9);

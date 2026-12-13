@@ -21,13 +21,13 @@ import {
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 
-let real = 0;
+let clockS = 0;
 
 function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += WorldClockApi.toRealSeconds(s) * 1000;
+    clockS += s;
     c.getReserve("endurance");
     remaining -= s;
   }
@@ -112,8 +112,8 @@ describe("MetabolicMixin — toxin burdens", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     ensureCondition(GUT);
     ensureCondition(SLOW);
     ensureCondition(PURGE);

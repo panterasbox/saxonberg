@@ -10,7 +10,7 @@
  * `tickedAt` stamp (no re-arm seam); the dressed laceration stopping the
  * drain and healing to clear; and undress re-opening a bleed.
  *
- * The world clock is driven by a manual `real` ms provider (the metabolism
+ * The world clock is driven by a manual `clockS` provider (the metabolism
  * clock-freeze harness). Progression is driven by READING the body
  * (`getConditionBand` / `getVitalSign` / `getConsciousness`) after
  * advancing the clock — there is no recurring tick.
@@ -38,8 +38,8 @@ class TestBody extends HasInteractiveMixin(Creature) {
   static _mixinName = 'TestBody';
 }
 
-/** Game-time provider: real ms, moved by game spans through `toRealSeconds`. */
-let real = 0;
+/** The test's clock, in game seconds; the provider hands it over through `toRealSeconds`. */
+let clockS = 0;
 const TICK_S = 60; // one game minute a tick
 
 const bv = (b: TestBody): number =>
@@ -59,7 +59,7 @@ const bleedingLaceration = (severity: number, tickedAt?: number): Trauma => ({
 /** Advance game-time one interval and READ the body to drive reconcile. */
 function tick(b: TestBody, times = 1): void {
   for (let i = 0; i < times; i++) {
-    real += WorldClockApi.toRealSeconds(TICK_S) * 1000;
+    clockS += TICK_S;
     b.getConditionBand(); // a read drives reconcile-on-read
   }
 }
@@ -72,8 +72,8 @@ describe('VitalsMixin wound reconcile — bleed → death', () => {
     // row that a unit world has no store for. See the helper.
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
-    real = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -136,7 +136,7 @@ describe('VitalsMixin wound reconcile — bleed → death', () => {
     });
     const start = bv(b);
     // One huge jump past the 4h guard, then a single read.
-    real += WorldClockApi.toRealSeconds(4 * 3600) * 1000 + 10_000; // past the retired 4 h guard
+    clockS += 4 * 3600 + 10_000; // past the retired 4 h guard
     expect(bv(b)).toBeLessThan(start); // the whole gap bled
   });
 

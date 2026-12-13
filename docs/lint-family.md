@@ -2329,6 +2329,27 @@ configured**.
   stop, before its shutdown save; `restartWorld()` waits. A separate
   script from `lint:test-content` because that one is an allowlist of
   kernel unit tests and this one is a count.
+- **`lint:clock-scale`** — ⭐ **is this on the world clock, or on real
+  seconds?** (one-clock, 2026-12; pace-slate § 6 item 1, narrowed by § 5a
+  to that one question). The scale moved from 12× to 4.25×, and nothing
+  but the clock may assume its value. Everything runs on the world clock
+  unless it reads the scale to get off it, so the readers of the scale
+  **are** the census of what runs on real seconds. Three rules, comments
+  stripped: (1) production code (kernel and every pack's `src/`) reads
+  `getScale()` only in the clock's three files and `TimeReading` —
+  ceiling **0** elsewhere; (2) the production callers of
+  `toRealSeconds`/`toGameSeconds` are a **list in the gate**, each file
+  with its count and its reason — a new file or a higher count is a new
+  real-time duration, a reviewed change (**16** sites in 14 files at the
+  census); (3) in tests (server and pack `__tests__`, the wire drives and
+  harness) no `SCALE = 12`-shaped literal and none of the 12-based
+  conversion shapes W1 removed (`(x / 12) * 1000`, `(x * 1000) / 12`) —
+  ceiling **0** — and `setScale(` outside the clock's own tests at a
+  falling file count (**32**, every one `setScale(1)`, plan D1). ⚠ A raw
+  real-millisecond literal handed to a now-provider is just a number to a
+  regex; W1 converted those by hand and proved it by running the
+  converted suites at 4.25×. The file-by-file census of what was tuned at
+  12× is prose in [time.md](./subsystems/time.md), not a gate.
 
 ---
 

@@ -41,9 +41,9 @@ function newBrick(): Brick {
   });
 }
 
-let real = 0;
+let clockS = 0;
 const advance = (s: number): void => {
-  real += WorldClockApi.toRealSeconds(s) * 1000;
+  clockS += s;
 };
 
 let seq = 0;
@@ -123,8 +123,8 @@ function bodies(clamp: BrickClamp): Map<string, string> {
 beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 1_000_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 12_000;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   setup();
   // Green ware reads its air's humidity; a unit test loads no biome.
   vi.spyOn(BiomeApi, 'localHumidityFor').mockReturnValue(50 as never);

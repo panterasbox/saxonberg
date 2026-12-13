@@ -31,7 +31,7 @@ class Dram extends ThermalMixin(Good) {
   static _mixinName = "SpiritDram";
 }
 
-let real = 0;
+let clockS = 0;
 let n = 0;
 
 /** A dram of a spirit at `specificHeat`, walled by glass, warm in an icy ambient. */
@@ -59,7 +59,7 @@ function after(t: Dram, gameSec: number): number {
   let left = gameSec;
   while (left > 0) {
     const s = Math.min(10, left);
-    real += WorldClockApi.toRealSeconds(s) * 1000;
+    clockS += s;
     t.getTemperature();
     left -= s;
   }
@@ -75,8 +75,8 @@ describe("idea-rows F1 — a dram chills at its strength's own rate", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

@@ -200,19 +200,19 @@ describe('the combustion driver — deliberate ignite + extinguishers', () => {
 // The fuel-drain lifecycle needs the world clock (the fuel reconcile is
 // game-time driven). Harness mirrors Thermal.test — no clearAll in afterEach.
 describe('the combustion driver — burns down to char', () => {
-  let real = 0;
+  let clockS = 0;
 
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
   /** Advance game-time, forcing the lazy reconcile via a read. */
   function advance(w: Firewood, gameSec: number): void {
-    real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+    clockS += gameSec;
     w.reconcileBurning();
   }
 

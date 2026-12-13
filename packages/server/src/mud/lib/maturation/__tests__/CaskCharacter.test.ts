@@ -70,7 +70,7 @@ const WHISKY_NOSE = '/base-library/aromas/testwhisky';
 
 const SPIRIT = '/stuff/idea/material/_test/cask-spirit';
 const WHISKY = '/stuff/idea/material/_test/cask-whisky';
-let real = 0;
+let clockS = 0;
 
 class Pail extends CraftedMixin(BulkableMixin(Good)) {
   static _mixinName = 'CaskCharacterPail';
@@ -177,7 +177,7 @@ function age(v: Vat, gameDays: number): void {
   let remaining = gameDays * 86_400;
   while (remaining > 0) {
     const step = Math.min(3600, remaining);
-    real += WorldClockApi.toRealSeconds(step) * 1000;
+    clockS += step;
     v.getMaturationPhase();
     remaining -= step;
   }
@@ -216,8 +216,8 @@ beforeEach(() => {
     TemplatePaths.worldClockRegistry,
   );
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   material(SPIRIT, ['liquid', 'spirit', 'cask-spirit']);
   material(WHISKY, ['liquid', 'spirit', 'whiskey']);
 });

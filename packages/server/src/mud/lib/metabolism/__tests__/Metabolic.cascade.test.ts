@@ -24,13 +24,13 @@ import type { CommandContext } from "../../../api/command";
 import { shippedConditionPaths, standBlankConditions } from "../../vitals/__tests__/conditions";
 
 const COLLAPSE_CONDITION_PATH = TemplatePaths.metabolismCollapse;
-let real = 0;
+let clockS = 0;
 
 function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += WorldClockApi.toRealSeconds(s) * 1000;
+    clockS += s;
     c.getReserve("endurance");
     remaining -= s;
   }
@@ -61,8 +61,8 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
     // row that a unit world has no store for. See the helper.
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     vi.restoreAllMocks();

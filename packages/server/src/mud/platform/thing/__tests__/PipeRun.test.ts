@@ -223,15 +223,15 @@ describe('⭐⭐ frost: lead bulges, iron cracks, and the thaw leaks', () => {
 describe('the lead law in the pipe', () => {
   // The face law reads the real clock (it needs the registry), so these
   // two run on it rather than on the mocked `getNow`.
-  let real = 1_000_000;
+  let clockS = 12_000;
   const advance = (gameS: number): void => {
-    real += WorldClockApi.toRealSeconds(gameS) * 1000;
+    clockS += gameS;
   };
   beforeEach(() => {
     vi.restoreAllMocks();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

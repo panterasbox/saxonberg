@@ -50,7 +50,7 @@ class ThermalThing extends ThermalMixin(Good) {
 }
 class TestRoom extends Place {}
 
-let real = 0;
+let clockS = 0;
 
 let matCounter = 0;
 function iceMaterial(): Material {
@@ -139,8 +139,8 @@ describe("CoolboxMixin — the interior follows the coldest thing in it", () => 
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -281,7 +281,7 @@ describe("CoolboxMixin — the interior follows the coldest thing in it", () => 
     let elapsedS = 0;
     const capS = budgetS * 3;
     while (elapsedS < capS && !ice.isDestroyed()) {
-      real += WorldClockApi.toRealSeconds(stepS) * 1000;
+      clockS += stepS;
       elapsedS += stepS;
       ice.reconcileThermal();
     }
@@ -309,7 +309,7 @@ describe("CoolboxMixin — the interior follows the coldest thing in it", () => 
 
     // An hour of game time with the lid shut.
     for (let i = 0; i < 60; i++) {
-      real += WorldClockApi.toRealSeconds(60) * 1000;
+      clockS += 60;
       ice.reconcileThermal();
       await ham.restamp();
     }

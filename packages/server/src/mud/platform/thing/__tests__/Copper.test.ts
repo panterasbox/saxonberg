@@ -38,16 +38,16 @@ const ROW = fileURLToPath(
 const row = (): Record<string, unknown> =>
   (YAML.parse(readFileSync(ROW, 'utf8')) as { data: Record<string, unknown> }).data;
 
-let real = 0;
+let clockS = 0;
 const advance = (gameSec: number): void => {
-  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
+  clockS += gameSec;
 };
 
 beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
     makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
   }

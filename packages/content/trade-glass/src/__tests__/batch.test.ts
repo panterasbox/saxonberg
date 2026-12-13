@@ -106,7 +106,7 @@ describe("the shipped rows", () => {
 });
 
 describe("mix, then fire", () => {
-  let real = 0;
+  let clockS = 0;
   let glass: Material;
   let batchM: Material;
   let sandM: Material;
@@ -117,8 +117,8 @@ describe("mix, then fire", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     glass = mat<Glass>(
       "glass",
       (m) => {
@@ -205,7 +205,7 @@ describe("mix, then fire", () => {
     await ContainmentApi.move(batch as never, kiln as never);
     await batch.restamp();
     batch.reconcileThermal();
-    real += WorldClockApi.toRealSeconds(6 * 3600) * 1000;
+    clockS += 6 * 3600;
     batch.getTemperature();
     expect(batch.isDestroyed()).toBe(false);
     expect(batch.getMaterial()?.getTemplatePath()).toBe(glass.getTemplatePath());

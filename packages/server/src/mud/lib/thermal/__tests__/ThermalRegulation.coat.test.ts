@@ -87,15 +87,15 @@ describe('the coat', () => {
 
   it('⭐⭐ reading a fleeced body\'s core does not reconcile her fleece — the coat is banked (B23)', () => {
     WorldClockApi._resetForTesting();
-    let real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    let clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     try {
       const ewe = beast({ coat: { material: FUR, depthM: 0.06, loft: 0.9, tap: 'wool' } }, true);
       ewe.setMass(Quantity.of(60, 'kg'));
       (ewe as unknown as { setEffectiveAmbientK(k: number): void }).setEffectiveAmbientK(260);
       ewe.reconcileThermalRegulation(); // seed: stamps, banks the fleece
       const stamp = ewe.productionStamp;
-      real += WorldClockApi.toRealSeconds(3600) * 1000;
+      clockS += 3600;
       ewe.getVitalSign('coreTemperature'); // a read
       expect(ewe.productionStamp).toBe(stamp); // …moved nothing on her
       ewe.reconcileThermalRegulation(); // the reconcile may
