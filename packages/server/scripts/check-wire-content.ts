@@ -11,6 +11,14 @@
  * (docs/testing.md § The scaffold); a drive stands there and stages what it
  * consumes.
  *
+ * Since launch-world-fold (2026-12-11) the same test-only pack also holds the
+ * REFERENCE WORLD: Terminus and every placeholder locality, folded in at their
+ * old paths (root `/world/terminus`), so a live world boots none of it. A
+ * drive that still names `/world/terminus/…` therefore needs `test-fixtures`
+ * in its `packs:` — and still counts here: the fold made the placeholder
+ * test-only, it did not make naming it free. The fold's two drives name those
+ * paths on purpose (one walks them, the live one asserts they are gone).
+ *
  * ⭐ Census, then ratchet (docs/lint-family.md): the count of files that
  * name a locality or a firm is gated at {@link WIRE_CONTENT_CEILING} — it may
  * fall, never rise. Build 2 of test-world-lifecycle takes it to zero. A file

@@ -50,7 +50,8 @@ export const UNCAPPED = -1;
  * three `/world/**` paths hard-coded here — a content path in
  * `packages/server/src/mud/lib/`, which is precisely what the pack cut
  * exists to remove. Which of a realm's stops are universally reachable
- * is a realm decision; the values live in `world-seed`, and the seeded
+ * is a realm decision; the values live in a realm pack (`test-fixtures` in a test
+ * world), and the seeded
  * literal is EMPTY so a kernel with no teleport pack has an empty floor
  * and is correct rather than broken.
  */

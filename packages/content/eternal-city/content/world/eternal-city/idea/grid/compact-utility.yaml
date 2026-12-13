@@ -1,0 +1,19 @@
+# The Compact Utility — the state's own utility (eternal-city-slate § 6k,
+# power-utility U6's municipal default). Its house is kept at the
+# intertie, so whoever holds the seat reads its book standing there.
+extends: /world/eternal-city/idea/state-outfit
+class: /system/energy/idea/Utility
+data:
+  name: Compact Utility
+  feeders: [market-street-main]
+  # ⭐ Under `idea/grid/`: the grid catalogue finds a city's feeders and its
+  # utility by that infix (eternal-city W6, found by the drive — under
+  # `idea/` the main was never compiled and the street's line was dark).
+  # The two consoles are its operating locations too: a ride home owes a
+  # fare, and a fare needs an operator to collect it at the gate (the drive:
+  # "this gate has no operator to collect the fare"). ⚠ Departure for the
+  # owner's review: the street's state house that runs the machinery.
+  operatingLocations:
+    - /world/eternal-city/thing/intertie
+    - /world/eternal-city/thing/tpa-console
+    - /world/eternal-city/thing/freight-console

@@ -1,0 +1,7 @@
+# The carter — the haulage trade's carter, at home on the Trade Court
+# (requirements: "the carter's live home moves to Market Street's trade
+# court"). He carries a travel card so the consoles see a line (plan D15).
+extends: /trade/haulage/agent/carter
+data:
+  props:
+    - /system/tpa/thing/travel-card

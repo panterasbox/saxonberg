@@ -25,9 +25,7 @@ export const DIRTY_REASON =
 declareFile({
   file: "call-security-pass-content.dirty.wire.test.ts",
   packs: [
-    "world-seed",
-    "terminus",
-    "hinkley-hills",
+    "test-fixtures",
     "residence",
     "generic-objects",
     "trade-ceramics",

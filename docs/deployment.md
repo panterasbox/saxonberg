@@ -141,6 +141,13 @@ credentials.
 ⭐ **Region:** the cluster is in us-west-2, the box's region (see the TL;DR). The database round trips the
 drives measured at 80–160 ms ran from worktree worlds on the dev machine, not from the box.
 
+⭐ **Worktrees use the box's own MongoDB since 2026-12-12** (`tools/mongo-local`;
+[testing.md § The boot cost](./testing.md)): a cold wire boot took 16 min against
+Atlas, 86% of it waiting on the network, and 4 min against a local `mongo:7`. Each
+worktree keeps its own database name; only where it lives changed. The rule and the
+table below still apply, and `saxonberg_demo` (the live box) stays on Atlas.
+`tools/db-orphans` reads whichever cluster the worktree's `.env` names.
+
 The dev Atlas cluster caps at **500 collections cluster-wide**, and one
 world is ~46 collections. On 2026-08-25 the cluster hit the cap under
 thirteen abandoned drive databases (`saxonberg_v3`, `saxonberg_wikidrive`,

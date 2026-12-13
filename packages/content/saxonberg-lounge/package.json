@@ -2,7 +2,7 @@
   "name": "@saxonberg/content-saxonberg-lounge",
   "version": "0.1.0",
   "private": true,
-  "description": "The lounge — this wave only its three authored msh world scripts; rooms, NPCs and fixtures follow in wave 4.",
+  "description": "The lounge \u2014 this wave only its three authored msh world scripts; rooms, NPCs and fixtures follow in wave 4.",
   "type": "module",
   "dependencies": {
     "@saxonberg/content-arcana": "workspace:*",
@@ -12,6 +12,7 @@
     "@saxonberg/content-corpo-veshko": "workspace:*",
     "@saxonberg/content-corpo-vionne": "workspace:*",
     "@saxonberg/content-distribution": "workspace:*",
+    "@saxonberg/content-eternal-city": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-tpa": "workspace:*",

@@ -293,8 +293,8 @@ describe('bark is a felling fact on the stand entry', () => {
     // Read off the rows rather than restated here: a second wood that
     // authors an oak with no bark fails this on the day it is written.
     const woods = [
-      'rejection/content/world/terminus/hills/rejection/hanging-wood/oak-clearing.yaml',
-      'rejection/content/world/terminus/hills/rejection/hanging-wood/ride.yaml',
+      'test-fixtures/content/world/terminus/hills/rejection/hanging-wood/oak-clearing.yaml',
+      'test-fixtures/content/world/terminus/hills/rejection/hanging-wood/ride.yaml',
     ];
     const PACKS = PACK_ROOT;
     let oaks = 0;

@@ -155,28 +155,7 @@ export default class Stock extends StockBase {
   static fieldMeta: FieldMeta = {
     stockLines: { persistent: true, authorable: true },
     purchasing: { persistent: true, authorable: true },
-    tradeOnly: { persistent: true, authorable: true },
   };
-
-  /**
-   * ⭐ A TRADE counter (alpha-places D13): it sells only to someone buying
-   * for a business — a holder of a seat that purchases (`buysFor()`). Anyone
-   * else is told TRADE ONLY (the `trade-only` row) before any money moves.
-   * It does not ask which account pays — that is the wallet's, as always.
-   */
-  public tradeOnly = false;
-
-  public isTradeOnly(): boolean {
-    return this.tradeOnly;
-  }
-
-  /** The applier's Phase-1 setter: a non-boolean is an authoring error. */
-  public setTradeOnly(value: unknown): void {
-    if (typeof value !== "boolean") {
-      throw new TypeError(`Stock.tradeOnly must be a boolean, got ${typeof value}`);
-    }
-    this.tradeOnly = value;
-  }
 
   /**
    * ⭐ The counter's policy for what it accepts from a consignor (economic
@@ -401,6 +380,7 @@ export default class Stock extends StockBase {
   /** Boot-stock the shelf to par (then the reset sweep maintains it). */
   public override async onCreate(context?: unknown): Promise<void> {
     await super.onCreate(context);
+    this.requireTradeLine();
     await this.reset();
   }
 
@@ -488,12 +468,11 @@ export default class Stock extends StockBase {
   public override async sell(sale: SaleRequest): Promise<SaleOutcome> {
     const out = await this.sellUnvoiced(sale);
     if (!out.ok) return out;
-    // ⭐ The counter's own voice (alpha-places D15): `skin.greet` before
-    // the outcome, `skin.served` after it — an unset key says nothing.
-    const greet = this.getSkin("greet");
+    // ⭐ The counter's own voice (alpha-places D15, one vocabulary with
+    // eternal-city D3): `skin.sale` leads the outcome (said in `bought`),
+    // `skin.served` follows it — an unset key says nothing.
     const served = this.getSkin("served");
-    const body = served ? Mml.compose`${out.self} ${Mml.text(served)}` : out.self;
-    return { ...out, self: greet ? Mml.compose`${Mml.text(greet)}\n${body}` : body };
+    return served ? { ...out, self: Mml.compose`${out.self} ${Mml.text(served)}` } : out;
   }
 
   /** The sale, before the counter's voice is put around it. */
@@ -512,10 +491,10 @@ export default class Stock extends StockBase {
         note: { kind: "controller-rejected", reason: "unattended", detail: "closed" },
       };
     }
-    // ⭐ TRADE ONLY (D13) — asked before anything is resolved or paid.
-    if (this.tradeOnly && !(MixinApi.isEmployed(buyer) && (await buyer.buysFor()).length > 0)) {
-      return this.refusedByRow("trade-only", word);
-    }
+    // ⭐ A trade-only counter refuses a person on their own money before
+    // anything is brought up, resolved or settled (eternal-city D1).
+    const trade = await this.tradeRefusal(sale);
+    if (trade) return trade;
     // ⭐ A store-fed line is brought up TO ORDER (storage-and-ice D8): a
     // shelf holding fewer than the count asked for asks the store for the
     // rest before the counter sells, or says it is out.
@@ -611,7 +590,7 @@ export default class Stock extends StockBase {
     const { buyer: giver, word } = sale;
     const price = this.priceFor(item.getTemplatePath() ?? "");
     if (price == null) return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "not-priced", word);
-    const paid = await EmploymentApi.settleSale((this as unknown as Stuff).getIdentityPath(), price, price, "a purchase");
+    const paid = await this.settleHere(price, price);
     if (!paid) return this.refusedBroke(item, word, price);
     const owner = await this.purchaserOf(giver, paid.receipt);
     if (MixinApi.isChattel(item)) {
@@ -659,12 +638,7 @@ export default class Stock extends StockBase {
     // ⭐ The money, then the good (owner, 2026-11-15): a sale that does not
     // settle moves nothing — the heap is named as one.
     const total = price * n;
-    const paid = await EmploymentApi.settleSale(
-      (this as unknown as Stuff).getIdentityPath(),
-      total,
-      total, // the whole price is the store's taxable revenue
-      "a purchase",
-    );
+    const paid = await this.settleHere(total, total); // the whole price is the store's taxable revenue
     if (!paid) return this.refusedBroke(shelfGood, word, total, n);
     const counted = n > 1 ? shelfGood.presentationPhrase().withCount(n).render() : undefined;
     const owner = await this.purchaserOf(giver, paid.receipt);
@@ -702,12 +676,6 @@ export default class Stock extends StockBase {
     return { ...out, self: Mml.compose`${out.self} ${short.line}` };
   }
 
-  /** A refusal worded by its reasons row (P3: a row that will not word is a defect). */
-  private async refusedByRow(code: string, word: string): Promise<SaleOutcome> {
-    const worded = await CommandApi.wordReason(code, {});
-    if (worded === null) throw new Error(`Stock: the '${code}' row did not word`);
-    return this.refused(worded.line, code, word);
-  }
 
   /** The authored par depth for a line (by item template path). */
   parFor(itemTemplatePath: string): number {

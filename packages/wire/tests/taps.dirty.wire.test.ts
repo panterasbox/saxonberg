@@ -90,9 +90,8 @@ declareFile({
     'trade-apiculture',
     'generic-objects',
     'base-library',
-    'rejection',
-    'terminus',
-  ],
+    'test-fixtures',
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

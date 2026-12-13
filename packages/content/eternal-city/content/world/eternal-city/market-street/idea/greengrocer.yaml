@@ -1,9 +1,0 @@
-# The Greengrocer — a state shop (eternal-city-slate § 2): goods that spoil, bought fresh: citrus, mint, olives, cherries, cranberries — and the bar's ice, from the cold wall.
-# Operates its one self-service, trade-only counter (where `buy` settles)
-# and its room.
-extends: /platform/idea/kind/office-appointed
-data:
-  name: "The Greengrocer"
-  operatingLocations:
-    - /world/eternal-city/market-street/thing/greengrocer-counter
-    - /world/eternal-city/market-street/place/greengrocer

@@ -3,7 +3,7 @@
 class: /platform/thing/ServingVessel
 data:
   shortDescription: highball glass
-  keywords: [highball, glass, tall]
+  keywords: [highball, glass, tall, "highball glass"]
   longDescription: A tall straight-sided glass.
   category: highball
   interiorCapacity: 0.35

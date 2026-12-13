@@ -3,7 +3,7 @@
 class: /platform/thing/ServingVessel
 data:
   shortDescription: pint glass
-  keywords: [pint, glass, pint-glass]
+  keywords: [pint, glass, pint-glass, "pint glass"]
   longDescription: A nonic pint glass with the bulge below the rim.
   category: pint
   interiorCapacity: 0.57

@@ -52,7 +52,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'river-e.soak.dirty.wire.test.ts',
-  packs: ['terminus', 'water', 'transport', 'trade-haulage', 'trade-diving', 'world-seed', 'generic-objects'],
+  packs: ['test-fixtures', 'water', 'transport', 'trade-haulage', 'trade-diving', 'generic-objects'],
   dirtyReason: DIRTY_REASON,
 });
 

@@ -77,7 +77,7 @@ const MILL_FLOOR = YAML.parse(
   readFileSync(
     fileURLToPath(
       new URL(
-        '../../../../terminus/content/world/terminus/city/wharfside/mill/place/floor.yaml',
+        '../../../../test-fixtures/content/world/terminus/city/wharfside/mill/place/floor.yaml',
         import.meta.url,
       ),
     ),
@@ -89,7 +89,7 @@ const SPINNER_SEAT = (
   YAML.parse(
     readFileSync(
       fileURLToPath(
-        new URL('../../../../terminus/content/world/terminus/city/wharfside/mill/idea/outfit.yaml', import.meta.url),
+        new URL('../../../../test-fixtures/content/world/terminus/city/wharfside/mill/idea/outfit.yaml', import.meta.url),
       ),
       'utf8',
     ),

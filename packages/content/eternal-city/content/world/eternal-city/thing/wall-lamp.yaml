@@ -1,0 +1,10 @@
+# The wall lamp — the electric light over the Trade Court's dock and the
+# alley's grille, where there is no lamppost: a load on the Market Street
+# main, 60 W.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: wall lamp
+  keywords: [lamp, light, globe, bracket, "wall lamp"]
+  longDescription: >-
+    A frosted glass globe in a wire cage on a green iron bracket, high on
+    the wall.

@@ -1,0 +1,9 @@
+# The TPA booth on the corner — street furniture (eternal-city-slate
+# § 6o item 1; fast-travel-slate § The TPA console). It encloses the
+# corner console, one at a time. Temporary here (§ 6n): the freight
+# console on the dock is the one that stays.
+extends: /system/tpa/thing/kind/booth
+data:
+  seatIn: /world/eternal-city/place/corner
+  props:
+    - /world/eternal-city/thing/tpa-console

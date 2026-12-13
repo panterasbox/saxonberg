@@ -1,0 +1,3 @@
+extends: /trade/hospitality/thing/serving-vessel/coupe
+data:
+  longDescription: "A stemmed cocktail glass, its bowl a shallow saucer. A paper tag on a string reads: Imported by Restaurant Supply, Market Street."

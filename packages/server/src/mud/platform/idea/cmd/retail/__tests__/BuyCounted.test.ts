@@ -1,10 +1,9 @@
 /**
- * ⭐ The counters of alpha-places W3 (D13–D15): a TRADE counter refuses
- * anyone not buying for a business before money moves; `buy <good> <count>`
+ * ⭐ The counters of alpha-places W3 (D14–D15): `buy <good> <count>`
  * prices, settles and hands over that many — a short shelf sells what it
  * holds and says so; a seller of one-of-a-kind goods refuses a count in
- * words; and a counter's own voice (`skin.greet` / `skin.served`) is said
- * around the sale. The harness is `BuyController.test.ts`'s.
+ * words; and a counter's own voice (`skin.sale` / `skin.served`) is said
+ * around the sale (trade-only is eternal-city's: `Stock.tradeOnly.test.ts`). The harness is `BuyController.test.ts`'s.
  */
 
 import "../../../../../../test-bootstrap";
@@ -243,14 +242,13 @@ async function fund(giver: Stuff, amount: number): Promise<void> {
 }
 
 /** A counter of staves (a heap is one object) at 2 a piece. */
-function staveCounter(onShelf: number, opts: { tradeOnly?: boolean; skin?: Record<string, string> } = {}): Stock {
+function staveCounter(onShelf: number, opts: { skin?: Record<string, string> } = {}): Stock {
   const stock = makeStuffAtPath(() => {
     const st = new Stock();
     st.stockLines = [{ itemTemplatePath: STAVE, par: 30 }];
     st.setPrice(STAVE, 2);
     st.attendDurationMs = 0;
     st.staffingPolicy = "self-service";
-    if (opts.tradeOnly) st.setTradeOnly(true);
     if (opts.skin) st.skin = opts.skin;
     return st;
   }, STORE);
@@ -317,24 +315,6 @@ describe("alpha-places W3 — trade only, a count, a counter's voice", () => {
     vi.restoreAllMocks();
   });
 
-  it("⛔ TRADE ONLY: a buyer who buys for no business is refused before money moves (D13)", async () => {
-    const stock = staveCounter(30, { tradeOnly: true });
-    const ctx = await buy(giver, stock, "stave");
-    expect(rejection(ctx)).toBe("trade-only");
-    expect(said(giver)).toContain("TRADE ONLY. These doors open for the trade.");
-    expect(stock.onHand(STAVE)).toBe(30);
-    expect(asSystem(() => BankingApi.balanceOf(storeAcct)).minor).toBe(0);
-  });
-
-  it("⭐ TRADE ONLY admits a holder of a seat that purchases", async () => {
-    const stock = staveCounter(30, { tradeOnly: true });
-    const house = makeStuffAtPath(() => new BusinessEntity(), "/test/idea/the-bar");
-    vi.spyOn(giver, "buysFor").mockResolvedValue([house as never]);
-    const ctx = await buy(giver, stock, "stave");
-    expect(rejection(ctx)).toBeUndefined();
-    expect(stock.onHand(STAVE)).toBe(29);
-  });
-
   it("⭐ a count prices, settles once and hands over that many (D14)", async () => {
     const stock = staveCounter(30);
     const ctx = await buy(giver, stock, "stave", "3");
@@ -364,10 +344,10 @@ describe("alpha-places W3 — trade only, a count, a counter's voice", () => {
     expect(stock.onHand(STAVE)).toBe(30);
   });
 
-  it("⭐ the counter's voice: greet before the outcome, served after it (D15)", async () => {
-    const stock = staveCounter(30, { skin: { greet: "The register rings.", served: "Mind the step." } });
+  it("⭐ the counter's voice: its sale line before the outcome, served after it (D15)", async () => {
+    const stock = staveCounter(30, { skin: { sale: "The register rings.", served: "Mind the step." } });
     await buy(giver, stock, "stave");
-    expect(said(giver)).toMatch(/The register rings\.\nYou buy [\s\S]*? for [^.]*2[^.]*\. Mind the step\./);
+    expect(said(giver)).toMatch(/The register rings\. You buy [\s\S]*? for [^.]*2[^.]*\. Mind the step\./);
   });
 
   it("⛔ a seller of one-of-a-kind goods refuses a count over one, in words", async () => {
@@ -381,19 +361,12 @@ describe("alpha-places W3 — trade only, a count, a counter's voice", () => {
     expect(Mml.flatten(String(worded!.line))).toMatch(/sells one at a time\./);
   });
 
-  it("⭐ a two-line greet is said as authored, line break kept, before the sale (the wine merchant)", async () => {
-    const stock = staveCounter(4, { skin: { greet: "The whistle shrills down the tube.\nThe dumbwaiter rises." } });
+  it("⭐ the sale line leads a short shelf's outcome too (the merchant)", async () => {
+    const stock = staveCounter(4, { skin: { sale: "The whistle shrills down the tube. The dumbwaiter rises." } });
     await buy(giver, stock, "stave", "6");
     expect(said(giver)).toMatch(
-      /The whistle shrills down the tube\.\nThe dumbwaiter rises\.\nYou buy 4 staves for [^.]*8[^.]*\. That was all there was\./,
+      /The whistle shrills down the tube\. The dumbwaiter rises\. You buy 4 staves for [^.]*8[^.]*\. That was all there was\./,
     );
-  });
-
-  it("⛔ TRADE ONLY fires whatever the buyer named — a good the counter does not stock", async () => {
-    const stock = staveCounter(30, { tradeOnly: true });
-    const ctx = await buy(giver, stock, "apples");
-    expect(rejection(ctx)).toBe("trade-only");
-    expect(said(giver)).toContain("TRADE ONLY. These doors open for the trade.");
   });
 
   it("an unset voice says nothing around the sale", async () => {

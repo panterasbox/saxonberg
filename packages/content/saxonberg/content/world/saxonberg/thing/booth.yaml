@@ -5,7 +5,7 @@
 # its interior, its door, its house rule and its clocks (alpha-places
 # D1–D7); this row states only where it stands and its paint: the city's
 # dark bronze-green, as a detail, so the interior's own words stand.
-extends: /system/tpa/thing/booth
+extends: /system/tpa/thing/kind/booth
 data:
   seatIn: /world/saxonberg/place/square
   details:

@@ -17,7 +17,7 @@
  * ⭐ **It attends** (`AttendantMixin`, alpha-places D15): a branch counter
  * is a service point like the bar's and a shop's, so its row states its
  * `staffingPolicy` (an unstaffed branch of machines is `self-service`) and
- * its own voice — `skin.greet` / `skin.served`, which the bank verbs say
+ * its own voice — `skin.sale` / `skin.served`, which the bank verbs say
  * around their own line (*Hello, neighbor.* … *There you go, neighbor.*).
  */
 

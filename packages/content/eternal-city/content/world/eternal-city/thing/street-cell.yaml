@@ -1,0 +1,8 @@
+# The street's cell — the one big battery Market Street's consoles were
+# built with (eternal-city-slate § 6f; plan D20). The consoles state no
+# standby draw (`standbyWatts` 0, the lounge's), so nothing drains it
+# while it sits; it is spent only by rides out, and sized at ten ordinary
+# cells so it never reaches grey between the nightly reseats.
+extends: /system/arcana/thing/mana-cell
+data:
+  capacityTau: 6000

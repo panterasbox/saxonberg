@@ -1,7 +1,6 @@
 # The lounge's TPA node — the network's eager boot root (in bootstrap.ts).
-# Both-directional, comped; routes to the alpha's two places (alpha-places
-# W7): the booth on Market Street and the booth on Saxonberg's Square. Each
-# of their consoles routes back here and to the other.
+# Both-directional, comped; routes to Market Street's two consoles and to
+# the console on Saxonberg's Square (alpha-places).
 # `seatIn` names the lounge Warren: the terminal seats ITSELF into the elastic
 # host on onCreate and registers to re-seat on host migration
 # (FixtureMixin) — which is also what makes its arrival room right with no
@@ -18,7 +17,7 @@
 # ⭐ There used to be a `LoungeTerminal` subclass here carrying exactly two
 # overrides: this label, and an arrival room that was already redundant. TPA
 # reform P6 retired it — a bespoke string is authored content, not a class.
-extends: /system/tpa/thing/kind/terminal
+extends: /system/tpa/thing/kind/city-gate
 data:
   seatIn: /world/lounge/idea/warren
   shortDescription: Teleport Authority terminal
@@ -30,6 +29,10 @@ data:
   # drains it. `standbyWatts: 0` — a gate somebody is feeding
   # continuously has no absence to bill for.
   mainsRef: /world/lounge/thing/mana-main
+  # ⭐ Market Street (eternal-city plan W4): the corner booth for people,
+  # the Trade Court's free-standing console for freight. The ride out is
+  # free; the street's consoles charge the way back.
   routes:
-    - to: /world/eternal-city/market-street/thing/console
+    - to: /world/eternal-city/thing/tpa-console
+    - to: /world/eternal-city/thing/freight-console
     - to: /world/saxonberg/thing/console

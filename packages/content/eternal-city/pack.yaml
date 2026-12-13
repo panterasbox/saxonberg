@@ -1,35 +1,19 @@
 id: eternal-city
-version: 0.1.0
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /world/eternal-city
 description: >-
-  The Eternal City — the real Terminus (the placeholder city stays at
-  /world/terminus in the test pack). Today only Market Street: the market
-  district where Dave's Bar buys — three street rooms, four trade-only
-  shops, Goodkin's Market Street branch, an alley with the Market Street
-  intertie, and the TPA booth on the corner. Nobody works here: the
-  counters serve themselves and the shelves refill in the nightly sweep.
-maintainers: eternal-city
+  Market Street — the market district stood up to supply the bar: three
+  street rooms, four self-service trade-only shops the Compact owns,
+  Goodkin's machine branch, the Trade Court, the alley with the intertie,
+  and the TPA console in its booth on the corner (with the free-standing
+  freight console on the dock). Rows only (eternal-city-slate § 6o).
+# The Compact owns the ground; the executive maintains it (eternal-city D18).
+maintainers: { organization: /compact/executive }
 requires:
-  groups:
-    - name: eternal-city
-      purpose: the Eternal City's municipality
   title:
-    - { extent: /world/eternal-city, holder: { group: eternal-city }, landUse: commercial, powerBand: commercial, waterSource: none }
-    # ⭐ Market Street's own ground, and its power (alpha-places D25). The
-    # whole street hangs off the Market Street feeder, which the intertie
-    # in the alley feeds: source-first, the far end, the middle, the
-    # corner. The street, the court, the alley, the merchant and the
-    # restaurant supply store are at the far end (nearest the alley); the
-    # two middle shops and Goodkin's on the corner cite their own node, so
-    # a cut reads true — a cut at the middle darkens the middle and the
-    # corner, never the far end.
-    #
-    # The feeder is cited here and not on the pack's root claim: the root
-    # is the Eternal City's, and the city's other districts will not draw
-    # from Market Street's line (the Terminus realm root's precedent).
-    - { extent: /world/eternal-city/market-street, parentParcel: /world/eternal-city, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:far-end, waterSource: none }
-    - { extent: /world/eternal-city/market-street/place/greengrocer, parentParcel: /world/eternal-city/market-street, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:middle, waterSource: none }
-    - { extent: /world/eternal-city/market-street/place/grocer, parentParcel: /world/eternal-city/market-street, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:middle, waterSource: none }
-    # Goodkin's: a corpo bank on the state's ground (eternal-city-slate
-    # § 6k) — the ground is the city's; the branch is Goodkin's business.
-    - { extent: /world/eternal-city/market-street/place/goodkins, parentParcel: /world/eternal-city/market-street, holder: { group: eternal-city }, landUse: commercial, feeder: market-street:corner, waterSource: none }
+    # ⭐ The street's meter (eternal-city W6, found by the drive: with no
+    # feeder citation every premises read off-grid and every light — the
+    # lampposts and the shops' ceiling lights — was dark). One parcel, one
+    # node: the Market Street main's middle. No water is plumbed to the
+    # street (no shop needs a tap; lint:water-posture).
+    - { extent: /world/eternal-city, landUse: commercial, powerBand: commercial, feeder: "market-street-main:middle", waterSource: none }

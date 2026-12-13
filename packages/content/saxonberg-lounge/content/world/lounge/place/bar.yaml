@@ -140,6 +140,8 @@ data:
     # is empty by construction, because she clears it every beat.
     - /trade/haulage/thing/works-board
     - /trade/haulage/thing/receiving-bench
+    # The bar's hand truck (eternal-city W4, G9 — see its row).
+    - /world/lounge/thing/hand-truck
     # ⭐⭐ TWO BANDAGES, behind the rail — and ⚠ a CORRECTION to the
     # reachability sweep's own plan, which listed this row for deletion.
     #

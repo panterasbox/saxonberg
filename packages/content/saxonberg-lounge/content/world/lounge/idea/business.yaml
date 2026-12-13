@@ -147,25 +147,11 @@ data:
             board: /trade/haulage/thing/works-board
             bench: /trade/haulage/thing/receiving-bench
             reward: 30
-            # ⚠ Goods PLUS carriage: the hauler buys at the supplier's
-            # counter and is reimbursed on delivery, so the shop is still
-            # paid. That makes this the labor market's SECOND rung — the
-            # producer leg needs no capital at all, and this one needs
-            # enough to front a load.
-    # ⭐ The runner (alpha-places D27, G4): the seat a PLAYER takes to carry
-    # the bar's restock from Market Street. Its four shops are trade-only —
-    # they sell only to a seat that purchases — so the run needs a seat that
-    # buys for the house: `purchases: true` passes the counters' trade-only
-    # rule. The runner pays from their own wallet — the bounty reimburses
-    # goods plus carriage. Open to anyone by `job apply` (`on-the-spot`); two places;
-    # no wage — the head bartender's carriage bounty is the pay, as it is
-    # for any hauler. Unrostered: a runner works when they take a bounty.
-    - key: runner
-      noun: runner
-      wageRate: 0
-      headcount: 2
-      purchases: true
-      hiring: on-the-spot
+            # ⚠ Goods PLUS carriage: the hauler buys at the supplier and
+            # is reimbursed on delivery, so the supplier is still paid and
+            # the consignors still see their resale. That makes this the
+            # labor market's SECOND rung — the producer leg needs no capital
+            # at all, and this one needs enough to front a load.
 
   # The roster — the single source of truth for who tends and when. The
   # schedules are lifted verbatim from what each NPC's `shifts` brain read
@@ -240,21 +226,16 @@ data:
     - /world/lounge/thing/bar-counter
 
   # The par manifest — what the house means to keep on hand, and where it
-  # buys it. ⭐ Every line is bought on Market Street (alpha-places W7;
-  # eternal-city-slate § 2), at one of four trade-only import shops: the
-  # Wine and Spirits Merchant (spirits, liqueurs, bitters, vermouths, wines,
-  # ale, lager), the greengrocer (fruit, mint, olives, cherries,
-  # cranberries, ice), the grocer (mixers, juices, sugar, coffee, syrup,
-  # vinegar) and Restaurant Supply (the glassware). A trade-only counter
-  # sells only to a seat that purchases — the head bartender's, or a
-  # runner's (below, `runner`). Spirits,
+  # buys it. Every line is bought on Market Street, from the four state shops
+  # (the eternal-city build, owner rulings G4/G5): the Merchant (spirits,
+  # liqueurs, vermouths, wine, kegs), the Grocer (mixers, sugar, coffee,
+  # syrup, vinegar and ice), the Greengrocer (fruit, by the bag and the jar)
+  # and Restaurant Supply (every glass). Spirits,
   # liqueurs, vermouths, wine, mixers and syrup in litres; kegs in litres;
   # produce, glassware in count; ice in kilos. A category is a material TAG
   # (a bottle of gin carries `gin`) or a glass row's own `category`. What
   # is ON HAND is never stored — `house stock` and Mara's `restocks` beat
-  # derive it from what the reader can see from the rail. Glassware is
-  # bought at Restaurant Supply; its lines name no exemplar, so a glass is
-  # re-ordered only while one is still in the rack.
+  # derive it from what the reader can see from the rail.
   # ⚠⚠ **Retuned by the logistics build (D11), as part of the decision
   # rather than left to discovery.**
   #
@@ -267,7 +248,7 @@ data:
   # So every SUPPLIED level is doubled. **A bar that cannot restock
   # because the road is slower than the drinking is a regression, not a
   # lesson**, and the par is the dial that absorbs the road. The glassware
-  # lines (which nobody delivers) are untouched.
+  # lines were untouched.
   #
   # ⭐ It also fixes something the old numbers hid: an order can only be
   # posted while a unit of the line is still on the shelf (`job post`
@@ -282,54 +263,55 @@ data:
   # (`job post --of <kind>`), and naming it is the proprietor's job
   # anyway — *which* gin this bar stocks is a decision, not a lookup.
   #
-  # ⭐ The eight lines whose category no trade row produced — the two
-  # vermouths, the three wines by color, ale, lager and vinegar — name the
-  # Market Street import as their exemplar: the Wine and Spirits Merchant's
-  # bottles and kegs, the grocer's vinegar (alpha-places W7).
+  # ⭐ Every line names its supplier's import row as its `exemplar`
+  # (eternal-city plan D19), so an empty rail can still order.
+  # ⭐ The kegs (G12): the house pays the carter goods plus both fares.
+  # `rewardPerUnit` is whole zorkmids a litre, so 2/L is 40z a 20 L keg —
+  # the nearest whole rate that covers the ruled 35z (30z keg + fares).
   parLines:
-    - { category: gin, unit: L, level: 6, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/gin }
-    - { category: vodka, unit: L, level: 6, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/vodka }
-    - { category: whiskey, unit: L, level: 6, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/whiskey }
-    - { category: light-rum, unit: L, level: 3, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/rum-light }
-    - { category: dark-rum, unit: L, level: 3, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/rum-dark }
-    - { category: tequila, unit: L, level: 3, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/tequila }
-    - { category: orange-liqueur, unit: L, level: 1.5, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/orange-liqueur }
-    - { category: bitter-liqueur, unit: L, level: 1.5, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/bitter-liqueur }
-    - { category: aperitivo, unit: L, level: 1.5, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/aperitivo }
-    - { category: bitters, unit: L, level: 0.4, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /trade/distilling/thing/spirit-bottle/bitters }
-    - { category: dry-vermouth, unit: L, level: 1.5, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /world/eternal-city/market-street/thing/package/dry-vermouth }
-    - { category: sweet-vermouth, unit: L, level: 1.5, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /world/eternal-city/market-street/thing/package/sweet-vermouth }
-    - { category: red, unit: L, level: 3, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /world/eternal-city/market-street/thing/package/red-wine }
-    - { category: white, unit: L, level: 3, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /world/eternal-city/market-street/thing/package/white-wine }
-    - { category: sparkling, unit: L, level: 3, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /world/eternal-city/market-street/thing/package/sparkling-wine }
-    - { category: ale, unit: L, level: 60, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /world/eternal-city/market-street/thing/package/ale }
-    - { category: lager, unit: L, level: 60, supplier: /world/eternal-city/market-street/idea/wine-merchant, exemplar: /world/eternal-city/market-street/thing/package/lager }
-    - { category: soda-water, unit: L, level: 6, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/bottling/thing/soda-water }
-    - { category: tonic, unit: L, level: 6, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/bottling/thing/tonic }
-    - { category: ginger-beer, unit: L, level: 4, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/bottling/thing/ginger-beer }
-    - { category: cola, unit: L, level: 4, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/bottling/thing/cola }
-    - { category: grapefruit-soda, unit: L, level: 2, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/bottling/thing/grapefruit-soda }
-    - { category: cranberry-juice, unit: L, level: 2, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/bottling/thing/cranberry-juice }
-    - { category: orange-juice, unit: L, level: 2, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/bottling/thing/orange-juice }
-    - { category: lime, unit: count, level: 48, supplier: /world/eternal-city/market-street/idea/greengrocer, exemplar: /trade/farming/thing/provision/lime }
-    - { category: lemon, unit: count, level: 24, supplier: /world/eternal-city/market-street/idea/greengrocer, exemplar: /trade/farming/thing/provision/lemon }
-    - { category: orange, unit: count, level: 12, supplier: /world/eternal-city/market-street/idea/greengrocer, exemplar: /trade/farming/thing/provision/orange }
-    - { category: grapefruit, unit: count, level: 12, supplier: /world/eternal-city/market-street/idea/greengrocer, exemplar: /trade/farming/thing/provision/grapefruit }
-    - { category: mint, unit: count, level: 24, supplier: /world/eternal-city/market-street/idea/greengrocer, exemplar: /trade/farming/thing/provision/mint }
-    - { category: cherry, unit: count, level: 24, supplier: /world/eternal-city/market-street/idea/greengrocer, exemplar: /trade/farming/thing/provision/cherry }
-    - { category: olive, unit: count, level: 48, supplier: /world/eternal-city/market-street/idea/greengrocer, exemplar: /trade/farming/thing/provision/olive }
-    - { category: cranberry, unit: count, level: 24, supplier: /world/eternal-city/market-street/idea/greengrocer, exemplar: /trade/farming/thing/provision/cranberry }
-    - { category: sugar, unit: L, level: 4, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/cooking/thing/package/sugar-sack }
-    - { category: coffee, unit: L, level: 2, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/cooking/thing/package/coffee-sack }
-    - { category: syrup, unit: L, level: 1, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /trade/cooking/thing/syrup-bottle }
-    - { category: vinegar, unit: L, level: 1, supplier: /world/eternal-city/market-street/idea/grocer, exemplar: /world/eternal-city/market-street/thing/package/vinegar }
-    - { category: ice, unit: kg, level: 10, supplier: /world/eternal-city/market-street/idea/greengrocer, exemplar: /trade/bottling/thing/ice-bag }
-    - { category: coupe, unit: count, level: 12, supplier: /world/eternal-city/market-street/idea/restaurant-supply }
-    - { category: rocks, unit: count, level: 8, supplier: /world/eternal-city/market-street/idea/restaurant-supply }
-    - { category: highball, unit: count, level: 12, supplier: /world/eternal-city/market-street/idea/restaurant-supply }
-    - { category: collins, unit: count, level: 4, supplier: /world/eternal-city/market-street/idea/restaurant-supply }
-    - { category: pint, unit: count, level: 6, supplier: /world/eternal-city/market-street/idea/restaurant-supply }
-    - { category: wine, unit: count, level: 6, supplier: /world/eternal-city/market-street/idea/restaurant-supply }
-    - { category: flute, unit: count, level: 4, supplier: /world/eternal-city/market-street/idea/restaurant-supply }
-    - { category: mug, unit: count, level: 4, supplier: /world/eternal-city/market-street/idea/restaurant-supply }
-    - { category: copper-mug, unit: count, level: 4, supplier: /world/eternal-city/market-street/idea/restaurant-supply }
+    - { category: gin, unit: L, level: 6, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/gin }
+    - { category: vodka, unit: L, level: 6, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/vodka }
+    - { category: whiskey, unit: L, level: 6, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/whiskey }
+    - { category: light-rum, unit: L, level: 3, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/light-rum }
+    - { category: dark-rum, unit: L, level: 3, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/dark-rum }
+    - { category: tequila, unit: L, level: 3, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/tequila }
+    - { category: orange-liqueur, unit: L, level: 1.5, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/orange-liqueur }
+    - { category: bitter-liqueur, unit: L, level: 1.5, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/bitter-liqueur }
+    - { category: aperitivo, unit: L, level: 1.5, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/aperitivo }
+    - { category: bitters, unit: L, level: 0.4, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/spirit-bottle/bitters }
+    - { category: dry-vermouth, unit: L, level: 1.5, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/wine-bottle/dry-vermouth }
+    - { category: sweet-vermouth, unit: L, level: 1.5, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/wine-bottle/sweet-vermouth }
+    - { category: red, unit: L, level: 3, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/wine-bottle/red-wine }
+    - { category: white, unit: L, level: 3, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/wine-bottle/white-wine }
+    - { category: sparkling, unit: L, level: 3, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/wine-bottle/sparkling-wine }
+    - { category: ale, unit: L, level: 60, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/keg/ale-keg, rewardPerUnit: 2 }
+    - { category: lager, unit: L, level: 60, supplier: /world/eternal-city/idea/business/merchant, exemplar: /world/eternal-city/thing/keg/lager-keg, rewardPerUnit: 2 }
+    - { category: soda-water, unit: L, level: 6, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/mixer-bottle/soda-water }
+    - { category: tonic, unit: L, level: 6, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/mixer-bottle/tonic }
+    - { category: ginger-beer, unit: L, level: 4, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/mixer-bottle/ginger-beer }
+    - { category: cola, unit: L, level: 4, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/mixer-bottle/cola }
+    - { category: grapefruit-soda, unit: L, level: 2, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/mixer-bottle/grapefruit-soda }
+    - { category: cranberry-juice, unit: L, level: 2, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/mixer-bottle/cranberry-juice }
+    - { category: orange-juice, unit: L, level: 2, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/mixer-bottle/orange-juice }
+    - { category: lime, unit: count, level: 48, supplier: /world/eternal-city/idea/business/greengrocer, exemplar: /world/eternal-city/thing/produce-bag/limes }
+    - { category: lemon, unit: count, level: 24, supplier: /world/eternal-city/idea/business/greengrocer, exemplar: /world/eternal-city/thing/produce-bag/lemons }
+    - { category: orange, unit: count, level: 12, supplier: /world/eternal-city/idea/business/greengrocer, exemplar: /world/eternal-city/thing/produce-bag/oranges }
+    - { category: grapefruit, unit: count, level: 12, supplier: /world/eternal-city/idea/business/greengrocer, exemplar: /world/eternal-city/thing/produce-bag/grapefruit }
+    - { category: mint, unit: count, level: 24, supplier: /world/eternal-city/idea/business/greengrocer, exemplar: /world/eternal-city/thing/produce-bag/mint }
+    - { category: cherry, unit: count, level: 24, supplier: /world/eternal-city/idea/business/greengrocer, exemplar: /world/eternal-city/thing/jar/cherries }
+    - { category: olive, unit: count, level: 48, supplier: /world/eternal-city/idea/business/greengrocer, exemplar: /world/eternal-city/thing/jar/olives }
+    - { category: cranberry, unit: count, level: 24, supplier: /world/eternal-city/idea/business/greengrocer, exemplar: /world/eternal-city/thing/produce-bag/cranberries }
+    - { category: sugar, unit: L, level: 4, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/sugar }
+    - { category: coffee, unit: L, level: 2, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/coffee }
+    - { category: syrup, unit: L, level: 1, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/syrup }
+    - { category: vinegar, unit: L, level: 1, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/mixer-bottle/vinegar }
+    - { category: ice, unit: kg, level: 10, supplier: /world/eternal-city/idea/business/grocer, exemplar: /world/eternal-city/thing/ice }
+    - { category: coupe, unit: count, level: 12, supplier: /world/eternal-city/idea/business/restaurant-supply, exemplar: /world/eternal-city/thing/serving-vessel/coupe }
+    - { category: rocks, unit: count, level: 8, supplier: /world/eternal-city/idea/business/restaurant-supply, exemplar: /world/eternal-city/thing/serving-vessel/rocks }
+    - { category: highball, unit: count, level: 12, supplier: /world/eternal-city/idea/business/restaurant-supply, exemplar: /world/eternal-city/thing/serving-vessel/highball }
+    - { category: collins, unit: count, level: 4, supplier: /world/eternal-city/idea/business/restaurant-supply, exemplar: /world/eternal-city/thing/serving-vessel/collins }
+    - { category: pint, unit: count, level: 6, supplier: /world/eternal-city/idea/business/restaurant-supply, exemplar: /world/eternal-city/thing/serving-vessel/pint }
+    - { category: wine, unit: count, level: 6, supplier: /world/eternal-city/idea/business/restaurant-supply, exemplar: /world/eternal-city/thing/serving-vessel/wine }
+    - { category: flute, unit: count, level: 4, supplier: /world/eternal-city/idea/business/restaurant-supply, exemplar: /world/eternal-city/thing/serving-vessel/flute }
+    - { category: mug, unit: count, level: 4, supplier: /world/eternal-city/idea/business/restaurant-supply, exemplar: /world/eternal-city/thing/serving-vessel/mug }
+    - { category: copper-mug, unit: count, level: 4, supplier: /world/eternal-city/idea/business/restaurant-supply, exemplar: /world/eternal-city/thing/serving-vessel/copper-mug }

@@ -332,7 +332,7 @@ face) and the floor refuses *at the water*. The valley's first pit
 |---|---|
 | weathering ground | open (no roof, no walls) — heaps lie out the winter here; the brickmaster |
 | clay pit | the working; three quarry spades |
-| old pit | the pond; the **old moulding table**, its mould cut before the statute (`/world/terminus/country/hearts-delight/forms/old-brick`, `greenScale` 1.6 — a brick off it measures *off standard*) |
+| old pit | the pond; the **old moulding table**, its mould cut before the statute (`/world/terminus/forms/hearts-delight/old-brick`, `greenScale` 1.6 — a brick off it measures *off standard*) |
 | temper yard | the temper pit (a world row: the blend is CALLED the Delight's alluvial clay, which a trade row may not name — R4), pails, starting heaps of breeze and sand |
 | moulding shed | two brick tables; the gauging rod (`measure size`); the two moulders |
 | hacks | `enclosure: none`, a canvas `roof:` — rain kept off, the field's air (a frost still reaches a wet brick) |

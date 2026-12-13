@@ -1,0 +1,14 @@
+# The state outfit — what every house the Compact runs on Market Street
+# states alike (eternal-city-slate § 6k): the Prime Minister's office
+# appoints, and the house banks at Goodkin. The four shops and the
+# Compact Utility `extends:` this and state their own name and premises.
+# The live twin of the test world's crown outfit (plan C4).
+#
+# ABSTRACT: a kind is never an organization.
+abstract: true
+class: /platform/idea/Business
+data:
+  appointingAuthority:
+    kind: office
+    office: prime-minister
+  banksAt: goodkin

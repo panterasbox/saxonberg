@@ -37,7 +37,13 @@ import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import { MixinApi } from './mixin';
-import type { MixinSlice } from "../lib/persistence/PersistenceSlice";
+import type { MixinSlice, HostPlacement } from "../lib/persistence/PersistenceSlice";
+
+/** {@link PersistableApi.storedViewOf}'s answer: the asked fields, in order, and the captured place. */
+export interface StoredView {
+  fields: unknown[];
+  place: HostPlacement | null;
+}
 
 const LOGIC_PATH = "/platform/idea/api/persistable";
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -231,6 +237,22 @@ export class PersistableApi {
    */
   static storedField(scope: string, mixin: string, field: string): Promise<unknown> {
     return logic().storedField(scope, mixin, field);
+  }
+
+  /**
+   * ⭐ Several fields of `scope`'s record and its captured place, in ONE read,
+   * with nothing loaded (#303): the character-select roster describes a body
+   * it has not stood up. Each ask is `[mixin, field]`; the answers come back
+   * in the same order, `undefined` where no record carries one. `null` when
+   * the scope has no record at all. Gated to the player logic's roster read,
+   * its one caller.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
+  static storedViewOf(
+    scope: string,
+    asks: ReadonlyArray<readonly [mixin: string, field: string]>,
+  ): Promise<StoredView | null> {
+    return logic().storedViewOf(scope, asks);
   }
 
   /**

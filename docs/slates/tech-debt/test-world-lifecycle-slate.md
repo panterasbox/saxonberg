@@ -65,6 +65,15 @@ and names no placeholder content.** Rulings: a **test-only fixture pack**
 holds the scaffold nothing consumes; drives stage what they consume at
 runtime; content-specific drives live with their pack; two builds.
 
+⭐ **2026-12-11 — the placeholder content is one test-only pack.** The
+launch-world fold moved Terminus and every placeholder locality (ten packs:
+terminus, eternal-university, hearthworks, hearts-delight, hinkley-hills,
+hollow-mere, waponi-woo, rejection, newbie-wilds, world-seed) into
+`test-fixtures`, at their unchanged paths, beside the testbed. A live world
+boots none of it; a test that needs it names `test-fixtures`. Deferred: a
+manifest with more than one document root, which would let the eight
+re-pathed documents go back to their old keys.
+
 ## Build 2 (after build 1)
 
 - **The 62 infrastructure and trade pack drives** move into their packs and

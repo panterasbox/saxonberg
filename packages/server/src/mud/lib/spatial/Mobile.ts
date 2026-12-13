@@ -151,6 +151,14 @@ export interface TeleportOptions {
    * Ignored when `silent`.
    */
   cause?: MoveWords;
+  /**
+   * What happens to a hitched cart: `sever` (the default — the hitch
+   * slips and the cart stays) or `carry` (it goes with you, still
+   * hitched). Only a ride that moves the cart's place too passes `carry`
+   * (eternal-city D10, the TPA's plate). A seat is severed either way.
+   * A carried cart is said in the move's line (*…, with a handcart*).
+   */
+  hauling?: 'sever' | 'carry';
 }
 
 export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>(Base: TBase) {
@@ -337,22 +345,6 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
           'else you would type, or empty for nothing. It echoes like any ' +
           'command you run.',
       },
-      {
-        // ⭐ Teach once (alpha-places D8): the first ride through a TPA
-        // terminal says what happened, in full; every ride after is the
-        // console's chime. Here because the jump is a body's movement and
-        // every moving body with settings keeps it — a person and an NPC
-        // alike. The ride reads and writes it.
-        key: 'hints.tpa-jump',
-        type: SettingTypes.Boolean,
-        default: false,
-        lifetime: 'persistent',
-        description:
-          'Whether you have ridden a Teleport Authority terminal before. ' +
-          'The first ride is described in full; every ride after is the ' +
-          "console's chime. `settings unset hints.tpa-jump` to read the " +
-          'first one again.',
-      },
     ];
 
     /**
@@ -491,7 +483,10 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
        * from their wagon and is not told has been robbed by a mechanic;
        * one who is told has made a choice.
        */
-      const detached = detachForTeleport(self);
+      const carry = opts?.hauling === 'carry';
+      const carried =
+        carry && MixinApi.isHauling(self) && self.isHitched() ? self.getHauledCart() : null;
+      const detached = carried ? null : detachForTeleport(self);
       const previous = (this as unknown as Containable).getContainer();
       if (!silent && previous && detached) {
         // ⚠⚠ `toSelf` THROWS for a non-Sensor actor, and a teleporting
@@ -524,6 +519,10 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
       });
       if (!silent && previous) LocomotionApi.announceDeparture(move);
       ContainmentApi.move(this as unknown as Stuff & Containable, destination);
+      // ⭐ A carried cart goes where its hauler went, hitch standing (D10).
+      if (carried && MixinApi.isContainable(carried)) {
+        ContainmentApi.move(carried, destination);
+      }
       // D14 — ripple what is ON you. The `traverse` ripple's own shape:
       // walk the immediate slot level, `seen`-deduped, and carry each
       // occupant. Worn gear and a pack are contents and came along with

@@ -22,7 +22,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'client-surface-content.dirty.wire.test.ts',
-  packs: ['saxonberg-lounge', 'trade-hospitality', 'world-seed'],
+  packs: ['saxonberg-lounge', 'trade-hospitality', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 

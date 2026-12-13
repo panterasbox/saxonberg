@@ -4,13 +4,13 @@
 # has no address, so the board label is authored: Saxonberg.
 #
 # The stop's typed word is `saxonberg` (`teleport saxonberg`). It routes
-# to the lounge and to Market Street's console, and each routes back.
-extends: /system/tpa/thing/console
+# to the lounge and to Market Street's corner console; the lounge routes back.
+extends: /system/tpa/thing/kind/console
 data:
   seatIn: /world/saxonberg/thing/booth
-  keywords: [console, terminal, saxonberg]
+  keywords: [console, terminal, tpa, lever, plate, saxonberg]
   boardLabel: Saxonberg
   mainsRef: /world/saxonberg/thing/mana-main
   routes:
     - to: /world/lounge/thing/terminal
-    - to: /world/eternal-city/market-street/thing/console
+    - to: /world/eternal-city/thing/tpa-console

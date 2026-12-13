@@ -475,6 +475,16 @@ sustaining, you should be able to play the game without ever leaving the lounge 
 What it needs built: the cushioned floor as a middling rest surface, the low table, the logout and login lines; the first-waking line; the regulars' greeting moved
 to the first waking. Small — the launch-world or launch-walk build.
 
+## The restroom (2026-12-12) **[DECIDED — the owner]**
+
+Every body produces waste before the alpha ([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md)
+§ 1a), so the lounge needs a restroom. The owner: *"I kind of want it up/down stairs from the anchor room. It's a little
+weird but it doesn't fit my layout otherwise."* ⭐ **Downstairs** (the owner: *"restroom goes downstairs"*) — bar restrooms often are, and the cellar's plumbing
+is already there — **a few lockable stalls** serving the whole lounge (every budded room connects back to the anchor);
+occupied means you wait; a paused body never holds a stall. **Basins** for washing hands (the fecal-oral lesson); the
+waste goes to **an arcane reclaimer in the cellar**, unmade on the cellar's mana — the lounge has no river
+([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1c).
+
 ## Cleanup, and what the cushions keep (2026-12-12)
 
 - **What can be left in the lounge** — little: people log out with what they wear and carry; what they drop first is on

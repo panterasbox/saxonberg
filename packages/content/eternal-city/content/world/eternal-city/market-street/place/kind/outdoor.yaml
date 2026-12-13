@@ -1,9 +1,0 @@
-# Market Street's outdoors — the kind every open-air place on the street
-# extends (the three stretches, the trade court, the alley): open ground
-# under the outdoor sky, where the day's light and weather reach.
-#
-# ABSTRACT: a kind, never a place.
-abstract: true
-extends: /stuff/place/open-air
-class: /platform/place/Locale
-data:

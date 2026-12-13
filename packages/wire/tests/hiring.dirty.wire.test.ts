@@ -51,8 +51,8 @@ export const DIRTY_REASON =
 declareFile({
   file: 'hiring.dirty.wire.test.ts',
   // `saxonberg` ships the Moderators' Guild, its ad and the show's company
-  // (alpha-places D23); `terminus` the realm's rows (the banking hall).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg', 'terminus'],
+  // (alpha-places D23); `test-fixtures` the realm's rows (the banking hall).
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -908,7 +908,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(hiring!.also, text).toContainEqual({
         title: 'Shop hands',
         where: 'the testbed chandlery',
-        path: '/world/testbed/ads/shop-hands',
+        path: '/world/terminus/ads/testbed/shop-hands',
       });
       // ⭐ The anonymous read carries no participant: no handle, no answer, no note.
       for (const word of [
@@ -935,19 +935,19 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(ad.text, ad.text).toContain("Moderators' Guild — posted by the Moderators' Guild");
       // ⭐ From anywhere: the Lamplighters' ad is on nobody's board (its one
       // seat is full), yet its path still reads.
-      const closed = await say(reader, 'job ad /world/testbed/ads/lamplighters-guild');
+      const closed = await say(reader, 'job ad /world/terminus/ads/testbed/lamplighters-guild');
       expectOk(closed.r);
       expect(closed.text, closed.text).toContain("Lamplighters' Guild — posted by the Lamplighters' Guild");
       const none = await say(reader, 'job ad /world/terminus/ads/no-such-ad');
       expect(reasonOf(none.r), none.text).toBe('hiring-no-such-ad');
       expect(none.text, none.text).toContain("There is no ad '/world/terminus/ads/no-such-ad' you can apply to from here");
       // Reading is not applying: the path does not apply from off the board.
-      const apply = await say(reader, 'job apply /world/testbed/ads/lamplighters-guild');
+      const apply = await say(reader, 'job apply /world/terminus/ads/testbed/lamplighters-guild');
       expect(reasonOf(apply.r), apply.text).toBe('hiring-no-such-ad');
 
       const { text, hiring } = await frontHiring();
       expect(hiring!.guilds.map((g) => g.name), text).not.toContain("the Lamplighters' Guild");
-      expect(text, 'a closed ad is listed nowhere').not.toContain('/world/testbed/ads/lamplighters-guild');
+      expect(text, 'a closed ad is listed nowhere').not.toContain('/world/terminus/ads/testbed/lamplighters-guild');
       note("step 19: `job ad <path>` read the guild's ad and the closed Lamplighters' ad by path; a path naming nothing refused, and no apply off the board; the full Lamplighters' Guild has no box");
     }, 120_000);
   });

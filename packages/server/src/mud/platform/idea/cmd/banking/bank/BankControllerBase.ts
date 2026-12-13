@@ -83,17 +83,18 @@ export abstract class BankControllerBase<
 
   /**
    * ⭐ The counter's own voice around this verb's line (alpha-places D15):
-   * its `skin.greet` said first, its `skin.served` after the line — an
+   * its `skin.sale` said first, its `skin.served` after the line (the one
+   * counter vocabulary, shared with the shops' counters) — an
    * unset key says nothing, and so does a bank reached by its app with no
    * counter in front of you. IO only: the counter's row holds the words.
    */
   protected voiced(at: BankAt, line: Mml): Mml {
     const counter = at.counter;
     if (counter === null || !MixinApi.isAttendant(counter)) return line;
-    const greet = counter.getSkin("greet");
+    const lead = counter.getSkin("sale");
     const served = counter.getSkin("served");
     const body = served ? Mml.compose`${line} ${Mml.text(served)}` : line;
-    return greet ? Mml.compose`${Mml.text(greet)}\n${body}` : body;
+    return lead ? Mml.compose`${Mml.text(lead)} ${body}` : body;
   }
 
   /** The giver's account at this bank, or the `no-account` refusal. */

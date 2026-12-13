@@ -1058,6 +1058,23 @@ platform drive:
   prove inheritance and removal — agent-taxonomy),
   a low door, a window, a keyless gate, a climb, a named Building, two
   Localities. It is never consumed: drives use it and stage around it.
+  ⭐ The same pack is also the **reference world** (launch-world-fold,
+  2026-12-11): Terminus and every placeholder locality — the ten former
+  packs terminus, eternal-university, hearthworks, hearts-delight,
+  hinkley-hills, hollow-mere, waponi-woo, rejection, newbie-wilds and
+  world-seed — folded in at their unchanged paths (root `/world/terminus`).
+  A content drive that still walks a Terminus place lists **`test-fixtures`**
+  in its `packs:`, never one of the old ids. A live world boots none of it.
+  To boot the **narrowed live world** (the deploy's own set: every root
+  `@saxonberg/content-*` dependency minus the `testOnly` packs) on a dropped
+  database — the recipe is the header of
+  `packages/wire/tests/launch-world-fold-live.dirty.wire.test.ts`:
+
+  ```bash
+  pnpm --filter @saxonberg/server reset:db
+  SAXONBERG_PACKS="$(node -e 'const fs=require("fs");const p=require("./package.json");console.log(Object.keys(p.dependencies).filter(k=>k.startsWith("@saxonberg/content-")).map(k=>k.slice(19)).filter(id=>!/^testOnly:\s*true/m.test(fs.readFileSync("packages/content/"+id+"/pack.yaml","utf8"))).join(","))')" \
+  WIRE_BOOT=1 WIRE_PORT=2033 WIRE_BOOT_TIMEOUT=1800000 pnpm -C packages/wire exec vitest run <file>
+  ```
   ⚠ The pack is `testOnly: true` — it installs only in a test world
   (`SAXONBERG_TEST_WORLD=1`, which every owned, kept, CI and soak world
   sets) and the live world refuses it on every boot
@@ -1271,6 +1288,39 @@ keep: a suite that reset per file would pay four minutes per file. A
 Mongo snapshot/restore reset path would attack the right 150s, and is
 recorded as a candidate in the wire-suite growth slate rather than built
 — nothing today needs a reset mid-run.
+
+### ⭐ Remeasured 2026-12-12: the network was the boot (the local database)
+
+The content grew, and with it the boot. In `soakprobe`, cold (`reset:db`),
+through the wire harness with `WIRE_CPU_PROF` and a timestamped server log:
+
+| database | cold boot to listening | pack install | CPU idle |
+|---|---|---|---|
+| Atlas dev cluster | **16m15s** | ~7½ min (row-by-row writes) | **86%** |
+| local `mongo:7` (`tools/mongo-local`) | **4m13s** | **44 s** | 39% |
+
+**What it decided.** An Atlas boot spends most of its wall time waiting on
+round trips, not computing, so the snapshot/restore idea above would have
+saved only the writes; the reads back would still cross the network. Every
+worktree's dev and wire worlds run on the box's own MongoDB now:
+
+```bash
+tools/mongo-local up      # once per boot of the machine (it restarts with Docker)
+tools/mongo-local use     # once per worktree: points packages/server/.env at it
+tools/mongo-local status  # what is in it
+```
+
+`use` keeps the worktree's own `MONGODB_DATABASE` (one worktree, one
+database, unchanged) and refuses `saxonberg_demo`; `use --atlas` puts the
+Atlas line back. CI already ran its wire jobs on a throwaway `mongo:7`
+service, so dev, CI and the harness share one engine. The live box stays on
+Atlas.
+
+What is left of the 4 minutes is CPU, and spread thin (2026-12-12 profile):
+module loading through `tsx` (~30 s across the main and loader threads), the
+call-security proxy and gates (~20 s), `MixinApi.getAllFieldMeta` (~6 s, a
+cache candidate, but callers may mutate its result), GC ~10 s. No single
+cheap win; a further cut is its own build.
 
 ⚠ **The 38 seconds after the world opens were a dev-only compile
 watcher**: a full TypeScript watch program started at boot, ~2.4 GB of

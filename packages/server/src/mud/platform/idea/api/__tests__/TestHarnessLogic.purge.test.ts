@@ -46,7 +46,7 @@ beforeEach(() => {
     q.googleProfileId?.$in?.includes('g1') ? [user('u1', 'g1', ['p1'])] : []) as never);
   vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([]);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
-  vi.spyOn(PlayerApi, 'loadAvatarsForUser').mockResolvedValue([]);
+  vi.spyOn(PlayerApi, 'loadAvatarForUser').mockResolvedValue(null);
   vi.spyOn(CompactApi, 'officeRoster').mockResolvedValue([
     { key: 'minister-of-trade', holderPlayerId: 'p1' },
     { key: 'central-bank-governor', holderPlayerId: null },

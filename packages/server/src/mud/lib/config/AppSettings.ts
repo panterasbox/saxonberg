@@ -523,7 +523,8 @@ export const AppSettingKeys = {
    * `BORN_WITH_TRAVEL_NODES` in `lib/credential/`, three `/world/**`
    * paths hard-coded into the kernel — which of a realm's stops are
    * universally reachable is a REALM decision, and the paths are
-   * authored in `world-seed`. The seeded literal is empty, so a kernel
+   * authored in a realm pack (`saxonberg-lounge`'s settings name the
+   * lounge terminal). The seeded literal is empty, so a kernel
    * with no teleport pack has an empty floor and is *correct*.
    */
   fasttravelBornWithNodes: "fasttravel.bornWithNodes",
@@ -545,6 +546,28 @@ export const AppSettingKeys = {
    * *Calibrate at launch.*
    */
   tpaManaRateCell: "tpa.manaRate.cell",
+  /**
+   * TPA — the nominal mass of a PERSON's place on the plate, in kg
+   * (#283, eternal-city D11): the lift a person's fare pays for,
+   * whatever they weigh. Nobody is weighed for a fare.
+   */
+  tpaPlacePersonKg: "tpa.place.personKg",
+  /**
+   * TPA — the freight bands, in kg, as a JSON list ascending (#283): a
+   * hitched cart's place pays the lift of the first band at or above its
+   * real load; a load above the last band will not ride.
+   */
+  tpaPlaceFreightBandsKg: "tpa.place.freightBandsKg",
+  /**
+   * TPA — the Authority's ticket AGENCIES (fast-travel-slate § Ticket
+   * agencies): who may issue tickets, to which stops, to whom. JSON list
+   * of `{ agent, stops, to }` — `agent` a Business's identity path, `stops`
+   * the terminals it may issue to, `to` the document listing the people it
+   * may issue to (a venue's `venue-list`). A realm decision, authored by the
+   * realm's pack (the lounge grants Dave's Bar Market Street, to its
+   * runners), as `fasttravel.bornWithNodes` is; empty = no agencies.
+   */
+  tpaAgencies: "tpa.agencies",
 
   /**
    * Social-graph (attention management) — the reserved-baseline notify
@@ -3053,6 +3076,9 @@ export const AppSettingTiers: Readonly<
   fasttravelBornWithNodes: "B",
   tpaManaRateMains: "B",
   tpaManaRateCell: "B",
+  tpaPlacePersonKg: "B",
+  tpaPlaceFreightBandsKg: "B",
+  tpaAgencies: "B",
   socialBaselineRules: "B",
   socialDefaultColor: "B",
   socialIdleAfter: "B",

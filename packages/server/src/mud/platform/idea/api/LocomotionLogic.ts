@@ -928,7 +928,13 @@ interface Party {
 
 function partyOf(move: Move, logic: LocomotionLogic): Party {
   const mover = move.mover;
-  if (move.kind !== 'way') return { subject: mover, verbMode: null, with: '' };
+  if (move.kind !== 'way') {
+    // ⭐ A jump carries only what stays coupled through it: a cart that
+    // rode the plate with its hauler (the TPA's `hauling: carry`). One
+    // severed by the jump is already uncoupled and says its own line.
+    const cart = MixinApi.isHauling(mover) ? mover.getHauledCart() : null;
+    return { subject: mover, verbMode: null, with: cart === null ? '' : Mml.compose`, with ${Mml.thing(cart)}` };
+  }
   let subject: Stuff = mover;
   let verbMode: string | null = null;
   const clauses: Mml[] = [];
@@ -1045,7 +1051,7 @@ const DEFAULT_LINES: Record<Move['kind'], Record<'out' | 'in', string>> = {
     out: '{{ mover }} {{ verb }} {{ way }}{{ with }}.',
     in: '{{ mover }} {{ verb }} in{% if way != "" %} {{ way }}{% endif %}{{ with }}.',
   },
-  jump: { out: '{{ mover }} is gone.', in: '{{ mover }} is suddenly here.' },
+  jump: { out: '{{ mover }} is gone{{ with }}.', in: '{{ mover }} is suddenly here{{ with }}.' },
   errand: { out: '{{ mover }} leaves.', in: '{{ mover }} arrives.' },
 };
 

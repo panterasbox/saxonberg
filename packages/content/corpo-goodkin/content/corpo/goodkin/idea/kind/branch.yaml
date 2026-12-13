@@ -1,14 +1,31 @@
-# ⭐ A GOODKIN BRANCH — the Business a Goodkin counter belongs to. What
-# every branch states alike: it calls itself "Goodkin" on paper (the
-# lender's name on every loan it holds), Goodkin's own board appoints
-# (`committee` over `/corpo/goodkin`, never the city whose ground it stands
-# on), it sits inside the company (`parentOrganization`), it banks at
-# itself, and it is chartered — it may lend, take deposits and present
-# secured paper at the reserve's window. A branch states its own seats and
-# what it operates (alpha-places: the Terminus and Market Street branches
-# folded into this kind).
+# A Goodkin branch — what every branch of the bank states alike: Goodkin's
+# committee appoints, the corpo is its parent, it is chartered to bank,
+# and it banks at itself. A branch row states its name, its seats and its
+# premises. ABSTRACT: a kind is never an organization.
+# — from the Terminus branch row, where these were first argued:
+# ⭐ GOODKIN's board hires Goodkin's tellers — not the city.
 #
-# ABSTRACT: a kind is never an organization.
+# The city owns the district this counter stands in
+# (`/world/terminus/city/counting-houses` is the `terminus` group's), so the
+# committee over the GROUND would have been the wrong appointer, and
+# `entity` cannot name a corpo (that kind matches the principal's own
+# templatePath, and a Corpo is a mark, not an actor). The branch shipped
+# unauthored for exactly that reason.
+#
+# Giving each corpo its own `/corpo/<key>` branch and board group closes
+# it with no new authority kind: the committee here is Goodkin's, over
+# Goodkin's own ground, and the municipality satisfies it no more than a
+# stranger does.
+# The branch sits INSIDE the company — the first content consumer of
+# organization parentage. `organizationChainOf` walks it.
+# The bank banks at itself — Goodkin's own operating account is
+# custodied at Goodkin (the legitimate self-custody: the custodian IS
+# a bank).
+# ⭐ CHARTERED (economic bootstrap D19): Goodkin may lend, take deposits
+# and present secured paper at the reserve's window. The one member of
+# the closed vocabulary; the only chartered bank at launch.
+# Every branch calls itself "Goodkin" on paper — the lender's name on every
+# loan it holds (alpha-places).
 abstract: true
 class: /platform/idea/Business
 data:
