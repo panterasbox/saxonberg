@@ -1,0 +1,425 @@
+# Live ops — requirements
+
+> **Status:** DRAFT for the owner's review — nothing agreed. Every transcript line, name and default below is a
+> proposal. Forks the lenses decide are decided and name the limb; the true owner forks are the **Owner questions**
+> at the end.
+
+**Kind:** infra
+**Leads from:** kernel. The first consumers are the live box's next deploys: the floor (!857) and the launch-world
+fold (build-3) both owe a content reset today, and the first weekly notes (the week the build merges) are the first
+content.
+**Seed maturity:** [releases-slate](../slates/platform/releases-slate.md) is **designed** (2026-12-11, § 0–5
+decided, none of it built). [go-live-slate § The build queue](../slates/platform/go-live-slate.md), item 4, is a
+one-line scope. Issues #197, #46, #47, #255 and #281 are written, with causes.
+**Scope estimate:** about 6 waves, 17 blocking-drive steps, the platform pack and the client, plus the box's deploy
+tooling. One shared mechanism changes (the boot and install path: indexes and title drift), so the plan owes a
+census of who boots it.
+
+Go-live queue item 4. The alpha runs on one box that **follows master** (releases-slate § 1). A merge reaches the box
+and goes live in place when the engine can reload it. When it cannot, the world **pauses for an update**: a countdown
+every player sees, a shutdown save that finishes, a plain page while the box is down, and every player back where
+they stood. The game shows which version it runs, so a bug report can name it. Each Friday the week's changes are
+published in the game as a release, and every line carries its lineage: the merge, the issue, the law, the bill. The
+week also taught two things. A deploy owes the live database things that nothing records as data (content resets,
+stale indexes), and a stale unique index took the live world down (#281). This build makes those owings explicit and
+heals them at boot.
+
+## What already exists
+
+- **Hot reload, in the game.** `reload` (author) swaps a template's code in place and type-checks it. Verbs, rules
+  and logic re-resolve on their next use, while an object that already exists keeps the code it was made with until
+  it is made again ([hot-reload.md](../subsystems/hot-reload.md)).
+- **The deploy today** is a manual CI job (`deploy-dev`). The runner builds the client, and the box fast-forwards,
+  installs and **restarts**, which kicks every player. It stamps the build's commit and time, and today only the
+  stream overlay's card reads that stamp ([deployment.md § Build + deploy](../deployment.md)).
+- **The shutdown save** captures every persistable host, connected bodies included since db-performance W4. It
+  writes in bounded batches and logs `shutdown captured <n> … in <ms>`. On a loaded test world it now takes about
+  300 s, past the harness's grace (#197) ([persistence.md](../subsystems/persistence.md)).
+- **The client's reconnect machine**: a linkdead body is held, the client retries with backoff, and a successful
+  reconnect is seamless ([client-shell.md § Connection loss](../subsystems/client-shell.md)).
+- **`press`**, including `--kind changelog`. The **Compact press office** publishes it, and the executive appoints
+  that office. Releases survive the nightly reset and show in the front page's press room
+  ([press.md](../subsystems/press.md)).
+- **`pack sync`** reconciles a pack's rows into a live world. **`config`** is already a PM-only verb, so a PM-only
+  system verb has a precedent.
+- **`archive copy` / `archive log`** ([archive.md](../subsystems/archive.md)).
+- **deployment.md § Before a deploy** (written 2026-12-11): owed content resets and stale indexes, read by hand from
+  MR descriptions. In pre-alpha the reset is the whole database.
+- **The Bugs forum subject** and the promise that a reporter hears *"fixed in 2027.6"*
+  ([bug-tracking.md § 3](../bug-tracking.md)).
+- **In flight:** one-clock (build-2). The world clock **stands still while the server is down**, and its drive has a
+  restart step that reads that.
+
+**Therefore what is genuinely new here is:** the box following master by itself; a stated **deploy need** on every
+merge (live · new things only · content · restart · reset) that the box acts on; the `update` verb (read the version,
+schedule a pause); the countdown, the maintenance page and the self-refreshing client; the version shown in the
+client, on the front page, in `help` and on Bugs posts; the Friday notes draft with lineage; and four repairs: boot
+drops undeclared indexes (#281), install never skips rows silently (#46), the deploy fails loudly when the world does
+not come up (#47), and two archive copies never share a name (#255).
+
+## Goals
+
+- A merge that can go live without a restart **is** live on the box within minutes. No player is disconnected and
+  nobody clicks anything.
+- A merge that needs a restart **waits** until the PM schedules a pause, and a player can see that it is waiting.
+- A pause is announced in the game, never cuts off a save, and brings every player back where they stood with what
+  they held, with the world clock where it stopped.
+- Everyone can read the running version in the game, on the front page and in the client. A bug report carries it
+  without the reporter typing it.
+- Every Friday the week's changes are published in the game as a release from the Compact press office, and every
+  line cites its merge and, where they exist, its issue, law, bill and case.
+- A deploy never leaves the live database in a state a fresh world would not reach. Undeclared indexes are dropped
+  and named. Rows are never skipped silently. A world that does not come up fails the deploy and shows why.
+- What a deploy owes the live database is **data on the merge**, so the "read every MR's deploy note" step is no
+  longer done by memory.
+
+## Non-goals
+
+- **Resuming a durative act across a pause.** An act in progress at the pause stops as any interruption stops it. →
+  releases-slate, as a new open item added at `/finalize`.
+- **A restart without downtime** (two boxes, a staging server, hand-off) → releases-slate § 0, the destination,
+  *"a much later world."*
+- **The immutable prod box and tagged releases** → retired by releases-slate § 1. Its deployment.md section is
+  rewritten at `/finalize`.
+- **The box tracking an `authoring` branch for live edits** → deployment.md § In-runtime VCS, its own coordinated
+  migration. This build only guarantees that following master never clobbers a live edit (see *Surface decisions*).
+- **The game MCP reporting each contribution live** → publication-slate § 2, after launch.
+- **Pack semantic versions** → publication-slate § 5.5.
+- **Replying "fixed in" on Bugs threads** → the orchestrator's triage (bug-tracking § 3). It reads the notes this
+  build publishes.
+- **A general tool that migrates player state across a schema change** → data-and-backups-slate (*carry-over*),
+  sized by Owner question 2.
+- **Making the shutdown save faster** beyond "it always finishes and reports its time" → db-performance-slate. #197
+  stays open as the trend.
+
+## Placement
+
+**Kernel, platform pack.** Any private copy of the game needs to update without kicking players, show its version
+and heal its indexes, so this passes the step-0 test. The `update` verb's view belongs in the platform pack's
+`system` category, beside `config`. The weekly notes are content published under the Compact press office, which is
+the `compact` tree's and already exists. The box's deploy tooling lives with the deploy scripts. A second instance
+needs no code, only its own phase label and quiet hour.
+
+## Collisions
+
+- **The floor (!857) and the launch-world fold (build-3)** both owe a content reset. Whichever lands before this
+  build deploys the old way (deployment.md § Before a deploy). This build's first deploy reads every need recorded
+  since.
+- **one-clock (build-2):** the pause *is* the clock standing still. This build must not add a second notion of
+  downtime, so its restart step and one-clock's read the same thing.
+- **`reload` and live edits on the box.** An author's edit in the box's working tree and master's version of the same
+  file can disagree. Following master must never overwrite the edit (lens 2, below).
+- **The nightly copy and the nightly wipe** run at fixed hours. The quiet-hour pause must not land on either, and the
+  wipe's own status is Owner question 3.
+- **The Saturday show.** A pause during a broadcast is the PM's call. Nothing blocks it, and the countdown says what
+  is coming.
+- **The stream overlay's build card** already reads the build stamp. It moves to the same version wording as
+  everything else.
+
+## The surface
+
+### The command sheet
+
+| syntax | who | what |
+|---|---|---|
+| `update` | everyone, guests included | the running version, when it went live, and any scheduled pause; the PM also sees what is applied and what is waiting |
+| `update in <duration> [--reason <text>]` | the PM | schedule a pause; the duration names its unit (`10m`, `1h`) and the minimum is `1m` |
+| `update at <time> [--reason <text>]` | the PM | schedule a pause at a clock time (Pacific), or `at quiet` for the quiet hour |
+| `update cancel` | the PM | call off the scheduled pause |
+
+One view, one word. *Update* is the person's noun ("the world pauses for an update"), not *deploy* or *restart*,
+which are the operator's words (lens 2, the noun a person recognizes). There is no `version` verb: `update`, `help`
+and the client already answer it.
+
+### How a person gets the verb
+
+Innate. Reading needs nothing. Scheduling and cancelling ride the **Prime Minister's seat**, the same gate `config`
+uses, under Constitution IV.5 (*the executive maintains the means…*). Anyone else who tries is refused (below).
+
+### The transcript
+
+*All lines are proposals.*
+
+```
+> update
+Saxonberg 2026.51 · alpha — build 4c758d6, live since Sat 19 Dec 18:02.
+No pause is scheduled.
+```
+
+The PM, with work waiting:
+
+```
+> update
+Saxonberg 2026.51 · alpha — build 4c758d6, live since Sat 19 Dec 18:02.
+Live since the last pause: !868 audience writes, !874 restrooms.
+Waiting for a pause: !857 the floor — needs a restart and a content reset.
+No pause is scheduled.
+
+> update in 10m --reason "the floor opens"
+The world pauses for an update in 10 minutes. Last pause took 4 minutes.
+```
+
+A non-PM:
+
+```
+> update in 10m
+Only the Prime Minister schedules a pause.
+```
+
+Every connected player, in the scroll and in the status bar (the slate's decided wording for the first line):
+
+```
+The world pauses for an update in 10 minutes — the floor opens.
+The world pauses for an update in 5 minutes.
+The world pauses for an update in 1 minute.
+The world pauses now. Where you stand and what you carry are kept. Back in about 4 minutes.
+```
+
+An act in progress at the pause stops through the reason line it already has (*"Your stitching stops."*).
+
+While the world is down, the client's banner reads *"Updating — back in about 4 minutes"* instead of
+*"Reconnecting…"*. When the world returns:
+
+```
+The world resumes. Saxonberg 2026.51 · alpha.
+```
+
+Cancelled: `The update pause is called off.` The failure cases:
+
+```
+> update
+…
+Waiting: !880 failed to load — the old code is still running. (see the box's log)
+Waiting: src/…/Bar.ts has a live edit on the box; master's version is held until it is published or dropped.
+```
+
+### What others see
+
+- The countdown lines and the resume line, as above, on every connected client. Nobody sees a line for a hot reload:
+  it changes behavior and the version, and the Friday notes tell the story (lens 3a: the fiction is not interrupted
+  for what does not interrupt it).
+- **The maintenance page**, for anyone loading the site while the box is down: *"Saxonberg is paused for an update.
+  Back in about 4 minutes."* It refreshes itself.
+- **A newer client** after a hot reload gets a notice once: *"A newer Saxonberg is ready — refresh when convenient."*
+  It is never forced (teach once, never nag). After a pause the client refreshes itself, because the player was
+  already waiting.
+- **The weekly notes** in the press room and on the front page (the example below).
+
+### Names
+
+**Saxonberg 2026.51 · alpha**: the year and ISO week of the **build that is running**, with the phase beside it
+(releases-slate § 2). **build 4c758d6** is the commit. `.N`, the count of pauses in a week, appears only in the
+notes and the bug stamp. **update**, **pause**, **the quiet hour**. The deploy needs, which the PM reads in `update`:
+**live** · **new things only** · **content** · **restart** · **reset**.
+
+### Defaults and settings
+
+- Countdown marks at 10, 5 and 1 minutes. A pause scheduled sooner than 10 minutes starts at its first mark.
+- **The quiet hour** is a setting, default 5 a.m. Pacific, chosen to clear the nightly copy and the wipe.
+- The box looks for new merges every 5 minutes.
+- **The phase label** (`alpha`) is a setting.
+- The "back in about" estimate is **the last pause's measured time**, never a constant (lens 4: never promise what
+  you have not measured).
+- With nothing scheduled, nothing waiting is ever applied by itself. Whether that holds is Owner question 1.
+
+### Costs and who may
+
+- Reading the version: free, for everyone.
+- Scheduling a pause: the PM. Its cost is the downtime, which the countdown states.
+- **A client change costs CI minutes**, because the box never builds the client (deployment.md). A server or content
+  change costs nothing on the runner if the box pulls it itself. Owner question 1 decides who spends this.
+- Stating a merge's deploy need: the build that wrote it, in the MR. Review checks it like any other line.
+- Publishing the notes: whoever holds the Compact press office's publishing position. The PM appoints it and may
+  hold it.
+
+### What happens on its own
+
+- **The box follows master.** Each new merge is read for its stated need. *live* and *new things only* are applied in
+  place. *content* is reconciled into the live world. *restart* and *reset* wait for a pause. A merge whose code fails
+  to load leaves the old code running and is reported in `update`. Whether any of this needs the PM's word first is
+  Owner question 1.
+- **A merge with no stated need is treated as needing a restart.** The safe reading wins, so a forgotten note costs a
+  pause and never an outage.
+- **Boot drops every index nothing declares** (never `_id`) and names each one in the boot report (#281).
+- **Install never skips a row silently.** A pack title held by a former pack holder, and by no person or organization
+  of the realm, is the pack's, and it is re-granted. A title held by a person or organization is a sale, and the
+  install reports which rows it left and why. A row left out that an installed row extends is an install error that
+  names both rows (#46).
+- **The deploy waits for the world to answer** (about 10 minutes, the length of a cold boot). If it does not answer,
+  the deploy fails and shows the boot's tail (#47).
+- **A crash restart** has no countdown. The machine restarts the server and players come back from their last save.
+  That is the executive's emergency power (IV.7), and the week's notes say it happened.
+- **The archive's copies never share a name**, and a hand-made copy never pushes a nightly copy off the box (#255).
+
+### Who carries it
+
+The pause is the whole world standing still, so every body carries it alike: player, Cast, Extra, animal and
+construct. Nothing advances during it, crises included, because the one clock stops (one-clock). No kind is left
+out.
+
+### The law's notes
+
+- **Constitution IV.1, IV.3, IV.5**: the executive carries out the law by code, and the PM leads it and maintains the
+  means. `update` cites IV.5 and needs no new statute.
+- **IV.7 (emergency)**: a crash restart, or a security fix pushed without the countdown, is an emergency act. The
+  notes record it.
+- **Record Act Art. 3**: *"the nightly reset ends when the durable record lands"*. The archive landed (!799). Owed:
+  confirm the lapse on the box (Owner question 3).
+- **Owed, unless Owner question 2 says otherwise**: no provision today authorizes a *deploy* to drop member state. Art.
+  3 covers only the nightly reset.
+
+### The author's surface
+
+The build's author states the **deploy need** on the merge, as one of the five words plus a line saying why. The
+plan decides where it lives. This replaces the free-text *"deploy needs a content reset"* notes.
+
+### The examples it ships
+
+**The first weekly notes**, for the week the build merges, published live. They are the reference every later week
+copies, so each line is written as content: what a player would notice, in plain words, then its lineage. Lens 3b
+decided this: the notes are where a member sees *a bill became this change*. Illustration only:
+
+```
+Saxonberg 2026.52 — the week's changes            The Compact Press · Fri 25 Dec
+• The world can pause for an update with a countdown, and comes back where you were.
+    (!9xx · Constitution IV.5 · fixes #197, #47)
+• The floor sits: bills, each house's count, the Speaker elections.
+    (!857 · Votes Act art. 4)
+```
+
+### The screen
+
+- **Status bar, right end:** `2026.51 · alpha`. The tooltip reads *"Saxonberg 2026.51 · alpha — build 4c758d6, 19
+  Dec. Bug reports carry this."* During a countdown the same spot reads *"Update in 5 min"*.
+- **Front page footer:** the same line.
+- **`help`'s first line:** the same line.
+- **A Bugs post's header:** *"written in 2026.51+4c758d6"*, stamped when it is posted.
+- **The maintenance page:** one sentence, the estimate and the version coming back. No art.
+
+## Surface decisions
+
+- **Follow master, never overwrite a live edit.** If a file has an unpublished live edit on the box, master's
+  version of that file waits, and `update` names it. **Lens 2** (the bespoke case without breaking) decided this:
+  live authoring is the destination (releases-slate § 0), and following master cannot be the thing that breaks it.
+- **The version is the running build's week, not today's.** A box that has not updated says so. **Lens 1**
+  decided this: the version must be something a reader can derive (the commit's week), or bug reports lie.
+- **No hot reload is announced in the scroll.** **Lens 3a** decided this, and the notes carry the story.
+- **The client refreshes itself after a pause and only offers to after a hot reload.** **Lens 3a** decided this. A
+  pause has already interrupted the player, and a hot reload should not.
+- **A missing deploy need reads as *restart*.** This is the honest default and makes an outage unwriteable (lens 4:
+  fail closed).
+- **Title drift: no person deprived means no sale.** **Lens 7**: title protects a holder, and a former pack holder
+  is nobody's property.
+
+## Lens pass
+
+1. **Pedagogy.** No Discipline is exercised. The notes' lineage is the teachable part: a member can follow a
+   provision to the code that carries it out (IV.1's public citation, made visible weekly).
+2. **Creative expression.** In the ordinary case, an author merges and it goes live with no code and no click. In the
+   bespoke case, a live edit on the box is never clobbered. Personalization: n/a.
+3. **Immersion and participation.** 3a: the pause is plain and out of fiction, it never pretends to be weather, and
+   the world truly stands still. 3b: the bug stamp and the notes let a player's report become a cited fix, which is
+   the SDLC-as-democracy loop the owner named.
+4. **Values.** What a deploy may destroy has no derivable answer, so it is Owner questions 2 and 3. The estimate is
+   always measured, and the default fails closed.
+5. **Continuity.** Versions by date survive every phase (alpha → beta → Ratification), and `update` answers the same
+   in every one.
+6. **Economy.** It consumes CI minutes and downtime, and the owner pays (Owner question 1). It produces nothing
+   minted. A pause counts no play, which is correct.
+7. **Governance.** It judges no person. The PM's power to pause comes from IV.5, and an emergency restart comes from
+   IV.7 and is recorded in the notes. Entrenchment: grain (tier C). The countdown marks and the quiet hour are
+   settings.
+
+## The drive
+
+### Blocking drive
+
+On a local world unless marked. "Two clients" means two players connected, one of them seated as PM.
+
+1. `update` as a player: the version line, *No pause is scheduled.* — `instant` · player
+2. The status bar, the front page footer and `help` show the same version. A post in Bugs shows the stamp. —
+   `instant` · player
+3. `update in 10m` as the non-PM is refused with the line above. — `instant` · player
+4. The PM runs `update in 2m --reason "test"`. Both clients get the countdown lines and the status bar counts. —
+   `short` · player
+5. `update cancel`: both clients see *called off*. Nothing pauses. — `instant` · player
+6. ⭐ **Restart.** Player B is holding a handed item, standing in the bar, mid-act. The PM runs `update in 1m`. At zero
+   the act stops with its line, the save runs to completion, and its report names the count and time. A browser
+   loading the site sees the maintenance page. The world comes back, both clients reconnect on their own, B is in the
+   bar holding the item, `analyze time` reads where it stopped, and `update` shows *live since* now. —
+   `short` · staged
+7. **Hot reload:** a reloadable change (a verb's wording) lands on the followed branch. Within 5 minutes it is live,
+   neither client dropped, and the version's commit changed. — `short` · staged
+8. A change stated *restart* lands. It is not applied, and the PM's `update` lists it as waiting. — `instant` · staged
+9. A change stated *content* (a row's description) lands. It reconciles live, and `look` reads the new words. —
+   `short` · staged
+10. A change with no stated need lands. It waits as *restart*. — `instant` · staged
+11. A change that fails to load lands. The old code runs, the world stays up, and `update` reports it. — `instant` ·
+    staged
+12. A live edit on the box, then master changes the same file. The edit stands, and `update` names the held file. —
+    `instant` · staged
+13. A stale unique index is added by hand, then restart. The boot drops it and names it, and every pack installs. —
+    `short` · staged
+14. A pack's title is moved to a former holder, then restart. The title is re-granted and no row is skipped. Moved to
+    a player instead: the boot report names the rows left out. — `short` · staged
+15. A world that cannot boot: the deploy fails within its bound and shows the boot's tail. — `short` · staged
+16. `archive copy` twice in one minute: `archive log` shows two copies, neither overwritten, and the nightly copies
+    still kept. — `instant` · player (as the Archivist)
+17. **The notes:** the Friday draft for the week lists every merge with its lineage. The press officer posts it with
+    `press post … --as /compact/press --kind changelog`. It shows in the press room and on the front page. — `instant`
+    · player
+
+Light: no new place, so n/a. Restart: step 6.
+
+### Soak drive
+
+1. **A week on the box following master.** Every merge is either applied live or listed as waiting, and none is lost
+   or applied twice. — `span`
+2. **The save trend:** each pause's shutdown time is recorded, and it never exceeds the grace (#197's watch). —
+   `span`
+3. **Friday:** the notes publish, and a Bugs report from that week finds its fix cited. — `span`
+
+## Acceptance criteria
+
+- A player connected through a week of merges is never disconnected except by a pause they were warned of 10
+  minutes ahead, or by a recorded crash.
+- After every pause, each connected player is where they stood with what they carried, and nobody is missing a
+  handed item.
+- The countdown's estimate is within a factor of two of the pause it announces.
+- Anyone can read the running version without signing in (front page), and a Bugs post shows it unasked.
+- `update` names every merge since the last pause as live or waiting, and nothing is in neither list.
+- After a deploy, the live database's indexes are exactly those a fresh world builds. Each dropped index is in the
+  boot report.
+- No install leaves a row out without naming it. A world that does not come up fails its deploy visibly.
+- Two archive copies never share a name.
+- A release for the week is in the press room every Friday, each line citing its merge.
+
+## Owner questions
+
+1. **Who starts a deploy?** Context: releases-slate § 1 says *"a merge goes live"*. On 2026-12-11 you said deploys
+   happen only on your word, because they cost money. **Recommend:** the box pulls master itself and applies what
+   reloads live with no runner (server code and content: no CI minutes, no disconnect). Anything needing a client
+   build or a restart waits for the PM's `update`. *Alternatives:* (a) every deploy on the PM's word, as today;
+   (b) everything automatic, including restarts at the quiet hour.
+2. **May a deploy still drop the live database once the alpha opens?** Context: in pre-alpha a reset is the whole
+   database (your ruling, 12-11), and no law authorizes a deploy to drop member state. **Recommend:** from the first
+   January stream, a deploy may reconcile or reset content but never member state. A build that would lose member
+   state carries its own migration, or waits. A deliberate wipe is announced by a release at least 7 days ahead,
+   under a new Record Act provision. *Alternatives:* (a) whole-database resets allowed until the Reddit post;
+   (b) allowed any time, with the same notice.
+3. **The nightly wipe.** Context: Record Act Art. 3 says it ends when the durable record lands (the archive, !799,
+   12-08), and you said it goes before launch. **Recommend:** this build's first deploy disarms it on the box and
+   changes the front door's copy in the same change, citing Art. 3's lapse. *Alternatives:* (a) keep it until the
+   first January stream; (b) keep it until the Reddit post.
+
+## Cross-references
+
+- Seeds: [releases-slate](../slates/platform/releases-slate.md) § 0–5;
+  [go-live-slate § The build queue](../slates/platform/go-live-slate.md) item 4; issues #197, #46, #47, #255, #281.
+- [deployment.md](../deployment.md) § Build + deploy, § Before a deploy, § Runtime shape;
+  [hot-reload.md](../subsystems/hot-reload.md); [persistence.md](../subsystems/persistence.md) (the shutdown capture);
+  [client-shell.md](../subsystems/client-shell.md) (reconnect); [press.md](../subsystems/press.md);
+  [record-layer.md § The nightly reset](../subsystems/record-layer.md); [archive.md](../subsystems/archive.md);
+  [bug-tracking.md § 3](../bug-tracking.md); [publication-slate](../slates/platform/publication-slate.md) § 2, § 5.
+- In flight: one-clock (build-2, the clock stands still while down); the floor !857 and launch-world fold (build-3),
+  both owing a content reset.
