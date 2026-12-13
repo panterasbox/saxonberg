@@ -4,7 +4,7 @@
 # booth goes. Fares are per place (G6): the plate takes 1000 kg.
 extends: /world/eternal-city/thing/kind/street-console
 data:
-  seatIn: /world/eternal-city/place/trade-court
+  seatIn: /world/eternal-city/trade-court/place/trade-court
   keywords: [console, terminal, tpa, lever, plate, freight, "freight console", court, "trade court"]
   boardLabel: The Trade Court
   plateMaxKg: 1000

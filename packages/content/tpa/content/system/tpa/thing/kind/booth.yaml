@@ -18,6 +18,10 @@ data:
   _materialPath: /stuff/idea/material/alloy/brass
   # A cupboard's worth of air: one person and the console.
   interiorVolume: 2
+  # The booth's own light, so a look inside reads at night (a shut vessel
+  # keeps the street's light out).
+  adornments:
+    - { template: /system/tpa/thing/booth-tube, slot: light:tube }
   # What the street reads (alpha-places W9 — the street's words are the
   # row's, never the rider's): stepping in, stepping out by the door,
   # stepping out after a ride, and being shown out.

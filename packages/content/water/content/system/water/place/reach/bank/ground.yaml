@@ -1,7 +1,7 @@
 # A bank patch — the bank between a river's places, where you are walking
 # it (the river build, D25). Minted when somebody walks along the river
 # from a place on its bank; moved by their steps; gone when empty.
-extends: /stuff/place/open-air
+extends: /stuff/place/open-ground
 class: /system/water/place/BankPatch
 data:
   shortDescription: on the riverbank

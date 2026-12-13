@@ -8,17 +8,21 @@ import { openWorldAs, runCommand } from './helpers';
  * drive proves the booth, the doors and the counters over the wire; this
  * proves a person can read them.
  *
- *   1  the lounge: `teleport market` — the first-jump line, once
- *   2  `go out` onto Market Street's corner, and up the street to its far end
- *   3  back into the booth: `teleport saxonberg` — nothing about the jump; the booth's look
- *   4  out onto the Square
- *   5  the Post: `go back` — a keyed door refuses, in its plate's words
- *   6  the Buttonwood: `order coffee`
+ *   1  the lounge: `teleport saxonberg` — the first-jump line, once; the booth's look
+ *   2  out onto the Square
+ *   3  the Post: `go back` — a keyed door refuses, in its plate's words
+ *   4  the Buttonwood: `order coffee`
+ *   5  back into the booth: `teleport lounge` — nothing about the jump
+ *
+ * Market Street is the eternal-city pack's, and its walk is
+ * `launch-world-fold-walk` (the !861 merge dropped this walk's leg there).
  *
  * The newcomer is minted with no start location, so they arrive where every
  * new player arrives — the lounge, where the Teleport Authority's terminal
  * stands — with the Arrival Note's coin in hand (a test character arrives as
- * a newcomer does).
+ * a newcomer does). ⚠ The born-with floor is the lounge alone, so a
+ * newcomer reaches Saxonberg on the Moderators' Guild's ticket (W11b, which
+ * puts the guild's join ahead of step 1).
  */
 
 const FIRST_JUMP =
@@ -41,40 +45,35 @@ async function sayAwaiting(page: Page, cmd: string, reply: RegExp | string, time
 
 test.setTimeout(600_000);
 
-test('the alpha places: the lounge → Market Street → Saxonberg, the first jump, a keyed door, a coffee', async ({ browser }) => {
+test('the alpha places: the lounge → Saxonberg, the first jump, a keyed door, a coffee, the way home', async ({ browser }) => {
   const walker = await openWorldAs(browser, 'alpha-places');
   const page = walker.page;
   try {
-    // 1 — the first jump, from the lounge's terminal.
-    const first = await sayAwaiting(page, 'teleport market', FIRST_JUMP, 120_000);
+    // 1 — the first jump, from the lounge's terminal, into the Square's booth.
+    const BOOTH = 'A small booth of brass and green enamel';
+    const first = await sayAwaiting(page, 'teleport saxonberg', FIRST_JUMP, 120_000);
     expect(first).not.toContain('The console chimes.');
-    await sayAwaiting(page, 'look', 'A narrow booth of brass riveted to green enamel');
+    await sayAwaiting(page, 'look', BOOTH);
 
-    // 2 — out onto the corner, and up the street (American English: *Gray*).
-    await sayAwaiting(page, 'go out', 'Gray slabs run between green iron lampposts');
-    await sayAwaiting(page, 'go north', 'Halfway up the street the shopfronts turn their faces');
-    await sayAwaiting(page, 'go north', 'The street stops dead at a high blank wall');
-    await sayAwaiting(page, 'go south', 'Halfway up the street');
-    await sayAwaiting(page, 'go south', 'Gray slabs run between green iron lampposts');
-
-    // 3 — every jump after the first says nothing of itself (W9): the
-    // booth's look is how you know you went.
-    await sayAwaiting(page, 'go booth', 'A narrow booth of brass riveted to green enamel');
-    const again = await sayAwaiting(page, 'teleport saxonberg', 'A narrow booth of brass riveted to green enamel', 120_000);
-    expect(again).not.toContain('You pull the lever');
-    expect(again).not.toContain('The console chimes.');
-
-    // 4 — the Square.
+    // 2 — the Square.
     await sayAwaiting(page, 'go out', 'an empty plinth of polished black stone');
 
-    // 5 — the Post's back room is a keyed door: refused, the plate's words.
+    // 3 — the Post's back room is a keyed door: refused, the plate's words.
     await sayAwaiting(page, 'go northeast', 'THE SAXONBERG POST');
     await sayAwaiting(page, 'go back', /door is locked\. MODERATORS ONLY\./);
 
-    // 6 — a coffee at the Buttonwood: the barista's words, the posted price.
+    // 4 — a coffee at the Buttonwood: the barista's words, the posted price.
     await sayAwaiting(page, 'go southwest', 'an empty plinth of polished black stone');
     await sayAwaiting(page, 'go northwest', 'A long room paneled in walnut');
     await sayAwaiting(page, 'order coffee', /The barista pours you a coffee\. That's (?:⊙2|2 zorkmids)\./, 120_000);
+
+    // 5 — every jump after the first says nothing of itself (W9): the
+    // room's look is how you know you went.
+    await sayAwaiting(page, 'go southeast', 'an empty plinth of polished black stone');
+    await sayAwaiting(page, 'go booth', BOOTH);
+    const again = await sayAwaiting(page, 'teleport lounge', /Pantera's Box Lounge/, 120_000);
+    expect(again).not.toContain('You pull the lever');
+    expect(again).not.toContain('The console chimes.');
   } finally {
     await walker.close();
   }

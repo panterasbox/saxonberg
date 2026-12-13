@@ -81,8 +81,7 @@ and structurally the kernel's. Three things moved:
 | `packages/server/src/mud/platform/idea/cmd/movement/TeleportController.ts` | **the verb** — free movement + the anchored spell, delegating the ride; bare `teleport` is `TeleportBareController` (*Teleport where?* + the node's `boardHint()`) |
 | `packages/content/tpa/src/lib/FastTravel.ts` | the node mixin — routes, board, timetable, `boardLabel`, `priceRide`/`quoteRide`, `sellTicket`, and `ride()`: everything the NETWORK decides |
 | `packages/content/tpa/src/thing/TpaTerminal.ts` | the concrete terminal: a node that runs on mana |
-| `packages/content/tpa/src/thing/TpaBooth.ts` | ⭐ **the booth** — the room a standard stop's console stands in: one at a time, the house rule's clocks ([The booth](#-the-booth--the-standard-stop)) |
-| `packages/content/tpa/src/idea/BoothList.ts` | the Authority's list of who kept a booth too long — a register (`/system/tpa/idea/booth-list`) |
+| `packages/content/tpa/src/thing/TpaBooth.ts` | ⭐ **the booth** — an optional enclosure a console stands in: one at a time, the house rule's clocks, the street's words ([The booth](#-the-booth--the-standard-stop)) |
 | `packages/content/tpa/src/thing/TravelCard.ts` | the carryable instrument |
 | `packages/content/tpa/src/thing/TravelTicket.ts`, `TicketWindow.ts` | the one-ride paper ticket and the fixture that sells it |
 | `packages/content/tpa/src/idea/cmd/tpa/` | `TpaBoardController`, `TpaRegisterController`, `TpaTicketController`, `ProcureCardController` |
@@ -391,25 +390,25 @@ refuses with *that stop isn't on your pass yet — reach it once on foot and
 `tpa register`, or ride there on a ticket*.
 
 **Born-with floor:** every credential is born registered for the nodes
-the **authored** `fasttravel.bornWithNodes` names — since alpha-places
-(D22) **the lounge terminal** and **the two booth consoles**, Market
-Street's (`/world/eternal-city/market-street/thing/console`) and
-Saxonberg's (`/world/saxonberg/thing/console`) — the documented exception to
-"reach-before-travel". The lounge has no foot path to the rest of the world,
-so the alpha's front door and the two places it rides to are universally
-reachable by design, and the lounge floor node makes the free return to
-Dave's Bar work even for a fresh player who never explicitly registered it.
-A test that needs another stop on a fresh pass (a Terminus gate, the
-newbie-wilds crossroads) sets the key in its own setup.
+the **authored** `fasttravel.bornWithNodes` names — **the lounge terminal
+alone** (fast-travel-slate § Ticket agencies item 5, the owner 2026-12-12;
+the saxonberg-lounge pack ships the value). The documented exception to
+"reach-before-travel": the lounge has no foot path to the rest of the
+world, so the free return to Dave's Bar works even for a fresh player who
+never registered it. Every other stop is reached on a **ticket** — Dave's
+Bar issues Market Street's by hand to its runners; the Moderators' Guild
+issues Saxonberg's on joining (W11b) — and the first trip registers it. A
+test that needs another stop on a fresh pass (a Terminus gate, a drive's
+Saxonberg leg) sets the key in its own setup.
 The floor is preserved across hydration (the `TravelCredential` record's
 `fromData` unions saved entries on top of it, never clearing).
 
 ⭐ **It is authored DATA, not a code constant** (D12/AC22). It was three
 `/world/**` paths hard-coded in `lib/credential/Credential.ts` — content
 paths in the kernel, which is exactly what the pack cut exists to
-remove. *Which* stops every traveler is born knowing is a
-front-door decision, so the values live in `platform`'s
-`settings/world/fasttravel.yaml` (in `world-seed` until alpha-places); the code fallback is
+remove. *Which* stops every traveler is born knowing is a realm decision,
+so the value lives in the realm pack that owns the front door
+(`saxonberg-lounge`'s `settings/lounge.yaml`); the code fallback is
 **empty**, so a kernel with no teleport pack has an empty floor and is
 correct rather than born registered for stops that do not exist.
 
@@ -519,22 +518,22 @@ over the pack's two kinds (`/system/tpa/thing/kind/booth`, `…/kind/console`).
 The console seats its booth in its own `onCreate`; the booth has none.
 
 - **The booth's house rule.** One at a time (`canEnter`: *Someone is in the
-  booth.*); an arrival who stays is chimed at after `arrivalWaitS` (*The
-  console chimes.*) and shown out `showOutWaitS` later (*The console chimes
-  twice and the door folds open.*), both on the **game** clock and cancelled
-  when they leave; an inbound rider takes priority — the ride calls
+  booth.*); an arrival who stays is asked after `arrivalWaitS` (*The
+  console chimes twice: please step out.* — the occupant's one line, a
+  warning before a move) and shown out `showOutWaitS` later, both on the
+  **game** clock and cancelled when they leave; an inbound rider takes priority — the ride calls
   `clearForArrival()` on the destination's booth first, so an arrival never
   fails. A free-standing console (the freight console on Market Street's
   dock, the lounge's pillar) has none of this: nobody stands *in* it.
-- **The lines.** The ride asks its node's housing — `FastTravelMixin` reads
-  its container and checks `instanceof TpaBooth`, in-pack — and a node with
-  no booth narrates as shipped. Booth: *Sasha steps into the TPA booth.* ·
-  *The console chimes.* · *The console in the TPA booth chimes, and Sasha
-  steps out.* Free-standing: *Sasha pulls the lever at the TPA console. It
-  chimes, and she's gone.* · *The TPA console chimes, and Sasha is standing
-  beside it.* A character's first jump ever says the long line once
-  (`Avatar.teachOnce('tpa.first-jump', …, { times: 1 })`) in place of the
-  chime. `Mobile.teleport` carries the lines as its `narration` option.
+- **The lines** — the rooms', never the rider's (alpha-places W9; see
+  [The jump's words](#the-jumps-words)). The ride asks its node's housing —
+  `FastTravelMixin` reads its container and checks `instanceof TpaBooth`,
+  in-pack. Booth: the street reads the booth kind row's words. Free-standing:
+  the ride is the CAUSE and words its own move (`Mobile.teleport`'s
+  `cause`): *Sasha pulls the lever at the TPA console and is gone.* · *The
+  TPA console chimes, and Sasha is standing beside it.* A character's first
+  jump ever says the long line once (`Avatar.teachOnce('tpa.first-jump', …,
+  { times: 1 })`) — the one line the rider reads.
 - **Fares per place** (#283). `priceRide` returns `places`: the rider, then a
   hitched cart. Each place pays the route `fee`, its network share and the
   arrival surcharge; its mana part is the lift of that place's **nominal**
@@ -549,14 +548,15 @@ The console seats its booth in its own `onCreate`; the booth has none.
   the plate, blocks with `overloaded` — *The console stays dark: the plate
   is over its load.* — before any draw or charge.
 - **A cart on the TPA.** `teleport`'s `hauling: 'carry'` option (passed only
-  by the ride) moves a hitched cart with its hauler and keeps the hitch;
-  every other teleport still severs it ([logistics.md](./logistics.md)).
+  by the ride) moves a hitched cart with its hauler and keeps the hitch, and
+  the move's line says it (*…, with a hand truck.* — `Move`'s party clause
+  for a jump); every other teleport still severs it ([logistics.md](./logistics.md)).
   A cart that would not fit the arrival room (`fitRefusal` — a booth, a
   small room) blocks the quote with the tape measure's reason and *The
   cart won't fit.*, before any draw or charge.
-- **The location graph** reads a console's `seatIn` through one hop: a
-  `seatIn` row whose own data has a `seatIn` (the booth) answers that place,
-  so Market Street's stop stays on the map.
+- **The location graph** follows a console's `seatIn` row to row (bounded)
+  until a row seats in nothing: the booth answers the place it stands in,
+  so Market Street's and Saxonberg's stops stay on the map.
 
 ### Ticket agencies (fast-travel-slate § Ticket agencies)
 
@@ -808,33 +808,24 @@ supply-neutral) so the split holds either way. P&L categories `fare` /
 
 ## ⭐ The booth — the standard stop
 
-(alpha-places, 2026-12-11; the design is fast-travel-slate § The TPA booth.)
-**A standard TPA stop is a booth on a corner** — street furniture you step
-into, one person at a time. The booth is not a terminal: it is the ROOM,
-and the console inside it is an ordinary `TpaTerminal` row seated in it.
-**There is still one terminal class.** A ride arrives in the console's
-container (`getArrivalRoom()`), which is now the booth, so nothing in the
-network changed to land a rider inside one.
+(alpha-places, 2026-12-11, merged with eternal-city's booth at the !861
+merge, 2026-12-13; the design is fast-travel-slate § The TPA booth.) A
+stop may be a **booth on a corner** — street furniture you step into, one
+person at a time — around the ordinary console (above). Market Street's
+corner and Saxonberg's Square each have one.
 
 **A booth anywhere is two short rows and a prop line** (lens 2):
 
 | row | extends | states |
 |---|---|---|
-| `<place>/thing/booth` | `/system/tpa/thing/booth` (`TpaBooth`, abstract) | `seatIn` its place; its paint |
-| `<place>/thing/console` | `/system/tpa/thing/console` (`TpaTerminal`, abstract) | `seatIn` the booth; `keywords` (the stop's word); `boardLabel` (**required** — a vessel has no address to name the stop by); `routes`; `mainsRef` |
-| `<place>/thing/mana-main` | `/system/arcana/thing/mana-main` | `seatIn` the booth |
+| `<place>/thing/booth` | `/system/tpa/thing/kind/booth` (`TpaBooth`, abstract) | `seatIn` its place; its paint, as a detail |
+| `<place>/thing/console` | `/system/tpa/thing/kind/console` (`TpaTerminal`, abstract) | `seatIn` the booth; `keywords` (the stop's word); `boardLabel` (**required** — a vessel has no address to name the stop by); `routes`; its supply (`mainsRef` or `bornWithCell`) |
 
-…and the place lists the booth in its `props:`. The booth kind carries the
-interior's words, `interiorVolume`, `open: false` (the ribbed glass: a shut
-vessel keeps its light, sound and smell in), its material, its light (the
-glass tube, an `adornments:` fixture, so a look inside reads at night) and
-the four clocks. The console kind carries `directionality: both`,
-`capacityTau`, `armingFloorTau`.
-
-`TpaBooth` is `SingletonMixin(FixtureMixin(SealableMixin(ExitableVessel)))`,
-`fixedInPlace`. ⚠ **Singleton is load-bearing**: the console's `seatIn`
-goes through `ContainmentApi.resolveLanding`, which CLONES anything that is
-not a singleton — a non-singleton booth would get a second, empty copy.
+The booth kind carries the interior's words, `interiorVolume`, `open:
+false` (the ribbed glass: a shut vessel keeps its light, sound and smell
+in), its material, its light (`booth-tube`, an `adornments:` fixture — a
+vessel is not a place, so it has no `lighting:`, and a shut booth at night
+is dark without one), the two waits and the street's words.
 
 ### The house rule
 
@@ -842,76 +833,45 @@ The TPA Authority's house rule on its own premises (the House Rules Act);
 the machine is its staff. It binds any body — nothing asks whether the
 occupant is a player — and things carried in are not bodies.
 
-- **One at a time.** `canEnter` — the walker's gate only — refuses
-  `/system/tpa/reasons/booth-occupied` while a body is inside, and
-  `/system/tpa/reasons/booth-listed` while the walker is on the list. A
-  place's `canEnter` is sync and a reason's row is read async, so the hook
-  hands back the refusal (`EntryVeto`) and the crossing words it — the
-  shape a mover's `beforeTraverse` already had.
-- **An arrival is never refused.** A teleport asks no place; the booth
-  sees the arrival in `onContainableAdded` (a body whose `from` is not the
-  booth's own place came by the gate), shows any body already inside out
-  first-come, and marks the arrival. **That show-out never counts.**
-- **The clocks are the game clock**, row-authored in game seconds:
-  `askAfterS: 120` (*The console chimes twice: please step out.*) and
-  `showOutAfterS: 360` (shown out). Both are cancelled when the arrival
-  leaves, and with the booth.
-- **Showing out is a MOVE, not a crossing** (`ContainmentApi.move` to the
-  booth's place between the two movement lines, then the occupant's look):
-  a crossing can be refused by the body; the guarantee cannot. The one
+- **One at a time.** `canEnter` — the walker's gate only — refuses *Someone
+  is in the booth.* while a body is inside.
+- **An arrival is never refused.** The ride clears the destination's booth
+  first (`clearForArrival`, the occupant shown out) and then marks the
+  arrival (`noteArrival`).
+- **The waits are the game clock**, row-authored in game seconds:
+  `arrivalWaitS` (the ask — *The console chimes twice: please step out.*,
+  the occupant's one line) and `showOutWaitS` after it (shown out). Both
+  are cancelled when the arrival leaves, and with the booth.
+- **Showing out is a crossing, then the gate.** The occupant leaves by the
+  way out (the street reads `shownOutWords`); a body the way refuses
+  (asleep, seated) is put out by a teleport in the same words. The one
   shown out reads no line about it — the street's look says it (W9).
-- **The list.** Only a `kept` show-out **after the ask** is noted. One
-  document, `/system/tpa/records/booth-list` (kind `tpa-booth-list`,
-  `{ marks: { subject, atS }[] }`, `subject` the identity path). A body is
-  listed when `listAfter` (3) marks fall inside one game day, until the
-  last of them plus `listTermS` (one game day) — **derived on read; nothing
-  is scheduled to lift it.** Every booth reads the one list. The Authority's
-  holder reads and edits the document by path; that is the appeal's remedy.
-
-⚠⚠ **The list is filed through a REGISTER** (`BoothList`, the
-`RegistrarMixin` shape the water ledger and the herdbook use), not
-`DocumentApi.save`. A show-out happens in a world-clock callback where
-nobody is acting, and the ordinary save admits a *person* holding title —
-never an object (`booth-checks.integration.test.ts` keeps the proof). The
-register keeps the Authority's own book under its own extent. Its writes
-run one at a time through one promise chain, each reading the document
-fresh inside it; the booths read a copy it holds (a sync `canEnter` cannot
-wait), refreshed after every write and whenever a listed walker is refused.
 
 ### The jump's words
 
 ⭐ **The rider is told nothing about having moved** (alpha-places W9) — the
 booth's look says where they are. One line is the exception, a teaching
-line said once: `FastTravel.ride` passes `Mobile.teleport` the cause's
-`self` on **the first ride a body ever takes** — *You pull the lever.
-Something in the cabinet hisses, the glass tube flares white, a chime rings
-out, and for a heartbeat nothing moves.* Every ride after says nothing; the
-peers on both sides read the jump's line (*Sasha is gone.* / *Sasha is
-suddenly here.*), built from the move
+line said once: the first ride a character ever takes says *You pull the
+lever. Something in the cabinet hisses, the glass tube flares white, a
+chime rings out, and for a heartbeat nothing moves.*
+(`Avatar.teachOnce('tpa.first-jump', …, { times: 1 })` — the shipped
+teach-once store, a `hints.tpa.first-jump` setting). Every ride after says
+nothing to the rider; the rooms read the move's line, built from the move
 ([messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)).
 
-The mark is the traveller's own setting `hints.tpa-jump` (declared on
-`MobileMixin`, read and written through `EnvironmentMixin`), so a person and
-an NPC with settings are marked alike. It is not `teachOnce` (that speaks
-its own line, twice).
-
-What the street reads is the booth's, and every sentence is its kind ROW's
-(`/system/tpa/thing/booth`): `doorWords:` for its two ways (the vessel's
-WAY tier, `ExitableVessel.exitWords`), `arrivedWords` for the way out while
-the one who arrived by the gate is inside, `shownOutWords` for a show-out
-(the CAUSE tier). A booth elsewhere names itself in its own row.
+What the street reads at a booth is the booth's, and every sentence but the
+chime is its kind ROW's (`/system/tpa/thing/kind/booth`): `doorWords:` for
+its two ways (the vessel's WAY tier, `ExitableVessel.exitWords`),
+`arrivedWords` for the way out while the one who arrived by the gate is
+inside, `shownOutWords` for a show-out (`TpaBooth.exitWords` picks).
 
 | moment | the booth's place reads | from |
 |---|---|---|
 | a walker steps in | *Sasha steps into the TPA booth.* | `doorWords.in.messageOut` |
-| they ride away | *The console chimes.* | the booth itself (`onContainableRemoved`, to anywhere but the street) |
+| they ride away | *The console chimes.* | `TpaBooth.chime()`, called by the ride |
 | an arrival walks out | *The console in the TPA booth chimes, and Sasha steps out.* | `arrivedWords` |
 | anyone else walks out | *Sasha emerges from the TPA booth.* | `doorWords.out.messageIn` |
 | a show-out | *The console in the TPA booth chimes twice, and Sasha steps out.* | `shownOutWords` |
-
-The arrival's mark is cleared by `onExited`, after the crossing has said
-its line — `onContainableRemoved` fires mid-crossing, before the arrival
-sentence is read.
 
 ## Terminus — the transit hub (network content)
 

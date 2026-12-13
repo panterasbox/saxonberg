@@ -122,6 +122,13 @@ export default class TpaBooth extends BoothChassis {
   /** The body being shown out right now — the way out says the cause's words. */
   private showingOut: Stuff | null = null;
 
+  public setArrivedWords(v: string | null): void {
+    this.arrivedWords = TpaBooth.words(v, "arrivedWords");
+    this.restateExits();
+  }
+  public setShownOutWords(v: string | null): void {
+    this.shownOutWords = TpaBooth.words(v, "shownOutWords");
+  }
   public setArrivalWaitS(v: number): void {
     this.arrivalWaitS = TpaBooth.nonNegative(v, "arrivalWaitS");
   }
@@ -247,6 +254,12 @@ export default class TpaBooth extends BoothChassis {
   private cancelWaits(): void {
     for (const h of this.waits) h.cancel();
     this.waits = [];
+  }
+
+  /** A line of the street's words, or null for none; anything else is an authoring error. */
+  private static words(v: unknown, field: string): string | null {
+    if (v === null || typeof v === "string") return v;
+    throw new TypeError(`TpaBooth.${field} must be a string, got ${typeof v}`);
   }
 
   /** A wait in game seconds, refused when it is not one. */

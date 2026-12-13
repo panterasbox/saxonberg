@@ -40,5 +40,4 @@ data:
       destination: /world/eternal-city/place/corner
       media: [ground]
   props:
-    - /world/eternal-city/thing/bank-counter
-    - { template: /world/eternal-city/thing/ceiling-light, count: 2 }
+    - /world/eternal-city/goodkin/thing/bank-counter

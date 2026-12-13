@@ -1,6 +1,6 @@
 # The colorman's yard (paint D20) — open to the sky: the quern where oil is
 # pressed and earths ground, and a lean-to shed against the back wall.
-extends: /stuff/place/open-air
+extends: /stuff/place/open-ground
 class: /platform/place/Locale
 data:
   coords: { x: 0, y: 1, z: 0 }

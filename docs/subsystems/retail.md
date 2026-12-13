@@ -412,10 +412,12 @@ decides; `BuyController` passes the count and prints what comes back):
   count over one with `ForSale.countRefusal` (the `count-not-taken` row),
   never one sold and nothing said. The `stocks` brain still buys one at a
   time (it passes no count).
-- **The voice** (D15) — the counter's `skin` (`AttendantMixin`) gains two
-  keys: `greet`, said on its own line before the outcome, and `served`,
-  said after it on the same line. An unset key says nothing; a refusal is
-  never voiced. The bank verbs say the same two keys around their own line
+- **The voice** (D15, one vocabulary with eternal-city D3) — the counter's
+  `skin` (`AttendantMixin`): `sale`, said before the outcome (the shelf's
+  `bought` leads with it), and `served`, said after it on the same line;
+  `tradeOnly` is a trade-only counter's refusal. An unset key says nothing;
+  a refusal is never voiced but by `tradeOnly`. The bank verbs say `sale`
+  and `served` around their own line
   (`BankControllerBase.voiced`), so a branch of machines reads *Hello,
   neighbor.* / *You deposit ⊙20. There you go, neighbor.* — `BankCounter`
   composes `AttendantMixin` for it (its row states `staffingPolicy` and

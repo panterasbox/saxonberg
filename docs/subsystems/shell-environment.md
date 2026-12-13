@@ -382,7 +382,8 @@ warm shell.
 
 `MobileMixin` declares two movement settings: `movement.defaultMode` (the
 standing pace `go` walks at) and `movement.arrivalCommand` (what runs for
-you on arriving — `look`), plus the `hints.tpa-jump` teaching mark.
+you on arriving — `look`). (The TPA's first-jump mark is `Avatar.teachOnce`'s
+`hints.tpa.first-jump`.)
 ⛔ The eight `messages.movement.*` templates it used to declare are **gone**
 (alpha-places W9): a movement line is built from the move, not written by
 the mover — see [messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move).

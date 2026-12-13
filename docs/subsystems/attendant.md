@@ -57,12 +57,15 @@ Authored on the seed, read by the substrate:
   elsewhere, never a lockout) or `self-service` (a bounded machine, no human).
 - **attendDurationMs** — 0 = instant (a soda) / a real dwell (a loan talk).
 - **skin** — the diegetic strings (the poke, the eviction nudges): the anti-grief
-  *is* the characterization. ⭐ Two more keys are the counter's own voice
-  (alpha-places D15): `greet`, said before a sale's outcome, and `served`,
-  after it — *The register rings.* / *You buy … There you go, neighbor.* No
-  default: an unset key says nothing. `Stock.sell` composes them into its
-  line; the bank verbs print them around theirs (`BankCounter` attends for
-  it). See [retail.md](./retail.md).
+  *is* the characterization. ⭐ Three more keys are the counter's own voice
+  — one vocabulary (alpha-places D15 + eternal-city D3, joined at the !861
+  merge): `sale`, said before a sale's outcome, `served`, after it, and
+  `tradeOnly`, a trade-only counter's refusal — *The register rings. You
+  buy … There you go, neighbor.* No default: an unset key says nothing
+  (except `tradeOnly`, which a trade-only row must write). The shelf says
+  `sale` in its line, `Stock.sell` adds `served`; the bank verbs print
+  `sale` / `served` around theirs (`BankCounter` attends for it). See
+  [retail.md](./retail.md).
 
 ## The two anti-grief guards (completeness requirements, not options)
 

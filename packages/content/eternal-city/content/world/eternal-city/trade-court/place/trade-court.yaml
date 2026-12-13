@@ -15,7 +15,17 @@ data:
     A narrow court of worn cobbles under a square of sky. Along one side runs an oak loading dock at wagon-bed height, its edge shod with iron, and behind it a row of green sliding doors stands shut on their rails. Empty crates are stacked against the wall, each stenciled with the importer's broad arrow. Two wheel ruts run across the cobbles to the dock, though no wheels have left any mark today. On the dock stands a TPA console.
 
     The street is back out through the archway to the north. Restaurant Supply opens off the court to the south.
+  # The wall lamp over the dock / the grille is the place's light
+  # (alpha-places W10): 800 lm, 60 W on the Market Street main.
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lamp
   details:
+    lamp:
+      keywords: [lamp, light, globe, bracket, "wall lamp"]
+      description: |
+        A frosted glass globe in a wire cage on a green iron bracket, high on the wall.
     dock:
       keywords: [dock, "loading dock", oak, edge]
       description: |
@@ -37,10 +47,9 @@ data:
       destination: /world/eternal-city/place/far-end
       media: [ground]
     south:
-      destination: /world/eternal-city/place/restaurant-supply
+      destination: /world/eternal-city/restaurant-supply/place/restaurant-supply
       media: [ground]
   props:
-    - /world/eternal-city/thing/freight-console
-    - /world/eternal-city/thing/wall-lamp
+    - /world/eternal-city/trade-court/thing/freight-console
   cast:
-    - /world/eternal-city/agent/carter
+    - /world/eternal-city/trade-court/agent/carter

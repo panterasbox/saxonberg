@@ -1,27 +1,34 @@
 /**
  * ⭐⭐ **The alpha's two places — the blocking drive** (alpha-places W8; the
- * requirements' § The drive, 15 blocking steps), against the real socket.
+ * requirements' § The drive, 11 blocking steps), against the real socket.
  * One `it` per step, named `step N — …`, so the record counts steps.
  *
- * It stands where the build put things — Market Street
- * (`/world/eternal-city`), Saxonberg (`/world/saxonberg`), the lounge and Dave's
- * Bar — because those rows ARE the subject: the booth on its corner, the four
- * trade counters, the keyed doors. Nothing here can
- * stand in the testbed (`lint:wire-content` counts this file; a test-only rise,
- * named on the MR).
+ * It stands where the build put things — Saxonberg (`/world/saxonberg`), the
+ * lounge and Dave's Bar, and Market Street (`/world/eternal-city`, the
+ * eternal-city pack's, !861) for what this build lays over it: the movement
+ * lines on its booth (W9), Goodkin's voice on its bank counter, its rooms'
+ * light at night (W10). Market Street's own drive — the corner booth's
+ * house rule, the trade-only counters, the bar's restock — is
+ * `eternal-city.dirty.wire` (the !861 merge dropped this file's steps for
+ * it). Nothing here can stand in the testbed (`lint:wire-content` counts
+ * this file; a test-only rise, named on the MR).
+ *
+ * ⚠ The born-with floor is the lounge alone (fast-travel-slate § Ticket
+ * agencies item 5), so this drive registers its newcomers at both stops by
+ * the setting a test sets in its own setup, and puts it back after. W11b
+ * replaces the Saxonberg leg with the guild's ticket.
  *
  * People:
- * - **ana** — a new player from the lounge: steps 1, 2, 5, 6, 7, then the bar's
- *   runner (8), then Saxonberg's walk and the Buttonwood (9, 10).
- * - **sasha** — a second traveler: steps 3 and 4 (the one the booth lists).
- * - **wil** — a bystander on Market Street's corner (3, 4).
- * - **zed** — the arrival that displaces sasha (4).
+ * - **ana** — a new player from the lounge: steps 1, 2, 4, then Saxonberg's
+ *   walk and the Buttonwood (5, 6).
+ * - **sasha** — a second traveler: step 3.
+ * - **wil** — a bystander on Market Street's corner (3).
  * - **tia** — a newcomer, a stranger in Saxonberg: refused at every keyed
  *   door; tips from the Arrival Note's coin.
- * - **mo** — joins the guild (11), holds the Post's moderator seat (11), a
- *   constable's seat (12) and the studio's crew seat (13).
- * - **gil** — joins the guild and leaves it (12).
- * - **host** — a broadcaster on the set (13).
+ * - **mo** — joins the guild (7), holds the Post's moderator seat (7), a
+ *   constable's seat (8) and the studio's crew seat (9).
+ * - **gil** — joins the guild and leaves it (8).
+ * - **host** — a broadcaster on the set (9).
  * - **founder** — the Prime Minister (by default the holder of every office a
  *   step names: the guild master, the High Constable, the Post's and the
  *   Buttonwood's appointing authority) and the studio's owner (its Twitch).
@@ -29,11 +36,9 @@
  * ⚠ Every checkpoint asserts the SENTENCE (B2) — the booth's, the counters',
  * the doors' plates — never only "not refused".
  *
- * Staged, and only these (the rest is played): the world clock (the booth's
- * ask and show-out, the list's term, Mara's restock beat, a pay tick, night),
- * a backpack in the runner's hand (a body carries two things), the runner's
- * account funded by the reserve's override (the purchase is the runner's own),
- * the studio funded by the Treasury's appropriation, and `restartWorld()`.
+ * Staged, and only these (the rest is played): the born-with setting (above),
+ * the world clock (a pay tick, night), the studio funded by the Treasury's
+ * appropriation, and `restartWorld()`.
  *
  * Run: `WIRE_BOOT=1 WIRE_PORT=2019 WIRE_BOOT_TIMEOUT=2400000 npx vitest run
  * tests/alpha-places.dirty.wire.test.ts`.
@@ -50,11 +55,10 @@ import {
   advanceWorldClock,
   advanceToHour,
   restartWorld,
-  hand,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
-export const DIRTY_REASON = 'appoints seats, moves money and stock, lists a traveler, and restarts the world';
+export const DIRTY_REASON = 'appoints seats, moves money, sets the born-with stops for its run, and restarts the world';
 
 declareFile({
   file: 'alpha-places.dirty.wire.test.ts',
@@ -76,17 +80,20 @@ declareFile({
 
 // ── where ──────────────────────────────────────────────────────────────────
 
-const MS = '/world/eternal-city/market-street';
-const CORNER = `${MS}/place/corner`;
-const MIDDLE = `${MS}/place/middle`;
-const FAR_END = `${MS}/place/far-end`;
-const GOODKINS = `${MS}/place/goodkins`;
-const GREENGROCER = `${MS}/place/greengrocer`;
-const GROCER = `${MS}/place/grocer`;
-const WINE_MERCHANT = `${MS}/place/wine-merchant`;
-const TRADE_COURT = `${MS}/place/trade-court`;
-const RESTAURANT_SUPPLY = `${MS}/place/restaurant-supply`;
-const ALLEY = `${MS}/place/alley`;
+const EC = '/world/eternal-city';
+const CORNER = `${EC}/place/corner`;
+const MIDDLE = `${EC}/place/middle`;
+const FAR_END = `${EC}/place/far-end`;
+const ALLEY = `${EC}/place/alley`;
+const GOODKIN = `${EC}/goodkin/place/goodkin`;
+const GREENGROCER = `${EC}/greengrocer/place/greengrocer`;
+const GROCER = `${EC}/grocer/place/grocer`;
+const MERCHANT = `${EC}/merchant/place/merchant`;
+const TRADE_COURT = `${EC}/trade-court/place/trade-court`;
+const RESTAURANT_SUPPLY = `${EC}/restaurant-supply/place/restaurant-supply`;
+/** The born-with floor this drive's newcomers need (restored after). */
+const LOUNGE_TERMINAL = '/world/lounge/thing/terminal';
+const BORN_WITH = [LOUNGE_TERMINAL, `${EC}/thing/tpa-console`, '/world/saxonberg/thing/console'].join(',');
 
 const SX = '/world/saxonberg/place';
 const SQUARE = `${SX}/square`;
@@ -118,31 +125,28 @@ const BAR = '/world/lounge/place/bar';
 const POST_HOUSE = '/world/saxonberg/post/idea/saxonberg-post';
 const STUDIO = '/world/saxonberg/studio/idea/panteras-box-studios';
 const GUILD = '/world/saxonberg/guild-hall/idea/the-moderators-guild';
-const BAR_HOUSE = '/world/lounge/idea/business';
 const CONSTABULARY = '/compact/constabulary';
 /** The studio is headed by its owner's account, named by his Twitch login (archive D52). */
 const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
-const GOVERNOR = 'central-bank-governor';
-const BACKPACK = '/stuff/thing/gear/backpack';
 
 /**
  * ⭐ Each room by a phrase of its own long description — what `look` reads
- * when the room can be seen, and what a dark room cannot show (step 14).
+ * when the room can be seen, and what a dark room cannot show (step 10).
  */
 const MARKET_ROOMS: ReadonlyArray<readonly [string, string]> = [
-  [CORNER, 'Gray slabs run between green iron lampposts'],
-  [MIDDLE, 'Halfway up the street the shopfronts turn their faces to each other'],
-  [FAR_END, 'The street stops dead at a high blank wall'],
-  [GOODKINS, 'like stepping into a held breath of summer'],
-  [GREENGROCER, 'A long, narrow hall, cool as a cellar'],
-  [GROCER, 'One long aisle runs back from the window'],
-  [WINE_MERCHANT, 'A low room of dark oak, close and dim'],
+  [CORNER, 'Market Street begins here'],
+  [MIDDLE, 'Midway along Market Street'],
+  [FAR_END, 'Market Street stops here at a high blank wall'],
+  [GOODKIN, 'the one warm room on a cool street'],
+  [GREENGROCER, 'A cool, narrow hall walled on three sides'],
+  [GROCER, 'One long aisle runs back from the door'],
+  [MERCHANT, 'A low room of dim oak'],
   [TRADE_COURT, 'A narrow court of worn cobbles'],
-  [RESTAURANT_SUPPLY, 'A showroom with the hush of a museum'],
-  [ALLEY, 'A passage barely wide enough for your shoulders'],
+  [RESTAURANT_SUPPLY, 'A catalog showroom, clean and quiet'],
+  [ALLEY, 'A shoulder-wide alley runs back'],
 ];
-/** The booth's inside — the eleventh room (its kind's long description). */
-const BOOTH_INSIDE = 'A narrow booth of brass riveted to green enamel';
+/** The booth's inside — the TPA kind's long description. */
+const BOOTH_INSIDE = 'A small booth of brass and green enamel';
 
 const SAXONBERG_ROOMS: ReadonlyArray<readonly [string, string]> = [
   [SQUARE, 'an empty plinth of polished black stone'],
@@ -178,13 +182,6 @@ const FIRST_JUMP =
 // ⭐ W9: the RIDER never reads the chime (the booth's look says where they
 // are); the street still hears the booth chime as somebody rides away.
 const CHIME = 'The console chimes.';
-const ASK = 'The console chimes twice: please step out.';
-// ⭐ W9: the one shown out never reads this — the street's look says it.
-const SHOWN_OUT = 'The console chimes twice and the door folds open.';
-const OCCUPIED = 'The booth is occupied.';
-const LISTED =
-  "The booth's door stays shut. The console's tube is dark to you for a while — you have kept the booth too long too often.";
-const TRADE_ONLY = 'TRADE ONLY. These doors open for the trade.';
 
 /** The guild's ad's questions are answered once each (hiring's § 25c order: six, plus one optional). */
 const GUILD_ANSWERS = ['constable, the Post', 'a forum, a year', 'to keep it usable', 'ask each what happened', 'no', 'yes', ''] as const;
@@ -288,25 +285,6 @@ async function walkAndLook(s: Session, way: string, place: string): Promise<stri
   return seen;
 }
 
-/**
- * ⭐ Fund `handle`'s own account with `units` (the reserve's recorded
- * override, by a session seated as the governor; the founder vacates the
- * seat after — `fundedAccount`'s shape, at Goodkin's). The account must be
- * open already.
- */
-async function mint(handle: string, units: number): Promise<void> {
-  const gov = await Session.open(uniqueHandle('ap-gov'), { startLocation: GOODKINS, offices: [GOVERNOR] });
-  try {
-    const minted = squash(await (await gov.cmd(`reserve override ${units} to ${handle} "alpha-places drive"`)).said());
-    expect(minted, minted).toMatch(/^The reserve mints .+ into .+'s account on your override/);
-  } finally {
-    gov.close();
-    const founder = open.get('founder');
-    if (founder?.isOpen()) await founder.cmd(`office vacate ${GOVERNOR}`);
-    else await (await founderAt(SQUARE)).cmd(`office vacate ${GOVERNOR}`);
-  }
-}
-
 /** Run a guild application, answering each question in turn (hiring's `applyWith`). */
 async function applyWith(s: Session, line: string, answers: readonly string[]): Promise<{ r: CommandResult; text: string }> {
   await s.drainProse();
@@ -360,13 +338,6 @@ async function appoint(s: Session, seat: string, house: string, where: string, s
   expect(appointed.text, appointed.text).toMatch(said);
 }
 
-/** A `house stock` line's on-hand and shortfall for a par category, in its unit. */
-function stockOf(sheet: string, category: string): { onHand: number; short: number } {
-  const m = new RegExp(`(?:^|\\s)${esc(category)}: ([\\d.]+) / ([\\d.]+) (?:L|kg|count)(?: — short ([\\d.]+))?`).exec(sheet);
-  expect(m, `no ${category} line on the sheet: ${sheet}`).toBeTruthy();
-  return { onHand: Number(m![1]), short: m![3] ? Number(m![3]) : 0 };
-}
-
 /** `Your balance is N zorkmids` — at a bank counter. */
 async function balance(s: Session): Promise<number> {
   const said = (await say(s, 'bank')).text;
@@ -394,22 +365,22 @@ let wil: Session;
 let tia: Session;
 let mo: Session;
 let host: Session;
-/** What step 8 restocked, for step 15 to read back. */
-const restocked: { category: string; onHand: number }[] = [];
-/** The Buttonwood's running balance before the restart (step 15). */
+/** The Buttonwood's running balance before the restart (step 11). */
 let buttonwoodBefore = Number.NaN;
 
 beforeAll(async () => {
   // ⭐ The founder holds the Prime Minister's seat: `vacate` hands it back
   // by rule, whoever a dirty world's earlier drive left in it (archive D36).
-  await founderAt(SQUARE, { vacate: ['prime-minister'] });
+  const founder = await founderAt(SQUARE, { vacate: ['prime-minister'] });
+  // The newcomers this drive mints are born registered at both places' stops
+  // (see the header) — a test sets the key in its own setup.
+  expectOk(await founder.cmd(`config fasttravel.bornWithNodes ${BORN_WITH}`));
 }, 300_000);
 
 afterAll(async () => {
   // Every seat this run filled is handed back, so a rerun's seats have room
-  // (the runner's two places, the Post's two moderators, the studio's three).
+  // (the Post's two moderators, the studio's three).
   for (const [s, house] of [
-    [ana, BAR_HOUSE],
     [mo, POST_HOUSE],
     [mo, STUDIO],
     [mo, CONSTABULARY],
@@ -418,6 +389,9 @@ afterAll(async () => {
     if (s?.isOpen()) await s.cmd(`job quit ${houseWord(house)}`).catch(() => undefined);
   }
   await host?.cmd('rodney off').catch(() => undefined);
+  // The born-with floor back to the lounge alone.
+  const founder = await founderAt(SQUARE).catch(() => undefined);
+  await founder?.cmd(`config fasttravel.bornWithNodes ${LOUNGE_TERMINAL}`).catch(() => undefined);
   for (const s of open.values()) if (s.isOpen()) s.close();
   console.log(`\n── alpha-places drive record ──\n${record.join('\n')}\n`);
 }, 300_000);
@@ -428,27 +402,23 @@ suite('alpha places — the booth and the jump', () => {
     const board = (await say(ana, 'tpa')).text;
     note(`step 1: ${board.slice(0, 400)}`);
     expect(board, board).toMatch(/Departures — /);
-    // Born registered at both (D22): each stop is ✓ on a newcomer's pass.
+    // Registered at both by this drive's born-with setting (the header).
     expect(board, board).toMatch(/Market Street (?:free|⊙[\d.]+) ✓/);
     expect(board, board).toMatch(/Saxonberg (?:free|⊙[\d.]+) ✓/);
     expect(board, board).toContain('Ride with `teleport <stop>`.');
   }, 180_000);
 
-  it('step 2 [instant · player] — `teleport market`: the first-jump line, inside the booth; `go out` to the corner; the next jump says nothing of itself', async () => {
+  it('step 2 [instant · player] — `teleport market`: the first-jump line, inside the corner booth; `go out` to the corner; the next jump says nothing of itself', async () => {
     const rode = (await say(ana, 'teleport market', 1_200)).text;
     note(`step 2 ride: ${rode.slice(0, 300)}`);
     expect(rode, rode).toContain(FIRST_JUMP);
     expect(rode, rode).not.toContain(CHIME);
-    // ⚠ Product gap (W2, left): the inside reads the booth's own name, not
-    // *Inside the TPA booth* — a vessel has one name. Its words are the kind's.
     expect(await looks(ana)).toContain(BOOTH_INSIDE);
-    // Out promptly — the booth asks an arrival to step out after two game minutes.
+    // Out promptly — the booth asks an arrival to step out after a game minute.
     await walk(ana, 'out');
     const corner = await looks(ana);
-    expect(corner, corner).toContain('Market Street, the corner');
     expect(corner, corner).toContain(phraseOf(CORNER));
     expect(corner, corner).toMatch(/TPA booth/);
-    expect(corner, corner).toMatch(/Goodkin's/);
     // The second jump: nothing about the jump (W9), and never the first-jump line again.
     await walk(ana, 'booth');
     const again = (await say(ana, 'teleport lounge', 1_200)).text;
@@ -477,132 +447,13 @@ suite('alpha places — the booth and the jump', () => {
     expect(m![2], departure).toContain(CHIME);
   }, 180_000);
 
-  it('step 4 [short · staged] — one at a time: the ask, the show-out, the occupied door, an arrival never refused, three counted show-outs list, the term lifts it', async () => {
-    /** Sasha rides in from the lounge and is inside the booth. */
-    const rideIn = async (): Promise<void> => {
-      expect((await say(sasha, 'teleport market', 1_200)).text).not.toContain(CHIME);
-      expect(await looks(sasha)).toContain(BOOTH_INSIDE);
-    };
-    /** Sasha, on the corner, walks in and rides home. */
-    const rideHome = async (): Promise<void> => {
-      await walk(sasha, 'booth');
-      expect((await say(sasha, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
-    };
-    /** Stays inside past the ask, then past the show-out: the ask, then the corner's look. */
-    const keptTooLong = async (): Promise<void> => {
-      await sasha.drainProse();
-      await advanceWorldClock('3 minutes');
-      const asked = await heard(sasha);
-      expect(asked, asked).toContain(ASK);
-      await sasha.drainProse();
-      await advanceWorldClock('4 minutes');
-      const out = await heard(sasha);
-      expect(out, out).not.toContain(SHOWN_OUT);
-      expect(await looks(sasha)).toContain(phraseOf(CORNER));
-    };
-
-    // 1 — counted: asked, then shown out.
-    await rideIn();
-    await keptTooLong();
-    note('step 4: show-out 1 (counted)');
-    // 2 — counted.
-    await rideHome();
-    await rideIn();
-    await keptTooLong();
-    note('step 4: show-out 2 (counted)');
-
-    // 3 — sasha arrives and stays past the ask; the bystander is refused
-    // while she sits inside; an arrival shows her out — never counted.
-    // ⚠ zed signs in first: a sign-in costs real seconds, and at the world's
-    // pace those are game minutes the booth would count against sasha.
-    const zed = await newcomer('ap-zed');
-    await rideHome();
-    await rideIn();
-    await sasha.drainProse();
-    await advanceWorldClock('3 minutes');
-    expect(await heard(sasha)).toContain(ASK);
-    const occupied = await say(wil, 'go booth');
-    expectRefused(occupied.r);
-    expect(occupied.text, occupied.text).toContain(OCCUPIED);
-    await sasha.drainProse();
-    await wil.drainProse();
-    const zRode = await say(zed, 'teleport market', 1_200);
-    expectOk(zRode.r);
-    expect(await looks(zed)).toContain(BOOTH_INSIDE);
-    const displaced = await heard(sasha);
-    expect(displaced, displaced).not.toContain(SHOWN_OUT);
-    expect(await looks(sasha)).toContain(phraseOf(CORNER));
-    const street = await heard(wil, 300);
-    expect(street, street).toMatch(/The console in the TPA booth chimes twice, and .+ steps out\./);
-    await walk(zed, 'out');
-    // ⭐ Not counted: two counted show-outs and this one would be three, and
-    // three list — she walks straight in.
-    const notListed = await say(sasha, 'go booth');
-    expectOk(notListed.r);
-    expect(await looks(sasha)).toContain(BOOTH_INSIDE);
-    await walk(sasha, 'out');
-    note('step 4: displaced by an arrival — not counted, still walks in');
-
-    // 4 — the third counted show-out lists her.
-    await rideHome();
-    await rideIn();
-    await keptTooLong();
-    // The list is written behind the show-out.
-    await new Promise((r) => setTimeout(r, 2_000));
-    const listed = await say(sasha, 'go booth');
-    expectRefused(listed.r);
-    expect(listed.text, listed.text).toContain(LISTED);
-    note('step 4: show-out 3 (counted) — listed');
-
-    // The term is a game day: past it, she gets in again (two jumps, each under a day).
-    await advanceWorldClock('13 hours');
-    await advanceWorldClock('13 hours');
-    // A day and more has passed: whoever is in the world slept through it
-    // (the sleep build) and wakes before the drive goes on (a no-op when
-    // already awake) — drive run 4: ana was asleep for steps 6–10.
-    for (const s of open.values()) if (s.isOpen()) await s.cmd('wake').catch(() => undefined);
-    const lifted = await say(sasha, 'go booth');
-    expectOk(lifted.r);
-    expect(await looks(sasha)).toContain(BOOTH_INSIDE);
-    await walk(sasha, 'out');
-    note('step 4: the term passed — let in again');
-  }, 900_000);
-});
-
-suite('alpha places — Market Street', () => {
-  it('step 5 [instant · player] — walk the street, look in every one of the eleven rooms by day, and read the intertie', async () => {
-    await advanceToHour(12);
+  it("step 4 [instant · player] — Goodkin's: deposit, withdraw 5 — *Hello, neighbor.* / *There you go, neighbor.* — and the balance moves", async () => {
+    // From the lounge (step 2 rode back), out to the corner and into the branch.
     expect((await say(ana, 'teleport market', 1_200)).text).not.toContain(CHIME);
-    expect(await looks(ana)).toContain(BOOTH_INSIDE); // the eleventh room
-    await walk(ana, 'out');
-    expect(await looks(ana)).toContain(phraseOf(CORNER));
-    await walkAndLook(ana, 'west', GOODKINS);
-    await walkAndLook(ana, 'east', CORNER);
-    await walkAndLook(ana, 'north', MIDDLE);
-    await walkAndLook(ana, 'west', GREENGROCER);
-    await walkAndLook(ana, 'east', MIDDLE);
-    await walkAndLook(ana, 'east', GROCER);
-    await walkAndLook(ana, 'west', MIDDLE);
-    await walkAndLook(ana, 'north', FAR_END);
-    await walkAndLook(ana, 'west', WINE_MERCHANT);
-    await walkAndLook(ana, 'east', FAR_END);
-    await walkAndLook(ana, 'east', TRADE_COURT);
-    await walkAndLook(ana, 'east', RESTAURANT_SUPPLY);
-    await walkAndLook(ana, 'west', TRADE_COURT);
-    await walkAndLook(ana, 'west', FAR_END);
-    await walkAndLook(ana, 'northwest', ALLEY);
-    const meter = (await say(ana, 'measure intertie')).text;
-    note(`step 5 meter: ${meter}`);
-    expect(meter, meter).toMatch(/Market Street intertie/i);
-    expect(meter, meter).toMatch(/contracted for 20 kW/);
-    await walk(ana, 'southeast', 'south', 'south');
-    expect(await looks(ana)).toContain(phraseOf(CORNER));
-  }, 300_000);
-
-  it("step 6 [instant · player] — Goodkin's: deposit, withdraw 5 — *Hello, neighbor.* / *There you go, neighbor.* — and the balance moves", async () => {
-    await walk(ana, 'west');
+    await walk(ana, 'out', 'north');
+    expect(await looks(ana)).toContain(phraseOf(GOODKIN));
     const opened = (await say(ana, 'bank open')).text;
-    note(`step 6 open: ${opened}`);
+    note(`step 4 open: ${opened}`);
     const before = await balance(ana);
     // ⚠ The transcript types `bank deposit 20`; the shipped argument is a coin
     // stack (`bank deposit coins`), so the drive deposits what the newcomer
@@ -616,133 +467,15 @@ suite('alpha places — Market Street', () => {
     expectOk(withdrew.r);
     expect(withdrew.text, withdrew.text).toMatch(/Hello, neighbor\. You withdraw 5 zorkmids in cash\. There you go, neighbor\./);
     expect(await balance(ana)).toBe(afterDeposit - 5);
-    note(`step 6: balance ${before} → ${afterDeposit} → ${afterDeposit - 5}`);
+    note(`step 4: balance ${before} → ${afterDeposit} → ${afterDeposit - 5}`);
   }, 180_000);
-
-  it('step 7 [instant · player] — at the greengrocer, a person not buying for a business: TRADE ONLY', async () => {
-    await walk(ana, 'east', 'north', 'west');
-    expect(await looks(ana)).toContain(phraseOf(GREENGROCER));
-    // ⭐ Refused before the item is matched (W3): the shelf has no apples.
-    const refused = await say(ana, 'buy apples');
-    expectRefused(refused.r);
-    expect(refused.text, refused.text).toContain(TRADE_ONLY);
-    // The same refusal for a good the shelf DOES hold — it is the buyer, not the word.
-    const limes = await say(ana, 'buy limes');
-    expectRefused(limes.r);
-    expect(limes.text, limes.text).toContain(TRADE_ONLY);
-  }, 120_000);
-
-  it("step 8 [short · player] — the bar restocks from Market Street: the runner's seat, Mara's bounty, the register and the dumbwaiter, the bench, the bar's stock", async () => {
-    // Home, and the runner's seat (D27): `job apply` at the bar, on the spot.
-    await walk(ana, 'east', 'south');
-    await walk(ana, 'booth');
-    expect((await say(ana, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
-    await walk(ana, 'north');
-    const hired = await say(ana, 'job apply for runner');
-    expectOk(hired.r);
-    expect(hired.text, hired.text).toMatch(/You are taken on as runner at Dave's Bar\. `clock on` when you're ready to start/);
-
-    // ⭐ Mara's beat, staged by the clock: she reads the sheet and posts a
-    // carriage bounty for every short line. The drive needs one at the
-    // grocer and one at the wine merchant whose shortfall the shelf can fill.
-    type Line = { category: string; words: string; kw: string; liters: number };
-    const GROCER_LINES: Line[] = [
-      { category: 'vinegar', words: 'vinegar', kw: 'vinegar', liters: 0.5 },
-      { category: 'syrup', words: 'syrup', kw: 'syrup', liters: 0.5 },
-      { category: 'coffee', words: 'coffee', kw: 'coffee', liters: 0.5 },
-    ];
-    const WINE_LINES: Line[] = [
-      { category: 'red', words: 'red', kw: 'red', liters: 0.75 },
-      { category: 'white', words: 'white', kw: 'white', liters: 0.75 },
-      { category: 'sparkling', words: 'sparkling', kw: 'sparkling', liters: 0.75 },
-      { category: 'dry-vermouth', words: 'dry vermouth', kw: 'dry', liters: 0.75 },
-      { category: 'sweet-vermouth', words: 'sweet vermouth', kw: 'sweet', liters: 0.75 },
-    ];
-    type Pick = Line & { id: string; reward: string; n: number; onHand: number };
-    const pickFrom = (lines: Line[], board: string, sheet: string): Pick | null => {
-      for (const line of lines) {
-        const m = new RegExp(`\\[([^\\]]+)\\] deliver ${esc(line.words)} to the receiving bench — (.+?) \\(open bounty`).exec(board);
-        if (!m) continue;
-        const { onHand, short } = stockOf(sheet, line.category);
-        const n = Math.ceil(short / line.liters - 1e-9);
-        if (n >= 1 && n <= 4) return { ...line, id: m[1]!, reward: m[2]!, n, onHand };
-      }
-      return null;
-    };
-    let grocerPick: Pick | null = null;
-    let winePick: Pick | null = null;
-    for (let hour = 0; hour < 48 && !(grocerPick && winePick); hour++) {
-      const board = (await say(ana, 'job')).text;
-      const sheet = (await say(ana, 'house stock')).text;
-      grocerPick = pickFrom(GROCER_LINES, board, sheet);
-      winePick = pickFrom(WINE_LINES, board, sheet);
-      if (grocerPick && winePick) break;
-      await advanceWorldClock('1 hour');
-    }
-    expect(grocerPick, 'a grocer bounty the shelf can fill').not.toBeNull();
-    expect(winePick, 'a wine merchant bounty the shelf can fill').not.toBeNull();
-    note(`step 8: bounties [${grocerPick!.id}] ${grocerPick!.words} ×${grocerPick!.n}, [${winePick!.id}] ${winePick!.words} ×${winePick!.n}`);
-
-    // The runner's own money (never `wallet use house` — the bounty already
-    // reimburses goods plus carriage; the house would pay twice), and a bag.
-    await mint(ana.handle, 60);
-    await hand(ana, BACKPACK);
-    await say(ana, 'wear backpack');
-
-    // The ride, and the two counters. The seat is what passes trade-only
-    // (step 7 refused this same body before it held it).
-    await walk(ana, 'south');
-    expect((await say(ana, 'teleport market', 1_200)).text).not.toContain(CHIME);
-    await walk(ana, 'out', 'north', 'east');
-    const register = await say(ana, `buy ${grocerPick!.kw} ${grocerPick!.n}`);
-    note(`step 8 grocer: ${register.text}`);
-    expectOk(register.r);
-    expect(register.text, register.text).toMatch(/The register rings\. You buy .+ for .+\./);
-    expect(register.text, register.text).not.toContain('charged to');
-    expect(register.text, register.text).not.toContain(TRADE_ONLY);
-    await walk(ana, 'west', 'north', 'west');
-    const tube = await say(ana, `buy ${winePick!.kw} ${winePick!.n}`);
-    note(`step 8 wine merchant: ${tube.text}`);
-    expectOk(tube.r);
-    expect(tube.text, tube.text).toMatch(/The whistle shrills down the tube\. The dumbwaiter rises\. You buy .+ for .+\./);
-    expect(tube.text, tube.text).not.toContain('charged to');
-
-    // Home, to the bench; the board pays out each bounty, from escrow.
-    await walk(ana, 'east', 'south', 'south', 'booth');
-    expect((await say(ana, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
-    await walk(ana, 'north');
-    for (const pick of [grocerPick!, winePick!]) {
-      for (let i = 0; i < pick.n; i++) expectOk((await say(ana, `put ${pick.kw} on bench`, 200)).r);
-      // The sealed record first: the bench is emptied onto the rail at the next beat.
-      expectOk((await say(ana, `job fulfill ${pick.id}`)).r);
-      const paid = await say(ana, `job complete ${pick.id}`);
-      expectOk(paid.r);
-      expect(paid.text, paid.text).toContain(
-        `The board verifies the work and pays out — ${pick.reward}, released from escrow to your account.`,
-      );
-    }
-
-    // The bench is landed on the rail at the keeper's next beat: the bar's stock rises.
-    let rose = false;
-    for (let hour = 0; hour < 24 && !rose; hour++) {
-      const sheet = (await say(ana, 'house stock')).text;
-      const g = stockOf(sheet, grocerPick!.category).onHand;
-      const w = stockOf(sheet, winePick!.category).onHand;
-      rose = g > grocerPick!.onHand && w > winePick!.onHand;
-      if (rose) {
-        restocked.push({ category: grocerPick!.category, onHand: g }, { category: winePick!.category, onHand: w });
-        note(`step 8: the rail — ${grocerPick!.category} ${grocerPick!.onHand} → ${g}, ${winePick!.category} ${winePick!.onHand} → ${w}`);
-      } else await advanceWorldClock('1 hour');
-    }
-    expect(rose, "the bar's stock rose for both lines").toBe(true);
-  }, 2_400_000);
 });
 
 suite('alpha places — Saxonberg', () => {
-  it('step 9 [instant · player] — `teleport saxonberg`: the Square (the plinth, the booth, Chamber Row), then every room', async () => {
+  it('step 5 [instant · player] — `teleport saxonberg`: the Square (the plinth, the booth, Chamber Row), then every room', async () => {
     await advanceToHour(12);
-    // From the bar, where step 8 leaves the runner — on a fresh connection,
-    // so nothing step 8 left unanswered is read as this step's answer.
+    // From the bar, on a fresh connection, so nothing step 4 left
+    // unanswered is read as this step's answer.
     ana = await at(ana.handle, BAR);
     await walk(ana, 'south');
     expect((await say(ana, 'teleport saxonberg', 1_200)).text).not.toContain(CHIME);
@@ -753,7 +486,7 @@ suite('alpha places — Saxonberg', () => {
     expect(square, square).toContain('Chamber Row stands under scaffolding hung with pale canvas');
     expect(square, square).toMatch(/TPA booth/);
     expect(square, square).toContain("the city's pen is the Prime Minister's office");
-    // Every room a stranger may walk into (the four keyed rooms are steps 11–13).
+    // Every room a stranger may walk into (the four keyed rooms are steps 7–9).
     await walkAndLook(ana, 'northwest', BUTTONWOOD);
     await walkAndLook(ana, 'southeast', SQUARE);
     await walkAndLook(ana, 'northeast', POST);
@@ -784,10 +517,10 @@ suite('alpha places — Saxonberg', () => {
     await walkAndLook(ana, 'west', MALL_POOL);
     await walkAndLook(ana, 'north', RESIDENCE_GATE);
     await walkAndLook(ana, 'north', PM_OFFICE);
-    note('step 9: the Square and eighteen rooms walked and read by day');
+    note('step 5: the Square and eighteen rooms walked and read by day');
   }, 600_000);
 
-  it('step 10 [instant · player] — the Buttonwood: `menu`, `order coffee`; the barista serves and the price is paid', async () => {
+  it('step 6 [instant · player] — the Buttonwood: `menu`, `order coffee`; the barista serves and the price is paid', async () => {
     await walk(ana, 'south', 'south', 'south', 'south');
     await walkAndLook(ana, 'northwest', BUTTONWOOD);
     const founder = await founderAt(BUTTONWOOD);
@@ -798,7 +531,7 @@ suite('alpha places — Saxonberg', () => {
     expect(menu, menu).toMatch(/On the menu: .*\bcoffee\b/i);
     expect(menu, menu).toMatch(/\btea\b/i);
     const ordered = await say(ana, 'order coffee', 1_200);
-    note(`step 10: ${ordered.text}`);
+    note(`step 6: ${ordered.text}`);
     expectOk(ordered.r);
     // The transcript's line: the recipe row authors its serving words
     // (owner ruling 2026-12-12), the maker is the barista at its post.
@@ -808,7 +541,7 @@ suite('alpha places — Saxonberg', () => {
     expect(after - before, `${before} → ${after}`).toBeLessThanOrEqual(2);
   }, 180_000);
 
-  it("step 11 [instant · staged] — the Post: `tip 5` into the tips box; `go back` refused a stranger, opened for a moderator", async () => {
+  it("step 7 [instant · staged] — the Post: `tip 5` into the tips box; `go back` refused a stranger, opened for a moderator", async () => {
     // A newcomer, so she carries the Arrival Note's coin to tip with.
     tia = await at((await newcomer('ap-tia')).handle, POST);
     const tipped = await say(tia, 'tip 5');
@@ -830,7 +563,7 @@ suite('alpha places — Saxonberg', () => {
     expect(await looks(mo)).toContain(phraseOf(POST));
   }, 300_000);
 
-  it('step 12 [instant · staged] — the constables’ room: a stranger refused, a constable admitted; the guild: joined by its ad, the members’ room opens, leaving closes it', async () => {
+  it('step 8 [instant · staged] — the constables’ room: a stranger refused, a constable admitted; the guild: joined by its ad, the members’ room opens, leaving closes it', async () => {
     tia = await at(tia.handle, WATCH_HOUSE);
     const refused = await say(tia, 'go back');
     expectRefused(refused.r);
@@ -864,7 +597,7 @@ suite('alpha places — Saxonberg', () => {
     expect(after.text, after.text).toMatch(/door is locked\. MEMBERS\b/);
   }, 300_000);
 
-  it("step 13 [instant · staged] — the studio: the green room opens for the crew's seat only; the set's ON AIR sign lit while live; the payroll pays its crew", async () => {
+  it("step 9 [instant · staged] — the studio: the green room opens for the crew's seat only; the set's ON AIR sign lit while live; the payroll pays its crew", async () => {
     // The crew's seat, and the studio's account (the Treasury appropriates).
     mo = await at(mo.handle, SET);
     await appoint(mo, 'show-moderator', STUDIO, SET, new RegExp(`${named(mo)} is now show-moderator at Pantera's Box Studios\\.`, 'i'));
@@ -880,7 +613,7 @@ suite('alpha places — Saxonberg', () => {
     expect(refused.text, refused.text).toMatch(/\b(?:The|A) [\w -]*door is locked\. CREW ONLY\./);
 
     // mo's balance before the shift, at Goodkin's (a wage settles to the worker's own account).
-    mo = await at(mo.handle, GOODKINS);
+    mo = await at(mo.handle, GOODKIN);
     await say(mo, 'bank open');
     const paidBefore = await balance(mo);
     mo = await at(mo.handle, SET);
@@ -910,14 +643,14 @@ suite('alpha places — Saxonberg', () => {
     const off = await say(mo, 'clock off');
     expectOk(off.r);
     expect(off.text, off.text).toContain("You clock off at Pantera's Box Studios. The wage settles to your account");
-    mo = await at(mo.handle, GOODKINS);
+    mo = await at(mo.handle, GOODKIN);
     const paidAfter = await balance(mo);
     expect(paidAfter - paidBefore, `${paidBefore} → ${paidAfter}`).toBeGreaterThanOrEqual(2);
     expect(paidAfter - paidBefore, `${paidBefore} → ${paidAfter}`).toBeLessThanOrEqual(3);
-    note(`step 13: the crew paid ${paidAfter - paidBefore}z for two game-hours`);
+    note(`step 9: the crew paid ${paidAfter - paidBefore}z for two game-hours`);
   }, 600_000);
 
-  it('step 14 [short · staged] — at night, every street room of both places and each premises reads — none dark', async () => {
+  it('step 10 [short · staged] — at night, every street room of both places and each premises reads — none dark', async () => {
     await advanceToHour(22);
     const night = uniqueHandle('ap-night');
     for (const [place, phrase] of [...MARKET_ROOMS, ...SAXONBERG_ROOMS]) {
@@ -926,20 +659,20 @@ suite('alpha places — Saxonberg', () => {
       expect(seen, `${place} at night: ${seen}`).toContain(phrase);
       expect(seen, `${place} at night: ${seen}`).not.toMatch(/pitch dark|too dark to see/i);
     }
-    // The eleventh Market Street room: inside the booth, lit by its tube.
+    // Inside the corner booth, lit by its own light (a shut vessel keeps
+    // the street's out).
     const s = await at(night, CORNER);
     await walk(s, 'booth');
     const inside = await looks(s);
     expect(inside, inside).toContain(BOOTH_INSIDE);
     expect(inside, inside).not.toMatch(/pitch dark|too dark to see/i);
     await walk(s, 'out');
-    note(`step 14: ${MARKET_ROOMS.length + 1 + SAXONBERG_ROOMS.length} rooms read at night`);
+    note(`step 10: ${MARKET_ROOMS.length + 1 + SAXONBERG_ROOMS.length} rooms read at night`);
   }, 900_000);
 });
 
 suite('alpha places — a restart', () => {
-  it("step 15 [staged] — after a restart: both booths on their stops and on the board, a keyed door for its seat's holder and not a stranger, the guild's member, the bar's stock, the Buttonwood's money", async () => {
-    expect(restocked.length, 'step 8 records what it restocked').toBe(2);
+  it("step 11 [staged] — after a restart: both booths on their stops and on the board, a keyed door for its seat's holder and not a stranger, the guild's member, the Buttonwood's money", async () => {
     // Morning, so the restart's few game hours cross no midnight bill.
     await advanceToHour(8);
     buttonwoodBefore = await runningBalance(await founderAt(BUTTONWOOD));
@@ -949,13 +682,14 @@ suite('alpha places — a restart', () => {
     const stop = await restartWorld();
     expect(stop?.killed ?? false, 'the shutdown save ran to the end').toBe(false);
 
-    // Both booths stand, and each board names the other stop.
+    // Both booths stand: Market Street's board names the lounge (its one
+    // route), Saxonberg's names Market Street.
     const viewer = uniqueHandle('ap-after');
     let s = await at(viewer, CORNER);
     expect(await looks(s)).toMatch(/TPA booth/);
     await walk(s, 'booth');
     const fromMarket = (await say(s, 'tpa')).text;
-    expect(fromMarket, fromMarket).toMatch(/Saxonberg (?:free|⊙[\d.]+)/);
+    expect(fromMarket, fromMarket).toMatch(/Pantera's Box Lounge|lounge/i);
     await walk(s, 'out');
     s = await at(viewer, SQUARE);
     expect(await looks(s)).toMatch(/TPA booth/);
@@ -977,15 +711,9 @@ suite('alpha places — a restart', () => {
     expectOk((await say(mo, 'go back')).r);
     expect(await looks(mo)).toContain(phraseOf(MEMBERS_ROOM));
 
-    // The bar's restocked stock is on the rail.
-    ana = await at(ana.handle, BAR);
-    const sheet = (await say(ana, 'house stock')).text;
-    for (const { category, onHand } of restocked) {
-      expect(stockOf(sheet, category).onHand, `${category} after the restart: ${sheet}`).toBeGreaterThanOrEqual(onHand);
-    }
     // The Buttonwood's money is where it was.
     const after = await runningBalance(await founderAt(BUTTONWOOD));
     expect(after).toBe(buttonwoodBefore);
-    note(`step 15: after the restart — both booths, the constable's door, the guild's member, the rail, the Buttonwood's ${after}`);
+    note(`step 11: after the restart — both booths, the constable's door, the guild's member, the Buttonwood's ${after}`);
   }, 2_400_000);
 });

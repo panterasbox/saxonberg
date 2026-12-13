@@ -25,8 +25,7 @@ data:
         Bare shelves along the back wall, each with an empty label holder: SHAKERS, STRAINERS, SPOONS, JIGGERS. Nothing on them yet.
   exits:
     north:
-      destination: /world/eternal-city/place/trade-court
+      destination: /world/eternal-city/trade-court/place/trade-court
       media: [ground]
   props:
-    - /world/eternal-city/thing/restaurant-supply-counter
-    - { template: /world/eternal-city/thing/ceiling-light, count: 2 }
+    - /world/eternal-city/restaurant-supply/thing/restaurant-supply-counter

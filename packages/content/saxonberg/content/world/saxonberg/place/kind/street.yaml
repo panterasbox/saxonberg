@@ -12,7 +12,7 @@
 #
 # ABSTRACT: a kind, never a place.
 abstract: true
-extends: /stuff/place/open-air
+extends: /stuff/place/open-ground
 class: /platform/place/Street
 data:
   # Paved in dressed granite unless a street says otherwise (Court Street

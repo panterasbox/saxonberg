@@ -10,7 +10,7 @@
 # than extending the haulage kind (plan D14): one parent, and the state
 # house's lines are the ones it would otherwise repeat. The kind states
 # only the class and the bank.
-extends: /world/eternal-city/idea/state-outfit
+extends: /platform/idea/kind/office-appointed
 class: /trade/haulage/idea/CarrierBusiness
 data:
   name: "Market Street Carriers"
@@ -35,14 +35,14 @@ data:
             # by the free-standing freight console on the dock, home by
             # the lounge's terminal to the Trade Court.
             gates:
-              - { from: /world/eternal-city, to: /world/lounge, at: /world/eternal-city/place/trade-court, stop: lounge }
+              - { from: /world/eternal-city, to: /world/lounge, at: /world/eternal-city/trade-court/place/trade-court, stop: lounge }
               - { from: /world/lounge, to: /world/eternal-city, at: /world/lounge/place/lounge, stop: "trade court" }
       kit:
         - /stuff/thing/clothes/field-jacket
   rosterSlots:
     - positionKey: carter
-      assignee: /world/eternal-city/agent/carter
+      assignee: /world/eternal-city/trade-court/agent/carter
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [5, 19] }
   operatingLocations:
-    - /world/eternal-city/place/trade-court
+    - /world/eternal-city/trade-court/place/trade-court

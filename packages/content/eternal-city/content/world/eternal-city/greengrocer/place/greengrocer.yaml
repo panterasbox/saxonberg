@@ -27,6 +27,5 @@ data:
       destination: /world/eternal-city/place/middle
       media: [ground]
   props:
-    - /world/eternal-city/thing/greengrocer-counter
-    - /world/eternal-city/thing/cold-case
-    - { template: /world/eternal-city/thing/ceiling-light, count: 2 }
+    - /world/eternal-city/greengrocer/thing/greengrocer-counter
+    - /world/eternal-city/greengrocer/thing/cold-case

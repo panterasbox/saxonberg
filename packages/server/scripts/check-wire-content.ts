@@ -120,7 +120,12 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // and the five drives that touch the Moderators' Guild or the show's studio
 // (broadcast, court, privacy-holes, moderation-go-live + its soak) now name
 // them at /world/saxonberg, where they moved from the uncounted /stuff tree.
-export const WIRE_CONTENT_CEILING = 135;
+// → 137 at the !861 merge (2026-12-13; test-only): the union of both
+// histories — master's 131 (launch-world-fold's two drives, the Eternal City
+// drive) and this branch's 135 (alpha-places' drive, the five drives that
+// name the guild and the studio at /world/saxonberg) — less the alpha-places
+// soak drive, dropped at the merge (its restock and booth list went with !861).
+export const WIRE_CONTENT_CEILING = 137;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

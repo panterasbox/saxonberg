@@ -4,8 +4,10 @@
  *
  * A booth is an optional enclosure around the ordinary console: a rider
  * arrives INSIDE it, it takes one body at a time, it shows an idle arrival
- * out on the game clock, and an inbound traveller takes priority. A
- * console that stands free narrates the jump to its room. A hitched cart
+ * out on the game clock, and an inbound traveller takes priority. The
+ * rider reads no line saying they moved (alpha-places W9): the street
+ * reads the booth's row words, and a room with a console that stands free
+ * reads the ride's own words for the jump (the cause). A hitched cart
  * rides as a place of its own; what the rider carries is free; an
  * overloaded plate will not arm.
  */
@@ -118,6 +120,13 @@ async function seed(fee = 1, opts: { plate?: number } = {}): Promise<World> {
   const booth = await StuffApi.create(() => new TpaBooth());
   booth.setShortDescription("TPA booth");
   booth.setKeywords(["booth"]);
+  // The kind row's street words (`kind/booth.yaml`).
+  booth.setDoorWords({
+    in: { messageOut: "{{ mover }} steps into the <thing>TPA booth</thing>." },
+    out: { messageIn: "{{ mover }} emerges from the <thing>TPA booth</thing>." },
+  });
+  booth.setArrivedWords("The console in the <thing>TPA booth</thing> chimes, and {{ mover }} steps out.");
+  booth.setShownOutWords("The console in the <thing>TPA booth</thing> chimes twice, and {{ mover }} steps out.");
   ContainmentApi.move(booth, street);
   const console = makeStuffAtPath(() => new Node(), CONSOLE);
   console.setKeywords(["market"]);
@@ -220,8 +229,10 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     expect((await ride(sasha, w.pillar, "market")).ok).toBe(true);
 
     expect(sasha.getContainer()).toBe(w.booth);
-    expect(heard(sasha)).toContain("The console chimes.");
-    expect(heard(lounger)).toContain("pulls the lever at the TPA console. It chimes, and");
+    // The rider reads nothing of the jump (W9); the room left reads the ride's words.
+    expect(heard(sasha)).not.toContain("chimes");
+    expect(heard(lounger)).toContain("pulls the lever at the");
+    expect(heard(lounger)).toContain("and is gone.");
     // Nobody on the street sees a body appear; they hear it step out.
     expect(heard(passer)).not.toContain("sasha");
     const out = w.booth.getExit("out")!;
@@ -290,7 +301,8 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
 
     expect((await ride(sasha, w.pillar, "market")).ok).toBe(true);
     expect(dana.getContainer()).toBe(w.street);
-    expect(heard(dana)).toContain("The console chimes twice and the door folds open.");
+    // Shown out, she reads the street, not a line about it (W9).
+    expect(heard(dana)).not.toContain("door folds open");
     expect(sasha.getContainer()).toBe(w.booth);
   });
 
@@ -298,15 +310,18 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     const w = await seed();
     const sasha = await rider("sasha", w.lounge);
     await ride(sasha, w.pillar, "market");
+    const passer = makeStuff(() => new Watcher());
+    ContainmentApi.move(passer, w.street);
     const before = sasha.received.length;
     WorldClockApi.advance(Quantity.of(61, "s"));
     await settle();
-    expect(JSON.stringify(sasha.received.slice(before))).toContain("The console chimes.");
+    // The ask: the occupant's one line, a warning before the move.
+    expect(JSON.stringify(sasha.received.slice(before))).toContain("please step out.");
     expect(sasha.getContainer()).toBe(w.booth);
     WorldClockApi.advance(Quantity.of(60, "s"));
     await settle();
-    expect(heard(sasha)).toContain("The console chimes twice and the door folds open.");
     expect(sasha.getContainer()).toBe(w.street);
+    expect(heard(passer)).toContain("chimes twice, and");
 
     // A second arrival who steps out at once hears no wait at all.
     const dana = await rider("dana", w.lounge);
@@ -478,7 +493,7 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     said.length = 0;
     expect((await go(w.console, "lounge")).ok).toBe(true);
     expect(said.join()).not.toContain("You pull the lever.");
-    expect(said.join()).toContain("The console chimes.");
+    expect(said.join()).not.toContain("The console chimes.");
   });
 
   it("a console with no housing prices and narrates as before (the regression pin)", async () => {

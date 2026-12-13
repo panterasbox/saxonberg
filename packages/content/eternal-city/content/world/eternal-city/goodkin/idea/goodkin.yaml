@@ -6,4 +6,4 @@ extends: /corpo/goodkin/idea/kind/branch
 data:
   name: "Goodkin's, Market Street Branch"
   operatingLocations:
-    - /world/eternal-city/thing/bank-counter
+    - /world/eternal-city/goodkin/thing/bank-counter

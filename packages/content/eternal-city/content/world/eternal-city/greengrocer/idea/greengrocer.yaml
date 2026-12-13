@@ -1,8 +1,8 @@
 # the Greengrocer — a state shop with no seats (eternal-city-slate § 6j): its counter
 # is a machine and the reset sweep keeps it stocked.
-extends: /world/eternal-city/idea/state-outfit
+extends: /platform/idea/kind/office-appointed
 data:
   name: "the Greengrocer"
   operatingLocations:
-    - /world/eternal-city/place/greengrocer
-    - /world/eternal-city/thing/greengrocer-counter
+    - /world/eternal-city/greengrocer/place/greengrocer
+    - /world/eternal-city/greengrocer/thing/greengrocer-counter

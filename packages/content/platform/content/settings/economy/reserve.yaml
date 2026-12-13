@@ -65,4 +65,4 @@ settings:
   # index over posted asks is journalism, never an oracle — the Gazette
   # prints it. A counter a world does not ship reads as absent (par).
   - key: reserve.indexBasket
-    value: "/world/eternal-city/market-street/thing/wine-merchant-counter,/world/eternal-city/market-street/thing/greengrocer-counter,/world/eternal-city/market-street/thing/grocer-counter,/world/eternal-city/market-street/thing/restaurant-supply-counter"
+    value: "/world/eternal-city/merchant/thing/merchant-counter,/world/eternal-city/greengrocer/thing/greengrocer-counter,/world/eternal-city/grocer/thing/grocer-counter,/world/eternal-city/restaurant-supply/thing/restaurant-supply-counter"

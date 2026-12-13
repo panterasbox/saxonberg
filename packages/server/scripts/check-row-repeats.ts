@@ -127,7 +127,11 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // self-service` on three counters of three classes — each its own.
   // 848 (alpha-places W10: −1, the electric-light kind's rows retired —
   // a fixed light is a property of the place, `lighting:`).
-  thing: 848,
+  // 847 (the !861 merge, measured: master's 846 — eternal-city W4's city
+  // gate kind and a cold store's default `open` — and this branch's 848
+  // counted apart; the union, with the TPA's `kind/terminal` retired for
+  // !861's `kind/city-gate` and Market Street's lamps now `lighting:`).
+  thing: 847,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -174,6 +178,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // shops and Saxonberg's houses extend (twenty `banksAt` lines died);
   // a Goodkin branch kind in corpo-goodkin; a grid-lit Locality kind in
   // energy that six localities extend.
+  // 1714 held at the !861 merge (master's 1723 counted eternal-city W4's
+  // branch kind and crown outfit apart; its `state-outfit` folded into
+  // office-appointed, which states the same two lines).
   idea: 1714,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
@@ -195,8 +202,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // Itemized in row-composition-slate § What the place-rows build left.
   // 429 (idea-rows W8: −3): `cellSize` is a zone's grid scale, a
   // measurement (D18), and three water patch places state it.
-  // 422 (alpha-places: −7): `/stuff/place/open-air` — open ground under
-  // the baseline sky — which ten streets, yards and banks extend.
+  // 422 (alpha-places: −7, and eternal-city W4 the same −7 apart): open
+  // ground under the baseline sky — this branch's `open-air` kind folded
+  // into master's `/stuff/place/open-ground` at the !861 merge.
   // 419 (alpha-places W10: −3, `lighting` is a place's own calibration —
   // a street spec three rows stated alike is no longer counted as pasted).
   place: 419,

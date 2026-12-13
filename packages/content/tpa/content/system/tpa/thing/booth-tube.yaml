@@ -1,0 +1,15 @@
+# The booth's light (fast-travel-slate § The TPA booth, 3): a booth is a
+# shut vessel, not a place, so its light cannot be the place's `lighting:`
+# (alpha-places W10) — it is a fixture of the booth, laid on by the booth
+# kind's `adornments:`, so every booth reads inside at night (drive run 3).
+# Kept through the !861 merge: its booth had no light of its own.
+class: /platform/thing/NeonSign
+data:
+  _materialPath: /stuff/idea/material/glass/glass
+  shortDescription: booth light
+  # Not `tube`: the console's own gate lamp answers to that.
+  keywords: [light, glow, "booth light"]
+  longDescription: |
+    A white light fills the booth from a strip of frosted glass under its crown, cold and even, and throws the green enamel into deep sea colors.
+  emittedIntensity: 180
+  emittedColorTemperature: 6500

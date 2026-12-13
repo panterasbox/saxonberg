@@ -34,5 +34,5 @@ data:
   # free; the street's consoles charge the way back.
   routes:
     - to: /world/eternal-city/thing/tpa-console
-    - to: /world/eternal-city/thing/freight-console
+    - to: /world/eternal-city/trade-court/thing/freight-console
     - to: /world/saxonberg/thing/console
