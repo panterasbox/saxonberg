@@ -27,6 +27,19 @@ requirements' surface now carries each of them.
 | **PG6** | An unbanked worker absent when the wage settles is **owed it through the shipped wage-arrears path** (shown in `house book`) and paid in coin at their next `clock on`/`clock off`. |
 | **+** | **The coin keeps a one-value `denomination`** (owner, same answer), so adding a piece later is a list entry plus the recorded change-making design, not a new stack-identity field. See D5. |
 
+## ⚠ Master since the plan — fold in before W0
+
+`master 1f0edd2861..139910da74` (merged into this branch before `/build`): one clock at 4.25× (!881). It brings
+360 source files; of the money files it touches only `lib/banking/Terms.ts` (rate words, `describeRatePerGameYear`)
+and `ContractLogic.ts` (rate wording, `GAME_YEAR_S` from the calendar). No line cited in Grounding moved in
+`BankingLogic`, `EmploymentLogic`, `Coin`, `Currency` or `Coinage`; re-check line numbers anyway. Names the build
+must use (soak, 2026-12-13):
+- `CitizenMixin.releaseHeld` is now **`releaseHeldLine`** (relevant to W6's death ordering);
+- reason row `calendar-sun` split into `calendar-sunrise` / `calendar-sunset`;
+- **`Charge.standbyDraw(watts, elapsedRealSec)` takes REAL seconds** — W1 edits `Charge.ts`; keep that signature;
+- `WorldClockApi.setScale` is test-only, and **tests must be scale-free** (`lint:clock-scale`) — the drive and the
+  soak file stage time by jumps, never by scale.
+
 ## Grounding
 
 Verified by opening the file on 2026-12-13 at `a29fb326a5` (branch `build/money-sweep`). Lines marked ◦ are from
