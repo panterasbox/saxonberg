@@ -728,13 +728,70 @@ entry in law that names the trope**; the trope row is unchanged.
 **Altitude:** no amount on the row, version pinning, chooser-only, no same-account pay, positive only — **invariant**; the
 amounts and caps — **legal parameters** (item 2).
 
+### ⭐⭐⭐ Who sets the terms — the law bounds, the chamber tunes (2026-12-12) **[DECIDED — the owner: *"this works"*]**
+
+The owner: *"all this needs to be easily tunable, and the consumer chamber themselves will probably propose their own weights
+in time. the question is if this is compact law or if each chamber can dictate terms on how standing is awarded in its own
+chamber. the same question applies to labor too … capital is more straightforward but it also applies."*
+
+**Both pure answers fail.** *Compact law only* (a bill, any two houses — what II.1's *"each as the law measures it"* says
+today): labor and capital together could rewrite how their referee is measured. *Each chamber alone*: whoever holds a house
+writes measures that reward what they already do, and keeps holding it — incumbents drawing their own districts.
+
+**The answer — the pattern the Moderation Act already uses** (a moderator moves the automod values only within bounds the
+Act fixes — moderation 5.6, S.10):
+
+1. **The shape is law, changed only with the chamber's own pass plus a second house** — what kinds of thing earn (the
+   faucets and the invariants) and the **bounds**:
+   - **consumer** — the floor, the ceiling ratio, the half-life;
+   - **labor** — the pool and its split, the content/law split, the head floor;
+   - **capital** — the range of the rate.
+   No house changes its own shape alone; the other two cannot change it without that house.
+2. **The tuning is the chamber's alone, within the bounds — the rules of its own business** (III.5):
+   - **consumer** — which tropes are on the schedule, their amounts and caps;
+   - **labor** — clause weights (still defaulting to support at enactment) and statutory award amounts;
+   - **capital** — the terms the Receiver-General posts, which the Capital House may override within the range.
+   This is where *"the consumer chamber will propose their own weights"* happens — fast, one house's vote.
+3. **The bounds cap the damage of self-dealing** — a consumer majority can tilt the schedule toward its own habits, never
+   past the ceiling ratio the law fixes.
+
+**The constitution needs one clarification** (II.1 or III.4 of the law pack): a chamber's **measure** of its influence is
+part of its method, so III.4 protects it; and the law may let a chamber set parts of its own measure within bounds the law
+fixes. Recorded as [OPEN] in [draft-constitution.md](../../compact/governance/draft-constitution.md) Article III; its
+wording is its own conversation, word by word.
+
+### ⭐⭐ Sizing — no pool, a floor and a ceiling (2026-12-12) **[DECIDED — the owner: *"this works"*; starting values, tunable]**
+
+1. **No pool — a deed is worth a fixed amount.** Labor needs a pool because it divides a fixed draw among authors by play; a
+   consumer deed is one person's choice, and its worth should not depend on how many others did good that week. A house
+   votes by ratio, so its total size changes no outcome; each house is sized within itself.
+2. **One half-life** — a legal parameter, starting at **14 days** (participation's figure in the code).
+3. **A weekly cap per account across all tropes**, on top of each entry's own — it bounds the gap between the most active
+   fair dealer and everyone else: the ceiling is the cap × half-life ÷ ln 2.
+4. **A floor every account keeps** — the arrival grant, never fading: the voice you have by being a member.
+5. **No allowances** — the PM never grants consumer standing; choosing whose consumer voice counts is buying votes. At alpha
+   the statutory awards are the arrival grant alone.
+
+**The bounds — about 10 : 1** between the most active fair dealer and a newcomer (1 : 1 is a headcount, which the PM's
+election already is; unbounded rewards whoever has the most time):
+
+| | starting value |
+|---|---|
+| the arrival grant (the floor, never fades) | **10** |
+| the weekly cap, all tropes together | **35** — settles at a ceiling of ~100 |
+| per entry (set with the schedule) | small — the Gift 2 (cap 10), the Word Kept 3 (cap 15) |
+
+The ratio, floor and half-life are **the law's bounds**; the cap within them, and every entry, are **the Consumer House's
+tuning**.
+
 ### Still to work out — in this order
 
 1. ✅ **How a trope row declares its standing write** — designed (§ *The schema*, above).
-2. **The pool and its split** — the consumer house's weekly pool and how trope awards share it.
+2. ✅ **The pool and its split** — no pool (§ *Sizing*, above).
 3. **Receipts** — what a player sees for each award.
 4. **Conflicts** — trope authors and schedule voters with a stake.
-5. **The entrenchment reading** — the Standing Act line above.
+5. ✅ **The entrenchment reading** — the law bounds, the chamber tunes (§ *Who sets the terms*); the constitution's
+   clarification is [OPEN].
 
 ## Cross-references
 

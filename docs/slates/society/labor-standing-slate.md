@@ -779,6 +779,15 @@ one-time migration: it is the static projection reading git, extended from code 
 **Altitude:** git as the one record for packs, the backfill minting nothing, lapsed credit never redistributed — **invariant**;
 the first wave's coverage — **grain**.
 
+### ⭐⭐ Who sets labor's terms — the law bounds, the Labor House tunes (2026-12-12) **[DECIDED — the owner: *"this works"*]**
+
+Decided for all three chambers in [standing-mint-slate](./standing-mint-slate.md) Part 14 § *Who sets the terms*. For
+labor: **the shape is law** (changed only with the Labor House's own pass plus a second house) — the faucets and their
+invariants, the weekly pool **P** and its 70/20/10 split, the content/law split, the head floor, the half-life. **The
+tuning is the Labor House's alone, within those bounds** — clause weights (defaulting to support at enactment) and
+statutory award amounts. ⚠ This refines § *The binding's schema*: a clause's weight is **the Labor House's** to tune, not
+the whole floor's; its default still comes from the floor's support at enactment.
+
 ### The alpha, concretely
 
 - **Backfill authorship from git** (the owner: *"yes to git backfill"*) — every path in the lounge, bar, Market Street and
