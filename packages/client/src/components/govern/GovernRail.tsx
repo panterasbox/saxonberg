@@ -182,7 +182,7 @@ export function GovernRail({ subjects, onSend, onPreview, onPicked }: GovernRail
       </Item>
     );
   };
-  // The seats' title, plural (D167) — the body's own (`Speakers`, `Guild Masters`), once its houses answer.
+  // The seats' title — plural for several seats (D167, `Speakers`), the one seat's own for a body of one (`Guild Master`; D210).
   const seat = houses[0]?.seat;
 
   return (
@@ -193,7 +193,7 @@ export function GovernRail({ subjects, onSend, onPreview, onPicked }: GovernRail
       <Head>Houses</Head>
       {houses.map((c) => item(`house-${c.house}`, c.house, cmd.chamber(c.key, body), { kind: "house", house: c.house, key: c.key }))}
       <Head>Election</Head>
-      {seat !== undefined ? item("elections", seatsTitle(seat), cmd.elections(body), { kind: "elections" }) : null}
+      {seat !== undefined ? item("elections", houses.length > 1 ? seatsTitle(seat) : seat, cmd.elections(body), { kind: "elections" }) : null}
       <Head>Laws</Head>
       {laws.map(subjectItem)}
       <Head>Rooms</Head>

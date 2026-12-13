@@ -289,7 +289,7 @@ test.describe('the floor — the Govern screen', () => {
       // The Compact's seats are Speakers; the guild's, its own title.
       await expect(aRail.locator('[data-govern="elections"]')).toContainText('Speakers', { timeout: 90_000 });
       await bodies.nth(1).click();
-      await expect(aRail.locator('[data-govern="elections"]')).toContainText('Guild Masters', { timeout: 90_000 });
+      await expect(aRail.locator('[data-govern="elections"]')).toContainText('Guild Master', { timeout: 90_000 });
       await expect(aRail.locator('[data-govern="docket"]')).toContainText('bill --in /guild/moderators');
       await expect(a.page.getByTestId('govern-docket')).toContainText('Seeking a second', { timeout: 90_000 });
       await expect(a.page.getByTestId('govern-docket')).not.toContainText('Awaiting the');

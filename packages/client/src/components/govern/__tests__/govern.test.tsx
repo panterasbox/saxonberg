@@ -418,7 +418,7 @@ describe("⭐ the rail lists your bodies (bodies D157, G-B7, R3)", () => {
   it("a member sees the Compact first, then the guild, by name — no heading; picking the guild shows it", () => {
     render(<GovernRail subjects={[]} onSend={() => {}} onPreview={() => {}} />);
     answer("bodies", { scope: "bodies", bodies: [COMPACT, GUILD] });
-    answer("chamber", { scope: "chamber", chambers: [{ ...names("Capital"), speaker: null, members: 0, quorum: 0, total: 0, room: null, waiting: [], held: [] }] });
+    answer("chamber", { scope: "chamber", chambers: ["Capital", "Labor", "Consumer"].map((h) => ({ ...names(h), speaker: null, members: 0, quorum: 0, total: 0, room: null, waiting: [], held: [] })) });
     const listed = [...document.querySelectorAll('[data-govern="body"]')].map((e) => e.getAttribute("data-body"));
     expect(listed).toEqual([COMPACT.path, GUILD.path]);
     expect(screen.getByText("legislature")).toBeTruthy();
@@ -430,7 +430,7 @@ describe("⭐ the rail lists your bodies (bodies D157, G-B7, R3)", () => {
     // Every scope now carries the guild's path.
     expect(subscribed.map((s) => s.params)).toContainEqual({ scope: "chamber", in: GUILD.path });
     answer("chamber", { scope: "chamber", chambers: [guildChamber] });
-    expect(screen.getByText("Guild Masters")).toBeTruthy();
+    expect(screen.getByText("Guild Master")).toBeTruthy();
     expect(screen.getByText("chamber members --in /guild/moderators")).toBeTruthy();
     expect(screen.getByText("election --in /guild/moderators")).toBeTruthy();
 

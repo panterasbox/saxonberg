@@ -1160,3 +1160,12 @@ ElectionLedger}.ts` · `platform/idea/catalogue/BodyCatalogue.ts` · `lib/vote/V
 `packages/content/compact-law/content/law/moderators-guild-charter.yaml` ·
 `packages/client/src/components/govern/` · `packages/wire/tests/floor*.wire.test.ts` ·
 `docs/subsystems/{floor,votes,document-store,employment}.md`.
+
+## Night-mode decisions (2026-12-13, for the owner's morning)
+
+- **D210 — a one-seat body's rail and phone label is the seat's own title** (*Guild Master*); the plural (D167,
+  *Speakers*) only for several seats. Lens 1: the rail names what is there, and one seat is not many. The Govern test
+  fixture now gives the Compact its three houses; the walk's step 10 expects *Guild Master*.
+- **D211 — `office`'s help matches the shipped office rows:** the Clerk of the Courts is listed in the Owner of
+  Bobalu Smallberries Productions' place (that is no Compact office; there are still twelve, eight executive). A
+  correction that makes the help true, in the rows' own names — no new wording.

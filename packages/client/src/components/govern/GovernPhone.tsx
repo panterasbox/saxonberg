@@ -71,7 +71,8 @@ export function GovernPhone({ onSend, onPreview }: { onSend: Send; onPreview: Pr
   // The body's houses, for its seats' title (bodies D157: the body the screen shows).
   const chambers = useFloor({ scope: "chamber", ...useWithin() });
   const seat = chambers?.scope === "chamber" ? chambers.chambers[0]?.seat : undefined;
-  const seats = seat !== undefined ? seatsTitle(seat) : "";
+  const many = chambers?.scope === "chamber" && chambers.chambers.length > 1;
+  const seats = seat === undefined ? "" : many ? seatsTitle(seat) : seat;
   return (
     <>
       <MenuButton type="button" data-testid="govern-menu" onClick={() => setMenu(true)}>
