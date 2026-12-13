@@ -59,7 +59,7 @@ export const CALL_OUT_EFFECT: DialogueEffectHandler = {
     // ⭐ Load on use: a colleague in the back is stood up by the call, not
     // only by somebody walking into his room first.
     const path = String(effect.who);
-    const who = StuffApi.findByTemplatePath(path) ?? (await StuffApi.singleton<Stuff>(path));
+    const who = await StuffApi.singleton<Stuff>(path);
     if (!(who instanceof NPC)) {
       console.warn(`call-out: '${path}' is not a person who can answer (${who?.constructor?.name ?? "nothing"})`);
       return;

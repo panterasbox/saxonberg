@@ -82,7 +82,7 @@ describe("call-out", () => {
   it("asks the named colleague to come to where the speaker stands, for the house there", async () => {
     const dave = Object.create(NPC.prototype) as NPC;
     const answer = vi.spyOn(dave, "answerCall").mockResolvedValue(true);
-    vi.spyOn(StuffApi, "findByTemplatePath").mockReturnValue(dave as never);
+    vi.spyOn(StuffApi, "singleton").mockResolvedValue(dave as never);
     vi.spyOn(MixinApi, "isContainable").mockReturnValue(true);
     const businessAt = vi.spyOn(EmploymentApi, "businessAt").mockReturnValue(house);
     await CALL_OUT_EFFECT.apply({ npc: bartender, player: person("/p"), effect: { who: "/test/venue/agent/owner" } });
@@ -90,8 +90,7 @@ describe("call-out", () => {
     expect(answer).toHaveBeenCalledWith(house, BAR);
   });
 
-  it("stands a colleague up by the call when he is not standing yet (load on use)", async () => {
-    vi.spyOn(StuffApi, "findByTemplatePath").mockReturnValue(undefined);
+  it("stands the colleague up by the call (load on use)", async () => {
     const stood = vi.spyOn(StuffApi, "singleton").mockResolvedValue(person("/x") as never);
     const businessAt = vi.spyOn(EmploymentApi, "businessAt");
     await CALL_OUT_EFFECT.apply({ npc: bartender, player: person("/p"), effect: { who: "/test/venue/agent/owner" } });
