@@ -873,6 +873,61 @@ behavior. I dunno it feels a little mean, but negative reinforcement is just as 
 **Altitude:** never subtracts, never touches the floor, quitting never creates debt, private — **invariant**; the ceiling
 and the amounts — **legal parameters**.
 
+### ⭐⭐ The alpha schedule — the lounge, the bar, Market Street, Saxonberg (2026-12-12) **[DECIDED — the owner: *"yep good with me"*; received law, starting values]**
+
+**Milestones and tropes are different things.** A trope reads **how you treat someone** — the *fair* half of a good judge. A
+milestone is **a fact about where you have been** — the *informed* half: a judge who has seen the bar, the bank and the
+courthouse knows what labor and capital are fighting over. Milestones are **statutory awards** on a recorded fact (the
+player's map — its `walked` channel); entering the lounge (the floor) and leaving it (the first milestone) differ in kind.
+⚠ Dave's Bar is **inside** the lounge (its north exit), so *leaving the lounge* is the first arrival on Market Street — at
+alpha the only way out for anyone not a moderator.
+
+**Statutory awards** (recorded facts):
+
+| award | amount | fades |
+|---|---|---|
+| first arrival — the floor | 10 | never |
+| first walked into Dave's Bar | 2 | yes |
+| **first left the lounge** — the first arrival on Market Street | 3 | yes |
+| first reached Saxonberg (moderators only, at alpha) | 3 | yes |
+
+**Tropes that pay** — every counterparty a player; ⭐ *the Word Kept* counts when the business's owner is a player **other
+than you** (a runner keeping a contract with the bar pays; the bar's owner running his own job pays nothing — the
+same-account rule):
+
+| trope | role | amount | pays | weekly cap |
+|---|---|---|---|---|
+| the Gift | giver | 2 | every | 10 |
+| **Standing a Round** (new — tropes-slate § 6a) | giver | 3 | every | 9 |
+| the Word Kept (a finished runner job) | promiser | 3 | every | 15 |
+| Tending the Stranger | helper | 3 | every | 12 |
+| Seeing It Through (solo) | worker | 2 | every | 6 |
+| Making an Acquaintance | teller | 1 | once per other | 5 |
+
+All tropes together capped at **35 a week**.
+
+**Tropes that create debt** (the same counterparty rule; debt ceiling 35):
+
+| trope | debt |
+|---|---|
+| the Broken Promise (a runner job taken and abandoned) | 3 |
+| the Slight (to a player) | 1 |
+
+**Off the alpha schedule — no alpha content fires them:** Murder in Plain Sight, Sparing the Fallen and the Fair Fight (the
+lounge allows no combat, and no alpha venue holds a fight); Abandoning Ship (no ships); the blood Gift (no blood bank); the
+Courtesy (only ever toward NPCs). They join when content fires them.
+
+**The math** (steady state = weekly inflow × half-life ÷ ln 2, 14-day half-life):
+
+| who | weekly inflow | where they settle |
+|---|---|---|
+| a newcomer, week one | the floor 10 + milestones (bar 2, Market Street 3) | ~15, the milestones fading over a couple of months |
+| a casual regular — a gift, an introduction, a runner job | ~8 a week | ~10 + 23 = **~33** |
+| a fair dealer at the cap | 35 a week | ~10 + 101 = **~111** — about 11× the floor |
+
+⚠ **The sparse alpha is honest.** Most tropes need a second player; with a handful of people, standing comes mostly from
+milestones and the solo tropes, so the Consumer House starts near a headcount and spreads as people deal with each other.
+
 ### Still to work out — in this order
 
 1. ✅ **How a trope row declares its standing write** — designed (§ *The schema*, above).
