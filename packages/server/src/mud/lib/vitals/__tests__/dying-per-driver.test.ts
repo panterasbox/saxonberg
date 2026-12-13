@@ -136,6 +136,10 @@ describe('each driver opens a window rather than ending the story', () => {
       ['starvation', METABOLIC_DEFAULTS.DYING_WINDOW_SEC],
     ] as const) {
       const c = body();
+      // ⚠ A starving body has an empty stomach: a FED one dying of
+      // starvation is taken out of the window by its own metabolism, which a
+      // read of the conditions now brings current first (one-clock drive).
+      if (cause === 'starvation') c.adjustReserve('satiation', Quantity.of(-c.getReserve('satiation')!.current.rawValue(), '%'));
       c.beginDying(cause, window);
       tick(c, 1);
 

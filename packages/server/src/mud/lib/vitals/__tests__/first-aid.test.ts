@@ -254,6 +254,16 @@ describe('first aid — one quick act stops a crisis (one-clock W4)', () => {
     expect(patient.isDying()).toBe(false);
   });
 
+  it('⭐ a read of the conditions alone brings the metabolism current first (drive)', async () => {
+    const patient = body();
+    await stage(patient, 'thirst');
+    patient.adjustReserve('hydration', Quantity.of(20, '%'));
+    patient.setMetabolicClockStamp(Math.max(0, clockS - 120));
+    // No reserve is read and nothing calls the metabolism: `isDying` alone
+    // must see the rescue the reserve has paid for.
+    expect(patient.isDying()).toBe(false);
+  });
+
   it('⭐ G1 a: `treat me` on a bleed that is not killing yet — pressure, and the wound still wants a dressing', async () => {
     const me = body();
     ContainmentApi.move(me, makeStuff(() => new Room()));

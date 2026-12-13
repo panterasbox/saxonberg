@@ -4352,6 +4352,15 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⭐ The room's reading holds the world still (crowded-rooms D15): a
       // card's projection of a body reads it as its last reconcile left it.
       if (ExecutionContextApi.worldHeldStill) return;
+      // ⭐ A dying window the METABOLISM can end (thirst, hunger) is honest
+      // only once the metabolism is current: water drunk and absorbed takes
+      // the body out (the cascade's `stabilize`), and the window must not
+      // tick on past it. Without this a read of the conditions (`assess`,
+      // `isDying`) lagged a rescue the reserve had already paid for — and
+      // with nothing reading a reserve, the window could kill a body that
+      // had drunk (found by the one-clock drive). Only while dying: cheap.
+      const self = this as unknown as Stuff;
+      if (this.hasDyingRecord() && MixinApi.isMetabolic(self)) self.reconcileMetabolism();
       this.reconcileConditionsNow();
       this.noticeGripLost();
       this.noticePain();
