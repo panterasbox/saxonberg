@@ -242,7 +242,7 @@ dials, though, were **calibrated to real days** (a peace lily stressed after ~2 
 
 ## Reuse ledger for the plan (the one clock, 2026-12-12)
 
-From the requirements survey ([one-clock-requirements](../../requirements/one-clock-requirements.md)). Every row is one
+From the one-clock requirements survey (built by MR !881; the requirements doc is retired — git history). Every row is one
 the plan must account for.
 
 | concept the build needs | what already does it | reuse or generalize |

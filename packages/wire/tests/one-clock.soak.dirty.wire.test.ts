@@ -2,7 +2,7 @@
  * ⛔ **A SOAK file** (span steps — `pnpm wire:soak one-clock`, run by the soak
  * lane after merge, never in a blocking run). The span twin of
  * `one-clock.dirty.wire.test.ts`: the requirements' two soak steps
- * (docs/plans/one-clock-plan.md § Test & gate strategy).
+ * (the one-clock build, MR !881; its plan is retired — see git history).
  *
  * 1. **A weekend away** — 8½ game days (a real weekend at 4.25×) with nobody
  *    caring for what you keep: an animal shut in the hall with no food or

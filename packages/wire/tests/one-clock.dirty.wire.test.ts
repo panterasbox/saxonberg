@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ The one-clock drive — the exit criterion for the one-clock build
- * (docs/plans/one-clock-plan.md § Test & gate strategy, the 13-step table;
+ * (the one-clock build's 13-step blocking drive, MR !881 — plan retired, see git history;
  * the requirements' § The drive).
  *
  * Tests build state; this USES it. The world runs at 4.25× and is the one
