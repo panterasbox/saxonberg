@@ -903,3 +903,25 @@ red *at the planted assertion*, read from its message; restored from a saved cop
 | 11 | the place's span computed at 12× | `closes: read 6900s, expected 2399s` |
 | 12 | the lily expected *thriving* after a dry day | the look did not match |
 | 13 | scale after restart expected `12` | **by reasoning**: the kept world's founder no longer answered `analyze` (*"I don't understand 'analyze'"*, a dirty-world body), so the run went red before the planted line; the planted assertion is step 1's, which went red on the same read |
+
+**W7c, 2026-12-13 — the findings fixed, then the full drive re-run** (same file, world and invocation; `reset:db`
+before every run; logs `drive-8.log`…`drive-10.log` in the build's scratchpad). Decisions D8–D11 above.
+
+| run | wall | boot | green (of 14 tests) | what it found |
+|---|---|---|---|---|
+| 8 | 10 min 4 s | 82 s | 13 | step 3 in neutral air: reserves honest (satiation 50 → 23.6, hydration 100 → 28.0) but the BODY row still read `fed`/`fine` — the row's field read is stale after an unread gap (below) |
+| 9 | 9 min 59 s | — | 13 | the player's `score` glance before the read: `hungry`/`thirsty` ✓; the after-meal read was stale the same way |
+| 10 | 9 min 49 s | 81 s | **14 — 13 of 13 steps** | — |
+
+Run 10's lines: step 3 — core 310 K, air 292.1 K, satiation 23.6 (1.4 under the `hungry` line at 25), hydration 28.0
+(2.0 under `thirsty` at 30): the margin at the W3 rates is thin but honest in the warm. Step 4 — *"A stand-in is no
+longer dying."* (D10). Step 9 — *"You drag a stand-in back from the edge."* (D9; it was *"You can't hold …"*).
+
+**Found, not fixed — for the owner:**
+- ⛔ **The BODY row (`bodyState`, the shelf and `query me`) does not bring the metabolism current on its own.** After
+  eight game hours with nothing reading the body, the row read `fed`/`fine` over reserves at 23.6/28.0; after the
+  player's own `score` it read `hungry`/`thirsty`. A player watching the shelf through a long idle stretch sees the
+  last reconcile's bands. The drive now glances (`score`) before each row read; the row's read path is the fix.
+- **A cold, shivering body burns less food than a warm one** — #317 (D8).
+- The lit hearth does not warm the air a body reads (269.5 K in the shop by the fire) — thermal.md already lists the
+  indoor convection as a follow-on; the drive no longer relies on it.
