@@ -649,8 +649,11 @@ underpaid?* is one amendment):
   Saxonberg packs, **and the code**, recorded as authored by the owner's **Compact character** (Make is the account's), **marked
   backfilled from git**, the commits its receipt; through the GitLab link
   ([account-links-slate](../platform/account-links-slate.md)). Every player who plays there then credits him automatically.
-- **Numbers** — 20 players averaging 2 hours a day in his content: 240 units a day; with a 14-day half-life, standing settles
-  near **240 × ~20 ≈ 4,800**, halving two weeks after the last visit.
+- **Numbers** (with the fixed pool — § *The pool and its split*) — as the alpha's only author the owner takes **all of
+  draw**: 70% of P = 7,000 units a week, ~1,000 a day; with the 14-day half-life his draw standing settles near **~20,000**
+  (inflow × half-life ÷ ln 2), however many players come — the pool is fixed, so player count sets nothing but the shares
+  once there are other authors. The mods share the statutory 2,000 a week with the PM's bonus and the amortized founding
+  grant. *(An earlier figure here — ~4,800 at 20 players — counted units before the pool was fixed.)*
 - **All three chambers run** — Fund (live-stream gifts — the capital faucet), Play (participation and renown, now per account —
   standing-mint Part 13), Make (the owner's draw, the mods' bounties, statutory and merit awards). The owner dominates the Labor
   House at alpha — honest (he made everything) and **provisional** (pre-ratification standing may be reset at ratification).
