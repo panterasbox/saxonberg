@@ -1574,12 +1574,15 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
      * `rescue-breathing`: the anoxia lets go (its dwell starts over) and the
      * blood is lifted just over its survivable floor, so the body is out of
      * the window. A body still not exchanging air accrues the dwell again —
-     * the rescuer bought minutes, not air.
+     * the rescuer bought minutes, not air. ⭐ Not in a medium the patient
+     * breathes (under water, a room with no air left in it) there is no
+     * breath to give: nothing changes and the body is still dying (D15).
      *
      * @hook Chains `VitalsMixin.giveFirstAid` for every other act.
      */
     public override giveFirstAid(act: StabilizingAct, by: Stuff): boolean {
       if (act !== 'rescue-breathing') return super.giveFirstAid(act, by);
+      if (!this.breathableHere()) return false;
       const host = this as unknown as RespirationHost;
       const anoxia = this.findAffliction(TemplatePaths.respirationAsphyxiation);
       if (anoxia) host.relieve(anoxia);
@@ -1589,6 +1592,21 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       }
       host.stabilize();
       return true;
+    }
+
+    /**
+     * Is this body, now, in a medium it can breathe? The sync face of
+     * {@link assessExchange}: the one medium read (`BiomeApi.mediumFor`) —
+     * under a liquid, is it one this body breathes — else is there
+     * breathable share left in the air here.
+     */
+    private breathableHere(): boolean {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isContainable(self) || !self.getContainer()) return true;
+      const read = BiomeApi.mediumFor(self);
+      if (read.immersed && !read.atSurface) return this.getBreathableMedia().includes(read.substance);
+      if (!MixinApi.isContainer(self)) return true;
+      return BiomeApi.hasBreathableShare(BiomeApi.resolveAtmosphereContentsFor(self as Stuff & Container));
     }
 
     protected findAffliction(path: string): AfflictionRecord | null {

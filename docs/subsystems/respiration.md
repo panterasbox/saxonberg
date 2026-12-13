@@ -311,7 +311,10 @@ drowning in bed, by game-hour stages, cured by medicine).
 ⭐ Breath given by hand rescues it too (one-clock D2): `treat` on a body
 dying of the breath's own death is `rescue-breathing` — the anoxia lets go
 (its dwell starts over) and `spo2` is lifted just over its floor; a body
-still not exchanging air accrues the dwell again. `stageAnoxia(dwellS)` is
+still not exchanging air accrues the dwell again. ⛔ Not where the patient
+cannot breathe (D15): under a liquid it does not breathe, or in air with no
+breathable share left, there is no breath to give — nothing changes and
+`treat` answers the shipped *"You can't hold …"*. `stageAnoxia(dwellS)` is
 the one narrow door into the cascade from outside the drain, gated to the
 test harness (`testharness body-dying <body> asphyxiation`).
 

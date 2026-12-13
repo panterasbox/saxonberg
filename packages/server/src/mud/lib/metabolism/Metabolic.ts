@@ -1638,8 +1638,11 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       const self = this as unknown as MetabolicHost;
       const cause = self.getDyingCause();
       if (cause === null || FIRST_AID_BY_EFFECT[cause] !== act) return !self.isDying();
-      for (const stored of Object.values((this as unknown as Reserved).reserves)) {
-        if (stored.floorEffect === cause && stored.currentValue <= 0) return false;
+      const me = this as unknown as Stuff;
+      if (MixinApi.isReserved(me)) {
+        for (const stored of Object.values(me.reserves)) {
+          if (stored.floorEffect === cause && stored.currentValue <= 0) return false;
+        }
       }
       self.stabilize();
       return true;

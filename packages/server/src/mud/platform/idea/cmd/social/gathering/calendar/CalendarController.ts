@@ -90,16 +90,14 @@ export default class CalendarController extends CalendarControllerBase {
   }
 
   /**
-   * The next sunrise or sunset where you stand — whichever the sky says
-   * comes next — or none on a polar day or night (the sky answers a time
-   * not after now when neither comes).
+   * The next sunrise or sunset where you stand — the sky decides which
+   * (`CelestialApi.nextSunChange`) — or none on a polar day or night.
    */
   private async sunLine(here: Stuff & Container, now: Quantity<'s'>): Promise<ReasonLine | null> {
-    const day = await CelestialApi.isDayAt(here, now);
-    const next = day ? await CelestialApi.nextSunset(here, now) : await CelestialApi.nextSunrise(here, now);
-    if (!next.greaterThan(now)) return null;
-    const span = GrammarApi.aboutSpan(WorldClockApi.toRealSeconds(next.subtract(now).rawValue()));
-    return { reason: 'calendar-sun', facts: { which: day ? 'Sunset' : 'Sunrise', span } };
+    const next = await CelestialApi.nextSunChange(here, now);
+    if (!next) return null;
+    const span = GrammarApi.aboutSpan(WorldClockApi.toRealSeconds(next.inS));
+    return { reason: next.which === 'sunset' ? 'calendar-sunset' : 'calendar-sunrise', facts: { span } };
   }
 
   /**

@@ -171,8 +171,8 @@ async function postTestRoute(path: string, body: unknown): Promise<Response> {
 /**
  * ⭐⭐ **Move world-time, from OUTSIDE the fiction.**
  *
- * A game day is about two real hours, so nothing a seasonal system does
- * is observable to a test that finishes. This posts to
+ * A game day takes real hours (`WorldClockApi.DEFAULT_SCALE`), so nothing
+ * a seasonal system does is observable to a test that finishes. This posts to
  * `/auth/test-clock`, a route mounted only when `AUTH_MODE === 'test'`
  * and backed by `TestHooks.advanceClock`.
  *

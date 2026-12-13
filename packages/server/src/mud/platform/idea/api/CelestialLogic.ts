@@ -43,6 +43,15 @@ import { AppSettingKeys } from '../../../lib/config/AppSettings';
  */
 const HORIZON_DIFFUSE = 0.1;
 
+/** The next sun change at a place (see `CelestialApi.nextSunChange`). */
+export interface SunChange {
+  readonly which: 'sunrise' | 'sunset';
+  /** Game-seconds of the change. */
+  readonly atS: number;
+  /** Game-seconds from the time asked until the change. */
+  readonly inS: number;
+}
+
 export interface SkyFactorOpts {
   /** Degrees of sun depression per factor-of-ten twilight falloff. */
   twilightDecadeDeg?: number;
@@ -340,6 +349,20 @@ export class CelestialLogic extends ApiLogic {
       'sunset'
     );
     return Quantity.of(next ?? nowOr(time), 's');
+  }
+
+  /** See {@link CelestialApi.nextSunChange}. */
+  @CallSecurity(CelestialApiCallers)
+  public async nextSunChange(
+    location: Stuff,
+    time?: Quantity<'s'>
+  ): Promise<SunChange | null> {
+    const profile = await this.profileFor(location);
+    const lat = await latitudeFor(location);
+    const t = nowOr(time);
+    const which = isDay(profile, lat, t) ? 'sunset' : 'sunrise';
+    const atS = nextSolarEvent(profile, lat, t, which);
+    return atS === null || !(atS > t) ? null : { which, atS, inS: atS - t };
   }
 
   /** See {@link CelestialApi.nextFullMoon}. */

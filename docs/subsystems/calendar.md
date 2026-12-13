@@ -133,9 +133,9 @@ Now: 14:20, Fourday the 4th of Arienle.
 
 - **Now** — `calendar-now`, the date by `DefaultCalendar.formatDate`'s
   `{weekday} the {dayOrdinal} of {month}`.
-- **The sun** — `calendar-sun`: `CelestialApi.isDayAt` picks
-  `nextSunset` or `nextSunrise` at your place; a time not after now (the
-  sky's answer on a polar day or night) skips the line.
+- **The sun** — `calendar-sunset` by day, `calendar-sunrise` by night:
+  `CelestialApi.nextSunChange` decides which comes next at your place
+  (`{ which, atS, inS }`); `null` on a polar day or night skips the line.
 - **The place** — the business you stand in (`EmploymentApi.businessAt`)
   answers its own next change from its authored opening hours
   (`Business.openingChangeAfter`, [employment.md § Opening

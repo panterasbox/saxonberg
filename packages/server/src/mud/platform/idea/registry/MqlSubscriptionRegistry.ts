@@ -249,15 +249,19 @@ function projectStuffInto(
   oneShot?: { dark: boolean },
 ): RecordValue {
   // ⭐ A live card's projection is the room's own reading: it holds the
-  // world still (crowded-rooms D9). ⭐ A body's projection to ITSELF is not
-  // (one-clock W7d): it has one reader, so the world cannot come to depend
-  // on who looked, and it is the deliberate read `score` makes — your BODY
-  // row brings your own body current (reconcile-on-read), or the shelf
-  // shows the last reconcile's bands through a long idle stretch.
-  const release =
-    stuff.stuffId === viewer.stuffId
-      ? (): void => {}
-      : ExecutionContextApi.holdWorldStill('card projection');
+  // world still (crowded-rooms D9). ⭐ A body's projection to ITSELF first
+  // brings that one body current, un-held (one-clock W7d, D16): its own
+  // body has one reader, so the world cannot come to depend on who looked,
+  // and it is the deliberate read `score` makes — or the shelf shows the
+  // last reconcile's bands through a long idle stretch. ⚠ Only the viewer's
+  // own body: the projection itself is held as before, so anything nested
+  // inside the frame (contents, worn things, a carried animal, a body in
+  // your container) reads as banked.
+  if (stuff.stuffId === viewer.stuffId) {
+    if (MixinApi.isVitals(stuff)) stuff.getConditions();
+    if (MixinApi.isExerting(stuff)) stuff.bodyState();
+  }
+  const release = ExecutionContextApi.holdWorldStill('card projection');
   try {
     if (detailKey !== undefined) {
       return projectFocus(stuff, detailKey, viewer) as RecordValue;

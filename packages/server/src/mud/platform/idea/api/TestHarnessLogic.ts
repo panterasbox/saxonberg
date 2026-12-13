@@ -366,8 +366,7 @@ export interface SoilMoistureReport {
 
 /**
  * The crises `testharness body-dying` stages, each at its own driver's
- * lethal threshold. ⚠ `asphyxiation` is named and refused: see
- * {@link TestHarnessLogic.stageDying}.
+ * lethal threshold (see {@link TestHarnessLogic.stageDying}).
  */
 const DYING_CAUSES = ['exsanguination', 'asphyxiation', 'electrocution', 'hypothermia', 'thirst'] as const;
 

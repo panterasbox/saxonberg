@@ -555,7 +555,10 @@ and a house may be open with nobody on.
   windows touching at midnight read as one, and a season-bound window
   counts only in its season (the house's, passed by the reader). A
   malformed window is refused loudly at the setter (the `setCharter`
-  precedent), never read as a house that never opens.
+  precedent), never read as a house that never opens — an empty window
+  (`[9, 9]`) and a start at or past the day's end included (D17).
+  ⚠ A season passed to the reader holds across its whole week-and-a-day
+  horizon; a change of season inside it is not seen.
 - **Open around the clock is DERIVED** — hours that cover the whole week
   run unbroken past a week and a day, and that is the answer. There is no
   special value for it.

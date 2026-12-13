@@ -143,7 +143,14 @@ export class WorldClockApi {
     return logic().getScale();
   }
 
+  /**
+   * Move the clock's rate. ⛔ Test code only (one-clock D18): the scale is a
+   * constant ({@link WorldClockApi.DEFAULT_SCALE}) and nothing in the game
+   * changes it — a test sets one for its own arithmetic (`lint:clock-scale`
+   * counts them). Refuses a scale that is not a positive finite number.
+   */
   public static setScale(scale: number): void {
+    SecurityApi.assertTestOnly('setScale');
     logic().setScale(scale);
   }
 

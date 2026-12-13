@@ -212,8 +212,11 @@ chest-compressions · warmth · cooling · water · food`) names the first.
   hand act (`pressure`, `rescue-breathing`, `chest-compressions`) at once.
   ⭐ **Ungraded** (R1): anyone's hands do it, an untrained treater's
   included; competence still earns the `nursing` deed (at `formidable`, the
-  outcome floored at `partial`). A press that cannot hold — an interior
-  bleed still draining — answers *"You can't hold …"*. `warm`/`cool` stop a
+  outcome floored at `partial`) — ⭐ **only for a rescue** (D14): a press
+  that cannot hold — an interior bleed still draining — answers *"You can't
+  hold …"* and credits nothing, or first aid is a deed farm. Rescue
+  breathing gives no breath where the patient cannot breathe (under water,
+  a room with no air left; D15) and answers the same. `warm`/`cool` stop a
   thermal clock; water drunk stops a thirst clock with no verb at all (the
   cascade drops the record when the reserve is above zero again). Any other
   cause keeps the graded path below.
@@ -223,10 +226,21 @@ chest-compressions · warmth · cooling · water · food`) names the first.
   shut (`treat me`) — the bleeding stops, nothing is dressed, the wound
   still wants a bandage or stitches. A thirsty body drinks for itself until
   it is dying.
+- ⭐ **Pressure holds a bleed only while it is held** (D12): `pressure`
+  stamps each wound it stops with `pressedUntil` — **30 game minutes**
+  (`HARM_DEFAULTS.PRESSURE_HOLD_SEC`, a playtest default: long enough to
+  fetch a dressing). When it passes and the wound is still undressed, the
+  reconcile re-opens it through the wound's own `reopen` (a wound that
+  clotted under the hand stays shut). A dressing in time ends the question.
+  A body at its floor whose wound opens again is losing blood, and re-enters
+  the window — honest.
 - **The two re-entry rules** that make a rescue hold: the bleed floor opens
-  the window only while some wound is still bleeding (R2 — a body bled to
-  its floor whose bleeding has stopped, pressed, dressed or clotted, stays
-  down on low blood until fluids or a transfusion but is not dying of it);
+  the window only while the body is still **losing** blood by any drain it
+  carries (R2, D13) — an undressed bleeding wound, or a condition whose
+  signature drains `bloodVolume` (a burn's or a caustic's weep). A body bled
+  to its floor whose loss has stopped (pressed, dressed, clotted, a one-time
+  over-draw) stays down on low blood until fluids or a transfusion — read
+  `critical`, unconscious — but is not dying of it;
   the electrocution floor reads the shocks LEFT after the per-shock pass, so
   a relieved shock cannot re-open it and a live circuit drives the heart
   down again and does.

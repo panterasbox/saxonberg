@@ -984,10 +984,16 @@ dressing a wound, it pulls a body out of the **dying window**:
   bleed that is not yet killing you press it shut (not dressed — it still
   wants a bandage); once dying you are unconscious and only someone else can
   save you;
-- **two re-entry rules**: the bleed floor opens the window only while a
-  wound still bleeds (pressed, dressed or clotted, a body bled to its floor
-  is down, not dying), and the electrocution floor reads the shocks left
-  after the per-shock pass (a live circuit re-opens it);
+- **pressure holds a while** (D12): a pressed wound left undressed bleeds
+  again after **30 game minutes** (`HARM_DEFAULTS.PRESSURE_HOLD_SEC`, the
+  trauma's `pressedUntil` stamp, re-opened through the wound's own
+  `reopen`); a dressing in time holds. Only a rescue credits the deed
+  (D14);
+- **two re-entry rules**: the bleed floor opens the window only while the
+  body is still losing blood — a bleeding wound or a weeping burn (D13); a
+  loss that has stopped (pressed, dressed, clotted, an over-draw) leaves a
+  body bled to its floor down, not dying — and the electrocution floor reads
+  the shocks left after the per-shock pass (a live circuit re-opens it);
 - **rescued is not healed**: `stabilize()` drops the dying record and
   touches nothing else, so a body whose threshold still holds falls back
   into the window on the next reconcile.

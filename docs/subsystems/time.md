@@ -174,7 +174,8 @@ constant `WorldClockApi.DEFAULT_SCALE`. ⭐ **It is a code constant, not
 clock state** (one-clock D5, 2026-12-12): it is not stored in
 `world_state` nor in the snapshot, and every boot and every `restore()`
 sets `DEFAULT_SCALE`. `setScale()` exists **for tests** — nothing in
-production calls it, and the clock's mutators refuse a quarantined
+production calls it, and it refuses any caller that is not test code
+(`SecurityApi.assertTestOnly`, D18), and the clock's mutators refuse a quarantined
 caller (above). A live `world_state` row may still carry a stale
 `scale: 12` key from before; `Document` loads `fieldMeta` fields only,
 so it is never read, and no migration exists or is needed.

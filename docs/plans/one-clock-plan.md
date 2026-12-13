@@ -423,6 +423,51 @@ person (`first-aid-saved-pressure`, the three `-seen` rows, `no-wound`) use `| i
 `creditDeed` beside `treat`'s graded one. Both now reach one `creditNursing(by, difficulty, outcome?)` — an outcome
 passed for a graded treatment, computed and floored at `partial` for first aid. Back to 91; the ceiling is unchanged.
 
+**The /finalize audit (2026-12-13) — eight decisions, one batch.** An independent audit of the branch found the items
+below; the lead decided each, and the limb that decided it is named.
+
+**D12 — Pressure holds a bleed only while it is held (lens 1: the transcript says the bleeding "slows" and "the wound
+still needs stitching").** `pressure` stamps each wound it stops with `Trauma.pressedUntil` (game seconds, persisted with
+the record like `tetanyUntil`): now + `HARM_DEFAULTS.PRESSURE_HOLD_SEC`, **30 game minutes** (a playtest default — long
+enough to fetch a dressing). The trauma arm ticks the held part of a gap shut, then — past the stamp, the wound still
+undressed — re-opens it through the wound's own `reopen` (which re-arms the bleed only above the clot line) and ticks
+the rest as it now is. A dressing clears the stamp. A body at its floor whose wound opens again is losing blood and
+re-enters the window (honest). Before, bare hands were a permanent free bandage.
+
+**D13 — The bleed floor keys on an ongoing loss, not on one flag (lens 1: a weeping burn drains the same blood).** R2
+read only `bleeding`, so a body weeping plasma from a burn to 0 L never died. The floor now asks `isLosingBlood()`: an
+undressed bleeding wound, or any condition whose signature drains `bloodVolume` while it is present (a burn's weep, a
+caustic's, an authored row's). A loss that has stopped (pressed, dressed, clotted, a one-time over-draw) stays R2:
+unconscious, `critical`, not dying.
+
+**D14 — Only a rescue earns the first-aid deed (lens 6: who pays — a `lost` press cost nothing and paid a
+`formidable` nursing deed, a farm).** The dying path credits `creditNursing` only when `giveFirstAid` answered true.
+The G1 (a) press on a bleed that is not killing yet is a real stop and keeps its credit.
+
+**D15 — Rescue breathing needs a breathable medium (lens 3a: the fiction cannot betray itself).** Under a liquid the
+patient does not breathe, or in air with no breathable share left, `Respiration.giveFirstAid('rescue-breathing')`
+changes nothing and answers false — the shipped `lost`. The read is the sync face of the exchange check: the one
+medium read (`BiomeApi.mediumFor`) against the body's breathable set, then the air's breathable share.
+
+**D16 — Only the viewer's own body is read un-held (lens 3a: the world cannot depend on who looked).** W7d dropped the
+projection's hold for a self card, so every nested Stuff inside it (contents, worn things, a carried animal) was read
+un-held too. Now the self projection first brings the viewer's own body current, un-held (`getConditions` +
+`bodyState` — the read `score` makes), then projects inside the hold like every other card. Unit test: a body read
+inside your own card stays banked.
+
+**D17 — An opening window that covers nothing is refused (lens 2: an author's mistake is loud, not silent).**
+`hours: [h, h]` and a start at or past the day's end throw, as `setCharter` does. The season-across-the-horizon limit
+is a one-line comment; no behavior change.
+
+**D18 — `WorldClockApi.setScale` is test code only (lens 5: the scale is a constant and a law, nothing else).** It
+calls `SecurityApi.assertTestOnly('setScale')` like the clock's other test seams; every caller is a test or a
+`__tests__` fixture (`lint:clock-scale` and a grep agree).
+
+**D19 — The sky decides which sun change is next, and each has its own row (P5/P4).** `CelestialApi.nextSunChange
+(location, time?)` → `{ which, atS, inS } | null` (null on a polar day or night; `inS` added so the span is the sky's, not controller arithmetic — `lint:controller-decisions`) forwards to its logic like its neighbors;
+`CalendarController` only words it, through `calendar-sunset` / `calendar-sunrise` (replacing `calendar-sun`). And
+`Metabolic.giveFirstAid` narrows its reserves with `MixinApi.isReserved`, not a structural cast.
+
 ## ⭐⭐ Host placement
 
 | new thing | host | what composing it claims | P2 |

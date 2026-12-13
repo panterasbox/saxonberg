@@ -1111,7 +1111,8 @@ export interface Vitals {
    *
    * Pressure is also given to a bleed that is not killing yet (G1 a — self-
    * aid happens before you pass out): every outside bleed stops, and no
-   * wound is dressed.
+   * wound is dressed. Pressure holds a bleed only while held (D12): an
+   * undressed wound bleeds again `HARM_DEFAULTS.PRESSURE_HOLD_SEC` later.
    *
    * @hook Each driver gives the acts it names in {@link firstAidFor} and
    *   chains `super` for the rest.
@@ -2017,9 +2018,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /**
      * See the interface docstring. `pressure` stops every outside bleed
-     * (not dressed — it still wants a dressing or stitches); while any
-     * wound still bleeds (an interior one, an embedded object) the body is
-     * still dying and the record stays. `chest-compressions` brings the
+     * (not dressed — it still wants a dressing or stitches) for as long as
+     * a hand holds it — `HARM_DEFAULTS.PRESSURE_HOLD_SEC` (D12); left
+     * undressed past that, the wound bleeds again. While the body is still
+     * losing blood (an interior wound, an embedded object, a weeping burn)
+     * it is still dying and the record stays. `chest-compressions` brings the
      * heart back to its baseline and lets go of every shock whose circuit
      * is no longer live — a live one drives the heart down again.
      *
@@ -2033,8 +2036,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           if (c.kind !== 'trauma' || c.bleeding !== true || c.dressed === true) continue;
           if (!isPressable(target, c)) continue;
           c.bleeding = false;
+          c.pressedUntil = WorldClockApi.getNow().rawValue() + HARM_DEFAULTS.PRESSURE_HOLD_SEC;
         }
-        if (this.someWoundBleeding()) return !this.hasDyingRecord();
+        if (this.isLosingBlood()) return !this.hasDyingRecord();
         this.stabilize();
         return true;
       }
@@ -2050,9 +2054,39 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return !this.hasDyingRecord();
     }
 
-    /** Is any wound on this body still bleeding? (The bleed floor's precondition, R2.) */
-    private someWoundBleeding(): boolean {
-      return this.conditions.some((c) => c.kind === 'trauma' && c.bleeding === true && c.dressed !== true);
+    /**
+     * ⭐ A hand's pressure runs out (one-clock D12): past `pressedUntil` the
+     * stamp clears, and a wound still undressed re-opens through its own
+     * `reopen` — which re-arms the bleed only above the clot line, so a
+     * wound that clotted under the hand stays shut. A dressing ended it.
+     */
+    private releasePressure(t: Trauma, nowS: number): void {
+      if (t.pressedUntil === undefined || t.pressedUntil > nowS) return;
+      t.pressedUntil = undefined;
+      if (t.dressed === true || t.bleeding === true) return;
+      TRAUMA_BEHAVIOR[t.type].reopen(this as unknown as Vitals, t);
+    }
+
+    /**
+     * Is this body still LOSING blood, by any drain it carries? The bleed
+     * floor's precondition (R2, D13): an undressed bleeding wound, or any
+     * condition whose signature drains `bloodVolume` (a burn's weep, a
+     * caustic's, an authored row's) while it is still there. A loss that
+     * has stopped — pressed, dressed, clotted, a one-time over-draw — is not.
+     */
+    private isLosingBlood(): boolean {
+      const drains = (effects: readonly VitalEffect[] | undefined): boolean =>
+        (effects ?? []).some((e) => e.kind === 'vital' && e.sign === 'bloodVolume' && e.perHour < 0);
+      return this.conditions.some((c) => {
+        if (c.kind === 'trauma') {
+          if (c.bleeding === true && c.dressed !== true) return true;
+          return c.severity > 0 && drains(TRAUMA_BEHAVIOR[c.type].signature);
+        }
+        if (c.kind === 'affliction') {
+          return intensityOf(c) > 0 && drains(ConditionApi.conditions().need(c.templatePath)?.getSignature());
+        }
+        return false;
+      });
     }
 
     /**
@@ -4664,7 +4698,15 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
               const carried = t.severity;
               // ⭐ D14 — the body remembers the worst it got.
               t.peak = Math.max(t.peak ?? carried, carried);
-              TRAUMA_BEHAVIOR[t.type].tick(this, t, elapsed);
+              // ⭐ Pressure let go inside this gap (one-clock D12): the held
+              // part ticks shut, the rest ticks as the wound now is.
+              const heldS =
+                t.pressedUntil !== undefined && t.pressedUntil <= nowS
+                  ? Math.min(elapsed, Math.max(0, t.pressedUntil - (nowS - elapsed)))
+                  : elapsed;
+              TRAUMA_BEHAVIOR[t.type].tick(this, t, heldS);
+              this.releasePressure(t, nowS);
+              if (heldS < elapsed) TRAUMA_BEHAVIOR[t.type].tick(this, t, elapsed - heldS);
               // ⭐ …and what CARRYING the wound does, over and above its
               // own tick — the Kind-B half of the effect channel, through
               // the same interpreter a Kind-A row's `signature` uses.
@@ -4715,6 +4757,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
               }
             }
           }
+
+          // A first touch or a linkdead body integrated nothing above; a
+          // pressure that has run out still lets go (D12).
+          this.releasePressure(t, nowS);
 
           // ── The MEND arm (`mendedAt`) ── D3: a SECOND stamp, with NO
           // linkdead freeze and NO far-past drop — the dying arm's
@@ -4903,8 +4949,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // Bleed → death floor. `getConsciousness()` already reads a low
         // blood volume as `unconscious`, so the conscious → unconscious
         // waypoint falls out for free — harm writes only the death sign.
-        // ⭐ Only while a wound is still BLEEDING (one-clock R2): a body bled
-        // to its floor whose bleeding has stopped (pressed, dressed, clotted)
+        // ⭐ Only while the body is still LOSING blood (one-clock R2, D13) —
+        // a bleeding wound or a weeping burn: a body bled to its floor whose
+        // loss has stopped (pressed, dressed, clotted, a one-time over-draw)
         // is no longer dying of it — unconscious on low blood until fluids
         // or a transfusion, but not losing any more. Otherwise pressure
         // would report a rescue the next read took back.
@@ -4913,7 +4960,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         if (
           this.hasVitalSign('bloodVolume') &&
           this._bloodVolume.rawValue() <= floor &&
-          this.someWoundBleeding()
+          this.isLosingBlood()
         ) {
           if (MixinApi.isOrganism(self) && !self.isDead()) {
             // Enter the window, don't end it — the clock kills from here,
@@ -5356,7 +5403,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         if (act !== null && HAND_ACTS.has(act)) {
           return now(async () => {
             const stoppedDying = this.giveFirstAid(act, by);
-            await creditNursing(by, 'formidable');
+            // ⭐ Only a rescue earns the deed (D14) — a `lost` answer credits
+            // nothing, or first aid is a deed farm.
+            if (stoppedDying) await creditNursing(by, 'formidable');
             return stoppedDying ? { kind: 'first-aid', act, stoppedDying } : { kind: 'lost' };
           });
         }
@@ -5533,8 +5582,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.rescheduleNotify();
       wound.careQuality = Math.max(0, Math.min(1, opts.efficacy));
       if (opts.sutured === true) wound.sutured = true;
-      // Dressing a wound resets its open-wound sepsis clock (D11).
+      // Dressing a wound resets its open-wound sepsis clock (D11), and takes
+      // over from any hand still pressing it (D12).
       wound.openSince = undefined;
+      wound.pressedUntil = undefined;
       wound.septicSeeded = false;
 
       // ⭐ D11 — a DIRTY treatment of a bleed-family wound inoculates it.

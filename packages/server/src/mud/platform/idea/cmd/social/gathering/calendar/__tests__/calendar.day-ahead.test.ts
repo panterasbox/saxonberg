@@ -28,7 +28,6 @@ import { TestHarnessApi } from '../../../../../../../api/test-harness';
 import { WorldClockApi } from '../../../../../../../api/worldclock';
 import { makeStuff } from '../../../../../../../lib/security/__tests__/test-setup';
 import { CalendarMixin } from '../../../../../../../lib/calendar/Calendar';
-import { Quantity } from '../../../../../../../lib/quantity';
 import Good from '../../../../../../../lib/stuff/Good';
 import BusinessEntity from '../../../../../Business';
 import ReasonCatalogue from '../../../../../catalogue/ReasonCatalogue';
@@ -110,10 +109,9 @@ describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () =>
 
   /** The sky where you stand: day or night, and the next change `nextInS` game seconds on (0 = polar). */
   function sky(opts: { day: boolean; nextInS: number }): void {
-    const next = Quantity.of(NOW_S + opts.nextInS, 's');
-    vi.spyOn(CelestialApi, 'isDayAt').mockResolvedValue(opts.day);
-    vi.spyOn(CelestialApi, 'nextSunset').mockResolvedValue(opts.day ? next : Quantity.of(NOW_S + DAY, 's'));
-    vi.spyOn(CelestialApi, 'nextSunrise').mockResolvedValue(opts.day ? Quantity.of(NOW_S + DAY, 's') : next);
+    vi.spyOn(CelestialApi, 'nextSunChange').mockResolvedValue(
+      opts.nextInS > 0 ? { which: opts.day ? 'sunset' : 'sunrise', atS: NOW_S + opts.nextInS, inS: opts.nextInS } : null,
+    );
   }
 
   function business(name: string, hours: unknown): BusinessStuff {
@@ -154,7 +152,7 @@ describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () =>
     expect(lines[1]).toBe(`  Sunrise in ${realSpan(7 * HOUR)}.`);
   });
 
-  it('a polar day or night (the sky answers now) says no sun line', async () => {
+  it('a polar day or night (no sun change comes) says no sun line', async () => {
     sky({ day: true, nextInS: 0 });
     const lines = await calendar();
     expect(lines.some((l) => /Sunset|Sunrise/.test(l))).toBe(false);

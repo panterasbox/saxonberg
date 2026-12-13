@@ -245,6 +245,8 @@ export function BusinessMixin<
       // A week and a day: long enough that hours covering every day run
       // unbroken past its end, which is what "around the clock" means.
       const horizonS = (cal.daysPerWeek + 1) * cal.hoursPerDay * 3600;
+      // ⚠ A given season holds across the whole horizon: a change of season
+      // inside the next week and a day is not seen (a known limit).
       const seasonAt = season === undefined ? undefined : (): Season => season;
       const first = schedule.windowsBetween(nowS, nowS + horizonS, seasonAt)[0];
       if (!first) return null;
@@ -272,9 +274,15 @@ export function BusinessMixin<
       if (
         !hours ||
         hours.length !== 2 ||
-        !hours.every((h) => typeof h === 'number' && h >= 0 && h <= hoursPerDay)
+        !hours.every((h) => typeof h === 'number' && h >= 0 && h <= hoursPerDay) ||
+        // The start is an hour of the day (24 is the next day's 0), and a
+        // window that starts where it ends covers nothing (D17).
+        (hours[0] as number) >= hoursPerDay ||
+        hours[0] === hours[1]
       ) {
-        throw new Error(`${where}.hours: expected [start, end) within 0–${hoursPerDay}, got ${JSON.stringify(e.hours)}`);
+        throw new Error(
+          `${where}.hours: expected [start, end) within 0–${hoursPerDay}, start before ${hoursPerDay} and not equal to end, got ${JSON.stringify(e.hours)}`,
+        );
       }
       let season: Season[] | undefined;
       if (e.season !== undefined) {

@@ -4,7 +4,8 @@
  * What is pinned, per cause: the body names the act its crisis wants
  * (`firstAidFor`), the act holds (`giveFirstAid` → out of the window), and
  * the NEXT reconcile does not re-open the window — the two re-entry rules
- * (the bleed floor needs a bleeding wound; the electrocution floor reads the
+ * (the bleed floor needs a loss still going on — a bleed or a burn's weep, D13;
+ * a hand's pressure holds 30 game minutes, D12; the electrocution floor reads the
  * shocks left after the pass). Then the ways it does NOT hold: an interior
  * bleed, a live circuit. Then `treat`'s plan: ungraded hand acts (an
  * untrained treater saves), pressure on a bleed that is not killing yet
@@ -45,6 +46,8 @@ import { BulkableMixin } from '../../bulk/Bulkable';
 import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import type Material from '../../material/Material';
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
+import { BiomeApi } from '../../../api/biome';
+import { HARM_DEFAULTS } from '../../../platform/idea/Condition';
 
 const RoomBase = ContainerMixin(Good);
 class Flask extends BulkableMixin(Good) {
@@ -319,6 +322,94 @@ describe('first aid — one quick act stops a crisis (one-clock W4)', () => {
     const me = body();
     me.afflict({ kind: 'trauma', type: 'laceration', site: 'body.arm.left', severity: 2, bleeding: false });
     expect(await treat(me, me)).toMatchObject({ ok: false, reason: 'wrong-treatment', facts: { by: 'medicine', wanted: 'dressing' } });
+  });
+
+  it('⭐ D13: a weeping burn at the floor opens the window — a loss still going on kills', () => {
+    const c = body();
+    c.getConsciousness();
+    c.afflict({ kind: 'trauma', type: 'burn', site: 'body.arm.left', severity: 4 });
+    expect(c.getConditions().some((x) => x.kind === 'trauma' && x.bleeding === true)).toBe(false);
+    c.setVitalSign('bloodVolume', Quantity.of(c.getVitalBand('bloodVolume').survivableMin, 'L'));
+    tick(c, 60);
+    expect(c.isDying()).toBe(true);
+    expect(c.getDyingCause()).toBe('exsanguination');
+  });
+
+  it('⛔ D13: a loss that has STOPPED (an over-draw, no wound) is unconscious and not dying (R2)', () => {
+    const c = body();
+    c.getConsciousness();
+    c.setVitalSign('bloodVolume', Quantity.of(c.getVitalBand('bloodVolume').survivableMin, 'L'));
+    tick(c, 60);
+    expect(c.isDying()).toBe(false);
+    expect(c.getConsciousness()).toBe('unconscious');
+  });
+
+  it('⭐ D12: pressure holds a bleed only while held — still stopped inside 30 game minutes, bleeding after', async () => {
+    const me = body();
+    me.afflict({ kind: 'trauma', type: 'laceration', site: 'body.arm.left', severity: 9, bleeding: true });
+    expect(await treat(me, me)).toEqual({ kind: 'first-aid', act: 'pressure', stoppedDying: false });
+    const wound = me.getConditions().find((x): x is Trauma => x.kind === 'trauma')!;
+    tick(me, HARM_DEFAULTS.PRESSURE_HOLD_SEC - 60);
+    expect(wound.bleeding).toBe(false);
+    tick(me, 120);
+    expect(wound.bleeding).toBe(true);
+    expect(wound.dressed).not.toBe(true);
+    expect(wound.pressedUntil).toBeUndefined();
+  });
+
+  it('⭐ D12: a dressing put on while the hand still holds ends the question', async () => {
+    const me = body();
+    me.afflict({ kind: 'trauma', type: 'laceration', site: 'body.arm.left', severity: 9, bleeding: true });
+    await treat(me, me);
+    const wound = me.getConditions().find((x): x is Trauma => x.kind === 'trauma')!;
+    tick(me, 600);
+    me.applyTreatment(wound, { by: 'dressing', efficacy: 1 });
+    tick(me, HARM_DEFAULTS.PRESSURE_HOLD_SEC);
+    expect(wound.bleeding).toBe(false);
+    expect(wound.dressed).toBe(true);
+  });
+
+  it('⭐ D12: a bled-out body pressed and left undressed bleeds again and re-enters the window', async () => {
+    const patient = body();
+    const medic = body();
+    await stage(patient, 'exsanguination');
+    expect(await treat(patient, medic)).toMatchObject({ kind: 'first-aid', stoppedDying: true });
+    const wound = patient.getConditions().find((x): x is Trauma => x.kind === 'trauma')!;
+    tick(patient, HARM_DEFAULTS.PRESSURE_HOLD_SEC - 60);
+    expect(patient.isDying()).toBe(false);
+    tick(patient, 120);
+    // The staged cut is still above the clot line, so it opens again.
+    expect(wound.severity).toBeGreaterThan(HARM_DEFAULTS.CLOT_SEVERITY);
+    expect(wound.bleeding).toBe(true);
+    tick(patient, 1);
+    expect(patient.isDying()).toBe(true);
+  });
+
+  it('⛔ D14: a `lost` first aid credits no deed', async () => {
+    const patient = body();
+    const medic = body();
+    await stage(patient, 'exsanguination');
+    patient.afflict({ kind: 'trauma', type: 'rupture', site: 'body.torso', severity: 6, bleeding: true });
+    expect(await treat(patient, medic)).toEqual({ kind: 'lost' });
+    const rows = await asSystem(() => medic.transcriptEntries('nursing'));
+    expect(rows.filter((r) => r.kind === 'deed')).toHaveLength(0);
+  });
+
+  it('⛔ D15: rescue breathing under water gives no breath — `lost`, still dying', async () => {
+    const patient = body();
+    const medic = body();
+    await stage(patient, 'asphyxiation');
+    vi.spyOn(BiomeApi, 'mediumFor').mockReturnValue({
+      tag: 'water',
+      substance: 'water',
+      immersed: true,
+      atSurface: false,
+      temperatureK: 285,
+      depthM: 3,
+      waterRef: null,
+    } as never);
+    expect(await treat(patient, medic)).toEqual({ kind: 'lost' });
+    expect(patient.isDying()).toBe(true);
   });
 
   it('nothing to stop: `no-wound`, with the facts its row words (G4)', async () => {

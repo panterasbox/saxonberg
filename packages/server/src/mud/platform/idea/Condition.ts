@@ -279,6 +279,15 @@ export interface Trauma {
    * stitches to come out — stamped once when severity crosses the clot
    * line, and it re-anchors `openSince` so an overstay goes septic (D8). */
   sutureReadyAt?: number;
+  /**
+   * ⭐ **Held shut by hand until** (game-seconds, one-clock D12) — stamped
+   * by `pressure` when it stops this wound's bleed. Pressure holds a bleed
+   * only while it is held: when this time passes and the wound is still
+   * undressed, the reconcile re-opens it through the wound's own `reopen`
+   * (a wound that clotted meanwhile stays shut). A dressing in time ends the
+   * question. Rides the `conditions` collection like the other stamps.
+   */
+  pressedUntil?: number;
 }
 
 /**
@@ -415,6 +424,12 @@ export const HARM_DEFAULTS = {
    * burn was a number that counted down and did nothing.
    */
   BURN_WEEP_L_PER_HOUR_PER_SEVERITY: 0.08,
+  /**
+   * ⭐ **How long a hand's pressure holds a bleed** (game-seconds, one-clock
+   * D12): a pressed wound left undressed bleeds again after this. Playtest
+   * default; long enough to fetch a dressing.
+   */
+  PRESSURE_HOLD_SEC: 30 * 60,
   /** Fracture at/above this severity disables its coupled slot. */
   FRACTURE_IMPAIR_SEVERITY: 0.5,
   /** Avulsion severity floor — "a severe laceration". */

@@ -74,6 +74,10 @@ describe("a business's opening hours", () => {
     expect(() => house([{ days: [], hours: [8, 22] }])).toThrow(/days/);
     expect(() => house([{ days: [1], hours: [8, 25] }])).toThrow(/openingHours\[0\]\.hours/);
     expect(() => house([{ days: [1], hours: [8] }])).toThrow(/hours/);
+    // An empty window, and one that starts at the day's end (D17).
+    expect(() => house([{ days: [1], hours: [9, 9] }])).toThrow(/openingHours\[0\]\.hours/);
+    expect(() => house([{ days: [1], hours: [24, 2] }])).toThrow(/openingHours\[0\]\.hours/);
+    expect(() => house([{ days: [1], hours: [-1, 2] }])).toThrow(/openingHours\[0\]\.hours/);
     expect(() => house([{ days: [1], hours: [8, 22], season: ['monsoon'] }])).toThrow(/season/);
   });
 
