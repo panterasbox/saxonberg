@@ -673,8 +673,9 @@ account's first arrival — plus renown, recorded but multiplied by nothing. The
 
 ### Rulings
 
-1. ⭐ **Positive only** (*no evil people* — alignment-slate): a deed can earn standing; nothing ever subtracts. Cruelty goes
-   to the court and the private mirror; a player is never graded down.
+1. ⭐ **Nothing ever subtracts** (*no evil people* — alignment-slate): a deed can earn standing, and no deed takes standing
+   away. ⚠ **Refined the same day:** malign conduct records **standing debt**, which slows your rise and never shrinks your
+   voice (§ *Standing debt*, below).
 2. ⭐ **Renown comes out of the weight.** Multiplying a vote by how others react to you lets a faction vote down its rivals'
    voting power. Trope-minted standing replaces the product; renown stays a public reputation. (Supersedes the
    `engagement × renown` projection — participation.md, renown.md.)
@@ -838,6 +839,39 @@ cheap.
 
 **Altitude:** the backtest, recusal without a number, player-only counterparties by default, no officer awards —
 **invariant**; the 20% threshold — a **legal parameter**, shared with labor.
+
+### ⭐⭐ Standing debt — malign conduct slows your rise, never shrinks your voice (2026-12-12) **[DECIDED — the owner: *"yeah this is good"*]**
+
+The owner: *"I don't think we should remove standing, but I do think maybe we should issue standing debt for malign
+behavior. I dunno it feels a little mean, but negative reinforcement is just as viable as positive."* Refines ruling 1
+(*positive only*).
+
+1. **Debt is a separate balance; it never subtracts.** A malign trope on the schedule records a debt; standing you hold is
+   untouched, and your vote weight today is unchanged.
+2. **New earnings pay the debt down first** — until it clears, good deeds go to the debt, not your standing. Malign conduct
+   **slows your rise**, never shrinks your voice; nobody can engineer your weight down (renown's danger).
+3. **Debt fades at the same half-life** — forgiveness in the arithmetic: one lapse fades in weeks with nothing done, and good
+   deeds clear it faster. Redemption is the oldest trope there is.
+4. **The floor is never touched**, and the law bounds a **debt ceiling** — starting at one week's cap (**35**), so a bad week
+   buries nobody.
+5. **Which tropes create debt is the Consumer House's tuning, within the bounds** — the roster's candidates: **the Broken
+   Promise**, **Murder in Plain Sight** (a kill outside any sanctioned fight — the Fair Fight, duels and PvP venues are not
+   it), **the Slight**, **Abandoning Ship**. ⛔ **Walking Off the Job never creates debt** — quitting stays free (the
+   unfree-labor line): a vote is never the price of leaving work.
+6. **Only a durable beat creates debt** — a beat the court reverses reverses its debt; anyone may challenge a sham.
+7. **Debt lines are private**, like every consumer line — no public mark. ⭐ **Debt is announced once, when incurred**:
+   reinforcement needs feedback, and crowding-out is about paying for kindness, not being told you broke your word.
+
+**What it bumps into, recorded for the floor:**
+- **No evil people** (alignment-slate, 2026-11-28) — debt reads a **deed** (*you broke your word*), never a person (*you are
+  a liar*); it sits nearer that line than anything else here, and the owner chose it.
+- **Fines become prices** (Gneezy & Rustichini, the daycare) — *breaking a promise costs 3* invites paying 3 to break it;
+  small amounts and a low ceiling soften it, and the floor will argue it.
+- **Overlap with punishment** — the court and moderation sanction harm already; debt stays small enough to be a moral
+  reading, never a second sentence.
+
+**Altitude:** never subtracts, never touches the floor, quitting never creates debt, private — **invariant**; the ceiling
+and the amounts — **legal parameters**.
 
 ### Still to work out — in this order
 
