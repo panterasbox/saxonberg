@@ -488,7 +488,7 @@ codified **and past a challenge window**; work struck down earns nothing), made 
 7. **One valuation per clause** — a clause's draw `weight` **defaults to its support at enactment**, the number the
    codification bounty already weighs it by; the floor may change it.
 
-### ⚠ Concentration — code multiplies, content is consumed (2026-12-12) **[OPEN — a lean]**
+### ⭐⭐ Concentration — code multiplies, content is consumed (2026-12-12) **[DECIDED — the owner: *"write it up"*]**
 
 The owner: *"if you're working on core code you can earn more, and that's how it should be. But it also could run away … such
 that wizards basically control the entire chamber and ordinary content authors don't feel like they have any influence as
@@ -502,17 +502,34 @@ I'm not sure that still fits … wizards vs non-wizards is more a downstream eff
   at 75/25 content authors hold three-quarters of Make, however few the wizards.
 - **Per head it is not** — that share among a handful makes each a heavyweight; a standing-weighted Labor House lets a few
   outvote a crowd.
-- **The lean:**
-  1. **the split starts content-heavy** (~75/25) — the owner: *"new content every week or month is what keeps players
-     engaged"*; the floor moves it if infrastructure is ever underpaid;
-  2. ⭐ **a double majority in the Labor House** — a measure passes Labor only with **a majority of labor standing and a
-     majority of laborers by head** (anyone above a small floor), as the EU Council needs both states and population. Merit
-     still counts; neither wizards nor the crowd can pass what the other opposes as a body; nobody is classified (one person
-     may do both).
-  Weighed and not chosen: a **concave weight** (the capital house's shape — only softens), and **two sub-chambers** (the
-  earlier public/private design — the strongest protection, but a line between kinds of laborer that keeps missing the
-  cause).
-- A constitutional matter — how the Labor House votes; it can wait until there are other laborers.
+
+⭐ **Not constitutional text.** Art. III.4 already says *"Each chamber counts by a method the law sets for it. No law changes
+a chamber's method unless that chamber passes it."* — so the Labor House's method is a statute (the Votes Act, art. 4), and
+III.4 entrenches it: changing it takes a vote that passes under the method itself.
+
+1. **The Labor House counts by a double majority** — a measure passes Labor only when, among the ballots cast, yea outweighs
+   nay **by labor standing** (the house's count today) **and** yea outnumbers nay **by head**, one ballot per account. The EU
+   Council's rule (states and population). Merit still counts; a few heavyweights cannot pass what most laborers oppose, nor
+   a crowd what most of the standing opposes; nobody is classified (one person may be both kinds).
+2. **Who counts by head** — an account whose current labor standing is at least a floor — **a legal parameter, starting at
+   100 units** (about five resolved reports, or a small slice of a week's draw): real work, not much of it.
+3. **Defending the head count** — heads are accounts, so the test is only as strong as one person, one account; splitting
+   real work across accounts to win heads is self-dealing and the court's, and each extra account must earn the floor through
+   content people play or reports resolved.
+4. **Recusal reaches both tests** — a recused ballot (§ *Conflict rules*) counts toward neither.
+5. **The quorum is unchanged** — measured in standing, as the shipped tally does; the head test can only block, never pass
+   alone, so low turnout only makes blocking easier.
+6. **The split stays content-heavy, 75/25** within draw (§ *The pool and its split*) — it caps what code earns as a class;
+   the double majority answers the per-head problem the split cannot.
+7. **At alpha it already bites** — the owner at ~20,000 standing, the moderators at hundreds each but more of them: the mods
+   by head can block his measures in Labor, he can block theirs by standing; a bill needs only two of three houses, so a split
+   Labor House does not stall the floor.
+8. **Set aside:** a **concave weight** (the capital house's shape — only softens), and **two sub-chambers** (the earlier
+   public/private coders design — the strongest protection, but a line between kinds of laborer that keeps missing the cause,
+   which is leverage).
+
+**Altitude:** the double majority — **invariant** (entrenched by III.4); the 100-unit floor — a **legal parameter**. Text:
+Votes Act art. 4 (4.1–4.3, uncodified until the floor's tally counts heads).
 
 ### ⭐⭐ Share derivation — who wrote it, and how often it was needed (2026-12-12) **[DECIDED in shape — the owner: *"I guess this is fine"*]**
 
@@ -645,7 +662,7 @@ underpaid?* is one amendment):
 
    | faucet | share of P | within it |
    |---|---|---|
-   | **draw** | **70%** | content 75% / law 25% (§ *Concentration*, the lean) |
+   | **draw** | **70%** | content 75% / law 25% (§ *Concentration*) |
    | **statutory awards** | **20%** | moderator bounties, the PM's bonus, juries and clerks, codification and fix bounties |
    | **allowances** | **10%** | the PM's merit award and other discretionary grants — fixed, targeted, logged |
 
