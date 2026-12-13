@@ -487,3 +487,5 @@ needs the content reset and the owner's word.
 
 **Requirements drive:** steps 1–7 all driven green. Step 3 is three drives: hiring 1–14 green (#215 at 15),
 first-hour, and the metal-chain stand-in. Every red above is a pre-existing issue, not the fold.
+
+- **Master merge 2026-12-12 (a4b5dabdc7: !877 offstage test, !868 audience-writes, design docs) — impact:** !877 is test-only (offstage.test.ts), cannot touch the drive. !868 changes renown reception (Sensor/CommReceivedEvent → RenownLogic, once per listener per game day), recall's text search, drops `GroupApi.sharedManagedGroups` (unused here) and the player_frames text index; the drives' flows speak (Dave's dialogue, the bartenders) and so pass through reception, but assert nothing on renown or recall. Moot for re-driving: this branch's own /finalize fixes (Dave's ticket order, issueTicket, the cart fit) touch the drives, so both drives and the walk run fresh on this merge.
