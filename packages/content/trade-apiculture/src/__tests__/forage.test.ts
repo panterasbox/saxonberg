@@ -342,7 +342,10 @@ describe('the forage read', () => {
     ContainmentApi.move(h as never, close as never);
     h.colonyStamp = base;
     h.standingIn('honey');
-    advance(30);
+    // Ten game days, not thirty: at the honest vigor tau (two game days,
+    // one-clock) an unwatered tree in this bare tract no longer stays in
+    // flower for a month, and the cue here is pollination, not drought.
+    advance(10);
     h.reconcileColony();
 
     // ⭐ The hive gave to land it does not own, and nothing on the plant
