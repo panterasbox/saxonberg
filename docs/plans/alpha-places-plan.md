@@ -19,7 +19,7 @@ Nothing here is open. Both this plan and the requirements carry each ruling.
 | G3 | the shops' prices | **eternal-city-slate § 6d's list**, authored on each counter's `prices:` |
 | G4 | who can restock | **a `runner` seat at Dave's Bar that purchases, hired by `job apply`.** The run is a player's job; the drive does it as a player, with no staged purchase (D27) |
 | G5 | `go booth` while somebody is inside | **refused: *The booth is occupied.*** Only an arrival takes priority |
-| G6 | the booth's clocks | **the game clock.** The ask about 2 game minutes after arriving (`askAfterS: 120`); the show-out about 6 (`showOutAfterS: 360`, near 30 real seconds). Three counted show-outs in a game day lists you for one game day |
+| G6 | the booth's clocks | **the game clock.** The ask about 2 game minutes after arriving (`askAfterS: 120`); the show-out about 6 (`showOutAfterS: 360`). Three counted show-outs in a game day lists you for one game day |
 | G7 | a count larger than the shelf | **sells what there is and says so** |
 | G8 | the Post as a body | **an organization with two moderator seats hired from the Moderators' Guild; its Editor in Chief appoints**, and while that chair is vacant the Prime Minister does, as for every unheld seat (D28) |
 | ~~G9~~ | ~~the bell with the PM signed out~~ | ⛔ REMOVED (owner, 2026-12-12) |

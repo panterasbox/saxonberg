@@ -265,7 +265,7 @@ TPA stop names on the board: **Market Street**, **Saxonberg**.
 ### Defaults and settings
 
 - The booth's waits, authored on the booth (grain), all on the **game clock** (never real time): the ask to step out
-  about 2 game minutes after arriving; the show-out about 6 game minutes after arriving (near 30 real seconds); three
+  about 2 game minutes after arriving; the show-out about 6 game minutes after arriving; three
   counted show-outs in a game day put you on the list for one game day.
 - Prices: the Buttonwood posts its own (coffee ⊙2, tea ⊙2); the shops post eternal-city-slate § 6d's list.
 - The Buttonwood is always open in the alpha.
