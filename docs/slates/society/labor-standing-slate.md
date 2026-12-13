@@ -659,6 +659,44 @@ underpaid?* is one amendment):
 5. **At alpha** — draw is all the owner's; the mods' bounties from the statutory share; the PM's bonus and the founding grant
    amortized there; allowances are the PM's merit awards.
 
+### ⭐⭐ Conflict rules for law-writers (2026-12-12) **[DECIDED — the owner: *"write it up"*]**
+
+The cooperative slate's bar (*the unit of conflict is the pair (identity, matter), never the person* —
+[cooperative-slate](./cooperative-slate.md)) applied to the measures that pay labor; the guild slate's lever rule covers the
+rest ([guild-slate](./guild-slate.md) § *Authors' conflict of interest*).
+
+1. **Writing a law and then building to it is the intended path, not a conflict** (§ *Frontier and the outlaws*: propose the
+   law, then build to it). Drafting carries no vote; a bill names its author.
+2. **The conflict is a person and a measure.** The measures that can pay a voter: setting a clause's **weight**; **enacting a
+   clause** (its default weight is its support at enactment); a **statutory award**. The voter's **stake is measured from the
+   record, never declared** — their share of what the measure would pay: their measured maintainer share of the clause's
+   bindings (§ *Share derivation*), or being the award's recipient or holding its role.
+3. **A class interest votes; a particular one is recused** — the US House's rule (no vote on a direct personal interest; a vote
+   as one of a class is fine). A content author voting on the content share as one of fifty votes normally. A voter whose share
+   of the measure's payout exceeds a **threshold — a legal parameter, starting at 20%** (in practice *one of five or fewer*) —
+   is **recused**.
+4. **Recusal is mechanical.** The ballot is on the record with the stake beside it (*recused, stake 34%*) and is not counted;
+   the person may still speak in debate. ⭐ **Every ballot on such a measure shows the voter's measured stake**, recused or not
+   — the transparency floor.
+5. **It reaches valuation.** A clause's default weight (its support at enactment) counts only voters without a particular
+   stake. Rarely binding at enactment, when there is usually no code yet; it binds when someone amends the weight of a clause
+   their own code satisfies.
+6. **When everyone near the matter is conflicted, the status quo holds.** The other houses decide; if no voter without a stake
+   remains anywhere, the current value stands and the attempt is logged. A conflicted floor cannot raise its own pay, and
+   governance does not stall on anything else — the cooperative slate's *degrade gracefully, never fail closed or wide open*.
+7. **Received law is the largest conflict, and ratification cures it.** The founder wrote the received clauses that pay him
+   (the founding grant, the alpha content share). At ratification these rules apply in full: he is recused on the founding
+   grant's private act, which names him, and on any weight vote where his stake is particular; pre-ratification standing is
+   already provisional. Nothing here names the founder — the rule binds whoever holds the stake.
+8. **What slips through goes to the court.** Anyone may challenge a measure as self-dealing (a stake the measurement missed);
+   upheld, the interested party's payouts under it are **reversed with reversal lines**, nothing erased. Alts hide nothing —
+   labor standing is the account's.
+9. **Out of scope:** the code's own claims (coverage and maintainer overrides) are already acts on the record, reviewed and
+   challengeable (§ *The binding's schema*); tilting the economy by authoring content is the guild slate's lever rule.
+
+**Altitude:** the (identity, matter) bar, the stake shown on every ballot, and the status quo holding when all are conflicted
+are **invariant**; the 20% threshold is a **legal parameter**.
+
 ### The alpha, concretely
 
 - **Backfill authorship from git** (the owner: *"yes to git backfill"*) — every path in the lounge, bar, Market Street and
@@ -684,7 +722,7 @@ underpaid?* is one amendment):
 4. ✅ **The statutory award vocabulary** — designed (§ *The statutory award vocabulary*, above).
 5. ✅ **The pool and its split** — designed (§ *The pool and its split*, above).
 6. ✅ **Sizing** — designed (§ *Sizing the moderator bounty*, above).
-7. **Conflict rules for law-writers** — a legislator writing a clause their own code satisfies.
+7. ✅ **Conflict rules for law-writers** — designed (§ *Conflict rules for law-writers*, above); the threshold is a legal parameter.
 8. **Receipts** in the standing view.
 9. **The backfill** — authorship from git, and the existing code decorated with clause bindings (the instrumentation work).
 
