@@ -560,26 +560,67 @@ The console seats its booth in its own `onCreate`; the booth has none.
 
 ### Ticket agencies (fast-travel-slate § Ticket agencies)
 
-An **agency** is a house the Authority lets hand out tickets to named stops,
-to the people on a named list. `issueTicket(agent, issuer, holder, ref, opts?)` on
-the gate — callable only by an NPC handing its own ticket (`FromClass(NPC)`,
-caller = issuer; never eval), to a holder standing beside it (else it
-throws): the issuer must work for (or be a proprietor of) `agent`, a grant
-must name `agent` and the stop, and the holder's identity path must be in
-the grant's list document — or `opts.joining` names that same list, the
-holder being put on it in the same act after the ticket (all-or-nothing;
-the `tpa-ticket` effect throws on a refusal, so the list write never runs); the ticket is one place at the meter's price and
-an agency gives only a FREE one (a priced hop refuses with
-`agency-priced` — the agency's money is the market run's build). The ticket
-is printed into the issuer's hand and handed over.
+An **agency** is a grant held on the Teleport Authority: an agent (a house, a
+guild) may hand out tickets from one departure gate to named stops, to named
+people. ⭐ **Agencies are documents** (alpha-places W11 — lens 2: a second
+agency is one file, no code). The `tpa` pack declares the kind `tpa-agency`
+(`shipped: { in-tree: agencies }`); a realm pack that wants an agency ships
+**one document per agent** at `/system/tpa/agencies<agent's identity path>`
+(`content/system/tpa/agencies/world/lounge/idea/business.yaml` →
+`/system/tpa/agencies/world/lounge/idea/business`):
 
-⚠ **As built, the grants are a setting, `tpa.agencies`** (a JSON list of
-`{ agent, stops, to }`), authored by the realm — the lounge pack grants
-Dave's Bar Market Street for the people on
-`/world/lounge/idea/business/records/runners` — rather than a field on the
-Authority's row as the slate draws it, because the TPA pack names no realm.
-**A departure the owner will review.** Dave runs it from dialogue with the
-`tpa-ticket` effect ([npc-dialogue.md](./npc-dialogue.md)).
+```yaml
+from: /world/lounge/thing/terminal           # the departure gate
+stops: [/world/eternal-city/thing/tpa-console]
+to: { list: /world/lounge/idea/business/records/runners }   # or { seat: member }
+```
+
+The path is under the Authority's pen (`/system/tpa`), so an agent cannot
+grant itself a stop; the document is read by the value class
+`tpa/src/lib/AgencyGrant.ts`, which **throws** on a malformed grant (`from`
+a path, `stops` non-empty, `to` exactly one of `list` or `seat`). Each reader
+holds the agent and reads ONE path — no merge, no search, no boot entry.
+(Retired: the `tpa.agencies` setting, first-installer-wins.)
+
+Two ways an agency's ticket is handed over, both through the gate's one
+mint (`printTicket`) and both **free only** (a ticket is one place at the
+meter's price; a priced hop refuses with `agency-priced` — the agency's money
+is the market run's build):
+
+- **By hand — `to: { list }`** (Dave's Bar → its runners, to Market Street).
+  `issueTicket(agent, issuer, holder, ref, opts?)` on the gate, callable only
+  by an NPC handing its own ticket (the actor is the issuer and is behaved;
+  never eval), to a holder standing beside it (else it throws): the issuer
+  must work for (or be a proprietor of) `agent`, the agent's agency must
+  cover this gate (`from`) and the stop, and the holder's identity path must
+  be on the grant's list document — or `opts.joining` names that same list,
+  the holder being put on it in the same act after the ticket
+  (all-or-nothing). The ticket goes into the issuer's hand and across. Dave
+  runs it from dialogue with the `tpa-ticket` effect, which names only the
+  agent and the stop — the gate is the grant's
+  ([npc-dialogue.md](./npc-dialogue.md)).
+- **On joining — `to: { seat }`** (the Moderators' Guild → its members, to
+  Saxonberg). The Authority's row is the pack class `TeleportAuthority`
+  (`tpa/src/idea/TeleportAuthority.ts` — the kernel `Business`, composing
+  `SeatIssuerMixin`), so a seat names it in `issuedBy`
+  ([employment.md](./employment.md)). At a hire into that seat employment
+  asks it; it reads the organization's agency, requires `to.seat` to be the
+  seat and the holder to hold it (else a content error, and the hire stands),
+  and asks the grant's gate — `issueOnJoining(grant, holder, ref)`, gated
+  `FromModule('/system/tpa/idea/TeleportAuthority')` — for a ticket per
+  stop, straight into the holder's hands wherever they are. **Idempotent:**
+  nothing is issued when the holder's pass already has the stop or they
+  already hold a ticket for it. The new member is told, after the admission
+  notice: *A TPA ticket to Saxonberg comes with your membership.* (the
+  `agency-joined` reasons row; G-W11a).
+
+The ticket is **bearer paper** (G-W11b): handing it to a friend is play, and
+it registers one stop. The first ride registers the stop on the rider's pass
+for good; a member who leaves keeps the paper. A member with no pass spends
+the ticket and registers nothing (G-W11c — every player is born with one).
+The Authority stays an ordinary Business to the rest of the network: it is
+`fasttravel.tpaBusinessPath`'s payee for the network fee and banks at its
+authored `banksAt`.
 
 ## ⭐⭐ The gate runs on mana
 

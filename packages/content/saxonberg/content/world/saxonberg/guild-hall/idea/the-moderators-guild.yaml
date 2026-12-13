@@ -49,4 +49,8 @@ data:
         - { organization: /world/saxonberg/studio/idea/panteras-box-studios, position: show-moderator }
         # ⭐ The Saxonberg Post's two moderator seats (alpha-places D28).
         - { organization: /world/saxonberg/post/idea/saxonberg-post, position: moderator }
+      # ⭐ A member is handed a TPA ticket to Saxonberg on joining
+      # (alpha-places W11): the Authority holds the guild's agency
+      # (`/system/tpa/agencies/world/saxonberg/guild-hall/idea/the-moderators-guild`).
+      issuedBy: [/system/tpa/idea/teleport-authority]
   visibility: public

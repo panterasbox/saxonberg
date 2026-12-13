@@ -1,7 +1,9 @@
 /**
- * Ticket agencies (fast-travel-slate § Ticket agencies; eternal-city W5):
- * a house the Authority's grant names hands a ticket to someone on its
- * list, through the gate's own paper — free while the hop is free.
+ * Ticket agencies (fast-travel-slate § Ticket agencies; eternal-city W5;
+ * documents since alpha-places W11): a house the Authority holds an agency
+ * for hands a ticket to someone on its list, through the gate's own paper —
+ * free while the hop is free; and the Authority's issue on joining, which
+ * hands one to a seat's new holder with no hand at all.
  */
 
 import "@saxonberg/server/test-bootstrap";
@@ -9,12 +11,13 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import TpaTerminal from "../thing/TpaTerminal";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { AccessApi } from "@saxonberg/server/mud/api/access";
-import { AppApi } from "@saxonberg/server/mud/api/app";
 import { DocumentApi } from "@saxonberg/server/mud/api/document";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { DiagnosticApi } from "@saxonberg/server/mud/api/diagnostics";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
-import { AppSettingKeys } from "@saxonberg/server/mud/lib/config/AppSettings";
+import TeleportAuthority from "../idea/TeleportAuthority";
+import { AgencyGrant } from "../lib/AgencyGrant";
+import { TpaPaths } from "../lib/paths";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 
 afterEach(() => vi.restoreAllMocks());
@@ -22,7 +25,9 @@ afterEach(() => vi.restoreAllMocks());
 const BAR = "/world/lounge/idea/business";
 const STREET = "/world/eternal-city/thing/tpa-console";
 const RUNNERS = "/world/lounge/idea/business/records/runners";
-const GRANT = JSON.stringify([{ agent: BAR, stops: [STREET], to: RUNNERS }]);
+const GATE = "/world/lounge/thing/terminal";
+const GRANT_DATA = { from: GATE, stops: [STREET], to: { list: RUNNERS } };
+const GRANT = new AgencyGrant(`${TpaPaths.agencies}${BAR}`, GRANT_DATA);
 
 const bar = { stuffId: "bar" } as unknown as Stuff;
 const dave = { stuffId: "dave", getContainer: () => bar } as unknown as Stuff;
@@ -45,16 +50,30 @@ interface Stage {
   ticket: { setTrip: ReturnType<typeof vi.fn> };
 }
 
-function stage(opts: { grant?: string; listed?: string[]; total?: number } = {}): Stage {
+/** The Authority, holding `grant` for whoever asks (or nothing). */
+function authorityHolding(grant: AgencyGrant | null): TeleportAuthority {
+  const authority = Object.create(TeleportAuthority.prototype) as TeleportAuthority;
+  vi.spyOn(authority, "agencyOf").mockImplementation(async (key: string) => (key === BAR ? grant : null));
+  return authority;
+}
+
+/** The Authority's record, as the gate reads it: the agency documents, and the house's list. */
+function records(grant: Record<string, unknown> | null, listed: string[]): void {
+  vi.spyOn(DocumentApi, "read").mockImplementation((async (path: string) => {
+    if (path.startsWith(`${TpaPaths.agencies}/`)) return path === GRANT.path && grant !== null ? { getData: () => grant } : null;
+    return { getData: () => ({ subjects: listed }) };
+  }) as never);
+}
+
+function stage(opts: { grant?: Record<string, unknown> | null; listed?: string[]; total?: number } = {}): Stage {
   const gate = Object.create(TpaTerminal.prototype) as TpaTerminal;
-  vi.spyOn(gate, "getTemplatePath").mockReturnValue("/world/lounge/thing/terminal");
+  vi.spyOn(gate, "getTemplatePath").mockReturnValue(GATE);
   vi.spyOn(gate, "hasRoute").mockImplementation((r: string) => r === STREET);
   vi.spyOn(gate, "getBoardLabel").mockReturnValue("The Pantera's Box Lounge");
   vi.spyOn(gate, "priceRide").mockResolvedValue({ places: [{ total: opts.total ?? 0 }] } as never);
   vi.spyOn(AccessApi, "requireActor").mockImplementation(() => {});
   vi.spyOn(MixinApi, "isContainable").mockReturnValue(true);
-  vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => (k === AppSettingKeys.tpaAgencies ? (opts.grant ?? GRANT) : "")) as never);
-  vi.spyOn(DocumentApi, "read").mockResolvedValue({ getData: () => ({ subjects: opts.listed ?? ["/platform/agent/Avatar/r"] }) } as never);
+  records(opts.grant === undefined ? GRANT_DATA : opts.grant, opts.listed ?? ["/platform/agent/Avatar/r"]);
   vi.spyOn(StuffApi, "singleton").mockResolvedValue({ getDestinationLabel: async () => "Market Street" } as never);
   const ticket = { setTrip: vi.fn() };
   vi.spyOn(StuffApi, "clone").mockResolvedValue(ticket as never);
@@ -70,7 +89,7 @@ describe("FastTravel.issueTicket", () => {
     const s = stage();
     const out = await s.gate.issueTicket(house(), dave, runner, STREET);
     expect(out).toEqual({ ok: true, facts: { stop: "Market Street", gate: "The Pantera's Box Lounge" } });
-    expect(s.ticket.setTrip).toHaveBeenCalledWith("/world/lounge/thing/terminal", STREET, "The Pantera's Box Lounge → Market Street");
+    expect(s.ticket.setTrip).toHaveBeenCalledWith(GATE, STREET, "The Pantera's Box Lounge → Market Street");
     expect(s.moves).toEqual([[s.ticket, dave], [s.ticket, runner]]);
   });
 
@@ -81,13 +100,18 @@ describe("FastTravel.issueTicket", () => {
     expect(s.moves).toEqual([]);
   });
 
-  it("refuses a house the Authority granted nothing, or a stop it was not granted", async () => {
-    const s = stage({ grant: "[]" });
+  it("refuses a house the Authority granted nothing, a gate the grant does not name, or another house", async () => {
+    const s = stage({ grant: null });
     expect((await s.gate.issueTicket(house(), dave, runner, STREET)).ok).toBe(false);
     const t = stage();
     const out = await t.gate.issueTicket(house([dave], "/some/other/house"), dave, runner, STREET);
     expect(out).toMatchObject({ ok: false, reason: "/system/tpa/reasons/no-agency" });
     expect(t.moves).toEqual([]);
+    const u = stage({ grant: { ...GRANT_DATA, from: "/some/other/gate" } });
+    expect(await u.gate.issueTicket(house(), dave, runner, STREET)).toMatchObject({ ok: false, reason: "/system/tpa/reasons/no-agency" });
+    // A seat's agency is issued on joining, never by hand.
+    const v = stage({ grant: { ...GRANT_DATA, to: { seat: "member" } } });
+    expect(await v.gate.issueTicket(house(), dave, runner, STREET)).toMatchObject({ ok: false, reason: "/system/tpa/reasons/no-agency" });
   });
 
   it("refuses a hand that does not work for the house", async () => {
@@ -122,35 +146,62 @@ describe("issueTicket: the hand and the list", () => {
 });
 
 describe("the tpa-ticket dialogue effect", () => {
-  const effect = { verb: "tpa-ticket", gate: "/world/lounge/thing/terminal", stop: STREET, agent: BAR };
+  const effect = { verb: "tpa-ticket", stop: STREET, agent: BAR };
 
-  it("validates its three paths and an optional list", () => {
-    expect(TpaTerminal.TICKET_EFFECT.validate!({ gate: "/g" })).toHaveLength(2);
+  it("validates its two paths and an optional list — the gate is the grant's, never the effect's", () => {
+    expect(TpaTerminal.TICKET_EFFECT.validate!({ agent: "/a" })).toHaveLength(1);
     expect(TpaTerminal.TICKET_EFFECT.validate!(effect)).toEqual([]);
     expect(TpaTerminal.TICKET_EFFECT.validate!({ ...effect, joins: RUNNERS })).toEqual([]);
     expect(TpaTerminal.TICKET_EFFECT.validate!({ ...effect, joins: "" })).toHaveLength(1);
+    expect(TpaTerminal.TICKET_EFFECT.validate!({ ...effect, gate: GATE })).toHaveLength(1);
   });
 
-  it("has the gate issue for the agent, the NPC handing it to the player", async () => {
+  it("has the grant's gate issue for the agent, the NPC handing it to the player", async () => {
     const gate = Object.create(TpaTerminal.prototype) as TpaTerminal;
     const issue = vi.spyOn(gate, "issueTicket").mockResolvedValue({ ok: true, facts: { stop: "s", gate: "g" } });
     const theHouse = house();
-    vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) => (p === BAR ? theHouse : gate)) as never);
+    const authority = authorityHolding(GRANT);
+    const paths: Record<string, unknown> = { [BAR]: theHouse, [GATE]: gate, [TpaPaths.authority]: authority };
+    vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) => paths[p]) as never);
     vi.spyOn(MixinApi, "isBusiness").mockReturnValue(true);
     const npc = { getTemplatePath: () => "/world/lounge/agent/dave" } as unknown as Stuff;
     await TpaTerminal.TICKET_EFFECT.apply({ npc, player: runner, effect });
     expect(issue).toHaveBeenCalledWith(theHouse, npc, runner, STREET, undefined);
   });
 
+  it("an agent the Authority holds no agency for is an authoring error", async () => {
+    const authority = authorityHolding(null);
+    const paths: Record<string, unknown> = { [BAR]: house(), [TpaPaths.authority]: authority };
+    vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) => paths[p]) as never);
+    vi.spyOn(MixinApi, "isBusiness").mockReturnValue(true);
+    const npc = { getTemplatePath: () => "/world/lounge/agent/dave" } as unknown as Stuff;
+    await expect(TpaTerminal.TICKET_EFFECT.apply({ npc, player: runner, effect })).rejects.toThrow(/holds no agency/);
+  });
+
   it("a refusal is told to the row's keeper, and nothing is handed", async () => {
     const gate = Object.create(TpaTerminal.prototype) as TpaTerminal;
     vi.spyOn(gate, "issueTicket").mockResolvedValue({ ok: false, reason: "/system/tpa/reasons/not-an-agent" });
-    vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) => (p === BAR ? house() : gate)) as never);
+    const authority = authorityHolding(GRANT);
+    const paths: Record<string, unknown> = { [BAR]: house(), [GATE]: gate, [TpaPaths.authority]: authority };
+    vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) => paths[p]) as never);
     vi.spyOn(MixinApi, "isBusiness").mockReturnValue(true);
     const record = vi.spyOn(DiagnosticApi, "record").mockResolvedValue();
     const npc = { getTemplatePath: () => "/world/lounge/agent/dave" } as unknown as Stuff;
     // ⭐ It THROWS, so the effects after it (the list, "On the house") never run.
     await expect(TpaTerminal.TICKET_EFFECT.apply({ npc, player: runner, effect })).rejects.toThrow(/not-an-agent/);
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ path: "/world/lounge/agent/dave", channel: "content-error" }));
+  });
+});
+
+describe("AgencyGrant — a malformed grant throws", () => {
+  const at = `${TpaPaths.agencies}${BAR}`;
+  it("needs a gate, stops, and exactly one of a list or a seat", () => {
+    expect(() => new AgencyGrant(at, { stops: [STREET], to: { list: RUNNERS } })).toThrow(/from/);
+    expect(() => new AgencyGrant(at, { from: GATE, stops: [], to: { list: RUNNERS } })).toThrow(/stops/);
+    expect(() => new AgencyGrant(at, { from: GATE, stops: [STREET] })).toThrow(/to/);
+    expect(() => new AgencyGrant(at, { from: GATE, stops: [STREET], to: { list: RUNNERS, seat: "member" } })).toThrow(/to/);
+    expect(() => new AgencyGrant(at, { from: GATE, stops: [STREET], to: { seat: "" } })).toThrow(/to/);
+    const g = new AgencyGrant(at, { from: GATE, stops: [STREET], to: { seat: "member" } });
+    expect([g.seat, g.list, g.covers(GATE, STREET), g.covers("/x", STREET)]).toEqual(["member", null, true, false]);
   });
 });

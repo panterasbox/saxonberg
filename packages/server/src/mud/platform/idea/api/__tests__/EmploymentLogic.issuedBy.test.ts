@@ -17,6 +17,7 @@ import type { Organization } from '../../../../lib/employment/Organization';
 import { Idea } from '../../../../lib/stuff/Idea';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../../api/stuff';
+import { Mml } from '../../../../api/mml';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 
 const GUILD = '/test/issued/idea/guild';
@@ -39,15 +40,16 @@ class TestIssuer extends SeatIssuerMixin(Idea) {
     holder: Stuff,
     organization: Stuff & Organization,
     positionKey: string,
-  ): Promise<void> {
+  ): Promise<Mml | null> {
     calls.push([holder.getTemplatePath() ?? '', organization.getTemplatePath() ?? '', positionKey]);
+    return Mml.text('A ticket comes with your membership.');
   }
 }
 
 class BareIssuer extends SeatIssuerMixin(Idea) {}
 
 class ThrowingIssuer extends SeatIssuerMixin(Idea) {
-  public override async issueOnJoining(): Promise<void> {
+  public override async issueOnJoining(): Promise<Mml | null> {
     throw new Error('the printer is jammed');
   }
 }

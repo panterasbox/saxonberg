@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ **The alpha's two places — the blocking drive** (alpha-places W8; the
- * requirements' § The drive, 11 blocking steps), against the real socket.
+ * requirements' § The drive, 12 blocking steps), against the real socket.
  * One `it` per step, named `step N — …`, so the record counts steps.
  *
  * It stands where the build put things — Saxonberg (`/world/saxonberg`), the
@@ -13,22 +13,25 @@
  * it). Nothing here can stand in the testbed (`lint:wire-content` counts
  * this file; a test-only rise, named on the MR).
  *
- * ⚠ The born-with floor is the lounge alone (fast-travel-slate § Ticket
- * agencies item 5), so this drive registers its newcomers at both stops by
- * the setting a test sets in its own setup, and puts it back after. W11b
- * replaces the Saxonberg leg with the guild's ticket.
+ * ⭐ The born-with floor is the lounge alone (fast-travel-slate § Ticket
+ * agencies item 5), and nothing here stages a stop: a newcomer reaches
+ * Market Street on Dave's ticket (he takes them on as a runner) and
+ * Saxonberg on the guild's — the Teleport Authority hands every new member
+ * a ticket on joining (alpha-places W11). The first ride registers the stop
+ * for good; a member who leaves keeps the paper.
  *
  * People:
- * - **ana** — a new player from the lounge: steps 1, 2, 4, then Saxonberg's
- *   walk and the Buttonwood (5, 6).
- * - **sasha** — a second traveler: step 3.
+ * - **ana** — a new player from the lounge: Dave's ticket and Market Street
+ *   (2–4), the guild and its ticket (5), then Saxonberg's walk and the
+ *   Buttonwood (6, 7), and her pass after the restart (12).
  * - **wil** — a bystander on Market Street's corner (3).
- * - **tia** — a newcomer, a stranger in Saxonberg: refused at every keyed
- *   door; tips from the Arrival Note's coin.
- * - **mo** — joins the guild (7), holds the Post's moderator seat (7), a
- *   constable's seat (8) and the studio's crew seat (9).
- * - **gil** — joins the guild and leaves it (8).
- * - **host** — a broadcaster on the set (9).
+ * - **tia** — a newcomer, not a member: the board refuses her Saxonberg (5);
+ *   a stranger in Saxonberg, refused at every keyed door; tips from the
+ *   Arrival Note's coin.
+ * - **mo** — joins the guild (8), holds the Post's moderator seat (8), a
+ *   constable's seat (9) and the studio's crew seat (10).
+ * - **gil** — joins the guild and leaves it, and still rides on its ticket (9).
+ * - **host** — a broadcaster on the set (10).
  * - **founder** — the Prime Minister (by default the holder of every office a
  *   step names: the guild master, the High Constable, the Post's and the
  *   Buttonwood's appointing authority) and the studio's owner (its Twitch).
@@ -36,9 +39,10 @@
  * ⚠ Every checkpoint asserts the SENTENCE (B2) — the booth's, the counters',
  * the doors' plates — never only "not refused".
  *
- * Staged, and only these (the rest is played): the born-with setting (above),
- * the world clock (a pay tick, night), the studio funded by the Treasury's
- * appropriation, and `restartWorld()`.
+ * Staged, and only these (the rest is played): the world clock (Dave's hours,
+ * a pay tick, night) and the rest a long jump of it owes a body, a re-homed
+ * connection, the studio funded by the Treasury's appropriation, and
+ * `restartWorld()`.
  *
  * Run: `WIRE_BOOT=1 WIRE_PORT=2019 WIRE_BOOT_TIMEOUT=2400000 npx vitest run
  * tests/alpha-places.dirty.wire.test.ts`.
@@ -55,10 +59,12 @@ import {
   advanceWorldClock,
   advanceToHour,
   restartWorld,
+  tire,
+  nourish,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
-export const DIRTY_REASON = 'appoints seats, moves money, sets the born-with stops for its run, and restarts the world';
+export const DIRTY_REASON = 'appoints seats, lists a runner, moves money, and restarts the world';
 
 declareFile({
   file: 'alpha-places.dirty.wire.test.ts',
@@ -91,9 +97,6 @@ const GROCER = `${EC}/grocer/place/grocer`;
 const MERCHANT = `${EC}/merchant/place/merchant`;
 const TRADE_COURT = `${EC}/trade-court/place/trade-court`;
 const RESTAURANT_SUPPLY = `${EC}/restaurant-supply/place/restaurant-supply`;
-/** The born-with floor this drive's newcomers need (restored after). */
-const LOUNGE_TERMINAL = '/world/lounge/thing/terminal';
-const BORN_WITH = [LOUNGE_TERMINAL, `${EC}/thing/tpa-console`, '/world/saxonberg/thing/console'].join(',');
 
 const SX = '/world/saxonberg/place';
 const SQUARE = `${SX}/square`;
@@ -131,7 +134,7 @@ const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
 
 /**
  * ⭐ Each room by a phrase of its own long description — what `look` reads
- * when the room can be seen, and what a dark room cannot show (step 10).
+ * when the room can be seen, and what a dark room cannot show (step 11).
  */
 const MARKET_ROOMS: ReadonlyArray<readonly [string, string]> = [
   [CORNER, 'Market Street begins here'],
@@ -183,6 +186,11 @@ const FIRST_JUMP =
 // are); the street still hears the booth chime as somebody rides away.
 const CHIME = 'The console chimes.';
 
+/** The guild's ticket, told after the admission (G-W11a). */
+const GUILD_TICKET = 'A TPA ticket to Saxonberg comes with your membership.';
+/** The board's word for a stop the pass does not have (G-W11d, shipped). */
+const NOT_YET = '✗ not yet — reach it once on foot, or ride on a ticket';
+
 /** The guild's ad's questions are answered once each (hiring's § 25c order: six, plus one optional). */
 const GUILD_ANSWERS = ['constable, the Post', 'a forum, a year', 'to keep it usable', 'ask each what happened', 'no', 'yes', ''] as const;
 
@@ -225,7 +233,13 @@ async function heard(s: Session, ms = 1_500): Promise<string> {
   return squash(await s.listen(ms, { sinceDrain: true }));
 }
 
-const named = (s: Session): string => `(?:${esc(s.handle)})`;
+/**
+ * ⭐ The name a person goes by: a newcomer made through char-gen is the name
+ * it chose (letters only — `embody name`), anyone else its handle.
+ */
+const names = new Map<string, string>();
+const nameOf = (s: Session): string => names.get(s.handle) ?? s.handle;
+const named = (s: Session): string => `(?:${esc(nameOf(s))})`;
 /**
  * A house as `job quit` names it — by its own word, the path's leaf (the
  * matcher reads a house's name and key, never its path; drive run 4).
@@ -258,7 +272,12 @@ async function at(handle: string, place: string, opts: Record<string, unknown> =
  */
 async function newcomer(prefix: string): Promise<Session> {
   const handle = uniqueHandle(prefix);
-  const s = await Session.embody(handle);
+  // A name of letters, unique to this run — what `introduce` teaches and
+  // `house appoint` / `testharness body` resolve.
+  const name = `${prefix.replace(/[^a-z]/gi, '').slice(-3)}${Date.now().toString(36).replace(/[^a-z]/g, '').slice(-3)}${String.fromCharCode(97 + Math.floor(Math.random() * 26), 97 + Math.floor(Math.random() * 26), 97 + Math.floor(Math.random() * 26))}`;
+  const proper = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+  names.set(handle, proper);
+  const s = await Session.embody(handle, { name: proper });
   open.set(handle, s);
   await s.drainProse();
   return s;
@@ -324,16 +343,72 @@ async function joinGuild(s: Session, where: string): Promise<void> {
   expect(applied.text, applied.text).toContain("Applied to join the Moderators' Guild.");
   const founder = await founderAt(where);
   expectOk(await s.cmd('introduce'));
-  const admitted = await say(founder, `house appoint ${s.handle} to member at the-moderators-guild`);
+  const admitted = await say(founder, `house appoint ${nameOf(s)} to member at the-moderators-guild`);
   expectOk(admitted.r);
   expect(admitted.text, admitted.text).toMatch(new RegExp(`${named(s)} is now a member of the Moderators' Guild\\.`, 'i'));
+}
+
+/** Answer the dialogue wheel with the first line matching `want` (eternal-city's drive). */
+async function choose(s: Session, want: RegExp): Promise<void> {
+  type Choice = { label?: string; response?: string };
+  type Body = { promptId?: string; outcome?: { notes?: Array<{ kind?: string; choices?: Choice[] }> } };
+  for (let i = 0; i < 5; i++) {
+    const p = (await s.awaitPrompt(15_000)) as unknown as Body & { payload?: Body };
+    const body = p.payload?.promptId ? p.payload : p;
+    const choices = body.outcome?.notes?.find((n) => n.kind === 'prompt-choice')?.choices ?? [];
+    if (choices.length === 0) continue;
+    const pick = choices.find((c) => want.test(c.label ?? ''));
+    expect(pick, `no choice matching ${want} among ${JSON.stringify(choices)}`).toBeDefined();
+    s.answerPrompt(body.promptId!, pick!.response ?? '');
+    return;
+  }
+  throw new Error(`choose: no choice wheel arrived for ${want}`);
+}
+
+/** The last word a stranger's look gives the person behind the bar. */
+function bartenderWord(look: string): string {
+  const here = /Here: (.*?)(?:── |$)/.exec(look)?.[1] ?? '';
+  const m = /(?:^|, |and )(?:an? )?([^,]*?), behind the bar/.exec(here);
+  const words = (m?.[1] ?? '').trim().split(/\s+/);
+  const word = words[words.length - 1] ?? '';
+  expect(word, `a bartender is behind the bar: ${here}`).not.toBe('');
+  return word;
+}
+
+/** A jump of the clock leaves a body tired and hungry; rest and feed it (organism-sleep's harness). */
+async function rested(...who: Session[]): Promise<void> {
+  for (const s of who) {
+    await tire(nameOf(s), 0);
+    await nourish(s);
+  }
+}
+
+/**
+ * ⭐ Dave takes `s` on as a runner and hands them his house's ticket to
+ * Market Street (eternal-city D13 under the ticket agency): asked of the
+ * bartender, Dave comes out of the back; asked of Dave, the ticket. Inside
+ * his hours — the caller has the clock there.
+ */
+async function davesTicket(s: Session): Promise<void> {
+  const before = await looks(s);
+  expect((await say(s, `talk ${bartenderWord(before)}`)).r.status).toBe('ok');
+  await choose(s, /Looking for work\?/);
+  const fetched = squash(await s.listen(8_000));
+  expect(fetched, fetched).toMatch(/Dave comes out from the back\./);
+  expect((await say(s, 'talk dave')).r.status).toBe('ok');
+  await choose(s, /Looking for work\?/);
+  const handed = squash(await s.listen(6_000));
+  note(`dave: ${handed.slice(0, 200)}`);
+  expect(handed, handed).toContain("On the house. Don't get lost.");
+  const inv = (await say(s, 'inventory')).text;
+  expect(inv, inv).toMatch(/TPA ticket \(The Pantera's Box Lounge → Market Street\)/);
 }
 
 /** The founder appoints `s` (standing with them) to `seat` at `house`. */
 async function appoint(s: Session, seat: string, house: string, where: string, said: RegExp): Promise<void> {
   const founder = await founderAt(where);
   expectOk(await s.cmd('introduce'));
-  const appointed = await say(founder, `house appoint ${s.handle} to ${seat} at ${house}`);
+  const appointed = await say(founder, `house appoint ${nameOf(s)} to ${seat} at ${house}`);
   expectOk(appointed.r);
   expect(appointed.text, appointed.text).toMatch(said);
 }
@@ -360,21 +435,17 @@ async function runningBalance(s: Session): Promise<number> {
 // ── the cast ───────────────────────────────────────────────────────────────
 
 let ana: Session;
-let sasha: Session;
 let wil: Session;
 let tia: Session;
 let mo: Session;
 let host: Session;
-/** The Buttonwood's running balance before the restart (step 11). */
+/** The Buttonwood's running balance before the restart (step 12). */
 let buttonwoodBefore = Number.NaN;
 
 beforeAll(async () => {
   // ⭐ The founder holds the Prime Minister's seat: `vacate` hands it back
   // by rule, whoever a dirty world's earlier drive left in it (archive D36).
-  const founder = await founderAt(SQUARE, { vacate: ['prime-minister'] });
-  // The newcomers this drive mints are born registered at both places' stops
-  // (see the header) — a test sets the key in its own setup.
-  expectOk(await founder.cmd(`config fasttravel.bornWithNodes ${BORN_WITH}`));
+  await founderAt(SQUARE, { vacate: ['prime-minister'] });
 }, 300_000);
 
 afterAll(async () => {
@@ -389,31 +460,38 @@ afterAll(async () => {
     if (s?.isOpen()) await s.cmd(`job quit ${houseWord(house)}`).catch(() => undefined);
   }
   await host?.cmd('rodney off').catch(() => undefined);
-  // The born-with floor back to the lounge alone.
-  const founder = await founderAt(SQUARE).catch(() => undefined);
-  await founder?.cmd(`config fasttravel.bornWithNodes ${LOUNGE_TERMINAL}`).catch(() => undefined);
   for (const s of open.values()) if (s.isOpen()) s.close();
   console.log(`\n── alpha-places drive record ──\n${record.join('\n')}\n`);
 }, 300_000);
 
 suite('alpha places — the booth and the jump', () => {
-  it('step 1 [instant · player] — a new character in the lounge reads `tpa`: Market Street and Saxonberg are on the board', async () => {
+  it('step 1 [instant · player] — a new character in the lounge reads `tpa`: Market Street and Saxonberg are on the board, neither yet on their pass', async () => {
     ana = await newcomer('ap-ana');
     const board = (await say(ana, 'tpa')).text;
     note(`step 1: ${board.slice(0, 400)}`);
     expect(board, board).toMatch(/Departures — /);
-    // Registered at both by this drive's born-with setting (the header).
-    expect(board, board).toMatch(/Market Street (?:free|⊙[\d.]+) ✓/);
-    expect(board, board).toMatch(/Saxonberg (?:free|⊙[\d.]+) ✓/);
+    // Born with the lounge alone: both stops listed, neither reachable yet.
+    expect(board, board).toMatch(new RegExp(`Market Street (?:free|⊙[\\d.]+) ${esc(NOT_YET)}`));
+    expect(board, board).toMatch(new RegExp(`Saxonberg (?:free|⊙[\\d.]+) ${esc(NOT_YET)}`));
     expect(board, board).toContain('Ride with `teleport <stop>`.');
   }, 180_000);
 
-  it('step 2 [instant · player] — `teleport market`: the first-jump line, inside the corner booth; `go out` to the corner; the next jump says nothing of itself', async () => {
+  it("step 2 [instant · player] — Dave's ticket; `teleport market`: the first-jump line, inside the corner booth; `go out` to the corner; the next jump says nothing of itself", async () => {
+    // Inside Dave's hours (from noon), and the jump's rest owed.
+    await advanceToHour(15);
+    await rested(ana);
+    await walk(ana, 'north');
+    await davesTicket(ana);
+    await walk(ana, 'south');
+    const board = (await say(ana, 'tpa')).text;
+    expect(board, board).toMatch(/Market Street free ✓ ticket/);
     const rode = (await say(ana, 'teleport market', 1_200)).text;
     note(`step 2 ride: ${rode.slice(0, 300)}`);
     expect(rode, rode).toContain(FIRST_JUMP);
+    expect(rode, rode).toContain('Your pass records Market Street.');
     expect(rode, rode).not.toContain(CHIME);
     expect(await looks(ana)).toContain(BOOTH_INSIDE);
+    expect((await say(ana, 'inventory')).text).not.toMatch(/TPA ticket/);
     // Out promptly — the booth asks an arrival to step out after a game minute.
     await walk(ana, 'out');
     const corner = await looks(ana);
@@ -425,20 +503,20 @@ suite('alpha places — the booth and the jump', () => {
     note(`step 2 second ride: ${again.slice(0, 200)}`);
     expect(again, again).not.toContain(CHIME);
     expect(again, again).not.toContain('You pull the lever');
-  }, 180_000);
+  }, 300_000);
 
   it('step 3 [instant · player] — a bystander on the corner sees the arrival step out, and the departure step in and chime', async () => {
     wil = await at(uniqueHandle('ap-wil'), CORNER);
-    sasha = await newcomer('ap-sasha');
     await wil.drainProse();
-    expect((await say(sasha, 'teleport market', 1_200)).text).toContain(FIRST_JUMP);
-    await walk(sasha, 'out');
+    // ana again — Market Street is on her pass now (step 2).
+    expect((await say(ana, 'teleport market', 1_200)).text).not.toContain(CHIME);
+    await walk(ana, 'out');
     const arrival = await heard(wil);
     note(`step 3 arrival: ${arrival}`);
     expect(arrival, arrival).toMatch(/The console in the TPA booth chimes, and .+ steps out\./);
     await wil.drainProse();
-    await walk(sasha, 'booth');
-    expect((await say(sasha, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
+    await walk(ana, 'booth');
+    expect((await say(ana, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
     const departure = await heard(wil);
     note(`step 3 departure: ${departure}`);
     const m = /(\S.*?) steps into the TPA booth\.(.*)/.exec(departure);
@@ -469,16 +547,39 @@ suite('alpha places — the booth and the jump', () => {
     expect(await balance(ana)).toBe(afterDeposit - 5);
     note(`step 4: balance ${before} → ${afterDeposit} → ${afterDeposit - 5}`);
   }, 180_000);
-});
 
-suite('alpha places — Saxonberg', () => {
-  it('step 5 [instant · player] — `teleport saxonberg`: the Square (the plinth, the booth, Chamber Row), then every room', async () => {
-    await advanceToHour(12);
+  it("step 5 [instant · staged] — the guild: `job apply` to its ad, the Prime Minister admits — and the new member holds a ticket to Saxonberg, told after the admission; a non-member's board has no way there", async () => {
     // From the bar, on a fresh connection, so nothing step 4 left
     // unanswered is read as this step's answer.
     ana = await at(ana.handle, BAR);
+    await joinGuild(ana, BAR);
+    const told = await heard(ana);
+    note(`step 5 told: ${told}`);
+    const admitted = told.indexOf("You've been admitted to the Moderators' Guild.");
+    expect(admitted, told).toBeGreaterThanOrEqual(0);
+    expect(told.indexOf(GUILD_TICKET), told).toBeGreaterThan(admitted);
+    const inv = (await say(ana, 'inventory')).text;
+    expect(inv, inv).toMatch(/TPA ticket \(The Pantera's Box Lounge → Saxonberg\)/);
     await walk(ana, 'south');
-    expect((await say(ana, 'teleport saxonberg', 1_200)).text).not.toContain(CHIME);
+    const board = (await say(ana, 'tpa')).text;
+    expect(board, board).toMatch(/Saxonberg free ✓ ticket/);
+    // A non-member — a newcomer of her own — has no way there yet.
+    tia = await newcomer('ap-tia');
+    const hers = (await say(tia, 'tpa')).text;
+    expect(hers, hers).toMatch(new RegExp(`Saxonberg (?:free|⊙[\\d.]+) ${esc(NOT_YET)}`));
+    const refused = await say(tia, 'teleport saxonberg');
+    expectRefused(refused.r);
+    expect(refused.text, refused.text).toContain("that stop isn't on your pass yet");
+  }, 300_000);
+});
+
+suite('alpha places — Saxonberg', () => {
+  it('step 6 [instant · player] — `teleport saxonberg` on the guild\'s ticket: the pass records it; the Square (the plinth, the booth, Chamber Row), then every room', async () => {
+    const rode = (await say(ana, 'teleport saxonberg', 1_200)).text;
+    note(`step 6 ride: ${rode.slice(0, 200)}`);
+    expect(rode, rode).not.toContain(CHIME);
+    expect(rode, rode).toContain('Your pass records Saxonberg.');
+    expect((await say(ana, 'inventory')).text).not.toMatch(/TPA ticket/);
     expect(await looks(ana)).toContain(BOOTH_INSIDE);
     await walk(ana, 'out');
     const square = await looks(ana);
@@ -486,7 +587,7 @@ suite('alpha places — Saxonberg', () => {
     expect(square, square).toContain('Chamber Row stands under scaffolding hung with pale canvas');
     expect(square, square).toMatch(/TPA booth/);
     expect(square, square).toContain("the city's pen is the Prime Minister's office");
-    // Every room a stranger may walk into (the four keyed rooms are steps 7–9).
+    // Every room a stranger may walk into (the four keyed rooms are steps 8–10).
     await walkAndLook(ana, 'northwest', BUTTONWOOD);
     await walkAndLook(ana, 'southeast', SQUARE);
     await walkAndLook(ana, 'northeast', POST);
@@ -517,10 +618,10 @@ suite('alpha places — Saxonberg', () => {
     await walkAndLook(ana, 'west', MALL_POOL);
     await walkAndLook(ana, 'north', RESIDENCE_GATE);
     await walkAndLook(ana, 'north', PM_OFFICE);
-    note('step 5: the Square and eighteen rooms walked and read by day');
+    note('step 6: the Square and eighteen rooms walked and read by day');
   }, 600_000);
 
-  it('step 6 [instant · player] — the Buttonwood: `menu`, `order coffee`; the barista serves and the price is paid', async () => {
+  it('step 7 [instant · player] — the Buttonwood: `menu`, `order coffee`; the barista serves and the price is paid', async () => {
     await walk(ana, 'south', 'south', 'south', 'south');
     await walkAndLook(ana, 'northwest', BUTTONWOOD);
     const founder = await founderAt(BUTTONWOOD);
@@ -531,7 +632,7 @@ suite('alpha places — Saxonberg', () => {
     expect(menu, menu).toMatch(/On the menu: .*\bcoffee\b/i);
     expect(menu, menu).toMatch(/\btea\b/i);
     const ordered = await say(ana, 'order coffee', 1_200);
-    note(`step 6: ${ordered.text}`);
+    note(`step 7: ${ordered.text}`);
     expectOk(ordered.r);
     // The transcript's line: the recipe row authors its serving words
     // (owner ruling 2026-12-12), the maker is the barista at its post.
@@ -541,9 +642,9 @@ suite('alpha places — Saxonberg', () => {
     expect(after - before, `${before} → ${after}`).toBeLessThanOrEqual(2);
   }, 180_000);
 
-  it("step 7 [instant · staged] — the Post: `tip 5` into the tips box; `go back` refused a stranger, opened for a moderator", async () => {
-    // A newcomer, so she carries the Arrival Note's coin to tip with.
-    tia = await at((await newcomer('ap-tia')).handle, POST);
+  it("step 8 [instant · staged] — the Post: `tip 5` into the tips box; `go back` refused a stranger, opened for a moderator", async () => {
+    // A newcomer (step 5), so she carries the Arrival Note's coin to tip with.
+    tia = await at(tia.handle, POST);
     const tipped = await say(tia, 'tip 5');
     expectOk(tipped.r);
     expect(tipped.text, tipped.text).toContain("You drop 5 zorkmids into the Post's tips box.");
@@ -563,7 +664,7 @@ suite('alpha places — Saxonberg', () => {
     expect(await looks(mo)).toContain(phraseOf(POST));
   }, 300_000);
 
-  it('step 8 [instant · staged] — the constables’ room: a stranger refused, a constable admitted; the guild: joined by its ad, the members’ room opens, leaving closes it', async () => {
+  it('step 9 [instant · staged] — the constables’ room: a stranger refused, a constable admitted; the guild: joined by its ad, the members’ room opens, leaving closes it', async () => {
     tia = await at(tia.handle, WATCH_HOUSE);
     const refused = await say(tia, 'go back');
     expectRefused(refused.r);
@@ -575,7 +676,7 @@ suite('alpha places — Saxonberg', () => {
     await walk(mo, 'front');
 
     // The guild: gil applies through its ad and is admitted.
-    const gil = await at(uniqueHandle('ap-gil'), GUILD_HALL);
+    let gil = await at(uniqueHandle('ap-gil'), GUILD_HALL);
     const before = await say(gil, 'go back');
     expectRefused(before.r);
     expect(before.text, before.text).toMatch(/\b(?:The|A) [\w -]*door is locked\. MEMBERS\b/);
@@ -595,9 +696,19 @@ suite('alpha places — Saxonberg', () => {
     const after = await say(gil, 'go back');
     expectRefused(after.r);
     expect(after.text, after.text).toMatch(/door is locked\. MEMBERS\b/);
+    // ⭐ A former member keeps the guild's ticket (G-W11b) and still rides on it.
+    gil = await at(gil.handle, BAR);
+    await walk(gil, 'south');
+    const board = (await say(gil, 'tpa')).text;
+    expect(board, board).toMatch(/Saxonberg free ✓ ticket/);
+    const rode = await say(gil, 'teleport saxonberg', 1_200);
+    expectOk(rode.r);
+    expect(await looks(gil)).toContain(BOOTH_INSIDE);
+    expect((await say(gil, 'inventory')).text).not.toMatch(/TPA ticket/);
+    note(`step 9: a former member rode on the guild's ticket — ${rode.text.slice(0, 160)}`);
   }, 300_000);
 
-  it("step 9 [instant · staged] — the studio: the green room opens for the crew's seat only; the set's ON AIR sign lit while live; the payroll pays its crew", async () => {
+  it("step 10 [instant · staged] — the studio: the green room opens for the crew's seat only; the set's ON AIR sign lit while live; the payroll pays its crew", async () => {
     // The crew's seat, and the studio's account (the Treasury appropriates).
     mo = await at(mo.handle, SET);
     await appoint(mo, 'show-moderator', STUDIO, SET, new RegExp(`${named(mo)} is now show-moderator at Pantera's Box Studios\\.`, 'i'));
@@ -647,10 +758,10 @@ suite('alpha places — Saxonberg', () => {
     const paidAfter = await balance(mo);
     expect(paidAfter - paidBefore, `${paidBefore} → ${paidAfter}`).toBeGreaterThanOrEqual(2);
     expect(paidAfter - paidBefore, `${paidBefore} → ${paidAfter}`).toBeLessThanOrEqual(3);
-    note(`step 9: the crew paid ${paidAfter - paidBefore}z for two game-hours`);
+    note(`step 10: the crew paid ${paidAfter - paidBefore}z for two game-hours`);
   }, 600_000);
 
-  it('step 10 [short · staged] — at night, every street room of both places and each premises reads — none dark', async () => {
+  it('step 11 [short · staged] — at night, every street room of both places and each premises reads — none dark', async () => {
     await advanceToHour(22);
     const night = uniqueHandle('ap-night');
     for (const [place, phrase] of [...MARKET_ROOMS, ...SAXONBERG_ROOMS]) {
@@ -667,12 +778,12 @@ suite('alpha places — Saxonberg', () => {
     expect(inside, inside).toContain(BOOTH_INSIDE);
     expect(inside, inside).not.toMatch(/pitch dark|too dark to see/i);
     await walk(s, 'out');
-    note(`step 10: ${MARKET_ROOMS.length + 1 + SAXONBERG_ROOMS.length} rooms read at night`);
+    note(`step 11: ${MARKET_ROOMS.length + 1 + SAXONBERG_ROOMS.length} rooms read at night`);
   }, 900_000);
 });
 
 suite('alpha places — a restart', () => {
-  it("step 11 [staged] — after a restart: both booths on their stops and on the board, a keyed door for its seat's holder and not a stranger, the guild's member, the Buttonwood's money", async () => {
+  it("step 12 [staged] — after a restart: both booths on their stops and on the board, a keyed door for its seat's holder and not a stranger, the guild's member, the Buttonwood's money, Saxonberg still on the member's pass", async () => {
     // Morning, so the restart's few game hours cross no midnight bill.
     await advanceToHour(8);
     buttonwoodBefore = await runningBalance(await founderAt(BUTTONWOOD));
@@ -714,6 +825,13 @@ suite('alpha places — a restart', () => {
     // The Buttonwood's money is where it was.
     const after = await runningBalance(await founderAt(BUTTONWOOD));
     expect(after).toBe(buttonwoodBefore);
-    note(`step 11: after the restart — both booths, the constable's door, the guild's member, the Buttonwood's ${after}`);
+
+    // ⭐ The guild's ticket registered Saxonberg for good: ana's pass still has
+    // it — no ticket, and the lounge's board shows the stop as hers.
+    ana = await at(ana.handle, BAR);
+    await walk(ana, 'south');
+    const home = (await say(ana, 'tpa')).text;
+    expect(home, home).toMatch(/Saxonberg free ✓(?! ticket)/);
+    note(`step 12: after the restart — both booths, the constable's door, the guild's member, the Buttonwood's ${after}, Saxonberg on ana's pass`);
   }, 2_400_000);
 });

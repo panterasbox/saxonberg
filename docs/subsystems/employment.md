@@ -1151,7 +1151,10 @@ and settlement never checks that the payer *owns* the routing account
   asks it through the kernel protocol **`SeatIssuerMixin`**
   (`lib/employment/SeatIssuer.ts`, `_mixinKind = 'protocol'`,
   `MixinApi.isSeatIssuer`): `issueOnJoining(holder, organization,
-  positionKey)`. What is handed over, and whether the holder qualifies,
+  positionKey)`, which answers the one line the holder is told of it (or
+  `null`) — `appoint` tells each line to the holder's live body AFTER the
+  admission notice (an absent holder finds the thing in hand; nothing is
+  owed at sign-in). What is handed over, and whether the holder qualifies,
   are the issuer's own business — employment names no issuer's class.
   Once per hire (`house appoint`, `job apply` decided); **never** on the
   roster tick (`ensureRostered`), which re-asserts a standing state rather
@@ -1161,9 +1164,10 @@ and settlement never checks that the payer *owns* the routing account
   throws is a `content-error` diagnostic on the organization's path and
   the next issuer is still asked; the hire stands. The protocol's default
   throws (a seat naming an issuer that answers nothing is a content
-  error). ⭐ **The TPA Authority is the first issuer** — a guild member is
-  handed the ticket the guild's agency grants — and lands with W11's
-  second half; until then the protocol has no implementer. The kernel's
+  error). ⭐ **The TPA Authority is the first issuer** (`TeleportAuthority`,
+  the tpa pack's Business): the Moderators' Guild's `member` seat names it,
+  and a new member is handed the ticket to Saxonberg the guild's agency
+  grants ([fasttravel.md § Ticket agencies](./fasttravel.md)). The kernel's
   own seat issues (keys, the house card) stay where their data lives;
   folding them in is open.
 

@@ -911,6 +911,37 @@ test, the G-W11a reasons row; wire `alpha-places.dirty`, !861's `eternal-city.di
 requirements. Risks: a realm pack shipping a file under `/system/tpa` (confirm coverage accepts it); the Authority's
 class change (fee settlement, `banksAt`); `appoint` resolves online people only.
 
+> **W11b — DONE (on 8db9200c9d, master merged).** Master brought `1f0edd2861` (the launch-world retro: two docs —
+> `antipatterns/persistence.md`, `review-questions.md`), docs only: no source, the green runs stand. ⭐ **The W11 risk,
+> first:** `saxonberg/src/__tests__/guild-agency.test.ts` prices lounge → Saxonberg and lounge → Market Street at
+> `places[0].total === 0` (no route fee, no arrival surcharge down either console's `extends:` chain, and no zone of the
+> three places authors an elevation, so the lift costs no τ) — both free, nothing parked. **The shape held:** a realm
+> pack ships a file under `/system/tpa` with no installer change (the in-tree walk lands it at its content-relative
+> path; the template walk skips any `agencies` dir; `sourcePack` is the shipping pack, `owner` its root, runtime writes
+> are the Authority's title). Built as the section says, with these decisions:
+> - ⭐ **G-W11a's order needed the kernel protocol to answer words.** The admission notice is sent by `appoint` AFTER
+>   `hireImpl`, so an issuer telling its own line would land FIRST. `SeatIssuer.issueOnJoining` now answers
+>   `Promise<Mml | null>` — the holder's line — and `appoint` tells each to the live body after the notice (lens 2: an
+>   issuer words its own hand-over; employment only orders the lines). An absent holder finds the ticket in hand;
+>   nothing is owed at sign-in (a product gap, listed). `hireImpl` returns `{ record, issued }` (one caller).
+> - **The gate reads the agency document itself**, beside `TeleportAuthority.agencyOf` (the effect's reader):
+>   `FastTravel` cannot import the Authority's class — `TpaTerminal` extends the mixin, and the import closed a cycle
+>   (`FastTravelMixin is not a function` at load). Two readers of one path, both through `AgencyGrant`.
+> - The gate's door is `FromModule('/system/tpa/idea/TeleportAuthority')` — a DEFAULT export's module id is the bare
+>   path (the `#Name` form is for a named export, which is why W11a's `#EmploymentLogic` needed it).
+> - `AgencyGrant` stores `list` / `seat` as two nullable fields, not a union probed with `in` (P4).
+> - `issueOnJoining` on the gate answers `{ stop: null }` when it skips (idempotent), so the Authority words only what it
+>   handed over; the reasons row is `tpa`'s (`agency-joined`, worded with the stops) — any agency's seat, not Saxonberg's.
+> - `lint:reachability` classifies the agency document's `stops:` as a CITATION (named, not minted).
+> - `lint:unconsumed-seams` holds at 15, not 14: its census never counted `SeatIssuer` (a protocol with a throwing
+>   default is not a declared-and-unread field nor an un-overridden `@hook` it scans), so there was nothing to lower.
+> - **The drive** (12 steps): the setup's born-with staging is gone. A newcomer now reaches Market Street on **Dave's
+>   ticket** (step 2 — the bar's own dialogue, at 15:00, eternal-city's helpers), and step 3's traveler is ana again
+>   (sasha dropped — her only job was a first jump, which step 2 proves). New step 5 is the guild's ticket (join in the
+>   bar, the two lines in order, the ticket in hand, *Saxonberg free ✓ ticket*, a non-member's *✗ not yet* and refusal);
+>   step 6 rides on it (*Your pass records Saxonberg.*); step 9 adds the former member riding; step 12 the registration
+>   after the restart. Step 6's `advanceToHour(12)` went (step 2's 15:00 is day).
+
 
 ### The !861 merge — conflict-by-conflict guide (dry-run `git merge-tree`, 2026-12-12: 44 conflicts)
 

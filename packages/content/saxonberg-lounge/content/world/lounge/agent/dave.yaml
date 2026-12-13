@@ -106,7 +106,6 @@ data:
                 effects:
                   - verb: tpa-ticket
                     agent: /world/lounge/idea/business
-                    gate: /world/lounge/thing/terminal
                     stop: /world/eternal-city/thing/tpa-console
                     joins: /world/lounge/idea/business/records/runners
                   - { verb: venue-list, path: /world/lounge/idea/business/records/runners }
@@ -139,7 +138,6 @@ data:
                 effects:
                   - verb: tpa-ticket
                     agent: /world/lounge/idea/business
-                    gate: /world/lounge/thing/terminal
                     stop: /world/eternal-city/thing/tpa-console
                     joins: /world/lounge/idea/business/records/runners
                   - { verb: venue-list, path: /world/lounge/idea/business/records/runners }

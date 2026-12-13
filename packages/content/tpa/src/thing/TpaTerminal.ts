@@ -34,6 +34,8 @@ import { DialogueEffectRegistry, type DialogueEffectHandler } from "@saxonberg/s
 import { DiagnosticApi } from "@saxonberg/server/mud/api/diagnostics";
 import { Refusal } from "@saxonberg/server/mud/lib/errors";
 import TpaBooth from "./TpaBooth";
+import TeleportAuthority from "../idea/TeleportAuthority";
+import { TpaPaths } from "../lib/paths";
 import { FixtureMixin } from "@saxonberg/server/mud/lib/stuff/Fixture";
 import { SingletonMixin } from "@saxonberg/server/mud/lib/stuff/Singleton";
 import { DisplayMixin } from "@saxonberg/server/mud/lib/display/Display";
@@ -217,9 +219,10 @@ export default class TpaTerminal extends TpaTerminalBase {
   /**
    * ⭐ `tpa-ticket` — an agent of the Authority hands the interlocutor a
    * ticket (eternal-city D13 under the ticket-agency ruling): the NPC is
-   * acting, `agent` is the house it issues for, `gate` the departure
-   * terminal, `stop` the destination, and `joins` (optional) the grant's
-   * list the interlocutor is put on in this same act, AFTER the ticket. The
+   * acting, `agent` is the house it issues for, `stop` the destination, and
+   * `joins` (optional) the grant's list the interlocutor is put on in this
+   * same act, AFTER the ticket. The departure gate is the agency's own
+   * (`from` on the Authority's `tpa-agency` document for `agent`); the
    * grant, the list and the price are the gate's (`FastTravel.issueTicket`).
    *
    * ⭐ A refusal THROWS (a `Refusal`, and a diagnostic for the row's keeper):
@@ -228,22 +231,31 @@ export default class TpaTerminal extends TpaTerminalBase {
    */
   static readonly TICKET_EFFECT: DialogueEffectHandler = Object.freeze({
     validate(effect: Record<string, unknown>) {
-      const bad = ["gate", "stop", "agent"]
+      const bad = ["stop", "agent"]
         .filter((k) => typeof effect[k] !== "string" || effect[k] === "")
         .map((k) => `tpa-ticket requires a string '${k}'`);
+      if (effect.gate !== undefined) bad.push("tpa-ticket takes no 'gate' — the agency's grant names it");
       if (effect.joins !== undefined && (typeof effect.joins !== "string" || effect.joins === "")) {
         bad.push("tpa-ticket's 'joins' must be a list's path");
       }
       return bad;
     },
     async apply({ npc, player, effect }: Parameters<DialogueEffectHandler["apply"]>[0]) {
-      const gate = await StuffApi.singleton<Stuff>(String(effect.gate));
       const agent = await StuffApi.singleton<Stuff>(String(effect.agent));
-      if (!(gate instanceof TpaTerminal)) {
-        throw new Error(`tpa-ticket: '${String(effect.gate)}' is not a TPA terminal`);
-      }
       if (!MixinApi.isBusiness(agent)) {
         throw new Error(`tpa-ticket: '${String(effect.agent)}' is not a business`);
+      }
+      const authority = await StuffApi.singleton<Stuff>(TpaPaths.authority);
+      if (!(authority instanceof TeleportAuthority)) {
+        throw new Error(`tpa-ticket: '${TpaPaths.authority}' is not the Teleport Authority`);
+      }
+      const grant = await authority.agencyOf(agent.getIdentityPath() ?? "");
+      if (grant === null) {
+        throw new Error(`tpa-ticket: the Authority holds no agency for '${String(effect.agent)}'`);
+      }
+      const gate = await StuffApi.singleton<Stuff>(grant.from);
+      if (!(gate instanceof TpaTerminal)) {
+        throw new Error(`tpa-ticket: the agency's gate '${grant.from}' is not a TPA terminal`);
       }
       const joining = typeof effect.joins === "string" ? { joining: effect.joins } : undefined;
       const issued = await gate.issueTicket(agent, npc, player, String(effect.stop), joining);

@@ -762,27 +762,30 @@ async function housesAttachedTo(path: string): Promise<void> {
   }
 }
 
-/** Hire `actor` into `business`'s `positionKey`. Returns the record, or null. */
+/**
+ * Hire `actor` into `business`'s `positionKey`. Returns the record and the
+ * lines the seat's issuers asked to tell the holder (told by `appoint`,
+ * after the admission notice), or null.
+ */
 async function hireImpl(
   organization: OrganizationStuff,
   actor: Stuff,
   positionKey: string,
-): Promise<Employment | null> {
+): Promise<{ record: Employment; issued: Mml[] } | null> {
   if (!MixinApi.isEmployed(actor)) return null;
   const record = organization.hire(
     actor as EmployedActor,
     positionKey,
     WorldClockApi.getNow().rawValue(),
   );
-  if (record) {
-    await issueHouseCardImpl(organization, actor, positionKey);
-    await issueOnJoiningImpl(organization, actor, positionKey);
-    await startWorkForHiredNpcImpl(organization, actor, positionKey);
-    // ⭐ A seat with a moderation grant lights the line menu's Moderate
-    // item now, not at the next sign-in (moderation-go-live W9).
-    if (MixinApi.isCitizen(actor)) await actor.refreshModerates();
-  }
-  return record;
+  if (!record) return null;
+  await issueHouseCardImpl(organization, actor, positionKey);
+  const issued = await issueOnJoiningImpl(organization, actor, positionKey);
+  await startWorkForHiredNpcImpl(organization, actor, positionKey);
+  // ⭐ A seat with a moderation grant lights the line menu's Moderate
+  // item now, not at the next sign-in (moderation-go-live W9).
+  if (MixinApi.isCitizen(actor)) await actor.refreshModerates();
+  return { record, issued };
 }
 
 /**
@@ -798,14 +801,18 @@ async function hireImpl(
  * error told to whoever holds title over the seat's organization, and the
  * remaining issuers are still asked. Unwinding a recorded hire because a
  * ticket could not be printed would be the worse failure.
+ *
+ * Answers the lines the issuers asked to tell the holder, in `issuedBy`
+ * order (G-W11a: *A TPA ticket to Saxonberg comes with your membership.*).
  */
 async function issueOnJoiningImpl(
   organization: OrganizationStuff,
   actor: Stuff,
   positionKey: string,
-): Promise<void> {
+): Promise<Mml[]> {
+  const lines: Mml[] = [];
   const position = organization.getPosition(positionKey);
-  if (!position || position.issuedBy.length === 0) return;
+  if (!position || position.issuedBy.length === 0) return lines;
   const orgPath = organization.getOrganizationPath();
   // Told to whoever holds title over the organization — a content error on its path.
   const problem = (message: string): RuntimeDiagnostic => ({
@@ -832,13 +839,15 @@ async function issueOnJoiningImpl(
       continue;
     }
     try {
-      await issuer.issueOnJoining(actor, organization, positionKey);
+      const line = await issuer.issueOnJoining(actor, organization, positionKey);
+      if (line !== null) lines.push(line);
     } catch (err) {
       void DiagnosticApi.record(
         problem(`'${path}' failed to issue on a hire: ${err instanceof Error ? err.message : String(err)}`),
       ).catch(unrecorded);
     }
   }
+  return lines;
 }
 
 /**
@@ -2574,11 +2583,15 @@ export class EmploymentLogic extends ApiLogic {
       const lacks = await organization.requirementRefusal(actor, positionKey);
       if (lacks !== null) return requirementRefusalOf(lacks, name, noun, organizationLabel);
     }
-    const employment = await hireImpl(organization, actor, positionKey);
-    if (employment === null) return { ok: false, reason: 'hiring-appoint-failed', facts: {} };
+    const hired = await hireImpl(organization, actor, positionKey);
+    if (hired === null) return { ok: false, reason: 'hiring-appoint-failed', facts: {} };
     const membership = position?.membership === true;
     const closed = await this.recordAppointment(organization, actor, positionKey, { noun, organizationLabel, membership });
-    return { ok: true, employment, name, noun, organizationLabel, membership, closed };
+    // What the seat's issuers handed over, told AFTER the admission notice
+    // (G-W11a) — to the holder's live body; an absent holder finds it in hand.
+    const body = hired.issued.length > 0 ? liveBodyOf(actor.getIdentityPath() ?? '') : null;
+    if (body !== null) for (const line of hired.issued) MessageApi.scene(body).topic('system').toSelf(line).send();
+    return { ok: true, employment: hired.record, name, noun, organizationLabel, membership, closed };
   }
 
   /**

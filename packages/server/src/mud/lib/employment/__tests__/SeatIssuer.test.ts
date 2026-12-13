@@ -16,8 +16,9 @@ import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
 class BareIssuer extends SeatIssuerMixin(Idea) {}
 class OverridingIssuer extends SeatIssuerMixin(Idea) {
-  public override async issueOnJoining(_holder: Stuff, _organization: Stuff, _positionKey: string): Promise<void> {
+  public override async issueOnJoining(_holder: Stuff, _organization: Stuff, _positionKey: string): Promise<null> {
     // issues nothing, quietly — reachable only if the gate is not inherited
+    return null;
   }
 }
 

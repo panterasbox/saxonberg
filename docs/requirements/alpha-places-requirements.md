@@ -386,34 +386,42 @@ None (no client work).
 
 ### Blocking drive
 
-⚠ **Rewritten at the !861 merge (2026-12-13).** Market Street is the eternal-city pack's, and its drive —
-the corner booth's house rule, the trade-only counters, the bar's restock — is `eternal-city.dirty.wire`. This drive
-keeps what this build lays over it (the movement lines on its booth, Goodkin's voice, its rooms' light) and Saxonberg.
-The born-with floor is the lounge alone, so the drive registers its newcomers at both stops in its own setup until W11b
-puts the guild's ticket in front of the Saxonberg leg.
+⚠ **Rewritten at the !861 merge (2026-12-13), and again at W11b.** Market Street is the eternal-city pack's, and its
+drive — the corner booth's house rule, the trade-only counters, the bar's restock — is `eternal-city.dirty.wire`. This
+drive keeps what this build lays over it (the movement lines on its booth, Goodkin's voice, its rooms' light) and
+Saxonberg. The born-with floor is the lounge alone and nothing stages a stop: a newcomer reaches Market Street on Dave's
+ticket and Saxonberg on the guild's (W11b — the Teleport Authority hands every new member one on joining).
 
-1. *(instant · player)* A new character in the lounge reads `tpa`: **Market Street** and **Saxonberg** are on the board.
-2. *(instant · player)* `teleport market` from the lounge: the first-jump line, then the booth's inside; `go out` →
-   Market Street's corner, with the booth in the room. A second `teleport` later says nothing of itself.
+1. *(instant · player)* A new character in the lounge reads `tpa`: **Market Street** and **Saxonberg** are on the board,
+   each *✗ not yet — reach it once on foot, or ride on a ticket*.
+2. *(instant · player)* In Dave's hours, asked for work, Dave takes the newcomer on and hands a ticket to Market Street;
+   the board shows *Market Street free ✓ ticket*. `teleport market` from the lounge: the first-jump line, *Your pass
+   records Market Street.*, then the booth's inside, the ticket gone; `go out` → Market Street's corner, with the booth
+   in the room. A second `teleport` later says nothing of itself.
 3. *(instant · player)* A bystander on the corner sees *The console in the TPA booth chimes, and X steps out.*, and
    *X steps into the TPA booth. The console chimes.* when they leave.
 4. *(instant · player)* At Goodkin's: `bank deposit` then `bank withdraw 5` — *Hello, neighbor.* / *There you go,
    neighbor.*, and the balance moves.
-5. *(instant · player)* `teleport saxonberg` → the Square's booth; `go out`; `look` the Square (the plinth, the booth,
-   Chamber Row's sheeting). Walk to each room in § The rooms and `look` (day).
-6. *(instant · player)* The Buttonwood: `menu`, `order coffee` — the barista serves and the price is paid.
-7. *(instant · player)* The Post: `tip 5` drops coin in the tips box; `go back` is refused for a stranger, and opens for
+5. *(instant · staged)* **The guild's ticket:** `job apply` to the guild's ad, and the Prime Minister admits them — the
+   new member reads *You've been admitted to the Moderators' Guild.* and then *A TPA ticket to Saxonberg comes with your
+   membership.*, holds the ticket, and the lounge's board shows *Saxonberg free ✓ ticket*. A newcomer who is not a member
+   reads *✗ not yet* for Saxonberg and is refused `teleport saxonberg`.
+6. *(instant · player)* `teleport saxonberg` on the ticket → *Your pass records Saxonberg.*, the Square's booth, the
+   ticket gone; `go out`; `look` the Square (the plinth, the booth, Chamber Row's sheeting). Walk to each room in § The
+   rooms and `look` (day).
+7. *(instant · player)* The Buttonwood: `menu`, `order coffee` — the barista serves and the price is paid.
+8. *(instant · player)* The Post: `tip 5` drops coin in the tips box; `go back` is refused for a stranger, and opens for
    a holder of one of the Post's two moderator seats (staged seat).
-8. *(instant · staged)* The watch-house: the constables' room refuses a stranger and opens for a constable. The guild:
+9. *(instant · staged)* The watch-house: the constables' room refuses a stranger and opens for a constable. The guild:
    `job apply` to the guild's ad, admitted; the members' room then opens for them and not for a non-member. Leaving the
-   guild closes it again.
-9. *(instant · staged)* The studio: the green room opens for the crew's seat only; while the show is live the set's ON
-   AIR lamp is lit; the studio's payroll pays its crew (staged pay tick) — Pantera's Box Studios, live.
-10. *(short · staged)* **Light:** at night, `look` in every street room of both places, in each premises and inside the
+   guild closes it again — and the former member still rides to Saxonberg on the guild's ticket.
+10. *(instant · staged)* The studio: the green room opens for the crew's seat only; while the show is live the set's ON
+    AIR lamp is lit; the studio's payroll pays its crew (staged pay tick) — Pantera's Box Studios, live.
+11. *(short · staged)* **Light:** at night, `look` in every street room of both places, in each premises and inside the
     corner booth — none dark.
-11. *(staged)* **A restart:** both booths stand on their stops, each board lists its routes, a keyed door still opens
-    for its seat's holder and refuses a stranger, the guild's member is still a member, and the Buttonwood's money is
-    where it was.
+12. *(staged)* **A restart:** both booths stand on their stops, each board lists its routes, a keyed door still opens
+    for its seat's holder and refuses a stranger, the guild's member is still a member, the Buttonwood's money is where
+    it was, and Saxonberg is still on the member's pass.
 
 ### Soak drive
 
@@ -422,7 +430,9 @@ list (gone with this build's booth).
 
 ## Acceptance criteria
 
-- From the lounge, a new player reaches Market Street and Saxonberg by `teleport`, and both stops are on their board.
+- From the lounge, a new player reaches Market Street and Saxonberg by `teleport`, and both stops are on their board —
+  Market Street on Dave's ticket, Saxonberg on the ticket the guild's membership comes with; the first ride registers
+  each for good.
 - Every one of Market Street's eleven rooms and Saxonberg's rooms and lots can be walked to and looked at, by day and by
   night, and none reads dark.
 - Each Saxonberg room names whose pen holds it, and each board names the command that reads its system.

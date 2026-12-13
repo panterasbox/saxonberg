@@ -63,6 +63,7 @@ import TravelTicket from "../thing/TravelTicket";
 import TpaBooth from "../thing/TpaBooth";
 import Avatar from "@saxonberg/server/mud/lib/character/Avatar";
 import { TpaPaths } from "./paths";
+import { AgencyGrant } from "./AgencyGrant";
 import { AppSettingKeys } from "@saxonberg/server/mud/lib/config/AppSettings";
 import {
   SUPPLY_STATE_GLOSS,
@@ -160,13 +161,14 @@ export interface FastTravel {
   sellTicket(buyer: Stuff, ref: string, at: Stuff): Promise<ActOutcome<TicketSold> | CantCover>;
   /**
    * ⭐ An AGENT of the Authority hands `holder` a ticket to `ref` (fast-travel
-   * slate § Ticket agencies): `issuer` works for `agent`, the Authority's
-   * grant (`tpa.agencies`) lets `agent` issue to that stop, and `holder` is
-   * on the grant's list — or, with `opts.joining`, is being put on that list
-   * in the same act, after the ticket (all-or-nothing: no list without the
-   * ticket). Free while the hop is free; a priced hop is refused (the
-   * agency's money is the market run's build). Only an NPC handing its own
-   * ticket may call (the dialogue effect), to someone standing beside it.
+   * slate § Ticket agencies): `issuer` works for `agent`, the agency the
+   * Authority holds for `agent` (its `tpa-agency` document) covers this
+   * gate and that stop, and `holder` is on the grant's list — or, with
+   * `opts.joining`, is being put on that list in the same act, after the
+   * ticket (all-or-nothing: no list without the ticket). Free while the hop
+   * is free; a priced hop is refused (the agency's money is the market run's
+   * build). Only an NPC handing its own ticket may call (the dialogue
+   * effect), to someone standing beside it.
    */
   issueTicket(
     agent: BusinessStuff,
@@ -175,6 +177,19 @@ export interface FastTravel {
     ref: string,
     opts?: { joining?: string },
   ): Promise<ActOutcome<{ stop: string; gate: string }> | AgencyRefusal>;
+  /**
+   * ⭐ The Authority issues `holder` a ticket to `ref` ON JOINING the seat
+   * `grant` names (alpha-places W11) — no hand: the paper goes straight to
+   * the holder, wherever they are. Free only, like every agency ticket.
+   * Idempotent: a holder whose pass already has the stop, or who already
+   * holds a ticket for it, gets nothing (`stop: null`). Only the Authority
+   * may call.
+   */
+  issueOnJoining(
+    grant: AgencyGrant,
+    holder: Stuff,
+    ref: string,
+  ): Promise<ActOutcome<{ stop: string | null }> | AgencyRefusal>;
   /** The line a registration says: *Your pass records X.* / *Your pass already has X.* */
   passLine(done: RegisterDone): string;
 
@@ -304,13 +319,6 @@ export type AgencyRefusal =
   | ActRefusal<"/system/tpa/reasons/not-an-agent">
   | ActRefusal<"/system/tpa/reasons/no-agency", { stop: string }>
   | ActRefusal<"/system/tpa/reasons/agency-priced", { amount: string }>;
-
-/** One grant on the Authority's record: `agent` may issue tickets to `stops`, to the people `to` lists. */
-interface AgencyGrant {
-  agent: string;
-  stops: string[];
-  to: string;
-}
 
 /** A ticket sold: the stop's and the gate's names, and what was paid. */
 export interface TicketSold {
@@ -986,8 +994,6 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       return { ticket, stop, gate };
     }
 
-    // ⭐ Only an NPC handing its OWN ticket (the `tpa-ticket` dialogue
-    // effect, which runs as the speaking NPC) — never eval, never a player.
     // ⭐ Only an NPC handing its OWN ticket — the ACTOR is the issuer and is
     // an NPC (the `tpa-ticket` effect runs as the speaking NPC); never eval,
     // never a player. Gated on the actor: the frame's caller is whatever code
@@ -1005,9 +1011,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     ): Promise<ActOutcome<{ stop: string; gate: string }> | AgencyRefusal> {
       // ⭐ The agent's hand acts — never the holder (the ticket is given, not bought).
       AccessApi.requireActor(issuer);
-      const node = this as unknown as Stuff;
-      const here = node.getTemplatePath();
-      if (!here) throw new ContentError(node.stuffId, null, "a TPA terminal with no template path cannot issue a ticket");
+      const here = this.ticketGatePath();
       // A ticket is handed across, so the two stand together.
       const at = (s: Stuff): Stuff | null => (MixinApi.isContainable(s) ? s.getContainer() : null);
       if (at(issuer) === null || at(issuer) !== at(holder)) {
@@ -1019,43 +1023,79 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const label = this.hasRoute(ref)
         ? await (await StuffApi.singleton<Stuff & FastTravel>(ref)).getDestinationLabel()
         : ref;
-      const agentKey = agent.getIdentityPath() ?? "";
       const holderKey = holder.getIdentityPath() ?? "";
-      const grant = this.hasRoute(ref)
-        ? this.agencies().find((g) => g.agent === agentKey && g.stops.includes(ref))
-        : undefined;
+      const grant = this.hasRoute(ref) ? await this.agencyOf(agent.getIdentityPath() ?? "") : null;
+      const list = grant !== null && grant.covers(here, ref) ? grant.list : null;
       const listed =
-        grant !== undefined &&
-        holderKey !== "" &&
-        (opts?.joining === grant.to || (await this.listNames(grant.to, holderKey)));
-      if (!grant || !listed) {
+        list !== null && holderKey !== "" && (opts?.joining === list || (await this.listNames(list, holderKey)));
+      if (!listed) {
         return { ok: false, reason: "/system/tpa/reasons/no-agency", facts: { stop: label } };
       }
-      // A ticket is one PLACE at the meter's price; an agency gives only a free one.
+      const handed = await this.handOver(holder, ref, issuer);
+      return handed.ok ? { ok: true, facts: { stop: handed.facts.stop, gate: handed.facts.gate } } : handed;
+    }
+
+    @CallSecurity(SecurityPolicies.FromModule("/system/tpa/idea/TeleportAuthority"))
+    async issueOnJoining(
+      grant: AgencyGrant,
+      holder: Stuff,
+      ref: string,
+    ): Promise<ActOutcome<{ stop: string | null }> | AgencyRefusal> {
+      const here = this.ticketGatePath();
+      if (grant.seat === null || !grant.covers(here, ref) || !this.hasRoute(ref)) {
+        return { ok: false, reason: "/system/tpa/reasons/no-agency", facts: { stop: ref } };
+      }
+      // Idempotent: the pass already has the stop, or a ticket for it is in hand.
+      const pass = MixinApi.isHasLine(holder) ? holder.getCredential("travel") : undefined;
+      if (pass?.isRegistered(ref) || this.ticketsOn(holder).some((t) => t.ridesFrom(here, ref))) {
+        return { ok: true, facts: { stop: null } };
+      }
+      const handed = await this.handOver(holder, ref, null);
+      return handed.ok ? { ok: true, facts: { stop: handed.facts.stop } } : handed;
+    }
+
+    /** This gate's path, as a ticket names where it rides from. */
+    private ticketGatePath(): string {
+      const node = this as unknown as Stuff;
+      const here = node.getTemplatePath();
+      if (!here) throw new ContentError(node.stuffId, null, "a TPA terminal with no template path cannot issue a ticket");
+      return here;
+    }
+
+    /**
+     * ⭐ An agency's ticket, handed over: free only (a ticket is one PLACE at
+     * the meter's price, and an agency gives only a free one), printed by
+     * this gate, then into the giving `hand` and across to `holder` — or,
+     * with no hand (the Authority's issue on joining), straight to the holder.
+     */
+    private async handOver(
+      holder: Stuff,
+      ref: string,
+      hand: Stuff | null,
+    ): Promise<ActOutcome<{ stop: string; gate: string }> | AgencyRefusal> {
       const p = (await this.priceRide(holder, ref, false)).places[0]!;
       if (p.total > 0) {
         const amount = Money.of(p.total, BankingApi.compactCurrency()).renderSign();
         return { ok: false, reason: "/system/tpa/reasons/agency-priced", facts: { amount } };
       }
-      const { ticket, stop, gate } = await this.printTicket(here, ref);
-      // Into the hand that gives it, then handed over.
-      ContainmentApi.move(ticket, issuer as Stuff & Container);
+      const { ticket, stop, gate } = await this.printTicket(this.ticketGatePath(), ref);
+      if (hand !== null) ContainmentApi.move(ticket, hand as Stuff & Container);
       ContainmentApi.move(ticket, holder as Stuff & Container);
       return { ok: true, facts: { stop, gate } };
     }
 
-    /** The Authority's grants (`tpa.agencies`); a malformed record is an authoring error, thrown. */
-    private agencies(): AgencyGrant[] {
-      const raw = AppApi.setting(AppSettingKeys.tpaAgencies) || "[]";
-      const parsed: unknown = JSON.parse(raw);
-      if (!Array.isArray(parsed)) throw new Error(`tpa.agencies: expected a list, got ${raw}`);
-      return parsed.map((g: unknown) => {
-        const o = (g ?? {}) as Record<string, unknown>;
-        if (typeof o.agent !== "string" || typeof o.to !== "string" || !Array.isArray(o.stops)) {
-          throw new Error(`tpa.agencies: each grant needs agent, stops and to (got ${JSON.stringify(g)})`);
-        }
-        return { agent: o.agent, to: o.to, stops: o.stops.map(String) };
-      });
+    /**
+     * The agency the Authority holds for `agentKey`, or null; a malformed
+     * record throws. Read off the Authority's record directly — the same
+     * document `TeleportAuthority.agencyOf` reads; this module cannot import
+     * the Authority's class (it would close an import cycle through
+     * `TpaTerminal`, which extends this mixin).
+     */
+    private async agencyOf(agentKey: string): Promise<AgencyGrant | null> {
+      if (agentKey === "") return null;
+      const path = `${TpaPaths.agencies}${agentKey}`;
+      const doc = await DocumentApi.read(path);
+      return doc === null ? null : new AgencyGrant(path, doc.getData());
     }
 
     /** Does the list document at `path` name `key`? */

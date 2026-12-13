@@ -1,0 +1,7 @@
+# Told to a person hired into a seat whose agency hands them a TPA ticket
+# on joining (alpha-places W11, G-W11a) — one line after the admission
+# notice; the ticket is already in their hands.
+facts:
+  stop: text
+says: "A TPA ticket to {{ stop }} comes with your membership."
+topic: system

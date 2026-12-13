@@ -22,6 +22,7 @@
 import type { Stuff } from '../stuff/Stuff';
 import type { MixinConstructor } from '../mixin';
 import type { Organization } from './Organization';
+import type { Mml } from '../../api/mml';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 
@@ -32,10 +33,12 @@ const FromEmployment = SecurityPolicies.FromModule('/platform/idea/api/Employmen
 export interface SeatIssuer {
   /**
    * Hand `holder`, just hired into `organization`'s `positionKey`, what
-   * this issuer issues to that seat. Throws when it cannot — the hire
-   * stands regardless, and employment records the throw as a diagnostic.
+   * this issuer issues to that seat, and answer the one line the holder is
+   * told of it (employment tells it AFTER the admission notice), or null
+   * when there is nothing to say. Throws when it cannot — the hire stands
+   * regardless, and employment records the throw as a diagnostic.
    */
-  issueOnJoining(holder: Stuff, organization: Stuff & Organization, positionKey: string): Promise<void>;
+  issueOnJoining(holder: Stuff, organization: Stuff & Organization, positionKey: string): Promise<Mml | null>;
 }
 
 /**
@@ -59,7 +62,7 @@ export function SeatIssuerMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
       _holder: Stuff,
       organization: Stuff & Organization,
       positionKey: string,
-    ): Promise<void> {
+    ): Promise<Mml | null> {
       throw new Error(
         `${(this as unknown as Stuff).getTemplatePath()}: issues nothing on joining ` +
           `(${organization.getTemplatePath()} seat '${positionKey}' names it in \`issuedBy\`)`,
