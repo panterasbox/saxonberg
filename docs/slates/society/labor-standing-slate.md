@@ -463,6 +463,57 @@ reader of that projection**: the receipt says what ran; labor reads the same rec
 - **Everything is read from the static projection**, never from code at runtime — the labor tally keeps the same gate: no
   outcome may depend on a description.
 
+### ⭐⭐ Verification — a binding earns only when a test of its clause shows it working (2026-12-12) **[DECIDED in shape — the owner: *"I'm fine to really go along with anything, this is all quite experimental … until I see it running it's hard to have an opinion"*]**
+
+The spirit of the codification bounty ([separation-of-powers-slate](./separation-of-powers-slate.md) § 7h — per clause, once
+codified **and past a challenge window**; work struck down earns nothing), made continuous.
+
+1. **A clause test** is a **behavioral test of the clause's acceptance criteria** — what the world does, never *this function
+   exists* (legal-code-slate § *Three layers*: requirements cite clauses → acceptance criteria observable from outside → tests).
+   It names its clause with the same typed id `@law` uses, so a renamed clause breaks the test at compile time.
+2. ⭐ **Verification is derived, never declared** — the receipt's proxy recorder runs in tests too, so a passing clause test's
+   record shows **which `@law` bindings actually ran**. **A binding is verified when a passing test of its clause exercised
+   it.** Code that does not do the clause's work never runs in its test, and never verifies.
+3. **Checked at the suite runs a build already does** (code-complete, finalize); the projection document records per binding
+   *verified at commit X by tests Y*, and the game reads the projection of the commit it runs — verification ships with the
+   deploy.
+4. **A failing test stops a binding's earning from that deploy on** — what it earned stays (and decays as ever); fix it, it
+   resumes.
+5. ⭐ **Challenges — the defense against fake tests.** Anyone may challenge a binding in court with a failing scenario (*"this
+   code claims the Commerce clause and does not do X"*); upheld, **the binding's credit since its verification is reversed** —
+   reversal lines on the record, nothing erased. The bounty's challenge window, continuous.
+6. **A clause with no verified binding** (most, at first) — **its share falls back to the content share**: nothing stranded.
+   The law share grows as the instrumentation and its tests land. **At alpha** that is nearly everything — and all the
+   owner's either way.
+7. **One valuation per clause** — a clause's draw `weight` **defaults to its support at enactment**, the number the
+   codification bounty already weighs it by; the floor may change it.
+
+### ⚠ Concentration — code multiplies, content is consumed (2026-12-12) **[OPEN — a lean]**
+
+The owner: *"if you're working on core code you can earn more, and that's how it should be. But it also could run away … such
+that wizards basically control the entire chamber and ordinary content authors don't feel like they have any influence as
+labor, when they're the base we really rely on more than new mixins … a steady flow of new stories to explore is what keeps
+live service games successful … In past designs I had the labor chamber divided into two bodies, public vs private coders.
+I'm not sure that still fits … wizards vs non-wizards is more a downstream effect than a cause."*
+
+- **The cause is leverage** — one mixin takes part in thousands of acts across endless content; one story in the acts within
+  it. Wizards are only who writes the multiplying kind of thing.
+- **Collectively it is already bounded** — the law share is all code can ever earn as a class, and it is a legal parameter:
+  at 75/25 content authors hold three-quarters of Make, however few the wizards.
+- **Per head it is not** — that share among a handful makes each a heavyweight; a standing-weighted Labor House lets a few
+  outvote a crowd.
+- **The lean:**
+  1. **the split starts content-heavy** (~75/25) — the owner: *"new content every week or month is what keeps players
+     engaged"*; the floor moves it if infrastructure is ever underpaid;
+  2. ⭐ **a double majority in the Labor House** — a measure passes Labor only with **a majority of labor standing and a
+     majority of laborers by head** (anyone above a small floor), as the EU Council needs both states and population. Merit
+     still counts; neither wizards nor the crowd can pass what the other opposes as a body; nobody is classified (one person
+     may do both).
+  Weighed and not chosen: a **concave weight** (the capital house's shape — only softens), and **two sub-chambers** (the
+  earlier public/private design — the strongest protection, but a line between kinds of laborer that keeps missing the
+  cause).
+- A constitutional matter — how the Labor House votes; it can wait until there are other laborers.
+
 ### Awards anchored in law — discretion written down
 
 ⭐ The owner: *"you can write a law that's just 'this act earns 10 labor standing for x', and some of those discretionary
@@ -507,8 +558,7 @@ law-routed code draw, statutory awards, frontier use. *Is maintenance underpaid?
 ### Still to work out
 
 1. ✅ **The binding's schema** — designed (§ *The binding's schema*, above).
-2. **Verification** — a binding earns only if the clause's tests pass against that code (every clause is testable — the
-   legal code's rule); the clause tests must exist.
+2. ✅ **Verification** — designed (§ *Verification*, above).
 3. **Share derivation** — how git and the authorship ledger become shares (lines? commits? acts?), the decay half-life, and
    whether an original creator keeps a floor.
 4. **The statutory award vocabulary** — what an award clause may say (on which recorded act, how much, any cap), and how the
