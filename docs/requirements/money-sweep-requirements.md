@@ -24,7 +24,7 @@ and 3), and the `money-audit` issues.
 
 Therefore what is genuinely new here is: **one ordering for every money movement**, **conversions that complete or
 not at all**, **coin that only the reserve can make**, **the boot audit that writes off a shortfall and alarms on a
-surplus**, **a conservation property test**, and **four product answers** (change, an unbanked wage, a business's
+surplus**, **a conservation property test**, and **four product answers, ruled** (change, an unbanked wage, a business's
 money authority, unrepaid window money).
 
 ## The worklist — every finding, its fate
@@ -41,11 +41,11 @@ money authority, unrepaid window money).
 | #276 | destruct backstop never writes; sign-out window; no restore latch (wider than filed); `Avatar.restore()` an open duplicate door | **fix** — capture before destruct; the latch; retire `Avatar.restore()` |
 | #276 | crash duplication from kept containers (chest + purse both hold the coin after kill -9) | **fix** — a kept container captures when coin leaves it |
 | #277 | the till float reads as a shortfall; snapshot coin keyed by scope hides siblings; circle snapshots counted; no boot audit | **fix**, then **build the boot write-off** (slate doctrine, four rules) |
-| #275 | `house payroll` pays anyone any amount; self-dealt house bounties; bearer uncapped house card | **fix** — owner question 3 |
+| #275 | `house payroll` pays anyone any amount; self-dealt house bounties; bearer uncapped house card | **fix** — ruling Q3 |
 | #278 | supplier terms debt vanishes; stocking arbitrage pump; sales tax a second posting; `collectMinor` skips the tax base; TPA mana drawn before the fare; free ferry on a failed fare; tip-jar message units; loan record before advance | **fix** |
-| #279 | window money never extinguished on a clamped repay or a default | **owner question 4** |
-| #312 | a cash sale that can't settle serves free and silent | **fix** — owner question 1 |
-| #193 | `clock off` with no account drops the wage and says it settled | **fix** — owner question 2 |
+| #279 | window money never extinguished on a clamped repay or a default | **fix** — drained (ruling Q4) |
+| #312 | a cash sale that can't settle serves free and silent | **fix** — ruling Q1 |
+| #193 | `clock off` with no account drops the wage and says it settled | **fix** — ruling Q2 |
 | #191 | the line's mutators ungated; `bankFor` ignores license/works; uninstall by ambiguous leaf; the price can move after the prompt; works re-found only at login; carried implant shows the line | **fix** the first five; the implant is an augment-design question → **deferred** to [aether-devices](../subsystems/aether-devices.md) as a slate line; travel-card migration moot (content reset) |
 | #260 | the TPA board prices from the actor, not the reader | **fix** — the board prices only for its reader |
 | #215, #229 | two wire drives assert old money units | **fix** the tests |
@@ -151,20 +151,18 @@ blessed path for "coin in this chest" is a seeded float issued by the reserve.
 5. **`Avatar.restore()` is retired**, not guarded — its only caller is a test. *Lens 2: one door per job.*
 6. **The TPA board prices only for its reader**; a board shown to others shows the fare without the ✓. *Lens 4:
    another person's money is private.*
-7. **Q1–Q4 below** — the owner's.
+7. **Q1–Q4** — ruled by the owner, below.
 
-## Owner questions (lens 4 — no derivable answer)
+## Owner rulings (2026-12-13)
 
-- **Q1 #312 — a counter that can't settle cash.** Recommended: the till makes change from its own coin; when it
-  can't, refuse in words (*exact coin or a card*). Alternatives: refuse exact-only always; price on coin denominations.
-- **Q2 #193 — a wage owed to someone with no account.** Recommended: paid in coin into their hands (the business's
-  account disburses). Alternatives: open an account on the first wage; hold it until one exists; refuse `clock on`.
-- **Q3 #275 — a business's money authority.** Recommended: `house payroll` pays only someone on the roster, at most
-  the wage they are owed (anything more is the appointing authority's act); no one claims a bounty their own business
-  posted; the house card works only for its holder and is unlinked when they die or leave.
-- **Q4 #279 — window money not repaid.** Recommended: extinguished — the unpaid remainder is drained against the
-  lender's reserve position on default or a clamped repay, so only the reserve's published rule creates money.
-  Alternative: the law says a default leaves it in circulation.
+- **Q1 #312 — the till makes change** from its own coin; when it can't, the clerk refuses in words (*exact coin or a
+  card*).
+- **Q2 #193 — an unbanked wage is paid in coin** into the worker's hands, and the line says so.
+- **Q3 #275 — roster, wage, bound:** `house payroll` pays only someone on the roster, up to the wage they are owed; no
+  one claims a bounty their own business posted; the house card works only for its holder and is unlinked on death or
+  leaving.
+- **Q4 #279 — window money is extinguished:** the unpaid remainder on a default or a clamped repay is drained against
+  the lending bank's reserve position.
 
 ## Lens pass
 
