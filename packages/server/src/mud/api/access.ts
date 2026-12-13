@@ -300,8 +300,18 @@ export class AccessApi {
    * ⭐ **May `person` read `path`?** — the one read rule, asked for somebody
    * who is not acting (floor D22: a subject's audience is its readers, asked
    * per person, so a chat line reaches exactly who may read the subject).
-   * Who may read a path is not secret, so the answer is anyone's to ask.
+   * ⭐ Gated to its callers (D219, floor audit #8): asked of anyone, it
+   * would tell who is in a private body or a guild's membership — the
+   * subject logic (a chat line's audience), the forum source (a viewer's
+   * rail) and the floor's logic (who is told of a bill).
    */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'),
+      SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'),
+      SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+    ),
+  )
   public static async mayReadAs(person: Stuff, path: string): Promise<boolean> {
     return ExecutionContextApi.runRoot(AccessApi, 'access.query', () => logic().mayRead(path), {
       acting: { actor: person },

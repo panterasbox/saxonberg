@@ -177,8 +177,12 @@ describe("the generalized allow (D22)", () => {
 describe("mayReadAs — the read rule, asked for somebody not acting", () => {
   it("answers for the person named, whoever is acting", async () => {
     await asSubjectLogic(() => AccessApi.setReadersFor(CHAT, { allow: PARTY }));
-    expect(await as(cal, () => AccessApi.mayReadAs(ben, CHAT))).toBe(true);
-    expect(await as(ben, () => AccessApi.mayReadAs(cal, CHAT))).toBe(false);
-    expect(await AccessApi.mayReadAs(cal, "/platform/help")).toBe(true);
+    expect(await asSubjectLogic(() => AccessApi.mayReadAs(ben, CHAT))).toBe(true);
+    expect(await asSubjectLogic(() => AccessApi.mayReadAs(cal, CHAT))).toBe(false);
+    expect(await asSubjectLogic(() => AccessApi.mayReadAs(cal, "/platform/help"))).toBe(true);
+  });
+
+  it("⭐ D219: is refused to anyone but its callers — it would name a private subject's readers", async () => {
+    await expect((async () => as(cal, () => AccessApi.mayReadAs(ben, CHAT)))()).rejects.toThrow(/denied/);
   });
 });

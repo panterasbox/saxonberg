@@ -17,7 +17,6 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../forums';
-import { SubjectApi } from '../subject';
 import { Idea } from '../../lib/stuff/Idea';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../stuff';
@@ -28,6 +27,18 @@ import {
 } from '../../lib/forum/SubjectSubscriber';
 import { TestHarnessApi } from '../test-harness';
 import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
+import { SubjectApi } from '../subject';
+import { ExecutionContextApi } from '../execution-context';
+import { ForumsLogic } from '../../platform/idea/api/ForumsLogic';
+import type Subject from '../../lib/forum/Subject';
+
+/** `SubjectApi.subjectAt`, asked as the forum logic asks it — the read is gated to its callers (D219). */
+function subjectAt(path: string): Promise<Subject | null> {
+  return ExecutionContextApi.runRoot(makeStuff(() => new ForumsLogic()), 'test', () => SubjectApi.subjectAt(path), {
+    acting: { system: 'test' },
+  }) as Promise<Subject | null>;
+}
+
 
 class Actor extends SubjectSubscriberMixin(Idea) {}
 function makeActor(): Stuff & SubjectSubscriber {
@@ -53,7 +64,7 @@ describe('ForumsApi.lightBoard', () => {
     kit.subject('/home/wren/gossip', []);
     const answer = await TestHarnessApi.actAs(holder, () => ForumsApi.lightBoard(holder, '/home/wren/gossip', 'open'));
     expect(answer).toMatchObject({ ok: true, path: '/home/wren/gossip' });
-    expect((await SubjectApi.subjectAt('/home/wren/gossip'))!.hasSurface('open-forum')).toBe(true);
+    expect((await subjectAt('/home/wren/gossip'))!.hasSurface('open-forum')).toBe(true);
     // A board-created event wakes the landing list.
     expect([...kit.col('forum_events').values()].map((r) => r.kind)).toContain('board-created');
 
@@ -138,7 +149,7 @@ describe('ForumsApi.promoteThread — a fork is a child path (D23)', () => {
 
     const answer = await TestHarnessApi.actAs(creator, () => creator.promoteThread(thread, 'best-soup'));
     expect(answer).toEqual({ ok: true, reason: 'subject-promoted', facts: { path: '/test/gossip/best-soup' }, path: '/test/gossip/best-soup' });
-    const child = await SubjectApi.subjectAt('/test/gossip/best-soup');
+    const child = await subjectAt('/test/gossip/best-soup');
     expect(child?.getTitle()).toBe('best-soup');
     expect((await ForumsApi.getEntry(thread._id!))!.getPromotedTo()).toBe('/test/gossip/best-soup');
   });

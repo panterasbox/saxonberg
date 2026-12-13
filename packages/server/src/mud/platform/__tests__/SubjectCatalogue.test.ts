@@ -22,7 +22,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Idea } from '../../lib/stuff/Idea';
 import { PropertiedMixin } from '../../lib/stuff/Propertied';
 import { SubjectSubscriberMixin } from '../../lib/forum/SubjectSubscriber';
-import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../../api/stuff';
 import { SubjectApi } from '../../api/subject';
 import { ModerationApi } from '../../api/moderation';
@@ -30,6 +30,17 @@ import { TestHarnessApi } from '../../api/test-harness';
 import type Avatar from '../../lib/character/Avatar';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { installForumKit, type ForumKit } from '../../lib/forum/__tests__/forum-kit';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { ForumsLogic } from '../idea/api/ForumsLogic';
+import type Subject from '../../lib/forum/Subject';
+
+/** `SubjectApi.subjectAt`, asked as the forum logic asks it — the read is gated to its callers (D219). */
+function subjectAt(path: string): Promise<Subject | null> {
+  return ExecutionContextApi.runRoot(makeStuff(() => new ForumsLogic()), 'test', () => SubjectApi.subjectAt(path), {
+    acting: { system: 'test' },
+  }) as Promise<Subject | null>;
+}
+
 
 class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {}
 
@@ -64,7 +75,7 @@ describe('SubjectApi.make (D18)', () => {
       facts: { path: '/home/wren/stargazers' },
       path: '/home/wren/stargazers',
     });
-    const made = await SubjectApi.subjectAt('/home/wren/stargazers');
+    const made = await subjectAt('/home/wren/stargazers');
     expect(made?.getTitle()).toBe('stargazers');
     expect(made?.getSurfaces()).toEqual([]);
   });
@@ -201,7 +212,7 @@ describe('the holder’s acts: children and close (D23)', () => {
       ok: true,
       reason: 'subject-children-holder',
     });
-    expect((await SubjectApi.subjectAt('/test/guild/hall'))?.getChildren()).toBe('holder');
+    expect((await subjectAt('/test/guild/hall'))?.getChildren()).toBe('holder');
     expect(await as(wren, () => SubjectApi.setChildren(wren, 'hall', 'anyone'))).toMatchObject({
       ok: true,
       reason: 'subject-children-anyone',
@@ -235,7 +246,7 @@ describe('the holder’s acts: children and close (D23)', () => {
       facts: { path: '/test/guild/hall', pointer: '/test/guild/annex' },
       path: '/test/guild/hall',
     });
-    expect((await SubjectApi.subjectAt('/test/guild/hall'))?.continuesAt()).toBe('/test/guild/annex');
+    expect((await subjectAt('/test/guild/hall'))?.continuesAt()).toBe('/test/guild/annex');
     expect(await as(wren, () => SubjectApi.close(wren, 'hall', null))).toEqual({
       ok: false,
       reason: 'subject-already-closed',

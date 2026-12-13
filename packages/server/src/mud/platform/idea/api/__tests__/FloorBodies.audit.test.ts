@@ -321,3 +321,12 @@ describe('#10 — an author off the body\'s readers is told nothing of it (D218)
   });
 });
 
+describe('#8 — a subject read by its path is gated to its callers (D219)', () => {
+  it("subjectAt and audienceOf refuse anyone else — they would name a private subject's title and readers", async () => {
+    const stranger = makeStuff(() => new BodyCatalogue());
+    const as = <T>(fn: () => Promise<T>): Promise<T> =>
+      ExecutionContextApi.runRoot(stranger, 'test', fn, { acting: { system: 'test' } }) as Promise<T>;
+    await expect((async () => as(() => SubjectApi.subjectAt('/guild/moderators/floor')))()).rejects.toThrow(/denied/);
+    await expect((async () => as(() => SubjectApi.audienceOf({} as never, [])))()).rejects.toThrow(/denied/);
+  });
+});

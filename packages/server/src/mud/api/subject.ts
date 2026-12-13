@@ -69,8 +69,27 @@ export type SubjectNamed =
   | { ok: true; subject: Subject }
   | { ok: false; reason: string; facts: Record<string, unknown> };
 
+/**
+ * ⭐ D219 (floor audit #8): who may read a subject by its path with no read
+ * asked — a private subject's title would otherwise be anybody's. Each of
+ * these asks its own reader or only names a path it already holds: the chat
+ * catalogue, the forum source and logic, the card registry (a terminal's
+ * privacy), the moderation logic (the place a sanction names), the
+ * Compact's and the floor's logic (the subjects they make).
+ */
+const SubjectAtCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
+  SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'),
+  SecurityPolicies.FromModule('/platform/idea/registry/CardRegistry'),
+  SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+);
+
 export class SubjectApi {
-  /** The subject at `path`, or null — read by the exact path, as any catalogued document. */
+  /** The subject at `path`, or null — read by the exact path, as any catalogued document (gated: {@link SubjectAtCallers}). */
+  @CallSecurity(SubjectAtCallers)
   static async subjectAt(path: string): Promise<Subject | null> {
     return logic().subjectAt(path);
   }
@@ -125,7 +144,11 @@ export class SubjectApi {
     return logic().mayPost(actor, subject);
   }
 
-  /** Those of `candidates` who may read `subject` — its audience (D22). */
+  /**
+   * Those of `candidates` who may read `subject` — its audience (D22). Gated
+   * to the chat catalogue's fan-out (D219): it says who reads a private one.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
   static async audienceOf(subject: Subject, candidates: readonly Stuff[]): Promise<Stuff[]> {
     return logic().audienceOf(subject, candidates);
   }

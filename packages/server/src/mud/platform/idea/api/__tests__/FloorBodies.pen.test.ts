@@ -42,6 +42,7 @@ import { FloorApi } from '../../../../api/floor';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { ProxyApi } from '../../../../api/proxy';
 import { AccessLogic } from '../AccessLogic';
+import { FloorLogic } from '../FloorLogic';
 import { DocumentApi } from '../../../../api/document';
 import { makeStuffAtPath, seedKernelContentStore } from '../../../../lib/security/__tests__/test-setup';
 
@@ -176,8 +177,11 @@ describe('⭐ R1 — a membership seat reads and does not write (D149)', () => {
     expect((await AccessApi.readersOf(BODY)).mode).toBe('private');
     await asInstaller('public');
     expect((await AccessApi.readersOf(BODY)).mode).toBe('private');
-    await expect(AccessApi.mayReadAs(member, `${BODY}/bills/1`)).resolves.toBe(true);
-    await expect(AccessApi.mayReadAs(avatar('stranger-1'), `${BODY}/bills/1`)).resolves.toBe(false);
+    // `mayReadAs` is gated to its callers (D219): asked as the floor's logic asks it.
+    const asFloor = <T>(fn: () => Promise<T>): Promise<T> =>
+      ExecutionContextApi.runRoot(StuffApi.createSync(() => new FloorLogic()), 'test', fn, { acting: { system: 'test' } }) as Promise<T>;
+    await expect(asFloor(() => AccessApi.mayReadAs(member, `${BODY}/bills/1`))).resolves.toBe(true);
+    await expect(asFloor(() => AccessApi.mayReadAs(avatar('stranger-1'), `${BODY}/bills/1`))).resolves.toBe(false);
     await expect((async () => AccessApi.setReadersForClaim(BODY, 'public'))()).rejects.toThrow(/denied/);
   });
 
