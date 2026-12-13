@@ -650,7 +650,8 @@ account's first arrival — plus renown, recorded but multiplied by nothing. The
    making); `keep: every` with the row's `repeat` (diminishing returns as the pattern repeats) is the microtransaction — the
    reward is the aggregate, each repeat worth less.
 3. ⭐ **The move is one more write.** A trope writes a trait, regard and renown today; it gains a fourth — **consumer
-   standing**. The first-arrival grant becomes the schedule's first `once` trope.
+   standing** — declared in law, never on the row (§ *The schema*, below). *(The first-arrival grant was first proposed as
+   a `once` trope; corrected in the schema — it is a statutory award.)*
 4. ⭐ **The code-vs-content question dissolves for this chamber.** Beats come only from ledger rows (the bank, the harm
    ledger, contracts, the transcript) — code in `/lib/` and content in `/world/market-street/` produce them the same way,
    and neither can produce a trope match directly. An author builds situations in which players choose; the trope reads the
@@ -689,9 +690,47 @@ schedule is a price list for virtue. What softens it: standing pays **patterns**
 spending something scarce is what makes a choice count (tropes-slate § 3.8). None removes it. Part 5: this layer is settled
 by evidence in play, never by design — and the wiki carries both sides (Part 9).
 
+### ⭐⭐ The schema — the write lives in law, not on the trope (2026-12-12) **[DECIDED — the owner: *"yeah write this down"*]**
+
+The trope row **never carries the amount**: anyone may author a trope, so an amount on the row would let its author mint
+standing — labor's split again (the clause's weight is the legislature's, never the code's). The write is **a schedule
+entry in law that names the trope**; the trope row is unchanged.
+
+```yaml
+# Standing Act — Schedule C, consumer tropes (each a provision; its numbers legal parameters)
+- id: C.2
+  text: "The Gift pays its giver {standing.consumer.the-gift.amount}, at most {…cap} a week."
+  trope: { roster: morality-commons, key: the-gift, version: <pinned> }
+  role: giver
+  pays: every            # once · once-per-other · every
+  parameter: { amount: 2, cap: 20 }
+```
+
+1. **An entry names a trope, a role, how often it pays, an amount and a weekly cap.** `pays` is the micro/macro split:
+   `once` — once per account ever (the achievement); `once-per-other` — once per counterparty; `every` — repeats,
+   diminishing at the trope's own `repeat`, stopping at the cap.
+2. ⭐ **The schedule pins the trope's version.** An edit to the row by its roster's author stops the entry paying until the
+   floor adopts the new version — otherwise the author could change what pays (loosen the pattern, slow the falloff) with no
+   vote. Adopting a version is how the floor takes the pen over that one row.
+3. **Only the chooser earns** — the roster's own lesson (tropes-slate § 6: a trope characterizes the chooser, never the
+   receiver of a reaction). The role must be a person on a player account; NPCs earn nothing.
+4. **No standing when both roles resolve to one account** — a gift to your own alt matches the pattern and pays nothing. The
+   system knows which characters share an account; nobody else learns it.
+5. **Pays on the match; a reversal reverses it** — when the ledger row behind a beat is undone (a refund, a court reversal of
+   a kept contract), a reversal line follows, as with labor.
+6. **Positive amounts only** (ruling 1).
+7. ⭐ **Two faucets, as labor has.** The first-arrival grant is **not** a trope: arriving is not a choice about how you treat
+   anyone, and it would need a new *arrive* beat in a versioned public vocabulary. It is a **statutory award** on a recorded
+   fact (an account's first arrival), paying 1, once — labor's award vocabulary ([labor-standing-slate](./labor-standing-slate.md)
+   § 9c). So consumer standing has **the trope schedule** (the moral reading) and **statutory awards** (recorded facts, a
+   closed list).
+
+**Altitude:** no amount on the row, version pinning, chooser-only, no same-account pay, positive only — **invariant**; the
+amounts and caps — **legal parameters** (item 2).
+
 ### Still to work out — in this order
 
-1. **How a trope row declares its standing write** — the schema.
+1. ✅ **How a trope row declares its standing write** — designed (§ *The schema*, above).
 2. **The pool and its split** — the consumer house's weekly pool and how trope awards share it.
 3. **Receipts** — what a player sees for each award.
 4. **Conflicts** — trope authors and schedule voters with a stake.
