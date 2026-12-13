@@ -63,6 +63,7 @@ import {
   BANK,
   HALL,
   SHOP,
+  realMsFor,
 } from '../src/harness';
 
 
@@ -248,7 +249,8 @@ suite.skip('the hundredth', () => {
       const taken = await say(s, 'job apply for host');
       expect(taken).toMatch(/taken on as host/);
       expectOk(await s.cmd('clock on'));
-      await new Promise((r) => setTimeout(r, 25_000));
+      const shift = await realMsFor(300); // five game minutes, stood in real time
+      await new Promise((r) => setTimeout(r, shift));
       const off = await say(s, 'clock off');
       expect(off).toMatch(/You clock off at .*The wage settles to your account/);
       // `wageRate: 4` an hour for five-odd game minutes: a fraction of a

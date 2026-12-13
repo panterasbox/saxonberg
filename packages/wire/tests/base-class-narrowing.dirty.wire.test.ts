@@ -43,6 +43,7 @@ import {
   expectOk,
   expectRefused,
   expectNote,
+  realMsFor,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -175,9 +176,9 @@ async function roomText(s: Session): Promise<string> {
   return squash(plain(await (await s.cmd('look here')).said()));
 }
 
-/** The world's clock runs at 12×: a game-minute is five wall-seconds. */
+/** Let `gameSeconds` pass in real time, at the world's own scale, reading the room. */
 async function idle(s: Session, gameSeconds: number): Promise<void> {
-  const until = Date.now() + (gameSeconds / 12) * 1000;
+  const until = Date.now() + (await realMsFor(gameSeconds));
   while (Date.now() < until) {
     await new Promise((r) => setTimeout(r, Math.min(1500, until - Date.now())));
     await s.cmd('look');

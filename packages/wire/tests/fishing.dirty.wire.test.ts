@@ -45,6 +45,7 @@ import {
   expectOk,
   expectRefused,
   expectNote,
+  realMsFor,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -82,8 +83,8 @@ const KEYWORD: Record<string, string> = {
   sturgeon: 'sturgeon',
 };
 
-/** One fishing tick is a game minute: five real seconds at the shipped 12× clock, plus slack. */
-const TICK_MS = 5_500;
+/** One fishing tick is a game minute, waited out in real time at the world's scale, plus slack. */
+const tickMs = async (): Promise<number> => (await realMsFor(60)) + 500;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
@@ -199,7 +200,7 @@ async function castFor(s: Session, line: string, maxTicks: number, work = false)
   expectNote(started, 'engagement-started');
   let strainHigh: boolean | null = null;
   for (let i = 0; i < maxTicks; i++) {
-    await sleep(TICK_MS);
+    await sleep(await tickMs());
     const held = await fishInHand(s);
     if (held) {
       await s.drainProse();
@@ -289,7 +290,7 @@ suite('3–4 · the wait, and a fish that lands itself', () => {
     expectNote(r, 'engagement-started');
     expect(squash(await r.said())).toMatch(/cast out/i);
     expectOk(await me.cmd('say quiet today'));
-    await sleep(TICK_MS);
+    await sleep(await tickMs());
     const line = squash(await (await me.cmd('reel')).said());
     expect(line).toMatch(/Nothing is on it/);
     expectOk(await me.cmd('cancel fishing'));
@@ -325,7 +326,7 @@ suite('5–6 · the contest', () => {
       }
       let fighting = false;
       for (let i = 0; i < 60 && !fighting; i++) {
-        await sleep(TICK_MS);
+        await sleep(await tickMs());
         if (await fishInHand(me)) break; // a small one landed itself
         const spoke = squash(await (await me.cmd('slack')).said());
         if (/singing|bent hard|nods|close in/i.test(spoke)) fighting = true;
@@ -396,7 +397,7 @@ suite('8 · the pot', () => {
 });
 
 suite('9 · the net empties the reach; the fisher says so; it recovers', () => {
-  // ⚠ The wire world's clock starts at 0 and runs 12×: an afternoon has
+  // ⚠ The wire world's clock starts at 0 and runs fast: an afternoon has
   // not passed, so a wizard makes the net take an afternoon's haul in
   // the minutes there are — the stamp back to the first second, the
   // draw rate up. What is under test is the RECORD emptying and

@@ -34,6 +34,7 @@ import {
   isOwnedTestWorld,
   stageShip,
   restartWorld,
+  realMsFor,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -288,7 +289,7 @@ async function daylight(): Promise<void> {
  * beats only happen while the world runs: a twelve-hour clock jump runs
  * no cutter, no miller, no boiler (the probes saw a whole "week" of jumps
  * with nothing cut). So each day the sailor stands in the store through a
- * real-time morning and afternoon (~12 game minutes a real minute), and
+ * real-time morning and afternoon (the world's own scale), and
  * the clock is jumped only across the nights — the boil and the cure
  * reconcile on the clock by themselves. Returns how many were bought.
  */
@@ -301,18 +302,19 @@ async function buyEstateBlocks(want: number): Promise<number> {
   // out and carries them up. She stands where the work is so the island is
   // loaded: its hands work only while someone is there.
   //
-  // ONE continuous window a shift (07:00–19:00, twelve game hours ≈ sixty
-  // real minutes). A clock jump in mid-shift moves the boil on hours with
+  // ONE continuous window a shift (07:00–19:00, twelve game hours, stood
+  // in real time). A clock jump in mid-shift moves the boil on hours with
   // the boiler's beats skipped (the probes saw juice go to burnt toffee).
+  const shiftMs = await realMsFor(12 * 3600);
   await toWorkMorning(0);
   sailor.close();
   sailor = await goTo(sailorHandle, `${W}/boiling-house/place/train-floor`);
-  await new Promise((r) => setTimeout(r, 60 * 60_000));
+  await new Promise((r) => setTimeout(r, shiftMs));
   await toWorkMorning(4);
   sailor.close();
   sailor = await goTo(sailorHandle, `${W}/place/store`);
   let bought = 0;
-  for (let minute = 0; minute < 60 && bought < want; minute++) {
+  for (let minute = 0; minute < shiftMs / 60_000 && bought < want; minute++) {
     await new Promise((r) => setTimeout(r, 60_000));
     while (bought < want && /you buy/i.test(await say(sailor, 'buy block'))) bought++;
   }
@@ -810,7 +812,9 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage B, Waponi Woo and the 
     const bought = await buyEstateBlocks(1);
     if (bought < 1) await books(`${W}/place/store`);
     expect(bought, 'the estate never shelved a block of its own sugar').toBe(1);
-  }, 9_000_000);
+    // The envelope holds two twelve-game-hour shifts at the slowest scale
+    // the world has run.
+  }, 25_200_000);
 
   it('19. ⭐⭐ cargo in the Hesper\'s hold survives a restart (D13)', async () => {
     sailor.close();

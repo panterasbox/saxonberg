@@ -83,6 +83,7 @@ export interface TestCast {
 import type { PassportGoogleProfile } from '@saxonberg/types';
 import { Application } from './Application';
 import { ExecutionContextApi } from '../mud/api/execution-context';
+import { WorldClockApi } from '../mud/api/worldclock';
 import { User } from '../mud/lib/identity/User';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
 import { TwitchStaging } from './TwitchStaging';
@@ -923,6 +924,16 @@ export class TestHooks {
     return ExecutionContextApi.runRoot(TestHooks, 'clockNow', () =>
       TestHarnessApi.clockNow(), { acting: { system: 'test-harness' } }
     );
+  }
+
+  /**
+   * TEST-ONLY: the clock's scale — the game seconds one real second
+   * holds. A wire drive that must WAIT in real time for a game span
+   * (a fishing tick, a watch) reads it, so no drive assumes a scale.
+   */
+  public static clockScale(): number {
+    TestHooks.#assertTestMode('clockScale');
+    return WorldClockApi.toGameSeconds(1);
   }
 
   /**

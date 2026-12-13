@@ -400,10 +400,11 @@ export class TestAuthRoutes {
         | undefined;
       const advance = body?.advance;
       // No `advance` is a pure READ, which is what a drive uses to
-      // assert the jump landed.
+      // assert the jump landed — and, with `scale`, to turn a game span
+      // into the real wait it takes.
       if (advance === undefined) {
         try {
-          res.json({ now: TestHooks.clockNow() });
+          res.json({ now: TestHooks.clockNow(), scale: TestHooks.clockScale() });
         } catch (err) {
           console.error('TestAuthRoutes: test-clock read failed:', err);
           res.status(500).json({ error: String(err) });
