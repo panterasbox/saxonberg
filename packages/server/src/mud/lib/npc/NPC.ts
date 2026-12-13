@@ -282,9 +282,16 @@ export class NPC extends NPCBase {
    * there. Only another NPC calls (the `call-out` dialogue effect runs as
    * the speaking NPC) — never eval, never a player's code.
    */
-  // By module id, not `instanceof`: a class loaded through the clone
-  // pipeline need not be this module's copy of `NPC`.
-  @CallSecurity(SecurityPolicies.FromModule('/lib/npc/NPC#NPC', { includeSubclasses: true }))
+  // ⚠ Gated on the ACTOR, not the call frame: a dialogue effect runs as the
+  // speaking NPC (`runAsSelf`), but the frame's caller is whatever code
+  // dispatched the loop. Only an NPC acting (never eval, never a player).
+  @CallSecurity(SecurityPolicies.Custom(
+    () => {
+      const actor = ExecutionContextApi.getActor() as Stuff | null;
+      return actor !== null && MixinApi.isBehaved(actor);
+    },
+    'ActorIsAnNpc',
+  ))
   public async answerCall(house: BusinessStuff, place: string): Promise<boolean> {
     const self = this as unknown as Stuff;
     const caller = ExecutionContextApi.getActor() as Stuff | null;

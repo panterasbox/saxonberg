@@ -60,10 +60,17 @@ export const CALL_OUT_EFFECT: DialogueEffectHandler = {
     // only by somebody walking into his room first.
     const path = String(effect.who);
     const who = StuffApi.findByTemplatePath(path) ?? (await StuffApi.singleton<Stuff>(path));
-    if (!(who instanceof NPC)) return;
+    if (!(who instanceof NPC)) {
+      console.warn(`call-out: '${path}' is not a person who can answer (${who?.constructor?.name ?? "nothing"})`);
+      return;
+    }
     const place = MixinApi.isContainable(npc) ? (npc.getContainer()?.getTemplatePath() ?? "") : "";
     const house = place === "" ? null : EmploymentApi.businessAt(place);
-    if (!house) return;
-    await who.answerCall(house, place);
+    if (!house) {
+      console.warn(`call-out: no house operates where the caller stands ('${place}')`);
+      return;
+    }
+    const came = await who.answerCall(house, place);
+    if (!came) console.warn(`call-out: '${path}' did not answer the call to '${place}'`);
   },
 };

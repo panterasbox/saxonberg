@@ -82,6 +82,7 @@ import {
 import type { ActOutcome, ActRefusal } from "@saxonberg/server/mud/lib/craft/ActPlan";
 import type { BusinessStuff } from "@saxonberg/server/mud/api/employment";
 import { DocumentApi } from "@saxonberg/server/mud/api/document";
+import { ExecutionContextApi } from "@saxonberg/server/mud/api/execution-context";
 import { CallSecurity } from "@saxonberg/server/mud/lib/security/decorators";
 import { SecurityPolicies } from "@saxonberg/server/mud/lib/security/SecurityPolicies";
 
@@ -982,13 +983,14 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
 
     // ⭐ Only an NPC handing its OWN ticket (the `tpa-ticket` dialogue
     // effect, which runs as the speaking NPC) — never eval, never a player.
-    @CallSecurity(SecurityPolicies.AllOf(
-      SecurityPolicies.FromModule("/lib/npc/NPC#NPC", { includeSubclasses: true }),
-      SecurityPolicies.Custom(
-        (caller, _target, _method, args) =>
-          (caller as Stuff).stuffId === (args?.[1] as Stuff | undefined)?.stuffId,
-      ),
-    ))
+    // ⭐ Only an NPC handing its OWN ticket — the ACTOR is the issuer and is
+    // an NPC (the `tpa-ticket` effect runs as the speaking NPC); never eval,
+    // never a player. Gated on the actor: the frame's caller is whatever code
+    // dispatched the dialogue loop.
+    @CallSecurity(SecurityPolicies.Custom((_caller, _target, _method, args) => {
+      const actor = ExecutionContextApi.getActor() as Stuff | null;
+      return actor !== null && MixinApi.isBehaved(actor) && actor.stuffId === (args?.[1] as Stuff | undefined)?.stuffId;
+    }, "ActorIsTheIssuingNpc"))
     async issueTicket(
       agent: BusinessStuff,
       issuer: Stuff,
