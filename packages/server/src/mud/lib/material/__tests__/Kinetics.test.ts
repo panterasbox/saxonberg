@@ -214,9 +214,8 @@ describe('a curve that cannot be evaluated fails at the row', () => {
 
 /** ⚠ Monotonic fake clock — rewinding it strands earlier stamps (see staling.test). */
 let real = 5_000_000;
-const SCALE = 12;
 const tick = (gameHours: number): void => {
-  real += ((gameHours * 3600) / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameHours * 3600) * 1000;
 };
 
 describe('the kinetic record — the change on the good', () => {

@@ -47,10 +47,9 @@ class Pot extends ThermalMixin(BulkableMixin(Good)) {
 }
 class TestRoom extends Place {}
 
-const SCALE = 12;
 let real = 0;
 const tick = (gameS: number): void => {
-  real += (gameS / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameS) * 1000;
 };
 const LATENT = 2_260_000;
 

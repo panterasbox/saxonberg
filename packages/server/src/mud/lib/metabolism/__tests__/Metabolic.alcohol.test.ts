@@ -24,14 +24,13 @@ import {
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 
-const SCALE = 12;
 let real = 0;
 
 function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     c.getReserve("endurance");
     remaining -= s;
   }

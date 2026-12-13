@@ -267,7 +267,7 @@ describe('AC13 — host-held vs term-bought sustained effects', () => {
     hold(body, { realizes: 'cloak', disguise: 'a blur', sustainedFor: 100 });
     expect(body.getConditions().some((c) => c.kind === 'sustained')).toBe(true);
 
-    real += (500 / 12) * 1000; // past the term
+    real += WorldClockApi.toRealSeconds(500) * 1000; // past the term
     body.getConditions(); // reconcile-on-read
 
     // A consumable paid ONCE and is gone: there is nothing left to renew
@@ -292,7 +292,7 @@ describe('AC13 — host-held vs term-bought sustained effects', () => {
       sustainedBy: ring.getTemplatePath()!,
     });
 
-    real += (500 / 12) * 1000; // past the term
+    real += WorldClockApi.toRealSeconds(500) * 1000; // past the term
     body.getConditions();
 
     // A charged host CAN keep paying — its standby draw meters the cost
@@ -316,7 +316,7 @@ describe('AC13 — host-held vs term-bought sustained effects', () => {
       sustainedBy: ring.getTemplatePath()!,
     });
 
-    real += (500 / 12) * 1000;
+    real += WorldClockApi.toRealSeconds(500) * 1000;
     body.getConditions();
 
     // A flat host cannot hold anything up either. The ring goes out

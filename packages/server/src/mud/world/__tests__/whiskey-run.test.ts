@@ -69,7 +69,6 @@ const PLATFORM = join(PACKS, 'platform');
 const DISTILLER = '/platform/agent/Avatar/the-distiller';
 const DRINKER = '/platform/agent/Avatar/the-drinker';
 
-const CLOCK_SCALE = 12;
 let realMs = 0;
 let recorded: Array<Record<string, unknown>>;
 
@@ -272,7 +271,7 @@ function settle(c: Creature, gameSec = 21600): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const step = Math.min(600, remaining);
-    realMs += (step / CLOCK_SCALE) * 1000;
+    realMs += WorldClockApi.toRealSeconds(step) * 1000;
     c.getReserve('endurance');
     remaining -= step;
   }
@@ -532,7 +531,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     let remaining = gameDays * 86_400;
     while (remaining > 0) {
       const step = Math.min(3600, remaining);
-      realMs += (step / CLOCK_SCALE) * 1000;
+      realMs += WorldClockApi.toRealSeconds(step) * 1000;
       v.getMaturationPhase();
       remaining -= step;
     }

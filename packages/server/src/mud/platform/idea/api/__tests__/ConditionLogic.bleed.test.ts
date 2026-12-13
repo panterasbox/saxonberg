@@ -38,10 +38,9 @@ class TestBody extends HasInteractiveMixin(Creature) {
   static _mixinName = 'TestBody';
 }
 
-/** Game-time provider: real ms; DEFAULT_SCALE 12 → 12 game-s per real-s. */
-const SCALE = 12;
+/** Game-time provider: real ms, moved by game spans through `toRealSeconds`. */
 let real = 0;
-const TICK = HARM_DEFAULTS.TICK_INTERVAL_MS;
+const TICK_S = 60; // one game minute a tick
 
 const bv = (b: TestBody): number =>
   b.getVitalSign('bloodVolume').rawValue();
@@ -60,7 +59,7 @@ const bleedingLaceration = (severity: number, tickedAt?: number): Trauma => ({
 /** Advance game-time one interval and READ the body to drive reconcile. */
 function tick(b: TestBody, times = 1): void {
   for (let i = 0; i < times; i++) {
-    real += TICK;
+    real += WorldClockApi.toRealSeconds(TICK_S) * 1000;
     b.getConditionBand(); // a read drives reconcile-on-read
   }
 }
@@ -137,7 +136,7 @@ describe('VitalsMixin wound reconcile — bleed → death', () => {
     });
     const start = bv(b);
     // One huge jump past the 4h guard, then a single read.
-    real += ((4 * 3600) / SCALE) * 1000 + 10_000; // past the retired 4 h guard
+    real += WorldClockApi.toRealSeconds(4 * 3600) * 1000 + 10_000; // past the retired 4 h guard
     expect(bv(b)).toBeLessThan(start); // the whole gap bled
   });
 

@@ -97,7 +97,7 @@ class CCRoom extends ClimateControlMixin(FakePoweredMixin(Location)) {
 let nowS = 1000;
 const gnow = (): number => WorldClockApi.getNow().rawValue();
 const advance = (g: number): void => {
-  nowS += (g / WorldClockApi.getScale()) * 1000;
+  nowS += WorldClockApi.toRealSeconds(g) * 1000;
 };
 
 function reconcile(scope: { envelopeTemperatureSync(): number | null }): void {

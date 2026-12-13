@@ -72,7 +72,6 @@ const DISTILLING = join(PACKS, 'trade-distilling');
 const FARMING = join(PACKS, 'trade-farming');
 const BASE = join(PACKS, 'base-library');
 
-const SCALE = 12;
 let real = 0;
 
 /**
@@ -211,7 +210,7 @@ function age(host: { getMaturationPhase(): string }, gameDays: number): void {
   let remaining = gameDays * 86_400;
   while (remaining > 0) {
     const step = Math.min(3600, remaining);
-    real += (step / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(step) * 1000;
     host.getMaturationPhase();
     remaining -= step;
   }

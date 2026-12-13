@@ -116,8 +116,7 @@ describe('vitals couplings — characterization', () => {
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
 
   afterEach(() => {
@@ -378,8 +377,7 @@ describe('plasma restoration — the ceiling is a SHAPE decision', () => {
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

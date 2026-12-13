@@ -46,7 +46,7 @@ class TestBody extends HasInteractiveMixin(Creature) {
 
 let seq = 0;
 let real = 0;
-const STEP_MS = 5_000;
+const STEP_S = 60; // one game minute a tick
 
 function saltWater(): Material {
   const m = makeStuff(() => new Material());
@@ -115,7 +115,7 @@ function makeBody(room: Place, connected = true): TestBody {
  * (both the condition band and the heart-rate death seam). */
 function tick(b: TestBody, times = 1): void {
   for (let i = 0; i < times; i++) {
-    real += STEP_MS;
+    real += WorldClockApi.toRealSeconds(STEP_S) * 1000;
     b.getConditionBand();
     b.getVitalSign('heartRate');
   }
@@ -304,14 +304,14 @@ describe('ElectricityLogic — being-shocked sustain + tetany + death', () => {
     // No live circuit holds it: within the ~6 game-second window the body
     // is rigid but NO current flows (contact is over), so nothing accrues.
     // (`isTetanized()` reconciles on read, so advancing `real` is enough.)
-    real += 200; // ≈ +2.4 game-seconds — inside the window
+    real += WorldClockApi.toRealSeconds(2.4) * 1000; // inside the window
     expect(body.isTetanized()).toBe(true);
     // No current flows during the window, so the contact burn never grows
     // (it only heals a hair) — the honest less-lethal after-grip.
     expect(burnSeverity(body)).toBeLessThanOrEqual(gripBurn + 1e-9);
 
     // Past the window the after-grip releases (reconcile-on-read).
-    real += 5000; // ≫ the window
+    real += WorldClockApi.toRealSeconds(60) * 1000; // ≫ the window
     expect(body.isTetanized()).toBe(false);
     expect(body.isBeingShocked()).toBe(false);
     expect(body.getLifecycleState()).not.toBe('dead'); // less-lethal

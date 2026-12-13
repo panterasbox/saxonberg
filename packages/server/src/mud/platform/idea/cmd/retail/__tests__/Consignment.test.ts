@@ -331,7 +331,7 @@ describe("Consignment — sell loop over real ownership", () => {
       await asOwner(alice, () => dead.stampChattel(alice));
       dead.setLifecycleState("dead");
       dead.markDeceasedAt(WorldClockApi.getNow().rawValue());
-      real += (2 * 86_400 / 12) * 1000; // two game-days at the default scale
+      real += WorldClockApi.toRealSeconds(2 * 86_400) * 1000; // two game-days
       expect(Freshness.bandFor(dead.freshnessLoad())).not.toBe("fresh");
       const c = await consign(alice, loc, shelf, dead, "fish");
       expect(dead.getContainer()).toBe(alice);

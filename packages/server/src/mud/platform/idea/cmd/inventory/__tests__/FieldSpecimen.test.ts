@@ -240,8 +240,7 @@ describe('sample <crop> at <patch> / label <crop> [text] at <patch>', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     now = BASE;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     captured = [];
     vi.spyOn(PersistableApi, 'captureHostOf').mockImplementation(
       (async (s: Stuff) => {
@@ -380,7 +379,7 @@ describe('sample <crop> at <patch> / label <crop> [text] at <patch>', () => {
     const stage = stem!.getGrowthStage();
     const vigor = stem!.getVigor();
     now = BASE + 30 * DAY * 1; // a month, by the game clock
-    WorldClockApi._setNowProviderForTesting(() => now);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     expect(stem!.getGrowthStage()).toBe(stage);
     expect(stem!.getVigor()).toBe(vigor);
     const lines = lookLines(stem!, giver);

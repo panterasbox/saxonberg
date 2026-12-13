@@ -34,7 +34,6 @@ import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 
-const SCALE = 12;
 const HOUR = 3600;
 const K = 273.15;
 /** The shipped `coreTemperature` band's floor — 27.9 °C. */
@@ -70,7 +69,7 @@ function advance(c: Creature, gameSec: number): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(600, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     c.reconcileThermalRegulation(); // the body's own wake (organism-biology D17): a read no longer integrates
     remaining -= s;
   }

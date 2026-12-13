@@ -68,8 +68,7 @@ describe('MoistureMixin — the water state a treatment changes', () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
 
   afterEach(() => {

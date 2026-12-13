@@ -28,11 +28,10 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 
 class Mind extends MemorizedMixin(Idea) {}
 
-const SCALE = 12;
 let real = 100000;
 
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 }
 
 /** The neutral four axes — vary ONE at a time against this. */

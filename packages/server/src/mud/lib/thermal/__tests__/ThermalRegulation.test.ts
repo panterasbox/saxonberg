@@ -27,13 +27,12 @@ import {
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 
-const SCALE = 12;
 let real = 0;
 function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     c.reconcileThermalRegulation(); // the body's own wake (D17: a read no longer advances it)
     remaining -= s;
   }

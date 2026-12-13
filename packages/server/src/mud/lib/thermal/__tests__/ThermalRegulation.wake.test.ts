@@ -30,7 +30,6 @@ import { standShippedConditions } from "../../vitals/__tests__/conditions";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 
-const SCALE = 12;
 let real = 0;
 
 type RegBody = Creature & {
@@ -48,13 +47,13 @@ const core = (c: Creature): number => c.getVitalSign("coreTemperature").rawValue
 
 /** Move the clock without firing anything — a restart, a day's jump. */
 function jump(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
   WorldClockApi._setNowProviderForTesting(() => real);
 }
 
 /** Move the clock and fire every wake the interval holds. */
 function run(gameSec: number): void {
-  const ms = (gameSec / SCALE) * 1000;
+  const ms = WorldClockApi.toRealSeconds(gameSec) * 1000;
   WorldClockApi._advanceForTesting(ms);
   real += ms;
   WorldClockApi._setNowProviderForTesting(() => real);

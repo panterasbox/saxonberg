@@ -40,13 +40,12 @@ class TestEater extends SensorMixin(CommandGiverMixin(NamedMixin(Creature))) {
   static _mixinName = "TestEater";
 }
 
-const SCALE = 12;
 let real = 0;
 function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     c.getReserve("endurance");
     remaining -= s;
   }

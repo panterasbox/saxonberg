@@ -39,13 +39,12 @@ import { installV1QuantityMarshallers } from '../lib/persistence/__tests__/quant
 import BusinessEntity from '../platform/idea/Business';
 import { Body, withHands } from '../lib/slot/__tests__/carrying-fixture';
 
-const SCALE = 12;
 let real = 0;
 function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     c.getReserve('endurance');
     remaining -= s;
   }

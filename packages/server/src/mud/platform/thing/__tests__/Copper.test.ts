@@ -38,10 +38,9 @@ const ROW = fileURLToPath(
 const row = (): Record<string, unknown> =>
   (YAML.parse(readFileSync(ROW, 'utf8')) as { data: Record<string, unknown> }).data;
 
-const SCALE = 12;
 let real = 0;
 const advance = (gameSec: number): void => {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 };
 
 beforeEach(() => {

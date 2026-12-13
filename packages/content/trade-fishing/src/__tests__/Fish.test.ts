@@ -85,7 +85,7 @@ describe('the turned line', () => {
     f.setLifecycleState('dead');
     f.markDeceasedAt(WorldClockApi.getNow().rawValue());
     expect(augment(f)).toMatch(/It is dead, and fresh\./);
-    real += (3 * 86_400 / 12) * 1000; // three game-days
+    real += WorldClockApi.toRealSeconds(3 * 86_400) * 1000; // three game-days
     expect(augment(f)).toMatch(/turned|rotten|beginning to turn/);
     expect(augment(f)).not.toMatch(/\d/);
   });

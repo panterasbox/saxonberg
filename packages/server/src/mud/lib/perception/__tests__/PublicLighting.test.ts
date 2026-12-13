@@ -33,7 +33,6 @@ import { installV1QuantityTagTables } from '../../persistence/__tests__/quantity
 import { buildAllModalities } from '../modalities/__tests__/test-helpers';
 
 const DAY = 86_400;
-const SCALE = 12;
 const CITY = '/platform/idea/Locality/_civic/city';
 const STREET = '/world/_civic/street';
 
@@ -41,7 +40,7 @@ const vision = (): VisionModality =>
   PerceptionApi.modalityByName('vision') as VisionModality;
 
 function atGameSecond(t: number): void {
-  WorldClockApi._setNowProviderForTesting(() => (t / SCALE) * 1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(t) * 1000);
 }
 
 type Street = Location & {

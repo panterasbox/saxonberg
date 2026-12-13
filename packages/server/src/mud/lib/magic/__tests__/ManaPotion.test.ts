@@ -26,7 +26,6 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 
 class TestCharacter extends Character {}
 
-const SCALE = 12;
 let real = 0;
 let seq = 0;
 
@@ -65,7 +64,7 @@ function advanceAll(cs: TestCharacter[], gameSec: number, chunk = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunk, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     for (const c of cs) c.getReserve('satiation');
     remaining -= s;
   }

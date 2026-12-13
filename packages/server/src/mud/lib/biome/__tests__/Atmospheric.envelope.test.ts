@@ -42,7 +42,6 @@ import type { Burner } from '../../fire/Burner';
 import { ContainmentApi } from '../../../api/containment';
 import { standRootBiome } from './root-biome';
 
-const SCALE = 12;
 const GRANITE = '/stuff/idea/material/_env/granite';
 const OAK = '/stuff/idea/material/_env/oak';
 const TIN = '/stuff/idea/material/_env/tin';
@@ -52,7 +51,7 @@ const OUTDOOR = '/stuff/idea/biome/_env/outdoor';
 
 let real = 0;
 const advance = (gameSec: number): void => {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 };
 
 class SkyBiome extends SkyExposedMixin(Biome) {}

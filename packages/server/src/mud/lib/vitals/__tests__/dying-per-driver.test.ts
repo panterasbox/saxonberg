@@ -37,11 +37,10 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 import { standShippedConditions } from './conditions';
 
-const SCALE = 12;
 let real = 0;
 
 function tick(c: Creature, gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
   c.getVitalSign('bloodVolume');
 }
 

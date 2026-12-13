@@ -31,7 +31,6 @@ class Dram extends ThermalMixin(Good) {
   static _mixinName = "SpiritDram";
 }
 
-const SCALE = 12;
 let real = 0;
 let n = 0;
 
@@ -60,7 +59,7 @@ function after(t: Dram, gameSec: number): number {
   let left = gameSec;
   while (left > 0) {
     const s = Math.min(10, left);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     t.getTemperature();
     left -= s;
   }

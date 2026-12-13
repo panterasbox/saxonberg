@@ -17,7 +17,6 @@ import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { Postures } from "../../slot/Postured";
 
-const SCALE = 12; // default game-seconds per real-second
 let real = 0;
 
 /** Advance game-time by `gameSec`, in chunks under the far-past guard,
@@ -29,7 +28,7 @@ function advanceAll(cs: Creature[], gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     for (const c of cs) c.getReserve("endurance"); // force the lazy reconcile
     remaining -= s;
   }
@@ -240,7 +239,7 @@ describe("MetabolicMixin reconcile — honest integration", () => {
     // reconcile over the whole gap (sub-stepping internally) and `small`
     // does 120 small reconciles. Honest integration ⇒ they agree.
     for (let i = 0; i < 120; i++) {
-      real += (60 / SCALE) * 1000;
+      real += WorldClockApi.toRealSeconds(60) * 1000;
       end(small);
     }
     end(big);

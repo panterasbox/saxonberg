@@ -29,8 +29,7 @@ class TestRoom extends Place {}
 let seq = 0;
 let realMs = 0;
 const advanceGameS = (s: number): void => {
-  const scale = WorldClockApi.getScale() || 1;
-  realMs += (s * 1000) / scale;
+  realMs += WorldClockApi.toRealSeconds(s) * 1000;
 };
 
 function lye(): Alkali {

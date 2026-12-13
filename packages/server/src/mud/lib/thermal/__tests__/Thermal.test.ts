@@ -30,7 +30,6 @@ class ThermalThing extends ThermalMixin(Good) {
   static _mixinName = "ThermalThing";
 }
 
-const SCALE = 12; // default game-seconds per real-second
 let real = 0;
 
 /** Advance game-time by `gameSec`, forcing the lazy reconcile via a read. */
@@ -38,7 +37,7 @@ function advance(t: ThermalThing, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     t.getTemperature();
     remaining -= s;
   }

@@ -38,7 +38,6 @@ import type Exit from '../../boundary/Exit';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const SCALE = 12;
 let real = 0;
 
 type RegBody = Creature & {
@@ -52,7 +51,7 @@ function advance(c: Creature, gameSec: number, chunkSec = 300): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     c.reconcileThermalRegulation(); // the body's own wake (organism-biology D17)
     remaining -= s;
   }

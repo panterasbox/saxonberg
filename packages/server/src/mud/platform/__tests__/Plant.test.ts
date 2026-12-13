@@ -161,8 +161,7 @@ describe('Plant — the growing object', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
 
   // NO StuffApi.clearAll() — it wipes the WorldClockRegistry from the
@@ -530,8 +529,7 @@ describe('Plant — the root zone', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
 
   afterEach(() => {

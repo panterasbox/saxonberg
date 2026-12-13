@@ -30,8 +30,7 @@ class Yard extends Place {}
 const DAY = 86_400;
 let real = 0;
 function advanceDays(days: number): void {
-  const scale = WorldClockApi.getScale() || 1;
-  real += (days * DAY * 1000) / scale;
+  real += WorldClockApi.toRealSeconds(days * DAY) * 1000;
 }
 
 let seq = 0;
@@ -193,7 +192,7 @@ describe('a clay’s year', () => {
     const spy = vi.spyOn(yard, 'freezeThawDaysSince');
     expect(heap.getWeatheredDays()).toBe(0); // first read stamps
     // Ten days, every one a crossing: whole days count, today's does not.
-    spy.mockImplementation((atS: number) => Math.ceil((real * (WorldClockApi.getScale() || 1)) / 1000 / DAY) - Math.floor(atS / DAY));
+    spy.mockImplementation((atS: number) => Math.ceil(WorldClockApi.toGameSeconds(real / 1000) / DAY) - Math.floor(atS / DAY));
     advanceDays(10);
     const ten = heap.getWeatheredDays();
     expect(ten).toBeGreaterThanOrEqual(9);

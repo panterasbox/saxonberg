@@ -72,7 +72,7 @@ function soak(c: Creature, waterK: number, hours: number): void {
   (c as unknown as { setEffectiveAmbientK(k: number): void }).setEffectiveAmbientK(waterK);
   c.reconcileThermalRegulation();
   for (let h = 0; h < hours; h++) {
-    real += (3600 / 12) * 1000;
+    real += WorldClockApi.toRealSeconds(3600) * 1000;
     c.reconcileThermalRegulation();
   }
 }

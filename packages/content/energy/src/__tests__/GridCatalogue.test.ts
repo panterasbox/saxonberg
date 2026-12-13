@@ -379,7 +379,7 @@ describe('GridCatalogue — poweredTrajectory (the cut log)', () => {
     }
     const gs = (): number => WorldClockApi.getNow().rawValue();
     const advanceGame = (g: number): void => {
-      nowMs += (g / WorldClockApi.getScale()) * 1000;
+      nowMs += WorldClockApi.toRealSeconds(g) * 1000;
     };
 
     const cat = makeStuffAtPath(

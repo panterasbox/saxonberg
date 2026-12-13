@@ -331,7 +331,7 @@ describe("The Practicum — the magic demonstrators", () => {
     expect(refused.refusal).toMatch(/suppresses/);
 
     // the carried working winks out on the next read…
-    real += 1000;
+    real += WorldClockApi.toRealSeconds(12) * 1000;
     caster.getVitalSign("heartRate");
     expect(orb.getEmittedFlux().rawValue()).toBe(0);
     // …while the impulse-real fire keeps burning — nothing to un-happen
@@ -339,7 +339,7 @@ describe("The Practicum — the magic demonstrators", () => {
 
     // step out — the working re-lights
     ContainmentApi.move(caster as never, yard as never);
-    real += 1000;
+    real += WorldClockApi.toRealSeconds(12) * 1000;
     caster.getVitalSign("heartRate");
     expect(orb.getEmittedFlux().rawValue()).toBe(500);
   });

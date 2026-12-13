@@ -34,13 +34,12 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 
 class TestWand extends ChargedMixin(ReservedMixin(ArcaneMixin(Good))) {}
 
-const SCALE = 12;
 let real = 0;
 
 /** Advance GAME seconds. Deliberately in ONE jump where the point is
  * that an item decays unwatched — there is no far-past guard to dodge. */
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 }
 
 describe('Charge — the arithmetic (pure)', () => {

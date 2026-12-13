@@ -25,12 +25,11 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { Freshness } from '../../material/Freshness';
 import { MixinApi } from '../../../api/mixin';
 
-const SCALE = 12;
 let real = 0;
 
 /** Advance game-time by `gameSec`. */
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 }
 
 const STAGE = MORTALITY_DEFAULTS.DECAY_STAGE_SEC;

@@ -145,7 +145,7 @@ describe('⭐ salt comes in with the water and leaves with the drainage', () => 
     const before = g.soilSalinityDsm();
     g.pond(3000);
     g.reconcileSoil(); // stamps
-    real += ((3 * 86_400) / WorldClockApi.getScale()) * 1000;
+    real += WorldClockApi.toRealSeconds(3 * 86_400) * 1000;
     g.reconcileSoil();
     expect(g.soilSalinityDsm()).toBeLessThan(before);
     WorldClockApi._resetForTesting();

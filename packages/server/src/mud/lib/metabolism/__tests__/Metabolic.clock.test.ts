@@ -24,14 +24,13 @@ class TestBody extends HasInteractiveMixin(Creature) {
   static _mixinName = "TestBody";
 }
 
-const SCALE = 12;
 let real = 0;
 
 function advance(b: TestBody, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     b.getReserve("endurance"); // force the lazy reconcile
     remaining -= s;
   }
@@ -85,7 +84,7 @@ describe("MetabolicMixin clock freeze — presence", () => {
     const b = makeStuff(() => new TestBody());
     connect(b); // present
     sat(b); // seed
-    real += (50000 / SCALE) * 1000; // ~13.9 game-hours
+    real += WorldClockApi.toRealSeconds(50000) * 1000; // ~13.9 game-hours
     expect(sat(b)).toBeLessThan(100);
   });
 
@@ -114,7 +113,7 @@ describe("introduceToxin brings the body current first (pain drive finding)", ()
     const b = makeStuff(() => new TestBody());
     connect(b);
     sat(b); // stamp the clock
-    real += (3600 / SCALE) * 1000; // an hour nobody read
+    real += WorldClockApi.toRealSeconds(3600) * 1000; // an hour nobody read
     b.introduceToxin("analgesia", 2);
     sat(b); // the next read
     expect(b.toxinBurdens["analgesia"] ?? 0).toBeGreaterThan(1.9);

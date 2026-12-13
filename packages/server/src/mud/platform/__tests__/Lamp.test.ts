@@ -48,12 +48,11 @@ import { ConnectionManager } from "../../../backend/ConnectionManager";
 import { handsSpecies, Body } from "../../lib/slot/__tests__/carrying-fixture";
 import { CommandGiverMixin } from "../../lib/command/CommandGiver";
 
-const SCALE = 12;
 let real = 0;
 
 /** Advance the world clock by `gameSec`. */
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 }
 
 /**

@@ -58,11 +58,11 @@ describe('WorldClockState persistence (AC3)', () => {
     WorldClockApi._resetForTesting();
   });
 
-  it('fresh DB seeds a zero clock (scale 12, no _id)', async () => {
+  it('fresh DB seeds a zero clock (the default scale, no _id)', async () => {
     pm.setFindResult([]);
     const state = await WorldClockState.loadOrSeed();
     expect(state.elapsedGameTimeS).toBe(0);
-    expect(state.scale).toBe(12);
+    expect(state.scale).toBe(WorldClockApi.DEFAULT_SCALE);
     expect(state._id).toBeUndefined();
 
     WorldClockApi.restore({

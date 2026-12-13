@@ -131,7 +131,7 @@ describe("the temperature trajectory contract", () => {
   // is advanced through the API, never by poking a stamp to an absolute.
   const gnow = (): number => WorldClockApi.getNow().rawValue();
   const advanceGameSeconds = (g: number): void => {
-    nowS += (g / WorldClockApi.getScale()) * 1000;
+    nowS += WorldClockApi.toRealSeconds(g) * 1000;
   };
 
   it("a body with no scope drifts toward its cached ambient (one stretch)", () => {

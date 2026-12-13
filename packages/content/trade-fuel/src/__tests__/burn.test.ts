@@ -84,10 +84,9 @@ function material(path: string): Wood {
 
 class Yard extends Place {}
 
-const SCALE = 12;
 let real = 0;
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 }
 
 /** The clamp as its row authors it, standing in a yard. */

@@ -26,7 +26,6 @@ import { MANA_RESERVE_KEY, OVERCHANNEL_STRAIN_PATH } from "../Caster";
 
 class TestCharacter extends Character {}
 
-const SCALE = 12;
 let real = 0;
 let seq = 0;
 
@@ -46,7 +45,7 @@ function advance(c: TestCharacter, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     c.reconcileFaculty();
     remaining -= s;
   }
@@ -142,7 +141,7 @@ describe("CasterMixin — the anatomical faculty", () => {
     let remaining = 1800; // 30 game-min
     while (remaining > 0) {
       const s = Math.min(3000, remaining);
-      real += (s / SCALE) * 1000;
+      real += WorldClockApi.toRealSeconds(s) * 1000;
       serene.reconcileFaculty();
       restless.reconcileFaculty();
       remaining -= s;

@@ -201,7 +201,6 @@ describe('the combustion driver — deliberate ignite + extinguishers', () => {
 // game-time driven). Harness mirrors Thermal.test — no clearAll in afterEach.
 describe('the combustion driver — burns down to char', () => {
   let real = 0;
-  const SCALE = 12; // default game-seconds per real-second
 
   beforeEach(() => {
     installV1QuantityMarshallers();
@@ -213,7 +212,7 @@ describe('the combustion driver — burns down to char', () => {
 
   /** Advance game-time, forcing the lazy reconcile via a read. */
   function advance(w: Firewood, gameSec: number): void {
-    real += (gameSec / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(gameSec) * 1000;
     w.reconcileBurning();
   }
 

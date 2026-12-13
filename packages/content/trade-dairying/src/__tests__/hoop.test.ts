@@ -44,15 +44,16 @@ let cloned: string[] = [];
 /**
  * ⭐ The game clock, moved THROUGH the clock so the hoop's own wake fires
  * (crowded-rooms D8: a set finishes on its wake, never on a read). An
- * injected real clock at scale 1000 — one real ms is one game second.
+ * injected clock held in game seconds, handed to the world clock through
+ * `toRealSeconds`.
  */
-let realMs = 1_000_000;
+let clockS = 1_000_000;
 let startS = 0;
 function at(s: number): void {
   const target = startS + s;
   const by = target - WorldClockApi.getNow().rawValue();
-  if (by > 0) WorldClockApi._advanceForTesting(by);
-  realMs += Math.max(0, by);
+  if (by > 0) WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(by) * 1000);
+  clockS += Math.max(0, by);
 }
 
 /** The hoop as its row authors it, standing in a room, filled with curd. */
@@ -104,9 +105,8 @@ describe('the cheese hoop', () => {
     stampTemplatePathForTest(events, '/platform/idea/registry/EventRegistry');
     EventApi._setRegistryForTesting(events);
     WorldClockApi._resetForTesting();
-    realMs = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => realMs);
-    WorldClockApi.setScale(1000);
+    clockS = 1_000_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     startS = WorldClockApi.getNow().rawValue();
     cloned = [];
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {

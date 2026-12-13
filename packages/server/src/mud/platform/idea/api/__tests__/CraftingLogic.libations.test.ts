@@ -469,7 +469,7 @@ describe('the recipe substrate (1d)', () => {
     // Game-time passes: the room's heat melts ice into the drink.
     const before = slot(highball).getAmount().rawValue();
     const iceBefore = highball.getIceKg();
-    now += 3600;
+    now += WorldClockApi.toRealSeconds(43.2) * 1000;
     const after = highball.getBulkAmount('interior').rawValue();
     expect(after).toBeGreaterThan(before);
     expect(highball.getIceKg()).toBeLessThan(iceBefore);

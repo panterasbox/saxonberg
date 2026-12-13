@@ -57,7 +57,6 @@ const FARMING = join(PACKS, 'trade-farming');
 const BASE = join(PACKS, 'base-library');
 const DISTILLING = join(PACKS, 'trade-distilling');
 
-const SCALE = 12;
 let real = 0;
 
 function row(pack: string, rel: string): Record<string, unknown> {
@@ -322,7 +321,7 @@ describe('⭐⭐ the floor\'s clock runs on a mechanism that is TRUE', () => {
     let remaining = 5 * 86_400;
     while (remaining > 0) {
       const step = Math.min(3600, remaining);
-      real += (step / SCALE) * 1000;
+      real += WorldClockApi.toRealSeconds(step) * 1000;
       bed.getMaturationPhase();
       remaining -= step;
     }

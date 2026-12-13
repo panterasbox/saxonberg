@@ -225,7 +225,7 @@ describe('the lead law in the pipe', () => {
   // two run on it rather than on the mocked `getNow`.
   let real = 1_000_000;
   const advance = (gameS: number): void => {
-    real += (gameS / WorldClockApi.getScale()) * 1000;
+    real += WorldClockApi.toRealSeconds(gameS) * 1000;
   };
   beforeEach(() => {
     vi.restoreAllMocks();

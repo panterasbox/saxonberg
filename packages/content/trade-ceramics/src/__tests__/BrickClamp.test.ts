@@ -41,10 +41,9 @@ function newBrick(): Brick {
   });
 }
 
-const SCALE = 12;
 let real = 0;
 const advance = (s: number): void => {
-  real += (s / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(s) * 1000;
 };
 
 let seq = 0;

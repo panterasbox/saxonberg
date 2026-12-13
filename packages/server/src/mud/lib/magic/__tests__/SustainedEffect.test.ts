@@ -34,7 +34,6 @@ class TestOrb extends LightSourceMixin(Good) {
   static _mixinName = "TestOrbMagic";
 }
 
-const SCALE = 12;
 let real = 0;
 let seq = 0;
 
@@ -57,7 +56,7 @@ function makeActor(): TestCharacter {
 
 /** Advance game-time and force the lazy conditions reconcile. */
 function advance(c: TestCharacter, gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
   c.getConditions().length; // any read would do…
   c.getVitalSign("heartRate"); // …this one runs reconcileConditions
 }

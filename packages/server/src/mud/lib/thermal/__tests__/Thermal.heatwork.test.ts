@@ -55,10 +55,9 @@ class TestRetort extends Oven {
   }
 }
 
-const SCALE = 12;
 let real = 0;
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 }
 
 let seq = 0;
@@ -425,7 +424,7 @@ describe('vapor in the chamber’s air', () => {
     const due = lump.getVaporWakeAtS();
     expect(due).toBeGreaterThan(WorldClockApi.getNow().rawValue());
     // Nothing reads it: the clock passes the moment and the wake does it.
-    WorldClockApi._advanceForTesting(((due - WorldClockApi.getNow().rawValue() + 60) / SCALE) * 1000);
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(due - WorldClockApi.getNow().rawValue() + 60) * 1000);
     expect(lump.isDestroyed()).toBe(true);
     expect(kiln.getChamberVapors()[vaporPath] ?? 0).toBeCloseTo(450, 0);
   });

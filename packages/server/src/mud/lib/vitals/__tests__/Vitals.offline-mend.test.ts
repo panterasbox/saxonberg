@@ -28,12 +28,11 @@ import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { standShippedConditions } from './conditions';
 
-const SCALE = 12;
 let real = 0;
 
 /** Push game-time forward, reading a vital so the lazy reconcile fires. */
 function advance(c: Creature, gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
   c.getVitalSign('bloodVolume');
 }
 

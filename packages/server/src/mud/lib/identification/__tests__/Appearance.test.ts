@@ -61,7 +61,6 @@ const BANKS_DIR = join(
 
 let seq = 0;
 let real = 100000;
-const SCALE = 12;
 
 /** Warm the real authored banks — the sync read path production uses. */
 function installBanks(): DescriptorBank[] {
@@ -228,7 +227,7 @@ describe('Appearance — derived, never stored', () => {
     expect(progress).toBeLessThanOrEqual(1);
     // Advance a whole generation and the number moves, with nothing
     // stored, swept, or migrated.
-    real += (GENERATION_DEFAULTS.LENGTH_GAME_SEC / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(GENERATION_DEFAULTS.LENGTH_GAME_SEC) * 1000;
     expect(Appearance.currentGeneration().generation).toBe(generation + 1);
   });
 
@@ -342,7 +341,7 @@ describe('Identification — per-viewer, per-class', () => {
     // Roll the world forward a whole generation: what the WORLD calls
     // the thing rotates; what YOU call it does not. That asymmetry is
     // the entire point of the feature.
-    real += (GENERATION_DEFAULTS.LENGTH_GAME_SEC / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(GENERATION_DEFAULTS.LENGTH_GAME_SEC) * 1000;
     expect(flask.describeFor(viewer)).toBe('the good stuff');
   });
 

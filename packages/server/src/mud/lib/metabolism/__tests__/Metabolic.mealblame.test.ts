@@ -187,14 +187,13 @@ function seedToxinRow(): void {
  * pair: those are proxy-blocked from outside, and reaching past the
  * proxy would prove the arithmetic rather than the path.
  */
-const CLOCK_SCALE = 12;
 let realMs = 0;
 
 function settle(c: Creature, gameSec = 3600): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const step = Math.min(600, remaining);
-    realMs += (step / CLOCK_SCALE) * 1000;
+    realMs += WorldClockApi.toRealSeconds(step) * 1000;
     c.getReserve('endurance');
     remaining -= step;
   }

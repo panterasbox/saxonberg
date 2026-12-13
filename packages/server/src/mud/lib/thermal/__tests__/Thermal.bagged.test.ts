@@ -130,7 +130,7 @@ function settle(body: Loaf): void {
   // stamp does nothing at all — which is how a first draft of this file
   // asserted a frozen ambient and called it a pass.
   body.reconcileThermal();
-  realMs += 5_000;
+  realMs += WorldClockApi.toRealSeconds(60) * 1000;
   body.reconcileThermal();
 }
 

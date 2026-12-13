@@ -53,8 +53,7 @@ let realMs = 0;
 const advanceGameS = (s: number): void => {
   const before = WorldClockApi.getNow().rawValue();
   // Step the real clock until the game clock has moved `s` — scale-agnostic.
-  const scale = WorldClockApi.getScale() || 1;
-  realMs += (s * 1000) / scale;
+  realMs += WorldClockApi.toRealSeconds(s) * 1000;
   expect(WorldClockApi.getNow().rawValue()).toBeGreaterThan(before);
 };
 

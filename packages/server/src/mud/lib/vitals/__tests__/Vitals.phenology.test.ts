@@ -125,7 +125,7 @@ describe('phenology — the seasons on the body', () => {
     const ewe = body('female');
     CelestialApi.pinDaylightFraction(0.4);
     ewe.reconcileThermalRegulation(); // seed
-    real += 600_000; // ten real minutes — two game hours at scale 12
+    real += WorldClockApi.toRealSeconds(2 * 3600) * 1000; // two game hours
     ewe.reconcileThermalRegulation();
     expect(carries(ewe, IN_SEASON)).toBe(true);
   });

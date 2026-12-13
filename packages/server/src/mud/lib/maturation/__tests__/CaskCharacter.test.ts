@@ -70,7 +70,6 @@ const WHISKY_NOSE = '/base-library/aromas/testwhisky';
 
 const SPIRIT = '/stuff/idea/material/_test/cask-spirit';
 const WHISKY = '/stuff/idea/material/_test/cask-whisky';
-const SCALE = 12;
 let real = 0;
 
 class Pail extends CraftedMixin(BulkableMixin(Good)) {
@@ -178,7 +177,7 @@ function age(v: Vat, gameDays: number): void {
   let remaining = gameDays * 86_400;
   while (remaining > 0) {
     const step = Math.min(3600, remaining);
-    real += (step / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(step) * 1000;
     v.getMaturationPhase();
     remaining -= step;
   }

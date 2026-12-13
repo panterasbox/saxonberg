@@ -42,9 +42,8 @@ class Tiles extends StackableMixin(Good) {
 }
 
 let real = 0;
-const SCALE = 12;
 function advance(gameS: number): void {
-  real += (gameS / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameS) * 1000;
 }
 
 let seq = 0;

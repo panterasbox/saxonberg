@@ -27,10 +27,9 @@ import {
 } from "../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 
-const SCALE = 12;
 let real = 0;
 function tick(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 }
 
 let matCounter = 0;

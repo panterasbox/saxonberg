@@ -106,7 +106,6 @@ describe("the shipped rows", () => {
 });
 
 describe("mix, then fire", () => {
-  const SCALE = 12;
   let real = 0;
   let glass: Material;
   let batchM: Material;
@@ -206,7 +205,7 @@ describe("mix, then fire", () => {
     await ContainmentApi.move(batch as never, kiln as never);
     await batch.restamp();
     batch.reconcileThermal();
-    real += ((6 * 3600) / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(6 * 3600) * 1000;
     batch.getTemperature();
     expect(batch.isDestroyed()).toBe(false);
     expect(batch.getMaterial()?.getTemplatePath()).toBe(glass.getTemplatePath());

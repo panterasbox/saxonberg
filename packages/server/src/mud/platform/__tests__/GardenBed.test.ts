@@ -202,8 +202,7 @@ describe('a bed is a pot with a bigger N', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
 
   // NO StuffApi.clearAll() — it wipes the WorldClockRegistry from the
@@ -366,8 +365,7 @@ describe('fitsSlot measures the room a plant WOULD get', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -433,8 +431,7 @@ describe('the land draw — what makes production scarce', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -491,8 +488,7 @@ describe('a bed cannot be carried — by mass, not by class', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -529,8 +525,7 @@ describe('soil state — water lives in the ground now', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -684,8 +679,7 @@ describe('nutrient — the fourth limiting factor', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -754,8 +748,7 @@ describe('_worstLimiting — the quality substrate', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();

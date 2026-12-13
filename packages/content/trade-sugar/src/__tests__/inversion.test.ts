@@ -29,7 +29,7 @@ const KINETICS = (
 
 let real = 9_000_000;
 const tick = (gameHours: number): void => {
-  real += ((gameHours * 3600) / 12) * 1000;
+  real += WorldClockApi.toRealSeconds(gameHours * 3600) * 1000;
 };
 
 describe('cut cane inverts — the stalk’s kinetics', () => {

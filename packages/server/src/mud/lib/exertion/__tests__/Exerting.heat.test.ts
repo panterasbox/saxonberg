@@ -19,7 +19,6 @@ import { installV1QuantityMarshallers } from "../../persistence/__tests__/quanti
 import type { LocomotionMode } from "../../../platform/idea/LocomotionMode";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 
-const SCALE = 12;
 let real = 0;
 
 type RegBody = Creature & {
@@ -56,7 +55,7 @@ function advanceAll(bodies: Creature[], gameSec: number, chunkSec = 60): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     for (const c of bodies) c.getVitalSign("coreTemperature");
     remaining -= s;
   }

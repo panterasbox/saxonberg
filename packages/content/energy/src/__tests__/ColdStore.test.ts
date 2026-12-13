@@ -56,7 +56,7 @@ function meter(store: ColdStore, powered: boolean, cutAtS: number | null = null)
 
 let nowS = 1000;
 const advance = (g: number): void => {
-  nowS += (g / WorldClockApi.getScale()) * 1000;
+  nowS += WorldClockApi.toRealSeconds(g) * 1000;
 };
 
 function makeFridge(): ColdStore {

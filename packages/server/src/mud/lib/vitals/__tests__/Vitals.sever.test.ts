@@ -341,11 +341,10 @@ function headedCreature(): Creature {
 
 describe('the anatomy death floor', () => {
   // The clock idiom from Vitals.dying-disconnect: the provider returns a
-  // wall-ms `real`, and the shipped 12× scale turns it into game-seconds.
-  const SCALE = 12;
+  // wall-ms `real`, and the clock's scale turns it into game-seconds.
   let real = 100000;
   const advance = (c: Creature, gameSec: number): void => {
-    real += (gameSec / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(gameSec) * 1000;
     c.getConditions();
   };
   beforeEach(() => {

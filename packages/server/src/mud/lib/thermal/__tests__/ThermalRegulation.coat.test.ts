@@ -95,7 +95,7 @@ describe('the coat', () => {
       (ewe as unknown as { setEffectiveAmbientK(k: number): void }).setEffectiveAmbientK(260);
       ewe.reconcileThermalRegulation(); // seed: stamps, banks the fleece
       const stamp = ewe.productionStamp;
-      real += (3600 / 12) * 1000;
+      real += WorldClockApi.toRealSeconds(3600) * 1000;
       ewe.getVitalSign('coreTemperature'); // a read
       expect(ewe.productionStamp).toBe(stamp); // …moved nothing on her
       ewe.reconcileThermalRegulation(); // the reconcile may

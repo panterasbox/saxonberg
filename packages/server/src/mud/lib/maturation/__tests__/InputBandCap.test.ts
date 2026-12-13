@@ -39,7 +39,6 @@ import { rememberProfile } from './profiles';
 
 const MUST = '/stuff/idea/material/_test/cap-must';
 const WINE = '/stuff/idea/material/_test/cap-wine';
-const SCALE = 12;
 let real = 0;
 
 /** A markable source — the crusher's bucket. */
@@ -120,7 +119,7 @@ function ferment(v: Vat, gameSec = 86_400 * 3): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const step = Math.min(3600, remaining);
-    real += (step / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(step) * 1000;
     v.getMaturationPhase();
     remaining -= step;
   }

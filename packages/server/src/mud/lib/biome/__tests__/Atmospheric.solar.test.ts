@@ -35,7 +35,6 @@ import { standRootBiome } from './root-biome';
 // load-on-use W8: the universe's default walls are the root biome's.
 beforeEach(() => void standRootBiome());
 
-const SCALE = 12;
 const GLASS = '/stuff/idea/material/_sol/glass';
 const SLATE = '/stuff/idea/material/_sol/slate';
 const BRICK = '/stuff/idea/material/_sol/brick';
@@ -43,7 +42,7 @@ const OUTDOOR = '/stuff/idea/biome/_sol/outdoor';
 
 let real = 0;
 const advance = (gameSec: number): void => {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 };
 const nowS = (): number => WorldClockApi.getNow().rawValue();
 

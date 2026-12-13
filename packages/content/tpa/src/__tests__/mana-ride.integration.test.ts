@@ -283,8 +283,8 @@ describe("the gate runs on mana", () => {
     // same shape `GrowingMixin` and the soil use. THIS is what gives a
     // cell swap a schedule, and gives the Authority its first real job.
     // ⓘ The provider is in REAL MILLISECONDS; the world clock scales
-    // them into game-seconds. A game-month of nobody riding.
-    now += 300_000_000;
+    // them into game-seconds. Six game weeks of nobody riding.
+    now += WorldClockApi.toRealSeconds(3_600_000) * 1000;
     expect(depart.isArmed()).toBe(false);
     expect(depart.supplyState()).toBe("dry");
   });

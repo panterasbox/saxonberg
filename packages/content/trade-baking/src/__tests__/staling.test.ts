@@ -64,7 +64,6 @@ const BREAD = '/stuff/idea/material/food/bread';
 const FLOUR = '/stuff/idea/material/food/cereal/wheat-flour';
 const BRAN = '/stuff/idea/material/food/cereal/bran';
 
-const SCALE = 12;
 /**
  * ⚠ MONOTONIC. The fake clock is a module-level counter shared by every
  * test in the file, and rewinding it between tests makes `getNow()` go
@@ -74,7 +73,7 @@ const SCALE = 12;
  */
 let real = 1_000_000;
 function tick(gameHours: number): void {
-  real += ((gameHours * 3600) / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameHours * 3600) * 1000;
 }
 
 function loaf(tempK = 293): Loaf {

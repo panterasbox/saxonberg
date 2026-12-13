@@ -47,9 +47,8 @@ class Yard extends Place {}
 class Shed extends Place {}
 
 let real = 0;
-const SCALE = 12;
 const advance = (gameS: number): void => {
-  real += (gameS / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameS) * 1000;
 };
 
 let seq = 0;
@@ -219,7 +218,7 @@ describe('⭐⭐ the soak — off the rain record, into a porous body', () => {
       p.getMoisture();
       advance(6 * 3600);
       results.push(p.getMoisture());
-      real -= ((6 * 3600) / SCALE) * 1000;
+      real -= WorldClockApi.toRealSeconds(6 * 3600) * 1000;
     }
     expect(results[0]).toBeLessThan(1);
     expect(results[0]).toBeGreaterThan(0.9);

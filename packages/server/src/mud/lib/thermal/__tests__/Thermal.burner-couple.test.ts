@@ -60,10 +60,9 @@ class ThermalThing extends ThermalMixin(Good) {
 }
 class TestRoom extends Place {}
 
-const SCALE = 12;
 let real = 0;
 function tick(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
 }
 
 /** Drain the fan-out's fire-and-forget `restamp()` promises. */

@@ -15,10 +15,9 @@ import { Postures } from '../../slot/Postured';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const SCALE = 12;
 let real = 0;
 function advance(c: Creature, gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(gameSec) * 1000;
   c.getVitalSign('bloodVolume'); // fire the lazy reconcile
 }
 

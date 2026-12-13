@@ -44,9 +44,8 @@ class Piece extends GreenwareMixin(MoistureMixin(ThermalMixin(CompositionMixin(G
 }
 
 let real = 0;
-const SCALE = 12;
 const advance = (s: number): void => {
-  real += (s / SCALE) * 1000;
+  real += WorldClockApi.toRealSeconds(s) * 1000;
 };
 
 let seq = 0;

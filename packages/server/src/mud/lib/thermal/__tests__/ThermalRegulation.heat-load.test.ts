@@ -27,14 +27,13 @@ import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 
-const SCALE = 12;
 let real = 0;
 
 function advance(c: Creature, gameSec: number, chunkSec = 60): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     c.reconcileThermalRegulation(); // the body's own wake (D17)
     remaining -= s;
   }
@@ -50,7 +49,7 @@ function advanceAll(bodies: Creature[], gameSec: number, chunkSec = 60): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    real += WorldClockApi.toRealSeconds(s) * 1000;
     for (const c of bodies) c.reconcileThermalRegulation(); // their own wakes (D17)
     remaining -= s;
   }

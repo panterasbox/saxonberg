@@ -78,7 +78,7 @@ class Packing extends PoolableMixin(StackableMixin(Good)) {
 
 let real = 0;
 const advanceDays = (d: number): void => {
-  real += ((d * 86400) / 12) * 1000;
+  real += WorldClockApi.toRealSeconds(d * 86400) * 1000;
 };
 
 function material<T extends Material>(Kind: new () => T, path: string, f: (m: T) => void): T {
@@ -187,7 +187,6 @@ beforeEach(() => {
   WorldClockApi._resetForTesting();
   real = 100_000;
   WorldClockApi._setNowProviderForTesting(() => real);
-  WorldClockApi.setScale(12);
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
     makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
   }
