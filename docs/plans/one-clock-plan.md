@@ -582,6 +582,19 @@ Acceptance: those tests; the sleep directory's vitest. Commit `feat(sleep): slee
 
 Acceptance: those tests; `lint:controller-rows`. Commit `feat(calendar): the day ahead, in real minutes (one-clock W6)`.
 
+> ✅ **W6 done** (`11ee56f47b`, `d724ad170c`; built in parallel with W2). G2 (b): `openingHours: ShiftEntry[]` on
+> `BusinessMixin`, read by the roster's own `ShiftSchedule.windowsBetween` (no second matcher; overnight and seasonal
+> windows behave as on the roster); `openingChangeAfter(nowS, season?)` → `always | closes | opens | null`; *around
+> the clock* is derived (unbroken past a week), not a value. Dave's Bar `[0, 24]` every day; testbed `VENUE` `[8, 22]`.
+> `GrammarApi.aboutSpan` is new (no shipped formatter; on the Api like `inWords`). Decided in the wave: *"about"* lives
+> in the span, so rows read `{which} in {span}.` (and *"Sunset in under a minute."* works); a `{dayOrdinal}` token on
+> `DefaultCalendar.formatDate`; the entry line keeps the **shipped** form `<date>: <label> [id]` plus `(in {span})`
+> (the transcript's *"Saturday 09:00 · stitches out"* drops the `[id]` `calendar delete` needs — flagged for review);
+> the entry's span is decided on `CalendarEntry.realSecondsUntil`; eight rows (the shipped empty line moved into
+> `calendar-empty`; the place line is three rows). A business closed with no opening in the coming week prints nothing
+> (no surface line for it). Bare `calendar`'s topic is now `shell.result` (`sayRows`), was `act.deed`. Found: the
+> roster's *"Real hours (envelope S8)"* means realistic hours of the game day — both are calendar hours.
+
 ### W7 — staging, the drive, the walk, the docs (est. 5 h)
 
 1. `testharness body-dying <body> <cause>` (`TestHarnessLogic`): puts the body at its driver's own lethal threshold
