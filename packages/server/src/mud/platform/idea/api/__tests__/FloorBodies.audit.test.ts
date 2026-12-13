@@ -269,6 +269,32 @@ describe('#2, #3 — the target is the body\'s to say, asked at filing (D215)', 
   });
 });
 
+describe('#7 — sign and veto ask the window against the clock (D217)', () => {
+  it('⭐ a bill the record still calls passed, its window ended by the clock: the window is closed', async () => {
+    const body = fixture({ executive: { office: 'prime-minister', veto: true } });
+    rigMember(body);
+    vi.spyOn(proto() as never, 'windows' as never).mockImplementation((() => ({ vetoWindowS: 500 })) as never);
+    vi.spyOn(proto() as never, 'dateWords' as never).mockImplementation(((atS: number) => `at ${atS}`) as never);
+    vi.spyOn(CompactApi, 'office').mockResolvedValue({ getDisplayName: () => 'Prime Minister' } as never);
+    vi.spyOn(CompactApi, 'holdsOffice').mockResolvedValue(true);
+    vi.spyOn(proto() as never, 'billTyped' as never).mockImplementation((async () => ({ n: 4, events: [] })) as never);
+    vi.spyOn(BillLedger.prototype, 'stateAt').mockReturnValue({
+      stage: 'passed',
+      passedAtS: 400,
+      onFloor: { version: { version: 2 }, second: { vote: 9 } },
+      enacted: null,
+    } as never);
+    const append = vi.spyOn(proto() as never, 'append' as never);
+    // passed at 400, a window of 500: open until 900 — the clock reads 1000.
+    expect(await logic().sign('4')).toEqual({ ok: false, reason: 'floor-window-closed', facts: { n: 4, date: 'at 900' } });
+    vi.spyOn(proto() as never, 'positionsFor' as never).mockImplementation((async () => []) as never);
+    vi.spyOn(BillLedger.prototype, 'votes').mockReturnValue([]);
+    vi.spyOn(VoteApi, 'everCast').mockResolvedValue(false);
+    expect(await logic().veto('4', 'too late')).toEqual({ ok: false, reason: 'floor-window-closed', facts: { n: 4, date: 'at 900' } });
+    expect(append).not.toHaveBeenCalled();
+  });
+});
+
 describe('#10 — an author off the body\'s readers is told nothing of it (D218)', () => {
   it('⭐ at once: not told, and the notice stays owed', async () => {
     const author = { getPlayerId: () => 'wren-1' };

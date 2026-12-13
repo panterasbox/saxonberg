@@ -777,10 +777,10 @@ export class FloorLogic extends ApiLogic {
     return this.inTurn(body, async () => {
       const bill = await this.billTyped(body, which);
       if (bill instanceof Refusal) return this.no(bill.reason, bill.facts);
-      const state = this.stateOf(body, bill);
-      const awaits = this.awaitsPrimeMinister(bill, state, executive.name);
-      if (!awaits.ok) return awaits;
       const now = this.nowS();
+      const state = this.stateOf(body, bill);
+      const awaits = this.awaitsPrimeMinister(bill, state, executive.name, this.windows(body), now);
+      if (!awaits.ok) return awaits;
       const event: EnactedEvent = { kind: 'enacted', version: awaits.version, atS: now, how: 'signed', by: member.subject };
       await this.append(body, bill, [event]);
       this.arm(body, await this.nextDeadline(body));
@@ -809,9 +809,9 @@ export class FloorLogic extends ApiLogic {
       if (member.accountKey !== null && (await VoteApi.everCast(ledger.votes(), member.accountKey))) {
         return this.no('floor-veto-position', { n: bill.n });
       }
-      const awaits = this.awaitsPrimeMinister(bill, state, executive.name);
-      if (!awaits.ok) return awaits;
       const now = this.nowS();
+      const awaits = this.awaitsPrimeMinister(bill, state, executive.name, this.windows(body), now);
+      if (!awaits.ok) return awaits;
       // N2: a veto with every house already certified is overridden at
       // once — the ledger appends that with the veto's own time.
       await this.append(body, bill, [{ kind: 'vetoed', version: awaits.version, atS: now, by: member.subject, reason: why }]);
@@ -1889,13 +1889,27 @@ export class FloorLogic extends ApiLogic {
     return state.stage === 'on-the-floor' || state.stage === 'passed' || state.stage === 'vetoed';
   }
 
-  /** Does the bill await the executive now — passed, unvetoed, its window open? (The refusal if not.) */
+  /**
+   * Does the bill await the executive now — passed, unvetoed, its window
+   * open? (The refusal if not.) ⭐ D217 (floor audit #7): the window is asked
+   * against the clock here, inside the act — a `passed` stage is only what
+   * the record has been told, and silence may have enacted it since the
+   * last walk.
+   */
   private awaitsPrimeMinister(
     bill: BillRecord,
     state: BillState,
     executive: string,
+    windows: FloorWindows,
+    now: number,
   ): { ok: true; version: number } | FloorAnswer & { ok: false } {
-    if (state.stage === 'passed' && state.onFloor !== null) return { ok: true, version: state.onFloor.version.version };
+    if (state.stage === 'passed' && state.onFloor !== null) {
+      const closesAtS = state.passedAtS !== null ? state.passedAtS + windows.vetoWindowS : null;
+      if (closesAtS !== null && now >= closesAtS) {
+        return { ok: false, reason: 'floor-window-closed', facts: { n: bill.n, date: this.dateWords(closesAtS, true) } };
+      }
+      return { ok: true, version: state.onFloor.version.version };
+    }
     if (state.stage === 'enacted-by-silence' && state.enacted !== null) {
       return { ok: false, reason: 'floor-window-closed', facts: { n: bill.n, date: this.dateWords(state.enacted.atS, true) } };
     }
