@@ -752,7 +752,21 @@ follows once the server machinery is final.
 └───────────────┴─────────────────────────────────────┴─────────────┘
 ```
 
-- **The rail is the tree** (`GovernRail`): the floor's docket, the three
+- ⭐ **The rail lists your bodies** (bodies D157, G-B7, R3): each body the
+  viewer is on the roll of, by its name (`legislature`, `Moderators'
+  Guild`), the Compact first and no heading — the floor source's `bodies`
+  scope (`FloorApi.myBodies`, pushed to this session alone). Picking one
+  shows that body on the same pages with its own names filled in: the
+  store keeps its path (`governView.body`; absent = the default body),
+  every scope carries it as `in` and every button sends `--in <path>`.
+  ⭐ One body is not a list: a viewer on no other roll sees the Compact's
+  rail exactly as it was. A body of one house takes no house word in its
+  election acts (D138) and its one seat shows under no head (D201); the
+  seats' item and head are the body's seat title, plural (D167:
+  *Speakers*, *Guild Masters*); a body with no executive has no
+  *Awaiting* section. ⚠ A membership change does not poke the list: it is
+  current at the next floor write or a re-opened page.
+- **The rail is the tree** (`GovernRail`): the floor's docket, the
   houses, the election, the **laws** — the subjects directly under
   `/compact/legislature/floor` this viewer may read (the forum source's
   `subjects` scope; a bill's own subject is opened from its bill, never
@@ -784,7 +798,7 @@ follows once the server machinery is final.
 
 ⭐⭐ **Every figure is the floor source's** — `SUBSCRIPTION_SOURCES.floor`
 (`FloorSource`, scopes `docket` · `bill` · `chamber` · `election` ·
-`mine`; see
+`mine` · `bodies`; see
 [subscription.md](./subscription.md)), each `FloorApi`'s own public read,
 held by `useFloor`. The client derives no count: a share, a weight, a
 quorum and a date are the server's; only grouping by thousands (`1,840`)
