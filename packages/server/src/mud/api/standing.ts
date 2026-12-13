@@ -476,10 +476,12 @@ export class StandingApi {
   /**
    * Append one raw earning signal to Play's or Make's log (find-or-skip).
    * No tap calls it at go-live (floor D28); the test harness stages
-   * history through it.
+   * history through it. ⭐ D220 (floor audit #5): a test seam — with the
+   * faucets off, a line here would mint house weight from nothing.
    */
   public static async append(stock: 'consumer', fields: ParticipationEventFields): Promise<void>;
   public static async append(stock: 'labor', fields: LaborEventFields): Promise<void>;
+  @TestOnly('Play and Make earn no standing from a log line at go-live: in a test world, stage history with the harness.')
   public static async append(
     stock: 'consumer' | 'labor',
     fields: ParticipationEventFields | LaborEventFields,
@@ -523,7 +525,12 @@ export class StandingApi {
     return StandingApi.#wrote(play().regrant(account, subject));
   }
 
-  /** Run Play's or Make's scoring pass now (`full` re-scores every subject). */
+  /**
+   * Run Play's or Make's scoring pass now (`full` re-scores every subject).
+   * A test seam (D220): the scoring pass runs on its own schedule (the
+   * standings singletons), and nothing in the game asks it out of turn.
+   */
+  @TestOnly('The scoring pass runs on its own schedule; nothing in the game runs it out of turn.')
   public static async recompute(stock: 'consumer' | 'labor', opts?: { full?: boolean }): Promise<void> {
     return StandingApi.#wrote(stock === 'consumer' ? play().recompute(opts) : make().recompute(opts));
   }

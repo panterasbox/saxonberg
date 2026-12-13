@@ -110,6 +110,12 @@ describe('StandingApi', () => {
     expect(revision()).toBe(before + 3);
   });
 
+  it('⭐ D220 (audit #5): the log append and the scoring pass are test seams — withheld in a world somebody plays in', () => {
+    const seams = SecurityApi.getTestOnlyMembers(StandingApi);
+    expect(seams?.has('append')).toBe(true);
+    expect(seams?.has('recompute')).toBe(true);
+  });
+
   it('the revision is the floor\'s alone — anyone else is refused', () => {
     expect(() => StandingApi.revision()).toThrow();
   });
