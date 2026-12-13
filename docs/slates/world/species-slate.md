@@ -428,9 +428,13 @@ composing `Personhood`, `Sentience` and `Temperament`; consumers still ask `Mixi
 - **Built with the species work** — build list #3, the first ten minutes ([go-live-slate](../platform/go-live-slate.md) § *The build
   list*): the launch-roster switch already touches every species row.
 
-**Open (the owner's — a values question):** ⚠ **does a constructed person suffer?** If yes, the construct composes `Sentience` and
-harming one is cruelty; if no, it is a person you can bargain with and blame, and harming it is property damage. The tutor-bot sits
-on that line.
+**⭐ A constructed person suffers — but not pain** (the owner, 2026-12-13: *"yes they suffer, but they only register pain, they
+don't suffer it. suffering for them is something else"*). So `Sentience` is not one switch; **it says what a kind can suffer**:
+- **pain is a signal every body may register** — damage detected, located, reported (a construct knows its arm is broken);
+- **suffering is what reaches the mind** — in the [mind](../../subsystems/mind.md)'s terms, what drains **equanimity**. For the
+  organic peoples and the sentient animals, pain does; **for a construct it does not** — pain registers and stops there;
+- ⚠ **what a construct suffers instead is undesigned** — the owner's *"something else"*. Named here, not invented.
+The construct composes `Sentience` (harming one is a deed the tropes read, not property damage alone) with its own suffering sources.
 
 ### Open, from the roster
 
