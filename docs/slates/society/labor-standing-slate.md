@@ -614,10 +614,34 @@ use* — [publication-slate](../platform/publication-slate.md)): **the content s
 frontier place or sword credit you, law or no law; **the law share is for law-bound code**; an outlaw with a better idea
 **proposes the law** that would make it standard, then builds to it.
 
-### The pool
+### ⭐⭐ The pool and its split (2026-12-12) **[DECIDED — the owner: *"yes write it up"*]**
 
-Everything feeds **one labor pool per period, split among the faucets by law** (standing-mint Part 11) — content draw,
-law-routed code draw, statutory awards, frontier use. *Is maintenance underpaid?* is one amendment.
+Already ruled: **one labor pool per period, split among the faucets by law** (standing-mint Part 11), and awards as **a share
+of the period's labor standing, not a fixed number** — scale-invariant ([separation-of-powers-slate](./separation-of-powers-slate.md)
+§ 7h). Made concrete — **starting values, as received law; the floor retunes any of them by amendment** (*is maintenance
+underpaid?* is one amendment):
+
+1. **A fixed pool per week** — each **week** (real time, matching labor's real-time decay) mints a fixed **P** units, say
+   **10,000**; only ratios matter. Each faucet takes its share of P; within a faucet each person takes their portion. **Why
+   fixed**: the Labor House's total weight stays steady at 20 players or 20,000 — a growing game does not inflate standing
+   and nobody's influence dilutes as the world grows; influence is relative, which is what a chamber vote is.
+2. **The split:**
+
+   | faucet | share of P | within it |
+   |---|---|---|
+   | **draw** | **70%** | content 75% / law 25% (§ *Concentration*, the lean) |
+   | **statutory awards** | **20%** | moderator bounties, the PM's bonus, juries and clerks, codification and fix bounties |
+   | **allowances** | **10%** | the PM's merit award and other discretionary grants — fixed, targeted, logged |
+
+   Frontier use is not a faucet of its own — it earns through draw's content share like any content.
+3. **When demand and share differ** — **statutory awards are fixed amounts**: a busy week's that exceed the 20% are **scaled
+   down proportionally**, each receipt showing it (*10, paid at 0.8 this week*); short of it, the rest lapses. **Allowances
+   lapse unspent** (Part 12) — never carried over, never hoarded. **Nothing that lapses is redistributed**: a quiet week mints
+   less, honestly.
+4. **One-time grants are amortized** — the founding grant is too large for one week's statutory share, so its private act
+   **spreads it over a stated number of weeks**: drawn from the pool, visible on every week's receipts, never minted outside it.
+5. **At alpha** — draw is all the owner's; the mods' bounties from the statutory share; the PM's bonus and the founding grant
+   amortized there; allowances are the PM's merit awards.
 
 ### The alpha, concretely
 
@@ -639,7 +663,7 @@ law-routed code draw, statutory awards, frontier use. *Is maintenance underpaid?
 2. ✅ **Verification** — designed (§ *Verification*, above).
 3. ✅ **Share derivation** — designed (§ *Share derivation*, above); the half-life and the floor's size are legal parameters.
 4. ✅ **The statutory award vocabulary** — designed (§ *The statutory award vocabulary*, above).
-5. **The pool and its split** — the period and the faucets' shares; starting values as received law.
+5. ✅ **The pool and its split** — designed (§ *The pool and its split*, above).
 6. **Sizing** — a moderation act against an hour of draw (the attribution slate's open question).
 7. **Conflict rules for law-writers** — a legislator writing a clause their own code satisfies.
 8. **Receipts** in the standing view.
