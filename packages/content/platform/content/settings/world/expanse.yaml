@@ -5,7 +5,7 @@
 # works with this file absent and these only ever RETUNE it.
 settings:
   # A watch, in game hours — the voyage's one beat. Four hours is the
-  # sea's own watch; at the game's 12x clock it is twenty real minutes.
+  # sea's own watch: a sixth of a game day.
   - key: expanse.watchGameHours
     value: "4"
   # Within this many nautical miles of a named node, a course arrives.

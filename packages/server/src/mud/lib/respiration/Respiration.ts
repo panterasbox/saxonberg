@@ -157,7 +157,7 @@ export const RESPIRATION_DEFAULTS = {
    * under supply — faster with depth (Boyle: each breath at depth is
    * denser air). ⭐ Real seconds like every respiration interval (found by
    * the underwater browser walk): at 0.5 the generic six-unit tank, tuned
-   * when this ran on the 12× game clock, lasted twelve seconds. Now about
+   * when this ran on the game clock, lasted seconds. Now about
    * three minutes at the surface, a little over two at the cistern's bed.
    */
   TANK_TAP_PER_SEC: 1 / 30,
@@ -168,13 +168,13 @@ export const RESPIRATION_DEFAULTS = {
     channel: 'strangulation',
   } as Record<RespirationCause, string>,
   /**
-   * Dying window (REAL seconds, like every respiration interval) once the
-   * anoxia cascade turns lethal — handed to the game-time dying clock
-   * scaled up by the world's rate (see {@link reconcileAnoxiaCascade}).
-   * Short — the brain does not wait. ⭐ Lengthened by cold water (the
-   * dive reflex and a cold brain): see {@link coldWindowFactor}.
+   * Dying window (GAME seconds, like every dying clock — the one-clock
+   * build) once the anoxia cascade turns lethal: five game minutes, about
+   * seventy real seconds. Short — the brain does not wait. ⭐ Lengthened by
+   * cold water (the dive reflex and a cold brain): see
+   * {@link coldWindowFactor}.
    */
-  DYING_WINDOW_SEC: 90,
+  DYING_WINDOW_SEC: 300,
 };
 
 /** The deaths that are the breath's own — air rescues them. */
@@ -1522,15 +1522,11 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         }
         record.elapsed += elapsedSec;
         if (record.elapsed >= RESPIRATION_DEFAULTS.ANOXIA_LETHAL_SEC) {
-          // ⭐⭐ The rescue window is a REAL-time window (found by the
-          // underwater browser walk): the dying clock counts game-seconds,
-          // so a 90 s window handed over raw was 7½ real seconds at 12× —
-          // a drowned diver died before anyone could reach the line.
+          // ⭐ The rescue window is game seconds, as every dying clock's
+          // is; cold water lengthens it.
           host.beginDying(
             RESPIRATION_DEFAULTS.DEATH_CAUSE_BY_CAUSE[cause],
-            WorldClockApi.toGameSeconds(
-              RESPIRATION_DEFAULTS.DYING_WINDOW_SEC * this.coldWindowFactor(),
-            ),
+            RESPIRATION_DEFAULTS.DYING_WINDOW_SEC * this.coldWindowFactor(),
           );
           return true;
         }
@@ -1561,10 +1557,10 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       // ⭐⭐ A held breath runs on REAL seconds (underwater, found by the
       // drive): it is something the player does at the keyboard. On the
-      // game clock a full breath at 12× was six real seconds — not time
-      // to type one command — and two divers blacked out before they
-      // could speak. Every respiration interval (the store, the urge, the
-      // drowning response, the rescue window, the tread, the gas) reads
+      // game clock a full breath was a few real seconds — not time to
+      // type one command — and two divers blacked out before they could
+      // speak. Every respiration interval (the store, the urge, the
+      // drowning response, the tread, the gas) reads
       // this clock, so dividing it once makes them all human-time. The
       // charged shell's standby draw is the precedent (`Charge.standbyDraw`).
       return WorldClockApi.toRealSeconds(WorldClockApi.getNow().rawValue());

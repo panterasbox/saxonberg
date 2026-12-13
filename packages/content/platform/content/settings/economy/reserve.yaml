@@ -8,9 +8,9 @@
 # predict the reserve's next act, which is the test for a rule versus a
 # person.
 #
-# Rates are quoted PER GAME-YEAR — a game-year is a real month at 12×, so
-# five per cent compounds visibly inside one — and rendered with the
-# real-month equivalent beside them wherever a player reads them.
+# Rates are quoted PER GAME-YEAR — the calendar's 360 game days — and
+# rendered with a game-year's real span beside them wherever a player
+# reads them (computed from the world's rate, never written out).
 settings:
   # Lane two — the perpetual: money per active member (minor units). The
   # reserve buys the state's perpetual up to this × the active member

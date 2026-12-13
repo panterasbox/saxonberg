@@ -89,8 +89,8 @@ const WORN_TOPIC = 'act.deed';
 
 /**
  * Charge dials with seeded-literal fallbacks (pre-warm / test safe).
- * **Every rate carries its unit in its name** — the 12× game-time factor
- * is where a dishonest number would hide.
+ * **Every rate carries its unit in its name** — the gap between game time
+ * and real time is where a dishonest number would hide.
  */
 export const CHARGE_DEFAULTS = {
   /**

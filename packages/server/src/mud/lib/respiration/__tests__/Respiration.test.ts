@@ -202,7 +202,7 @@ describe('RespirationMixin — the crisis core', () => {
     // Nobody comes. (`tick` counts emission intervals, not seconds, and
     // `getLifecycleState` does not reconcile — the band read is what
     // drives the clock forward and resolves the expiry.)
-    tick(120);
+    tick(Math.ceil(RESPIRATION_DEFAULTS.DYING_WINDOW_SEC / (TICK_MS / 1000)) + 30);
     expect(c.getConditionBand()).toBe('dead');
     expect(c.getLifecycleState()).toBe('dead');
     expect(c.getCauseOfDeath()).toBe('asphyxiation');
@@ -454,7 +454,7 @@ describe('RespirationMixin — the crisis core', () => {
     expect(windowSec).toBeCloseTo(RESPIRATION_DEFAULTS.DYING_WINDOW_SEC * 2.5, 5);
   });
 
-  it('⭐⭐ the rescue window is REAL time — the game-time dying clock gets it scaled by the world rate (underwater walk)', async () => {
+  it('⭐⭐ the rescue window is GAME time, as every dying clock is — the world rate does not scale it (one-clock W3)', async () => {
     const c = makeStuff(() => new TestCharacter());
     ContainmentApi.move(c, room('water'));
     const cold = { tag: 'water', substance: 'water', immersed: true, atSurface: false, temperatureK: 276, depthM: 4, waterRef: null };
@@ -473,7 +473,8 @@ describe('RespirationMixin — the crisis core', () => {
     vi.spyOn(WorldClockApi, 'toGameSeconds').mockImplementation((realS) => realS * 12);
     await d.reassess();
     tick(120 * 12);
-    expect(dying12.mock.calls[0]![1] as number).toBeCloseTo(unscaled * 12, 5);
+    // …but the window handed to the dying clock is the same game seconds.
+    expect(dying12.mock.calls[0]![1] as number).toBeCloseTo(unscaled, 5);
   });
 
   it('⭐⭐ brought up into air inside the window, a drowning body is rescued — the dying record goes (underwater walk)', async () => {

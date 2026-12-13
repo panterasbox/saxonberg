@@ -221,9 +221,17 @@ export const METABOLIC_DEFAULTS = {
   /** Default solid-food portion per discrete edible item (litres). */
   EAT_PORTION_LITRES: 0.4,
 
-  /** Basal drain (`%`-points per game-minute at the reference mass). */
-  BASAL_SATIATION_PER_MIN: 0.02,
-  BASAL_HYDRATION_PER_MIN: 0.03,
+  /**
+   * Basal drain (`%`-points per game-minute at the reference mass), set by
+   * the one-clock build from a body's day in GAME time. Satiation: three
+   * plain meals a game day (a 0.4 L portion ≈ 25 points) ≈ 79 points, so
+   * eight game hours cost about 26 — one meal — and a full bar empties in
+   * about 30 game hours. Hydration: about 1.8 L drunk a game day at 120
+   * points a liter, so eight game hours cost 72 — from full, *thirsty* — and
+   * a full bar empties in about 11.
+   */
+  BASAL_SATIATION_PER_MIN: 0.055,
+  BASAL_HYDRATION_PER_MIN: 0.15,
 
   /**
    * ⭐⭐ **Plasma restoration** — the answer to "you can stop a bleed but
@@ -271,8 +279,11 @@ export const METABOLIC_DEFAULTS = {
   /** Endurance above this `%` clears `collapse` (acute, reversible). */
   COLLAPSE_CLEAR_PCT: 10,
 
-  /** Lethal accrual (game-seconds floored) before the death seam fires. */
-  STARVATION_LETHAL_SEC: 24 * 3600,
+  /**
+   * Lethal accrual (game-seconds floored) before the death seam fires.
+   * Death by hunger takes weeks: 21 game days at the floor.
+   */
+  STARVATION_LETHAL_SEC: 21 * 24 * 3600,
 
   /**
    * ⭐⭐ **The partition leg** (farmstead D24/P7) — how fast the body
@@ -280,8 +291,7 @@ export const METABOLIC_DEFAULTS = {
    *
    * `satiation` is HOURS and `flesh` is MONTHS, and these two numbers are
    * what make that sentence true. A body living at nothing loses its
-   * whole fat cover in about **90 game days** (three game months, a real
-   * week at the shipped scale); a body living in surplus puts it back in
+   * whole fat cover in about **90 game days** (three game months); a body living in surplus puts it back in
    * about **150**. ⚠ Losing is faster than gaining, which is both
    * physiologically true and the honest way round for a game: you can
    * ruin an animal in a hard winter far quicker than you can fatten it.
@@ -300,8 +310,12 @@ export const METABOLIC_DEFAULTS = {
    */
   FLESH_SURPLUS_AT: 70,
   FLESH_DEFICIT_AT: 25,
-  /** Dehydration kills faster than starvation. */
-  DEHYDRATION_LETHAL_SEC: 8 * 3600,
+  /**
+   * Dehydration kills faster than starvation: 61 game hours at the floor,
+   * so with a full bar emptying in about 11, death comes about three game
+   * days after the last drink.
+   */
+  DEHYDRATION_LETHAL_SEC: 61 * 3600,
 
   /**
    * Fraction of a toxin burden an antidote removes in one shot (the
@@ -322,9 +336,9 @@ export const METABOLIC_DEFAULTS = {
   /**
    * Dying window (game-seconds) for starvation / dehydration / toxin.
    * Generous: these are slow deaths, and the last stretch of one should be
-   * long enough that help is a real possibility.
+   * long enough that help is a real possibility: one game hour.
    */
-  DYING_WINDOW_SEC: 600,
+  DYING_WINDOW_SEC: 3600,
 
   /**
    * ⭐ **Marrow regrowth** (blood build D11) — how fast the donation

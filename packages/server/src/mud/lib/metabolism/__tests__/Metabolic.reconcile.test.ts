@@ -16,6 +16,7 @@ import "../../../platform/idea/registry/WorldClockRegistry"; // register the reg
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { Postures } from "../../slot/Postured";
+import { METABOLIC_DEFAULTS } from "../Metabolic";
 
 let clockS = 0;
 
@@ -142,8 +143,8 @@ describe("MetabolicMixin reconcile — basal drain", () => {
     c.setMass(Quantity.of(70, "kg"));
     sat(c);
     advance(c, 6000); // 100 game-min
-    // basal satiation = 0.02 %/min * 100 min * 1 * 1 = 2.0
-    expect(100 - sat(c)).toBeCloseTo(2.0, 1);
+    // basal satiation = BASAL_SATIATION_PER_MIN * 100 min * 1 * 1
+    expect(100 - sat(c)).toBeCloseTo(METABOLIC_DEFAULTS.BASAL_SATIATION_PER_MIN * 100, 1);
   });
 });
 

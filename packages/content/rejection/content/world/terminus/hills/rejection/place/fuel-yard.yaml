@@ -54,9 +54,8 @@ data:
     - /trade/forestry/thing/billhook
     - /trade/forestry/thing/felling-axe
     # ⚠⚠ **Four baskets of finished charcoal, and they are a PROP, not a
-    # supply.** A burn takes three game days (`BURN_MS`), which is six
-    # real hours at the default clock — so nobody can char their own fuel
-    # inside a session, and the collier has an `idles` brain rather than
+    # supply.** A burn takes three game days (`BURN_MS`) — so nobody can
+    # char their own fuel while they wait at the clamp, and the collier has an `idles` brain rather than
     # a producer one. Without these the iron rung is unreachable in
     # practice: you would be standing at a furnace you cannot light a
     # charge in.

@@ -381,7 +381,6 @@ per item; paths are from the repo root.
 - `packages/server/src/mud/lib/magic/Charged.ts` `reconcileCharge` — the always-on standby draw, real watts over real seconds (`toRealSeconds` into `Charge.standbyDraw`, which takes real seconds).
 - `packages/content/arcana/src/lib/ManaPowered.ts` `reconcileStandby` — the same standby draw for a mana-powered host; one-for-one when no clock runs.
 - `packages/server/src/mud/lib/respiration/Respiration.ts` `respirationNowSeconds` — a held breath is done at the keyboard, so every respiration interval runs on real seconds (`toRealSeconds`).
-- `packages/server/src/mud/lib/respiration/Respiration.ts` anoxia → `beginDying` — the rescue window is 90 real seconds handed to the game-second dying clock (`toGameSeconds`; W3 makes it game seconds).
 - `packages/server/src/mud/lib/respiration/RespirationDrain.ts` `breathBeatMs` — the breath's beat is a real interval written as a game-ms emission, never finer than one real interval (`toGameSeconds`).
 - `packages/server/src/mud/lib/spatial/Line.ts` `nowS` — a line's tug signals are read in real seconds, as the breath is (`toRealSeconds`).
 - `packages/content/trade-diving/src/behavior/tends.ts` — the tender counts a diver's silence in the line's real seconds (`toRealSeconds`).
@@ -394,7 +393,7 @@ per item; paths are from the repo root.
 
 Every constant below is the length of a durative act in **game** milliseconds, run through
 `SchedulerRegistry.elapsedFraction`. Verdict for all: **unchanged in game time; takes 2.8× longer in real time at
-4.25×.** ⚠ marks the four whose comments state a real-time intent (reworded in W3).
+4.25×.** ⚠ marks the four whose comments stated a real-time intent (reworded in game time, W3 ✅).
 
 - `packages/server/src/mud/platform/idea/cmd/crafting/SteepController.ts` — `STEEP_MS`
 - `packages/server/src/mud/platform/idea/cmd/crafting/BatheController.ts` — `BATHE_MS`
@@ -457,37 +456,38 @@ unaffected.
 
 Verdicts: **W2** — text a player reads, changed when the scale moves; **W3** — a comment reworded in game terms, the
 value unchanged; **real** — real time by design, unaffected; **W3?** — a code comment stating 12× arithmetic that the
-plan's consumer table does not list (reword with W3's pass).
+plan's consumer table does not list (reword with W3's pass). **✅ — W3 done (one-clock W3):** every W3 item below is
+reworded in game time, its value unchanged unless it says so.
 
 Settings:
-- `packages/content/platform/content/settings/world/expanse.yaml` `expanse.watchGameHours` — W3 (*"twenty real minutes"*).
-- `packages/content/platform/content/settings/world/transport.yaml` `transport.defaultEdgeMinutes` — W3.
-- `packages/content/platform/content/settings/world/ship.yaml` `ship.leak.*` — W3; noted for playtest (a weekend is 10.6 game days now, not 24).
-- `packages/content/platform/content/settings/social/renown.yaml` `renown.receptionWindowS` — W3 (*"about two real hours"*).
-- `packages/content/platform/content/settings/economy/reserve.yaml` — W3 (*"a game-year is a real month at 12×"*).
-- `packages/content/platform/content/settings/economy/husbandry.yaml` `husbandry.vigorTauSec` — W3 (value re-derived there, W3 item 2).
+- `packages/content/platform/content/settings/world/expanse.yaml` `expanse.watchGameHours` — W3 ✅ (reworded).
+- `packages/content/platform/content/settings/world/transport.yaml` `transport.defaultEdgeMinutes` — W3 ✅ (reworded).
+- `packages/content/platform/content/settings/world/ship.yaml` `ship.leak.*` — W3 ✅ (reworded); noted for playtest (a weekend is 10.6 game days now, not 24).
+- `packages/content/platform/content/settings/social/renown.yaml` `renown.receptionWindowS` — W3 ✅ (reworded).
+- `packages/content/platform/content/settings/economy/reserve.yaml` — W3 ✅ (reworded).
+- `packages/content/platform/content/settings/economy/husbandry.yaml` `husbandry.vigorTauSec` — W3 ✅ (172800, two game days).
 - `packages/content/platform/content/settings/economy/treasury.yaml` estate absence — real (real days by design).
 
 Law and player-facing text:
 - `packages/content/compact-law/content/law/rules/world-clock.yaml` l.5, l.16, l.31–34, l.37, l.42 — W2 (provision 1.2 replaced; *"five real minutes"* of the snapshot cadence is real and stays).
 - `packages/content/trade-ranching/content/trade/ranching/cmd/ranching/milk.yaml` help — W2.
 - `packages/content/trade-ranching/content/concepts/husbandry-clock.yaml` summary, l.15 — W2.
-- `packages/server/src/mud/lib/banking/Terms.ts` l.119–128 *"(a real month)"* — W2.
-- `packages/server/src/mud/platform/idea/api/ContractLogic.ts:1149` *"(a real month)"* — W2.
-- `packages/server/src/mud/platform/idea/cmd/banking/reserve/ReserveDashboardController.ts:57` — W2.
+- `packages/server/src/mud/lib/banking/Terms.ts` l.119–128 *"(a real month)"* — W3 ✅ (a game-year's real span computed through `toRealSeconds` + `GrammarApi.aboutSpan`).
+- `packages/server/src/mud/platform/idea/api/ContractLogic.ts:1149` *"(a real month)"* — W3 ✅ (a game-year's real span computed through `toRealSeconds` + `GrammarApi.aboutSpan`).
+- `packages/server/src/mud/platform/idea/cmd/banking/reserve/ReserveDashboardController.ts:57` — W3 ✅ (a game-year's real span computed through `toRealSeconds` + `GrammarApi.aboutSpan`).
 - ⚠ `packages/content/terminus/content/world/terminus/city/counting-houses/banking-hall.yaml:48` the rate board, *"A GAME-YEAR (A REAL MONTH)"* — W2; player-facing description text, **not in the plan's list**.
 - `packages/content/compact-law/content/law/interpretation-act.yaml:102`, `estate-act.yaml:5` — real (estate clocks in real days).
 
 Content comments:
-- `packages/content/trade-farming/content/trade/farming/thing/plant/peace-lily.yaml` l.3–7, l.39 — W3 (W3 item 2).
-- `packages/content/trade-forestry/content/trade/forestry/thing/plant/oak-standard.yaml:8`, `ash-standard.yaml:8` — W3.
-- `packages/content/trade-forestry/content/trade/forestry/thing/plant/hazel-stool.yaml:9` — W3.
-- `packages/content/rejection/content/world/terminus/hills/rejection/thing/fuel-yard-panel.yaml:19` — W3.
-- `packages/content/rejection/content/world/terminus/hills/rejection/place/fuel-yard.yaml:58` — W3 (the `BURN_MS` price).
-- `packages/content/trade-distilling/content/maturation-profiles/whiskey-aging.yaml:13` — W3.
-- `packages/content/generic-objects/content/stuff/thing/gear/hollis-pal.yaml:27` — W3.
-- `packages/content/terminus/content/world/terminus/city/counting-houses/bank-counter.yaml:42` — W3.
-- `packages/content/transport/content/archetypes/passenger-conveyance.yaml:6` *"five real minutes"* — W3?.
+- `packages/content/trade-farming/content/trade/farming/thing/plant/peace-lily.yaml` l.3–7, l.39 — W3 ✅ (reworded, corrected to its 0.35 L pot).
+- `packages/content/trade-forestry/content/trade/forestry/thing/plant/oak-standard.yaml:8`, `ash-standard.yaml:8` — W3 ✅ (reworded).
+- `packages/content/trade-forestry/content/trade/forestry/thing/plant/hazel-stool.yaml:9` — W3 ✅ (reworded).
+- `packages/content/rejection/content/world/terminus/hills/rejection/thing/fuel-yard-panel.yaml:19` — W3 ✅ (reworded).
+- `packages/content/rejection/content/world/terminus/hills/rejection/place/fuel-yard.yaml:58` — W3 ✅ (reworded).
+- `packages/content/trade-distilling/content/maturation-profiles/whiskey-aging.yaml:13` — W3 ✅ (reworded).
+- `packages/content/generic-objects/content/stuff/thing/gear/hollis-pal.yaml:27` — W3 ✅ (reworded).
+- `packages/content/terminus/content/world/terminus/city/counting-houses/bank-counter.yaml:42` — W3 ✅ (reworded).
+- `packages/content/transport/content/archetypes/passenger-conveyance.yaml:6` *"five real minutes"* — W3 ✅ (reworded).
 - Business shift schedules, *"⭐ Real hours (envelope S8)"* (22 rows, 26 schedules, under `terminus`, `rejection`, `hearthworks`, `hearts-delight`, `trade-haulage`; `rejection/.../foundry-business.yaml:3`) — **game hours; no change.** *"Real"* there means *realistic*, not
   wall-clock: the envelope build (S8, `277dc0584d`) moved 22 houses off `[0, 24]` onto a trade's hours of the game
   day (a baker `[4, 14]`, works floors `[6, 18]`), read by `ShiftSchedule` against the world calendar's hour, so
@@ -495,15 +495,15 @@ Content comments:
 
 Code comments:
 - `packages/server/src/mud/api/worldclock.ts:187`, `platform/idea/registry/WorldClockRegistry.ts:752–755`, `packages/server/src/backend/TestHooks.ts:48`, `packages/server/src/services/auth/TestAuthRoutes.ts:40` — W2 (W2 item 4).
-- `packages/server/src/mud/lib/respiration/Respiration.ts:160, 1527, 1564`, `RespirationDrain.ts:34` — W3 (the window moves to game seconds there).
-- `packages/server/src/mud/lib/magic/Charge.ts:44`, `Charged.ts:92` — W3?.
-- `packages/server/src/mud/lib/supply/Battery.ts:29` — W3?.
-- `packages/server/src/mud/lib/husbandry/Producing.ts:32`, `Handling.ts:54`, `Growing.ts:148` — W3?.
-- `packages/server/src/mud/lib/ground/Improvable.ts:178–180, 454` — W3?.
-- `packages/server/src/mud/lib/metabolism/Metabolic.ts:284` — W3 (rates re-derived there).
-- `packages/server/src/mud/platform/idea/species/Species.ts:186–187` — W3?.
-- `packages/content/trade-quarrying/src/place/Turbary.ts:56, 98, 114` — W3?.
-- `packages/content/transport/src/idea/FerryService.ts:92` — W3?.
+- `packages/server/src/mud/lib/respiration/Respiration.ts:160, 1527, 1564`, `RespirationDrain.ts:34` — W3 ✅ (the window is game seconds; no conversion there).
+- `packages/server/src/mud/lib/magic/Charge.ts:44`, `Charged.ts:92` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/supply/Battery.ts:29` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/husbandry/Producing.ts:32`, `Handling.ts:54`, `Growing.ts:148` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/ground/Improvable.ts:178–180, 454` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/metabolism/Metabolic.ts:284` — W3 ✅ (rates re-derived there).
+- `packages/server/src/mud/platform/idea/species/Species.ts:186–187` — W3 ✅ (reworded).
+- `packages/content/trade-quarrying/src/place/Turbary.ts:56, 98, 114` — W3 ✅ (reworded).
+- `packages/content/transport/src/idea/FerryService.ts:92` — W3 ✅ (reworded).
 - `packages/server/src/mud/lib/calendar/CalendarEntry.ts:16`, `lib/time/WallTime.ts:8`, `lib/character/Avatar.ts:2052, 2109`, `platform/idea/api/PlayerLogic.ts:330`, `api/player.ts:158`, `lib/config/AppSettings.ts:401–405` — real.
 
 ---

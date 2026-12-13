@@ -134,17 +134,17 @@ that knows the mechanism knows the number:
 
 | cause | window | home |
 |---|---|---|
-| asphyxiation | 90 s | `RESPIRATION_DEFAULTS` |
-| electrocution | 90 s | `HARM_DEFAULTS` |
-| exsanguination | 120 s | `HARM_DEFAULTS` |
-| hypo/hyperthermia | 300 s | `THERMAL_DEFAULTS` |
-| starvation / dehydration / toxin | 600 s | `METABOLIC_DEFAULTS` |
+| asphyxiation | 300 s (× the cold factor) | `RESPIRATION_DEFAULTS` |
+| electrocution | 300 s | `HARM_DEFAULTS` |
+| exsanguination | 300 s | `HARM_DEFAULTS` |
+| hypo/hyperthermia | 1800 s | `THERMAL_DEFAULTS` |
+| starvation / dehydration / toxin | 3600 s | `METABOLIC_DEFAULTS` |
+| a vital organ gone | 30 s | `HARM_DEFAULTS` |
+| no opinion (the default) | 180 s | `HARM_DEFAULTS` |
 
-Slow deaths leave the longest chance that someone reaches you.
-
-> ⚠⚠ **These are GAME seconds** (the record ticks on the world clock), so at 12× the real windows
-> run 2.5 s to 50 s — a bleed-out leaves time for about one typed command. Found 2026-10-29; the
-> proposed fix is encounter pace → [pace-slate](../slates/engine/pace-slate.md).
+Slow deaths leave the longest chance that someone reaches you. **These are GAME
+seconds** (the record ticks on the world clock), set by the one-clock build: at
+4.25× a bleed-out's five game minutes are about seventy real seconds.
 
 ### The clock runs while you are disconnected
 

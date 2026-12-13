@@ -41,8 +41,8 @@
  * ## Units — τ, and why the catalog still says `'pt'`
  *
  * **Charge is tau (τ). Time is GAME seconds.** Every rate constant here
- * carries its unit in its name, because the 12× game-time factor is the
- * single likeliest place for a dishonest number to hide — a rate quoted
+ * carries its unit in its name, because the gap between game time and
+ * real time is the single likeliest place for a dishonest number to hide — a rate quoted
  * per month must be divided through before it can be compared to a
  * physical one.
  *

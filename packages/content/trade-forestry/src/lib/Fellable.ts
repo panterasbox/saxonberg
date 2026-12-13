@@ -43,7 +43,7 @@ import type Bole from '../thing/Bole';
 /** The marker `MixinApi.isActive` reads. */
 export const FELLABLE_MIXIN = 'FellableMixin';
 
-/** Game-ms a felling takes — 2.5 real seconds at the default 12×. */
+/** Game-ms a felling takes — half a game minute. */
 export const FELL_MS = 30_000;
 /** Endurance points a felling costs. */
 export const FELL_COST = 10;

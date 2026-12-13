@@ -77,9 +77,9 @@ export const CONVERSION_CALLERS: Readonly<Record<string, number>> = {
   // A haul's effort and a swim's crossing are real seconds, engaged as game ms.
   "packages/server/src/mud/platform/idea/cmd/inventory/cordage/PullController.ts": 1,
   "packages/server/src/mud/platform/idea/cmd/movement/LocomotionControllerBase.ts": 1,
-  // A held breath is done at the keyboard: respiration's intervals, the
-  // rescue window handed to the dying clock, the breath's beat.
-  "packages/server/src/mud/lib/respiration/Respiration.ts": 2,
+  // A held breath is done at the keyboard: respiration's intervals and the
+  // breath's beat. (Its rescue window is game seconds since one-clock W3.)
+  "packages/server/src/mud/lib/respiration/Respiration.ts": 1,
   "packages/server/src/mud/lib/respiration/RespirationDrain.ts": 1,
   // A sustained working's standby bill (real watts) and the body alarm's
   // real-ms courtesy schedule.
@@ -102,6 +102,10 @@ export const CONVERSION_CALLERS: Readonly<Record<string, number>> = {
   "packages/server/src/mud/lib/calendar/CalendarEntry.ts": 1,
   // The wire harness's test-clock route answers the scale (one-clock W1).
   "packages/server/src/backend/TestHooks.ts": 1,
+  // A rate quoted per game-year says what that is in real time — the
+  // counter's rate, a loan paper's face, the Governor's dashboard all word
+  // it through `Terms.describeRatePerGameYear` (one-clock W3).
+  "packages/server/src/mud/lib/banking/Terms.ts": 1,
 };
 
 /** The total of {@link CONVERSION_CALLERS} — the ratchet's ceiling. */

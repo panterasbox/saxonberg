@@ -361,7 +361,7 @@ describe('Plant — the growing object', () => {
     const p = makePlant(lilyProfile());
     ContainmentApi.move(p, room);
     expect(p.getVigor()).toBeGreaterThan(0);
-    setNow(60 * DAY);
+    setNow(1 * DAY); // a game day: declining, not yet dead (one-clock W3)
     // Unpotted is not a ROOT constraint (that would double-punish); it is
     // a water one, because nothing holds moisture for it.
     expect(p.getLimitingFactor()).toBe('water');
@@ -390,13 +390,13 @@ describe('Plant — the growing object', () => {
       staying.waterPlant(1);
       moving.waterPlant(1);
     }
-    // Move the moving one's pot into the dark, mid-window.
+    // Move the moving one's pot into the dark, mid-window — for two game
+    // days, not forty: on the one clock a lily starves of light inside a
+    // few game days (one-clock W3).
     ContainmentApi.move(potB, dark);
-    for (let d = 24; d <= 60; d += 4) {
-      setNow(d * DAY);
-      staying.waterPlant(1);
-      moving.waterPlant(1);
-    }
+    setNow(22 * DAY);
+    staying.waterPlant(1);
+    moving.waterPlant(1);
 
     expect(moving.getVigor()).toBeLessThan(staying.getVigor());
     expect(moving.getLimitingFactor()).toBe('light');
@@ -416,17 +416,17 @@ describe('Plant — the growing object', () => {
     pot(p, clay);
     p.getVigor();
 
-    setNow(40 * DAY);
+    setNow(1 * DAY); // a game day shut in (one-clock W3: forty would kill it)
     p.waterPlant(1);
     // The closed lid is an honest dark: the light axis bites.
     expect(p.getLimitingFactor()).toBe('light');
 
     // Open it and the same box reads the room's light again.
     locker.setOpen(true);
-    setNow(41 * DAY);
-    p.waterPlant(1);
-    setNow(120 * DAY);
-    p.waterPlant(1);
+    for (let d = 2; d <= 20; d += 2) {
+      setNow(d * DAY);
+      p.waterPlant(1);
+    }
     expect(p.getLimitingFactor()).toBeNull();
   });
 

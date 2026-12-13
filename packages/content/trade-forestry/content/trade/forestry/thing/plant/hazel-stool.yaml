@@ -6,7 +6,7 @@
 # cutting`), the cycle settles, the next reconcile re-latches flowering
 # and the set fills at the limiting rate over `fruitFillDays: 360`; at
 # full satisfaction the stool is cuttable again in exactly a game year
-# (thirty real days), later if the panel is stressed. Real hazel is
+# (360 game days), later if the panel is stressed. Real hazel is
 # seven years; the game's 1:7 ratio puts a stool planted from a nut at
 # cuttable after one game year too (`daysToStage.mature: 360`).
 #

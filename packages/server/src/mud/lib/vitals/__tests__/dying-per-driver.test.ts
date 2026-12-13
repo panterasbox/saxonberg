@@ -152,11 +152,40 @@ describe('each driver opens a window rather than ending the story', () => {
     ]);
     expect(windows.size).toBeGreaterThan(2);
 
-    // Suffocation is the fastest; the slow deaths leave the longest chance
-    // that someone reaches you.
+    // The acute deaths are the shortest; the slow deaths leave the longest
+    // chance that someone reaches you.
     expect(RESPIRATION_DEFAULTS.DYING_WINDOW_SEC).toBeLessThan(
       METABOLIC_DEFAULTS.DYING_WINDOW_SEC,
     );
+  });
+
+  it('⭐ each window is the length the one-clock build set, in game seconds (W3)', () => {
+    expect(HARM_DEFAULTS.EXSANGUINATION_DYING_WINDOW_SEC).toBe(300);
+    expect(HARM_DEFAULTS.ELECTROCUTION_DYING_WINDOW_SEC).toBe(300);
+    expect(RESPIRATION_DEFAULTS.DYING_WINDOW_SEC).toBe(300);
+    expect(THERMAL_DEFAULTS.DYING_WINDOW_SEC).toBe(1800);
+    expect(METABOLIC_DEFAULTS.DYING_WINDOW_SEC).toBe(3600);
+    expect(HARM_DEFAULTS.DYING_WINDOW_SEC_DEFAULT).toBe(180);
+    expect(HARM_DEFAULTS.VITAL_ORGAN_LOSS_DYING_WINDOW_SEC).toBe(30);
+  });
+
+  it('⭐ an untreated body dies at its window, not before — per driver (one-clock W3)', () => {
+    for (const [cause, window] of [
+      ['exsanguination', HARM_DEFAULTS.EXSANGUINATION_DYING_WINDOW_SEC],
+      ['electrocution', HARM_DEFAULTS.ELECTROCUTION_DYING_WINDOW_SEC],
+      ['asphyxiation', RESPIRATION_DEFAULTS.DYING_WINDOW_SEC],
+      ['hypothermia', THERMAL_DEFAULTS.DYING_WINDOW_SEC],
+      ['dehydration', METABOLIC_DEFAULTS.DYING_WINDOW_SEC],
+    ] as const) {
+      const c = body();
+      c.beginDying(cause, window);
+      tick(c, window - 5);
+      expect(c.getLifecycleState()).not.toBe('dead');
+      expect(c.isDying()).toBe(true);
+      tick(c, 10);
+      expect(c.getLifecycleState()).toBe('dead');
+      expect(c.getCauseOfDeath()).toBe(cause);
+    }
   });
 
   it('a driver with no opinion gets the default window', () => {

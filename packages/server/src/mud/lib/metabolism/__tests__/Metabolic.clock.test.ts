@@ -70,17 +70,20 @@ describe("MetabolicMixin clock freeze — presence", () => {
     connect(b);
     advance(b, 600); // 10 game-min of present play
     const drop = 100 - sat(b);
-    // Only the 10 post-reconnect minutes drained (~0.02%/min), not the
-    // 200 absent minutes.
+    // Only the 10 post-reconnect minutes drained (~0.055%/min), not the
+    // 200 absent minutes (~11).
     expect(drop).toBeGreaterThan(0);
-    expect(drop).toBeLessThan(0.5);
+    expect(drop).toBeLessThan(1);
   });
 
   // ⭐ Rule changed (sleep D14): this was "a far-past gap (logout/relog)
   // accrues nothing" — the guard that dropped a present player's long gap.
   // A logout is billed as a night at the return now (`Avatar.wakeFromAbsence`,
   // bounded, with a floor); a body that is PRESENT across a long gap lived it.
-  it("a far-past gap on a present body accrues the whole gap (sleep D14)", () => {
+  it("a far-past gap on a present body accrues the whole gap (sleep D14)", async () => {
+    // A gap this long empties the hydration bar (one-clock W3), so the
+    // thirst condition it spawns must be resident.
+    await standShippedConditions();
     const b = makeStuff(() => new TestBody());
     connect(b); // present
     sat(b); // seed

@@ -175,10 +175,9 @@ const OWING_PHRASE: Readonly<Record<ImprovementJob, string>> = {
  * *sour again*, which is exactly what walking onto an abandoned farm
  * looks like.
  *
- * ⚠ Stated per GAME day (D89). At the shipped scale a game day is two
- * real hours, so clearing at 0.004/game-day is a full reversion in about
- * 250 game days — a bit under nine real days of total neglect. Slow
- * enough to be a slope; fast enough that a derelict farm exists.
+ * ⚠ Stated per GAME day (D89): clearing at 0.004/game-day is a full
+ * reversion in about 250 game days of total neglect. Slow enough to be a
+ * slope; fast enough that a derelict farm exists.
  */
 /**
  * Progress at which a job counts as done (see `Improvable.isComplete`).
@@ -451,7 +450,7 @@ export function ImprovableMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
      *
      * ⚠ **No far-past guard**, deliberately. The family clock's guard is
      * for the INHABITED BODY alone; land reverts over the whole absence,
-     * which is the entire point — a farm you left for a real month has
+     * which is the entire point — a farm you left for a game season has
      * gone back, and that is how a derelict holding gets into the world.
      */
     public reconcileImprovement(): void {

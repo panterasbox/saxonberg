@@ -292,12 +292,6 @@ export interface Trauma {
 export const HARM_DEFAULTS = {
   /** energy → severity (magnitude-only; mechanism is NOT scored in v1). */
   SEVERITY_PER_ENERGY: 1,
-  /**
-   * Nominal wound integration step (real-ms). Progression is
-   * reconcile-on-read (no live cadence), but tests advance the manual
-   * clock by this step; the DRAIN is computed in game-time.
-   */
-  TICK_INTERVAL_MS: 5_000,
   /** Laceration bleed: blood litres lost per game-second per unit severity. */
   BLEED_PER_SEC: 0.002,
   /** ⭐ Foreign-body bleed (D6): fraction of the laceration rate an
@@ -634,10 +628,13 @@ export const HARM_DEFAULTS = {
    * enough that it is a scramble.
    */
   DYING_WINDOW_SEC_DEFAULT: 180,
-  /** Bleeding out: the fastest of them. */
-  EXSANGUINATION_DYING_WINDOW_SEC: 120,
-  /** Cardiac arrest from a fibrillating current — faster still. */
-  ELECTROCUTION_DYING_WINDOW_SEC: 90,
+  /**
+   * Bleeding out: five game minutes (the one-clock build) — about seventy
+   * real seconds, time for a bystander to press the wound.
+   */
+  EXSANGUINATION_DYING_WINDOW_SEC: 300,
+  /** Cardiac arrest from a fibrillating current: five game minutes too. */
+  ELECTROCUTION_DYING_WINDOW_SEC: 300,
   /**
    * ⭐⭐ **A vital organ is GONE** — a missing part that governs
    * consciousness, circulation or respiration (a severed head; a future

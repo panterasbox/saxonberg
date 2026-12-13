@@ -30,7 +30,15 @@ import '../../../platform/idea/registry/WorldClockRegistry';
 import { standBlankConditions } from './conditions';
 
 // load-on-use W6: the rows these bodies' cascades cite, there and blank.
-beforeEach(() => standBlankConditions('/platform/idea/Condition/circulation/hypovolemic-shock'));
+// A day and more of living empties the hunger and thirst bars on the one
+// clock's rates (one-clock W3), so their conditions stand too.
+beforeEach(() =>
+  standBlankConditions(
+    '/platform/idea/Condition/circulation/hypovolemic-shock',
+    '/platform/idea/Condition/metabolism/starvation',
+    '/platform/idea/Condition/metabolism/dehydration',
+  ),
+);
 
 const HOUR = 3600;
 const BASE = 2_000_000;
@@ -213,8 +221,12 @@ describe('VitalsMixin — the in-host infection arm', () => {
       symptomsAt: gameNow(),
     });
     live(body, 40 * HOUR);
+    // Only the pathogen's record is asked after: forty game hours also
+    // leave the body hungry and thirsty on the one clock's rates (W3).
     expect(
-      body.getConditions().filter((c) => c.kind === 'affliction'),
+      body
+        .getConditions()
+        .filter((c) => c.kind === 'affliction' && c.templatePath === gonePath),
     ).toHaveLength(0);
   });
 

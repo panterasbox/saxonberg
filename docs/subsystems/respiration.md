@@ -64,14 +64,11 @@ tank tap and the `spo2` drain and recovery rates. The engagements' beat
 is real-time too (`EMISSION_INTERVAL_MS` × the scale — a beat every two
 real seconds). The charged shell's standby draw is the precedent.
 
-Two hand-offs cross back to game time, and each is scaled up by the world
-rate on the way out:
+One hand-off crosses back to game time, scaled up by the world rate on the
+way out. ⭐ **The dying window does not**: since the one-clock build it is
+`DYING_WINDOW_SEC` (300) **game** seconds × the cold factor, handed to the
+[mortality](./mortality.md) dying clock as it is, like every driver's window.
 
-- ⭐ **The dying window.** `DYING_WINDOW_SEC` (90, × the cold factor) is a
-  real-time window, but the [mortality](./mortality.md) dying clock counts
-  game-seconds — handed over raw it was 7½ real seconds at 12×, too short
-  for any rescue. `reconcileAnoxiaCascade` passes
-  `DYING_WINDOW_SEC × coldWindowFactor × scale` to `beginDying`.
 - The **timed crossing** a swim down the water takes (underwater.md):
   real seconds, run as a game-time step scaled by the world rate.
 
