@@ -1,10 +1,8 @@
 # The green room (saxonberg-city-slate § 8l item 16) — "not green; nobody's
 # ever is": red carpet, a worn leather sofa, a lit mirror, a row of screens,
-# a small ON AIR lamp that WATCHES THE SET (`OnAirSign.watches`, alpha-places
-# D19 — lit while somebody on the set is on the air), and the jar FOR THE
-# CREW (pooled tips — a `TipJar`, D16). The crew by a key with their seat
-# (D12); the guests' one-show pass is the show night's (non-goal). No
-# public side.
+# the padded door to the set, and the jar FOR THE CREW (pooled tips — a
+# `TipJar`, D16). The crew by a key with their seat (D12); the guests'
+# one-show pass is the show night's (non-goal). No public side.
 extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
 data:
@@ -13,7 +11,7 @@ data:
   keywords: [green, "green room", room, back]
   register: definite
   longDescription: |
-    Not green; nobody's ever is. A red carpet, a worn leather sofa the color of oxblood, and a mirror ringed with round white bulbs over a narrow shelf of combs and powder. Along one wall a row of screens stands on a long black console, and above the door to the set a small ON AIR lamp is fixed in a brass bezel. On the console sits a glass jar with a label lettered by hand: FOR THE CREW.
+    Not green; nobody's ever is. A red carpet, a worn leather sofa the color of oxblood, and a mirror ringed with round white bulbs over a narrow shelf of combs and powder. Along one wall a row of screens stands on a long black console, and at the far end the door to the set is padded in black leather and studded with brass, shut on the quiet beyond it. On the console sits a glass jar with a label lettered by hand: FOR THE CREW.
 
     The room is the studios' own.
   lighting:
@@ -44,5 +42,4 @@ data:
       door: /world/saxonberg/studio/thing/green-room-door
       kind: /world/saxonberg/idea/way-front
   props:
-    - /world/saxonberg/studio/thing/green-room-sign
     - /world/saxonberg/studio/thing/crew-jar

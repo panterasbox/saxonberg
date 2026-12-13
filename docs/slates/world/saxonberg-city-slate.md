@@ -605,7 +605,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
 16. **The green room** — *"not green; nobody's ever is"*: red carpet, a worn leather sofa, a lit mirror; **a row of
     screens** — the program, every platform's chat side by side, the moderation queue, **the questions the crew has
     lined up** (the viewer app's queue — the-show-as-a-pack slate), the rundown (⚠ the program document must carry the
-    rundown's segments — a small gap); a small ON AIR lamp; the jar FOR THE CREW (pooled tips). **The crew by a key with
+    rundown's segments — a small gap); ~~a small ON AIR lamp~~ (⛔ cut, the owner, 2026-12-12 — the set's sign is the one ON AIR); the jar FOR THE CREW (pooled tips). **The crew by a key with
     their seat; guests by a one-show pass** (a one-use credential, spent after). No public side.
 17. **The Mall** (two rooms) — the south half: close lawn between double rows of American elms meeting overhead, raked
     gravel, A Street off to the west, *"down the middle the grass is broken by nothing at all"* (monuments the Compact's

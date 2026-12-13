@@ -997,7 +997,6 @@ NotifyPolicyMixin._notifyRules = 0
 OdorMixin.smells = 0
 OfficeHolder.holderId = 0
 OfficeHolder.officeKey = 0
-OnAirSign.watches = 0
 OnCallMixin.call = 0
 OpticsMixin.lightAbsorption = 0
 OrganismMixin._speciesPath = 0

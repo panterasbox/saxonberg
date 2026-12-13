@@ -842,7 +842,7 @@ suite('alpha places — Saxonberg', () => {
     expect(after.text, after.text).toMatch(/door is locked\. MEMBERS\b/);
   }, 300_000);
 
-  it("step 13 [instant · staged] — the studio: the green room opens for the crew's seat only; ON AIR lit while live, in the set and over the green room's door; the payroll pays its crew", async () => {
+  it("step 13 [instant · staged] — the studio: the green room opens for the crew's seat only; the set's ON AIR sign lit while live; the payroll pays its crew", async () => {
     // The crew's seat, and the studio's account (the Treasury appropriates).
     mo = await at(mo.handle, SET);
     await appoint(mo, 'show-moderator', STUDIO, SET, new RegExp(`${named(mo)} is now show-moderator at Pantera's Box Studios\\.`, 'i'));
@@ -868,9 +868,8 @@ suite('alpha places — Saxonberg', () => {
     expectOk(on.r);
     expect(on.text, on.text).toContain("You clock on at Pantera's Box Studios. 1 zorkmid a game-hour.");
 
-    // Off air: both lamps dark.
+    // Off air: the set's sign is dark.
     expect((await say(tia, 'look sign')).text).toContain("It is dark — nobody in here is on the air.");
-    expect((await say(mo, 'look lamp')).text).toContain('It is dark — nobody in the set is on the air.');
     // A broadcaster on the set goes on air.
     const tag = String(Date.now() % 1_000_000);
     host = await at(uniqueHandle('ap-host'), SET, { linked: { twitch: `aphost${tag}` } });
@@ -881,9 +880,8 @@ suite('alpha places — Saxonberg', () => {
     expectOk(await host.cmd(`program run ${show}`));
     expectOk(await host.cmd('rodney start'));
     expect((await say(tia, 'look sign')).text).toContain('It is LIT — somebody in here is on the air.');
-    expect((await say(mo, 'look lamp')).text).toContain('It is LIT — somebody in the set is on the air.');
     expectOk(await host.cmd('rodney off'));
-    expect((await say(mo, 'look lamp')).text).toContain('It is dark — nobody in the set is on the air.');
+    expect((await say(tia, 'look sign')).text).toContain('It is dark — nobody in here is on the air.');
 
     // The pay tick: two game-hours on shift, connected throughout.
     await advanceWorldClock('2 hours');
