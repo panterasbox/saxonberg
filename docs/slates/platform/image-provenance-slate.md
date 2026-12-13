@@ -114,6 +114,20 @@ sensitive inherit the human's 1.75 m / 70 kg) and were prompted from their descr
 dragonborn and kobold rows never mention. Both belong to the species review (sizes; the missing anatomy — tails, scales,
 hooves, horns; hearing, touch and taste; a body's own smell).
 
+## 8. Places and things — the alpha's choices (2026-12-12) **[DECIDED — the owner]**
+
+- **The bar is dim** — the owner: *"bars have the lights dimmed usually in my experience"*. The live bar is now the dim pass
+  (most of the room in shadow, light in warm pools from beneath the slab, the backlit bottles and the neon); the evenly lit
+  one is archived. **The lounge keeps its current image** — warm and well lit, the cushioned floor (the owner preferred it to a
+  new pass). Both: *school of Art Deco* (engraving).
+- ⭐ **Things — after the Encyclopédie.** The owner: *"probably the plate is the best. we can't have the busy background for
+  things, and the 50s was very specific."* A thing is drawn **as a specimen**: precise copperplate line and hatching, the object
+  whole on a plain paper ground, delicately hand-tinted — the 18th-century encyclopedia plate (*after the Encyclopédie* —
+  long public domain, so named in the prompt). It suits the pedagogy: a thing you can study. The Deco advertisement and the
+  1950s catalog were the other two pens tried. A kind of thing may still take another pen for a reason; this is the default.
+- **Waiting:** the NPCs (the owner has not fully formed them), and Market Street and Saxonberg (after build-4's rooms merge
+  and the owner reviews them).
+
 ## Altitude
 
 Every image carries a label with a grade, and the recipe is published — **invariant**. The four grade words — **grain**. The
