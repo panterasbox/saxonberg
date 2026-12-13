@@ -97,3 +97,26 @@ articles:
           until it closes.
         enforcement: wall
         deliberation: [tallyWhileOpen]
+  - id: "4"
+    title: Counting in the houses
+    provisions:
+      - id: "4.1"
+        text: >-
+          The Labor House passes a measure only when, among the ballots cast,
+          yea outweighs nay by labor influence and yea outnumbers nay by
+          account.
+        cites: [constitution/III.4]
+        state: "uncodified — the floor's tally counts labor by influence only (separation-of-powers § 7u; the floor build)"
+        deliberation: [docs/slates/society/labor-standing-slate.md § 9c Concentration; owner 2026-12-12 — "write it up"]
+      - id: "4.2"
+        text: >-
+          An account counts by head in the Labor House while its labor
+          influence is at least {votes.labor.headFloor}.
+        parameter: { key: votes.labor.headFloor, value: 100 }
+        state: uncodified
+        deliberation: [labor-standing-slate § 9c Concentration — about five resolved reports, or a small slice of a week's draw]
+      - id: "4.3"
+        text: >-
+          A ballot the law recuses is recorded and counts in neither tally.
+        state: "uncodified — recusal on a measured stake (labor-standing-slate § 9c Conflict rules) is not built"
+        deliberation: [labor-standing-slate § 9c Conflict rules, rule 4]

@@ -161,7 +161,7 @@ there is no gap between the act and the field.
 2. **Booking** — the record read plainly: the rule, the moderator's reason, held or sentenced and for how long, how to
    contest it (`court`). Facts, no speech — being taken across the game is loud enough.
 3. **Property** — what they carried, listed, with a receipt; kept in the property room, still theirs, returned at
-   release. They keep what they wear. Bank accounts are untouched (money is the ledger's, not the body's).
+   release. ⭐ **A uniform is issued**, and their own clothes go to the property room with the rest (§ 0m item 8). Bank accounts are untouched (money is the ledger's, not the body's).
 4. **The walk** — they follow the painted line **themselves, through real doors** (`traverse`), to their cell; doors
    open ahead and lock behind, and custody's boundary keeps them in. No NPC.
 
@@ -244,6 +244,144 @@ Two numbers follow:
    week is usually met.
 4. **A ruling in time** continues as the indeterminate sentence (§ 0k) or ends; the days held count toward the minimum
    ([court.md](../../subsystems/court.md): a length counts from when the act was recorded).
+
+### 0m. ⭐⭐ The prison's legal situation — who runs it, who answers to whom (2026-12-12) **[DECIDED — the owner: *"commissioner of corrections works"*]**
+
+The owner: *"Is that executive or judicial? Is it a business? I don't really know how prisons/jails work. Actually which is
+it, a prison or a jail? … The Compact may run multiple prisons later, right, for different kinds of experiences. So
+they'd all have their own internal org chart, but there's still an office in the executive that sits above that and
+commissions all the prisons in the first place."*
+
+1. **A prison, with a holding function.** In the US a **jail** is local (a county sheriff's — pretrial detention and short
+   sentences) and a **prison** is state or federal (a department of corrections — long sentences after conviction). Ours
+   holds both (holds up to a week, indeterminate sentences — §§ 0k, 0l) and only the Compact imprisons, so it is legally a
+   **prison** — the federal model of a correctional institution that also holds people awaiting trial. A town's lockup
+   (§ 3) is the jail-shaped thing. As a system, anything can still be a prison (§ 4 — *a cardboard box*); this is the law's
+   distinction, not the mixin's.
+2. **The court sentences; the executive carries it out** — the real separation. **The court** decides whether and how long,
+   and parole (§ 0k) — a judgment about a person (⚠ real parole boards are usually executive; ours sits with the court on
+   purpose). **The executive** decides where and how.
+3. ⭐ **The Department of Corrections, headed by the Commissioner of Corrections** — a Compact executive organization (as
+   the Constabulary is one), the analog of the Federal Bureau of Prisons or a state department of corrections:
+   - it **designates prisons** — the prison slate's *only the Compact designates a prison* (§ 6) names who: the
+     Commissioner;
+   - it **commissions** them, and appoints their wardens;
+   - it **designates which prison a sentenced member goes to** — real *designation*, by need and security level, the judge
+     only recommending — which matters once there are prisons for different kinds of experience;
+   - **the Commissioner is a Compact office**, written into the Offices Act like every seat; vacant, its duties fall to the
+     PM, as every Compact seat's do.
+4. **Each prison is its own organization** with its own chart — a **warden** at the top, later officers, a cook, a medic
+   (§ 7a: NPCs first, then players). By the handle pattern each prison is found through its place, never known to the
+   Department's code. ⭐ **At alpha the warden stays vacant** (the owner: *"the warden can be an NPC if we need one at
+   all"*) — intake, rations and the doors are automated; an NPC warden is ordinary employment when the prison grows staff.
+5. **A public organization, not a business** — positions, a line in the Compact's budget, no trading. It can still be a
+   **customer** (the meals contract, § 0h). Private prisons are a separate thing the law allows, under strict time limits
+   (the Moderation Act).
+6. **What it produces** — prison industries and work crews later (§ 5's voluntary work: demand-led, never undercutting
+   wages, never worldcrafting, earning parole evidence and never standing); **nothing at alpha** (solitary cells).
+7. **Prison money** — later, the real shape: a **trust account** fed by prison wages and family deposits, spent at the
+   **commissary**. At alpha a prisoner's bank account is untouched with nothing inside to spend on. **Gate money** at
+   release: the lean is one TPA fare home, paid by the Compact (§ 6a).
+8. ⭐ **Uniforms, issued and exchanged** (the owner: *"yes uniforms, issued and exchanged"*) — sentences are indeterminate now, so a member held for weeks in their own
+   clothes with no laundry ends up filthy. Real prisons issue uniforms and run a laundry exchange: **a uniform issued at
+   intake** (their own clothes to the property room) and **a soiled set exchanged for a clean one** through the door slot
+   on a schedule — cloned, like the rations. This **replaces** § 0i's *they keep what they wear*.
+
+**The inputs at alpha:**
+
+| input | source |
+|---|---|
+| food | rations, cloned, through the door slot (§ 0h) |
+| water | the city main, from the Tidewater intake ([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1c) |
+| waste | the cell's toilet, to the city's sewer |
+| clothing | uniforms, cloned and exchanged (item 8) |
+| bedding, paper, pencils | cloned stock, like any shelf |
+| light | the city's power (Saxonberg's feeder — [energy.md](../../subsystems/energy.md)) |
+| movement | `teleport()` in (§ 0i), walking out — no mana |
+
+Loaded on demand: the gate, intake, and the cell block (a warren, a cell minted per prisoner).
+
+### 0n. When the court lifts a hold — release (2026-12-12) **[DECIDED for alpha — the owner: *"for alpha this is all fine"*]**
+
+The owner's case: *"I just meant I deny the hold … they have to get out of prison they're currently held in."* Lifting
+ships — **`court decide <#> lift`** ends the hold at once ([court.md](../../subsystems/court.md) § The states). For a person
+in a cell:
+
+1. **The custody record closes — *lifted by the court*.** Nothing is erased; the public log shows it was lifted.
+2. **The uniform comes off; their clothes and property come back** (the phone included), at once.
+3. **They are returned where they were taken**, by `teleport()` — the court found they should not have been held, so the
+   Saxonberg gate (somewhere they may have no way home from) would add insult. If that spot is gone or unsafe (a ship that
+   sailed, a sealed room), the re-entry ladder outside custody decides; offline, they wake free at next login the same way.
+4. **Told plainly** — *"The court lifted the hold. You're free."* — and the moderator told.
+5. **The moderator's reversal rate counts it** — the accountability that ships, published per seat
+   ([moderation.md](../../subsystems/moderation.md)).
+6. **No compensation** — a hold reviewed and lifted within the week is due process working, not a wrong.
+
+**The seven-day lapse** (§ 0l) takes the same path, with its own line: *"The court did not hear your case within seven
+days. You're released, and the case is closed."*
+
+⭐ **Later — a real release.** The owner: *"I'd prefer to give them a real 'getting released' experience."* The alpha
+teleports them home; the fuller prison gives release beats as intake has (§ 0i): the property window, their own clothes,
+the walk to the gate, the door opening onto Saxonberg — the mirror of the walk in.
+
+### 0o. ⭐⭐ Custody care for a prisoner's dependents (2026-12-12) **[DECIDED — the owner: *"yeah write it up"*]**
+
+⭐ **The principle: custody takes away a prisoner's means to arrange care** — their phone, their aether, their freedom to
+walk home — **so custody owes them a way to arrange it.** The state does not keep the animals; it gives back the one
+capability it took. Dependents run on the one clock ([pace-slate](../engine/pace-slate.md) § 5b), so a member held for
+days comes back to pets and plants that lived through it.
+
+1. **The one phone call** — a beat of intake, after property (§ 0i): *"You may make one call."* **One message to one
+   contact**, through the facility, from outside the dead zone — to feed the dog, tell an employer, tell anyone.
+   Whether it is monitored is deferred to the [privacy-slate](../platform/privacy-slate.md), with the shared phone (§ 7c).
+2. **A care grant** — the custody record lists the prisoner's **dependents**, derived from what they hold title to that is
+   alive (pets, a herd, plants — [chattel.md](../../subsystems/chattel.md)). The prisoner may **grant a named person care
+   of them** for the custody's length: access to where they are (the home's door, the byre) and the right to feed, water
+   and handle them — nothing else. The friend accepts or declines. It is the prisoner's own consent, so none of an
+   inspection's privacy questions arise ([moderation.md](../../subsystems/moderation.md) § Homes). It ends at release.
+3. **If nobody can or will — the shelter** (animal control and the shelter are
+   [sanitation-slate](../trades/sanitation-slate.md)'s): a prisoner's animals are **boarded**, and **the boarding fee is
+   charged to the prisoner's own account**, as real impound and boarding fees are — the state cares, the owner pays. Plants
+   do not board; an untended plant lives through it honestly.
+4. **If it still goes wrong** — a pet nobody fed — it is the honest consequence, as any absence.
+5. **At release** the care grant ends and the friend is told (*"Mara is free; her dog is hers again"*). **A lifted hold
+   refunds the boarding fee** from the Compact — the person should not have been held.
+
+**Alpha:** the alpha world sells no pets and has no shelter, so **the one phone call** is the piece that matters at launch
+— and is worth having anyway: the prisoner's one contact with the outside. Care grants and the shelter arrive when
+dependents exist in the world.
+
+### 0p. ⭐⭐ The prisoners' market — a power of attorney and the prisoners' board (2026-12-12) **[DECIDED in shape — the owner: *"yes record it"*]**
+
+The owner: *"There being a market now for taking care of shit for prisoners — if you can make a few zorkmids taking care of
+someone's pet, even if it's just releasing it to the wild, that's still a market. I dunno how you give someone access to
+your shit from a jail cell, but we'd figure it out."* A prisoner's absence is a **demand**, and the pieces mostly ship.
+
+1. **Access from a cell — a power of attorney**, as real prisoners sign one: **a scoped, time-limited grant** — *this
+   person may do these things, to these things of mine, until my release* (feed and water my dog; enter my room to water the
+   plants; sell the milk before it spoils; release the goat to the wild; pay my rent from my account, up to 20z). It is
+   **the pen, delegated** — a temporary, narrow pen over a named slice of what is yours, the shape the access system is
+   built around ([access.md](../../subsystems/access.md)). § 0o's care grant is its simplest case. **Title never moves**: the
+   grantee acts *for* you, and every act under the grant is on the record — selling the dog under a *feed it* grant is
+   theft, and the record shows it.
+2. **Finding someone — the prisoners' board.** A prisoner cannot walk to a job board, so **the facility posts for them**: a
+   board **at the prison gate, on the public side outside the dead zone**, listing what prisoners need done — visitors see
+   it, so Just Visiting (§ 0e) is also a place to pick up work.
+3. **Each posting is an ordinary gig contract** ([contract.md](../../subsystems/contract.md)) — clauses over checkable
+   conditions, **paid from the prisoner's own account into escrow**, released when the work is done (*feed Mara's dog daily
+   for five days, 3z a day*). **Proof is the world's record** — a feeding event, a ledger line — so nobody pays for work that
+   did not happen.
+4. **Free or paid, both honest** — the friend from the one phone call (§ 0o) does it for nothing; a pet sitter can make a
+   living off the prison. Insurance's **absence mutual** — members tending one another's farms
+   ([insurance-slate](./insurance-slate.md) § *Absence insurance*) — is a third way; whether custody is a covered absence is
+   **each mutual's own rule** (suggested default: excluded unless the hold is lifted — insurance should not underwrite the
+   crime).
+5. **Bail** — none at the Compact's prison: it contradicts *money buys comfort, never time* (§ 5), and its real purpose
+   (making sure you appear) does not exist here (the court decides on the record; the speedy-trial week keeps pretrial
+   confinement short). A **town's lockup** may have cash bail if its law says so, with **the bail bondsman** a real business
+   there and bail reform that town's own fight.
+
+**Alpha:** no pets in the alpha world, so this arrives with dependents; nothing more needs designing before then.
 
 ### 0j. Still open
 

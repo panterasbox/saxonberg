@@ -166,15 +166,12 @@ describe('plannedIndexes', () => {
   it('routes a `text: true` index through the text path, not createIndex', () => {
     pm.loadSchemaDocs(SCHEMA_DIR);
     const text = pm.plannedIndexes().filter((i) => i.text);
+    // ⭐ Not `player_frames` (audience-writes D9): recall over your own
+    // lines scans your window, and the text index was ~40 % of its bytes.
     expect(text.map((i) => i.collection).sort()).toEqual([
       Collections.ForumEntries,
-      Collections.PlayerFrames,
       Collections.Wiki,
     ]);
-    // ⚠ The frames one is compound on `owner` first — an equality prefix
-    // is the only way a per-owner text search uses it.
-    const frames = text.find((i) => i.collection === Collections.PlayerFrames);
-    expect(Object.keys(frames!.keys)).toEqual(['owner', 'body']);
   });
 
   it('⭐ derives the circleScope partial from the sandbox policy, not a list', () => {

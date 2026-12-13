@@ -1,5 +1,5 @@
 {
-  "about": "The bench's venues (data-capacity D2). A venue is one line: where a fresh arrival goes (`way`, typed from the lounge), what a person does there (`acts`, cycled after `look` and `say`), what its rail needs stocked before the hour (`stock`, template path and count; `clone --count` caps at 20), and whether its players need money (`fund`). `pace` is seconds between one bot's commands, drawn uniformly from a seeded generator.",
+  "about": "The bench's venues (data-capacity D2). A venue is one line: where a fresh arrival goes (`way`, typed from the lounge; a step may be `{try, until, max}` \u2014 each round types the first of `try` not refused until the answer names `until`, for a lounge that seats arrivals in copies of itself), what a person does there (`acts`, cycled after `look` and `say`), what its rail needs stocked before the hour (`stock`, template path and count; `clone --count` caps at 20), and whether its players need money (`fund`). `pace` is seconds between one bot's commands, drawn uniformly from a seeded generator.",
   "pace": {
     "minS": 5,
     "maxS": 10
@@ -10,14 +10,24 @@
       "place": "/world/lounge/idea/warren",
       "way": [],
       "acts": [
-        "teleport",
+        "tpa",
         "inventory"
       ]
     },
     "bar": {
       "place": "/world/lounge/place/bar",
       "way": [
-        "go north"
+        {
+          "try": [
+            "go north",
+            "go west",
+            "go east",
+            "go northwest",
+            "go northeast"
+          ],
+          "until": "Dave's Bar",
+          "max": 3
+        }
       ],
       "acts": [
         "menu",

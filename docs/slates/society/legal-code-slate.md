@@ -574,6 +574,38 @@ realm charters the city; on the record the charter is the grant.
 - **Build owed:** the projection, `config`'s refusal, range-checked delegated orders, and the lint — paired with
   the `Principle` build. Docs-now: each statute's clauses cite their keys as received law.
 
+## ⭐⭐ Settings by path — a legal parameter read at a place (2026-12-12) **[DECIDED — the owner: *"yes legal parameters only, write it up"*]**
+
+From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 5).
+It joins what was scattered: the flat `app_settings` board and its tiers
+([app-settings.md](../../subsystems/app-settings.md) § The tiers); *the law is the record of truth for a legal parameter,
+settings its projection* (above); **adoption at a parcel's path with local parameters** (§ *A parcel's law is mostly
+references, parameters, and history*, below); the zone and parcel walks that already ship (`lookupField`, longest-prefix
+title); and the custody limit as *"just another parameter on the parcel"* ([prison-slate](./prison-slate.md) § 3).
+
+1. **A setting is read at a place.** Code asks for a key **at a path** — where the act happens — and the read walks up the
+   tree to the nearest value set; the **root is today's flat board**. Sales tax on Market Street is Eternal City's rate if
+   it set one, else the realm's. A key nobody sets locally reads exactly as it does today.
+2. ⭐ **Only legal parameters are local** (the owner: *"legal parameters only"*) — the keys a law clause names, whose local
+   adoption this slate already designed. **Constants of nature and of the game's rules stay realm-only** (physics in Rome is
+   physics in New York; only the Compact sets them), and **operational dials stay realm-only** until a place has a real
+   reason to differ — 856 knobs are not opened to every parcel on day one.
+3. **Each local key declares how a parent bounds its children** — part of the law clause that names it:
+   - **tighten-only**, for anything that protects a person (custody limits, hold caps): a town may hold you less long than
+     the Compact allows, never longer;
+   - **within a range** the parent sets (the Compact allows sales tax between 0 and 15%; each city picks its rate);
+   - **free**, for purely local matters.
+4. **Who sets a value at a path** — that path's own law: a locality's **enactment** sets it (the adoption above) — **law →
+   projection, now at a path**. The tiers carry over: a `C:<office>` dial at the root stays that office's; below it, the
+   place's equivalent office or pen.
+5. **Values live as documents at their paths** — browsable in the CMS, shippable in packs, readable by anyone, and
+   comparable across places: *the theft fine across twelve localities* (below) becomes a table for free.
+
+**Unlocks:** towns with their own law in numbers (taxes, fines, limits); the prison's custody limit as written; moderation by
+reach's thresholds set per surface within the Compact's floor (once those are law). **Build owed:** the read-at-a-path walk,
+the per-key scope and bound declaration on the law clause, the projection at a path, and `config` refusing a local legal
+parameter (it changes only by enactment).
+
 ## ⭐⭐⭐ Three layers: law bounds, requirements design, plans build (owner, 2026-12-06) **[DECIDED]**
 
 The owner asked whether a planner could build the product from a statute. It cannot, and should not:

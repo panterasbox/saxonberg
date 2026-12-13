@@ -508,6 +508,33 @@ by the legislature."*
 - ⚠ The draft's Art. VI is already long (seven dense sections, nearer a state constitution than the federal one);
   trimming it to federal style is its own pass, not started.
 
+## ⭐⭐ Courts by path — a court is a document, its cases under it (2026-12-12) **[DECIDED — the owner: *"yes, write it up"*]**
+
+From the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*, candidate 3) and
+the handle audit (finding 2 — courts at a body's path). What ships ([court.md](../../subsystems/court.md)): one realm-wide
+court; `court_cases` one row per case, each about **one moderation act**, at most one case per entry; the judge is the jury
+pool (account tenure); cases filed, contested or pleaded, then decided or lapsed.
+
+1. **A court is a document at a path** — **the Compact's at `/compact/court`**, shipped by the law pack as the bodies are.
+   A guild that disciplines its members has **its own court under its own path** (`/guild/moderators/court`) — the
+   handle audit's guild that ejects a member and needs a court to appeal to.
+2. ⭐ **A court is its own document, never part of a body** (the owner: *"yes"*) — a body's law or a guild's charter may
+   **establish** one, but no body has one automatically: some groups discipline by a vote on the floor, some by one
+   arbiter, some not at all. (§ *Private courts* above is the same freedom, made addressable.)
+3. **A court declares its shape as data** — **who judges** (§ *Who judges*: a seat, a pool, a drawn term), **the pool as a
+   group by path** ([groups-by-path-slate](../platform/groups-by-path-slate.md) — the Compact's tenure pool, or a guild's
+   roll); **what it hears** (the acts within its jurisdiction); **where its appeals go** (its parent court's path — the
+   ladder as nesting, built later).
+4. **Cases live under the court — `<court>/cases/<n>`, numbered per court**, as bills moved to `<body>/bills/<n>`. The
+   state machine is unchanged; the record (filings, decisions) stays on the ledgers, keyed, pointing at the case's path.
+5. **Jurisdiction follows who acted** — a Constabulary seat's act goes to the Compact's court, a guild moderator's to the
+   guild's court; *one case per moderation entry* stays.
+6. **The jury's poll is a vote under the case's path** — the path audit's votes candidate, here first.
+7. **Commands name a court with `--in <court>`**, defaulting to the Compact's — the rule bodies use. The owner's docket is
+   the Compact court's cases.
+8. **Each court has its clerk** — the office the constitution already gives the Compact's court.
+9. **No legacy shims** — cases reset at deploy, as pre-alpha content does.
+
 ## What the court build shipped, and what it left for the next one (2026-12-04)
 
 **MR !774 (885e06eee0)** — the realm's court for moderation cases (`court`, `court case | plead | contest | decide`,

@@ -138,6 +138,14 @@ machine, CI — and confirm it there first if it is not. A number from the wrong
 *Evidence:* data-capacity !817. The slate carried "~100 ms a round trip from the box to Atlas" and built a database
 move on it; the drives that measured it ran on the dev machine, and W0 found the box and the cluster already in the
 same region — the move was dropped ("drill, not move").
+
+⭐ **And a target carries its shape.** A target set from a measurement (−60 % of round trips) names the shape it was
+measured on (30 players, ~29 listeners a line), and the drive that checks it either runs that shape or states the
+removable ceiling on its own. A share of a total depends on the shape; the cause (the operation gone, the write per
+line, not per listener) does not, so prefer asserting the cause. *Evidence:* audience-writes !868. The target came
+from the 30-player live bench, where the audience-sized operations were 74 % of round trips; the drive's 10-player
+bench had them at 51 %, so −60 % was out of reach whatever the build did. The plan's W0 ceiling check caught it and
+the owner moved the check to the cause.
 ## P — plan
 
 ### P1. Every new mixin, Api, class, hook, registry and document kind cites the ledger
