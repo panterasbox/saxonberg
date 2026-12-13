@@ -729,6 +729,39 @@ Make joins it.
 **Altitude:** every line names its clause and its act, and no receipt shows a player's identity — **invariant**; the weekly
 period — a **legal parameter**; the wording of a line — **grain**.
 
+### ⭐⭐ The backfill — git is the record for packs (2026-12-12) **[DECIDED — the owner: *"your recommendations are fine"*]**
+
+Two facts shaped it: the history is ~10,700 commits under the owner's identity (plus a few from a second address of his),
+nearly all co-authored by an agent — already ruled to credit the human behind it (§ *Share derivation*); and pack content
+has no author anywhere but git — the authorship ledger records only saves in the running game. So the backfill is not a
+one-time migration: it is the static projection reading git, extended from code to pack content.
+
+1. ⭐ **The backfill mints nothing.** It records authorship; draw pays when players play, and nobody played before the alpha.
+   The past work is the founding grant's (its private act) — no retroactive weekly lines.
+2. **Git is the record for everything in a pack, code and content alike** — one build-time pass blames code bindings and pack
+   rows (a YAML row's lines map closely to its fields, the field-level rule for content), rerun every build, so every merge
+   credits itself from then on. Content authored in the running game keeps the authorship ledger. **At beta**, exporting
+   runtime content into a pack writes each field's author into the commit, so git stays the one record.
+3. **A git identity maps to a member through the linked GitLab account** — each verified email on it (one account may hold
+   several), credited to the account's **Compact character** (Make is the account's). **An unlinked identity's authorship is
+   recorded, and its credit lapses each week, never redistributed** (*held for an unlinked author* on the receipt); once
+   linked, credit flows from that week on — not claimable backward.
+4. **A year of history needs its mechanical commits found first** — a one-time census of past sweeps (renames, format passes,
+   the row-folders move) into git's list of ignored commits, reviewed; blame runs with move detection, so a moved file keeps
+   its authors.
+5. **Placeholder content moved to test-fixtures earns nothing** — draw follows play, and nobody plays test fixtures.
+6. **Decorating existing code with `@law` is build-agent work, census then ratchet** — a lint counts clauses with a verified
+   binding, and the count may only rise. **The first wave is the clauses the alpha's own drives touch** (money conservation in
+   the bar's sales, metabolism, cooling, sleep, the clock), each with its clause test; each clause decorated earns the
+   codification bounty.
+7. **One recording-only build**: the GitLab login link, the git projection over code and pack content, the census of
+   mechanical commits, and the first `@law` wave with its lint. Recording is not minting, so it lands before any Make faucet
+   — **in the alpha build queue** ([go-live-slate](../platform/go-live-slate.md) § *The build queue*, item 8), so Make runs at
+   alpha with draw, not only merit awards and bounties.
+
+**Altitude:** git as the one record for packs, the backfill minting nothing, lapsed credit never redistributed — **invariant**;
+the first wave's coverage — **grain**.
+
 ### The alpha, concretely
 
 - **Backfill authorship from git** (the owner: *"yes to git backfill"*) — every path in the lounge, bar, Market Street and
@@ -756,7 +789,7 @@ period — a **legal parameter**; the wording of a line — **grain**.
 6. ✅ **Sizing** — designed (§ *Sizing the moderator bounty*, above).
 7. ✅ **Conflict rules for law-writers** — designed (§ *Conflict rules for law-writers*, above); the threshold is a legal parameter.
 8. ✅ **Receipts** — designed (§ *Receipts*, above).
-9. **The backfill** — authorship from git, and the existing code decorated with clause bindings (the instrumentation work).
+9. ✅ **The backfill** — designed (§ *The backfill*, above); built by the labor record build (go-live queue item 8).
 
 ## 10. Open questions
 
