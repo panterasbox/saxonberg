@@ -93,10 +93,10 @@ Governor). Siblings in flight touch `EmploymentLogic` (floor: hiring; alpha-plac
 
 **The transcript**
 ```
-> order coffee                       (⊙5 in hand, the Buttonwood's till can make change)   [Q1]
+> order coffee                       (⊙5 in hand)                                            [Q1]
 You pay ⊙5 and get ⊙3 back. The clerk sets down a coffee.
-> order coffee                       (⊙5, the till is empty)
-The clerk can't make change for ⊙5 — exact coin or a card.
+> order coffee                       (⊙1 in hand, no card)
+That's ⊙2 — you have ⊙1.
 > clock off                          (no bank account)                                       [Q2]
 You clock off at Dave's Bar. Your wage, ⊙6, is paid to you in coin.
 > house payroll iffy 500             (Iffy is not on the roster)
@@ -155,8 +155,13 @@ blessed path for "coin in this chest" is a seeded float issued by the reserve.
 
 ## Owner rulings (2026-12-13)
 
-- **Q1 #312 — the till makes change** from its own coin; when it can't, the clerk refuses in words (*exact coin or a
-  card*).
+- **Q1 #312 — change is made by breaking the payer's coin at payment** (revised the same day: *"I dont really want
+  businesses to have to keep change on hand just for occasional cash payer … mint it on demand but not fuck with our
+  balances"*). No counter holds a float. In one step the coin handed over is destroyed, the overpay returns to the payer
+  as fresh coin, and the seller's account gets the price through the ordinary sale posting. The supply figure does not
+  move, and the seller's balance sees only the price. The destroyed piece is marked accounted, so it is not written off,
+  and the change is not new money. This applies wherever cash settles: counters, shops, TPA and ferry fares, harbor
+  dues. It also retires the `inexact-cash` failure.
 - **Q2 #193 — an unbanked wage is paid in coin** into the worker's hands, and the line says so.
 - **Q3 #275 — roster, wage, bound:** `house payroll` pays only someone on the roster, up to the wage they are owed; no
   one claims a bounty their own business posted; the house card works only for its holder and is unlinked on death or
@@ -169,7 +174,7 @@ blessed path for "coin in this chest" is a seeded float issued by the reserve.
 1. **Pedagogy** — an economy that conserves is the precondition of every economics lesson the platform teaches;
    a leak teaches the wrong thing silently. *Invariant.*
 2. **Expression** — authors keep "coin in a chest" through a seeded float; they lose only the faucet. *Grain.*
-3a. **Immersion** — a counter makes change; a refusal says why; a corpse carries the purse and the ghost does not.
+3a. **Immersion** — the clerk hands back change (the coinage breaks the coin; no till to run dry — the abstraction the owner chose); a refusal says why; a corpse carries the purse and the ghost does not.
 3b. **Participation** — a polity can only govern money it can trust to add up; the audit line is what the Governor
    reads. *Title.*
 4. **Values** — Q1–Q4; and the boundary is mistakes + open doors, not a hostile wizard (said out loud). 
@@ -186,8 +191,9 @@ connections on one account (the harness's second session) — `instant`.
 
 ### Blocking drive
 
-1. `player` `instant` — a newcomer with the Arrival Note's ⊙5s orders a ⊙2 coffee at the Buttonwood: pays, gets
-   change (Q1); with the till emptied, refused in words, no drink.
+1. `player` `instant` — a newcomer with the Arrival Note's ⊙5s orders a ⊙2 coffee at the Buttonwood: pays ⊙5,
+   gets ⊙3 back (Q1); `reserve supply` unchanged and balanced; the seller's account up ⊙2. With ⊙1 and no card:
+   refused in words, no drink. A cash TPA fare from a ⊙5 purse returns its change the same way.
 2. `player` `instant` — two `buy` of the last good from two connections: one sale, one refusal; `reserve supply`
    balanced.
 3. `instant` — two `job complete` on one escrowed job at once: one release; escrow never negative.
