@@ -225,6 +225,25 @@ export class StuffApi {
   static #pendingSingletons: Map<string, Promise<Stuff>> = new Map();
 
   /**
+   * ⭐ The singleton paths whose ESTABLISHMENT the current async chain is
+   * part of (#305). A persistable singleton is registered — findable —
+   * before its establishing restore (or born-with seed) has laid its
+   * contents down; a call from INSIDE that establishment (its own
+   * contents, its exits' far rooms) must get the instance as it stands,
+   * or it would wait on itself. A call from anywhere else must not: it
+   * would be handed an empty shell.
+   */
+  static #establishing = new AsyncLocalStorage<ReadonlySet<string>>();
+
+  /**
+   * Establishing path → the paths its chain is waiting on right now. The
+   * wait-for graph {@link StuffApi.singleton} reads so that two
+   * establishments that each reach the other's room do not wait on each
+   * other: the second to ask is handed the instance as it stands.
+   */
+  static #establishmentWaits: Map<string, Map<string, number>> = new Map();
+
+  /**
    * Atomically add or remove `obj` across every index. Called from
    * `register` / `unregister`. Reads `obj.stuffId` and the
    * `templatePath` field stamped by `clone()` (`undefined` when the
@@ -897,6 +916,20 @@ export class StuffApi {
             `compose SingletonMixin.`
         );
       }
+      // ⭐⭐ Registered is not established (#305). A persistable singleton
+      // is findable from the moment its clone registers, while its
+      // establishing restore is still laying its contents down — and a
+      // caller from outside that establishment was handed the bare shell:
+      // after a restart the employment roster stands Dave's Bar up at boot,
+      // a returning body's restore asked for it mid-restore, entered a room
+      // with no lamps, no fixtures and no stock, and read *It is pitch
+      // dark*. An outside caller waits
+      // for the establishment; one inside it (or one the establishment is
+      // itself waiting on) takes the instance as it stands.
+      const establishing = this.#pendingSingletons.get(path);
+      if (establishing && this.#mayAwaitEstablishment(path)) {
+        return (await this.#awaitEstablishment(path, establishing)) as T;
+      }
       return bucket[0] as T;
     }
     // Coalesce concurrent first-resolution onto one shared clone (see
@@ -904,7 +937,9 @@ export class StuffApi {
     // guard in clone().
     const pending = this.#pendingSingletons.get(path);
     if (pending) return pending as Promise<T>;
-    const p = this.clone<T>(path, context)
+    const chain = new Set(this.#establishing.getStore() ?? []);
+    chain.add(path);
+    const p = this.#establishing.run(chain, () => this.clone<T>(path, context)
       .then(async (inst) => {
         // A persistable SINGLETON's establishing context is this call:
         // one instance per template path, so its record is keyed by
@@ -952,9 +987,59 @@ export class StuffApi {
       })
       .finally(() => {
         this.#pendingSingletons.delete(path);
-      });
+      }));
     this.#pendingSingletons.set(path, p as Promise<Stuff>);
     return p;
+  }
+
+  /**
+   * May the current chain wait for `path`'s establishment? Not from inside
+   * it (it would wait on itself), and not when that establishment is —
+   * directly or through others it waits on — waiting on this chain's own.
+   */
+  static #mayAwaitEstablishment(path: string): boolean {
+    const mine = this.#establishing.getStore();
+    if (mine === undefined || mine.size === 0) return true;
+    if (mine.has(path)) return false;
+    const seen = new Set<string>();
+    const frontier = [path];
+    while (frontier.length > 0) {
+      const at = frontier.pop() as string;
+      if (seen.has(at)) continue;
+      seen.add(at);
+      if (mine.has(at)) return false;
+      for (const next of this.#establishmentWaits.get(at)?.keys() ?? []) frontier.push(next);
+    }
+    return true;
+  }
+
+  /**
+   * Wait for `path`'s establishment, recording the wait for the cycle check.
+   * An establishment that fails answers what still stands (as before this
+   * wait existed) — its own caller has the failure.
+   */
+  static async #awaitEstablishment(path: string, establishing: Promise<Stuff>): Promise<Stuff> {
+    const mine = [...(this.#establishing.getStore() ?? [])];
+    for (const own of mine) {
+      let waits = this.#establishmentWaits.get(own);
+      if (waits === undefined) this.#establishmentWaits.set(own, (waits = new Map()));
+      waits.set(path, (waits.get(path) ?? 0) + 1);
+    }
+    try {
+      return await establishing;
+    } catch (err) {
+      const standing = this.#indexes.byTemplatePath.exact(path)[0];
+      if (standing !== undefined && !standing.isDestroyed()) return standing;
+      throw err;
+    } finally {
+      for (const own of mine) {
+        const waits = this.#establishmentWaits.get(own);
+        const n = (waits?.get(path) ?? 1) - 1;
+        if (n > 0) waits?.set(path, n);
+        else waits?.delete(path);
+        if (waits?.size === 0) this.#establishmentWaits.delete(own);
+      }
+    }
   }
 
   /**

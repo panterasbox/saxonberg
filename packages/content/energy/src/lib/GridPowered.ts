@@ -206,7 +206,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     public isPowered(): boolean {
       this.ensureResolved();
       if (this._powerBand === 'off-grid') return false;
-      const cat = this._gridCatalogue;
+      const cat = this.catalogue();
       if (cat === null) return false;
       // ⭐ S11: carried by its premises' own source — alone, or a backup.
       if (this._premises !== null && cat.isOnOwnSupplySync(this._premises)) {
@@ -293,7 +293,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     public postDraw(): void {
       const place = this.resolveRoomPath();
       if (place === null) return;
-      const cat = this._gridCatalogue ?? this.findCatalogue();
+      const cat = this.catalogue();
       if (cat !== null) cat.postPlace(place);
     }
 
@@ -308,7 +308,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       this.ensureResolved();
       const end = toS > fromS ? toS : fromS;
       const node = this._powerNodeRef;
-      const cat = this._gridCatalogue;
+      const cat = this.catalogue();
       const backed = this._ownSource !== null;
       if (this._powerBand === 'off-grid' || (node === null && !backed) || cat === null) {
         return new Piecewise([
@@ -340,7 +340,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       // ⭐ The place it left re-reads without it; the place it entered is
       // told as it resolves there (D9's "a move").
       const left = from !== null ? this.outermostPlacePath(from) : null;
-      const cat = this._gridCatalogue ?? this.findCatalogue();
+      const cat = this.catalogue();
       if (left !== null && cat !== null) cat.postPlace(left);
       this.postDraw();
     }
@@ -390,7 +390,13 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
      * a catalogue nobody had loaded). Once standing, the meter is told.
      */
     private standUpCatalogue(): void {
-      void StuffApi.singleton(GRID_CATALOGUE_PATH)
+      // ⚠ Never inside the read that found it missing (#305): the first read
+      // is usually the LIGHT WALK, which holds the world still, and standing
+      // the catalogue up is a clone — a write. In a test world the walk
+      // threw `WalkWriteError` and this lamp kept no catalogue: dark for
+      // good. The hold is synchronous, so the next microtask is outside it.
+      void Promise.resolve()
+        .then(() => StuffApi.singleton(GRID_CATALOGUE_PATH))
         .then(async (stood) => {
           const cat = this.asCatalogue(stood as Stuff);
           if (cat === null) throw new Error(`'${GRID_CATALOGUE_PATH}' stood up as something other than the grid catalogue`);
@@ -401,6 +407,17 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
         .catch((err: unknown) => {
           console.error(`GridPowered: the grid catalogue would not stand up for ${this.resolveRoomPath() ?? '?'}:`, err);
         });
+    }
+
+    /**
+     * The catalogue this meter reads: the one it resolved, else whatever
+     * stands now — never latched dark (#305): a lamp whose own stand-up
+     * failed, or lost the race to another lamp's, reads the grid once it
+     * stands rather than staying dark until it is moved.
+     */
+    private catalogue(): GridCatalogue | null {
+      if (this._gridCatalogue === null) this._gridCatalogue = this.findCatalogue();
+      return this._gridCatalogue;
     }
 
     /**
