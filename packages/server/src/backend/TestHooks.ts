@@ -376,8 +376,7 @@ export class TestHooks {
   static async #stageProgram(user: User, playerId: string, handle: string): Promise<void> {
     let avatar = PlayerApi.findAvatarByPlayerId(playerId);
     if (!avatar) {
-      const loaded = await PlayerApi.loadAvatarsForUser(user);
-      avatar = loaded.find((a) => a.getPlayerId() === playerId);
+      avatar = (await PlayerApi.loadAvatarForUser(user, playerId)) ?? undefined;
     }
     if (!avatar) throw new Error(`TestHooks: no body for ${playerId} to run a program`);
     avatar.claimForLogin();
@@ -561,8 +560,7 @@ export class TestHooks {
       // Not resident (evicted, or a cold server). Materializing here is
       // safe and idempotent: the avatar is keyed by its identity path,
       // so the `play` that follows finds this same instance.
-      const loaded = await PlayerApi.loadAvatarsForUser(user);
-      avatar = loaded.find((a) => a.getPlayerId() === playerId);
+      avatar = (await PlayerApi.loadAvatarForUser(user, playerId)) ?? undefined;
     }
     if (!avatar) return;
     await avatar.applyStartLocation(startLocation);

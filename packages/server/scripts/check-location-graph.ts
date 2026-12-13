@@ -214,13 +214,18 @@ function publishedAt(path: string, claims: ReadonlyMap<string, boolean>): boolea
  * Every travel stop's arrival room — read as DATA, by field name
  * (`seatIn`), because the kernel names no pack class. A stop is an
  * entrance to its zone: you can arrive there without walking in.
+ *
+ * ⭐ One hop (eternal-city D9): a console seated in a BOOTH names the
+ * booth, which is a thing, not a place — so when the `seatIn` row is
+ * itself seated, the stop is where IT sits.
  */
 function travelSeats(rows: ReadonlyMap<string, TemplateRow>): Set<string> {
   const out = new Set<string>();
   for (const row of rows.values()) {
     const data = (row.raw.data ?? {}) as Record<string, unknown>;
     if (typeof data.seatIn === "string" && Array.isArray(data.routes)) {
-      out.add(data.seatIn);
+      const housing = (rows.get(data.seatIn)?.raw.data ?? {}) as Record<string, unknown>;
+      out.add(typeof housing.seatIn === "string" ? housing.seatIn : data.seatIn);
     }
   }
   return out;

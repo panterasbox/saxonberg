@@ -1,0 +1,4 @@
+extends: /trade/bottling/thing/cranberry-juice
+data:
+  keywords: [cranberry-juice, juice, bottle, "cranberry juice", "bottle of cranberry juice"]
+  longDescription: "A one-litre screw-capped bottle of cranberry juice. Imported by the Grocer, Market Street."

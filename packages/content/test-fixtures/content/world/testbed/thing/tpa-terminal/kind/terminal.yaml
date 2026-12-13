@@ -3,11 +3,9 @@
 # arming floor. ⚠ TEST-ONLY. Each terminal states its place, its words, its
 # direction and its routes.
 abstract: true
-class: /system/tpa/thing/TpaTerminal
+extends: /system/tpa/thing/kind/city-gate
 data:
   shortDescription: Teleport Authority terminal
   directionality: both
   mainsRef: /world/testbed/thing/mana-main/line
-  capacityTau: 4000
-  armingFloorTau: 200
   mass: 300

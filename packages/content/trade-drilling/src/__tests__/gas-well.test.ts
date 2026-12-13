@@ -34,7 +34,7 @@ import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const REJECTION = `${CONTENT}rejection/content/world/terminus/hills/rejection/`;
+const REJECTION = `${CONTENT}test-fixtures/content/world/terminus/hills/rejection/`;
 const PLATFORM = `${CONTENT}platform/content/platform/`;
 
 function row(abs: string): Record<string, unknown> {

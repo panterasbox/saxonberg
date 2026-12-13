@@ -57,13 +57,11 @@ declareFile({
   file: 'template-inheritance.wire.test.ts',
   packs: [
     'saxonberg-lounge',
-    'terminus',
+    'test-fixtures',
     'trade-hospitality',
     'trade-farming',
     'trade-bottling',
     'generic-objects',
-    'world-seed',
-    'eternal-university',
     'ground',
   ],
 });

@@ -461,7 +461,7 @@ describe("TPA fare settlement (integration)", () => {
     const dest = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
     const declined = await withRootContext(null, "mana.test", async () => {
       ExecutionContextApi.tagActingAuthor(t as unknown as Stuff);
-      return (gate as unknown as { settleFare: (...a: unknown[]) => Promise<unknown> }).settleFare(0, 0, 37, dest, gate);
+      return (gate as unknown as { settleFare: (...a: unknown[]) => Promise<unknown> }).settleFare(0, 0, 0, 37, dest, gate);
     });
     expect(declined).toBeNull();
     expect(await bal("mona-acct")).toBe(1000 - 37);

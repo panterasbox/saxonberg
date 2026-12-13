@@ -154,13 +154,13 @@ describe('a lane induces its edges from the exits', () => {
         key: 'toll',
         mode: 'walk',
         seeds: ['/test/road/0'],
-        operator: '/trade/haulage/idea/carrier-business',
+        operator: '/world/terminus/idea/carrier',
       },
     ]);
     const cat = catalogue();
     expect((await cat.laneOf('highway'))!.operator).toBeNull();
     expect((await cat.laneOf('toll'))!.operator).toBe(
-      '/trade/haulage/idea/carrier-business',
+      '/world/terminus/idea/carrier',
     );
     // The two lanes are otherwise the SAME SHAPE — which is the
     // constraint: a corpo-run or authority-run lane must not be a

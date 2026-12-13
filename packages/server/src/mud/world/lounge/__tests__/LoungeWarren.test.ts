@@ -27,6 +27,7 @@ import { makeStuff,
   seedKernelContentStore,
 } from '../../../lib/security/__tests__/test-setup';
 import { MixinApi } from '../../../api/mixin';
+import { LocomotionApi } from '../../../api/locomotion';
 
 type Doc = Record<string, unknown> & {
   _id?: string;
@@ -53,6 +54,9 @@ function installLoungeStore(): Doc[] {
       class: '/world/lounge/place/Bar',
       data: { shortDescription: "Dave's Bar" },
     },
+    // The two modes the bar's way is asked about: a foot pace and a cart's.
+    { path: '/platform/idea/LocomotionMode/walk', class: '/platform/idea/LocomotionMode', data: { name: 'walk', medium: 'ground' } },
+    { path: '/platform/idea/LocomotionMode/wheeled', class: '/platform/idea/LocomotionMode', data: { name: 'wheeled', medium: 'ground' } },
   ].map((d, i) => ({ _id: String(i + 1), ...d }));
 
   const save = vi.fn(async (_c: string, doc: Doc) => {
@@ -137,6 +141,20 @@ describe('LoungeWarren policy', () => {
 
     // Nothing else is wired off the host (no campus exit).
     expect((host as unknown as Lounge).getExits().size).toBe(1);
+  });
+
+  it('the bar\'s way takes wheels: a hitched hand truck crosses it both ways, and feet still do (eternal-city fix round)', async () => {
+    const warren = await StuffApi.singleton<LoungeWarren>(LoungeWarren.WARREN_PATH);
+    const host = await warren.getHost();
+    const bar = await StuffApi.singleton<Lounge>(LoungeWarren.BAR_PATH);
+    await LocomotionApi.loadMode('walk');
+    await LocomotionApi.loadMode('wheeled');
+    for (const way of [(host as unknown as Lounge).getExit('north')!, (bar as unknown as Lounge).getExit('south')!]) {
+      // The haulage gate's two questions (LocomotionLogic.checkHaulage).
+      expect(way.allowsMode('wheeled')).toBe(true);
+      expect(way.isWheelPassable()).toBe(true);
+      expect(way.allowsMode('walk')).toBe(true);
+    }
   });
 
   it('singleton identity: singleton resolves the same Warren; a second bare clone throws (AC 4)', async () => {

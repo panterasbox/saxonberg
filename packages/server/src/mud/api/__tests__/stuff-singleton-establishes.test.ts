@@ -157,3 +157,83 @@ describe("StuffApi.singletonOrClone on a warren member that keeps no record", ()
     expect(clone).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * ⭐⭐ Registered is not established (#305). A persistable singleton is
+ * findable from the moment its clone registers, while its establishing
+ * restore is still laying its contents down. The live drive's restart found
+ * it: the employment roster stood Dave's Bar up at boot, a returning body's
+ * restore asked for the bar a moment later, was handed the bare shell, and
+ * the player read *It is pitch dark* in a lit room. An outside caller waits
+ * for the establishment; a caller inside it takes the instance as it stands.
+ */
+describe("StuffApi.singleton during a persistable singleton's establishment", () => {
+  const A = "/platform/place/PersistentLocation/a";
+  const B = "/platform/place/PersistentLocation/b";
+
+  /** A restore that finishes only when the test says so. */
+  function gate(): { open: () => void; opened: Promise<void> } {
+    let open!: () => void;
+    const opened = new Promise<void>((r) => (open = r));
+    return { open, opened };
+  }
+
+  beforeEach(() => {
+    StuffApi.clearAll();
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new PersistentLocation(), path)) as unknown as typeof StuffApi.clone);
+    vi.spyOn(PersistableApi, "hasRecord").mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("an outside caller is not handed the shell: it waits for the restore", async () => {
+    const restore = gate();
+    let restored = false;
+    vi.spyOn(PersistableApi, "materialize").mockImplementation(async () => {
+      await restore.opened;
+      restored = true;
+    });
+    const first = StuffApi.singleton(A);
+    // The room is registered — findable — and its restore is in flight.
+    await vi.waitFor(() => expect(PersistableApi.materialize).toHaveBeenCalled());
+    let seenRestored: boolean | null = null;
+    const second = StuffApi.singleton(A).then((room) => {
+      seenRestored = restored;
+      return room;
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    const early = seenRestored;
+    restore.open(); // never leave an establishment in flight for the next test
+    expect(early, "answered before its restore finished").toBeNull();
+    expect(await second).toBe(await first);
+    expect(seenRestored).toBe(true);
+  });
+
+  it("a caller inside the establishment takes the instance as it stands — no wait on itself", async () => {
+    let inner: unknown = null;
+    vi.spyOn(PersistableApi, "materialize").mockImplementation(async () => {
+      inner = await StuffApi.singleton(A);
+    });
+    const room = await StuffApi.singleton(A);
+    expect(inner).toBe(room);
+  });
+
+  it("two establishments that each reach the other's room do not wait on each other", async () => {
+    const both = gate();
+    let started = 0;
+    vi.spyOn(PersistableApi, "materialize").mockImplementation(async (host) => {
+      started += 1;
+      if (started === 2) both.open();
+      await both.opened;
+      await StuffApi.singleton(host.getTemplatePath() === A ? B : A);
+    });
+    const settled = await Promise.race([
+      Promise.all([StuffApi.singleton(A), StuffApi.singleton(B)]).then(() => "settled"),
+      new Promise((r) => setTimeout(() => r("deadlocked"), 2_000)),
+    ]);
+    expect(settled).toBe("settled");
+  });
+});

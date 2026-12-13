@@ -45,7 +45,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'farmstead.dirty.wire.test.ts',
-  packs: ['trade-farming', 'trade-ranching', 'eternal-university'],
+  packs: ['trade-farming', 'trade-ranching', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 

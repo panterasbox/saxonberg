@@ -44,9 +44,8 @@ declareFile({
     'trade-smithing',
     'generic-objects',
     'base-library',
-    'rejection',
-    'terminus',
-  ],
+    'test-fixtures',
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

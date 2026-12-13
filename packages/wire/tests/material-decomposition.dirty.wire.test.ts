@@ -28,7 +28,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'material-decomposition.dirty.wire.test.ts',
-  packs: ['platform', 'base-library', 'generic-objects', 'trade-distilling', 'trade-chandlery', 'terminus'],
+  packs: ['platform', 'base-library', 'generic-objects', 'trade-distilling', 'trade-chandlery', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 

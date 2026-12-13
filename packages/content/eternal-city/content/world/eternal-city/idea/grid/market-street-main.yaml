@@ -1,0 +1,13 @@
+# The Market Street feeder — the up-country line comes in over the alley
+# wall to the intertie and runs down the street on its lampposts
+# (eternal-city-slate § 5, § 6o item 7).
+class: /system/energy/idea/Feeder
+data:
+  key: market-street-main
+  name: the Market Street main
+  sources:
+    - /world/eternal-city/thing/intertie
+  nodes:
+    - { name: far-end, at: /world/eternal-city/place/far-end }
+    - { name: middle, at: /world/eternal-city/place/middle }
+    - { name: corner, at: /world/eternal-city/place/corner }

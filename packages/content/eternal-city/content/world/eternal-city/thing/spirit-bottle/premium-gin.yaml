@@ -1,0 +1,5 @@
+extends: /trade/distilling/thing/spirit-bottle/gin
+data:
+  shortDescription: bottle of premium gin
+  keywords: [gin, premium, bottle, spirit, "premium gin", "bottle of premium gin"]
+  longDescription: "A heavy bottle of gin with a deckled label, the seal pressed by hand. Imported by the Wine and Spirits Merchant, Market Street."

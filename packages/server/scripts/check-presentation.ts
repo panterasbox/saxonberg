@@ -190,7 +190,7 @@ export function phraseOf(
 
 /**
  * ⚠ A pack's `src/` also holds authored prose that reaches
- * `setShortDescription` — `eternal-university/src/duncan-hall/
+ * `setShortDescription` — `test-fixtures/src/eternal/duncan-hall/
  * dorm-themes.yaml` dresses a dorm room in 28 of them. It is not a
  * template row so `contentRows` never sees it, and an article that crept
  * back there would render *"a a miner's dorm room"* with no gate saying

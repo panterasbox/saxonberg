@@ -99,7 +99,7 @@ declareFile({
     'trade-hospitality',
     'generic-objects',
     'base-library',
-    'terminus',
+    'test-fixtures',
   ],
   dirtyReason: DIRTY_REASON,
 });
