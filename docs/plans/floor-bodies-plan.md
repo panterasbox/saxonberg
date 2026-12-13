@@ -572,8 +572,10 @@ defaulted: a body with no executive does not carry a veto that answers "no".
 - **D159 — The guild stays the terminus pack's content.** The row, the body, the claim and the ad ship from
   `terminus` as the row does today; a pack of its own (`guild-moderators`, the `corpo-*` shape) is a carve for the
   sweep — it would add a pack to every drive world that needs a moderator.
-- **D160 — The deploy (R4).** MR note: reset `content` (the retired commons row and the two register rows) and
-  `hires` (rows naming the old path). No migration code.
+- **D160 — The deploy (R4).** MR note: reset `content` (the retired commons row
+  `/stuff/idea/Organization/the-moderators-guild` and the two register rows) and `hires` (rows naming the old path —
+  every guild application and admission on record is dropped). No migration code. CLAUDE.md's five-axes table gains
+  `/guild/<name>` beside `/trade` and `/corpo` at `/finalize` (D162), not in this build.
 - **D161 — The fixture body follows the guild's shape.** W10's fixture is a private-readers, organization-held,
   body-seat-headed body under the test world's own root — so D149–D153 are proven before the guild's rows move.
 - **D162 — CLAUDE.md's namespace-axes table and its pack count are sweep items**, listed in the MR for
@@ -703,6 +705,36 @@ defaulted: a body with no executive does not carry a veto that answers "no".
   carries the reader's suffix.
 - **D195 — The Govern card names the discussion from the subjects it already holds** (`discussionName`, the client's
   twin of `shortestSuffix`) and opens it by its exact path.
+
+*Decided while building W12 (2026-12-12):*
+
+- **D196 — `bill file <draft> --in <body>` (owner ruling 2026-12-12, replacing D190's "binds and ignores it").** A
+  `--in` naming the draft's own body is fine; one naming another is refused, `‹draft› is a draft for the ‹body›.`
+  (`floor-draft-other-body`, a new row in `reasons/floor/bill/`; the golden census gains it, 148 → 149 rows, every
+  existing line unchanged). Asked after the draft is read and its body resolved, before admission.
+- **D197 — "waiting certification" is omitted when nothing waits, for every body (owner ruling 2026-12-12).** The
+  requirements' guild transcript line `· waiting certification: none` reads that way; `floor-chamber-line` already
+  omits it, so no code changed and the golden census is as it was — the guild drive asserts the omission.
+- **D198 — The drive's members are admitted by the caretaker's `house appoint`, the fifth by the guild's ad.** The
+  plan's drive admits all four through the ad; the hiring drive already walks the ad's seven questions, so M1–M4 are
+  appointed directly (the caretaker's authority, the same door the court drive uses) and M5 applies through the ad
+  in step 8 — where the application and who may decide it is the point (G-B3).
+- **D199 — `house roster at moderators`.** The organization's leaf is now `moderators`, so the `house` help
+  example and the hiring drive name the guild by it (B4: `the-moderators-guild` no longer names it).
+- **D200 — No `lint:wire-content` placeholder for `/guild/`.** The check counts `/world/<x>` and `/corpo/<x>` named
+  in wire code as placeholder content; the guild is the drive's subject (as the Compact's `/compact/…` is), so the
+  pattern is unchanged and no ceiling moves.
+- **D201 — A body of one house: `election` with no house word shows its one seat's election in full, the
+  nominations head naming the seat.** The guild drive found the list form printing `Guild Masters: Moderators' Guild
+  — vacant. …` where the approved transcript says `Guild Master of the Moderators' Guild — vacant. Nominations open:
+  nobody standing.` The full view's other heads already name the seat (`… — nominations closed …`, `… — ‹name›,
+  seated …`), so the guild's `election --in moderators` is that view (with the statements and the closing count).
+  A list of one has no head (`ElectionListController`, `elections.length === 1` — formatting, not a rule of the act).
+  The Compact (three houses) is untouched.
+- **D202 — A body with no floor subject keeps its bills' discussions at its own path (`<body>/bill-<n>`)** — the
+  plan's table (*"else `<body>/bill-<n>`"*), which W10 had not built: `FloorLogic.subjectPathOf` always used
+  `<body>/floor`, so the guild's bill printed `forum moderators/floor/bill-1`. It now asks whether the floor subject
+  stands (the Compact's ships), at the filing and at each read.
 
 ---
 

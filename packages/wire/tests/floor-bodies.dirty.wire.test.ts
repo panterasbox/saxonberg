@@ -128,9 +128,9 @@ async function write(s: Session, backend: 'document' | 'content', path: string, 
 
 /** The CMS's read: the status, and the JSON body when there is one. */
 async function read(s: Session, backend: 'document' | 'content', path: string): Promise<{ status: number; data: Record<string, unknown> }> {
-  const res = await fetch(`${SERVER_URL()}/api/cms/read?backend=${backend}&path=${encodeURIComponent(path)}`, {
-    headers: { cookie: s.cookie },
-  });
+  const url = `${SERVER_URL()}/api/cms/read?backend=${backend}&path=${encodeURIComponent(path)}`;
+  // A read is safe to repeat: one retry when a kept-alive socket was reset under load (ECONNRESET, seen once).
+  const res = await fetch(url, { headers: { cookie: s.cookie } }).catch(() => fetch(url, { headers: { cookie: s.cookie } }));
   const body = (await res.json().catch(() => ({}))) as { content?: string; body?: string };
   let data: Record<string, unknown> = {};
   try {
