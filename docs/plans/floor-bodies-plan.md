@@ -755,6 +755,9 @@ defaulted: a body with no executive does not carry a veto that answers "no".
   twins `shortestSuffix`): the rail's item, the phone's menu name, the elections page title and the docket's head take
   it from the houses' or elections' own `seat`, so no scope was added to a page and no view field to every fixture.
 - **D208 — A passed bill takes no position** (`billActs` treats `passed` as enacted, as `signed` and `silence`).
+- **D209 — `myBodies` reads each holder roll fresh.** It runs no walk, so admission's default (the roll this process
+  kept from the body's last walk, D102) predated an admission — the walk found a new member listed nowhere.
+  `admission` takes the roll reader as a parameter (one rule, D128); `myBodies` passes `VoteApi.rollOf` read now.
 - ⚠ **Known limit for the owner:** rewriting a draft whole drops its body marker (the draft's markers live in its
   document), so the draft then files to the Compact. W12 found it; nothing in W13 changes it.
 
@@ -979,6 +982,15 @@ built (D202).
    first, each opening the Compact's own pages with that body's names (already name-driven since W9); the buttons
    send `--in <path>` for a body that is not the default; the discussion button sends the subject's path.
 3. Render tests beside the Govern components; client-shell.md § Govern.
+
+**✅ W13 done (2026-12-12).** Commits: `myBodies` + the per-viewer `bodies` scope (608c2d12b8), `office`'s help
+(0a489679e4), the rail and phone (b35ba804d4), no *Awaiting* line for a body with no executive (98b59ced67, D203),
+client-shell.md (40e564adab), D203–D208 (fa0bbd7e1b), the walk's step 10 (1c5e012cfb), the fresh roll (e1309b84d9,
+D209). Green: server tsc (7 min), client tsc, the Govern client tests (19, the 14 existing unedited), the source and
+logic unit tests (a member and a non-member in one flush), the gates, and **the whole floor walk once on a fresh world
+(10 steps, 1.6 min)** — W7's D100 quoted draft title and W8b's ballot read-back included. ⚠ Surprise: the rail's first
+read cached the guild's roll before A's admission (D209) — no unit test could see a cache that only a second read
+reuses; the walk did.
 
 **Acceptance.** A member of the guild sees two entries and reads the guild's docket, house and election on the
 Compact's pages; someone off its roll sees the Compact alone; a one-house body's pages show no empty house list;
