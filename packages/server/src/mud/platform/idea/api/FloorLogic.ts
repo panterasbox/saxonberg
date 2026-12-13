@@ -1495,7 +1495,11 @@ export class FloorLogic extends ApiLogic {
       if (at === null) continue;
       byBody.set(at[1]!, [...(byBody.get(at[1]!) ?? []), doc.getData() as unknown as BillRecord]);
     }
+    const playerId = author.split('/').filter(Boolean).pop() ?? '';
+    const reader = PlayerApi.findAvatarByPlayerId(playerId);
     for (const [path, bills] of byBody) {
+      // ⭐ D218 (floor audit #10): an author off a body's readers is owed nothing of it (kept untold).
+      if (reader === undefined || !(await AccessApi.mayReadAs(reader, path))) continue;
       const body = await this.body(path);
       await this.reconcile(body);
       await this.inTurn(body, async () => {
@@ -1723,7 +1727,7 @@ export class FloorLogic extends ApiLogic {
     const told: BillEvent[] = [];
     for (const e of events) {
       const notice = await this.consequenceOf(body, record, e);
-      if (notice !== null && (await this.tellAuthor(record, notice))) {
+      if (notice !== null && (await this.tellAuthor(body, record, notice))) {
         told.push({ kind: 'told', what: notice.what, atS: this.nowS() });
       }
     }
@@ -1829,14 +1833,19 @@ export class FloorLogic extends ApiLogic {
     return out;
   }
 
-  /** Tell the bill's author at once, when a body of theirs is in the world. True when told. */
-  private async tellAuthor(bill: BillRecord, notice: Notice): Promise<boolean> {
+  /**
+   * Tell the bill's author at once, when a body of theirs is in the world —
+   * and may still read the body (D218, floor audit #10: an author off a
+   * private body's readers hears nothing more of it). True when told.
+   */
+  private async tellAuthor(body: Body, bill: BillRecord, notice: Notice): Promise<boolean> {
     const playerId = bill.author.split('/').filter(Boolean).pop() ?? '';
-    const body = PlayerApi.findAvatarByPlayerId(playerId);
-    if (body === undefined || !PlayerApi.connectedAvatars().includes(body)) return false;
+    const author = PlayerApi.findAvatarByPlayerId(playerId);
+    if (author === undefined || !PlayerApi.connectedAvatars().includes(author)) return false;
+    if (!(await AccessApi.mayReadAs(author, body.getPath()))) return false;
     const worded = await CommandApi.wordReason(notice.reason, notice.facts);
     if (worded === null) throw new Error(`FloorLogic: the notice row '${notice.reason}' did not word`);
-    MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
+    MessageApi.scene(author).topic(worded.topic).toSelf(worded.line).send();
     return true;
   }
 
