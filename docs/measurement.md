@@ -238,7 +238,7 @@ platform's shape, and the visible systems are instances:
 |---|---|---|---|
 | **faith** | the chronicle's deeds | the precepts of a patron you declared | the good-floor |
 | **education** | the transcript's evidence | what you set out to become | credential integrity |
-| **standing** | renown and participation events | what you think is worth being known for | the conservation rules |
+| **standing** | renown and consumer events | what you think is worth being known for | the conservation rules |
 
 Faith is the clearest case because the gap between layers 1 and 2 has a
 name: **the god you name versus the god you feed.** That gap is the
@@ -586,7 +586,7 @@ process for changing them.
 | # | Invariant | Enforced at |
 |---|---|---|
 | A1 | **Monetary conservation.** Every ledger leg balances; the reserve is the only mint; ⚠ a leg may never cross currencies | the sealed `postTransaction` chokepoint; `BankTransaction` **throws** on breach ([banking.md](./subsystems/banking.md)) |
-| A2 | **Ledgers are append-only.** `bank_ledger`, `chronicles`, `transcripts`, `authoring_events`, `accountability_events`, `renown_events`, `participation_events`. **You cannot edit your past** | per-collection write paths |
+| A2 | **Ledgers are append-only.** `bank_ledger`, `chronicles`, `transcripts`, `authoring_events`, `accountability_events`, `renown_events`, `consumer_events`. **You cannot edit your past** | per-collection write paths |
 | A3 | **Derive, don't track.** Competence, traits, renown, standing and **culpability** are derived on read, *never a stamped stat* | [accountability.md](./subsystems/accountability.md), [advancement.md](./subsystems/advancement.md) |
 | A4 | **Title is stored separately from the content it gates** | [parcel.md](./subsystems/parcel.md)'s *governing security invariant* |
 | A5 | **Transfer never overwrites.** Chain of title, on parcels and chattel | `parcel_events`, `chattel_events` |

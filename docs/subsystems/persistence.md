@@ -1790,7 +1790,7 @@ It obeys `save`'s rules and refuses where it cannot:
 
 **The wrong tool** for a row whose `_id` the caller needs back (it returns
 a count) and for a hooked collection. Its consumers: the frame drain
-(record-layer.md), the three scoring passes (participation.md,
+(record-layer.md), the three scoring passes (consumer.md,
 renown.md), and the capture write (below).
 
 ## `storeReserveLevel` — a write with nothing loaded (mind build, 2026-12)

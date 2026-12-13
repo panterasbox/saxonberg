@@ -4,12 +4,12 @@
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import ParticipationEvent from '../../../lib/standing/ParticipationEvent';
-import type { ParticipationEventFields } from '../../../lib/standing/ParticipationEvent';
-import ParticipationStanding, {
-  PARTICIPATION_GRANT,
-  PARTICIPATION_WIDE,
-} from '../../../lib/standing/ParticipationStanding';
+import ConsumerEvent from '../../../lib/standing/ConsumerEvent';
+import type { ConsumerEventFields } from '../../../lib/standing/ConsumerEvent';
+import ConsumerStanding, {
+  CONSUMER_GRANT,
+  CONSUMER_WIDE,
+} from '../../../lib/standing/ConsumerStanding';
 import {
   Band,
   DEFAULT_BAND_THRESHOLDS,
@@ -41,13 +41,13 @@ const GRANT_WEIGHT = 1;
 
 /**
  * The install/warm seam is also callable by the self-warming
- * `ParticipationStandings` singleton (the boot()-retirement shape): the tap +
+ * `ConsumerStandings` singleton (the boot()-retirement shape): the tap +
  * schedule state stays HERE (hot-reload re-assertion), the manifest
  * home arms it at onCreate.
  */
 const ConsumerBootCallers = SecurityPolicies.AnyOf(
   StandingApiCallers,
-  SecurityPolicies.FromTemplate('/platform/idea/standings/ParticipationStandings'),
+  SecurityPolicies.FromTemplate('/platform/idea/standings/ConsumerStandings'),
 );
 
 /**
@@ -136,7 +136,7 @@ function bandThresholds(): readonly BandThreshold[] {
  * not the `StandingApi` the gate allows).
  */
 async function appendImpl(
-  fields: ParticipationEventFields,
+  fields: ConsumerEventFields,
   creditedBucket: Map<string, number>,
 ): Promise<void> {
   if (!active()) return;
@@ -146,7 +146,7 @@ async function appendImpl(
   // a burst of commands in one bucket reads the ledger once, not once a
   // command. Set only once the row is known to exist.
   if (creditedBucket.get(fields.subject) === bucket) return;
-  const existing = await ParticipationEvent.find({
+  const existing = await ConsumerEvent.find({
     subject: fields.subject,
     bucket,
   });
@@ -154,7 +154,7 @@ async function appendImpl(
     creditedBucket.set(fields.subject, bucket);
     return; // already credited this bucket
   }
-  const ev = new ParticipationEvent();
+  const ev = new ConsumerEvent();
   ev.subject = fields.subject;
   ev.bucket = bucket;
   ev.kind = fields.kind ?? 'command';
@@ -187,15 +187,15 @@ function queued<T>(task: () => Promise<T>): Promise<T> {
  * ⭐ The consumer grant (floor D29): one `grant` row per ACCOUNT, on its
  * Compact character's subject, written once — `false` when the account
  * already has one (a second character, a re-entry). Written through the
- * participation log itself, the same ledger the tally reads, and scored at
+ * consumer log itself, the same ledger the tally reads, and scored at
  * once so the first read after arrival already counts it.
  */
 async function grantImpl(subject: string, account: string): Promise<boolean> {
   if (!active()) return false;
   return queued(async () => {
-    const [existing] = await ParticipationEvent.find({ kind: 'grant', account });
+    const [existing] = await ConsumerEvent.find({ kind: 'grant', account });
     if (existing) return false;
-    const ev = new ParticipationEvent();
+    const ev = new ConsumerEvent();
     ev.subject = subject;
     ev.kind = 'grant';
     ev.account = account;
@@ -217,7 +217,7 @@ async function grantImpl(subject: string, account: string): Promise<boolean> {
 async function regrantImpl(account: string, subject: string): Promise<void> {
   if (!active()) return;
   await queued(async () => {
-    const [row] = await ParticipationEvent.find({ kind: 'grant', account });
+    const [row] = await ConsumerEvent.find({ kind: 'grant', account });
     if (!row || row.subject === subject) return;
     const was = row.subject;
     row.subject = subject;
@@ -236,7 +236,7 @@ async function regrantImpl(account: string, subject: string): Promise<void> {
  * is REAL-TIME — age is `(realNowMs − ev.realAt) / 1000` seconds.
  */
 function scoreEvents(
-  events: ParticipationEvent[],
+  events: ConsumerEvent[],
   realNowMs: number,
   halfLifeS: number
 ): number {
@@ -273,9 +273,9 @@ async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
 
     const events =
       taken === null
-        ? await ParticipationEvent.find({})
-        : await ParticipationEvent.find({ subject: { $in: [...taken] } });
-    const bySubject = new Map<string, ParticipationEvent[]>();
+        ? await ConsumerEvent.find({})
+        : await ConsumerEvent.find({ subject: { $in: [...taken] } });
+    const bySubject = new Map<string, ConsumerEvent[]>();
     for (const ev of events) {
       const list = bySubject.get(ev.subject);
       if (list) list.push(ev);
@@ -286,31 +286,31 @@ async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
     // or still reads a figure with none left (a grant moved away, a log
     // emptied) — so a figure with no rows behind it is written down to
     // zero, never left standing in the index.
-    const cached = ParticipationStanding.cached();
+    const cached = ConsumerStanding.cached();
     const subjects = new Set(bySubject.keys());
     if (taken !== null) for (const sub of taken) subjects.add(sub);
     else for (const key of cached.keys()) subjects.add(key.slice(0, key.lastIndexOf('|')));
 
-    const rows: ParticipationStanding[] = [];
+    const rows: ConsumerStanding[] = [];
     for (const subject of subjects) {
       const list = bySubject.get(subject) ?? [];
       const played = list.filter((ev) => ev.kind !== 'grant');
       const granted = list.length - played.length;
       const had = (scope: string): boolean =>
-        (cached.get(ParticipationStanding.key(subject, scope))?.value ?? 0) !== 0;
-      if (played.length > 0 || had(PARTICIPATION_WIDE)) {
-        const row = new ParticipationStanding();
+        (cached.get(ConsumerStanding.key(subject, scope))?.value ?? 0) !== 0;
+      if (played.length > 0 || had(CONSUMER_WIDE)) {
+        const row = new ConsumerStanding();
         row.subject = subject;
-        row.scope = PARTICIPATION_WIDE;
+        row.scope = CONSUMER_WIDE;
         row.value = scoreEvents(played, realNow, halfLifeS);
         row.recomputedAt = nowS;
         row.recomputedRealAt = realNow;
         rows.push(row);
       }
-      if (granted > 0 || had(PARTICIPATION_GRANT)) {
-        const row = new ParticipationStanding();
+      if (granted > 0 || had(CONSUMER_GRANT)) {
+        const row = new ConsumerStanding();
         row.subject = subject;
-        row.scope = PARTICIPATION_GRANT;
+        row.scope = CONSUMER_GRANT;
         row.value = granted * GRANT_WEIGHT;
         row.recomputedAt = nowS;
         row.recomputedRealAt = realNow;
@@ -320,7 +320,7 @@ async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
     const writes = await Promise.all(rows.map((r) => r.toBatchWrite({ key: ['subject', 'scope'] })));
     for (let i = 0; i < writes.length; i += STANDING_WRITE_CHUNK) {
       await PersistApi.saveMany(
-        ParticipationStanding.collectionName,
+        ConsumerStanding.collectionName,
         writes.slice(i, i + STANDING_WRITE_CHUNK),
       );
     }
@@ -342,8 +342,8 @@ async function recomputeImpl(opts: { full?: boolean } = {}): Promise<void> {
  * no instant reads flat.
  */
 function participationOfImpl(subjectId: string): number {
-  const p = ParticipationStanding.cached().get(
-    ParticipationStanding.key(subjectId, PARTICIPATION_WIDE)
+  const p = ConsumerStanding.cached().get(
+    ConsumerStanding.key(subjectId, CONSUMER_WIDE)
   );
   if (!p) return 0;
   if (p.at === undefined) return p.value;
@@ -355,8 +355,8 @@ function participationOfImpl(subjectId: string): number {
  * flat — a grant never decays. Neutral 0 for a subject with none.
  */
 function grantOfImpl(subjectId: string): number {
-  return ParticipationStanding.cached().get(
-    ParticipationStanding.key(subjectId, PARTICIPATION_GRANT)
+  return ConsumerStanding.cached().get(
+    ConsumerStanding.key(subjectId, CONSUMER_GRANT)
   )?.value ?? 0;
 }
 
@@ -389,7 +389,7 @@ function standingOfImpl(subjectId: string): InfluenceStanding {
  *
  * Lives at `/platform/idea/api/consumer` (a stateless `Stuff` singleton, no backing
  * `Template`); `StandingApi`'s public statics forward here via
- * `StuffApi.singletonSync`. Owns the participation log (the append-only
+ * `StuffApi.singletonSync`. Owns the consumer log (the append-only
  * bucket log + the rebuildable standing), the consumer grant, AND the
  * consumer projection (`grant + max(0, renownOf) × participationOf`); reads
  * `RenownApi` as a shared input, never owning renown.
@@ -429,7 +429,7 @@ export class ConsumerLogic extends ApiLogic {
    * longer listens) so no other class can take the event, and the ship is
    * admitted once her class is loaded — a DYNAMIC import, because a static
    * one pulls her module graph (her warren) in mid-evaluation of the warren
-   * base. Called at `ParticipationStandings.warm`; idempotent, and a hot
+   * base. Called at `ConsumerStandings.warm`; idempotent, and a hot
    * reload re-asserts with the reloaded class.
    */
   @CallSecurity(ConsumerBootCallers)
@@ -444,7 +444,7 @@ export class ConsumerLogic extends ApiLogic {
 
   /** See {@link StandingApi.append}. */
   @CallSecurity(StandingApiCallers)
-  public async append(fields: ParticipationEventFields): Promise<void> {
+  public async append(fields: ConsumerEventFields): Promise<void> {
     return appendImpl(fields, this.creditedBucket);
   }
 
@@ -506,10 +506,10 @@ export class ConsumerLogic extends ApiLogic {
 
   /** See {@link StandingApi.eventsFor}. */
   @CallSecurity(StandingApiCallers)
-  public async eventsFor(subjectId: string): Promise<ParticipationEvent[]> {
+  public async eventsFor(subjectId: string): Promise<ConsumerEvent[]> {
     if (!active()) return [];
     // A subject's log is theirs (privacy-holes D6); `score` reads the digest.
     AccessApi.requireReader([subjectId], 'standing-not-yours');
-    return ParticipationEvent.find({ subject: subjectId });
+    return ConsumerEvent.find({ subject: subjectId });
   }
 }

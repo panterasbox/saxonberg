@@ -1,10 +1,10 @@
 /**
- * ParticipationStanding — one row of the materialized per-subject
- * participation aggregate, in the `participation` collection.
+ * ConsumerStanding — one row of the materialized per-subject
+ * consumer stock's aggregate, in the `consumer` collection.
  *
  * A **derived cache**, never authoritative: the batch recompute
  * (`ConsumerLogic.recompute`) rebuilds every row from the raw
- * `participation_events` log, so dropping this collection and replaying
+ * `consumer_events` log, so dropping this collection and replaying
  * the log reproduces identical standings. Reads
  * (`StandingApi.participationOf`) hit the in-memory `_cache` warmed at boot
  * (mirroring `RenownStanding` / `AppSettings.warm`), so the read surface
@@ -26,17 +26,17 @@ import { WarmedIndex } from '../persistence/WarmedIndex';
 import type { StandingPoint } from './InfluenceStanding';
 
 /** The stored `scope` sentinel — participation is Compact-wide only. */
-export const PARTICIPATION_WIDE = '*';
+export const CONSUMER_WIDE = '*';
 
 /**
  * ⭐ The scope a subject's consumer GRANT is stored under (floor D29) —
  * beside its played figure, never folded into it: the grant is added to
  * the projection, not multiplied by renown, and it never decays.
  */
-export const PARTICIPATION_GRANT = 'grant';
+export const CONSUMER_GRANT = 'grant';
 
-export default class ParticipationStanding extends Document {
-  static collectionName = Collections.Participation;
+export default class ConsumerStanding extends Document {
+  static collectionName = Collections.Consumer;
   static fieldMeta: FieldMeta = {
     subject: { persistent: true },
     scope: { persistent: true },
@@ -48,7 +48,7 @@ export default class ParticipationStanding extends Document {
   /** Durable subject id the standing is about. */
   subject = '';
   /** Scope key — `'*'` (the played figure, Compact-wide) or `'grant'` (the consumer grant). */
-  scope = PARTICIPATION_WIDE;
+  scope = CONSUMER_WIDE;
   /** The recency-decayed active-bucket count (always ≥ 0). */
   value = 0;
   /** Game-time SECONDS of the recompute that produced this row (parity). */
@@ -75,12 +75,12 @@ export default class ParticipationStanding extends Document {
    * Load all standings into the read index. Called at boot + post-recompute.
    *
    * @internal the callable door is `StandingApi.participationOf`; the warm is
-   * `ParticipationStandings.onCreate`'s. Not author surface.
+   * `ConsumerStandings.onCreate`'s. Not author surface.
    */
   static async warm(): Promise<void> {
-    const rows = await ParticipationStanding.find({});
-    ParticipationStanding.#index.replaceWith(
-      rows.map((r) => [ParticipationStanding.key(r.subject, r.scope), r.point()] as const),
+    const rows = await ConsumerStanding.find({});
+    ConsumerStanding.#index.replaceWith(
+      rows.map((r) => [ConsumerStanding.key(r.subject, r.scope), r.point()] as const),
     );
   }
 
@@ -90,7 +90,7 @@ export default class ParticipationStanding extends Document {
    * @internal the callable door is `StandingApi.participationOf`.
    */
   static cached(): ReadonlyMap<string, StandingPoint> {
-    return ParticipationStanding.#index.entries();
+    return ConsumerStanding.#index.entries();
   }
 
   /**
@@ -102,9 +102,9 @@ export default class ParticipationStanding extends Document {
    * the write is honest here, named, and test-gated.
    */
   static _putForTesting(key: string, value: number): void {
-    SecurityApi.assertTestOnly('ParticipationStanding._putForTesting');
+    SecurityApi.assertTestOnly('ConsumerStanding._putForTesting');
     // No instant: read flat, never decayed (db-performance D5).
-    ParticipationStanding.#index.put(key, { value });
+    ConsumerStanding.#index.put(key, { value });
   }
 
   /**
@@ -114,7 +114,7 @@ export default class ParticipationStanding extends Document {
    */
   public point(): StandingPoint {
     // A grant never decays: its point carries no instant, so it reads flat.
-    if (this.scope === PARTICIPATION_GRANT) return { value: this.value };
+    if (this.scope === CONSUMER_GRANT) return { value: this.value };
     return this.recomputedRealAt > 0
       ? { value: this.value, at: this.recomputedRealAt }
       : { value: this.value };
@@ -127,12 +127,12 @@ export default class ParticipationStanding extends Document {
    * @internal the scoring pass's; the callable door is `StandingApi.participationOf`.
    */
   public remember(): void {
-    ParticipationStanding.#index.put(ParticipationStanding.key(this.subject, this.scope), this.point());
+    ConsumerStanding.#index.put(ConsumerStanding.key(this.subject, this.scope), this.point());
   }
 
   /** Test seam — drop the index so each test warms a fresh instance. */
   static _resetForTesting(): void {
-    SecurityApi.assertTestOnly('ParticipationStanding._resetForTesting');
-    ParticipationStanding.#index.clear();
+    SecurityApi.assertTestOnly('ConsumerStanding._resetForTesting');
+    ConsumerStanding.#index.clear();
   }
 }

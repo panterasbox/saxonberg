@@ -110,6 +110,8 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
   [Collections.Chronicles]: { verb: 'wipe' },
+  [Collections.Consumer]: { verb: 'wipe' },
+  [Collections.ConsumerEvents]: { verb: 'wipe' },
   [Collections.Content]: {
     verb: 'keep',
     because: 'the world itself; the seeder is insert-only and runs at boot',
@@ -195,8 +197,6 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.ParcelEvents]: { verb: 'wipe' },
   [Collections.Parcels]: { verb: 'wipe' },
-  [Collections.Participation]: { verb: 'wipe' },
-  [Collections.ParticipationEvents]: { verb: 'wipe' },
   [Collections.Parties]: { verb: 'wipe' },
   [Collections.PlayerFrames]: { verb: 'wipe' },
   [Collections.Renown]: { verb: 'wipe' },

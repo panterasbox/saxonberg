@@ -1,5 +1,5 @@
 /**
- * ParticipationEvent — the append-only active-bucket row. Covers the
+ * ConsumerEvent — the append-only active-bucket row. Covers the
  * collection name and that the persisted fields round-trip through the
  * faked PM (the renown harness).
  */
@@ -7,7 +7,7 @@
 import "../../../../test-bootstrap";
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import ParticipationEvent from '../ParticipationEvent';
+import ConsumerEvent from '../ConsumerEvent';
 import { Collections, PersistenceManager } from '../../../../backend/PersistenceManager';
 
 let store: Map<string, Record<string, unknown>>;
@@ -36,15 +36,15 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('ParticipationEvent', () => {
-  it('targets the participation_events collection', () => {
-    expect(ParticipationEvent.collectionName).toBe(
-      Collections.ParticipationEvents
+describe('ConsumerEvent', () => {
+  it('targets the consumer_events collection', () => {
+    expect(ConsumerEvent.collectionName).toBe(
+      Collections.ConsumerEvents
     );
   });
 
   it('round-trips its persisted fields', async () => {
-    const ev = new ParticipationEvent();
+    const ev = new ConsumerEvent();
     ev.subject = '/p1';
     ev.bucket = 42;
     ev.kind = 'command';
@@ -52,7 +52,7 @@ describe('ParticipationEvent', () => {
     ev.realAt = 25_200_000;
     await ev.save();
 
-    const [loaded] = await ParticipationEvent.find({ subject: '/p1' });
+    const [loaded] = await ConsumerEvent.find({ subject: '/p1' });
     expect(loaded).toBeDefined();
     expect(loaded!.subject).toBe('/p1');
     expect(loaded!.bucket).toBe(42);

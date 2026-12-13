@@ -1,4 +1,4 @@
-# Participation & the consumer influence stock
+# The consumer stock — participation, and the standing it earns
 
 The **quantity** half of consumer influence — the sibling of
 [renown](./renown.md) (the quality half). Renown measures *how valued* you
@@ -31,7 +31,7 @@ cooperative slate, 2026-09).
 ## The pipeline (mirrors renown, shares no code)
 
 ```
-CommandDispatchedEvent ─► participation_events ─► participation ─► InfluenceStanding
+CommandDispatchedEvent ─► consumer_events ─► participation ─► InfluenceStanding
    (receive-gated tap)      (append-only log)       (rebuildable      (max(0,renown)
                                                      aggregate)        × participation,
                                                                        banded)
@@ -40,7 +40,7 @@ CommandDispatchedEvent ─► participation_events ─► participation ─► I
 - **Capture — off** (floor D28). `CommandGiverMixin._emitInputEcho` still
   fires `CommandDispatchedEvent` once per recognized, interactive command,
   but `ConsumerLogic.installDispatchTap` and the labor tap are deleted:
-  **no dispatch writes a participation row**. `StandingApi.append('consumer', …)` stays
+  **no dispatch writes a consumer-ledger row**. `StandingApi.append('consumer', …)` stays
   (the test harness stages history with it).
 
   **The event's receive side stays locked** (D35) — `EventApi.restrictSubscribe`,
@@ -54,7 +54,7 @@ CommandDispatchedEvent ─► participation_events ─► participation ─► I
   class can't hijack), which also gates renown's `reaction.fired` and
   `comm.received` taps.
 
-- **`participation_events`** (`ParticipationEvent`) — the append-only log,
+- **`consumer_events`** (`ConsumerEvent`) — the append-only log,
   **one row per active time-bucket**: a member is credited *once per coarse
   bucket* in which they take a recognized action. The append is
   find-or-skip on `{subject, bucket}`. This is **anti-AFK** (idle buckets
@@ -64,7 +64,7 @@ CommandDispatchedEvent ─► participation_events ─► participation ─► I
   from renown: renown appends one row *per signal*; participation dedups
   *per bucket*.
 
-- **`participation` standing** (`ParticipationStanding`) — the rebuildable
+- **`consumer` standing** (`ConsumerStanding`) — the rebuildable
   per-subject aggregate: the recency-decayed active-bucket count. A derived
   cache, never authoritative — **drop it, replay the log, get identical
   standings** (the invariant a test asserts). Compact-wide only (no
@@ -85,7 +85,7 @@ lean for when consumer opened (*"we'll want to give some just for creating
 a character"*), egalitarian by choice, not derivation (lens 4).
 
 - **`StandingApi.grant('consumer', subject, account)`** appends one
-  `ParticipationEvent { kind: 'grant', subject, account, bucket: 0 }`
+  `ConsumerEvent { kind: 'grant', subject, account, bucket: 0 }`
   unless a grant row for that account exists (a unique partial index on
   `account` — only grant rows carry it). Called from
   `Avatar.recordFirstArrival` — first arrival, wherever the start location
@@ -96,11 +96,11 @@ a character"*), egalitarian by choice, not derivation (lens 4).
   character — gated to `CompactLogic`, for the account it is designating.
 - `grant` and `regrant` run through one in-process queue and score at
   once, so the first read after arrival already counts 1. The scoring pass
-  writes the grant beside the played figure as a second `participation` row
+  writes the grant beside the played figure as a second `consumer` row
   under scope `grant`, read flat (never decayed), and writes a figure down
   to zero for a subject that still reads one with no rows behind it (a
   grant moved away).
-- It dies with `users` at the nightly reset, as every participation row
+- It dies with `users` at the nightly reset, as every consumer-ledger row
   does — a fresh account the next day is granted again.
 
 ## Two clocks (the divergence from renown)
@@ -113,7 +113,7 @@ and "present and contributing *now*" is real now. So:
 - the recompute's recency-**decay** uses `realAt` deltas, real-time
   half-life.
 
-`ParticipationEvent.at` (game-seconds) is recorded for parity/correlation
+`ConsumerEvent.at` (game-seconds) is recorded for parity/correlation
 only. The recompute *cadence* rides real-time `ScheduleApi.recurring`, as
 renown's does.
 
@@ -178,8 +178,8 @@ shared formula could fit). Raw logs stay per-faucet.
   governance reads the Compact-wide roll-up; NPC/social/disguise read
   the per-circle vector — not a consumer-chamber thing).
 
-Value-objects live in `lib/standing/` (`ParticipationEvent`,
-`ParticipationStanding`, `Band`, `InfluenceStanding`) — the consolidated
+Value-objects live in `lib/standing/` (`ConsumerEvent`,
+`ConsumerStanding`, `Band`, `InfluenceStanding`) — the consolidated
 home shared with renown's value objects and the labor/conviction
 substrate (the influence build folded `lib/participation/` + `lib/renown/`
 into one `lib/standing/`; renown is *not* subordinate, hence the neutral
@@ -270,6 +270,6 @@ is therefore a no-op.
 
 This is the trap that made a correctly-seeded character still read
 `dormant` through a whole live drive of the S1 build. The same holds for
-`participation` and `producer`. `transcripts` and `disposition_events`
+`consumer` and `producer`. `transcripts` and `disposition_events`
 are the opposite — they derive on read straight from the log, so seeded
 rows are live as soon as the fold runs.

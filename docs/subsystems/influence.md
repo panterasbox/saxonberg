@@ -5,7 +5,7 @@ three stocks — **consumer** (play), **labor** (make), and **capital**
 (fund) — three dimensions of every member, each earned and spent
 independently. This doc covers the cross-stock substrate, the **labor**
 faucet, and the **conviction** spend half. The two halves of the consumer
-stock have their own docs: [participation.md](./participation.md) (the
+stock have their own docs: [consumer.md](./consumer.md) (the
 quantity faucet + the `engagement × renown` projection) and
 [renown.md](./renown.md) (the quality measure). The labor faucet's
 authorship input lives in [provenance.md](./provenance.md).
@@ -19,7 +19,7 @@ standing (the same review): `InfluenceApi` is **`StandingApi`**, and
 
 ⭐ **At go-live only two things confer standing** (the floor build, G16,
 D28): the **consumer grant** (one per account, at its first character's
-first arrival — [participation.md](./participation.md)) and **capital**
+first arrival — [consumer.md](./consumer.md)) and **capital**
 (build-4's faucet). The two taps that minted consumer participation and
 labor from every command are deleted; renown and authorship keep every
 writer and reader. So the labor stock below is a mechanism with **no
@@ -32,7 +32,7 @@ settings).
 ## `lib/standing/` — one home
 
 The standing value objects share one directory, `lib/standing/`:
-`Band`, `InfluenceStanding`, `ParticipationEvent`/`ParticipationStanding`
+`Band`, `InfluenceStanding`, `ConsumerEvent`/`ConsumerStanding`
 (consumer), `RenownEvent`/`RenownStanding` (renown), `LaborEvent`/
 `LaborStanding` (labor),
 plus `AuthoringEvent` and `CreditRouting` (provenance). They are **one
@@ -237,7 +237,7 @@ CommandDispatchedEvent ─► CreditRouting.resolve ─► labor_events ─► p
   weight-scaled attributed-bucket count. Drop it, replay the log, get
   identical standings. Its pass re-scores only the authors whose rows
   changed and its decay is applied at read — participation's shape
-  (participation.md § The pass scores who changed).
+  (consumer.md § The pass scores who changed).
 - **`StandingApi`** (`api/standing.ts`) → **`LaborLogic`**
   (`platform/idea/api/LaborLogic.ts`, `/platform/idea/api/labor`): `append('labor', …)` /
   `recompute('labor')` / `laborOf(authorId)` / `standingOf(authorId, 'labor')` /
@@ -263,7 +263,7 @@ receive side stays locked — `ConsumerLogic.lockDispatchEvent` (was
 `installDispatchTap`, minus the subscription) holds the
 `restrictSubscribe` claim at boot and admits the ship — because an
 open-subscribe dispatch event would be a snooping channel on private
-commands ([participation.md](./participation.md)). The payload lost
+commands ([consumer.md](./consumer.md)). The payload lost
 `locationTemplatePath` and `actorIdentityPath`, which only the labor tap
 read.
 
@@ -377,7 +377,7 @@ is therefore a no-op.
 
 This is the trap that made a correctly-seeded character still read
 `dormant` through a whole live drive of the S1 build. The same holds for
-`participation` and `producer`. `transcripts` and `disposition_events`
+`consumer` and `producer`. `transcripts` and `disposition_events`
 are the opposite — they derive on read straight from the log, so seeded
 rows are live as soon as the fold runs.
 

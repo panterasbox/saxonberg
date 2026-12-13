@@ -1,10 +1,10 @@
 /**
- * ParticipationStandings — the self-warming home of the participation standing aggregate — the consumer-influence quantity axis
+ * ConsumerStandings — the self-warming home of the consumer standing aggregate — the consumer-influence quantity axis
  * (the MaturationProfileCatalogue shape; the boot()-retirement direction:
  * an operator-shaped warm does not belong on a consumer Api).
  *
  * `onCreate` warms the materialized aggregate read-cache
- * (`ParticipationStanding.warm()` — so the first reads are populated), then
+ * (`ConsumerStanding.warm()` — so the first reads are populated), then
  * keeps `CommandDispatchedEvent`'s receive side locked and installs the
  * real-time recompute schedule on the {@link ConsumerLogic} singleton. No
  * ingestion tap is armed any more (floor D28: acting in the world mints no
@@ -18,15 +18,15 @@
  */
 
 import { Idea } from '../../../lib/stuff/Idea';
-import ParticipationStanding from '../../../lib/standing/ParticipationStanding';
+import ConsumerStanding from '../../../lib/standing/ConsumerStanding';
 import { ConsumerLogic } from '../api/ConsumerLogic';
 import { StuffApi } from '../../../api/stuff';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
-const ParticipationStandingsBase = Idea;
+const ConsumerStandingsBase = Idea;
 
-export default class ParticipationStandings extends ParticipationStandingsBase {
+export default class ConsumerStandings extends ConsumerStandingsBase {
   /** Residency veto — the warm + the lock; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
@@ -35,7 +35,7 @@ export default class ParticipationStandings extends ParticipationStandingsBase {
   public canDestruct(): VetoResult {
     return {
       ok: false,
-      reason: 'ParticipationStandings is a system singleton; never destructed',
+      reason: 'ConsumerStandings is a system singleton; never destructed',
     };
   }
 
@@ -48,7 +48,7 @@ export default class ParticipationStandings extends ParticipationStandingsBase {
    * recompute schedule (all idempotent). Public so a pack go-live can re-warm.
    */
   public async warm(): Promise<void> {
-    await ParticipationStanding.warm();
+    await ConsumerStanding.warm();
     // The Api's own logic() factory (with its HMR getCurrentExport
     // wrapper) is authoritative; at boot the statically-imported class
     // is identical, and singletonSync returns any already-live one.

@@ -1946,7 +1946,7 @@ opening the files named, at `eaabe71684`. In flight: build-4, the capital faucet
 | L31 | innate verbs | `CitizenMixin.commandContributions` (`lib/governance/Citizen.ts`) — `court`, `office`, `archive` | **reuse** |
 | L32 | refusals and every output line | reason rows (`<root>/reasons/<code>.yaml`), `Refusal`, `this.refuse` | **reuse** |
 | L33 | a crawl line; a notice | `Broadcast.offerCrawlLine` (gated to `StreamLogic`); the court's told-once pattern (`CourtLogic.tell`, `CourtApi.owedNotices`, read in `Avatar.enter`) | **reuse** both shapes |
-| L34 | the consumer grant; the other faucets off | `ConsumerApi.append` → `participation_events`; the taps `ConsumerLogic.installDispatchTap` and `ProducerLogic.installEngagementTap`, armed by `ParticipationStandings` / `ProducerStandings`; `Avatar.recordFirstArrival` (once ever) | **reuse** the consumer log for the grant; **retire** the two taps |
+| L34 | the consumer grant; the other faucets off | `ConsumerApi.append` → `consumer_events`; the taps `ConsumerLogic.installDispatchTap` and `ProducerLogic.installEngagementTap`, armed by `ConsumerStandings` / `ProducerStandings`; `Avatar.recordFirstArrival` (once ever) | **reuse** the consumer log for the grant; **retire** the two taps |
 | L35 | the settings | `AppSettingKeys` (`lib/config/AppSettings.ts`), pack `content/settings/`, `config` | **reuse** |
 | L36 | staging a drive | `Session.open({ offices, vacate })`, `advanceWorldClock`, `restartWorld`, `TestHooks` | **reuse**; one seam owed (staged standing) |
 

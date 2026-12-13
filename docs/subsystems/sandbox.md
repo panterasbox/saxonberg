@@ -95,10 +95,10 @@ the docs are right.
 
 | Verb | Collections | Disposition from circle context |
 |---|---|---|
-| **STAMP** | `bank_ledger`, `transcripts`, `renown_events`, `participation_events`, `disposition_events` | Write proceeds with `circleScope` stamped; field reads exclude; circle reads compose global ∪ own-scope; exit/sweeper discards. The material gameplay ledgers — the game genuinely runs, then reverts. |
+| **STAMP** | `bank_ledger`, `transcripts`, `renown_events`, `consumer_events`, `disposition_events` | Write proceeds with `circleScope` stamped; field reads exclude; circle reads compose global ∪ own-scope; exit/sweeper discards. The material gameplay ledgers — the game genuinely runs, then reverts. |
 | **PASS (mark)** | `chronicles`, `beliefs`, `authoring_events`, `accountability_events`, `diagnostics` | Identity-real; persists with the epistemic wire mark (`circleScope` recorded, never filtered). What happened to *you* stays yours; readers may lens the mark. |
 | **PASS (unmarked)** | `domain`, `documents`, `holder_snapshots`, `wiki`, `wiki_revisions` | Authored truth + the mechanism's own stores — the deliberate save is the product. |
-| **SHADOW (skip)** | `bank_accounts`, `bank_supply`, `renown`, `participation`, `producer` | Rebuildable caches: the terminal cache write silently no-ops from circle context; in-circle reads derive from events (banking: the per-scope overlay). Overlay mode is the labeled attach point and is **not built** — no collection may select it, and both ends refuse it (below). |
+| **SHADOW (skip)** | `bank_accounts`, `bank_supply`, `renown`, `consumer`, `producer` | Rebuildable caches: the terminal cache write silently no-ops from circle context; in-circle reads derive from events (banking: the per-scope overlay). Overlay mode is the labeled attach point and is **not built** — no collection may select it, and both ends refuse it (below). |
 
 > ✅ **`mode: 'overlay'` REFUSES, at both ends** (fixed 2026-09-30,
 > ahead of the build that will implement it —
@@ -828,7 +828,7 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   **balance overlay** (`balanceMinor = warm cache + scoped delta`),
   cleared at reap. Field supply recompute reads are field-filtered by
   the PM injection, so the headline provably excludes scoped rows.
-- Standings caches (`renown`/`participation`/`producer`) recompute from
+- Standings caches (`renown`/`consumer`/`producer`) recompute from
   field context (schedule callbacks carry null birth scope), so the
   event-read filter excludes scoped rows automatically — field
   conservation with zero reader changes. The in-circle derive-on-read

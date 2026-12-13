@@ -1,7 +1,7 @@
 /**
- * ParticipationEvent — one row of the append-only participation signal
+ * ConsumerEvent — one row of the append-only participation signal
  * log, one document per *active time bucket* in the dedicated
- * `participation_events` collection.
+ * `consumer_events` collection.
  *
  * A plain `Document` (not Stuff): the row IS the signal. This is the
  * quantity-axis substrate of consumer influence — the sibling of renown's
@@ -42,7 +42,7 @@ import type { FieldMeta } from '../mixin';
  * one row per ACCOUNT, on its Compact character's subject, carrying the
  * account and no bucket; it contributes a constant and never decays.
  */
-export type ParticipationEventKind = 'command' | 'grant';
+export type ConsumerEventKind = 'command' | 'grant';
 
 /**
  * The fields a caller supplies to append one participation signal — the
@@ -50,7 +50,7 @@ export type ParticipationEventKind = 'command' | 'grant';
  * to `command`, `at` to the game-time witness, `realAt` to the wall clock
  * (resolved by the `ConsumerLogic` append seam when omitted).
  */
-export interface ParticipationEventFields {
+export interface ConsumerEventFields {
   /** Durable subject id (the giver's `templatePath`). */
   subject: string;
   /** A played bucket only: the grant has its own door (`StandingApi.grant`). */
@@ -61,8 +61,8 @@ export interface ParticipationEventFields {
   realAt?: number;
 }
 
-export default class ParticipationEvent extends Document {
-  static collectionName = Collections.ParticipationEvents;
+export default class ConsumerEvent extends Document {
+  static collectionName = Collections.ConsumerEvents;
   static fieldMeta: FieldMeta = {
     subject: { persistent: true },
     bucket: { persistent: true },
@@ -77,7 +77,7 @@ export default class ParticipationEvent extends Document {
   /** The real-time bucket key (`floor(realAt / bucketMs)`) — the dedup key; 0 on a grant. */
   bucket = 0;
   /** Signal provenance: a played bucket, or the consumer grant. */
-  kind: ParticipationEventKind = 'command';
+  kind: ConsumerEventKind = 'command';
   /** Game-time SECONDS witness — parity / correlation only. */
   at = 0;
   /** Real-time epoch MILLISECONDS — the bucket key + decay clock. */

@@ -92,7 +92,7 @@ const RAG = '/stuff/thing/rag';
 /** The office `reserve override` asks for (`requiresGovernor`). */
 const GOVERNOR = 'central-bank-governor';
 /** The three scoring services' collections: what an idle world must not touch. */
-const SCORING = /^\S+ (participation|participation_events|renown|renown_events|producer|labor_events)$/;
+const SCORING = /^\S+ (consumer|consumer_events|renown|renown_events|producer|labor_events)$/;
 /** One scheduled scoring pass, and a margin. */
 const PASS_MS = 65_000;
 
@@ -131,7 +131,7 @@ const sumWhere = (ops: Record<string, number>, re: RegExp): number =>
  * is its ops per command typed in the working phase.
  */
 const PATHS: Record<string, RegExp> = {
-  'H1 taps dedup': /^find (participation_events|labor_events)$/,
+  'H1 taps dedup': /^find (consumer_events|labor_events)$/,
   'H2 accounts and ledger': /^find (bank_accounts|bank_ledger)$/,
   'H3 competence bands': /^find transcripts$/,
   'H4 chattel place and stamp': /^(find|save|saveMany) (chattel|chattel_events)$/,
@@ -359,7 +359,7 @@ suite('2 — a long-lived, quiet world', () => {
     // "No round trips beyond a constant" (the requirement): the passes
     // write nothing, and what is left does not scale with the 200 — a
     // whole-history pass was ~600 ops a service a minute.
-    const passWrites = sumWhere(ops, /^(save|saveMany) (participation|renown|producer)$/);
+    const passWrites = sumWhere(ops, /^(save|saveMany) (consumer|renown|producer)$/);
     claim(
       '2a idle scoring is constant',
       passWrites === 0 && measured.idleScoringOps <= 10,
@@ -385,8 +385,8 @@ suite('2 — a long-lived, quiet world', () => {
       say(`2b: one player, three lines, ~two passes → scoring ops ${measured.actingScoringOps} ${JSON.stringify(measured.actingScoringByOp)}`);
       // The PASSES' cost, not the acts': a player's own appends
       // (`save *_events`, the dedup reads) are what acting is.
-      const passOps = sumWhere(ops, /^(saveMany|save) (participation|renown|producer)$|^find (participation|renown|producer)$/) +
-        sumWhere(ops, /^find (participation_events|renown_events|labor_events)$/);
+      const passOps = sumWhere(ops, /^(saveMany|save) (consumer|renown|producer)$|^find (consumer|renown|producer)$/) +
+        sumWhere(ops, /^find (consumer_events|renown_events|labor_events)$/);
       claim('2b one act costs a few scoring ops', passOps <= 12, `${passOps} pass ops of ${measured.actingScoringOps} scoring ops (≤ 12)`);
       const st = await standingOf(p);
       const fig = await participationOf(p);
@@ -408,7 +408,7 @@ suite('4 — each person’s own standing, across death', () => {
   beforeAll(async () => {
     a = await standIn(ROOM, 'dbp-alice', { wizard: true, committees: [TESTBED] });
     b = await standIn(ROOM, 'dbp-bram', { wizard: true, committees: [TESTBED] });
-    // A participation row is one per person per bucket: short buckets, so
+    // A consumer-ledger row is one per person per bucket: short buckets, so
     // a death inside the step shows (db-performance D13). Restored in afterAll.
     expect(await founder.prose('config participation.bucketSeconds 2')).toMatch(/participation\.bucketSeconds/);
   }, 240_000);
@@ -476,9 +476,9 @@ suite('4 — each person’s own standing, across death', () => {
       for (let i = 0; i < 3; i++) await parked.cmd('cockpit').catch(() => undefined);
       await sleep(1_000);
       const after = await stats();
-      const appended = sumWhere(opsBetween(before, after), /^(find|save) participation_events$/);
-      say(`4: three commands at the roster → participation ledger ops ${appended}`);
-      claim('4 a login screen earns nothing', appended === 0, `${appended} participation ledger ops from a login screen`);
+      const appended = sumWhere(opsBetween(before, after), /^(find|save) consumer_events$/);
+      say(`4: three commands at the roster → consumer-ledger ops ${appended}`);
+      claim('4 a login screen earns nothing', appended === 0, `${appended} consumer-ledger ops from a login screen`);
     } finally {
       parked.close();
     }

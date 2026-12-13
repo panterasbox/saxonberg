@@ -39,7 +39,7 @@ export const CHAMBER_OF_STOCK: Readonly<Record<Stock, Chamber>> = { consumer: 'p
  * figure a scoring pass computed and the instant it computed it at, so a
  * read decays it to now — an idle subject needs no pass for its standing
  * to fall. `at` absent: read flat (a test seam, or a row written before
- * the instant was kept). Participation and producer keep real-time ms;
+ * the instant was kept). Consumer and producer keep real-time ms;
  * renown keeps game seconds and the three sums its figure is built from.
  */
 export interface StandingPoint {

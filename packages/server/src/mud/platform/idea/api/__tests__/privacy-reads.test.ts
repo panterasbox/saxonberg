@@ -219,7 +219,7 @@ describe("the standing logs (D6)", () => {
     await StandingApi.append('labor', { author: ANN, actor: BOB, realAt: now });
   });
 
-  it("renown, participation and labor events: the subject and the system read; anyone else is refused", async () => {
+  it("renown, consumer and labor events: the subject and the system read; anyone else is refused", async () => {
     const reads: Array<() => Promise<readonly unknown[]>> = [
       () => RenownApi.eventsFor(ANN),
       () => StandingApi.eventsFor('consumer', ANN),

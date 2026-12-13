@@ -408,9 +408,9 @@ Every value class all five operate on lives in **one directory**:
 
 ```
 lib/standing/  Band · InfluenceStanding · RenownStanding ·
-               ParticipationStanding · ProducerStanding · ConvictionTally ·
+               ConsumerStanding · ProducerStanding · ConvictionTally ·
                CreditRouting · AccountScoped · DerivedStandingCache ·
-               RenownEvent · ParticipationEvent · ProducerEvent ·
+               RenownEvent · ConsumerEvent · ProducerEvent ·
                AuthoringEvent · Position
 ```
 
@@ -711,11 +711,11 @@ Surveyed: the 57 collections in `packages/server/src/schema/`.
 ## Should stay keyed — correctly
 
 - **Ledgers and event logs** — `bank_ledger`, `moderation_events`, `accountability_events`, `authoring_events`,
-  `renown_events`, `participation_events`, `labor_events`, `disposition_events`, `parcel_events`, `chattel_events`,
+  `renown_events`, `consumer_events`, `labor_events`, `disposition_events`, `parcel_events`, `chattel_events`,
   `contract_events`, `forum_events`, `archive_events`, `standing_ledger`, `chronicles`, `transcripts`, `wiki_revisions`,
   `ballots`, `player_frames`: records of **what happened**, not things you navigate. They point **at** paths instead of
   being them.
-- **Caches** rebuilt from those ledgers — `bank_accounts`, `bank_supply`, `labor`, `participation`, `renown`, `positions`.
+- **Caches** rebuilt from those ledgers — `bank_accounts`, `bank_supply`, `labor`, `consumer`, `renown`, `positions`.
 - **Identity and private state** — `users`, the account profiles (→ [account-links-slate](../platform/account-links-slate.md)),
   `account_addresses`, `beliefs`, `holder_snapshots`.
 - **Runtime instances** — `chattel` (a movable has an id, not a place in a tree); `parties` (short-lived crews).

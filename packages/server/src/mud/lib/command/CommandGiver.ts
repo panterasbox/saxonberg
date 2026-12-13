@@ -1346,7 +1346,7 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       // A RECOGNIZED command (a verb bound — parse failures carry no
       // `verb`) from an INTERACTIVE origin (a real player, never NPC /
       // programmatic / cascaded dispatch) is announced once. It credits no
-      // standing (floor D28: the participation and labor taps are gone); its
+      // standing (floor D28: the consumer and labor taps are gone); its
       // listener is a settling ship counting the acts aboard her. The
       // event's RECEIVE side stays locked via `EventApi.restrictSubscribe`
       // (it fires on private commands too — inventory / settings / whisper /

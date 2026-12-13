@@ -2883,9 +2883,9 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/server/src/mud/lib/standing/ParticipationEvent.ts",
+    "file": "packages/server/src/mud/lib/standing/ConsumerEvent.ts",
     "index": 0,
-    "className": "ParticipationEvent",
+    "className": "ConsumerEvent",
     "persistentFields": [
       "subject",
       "bucket",
@@ -2898,9 +2898,9 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/server/src/mud/lib/standing/ParticipationStanding.ts",
+    "file": "packages/server/src/mud/lib/standing/ConsumerStanding.ts",
     "index": 0,
-    "className": "ParticipationStanding",
+    "className": "ConsumerStanding",
     "persistentFields": [
       "subject",
       "scope",

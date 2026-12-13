@@ -16,9 +16,9 @@ import { StandingApi } from '../../../../api/standing';
 import { RenownApi } from '../../../../api/renown';
 import { StuffApi } from '../../../../api/stuff';
 import { WorldClockApi } from '../../../../api/worldclock';
-import ParticipationStanding, {
-  PARTICIPATION_WIDE,
-} from '../../../../lib/standing/ParticipationStanding';
+import ConsumerStanding, {
+  CONSUMER_WIDE,
+} from '../../../../lib/standing/ConsumerStanding';
 import Avatar from '../../../agent/PrimaryAvatar';
 import { User } from '../../../../lib/identity/User';
 import { makeStuffAtPath, withRootContext, asSystem } from '../../../../lib/security/__tests__/test-setup';
@@ -53,7 +53,7 @@ async function arrive(av: Avatar, subject: string, key: string): Promise<boolean
 
 const scalar = (subject: string): number => asSystem(() => StandingApi.standingOf(subject, 'consumer').scalar);
 const grantRows = (): Array<Record<string, unknown>> =>
-  db.all('participation_events').filter((r) => r.kind === 'grant');
+  db.all('consumer_events').filter((r) => r.kind === 'grant');
 
 beforeEach(() => {
   StuffApi.clearAll();
@@ -61,14 +61,14 @@ beforeEach(() => {
   now = T0;
   vi.spyOn(Date, 'now').mockImplementation(() => now);
   WorldClockApi._setNowProviderForTesting(() => 4242);
-  ParticipationStanding._resetForTesting();
+  ConsumerStanding._resetForTesting();
   vi.spyOn(RenownApi, 'renownOf').mockReturnValue(0);
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
   WorldClockApi._resetForTesting();
-  ParticipationStanding._resetForTesting();
+  ConsumerStanding._resetForTesting();
   db.reset();
   StuffApi.clearAll();
 });
@@ -116,7 +116,7 @@ describe('the consumer grant', () => {
     await StandingApi.recompute('consumer', { full: true });
     expect(scalar(P1)).toBe(1);
     // …and is rebuildable: drop the aggregate, replay the log.
-    ParticipationStanding._resetForTesting();
+    ConsumerStanding._resetForTesting();
     await StandingApi.recompute('consumer', { full: true });
     expect(scalar(P1)).toBe(1);
   });
@@ -142,7 +142,7 @@ describe('the consumer grant', () => {
 describe('standingOf = grant + max(0, renown) × participation (floor D28)', () => {
   /** A played figure, flat (the test seam: a point with no instant). */
   const played = (subject: string, value: number): void =>
-    ParticipationStanding._putForTesting(ParticipationStanding.key(subject, PARTICIPATION_WIDE), value);
+    ConsumerStanding._putForTesting(ConsumerStanding.key(subject, CONSUMER_WIDE), value);
 
   it('adds the grant to the played term', async () => {
     const { user, key } = await account(['p1']);

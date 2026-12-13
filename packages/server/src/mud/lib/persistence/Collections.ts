@@ -81,6 +81,13 @@ export enum Collections {
    * recorded as claims.
    */
   Chronicles = 'chronicles',
+  /** The materialized per-subject consumer standing — a rebuildable cache. */
+  Consumer = 'consumer',
+  /**
+   * The append-only active-bucket log: when someone was actually present and
+   * doing something.
+   */
+  ConsumerEvents = 'consumer_events',
   /** The template tree — every authored row the world is cloned from. */
   Content = 'content',
   /** The append-only gig lifecycle chain: posted, claimed, delivered, settled. */
@@ -170,13 +177,6 @@ export enum Collections {
   ParcelEvents = 'parcel_events',
   /** The real-property title registry: who holds title to which extent. */
   Parcels = 'parcels',
-  /** The materialized per-subject participation standing — a rebuildable cache. */
-  Participation = 'participation',
-  /**
-   * The append-only active-bucket log: when someone was actually present and
-   * doing something.
-   */
-  ParticipationEvents = 'participation_events',
   /** Durable party mirrors — the crews that outlive a session. */
   Parties = 'parties',
   /**

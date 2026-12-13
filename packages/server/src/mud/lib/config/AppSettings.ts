@@ -113,7 +113,7 @@ export const AppSettingKeys = {
    * renown's quality axis). The engine ships the active-bucket mechanism;
    * these are the tunable dials. The entrenched invariants (the
    * `engagement × renown` form, the `max(0, renown)` clamp, derive-don't-
-   * track) are CODE, never keys. See docs/subsystems/participation.md.
+   * track) are CODE, never keys. See docs/subsystems/consumer.md.
    */
   /**
    * Participation — the active-bucket width in REAL seconds. A member is
@@ -133,7 +133,7 @@ export const AppSettingKeys = {
    * mechanism; these are the tunable dials. The entrenched invariants
    * (engagement-only formula — no `× regard`, derive-don't-track, the
    * released-content gate) are CODE, never keys. See
-   * docs/subsystems/participation.md.
+   * docs/subsystems/consumer.md.
    */
   /**
    * Producer — the attributed-engagement bucket width in REAL seconds. An

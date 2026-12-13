@@ -1,7 +1,7 @@
 # Ledgers are append-only — one of the game's own rules, received from the
 # code that implements it (the per-collection write paths of bank_ledger,
 # chronicles, transcripts, authoring_events, accountability_events,
-# renown_events, participation_events). The polity's own record is
+# renown_events, consumer_events). The polity's own record is
 # Constitution Article VI; this law is the same rule for every ledger the
 # platform keeps. Census: docs/slates/society/principle-census.md § The
 # game's own rules (Ledgers are append-only).
@@ -26,7 +26,7 @@ articles:
           one can edit their past.
         enforcement: wall
         cites: [constitution/VI.2]
-        deliberation: ["per-collection write paths — bank_ledger, chronicles, transcripts, authoring_events, accountability_events, renown_events, participation_events"]
+        deliberation: ["per-collection write paths — bank_ledger, chronicles, transcripts, authoring_events, accountability_events, renown_events, consumer_events"]
       - id: "1.2"
         text: >-
           Until go-live, the nightly reset empties a ledger whole. It never

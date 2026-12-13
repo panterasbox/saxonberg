@@ -6,10 +6,10 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import ParticipationStanding from '../../standing/ParticipationStanding';
+import ConsumerStanding from '../../standing/ConsumerStanding';
 
-function row(): ParticipationStanding {
-  const r = new ParticipationStanding();
+function row(): ConsumerStanding {
+  const r = new ConsumerStanding();
   r.subject = '/platform/agent/Avatar/p1';
   r.value = 2.5;
   r.recomputedAt = 10;

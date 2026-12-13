@@ -32,8 +32,8 @@ import { ConsumerLogic } from '../platform/idea/api/ConsumerLogic';
 import { LaborLogic } from '../platform/idea/api/LaborLogic';
 import { StandingLogic } from '../platform/idea/api/StandingLogic';
 import LedgerStandings from '../platform/idea/standings/LedgerStandings';
-import type ParticipationEvent from '../lib/standing/ParticipationEvent';
-import type { ParticipationEventFields } from '../lib/standing/ParticipationEvent';
+import type ConsumerEvent from '../lib/standing/ConsumerEvent';
+import type { ConsumerEventFields } from '../lib/standing/ConsumerEvent';
 import type LaborEvent from '../lib/standing/LaborEvent';
 import type { LaborEventFields } from '../lib/standing/LaborEvent';
 import type { BandName } from '../lib/standing/Band';
@@ -63,7 +63,7 @@ import { User } from '../lib/identity/User';
 import { TemplatePathPrefixes } from '../lib/paths';
 import type Avatar from '../lib/character/Avatar';
 
-export type { Stock, ParticipationEventFields, LaborEventFields };
+export type { Stock, ConsumerEventFields, LaborEventFields };
 
 /**
  * Which *level* a stock measures at.
@@ -479,16 +479,16 @@ export class StandingApi {
    * history through it. ⭐ D220 (floor audit #5): a test seam — with the
    * faucets off, a line here would mint house weight from nothing.
    */
-  public static async append(stock: 'consumer', fields: ParticipationEventFields): Promise<void>;
+  public static async append(stock: 'consumer', fields: ConsumerEventFields): Promise<void>;
   public static async append(stock: 'labor', fields: LaborEventFields): Promise<void>;
   @TestOnly('Play and Make earn no standing from a log line at go-live: in a test world, stage history with the harness.')
   public static async append(
     stock: 'consumer' | 'labor',
-    fields: ParticipationEventFields | LaborEventFields,
+    fields: ConsumerEventFields | LaborEventFields,
   ): Promise<void> {
     return StandingApi.#wrote(
       stock === 'consumer'
-        ? play().append(fields as ParticipationEventFields)
+        ? play().append(fields as ConsumerEventFields)
         : make().append(fields as LaborEventFields),
     );
   }
@@ -536,12 +536,12 @@ export class StandingApi {
   }
 
   /** One subject's raw Play or Make log — theirs and the system's alone. */
-  public static async eventsFor(stock: 'consumer', subjectId: string): Promise<ParticipationEvent[]>;
+  public static async eventsFor(stock: 'consumer', subjectId: string): Promise<ConsumerEvent[]>;
   public static async eventsFor(stock: 'labor', subjectId: string): Promise<LaborEvent[]>;
   public static async eventsFor(
     stock: 'consumer' | 'labor',
     subjectId: string,
-  ): Promise<ParticipationEvent[] | LaborEvent[]> {
+  ): Promise<ConsumerEvent[] | LaborEvent[]> {
     return stock === 'consumer' ? play().eventsFor(subjectId) : make().eventsFor(subjectId);
   }
 

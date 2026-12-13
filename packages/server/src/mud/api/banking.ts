@@ -3,7 +3,7 @@
  * the append-only ledger, and the central-bank faucet/sink.
  *
  * **Append-only log → rebuildable materialized balance** (the `lib/standing/`
- * precedent — renown / participation / producer), with one hard addition:
+ * precedent — renown / consumer / producer), with one hard addition:
  * **conservation**. Money is neither created nor destroyed except by the
  * central bank's logged mint/drain; every other posting is balanced. The
  * invariant is enforced at a single sealed chokepoint (`postTransaction`)

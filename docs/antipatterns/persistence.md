@@ -218,7 +218,7 @@ round trip (an upsert, or a partial update with `insert: false`), and a
 batch of rows is the same one call. Re-score only what changed and derive
 decay when the figure is READ. ⚠ Not for a hooked collection (refused) or a
 row whose `_id` you need back (`save`). See persistence.md § `saveMany` and
-participation.md § The pass scores who changed.
+consumer.md § The pass scores who changed.
 
 ## `onRestored` reading a runtime cache before re-deriving it
 > **ap** · reach `layer:persistence` · guard `judgment` · caught `drive` · live

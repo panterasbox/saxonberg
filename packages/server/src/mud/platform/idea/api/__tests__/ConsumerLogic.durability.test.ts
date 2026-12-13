@@ -4,7 +4,7 @@
  * tap that routed it to a place's author. A dispatch still FIRES — a
  * settling ship counts the acts aboard her — but neither ledger gets a row,
  * while the event's receive side stays locked (floor D35). And the
- * participation pass still runs one at a time.
+ * consumer pass still runs one at a time.
  *
  * EventApi is wired with a transient `EventRegistry`; Mongo is faked with an
  * in-memory collection; the recompute scheduler is stubbed so the warm
@@ -17,7 +17,7 @@ import { StandingApi } from '../../../../api/standing';
 import { EventApi } from '../../../../api/event';
 import EventRegistry from '../../registry/EventRegistry';
 import { StuffApi } from '../../../../api/stuff';
-import ParticipationStandings from '../../standings/ParticipationStandings';
+import ConsumerStandings from '../../standings/ConsumerStandings';
 import LaborStandings from '../../standings/LaborStandings';
 import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/test-setup';
 import { Stuff } from '../../../../lib/stuff/Stuff';
@@ -119,17 +119,17 @@ afterEach(() => {
 
 /**
  * Arm the dispatch lock + recompute schedule the way production does
- * since the boot() retirement: the ParticipationStandings singleton's
+ * since the boot() retirement: the ConsumerStandings singleton's
  * warm (its template stamp is what the widened Logic gate admits).
  */
 async function bootConsumer(): Promise<void> {
   const s =
-    StuffApi.findByTemplatePath<ParticipationStandings>(
-      '/platform/idea/standings/ParticipationStandings',
+    StuffApi.findByTemplatePath<ConsumerStandings>(
+      '/platform/idea/standings/ConsumerStandings',
     ) ??
     makeStuffAtPath(
-      () => new ParticipationStandings(),
-      '/platform/idea/standings/ParticipationStandings',
+      () => new ConsumerStandings(),
+      '/platform/idea/standings/ConsumerStandings',
     );
   await s.warm();
 }
@@ -143,7 +143,7 @@ async function bootLabor(): Promise<void> {
 }
 
 describe('acting in the world writes no standing (floor D28)', () => {
-  it('⭐ a dispatch writes no participation_events and no labor_events row', async () => {
+  it('⭐ a dispatch writes no consumer_events and no labor_events row', async () => {
     await bootConsumer();
     await bootLabor();
     const giver = await mint(PRIMARY, '/platform/agent/Avatar/p1');
@@ -186,7 +186,7 @@ describe('the scheduled recompute runs one pass at a time (ceramics drive, run 3
     vi.spyOn(pm, 'find').mockImplementation((async (c: string, q: Record<string, unknown>) => {
       // A pass's read (the whole log, or the changed subjects) — not an
       // append's {subject, bucket} dedup.
-      if (c === 'participation_events' && !('bucket' in q)) {
+      if (c === 'consumer_events' && !('bucket' in q)) {
         logReads.push(c);
         await held;
       }

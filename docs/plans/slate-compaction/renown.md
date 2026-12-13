@@ -3,7 +3,7 @@
 Slates: `docs/slates/society/reputation-slate.md`,
 `docs/slates/society/standing-mint-slate.md`.
 Insert-only target: `docs/subsystems/renown.md`. Anything belonging
-elsewhere (influence.md, participation.md, chronicle.md, belief.md,
+elsewhere (influence.md, consumer.md, chronicle.md, belief.md,
 polity-decision-register.md, wiki.md, …) is a Handoff line, never an
 edit to that doc.
 
@@ -42,12 +42,12 @@ edit to that doc.
   weights as content, the distributional impact statement, rater
   agencies, disclosure-regulation law, or an audit vocation. All of
   these stay UNBUILT.
-- `docs/subsystems/participation.md` / `influence.md` ship the
+- `docs/subsystems/consumer.md` / `influence.md` ship the
   `engagement × renown` consumer-influence projection (`ConsumerLogic.
   standingOf`) — this **is** reputation-slate's "governance-influence
   coupling," shipped in a different shape than imagined (no ballot
   consumes it yet, but that gap is tracked in influence.md/
-  participation.md's own Deferred lists, not here).
+  consumer.md's own Deferred lists, not here).
 
 ## docs/slates/society/reputation-slate.md — 364 → 343 lines · Status PARTIAL → PARTIAL
 
@@ -104,7 +104,7 @@ edit to that doc.
 ### Handoff (belongs in a doc outside my list)
 - None. The one candidate considered — reputation-slate's
   "governance-influence coupling" Left item — is not a graduation; it's
-  SUPERSEDED: `participation.md`/`influence.md` already ship the
+  SUPERSEDED: `consumer.md`/`influence.md` already ship the
   `engagement × renown` consumer-influence projection
   (`ConsumerLogic.standingOf`), documented there. Removed from the
   status block's Left list; no text needed elsewhere since those docs

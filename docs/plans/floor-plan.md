@@ -77,7 +77,7 @@ is `platform/idea/cmd/social/people/StandingController.ts` (Play at `:94`, Make 
 
 | ledger | row writer | reached from |
 |---|---|---|
-| `participation_events` | `ConsumerLogic.appendImpl` | the dispatch tap `installDispatchTap` (armed by `platform/idea/standings/ParticipationStandings.ts:58`), fed by `CommandGiverMixin._emitInputEcho` (`lib/command/CommandGiver.ts:1338`); `ConsumerApi.append` from `TestHarnessLogic.stageStandingHistory` only |
+| `consumer_events` | `ConsumerLogic.appendImpl` | the dispatch tap `installDispatchTap` (armed by `platform/idea/standings/ConsumerStandings.ts:58`), fed by `CommandGiverMixin._emitInputEcho` (`lib/command/CommandGiver.ts:1338`); `ConsumerApi.append` from `TestHarnessLogic.stageStandingHistory` only |
 | `producer_events` | `ProducerLogic.appendImpl` | the engagement tap `installEngagementTap` (armed by `ProducerStandings.ts:58`), on the same event, routed by `CreditRouting`; `ProducerApi.append` from the test harness only |
 | `renown_events` | `RenownLogic.appendImpl`, `seedToImpl` | the reaction tap; the reception tap (`lib/message/Sensor.ts:68`); trope beats (`NarrativeLogic.ts:268`; one row, `morality-commons/content/tropes/the-gift-blood.yaml`); authored NPC seeding (`lib/npc/Cast.ts:242`); the test harness |
 | `authoring_events` | `ProvenanceLogic` via `ProvenanceApi.recordAuthoring` | `TemplateLogic.ts:267`, `DocumentLogic.ts` (four saves), `StudioLogic.ts:1193`, `EvalController.ts:243` — the authorship record; labor standing reads it only to route credit |
@@ -127,7 +127,7 @@ name; `title readers` is `platform/idea/cmd/civics/TitleReadersController.ts`. N
 **The nightly reset.** `RecordLogic.wipe` (`platform/idea/api/RecordLogic.ts:599`) walks `RESET_DISPOSITIONS`
 (generated, `lib/persistence/ResetPolicy.ts`, from each schema doc's `reset:`). Three verbs exist: `wipe`, `keep`, and
 **`wipe-except`** with an equality filter `keep` (the job deletes `{ $nor: [keep] }`); no collection uses the third
-today. `documents`, `votes` and `ballots` are `keep`; `users`, `office_holders`, `participation_events` and every
+today. `documents`, `votes` and `ballots` are `keep`; `users`, `office_holders`, `consumer_events` and every
 `forum_*` collection are `wipe`. Nothing forces a wipe in a test world (build-4's plan owes `TestHooks.forceReset`).
 
 **Subjects today.** `lib/forum/Subject.ts` (`forum_subjects`, keyed by `_id`, addressed by a flat unique `title`,
@@ -335,7 +335,7 @@ No Idea class is added. `SubjectCatalogue` becomes a `DocumentCatalogue` (per-pa
 | `Vote.wipedWithAccounts: true`, `Ballot.wipedWithAccounts: true` | `votes`, `ballots` | absent on every poll and jury — which is what the reset keeps |
 | `Ballot.sinceS`, `Ballot.subject` | `ballots` | kept only on a standing-counted public ballot (the existing rule: *a field the mode does not keep is left off the row*) |
 | `Ballot.ranking: number[]` | `ballots` | kept only on a ranked vote's rows. **No weight is stored on any ballot** (G5) |
-| `ParticipationEvent.kind: 'grant'`, `.account` | `participation_events` | `account` only on grant rows |
+| `ConsumerEvent.kind: 'grant'`, `.account` | `consumer_events` | `account` only on grant rows |
 | `bill` data | `documents` | `{ n, title, target, amends?, author, filedAtS, versions: [{ version, body, author, filedAtS, vote? }], events, wipedWithAccounts: true }` |
 | `election` data | `documents` | `{ house, n, events, wipedWithAccounts: true }` |
 | `subject` data | `documents` | `{ title, description?, surfaces: { 'open-forum'?, 'ordered-forum'?, 'open-chat'?: { anonymity }, 'ordered-chat'? }, children?: 'holder', closed?: { continuesAt? }, wipedWithAccounts?: true }` — `children` absent means anyone who can read it (the ruled default); `wipedWithAccounts` only on a bill's subject |
@@ -698,7 +698,7 @@ outside the labor-code-sweep slate.
   participation`: with no played bucket written the second term is zero. `standing` (G15) says *Play: the grant only*
   and *Make: none yet* (rows; exact words in the appendix) — `StandingController`'s Play and Make lines are this
   build's, its Fund line build-4's.
-- **D29 — The grant (G22).** `ConsumerApi.grant(subject, accountKey)` appends one `ParticipationEvent { kind:
+- **D29 — The grant (G22).** `ConsumerApi.grant(subject, accountKey)` appends one `ConsumerEvent { kind:
   'grant', subject, account }` unless a grant row for that account exists; a grant contributes a constant 1,
   undecayed. Called from `Avatar.recordFirstArrival` — first arrival, wherever the start location is — with the
   account's Compact subject. `regrant(accountKey, subject)` re-keys that one row when
@@ -747,8 +747,8 @@ outside the labor-code-sweep slate.
   `actorIdentityPath`, which only the labor tap read. `CreditRouting` is left in place with no production caller
   (authorship's reader for labor credit, for when labor has a faucet).
 - **D36 — The grant's storage (W0).** A grant row is `{ kind: 'grant', subject, account, bucket: 0 }`;
-  `participation_events` gains a unique partial index on `account` (only grant rows carry it). The scoring pass
-  writes the grant beside the played figure as a second `participation` row under scope `grant`, read flat (never
+  `consumer_events` gains a unique partial index on `account` (only grant rows carry it). The scoring pass
+  writes the grant beside the played figure as a second `consumer` row under scope `grant`, read flat (never
   decayed); a pass also writes a figure down to zero for a subject that still reads one with no rows behind it (a
   grant moved away). `grant` and `regrant` run through one in-process queue and score at once, so the first read
   after arrival already counts 1. The grant gate is tighter than "the Avatar": the arriving body, for its own
@@ -1143,7 +1143,7 @@ outside the labor-code-sweep slate.
 | a position, its age, its holder | a `Ballot` row | a person who never takes one holds nothing — no field on `Avatar`, `User` or `Character` |
 | candidacy, statements, the result, the attestation | the `election` document | the same |
 | a bill's author, seconder, certifications, the PM's act, told notices | the `bill` document | the same |
-| the grant | a `participation_events` row | one per account |
+| the grant | a `consumer_events` row | one per account |
 | the Speaker's pen | an `Organization` row + a title claim | one seat; the other two Speakers get none in this build |
 | `bill`, `chamber`, `election` afforded | `CitizenMixin` (every `Avatar`) | **⚑ P2 flag 1** — 100% of hosts may read all three; acts are refused by the model. Innate by the requirements |
 | the grant's trigger (`ConsumerApi.grant` in `recordFirstArrival`) | `Avatar` | **⚑ P2 flag 2** — a call, no field. Every account's **first** character answers yes once; every later character and every re-entry is a no-op by the dedupe |
@@ -1188,7 +1188,7 @@ of a class.
   | a position, a ballot, a floor vote | `ballots`, `votes` | **wiped** (the marker) | standing of accounts wiped the same night | the new fields: every other mode's rows |
   | a poll, a jury, their ballots | `ballots`, `votes` | kept, as today | — | — |
   | a seat | `office_holders` | wipe | elections are wiped with it; a fresh vacancy opens fresh nominations | n/a |
-  | the grant | `participation_events` | wipe | with `users` | `account`: every non-grant row |
+  | the grant | `consumer_events` | wipe | with `users` | `account`: every non-grant row |
   | an enacted law; a draft in a home | `documents` | kept | an enacted law cites its bill's path in `enactment.deliberation`, which is wiped — a dead pointer by the next morning, while the wipe runs (accepted with G18; said on the MR) | n/a |
   | any other subject | `documents` | kept | its posts (`forum_entries`, wipe) empty nightly; nothing mirrors. A party's chat subject outlives its (wiped) party — the next party at that path overwrites it | n/a |
   | posts, their events, their votes | `forum_entries`, `forum_events`, `forum_votes` | wipe | — | — |
@@ -1197,7 +1197,7 @@ of a class.
 
   **No collection is added; four are deleted** (`positions`, `forum_subjects`, `forum_boards`, `channels`). `pnpm
   gen:schema` runs in W1 and W2; `ballots.yaml`, `votes.yaml`, `documents.yaml`, `forum_entries.yaml`,
-  `forum_events.yaml` and `participation_events.yaml` are edited by hand first.
+  `forum_events.yaml` and `consumer_events.yaml` are edited by hand first.
 - **P7 — load on use.** Subjects per path; bills and elections by path or by a prefix list; the roll by reading
   accounts; the registers by `StuffApi.singleton` on first filing. **No `boot:` entry is added.**
 - **P18, P20.** No value moves off a row.
@@ -1236,7 +1236,7 @@ tap tests. Add `ConsumerApi.grant` / `regrant`, the call in `Avatar.recordFirstA
 `InfluenceApi.stageStandingForTest`, `TestHooks.stageStanding`, the `/auth/test-standing` route, the harness function
 `stageStanding(handle, stock, scalar)`.
 *Acceptance:* a fresh account's first character has consumer scalar 1, a second character adds nothing, and the grant
-follows `player compact`; acting in the world writes no `participation_events` or `producer_events` row while renown
+follows `player compact`; acting in the world writes no `consumer_events` or `producer_events` row while renown
 still writes; `standing` prints the two ruled lines; `office` lists the Speaker of the Labor House. *Lands alone:* no
 later wave is needed for any of it. Commit `feat(floor): W0`.
 ✅ **Done** (`09a66926cb`, ~1h). Landed as planned, with D35–D38. Surprises: the dispatch event had a third
@@ -1388,7 +1388,7 @@ the cost underneath left for W8); `bill draft`'s greedy title kept its quotes (D
 **W8 — The drive, the walk, the docs.** `packages/wire/tests/floor.dirty.wire.test.ts` (steps 1–18, with a restart),
 `floor.census.wire.test.ts` finished, `floor.soak.dirty.wire.test.ts` (the two span steps),
 `e2e/tests/floor-walk.spec.ts`. B2: each checkpoint made to fail once. Subsystem doc `docs/subsystems/floor.md`
-(new); votes.md, influence.md, forums.md, chat.md, governance.md, document-store.md, access.md, participation.md,
+(new); votes.md, influence.md, forums.md, chat.md, governance.md, document-store.md, access.md, consumer.md,
 persistence.md (the reset verb's first use) brought current; api-normalization-slate Part 8 gains C6. **The law pack
 (G17): provisions' `state:` notes only** — Votes Act 1.2, 2.1; Standing Act 2.1, 5.1 and the notes the faucets and
 the grant make untrue; the Offices Act's owed-rename comment and S.2's note — no provision's `text` is touched; the

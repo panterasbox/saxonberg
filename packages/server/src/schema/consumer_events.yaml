@@ -1,7 +1,7 @@
-collection: participation_events
-owner: ParticipationEvent
-ownerModule: /lib/standing/ParticipationEvent
-subsystem: participation.md
+collection: consumer_events
+owner: ConsumerEvent
+ownerModule: /lib/standing/ConsumerEvent
+subsystem: consumer.md
 summary: >-
   The append-only active-bucket log: when someone was actually present and
   doing something.

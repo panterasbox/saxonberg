@@ -30,7 +30,7 @@
 
 See also:
 
-- [../../subsystems/participation.md](../../subsystems/participation.md) — the
+- [../../subsystems/consumer.md](../../subsystems/consumer.md) — the
   odometer's **decayed sibling**: participation reads a *decayed window*
   ("active *now*," anti-AFK); the odometer reads the *un-decayed lifetime*
   ("done *ever*"). Same event streams, two temporalities.
@@ -131,7 +131,7 @@ milestone dopamine, zero power creep.
 ## Nearly free — a readout over ledgers we already keep
 
 We already keep append-only ledgers of every act (the chronicle,
-`participation_events`, `renown_events`, labor events, the contract log).
+`consumer_events`, `renown_events`, labor events, the contract log).
 **The odometer is the *lifetime count* over those, surfaced as a growing
 number** — "your deeds, counted." It's the **monotonic sibling of
 participation**: participation reads a *decayed* window over the same events;
@@ -187,7 +187,7 @@ kept out of the default.
 4. **Aggregate weighting** — is the journey-total a flat sum, or normalized
    so no single grindable act dominates?
 5. **Does participation share the substrate** — is the odometer literally the
-   un-decayed read of `participation_events` (+ other ledgers), or its own
+   un-decayed read of `consumer_events` (+ other ledgers), or its own
    counter store?
 
 ## What this slate does NOT cover

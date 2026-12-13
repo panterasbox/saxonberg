@@ -18,7 +18,7 @@ enactment:
   when: ""
   deliberation:
     - docs/subsystems/influence.md
-    - docs/subsystems/participation.md
+    - docs/subsystems/consumer.md
     - docs/subsystems/renown.md
 articles:
   - id: "0"
@@ -34,7 +34,7 @@ articles:
           stored and no one assigns it. No member reads these three records;
           what they yield is read as 0.2 provides.
         enforcement: wall
-        deliberation: [derive-on-read; participation_events, renown_events, authoring engagement]
+        deliberation: [derive-on-read; consumer_events, renown_events, authoring engagement]
       - id: "0.2"
         text: >-
           A member reads their own standing. Others see it as the member sets,
