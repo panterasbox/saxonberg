@@ -11,6 +11,14 @@ Paths below are relative to the repo root; `mud/` means `packages/server/src/mud
 
 ## ⛔ Product gaps (for the owner) — read first
 
+> **✅ RULED (owner, 2026-12-12): G1 (a), G2 (b); "Dave's is 24/7".** G1: pressure by hand works on your own bleed
+> *before* it becomes a dying clock; once dying you are unconscious and only someone else can save you; a thirsty body
+> drinks for itself until it is dying. G2: a business carries authored opening hours; **Dave's Bar is open around the
+> clock**, so its clock-app line reads *"Dave's Bar is open around the clock."* (never a closing time); the testbed's
+> `VENUE` row gets real hours so drive step 11 checks *"closes in about …"* there. G3–G6 stand as the plan settled
+> them (the owner accepted the recommendations). Items below marked ⛔ blocked are unblocked by this ruling; the
+> waves read them as decided. W6 gains the hours field (+~3 h, the plan's own risk line).
+
 The requirements' surface is closed, and the plan does not decide anything a person perceives. The code survey found
 six places where the surface rests on a fact that is not true of the shipped game, or is silent. **G1 and G2 block
 the parts of W4 and W6 that are marked; everything else builds without them.**

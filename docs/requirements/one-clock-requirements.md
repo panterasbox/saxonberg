@@ -96,7 +96,7 @@ business's hours are already its own data, which the clock app reads.
 | command | change |
 |---|---|
 | `sleep [--for <duration>]` | new option: sleep for a game duration (`20m`, `1h30m`) and wake on your own when it ends. Bare `sleep` is unchanged (until woken). |
-| `treat <someone>` | unchanged syntax. Pointed at a dying body it does the quick act the crisis needs (below), with your hands; works on yourself while conscious. |
+| `treat <someone>` | unchanged syntax. Pointed at a dying body it does the quick act the crisis needs (below), with your hands. `treat me` on your own bleed works **before** it becomes a dying clock (a dying body is unconscious — owner, 2026-12-12). |
 | `warm <someone>` / `cool <someone>` | unchanged syntax; now also stop a thermal dying clock. |
 | `calendar` | unchanged syntax; bare `calendar` now leads with the day ahead in real minutes. |
 | `analyze time` | unchanged; prints `scale: 4.25x`. |
@@ -113,7 +113,7 @@ Calendar app, as today.
 You press both hands hard over Wren's wound. The bleeding slows to a seep.
 Wren is no longer dying. The wound still needs stitching.
 
-> treat me                        (bleeding, conscious)
+> treat me                        (bleeding, conscious, not yet dying)
 You clamp a hand over your own wound and hold it. The bleeding slows.
 
 > treat remy                      (Remy was pulled from the water, not breathing)
@@ -139,7 +139,7 @@ You wake after twenty minutes, a little less tired.
 > calendar
 Now: 14:20, Thursday the 3rd of Harvest.
   Sunset in about 1 hour 25 minutes.
-  Dave's Bar closes in about 40 minutes.
+  Dave's Bar is open around the clock.
   Your entries:
     Saturday 09:00 · stitches out  (in about 9 hours)
 ```
@@ -154,7 +154,8 @@ windows for playtest: bleed-out, asphyxiation and cardiac arrest **~300 game sec
 hyperthermia **~30 game minutes** (~7 real); starvation, dehydration and poison **~60 game minutes** (~14 real).
 Sleep without `--for` is unchanged.
 
-**Costs and who may:** none. Anyone may treat anyone; a dying person may treat themselves while conscious.
+**Costs and who may:** none. Anyone may treat anyone. A dying body is unconscious, so a person treats their own bleed
+before it becomes a dying clock, and drinks for themselves until they are dying (owner, 2026-12-12).
 
 **What happens on its own:** a nap ends on its own at `--for`. Everything else is as today, on the slower clock: bodies
 tire, hunger and thirst at honest per-game-hour rates; plants dry and animals hunger at honest per-game-day rates.
@@ -165,7 +166,8 @@ tire, hunger and thirst at honest per-game-hour rates; plants dry and animals hu
 > forty minutes, a season of 90 days about 21 real days, a year of 360 days about 85 real days. A body's needs, and
 > everything a person keeps, run on world time.
 
-**The author's surface:** a business's opening hours (already its data) are what the clock app reads. Husbandry's and
+**The author's surface:** a business's **opening hours**, a new authored field on its row (owner, 2026-12-12: nothing
+held them; the roster is staffing, not hours). Dave's Bar is open around the clock. The clock app reads them. Husbandry's and
 ranching's dials keep their names and change their numbers to honest per-game-day rates.
 
 **Who carries it:** every body — player, Cast, Extra, animal — runs on the one clock. The stabilizing acts work on any
@@ -185,6 +187,9 @@ a cold body is warmed). The clock app's lines for Dave's Bar are the precedent f
 - ⚖ **The law text** above (owner, 2026-12-12).
 - ⚖ **The clock app is bare `calendar`**, leading with sun, your entries and the hours of where you stand, in real
   minutes (owner, 2026-12-12). Dependents' forecasts are a non-goal.
+- ⚖ **Self-aid comes before dying** (owner, 2026-12-12): a dying body is unconscious; `treat me` stops your own bleed
+  while it is still a wound, and someone else must save you once you are dying.
+- ⚖ **Opening hours are authored on the business** (owner, 2026-12-12); **Dave's Bar is open 24/7**.
 - **First aid is `treat`, no new verbs** (lens 1 — the act is derivable from the crisis; R7). Pressure by hand stops a
   bleed; a tourniquet waits for its maker.
 - **`warm`/`cool` stop a thermal dying clock** (lens 1 — getting someone out of the cold is the act).
@@ -221,15 +226,17 @@ On this worktree's own world. `player` = player verbs only; `staged` = wizard se
 4. **A bleed, saved** (`short`, staged): B is bleeding out; `assess b` reads game minutes; A types `treat b`; B is no
    longer dying, and the wound remains.
 5. **A bleed, alone** (`short`, staged): B bleeds and nobody helps; B dies after about 300 game seconds, not 120.
-6. **Self-aid** (`instant`, player): a conscious bleeding player types `treat me` and stops their own dying clock.
+6. **Self-aid** (`instant`, player): a conscious player bleeding (not yet dying) types `treat me`; the bleeding slows
+   and they never reach a dying clock.
 7. **Breath and heart** (`short`, staged): a drowned body pulled out not breathing is saved by `treat`; a body in
    cardiac arrest after a shock is saved by `treat`.
 8. **Cold** (`short`, staged): a body dying of cold is saved by `warm`; nothing else needed for the clock to stop.
 9. **Starvation** (`short`, staged): a body dying of thirst stops dying when it drinks.
 10. **A nap** (`short`, staged): `sleep --for 20m`; after 20 game minutes the player wakes on their own, sleep pressure
     higher than before.
-11. **The clock app** (`instant`, player): in Dave's Bar during its hours, bare `calendar` reads *Sunset in about …*,
-    *Dave's Bar closes in about … minutes*, and an entry the player added, each in real minutes matching 4.25×.
+11. **The clock app** (`instant`, player): at a testbed business during its hours, bare `calendar` reads *Sunset in
+    about …*, *<the business> closes in about … minutes*, and an entry the player added, each in real minutes matching
+    4.25×. (Dave's Bar, open around the clock, reads *"open around the clock"*.)
 12. **What you own** (`staged`): a potted plant left with dry soil for the staged equivalent of a few game days reads
     stressed; its rate is per game day, not per real day (staged twin of soak 1).
 13. **Restart** (`instant`, staged): restart the world; `analyze time` still reads 4.25× and the clock resumed where it
@@ -248,7 +255,8 @@ Light: no new place.
 - The world clock runs 4.25× everywhere, before and after a restart, and every player-facing sentence about the rate
   says so (the law, `help`, the ranching texts).
 - A person bleeding out, drowned, in cardiac arrest, freezing or dying of thirst can be stopped from dying by one
-  command typed by someone nearby, or by themselves while conscious, inside the honest window; untreated, they die at
+  command typed by someone nearby inside the honest window, and a conscious person can stop their own bleed before it
+  becomes one; untreated, they die at
   the honest window, not the old one.
 - `sleep --for <duration>` wakes the sleeper on their own at the end.
 - Bare `calendar` answers sunrise or sunset, the hours of where you stand and your own entries in real minutes.
