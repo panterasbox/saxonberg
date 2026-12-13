@@ -197,7 +197,7 @@ be inherited by the image generator for subclasses later (which then need to sto
 **Altitude:** an image depicts one node; an inherited image is never shown as the thing's own; a recipe inherits and records its
 chain — **invariant**. Which pens exist — **grain**. The marks and the statement — **title**.
 
-## 10. ⚠ OPEN — the pipeline's architecture, and its governance (2026-12-13)
+## 10. The pipeline's architecture, and its governance (2026-12-13) — ✅ answered in § 11
 
 The owner: *"at some point we need to talk about the image generation pipeline. I honestly have no idea how any of it works — I
 just prompt you and then you serve the image. We actually need to have some discussion of architecture as it applies to governance
@@ -219,6 +219,61 @@ commission and at whose cost (the commissioner pays — the credit-pool quota me
 (the pen catalogue as rows under a title — a committee, an office, or each locality's own); the provider key's custody (an executive
 office's, like the archive's shares); and the bucket as governed property (who may write a live key — today anyone with the AWS
 credentials).
+
+## 11. ⭐⭐ Images in the engine — the pipeline moves in-house (2026-12-13) **[DECIDED — the owner]**
+
+The owner: *"ideally the image generation itself would be happening in the engine at runtime through Api statics like anything
+else. then everything is available to the kernel. it means we have to generate these images through a running gameserver … the
+good thing is we're gonna build an MCP and we're gonna have a stable prod instance soon to use for routine things."*
+
+### Where each piece goes — on precedents that ship
+
+Outbound clients already live in `backend/` (`TwitchClient`, `KickClient`, `YoutubeClient`); the archive's S3 writes go through
+`backend/ArchiveStore.ts` with write-only credentials of its own, behind `ArchiveApi` ([archive.md](../../subsystems/archive.md));
+`MediaAsset` exists.
+
+| piece | home | does |
+|---|---|---|
+| **`IllustrationApi`** (`api/illustration.ts`) | the gated forwarding shell | `commission(subject, { pen, statement })` · `approve(asset)` · `recipeOf(key)` · `labelOf(key)` · `shownFor(thing)` → `{ key, depicts }` (its own image, or the nearest ancestor's) |
+| **`IllustrationLogic`** (`platform/idea/api/`) | the logic singleton | walks the recipe chain, composes the prompt, runs the job, writes the record |
+| **the subject's facts** | ⭐ a method on the thing (an overridable hook on `Visible` hosts) | a place answers with its description and contents, a species with its body, a Cast NPC with its marks — a read that belongs to one object lives on it, and an author can extend it |
+| **`MediaAsset`** | `lib/media/` (ships) | gains depicts, the recipe and its parent, the label, the status, the cost |
+| **pens** | rows — a `pen` document kind | the style, the grade and author, the framing and content rules, the model |
+| **`backend/ImageClient.ts`** | a backend client | the provider call; ⭐ **the provider key lives in backend config (SSM)**, out of reach of the mudlib and `eval` |
+| **`backend/MediaStore.ts`** | the archive's pattern | writes the bucket with media-only credentials |
+
+⚠ The two backend clients reach the mudlib by **injected dependencies** — a recognized category of sanctioned exception, which
+CLAUDE.md requires the owner to sign off; the build asks and records it.
+
+### The lifecycle — a job with a record, never blocking an act
+
+Generation takes 30–120 s. **commissioned → generated (a draft) → approved → live.** Drafts go to **draft keys**; **only approval
+writes a live key** — the review loop done by hand in the design sessions, made a rule. **Only the prod instance** (the box that
+follows master) writes live keys; a dev box or a sandbox makes drafts.
+
+### Surfaces — one Api, so everything is the kernel's
+
+An out-of-fiction verb (like `standing`); the CMS commission form (which **is** the label form — § 5); ⭐ **the MCP tool**, so the
+owner or an agent commissions routine images against the prod instance.
+
+### ⭐ Who pays, who commissions — the owner's rulings
+
+- **Who pays: the state.** The owner: *"right now I'd like this just to be a budget line item like our Claude subscription and
+  AWS costs. so who pays is the state basically, through me as their agent."* Image generation is **an operating expense of the
+  polity**, one budget line, paid by the Prime Minister as the state's agent; **each asset's cost is on its record**, so the line
+  is auditable.
+- **Who commissions: the Prime Minister alone, until beta.** The owner: *"I don't want anyone but me running image generation yet —
+  that's not till beta when we allow content submissions."* At alpha `commission` is gated to **the PM's seat**; at beta it widens
+  to **the pen** — `AccessApi.can(giver, 'illustrate', the subject's path)`, an image of what you hold title to — when content
+  submissions open ([publication-slate](./publication-slate.md)). Who pays then (a quota of generation credits the polity grants;
+  the commissioner) is beta's question.
+- **Who approves:** the commissioner (at alpha, the PM); the moderation tools cover anything that breaks the content rules.
+
+### What it replaces
+
+The scratch scripts, the broken `illustrate.ts`, the `aws` CLI uploads. § 10's custody of the key, who may write a live key, and the
+record are answered here; **the pen over the pens** (who may add a pen row) is the PM's at alpha with everything else, and is
+beta's to widen.
 
 ## Altitude
 
