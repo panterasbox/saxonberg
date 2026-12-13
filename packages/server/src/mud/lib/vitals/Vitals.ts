@@ -2881,11 +2881,13 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
       const bvBand = this.getVitalBand('bloodVolume');
       const bv = this._bloodVolume.rawValue();
-      // Blood volume at/below its survivable floor reads `dying`, not
-      // `dead`: the clock kills, never the threshold. (This returned
-      // `dead` before the driver existed — a rescued body would otherwise
-      // still read as a corpse.)
-      if (bv <= bvBand.survivableMin) return 'dying';
+      // Blood volume at/below its survivable floor with no dying record
+      // reads `critical`, never `dying` or `dead`: the CLOCK decides dying
+      // (the record, above), never the threshold. Since the bleed floor
+      // opens the window only while a wound still bleeds (one-clock R2), a
+      // body bled to the floor whose bleeding was stopped is no longer
+      // dying — and `assess` must not say it is (found by the drive).
+      if (bv <= bvBand.survivableMin) return 'critical';
 
       let severity = 0;
       const bvFraction = bvBand.baseline > 0 ? bv / bvBand.baseline : 1;
