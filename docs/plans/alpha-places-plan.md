@@ -836,6 +836,82 @@ round to !861). What moves: `/world/eternal-city/{place,thing,idea,agent}/…` �
 Businesses in `idea/business/<shop>`, the carrier `idea/carrier`, the carter `agent/carter`; re-point the lounge's
 supply lines, `tpa.agencies`, the `eternal-city.dirty` wire drive and `e2e/tests/launch-world-fold-walk.spec.ts`.
 
+### W11 — the guild's agency, and agencies as rows (after !861 merges into this branch; the owner 2026-12-12: *"yes build W11 with your answers to the gaps"*)
+
+**The ruling** (fast-travel-slate § Ticket agencies, the owner 2026-12-12: *"automatic, they keep it, write it up"*): an
+agency is a grant held on the TPA Authority. Dave's Bar issues Market Street tickets **by hand** to its runners; the
+Moderators' Guild issues Saxonberg tickets **automatically, on joining**, to its members. The first trip registers the
+stop for good; a member who leaves keeps it. The born-with floor stays the lounge alone. Item 6: an automatic agency
+mints through the same gated door (`FastTravel.sellTicket`'s tail).
+
+**Grounding (!861):** one setting `tpa.agencies` (`AppSettings.ts:557-570`; value in `saxonberg-lounge/content/settings/
+lounge.yaml:17-24`, `{agent, stops, to}`), first-installer-wins; one reader `FastTravel.agencies()` (:1004-1016) used by
+`issueTicket(agent, issuer, holder, ref)` (:965-1001: `requireActor` → `not-an-agent` → `no-agency` → `agency-priced` →
+`printTicket` → into the holder); Dave's `tpa-ticket` dialogue effect (`TpaTerminal.ts:216-250`) with `venue-list`
+(`VenueEffects.ts`). A ticket registers the stop on the rider's pass at arrival (`registerFor`, :1182-1187). The
+Authority is `/system/tpa/idea/teleport-authority` (`class: /platform/idea/Business`). On this branch the guild is
+`/world/saxonberg/guild-hall/idea/the-moderators-guild` (an `Organization`), its `member` seat hired by `job apply` + the
+caretaker's `house appoint`, every hire through `EmploymentLogic.hireImpl` (:766, the only `.hire(` caller).
+
+**The shape — agency documents (lens 2: a second agency is one file, no code).** A tpa-declared document kind
+`tpa-agency`, one document per agent at `/system/tpa/agencies<agentIdentityPath>`, shipped by the realm pack that wants
+it: `{ from: <departure gate>, stops: [...], to: { list: <venue-list path> } | { seat: <positionKey> } }`. Parsed by a
+value class `tpa/src/lib/AgencyGrant.ts`; malformed throws. The Authority's pen governs (`/system/tpa`), so the guild
+cannot grant itself a stop. Each reader holds the agent and reads one path — no merge, no search, no boot entry (P7,
+P10). Rejected: a field on the Authority's row (realm paths in the TPA pack; first-installer-wins again). Dave converts
+(`saxonberg-lounge/content/system/tpa/agencies/world/lounge/idea/business.yaml`); the `tpa.agencies` key,
+`AppSettingKeys.tpaAgencies` and `FastTravel.agencies()` are deleted; `TICKET_EFFECT` drops `gate` (the grant names it).
+No shim.
+
+**The guild's automatic issue.**
+1. Kernel protocol `lib/employment/SeatIssuer.ts` — `SeatIssuerMixin` (`_mixinKind = 'protocol'`), `issueOnJoining(holder,
+   organization, positionKey)`; `Mixins.SeatIssuer`, `MixinApi.isSeatIssuer`. Genuinely new (P1: the kernel's own seat
+   issuers — keys, the house card — stay where their data lives; folding them in is an open).
+2. Seat field `issuedBy?: string[]` on `PositionData`/`Position` (named after `hiredBy`), validated at the setter.
+3. `hireImpl`, after `issueHouseCardImpl`: for each `issuedBy` path, `StuffApi.singleton(path)`; not a `SeatIssuer` →
+   `content-error` diagnostic and skip (the hire stands); else `issueOnJoining`. Not on the roster tick. No event (P17).
+4. The Authority becomes a pack class `tpa/src/idea/TeleportAuthority.ts` (`extends` kernel `Business`, composes
+   `SeatIssuerMixin`); `issueOnJoining` gated `FromModule('/platform/idea/api/EmploymentLogic')` reads the org's agency
+   document, requires `to.seat === positionKey` and that the org employs the holder, and calls the gate's new door.
+5. The gate: `issueTicket`'s body splits into a private `handOver(grant, holder, ref, hand | null)`; a new
+   `issueOnJoining(grant, holder, ref)` gated `FromModule('/system/tpa/idea/TeleportAuthority')`. `printTicket` stays
+   the only mint. Idempotent: skip when the pass already registers the stop or the holder already presents a ticket
+   for it.
+6. Content: the guild's `member` seat `issuedBy: [/system/tpa/idea/teleport-authority]`; the guild's agency document
+   `from: /world/lounge/thing/terminal`, `stops: [/world/saxonberg/thing/console]`, `to: { seat: member }`.
+A ticket, not a direct registration (item 6 says *mints*; the first ride registers; a leaver keeps the paper).
+
+**The gaps — RULED (the owner 2026-12-12, on the coordinator's answers):**
+- G-W11a — a new member is told: *A TPA ticket to Saxonberg comes with your membership.* (one line after the admission
+  notice; a reasons-row wording).
+- G-W11b — the ticket stays **bearer** paper (handing one to a friend is play; it registers one stop).
+- G-W11c — a member with no travel pass spends the ticket and registers nothing: accepted (every player is born with a
+  pass).
+- G-W11d — the non-member's *reach it once on foot* wording is shipped; left as is.
+
+**First step (a risk):** an agency issues only free tickets. Assert `priceRide(...).places[0].total === 0` for lounge →
+Saxonberg and lounge → Market Street; if either is non-zero, stop that item and return it to the owner (who pays is the
+market run's).
+
+**Drive:** the guild join moves ahead of the Saxonberg ride (new step 8b: `job apply` + `house appoint`, the member holds
+the ticket, the board shows Saxonberg `free`); step 9 rides on it and a non-member is refused; step 12 adds a former
+member still riding; step 15 checks the registration survives the restart. The walk joins the guild before the
+Saxonberg leg. The requirements' drive is updated in the same commit.
+
+**Split:** W11a (the kernel half — items 1–3: the protocol, `issuedBy`, the hire call) builds now, before !861; W11b
+(items 4–6, the agency documents, Dave's conversion, the drive) after !861 merges.
+
+**Files:** kernel `lib/employment/SeatIssuer.ts` (new), `lib/mixin.ts`, `api/mixin.ts`, `lib/employment/Position.ts`,
+`platform/idea/api/EmploymentLogic.ts`, `lib/config/AppSettings.ts`; tpa `content/kinds/tpa-agency.yaml` (new),
+`content/system/tpa/idea/teleport-authority.yaml`, `src/idea/TeleportAuthority.ts` (new), `src/lib/AgencyGrant.ts` (new),
+`src/lib/FastTravel.ts`, `src/lib/paths.ts`, `src/thing/TpaTerminal.ts`, tests; saxonberg-lounge `settings/lounge.yaml`,
+the agency document, `agent/dave.yaml`, `bar-content.test.ts`; saxonberg the guild row, its agency document, the guild
+test, the G-W11a reasons row; wire `alpha-places.dirty`, !861's `eternal-city.dirty`; e2e `alpha-places-walk`,
+`launch-world-fold-walk`; docs fasttravel.md, employment.md, npc-dialogue.md, document-store.md, content-packs.md, the
+requirements. Risks: a realm pack shipping a file under `/system/tpa` (confirm coverage accepts it); the Authority's
+class change (fee settlement, `banksAt`); `appoint` resolves online people only.
+
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
