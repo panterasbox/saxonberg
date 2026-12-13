@@ -819,8 +819,9 @@ curious; it purrs and chirrs, **never words**.
    *"a bright ripple runs down its rings — it's glad to see you"*; the staff read its moods as they read each other's.
 8. **Its name.** **The bar knows it by Dave's name for it** — the culture's name. *Lambret* is the naturalists' and spring-folk's
    word, esoteric because the animal is: lambrets live only at mana springs, and springs are scarce governed land. ⭐ Knowing it is
-   a lambret is **knowledge you earn** (the field guide) — *"oh, it's a lambret"* is a small reward. **Dave's name for it: not yet
-   chosen** (Pilot — a pilot light, the lamp always on — and Peel were suggested; the owner names the bar's people).
+   a lambret is **knowledge you earn** (the field guide) — *"oh, it's a lambret"* is a small reward. ⭐ **Dave's name for it: Pilot** (the owner,
+   2026-12-13 — a pilot light, the lamp always on). **Two portraits** — the lambret species plate (a field-guide pen) and Pilot himself
+   (Deco, drawn from the plate) — [image-provenance-slate](../platform/image-provenance-slate.md) § 9.
 9. **Copies need no law.** A relationship cannot be cloned — another author's lambret has none of Dave's years or the bar's
    stories; the kind is free to any author **with a spring**, and without one a lambret is a ringtail with dead rings. Rarity is
    protected upstream: springs are governed land.

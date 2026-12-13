@@ -128,6 +128,98 @@ hooves, horns; hearing, touch and taste; a body's own smell).
 - **Waiting:** the NPCs (the owner has not fully formed them), and Market Street and Saxonberg (after build-4's rooms merge
   and the owner reviews them).
 
+## 9. ⭐⭐⭐ The kind and the individual — the image genealogy (2026-12-13) **[DECIDED — the owner: *"yeah let's get this written down"*]**
+
+Raised by Dave's lambret: the owner wants **two portraits** — one for the species (*not* Deco) and one for **Pilot** himself (Deco,
+since he comes with the bar's pack) — *"but we need the portraitures to stay consistent so the species and Pilot match. this
+applies to pretty much all NPCs in the game."* Tested: Pilot painted in Deco **from the Audubon species plate as a reference image**
+comes out the same animal in another hand (the comparison is in the private lambret artifact).
+
+### The two portraits
+
+1. **The kind's portrait belongs to the species**, in the species' own pen — for animals and beasts a field-guide plate (the
+   lambret: *after Audubon*); for peoples, the char-gen poster set (§ 7).
+2. **An individual's portrait belongs to its home** — the pen of the pack or place it comes with (Pilot: the bar, Deco).
+3. ⭐ **The kind's portrait is the reference for every individual of that kind** — each is generated *from* its species plate;
+   that is how consistency survives a change of pen.
+4. **Distinguishing marks are data on the individual's row** (age, a notched ear, a scar, clothes) — the prompt composes the
+   species' body + those marks + the home's pen.
+5. **An individual's first approved portrait becomes its own reference** — later portraits (another pose, a season, a regeneration)
+   are drawn from it.
+6. **The label records the chain** — *school of Art Deco, from the lambret species plate (after Audubon).*
+7. **Who gets one:** **Cast** (named individuals — Dave, Pilot, the bartenders) get their own; **Extras** (role-fillers — *a porter*)
+   do not: a role is not a person you would recognize.
+
+### ⭐ Every image depicts exactly one node, and the client says which
+
+The owner: *"you look at the porter and you see no picture, but you can see that it's a troll. so then you can click on troll and
+that takes you to the card for the species, which shows the portrait. so you know exactly what you're seeing is an abstraction, and
+you know which things have their own images and which don't … we want that to be the pattern … because we're building the game to
+let players be makers, we want them to be fluent in this language and the GUI will help teach."*
+
+- An illustration is **of** one node — the row or instance whose `illustration` holds it: its **depicts** path.
+- **A thing with its own image shows it. A thing without one shows no picture** — a chip naming the **nearest ancestor that has
+  one** (the porter's card: no image, a **troll** chip → the troll card and its portrait).
+- **⛔ An inherited image is never presented as the thing's own** — whether it comes by species, by kind, or by `extends:`
+  (template inheritance). The player always knows which things have their own picture and which show an abstraction — and learns
+  the template tree by it (*the machine is a teaching surface* — lens 1).
+- The projection to the client carries **`{ key, depicts }`**, never the key alone.
+
+### ⭐ Each image carries the recipe that made it — and recipes inherit like rows
+
+The label's recipe (§ 3.6) becomes **structured data on the asset's `MediaAsset` record**, not a prompt string:
+
+| part | from |
+|---|---|
+| **subject facts** | derived from the model — description, body, size, senses |
+| **marks** | the individual's own row data |
+| **pen** | a **pen row** — the style, the grade and author, the framing and content rules (style and model in data — #287) |
+| **references** | parent asset keys — the kind's portrait; the individual's first approved one |
+| **model · size · quality** | the generation settings |
+
+⭐ **A recipe `extends` its parent's recipe as a row extends its parent** — resolved at read, never flattened, stating only what is
+its own. Pilot's extends the lambret plate's (overrides the pen, adds his marks and the bar, names the plate as reference); a later
+portrait of Pilot extends Pilot's. The owner: *"attach to each illustration the payload that generates its illustration so that can
+be inherited by the image generator for subclasses later (which then need to store their own payload for its descendants)."*
+
+### Why the models stay consistent
+
+- **The prompt is composed, never free-written** — code builds it from the recipe chain, so every generator (the CMS, the offline
+  tool, an agent) composes it identically.
+- **The only free text is the people's** — the commissioner's statement and the marks (data on the row).
+- **Reference images carry the look** down the chain. Same recipe → same subject, same pen, same references; an LLM never authors
+  the description, so it cannot drift. The owner: *"the Standard Model needs to allow for all of this in a way that the LLMs stay
+  consistent."*
+
+**Standard Model surface:** the illustration field; `MediaAsset` (depicts, the recipe and its parent, the label); the projection's
+`depicts`; pens as rows.
+
+**Altitude:** an image depicts one node; an inherited image is never shown as the thing's own; a recipe inherits and records its
+chain — **invariant**. Which pens exist — **grain**. The marks and the statement — **title**.
+
+## 10. ⚠ OPEN — the pipeline's architecture, and its governance (2026-12-13)
+
+The owner: *"at some point we need to talk about the image generation pipeline. I honestly have no idea how any of it works — I
+just prompt you and then you serve the image. We actually need to have some discussion of architecture as it applies to governance
+… I assume all these image generation scripts are just floating off somewhere and there's no parcel or committee or anything
+accountable for them. that's fine for dev but long term this stuff needs to be governed like anything else."*
+
+**What is true today, said plainly:**
+- The repo's pipeline (`packages/server/src/tools/illustrate.ts`) is **broken** — it names a retired model — and has not made any
+  current image.
+- **Every image since 2026-12-11 was made by ad-hoc Python scripts in a design session's scratch directory**, calling the OpenAI
+  image API with the key from `packages/server/.env`, uploading with the `aws` CLI to the public bucket. The scripts and the recipes
+  of the shipped sets were preserved to `recipes/2026-12-13/` in the media bucket (the scratch directory is deleted with the
+  session).
+- **Nothing governs it:** no parcel holds the bucket or the pens, no office commissions, no record beyond the scripts, and the spend
+  is the founder's card. Fine for development; **not** the destination.
+
+**To design (its own conversation):** where generation lives (the CMS commission form — § 5; the offline tool; an agent); who may
+commission and at whose cost (the commissioner pays — the credit-pool quota media.md defers); **who holds the pen over the pens**
+(the pen catalogue as rows under a title — a committee, an office, or each locality's own); the provider key's custody (an executive
+office's, like the archive's shares); and the bucket as governed property (who may write a live key — today anyone with the AWS
+credentials).
+
 ## Altitude
 
 Every image carries a label with a grade, and the recipe is published — **invariant**. The four grade words — **grain**. The
