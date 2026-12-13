@@ -344,7 +344,7 @@ export class FloorLogic extends ApiLogic {
       executive: await this.executiveName(body),
       supporting,
       opposing,
-      discussion: this.subjectPathOf(body, bill),
+      discussion: await this.subjectPathOf(body, bill),
     };
   }
 
@@ -550,7 +550,7 @@ export class FloorLogic extends ApiLogic {
       await this.refile(body, record);
       // ⭐ D24: its discussion — the ordered forum lit, under the law it
       // amends (or the floor), dying with the bill at the nightly reset.
-      await SubjectApi.makeFor(this.subjectPathOf(body, record), {
+      await SubjectApi.makeFor(await this.subjectPathOf(body, record), {
         title,
         surfaces: { 'ordered-forum': {} },
         wipedWithAccounts: true,
@@ -1885,9 +1885,14 @@ export class FloorLogic extends ApiLogic {
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null, poke);
   }
 
-  /** ⭐ D24: a bill's subject — under the law it amends, or the floor; one across its versions. */
-  private subjectPathOf(body: Body, bill: BillRecord): string {
+  /**
+   * ⭐ D24: a bill's subject — under the law it amends, or the floor; one
+   * across its versions. A body with no floor subject (the guild's, G-B9)
+   * keeps its bills' discussions at its own path: `<body>/bill-<n>`.
+   */
+  private async subjectPathOf(body: Body, bill: BillRecord): Promise<string> {
     const floor = body.floorSubject();
+    if ((await SubjectApi.subjectAt(floor)) === null) return `${body.getPath()}/bill-${bill.n}`;
     const leaf = bill.amends?.split('/').filter(Boolean).pop();
     return leaf !== undefined ? `${floor}/${leaf}/bill-${bill.n}` : `${floor}/bill-${bill.n}`;
   }

@@ -32,6 +32,10 @@ export default class ElectionListController extends CommandController<ElectionLi
       // The seats under one head, by their title (`Speakers:`).
       const first = elections[0];
       if (first === undefined) throw new Error('ElectionListController: a body with no house');
+      // ⭐ A body of one house has one seat: its election in full, named by
+      // the seat (bodies D201 — the approved `Guild Master of the
+      // Moderators' Guild — vacant. Nominations open: nobody standing.`).
+      if (elections.length === 1) return this.sayRows(context, await this.electionLines(first, true));
       const lines: ReasonLine[] = [{ reason: 'floor-election-speakers', facts: { seats: GrammarApi.pluralWord(first.seat) } }];
       for (const e of elections) lines.push(await this.seatLine(e));
       return this.sayRows(context, lines);
@@ -81,13 +85,13 @@ export default class ElectionListController extends CommandController<ElectionLi
     };
   }
 
-  /** One house's election in full. */
-  private async electionLines(e: ElectionView): Promise<ReasonLine[]> {
+  /** One house's election in full; `bySeat` — the seat's name heads a nominations line (a body's only seat). */
+  private async electionLines(e: ElectionView, bySeat = false): Promise<ReasonLine[]> {
     switch (e.kind) {
       case 'held':
         return [{ reason: 'floor-election-line-held', facts: { houseName: e.houseName, name: e.name } }];
       case 'nominations': {
-        const lines: ReasonLine[] = [await this.openLine(e, true)];
+        const lines: ReasonLine[] = [await this.openLine(bySeat ? { ...e, houseName: e.seatName } : e, true)];
         if (e.reopened !== null) {
           // ⭐ Why nominations are open again — each its own row (owner, 2026-12-11).
           const reason = {
