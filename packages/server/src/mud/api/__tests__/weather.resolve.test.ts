@@ -110,8 +110,7 @@ describe('WeatherApi.resolveWeatherFor — the coexistence resolve', () => {
     // Drive game-time directly: with the provider anchored at 0 and scale
     // 1000, `currentGameSeconds()` == the provider's raw value, so `setNow`
     // sets the game-seconds the resolve reads.
-    WorldClockApi._setNowProviderForTesting(() => nowS);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(nowS) * 1000);
   });
 
   afterEach(() => {

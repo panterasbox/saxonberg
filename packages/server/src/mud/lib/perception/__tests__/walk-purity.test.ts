@@ -163,8 +163,7 @@ describe('⭐⭐ the room’s reading never writes (crowded-rooms D9)', () => {
     EventApi._setRegistryForTesting(events);
     WorldClockApi._resetForTesting();
     now = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(async () => {
     // A move's Thermal restamp is async: let it land before the registry goes.

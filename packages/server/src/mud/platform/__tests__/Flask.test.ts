@@ -28,10 +28,9 @@ import {
 } from "../../lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 function tick(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 }
 
 // Globally-unique path so the coffee singleton doesn't collide across
@@ -86,8 +85,8 @@ describe("Flask — thermos acceptance battery", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     coffee = makeCoffee();
   });
   afterEach(() => {

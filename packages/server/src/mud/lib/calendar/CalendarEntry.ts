@@ -34,6 +34,7 @@
  */
 
 import { WallTime, type WallTimeProblem } from '../time/WallTime';
+import { WorldClockApi } from '../../api/worldclock';
 
 /** Which clock an entry is on. */
 export type CalendarClock = 'game' | 'wall';
@@ -146,6 +147,21 @@ export class CalendarEntry {
       return when !== undefined && when >= now ? when : null;
     }
     return this.occurrenceAfter(now)?.startMs() ?? null;
+  }
+
+  /**
+   * ⭐ How long until this entry, in REAL seconds — the clock app's *(in
+   * about 9 hours)* (one-clock D4). A game entry's span is world time
+   * turned real by the one conversion ({@link WorldClockApi.toRealSeconds});
+   * a wall entry's is real already. Null when it is due or past: an
+   * overdue game entry, a wall entry with no occurrence left, or a
+   * date-only one whose date has begun.
+   */
+  realSecondsUntil(nowMs: number, nowS: number): number | null {
+    const when = this.getWhenGameS();
+    if (when !== null) return when > nowS ? WorldClockApi.toRealSeconds(when - nowS) : null;
+    const next = this.occurrenceAfter(nowMs)?.startMs() ?? null;
+    return next !== null && next > nowMs ? (next - nowMs) / 1000 : null;
   }
 
   /**

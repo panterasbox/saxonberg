@@ -46,6 +46,7 @@ import {
   unpinWeather,
   isOwnedTestWorld,
   restartWorld,
+  realMsFor,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
@@ -263,9 +264,6 @@ async function act(s: Session, text: string, answer: (p: unknown) => unknown = (
   return r;
 }
 
-/** Real seconds a game duration takes at the default scale (12 game-s per real-s). */
-const SCALE = 12;
-
 /**
  * ⭐ Let an engaged act finish and say how it ended. Short acts are waited
  * out in real time; a long one is jumped (a jump under a day) and then
@@ -277,7 +275,7 @@ async function finish(s: Session, r: CommandResult): Promise<string[] | null> {
     | undefined;
   if (!started?.engagementId) return null;
   const ms = started.duration ?? 0;
-  const realMs = ms / SCALE;
+  const realMs = await realMsFor(ms / 1000);
   if (realMs > 60_000 && ms <= 86_400_000) {
     await advanceWorldClock(`${Math.ceil(ms / 1000) + 5} seconds`);
     await nourish(s);

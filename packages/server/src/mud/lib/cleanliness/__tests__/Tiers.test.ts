@@ -19,8 +19,7 @@ import type { Trauma } from '../../../platform/idea/Condition';
 import { rememberShippedDirt } from './soil-fixtures';
 
 const atGameSeconds = (g: number): void => {
-  const scale = WorldClockApi.getScale();
-  WorldClockApi._setNowProviderForTesting(() => (g * 1000) / scale);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(g) * 1000);
 };
 
 beforeEach(() => {

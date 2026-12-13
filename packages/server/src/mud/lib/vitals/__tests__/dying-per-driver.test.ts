@@ -37,11 +37,10 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 import { standShippedConditions } from './conditions';
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 function tick(c: Creature, gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
   c.getVitalSign('bloodVolume');
 }
 
@@ -59,8 +58,8 @@ describe('each driver opens a window rather than ending the story', () => {
     // row that a unit world has no store for. See the helper.
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -76,6 +75,7 @@ describe('each driver opens a window rather than ending the story', () => {
       type: 'laceration',
       site: 'body.arm.left',
       severity: 8,
+      bleeding: true,
       dressed: false,
     });
     c.setVitalSign('bloodVolume', Quantity.of(0.4, 'L'));
@@ -93,27 +93,37 @@ describe('each driver opens a window rather than ending the story', () => {
     expect(c.getCauseOfDeath()).toBe('exsanguination');
   });
 
-  it('a rescue inside the exsanguination window saves the body', () => {
+  it('a rescue inside the exsanguination window saves the body — pressure stops the bleed (one-clock D2, R2)', () => {
     const c = body();
     c.afflict({
       kind: 'trauma',
       type: 'laceration',
       site: 'body.arm.left',
       severity: 8,
-      dressed: true, // dressed: the bleed is arrested
+      bleeding: true,
+      dressed: false,
     });
     c.setVitalSign('bloodVolume', Quantity.of(0.4, 'L'));
     tick(c, 1);
     tick(c, 30);
     expect(c.isDying()).toBe(true);
 
-    // Pull them back, then restore the volume the wound cost them.
-    expect(c.stabilize()).toBe(true);
-    c.setVitalSign('bloodVolume', Quantity.of(5, 'L'));
-
+    // Pressed: out of the window — and with nothing left bleeding, the
+    // floor does not re-open it, though the blood is still at the floor.
+    expect(c.giveFirstAid('pressure', c)).toBe(true);
     tick(c, HARM_DEFAULTS.EXSANGUINATION_DYING_WINDOW_SEC * 3);
+    expect(c.isDying()).toBe(false);
     expect(c.getLifecycleState()).not.toBe('dead');
     expect(c.getCauseOfDeath()).toBeNull();
+  });
+
+  it('⭐ a body bled to its floor whose wound is DRESSED is not dying of it (R2)', () => {
+    const c = body();
+    c.afflict({ kind: 'trauma', type: 'laceration', site: 'body.arm.left', severity: 8, dressed: true });
+    c.setVitalSign('bloodVolume', Quantity.of(0.4, 'L'));
+    tick(c, 1);
+    tick(c, 30);
+    expect(c.isDying()).toBe(false);
   });
 
   it('the window a driver names is the window that is honored', () => {
@@ -126,6 +136,10 @@ describe('each driver opens a window rather than ending the story', () => {
       ['starvation', METABOLIC_DEFAULTS.DYING_WINDOW_SEC],
     ] as const) {
       const c = body();
+      // ⚠ A starving body has an empty stomach: a FED one dying of
+      // starvation is taken out of the window by its own metabolism, which a
+      // read of the conditions now brings current first (one-clock drive).
+      if (cause === 'starvation') c.adjustReserve('satiation', Quantity.of(-c.getReserve('satiation')!.current.rawValue(), '%'));
       c.beginDying(cause, window);
       tick(c, 1);
 
@@ -153,11 +167,40 @@ describe('each driver opens a window rather than ending the story', () => {
     ]);
     expect(windows.size).toBeGreaterThan(2);
 
-    // Suffocation is the fastest; the slow deaths leave the longest chance
-    // that someone reaches you.
+    // The acute deaths are the shortest; the slow deaths leave the longest
+    // chance that someone reaches you.
     expect(RESPIRATION_DEFAULTS.DYING_WINDOW_SEC).toBeLessThan(
       METABOLIC_DEFAULTS.DYING_WINDOW_SEC,
     );
+  });
+
+  it('⭐ each window is the length the one-clock build set, in game seconds (W3)', () => {
+    expect(HARM_DEFAULTS.EXSANGUINATION_DYING_WINDOW_SEC).toBe(300);
+    expect(HARM_DEFAULTS.ELECTROCUTION_DYING_WINDOW_SEC).toBe(300);
+    expect(RESPIRATION_DEFAULTS.DYING_WINDOW_SEC).toBe(300);
+    expect(THERMAL_DEFAULTS.DYING_WINDOW_SEC).toBe(1800);
+    expect(METABOLIC_DEFAULTS.DYING_WINDOW_SEC).toBe(3600);
+    expect(HARM_DEFAULTS.DYING_WINDOW_SEC_DEFAULT).toBe(180);
+    expect(HARM_DEFAULTS.VITAL_ORGAN_LOSS_DYING_WINDOW_SEC).toBe(30);
+  });
+
+  it('⭐ an untreated body dies at its window, not before — per driver (one-clock W3)', () => {
+    for (const [cause, window] of [
+      ['exsanguination', HARM_DEFAULTS.EXSANGUINATION_DYING_WINDOW_SEC],
+      ['electrocution', HARM_DEFAULTS.ELECTROCUTION_DYING_WINDOW_SEC],
+      ['asphyxiation', RESPIRATION_DEFAULTS.DYING_WINDOW_SEC],
+      ['hypothermia', THERMAL_DEFAULTS.DYING_WINDOW_SEC],
+      ['dehydration', METABOLIC_DEFAULTS.DYING_WINDOW_SEC],
+    ] as const) {
+      const c = body();
+      c.beginDying(cause, window);
+      tick(c, window - 5);
+      expect(c.getLifecycleState()).not.toBe('dead');
+      expect(c.isDying()).toBe(true);
+      tick(c, 10);
+      expect(c.getLifecycleState()).toBe('dead');
+      expect(c.getCauseOfDeath()).toBe(cause);
+    }
   });
 
   it('a driver with no opinion gets the default window', () => {

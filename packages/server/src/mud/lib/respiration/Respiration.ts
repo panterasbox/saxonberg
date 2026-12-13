@@ -32,7 +32,7 @@
  * `docs/subsystems/respiration.md`.
  */
 
-import type { MixinConstructor, FieldMeta } from '../mixin';
+import type { NestingConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import { Quantity } from '../quantity';
 import type { Vitals } from '../vitals/Vitals';
@@ -40,7 +40,9 @@ import type { Organism } from '../species/Organism';
 import type { BreathingSpec } from '../../platform/idea/species/BodyPlan';
 import type { Engaged } from '../activity/Engaged';
 import type Exit from '../boundary/Exit';
-import type { AfflictionRecord } from '../../platform/idea/Condition';
+import type { AfflictionRecord, StabilizingAct } from '../../platform/idea/Condition';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { BulkSlot } from '../bulk/Bulkable';
 import type { Container } from '../spatial/Container';
 import { MixinApi } from '../../api/mixin';
@@ -157,7 +159,7 @@ export const RESPIRATION_DEFAULTS = {
    * under supply — faster with depth (Boyle: each breath at depth is
    * denser air). ⭐ Real seconds like every respiration interval (found by
    * the underwater browser walk): at 0.5 the generic six-unit tank, tuned
-   * when this ran on the 12× game clock, lasted twelve seconds. Now about
+   * when this ran on the game clock, lasted seconds. Now about
    * three minutes at the surface, a little over two at the cistern's bed.
    */
   TANK_TAP_PER_SEC: 1 / 30,
@@ -168,13 +170,13 @@ export const RESPIRATION_DEFAULTS = {
     channel: 'strangulation',
   } as Record<RespirationCause, string>,
   /**
-   * Dying window (REAL seconds, like every respiration interval) once the
-   * anoxia cascade turns lethal — handed to the game-time dying clock
-   * scaled up by the world's rate (see {@link reconcileAnoxiaCascade}).
-   * Short — the brain does not wait. ⭐ Lengthened by cold water (the
-   * dive reflex and a cold brain): see {@link coldWindowFactor}.
+   * Dying window (GAME seconds, like every dying clock — the one-clock
+   * build) once the anoxia cascade turns lethal: five game minutes, about
+   * seventy real seconds. Short — the brain does not wait. ⭐ Lengthened by
+   * cold water (the dive reflex and a cold brain): see
+   * {@link coldWindowFactor}.
    */
-  DYING_WINDOW_SEC: 90,
+  DYING_WINDOW_SEC: 300,
 };
 
 /** The deaths that are the breath's own — air rescues them. */
@@ -301,6 +303,16 @@ export interface Respiration {
   /** The containment-move hook — every move re-checks the medium (fishing D8). */
   onMoved(from: (Stuff & Container) | null, to: (Stuff & Container) | null): void;
 
+  /**
+   * ⭐ **Stage the breath's crisis** (one-clock W4, for `testharness
+   * body-dying asphyxiation`): the blood at the anoxia floor and the
+   * anoxia cascade run for `dwellS` game seconds, so the window opens
+   * through the driver exactly as a drain tick opens it. Returns whether
+   * it opened. ⚠ Narrow on purpose: the only door into the cascade from
+   * outside the drain, and gated to the test harness — play reaches the
+   * cascade only by not breathing.
+   */
+  stageAnoxia(dwellS: number): boolean;
   /** Emission body of the drain engagement (delegated from `RespirationDrain`). */
   respirationDrainTick(drain: RespirationDrain): void;
   /** Emission body of the recovery engagement. */
@@ -374,8 +386,11 @@ export interface Respiration {
   getLungAirL(): number;
 }
 
-export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class RespirationMixin extends Base implements Respiration {
+export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals>>(Base: TBase) {
+  // A class DECLARATION, not an expression: legacy decorators are only
+  // valid on declarations, and `stageAnoxia` carries a security gate (the
+  // `VitalsMixin` shape).
+  class RespirationMixin extends Base implements Respiration {
     static _mixinName = 'RespirationMixin';
 
     static fieldMeta: FieldMeta = {
@@ -1522,15 +1537,11 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         }
         record.elapsed += elapsedSec;
         if (record.elapsed >= RESPIRATION_DEFAULTS.ANOXIA_LETHAL_SEC) {
-          // ⭐⭐ The rescue window is a REAL-time window (found by the
-          // underwater browser walk): the dying clock counts game-seconds,
-          // so a 90 s window handed over raw was 7½ real seconds at 12× —
-          // a drowned diver died before anyone could reach the line.
-          const scale = WorldClockApi.getScale();
-          const toGame = Number.isFinite(scale) && scale > 0 ? scale : 1;
+          // ⭐ The rescue window is game seconds, as every dying clock's
+          // is; cold water lengthens it.
           host.beginDying(
             RESPIRATION_DEFAULTS.DEATH_CAUSE_BY_CAUSE[cause],
-            RESPIRATION_DEFAULTS.DYING_WINDOW_SEC * this.coldWindowFactor() * toGame,
+            RESPIRATION_DEFAULTS.DYING_WINDOW_SEC * this.coldWindowFactor(),
           );
           return true;
         }
@@ -1540,6 +1551,63 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
       return false;
     }
 
+
+    /** See the interface docstring. */
+    @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+    public stageAnoxia(dwellS: number): boolean {
+      const host = this as unknown as RespirationHost;
+      host.setVitalSign('spo2', Quantity.of(RESPIRATION_DEFAULTS.ANOXIA_FLOOR_PCT, '%'));
+      return this.reconcileAnoxiaCascade(dwellS, 'medium');
+    }
+
+    /**
+     * The breath's own deaths are breathed for (one-clock D2).
+     *
+     * @hook Chains `VitalsMixin.firstAidFor` for every other cause.
+     */
+    public override firstAidFor(cause: string | null): StabilizingAct | null {
+      if (cause !== null && BREATH_DEATHS.has(cause)) return 'rescue-breathing';
+      return super.firstAidFor(cause);
+    }
+
+    /**
+     * `rescue-breathing`: the anoxia lets go (its dwell starts over) and the
+     * blood is lifted just over its survivable floor, so the body is out of
+     * the window. A body still not exchanging air accrues the dwell again —
+     * the rescuer bought minutes, not air. ⭐ Not in a medium the patient
+     * breathes (under water, a room with no air left in it) there is no
+     * breath to give: nothing changes and the body is still dying (D15).
+     *
+     * @hook Chains `VitalsMixin.giveFirstAid` for every other act.
+     */
+    public override giveFirstAid(act: StabilizingAct, by: Stuff): boolean {
+      if (act !== 'rescue-breathing') return super.giveFirstAid(act, by);
+      if (!this.breathableHere()) return false;
+      const host = this as unknown as RespirationHost;
+      const anoxia = this.findAffliction(TemplatePaths.respirationAsphyxiation);
+      if (anoxia) host.relieve(anoxia);
+      const floor = host.getVitalBand('spo2').survivableMin;
+      if (host.getVitalSign('spo2').rawValue() <= floor) {
+        host.setVitalSign('spo2', Quantity.of(floor + 1, '%'));
+      }
+      host.stabilize();
+      return true;
+    }
+
+    /**
+     * Is this body, now, in a medium it can breathe? The sync face of
+     * {@link assessExchange}: the one medium read (`BiomeApi.mediumFor`) —
+     * under a liquid, is it one this body breathes — else is there
+     * breathable share left in the air here.
+     */
+    private breathableHere(): boolean {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isContainable(self) || !self.getContainer()) return true;
+      const read = BiomeApi.mediumFor(self);
+      if (read.immersed && !read.atSurface) return this.getBreathableMedia().includes(read.substance);
+      if (!MixinApi.isContainer(self)) return true;
+      return BiomeApi.hasBreathableShare(BiomeApi.resolveAtmosphereContentsFor(self as Stuff & Container));
+    }
 
     protected findAffliction(path: string): AfflictionRecord | null {
       const host = this as unknown as RespirationHost;
@@ -1561,14 +1629,13 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       // ⭐⭐ A held breath runs on REAL seconds (underwater, found by the
       // drive): it is something the player does at the keyboard. On the
-      // game clock a full breath at 12× was six real seconds — not time
-      // to type one command — and two divers blacked out before they
-      // could speak. Every respiration interval (the store, the urge, the
-      // drowning response, the rescue window, the tread, the gas) reads
+      // game clock a full breath was a few real seconds — not time to
+      // type one command — and two divers blacked out before they could
+      // speak. Every respiration interval (the store, the urge, the
+      // drowning response, the tread, the gas) reads
       // this clock, so dividing it once makes them all human-time. The
       // charged shell's standby draw is the precedent (`Charge.standbyDraw`).
-      const scale = WorldClockApi.getScale();
-      return WorldClockApi.getNow().rawValue() / (Number.isFinite(scale) && scale > 0 ? scale : 1);
+      return WorldClockApi.toRealSeconds(WorldClockApi.getNow().rawValue());
     }
 
     /* ──────────────────── voluntary breath control ──────────────────── */
@@ -1824,5 +1891,6 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
     private cueRecover(): void {
       this.cue(Mml.compose`You gasp, and your vision clears.`);
     }
-  };
+  }
+  return RespirationMixin;
 }

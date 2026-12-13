@@ -27,8 +27,7 @@ settings:
   - key: renown.receptionValence
     value: "0.1"
 
-  # Once per listener per game day: 86,400 GAME seconds (about two real
-  # hours at the default clock). A speaker heard again by the same listener
+  # Once per listener per game day: 86,400 GAME seconds. A speaker heard again by the same listener
   # inside that day earns nothing more (owner, 2026-12-11).
   - key: renown.receptionWindowS
     value: "86400"

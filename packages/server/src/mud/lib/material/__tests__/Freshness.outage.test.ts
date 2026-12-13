@@ -78,8 +78,7 @@ describe('Freshness — the outage integral (B)', () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000); // 1 ms provider tick ≈ 1 game-second
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     // ⚠ No clearAll — it wipes the WorldClockRegistry singleton, and the

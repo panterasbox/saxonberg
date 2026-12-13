@@ -25,12 +25,11 @@ import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 /** Push game-time forward, reading a vital so the lazy reconcile fires. */
 function advance(c: Creature, gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
   c.getVitalSign('bloodVolume');
 }
 
@@ -47,8 +46,8 @@ describe('the dying clock runs while disconnected', () => {
     // row that a unit world has no store for. See the helper.
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();

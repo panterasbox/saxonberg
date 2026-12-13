@@ -157,7 +157,7 @@ async function steepStart(
 /** Let the running engaged step complete. */
 function tick(): Promise<void> {
   now += 90_000;
-  WorldClockApi._advanceForTesting(90_000);
+  WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(90_000) * 1000);
   return new Promise<void>((resolve) => setTimeout(resolve, 0));
 }
 
@@ -180,8 +180,7 @@ beforeEach(async () => {
   EventApi._setRegistryForTesting(reg);
   WorldClockApi._resetForTesting();
   now = 0;
-  WorldClockApi._setNowProviderForTesting(() => now);
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   material(WATER, ['liquid', 'water', 'solvent']);
   material(OIL, ['liquid', 'oil']); // NOT a solvent in v1
   material(EXTRACT, ['liquid', 'draught']);

@@ -48,6 +48,7 @@ import {
   APPROACH,
   WORKS,
   SHAFT_HEAD,
+  realMsFor,
 } from '../src/harness';
 
 
@@ -101,9 +102,9 @@ function rank(band: string): number {
   return BANDS.indexOf(band);
 }
 
-/** The world's clock runs at 12×: a game-minute is five wall-seconds. */
+/** Let `gameSeconds` pass in real time, at the world's own scale, reading the room. */
 async function idle(s: Session, gameSeconds: number): Promise<void> {
-  const wallMs = (gameSeconds / 12) * 1000;
+  const wallMs = await realMsFor(gameSeconds);
   const until = Date.now() + wallMs;
   while (Date.now() < until) {
     await new Promise((r) => setTimeout(r, Math.min(1500, until - Date.now())));
@@ -433,7 +434,8 @@ suite('10 · reach', () => {
     // above, and H was sometimes refused the ladder winded (the indifference
     // drive saw it both ways on one tree). A breather of a few game minutes:
     // the claim is a TRAINED body climbing without stopping, not a spent one.
-    await new Promise((r) => setTimeout(r, 20_000));
+    const breather = await realMsFor(240);
+    await new Promise((r) => setTimeout(r, breather));
     const l = await L.cmd('climb down');
     expectOk(l);
     expect(await l.said()).toMatch(/stop on the way to get your breath/i);

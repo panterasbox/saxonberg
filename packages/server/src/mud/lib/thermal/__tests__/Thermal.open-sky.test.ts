@@ -84,12 +84,12 @@ describe('#139 — a thing under the open sky follows the weather it is in', () 
     await room.resolveClimateSite();
     await room.resolveWeatherLocality();
     // The unit clock starts at 0, and a 0 stamp reads as "never touched".
-    WorldClockApi._advanceForTesting((3600 / WorldClockApi.getScale()) * 1000);
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(3600) * 1000);
     const t = body(250); // set down in a hard frost
     await ContainmentApi.move(t, room);
     t.setLastAmbientK(250); // the cold it was last told about
     t.reconcileThermal(); // first touch: stamped
-    WorldClockApi._advanceForTesting(((30 * DAY) / WorldClockApi.getScale()) * 1000);
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(30 * DAY) * 1000);
     const now = WorldClockApi.getNow();
     const weather = WeatherApi.temperatureAt(room.climateSite(), room.weatherLocality(), now).rawValue();
     const k = t.getTemperature().rawValue();

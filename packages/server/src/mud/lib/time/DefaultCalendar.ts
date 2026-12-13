@@ -50,6 +50,13 @@ const DEFAULT_FORMAT = '{weekday}, {day} {month} {year} {hh}:{mm}';
 
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 
+/** `3` → `3rd`, `11` → `11th`, `22` → `22nd` — the `{dayOrdinal}` token. */
+const ordinal = (n: number): string => {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  return `${n}${suffix}`;
+};
+
 export class DefaultCalendar implements Calendar {
   readonly monthNames = MONTH_NAMES;
   readonly weekdayNames = WEEKDAY_NAMES;
@@ -106,6 +113,7 @@ export class DefaultCalendar implements Calendar {
       .replace(/\{year\}/g, String(d.year))
       .replace(/\{monthNum\}/g, String(d.month))
       .replace(/\{month\}/g, monthName)
+      .replace(/\{dayOrdinal\}/g, ordinal(d.day))
       .replace(/\{day\}/g, String(d.day))
       .replace(/\{weekday\}/g, weekdayName)
       .replace(/\{hh\}/g, pad2(d.hour))

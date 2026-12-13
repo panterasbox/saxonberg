@@ -540,6 +540,41 @@ house, not anywhere: a cook on shift at the cookhouse is not on shift at
 the icehouse. The store's keeper check and the ice sheet's *cutting for
 the house* both read it (see [storage.md](./storage.md)).
 
+## ⭐ Opening hours — when the door is open (one-clock W6, 2026-12-12)
+
+A business carries **authored opening hours** (`openingHours` on
+`BusinessMixin`; owner ruling G2 (b)) — when the public may come in, as
+distinct from the roster, which says who is working. Nothing derives one
+from the other: a bar staffed around the clock may still close its door,
+and a house may be open with nobody on.
+
+- **The shape is the roster's own** — a list of `ShiftEntry` windows
+  (`{ days, hours: [start, end), season? }`, the game day's calendar
+  hours), read by the roster's own reader, `ShiftSchedule`. So an evening
+  window `[18, 2)` runs past midnight exactly as a night turn does, two
+  windows touching at midnight read as one, and a season-bound window
+  counts only in its season (the house's, passed by the reader). A
+  malformed window is refused loudly at the setter (the `setCharter`
+  precedent), never read as a house that never opens — an empty window
+  (`[9, 9]`) and a start at or past the day's end included (D17).
+  ⚠ A season passed to the reader holds across its whole week-and-a-day
+  horizon; a change of season inside it is not seen.
+- **Open around the clock is DERIVED** — hours that cover the whole week
+  run unbroken past a week and a day, and that is the answer. There is no
+  special value for it.
+- **Empty = no hours authored**: the house says nothing about them.
+- **`openingChangeAfter(nowS, season?)`** answers the next change —
+  `{ kind: 'always' }`, `{ kind: 'closes', inS }`, `{ kind: 'opens', inS }`
+  in game seconds — or `null` (none authored, or none within the week).
+  The phone's clock app is the one reader today (`calendar`, see
+  [calendar.md § The day ahead](./calendar.md)).
+
+The examples: Dave's Bar is open every day `[0, 24]` (*"Dave's is 24/7"*);
+the testbed hall `[8, 22]`, so drive step 11 reads a closing time. ⚠ The
+roster's *"Real hours (envelope S8)"* comments mean REALISTIC hours of the
+game day (a baker `[4, 14]`), not wall-clock hours — opening hours are the
+same calendar hours.
+
 ## ⭐⭐ Capability grant — what a SEAT lets you do
 
 A position grants two things, and both are **data on the position**:

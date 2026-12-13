@@ -98,9 +98,9 @@ const UNBOUNDED_RECEPTACLE = '/platform/thing/UnboundedReceptacle';
 const DISCIPLINE = 'smelting';
 
 /**
- * How long a run takes, in game ms. ⚠ Two game minutes — ten real seconds
- * at the default clock scale, in family with every other engaged act in the
- * trade (`hew` 9 s, `drive` 40 s, `hammer` 5 s). A real bloomery runs for
+ * How long a run takes, in game ms. ⚠ Two game minutes, in family with
+ * every other engaged act in the trade (`hew`, `drive`, `hammer`). A real
+ * bloomery runs for
  * most of a day; the game's clock already prices that.
  */
 const SMELT_MS = 120_000;

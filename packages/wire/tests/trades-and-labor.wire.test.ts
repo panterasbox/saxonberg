@@ -37,6 +37,7 @@ import {
   HALL,
   SHOP,
   BANK,
+  realMsFor,
 } from '../src/harness';
 
 declareFile({
@@ -131,8 +132,10 @@ suite('⭐ rung ZERO — a seat that asks for nothing at all', () => {
     expectNote(again, 'controller-rejected', { reason: 'already-on-shift' });
 
     // A shift has to be STOOD: the wage is rate × game-hours, so a
-    // zero-length shift pays zero and would prove nothing.
-    await new Promise((r) => setTimeout(r, 25_000));
+    // zero-length shift pays zero and would prove nothing. Five game
+    // minutes, stood in real time.
+    const shift = await realMsFor(300);
+    await new Promise((r) => setTimeout(r, shift));
 
     const off = await hire.cmd('clock off');
     expectOk(off);

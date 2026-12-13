@@ -36,7 +36,7 @@ let db: RecordTestDb;
 
 /** Move the world clock to `G0 + dS` game seconds (through the wall clock and the scale). */
 function gameAt(dS: number): void {
-  ms = M0 + (dS * 1000) / WorldClockApi.getScale();
+  ms = M0 + WorldClockApi.toRealSeconds(dS) * 1000;
 }
 /** Game seconds now. */
 const game = (): number => WorldClockApi.getNow().rawValue();

@@ -24,12 +24,11 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { standRootBiome } from '../../biome/__tests__/root-biome';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
-const SCALE = 12;
 const BRICK = '/stuff/idea/material/_rh/brick';
 const INDOOR = '/stuff/idea/biome/_rh/indoor';
-let real = 0;
+let clockS = 0;
 const advance = (gameSec: number): void => {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 };
 
 type Env = Location & { reconcileEnvelope(): void; envelopeTemperatureK: number | null };
@@ -70,8 +69,8 @@ beforeEach(async () => {
   await standShippedConditions();
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
     makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
   }

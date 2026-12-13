@@ -81,7 +81,7 @@ const advanceTo = (s: number): void => {
   const target = 1_000_000 + s;
   const by = target - now;
   // The clock reads the provider (`now`) as its start, so move it after.
-  WorldClockApi._advanceForTesting(by);
+  WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(by) * 1000);
   now = target;
 };
 
@@ -197,8 +197,7 @@ describe('moulds — the container decides the shape', () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     cloned = [];
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       cloned.push(path);

@@ -251,7 +251,7 @@ describe('release', () => {
     // nothing reads the fish again — `isDead()` alone still says alive.
     drowned.beginDying('asphyxiation', 90);
     expect(drowned.isDead()).toBe(false);
-    WorldClockApi._advanceForTesting(200_000);
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(2_400) * 1000);
     expect(rejected(await run(ReleaseController as never, { fish: { stuff: drowned, raw: 'fish' } }, angler, room, 'release fish'))).toBe('dead');
     expect(drowned.isDestroyed()).toBe(false);
   });

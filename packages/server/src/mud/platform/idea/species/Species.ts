@@ -183,8 +183,8 @@ export interface VitalBand {
  *
  * ## ⚠ Compress the absolute scale; preserve the inter-species RATIOS
  *
- * A game year is 30 real days, so a true cattle generation interval —
- * two and a half years — is a **two-to-three real month** investment.
+ * A true cattle generation interval — two and a half years — is 900 game
+ * days, about seven real months on the one clock.
  * The term that makes animal breeding interesting is the term that would
  * make it unplayable. So the numbers here are compressed, and what is
  * held exactly is the *proportion between species*: what teaches

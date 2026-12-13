@@ -38,8 +38,7 @@ import type Exit from '../../boundary/Exit';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 type RegBody = Creature & {
   setEffectiveAmbientK(k: number): void;
@@ -52,7 +51,7 @@ function advance(c: Creature, gameSec: number, chunkSec = 300): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    clockS += s;
     c.reconcileThermalRegulation(); // the body's own wake (organism-biology D17)
     remaining -= s;
   }
@@ -86,8 +85,8 @@ beforeEach(() => {
   StuffApi.clearAll();
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
     if (path === TemplatePaths.waterSurface) return makeStuff(() => new WaterSurface());
     if (path === TemplatePaths.defaultFloor) return makeStuff(() => new Floor());

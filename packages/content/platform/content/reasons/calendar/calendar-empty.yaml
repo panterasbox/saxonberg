@@ -1,0 +1,5 @@
+# Your own calendar has nothing on it — the shipped line, said under the
+# day ahead's lead since one-clock W6.
+facts: {}
+says: "  Nothing on your calendar."
+topic: shell.result

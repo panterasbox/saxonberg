@@ -34,8 +34,7 @@ class TestOrb extends LightSourceMixin(Good) {
   static _mixinName = "TestOrbMagic";
 }
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 let seq = 0;
 
 const ORIGIN: MagicProvenance = {
@@ -57,7 +56,7 @@ function makeActor(): TestCharacter {
 
 /** Advance game-time and force the lazy conditions reconcile. */
 function advance(c: TestCharacter, gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
   c.getConditions().length; // any read would do…
   c.getVitalSign("heartRate"); // …this one runs reconcileConditions
 }
@@ -70,8 +69,8 @@ describe("SustainedEffect — the modifier condition kind", () => {
     await standShippedConditions();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();

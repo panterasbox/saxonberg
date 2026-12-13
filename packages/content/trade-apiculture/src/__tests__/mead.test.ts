@@ -129,8 +129,7 @@ describe('mead, and the honey that ferments by itself', () => {
   beforeEach(() => {
     WorldClockApi._resetForTesting();
     setNow(400_000_000);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     singleton('/platform/idea/registry/WorldClockRegistry', () => new WorldClockRegistry());
     stand();
   });

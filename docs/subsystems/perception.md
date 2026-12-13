@@ -566,7 +566,15 @@ the light walk (`VisionModality.walkLight`), the sound gather
 (`HearingModality.signalAt`), the smell fold (`SmellModality.signalAt`) and
 a live card's projection (`projectStuffInto`). A deliberate act — `look`
 at a thing, `get … from` — is NOT inside a hold and may still bring what it
-reads up to date.
+reads up to date. ⭐ So is **a body's own read of itself** (one-clock
+W7d, D16): before your own self card or `query me` is projected, your body
+alone is brought current, un-held (`getConditions` and `bodyState` — the
+read `score` makes: metabolism, sleep, conditions, the mind), instead of
+showing the last reconcile's bands through a long idle stretch. It has one
+reader, so the world cannot come to depend on who looked. ⚠ The projection
+itself is then held as any other: anything nested inside it (contents, worn
+things, a carried animal, a body in your container) reads as banked, and
+anyone else's projection of your body still reads it as banked.
 
 - **Inside the hold, a reconcile-on-read getter answers as banked** (owner
   ruling R1): `reconcileThermal`, `Bulkable`'s seeper and face-exchange

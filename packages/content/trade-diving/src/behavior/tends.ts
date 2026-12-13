@@ -41,8 +41,7 @@ export const brain = class {
     const diver = line.getOnEnd();
     if (diver === null || diver === host) return;
     // Real seconds, like the line's own signal window and the breath.
-    const scale = WorldClockApi.getScale();
-    const nowS = WorldClockApi.getNow().rawValue() / (Number.isFinite(scale) && scale > 0 ? scale : 1);
+    const nowS = WorldClockApi.toRealSeconds(WorldClockApi.getNow().rawValue());
     const signal = line.lastSignal();
     if (signal !== null && signal.tugs === 2) {
       await host.executeCommand('pull line');

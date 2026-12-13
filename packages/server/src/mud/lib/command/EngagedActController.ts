@@ -42,6 +42,12 @@ import type { ActPlan, AnyActRefusal } from '../craft/ActPlan';
 
 type Composed = ReturnType<typeof Mml.compose>;
 
+/** What a landed act says: to the actor, and to the room. */
+export interface DoneWords {
+  self?: Composed | null;
+  peers?: Composed | null;
+}
+
 /**
  * ⭐ The words a controller puts on a plan an object handed back
  * (controllers-are-io D4): the object answers facts, and these turn them
@@ -55,8 +61,14 @@ export interface ActWords<B, F, X extends AnyActRefusal> {
   beginPeers?: (facts: B) => Composed | null;
   /** A refusal the completion returned (the world changed under the step). */
   onRefused: (refusal: X) => Composed;
-  /** What the actor (and the room) read when it lands; absent = nothing said. */
-  onDone?: (facts: F) => { self?: Composed | null; peers?: Composed | null } | null;
+  /**
+   * What the actor (and the room) read when it lands; absent = nothing said.
+   * May answer a promise: words from a reason ROW are read on use (one-clock
+   * W4, first aid's lines).
+   */
+  onDone?: (
+    facts: F,
+  ) => DoneWords | null | Promise<DoneWords | null>;
 }
 
 /** One engaged step: how long, what it says, and what it costs. */

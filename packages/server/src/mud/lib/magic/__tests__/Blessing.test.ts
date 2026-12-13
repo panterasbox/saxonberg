@@ -53,7 +53,7 @@ class WardedBody extends Creature {
 }
 
 let seq = 0;
-let real = 100000;
+let clockS = 1_200;
 
 describe('Blessing — the ordinal band (pure)', () => {
   it('is the Grade shape: three ascending bands, ordinary in the middle', () => {
@@ -231,8 +231,8 @@ describe('AC13 — host-held vs term-bought sustained effects', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -267,7 +267,7 @@ describe('AC13 — host-held vs term-bought sustained effects', () => {
     hold(body, { realizes: 'cloak', disguise: 'a blur', sustainedFor: 100 });
     expect(body.getConditions().some((c) => c.kind === 'sustained')).toBe(true);
 
-    real += (500 / 12) * 1000; // past the term
+    clockS += 500; // past the term
     body.getConditions(); // reconcile-on-read
 
     // A consumable paid ONCE and is gone: there is nothing left to renew
@@ -292,7 +292,7 @@ describe('AC13 — host-held vs term-bought sustained effects', () => {
       sustainedBy: ring.getTemplatePath()!,
     });
 
-    real += (500 / 12) * 1000; // past the term
+    clockS += 500; // past the term
     body.getConditions();
 
     // A charged host CAN keep paying — its standby draw meters the cost
@@ -316,7 +316,7 @@ describe('AC13 — host-held vs term-bought sustained effects', () => {
       sustainedBy: ring.getTemplatePath()!,
     });
 
-    real += (500 / 12) * 1000;
+    clockS += 500;
     body.getConditions();
 
     // A flat host cannot hold anything up either. The ring goes out

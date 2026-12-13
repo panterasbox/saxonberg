@@ -23,6 +23,8 @@
 
 import { GrammarApi } from "../../api/grammar";
 import { BankingApi } from "../../api/banking";
+import { WorldClockApi } from "../../api/worldclock";
+import { EARTH_LIKE } from "../time/CelestialProfile";
 
 /** The authored fee/minimum schedule shape (seed `data.terms`). */
 export interface TermsData {
@@ -116,16 +118,30 @@ export class Terms {
 
   /**
    * The loan rate in WORDS with the real-time equivalent beside it — *"five
-   * per cent a game-year (a real month)"* — or an empty string when the
-   * counter does not lend. Quoted per game-year because a game-year is a
-   * real month at the 12× clock, and five per cent compounds visibly inside
-   * one; whole percentages through `GrammarApi.inWords` (the no-gauge
-   * rule), a fractional one keeps its digits, honestly.
+   * per cent a game-year (about 85 days in real time)"* — or an empty string
+   * when the counter does not lend. The real span is computed from the
+   * calendar's year and the world's rate (one-clock W3), never written out:
+   * a written figure would be wrong the day the scale moves. Whole
+   * percentages through `GrammarApi.inWords` (the no-gauge rule), a
+   * fractional one keeps its digits, honestly.
    */
   describeLoanRate(): string {
     const rate = this.data.loanRatePerGameYear;
     if (rate <= 0) return "";
-    return `${Terms.percentInWords(rate)} per cent a game-year (a real month)`;
+    return this.describeRatePerGameYear(rate);
+  }
+
+  /**
+   * Any rate per game-year in the same words — *"five per cent a game-year
+   * (about 85 days in real time)"* — whoever quotes it: this counter's loan
+   * rate, a loan paper's face, the reserve's window rate on the Governor's
+   * dashboard. One place computes a game-year's real span (one-clock W3).
+   */
+  describeRatePerGameYear(fraction: number): string {
+    const year = GrammarApi.aboutSpan(
+      WorldClockApi.toRealSeconds(EARTH_LIKE.yearLengthDays * EARTH_LIKE.dayLengthSeconds),
+    );
+    return `${Terms.percentInWords(fraction)} per cent a game-year (${year} in real time)`;
   }
 
   /** The repayment share in words, or an empty string when unposted. */

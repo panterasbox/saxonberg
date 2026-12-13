@@ -10,7 +10,9 @@
  *
  * State held here:
  *   - Anchor pair (`anchorGameTimeS`, `anchorRealMs`) + `scale` +
- *     `paused` — the math behind `getNow()` (D1 own-thing model).
+ *     `paused` — the math behind `getNow()` (D1 own-thing model). The
+ *     scale is never stored: a boot resumes at
+ *     `WorldClockApi.DEFAULT_SCALE` (one-clock D5); only a test moves it.
  *   - Injectable real clock (`nowMs`) and test-mode flag.
  *   - `schedules` registry, the deadline-armed `heartbeat` handle, and
  *     the periodic `snapshotBackstop` handle.
@@ -233,7 +235,6 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   public snapshot(): WorldClockSnapshot {
     return {
       elapsedGameTimeS: this.currentGameSeconds(),
-      scale: this.scale,
       lastShutdownRealMs: this.nowMs(),
     };
   }
@@ -243,7 +244,9 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     this.assertNotQuarantined('restore');
     this.anchorGameTimeS = snap.elapsedGameTimeS;
     this.anchorRealMs = this.nowMs();
-    this.scale = snap.scale;
+    // The rate is the law's, not the row's (one-clock D5): a restore
+    // resumes the elapsed time at the code constant.
+    this.scale = WorldClockApi.DEFAULT_SCALE;
     this.paused = false;
     // Schedules are never persisted; they start empty on a fresh boot.
   }
@@ -257,14 +260,13 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     const state = await WorldClockState.loadOrSeed();
     this.restore({
       elapsedGameTimeS: state.elapsedGameTimeS,
-      scale: state.scale,
       lastShutdownRealMs: state.lastShutdownRealMs,
     });
     this.startSnapshotBackstop();
     this.registerSystemSchedules();
     console.info(
       `WorldClockApi: restored at ${state.elapsedGameTimeS}s ` +
-        `(scale ${state.scale}x)`,
+        `(scale ${this.scale}x)`,
     );
   }
 
@@ -645,7 +647,6 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     const snap = this.snapshot();
     const state = await WorldClockState.loadOrSeed();
     state.elapsedGameTimeS = snap.elapsedGameTimeS;
-    state.scale = snap.scale;
     state.lastShutdownRealMs = snap.lastShutdownRealMs;
     await state.save();
   }
@@ -749,10 +750,10 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     // install — so an immediate settle walks a world with no localities
     // and no streets in it, lights nothing, and stamps tonight as
     // already-settled. The town then stays dark until the next sunset,
-    // which is two real hours away. Found by the drive: every funded
+    // which is hours away. Found by the drive: every funded
     // street read *"the lamps stand cold"* on a fresh world.
     //
-    // A minute of game time is five real seconds at the shipped scale —
+    // A minute of game time is about fourteen real seconds at 4.25× —
     // comfortably after boot, and still the same night.
     if (CelestialApi.skyFactorNow() < CelestialApi.lampDuskFactor()) {
       this.after(

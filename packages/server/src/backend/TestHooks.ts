@@ -45,8 +45,8 @@ export interface TestCast {
  * `backend/` reads as the product and this file reads as the harness.
  *
  * ⭐⭐ **Why the clock is here and not in the game.** A game day is about
- * two real hours, so nothing a seasonal system does is observable to a
- * test that finishes — and the taps build first solved that by putting
+ * five real hours and forty minutes, so nothing a seasonal system does
+ * is observable to a test that finishes — and the taps build first solved that by putting
  * `WorldClockApi` on the `eval` sandbox's allowlist. That was a category
  * error: it dressed *scaffolding* as an in-world authoring act, and the
  * fiction then had to explain a player who can skip a month. ⛔ Nothing
@@ -83,6 +83,7 @@ export interface TestCast {
 import type { PassportGoogleProfile } from '@saxonberg/types';
 import { Application } from './Application';
 import { ExecutionContextApi } from '../mud/api/execution-context';
+import { WorldClockApi } from '../mud/api/worldclock';
 import { User } from '../mud/lib/identity/User';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
 import { TwitchStaging } from './TwitchStaging';
@@ -921,6 +922,16 @@ export class TestHooks {
     return ExecutionContextApi.runRoot(TestHooks, 'clockNow', () =>
       TestHarnessApi.clockNow(), { acting: { system: 'test-harness' } }
     );
+  }
+
+  /**
+   * TEST-ONLY: the clock's scale — the game seconds one real second
+   * holds. A wire drive that must WAIT in real time for a game span
+   * (a fishing tick, a watch) reads it, so no drive assumes a scale.
+   */
+  public static clockScale(): number {
+    TestHooks.#assertTestMode('clockScale');
+    return WorldClockApi.toGameSeconds(1);
   }
 
   /**

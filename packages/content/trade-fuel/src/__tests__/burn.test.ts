@@ -84,10 +84,9 @@ function material(path: string): Wood {
 
 class Yard extends Place {}
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 }
 
 /** The clamp as its row authors it, standing in a yard. */
@@ -161,8 +160,8 @@ describe('the charcoal burn — one rule', () => {
   });
   beforeEach(() => {
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
   afterEach(() => {

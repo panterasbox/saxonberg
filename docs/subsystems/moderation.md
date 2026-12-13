@@ -322,7 +322,7 @@ first-hour limits (a link from a first-hour account), and a **breaker** that
 drops a node into slow mode, then emote-only, on a spike of lines or of new
 accounts. A flood writes a `slow` act (`moderation.automod.slowHold`) and a
 `flag` holding the command text; `mod entry <#> --release` runs the held line as
-its speaker (`CitizenMixin.releaseHeld`). Dials are settings
+its speaker (`CitizenMixin.releaseHeldLine`). Dials are settings
 (`moderation.automod.*`, bounded by `moderation.automod.bounds`); a seat with a
 realm mute grant tunes them in the **record** (`mod dial`, `tune` rows), and `config` sets
 the base. Every automod override (release, false positive, a flag's dismissal,
