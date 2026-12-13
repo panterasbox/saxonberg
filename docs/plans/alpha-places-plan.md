@@ -912,6 +912,36 @@ requirements. Risks: a realm pack shipping a file under `/system/tpa` (confirm c
 class change (fee settlement, `banksAt`); `appoint` resolves online people only.
 
 
+### The !861 merge — conflict-by-conflict guide (dry-run `git merge-tree`, 2026-12-12: 44 conflicts)
+
+| file | take | then |
+|---|---|---|
+| docs/subsystems/content-packs.md | union | one pack list; the count holds both new packs once |
+| package.json, pnpm-lock.yaml | union of deps | `pnpm install` |
+| compact-law …/moderators-guild-charter.yaml | ours for the guild's path, theirs elsewhere | `/world/saxonberg/guild-hall/idea/the-moderators-guild` |
+| corpo-goodkin …/idea/kind/branch.yaml (add/add) | theirs + our `name: "Goodkin"` | |
+| eternal-city/pack.yaml, package.json (add/add) | THEIRS | venue folders after |
+| saxonberg-lounge …/idea/business.yaml | THEIRS (suppliers, carter) | drop our `runner` seat; keep master's #280 stations |
+| saxonberg-lounge …/thing/terminal.yaml | theirs (`kind/city-gate`, their routes) | ADD a route to `/world/saxonberg/thing/console` |
+| terminus ads / Business / Organization / guild test (rename/rename, rename/delete, modify/delete) | OURS (moved to saxonberg) | delete their test-fixtures copies; repoint their citers |
+| test-fixtures …/counting-houses/business.yaml | theirs + our office-appointed / branch kind lines | |
+| shop-light.yaml, hall-light.yaml (rename/delete) | DELETE (W10) | `lighting:` on their test-fixtures rooms |
+| test-fixtures arrival-terminal / departure-terminal-a | THEIR kinds (`kind/{booth,console,city-gate}`) | retarget our `kind/terminal` extenders; retire ours |
+| test-fixtures crown-outfit.yaml | theirs + `extends: /platform/idea/kind/office-appointed` | |
+| test-fixtures terminus-standup / watershed tests | union | |
+| tpa/content/settings/fasttravel.yaml | theirs (born-with = the lounge) | delete our `platform/settings/world/fasttravel.yaml` |
+| tpa/src/lib/FastTravel.ts | THEIRS, then W9 | drop the rider chime, *You hand over your ticket.*, the in-booth ask chime; first-jump via `Move` cause.self; their `narration` → `Move`; keep places/fares/plate/agencies |
+| tpa/src/thing/TpaBooth.ts (add/add) | THEIRS | W9's door words; delete our BoothList, `tpa-booth-list` kind and booth reasons if unused |
+| world-seed/pack.yaml (modify/delete) | DELETE (folded) | |
+| scripts check-*.ts + check-row-repeats test | recompute: ceilings = measured after the merge, both histories in the comment | |
+| lib/retail ConsignmentShelf.ts, ForSale.ts, Stock.ts | THEIR trade-only (a house account) + OUR count / short-shelf / countRefusal; one voice vocabulary (their `sale` / `tradeOnly` + our `served`) | drop our `Stock.tradeOnly` + `trade-only` reason |
+| lib/spatial/Mobile.ts | OURS (W9) | port their `hauling: 'carry'` into `Move`'s party / with-clause; drop TeleportLines/overlayLines/narration |
+| PackLogic.discover.test.ts | master + both packs, once | |
+| world/lounge/__tests__/bar-content.test.ts | theirs | drop our runner-seat test |
+| wire court / hiring / moderation-go-live (+soak) / privacy-holes | our guild/studio paths + their pack lists (test-fixtures, not terminus) | |
+
+After the textual merge: (1) W10 over their Market Street (`ceiling-light`, `wall-lamp` → `lighting:`; `publicLighting` → `lighting`); (2) venue folders for their Market Street (build-3's list: place/thing/idea/agent; Businesses `idea/business/<shop>`; carrier `idea/carrier`; carter `agent/carter`) + repoint the lounge's supply lines, `tpa.agencies`, their `eternal-city.dirty` drive and `launch-world-fold-walk.spec.ts`; (3) Goodkin's lines on their bank counter; (4) our drive drops its Market Street steps for their eternal-city drive; (5) W11b; (6) our Saxonberg console routes to their Market Street console.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
