@@ -175,6 +175,20 @@ describe('FloorLogic.myBodies — the rail lists your bodies (bodies D157)', () 
     ]);
   });
 
+  it('⭐ D216 (audit #4): a body that will not bind is skipped with a diagnostic — the list still answers', async () => {
+    const raw = rigBodies(['/guild/moderators', '/guild/archivists']);
+    vi.spyOn(proto() as never, 'body' as never).mockImplementation((async (path: string) => {
+      if (path === '/guild/archivists') throw new Error('body /guild/archivists: houses must list at least one house');
+      return BODIES.get(path)!;
+    }) as never);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await raw.myBodies()).toEqual([
+      { path: '/compact/legislature', name: 'legislature', isDefault: true },
+      { path: '/guild/moderators', name: "Moderators' Guild", isDefault: false },
+    ]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('/guild/archivists is skipped'));
+  });
+
   it('somebody on no other roll: the Compact alone — even not its Compact character', async () => {
     const raw = rigBodies([]);
     expect(await raw.myBodies()).toEqual([{ path: '/compact/legislature', name: 'legislature', isDefault: true }]);

@@ -444,16 +444,23 @@ export class FloorLogic extends ApiLogic {
     const others: FloorBody[] = [];
     for (const doc of await DocumentApi.listOfKind(BODY_KIND)) {
       const path = doc.getPath();
-      const body = await this.body(path);
-      if (path === DEFAULT_BODY) {
-        out.push({ path, name: body.getName(), isDefault: true });
-        continue;
+      // ⭐ D216 (floor audit #4): one body that will not bind — a malformed
+      // declaration, a roll its holder does not keep — is skipped with a
+      // diagnostic, never the whole list: every viewer's rail reads this.
+      try {
+        const body = await this.body(path);
+        if (path === DEFAULT_BODY) {
+          out.push({ path, name: body.getName(), isDefault: true });
+          continue;
+        }
+        // ⚠ Read fresh: no walk runs here, so this walk's kept roll may predate an
+        // admission (the walk drive found a new member listed nowhere).
+        const fresh = (h: House) => VoteApi.rollOf(this.rollRef(body, h));
+        if ((await this.admission(body, member, null, fresh)) !== null) continue;
+        others.push({ path, name: body.getName(), isDefault: false });
+      } catch (err) {
+        console.warn(`FloorLogic: the body ${path} is skipped in the list of bodies: ${(err as Error).message}`);
       }
-      // ⚠ Read fresh: no walk runs here, so this walk's kept roll may predate an
-      // admission (the walk drive found a new member listed nowhere).
-      const fresh = (h: House) => VoteApi.rollOf(this.rollRef(body, h));
-      if ((await this.admission(body, member, null, fresh)) !== null) continue;
-      others.push({ path, name: body.getName(), isDefault: false });
     }
     others.sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
     return [...out, ...others];
