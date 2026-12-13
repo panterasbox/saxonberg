@@ -784,11 +784,34 @@ election already is; unbounded rewards whoever has the most time):
 The ratio, floor and half-life are **the law's bounds**; the cap within them, and every entry, are **the Consumer House's
 tuning**.
 
+### ⭐⭐ Receipts — private lines, no traits, no pop-ups for repeated deeds (2026-12-12) **[DECIDED — the owner: *"do it"*]**
+
+1. **The same ledger, verbs and shape as labor's** ([labor-standing-slate](./labor-standing-slate.md) § 9c *Receipts*): an
+   `every` trope is **one line per trope per week**, drillable to each match; a `once` achievement and the arrival grant are
+   each their own line; `standing --ledger --chamber play` and `standing receipt <#line>`.
+2. **The four questions, in consumer terms:** **source** — the trope schedule or a statutory award; **rule** — the schedule
+   entry, with the trope version it pins; **act** — the acts whose beats closed the trope; **reason** — the trope's own
+   telling, already in your chronicle (*"you gave Mara something, and asked nothing back"*). The arithmetic shows:
+   diminishing repeats, the caps, decay, reversals.
+3. ⭐ **Your lines are yours alone, award lines included.** Labor's award lines are public because they are the government
+   spending a pool; a consumer line is a reading of one person's conduct, and publishing it would publish each person's
+   conduct score — the social-credit shape Part 1 forbids. **The schedule is public; your lines are private.**
+4. ⭐ **The receipt never shows a trait.** Traits are hidden from the player — the therapy design depends on it. A receipt
+   names the trope and its telling (the telling is in your chronicle, the roster is public); it **never shows the trait write
+   or your trait position.** Knowing one act read as generous is not seeing where you sit on generosity.
+5. ⭐⭐ **Achievements announce; repeated deeds never do** — the micro/macro split, and the strongest guard against
+   crowding-out (Part 8). A **once** achievement may tell you when it happens. A **repeated** deed is never announced — no
+   *+2 standing* at the moment you are kind; the telling, inside the fiction, is the moment, and the standing is there when
+   you look. A pop-up on every good act turns virtue into a slot machine — Titmuss's warning, built.
+
+**Altitude:** lines private, no trait shown, no pop-up for repeated deeds — **invariant**; a line's wording and how an
+achievement announces — **grain**.
+
 ### Still to work out — in this order
 
 1. ✅ **How a trope row declares its standing write** — designed (§ *The schema*, above).
 2. ✅ **The pool and its split** — no pool (§ *Sizing*, above).
-3. **Receipts** — what a player sees for each award.
+3. ✅ **Receipts** — designed (§ *Receipts*, above).
 4. **Conflicts** — trope authors and schedule voters with a stake.
 5. ✅ **The entrenchment reading** — the law bounds, the chamber tunes (§ *Who sets the terms*); the constitution's
    clarification is [OPEN].
