@@ -105,6 +105,12 @@ describe("a counter fed from a store", () => {
     expect(await counter.bringUpFor("lantern")).toBe(0);
   });
 
+  it("⭐ a count over par brings up the count asked for (`buy block 3`), and none when the shelf holds it", async () => {
+    expect(await counter.bringUpFor("block", 3)).toBe(3);
+    expect(counter.onHand(BLOCK)).toBe(3);
+    expect(await counter.bringUpFor("block", 2)).toBe(0);
+  });
+
   it("⭐ dearer as the store's days of supply fall: base at the horizon, base × 1.5 empty", () => {
     // The authored 10 is whole zorkmids; the ask is minor, exact to the hundredth (D14).
     days = 200;

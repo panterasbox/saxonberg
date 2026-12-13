@@ -1025,6 +1025,7 @@ function lineFor(side: 'out' | 'in', move: Move, party: Party, logic: Locomotion
     direction: direction === '' ? '' : Mml.direction(direction),
     way: way === null ? '' : side === 'out' ? towardPhrase(direction) : fromPhrase(wayBack),
     with: party.with,
+    by: move.by === null ? '' : Mml.actor(move.by),
   });
 }
 

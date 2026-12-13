@@ -3840,17 +3840,17 @@ async function bumRushImpl(
   // ⭐ The rush is the CAUSE and words its own move (W9): the room left reads
   // the throw, the room entered the sprawl; the thrown body reads the throw
   // (the look cannot show who threw it), then the new room's look.
-  const rushedName = presentationOf(target);
-  const rusherName = presentationOf(actor);
+  // The rusher is named as each viewer knows them (`{{ by }}`, `Mml.actor`).
   const move = new Move({
     mover: target,
     from: target.getContainer(),
     to: dest,
     way: exit,
+    by: actor,
     cause: {
-      out: `${Mml.escape(rusherName)} hurls {{ mover }} out through the ${Mml.escape(direction)} exit.`,
+      out: '{{ by }} hurls {{ mover }} out through the {{ direction }} exit.',
       in: '{{ mover }} comes sprawling in, thrown clear of a fight.',
-      self: Mml.text(`${rusherName} hurls you out through the ${direction} exit.`),
+      self: Mml.compose`${Mml.actor(actor)} hurls you out through the ${direction} exit.`,
     },
   });
   LocomotionApi.announceDeparture(move);

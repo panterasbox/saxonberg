@@ -516,10 +516,11 @@ export default class Stock extends StockBase {
     if (this.tradeOnly && !(MixinApi.isEmployed(buyer) && (await buyer.buysFor()).length > 0)) {
       return this.refusedByRow("trade-only", word);
     }
-    let candidate = this.resolveBuy(word);
     // ⭐ A store-fed line is brought up TO ORDER (storage-and-ice D8): a
-    // bare shelf asks the store for one before the counter says it is out.
-    if (candidate === null && (await this.bringUpFor(word)) > 0) candidate = this.resolveBuy(word);
+    // shelf holding fewer than the count asked for asks the store for the
+    // rest before the counter sells, or says it is out.
+    await this.bringUpFor(word, sale.count ?? 1);
+    const candidate = this.resolveBuy(word);
     const listed = candidate && MixinApi.isChattel(candidate) ? this.listingFor(candidate.getChattelId()) !== null : false;
     const shelfGood = candidate && !listed ? candidate : null;
     const listItem = listed ? candidate : shelfGood ? null : this.resolveConsigned(word);
@@ -769,17 +770,19 @@ export default class Stock extends StockBase {
 
   /**
    * ⭐ Bring a store-fed line up to par from its store, on the house's
-   * claim (D8). Returns how many came up — 0 when the house holds no
-   * claim or the store is empty: *an empty store means an empty counter*.
+   * claim (D8) — or up to `atLeast` on the shelf, when a buyer asks for
+   * more than par (`buy block 5`). Returns how many came up — 0 when the
+   * house holds no claim or the store is empty: *an empty store means an
+   * empty counter*.
    */
-  public async bringUp(itemTemplatePath: string): Promise<number> {
+  public async bringUp(itemTemplatePath: string, atLeast = 0): Promise<number> {
     const line = this.lineFor(itemTemplatePath);
     if (!line) return 0;
     const src = this.sourceOf(line);
     if (src.kind !== "store") return 0;
     const store = this.storeAt(src.store);
     if (store === null) return 0;
-    const need = line.par - this.onHand(itemTemplatePath);
+    const need = Math.max(line.par, atLeast) - this.onHand(itemTemplatePath);
     if (need < 1) return 0;
     const goods = await store.drawForHouse(itemTemplatePath, need);
     for (const g of goods) {
@@ -790,12 +793,13 @@ export default class Stock extends StockBase {
 
   /**
    * Bring up the store-fed line a buyer's word names — `buy block` as well
-   * as `buy ice-block` — before the counter says it is bare. Returns how
-   * many came up.
+   * as `buy ice-block` — so the shelf holds the `count` asked for before the
+   * counter sells (or says it is bare). Returns how many came up.
    */
-  public async bringUpFor(keyword: string): Promise<number> {
+  public async bringUpFor(keyword: string, count = 1): Promise<number> {
     const line = this.lineForWord(keyword);
-    return line === null ? 0 : this.bringUp(line.itemTemplatePath);
+    if (line === null || this.onHand(line.itemTemplatePath) >= count) return 0;
+    return this.bringUp(line.itemTemplatePath, count);
   }
 
   /** The live store at a path, or null. */

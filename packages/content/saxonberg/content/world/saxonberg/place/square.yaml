@@ -12,7 +12,7 @@ data:
   keywords: [square, plaza]
   register: definite
   longDescription: |
-    A great level field of pale granite, swept to the joints and laid in long fans that all draw the eye to the middle, where an empty plinth of polished black stone stands waiting for a statue no one has chosen. The buildings keep a respectful distance around it — limestone fronts stepped back in tiers like a wedding cake, fluted columns, bronze doors chased with sunbursts, cornices banded in gold leaf — and the whole place is a little too large for the number of people in it. Flagpoles ring the plinth, bare white shafts with gilded finials and nothing yet run up them.
+    A great level field of pale granite, swept to the joints and laid in long fans that all draw the eye to the middle, where an empty plinth of polished black stone stands waiting for a statue no one has chosen. The buildings keep a respectful distance around it — limestone fronts stepped back in tiers like a wedding cake, fluted columns, bronze doors chased with sunbursts, cornices banded in gold leaf — and the whole place is a little too large for the number of people in it. Flagpoles ring the plinth, bare white shafts with gilded finials, their halyards cleated off at the foot.
 
     North, between double rows of elms, the Mall runs away toward a white house behind a fence. South, Chamber Row stands under scaffolding hung with pale canvas. East, the Central Bank lifts its severe white face, and Court Street opens off the southeast corner. West, at the foot of a broad flight of steps, the TPA booth keeps its post, painted the city's dark bronze-green, and Embassy Row lies beyond it. Along the north edge, either side of the Mall's mouth, the Buttonwood's green-and-gold awning and the tall windows of the Saxonberg Post look out across the stone.
 
@@ -25,7 +25,7 @@ data:
     flagpoles:
       keywords: [flagpoles, flagpole, poles, pole, finials, finial, flags]
       description: |
-        A ring of tall white poles around the plinth, each capped with a gilded spearhead and fitted with a halyard that has never carried anything. Which flag flies over the Square is the Compact's to choose; so far the Compact has not chosen.
+        A ring of tall white poles around the plinth, each capped with a gilded spearhead and fitted with a halyard cleated off at its foot. Which flag flies over the Square is the Compact's to choose.
     steps:
       keywords: [steps, stair, stairs, platform, headquarters, lot]
       description: |

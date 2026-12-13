@@ -178,6 +178,14 @@ describe('movement lines — built from the move', () => {
       expect(left.lines()).toEqual(['Sasha hurls Wren out through the north exit.']);
     });
 
+    it('the cause names who moved them as `{{ by }}`, bound like the mover', () => {
+      moveBy(new Move({
+        mover: wren, from: locA, to: locB, way: north, by: there,
+        cause: { out: '{{ by }} hurls {{ mover }} out through the {{ direction }} exit.' },
+      }));
+      expect(left.lines()).toEqual(['There hurls Wren out through the north exit.']);
+    });
+
     it('the place words a move by a way only — a jump reads the default', () => {
       locA.setMessageOut('{{ mover }} leaves the square.');
       wren.teleport(locB);

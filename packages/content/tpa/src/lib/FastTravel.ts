@@ -266,7 +266,7 @@ const NO_PASS_LINE =
 /** The board's ✗ words for a stop not on the reader's pass (first-hour R1). */
 const NOT_ON_PASS = "not yet — reach it once on foot, or ride on a ticket";
 
-/** The traveller's setting that marks their first ride (declared on `MobileMixin`). */
+/** The traveler's setting that marks their first ride (declared on `MobileMixin`). */
 const JUMP_HINT = "hints.tpa-jump";
 /** What the first ride a body ever takes reads (alpha-places, the transcript). */
 const FIRST_JUMP_LINE =
@@ -969,7 +969,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // ⭐ The jump is the ride's to word (alpha-places D8, W9): the first
       // ride a body ever takes says what happened, in full — a teaching line,
       // once; every ride after says nothing, and the new room's look tells
-      // the rider where they are. The mark is the traveller's own setting,
+      // the rider where they are. The mark is the traveler's own setting,
       // so a person and an NPC with settings are marked alike.
       const env = MixinApi.isEnvironment(traveller) ? traveller : null;
       const firstJump = env !== null && env.getSetting<boolean>(JUMP_HINT) !== true;

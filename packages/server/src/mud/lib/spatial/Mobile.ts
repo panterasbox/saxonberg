@@ -60,11 +60,11 @@ export interface TraverseOptions {
    */
   carriedBy?: Stuff;
   /**
-   * This mover crosses as part of `partyOf`'s crossing (an animal on its
-   * lead): it walks on its own legs, through every gate, and the leader's
-   * one line says it — it says none of its own.
+   * This mover crosses as part of somebody else's crossing (an animal on
+   * its lead): it walks on its own legs, through every gate, and the
+   * leader's one line says it — it says none of its own.
    */
-  partyOf?: Stuff;
+  inParty?: boolean;
 }
 
 export interface Mobile {
@@ -443,7 +443,7 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         ? this.getEngagements().filter((e) => (e as Partial<ExerciseActivity>).exercise instanceof Exercise)
         : [];
       const result = await LocomotionApi.engageAround(this, engaged, exit, async () => {
-        const crossed = await crossExit(this, exit, mode, opts?.partyOf === undefined);
+        const crossed = await crossExit(this, exit, mode, opts?.inParty !== true);
         if (crossed.ok && host) await host.afterEnabledTraverse(this, exit.getDirection(), exit);
         return crossed;
       });
@@ -797,7 +797,7 @@ async function crossExit(
   for (const animal of led) {
     if (!MixinApi.isMobile(animal) || !MixinApi.isContainable(animal)) continue;
     const went = await animal
-      .traverse(exit, LocomotionApi.defaultModeFor(animal), { partyOf: mover })
+      .traverse(exit, LocomotionApi.defaultModeFor(animal), { inParty: true })
       .catch((err: Error) => ({ ok: false as const, reason: err.message }));
     if (!went.ok) {
       console.warn(`lead: ${animal.stuffId} did not follow ${mover.stuffId}: ${went.reason ?? '?'}`);

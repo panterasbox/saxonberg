@@ -32,7 +32,8 @@ import type { Mml } from '../../api/mml';
 /**
  * The words a CAUSE gives its own move. `out` and `in` are Liquid
  * templates over the same pieces every tier gets (`mover`, `verb`, `way`,
- * `direction`, `with`); `self` is the one line the mover reads.
+ * `direction`, `with`, and `by` — who moved them, viewer-bound); `self` is
+ * the one line the mover reads.
  */
 export interface MoveWords {
   /** What the room LEFT reads, in place of every other tier. */
@@ -71,6 +72,11 @@ export interface MoveFacts {
   errand?: boolean;
   /** What moved them, in its own words. */
   cause?: MoveWords;
+  /**
+   * Who moved them, when somebody did (the one who threw them out) — the
+   * cause's words name them as `{{ by }}`, as each viewer knows them.
+   */
+  by?: Stuff | null;
 }
 
 /** One change of place — see the module header. */
@@ -82,6 +88,7 @@ export class Move {
   public readonly mode: string | null;
   public readonly kind: MoveKind;
   public readonly cause: MoveWords;
+  public readonly by: Stuff | null;
 
   constructor(facts: MoveFacts) {
     this.mover = facts.mover;
@@ -91,5 +98,6 @@ export class Move {
     this.mode = facts.mode ?? null;
     this.kind = this.way !== null ? 'way' : facts.errand === true ? 'errand' : 'jump';
     this.cause = facts.cause ?? {};
+    this.by = facts.by ?? null;
   }
 }

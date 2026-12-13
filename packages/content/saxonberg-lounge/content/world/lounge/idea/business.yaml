@@ -155,8 +155,9 @@ data:
     # ⭐ The runner (alpha-places D27, G4): the seat a PLAYER takes to carry
     # the bar's restock from Market Street. Its four shops are trade-only —
     # they sell only to a seat that purchases — so the run needs a seat that
-    # buys for the house: `purchases: true` lets its holder `wallet use
-    # house`. Open to anyone by `job apply` (`on-the-spot`); two places;
+    # buys for the house: `purchases: true` passes the counters' trade-only
+    # rule. The runner pays from their own wallet — the bounty reimburses
+    # goods plus carriage. Open to anyone by `job apply` (`on-the-spot`); two places;
     # no wage — the head bartender's carriage bounty is the pay, as it is
     # for any hauler. Unrostered: a runner works when they take a bounty.
     - key: runner

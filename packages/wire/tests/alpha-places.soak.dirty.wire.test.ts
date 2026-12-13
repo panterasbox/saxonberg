@@ -131,18 +131,18 @@ function stockOf(sheet: string, category: string): { onHand: number; short: numb
   return { onHand: Number(m![1]), short: m![3] ? Number(m![3]) : 0 };
 }
 
-type Line = { category: string; words: string; kw: string; litres: number };
+type Line = { category: string; words: string; kw: string; liters: number };
 const GROCER_LINES: Line[] = [
-  { category: 'vinegar', words: 'vinegar', kw: 'vinegar', litres: 0.5 },
-  { category: 'syrup', words: 'syrup', kw: 'syrup', litres: 0.5 },
-  { category: 'coffee', words: 'coffee', kw: 'coffee', litres: 0.5 },
+  { category: 'vinegar', words: 'vinegar', kw: 'vinegar', liters: 0.5 },
+  { category: 'syrup', words: 'syrup', kw: 'syrup', liters: 0.5 },
+  { category: 'coffee', words: 'coffee', kw: 'coffee', liters: 0.5 },
 ];
 const WINE_LINES: Line[] = [
-  { category: 'red', words: 'red', kw: 'red', litres: 0.75 },
-  { category: 'white', words: 'white', kw: 'white', litres: 0.75 },
-  { category: 'sparkling', words: 'sparkling', kw: 'sparkling', litres: 0.75 },
-  { category: 'dry-vermouth', words: 'dry vermouth', kw: 'dry', litres: 0.75 },
-  { category: 'sweet-vermouth', words: 'sweet vermouth', kw: 'sweet', litres: 0.75 },
+  { category: 'red', words: 'red', kw: 'red', liters: 0.75 },
+  { category: 'white', words: 'white', kw: 'white', liters: 0.75 },
+  { category: 'sparkling', words: 'sparkling', kw: 'sparkling', liters: 0.75 },
+  { category: 'dry-vermouth', words: 'dry vermouth', kw: 'dry', liters: 0.75 },
+  { category: 'sweet-vermouth', words: 'sweet vermouth', kw: 'sweet', liters: 0.75 },
 ];
 type Pick = Line & { id: string; reward: string; n: number };
 
@@ -150,7 +150,7 @@ function pickFrom(lines: Line[], board: string, sheet: string): Pick | null {
   for (const line of lines) {
     const m = new RegExp(`\\[([^\\]]+)\\] deliver ${esc(line.words)} to the receiving bench — (.+?) \\(open bounty`).exec(board);
     if (!m) continue;
-    const n = Math.ceil(stockOf(sheet, line.category).short / line.litres - 1e-9);
+    const n = Math.ceil(stockOf(sheet, line.category).short / line.liters - 1e-9);
     if (n >= 1 && n <= 4) return { ...line, id: m[1]!, reward: m[2]!, n };
   }
   return null;

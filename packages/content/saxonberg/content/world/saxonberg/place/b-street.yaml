@@ -17,18 +17,18 @@ data:
   register: proper
   floor: { material: /stuff/idea/material/ceramic/brick, worked: true }
   longDescription: |
-    The one street in the capital that looks as though it expects to make money. Buff brick fronts stand shoulder to shoulder under cast-iron shopfronts painted cream and picked out in gold, each with a fanlight over its door and a name-board waiting above its window. Two of them are in use. On the north side the Moderators' Guild has its name in plain green letters across the glass; at the street's east end, Pantera's Box Studios shows it a front of smoked glass and a red lamp in a wire cage over the door. The rest are swept and empty, a card propped in every window. A horse trough of gray granite stands at the corner where the street meets the Mall.
+    The one street in the capital that looks as though it expects to make money. Buff brick fronts stand shoulder to shoulder under cast-iron shopfronts painted cream and picked out in gold, each with a fanlight over its door and a name-board above its window. Two of the boards carry names. On the north side the Moderators' Guild has its name in plain green letters across the glass; at the street's east end, Pantera's Box Studios shows it a front of smoked glass and a red lamp in a wire cage over the door. The other fronts have only the city's card propped in the window, white against the dark of the glass. A horse trough of gray granite stands at the corner where the street meets the Mall.
 
     The street and its empty fronts are the city's, under the Prime Minister's office. The guild hall is the guild's, granted by the city; the studios are their own.
   details:
     cards:
       keywords: [cards, card, "for lease", windows, empty, fronts]
       description: |
-        A plain white card in each empty window, lettered by the same careful hand: FOR LEASE — INQUIRE OF THE CITY. Behind the glass the floors are swept and the walls are bare.
+        A plain white card in each empty window, lettered by the same careful hand: FOR LEASE — INQUIRE OF THE CITY. The cards are the city's, and so are the fronts they stand in.
     guild:
       keywords: ["guild front", "green letters", lettering]
       description: |
-        A cream-and-gold shopfront with THE MODERATORS' GUILD lettered across its window in plain green capitals, and nothing else in the glass. The door stands open on pale oak.
+        A cream-and-gold shopfront with THE MODERATORS' GUILD lettered across its window in plain green capitals, and nothing else in the glass. Its door is pale oak, with a brass push-plate worn bright at hand height.
     studios:
       keywords: ["smoked glass", cage, "red lamp", hexagon, "studio front"]
       description: |
