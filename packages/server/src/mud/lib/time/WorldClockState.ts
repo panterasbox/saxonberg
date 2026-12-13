@@ -1,12 +1,17 @@
 /**
  * WorldClockState — persisted snapshot of the world clock.
  *
- * A `Document` (plain MongoDB record, NOT Stuff) holding the three
- * scalars `WorldClockApi.snapshot()` produces: elapsed game-time, the
- * time scale, and the last-shutdown wall-clock stamp. Per the
- * own-thing model (requirements D1/D3) the clock pauses at shutdown
- * and resumes from `elapsedGameTimeS` on the next boot; this row is
- * how that survives a restart.
+ * A `Document` (plain MongoDB record, NOT Stuff) holding the two
+ * scalars `WorldClockApi.snapshot()` produces: elapsed game-time and
+ * the last-shutdown wall-clock stamp. Per the own-thing model
+ * (requirements D1/D3) the clock pauses at shutdown and resumes from
+ * `elapsedGameTimeS` on the next boot; this row is how that survives a
+ * restart.
+ *
+ * The time scale is NOT here: it is a code constant
+ * (`WorldClockApi.DEFAULT_SCALE`), so a boot resumes at the law's rate
+ * (one-clock D5). A live row may still carry a stale `scale` key;
+ * nothing reads it (`Document` loads `fieldMeta` fields only).
  *
  * Singleton: exactly one row lives in the `world_state` collection.
  * Mongo cannot key it on a human-readable string `_id` (`ObjectId`
@@ -28,15 +33,11 @@ export class WorldClockState extends Document {
   static collectionName = Collections.WorldState;
   static fieldMeta: FieldMeta = {
     elapsedGameTimeS: { persistent: true },
-    scale: { persistent: true },
     lastShutdownRealMs: { persistent: true },
   };
 
   /** Elapsed game-time in seconds at snapshot. */
   elapsedGameTimeS = 0;
-
-  /** Time scale (game-seconds per real-second). Default per D2. */
-  scale = 12;
 
   /** Wall-clock ms at last shutdown — admin/debug only, not math. */
   lastShutdownRealMs = 0;

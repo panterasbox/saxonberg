@@ -35,15 +35,14 @@ import { standRootBiome } from './root-biome';
 // load-on-use W8: the universe's default walls are the root biome's.
 beforeEach(() => void standRootBiome());
 
-const SCALE = 12;
 const GLASS = '/stuff/idea/material/_sol/glass';
 const SLATE = '/stuff/idea/material/_sol/slate';
 const BRICK = '/stuff/idea/material/_sol/brick';
 const OUTDOOR = '/stuff/idea/biome/_sol/outdoor';
 
-let real = 0;
+let clockS = 0;
 const advance = (gameSec: number): void => {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 };
 const nowS = (): number => WorldClockApi.getNow().rawValue();
 
@@ -106,8 +105,8 @@ function toNoon(): number {
 beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
     makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
   }

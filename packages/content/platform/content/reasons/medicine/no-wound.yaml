@@ -1,0 +1,7 @@
+# `treat` on a body with nothing a hand or a remedy could stop now (one-clock
+# G4) — yourself, or the one named.
+facts:
+  self: text?
+  patient: thing
+says: "{% if self %}You aren't{% else %}{{ patient | item | cap }} isn't{% endif %} in any danger you can stop right now."
+topic: act.deed

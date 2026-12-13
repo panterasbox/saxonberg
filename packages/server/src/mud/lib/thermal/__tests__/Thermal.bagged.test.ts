@@ -74,7 +74,7 @@ class Bag extends Vessel {}
 class Carrier extends CarryingMixin(Creature) {}
 
 let counter = 0;
-let realMs = 100_000;
+let clockS = 1_200;
 
 function breadMaterial(): Material {
   counter += 1;
@@ -130,7 +130,7 @@ function settle(body: Loaf): void {
   // stamp does nothing at all — which is how a first draft of this file
   // asserted a frozen ambient and called it a pass.
   body.reconcileThermal();
-  realMs += 5_000;
+  clockS += 60;
   body.reconcileThermal();
 }
 
@@ -144,8 +144,8 @@ describe("⭐⭐ a bagged thing reads the nearest air", () => {
     // reconciled at all. (It did, on the first draft: two of four cases
     // were green for that reason and two were red for the same one.)
     WorldClockApi._resetForTesting();
-    realMs = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => realMs);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     // ⚠⚠ And the REGISTRY singleton, which `clearAll()` takes with it.
     // The provider alone is not a clock: `thermalNowSeconds()` reads
     // through the registry, so after the first case every later body

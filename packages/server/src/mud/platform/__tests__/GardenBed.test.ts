@@ -202,8 +202,7 @@ describe('a bed is a pot with a bigger N', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
 
   // NO StuffApi.clearAll() — it wipes the WorldClockRegistry from the
@@ -366,8 +365,7 @@ describe('fitsSlot measures the room a plant WOULD get', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -433,8 +431,7 @@ describe('the land draw — what makes production scarce', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -491,8 +488,7 @@ describe('a bed cannot be carried — by mass, not by class', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -529,8 +525,7 @@ describe('soil state — water lives in the ground now', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -572,7 +567,7 @@ describe('soil state — water lives in the ground now', () => {
     expect(loose.getBed()).toBeNull();
     expect(loose.getSoilMoisture()).toBe(0);
 
-    setNow(10 * DAY);
+    setNow(1 * DAY); // a game day: short of water, not yet dead of it
     loose.getVigor(); // must not crash
     expect(loose.getLimitingFactor()).toBe('water');
   });
@@ -684,8 +679,7 @@ describe('nutrient — the fourth limiting factor', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -754,8 +748,7 @@ describe('_worstLimiting — the quality substrate', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -779,16 +772,17 @@ describe('_worstLimiting — the quality substrate', () => {
     const p = makePlant();
     seat(p, bed);
 
-    // A long drought — nobody waters it for two months, and the bed's
-    // reserve covers about a week.
-    setNow(60 * DAY);
+    // A drought — nobody waters it for ten game days, and the bed's
+    // reserve covers about a week. (Two months killed it outright once
+    // vigor followed its limit over two game days — one-clock W3.)
+    setNow(10 * DAY);
     const vigorAtBottom = p.getVigor();
     const worstAfterDrought = p.getWorstLimiting();
     expect(worstAfterDrought).toBeLessThan(0.9);
     expect(bed.soilMoistureFraction()).toBe(0); // it really did run dry
 
     // Nurse it back: keep it watered for a long, kind stretch.
-    for (let d = 62; d <= 160; d += 2) {
+    for (let d = 12; d <= 110; d += 2) {
       setNow(d * DAY);
       p.waterPlant(1);
     }

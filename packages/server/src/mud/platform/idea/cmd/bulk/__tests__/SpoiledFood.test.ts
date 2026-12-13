@@ -156,8 +156,7 @@ describe("spoiled food poisons — the whole reach", () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
     now = BASE;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     ensurePtomaine();
     loc = makeStuff(() => new Place()) as unknown as Stuff;
     eater = makeStuff(() => new TestEater());

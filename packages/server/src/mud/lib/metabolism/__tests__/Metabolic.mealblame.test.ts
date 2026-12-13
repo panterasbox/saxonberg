@@ -88,8 +88,8 @@ beforeEach(() => {
     TemplatePaths.worldClockRegistry,
   );
   WorldClockApi._resetForTesting();
-  realMs = 100000;
-  WorldClockApi._setNowProviderForTesting(() => realMs);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   recorded = [];
   // The organism: infective, and a dose well under what the meal carries.
   vi.spyOn(MaterialApi, 'pathogenBehaviorOf').mockReturnValue({
@@ -187,14 +187,13 @@ function seedToxinRow(): void {
  * pair: those are proxy-blocked from outside, and reaching past the
  * proxy would prove the arithmetic rather than the path.
  */
-const CLOCK_SCALE = 12;
-let realMs = 0;
+let clockS = 0;
 
 function settle(c: Creature, gameSec = 3600): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const step = Math.min(600, remaining);
-    realMs += (step / CLOCK_SCALE) * 1000;
+    clockS += step;
     c.getReserve('endurance');
     remaining -= step;
   }

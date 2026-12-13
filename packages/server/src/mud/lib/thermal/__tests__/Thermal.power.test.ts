@@ -47,10 +47,9 @@ class Pot extends ThermalMixin(BulkableMixin(Good)) {
 }
 class TestRoom extends Place {}
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 const tick = (gameS: number): void => {
-  real += (gameS / SCALE) * 1000;
+  clockS += gameS;
 };
 const LATENT = 2_260_000;
 
@@ -108,8 +107,8 @@ describe('⭐⭐ a fire has power (sugar D2)', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

@@ -114,6 +114,20 @@ describe('formatDate / parseDate', () => {
     expect(cal.compose(d).rawValue()).toBe(t.rawValue());
   });
 
+  it('{dayOrdinal} words the day as an ordinal (the clock app, one-clock W6)', () => {
+    const on = (day: number): string =>
+      cal.formatDate(cal.parseDate(`${day} Ingot 1`), '{weekday} the {dayOrdinal} of {month}');
+    expect(on(3)).toMatch(/^\w+ the 3rd of Ingot$/);
+    expect(on(1)).toContain('the 1st of');
+    expect(on(2)).toContain('the 2nd of');
+    expect(on(11)).toContain('the 11th of');
+    expect(on(12)).toContain('the 12th of');
+    expect(on(13)).toContain('the 13th of');
+    expect(on(21)).toContain('the 21st of');
+    expect(on(22)).toContain('the 22nd of');
+    expect(on(30)).toContain('the 30th of');
+  });
+
   it('parses an HH:MM:SS time and a bare date', () => {
     expect(cal.parseDate('1 Arienle 1 06:30:15').rawValue()).toBe(
       6 * 3600 + 30 * 60 + 15

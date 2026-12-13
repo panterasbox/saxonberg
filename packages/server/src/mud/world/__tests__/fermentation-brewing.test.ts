@@ -133,8 +133,7 @@ beforeEach(() => {
   seq += 1;
   WorldClockApi._resetForTesting();
   setNow(0);
-  WorldClockApi._setNowProviderForTesting(() => now);
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   const root = `/stuff/idea/brewing-w5-${seq}/idea/material`;
   wort = standMaterial('idea/material/wort.yaml', `${root}/wort`);
   lagerWort = standMaterial('idea/material/lager-wort.yaml', `${root}/lager-wort`);

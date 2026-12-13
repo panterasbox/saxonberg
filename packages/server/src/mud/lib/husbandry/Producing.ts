@@ -29,10 +29,10 @@
  * a tyrant, and why *what a player can keep* is an honest choice about
  * their own real-life cadence rather than a gate.
  *
- * ⚠ Every period here is a **GAME day** (D89). At the shipped 12× scale
- * a game day is two real hours, so *twice a game day* is four real
- * hours — which is why a dairy cow's expiry window is generous in game
- * days and still demanding in real ones.
+ * ⚠ Every period here is a **GAME day** (D89) — about five hours and
+ * forty minutes of real time on the one clock — which is why a dairy
+ * cow's expiry window is generous in game days and still demanding in
+ * real ones.
  *
  * ## ⭐⭐⭐ The feedback law, and the three judgments it put here
  *

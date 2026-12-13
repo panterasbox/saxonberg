@@ -26,8 +26,7 @@ import { MANA_RESERVE_KEY, OVERCHANNEL_STRAIN_PATH } from "../Caster";
 
 class TestCharacter extends Character {}
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 let seq = 0;
 
 function makeActor(profile: FacultyProfile | null, confers = true): TestCharacter {
@@ -46,7 +45,7 @@ function advance(c: TestCharacter, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    clockS += s;
     c.reconcileFaculty();
     remaining -= s;
   }
@@ -58,8 +57,8 @@ describe("CasterMixin — the anatomical faculty", () => {
     await standShippedConditions();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   // NO StuffApi.clearAll() — it wipes the WorldClockRegistry from the
   // byTemplatePath index while the logic keeps a cached ref, so the
@@ -142,7 +141,7 @@ describe("CasterMixin — the anatomical faculty", () => {
     let remaining = 1800; // 30 game-min
     while (remaining > 0) {
       const s = Math.min(3000, remaining);
-      real += (s / SCALE) * 1000;
+      clockS += s;
       serene.reconcileFaculty();
       restless.reconcileFaculty();
       remaining -= s;

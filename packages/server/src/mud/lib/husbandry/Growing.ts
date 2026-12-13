@@ -145,7 +145,7 @@ export interface GrowthProfileData {
    * Three consequences fall out of it being a temperature rather than a
    * season flag, and all three are the point:
    *
-   *   - the dorm houseplant does not die every real month, because a
+   *   - the dorm houseplant does not die every game winter, because a
    *     heated room in February is a warm place;
    *   - ⭐ **the greenhouse falls out for free** — somewhere warm and lit
    *     in winter is an *economic* decision against the shipped fuel
@@ -2416,7 +2416,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
           Math.min(Math.ceil(elapsed / stepSec), Math.floor(maxSteps)),
         );
         const dt = elapsed / steps;
-        const tau = dial(AppSettingKeys.husbandryVigorTauSec, 3_801_600);
+        const tau = dial(AppSettingKeys.husbandryVigorTauSec, 172_800);
         const goodAt = dial(AppSettingKeys.husbandryGoodAt, 0.6);
         const deathAt = dial(AppSettingKeys.husbandryDeathAt, 0.12);
         // Sampled once before the loop — the ground cannot change

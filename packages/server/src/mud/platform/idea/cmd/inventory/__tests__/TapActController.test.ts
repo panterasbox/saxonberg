@@ -211,8 +211,7 @@ describe('the take as an act', () => {
     await makeRegistry();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     deeds = [];
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       if (path !== YIELD_PATH) throw new Error(`no template ${path}`);
@@ -283,12 +282,12 @@ describe('the take as an act', () => {
   /**
    * Let the running engaged step complete (the `SteepVerb` precedent).
    *
-   * ⚠ The real-ms advance has to exceed the act's own duration, which is
-   * `defaultTakeMs` by shape — 20 s for a mass take at scale 1000.
+   * ⚠ The advance has to exceed the act's own duration, which is
+   * `defaultTakeMs` by shape — 20 s for a mass take.
    */
   function settle(): Promise<void> {
     now += 90_000;
-    WorldClockApi._advanceForTesting(90_000);
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(90_000) * 1000);
     return new Promise<void>((resolve) => setTimeout(resolve, 0));
   }
 

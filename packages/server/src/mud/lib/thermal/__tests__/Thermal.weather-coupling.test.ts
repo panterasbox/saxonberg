@@ -223,8 +223,8 @@ describe('Thermal ← weather coupling (D4)', () => {
       { startAt: nextBoundary, tag: 'weather:boundary' },
     );
 
-    // Advance game-time past the first boundary (scale 12 → real ms).
-    WorldClockApi._advanceForTesting((SEG / 12) * 1000 + 1000);
+    // Advance game-time past the first boundary (game seconds → real ms).
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(SEG) * 1000 + 1000);
     await flush();
 
     expect(body.lastAmbientK).toBeCloseTo(clearT + STORM_DT, 0);

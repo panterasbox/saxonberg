@@ -12,6 +12,9 @@ import { WorldClockLogic } from '../../../platform/idea/api/WorldClockLogic';
 import { StuffApi } from '../../../api/stuff';
 import { SecurityError } from '../../security/errors';
 
+/** The default scale: game seconds per real second. */
+const D = WorldClockApi.DEFAULT_SCALE;
+
 describe('WorldClockApi advance + scale (AC1)', () => {
   let real: number;
 
@@ -25,13 +28,13 @@ describe('WorldClockApi advance + scale (AC1)', () => {
     WorldClockApi._resetForTesting();
   });
 
-  it('advances scale game-seconds per real second (default 12x)', () => {
-    expect(WorldClockApi.getScale()).toBe(12);
+  it('advances scale game-seconds per real second (the default scale)', () => {
+    expect(WorldClockApi.getScale()).toBe(D);
     expect(WorldClockApi.getNow().rawValue()).toBe(0);
     real = 1000;
-    expect(WorldClockApi.getNow().rawValue()).toBe(12);
+    expect(WorldClockApi.getNow().rawValue()).toBe(D);
     real = 2000;
-    expect(WorldClockApi.getNow().rawValue()).toBe(24);
+    expect(WorldClockApi.getNow().rawValue()).toBe(2 * D);
   });
 
   it('reflects a custom scale', () => {
@@ -42,13 +45,13 @@ describe('WorldClockApi advance + scale (AC1)', () => {
 
   it('setScale re-anchors with no time discontinuity', () => {
     real = 1000;
-    expect(WorldClockApi.getNow().rawValue()).toBe(12);
+    expect(WorldClockApi.getNow().rawValue()).toBe(D);
     WorldClockApi.setScale(24);
     // The instant of the scale change must read the same game-time.
-    expect(WorldClockApi.getNow().rawValue()).toBe(12);
+    expect(WorldClockApi.getNow().rawValue()).toBe(D);
     real = 2000;
     // 1000 ms more at 24x adds 24 game-seconds.
-    expect(WorldClockApi.getNow().rawValue()).toBe(36);
+    expect(WorldClockApi.getNow().rawValue()).toBe(D + 24);
   });
 
   it('rejects a non-positive scale', () => {
@@ -72,36 +75,36 @@ describe('WorldClockApi pause / resume (AC2)', () => {
 
   it('pause freezes getNow; resume continues with no time lost', () => {
     real = 1000;
-    expect(WorldClockApi.getNow().rawValue()).toBe(12);
+    expect(WorldClockApi.getNow().rawValue()).toBe(D);
 
     WorldClockApi.pause();
     expect(WorldClockApi.isPaused()).toBe(true);
 
     // Real time keeps passing while paused — game-time must not move.
     real = 5000;
-    expect(WorldClockApi.getNow().rawValue()).toBe(12);
+    expect(WorldClockApi.getNow().rawValue()).toBe(D);
 
     WorldClockApi.resume();
     expect(WorldClockApi.isPaused()).toBe(false);
     // Resumes from the frozen value exactly.
-    expect(WorldClockApi.getNow().rawValue()).toBe(12);
+    expect(WorldClockApi.getNow().rawValue()).toBe(D);
 
-    // 1000 ms after resume advances 12 game-seconds — nothing gained
+    // 1000 ms after resume advances D game-seconds — nothing gained
     // or lost across the pause.
     real = 6000;
-    expect(WorldClockApi.getNow().rawValue()).toBe(24);
+    expect(WorldClockApi.getNow().rawValue()).toBe(2 * D);
   });
 
   it('pause / resume are idempotent', () => {
     real = 1000;
     WorldClockApi.pause();
     WorldClockApi.pause();
-    expect(WorldClockApi.getNow().rawValue()).toBe(12);
+    expect(WorldClockApi.getNow().rawValue()).toBe(D);
     real = 9000;
     WorldClockApi.resume();
     WorldClockApi.resume();
     real = 10000;
-    expect(WorldClockApi.getNow().rawValue()).toBe(24);
+    expect(WorldClockApi.getNow().rawValue()).toBe(2 * D);
   });
 });
 

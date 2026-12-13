@@ -1,0 +1,5 @@
+# The head over your own entries in the day ahead (one-clock W6). The
+# transcript: "  Your entries:"
+facts: {}
+says: "  Your entries:"
+topic: shell.result

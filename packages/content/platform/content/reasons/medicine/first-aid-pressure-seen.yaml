@@ -1,0 +1,6 @@
+# What the room sees of `first-aid-pressure` (one-clock D2).
+facts:
+  by: thing
+  patient: thing
+says: "{{ by | item | cap }} presses both hands over {{ patient | item }}'s wound."
+topic: act.deed

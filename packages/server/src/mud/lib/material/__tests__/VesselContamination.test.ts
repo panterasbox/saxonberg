@@ -102,8 +102,7 @@ describe('a vessel carries two loads', () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
     now = BASE;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     ensureStock();
   });
 

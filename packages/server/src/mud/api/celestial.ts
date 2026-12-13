@@ -47,6 +47,7 @@ import {
   CAMPUS_LATITUDE,
   CAMPUS_LONGITUDE,
   type SkyFactorOpts,
+  type SunChange,
 } from '../platform/idea/api/CelestialLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
@@ -130,6 +131,19 @@ export class CelestialApi {
     time?: Quantity<'s'>
   ): Promise<Quantity<'s'>> {
     return logic().nextSunset(location, time);
+  }
+
+  /**
+   * ⭐ Whichever sun change comes next at `location` — sunset by day,
+   * sunrise by night — at game-seconds `atS`, `inS` from `time`; `null`
+   * on a polar day or
+   * night, when neither comes (one-clock D19).
+   */
+  public static async nextSunChange(
+    location: Stuff,
+    time?: Quantity<'s'>
+  ): Promise<SunChange | null> {
+    return logic().nextSunChange(location, time);
   }
 
   /** Next full moon. Uses the universe-default lunar profile (no location). */

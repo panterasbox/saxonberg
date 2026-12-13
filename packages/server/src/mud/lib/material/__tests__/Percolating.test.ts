@@ -73,8 +73,7 @@ describe('PercolatingMixin', () => {
     EventApi._setRegistryForTesting(events);
     WorldClockApi._resetForTesting();
     now = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -107,7 +106,7 @@ describe('PercolatingMixin', () => {
 
   /** Move the injected clock THROUGH the clock, so due wakes fire (D8). */
   const through = (gameS: number): void => {
-    WorldClockApi._advanceForTesting(gameS);
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(gameS) * 1000);
     now += gameS;
   };
 

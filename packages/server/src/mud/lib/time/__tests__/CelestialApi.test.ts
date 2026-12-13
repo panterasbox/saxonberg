@@ -63,6 +63,16 @@ describe('CelestialApi', () => {
       expect(sunset.rawValue()).toBeCloseTo((3 * D) / 4, 0);
     });
 
+    it('nextSunChange: the sunrise by night, the sunset by day (one-clock D19)', async () => {
+      const night = await CelestialApi.nextSunChange(loc, at(0));
+      expect(night?.which).toBe('sunrise');
+      expect(night!.atS).toBeCloseTo(D / 4, 0);
+      const day = await CelestialApi.nextSunChange(loc, at(D / 2));
+      expect(day?.which).toBe('sunset');
+      expect(day!.atS).toBeCloseTo((3 * D) / 4, 0);
+      expect(day!.inS).toBeCloseTo(D / 4, 0);
+    });
+
     it('nextFullMoon returns a future game-time', () => {
       const full = CelestialApi.nextFullMoon(at(0));
       expect(full.rawValue()).toBe(15 * D);

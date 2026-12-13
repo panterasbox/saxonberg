@@ -27,21 +27,20 @@ import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 function advance(c: Creature, gameSec: number, chunkSec = 60): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    clockS += s;
     c.reconcileThermalRegulation(); // the body's own wake (D17)
     remaining -= s;
   }
 }
 
 /**
- * ⚠ Advance several bodies on ONE clock. `real` is module-level, so
+ * ⚠ Advance several bodies on ONE clock. `clockS` is module-level, so
  * `advance(a, t); advance(b, t)` hands `b` twice the elapsed time — the
  * first draft of the clo test "passed" with a 1.0 ratio for exactly that
  * reason.
@@ -50,7 +49,7 @@ function advanceAll(bodies: Creature[], gameSec: number, chunkSec = 60): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    clockS += s;
     for (const c of bodies) c.reconcileThermalRegulation(); // their own wakes (D17)
     remaining -= s;
   }
@@ -104,8 +103,8 @@ describe("the internal heat load", () => {
     await standShippedConditions(); // load-on-use W6: the shipped roster, as a world loads it with the body
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -248,8 +247,8 @@ describe("⭐⭐ the hyperthermia onset moved to setpoint + 2.5 K", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -346,8 +345,8 @@ describe("a vanishing load", () => {
     await standShippedConditions();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -377,8 +376,8 @@ describe("a big body sheds by its skin", () => {
     await standShippedConditions();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

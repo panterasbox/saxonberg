@@ -46,9 +46,9 @@ const setNow = (s: number): void => {
 /** Move the clock AND fire every wake the interval holds. */
 const advanceTo = (s: number): void => {
   const target = BASE + s;
-  if (target > now) WorldClockApi._advanceForTesting(target - now);
+  if (target > now) WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(target - now) * 1000);
   now = target;
-  WorldClockApi._setNowProviderForTesting(() => now);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
 };
 let moths: Silkworm[] = [];
 
@@ -143,8 +143,7 @@ beforeEach(() => {
   installV1QuantityMarshallers();
   WorldClockApi._resetForTesting();
   setNow(0);
-  WorldClockApi._setNowProviderForTesting(() => now);
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   fixtures();
 });
 afterEach(() => {

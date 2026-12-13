@@ -103,7 +103,7 @@ let now = 1_000_000;
 /** Move the injected clock THROUGH the clock, so due wakes fire (the set's D8 shape). */
 const gameNow = (): number => WorldClockApi.getNow().rawValue();
 const through = (gameS: number): void => {
-  WorldClockApi._advanceForTesting(gameS);
+  WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(gameS) * 1000);
   now += gameS;
 };
 
@@ -116,8 +116,7 @@ describe('⭐⭐ one leak — pores, flaws and joints', () => {
     EventApi._setRegistryForTesting(events);
     WorldClockApi._resetForTesting();
     now = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     water = material('water', (m) => m.setTags(['liquid']));
     oak = material('oak');
     terracotta = material('terracotta', (m) => {

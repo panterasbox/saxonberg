@@ -24,8 +24,7 @@ data:
   on: true
   manifestsAs: read
   # The battery (D5) — a grain: 12 Wh at 0.10 W standby is five game days
-  # (ten real hours) on a full charge; a 10 W charger fills it in about
-  # an hour of game time.
+  # on a full charge; a 10 W charger fills it in about a game hour.
   capacityWh: 12
   standbyW: 0.10
   useWh: 0.002

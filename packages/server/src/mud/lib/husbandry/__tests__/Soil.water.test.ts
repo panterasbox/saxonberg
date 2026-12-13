@@ -138,14 +138,14 @@ describe('⭐ salt comes in with the water and leaves with the drainage', () => 
     // The soil walk reads the real clock (it wants the registry).
     vi.restoreAllMocks();
     WorldClockApi._resetForTesting();
-    let real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    let clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     const g = ground(2000);
     g.addSoilSalt(4);
     const before = g.soilSalinityDsm();
     g.pond(3000);
     g.reconcileSoil(); // stamps
-    real += ((3 * 86_400) / WorldClockApi.getScale()) * 1000;
+    clockS += 3 * 86_400;
     g.reconcileSoil();
     expect(g.soilSalinityDsm()).toBeLessThan(before);
     WorldClockApi._resetForTesting();

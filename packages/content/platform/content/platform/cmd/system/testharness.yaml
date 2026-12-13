@@ -66,7 +66,16 @@ help: |
   point, blunt, shock, heat, cold, corrosion), as in play; `testharness
   body-sever <body> <part>` takes a part off by a real avulsion, wound
   and all; `testharness body-kill <body>` kills it (a carcass is `clone`
-  and this).
+  and this). `testharness body-dying <body> <cause>` puts a body at a
+  crisis's own lethal threshold — `exsanguination` (a bleeding cut, blood
+  at its floor), `asphyxiation` (the blood's oxygen at its floor, the
+  dwell spent), `electrocution` (a shock, the heart at its floor),
+  `hypothermia` (the core under its floor, the cold's dwell spent) or
+  `thirst` (no water, the dwell spent) — so its own driver opens the dying
+  window, and says whether it did.
+
+  `testharness soil-moisture <pot> <fraction>` sets a pot's soil to that
+  fraction of the water it holds (0 is bone dry).
 
   `testharness daylight-pin <fraction>` holds the length of the day at a
   fraction of the rotation everywhere (0.35 is winter, 0.55 spring);
@@ -258,7 +267,7 @@ subcommands:
         type: string
         required: true
   body:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyController
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyController
     description: "Read a body: `body <body> [perceiving <other>]` — stage, sex, names, conditions, core, capacities, lost parts"
     args:
       - name: target
@@ -272,7 +281,7 @@ subcommands:
         prepositions: [perceiving]
         prepositionRequired: true
   body-wound:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyWoundController
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyWoundController
     description: "Wound one part through its channel's fold: `body-wound <body> <part> <channel> [magnitude]`"
     args:
       - name: target
@@ -291,7 +300,7 @@ subcommands:
         type: string
         required: false
   body-sever:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessBodySeverController
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodySeverController
     description: "Take a part off by a real avulsion: `body-sever <body> <part> [heat|corrosion]` — the third word seals the stump"
     args:
       - name: target
@@ -305,8 +314,33 @@ subcommands:
       - name: sealedBy
         type: string
         required: false
+  body-dying:
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyDyingController
+    description: "Put a body at a crisis's own lethal threshold so its driver opens the dying window: `body-dying <body> <cause>`"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
+      - name: cause
+        type: enum
+        required: true
+        values: [exsanguination, asphyxiation, electrocution, hypothermia, thirst]
+  soil-moisture:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessSoilMoistureController
+    description: "Set a pot's soil moisture to a fraction of what it holds: `soil-moisture <pot> <0-1>`"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable"]
+        requires: SoilMixin
+      - name: amount
+        type: string
+        required: true
   body-kill:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyKillController
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyKillController
     description: "Kill a body through the death transition: `body-kill <body>`"
     args:
       - name: target

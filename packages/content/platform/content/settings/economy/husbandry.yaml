@@ -3,9 +3,7 @@
 # merged in; a value the operator changed via `config` is never touched).
 settings:
   # Husbandry — the growth model's dials (placeholders for a running game).
-  # Calibrated against the 12x clock: stressed ~1 real day after the water
-  # runs out, dead ~1 real week of total neglect, seedling→mature ~2 real
-  # weeks well kept. See docs/subsystems/husbandry.md.
+  # In GAME days (the one-clock build): see docs/subsystems/husbandry.md.
   - key: husbandry.stepSec
     value: "43200"
 
@@ -20,8 +18,12 @@ settings:
   - key: husbandry.sowHandM2
     value: "400"
 
+  # How fast vigor follows its limiting factor: two game days. A peace lily
+  # in its 0.35 L starter pot is dry about four game days after its last
+  # watering, stressed within a game day of that, and dead about three and
+  # a half game days later — it does not last a weekend away.
   - key: husbandry.vigorTauSec
-    value: "3801600"
+    value: "172800"
 
   - key: husbandry.goodAt
     value: "0.6"

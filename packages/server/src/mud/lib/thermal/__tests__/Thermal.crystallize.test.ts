@@ -203,8 +203,7 @@ describe('⭐⭐ the crystallize arm', () => {
     installV1QuantityMarshallers();
     standSolvent();
     WorldClockApi._resetForTesting();
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     cloned = [];
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       cloned.push(path);
@@ -402,7 +401,7 @@ describe('⭐⭐ supersaturation waits — and the purity mass balance', () => {
   const DAY = 86_400;
   let clockNow = 1_000_000;
   const through = (gameS: number): void => {
-    WorldClockApi._advanceForTesting(gameS);
+    WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(gameS) * 1000);
     clockNow += gameS;
   };
 
@@ -473,8 +472,7 @@ describe('⭐⭐ supersaturation waits — and the purity mass balance', () => {
     if (clockRegistry === null) throw new Error('test setup: no world clock registry');
     stampTemplatePathForTest(clockRegistry, TemplatePaths.worldClockRegistry);
     clockNow = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => clockNow);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockNow) * 1000);
     cloned = [];
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       cloned.push(path);

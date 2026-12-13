@@ -1,0 +1,9 @@
+# `sleep --for <duration>` (one-clock D3): a nap that ends itself. Said in
+# place of the body's "You fall asleep.", so the sleeper reads one line. The
+# span in words ("twenty minutes", "an hour and a half" —
+# GrammarApi.spanInWords). ⚠ Said lying or sitting alike: `--for` is
+# refused standing as bare `sleep` is (G3), so "lie down" reads as written.
+facts:
+  span: text
+says: "You lie down and close your eyes for {{ span }}."
+topic: shell.result

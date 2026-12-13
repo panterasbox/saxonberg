@@ -14,10 +14,9 @@ import '../idea/registry/WorldClockRegistry';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
-const SCALE = 12;
-// real-ms that maps to game-seconds S: S = real/1000 * SCALE.
+// real-ms that maps to game-seconds S at the clock's scale.
 function realForGameSeconds(s: number): number {
-  return (s * 1000) / SCALE;
+  return WorldClockApi.toRealSeconds(s) * 1000;
 }
 
 const TOWER_BASE = 'High on the terminal facade, a clock tower keeps time.';

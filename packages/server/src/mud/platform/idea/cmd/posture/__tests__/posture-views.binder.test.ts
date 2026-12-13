@@ -95,3 +95,25 @@ describe('the posture views take a preposition', () => {
     expect('model' in r).toBe(true);
   });
 });
+
+describe('`sleep --for` — a nap (one-clock W5)', () => {
+  it('binds a length in game seconds, one word or two', () => {
+    const at = (text: string): unknown => {
+      const r = bind(text, view('sleep'));
+      if (!('model' in r)) throw new Error(`"${text}" did not bind: ${JSON.stringify(r)}`);
+      return r.model.for;
+    };
+    expect(at('sleep --for 20m')).toBe(20 * 60);
+    expect(at('sleep --for 1h30m')).toBe(90 * 60);
+    expect(at('sleep --for 2 hours')).toBe(2 * 3600);
+    expect(at('sleep')).toBeUndefined();
+  });
+
+  it('a length under a minute, or none it can read, is the bad-duration row', () => {
+    for (const text of ['sleep --for 30s', 'sleep --for soon']) {
+      const r = bind(text, view('sleep'));
+      expect('model' in r).toBe(false);
+      expect(JSON.stringify(r)).toContain('bad-duration');
+    }
+  });
+});

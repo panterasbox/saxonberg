@@ -34,13 +34,12 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 
 class TestWand extends ChargedMixin(ReservedMixin(ArcaneMixin(Good))) {}
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 /** Advance GAME seconds. Deliberately in ONE jump where the point is
  * that an item decays unwatched — there is no far-past guard to dodge. */
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 }
 
 describe('Charge — the arithmetic (pure)', () => {
@@ -108,18 +107,13 @@ describe('Charge — the arithmetic (pure)', () => {
     expect(longer).toBeCloseTo(200, 6);
   });
 
-  it('AC9 — standby draw converts through the GAME-TIME scale, not around it', () => {
-    // 12 game-seconds is ONE real second, so a 1 W draw costs 1 J.
-    expect(Charge.standbyDraw(1, 12, 12)).toBeCloseTo(0.001, 9); // τ
-    // At scale 1 the same interval is 12 real seconds → 12 J.
-    expect(Charge.standbyDraw(1, 12, 1)).toBeCloseTo(0.012, 9);
-    // The 12× factor is the likeliest place a dishonest number hides —
-    // getting it backwards would drain an item 144× wrong.
-    expect(Charge.standbyDraw(1, 12, 12)).not.toBeCloseTo(
-      Charge.standbyDraw(1, 12, 1),
-      9,
-    );
-    expect(Charge.standbyDraw(0, 100, 12)).toBe(0);
+  it('AC9 — standby draw bills watts over REAL seconds', () => {
+    // One real second of a 1 W draw costs 1 J.
+    expect(Charge.standbyDraw(1, 1)).toBeCloseTo(0.001, 9); // τ
+    // Twelve real seconds → 12 J.
+    expect(Charge.standbyDraw(1, 12)).toBeCloseTo(0.012, 9);
+    expect(Charge.standbyDraw(0, 100)).toBe(0);
+    expect(Charge.standbyDraw(1, 0)).toBe(0);
   });
 });
 
@@ -127,8 +121,8 @@ describe('ChargedMixin — the battery', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
