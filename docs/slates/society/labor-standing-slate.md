@@ -574,6 +574,38 @@ machine carries it out every time.** The alpha's:
 - later: per-case pay for juries and clerks, the codification bounties already designed.
 The PM's **merit award** (`standing award make` — ships) stays for what no clause anticipated, logged and receipted.
 
+### ⭐⭐ The statutory award vocabulary (2026-12-12) **[DECIDED — the owner: *"yes write it up"*]**
+
+An award clause is **structured fields on a law clause, never code** (legal-code-slate: *function as data is mathematics,
+never a template language*). It says five things:
+
+1. **The trigger — a fact already on the record, never a claim.** A recorded act the engine itself produces: a moderation act
+   **upheld** (the moderation record and court verdicts); a court case **decided** (paying its jurors and its clerk); a gig
+   contract **settled**; a seat **filled by election**, a term **served**; a clause **codified and verified**; a fix
+   **merged**. **The trigger kinds are a closed list, and adding one is code** (the executive's — the engine must produce the
+   fact); the legislature chooses *which* recorded acts earn and how much, never invents a fact.
+2. **When it pays — on the act, or once durable.** Most should wait: *upheld*, *past its challenge window*, *the term
+   completed* — the codification bounty's *work struck down earns nothing*, made general.
+3. **To whom — a role in the act, an office, or a named person once.** **A role**: the moderator who acted, the jurors who
+   sat, the case's clerk. **An office**: *whoever holds the PM's seat* — the legislature-set PM bonus, paid to the office so
+   it follows the seat. ⭐ **A named person, once, by a private act** — as real legislatures pass private bills for named
+   individuals — **the founding grant's shape**: it names the owner's Compact character as a person, by identity, its reason
+   written out. It never says *the founder*: the founder is never written into a rule as a role, and a private act naming a
+   person for something done is a different thing from a standing role.
+4. **How much — a fixed amount, an optional cap** (*10 units per upheld act, at most 200 per moderator per month*); awards
+   decay at the one global half-life like all labor standing — current standing, never a permanent title.
+5. **From where — the period's labor pool**: the statutory awards' share of the one pool, never minted outside it, so every
+   award the floor adds competes with draw — the floor feels the cost of its generosity.
+
+| shape | example |
+|---|---|
+| **per act** | *on a moderation act upheld, award 10 to its moderator, at most 200 a month* |
+| **per period** | *each month, award n to the holder of the PM's seat* |
+| **once, by name** | *award n to [identity], once, for building the platform before ratification* |
+
+**Honest by construction:** every award line on a receipt cites its clause and its act; **no holder is paid by a clause they
+alone enacted** (the PM's bonus comes from the floor — self-dealing is the court's).
+
 ### Frontier and the outlaws
 
 The owner: *"I want to encourage outside-the-box thinking, but that's what the sandboxes are for, and anyone can propose a bill
@@ -606,8 +638,7 @@ law-routed code draw, statutory awards, frontier use. *Is maintenance underpaid?
 1. ✅ **The binding's schema** — designed (§ *The binding's schema*, above).
 2. ✅ **Verification** — designed (§ *Verification*, above).
 3. ✅ **Share derivation** — designed (§ *Share derivation*, above); the half-life and the floor's size are legal parameters.
-4. **The statutory award vocabulary** — what an award clause may say (on which recorded act, how much, any cap), and how the
-   floor writes one.
+4. ✅ **The statutory award vocabulary** — designed (§ *The statutory award vocabulary*, above).
 5. **The pool and its split** — the period and the faucets' shares; starting values as received law.
 6. **Sizing** — a moderation act against an hour of draw (the attribution slate's open question).
 7. **Conflict rules for law-writers** — a legislator writing a clause their own code satisfies.
