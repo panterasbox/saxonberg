@@ -389,6 +389,49 @@ the field guide's authors). *Values* — being wrong is allowed and honest; an i
 
 **Built with the other species work** (the roster switch with the new char-gen designs — § *The roster*).
 
+### ⭐⭐⭐ The species decomposition — capabilities, as materials did (2026-12-13) **[DECIDED in shape — the owner: *"slate it up … this needs to happen along with the other species stuff"*]**
+
+The owner: *"I'm actually wondering if that sentience thing should work as mixins on the species object … not all species are
+sentient, but this is the pattern we use for materials."*
+
+**The precedent — the material decomposition** ([race.md](../../subsystems/race.md) § *Material substrate*): the base class keeps
+only what every material has; everything else is a **capability** — a mixin named as a noun with a `MixinApi.hasX` predicate;
+**classes say what the substance is** by composing capabilities; **absent is absent** (no `edibility: false`); **consumers ask for
+capabilities, never classes** (`lint:material-classes`). `Species` today is the opposite — one fat singleton with a boolean
+`sentient`, sense profiles, sleep fields, the pets' dials, habitat and the taps all on one class.
+
+**The base class keeps** what every species has: binomial, common names, description, body plan, kingdom, size.
+
+**The capabilities** — nouns, composed only where true:
+
+| capability | today | carries |
+|---|---|---|
+| ⭐ **`Sentience`** — it can suffer | *(missing)* | welfare: what harm means to it; what cruelty, the clean kill and game law read ([bestiary-slate](./bestiary-slate.md) § 1) |
+| ⭐ **`Personhood`** — you can bargain with it | the `sentient: true` flag | name banks, the faculty profile, Compact eligibility, terms, consent, blame |
+| ⭐ **`Temperament`** — its trait baseline | *(new — § Species temperament)* | the baseline; **how it applies falls out** — with `Personhood` a fading seed, without it a resting point. No flag |
+| **`Vision`**, **`Olfaction`**, later `Hearing`, `Touch`, `Taste` | `visionProfile`, `olfactoryProfile` | each sense's profile |
+| **`Scent`** — what its body smells of | race.md § *What a kind of body smells of* | the smell it gives off |
+| **`Sleep`** | the sleep fields; the construct's `sleeps: false` | absent is absent — a construct has none |
+| **`Handling`** | the pets' dials on `Species` ([pets.md](../../subsystems/pets.md)) | handling range, biddability |
+| **`Production`** | `production[]` ([taps.md](../../subsystems/taps.md)) | what you can take from it on its schedule |
+| **`Habitat`** | the water needs | what it needs of a place |
+| **`Binding`** — what pays for its magic | *(new — the bestiary's rule, § 18a)* | the lambret's spring, the troll's food |
+
+**Species classes say what the creature is** — kingdom-level (`Animal`, `Plant`, `Fungus`, `Construct`) and a **people** class
+composing `Personhood`, `Sentience` and `Temperament`; consumers still ask `MixinApi.hasPersonhood(species)`, never the class.
+
+- ⭐ **The rename dissolves.** There is no flag to rename — two capabilities were folded into one boolean. A tiger composes
+  `Sentience` without `Personhood`; every people composes both.
+- **Field marks are not a species capability** — every **rung** has them (genus and family rows are not species), so they live on
+  whatever the tree node is (§ *Identifying a creature*).
+- **A schema change, not a key change** — it rewrites every species row's class and fields **without moving a path**.
+- **Built with the species work** — build list #3, the first ten minutes ([go-live-slate](../platform/go-live-slate.md) § *The build
+  list*): the launch-roster switch already touches every species row.
+
+**Open (the owner's — a values question):** ⚠ **does a constructed person suffer?** If yes, the construct composes `Sentience` and
+harming one is cruelty; if no, it is a person you can bargain with and blame, and harming it is property damage. The tutor-bot sits
+on that line.
+
 ### Open, from the roster
 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.
