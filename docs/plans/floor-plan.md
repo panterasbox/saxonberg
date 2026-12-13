@@ -1735,7 +1735,28 @@ Runs (each from `reset:db`, its own world; the fresh boot is 16–17 min of each
 |---|---|
 | blocking drive `floor.dirty.wire.test.ts`, steps 1–18 from a fresh database | ✅ **18/18** (run 2; driven 18 of the script's 18) — one test fix, `f23f5c7647` |
 | `floor.census.dirty.wire.test.ts` | ✅ **9/9** (run 3) |
-| B2 (each checkpoint made to fail once) | **after the refactor** (coordinator) — the breaks are ready: `needed` + 1 in `BillListController` (step 3), `false &&` before `everCast` in `FloorLogic.veto` (step 7), the seal's final slip-row delete skipped in `VoteLogic.seal` (step 16's end), the docket keeping only bills this process filed (step 18) — one run; then `certified` filtered from `reconcileBill`'s append + `seatElected` replaced by a refusal (steps 5 and 16) — a second. Originally planned in three fresh runs: (1) a count's printed figure + step 16's stored-ballot secrecy (a sealed row keeps its voter) + a post-restart read (a bill missing after a restart), each attributable to its own step (3, 16, 18); (2) the PM's veto refusal (everCast flipped) + the seating (`seatElected` refused) — steps 7 and 16 first red; (3) a certification append removed — step 5 first red. B2 done for the unit tests: with the skip disabled, 4 of the 8 reconcile tests go red |
+| B2 (each checkpoint made to fail once) | ✅ **done after the refactor (2026-12-13)**, two fresh runs on `961b62bf5a`: every planned break went red at its own step (table below). B2 done for the unit tests: with the skip disabled, 4 of the 8 reconcile tests go red |
 | the speed measurement (`floor-speed.dirty.wire.test.ts`, D102) | **run** before the merge: before 5.5–17.3 s; after 0.26–0.73 s settled, 3.1 s the first read after a write (fresh database, ten bills, fourteen accounts; 17-min boot each). Re-measure **after the refactor** (`FLOOR_SPEED_ONCE=1`, a fresh database) |
 | the soak drive `floor.soak.dirty.wire.test.ts` (D105) | written; the soak lane's, after merge — not run |
 | the walk `e2e/tests/floor-walk.spec.ts` | 9/9 at W7; D100 (`bill draft`'s title) and W8b's ballot read-back unwalked — **after the refactor** |
+
+**B2 on the Compact's drive (2026-12-13, at `961b62bf5a`).** Two runs, each from `reset:db` on local Mongo, port
+2112; each break restored by `git checkout` with `git status` clean and `git diff` empty before the next run.
+Never committed. The breaks moved to where the code is now: the bills come from the body's books
+(`FloorLogic.allBills`), and the seat is checked in `FloorLogic`'s count close.
+
+| run | break (where) | checkpoint | red? |
+|---|---|---|---|
+| 1 | `needed` + 1 (`BillListController`, the house line) | step 3, the count's printed figure (`834 needed`) | ✅ red at its line |
+| 1 | `false &&` before `everCast` (`FloorLogic.veto`) | step 7, the Prime Minister's veto refusal (`You veto bill 2.`) | ✅ red at its line |
+| 1 | the seal's final slip-row delete skipped (`VoteLogic.seal`) | step 16's end, the stored-row secrecy (a sealed row keeps its `slip`) | ✅ red at its line; the rest of step 16 green |
+| 1 | `allBills` keeps only bills this process filed (a process-memory set filled in `refile`) | step 18, the restart read (`bill`: the docket empty after the restart) | ✅ red at its first read |
+| 2 | `certified` filtered from `reconcileBill`'s append | step 5, the count certifies itself (`certifies itself … unless its Speaker acts` stays) | ✅ red at its first line |
+| 2 | `CompactApi.seatElected` replaced by a refusal (`FloorLogic`'s count close) | step 16, the seating (`vacant … can no longer take the seat`) | ✅ red at its first line |
+
+No blind checkpoint. Cascades as expected: run 1 had steps 8 and 10 red after step 7, because a vetoed `carried` never
+enacts. Run 2 had steps 6–9, 17 and 18 red after steps 5 and 16. ⚠ **Step 10 was red in BOTH runs** at the same
+line: `Your bill <n> lapsed.` was missing from W's entry frames, while the docket's lapse line was green. Neither
+run broke anything aimed at step 10. Both runs did break the bill flow before it, so this may be a cascade. A red on
+the unbroken code is not ruled out, and only a clean run can tell them apart. Wall clock: run 1 13.4 min, run 2
+10.6 min (boot included), about 26 min end to end.
