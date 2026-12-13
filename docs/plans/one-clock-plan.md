@@ -568,6 +568,19 @@ Acceptance: those tests; `test:near`; trade-farming and trade-ranching vitest. C
 
 Acceptance: those tests; `lint:reason-rows`, `lint:controller-rows`, `lint:controller-decisions`. Commit `feat(medical): one quick act stops a crisis (one-clock W4)`.
 
+> ✅ **W4 done** (`2242a18706`). D2 landed as written, plus G1 (a): bare hands on a not-yet-killing outside bleed give
+> pressure (bleeding stops, not dressed), replacing only `wrong-treatment` (a bandage in a shut pouch still says *open
+> pouch*). Decided in the wave: `ActWords.onDone` may return a Promise (rows load async; `DoneWords`); pressure skips
+> interior wounds, ruptures and embedded objects (an embedded object keeps draining — pressing it would be a false
+> rescue → `lost`); `treat --with <water>` on a body dying of thirst now pours (it poured only onto a wound before);
+> rows take pronouns via `| pronoun` with a *they* fact for plural verbs; a self form of `no-wound` (*"You aren't in any
+> danger you can stop right now."*). `Respiration.stageAnoxia(dwellS)`, test-harness-gated, lets `body-dying
+> asphyxiation` open the window through the driver. Silent where the surface is silent: no room line for self-pressure;
+> `cool` on a heat death uses the shipped cooling line; an interior bleed's `lost` keeps *"You can't hold X."*. Found,
+> not fixed: shipped rows `not-lying`, `no-such-part`, `bound` print `[Stuff id]` through `| cap` (→ issue).
+> Left for W7b: W7a's two testharness controllers have no template rows (and the folder is at the 25 cap);
+> `WaterVerb` ×2 plant-health expectations moved with W3's vigor tau.
+
 ### W5 — naps (est. 2 h)
 
 1. `sleep.yaml`: option `for`; help.
