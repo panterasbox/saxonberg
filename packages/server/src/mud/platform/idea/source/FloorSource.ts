@@ -25,6 +25,12 @@
  * every scope; a ballot pokes its voter's body, which re-reads only that
  * body's `mine`.
  *
+ * ⭐ **`bodies` is the viewer's too** (D157): the bodies whose roll admits
+ * them, for the rail — read as itself, pushed to that subscription alone,
+ * re-read at any body's write and when the viewer's own body is poked.
+ * ⚠ A membership change does not poke: the list is current at the next
+ * floor write or a re-opened page (D114's caveat).
+ *
  * ⭐⭐ **A scope that names a body (`in`, bodies D141) is not everyone's
  * either** (D178): a body's books may be private to its members, and a
  * flush has no viewer — so every scope with `in` is read by its
@@ -85,7 +91,7 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
     params: unknown,
   ): Promise<FloorSnapshot | SubscriptionRefusal> {
     const p = this.paramsOf(params);
-    if (p === null) return { refused: true, reason: 'resolve', detail: 'a floor scope is docket, bill, chamber or election' };
+    if (p === null) return { refused: true, reason: 'resolve', detail: 'a floor scope is docket, bill, chamber, election, mine or bodies' };
     const answer = await this.readFor(sub, p);
     if (answer instanceof Refusal) return { refused: true, reason: 'resolve', detail: answer.reason };
     if (!sub.isOpen()) return { refused: true, reason: 'closed', detail: 'unsubscribed while opening' };
@@ -119,7 +125,8 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
       if (this.due.size === 0) return;
     } else {
       for (const sub of this.subs) {
-        if ((sub.state as SentState).params.scope !== 'mine' || sub.holder() !== holder) continue;
+        const scope = (sub.state as SentState).params.scope;
+        if ((scope !== 'mine' && scope !== 'bodies') || sub.holder() !== holder) continue;
         sub.noteCause();
         this.due.add(sub);
       }
@@ -135,6 +142,8 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
    * `mine` reads its body's part, as any scope does.
    */
   private reads(sub: Subscription, poke: FloorPoke): boolean {
+    // D157: the bodies a viewer is on the roll of re-read at any body's write.
+    if ((sub.state as SentState).params.scope === 'bodies') return true;
     const named = (sub.state as SentState).params.in;
     if (named === undefined) return poke.isDefault;
     return GrammarApi.pathAmong(named, [poke.body]).kind === 'one';
@@ -157,14 +166,17 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
         return { scope: 'election', ...house, ...named };
       case 'mine':
         return { scope: 'mine', ...named };
+      case 'bodies':
+        // The bodies the viewer is on the roll of name no body of their own.
+        return { scope: 'bodies' };
       default:
         return null;
     }
   }
 
-  /** Is this subscription read for its own viewer alone — `mine`, or any scope naming a body (D114, D178)? */
+  /** Is this subscription read for its own viewer alone — `mine`, `bodies`, or any scope naming a body (D114, D157, D178)? */
   private isOwn(p: FloorSubscriptionParams): boolean {
-    return p.scope === 'mine' || p.in !== undefined;
+    return p.scope === 'mine' || p.scope === 'bodies' || p.in !== undefined;
   }
 
   /**
@@ -183,6 +195,11 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
       const mine = await citizen.ownFloor(() => FloorApi.mine(inBody));
       return mine instanceof Refusal ? mine : { scope: 'mine', mine };
     }
+    if (p.scope === 'bodies') {
+      // D157: a session driving no citizen is on no body's roll.
+      if (citizen === null) return { scope: 'bodies', bodies: [] };
+      return { scope: 'bodies', bodies: await citizen.ownFloor(() => FloorApi.myBodies()) };
+    }
     if (p.in === undefined || citizen === null) return this.read(p);
     return citizen.ownFloor(() => this.read(p));
   }
@@ -194,7 +211,7 @@ export default class FloorSource extends SubscriptionSourceMixin(Idea) {
    * terminal's line, not the screen's: the screen serves the body's readers
    * (D152), so it is the store's refusal here.
    */
-  private async read(p: Exclude<FloorSubscriptionParams, { scope: 'mine' }>): Promise<FloorSnapshot | Refusal> {
+  private async read(p: Exclude<FloorSubscriptionParams, { scope: 'mine' } | { scope: 'bodies' }>): Promise<FloorSnapshot | Refusal> {
     try {
       switch (p.scope) {
         case 'docket': {

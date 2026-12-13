@@ -3439,8 +3439,9 @@ export type ElectionView = HouseNames & {
  * ⭐ What the Govern screen keeps current (`SUBSCRIPTION_SOURCES.floor`,
  * floor S16): one scope per subscription — the docket, one bill by its
  * number, the houses (one, by its word, or all three), the elections
- * (one house's, or every seat's), or the viewer's own part ({@link FloorMine}).
- * Each is `FloorApi`'s own read.
+ * (one house's, or every seat's), the viewer's own part ({@link FloorMine}),
+ * or the bodies the viewer is on the roll of ({@link FloorBody}). Each is
+ * `FloorApi`'s own read.
  */
 export type FloorSubscriptionParams = (
   | { scope: 'docket' }
@@ -3448,6 +3449,7 @@ export type FloorSubscriptionParams = (
   | { scope: 'chamber'; house?: string }
   | { scope: 'election'; house?: string }
   | { scope: 'mine' }
+  | { scope: 'bodies' }
 ) & {
   /**
    * The body the scope reads (bodies D141) — `--in`'s word: its path or a
@@ -3474,13 +3476,29 @@ export interface FloorMine {
   executive: boolean;
 }
 
+/**
+ * ⭐ A body the viewer is on the roll of (bodies D157, G-B7) — the Govern
+ * rail lists each by its name, the default body (the Compact's
+ * legislature) first. Read for the session's own body and pushed to that
+ * session alone (the `bodies` scope), as {@link FloorMine} is.
+ */
+export interface FloorBody {
+  /** The body's path — what `--in` sends for it. */
+  path: string;
+  /** Its name, without the article (`legislature`, `Moderators' Guild`). */
+  name: string;
+  /** Is it the default body — the one every command reads when no `--in` names another? */
+  isDefault: boolean;
+}
+
 /** A floor scope's answer, as its read gave it. */
 export type FloorSnapshot =
   | { scope: 'docket'; docket: FloorDocket }
   | { scope: 'bill'; bill: BillView }
   | { scope: 'chamber'; chambers: ChamberView[] }
   | { scope: 'election'; elections: ElectionView[] }
-  | { scope: 'mine'; mine: FloorMine };
+  | { scope: 'mine'; mine: FloorMine }
+  | { scope: 'bodies'; bodies: FloorBody[] };
 
 // ============================================================================
 // The emote catalogue (what the picker draws)

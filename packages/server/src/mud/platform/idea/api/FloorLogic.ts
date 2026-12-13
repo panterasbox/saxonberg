@@ -69,6 +69,7 @@ import type {
   FloorAnswer,
   FloorDocket,
   FloorMine,
+  FloorBody,
   FloorPoke,
   HouseCertificationView,
   HouseFigures,
@@ -426,6 +427,33 @@ export class FloorLogic extends ApiLogic {
       out.ballots.push({ key: h.key, names });
     }
     return out;
+  }
+
+  /**
+   * ⭐ See {@link FloorApi.myBodies} (bodies D157, G-B7): the default body
+   * first, then every other `body` document whose roll admits the actor
+   * (the admission every act asks, D128), by name. A body's declaration is
+   * nameable by anyone (D152); only its roll decides whether it is listed.
+   * Not the actor's account's Compact character only: the default body is
+   * listed for everyone, as its screen is.
+   */
+  @CallSecurity(FloorApiCallers)
+  public async myBodies(): Promise<FloorBody[]> {
+    const member = this.member();
+    const out: FloorBody[] = [];
+    const others: FloorBody[] = [];
+    for (const doc of await DocumentApi.listOfKind(BODY_KIND)) {
+      const path = doc.getPath();
+      const body = await this.body(path);
+      if (path === DEFAULT_BODY) {
+        out.push({ path, name: body.getName(), isDefault: true });
+        continue;
+      }
+      if ((await this.admission(body, member, null)) !== null) continue;
+      others.push({ path, name: body.getName(), isDefault: false });
+    }
+    others.sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
+    return [...out, ...others];
   }
 
   /**

@@ -18,7 +18,10 @@
  *   as each subscription's own body: a reader and a non-reader of a private
  *   body subscribed to one scope in ONE flush each get their own answer —
  *   never one read shared — and a write to one body re-reads only the
- *   scopes that body's poke reaches.
+ *   scopes that body's poke reaches;
+ * - ⭐ `bodies` (bodies D157) is each viewer's own too: a member of the
+ *   guild and somebody off its roll subscribed in one flush each get their
+ *   own list, read as themselves, re-read at any body's write.
  */
 
 import '../../../test-bootstrap';
@@ -34,7 +37,7 @@ import { FloorApi, type FloorDocket, type BillView } from '../../api/floor';
 import { Refusal } from '../../lib/errors';
 import Interactive from '../idea/Interactive';
 import FloorSource from '../idea/source/FloorSource';
-import { SUBSCRIPTION_SOURCES, type FloorMine, type FloorSnapshot } from '@saxonberg/types';
+import { SUBSCRIPTION_SOURCES, type FloorBody, type FloorMine, type FloorSnapshot } from '@saxonberg/types';
 
 type Env = {
   type: string;
@@ -304,6 +307,66 @@ describe('FloorSource — the Govern screen’s wire (floor S16)', () => {
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null, { body: '/compact/legislature', isDefault: true });
     await tick();
     expect(asked).toEqual([['-', undefined]]);
+  });
+
+  it("⭐ D157: `bodies` is each viewer's own — a member of the guild and a non-member in one flush", async () => {
+    const COMPACT: FloorBody = { path: '/compact/legislature', name: 'legislature', isDefault: true };
+    const GUILD: FloorBody = { path: '/guild/moderators', name: "Moderators' Guild", isDefault: false };
+    const members = new Set(['wren']);
+    const asked: string[] = [];
+    vi.spyOn(FloorApi, 'myBodies').mockImplementation(async () => {
+      const actor = ExecutionContextApi.getActor();
+      const who = actor instanceof Person ? actor.getWho() : '?';
+      asked.push(who);
+      return members.has(who) ? [COMPACT, GUILD] : [COMPACT];
+    });
+    const wren = person('wren');
+    const ash = person('ash');
+    const sinkW: Env[] = [];
+    const sinkA: Env[] = [];
+    const w = session(sinkW, wren);
+    const a = session(sinkA, ash);
+    expect(await w.subscribe('b', SUBSCRIPTION_SOURCES.floor, { scope: 'bodies' })).toEqual({ scope: 'bodies', bodies: [COMPACT, GUILD] });
+    expect(await a.subscribe('b', SUBSCRIPTION_SOURCES.floor, { scope: 'bodies' })).toEqual({ scope: 'bodies', bodies: [COMPACT] });
+
+    // Ash is admitted; a write to the guild: ONE flush, each viewer's own read, as themselves.
+    members.add('ash');
+    asked.length = 0;
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null, { body: GUILD.path, isDefault: false });
+    await tick();
+    expect(asked.sort()).toEqual(['ash', 'wren']);
+    expect(deltas(sinkA).flatMap((e) => e.changes ?? [])).toEqual([
+      { op: 'replace', key: 'bodies', fields: { scope: 'bodies', bodies: [COMPACT, GUILD] } },
+    ]);
+    // Wren's list did not change: nothing sent.
+    expect(deltas(sinkW)).toHaveLength(0);
+
+    // A Compact write re-reads it too; a poke of Wren's own body re-reads Wren's alone.
+    asked.length = 0;
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, null, { body: COMPACT.path, isDefault: true });
+    await tick();
+    expect(asked.sort()).toEqual(['ash', 'wren']);
+    asked.length = 0;
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, wren);
+    await tick();
+    expect(asked).toEqual(['wren']);
+    // ⭐ Nothing of the member's list reached the non-member while they were off the roll.
+    expect(JSON.stringify(sinkA.slice(0, 1))).not.toContain('Moderators');
+  });
+
+  it('a session driving no citizen is on no body\'s roll', async () => {
+    const read = vi.spyOn(FloorApi, 'myBodies');
+    expect(await session([]).subscribe('b', SUBSCRIPTION_SOURCES.floor, { scope: 'bodies' })).toEqual({ scope: 'bodies', bodies: [] });
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("⭐ `FloorApi.myBodies` is the acting citizen's alone", async () => {
+    const ash = person('ash');
+    const wren = person('wren');
+    await expect(
+      (async () => ExecutionContextApi.runRoot(wren, 'test', () => FloorApi.myBodies(), { acting: { actor: ash } }))(),
+    ).rejects.toThrow(/denied/i);
+    await expect((async () => FloorApi.myBodies())()).rejects.toThrow(/denied/i);
   });
 
   it('a poke with nobody subscribed reads nothing', async () => {

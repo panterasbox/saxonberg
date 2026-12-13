@@ -57,6 +57,7 @@ import type {
   ElectionRoundView,
   ElectionView,
   FloorMine,
+  FloorBody,
 } from '@saxonberg/types';
 import { FloorLogic } from '../platform/idea/api/FloorLogic';
 
@@ -95,6 +96,7 @@ export type {
   ElectionRoundView,
   ElectionView,
   FloorMine,
+  FloorBody,
 };
 
 /**
@@ -315,6 +317,17 @@ export class FloorApi {
   @CallSecurity(FromTheActorThemselves)
   public static mine(inBody?: string): Promise<FloorMine | Refusal> {
     return logic().mine(inBody);
+  }
+
+  /**
+   * ⭐ The bodies the acting citizen is on the roll of (bodies D157, G-B7)
+   * — the default body (the Compact's legislature) first, then each other
+   * body whose roll admits them, by name — for the Govern rail, which lists
+   * each by its name. The session's own subscription alone, as `mine`.
+   */
+  @CallSecurity(FromTheActorThemselves)
+  public static myBodies(): Promise<FloorBody[]> {
+    return logic().myBodies();
   }
 
   /**

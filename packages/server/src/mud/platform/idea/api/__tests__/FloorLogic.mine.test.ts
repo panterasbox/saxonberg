@@ -10,7 +10,9 @@
  *   phase, and only on a vacant seat;
  * - the seats, asked as the law asks them (`CompactApi.holdsOffice`);
  * - a character that is not its account's Compact character holds no
- *   position and no ballot, and is never asked for one.
+ *   position and no ballot, and is never asked for one;
+ * - ⭐ `myBodies` (bodies D157): the default body first, for everyone, then
+ *   each other body whose roll admits the actor, by name.
  */
 
 import '../../../../../test-bootstrap';
@@ -20,6 +22,7 @@ import { StuffApi } from '../../../../api/stuff';
 import { ProxyApi } from '../../../../api/proxy';
 import { CompactApi } from '../../../../api/compact';
 import { VoteApi } from '../../../../api/vote';
+import { DocumentApi } from '../../../../api/document';
 import { BillLedger } from '../../../../lib/governance/BillLedger';
 import { ElectionLedger } from '../../../../lib/governance/ElectionLedger';
 import { Body } from '../../../../lib/governance/Body';
@@ -126,5 +129,49 @@ describe("FloorLogic.mine — the viewer's own part (W8b)", () => {
     const { raw, own } = rig({ compact: false, seats: ['prime-minister'] });
     expect(await raw.mine()).toEqual({ positions: [], ballots: [], seats: [], executive: true });
     expect(own).not.toHaveBeenCalled();
+  });
+});
+
+describe('FloorLogic.myBodies — the rail lists your bodies (bodies D157)', () => {
+  const guildHouse = {
+    key: 'members',
+    name: "Moderators' Guild",
+    short: "Moderators' Guild",
+    roll: { kind: 'position' as const, position: 'member' },
+    weighs: 'heads' as const,
+    seat: { kind: 'kept' as const, title: 'Guild Master', name: "Guild Master of the Moderators' Guild" },
+  };
+  const guild = (path: string, name: string) =>
+    new Body(path, { name, houses: [{ ...guildHouse, name, short: name }], passes: 1, rule: {}, executive: null, attests: null, laws: `${path}/rules`, crawl: false });
+  const BODIES = new Map<string, Body>([
+    ['/guild/moderators', guild('/guild/moderators', "Moderators' Guild")],
+    ['/compact/legislature', COMPACT],
+    ['/guild/archivists', guild('/guild/archivists', "Archivists' Guild")],
+    ['/guild/bakers', guild('/guild/bakers', "Bakers' Guild")],
+  ]);
+
+  function rigBodies(onRollOf: string[]) {
+    const { raw } = rig({ compact: false });
+    vi.spyOn(proto(), 'body' as never).mockImplementation((async (path: string) => BODIES.get(path)!) as never);
+    vi.spyOn(DocumentApi, 'listOfKind').mockImplementation((async () =>
+      [...BODIES.keys()].map((path) => ({ getPath: () => path }))) as never);
+    vi.spyOn(proto(), 'rollFor' as never).mockImplementation((async (body: Body) =>
+      onRollOf.includes(body.getPath()) ? [{ accountKey: 'account:ash', subject: ASH, scalar: 1 }] : []) as never);
+    return raw;
+  }
+  const proto = () => FloorLogic.prototype as unknown as Record<string, unknown>;
+
+  it('⭐ a member: the Compact first, then each body whose roll admits them, by name', async () => {
+    const raw = rigBodies(['/guild/moderators', '/guild/archivists']);
+    expect(await raw.myBodies()).toEqual([
+      { path: '/compact/legislature', name: 'legislature', isDefault: true },
+      { path: '/guild/archivists', name: "Archivists' Guild", isDefault: false },
+      { path: '/guild/moderators', name: "Moderators' Guild", isDefault: false },
+    ]);
+  });
+
+  it('somebody on no other roll: the Compact alone — even not its Compact character', async () => {
+    const raw = rigBodies([]);
+    expect(await raw.myBodies()).toEqual([{ path: '/compact/legislature', name: 'legislature', isDefault: true }]);
   });
 });
