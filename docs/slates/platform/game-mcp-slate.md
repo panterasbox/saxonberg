@@ -3,8 +3,8 @@
 > **Status: DESIGNED** — 2026-11-29, out of capital demand ([budget-slate](./budget-slate.md) § *Driving the books*), and
 > folding in [cms-connectors-slate](./cms-connectors-slate.md) Part 2 (the authoring tools, 2026-09-01; promoted to *the
 > primary creator path* 2026-10-04). Nothing is built. Rulings — the owner: *"yes to all"*.
-> **Left:** scoped personal access tokens (the prerequisite — cms-connectors Part 1; ⚠ no non-session auth exists in the
-> backend) · the server, beside the game · the five tools · versioned writes · the attribution mark
+> **Left:** scoped personal access tokens — **token auth on both doors** is the build's core (§ 3b; ⚠ no non-session auth
+> exists in the backend) · the server, beside the game · the five tools · versioned writes · the attribution mark
 > **Size:** a small build after the tokens (the tools are 1:1 with shipped methods; the wire client exists)
 
 ## 0. Why **[DECIDED]**
@@ -85,7 +85,33 @@ strategic; strategy-by-proxy is faking*.
    cannot catch: the conduct code's rule 8 ([moderation-slate](../society/moderation-slate.md) § 15).
 6. **What MCP acts earn** — authoring: labor; administration: marked as the officeholder's; play: there is none.
 
+## 3b. ⭐⭐ Tokens and scopes — the rulings (2026-12-13) **[DECIDED — the owner: *"yeah write it up"*]**
+
+1. ⭐ **`write:source` is a scope — on a wizard's own token.** The owner: *"you can absolutely write source from the game, that's
+   the whole point of HMR."* A source write through the MCP goes through **exactly the gate the CMS uses** — the wizard axis plus
+   title over the path ([access.md](../../subsystems/access.md) — `AccessApi.sourceWriteRefusal`), then validate · persist · hot
+   reload. An agent writes source only where its holder could.
+   - ⚠ **Corrects** [cms-connectors-slate](./cms-connectors-slate.md) Part 2a § 2, which ruled *"a token may never carry source
+     scope"* by reading the agency rule (*"if Bob is a wizard, Alice-as-Bob's-agent is not"* — [agency-slate](../engine/agency-slate.md))
+     as covering a personal token. That rule is about **another person**; a token is **its holder's own tool**.
+   - ⭐ **The agency rule still holds, for people:** a token is issued to its holder for their own tools and **can never be given
+     to or used by another person** — Alice cannot carry Bob's code trust, with a token or without.
+   - **A source token is the most dangerous kind to leak** (code can reach around the permissions — why TypeScript is locked
+     down), so by default it **expires sooner** and is **scoped to an extent** (your own paths); every act is marked, like all
+     agent acts (§ 3.3).
+2. ⭐ **An `illustrate` scope, issued only to the PM's seat at alpha** — the owner's ruling that the PM alone commissions images
+   until beta ([image-provenance-slate](./image-provenance-slate.md) § 11). It reverses cms-connectors Part 2a § 3 (*no image
+   generation through a connector*) for the commissioner; a creator's token still has no such scope until beta widens
+   commissioning.
+3. ⭐⭐ **The build's core is token auth on both doors.** No non-session auth exists in the backend: REST and the game connection
+   both authenticate by session cookie. A token is checked **as a header on REST and on the game connection's upgrade**, beside the
+   session; issued in-game, stored hashed, listable and revocable by its holder.
+4. **Where the server runs** (open question 1) — **on each person's own machine**, launched by their Claude Code with the token in
+   its config, talking to the prod instance over HTTPS: no shared server to secure, and a token never leaves its owner's computer.
+5. **Server-side confirmation** (open question 2) — **none at alpha** beyond Claude Code's per-tool prompt; grave acts (a sentence,
+   an offering opening, approving a live image) are on the record marked as agent acts. Revisit if anything goes wrong.
+
 ## 4. Open
 
-1. How the server holds a token, and where it may run (the owner's machine; beside the demo box).
-2. Whether any act wants a server-side confirmation beyond the client's prompt (an offering opening; a sentence).
+1. ✅ How the server holds a token, and where it may run — **each person's own machine** (§ 3b.4).
+2. ✅ Server-side confirmation — **none at alpha** (§ 3b.5).
