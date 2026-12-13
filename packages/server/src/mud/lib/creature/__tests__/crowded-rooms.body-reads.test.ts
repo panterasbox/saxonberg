@@ -25,12 +25,11 @@ import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 /** Push game-time forward WITHOUT reading the body. */
 function pass(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 }
 
 /** A living body, its clocks seeded by one deliberate read. */
@@ -62,8 +61,8 @@ describe('⭐⭐ a body read does not integrate the body (crowded-rooms D13–D1
     installV1QuantityMarshallers();
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
-    real = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -130,7 +129,7 @@ describe('⭐⭐ a body read does not integrate the body (crowded-rooms D13–D1
     (c as unknown as { isLinkdead: () => boolean }).isLinkdead = () => false;
     c.beginDying('exsanguination', 120);
     pass(121);
-    vi.advanceTimersByTime(((121 / SCALE) * 1000) + 50);
+    vi.advanceTimersByTime((WorldClockApi.toRealSeconds(121) * 1000) + 50);
     // No read of the body: the alarm ran its reconcile.
     const raw = c as unknown as { lifecycleState?: string; _lifecycleState?: string };
     expect(raw.lifecycleState ?? raw._lifecycleState ?? c.getLifecycleState()).toBe('dead');

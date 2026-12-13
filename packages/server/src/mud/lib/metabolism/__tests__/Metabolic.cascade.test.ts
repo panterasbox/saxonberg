@@ -24,14 +24,13 @@ import type { CommandContext } from "../../../api/command";
 import { shippedConditionPaths, standBlankConditions } from "../../vitals/__tests__/conditions";
 
 const COLLAPSE_CONDITION_PATH = TemplatePaths.metabolismCollapse;
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 function advance(c: Creature, gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    clockS += s;
     c.getReserve("endurance");
     remaining -= s;
   }
@@ -62,8 +61,8 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
     // row that a unit world has no store for. See the helper.
     installCorpseMintStub();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -106,7 +105,7 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
     expect(consciousGate(c)).toBeUndefined();
   });
 
-  it("death-spiral: collapsed + starving progresses to death", () => {
+  it("death-spiral: collapsed + starving progresses to death (of thirst first)", () => {
     const c = makeStuff(() => new Creature());
     c.adjustReserve("endurance", Q(-100)); // collapsed (can't exert)
     c.adjustReserve("satiation", Q(-100)); // starving
@@ -116,8 +115,11 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
     // satiation keeps falling and starvation keeps accruing.
     expect(consciousGate(c)).toBeTypeOf("string");
 
-    advance(c, 90000); // > the starvation lethal accrual (24 game-hours)
-    expect(c.getCauseOfDeath()).toBe("starvation");
+    // ⭐ One-clock W3: a body that cannot drink dies of thirst long before
+    // hunger (hydration empties in ~11 game hours, then 61 at the floor
+    // and an hour's window; starvation takes 21 game days).
+    advance(c, 270_000);
+    expect(c.getCauseOfDeath()).toBe("dehydration");
     expect(c.getConditionBand()).toBe("dead");
   });
 
@@ -126,7 +128,7 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
     c.adjustReserve("satiation", Q(-100));
     c.adjustReserve("hydration", Q(-100));
     c.getReserve("endurance"); // seed
-    advance(c, 200_000); // far past both lethal accruals
+    advance(c, 240_000); // past dehydration's lethal accrual and its window
     expect(c.getConditionBand()).toBe("dead");
   });
 
@@ -135,11 +137,11 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
     c.adjustReserve("satiation", Q(-100));
     c.adjustReserve("hydration", Q(-100));
     c.getReserve("endurance"); // seed
-    // Past dehydration's lethal accrual (8 game-hours) but before
-    // starvation's (24) — so the body dies of thirst first. ⭐ The dying
-    // window runs from `beginDying` (the 30,000 s read), not from the
-    // first read after it, so read INSIDE the 600 s window.
-    advance(c, 30300);
+    // Past dehydration's lethal accrual (61 game-hours) but before
+    // starvation's (21 game days) — so the body dies of thirst first. ⭐ The
+    // dying window runs from `beginDying` (the 222,000 s read), not from the
+    // first read after it, so read INSIDE the hour's window.
+    advance(c, 222_300);
     // Crossing the threshold now opens the DYING window rather than
     // killing outright (the clock kills, not the threshold), and the
     // window names the cause it will stamp.

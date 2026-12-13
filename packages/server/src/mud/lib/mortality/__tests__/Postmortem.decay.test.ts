@@ -25,12 +25,11 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { Freshness } from '../../material/Freshness';
 import { MixinApi } from '../../../api/mixin';
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 /** Advance game-time by `gameSec`. */
 function advance(gameSec: number): void {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 }
 
 const STAGE = MORTALITY_DEFAULTS.DECAY_STAGE_SEC;
@@ -47,8 +46,8 @@ describe('PostmortemMixin — the corpse clock', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
@@ -208,8 +207,8 @@ describe('⭐ the decay band is legible — and targetable', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

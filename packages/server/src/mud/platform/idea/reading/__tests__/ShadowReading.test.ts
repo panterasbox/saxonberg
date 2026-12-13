@@ -65,7 +65,6 @@ describe('ShadowReading', () => {
     WorldClockApi._resetForTesting();
     WorldClockApi.restore({
       elapsedGameTimeS: 43_200, // noon
-      scale: 1,
       lastShutdownRealMs: 0,
     });
   });

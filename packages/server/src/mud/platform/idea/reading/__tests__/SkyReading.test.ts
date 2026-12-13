@@ -74,14 +74,13 @@ describe('SkyReading', () => {
     WorldClockApi._resetForTesting();
     WorldClockApi.restore({
       elapsedGameTimeS: 43_200, // noon, day 1 (equinox)
-      scale: 1,
       lastShutdownRealMs: 0,
     });
   }
 
   function setMidnight(): void {
     WorldClockApi._resetForTesting();
-    WorldClockApi.restore({ elapsedGameTimeS: 0, scale: 1, lastShutdownRealMs: 0 });
+    WorldClockApi.restore({ elapsedGameTimeS: 0, lastShutdownRealMs: 0 });
   }
 
   it('reports daylight, season, sun angles, and moon phase at noon', async () => {

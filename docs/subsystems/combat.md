@@ -42,11 +42,15 @@ Two-sided, like a conversation: the session holds the `body` slot on
 combatant A, and a companion `CombatPartnerHold` holds `body` on combatant
 B (so both are genuinely occupied — movement is vetoed — and destroying or
 aborting either tears the whole fight down through mutual-idempotent
-cancel). The fight drives itself on a **fixed game-time cadence** via one
-recurring `ScheduledEmission` (`combat.tickSeconds`, the `RespirationDrain`
-precedent) — the emission fires inside `runRootGuarded(SchedulerApi,
-'emission', …)`, so `tick()` has a well-defined root but **no** `commandId`
-(the narration mints its own). Resolution/teardown routes through a single
+cancel). The fight drives itself on a **real-time beat**: one
+`ScheduleApi.recurring` every `combat.tickSeconds` (3 **real** seconds),
+owned by the session rather than any participant's game-time emission, so
+the cadence is the same at any world-clock scale (4.25× since the
+one-clock build) — a fight is played at the keyboard. (The 1v1 build
+first rode a game-time `ScheduledEmission`; the N-party rework below moved
+it off.) `tick()` runs at a well-defined root but carries **no**
+`commandId` (the narration mints its own). ⚠ What a fight *does* to a body
+— bleeding — stays game time, reconciled on read. Resolution/teardown routes through a single
 `onAbort`; combat augments the `AbortReasonRegistry` (`combat-resolved`)
 from its own module (the declaration-merge pattern).
 

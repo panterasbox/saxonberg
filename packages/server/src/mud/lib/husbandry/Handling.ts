@@ -50,8 +50,8 @@ const SECONDS_PER_GAME_DAY = 86_400;
 
 /**
  * How much handling decays per GAME day of no contact (D89 — never an
- * unqualified "day"). ⭐ Slow: about a game month to fall a whole band,
- * which is roughly two and a half real days. Stock you stopped working
+ * unqualified "day"). ⭐ Slow: about a game month to fall a whole band.
+ * Stock you stopped working
  * gets harder to work, and it takes a season rather than a weekend.
  */
 const DECAY_PER_GAME_DAY = 0.01;

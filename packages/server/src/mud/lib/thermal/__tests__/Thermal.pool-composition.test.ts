@@ -30,10 +30,9 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
 const IRON = '/stuff/idea/material/element/iron';
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 const advance = (gameSec: number): void => {
-  real += (gameSec / SCALE) * 1000;
+  clockS += gameSec;
 };
 
 let seq = 0;
@@ -56,8 +55,8 @@ describe('a pool remembers what melted into it', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     vi.restoreAllMocks();

@@ -486,8 +486,7 @@ describe('⭐ frozen is read at BOTH ends (the climate build, D7)', () => {
     );
     let t = 0;
     WorldClockApi._resetForTesting();
-    WorldClockApi._setNowProviderForTesting(() => t);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(t) * 1000);
     t = YEAR;
     const sky = makeStuffAtPath(() => {
       const b = new SkyExposedBiome();

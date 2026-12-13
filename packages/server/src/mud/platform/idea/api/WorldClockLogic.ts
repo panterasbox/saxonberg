@@ -139,6 +139,18 @@ export class WorldClockLogic extends ApiLogic {
     resolveRegistry().setScale(scale);
   }
 
+  /** See {@link WorldClockApi.toRealSeconds}. */
+  @CallSecurity(WorldClockApiCallers)
+  public toRealSeconds(gameS: number): number {
+    return gameS / resolveRegistry().getScale();
+  }
+
+  /** See {@link WorldClockApi.toGameSeconds}. */
+  @CallSecurity(WorldClockApiCallers)
+  public toGameSeconds(realS: number): number {
+    return realS * resolveRegistry().getScale();
+  }
+
   /** See {@link WorldClockApi.pause}. */
   @CallSecurity(WorldClockApiCallers)
   public pause(): void {

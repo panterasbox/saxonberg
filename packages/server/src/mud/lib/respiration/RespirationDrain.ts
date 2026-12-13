@@ -31,19 +31,23 @@ import type { Respiration } from './Respiration';
 /**
  * ⭐ The breath's beat, in GAME milliseconds: the emission interval in
  * real time (the breath runs on real seconds — Respiration's clock), so
- * at a 12× world one beat spans 24 game-seconds. Each tick integrates the
- * elapsed time between its stamps, so a coarser beat loses nothing — and
- * a clock jump replays a twelfth as many (the underwater drive measured
+ * one beat spans the interval times the world's rate in game-seconds.
+ * Each tick integrates the elapsed time between its stamps, so a coarser
+ * beat loses nothing — and a clock jump replays that many fewer (the
+ * underwater drive measured
  * 20 s of server work per game day from one frog treading water).
  */
 function breathBeatMs(): number {
-  let scale = 1;
+  const realMs = RESPIRATION_DEFAULTS.EMISSION_INTERVAL_MS;
+  let gameMs = realMs;
   try {
-    scale = WorldClockApi.getScale();
+    gameMs = WorldClockApi.toGameSeconds(realMs / 1000) * 1000;
   } catch {
-    scale = 1;
+    gameMs = realMs;
   }
-  return RESPIRATION_DEFAULTS.EMISSION_INTERVAL_MS * (Number.isFinite(scale) && scale > 1 ? scale : 1);
+  // Never finer than one beat per real interval (a clock slower than
+  // real time keeps the real-time beat).
+  return Math.max(realMs, gameMs);
 }
 
 /**

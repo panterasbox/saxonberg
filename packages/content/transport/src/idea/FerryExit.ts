@@ -264,8 +264,7 @@ export default class FerryExit extends Exit {
     const cable = this.cableHere();
     const across = cable !== null ? Math.max(MIN_CABLE_MPS, this.cableSpeedMps(cable, water.currentMps)) : POLE_MPS;
     const gameS = water.widthM / across;
-    const scale = WorldClockApi.getScale();
-    return gameS / (Number.isFinite(scale) && scale > 0 ? scale : 1);
+    return WorldClockApi.toRealSeconds(gameS);
   }
 
   /**

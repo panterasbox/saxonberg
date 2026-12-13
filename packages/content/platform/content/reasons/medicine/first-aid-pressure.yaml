@@ -1,0 +1,7 @@
+# `treat` on a bleed, bare hands (one-clock D2, G1 a): the outside bleeding
+# stops under pressure — not dressed; it still wants a bandage or stitches.
+# Said for a body bled to its dying window and for one not yet there.
+facts:
+  patient: thing
+says: "You press both hands hard over {{ patient | item }}'s wound. The bleeding slows to a seep."
+topic: act.deed

@@ -52,6 +52,7 @@ export {
   hand,
   WINTER_COAT,
   worldClockNow,
+  realMsFor,
   pinWeather,
   unpinWeather,
   stage,

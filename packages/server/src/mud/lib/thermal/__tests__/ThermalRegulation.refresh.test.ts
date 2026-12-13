@@ -58,8 +58,7 @@ describe("ThermalRegulation.refreshAmbient", () => {
     installV1QuantityMarshallers();
     BiomeApi.invalidateRootBiomeCache();
     WorldClockApi._resetForTesting();
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();

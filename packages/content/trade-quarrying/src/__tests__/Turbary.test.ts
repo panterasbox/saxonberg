@@ -122,8 +122,7 @@ beforeEach(() => {
   makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   WorldClockApi._resetForTesting();
   now = BASE;
-  WorldClockApi._setNowProviderForTesting(() => now);
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   seedMaterials();
   zone = makeStuffAtPath(() => new CartesianZone(), ZONE);
   zone.setCellSize(3);

@@ -25,7 +25,7 @@ and some of the interactions get a little weird."*
 ## 1. ⭐⭐⭐ The 12× decisions **[DECIDED]**
 
 **All horology physics runs in game time.** A game day is two real hours
-([time.md](../../subsystems/time.md) § *Why 12×*), so:
+([time.md](../../subsystems/time.md) § *Why 4.25×*; this slate's figures were derived at 12× — re-derive at its build), so:
 
 - **A pocket watch's spring runs about a day and a half — about three real
   hours.** Winding becomes a once-a-session ritual: wind your watch when you sit

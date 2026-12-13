@@ -100,7 +100,8 @@ Every settlement to a borrower's account carries its creditors' splits —
 same conserving transaction, `repaymentShare` of the inflow (the bank's
 own Terms, clamped by `reserve.repaymentShareMin/Max`) — and the row
 accrues `(1 + r)^Δyears` stamp-forward (`GAME_YEAR_S = 360 × 86400`; a
-game-year is a real month at the shipped scale). No due date, ever: the
+game-year is about 85 real days — a real quarter — at the shipped
+4.25×; a quoted rate says so, `Terms.describeRatePerGameYear`). No due date, ever: the
 row settles when the balance clears, the lien releases, the window is
 repaid pro rata.
 

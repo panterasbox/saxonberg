@@ -51,6 +51,10 @@ import { AppApi } from '../../api/app';
 import { StuffApi } from '../../api/stuff';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { WorldClockApi, type ClockHandle } from '../../api/worldclock';
+import { CommandApi } from '../../api/command';
+import { GrammarApi } from '../../api/grammar';
+import { MessageApi } from '../../api/message';
+import { DiagnosticApi } from '../../api/diagnostics';
 
 /** Numeric AppSetting read, falling back to the seeded literal. */
 function dial(key: string, fallback: number): number {
@@ -97,6 +101,8 @@ export interface SleepRegulation {
   sleepStampS: number;
   /** The game second of the next sleep alarm (`0` none). */
   sleepNextAtS: number;
+  /** A nap's chosen length, game seconds (`0` none — a kind's bout, or no bout). */
+  sleepBoutS: number;
   /** Install the `sleep` reserve if absent (D1) — the composer's constructor calls it. */
   installSleepReserve(): void;
   /** Bring the `sleep` stock current on its own clock (D2). */
@@ -107,8 +113,8 @@ export interface SleepRegulation {
   mayLieDown(): boolean;
   /** Is this body's sleep due now (D7)? Pure. */
   sleepCall(): boolean;
-  /** Begin a bout of the kind's length, from now (D5). */
-  beginBout(): void;
+  /** Begin a bout from now — of `lengthS` game seconds (a nap), else the kind's length (D5). */
+  beginBout(lengthS?: number): void;
   /** Is the bout this body is sleeping over? */
   boutOver(): boolean;
   /** Bed down in the kind's cover, else where it stands (D11, D12). */
@@ -169,6 +175,7 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
     static fieldMeta: FieldMeta = {
       sleepStampS: { persistent: true, runtimeState: true, clock: 's' },
       sleepNextAtS: { persistent: true, runtimeState: true, clock: 's' },
+      sleepBoutS: { persistent: true, runtimeState: true },
     };
 
     /** The game second the `sleep` stock was last integrated to (`0` unseeded). */
@@ -176,6 +183,16 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
 
     /** The game second of the next sleep alarm (`0` none) — asleep, the bout's end (D5). */
     public sleepNextAtS = 0;
+
+    /**
+     * ⭐ A nap's chosen length, game seconds (one-clock D3) — `0` for a
+     * kind's bout or none. Set by every {@link beginBout}, cleared by every
+     * wake; read only by the nap's waking line (*"You wake after twenty
+     * minutes…"*). Its own field because the asleep record accrues no
+     * `elapsed` (the row has no progression law). A span, not a moment: no
+     * `clock`.
+     */
+    public sleepBoutS = 0;
 
     /** The armed alarm (runtime). */
     private _sleepAlarm: ClockHandle | null = null;
@@ -235,11 +252,42 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
       }
       if (placeable) this.settleSleep();
       else if (this.boutOver()) {
-        // ⭐ A chosen sleep with a bout — an NPC gone to bed (D14, D16) —
-        // ends at the bout's end; a player's sleep has none.
+        // ⭐ A chosen sleep with a bout — an NPC gone to bed (D14, D16), or a
+        // person's nap (`sleep --for`, one-clock D3) — ends at the bout's
+        // end; a bare `sleep` has none and lasts until woken.
+        const napS = this.sleepBoutS;
         this.setSleepNextAtS(0);
-        this.wake('self');
+        if (napS > 0) {
+          if (this.wake('nap').ok) this.napEnded(napS);
+        } else {
+          this.wake('self');
+        }
       }
+    }
+
+    /**
+     * ⭐ The nap's waking line (one-clock D3, G6): the `nap-ends` row, the
+     * same words for every length. `wake` is synchronous and the row loads on
+     * use, so the line is fired and caught (the Equanimity jolt's shape): it
+     * lands a tick after the room's *"X wakes."*.
+     */
+    private napEnded(lengthS: number): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isSensor(self)) return;
+      void (async () => {
+        const worded = await CommandApi.wordReason('nap-ends', { span: GrammarApi.spanInWords(lengthS) });
+        if (worded === null) throw new Error("the row 'nap-ends' did not word");
+        MessageApi.scene(self).topic(worded.topic).toSelf(worded.line).send();
+      })().catch((err: unknown) => {
+        void DiagnosticApi.record({
+          path: self.getTemplatePath() ?? self.stuffId,
+          channel: 'sleep',
+          severity: 'error',
+          message: `the nap's waking line failed for ${self.getIdentityPath() ?? self.stuffId}: ${err instanceof Error ? err.message : String(err)}`,
+        }).catch(() => {
+          // @quiet the report is best-effort; the sleeper is awake either way
+        });
+      });
     }
 
     /** The stock from `from` to `to` (D2): drained awake, refilled asleep. */
@@ -407,11 +455,23 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
       return habit.due(pct, hourOfDay(nowS), this.sleepDials());
     }
 
-    /** Begin a bout of the kind's length, from now: its end is the alarm (D5). */
-    public beginBout(): void {
-      const habit = this.sleepHabit();
+    /**
+     * Begin a bout from now: its end is the alarm (D5). `lengthS` is a nap's
+     * chosen length in game seconds (`sleep --for`, one-clock D3); without
+     * it, the kind's bout. Every bout records its chosen length
+     * (`sleepBoutS`, `0` for the kind's).
+     */
+    public beginBout(lengthS?: number): void {
       const nowS = this.metabolicNowSeconds();
-      if (!habit || nowS === null) return;
+      if (nowS === null) return;
+      if (lengthS !== undefined && Number.isFinite(lengthS) && lengthS > 0) {
+        this.sleepBoutS = lengthS;
+        this.setSleepNextAtS(nowS + lengthS);
+        return;
+      }
+      const habit = this.sleepHabit();
+      if (!habit) return;
+      this.sleepBoutS = 0;
       this.setSleepNextAtS(nowS + habit.boutH * 3600);
     }
 
@@ -496,17 +556,28 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
       super.comeIntoView();
     }
 
-    /** A self-sleeper's own change of state reads no metabolism (R2). */
-    public override fallAsleep(): SleepAnswer {
-      return this.sleepChange(() => super.fallAsleep());
+    /**
+     * A self-sleeper's own change of state reads no metabolism (R2). Given a
+     * nap's length (`sleep --for`, one-clock D3), the body asleep begins a
+     * bout of it — the shipped machinery wakes it at the end.
+     */
+    public override fallAsleep(lengthS?: number): SleepAnswer {
+      const answer = this.sleepChange(() => super.fallAsleep(lengthS));
+      if (answer.ok && lengthS !== undefined) this.beginBout(lengthS);
+      return answer;
     }
 
     /** A self-sleeper's own change of state reads no metabolism (R2). */
     public override wake(cause: WakeCause, by?: Stuff): SleepAnswer {
       const answer = this.sleepChange(() => super.wake(cause, by));
-      // ⭐ Woken for any reason, its next alarm is armed (D5): the bout's end
-      // is void, and a self-sleeper lies down again only when the alarm says.
-      if (this.sleepsOfItself() && !this.isSleeping()) this.armSleepAlarm();
+      // ⭐ Woken for any reason, the bout is over for EVERY body (one-clock
+      // D3): its end is void and its next alarm armed (D5) — a self-sleeper
+      // lies down again only when the alarm says; a person's is cleared, so
+      // a later bare `sleep` is not ended by a nap shaken short.
+      if (!this.isSleeping()) {
+        this.sleepBoutS = 0;
+        this.armSleepAlarm();
+      }
       return answer;
     }
 

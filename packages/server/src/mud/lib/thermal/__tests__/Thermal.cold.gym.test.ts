@@ -34,14 +34,13 @@ import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { standShippedConditions } from "../../vitals/__tests__/conditions";
 
-const SCALE = 12;
 const HOUR = 3600;
 const K = 273.15;
 /** The shipped `coreTemperature` band's floor — 27.9 °C. */
 const SURVIVABLE_MIN_K = 301;
 const MET = THERMAL_DEFAULTS.MET_W_PER_M2;
 
-let real = 0;
+let clockS = 0;
 
 /**
  * A 70 kg endotherm with a fixed worn insulation. `bodyInsulation()` is
@@ -70,7 +69,7 @@ function advance(c: Creature, gameSec: number): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(600, remaining);
-    real += (s / SCALE) * 1000;
+    clockS += s;
     c.reconcileThermalRegulation(); // the body's own wake (organism-biology D17): a read no longer integrates
     remaining -= s;
   }
@@ -177,8 +176,8 @@ describe("⭐⭐ the cold bench — the budget against published figures", () =>
     installV1QuantityMarshallers();
     await standShippedConditions();
     WorldClockApi._resetForTesting();
-    real = 100_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 

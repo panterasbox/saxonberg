@@ -1112,6 +1112,41 @@ export class Mml {
   }
 
   /**
+   * ⭐ This fragment with its first letter of TEXT capitalized, at render —
+   * the Liquid `| cap` filter on a presentation (one-clock D10, #307). A
+   * reference names its object per viewer, so the capital is taken after
+   * the name is resolved, never before: *"A stand-in is no longer dying."*
+   * Tags and their attributes are skipped; markup is left whole.
+   */
+  capitalized(): Mml {
+    return Mml.compose`${{
+      toMml: (viewer?: Stuff & Sensor): Mml =>
+        Mml.fromMarkup(Mml.capitalizeFirstText(this.toString(viewer))),
+    }}`;
+  }
+
+  /** Upper-case the first character of text (outside a tag) in `markup`. */
+  private static capitalizeFirstText(markup: string): string {
+    let inTag = false;
+    for (let i = 0; i < markup.length; i++) {
+      const ch = markup[i]!;
+      if (inTag) {
+        if (ch === '>') inTag = false;
+        continue;
+      }
+      if (ch === '<') {
+        inTag = true;
+        continue;
+      }
+      if (/\s/.test(ch)) continue;
+      // An entity first (a quotation mark) has no letter to raise.
+      if (ch === '&') return markup;
+      return markup.slice(0, i) + ch.toUpperCase() + markup.slice(i + 1);
+    }
+    return markup;
+  }
+
+  /**
    * Materialize this Mml fragment to a wire string. Eager fragments
    * return their pre-rendered markup; lazy fragments (built via
    * `Mml.compose`) walk the template parts and resolve each value

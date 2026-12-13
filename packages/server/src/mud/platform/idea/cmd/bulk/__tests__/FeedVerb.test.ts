@@ -336,8 +336,7 @@ describe('feed <bed>', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     now = BASE;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     captured = [];
     vi.spyOn(PersistableApi, 'captureHostOf').mockImplementation(
       (async (s: Stuff) => {
@@ -539,8 +538,7 @@ describe('feed <ground> with a slow amendment', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     now = BASE;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     captured = [];
     vi.spyOn(PersistableApi, 'captureHostOf').mockImplementation(
       (async (s: Stuff) => {
@@ -696,8 +694,7 @@ describe('feed <crop|ground> [at <patch>] — on a field', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     now = BASE;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     captured = [];
     vi.spyOn(PersistableApi, 'captureHostOf').mockImplementation(
       (async (s: Stuff) => {

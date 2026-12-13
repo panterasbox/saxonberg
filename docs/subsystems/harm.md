@@ -974,11 +974,29 @@ dressing a wound, it pulls a body out of the **dying window**:
 
 - a dying body is treatable with **no wound to dress** (cold or a toxin
   leaves nothing to bandage);
-- the graded outcome gates the rescue — a failure spends the dressing
-  without holding them;
+- ⭐ **stabilize fast, treat slow** (one-clock, 2026-12-13): the body names
+  the quick act its crisis wants (`firstAidFor` — pressure for a bleed,
+  rescue breathing, chest compressions, warmth or cooling, water or food),
+  and the three hand acts are given at once by anyone, **ungraded** — the
+  deed is still the treater's. The graded outcome gates only the other
+  causes' rescue; a failure there spends the dressing without holding them;
+- **self-aid happens before you pass out**: bare hands on your own outside
+  bleed that is not yet killing you press it shut (not dressed — it still
+  wants a bandage); once dying you are unconscious and only someone else can
+  save you;
+- **pressure holds a while** (D12): a pressed wound left undressed bleeds
+  again after **30 game minutes** (`HARM_DEFAULTS.PRESSURE_HOLD_SEC`, the
+  trauma's `pressedUntil` stamp, re-opened through the wound's own
+  `reopen`); a dressing in time holds. Only a rescue credits the deed
+  (D14);
+- **two re-entry rules**: the bleed floor opens the window only while the
+  body is still losing blood — a bleeding wound or a weeping burn (D13); a
+  loss that has stopped (pressed, dressed, clotted, an over-draw) leaves a
+  body bled to its floor down, not dying — and the electrocution floor reads
+  the shocks left after the per-shock pass (a live circuit re-opens it);
 - **rescued is not healed**: `stabilize()` drops the dying record and
-  touches nothing else, so a body still under its threshold falls back into
-  the window on the next reconcile.
+  touches nothing else, so a body whose threshold still holds falls back
+  into the window on the next reconcile.
 
 `assess` reports the remaining window, sharpened by competence — the
 information rule, not an outcome rule.

@@ -935,6 +935,11 @@ class change (fee settlement, `banksAt`); `appoint` resolves online people only.
 > - `lint:reachability` classifies the agency document's `stops:` as a CITATION (named, not minted).
 > - `lint:unconsumed-seams` holds at 15, not 14: its census never counted `SeatIssuer` (a protocol with a throwing
 >   default is not a declared-and-unread field nor an un-overridden `@hook` it scans), so there was nothing to lower.
+> - **Master merge `139910da74` (!881, one clock — 12× → 4.25×):** conflicts only in the #311 rename — master's
+>   `releaseHeldLine` taken everywhere (Citizen.ts, ModerationLogic.ts, moderation.md), ours (`rerunHeldLine`) dropped;
+>   `Carrying.release.test.ts` kept (it asserts the two mixins share no member, name-free). Our drive, walk and tests
+>   carry no clock-scale math (game hours only: the pay tick, night, Dave's hours); `lint:clock-scale` green (0/0, 19/19,
+>   0/0, 32/32). The earlier drive runs (12× clock) are void; the record below is the post-merge world.
 > - **The drive** (12 steps): the setup's born-with staging is gone. A newcomer now reaches Market Street on **Dave's
 >   ticket** (step 2 — the bar's own dialogue, at 15:00, eternal-city's helpers), and step 3's traveler is ana again
 >   (sasha dropped — her only job was a first jump, which step 2 proves). New step 5 is the guild's ticket (join in the
@@ -1136,7 +1141,7 @@ count, prose state claims, spelling). `9195b8030c`, `a8cc5be27a`.
 W9 (583 `empty-result[target]` → 0; `81c77525b1`); the set's ON AIR sign propped instead of hung (never lit); bodies
 asleep after step 4's 26-hour jump (the drive wakes them); `job quit` takes a house's name, not its path; ⚠ **a master
 crash**: `CitizenMixin.releaseHeld` shadowed `CarryingMixin.releaseHeld`, so a player going unconscious threw a
-SecurityError and took the server down — renamed `rerunHeldLine` (`03fefcb2d6`; #311, live hotfix is the owner's call);
+SecurityError and took the server down — renamed `rerunHeldLine` (`03fefcb2d6`; #311), superseded by master's identical fix `releaseHeldLine` (!881) at the merge;
 the harness retries a test login on `ECONNRESET` (`a4b351a026`).
 
 **Standing, per step (blocking drive, 15 steps):**

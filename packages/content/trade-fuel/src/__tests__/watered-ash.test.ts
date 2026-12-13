@@ -55,7 +55,7 @@ function liquid(path: string, tags: string[]): Material {
 }
 
 function through(gameS: number): void {
-  WorldClockApi._advanceForTesting(gameS);
+  WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(gameS) * 1000);
   now += gameS;
 }
 
@@ -67,8 +67,7 @@ describe('⭐⭐ ash heaped on a floor and watered', () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
     now = 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       const c = makeStuff(() => new Good());
       stampTemplatePathForTest(c, path);

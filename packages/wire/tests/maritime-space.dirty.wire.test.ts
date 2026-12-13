@@ -43,6 +43,7 @@ import {
   expectNote,
   advanceWorldClock,
   stageShip,
+  realMsFor,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
@@ -74,8 +75,8 @@ const FEATURED_TOWER = /You can see the terminal clock tower/;
 const TOWER_SAYS = /square brick shaft/;
 const LIGHT = /light on Gannet Rock/;
 
-/** A watch, shortened: 0.02 game hours = 72 game seconds = 6 real at 12×. */
-const WATCH_MS = 7_000;
+/** A watch, shortened: 0.02 game hours = 72 game seconds, listened through in real time plus slack. */
+const watchMs = async (): Promise<number> => (await realMsFor(72)) + 1_000;
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 
 let me: Session;
@@ -99,7 +100,7 @@ async function look(s: Session, what = 'look here'): Promise<string> {
 async function sail(s: Session, hours: string): Promise<string> {
   await s.drainProse();
   await advanceWorldClock(hours);
-  return squash(await s.listen(WATCH_MS, { sinceDrain: true }));
+  return squash(await s.listen(await watchMs(), { sinceDrain: true }));
 }
 
 /**
@@ -243,7 +244,7 @@ suite('23 · 24 · the horizon ashore', () => {
 suite('2 · 3 · the wade, the small water', () => {
   // ⭐ Somebody else wades. The founder sails the rest of the drive, and a
   // body left wet on a cold night was put on the ground by the weather in
-  // one run (the 12× clock moves the hour with the machine's load).
+  // one run (the fast clock moves the hour with the machine's load).
   let wader: Session;
   beforeAll(async () => {
     wader = await Session.open(LANDSMAN, { startLocation: MOUTH });

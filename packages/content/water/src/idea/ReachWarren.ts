@@ -512,8 +512,7 @@ export default class ReachWarren extends ZoneMintingMixin(LaunchableMixin(Single
    */
   public async crossingSecondsFor(exit: ReachExit, mover: Stuff): Promise<number> {
     const gameS = await this.crossingGameSeconds(exit, mover);
-    const scale = WorldClockApi.getScale();
-    return gameS / (Number.isFinite(scale) && scale > 0 ? scale : 1);
+    return WorldClockApi.toRealSeconds(gameS);
   }
 
   private async crossingGameSeconds(exit: ReachExit, mover: Stuff): Promise<number> {

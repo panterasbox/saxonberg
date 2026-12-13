@@ -57,7 +57,8 @@ asleep, or by a body that does not sleep.
 `wake` relieves every affliction declaring `sleep` and narrates its cause:
 `self` (*You wake.*), `shaken` (*{by} shakes you awake.*), `name`
 (*Someone says your name, and you wake.*), `harm` (*You wake, hurt.*),
-`return` (silent; the night's line speaks). A sleeper cannot shake anyone.
+`return` (silent; the night's line speaks), `nap` (the room only; the
+`nap-ends` row tells the sleeper — see *Naps*). A sleeper cannot shake anyone.
 
 **The body is taken by validators the view shows.** `requiresAwake`
 refuses a sleeper and nobody else, so the perception and posture verbs that
@@ -319,6 +320,44 @@ that keeps dirt. One night marks a clean shirt and about four unwashed
 nights soil a bed (pinned against `SOIL_DEFAULTS`). The dorm bed (a `Furniture` row since thing-rows W7) composes
 `SoilableMixin` for it. A nightshirt worn to bed takes it, and the packed
 shirt stays clean.
+
+## Naps — `sleep --for`
+
+`sleep --for <duration>` (one-clock, 2026-12) is a person's sleep of a
+chosen length (`20m`, `1h30m`, `2 hours`; at least a minute, a bad length is
+the `bad-duration` row). **A nap is a bout**: `Vitals.fallAsleep(lengthS)`
+asleep, the sleep layer's override calls
+`SleepRegulationMixin.beginBout(lengthS)`, which sets the shipped deadline
+(`sleepNextAtS`, armed on `WorldClockApi.at`) and records the chosen length
+(`sleepBoutS`, persisted; `0` for a kind's bout — every `beginBout` sets
+it, the nap's waking line is its one reader, because the asleep record
+accrues no `elapsed`). `reconcileSleep` ends any non-self-sleeper's bout
+whose end has come — an NPC gone to bed (`wake('self')`) or a nap
+(`wake('nap')`); a bare `sleep` has no bout and lasts until woken.
+
+- **The words.** `nap-begins` (*"You lie down and close your eyes for
+  twenty minutes."*) replaces *"You fall asleep."* — the room still sees
+  *"X falls asleep."* — and `nap-ends` (*"You wake after twenty minutes, a
+  little less tired."*) replaces *"You wake."*, the same line for every
+  length. The span is the CHOSEN length in words
+  (`GrammarApi.spanInWords`, to the nearest minute). `nap-ends` is fired
+  and caught after the synchronous wake (the row loads on use), so it lands
+  a tick after the room's *"X wakes."*. `--for` is refused standing as bare
+  `sleep` is, so *"lie down"* is said lying or sitting alike.
+- **Rest** is the shipped refill rate — no nap physiology: ninety minutes
+  asleep restores what ninety minutes restores.
+- **Woken early** (a shake, a name, harm), `wake()` clears the bout on
+  **every** body (before, a person kept a stale deadline and a later bare
+  `sleep` ended at once); the nap line is not said.
+- **A restart** restores `sleepNextAtS` and `sleepBoutS` and `onRestored`
+  re-arms; a deadline already past wakes the sleeper, with the nap line, at
+  the body's first read. **A dropped connection**: the alarm's reconcile
+  is a no-op off stage, so the wake lands at the first read after return.
+  **A logout**: the night takes over (`sleepThroughAbsence` ends in
+  `wake('return')`), and the nap line is not said.
+
+An animal keeps its species' sleep (`settleSleep`); `--for` is a person's
+option.
 
 ## A dropped connection
 

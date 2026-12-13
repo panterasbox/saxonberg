@@ -45,7 +45,7 @@
 - **Backward clock tolerated** — *ours* — measurement § A16
 - **Engine reads measurements, never valuations** — *ours* — measurement § B8
 - **Nothing in the world advances the clock** — *ours* — time
-- **World time runs at 12×** — *ours* — time § Why 12×
+- **World time runs at 4.25×** — *ours* — time § Why 4.25×
 - **Worth lives on the offer** — *ours* — banking; retail
 - **Wear by use, never by time** — *ours* — decay; combat
 - **Weakest-link grade** — Liebig-style minimum — crafting

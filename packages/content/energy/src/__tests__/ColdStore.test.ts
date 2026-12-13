@@ -55,9 +55,9 @@ function meter(store: ColdStore, powered: boolean, cutAtS: number | null = null)
   };
 }
 
-let nowS = 1000;
+let clockS = 12;
 const advance = (g: number): void => {
-  nowS += (g / WorldClockApi.getScale()) * 1000;
+  clockS += g;
 };
 
 function makeFridge(): ColdStore {
@@ -79,8 +79,8 @@ describe('ColdStore / ColdRoom over the grid', () => {
     StuffApi.clearAll();
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    nowS = 1000;
-    WorldClockApi._setNowProviderForTesting(() => nowS);
+    clockS = 12;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
       makeStuffAtPath(
         () => new WorldClockRegistry(),

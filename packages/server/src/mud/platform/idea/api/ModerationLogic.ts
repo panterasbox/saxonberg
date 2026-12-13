@@ -941,7 +941,7 @@ async function rerunHeld(row: ModerationEvent): Promise<boolean> {
   if (!body || !MixinApi.isCitizen(body)) return false;
   registry().grantPass(row.subjectKey);
   try {
-    await body.rerunHeldLine(text);
+    await body.releaseHeldLine(text);
   } finally {
     // A pass the line never used (refused before automod was asked) is
     // not left for the person's next line.

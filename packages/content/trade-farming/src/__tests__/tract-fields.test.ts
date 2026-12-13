@@ -326,7 +326,9 @@ describe('a tract divided into fields', () => {
       // Dry the top end so something is short there and the bands differ.
       level(field(f, 'top-end'), SOIL_MOISTURE_RESERVE_KEY, 0);
       top.getVigor();
-      clock.mockReturnValue(Quantity.of(base + 20 * DAY, 's'));
+      // Short of water, not dead of it: vigor follows its limit over two
+      // game days (one-clock W3), so three days dry reads stressed.
+      clock.mockReturnValue(Quantity.of(base + 3 * DAY, 's'));
 
       // A band read loads the discipline dictionary; this suite has no store.
       await rememberDisciplines();

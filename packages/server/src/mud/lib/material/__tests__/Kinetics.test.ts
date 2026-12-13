@@ -213,18 +213,17 @@ describe('a curve that cannot be evaluated fails at the row', () => {
 });
 
 /** ⚠ Monotonic fake clock — rewinding it strands earlier stamps (see staling.test). */
-let real = 5_000_000;
-const SCALE = 12;
+let clockS = 60_000;
 const tick = (gameHours: number): void => {
-  real += ((gameHours * 3600) / SCALE) * 1000;
+  clockS += gameHours * 3600;
 };
 
 describe('the kinetic record — the change on the good', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real += 1_000_000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS += 12_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     for (const [p, specs] of [
       ['/test/idea/material/turning-stuff', [TURNS]],
       ['/test/idea/material/inert-stuff', null],

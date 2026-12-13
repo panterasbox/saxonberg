@@ -1,0 +1,7 @@
+# `treat` on a body dying for want of air (one-clock D2): breathed into, by
+# anyone. `they` when the patient's pronoun takes a plural verb.
+facts:
+  patient: thing
+  they: text?
+says: "You tilt {{ patient | item }}'s head back and breathe into {{ patient | pronoun: 'obj' | default: 'it' }}. {{ patient | pronoun | default: 'it' | cap }} cough{% unless they %}s{% endunless %}, and breathe{% unless they %}s{% endunless %}."
+topic: act.deed

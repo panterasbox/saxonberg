@@ -1,0 +1,7 @@
+# The day ahead's place line for a business whose opening hours cover the
+# whole week (one-clock W6; derived, never authored as a value). The
+# transcript: "  Dave's Bar is open around the clock."
+facts:
+  place: text
+says: "  {{ place }} is open around the clock."
+topic: shell.result

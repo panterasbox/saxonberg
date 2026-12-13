@@ -194,8 +194,7 @@ describe('GrowingMixin — the growth model', () => {
   beforeEach(() => {
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
 
   afterEach(() => {
@@ -258,7 +257,7 @@ describe('GrowingMixin — the growth model', () => {
   it('starving water alone caps vigor and names water as limiting', () => {
     const f = fixture();
     f.getVigor();
-    setNow(40 * DAY);
+    setNow(20 * DAY);
     expect(f.getLimitingFactor()).toBe('water');
     expect(f.getVigor()).toBeLessThan(0.55);
   });
@@ -267,7 +266,7 @@ describe('GrowingMixin — the growth model', () => {
     const f = fixture({ litresPerGameDay: 0, luxHappyAt: 25, luxDarkAt: 1 });
     f.luxOverride = 0; // pitch dark, water plentiful
     f.getVigor();
-    setNow(40 * DAY);
+    setNow(3 * DAY);
     expect(f.getLimitingFactor()).toBe('light');
     expect(f.getVigor()).toBeLessThan(0.55);
   });
@@ -353,10 +352,10 @@ describe('GrowingMixin — the growth model', () => {
     }
   });
 
-  it('⭐ a multi-real-day gap reconciles fully (no far-past guard)', () => {
+  it('⭐ a month-long gap reconciles fully (no far-past guard)', () => {
     const f = fixture();
     f.getVigor();
-    setNow(36 * DAY); // three real days of absence, ONE read
+    setNow(36 * DAY); // a month of absence, ONE read
     expect(f.getSoilMoisture()).toBe(0); // the absence was integrated
     expect(f.getVigor()).toBeLessThan(0.55); // and it cost the plant
   });
@@ -367,7 +366,7 @@ describe('GrowingMixin — the growth model', () => {
     // A trickle ET: every step drains (counts), but a year cannot kill it.
     f.setProfile(profile({ litresPerGameDay: 1e-9 }));
     f.getVigor();
-    setNow(12 * 360 * DAY); // a simulated real year of absence
+    setNow(12 * 360 * DAY); // twelve game years of absence
     f.getVigor();
     expect(f.drainCalls).toBeGreaterThan(0);
     expect(f.drainCalls).toBeLessThanOrEqual(2000); // the step cap
@@ -459,9 +458,40 @@ describe('GrowingMixin — the growth model', () => {
     expect(healthy).toContain('It looks healthy.');
     expect(healthy).not.toMatch(/0\.\d/); // band only, never a number
 
-    setNow(40 * DAY); // dry it out — the cause line appears
+    setNow(8 * DAY); // dry it out — the cause line appears
     const dry = aug('A peace lily.', f, f);
     expect(dry).toContain('The soil is dry.');
+  });
+
+  it('⭐ a peace lily in a full starter pot left unwatered is stressed within a game day of going dry and dead inside 8½ (one-clock W3)', () => {
+    // The shipped lily's water profile in its 0.35 L starter pot, lit to
+    // its liking (light-indifferent here), read every game hour.
+    const f = makeStuff(() => new GrowFixture());
+    installMoisture(f, 0.35);
+    f.setProfile(profile({ litresPerGameDay: 0.08 }));
+    f.getVigor();
+    const HOUR = 3600;
+    let dryAt: number | null = null;
+    let stressedAt: number | null = null;
+    let deadAt: number | null = null;
+    for (let h = 1; h <= 12 * 24; h++) {
+      setNow(h * HOUR);
+      const band = f.getConditionBand();
+      if (dryAt === null && f.getSoilMoisture() === 0) dryAt = h;
+      if (stressedAt === null && ['stressed', 'failing', 'dead'].includes(band)) stressedAt = h;
+      if (deadAt === null && band === 'dead') deadAt = h;
+    }
+    expect(dryAt).not.toBeNull();
+    expect(stressedAt).not.toBeNull();
+    expect(deadAt).not.toBeNull();
+    // Dry in about four game days…
+    expect(dryAt! / 24).toBeGreaterThan(3.5);
+    expect(dryAt! / 24).toBeLessThan(5);
+    // …stressed within a game day of it…
+    expect(stressedAt! - dryAt!).toBeLessThanOrEqual(24);
+    // …and dead inside about 8½ game days of its last watering, not long before.
+    expect(deadAt! / 24).toBeLessThanOrEqual(8.5);
+    expect(deadAt! / 24).toBeGreaterThan(6.5);
   });
 
 });
@@ -498,8 +528,7 @@ describe('GrowingMixin — field population seams', () => {
   beforeEach(() => {
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   });
 
   afterEach(() => {
@@ -606,7 +635,7 @@ describe('GrowingMixin — field population seams', () => {
   it('⭐ readLines says strictly more at each band, and never contradicts the next', () => {
     const f = fixture();
     f.getVigor();
-    setNow(40 * DAY); // dry — something is short
+    setNow(8 * DAY); // dry — something is short
     const reads = COMPETENCE_BANDS.map((band) => f.readLines(band));
     for (let i = 1; i < reads.length; i++) {
       const lower = reads[i - 1]!;
@@ -626,7 +655,7 @@ describe('GrowingMixin — field population seams', () => {
   it('the read is masked by band — a caller cannot know more than its eyes do', () => {
     const f = fixture();
     f.getVigor();
-    setNow(40 * DAY);
+    setNow(8 * DAY);
     const novice = f.readFor('novice');
     expect(novice.short).toBe(true);
     expect(novice.cause).toBeNull();
@@ -765,8 +794,7 @@ describe('GrowingMixin — the stand reads at the viewer\'s band', () => {
     await rememberDisciplines();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     DerivedStandingCache._clearAllForTesting();
     rows = [];
     // ⚠ Every competence read is the FLOOR while the store is not
@@ -809,7 +837,7 @@ describe('GrowingMixin — the stand reads at the viewer\'s band', () => {
     const f = fixture({ seedRateKgPerM2: 0.015, yieldKgPerM2: 0.3 });
     f.setSownAreaM2(500);
     f.getVigor();
-    setNow(40 * DAY); // dry — something is short, and the cause is water
+    setNow(8 * DAY); // dry — something is short, and the cause is water
     return f;
   }
 
@@ -860,7 +888,7 @@ describe('GrowingMixin — the stand reads at the viewer\'s band', () => {
   it('a pot plant is not banded — every viewer reads it in full', async () => {
     const f = fixture();
     f.getVigor();
-    setNow(40 * DAY);
+    setNow(8 * DAY);
     const untrained = reader('/test/agent/potter');
     await untrained.warmCompetenceDigest();
     expect(augment(f, untrained)).toContain('The soil is dry.');

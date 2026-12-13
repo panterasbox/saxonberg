@@ -1,0 +1,8 @@
+# The day ahead's place line, while the business where you stand is open
+# and will close (one-clock W6; its authored opening hours), in real time:
+# "  The testbed hall closes in about 3 hours."
+facts:
+  place: text
+  span: text
+says: "  {{ place }} closes in {{ span }}."
+topic: shell.result

@@ -9,6 +9,10 @@ help: |
   yourself. Overdue entries are listed first; a ping fires when a
   treatment date arrives. Each entry shows its id.
 
+  Bare `calendar` leads with the day ahead — the time and date, the next
+  sunrise or sunset, when the business you stand in opens or closes, and
+  how long until each of your entries — and its times are real time.
+
   This is your own diary, distinct from the shared game date (`time`). A
   wound never tells you when to come back — that is a prognosis, and it
   lives here where a person keeps one.
@@ -37,7 +41,7 @@ help: |
   a program's by whoever holds its owner's pen.
 examples:
   - cmd: calendar
-    note: Your calendar, overdue first
+    note: The day ahead in real time, then your calendar, overdue first
   - cmd: calendar add 2026-12-24 Dinner at Mother's
     note: A whole-day entry on your own calendar
   - cmd: calendar add 2027-01-02 10:00 The Cafe Hour --zone America/New_York --every week --as /platform/programs/cafe-hour

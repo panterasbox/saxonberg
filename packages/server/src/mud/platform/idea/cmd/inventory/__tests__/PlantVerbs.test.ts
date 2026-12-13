@@ -213,8 +213,7 @@ describe('plant / repot', () => {
     buildAllModalities();
     WorldClockApi._resetForTesting();
     now = BASE;
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
 
     // The verbs clone the plant through the gated path and capture the
     // host afterwards; both are stubbed (no Template rows, no Mongo).

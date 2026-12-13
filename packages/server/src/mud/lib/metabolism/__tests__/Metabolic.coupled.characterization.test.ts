@@ -40,14 +40,13 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { Postures } from '../../slot/Postured';
 import { standShippedConditions } from '../../vitals/__tests__/conditions';
 
-const SCALE = 12;
-let real = 0;
+let clockS = 0;
 
 function advanceAll(cs: Creature[], gameSec: number, chunkSec = 3000): void {
   let remaining = gameSec;
   while (remaining > 0) {
     const s = Math.min(chunkSec, remaining);
-    real += (s / SCALE) * 1000;
+    clockS += s;
     for (const c of cs) c.getReserve('endurance');
     remaining -= s;
   }
@@ -70,8 +69,8 @@ describe('coupledRecovery — characterization (pre-generalization)', () => {
     await standShippedConditions(); // load-on-use W6: the shipped roster, as a world loads it with the body
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
-    real = 100000;
-    WorldClockApi._setNowProviderForTesting(() => real);
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
@@ -169,7 +168,7 @@ describe('coupledRecovery — characterization (pre-generalization)', () => {
     const endBefore = end(tired); // seeds the stamp
 
     // One enormous jump, past the guard — not chunked.
-    real += (100 * 3600 * 1000) / SCALE;
+    clockS += 100 * 3600;
     const after = end(tired);
     // Integrated: a body nobody plays is in the story the whole time, and
     // a rested one recovers (only a player's absence is dropped).

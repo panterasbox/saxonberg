@@ -179,11 +179,10 @@ export abstract class LocomotionControllerBase extends CommandController<Locomot
         return;
       }
       const modeName = mode.getName();
-      const scale = WorldClockApi.getScale();
       const step = new ManualBuildStep({
         actor,
         slots: ['hands'],
-        durationMs: realS * 1000 * (Number.isFinite(scale) && scale > 0 ? scale : 1),
+        durationMs: WorldClockApi.toGameSeconds(realS) * 1000,
         // ⚠ Never back into this controller: it is destructed when
         // `execute` returns (`lint:completion-this`).
         onComplete: () => {

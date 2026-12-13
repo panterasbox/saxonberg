@@ -1,0 +1,6 @@
+# `treat` on a body whose heart a current stopped (one-clock D2): pumped by
+# hand, by anyone.
+facts:
+  patient: thing
+says: "You press hard and fast on {{ patient | item }}'s chest. {{ patient | possessive | default: 'its' | cap }} heart catches."
+topic: act.deed

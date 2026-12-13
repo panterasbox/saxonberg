@@ -70,6 +70,8 @@ export interface TestHarnessModel extends CommandModel {
   condition?: string;
   /** A dirt kind — a word (`sweat`) or a `/platform/dirt/…` path (`soil`). */
   kind?: string;
+  /** The crisis `body-dying` stages (`exsanguination`, `thirst`, …). */
+  cause?: string;
 }
 
 export abstract class TestHarnessControllerBase extends CommandController<TestHarnessModel> {

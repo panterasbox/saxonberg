@@ -9,10 +9,9 @@
 # `sealedOnly: true` — the cask has to be bunged (`close cask`). An open
 # cask is a cask you are filling or emptying, not one that is working.
 #
-# ⚠ `ratePerDay: 0.022` is about forty-five game-days to `finished`, which
-# at this world's clock is a handful of real days. That is a TUNING
-# number, chosen so a player who casks a run can come back and find
-# whiskey inside a week of play rather than a season — the fiction's
+# ⚠ `ratePerDay: 0.022` is about forty-five game-days to `finished`. That
+# is a TUNING number, chosen so a player who casks a run can come back and
+# find whiskey inside a game season rather than years — the fiction's
 # twelve years is not available to us and pretending otherwise would just
 # mean nobody ever saw the end of it. Flagged for the user.
 #

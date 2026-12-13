@@ -12,14 +12,14 @@
  */
 
 import { GrammarApi } from '../../../../api/grammar';
-import { EngagedActController } from '../../../../lib/command/EngagedActController';
-import type { CommandContext, CommandModel } from '../../../../api/command';
+import { EngagedActController, type DoneWords } from '../../../../lib/command/EngagedActController';
+import { CommandApi, type CommandContext, type CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
 import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { TreatmentDone, TreatmentRefusal } from '../../../../lib/vitals/Vitals';
-import type { Trauma } from '../../Condition';
+import type { StabilizingAct, Trauma } from '../../Condition';
 
 type Composed = ReturnType<typeof Mml.compose>;
 
@@ -86,24 +86,69 @@ export default class TreatController extends EngagedActController<TreatModel> {
       ...(model.for ? { named: model.for } : {}),
     });
     if (!plan.ok) {
-      this.say(context, TreatController.refusalLine(plan, patient, isSelf), plan.reason);
+      const line = TreatController.refusalLine(plan);
+      // ⭐ A reason with no words here is worded by its row (one-clock G4).
+      if (line === null) return this.refuse(context, plan);
+      this.say(context, line, plan.reason);
       return;
     }
-    await this.engageAct(context, plan, {
+    await this.engagePlan(context, plan, {
       beginSelf: () => Mml.compose``,
-      onRefused: (r) => Mml.fromMarkup(Mml.escape(TreatController.refusalLine(r, patient, isSelf))),
-      onDone: (f) => TreatController.doneWords(f, giver, patient, isSelf),
+      onRefused: (r) => {
+        const line = TreatController.refusalLine(r);
+        return line === null ? null : Mml.fromMarkup(Mml.escape(line));
+      },
+      onDone: (f) =>
+        f.kind === 'first-aid'
+          ? TreatController.firstAidWords(f.act, f.stoppedDying, giver, patient, isSelf)
+          : TreatController.doneWords(f, giver, patient, isSelf),
     });
+  }
+
+  /**
+   * ⭐ First aid's words are rows (one-clock D2, N5): the act, then — for a
+   * press that took a dying body out of its window — the second line; the
+   * room sees the act. Your own bleed has no room line of its own.
+   */
+  private static async firstAidWords(
+    act: StabilizingAct,
+    stoppedDying: boolean,
+    giver: Stuff,
+    patient: Stuff,
+    isSelf: boolean,
+  ): Promise<DoneWords> {
+    // A plural verb for a patient called *they* (only breathing's line conjugates one).
+    const they = act === 'rescue-breathing' && GrammarApi.pronoun(patient) === 'they' ? { they: 'yes' } : {};
+    const rows: { reason: string; facts: Record<string, unknown> }[] =
+      isSelf && act === 'pressure'
+        ? [{ reason: 'first-aid-pressure-self', facts: {} }]
+        : [{ reason: `first-aid-${act}`, facts: { patient, ...they } }];
+    if (act === 'pressure' && stoppedDying && !isSelf) {
+      rows.push({ reason: 'first-aid-saved-pressure', facts: { patient } });
+    }
+    const lines: Composed[] = [];
+    for (const { reason, facts } of rows) lines.push(await TreatController.row(reason, facts));
+    const self = lines.reduce((all, line) => Mml.compose`${all}\n${line}`);
+    const peers = isSelf ? null : await TreatController.row(`first-aid-${act}-seen`, { by: giver, patient });
+    return { self, peers };
+  }
+
+  /** One reason row's words; a row that will not word is a defect (P3). */
+  private static async row(reason: string, facts: Record<string, unknown>): Promise<Composed> {
+    const w = await CommandApi.wordReason(reason, facts);
+    if (w === null) throw new Error(`TreatController: the row '${reason}' did not word`);
+    return w.line;
   }
 
   private say(context: CommandContext, detail: string, reason: string): void {
     this.decline(context, Mml.fromMarkup(Mml.escape(detail)), reason, detail);
   }
 
-  private static refusalLine(r: TreatmentRefusal, patient: Stuff, isSelf: boolean): string {
+  /** The refusal's words, or null when its reason ROW words it (`no-wound`). */
+  private static refusalLine(r: TreatmentRefusal): string | null {
     switch (r.reason) {
       case 'no-wound':
-        return `${isSelf ? 'You have' : `${patient.getPresentation()} has`} nothing to treat.`;
+        return null;
       case 'wound-interior':
         return 'There is nothing to dress — the wound is inside.';
       case 'wrong-treatment':
@@ -150,7 +195,7 @@ export default class TreatController extends EngagedActController<TreatModel> {
   }
 
   private static doneWords(
-    f: TreatmentDone,
+    f: Exclude<TreatmentDone, { kind: 'first-aid' }>,
     giver: Stuff,
     patient: Stuff,
     isSelf: boolean,

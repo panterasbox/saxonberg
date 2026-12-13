@@ -1,0 +1,8 @@
+# A nap's end (one-clock D3, G6): the body wakes itself when the length it
+# chose is up — the same words for every length, the span the one chosen
+# (GrammarApi.spanInWords). Not said when anything else wakes it (a shake,
+# its name, harm) or when a logout's night took the nap over.
+facts:
+  span: text
+says: "You wake after {{ span }}, a little less tired."
+topic: self.body

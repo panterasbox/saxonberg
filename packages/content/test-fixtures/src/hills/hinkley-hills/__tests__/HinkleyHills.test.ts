@@ -382,8 +382,7 @@ describe('Hinkley Hills — the land-use gate', () => {
     installV1QuantityTagTables();
     buildAllModalities();
     WorldClockApi._resetForTesting();
-    WorldClockApi._setNowProviderForTesting(() => 50_000_000);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(50_000_000) * 1000);
     // The suburb is residential; the Registry annex is civic. Both are
     // exactly what world-seed's pack.yaml claims.
     seedParcel(SUBURB, 'residential');
@@ -603,8 +602,7 @@ describe('⭐ the acceptance walk: plant → tend → harvest → feed → again
     buildAllModalities();
     WorldClockApi._resetForTesting();
     walkNow = WALK_BASE;
-    WorldClockApi._setNowProviderForTesting(() => walkNow);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(walkNow) * 1000);
     seedParcel(SUBURB, 'residential');
     await bootParcels();
     vi.spyOn(PersistableApi, 'captureHostOf').mockImplementation(
