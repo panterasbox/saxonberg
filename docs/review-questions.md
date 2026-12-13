@@ -45,6 +45,11 @@ rights on the flats only because the owner asked.
 use: list the concept's synonyms and grep each (a poll is a *vote*: vote · ballot · position · tally · conviction).
 *Evidence:* court !774 built a poll store beside the shipped conviction engine's `positions`, the same per-voter,
 per-question record under a legislative name; review found it (*"I just want one solution for everything"*).
+⭐ **Answer the in-flight half with evidence, not a sentence** (2026-12-13): for every sibling branch, grep its
+requirements and plan for the build's nouns (`git grep -il '<noun>' origin/<branch> -- docs/requirements docs/plans`)
+and paste the hits, or the empty result, into *What already exists*. *Evidence:* launch world !861 and alpha places
+!870 built the same Market Street pack, booth and trade-only counters in parallel from the evening of 12-11. The
+requirements skipped the in-flight half, and the owner caught the overlap at review.
 
 ### R3. Would this make sense if the trade did not exist?
 If yes, it is a cross-cutting capability, and it gets its own build — never
