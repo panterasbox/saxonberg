@@ -1255,3 +1255,18 @@ line (`participation.md`) is left for the sweep — it points at a moved file un
 ⚠ **Deploy: a data reset** — the two collections are renamed with no migration (P22): `participation` and
 `participation_events` are dropped (the cache rebuilds from its log; the log is wiped nightly with `users` anyway),
 noted for the MR beside D160 and D164.
+
+### The audit batch's verification (2026-12-13)
+
+- Types build ✔; server tsc ✔ (~6 min), client tsc ✔ (~1 min), wire tsc ✔ (<1 min).
+- Unit: `FloorBodies.audit.test.ts` 19/19 (each pin red against the pre-fix source, then green); the floor, standing,
+  consumer, subject, forum, chat and golden suites green. The golden census re-recorded for the one new row (150).
+- `test:near` (vs origin/master, `--maxWorkers=2`): 7690 passed, 2 failed under load, both green alone —
+  `mql-subscription.wake-matrix` W8 (a 10 s matcher) and `GitLogic` publish; neither touches this batch.
+- Gates by name, all at or under their ceilings: schema, imports, module-scope, duck-typing, lib-statics (333),
+  object-verbs, world-reads (12), reason-rows, act-nulls, actor-claims, folders, test-content, wire-content,
+  controller-rows/-gates/-resolution/-mutations/-decisions/-functions, gates, boundary-roles, row-repeats, person-keys.
+- Drives from `reset:db`: the first run found `chamber` failing in both drives — D219's gate refused `subjectAt`
+  asked inside a world read (the system's frame); fixed (read in the floor's frame, unit-pinned). Then: census 10/10,
+  `floor-bodies` 13/13 (the guild drive, after Q-M1's ruling), `floor.dirty` 16/18 on a box at load ~15 (steps 9 and
+  18: 30 s dispatch timeouts) and **18/18** on the rerun (10 min).
