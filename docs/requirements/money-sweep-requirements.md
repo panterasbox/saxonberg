@@ -208,7 +208,7 @@ connections on one account (the harness's second session) — `instant`.
 4. `player` `instant` — `clock off` racing the roster tick: one wage. With no account: paid in coin, said so (Q2).
 5. `player` `instant` — `house payroll` to a non-employee and over the wage: refused (Q3); the clerk claims the
    house's own bounty: refused; the house card from a dead holder: refused.
-6. `player` `instant` — a cash TPA fare from a ⊙5 purse with a forced posting failure: no coin burned, no τ drawn,
+6. `player` `instant` — a cash TPA fare from a purse of coin with a forced posting failure: no coin burned, no τ drawn,
    refused in words.
 7. `instant` — 25 businesses take the perpetual's first touch at once (the #209 probe): supply = target, cached
    balances = ledger replay.
