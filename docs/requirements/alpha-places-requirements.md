@@ -397,11 +397,13 @@ ticket and Saxonberg on the guild's (W11b — the Teleport Authority hands every
 2. *(instant · player)* In Dave's hours, asked for work, Dave takes the newcomer on and hands a ticket to Market Street;
    the board shows *Market Street free ✓ ticket*. `teleport market` from the lounge: the first-jump line, *Your pass
    records Market Street.*, then the booth's inside, the ticket gone; `go out` → Market Street's corner, with the booth
-   in the room. A second `teleport` later says nothing of itself.
-3. *(instant · player)* A bystander on the corner sees *The console in the TPA booth chimes, and X steps out.*, and
-   *X steps into the TPA booth. The console chimes.* when they leave.
-4. *(instant · player)* At Goodkin's: `bank deposit` then `bank withdraw 5` — *Hello, neighbor.* / *There you go,
-   neighbor.*, and the balance moves.
+   in the room.
+3. *(instant · player)* At Goodkin's: `bank deposit` then `bank withdraw 5` — *Hello, neighbor.* / *There you go,
+   neighbor.*, and the balance moves. (Before any paid ride: the way home costs ⊙1 and the Arrival Note's coin cannot
+   make change for it — #312, the owner's — so the account pays it.)
+4. *(instant · player)* A bystander on the corner sees *X steps into the TPA booth. The console chimes.* as they ride
+   home — a second jump, which says nothing of itself to the rider — and *The console in the TPA booth chimes, and X
+   steps out.* when they come back.
 5. *(instant · staged)* **The guild's ticket:** `job apply` to the guild's ad, and the Prime Minister admits them — the
    new member reads *You've been admitted to the Moderators' Guild.* and then *A TPA ticket to Saxonberg comes with your
    membership.*, holds the ticket, and the lounge's board shows *Saxonberg free ✓ ticket*. A newcomer who is not a member

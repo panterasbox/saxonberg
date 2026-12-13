@@ -24,7 +24,7 @@
  * - **ana** — a new player from the lounge: Dave's ticket and Market Street
  *   (2–4), the guild and its ticket (5), then Saxonberg's walk and the
  *   Buttonwood (6, 7), and her pass after the restart (12).
- * - **wil** — a bystander on Market Street's corner (3).
+ * - **wil** — a bystander on Market Street's corner (4).
  * - **tia** — a newcomer, not a member: the board refuses her Saxonberg (5);
  *   a stranger in Saxonberg, refused at every keyed door; tips from the
  *   Arrival Note's coin.
@@ -60,7 +60,7 @@ import {
   advanceToHour,
   restartWorld,
   tire,
-  nourish,
+  nourishCast,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
@@ -378,8 +378,9 @@ function bartenderWord(look: string): string {
 /** A jump of the clock leaves a body tired and hungry; rest and feed it (organism-sleep's harness). */
 async function rested(...who: Session[]): Promise<void> {
   for (const s of who) {
+    // By the name it goes by: a char-gen newcomer's is not its handle.
     await tire(nameOf(s), 0);
-    await nourish(s);
+    await nourishCast(nameOf(s));
   }
 }
 
@@ -476,7 +477,7 @@ suite('alpha places — the booth and the jump', () => {
     expect(board, board).toContain('Ride with `teleport <stop>`.');
   }, 180_000);
 
-  it("step 2 [instant · player] — Dave's ticket; `teleport market`: the first-jump line, inside the corner booth; `go out` to the corner; the next jump says nothing of itself", async () => {
+  it("step 2 [instant · player] — Dave's ticket; `teleport market`: the first-jump line, inside the corner booth; `go out` to the corner", async () => {
     // Inside Dave's hours (from noon), and the jump's rest owed.
     await advanceToHour(15);
     await rested(ana);
@@ -497,45 +498,20 @@ suite('alpha places — the booth and the jump', () => {
     const corner = await looks(ana);
     expect(corner, corner).toContain(phraseOf(CORNER));
     expect(corner, corner).toMatch(/TPA booth/);
-    // The second jump: nothing about the jump (W9), and never the first-jump line again.
-    await walk(ana, 'booth');
-    const again = (await say(ana, 'teleport lounge', 1_200)).text;
-    note(`step 2 second ride: ${again.slice(0, 200)}`);
-    expect(again, again).not.toContain(CHIME);
-    expect(again, again).not.toContain('You pull the lever');
   }, 300_000);
 
-  it('step 3 [instant · player] — a bystander on the corner sees the arrival step out, and the departure step in and chime', async () => {
-    wil = await at(uniqueHandle('ap-wil'), CORNER);
-    await wil.drainProse();
-    // ana again — Market Street is on her pass now (step 2).
-    expect((await say(ana, 'teleport market', 1_200)).text).not.toContain(CHIME);
-    await walk(ana, 'out');
-    const arrival = await heard(wil);
-    note(`step 3 arrival: ${arrival}`);
-    expect(arrival, arrival).toMatch(/The console in the TPA booth chimes, and .+ steps out\./);
-    await wil.drainProse();
-    await walk(ana, 'booth');
-    expect((await say(ana, 'teleport lounge', 1_200)).text).not.toContain(CHIME);
-    const departure = await heard(wil);
-    note(`step 3 departure: ${departure}`);
-    const m = /(\S.*?) steps into the TPA booth\.(.*)/.exec(departure);
-    expect(m, departure).toBeTruthy();
-    // Two moments, in that order: the step in, then the chime.
-    expect(m![2], departure).toContain(CHIME);
-  }, 180_000);
-
-  it("step 4 [instant · player] — Goodkin's: deposit, withdraw 5 — *Hello, neighbor.* / *There you go, neighbor.* — and the balance moves", async () => {
-    // From the lounge (step 2 rode back), out to the corner and into the branch.
-    expect((await say(ana, 'teleport market', 1_200)).text).not.toContain(CHIME);
-    await walk(ana, 'out', 'north');
+  it("step 3 [instant · player] — Goodkin's: deposit, withdraw 5 — *Hello, neighbor.* / *There you go, neighbor.* — and the balance moves", async () => {
+    // ⚠ Before any paid ride: the way home costs ⊙1, and a newcomer's
+    // Arrival Note coin cannot make change for it (#312, parked for the
+    // owner) — an account at Goodkin's pays the fare by card.
+    await walk(ana, 'north');
     expect(await looks(ana)).toContain(phraseOf(GOODKIN));
     const opened = (await say(ana, 'bank open')).text;
-    note(`step 4 open: ${opened}`);
+    note(`step 3 open: ${opened}`);
     const before = await balance(ana);
     // ⚠ The transcript types `bank deposit 20`; the shipped argument is a coin
     // stack (`bank deposit coins`), so the drive deposits what the newcomer
-    // carries — the Arrival Note's coin, less any ride.
+    // carries — the Arrival Note's coin.
     const deposited = await say(ana, 'bank deposit coins');
     expectOk(deposited.r);
     expect(deposited.text, deposited.text).toMatch(/Hello, neighbor\. You deposit .+\. There you go, neighbor\./);
@@ -545,7 +521,33 @@ suite('alpha places — the booth and the jump', () => {
     expectOk(withdrew.r);
     expect(withdrew.text, withdrew.text).toMatch(/Hello, neighbor\. You withdraw 5 zorkmids in cash\. There you go, neighbor\./);
     expect(await balance(ana)).toBe(afterDeposit - 5);
-    note(`step 4: balance ${before} → ${afterDeposit} → ${afterDeposit - 5}`);
+    note(`step 3: balance ${before} → ${afterDeposit} → ${afterDeposit - 5}`);
+    await walk(ana, 'south');
+  }, 180_000);
+
+  it('step 4 [instant · player] — a bystander on the corner sees the departure step in and chime, and the arrival step out; the second jump says nothing of itself', async () => {
+    wil = await at(uniqueHandle('ap-wil'), CORNER);
+    await wil.drainProse();
+    await walk(ana, 'booth');
+    const home = await say(ana, 'teleport lounge', 1_200);
+    note(`step 4 ride home: ${home.text.slice(0, 200)}`);
+    expectOk(home.r);
+    // The second jump: nothing about the jump (W9), never the first-jump line again.
+    expect(home.text, home.text).not.toContain(CHIME);
+    expect(home.text, home.text).not.toContain('You pull the lever');
+    const departure = await heard(wil);
+    note(`step 4 departure: ${departure}`);
+    const m = /(\S.*?) steps into the TPA booth\.(.*)/.exec(departure);
+    expect(m, departure).toBeTruthy();
+    // Two moments, in that order: the step in, then the chime.
+    expect(m![2], departure).toContain(CHIME);
+    await wil.drainProse();
+    // Back out on her pass (Market Street since step 2).
+    expect((await say(ana, 'teleport market', 1_200)).text).not.toContain(CHIME);
+    await walk(ana, 'out');
+    const arrival = await heard(wil);
+    note(`step 4 arrival: ${arrival}`);
+    expect(arrival, arrival).toMatch(/The console in the TPA booth chimes, and .+ steps out\./);
   }, 180_000);
 
   it("step 5 [instant · staged] — the guild: `job apply` to its ad, the Prime Minister admits — and the new member holds a ticket to Saxonberg, told after the admission; a non-member's board has no way there", async () => {
