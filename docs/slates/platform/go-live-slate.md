@@ -595,12 +595,12 @@ capacity (!817), the first hour (!821), the capital faucet (!822).
 | 5 | **The front door** | the age question (#261); the terms and privacy links; the **Link Twitch / Kick** buttons in Settings (the faucet credits linked identities); the starter phone posting on arrival; a fresh look at the forum client (Roundup gap 8) | what a newcomer touches first |
 | 6 | **0c — capital for the demo** | bounties, the time deposit, the escrowed raise ([capital-allocation-slate](../society/capital-allocation-slate.md)) | after the money audit — it moves zorkmids between members |
 | 7 | **Show night** | the rundown, `rodney agenda load`, the chapter button, the Stream Deck page (§ 7) | wanted for the January shows, not blocking |
-| 8 | **The launch walk** | one sweep of the whole launch world, fixing first-visit bugs as found (Roundup gap 6) | last — once 1–7 stand |
+| 8 | **The labor record** (recording only, mints nothing) | the GitLab login link; the git projection of authorship over code and pack content (blame, recency, move detection) mapped to Compact characters; the census of past mechanical commits; the first `@law` wave on the clauses the alpha drives touch, with clause tests and the ratchet lint ([labor-standing-slate](../society/labor-standing-slate.md) § 9c *The backfill*) | Make runs at alpha with draw, not only merit awards and bounties; after the front door, before the walk |
+| 9 | **The launch walk** | one sweep of the whole launch world, fixing first-visit bugs as found (Roundup gap 6) | last — once 1–8 stand |
 
 **After launch, or when a lane is idle:** the game MCP (tokens; contribution reporting —
 [publication-slate § 2](./publication-slate.md)), the moderation seats for the show's crew and the floor's deputies,
-the launch prison, labor attribution as recording only (#247, the git backfill — attribution-slate § The labor
-question).
+the launch prison (labor attribution moved into the queue as item 8, 2026-12-12).
 
 **The owner's own:** the Twitch and Kick keys on the live box (#65); the Discord icon (the hex —
 [brand](../../design/brand/README.md)); registering the trademarks.

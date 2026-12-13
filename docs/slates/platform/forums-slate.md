@@ -10,6 +10,9 @@
 > root-entry shape (thread flag vs. distinct type; link-vs-text submission)
 > · reactions on entries
 > **Size:** a wave
+> ⭐ **Fully featured forums** (the editor ladder, rich content, media ingest, the Reddit-standard features,
+> moderation by reach) are designed in [forums-full-slate](forums-full-slate.md) (2026-12-11); it answers
+> this slate's *reactions on entries* as a persisted summary.
 
 Working slate for the **forums** subsystem — durable, addressable,
 multi-author boards that ride the aether implant. The governing claim:

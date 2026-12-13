@@ -10,6 +10,8 @@
 > a linkable/login provider (a `@`-seed still rejects
 > `character-youtube`) · LLM name-refraction
 > **Size:** a tail
+> ⭐ **Superseded in shape (2026-12-11)** by [account-links-slate](account-links-slate.md): one `account_links`
+> collection and a provider catalogue replace the per-provider collections and `users` FKs; this slate's residue moves there.
 
 The original proposal generalized the Google-only auth spine into a
 multi-provider one and added `TwitchProfile`. That work, and more than

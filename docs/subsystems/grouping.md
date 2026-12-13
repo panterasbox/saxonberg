@@ -286,6 +286,15 @@ The role vocabulary is the coarse common set: `'owner' | 'admin' |
 'member'`. Source systems wanting richer hierarchies model them
 internally — the facade returns the coarse role.
 
+⭐ **A player's groups are held resident.** `Contacts.refreshGroups()`
+reads the managed groups listing the player (by identity path or
+`playerId`) at `Avatar.enter`, and each group's change hook keeps
+`residentGroups()` current. Renown's group scope reads those in memory —
+either side's resident groups that list the other — rather than querying
+`groups` once per listener (audience-writes D6; the old
+`GroupApi.sharedManagedGroups` is retired). An NPC holds no resident
+groups, so two NPCs share no managed group in renown's eyes.
+
 ## The owner — a typed principal
 
 `Group.owner` is a **`GroupOwner`**, the `ParcelOwner` shape one

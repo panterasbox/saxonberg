@@ -25,6 +25,8 @@ simulates bladders is the one that feels like a tamagotchi).
 
 ## Doctrine
 
+- ⚠ **Superseded** (2026-10-20, made real 2026-12-12 — [sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md)
+  § 1, § 1a): **every body produces waste**, and a toilet becomes a real fixture. The line below is history.
 - **No waste** — shipped as decided: the toilet is prose-LOD and
   composes no capability mixin
   ([furnishing.md § The LOD ladder](../../subsystems/furnishing.md)).
@@ -58,11 +60,56 @@ simulates bladders is the one that feels like a tamagotchi).
    changing, stashing, hiding, the quiet conversation. The
    immersive-sim lesson: the bathroom is secretly a gameplay room.
 
+## ⭐⭐⭐ The restroom guideline — where one goes, and what form (2026-12-12) **[DECIDED — the owner: *"yes write it up"*]**
+
+The owner: *"We need to decide what our guidelines are for restrooms in content … it feels weird to make a bank or something
+that's like 1 room for the whole bank, and then 1 room for the restroom. But if the bank is like 5 rooms and 1 of them is
+the restroom then it doesn't feel so off. I dunno, it's up to every content author in the end, but I feel like we should
+have some recommended format to try to encourage continuity between areas."* Waste is real
+([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1a–1c), so the LOD ladder below — written
+when it was not — needs this on top: a restroom that is only a sentence cannot be used. **A recommended format — the
+grain, not a rule**; an author may depart from it.
+
+**1. Whether a place has one follows from how long people stay** — what decides it in life (a bank has no public restroom
+because nobody stays; a bar does). At 4.25× a body goes about twice a session ([pace-slate](../engine/pace-slate.md) § 5a):
+
+- **places you pass through** — a bank branch, a shop counter, a ticket window: **none for the public**;
+- **places you stay** — a bar, a café, a theater, the lounge, a courtroom you sit in all afternoon: **yes**;
+- **workplaces** — a staff restroom (staff stay all shift);
+- **anywhere food is made or served** — **a basin for the staff** (food safety — the fecal-oral lesson, § 1c);
+- **homes** — always: most business happens at home (the bathroom archetype ships);
+- **the wild** — your business.
+
+**2. Its form follows the building's size:**
+
+| the place | the restroom |
+|---|---|
+| a small place you stay in (a café, a small bar) | **a WC closet** — one lockable, one-person enclosure off the room, placed as a prop (the TPA booth's pattern — fast-travel-slate § *The TPA console*): a door at the back, not a whole room |
+| a bigger place or a crowd (the lounge, a courthouse, the prison, an office) | **a restroom room** with stalls and basins |
+| a district | **a public convenience** — the city's (3) |
+| a home | its bathroom |
+
+**3. Public conveniences are civic infrastructure, and that is a lesson** — civic infrastructure *redistributes a private
+capability* ([design-lenses.md](../../design-lenses.md) § 7): a city that builds public restrooms lets everyone relieve
+themselves; a city that does not gets *customers only* signs, alleys used as toilets, soiled streets and disease. A city
+**may** build them per district — the floor's to legislate — and the consequences of not are honest.
+
+**4. The alpha:**
+- **the lounge and Dave's Bar** — the downstairs restroom serves both (lounge-slate § *The restroom*);
+- **Market Street** — shops you pass through: none (its sewer is unmodelled anyway);
+- **Saxonberg** — a **WC closet** in the Buttonwood (a café); **staff restrooms** at the Post, the Studios and the
+  watch-house; **a restroom** in the Courthouse; **bathrooms** in Residence Row's homes; **none** at the Central Bank; and
+  **one public convenience on the Square** — the city's own choice ([saxonberg-city-slate](./saxonberg-city-slate.md));
+- **the prison** — the cell's toilet ([prison-slate](../society/prison-slate.md) § 0i).
+
+Who may use which restroom stays **the localities' to legislate** (§ *The bathroom debate*, below) — the kernel ships no
+access rule.
+
 ## The LOD ladder [DECIDED]
 
 | Rung | What ships | Where |
 |---|---|---|
-| **Detail** | a prose detail ("a washroom door behind the counter"), not enterable | **the default for 1–2 room venues** |
+| **Detail** | a prose detail ("a washroom door behind the counter"), not enterable | ⚠ *was* the default for 1–2 room venues — now a **WC closet** where people stay (§ *The restroom guideline*) |
 | **Fixture** | a washstand/tap in the room | venues where the function matters but a room doesn't (aid post, kitchen) |
 | **Room** | a real restroom, cloned from the archetype set | gridded buildings |
 | **Venue** | **the bathhouse** — a social institution and a real business (attendant, employment, services, regulars) | one per city says more than four hundred closets |

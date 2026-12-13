@@ -372,8 +372,9 @@ Courthouse lot rising later — Court Street now holds the court, the record and
 **the moderators' guild hall**. Both show who is on shift and how deep the queue is (the windows test). ⭐ **The watch-house has two rooms** (the
 owner, 2026-11-29): a **public front room** — the conduct code on the wall, the Constabulary's part of the unnamed public
 log, a report desk (`report` works anywhere; this is where you would *go*) — and a **constables' back room** (key with
-the seat: shifts, the queue, a quiet place). ⛔ **No lockup**: a hold never confines a body; confinement is only a
-sentence, served at the Compact's facility after a court (moderation § 14a). The floor's
+the seat: shifts, the queue, a quiet place). ⛔ **No lockup** — the watch-house holds no one. ⚠ *Revised 2026-12-12:* a hold **may** confine, at the Compact's
+facility, only with a case open and under a cap ([prison-slate](../society/prison-slate.md) § 0g); the cells are the
+facility's, never the watch-house's. The floor's
 Sergeant at Arms's office rises inside the Assembly hall (§ 8h); the Post keeps its newsroom.
 
 ## 8f. The guild hall (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
@@ -535,7 +536,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
 1. **The Square** — a great level field of pale granite, swept to the joints; **the empty plinth** at its center, built
    for a statue no one has chosen (the people will decide who stands there, or whether anyone does); pale stone and
    columns keeping a respectful distance; the Mall north to a white house behind a fence; **Chamber Row south behind
-   scaffolding and sheeting** (rises with the floor); **the TPA booth on the west side** (one; painted the city's dark
+   scaffolding and sheeting** (rises with the floor); **the TPA console, in a booth, on the west side** (one; painted the city's dark
    bronze-green) at the foot of steps that lead up to the TPA headquarters' empty lot; Court Street and the Central Bank
    east; along the north edge, the Buttonwood's awning and the Post's windows; flagpoles (the flag is the Compact's to
    choose); *"the scale is a little too large for the number of people in it."* The booth is a prop, not a room.
@@ -581,7 +582,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     not serve people, it serves the money."* No counter, no NPC.
 12. **A Street — Residence Row** — six red-brick row houses with colored doors (the yellow one is number 4), stoops and
     boot scrapers, lindens behind a fence. **The six units open in the alpha** (the owner) — **the alpha's only real
-    beds: a lease on Residence Row is the first thing worth buying**, the lounge couch the free night. **One NPC, the
+    beds: a lease on Residence Row is the first thing worth buying**, the lounge's cushioned floor the free night. **One NPC, the
     letting agent**, in the lettings office at number 1 (LETTINGS — RESIDENCE ROW — ENQUIRE WITHIN), leasing by the
     shipped residence lease (Seznick House's precedent; cf. #203). The units are the city's; the rent is the city's.
 
@@ -637,6 +638,20 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
   string lines on pegs marking out buildings, a tripod with nothing on it. **The prison's site, which never says so** — the
   city's identity is not its prison, and a lot announcing one would be decoration before its time.
 - **The TPA headquarters** — not a room: the bare platform at the top of the Square's west steps.
+
+## 8n. The Tidewater and the embankment (2026-12-12) **[DECIDED — the owner]**
+
+Every body produces waste before the alpha, so the city needs a sewer, and a sewer needs a river
+([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) § 1c). **The Tidewater** — a broad tidal
+river along the city's west edge, as the Potomac runs past the Mall. **The embankment** is one new room: a stone quay above
+the water, the river rising and falling through the day; its exit from the city is the room author's. The city's
+**intake is upstream** and **the sewer's outfall downstream**; the prison drains to the city's sewer.
+
+## 8m. Who reaches Saxonberg in the alpha (2026-12-12) **[DECIDED — the owner]**
+
+Only moderators: the Moderators' Guild is a TPA ticket agency and issues a Saxonberg ticket on joining; a first trip
+registers the stop for good, and a mod who leaves keeps it. Saxonberg is on no one's starting list.
+[fast-travel-slate](../engine/fast-travel-slate.md) § *Ticket agencies*.
 
 ## 9. Open
 

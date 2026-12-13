@@ -84,3 +84,36 @@ Checked against real animal sleep at requirements; these are true and not modele
 candidate) · `docs/subsystems/behavior.md` · physiology-slate Part 7d (loud
 noise wakes; a stealth contest against a sleeper) ·
 `docs/subsystems/sleep.md` § History.
+
+## ⭐⭐ A player's sleep at 4.25× — the fallout of one clock (2026-12-12) **[DECIDED in shape — the owner]**
+
+The owner, on the clock change ([pace-slate](./pace-slate.md) § 5a): *"The only problem with all this is sleep now. How much
+real time do you need to sleep and how often, because people will multiplay if they have to sleep their chars while they
+want to be playing."*
+
+| | game time | real time at 4.25× |
+|---|---|---|
+| awake before tiredness is felt | ~16 h | ~3¾ h |
+| awake until exhausted | ~24 h | ~5½ h |
+| a full night (8 h refills the pressure) | 8 h | ~1 h 53 m |
+| a logout that is a full night | ≥ 8 h | ≥ ~2 h |
+
+1. **Most players never sleep in session** — a logout is the night ([sleep.md](../../subsystems/sleep.md) § The night), so a
+   daily player wakes rested every time; a 2–3 hour session never nears tired.
+2. **Marathon players** (past ~4 real hours) tire: sleep in game (~2 real hours), log out, or **switch characters**.
+3. ⭐ **Multiplay is fine — healthy, even** (the owner: *"I'm actually not bothered by multiplay … I actually think playing two
+   characters is kind of healthy. It allows you to experiment with your alt and makes you care more about your main"*). One
+   **Compact character** per account carries the vote and the labor and capital standing, so an alt buys no political
+   weight. ⚠ *Open (the owner: "we might want to revisit this!")*: **every character accrues its own consumer standing**
+   today ([participation.md](../../subsystems/participation.md)) — whether that should stay per character is a question for
+   the standing design ([standing-ledger.md](../../subsystems/standing-ledger.md)).
+4. **Naps** — real naps restore part of the pressure (20 minutes noticeably; 90 minutes a full cycle). At 4.25× a 90-minute
+   game nap is ~21 real minutes: a marathoner's short break instead of a two-hour one.
+5. ⭐ **Caffeine** (the owner: *"we definitely want caffeine in the game"*) — it blocks the chemistry of sleepiness, so it
+   **pushes tiredness back**, and the crash comes harder when it wears off. Dave's Bar sells coffee at 1z. A real choice: stay
+   up on coffee, pay for it later. (Caffeine is in [pharma-slate](../trades/pharma-slate.md)'s alkaloids; the effect is
+   metabolism's to model.)
+6. **Soft caps, not walls** (the owner: *"the equanimity slate we just shipped now lets us have some real soft caps on this
+   sort of stuff, with conditions that just kick in automatically as your equanimity drops"*) — tiredness already feeds
+   equanimity ([mind.md](../../subsystems/mind.md) — `MIND_FEEDS`), so a body kept up too long degrades by the shipped
+   meter's own conditions, never by a refusal.

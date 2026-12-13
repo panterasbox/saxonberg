@@ -9,6 +9,8 @@
 > ([content-declaration-slate](../platform/content-declaration-slate.md) § 3).
 > Stream arrival (MR !655, 2026-11-24) shipped § 7's **program** as a document (owned through the pen,
 > feeds proven at attach) and a booth's desk → [livestream.md](../../subsystems/livestream.md).
+> ⭐ **2026-12-11:** channels are documents at paths and C-PAN is the Compact's channel under a Broadcasting statute —
+> [screens-and-channels-slate](../client/screens-and-channels-slate.md) § 5–6.
 > **Left:** ⭐ the broadcasting build — a full lens conversation and broadcasting economics over the program
 > (§ 7, 2026-11-23) · stations and receivers · propagation as the light model at another frequency · the station as a
 > business · spectrum law as Tier C · the radio-engineering hardware · ⭐ (§ 7) the two carriers — the aether

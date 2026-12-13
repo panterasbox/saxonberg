@@ -463,8 +463,9 @@ never small unless smallness is the point; no prose that claims a changing state
 | **the middle** | the greengrocer, the grocer |
 | **the far end** | the wine and spirits merchant; a narrow court with the restaurant supply store; the blind alley (the intertie) |
 
-1. **The TPA booth** — the TPA's standard terminal ([fast-travel-slate](../engine/fast-travel-slate.md) § The TPA booth):
-   an `ExitableVessel` on the corner as street furniture, the console and plate inside, the plain chime, one at a time.
+1. **The TPA console, in a booth** — the TPA's terminal is always the console ([fast-travel-slate](../engine/fast-travel-slate.md)
+   § The TPA console); here it is enclosed in a booth, an `ExitableVessel` on the corner as street furniture, the console
+   and plate inside, the plain chime, one at a time.
    It replaces the "terminal hall" (no separate room). Temporary here (§ 6n).
 2. **Market Street, the corner** — grey slabs, green iron lampposts with frosted globes, a green bench, unbroken
    shopfronts *"as though the street had been ordered whole from a catalogue and delivered in a single night"*; nobody

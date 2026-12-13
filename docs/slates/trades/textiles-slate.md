@@ -585,3 +585,43 @@ reads; anything a shoe "gives" derives from them or does not exist.
 - **The `clo` derivation under-reads real garments.** The arrival
   greatcoat — 3.5 kg of felted wool — derives 0.43 clo; a real greatcoat
   is near 2.
+
+## ⭐⭐ Nudity, undergarments and the culture of wearing them (2026-12-12) **[DECIDED — the owner]**
+
+Started from the lounge's cleanup (what gets left on its floor), and became a design for clothing culture.
+
+1. **Nudity is allowed** (the owner: *"I guess nudity is fine, we'll deal with it. I'd rather that than some weird
+   underwear rule no one pays attention to"*). There is **no implied-underwear rule** — the RPG convention that a body
+   with nothing on still wears underwear was proposed and declined. Decency is **house rules and law, never the engine**
+   (lens 4, *grain*): a venue may require clothes (*no shirt, no shoes, no service*), its staff enforce it, and a public
+   decency law is the floor's to pass.
+2. ⭐ **The client stays SFW** (the owner: *"we do want to keep things sfw in the client at least"*) — four rules about
+   what the GAME shows: the **narrator is plain** (an unclothed person reads *"wearing nothing"*; no anatomy, ever —
+   *invariant*); **generated pictures are always clothed** (the house style, [media.md](../../subsystems/media.md));
+   **uploads are moderated** (sexual and gore imagery banned for the 13+ audience —
+   [forums-full-slate](../platform/forums-full-slate.md) § 3); **what players type is the conduct code's** (sexual
+   content is against it, handled by report). Free text cannot be stopped by any clothing mechanic; the honest limit is a
+   rule with consequences.
+3. **Undergarments are ordinary garment rows — no underwear class, no slot** (lens 2: purpose emerges from which channel
+   a garment intercepts, as lab-coat-ness does). ⭐ **The physics already gives them a job** — the lens pass's finding:
+   sweat soils the INNERMOST layer (exertion; the night's sweat — [sleep.md](../../subsystems/sleep.md)), and washing
+   costs more for good cloth (wool felts at a boil and shrinks hot, washing fades dye —
+   [cleanliness.md](../../subsystems/cleanliness.md) § The wash). So a cheap, boilable linen layer that takes the sweat
+   protects the coat — why people for centuries wore linen shirts and shifts under wool. Derivable (lens 1); the demand
+   existed first (lens 6); a linen shift → a cotton undershirt → a wicking base layer answers the same `wear` (lens 5).
+4. **The culture: people wear undergarments, because it pays** — shown by what the world is made of, never a rule: the
+   cast wears layers, shops stock cheap linen undershirts and shifts, and laundry prices the difference. Going without is
+   allowed and costs more in washing and smell — a real trade-off, sometimes worth it.
+5. **Encouragement is honest consequence, surfaced:** sweat on the innermost layer (ships); the fabric's own wash cost
+   (ships — *to check*: whether washing cost differs by fabric beyond felting, shrinking and fading); `smell` reports
+   stale sweat, and NPCs react by their own temperament, never a hygiene score; **one teach-once line** the first time a
+   shirt reads sweat-soiled — *"A linen undershirt would take the sweat."* — silent until washing exists.
+6. ⭐ **Newcomers start with an undershirt** (the owner: *"yes undershirt"*) — the starting outfit should look like the
+   culture. A build item: a linen undershirt row, and `startingOutfit` in `packages/server/src/mud/config/char-gen.yaml`
+   (server config — a build agent's edit, not the master session's).
+7. **No laundry in the alpha** (the owner: *"there's no laundry in the alpha, that's crazy talk — not until there's
+   residences, and then it'll be a laundry room in Duncan Hall"*). Sweat still soils, honestly: alpha characters get
+   grubby and smell of stale sweat, nothing to wash it with. Two guards so it never becomes an unfixable penalty: **the
+   lounge's cushions do not keep dirt** (no soiled surface that rests worse — lounge-slate § *The alpha*), and **the
+   soiling hint stays silent** until washing exists. **If it becomes a problem, a laundromat goes on Market Street**
+   (the owner) — a self-service one fits the street's automat.

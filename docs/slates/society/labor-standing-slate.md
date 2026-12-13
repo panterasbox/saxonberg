@@ -379,6 +379,435 @@ curation, credited as such, not authorship of the work itself. The owner: *"I'm
 really not trying to get around copyright just trying to figure out where the rails
 are."*
 
+## 9c. ⭐⭐⭐ The alpha model — one unit, split between content and law (2026-12-12) **[DECIDED in shape — the owner]**
+
+The owner, before the alpha ships the lounge, Dave's Bar, Market Street and Saxonberg — all his: *"With that content, what
+labor standing should I be entitled to? … what standing is awarded by 'the machine' and what is awarded by discretion …
+how do we know I did any of this? Are there records we need to keep and backfill?"*
+
+### What shipped, and why the owner has earned nothing
+
+The draw ships ([influence.md](../../subsystems/influence.md) § The labor stock): every **recognized command** a real
+player types fires `CommandDispatchedEvent`; the labor tap reads the player's location, walks to the **covering zone**,
+asks the authorship ledger for **that zone row's author**, and appends `{author, actor, bucket}` — at most once per player,
+per author, per **10-minute bucket** (`labor.bucketSeconds` 600), never for your own content; standing is the sum, each row
+fading with a **14-day half-life** (`labor.decayHalfLife`). ⚠ But the authorship ledger is written only when content is
+saved **through the game** (an in-world edit, the CMS — [provenance.md](../../subsystems/provenance.md)); **content-pack
+installs record no author**. So every alpha place has no author on record, the draw finds nobody, and the credit goes
+nowhere — the pipe works; nobody's name is on the work.
+
+### The unit, and what it reaches
+
+1. **One unit per player per 10 minutes** of real activity — caused by their command **or deferred from it**: a cask set to
+   age, dough rising, a crop planted (the scheduler already carries the causing command's attribution — `ScheduleApi`).
+   Work no player caused (the weather turning over) earns nothing directly; its value shows when a player's act reads it.
+   (The owner: *"if everything is command based then things that happen outside of commands like on timers don't earn."*)
+2. ⭐ **The unit goes to the authors of everything the act touched** — **the place** (the zone), **the things involved**
+   (the sword's template row, wherever the sword is now — the owner: *"the most used sword in the game earns nothing for its
+   creator after being carried away from its origin"*), and **the code that ran**. Templates and modules alike are paths
+   with authors. Measured by **presence, never counts** — which paths took part, not how many calls (a busy loop would hum
+   loudest; Goodhart at the foundation).
+3. ⭐ **The unit splits between content and law** — **content** (the place and the things touched) and **law** (the code's
+   share, routed by the **clauses invoked** — the instrumentation's decorators name them — to the authors of the code that
+   satisfies each clause; the module path only identifies who wrote it). Module boundaries churn with refactors; **clauses
+   are stable meaning.** The split ratio is a **legal parameter**. Labor becomes *satisfying law that gets used* — the owner:
+   *"framing merit-based labor as the ability to recognize law and satisfy it with new content makes this measurement maybe
+   apt"* — and the legislature decides what is valued by writing law: the pen, all the way down. Every receipt names clauses
+   (*this unit: 60% the bar; 25% Teleport §2, Commerce §4; 15% the sword's maker*).
+
+### The binding — code to law, expressive
+
+The decorator that binds code to a clause declares (the owner: *"that declaration wants to express some weight as to how much
+that law carries the general request, and which maintainers should earn standing on it in which proportion … natural
+decay … declaring what path matters, module or template or anything else"*):
+- **the clause** it satisfies;
+- **its weight** — how much of an act's unit this clause carries, normalized across the clauses an act invokes;
+- **what it measures** — the module, the template, the place, or whatever else proves worth measuring;
+- **its maintainers and their proportions**;
+- **decay** — how fast old contributions fade against recent maintenance.
+
+⚠ **Declared shares are self-dealing waiting to happen** — whoever edits the binding could pay themselves. Part 12's rule
+holds (*measured, never declared* — [standing-mint-slate](./standing-mint-slate.md)): **by default shares derive from the
+record** (git history and the authorship ledger, with decay — a core system's shares follow who worked on it, and recently);
+**a declaration may override**, but the override is **an act on the record** — reviewed (the owner, until beta opens
+contributions), challengeable in court, shown on every receipt. This sits with § 5's *the contributor declares*: a
+declaration is a fact that must reconcile with the record and with other contributors' declarations.
+
+### ⭐⭐⭐ The binding's schema (2026-12-12) **[DECIDED — the owner: *"yes write it up"*]**
+
+The binding **extends the law decorator already designed** ([tech-tree-slate](./tech-tree-slate.md) § 6b): `@law(id)` on the
+method or class that computes a law, typed ids, **inert** (no outcome may depend on a description), read **statically** into
+a **projection document** — the canonical record — readable at runtime only behind the import gate; the call-security proxy
+already notes which `@law` methods an act called, for the receipt (§ 6d). **The labor tally is one more out-of-fiction
+reader of that projection**: the receipt says what ran; labor reads the same record to say who is credited.
+
+**Each field sits with whoever can be trusted to set it:**
+
+| field | set by | where | what it says |
+|---|---|---|---|
+| **`weight`** | **the legislature** | on the **clause** — a legal parameter, default 1 | how much this clause carries in an act. The owner framed it as *"how much that law carries the general request"* — a judgment of the law's **value**, so the law's; code declaring its own clause's weight would declare high |
+| **`coverage`** | the code | the binding — `@law(id, { coverage })` | how much of the clause **this** code implements, when several pieces satisfy one clause; default: equal among the bindings an act exercised |
+| **`credits`** | the code | the binding | what path counts for this law's share — **`code`** (the module's authors; default) or **`data`** (the authors of the rows the law consumed: a recipe satisfying the cooking law). The owner's *"declaring what path matters"* |
+| **`maintainers`** | the code — **override only** | the binding | by default the record decides (below); an override is written in code, so changing it is a commit — reviewed, on the record |
+| **who, and in what share** | **the record** | measured | git history over the binding's code — a core system's shares follow who worked on it |
+| **decay** | **the legislature** | **one global half-life** — a legal parameter | never per binding (an owner would set *never*); whether an original creator keeps a floor is a legal parameter too |
+
+**How one act's unit splits:**
+1. the **content share** (a legal parameter) → the authors of the place and the things the act touched;
+2. the **law share** (the rest) → across the **clauses the act invoked**, by each clause's **weight**;
+3. each clause's part → across **its bindings the act exercised**, by **coverage**;
+4. each binding's part → across its **maintainers**, by **measured share**, decayed.
+
+**Two guards, built in:**
+- **A binding counts only if its clause's tests pass** against that code (still-to-work-out item 2, verification);
+- **Everything is read from the static projection**, never from code at runtime — the labor tally keeps the same gate: no
+  outcome may depend on a description.
+
+### ⭐⭐ Verification — a binding earns only when a test of its clause shows it working (2026-12-12) **[DECIDED in shape — the owner: *"I'm fine to really go along with anything, this is all quite experimental … until I see it running it's hard to have an opinion"*]**
+
+The spirit of the codification bounty ([separation-of-powers-slate](./separation-of-powers-slate.md) § 7h — per clause, once
+codified **and past a challenge window**; work struck down earns nothing), made continuous.
+
+1. **A clause test** is a **behavioral test of the clause's acceptance criteria** — what the world does, never *this function
+   exists* (legal-code-slate § *Three layers*: requirements cite clauses → acceptance criteria observable from outside → tests).
+   It names its clause with the same typed id `@law` uses, so a renamed clause breaks the test at compile time.
+2. ⭐ **Verification is derived, never declared** — the receipt's proxy recorder runs in tests too, so a passing clause test's
+   record shows **which `@law` bindings actually ran**. **A binding is verified when a passing test of its clause exercised
+   it.** Code that does not do the clause's work never runs in its test, and never verifies.
+3. **Checked at the suite runs a build already does** (code-complete, finalize); the projection document records per binding
+   *verified at commit X by tests Y*, and the game reads the projection of the commit it runs — verification ships with the
+   deploy.
+4. **A failing test stops a binding's earning from that deploy on** — what it earned stays (and decays as ever); fix it, it
+   resumes.
+5. ⭐ **Challenges — the defense against fake tests.** Anyone may challenge a binding in court with a failing scenario (*"this
+   code claims the Commerce clause and does not do X"*); upheld, **the binding's credit since its verification is reversed** —
+   reversal lines on the record, nothing erased. The bounty's challenge window, continuous.
+6. **A clause with no verified binding** (most, at first) — **its share falls back to the content share**: nothing stranded.
+   The law share grows as the instrumentation and its tests land. **At alpha** that is nearly everything — and all the
+   owner's either way.
+7. **One valuation per clause** — a clause's draw `weight` **defaults to its support at enactment**, the number the
+   codification bounty already weighs it by; the floor may change it.
+
+### ⭐⭐ Concentration — code multiplies, content is consumed (2026-12-12) **[DECIDED — the owner: *"write it up"*]**
+
+The owner: *"if you're working on core code you can earn more, and that's how it should be. But it also could run away … such
+that wizards basically control the entire chamber and ordinary content authors don't feel like they have any influence as
+labor, when they're the base we really rely on more than new mixins … a steady flow of new stories to explore is what keeps
+live service games successful … In past designs I had the labor chamber divided into two bodies, public vs private coders.
+I'm not sure that still fits … wizards vs non-wizards is more a downstream effect than a cause."*
+
+- **The cause is leverage** — one mixin takes part in thousands of acts across endless content; one story in the acts within
+  it. Wizards are only who writes the multiplying kind of thing.
+- **Collectively it is already bounded** — the law share is all code can ever earn as a class, and it is a legal parameter:
+  at 75/25 content authors hold three-quarters of Make, however few the wizards.
+- **Per head it is not** — that share among a handful makes each a heavyweight; a standing-weighted Labor House lets a few
+  outvote a crowd.
+
+⭐ **Not constitutional text.** Art. III.4 already says *"Each chamber counts by a method the law sets for it. No law changes
+a chamber's method unless that chamber passes it."* — so the Labor House's method is a statute (the Votes Act, art. 4), and
+III.4 entrenches it: changing it takes a vote that passes under the method itself.
+
+1. **The Labor House counts by a double majority** — a measure passes Labor only when, among the ballots cast, yea outweighs
+   nay **by labor standing** (the house's count today) **and** yea outnumbers nay **by head**, one ballot per account. The EU
+   Council's rule (states and population). Merit still counts; a few heavyweights cannot pass what most laborers oppose, nor
+   a crowd what most of the standing opposes; nobody is classified (one person may be both kinds).
+2. **Who counts by head** — an account whose current labor standing is at least a floor — **a legal parameter, starting at
+   100 units** (about five resolved reports, or a small slice of a week's draw): real work, not much of it.
+3. **Defending the head count** — heads are accounts, so the test is only as strong as one person, one account; splitting
+   real work across accounts to win heads is self-dealing and the court's, and each extra account must earn the floor through
+   content people play or reports resolved.
+4. **Recusal reaches both tests** — a recused ballot (§ *Conflict rules*) counts toward neither.
+5. **The quorum is unchanged** — measured in standing, as the shipped tally does; the head test can only block, never pass
+   alone, so low turnout only makes blocking easier.
+6. **The split stays content-heavy, 75/25** within draw (§ *The pool and its split*) — it caps what code earns as a class;
+   the double majority answers the per-head problem the split cannot.
+7. **At alpha it already bites** — the owner at ~20,000 standing, the moderators at hundreds each but more of them: the mods
+   by head can block his measures in Labor, he can block theirs by standing; a bill needs only two of three houses, so a split
+   Labor House does not stall the floor.
+8. **Set aside:** a **concave weight** (the capital house's shape — only softens), and **two sub-chambers** (the earlier
+   public/private coders design — the strongest protection, but a line between kinds of laborer that keeps missing the cause,
+   which is leverage).
+
+**Altitude:** the double majority — **invariant** (entrenched by III.4); the 100-unit floor — a **legal parameter**. Text:
+Votes Act art. 4 (4.1–4.3, uncodified until the floor's tally counts heads).
+
+### ⭐⭐ Share derivation — who wrote it, and how often it was needed (2026-12-12) **[DECIDED in shape — the owner: *"I guess this is fine"*]**
+
+**Where `@law` goes.** On **the methods where a law's rule actually lives** — as many as the law spans (the owner: *"not
+every law is a single method call"*); each annotated method is a **binding** of its clause, and the clause's part splits
+among them. **Not every method in a call stack**: controllers, persistence, security and the proxy plumbing implement no
+particular law — they carry everything — so they earn through **the maintenance faucet** (per fix) and the codification
+bounty, never a share of every unit (which would seat the framework's authors on every unit in the game). **Class-level
+only when the class is the law's unit** (a small mixin whose whole job is one rule); a large class spans many laws, so
+method level is the default.
+
+**How often a binding was needed — a flat list per execution** (the owner: *"in my mind … ExecutionContext, and there's
+basically just some flat list of laws that fired in that stack … how do you really weight 1000 vs 3 … probably just a flat
+laws-per-exec"*):
+- **per execution, a flat, deduplicated list** of the bindings that fired in that execution context — fired 1,000 times or 3,
+  it appears once; loops cannot matter (counting calls would pay the slowest implementation most — Goodhart);
+- **across a player's 10-minute bucket, the lists add up** — a binding on all 12 executions' lists outweighs one on 3. That is
+  the only *how often*: how many executions needed it.
+
+**Who wrote it — surviving lines, weighted by recency.**
+- **The unit**: `git blame` over **the annotated method's body** — who last wrote each line still there. It measures who the
+  code currently belongs to and cannot be farmed without the work staying (commit counts reward tiny commits; churn rewards
+  rewriting back and forth).
+- **Recency**: each line weighted by age at **the one global half-life** (a legal parameter — § *The binding's schema*);
+  recent maintenance counts more, original work never reaches zero.
+- **An original creator's floor** — a legal parameter: a system's founder keeps a minimum share after many hands.
+- **Three corrections**: **mechanical commits are ignored** (a formatting pass, a rename sweep, a codemod — git's ignore list,
+  entered by a marker in the commit message, reviewed like any change); **an agent's commits credit the human behind them**
+  (authorship is the labor plane, never the tool); **deleting code earns nothing through blame** — simplification is paid by
+  the **maintenance faucet** (per fix), not by shares.
+- **Content rows, the same at field level** — the authorship ledger records each save, so **whoever last set each field
+  still there**, recency-weighted, gives a row's shares (fixing a typo earns one small field's share, decaying).
+- **One account, one share** — a character, an account and an alt are one for Make (Make is the account's).
+
+**How a bucket's law part splits:** each clause by its **weight** → within a clause, each binding by **how many of the
+bucket's executions it appeared on** → within a binding, its maintainers by **measured share**.
+
+**Performance — almost nothing on the live path:**
+1. the proxy already intercepts every call; **each annotated method's interception carries a flag precomputed at class
+   registration** — a flagged call does **one set insert** into the current execution's list; an unflagged call does nothing
+   more; no annotation is read at runtime, nothing is allocated per call;
+2. **one small counter per active player**, incremented once per binding per execution, closed into **the one bucket row
+   already written** — still one write per player per 10 minutes;
+3. **shares are never computed at runtime** — blame, recency and the creator floor are computed **at build time from git,
+   into the static projection**, a lookup table per binding; content-row shares in the standing pass that already
+   re-scores only the authors whose rows changed.
+
+### Awards anchored in law — discretion written down
+
+⭐ The owner: *"you can write a law that's just 'this act earns 10 labor standing for x', and some of those discretionary
+grants can become anchored in something written down."* **The legislature uses its discretion once, writing the clause; the
+machine carries it out every time.** The alpha's:
+- **the moderator bounty** (the owner: *"yes to … mod bounties"*) — ⭐ **per report resolved, not per sanction** (§ *Sizing the
+  moderator bounty*, below): a resolution that stands earns its moderator a fixed unit;
+- **a founding grant** (the owner: *"founding grant in law"*) — the PM cannot award the PM (self-dealing), so the founder's
+  award for building the platform is a clause: received law now, ratified later;
+- ⭐ **the PM's labor bonus, set by the legislature** (the owner: *"I think the PM should get some labor bonus direct from the
+  legislature if he can't self deal — whatever the people think it should be"*) — never the PM's own act;
+- later: per-case pay for juries and clerks, the codification bounties already designed.
+The PM's **merit award** (`standing award make` — ships) stays for what no clause anticipated, logged and receipted.
+
+### ⭐⭐ The statutory award vocabulary (2026-12-12) **[DECIDED — the owner: *"yes write it up"*]**
+
+An award clause is **structured fields on a law clause, never code** (legal-code-slate: *function as data is mathematics,
+never a template language*). It says five things:
+
+1. **The trigger — a fact already on the record, never a claim.** A recorded act the engine itself produces: a report
+   **resolved** and standing (the moderation record and court verdicts); a court case **decided** (paying its jurors and its clerk); a gig
+   contract **settled**; a seat **filled by election**, a term **served**; a clause **codified and verified**; a fix
+   **merged**. **The trigger kinds are a closed list, and adding one is code** (the executive's — the engine must produce the
+   fact); the legislature chooses *which* recorded acts earn and how much, never invents a fact.
+2. **When it pays — on the act, or once durable.** Most should wait: *upheld*, *past its challenge window*, *the term
+   completed* — the codification bounty's *work struck down earns nothing*, made general.
+3. **To whom — a role in the act, an office, or a named person once.** **A role**: the moderator who acted, the jurors who
+   sat, the case's clerk. **An office**: *whoever holds the PM's seat* — the legislature-set PM bonus, paid to the office so
+   it follows the seat. ⭐ **A named person, once, by a private act** — as real legislatures pass private bills for named
+   individuals — **the founding grant's shape**: it names the owner's Compact character as a person, by identity, its reason
+   written out. It never says *the founder*: the founder is never written into a rule as a role, and a private act naming a
+   person for something done is a different thing from a standing role.
+4. **How much — a fixed amount, an optional cap** (*20 units per resolved report, at most 400 per moderator per week*); awards
+   decay at the one global half-life like all labor standing — current standing, never a permanent title.
+5. **From where — the period's labor pool**: the statutory awards' share of the one pool, never minted outside it, so every
+   award the floor adds competes with draw — the floor feels the cost of its generosity.
+
+| shape | example |
+|---|---|
+| **per act** | *on a report resolved and standing, award 20 to its moderator, at most 400 a week* |
+| **per period** | *each month, award n to the holder of the PM's seat* |
+| **once, by name** | *award n to [identity], once, for building the platform before ratification* |
+
+**Honest by construction:** every award line on a receipt cites its clause and its act; **no holder is paid by a clause they
+alone enacted** (the PM's bonus comes from the floor — self-dealing is the court's).
+
+### ⭐⭐ Sizing the moderator bounty — per report resolved (2026-12-12) **[DECIDED — the owner: *"yes, per report resolved"*]**
+
+1. ⭐ **The unit is a report resolved, whatever the outcome** — acted on, or dismissed as nothing — **never a sanction.** Paying
+   per sanction rewards sanctioning (the quota problem real policing has; *upheld* only partly guards it, since many needless
+   acts would still be upheld). A moderator who reads a report and rightly finds nothing earns the same as one who mutes
+   someone: **the incentive is attention, not severity.** It is still the moderator bounty the owner approved, aimed at the
+   right act. **Durable** = the resolution stands — not reversed by the court, or past its window (§ *The statutory award
+   vocabulary*, item 2).
+2. **The anchor: a diligent moderator earns about what a modestly successful content author does.** With the fixed pool,
+   draw is 7,000 a week; an author hosting 5% of all play earns ~350. **Starting value (received law): 20 units per resolved
+   report, capped at 400 a week** — a mod resolving 20 a week earns 400. It says *a week of steady moderation is worth about
+   as much as running a modestly popular corner of the game*; higher would say keeping order outweighs making things,
+   lower the reverse — the floor's to retune.
+3. **At alpha's volume** (tens of reports a week) the bounties use well under half of the statutory 2,000, leaving room for
+   the PM's bonus and the amortized founding grant.
+
+### Frontier and the outlaws
+
+The owner: *"I want to encourage outside-the-box thinking, but that's what the sandboxes are for, and anyone can propose a bill
+on the floor — that's where your creative voice should be leveraged."* With yesterday's ruling (*frontier content earns by
+use* — [publication-slate](../platform/publication-slate.md)): **the content share is open to everyone** — players using your
+frontier place or sword credit you, law or no law; **the law share is for law-bound code**; an outlaw with a better idea
+**proposes the law** that would make it standard, then builds to it.
+
+### ⭐⭐ The pool and its split (2026-12-12) **[DECIDED — the owner: *"yes write it up"*]**
+
+Already ruled: **one labor pool per period, split among the faucets by law** (standing-mint Part 11), and awards as **a share
+of the period's labor standing, not a fixed number** — scale-invariant ([separation-of-powers-slate](./separation-of-powers-slate.md)
+§ 7h). Made concrete — **starting values, as received law; the floor retunes any of them by amendment** (*is maintenance
+underpaid?* is one amendment):
+
+1. **A fixed pool per week** — each **week** (real time, matching labor's real-time decay) mints a fixed **P** units, say
+   **10,000**; only ratios matter. Each faucet takes its share of P; within a faucet each person takes their portion. **Why
+   fixed**: the Labor House's total weight stays steady at 20 players or 20,000 — a growing game does not inflate standing
+   and nobody's influence dilutes as the world grows; influence is relative, which is what a chamber vote is.
+2. **The split:**
+
+   | faucet | share of P | within it |
+   |---|---|---|
+   | **draw** | **70%** | content 75% / law 25% (§ *Concentration*) |
+   | **statutory awards** | **20%** | moderator bounties, the PM's bonus, juries and clerks, codification and fix bounties |
+   | **allowances** | **10%** | the PM's merit award and other discretionary grants — fixed, targeted, logged |
+
+   Frontier use is not a faucet of its own — it earns through draw's content share like any content.
+3. **When demand and share differ** — **statutory awards are fixed amounts**: a busy week's that exceed the 20% are **scaled
+   down proportionally**, each receipt showing it (*10, paid at 0.8 this week*); short of it, the rest lapses. **Allowances
+   lapse unspent** (Part 12) — never carried over, never hoarded. **Nothing that lapses is redistributed**: a quiet week mints
+   less, honestly.
+4. **One-time grants are amortized** — the founding grant is too large for one week's statutory share, so its private act
+   **spreads it over a stated number of weeks**: drawn from the pool, visible on every week's receipts, never minted outside it.
+5. **At alpha** — draw is all the owner's; the mods' bounties from the statutory share; the PM's bonus and the founding grant
+   amortized there; allowances are the PM's merit awards.
+
+### ⭐⭐ Conflict rules for law-writers (2026-12-12) **[DECIDED — the owner: *"write it up"*]**
+
+The cooperative slate's bar (*the unit of conflict is the pair (identity, matter), never the person* —
+[cooperative-slate](./cooperative-slate.md)) applied to the measures that pay labor; the guild slate's lever rule covers the
+rest ([guild-slate](./guild-slate.md) § *Authors' conflict of interest*).
+
+1. **Writing a law and then building to it is the intended path, not a conflict** (§ *Frontier and the outlaws*: propose the
+   law, then build to it). Drafting carries no vote; a bill names its author.
+2. **The conflict is a person and a measure.** The measures that can pay a voter: setting a clause's **weight**; **enacting a
+   clause** (its default weight is its support at enactment); a **statutory award**. The voter's **stake is measured from the
+   record, never declared** — their share of what the measure would pay: their measured maintainer share of the clause's
+   bindings (§ *Share derivation*), or being the award's recipient or holding its role.
+3. **A class interest votes; a particular one is recused** — the US House's rule (no vote on a direct personal interest; a vote
+   as one of a class is fine). A content author voting on the content share as one of fifty votes normally. A voter whose share
+   of the measure's payout exceeds a **threshold — a legal parameter, starting at 20%** (in practice *one of five or fewer*) —
+   is **recused**.
+4. **Recusal is mechanical.** The ballot is on the record with the stake beside it (*recused, stake 34%*) and is not counted;
+   the person may still speak in debate. ⭐ **Every ballot on such a measure shows the voter's measured stake**, recused or not
+   — the transparency floor.
+5. **It reaches valuation.** A clause's default weight (its support at enactment) counts only voters without a particular
+   stake. Rarely binding at enactment, when there is usually no code yet; it binds when someone amends the weight of a clause
+   their own code satisfies.
+6. **When everyone near the matter is conflicted, the status quo holds.** The other houses decide; if no voter without a stake
+   remains anywhere, the current value stands and the attempt is logged. A conflicted floor cannot raise its own pay, and
+   governance does not stall on anything else — the cooperative slate's *degrade gracefully, never fail closed or wide open*.
+7. **Received law is the largest conflict, and ratification cures it.** The founder wrote the received clauses that pay him
+   (the founding grant, the alpha content share). At ratification these rules apply in full: he is recused on the founding
+   grant's private act, which names him, and on any weight vote where his stake is particular; pre-ratification standing is
+   already provisional. Nothing here names the founder — the rule binds whoever holds the stake.
+8. **What slips through goes to the court.** Anyone may challenge a measure as self-dealing (a stake the measurement missed);
+   upheld, the interested party's payouts under it are **reversed with reversal lines**, nothing erased. Alts hide nothing —
+   labor standing is the account's.
+9. **Out of scope:** the code's own claims (coverage and maintainer overrides) are already acts on the record, reviewed and
+   challengeable (§ *The binding's schema*); tilting the economy by authoring content is the guild slate's lever rule.
+
+**Altitude:** the (identity, matter) bar, the stake shown on every ballot, and the status quo holding when all are conflicted
+are **invariant**; the 20% threshold is a **legal parameter**.
+
+### ⭐⭐ Receipts — every Make credit is a line (2026-12-12) **[DECIDED — the owner: *"let's get this stuff finished out"*]**
+
+The physics receipt ([tech-tree-slate](./tech-tree-slate.md) § 6d) shows *which laws ran*; labor reads the same record, so a
+labor receipt is that receipt turned to *who was credited*. Fund already has lines ([standing-ledger.md](../../subsystems/standing-ledger.md));
+Make joins it.
+
+1. **Every Make credit is a line on the standing ledger.** Draw is one line **per person per week**, drillable (10-minute
+   buckets are far too many to list); each award (statutory, merit, private act) is its own line.
+2. **A line answers four questions:**
+   - **source** — the faucet and the week (*draw, week of 12-07: pool 10,000, draw 7,000, yours 6,950 (99%)*);
+   - **rule** — the clause that paid it, with its version (for draw: the content-share clause, or a law clause and its weight);
+   - **act** — what triggered it (*report #212 resolved, standing past its window*; the case a juror sat; the PM's award act;
+     for draw, the counts of acts behind the week);
+   - **reason** — written, for a merit award or a private act; derived for draw (*players spent 41 hours in the bar*).
+3. **Drilling into a draw line follows the split:** the content part **by path** (the bar, the lounge, Market Street); the
+   law part **by clause, then by binding** — each binding with your measured maintainer share, its decay, and its verification
+   (*verified at commit X by tests Y*, or *not earning since deploy Z — test failing*).
+4. **The arithmetic is on the line:** scaling (*20, paid at 0.8 this week*), lapse (*the rest of the statutory share lapsed,
+   nothing redistributed*), decay (*minted 1,000 on 12-01, worth 610 now*), reversals citing the line they reverse (as
+   Fund's), the era (alpha lines are provisional), and the backfill mark (*backfilled from git* with its commits).
+5. ⭐ **A receipt cannot watch a player.** Draw shows units and distinct-player counts per path and clause per week — never
+   who, never when a single act happened. The physics receipt's banding, applied to authors.
+6. **Who sees what:** your lines are **yours**, as standing is today; **award lines are public** — an award is the government
+   spending the pool, listed on a public award log with its clause, act and recipient; **stakes on ballots are public**
+   (§ *Conflict rules*, rule 4); **authorship of a path and maintainer shares are public** (they are git's).
+7. **The surface:** `standing --ledger` lists every chamber's lines, `--chamber make|fund|play` to narrow;
+   **`standing receipt <#line>`** opens one line's receipt — its parts, then the acts behind them (a card in the client); the
+   office's `standing lines <who>` is unchanged.
+
+**Altitude:** every line names its clause and its act, and no receipt shows a player's identity — **invariant**; the weekly
+period — a **legal parameter**; the wording of a line — **grain**.
+
+### ⭐⭐ The backfill — git is the record for packs (2026-12-12) **[DECIDED — the owner: *"your recommendations are fine"*]**
+
+Two facts shaped it: the history is ~10,700 commits under the owner's identity (plus a few from a second address of his),
+nearly all co-authored by an agent — already ruled to credit the human behind it (§ *Share derivation*); and pack content
+has no author anywhere but git — the authorship ledger records only saves in the running game. So the backfill is not a
+one-time migration: it is the static projection reading git, extended from code to pack content.
+
+1. ⭐ **The backfill mints nothing.** It records authorship; draw pays when players play, and nobody played before the alpha.
+   The past work is the founding grant's (its private act) — no retroactive weekly lines.
+2. **Git is the record for everything in a pack, code and content alike** — one build-time pass blames code bindings and pack
+   rows (a YAML row's lines map closely to its fields, the field-level rule for content), rerun every build, so every merge
+   credits itself from then on. Content authored in the running game keeps the authorship ledger. **At beta**, exporting
+   runtime content into a pack writes each field's author into the commit, so git stays the one record.
+3. **A git identity maps to a member through the linked GitLab account** — each verified email on it (one account may hold
+   several), credited to the account's **Compact character** (Make is the account's). **An unlinked identity's authorship is
+   recorded, and its credit lapses each week, never redistributed** (*held for an unlinked author* on the receipt); once
+   linked, credit flows from that week on — not claimable backward.
+4. **A year of history needs its mechanical commits found first** — a one-time census of past sweeps (renames, format passes,
+   the row-folders move) into git's list of ignored commits, reviewed; blame runs with move detection, so a moved file keeps
+   its authors.
+5. **Placeholder content moved to test-fixtures earns nothing** — draw follows play, and nobody plays test fixtures.
+6. **Decorating existing code with `@law` is build-agent work, census then ratchet** — a lint counts clauses with a verified
+   binding, and the count may only rise. **The first wave is the clauses the alpha's own drives touch** (money conservation in
+   the bar's sales, metabolism, cooling, sleep, the clock), each with its clause test; each clause decorated earns the
+   codification bounty.
+7. **One recording-only build**: the GitLab login link, the git projection over code and pack content, the census of
+   mechanical commits, and the first `@law` wave with its lint. Recording is not minting, so it lands before any Make faucet
+   — **in the alpha build queue** ([go-live-slate](../platform/go-live-slate.md) § *The build queue*, item 8), so Make runs at
+   alpha with draw, not only merit awards and bounties.
+
+**Altitude:** git as the one record for packs, the backfill minting nothing, lapsed credit never redistributed — **invariant**;
+the first wave's coverage — **grain**.
+
+### The alpha, concretely
+
+- **Backfill authorship from git** (the owner: *"yes to git backfill"*) — every path in the lounge, bar, Market Street and
+  Saxonberg packs, **and the code**, recorded as authored by the owner's **Compact character** (Make is the account's), **marked
+  backfilled from git**, the commits its receipt; through the GitLab link
+  ([account-links-slate](../platform/account-links-slate.md)). Every player who plays there then credits him automatically.
+- **Numbers** (with the fixed pool — § *The pool and its split*) — as the alpha's only author the owner takes **all of
+  draw**: 70% of P = 7,000 units a week, ~1,000 a day; with the 14-day half-life his draw standing settles near **~20,000**
+  (inflow × half-life ÷ ln 2), however many players come — the pool is fixed, so player count sets nothing but the shares
+  once there are other authors. The mods share the statutory 2,000 a week with the PM's bonus and the amortized founding
+  grant. *(An earlier figure here — ~4,800 at 20 players — counted units before the pool was fixed.)*
+- **All three chambers run** — Fund (live-stream gifts — the capital faucet), Play (participation and renown, now per account —
+  standing-mint Part 13), Make (the owner's draw, the mods' bounties, statutory and merit awards). The owner dominates the Labor
+  House at alpha — honest (he made everything) and **provisional** (pre-ratification standing may be reset at ratification).
+- **Records** — authorship of every alpha path (content and code) from git; the git-to-character link; upheld moderation acts
+  and merit awards (both ship).
+
+### Still to work out
+
+1. ✅ **The binding's schema** — designed (§ *The binding's schema*, above).
+2. ✅ **Verification** — designed (§ *Verification*, above).
+3. ✅ **Share derivation** — designed (§ *Share derivation*, above); the half-life and the floor's size are legal parameters.
+4. ✅ **The statutory award vocabulary** — designed (§ *The statutory award vocabulary*, above).
+5. ✅ **The pool and its split** — designed (§ *The pool and its split*, above).
+6. ✅ **Sizing** — designed (§ *Sizing the moderator bounty*, above).
+7. ✅ **Conflict rules for law-writers** — designed (§ *Conflict rules for law-writers*, above); the threshold is a legal parameter.
+8. ✅ **Receipts** — designed (§ *Receipts*, above).
+9. ✅ **The backfill** — designed (§ *The backfill*, above); built by the labor record build (go-live queue item 8).
+
 ## 10. Open questions
 
 1. ⚠⚠ **Can an omission be appealed after the fact?** A re-split is
