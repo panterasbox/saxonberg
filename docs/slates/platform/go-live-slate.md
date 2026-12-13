@@ -581,26 +581,54 @@ Each is a gap to decide, not a decision.
    walk) by early February. The faucet's gating chain is now hosting → a passed drill → the terms carrying § 8 item 9's
    statements → the first `standing post fund`.
 
-### ⭐ The build queue (2026-12-11) **[DECIDED — the owner: *"yes write it into the slate"*]**
+### ⭐ The build queue (rev. 2026-12-12) **[the owner's list — *"just update our list so I remember all this stuff and I'll figure it out as we go"*]**
 
-The order the orchestrator assigns from as lanes free up. In flight when written: the floor (build-1), data and
-capacity (!817), the first hour (!821), the capital faucet (!822).
+The order the orchestrator assigns from as lanes free up — **a list to remember, re-sequenced by the owner as we go**.
+(First written 2026-12-11; revised after a day and a half of design added some twenty items.)
+
+⭐ **Two dates, not one.** The **January soft open** (small unadvertised streams, mostly people the owner knows) needs money
+that cannot break, a world that stands, and a box that updates without dropping anyone. The **public push after the Super
+Bowl** (the Reddit post brings strangers) needs what strangers test: a prison, real bodies, the three chambers measuring.
+Alpha standing is provisional (resettable at ratification), so governance machinery need not land before January.
+
+**In flight (2026-12-12):**
+
+| lane | build |
+|---|---|
+| build-1 | **the floor** (!857) — bills, the houses' counts, Speakers, the consumer grant |
+| build-2 | **the one clock** — 4.25×, crises on the one clock, sleep at 4.25×, the clock app, dependents on the world clock ([pace-slate](../engine/pace-slate.md) §§ 5a–5b) |
+| build-3 | **the launch world** (!861) — every placeholder locality folds into the test-only `test-fixtures` pack (template paths stay); the Moderators' Guild, Pantera's Box Studios and the live TPA stops rescued first; ⚠ deploy resets content |
+| build-4 | **alpha places** (!870) — Market Street, Saxonberg, the TPA |
+
+**Before the January soft open:**
 
 | # | build | contents | why this slot |
 |---|---|---|---|
-| 1 | **Hotfixes** | #263 — chat copies player-typed markup to the wire (closes #86, #87); **#269** — every card ride from the lounge posts the rider's money to a null account | security and money; small |
-| 2 | **The money audit** | the census is DONE (money-integrity-slate § Pass 1): the worklist is the **`money-audit`** issues — #269–#279 plus #209, #193, #191 — then passes 2–3 (the gates, the conservation property test) and the standing conservation check (Roundup gap 5). ⚠ #269 (null-account TPA fares from the lounge) and #271 (death duplicates coin) are launch-world criticals | money is real on launch night. ⭐ **Moved to 2 (the owner, 2026-12-11: "this is all critical path stuff")** — its posting serialization changes how every payment posts, and the launch world and 0c build on payments. #269 ships first as a hotfix |
-| 3 | **The launch world** | ⭐ **one test-only reference pack**: every placeholder locality folds into **`test-fixtures`** (already `testOnly: true` — refused outside a test world) — terminus, eternal-university, hearthworks, hearts-delight, hinkley-hills, hollow-mere, waponi-woo, rejection, newbie-wilds. The owner: *"I want one consistent reference implementation of all our systems that tests can use and its just there for tests and represents nothing else but a reference to be validated."* **Files keep their folders, so every template path stays** (the 133 wire drives in `/world/terminus/…` stand); what changes is pack ids in tests and pack lists, the merged manifests and dependencies, and the placeholder packs' `src/` moving under one pack. **Rescued first, into live packs:** the Moderators' Guild, the show's business (renamed **Pantera's Box Studios** — [brand README](../../design/brand/README.md)), any TPA stop the live world uses. **Then built live:** the small Market Street (shops, banking, its TPA gate). Trade packs' own venue rows are a later sweep. ⚠ Deploy: reset content (rows from earlier boots remain) | the live world becomes exactly the lounge, the bar and Market Street, and the placeholder world becomes the tests' one reference — without rewriting the tests |
-| 4 | **Live ops** | deploy by hot reload; the graceful restart (countdown, a shutdown save that finishes); the version in the game; the weekly notes document ([releases-slate](./releases-slate.md) § 4–5); #46, #47, #197, #255 | the box must update without kicking players before the January streams |
-| 5 | **The front door** | the age question (#261); the terms and privacy links; the **Link Twitch / Kick** buttons in Settings (the faucet credits linked identities); the starter phone posting on arrival; a fresh look at the forum client (Roundup gap 8) | what a newcomer touches first |
-| 6 | **0c — capital for the demo** | bounties, the time deposit, the escrowed raise ([capital-allocation-slate](../society/capital-allocation-slate.md)) | after the money audit — it moves zorkmids between members |
-| 7 | **Show night** | the rundown, `rodney agenda load`, the chapter button, the Stream Deck page (§ 7) | wanted for the January shows, not blocking |
-| 8 | **The labor record** (recording only, mints nothing) | the GitLab login link; the git projection of authorship over code and pack content (blame, recency, move detection) mapped to Compact characters; the census of past mechanical commits; the first `@law` wave on the clauses the alpha drives touch, with clause tests and the ratchet lint ([labor-standing-slate](../society/labor-standing-slate.md) § 9c *The backfill*) | Make runs at alpha with draw, not only merit awards and bounties; after the front door, before the walk |
-| 9 | **The launch walk** | one sweep of the whole launch world, fixing first-visit bugs as found (Roundup gap 6) | last — once 1–8 stand |
+| 1 | **The money audit**, #269 first | the census is DONE (money-integrity-slate § Pass 1): the worklist is the **`money-audit`** issues — #269–#279 plus #209, #193, #191 — then passes 2–3 (the gates, the conservation property test) and the standing conservation check (Roundup gap 5). ⚠ #269 (null-account TPA fares from the lounge) and #271 (death duplicates coin) are launch-world criticals | money is real on launch night. ⭐ **Moved to 2 (the owner, 2026-12-11: "this is all critical path stuff")** — its posting serialization changes how every payment posts, and the launch world and 0c build on payments. #269 ships first as a hotfix |
+| 2 | **Live ops** | deploy by hot reload; the graceful restart (countdown, a shutdown save that finishes); the version in the game; the weekly notes document ([releases-slate](./releases-slate.md) § 4–5); #46, #47, #197, #255 | the box must update without kicking players before the January streams |
+| 3 | **The front door** | the age question (#261); the terms and privacy links; the **Link Twitch / Kick** buttons in Settings (the faucet credits linked identities); the starter phone posting on arrival; a fresh look at the forum client (Roundup gap 8) | what a newcomer touches first |
+| 4 | **Lounge finishing** (content, small) | the cushioned floor and the restroom downstairs ([lounge-slate](../world/lounge-slate.md)); the undershirt in the starting outfit ([textiles-slate](../trades/textiles-slate.md)); the Steward tidying; the TPA console and the ticket agencies, if build-4 does not already carry them ([fast-travel-slate](../engine/fast-travel-slate.md)); **#301** — never `move()` a Mobile (the prison depends on it) | today's lounge decisions, built before anyone sleeps on the floor |
+| 5 | **Show night** | the rundown, `rodney agenda load`, the chapter button, the Stream Deck page (§ 7) | wanted for the January shows, not blocking |
 
-**After launch, or when a lane is idle:** the game MCP (tokens; contribution reporting —
-[publication-slate § 2](./publication-slate.md)), the moderation seats for the show's crew and the floor's deputies,
-the launch prison (labor attribution moved into the queue as item 8, 2026-12-12).
+**Before the public push:**
+
+| # | build | contents | why this slot |
+|---|---|---|---|
+| 6 | **The forum editor** — ⭐ *"need soon"* (the owner) | one editor engine, inline and full; rich content, external links, media with a free quota, spoilers; subjects by path ([forums-full-slate](./forums-full-slate.md)) | the Compact's deliberation happens on the forums, and strangers arrive at them |
+| 7 | **The launch prison** | the basic cell block as a warren, intake, the cell's 7-day hold, release, custody care ([prison-slate](../society/prison-slate.md) § 0) | the alternative to a ban, before strangers arrive |
+| 8 | **Waste and restrooms** | real bodies (no feces objects — floor dirt or bulk in a vessel), the lounge's reclaimer, the Tidewater and its sewer, the restroom guideline ([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) §§ 1a–1c, [bathroom-slate](../world/bathroom-slate.md)); pause, if the one clock does not carry it ([absent-body-slate](../engine/absent-body-slate.md)) | the owner: *"before the alpha ideally"* |
+| 9 | **Standing — Make and Play** (one build) | ⭐ the labor record (recording only, mints nothing — the GitLab login link; the git projection of authorship over code and pack content; the census of past mechanical commits; the first `@law` wave on the clauses the alpha drives touch, with clause tests and the ratchet lint — [labor-standing-slate](../society/labor-standing-slate.md) § 9c) **and** the consumer trope schedule (a trope writes consumer standing and debt; Schedule C; milestones from the map; the Standing a Round row — [standing-mint-slate](../society/standing-mint-slate.md) Part 14), sharing the ledger lines, `standing receipt` and the backtest | the three chambers measuring before the polity is public |
+| 10 | **The game MCP** — *"maybe too"* (the owner) | tokens; contribution reporting ([publication-slate § 2](./publication-slate.md), [game-mcp-slate](./game-mcp-slate.md)) | every contribution reported live — the destination's instrument |
+| 11 | **0c — capital for the demo** | bounties, the time deposit, the escrowed raise ([capital-allocation-slate](../society/capital-allocation-slate.md)) | after the money audit — it moves zorkmids between members |
+| 12 | **The launch walk** | one sweep of the whole launch world, fixing first-visit bugs as found (Roundup gap 6) | last |
+
+**After launch, or when a lane is idle:** screens and C-PAN ([screens-and-channels-slate](../client/screens-and-channels-slate.md));
+account links beyond GitLab ([account-links-slate](./account-links-slate.md)); photography; the handle and path audits
+([api-normalization-slate](../tech-debt/api-normalization-slate.md)); the image pipeline (#287); the moderation seats for the
+show's crew and the floor's deputies.
+
+**Not a build:** the constitution's clarification — *a chamber's measure is part of its method*
+([draft-constitution](../../compact/governance/draft-constitution.md) Article III, [OPEN]) — a writing session, word by word.
 
 **The owner's own:** the Twitch and Kick keys on the live box (#65); the Discord icon (the hex —
 [brand](../../design/brand/README.md)); registering the trademarks.

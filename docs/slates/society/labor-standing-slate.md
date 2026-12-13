@@ -773,7 +773,7 @@ one-time migration: it is the static projection reading git, extended from code 
    codification bounty.
 7. **One recording-only build**: the GitLab login link, the git projection over code and pack content, the census of
    mechanical commits, and the first `@law` wave with its lint. Recording is not minting, so it lands before any Make faucet
-   — **in the alpha build queue** ([go-live-slate](../platform/go-live-slate.md) § *The build queue*, item 8), so Make runs at
+   — **in the alpha build queue** ([go-live-slate](../platform/go-live-slate.md) § *The build queue*, item 9 — *Standing — Make and Play*, with the consumer trope schedule), so Make runs at
    alpha with draw, not only merit awards and bounties.
 
 **Altitude:** git as the one record for packs, the backfill minting nothing, lapsed credit never redistributed — **invariant**;
@@ -815,7 +815,7 @@ the whole floor's; its default still comes from the floor's support at enactment
 6. ✅ **Sizing** — designed (§ *Sizing the moderator bounty*, above).
 7. ✅ **Conflict rules for law-writers** — designed (§ *Conflict rules for law-writers*, above); the threshold is a legal parameter.
 8. ✅ **Receipts** — designed (§ *Receipts*, above).
-9. ✅ **The backfill** — designed (§ *The backfill*, above); built by the labor record build (go-live queue item 8).
+9. ✅ **The backfill** — designed (§ *The backfill*, above); built by the labor record build (go-live queue item 9, *Standing — Make and Play*).
 
 ## 10. Open questions
 
