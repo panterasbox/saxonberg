@@ -47,6 +47,7 @@ import type { ContentEntry, MixinSlice } from '../../../lib/persistence/Persiste
 import Condition, { HARM_DEFAULTS, type Trauma, type AfflictionRecord, type SustainedShock } from '../Condition';
 import { THERMAL_DEFAULTS } from '../../../lib/thermal/Thermal';
 import { METABOLIC_DEFAULTS } from '../../../lib/metabolism/Metabolic';
+import { RESPIRATION_DEFAULTS } from '../../../lib/respiration/Respiration';
 import { SOIL_MOISTURE_RESERVE_KEY } from '../../../lib/husbandry/Soil';
 import { TemplatePaths } from '../../../lib/paths';
 import { ConditionApi, type InflictSpec, type InflictOutcome } from '../../../api/condition';
@@ -901,21 +902,15 @@ export class TestHarnessLogic extends ApiLogic {
    *   through one metabolism step (the window's cause is the cascade's
    *   effect, `dehydration`).
    *
-   * ⛔ `asphyxiation` is refused: the respiration driver opens its window
-   * only inside its own drain tick, which runs only while the body is not
-   * exchanging air, and a body in a room of air reassesses into recovery —
-   * there is no public way to stage it (one-clock W7a, reported).
+   * - `asphyxiation` — the blood at the anoxia floor and the anoxia cascade
+   *   run for its whole lethal dwell, through the breath's one staging door
+   *   (`Respiration.stageAnoxia`, one-clock W4): the drain tick is the only
+   *   other way in, and a body in air never runs it.
    */
   @CallSecurity(TestHarnessApiCallers)
   public async stageDying(handle: string, asked: string): Promise<DyingReport> {
     if (!(DYING_CAUSES as readonly string[]).includes(asked)) {
       throw new Error(`testharness body-dying: '${asked}' is not a crisis — ${DYING_CAUSES.join(', ')}`);
-    }
-    if (asked === 'asphyxiation') {
-      throw new Error(
-        'testharness body-dying: asphyxiation cannot be staged — the breath opens its window only in its own ' +
-          'drain, which a body in air never runs',
-      );
     }
     const body = await this.bodyByHandle(handle, 'body-dying');
     const name = body.getPresentation();
@@ -940,6 +935,13 @@ export class TestHarnessLogic extends ApiLogic {
           throw new Error(`testharness body-dying: the cut at ${out.trauma.site} on '${name}' does not bleed`);
         }
         body.setVitalSign('bloodVolume', Quantity.of(body.getVitalBand('bloodVolume').survivableMin, 'L'));
+        break;
+      }
+      case 'asphyxiation': {
+        if (!MixinApi.isRespiration(body) || !body.isRespiring()) {
+          throw new Error(`testharness body-dying: '${name}' does not breathe`);
+        }
+        body.stageAnoxia(RESPIRATION_DEFAULTS.ANOXIA_LETHAL_SEC);
         break;
       }
       case 'electrocution': {

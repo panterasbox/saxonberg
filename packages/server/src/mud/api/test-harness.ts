@@ -346,7 +346,7 @@ export class TestHarnessApi {
 
   /**
    * ⭐ Put a body at a crisis's own lethal threshold (one-clock W7) —
-   * `exsanguination`, `electrocution`, `hypothermia` or `thirst` — so its
+   * `exsanguination`, `asphyxiation`, `electrocution`, `hypothermia` or `thirst` — so its
    * driver opens the dying window on the next read, and answer whether it
    * did. Never a bare dying record: first aid answers the driver.
    */

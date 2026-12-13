@@ -32,7 +32,7 @@
  * `docs/subsystems/respiration.md`.
  */
 
-import type { MixinConstructor, FieldMeta } from '../mixin';
+import type { NestingConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import { Quantity } from '../quantity';
 import type { Vitals } from '../vitals/Vitals';
@@ -40,7 +40,9 @@ import type { Organism } from '../species/Organism';
 import type { BreathingSpec } from '../../platform/idea/species/BodyPlan';
 import type { Engaged } from '../activity/Engaged';
 import type Exit from '../boundary/Exit';
-import type { AfflictionRecord } from '../../platform/idea/Condition';
+import type { AfflictionRecord, StabilizingAct } from '../../platform/idea/Condition';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { BulkSlot } from '../bulk/Bulkable';
 import type { Container } from '../spatial/Container';
 import { MixinApi } from '../../api/mixin';
@@ -301,6 +303,16 @@ export interface Respiration {
   /** The containment-move hook — every move re-checks the medium (fishing D8). */
   onMoved(from: (Stuff & Container) | null, to: (Stuff & Container) | null): void;
 
+  /**
+   * ⭐ **Stage the breath's crisis** (one-clock W4, for `testharness
+   * body-dying asphyxiation`): the blood at the anoxia floor and the
+   * anoxia cascade run for `dwellS` game seconds, so the window opens
+   * through the driver exactly as a drain tick opens it. Returns whether
+   * it opened. ⚠ Narrow on purpose: the only door into the cascade from
+   * outside the drain, and gated to the test harness — play reaches the
+   * cascade only by not breathing.
+   */
+  stageAnoxia(dwellS: number): boolean;
   /** Emission body of the drain engagement (delegated from `RespirationDrain`). */
   respirationDrainTick(drain: RespirationDrain): void;
   /** Emission body of the recovery engagement. */
@@ -374,8 +386,11 @@ export interface Respiration {
   getLungAirL(): number;
 }
 
-export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class RespirationMixin extends Base implements Respiration {
+export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals>>(Base: TBase) {
+  // A class DECLARATION, not an expression: legacy decorators are only
+  // valid on declarations, and `stageAnoxia` carries a security gate (the
+  // `VitalsMixin` shape).
+  class RespirationMixin extends Base implements Respiration {
     static _mixinName = 'RespirationMixin';
 
     static fieldMeta: FieldMeta = {
@@ -1537,6 +1552,45 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
 
+    /** See the interface docstring. */
+    @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+    public stageAnoxia(dwellS: number): boolean {
+      const host = this as unknown as RespirationHost;
+      host.setVitalSign('spo2', Quantity.of(RESPIRATION_DEFAULTS.ANOXIA_FLOOR_PCT, '%'));
+      return this.reconcileAnoxiaCascade(dwellS, 'medium');
+    }
+
+    /**
+     * The breath's own deaths are breathed for (one-clock D2).
+     *
+     * @hook Chains `VitalsMixin.firstAidFor` for every other cause.
+     */
+    public override firstAidFor(cause: string | null): StabilizingAct | null {
+      if (cause !== null && BREATH_DEATHS.has(cause)) return 'rescue-breathing';
+      return super.firstAidFor(cause);
+    }
+
+    /**
+     * `rescue-breathing`: the anoxia lets go (its dwell starts over) and the
+     * blood is lifted just over its survivable floor, so the body is out of
+     * the window. A body still not exchanging air accrues the dwell again —
+     * the rescuer bought minutes, not air.
+     *
+     * @hook Chains `VitalsMixin.giveFirstAid` for every other act.
+     */
+    public override giveFirstAid(act: StabilizingAct, by: Stuff): boolean {
+      if (act !== 'rescue-breathing') return super.giveFirstAid(act, by);
+      const host = this as unknown as RespirationHost;
+      const anoxia = this.findAffliction(TemplatePaths.respirationAsphyxiation);
+      if (anoxia) host.relieve(anoxia);
+      const floor = host.getVitalBand('spo2').survivableMin;
+      if (host.getVitalSign('spo2').rawValue() <= floor) {
+        host.setVitalSign('spo2', Quantity.of(floor + 1, '%'));
+      }
+      host.stabilize();
+      return true;
+    }
+
     protected findAffliction(path: string): AfflictionRecord | null {
       const host = this as unknown as RespirationHost;
       for (const c of host.getConditions()) {
@@ -1819,5 +1873,6 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
     private cueRecover(): void {
       this.cue(Mml.compose`You gasp, and your vision clears.`);
     }
-  };
+  }
+  return RespirationMixin;
 }

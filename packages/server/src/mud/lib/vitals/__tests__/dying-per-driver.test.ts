@@ -75,6 +75,7 @@ describe('each driver opens a window rather than ending the story', () => {
       type: 'laceration',
       site: 'body.arm.left',
       severity: 8,
+      bleeding: true,
       dressed: false,
     });
     c.setVitalSign('bloodVolume', Quantity.of(0.4, 'L'));
@@ -92,27 +93,37 @@ describe('each driver opens a window rather than ending the story', () => {
     expect(c.getCauseOfDeath()).toBe('exsanguination');
   });
 
-  it('a rescue inside the exsanguination window saves the body', () => {
+  it('a rescue inside the exsanguination window saves the body — pressure stops the bleed (one-clock D2, R2)', () => {
     const c = body();
     c.afflict({
       kind: 'trauma',
       type: 'laceration',
       site: 'body.arm.left',
       severity: 8,
-      dressed: true, // dressed: the bleed is arrested
+      bleeding: true,
+      dressed: false,
     });
     c.setVitalSign('bloodVolume', Quantity.of(0.4, 'L'));
     tick(c, 1);
     tick(c, 30);
     expect(c.isDying()).toBe(true);
 
-    // Pull them back, then restore the volume the wound cost them.
-    expect(c.stabilize()).toBe(true);
-    c.setVitalSign('bloodVolume', Quantity.of(5, 'L'));
-
+    // Pressed: out of the window — and with nothing left bleeding, the
+    // floor does not re-open it, though the blood is still at the floor.
+    expect(c.giveFirstAid('pressure', c)).toBe(true);
     tick(c, HARM_DEFAULTS.EXSANGUINATION_DYING_WINDOW_SEC * 3);
+    expect(c.isDying()).toBe(false);
     expect(c.getLifecycleState()).not.toBe('dead');
     expect(c.getCauseOfDeath()).toBeNull();
+  });
+
+  it('⭐ a body bled to its floor whose wound is DRESSED is not dying of it (R2)', () => {
+    const c = body();
+    c.afflict({ kind: 'trauma', type: 'laceration', site: 'body.arm.left', severity: 8, dressed: true });
+    c.setVitalSign('bloodVolume', Quantity.of(0.4, 'L'));
+    tick(c, 1);
+    tick(c, 30);
+    expect(c.isDying()).toBe(false);
   });
 
   it('the window a driver names is the window that is honored', () => {

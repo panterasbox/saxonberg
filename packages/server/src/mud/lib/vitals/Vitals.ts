@@ -49,6 +49,7 @@ import type {
   SustainedEffect,
   AfflictionRecord,
   DyingRecord,
+  StabilizingAct,
 } from '../../platform/idea/Condition';
 import { HARM_DEFAULTS, TRAUMA_BEHAVIOR, BLEED_FAMILY, WOUND_SEPSIS_KEY, SCARRING_TYPES } from '../../platform/idea/Condition';
 import type { ScarRecord } from '../../platform/idea/Condition';
@@ -541,6 +542,9 @@ export interface TreatmentRefusal {
     by?: string;
     wanted?: string | null;
     away?: NonNullable<ReturnType<Containable['reachRefusal']>>;
+    /** `no-wound`: the body asked, and `'yes'` when its treater is itself (the row's facts). */
+    patient?: Stuff;
+    self?: string;
   };
 }
 
@@ -552,7 +556,20 @@ export type TreatmentDone =
   | { kind: 'infection'; cleared: boolean; knocked: boolean }
   | { kind: 'named-miss'; named: string }
   | { kind: 'named-remedy-wrong'; offered: string; wanted: string }
-  | { kind: 'named-hit'; named: string };
+  | { kind: 'named-hit'; named: string }
+  /**
+   * ⭐ The quick act a crisis wants, given by hand (one-clock D2):
+   * `stoppedDying` when the body was in the dying window and is out of it
+   * now; false for pressure on a bleed that was not yet killing (G1 a).
+   */
+  | { kind: 'first-aid'; act: StabilizingAct; stoppedDying: boolean };
+
+/** The stabilizing acts given by hand, at once, by anyone (one-clock R1). */
+const HAND_ACTS: ReadonlySet<StabilizingAct> = new Set<StabilizingAct>([
+  'pressure',
+  'rescue-breathing',
+  'chest-compressions',
+]);
 
 /** What a treatment answers. */
 export type TreatmentAnswer =
@@ -595,7 +612,7 @@ export type UndressAnswer =
 
 /** What an element treatment answers: a plan to run now, or the refusal. */
 export type ElementTreatmentAnswer =
-  | ActPlan<undefined, { element: ElementTreatment }, ElementTreatmentRefusal>
+  | ActPlan<undefined, { element: ElementTreatment; stoppedDying: boolean }, ElementTreatmentRefusal>
   | ElementTreatmentRefusal;
 
 /**
@@ -664,6 +681,16 @@ function isInteriorWound(target: Stuff & Vitals, w: Trauma): boolean {
   return target.getBody()?.isInterior(w.site) ?? false;
 }
 
+/**
+ * ⭐ Can a hand press this bleed shut? (one-clock D2.) Not inside a cavity
+ * (a wound there, or a rupture — you cannot put pressure on a liver), and
+ * not around an embedded object, which bleeds past the flag until it is
+ * taken out.
+ */
+function isPressable(target: Stuff & Vitals, w: Trauma): boolean {
+  return !isInteriorWound(target, w) && resolutionOf(w) !== 'surgery' && w.foreignBody === undefined;
+}
+
 /** Pick the most-pressing dressable wound: bleeding first, then severity. */
 function mostPressingWound(target: Stuff & Vitals): Trauma | null {
   const traumas = target.getConditions().filter((c): c is Trauma => c.kind === 'trauma');
@@ -699,6 +726,20 @@ function treatmentOutcome(band: string, quality: number): Outcome {
   if (score === 2) return 'partial';
   if (score <= 4) return 'success';
   return 'critical';
+}
+
+/**
+ * ⭐ First aid's deed (one-clock R1): the act is ungraded — anyone's hands
+ * do it — and competence still earns the deed, at the shipped difficulty,
+ * its computed outcome floored at `partial` (bare hands are a middling
+ * article, as `treat`'s are).
+ */
+async function creditFirstAid(by: Stuff, difficulty: Difficulty): Promise<void> {
+  if (!MixinApi.isAdvancing(by)) return;
+  const band = await by.competenceBandFor('nursing');
+  const graded = treatmentOutcome(band, 0.5);
+  const outcome: Outcome = graded === 'failure' ? 'partial' : graded;
+  await by.creditDeed({ discipline: 'nursing', difficulty, outcome });
 }
 
 /** What a condition declares relieves it, or null when nothing does. */
@@ -1043,6 +1084,34 @@ export interface Vitals {
   stabilize(): boolean;
   /** What the body is dying of (the `dying` record's cause), or null. */
   getDyingCause(): string | null;
+  /**
+   * ⭐ **The quick act that stops `cause` getting worse** (one-clock D2), or
+   * null when no act can — a body's crisis answered by the driver that owns
+   * it. `pressure` for a bleed and `chest-compressions` for a heart a current
+   * stopped (here); `rescue-breathing`, `warmth`/`cooling`, `water`/`food`
+   * from the drivers outside.
+   *
+   * @hook Each driver answers for ITS OWN causes and chains `super` for the
+   *   rest — the caller never asks which driver owns a cause.
+   */
+  firstAidFor(cause: string | null): StabilizingAct | null;
+  /**
+   * ⭐ **Give `act`, by `by`, now** (one-clock D2): the driver that owns it
+   * changes its own state so its threshold no longer holds, then the dying
+   * record is dropped through {@link stabilize}. Returns whether the body
+   * is out of the dying window afterward — false when the act could not
+   * hold it (an interior bleed still drains; the act is not this body's).
+   * Ungraded (R1): anyone's hands do it; competence earns the deed, which
+   * is the caller's to credit.
+   *
+   * Pressure is also given to a bleed that is not killing yet (G1 a — self-
+   * aid happens before you pass out): every outside bleed stops, and no
+   * wound is dressed.
+   *
+   * @hook Each driver gives the acts it names in {@link firstAidFor} and
+   *   chains `super` for the rest.
+   */
+  giveFirstAid(act: StabilizingAct, by: Stuff): boolean;
 
   // ---------- the material fork family (see MATERIAL_FORK_SLICES) ----------
   forkSlice_Vitals(): unknown;
@@ -1926,6 +1995,59 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public getDyingCause(): string | null {
       return this.dyingRecord()?.cause ?? null;
+    }
+
+    /**
+     * See the interface docstring. The causes harm owns: a bleed is pressed,
+     * a heart a current stopped is pumped.
+     *
+     * @hook The innermost `firstAidFor`: the drivers outside (respiration,
+     *   thermal regulation, metabolism) override it and chain here.
+     */
+    public firstAidFor(cause: string | null): StabilizingAct | null {
+      if (cause === 'exsanguination') return 'pressure';
+      if (cause === 'electrocution') return 'chest-compressions';
+      return null;
+    }
+
+    /**
+     * See the interface docstring. `pressure` stops every outside bleed
+     * (not dressed — it still wants a dressing or stitches); while any
+     * wound still bleeds (an interior one, an embedded object) the body is
+     * still dying and the record stays. `chest-compressions` brings the
+     * heart back to its baseline and lets go of every shock whose circuit
+     * is no longer live — a live one drives the heart down again.
+     *
+     * @hook The innermost `giveFirstAid`: the drivers outside give their own
+     *   acts and chain here for the rest; an act nobody owns does nothing.
+     */
+    public giveFirstAid(act: StabilizingAct, _by: Stuff): boolean {
+      const target = this as unknown as Stuff & Vitals;
+      if (act === 'pressure') {
+        for (const c of this.conditions) {
+          if (c.kind !== 'trauma' || c.bleeding !== true || c.dressed === true) continue;
+          if (!isPressable(target, c)) continue;
+          c.bleeding = false;
+        }
+        if (this.someWoundBleeding()) return !this.hasDyingRecord();
+        this.stabilize();
+        return true;
+      }
+      if (act === 'chest-compressions') {
+        const baseline = this.getVitalBand('heartRate').baseline;
+        this.setVitalSign('heartRate', Quantity.of(baseline, 'bpm'));
+        for (const c of [...this.conditions]) {
+          if (c.kind === 'shock' && !this.shockCircuitLive(c)) this.relieve(c);
+        }
+        this.stabilize();
+        return true;
+      }
+      return !this.hasDyingRecord();
+    }
+
+    /** Is any wound on this body still bleeding? (The bleed floor's precondition, R2.) */
+    private someWoundBleeding(): boolean {
+      return this.conditions.some((c) => c.kind === 'trauma' && c.bleeding === true && c.dressed !== true);
     }
 
     /**
@@ -4765,9 +4887,18 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // Bleed → death floor. `getConsciousness()` already reads a low
         // blood volume as `unconscious`, so the conscious → unconscious
         // waypoint falls out for free — harm writes only the death sign.
+        // ⭐ Only while a wound is still BLEEDING (one-clock R2): a body bled
+        // to its floor whose bleeding has stopped (pressed, dressed, clotted)
+        // is no longer dying of it — unconscious on low blood until fluids
+        // or a transfusion, but not losing any more. Otherwise pressure
+        // would report a rescue the next read took back.
         const floor = this.getVitalBand('bloodVolume').survivableMin;
         // A body with no blood (D22's construct) cannot bleed out.
-        if (this.hasVitalSign('bloodVolume') && this._bloodVolume.rawValue() <= floor) {
+        if (
+          this.hasVitalSign('bloodVolume') &&
+          this._bloodVolume.rawValue() <= floor &&
+          this.someWoundBleeding()
+        ) {
           if (MixinApi.isOrganism(self) && !self.isDead()) {
             // Enter the window, don't end it — the clock kills from here,
             // which is what makes a medic able to matter.
@@ -4783,7 +4914,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // vitals seam stamps it, never `StuffApi.destruct`. `getConsciousness`
         // already reads the failing heart as unconscious, so the waypoint is
         // free.
-        if (shocks.length > 0) {
+        // ⭐ The shocks LEFT after the per-shock pass (one-clock D2): one
+        // relieved this pass (its circuit opened) or by chest compressions
+        // cannot re-open the window; a live circuit drives the heart down
+        // again and does.
+        if (this.conditions.some((c) => c.kind === 'shock')) {
           const hrFloor = this.getVitalBand('heartRate').survivableMin;
           if (
             this._heartRate.rawValue() <= hrFloor &&
@@ -5163,7 +5298,14 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           // A body running too hot (or gone cold) is brought back; if it is
           // still in the heat it will climb again on the next reconcile.
           for (const a of afflictions) this.relieve(a);
-          return { ok: true, facts: { element } };
+          // ⭐ A body dying of what this element relieves is out of the
+          // window too (one-clock D2): the relief restarted the dwell, and
+          // the driver that owns the cause drops the record.
+          let stoppedDying = false;
+          if (element !== 'rinse' && this.hasDyingRecord() && this.firstAidFor(this.getDyingCause()) === element) {
+            stoppedDying = this.giveFirstAid(element, by);
+          }
+          return { ok: true, facts: { element, stoppedDying } };
         },
       };
     }
@@ -5189,6 +5331,21 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const named = req.named;
       if (named) return now(() => treatNamed(target, named, treatment, by));
 
+      // ⭐⭐ **First aid** (one-clock D2): a dying body, nothing offered and
+      // nothing named — the body names the quick act its crisis wants, and a
+      // hand act is given at once, by anyone (R1). The other acts (warmth,
+      // water, …) are brought by their own verbs, and fall through.
+      if (dying && !req.offered) {
+        const act = this.firstAidFor(this.getDyingCause());
+        if (act !== null && HAND_ACTS.has(act)) {
+          return now(async () => {
+            const stoppedDying = this.giveFirstAid(act, by);
+            await creditFirstAid(by, 'formidable');
+            return stoppedDying ? { kind: 'first-aid', act, stoppedDying } : { kind: 'lost' };
+          });
+        }
+      }
+
       // ⭐⭐ **Match it against what is wrong**, and refuse, with the reason,
       // when nothing matches.
       const treatable = worstTreatable(target, treatment.by);
@@ -5197,7 +5354,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           mostPressingWound(target) ??
           target.getConditions().find((c): c is AfflictionRecord => c.kind === 'affliction') ??
           null;
-        if (!worst) return { ok: false, reason: 'no-wound', facts: {} };
+        if (!worst) {
+          // ⭐ Worded by its row (one-clock G4): who, and whether it is you.
+          const self = by.stuffId === target.stuffId;
+          return { ok: false, reason: 'no-wound', facts: { patient: target, ...(self ? { self: 'yes' } : {}) } };
+        }
         // ⭐⭐ **The wound is inside** — the player is holding the right thing
         // for the type of wound it is and it is still no use, which is a
         // different fact and the one worth teaching.
@@ -5220,6 +5381,26 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // get at it, not that bare hands are the wrong treatment.
         if (treatment.by === 'medicine' && treatment.away && treatment.away.by === resolutionOf(worst)) {
           return { ok: false, reason: 'remedy-out-of-reach', facts: { away: treatment.away.why } };
+        }
+        // ⭐ **Pressure on a bleed that is not killing yet** (one-clock G1 a):
+        // bare hands on a body whose worst is an outside bleeding wound stop
+        // every outside bleed — self-aid happens before you pass out. No
+        // wound is dressed: it still wants a bandage or stitches. It replaces
+        // the wrong-treatment refusal only — a bandage put away still says
+        // how to get at it (above).
+        if (
+          !req.offered &&
+          treatment.by === 'medicine' &&
+          worst.kind === 'trauma' &&
+          worst.bleeding === true &&
+          isPressable(target, worst)
+        ) {
+          const wound = worst;
+          return now(async () => {
+            this.giveFirstAid('pressure', by);
+            await creditFirstAid(by, woundDifficulty(wound));
+            return { kind: 'first-aid', act: 'pressure', stoppedDying: false };
+          });
         }
         // Something IS wrong — this is just not what it wants. That refusal
         // is the teaching.
@@ -5258,7 +5439,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
             treater: by,
             ...(MixinApi.isSoilable(dressing) ? { dressingTier: dressing.cleanTier() } : {}),
           });
-        } else if (wound && treatment.by === 'fluid') {
+        } else if (treatment.by === 'fluid') {
+          // ⭐ Water into a body dying with no wound to wash (thirst) is DRUNK
+          // too (one-clock D2): the reserve its metabolism floored rises, and
+          // the cascade takes it out of the window as it is absorbed.
           pourTreatmentInto(target, treatment.item);
         }
         // The stabilization: pull them out of the dying window. RESCUED, NOT

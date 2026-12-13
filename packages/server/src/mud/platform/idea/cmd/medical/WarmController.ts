@@ -43,6 +43,6 @@ export default class WarmController extends ElementTreatmentControllerBase<WarmM
       peers: self
         ? Mml.compose`${Mml.actor(giver)} warms themselves by the fire.`
         : Mml.compose`${Mml.actor(giver)} warms ${Mml.thing(target)} by the fire.`,
-    });
+    }, 'warm-dying');
   }
 }

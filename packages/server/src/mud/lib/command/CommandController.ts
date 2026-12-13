@@ -258,7 +258,7 @@ export abstract class CommandController<
         MessageApi.scene(giver).topic(PLAN_TOPIC).toSelf(prose).send();
         return;
       }
-      const done = words.onDone?.(out.facts) ?? null;
+      const done = (await words.onDone?.(out.facts)) ?? null;
       if (done === null || (!done.self && !done.peers)) return;
       const scene = MessageApi.scene(giver).topic(PLAN_TOPIC);
       if (done.self) scene.toSelf(done.self);

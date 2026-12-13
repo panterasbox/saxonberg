@@ -44,7 +44,7 @@
  * Operational reference (graduated at sweep): `docs/subsystems/thermal.md`.
  */
 
-import type { MixinConstructor, FieldMeta } from "../mixin";
+import type { NestingConstructor, FieldMeta } from "../mixin";
 import type { MarkupAugmenter } from "../../api/mml";
 import type { Stuff } from "../stuff/Stuff";
 import type { Containable } from "../spatial/Containable";
@@ -52,7 +52,7 @@ import type { Reserved } from "../reserve/Reserved";
 import type { Vitals, VitalSign } from "../vitals/Vitals";
 import type { Organism } from "../species/Organism";
 import type { Thermal } from "./Thermal";
-import type { AfflictionRecord } from "../../platform/idea/Condition";
+import type { AfflictionRecord, StabilizingAct } from "../../platform/idea/Condition";
 import type { RoomHeatExchange } from "./RoomHeatExchange";
 import type { Attended } from "../creature/Attended";
 import { Evaporation } from '../material/Evaporation';
@@ -286,7 +286,7 @@ function assertFiniteNonNeg(value: number, what: string): void {
   }
 }
 
-export function ThermalRegulationMixin<TBase extends MixinConstructor>(
+export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & Vitals>>(
   Base: TBase,
 ) {
   return class ThermalRegulationMixin extends Base implements ThermalRegulation {
@@ -1523,6 +1523,40 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       if (existing && value >= threshold + THERMAL_DEFAULTS.CONDITION_CLEAR_MARGIN_K) {
         host.relieve(existing);
       }
+    }
+
+    /**
+     * A body dying of the cold is warmed, of the heat cooled (one-clock D2).
+     *
+     * @hook Chains `VitalsMixin.firstAidFor` for every other cause.
+     */
+    public override firstAidFor(cause: string | null): StabilizingAct | null {
+      if (cause === "hypothermia") return "warmth";
+      if (cause === "hyperthermia") return "cooling";
+      return super.firstAidFor(cause);
+    }
+
+    /**
+     * `warmth` / `cooling`: the affliction lets go (`warm`/`cool` already
+     * relieved it — this makes the act whole on its own), which restarts
+     * its lethal dwell, and the record is dropped. A body left in the cold
+     * comes back to the window only after the whole dwell again.
+     *
+     * @hook Chains `VitalsMixin.giveFirstAid` for every other act.
+     */
+    public override giveFirstAid(act: StabilizingAct, by: Stuff): boolean {
+      const path =
+        act === "warmth"
+          ? TemplatePaths.thermalHypothermia
+          : act === "cooling"
+            ? TemplatePaths.thermalHyperthermia
+            : null;
+      if (path === null) return super.giveFirstAid(act, by);
+      const host = this.regHost;
+      const rec = this.findAffliction(path);
+      if (rec) host.relieve(rec);
+      host.stabilize();
+      return true;
     }
 
     protected findAffliction(path: string): AfflictionRecord | null {

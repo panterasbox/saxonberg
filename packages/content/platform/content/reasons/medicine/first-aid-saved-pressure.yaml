@@ -1,0 +1,6 @@
+# The second line of `first-aid-pressure`, said only when the press took a
+# dying body out of its window (one-clock D2, R2).
+facts:
+  patient: thing
+says: "{{ patient | item }} is no longer dying. The wound still needs stitching."
+topic: act.deed

@@ -45,6 +45,12 @@ import { standShippedConditions } from '../../../../../lib/vitals/__tests__/cond
 import { standMaterials, TEST_TISSUES } from '../../../../../lib/material/__tests__/materials';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { setFlatParts } from '../../../../../lib/species/__tests__/flat-body';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { parse as parseYaml } from 'yaml';
+import { CommandApi } from '../../../../../api/command';
+import { Mml } from '../../../../../api/mml';
+import ReasonCatalogue from '../../../catalogue/ReasonCatalogue';
 
 // A dressing-capable item that is NOT a Bandage — proves the gate is
 // `isDressing`, not `instanceof Bandage`.
@@ -76,21 +82,43 @@ function fakeMongo(): void {
   spySaveMany(pm);
 }
 
+/** What the treater read, and what the room saw — flattened. */
+let selfSaid: string[] = [];
+let peersSaw: string[] = [];
 function stubScene(): void {
+  selfSaid = [];
+  peersSaw = [];
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b: Record<string, unknown> = {};
     b.topic = () => b;
-    b.toSelf = () => b;
-    b.toPeers = () => b;
+    b.toSelf = (m: unknown) => {
+      selfSaid.push(Mml.flatten(String(m)));
+      return b;
+    };
+    b.toPeers = (m: unknown) => {
+      peersSaw.push(Mml.flatten(String(m)));
+      return b;
+    };
     b.send = () => {};
     return b as never;
   });
 }
 
+/** A shipped medicine reason row, worded as the game words it (one-clock W4). */
+function wordRow(code: string, facts: Readonly<Record<string, unknown>>): { line: Mml; topic: string } | null {
+  const file = fileURLToPath(new URL(`../../../../../../../../content/platform/content/reasons/medicine/${code}.yaml`, import.meta.url));
+  const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  const row = makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/medicine/${code}`);
+  expect(row.mismatch(facts)).toBeNull();
+  return { line: row.say(facts), topic: row.getTopic() };
+}
+
 let note: ReturnType<typeof vi.fn>;
+let refused: ReturnType<typeof vi.fn>;
 function ctxFor(actor: unknown, location: unknown): CommandContext {
   note = vi.fn();
-  return { commandGiver: actor, location, note } as unknown as CommandContext;
+  refused = vi.fn();
+  return { commandGiver: actor, location, note, refuse: refused } as unknown as CommandContext;
 }
 
 function woundOf(c: Creature): Trauma {
@@ -106,6 +134,7 @@ beforeEach(async () => {
   fakeMongo();
   WorldClockApi._setNowProviderForTesting(() => 100);
   stubScene();
+  vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => wordRow(code, facts));
   standMaterials(TEST_TISSUES); // body-plan tissues (load-on-use W8)
 });
 afterEach(() => {
@@ -193,8 +222,12 @@ describe('TreatController', () => {
     const ctrl = makeStuff(() => new TreatController());
 
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({}, ctx$)))(ctxFor(medic, room));
-    expect(note).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: 'controller-rejected', reason: 'no-wound' })
+    // ⭐ Worded by its row (one-clock G4): the controller passes it on.
+    expect(refused).toHaveBeenCalledWith(
+      expect.objectContaining({ reason: 'no-wound', facts: expect.objectContaining({ self: 'yes' }) }),
+    );
+    expect(Mml.flatten(String(wordRow('no-wound', { self: 'yes', patient: medic })!.line))).toBe(
+      "You aren't in any danger you can stop right now.",
     );
   });
 
@@ -349,13 +382,24 @@ describe('TreatController — stabilization', () => {
     const ctrl = makeStuff(() => new TreatController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({ target: { stuff: patient } } as never, ctx$)))(ctxFor(medic, room));
 
-    // Out of the window…
+    // ⭐ First aid (one-clock D2): bare hands press the bleed shut — the
+    // bandage beside them is for later — and the body is out of the window…
     expect(patient.isDying()).toBe(false);
     expect(patient.getLifecycleState()).not.toBe('dead');
+    const p = patient.getPresentation();
+    expect(selfSaid.at(-1)).toBe(
+      `You press both hands hard over ${p}'s wound. The bleeding slows to a seep.\n` +
+        `${p} is no longer dying. The wound still needs stitching.`,
+    );
+    expect(peersSaw.at(-1)).toBe(`${medic.getPresentation()} presses both hands over ${p}'s wound.`);
+    const cut = woundOf(patient);
+    expect(cut.bleeding).toBe(false);
+    expect(cut.dressed).not.toBe(true);
 
-    // …but the blood is still gone. The medic bought time, not a cure;
-    // the reconcile puts a body still under its floor straight back into
-    // the window (covered end-to-end in dying-per-driver).
+    // …but the blood is still gone. The medic bought time, not a cure:
+    // the body stays down on low blood until fluids or a transfusion, and
+    // with nothing left bleeding the floor does not re-open the window
+    // (R2, covered end-to-end in dying-per-driver).
     expect(patient.getVitalSign('bloodVolume').rawValue()).toBeLessThanOrEqual(
       patient.getVitalBand('bloodVolume').survivableMin,
     );
@@ -393,9 +437,9 @@ describe('TreatController — stabilization', () => {
     const { medic, patient, room } = dyingPatient();
     const ctrl = makeStuff(() => new TreatController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({ target: { stuff: patient } } as never, ctx$)))(ctxFor(medic, room));
-    expect(note).toHaveBeenCalledWith(
-      expect.objectContaining({ reason: 'no-wound' }),
-    );
+    expect(refused).toHaveBeenCalledWith(expect.objectContaining({ reason: 'no-wound' }));
+    const said = Mml.flatten(String(wordRow('no-wound', { patient })!.line));
+    expect(said).toMatch(/ isn't in any danger you can stop right now\.$/);
   });
 });
 
@@ -587,12 +631,14 @@ describe('TreatController — the treatment matches the condition', () => {
     // ⭐ Bare hands are a treatment, not an absence — which is what lets
     // `treat` reach an illness at all. `tendInfection` had been complete
     // and commented in this file since it was written, WITH NO CALLER.
+    // ⚠ A cut that has stopped bleeding: a BLEEDING one is pressed by hand
+    // now (one-clock G1 a, below).
     const cut: Trauma = {
       kind: 'trauma',
       type: 'laceration',
       site: 'body.arm.left',
       severity: 1.2,
-      bleeding: true,
+      bleeding: false,
     };
     const { medic, room } = medicWithWound(
       null,
@@ -605,5 +651,37 @@ describe('TreatController — the treatment matches the condition', () => {
       (note.mock.calls[0]![0] as { detail: string }).detail,
     );
     expect(detail).toContain('bandage');
+  });
+
+  it('⭐ G1 a: bare hands on your own bleed, not yet a dying clock — pressure, in your own words', async () => {
+    const cut: Trauma = {
+      kind: 'trauma',
+      type: 'laceration',
+      site: 'body.arm.left',
+      severity: 1.2,
+      bleeding: true,
+    };
+    const { medic, room } = medicWithWound(null, cut, '/platform/agent/Avatar/medic-self-press');
+    const ctrl = makeStuff(() => new TreatController());
+    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({}, ctx$)))(ctxFor(medic, room));
+    expect(selfSaid.at(-1)).toBe('You clamp a hand over your own wound and hold it. The bleeding slows.');
+    // No room line for your own wound: the transcript gives none.
+    expect(peersSaw).toEqual([]);
+    expect(woundOf(medic).bleeding).toBe(false);
+    expect(woundOf(medic).dressed).not.toBe(true);
+  });
+
+  it('⭐ the breath and the heart, in the transcript\'s words (one-clock D2)', () => {
+    const patient = makeStuff(() => new MedicCreature());
+    const by = makeStuff(() => new MedicCreature());
+    const p = patient.getPresentation();
+    const w = (code: string, facts: Record<string, unknown>): string => Mml.flatten(String(wordRow(code, facts)!.line));
+    expect(w('first-aid-rescue-breathing', { patient })).toBe(`You tilt ${p}'s head back and breathe into it. It coughs, and breathes.`);
+    expect(w('first-aid-rescue-breathing', { patient, they: 'yes' })).toMatch(/ cough, and breathe\.$/);
+    expect(w('first-aid-rescue-breathing-seen', { by, patient })).toBe(`${by.getPresentation()} breathes into ${p}'s mouth.`);
+    expect(w('first-aid-chest-compressions', { patient })).toBe(`You press hard and fast on ${p}'s chest. Its heart catches.`);
+    expect(w('first-aid-chest-compressions-seen', { by, patient })).toBe(
+      `${by.getPresentation()} presses hard on ${p}'s chest, again and again.`,
+    );
   });
 });

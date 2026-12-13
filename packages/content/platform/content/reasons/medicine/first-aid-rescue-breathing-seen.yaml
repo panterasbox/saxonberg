@@ -1,0 +1,6 @@
+# What the room sees of `first-aid-rescue-breathing` (one-clock D2).
+facts:
+  by: thing
+  patient: thing
+says: "{{ by | item }} breathes into {{ patient | item }}'s mouth."
+topic: act.deed

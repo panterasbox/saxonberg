@@ -32,7 +32,7 @@
 
 import { DirtKinds } from '../cleanliness/DirtKind';
 import type { Containable } from '../spatial/Containable';
-import type { MixinConstructor, FieldMeta } from "../mixin";
+import type { NestingConstructor, FieldMeta } from "../mixin";
 import type { CommandContributions } from "../../api/command";
 import type { Stuff } from "../stuff/Stuff";
 import { Quantity } from "../quantity";
@@ -44,7 +44,7 @@ import type { Organism } from "../species/Organism";
 import type { Posed } from "../character/Posed";
 import { POSTURE_REST_BASE } from "../character/Posed";
 import type { Tangible } from "../material/Tangible";
-import type { AfflictionRecord } from "../../platform/idea/Condition";
+import type { AfflictionRecord, StabilizingAct } from "../../platform/idea/Condition";
 import type Condition from "../../platform/idea/Condition";
 import type Material from "../material/Material";
 import type { Acidity } from "../material/Acidity";
@@ -370,6 +370,12 @@ const CONDITION_PATHS: Record<string, string> = {
   scurvy: TemplatePaths.metabolismScurvy,
 };
 
+/** The quick act each lethal floor-effect wants (one-clock D2). */
+const FIRST_AID_BY_EFFECT: Readonly<Record<string, StabilizingAct>> = {
+  starvation: "food",
+  dehydration: "water",
+};
+
 /** Lethal accrual per floor-effect (game-seconds); absent = non-lethal. */
 const LETHAL_SEC: Record<string, number> = {
   starvation: METABOLIC_DEFAULTS.STARVATION_LETHAL_SEC,
@@ -575,7 +581,7 @@ function assertRecordOfNonNeg(value: Record<string, number>, what: string): void
   }
 }
 
-export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
+export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>(Base: TBase) {
   return class MetabolicMixin extends Base implements Metabolic {
     static _mixinName = "MetabolicMixin";
 
@@ -1484,6 +1490,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
           if (existing && current >= clearAt) {
             self.relieve(existing);
           }
+          // ⭐ Fed or watered, a body dying of THIS hunger is out of the
+          // window (one-clock D2) — drinking stops a thirst clock with no
+          // verb involved, whoever poured it.
+          if (self.getDyingCause() === effect) self.stabilize();
         }
       }
       this.reconcileToxinConditions();
@@ -1603,6 +1613,36 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** The severity ladder a toxin's condition reads, or null. */
     public toxinBandsFor(type: string): readonly ToxinBand[] | null {
       return this.resolveToxinBehavior(type)?.bands ?? null;
+    }
+
+    /**
+     * A body dying of thirst wants water, of hunger food (one-clock D2) —
+     * brought by `treat --with`, a cup, a meal; never by hand.
+     *
+     * @hook Chains `VitalsMixin.firstAidFor` for every other cause.
+     */
+    public override firstAidFor(cause: string | null): StabilizingAct | null {
+      const act = cause === null ? undefined : FIRST_AID_BY_EFFECT[cause];
+      return act ?? super.firstAidFor(cause);
+    }
+
+    /**
+     * `water` / `food`: nothing of its own to change — the intake already
+     * raised the reserve. The record drops when the reserve its cause
+     * floored is above zero again, and not before.
+     *
+     * @hook Chains `VitalsMixin.giveFirstAid` for every other act.
+     */
+    public override giveFirstAid(act: StabilizingAct, by: Stuff): boolean {
+      if (act !== "water" && act !== "food") return super.giveFirstAid(act, by);
+      const self = this as unknown as MetabolicHost;
+      const cause = self.getDyingCause();
+      if (cause === null || FIRST_AID_BY_EFFECT[cause] !== act) return !self.isDying();
+      for (const stored of Object.values((this as unknown as Reserved).reserves)) {
+        if (stored.floorEffect === cause && stored.currentValue <= 0) return false;
+      }
+      self.stabilize();
+      return true;
     }
 
     protected findAffliction(path: string): AfflictionRecord | null {

@@ -308,6 +308,13 @@ Rescued, not healed: a body that blacked out under water and comes round
 is afflicted `aspiration` (*"water in the lungs"*: cough → fever →
 drowning in bed, by game-hour stages, cured by medicine).
 
+⭐ Breath given by hand rescues it too (one-clock D2): `treat` on a body
+dying of the breath's own death is `rescue-breathing` — the anoxia lets go
+(its dwell starts over) and `spo2` is lifted just over its floor; a body
+still not exchanging air accrues the dwell again. `stageAnoxia(dwellS)` is
+the one narrow door into the cascade from outside the drain, gated to the
+test harness (`testharness body-dying <body> asphyxiation`).
+
 The `asphyxiation` affliction is found-or-afflicted while `spo2` dwells at
 the floor and relieved on recovery above it.
 

@@ -1,0 +1,7 @@
+# `warm` on a body dying of cold (one-clock D2): the fire's warmth takes it
+# out of the window. `they` when the patient's pronoun takes a plural verb.
+facts:
+  patient: thing
+  they: text?
+says: "You wrap {{ patient | item }} close by the fire. {{ patient | pronoun | default: 'it' | cap }} stop{% unless they %}s{% endunless %} shivering toward the end."
+topic: act.deed

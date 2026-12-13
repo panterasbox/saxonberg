@@ -122,13 +122,16 @@ describe('testharness body-dying — the driver opens the window', () => {
     expect(c.getReserve('hydration')?.current.rawValue()).toBe(0);
   });
 
-  it('⛔ asphyxiation is refused before anything changes; so is a crisis that is not one', async () => {
+  it('asphyxiation: the blood at the anoxia floor, the dwell spent — the breath\'s own cascade opens it', async () => {
     const c = body();
-    const before = c.getVitalSign('spo2').rawValue();
-    await expect(TestHarnessApi.stageDying(`#${c.stuffId}`, 'asphyxiation')).rejects.toThrow(/asphyxiation cannot be staged/);
-    expect(c.getVitalSign('spo2').rawValue()).toBe(before);
-    expect(c.isDying()).toBe(false);
+    const r = await TestHarnessApi.stageDying(`#${c.stuffId}`, 'asphyxiation');
+    expect(r).toMatchObject({ dying: true, cause: 'asphyxiation', asked: 'asphyxiation' });
+  });
+
+  it('⛔ a crisis that is not one is refused', async () => {
+    const c = body();
     await expect(TestHarnessApi.stageDying(`#${c.stuffId}`, 'boredom')).rejects.toThrow(/is not a crisis/);
+    expect(c.isDying()).toBe(false);
   });
 });
 

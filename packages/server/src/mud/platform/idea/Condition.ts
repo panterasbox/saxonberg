@@ -787,6 +787,28 @@ export interface DyingRecord {
   accountability?: unknown;
 }
 
+/**
+ * ⭐ **What stops a dying body getting worse** (one-clock D2) — the quick
+ * act a crisis wants, named by the driver that owns the cause
+ * (`Vitals.firstAidFor`). The other half of *stabilize fast, treat slow*: a
+ * condition's `resolution` names what HEALS it; this names what holds it
+ * while the healing is still to come. Closed — each act is code in the
+ * driver that answers for it (`Vitals.giveFirstAid`).
+ *
+ * The first three are given by hand, at once, by anyone: a bleed is
+ * pressed, a stopped breath breathed into, a stopped heart pumped. The
+ * rest are brought by the verb that already brings them (`warm`, `cool`,
+ * `treat --with` water or food).
+ */
+export type StabilizingAct =
+  | 'pressure'
+  | 'rescue-breathing'
+  | 'chest-compressions'
+  | 'warmth'
+  | 'cooling'
+  | 'water'
+  | 'food';
+
 export type ActiveCondition =
   | AfflictionRecord
   | Trauma

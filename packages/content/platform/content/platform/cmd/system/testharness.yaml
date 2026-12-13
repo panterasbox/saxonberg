@@ -68,11 +68,11 @@ help: |
   and all; `testharness body-kill <body>` kills it (a carcass is `clone`
   and this). `testharness body-dying <body> <cause>` puts a body at a
   crisis's own lethal threshold — `exsanguination` (a bleeding cut, blood
-  at its floor), `electrocution` (a shock, the heart at its floor),
+  at its floor), `asphyxiation` (the blood's oxygen at its floor, the
+  dwell spent), `electrocution` (a shock, the heart at its floor),
   `hypothermia` (the core under its floor, the cold's dwell spent) or
   `thirst` (no water, the dwell spent) — so its own driver opens the dying
-  window, and says whether it did. `asphyxiation` is refused: the breath
-  opens its window only while a body cannot breathe, never in air.
+  window, and says whether it did.
 
   `testharness soil-moisture <pot> <fraction>` sets a pot's soil to that
   fraction of the water it holds (0 is bone dry).

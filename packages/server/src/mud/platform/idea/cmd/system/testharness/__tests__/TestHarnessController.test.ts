@@ -282,11 +282,11 @@ describe('testharness controllers', () => {
       await run({ subcommand: 'body-dying', target: { stuff: null, raw: 'Wren' }, cause: 'hypothermia' });
       expect(st).toHaveBeenLastCalledWith('Wren', 'hypothermia');
       expect(said.at(-1)).toBe('Wren is not dying — no hypothermia window opened.');
-      // A refusal (asphyxiation) comes back in its own words.
-      st.mockRejectedValueOnce(new Error('testharness body-dying: asphyxiation cannot be staged'));
+      // A refusal comes back in its own words.
+      st.mockRejectedValueOnce(new Error("testharness body-dying: 'Wren' does not breathe"));
       await run({ subcommand: 'body-dying', target: { stuff: wren }, cause: 'asphyxiation' });
       expect(rejected()?.reason).toBe('test-refused');
-      expect(rejected()?.detail).toMatch(/asphyxiation cannot be staged/);
+      expect(rejected()?.detail).toMatch(/does not breathe/);
     });
 
     it('⭐ `soil-moisture <pot> <fraction>` forwards the pot and the number (one-clock W7)', async () => {
