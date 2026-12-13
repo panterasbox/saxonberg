@@ -445,6 +445,14 @@ prices a platform's money or knows a platform's products is integration on the w
 not about capital at all, it's about backend integration with payment systems"* — the valuation moved to the stream
 intake, which hands `StandingApi.recordGift` a valued gift.
 
+### P28. When a rule narrows how a state is reached, what else produces that state?
+*"Dying only while X"*, *"fails only when Y"*: a rule that adds a condition to a
+state lists **every producer** of the state, not only the one the build is
+about, and says what each producer does now. The plan's consumer census asks
+who *reads* a mechanism; this asks who *makes* the state. *Evidence:* one-clock
+!881 made bleeding out need a bleeding wound; a burn's weep also drains blood,
+and a body wept to empty could no longer die. Only the /finalize audit found it.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?
