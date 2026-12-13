@@ -914,7 +914,7 @@ subjects, the census's bare subcommands — are proven by unit tests and land on
 the plan's wiring note (*an option only on the top level is unknown after a subcommand word*) predates the option
 scope rule — one declaration at the verb serves both (D190).
 
-### W12 — The Moderators' Guild's government *(R1 confirmed first)*
+### W12 — The Moderators' Guild's government *(R1 confirmed first)* ✅
 
 1. **The root and the move (D148), one commit:** prove a row and a document share `/guild/moderators` (CMS tree,
    `lint:instanceable`, the folder/leaf rule) on an empty pair first; then the row to `content/guild/moderators.yaml`
@@ -932,6 +932,23 @@ scope rule — one declaration at the verb serves both (D190).
 new path (`hiring`, `court`, `moderation-go-live`, `privacy-holes`, `broadcast` re-run — they exercise the moved
 row); the Compact's drive untouched and green; `lint:family` green (`lint:openings` holds the constable's and the
 show moderator's `requires.member` pair on the new path); the MR notes D160 and D162.
+
+**✅ W12 done (2026-12-12).** Commits: a row and a document at one path, proven on an empty pair (e2238d5250); the
+guild's root — the row to `/guild/moderators` with all its citers, the `body-seat` authority, the body document, the
+members-only claim, `CONTENT_ROOTS` (67f988a9cd); `bill file --in` by owner ruling (e4c29017f9, D196); docs
+(68d3329bcf); one-house `election` and the discussion path (b48246239b, D201, D202); the guild drive (da960787aa,
+34f9c23643). Decisions D196–D202. P23's ancestors: `/guild` unclaimed (nobody holds it), `/guild/moderators` the
+guild's — the drive proves a member, the caretaker after the seating, and X write nothing there, and nobody edits
+a filed bill. Green: the guild drive `floor-bodies.dirty` 13/13 (12 min on local Mongo); B2 — the roll refusal, the
+seating and the enactment path each made to fail once (flipped, run, restored); the Compact's 18-step drive 18/18 with no
+edit to its file (20 min; a first run timed out one `election` read after the restart at load 20+ and passed rerun
+alone); the census 10/10 (6 min, its one literal path edit, D163); the golden census (+1 row, every line
+unchanged); server tsc (7.6 min) and wire tsc; `test:near` (727 files, 7628 tests, 14 min); the lints this wave reads.
+⚠ The court drive: every step that hires through the guild passes, but steps 7, 16 and 17 failed twice — the
+court's sign-in notice to an accused signed out two seconds before the act (see the report; not traced to this
+wave). ⚠ Surprises: the draft's markers live in its document, so a person who rewrites a draft whole drops its body
+(the drive keeps them, as the Compact's amend step does); the plan's `<body>/bill-<n>` discussion path was never
+built (D202).
 
 ### W13 — The rail lists your bodies
 
