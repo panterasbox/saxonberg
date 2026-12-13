@@ -30,8 +30,8 @@ import { Decay } from '../../../lib/Decay';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { AccessApi } from '../../../api/access';
 
-const ConsumerApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi'
-);
+/** The facade every Play read and write forwards through: `StandingApi` (ConsumerApi was folded into it). */
+const StandingApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi');
 
 /**
  * ⭐ The consumer grant's constant (floor D29): one per account, undecayed.
@@ -46,7 +46,7 @@ const GRANT_WEIGHT = 1;
  * home arms it at onCreate.
  */
 const ConsumerBootCallers = SecurityPolicies.AnyOf(
-  ConsumerApiCallers,
+  StandingApiCallers,
   SecurityPolicies.FromTemplate('/platform/idea/standings/ParticipationStandings'),
 );
 
@@ -443,19 +443,19 @@ export class ConsumerLogic extends ApiLogic {
   }
 
   /** See {@link StandingApi.append}. */
-  @CallSecurity(ConsumerApiCallers)
+  @CallSecurity(StandingApiCallers)
   public async append(fields: ParticipationEventFields): Promise<void> {
     return appendImpl(fields, this.creditedBucket);
   }
 
   /** See {@link StandingApi.grant}. */
-  @CallSecurity(ConsumerApiCallers)
+  @CallSecurity(StandingApiCallers)
   public async grant(subject: string, account: string): Promise<boolean> {
     return grantImpl(subject, account);
   }
 
   /** See {@link StandingApi.regrant}. */
-  @CallSecurity(ConsumerApiCallers)
+  @CallSecurity(StandingApiCallers)
   public async regrant(account: string, subject: string): Promise<void> {
     return regrantImpl(account, subject);
   }
@@ -485,19 +485,19 @@ export class ConsumerLogic extends ApiLogic {
   }
 
   /** See {@link StandingApi.recompute}. */
-  @CallSecurity(ConsumerApiCallers)
+  @CallSecurity(StandingApiCallers)
   public async recompute(opts?: { full?: boolean }): Promise<void> {
     return recomputeImpl(opts);
   }
 
   /** See {@link StandingApi.participationOf}. */
-  @CallSecurity(ConsumerApiCallers)
+  @CallSecurity(StandingApiCallers)
   public participationOf(subjectId: string): number {
     return participationOfImpl(subjectId);
   }
 
   /** See {@link StandingApi.standingOf}. */
-  @CallSecurity(ConsumerApiCallers)
+  @CallSecurity(StandingApiCallers)
   public standingOf(subjectId: string): InfluenceStanding {
     // A person's standing is shown by their `privacy.standing` (D8).
     AccessApi.requireShown(subjectId, 'standing');
@@ -505,7 +505,7 @@ export class ConsumerLogic extends ApiLogic {
   }
 
   /** See {@link StandingApi.eventsFor}. */
-  @CallSecurity(ConsumerApiCallers)
+  @CallSecurity(StandingApiCallers)
   public async eventsFor(subjectId: string): Promise<ParticipationEvent[]> {
     if (!active()) return [];
     // A subject's log is theirs (privacy-holes D6); `score` reads the digest.

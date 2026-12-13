@@ -381,33 +381,6 @@ export class DocumentApi {
   }
 
   /**
-   * File or update a document in a **register** — a book a society keeps
-   * about somebody else (`Registrar`).
-   *
-   * ⚠⚠ **An ownership bypass, and narrow by CONSTRUCTION rather than by
-   * allowlist.** It takes no owner and no kind: both are declared by the
-   * register, the path must lie in the register's own branch, and the
-   * register may only administer a branch it itself lives under. So it
-   * cannot write anything a register was not already entitled to write,
-   * and the kernel never learns which registers exist.
-   *
-   * ⭐ Why registers exist at all: a record about you must live on
-   * somebody else's branch, or its subject can rewrite it — and a
-   * herdbook is a **sales document**, which makes a self-kept one the
-   * lemons fraud with the engine supplying the pen. Real herdbooks have
-   * been kept by breed societies rather than by the men selling the bulls
-   * since 1822, for exactly this reason.
-   */
-  /**
-   * ⚠⚠ **Write a subject document with no titleholder acting** (floor S20's
-   * write half) — the plain write, find-or-create through the one funnel,
-   * pinned to the `subject` kind. Gated to `SubjectLogic`, which calls it
-   * only for a subject an institution's code makes (a party's chat, a
-   * committee's channel, a bill's subject), the close of one, and a fork by
-   * a reader whose parent lets anyone open children. *Why not `save`:* the
-   * writer does not hold the pen at the path — that is the point.
-   */
-  /**
    * ⚠⚠ **Enact a bill** (floor S12, D8) — the `enactment` write: the
    * enacted version's frozen text, written to the law the bill names, in
    * force, its `version` the next and its `enactment` naming the legislature
@@ -442,11 +415,38 @@ export class DocumentApi {
     return logic().fileInBody(bodyPath, kind, data, where);
   }
 
+  /**
+   * ⚠⚠ **Write a subject document with no titleholder acting** (floor S20's
+   * write half) — the plain write, find-or-create through the one funnel,
+   * pinned to the `subject` kind. Gated to `SubjectLogic`, which calls it
+   * only for a subject an institution's code makes (a party's chat, a
+   * committee's channel, a bill's subject), the close of one, and a fork by
+   * a reader whose parent lets anyone open children. *Why not `save`:* the
+   * writer does not hold the pen at the path — that is the point.
+   */
   @CallSecurity(SUBJECT_WRITE_CALLERS)
   static saveSubjectFor(path: string, data: Record<string, unknown>): Promise<void> {
     return logic().saveSubjectFor(path, data);
   }
 
+  /**
+   * File or update a document in a **register** — a book a society keeps
+   * about somebody else (`Registrar`).
+   *
+   * ⚠⚠ **An ownership bypass, and narrow by CONSTRUCTION rather than by
+   * allowlist.** It takes no owner and no kind: both are declared by the
+   * register, the path must lie in the register's own branch, and the
+   * register may only administer a branch it itself lives under. So it
+   * cannot write anything a register was not already entitled to write,
+   * and the kernel never learns which registers exist.
+   *
+   * ⭐ Why registers exist at all: a record about you must live on
+   * somebody else's branch, or its subject can rewrite it — and a
+   * herdbook is a **sales document**, which makes a self-kept one the
+   * lemons fraud with the engine supplying the pen. Real herdbooks have
+   * been kept by breed societies rather than by the men selling the bulls
+   * since 1822, for exactly this reason.
+   */
   @CallSecurity(REGISTER_TRANSPORT_CALLERS)
   static saveToRegister(
     register: Stuff & Registrar,

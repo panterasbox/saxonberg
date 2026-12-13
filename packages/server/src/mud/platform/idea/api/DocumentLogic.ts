@@ -1026,42 +1026,21 @@ async function readMapsImpl(
 }
 
 /**
- * Write a **herd** document, owned by the ranching trade's own branch.
+ * Write a document into a **register** (`DocumentApi.saveToRegister`) — a
+ * book a society keeps about somebody else, owned by the register's branch.
  *
- * ⚠⚠ **An ownership bypass by construction**, and — exactly as
- * `saveRelease` is — narrow only because of the shape of its signature
- * plus its gate. `save` gates on self-home / covering title, which
- * admits the *branch owner*; the herdbook's whole point is that its
- * subject is **not** the branch owner:
+ * ⚠⚠ **An ownership bypass by construction** — `save` gates on self-home /
+ * covering title, which admits the *branch owner*; a register's whole point
+ * is that its subject is **not** the branch owner:
  *
  * > **You file; you do not hold the pen.**
  *
- * A keeper must be able to draft a head out and turn it back in — which
- * writes the record — while remaining unable to rewrite what the record
- * SAYS about their animals. Routing those writes through a pinned
- * transport is how that is arranged, and it is the same arrangement the
- * press path makes for a comms director who is not a landowner.
+ * A keeper must be able to file about their own animals (a herd drafted
+ * out and turned back in) while remaining unable to rewrite what the
+ * record SAYS about them. Routing those writes through a pinned transport
+ * is how that is arranged — the same arrangement the press path makes for
+ * a comms director who is not a landowner.
  *
- * Four things keep it honest, and all four are load-bearing:
- *
- *   1. **It takes no owner.** The owner is the registry branch, fixed
- *      here, so there is no parameter to lie in.
- *   2. **It refuses a path outside the register.** A caller cannot stamp
- *      the trade's ownership anywhere else in the tree.
- *   3. **The `kind` is pinned here, not passed.** It cannot write
- *      anything but a herd.
- *   4. **The caller is gated to the registry singleton itself**, which
- *      is where the validation of what a legitimate herd looks like
- *      lives.
- *
- * ⚠ The kernel names a pack path in that gate, which is ordinarily the
- * tell of a mis-cut. It is not one here: a document KIND is a platform
- * act by construction (its consumer is code and the installer needs a
- * go-live hook), and naming the one consumer alongside the kind it was
- * declared for is the same act, not a second one. `lint:gates` resolves
- * the string, so a rename cannot silently orphan it.
- */
-/**
  * ⚠⚠ **Everything this refuses, it refuses structurally.** No allowlist,
  * no pack name: the branch, the owner and the kind all come off the
  * register, and the register may only administer a branch it lives under.
