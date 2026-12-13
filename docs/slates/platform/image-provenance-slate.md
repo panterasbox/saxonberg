@@ -86,6 +86,34 @@ grade and an author, and the statement. **No image enters the game without sayin
 - **The provider refuses some names** (living artists; some recently dead with active estates — de Chirico was refused for the
   samples). Then the prompt describes and the grade is **derived** — the label carries the legibility the prompt cannot.
 
+## 7. The species portraits — the recipe (2026-12-12) **[DECIDED — the owner: *"this is actually perfect"*]**
+
+Worked out with the owner in rounds (the human first, then the set). Label: **school of Art Deco** (poster), commissioned by the
+owner's Compact character.
+
+- **The constant thread** — every figure a **young adult just come of age** (everyone enters at the same age — maturity),
+  full length, three-quarter; **jeans and 1960s-era sneakers** — *"the uniform of the state should be the clothes of the
+  everyman"*: the Compact is every citizen, not an elite — **except where the body says otherwise** (the satyr's hooves in
+  cut-off denim shorts; the halfling barefoot).
+- ⭐ **Everything else varies, deliberately** — the owner: *"I wanna mix it up … these are all elements you can play around
+  with."* Per species: **the top** (the species' own look), **the denim shade**, **the sneaker style and color** (same era),
+  **the backdrop** (civic steps, a plaza, a canal bridge, a vineyard, a mine mouth — not every one has steps, water or
+  zeppelins), and **the epoch** of the city behind them — Muscle, Draft, Wheel, Engine, Electric, Signal, Future, with magic as
+  an extra touch on the most magical.
+- **The kept elements the owner named:** the civic grandeur that reads as campus and capitol at once (the Palace of Fine Arts
+  touch), the fantastical sky (the zeppelins), the shine.
+- ⭐ **Figure and ground** — every figure gets a crisp dark contour, a cool rim light, and a backdrop pushed back by haze: on the
+  bright ones the body blended into the scenery. **Full bleed** — no border or frame.
+- **The human** — a faded chambray work shirt, very dark indigo raw denim, navy high-tops; broad steps up to brass doors, a
+  rotunda by a lagoon, zeppelins (Engine).
+- The per-species choices (the matrix) and every prompt are the generation record of the set — each image's **recipe** on its
+  label.
+
+⚠ **Body truth the portraits exposed** — six species have no size in their rows (kobold, ogre, troll, satyr, ghoul,
+sensitive inherit the human's 1.75 m / 70 kg) and were prompted from their descriptions instead; the model added tails the
+dragonborn and kobold rows never mention. Both belong to the species review (sizes; the missing anatomy — tails, scales,
+hooves, horns; hearing, touch and taste; a body's own smell).
+
 ## Altitude
 
 Every image carries a label with a grade, and the recipe is published — **invariant**. The four grade words — **grain**. The
