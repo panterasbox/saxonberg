@@ -276,9 +276,9 @@ test.describe('the floor — the Govern screen', () => {
       } finally {
         await k.context.close();
       }
-      // The list is current at a re-opened page (D157's caveat).
-      await a.page.reload();
-      await expect(a.page.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 90_000 });
+      // The list is current at a re-opened page (D157's caveat): leave Govern and come back.
+      await runCommand(a.page, 'cockpit mode chat');
+      await expect(a.page.getByTestId('govern-rail')).toHaveCount(0, { timeout: 90_000 });
       await runCommand(a.page, 'cockpit mode govern');
       const aRail = a.page.getByTestId('govern-rail');
       const bodies = aRail.locator('[data-govern="body"]');
@@ -296,8 +296,8 @@ test.describe('the floor — the Govern screen', () => {
       await aRail.locator('[data-govern="elections"]').click();
       await expect(a.page.getByTestId('govern-elections')).toContainText("Guild Master of the Moderators' Guild", { timeout: 90_000 });
       // B is on no other body's roll: the Compact's rail as it was.
-      await b.page.reload();
-      await expect(b.page.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 90_000 });
+      await runCommand(b.page, 'cockpit mode chat');
+      await expect(b.page.getByTestId('govern-rail')).toHaveCount(0, { timeout: 90_000 });
       await runCommand(b.page, 'cockpit mode govern');
       await expect(b.page.getByTestId('govern-rail').locator('[data-govern="elections"]')).toContainText('Speakers', { timeout: 90_000 });
       await expect(b.page.getByTestId('govern-rail').locator('[data-govern="body"]')).toHaveCount(0);

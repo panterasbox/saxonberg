@@ -155,8 +155,13 @@ describe('FloorLogic.myBodies — the rail lists your bodies (bodies D157)', () 
     vi.spyOn(proto() as never, 'body' as never).mockImplementation((async (path: string) => BODIES.get(path)!) as never);
     vi.spyOn(DocumentApi, 'listOfKind').mockImplementation((async () =>
       [...BODIES.keys()].map((path) => ({ getPath: () => path }))) as never);
-    vi.spyOn(proto() as never, 'rollFor' as never).mockImplementation((async (body: Body) =>
-      onRollOf.includes(body.getPath()) ? [{ accountKey: 'account:ash', subject: ASH, scalar: 1 }] : []) as never);
+    // ⭐ A roll read fresh, never this walk's kept one: no walk runs for the rail.
+    vi.spyOn(proto() as never, 'rollFor' as never).mockImplementation((() => {
+      throw new Error('myBodies read a walk-kept roll');
+    }) as never);
+    vi.spyOn(proto() as never, 'rollRef' as never).mockImplementation(((body: Body) => ({ body: body.getPath() })) as never);
+    vi.spyOn(VoteApi, 'rollOf').mockImplementation((async (ref: { body: string }) =>
+      onRollOf.includes(ref.body) ? [{ accountKey: 'account:ash', subject: ASH, scalar: 1 }] : []) as never);
     return raw;
   }
   const proto = () => FloorLogic.prototype as unknown as Record<string, unknown>;

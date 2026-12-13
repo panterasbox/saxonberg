@@ -449,7 +449,10 @@ export class FloorLogic extends ApiLogic {
         out.push({ path, name: body.getName(), isDefault: true });
         continue;
       }
-      if ((await this.admission(body, member, null)) !== null) continue;
+      // ⚠ Read fresh: no walk runs here, so this walk's kept roll may predate an
+      // admission (the walk drive found a new member listed nowhere).
+      const fresh = (h: House) => VoteApi.rollOf(this.rollRef(body, h));
+      if ((await this.admission(body, member, null, fresh)) !== null) continue;
       others.push({ path, name: body.getName(), isDefault: false });
     }
     others.sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
@@ -2108,12 +2111,20 @@ export class FloorLogic extends ApiLogic {
    * for a stock's house, `floor-not-on-roll` (with the body's name) for a
    * holder's.
    *
+   * `rollOf` reads a holder house's roll — this walk's (the default), or a
+   * fresh read for a caller that runs no walk ({@link myBodies}).
+   *
    * @nothing admitted — no refusal: the act may proceed.
    */
-  private async admission(body: Body, member: Member, house: House | null): Promise<(FloorAnswer & { ok: false }) | null> {
+  private async admission(
+    body: Body,
+    member: Member,
+    house: House | null,
+    rollOf: (h: House) => Promise<readonly RollMember[]> = (h) => this.rollFor(body, h),
+  ): Promise<(FloorAnswer & { ok: false }) | null> {
     const houses = house !== null ? [house] : body.getHouses();
     for (const h of houses) {
-      if (h.roll.kind === 'stock' ? member.compact : (await this.rollFor(body, h)).some((m) => m.subject === member.subject)) return null;
+      if (h.roll.kind === 'stock' ? member.compact : (await rollOf(h)).some((m) => m.subject === member.subject)) return null;
     }
     const byStock = house !== null ? house.roll.kind === 'stock' : !body.gatesDrafting();
     return byStock ? this.no('floor-not-compact', {}) : this.no('floor-not-on-roll', { body: body.getName() });
