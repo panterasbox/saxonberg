@@ -433,6 +433,36 @@ record** (git history and the authorship ledger, with decay — a core system's 
 contributions), challengeable in court, shown on every receipt. This sits with § 5's *the contributor declares*: a
 declaration is a fact that must reconcile with the record and with other contributors' declarations.
 
+### ⭐⭐⭐ The binding's schema (2026-12-12) **[DECIDED — the owner: *"yes write it up"*]**
+
+The binding **extends the law decorator already designed** ([tech-tree-slate](./tech-tree-slate.md) § 6b): `@law(id)` on the
+method or class that computes a law, typed ids, **inert** (no outcome may depend on a description), read **statically** into
+a **projection document** — the canonical record — readable at runtime only behind the import gate; the call-security proxy
+already notes which `@law` methods an act called, for the receipt (§ 6d). **The labor tally is one more out-of-fiction
+reader of that projection**: the receipt says what ran; labor reads the same record to say who is credited.
+
+**Each field sits with whoever can be trusted to set it:**
+
+| field | set by | where | what it says |
+|---|---|---|---|
+| **`weight`** | **the legislature** | on the **clause** — a legal parameter, default 1 | how much this clause carries in an act. The owner framed it as *"how much that law carries the general request"* — a judgment of the law's **value**, so the law's; code declaring its own clause's weight would declare high |
+| **`coverage`** | the code | the binding — `@law(id, { coverage })` | how much of the clause **this** code implements, when several pieces satisfy one clause; default: equal among the bindings an act exercised |
+| **`credits`** | the code | the binding | what path counts for this law's share — **`code`** (the module's authors; default) or **`data`** (the authors of the rows the law consumed: a recipe satisfying the cooking law). The owner's *"declaring what path matters"* |
+| **`maintainers`** | the code — **override only** | the binding | by default the record decides (below); an override is written in code, so changing it is a commit — reviewed, on the record |
+| **who, and in what share** | **the record** | measured | git history over the binding's code — a core system's shares follow who worked on it |
+| **decay** | **the legislature** | **one global half-life** — a legal parameter | never per binding (an owner would set *never*); whether an original creator keeps a floor is a legal parameter too |
+
+**How one act's unit splits:**
+1. the **content share** (a legal parameter) → the authors of the place and the things the act touched;
+2. the **law share** (the rest) → across the **clauses the act invoked**, by each clause's **weight**;
+3. each clause's part → across **its bindings the act exercised**, by **coverage**;
+4. each binding's part → across its **maintainers**, by **measured share**, decayed.
+
+**Two guards, built in:**
+- **A binding counts only if its clause's tests pass** against that code (still-to-work-out item 2, verification);
+- **Everything is read from the static projection**, never from code at runtime — the labor tally keeps the same gate: no
+  outcome may depend on a description.
+
 ### Awards anchored in law — discretion written down
 
 ⭐ The owner: *"you can write a law that's just 'this act earns 10 labor standing for x', and some of those discretionary
@@ -476,7 +506,7 @@ law-routed code draw, statutory awards, frontier use. *Is maintenance underpaid?
 
 ### Still to work out
 
-1. **The binding's schema** — its fields, and how weights normalize when one act invokes many clauses.
+1. ✅ **The binding's schema** — designed (§ *The binding's schema*, above).
 2. **Verification** — a binding earns only if the clause's tests pass against that code (every clause is testable — the
    legal code's rule); the clause tests must exist.
 3. **Share derivation** — how git and the authorship ledger become shares (lines? commits? acts?), the decay half-life, and
