@@ -95,10 +95,13 @@ export default class BillListController extends CommandController<BillListModel>
       }
     }
     // The executive by its office's name (`Prime Minister`) — a body's own.
-    const executive = docket.executive !== null ? { executive: docket.executive } : {};
-    lines.push({ reason: 'floor-docket-awaiting-head', facts: { count: docket.awaiting.length, ...executive } });
-    for (const b of docket.awaiting) {
-      lines.push({ reason: 'floor-docket-awaiting', facts: { n: b.n, title: b.title, until: b.pmUntil ?? '', ...executive } });
+    // A body with none awaits nobody: no line (the approved guild docket, D203).
+    if (docket.executive !== null) {
+      const executive = { executive: docket.executive };
+      lines.push({ reason: 'floor-docket-awaiting-head', facts: { count: docket.awaiting.length, ...executive } });
+      for (const b of docket.awaiting) {
+        lines.push({ reason: 'floor-docket-awaiting', facts: { n: b.n, title: b.title, until: b.pmUntil ?? '', ...executive } });
+      }
     }
     if (docket.recently.length > 0) {
       const parts = await Promise.all(
