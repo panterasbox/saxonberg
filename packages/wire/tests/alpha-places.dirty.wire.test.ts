@@ -378,6 +378,9 @@ async function balance(s: Session): Promise<number> {
 /** `house pnl`'s running balance. */
 async function runningBalance(s: Session): Promise<number> {
   const said = (await say(s, 'house pnl')).text;
+  // A house that has not sold yet has no account (it opens at the first
+  // settlement): nothing earned — a fresh world's Buttonwood (drive run 5).
+  if (said.includes("There's no house account here to report on.")) return 0;
   const m = /running balance: (-?[\d.]+) zorkmids?/.exec(said);
   expect(m, said).toBeTruthy();
   return Number(m![1]);
