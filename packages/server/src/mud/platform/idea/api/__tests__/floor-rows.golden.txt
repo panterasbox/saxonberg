@@ -52,6 +52,10 @@ zero: Filed version 0 of bill 0. Its text is frozen. It needs a second; version 
 all: Filed bill 12, "Publish every tally". Its text is frozen. It needs a second.
 required: Filed bill 12, "Publish every tally". Its text is frozen. It needs a second.
 zero: Filed bill 0, "Publish every tally". Its text is frozen. It needs a second.
+## floor-law-exists [shell.error]
+all: There is already a law at /home/wren-1/bills/publish-every-tally.
+required: There is already a law at /home/wren-1/bills/publish-every-tally.
+zero: There is already a law at /home/wren-1/bills/publish-every-tally.
 ## floor-no-draft [shell.error]
 all: You have no draft called Wren.
 required: You have no draft called Wren.

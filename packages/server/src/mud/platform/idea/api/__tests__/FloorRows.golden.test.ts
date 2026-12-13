@@ -183,6 +183,6 @@ describe('the floor\'s words — every row with the Compact\'s facts (bodies W9 
   });
 
   it('covers every row under reasons/floor', () => {
-    expect(rowFiles().length).toBe(149); // W12: + floor-draft-other-body (D196)
+    expect(rowFiles().length).toBe(150); // W12: + floor-draft-other-body (D196); audit #3: + floor-law-exists (D215)
   });
 });

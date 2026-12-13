@@ -196,6 +196,79 @@ describe('#1 — the crawl only for a body of the Compact (D214)', () => {
   });
 });
 
+describe('#2, #3 — the target is the body\'s to say, asked at filing (D215)', () => {
+  const draft = (data: Record<string, unknown>) => ({ [DRAFT]: { kind: 'law', data: { title: 'Publish tallies', status: 'draft', ...data } } });
+
+  it("⭐⭐ a draft edited to amend a paper outside the body's laws is no law — nothing is filed", async () => {
+    const body = fixture();
+    rigMember(body);
+    const filed = rigStore({ ...draft({ amends: '/home/ash-1/diary', body: ASSEMBLY }), '/home/ash-1/diary': { kind: 'law' } });
+    const answer = await logic().file('publish-tallies');
+    expect(answer).toEqual({ ok: false, reason: 'floor-no-such-law', facts: { law: '/home/ash-1/diary' } });
+    expect(filed).toEqual([]);
+  });
+
+  it("⭐⭐ a law under the body's laws the author may not read is no law — its text never reaches the bill's diff", async () => {
+    const body = fixture();
+    rigMember(body);
+    const secret = `${RULES}/sealed/minutes`;
+    const filed = rigStore({ ...draft({ amends: secret, body: ASSEMBLY }), [secret]: { kind: 'law' } }, [`${RULES}/sealed`]);
+    expect(await logic().file('publish-tallies')).toMatchObject({ ok: false, reason: 'floor-no-such-law' });
+    expect(filed).toEqual([]);
+  });
+
+  it('a paper of another kind under the laws is no law', async () => {
+    const body = fixture();
+    rigMember(body);
+    rigStore({ ...draft({ amends: `${RULES}/notes`, body: ASSEMBLY }), [`${RULES}/notes`]: { kind: 'subject' } });
+    expect(await logic().file('publish-tallies')).toMatchObject({ ok: false, reason: 'floor-no-such-law' });
+  });
+
+  it('an amendment of a law it may read files, its target that law', async () => {
+    const body = fixture();
+    rigMember(body);
+    const filed = rigStore({ ...draft({ amends: `${RULES}/tallies`, body: ASSEMBLY }), [`${RULES}/tallies`]: { kind: 'law' } });
+    expect(await logic().file('publish-tallies')).toMatchObject({ ok: true, reason: 'floor-filed' });
+    expect(filed[0]).toMatchObject({ target: `${RULES}/tallies`, amends: `${RULES}/tallies` });
+  });
+
+  it('⭐ #3: a new law whose place is already a law is refused, naming the path', async () => {
+    const body = fixture();
+    rigMember(body);
+    const filed = rigStore({ ...draft({ body: ASSEMBLY }), [`${RULES}/publish-tallies`]: { kind: 'law' } });
+    expect(await logic().file('publish-tallies')).toEqual({
+      ok: false,
+      reason: 'floor-law-exists',
+      facts: { path: `${RULES}/publish-tallies` },
+    });
+    expect(filed).toEqual([]);
+  });
+
+  it('a new law in an empty place files there', async () => {
+    const body = fixture();
+    rigMember(body);
+    const filed = rigStore(draft({ body: ASSEMBLY }));
+    const ans = await logic().file('publish-tallies');
+    expect(ans).toMatchObject({ ok: true });
+    expect(filed[0]).toMatchObject({ target: `${RULES}/publish-tallies` });
+    expect(filed[0]).not.toHaveProperty('amends');
+  });
+
+  it("⭐ #2: an enactment that cannot land is never recorded — the target holds another kind", async () => {
+    const body = fixture();
+    const filed = rigStore({ [`${RULES}/tallies`]: { kind: 'subject' } });
+    const enact = vi.spyOn(DocumentApi, 'enactLaw');
+    const bill = { n: 1, title: 't', target: `${RULES}/tallies`, author: WREN, filedAtS: 0, versions: [], events: [] } as unknown as BillRecord;
+    const raw = logic() as unknown as { append(body: Body, bill: BillRecord, events: unknown[]): Promise<unknown> };
+    await expect(raw.append(body, bill, [{ kind: 'enacted', version: 1, atS: 5, how: 'passed' }])).rejects.toThrow(/which holds a subject/);
+    await expect(
+      raw.append(body, { ...bill, target: '/compact/law/standing-act' }, [{ kind: 'enacted', version: 1, atS: 5, how: 'passed' }]),
+    ).rejects.toThrow(/outside its laws/);
+    expect(filed).toEqual([]);
+    expect(enact).not.toHaveBeenCalled();
+  });
+});
+
 describe('#10 — an author off the body\'s readers is told nothing of it (D218)', () => {
   it('⭐ at once: not told, and the notice stays owed', async () => {
     const author = { getPlayerId: () => 'wren-1' };

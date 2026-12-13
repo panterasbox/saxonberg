@@ -504,7 +504,8 @@ export class FloorLogic extends ApiLogic {
     const lawWord = String(amends ?? '').trim();
     if (lawWord !== '') {
       const law = await this.lawNamed(body, lawWord);
-      if (law === null) return this.no('floor-no-such-law', { law: lawWord });
+      // D215: a law the author may not read is no law to them — its text is never copied into their home.
+      if (law === null || !(await AccessApi.mayRead(law.path))) return this.no('floor-no-such-law', { law: lawWord });
       // The law's own text and title stay the law's; the bill's title rides
       // beside them until filing, with the law it amends (both stripped
       // from the frozen text).
@@ -556,7 +557,7 @@ export class FloorLogic extends ApiLogic {
     if (refused !== null) return refused;
     const data = { ...doc.getData() };
     const billOf = data.bill;
-    const amendsPath = typeof data.amends === 'string' && data.amends !== '' ? data.amends : null;
+    const marker = typeof data.amends === 'string' && data.amends !== '' ? data.amends : null;
     const title = String(typeof data.billTitle === 'string' && data.billTitle !== '' ? data.billTitle : data.title ?? '').trim();
     // The draft's floor markers are not law: the frozen text is the law's alone.
     delete data.bill;
@@ -565,12 +566,18 @@ export class FloorLogic extends ApiLogic {
     delete data.body;
     const now = this.nowS();
     if (typeof billOf === 'number') return this.fileVersion(body, member, billOf, data, now);
+    // ⭐⭐ D215 (floor audit #2, #3): the draft is the author's to edit, so
+    // nothing on it is trusted — the law it amends is found again, and the
+    // target is the body's to say.
+    const target = await this.targetOf(body, marker, name);
+    if (!target.ok) return target;
+    const amendsPath = marker === null ? null : target.path;
     return this.inTurn(body, async () => {
       const n = (await this.highestNumber(body)) + 1;
       const record: BillRecord = {
         n,
         title,
-        target: amendsPath ?? `${body.getLawsRoot()}/${name}`,
+        target: target.path,
         ...(amendsPath !== null ? { amends: amendsPath } : {}),
         author: member.subject,
         filedAtS: now,
@@ -589,6 +596,33 @@ export class FloorLogic extends ApiLogic {
       this.arm(body, await this.nextDeadline(body));
       return this.yes('floor-filed', { n, title });
     });
+  }
+
+  /**
+   * ⭐⭐ Where a bill filed from a draft enacts (D215, floor audit #2, #3),
+   * asked at filing and never read off the draft: a bill that amends names
+   * a `law` under the body's own laws that the author may read — its path
+   * found again, so a draft edited to point at a private paper or outside
+   * the body's laws is refused as no law; a new law lands at
+   * `<laws>/<name>`, refused while a law is already there (it would be
+   * overwritten on enactment).
+   */
+  private async targetOf(
+    body: Body,
+    amends: string | null,
+    name: string,
+  ): Promise<{ ok: true; path: string } | (FloorAnswer & { ok: false })> {
+    const laws = body.getLawsRoot();
+    if (amends === null) {
+      const path = `${laws}/${name}`;
+      if ((await this.asWorld(() => DocumentApi.read(path))) !== null) return this.no('floor-law-exists', { path });
+      return { ok: true, path };
+    }
+    const path = amends.replace(/\/+$/, '');
+    const law =
+      path.startsWith(`${laws}/`) && (await AccessApi.mayRead(path)) ? await this.asWorld(() => DocumentApi.read(path)) : null;
+    if (law === null || law.getKind() !== LAW_KIND) return this.no('floor-no-such-law', { law: amends });
+    return { ok: true, path };
   }
 
   /** See {@link FloorApi.second}. */
@@ -1675,6 +1709,8 @@ export class FloorLogic extends ApiLogic {
    * floor, the crawl's line, and the author told — or owed.
    */
   private async append(body: Body, bill: BillRecord, events: BillEvent[]): Promise<BillRecord> {
+    // ⭐ D215 (floor audit #2): an enactment is never recorded that cannot land.
+    if (events.some((e) => e.kind === 'enacted')) await this.assertEnactable(body, bill);
     let record: BillRecord = { ...bill, events: [...bill.events, ...events] };
     await this.refile(body, record);
     const told: BillEvent[] = [];
@@ -1689,6 +1725,25 @@ export class FloorLogic extends ApiLogic {
       await this.refile(body, record);
     }
     return record;
+  }
+
+  /**
+   * ⭐ D215 (floor audit #2): the enactment's write is asked of the record
+   * after the record says enacted (`DocumentApi.enactLaw` is pinned to a
+   * bill whose last word is that), so what it would refuse is asked first:
+   * the target under the body's own laws, and nothing there but a law. A
+   * bill that fails is a defect said aloud before anything is filed — the
+   * filing checked both, so only a hand on the store since can cause it.
+   */
+  private async assertEnactable(body: Body, bill: BillRecord): Promise<void> {
+    const laws = body.getLawsRoot();
+    if (!bill.target.startsWith(`${laws}/`)) {
+      throw new Error(`FloorLogic: bill ${bill.n} of ${body.getPath()} would enact ${bill.target}, outside its laws (${laws})`);
+    }
+    const there = await this.asWorld(() => DocumentApi.read(bill.target));
+    if (there !== null && there.getKind() !== LAW_KIND) {
+      throw new Error(`FloorLogic: bill ${bill.n} of ${body.getPath()} would enact ${bill.target}, which holds a ${there.getKind()}`);
+    }
   }
 
   /** What an event does beyond the record — and the notice it owes the author, if any. */
