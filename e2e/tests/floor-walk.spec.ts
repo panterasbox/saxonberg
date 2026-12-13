@@ -22,6 +22,10 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  *   7  `subject make` then `forum on` from the chat mode
  *   8  the front page's Fund row
  *   9  the phone: the stage alone, the rail as a menu, a bill full screen
+ *  10  the rail lists your bodies (bodies W13, D157): A, admitted to the
+ *      Moderators' Guild by its caretaker, sees the Compact and the guild by
+ *      name; opening the guild shows its seat's title; B, on no other roll,
+ *      sees the Compact's rail as it was
  *
  * The Prime Minister (the founder — `FOUNDER_GOOGLE_EMAIL=founder@e2e.local`)
  * shortens the floor's windows with `config`, as the drive does (D81), and
@@ -259,6 +263,44 @@ test.describe('the floor — the Govern screen', () => {
       } finally {
         await phone.context.close();
       }
+
+      // 10 — the rail lists your bodies (bodies W13). The Clerk of the
+      // Courts, the guild's caretaker until its first election, admits A.
+      const clerk = await mintSession({ handle: uniqueHandle('fw-k'), withCharacter: true, startLocation: PLAZA, offices: ['clerk-of-the-courts'] });
+      const k = await enterWorld(browser, clerk.state, DESKTOP);
+      try {
+        // `house appoint` reaches whoever is nearby and introduced (hiring's lesson): A introduces first.
+        await runCommand(a.page, 'introduce');
+        await runCommand(k.page, `house appoint ${aHandle} to member at /guild/moderators`);
+        await waitFor(k.page, /is now a member of the Moderators' Guild/);
+      } finally {
+        await k.context.close();
+      }
+      // The list is current at a re-opened page (D157's caveat).
+      await a.page.reload();
+      await expect(a.page.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 90_000 });
+      await runCommand(a.page, 'cockpit mode govern');
+      const aRail = a.page.getByTestId('govern-rail');
+      const bodies = aRail.locator('[data-govern="body"]');
+      await expect(bodies).toHaveCount(2, { timeout: 90_000 });
+      await expect(bodies.nth(0)).toHaveAttribute('data-body', '/compact/legislature');
+      await expect(bodies.nth(1)).toHaveAttribute('data-body', '/guild/moderators');
+      await expect(bodies.nth(1)).toContainText("Moderators' Guild");
+      // The Compact's seats are Speakers; the guild's, its own title.
+      await expect(aRail.locator('[data-govern="elections"]')).toContainText('Speakers', { timeout: 90_000 });
+      await bodies.nth(1).click();
+      await expect(aRail.locator('[data-govern="elections"]')).toContainText('Guild Masters', { timeout: 90_000 });
+      await expect(aRail.locator('[data-govern="docket"]')).toContainText('bill --in /guild/moderators');
+      await expect(a.page.getByTestId('govern-docket')).toContainText('Seeking a second', { timeout: 90_000 });
+      await expect(a.page.getByTestId('govern-docket')).not.toContainText('Awaiting the');
+      await aRail.locator('[data-govern="elections"]').click();
+      await expect(a.page.getByTestId('govern-elections')).toContainText("Guild Master of the Moderators' Guild", { timeout: 90_000 });
+      // B is on no other body's roll: the Compact's rail as it was.
+      await b.page.reload();
+      await expect(b.page.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 90_000 });
+      await runCommand(b.page, 'cockpit mode govern');
+      await expect(b.page.getByTestId('govern-rail').locator('[data-govern="elections"]')).toContainText('Speakers', { timeout: 90_000 });
+      await expect(b.page.getByTestId('govern-rail').locator('[data-govern="body"]')).toHaveCount(0);
     } finally {
       for (const [key, , shipped] of SHORT) await runCommand(founder.page, `config ${key} ${shipped}`).catch(() => undefined);
       for (const h of [aHandle, bHandle]) {
