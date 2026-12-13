@@ -1167,6 +1167,35 @@ time out. The final drive runs after the !861 merge, on its Market Street.
 - Parked for the owner: #312 (money — how a counter makes change), #311 (a live hotfix of the master crash).
 - Filed: #313 (a boot race — the roster fetch vs a ward's cast).
 
+**W11b drive (2026-12-13, after the !881 merge — the 4.25× clock; fresh `reset:db` worlds, local Mongo, port 2014).**
+Full run (drive5, 23 min): 1–4 ✓, 11 ✓; 5 ✗ and everything after it on ana. Fixes, then the affected steps re-run
+on fresh worlds (drive6–9; steps 1–10 + 12 take 8–11 min, 1–7 take 6 min):
+- **a char-gen newcomer by its NAME** — `embody` names a body from letters, so `house appoint <handle>`, `testharness
+  tire` and `nourish` missed it; newcomers now choose a unique letter name and the drive addresses them by it;
+- **the paid ride home needs Goodkin's account** — a newcomer's Arrival Note coin cannot pay the ⊙1 way home (*you can't
+  cover the fare*, consistent with #312, parked for the owner); Goodkin's moved to step 3, the bystander + second jump to
+  step 4, and step 5 rides home on the card instead of a re-home;
+- **the founder waits indoors** — standing on the open Square through step 2's jump to Dave's hours (most of a game day)
+  left the Prime Minister *not conscious enough* to appoint at step 5 (cold, under the honest clock); the founder starts
+  in the bar and is rested with ana;
+- **the Buttonwood's first sale opens its account with the treasury's opening advance**, so a fresh world's first coffee
+  moved the house balance 0 → 51.66; the price is measured on a second coffee.
+
+| step | result | run |
+|---|---|---|
+| 1 board — both stops *✗ not yet* | ✓ | drive8, drive9 |
+| 2 Dave's ticket → first jump, *Your pass records Market Street.* | ✓ | drive8, drive9 |
+| 3 Goodkin's — *Hello, neighbor.* / balance 0 → 20 → 15 | ✓ | drive8, drive9 |
+| 4 bystander — step in + chime, steps out; the second jump silent | ✓ | drive8, drive9 |
+| 5 the guild — admitted, then *A TPA ticket to Saxonberg comes with your membership.*; *Saxonberg free ✓ ticket*; a non-member refused | ✓ | drive8, drive9 |
+| 6 `teleport saxonberg` on the ticket — *Your pass records Saxonberg.*; 18 rooms | ✓ | drive8, drive9 |
+| 7 the Buttonwood — *That's 2 zorkmids.* (second coffee measured) | ✓ | drive9 |
+| 8 the Post | ✓ | drive8 |
+| 9 constables, the guild — a former member rides on the ticket | ✓ | drive8 |
+| 10 the studio — the crew paid 2.01z for two game-hours | ✓ | drive8 |
+| 11 night — 33 rooms | ✓ | drive5 (full run) |
+| 12 restart — and Saxonberg still on ana's pass | ✓ | drive8 |
+
 **Soak drive:** dropped at the !861 merge — S1 (a week of restocking) is !861's flow, S2 (the booth list) went with
 this build's booth. **After the merge** the blocking drive is 11 steps (board, first jump, the bystander's lines,
 Goodkin's voice, Saxonberg 5–11); its first run on !861's rows is owed.

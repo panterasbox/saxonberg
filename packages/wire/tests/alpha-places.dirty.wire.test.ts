@@ -344,7 +344,7 @@ async function joinGuild(s: Session, where: string): Promise<void> {
   const founder = await founderAt(where);
   expectOk(await s.cmd('introduce'));
   const admitted = await say(founder, `house appoint ${nameOf(s)} to member at the-moderators-guild`);
-  expectOk(admitted.r);
+  expect(admitted.r.status, `house appoint ${nameOf(s)}: ${admitted.text}`).toBe('ok');
   expect(admitted.text, admitted.text).toMatch(new RegExp(`${named(s)} is now a member of the Moderators' Guild\\.`, 'i'));
 }
 
@@ -446,7 +446,9 @@ let buttonwoodBefore = Number.NaN;
 beforeAll(async () => {
   // ⭐ The founder holds the Prime Minister's seat: `vacate` hands it back
   // by rule, whoever a dirty world's earlier drive left in it (archive D36).
-  await founderAt(SQUARE, { vacate: ['prime-minister'] });
+  // Indoors: step 2's jump to Dave's hours is most of a day, and a body left
+  // standing on the open Square through it is too cold to act by step 5.
+  await founderAt(BAR, { vacate: ['prime-minister'] });
 }, 300_000);
 
 afterAll(async () => {
@@ -481,6 +483,9 @@ suite('alpha places — the booth and the jump', () => {
     // Inside Dave's hours (from noon), and the jump's rest owed.
     await advanceToHour(15);
     await rested(ana);
+    // The founder too — the Prime Minister appoints at step 5.
+    await tire('founder', 0);
+    await nourishCast('founder');
     await walk(ana, 'north');
     await davesTicket(ana);
     await walk(ana, 'south');
@@ -551,9 +556,10 @@ suite('alpha places — the booth and the jump', () => {
   }, 180_000);
 
   it("step 5 [instant · staged] — the guild: `job apply` to its ad, the Prime Minister admits — and the new member holds a ticket to Saxonberg, told after the admission; a non-member's board has no way there", async () => {
-    // From the bar, on a fresh connection, so nothing step 4 left
-    // unanswered is read as this step's answer.
-    ana = await at(ana.handle, BAR);
+    // Home from the corner on her own pass (the card pays), and into the bar.
+    await walk(ana, 'booth');
+    expectOk((await say(ana, 'teleport lounge', 1_200)).r);
+    await walk(ana, 'north');
     await joinGuild(ana, BAR);
     const told = await heard(ana);
     note(`step 5 told: ${told}`);
@@ -639,9 +645,20 @@ suite('alpha places — Saxonberg', () => {
     // The transcript's line: the recipe row authors its serving words
     // (owner ruling 2026-12-12), the maker is the barista at its post.
     expect(ordered.text, ordered.text).toMatch(/The barista pours you a coffee\. That's (?:⊙2|2 zorkmids)\./);
-    const after = await runningBalance(founder);
-    expect(after - before, `${before} → ${after}`).toBeGreaterThan(0);
-    expect(after - before, `${before} → ${after}`).toBeLessThanOrEqual(2);
+    let from = before;
+    let after = await runningBalance(founder);
+    // ⚠ A fresh house's FIRST sale opens its account, and an account opens
+    // with the treasury's opening advance in it (credit.md § the standing
+    // facility) — so a fresh world's first coffee moves the balance by the
+    // advance as well. The price is measured on the next one.
+    if (before === 0) {
+      const again = await say(ana, 'order coffee', 1_200);
+      expect(again.text, again.text).toMatch(/The barista pours you a coffee\. That's (?:⊙2|2 zorkmids)\./);
+      from = after;
+      after = await runningBalance(founder);
+    }
+    expect(after - from, `${before} → ${from} → ${after}`).toBeGreaterThan(0);
+    expect(after - from, `${before} → ${from} → ${after}`).toBeLessThanOrEqual(2);
   }, 180_000);
 
   it("step 8 [instant · staged] — the Post: `tip 5` into the tips box; `go back` refused a stranger, opened for a moderator", async () => {
