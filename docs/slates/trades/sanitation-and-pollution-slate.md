@@ -71,7 +71,7 @@ what you sweat and breathe off (drink more, go more; a hot day, less); **the bow
 mass. ⭐ **Alcohol and coffee are diuretics** — *breaking the seal* at Dave's Bar is true physiology. A species declares
 its habit as it does for sleep (a ghoul, a shade declare none); body mass scales capacity.
 
-**How often — the one clock.** On the world clock at **3.75×** ([pace-slate](../engine/pace-slate.md) § 5a) an honest
+**How often — the one clock.** On the world clock at **4.25×** ([pace-slate](../engine/pace-slate.md) § 5a) an honest
 body fits a session — about one meal and a couple of trips in two hours — with no second clock and no fudged
 physiology.
 

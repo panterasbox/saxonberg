@@ -591,6 +591,37 @@ staff presence counts for nothing.
 3. **What counts as *the author's corpo*** — employment, ownership, or both.
 4. **The giveaway line** — a default threshold, or the court's call.
 
+## Part 13 — ⭐⭐ Play is the account's, counted once per moment (2026-12-12) **[DECIDED — the owner: *"yes account-level, write it up"*]**
+
+Raised by the clock change: at 4.25× marathon players tire, and switching characters is the honest answer — and the owner
+ruled multiplay healthy (*"it allows you to experiment with your alt and makes you care more about your main"* —
+[organism-sleep-slate](../engine/organism-sleep-slate.md) § *A player's sleep at 4.25×*).
+
+**What shipped** ([influence.md](../../subsystems/influence.md) § Standing levels): Make and Fund are the account's; **Play
+was the character's** (*"accrues by living in the world as one particular body"*) — but the floor counts each account's
+**Compact character**, so only that character's Play reached the Consumer House. Two problems once multiplay is healthy:
+**playing an alt was politically wasted**, and **switching your Compact character switched your weight** (cultivate several,
+crown the richest before a vote). The obvious fix — sum every character — **rewards multiboxing** (two characters at once,
+double the weight).
+
+1. ⭐ **Play is the account's, counted once per moment.** Participation already credits *one credit per bucket* of time
+   ([participation.md](../../subsystems/participation.md)); the bucket is counted **per account, not per character**:
+   - playing **any** of your characters counts toward your one consumer standing — alts are not wasted;
+   - **two characters at once count once** — multiboxing gains nothing;
+   - **switching your Compact character changes nothing** — the standing is yours, not the body's.
+   The principle is the other two stocks': consumer standing measures **the person's** engagement with the game, through
+   whichever body they live in. One person, one weight. `STOCK_LEVEL`'s `consumer` row becomes `account`.
+2. **Renown rolls up too, without leaking an alt** — renown is others' reaction to a particular character, and nobody knows
+   your alts are you; the account figure only ever shows as a total on the Compact character, so no alt's identity leaks —
+   the account's usual privacy (influence.md § *Three answers*).
+3. ⭐ **The record keeps each character's share** (the owner: *"if we can still derive from the record how much each char
+   contributed to the current level of consumer standing, that would be useful to know"*): every credited bucket and every
+   reception line stays stamped with **the character that earned it** — the record already keys
+   `{author, actor, bucket}` — so a **breakdown by character is derivable on read**: *this much from Mara, this much from
+   Sasha*. When two of an account's characters are active in one bucket, it is credited **once**, stamped to the one that
+   acted first in it. ⚠ **Who may read the breakdown**: the player, of their own account, and analysis of the system — never
+   other players (it would link alts).
+
 ## Cross-references
 
 [aluminium-can-slate.md](../trades/aluminium-can-slate.md) (the worked example)
