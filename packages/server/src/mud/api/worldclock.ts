@@ -82,7 +82,6 @@ export interface ClockHandle {
 
 export interface WorldClockSnapshot {
   elapsedGameTimeS: number;
-  scale: number;
   lastShutdownRealMs: number;
 }
 
@@ -122,8 +121,14 @@ function logic(): WorldClockLogic {
 export class WorldClockApi {
   private constructor() {}
 
-  /** Default time scale (game-seconds per real-second). Requirements D2. */
-  static readonly DEFAULT_SCALE = 12;
+  /**
+   * The time scale (game-seconds per real-second): 4.25, the Compact's
+   * *The World Clock* provision 1.2 — a game day is about five hours and
+   * forty minutes. A code constant, never stored: a boot resumes the
+   * elapsed time at this rate, so changing the scale is this line and
+   * the law, nothing else (one-clock D5).
+   */
+  static readonly DEFAULT_SCALE = 4.25;
 
   /** Crash-backstop snapshot cadence (module constant, not a setting). */
   static readonly SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
@@ -184,8 +189,8 @@ export class WorldClockApi {
    * interval contains — one-shots once, an `every` once per missed
    * period, in deadline order.
    *
-   * It exists because a game day is about two real hours, so a *test*
-   * cannot observe anything a slow system does over a season. The slow
+   * It exists because a game day is about five real hours and forty
+   * minutes, so a *test* cannot observe anything a slow system does over a season. The slow
    * systems themselves need nothing from it: a sap run, a lactation
    * curve and a fleece's year are all reconcile-on-read, and the realm
    * reaches them by living. Only a scheduled act needs the interval
