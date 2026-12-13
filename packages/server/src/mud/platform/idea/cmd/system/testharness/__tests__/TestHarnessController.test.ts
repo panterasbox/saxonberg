@@ -22,13 +22,13 @@ import TestHarnessAfflictController from '../TestHarnessAfflictController';
 import TestHarnessSpeciesController from '../TestHarnessSpeciesController';
 import TestHarnessRemoveController from '../TestHarnessRemoveController';
 import TestHarnessStandingHistoryController from '../TestHarnessStandingHistoryController';
-import TestHarnessBodyController from '../TestHarnessBodyController';
-import TestHarnessBodyWoundController from '../TestHarnessBodyWoundController';
-import TestHarnessBodySeverController from '../TestHarnessBodySeverController';
-import TestHarnessBodyKillController from '../TestHarnessBodyKillController';
+import TestHarnessBodyController from '../body/TestHarnessBodyController';
+import TestHarnessBodyWoundController from '../body/TestHarnessBodyWoundController';
+import TestHarnessBodySeverController from '../body/TestHarnessBodySeverController';
+import TestHarnessBodyKillController from '../body/TestHarnessBodyKillController';
 import TestHarnessDaylightPinController from '../TestHarnessDaylightPinController';
 import TestHarnessDaylightUnpinController from '../TestHarnessDaylightUnpinController';
-import TestHarnessBodyDyingController from '../TestHarnessBodyDyingController';
+import TestHarnessBodyDyingController from '../body/TestHarnessBodyDyingController';
 import TestHarnessSoilMoistureController from '../TestHarnessSoilMoistureController';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
@@ -391,12 +391,12 @@ describe('testharness controllers', () => {
     });
 
     it('⭐ body · body-wound · body-sever · body-kill · daylight-pin (organism-biology D16)', () => {
-      expect(bind('testharness body cow perceiving Mara').controller).toBe(`${P}TestHarnessBodyController`);
+      expect(bind('testharness body cow perceiving Mara').controller).toBe(`${P}body/TestHarnessBodyController`);
       const w = bind('testharness body-wound wolf body.head.eye.left point 2');
-      expect(w.controller).toBe(`${P}TestHarnessBodyWoundController`);
+      expect(w.controller).toBe(`${P}body/TestHarnessBodyWoundController`);
       expect(w.model).toMatchObject({ part: 'body.head.eye.left', channel: 'point', amount: '2' });
-      expect(bind('testharness body-sever crab body.claw.left').controller).toBe(`${P}TestHarnessBodySeverController`);
-      expect(bind('testharness body-kill cow').controller).toBe(`${P}TestHarnessBodyKillController`);
+      expect(bind('testharness body-sever crab body.claw.left').controller).toBe(`${P}body/TestHarnessBodySeverController`);
+      expect(bind('testharness body-kill cow').controller).toBe(`${P}body/TestHarnessBodyKillController`);
       expect(bind('testharness daylight-pin 0.35').model).toMatchObject({ amount: '0.35' });
       expect(bind('testharness daylight-unpin').controller).toBe(`${P}TestHarnessDaylightUnpinController`);
       // ⛔ A channel that is not one is refused by the view's enum slot.
@@ -405,7 +405,7 @@ describe('testharness controllers', () => {
 
     it('⭐ body-dying · soil-moisture (one-clock W7)', () => {
       const d = bind('testharness body-dying wren exsanguination');
-      expect(d.controller).toBe(`${P}TestHarnessBodyDyingController`);
+      expect(d.controller).toBe(`${P}body/TestHarnessBodyDyingController`);
       expect(d.model).toMatchObject({ cause: 'exsanguination' });
       // ⛔ A crisis that is not one is refused by the view's enum slot.
       expect(() => bind('testharness body-dying wren boredom')).toThrow();

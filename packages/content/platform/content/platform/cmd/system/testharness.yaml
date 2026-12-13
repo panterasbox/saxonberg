@@ -267,7 +267,7 @@ subcommands:
         type: string
         required: true
   body:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyController
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyController
     description: "Read a body: `body <body> [perceiving <other>]` — stage, sex, names, conditions, core, capacities, lost parts"
     args:
       - name: target
@@ -281,7 +281,7 @@ subcommands:
         prepositions: [perceiving]
         prepositionRequired: true
   body-wound:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyWoundController
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyWoundController
     description: "Wound one part through its channel's fold: `body-wound <body> <part> <channel> [magnitude]`"
     args:
       - name: target
@@ -300,7 +300,7 @@ subcommands:
         type: string
         required: false
   body-sever:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessBodySeverController
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodySeverController
     description: "Take a part off by a real avulsion: `body-sever <body> <part> [heat|corrosion]` — the third word seals the stump"
     args:
       - name: target
@@ -315,7 +315,7 @@ subcommands:
         type: string
         required: false
   body-dying:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyDyingController
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyDyingController
     description: "Put a body at a crisis's own lethal threshold so its driver opens the dying window: `body-dying <body> <cause>`"
     args:
       - name: target
@@ -340,7 +340,7 @@ subcommands:
         type: string
         required: true
   body-kill:
-    controller: /platform/idea/cmd/system/testharness/TestHarnessBodyKillController
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyKillController
     description: "Kill a body through the death transition: `body-kill <body>`"
     args:
       - name: target

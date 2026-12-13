@@ -510,14 +510,17 @@ describe('water <plant>', () => {
     const { giver, room, plant } = scene();
     const can = makeCan(2);
     ContainmentApi.move(can, giver);
-    dryOut(plant, 6); // still healthy — a routine top-up
-    expect(plant.getConditionBand()).toBe('healthy');
+    // Six game days on moist soil: at the honest vigor tau (two game days,
+    // one-clock W3) a well-kept plant has climbed to `thriving` — a routine
+    // top-up, the trivial end.
+    dryOut(plant, 6);
+    expect(plant.getConditionBand()).toBe('thriving');
 
     const ctrl = makeStuff(() => new WaterController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute(model(one(plant, 'lily'), undefined, giver), ctx$)))(makeContext(giver, room));
     expect(deeds).toHaveLength(1);
     expect(deeds[0]!.discipline).toBe('horticulture');
-    expect(deeds[0]!.difficulty).toBe('easy');
+    expect(deeds[0]!.difficulty).toBe('trivial');
     expect(deeds[0]!.outcome).toBe('success');
   });
 
@@ -526,8 +529,14 @@ describe('water <plant>', () => {
     const can = makeCan(2);
     ContainmentApi.move(can, giver);
     // Let it fall to `failing` — pulling it back is a rescue, not a top-up.
+    // One unread window, integrated whole: the reconcile reads the window's
+    // MEAN soil moisture, so at the honest tau (two game days, one-clock W3)
+    // a plant nobody looked at reads `failing` from ~45 game days (it was 90
+    // at the old 44-day tau). ⚠ A plant read every half day fails at ~12½
+    // and dies at ~14½ — the mean-moisture window is read-frequency
+    // dependent (reported with the one-clock build).
     plant.getVigor();
-    now = BASE + 90 * 86_400;
+    now = BASE + 50 * 86_400;
     expect(plant.getConditionBand()).toBe('failing');
 
     const ctrl = makeStuff(() => new WaterController());
