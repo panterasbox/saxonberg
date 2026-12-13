@@ -37,6 +37,8 @@ import {
   type MindReport,
   type ReserveReport,
   type TraitReport,
+  type DyingReport,
+  type SoilMoistureReport,
 } from '../platform/idea/api/TestHarnessLogic';
 import type { WeatherPinMode } from '../lib/weather/WeatherType';
 import { fileURLToPath } from 'url';
@@ -61,6 +63,8 @@ export type {
   MindReport,
   ReserveReport,
   TraitReport,
+  DyingReport,
+  SoilMoistureReport,
 };
 
 const LOGIC_PATH = '/platform/idea/api/test-harness';
@@ -338,6 +342,25 @@ export class TestHarnessApi {
   @TestOnly('In a test world, kill a body with `testharness body-kill <target>`.')
   public static killBody(body: string): Promise<{ body: string; alive: boolean }> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'killBody', () => logic().killBody(body), { acting: { system: 'test-harness' } });
+  }
+
+  /**
+   * ⭐ Put a body at a crisis's own lethal threshold (one-clock W7) —
+   * `exsanguination`, `electrocution`, `hypothermia` or `thirst` — so its
+   * driver opens the dying window on the next read, and answer whether it
+   * did. Never a bare dying record: first aid answers the driver.
+   */
+  @TestOnly('In a test world, stage a dying body with `testharness body-dying <target> <cause>`.')
+  public static stageDying(body: string, cause: string): Promise<DyingReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageDying', () => logic().stageDying(body, cause), { acting: { system: 'test-harness' } });
+  }
+
+  /** ⭐ Set a pot's soil moisture to a fraction of what it holds (one-clock W7): a pot nobody watered. */
+  @TestOnly('In a test world, dry a pot with `testharness soil-moisture <pot> <fraction>`.')
+  public static setSoilMoisture(pot: string, fraction: number): Promise<SoilMoistureReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'setSoilMoisture', () =>
+      logic().setSoilMoisture(pot, fraction), { acting: { system: 'test-harness' } },
+    );
   }
 
   /**
