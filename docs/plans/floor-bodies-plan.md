@@ -736,6 +736,28 @@ defaulted: a body with no executive does not carry a veto that answers "no".
   `<body>/floor`, so the guild's bill printed `forum moderators/floor/bill-1`. It now asks whether the floor subject
   stands (the Compact's ships), at the filing and at each read.
 
+
+*Decided while building W13 (2026-12-12):*
+
+- **D203 — A body with no executive has no *Awaiting* section — on the screen and on `bill`.** The approved guild
+  docket is two lines (*Seeking a second* · *On the floor*); `floor-docket-awaiting-head` had no executive to name.
+  `BillListController` omits the head and its lines when `docket.executive` is null; the Compact's bytes are unchanged.
+- **D204 — One body is not a list.** The rail lists bodies only when the viewer is on more than one roll, so a viewer
+  on the Compact's alone sees the rail exactly as it was (W13's acceptance: the existing Govern tests, unedited).
+- **D205 — The screen names the body it shows by its path; the default body by nothing.** `governView.body` holds the
+  path (absent = the default); every scope spreads `in` only when it is set, so the Compact's scopes and commands are
+  byte-identical. `--in <path>` goes where the drives type it: after a bill's or a house's words, after an election
+  act's word. `FloorBody` carries `isDefault` so the client never compares against a literal path.
+- **D206 — A one-house body's election acts send no house word** (D138: the words after the act are the statement or
+  the ranked names, so `members` would be ranked as a name); its elections page has no head (D201) and the docket's
+  seats line is that seat's full head.
+- **D207 — The seats' plural is a client twin of `GrammarApi.pluralWord`** (`seatsTitle`, as D195's `discussionName`
+  twins `shortestSuffix`): the rail's item, the phone's menu name, the elections page title and the docket's head take
+  it from the houses' or elections' own `seat`, so no scope was added to a page and no view field to every fixture.
+- **D208 — A passed bill takes no position** (`billActs` treats `passed` as enacted, as `signed` and `silence`).
+- ⚠ **Known limit for the owner:** rewriting a draft whole drops its body marker (the draft's markers live in its
+  document), so the draft then files to the Compact. W12 found it; nothing in W13 changes it.
+
 ---
 
 ## The consumer census — what moves
