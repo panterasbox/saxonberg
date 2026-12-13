@@ -807,12 +807,44 @@ tuning**.
 **Altitude:** lines private, no trait shown, no pop-up for repeated deeds — **invariant**; a line's wording and how an
 achievement announces — **grain**.
 
+### ⭐⭐ Conflicts — who defines a good deed, and who can make one cheap (2026-12-12) **[DECIDED — the owner: *"this works"*]**
+
+Labor's conflicts are about who gets paid; the consumer's are about who defines a good deed, and who can make good deeds
+cheap.
+
+1. **A schedule vote is judged by a backtest** — before the Consumer House adds an entry or changes an amount, the proposal
+   runs over the record's past few weeks: who *would* have earned, and how much (Part 6's distributional impact statement,
+   computed exactly). **The public sees only its shape** (how many accounts, how the earnings spread); **each voter sees
+   their own stake**, nobody else's — consumer lines are private.
+2. **Recusal — labor's rule and threshold** ([labor-standing-slate](./labor-standing-slate.md) § 9c *Conflict rules*): a
+   voter whose backtested share of the entry is above the 20% legal parameter is recused. A trope anyone can do (a gift, a
+   kept word) is a class interest and everyone votes; a trope only a handful can ever match (a rare role, a place few reach)
+   is particular. A recused ballot is counted as recused **without its number** — the number would reveal conduct.
+3. **Authoring a trope is expression; pinning closes the loophole** — a roster author may write a trope that flatters their
+   own habits and campaign for it (ordinary interest representation — Part 5); version pinning stops them changing it after
+   adoption.
+4. ⭐ **Counterparties must be players unless the floor says otherwise** — the worldcrafting lever: an author could build an
+   NPC beggar who takes a coin a minute, making *the Gift* nearly free, while the traffic pays the author labor draw (the
+   guild slate's lever rule — a value written into the world that pays). So **a scheduled trope pays only when every
+   counterparty role is a player account**; the Consumer House may widen an entry to NPCs where the cost is real, read
+   relative to means (tropes-slate § 3.8).
+5. **Rings and shams go to the court** — friends passing gifts back and forth to farm *the Gift* is a reachable state (Part
+   7, Goodhart), and auditing it a real vocation. Already designed: same-account matches pay nothing; the falloff per
+   receiver, the per-entry and weekly caps. Beyond that, anyone may challenge a pattern as a sham — upheld, its lines are
+   reversed — and a roster author may tighten the trope (*"asked nothing back"* excluding a return gift within a window),
+   the floor adopting the new version.
+6. **No officer touches consumer standing** — no allowances; the PM, the moderators and the Receiver-General cannot award
+   it, so there is no official stake to recuse.
+
+**Altitude:** the backtest, recusal without a number, player-only counterparties by default, no officer awards —
+**invariant**; the 20% threshold — a **legal parameter**, shared with labor.
+
 ### Still to work out — in this order
 
 1. ✅ **How a trope row declares its standing write** — designed (§ *The schema*, above).
 2. ✅ **The pool and its split** — no pool (§ *Sizing*, above).
 3. ✅ **Receipts** — designed (§ *Receipts*, above).
-4. **Conflicts** — trope authors and schedule voters with a stake.
+4. ✅ **Conflicts** — designed (§ *Conflicts*, above).
 5. ✅ **The entrenchment reading** — the law bounds, the chamber tunes (§ *Who sets the terms*); the constitution's
    clarification is [OPEN].
 
