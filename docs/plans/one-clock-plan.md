@@ -512,6 +512,13 @@ Acceptance: green at 12; the listed directories green at 4.25 apart from the W3 
 
 Acceptance: `analyze time` prints `scale: 4.25x`; the W1 directories green. Commit `feat(clock): the world runs at 4.25× (one-clock W2)`.
 
+> ✅ **W2 done** (`853567009a`). `DEFAULT_SCALE = 4.25`; `WorldClockState.scale` deleted, and (decided in the wave)
+> `WorldClockSnapshot.scale` too — `restore()` always sets `DEFAULT_SCALE`, so no stored-scale path is left. R6 proved:
+> a stored row with `scale: 12` loads, boots at 4.25 and saves (`$set` leaves the stale key, never read) — **D5 stands,
+> no deploy step**. Law 1.2 verbatim; ranching help + husbandry-clock concept reworded; the banking hall's board drops
+> *"(A REAL MONTH)"*. Left for W3: the three *"(a real month)"* code strings and `bank-counter.yaml:42`'s comment. 
+> `test:near` 36 min (5 load flakes, green alone).
+
 ### W3 — an honest body, honest windows, honest dependents (est. 4 h)
 
 1. D7's table, constant by constant, with each comment rewritten in game time. Respiration: `DYING_WINDOW_SEC: 300`
