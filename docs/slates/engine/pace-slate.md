@@ -13,6 +13,7 @@
 > pace · the dying windows, the killing stroke and the combat beat moved to encounter pace ·
 > metabolism to played real time · pets to absence pace · aging · attended work
 > **Size:** a build
+> **Maturity:** designed (§§ 5a–5b decided, the rest superseded or LEAN) · 2026-12-12
 > ⭐ **2026-12-12: § 5a supersedes the two-clocks answer** — one clock for world and body, at **4.25×**, crises
 > on it too (honest windows; stabilize fast, treat slow), a clock app that answers in real minutes.
 
@@ -236,3 +237,21 @@ dials, though, were **calibrated to real days** (a peace lily stressed after ~2 
 5. ⚠ **The pace of travel** — a voyage runs on the calendar while a bleed runs at encounter pace, so a
    medevac flight is twelve times faster relative to the bleeding than in reality. Declared as needing
    a decision 2026-10-29 ([flight-slate](./flight-slate.md) § 10a).
+
+## Reuse ledger for the plan (the one clock, 2026-12-12)
+
+From the requirements survey ([one-clock-requirements](../../requirements/one-clock-requirements.md)). Every row is one
+the plan must account for.
+
+| concept the build needs | what already does it | reuse or generalize |
+|---|---|---|
+| the scale | `WorldClockApi.setScale` + `DEFAULT_SCALE`, re-anchoring with no jump ([time.md](../../subsystems/time.md)) | **reuse**: change the constant; reach the live world's stored scale at deploy |
+| stopping a dying clock | `stabilize()`, called by `treat` and by reaching air ([mortality.md](../../subsystems/mortality.md)) | **reuse**: each quick act calls the same stabilize; `warm`/`cool`, drinking/eating and `dose` gain the call |
+| choosing the act for a crisis | `treat`'s diagnosis by what is wrong (`--for`) | **generalize**: the dying cause picks the quick act and its words |
+| honest windows | the per-cause windows in the condition and vitals tables | **reuse**: new numbers |
+| timed sleep | `sleep`/`wake`, sleep pressure, the wake triggers ([sleep.md](../../subsystems/sleep.md)) | **generalize**: a wake at a set game time, scheduled on the one clock |
+| the clock app | the Calendar app and `calendar` ([calendar.md](../../subsystems/calendar.md)); `journey`'s real-minute answer; `CelestialApi`'s sunrise/sunset; a business's hours | **generalize** `calendar`'s bare read; reuse the rest |
+| tests independent of the scale | `_advanceForTesting` (real ms), `advanceWorldClock` (game durations, already scale-free) | **generalize**: a game-time test advance; convert the tests that assume 12× |
+| dependents' rates | husbandry's and ranching's real-day dials | **reuse**: new numbers per game day |
+| the rate as law | law pack *The World Clock* § 1.2 | **reuse**: new text |
+
