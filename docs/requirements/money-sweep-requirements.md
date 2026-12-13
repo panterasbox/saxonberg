@@ -36,7 +36,7 @@ money authority, unrepaid window money).
 | #272 | two connections on one account run commands at once | **fix** — order commands per account, not per socket |
 | #271 | death saves the body WITH its gear before the gear moves to the corpse; `reembody` returns it; each dead relog spills it again | **fix** |
 | #273 | cash settle burns coin before the post (partial burns on `inexact-cash`); disburse/issueCash/Arrival Note post before coin exists; deposit moves coin first, ignores currency, no location check; withdraw ignores a short pay-out; stack split race mints | **fix** — each conversion whole or nothing |
-| #270 | a Coin row clones a fortune; `quantity`/`currency`/`denomination` writable by assignment; go-live revalues live stacks; the custom stack is invisible to the audit | **fix** — only the reserve makes coin |
+| #270 | a Coin row clones a fortune; `quantity`/`currency`/`denomination` writable by assignment (denomination retired by Q1); go-live revalues live stacks; the custom stack is invisible to the audit | **fix** — only the reserve makes coin |
 | #274 | `mint`, `override`, `issueCash`, `windowAdvance`, `drain`, `payTerms`, `retire` open to any caller and to `eval`; the faucet lint misses `override`/`windowAdvance`; the PM's `reserve.*` change is unrecorded | **fix** |
 | #276 | destruct backstop never writes; sign-out window; no restore latch (wider than filed); `Avatar.restore()` an open duplicate door | **fix** — capture before destruct; the latch; retire `Avatar.restore()` |
 | #276 | crash duplication from kept containers (chest + purse both hold the coin after kill -9) | **fix** — a kept container captures when coin leaves it |
@@ -93,10 +93,12 @@ Governor). Siblings in flight touch `EmploymentLogic` (floor: hiring; alpha-plac
 
 **The transcript**
 ```
-> order coffee                       (⊙5 in hand)                                            [Q1]
-You pay ⊙5 and get ⊙3 back. The clerk sets down a coffee.
-> order coffee                       (⊙1 in hand, no card)
-That's ⊙2 — you have ⊙1.
+> order coffee                       (⊙20.00 in coin)                                        [Q1]
+You pay ⊙2.00 in coin. The clerk sets down a coffee.
+> order coffee                       (⊙1.00 in coin, no card)
+That's ⊙2.00 — you have ⊙1.00.
+> i
+… a purse of coin (⊙18.00)
 > clock off                          (no bank account)                                       [Q2]
 You clock off at Dave's Bar. Your wage, ⊙6, is paid to you in coin.
 > house payroll iffy 500             (Iffy is not on the roster)
@@ -155,13 +157,19 @@ blessed path for "coin in this chest" is a seeded float issued by the reserve.
 
 ## Owner rulings (2026-12-13)
 
-- **Q1 #312 — change is made by breaking the payer's coin at payment** (revised the same day: *"I dont really want
-  businesses to have to keep change on hand just for occasional cash payer … mint it on demand but not fuck with our
-  balances"*). No counter holds a float. In one step the coin handed over is destroyed, the overpay returns to the payer
-  as fresh coin, and the seller's account gets the price through the ordinary sale posting. The supply figure does not
-  move, and the seller's balance sees only the price. The destroyed piece is marked accounted, so it is not written off,
-  and the change is not new money. This applies wherever cash settles: counters, shops, TPA and ferry fares, harbor
-  dues. It also retires the `inexact-cash` failure.
+- **Q1 #312 — one coin, worth the ledger's unit (⊙0.01); no denominations** (revised twice the same day; the owner:
+  *"what are we getting out of having different denominations at all?"* → *"I think this is fine for now. weight is
+  actually a real issue but I also like that it keeps people from doing large cash transactions. still, if people want
+  multiple denominations they can vote for it like anything else. as long as it's easy to do in the code."*).
+  - A purse is one stack, shown by its value (*⊙20.00 in coin*); paying splits the stack. Every price is paid exactly in
+    cash, so there is no change, no `inexact-cash`, no largest-first payout, and nothing can be revalued through a
+    denomination.
+  - **Weight stays real:** the coin carries a per-unit mass, so a large sum in cash is heavy. That is a reason to bank
+    and a brake on large cash deals, and the owner wants it kept.
+  - **Denominations stay a decision the polity can make.** The currency keeps its list of pieces, now one entry, and
+    adding a piece is a change to that list, not a rewrite. The design it would bring back with it is already recorded:
+    change is made by breaking the payer's coin at payment, value-neutral, with the broken piece marked accounted. That
+    was the ruling this replaced.
 - **Q2 #193 — an unbanked wage is paid in coin** into the worker's hands, and the line says so.
 - **Q3 #275 — roster, wage, bound:** `house payroll` pays only someone on the roster, up to the wage they are owed; no
   one claims a bounty their own business posted; the house card works only for its holder and is unlinked on death or
@@ -174,7 +182,7 @@ blessed path for "coin in this chest" is a seeded float issued by the reserve.
 1. **Pedagogy** — an economy that conserves is the precondition of every economics lesson the platform teaches;
    a leak teaches the wrong thing silently. *Invariant.*
 2. **Expression** — authors keep "coin in a chest" through a seeded float; they lose only the faucet. *Grain.*
-3a. **Immersion** — the clerk hands back change (the coinage breaks the coin; no till to run dry — the abstraction the owner chose); a refusal says why; a corpse carries the purse and the ghost does not.
+3a. **Immersion** — cash is one weighed stack; a big sum is heavy to carry; a refusal says why; a corpse carries the purse and the ghost does not.
 3b. **Participation** — a polity can only govern money it can trust to add up; the audit line is what the Governor
    reads. *Title.*
 4. **Values** — Q1–Q4; and the boundary is mistakes + open doors, not a hostile wizard (said out loud). 
@@ -191,9 +199,9 @@ connections on one account (the harness's second session) — `instant`.
 
 ### Blocking drive
 
-1. `player` `instant` — a newcomer with the Arrival Note's ⊙5s orders a ⊙2 coffee at the Buttonwood: pays ⊙5,
-   gets ⊙3 back (Q1); `reserve supply` unchanged and balanced; the seller's account up ⊙2. With ⊙1 and no card:
-   refused in words, no drink. A cash TPA fare from a ⊙5 purse returns its change the same way.
+1. `player` `instant` — a newcomer with the Arrival Note's coin orders a ⊙2 coffee at the Buttonwood: pays exactly
+   (Q1); the purse reads ⊙18.00; `reserve supply` balanced; the seller's account up ⊙2. With ⊙1 and no card: refused
+   in words, no drink. A cash TPA fare priced in hundredths is paid exactly. ⊙500 in coin weighs enough to notice.
 2. `player` `instant` — two `buy` of the last good from two connections: one sale, one refusal; `reserve supply`
    balanced.
 3. `instant` — two `job complete` on one escrowed job at once: one release; escrow never negative.
