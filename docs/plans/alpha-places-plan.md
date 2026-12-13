@@ -940,6 +940,8 @@ class change (fee settlement, `banksAt`); `appoint` resolves online people only.
 >   `Carrying.release.test.ts` kept (it asserts the two mixins share no member, name-free). Our drive, walk and tests
 >   carry no clock-scale math (game hours only: the pay tick, night, Dave's hours); `lint:clock-scale` green (0/0, 19/19,
 >   0/0, 32/32). The earlier drive runs (12× clock) are void; the record below is the post-merge world.
+> - **Master merge `7631c87bfe` (2026-12-13, final verification):** brings `5fa375135c` (the one-clock retro — P28 in
+>   `docs/review-questions.md`), docs only: no source, so no tsc / `test:near` owed; the drive below runs on it.
 > - **The drive** (12 steps): the setup's born-with staging is gone. A newcomer now reaches Market Street on **Dave's
 >   ticket** (step 2 — the bar's own dialogue, at 15:00, eternal-city's helpers), and step 3's traveler is ana again
 >   (sasha dropped — her only job was a first jump, which step 2 proves). New step 5 is the guild's ticket (join in the
@@ -1199,3 +1201,54 @@ on fresh worlds (drive6–9; steps 1–10 + 12 take 8–11 min, 1–7 take 6 min
 **Soak drive:** dropped at the !861 merge — S1 (a week of restocking) is !861's flow, S2 (the booth list) went with
 this build's booth. **After the merge** the blocking drive is 11 steps (board, first jump, the bystander's lines,
 Goodkin's voice, Saxonberg 5–11); its first run on !861's rows is owed.
+
+**Final verification (2026-12-13, on `7631c87bfe` — master merged, docs only; local Mongo, port 2014, each run on a
+fresh `reset:db`).**
+
+*The blocking drive — ONE clean full run, 12 / 12 green* (`alpha-places.dirty`, 1165 s, 13:32–13:52):
+
+| step | result | time |
+|---|---|---|
+| 1 board — Market Street, Saxonberg *✗ not yet* | ✓ | 18 s |
+| 2 Dave's ticket → first jump → the corner | ✓ | 55 s |
+| 3 Goodkin's — *Hello, neighbor.* / *There you go, neighbor.*, the balance moves | ✓ | 7 s |
+| 4 bystander — step in + chime, step out; the second jump silent | ✓ | 31 s |
+| 5 the guild's ticket — admitted, then the ticket line; a non-member refused | ✓ | 17 s |
+| 6 `teleport saxonberg` on the ticket, the Square, every room by day | ✓ | 59 s |
+| 7 the Buttonwood — *That's 2 zorkmids.*, the house paid | ✓ | 18 s |
+| 8 the Post — `tip 5`; `go back` refused, then opened for a moderator | ✓ | 20 s |
+| 9 constables; the guild's members' room; leaving closes it | ✓ | 49 s |
+| 10 the studio — green room, ON AIR lit, payroll | ✓ | 67 s |
+| 11 night — every room of both places, and inside the booth | ✓ | 236 s |
+| 12 restart — booths, boards, keyed door, member, money, the pass | ✓ | 441 s |
+
+*eternal-city.dirty* (build-3's drive, over this branch's Market Street; live pack set, 70 packs; 599 s): **13 / 19
+green** — 1, 12a (both halves), 12b + 2, the staged second newcomer, 8, 5, 6, 7, 3, 9 setup, 9, 12. Red:
+- **4 and 9a: the corner is pitch dark at 22:00. This is NOT this branch's.** The cause is in the kernel settle, which
+  this branch has not touched (only comments changed in `Locality.ts`, `AddressLogic.ts` and `WorldClockRegistry.ts`;
+  the flux leg in `VisionModality` is the same computation, renamed). `Locality.settleStreetLighting` keys "tonight" on
+  the CALENDAR day (`Math.floor(nowS / 86400)`). A fresh world's clock starts at 00:00 on day 0. The boot settle
+  (60 game-seconds after boot, because it is dark) stamps night 0 before Market Street's streets have loaded (lit = []).
+  Step 4's `toHour(22)` lands on day 0 too (12a moved the clock to 03:00, then 15:00), so the dusk settle for that
+  evening is skipped as "already settled tonight". Evidence: on the same kept world the corner reads lit at 22:00 on day
+  2 (*The lamps are burning, drawn from the grid.*); our step 11 runs on day ≥ 1 and is green. Both steps were green at
+  eternal-city's /finalize, under the 12× clock (a 5 s real boot delay, not 14 s, so the boot settle probably ran
+  before the locality loaded). Fix shape for its owner: name the night for its evening (a noon-to-noon key), so the
+  small hours belong to the night before. Left unfixed here; filed #322.
+- **10, 11, 12c, 12d:** waived by the owner at eternal-city's /finalize ("yes I waive whatever", 2026-12-12). They fail
+  as recorded there: no supply docket on the works board; *There isn't enough mixer*; *You can't cover a keg of ale*
+  (#295 / #312); 12d follows 12c.
+- Seen, not ours: every look opens with *Not kept: what is left in this place is gone at the next restage.*
+  (persistence-model D13). Step 3's own note counts "1 distinct room opening" because it keys on the first 40
+  characters. A lit street at night and by day reads *The glare here is hard to look into.* (the `blinding` band at
+  400 lm, the same contribution as before W10). That is a calibration question for light.md.
+
+*The walk* (`alpha-places-walk`, full test world, 2.2 min): **4 / 6 stations green.** 0 (the guild's ticket),
+1 (first jump), 2 (the Square) and 3 (the Post's keyed door) are green. **4 is red on #312**: a newcomer pays in
+Arrival Note coin, and the Buttonwood serves the coffee free and silent (*The barista pours you a coffee.*, no price).
+Only Goodkin's counter opens an account, so the walk has no honest way to pay by card in Saxonberg. The assertion is
+left as written (it states what a person must read), and #312 is the owner's money fork. 5 (the silent way home) was
+not reached; the drive's step 4 covers the second jump's silence. `.suite/drive-green` is NOT written: the walk is not
+green.
+
+*launch-world-fold-walk* (live pack set, 53 s): **✓ green.** Lounge, the bar, Dave's ticket, Market Street, home again.
