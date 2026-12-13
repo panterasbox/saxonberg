@@ -23,6 +23,7 @@ import { ProxyApi } from '../../../../api/proxy';
 import { CompactApi } from '../../../../api/compact';
 import { VoteApi } from '../../../../api/vote';
 import { DocumentApi } from '../../../../api/document';
+import { DiagnosticApi } from '../../../../api/diagnostics';
 import { BillLedger } from '../../../../lib/governance/BillLedger';
 import { ElectionLedger } from '../../../../lib/governance/ElectionLedger';
 import { Body } from '../../../../lib/governance/Body';
@@ -181,12 +182,14 @@ describe('FloorLogic.myBodies — the rail lists your bodies (bodies D157)', () 
       if (path === '/guild/archivists') throw new Error('body /guild/archivists: houses must list at least one house');
       return BODIES.get(path)!;
     }) as never);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined as never);
     expect(await raw.myBodies()).toEqual([
       { path: '/compact/legislature', name: 'legislature', isDefault: true },
       { path: '/guild/moderators', name: "Moderators' Guild", isDefault: false },
     ]);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('/guild/archivists is skipped'));
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/guild/archivists', channel: 'content-error', severity: 'error' }),
+    );
   });
 
   it('somebody on no other roll: the Compact alone — even not its Compact character', async () => {

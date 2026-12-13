@@ -10,6 +10,7 @@ import { AccessApi } from '../../../api/access';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
+import { DiagnosticApi } from '../../../api/diagnostics';
 import { VoteApi, type HouseRuleShares, type VotePosition } from '../../../api/vote';
 import { StandingApi, type RollMember } from '../../../api/standing';
 import type { RollRef } from '../../../lib/vote/Vote';
@@ -459,7 +460,14 @@ export class FloorLogic extends ApiLogic {
         if ((await this.admission(body, member, null, fresh)) !== null) continue;
         others.push({ path, name: body.getName(), isDefault: false });
       } catch (err) {
-        console.warn(`FloorLogic: the body ${path} is skipped in the list of bodies: ${(err as Error).message}`);
+        // A body that will not bind is a content error: its title holder is
+        // told, and the list reads on without it.
+        void DiagnosticApi.record({
+          path,
+          channel: 'content-error',
+          severity: 'error',
+          message: `the body is skipped in the list of bodies: ${err instanceof Error ? err.message : String(err)}`,
+        }).catch(() => undefined);
       }
     }
     others.sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
