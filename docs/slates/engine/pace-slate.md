@@ -16,6 +16,8 @@
 > **Maturity:** designed (§§ 5a–5b decided, the rest superseded or LEAN) · 2026-12-12
 > ⭐ **2026-12-12: § 5a supersedes the two-clocks answer** — one clock for world and body, at **4.25×**, crises
 > on it too (honest windows; stabilize fast, treat slow), a clock app that answers in real minutes.
+> ✅ **§§ 5a–5b BUILT by the one-clock build (2026-12)** — 4.25× as a code constant, honest rates and windows, first
+> aid (W4), `sleep --for`, the clock app, `lint:clock-scale` ([time.md § Why 4.25×](../../subsystems/time.md)).
 
 ## 0. The ask **[DECIDED — the owner]**
 

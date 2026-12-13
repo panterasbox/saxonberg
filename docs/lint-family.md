@@ -2341,7 +2341,10 @@ configured**.
   `toRealSeconds`/`toGameSeconds` are a **list in the gate**, each file
   with its count and its reason — a new file or a higher count is a new
   real-time duration, a reviewed change (**16** sites in 14 files at the
-  census); (3) in tests (server and pack `__tests__`, the wire drives and
+  W1 census, **19** in 17 after the one-clock build: + the clock app's
+  two and its entry's one (W6), + the per-game-year rate wording in
+  `Terms` (W3), − one of Respiration's two, its rescue window having
+  moved to game seconds (W3)); (3) in tests (server and pack `__tests__`, the wire drives and
   harness) no `SCALE = 12`-shaped literal and none of the 12-based
   conversion shapes W1 removed (`(x / 12) * 1000`, `(x * 1000) / 12`) —
   ceiling **0** — and `setScale(` outside the clock's own tests at a

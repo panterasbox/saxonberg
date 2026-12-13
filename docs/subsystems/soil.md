@@ -535,7 +535,7 @@ declination was already real orbital geometry — and `GrowingMixin` gained
 a fifth limiting factor, `cold`.
 
 Three consequences, all the point: the dorm houseplant does not die every
-real month; ⭐ **the greenhouse falls out for free** (somewhere warm and
+winter (once a game year — about a real quarter at 4.25×); ⭐ **the greenhouse falls out for free** (somewhere warm and
 lit in February is an economic decision against the fuel chain, not an
 architectural unlock, and nothing knows the word); and the mechanism is
 identical indoors, outdoors, under glass and underground.
@@ -557,8 +557,8 @@ quietly gut the preservation chain ([spoilage.md](./spoilage.md)) and the
 greenhouse's only argument. And because the season is global (one
 `CAMPUS_LATITUDE` — [weather.md](./weather.md)), winter is a **shared
 world event**: production halts everywhere at once, stored goods spike,
-and that is demand arriving on a schedule — once every real month (a
-season is 7.5 real days under the 12× clock) — independent of how many
+and that is demand arriving on a schedule — about once a real quarter (a
+season is about 21 real days at 4.25×) — independent of how many
 players are online. The counterweight is the one the mechanism already
 gives: somewhere warm and lit in February is a fuel bill, never an unlock.
 

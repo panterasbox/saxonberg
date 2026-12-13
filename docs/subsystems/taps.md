@@ -71,7 +71,7 @@ restores by it.
 |---|---|
 | `key` | what comes out — the word the verbs and the register speak |
 | `yieldRow` | the row a take mints — ⚠ **or the MATERIAL, when `yieldShape` is `volume`**: the vessel is the object, so there is nothing to clone |
-| `perGameDay` | units per GAME day at full production. ⚠ Never "daily" — a game day is two real hours at the shipped 12× scale |
+| `perGameDay` | units per GAME day at full production. ⚠ Never "daily" — a game day is about five hours and forty real minutes at the shipped 4.25× scale |
 | `behaviour` | `accrue` · `expire` · `continuous` — what neglect costs |
 | `windowDays` | the `expire` cliff, and the `accrue` ceiling's divisor |
 | `window?` | ⭐ **when the tap is open at all.** Absent = `always` |

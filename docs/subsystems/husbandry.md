@@ -770,7 +770,7 @@ A composer writes `CultivableMixin(SoilMixin(…))`; a field writes
 Growth answers to **temperature** as well as water, light, root and
 nutrient — the minimum, never a product. *Winter is not a mode; it is
 cold and short days at a place*, so the dorm houseplant does not die
-every real month, the greenhouse falls out for free, and the mechanism is
+every winter, the greenhouse falls out for free, and the mechanism is
 identical indoors, outdoors, under glass and underground.
 
 ⚠ `coldStopK` is **optional**: a profile declaring neither cold field is
