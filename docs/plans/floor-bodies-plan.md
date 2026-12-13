@@ -1169,3 +1169,20 @@ ElectionLedger}.ts` · `platform/idea/catalogue/BodyCatalogue.ts` · `lib/vote/V
 - **D211 — `office`'s help matches the shipped office rows:** the Clerk of the Courts is listed in the Owner of
   Bobalu Smallberries Productions' place (that is no Compact office; there are still twelve, eight executive). A
   correction that makes the help true, in the rows' own names — no new wording.
+- **D212 — the guild's row, body and claim go to `test-fixtures` with the rest of the guild** (master merge, !861).
+  The launch-world fold settled it: the guild's organization row, its ad and the show's business (its other employer)
+  all moved into `test-fixtures` at unchanged paths, and the fold's requirements made it a non-goal with the owner's
+  words — *"the moderators guild can break too"* — destination **Saxonberg's B Street** (alpha-places W7 has already
+  done that move on its branch). So `content/guild/moderators.yaml`, `content/bodies/moderators.yaml` and the
+  `/guild/moderators` claim (`readers: private`) sit in `test-fixtures` beside the ad and the business; the
+  Constabulary row (platform) still names `/guild/moderators`, a live row on a test path — on the fold's break list
+  already. **Limb: lens 5** (continuity — the rescue is a move of three files and a claim at the SAME path, so no
+  `hires` reset and every command answers as before) with **lens 2** (a guild is rows: a row, a body and a claim
+  that travel as one set into whichever pack carries guilds; a second guild is the same three). Rejected: a new
+  live `guild-moderators` pack now — the `/corpo/<firm>` per-firm pattern, but it would rescue ahead of the owner's
+  queue, strand the live guild from its ad and employer (both test-only) and collide with alpha-places' move.
+  ⚑ **Q-M1 (cross-lane, for the owner):** alpha-places D23 moves the guild to the place path
+  `/world/saxonberg/idea/the-moderators-guild`; this build's D148 (owner G-B1, *"they're independent"*) gave it its
+  own root `/guild/moderators`. Whichever MR lands second reconciles. Recommendation (lens 5): keep
+  `/guild/moderators` and move the three files into the `saxonberg` pack — the hall on B Street names the guild, and
+  the guild survives its hall. Meanwhile: `test-fixtures`, the reversible option.

@@ -107,13 +107,19 @@ no member's name (charter 0.4). A reader sees the full line. `chamber
 
 **The guild has its own root, `/guild/<name>`** (G-B1 — *"guild does not
 live under compact. they're independent"*), the `/corpo/<firm>` shape: the
-`terminus` pack ships the guild's `Organization` row at `/guild/moderators`
+`test-fixtures` pack ships the guild's `Organization` row at `/guild/moderators`
 (`content/guild/moderators.yaml`) and its `body` document at the same path
 (`content/bodies/moderators.yaml`) — a template row and a document at one
 path are two trees, and neither shadows the other (`cms-same-path.test`).
 The pack claims `{ extent: /guild/moderators, holder: { organization:
 /guild/moderators }, readers: private }`; `/guild` itself is unclaimed, so
 nobody holds it.
+⚠ **Test-only until its rescue** (floor-bodies D212): the launch-world fold
+(!861) put the guild, its ad and the show's business in `test-fixtures`, and
+the owner let the guild break in a live world (*"the moderators guild can
+break too"*); its destination is Saxonberg's B Street. The rescue moves the
+three files and the claim into the live pack **at the same path** — a guild
+is nowhere, so its hall names it and the path survives the move.
 
 | the body | the guild's |
 |---|---|
