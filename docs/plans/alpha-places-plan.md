@@ -942,6 +942,21 @@ class change (fee settlement, `banksAt`); `appoint` resolves online people only.
 
 After the textual merge: (1) W10 over their Market Street (`ceiling-light`, `wall-lamp` → `lighting:`; `publicLighting` → `lighting`); (2) venue folders for their Market Street (build-3's list: place/thing/idea/agent; Businesses `idea/business/<shop>`; carrier `idea/carrier`; carter `agent/carter`) + repoint the lounge's supply lines, `tpa.agencies`, their `eternal-city.dirty` drive and `launch-world-fold-walk.spec.ts`; (3) Goodkin's lines on their bank counter; (4) our drive drops its Market Street steps for their eternal-city drive; (5) W11b; (6) our Saxonberg console routes to their Market Street console.
 
+> **The !861 merge — DONE (477005c6ef merge, bf7193ed60 after).** 46 conflicts, each by the table. Beyond it, decided
+> by the lenses: (1) the first jump is `Avatar.teachOnce` (the shipped store, the task's own preference) — `hints.tpa-jump`
+> retired; (2) the booth's ask stays as the occupant's one line (*please step out*, W9 item 1's warning) — !861's bare
+> *The console chimes.* to the occupant and the show-out's *door folds open* went; (3) one counter vocabulary is `sale`
+> (the lead, !861's) · `served` · `tradeOnly` — our `greet` is `sale`, so Goodkin's machines say `sale: Hello,
+> neighbor.` (lens 2: one key per slot); (4) the booth keeps `booth-tube` as a kind adornment (a shut vessel is not a
+> place; without it both booths read dark at night — drive run 3's finding); (5) !861's `state-outfit` folded into
+> `office-appointed`, our `open-air` into its `open-ground` (each the same lines twice — lens 2); (6) the carrier and the
+> carter live in `trade-court/` (the dock they work from); (7) Market Street's console gains no route to Saxonberg
+> (!861 wins Market Street; Saxonberg routes there and the lounge routes both ways); (8) the drive keeps step 6
+> (Goodkin's voice, now step 4) — the only check of this build's line on !861's counter — and registers its newcomers by
+> the born-with setting in its own setup until W11b; (9) the soak file is dropped, not rewritten (its restock is
+> !861's flow, closed to players but by Dave's runners — a week of it is eternal-city's soak to write). W11b (the
+> guild's automatic ticket) is still to build; until it lands a newcomer cannot reach Saxonberg.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
@@ -1116,5 +1131,6 @@ time out. The final drive runs after the !861 merge, on its Market Street.
 - Parked for the owner: #312 (money — how a counter makes change), #311 (a live hotfix of the master crash).
 - Filed: #313 (a boot race — the roster fetch vs a ward's cast).
 
-**Soak drive:** `packages/wire/tests/alpha-places.soak.dirty.wire.test.ts` (S1 a week of restocking — rewritten onto
-!861's restock after the merge; S2 a booth-list mark lifting — goes with our BoothList if !861's booth has no list).
+**Soak drive:** dropped at the !861 merge — S1 (a week of restocking) is !861's flow, S2 (the booth list) went with
+this build's booth. **After the merge** the blocking drive is 11 steps (board, first jump, the bystander's lines,
+Goodkin's voice, Saxonberg 5–11); its first run on !861's rows is owed.

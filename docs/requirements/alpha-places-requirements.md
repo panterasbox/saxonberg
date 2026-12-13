@@ -386,45 +386,39 @@ None (no client work).
 
 ### Blocking drive
 
+⚠ **Rewritten at the !861 merge (2026-12-13).** Market Street is the eternal-city pack's, and its drive —
+the corner booth's house rule, the trade-only counters, the bar's restock — is `eternal-city.dirty.wire`. This drive
+keeps what this build lays over it (the movement lines on its booth, Goodkin's voice, its rooms' light) and Saxonberg.
+The born-with floor is the lounge alone, so the drive registers its newcomers at both stops in its own setup until W11b
+puts the guild's ticket in front of the Saxonberg leg.
+
 1. *(instant · player)* A new character in the lounge reads `tpa`: **Market Street** and **Saxonberg** are on the board.
-2. *(instant · player)* `teleport market` from the lounge: the first-jump line, then *Inside the TPA booth*; `go out` →
-   *Market Street, the corner*, with the booth and Goodkin's in the room. A second `teleport` later shows only *The
-   console chimes.*
+2. *(instant · player)* `teleport market` from the lounge: the first-jump line, then the booth's inside; `go out` →
+   Market Street's corner, with the booth in the room. A second `teleport` later says nothing of itself.
 3. *(instant · player)* A bystander on the corner sees *The console in the TPA booth chimes, and X steps out.*, and
    *X steps into the TPA booth. The console chimes.* when they leave.
-4. *(short · staged)* One at a time: X stays inside after arriving → *please step out*, then shown out after the wait.
-   While Y sits inside, W's `go booth` is refused (*The booth is occupied.*); Z rides in: Y is shown out first and Z
-   arrives, and that show-out does not count against Y. Three asked-then-shown-out show-outs → X is refused at the
-   booth; after the list's term, X gets in again (the clock staged).
-5. *(instant · player)* Walk the street: corner → middle → far end; `look` in each of the eleven rooms (day), and
-   `measure` the intertie in the alley.
-6. *(instant · player)* At Goodkin's: `bank deposit 20` then `bank withdraw 5` — *Hello, neighbor.* / *There you go,
+4. *(instant · player)* At Goodkin's: `bank deposit` then `bank withdraw 5` — *Hello, neighbor.* / *There you go,
    neighbor.*, and the balance moves.
-7. *(instant · player)* At the greengrocer, a person not buying for a business: `buy apples` → TRADE ONLY.
-8. *(short · player; Mara's beat staged by the clock)* **The bar restocks from Market Street:** Mara posts a restock
-   naming a Market Street shop; a player takes the runner's seat by `job apply`, claims it, rides, buys at the grocer (*The register rings.*) and the wine merchant (*The
-   whistle shrills … The dumbwaiter rises.*), rides home, and the receiving bench takes it; the bar's stock rises and the
-   bar's account is charged.
-9. *(instant · player)* `teleport saxonberg` → the Square's booth; `go out`; `look` the Square (the plinth, the booth,
+5. *(instant · player)* `teleport saxonberg` → the Square's booth; `go out`; `look` the Square (the plinth, the booth,
    Chamber Row's sheeting). Walk to each room in § The rooms and `look` (day).
-10. *(instant · player)* The Buttonwood: `menu`, `order coffee` — the barista serves and the price is paid.
-11. *(instant · player)* The Post: `tip 5` drops coin in the tips box; `go back` is refused for a stranger, and opens for
-    a holder of one of the Post's two moderator seats (staged seat).
-12. *(instant · staged)* The watch-house: the constables' room refuses a stranger and opens for a constable. The guild:
-    `job apply` to the guild's ad, admitted; the members' room then opens for them and not for a non-member. Leaving the
-    guild closes it again.
-13. *(instant · staged)* The studio: the green room opens for the crew's seat only; while the show is live the set's ON
-    AIR lamp is lit; the studio's payroll pays its crew (staged pay tick) — Pantera's Box Studios, live.
-14. *(short · staged)* **Light:** at night, `look` in every street room of both places and in each premises — none dark.
-15. *(staged)* **A restart:** both booths stand on their stops, the board still lists both, a keyed door still opens
-    for its seat's holder and refuses a stranger, the guild's member is still a member, the bar's restocked stock is
-    still there, and the Buttonwood's money is where it was.
+6. *(instant · player)* The Buttonwood: `menu`, `order coffee` — the barista serves and the price is paid.
+7. *(instant · player)* The Post: `tip 5` drops coin in the tips box; `go back` is refused for a stranger, and opens for
+   a holder of one of the Post's two moderator seats (staged seat).
+8. *(instant · staged)* The watch-house: the constables' room refuses a stranger and opens for a constable. The guild:
+   `job apply` to the guild's ad, admitted; the members' room then opens for them and not for a non-member. Leaving the
+   guild closes it again.
+9. *(instant · staged)* The studio: the green room opens for the crew's seat only; while the show is live the set's ON
+   AIR lamp is lit; the studio's payroll pays its crew (staged pay tick) — Pantera's Box Studios, live.
+10. *(short · staged)* **Light:** at night, `look` in every street room of both places, in each premises and inside the
+    corner booth — none dark.
+11. *(staged)* **A restart:** both booths stand on their stops, each board lists its routes, a keyed door still opens
+    for its seat's holder and refuses a stranger, the guild's member is still a member, and the Buttonwood's money is
+    where it was.
 
 ### Soak drive
 
-- *(span)* A week of the bar restocking from Market Street (Mara's bounties, the nightly refill): the shops do not run
-  dry, and the bar's money holds. Staged twin: step 8.
-- *(span)* The booth's list over a week: a list entry lifts on its own. Staged twin: step 4.
+None of its own since the !861 merge: its two span checks were the bar's restock (now eternal-city's) and the booth's
+list (gone with this build's booth).
 
 ## Acceptance criteria
 

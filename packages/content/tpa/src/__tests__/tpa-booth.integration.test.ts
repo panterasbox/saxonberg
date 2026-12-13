@@ -257,7 +257,7 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     expect((await ride(sasha, w.console, "lounge")).ok).toBe(true);
     expect(sasha.getContainer()).toBe(w.lounge);
     expect(heard(passer)).toContain("The console chimes.");
-    expect(heard(lounger)).toContain("The TPA console chimes, and");
+    expect(heard(lounger)).toContain("TPA console</thing> chimes, and");
     expect(heard(lounger)).toContain("is standing beside it.");
   });
 
