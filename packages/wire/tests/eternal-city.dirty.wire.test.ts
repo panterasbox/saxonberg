@@ -1,7 +1,8 @@
 /**
  * ⭐ The Eternal City drive — Market Street, in a LIVE world
- * (docs/requirements/eternal-city-requirements.md § The drive, all
- * seventeen steps: 1–12 with 9a and 12a–12d).
+ * (the eternal-city requirements' drive — retired at merge, in git history
+ * at docs/requirements/eternal-city-requirements.md — all seventeen steps:
+ * 1–12 with 9a and 12a–12d).
  *
  * The live world is the deploy's own pack set: every `@saxonberg/content-*`
  * dependency of the root `package.json` except the `testOnly` packs — the
