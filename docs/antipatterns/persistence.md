@@ -47,6 +47,20 @@ no amount of per-call work removes a round trip.
 reports where CPU went, and there is a query trace at the persistence
 chokepoint (`SAXONBERG_QUERY_TRACE=1`) for where the wall clock went.
 
+## A lookup that answers before the object has finished loading
+> **ap** · reach `layer:persistence` · guard `test` · caught `drive` · live
+> **Rule:** A get-or-load must not hand an instance to an outside caller while its own restore is still running.
+
+`StuffApi.singleton` registered a clone and returned it at once, so while its `materialize` (or `seedBornWith`) was still
+in flight, any other caller got a bare shell. After a restart the boot roster stood Dave's Bar up without waiting, and a
+returning player's `restorePlacement` got the shell: the light walk read `lux=0 sources=[]` and the bar read pitch dark
+(#305, MR !861). A slow login (#303, 30–57 s to the roster) had hidden the race for weeks; fixing the slow path exposed
+it.
+
+✅ **Fixed:** an outside caller awaits the in-flight establishment. A caller inside the restore, or one whose wait would
+close a cycle between two restores, still gets the instance as it stands.
+⭐ **When a fix removes a delay, ask what the delay was hiding.** A wait that made a flow slow also made it ordered.
+
 ## Declaring a `fieldMeta` field on a mixin that has a `captureSlice`
 > **ap** · reach `layer:persistence` · guard `judgment` · caught `after-merge` · live
 > **Rule:** Don't declare fieldMeta persistent fields on a mixin with a captureSlice — they never persist; put them in the slice.
