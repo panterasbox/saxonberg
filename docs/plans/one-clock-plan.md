@@ -482,6 +482,20 @@ Acceptance: no behavior change; `test:near` green. Commit `refactor(clock): one 
 
 Acceptance: green at 12; the listed directories green at 4.25 apart from the W3 list. Commit `test(clock): no test depends on the scale (one-clock W1)`.
 
+> ✅ **W1 done** (`8e1c34f31b`, `84c62e2c72`, `838cf46352`; 202 files). The census was wider than planned: 69 local
+> `SCALE = 12`, 8 literal `/ 12`, **75** `setScale(1000)` (60 drove a now-provider, not `_advanceForTesting`), 32
+> `setScale(1)` left under the gate's falling ceiling. Decided in the wave: provider tests keep a **game-second**
+> counter and the provider converts once (`() => toRealSeconds(clockS) * 1000`) — summing converted real-ms steps
+> rounded under metabolism's 60 s step at 4.25 and silently skipped reconciles; raw real-ms bases became the game second
+> they meant at 12×, so at 12 every test sees its old timeline. Wire: `/auth/test-clock` answers `{ now, scale }`
+> (`TestHooks.clockScale()`), harness `realMsFor(gameSeconds)`, 10 drives use it; two soak timeouts raised for the
+> slower clock. `lint:clock-scale` shipped (getScale readers 0 outside the clock; 16 conversion sites in 14 files listed
+> with reasons; no 12-literals in tests; `setScale(` ceiling 32). **4.25 proof:** thermal, vitals, magic, respiration,
+> metabolism, time, 257 other clock-touching server files and 20 packs green at 4.25; **no test failed on a body rate or
+> window**; the one failure was `WorldClockState.ts:39`'s own `scale = 12`, which W2 deletes. Found: `Thermal.cold.gym`
+> fails before and after W1 alike (scale-independent; a gym bench); `HARM_DEFAULTS.TICK_INTERVAL_MS` lost its last
+> reader (→ W3 deletes it). `test:near` took 58 min under load 25–30 (5 timeouts, all green alone).
+
 ### W2 — 4.25× (est. 2 h)
 
 1. `DEFAULT_SCALE = 4.25`; delete `WorldClockState.scale`, its `fieldMeta` entry, and the registry's store/restore
