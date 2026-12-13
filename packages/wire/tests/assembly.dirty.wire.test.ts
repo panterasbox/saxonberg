@@ -60,11 +60,8 @@ declareFile({
     'generic-objects',
     'trade-painting',
     'base-library',
-    'hearthworks',
-    'hearts-delight',
-    'rejection',
-    'terminus',
-  ],
+    'test-fixtures',
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

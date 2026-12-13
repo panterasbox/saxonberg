@@ -50,9 +50,8 @@ declareFile({
     'trade-smelting',
     'generic-objects',
     'base-library',
-    'rejection',
-    'terminus',
-  ],
+    'test-fixtures',
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

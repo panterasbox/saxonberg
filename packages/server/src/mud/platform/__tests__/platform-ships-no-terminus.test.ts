@@ -1,11 +1,13 @@
 /**
- * ⭐ A world without the `terminus` pack has no Terminus (idea-rows D16).
+ * ⭐ A world without the `test-fixtures` pack has no Terminus (idea-rows
+ * D16; since launch-world-fold Terminus ships in the test-only reference
+ * world).
  *
  * The realm and city Locality rows and the two Terminus governments keep
  * their `/platform/idea/…` paths — a path is an identity, and the address
- * roster and the government catalogue key on them — but the TERMINUS pack
- * ships them. So the platform pack alone ships no Terminus locality or
- * government, and the terminus pack ships all four.
+ * roster and the government catalogue key on them — but the test-fixtures
+ * pack ships them. So the platform pack alone ships no Terminus locality or
+ * government, and test-fixtures ships all four.
  *
  * Recorded as left in the platform (the requirements' list, plus one the
  * document tree forces): the city's ship register and its four filed
@@ -28,7 +30,7 @@ const MOVED = [
   'platform/idea/Government/terminus-city.yaml',
 ];
 
-describe('Terminus ships with the terminus pack', () => {
+describe('Terminus ships with the test-fixtures pack', () => {
   it('the platform pack ships no Terminus locality or government', () => {
     for (const rel of MOVED) expect(existsSync(at('platform', rel)), rel).toBe(false);
     for (const dir of ['platform/idea/Locality', 'platform/idea/Government']) {
@@ -38,7 +40,7 @@ describe('Terminus ships with the terminus pack', () => {
     }
   });
 
-  it('the terminus pack ships all four, at their /platform paths', () => {
-    for (const rel of MOVED) expect(existsSync(at('terminus', rel)), rel).toBe(true);
+  it('test-fixtures ships all four, at their /platform paths', () => {
+    for (const rel of MOVED) expect(existsSync(at('test-fixtures', rel)), rel).toBe(true);
   });
 });

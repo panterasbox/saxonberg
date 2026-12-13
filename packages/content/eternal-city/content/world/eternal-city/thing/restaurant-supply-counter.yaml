@@ -1,0 +1,36 @@
+# Restaurant Supply's order slip, tube and conveyor — the shop's one
+# self-service counter (eternal-city-slate § 6o item 10, § 6d, § 6i). The
+# samples in the cabinets are the room's, never stock. Trade only; the
+# reset sweep keeps it to par. Every glass the bar keeps is here (owner
+# ruling G4: collins and rocks 2z, mug 3z; the tumbler is the rocks glass).
+extends: /world/eternal-city/thing/kind/trade-counter
+data:
+  shortDescription: order desk
+  keywords: [desk, slip, slips, tube, hatch, conveyor, rollers, counter, machine, "order desk"]
+  register: definite
+  longDescription: |
+    A slanted desk with a pad of order slips and a pencil on a chain, and above it the brass mouth of a pneumatic tube with a carrier waiting in its cradle. Beside the desk a hatch opens onto a short roller conveyor that ends in a padded tray. A card is pinned over the slips: TRADE ONLY.
+  businessPath: /world/eternal-city/idea/business/restaurant-supply
+  skin:
+    tradeOnly: "The tube stays silent. A card reads: TRADE ONLY."
+    sale: "The tube thumps. Something rattles down the rollers."
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/thing/serving-vessel/rocks, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/thing/serving-vessel/highball, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/thing/serving-vessel/pint, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/thing/serving-vessel/collins, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/thing/serving-vessel/coupe, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/thing/serving-vessel/wine, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/thing/serving-vessel/flute, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/thing/serving-vessel/copper-mug, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/thing/serving-vessel/mug, par: 12 }
+  prices:
+    /world/eternal-city/thing/serving-vessel/rocks: 2
+    /world/eternal-city/thing/serving-vessel/highball: 2
+    /world/eternal-city/thing/serving-vessel/pint: 2
+    /world/eternal-city/thing/serving-vessel/collins: 2
+    /world/eternal-city/thing/serving-vessel/coupe: 3
+    /world/eternal-city/thing/serving-vessel/wine: 3
+    /world/eternal-city/thing/serving-vessel/flute: 3
+    /world/eternal-city/thing/serving-vessel/copper-mug: 3
+    /world/eternal-city/thing/serving-vessel/mug: 3

@@ -224,7 +224,7 @@ describe('libations annexes — the floor rows fit the faucet', () => {
       expect(r.data.container, `${r.path} names no home`).toBeUndefined();
       const home = lineHome(r.path);
       expect(home, `${r.path} is no Stock's line`).toBeDefined();
-      expect(home!.pack, r.path).toBe('terminus');
+      expect(home!.pack, r.path).toBe('test-fixtures');
       expect(home!.path.startsWith(PREMISES), r.path).toBe(true);
       if (MADE_HERE.includes(r.path)) {
         expect(parOf(r.path), `${r.path} is MADE here — it imports nothing`).toBe(0);
@@ -321,8 +321,8 @@ describe('libations annexes — the hands name the host', () => {
       )!;
       expect(spec.config.shelf, hand.path).toBe(COUNTER);
       const stock = byPath.get(spec.config.stock as string);
-      expect(stock?.pack, `${hand.path} stock`).toBe('terminus');
-      expect(hand.pack, hand.path).toBe('terminus');
+      expect(stock?.pack, `${hand.path} stock`).toBe('test-fixtures');
+      expect(hand.pack, hand.path).toBe('test-fixtures');
       const asks = spec.config.ask as Record<string, number>;
       for (const r of floorRows.filter((r) => r.data.container === spec.config.stock)) {
         expect(asks[r.data.censusKey as string], `${hand.path} asks ${r.path}`).toBeGreaterThan(0);

@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/wine-bottle
+data:
+  shortDescription: bottle of sweet vermouth
+  keywords: [vermouth, sweet-vermouth, bottle, "sweet vermouth", "bottle of sweet vermouth"]
+  longDescription: "A corked bottle of sweet vermouth under a dark paper label. Imported by the Wine and Spirits Merchant, Market Street."
+  interiorMaterial: /trade/winemaking/idea/material/sweet-vermouth
+  materialTags: [vermouth, sweet-vermouth]

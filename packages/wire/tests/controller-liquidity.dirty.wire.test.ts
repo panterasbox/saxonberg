@@ -65,12 +65,8 @@ function PACKS(): string[] {
   return [
     'platform',
     'generic-objects',
-    'terminus',
     'saxonberg-lounge',
-    'rejection',
-    'hearthworks',
-    'hearts-delight',
-    'eternal-university',
+    'test-fixtures',
     'residence',
     'transport',
     'water',

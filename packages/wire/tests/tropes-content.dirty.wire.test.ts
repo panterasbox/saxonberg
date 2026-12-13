@@ -30,7 +30,7 @@ declareFile({
   file: import.meta.url,
   packs: [
     'platform',
-    'terminus',
+    'test-fixtures',
     'trade-medicine',
     'saxonberg-lounge',
     'morality-commons',

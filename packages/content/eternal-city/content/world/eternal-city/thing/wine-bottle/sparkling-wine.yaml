@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/wine-bottle
+data:
+  shortDescription: bottle of sparkling wine
+  keywords: [wine, sparkling, bottle, "sparkling wine", "bottle of sparkling wine"]
+  longDescription: "A wired and foiled bottle of house sparkling under a plain paper label. Imported by the Wine and Spirits Merchant, Market Street."
+  interiorMaterial: /trade/winemaking/idea/material/sparkling
+  materialTags: [wine, sparkling]

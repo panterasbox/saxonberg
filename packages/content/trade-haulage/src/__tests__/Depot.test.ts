@@ -138,14 +138,14 @@ describe('the shipping desk', () => {
   it('puts goods in the SHED when one is authored', async () => {
     const shed = makeStuffAtPath(
       () => new Warehouse(),
-      '/trade/haulage/thing/warehouse',
+      '/world/terminus/city/goods-yards/thing/warehouse',
     );
     ContainmentApi.move(
       shed as unknown as Stuff & Containable,
       quay as unknown as Stuff & Container,
     );
     const desk = counter();
-    desk.setHoldPath('/trade/haulage/thing/warehouse');
+    desk.setHoldPath('/world/terminus/city/goods-yards/thing/warehouse');
     const crate = makeStuff(() => new Crate());
     ContainmentApi.move(crate, quay as unknown as Stuff & Container);
 
@@ -254,7 +254,7 @@ describe('the warehouse', () => {
     const shed = makeStuff(() => new Warehouse());
     shed.setBaileePath(DEPOT);
     shed.keeperPositions = ['warehouseman'];
-    stampTemplatePathForTest(shed as unknown as Stuff, '/trade/haulage/thing/warehouse');
+    stampTemplatePathForTest(shed as unknown as Stuff, '/world/terminus/city/goods-yards/thing/warehouse');
     ContainmentApi.move(shed as unknown as Stuff & Containable, quay as unknown as Stuff & Container);
     const crate = makeStuff(() => new Crate());
     stampTemplatePathForTest(crate as unknown as Stuff, '/stuff/thing/crate');
@@ -325,7 +325,7 @@ describe('⭐ the bearer receipt', () => {
     shed.keeperPositions = ['warehouseman'];
     shed.terms = { allowancePct: 10, feeMinorPerKg: 0, bearer: true };
     shed.receiptPaper = PAPER;
-    stampTemplatePathForTest(shed as unknown as Stuff, '/trade/haulage/thing/warehouse');
+    stampTemplatePathForTest(shed as unknown as Stuff, '/world/terminus/city/goods-yards/thing/warehouse');
     ContainmentApi.move(shed as unknown as Stuff & Containable, quay as unknown as Stuff & Container);
     const man = makeStuffAtPath(() => new Hand(), '/platform/agent/Avatar/warehouseman');
     (man as unknown as { employments: unknown }).employments = [

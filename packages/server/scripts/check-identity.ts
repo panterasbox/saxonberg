@@ -324,7 +324,8 @@ function main(): void {
     // A character is a row with a brain. ⚠ Census by BRAIN, never by
     // path: an earlier count used `*/agent/*` as a proxy for a kind and
     // swept in a corpse, a hog carcass and a key ring while MISSING
-    // Odile, whose row was `terminus/registry/clerk.yaml` (now under `agent/`).
+    // Odile, whose row was `terminus/registry/clerk.yaml` (now
+    // `test-fixtures`' `world/terminus/city/registry/agent/clerk.yaml`).
     // ⭐ …or a brain on their SEAT: a job's work lives on the seat now
     // (agent-taxonomy W5), so a by-brain census alone would miss the
     // people whose only behaviors were their job.

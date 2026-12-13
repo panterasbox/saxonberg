@@ -1,0 +1,9 @@
+# A second ad titled "Moderators' Guild" (hiring W2) — the chandlery's, for
+# its porter: an ad's title is never a reserved word, so two ads may share
+# one and are told apart by number and by who posted each. ⚠ TEST-ONLY.
+title: Moderators' Guild
+lines:
+  - Not the guild — the chandlery, looking for a porter who keeps the peace in the stockroom.
+postedBy: /world/testbed/idea/chandlery
+jobs:
+  - { organization: /world/testbed/idea/chandlery, position: porter }

@@ -1,0 +1,8 @@
+# Restaurant Supply — a state shop with no seats (eternal-city-slate § 6j): its counter
+# is a machine and the reset sweep keeps it stocked.
+extends: /world/eternal-city/idea/state-outfit
+data:
+  name: "Restaurant Supply"
+  operatingLocations:
+    - /world/eternal-city/place/restaurant-supply
+    - /world/eternal-city/thing/restaurant-supply-counter

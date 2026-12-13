@@ -3,7 +3,7 @@
 class: /platform/thing/ServingVessel
 data:
   shortDescription: rocks glass
-  keywords: [rocks, tumbler, glass, old-fashioned-glass]
+  keywords: [rocks, tumbler, glass, old-fashioned-glass, "rocks glass"]
   longDescription: A short, heavy-bottomed tumbler.
   category: rocks
   interiorCapacity: 0.3

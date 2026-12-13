@@ -258,6 +258,15 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
       opposite: LoungeWarren.BAR_OPPOSITE,
       keepLiveDestination: true,
     });
+    // ⭐ A way wheels cross: the bar's hand truck leaves by it (eternal-city
+    // fix round). The bare passage it cloned admits only the ground PACES
+    // (empty `media`), so a hitched cart was refused "You can't drag the
+    // cart that way"; ground admits the cart's `wheeled` passage too. Set
+    // on the pair here because the way is wired here — no row authors it.
+    for (const way of [hostEx.getExit(LoungeWarren.BAR_DIRECTION), bar.getExit(LoungeWarren.BAR_OPPOSITE)]) {
+      if (way === undefined) throw new Error('LoungeWarren: the lounge↔bar way did not wire both sides');
+      way.setMedia(['ground']);
+    }
     /*
      * ⭐ Plot the host, DERIVED from the bar rather than authored: the
      * host sits one cell along `BAR_OPPOSITE` from Dave's, which is the

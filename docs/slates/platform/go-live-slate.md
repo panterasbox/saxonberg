@@ -598,6 +598,34 @@ capacity (!817), the first hour (!821), the capital faucet (!822).
 | 8 | **The labor record** (recording only, mints nothing) | the GitLab login link; the git projection of authorship over code and pack content (blame, recency, move detection) mapped to Compact characters; the census of past mechanical commits; the first `@law` wave on the clauses the alpha drives touch, with clause tests and the ratchet lint ([labor-standing-slate](../society/labor-standing-slate.md) § 9c *The backfill*) | Make runs at alpha with draw, not only merit awards and bounties; after the front door, before the walk |
 | 9 | **The launch walk** | one sweep of the whole launch world, fixing first-visit bugs as found (Roundup gap 6) | last — once 1–8 stand |
 
+#### Item 3's break list (the launch-world fold, 2026-12-11)
+
+The fold left these live rows pointing at folded content. The owner accepted them as breaks, and fixing them is item 3's
+go-live work. Tracked in **#290**; the full table, with what each one does in the running live world, is in the
+fold's plan (§ The break list). The live world boots with no crash, and every command in the lounge and the bar
+answers honestly.
+
+1. **The bar's 37 supply lines** go to the counting-house distributor, so the bar does not restock.
+2. **The lounge terminal's route** goes to Terminus's arrival terminal, so the board lists no departure.
+3. **`fasttravel.bornWithNodes`** is now test-only, so a new player is born with no nodes.
+4. **The Moderators' Guild** (named by the constabulary row and two charters) is absent, so its seats are vacant.
+5. **The show's business** is absent. Its destination: renamed **Pantera's Box Studios**, on Saxonberg's B Street
+   ([saxonberg-city-slate § 8k](../world/saxonberg-city-slate.md) item 6).
+6. **The Terminus Charter** stays law while its city is offline.
+7. **The four Terminus ships and their register** have no government or harbor.
+8. **The reserve's two Terminus counters** do not exist.
+9. **Trade venue rows** with no venue:
+   - the haulage depot and carrier;
+   - the textiles bale store;
+   - the smelting die;
+   - the diving tide almanac;
+   - the generic spike pit.
+10. **`hinkley-hills.lotCap`** is a residence setting for an absent development.
+11. **The `beast` wiki page** links to newbie-wilds places.
+12. **Help and example lines** name Terminus places, the guild and Hinkley Hills:
+    - the `title`, `government`, `map` and `house` views;
+    - the `title` refusal.
+
 **After launch, or when a lane is idle:** the game MCP (tokens; contribution reporting —
 [publication-slate § 2](./publication-slate.md)), the moderation seats for the show's crew and the floor's deputies,
 the launch prison (labor attribution moved into the queue as item 8, 2026-12-12).

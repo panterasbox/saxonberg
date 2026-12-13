@@ -76,7 +76,7 @@ export const ARM_F_HARD = true;
  * ⭐ Subject folders (named for no class, kind, verb or role) — census, then ratchet (row-folders W9).
  * It may fall, never rise: a new folder is named for the family it holds.
  */
-export const SUBJECT_FOLDER_CEILING = 841; // +1 at the mind merge (!790): `/platform/idea/Condition/mind`, a subsystem folder beside its siblings `circulation/`, `metabolism/`, `thermal/` …
+export const SUBJECT_FOLDER_CEILING = 848; // +7 at the eternal-city pack (!861): a new world pack's own root/agent/idea/place/thing folders and Locality/terminus — owner-approved 2026-12-12. // +1 at the mind merge (!790): `/platform/idea/Condition/mind`, a subsystem folder beside its siblings `circulation/`, `metabolism/`, `thermal/` …
 
 /** The role words a `/platform/idea` singleton folder may be named for. */
 const ROLES = new Set(["registry", "catalogue", "source", "warden", "standings"]);

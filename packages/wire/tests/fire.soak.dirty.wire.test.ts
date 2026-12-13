@@ -87,11 +87,8 @@ declareFile({
     'ground',
     'generic-objects',
     'base-library',
-    'rejection',
-    'hearthworks',
-    'terminus',
-    'world-seed',
-  ],
+    'test-fixtures',
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

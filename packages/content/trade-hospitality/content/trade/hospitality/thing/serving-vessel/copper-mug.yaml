@@ -3,7 +3,7 @@
 class: /platform/thing/ServingVessel
 data:
   shortDescription: copper mug
-  keywords: [copper-mug, copper, mug, mule-mug]
+  keywords: [copper-mug, copper, mug, mule-mug, "copper mug"]
   longDescription: A hammered copper mug, frosting where the ice sits.
   category: copper-mug
   interiorCapacity: 0.4

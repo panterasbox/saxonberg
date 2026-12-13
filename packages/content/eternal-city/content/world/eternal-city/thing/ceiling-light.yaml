@@ -1,0 +1,10 @@
+# The ceiling light — one electric light row every Market Street shop
+# hangs (power-utility W6's load shape): a load on the Market Street main,
+# 60 W, and the light a shop sells by after dark.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: ceiling light
+  keywords: [light, lights, lamp, globe, "ceiling light"]
+  longDescription: >-
+    A frosted glass globe on a brass stem, hung from the ceiling on a short
+    chain.

@@ -20,6 +20,9 @@ import SandboxAvatar from '../../platform/agent/sandbox/SandboxAvatar';
 import { Idea } from '../../lib/stuff/Idea';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { User } from '../../lib/identity/User';
+import Login from '../../platform/idea/Login';
+import type Interactive from '../../platform/idea/Interactive';
+import { ExecutionContextApi } from '../execution-context';
 import {
   makeStuff,
   stampTemplatePathForTest,
@@ -396,6 +399,98 @@ describe('PlayerApi', () => {
       expect(a[0]).toBe(mockAvatar1);
       expect(b[0]).toBe(mockAvatar1);
       expect(a[0]).toBe(b[0]);
+    });
+  });
+
+  // #303 — the pick stands up ONE body, and the roster stands up none.
+  describe('loadAvatarForUser + storedRosterBodyOf (#303)', () => {
+    function makeUser(id: string, playerIds: string[] = []): User {
+      return Object.assign(new User(), { _id: id, playerIds: [...playerIds] });
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    /** Read the roster as the sign-in screen does — its one admitted caller. */
+    function rosterBodyOf(playerId: string) {
+      const interactive = { getUser: () => ({ _id: 'u' }) } as unknown as Interactive;
+      const login = makeStuff(() => new Login(interactive));
+      return ExecutionContextApi.runRoot(login, 'test', () => PlayerApi.storedRosterBodyOf(playerId), {
+        acting: { system: 'test' },
+      });
+    }
+
+    it('refuses any caller but the sign-in screen, for the roster read and the record view', async () => {
+      await expect((async () => PlayerApi.storedRosterBodyOf('p1'))()).rejects.toThrow(/denied/);
+      const { PersistableApi } = await import('../persistable');
+      await expect((async () => PersistableApi.storedViewOf('/platform/agent/Avatar/p1', []))()).rejects.toThrow(/denied/);
+    });
+
+    it('materializes only the chosen body, exactly as loadAvatarsForUser would', async () => {
+      const chosen = makeStuff(() => new Avatar());
+      chosen.setPlayerId('player2');
+      const user = makeUser('user1', ['player1', 'player2']);
+      const cloneSpy = vi.spyOn(StuffApi, 'clone').mockResolvedValue(chosen);
+
+      const body = await PlayerApi.loadAvatarForUser(user, 'player2');
+
+      expect(body).toBe(chosen);
+      expect(cloneSpy).toHaveBeenCalledTimes(1);
+      expect(cloneSpy).toHaveBeenCalledWith(
+        Avatar.ROW_TEMPLATE_PATH,
+        { user, playerId: 'player2' },
+        { asIdentityPath: Avatar.getTemplatePath('player2') },
+      );
+    });
+
+    it('refuses a body the user does not own, standing nothing up', async () => {
+      const cloneSpy = vi.spyOn(StuffApi, 'clone');
+      expect(await PlayerApi.loadAvatarForUser(makeUser('u', ['p1']), 'p2')).toBeNull();
+      expect(cloneSpy).not.toHaveBeenCalled();
+    });
+
+    it('reads the roster body off the record, in Named.fullName\'s layout', async () => {
+      const { PersistableApi } = await import('../persistable');
+      const view = vi.spyOn(PersistableApi, 'storedViewOf').mockResolvedValue({
+        fields: ['Dr', 'Ada', 'Lovelace', 'PhD', '/stuff/idea/species/x', 'a mathematician', 1234],
+        place: { container: '/test/venue/place/hall' },
+      });
+      const cloneSpy = vi.spyOn(StuffApi, 'clone');
+
+      const body = await rosterBodyOf('p1');
+
+      expect(view).toHaveBeenCalledWith(Avatar.getTemplatePath('p1'), expect.any(Array));
+      expect(body).toEqual({
+        playerId: 'p1',
+        fullName: 'Dr Ada Lovelace, PhD',
+        speciesPath: '/stuff/idea/species/x',
+        shortDescription: 'a mathematician',
+        lastSeen: 1234,
+        place: { container: '/test/venue/place/hall' },
+      });
+      expect(cloneSpy).not.toHaveBeenCalled();
+    });
+
+    it('a stored name matches the live getFullName for the same parts', async () => {
+      const live = makeStuff(() => new Avatar());
+      live.setName('Ada');
+      live.setSurname('Lovelace');
+      const { PersistableApi } = await import('../persistable');
+      vi.spyOn(PersistableApi, 'storedViewOf').mockResolvedValue({
+        fields: [null, 'Ada', 'Lovelace', null, null, '', 0],
+        place: null,
+      });
+      const body = await rosterBodyOf('p1');
+      expect(body?.fullName).toBe(live.getFullName());
+      expect(body?.lastSeen).toBeUndefined();
+      expect(body?.speciesPath).toBeNull();
+    });
+
+    it('no record → null', async () => {
+      const { PersistableApi } = await import('../persistable');
+      vi.spyOn(PersistableApi, 'storedViewOf').mockResolvedValue(null);
+      expect(await rosterBodyOf('p1')).toBeNull();
     });
   });
 

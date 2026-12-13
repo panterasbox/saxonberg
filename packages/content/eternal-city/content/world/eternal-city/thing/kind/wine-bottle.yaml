@@ -1,0 +1,8 @@
+# The merchant's wine bottle — a full, corked 750 ml wine bottle
+# (eternal-city-slate § 6d): the vermouths and the wines extend it and
+# state what is in it and their label. ABSTRACT: a kind.
+abstract: true
+extends: /trade/winemaking/thing/wine-bottle
+data:
+  interiorAmount: 0.75
+  open: false

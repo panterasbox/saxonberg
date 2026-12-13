@@ -1,0 +1,4 @@
+extends: /trade/distilling/thing/spirit-bottle/rum-dark
+data:
+  keywords: [rum, dark-rum, bottle, spirit, "bottle of dark rum"]
+  longDescription: "A plain bottle of dark rum under a paper label and a wax seal. Imported by the Wine and Spirits Merchant, Market Street."

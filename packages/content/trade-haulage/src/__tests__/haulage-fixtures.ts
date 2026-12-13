@@ -17,8 +17,8 @@ import WaybillRegistry from '../idea/WaybillRegistry';
 import RateCardRegistry from '../idea/RateCardRegistry';
 import { matchesDocumentQuery } from '@saxonberg/server/mud/lib/document/__tests__/document-query';
 
-export const CARRIER = '/trade/haulage/idea/carrier-business';
-export const DEPOT = '/trade/haulage/idea/depot-business';
+export const CARRIER = '/world/terminus/idea/carrier';
+export const DEPOT = '/world/terminus/idea/depot';
 export const RIVAL = '/trade/haulage/idea/rival-business';
 
 /** A clerk — anybody the execution context can call the acting author. */

@@ -1,0 +1,4 @@
+extends: /trade/bottling/thing/soda-water
+data:
+  keywords: [soda, soda-water, bottle, mixer, "soda water", "bottle of soda water"]
+  longDescription: "A one-litre screw-capped bottle of soda water. Imported by the Grocer, Market Street."

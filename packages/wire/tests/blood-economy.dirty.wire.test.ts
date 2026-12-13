@@ -28,11 +28,10 @@ export const DIRTY_REASON =
 declareFile({
   file: 'blood-economy.dirty.wire.test.ts',
   packs: [
-    'terminus',
+    'test-fixtures',
     'trade-medicine',
     'corpo-goodkin',
     'energy',
-    'newbie-wilds',
     'generic-objects',
     'species-and-names',
     'base-library',

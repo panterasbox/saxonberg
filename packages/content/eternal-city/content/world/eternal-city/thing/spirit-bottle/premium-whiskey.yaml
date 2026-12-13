@@ -1,0 +1,5 @@
+extends: /trade/distilling/thing/spirit-bottle/whiskey
+data:
+  shortDescription: bottle of premium whiskey
+  keywords: [whiskey, premium, bottle, spirit, "premium whiskey", "bottle of premium whiskey"]
+  longDescription: "A heavy bottle of whiskey with a deckled label, the seal pressed by hand. Imported by the Wine and Spirits Merchant, Market Street."

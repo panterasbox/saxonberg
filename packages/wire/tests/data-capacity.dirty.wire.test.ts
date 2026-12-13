@@ -50,7 +50,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'data-capacity.dirty.wire.test.ts',
-  packs: ['platform', 'saxonberg-lounge', 'terminus', 'trade-distilling', 'trade-bottling', 'trade-farming', 'trade-ceramics', 'test-fixtures'],
+  packs: ['platform', 'saxonberg-lounge', 'test-fixtures', 'trade-distilling', 'trade-bottling', 'trade-farming', 'trade-ceramics', ],
   dirtyReason: DIRTY_REASON,
 });
 
