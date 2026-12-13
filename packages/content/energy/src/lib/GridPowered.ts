@@ -51,7 +51,8 @@ import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { PowerBand } from '@saxonberg/server/mud/lib/parcel/PowerBand';
 import { PoweredMixin, type Powered } from '@saxonberg/server/mud/lib/supply/Powered';
 import { Piecewise } from '@saxonberg/server/mud/lib/Trajectory';
-import GridCatalogue, { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
+import type GridCatalogue from '../idea/GridCatalogue';
+import { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
 
 /** The mixin marker — a pack cannot add to the kernel `Mixins` registry. */
 export const GRID_POWERED_MIXIN = 'GridPoweredMixin';
@@ -178,11 +179,17 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
           this._ownSource = null;
           this._resolved = false;
         }
-        const cat = StuffApi.findByTemplatePath(
-          GRID_CATALOGUE_PATH,
-        ) as GridCatalogue | null;
+        // ⚠ `findByTemplatePath` answers undefined, not null, when nothing
+        // stands: a world whose grid nobody had stood up (a live world with
+        // no Terminus) read `undefined.isOnOwnSupplySync` and every look in a
+        // metered room threw (eternal-city W6).
+        // ⚠ Read by path, not `instanceof`: the catalogue's live instance is
+        // the pack class as the pack loader stood it, which `instanceof` here
+        // need not see (a world whose lights all read dark said so).
+        const cat = this.findCatalogue();
         this._gridCatalogue = cat;
-        void cat?.ensureCompiled?.();
+        if (cat !== null) void cat.ensureCompiled();
+        else this.standUpCatalogue();
       } catch {
         // A premises we cannot resolve reads as off-grid — fail closed. Allow a
         // retry next read (the registry may simply not be ready yet).
@@ -199,7 +206,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     public isPowered(): boolean {
       this.ensureResolved();
       if (this._powerBand === 'off-grid') return false;
-      const cat = this._gridCatalogue;
+      const cat = this.catalogue();
       if (cat === null) return false;
       // ⭐ S11: carried by its premises' own source — alone, or a backup.
       if (this._premises !== null && cat.isOnOwnSupplySync(this._premises)) {
@@ -286,8 +293,8 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     public postDraw(): void {
       const place = this.resolveRoomPath();
       if (place === null) return;
-      const cat = this._gridCatalogue ?? this.findCatalogue();
-      if (cat instanceof GridCatalogue) cat.postPlace(place);
+      const cat = this.catalogue();
+      if (cat !== null) cat.postPlace(place);
     }
 
     /**
@@ -301,7 +308,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       this.ensureResolved();
       const end = toS > fromS ? toS : fromS;
       const node = this._powerNodeRef;
-      const cat = this._gridCatalogue;
+      const cat = this.catalogue();
       const backed = this._ownSource !== null;
       if (this._powerBand === 'off-grid' || (node === null && !backed) || cat === null) {
         return new Piecewise([
@@ -333,8 +340,8 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       // ⭐ The place it left re-reads without it; the place it entered is
       // told as it resolves there (D9's "a move").
       const left = from !== null ? this.outermostPlacePath(from) : null;
-      const cat = this._gridCatalogue ?? this.findCatalogue();
-      if (left !== null && cat instanceof GridCatalogue) cat.postPlace(left);
+      const cat = this.catalogue();
+      if (left !== null && cat !== null) cat.postPlace(left);
       this.postDraw();
     }
 
@@ -376,10 +383,59 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
 
     // ---------- private helpers (folded in from module scope) ----------
 
-    /** The grid catalogue if it stands — a post never stands it up. */
+    /**
+     * ⭐ Load on use: the grid this appliance's meter cites is stood up by
+     * the appliance that needs it, not only by a street's nightly settle
+     * (eternal-city W6 — a live world's shop lights read dark for want of
+     * a catalogue nobody had loaded). Once standing, the meter is told.
+     */
+    private standUpCatalogue(): void {
+      // ⚠ Never inside the read that found it missing (#305): the first read
+      // is usually the LIGHT WALK, which holds the world still, and standing
+      // the catalogue up is a clone — a write. In a test world the walk
+      // threw `WalkWriteError` and this lamp kept no catalogue: dark for
+      // good. The hold is synchronous, so the next microtask is outside it.
+      void Promise.resolve()
+        .then(() => StuffApi.singleton(GRID_CATALOGUE_PATH))
+        .then(async (stood) => {
+          const cat = this.asCatalogue(stood as Stuff);
+          if (cat === null) throw new Error(`'${GRID_CATALOGUE_PATH}' stood up as something other than the grid catalogue`);
+          this._gridCatalogue = cat;
+          await cat.ensureCompiled();
+          this.postDraw();
+        })
+        .catch((err: unknown) => {
+          console.error(`GridPowered: the grid catalogue would not stand up for ${this.resolveRoomPath() ?? '?'}:`, err);
+        });
+    }
+
+    /**
+     * The catalogue this meter reads: the one it resolved, else whatever
+     * stands now — never latched dark (#305): a lamp whose own stand-up
+     * failed, or lost the race to another lamp's, reads the grid once it
+     * stands rather than staying dark until it is moved.
+     */
+    private catalogue(): GridCatalogue | null {
+      if (this._gridCatalogue === null) this._gridCatalogue = this.findCatalogue();
+      return this._gridCatalogue;
+    }
+
+    /**
+     * The grid catalogue if it stands — a read never stands it up
+     * ({@link standUpCatalogue} does). `null` when nothing stands there.
+     */
     private findCatalogue(): GridCatalogue | null {
-      const cat = StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH);
-      return cat instanceof GridCatalogue ? cat : null;
+      return this.asCatalogue(StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH));
+    }
+
+    /**
+     * ⭐ The catalogue, narrowed by its PATH (its identity) — not
+     * `instanceof`: the live instance is the pack class as the pack loader
+     * stood it, which this module's import of the class need not be (a
+     * world whose lights all read dark said so).
+     */
+    private asCatalogue(x: Stuff | null | undefined): GridCatalogue | null {
+      return x != null && x.getTemplatePath() === GRID_CATALOGUE_PATH ? (x as GridCatalogue) : null;
     }
 
     /** The template path of the outermost place holding `s` (or `s` itself). */

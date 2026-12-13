@@ -29,6 +29,13 @@ function fakeAvatar(playerId: string): Avatar {
     getFullName: () => `Avatar ${playerId}`,
     getSpecies: () => null,
     getShortDescription: () => 'a newcomer',
+    getLastSeen: () => undefined,
+    getIdentityPath: () => `/platform/agent/Avatar/${playerId}`,
+    getContainer: () => null,
+    competenceDigestCached: () => undefined,
+    isDestroyed: () => false,
+    claimForLogin: vi.fn(),
+    retireIfSessionless: vi.fn(),
     enter: vi.fn().mockResolvedValue(undefined),
   } as unknown as Avatar;
 }
@@ -81,7 +88,6 @@ describe('Login', () => {
       vi.spyOn(interactive, 'transferTo').mockImplementation((h) => {
         transfers.push({ h });
       });
-      vi.spyOn(PlayerApi, 'loadAvatarsForUser').mockResolvedValue([]);
       vi.spyOn(
         Login.prototype as unknown as { enterCharGen: () => Promise<void> },
         'enterCharGen',
@@ -93,7 +99,6 @@ describe('Login', () => {
 
     it('routes a user with zero characters into char-gen', async () => {
       vi.spyOn(interactive, 'transferTo').mockImplementation(() => {});
-      vi.spyOn(PlayerApi, 'loadAvatarsForUser').mockResolvedValue([]);
       const cg = vi
         .spyOn(
           Login.prototype as unknown as { enterCharGen: () => Promise<void> },
@@ -106,13 +111,13 @@ describe('Login', () => {
     });
 
     it('routes a user with ≥1 character to the roster (no auto-enter, no destruct)', async () => {
+      user.playerIds = ['a', 'b'];
       vi.spyOn(interactive, 'transferTo').mockImplementation(() => {});
-      const avatars = [fakeAvatar('a'), fakeAvatar('b')];
-      vi.spyOn(PlayerApi, 'loadAvatarsForUser').mockResolvedValue(avatars);
+      vi.spyOn(PlayerApi, 'storedRosterBodyOf').mockResolvedValue(null);
       const roster = vi
         .spyOn(
           Login.prototype as unknown as {
-            presentRoster: (a: Avatar[]) => void;
+            presentRoster: (a: unknown[]) => void;
           },
           'presentRoster',
         )
@@ -122,17 +127,81 @@ describe('Login', () => {
       await login.enter();
       expect(roster).toHaveBeenCalledTimes(1);
       expect(destruct).not.toHaveBeenCalled();
-      for (const a of avatars) {
-        expect(a.enter).not.toHaveBeenCalled();
+    });
+  });
+
+  // ⭐ #303 — the roster is sent with NO body stood up. Before the fix
+  // `enter` materialized every body first (a minute at character select).
+  describe('the roster before the body (#303)', () => {
+    function rosterFrom(send: ReturnType<typeof vi.spyOn>): Array<Record<string, unknown>> {
+      for (const [frame] of send.mock.calls as Array<[{ payload?: { characters?: unknown } }]>) {
+        const chars = frame?.payload?.characters;
+        if (Array.isArray(chars)) return chars as Array<Record<string, unknown>>;
       }
+      throw new Error('no roster frame was sent');
+    }
+
+    it('sends the roster off the records, in playerIds order, materializing nothing', async () => {
+      user.playerIds = ['p1', 'p2'];
+      vi.spyOn(interactive, 'transferTo').mockImplementation(() => {});
+      const send = vi.spyOn(interactive, 'sendMessage').mockImplementation(() => {});
+      const loadAll = vi.spyOn(PlayerApi, 'loadAvatarsForUser');
+      const loadOne = vi.spyOn(PlayerApi, 'loadAvatarForUser');
+      const clone = vi.spyOn(StuffApi, 'clone');
+      vi.spyOn(PlayerApi, 'storedRosterBodyOf').mockImplementation(async (pid: string) => ({
+        playerId: pid,
+        fullName: pid === 'p1' ? 'Ada Lovelace' : 'Bram Stoker',
+        speciesPath: null,
+        shortDescription: `the ${pid} body`,
+        lastSeen: pid === 'p1' ? 1000 : undefined,
+        place: null,
+      }));
+
+      await login.enter();
+
+      expect(loadAll).not.toHaveBeenCalled();
+      expect(loadOne).not.toHaveBeenCalled();
+      expect(clone).not.toHaveBeenCalled();
+      const chars = rosterFrom(send);
+      expect(chars.map((c) => c.playerId)).toEqual(['p1', 'p2']);
+      expect(chars[0]).toMatchObject({
+        playerId: 'p1',
+        name: 'Ada Lovelace',
+        species: 'unknown',
+        description: 'the p1 body',
+        lastSeen: 1000,
+      });
+      expect(chars[1]).toMatchObject({ playerId: 'p2', name: 'Bram Stoker' });
+      expect(chars[1]).not.toHaveProperty('lastSeen');
+    });
+
+    it('reads a resident body live and claims it, keeping the order', async () => {
+      user.playerIds = ['p1', 'p2'];
+      vi.spyOn(interactive, 'transferTo').mockImplementation(() => {});
+      const send = vi.spyOn(interactive, 'sendMessage').mockImplementation(() => {});
+      const resident = fakeAvatar('p2');
+      vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) =>
+        pid === 'p2' ? resident : undefined,
+      );
+      const stored = vi.spyOn(PlayerApi, 'storedRosterBodyOf').mockResolvedValue(null);
+
+      await login.enter();
+
+      expect(resident.claimForLogin).toHaveBeenCalledTimes(1);
+      expect(stored).toHaveBeenCalledTimes(1);
+      expect(stored).toHaveBeenCalledWith('p1');
+      const chars = rosterFrom(send);
+      expect(chars.map((c) => c.playerId)).toEqual(['p1', 'p2']);
+      expect(chars[1]).toMatchObject({ name: 'Avatar p2', description: 'a newcomer' });
     });
   });
 
   describe('playCharacter() — roster handoff', () => {
-    it('hands off to an owned character and destructs', async () => {
-      user.playerIds = ['pid-1'];
+    it('materializes only the chosen body, hands off to it and destructs', async () => {
+      user.playerIds = ['pid-0', 'pid-1'];
       const avatar = fakeAvatar('pid-1');
-      vi.spyOn(PlayerApi, 'loadAvatarsForUser').mockResolvedValue([avatar]);
+      const loadAll = vi.spyOn(PlayerApi, 'loadAvatarsForUser');
+      const loadOne = vi.spyOn(PlayerApi, 'loadAvatarForUser').mockResolvedValue(avatar);
       const transfer = vi
         .spyOn(interactive, 'transferTo')
         .mockImplementation(() => {});
@@ -142,6 +211,8 @@ describe('Login', () => {
 
       const ok = await login.playCharacter('pid-1');
       expect(ok).toBe(true);
+      expect(loadOne).toHaveBeenCalledWith(user, 'pid-1');
+      expect(loadAll).not.toHaveBeenCalled();
       // An explicit, plain entry: `watching: null` clears any visit mode
       // (stream arrival D4) — never the reconnect shape (no key at all).
       expect(avatar.enter).toHaveBeenCalledWith(interactive, { watching: null });
@@ -151,7 +222,7 @@ describe('Login', () => {
 
     it('rejects a playerId the user does not own', async () => {
       user.playerIds = ['pid-1'];
-      const enter = vi.spyOn(PlayerApi, 'loadAvatarsForUser');
+      const enter = vi.spyOn(PlayerApi, 'loadAvatarForUser');
       const ok = await login.playCharacter('not-mine');
       expect(ok).toBe(false);
       // Ownership check short-circuits before loading avatars.

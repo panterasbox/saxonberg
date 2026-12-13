@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/produce-bag
+data:
+  shortDescription: bag of limes
+  keywords: [limes, lime, bag, "bag of limes"]
+  longDescription: "A brown paper bag of ten limes, the top rolled down. Imported by the Greengrocer, Market Street."
+  props:
+    - { template: /trade/farming/thing/provision/lime, count: 10 }

@@ -622,6 +622,8 @@ describe("security (AC #8)", () => {
     // be recognized by. Still no raw record write.
     // `storedField` (controllers-are-io W11) READS one field of a stored
     // record — an absent office holder's name — and writes nothing.
+    // `storedViewOf` (#303) READS several fields of one record for the
+    // character-select roster, writes nothing, and is gated to PlayerLogic.
     // `storeReserveLevel` (mind build) is the ONE write with nothing loaded:
     // one reserve entry's level, inside the record's write queue, gated to a
     // bodiless citizen (a shade) writing its OWN person's `equanimity` — no
@@ -644,6 +646,7 @@ describe("security (AC #8)", () => {
         "forkRuntimeState",
         "mergeRuntimeState",
         "storedField",
+        "storedViewOf",
         "storeReserveLevel",
       ].sort(),
     );

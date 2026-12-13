@@ -13,3 +13,5 @@ abstract: true
 class: /trade/distilling/thing/SpiritBottle
 data:
   category: spirit-bottle
+  # Glass, as the wine and mixer bottles are (lint:mass).
+  _materialPath: /stuff/idea/material/glass/glass

@@ -14,6 +14,8 @@ import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { StuffApi } from '../../../api/stuff';
+import { DialogueEffectRegistry } from '../../../lib/npc/DialogueEffects';
+import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../../../lib/employment/VenueEffects';
 import { DialogueTreeSchema } from '../../../lib/npc/tree';
 
 const NPC_DIR = fileURLToPath(
@@ -82,6 +84,12 @@ describe("Dave's Bar cast seeds", () => {
   });
 
   it('every authored dialogue tree is structurally valid (save-gate parity)', () => {
+    // The domain effects the trees name, registered as their live owners do
+    // (`NPC.onCreate`; the TPA terminal's `onCreate` for `tpa-ticket`, whose
+    // own shape the tpa pack tests — a stand-in here).
+    DialogueEffectRegistry.register('venue-list', VENUE_LIST_EFFECT);
+    DialogueEffectRegistry.register('call-out', CALL_OUT_EFFECT);
+    DialogueEffectRegistry.register('tpa-ticket', { apply: () => undefined });
     let trees = 0;
     for (const f of castFiles()) {
       for (const spec of load(f).data.behaviors ?? []) {
@@ -92,6 +100,34 @@ describe("Dave's Bar cast seeds", () => {
     }
     // At least one cast member is conversational (Mara).
     expect(trees).toBeGreaterThan(0);
+  });
+
+  // ⭐ All-or-nothing: a refused ticket THROWS (the tpa pack's test), so the
+  // ticket must come before the list — a newcomer is never listed without
+  // one, and can ask again (the /finalize audit of eternal-city).
+  it("Dave hands the ticket BEFORE he lists a runner, joining that same list", () => {
+    const text = readFileSync(`${NPC_DIR}dave.yaml`, 'utf8');
+    const doc = YAML.parse(text) as { data: { behaviors?: Spec[] } };
+    let hires = 0;
+    const walk = (x: unknown): void => {
+      if (Array.isArray(x)) {
+        const verbs = x.map((e) => (e as { verb?: string })?.verb);
+        const list = verbs.indexOf('venue-list');
+        if (list >= 0) {
+          hires++;
+          const ticket = verbs.indexOf('tpa-ticket');
+          expect(ticket).toBeGreaterThanOrEqual(0);
+          expect(ticket).toBeLessThan(list);
+          const t = x[ticket] as { joins?: string };
+          expect(t.joins).toBe((x[list] as { path?: string }).path);
+        }
+        x.forEach(walk);
+      } else if (x && typeof x === 'object') {
+        Object.values(x).forEach(walk);
+      }
+    };
+    walk(doc.data.behaviors);
+    expect(hires).toBe(2);
   });
 
   it('the bar casts the five cast templates (its `cast:` list)', () => {

@@ -11,6 +11,14 @@
  * (docs/testing.md § The scaffold); a drive stands there and stages what it
  * consumes.
  *
+ * Since launch-world-fold (2026-12-11) the same test-only pack also holds the
+ * REFERENCE WORLD: Terminus and every placeholder locality, folded in at their
+ * old paths (root `/world/terminus`), so a live world boots none of it. A
+ * drive that still names `/world/terminus/…` therefore needs `test-fixtures`
+ * in its `packs:` — and still counts here: the fold made the placeholder
+ * test-only, it did not make naming it free. The fold's two drives name those
+ * paths on purpose (one walks them, the live one asserts they are gone).
+ *
  * ⭐ Census, then ratchet (docs/lint-family.md): the count of files that
  * name a locality or a firm is gated at {@link WIRE_CONTENT_CEILING} — it may
  * fall, never rise. Build 2 of test-world-lifecycle takes it to zero. A file
@@ -107,7 +115,16 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 128 with row-folders (2026-12-06): its step 8 walks the Terminus
 // districts the build regrouped, because those places are its subject;
 // the rest stands in the testbed or reads rows from wherever they moved.
-export const WIRE_CONTENT_CEILING = 128;
+// → 129 with launch-world-fold (2026-12-11; a test-only ratchet, auto-approved):
+// `launch-world-fold.wire` walks a Terminus, a Rejection and a Newbie-Wilds
+// room at their old paths, because the fold keeping those paths is its claim.
+// → 130 with its live twin (W3; test-only, auto-approved):
+// `launch-world-fold-live.dirty.wire` asserts those roots load NOTHING in a
+// live world, so it has to name them.
+// → 131 with the Eternal City drive (2026-12-12; test-only, auto-approved):
+// `eternal-city.dirty.wire` drives Market Street in a LIVE world, where no
+// testbed stands in — the street's places are its subject.
+export const WIRE_CONTENT_CEILING = 131;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

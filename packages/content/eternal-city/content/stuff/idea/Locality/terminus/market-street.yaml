@@ -1,0 +1,13 @@
+# Under `terminus/` because the Locality family folder is at its 25-file
+# cap (lint:folders): Market Street is the market district of the real
+# Terminus (eternal-city-slate § 6n), and the roster walk is recursive.
+# Market Street — the locality its rooms sit under. Grid-lit: its three
+# street rooms are loads on the Market Street feeder, and the street and
+# the Compact Utility are one pen, so nothing posts (energy.md § Street
+# lighting).
+class: /platform/idea/Locality
+data:
+  _publicLighting:
+    supply: /system/energy/idea/GridCatalogue
+  name: Market Street
+  _address: market-street

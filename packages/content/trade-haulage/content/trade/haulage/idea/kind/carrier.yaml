@@ -1,0 +1,25 @@
+# ⭐⭐ The carrier — and it is a BUSINESS, not a background process.
+#
+# `EngagedMixin` is on `Character`, so every moving vehicle in this
+# realm has somebody driving it. Background freight therefore runs on
+# a payroll: wages are a real cost line, and industrial action against a
+# carrier stops something. That is the consequence of *no ghost
+# logistics*, and it is wanted.
+#
+# ⭐ It is also the **reserve supply**, which is the load-bearing
+# economics of the whole labor market: the carter covers what nobody
+# took, so **a player cannot charge more than the NPC costs and need not
+# accept less**. The market-maker of last resort.
+# ⭐ Its OWN class, and the only thing it adds is that it files paper:
+# a settled gig it posted means somebody carried something somewhere.
+# See `CarrierBusiness` — ordinary inheritance over the `@hook`, in place
+# of the global bus event this used to need.
+#
+# ABSTRACT: a kind (eternal-city plan D14). A carrier house `extends:` it
+# and states its appointer, its seats (the carter's duty config is the
+# house's: which boards, which gates), its roster and its premises —
+# Market Street's carrier is live, Terminus's is a test-world row.
+abstract: true
+class: /trade/haulage/idea/CarrierBusiness
+data:
+  banksAt: goodkin

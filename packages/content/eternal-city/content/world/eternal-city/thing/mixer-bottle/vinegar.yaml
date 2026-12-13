@@ -1,0 +1,9 @@
+extends: /trade/bottling/thing/kind/mixer-bottle
+data:
+  shortDescription: bottle of vinegar
+  keywords: [vinegar, bottle, "bottle of vinegar"]
+  longDescription: "A half-litre bottle of wine vinegar under a plain paper label. Imported by the Grocer, Market Street."
+  interiorCapacity: 0.5
+  interiorMaterial: /trade/winemaking/idea/material/wine-vinegar
+  interiorAmount: 0.5
+  materialTags: [vinegar]

@@ -1,6 +1,6 @@
 # The Charter of the Moderators' Guild — adopts the Model Guild Charter
 # (model-guild-charter), received law written by the founder, in force since
-# the code implemented it (the guild's row in the terminus pack:
+# the code implemented it (the guild's row in the test-fixtures pack:
 # /guild/moderators). A PRIVATE guild (owner, 2026-12-06): the Guild Master
 # left the Compact's office list and is the guild's own head — a seat kept
 # by the guild's body, the `body` document at /guild/moderators (floor
@@ -15,8 +15,8 @@ enactment:
   when: ""
   deliberation:
     - docs/slates/society/moderation-slate.md § 25c, § 25e, § 25f, § 25h
-    - packages/content/terminus/content/guild/moderators.yaml
-    - packages/content/terminus/content/bodies/moderators.yaml
+    - packages/content/test-fixtures/content/guild/moderators.yaml
+    - packages/content/test-fixtures/content/bodies/moderators.yaml
 cites: [model-guild-charter]
 articles:
   - id: '0'

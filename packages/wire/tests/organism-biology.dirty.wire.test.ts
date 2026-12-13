@@ -56,8 +56,7 @@ declareFile({
     'trade-fishing',
     'trade-sericulture',
     'trade-tanning',
-    'hearts-delight',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

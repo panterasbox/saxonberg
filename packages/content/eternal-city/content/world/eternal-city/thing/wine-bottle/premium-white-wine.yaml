@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/wine-bottle
+data:
+  shortDescription: bottle of premium white wine
+  keywords: [wine, white, premium, bottle, "premium white", "bottle of premium white wine"]
+  longDescription: "A corked bottle of white under a deckled label, the cork waxed over. Imported by the Wine and Spirits Merchant, Market Street."
+  interiorMaterial: /trade/winemaking/idea/material/white
+  materialTags: [wine, white]

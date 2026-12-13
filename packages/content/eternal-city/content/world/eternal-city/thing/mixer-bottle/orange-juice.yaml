@@ -1,0 +1,4 @@
+extends: /trade/bottling/thing/orange-juice
+data:
+  keywords: [orange-juice, juice, bottle, "orange juice", "bottle of orange juice"]
+  longDescription: "A one-litre screw-capped bottle of orange juice. Imported by the Grocer, Market Street."

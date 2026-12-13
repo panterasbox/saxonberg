@@ -45,6 +45,15 @@ describe('⭐ Avatar.teachOnce', () => {
     expect(said).toBe(2);
     expect(me.getSetting<number[]>('hints.kept')).toHaveLength(2);
   });
+
+  it('⭐ times: 1 — a moment, not a rule: said once ever (the TPA first jump)', () => {
+    const me = makeStuff(() => new Avatar());
+    const line = Mml.compose`You pull the lever.`;
+    expect(me.teachOnce('tpa.first-jump', line, { times: 1 })).toBe(true);
+    now += 3 * 86_400;
+    expect(me.teachOnce('tpa.first-jump', line, { times: 1 })).toBe(false);
+    expect(said).toBe(1);
+  });
 });
 
 describe('⭐ Dimensions.footprintWithin', () => {

@@ -1,0 +1,12 @@
+# The corner console — Market Street's passenger stop, inside the booth
+# (eternal-city-slate § 6o item 1, § 6f). `teleport market street`. The
+# ride back to the lounge pays the posted fare (requirements, Costs).
+extends: /world/eternal-city/thing/kind/street-console
+data:
+  seatIn: /world/eternal-city/thing/tpa-booth
+  keywords: [console, terminal, tpa, lever, plate, market, street, "market street"]
+  boardLabel: Market Street
+  plateMaxKg: 400
+  routes:
+    - to: /world/lounge/thing/terminal
+      fee: 1

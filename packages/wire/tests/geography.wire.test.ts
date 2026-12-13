@@ -55,10 +55,7 @@ declareFile({
   file: 'geography.wire.test.ts',
   packs: [
     'saxonberg-lounge',
-    'terminus',
-    'world-seed',
-    'hinkley-hills',
-    'hollow-mere',
+    'test-fixtures',
     'generic-objects',
     'transport',
     'water',

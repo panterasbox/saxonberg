@@ -1,0 +1,7 @@
+# An agent's ticket the Authority's grants do not cover: the house holds no
+# agency to that stop, or the person is not on the grant's list
+# (eternal-city W5, fast-travel-slate § Ticket agencies).
+facts:
+  stop: text
+says: "The Authority doesn't let this house issue tickets to {{ stop }} for you."
+topic: act.deed

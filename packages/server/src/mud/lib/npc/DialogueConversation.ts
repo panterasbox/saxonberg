@@ -45,6 +45,7 @@ import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { EmploymentApi } from "../../api/employment";
 import { CommandApi } from "../../api/command";
+import { DocumentApi } from "../../api/document";
 import { DefaultCalendar } from "../time/DefaultCalendar";
 import type { Containable } from "../spatial/Containable";
 import type {
@@ -278,9 +279,13 @@ export class DialogueConversation implements SustainedEngagement {
         if (!next) return this.end();
         this.currentNodeId = next;
       }
-    } catch {
+    } catch (err) {
       // Defensive: a detached loop must never leak an unhandled
-      // rejection. Any unexpected error ends the conversation cleanly.
+      // rejection. Any unexpected error ends the conversation cleanly —
+      // and SAYS SO in the log: a domain effect that threw used to end the
+      // talk with nothing said anywhere (eternal-city W6 found Dave's
+      // ticket failing in silence).
+      console.error(`DialogueConversation: the talk with ${this.npc.getTemplatePath() ?? "?"} ended on an error:`, err);
       this.end();
     }
   }
@@ -359,6 +364,19 @@ export class DialogueConversation implements SustainedEngagement {
         const organization = StuffApi.findByTemplatePath(key);
         if (!organization || !MixinApi.isOrganization(organization)) return false;
         return organization.employs(this.player);
+      }
+      // ⭐ Is the interlocutor on the house's list at `key` (a `venue-list`
+      // document — eternal-city D16)? Read as whoever is acting: the NPC.
+      case "listed": {
+        const raw = (await DocumentApi.read(key))?.getData().subjects;
+        const me = this.player.getIdentityPath();
+        return Array.isArray(raw) && me !== null && raw.includes(me);
+      }
+      // ⭐ Is the person at `key` on shift right now (eternal-city D17)?
+      // Nobody standing up there is nobody on shift.
+      case "shift": {
+        const who = StuffApi.findByTemplatePath(key);
+        return who !== undefined && MixinApi.isEmployed(who) && who.isOnShift();
       }
       default:
         return undefined;

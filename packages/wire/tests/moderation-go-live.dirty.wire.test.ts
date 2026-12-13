@@ -113,7 +113,7 @@ const JUROR_AGE_S = 10 * 365 * 86_400;
 declareFile({
   file: 'moderation-go-live.dirty.wire.test.ts',
   // `terminus` ships the Moderators' Guild a constable is hired from (hiring W4).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', ],
   dirtyReason: DIRTY_REASON,
 });
 

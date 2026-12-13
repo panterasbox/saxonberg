@@ -19,7 +19,7 @@ data:
       headcount: 1
       membership: true
       hiring: reviewed
-      ads: [/world/testbed/ads/lamplighters-guild]
+      ads: [/world/terminus/ads/testbed/lamplighters-guild]
   # The one place is taken: an unscheduled roster line (an organization's
   # roster moves nobody — the tick walks businesses only).
   rosterSlots:

@@ -54,9 +54,9 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'floor.census.dirty.wire.test.ts',
-  // `terminus` ships the Moderators' Guild a constable is hired from.
+  // `test-fixtures` ships the Moderators' Guild a constable is hired from (D212).
   // `compact-law` ships the Acts whose subjects sit on the floor (C-b4).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus', 'compact-law'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'compact-law'],
   dirtyReason: DIRTY_REASON,
 });
 

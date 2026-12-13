@@ -14,6 +14,8 @@ import { Document } from '../persistence/Document';
 import type { AuthProvider, User as IUser } from '@saxonberg/types';
 import type { FieldMeta } from '../mixin';
 import { Collections } from '../persistence/Collections';
+import { AVATAR_IDENTITY_PREFIX } from '../character/Estate';
+import type { AccountSubjects } from '../standing/AccountScoped';
 
 /**
  * @internal only the backend auth layer reads it — this is login
@@ -107,6 +109,26 @@ export class User extends Document implements IUser {
    * answer (front-page-sources D1).
    */
   compactPlayerId?: string;
+
+  /**
+   * ⭐ The subject keys the account's standing roll-up reads: the account,
+   * every character on it (durable identity paths, so a character that is
+   * not loaded still counts) and its Compact character. `undefined` for an
+   * account with no character. The roster asks it with no body stood up
+   * (#303); `Avatar.getAccountSubjects` delegates here.
+   */
+  public accountSubjects(): AccountSubjects | undefined {
+    const ids = this.playerIds ?? [];
+    if (!ids.length) return undefined;
+    const compact = this.compactCharacterId();
+    return {
+      subject: `account:${String(this._id ?? '')}`,
+      members: ids.map((id) => `${AVATAR_IDENTITY_PREFIX}${id}`),
+      ...(compact
+        ? { compact: { subject: `${AVATAR_IDENTITY_PREFIX}${compact}`, playerId: compact } }
+        : {}),
+    };
+  }
 
   /**
    * ⭐ The account's **Compact character** — the one character it takes

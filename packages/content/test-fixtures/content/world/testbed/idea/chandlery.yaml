@@ -14,14 +14,14 @@ data:
   positions:
     - key: hand
       hiring: reviewed
-      ads: [/world/testbed/ads/shop-hands]
+      ads: [/world/terminus/ads/testbed/shop-hands]
       noun: hand
       label: minding the chandlery's counter
       wageRate: 4
       headcount: 1
     - key: porter
       hiring: reviewed
-      ads: [/world/testbed/ads/shop-hands, /world/testbed/ads/moderators-guild]
+      ads: [/world/terminus/ads/testbed/shop-hands, /world/terminus/ads/testbed/moderators-guild]
       noun: porter
       label: carrying the chandlery's stock
       wageRate: 4
@@ -30,7 +30,7 @@ data:
         - { ask: "Can you lift a full crate on your own?", kind: yes-no }
     - key: runner
       hiring: reviewed
-      ads: [/world/testbed/ads/market-street-hands]
+      ads: [/world/terminus/ads/testbed/market-street-hands]
       noun: runner
       label: running the chandlery's errands
       wageRate: 3

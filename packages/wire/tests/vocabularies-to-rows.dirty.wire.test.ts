@@ -40,10 +40,7 @@ declareFile({
   packs: [
     'base-library',
     'generic-objects',
-    'eternal-university',
-    'hearthworks',
-    'hearts-delight',
-    'terminus',
+    'test-fixtures',
     'trade-baking',
     'trade-chandlery',
     'trade-cooking',
@@ -56,8 +53,7 @@ declareFile({
     'trade-tanning',
     'trade-winemaking',
     'water',
-    'world-seed',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

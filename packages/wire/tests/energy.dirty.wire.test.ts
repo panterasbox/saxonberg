@@ -59,16 +59,13 @@ declareFile({
   file: 'energy.dirty.wire.test.ts',
   packs: [
     'platform',
-    'world-seed',
-    'terminus',
-    'hearts-delight',
+    'test-fixtures',
     'trade-fuel',
     'energy',
     'trade-shopkeeping',
     'trade-haulage',
     'distribution',
-    'hinkley-hills',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

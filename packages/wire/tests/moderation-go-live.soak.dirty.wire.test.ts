@@ -30,7 +30,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'moderation-go-live.soak.dirty.wire.test.ts',
   // `terminus` ships the Moderators' Guild a constable is hired from (hiring W4).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', ],
   dirtyReason: DIRTY_REASON,
 });
 
