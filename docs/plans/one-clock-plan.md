@@ -533,6 +533,14 @@ Acceptance: `analyze time` prints `scale: 4.25x`; the W1 directories green. Comm
 
 Acceptance: those tests; `test:near`; trade-farming and trade-ranching vitest. Commit `feat(body): honest rates and windows on the one clock (one-clock W3)`.
 
+> ✅ **W3 done** (`502dd88d41`). D7's table landed as written; `HARM_DEFAULTS.TICK_INTERVAL_MS` deleted. The three
+> rate strings read *"… per cent a game-year (about 85 days in real time)"* through one new instance method
+> `Terms.describeRatePerGameYear` (keeps the controller IO; `ContractLogic.GAME_YEAR_S` now derived from `EARTH_LIKE`).
+> Measured: a lily in its full 0.35 L pot is dry at 105 game h, *stressed* at 111, dead at 184 (~7.7 game days). R4 in
+> the tests: a body that cannot drink now dies of **dehydration** (~3 game days), not starvation; plant tests with 40–60
+> game days of drought/dark shortened (they now die, as honest); the dorm lily dies in ~4 days in an unlit corridor —
+> playtest. Also updated mortality.md's window table and respiration.md (stale).
+
 ### W4 — first aid (est. 5 h)
 
 1. `StabilizingAct` in `Condition.ts`; `firstAidFor`/`giveFirstAid` on `Vitals` with the three overrides (D2's
