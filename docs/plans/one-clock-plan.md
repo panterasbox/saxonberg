@@ -566,6 +566,15 @@ Acceptance: those tests; `lint:reason-rows`, `lint:controller-rows`, `lint:contr
 
 Acceptance: those tests; the sleep directory's vitest. Commit `feat(sleep): sleep --for, a nap that ends itself (one-clock W5)`.
 
+> ✅ **W5 done** (`a161dd0022`). Decided in the wave: the controller passes the length to `fallAsleep(forS)` and the
+> body begins its own bout (so it can tell only the room and the sleeper reads one line); a nap's rows **replace** the
+> bare *"You fall asleep."* / *"You wake."* for the sleeper (new `WakeCause` value `'nap'`); `nap-ends` lands a tick after
+> the room's line (row load is async; failures to `DiagnosticApi` channel `sleep`). **D3's fallback was used**: the
+> asleep condition accrues no `elapsed`, so one persisted span field `sleepBoutS` (set by every `beginBout`, cleared by
+> every wake, one reader). The span in words via a new `GrammarApi.spanInWords` (*twenty minutes*, *an hour and a
+> half*), composed from `inWords`. `wake()` clears the bout on every body. Found, not fixed: `--for=30s` (equals form)
+> loses the `bad-duration` row — `CommandLogic`'s equals path drops `refusal` (pre-existing, → issue).
+
 ### W6 — the clock app (est. 3 h; one item blocked)
 
 1. `CalendarController`, bare and with no `--as`: the lead (D4) through `sayRows` with rows in
