@@ -224,6 +224,17 @@ export class Backend implements IBackend {
   }
 
   /**
+   * {@link admitAccessToken} for a connection already signed in on `token`
+   * (the MCP build, D6): the token read afresh by its id, so a revocation,
+   * an expiry or a ban since is refused at the next command.
+   */
+  public static readmitAccessToken(token: AccessToken, need: TokenScope | null): Promise<AccessToken> {
+    return ExecutionContextApi.runRoot(Backend, 'readmitAccessToken', () =>
+      AccessTokenApi.readmit(token.getId(), need), { acting: { system: 'auth' } },
+    );
+  }
+
+  /**
    * A refusal in its reason row's words, tags stripped — for a caller
    * outside the game (a REST client, the MCP) that reads text, not MML.
    * Falls back to the refusal's code when no row ships it.
@@ -296,7 +307,11 @@ export class Backend implements IBackend {
   private actingFor(socketId: string): Acting {
     const interactive = ConnectionApi.getInteractive(socketId);
     const holder = interactive?.getHolder?.() ?? null;
-    return holder ? { actor: holder } : { boundary: 'connection' };
+    if (!holder) return { boundary: 'connection' };
+    // ⭐ A token connection's every message arrives through the token (the
+    // MCP build, D4, D6) — a prompt's answer as much as a command.
+    const grant = interactive?.getGrant() ?? null;
+    return grant !== null ? { actor: holder, agent: grant.toMark() } : { actor: holder };
   }
 
   private establishInboundScope(socketId: string): void {

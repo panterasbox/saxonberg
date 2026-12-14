@@ -728,6 +728,58 @@ export abstract class Stuff {
     return next === null || next === undefined ? null : (next as Stuff);
   }
 
+  /**
+   * ⭐ **Do I stand within `extent`?** — the jurisdiction rule's two rungs
+   * that say where a thing IS (the MCP build, D6; W0.5):
+   *
+   *   1. the path I answer to — {@link getIdentityPath}, never the lineage
+   *      (an avatar's lineage is the one row every character is cloned
+   *      from) — sits at or under the extent; or
+   *   2. some {@link jurisdictionHost} up my chain does (an avatar in a
+   *      room, an exit of a room, a cup on a table in a room).
+   *
+   * Segment-wise: `/world/lot-7` does not cover `/world/lot-70`. The one
+   * implementation, with two askers: the sandbox gate's
+   * jurisdiction test (which adds its newborn rung) and a token
+   * connection's extent check on the body that would run a command.
+   *
+   * Walks RAW objects, unwrapping at every hop — the gate asks this on a
+   * raw target, and dispatching through a proxy would re-enter the gate it
+   * is deciding. A host hook that throws counts as no host (fail closed).
+   * `@Final`: the gate trusts the answer, so an override would be a
+   * jurisdiction escape.
+   */
+  @Final
+  public standsWithin(extent: string): boolean {
+    const under = (path: string | null): boolean =>
+      path !== null && (path === extent || path.startsWith(`${extent}/`));
+    const raw = ProxyApi.unwrap(this as unknown as Stuff);
+    if (under(raw.getIdentityPath())) return true;
+    let host = Stuff.#rawHostOf(raw);
+    for (let hop = 0; host !== null; hop++) {
+      if (hop >= Stuff.#STANDS_WITHIN_WALK_CAP) return false;
+      if (under(host.getTemplatePath())) return true;
+      host = Stuff.#rawHostOf(host);
+    }
+    return false;
+  }
+
+  /** Containment-walk cap for {@link standsWithin} — insurance, not policy. */
+  static readonly #STANDS_WITHIN_WALK_CAP = 32;
+
+  /** One host hop on a raw object, unwrapped; a hook that throws is no host. */
+  static #rawHostOf(raw: Stuff): Stuff | null {
+    let next: Stuff | null;
+    try {
+      next = raw.jurisdictionHost();
+    } catch {
+      // @quiet an authorization walk fails CLOSED: a host that cannot
+      // answer is no host, and the gate must not go down with it.
+      return null;
+    }
+    return next === null ? null : ProxyApi.unwrap(next);
+  }
+
   public getDurableHandle(): string | null {
     const row = this.getTemplatePath();
     if (!row) return null;

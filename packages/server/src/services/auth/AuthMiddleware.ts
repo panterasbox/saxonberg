@@ -68,6 +68,18 @@ export class AuthMiddleware {
   }
 
   /**
+   * The secret an `Authorization` header carries under the Bearer scheme —
+   * `''` for a Bearer header that names none (admission refuses it as
+   * unknown) — or null when the header is absent or another scheme. The
+   * one reading of the header, for both doors that take a token: these
+   * routes, and the socket's upgrade (the MCP build, D2, D6).
+   */
+  public static bearerSecretOf(header: string | undefined): string | null {
+    if (header === undefined || !BEARER_SCHEME_RE.test(header)) return null;
+    return BEARER_RE.exec(header)?.[1] ?? '';
+  }
+
+  /**
    * ⭐ **The two-way gate** (the MCP build, D2) — a session OR an access
    * token, for the routes a token may use (the five CMS routes, and nothing
    * else).
@@ -90,13 +102,11 @@ export class AuthMiddleware {
     res: Response,
     next: NextFunction
   ): Promise<void> {
-    const header = req.get('Authorization');
-    if (header === undefined || !BEARER_SCHEME_RE.test(header)) {
+    const secret = AuthMiddleware.bearerSecretOf(req.get('Authorization'));
+    if (secret === null) {
       AuthMiddleware.requireAuthApi(req, res, next);
       return;
     }
-    // A malformed header names no secret; admission refuses it as unknown.
-    const secret = BEARER_RE.exec(header)?.[1] ?? '';
     try {
       req.accessGrant = await Backend.admitAccessToken(
         secret,

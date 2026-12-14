@@ -76,6 +76,19 @@ export class AccessTokenApi {
   static admit(secret: string, need: TokenScope | null): Promise<AccessToken> {
     return logic().admit(secret, need);
   }
+
+  /**
+   * ⭐ The same admission again, for a connection already signed in on the
+   * token whose id is `tokenId` (the MCP build, D6) — its hash, never the
+   * secret, which nothing keeps: read afresh, so a token revoked
+   * or expired since — or whose account or character has since been
+   * barred — is refused at the next command. Asked only at the network's
+   * edge, as {@link admit} is.
+   */
+  @CallSecurity(SecurityPolicies.NetworkBoundary)
+  static readmit(tokenId: string, need: TokenScope | null): Promise<AccessToken> {
+    return logic().readmit(tokenId, need);
+  }
 }
 
 SecurityApi.decorateApiClass(AccessTokenApi);

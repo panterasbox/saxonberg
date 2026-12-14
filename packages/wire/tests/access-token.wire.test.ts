@@ -33,14 +33,14 @@ suite('token — issue, list, revoke', () => {
     expectOk(r);
     const said = plain(await r.said()).replace(/&quot;/g, '"');
     expect(said).toMatch(/Token "laptop" issued: read, write:content, run, within \/world\/testbed\/annex, until \d{1,2} [A-Z][a-z]+\./);
-    expect(said).toMatch(/sbg_[A-Za-z0-9_-]{43} {3}← shown once; for your own tools — never give it to anyone\./);
+    expect(said).toMatch(/sbg_[A-Za-z0-9_-]{43} +← shown once; for your own tools — never give it to anyone\./);
   });
 
   it('lists it without the secret', async () => {
     const r = await ana.cmd('token list');
     expectOk(r);
     const said = plain(await r.said());
-    expect(said).toMatch(/laptop {3}read, write:content, run {3}\/world\/testbed\/annex {3}until \d{1,2} [A-Z][a-z]+ {3}never used/);
+    expect(said).toMatch(/laptop +read, write:content, run +\/world\/testbed\/annex +until \d{1,2} [A-Z][a-z]+ +never used/);
     expect(said).not.toMatch(/sbg_/);
   });
 

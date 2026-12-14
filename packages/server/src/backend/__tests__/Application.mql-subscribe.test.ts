@@ -35,6 +35,7 @@ function makeFakeInteractive(socketId: string): Interactive {
   return {
     getSocketId: () => socketId,
     getHolder: () => null,
+    getGrant: () => null,
     nextFrameId: () => ++counter,
     teardownSubstrateState: () => {},
   } as unknown as Interactive;
@@ -207,5 +208,34 @@ describe('Application — MQL subscription routes', () => {
     expect(setLeaveIntent.mock.calls.map((c) => c[0])).toEqual([true, false]);
     getSpy.mockRestore();
     removeSpy.mockRestore();
+  });
+  it("⭐ a token connection's close is always a deliberate leave (the MCP build, D7)", () => {
+    const interactive = makeFakeInteractive('sock-token');
+    const setLeaveIntent = vi.fn();
+    (interactive as unknown as { getHolder: () => unknown }).getHolder = () => ({ setLeaveIntent });
+    (interactive as unknown as { getGrant: () => unknown }).getGrant = () => ({ getId: () => 'x' });
+    const getSpy = vi.spyOn(ConnectionManager.get(), 'getInteractive').mockReturnValue(interactive);
+    const removeSpy = vi.spyOn(ConnectionManager.get(), 'removeInteractive').mockReturnValue(true);
+
+    app.handleUserDisconnect('sock-token', false);
+
+    expect(setLeaveIntent.mock.calls.map((c) => c[0])).toEqual([true]);
+    getSpy.mockRestore();
+    removeSpy.mockRestore();
+  });
+
+  it('⭐ a token connection takes commands only: a query is refused, never handled (D6)', async () => {
+    const backend = makeFakeBackend();
+    app.initialize(backend);
+    const interactive = makeFakeInteractive('sock-token');
+    (interactive as unknown as { getGrant: () => unknown }).getGrant = () => ({ getId: () => 'x' });
+    vi.spyOn(ConnectionManager.get(), 'getInteractive').mockReturnValue(interactive);
+    const handled = vi.spyOn(SubscriptionApi, 'handleQuery');
+    await app.processUserMessage('sock-token', { type: 'mql-query', payload: { queryId: 'q', query: 'me' } });
+    expect(handled).not.toHaveBeenCalled();
+    expect(backend.sent).toEqual([
+      expect.objectContaining({ message: expect.objectContaining({ type: 'error' }) }),
+    ]);
+    vi.restoreAllMocks();
   });
 });

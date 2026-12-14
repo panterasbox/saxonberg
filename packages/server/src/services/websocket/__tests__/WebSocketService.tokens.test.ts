@@ -8,6 +8,9 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WebSocketService } from '../WebSocketService';
+import { Backend } from '../../../backend/Backend';
+import { Refusal } from '../../../mud/lib/errors';
+import { AccessToken } from '../../../mud/lib/identity/AccessToken';
 
 type Resolved = { playerId: string; scope: 'overlay' | 'control' } | null;
 
@@ -90,5 +93,84 @@ describe('WebSocketService token doors', () => {
     const said = warn.mock.calls.map((c) => String(c[0]));
     expect(said.some((l) => l.includes('BROADCAST_TOKEN') && l.includes('rodney token'))).toBe(true);
     expect(said.some((l) => l.includes('STREAMER_PLAYER_IDS') && l.includes('program run'))).toBe(true);
+  });
+});
+
+/**
+ * ⭐ The access-token door (the MCP build, D6): `Authorization: Bearer` on
+ * the upgrade, taken BEFORE the session — any valid token signs in as its
+ * character's connection, with the token as its grant; a token the game
+ * will not admit is a 401, never a fall-through to a cookie.
+ */
+describe('WebSocketService access-token door', () => {
+  let connects: Array<{ userId: string; sessionId: string; opts: Record<string, unknown> }>;
+  let svc: WebSocketService;
+  let socket: { write: ReturnType<typeof vi.fn>; destroy: ReturnType<typeof vi.fn> };
+  const now = Date.now();
+  const token = new AccessToken('b'.repeat(64), {
+    playerId: 'p-ana',
+    userId: 'u-ana',
+    name: 'laptop',
+    scopes: ['read'],
+    extent: null,
+    issuedAt: now,
+    expiresAt: now + 86_400_000,
+    lastUsedAt: null,
+    revokedAt: null,
+  });
+
+  beforeEach(() => {
+    connects = [];
+    const backend = {
+      resolveStreamToken: async () => null,
+      handleWebSocketConnect: (_ws: unknown, userId: string, sessionId: string, opts: Record<string, unknown>) =>
+        connects.push({ userId, sessionId, opts }),
+    };
+    svc = new WebSocketService(backend as never);
+    (svc as unknown as { wss: unknown }).wss = {
+      handleUpgrade: (_r: unknown, _s: unknown, _h: unknown, cb: (ws: unknown) => void) => cb({}),
+    };
+    socket = { write: vi.fn(), destroy: vi.fn() };
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  const upgrade = async (headers: Record<string, string>, session?: unknown) => {
+    (svc as unknown as {
+      handleUpgrade(r: unknown, s: unknown, h: unknown): void;
+    }).handleUpgrade({ url: '/ws', headers, socket: {}, session }, socket, Buffer.alloc(0));
+    for (let i = 0; i < 6; i++) await Promise.resolve();
+  };
+
+  it("signs a valid token in as its character's connection, the token its grant (a read-only one too)", async () => {
+    const admit = vi.spyOn(Backend, 'admitAccessToken').mockResolvedValue(token);
+    await upgrade({ authorization: 'Bearer sbg_secret' });
+    expect(admit).toHaveBeenCalledWith('sbg_secret', null);
+    expect(connects).toHaveLength(1);
+    expect(connects[0]!.userId).toBe('u-ana');
+    expect(connects[0]!.sessionId).toMatch(new RegExp(`^token:${'b'.repeat(64)}:`));
+    expect(connects[0]!.sessionId).not.toContain('sbg_secret');
+    expect(connects[0]!.opts).toMatchObject({ kind: 'player', grant: token });
+  });
+
+  it('refuses a token the game will not admit with a 401 — never the cookie beside it', async () => {
+    vi.spyOn(Backend, 'admitAccessToken').mockRejectedValue(new Refusal('token-revoked', { name: 'laptop' }));
+    await upgrade(
+      { authorization: 'Bearer sbg_revoked' },
+      { id: 's1', passport: { user: { id: 'u-ana' } } },
+    );
+    expect(connects).toHaveLength(0);
+    expect(socket.write).toHaveBeenCalledWith(expect.stringContaining('401'));
+    expect(socket.destroy).toHaveBeenCalled();
+  });
+
+  it('another scheme is not a token: the session door, as before', async () => {
+    const admit = vi.spyOn(Backend, 'admitAccessToken');
+    await upgrade({ authorization: 'Basic Zm9vOmJhcg==' }, { id: 's1', passport: { user: { id: 'u-ana' } } });
+    expect(admit).not.toHaveBeenCalled();
+    expect(connects).toEqual([expect.objectContaining({ userId: 'u-ana', sessionId: 's1' })]);
+    expect(connects[0]!.opts.grant).toBeUndefined();
   });
 });

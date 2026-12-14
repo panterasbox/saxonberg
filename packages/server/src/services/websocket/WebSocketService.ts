@@ -12,7 +12,11 @@ import type { Server as HttpServer } from 'http';
 import type { IncomingMessage } from 'http';
 import type { Socket } from 'net';
 import type { RequestHandler, Request, Response } from 'express';
-import type { Backend } from '../../backend/Backend';
+import { Backend } from '../../backend/Backend';
+import { AuthMiddleware } from '../auth/AuthMiddleware';
+import { Refusal } from '../../mud/lib/errors';
+import { SecurityApi } from '../../mud/api/security';
+import type { AccessToken } from '../../mud/lib/identity/AccessToken';
 
 /**
  * The environment names retired by stream arrival (D15) — a deploy that
@@ -128,6 +132,17 @@ export class WebSocketService {
       return;
     }
 
+    // ⭐ An access token (the MCP build, D6): `Authorization: Bearer` on the
+    // upgrade — a program's own socket (Node's `ws` sets headers; a browser
+    // cannot). Checked BEFORE the session, and a bearer request is a token
+    // request and nothing else: a token the game will not admit is a 401,
+    // never a fall-through to a cookie the same request carries.
+    const bearer = AuthMiddleware.bearerSecretOf(this.headerOf(request, 'authorization'));
+    if (bearer !== null) {
+      void this.acceptAccessTokenSocket(request, socket, head, bearer);
+      return;
+    }
+
     // Get session from request (populated by the session middleware above).
     const session = (
       request as unknown as {
@@ -211,6 +226,47 @@ export class WebSocketService {
       console.info(`WebSocketService: ${kind} upgrade successful - principal=${principal}`);
       this.backend.handleWebSocketConnect(ws, principal, principal, { kind, playerId: pid });
     });
+  }
+
+  /**
+   * ⭐ Admit a token socket (the MCP build, D6): ANY valid token signs in —
+   * a `read`-only one too; `run` is asked of each command, so its first
+   * command is refused `token-scope-run`. The socket is the token's
+   * character's connection, the token riding on it as its grant. A refusal
+   * (unknown, revoked, expired, the account or character gone or barred)
+   * is a 401. The secret is never logged.
+   */
+  private async acceptAccessTokenSocket(
+    request: IncomingMessage,
+    socket: Socket,
+    head: Buffer,
+    secret: string,
+  ): Promise<void> {
+    let grant: AccessToken;
+    try {
+      grant = await Backend.admitAccessToken(secret, null);
+    } catch (err) {
+      const why = err instanceof Refusal ? err.reason : 'token admission failed';
+      if (!(err instanceof Refusal)) console.error('WebSocketService: token admission failed', (err as Error).message);
+      console.warn(`WebSocketService: token upgrade rejected - ${why}`);
+      socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+      socket.destroy();
+      return;
+    }
+    const clientIp = this.clientIpOf(request);
+    const userId = grant.getUserId();
+    // The principal names the token by its id (the hash), never the secret.
+    const sessionId = `token:${grant.getId()}:${SecurityApi.uuid()}`;
+    this.wss!.handleUpgrade(request, socket, head, (ws) => {
+      console.info(`WebSocketService: token upgrade successful - userId=${userId}, token=${grant.getName()}`);
+      this.backend.handleWebSocketConnect(ws, userId, sessionId, { kind: 'player', clientIp, grant });
+    });
+  }
+
+  /** One request header's value (the first, when it is repeated), or undefined. */
+  private headerOf(request: IncomingMessage, name: string): string | undefined {
+    const value = request.headers[name];
+    return Array.isArray(value) ? value[0] : value;
   }
 
   /**

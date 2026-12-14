@@ -34,6 +34,7 @@ import Login from '../mud/platform/idea/Login';
 import { ReactionApi } from '../mud/api/reaction';
 import { StandingApi } from '../mud/api/standing';
 import { User } from '../mud/lib/identity/User';
+import type { AccessToken } from '../mud/lib/identity/AccessToken';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
 import { KickProfile } from '../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
@@ -72,7 +73,21 @@ export interface ConnectOptions {
    * this is the only request that can say it. Read once, at the guest mint.
    */
   arrivalWatch?: { program: string; carrier: string } | null;
+  /**
+   * ⭐ The access token a `player` socket signed in on (the MCP build, D6):
+   * an `Authorization: Bearer` upgrade, admitted at the door. The
+   * connection plays that token's character and nothing else.
+   */
+  grant?: AccessToken | null;
 }
+
+/**
+ * ⭐ What a token connection may send (the MCP build, D6, D15): a command,
+ * the answer to (or cancel of) a question a command asked, and a ping.
+ * Everything else a browser sends — a query, a subscription, a card — is
+ * refused: `run` is commands.
+ */
+const TOKEN_INBOUND: ReadonlySet<string> = new Set(['command', 'prompt-response', 'prompt-cancel', 'ping']);
 
 export type ProviderProfile =
   | PassportGoogleProfile
@@ -248,7 +263,7 @@ export class Application {
       console.error('Application: Backend not initialized');
       return;
     }
-    const { kind = 'player', playerId, clientIp, arrivedFrom = null, arrivalWatch = null } = opts;
+    const { kind = 'player', playerId, clientIp, arrivedFrom = null, arrivalWatch = null, grant = null } = opts;
 
     // ⭐ Token sockets (broadcast-ready D4/D11) never become an
     // Interactive: an overlay is a push target for ONE streamer's feed,
@@ -289,7 +304,8 @@ export class Application {
       const interactive = await ConnectionManager.get().createInteractive(
         socketId,
         sessionId,
-        user
+        user,
+        grant
       );
 
       // Capture the connection's geographic origin (country only is
@@ -348,7 +364,11 @@ export class Application {
       const holder = interactive.getHolder() as {
         setLeaveIntent?: (intentional: boolean) => void;
       } | null;
-      holder?.setLeaveIntent?.(intentional);
+      // ⭐ A token connection's close is ALWAYS a deliberate leave (the MCP
+      // build, D7): a program has no tab to come back to, so its body never
+      // waits linkdead for it — when it was the last connection, the body
+      // leaves as at a logout; a browser tab still holding it keeps it.
+      holder?.setLeaveIntent?.(intentional || interactive.getGrant() !== null);
       interactive.teardownSubstrateState();
     }
 
@@ -395,6 +415,15 @@ export class Application {
     }
     if (!this.backend) {
       console.error('Application: Backend not initialized');
+      return;
+    }
+
+    // ⭐ A token connection takes commands only (the MCP build, D6).
+    if (interactive.getGrant() !== null && !TOKEN_INBOUND.has(message.type)) {
+      this.backend.sendMessageToSocket(socketId, {
+        type: 'error',
+        payload: { message: `A token connection takes commands only, not '${message.type}'.` },
+      });
       return;
     }
 

@@ -38,6 +38,7 @@ function makeFakeInteractive(socketId: string): FakeInteractive {
   return {
     getSocketId: () => socketId,
     getHolder: () => null,
+    getGrant: () => null,
     nextFrameId: () => ++counter,
     teardownSubstrateState: () => {},
     handlePromptResponse: vi.fn(),

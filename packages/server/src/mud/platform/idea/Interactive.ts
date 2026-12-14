@@ -28,6 +28,7 @@ import { StuffApi } from '../../api/stuff';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { User } from '../../lib/identity/User';
 import type { HasInteractive } from '../../lib/connection/HasInteractive';
+import type { AccessToken } from '../../lib/identity/AccessToken';
 import type {
   CardCloseReason,
   CardId,
@@ -139,6 +140,18 @@ export default class Interactive extends Idea {
   public getSocketId(): string { return this.socketId; }
   public getSessionId(): string { return this.sessionId; }
   public getUser(): User { return this.user; }
+
+  /**
+   * ⭐ The access token this connection signed in on (the MCP build, D6),
+   * or null for a browser's session connection. Transient, fixed at
+   * construction — a connection never gains or changes its credential.
+   * A token connection plays the token's one character, takes only
+   * commands (and a prompt's answer, and a ping), is admitted again on
+   * every command, and its close is always a deliberate leave (D7).
+   */
+  protected grant: AccessToken | null;
+  public getGrant(): AccessToken | null { return this.grant; }
+
   public getConnectedAt(): Date { return this.connectedAt; }
   public getLastInputAt(): Date { return this.lastInputAt; }
 
@@ -243,12 +256,13 @@ export default class Interactive extends Idea {
         : null;
   }
 
-  constructor(socketId: string, sessionId: string, user: User) {
+  constructor(socketId: string, sessionId: string, user: User, grant: AccessToken | null = null) {
     super();
 
     this.socketId = socketId;
     this.sessionId = sessionId;
     this.user = user;
+    this.grant = grant;
     this.connectedAt = new Date();
     this.lastInputAt = this.connectedAt;
   }

@@ -23,6 +23,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { DocumentApi } from '../../../api/document';
 import { ModerationApi } from '../../../api/moderation';
 import { PlayerApi } from '../../../api/player';
+import { ConnectionApi } from '../../../api/connection';
 import { Refusal } from '../../../lib/errors';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { User } from '../../../lib/identity/User';
@@ -175,8 +176,10 @@ export class AccessTokenLogic extends ApiLogic {
     if (token === undefined) throw new Refusal('token-not-held', { name: wanted });
     await DocumentApi.stampAccessToken(token.getId(), { revokedAt: Date.now() });
     this.lastStamped.delete(token.getId());
-    // The token's open game connections close here (D7) — the socket a
-    // token signs in on arrives in W4, which fills this call site.
+    // ⭐ It stops working NOW (D7): its open game connections close — a live
+    // socket would still read what its body perceives. Each close is a
+    // deliberate leave, so a body only the token held leaves the world.
+    ConnectionApi.endTokenSessions(token.getId());
     return token;
   }
 
@@ -184,7 +187,26 @@ export class AccessTokenLogic extends ApiLogic {
   @CallSecurity(AccessTokenApiCallers)
   public async admit(secret: string, need: TokenScope | null): Promise<AccessToken> {
     if (!secret.startsWith(SECRET_PREFIX) || secret.length > 256) throw new Refusal('token-unknown', {});
-    const token = tokenOf(await DocumentApi.read(`${ACCESS_TOKENS_BRANCH}/${hashSecret(secret)}`));
+    return this.admitById(hashSecret(secret), need);
+  }
+
+  /** See {@link AccessTokenApi.readmit}. */
+  @CallSecurity(AccessTokenApiCallers)
+  public async readmit(tokenId: string, need: TokenScope | null): Promise<AccessToken> {
+    // The id is a document leaf: refuse anything that is not one.
+    if (!/^[0-9a-f]{64}$/.test(tokenId)) throw new Refusal('token-unknown', {});
+    return this.admitById(tokenId, need);
+  }
+
+  /* ─────────────────────────── internals ─────────────────────────── */
+
+  /**
+   * ⭐ The one admission, by the token's id (its document's leaf): read
+   * afresh every time, so a revocation or an expiry since the last call
+   * is seen at once.
+   */
+  private async admitById(id: string, need: TokenScope | null): Promise<AccessToken> {
+    const token = tokenOf(await DocumentApi.read(`${ACCESS_TOKENS_BRANCH}/${id}`));
     if (token === null) throw new Refusal('token-unknown', {});
     if (token.isRevoked()) throw new Refusal('token-revoked', { name: token.getName() });
     const now = Date.now();
@@ -201,8 +223,6 @@ export class AccessTokenLogic extends ApiLogic {
     await this.stampUse(token, now);
     return token;
   }
-
-  /* ─────────────────────────── internals ─────────────────────────── */
 
   /**
    * The acting character, with the account behind it. Anyone else — a

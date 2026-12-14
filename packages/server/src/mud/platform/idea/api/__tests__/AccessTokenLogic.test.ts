@@ -36,6 +36,8 @@ import TokenRevokeController from '../../cmd/shell/token/TokenRevokeController';
 import type { CommandController } from '../../../../lib/command/CommandController';
 import { Mml } from '../../../../api/mml';
 import { ExecutionContextApi } from '../../../../api/execution-context';
+import { ConnectionApi } from '../../../../api/connection';
+import type { AccessToken } from '../../../../lib/identity/AccessToken';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 
@@ -95,6 +97,13 @@ function admit(secret: string, need: 'read' | 'run' = 'read') {
   return ExecutionContextApi.runRoot(EdgeDoor, 'admit', () => AccessTokenApi.admit(secret, need), {
     acting: { system: 'auth' },
   }) as ReturnType<typeof AccessTokenApi.admit>;
+}
+
+/** The same door again, for a connection already signed in on `token`. */
+function readmit(token: AccessToken, need: 'read' | 'run') {
+  return ExecutionContextApi.runRoot(EdgeDoor, 'readmit', () => AccessTokenApi.readmit(token.getId(), need), {
+    acting: { system: 'auth' },
+  }) as ReturnType<typeof AccessTokenApi.readmit>;
 }
 
 async function refusalOf(p: Promise<unknown>): Promise<Refusal> {
@@ -227,6 +236,24 @@ describe('mine and revoke', () => {
     expect(r.facts).toEqual({ name: 'laptop' });
     expect(await as(ana, () => AccessTokenApi.mine())).toEqual([]);
     expect(rows).toHaveLength(1); // the document is kept, stamped
+  });
+
+  it('⭐ revoke closes the token\'s open connections, and a connection signed in on it is refused at its next command', async () => {
+    const closed = vi.spyOn(ConnectionApi, 'endTokenSessions').mockReturnValue(1);
+    const { secret, token } = await as(ana, () =>
+      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'run'], extent: null, expiresInS: null }),
+    );
+    const signedIn = await admit(secret);
+    expect((await readmit(signedIn, 'run')).getName()).toBe('laptop');
+    await as(ana, () => AccessTokenApi.revoke('laptop'));
+    expect(closed).toHaveBeenCalledWith(token.getId());
+    expect((await refusalOf(readmit(signedIn, 'run'))).reason).toBe('token-revoked');
+  });
+
+  it('a connection whose token lacks `run` is refused `token-scope-run` at a command', async () => {
+    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'reader', scopes: null, extent: null, expiresInS: null }));
+    const signedIn = await admit(secret);
+    expect((await refusalOf(readmit(signedIn, 'run'))).reason).toBe('token-scope-run');
   });
 
   it('refuses revoking a name not held — another person\'s included', async () => {
