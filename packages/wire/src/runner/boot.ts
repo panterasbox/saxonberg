@@ -459,6 +459,34 @@ export async function stopWorldWithin(graceMs: number): Promise<TimedStop> {
   return { exitedMs, killed, report: lastShutdownReport() };
 }
 
+/**
+ * ⭐ Kill the listener on the wire port with NO shutdown save (money-sweep
+ * D9) — SIGKILL first, never a SIGTERM: a SIGTERM even an instant ahead of the
+ * kill lets the shutdown sweep start, and the drive needs a crash, not a
+ * short stop. Waits until the process is gone; the world is left stopped.
+ *
+ * @throws when nothing listens on the wire port.
+ */
+export async function killWorldNow(): Promise<TimedStop> {
+  const pid = listenerPid();
+  if (pid === null) throw new Error(`killWorldNow: nothing listens on ${WIRE_PORT}`);
+  const t0 = Date.now();
+  process.kill(pid, 'SIGKILL');
+  for (;;) {
+    try {
+      process.kill(pid, 0);
+    } catch {
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  const exitedMs = Date.now() - t0;
+  const wrapper = child;
+  child = null;
+  if (wrapper && wrapper.exitCode === null) wrapper.kill('SIGTERM');
+  return { exitedMs, killed: true, report: null };
+}
+
 /** The line every stop prints: how long, and what the save said — or that it was killed. */
 export function describeStop(stop: TimedStop): string {
   const s = (stop.exitedMs / 1000).toFixed(1);

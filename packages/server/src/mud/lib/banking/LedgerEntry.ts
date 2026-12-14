@@ -211,6 +211,38 @@ export interface FullReconcileResult extends ReconcileResult {
    * This is the identity that actually holds.
    */
   fullyBalanced: boolean;
+  /**
+   * How much MORE is in the world than was ever issued (minor units), or 0 —
+   * always a bug, never posted (money-sweep D9). A shortfall is the other
+   * way out of balance, and the boot audit's to write off.
+   */
+  surplus: number;
+}
+
+/**
+ * ⭐ What one boot audit found for one currency (money-sweep D9) — runtime
+ * state of the boot that ran it, read by `reserve supply`.
+ */
+export interface BootAuditReport {
+  currency: string;
+  /** Real time the audit ran (epoch ms). */
+  at: number;
+  /**
+   * `balanced` — supply equals reality; `written-off` — a shortfall was
+   * drained as the residual write-off; `surplus` — reality above supply,
+   * NOT posted; `incomplete` — a term could not be proved, nothing posted.
+   */
+  outcome: "balanced" | "written-off" | "surplus" | "incomplete";
+  /** The residual tier: the shortfall this audit wrote off (minor units). */
+  residual: number;
+  /** Reality above supply — never posted (minor units). */
+  surplus: number;
+  /** The attributed tier: `shrinkage` rows since the newest write-off before this audit. */
+  attributed: { count: number; sum: number };
+  /** Account and supply copies the ledger replay repaired. */
+  repaired: number;
+  /** Why the audit is incomplete; null otherwise. */
+  reason: string | null;
 }
 
 /**

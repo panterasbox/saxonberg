@@ -95,6 +95,10 @@ export function installBankingHarness(): void {
     }
   );
   spySaveMany(pm);
+  // The boot audit counts the records apart from its scan (money-sweep D9).
+  vi.spyOn(pm, "distinct").mockImplementation(
+    async (c: string, field: string) => [...new Set([...col(c).values()].map((d) => d[field]))] as never
+  );
   vi.spyOn(pm, "delete").mockImplementation(async (c: string, id: string) => {
     col(c).delete(id);
   });

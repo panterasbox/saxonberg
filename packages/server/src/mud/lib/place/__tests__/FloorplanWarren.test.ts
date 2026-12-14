@@ -206,10 +206,10 @@ describe('FloorplanWarren (harbors P1)', () => {
       room!.getContents().filter((c) => c instanceof Thing).length;
     expect(cleats(w.entryRoom())).toBe(1);
 
-    await PersistableApi.capture(w as unknown as Stuff);
-    expect(col('holder_snapshots').length).toBeGreaterThanOrEqual(3);
     const deck = w.entryRoom()!;
-    await StuffApi.destruct(w as unknown as Stuff);
+    // The one capture and the destruct share a tick (money-sweep D8): retired.
+    await PersistableApi.retire(w as unknown as Stuff);
+    expect(col('holder_snapshots').length).toBeGreaterThanOrEqual(3);
     // The rooms followed the warren down — whole, never room-by-room.
     expect(deck.isDestroyed()).toBe(true);
 

@@ -632,11 +632,14 @@ describe("security (AC #8)", () => {
     // the host's destruct — the same gated writer, no raw write.
     // `captureValueMove` (D8) queues captures of the two hosts coin moved
     // between; gated to the movement primitive.
+    // `snapshotCensus` (D9) READS every record for the boot audit's proof —
+    // writes nothing, gated to BankingLogic.
     expect(surface.sort()).toEqual(
       [
         "capture",
         "retire",
         "captureValueMove",
+        "snapshotCensus",
         "captureAtShutdown",
         "captureHostOf",
         "placeIdOf",

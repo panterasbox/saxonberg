@@ -40,6 +40,7 @@ import {
   describeStop,
   databaseRefusal,
   listenerPid,
+  killWorldNow,
   stopWorldWithin,
   WIRE_PORT,
   WIRE_LOG,
@@ -886,6 +887,32 @@ export async function restartWorld(opts: { graceMs?: number } = {}): Promise<Tim
   const stop = await stopWorld(opts);
   process.env.WIRE_SERVER_URL = await bootOwnedWorld();
   return stop;
+}
+
+/**
+ * ⭐ Kill the owned world with NO shutdown save (money-sweep D9) — a crash,
+ * the staged twin of a power cut: SIGKILL, never a SIGTERM first
+ * (`restartWorld({ graceMs: 0 })` sends a SIGTERM an instant ahead of its
+ * kill, which lets the shutdown sweep start). The world is left stopped;
+ * {@link restartWorld} boots it again. Refused unless the world is a test
+ * world this run owns.
+ */
+export async function killWorld(): Promise<TimedStop> {
+  if (!isOwnedTestWorld()) throw new Error(`killWorld: ${SERVER_URL()} is not a test world this run owns`);
+  const stop = await killWorldNow();
+  console.log(describeStop(stop));
+  return stop;
+}
+
+/**
+ * ⭐ Write a `holder_snapshots` record as given (money-sweep D9): a real
+ * record's state under a second, non-resident `owner` (the doubled snapshot
+ * — the boot audit must alarm), or a malformed `state` (the unreadable read —
+ * it must post nothing). Only in a world this run owns.
+ */
+export async function forceSnapshot(scope: string, owner: string, state: unknown): Promise<void> {
+  const res = await postTestRoute('/auth/test-force-snapshot', { scope, owner, state });
+  if (!res.ok) throw new Error(`forceSnapshot('${scope}', '${owner}') failed (${res.status}): ${await res.text()}`);
 }
 
 /* ──────────────────────── a long-lived world ──────────────────────── */

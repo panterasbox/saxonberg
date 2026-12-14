@@ -679,15 +679,16 @@ function captureState(host: Stuff): Record<string, MixinSlice> {
   // Shared content order — the Container slice's entry order, the indices
   // the Slotted slice references. Built once so both agree; must apply the
   // SAME two filters `ContainerMixin.captureSlice` does (HasInteractive AND
-  // the D2 stamped-good skip), or the Slotted indices drift from the
-  // emitted entries.
+  // the D2 stamped-good skip, and circle-born coin), or the Slotted indices
+  // drift from the emitted entries.
   const order: (Stuff & Containable)[] = MixinApi.isContainer(host)
     ? host
         .getContents()
         .filter(
           (item) =>
             !MixinApi.isHasInteractive(item) &&
-            !MixinApi.isBehaved(item),
+            !MixinApi.isBehaved(item) &&
+            !(MixinApi.isCash(item) && item.getCircleScope() !== null),
         )
     : [];
   const indexMap = new Map<Stuff, number>();
@@ -1324,6 +1325,20 @@ async function readyCapture(host: Stuff, key?: string): Promise<string | null> {
 }
 
 /**
+ * {@link readyCapture} with no await (a `retire … now`): the key the host was
+ * given, or `null` for a host with none (nothing to write it under) or one
+ * that opted out. The marshallers are not warmed — see `RetireOptions.now`.
+ */
+function readyCaptureNow(host: Stuff, key?: string): string | null {
+  if (optedOutOfPersistence(host)) return null;
+  const scope = host.getIdentityPath();
+  const owner = key ?? stashedKey(host);
+  if (!scope || owner === null) return null;
+  assertUniqueKey(scope, owner, host);
+  return owner;
+}
+
+/**
  * The synchronous half of a capture: the snapshot. `null` for a host that
  * was destructed (or opted out) while the capture was being readied — a
  * snapshot of an inert shell would overwrite the last good record with
@@ -1334,6 +1349,7 @@ function snapshotCapture(host: Stuff, owner: string): PreparedCapture | null {
   if (host.isDestroyed() || optedOutOfPersistence(host)) return null;
   const scope = host.getIdentityPath();
   if (!scope) return null;
+  recordChanges += 1;
   // The records this host owns, read while it stands: the write below
   // awaits, and a host destructed meanwhile (a warren put to sleep) is
   // inert — but what it owned must still be written.
@@ -1366,6 +1382,14 @@ export interface RetireOptions {
    * the body meanwhile).
    */
   unless?: () => boolean;
+  /**
+   * ⭐ Snapshot and destruct BEFORE this returns — no await ahead of them —
+   * for a caller that cannot wait: a warren torn down inside a synchronous
+   * destruct cascade (money-sweep W7). The record's key is the one the host
+   * was given; the marshallers are taken as warm (a kept host was readied
+   * when it was restored or seeded). Only the writes are awaited.
+   */
+  now?: boolean;
 }
 
 /**
@@ -1387,7 +1411,7 @@ async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolea
       `PersistableLogic.retire: '${host.getTemplatePath() ?? host.stuffId}' keeps no record of its own`,
     );
   }
-  await valueCaptures.settledFor(host);
+  if (!opts.now) await valueCaptures.settledFor(host);
   // The host and every record it owns (they leave with it), readied first.
   const tree: (Stuff & Persistable)[] = [];
   const walk = (h: Stuff & Persistable): void => {
@@ -1397,7 +1421,10 @@ async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolea
   };
   walk(host);
   const owners = new Map<Stuff, string | null>();
-  for (const h of tree) owners.set(h, await readyCapture(h, h === host ? opts.key : undefined));
+  for (const h of tree) {
+    const key = h === host ? opts.key : undefined;
+    owners.set(h, opts.now ? readyCaptureNow(h, key) : await readyCapture(h, key));
+  }
   // ⭐ ONE synchronous block from here to the destruct.
   if (host.isDestroyed() || (opts.unless !== undefined && opts.unless())) return false;
   const prepared: PreparedCapture[] = [];
@@ -1685,6 +1712,7 @@ async function restoreRecord(host: Stuff, record: PersistedRecord): Promise<void
   // it already holds — coin included — so it throws, as `assertUniqueKey`
   // does. A host that sleeps is a new instance when it wakes.
   if (MixinApi.isPersistable(host)) host.latchRestore();
+  restoresBegun += 1;
   restoring.add(host);
   try {
     await restoreRecordOnce(host, record);
@@ -1842,7 +1870,74 @@ async function hasRecordImpl(scope: string, key?: string): Promise<boolean> {
 }
 
 async function deleteAllForImpl(owner: string): Promise<number> {
+  recordChanges += 1;
   return PersistedRecord.deleteByOwner(owner);
+}
+
+/**
+ * Restores begun and records snapshotted or deleted, this process — what a
+ * {@link SnapshotCensus} compares to say nothing moved under its read.
+ * Runtime counters only.
+ */
+let restoresBegun = 0;
+let recordChanges = 0;
+
+/** One record as the census read it — its `state` exactly as stored (it may be malformed). */
+export interface CensusRecord {
+  id: string;
+  scope: string;
+  owner: string;
+  state: unknown;
+}
+
+/** {@link PersistableApi.snapshotCensus}'s answer. */
+export interface SnapshotCensus {
+  /** Every record the scan returned. */
+  records: readonly CensusRecord[];
+  /** The collection's own count of records, read apart from the scan. */
+  counted: number;
+  /**
+   * ⭐ Is the host this record keeps standing NOW — by `(scope, owner)`: a
+   * live host filed under the record's scope AND keyed by its owner. A live
+   * sibling under another key (one dorm room of many) does not make its
+   * neighbours' records resident. Asked in the same tick as the reader's
+   * own read of the live world.
+   */
+  residentNow(scope: string, owner: string): boolean;
+  /**
+   * True while nothing has moved under the read: no restore in flight, and
+   * none begun and no record snapshotted or deleted since the scan started.
+   */
+  stillQuiet(): boolean;
+}
+
+/**
+ * ⭐ Every record, with what a reader needs to prove it read them all
+ * (money-sweep D9): the collection's own count beside the scan, the live
+ * residency by `(scope, owner)`, and whether anything moved meanwhile.
+ */
+async function snapshotCensusImpl(): Promise<SnapshotCensus> {
+  const restoresAtStart = restoresBegun;
+  const changesAtStart = recordChanges;
+  const ids = await PersistApi.distinct(PersistedRecord.collectionName, "_id");
+  const rows = await PersistedRecord.find<PersistedRecord>({});
+  const records: CensusRecord[] = rows.map((r) => ({
+    id: String(r._id ?? ""),
+    scope: r.getScope(),
+    owner: r.getOwner(),
+    state: r.getState() as unknown,
+  }));
+  return {
+    records,
+    counted: ids.length,
+    residentNow: (scope, owner) =>
+      scope !== "" &&
+      StuffApi.findByIdentityPath(scope).some(
+        (h) => !h.isDestroyed() && MixinApi.isPersistable(h) && h.getPersistenceKey() === owner,
+      ),
+    stillQuiet: () =>
+      restoring.size === 0 && restoresBegun === restoresAtStart && recordChanges === changesAtStart,
+  };
 }
 
 /**
@@ -1887,6 +1982,12 @@ export class PersistableLogic extends ApiLogic {
   @CallSecurity(PersistableApiCallers)
   public async captureAtShutdown(): Promise<ShutdownCaptureReport> {
     return captureAtShutdownImpl();
+  }
+
+  /** See {@link PersistableApi.snapshotCensus}. */
+  @CallSecurity(PersistableApiCallers)
+  public async snapshotCensus(): Promise<SnapshotCensus> {
+    return snapshotCensusImpl();
   }
 
   /** See {@link PersistableApi.pinned}. */

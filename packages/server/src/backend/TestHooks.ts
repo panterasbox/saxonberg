@@ -911,6 +911,12 @@ export class TestHooks {
     return ExecutionContextApi.runRoot(TestHooks, 'forceDocument', () => TestHarnessApi.forceDocument(path, kind, data), { acting: { system: 'test-harness' } });
   }
 
+  /** TEST-ONLY: write a holder-snapshot record as given — a doubled or an unreadable one (money-sweep D9). */
+  public static async forceSnapshot(scope: string, owner: string, state: unknown): Promise<{ scope: string; owner: string }> {
+    TestHooks.#assertTestMode('forceSnapshot');
+    return TestHarnessApi.forceSnapshot(scope, owner, state);
+  }
+
   /** TEST-ONLY: game-seconds now. The read half of {@link advanceClock}. */
   public static clockNow(): number {
     TestHooks.#assertTestMode('clockNow');

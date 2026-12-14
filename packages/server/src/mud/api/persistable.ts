@@ -30,6 +30,8 @@ import {
   PersistableLogic,
   type ShutdownCaptureReport,
   type RetireOptions,
+  type SnapshotCensus,
+  type CensusRecord,
 } from "../platform/idea/api/PersistableLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
@@ -51,7 +53,7 @@ const LOGIC_CLASS_FILE = fileURLToPath(
   new URL("../platform/idea/api/PersistableLogic", import.meta.url),
 );
 
-export type { ShutdownCaptureReport, RetireOptions };
+export type { ShutdownCaptureReport, RetireOptions, SnapshotCensus, CensusRecord };
 
 /** Resolve the HMR-able PersistableLogic singleton (sync). */
 function logic(): PersistableLogic {
@@ -131,6 +133,18 @@ export class PersistableApi {
    */
   static captureAtShutdown(): Promise<ShutdownCaptureReport> {
     return logic().captureAtShutdown();
+  }
+
+  /**
+   * ⭐⭐ Every record, read so that the reader can PROVE it read them all
+   * (money-sweep D9, the boot audit): the scan beside the collection's own
+   * count, residency by `(scope, owner)` asked in the reader's own tick,
+   * and whether any restore, snapshot or delete moved under the read. The
+   * audit's one caller.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/BankingLogic#BankingLogic'))
+  static snapshotCensus(): Promise<SnapshotCensus> {
+    return logic().snapshotCensus();
   }
 
   /**

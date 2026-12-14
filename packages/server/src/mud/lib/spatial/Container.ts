@@ -797,7 +797,7 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
       ctx: CaptureContext,
     ): ContainerSlice {
       const container = host as Stuff & Container;
-      // Two skips, one filter — they must produce the SINGLE ordering the
+      // Three skips, one filter — they must produce the SINGLE ordering the
       // Slotted slice indexes into, so they cannot be separate passes.
       //
       // 1. A live player avatar (HasInteractive) is a transient occupant,
@@ -817,9 +817,14 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
       //
       // ⭐ A good is kept by its container, whoever holds title
       // (persistence-model D9): an owned good is captured here like any other.
+      //
+      // 3. ⭐ Coin born in a circle (money-sweep D9) is the circle's money: it
+      //    never reached the field ledger, so a record that kept it would
+      //    bring it back as field coin nobody issued.
       const contents = container.getContents().filter((item) => {
         if (MixinApi.isHasInteractive(item)) return false;
         if (MixinApi.isBehaved(item)) return false;
+        if (MixinApi.isCash(item) && item.getCircleScope() !== null) return false;
         return true;
       });
       const entries: ContentEntry[] = contents.map((item) => {

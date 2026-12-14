@@ -220,6 +220,26 @@ function assertConserved(declared: number, label: string): void {
   }
 }
 
+/**
+ * ⭐ The boot audit's own identity (money-sweep W7), read as a DRY RUN after
+ * every step: it must read balanced — nothing to write off, no surplus, and
+ * every record read. Independent of {@link assertConserved}'s replay: this
+ * is the audit's read of the same world, with its residency and its vault
+ * and circle rules. The value captures a move queued land first.
+ */
+async function assertAuditBalanced(label: string): Promise<void> {
+  for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+  const reports = await ExecutionContextApi.runRoot(
+    null,
+    "conservation.property.test",
+    () => BankingApi.bootAudit({ dryRun: true }),
+    { acting: { system: "boot" } },
+  );
+  const r = reports.find((x) => x.currency === currency());
+  const why = r ? `${r.reason ?? ""} residual ${r.residual} surplus ${r.surplus}` : "no report";
+  expect(r?.outcome, `${label}: the boot audit's identity (${why})`).toBe("balanced");
+}
+
 /* ───────────────────────────── the operations ───────────────────────────── */
 
 /**
@@ -522,7 +542,7 @@ const READS: ReadonlySet<string> = new Set([
   "cashOnHand", "activeCredential", "escrowBalanceOf", "defaultCustodianBank", "branchOf",
   "custodianOf", "profitAndLoss", "reconcile", "fullReconcile", "priceIndex", "reserveDashboard",
   "treasuryAccountId", "ensureVenueAccount", "ensureCorpoTreasury", "openAccount", "linkAccount",
-  "unlinkAccount", "discardScopeOverlay", "enrollCircle",
+  "unlinkAccount", "discardScopeOverlay", "enrollCircle", "lastBootAudit",
 ]);
 
 /** The doors covered so far — the operations table plus the racing pairs below. */
@@ -530,6 +550,8 @@ const COVERED: ReadonlySet<string> = new Set([
   ...Object.keys(OPERATIONS).filter((k) => !k.includes(" ")),
   "settle",
   "escrowHold",
+  // Read as a dry run after every step (its write-off is boot-audit.test's).
+  "bootAudit",
   "reconcilePerpetual",
   "payTerms",
 ]);
@@ -574,6 +596,7 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
         const name = names[Math.floor(rand() * names.length)]!;
         declared += await OPERATIONS[name]!(world, rand);
         assertConserved(declared, `seed ${seed} step ${step} (${name})`);
+        await assertAuditBalanced(`seed ${seed} step ${step} (${name})`);
       }
       // A positive control: the sequence really moved money between people.
       const transfers = [...col(Collections.BankLedger).values()].filter((r) => r.kind === "transfer");
@@ -590,6 +613,7 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
         const results = await Promise.all(ops.map((name) => OPERATIONS[name]!(world, rand)));
         declared += results.reduce((a, b) => a + b, 0);
         assertConserved(declared, `seed ${seed} batch ${batch} (${ops.join(", ")})`);
+        await assertAuditBalanced(`seed ${seed} batch ${batch} (${ops.join(", ")})`);
       }
     });
   }

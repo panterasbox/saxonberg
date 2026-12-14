@@ -5,13 +5,13 @@ import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import LedgerEntry from "../../../lib/banking/LedgerEntry";
-import { PersistedRecord } from "../../../lib/persistence/PersistedRecord";
 import type {
   LedgerKind,
   PnlCategory,
   ProfitAndLoss,
   ReconcileResult,
   FullReconcileResult,
+  BootAuditReport,
   EscrowHoldResult,
 } from "../../../lib/banking/LedgerEntry";
 import AccountBalance, { type AccountMeta } from "../../../lib/banking/AccountBalance";
@@ -68,6 +68,8 @@ import type { Stackable } from "../../../lib/stuff/Stackable";
 import { Currency } from "../../../lib/banking/Currency";
 import { SecurityApi } from '../../../api/security';
 import { SerialQueue } from "../../../lib/SerialQueue";
+import { Mixins } from "../../../lib/mixin";
+import type { SnapshotCensus } from "../../../api/persistable";
 
 const BankingApiCallers = SecurityPolicies.FromModule("/api/banking#BankingApi",
 );
@@ -759,10 +761,17 @@ async function ensureCorpoTreasuryImpl(
 
 /**
  * ⭐ Float a branch's till from the bank's OWN money when it cannot cover
- * `amount`: the branch's account first, then its corpo's treasury, each a
- * `disburse` (withdraw leg + coin into the vault) — supply-neutral, so the
- * 1:1 identity and the money supply are untouched. Rounded up to the
- * `banking.tillFloatQuantum` (a branch orders cash in round sums).
+ * `amount`: the branch's account first, then its corpo's treasury. Each is
+ * a `transfer` from that account to the branch's TILL account
+ * (`till:<bankPath>`, the `corpo:` precedent — an account an institution
+ * holds for itself), and the coin is issued into the vault against it
+ * (money-sweep D9). Supply-neutral and identity-neutral: vault coin is
+ * backed on-ledger by the till account, exactly as deposited coin is by its
+ * depositors' balances — so it stays out of the audit's identity, and the
+ * float no longer reads as a shortfall (it used to be a `withdraw` leg,
+ * which took the money off the ledger and put it where the identity does
+ * not count). Rounded up to the `banking.tillFloatQuantum` (a branch orders
+ * cash in round sums).
  */
 async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
   let short = amount.minor - bank.getTillLiquidity().minor;
@@ -777,12 +786,33 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
       ? await ensureCorpoTreasuryImpl(bank.getCorpoKey(), bank.getBank(), amount.currency).catch(() => null)
       : null,
   ];
+  let till: string | null = null;
   for (const accountId of sources) {
     if (accountId === null || short <= 0) continue;
     // One coin at the ledger's unit (D5): any amount floats exactly.
     const take = Math.min(short, balanceMinor(accountId));
     if (take <= 0) continue;
-    await disburseImpl(accountId, vault, Money.of(take, amount.currency), "float");
+    till ??= await ensureVenueAccountImpl(
+      `till:${bank.getBankPath()}`,
+      bank.getBank(),
+      bank.getCorpoKey(),
+      amount.currency,
+    );
+    const to = till;
+    // Whole or nothing (D4): the receiving stack is in the vault before the
+    // ledger moves, and raised only once the transfer has posted.
+    await payOutCoin(vault, Money.of(take, amount.currency), () =>
+      postTransaction("transfer", [
+        {
+          currency: amount.currency,
+          from: accountId,
+          to,
+          amount: take,
+          memo: "till float",
+          category: "float",
+        },
+      ]),
+    );
     short -= take;
   }
 }
@@ -1084,9 +1114,11 @@ async function appropriateImpl(
  * **Disburse** — cash genesis as a WITHDRAWAL (economic bootstrap D9): one
  * `withdraw` leg from a real account to the cash bridge, plus the coin
  * into `into`. Supply-neutral, floor-checked. Its consumers: the Arrival
- * Note's principal (treasury → the newcomer's hands) and a branch's till
- * float (its own balance → its vault). `issueCash` — the mint — survives
- * for the banking test harness only.
+ * Note's principal (treasury → the newcomer's hands) and a wage paid in
+ * coin. (A till's float is NOT this: coin in a vault is out of the audit's
+ * identity, so it is a transfer to the branch's till account — see
+ * {@link floatTillImpl}.) `issueCash` — the mint — survives for the
+ * banking test harness only.
  */
 async function disburseImpl(
   accountId: string,
@@ -2366,7 +2398,10 @@ async function issueCashImpl(
   );
 }
 
-/** Σ value of live coin of `currency`, split vault vs circulating. */
+/**
+ * Σ value of live coin of `currency`, split vault vs circulating. Coin born
+ * in a circle is the circle's money and is not counted (money-sweep D9).
+ */
 function liveCoinOf(currency: string): {
   circulating: number;
   vault: number;
@@ -2375,6 +2410,8 @@ function liveCoinOf(currency: string): {
   let vault = 0;
   for (const coin of StuffApi.findAllByTemplatePath(Currency.of(currency).coinRow)) {
     if (!MixinApi.isCash(coin)) continue;
+    // First: a circle's object answers nothing else to a field read.
+    if (coin.getCircleScope() !== null) continue;
     if (coin.getCurrency() !== currency) continue;
     const container = MixinApi.isContainable(coin)
       ? (coin.getContainer() as unknown as Stuff | null)
@@ -2385,78 +2422,103 @@ function liveCoinOf(currency: string): {
   return { circulating, vault };
 }
 
-/**
- * Σ value of coin captured inside `holder_snapshots` for `currency`.
- *
- * ⚠⚠ **This is the term the audit was missing.** `findAllByTemplatePath`
- * reads the in-memory index, so it sees live instances only — and a
- * logged-out player's cash lives in a snapshot blob, not in memory. An audit
- * blind to the largest reservoir of durable coin is theatre, so the complete
- * read pays a collection scan to see it.
- */
-async function snapshotCoinOf(currency: string): Promise<number> {
-  if (!active()) return 0;
-  const records = await PersistedRecord.find<PersistedRecord>({});
-  let total = 0;
-  // ⚠⚠ A snapshot is a COPY of state that may ALSO be live. If the holder is
-  // currently resident, its coins are already counted by `liveCoinOf`, and
-  // counting the snapshot too would double them — found by driving, when the
-  // audit reported a bottom-up exceeding supply. Only a holder that is NOT
-  // materialized is represented solely by its record.
-  // ⚠ Not the singleton read: a keyed scope
-  // (`/trade/farming/thing/plant/wheat`, one row, many instances) made the
-  // singleton read THROW inside the audit, which took `reserve supply`
-  // down with it — found by driving the bootstrap. And
-  // `findByIdentityPath`, not the row read: `scope` is a RECORD's scope,
-  // written as the holder's `getIdentityPath()`, so the question is
-  // "is anything filed under this exact string standing up".
-  const isResident = (scope: string): boolean =>
-    scope !== "" && StuffApi.findByIdentityPath(scope).length > 0;
-  const coinRow = Currency.of(currency).coinRow;
-  const visit = (node: unknown): void => {
-    if (Array.isArray(node)) {
-      for (const child of node) visit(child);
-      return;
-    }
-    if (!node || typeof node !== "object") return;
-    const obj = node as Record<string, unknown>;
-    if (obj.templatePath === coinRow) {
-      const fields = collectCoinFields(obj);
-      if (fields.currency === currency) {
-        // One coin at the ledger's unit (D5); W7 reads each entry's own.
-        total += pieceMinor(currency) * (fields.quantity ?? 1);
-      }
-    }
-    for (const value of Object.values(obj)) visit(value);
-  };
-  for (const record of records) {
-    if (isResident(record.getScope())) continue;
-    visit(record.state);
-  }
-  return total;
+/** What the records hold of one currency's coin — and the first thing that could not be read. */
+interface SnapshotCoin {
+  total: number;
+  /** Why some coin could not be valued (an unreadable record), else null. */
+  unreadable: string | null;
 }
 
-/** Pull a captured coin's currency and size out of an opaque snapshot entry. */
-function collectCoinFields(entry: Record<string, unknown>): {
-  currency?: string;
-  quantity?: number;
-} {
-  const out: { currency?: string; quantity?: number } = {};
-  const scan = (node: unknown): void => {
-    if (!node || typeof node !== "object") return;
-    const obj = node as Record<string, unknown>;
-    if (typeof obj.currency === "string" && out.currency === undefined) {
-      out.currency = obj.currency;
-    }
-    if (typeof obj.quantity === "number" && out.quantity === undefined) {
-      out.quantity = obj.quantity;
-    }
-    for (const value of Object.values(obj)) {
-      if (value && typeof value === "object") scan(value);
-    }
+/** A plain JSON object (a record's state, a slice, an entry), or null. */
+function asObject(node: unknown): Record<string, unknown> | null {
+  return node !== null && typeof node === "object" && !Array.isArray(node)
+    ? (node as Record<string, unknown>)
+    : null;
+}
+
+/** One layer's captured fields (`state[key].fields`), or null. */
+function sliceFields(state: Record<string, unknown>, key: string): Record<string, unknown> | null {
+  return asObject(asObject(state[key])?.fields);
+}
+
+/**
+ * Σ value of coin captured in records whose host is NOT standing.
+ *
+ * ⚠⚠ A record is a COPY of state that may also be live: its host's coin is
+ * then already counted by {@link liveCoinOf}. Residency is the record's own
+ * `(scope, owner)` — one live dorm room no longer hides its siblings' coin
+ * (money-sweep D9; it used to be judged by scope alone).
+ *
+ * A coin is an entry whose captured state carries the {@link Cash} layer —
+ * the class composed `Cash` when it was captured — and its value is read
+ * from THAT entry's own fields only (currency and piece on the Cash layer,
+ * the count on the Stackable layer), never the first such field a nested
+ * scan happens to find. Coin in a bank's vault is backed on-ledger and not
+ * counted, as live. Anything that cannot be valued is reported, not
+ * guessed: the audit posts nothing on an unreadable record.
+ */
+function snapshotCoinOf(currency: string, census: SnapshotCensus): SnapshotCoin {
+  let total = 0;
+  let unreadable: string | null = null;
+  const fail = (where: string, why: string): void => {
+    unreadable ??= `the record ${where} ${why}`;
   };
-  scan(entry);
-  return out;
+  // What a state holds — directly inside a bank's state is its vault.
+  const visitState = (state: Record<string, unknown>, where: string): void => {
+    const vault = Mixins.Bank in state;
+    for (const slice of Object.values(state)) visitNode(slice, vault, where);
+  };
+  const visitEntry = (entry: Record<string, unknown>, inVault: boolean, where: string): void => {
+    const state = asObject(entry.state);
+    if (state === null) return fail(where, `holds an entry (${String(entry.templatePath)}) with no state`);
+    if (Mixins.Cash in state) {
+      const cash = sliceFields(state, Mixins.Cash);
+      const stack = sliceFields(state, Mixins.Stackable);
+      const quantity = stack?.quantity;
+      if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 0) {
+        return fail(where, `holds coin with no count`);
+      }
+      if (quantity === 0) return; // an accounted stack: worth nothing (D4)
+      const of = cash?.currency;
+      if (typeof of !== "string" || !Currency.has(of)) {
+        return fail(where, `holds coin of no currency it can name`);
+      }
+      if (of !== currency || inVault) return;
+      // A stamped stack names its piece; one captured before the stamp is
+      // the list's one entry (D5).
+      const piece = cash?.denomination;
+      const valueMinor = typeof piece === "number" && piece > 0 ? piece : Currency.soleDenomination(of).valueMinor;
+      if (!Currency.of(of).denominations.some((d) => d.valueMinor === valueMinor)) {
+        return fail(where, `holds coin of a piece ${of} does not list (${valueMinor})`);
+      }
+      total += valueMinor * quantity;
+      return;
+    }
+    visitState(state, where);
+  };
+  // Any node inside a slice: a content entry (`{templatePath, state}`) is
+  // visited as one; a nested host's `{ref}` keeps its own record.
+  const visitNode = (node: unknown, inVault: boolean, where: string): void => {
+    if (Array.isArray(node)) {
+      for (const child of node) visitNode(child, inVault, where);
+      return;
+    }
+    const obj = asObject(node);
+    if (obj === null) return;
+    if (typeof obj.templatePath === "string" && obj.state !== undefined) return visitEntry(obj, inVault, where);
+    for (const value of Object.values(obj)) visitNode(value, inVault, where);
+  };
+  for (const record of census.records) {
+    if (census.residentNow(record.scope, record.owner)) continue;
+    const where = `${record.scope} (${record.owner})`;
+    const state = asObject(record.state);
+    if (state === null) {
+      fail(where, "has no state it can read");
+      continue;
+    }
+    visitState(state, where);
+  }
+  return { total, unreadable };
 }
 
 /**
@@ -2488,30 +2550,35 @@ function reconcileImpl(currency: string): ReconcileResult {
   };
 }
 
+/** The census of every record — the spine's read, asked lazily (the banking ↔ persistence module cycle). */
+async function takeCensus(): Promise<SnapshotCensus> {
+  const { PersistableApi } = await import("../../../api/persistable");
+  return PersistableApi.snapshotCensus();
+}
+
 /**
  * The **complete** conservation audit for one currency — the follow-the-money
  * instrument. Adds the two reservoirs the sync read cannot see: vault float
  * and coin captured in `holder_snapshots`.
  *
- * `supply === accountTotal + circulatingCoin + vaultCoin + snapshotCoin` is
- * the identity that actually holds; anything else is a gauge with a hole in
- * it, and an audit run against a leaky gauge proves nothing.
+ * `supply === accountTotal + circulatingCoin + snapshotCoin` is the identity
+ * that actually holds; anything else is a gauge with a hole in it, and an
+ * audit run against a leaky gauge proves nothing. ⚠ A read, not a proof:
+ * an unreadable record's coin is left out here; the boot audit
+ * ({@link bootAuditImpl}) is what refuses to act on one.
  */
 async function fullReconcileImpl(
   currency: string,
 ): Promise<FullReconcileResult> {
+  const census = active() ? await takeCensus() : null;
   const base = reconcileImpl(currency);
   const { vault } = liveCoinOf(currency);
-  const snapshotCoin = await snapshotCoinOf(currency);
-  // ⚠⚠ VAULT COIN IS REPORTED BUT NOT ADDED — and the economic bootstrap
-  // kept it that way on purpose. Every coin in a vault got there by a
-  // DEPOSIT, whose `deposit` leg credited the depositor's balance 1:1, so
-  // the vault is already represented on the ledger by those balances
-  // (M1 excludes vault cash for the same reason). The retired opening
-  // float minted coin AND credited the branch against it, which fit this
-  // identity but was an authored faucet; the bootstrap's answer is that a
-  // till fills from deposits and a withdrawal past the till is refused
-  // "till low" — honest, and nothing here to double-count.
+  const snapshotCoin = census ? snapshotCoinOf(currency, census).total : 0;
+  // ⚠⚠ VAULT COIN IS REPORTED BUT NOT ADDED. Every coin in a vault got
+  // there by a DEPOSIT, whose `deposit` leg credited the depositor's balance
+  // 1:1, or by a FLOAT, whose `transfer` credited the branch's till account
+  // (money-sweep D9) — so the vault is already represented on the ledger by
+  // those balances (M1 excludes vault cash for the same reason).
   //
   // `snapshotCoin` is different in kind: coin captured into `holder_snapshots`
   // has no on-ledger counterpart at all, so it is a genuinely missing
@@ -2522,7 +2589,216 @@ async function fullReconcileImpl(
     vaultCoin: vault,
     snapshotCoin,
     fullyBalanced: base.supply === bottomUp,
+    surplus: Math.max(0, bottomUp - base.supply),
   };
+}
+
+/* ─────────────────────────── the boot audit ─────────────────────────── */
+
+/** The last boot audit, per currency — runtime state of this boot (D9). */
+const bootAudits = new Map<string, BootAuditReport>();
+
+/**
+ * ⭐⭐ **The boot audit** (money-sweep D9; the write-off doctrine's four
+ * rules). Once per boot, per currency, inside the currency's posting
+ * section so no posting interleaves:
+ *
+ *  1. **Rebuild** balances and supply from the ledger — the caches are a
+ *     copy of the record, so this is a repair of a copy (logged), never a
+ *     write-up.
+ *  2. **Read every term and PROVE it**: the snapshot scan visited as many
+ *     records as the collection counts, every coin entry resolved a
+ *     currency and a number, no ledger row lacks a currency, and no
+ *     restore or record write moved under the read. Any failure posts
+ *     NOTHING and reports `incomplete` with the reason — a write-off is
+ *     irreversible, and one computed from a short read destroys money that
+ *     exists.
+ *  3. **Compare.** Supply above reality → one `drain` from the cash bridge,
+ *     category `write-off`, memo `boot audit` (the residual tier). Reality
+ *     above supply → post NOTHING, log an error, report `surplus`: an audit
+ *     that balanced itself would launder the duplication bug it found.
+ *  4. **Report** the time, the residual and the attributed tier (the
+ *     `shrinkage` rows since the newest write-off) — `reserve supply`'s
+ *     lines.
+ *
+ * `dryRun` reads and compares and posts, repairs and records nothing — the
+ * property test's identity check after every operation.
+ */
+async function bootAuditImpl(opts: { dryRun?: boolean } = {}): Promise<BootAuditReport[]> {
+  const reports: BootAuditReport[] = [];
+  for (const record of Currency.all()) {
+    let report: BootAuditReport;
+    try {
+      report = await auditCurrency(record.key, opts.dryRun === true);
+    } catch (err) {
+      // @quiet not swallowed: an audit that could not finish is INCOMPLETE —
+      // recorded with the error, and logged as one below. It never bricks a boot.
+      report = {
+        currency: record.key, at: Date.now(), outcome: "incomplete", residual: 0, surplus: 0,
+        attributed: { count: 0, sum: 0 }, repaired: 0, reason: `the audit failed: ${String(err)}`,
+      };
+    }
+    if (!opts.dryRun) {
+      bootAudits.set(record.key, report);
+      logBootAudit(report);
+    }
+    reports.push(report);
+  }
+  return reports;
+}
+
+/** One currency's audit — see {@link bootAuditImpl}. */
+async function auditCurrency(currency: string, dryRun: boolean): Promise<BootAuditReport> {
+  const report: BootAuditReport = {
+    currency,
+    at: Date.now(),
+    outcome: "incomplete",
+    residual: 0,
+    surplus: 0,
+    attributed: { count: 0, sum: 0 },
+    repaired: 0,
+    reason: null,
+  };
+  const incomplete = (reason: string): BootAuditReport => ({ ...report, outcome: "incomplete", reason });
+  if (!active()) return incomplete("no persistence");
+  return postings.run(currency, async () => {
+    // ── 1. the ledger, replayed ──
+    const rows = await LedgerEntry.find<LedgerEntry>({});
+    const unnamed = rows.find((r) => !r.currency);
+    if (unnamed) return incomplete(`ledger row ${unnamed.txId || unnamed._id || "?"} has no currency`);
+    const balances = new Map<string, number>();
+    let minted = 0;
+    let drained = 0;
+    const lanes: Record<string, { minted: number; drained: number }> = {};
+    let newestWriteOff = -Infinity;
+    for (const r of rows) {
+      if (r.currency !== currency) continue;
+      if (!Account.isSentinel(r.fromAccount)) balances.set(r.fromAccount, (balances.get(r.fromAccount) ?? 0) - r.amount);
+      if (!Account.isSentinel(r.toAccount)) balances.set(r.toAccount, (balances.get(r.toAccount) ?? 0) + r.amount);
+      if (r.kind === "mint" || r.kind === "drain") {
+        const lane = (lanes[r.category] ??= { minted: 0, drained: 0 });
+        if (r.kind === "mint") {
+          minted += r.amount;
+          lane.minted += r.amount;
+        } else {
+          drained += r.amount;
+          lane.drained += r.amount;
+        }
+      }
+      if (r.category === "write-off") newestWriteOff = Math.max(newestWriteOff, r.realAt || 0);
+    }
+    for (const r of rows) {
+      if (r.currency !== currency || r.category !== "shrinkage" || (r.realAt || 0) <= newestWriteOff) continue;
+      report.attributed.count += 1;
+      report.attributed.sum += r.amount;
+    }
+    if (!dryRun) report.repaired = await repairCopies(currency, balances, minted, drained, lanes);
+
+    // ── 2. every term, proved ──
+    const census = await takeCensus();
+    // ⭐ From here to the compare is ONE synchronous block: the residency,
+    // the live coin and the quiet check all describe the same instant.
+    if (census.records.length !== census.counted) {
+      return incomplete(`the snapshot scan read ${census.records.length} of ${census.counted} records`);
+    }
+    if (!census.stillQuiet()) return incomplete("a restore or a record write moved under the snapshot read");
+    const held = snapshotCoinOf(currency, census);
+    if (held.unreadable !== null) return incomplete(held.unreadable);
+    const live = liveCoinOf(currency);
+
+    // ── 3. compare ──
+    let accounts = 0;
+    for (const balance of balances.values()) accounts += balance;
+    const supply = minted - drained;
+    const reality = accounts + live.circulating + held.total;
+    if (reality > supply) {
+      return { ...report, outcome: "surplus", surplus: reality - supply };
+    }
+    if (supply === reality) return { ...report, outcome: "balanced" };
+    const residual = supply - reality;
+    if (!dryRun) {
+      await postWithin("drain", [
+        {
+          currency,
+          from: Account.CASH_BRIDGE,
+          to: Account.ISSUANCE,
+          amount: residual,
+          category: "write-off",
+          memo: "boot audit",
+        },
+      ]);
+    }
+    return { ...report, outcome: "written-off", residual };
+  });
+}
+
+/**
+ * Step 1's repair: every account row and the supply row made equal to the
+ * ledger's replay. Returns how many copies differed; each is logged.
+ */
+async function repairCopies(
+  currency: string,
+  balances: ReadonlyMap<string, number>,
+  minted: number,
+  drained: number,
+  lanes: Record<string, { minted: number; drained: number }>,
+): Promise<number> {
+  let repaired = 0;
+  const rows = await AccountBalance.find<AccountBalance>({ currency });
+  const seen = new Set<string>();
+  for (const row of rows) {
+    seen.add(row.accountId);
+    const replayed = balances.get(row.accountId) ?? 0;
+    if (row.balance === replayed && AccountBalance.cachedBalance(row.accountId) === replayed) continue;
+    console.warn(
+      `BankingLogic.bootAudit: account ${row.accountId} read ${row.balance} ` +
+        `(cache ${AccountBalance.cachedBalance(row.accountId)}); the ledger says ${replayed} — repaired`,
+    );
+    row.balance = replayed;
+    await row.save();
+    AccountBalance.putCached(row.accountId, replayed, currency);
+    repaired += 1;
+  }
+  for (const [accountId, replayed] of balances) {
+    if (seen.has(accountId) || replayed === 0) continue;
+    console.warn(`BankingLogic.bootAudit: account ${accountId} has ledger rows (${replayed}) and no account row`);
+  }
+  const cached = SupplyAggregate.cached(currency);
+  if (cached.minted !== minted || cached.drained !== drained) {
+    console.warn(
+      `BankingLogic.bootAudit: ${currency} supply read ${cached.minted - cached.drained}; ` +
+        `the ledger says ${minted - drained} — repaired`,
+    );
+    const [existing] = await SupplyAggregate.find<SupplyAggregate>({ currency });
+    const row = existing ?? new SupplyAggregate();
+    row.currency = currency;
+    row.minted = minted;
+    row.drained = drained;
+    row.lanes = lanes;
+    await row.save();
+    await SupplyAggregate.warm();
+    repaired += 1;
+  }
+  return repaired;
+}
+
+/** The audit's own line in the log — an incomplete read and a surplus are errors. */
+function logBootAudit(r: BootAuditReport): void {
+  const m = (minor: number): string => Money.of(minor, r.currency).renderSignFixed();
+  switch (r.outcome) {
+    case "balanced":
+      console.info(`BankingLogic.bootAudit: ${r.currency} in balance (${r.attributed.count} attributed write-off(s), ${m(r.attributed.sum)})`);
+      return;
+    case "written-off":
+      console.info(`BankingLogic.bootAudit: ${r.currency} — ${m(r.residual)} residual written off (${r.attributed.count} attributed, ${m(r.attributed.sum)})`);
+      return;
+    case "surplus":
+      console.error(`BankingLogic.bootAudit: ⚠ ${r.currency} OUT OF BALANCE — ${m(r.surplus)} more in the world than was ever issued. Not posted — this is a bug.`);
+      return;
+    case "incomplete":
+      console.error(`BankingLogic.bootAudit: ${r.currency} incomplete — nothing written off: ${r.reason ?? "no reason given"}`);
+      return;
+  }
 }
 
 /** A categorized read of one account's ledger — the bar's P&L instrument. */
@@ -3714,6 +3990,18 @@ export class BankingLogic extends ApiLogic {
   @CallSecurity(BankingApiCallers)
   public reconcile(currency: string): ReconcileResult {
     return reconcileImpl(currency);
+  }
+
+  /** See {@link BankingApi.bootAudit}. */
+  @CallSecurity(BankingApiCallers)
+  public async bootAudit(opts?: { dryRun?: boolean }): Promise<BootAuditReport[]> {
+    return bootAuditImpl(opts);
+  }
+
+  /** See {@link BankingApi.lastBootAudit}. */
+  @CallSecurity(BankingApiCallers)
+  public lastBootAudit(currency: string): BootAuditReport | null {
+    return bootAudits.get(currency) ?? null;
   }
 
   /** See {@link BankingApi.fullReconcile}. The complete audit (async). */

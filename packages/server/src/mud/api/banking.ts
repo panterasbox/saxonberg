@@ -48,6 +48,7 @@ import type {
   ProfitAndLoss,
   ReconcileResult,
   FullReconcileResult,
+  BootAuditReport,
   EscrowHoldResult,
 } from "../lib/banking/LedgerEntry";
 import type { Container } from "../lib/spatial/Container";
@@ -89,6 +90,8 @@ export type {
   LedgerEntryFields,
   ProfitAndLoss,
   ReconcileResult,
+  FullReconcileResult,
+  BootAuditReport,
   EscrowHoldResult,
   LedgerLeg,
   Charge,
@@ -396,7 +399,8 @@ export class BankingApi {
   /**
    * Cash genesis as a WITHDRAWAL: a `withdraw` leg from `accountId` to the
    * cash bridge plus the coin into `into`. Supply-neutral, floor-checked.
-   * The Arrival Note's principal and a branch's till float ride this;
+   * The Arrival Note's principal and an unbanked wage ride this (a till's
+   * float is a transfer to the branch's till account — money-sweep D9);
    * {@link issueCash} — the mint — survives for the test harness only.
    */
   @CallSecurity(DisburseCallers)
@@ -900,6 +904,31 @@ export class BankingApi {
     currency: string
   ): Promise<FullReconcileResult> {
     return logic().fullReconcile(currency);
+  }
+
+  /**
+   * ⭐⭐ **The boot audit** (money-sweep D9) — once per boot, after the
+   * world has read every snapshot and before the listener opens: per
+   * currency, rebuild the balances and supply from the ledger, PROVE every
+   * term was read, then write a shortfall off (one `drain` from the cash
+   * bridge, category `write-off`) or alarm on a surplus (never posted). An
+   * incomplete read posts nothing. `dryRun` posts, repairs and records
+   * nothing — a read of the identity.
+   *
+   * Gated to the boot root: the one caller is `AppBootstrap`.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf("boot"))
+  public static async bootAudit(opts?: { dryRun?: boolean }): Promise<BootAuditReport[]> {
+    return logic().bootAudit(opts);
+  }
+
+  /**
+   * The last boot audit of `currency` — when it ran, what it wrote off
+   * (the residual), the attributed tier since the previous write-off, or
+   * why it was incomplete or found a surplus. Null until the audit has run.
+   */
+  public static lastBootAudit(currency: string): BootAuditReport | null {
+    return logic().lastBootAudit(currency);
   }
 
   /**
