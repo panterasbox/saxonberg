@@ -20,7 +20,7 @@ import type { MqlManyResult, MqlOneResult } from '../../../../api/mql';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { Carrying, ReadiedOutcome } from '../../../../lib/slot/Carrying';
 import type { Container } from '../../../../lib/spatial/Container';
-import { ContainmentApi } from '../../../../api/containment';
+import { ContainmentApi, ContainmentError } from '../../../../api/containment';
 import { StackableApi, type ApplyQuantityResult } from '../../../../api/stackable';
 import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
@@ -653,7 +653,20 @@ export default class GetController extends CommandController<GetModel> {
     const named = operand.getPresentation();
     // ⭐ The one call: a carrier routes it (a hand, a pocket, a bag it
     // carries — asked above that the routing keeps it).
-    ContainmentApi.move(operand, giver);
+    try {
+      ContainmentApi.move(operand, giver);
+    } catch (err) {
+      // ⭐ What it lies in may keep it (a bank's till: its coin leaves only
+      // through the teller) — refused in the container's own words, never
+      // "Something went wrong" (money-sweep review).
+      const said = err instanceof ContainmentError && err.reason === 'refused-by-container'
+        ? ((err.facts as { said?: string } | undefined)?.said ?? '')
+        : '';
+      if (said === '') throw err;
+      context.note({ kind: 'controller-rejected', reason: 'refused-by-container', detail: said });
+      MessageApi.scene(giver).topic('sense.survey').toSelf(Mml.fromMarkup(said)).send();
+      return false;
+    }
     const merged = operand.isDestroyed();
     // Custody returns to a pair of hands; `move` records it (`inventory`).
     // Picking up a good you do not hold title to is theft — permitted and

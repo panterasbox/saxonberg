@@ -59,6 +59,13 @@ class Rack extends ContainerMixin(ContainableMixin(NamedMixin(Idea))) {
   static _mixinName = 'Rack';
 }
 
+/** A rack that keeps what is in it — the bank's till's shape (money-sweep review). */
+class SecuredRack extends Rack {
+  public canRemoveContainable(): { ok: false; reason: string } {
+    return { ok: false, reason: 'The till is secured — withdraw through the teller.' };
+  }
+}
+
 const COIN_PATH = '/obj/item/Coin';
 
 function stubCoinClone() {
@@ -226,6 +233,34 @@ describe('GetController — bareword path (no quantity)', () => {
     // Not immovable — only unpocketable. The remodel still lands.
     ContainmentApi.move(bench, other);
     expect(bench.getContainer()).toBe(other);
+  });
+
+  // ⭐ money-sweep review: `get zorkmids` in a bank reached the till's coin,
+  // and its veto came out as "Something went wrong".
+  it('refuses what its container keeps, in the container\'s own words — never a throw', async () => {
+    const loc = makeStuff(() => new Place());
+    const giver = makeStuff(() => new TestGiver());
+    ContainmentApi.move(giver, loc);
+    const till = makeStuff(() => new SecuredRack());
+    ContainmentApi.move(till, loc);
+    const sword = makeStuff(() => {
+      const s = new Sword();
+      s.setName('sword');
+      return s;
+    });
+    ContainmentApi.move(sword, till);
+
+    const controller = makeStuff(() => new GetController());
+    const ctx = makeContext(giver, loc);
+    await TestHarnessApi.actAs(ctx.commandGiver, () => controller.execute(makeModel(makeResult([sword], 'sword')), ctx));
+    expect(sword.getContainer()).toBe(till);
+    expect(ctx.getNotes()).toContainEqual(
+      expect.objectContaining({
+        kind: 'controller-rejected',
+        reason: 'refused-by-container',
+        detail: 'The till is secured — withdraw through the teller.',
+      }),
+    );
   });
 
   // ⭐ `get crock from kiln`: only what is in the named source is taken.

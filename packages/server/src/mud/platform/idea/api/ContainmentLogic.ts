@@ -876,8 +876,15 @@ function arrivalWords(item: ContainableStuff, to: Stuff, r: ArrivalRefusal): str
 function assertVetoOk(result: VetoResult | undefined, hookName: string): void {
   if (!result) return;
   if (result.ok) return;
+  // ⭐ A container's veto says what it is for (the till: "withdraw through
+  // the teller") — carried as the `refused-by-container` facts a caller
+  // words, the same line `put` speaks on arrival (money-sweep review).
+  const container = hookName === 'canRemoveContainable' || hookName === 'canAddContainable';
   throw new ContainmentError(
     `${hookName} veto: ${result.reason}`,
-    { cause: { hookVeto: result, hookName } }
+    {
+      cause: { hookVeto: result, hookName },
+      ...(container ? { reason: 'refused-by-container', facts: { said: result.reason } } : {}),
+    }
   );
 }
