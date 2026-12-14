@@ -491,7 +491,7 @@ yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can 
 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.
 2. ~~**The binomial renames**~~ → elf **_Homo longaevus_** (was *eldarinus*), dwarf **_Homo robustus_** (was *khazadicus*), halfling **_Homo parvus_** (was *periannath*) — named for the body's one idea, never for where a people lives (that is culture). The owner, 2026-12-13: *"go with longaevus, robustus, parvus."*
-3. ~~**The playable seam**~~ → **the char-gen list stays the seam** — the `species:` list in the platform pack's char-gen settings; a promotion is one line there, decided by whoever holds those settings (the PM at alpha). A species row carries no playable mark: the kit is one curated decision with one holder. The owner, 2026-12-13: *"keep the list."*
+3. ~~**The playable seam**~~ → **the char-gen list stays the seam** — the `species:` list in char-gen's roster file (today kernel config beside the starting outfit, not a settings document — the survey corrected this); a promotion is one line there, decided by whoever holds that file (the executive, the PM at alpha). A species row carries no playable mark: the kit is one curated decision with one holder. The owner, 2026-12-13: *"keep the list."*
 4. ~~**Reconciling race.md's "without ranking"**~~ → rewritten as **diversity, not fairness** (race.md § *Why species differ*; the owner, 2026-12-13: *"yeah rewrite it that way"*): difference comes from the physics, never a modifier; a species may be better at a task and pays elsewhere; refused — an authored bonus, personality as biology, a reputation stat, a task closed to a species its body could do.
 
 ## Open questions (for requirements)
