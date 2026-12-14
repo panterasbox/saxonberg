@@ -33,7 +33,7 @@ It never plays a character (conduct rule 8; the slate § 3a).
 - **No MCP exists**; agents drive the live client through a browser today.
 
 **Therefore what is genuinely new here is:** the access token (issue, list, revoke, scoped, with an extent and an
-expiry) as the backend's second way in; acting as your character without a game tab open; versions on reads and writes;
+expiry) as the backend's second way in; the MCP logging your character in as a real game connection; versions on reads and writes;
 the *through an agent* mark on the record; and the MCP program with its five tools. The five tools themselves wrap what
 the CMS and the game connection already do.
 
@@ -41,8 +41,12 @@ the CMS and the game connection already do.
 
 - A person can issue, list and revoke **access tokens** in the game, each scoped to what it may do and where.
 - An agent holding a token can **browse, read, write and check** the trees exactly as its character could through the
-  CMS, with no game tab open.
+  CMS, through the character the MCP has logged in.
 - An agent can **run a command** as the character and read the answer, inside the token's extent.
+- **Nothing acts unless the character is logged in**: the MCP logs the character in when it starts (you arrive, as at
+  any login) and every tool acts through that character; when the MCP exits, the character leaves (owner, 2026-12-13:
+  *"you should have to be logged in to do anything"*).
+- **The game knows an agent's command from a hand's**, and a command can refuse agents.
 - Two writers can **never silently overwrite** each other: a write names the version it read.
 - The record tells **a hand from an agent**: every act through a token is the character's, marked with the token.
 - Nothing an agent does is beyond what the character may do; a leaked token is bounded by its scopes, extent and expiry.
@@ -139,6 +143,7 @@ write code /platform/… (write:source, but no title + wizard)       → Not sav
 run "look" (outside the extent)                                    → Refused: this token runs only within /world/hinkley/lot-7.
 any tool (revoked)                                                 → Refused: the token "laptop" is revoked.
 run "look"                                                         → the same lines you would see, then the outcome.
+run "say hello" (a command that refuses agents)                   → Refused: `say` can't be run through an agent.
 ```
 
 ⚖ **A command that asks a question** returns the question as text, and the next `run` is the answer, the same as
@@ -217,7 +222,7 @@ and the character leaves as at a logout.
 **Owed to the law, not built here:** a provision on acting through agents and tokens, and on who holds a token at the
 root — the Compact has none.
 
-**The author's surface:** the five tools' names, schemas and descriptions are the contract an agent reads.
+**The author's surface:** the five tools' names, schemas and descriptions are the contract an agent reads. A command's view can declare that it **refuses agents**; the refusal reads *"Refused: `<verb>` can't be run through an agent."*
 
 **Who carries it:** players only — a token is an account's, issued for one of its characters. NPCs hold none
 (commissioned LLM work is an NPC acting as itself; § 3a).
@@ -228,6 +233,13 @@ root — the Compact has none.
 
 ## Surface decisions
 
+- ⚖ **You must be logged in to do anything** — no bodiless stand-in: the MCP logs your character in and every tool acts
+  through it (owner, 2026-12-13).
+- ⚖ **Commands are allowed through the MCP unless their view refuses agents** (owner, 2026-12-13: *"some commands refuse
+  mcp"*; opt-out). Refused in this build, by lens 4 (*players stay players*: what IS playing is refused, operating and
+  administering stay open): combat (`fight` and its acts), votes (`poll vote`, a juror's vote, any ballot), speech and
+  emotes (`say`, `shout`, `whisper`, emotes, `tell`/`dm`, chat lines), and `token`. An author can mark any verb they
+  write the same way.
 - ⚖ **Source writes only with the pen** (owner, 2026-12-13).
 - ⚖ **A source token has the same defaults as any other** (owner, 2026-12-13, reading § 3b.1's *"expires sooner, scoped to an extent"*: same as others).
 - ⚖ **A write scope per tree** — `write:content`, `write:document`, `write:source` (owner, 2026-12-13).
@@ -276,8 +288,10 @@ On this worktree's own world, the MCP program pointed at it. `player` = player v
 5. **The CMS and the agent** (`instant`, staged): a save through the CMS's web API after the agent's write, using the
    old version, is refused the same way.
 6. **Diagnostics** (`instant`, player): write a broken row; `diagnostics` shows what broke; fix it.
-7. **Run** (`instant`, player): with no game tab open, `run "look"` returns the room's lines; the room saw the character
+7. **Run** (`instant`, player): with no game tab open, the MCP starts and logs the character in; `run "look"` returns the room's lines; the room saw the character
    arrive; the MCP disconnects and the character leaves.
+7b. **Refused through an agent** (`instant`, player): `run "say hello"` is refused, *can't be run through an agent*;
+    the same `say` typed in a game tab works.
 8. **Extent** (`instant`, player): `run` a verb outside the lot: refused, *runs only within …*.
 9. **Documents** (`instant`, player): a token without `write:document` cannot save a document in the lot's document tree (*this token cannot write documents*); with it, the save passes under the shipped title gate.
 10. **Source** (`instant`, staged): a token with `write:source` on a character with no title over a code path: the write
