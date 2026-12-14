@@ -452,8 +452,8 @@ capabilities, never classes** (`lint:material-classes`). `Species` today is the 
 | ⭐ **`Sentience`** — it can suffer | *(missing)* | welfare: what harm means to it; what cruelty, the clean kill and game law read ([bestiary-slate](./bestiary-slate.md) § 1) |
 | ⭐ **`Personhood`** — you can bargain with it | the `sentient: true` flag | name banks, the faculty profile, Compact eligibility, terms, consent, blame |
 | ⭐ **`Mind`** — it has a mind | *(missing — the meter reads `sentient`)* | what the equanimity meter needs: whether fear and calm happen in it at all ([mind-slate](../engine/mind-slate.md)). Its own capability, not folded into `Sentience` (the owner, 2026-12-13: *"make Mind its own capability"*) — a wolf has one, a peace lily does not |
-| ⭐ **`Temperament`** — its trait baseline | *(new — § Species temperament)* | the baseline; **how it applies falls out** — with `Personhood` a fading seed, without it a resting point. No flag |
-| **`Vision`**, **`Olfaction`**, later `Hearing`, `Touch`, `Taste` | `visionProfile`, `olfactoryProfile` | each sense's profile |
+| ~~`Temperament`~~ → a field of **`Mind`** (consolidated below) | *(new — § Species temperament)* | where a kind's traits start or rest; with `Personhood` a fading seed, without it a resting point |
+| **`Senses`** — one capability, five channels (vision · hearing · smell · touch · taste; consolidated below) | `visionProfile`, `olfactoryProfile`, `palate` | each present channel's profile; absent is absent |
 | **`Scent`** — what its body smells of | race.md § *What a kind of body smells of* | the smell it gives off |
 | **`Sleep`** | the sleep fields; the construct's `sleeps: false` | absent is absent — a construct has none |
 | **`Handling`** | the pets' dials on `Species` ([pets.md](../../subsystems/pets.md)) | handling range, biddability |
@@ -474,7 +474,7 @@ The twelve: Personhood · Sentience · Mind · Senses · Sleep · Tractability �
 NaturalWeapons · Gait · field marks (on every rung of the tree).
 
 **Species classes say what the creature is** — kingdom-level (`Animal`, `Plant`, `Fungus`, `Construct`) and a **people** class
-composing `Personhood`, `Sentience` and `Temperament`; consumers still ask `MixinApi.hasPersonhood(species)`, never the class.
+composing `Personhood`, `Sentience` and `Mind`; consumers still ask `MixinApi.hasPersonhood(species)`, never the class.
 
 - ⭐ **The rename dissolves.** There is no flag to rename — two capabilities were folded into one boolean. A tiger composes
   `Sentience` without `Personhood`; every people composes both.
@@ -518,10 +518,10 @@ yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can 
 
 ### ⭐ What this build adds to the body (2026-12-13) **[DECIDED — the owner]**
 
-- **Every sense is a capability** — `Vision`, `Olfaction`, `Hearing`, `Touch`, `Taste`. The owner: *"touch and taste in would be
+- **Every sense is a channel of `Senses`** — vision, hearing, smell, touch, taste (one capability since the fold). The owner: *"touch and taste in would be
   nice … we should handle all senses."* The five channels already exist ([senses.md](../../subsystems/senses.md) — `look`,
   `listen`, `smell`, `feel`, `taste`, each a channel any thing can carry a detail for); what a species lacks today is **how
-  well its kind perceives on each**. `Taste` absorbs today's `palate`; `Touch` is new (how fine, how much cold, heat and pain it
+  well its kind perceives on each**. taste absorbs today's `palate`; touch is new (how fine, how much cold, heat and pain it
   registers — a construct registers damage without suffering it, § *A constructed person suffers*).
 - **Sizes for the six** that fall back to the human's.
 - **The anatomy the marks point at** — tails, horns, hooves, scales — so field marks and portraits read the body, not a guess.
@@ -553,8 +553,8 @@ Linnaean folder is empty, and cat, wolf and the fish sit at no folder at all).
 | "can it suffer" | nothing | **genuinely new** — `Sentience` (searched: sentien · suffer · welfare · cruel · pain) |
 | how a kind sleeps | `sleeps` + five sleep fields + `circadianBand` → `SleepHabit` | **move** to `Sleep`; `sleeps: false` goes |
 | sight · smell · taste | `visionProfile` (`Actor.getVisionProfile`) · `olfactoryProfile` (`Olfactory`, `Bonded`) · `palate` (`Palate`) | **move** to `Vision` · `Olfaction` · `Taste` |
-| hearing | one constant, `Sound.DEFAULT_HEARING_THRESHOLD_DB` (two readers) | **generalize**: the constant becomes the fallback of a `Hearing` profile |
-| touch | `TouchModality` / `Touch` bands; nothing about the feeler | **genuinely new** profile — `Touch` (searched: touch · tactile · feel · acuity) |
+| hearing | one constant, `Sound.DEFAULT_HEARING_THRESHOLD_DB` (two readers) | **generalize**: the constant becomes the fallback of the hearing channel's profile in `Senses` |
+| touch | `TouchModality` / `Touch` bands; nothing about the feeler | **genuinely new** profile — the touch channel in `Senses` (searched: touch · tactile · feel · acuity) |
 | what a body smells of | `Species.smells` (`SmellModality`) | **move** to `Scent` |
 | the pets' dials | `handlingRange`, `biddability`, `feedingStyle` (`Handling`, `Bonded`, `HerdRegistry`) | **move** to `Handling` |
 | what it needs of a water | `habitat`, `habitatByStage`, `fitIn`, `toleranceIn` | **move** to `Habitat` |
@@ -575,7 +575,7 @@ Linnaean folder is empty, and cat, wolf and the fish sit at no folder at all).
 | the playable list | `config/char-gen.yaml` `species:` (`EmbodyController.loadConfig`) | **reuse** (the seam, per the owner) |
 | staging a state | `testharness` (`species`, `trait`, `mind`, `daylight-pin`, `clock-advance`) | **reuse**; one subcommand owed (a competence band) |
 
-**Genuinely new, in short:** `Sentience`, the `Hearing` and `Touch` profiles, `Temperament`, field marks and folk
+**Genuinely new, in short:** `Sentience`, the hearing and touch profiles in `Senses`, the temperament field of `Mind`, field marks and folk
 names on the tree's rungs, the rung read itself, the known-by-sight list, `depicts` and the recipe.
 
 ## Open questions (for requirements)
