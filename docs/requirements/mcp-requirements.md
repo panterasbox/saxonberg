@@ -195,7 +195,7 @@ tree / read / diagnostics (outside the extent)   → Refused: this token reaches
 write … (outside the extent)                     → Not saved: this token reaches only /world/hinkley/lot-7.
 any tool (expired)                               → Refused: the token "laptop" expired on 12 January.
 any tool (a secret the game does not know)       → Refused: the game does not know this token.
-run "token issue …"                              → Refused: a token cannot issue a token.
+run "token issue …"                              → Refused: `token` can't be run through an agent.
 write code … (saved, but it does not compile)    → Saved, but not live: <what broke>. Now version 9c41d07e.
 ```
 
@@ -213,7 +213,7 @@ hashed.
 **Costs and who may:** free. Any person may issue tokens for their own character. ⚖ `write:source` adds no trust: a
 code write passes only where the character itself holds title and the wizard flag over the path — the token is the
 character's own pen, never more (owner, 2026-12-13). ⚖ A token's `run` reaches only what its character could do, only
-inside its extent; an office's acts through a token are that office's acts, marked (the autopen) (owner, 2026-12-13).
+inside its extent; an office's acts through a token are that office's acts, marked as the office's act (owner, 2026-12-13).
 
 **What happens on its own:** a token stops working at its expiry; an MCP's game connection drops when the program exits
 and the character leaves as at a logout.
@@ -270,7 +270,7 @@ root — the Compact has none.
 - **4 Values.** Players stay players (decided 11-29); the token's scopes are the line, not an honor rule.
 - **5 Continuity.** The token is the account's, not a device's; it survives a restart.
 - **6 Economy.** Nothing is bought or sold; an agent's work is the character's labor (authorship), never play.
-- **7 Governance.** An office acting through a token is still the office (the autopen); the law owes a provision; a
+- **7 Governance.** An office acting through a token is still the office, marked as the office's act; the law owes a provision; a
   leaked token is bounded by scope, extent and expiry.
 
 ## The drive
