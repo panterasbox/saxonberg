@@ -235,7 +235,7 @@ have to be un-stamped then — review-questions P2's mirror). Read by path on fi
 | `folkName`, `marks` | Species base, Clade | ⚠ most rows at first: authored for the kit, the lounge's creatures, the everyday animals and their rungs (~45 nodes of ~115) — **P2 flag F3** |
 | `clade` | Species base | none (stated on kinds, inherited) |
 | `parent` | Clade | the four kingdoms |
-| `temperament` | `Temperament` (Animal, Person, ConstructedPerson) | the sixteen peoples author it; of ~40 animal rows only those the build writes (the lambret and the drive's dog, cat and cattle) — a data gap under arm (d), **P2 flag F4** |
+| `temperament` | `Temperament` (Animal, Person, ConstructedPerson) | the sixteen peoples author it; of ~40 animal rows only those the build writes (the lambret only — G6) — a data gap under arm (d), **P2 flag F4** |
 | `hearingProfile`, `touchProfile` | `Hearing`, `Tactility` (Fauna and below, ConstructedPerson, Spirit) | all but the rows the kit differentiates (elf, troll, a handful) — the requirements' own default (*perceives as a human does*), **P2 flag F5** |
 | `learned`, `toldBy`, `believedKind` | recognition records | `believedKind` empty on records about persons |
 | `depicts`, `recipe`, `recipeParent` | `MediaAsset` | `recipeParent` empty on the species plates (they are roots) |
