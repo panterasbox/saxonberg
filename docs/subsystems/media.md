@@ -117,7 +117,11 @@ drift detectable when the model an image was rendered from changes;
 than vN"; `prompt` + `model` + `size`/`quality` make a regenerate
 deterministic. All fields are scalars (no marshaller wired).
 
-## Generation: model-driven, one house style
+## Generation: model-driven
+
+> ⚠ **Superseded 2026-12-11 → 2026-12-12:** the *one house style* below is replaced by **a pen per subject, chosen for a
+> reason, and a label on every image** — [image-provenance-slate](../slates/platform/image-provenance-slate.md). The
+> Deco strings below remain the record of how the 2026-12-11 alpha set was made (its label: *school of Art Deco*).
 
 Images are generated **from the internal model**, not hand-written
 prompts — the same composed state the `look` pipeline reads (a location's
