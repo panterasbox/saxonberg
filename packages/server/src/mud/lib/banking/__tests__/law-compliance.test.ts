@@ -49,14 +49,14 @@ describe("Law 1 — count, don't price (no worth on goods)", () => {
   it("a coin carries its currency entry, not a readable worth property", () => {
     const coin = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.setCurrency("zorkmid");
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, "/stuff/thing/Coin");
     coin.setMass(Quantity.of(0.008, "kg"));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coin.quantity = 10;
+    coin._stampForTesting({ quantity: 10 });
     // the entry is identity; there is no worth/value/price on the good
     expect(coin.getCurrency()).toBe("zorkmid");
     for (const banned of ["worth", "value", "price"]) {
@@ -92,14 +92,14 @@ describe("Law 2 — never tax absence (no idle fee / decay)", () => {
     await BankingApi.mint(acct, Money.of(1000, BankingApi.compactCurrency()));
     const coin = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.setCurrency("zorkmid");
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, "/stuff/thing/Coin");
     coin.setMass(Quantity.of(0.008, "kg"));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coin.quantity = 50;
+    coin._stampForTesting({ quantity: 50 });
 
     expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(1000);
 

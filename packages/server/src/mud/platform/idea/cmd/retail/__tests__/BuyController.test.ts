@@ -116,7 +116,7 @@ function stubClones(): void {
     }
     const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.setCurrency("zorkmid");
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, path);
     c.setMass(Quantity.of(0.008, "kg"));

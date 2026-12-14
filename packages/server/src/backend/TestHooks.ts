@@ -115,6 +115,9 @@ import { AccessApi } from '../mud/api/access';
 import { CompactApi } from '../mud/api/compact';
 import { StuffApi } from '../mud/api/stuff';
 import { MixinApi } from '../mud/api/mixin';
+import { BankingApi } from '../mud/api/banking';
+import { Currency } from '../mud/lib/banking/Currency';
+import { Money } from '../mud/lib/banking/Money';
 import type { Stuff } from '../mud/lib/stuff/Stuff';
 import { ContainmentApi } from '../mud/api/containment';
 import { ContractApi } from '../mud/api/contract';
@@ -1140,6 +1143,12 @@ export class TestHooks {
    * `dataOverlay`): a lump of ore whose grade the face stamps at `hew`
    * is handed with one, or the smelt finds no metal in it (run 31).
    *
+   * ⭐ **Coin is issued, never cloned** (money-sweep D6): a currency's coin
+   * row is handed through the reserve's issuance — `data` names the
+   * `currency` (default: the Compact's) and the `quantity` of pieces, and
+   * nothing else — so the supply line moves by what was handed, exactly as
+   * any other issue would.
+   *
    * @returns the thing's stuff id
    */
   public static async handCharacter(
@@ -1156,6 +1165,21 @@ export class TestHooks {
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       const body = avatar as unknown as Stuff;
       if (!MixinApi.isContainer(body)) throw new Error(`'${handle}' cannot hold anything`);
+      const issued = Currency.all().find((c) => c.coinRow === templatePath);
+      if (issued) {
+        const { currency = BankingApi.compactCurrency(), quantity = 1, ...rest } = (data ?? {}) as {
+          currency?: string;
+          quantity?: number;
+        } & Record<string, unknown>;
+        if (Object.keys(rest).length > 0) {
+          throw new Error(
+            `coin is handed by currency and quantity only — not ${Object.keys(rest).join(', ')}`
+          );
+        }
+        const minor = quantity * Currency.soleDenomination(currency).valueMinor;
+        const coin = await BankingApi.issueCash(body, Money.of(minor, currency), 'float');
+        return coin.stuffId;
+      }
       const thing = await StuffApi.clone<Stuff>(
         templatePath,
         undefined,

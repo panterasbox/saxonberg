@@ -213,10 +213,10 @@ describe('GiveController', () => {
       ContainmentApi.move(iffy, loc);
       const purse = makeStuffAtPath(() => {
         const c = new Coin();
-        c.setCurrency('zorkmid');
+        c._stampForTesting({ currency: 'zorkmid' });
         return c;
       }, '/stuff/thing/Coin');
-      purse.quantity = 10_000; // ⊙100 — raw fixture state (setQuantity is gated)
+      purse._stampForTesting({ quantity: 10_000 }); // ⊙100 — raw fixture state (setQuantity is gated)
       ContainmentApi.move(purse, giver);
 
       const controller = makeStuff(() => new GiveController());

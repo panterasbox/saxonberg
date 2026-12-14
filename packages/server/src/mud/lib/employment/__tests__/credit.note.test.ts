@@ -136,7 +136,7 @@ describe("the Arrival Note and the standing facility", () => {
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
       makeStuffAtPath(() => {
         const coin = new Coin();
-        coin.setCurrency("zorkmid");
+        coin._stampForTesting({ currency: "zorkmid" });
         return coin;
       }, path)) as unknown as typeof StuffApi.clone);
     withRows({

@@ -40,9 +40,22 @@ import { Account } from "../Account";
 import AccountBalance from "../AccountBalance";
 import { Refusal } from "../../errors";
 import { Collections } from "../../../../backend/PersistenceManager";
-import { makeStuffAtPath, withRootContext } from "../../security/__tests__/test-setup";
-import { col, installBankingHarness, teardownBankingHarness } from "./banking-test-harness";
+import {
+  makeStuffAtPath,
+  makeStuffAtPathAsync,
+  withRootContext,
+} from "../../security/__tests__/test-setup";
+import { CompactApi } from "../../../api/compact";
+import TemplateApplier from "../../../platform/idea/TemplateApplier";
+import {
+  col,
+  installBankingHarness,
+  teardownBankingHarness,
+  asModule,
+  DOOR_CALLERS,
+} from "./banking-test-harness";
 
+const COIN_ROW = "/stuff/thing/Coin";
 const DAVE = "/platform/agent/Avatar/dave";
 const IFFY = "/platform/agent/Avatar/iffy";
 
@@ -205,7 +218,7 @@ const OPERATIONS: Record<string, Operation> = {
     refusable(async () => {
       const n = amountFrom(rand);
       const from = w.bare[Math.floor(rand() * w.bare.length)]!;
-      await BankingApi.drain(from, zm(n), "property");
+      await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain(from, zm(n), "property"));
       return -n;
     }),
   transfer: (w, rand) =>
@@ -268,7 +281,84 @@ const OPERATIONS: Record<string, Operation> = {
     ContainmentApi.move(part as never, actorAt(to) as never);
     return 0;
   },
+  // ── W2: only the reserve makes coin (D6, D7) ──
+  override: async (w, rand) => {
+    const n = amountFrom(rand);
+    const to = w.bare[Math.floor(rand() * w.bare.length)]!;
+    await asGovernor(DOOR_CALLERS.overrideController, () => BankingApi.override(to, zm(n), "property"));
+    return n;
+  },
+  retire: (w, rand) =>
+    refusable(async () => {
+      const n = amountFrom(rand);
+      const from = w.bare[Math.floor(rand() * w.bare.length)]!;
+      await asGovernor(DOOR_CALLERS.retireController, () => BankingApi.retire(from, zm(n), "property"));
+      return -n;
+    }),
+  windowAdvance: async (w, rand) => {
+    const n = amountFrom(rand);
+    const to = w.bare[Math.floor(rand() * w.bare.length)]!;
+    await asModule(DOOR_CALLERS.contractLogic, () => BankingApi.windowAdvance(to, zm(n), "c-property"));
+    return n;
+  },
+  windowRepay: async (w, rand) => {
+    // Clamped to what the bank holds (W5 makes it return what it drained).
+    const n = amountFrom(rand);
+    const from = w.bare[Math.floor(rand() * w.bare.length)]!;
+    const drained = Math.min(n, AccountBalance.cachedBalance(from));
+    await asModule(DOOR_CALLERS.contractLogic, () => BankingApi.windowRepay(from, zm(n), "c-property"));
+    return -drained;
+  },
+  disburse: (w, rand) =>
+    refusable(async () => {
+      const who = rand() < 0.5 ? DAVE : IFFY;
+      const n = amountFrom(rand);
+      await asModule(DOOR_CALLERS.contractLogic, () =>
+        BankingApi.disburse(w.people[who]!, actorAt(who) as unknown as Stuff & Container, zm(n), "arrival"),
+      );
+      return 0;
+    }),
+  "clone a coin (refused at birth)": async () => {
+    await expect(makeStuffAtPathAsync(() => new Coin(), COIN_ROW)).rejects.toBeInstanceOf(Refusal);
+    // The helper registers before the hook runs (a real clone unregisters
+    // on the throw): take the refused blank back out of the world.
+    for (const c of StuffApi.findAllByTemplatePath(COIN_ROW)) {
+      if (MixinApi.isCash(c) && c.getCurrency() === "") StuffApi.destruct(c);
+    }
+    return 0;
+  },
+  "assign a purse's value (sealed)": async () => {
+    for (const who of [DAVE, IFFY]) {
+      const purse = (actorAt(who) as unknown as Stuff & Container).getContents().find((c) => MixinApi.isCash(c));
+      if (!purse) continue;
+      expect(() => {
+        (purse as unknown as { quantity: number }).quantity = 1_000_000;
+      }).toThrow(/sealed/);
+    }
+    return 0;
+  },
+  "go-live on the coin row": async () => {
+    const applier = makeStuffAtPath(() => new TemplateApplier(), "/test/applier");
+    for (const coin of StuffApi.findAllByTemplatePath(COIN_ROW)) {
+      await applier.apply(coin, { keywords: ["coin"], quantity: 1, denomination: 100 }, { mode: "go-live" });
+    }
+    StuffApi.destruct(applier);
+    return 0;
+  },
 };
+
+/**
+ * ⭐ The Governor, acting through a reserve verb (D7): the door's caller is
+ * the verb's module and the acting author holds the seat (the seat is
+ * stubbed to answer yes for this one principal only).
+ */
+function asGovernor<T>(moduleId: string, fn: () => Promise<T>): Promise<T> {
+  return asModule(moduleId, () => {
+    ExecutionContextApi.tagActingAuthor(GOVERNOR);
+    return fn();
+  });
+}
+const GOVERNOR = { name: "the governor" };
 
 /**
  * ⚠ Coin operations race only from W3: a split re-checks its source after
@@ -280,6 +370,13 @@ const SEQUENTIAL_UNTIL_W3: ReadonlySet<string> = new Set([
   "pay in coin across the bridge",
   "pay in coin hand to hand",
   "give part of a purse",
+  "disburse",
+  "clone a coin (refused at birth)",
+  "assign a purse's value (sealed)",
+  "go-live on the coin row",
+  // Not coin, but its declared amount is read before it posts: W5 makes
+  // `windowRepay` return what it drained, and then it may race.
+  "windowRepay",
 ]);
 
 /** Fund the two people so a transfer has something to move. */
@@ -322,6 +419,7 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
     actors.clear();
     installBankingHarness();
     stubCoinClone();
+    vi.spyOn(CompactApi, "holdsOffice").mockImplementation(async (who) => who === (GOVERNOR as never));
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -397,8 +495,8 @@ describe("⭐⭐ the order of postings (money-sweep D1) — racing pairs", () =>
   it("⭐ two whole-balance spends from one account: one posts, one refuses insufficient-funds", async () => {
     await BankingApi.mint("acct-shop", zm(1000), "harness");
     const [first, second] = await Promise.allSettled([
-      BankingApi.payTerms("acct-shop", "acct-supplier", zm(1000), "terms"),
-      BankingApi.payTerms("acct-shop", "acct-other", zm(1000), "terms"),
+      asModule(DOOR_CALLERS.powerLedger, () => BankingApi.payTerms("acct-shop", "acct-supplier", zm(1000), "terms")),
+      asModule(DOOR_CALLERS.powerLedger, () => BankingApi.payTerms("acct-shop", "acct-other", zm(1000), "terms")),
     ]);
     const outcomes = [first!, second!];
     expect(outcomes.filter((o) => o.status === "fulfilled")).toHaveLength(1);

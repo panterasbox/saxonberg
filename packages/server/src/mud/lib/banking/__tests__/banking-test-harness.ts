@@ -19,6 +19,7 @@ import { WorldClockApi } from "../../../api/worldclock";
 import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../config/AppSettings";
+import { asModule } from "../../security/__tests__/test-setup";
 
 let stores: Map<string, Map<string, Record<string, unknown>>>;
 let idCounter = 0;
@@ -135,3 +136,14 @@ export function teardownBankingHarness(): void {
   SupplyAggregate._resetForTesting();
   StuffApi.clearAll();
 }
+
+
+export { asModule };
+
+/** The modules the reserve's doors name (money-sweep D7), for {@link asModule}. */
+export const DOOR_CALLERS = {
+  powerLedger: "/system/energy/idea/PowerLedger",
+  contractLogic: "/platform/idea/api/ContractLogic#ContractLogic",
+  overrideController: "/platform/idea/cmd/banking/reserve/ReserveOverrideController",
+  retireController: "/platform/idea/cmd/banking/reserve/ReserveRetireController",
+} as const;

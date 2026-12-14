@@ -452,7 +452,7 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
       // `issueCash` mints coin for the buyer's float.
       const c = makeStuffAtPath(() => {
         const coin = new Coin();
-        coin.setCurrency('zorkmid');
+        coin._stampForTesting({ currency: 'zorkmid' });
         return coin;
       }, path);
       c.setMass(Quantity.of(0.008, 'kg'));

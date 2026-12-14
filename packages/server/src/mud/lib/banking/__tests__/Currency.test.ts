@@ -26,6 +26,7 @@ const FIXTURE: CurrencyRecord = {
   governorOffice: "test-mint-governor",
   minorPerUnit: 1,
   denominations: [{ valueMinor: 1, massKg: 0.001, label: "chit" }],
+  coinRow: "/stuff/thing/Coin",
 };
 
 describe("Currency — the shipped record", () => {

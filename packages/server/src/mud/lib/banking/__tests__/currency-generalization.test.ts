@@ -29,6 +29,8 @@ import { Account } from "../Account";
 import {
   installBankingHarness,
   teardownBankingHarness,
+  asModule,
+  DOOR_CALLERS,
 } from "./banking-test-harness";
 
 const ZM = "zorkmid";
@@ -43,6 +45,7 @@ const TEST_RECORD: CurrencyRecord = {
   governorOffice: "test-mint-governor",
   minorPerUnit: 1,
   denominations: [{ valueMinor: 1, massKg: 0.001, label: "chit" }],
+  coinRow: "/stuff/thing/Coin",
 };
 
 /** Point the whole world at the fixture currency. */
@@ -89,7 +92,7 @@ describe("⭐⭐ acceptance — the substrate does not know the zorkmid", () => 
     expect(BankingApi.moneySupply(ZM).minor).toBe(0);
 
     // ── drain ───────────────────────────────────────────────────────────
-    await BankingApi.drain("acct-b", tc(50), "sink");
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("acct-b", tc(50), "sink"));
     expect(BankingApi.moneySupply(TEST_CURRENCY).minor).toBe(1200);
     expect(BankingApi.moneySupply(ZM).minor).toBe(0);
 
@@ -181,7 +184,7 @@ describe("⚠⚠ a ledger leg may never cross currencies — permanent", () => {
     await BankingApi.mint("t1", Money.of(300, TEST_CURRENCY), "seed");
     await BankingApi.mint("z2", Money.of(100, ZM), "more");
     await BankingApi.mint("t2", Money.of(50, TEST_CURRENCY), "more");
-    await BankingApi.drain("z2", Money.of(25, ZM), "sink");
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("z2", Money.of(25, ZM), "sink"));
 
     expect(BankingApi.moneySupply(ZM).minor).toBe(575);
     expect(BankingApi.moneySupply(TEST_CURRENCY).minor).toBe(350);
@@ -220,7 +223,7 @@ describe("conservation is per-currency in the supply store", () => {
   it("keeps one supply row per currency and rebuilds both from the ledger", async () => {
     await BankingApi.mint("z1", Money.of(200, ZM), "seed");
     await BankingApi.mint("t1", Money.of(80, TEST_CURRENCY), "seed");
-    await BankingApi.drain("z1", Money.of(30, ZM), "sink");
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("z1", Money.of(30, ZM), "sink"));
 
     await BankingApi.recomputeSupply();
 

@@ -35,6 +35,7 @@ import type {
   SettleQuote,
 } from "../../../lib/banking/Charge";
 import { Refusal } from "../../../lib/errors";
+import { SecurityError } from "../../../lib/security/errors";
 import { AppApi } from "../../../api/app";
 import { AddressApi } from "../../../api/address";
 // The own-Api self-import (the PressLogic precedent): a free function
@@ -144,11 +145,28 @@ function balanceMinor(accountId: string): number {
   return base + (scopedBalanceOverlay.get(scope)?.get(accountId) ?? 0);
 }
 
+/** The Governor's seat — who may override and retire by hand (D7). */
+const GOVERNOR_OFFICE = "central-bank-governor";
+
 /**
- * The Coin template — the one cash object; cloned per cash issuance, and
- * the row live coin is enumerated by (narrowed with `MixinApi.isCash`).
+ * ⭐ The reserve's hand-typed doors check the SEAT where the money moves
+ * (money-sweep D7), not only at the verb: the acting author must hold the
+ * Governor's office — the call `requiresGovernor` makes. `required: false`
+ * is the harness arm of `retire` (a system root, no person acting); a
+ * person acting there still needs the seat.
  */
-const COIN_PATH = "/stuff/thing/Coin";
+async function assertGovernorSeat(op: string, required: boolean): Promise<void> {
+  const actor = ExecutionContextApi.getActingAuthor() as Stuff | null;
+  if (actor === null && !required) return;
+  // Lazy: BankingLogic loads ahead of the Compact (the EmploymentApi precedent).
+  const { CompactApi } = await import("../../../api/compact");
+  if (actor === null || !(await CompactApi.holdsOffice(actor, GOVERNOR_OFFICE))) {
+    throw new SecurityError(
+      `BankingLogic.${op}: only the Governor of the Central Bank, acting, may ${op}`,
+      { methodName: op, policyName: "GovernorSeat" },
+    );
+  }
+}
 
 /**
  * Derive the acting principal's durable `templatePath` from the dispatched
@@ -2155,9 +2173,10 @@ async function dispenseCoin(into: Stuff & Container, amount: Money): Promise<Stu
       `BankingLogic.dispenseCoin: ${amount.render()} is not a whole number of coins`,
     );
   }
-  const coin = await StuffApi.clone(COIN_PATH);
+  const row = Currency.of(amount.currency).coinRow;
+  const coin = await StuffApi.clone(row);
   if (!MixinApi.isCash(coin)) {
-    throw new Error(`BankingLogic.dispenseCoin: ${COIN_PATH} is not cash`);
+    throw new Error(`BankingLogic.dispenseCoin: ${row} is not cash`);
   }
   coin.setCurrency(amount.currency);
   coin.setQuantity(amount.minor / per);
@@ -2174,7 +2193,7 @@ function liveCoinOf(currency: string): {
 } {
   let circulating = 0;
   let vault = 0;
-  for (const coin of StuffApi.findAllByTemplatePath(COIN_PATH)) {
+  for (const coin of StuffApi.findAllByTemplatePath(Currency.of(currency).coinRow)) {
     if (!MixinApi.isCash(coin)) continue;
     if (coin.getCurrency() !== currency) continue;
     const container = MixinApi.isContainable(coin)
@@ -2213,6 +2232,7 @@ async function snapshotCoinOf(currency: string): Promise<number> {
   // "is anything filed under this exact string standing up".
   const isResident = (scope: string): boolean =>
     scope !== "" && StuffApi.findByIdentityPath(scope).length > 0;
+  const coinRow = Currency.of(currency).coinRow;
   const visit = (node: unknown): void => {
     if (Array.isArray(node)) {
       for (const child of node) visit(child);
@@ -2220,7 +2240,7 @@ async function snapshotCoinOf(currency: string): Promise<number> {
     }
     if (!node || typeof node !== "object") return;
     const obj = node as Record<string, unknown>;
-    if (obj.templatePath === COIN_PATH) {
+    if (obj.templatePath === coinRow) {
       const fields = collectCoinFields(obj);
       if (fields.currency === currency) {
         // One coin at the ledger's unit (D5); W7 reads each entry's own.
@@ -2782,6 +2802,7 @@ export class BankingLogic extends ApiLogic {
     memo = "",
     category: PnlCategory = "float",
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.mint", 'reserve override <amount> to <target> "<reason>"');
     await postTransaction("mint", [
       {
       currency: amount.currency,
@@ -2802,6 +2823,7 @@ export class BankingLogic extends ApiLogic {
     memo = "",
     category: PnlCategory = "other",
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.drain", 'reserve retire <amount> from <target> "<reason>"');
     if (
       active() &&
       balanceMinor(fromAccountId) < amount.minor
@@ -2881,6 +2903,7 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     contractId: string,
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.windowAdvance", "a bank's secured loan (the contract face)");
     return windowAdvanceImpl(bankAccountId, amount, contractId);
   }
 
@@ -2891,6 +2914,7 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     contractId: string,
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.windowRepay", "the borrower's repayment (the contract face)");
     return windowRepayImpl(bankAccountId, amount, contractId);
   }
 
@@ -2901,6 +2925,8 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     reason: string,
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.override", 'reserve override <amount> to <target> "<reason>"');
+    await assertGovernorSeat("override", true);
     return overrideImpl(toAccountId, amount, reason);
   }
 
@@ -2911,6 +2937,8 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     reason: string,
   ): Promise<void> {
+    SecurityApi.assertNotFromEval("BankingApi.retire", 'reserve retire <amount> from <target> "<reason>"');
+    await assertGovernorSeat("retire", false);
     return retireImpl(fromAccountId, amount, reason);
   }
 
@@ -3422,6 +3450,7 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     category: PnlCategory = "float",
   ): Promise<Stuff> {
+    SecurityApi.assertNotFromEval("BankingApi.issueCash", "bank withdraw <amount>");
     return issueCashImpl(into, amount, category);
   }
 

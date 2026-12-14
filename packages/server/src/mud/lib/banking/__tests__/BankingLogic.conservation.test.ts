@@ -17,6 +17,8 @@ import { LEDGER_KINDS } from "../LedgerEntry";
 import {
   installBankingHarness,
   teardownBankingHarness,
+  asModule,
+  DOOR_CALLERS,
 } from "./banking-test-harness";
 
 describe("BankTransaction.assertConserving — the throwing rule", () => {
@@ -201,13 +203,13 @@ describe("BankingApi — supply under a mixed mint/drain sequence", () => {
     await BankingApi.mint("acct-a", Money.of(1000, BankingApi.compactCurrency()));
     await BankingApi.mint("acct-b", Money.of(500, BankingApi.compactCurrency()));
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(1500);
-    await BankingApi.drain("acct-a", Money.of(300, BankingApi.compactCurrency()));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("acct-a", Money.of(300, BankingApi.compactCurrency())));
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(1200);
   });
 
   it("refuses to drain more than an account holds (would destroy absent money)", async () => {
     await BankingApi.mint("acct-a", Money.of(100, BankingApi.compactCurrency()));
-    await expect(BankingApi.drain("acct-a", Money.of(101, BankingApi.compactCurrency()))).rejects.toThrow(
+    await expect(asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("acct-a", Money.of(101, BankingApi.compactCurrency())))).rejects.toThrow(
       /holds less than/
     );
     // supply unchanged by the rejected drain

@@ -43,13 +43,13 @@ class TestContainer extends ContainerMixin(ContainableMixin(Idea)) {
 function makeCoins(qty: number, currency = "zorkmid"): Coin {
   const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.setCurrency(currency);
+    coin._stampForTesting({ currency: currency });
     return coin;
   }, COIN_PATH);
   // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
   // mechanics and the cash faucet may resize a money stack), so a test
   // building a starting stack writes the field, it does not mint.
-  c.quantity = qty;
+  c._stampForTesting({ quantity: qty });
   return c;
 }
 

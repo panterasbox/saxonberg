@@ -26,6 +26,19 @@
  * pipeline, the stack mechanics and the banking faucet may call it. Gated on
  * this mixin and NOT on `StackableMixin`: a pile of ore keeps its plain
  * field.
+ *
+ * ⭐⭐ **Only the reserve makes coin** (money-sweep D6). Three locks, each on
+ * a different door:
+ *   - *birth* — `onCreate` refuses a coin born anywhere but issuance
+ *     (`BankingLogic`), a split (`StackableLogic`) or a restore
+ *     (`PersistableLogic`): the `clone` verb, a `props:` entry, a recipe
+ *     output and a saved row are all refused with the reason row's line;
+ *   - *stamp* — `setCurrency` is write-once and only for the currency's own
+ *     coin row, so enumerating live coin by that row is complete;
+ *   - *fields* — `quantity`, `currency` and `denomination` are ACCESSORS on
+ *     the instance whose setters throw unless one of the gated methods is
+ *     writing (`coin.quantity = 5` throws), and every one is `birthOnly`, so
+ *     going live on the coin row leaves a live stack's value alone.
  */
 
 import type { MixinConstructor, FieldMeta } from "../mixin";
@@ -37,11 +50,27 @@ import type { Visible } from "../description/Visible";
 import type { NounPhrase } from "../description/NounPhrase";
 import { Mixins } from "../mixin";
 import { GrammarApi } from "../../api/grammar";
+import { SecurityApi } from "../../api/security";
+import { Refusal } from "../errors";
 import { SecurityPolicies } from "../security/SecurityPolicies";
 import { CallSecurity, Final, Unshadowable } from "../security/decorators";
 import { Quantity } from "../quantity";
 import { Currency } from "./Currency";
 import { Money } from "./Money";
+
+/**
+ * ⭐ Where a coin may be born or stamped (money-sweep D6): issuance, a
+ * split, a restore. Module ids — `SecurityApi.assertWithin` walks the stack
+ * for a frame whose class is stamped with one of them.
+ */
+const COIN_MAKERS: readonly string[] = [
+  "/platform/idea/api/BankingLogic#BankingLogic",
+  "/platform/idea/api/StackableLogic#StackableLogic",
+  "/platform/idea/api/PersistableLogic#PersistableLogic",
+];
+
+/** The three fields the seal guards — a cash stack's value. */
+const SEALED_FIELDS = ["quantity", "currency", "denomination"] as const;
 
 /** Public shape added by CashMixin. */
 export interface Cash {
@@ -52,8 +81,19 @@ export interface Cash {
    * stack's identity half (D5). Issuance's door.
    */
   setCurrency(currency: string): void;
+  /**
+   * Restore's door for the identity half: write-once, and only the entry
+   * the stamped currency lists.
+   */
+  setDenomination(valueMinor: number): void;
   /** The stack's value in minor units: `quantity × denomination`. */
   getValueMinor(): number;
+  /**
+   * Test seam — raw fixture state (a stack of `quantity` pieces of
+   * `currency`), with no birth, row or write-once check. Refused outside a
+   * test runner.
+   */
+  _stampForTesting(fields: { currency?: string; denomination?: number; quantity?: number }): void;
 }
 
 /**
@@ -99,31 +139,160 @@ export function CashMixin<
     static _mixinRefusal = "{} isn't money";
 
     static fieldMeta: FieldMeta = {
-      currency: { persistent: true, stackIdentity: true },
-      denomination: { persistent: true, stackIdentity: true },
+      // ⚠⚠ `birthOnly` on every value field (D6): going live on the coin
+      // row re-applies authored fields to every LIVE stack, and none of a
+      // stack's value is the row's to say.
+      currency: { persistent: true, stackIdentity: true, birthOnly: true },
+      denomination: { persistent: true, stackIdentity: true, birthOnly: true },
     };
 
     /**
      * The currency this stack is money of. Unstamped (`""`) on a bare clone
      * — issuance stamps it, and an unstamped stack cannot be valued.
+     * ⚠ Sealed: an accessor on the instance (see the constructor).
      */
     public currency: string = "";
 
     /**
      * The stack's entry on its currency's coin list: one piece's value in
      * MINOR units (the zorkmid's is 1, a hundredth). Stack identity, stamped
-     * with the currency; 0 on an unstamped clone.
+     * with the currency; 0 on an unstamped clone. ⚠ Sealed.
      */
     public denomination: number = 0;
+
+    /**
+     * Is a gated method writing the sealed fields right now? A
+     * TypeScript-private flag, not `#`: every method runs with `this` the
+     * call-security proxy, where a `#` slot cannot be read (CLAUDE.md
+     * § Member Privacy, hard constraint 2).
+     */
+    private _sealOpen = false;
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    constructor(...args: any[]) {
+      super(...args);
+      // ⭐ The seal (D6): replace the three value fields on THIS instance
+      // with accessors whose setters throw unless a gated method is
+      // writing. The values live in this closure; reads by name (capture,
+      // the applier's fallback, `getQuantity`) go through the getter.
+      // Instance-level, not a hook on Stackable: a pile of ore keeps its
+      // plain field.
+      for (const field of SEALED_FIELDS) {
+        let value = (this as unknown as Record<string, unknown>)[field];
+        Object.defineProperty(this, field, {
+          enumerable: true,
+          configurable: false,
+          get: () => value,
+          set: (next: unknown) => {
+            if (!this._sealOpen) {
+              throw new Error(
+                `${field} on a cash stack is sealed: coin is issued by the ` +
+                  `reserve, and its size changes only through the stack and ` +
+                  `banking doors (money-sweep D6)`
+              );
+            }
+            value = next;
+          },
+        });
+      }
+    }
+
+    /** Run `write` with the seal open — the gated methods' one way in. */
+    private unsealed(write: () => void): void {
+      const was = this._sealOpen;
+      this._sealOpen = true;
+      try {
+        write();
+      } finally {
+        this._sealOpen = was;
+      }
+    }
+
+    /**
+     * ⭐ The birth check (D6): a coin is born inside issuance, a split or a
+     * restore, or not at all — refused with the reason row's line, which
+     * unregisters the half-built stack.
+     *
+     * @hook chains `super.onCreate(context)`.
+     */
+    public async onCreate(context?: unknown): Promise<void> {
+      SecurityApi.assertWithin(
+        "coin",
+        COIN_MAKERS,
+        () => new Refusal("coin-not-issued")
+      );
+      await super.onCreate(context);
+    }
 
     public getCurrency(): string {
       return this.currency;
     }
 
+    /**
+     * ⭐ Write-once, inside the coin makers only, and only on the
+     * currency's own coin row (D6) — so a coin at any other row can never
+     * be money. Stamps the currency's one coin entry with it.
+     */
     public setCurrency(currency: string): void {
+      SecurityApi.assertWithin("setCurrency", COIN_MAKERS);
+      if (this.currency !== "") {
+        if (this.currency === currency) return;
+        throw new Error(
+          `CashMixin.setCurrency: this stack is already ${this.currency}; ` +
+            `a currency is stamped once`
+        );
+      }
+      const record = Currency.of(currency);
+      const row = (this as unknown as Stuff).getTemplatePath();
+      if (row !== record.coinRow) {
+        throw new Error(
+          `CashMixin.setCurrency: '${row}' is not ${currency}'s coin row ` +
+            `(${record.coinRow}) — coin is issued from its currency's row only`
+        );
+      }
       const sole = Currency.soleDenomination(currency);
-      this.currency = currency;
-      this.denomination = sole.valueMinor;
+      if (this.denomination !== 0) Currency.denominationOf(currency, this.denomination);
+      this.unsealed(() => {
+        this.currency = currency;
+        if (this.denomination === 0) this.denomination = sole.valueMinor;
+      });
+    }
+
+    /**
+     * Restore's door for the identity half (D6): write-once, inside the
+     * coin makers only, and only an entry the stamped currency lists.
+     */
+    public setDenomination(valueMinor: number): void {
+      SecurityApi.assertWithin("setDenomination", COIN_MAKERS);
+      if (this.denomination === valueMinor) return;
+      if (this.denomination !== 0) {
+        throw new Error(
+          `CashMixin.setDenomination: this stack is already worth ` +
+            `${this.denomination} a piece; a denomination is stamped once`
+        );
+      }
+      if (this.currency !== "") Currency.denominationOf(this.currency, valueMinor);
+      this.unsealed(() => {
+        this.denomination = valueMinor;
+      });
+    }
+
+    public _stampForTesting(fields: { currency?: string; denomination?: number; quantity?: number }): void {
+      // A fact about the PROCESS, not the caller: the stack-walking
+      // `assertTestOnly` loses the spec frame behind the proxy's own frames.
+      if (!SecurityApi.isTestRunner()) {
+        throw new Error("CashMixin._stampForTesting: a test runner's seam — coin is issued by the reserve");
+      }
+      this.unsealed(() => {
+        if (fields.currency !== undefined) {
+          this.currency = fields.currency;
+          this.denomination = Currency.soleDenomination(fields.currency).valueMinor;
+        }
+        if (fields.denomination !== undefined) this.denomination = fields.denomination;
+        if (fields.quantity !== undefined) {
+          (this as unknown as { quantity: number }).quantity = fields.quantity;
+        }
+      });
     }
 
     /**
@@ -144,7 +313,7 @@ export function CashMixin<
     @Final
     @Unshadowable
     public setQuantity(n: number): void {
-      super.setQuantity(n);
+      this.unsealed(() => super.setQuantity(n));
     }
 
     /**

@@ -125,14 +125,14 @@ describe("Banking controllers — verb wiring", () => {
     ContainmentApi.move(bank, loc);
     const coins = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.setCurrency("zorkmid");
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, "/stuff/thing/Coin");
     coins.setMass(Quantity.of(0.01, "kg"));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coins.quantity = 10000; // ⊙100, in hundredth pieces (D5)
+    coins._stampForTesting({ quantity: 10000 }); // ⊙100, in hundredth pieces (D5)
     ContainmentApi.move(coins, giver);
 
     const runBank = (m: Record<string, unknown>, verb: string) =>
@@ -177,14 +177,14 @@ describe("Banking controllers — verb wiring", () => {
     ContainmentApi.move(bank, loc);
     const coins = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.setCurrency("zorkmid");
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, "/stuff/thing/Coin");
     coins.setMass(Quantity.of(0.01, "kg"));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coins.quantity = 10000; // ⊙100, in hundredth pieces (D5)
+    coins._stampForTesting({ quantity: 10000 }); // ⊙100, in hundredth pieces (D5)
     ContainmentApi.move(coins, giver);
 
     const runBank = (m: Record<string, unknown>, verb: string) =>

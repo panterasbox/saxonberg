@@ -34,6 +34,8 @@ import {
   installBankingHarness,
   teardownBankingHarness,
   col,
+  asModule,
+  DOOR_CALLERS,
 } from "../../banking/__tests__/banking-test-harness";
 import { Collections } from "../../../../backend/PersistenceManager";
 import { Body, Tool, withHands } from "../../slot/__tests__/carrying-fixture";
@@ -436,7 +438,7 @@ describe("contract lifecycle", () => {
     const posted = await as(issuer, () => ContractApi.post(spec()));
     const id = posted.ok ? posted.contractId : "";
     // Funds move away between post and claim.
-    await BankingApi.drain(issuerAcct, Money.of(90, BankingApi.compactCurrency()));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain(issuerAcct, Money.of(90, BankingApi.compactCurrency())));
     expect(await as(courier, () => ContractApi.claim(id))).toMatchObject({
       ok: false,
       reason: expect.stringMatching(/no longer fund/),

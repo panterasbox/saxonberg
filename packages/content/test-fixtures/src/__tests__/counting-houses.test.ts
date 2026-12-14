@@ -145,7 +145,7 @@ describe("Goodkin — the new-player money arc", () => {
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
       return makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.setCurrency("zorkmid");
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, path);
     }) as unknown as typeof StuffApi.clone);

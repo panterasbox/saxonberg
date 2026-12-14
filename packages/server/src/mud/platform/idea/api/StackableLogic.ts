@@ -132,6 +132,21 @@ export class StackableLogic extends ApiLogic {
         `StackableApi.split: clone at '${path}' did not produce a Stackable Stuff`
       );
     }
+    // ⭐ The source may have changed while the clone was awaited (money-sweep
+    // D4): a second split, a merge or a spend took from it. Re-check before
+    // a field is copied — the split-off is still blank (no identity, worth
+    // nothing), so destroying it posts nothing. Exactly `n` left is the
+    // whole-stack case after all; less than `n` is refused as the first
+    // check would have refused it.
+    if (source.isDestroyed() || n >= source.getQuantity()) {
+      StuffApi.destruct(splitoff);
+      if (!source.isDestroyed() && n === source.getQuantity()) return source;
+      const left = source.isDestroyed() ? 0 : source.getQuantity();
+      throw new Error(
+        `StackableApi.split: n=${n} exceeds source quantity ${left} — it ` +
+          `changed while the split was cloned`
+      );
+    }
 
     // Copy stack-identity fields. The walk is the union of both
     // classes' lists (canonically, `splitoff` has the same shape as

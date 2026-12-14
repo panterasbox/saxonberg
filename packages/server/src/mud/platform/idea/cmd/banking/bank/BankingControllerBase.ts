@@ -20,7 +20,6 @@ import type { Stuff } from "../../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../../lib/banking/Bank";
 import { AppApi } from "../../../../../api/app";
 import { AppSettingKeys } from "../../../../../lib/config/AppSettings";
-import { CompactApi } from "../../../../../api/compact";
 import { MessageApi } from "../../../../../api/message";
 import { Mml } from "../../../../../api/mml";
 
@@ -57,10 +56,11 @@ export abstract class BankingControllerBase<
    * of Finance) and `reserve set` (the Governor) both land here. Whose row
    * it is (Tier C: its office; the Governor's `reserve.*` Schedule rows)
    * and whether the giver holds the seat are `AppApi.setSetting`'s refusals
-   * (`wrong-seat` naming who does set it, `not-seated`). On success it writes the value
-   * and records the change as the officer's DEED — *"As Minister of
+   * (`wrong-seat` naming who does set it, `not-seated`). On success the
+   * write records the change as the officer's DEED — *"As Minister of
    * Finance, set `banking.salesTaxRate` to 0.1; it was 0.08."* — readable
-   * with `chronicle`.
+   * with `chronicle` (`AppLogic.setSetting`'s, money-sweep D7, so a
+   * `config set reserve.*` is on the record too).
    */
   protected async setSeatDial(
     context: CommandContext,
@@ -98,11 +98,6 @@ export abstract class BankingControllerBase<
       return;
     }
     const before = wrote.before;
-    const office = (await CompactApi.office(seat))?.getDisplayName() ?? seat;
-    const text = `As ${office}, set \`${row}\` to ${value}; it was ${before || "unset"}.`;
-    if (MixinApi.isPersona(giver)) {
-      await giver.recordDeed({ text, tags: ["governance", "tier-c", row] });
-    }
     tell(`The Schedule now reads \`${row} = ${value}\` (was \`${before || "unset"}\`). On the record.`);
   }
 

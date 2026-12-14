@@ -84,6 +84,14 @@ export interface CurrencyRecord {
   readonly minorPerUnit: number;
   /** The coin spec, **largest-first** (the order make-change walks). */
   readonly denominations: readonly Denomination[];
+  /**
+   * ⭐ The ONE row this currency's coin is cloned from (money-sweep D6) —
+   * what issuance clones, what live coin is enumerated by, and what a
+   * stack's `setCurrency` checks its own row against. A coin at any other
+   * row is refused its currency, so enumerating by this row is complete
+   * by construction.
+   */
+  readonly coinRow: string;
 }
 
 /**
@@ -103,6 +111,7 @@ const ZORKMID: CurrencyRecord = {
   // ⭐ One piece worth one hundredth, weighing 0.02 g (PG1): ⊙20 is 40 g,
   // ⊙500 is 1 kg — the old one-zorkmid piece's weight per value.
   denominations: [{ valueMinor: 1, massKg: 0.00002 }],
+  coinRow: "/stuff/thing/Coin",
 };
 
 export class Currency {

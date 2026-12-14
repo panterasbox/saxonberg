@@ -13,9 +13,23 @@
  * This Api is a thin forwarding shell: the logic lives in the
  * hot-reloadable {@link BankingLogic} singleton at `/platform/idea/api/banking`,
  * reached synchronously via `StuffApi.singletonSync`. `dest /platform/idea/api/banking`
- * reloads it. The central-bank mint/drain/float ops are gated at the
- * *verb* layer on the Governor's seat (`requiresGovernor`), not here; this
- * surface is the mechanism, the verbs are the policy.
+ * reloads it.
+ *
+ * ⭐⭐ **The reserve's doors name their callers** (money-sweep D7): each
+ * door that makes or unmakes money is gated HERE to the code that calls it
+ * (the table below), and the logic checks the Governor's seat where the
+ * money moves and refuses `eval`. `mint` and `issueCash` have no
+ * production caller at all, so they exist only in a test world.
+ *
+ * | door | callers |
+ * |---|---|
+ * | `mint`, `issueCash` | `@TestOnly` |
+ * | `override` | `ReserveOverrideController` |
+ * | `retire` | `ReserveRetireController`, `TestHarnessLogic` |
+ * | `windowAdvance`, `windowRepay` | `ContractLogic` |
+ * | `drain` | the energy pack's `PowerLedger` |
+ * | `payTerms` | a shelf/stock (`ConsignmentShelfMixin`), `PowerLedger`, a brain's agent (the potash ash round) |
+ * | `disburse` | `ContractLogic`, `EmploymentLogic` |
  */
 
 import { Money } from "../lib/banking/Money";
@@ -58,8 +72,9 @@ import { BankingLogic } from "../platform/idea/api/BankingLogic";
 import type { PerpetualReconcile, ReserveDashboard, PriceIndex } from "../platform/idea/api/BankingLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
-import { CallSecurity } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
 import { AppApi } from './app';
 import { AppSettingKeys } from '../lib/config/AppSettings';
 
@@ -89,6 +104,30 @@ const LOGIC_PATH = "/platform/idea/api/banking";
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL("../platform/idea/api/BankingLogic", import.meta.url),
 );
+
+/* ── The reserve's door gates (money-sweep D7) ── */
+const FromContractLogic = SecurityPolicies.FromModule("/platform/idea/api/ContractLogic#ContractLogic");
+const FromPowerLedger = SecurityPolicies.FromModule("/system/energy/idea/PowerLedger");
+const OverrideCallers = SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveOverrideController");
+const RetireCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveRetireController"),
+  SecurityPolicies.FromModule("/platform/idea/api/TestHarnessLogic#TestHarnessLogic"),
+);
+const PayTermsCallers = SecurityPolicies.AnyOf(
+  // A shop's counter or a consignment shelf paying its supplier (a `Stock`
+  // composes the shelf).
+  SecurityPolicies.FromMixin(Mixins.ConsignmentShelf),
+  FromPowerLedger,
+  // ⚠ The potash ash round: a brain runs as its agent (`runAsSelf`), so the
+  // caller a gate sees is the NPC, never the brain module.
+  SecurityPolicies.FromMixin(Mixins.Behaved),
+);
+const DisburseCallers = SecurityPolicies.AnyOf(
+  FromContractLogic,
+  SecurityPolicies.FromModule("/platform/idea/api/EmploymentLogic#EmploymentLogic"),
+);
+const NO_MINT =
+  "Nothing in the game mints by hand: the reserve's issuance is the Arrival Note, a withdrawal, a wage — `reserve override` is the Governor's.";
 
 /** Resolve the HMR-able BankingLogic singleton (sync). */
 function logic(): BankingLogic {
@@ -147,6 +186,7 @@ export class BankingApi {
    * target. Developer-gated at the verb layer; the actor is the
    * context-derived author, never a parameter.
    */
+  @TestOnly(NO_MINT)
   public static async mint(
     toAccountId: string,
     amount: Money,
@@ -163,6 +203,7 @@ export class BankingApi {
    * reads under (`utility` for a power utility's imports — power-utility
    * D11); `other` by default, as it always posted.
    */
+  @CallSecurity(FromPowerLedger)
   public static async drain(
     fromAccountId: string,
     amount: Money,
@@ -221,6 +262,7 @@ export class BankingApi {
    * store`) that each side reads with its own prefix
    * (`LedgerEntry.memoFor`).
    */
+  @CallSecurity(PayTermsCallers)
   public static async payTerms(
     shopAccountId: string,
     supplierAccountId: string,
@@ -256,6 +298,7 @@ export class BankingApi {
    * `mint` into its account, category `window`, memo the contract. The
    * contract face is the only caller.
    */
+  @CallSecurity(FromContractLogic)
   public static async windowAdvance(
     bankAccountId: string,
     amount: Money,
@@ -265,6 +308,7 @@ export class BankingApi {
   }
 
   /** The window's reversal: the bank repays the reserve and the money is extinguished (a `drain`). */
+  @CallSecurity(FromContractLogic)
   public static async windowRepay(
     bankAccountId: string,
     amount: Money,
@@ -278,6 +322,7 @@ export class BankingApi {
    * left: `amount` into `toAccountId`, category `override`, memo the
    * reason, actor the officer from context. Refuses an empty reason.
    */
+  @CallSecurity(OverrideCallers)
   public static async override(
     toAccountId: string,
     amount: Money,
@@ -293,6 +338,7 @@ export class BankingApi {
    * falls by it. Refuses an empty reason; throws `Refusal('retire-over-balance')`
    * — posting nothing — when the account holds less than `amount`.
    */
+  @CallSecurity(RetireCallers)
   public static async retire(
     fromAccountId: string,
     amount: Money,
@@ -327,6 +373,7 @@ export class BankingApi {
    * The Arrival Note's principal and a branch's till float ride this;
    * {@link issueCash} — the mint — survives for the test harness only.
    */
+  @CallSecurity(DisburseCallers)
   public static async disburse(
     accountId: string,
     into: Stuff & Container,
@@ -816,6 +863,7 @@ export class BankingApi {
    * Mint physical cash into `into` — the central-bank cash faucet (the
    * genesis of circulating coin; supply grows). Returns the coin stack.
    */
+  @TestOnly(NO_MINT)
   public static async issueCash(
     into: Stuff & Container,
     amount: Money,

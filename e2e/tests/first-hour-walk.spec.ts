@@ -76,7 +76,7 @@ test('the first hour: score, the board at Gate A, a ticket from Tootie, the ride
 
     // 2 · The board at Gate A: a free stop, a priced stop and its parts, Hinkley not yet —
     // read with coin in hand (⊙40 in hundredth pieces: coin pays a fare exactly).
-    await route('/auth/test-hand', { handle, template: '/stuff/thing/Coin', data: { currency: 'zorkmid', denomination: 1, quantity: 4000 } });
+    await route('/auth/test-hand', { handle, template: '/stuff/thing/Coin', data: { currency: 'zorkmid', quantity: 4000 } });
     const board = await sayAwaiting(page, 'tpa', /Ride with `teleport <stop>`\./);
     expect(board).toMatch(/The Pantera's Box Lounge\s+free\s+✓/);
     expect(board).toMatch(/The Last Counted Mile\s+⊙[\d.]+\s+✓/);

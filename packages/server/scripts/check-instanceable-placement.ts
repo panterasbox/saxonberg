@@ -98,6 +98,12 @@
  *      as a word in its file's leading comment — a kind is named for what
  *      its own header says it is (`costume/student` said *outfit* nine
  *      times and *student* never).
+ *  19. ⭐⭐ **Coin has one row, and it states no value** (money-sweep D6).
+ *      At most ONE row may name a class composing `CashMixin` — the
+ *      currency record's coin row — and its effective `data` may state no
+ *      `quantity` and no `currency`. A second row would be a mint nobody
+ *      issued; the class refuses a coin born outside issuance at runtime,
+ *      and this is the same refusal at build time.
  */
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
@@ -191,6 +197,36 @@ function classResolves(classPath: string, sources: readonly PackSource[]): boole
     new RegExp(`export\\s+(?:abstract\\s+)?class\\s+${name}\\b`).test(src) ||
     new RegExp(`export\\s+\\{[^}]*\\b${name}\\b`).test(src)
   );
+}
+
+/**
+ * Invariant 19's decision, pure (money-sweep D6): at most ONE row names a
+ * class composing `CashMixin`, and no such row's effective `data` states
+ * `quantity` or `currency`. Returns one finding per offending row.
+ */
+export function cashRowFindings(
+  rows: ReadonlyArray<{ file: string; path: string; data: Record<string, unknown> }>,
+): Array<{ file: string; detail: string }> {
+  const out: Array<{ file: string; detail: string }> = [];
+  if (rows.length > 1) {
+    for (const r of rows) {
+      out.push({
+        file: r.file,
+        detail: `${r.path} names a cash class — ${rows.length} rows do (${rows.map((c) => c.path).join(', ')}); coin is issued from its currency's ONE row`,
+      });
+    }
+  }
+  for (const r of rows) {
+    for (const key of ['quantity', 'currency']) {
+      if (key in r.data) {
+        out.push({
+          file: r.file,
+          detail: `${r.path} states \`${key}:\` — a coin row states none of a stack's value; issuance does`,
+        });
+      }
+    }
+  }
+  return out;
 }
 
 /**
@@ -418,6 +454,9 @@ function main(): void {
   const orphans: string[] = [];
   // 15 — the classes rows name, checked once each after the walk.
   const keptClasses = new Map<string, string>();
+  /** 19 — every row whose effective class composes CashMixin. */
+  const cashRows: Array<{ file: string; path: string; data: Record<string, unknown> }> = [];
+  const cashComposition = new Map<string, boolean>();
 
   for (const { file, path } of templates) {
     let doc: unknown;
@@ -521,6 +560,9 @@ function main(): void {
     const data = eff.data;
     const hasData = Object.keys(eff.data).length > 0;
     if (cls && !keptClasses.has(cls)) keptClasses.set(cls, file);
+    if (cls && composesMixin(cls, 'CashMixin', sources, cashComposition)) {
+      cashRows.push({ file, path, data: eff.data });
+    }
 
     // 1 — the headline
     if (cls?.startsWith('/lib/')) {
@@ -686,6 +728,11 @@ function main(): void {
     });
   }
 
+  // 19 — coin has one row, and it states no value (money-sweep D6).
+  for (const f of cashRowFindings(cashRows)) {
+    findings.push({ invariant: 19, file: f.file, detail: f.detail });
+  }
+
   // 12 — the ratchet. Census-then-ratchet: the count is the ceiling, it
   // may fall and may never rise. The LIST prints either way, because the
   // inventory is the point — a key the applier throws away has never
@@ -749,6 +796,7 @@ function main(): void {
     16: 'a behaviors list names one entry key twice (the key is `as`, else the brain)',
     17: 'content names an ABSTRACT row to mint (a designation entry, a seat kit, a stock line, a roster assignee)',
     18: 'an abstract row is not named for what its own header calls it (the naming rule)',
+    19: 'a second coin row, or a coin row stating quantity/currency (money-sweep D6: coin is issued, never authored)',
   };
   console.warn(
     `\n[check-instanceable-placement — ${EXIT_ON_FINDINGS ? 'ERROR' : 'WARN'}] ` +

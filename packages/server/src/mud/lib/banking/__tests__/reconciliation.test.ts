@@ -30,6 +30,8 @@ import { installV1QuantityMarshallers } from "../../persistence/__tests__/quanti
 import {
   installBankingHarness,
   teardownBankingHarness,
+  asModule,
+  DOOR_CALLERS,
 } from "./banking-test-harness";
 
 class TestAvatar extends ContainerMixin(ContainableMixin(Idea)) {
@@ -53,7 +55,7 @@ function stubCoinClone(): void {
   vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
     const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.setCurrency("zorkmid");
+    coin._stampForTesting({ currency: "zorkmid" });
     return coin;
   }, path);
     c.setMass(Quantity.of(0.008, "kg"));
@@ -125,7 +127,7 @@ describe("Reconciliation invariant", () => {
     expectBalanced(150000);
 
     // 6. drain 100 from the merchant → supply shrinks
-    await BankingApi.drain("merchant", BankingApi.money(100));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("merchant", BankingApi.money(100)));
     expectBalanced(140000);
 
     // money supply query

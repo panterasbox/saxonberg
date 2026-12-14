@@ -25,13 +25,12 @@ const COIN_PATH = "/stuff/thing/Coin";
 function makeCoins(qty: number, denomination = 1, currency = "zorkmid"): Coin {
   const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = currency;
-    coin.denomination = denomination;
+    coin._stampForTesting({ currency, denomination });
     return coin;
   }, COIN_PATH);
   // Raw fixture state — the gate below is exactly what forbids doing this
   // through the method surface.
-  c.quantity = qty;
+  c._stampForTesting({ quantity: qty });
   return c;
 }
 
@@ -95,6 +94,7 @@ describe("Coin identity includes the currency — no invisible mint by merge", (
       governorOffice: "test-mint-governor",
       minorPerUnit: 1,
       denominations: [{ valueMinor: 1, massKg: 0.001 }],
+      coinRow: COIN_PATH,
     });
     try {
       const zorkmids = makeCoins(10, 1, "zorkmid");

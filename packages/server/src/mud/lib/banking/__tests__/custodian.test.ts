@@ -26,6 +26,8 @@ import {
   installBankingHarness,
   teardownBankingHarness,
   col,
+  asModule,
+  DOOR_CALLERS,
 } from "./banking-test-harness";
 import { Collections } from "../../../../backend/PersistenceManager";
 
@@ -169,7 +171,7 @@ describe("the boot restamp pass (legacy → institution keys)", () => {
     await seedRow({ accountId: "acct-cust", owner: "/platform/agent/Avatar/alice", bankPath: LIVE_BANK_PATH, balance: 90, corpoKey: "goodkin" });
     await seedRow({ accountId: "acct-corpo", owner: "corpo:goodkin", bankPath: LIVE_BANK_PATH, balance: 40, corpoKey: "goodkin" });
     await BankingApi.mint("acct-sink", Money.of(735, BankingApi.compactCurrency()));
-    await BankingApi.drain("acct-sink", Money.of(735, BankingApi.compactCurrency()));
+    await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.drain("acct-sink", Money.of(735, BankingApi.compactCurrency())));
     const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
 
     await runBootRestamp();
