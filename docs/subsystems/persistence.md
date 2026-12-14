@@ -657,6 +657,20 @@ failed capture drops what is queued behind it.
 destroys the contents of a host whose record stands — it persists, or it is
 reverting and has a key — and marks its coin `keepValueThroughDestruct`; a
 person it holds still steps out. A guest (no record) still spills.
+`Warren.teardown` (HMR, a test's reboot) retires its kept members with
+`retire(m, { now: true })` — snapshot and destruct before it returns, the
+marshallers taken as warm.
+
+⭐ **The boot audit's read** (money-sweep D9): `PersistableApi.snapshotCensus()`
+hands the boot audit every `holder_snapshots` record, the collection's own
+count (so the scan can prove it saw all of them), and a residency answer by
+**`(scope, owner)`** asked in the reader's own tick — so live coin and
+residency describe one instant. It also reports whether any restore was in
+flight or began, or any record was written or deleted, since the scan; the
+audit posts nothing when one was ([banking.md § The boot
+audit](./banking.md)). Record writes are ordered by a `SerialQueue` per
+record (`lib/SerialQueue.ts`, the class every ordered chain in the kernel
+now uses).
 
 > ⭐⭐⭐ **The three tiers, and what *"transient space"* means**
 > (recorded 2026-10-09 →
@@ -1066,7 +1080,8 @@ Avatar persists through the universal spine — the per-player-template
 outermost; its record carries its declared fields, its carried inventory
 (`Container` slice), its worn gear (`Slotted` slice — new; gear was lost on
 logout before), and its **own spawn/recall location** (`place`). `Avatar.save`
-→ `PersistableApi.capture`, `Avatar.restore` → `materialize`. `onCreate`
+→ `PersistableApi.capture`; a body is restored by `materialize` once, at
+its birth (`Avatar.restore()` is deleted — the restore latch). `onCreate`
 orders the two paths differently: a **fresh signup** runs the born-with
 loadout first, then `capture`; a **returning login** runs `materialize`
 first, then re-runs the loadout **on top** — the snapshot carries the worn

@@ -277,7 +277,9 @@ who is alongside. See [expanse.md § Exits](./expanse.md) and
 A crossing is an exit kind (`FerryExit`, transport) on each landing, one
 conditional edge the route planner costs and flags. Passable when the ferry
 lies at this landing, the river is under the ferryman's threshold, and the
-fare is paid to the house. The **glide**: whoever poles (the ferryman on
+fare is paid to the house — a fare that does not clear refuses the
+crossing in the row's own words and nobody poles on (money-sweep #278; it
+used to be swallowed and the ride given free). The **glide**: whoever poles (the ferryman on
 shift, or you) holds her bow upstream at the angle their `navigation`
 decides; a hand who knows lands at the far landing, one who does not lands
 downstream with the ferry. A **cable ferry** (`tethered:` a `FerryCable`)

@@ -79,7 +79,12 @@ sold; the shop asks eight zorkmids* — and `shelf reclaim` lets the supplier's
 hand take an unpaid crate back off a shop's counter: rung 0's
 repossession is a query over who owns it. `house book` lists the terms
 payable per supplier (Σ over unsold terms listings): nothing is owed
-until sale.
+until sale. ⭐ A supplier payment the shop's account cannot cover is
+**written as arrears** to the supplier (`ContractApi.writeArrears`) and
+shows in `house book` — the debt never vanishes (money-sweep #278). A
+`buys` line's bid is taken from the ask **with the unit already in
+stock** (`Stock.bidFor`), so selling a unit and buying it straight back
+can never turn a profit.
 
 ### Rung 1 reads the purchase history
 
@@ -99,11 +104,19 @@ Every settlement to a borrower's account carries its creditors' splits —
 `ContractApi.repaymentSplitsFor` appends them to the `Charge` inside the
 same conserving transaction, `repaymentShare` of the inflow (the bank's
 own Terms, clamped by `reserve.repaymentShareMin/Max`) — and the row
-accrues `(1 + r)^Δyears` stamp-forward (`GAME_YEAR_S = 360 × 86400`; a
+(read, checked and saved in the `contracts` `SerialQueue`, so two
+repayments never both read one balance) accrues `(1 + r)^Δyears` stamp-forward (`GAME_YEAR_S = 360 × 86400`; a
 game-year is about 85 real days — a real quarter — at the shipped
 4.25×; a quoted rate says so, `Terms.describeRatePerGameYear`). No due date, ever: the
 row settles when the balance clears, the lien releases, the window is
-repaid pro rata.
+repaid pro rata. ⭐ **Window money is extinguished, never stranded**
+(money-sweep Q4): a repayment's window share is drained from the lending
+bank's account as far as it holds it (`windowRepay` returns what it
+drained), and whatever the bank could not cover goes back on the row — the
+bank's debt to the reserve, drained by the next repayment that reaches
+it. Nothing is forgiven and nothing is created. A loan's money moves before
+its row is written: an advance that fails returns the window's mint and
+writes nothing, so a loan that did not advance is on nobody's book.
 
 ### Default is revealed, never scheduled
 
@@ -112,7 +125,11 @@ A loan whose borrower has had **no inflows for
 the moment anyone reads it (`ContractApi.reconcileLoans`): the row flips
 to `breached`, the creditor's rule acts — every good on the pledged
 counter the borrower owns goes to the lender's own counter — and the
-window advance behind it is written off. The reserve's **default rate**
+window advance behind it is **drained against the lending bank's
+account** as far as it covers it (`drainWindowOnDefault`), the remainder
+standing on the row as the bank's debt to the reserve, drained as money
+reaches the bank (every repayment to a breached row carries its whole
+remainder). The reserve's **default rate**
 (`reserve` prints it) is the inflation dial the Governor watches:
 window paper that defaulted over window paper advanced.
 
@@ -163,7 +180,9 @@ principal `treasury.arrivalPrincipal`, **rate none**, discharge on the
 first wage or after `treasury.noteDischargeGameDays` active, secured by
 the balance it funded and **nothing else** — no recourse beyond the
 security, no labor ever owed), disburses the principal into their hands
-as coin (`disburse` — a withdrawal from the treasury, not a mint), and
+as coin (`disburse` — a withdrawal from the treasury, not a mint; the
+coin is in hand before the record is saved, and a claim per member in the
+`contracts` queue means two asks at once issue one note), and
 files the paper at `/home/<key>/papers/arrival-note` where `cat` reads
 it in **words**, no digits. `wallet` lists it beside the balance. The
 first wage (`EmploymentApi.payHouseWage` → `ContractApi.onWageLanded`)
@@ -380,8 +399,9 @@ by `AppApi.setting` with a code floor that equals the shipped value.
 - `lint:committees-are-players` (ceiling 0) — no NPC on a committee; a
   committee is title holders, players only, by arithmetic.
 - `lint:no-authored-faucet` (ceiling 0) — no `mint` outside
-  `BankingLogic`'s two rules, the recorded override and the coinage
-  bridge; the retired stipend key stays refused by name.
+  `BankingLogic`'s two rules and the recorded override (it matches
+  `BankingApi.override(` and `windowAdvance(` too); the retired stipend
+  key stays refused by name.
 
 ## The Discipline
 

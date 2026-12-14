@@ -89,9 +89,15 @@ the single path `buy` and `order` both run (it replaced a hand-rolled copy
 in each controller). Income keys on the **Business** account (the same
 account shift wages come out of); `ensureOperatorAt` stands the business
 up lazily on the first sale; the venue's share-of-flow splits ride every
-settle; credential first, then cash; the demo tax remits on the taxable
-slice. ⚠ **Every failure is "on the house", never a throw** — no operator,
-no bank, no funds: the customer is served and nothing is taken.
+settle; the leg is chosen inside `settle` (`{ kind: 'any' }` — the
+credential when it would clear, else coin, once, before anything posts);
+the demo tax is a leg of the sale's own posting, on the taxable slice — one
+sale, one transaction id. A sale that does not clear answers `null`
+(nothing moved); anything that is not a `Refusal` propagates.
+⭐ **No money, no drink** (money-sweep #312): `order` refuses a priced
+drink the customer cannot pay for before anything is made, in the
+`insufficient-coin` row's words (*"That's ⊙2.00 — you have ⊙1.00."*), and
+a settlement that throws pours the drink away.
 
 > ⛔⛔ **FINDING (drilling build, 2026-10-09): the failures are
 > indistinguishable to the player, and one of them lies.**
@@ -110,7 +116,9 @@ no bank, no funds: the customer is served and nothing is taken.
 > remits the demo sales tax OUT of the shop — so **a cold shop at zero
 > may be unable to remit the tax on its first sale**, which would make
 > *the first sale a venue ever makes* the one that always fails. A
-> bootstrap deadlock, invisible to any venue that has traded once.
+> bootstrap deadlock, invisible to any venue that has traded once. (Since
+> the money sweep the tax is a leg of the sale's own posting, not a second
+> posting out of the shop, so this hypothesis no longer applies as stated.)
 >
 > ⭐ **Partly answered (water supply, 2026-11-05):** the refusal now says
 > WHICH side failed — `refusedBroke` asks `BankingApi.canSettle`: the
@@ -305,7 +313,11 @@ boat of the house's lying in the book's room, refuses while the house is
 closed, takes `n ×` the book's `rates` for her kind up front, and puts
 her in the hirer's CUSTODY — her title stays the house's
 (`HirableMixin.hireTo`; ⛔ not on `Good`, a class composes it when its
-kind is let). The hire ends when she is put down on the landing she was
+kind is let). The decision is the boat's (`HirableMixin.hireOut(who,
+days, book)`, money-sweep W4): she is claimed for the hirer before the
+money moves and released if it does not, so two `rent`s of one boat take
+one fare (*is out on hire already*); `RentController` only says what
+happened. The hire ends when she is put down on the landing she was
 let from (`endHire`, from her own `onMoved`; there is no return verb).
 Overdue is a fact on the book's page, never a penalty.
 
@@ -342,18 +354,24 @@ path) is untouched.
 `BuyController` (`platform/idea/cmd/retail/`, the `retail` command
 category) hands the sale to the seller (above). At a counter it resolves
 the good off the present `Stock` **or** a consignment listing on the
-`ConsignmentShelf`, settles a presented `Charge` (card → cash), hands the
+`ConsignmentShelf`, settles a presented `Charge` (card, else coin — chosen inside `settle`), hands the
 good over, and transfers ownership:
 
 - **stock good** — settle the full price to the store's Business account,
-  remit the demo sales tax on it, and **stamp** the buyer
+  its demo sales tax a leg of the same posting, and **stamp** the buyer
   (`item.stampChattel` — a fresh, author-owned shelf good changes hands).
 - **consignment listing** — settle the ask, **split** the remainder to the
   consignor's primary account (the store keeps the commission, its taxable
   revenue), and **transfer** the owner-stamp to the buyer.
 
-Unlike the bar — which floats an unpaid drink — a store hands **nothing**
-over unless payment clears. The store account is the **Business** account
+A store hands **nothing** over unless payment clears. ⭐ **The good is
+claimed before the money moves** (money-sweep D3): `Stock` and
+`ConsignmentShelf` reserve the piece (or the listing) synchronously,
+settle, then commit the hand-over — or release it on a refusal — and
+re-read the listing under the claim. Two `buy`s of the last one make one
+sale; the other is refused `sold-just-now` (*"Someone else just bought the
+last one."*). ⚠ A consigned word with two listings, one claimed, still
+answers `sold-just-now` rather than selling the other. The store account is the **Business** account
 (income + wages on one P&L), ensured lazily off `operatingLocations` via
 `EmploymentApi.ensureOperatorAt`, inside the shared
 `EmploymentApi.settleSale`.
@@ -598,7 +616,7 @@ genuinely casts light, off goes dark), a **waterskin** (`Receptacle`, a real
 `Bulkable` fluid holder), a **clasp knife** (a real bladed `Weapon` —
 wieldable, delivers an edge), and a **ration pack** (a `Thing` of an edible
 `trail-ration` food material — `eat` routes its carbs to satiation). Priced a
-coinage-clean ladder (2..10) against the 20-credit stipend. **Independent**
+ladder (2..10) against the 20-zorkmid arrival money. **Independent**
 (no corpo — franchising is retail S4).
 
 ## Supplier terms, the stocking rule, and the rented stall (economic bootstrap, 2026-09)

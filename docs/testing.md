@@ -1444,6 +1444,14 @@ two seconds after asking it to stop, before its save, and dropped the heap
 flag; `lint:wire-content` refuses a test file that imports the runner's
 boot or names the preflight.
 
+Two staging tools stand beside them, for a world this run owns:
+**`killWorld()`** stops it with NO shutdown save — SIGKILL, never a SIGTERM
+first, the staged crash (`restartWorld({ graceMs: 0 })` still sends SIGTERM
+an instant ahead, so a sweep could start); and **`forceSnapshot(scope,
+owner, state)`** writes a `holder_snapshots` record as given
+(`/auth/test-force-snapshot`) — a doubled or a malformed snapshot, for the
+boot audit's surplus and incomplete arms (money-sweep).
+
 **The boot budget** is `WIRE_BOOT_TIMEOUT`, default **900 s**, read by the
 boot and the reuse wait alike (the old 420 s cut a fresh boot off — the
 drilling drive found it with the world fine and the probe no longer

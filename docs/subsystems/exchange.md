@@ -80,8 +80,15 @@ default `free`), `termDays` and `publisher` (a Business row).
 
 `apps install <app>`: `quoteInstall` (every refusal before any money moves —
 unknown, `shade-cannot-spend`, `no-exchange`, `app-unaffordable`) → the price
-question (`--yes` skips it) → `Exchange.sell` → the license → install →
-the body captured at once (a license never trails the ledger).
+question (`--yes` skips it) → the license **claimed** (granted before the
+sale, put back — revoked, or the prior one restored — if the sale is
+refused, money-sweep D3) → `Exchange.sell` → install → the body captured at
+once (a license never trails the ledger). ⭐ **The price said yes to is the
+price paid** (#191): `install(path, confirmed)` carries the quoted amount,
+and a listing whose price moved since the prompt answers `PriceMoved` with
+the new quote — nothing bought, the controller asks again. The works are
+**found again** wherever money is about to move (an install, a renewal),
+never trusted from the reference taken at login.
 
 **The split** — one charge from the buyer's payment credential (coin cannot
 cross the aether): the publisher's operating account takes the main leg; the
@@ -92,10 +99,14 @@ the Exchange's own bank. A makerless carrier earns nothing; the share stays
 with the Exchange. ⚠ The rates (`exchange.cutBase` 1, `exchange.cutRate`
 0.15, `exchange.royaltyRate` 0.5) are placeholders: no paid app ships.
 
-**Licenses.** Uninstalling keeps one, so reinstalling is free. A subscription
+**Licenses.** `apps uninstall` names an app by its full row path, so two
+roots sharing a leaf are two apps (`uninstall`/`uninstallApp` take full
+paths); the line's mutators are gated to its writers. Uninstalling keeps
+a license, so reinstalling is free. A subscription
 past its term is tried ONCE for renewal (at login, at `apps`, and at the first
 app verb after it falls due), through `now + term` — no charge for time away;
-failing, it lapses: installed, refusing, and `apps install` renews it.
+failing, it lapses: installed, refusing, and `apps install` renews it. A
+renewal is captured at once, like an install.
 
 **A shade cannot spend** (R8): a priced install is refused
 `shade-cannot-spend`, and its renewals are not attempted — a subscription
@@ -114,7 +125,9 @@ Calendar and Forums are removable, and listed so they can come back.
 `borrow` and `book` stay at the counter (*There's no bank here.*).
 `BankingApi.bankFor(word, counter)` decides: a bank named `at <bank>`, else the
 counter here, else the one bank app; two apps and no name refuse `bank-which`
-— `bank` never picks between two banks. Goodkin's app is two rows in
+— `bank` never picks between two banks. A bank app answers for its bank
+only when the line holds its license and the works are up; otherwise its
+own refusal is what `bankFor` answers. Goodkin's app is two rows in
 `corpo-goodkin`; a second bank's is two more.
 
 ## `which`
