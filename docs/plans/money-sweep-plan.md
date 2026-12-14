@@ -598,7 +598,14 @@ P21: the cash concern is a mixin, not members on `Coin`.
 Each wave ends at a commit, passes `pnpm test:near` + the touched packs' vitest + the gates named, and is landable
 alone. The property test grows every wave.
 
-### W0 — The order of postings (D1, D2)
+### W0 — The order of postings (D1, D2) ✅ (`f4d6c00903`)
+> ✅ Done 2026-12-13. `SerialQueue` (`run`, `allSettled`) replaced all seven chains; `postWithin` is the
+> non-re-entering body (the perpetual and `escrowHoldWithin` hold the section themselves); the floor's `Refusal`
+> keeps the old text as its log message, so `/below zero/` tests still match. Beyond the plan:
+> `ConnectionApi.clearInboundSequencing` is **deleted** (a queue forgets a settled key, so nothing is left to clear),
+> and `ConnectionLogic.inbound.test`'s stub now names a user per socket. The property test's guard lists 19
+> uncovered doors (WARN). ⚠ For W1+: `ensureVenueAccountImpl` is still find-then-save OUTSIDE the section (only the
+> perpetual's treasury call runs inside); the branch is 182 behind master at W0's end.
 - **Goal:** two postings never interleave; two sockets on one account never run commands at once.
 - **Files:** new `lib/SerialQueue.ts` + test; `BL` (`postTransaction`, `applyDelta`, `bumpSupply`,
   `reconcilePerpetualImpl`, `escrowHoldImpl`, the floor's `Refusal`); `PL`, `ConnectionLogic.ts`,
