@@ -178,7 +178,16 @@ async function gateContentWrite(
 ): Promise<string | null> {
   // who is acting must be who is named (call-security pass D5)
   AccessApi.requireActor(actor);
-  const liveAtTarget = StuffApi.findByTemplatePath<Stuff>(target) ?? null;
+  // ⭐ A row that is a KIND has many live instances (coin, a coat): the
+  // write is to the row, so the row's covering title answers — never the
+  // singleton read, which threw "expected singleton" into a 500 (W8 drive).
+  const filed = StuffApi.findByIdentityPath<Stuff>(target);
+  if (filed.length > 1) {
+    return (await AccessApi.canAtPath(actor, 'write-template', target))
+      ? null
+      : "you don't have permission to write there";
+  }
+  const liveAtTarget = filed[0] ?? null;
   if (liveAtTarget instanceof Zone) {
     if (!(await AccessApi.canMutateZone(actor, liveAtTarget))) {
       return "you don't have permission to mutate that zone";
