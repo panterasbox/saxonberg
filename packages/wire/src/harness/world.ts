@@ -924,10 +924,18 @@ export async function forceSnapshot(scope: string, owner: string, state: unknown
  * is keyed by the worker's identity, `/platform/agent/Avatar/<playerId>`.
  */
 export async function owe(house: string, worker: Session, units: number): Promise<void> {
-  if (!worker.playerId) throw new Error(`owe: ${worker.handle} has not entered the world`);
+  // A character made through char-gen (`Session.embody`) never played by id:
+  // its roster names it (a second socket parked at the roster, closed again).
+  let playerId = worker.playerId;
+  if (!playerId) {
+    const { Session: SessionClass } = await import('./session');
+    const parked = await SessionClass.openAtRoster(worker.handle);
+    parked.session.close();
+    playerId = parked.playerId;
+  }
   const at = await worldClockNow();
   await stage(house, 'addPayrollArrear', {
-    workerKey: `/platform/agent/Avatar/${worker.playerId}`,
+    workerKey: `/platform/agent/Avatar/${playerId}`,
     amountMinor: Math.round(units * 100),
     at,
   });

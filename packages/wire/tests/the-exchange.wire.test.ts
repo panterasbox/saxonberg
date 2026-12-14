@@ -260,12 +260,12 @@ suite('the Exchange — scaffold', () => {
     const riders = (await creditorsPaidBy(A.handle)) - ridersBefore;
     console.log('5 legs: publisher', after.publisher - before.publisher, '· its creditors', riders);
     // ⚠ #229: the legs are ledger rows, in hundredths (⊙8.00 = 800).
-    // ⭐ Less the sale's tax, which rides the sale's own posting since
-    // money-sweep W4 (⊙0.50 at the testbed's rate): it used to be a second
-    // posting FROM the publisher, so its leg read the gross 8.
-    expect(after.publisher - before.publisher + riders, "the publisher's 8 less the sale's tax, its creditors' share included").toBe(750);
-    expect(after.exchange - before.exchange, 'the Exchange').toBe(100);
-    expect(after.maker - before.maker, 'the phone\'s maker').toBe(100);
+    // ⭐ At the ledger's unit (#229): the Exchange's cut is ⊙1 + 15% of ⊙10
+    // = ⊙2.50 (it floored to whole zorkmids, ⊙2, before money counted
+    // hundredths), half of it the maker's royalty — so ⊙7.50 · ⊙1.25 · ⊙1.25.
+    expect(after.publisher - before.publisher + riders, "the publisher's 7.50, its creditors' share included").toBe(750);
+    expect(after.exchange - before.exchange, 'the Exchange').toBe(125);
+    expect(after.maker - before.maker, 'the phone\'s maker').toBe(125);
     // The license is kept: uninstall and reinstall cost nothing.
     expect(await say(A, 'apps uninstall notes')).toMatch(/You uninstall Notes/);
     expect(await say(A, 'apps install testbed-notes')).toMatch(/You install Notes — free\./);
@@ -297,7 +297,7 @@ suite('the Exchange — scaffold', () => {
     await fundedAccount(A.handle, 20, 'wire: the Exchange — renewal');
     expect(await say(A, 'apps install testbed-plus --yes')).toMatch(/You renew Plus for 10z/);
     const after = await legs(A.handle);
-    expect(after.maker - before.maker, 'royalty twice: the purchase and the renewal (hundredths)').toBe(200);
+    expect(after.maker - before.maker, 'royalty twice: the purchase and the renewal (hundredths)').toBe(250);
     expect(await say(A, 'power')).not.toMatch(/lapsed/);
   }, 300_000);
 
