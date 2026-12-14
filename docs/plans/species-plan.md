@@ -638,6 +638,8 @@ person rows with no seed by the owner's earlier table (ghoul, satyr — *"outsid
 dead body nothing seeds) — **not raised**, awaits a ruling.
 ⭐ **W5 writes `temperament` on the lambret row when it creates it** (*sociable, curious*, ±30 — a resting point).
 
+**Master merge (!870) + D20** ✅ (`bb65cb33bc` merge, `cd1e129aae` Gait). Conflicts were three ceilings only, re-measured: duck probes 438, subject folders 318 (master's new counting rule + W2's ruled 5), idea row-repeats 1699; wire-content fell to 132 and was re-pinned. `movementVerbs` followed the base's rename (git tracked it) and moved onto `GaitMixin` on `Fauna` + `ConstructedPerson`; `LocomotionLogic` asks `hasGait`. **No row authors `movementVerbs`** (so no golden key). The wiki spoiler snapshot had been stale since W1 (fields now listed per capability mixin, levels unchanged) — regenerated. ⚠ `lint:species-classes` (d) 431 → **474**: +43, one unauthored `movementVerbs` per concrete Fauna/ConstructedPerson row — not raised; joins the pending ruling. !870's renames: no hits in the branch's files.
+
 **W5 — the tree and the read** (D11–D14, D16; F3 ruled yes). `Clade.parent`, `clade` on species (kingdom retired),
 `FieldMarkedMixin`, `FieldMark`; the rung rows, marks and folk names (D16); lambret, ringtail and a `pilot` agent row
 (inheriting, placed nowhere — go-live #4); the `known-by-sight` kind and row; the rung read; `presentationPhrase` rung 4
@@ -884,3 +886,5 @@ The rulings, binding on the build (the questions as raised follow, for the recor
 | lint:family · MR | W7 | 10 min | the table |
 | drive + walk | MR open | ~1 h | the table |
 → ≈ 9–10 h to MR-plus-drive · risk: W1 is the one big unknown
+
+**Impact line** — `master f2fb19be99..aff2e211bf (!870 alpha-places; merge bb65cb33bc)`: brings the eternal-city and saxonberg packs' venues (Market Street under `/world/eternal-city/<venue>/`, `/guild/moderators` into `saxonberg`), the energy pack's `lighting` (was `publicLighting`; `ElectricLight` retired), `tpa-agency` documents + `/system/tpa/idea/TeleportAuthority`, movement lines built from a `Move` with mode-row verbs and a species' own (`movementVerbs` → `Gait`, D20), the lounge's Dave/terminal/business rows, test-fixtures' Terminus, three ratchet re-pins (416 files, +9107 −2219 outside docs) · drive/walk: steps 2–6 (the lounge and bar rows it touched — Dave, the business, the terminal), 8 (lights out reads the renamed `lighting`), 11 and 13 (an arrival line is a `Move` now; the wolf's verb asks `Gait`), 15 (the porter fixture's Terminus in test-fixtures) · suite: at the next suite moment · cost: ~25 min (merge 2, three ceilings re-measured 3, Gait 5, verify ~15).
