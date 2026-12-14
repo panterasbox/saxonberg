@@ -107,11 +107,9 @@ the slate's (§ *Reuse ledger for the plan*, written with the plan).
 | `wiki <species>` | the species' page shows its portrait — and is where the client's **species chip** leads |
 | `embody species <x>` (char-gen) | offers the eight playable |
 
-⚠ **Owner question Q1 — how a player tells another what a creature is.** An NPC tells by its lines (Dave: *"that's Pilot —
-he's a lambret"*). A player has no way to: free speech is not parsed. Options: (a) **content only for now** — telling comes from
-NPCs, and a player learns from encounters and the Discipline; (b) a subcommand on `look`'s family — `point <creature> as
-<name>`, which teaches everyone in the room who can see it (and can teach a wrong name — the false belief travels). *Lean (a)*,
-with (b) as the participation follow-up.
+**Telling** (Q1 — the owner: *"a"*): **content only for now.** An NPC tells by its lines (Dave: *"that's Pilot — he's a
+lambret"*); a player learns by encounter and the Discipline. A player's way to tell (`point <creature> as <name>`) is the
+participation follow-up → [species-slate](../slates/world/species-slate.md) § *Identifying a creature*.
 
 ### How a person gets the verb
 
@@ -145,9 +143,9 @@ Pilot, a lambret, is curled under a table. …
 … Natural history — novice. You know the realm's peoples and its everyday animals by sight.
 ```
 
-⚠ **Owner question Q2 — how being wrong reads.** A wrong identification is **a belief, shown as fact** (*"A ringtail is curled
+**Being wrong** (Q2 — the owner: *"fine"*): A wrong identification is **a belief, shown as fact** (*"A ringtail is curled
 under a table"* when it is a lambret) — the fiction never marks it wrong; you learn it from being told, the Discipline, or a
-closer look. *Lean: as shown.* Refusals: none new.
+closer look. Refusals: none new.
 
 ### What others see
 
@@ -175,11 +173,9 @@ closer look. *Lean: as shown.* Refusals: none new.
 - **A species with no hearing or touch of its own** perceives as a human does.
 - **A person's temperament seed fades** like any evidence; an animal's resting point holds for life.
 
-⚠ **Owner question Q3 — the peoples' temperaments.** The capability ships for everyone, but **what each people's seed says is a
-values call** (lens 4): *orcs start a little wrathful* is a stereotype written by us, even if it fades. Options: (a) **animals
-only at alpha** — breeds get temperaments (real, heritable), the peoples' seeds stay empty until the cultures list, where the
-trait-slate put upbringing; (b) a light seed for each of the kit, authored here, shown to you before it lands. *Lean (a)*: it
-keeps the essentialism question with the cultures, where it belongs.
+**The peoples' temperaments** (Q3 — the owner: *"b"*): **a light seed for each of the sixteen**, authored here and
+**shown to the owner before it lands** — one or two lateral leanings each, never a vice pole, fading like any evidence. The
+table is in species-slate § *Species temperament* once approved.
 
 ### Costs and who may
 
@@ -202,7 +198,7 @@ None — no institution, office or body is touched. (Personhood is what the crim
 - **A species row** states its kind and only the capabilities it has; absent is absent (no `sleeps: false`).
 - **Field marks** are authored on the rung they belong to (the ringed tail on the lambret, *a tail* on the cat family), each
   naming the sense that reads it and when (close, in good light, heard, smelled).
-- **A temperament** is authored on the species (Q3 decides whose).
+- **A temperament** is authored on the species: a resting point for a breed, a light fading seed for a people.
 - **An image's recipe** extends its parent's: Pilot's portrait states only its marks and its home's pen.
 
 ### Who carries it
@@ -211,7 +207,7 @@ None — no institution, office or body is touched. (Personhood is what the crim
 |---|---|---|---|---|---|
 | what you know by sight (familiarity, told) | ✓ | ✓ | ✓ | — animals do not name species | ✓ |
 | natural history | ✓ | ✓ | ✓ | — | ✓ |
-| temperament | seed (Q3) | seed (Q3) | seed (Q3) | resting point | seed |
+| temperament | fading seed | fading seed | fading seed | resting point | fading seed |
 | the five senses | by species | by species | by species | by species | by its row (a construct may lack smell and taste) |
 
 ### The examples it ships
@@ -246,8 +242,8 @@ mechanics at promotion.
    marks come free. A new sense or capability is the only kernel change.
 3. **Immersion / participation** — the fiction never names what you could not know, and never marks your mistake; a channel
    cannot see a body, so it names none. The naturalist becomes a role (guide, appraiser); Q1(b) makes teaching one.
-4. **Values** — diversity, not fairness: bodies differ by physics and pay for it. Personality as biology is refused; Q3 keeps the
-   peoples' temperaments out of our hands until the cultures exist.
+4. **Values** — diversity, not fairness: bodies differ by physics and pay for it. Personality as biology is refused: a people's
+   seed is light, lateral, never a vice, and fades — you become what you do.
 5. **Continuity** — a body, its senses and its marks hold in every epoch; instruments are higher rungs of the same reading.
 6. **Economy** — knowing a rare kind is worth something to whoever can tell (appraisal, guiding); a big body eats and pays more.
 7. **Governance** — the playable list is one executive decision; species rows are under the species pack's pen.
