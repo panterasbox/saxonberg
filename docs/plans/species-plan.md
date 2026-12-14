@@ -607,6 +607,15 @@ profiles and their readers, the per-channel refusal, elf hearing, troll touch, a
 `taste` and `smell` channels (and missing Sleep) verified through a body; `testharness sound`. *Acceptance:* unit — an arrival
 between the two thresholds is heard by an elf and not a human; `taste` refuses on a constructed body; `sleep` refuses on
 one (the shipped *You do not sleep.*). *Commit:* `feat(senses): hearing and touch are a kind's`.
+✅ **Done** (`a59fddd8da`). The two profiles validated at `setSenses`; the body reads them through `Perception` seams
+(`hearingThresholdDb`, `touchAcuity`, `senseAnswer` — defaults on the mixin, `Actor` reads its kind), so `Scene`'s
+arrival and `listen` ask the hearer. No fineness exists on a touch Detail: `getDetailFor` gives a `coarse` hand no touch
+slot, so `feel` reads it the warmth only. Elf `thresholdDb: 0`, troll `acuity: coarse`. Refusal rows
+`reasons/sense/no-{hearing,smell,touch,taste}`, worded as the organ validators already say it. Decided: the shade
+extends a new abstract **`kind/animate`** (kingdom, lifecycle, flesh, XY) that `kind/animal` now extends adding the five
+channels — by-key inheritance cannot drop a channel, and restating the kingdom/XY on the shade cost +3 row-repeats.
+Golden: three new keys (`hearing`, `touch`, `channels`); value changes are elf, troll, shade only. Row-repeats idea
+1711 → 1708 (measurement: the elf's map no longer clusters). Gate (d) unchanged at 428.
 
 **W4 — temperament** (D10; F1, F4 ruled yes). `Mind.temperament`; the estimator's baseline; `DispositionedMixin` on `Actor`;
 `seedSpeciesTemperament` at the two seed moments; the sixteen seeds from the approved table (values: G5); a resting point on the lambret's row only (G6, ruled). *Acceptance:* unit — a non-person body with evidence decays to its
