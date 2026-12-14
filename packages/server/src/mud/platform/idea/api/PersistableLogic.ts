@@ -4,7 +4,6 @@
 
 import { KeyedHosts } from '../../../lib/persistence/KeyedHosts';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
-import { Creature } from '../../../lib/creature/Creature';
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { MixinApi, type AnyConstructor } from "../../../api/mixin";
@@ -1047,6 +1046,10 @@ async function restoreItem(
   host: Stuff,
   principal: Stuff,
 ): Promise<Stuff | null> {
+  // ⚠ Loaded here, not at the top: the movement primitive reaches this
+  // module (the value captures, money-sweep D8), and a static edge to the
+  // body tree from here closes an import cycle through `Creature`.
+  const { Creature } = await import('../../../lib/creature/Creature');
   if ("ref" in entry) {
     const refEntry = entry as RefEntry;
     const nested = await cloneHost(refEntry.ref, refEntry.key);
@@ -1243,8 +1246,28 @@ const RECORD_KEY = ['scope', 'owner'] as const;
  * captures of one record.)
  */
 async function captureImpl(host: Stuff, key?: string): Promise<void> {
+  // ⭐ A value capture this host is waiting in lands first (money-sweep D8):
+  // the giving host's record is written before the receiving host's, and a
+  // capture of the receiver asked for meanwhile must not overtake it.
+  await valueCaptures.settledFor(host);
+  return captureNow(host, key);
+}
+
+/** {@link captureImpl} without waiting on the value captures — their own pump's step. */
+async function captureNow(host: Stuff, key?: string): Promise<void> {
   const prepared = await prepareCapture(host, key);
   if (!prepared) return;
+  await writePrepared(prepared);
+  // ⭐ The records this host owns follow it (tracts build D26): a tract's
+  // fields are written with the tract, each under its own key. Each goes
+  // through its own record's write queue.
+  for (const dependent of prepared.dependents) {
+    if (!dependent.isDestroyed()) await captureNow(dependent);
+  }
+}
+
+/** Write one prepared record in its own queue; a refusal is told, then rethrown. */
+async function writePrepared(prepared: PreparedCapture): Promise<void> {
   try {
     await recordWrites.run(prepared.id, () => writeRecords([prepared]));
     savedAgain(prepared.record.scope);
@@ -1254,21 +1277,26 @@ async function captureImpl(host: Stuff, key?: string): Promise<void> {
     reportSaveFailure(prepared.record.scope, prepared.record.owner, err);
     throw err;
   }
-  // ⭐ The records this host owns follow it (tracts build D26): a tract's
-  // fields are written with the tract, each under its own key. Each goes
-  // through its own record's write queue.
-  for (const dependent of prepared.dependents) {
-    if (!dependent.isDestroyed()) await captureImpl(dependent);
-  }
 }
 
 /**
  * Everything a capture does before its write: resolve the record's key,
- * take the synchronous snapshot, send goods titled to others to their
- * estates. `null` when there is nothing to write (an opted-out host, or one
- * destructed during the awaits).
+ * warm the marshallers, then take the synchronous snapshot. `null` when
+ * there is nothing to write (an opted-out host, or one destructed during
+ * the awaits).
  */
 async function prepareCapture(host: Stuff, key?: string): Promise<PreparedCapture | null> {
+  const owner = await readyCapture(host, key);
+  if (owner === null) return null;
+  return snapshotCapture(host, owner);
+}
+
+/**
+ * The awaited half of a capture: resolve the record's key and warm every
+ * marshaller the snapshot will need. Returns the record's owner, or `null`
+ * for a host that writes nothing (an opted-out host).
+ */
+async function readyCapture(host: Stuff, key?: string): Promise<string | null> {
   // ⭐ Only a host keeps a record (persistence-model D1): a thing is kept by
   // its container, and a capture of one is a caller that has not caught up.
   if (!MixinApi.isPersistable(host)) {
@@ -1288,14 +1316,24 @@ async function prepareCapture(host: Stuff, key?: string): Promise<PreparedCaptur
   const owner = key ?? stashedKey(host) ?? (await ownerOfScope(scope, host));
   stashKey(host, owner, key !== undefined);
   assertUniqueKey(scope, owner, host);
-  // Warm marshallers, THEN take the synchronous snapshot (atomic — the
-  // last sync block before the save), so concurrent triggers each write a
-  // valid full snapshot (last-write-wins).
+  // Warm marshallers, so the snapshot that follows is one synchronous block
+  // (the last before the save) and concurrent triggers each write a valid
+  // full snapshot (last-write-wins).
   await preloadTreeMarshallers(host);
-  // The destruct backstop fires-and-forgets; a destruct that finished
-  // during the awaits above has evacuated the host, and a snapshot of an
-  // inert shell would overwrite the last good record with nothing.
-  if (host.isDestroyed()) return null;
+  return owner;
+}
+
+/**
+ * The synchronous half of a capture: the snapshot. `null` for a host that
+ * was destructed (or opted out) while the capture was being readied — a
+ * snapshot of an inert shell would overwrite the last good record with
+ * nothing. A host that must be written on its way out is RETIRED
+ * ({@link retireImpl}), which snapshots and destructs in one block.
+ */
+function snapshotCapture(host: Stuff, owner: string): PreparedCapture | null {
+  if (host.isDestroyed() || optedOutOfPersistence(host)) return null;
+  const scope = host.getIdentityPath();
+  if (!scope) return null;
   // The records this host owns, read while it stands: the write below
   // awaits, and a host destructed meanwhile (a warren put to sleep) is
   // inert — but what it owned must still be written.
@@ -1317,6 +1355,179 @@ async function prepareCapture(host: Stuff, key?: string): Promise<PreparedCaptur
   record.pinned = MixinApi.isPersistable(host) && host.pinsResidency() && host.isPersistenceKeyExplicit();
   return { id: `${scope}\u0000${owner}`, record, dependents };
 }
+
+/** {@link PersistableApi.retire}'s options. */
+export interface RetireOptions {
+  /** The record's key, as {@link PersistableApi.capture} takes it. */
+  key?: string;
+  /**
+   * Asked inside the synchronous block, after the only await: `true` stands
+   * the retirement down and nothing is written or destructed (a login claimed
+   * the body meanwhile).
+   */
+  unless?: () => boolean;
+}
+
+/**
+ * ⭐⭐ **Capture before destruct, in one tick** (money-sweep D8). Warm the
+ * marshallers of the host and of every record it owns (the only await),
+ * then — in ONE synchronous block — take each snapshot, mark the host for
+ * revert (its record now stands for it: nothing this instance does may
+ * write it again) and destruct it; then await the writes. Nothing can move
+ * between the snapshot and the destruct, so what the record holds is
+ * exactly what left the world.
+ *
+ * Returns `false` when the host was gone or `unless` stood it down; a write
+ * the store refuses is reported where it is written and rethrown — the host
+ * is gone by then, and its last good record stands.
+ */
+async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolean> {
+  if (!MixinApi.isPersistable(host)) {
+    throw new TypeError(
+      `PersistableLogic.retire: '${host.getTemplatePath() ?? host.stuffId}' keeps no record of its own`,
+    );
+  }
+  await valueCaptures.settledFor(host);
+  // The host and every record it owns (they leave with it), readied first.
+  const tree: (Stuff & Persistable)[] = [];
+  const walk = (h: Stuff & Persistable): void => {
+    if (tree.includes(h) || h.isDestroyed()) return;
+    tree.push(h);
+    for (const d of h.dependentPersistables()) walk(d);
+  };
+  walk(host);
+  const owners = new Map<Stuff, string | null>();
+  for (const h of tree) owners.set(h, await readyCapture(h, h === host ? opts.key : undefined));
+  // ⭐ ONE synchronous block from here to the destruct.
+  if (host.isDestroyed() || (opts.unless !== undefined && opts.unless())) return false;
+  const prepared: PreparedCapture[] = [];
+  for (const h of tree) {
+    const owner = owners.get(h);
+    if (owner === null || owner === undefined) continue;
+    const p = snapshotCapture(h, owner);
+    if (p) prepared.push(p);
+  }
+  host.markForRevert();
+  StuffApi.destruct(host);
+  // …and the writes, each in its own record's queue.
+  let failure: unknown = null;
+  for (const p of prepared) {
+    try {
+      await writePrepared(p);
+    } catch (err) {
+      // @quiet not swallowed: reported by writePrepared, and rethrown below once the rest are written.
+      failure ??= err;
+    }
+  }
+  if (failure !== null) throw failure;
+  return true;
+}
+
+/**
+ * ⭐⭐ **Value leaving a kept host** (money-sweep D8). When coin changes the
+ * host that keeps it, the GIVING host's record is written first and the
+ * RECEIVING host's after it — so a crash between the two loses the coin (a
+ * shortfall the boot audit writes off) and never doubles it.
+ *
+ * Captures are queued in order and coalesced per host: a host already
+ * waiting (not yet begun) is not queued twice, unless it is the receiver
+ * and its waiting entry stands AHEAD of the giver's — then a second entry
+ * goes behind. A capture snapshots when it runs, so a coalesced entry
+ * still writes the newest state. A failed capture drops everything queued
+ * behind it (a receiver written after a giver that was not could double
+ * the coin); what was dropped is what an autosave writes next.
+ *
+ * Runtime state only: a restart loses the queue, never a row.
+ */
+class ValueCaptures {
+  /** Waiting entries, in order. */
+  private readonly pending: { host: Stuff; done: Promise<void>; finish: () => void }[] = [];
+  /** The last entry per host — what {@link settledFor} awaits. */
+  private readonly lastOf = new Map<Stuff, Promise<void>>();
+  private pumping = false;
+
+  /** Queue `giver` then `receiver` (either may be null). */
+  public enqueue(giver: Stuff | null, receiver: Stuff | null): void {
+    const g = giver ? this.queue(giver, -1) : -1;
+    if (receiver) this.queue(receiver, g);
+    if (!this.pumping) {
+      void this.pump().catch((err: unknown) => console.error('PersistableLogic: the value captures stopped:', err));
+    }
+  }
+
+  /** Resolves once every value capture queued for `host` has run. Never rejects. */
+  public settledFor(host: Stuff): Promise<void> {
+    return this.lastOf.get(host) ?? Promise.resolve();
+  }
+
+  /** Queue `host` behind index `after`; returns its entry's index. */
+  private queue(host: Stuff, after: number): number {
+    for (let i = this.pending.length - 1; i > after; i--) {
+      if (this.pending[i]!.host === host) return i;
+    }
+    let finish: () => void = () => {};
+    const done = new Promise<void>((resolve) => { finish = resolve; });
+    this.pending.push({ host, done, finish });
+    this.lastOf.set(host, done);
+    return this.pending.length - 1;
+  }
+
+  private async pump(): Promise<void> {
+    this.pumping = true;
+    try {
+      for (let entry = this.pending.shift(); entry !== undefined; entry = this.pending.shift()) {
+        try {
+          await captureNow(entry.host);
+        } catch (err) {
+          const where = entry.host.getIdentityPath() ?? entry.host.stuffId;
+          const message =
+            `a value capture of ${where} failed; ${this.pending.length} queued behind it dropped ` +
+            `(an autosave writes them): ${err instanceof Error ? err.message : String(err)}`;
+          void DiagnosticApi.record({ path: where, severity: 'error', channel: 'persistence', message })
+            .catch((e: unknown) => console.error('PersistableLogic: recording a dropped value capture failed:', e));
+          console.error(`PersistableLogic: ${message}`);
+          for (const dropped of this.pending.splice(0)) this.settle(dropped);
+        } finally {
+          this.settle(entry);
+        }
+      }
+    } finally {
+      this.pumping = false;
+    }
+  }
+
+  private settle(entry: { host: Stuff; done: Promise<void>; finish: () => void }): void {
+    entry.finish();
+    if (this.lastOf.get(entry.host) === entry.done) this.lastOf.delete(entry.host);
+  }
+}
+
+/** Runtime: the value captures, in order (money-sweep D8). */
+const valueCaptures = new ValueCaptures();
+
+/**
+ * Queue the captures a move of coin between `from` and `to` (the two
+ * containers) asks for: the hosts keeping each end, when they differ.
+ * Only an established host (one with a record key) is captured — a host
+ * with no record holds no copy of the coin to double — and a host mid-
+ * restore is never captured from here (its restore is still writing it).
+ */
+function captureValueMoveImpl(from: Stuff, to: Stuff): void {
+  const giver = nearestPersistableHost(from);
+  const receiver = nearestPersistableHost(to);
+  if (giver === receiver) return;
+  const kept = (h: Stuff | null): Stuff | null =>
+    h !== null && MixinApi.isPersistable(h) && h.getPersistenceKey() !== null && h.shouldPersist() && !restoring.has(h)
+      ? h
+      : null;
+  const g = kept(giver);
+  const r = kept(receiver);
+  if (g === null && r === null) return;
+  valueCaptures.enqueue(g, r);
+}
+
+/** Runtime: the hosts a record is being restored onto right now. */
+const restoring = new Set<Stuff>();
 
 /**
  * Runtime, test world only: the record scopes whose writes are refused
@@ -1469,6 +1680,20 @@ function placeIdOf(host: Stuff): string {
 }
 
 async function restoreRecord(host: Stuff, record: PersistedRecord): Promise<void> {
+  // ⭐ The latch (money-sweep D8): an instance is restored ONCE. A second
+  // restore onto a live instance clones the record's contents on top of what
+  // it already holds — coin included — so it throws, as `assertUniqueKey`
+  // does. A host that sleeps is a new instance when it wakes.
+  if (MixinApi.isPersistable(host)) host.latchRestore();
+  restoring.add(host);
+  try {
+    await restoreRecordOnce(host, record);
+  } finally {
+    restoring.delete(host);
+  }
+}
+
+async function restoreRecordOnce(host: Stuff, record: PersistedRecord): Promise<void> {
   const principal = principalFor(record.getOwner(), host);
   // Run the restore AS the owning principal: a pushed frame whose acting
   // author is the principal, so `getActingAuthor` and any principal-based
@@ -1600,7 +1825,9 @@ async function restoreOrSeedImpl(host: Stuff, key: string): Promise<boolean> {
     return true;
   }
   // No record: lay the declared `props:` fixtures down ONCE, then
-  // capture them so the next standup restores rather than re-seeds.
+  // capture them so the next standup restores rather than re-seeds. The
+  // seed is this instance's one restore (the latch, D8).
+  host.latchRestore();
   await host.seedBornWith();
   await captureImpl(host, key);
   return false;
@@ -1642,6 +1869,18 @@ export class PersistableLogic extends ApiLogic {
   @CallSecurity(PersistableApiCallers)
   public async capture(host: Stuff, key?: string): Promise<void> {
     return captureImpl(host, key);
+  }
+
+  /** See {@link PersistableApi.retire}. */
+  @CallSecurity(PersistableApiCallers)
+  public async retire(host: Stuff, opts?: RetireOptions): Promise<boolean> {
+    return retireImpl(host, opts);
+  }
+
+  /** See {@link PersistableApi.captureValueMove}. */
+  @CallSecurity(PersistableApiCallers)
+  public captureValueMove(from: Stuff, to: Stuff): void {
+    captureValueMoveImpl(from, to);
   }
 
   /** See {@link PersistableApi.captureAtShutdown}. */

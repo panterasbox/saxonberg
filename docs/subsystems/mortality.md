@@ -539,8 +539,12 @@ step:
 2. **take the material slices** — draining is what destroys them;
 3. **record the arc on the identity** — never a dead lifecycle on the body;
 4. **drain to a clean baseline** — the avatar is *never* flipped to `dead`;
-5. **capture** — before anything is destructed;
-6. **mint the corpse**, hand it the gear;
+5. **mint the corpse**, hand it the gear — BEFORE the save (money-sweep
+   D11): a snapshot taken while the body still carried the gear put it in the
+   record as well, and every dead relog and the return stood a second copy of
+   everything (coin included) back up;
+6. **capture** — the drained, empty body and its arc, before anything is
+   destructed; the destroyed-body check follows every await;
 7. **revert-and-destruct the old body** — before any new one registers,
    since `PlayerApi` warns-and-returns on a taken slot and `byTemplatePath`
    throws on two live objects at one path;

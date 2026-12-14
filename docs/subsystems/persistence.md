@@ -346,8 +346,10 @@ rather than a loop rewrite.
 
 ### Avatar persist-back rides the self-persistence spine
 
-`Avatar.save()` → `PersistableApi.capture(this)` and `Avatar.restore()` →
-`materialize` — Avatar persists through the universal spine (below), NOT the
+`Avatar.save()` → `PersistableApi.capture(this)`, a sign-out →
+`PersistableApi.retire`, and a login materializes a FRESH body
+(`Avatar.restore()` is deleted, money-sweep D8 — an instance is restored at
+most once) — Avatar persists through the universal spine (below), NOT the
 retired `snapshotToTemplate`. Its record (`holder_snapshots`, not the avatar
 template) carries fields + carried inventory + worn gear + spawn location.
 See [The self-persistence spine](#the-self-persistence-spine-persistable) §
@@ -621,15 +623,40 @@ Persistence is a property of **hosts** — singletons keyed by `templatePath`
 `onCreate` **materialize driver** (with a record → restore; without →
 capture the first record, the seed-then-persist gate), an `applyProps`
 override that skips the seed once a record exists (no duplication), and a
-`cleanupOnDestruct` **capture-on-destruct backstop**. ⚠ The backstop is
-fire-and-forget and `capture` awaits twice (the owner key, the marshaller
-warm) before its synchronous snapshot — a destruct that finishes during
-those awaits has evacuated the host, so `capture` returns without
-writing when the host is already destroyed rather than overwrite the
-last good record with an empty shell (found by the economic bootstrap's
-drive retiring a rented stall; it had thrown in `captureState` for every
-persistable destructed outside a sweep). A caller that wants a host's
-final state written captures it explicitly before `StuffApi.destruct`.
+`cleanupOnDestruct` that **writes nothing** (money-sweep D8). The
+capture-on-destruct backstop it replaced could never write: `capture` awaits
+(the owner key, the marshaller warm) before its synchronous snapshot, so by
+then the host was destroyed and the capture returned empty-handed.
+⭐⭐ **A kept host leaves through `PersistableApi.retire(host, {key?,
+unless?})`**: warm the marshallers of the host and every record it owns (the
+only await), then in ONE synchronous block snapshot each, mark the host for
+revert (its record now stands for it) and destruct it, then await the
+writes — nothing moves between the record and the destruct. Sign-out, the
+residency sweep and the warrens that put a kept member to sleep (a band, a
+stop, a held working) go through it. A host that still persists and has a
+key, destructed any other way, writes an `error` diagnostic on the
+`persistence` channel naming its caller.
+
+⭐ **The restore latch** (D8): `restoreRecord` and `restoreOrSeed`'s seed
+branch call `latchRestore()`; a second restore onto one instance throws (as
+`assertUniqueKey` throws), because it clones the record's contents on top of
+what the instance holds. Nothing clears it — a host that sleeps is a new
+instance when it wakes.
+
+⭐ **Value leaving a kept host** (D8): `ContainmentLogic.move`, moving coin
+(or a thing holding coin) whose keeping host changes, calls
+`PersistableApi.captureValueMove(from, to)` — the GIVING host's record is
+written first and the RECEIVING host's after it, queued and coalesced per
+host (a receiver waiting ahead of its giver gets a second entry behind it);
+any capture of a host waits for its queued value capture. Only an
+established host (one with a key) is captured. A crash between the two loses
+the coin (a shortfall the boot audit writes off) and never doubles it; a
+failed capture drops what is queued behind it.
+
+⭐ **A reverting host is dormant too** (D11): `ContainerMixin.cleanupOnDestruct`
+destroys the contents of a host whose record stands — it persists, or it is
+reverting and has a key — and marks its coin `keepValueThroughDestruct`; a
+person it holds still steps out. A guest (no record) still spills.
 
 > ⭐⭐⭐ **The three tiers, and what *"transient space"* means**
 > (recorded 2026-10-09 →
@@ -1026,11 +1053,11 @@ A plain `ContainerMixin` vetoes eviction while it holds contents; a
 persistable host so its *other* vetoes still apply (a live Avatar's
 `HasInteractive`, a `WarrenMember`) but the contents-count veto is dropped.
 Durability is guaranteed at the sweep: `ResidencyLogic.runEvictionSweep`
-(now async) **awaits `PersistableApi.capture` before `StuffApi.destruct`** for
-a persistable host — rooms/chests have no autosave backstop, so a dropped
-eviction write would be silent data loss. The sync `cleanupOnDestruct`
-capture is the non-sweep backstop. Only a hard crash mid-session (before any
-capture) loses since-last-capture changes.
+(now async) culls a persistable host through **`PersistableApi.retire`** —
+snapshot and destruct in one tick — since rooms/chests have no autosave, so a
+dropped eviction write would be silent data loss. There is no destruct-time
+backstop. Only a hard crash mid-session (before any capture) loses
+since-last-capture changes.
 
 ### Avatar on the spine + host self-placement
 

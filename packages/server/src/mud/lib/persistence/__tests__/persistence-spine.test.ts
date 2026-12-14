@@ -628,9 +628,15 @@ describe("security (AC #8)", () => {
     // one reserve entry's level, inside the record's write queue, gated to a
     // bodiless citizen (a shade) writing its OWN person's `equanimity` — no
     // player or author can reach it; it is the meter going home.
+    // `retire` (money-sweep D8) is a capture whose snapshot shares a tick with
+    // the host's destruct — the same gated writer, no raw write.
+    // `captureValueMove` (D8) queues captures of the two hosts coin moved
+    // between; gated to the movement primitive.
     expect(surface.sort()).toEqual(
       [
         "capture",
+        "retire",
+        "captureValueMove",
         "captureAtShutdown",
         "captureHostOf",
         "placeIdOf",

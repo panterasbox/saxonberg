@@ -736,9 +736,9 @@ export default abstract class Avatar extends AvatarBase {
    * (unspoofable); the generic clone-vs-singleton decision stays in
    * `StuffApi`.
    *
-   * Compare-and-move idempotency is unnecessary here (spawn fires once at
-   * clone time); `Avatar.restore()` re-fires it harmlessly (the move is a
-   * no-op when already in place, or a clean re-seat).
+   * Compare-and-move idempotency is unnecessary here: spawn fires once at
+   * clone time, and an instance is restored at most once (the restore
+   * latch, money-sweep D8).
    */
   async applyStartLocation(ref: string): Promise<void> {
     // The warren-vs-location landing decision is shared with self-seating
@@ -1064,28 +1064,13 @@ export default abstract class Avatar extends AvatarBase {
     // Guests persist nothing — no record to write. This guard mirrors
     // `shouldPersist()` (which also fails closed inside the spine) so the
     // "zero guest persistence" invariant holds across every save path
-    // (autosave timer, onDestruct, client-state).
+    // (autosave timer, client-state, death).
     if (this.isGuest) return;
     // Persist through the universal spine: fields + carried inventory + worn
     // gear + spawn location, into the avatar's `holder_snapshots` record.
     // Explicit self-key (D1); a keyless capture would also reuse the stashed
     // key set at login, but pass it for clarity and independence from order.
     await PersistableApi.capture(this, this.getIdentityPath() ?? undefined);
-  }
-
-  /**
-   * Re-hydrate this Avatar's in-memory state from its persistence-spine
-   * record. Operates on the existing live instance, preserving identity /
-   * stuffId / connected Interactives.
-   *
-   * v1: developer/admin operation — no multi-connection synchronization,
-   * and intended for a **fresh** instance (the normal login path
-   * materializes via `onCreate`; re-running `restore()` on a live
-   * avatar that already holds inventory would re-clone the captured items on
-   * top). Should not be invoked during the initial clone cascade.
-   */
-  public async restore(): Promise<void> {
-    await PersistableApi.materialize(this, this.getIdentityPath() ?? undefined);
   }
 
   /**
@@ -1105,7 +1090,7 @@ export default abstract class Avatar extends AvatarBase {
    *
    * Starting location and default loadout are NOT this method's
    * concern. The Avatar's container is set by whoever minted it
-   * (enroll's spawn) or by `Avatar.restore()` re-hydrating saved
+   * (enroll's spawn) or by the login's materialize re-hydrating saved
    * state; default loadout (currently the AetherImplant) is
    * installed in `onCreate`. Both run before `enter` fires.
    *
@@ -1941,29 +1926,18 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Cleanup hook. Fires a final persist-back save, cancels the
-   * periodic-save timer, unregisters from PlayerApi, and detaches
-   * every live Interactive.
+   * Cleanup hook. Cancels the periodic-save timer, unregisters from
+   * PlayerApi, and detaches every live Interactive.
    *
-   * The save is fire-and-forget (`onDestruct` is synchronous per
-   * the Stuff lifecycle contract). Correctness lives in
-   * `PersistableApi.capture`'s synchronous snapshot prefix — the field
-   * values, content tree, and location are read BEFORE the first await,
-   * so the snapshot reflects pre-cleanup state even if the MongoDB
-   * write doesn't complete during shutdown. The periodic backstop
-   * covers any prior state loss; concurrent in-flight save is fine
-   * (MongoDB last-write-wins).
+   * ⚠ It saves NOTHING (money-sweep D8). A save from here could not write:
+   * a capture awaits before its snapshot, and by then the body is
+   * destroyed. A body leaves on its record through
+   * `PersistableApi.retire` (sign-out), which snapshots and destructs in
+   * one tick; a death saves the drained body before it reverts.
    */
   public onDestruct(): void {
-    void this.save().catch((err) => {
-      console.error(
-        `Avatar.onDestruct: final save failed for playerId=${this.playerId}:`,
-        err,
-      );
-    });
-
     // Final-flush + evict the identity-memory working set (fire-and-
-    // forget, mirroring the save above — `onDestruct` is synchronous).
+    // forget — `onDestruct` is synchronous).
     void this.evictAndFlushBeliefs().catch((err) => {
       console.error(
         `Avatar.onDestruct: belief flush failed for playerId=${this.playerId}:`,
@@ -2218,13 +2192,17 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Save, then destruct. A return is a fresh login that materializes the body
-   * from what was saved, so the order is the whole safety:
+   * Save and destruct in one tick (money-sweep D8). A return is a fresh login
+   * that materializes the body from what was saved, so the order is the whole
+   * safety:
    *
-   *   - ⚠ a save that fails leaves the body standing, linkdead, and tries again.
-   *     It is never destructed on an unwritten record.
-   *   - a login that lands while the save is in flight reuses this very body
-   *     and claims it ({@link claimForLogin}); the login wins.
+   *   - `PersistableApi.retire` warms the capture (its only await), then
+   *     snapshots and destructs in one synchronous block — nothing the body
+   *     does after the snapshot is lost, and nothing it gave away comes back.
+   *   - a login that lands before that block reuses this very body and claims
+   *     it ({@link claimForLogin}); the block asks, and the login wins.
+   *   - ⚠ a refused write is reported where it is written: the body has left,
+   *     and its last good record stands (persistence-model D10).
    *
    * A body with no session at all (stood up by the character-select roster and
    * not chosen) takes the same path through {@link retireIfSessionless}.
@@ -2245,22 +2223,22 @@ export default abstract class Avatar extends AvatarBase {
       // A shift ends with the sign-out, before the save: the record must say so,
       // or the return reads on-shift and `clock off` pays the whole absence.
       if (MixinApi.isEmployed(this)) await this.leaveShifts();
-      // ⭐ A refused save never keeps the body (persistence-model D10): the
-      // refusal is reported where it is written, the last good record
-      // stands, and the body leaves anyway.
+      let held = false;
       try {
-        await this.save();
+        await PersistableApi.retire(this, {
+          ...(this.isGuest ? {} : { key: this.getIdentityPath() ?? undefined }),
+          unless: () => {
+            if (retirement !== this.signOutRetirement || this.hasLiveSession()) return true;
+            held = this.signOutHold() !== null;
+            return held;
+          },
+        });
       } catch (err) {
-        // @quiet reported by the save itself (a diagnostic, and the player told).
-        console.warn(`Avatar: signing out playerId=${this.playerId}: the save was refused; the body leaves on its last good record`, err);
+        if (!this.isDestroyed()) throw err;
+        // @quiet reported by the spine (a diagnostic); the body left on its last good record.
+        console.warn(`Avatar: signing out playerId=${this.playerId}: the save was refused; the body left on its last good record`, err);
       }
-      if (retirement !== this.signOutRetirement) return;
-      if (this.isDestroyed() || this.hasLiveSession()) return;
-      if (this.signOutHold() !== null) {
-        this.recheckSignOutLater();
-        return;
-      }
-      StuffApi.destruct(this);
+      if (held) this.recheckSignOutLater();
     } catch (err) {
       console.error(
         `Avatar: signing out playerId=${this.playerId} failed; the body stays:`,

@@ -603,24 +603,29 @@ async function runEvictionSweep(): Promise<void> {
 
     if (mode === 'enforce') {
       try {
-        // Persistence spine: a persistable host must capture its contents
-        // to a durable `PersistedRecord` BEFORE the cull — rooms/chests
-        // have no autosave backstop, so a dropped eviction write is silent
-        // data loss (pre-build note #1). Await the capture, then destruct;
-        // the sync `PersistableMixin.cleanupOnDestruct` remains the
-        // non-sweep backstop. Capture failure aborts THIS cull (keep the
-        // resident host over losing its contents) and keeps sweeping.
+        // Persistence spine: a persistable host leaves on its record —
+        // rooms/chests have no autosave, so a dropped eviction write is
+        // silent data loss (pre-build note #1). `retire` snapshots and
+        // destructs in ONE tick (money-sweep D8), so nothing moves between
+        // the record and the cull. A failure readying the capture aborts
+        // THIS cull (the host stays resident); a refused write is reported
+        // where it is written, and the host is gone on its last good record.
         if (MixinApi.isPersistable(raw)) {
-          await PersistableApi.capture(obj);
+          if (await PersistableApi.retire(obj)) culled++;
+        } else {
+          StuffApi.destruct(obj);
+          culled++;
         }
-        StuffApi.destruct(obj);
-        culled++;
       } catch (err) {
         // `canEvict` and `canDestruct` are independent gates: an object
         // that permits eviction may still veto destruct. Log and keep
-        // sweeping rather than crashing the tick.
+        // sweeping rather than crashing the tick. (A host already gone was
+        // culled; its refused write is reported by the spine.)
+        if (raw.isDestroyed()) culled++;
         console.warn(
-          `[residency] destruct refused for ${raw.stuffId}; skipping`,
+          raw.isDestroyed()
+            ? `[residency] ${raw.stuffId} culled; its record's write was refused`
+            : `[residency] destruct refused for ${raw.stuffId}; skipping`,
           err,
         );
       }

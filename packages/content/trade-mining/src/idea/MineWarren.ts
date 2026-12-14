@@ -210,9 +210,9 @@ export default class MineWarren extends MineWarrenBase {
     if (!this.promote(cell, holder)) return false;
     const room = this.roomAt(cell);
     if (room && MixinApi.isPersistable(room)) {
-      const key = this.memberKeyOf(cell);
-      await PersistableApi.restoreOrSeed(room, key);
-      await PersistableApi.capture(room, key);
+      // The room was restored or seeded when it was minted (`mintKeyed`);
+      // a second restore onto it throws (the restore latch, money-sweep D8).
+      await PersistableApi.capture(room, this.memberKeyOf(cell));
     }
     return true;
   }
@@ -378,17 +378,17 @@ export default class MineWarren extends MineWarrenBase {
     const entry = this.carved[key];
     const room = this.roomAt(cell);
     if (room) {
-      if (entry?.tier === 'held') {
-        await PersistableApi.capture(room, this.memberKeyOf(cell));
-      } else if (MixinApi.isPersistable(room)) {
-        room.markForRevert();
-      }
+      const held = entry?.tier === 'held' && MixinApi.isPersistable(room) ? this.memberKeyOf(cell) : null;
+      if (held === null && MixinApi.isPersistable(room)) room.markForRevert();
       const neighbours = liveNeighboursOf(room);
       this.unwireHubExit(room);
       const filed = this.mintedKeyOf(room);
       if (filed !== null) this.forgetKey(filed);
       this.removeMember(room);
-      StuffApi.destruct(room as unknown as Stuff);
+      // ⭐ A held cell leaves on its record — captured and destructed in one
+      // tick (money-sweep D8).
+      if (held !== null) await PersistableApi.retire(room as unknown as Stuff, { key: held });
+      else StuffApi.destruct(room as unknown as Stuff);
       for (const n of neighbours) await refreshAirAround(n);
     }
     if (entry && entry.tier !== 'held') delete this.carved[key];

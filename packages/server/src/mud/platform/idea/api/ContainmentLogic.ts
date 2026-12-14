@@ -29,6 +29,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
 import { TemplatePaths } from '../../../lib/paths';
 import { SchedulerApi } from '../../../api/scheduler';
+import { PersistableApi } from '../../../api/persistable';
 import { Placements } from '../../../lib/spatial/Placement';
 
 type ContainerStuff = Stuff & Container;
@@ -554,6 +555,12 @@ function rebaseSubtree(node: Stuff, inheritedSince: number, now: number, depth: 
   }
 }
 
+/** Is `item` coin, or does it hold any (a purse, a chest)? */
+function carriesCoin(item: ContainableStuff): boolean {
+  if (MixinApi.isCash(item)) return true;
+  return MixinApi.isContainer(item) && item.getDeepContents().some((c) => MixinApi.isCash(c));
+}
+
 function moveCore(
   item: ContainableStuff,
   to: ContainerStuff | null,
@@ -649,6 +656,15 @@ function moveCore(
   // STATE MUTATION through the chokepoint. setContainer handles
   // the three cross-object updates atomically.
   item.setContainer(to);
+
+  // ⭐⭐ Value leaving a kept host (money-sweep D8): coin that changes the
+  // host keeping it has the GIVING host's record written first and the
+  // RECEIVING host's after — a crash between loses it, never doubles it. A
+  // thing that keeps its own record carries its coin with it; an arrival
+  // from nowhere or a departure to nowhere is a birth or a death, not a move.
+  if (from !== null && to !== null && !MixinApi.isPersistable(item) && carriesCoin(item)) {
+    PersistableApi.captureValueMove(from, to);
+  }
 
   // ⭐ A thing that leaves a holder leaves the holder's SLOTS (size and
   // carrying drive, step 18): a lead rope tied to a mule's halter went

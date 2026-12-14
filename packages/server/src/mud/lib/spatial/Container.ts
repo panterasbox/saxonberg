@@ -900,7 +900,13 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
       // its contents: dropping them on the floor as well would be two of
       // everything once it comes back (a signed-out body, D30). A person it
       // happens to hold is nobody's contents and still steps out.
-      const dormant = MixinApi.isPersistable(host) && host.shouldPersist();
+      // ⭐ A host REVERTING to its record is dormant too (money-sweep D11): a
+      // dead body restored at a relog and reverted spilled its whole record
+      // onto the floor beside the corpse that already had it. Its record
+      // stands when it has a key; a guest (no record, never keyed) still
+      // spills what it held.
+      const dormant =
+        MixinApi.isPersistable(host) && (host.shouldPersist() || host.getPersistenceKey() !== null);
       // ⚠ Whoever stands around this host took command sources from it and from
       // everything it holds. Say so while it still knows what that is: found by a
       // census of a live heap, a bystander's stack keeping every signed-out body's

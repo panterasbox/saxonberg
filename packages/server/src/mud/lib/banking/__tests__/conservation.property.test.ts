@@ -42,12 +42,17 @@ import AccountBalance from "../AccountBalance";
 import { Refusal } from "../../errors";
 import { Collections } from "../../../../backend/PersistenceManager";
 import {
+  makeStuff,
   makeStuffAtPath,
   makeStuffAtPathAsync,
   withRootContext,
 } from "../../security/__tests__/test-setup";
 import { CompactApi } from "../../../api/compact";
 import TemplateApplier from "../../../platform/idea/TemplateApplier";
+import { PersistableMixin } from "../../persistence/Persistable";
+import { PersistableApi } from "../../../api/persistable";
+import { Document } from "../../persistence/Document";
+import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
   col,
   installBankingHarness,
@@ -60,10 +65,16 @@ const COIN_ROW = "/stuff/thing/Coin";
 const DAVE = "/platform/agent/Avatar/dave";
 const IFFY = "/platform/agent/Avatar/iffy";
 
-/** A person: an acting body that can carry coin. */
-class TestOwner extends ContainerMixin(ContainableMixin(Idea)) {
+/** A person: an acting body that can carry coin, and keeps a record of itself (W6). */
+class TestOwner extends PersistableMixin(ContainerMixin(ContainableMixin(Idea))) {
   static _mixinName = "TestOwner";
 }
+
+/** What a death leaves holding the loadout (W6) — kept by nobody. */
+class TestCorpse extends ContainerMixin(ContainableMixin(Idea)) {}
+
+/** Every corpse this test has left, with what it holds. */
+const morgue: TestCorpse[] = [];
 
 /** The body acting as `path` (made on first ask; a path is a singleton). */
 function actorAt(path: string): TestOwner {
@@ -89,15 +100,36 @@ async function asActor<T>(path: string, fn: () => Promise<T>): Promise<T> {
   });
 }
 
-/** Σ value of the coin the two people carry — counted off the objects. */
+/** Σ value of the coin the two people carry, and the dead left — counted off the objects. */
 function coinValue(): number {
   let total = 0;
-  for (const who of [DAVE, IFFY]) {
-    for (const item of (actorAt(who) as unknown as Stuff & Container).getContents()) {
+  const holders: Container[] = [
+    ...[DAVE, IFFY].map((who) => actorAt(who) as unknown as Container),
+    ...(morgue as unknown as Container[]),
+  ];
+  for (const holder of holders) {
+    for (const item of holder.getContents()) {
       if (MixinApi.isCash(item)) total += item.getValueMinor();
     }
   }
   return total;
+}
+
+/**
+ * Sign `who` out (the body leaves on its record — `retire`) and back in (a
+ * fresh body from that record). Returns the new body.
+ */
+async function signOutAndIn(who: string): Promise<TestOwner> {
+  await PersistableApi.retire(actorAt(who), { key: who });
+  return relog(who);
+}
+
+/** A fresh body for `who`, restored from its record — a login. */
+async function relog(who: string): Promise<TestOwner> {
+  const back = makeStuffAtPath(() => new TestOwner(), who);
+  actors.set(who, back);
+  await PersistableApi.materialize(back, who);
+  return back;
 }
 
 /** A clone of the coin row with no domain collection behind it. */
@@ -394,6 +426,39 @@ const OPERATIONS: Record<string, Operation> = {
     }
     return 0;
   },
+  // ── W6: persistence and death (D8, D11) ──
+  "sign out and in": async (_w, rand) => {
+    await signOutAndIn(rand() < 0.5 ? DAVE : IFFY);
+    return 0;
+  },
+  "a second restore (must throw)": async (_w, rand) => {
+    const who = rand() < 0.5 ? DAVE : IFFY;
+    const back = await signOutAndIn(who);
+    await expect(PersistableApi.materialize(back, who)).rejects.toThrow(/already been restored/);
+    return 0;
+  },
+  "die, relog twice dead, come back": async (_w, rand) => {
+    const who = rand() < 0.5 ? DAVE : IFFY;
+    const body = actorAt(who);
+    // (f) the loadout goes to the corpse, (e) THEN the empty body is saved…
+    const corpse = makeStuff(() => new TestCorpse());
+    morgue.push(corpse);
+    for (const item of (body as unknown as Stuff & Container).getContents()) {
+      ContainmentApi.move(item as never, corpse as never);
+    }
+    await PersistableApi.capture(body, who);
+    // (g) …and it reverts to that record. So does each dead relog's body.
+    body.markForRevert();
+    StuffApi.destruct(body);
+    for (let i = 0; i < 2; i++) {
+      const dead = await relog(who);
+      dead.markForRevert();
+      StuffApi.destruct(dead);
+    }
+    // `passage`: the body of record, from its record.
+    await relog(who);
+    return 0;
+  },
   "go-live on the coin row": async () => {
     const applier = makeStuffAtPath(() => new TemplateApplier(), "/test/applier");
     for (const coin of StuffApi.findAllByTemplatePath(COIN_ROW)) {
@@ -428,6 +493,12 @@ const SEQUENTIAL_ONLY: ReadonlySet<string> = new Set([
   // its cleanup cannot tell that blank from a conversion's receiving stack
   // in the instant before it is stamped.
   "clone a coin (refused at birth)",
+  // A body signing out, or dying, while its own transfer races is no game
+  // state: a body that is acting is held (`signOutHold`) and a death takes
+  // the body it reads. The persistence ops run in the sequences.
+  "sign out and in",
+  "a second restore (must throw)",
+  "die, relog twice dead, come back",
 ]);
 
 /** Fund the two people so a transfer has something to move. */
@@ -468,9 +539,14 @@ const COVERED: ReadonlySet<string> = new Set([
 describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
   beforeEach(() => {
     actors.clear();
+    morgue.length = 0;
     writeOffsExpected = 0;
     installBankingHarness();
     stubCoinClone();
+    // ⭐ The spine stands (W6): a body signs out and back in on its record.
+    installV1QuantityMarshallers();
+    Document.setMarshallerResolver(() => undefined, async () => undefined);
+    makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
     // ⭐ A sales tax is set (W5): the `any` sale op carries its tax leg in the
     // sale's own posting, so the tax is inside the property too.
     const current = AppApi.setting.bind(AppApi);
@@ -479,7 +555,9 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
     );
     vi.spyOn(CompactApi, "holdsOffice").mockImplementation(async (who) => who === (GOVERNOR as never));
   });
-  afterEach(() => {
+  afterEach(async () => {
+    // The value captures a move queued (W6) land before the store goes.
+    for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
     vi.restoreAllMocks();
     teardownBankingHarness();
     StuffApi.clearAll();
@@ -492,7 +570,7 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
       let declared = await fundPeople(world);
       assertConserved(declared, "funded");
       const names = Object.keys(OPERATIONS);
-      for (let step = 0; step < 40; step++) {
+      for (let step = 0; step < 60; step++) {
         const name = names[Math.floor(rand() * names.length)]!;
         declared += await OPERATIONS[name]!(world, rand);
         assertConserved(declared, `seed ${seed} step ${step} (${name})`);

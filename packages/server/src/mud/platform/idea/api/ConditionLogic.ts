@@ -671,9 +671,12 @@ function playerBodyOf(host: Stuff): PlayerBody | null {
  *       deliberately never a dead lifecycle on the body;
  *   (d) drain the body to a clean baseline. The avatar is NEVER flipped to
  *       `dead`: that state on a persisted body is the bricking defect;
+ *   (f) mint the corpse and hand it the gear — BEFORE the save (money-sweep
+ *       D11): a snapshot taken while the body still carried the gear put it
+ *       in the record as well as on the corpse, and every dead relog and the
+ *       return stood a second copy of everything — coin included — up;
  *   (e) capture BEFORE anything is destructed, so the snapshot records a
- *       clean body plus the arc;
- *   (f) only then mint the corpse and hand it the gear;
+ *       clean, empty body plus the arc;
  *   (g) revert-and-destruct the old body BEFORE any new one registers —
  *       `PlayerApi` warns-and-returns on a taken slot and `byTemplatePath`
  *       throws on two live objects at one path;
@@ -731,25 +734,30 @@ async function divideBody(
   for (const condition of [...body.getConditions()]) body.relieve(condition);
   body.setCauseOfDeath(null);
 
-  // (e)
-  try {
-    await avatar.save();
-  } catch {
-    // A snapshot failure must not strand a player mid-transition.
-  }
-  // ⚠ Across that await another hand may have taken the body — a login
+  // (f) — the gear goes to the corpse before the body is saved (D11).
+  await mintCorpseFrom(body, material, cause, nowS);
+  // ⚠ Across every await another hand may have taken the body — a login
   // re-homing the character replaces it — and every question asked of a
   // destroyed Stuff answers `undefined` (the corpse's keyword spread threw
   // on it and took the world down). The rest of this death belongs to
   // whoever took it.
   if (body.isDestroyed()) return;
 
-  // (f)
-  await mintCorpseFrom(body, material, cause, nowS);
+  // (e) — the drained, empty body and its arc.
+  try {
+    await avatar.save();
+  } catch {
+    // A snapshot failure must not strand a player mid-transition.
+  }
+  if (body.isDestroyed()) return;
 
   // (g/h) — mint the shade from the drained body BEFORE destructing it,
   // so the shell fork has something to read.
   const shade = held.length > 0 ? await mintShadeFrom(avatar) : null;
+  if (body.isDestroyed()) {
+    if (shade) StuffApi.destruct(shade);
+    return;
+  }
 
   avatar.markForRevert();
   PlayerApi.unregisterAvatar(avatar as unknown as never);
