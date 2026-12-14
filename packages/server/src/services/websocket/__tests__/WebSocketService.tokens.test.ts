@@ -105,7 +105,7 @@ describe('WebSocketService token doors', () => {
 describe('WebSocketService access-token door', () => {
   let connects: Array<{ userId: string; sessionId: string; opts: Record<string, unknown> }>;
   let svc: WebSocketService;
-  let socket: { write: ReturnType<typeof vi.fn>; destroy: ReturnType<typeof vi.fn> };
+  let socket: { write: ReturnType<typeof vi.fn>; destroy: ReturnType<typeof vi.fn>; end: ReturnType<typeof vi.fn> };
   const now = Date.now();
   const token = new AccessToken('b'.repeat(64), {
     playerId: 'p-ana',
@@ -130,7 +130,7 @@ describe('WebSocketService access-token door', () => {
     (svc as unknown as { wss: unknown }).wss = {
       handleUpgrade: (_r: unknown, _s: unknown, _h: unknown, cb: (ws: unknown) => void) => cb({}),
     };
-    socket = { write: vi.fn(), destroy: vi.fn() };
+    socket = { write: vi.fn(), destroy: vi.fn(), end: vi.fn() };
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'info').mockImplementation(() => {});
   });
@@ -157,13 +157,21 @@ describe('WebSocketService access-token door', () => {
 
   it('refuses a token the game will not admit with a 401 — never the cookie beside it', async () => {
     vi.spyOn(Backend, 'admitAccessToken').mockRejectedValue(new Refusal('token-revoked', { name: 'laptop' }));
+    vi.spyOn(Backend, 'wordRefusal').mockResolvedValue('the token "laptop" is revoked.');
     await upgrade(
       { authorization: 'Bearer sbg_revoked' },
       { id: 's1', passport: { user: { id: 'u-ana' } } },
     );
     expect(connects).toHaveLength(0);
-    expect(socket.write).toHaveBeenCalledWith(expect.stringContaining('401'));
-    expect(socket.destroy).toHaveBeenCalled();
+    // ⭐ The 401 carries the refusal's words, shaped as the CMS door's
+    // body, so a program can say WHY (the MCP drive, step 12).
+    const sent = String(socket.end.mock.calls.at(-1)?.[0] ?? '');
+    expect(sent).toMatch(/^HTTP\/1\.1 401 Unauthorized\r\n/);
+    expect(JSON.parse(sent.split('\r\n\r\n')[1]!)).toEqual({
+      error: 'token',
+      reason: 'token-revoked',
+      message: 'the token "laptop" is revoked.',
+    });
   });
 
   it('another scheme is not a token: the session door, as before', async () => {

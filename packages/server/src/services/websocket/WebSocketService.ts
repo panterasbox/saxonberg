@@ -249,8 +249,25 @@ export class WebSocketService {
       const why = err instanceof Refusal ? err.reason : 'token admission failed';
       if (!(err instanceof Refusal)) console.error('WebSocketService: token admission failed', (err as Error).message);
       console.warn(`WebSocketService: token upgrade rejected - ${why}`);
-      socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
-      socket.destroy();
+      // ⭐ The refusal's words ride the 401, shaped as the CMS door's
+      // (`{ error, reason, message }`): a program can only say *the token
+      // "laptop" is revoked* if the game told it so (the MCP drive, step 12).
+      const body =
+        err instanceof Refusal
+          ? JSON.stringify({
+              error: 'token',
+              reason: err.reason,
+              // @quiet a row that cannot be read leaves the code, never an unanswered socket.
+              message: await Backend.wordRefusal(err).catch(() => err.reason),
+            })
+          : JSON.stringify({ error: 'token', message: 'the game could not admit this token' });
+      socket.end(
+        'HTTP/1.1 401 Unauthorized\r\n' +
+          'Content-Type: application/json; charset=utf-8\r\n' +
+          `Content-Length: ${Buffer.byteLength(body)}\r\n` +
+          'Connection: close\r\n\r\n' +
+          body,
+      );
       return;
     }
     const clientIp = this.clientIpOf(request);
