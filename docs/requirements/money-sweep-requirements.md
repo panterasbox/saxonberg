@@ -116,7 +116,7 @@ job is already claimed."* · *"That shift is already settled."*
 
 **Added from the plan's gaps (owner, 2026-12-13):**
 ```
-> give iffy 50 zorkmids              (coin is named by value; ⊙0.50 or 0.5 zorkmids for hundredths)
+> give 50 zorkmids to iffy           (coin is named by value; ⊙0.50 or 0.5 zorkmids for hundredths)
 You give Iffy ⊙50.00 in coin.
 > house payroll iffy 9               (Iffy is owed ⊙6.00)
 Iffy is owed ⊙6.00; paying more is for whoever appointed you.

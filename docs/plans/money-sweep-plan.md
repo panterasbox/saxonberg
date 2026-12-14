@@ -20,7 +20,7 @@ requirements' surface now carries each of them.
 | # | ruling |
 |---|---|
 | **PG1** | **One coin weighs 0.02 g** (the old ⊙1 piece's weight per value): ⊙20 is 40 g, ⊙500 is 1 kg. |
-| **PG2** | **Coin is named by value, never by pieces.** `give iffy 50 zorkmids` gives ⊙50; `⊙0.50` / `0.5 zorkmids` name hundredths, in `give`, `drop`, `put`, `bank deposit` and every other verb that takes an amount of coin. A person never types a piece count. |
+| **PG2** | **Coin is named by value, never by pieces.** `give 50 zorkmids to iffy` gives ⊙50; `⊙0.50` / `0.5 zorkmids` name hundredths, in `give`, `drop`, `put`, `bank deposit` and every other verb that takes an amount of coin. A person never types a piece count. |
 | **PG3** | **Money Act 4.1 reads:** *"Amounts are counted in hundredths. Coin is a single piece worth one hundredth, and weighs what its value says. Coin pays any amount exactly."* |
 | **PG4** | (a) payroll over the wage: *"Iffy is owed ⊙6.00; paying more is for whoever appointed you."* · (b) deposit of coin not in hand: *"You need the coin in hand to deposit it."* · (c) incomplete audit: *"Last boot audit (06:00): incomplete — nothing written off."* · (d) a Coin row or clone: *"Coin is issued by the reserve, not authored or cloned."* · (e) *"That's ⊙2.00 — you have ⊙1.00."* is the `insufficient-coin` wording everywhere (fares, hires, sales). |
 | **PG5** | A defaulting bank's uncovered window remainder **stands as the bank's debt to the reserve**, drained as money reaches its account. Nothing is forgiven and nothing is created. |
