@@ -10,7 +10,7 @@ data:
   # burning the town's oil after dusk. A PROPERTY of the street, nothing
   # minted; whether they burn is derived (funded ∧ dark ∧ oil in the store).
   # Seniority 1: the entrance is the LAST to go dark when the oil runs short.
-  publicLighting:
+  lighting:
     flux: 300
     colorTemperature: 2200
     detail: lamps

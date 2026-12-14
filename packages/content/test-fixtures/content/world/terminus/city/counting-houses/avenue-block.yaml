@@ -22,7 +22,7 @@ data:
   # lamps are burning right now is DERIVED — the service is funded, it is
   # after dusk, therefore they burn.
   # The row pays for its own light, and pays first — clerks keep late hours.
-  publicLighting:
+  lighting:
     flux: 400
     colorTemperature: 2200
     detail: lamps

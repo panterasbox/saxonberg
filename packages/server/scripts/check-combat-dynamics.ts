@@ -102,6 +102,10 @@ export const COMBAT_DYNAMICS_ALLOWLIST: ReadonlySet<string> = new Set([
   // rationale, not a new blood-and-poise dynamic.
   "isExitable",
   "isPosed",
+  // …and shows the thrown body where it landed (alpha-places W9): the new
+  // room's look is how a body learns it moved — `isMobile` owns that look.
+  // Movement substrate, the rush's own rationale again, not a dynamic.
+  "isMobile",
   "isDurable",
   "isGraded",
   "isKeen",

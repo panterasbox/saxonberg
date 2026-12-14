@@ -117,9 +117,21 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 851 (first-hour W5: +4, TEST-ONLY): the testbed's terminal kind states the
   // reservoir, floor and direction the shipped terminals each state (no
   // parent spans packs), and the lot's is the one departures-only.
-  // 846 (eternal-city W4: −5): the city gate kind (`capacityTau` /
-  // `armingFloorTau` on five terminals), a cold store's default `open`.
-  thing: 846,
+  // 849 (alpha-places: −2 net): the Authority's terminal is a kind
+  // (`/system/tpa/thing/kind/terminal` — both ways, 4,000 τ, a 200 τ floor)
+  // that the console, the lounge's terminal and two Terminus gates extend
+  // (the office bell went with the owner's ruling, 2026-12-12, at no change
+  // to the count). Left: the booth's and
+  // the Market Street keg's `open: false` (Sealable's state, no initializer),
+  // the import bottle's `closure: sealed`, and `staffingPolicy:
+  // self-service` on three counters of three classes — each its own.
+  // 848 (alpha-places W10: −1, the electric-light kind's rows retired —
+  // a fixed light is a property of the place, `lighting:`).
+  // 847 (the !861 merge, measured: master's 846 — eternal-city W4's city
+  // gate kind and a cold store's default `open` — and this branch's 848
+  // counted apart; the union, with the TPA's `kind/terminal` retired for
+  // !861's `kind/city-gate` and Market Street's lamps now `lighting:`).
+  thing: 847,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -160,9 +172,16 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // Itemized in row-composition-slate § What the idea-rows build left.
   // 1737 (first-hour W5: +2, TEST-ONLY): the testbed transit house states its
   // committee and bank as every testbed house does.
-  // 1723 (eternal-city W4: −14): Goodkin's branch kind, the crown outfit
-  // stating `banksAt` for its twenty houses.
-  idea: 1723,
+  // 1714 (alpha-places: −23): one office-appointed kind on the platform
+  // (`/platform/idea/kind/office-appointed` — the PM's office appoints,
+  // Goodkin banks) that Terminus's crown outfit, Market Street's state
+  // shops and Saxonberg's houses extend (twenty `banksAt` lines died);
+  // a Goodkin branch kind in corpo-goodkin; a grid-lit Locality kind in
+  // energy that six localities extend.
+  // 1714 held at the !861 merge (master's 1723 counted eternal-city W4's
+  // branch kind and crown outfit apart; its `state-outfit` folded into
+  // office-appointed, which states the same two lines).
+  idea: 1714,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
@@ -183,8 +202,12 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // Itemized in row-composition-slate § What the place-rows build left.
   // 429 (idea-rows W8: −3): `cellSize` is a zone's grid scale, a
   // measurement (D18), and three water patch places state it.
-  // 422 (eternal-city W4: −7): open ground states the baseline biome.
-  place: 422,
+  // 422 (alpha-places: −7, and eternal-city W4 the same −7 apart): open
+  // ground under the baseline sky — this branch's `open-air` kind folded
+  // into master's `/stuff/place/open-ground` at the !861 merge.
+  // 419 (alpha-places W10: −3, `lighting` is a place's own calibration —
+  // a street spec three rows stated alike is no longer counted as pasted).
+  place: 419,
 };
 
 
@@ -230,6 +253,11 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "coords",
   "_address",
   "ambientIntensity",
+  // ⭐ how bright THIS place's own fixed lights are and what they draw
+  // (alpha-places W10) — the calibration twin of `ambientIntensity`: two
+  // rooms with one 60 W fitting each agree by coincidence, and a kind
+  // states one fitting's worth for the rooms that state none
+  "lighting",
   // what a thing measures, is made of, holds and costs (thing-rows D16):
   // two jugs that weigh the same, hold the same pint of the same oil or
   // sell at the same price agree by measurement, not because they share a

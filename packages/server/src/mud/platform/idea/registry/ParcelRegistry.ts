@@ -160,6 +160,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     let band: PowerBand | null = null;
     let feeder = "";
     let source = "";
+    let payer = "";
     let premises: string | null = null;
     let record: ParcelRecord | null = parcel;
     const seen = new Set<string>();
@@ -175,7 +176,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       if (band === null) band = ownBand;
       if (feeder === "") feeder = ownFeeder;
       if (source === "") source = ownSource;
-      if (band !== null && feeder !== "" && source !== "") break;
+      if (payer === "") payer = record.getPowerPayer();
+      if (band !== null && feeder !== "" && source !== "" && payer !== "") break;
       const parent = record.getParentParcel();
       if (parent === null || seen.has(parent)) break;
       seen.add(parent);
@@ -183,7 +185,16 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     }
     // ⭐ `source` is the premises' own power source (S11): alone, its whole
     // supply; beside a feeder, its backup.
-    return { band: band ?? "off-grid", feeder, source: source === "" ? null : source, parcel, premises };
+    // ⭐ `payer` is who the premises' bill goes to (alpha-places): the first
+    // declared up the walk, or `null` — its title holder pays.
+    return {
+      band: band ?? "off-grid",
+      feeder,
+      source: source === "" ? null : source,
+      parcel,
+      premises,
+      payer: payer === "" ? null : payer,
+    };
   }
 
   /**
@@ -511,6 +522,11 @@ export default class ParcelRegistry extends ParcelRegistryBase {
           existing.setDemandResponse(true);
           changed = true;
         }
+        const payer = claim.powerPayer ?? "";
+        if (payer !== "" && existing.getPowerPayer() === "") {
+          existing.setPowerPayer(payer);
+          changed = true;
+        }
         if (changed) await existing.save();
         return { outcome: "kept", holder: current };
       }
@@ -529,6 +545,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.setPowerSource(claim.powerSource ?? "");
     record.setPowerOrder(claim.powerOrder ?? []);
     record.setDemandResponse(claim.demandResponse ?? false);
+    record.setPowerPayer(claim.powerPayer ?? "");
     // ⭐ A claim that says nothing about publication is LIVE content.
     // Authoring `published: false` is the draft wall.
     record.setPublished(claim.published ?? true);

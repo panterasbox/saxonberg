@@ -115,16 +115,17 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 128 with row-folders (2026-12-06): its step 8 walks the Terminus
 // districts the build regrouped, because those places are its subject;
 // the rest stands in the testbed or reads rows from wherever they moved.
-// → 129 with launch-world-fold (2026-12-11; a test-only ratchet, auto-approved):
-// `launch-world-fold.wire` walks a Terminus, a Rejection and a Newbie-Wilds
-// room at their old paths, because the fold keeping those paths is its claim.
-// → 130 with its live twin (W3; test-only, auto-approved):
-// `launch-world-fold-live.dirty.wire` asserts those roots load NOTHING in a
-// live world, so it has to name them.
-// → 131 with the Eternal City drive (2026-12-12; test-only, auto-approved):
-// `eternal-city.dirty.wire` drives Market Street in a LIVE world, where no
-// testbed stands in — the street's places are its subject.
-export const WIRE_CONTENT_CEILING = 131;
+// → 135 with alpha-places (2026-12-12, test-only): its drive and soak drive
+// walk the two live localities the build stands up (Market Street, Saxonberg),
+// and the five drives that touch the Moderators' Guild or the show's studio
+// (broadcast, court, privacy-holes, moderation-go-live + its soak) now name
+// them at /world/saxonberg, where they moved from the uncounted /stuff tree.
+// → 137 at the !861 merge (2026-12-13; test-only): the union of both
+// histories — master's 131 (launch-world-fold's two drives, the Eternal City
+// drive) and this branch's 135 (alpha-places' drive, the five drives that
+// name the guild and the studio at /world/saxonberg) — less the alpha-places
+// soak drive, dropped at the merge (its restock and booth list went with !861).
+export const WIRE_CONTENT_CEILING = 137;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

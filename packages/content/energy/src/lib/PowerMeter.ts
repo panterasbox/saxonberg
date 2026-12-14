@@ -73,6 +73,11 @@ export interface LineName {
   many: string;
   /** The words a holder may name it by (its keywords and its name's words). */
   words: string[];
+  /**
+   * ⭐ Plural whatever the count — a place's own lights are *the lights* in
+   * one room as in three (W10). Absent: plural when more than one stands.
+   */
+  plural?: true;
 }
 
 /** What changed when dispatch's shed state was applied — who is told what. */
@@ -366,7 +371,12 @@ export class PowerMeter {
   /** Name the lines just posted (what each is called, and its words). */
   nameLines(names: Readonly<Record<string, LineName>>): void {
     for (const [line, name] of Object.entries(names)) {
-      this.data.names[line] = { one: name.one, many: name.many, words: [...name.words] };
+      this.data.names[line] = {
+        one: name.one,
+        many: name.many,
+        words: [...name.words],
+        ...(name.plural === true ? { plural: true as const } : {}),
+      };
     }
   }
 
@@ -384,6 +394,11 @@ export class PowerMeter {
       return this.data.entries.find((e) => e.line === line)?.label ?? line;
     }
     return this.countOf(line) > 1 ? name.many : name.one;
+  }
+
+  /** Does `line`'s name take a plural verb — *the lights go out*, *the charger goes out*? */
+  isPluralLine(line: string): boolean {
+    return this.data.names[line]?.plural === true || this.countOf(line) > 1;
   }
 
   /** Every line the book knows: posted now, or drawn today. */
@@ -795,6 +810,7 @@ export class PowerMeter {
         one: n.one,
         many: typeof n.many === 'string' ? n.many : n.one,
         words: Array.isArray(n.words) ? n.words.filter((w): w is string => typeof w === 'string') : [],
+        ...(n.plural === true ? { plural: true as const } : {}),
       };
     }
     return out;

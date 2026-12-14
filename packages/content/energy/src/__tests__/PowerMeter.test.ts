@@ -18,7 +18,8 @@ import { PowerMeter } from '../lib/PowerMeter';
 
 const SHOP = '/world/t/store/shop';
 const BACK = '/world/t/store/back';
-const LAMP = '/stuff/thing/electric-light';
+/** A place's own lights — one line on its meter (W10). */
+const LAMP = 'lights';
 const COLD = '/world/t/store/cold-room';
 const HOUR = 3600;
 
@@ -30,7 +31,7 @@ function shopBook(): PowerMeter {
     lastS: 1_000,
   });
   book.price(true, 0.15, 1_000);
-  book.post(SHOP, [{ line: LAMP, label: 'an electric light', count: 3, drawW: 180 }], 1_000);
+  book.post(SHOP, [{ line: LAMP, label: 'the lights', count: 3, drawW: 180 }], 1_000);
   book.post(BACK, [{ line: COLD, label: 'the cold room', count: 1, drawW: 1_500 }], 1_000);
   return book;
 }

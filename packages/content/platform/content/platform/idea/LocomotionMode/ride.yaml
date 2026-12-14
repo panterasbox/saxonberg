@@ -5,6 +5,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: ride
+  verb: rides
   costMultiplier: 1.0
   passthrough: true
   conveyanceMixin: MountableMixin

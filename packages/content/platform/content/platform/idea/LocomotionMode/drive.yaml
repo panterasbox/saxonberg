@@ -3,6 +3,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: drive
+  verb: drives
   costMultiplier: 1.0
   passthrough: true
   conveyanceMixin: DrivableMixin

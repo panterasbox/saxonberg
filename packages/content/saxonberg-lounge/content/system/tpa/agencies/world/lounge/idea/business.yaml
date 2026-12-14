@@ -1,0 +1,9 @@
+# ⭐ The TPA's agency for Dave's Bar (fast-travel-slate § Ticket agencies,
+# eternal-city W5; a document since alpha-places W11): the house may issue
+# tickets from the lounge's terminal to Market Street, to the people on its
+# runners' list — Dave hands them out by hand (his `tpa-ticket` dialogue
+# effect). The grant is the Authority's record, filed under its pen; the
+# realm authors it, because the TPA pack names no realm.
+from: /world/lounge/thing/terminal
+stops: [/world/eternal-city/thing/tpa-console]
+to: { list: /world/lounge/idea/business/records/runners }

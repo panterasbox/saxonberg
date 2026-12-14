@@ -1,0 +1,8 @@
+# The Saxonberg booth's mana line — the spur that feeds its console
+# (alpha-places D1), seated in the booth beside the console it feeds.
+extends: /system/arcana/thing/mana-main
+data:
+  seatIn: /world/saxonberg/thing/booth
+  longDescription: >
+    A slim brass conduit rises through the booth's floor plate and runs
+    into the console's stepped base, warm to the back of a hand.

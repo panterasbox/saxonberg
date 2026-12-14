@@ -116,7 +116,8 @@ test('the launch world: lounge, the bar, Dave\'s ticket, Market Street and home 
     await sayAwaiting(page, 'tpa', /Market Street\s+free\s+✓ ticket/);
     const rode = await sayAwaiting(page, 'teleport market', /Your pass records Market Street\./);
     honest(rode, 'teleport market');
-    expect(rode).toMatch(/You hand over your ticket\./);
+    // The rider reads no line about the ride (alpha-places W9).
+    expect(rode).not.toMatch(/You hand over your ticket\./);
 
     // Out of the booth and along the street.
     honest(await sayAwaiting(page, 'go out', /Market Street begins here/), 'go out');

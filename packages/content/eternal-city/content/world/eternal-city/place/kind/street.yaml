@@ -8,7 +8,7 @@ abstract: true
 extends: /stuff/place/open-ground
 class: /platform/place/Street
 data:
-  publicLighting:
+  lighting:
     flux: 400
     colorTemperature: 2700
     detail: lampposts

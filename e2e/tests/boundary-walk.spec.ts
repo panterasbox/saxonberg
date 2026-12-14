@@ -142,7 +142,7 @@ test.describe('the boundary build, in a browser', () => {
       expect(squash(byWay)).toMatch(/A way south, through the front doors \((open|closed)\)/i);
       const opened = await sayAwaiting(page, 'open doors', /open/i);
       expect(opened).not.toMatch(NOT_UNDERSTOOD);
-      const went = await sayAwaiting(page, 'go south', /leave|arrive|south/i);
+      const went = await sayAwaiting(page, 'go south', /Obvious exits|south/i); // W9: the look, not a line
       expect(went).not.toMatch(/closed|locked|not a way/i);
     } finally {
       await w.close();

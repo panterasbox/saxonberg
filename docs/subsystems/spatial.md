@@ -1071,20 +1071,24 @@ included) → the mover's
 → the move — is tabled in
 [locomotion.md § The one crossing](./locomotion.md). The move itself:
 
-1. **Departure narration:** `announceDeparture(source, exit)`.
+1. **Departure line:** `LocomotionApi.announceDeparture(move)` — one line
+   for the whole party, built from the move
+   ([messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)).
 2. **State change:** `ContainmentApi.move(mover, destination)` —
    which fires its own containment-layer hooks (`canMove` /
    `canRemoveContainable` / `canAddContainable` / etc.).
-3. **Arrival narration:** `announceArrival(destination, exit, mode?)` —
-   the crossing's pace rides its own frame as `meta.pace` (organism-sleep
-   D10), so the place's sensors are exactly who hear how it came: a light
-   sleeper wakes to a walk or a run, not to a sneak
-   ([sleep.md § Asleep](./sleep.md)). `teleport` passes no pace.
-4. **Conveyance ripple:** for each occupant of the mover's slots,
-   `traverse(exit, mode, { carriedBy: mover })` if Mobile+Containable
-   (carried: no cascade, no flee, no exertion), else
-   `ContainmentApi.move(occupant, destination)`. See
+3. **Conveyance ripple, the tow and the led:** for each occupant of the
+   mover's slots, `traverse(exit, mode, { carriedBy: mover })` if
+   Mobile+Containable (carried: no cascade, no flee, no exertion, no line
+   of its own), else `ContainmentApi.move(occupant, destination)`; a
+   hitched cart follows; each led animal `traverse(exit, mode, { partyOf:
+   mover })` — every gate, no line of its own. See
    [conveyance.md § Conveyance ripple](./conveyance.md#conveyance-ripple).
+4. **Arrival line:** `LocomotionApi.announceArrival(move)` — once the
+   party is across; the crossing's pace rides its own frame as `meta.pace`
+   (organism-sleep D10), so the place's sensors are exactly who hear how it
+   came: a light sleeper wakes to a walk or a run, not to a sneak
+   ([sleep.md § Asleep](./sleep.md)). A jump passes no pace.
 5. **Traversal post-hooks:** `onExited` (source), `onEntered`
    (destination), `onTraversed` (mover). ⚠ A mixin implementing one
    CHAINS the inner implementer (`Cartographer` used to shadow
@@ -1098,10 +1102,12 @@ a three-tier chain (explicit setting → bodyplan default → `'walk'`)
 [locomotion.md](./locomotion.md).
 
 **`teleport(destination, opts?)`** — Exit-less
-move. Default narrates departure + arrival; pass `{ silent: true }`
-to suppress both. Login spawning uses `silent: true`: a newly cloned
-avatar shouldn't be announced as "vanishing from nowhere" or
-"appearing out of thin air" before the player has even seen the room.
+move. Default narrates departure + arrival (*Wren is gone.* / *Wren is
+suddenly here.*); `{ errand: true }` for an errand whose walk the world
+skips (*Mara leaves.* / *Mara arrives.*); `{ cause }` for a cause's own
+words (the TPA's first-jump line is its `self`); `{ silent: true }`
+suppresses both — login spawning uses it: a newly cloned avatar shouldn't
+be announced before the player has even seen the room.
 
 ⭐ **`MobileMixin` also affords the `teleport` VERB**, beside `go` and
 `goto` — the TPA reform moved it off `AuthorMixin`, where it had been a
@@ -1114,38 +1120,18 @@ order: free movement inside an extent you hold → a travel node's
 timetable or ride → the anchored spell. See
 [fasttravel.md](./fasttravel.md).
 
-### Movement-message resolution
+### Movement lines
 
-`announceDeparture` / `announceArrival` compose a Scene at
-`act.move` (with Exit) or `act.move`
-(without). The body resolution is a precedence chain:
-
-`resolveDepartureMessage`, `resolveArrivalMessage`:
-
-1. **`Exit.messageOut` / `messageIn`** — Liquid template, simplest
-   override. `{{ mover }}` is bound to the mover's `Mml.actor`. Used
-   by the vessel's synthesized exits for "Alice enters the wardrobe."
-2. **Per-room hook:** `from.getDepartureMessage?(mover, exit)` /
-   `to.getArrivalMessage?(mover, exit)` — returns
-   `{ self?, peers? }`. Anything missing from the return value falls
-   back to step 4. Same shape but `getTeleportOutMessage` /
-   `getTeleportInMessage` for the no-Exit case.
-3. **Mobile defaults:** `defaultDepartureSelf` etc. — read settings
-   from the mover via `resolveSetting` (the cross-host helper from
-   [shell-environment.md](./shell-environment.md)). The defaults are
-   declared as a `static settings` schema on the mixin
-   (`Mobile § settings`) — eight keys covering self/peers × depart/
-   arrive × walk/teleport, with Liquid variables `{{ mover }}` and
-   `{{ direction }}`.
-
-The schema-on-mixin pattern means an Avatar (which composes
-EnvironmentMixin) can override individual keys via the `settings`
-command, while NPCs and vehicles render at the schema default through
-`resolveSetting`'s non-Environment fallback.
-
-`dispatchMovementScene` sends the resolved
-bodies: `toSelf` only when the mover is itself a `Sensor` (a future
-vehicle carrying passengers might not be); `toPeers` always.
+Mobile does not word them. `crossExit` and `teleport` build a `Move` and
+call `LocomotionApi.announceDeparture` / `announceArrival` — the same one
+kernel piece a booth, moderation, a river or a trap calls. The tiers (the
+cause → the way → the place → the mover's kind → the derived default), the
+template pieces and the rule that the mover reads nothing about having
+moved are in
+[messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move).
+An exit that moves the body itself (`applyTraversal` — swept off a ford)
+says its own words, and the crossing still runs the look when the body's
+room changed.
 
 ### Witness hooks summary (movement)
 
@@ -1203,11 +1189,12 @@ be made inconsistent. **Structural invariants throw at the chokepoint;
 
 ### Conveyance ripple
 
-After `ContainmentApi.move(mover, destination)` and
-`announceArrival`, `Mobile.traverse` walks the immediate level of
-the mover's slot map and ripples each occupant by capability:
-Mobile occupants `traverse(exit, mode)` so they announce their own
-arrival; non-Mobile occupants fall back to `ContainmentApi.move`
+After `ContainmentApi.move(mover, destination)`, `Mobile.traverse`
+walks the immediate level of the mover's slot map and ripples each
+occupant by capability: Mobile occupants `traverse(exit, mode, {
+carriedBy })` — their hooks and their look, but no line of their own
+(the mount's line names its rider); non-Mobile occupants fall back to
+`ContainmentApi.move`
 silently (the container model). A veto on a rider's `canTraverse`
 leaves them behind without aborting the host. The chain self-
 recurses through each Mobile occupant's own `traverse()` call, so

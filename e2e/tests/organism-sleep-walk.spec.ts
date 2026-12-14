@@ -123,7 +123,7 @@ test.describe('organism sleep — the farm dog asleep at night', () => {
 
       // 1 · Quietly into the yard (a walk would wake a light sleeper). In the
       // dark the arrival does not name the place; the map card does.
-      await sayAwaiting(page, 'sneak south', /You arrive from the north/i);
+      await sayAwaiting(page, 'sneak south', /Obvious exits|dark/i); // W9: the look says you arrived
       await expect(page.getByText('the farmstead yard').first()).toBeVisible({ timeout: 30_000 });
       await shot('1-yard-arrival');
 

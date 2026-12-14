@@ -47,6 +47,7 @@ import { SocialApi } from '../../../../api/social';
 import { Mml } from '../../../../api/mml';
 import type { LookSegment, SegmentItem, SegmentSource } from '@saxonberg/types';
 import type Exit from '../../../../lib/boundary/Exit';
+import ExitableVessel from '../../../../lib/boundary/ExitableVessel';
 import {
   LIGHT_BAND_PHRASE,
   LIGHT_BANDS_TOO_DARK_TO_DESCRIBE,
@@ -102,10 +103,24 @@ export default class LookController extends CommandController<LookModel> {
     // ⭐ A sight may frighten (mind D9a): the mind decides, once a game day.
     const giver = context.commandGiver;
     if (MixinApi.isEquanimity(giver)) void giver.behold(one).catch((err: unknown) => CommandApi.reportFailure(err, context));
-    if (one === context.location) {
+    if (this.showsWhereYouAre(one, context)) {
       return this.lookAtLocation(context);
     }
     return this.lookAtTarget(one, context);
+  }
+
+  /**
+   * ⭐ Is `one` the view of where the giver is? It is when it IS what holds
+   * them. And it is when it is their PLACE (`~here`, the bare look's
+   * default — the place past a boat or a cart) while what holds them is a
+   * vessel that encloses the view (the vessel decides: `enclosesView`).
+   */
+  private showsWhereYouAre(one: Stuff, context: CommandContext): boolean {
+    const location = context.location;
+    if (one === location) return true;
+    if (!(location instanceof ExitableVessel) || !location.enclosesView()) return false;
+    const giver = context.commandGiver;
+    return MixinApi.isContainable(giver) && giver.getEnclosingPlace() === one;
   }
 
   /** `look in <thing>`: the ledger, as `query --ledger <thing>:i` shows it. */

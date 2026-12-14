@@ -2,7 +2,9 @@
  * `Mobile.teleport`'s two options (eternal-city D7, D10):
  *   - `hauling: "carry"` takes a hitched cart along, hitch standing; the
  *     default still severs, and says so;
- *   - `narration` replaces a side's lines per audience, `null` silencing one.
+ *   - `cause` words each side's line for the rooms (alpha-places W9 — the
+ *     mover reads no line saying they moved), and a carried cart is said
+ *     in it.
  */
 
 import "../../../../test-bootstrap";
@@ -18,7 +20,6 @@ import CartesianZone from "../../../platform/idea/zone/CartesianZone";
 import Location from "../../place/Location";
 import { StuffApi } from "../../../api/stuff";
 import { ContainmentApi } from "../../../api/containment";
-import { Mml } from "../../../api/mml";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { cart } from "../../slot/__tests__/haulage-fixtures";
@@ -47,7 +48,7 @@ function tworoom(): { locA: Location; locB: Location } {
   return { locA, locB };
 }
 
-describe("Mobile.teleport — hauling and narration", () => {
+describe("Mobile.teleport — hauling and the cause's words", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     buildAllModes();
@@ -87,27 +88,26 @@ describe("Mobile.teleport — hauling and narration", () => {
     expect(JSON.stringify(mover.received)).toContain("slip free");
   });
 
-  it("narration replaces the lines it names and silences a null", () => {
+  it("the cause words both rooms' lines, the carried cart is in them, and the mover reads none", () => {
     const { locA, locB } = tworoom();
     const mover = makeStuff(() => new Hauler());
     mover.setName("Sasha");
     ContainmentApi.move(mover, locA);
+    const c = cart();
+    ContainmentApi.move(c, locA);
+    mover.hitch(c);
     const left = makeStuff(() => new Watcher());
     ContainmentApi.move(left, locA);
     const there = makeStuff(() => new Watcher());
     ContainmentApi.move(there, locB);
 
     mover.teleport(locB, {
-      narration: {
-        out: { self: Mml.text("The console chimes."), peers: Mml.text("She pulls the lever.") },
-        in: { self: null, peers: Mml.text("She is standing beside it.") },
-      },
+      hauling: "carry",
+      cause: { out: "{{ mover }} pulls the lever{{ with }}.", in: "{{ mover }} is standing beside it{{ with }}." },
     });
 
-    const self = JSON.stringify(mover.received);
-    expect(self).toContain("The console chimes.");
-    expect(self.match(/act\.move/g)?.length).toBe(1);
-    expect(JSON.stringify(left.received)).toContain("She pulls the lever.");
-    expect(JSON.stringify(there.received)).toContain("She is standing beside it.");
+    expect(mover.received.length).toBe(0);
+    expect(JSON.stringify(left.received)).toMatch(/pulls the lever, with /);
+    expect(JSON.stringify(there.received)).toMatch(/is standing beside it, with /);
   });
 });

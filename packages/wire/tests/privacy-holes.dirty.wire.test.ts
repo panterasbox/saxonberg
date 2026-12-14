@@ -97,10 +97,10 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'privacy-holes.dirty.wire.test.ts',
-  // `terminus` ships the Moderators' Guild a constable is hired from (the
-  // court drive's precedent); `generic-objects` the person kind the testbed
-  // teller extends.
-  packs: ['platform', 'test-fixtures', 'generic-objects', ],
+  // `saxonberg` ships the Moderators' Guild a constable is hired from (the
+  // court drive's precedent; alpha-places D23); `generic-objects` the person
+  // kind the testbed teller extends.
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
 

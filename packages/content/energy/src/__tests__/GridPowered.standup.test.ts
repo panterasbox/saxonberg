@@ -11,7 +11,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import ElectricLight from '../thing/ElectricLight';
+import SwitchedAppliance from './switched-appliance';
 import { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
@@ -30,13 +30,16 @@ class LiveGrid extends Thing {
   isShedSync(): boolean {
     return false;
   }
+  lineLiveSync(): boolean {
+    return true;
+  }
   postPlace(): void {}
   async ensureCompiled(): Promise<void> {}
 }
 
-function lamp(): ElectricLight {
-  const l = makeStuff(() => new ElectricLight());
-  l.setEmittedFlux(800);
+/** A switched-on grid load (a fixed lamp was one; W10 retired it). */
+function lamp(): SwitchedAppliance {
+  const l = makeStuff(() => new SwitchedAppliance());
   l.setOn(true);
   return l;
 }

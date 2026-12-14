@@ -13,7 +13,7 @@ data:
   # lamps are burning right now is DERIVED — the service is funded, it is
   # after dusk, therefore they burn.
   # ⚠⚠ THE LAMPS NOBODY PAYS FOR. Mayfield Row addresses `terminus/mayfield-row` — OUTSIDE the city — so its covering locality is the realm, which funds no lighting. The standards are here and they stand cold every night. `look at the lamps` says exactly that, which is a different sentence from a street that never had any.
-  publicLighting:
+  lighting:
     flux: 400
     colorTemperature: 2200
     detail: lamps

@@ -15,9 +15,14 @@
  *   - **show-out** — an arrival who stays is chimed at after
  *     `arrivalWaitS`, then shown out after `showOutWaitS` more, on the
  *     GAME clock;
- *   - **an inbound traveller takes priority** — the ride calls
+ *   - **an inbound traveler takes priority** — the ride calls
  *     `clearForArrival()` first, so an arrival never fails.
- * And its LINES: who steps in, the chime the street hears, who steps out.
+ * And its LINES — the street's, never the rider's (alpha-places W9: the
+ * mover reads no line saying they moved; the new room's look says it):
+ * the row's `doorWords` (who steps in, who emerges), `arrivedWords` (the
+ * way out while an arrival is inside) and `shownOutWords` (the cause's
+ * words for a show-out), and the chime the street hears as a ride leaves.
+ * The one line the occupant reads is the ask — a warning before a move.
  *
  * ⚠ A freestanding console needs none of this — nobody stands *in* a
  * console, so nothing fills up. The plate's load is the CONSOLE's
@@ -33,7 +38,7 @@
  * seal), and it hides who is inside.
  */
 
-import ExitableVessel from "@saxonberg/server/mud/lib/boundary/ExitableVessel";
+import ExitableVessel, { type VesselExitWords } from "@saxonberg/server/mud/lib/boundary/ExitableVessel";
 import type Exit from "@saxonberg/server/mud/lib/boundary/Exit";
 import { SealableMixin } from "@saxonberg/server/mud/lib/spatial/Sealable";
 import { FixtureMixin } from "@saxonberg/server/mud/lib/stuff/Fixture";
@@ -58,10 +63,13 @@ import { Quantity } from "@saxonberg/server/mud/lib/quantity";
 
 /** G1 — the booth's refusal while somebody is inside. */
 const OCCUPIED = "Someone is in the booth.";
-/** G2 — the ask, after an arrival has stayed `arrivalWaitS`. */
-const ASK = "The console chimes.";
-/** G2 — the show-out, `showOutWaitS` after the ask. */
-const SHOW_OUT = "The console chimes twice and the door folds open.";
+/**
+ * G2 — the ask, after an arrival has stayed `arrivalWaitS`: the occupant's
+ * one line, a warning before a move (alpha-places W9 item 1).
+ */
+const ASK = "The console chimes twice: please step out.";
+/** What the street hears as a ride leaves from inside the booth. */
+const CHIME = "The console chimes.";
 
 /**
  * The cast restores what the runtime knows — the `Coach` precedent:
@@ -82,9 +90,20 @@ export default class TpaBooth extends BoothChassis {
   /** Game seconds after the ask before the occupant is shown out (G2). */
   public showOutWaitS = 60;
 
+  /**
+   * What the street reads when the one who arrived by the gate steps out
+   * (*The console in the TPA booth chimes, and Sasha steps out.*) — the way
+   * out's words while an arrival is inside; the row's.
+   */
+  public arrivedWords: string | null = null;
+  /** What the street reads when the booth shows a body out — the cause's words; the row's. */
+  public shownOutWords: string | null = null;
+
   static fieldMeta: FieldMeta = {
     arrivalWaitS: { persistent: true, authorable: true },
     showOutWaitS: { persistent: true, authorable: true },
+    arrivedWords: { persistent: true, authorable: true },
+    shownOutWords: { persistent: true, authorable: true },
   };
 
   constructor() {
@@ -100,7 +119,16 @@ export default class TpaBooth extends BoothChassis {
    */
   private arrival: Stuff | null = null;
   private waits: ClockHandle[] = [];
+  /** The body being shown out right now — the way out says the cause's words. */
+  private showingOut: Stuff | null = null;
 
+  public setArrivedWords(v: string | null): void {
+    this.arrivedWords = TpaBooth.words(v, "arrivedWords");
+    this.restateExits();
+  }
+  public setShownOutWords(v: string | null): void {
+    this.shownOutWords = TpaBooth.words(v, "shownOutWords");
+  }
   public setArrivalWaitS(v: number): void {
     this.arrivalWaitS = TpaBooth.nonNegative(v, "arrivalWaitS");
   }
@@ -111,17 +139,6 @@ export default class TpaBooth extends BoothChassis {
   public override onDestruct(): void {
     this.cancelWaits();
     super.onDestruct();
-  }
-
-  /**
-   * The way in says who stepped in (D7). Set on every read because the
-   * vessel rebinds its pair whenever it lands somewhere, and a rebind
-   * restores the generic prose.
-   */
-  public override getEntryExit(): Exit | undefined {
-    const entry = super.getEntryExit();
-    entry?.setMessageOut(`{{ mover }} steps into the <thing>${this.getPresentation()}</thing>.`);
-    return entry;
   }
 
   /* ── the house rule ─────────────────────────────────────────────── */
@@ -151,12 +168,10 @@ export default class TpaBooth extends BoothChassis {
   public noteArrival(mover: Stuff): void {
     this.forgetArrival();
     this.arrival = mover;
-    this.getExit("out")?.setMessageIn(
-      `The console in the <thing>${this.getPresentation()}</thing> chimes, and {{ mover }} steps out.`,
-    );
+    this.restateExits();
     const host = this as unknown as Stuff;
     this.waits.push(
-      WorldClockApi.after(Quantity.of(this.arrivalWaitS, "s"), () => this.say(ASK), { host }),
+      WorldClockApi.after(Quantity.of(this.arrivalWaitS, "s"), () => this.ask(mover), { host }),
       WorldClockApi.after(
         Quantity.of(this.arrivalWaitS + this.showOutWaitS, "s"),
         () => this.showOut(mover),
@@ -166,7 +181,7 @@ export default class TpaBooth extends BoothChassis {
   }
 
   /**
-   * ⭐ An inbound traveller takes priority (D6): whoever is inside is shown
+   * ⭐ An inbound traveler takes priority (D6): whoever is inside is shown
    * out now, so an arrival never fails.
    */
   public async clearForArrival(): Promise<void> {
@@ -175,46 +190,76 @@ export default class TpaBooth extends BoothChassis {
 
   /** The departure the street hears (D7): a scene from the booth to its place. */
   public chime(): void {
-    MessageApi.scene(this).topic("act.move").toPeers(Mml.text(ASK)).send();
+    MessageApi.scene(this).topic("act.move").toPeers(Mml.text(CHIME)).send();
   }
 
   /**
-   * Show `occupant` out: the line to the booth and its place, then out by
-   * their own feet — or, if the way refuses them, set down outside.
+   * Show `occupant` out by their own feet: the street reads the row's
+   * `shownOutWords` (the cause), the occupant reads the street — nothing
+   * tells them they moved (W9). A way that refuses them (asleep, seated)
+   * cannot keep the booth: the gate puts them out, a jump in the cause's
+   * words.
    */
   private async showOut(occupant: Stuff): Promise<void> {
     if (!MixinApi.isContainable(occupant) || occupant.getContainer() !== (this as unknown as Stuff)) {
       if (occupant === this.arrival) this.forgetArrival();
       return;
     }
-    this.say(SHOW_OUT);
-    // The show-out is its own line; the arrival's step-out line is not said twice.
     this.forgetArrival();
     const out = this.getExit("out");
     const place = this.getContainer();
-    if (out && MixinApi.isMobile(occupant)) {
-      const went = await LocomotionApi.traverseWithDefault(occupant, out);
-      if (went.ok) return;
+    if (!MixinApi.isMobile(occupant)) {
+      if (place) ContainmentApi.move(occupant, place);
+      return;
     }
-    if (place) ContainmentApi.move(occupant, place);
+    if (out) {
+      this.showingOut = occupant;
+      this.restateExits();
+      try {
+        const went = await LocomotionApi.traverseWithDefault(occupant, out);
+        if (went.ok) return;
+      } finally {
+        this.showingOut = null;
+        this.restateExits();
+      }
+    }
+    if (place) occupant.teleport(place, this.shownOutWords !== null ? { cause: { in: this.shownOutWords } } : {});
   }
 
-  /** A line from the booth to whoever is inside and to its place. */
-  private say(line: string): void {
-    MessageApi.scene(this).topic("act.move").toContents(Mml.text(line)).toPeers(Mml.text(line)).send();
+  /** The ask (G2): the occupant's one line, a warning before the show-out. */
+  private ask(occupant: Stuff): void {
+    if (this.arrival !== occupant || !MixinApi.isSensor(occupant)) return;
+    MessageApi.scene(occupant).topic("act.deed").toSelf(Mml.text(ASK)).send();
   }
 
   private forgetArrival(): void {
     this.cancelWaits();
     this.arrival = null;
-    this.getExit("out")?.setMessageIn(
-      `{{ mover }} emerges from the <thing>${this.getPresentation()}</thing>.`,
-    );
+    this.restateExits();
+  }
+
+  /**
+   * ⭐ The way out's words turn on who is leaving (W9 — the street's words
+   * are the row's): a body being shown out reads `shownOutWords`, the one
+   * who arrived by the gate `arrivedWords`; anyone else the row's
+   * `doorWords`, as any vessel.
+   */
+  protected override exitWords(): VesselExitWords {
+    const words = super.exitWords();
+    const line =
+      this.showingOut !== null ? this.shownOutWords : this.arrival !== null ? this.arrivedWords : null;
+    return line === null ? words : { ...words, out: { ...words.out, messageIn: line } };
   }
 
   private cancelWaits(): void {
     for (const h of this.waits) h.cancel();
     this.waits = [];
+  }
+
+  /** A line of the street's words, or null for none; anything else is an authoring error. */
+  private static words(v: unknown, field: string): string | null {
+    if (v === null || typeof v === "string") return v;
+    throw new TypeError(`TpaBooth.${field} must be a string, got ${typeof v}`);
   }
 
   /** A wait in game seconds, refused when it is not one. */

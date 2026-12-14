@@ -1,5 +1,7 @@
 # Saxonberg city slate — the demo capital, built now because the prison is
 
+> **Maturity:** designed · 2026-12-11 (§ 8k–8l room by room with the owner) — **built** by alpha-places (MR !870, 2026-12-13): the alpha city, the Buttonwood, the Post, B Street's guild hall and studio, the keyed doors; what stays open is § 9 *Open after alpha-places*
+
 > ⭐ **2026-11-29: the city grows with the Compact** (§ 8d) — buildings open where their systems ship;
 > the rest are empty lots on the axis until theirs do. ⚠ Corrected the same day: `/world/saxonberg` is a
 > declared, **empty** title extent in the platform pack, held — like every unheld extent — by the Office of
@@ -558,7 +560,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
    viewpoint. Keyed by the seat. The Editor in Chief may make it a newsroom the day the Post writes.
 5. ~~The Help desk~~ — **dropped** (the owner: *"I dont know what this room is … who built any of this?"*): it had no
    pen and no work. `help` works everywhere; the help ladder (the book, the wiki, the Help channel, then a person) is
-   said by `help` itself; **the bell that reaches a person moves to the PM's office** — at launch the person is the PM.
+   said by `help` itself; ~~the bell that reaches a person moves to the PM's office~~ (⛔ removed in review — the owner, 2026-12-12: it assumed the Prime Minister works from the office; the owner works from the studio and the bar).
 6. **Court Street** — herringbone brick, a short block east off the Square: **the Courthouse** (eight columns, a
    weathered pediment, a line over the doors quoted from the constitution's article on the courts), **the Archive** (grey
    granite, nearly windowless, behind bronze gates — *"designed to be the last building left standing"*), and between
@@ -580,7 +582,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     THE COMPACT (money in circulation, the Governor's rate — **the public read the bank owes**, a small build), **BY HAND**
     (every override and retirement with its reason — #274's guarantee made visible), the Governor's door. *"This bank does
     not serve people, it serves the money."* No counter, no NPC.
-12. **A Street — Residence Row** — six red-brick row houses with colored doors (the yellow one is number 4), stoops and
+12. ⛔ **Not in the alpha** (the owner, 2026-12-11: *"there's no residences yet just the PM mansion which is empty"*) — A Street is not built; the text below is kept for when residences come. **A Street — Residence Row** — six red-brick row houses with colored doors (the yellow one is number 4), stoops and
     boot scrapers, lindens behind a fence. **The six units open in the alpha** (the owner) — **the alpha's only real
     beds: a lease on Residence Row is the first thing worth buying**, the lounge's cushioned floor the free night. **One NPC, the
     letting agent**, in the lettings office at number 1 (LETTINGS — RESIDENCE ROW — ENQUIRE WITHIN), leasing by the
@@ -604,7 +606,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
 16. **The green room** — *"not green; nobody's ever is"*: red carpet, a worn leather sofa, a lit mirror; **a row of
     screens** — the program, every platform's chat side by side, the moderation queue, **the questions the crew has
     lined up** (the viewer app's queue — the-show-as-a-pack slate), the rundown (⚠ the program document must carry the
-    rundown's segments — a small gap); a small ON AIR lamp; the jar FOR THE CREW (pooled tips). **The crew by a key with
+    rundown's segments — a small gap); ~~a small ON AIR lamp~~ (⛔ cut, the owner, 2026-12-12 — the set's sign is the one ON AIR); the jar FOR THE CREW (pooled tips). **The crew by a key with
     their seat; guests by a one-show pass** (a one-use credential, spent after). No public side.
 17. **The Mall** (two rooms) — the south half: close lawn between double rows of American elms meeting overhead, raked
     gravel, A Street off to the west, *"down the middle the grass is broken by nothing at all"* (monuments the Compact's
@@ -612,8 +614,8 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     benches facing the water, B Street off to the east, the paths converging on the Residence gates. The city's.
 18. **The Residence Gate** — iron gates with gilded spearheads; a modest white house on a rise behind six columns; two
     plates: THE RESIDENCE OF THE PRIME MINISTER, and, newer, THE OFFICE IS OPEN TO THE PUBLIC. THE RESIDENCE IS NOT
-    OCCUPIED. ⭐ **The flag flies while the Prime Minister is in the office** — derived from presence, the old custom of
-    the flag that says the sovereign is at home, a window readable from the Mall. *"Nobody stands guard. The gravel
+    OCCUPIED. ~~The flag flies while the Prime Minister is in the office — derived from presence, the old custom of
+    the flag that says the sovereign is at home, a window readable from the Mall.~~ (⛔ removed in review — the owner, 2026-12-12: it assumed the Prime Minister works from the office; the owner works from the studio and the bar). *"Nobody stands guard. The gravel
     crunches the same for everyone."* The office of the PM, ex officio.
 19. **The Prime Minister's Office** — ⭐ **a half-circle, not an oval** (the owner: *"not an oval office that's a little
     too on the nose. what about a half circle. my old office in high school … one flat wall and then a rounded wall with
@@ -621,8 +623,8 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
     screen"*): the curve all windows, looking down the lawn and the Mall; **the straight wall is a screen showing the
     board of offices** (every office and its holder — the owed office-roster display, now the room's whole wall); **the
     desk with its back to the screen and its face to the windows — the city's offices look over the shoulder of whoever
-    sits there**; a bench under the curve for visitors; **the bell — RING, AND A PERSON WILL ANSWER** (moved from the
-    dropped Help desk; at launch, the owner); across the hall, **the staircase to the private rooms roped off, NOT
+    sits there**; a bench under the curve for visitors; ~~the bell — RING, AND A PERSON WILL ANSWER (moved from the
+    dropped Help desk; at launch, the owner)~~ (⛔ removed in review — the owner, 2026-12-12: it assumed the Prime Minister works from the office; the owner works from the studio and the bar); across the hall, **the staircase to the private rooms roped off, NOT
     OCCUPIED**. No emblem anywhere — the Compact's seal is the Compact's to choose.
 
 **The lots** — described as lots, never *coming soon* (the owner: *"describe them as lots"*):
@@ -669,3 +671,48 @@ registers the stop for good, and a mod who leaves keeps it. Saxonberg is on no o
 8. **Residency** (§ 8b) — may anyone become a resident, and so vote for the mayor, or is it the capital's
    own policy, like its TPA access?
 9. **The mayor's pen** (§ 8b) — confirm the municipal committee's grants.
+
+### Open after alpha-places (MR !870, 2026-12-13)
+
+The build shipped the alpha city (§ 8k–8n). Left for the owner, each named in review or at the /finalize audit:
+
+1. **Who may name a power payer** — the Treasury pays Saxonberg's electricity (`powerPayer: /compact/treasury` on the
+   platform's `/world/saxonberg` claim, inherited down the parcel walk). Any title claim can name any payer, with no
+   consent from the payer, and the payer survives a later `title transfer` or subdivision — so a premises sold to a
+   player or a private house under the city would still bill the Treasury. Decide: the payer must hold the parcel or an
+   ancestor; or inheritance stops at a change of holder; or private tenants under the city are Treasury-paid by ruling.
+2. **The light mixin on every place** — W10 made a room's fixed light a property of the place (`lighting:`), on a
+   `LightingMixin` composed on `Location`, the one class every lit place shares; a place with no spec has none. Keep it
+   there, or move it to a narrower host with a census of the places that state `lighting:`.
+3. **The bank counter's attendance** — `BankCounter` composes the whole `AttendantMixin` (queue, lease, idle sweep) only
+   for its voice lines (`skin.sale` / `served`, Goodkin's *Hello, neighbor.*). A voice without attendance, or the
+   policy stated on bank rows.
+4. **#312** — a cash sale that can't make change serves the goods free and silent (the Buttonwood's ⊙2 coffee from a
+   newcomer's coin): with the money audit. The alpha-places walk skips its coffee station under the owner's waiver.
+5. **#322** — a fresh world's first night lights no Market Street lamp (the boot's street-lighting settle stamps night 0
+   before the streets load).
+6. **What else in the kernel belongs in a pack** → [kernel-to-pack-sweep-slate](../tech-debt/kernel-to-pack-sweep-slate.md).
+
+## Reuse ledger for the plan
+<a id="reuse-ledger-for-the-plan"></a>
+
+For alpha-places (2026-12-11; built as MR !870 — its requirements and plan retired at /finalize). Every row is one the plan
+must account for.
+
+| concept | what already does it | this build |
+|---|---|---|
+| a terminal | `TpaTerminal` (tpa pack), `FastTravel` ride + `getArrivalRoom()` = the terminal's container | reuse; the booth is a terminal whose container is a vessel |
+| a room you step into | `ExitableVessel` + the coach row (`go <vessel>`, its own seal, interior volume) | reuse for the booth |
+| the house rule's list | Dave's machinery (the bar's barred list) | reuse for the booth's list |
+| a door that refuses | `LockableMixin` + `lib/lock/Lock`, `canPass = !isLocked() \|\| opensFor(mover)` | generalize `opensFor` by a record naming seats/bodies (locks-requirements' record rung) |
+| who holds a seat / is a member | `GovernmentApi.holdsSeat`, employment seats, Organization membership, `AccessApi.can` | reuse as the record's reader |
+| an unstaffed counter | `AttendancePoint` / `Stock` with `staffingPolicy: self-service`; the nightly refill | reuse for the four shops |
+| trade only | a seat that `purchases` (employment) | reuse |
+| a bank counter | `BankCounter` (Goodkin's Terminus row as the pattern) | reuse, one row |
+| a counter's staff | Business `positions` + `rosterSlots`, `serverPositionKeys`; `Extra` (a role) | reuse; first `Extra` behind a counter |
+| the restock | the bar's par lines (`supplier:`), Mara's `restocks` duty, haulage bounties, the receiving bench | repoint the supplier only |
+| the guild, the studio's business | Terminus rows `the-moderators-guild`, `bobalu-smallberries-productions` | move (rename the studio) |
+| ~~a flag · a bell~~ | — | ⛔ removed in review (the owner, 2026-12-12) |
+| a tips box | the `tip` verb into a jar | reuse |
+| power | `/system/energy/thing/Intertie`, feeders | reuse for Market Street only |
+| new players' stops | `fasttravel.bornWithNodes` | repoint |

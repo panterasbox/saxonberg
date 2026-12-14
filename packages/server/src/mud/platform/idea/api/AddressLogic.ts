@@ -314,13 +314,13 @@ export class AddressLogic extends ApiLogic {
     const byLocality = new Map<string, Array<{ path: string; seniority: number }>>();
     for (const stuff of StuffApi.findByMixin(Mixins.PublicLighting)) {
       if (!MixinApi.isPublicLighting(stuff)) continue;
-      const spec = stuff.getPublicLighting();
+      const spec = stuff.getLighting();
       if (spec === null) continue;
       const path = stuff.getTemplatePath();
       const localityPath = stuff.getLightingLocalityPath();
       if (path === null || localityPath === null) continue;
       const bucket = byLocality.get(localityPath) ?? [];
-      bucket.push({ path, seniority: spec.seniority });
+      bucket.push({ path, seniority: stuff.getLightingSeniority() });
       byLocality.set(localityPath, bucket);
     }
 

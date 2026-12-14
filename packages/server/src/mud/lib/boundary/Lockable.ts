@@ -63,6 +63,7 @@
  */
 
 import { Lock, type LockType } from '../lock/Lock';
+import { AccessRecord } from '../lock/AccessRecord';
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
@@ -95,12 +96,16 @@ export interface Lockable {
   unlock(by: Stuff): LockAnswer;
   /** The lock this thing carries — keyway + technology. */
   getLock(): Lock;
-  /** Whether `mover` presents a key that fits this lock. */
+  /** Whether this lock opens for `mover` — named by its record, or a key that fits. */
   opensFor(mover: Stuff): boolean;
   getKeyway(): string;
   setKeyway(value: string): void;
   getLockTechnology(): LockType;
   setLockTechnology(value: LockType): void;
+  /** Who this lock admits by name, or null (opens by key alone). */
+  getAccessRecord(): AccessRecord | null;
+  /** Set the record from a row's `accessRecord:` value (validated; throws). */
+  setAccessRecord(raw: unknown): void;
 }
 
 export function LockableMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -140,6 +145,13 @@ export function LockableMixin<TBase extends MixinConstructor>(Base: TBase) {
        * by standing in front of it.
        */
       lockTechnology: { persistent: true, authorable: true },
+      /**
+       * ⭐ The record rung (alpha-places D11): `{ notice?, admits:
+       * [{ organization, position? }] }` — the seats and bodies this lock
+       * opens for, read live off the mover's employments. An authored
+       * field, not runtime state: nothing writes it but the row.
+       */
+      accessRecord: { persistent: true, authorable: true },
     };
 
     /**
@@ -163,6 +175,12 @@ export function LockableMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** The lock technology a key must match. */
     private _lockTechnology: LockType = 'pin-tumbler';
+
+    /**
+     * Who this lock admits by name. ⚠ Null by default — a lock with no
+     * record opens by key alone, exactly as before the record rung.
+     */
+    private _accessRecord: AccessRecord | null = null;
 
     /** Predicate getter — is the bolt thrown? */
     isLocked(): boolean {
@@ -226,20 +244,36 @@ export function LockableMixin<TBase extends MixinConstructor>(Base: TBase) {
       this._lockTechnology = value;
     }
 
-    /**
-     * The lock this thing carries.
-     *
-     * ⭐ The policy seam. The default builds it from this host's own two
-     * fields; a host whose keyway is owned by something else overrides
-     * this and nothing downstream changes.
-     */
-    getLock(): Lock {
-      return new Lock(this._keyway, this._lockTechnology);
+    getAccessRecord(): AccessRecord | null {
+      return this._accessRecord;
     }
 
     /**
-     * Whether `mover` presents a key that fits — a synchronous wallet
-     * scan, safe to call from a traversal gate. ⚠ Says nothing about the
+     * Validating setter (the TemplateApplier's `set<Field>` dispatch): the
+     * row's `accessRecord:` map becomes an {@link AccessRecord}, whose
+     * constructor throws on an unknown key or an entry with no
+     * organization. `null` clears it.
+     */
+    setAccessRecord(raw: unknown): void {
+      this._accessRecord =
+        raw == null ? null : raw instanceof AccessRecord ? raw : new AccessRecord(raw);
+    }
+
+    /**
+     * The lock this thing carries.
+     *
+     * ⭐ The policy seam. The default builds it from this host's own
+     * fields — keyway, technology and record; a host whose keyway is owned
+     * by something else overrides this and nothing downstream changes.
+     */
+    getLock(): Lock {
+      return new Lock(this._keyway, this._lockTechnology, this._accessRecord);
+    }
+
+    /**
+     * Whether the lock opens for `mover` — the record names them, or they
+     * present a key that fits. Synchronous, safe to call from a traversal
+     * gate. ⚠ Says nothing about the
      * bolt: ask `isLocked()` for that.
      */
     opensFor(mover: Stuff): boolean {

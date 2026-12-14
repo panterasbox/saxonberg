@@ -1065,36 +1065,75 @@ the outcome carrier. Both share `dispatchId` (= the originating
 [response-envelope.md](./response-envelope.md) for the envelope shape
 and the wire-correlation table.
 
-## Movement-message defaults — `MobileMixin.settings`
+## Movement lines — built from the move
 
-Default movement / teleport prose lives as schema-declared settings
-on `MobileMixin` (`messages.movement.*`). Avatars compose
-`EnvironmentMixin` and players override individual templates through
-the `settings` command; NPCs and other Mobile hosts that don't
-compose `EnvironmentMixin` render at the schema default via
-`resolveSetting`'s non-Environment fallback. See
-[shell-environment.md](./shell-environment.md) for the broader
-settings subsystem.
+⭐ **A movement line is built from the MOVE, not from the mover**
+(alpha-places W9, the owner: *"you can't rely on the Mobile mixin always
+being the thing generating the messaging … we don't need to print movement
+messages to the player moving"*). Anything that moves a body — a walker's
+crossing, a teleport, a booth's show-out, moderation's put-out, a combat
+throw, a river, a trap's fall — describes it as a `Move`
+(`lib/locomotion/Move.ts`: who, from, to, the way, the mode, the cause) and
+calls `LocomotionApi.announceDeparture(move)` before its
+`ContainmentApi.move` and `LocomotionApi.announceArrival(move)` after it
+(the logic lives on `LocomotionLogic`). `MobileMixin`'s crossing and
+teleport are two callers among many.
 
-The override hierarchy `MobileMixin` consults (highest priority first):
+**The mover reads no line saying THAT they moved or WHERE TO** — the new
+room's look says it, so every path that changes a player's room ends in
+`autoLookOnArrival`. They are still told what happened to them that the
+look cannot show — a fall's harm, being swept off a ford, a capsize, who
+threw them, the first jump's teaching line — as the cause's `self` line.
+A warning before a move (the booth's *please step out*) is not a movement
+line and stays.
 
-1. **`Exit.messageOut` / `Exit.messageIn`** — room-author per-exit
-   Liquid templates with `{{ mover }}` available. Handy for one-off
-   custom narration on a specific door.
-2. **Room hooks** on the source/destination Container:
-   `getDepartureMessage(mover, exit)`, `getArrivalMessage(mover, exit)`,
-   `getTeleportOutMessage(mover)`, `getTeleportInMessage(mover)` —
-   each returns `{ self?, peers? }` and Mobile fills in defaults for
-   any audience the resolver skipped.
-3. **`messages.movement.*` settings** — schema-defaulted, player-overridable.
+**Bystanders read a line built from the move**, worded by the most
+specific tier that says anything — every tier a ROW, the last derived:
 
-Each schema entry's default is rendered through `ProseApi.format`,
-which interpolates `Mml.actor(mover)` and `Mml.direction(...)` and
-handles the directional/bland arrive split via `{% if direction %}`
-inside a single template — see [prose.md](./prose.md) for the
-templating language.
+| tier | where it is authored | example |
+|---|---|---|
+| 1. the **cause** | whatever moved them passes `cause.out` / `cause.in` | the booth's `shownOutWords`; moderation's *X is shown out.*; a throw |
+| 2. the **way** | the exit's `messageOut` / `messageIn`; a vessel's door is its row's `doorWords:` | *X climbs the ladder.* |
+| 3. the **place** | the room's own `messageOut` / `messageIn` (a move by a way only) | *X walks off north along the quay.* |
+| 4. the **mover's kind** | a species row's `movementVerbs: { walk: slithers }` — the verb only | *The adder slithers north.* |
+| 5. the derived default | `LocomotionLogic`'s `DEFAULT_LINES`, by how they got there | below |
 
-Out of scope for these settings: prose for one-shot controller output
+The derived default, by the move's kind:
+
+- **by a way** — *Wren walks north.* / *Wren walks in from the south.*;
+  the verb is the mode row's `verb:` (*walks*, *runs*, *sneaks*, *swims*,
+  *climbs*, *crawls*); a compass point, `up`, `down`, `in`, `out` and an
+  adverb way read bare, any other way by name (*walks to the gate*); the
+  arrival reads *from above* / *from below*, and a way back in or out (or
+  none) says nothing (*walks in*).
+- **a jump with no way** (a spell, a gate, the TPA) — *Wren is gone.* /
+  *Wren is suddenly here.*
+- **an errand whose walk the world skips** (`teleport(dest, { errand:
+  true })` — work, home, the cellar, fending) — *Mara leaves.* /
+  *Mara arrives.*, never *vanishes*.
+
+**The party is one line.** A mount's rider names it (*Wren rides north on
+a gray mule.*); everything that moves with the body is one clause —
+*…, pushing a handcart.* (a cart its hands haul; a beast under a rider
+*pulls*), *…, carrying Sasha.* (a body in the hands; on hands and knees
+everything held goes *ahead*), *…, leading a pack mule.* A carried rider
+and a led animal cross on their own (gates, hooks, the look) and say
+nothing of their own.
+
+**Every template gets the same pieces:** `{{ mover }}` (viewer-bound),
+`{{ verb }}`, `{{ way }}` (*north*, *to the gate*; *from the south* on
+arrival), `{{ direction }}` (the exit's own direction — the name the
+shipped exit rows use), and `{{ with }}` (the party clause, its own
+leading punctuation included). Liquid, through `ProseApi.format` — see
+[prose.md](./prose.md).
+
+⛔ **The eight `messages.movement.*` settings are gone** (a player-written
+entrance and exit, carried over from old MUDs: no row ever set one), and so
+are the four place hooks (`getDepartureMessage`, `getArrivalMessage`,
+`getTeleportOutMessage`, `getTeleportInMessage`) — implemented nowhere and
+reached by duck typing.
+
+Out of scope: prose for one-shot controller output
 (look, inventory, get/drop, open/close, etc.) lives where the controller
 composes it. Most controller prose has no use for configuration —
 inline `Mml.compose` is fine.

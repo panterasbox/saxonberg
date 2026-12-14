@@ -3,7 +3,7 @@
 # (`DocumentApi.saveAsBusiness`, hence `filed: business`) through the
 # `venue-list` dialogue effect (the acting author in a talk is the
 # player, so the house files it); read by the `listed:` dialogue fact and by a TPA agency's
-# grant (`tpa.agencies` names the list it may issue tickets to).
+# grant (a `tpa-agency` document's `to: { list }` names the list it may issue tickets to).
 title: Venue list
 traits:
   filed: business

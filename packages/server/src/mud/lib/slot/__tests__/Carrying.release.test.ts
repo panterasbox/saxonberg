@@ -11,6 +11,8 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { makeBody, tool, hold, wornBag } from './carrying-fixture';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import Location from '../../place/Location';
+import { CitizenMixin } from '../../governance/Citizen';
+import { CarryingMixin } from '../Carrying';
 
 describe('Carrying — releaseHeld (D13)', () => {
   beforeEach(() => installV1QuantityMarshallers());
@@ -58,5 +60,14 @@ describe('Carrying — releaseHeld (D13)', () => {
     me.severPart('body.hand.right');
     expect(knife.getContainer()).toBe(room);
     expect(torch.getContainer()).toBe(me);
+  });
+
+  // ⚠ A person composes both Carrying and Citizen: the moderation re-run once
+  // shared the name `releaseHeld`, shadowed this one behind a moderation-only
+  // gate, and a player going under crashed the server (alpha-places drive run 5).
+  it("a citizen's own members never shadow the hands' letting go", () => {
+    const citizen = Object.getOwnPropertyNames(CitizenMixin(class {}).prototype);
+    const carrying = Object.getOwnPropertyNames(CarryingMixin(class {} as unknown as Parameters<typeof CarryingMixin>[0]).prototype);
+    expect(citizen.filter((m) => m !== 'constructor' && carrying.includes(m))).toEqual([]);
   });
 });

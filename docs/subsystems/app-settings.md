@@ -221,7 +221,8 @@ The economic bootstrap reads its numbers from the settings singleton and
 calls that set **the Schedule**: `reserve.*` (`moneyPerActiveMember`,
 `windowRatePerYear`, `haircut`, `ladder.termsRequired`,
 `ladder.loansRequired`, `ladder.workingCapitalCap`,
-`repaymentShareMin/Max`, `defaultHorizonGameDays`, `indexBasket`) in
+`repaymentShareMin/Max`, `defaultHorizonGameDays`, `indexBasket` — the
+four Market Street counters since alpha-places) in
 `settings/economy/reserve.yaml` — the Governor's, through `reserve set`, which
 refuses any other row; `treasury.*` (`arrivalPrincipal`,
 `noteDischargeGameDays`, `openingAdvance`) and the estate clocks

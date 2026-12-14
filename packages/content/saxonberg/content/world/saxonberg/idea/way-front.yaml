@@ -1,0 +1,6 @@
+# The way front — the exit kind out of a back room to its front room, on the back
+# side of Saxonberg's four keyed doors (alpha-places D12). A compass
+# direction, plus the word: `go front`.
+class: /platform/idea/Exit
+data:
+  keywords: [front]

@@ -81,6 +81,7 @@ and structurally the kernel's. Three things moved:
 | `packages/server/src/mud/platform/idea/cmd/movement/TeleportController.ts` | **the verb** — free movement + the anchored spell, delegating the ride; bare `teleport` is `TeleportBareController` (*Teleport where?* + the node's `boardHint()`) |
 | `packages/content/tpa/src/lib/FastTravel.ts` | the node mixin — routes, board, timetable, `boardLabel`, `priceRide`/`quoteRide`, `sellTicket`, and `ride()`: everything the NETWORK decides |
 | `packages/content/tpa/src/thing/TpaTerminal.ts` | the concrete terminal: a node that runs on mana |
+| `packages/content/tpa/src/thing/TpaBooth.ts` | ⭐ **the booth** — an optional enclosure a console stands in: one at a time, the house rule's clocks, the street's words ([The booth](#-the-booth--the-standard-stop)) |
 | `packages/content/tpa/src/thing/TravelCard.ts` | the carryable instrument |
 | `packages/content/tpa/src/thing/TravelTicket.ts`, `TicketWindow.ts` | the one-ride paper ticket and the fixture that sells it |
 | `packages/content/tpa/src/idea/cmd/tpa/` | `TpaBoardController`, `TpaRegisterController`, `TpaTicketController`, `ProcureCardController` |
@@ -301,8 +302,9 @@ through MQL. Then `quoteRide` decides ([The board, the quote and the
 ticket](#the-board-the-quote-and-the-ticket)), and `ride` acts on its
 answer: **the mana leg** (below) → fare settlement (a pass ride; a ticket
 was paid at the sale) → the ticket handed over, if it rides on one →
-`Mobile.teleport` to the destination's `getArrivalRoom()` → the stop
-recorded, if it rode on a ticket.
+`Mobile.teleport` to the destination's `getArrivalRoom()`, **worded by
+the ride** (the first jump's `cause.self` — see [The jump's words](#the-jumps-words)) →
+the stop recorded, if it rode on a ticket.
 
 ⚠ The **one** refusal the kernel falls through on is
 `route-not-found` — the network not going somewhere is not a refusal of
@@ -388,23 +390,25 @@ refuses with *that stop isn't on your pass yet — reach it once on foot and
 `tpa register`, or ride there on a ticket*.
 
 **Born-with floor:** every credential is born registered for the nodes
-the **authored** `fasttravel.bornWithNodes` names — the **Terminus
-arrival node**, **the lounge**, and **the paid destination** (the
-newbie-wilds crossroads) — the documented exception to
-"reach-before-travel". The hub has no foot path to the rest of the world, so
-the interchange and the social hub are universally reachable by design:
-onboarding's lounge→campus hop lands at Terminus (walk across the avenue to
-campus), and the lounge floor node makes Gate A's free return to Dave's Bar
-work even for a fresh player who never explicitly registered it. The paid
-destination is on the floor because the **fare**, not registration, gates it.
+the **authored** `fasttravel.bornWithNodes` names — **the lounge terminal
+alone** (fast-travel-slate § Ticket agencies item 5, the owner 2026-12-12;
+the saxonberg-lounge pack ships the value). The documented exception to
+"reach-before-travel": the lounge has no foot path to the rest of the
+world, so the free return to Dave's Bar works even for a fresh player who
+never registered it. Every other stop is reached on a **ticket** — Dave's
+Bar issues Market Street's by hand to its runners; the Moderators' Guild
+issues Saxonberg's on joining (W11b) — and the first trip registers it. A
+test that needs another stop on a fresh pass (a Terminus gate, a drive's
+Saxonberg leg) sets the key in its own setup.
 The floor is preserved across hydration (the `TravelCredential` record's
 `fromData` unions saved entries on top of it, never clearing).
 
 ⭐ **It is authored DATA, not a code constant** (D12/AC22). It was three
 `/world/**` paths hard-coded in `lib/credential/Credential.ts` — content
 paths in the kernel, which is exactly what the pack cut exists to
-remove. *Which* of a realm's stops every traveller is born knowing is a
-REALM decision, so the values live in `world-seed`; the code fallback is
+remove. *Which* stops every traveler is born knowing is a realm decision,
+so the value lives in the realm pack that owns the front door
+(`saxonberg-lounge`'s `settings/lounge.yaml`); the code fallback is
 **empty**, so a kernel with no teleport pack has an empty floor and is
 correct rather than born registered for stops that do not exist.
 
@@ -493,7 +497,7 @@ not.
 
 When `quote.by === 'ticket'`: the meter, whatever the flag or setting; no
 settlement; the gate draws its mana; one ticket leaves the stack and is
-destructed; the rider is told *You hand over your ticket.*; the move; then,
+destructed (nothing is said — W9: the ride is its own news); the move; then,
 if the rider has a pass, `destNode.registerFor(rider)` and, the first
 time, *Your pass records X.* — the node tells its own rider (D12). No
 pass: the ride happens and nothing is recorded. A stop already on the pass
@@ -514,22 +518,22 @@ over the pack's two kinds (`/system/tpa/thing/kind/booth`, `…/kind/console`).
 The console seats its booth in its own `onCreate`; the booth has none.
 
 - **The booth's house rule.** One at a time (`canEnter`: *Someone is in the
-  booth.*); an arrival who stays is chimed at after `arrivalWaitS` (*The
-  console chimes.*) and shown out `showOutWaitS` later (*The console chimes
-  twice and the door folds open.*), both on the **game** clock and cancelled
-  when they leave; an inbound rider takes priority — the ride calls
+  booth.*); an arrival who stays is asked after `arrivalWaitS` (*The
+  console chimes twice: please step out.* — the occupant's one line, a
+  warning before a move) and shown out `showOutWaitS` later, both on the
+  **game** clock and cancelled when they leave; an inbound rider takes priority — the ride calls
   `clearForArrival()` on the destination's booth first, so an arrival never
   fails. A free-standing console (the freight console on Market Street's
   dock, the lounge's pillar) has none of this: nobody stands *in* it.
-- **The lines.** The ride asks its node's housing — `FastTravelMixin` reads
-  its container and checks `instanceof TpaBooth`, in-pack — and a node with
-  no booth narrates as shipped. Booth: *Sasha steps into the TPA booth.* ·
-  *The console chimes.* · *The console in the TPA booth chimes, and Sasha
-  steps out.* Free-standing: *Sasha pulls the lever at the TPA console. It
-  chimes, and she's gone.* · *The TPA console chimes, and Sasha is standing
-  beside it.* A character's first jump ever says the long line once
-  (`Avatar.teachOnce('tpa.first-jump', …, { times: 1 })`) in place of the
-  chime. `Mobile.teleport` carries the lines as its `narration` option.
+- **The lines** — the rooms', never the rider's (alpha-places W9; see
+  [The jump's words](#the-jumps-words)). The ride asks its node's housing —
+  `FastTravelMixin` reads its container and checks `instanceof TpaBooth`,
+  in-pack. Booth: the street reads the booth kind row's words. Free-standing:
+  the ride is the CAUSE and words its own move (`Mobile.teleport`'s
+  `cause`): *Sasha pulls the lever at the TPA console and is gone.* · *The
+  TPA console chimes, and Sasha is standing beside it.* A character's first
+  jump ever says the long line once (`Avatar.teachOnce('tpa.first-jump', …,
+  { times: 1 })`) — the one line the rider reads.
 - **Fares per place** (#283). `priceRide` returns `places`: the rider, then a
   hitched cart. Each place pays the route `fee`, its network share and the
   arrival surcharge; its mana part is the lift of that place's **nominal**
@@ -544,37 +548,79 @@ The console seats its booth in its own `onCreate`; the booth has none.
   the plate, blocks with `overloaded` — *The console stays dark: the plate
   is over its load.* — before any draw or charge.
 - **A cart on the TPA.** `teleport`'s `hauling: 'carry'` option (passed only
-  by the ride) moves a hitched cart with its hauler and keeps the hitch;
-  every other teleport still severs it ([logistics.md](./logistics.md)).
+  by the ride) moves a hitched cart with its hauler and keeps the hitch, and
+  the move's line says it (*…, with a hand truck.* — `Move`'s party clause
+  for a jump); every other teleport still severs it ([logistics.md](./logistics.md)).
   A cart that would not fit the arrival room (`fitRefusal` — a booth, a
   small room) blocks the quote with the tape measure's reason and *The
   cart won't fit.*, before any draw or charge.
-- **The location graph** reads a console's `seatIn` through one hop: a
-  `seatIn` row whose own data has a `seatIn` (the booth) answers that place,
-  so Market Street's stop stays on the map.
+- **The location graph** follows a console's `seatIn` row to row (bounded)
+  until a row seats in nothing: the booth answers the place it stands in,
+  so Market Street's and Saxonberg's stops stay on the map.
 
 ### Ticket agencies (fast-travel-slate § Ticket agencies)
 
-An **agency** is a house the Authority lets hand out tickets to named stops,
-to the people on a named list. `issueTicket(agent, issuer, holder, ref, opts?)` on
-the gate — callable only by an NPC handing its own ticket (`FromClass(NPC)`,
-caller = issuer; never eval), to a holder standing beside it (else it
-throws): the issuer must work for (or be a proprietor of) `agent`, a grant
-must name `agent` and the stop, and the holder's identity path must be in
-the grant's list document — or `opts.joining` names that same list, the
-holder being put on it in the same act after the ticket (all-or-nothing;
-the `tpa-ticket` effect throws on a refusal, so the list write never runs); the ticket is one place at the meter's price and
-an agency gives only a FREE one (a priced hop refuses with
-`agency-priced` — the agency's money is the market run's build). The ticket
-is printed into the issuer's hand and handed over.
+An **agency** is a grant held on the Teleport Authority: an agent (a house, a
+guild) may hand out tickets from one departure gate to named stops, to named
+people. ⭐ **Agencies are documents** (alpha-places W11 — lens 2: a second
+agency is one file, no code). The `tpa` pack declares the kind `tpa-agency`
+(`shipped: { in-tree: agencies }`); a realm pack that wants an agency ships
+**one document per agent** at `/system/tpa/agencies<agent's identity path>`
+(`content/system/tpa/agencies/world/lounge/idea/business.yaml` →
+`/system/tpa/agencies/world/lounge/idea/business`):
 
-⚠ **As built, the grants are a setting, `tpa.agencies`** (a JSON list of
-`{ agent, stops, to }`), authored by the realm — the lounge pack grants
-Dave's Bar Market Street for the people on
-`/world/lounge/idea/business/records/runners` — rather than a field on the
-Authority's row as the slate draws it, because the TPA pack names no realm.
-**A departure the owner will review.** Dave runs it from dialogue with the
-`tpa-ticket` effect ([npc-dialogue.md](./npc-dialogue.md)).
+```yaml
+from: /world/lounge/thing/terminal           # the departure gate
+stops: [/world/eternal-city/thing/tpa-console]
+to: { list: /world/lounge/idea/business/records/runners }   # or { seat: member }
+```
+
+The path is under the Authority's pen (`/system/tpa`), so an agent cannot
+grant itself a stop; the document is read by the value class
+`tpa/src/lib/AgencyGrant.ts`, which **throws** on a malformed grant (`from`
+a path, `stops` non-empty, `to` exactly one of `list` or `seat`). Each reader
+holds the agent and reads ONE path — no merge, no search, no boot entry.
+(Retired: the `tpa.agencies` setting, first-installer-wins.)
+
+Two ways an agency's ticket is handed over, both through the gate's one
+mint (`printTicket`) and both **free only** (a ticket is one place at the
+meter's price; a priced hop refuses with `agency-priced` — the agency's money
+is the market run's build):
+
+- **By hand — `to: { list }`** (Dave's Bar → its runners, to Market Street).
+  `issueTicket(agent, issuer, holder, ref, opts?)` on the gate, callable only
+  by an NPC handing its own ticket (the actor is the issuer and is behaved;
+  never eval), to a holder standing beside it (else it throws): the issuer
+  must work for (or be a proprietor of) `agent`, the agent's agency must
+  cover this gate (`from`) and the stop, and the holder's identity path must
+  be on the grant's list document — or `opts.joining` names that same list,
+  the holder being put on it in the same act after the ticket
+  (all-or-nothing). The ticket goes into the issuer's hand and across. Dave
+  runs it from dialogue with the `tpa-ticket` effect, which names only the
+  agent and the stop — the gate is the grant's
+  ([npc-dialogue.md](./npc-dialogue.md)).
+- **On joining — `to: { seat }`** (the Moderators' Guild → its members, to
+  Saxonberg). The Authority's row is the pack class `TeleportAuthority`
+  (`tpa/src/idea/TeleportAuthority.ts` — the kernel `Business`, composing
+  `SeatIssuerMixin`), so a seat names it in `issuedBy`
+  ([employment.md](./employment.md)). At a hire into that seat employment
+  asks it; it reads the organization's agency, requires `to.seat` to be the
+  seat and the holder to hold it (else a content error, and the hire stands),
+  and asks the grant's gate — `issueOnJoining(grant, holder, ref)`, gated
+  `FromModule('/system/tpa/idea/TeleportAuthority')` — for a ticket per
+  stop, straight into the holder's hands wherever they are. **Idempotent:**
+  nothing is issued when the holder's pass already has the stop or they
+  already hold a ticket for it. The new member is told, after the admission
+  notice: *A TPA ticket to Saxonberg comes with your membership.* (the
+  `agency-joined` reasons row; G-W11a).
+
+The ticket is **bearer paper** (G-W11b): handing it to a friend is play, and
+it registers one stop. The first ride registers the stop on the rider's pass
+for good; a member who leaves keeps the paper. A member with no pass spends
+the ticket and registers nothing (G-W11c — every player is born with one).
+The Authority stays an ordinary Business to the rest of the network: it is
+`fasttravel.tpaBusinessPath`'s payee for the network fee and banks at its
+authored `banksAt`.
 
 ## ⭐⭐ The gate runs on mana
 
@@ -800,6 +846,73 @@ decision, *deferred*), **not** passive accumulation. Settlement is
 the equal value credited on-ledger to the city budget and split to the TPA;
 supply-neutral) so the split holds either way. P&L categories `fare` /
 `networkFee` (`lib/banking/LedgerEntry.ts`).
+
+## ⭐ The booth — the standard stop
+
+(alpha-places, 2026-12-11, merged with eternal-city's booth at the !861
+merge, 2026-12-13; the design is fast-travel-slate § The TPA booth.) A
+stop may be a **booth on a corner** — street furniture you step into, one
+person at a time — around the ordinary console (above). Market Street's
+corner and Saxonberg's Square each have one.
+
+**A booth anywhere is two short rows and a prop line** (lens 2):
+
+| row | extends | states |
+|---|---|---|
+| `<place>/thing/booth` | `/system/tpa/thing/kind/booth` (`TpaBooth`, abstract) | `seatIn` its place; its paint, as a detail |
+| `<place>/thing/console` | `/system/tpa/thing/kind/console` (`TpaTerminal`, abstract) | `seatIn` the booth; `keywords` (the stop's word); `boardLabel` (**required** — a vessel has no address to name the stop by); `routes`; its supply (`mainsRef` or `bornWithCell`) |
+
+The booth kind carries the interior's words, `interiorVolume`, `open:
+false` (the ribbed glass: a shut vessel keeps its light, sound and smell
+in), its material, its light (`booth-tube`, an `adornments:` fixture — a
+vessel is not a place, so it has no `lighting:`, and a shut booth at night
+is dark without one), the two waits and the street's words.
+
+### The house rule
+
+The TPA Authority's house rule on its own premises (the House Rules Act);
+the machine is its staff. It binds any body — nothing asks whether the
+occupant is a player — and things carried in are not bodies.
+
+- **One at a time.** `canEnter` — the walker's gate only — refuses *Someone
+  is in the booth.* while a body is inside.
+- **An arrival is never refused.** The ride clears the destination's booth
+  first (`clearForArrival`, the occupant shown out) and then marks the
+  arrival (`noteArrival`).
+- **The waits are the game clock**, row-authored in game seconds:
+  `arrivalWaitS` (the ask — *The console chimes twice: please step out.*,
+  the occupant's one line) and `showOutWaitS` after it (shown out). Both
+  are cancelled when the arrival leaves, and with the booth.
+- **Showing out is a crossing, then the gate.** The occupant leaves by the
+  way out (the street reads `shownOutWords`); a body the way refuses
+  (asleep, seated) is put out by a teleport in the same words. The one
+  shown out reads no line about it — the street's look says it (W9).
+
+### The jump's words
+
+⭐ **The rider is told nothing about having moved** (alpha-places W9) — the
+booth's look says where they are. One line is the exception, a teaching
+line said once: the first ride a character ever takes says *You pull the
+lever. Something in the cabinet hisses, the glass tube flares white, a
+chime rings out, and for a heartbeat nothing moves.*
+(`Avatar.teachOnce('tpa.first-jump', …, { times: 1 })` — the shipped
+teach-once store, a `hints.tpa.first-jump` setting). Every ride after says
+nothing to the rider; the rooms read the move's line, built from the move
+([messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)).
+
+What the street reads at a booth is the booth's, and every sentence but the
+chime is its kind ROW's (`/system/tpa/thing/kind/booth`): `doorWords:` for
+its two ways (the vessel's WAY tier, `ExitableVessel.exitWords`),
+`arrivedWords` for the way out while the one who arrived by the gate is
+inside, `shownOutWords` for a show-out (`TpaBooth.exitWords` picks).
+
+| moment | the booth's place reads | from |
+|---|---|---|
+| a walker steps in | *Sasha steps into the TPA booth.* | `doorWords.in.messageOut` |
+| they ride away | *The console chimes.* | `TpaBooth.chime()`, called by the ride |
+| an arrival walks out | *The console in the TPA booth chimes, and Sasha steps out.* | `arrivedWords` |
+| anyone else walks out | *Sasha emerges from the TPA booth.* | `doorWords.out.messageIn` |
+| a show-out | *The console in the TPA booth chimes twice, and Sasha steps out.* | `shownOutWords` |
 
 ## Terminus — the transit hub (network content)
 

@@ -39,6 +39,8 @@ import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { Mml } from '@saxonberg/server/mud/api/mml';
+import { LocomotionApi } from '@saxonberg/server/mud/api/locomotion';
+import { Move } from '@saxonberg/server/mud/lib/locomotion/Move';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
@@ -302,9 +304,13 @@ export default class FerryExit extends Exit {
     // ⭐ Landed downstream: the current had her the whole way over.
     const landed = await this.downstreamOf(dest as unknown as Stuff, driftM);
     if (landed === null) return false;
+    // The way's own words say it on both banks (W9): aboard here, ashore there.
+    const move = new Move({ mover, from: this.getSource(), to: landed, way: this });
+    LocomotionApi.announceDeparture(move);
     ContainmentApi.move(ferry, landed);
     ContainmentApi.move(mover, landed);
     if (poler !== mover && MixinApi.isContainable(poler)) ContainmentApi.move(poler, landed);
+    LocomotionApi.announceArrival(move);
     FerryExit.tell(mover, `You pole straight across and the river takes her down the whole way; she grounds in the shallows ${Math.round(driftM)} meters below the landing. You will have to pole her back up (\`paddle\` to the landing).`);
     return true;
   }

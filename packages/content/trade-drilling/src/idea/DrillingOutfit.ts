@@ -161,7 +161,7 @@ export default class DrillingOutfit extends BusinessEntity {
         `DrillingOutfit.sendToWork: sending ${who} from ` +
           `'${current?.getTemplatePath() ?? '(nowhere)'}' to '${target}'`,
       );
-      actor.teleport(dest as Stuff & Container);
+      actor.teleport(dest as Stuff & Container, { errand: true });
     } catch (err) {
       console.error(`DrillingOutfit: could not send a hand to '${target}'`, err);
     }

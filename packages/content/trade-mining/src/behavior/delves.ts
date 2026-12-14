@@ -87,7 +87,7 @@ export const brain = class {
     // Home is the AUTHORED working — never "wherever the hand is now".
     const home = StuffApi.findByTemplatePath(homePath);
     if (!home || !MixinApi.isContainer(home)) return;
-    if (hand.getContainer() !== home) hand.teleport(home as Stuff & Container);
+    if (hand.getContainer() !== home) hand.teleport(home as Stuff & Container, { errand: true });
     if (!MixinApi.isActive(home, WORKING_MIXIN)) return;
     const working = home as unknown as Working;
 
@@ -160,7 +160,7 @@ export const brain = class {
       0,
       Number.isFinite(headroom) ? (headroom as number) : undefined,
     );
-    hand.teleport(counterRoom as Stuff & Container);
+    hand.teleport(counterRoom as Stuff & Container, { errand: true });
     try {
       await hand.forceCommand('wallet use house');
       const ask = positiveInt(ctx.config.ask, DEFAULT_ASK);
@@ -172,7 +172,7 @@ export const brain = class {
     } finally {
       // ⚠ ALWAYS. A beat that dies at the scale must not strand the
       // miner there with the face standing idle.
-      hand.teleport(home as Stuff & Container);
+      hand.teleport(home as Stuff & Container, { errand: true });
     }
   }
 } satisfies BrainStatics;

@@ -4,6 +4,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: climb
+  verb: climbs
   speed: 0.5
   bodyProfile: varied
   groundContact: partial
