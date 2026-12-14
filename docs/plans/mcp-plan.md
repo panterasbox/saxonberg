@@ -579,7 +579,7 @@ Platform pack, `content/platform/cmd/`:
 | votes | `civics/court.yaml` | subcommand `decide` — **if** W0 finds it casts a juror's or judge's decision rather than filing one |
 | votes | `social/gathering/forum.yaml` | subcommand `vote` |
 | speech | `social/speech/say.yaml`, `shout.yaml`, `whisper.yaml`, `dm.yaml`, `reply.yaml`, `hail.yaml`, `call.yaml`, `talk.yaml`, `broadcast.yaml` | whole verb |
-| emotes | `social/speech/emote.yaml`, `soul.yaml`, `flourish.yaml`, `react.yaml` | whole verb; bare and sigil emotes through `emote` |
+| emotes | `social/speech/emote.yaml`, `flourish.yaml`, `react.yaml` (not `soul.yaml` — W0) | whole verb; bare and sigil emotes through `emote` |
 | chat lines | `social/gathering/chat.yaml` | the line-sending form only (the fallthrough that posts to a channel); `list`, `join`, `leave`, `who`, `history`, `mute` stay open |
 | chat lines | `stream/tune-post.yaml` | whole view (`tune <target> <message>` posts a line) |
 | token | `shell/token.yaml` | whole verb — so an agent neither issues, lists nor revokes |
@@ -871,6 +871,13 @@ cannot reach the transcript's line through `type: duration`; `chat`'s line form 
       (*"list / show / search … make / edit / delete … for the soul committee"*), which is operating and
       administering, not emoting. `hail.yaml` is *"Signal a sail in sight, or the harbor office"*, a harbor act. W4
       marks them as the table says unless the owner rules otherwise.
+    - ✅ **Decided at /build (lens 4, the D16 rule: what IS playing is refused, operating and administering stay
+      open):** `soul` is **not marked**. It is the catalogue and the committee's editing, and performing an emote
+      goes through `emote`, which is marked. `hail` **stays marked**: a craft's people hear it, so it is speech at
+      signal range. Both are in the MR for review.
+    - ✅ **`agents: allowed` (decided at /build):** the key takes `refused | allowed`, shaped like `compellable:`.
+      It is still opt-out (absent means allowed). `allowed` exists only so a subcommand can re-open a view the view
+      marks; `chat` needs it, because its line-sending form is the view's own fallthrough.
 
 ### W1 — versions, and the content row as YAML (D8, D14)
 
