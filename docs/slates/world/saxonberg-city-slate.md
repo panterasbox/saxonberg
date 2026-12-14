@@ -672,6 +672,27 @@ registers the stop for good, and a mod who leaves keeps it. Saxonberg is on no o
    own policy, like its TPA access?
 9. **The mayor's pen** (§ 8b) — confirm the municipal committee's grants.
 
+### Open after alpha-places (MR !870, 2026-12-13)
+
+The build shipped the alpha city (§ 8k–8n). Left for the owner, each named in review or at the /finalize audit:
+
+1. **Who may name a power payer** — the Treasury pays Saxonberg's electricity (`powerPayer: /compact/treasury` on the
+   platform's `/world/saxonberg` claim, inherited down the parcel walk). Any title claim can name any payer, with no
+   consent from the payer, and the payer survives a later `title transfer` or subdivision — so a premises sold to a
+   player or a private house under the city would still bill the Treasury. Decide: the payer must hold the parcel or an
+   ancestor; or inheritance stops at a change of holder; or private tenants under the city are Treasury-paid by ruling.
+2. **The light mixin on every place** — W10 made a room's fixed light a property of the place (`lighting:`), on a
+   `LightingMixin` composed on `Location`, the one class every lit place shares; a place with no spec has none. Keep it
+   there, or move it to a narrower host with a census of the places that state `lighting:`.
+3. **The bank counter's attendance** — `BankCounter` composes the whole `AttendantMixin` (queue, lease, idle sweep) only
+   for its voice lines (`skin.sale` / `served`, Goodkin's *Hello, neighbor.*). A voice without attendance, or the
+   policy stated on bank rows.
+4. **#312** — a cash sale that can't make change serves the goods free and silent (the Buttonwood's ⊙2 coffee from a
+   newcomer's coin): with the money audit. The alpha-places walk skips its coffee station under the owner's waiver.
+5. **#322** — a fresh world's first night lights no Market Street lamp (the boot's street-lighting settle stamps night 0
+   before the streets load).
+6. **What else in the kernel belongs in a pack** → [kernel-to-pack-sweep-slate](../tech-debt/kernel-to-pack-sweep-slate.md).
+
 ## Reuse ledger for the plan
 <a id="reuse-ledger-for-the-plan"></a>
 
