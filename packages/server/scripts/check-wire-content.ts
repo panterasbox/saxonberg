@@ -124,7 +124,13 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 131 with the Eternal City drive (2026-12-12; test-only, auto-approved):
 // `eternal-city.dirty.wire` drives Market Street in a LIVE world, where no
 // testbed stands in — the street's places are its subject.
-export const WIRE_CONTENT_CEILING = 131;
+// → 132 with the MCP drive (2026-12-13; test-only, auto-approved):
+// `mcp.dirty.wire` steps 6 and 10 write a CODE file under a title, and the
+// scaffold has no code — the testbed is rows only. It rewrites the kernel's
+// `/world/lounge/place/Bar.ts` with its own bytes (and names the substation's
+// file as one its character holds no title over); every content step
+// stands in the annex.
+export const WIRE_CONTENT_CEILING = 132;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

@@ -1077,6 +1077,17 @@ and green.
 
 ### W6 — the drive, the walk, the docs, the MR
 
+> ✅ **W6 done** (the MR is the coordinator's). The blocking drive — steps 1–13 and 7b, one `it` each — green twice
+> on one world; B2 and the walk recorded under *Drive record*; ten subsystem docs (one new, `access-tokens.md`). The
+> drive found five defects, each fixed and committed (below). Decided: step 10 (and step 6's code half) rewrite the
+> KERNEL's `/world/lounge/place/Bar.ts` as a wizard staged with `parcels: ['/world/lounge']` — the annex has no code,
+> and no test-fixtures `src/` file is reachable from the CMS code tree (it is rooted at the mudlib); the refused leg
+> writes `/world/substation/FloodedCell.ts`, a namespace the character holds no title over. Step 6's *diagnostics
+> shows what broke* is proved with that code file: a content row has no diagnostics an extent-held token can read (a
+> product gap, below). D15's question is `apps install testbed-notes` answered `no` (the character staged with 20z by
+> `fundedAccount`, so the install asks rather than refusing). Step 9's document is rewritten at one path each run. Test
+> ratchet: `lint:wire-content` 131 → 132 (test-only).
+
 The drive file (*Test & gate strategy*); B2 (each checkpoint failed once on purpose, recorded);
 `e2e/tests/mcp-walk.spec.ts`; the subsystem docs — a new `docs/subsystems/access-tokens.md` (the token, the two
 doors, the mark, scopes and extent, the MCP program), and edits to `cms.md` (versions; the bridge's
@@ -1273,4 +1284,97 @@ a failed spike (0 — it is cut, not fixed).
 
 ## Drive record
 
-*(appended at build time)*
+*(W6, 2026-12-13.)* The blocking drive is `packages/wire/tests/mcp.dirty.wire.test.ts` — fourteen checkpoints (steps
+1–13 and 7b), one `it` each, every step through the MCP program spawned with the SDK's stdio client, except the
+`token` lines (typed in a game tab, as a person types them) and the staged reads (step 5's cookie, step 11's
+`storedRows`, step 13's `restartWorld`). Booted with `WIRE_BOOT=1 WIRE_KEEP_WORLD=1 WIRE_PORT=2013` after
+`reset:db`; the later runs attach with `WIRE_REUSE=1` to the same world.
+
+**Runs** (a box at load 8–27, other lanes running):
+
+| run | world | result | wall | notes |
+|---|---|---|---|---|
+| probe (`d1`) | fresh | 10/14 | 340 s | found defects 1–3 below |
+| 1 | fresh (reset, boot) | 13/14 | 314 s | step 7b red — defect 5 (the dismissed-prompt frame) |
+| 2 | run 1's | **14/14** | 531 s | step 13's restart 452 s of it |
+| 3 | run 1's | **14/14** | 866 s | step 13's restart 729 s of it (load 27) |
+| 4 | run 1's | **14/14** | 618 s | after step 11 learned to wait for its rows (below) |
+
+Steps driven: 14/14 on runs 2 and 3, on one world; between them the world also took a B2 pass. Every step but 13 takes
+under a minute (step 6 waits on the out-of-process type-check: 15–48 s).
+
+**B2 — each checkpoint broken once, red** (a mutated copy of the drive per break, `WIRE_REUSE`, step 13 skipped but
+for its own break; the lot row put back between mutants, because a broken step 5 leaves the marker in it and poisoned
+the next mutants in the first pass — steps 7–13 were re-run clean):
+
+| step | broken by | red | collateral reds in the same run |
+|---|---|---|---|
+| 1 | drop a scope at issue (`--scope read,run`) | ✔ the issue line | 2–8, 10, 11 (the tab never closed) |
+| 2 | mis-word the tree's line (`lots  (version …)`) | ✔ | 3–7, 7b, 10, 11 |
+| 3 | send a wrong version on the write | ✔ *Not saved: changed since …* instead of *Saved* | 4, 5, 7, 7b, 11 |
+| 4 | send the CURRENT version (not stale) | ✔ it saved | 5, 7, 7b, 11 |
+| 5 | the browser sends the current version | ✔ 200, not 409 | 6, 7, 7b, 10, 11 |
+| 6 | write a row that is NOT broken | ✔ it saved | (5, 7, 7b, 10, 11 — the first pass's poisoned lot) |
+| 7 | mis-word the room's line | ✔ | 7b (the program never closed) |
+| 7b | mis-word the refusal (`an agents`) | ✔ | — |
+| 8 | do not walk out of the lot | ✔ `look` ran | 11 (read no rows — see below) |
+| 9 | drop `write:document` from the second token | ✔ | — |
+| 10 | drop `write:source` from the source token | ✔ *cannot write code* instead of *no title* | 6, 11 |
+| 11 | look for the wrong token name (`drives`) | ✔ | — |
+| 12 | list instead of revoking | ✔ | — |
+| 13 | the short token lasts 30 days, not 2 s | ✔ the program signed in | — |
+
+⚠ In the step-8 mutant, step 11 read **no** authoring rows for the lot at all, 70 s after `storedRows`-visible rows had
+been written (the database shows them). Not reproduced; step 11 now polls for its two rows (30 s) before asserting.
+
+**Defects the drive found, fixed and committed:**
+
+| # | step | defect | commit |
+|---|---|---|---|
+| 1 | 6 | a YAML write naming a class that does not exist SAVED and went live — the annex lot became a place nobody could enter (test-login 500'd there) | `fix(cms): a YAML row whose class does not load is refused` |
+| 2 | 12 | the bearer upgrade's 401 had no body, so every tool said *Refused: the game answered 401.* for a revoked, expired or unknown token | `fix(access-token): a refused sign-in on the socket says why` |
+| 3 | 10 | ⚠ **pre-existing, for review:** no title anywhere admitted a CODE write — `sourceWriteRefusal` walked the sandbox display path (`/server/src/mud/…`), where no template row sits, for a FolderZone the venues no longer are; the Prime Minister was refused too. A file under a namespace is now also titled by its namespace path (`canAtPath`) | `fix(access): a code file is titled by its namespace path` |
+| 4 | 7b | the program sent a typed answer raw (a choice or a thing wants its response or id) and passed MML entities through (`&quot;laptop&quot;`) | `fix(mcp): an answer goes as the client's would; lines read as shown` |
+| 5 | 7b | the program took the game's *prompt-dismissed* frame for a new question, so an answer came back empty and its lines led the next `run` | `fix(mcp): the word that a question was answered is not a question` |
+
+**Decisions the plan did not make:** step 10's staging (and step 6's code half) — the kernel's
+`/world/lounge/place/Bar.ts`, rewritten with its own bytes by a wizard staged with `parcels: ['/world/lounge']`; the
+refused leg names `/world/substation/FloodedCell.ts`. The test-fixtures `src/` files the plan named are unreachable: the
+CMS code tree is rooted at the mudlib. `lint:wire-content` 131 → 132 (test-only). D15's question is `apps install
+testbed-notes` answered `no`, the character staged with 20z (`fundedAccount`) so the install asks. Step 9's document is
+rewritten at one path every run (there is no delete tool). The drive leaves the lounge's title with a test character
+(the purge returns only the scaffold's), declared in its `dirtyReason`.
+
+**Product gaps (P16 — reported, not built):**
+
+1. **A content row has no diagnostics.** The pane carries runtime errors (keyed to the controller or the REST
+   boundary, not the row) and code that does not compile, so *diagnostics shows what broke* holds for code only; a token
+   held to an extent sees *No diagnostics.* for a row it broke. Requirements step 6 says *write a broken row;
+   diagnostics shows what broke*. The drive proves the row half as a refusal at the write and the diagnostics half with
+   a code file.
+2. **A thing the game asks for with no candidates cannot be answered by name** (`lock` → *Lock what?* with nothing
+   lockable). The game resolves a typed thing only among the matches it offered; the client cannot type one either
+   (chips only). The requirements' `lock` / `the gate` example does not work as written.
+3. A hand's authoring row stores `agent: null`, where the schema says the field is *present exactly when* the act came
+   through a token. Readers treat both alike.
+
+**The walk** — `e2e/tests/mcp-walk.spec.ts`, **1 passed (15 s)** against a test-world server on :2012
+(`AUTH_MODE=test SAXONBERG_TEST_WORLD=1`, after `reset:db`) and vite on :5173. The setup was validated first with a
+shipped spec, `commands.spec.ts`: 4 passed, 1 failed (*`inventory` lists a fresh avatar's born-with implant* — content
+drift, red on master; this branch's client is untouched by it). What the walk sees: the `cms` card in build mode, a
+file opened from the explorer and saved (*saved · re-resolves on next invocation*); an agent's write behind the tab's
+back through the CMS's REST door on an access token; the tab's second save refused INLINE — *Not saved: changed since
+you read it (now version 6be674a6ff6f). Read it again.* — and nothing overwritten; `token issue walk` showing the
+secret and the *shown once* line; `token list` showing `walk  read  everywhere  until …  never used` and neither
+secret. Screenshots in `e2e/test-results/mcp-walk-{1-saved,2-stale,3-token}.png`.
+
+⚠ **The walk opens a script in the character's home, not a content row** (decided at W6). A test character can reach
+no content row it may write by browsing: the explorer prunes the content tree to what the character may read, a title
+over a nested parcel (the annex) does not show the folders above it (the root listed only `wiki`), and a row cannot be
+created in a home (`writeTemplate` refuses it). Versions are one rule for every tree, so the stale refusal is the same
+line. Two more things the walk met, both pre-existing: the card opens as a chip in the feed and must be brought up; and
+a second `GET /api/cms/csrf` in the same session rotates the tab's token, so a tab then fails its next save with a bare
+*csrf* — the walk writes behind the tab's back through a bearer token instead, which is the story anyway.
+
+**Product gaps, continued:** 4. the explorer cannot reach a nested parcel's rows (above). 5. A CMS tab whose CSRF
+token was rotated by another request in the same session says only *csrf*.
