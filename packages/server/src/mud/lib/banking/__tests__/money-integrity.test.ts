@@ -117,10 +117,13 @@ describe("An unresolvable coin throws rather than being valued at 1", () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  it("throws on mass for an unstamped coin, but still presents", () => {
+  it("throws on value for an unstamped coin, weighs it nothing, and still presents", () => {
     const blank = makeStuffAtPath(() => new Coin(), COIN_PATH);
     // Valuation must never guess…
-    expect(() => blank.getMass()).toThrow();
+    expect(() => blank.getValueMinor()).toThrow();
+    // …a blank weighs nothing: a conversion's receiving stack is moved in
+    // blank, before it is stamped (money-sweep D4)…
+    expect(blank.getMass().rawValue()).toBe(0);
     // …but presentation must never crash a `look`. The field holds the
     // STEM; the indefinite register supplies the article, so the player
     // still reads "a blank coin".

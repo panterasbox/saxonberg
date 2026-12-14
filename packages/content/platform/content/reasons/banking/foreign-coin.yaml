@@ -1,0 +1,4 @@
+facts:
+  unit: text
+  plural: text
+says: "That isn't {{ unit }} coin; the bank takes {{ plural }}."

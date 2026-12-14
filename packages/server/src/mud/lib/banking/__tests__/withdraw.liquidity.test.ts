@@ -58,6 +58,9 @@ describe("Withdraw — till-liquidity bound (AC#13)", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => teardownBankingHarness());
 
@@ -119,6 +122,9 @@ describe("⭐ one coin at the ledger's unit — any amount pays out exactly (D5)
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
       makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });

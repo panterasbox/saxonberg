@@ -475,55 +475,191 @@ function cashStacks(
   return out;
 }
 
+/** A cash stack, as the conversions handle it. */
+type CashStack = Stuff & Stackable & Cash;
+
 /**
- * Take exactly `value` (minor units) of `currency`'s coin out of `from`,
- * calling `dispose` on each removed stack or split-off piece. One coin at the
- * ledger's unit makes any amount, so the only "no" is not holding enough —
- * answered (false) BEFORE anything is disposed.
+ * Coin taken out of a holder by one conversion (money-sweep D4): which
+ * stacks it came off and how many pieces each — what a failed posting puts
+ * back. A stack the take emptied stands at quantity ZERO (accounted, worth
+ * nothing) until the conversion settles.
  */
-async function takeCash(
-  from: Stuff & Container,
-  value: number,
-  currency: string,
-  dispose: (piece: Stuff & Containable) => void | Promise<void>,
-): Promise<boolean> {
-  const per = pieceMinor(currency);
-  if (value <= 0) return true;
-  if (value % per !== 0) return false;
-  let need = value / per;
-  const stacks = cashStacks(from, currency);
-  if (stacks.reduce((sum, c) => sum + c.getQuantity(), 0) < need) return false;
-  for (const stack of stacks) {
-    if (need <= 0) break;
-    const have = stack.getQuantity();
-    if (have <= need) {
-      await dispose(stack as unknown as Stuff & Containable);
-      need -= have;
-    } else {
-      const piece = await stack.split(need);
-      await dispose(piece as unknown as Stuff & Containable);
-      need = 0;
-    }
-  }
-  return need === 0;
+interface CoinTake {
+  holder: Stuff & Container;
+  currency: string;
+  parts: Array<{ stack: CashStack; pieces: number }>;
 }
 
 /**
- * Move exactly `value` (minor units) of coin from `from` to `to`, splitting a
- * stack when it holds more. Used for withdrawal (vault → owner) and cash
- * settlement (payer → payee). False when `from` holds less.
+ * ⭐ Take exactly `value` (minor units) of `currency`'s coin out of `from`
+ * in ONE synchronous block (D4): every stack it draws on is lowered before
+ * anything awaits. One coin at the ledger's unit makes any amount, so the
+ * only "no" is not holding enough — null, and nothing was touched.
  */
-async function moveCoins(
-  from: Stuff & Container,
-  to: Stuff & Container,
-  value: number,
-  currency: string,
-): Promise<boolean> {
-  return takeCash(from, value, currency, async (piece) => {
-    // The ledger has already moved — a purse or a pocket, else set down
-    // where they stand; never refused after the ledger, never lost (W8).
-    ContainmentApi.move(piece, to);
-  });
+function takeCoin(from: Stuff & Container, value: number, currency: string): CoinTake | null {
+  const per = pieceMinor(currency);
+  if (value <= 0 || value % per !== 0) return null;
+  const stacks = cashStacks(from, currency);
+  let need = value / per;
+  if (stacks.reduce((sum, c) => sum + c.getQuantity(), 0) < need) return null;
+  const parts: CoinTake["parts"] = [];
+  for (const stack of stacks) {
+    if (need <= 0) break;
+    const pieces = Math.min(stack.getQuantity(), need);
+    if (pieces <= 0) continue;
+    stack.setQuantity(stack.getQuantity() - pieces);
+    parts.push({ stack, pieces });
+    need -= pieces;
+  }
+  return { holder: from, currency, parts };
+}
+
+/** Take `pieces` off ONE stack (a deposit names its stack), synchronously; null when it holds fewer. */
+function takeFromStack(stack: CashStack, pieces: number): CoinTake | null {
+  const container = MixinApi.isContainable(stack) ? stack.getContainer() : null;
+  if (!container || stack.isDestroyed() || stack.getQuantity() < pieces || pieces <= 0) return null;
+  stack.setQuantity(stack.getQuantity() - pieces);
+  return { holder: container, currency: stack.getCurrency(), parts: [{ stack, pieces }] };
+}
+
+/**
+ * A posting failed: put the take back — onto the stacks it came off, in the
+ * same tick the failure is caught. A stack destroyed meanwhile is re-made in
+ * the holder (the only await, and only then).
+ */
+async function restoreCoin(take: CoinTake): Promise<void> {
+  let lost = 0;
+  for (const { stack, pieces } of take.parts) {
+    if (stack.isDestroyed()) lost += pieces;
+    else stack.setQuantity(stack.getQuantity() + pieces);
+  }
+  if (lost > 0) raiseCoin(await receivingStack(take.holder, take.currency), lost);
+}
+
+/**
+ * The take's posting landed: a stack it emptied leaves the world. It is at
+ * zero — accounted — so its destruct posts no write-off.
+ */
+function settleTake(take: CoinTake): void {
+  for (const { stack } of take.parts) discardIfEmpty(stack);
+}
+
+/**
+ * A cash stack at zero leaves the world (accounted: no write-off). A till's
+ * stack leaves through the disbursement window — the one removal of vault
+ * coin `canRemoveContainable` permits.
+ */
+function discardIfEmpty(stack: CashStack): void {
+  if (stack.isDestroyed() || stack.getQuantity() !== 0) return;
+  throughTill(stack, () => StuffApi.destruct(stack));
+}
+
+/**
+ * Run `fn` — which takes `stack` out of where it sits — through a till's
+ * disbursement window when it sits in one (till security: a loose removal
+ * of vault coin is vetoed; the banking doors open the window).
+ */
+function throughTill(stack: CashStack, fn: () => void): void {
+  const where = MixinApi.isContainable(stack) ? stack.getContainer() : null;
+  const till = where !== null && MixinApi.isBank(where) ? where : null;
+  till?._beginDisbursing();
+  try {
+    fn();
+  } finally {
+    till?._endDisbursing();
+  }
+}
+
+/**
+ * ⭐ A stack in `into` ready to receive `currency`'s coin — prepared BEFORE
+ * the ledger moves (D4). Born blank, moved in while blank (so it merges
+ * with nothing on arrival), then set to zero and stamped: worth nothing
+ * until {@link raiseCoin} raises it. A receiver that cannot take a stack
+ * refuses here, before any posting.
+ */
+async function receivingStack(into: Stuff & Container, currency: string): Promise<CashStack> {
+  const row = Currency.of(currency).coinRow;
+  const coin = await StuffApi.clone(row);
+  if (!MixinApi.isCash(coin)) {
+    throw new Error(`BankingLogic.receivingStack: ${row} is not cash`);
+  }
+  if (coin.isDestroyed()) {
+    throw new Error(`BankingLogic.receivingStack: the fresh stack at ${row} was destroyed while it was cloned`);
+  }
+  if (ContainmentApi.arrivalRefusal(coin as unknown as Stuff & Containable, into) !== null) {
+    StuffApi.destruct(coin);
+    throw new Refusal("cannot-hold-coin");
+  }
+  // Worth nothing from here on: zero before it moves, stamped after.
+  coin.setQuantity(0);
+  // A purse or a pocket, else set down where they stand — the carrier routes.
+  ContainmentApi.move(coin as unknown as Stuff & Containable, into);
+  if (coin.isDestroyed()) {
+    // Only a stack already stamped can fold on arrival (it went at zero,
+    // so nothing moved): the stack it folded into receives instead.
+    const resident = cashStacks(into, currency)[0];
+    if (!resident) throw new Error(`BankingLogic.receivingStack: the fresh stack folded away from ${into.getTemplatePath() ?? "its receiver"}`);
+    return resident;
+  }
+  coin.setCurrency(currency);
+  return coin;
+}
+
+/**
+ * Raise a prepared stack by `pieces`, synchronously — the coin half of a
+ * conversion the ledger has just recorded — and fold it into a stack of the
+ * same money beside it, so a holder keeps one stack per currency. Returns
+ * the stack that holds the coin now.
+ */
+function raiseCoin(stack: CashStack, pieces: number): CashStack {
+  stack.setQuantity(stack.getQuantity() + pieces);
+  const where = MixinApi.isContainable(stack) ? stack.getContainer() : null;
+  if (!where) return stack;
+  for (const sibling of where.getContents()) {
+    if (sibling === (stack as unknown as Stuff) || !MixinApi.isCash(sibling)) continue;
+    if (!sibling.canMergeWith(stack) || !stack.canMergeWith(sibling)) continue;
+    throughTill(stack, () => sibling.absorb(stack));
+    return sibling;
+  }
+  return stack;
+}
+
+/**
+ * The ledger has recorded a conversion to coin: raise the prepared stack.
+ * A prepared stack destroyed meanwhile (it was worth nothing — nothing was
+ * lost) is prepared again; the value waits on the bridge for that one await.
+ */
+async function deliverCoin(
+  stack: CashStack,
+  into: Stuff & Container,
+  amount: Money,
+): Promise<CashStack> {
+  const pieces = amount.minor / pieceMinor(amount.currency);
+  const live = stack.isDestroyed() ? await receivingStack(into, amount.currency) : stack;
+  return raiseCoin(live, pieces);
+}
+
+/**
+ * ⭐⭐ Ledger → coin, whole or nothing (D4): the receiving stack is prepared
+ * before `post` runs; a failed posting leaves no coin (the empty stack
+ * goes); a posting that lands is followed by the coin, synchronously.
+ */
+async function payOutCoin(
+  into: Stuff & Container,
+  amount: Money,
+  post: () => Promise<unknown>,
+): Promise<CashStack> {
+  if (amount.minor <= 0 || amount.minor % pieceMinor(amount.currency) !== 0) {
+    throw new Error(`BankingLogic: ${amount.render()} is not a whole number of coins`);
+  }
+  const stack = await receivingStack(into, amount.currency);
+  try {
+    await post();
+  } catch (err) {
+    discardIfEmpty(stack);
+    throw err;
+  }
+  return deliverCoin(stack, into, amount);
 }
 
 /** The value of `currency`'s coin held directly in a container, in minor units. */
@@ -533,20 +669,22 @@ function cashOnHand(holder: Stuff & Container, currency: string): number {
   return total;
 }
 
+/** An amount typed in a currency's units (`5`, `0.5`) in minor units; null when finer than a hundredth. */
+function unitsToMinor(units: number, currency: string): number | null {
+  const scaled = units * Currency.of(currency).minorPerUnit;
+  const minor = Math.round(scaled);
+  return Number.isFinite(scaled) && Math.abs(scaled - minor) < 1e-6 ? minor : null;
+}
+
 /**
- * Remove exactly `value` (minor units) of cash from `holder`, destroying the
- * coin (it leaves circulation). False when the holder holds less. Used by
- * the on-ledger cash bridge (a cash payment with no physical till): coin is
- * consumed, equal value credited on-ledger — supply-neutral.
+ * ⭐ Short of coin, worded the one way everywhere (money-sweep PG4(e)):
+ * *"That's ⊙2.00 — you have ⊙1.00."*
  */
-async function drainCoins(
-  holder: Stuff & Container,
-  value: number,
-  currency: string,
-): Promise<boolean> {
-  return takeCash(holder, value, currency, (piece) =>
-    StuffApi.destruct(piece as unknown as Stuff),
-  );
+function shortOfCoin(holder: Stuff & Container, amount: Money): Refusal {
+  return new Refusal("insufficient-coin", {
+    amount: amount.renderSignFixed(),
+    have: Money.of(cashOnHand(holder, amount.currency), amount.currency).renderSignFixed(),
+  });
 }
 
 /* ─────────────────────── Terms · fees · royalty ─────────────────────── */
@@ -947,17 +1085,19 @@ async function disburseImpl(
       `BankingLogic.disburse: ${accountId} holds less than ${amount.render()}`,
     );
   }
-  await postTransaction("withdraw", [
-    {
-      currency: amount.currency,
-      from: accountId,
-      to: Account.CASH_BRIDGE,
-      amount: amount.minor,
-      memo: "disbursement",
-      category,
-    },
-  ]);
-  return dispenseCoin(into, amount);
+  // Whole or nothing (D4): the stack is in `into` before the ledger moves.
+  return payOutCoin(into, amount, () =>
+    postTransaction("withdraw", [
+      {
+        currency: amount.currency,
+        from: accountId,
+        to: Account.CASH_BRIDGE,
+        amount: amount.minor,
+        memo: "disbursement",
+        category,
+      },
+    ]),
+  );
 }
 
 export interface PriceIndex {
@@ -1547,15 +1687,21 @@ async function settleLegs(
     }
     // ⭐ One coin at the ledger's unit (D5): coin pays the amount exactly.
     const cashTotal = charge.amount.minor;
-    // Off-ledger handover to a physical receiver (a till, a person's hand).
+    const currency = charge.amount.currency;
+    const payerC = payer as Stuff & Container;
+    if (cashOnHand(payerC, currency) < cashTotal) throw shortOfCoin(payerC, charge.amount);
+    // Off-ledger handover to a physical receiver (a till, a person's hand):
+    // coin → coin in one synchronous block (D4), the receiving stack
+    // prepared first.
     if (charge.payeeContainer) {
-      const ok = await moveCoins(
-        payer as Stuff & Container,
-        charge.payeeContainer,
-        cashTotal,
-        charge.amount.currency,
-      );
-      if (!ok) throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
+      const into = await receivingStack(charge.payeeContainer, currency);
+      const take = takeCoin(payerC, cashTotal, currency);
+      if (!take) {
+        discardIfEmpty(into);
+        throw shortOfCoin(payerC, charge.amount);
+      }
+      raiseCoin(into, cashTotal / pieceMinor(currency));
+      settleTake(take);
       return { method: "cash" };
     }
     // No physical receiver: bank the coin instantly across the cash bridge
@@ -1566,10 +1712,6 @@ async function settleLegs(
     if (!charge.payeeAccountId) {
       throw new Refusal("needs-payee");
     }
-    const payerC = payer as Stuff & Container;
-    if (cashOnHand(payerC, charge.amount.currency) < cashTotal) {
-      throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
-    }
     const cashSplits = charge.splits ?? [];
     const cashSplitTotal = cashSplits.reduce((s, x) => s + x.amount.minor, 0);
     if (
@@ -1578,21 +1720,11 @@ async function settleLegs(
     ) {
       throw new Refusal("splits-exceed");
     }
-    // Consume exactly the charge in coin, or refuse before any ledger leg
-    // posts (the caller falls back to the card).
-    const drained = await drainCoins(
-      payerC,
-      cashTotal,
-      charge.amount.currency,
-    );
-    if (!drained) {
-      throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
-    }
     const bridgeLegs: LedgerLeg[] = [];
     const bridgeMain = cashTotal - cashSplitTotal;
     if (bridgeMain > 0) {
       bridgeLegs.push({
-      currency: charge.amount.currency,
+        currency,
         from: Account.CASH_BRIDGE,
         to: charge.payeeAccountId,
         amount: bridgeMain,
@@ -1602,7 +1734,7 @@ async function settleLegs(
     }
     for (const sp of cashSplits) {
       bridgeLegs.push({
-      currency: charge.amount.currency,
+        currency,
         from: Account.CASH_BRIDGE,
         to: sp.accountId,
         amount: sp.amount.minor,
@@ -1610,7 +1742,18 @@ async function settleLegs(
         memo: charge.reason,
       });
     }
-    const txId = await postTransaction("deposit", bridgeLegs);
+    // ⭐⭐ Coin → ledger, whole or nothing (D4): the coin is taken FIRST, in
+    // one block; a posting that fails puts it back in the tick it is caught.
+    const take = takeCoin(payerC, cashTotal, currency);
+    if (!take) throw shortOfCoin(payerC, charge.amount);
+    let txId: string;
+    try {
+      txId = await postTransaction("deposit", bridgeLegs);
+    } catch (err) {
+      await restoreCoin(take);
+      throw err;
+    }
+    settleTake(take);
     return { method: "cash", accountId: charge.payeeAccountId, txId };
   }
 
@@ -2147,43 +2290,19 @@ async function issueCashImpl(
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.issueCash: amount must be positive");
   }
-  await postTransaction("mint", [
-    {
-    currency: amount.currency,
-      from: Account.ISSUANCE,
-      to: Account.CASH_BRIDGE,
-      amount: amount.minor,
-      memo: "cash issuance",
-      category,
-    },
-  ]);
-  return dispenseCoin(into, amount);
-}
-
-/**
- * Put `amount` of coin into `into` — the physical half of a cash movement
- * the ledger has already recorded (a mint to the bridge, or a withdrawal to
- * it). One stack of the currency's one coin (D5); arriving, it merges with
- * any stack of the same currency already there.
- */
-async function dispenseCoin(into: Stuff & Container, amount: Money): Promise<Stuff> {
-  const per = pieceMinor(amount.currency);
-  if (amount.minor <= 0 || amount.minor % per !== 0) {
-    throw new Error(
-      `BankingLogic.dispenseCoin: ${amount.render()} is not a whole number of coins`,
-    );
-  }
-  const row = Currency.of(amount.currency).coinRow;
-  const coin = await StuffApi.clone(row);
-  if (!MixinApi.isCash(coin)) {
-    throw new Error(`BankingLogic.dispenseCoin: ${row} is not cash`);
-  }
-  coin.setCurrency(amount.currency);
-  coin.setQuantity(amount.minor / per);
-  // Cash the ledger has already moved (D-W7a): a purse or a pocket, else
-  // set down where they stand — never refused after the ledger, never lost.
-  ContainmentApi.move(coin as unknown as Stuff & Containable, into);
-  return coin;
+  // Whole or nothing (D4): the stack is in `into` before the ledger moves.
+  return payOutCoin(into, amount, () =>
+    postTransaction("mint", [
+      {
+        currency: amount.currency,
+        from: Account.ISSUANCE,
+        to: Account.CASH_BRIDGE,
+        amount: amount.minor,
+        memo: "cash issuance",
+        category,
+      },
+    ]),
+  );
 }
 
 /** Σ value of live coin of `currency`, split vault vs circulating. */
@@ -2815,6 +2934,33 @@ export class BankingLogic extends ApiLogic {
     ]);
   }
 
+  /**
+   * See {@link BankingApi.recordShrinkage}. One `drain` leg from the cash
+   * bridge to issuance, enqueued in the ledger's order (the coin's destruct
+   * is synchronous and cannot wait for it).
+   */
+  @CallSecurity(BankingApiCallers)
+  public recordShrinkage(currency: string, minor: number, where: string): void {
+    if (!Number.isInteger(minor) || minor <= 0) return;
+    void postTransaction("drain", [
+      {
+        currency,
+        from: Account.CASH_BRIDGE,
+        to: Account.ISSUANCE,
+        amount: minor,
+        category: "shrinkage",
+        memo: where ? `destroyed coin, at ${where}` : "destroyed coin",
+      },
+    ]).catch((err: unknown) => {
+      // Loud, never swallowed: the boot audit's residual is where a write-off
+      // that never posted shows up.
+      console.error(
+        `BankingLogic.recordShrinkage: the write-off of ${Money.of(minor, currency).render()} ` +
+          `(${where || "nowhere"}) did not post: ${String(err)}`,
+      );
+    });
+  }
+
   /** See {@link BankingApi.drain}. */
   @CallSecurity(BankingApiCallers)
   public async drain(
@@ -3111,35 +3257,78 @@ export class BankingLogic extends ApiLogic {
     cred.unlinkAccount(accountId);
   }
 
-  /** See {@link BankingApi.deposit}. Coin → vault, balance credited (1:1). */
+  /**
+   * See {@link Bank.deposit}. Coin → vault, balance credited (1:1).
+   * `units` is an amount in the coin's own currency units (`bank deposit 5
+   * zorkmids`); absent, the whole stack.
+   *
+   * ⭐⭐ Whole or nothing (money-sweep D4): the vault's stack is prepared,
+   * the coin is taken off the depositor's stack in one block, and THEN the
+   * balance is credited; a posting that fails puts the coin back in the tick
+   * it is caught, and the vault never receives it.
+   */
   @CallSecurity(BankCallers)
   public async deposit(
     bank: Stuff & Bank,
     coinStack: Stuff & Stackable,
+    units?: number,
   ): Promise<void> {
     if (!MixinApi.isCash(coinStack)) {
       throw new Error("BankingLogic.deposit: that isn't cash");
     }
+    // The bank takes its own money — the currency's own words refuse the rest.
+    const takes = BankingApi.compactCurrency();
+    if (coinStack.getCurrency() !== takes) {
+      const record = Currency.of(takes);
+      throw new Refusal("foreign-coin", { unit: record.unit, plural: record.plural });
+    }
+    // Coin across a counter is coin in your hands — not on the floor.
+    const principal = ExecutionContextApi.getActor() as Stuff | null;
+    const carried =
+      principal !== null &&
+      MixinApi.isContainable(coinStack) &&
+      coinStack.getContainerChain().includes(principal);
+    if (!carried) throw new Refusal("coin-not-in-hand");
     const owner = actingActorKey();
     const account = await accountAtImpl(owner, bank.getBank());
     if (!account) {
       throw new Error("BankingLogic.deposit: no account here — open one first");
     }
-    const value = coinStack.getValueMinor();
-    // Coin physically enters the vault (merges with any resting stack); the
-    // balance is credited — the two cancel (supply-neutral cash bridge).
-    ContainmentApi.move(
-      coinStack as unknown as Stuff & Containable,
-      bank as unknown as Stuff & Container,
-    );
-    await postTransaction("deposit", [
-      {
-        from: Account.CASH_BRIDGE,
-        to: account.accountId,
-        amount: value,
-        currency: account.currency,
-      },
-    ]);
+    const holder = coinStack.getContainer() as Stuff & Container;
+    const per = pieceMinor(takes);
+    const value = units === undefined ? coinStack.getValueMinor() : unitsToMinor(units, takes);
+    if (value === null || value <= 0 || value % per !== 0) {
+      throw new Error(`BankingLogic.deposit: ${String(units)} is not a whole amount of ${takes} coin`);
+    }
+    const amount = Money.of(value, takes);
+    if (coinStack.getValueMinor() < value) {
+      throw new Refusal("insufficient-coin", {
+        amount: amount.renderSignFixed(),
+        have: Money.of(coinStack.getValueMinor(), takes).renderSignFixed(),
+      });
+    }
+    const vault = await receivingStack(bank as unknown as Stuff & Container, takes);
+    const take = takeFromStack(coinStack, value / per);
+    if (!take) {
+      discardIfEmpty(vault);
+      throw shortOfCoin(holder, amount);
+    }
+    try {
+      await postTransaction("deposit", [
+        {
+          from: Account.CASH_BRIDGE,
+          to: account.accountId,
+          amount: value,
+          currency: account.currency,
+        },
+      ]);
+    } catch (err) {
+      await restoreCoin(take);
+      discardIfEmpty(vault);
+      throw err;
+    }
+    settleTake(take);
+    raiseCoin(vault, value / per);
     // The convenience fee (Terms), conserved → branch + corpo royalty. Zero
     // for Goodkin (no-op); charged out of the just-credited balance.
     const fee = bank.getTerms().getTransactionFee();
@@ -3148,7 +3337,7 @@ export class BankingLogic extends ApiLogic {
     }
   }
 
-  /** See {@link BankingApi.withdraw}. Balance → cash, bounded by the till. */
+  /** See {@link Bank.withdraw}. Balance → cash, bounded by the till. */
   @CallSecurity(BankCallers)
   public async withdraw(bank: Stuff & Bank, amount: Money): Promise<void> {
     const owner = actingActorKey();
@@ -3211,29 +3400,39 @@ export class BankingLogic extends ApiLogic {
     }
     // One coin at the ledger's unit (D5): a till holding the amount pays it
     // exactly — there is no change to make.
+    //
+    // ⭐⭐ Whole or nothing (money-sweep D4): the hand's stack is prepared,
+    // the till's coin is CLAIMED in one block (a second withdrawal racing
+    // this one finds it gone), then the account is debited; a posting that
+    // fails puts the coin back in the till, and one that lands hands it over
+    // in the same tick.
     const bankContainer = bank as unknown as Stuff & Container;
-    await postTransaction("withdraw", [
-      {
-      currency: amount.currency,
-        from: account.accountId,
-        to: Account.CASH_BRIDGE,
-        amount: amount.minor,
-      },
-    ]);
-    // Till security: open the disbursement window around the one legitimate
-    // vault-coin removal so `canRemoveContainable` permits it (loose `get` of
-    // the till stays vetoed). `finally` guarantees the window closes.
-    bank._beginDisbursing();
-    try {
-      await moveCoins(
-        bankContainer,
-        principal,
-        amount.minor,
-        amount.currency,
+    const hand = await receivingStack(principal, amount.currency);
+    const claim = takeCoin(bankContainer, amount.minor, amount.currency);
+    if (!claim) {
+      discardIfEmpty(hand);
+      throw new Error(
+        `BankingLogic.withdraw: the branch can't cover ${amount.render()} ` +
+          `in cash right now (till low)`,
       );
-    } finally {
-      bank._endDisbursing();
     }
+    try {
+      await postTransaction("withdraw", [
+        {
+          currency: amount.currency,
+          from: account.accountId,
+          to: Account.CASH_BRIDGE,
+          amount: amount.minor,
+        },
+      ]);
+    } catch (err) {
+      await restoreCoin(claim);
+      discardIfEmpty(hand);
+      throw err;
+    }
+    raiseCoin(hand, amount.minor / pieceMinor(amount.currency));
+    // An emptied till stack leaves through the disbursement window.
+    settleTake(claim);
     // The convenience fee (Terms), conserved → branch + corpo royalty. Zero
     // for Goodkin (no-op). Charged after the cash is handed over.
     await chargeFeeImpl(bank, account.accountId, fee, "withdrawal fee");

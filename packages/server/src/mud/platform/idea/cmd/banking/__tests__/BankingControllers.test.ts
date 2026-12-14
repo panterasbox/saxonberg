@@ -17,6 +17,7 @@ import BankDepositController from "../bank/BankDepositController";
 import BankWithdrawController from "../bank/BankWithdrawController";
 import BankCounter from "../../../../thing/BankCounter";
 import Coin from "../../../../thing/Coin";
+import { StuffApi } from "../../../../../api/stuff";
 import { BankingApi } from "../../../../../api/banking";
 import { ContainerMixin } from "../../../../../lib/spatial/Container";
 import { ContainableMixin } from "../../../../../lib/spatial/Containable";
@@ -102,6 +103,9 @@ describe("Banking controllers — verb wiring", () => {
   beforeEach(async () => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
     // A bank's corpo loads with it (documents D7): the dictionary, warmed
     // with no rows — `bank open` then names "the bank".
     const spy = vi.spyOn(Template, "findDescendants").mockResolvedValue([] as never);

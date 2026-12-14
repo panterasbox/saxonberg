@@ -922,6 +922,9 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
             if (MixinApi.isPersistable(host) && MixinApi.isChattel(item) && item.isStamped()) {
               item.keepTitleThroughDestruct();
             }
+            // ⭐ …and its record holds its coin: a dormant host's coin is not
+            // written off (money-sweep D4).
+            if (dormant && MixinApi.isCash(item)) item.keepValueThroughDestruct();
             StuffApi.destruct(item);
           }
         } catch (err) {

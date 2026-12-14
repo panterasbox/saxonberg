@@ -126,6 +126,8 @@ const DisburseCallers = SecurityPolicies.AnyOf(
   FromContractLogic,
   SecurityPolicies.FromModule("/platform/idea/api/EmploymentLogic#EmploymentLogic"),
 );
+/** A coin about itself: the write-off's one caller is `CashMixin.onDestruct` (D7). */
+const FromCash = SecurityPolicies.FromMixin(Mixins.Cash);
 const NO_MINT =
   "Nothing in the game mints by hand: the reserve's issuance is the Arrival Note, a withdrawal, a wage — `reserve override` is the Governor's.";
 
@@ -211,6 +213,20 @@ export class BankingApi {
     category: PnlCategory = "other",
   ): Promise<void> {
     return logic().drain(fromAccountId, amount, memo, category);
+  }
+
+  /**
+   * ⭐ The write-off where coin dies (money-sweep D4): one `drain` from the
+   * cash bridge to issuance, category `shrinkage` — the attributed tier of
+   * the write-off. Its ONE caller is a coin destroyed with value
+   * (`CashMixin.onDestruct`), which is synchronous, so the posting is
+   * enqueued in the ledger's order and not awaited; a failure to post is
+   * logged, and the boot audit's residual covers a posting that never lands.
+   * Not `drain`: destroyed coin has no account.
+   */
+  @CallSecurity(FromCash)
+  public static recordShrinkage(currency: string, minor: number, where: string): void {
+    logic().recordShrinkage(currency, minor, where);
   }
 
   /**

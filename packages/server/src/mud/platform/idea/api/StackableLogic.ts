@@ -21,6 +21,9 @@ import { MessageApi } from '../../../api/message';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { Currency } from '../../../lib/banking/Currency';
+import { Money } from '../../../lib/banking/Money';
+import { Refusal } from '../../../lib/errors';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import type {
   ApplyQuantityResult,
   StackActionResult,
@@ -200,6 +203,9 @@ export class StackableLogic extends ApiLogic {
       );
     }
     survivor.setQuantity(survivor.getQuantity() + absorbed.getQuantity());
+    // ⭐ The absorbed coin is ACCOUNTED — its value is in the survivor — so it
+    // goes at zero, and its destruct writes nothing off (money-sweep D4).
+    if (MixinApi.isCash(absorbed)) absorbed.setQuantity(0);
     survivor.takeFromAbsorbed(absorbed);
     StuffApi.destruct(absorbed);
     survivor.onMerged(absorbed);
@@ -248,6 +254,33 @@ export class StackableLogic extends ApiLogic {
       return { ok: false, applied: 0, status: 'declined', notes, payloads };
     }
     const requested = pieces;
+
+    // ⭐ Coin is spent by value, never clamped (money-sweep PG4(e)): naming
+    // more of your own coin than you carry refuses with the one short-of-cash
+    // line — `give 50 zorkmids` with ⊙20 gives nothing, it does not give ⊙20.
+    const cash = isCount ? cashCurrencyOf(candidates) : null;
+    if (cash !== null && sumUnits(candidates) < requested) {
+      const per = Currency.soleDenomination(cash).valueMinor;
+      const total = sumUnits(candidates);
+      if (carriedByActor(candidates)) {
+        throw new Refusal('insufficient-coin', {
+          amount: Money.of(requested * per, cash).renderSignFixed(),
+          have: Money.of(total * per, cash).renderSignFixed(),
+        });
+      }
+      // Not yours (`get 50 zorkmids` off a floor): a strict shortfall still
+      // speaks VALUE — the currency's units, never a piece count.
+      if (isStrict) {
+        const units = Currency.of(cash).minorPerUnit;
+        notes.push({
+          kind: 'quantity-clamped-rejected',
+          field,
+          requested: (requested * per) / units,
+          available: (total * per) / units,
+        });
+        return { ok: false, applied: 0, status: 'declined', notes, payloads };
+      }
+    }
 
     // Strict pre-check: under count + strict, sum total available units
     // and decline if short. The action never runs in that case.
@@ -365,6 +398,15 @@ function piecesFor(candidates: readonly Stuff[], n: number): number | null {
   const exact = (n * record.minorPerUnit) / Currency.soleDenomination(currency).valueMinor;
   const whole = Math.round(exact);
   return Math.abs(exact - whole) < 1e-6 && whole > 0 ? whole : null;
+}
+
+/** Does the acting body carry every candidate (somewhere in its containment)? */
+function carriedByActor(candidates: readonly Stuff[]): boolean {
+  const actor = ExecutionContextApi.getActor() as Stuff | null;
+  if (!actor) return false;
+  return candidates.every(
+    (c) => MixinApi.isContainable(c) && c.getContainerChain().includes(actor),
+  );
 }
 
 /** The one currency every cash candidate shares, else null. */

@@ -118,6 +118,9 @@ describe("Till security — vault coin leaves only via the banking verbs", () =>
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -150,6 +153,9 @@ describe("Withdrawal quota — the common-pool till guard", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -205,6 +211,9 @@ describe("Fees + corpo royalty — conserved, split to the treasury", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => {
     vi.restoreAllMocks();

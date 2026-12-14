@@ -39,6 +39,15 @@
  *     the instance whose setters throw unless one of the gated methods is
  *     writing (`coin.quantity = 5` throws), and every one is `birthOnly`, so
  *     going live on the coin row leaves a live stack's value alone.
+ *
+ * ⭐⭐ **Destroyed coin is on the record** (money-sweep D4). `onDestruct` is
+ * the ONE posting site of the attributed write-off: a coin that dies with
+ * value posts `BankingApi.recordShrinkage` — a `drain` from the cash bridge,
+ * category `shrinkage`. A coin that is already ACCOUNTED posts nothing, and
+ * the coin decides that itself: its quantity is zero (every path that
+ * accounted for it — a banking burn, a merge — zeroed it through the gated
+ * setter first), its keeping host's record holds it (the host is going
+ * dormant), it was born in a circle, or it was never stamped.
  */
 
 import type { MixinConstructor, FieldMeta } from "../mixin";
@@ -57,6 +66,9 @@ import { CallSecurity, Final, Unshadowable } from "../security/decorators";
 import { Quantity } from "../quantity";
 import { Currency } from "./Currency";
 import { Money } from "./Money";
+import { MixinApi } from "../../api/mixin";
+import { SubscriptionApi } from "../../api/subscription";
+import { BankingApi } from "../../api/banking";
 
 /**
  * ⭐ Where a coin may be born or stamped (money-sweep D6): issuance, a
@@ -94,6 +106,13 @@ export interface Cash {
    * test runner.
    */
   _stampForTesting(fields: { currency?: string; denomination?: number; quantity?: number }): void;
+  /**
+   * ⭐ Its keeping host is going dormant, not away: the destruct that
+   * follows is the host's, and the host's record still holds this coin —
+   * so it posts no write-off. Called only by a persistable container's
+   * destruct cascade (the {@link Chattel.keepTitleThroughDestruct} twin).
+   */
+  keepValueThroughDestruct(): void;
 }
 
 /**
@@ -167,6 +186,9 @@ export function CashMixin<
      * § Member Privacy, hard constraint 2).
      */
     private _sealOpen = false;
+
+    /** Set by {@link keepValueThroughDestruct}: a dormant host's record holds this coin. */
+    private _valueOutlivesThis = false;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     constructor(...args: any[]) {
@@ -300,6 +322,9 @@ export function CashMixin<
      * never guess.
      */
     public getValueMinor(): number {
+      // A stack at zero is worth nothing, stamped or not — a conversion's
+      // receiving stack is moved in before it is stamped (D4).
+      if ((this as unknown as Stackable).getQuantity() === 0) return 0;
       return (
         Currency.denominationOf(this.currency, this.denomination).valueMinor *
         (this as unknown as Stackable).getQuantity()
@@ -313,16 +338,74 @@ export function CashMixin<
     @Final
     @Unshadowable
     public setQuantity(n: number): void {
+      // ⭐ Zero is a cash stack's ACCOUNTED mark (D4): a conversion takes the
+      // coin before it posts, a burn and a merge zero what they account for,
+      // and a zero stack's destruct posts nothing. Any other stack refuses
+      // zero (StackableMixin's positive-integer rule).
+      if (n === 0) {
+        this.unsealed(() => {
+          const self = this as unknown as { quantity: number };
+          self.quantity = SubscriptionApi.fireFieldChange(this, "quantity", self.quantity, 0);
+        });
+        return;
+      }
       this.unsealed(() => super.setQuantity(n));
+    }
+
+    // Only the destruct cascade: `ContainerMixin.cleanupOnDestruct` is a
+    // static run inside `StuffApi.destruct`, so the frame it calls from is
+    // StuffApi's — there is no container instance to name.
+    @CallSecurity(SecurityPolicies.FromModule("/api/stuff#StuffApi"))
+    @Final
+    @Unshadowable
+    public keepValueThroughDestruct(): void {
+      this._valueOutlivesThis = true;
+    }
+
+    /**
+     * ⭐⭐ The write-off where coin dies (D4) — the ONE posting site of the
+     * attributed tier. Synchronous: it reads the numbers and enqueues the
+     * posting; a crash before it lands shows in the boot audit's residual.
+     *
+     * @hook chains `super.onDestruct()`.
+     */
+    public onDestruct(): void {
+      const value = this.unaccountedValue();
+      if (value > 0) {
+        const self = this as unknown as Stuff;
+        const where = MixinApi.isContainable(self) ? self.getContainer() : null;
+        BankingApi.recordShrinkage(
+          this.currency,
+          value,
+          where ? (where.getIdentityPath() ?? where.getTemplatePath() ?? "") : "",
+        );
+      }
+      super.onDestruct();
+    }
+
+    /**
+     * The value this coin takes with it when it dies — zero when it is
+     * already accounted (see the header), when it was born in a circle (its
+     * money never reached the field ledger) or when it has no currency.
+     */
+    private unaccountedValue(): number {
+      if (this._valueOutlivesThis) return 0;
+      if ((this as unknown as Stuff).getCircleScope() !== null) return 0;
+      if (!this.currency || !Currency.has(this.currency)) return 0;
+      if ((this as unknown as Stackable).getQuantity() <= 0) return 0;
+      return this.getValueMinor();
     }
 
     /**
      * The **stack's** total mass — what one piece weighs, read from the
      * stack's own list entry, times the pieces: ⊙500 weighs 1 kg. This is
-     * what flows through the shipped `LoadBearing` walk. ⚠ Throws on an
+     * what flows through the shipped `LoadBearing` walk. A blank or empty stack weighs nothing; ⚠ throws on an
      * unstamped or unresolvable stack, like {@link getValueMinor}.
      */
     public getMass(): Quantity<"kg"> {
+      // A blank (unstamped) or empty stack weighs nothing: a conversion's
+      // receiving stack is born blank and set to zero as it moves in (D4).
+      if (!this.currency || (this as unknown as Stackable).getQuantity() === 0) return Quantity.of(0, "kg");
       return Quantity.of(
         Currency.denominationOf(this.currency, this.denomination).massKg,
         "kg",

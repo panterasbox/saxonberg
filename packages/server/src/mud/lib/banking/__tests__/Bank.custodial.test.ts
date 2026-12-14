@@ -78,6 +78,9 @@ describe("BankMixin — affiliation + till gauge", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => teardownBankingHarness());
 
@@ -102,6 +105,9 @@ describe("Custodial ops — open / deposit / withdraw (AC#4, AC#5)", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    // Issuance and the till's receiving stacks clone the coin row (money-sweep D4).
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
   afterEach(() => {
     vi.restoreAllMocks();

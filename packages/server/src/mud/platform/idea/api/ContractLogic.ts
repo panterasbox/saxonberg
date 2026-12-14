@@ -54,6 +54,7 @@ import type {
 } from "../../../api/contract";
 import { Stuff } from "../../../lib/stuff/Stuff";
 import { Refusal } from "../../../lib/errors";
+import { SerialQueue } from "../../../lib/SerialQueue";
 import { CategoryMeasure } from '../../../lib/employment/CategoryMeasure';
 import { ContainmentApi } from "../../../api/containment";
 import { DocumentApi } from "../../../api/document";
@@ -1553,6 +1554,21 @@ export type IssueNoteResult = { ok: true; contractId: string; principal: number;
 async function issueNoteImpl(key: string): Promise<IssueNoteResult> {
   if (!active()) return { ok: false, reason: "offline", detail: "" };
   if (!key) return { ok: false, reason: "no-identity", detail: "" };
+  // ⭐ One note per member, claimed in order (money-sweep D4): a second ask
+  // waits for the first and finds it issued.
+  return arrivalNotes.run(key, () => issueNoteWithin(key));
+}
+
+/**
+ * The Arrival Note's issue claims, per member: two asks at once issue one.
+ * The section holds across the disbursement on purpose — the record is saved
+ * only after the coin is in hand — and never enters itself; the ledger's
+ * queue inside it is innermost (SerialQueue's rule).
+ */
+const arrivalNotes = new SerialQueue();
+
+/** {@link issueNoteImpl}'s body — only ever inside the member's {@link arrivalNotes} section. */
+async function issueNoteWithin(key: string): Promise<IssueNoteResult> {
   // The member, resident: an Avatar by its player id, else whatever is
   // registered at the key (a fixture).
   const playerId = key.startsWith("/platform/agent/Avatar/") ? key.split("/").filter(Boolean).pop() ?? "" : "";
@@ -1585,8 +1601,10 @@ async function issueNoteImpl(key: string): Promise<IssueNoteResult> {
       dischargeAfterGameDays: Math.floor(dial(AppSettingKeys.treasuryNoteDischargeGameDays, 0)),
     },
   );
-  await saveRecord(record);
+  // The coin first, then the record (D4): a disbursement that fails leaves no
+  // note on file against money that never arrived.
   await BankingApi.disburse(treasury, avatar, Money.of(principal, currency), "arrival");
+  await saveRecord(record);
   await appendEvent(record.contractId, "advanced", { counterparty: key, memo: "the Arrival Note's principal, in hand" });
   await fileInstrument(record);
   return { ok: true, contractId: record.contractId, principal, paperPath: paperPathFor(record.issuer, record.contractId, "arrival-note") };

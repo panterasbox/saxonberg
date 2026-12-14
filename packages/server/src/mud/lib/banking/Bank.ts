@@ -59,8 +59,12 @@ const FromBankingApi = SecurityPolicies.AnyOf(
 /** Public shape added by BankMixin. */
 export interface Bank {
   // The branch face (F4) — forwards into BankingLogic.
-  /** Deposit a coin stack: coin → vault, balance credited 1:1. */
-  deposit(coinStack: Stuff & Stackable): Promise<void>;
+  /**
+   * Deposit coin: coin → vault, balance credited 1:1. `units` names an
+   * amount in the coin's own currency units (`bank deposit 5 zorkmids`);
+   * absent, the whole stack. Refuses foreign coin and coin not in hand.
+   */
+  deposit(coinStack: Stuff & Stackable, units?: number): Promise<void>;
   /** Withdraw cash: balance → coin, bounded by the till. */
   withdraw(amount: Money): Promise<void>;
 
@@ -208,8 +212,8 @@ export function BankMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
      */
     @Final
     @Unshadowable
-    public deposit(coinStack: Stuff & Stackable): Promise<void> {
-      return bankBankingLogic().deposit(this as unknown as Stuff & Bank, coinStack);
+    public deposit(coinStack: Stuff & Stackable, units?: number): Promise<void> {
+      return bankBankingLogic().deposit(this as unknown as Stuff & Bank, coinStack, units);
     }
 
     /** Withdraw cash: balance → coin, bounded by the till. Sealed. */

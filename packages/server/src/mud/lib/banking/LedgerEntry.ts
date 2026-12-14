@@ -128,6 +128,10 @@ export type PnlCategory =
   | "recovery"
   | "arrival"
   | "opening"
+  /** Coin destroyed with value — the attributed write-off, posted by the coin itself (money-sweep D4). */
+  | "shrinkage"
+  /** The boot audit's residual write-off — supply the record cannot find (money-sweep D9). */
+  | "write-off"
   | "other";
 
 /**

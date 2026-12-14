@@ -197,12 +197,24 @@ type Operation = (world: World, rand: () => number) => Promise<number>;
 
 const amountFrom = (rand: () => number): number => 1 + Math.floor(rand() * 500);
 
+/** Write-offs the destroy operations have asked for, this test. */
+let writeOffsExpected = 0;
+const shrinkageRows = (): number =>
+  [...col(Collections.BankLedger).values()].filter((r) => r.category === "shrinkage").length;
+
 /** A refusal declares nothing; anything else is a failure of the test. */
 async function refusable(run: () => Promise<number>): Promise<number> {
   try {
     return await run();
   } catch (err) {
-    if (err instanceof Refusal || /holds less than|balance under/.test(String(err))) return 0;
+    // A split that lost its source to a racing spend while it cloned refuses
+    // as the first check would have (D4's re-check), and so does a till.
+    if (
+      err instanceof Refusal ||
+      /holds less than|balance under|changed while the split was cloned|exceeds source quantity/.test(String(err))
+    ) {
+      return 0;
+    }
     throw err;
   }
 }
@@ -272,14 +284,36 @@ const OPERATIONS: Record<string, Operation> = {
       );
       return 0;
     }),
-  "give part of a purse": async (_w, rand) => {
-    const [from, to] = rand() < 0.5 ? [DAVE, IFFY] : [IFFY, DAVE];
-    const purse = (actorAt(from) as unknown as Stuff & Container).getContents().find((c) => MixinApi.isCash(c));
+  "give part of a purse": (_w, rand) =>
+    refusable(async () => {
+      const [from, to] = rand() < 0.5 ? [DAVE, IFFY] : [IFFY, DAVE];
+      // A stack at zero is a conversion's, mid-flight (D4): worth nothing to give.
+      const purse = (actorAt(from) as unknown as Stuff & Container)
+        .getContents()
+        .find((c) => MixinApi.isCash(c) && c.getQuantity() > 0);
+      if (!purse || !MixinApi.isCash(purse)) return 0;
+      const n = 1 + Math.floor(rand() * purse.getQuantity());
+      const part = await purse.split(n);
+      ContainmentApi.move(part as never, actorAt(to) as never);
+      return 0;
+    }),
+  // ── W3: the write-off where coin dies (D4) ──
+  "destroy a purse (written off)": async (_w, rand) => {
+    const who = rand() < 0.5 ? DAVE : IFFY;
+    const purse = (actorAt(who) as unknown as Stuff & Container)
+      .getContents()
+      .find((c) => MixinApi.isCash(c) && c.getQuantity() > 0);
     if (!purse || !MixinApi.isCash(purse)) return 0;
-    const n = 1 + Math.floor(rand() * purse.getQuantity());
-    const part = await purse.split(n);
-    ContainmentApi.move(part as never, actorAt(to) as never);
-    return 0;
+    const value = purse.getValueMinor();
+    const expected = ++writeOffsExpected;
+    StuffApi.destruct(purse);
+    // The coin enqueues its own drain (its destruct is synchronous): wait
+    // for it to land before the value is counted.
+    for (let i = 0; i < 200 && shrinkageRows() < expected; i++) {
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(shrinkageRows(), "the write-off posted").toBeGreaterThanOrEqual(expected);
+    return -value;
   },
   // ── W2: only the reserve makes coin (D6, D7) ──
   override: async (w, rand) => {
@@ -361,19 +395,16 @@ function asGovernor<T>(moduleId: string, fn: () => Promise<T>): Promise<T> {
 const GOVERNOR = { name: "the governor" };
 
 /**
- * ⚠ Coin operations race only from W3: a split re-checks its source after
- * its clone resolves, and a conversion takes its coin in one block (D4).
- * Until then they run in the sequences, not the racing batches.
+ * The operations that run in the sequences only. Coin races since W3: a
+ * split re-checks its source after its clone resolves, and a conversion
+ * takes its coin in one block (D4).
  */
-const SEQUENTIAL_UNTIL_W3: ReadonlySet<string> = new Set([
-  "issueCash",
-  "pay in coin across the bridge",
-  "pay in coin hand to hand",
-  "give part of a purse",
-  "disburse",
+const SEQUENTIAL_ONLY: ReadonlySet<string> = new Set([
+  // ⚠ A test artifact, not a money rule: the fixture helper leaves the
+  // refused blank registered (a real clone unregisters it on the throw), and
+  // its cleanup cannot tell that blank from a conversion's receiving stack
+  // in the instant before it is stamped.
   "clone a coin (refused at birth)",
-  "assign a purse's value (sealed)",
-  "go-live on the coin row",
   // Not coin, but its declared amount is read before it posts: W5 makes
   // `windowRepay` return what it drained, and then it may race.
   "windowRepay",
@@ -417,6 +448,7 @@ const COVERED: ReadonlySet<string> = new Set([
 describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
   beforeEach(() => {
     actors.clear();
+    writeOffsExpected = 0;
     installBankingHarness();
     stubCoinClone();
     vi.spyOn(CompactApi, "holdsOffice").mockImplementation(async (who) => who === (GOVERNOR as never));
@@ -448,7 +480,7 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
       const rand = seeded(seed);
       const world = await buildWorld();
       let declared = await fundPeople(world);
-      const names = Object.keys(OPERATIONS).filter((n) => !SEQUENTIAL_UNTIL_W3.has(n));
+      const names = Object.keys(OPERATIONS).filter((n) => !SEQUENTIAL_ONLY.has(n));
       for (let batch = 0; batch < 6; batch++) {
         const ops = Array.from({ length: 8 }, () => names[Math.floor(rand() * names.length)]!);
         const results = await Promise.all(ops.map((name) => OPERATIONS[name]!(world, rand)));
@@ -540,6 +572,7 @@ describe("⭐⭐ the order of postings (money-sweep D1) — racing pairs", () =>
 describe("⭐ one coin at the ledger's unit (money-sweep D5)", () => {
   beforeEach(() => {
     actors.clear();
+    writeOffsExpected = 0;
     installBankingHarness();
     stubCoinClone();
   });
