@@ -295,6 +295,18 @@ in real life, so should the game."*
   started). The place-names slate waits on the second
   ([place-names-slate](./place-names-slate.md)).
 
+### ⭐ The basic kit — sixteen, and room for more **[DECIDED — the owner, 2026-12-13]**
+
+The sixteen above (eight playable, eight promoted later) are **the basic kit**, not a cap. The owner:
+*"the more the merrier. I don't mind if there's more species I just want these 16 as our basic kit
+right now."*
+
+- **Ghoul and satyr stay** as NPC-only species outside the kit — Dr. Vance stays a ghoul, the satyr
+  stays bar texture. Any author may add more.
+- **Half-elf and half-orc retire.** Dragonborn leaves the playable list for the promotion ladder;
+  troll joins it.
+- **New rows:** lizardfolk, catfolk, centaur, and constructed people (from the tutor-bot's construct).
+
 ### Open, from the roster
 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.
