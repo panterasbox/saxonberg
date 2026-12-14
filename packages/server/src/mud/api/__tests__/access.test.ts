@@ -180,6 +180,7 @@ describe('AccessApi.sourceWriteRefusal — the ONE source-write predicate (wizar
     vi.spyOn(AccessApi, 'isWizard').mockResolvedValue(wizard);
     vi.spyOn(AccessApi, 'resolveSourceFolderZone').mockResolvedValue(null);
     vi.spyOn(AccessApi, 'can').mockResolvedValue(title);
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
   }
 
   it('a .ts refuses a non-wizard who holds title — authoring code asks for the axis', async () => {
@@ -204,6 +205,22 @@ describe('AccessApi.sourceWriteRefusal — the ONE source-write predicate (wizar
       expect(await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, `/server/a.${ext}`)), ext).not.toBeNull();
     }
     expect(await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, '/server/src/mud/lib/x', 'mkdir'))).toBeNull();
+  });
+
+  it('⭐ a file under a namespace is titled by its namespace path; one under none is not (the MCP drive, step 10)', async () => {
+    stub(true, false);
+    const atPath = vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async (_s, _a, path) => path === '/world/lounge/place/Bar');
+    expect(
+      await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, '/server/src/mud/world/lounge/place/Bar.ts'))
+    ).toBeNull();
+    expect(atPath).toHaveBeenCalledWith(someone, 'write-source', '/world/lounge/place/Bar');
+    expect(
+      await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, '/server/src/mud/world/lounge/place/Lounge.ts'))
+    ).toMatch(/no title/);
+    atPath.mockResolvedValue(true);
+    expect(
+      await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, '/content/lounge/content/x.yaml'))
+    ).toMatch(/no title/);
   });
 
   it('a null actor is refused before anything is asked', async () => {
