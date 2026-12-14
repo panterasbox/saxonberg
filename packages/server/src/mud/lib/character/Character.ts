@@ -40,7 +40,6 @@ import { Actor } from '../creature/Actor';
 import { Creature } from '../creature/Creature';
 import { GenderedMixin } from './Gendered';
 import { PersonaMixin } from './Persona';
-import { DispositionedMixin } from '../trait/Dispositioned';
 import { CarryingMixin } from '../slot/Carrying';
 import { HaulerMixin } from '../slot/Hauler';
 import { PerceiverMixin } from '../description/Perceiver';
@@ -119,12 +118,10 @@ const CharacterBase = AdvancementMixin(
       VocalMixin(
         PerceiverMixin(
           GenderedMixin(
-            DispositionedMixin(
             PersonaMixin(
               StatusMixin(
               BeliefStoreMixin(HidingMixin(EmployedMixin(CarryingMixin(Actor))))
               )
-            )
             )
           )
         )

@@ -60,3 +60,6 @@ data:
     deferent watchfulness that keeps to the edges of a room.
   nameBanks: [/species-and-names/name-banks/draconic]
   facultyProfile: { depth: low, serenity: low, composure: mid }
+  temperament:
+    - { disposition: boldness, valence: -3 }
+    - { disposition: sociability, valence: 3 }

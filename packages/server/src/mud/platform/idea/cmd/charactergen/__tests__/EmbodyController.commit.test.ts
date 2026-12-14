@@ -55,6 +55,7 @@ describe('EmbodyController.commit', () => {
     getIdentityPath: ReturnType<typeof vi.fn>;
       seedChronicleClaims: ReturnType<typeof vi.fn>;
     recordDeed: ReturnType<typeof vi.fn>;
+    seedSpeciesTemperament: ReturnType<typeof vi.fn>;
     recordChronicleOnce: ReturnType<typeof vi.fn>;
     wearGarments: ReturnType<typeof vi.fn>;
     receiveStartingKit: ReturnType<typeof vi.fn>;
@@ -134,6 +135,8 @@ describe('EmbodyController.commit', () => {
       // mints the founding deed ON the avatar.
       seedChronicleClaims: vi.fn().mockResolvedValue(undefined),
       recordDeed: vi.fn().mockResolvedValue(undefined),
+      // The people's temperament, seeded beside the founding deed (species D10).
+      seedSpeciesTemperament: vi.fn().mockResolvedValue(undefined),
       recordChronicleOnce: vi.fn().mockResolvedValue(undefined),
       // The body dresses itself by its own recipe (`Character.wearGarments`,
       // size and carrying finalize A9); the stand-in clones each garment so
@@ -242,6 +245,8 @@ describe('EmbodyController.commit', () => {
       '/stuff/thing/clothes/canvas-shoes',
     ]);
     expect(dressed.length).toBeGreaterThan(0);
+    // ⭐ The people's temperament is seeded at the commit (species D10).
+    expect(avatar.seedSpeciesTemperament).toHaveBeenCalledTimes(1);
     expect(transfer).toHaveBeenCalled();
     expect(avatar.enter).toHaveBeenCalledTimes(1);
     expect(destruct).toHaveBeenCalledWith(login);

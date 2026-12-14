@@ -42,3 +42,6 @@ data:
     someone bred to the dark and the deep.
   nameBanks: [/species-and-names/name-banks/dwarvish]
   facultyProfile: { depth: mid, serenity: low, composure: high }
+  temperament:
+    - { disposition: constancy, valence: 3 }
+    - { disposition: candor, valence: 3 }

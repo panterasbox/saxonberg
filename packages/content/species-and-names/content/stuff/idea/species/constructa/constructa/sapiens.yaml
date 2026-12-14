@@ -38,3 +38,6 @@ data:
     A made person in the shape of a person, jointed in steel and plate,
     whose face is a careful approximation and whose attention is
     entirely real.
+  temperament:
+    - { disposition: candor, valence: 3 }
+    - { disposition: patience, valence: 3 }

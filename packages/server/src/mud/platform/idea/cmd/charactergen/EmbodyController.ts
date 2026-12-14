@@ -744,6 +744,9 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
       vars: { name: draft.name },
       tags: ["founding", "embody"],
     });
+    // 5b'. ⭐ The people's temperament (species D10) — a light seed, written
+    //      once beside the founding deed; it fades as the person acts.
+    await avatar.seedSpeciesTemperament();
 
     // 5c. ⭐ The Arrival Note (economic bootstrap D10). A committed
     //     non-guest ISSUES a note to the Treasury and receives the

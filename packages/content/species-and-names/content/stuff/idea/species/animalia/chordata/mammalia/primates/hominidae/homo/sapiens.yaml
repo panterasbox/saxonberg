@@ -34,3 +34,9 @@ data:
     restless look of someone still deciding what to make of themselves.
   nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: mid, composure: mid }
+  # ── Temperament (species D10, G5). The people's leaning, seeded once into
+  # a new person as `claim` evidence and fading as they act: ±3 a leaning,
+  # below every band, so it never names a trait on its own and a week of
+  # contrary acts outweighs it (species-slate § The kit's seeds).
+  temperament:
+    - { disposition: ambition, valence: 3 }

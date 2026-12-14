@@ -200,6 +200,8 @@ function answers(sp: Species): Record<string, unknown> {
     // ── Mind (feeds + temperament) ──
     mind: mind !== null,
     mindFeeds: mind?.getMindFeeds() ?? [],
+    // W4: where the kind's traits start (a people) or rest (any other mind).
+    temperament: mind?.getTemperament() ?? [],
     // ── Senses (one capability, a profile per channel) ──
     vision: senses?.senseProfile('vision') ?? null,
     smell: senses?.senseProfile('smell') ?? null,

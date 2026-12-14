@@ -43,3 +43,6 @@ data:
     and restless, with a keen nose that reads a room before the eyes do.
   nameBanks: [/species-and-names/name-banks/orcish]
   facultyProfile: { depth: low, serenity: mid, composure: low }
+  temperament:
+    - { disposition: boldness, valence: 3 }
+    - { disposition: candor, valence: 3 }

@@ -38,3 +38,6 @@ data:
     doorway was built for and carries the room's attention without trying.
   nameBanks: [/species-and-names/name-banks/sylvan]
   facultyProfile: { depth: high, serenity: mid, composure: mid }
+  temperament:
+    - { disposition: sociability, valence: 3 }
+    - { disposition: boldness, valence: 3 }

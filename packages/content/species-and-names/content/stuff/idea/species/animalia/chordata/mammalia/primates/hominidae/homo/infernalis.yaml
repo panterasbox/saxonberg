@@ -44,3 +44,5 @@ data:
     that carry an old, banked infernal heat.
   nameBanks: [/species-and-names/name-banks/infernal, /species-and-names/name-banks/common]
   facultyProfile: { depth: high, serenity: mid, composure: low }
+  temperament:
+    - { disposition: candor, valence: -3 }

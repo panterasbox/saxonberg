@@ -37,3 +37,6 @@ data:
     blunt, unhurried calm that strangers too easily mistake for dullness.
   nameBanks: [/species-and-names/name-banks/orcish]
   facultyProfile: { depth: low, serenity: low, composure: low }
+  temperament:
+    - { disposition: patience, valence: 3 }
+    - { disposition: warmth, valence: 3 }

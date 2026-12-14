@@ -47,3 +47,6 @@ data:
     gaze that reads as a dull brute only to those who never look twice.
   nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: low, composure: low }
+  temperament:
+    - { disposition: patience, valence: 3 }
+    - { disposition: constancy, valence: 3 }

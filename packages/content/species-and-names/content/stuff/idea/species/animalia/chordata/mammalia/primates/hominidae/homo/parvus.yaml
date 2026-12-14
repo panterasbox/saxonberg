@@ -35,3 +35,6 @@ data:
     of someone never far from a warm hearth.
   nameBanks: [/species-and-names/name-banks/halfling]
   facultyProfile: { depth: low, serenity: mid, composure: high }
+  temperament:
+    - { disposition: sociability, valence: 3 }
+    - { disposition: boldness, valence: -3 }

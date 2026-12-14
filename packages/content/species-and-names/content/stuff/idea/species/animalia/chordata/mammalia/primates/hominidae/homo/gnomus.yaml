@@ -41,3 +41,6 @@ data:
     through taking something apart to see how it works.
   nameBanks: [/species-and-names/name-banks/gnomish]
   facultyProfile: { depth: low, serenity: high, composure: mid }
+  temperament:
+    - { disposition: curiosity, valence: 3 }
+    - { disposition: patience, valence: -3 }

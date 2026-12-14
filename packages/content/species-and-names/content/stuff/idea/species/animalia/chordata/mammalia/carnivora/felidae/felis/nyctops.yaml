@@ -42,3 +42,6 @@ data:
   # No bank of its own yet (the lineage build): the sylvan, blended with the common.
   nameBanks: [/species-and-names/name-banks/sylvan, /species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: mid, composure: high }
+  temperament:
+    - { disposition: curiosity, valence: 3 }
+    - { disposition: warmth, valence: -3 }

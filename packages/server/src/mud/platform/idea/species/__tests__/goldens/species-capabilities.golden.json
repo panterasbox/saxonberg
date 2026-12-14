@@ -45,6 +45,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -154,6 +155,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -237,6 +239,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -346,6 +349,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": {
       "scotopicMin": "pitch-black",
       "photopicMax": "bright",
@@ -545,6 +549,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -681,6 +686,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": {
       "scotopicMin": "dim",
       "photopicMax": "blinding",
@@ -917,6 +923,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -1138,6 +1145,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -1380,6 +1388,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -1579,6 +1588,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -1751,6 +1761,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -1969,6 +1980,16 @@
       "heat",
       "filth"
     ],
+    "temperament": [
+      {
+        "disposition": "curiosity",
+        "valence": 3
+      },
+      {
+        "disposition": "warmth",
+        "valence": -3
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -2095,6 +2116,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -2218,6 +2240,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -2369,6 +2392,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": {
       "scotopicMin": "very-dim",
       "photopicMax": "bright",
@@ -2527,6 +2551,16 @@
       "cold",
       "heat",
       "filth"
+    ],
+    "temperament": [
+      {
+        "disposition": "sociability",
+        "valence": 3
+      },
+      {
+        "disposition": "boldness",
+        "valence": 3
+      }
     ],
     "vision": null,
     "smell": null,
@@ -2711,6 +2745,16 @@
       "heat",
       "filth"
     ],
+    "temperament": [
+      {
+        "disposition": "ambition",
+        "valence": 3
+      },
+      {
+        "disposition": "boldness",
+        "valence": 3
+      }
+    ],
     "vision": null,
     "smell": {
       "acuity": "keen"
@@ -2848,6 +2892,7 @@
       "heat",
       "filth"
     ],
+    "temperament": [],
     "vision": {
       "scotopicMin": "very-dim",
       "photopicMax": "bright",
@@ -2988,6 +3033,16 @@
       "cold",
       "heat",
       "filth"
+    ],
+    "temperament": [
+      {
+        "disposition": "curiosity",
+        "valence": 3
+      },
+      {
+        "disposition": "patience",
+        "valence": -3
+      }
     ],
     "vision": {
       "scotopicMin": "very-dim",
@@ -3147,6 +3202,12 @@
       "cold",
       "heat",
       "filth"
+    ],
+    "temperament": [
+      {
+        "disposition": "candor",
+        "valence": -3
+      }
     ],
     "vision": {
       "scotopicMin": "dim",
@@ -3335,6 +3396,16 @@
       "heat",
       "filth"
     ],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -3
+      },
+      {
+        "disposition": "sociability",
+        "valence": 3
+      }
+    ],
     "vision": {
       "scotopicMin": "pitch-black",
       "photopicMax": "bright",
@@ -3475,6 +3546,16 @@
       "cold",
       "heat",
       "filth"
+    ],
+    "temperament": [
+      {
+        "disposition": "patience",
+        "valence": 3
+      },
+      {
+        "disposition": "curiosity",
+        "valence": 3
+      }
     ],
     "vision": {
       "scotopicMin": "dim",
@@ -3618,6 +3699,16 @@
       "heat",
       "filth"
     ],
+    "temperament": [
+      {
+        "disposition": "patience",
+        "valence": 3
+      },
+      {
+        "disposition": "warmth",
+        "valence": 3
+      }
+    ],
     "vision": {
       "scotopicMin": "dim",
       "photopicMax": "bright",
@@ -3757,6 +3848,16 @@
       "cold",
       "heat",
       "filth"
+    ],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": 3
+      },
+      {
+        "disposition": "candor",
+        "valence": 3
+      }
     ],
     "vision": {
       "scotopicMin": "very-dim",
@@ -3900,6 +4001,16 @@
       "heat",
       "filth"
     ],
+    "temperament": [
+      {
+        "disposition": "sociability",
+        "valence": 3
+      },
+      {
+        "disposition": "boldness",
+        "valence": -3
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -4035,6 +4146,16 @@
       "cold",
       "heat",
       "filth"
+    ],
+    "temperament": [
+      {
+        "disposition": "constancy",
+        "valence": 3
+      },
+      {
+        "disposition": "candor",
+        "valence": 3
+      }
     ],
     "vision": {
       "scotopicMin": "pitch-black",
@@ -4177,6 +4298,12 @@
       "cold",
       "heat",
       "filth"
+    ],
+    "temperament": [
+      {
+        "disposition": "ambition",
+        "valence": 3
+      }
     ],
     "vision": null,
     "smell": null,
@@ -4355,6 +4482,7 @@
       "heat",
       "filth"
     ],
+    "temperament": [],
     "vision": {
       "scotopicMin": "dim",
       "photopicMax": "bright",
@@ -4499,6 +4627,16 @@
       "heat",
       "filth"
     ],
+    "temperament": [
+      {
+        "disposition": "curiosity",
+        "valence": 3
+      },
+      {
+        "disposition": "worldview",
+        "valence": 3
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -4634,6 +4772,16 @@
       "heat",
       "filth"
     ],
+    "temperament": [
+      {
+        "disposition": "patience",
+        "valence": 3
+      },
+      {
+        "disposition": "constancy",
+        "valence": 3
+      }
+    ],
     "vision": {
       "scotopicMin": "very-dim",
       "photopicMax": "bright",
@@ -4767,6 +4915,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": {
       "scotopicMin": "pitch-black",
       "photopicMax": "pitch-black",
@@ -4890,6 +5039,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": {
       "scotopicMin": "pitch-black",
       "photopicMax": "lit",
@@ -5071,6 +5221,16 @@
       "heat",
       "filth"
     ],
+    "temperament": [
+      {
+        "disposition": "patience",
+        "valence": 3
+      },
+      {
+        "disposition": "ambition",
+        "valence": -3
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -5202,6 +5362,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -5366,6 +5527,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -5534,6 +5696,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": {
       "acuity": "keen"
@@ -5660,6 +5823,16 @@
     "person": true,
     "mind": true,
     "mindFeeds": [],
+    "temperament": [
+      {
+        "disposition": "candor",
+        "valence": 3
+      },
+      {
+        "disposition": "patience",
+        "valence": 3
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -5733,6 +5906,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -5888,6 +6062,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -5948,6 +6123,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6006,6 +6182,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6076,6 +6253,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -6233,6 +6411,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6291,6 +6470,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6350,6 +6530,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6409,6 +6590,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6468,6 +6650,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6527,6 +6710,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6586,6 +6770,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6644,6 +6829,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6703,6 +6889,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6763,6 +6950,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6822,6 +7010,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6881,6 +7070,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6938,6 +7128,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -6997,6 +7188,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7065,6 +7257,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7124,6 +7317,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7182,6 +7376,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7241,6 +7436,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7300,6 +7496,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7358,6 +7555,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7416,6 +7614,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7474,6 +7673,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7532,6 +7732,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7589,6 +7790,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7657,6 +7859,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7715,6 +7918,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7773,6 +7977,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7831,6 +8036,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7889,6 +8095,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -7947,6 +8154,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8005,6 +8213,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8063,6 +8272,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8121,6 +8331,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8179,6 +8390,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8237,6 +8449,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8295,6 +8508,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8363,6 +8577,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8421,6 +8636,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8478,6 +8694,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8545,6 +8762,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8603,6 +8821,7 @@
     "person": false,
     "mind": false,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8663,6 +8882,7 @@
     "person": true,
     "mind": true,
     "mindFeeds": [],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -8736,6 +8956,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -8923,6 +9144,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -9047,6 +9269,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -9214,6 +9437,7 @@
       "cold",
       "heat"
     ],
+    "temperament": [],
     "vision": null,
     "smell": null,
     "taste": null,

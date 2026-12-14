@@ -34,3 +34,6 @@ data:
     else can hear.
   nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: high, serenity: high, composure: low }
+  temperament:
+    - { disposition: curiosity, valence: 3 }
+    - { disposition: worldview, valence: 3 }

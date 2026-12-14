@@ -54,7 +54,7 @@ import { ReactionApi } from '../../api/reaction';
 import { SoulApi } from '../../api/soul';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
-import type { ClaimSeed } from '../trait/Dispositioned';
+import { SPECIES_SEED_ARCHETYPE, type ClaimSeed } from '../trait/Dispositioned';
 import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
 import type { Engaged, EngagementSlot } from '../activity/Engaged';
@@ -419,8 +419,14 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
       const host = this as unknown as Stuff;
       if (!MixinApi.isDispositioned(host)) return;
       const existing = await host.dispositionEntries();
-      if (existing.some((e) => e.kind === 'claim')) return;
-      await host.seedTraitClaims([...seeds]);
+      // ⚠ The people's seed is not the dossier's: a species claim already
+      // filed must not stop the authored history being written.
+      if (!existing.some((e) => e.kind === 'claim' && e.archetype !== SPECIES_SEED_ARCHETYPE)) {
+        await host.seedTraitClaims([...seeds]);
+      }
+      // ⭐ And the people's own leaning (species D10) — where a person's
+      // other claims are seeded; idempotent on its archetype.
+      await host.seedSpeciesTemperament();
     }
 
     public onDestruct(): void {

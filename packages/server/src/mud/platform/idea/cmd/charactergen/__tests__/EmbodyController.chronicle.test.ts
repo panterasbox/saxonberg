@@ -33,6 +33,7 @@ class StubAvatar extends PersonaMixin(Idea) {
   async wearGarments(_paths: readonly string[]): Promise<void> {}
   async receiveStartingKit(_kit: readonly unknown[]): Promise<void> {}
   async enter(): Promise<void> {}
+  async seedSpeciesTemperament(): Promise<void> {}
   getIsGuest(): boolean {
     return false;
   }

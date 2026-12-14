@@ -2,7 +2,7 @@
  * Actor — **a body that acts**: the rung between the body and the
  * person.
  *
- * Composition: `Combatant(Perception(Mobile(Engaged(Sensor(Creature)))))`.
+ * Composition: `Dispositioned(Combatant(Perception(Mobile(Engaged(Sensor(Creature))))))`.
  *
  * ⭐⭐ **The Agent branch has TWO lines in it, not one.** The taxonomy
  * read `Creature` (a body) → `Character` (a person), so every mixin
@@ -37,11 +37,17 @@
  *
  * ⚠⚠ **`Corpse` is the proof of the line, not an exception to it.** It
  * composes the whole of `Creature` — vitals, respiration, postmortem,
- * because it is a forensic body — and none of these five. A corpse does
- * not move, cannot be engaged, receives no scenes, perceives nothing
- * and does not fight. The five mixins this rung adds are exactly the
- * five that are false of a corpse, which is a stronger test of where
+ * because it is a forensic body — and none of these six. A corpse does
+ * not move, cannot be engaged, receives no scenes, perceives nothing,
+ * does not fight and forms no character. The six mixins this rung adds
+ * are exactly the six that are false of a corpse, which is a stronger test of where
  * the line falls than any authoring count could be.
+ *
+ * ⭐ `Dispositioned` (species F1, D10) — every acting body has a character
+ * derived from evidence, resting at its kind's temperament: a wolf reads a
+ * trait position as a person does. It moved down from `Character`; it adds
+ * no verbs and no fields (the ledger is owner-keyed). Outermost: nothing
+ * below reads it.
  *
  * ## ⚠ What this rung must NEVER compose
  *
@@ -77,6 +83,7 @@ import { MobileMixin } from '../spatial/Mobile';
 import { PerceptionMixin, type SenseAnswer, type VerbSense } from '../perception/Perception';
 import type { TouchAcuity } from '../species/Senses';
 import { CombatantMixin } from '../combat/Combatant';
+import { DispositionedMixin } from '../trait/Dispositioned';
 import { LIGHT_BANDS, type LightBand, type VisibilityDetail } from '../perception/Light';
 import { MixinApi } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
@@ -95,8 +102,8 @@ const NO_SENSE_REASON: Record<VerbSense, Extract<SenseAnswer, { ok: false }>['re
   taste: 'no-taste',
 };
 
-const ActorBase = CombatantMixin(
-  PerceptionMixin(MobileMixin(EngagedMixin(SensorMixin(Creature)))),
+const ActorBase = DispositionedMixin(
+  CombatantMixin(PerceptionMixin(MobileMixin(EngagedMixin(SensorMixin(Creature))))),
 );
 
 export abstract class Actor extends ActorBase {

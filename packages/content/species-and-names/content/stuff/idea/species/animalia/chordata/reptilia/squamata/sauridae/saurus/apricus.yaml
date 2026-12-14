@@ -44,3 +44,6 @@ data:
   # No bank of its own yet (the lineage build): the draconic, blended with the common.
   nameBanks: [/species-and-names/name-banks/draconic, /species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: high, composure: high }
+  temperament:
+    - { disposition: patience, valence: 3 }
+    - { disposition: ambition, valence: -3 }
