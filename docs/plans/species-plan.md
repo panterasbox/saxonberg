@@ -829,3 +829,13 @@ The rulings, binding on the build (the questions as raised follow, for the recor
 ## Drive record
 
 *(appended at build time)*
+
+## Time to merge (updated 18:47)
+
+| remaining step | depends on | est. | basis |
+|---|---|---|---|
+| W1 decomposition | W0 | 2–3 h | the largest wave; 14 packs, 97 rows, ~40 reader sites; no measured precedent here (materials !555 was a day) |
+| W2–W7 | in order | ~1 h each | W0 took 16 min; these are content + one subsystem each |
+| lint:family · MR | W7 | 10 min | the table |
+| drive + walk | MR open | ~1 h | the table |
+→ ≈ 9–10 h to MR-plus-drive · risk: W1 is the one big unknown
