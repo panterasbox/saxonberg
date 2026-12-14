@@ -187,6 +187,22 @@ describe('FerryExit (river D31)', () => {
     expect(said).toEqual(["That's ⊙0.02 — you have ⊙0.00."]);
   });
 
+  it('⭐ review: a rider who cannot pay is refused at the GATE — before a timed crossing says "You walk across."', async () => {
+    const canPay = vi.spyOn(BankingApi, 'canSettle').mockReturnValue(false);
+    vi.spyOn(BankingApi, 'cashOnHand').mockReturnValue(Money.of(0, BankingApi.compactCurrency()));
+    const worded = vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (_code: string, f: Record<string, string>) =>
+      ({ line: `That's ${f.amount} — you have ${f.have}.`, topic: 'act.deed' })) as never);
+    contents = [ferry, person('nesbit', 'expert', { positionKey: 'ferryman', status: 'on-shift' })];
+    const g = await exitFor().canTraverse(person('me') as never);
+    expect(g).toMatchObject({ ok: false, gate: 'blocked', reason: "That's ⊙0.02 — you have ⊙0.00." });
+    expect(worded).toHaveBeenCalledWith('insufficient-coin', { amount: '⊙0.02', have: '⊙0.00' });
+    // Who poles her themselves pays nobody, so nothing is asked.
+    contents = [ferry];
+    canPay.mockClear();
+    expect((await exitFor().canTraverse(person('me') as never)).ok).toBe(true);
+    expect(canPay).not.toHaveBeenCalled();
+  });
+
   it('…and a defect in the fare is not swallowed into a free ride', async () => {
     vi.spyOn(EmploymentApi, 'settleSale').mockRejectedValue(new Error('the ledger is down'));
     contents = [ferry, person('nesbit', 'expert', { positionKey: 'ferryman', status: 'on-shift' })];
