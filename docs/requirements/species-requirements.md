@@ -100,6 +100,7 @@ the slate's (§ *Reuse ledger for the plan*, written with the plan).
 
 | verb | change |
 |---|---|
+| `introduce <creature or plant>` · `label <plant or thing>` | telling and marking — below |
 | `look <creature>` · the room's list | names a creature at the **rung you identify it to** — *a lambret*, *something like a cat*, *some small animal* |
 | `listen` · `feel` · `taste` | read **your kind's** hearing, touch and taste (an elf hears what a human cannot; a troll's coarse hands feel less) |
 | `say`/`chat` with `--anon` | signs a post **without a species**: authored keyword → job → *someone* |
@@ -107,9 +108,13 @@ the slate's (§ *Reuse ledger for the plan*, written with the plan).
 | `wiki <species>` | the species' page shows its portrait — and is where the client's **species chip** leads |
 | `embody species <x>` (char-gen) | offers the eight playable |
 
-**Telling** (Q1 — the owner: *"a"*): **content only for now.** An NPC tells by its lines (Dave: *"that's Pilot — he's a
-lambret"*); a player learns by encounter and the Discipline. A player's way to tell (`point <creature> as <name>`) is the
-participation follow-up → [species-slate](../slates/world/species-slate.md) § *Identifying a creature*.
+**Telling and marking** (the owner, 2026-12-13: *"yeah extend introduce, label for plants and things"* — reverses Q1's
+*content only*):
+
+| verb | change |
+|---|---|
+| `introduce <creature or plant>` | extends today's `introduce <someone>` from persons to any living thing: everyone who perceives you is told **what you believe it is** — its name if it has one, and its kind at your rung. The listener holds a **told** belief, sourced to you; nothing checks how you know, and a wrong name travels as a wrong name. Telling teaches the name, not natural history |
+| `label <plant or thing> <text>` | unchanged verb; ⭐ **every plant and thing you can reach takes a label** (today things and a plant in a field). A label is a sign, not knowledge: others read *a bush, labelled "rose"* |
 
 ### How a person gets the verb
 
@@ -125,6 +130,14 @@ Dave's Bar. … A troll is wiping down the bar. Something like a cat is curled u
 Something like a cat — sleek and long-bodied, a tail ringed in faintly glowing bands.
 
   [Dave, if present] Dave says, "That's Pilot. He's a lambret — keeps the cellar clear."
+
+> introduce cat                          (you, to Iffy beside you)
+You point to the cat under the table. "That's Pilot — he's a lambret."
+                                         (Iffy sees: "Bobalu points to the cat under the table. "That's Pilot — he's a lambret."")
+
+> label bush rose
+You tie a label to the bush: "rose".
+                                         (anyone looking: "a flowering bush, labelled "rose"")
 
 > look cat
 Pilot, a lambret, is curled under a table. …
@@ -241,7 +254,7 @@ mechanics at promotion.
 2. **Expression** — a species is a row naming its kind; a creature is identifiable by writing its marks, and its ancestors'
    marks come free. A new sense or capability is the only kernel change.
 3. **Immersion / participation** — the fiction never names what you could not know, and never marks your mistake; a channel
-   cannot see a body, so it names none. The naturalist becomes a role (guide, appraiser); a player's way to tell is the follow-up.
+   cannot see a body, so it names none. The naturalist becomes a role (guide, appraiser); a player tells with `introduce`.
 4. **Values** — diversity, not fairness: bodies differ by physics and pay for it. Personality as biology is refused: a people's
    seed is light, lateral, never a vice, and fades — you become what you do.
 5. **Continuity** — a body, its senses and its marks hold in every epoch; instruments are higher rungs of the same reading.
@@ -260,6 +273,7 @@ mechanics at promotion.
 | 4 | `look` at the lounge cat (or an everyday animal): named outright — familiar to everyone | instant | player |
 | 5 | Stage a lambret in the bar; a newcomer `look`s: *something like a cat* | instant | staged |
 | 6 | Dave (or a staged NPC line) tells; `look` again: *Pilot, a lambret* | instant | staged |
+| 6b | The told player `introduce`s the cat to a second newcomer, who then reads *Pilot, a lambret*; `label` a bush *rose* and a third player reads the label | instant | player |
 | 7 | A second newcomer with natural history raised (staged) `look`s: *a lambret*, untold | instant | staged |
 | 8 | Lights out: the same `look` drops to *some small animal* | instant | player |
 | 9 | Identifying unfamiliar creatures raises natural history in `competence` | short | player |
