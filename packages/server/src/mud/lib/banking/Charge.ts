@@ -74,8 +74,8 @@ export type SettlementMethod =
 
 /**
  * ⭐ Which leg a settlement would clear by, and for how much (first-hour
- * W0): `credential` pays the amount exactly; `cash` pays the whole-zorkmid
- * total (`Coinage.cashTotal`). Read without acting — the same preconditions
+ * W0): `credential` and `cash` both pay the amount exactly — one coin at
+ * the ledger's unit makes any amount (Money Act 4.1). Read without acting — the same preconditions
  * `settle` checks, asked first.
  */
 export interface SettleQuote {
@@ -104,7 +104,6 @@ export interface SettlementReceipt {
  *  - `insufficient-coin` — not enough coin in hand.
  *  - `needs-payee` — cash with no receiver and no account to bridge to.
  *  - `splits-exceed` — the riders are more than the charge.
- *  - `inexact-cash` — the coin in hand cannot make the exact amount.
  *  - `insufficient-funds` — the account cannot cover it.
  *
  * ⭐ Thrown as a `Refusal` (`lib/errors.ts`, failure-model D3) with these
@@ -117,6 +116,5 @@ export type SettleRefusalReason =
   | "insufficient-coin"
   | "needs-payee"
   | "splits-exceed"
-  | "inexact-cash"
   | "insufficient-funds";
 

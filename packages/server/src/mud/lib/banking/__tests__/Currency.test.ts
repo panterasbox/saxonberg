@@ -2,8 +2,8 @@
  * Currency — the registry that holds every currency-intrinsic fact.
  *
  * The load-bearing tests here are the two NEGATIVE ones:
- *   - an unknown denomination **throws** (the retired `?? 1` fallback, whose
- *     silence would revalue a 25-coin to 1 on an unmigrated rename while the
+ *   - an unknown coin entry **throws** (the retired `?? 1` fallback, whose
+ *     silence would revalue a coin on an unmigrated rename while the
  *     conservation audit still passed);
  *   - the record **carries no rate and no cross-currency reference**, which
  *     is what keeps a peg an issuer's promise rather than a world oracle.
@@ -25,10 +25,7 @@ const FIXTURE: CurrencyRecord = {
   issuer: "test-mint",
   governorOffice: "test-mint-governor",
   minorPerUnit: 1,
-  denominations: [
-    { value: 10, massKg: 0.005, label: "chit" },
-    { value: 1, massKg: 0.001 },
-  ],
+  denominations: [{ valueMinor: 1, massKg: 0.001, label: "chit" }],
 };
 
 describe("Currency — the shipped record", () => {
@@ -38,12 +35,10 @@ describe("Currency — the shipped record", () => {
     expect(Currency.has("nope")).toBe(false);
   });
 
-  it("carries the 1/5/25 denomination set with its mass gradient", () => {
+  it("⭐ lists ONE coin: worth a hundredth, weighing 0.02 g (D5, PG1)", () => {
     const record = Currency.of(ZM);
-    expect(record.denominations.map((d) => d.value)).toEqual([25, 5, 1]);
-    expect(record.denominations.map((d) => d.massKg)).toEqual([
-      0.008, 0.004, 0.002,
-    ]);
+    expect(record.denominations.map((d) => d.valueMinor)).toEqual([1]);
+    expect(record.denominations.map((d) => d.massKg)).toEqual([0.00002]);
     // The Compact declines to name its coins — no labels anywhere.
     expect(record.denominations.every((d) => d.label === undefined)).toBe(true);
   });
@@ -54,23 +49,33 @@ describe("Currency — the shipped record", () => {
 });
 
 describe("Currency — valuation never guesses", () => {
-  it("resolves face value and per-coin mass for a real denomination", () => {
-    // A face is whole zorkmids; its value is minor (hundredths).
-    expect(Currency.faceValueOf(ZM, 25)).toBe(2500);
-    expect(Currency.perCoinMass(ZM, 25).rawValue()).toBeCloseTo(0.008);
+  it("resolves the one coin and its entry", () => {
+    expect(Currency.soleDenomination(ZM).valueMinor).toBe(1);
+    expect(Currency.denominationOf(ZM, 1).massKg).toBeCloseTo(0.00002);
   });
 
-  it("⭐ THROWS on an unknown denomination (the retired `?? 1` fallback)", () => {
-    // This is the whole point: valuing an unresolvable coin at 1 launders a
-    // corrupt object into the money supply, and the conservation audit would
-    // pass because its bottom-up term recomputes from the same broken lookup.
-    expect(() => Currency.faceValueOf(ZM, 7)).toThrow(/no denomination 7/);
-    expect(() => Currency.perCoinMass(ZM, 7)).toThrow(/no denomination 7/);
-    expect(() => Currency.faceValueOf("nope", 1)).toThrow(/unknown currency/);
+  it("⭐ THROWS on an unknown entry (the retired `?? 1` fallback)", () => {
+    // Valuing an unresolvable coin at 1 launders a corrupt object into the
+    // money supply, and the conservation audit would pass because its
+    // bottom-up term recomputes from the same broken lookup.
+    expect(() => Currency.denominationOf(ZM, 7)).toThrow(/no coin worth 7/);
+    expect(() => Currency.denominationOf("nope", 1)).toThrow(/unknown currency/);
   });
 
-  it("knows its base coin", () => {
-    expect(Currency.baseDenomination(ZM)).toBe(1);
+  it("⭐ soleDenomination throws when a list holds more than one (D5)", () => {
+    Currency._registerForTesting({
+      ...FIXTURE,
+      key: "twopiece",
+      denominations: [
+        { valueMinor: 5, massKg: 0.004 },
+        { valueMinor: 1, massKg: 0.001 },
+      ],
+    });
+    try {
+      expect(() => Currency.soleDenomination("twopiece")).toThrow(/change-making/);
+    } finally {
+      Currency._resetForTesting();
+    }
   });
 });
 
@@ -114,18 +119,10 @@ describe("Currency — presentation derives, it is never authored", () => {
     expect(() => BankingApi.money(Number.NaN)).toThrow();
   });
 
-  it("describes a coin from (currency, faceValue) with no authored name", () => {
-    expect(Currency.describeDenomination(ZM, 25)).toBe("25-zorkmid piece");
-    expect(Currency.describeDenomination(ZM, 1)).toBe("1-zorkmid piece");
-  });
-
-  it("uses an issuer's label when it chose to name its coins", () => {
-    Currency._registerForTesting(FIXTURE);
-    expect(Currency.describeDenomination("testcoin", 10)).toBe("chit");
-    // …and still derives for the one it left unnamed.
-    expect(Currency.describeDenomination("testcoin", 1)).toBe(
-      "1-testcoin piece"
-    );
+  it("⭐ the fixed render always prints the hundredths — a purse's line", () => {
+    expect(Currency.renderSign(1800, ZM, true)).toBe("⊙18.00");
+    expect(Currency.renderSign(50, ZM, true)).toBe("⊙0.50");
+    expect(Currency.renderSign(1800, ZM)).toBe("⊙18");
   });
 });
 
@@ -152,9 +149,6 @@ describe("⚠⚠ Currency — no rate, no cross-currency reference, permanently"
       }
       for (const denom of record.denominations) {
         for (const key of Object.keys(denom)) {
-          // `value` IS the denomination's own face value — its structural
-          // identity within its own currency, not a rate against another.
-          if (key === "value") continue;
           expect(key).not.toMatch(banned);
         }
       }
@@ -191,14 +185,14 @@ describe("Currency — the compact-currency accessor", () => {
 describe("Currency — the test-only registration seam", () => {
   afterEach(() => Currency._resetForTesting());
 
-  it("refuses a currency with no 1-unit coin (exact change would break)", () => {
+  it("refuses a currency that lists no coin", () => {
     expect(() =>
       Currency._registerForTesting({
         ...FIXTURE,
-        key: "coarse",
-        denominations: [{ value: 5, massKg: 0.004 }],
+        key: "coinless",
+        denominations: [],
       })
-    ).toThrow(/no one-unit coin/);
+    ).toThrow(/lists no coin/);
   });
 
   it("leaves the shipped set alone after a reset", () => {

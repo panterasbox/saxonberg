@@ -272,7 +272,7 @@ suite('Market Street, in the live world', () => {
     expect(app).toMatch(/install Goodkin/i);
     expect((await say(p, 'bank open')).said).toMatch(/open an account with Goodkin/i);
     // Staged: coin in hand (a fresh character has no money — the drive record).
-    await hand(p, '/stuff/thing/Coin', { currency: 'zorkmid', denomination: 1, quantity: 20 });
+    await hand(p, '/stuff/thing/Coin', { currency: 'zorkmid', denomination: 1, quantity: 2000 });
     const { said: put } = await say(p, 'bank deposit coins');
     note('8', `deposit: ${put.slice(0, 160)}`);
     expect(put).not.toMatch(/don't|can't|nothing/i);

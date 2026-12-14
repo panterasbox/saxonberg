@@ -55,15 +55,14 @@ function makeAvatar(path: string): TestAvatar {
 function makeCoinsIn(holder: Stuff, qty: number): Coin {
   const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, "/stuff/thing/Coin");
   c.setMass(Quantity.of(0.01, "kg"));
   // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
   // mechanics and the cash faucet may resize a money stack), so a test
   // building a starting stack writes the field, it does not mint.
-  c.quantity = qty;
+  c.quantity = qty * 100; // `qty` zorkmids, in hundredth pieces (D5)
   ContainmentApi.move(c, holder as never);
   return c;
 }
@@ -133,8 +132,8 @@ describe("Custodial ops — open / deposit / withdraw (AC#4, AC#5)", () => {
     });
 
     // After deposit: vault 100, balance 100 — 1:1.
-    expect(bank.getTillLiquidity().minor).toBe(10000); // 100 one-zorkmid coins, in hundredths
-    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(10000); // 100 one-zorkmid coins, in hundredths
+    expect(bank.getTillLiquidity().minor).toBe(10000); // ⊙100 of coin, in hundredths
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(10000); // ⊙100 of coin, in hundredths
 
     await asOwner(alice, () => bank.withdraw(BankingApi.money(100)));
     // After withdraw: vault 0, balance 0 — 1:1, coin back with alice.
@@ -143,15 +142,14 @@ describe("Custodial ops — open / deposit / withdraw (AC#4, AC#5)", () => {
     const aliceCoins = (alice as Stuff & Container).getContents().filter(
       (s) => s instanceof Coin
     );
-    expect((aliceCoins[0] as Coin).getQuantity()).toBe(100);
+    expect((aliceCoins[0] as Coin).getValueMinor()).toBe(10000);
   });
 
   it("partial withdraw splits the vault, holding 1:1 (clone stubbed)", async () => {
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
       const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, path);
       c.setMass(Quantity.of(0.01, "kg"));

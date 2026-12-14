@@ -18,8 +18,7 @@ import AccountBalance, { type AccountMeta } from "../../../lib/banking/AccountBa
 import SupplyAggregate from "../../../lib/banking/SupplyAggregate";
 import { Account } from "../../../lib/banking/Account";
 import { Money } from "../../../lib/banking/Money";
-import { Coinage } from "../../../lib/banking/Coinage";
-import type { CoinLine, CoinSupply } from "../../../lib/banking/Coinage";
+import type { Cash } from "../../../lib/banking/Cash";
 import { BankTransaction } from "../../../lib/banking/Transaction";
 import type { LedgerLeg } from "../../../lib/banking/Transaction";
 import type { Bank } from "../../../lib/banking/Bank";
@@ -145,7 +144,10 @@ function balanceMinor(accountId: string): number {
   return base + (scopedBalanceOverlay.get(scope)?.get(accountId) ?? 0);
 }
 
-/** The Coin template — the one cash object; cloned per cash issuance. */
+/**
+ * The Coin template — the one cash object; cloned per cash issuance, and
+ * the row live coin is enumerated by (narrowed with `MixinApi.isCash`).
+ */
 const COIN_PATH = "/stuff/thing/Coin";
 
 /**
@@ -198,24 +200,6 @@ async function requireBooksReader(owners: readonly string[]): Promise<void> {
 async function ownerOfAccount(accountId: string): Promise<string> {
   return partyOf(accountId) || ((await accountByIdImpl(accountId))?.owner ?? "");
 }
-
-/** Coin-shaped duck type — avoids importing the Coin class here. */
-interface CashLike {
-  getCurrency(): string;
-  /** Face value in minor units — the denomination's identity. */
-  getDenomination(): number;
-  getQuantity(): number;
-}
-
-function isCashLike(stuff: unknown): stuff is Stuff & Stackable & CashLike {
-  const s = stuff as Partial<CashLike>;
-  return (
-    typeof s?.getCurrency === "function" &&
-    typeof s?.getDenomination === "function" &&
-    MixinApi.isStackable(stuff as Stuff)
-  );
-}
-
 
 /**
  * ⭐ The accounts the warmed index holds that match `pick`, as fresh rows —
@@ -452,64 +436,64 @@ async function ensureVenueAccountImpl(
   return row.accountId;
 }
 
-/**
- * The cash-like contents of a container, grouped per stack. Filtered to one
- * currency: a payer holding two currencies pays in the one the charge names,
- * and a till makes change only out of its own money.
- */
-function cashSupply(holder: Stuff & Container, currency: string): CoinSupply[] {
-  const supply: CoinSupply[] = [];
-  for (const item of holder.getContents()) {
-    if (isCashLike(item) && item.getCurrency() === currency) {
-      supply.push({
-        currency,
-        denomination: item.getDenomination(),
-        quantity: item.getQuantity(),
-      });
-    }
-  }
-  return supply;
+/** One piece's worth of `currency`'s coin, in minor units (D5: the list's one entry). */
+function pieceMinor(currency: string): number {
+  return Currency.soleDenomination(currency).valueMinor;
 }
 
 /**
- * Take exactly the planned coins out of `from`, calling `dispose` on each
- * removed stack/piece. Splits a stack when it holds more than the plan needs.
- * Returns false only if the container didn't actually hold the planned coins
- * (a concurrent-mutation guard; the plan is pre-validated against the supply).
+ * The cash stacks of one currency held directly in `holder`. Filtered to one
+ * currency: a payer holding two pays in the one the charge names, and a till
+ * pays out only its own money.
  */
-async function takeCoins(
+function cashStacks(
+  holder: Stuff & Container,
+  currency: string,
+): (Stuff & Stackable & Cash)[] {
+  const out: (Stuff & Stackable & Cash)[] = [];
+  for (const item of holder.getContents()) {
+    if (MixinApi.isCash(item) && item.getCurrency() === currency) out.push(item);
+  }
+  return out;
+}
+
+/**
+ * Take exactly `value` (minor units) of `currency`'s coin out of `from`,
+ * calling `dispose` on each removed stack or split-off piece. One coin at the
+ * ledger's unit makes any amount, so the only "no" is not holding enough —
+ * answered (false) BEFORE anything is disposed.
+ */
+async function takeCash(
   from: Stuff & Container,
-  plan: readonly CoinLine[],
+  value: number,
+  currency: string,
   dispose: (piece: Stuff & Containable) => void | Promise<void>,
 ): Promise<boolean> {
-  for (const line of plan) {
-    let need = line.count;
-    for (const item of [...from.getContents()]) {
-      if (need <= 0) break;
-      if (!isCashLike(item) || item.getDenomination() !== line.denomination) {
-        continue;
-      }
-      const have = item.getQuantity();
-      if (have <= need) {
-        await dispose(item as unknown as Stuff & Containable);
-        need -= have;
-      } else {
-        const piece = await item.split(need);
-        await dispose(piece as unknown as Stuff & Containable);
-        need = 0;
-      }
+  const per = pieceMinor(currency);
+  if (value <= 0) return true;
+  if (value % per !== 0) return false;
+  let need = value / per;
+  const stacks = cashStacks(from, currency);
+  if (stacks.reduce((sum, c) => sum + c.getQuantity(), 0) < need) return false;
+  for (const stack of stacks) {
+    if (need <= 0) break;
+    const have = stack.getQuantity();
+    if (have <= need) {
+      await dispose(stack as unknown as Stuff & Containable);
+      need -= have;
+    } else {
+      const piece = await stack.split(need);
+      await dispose(piece as unknown as Stuff & Containable);
+      need = 0;
     }
-    if (need > 0) return false;
   }
-  return true;
+  return need === 0;
 }
 
 /**
- * Move coins summing to exactly `value` (minor units) from `from` to `to`,
- * making change largest-first and splitting a stack when it holds more than
- * needed. Used for withdrawal (vault → owner) and cash settlement (payer →
- * payee). Returns false when the source cannot make the value exactly from
- * its denominations (the till-can't-make-change / exact-cash-or-card signal).
+ * Move exactly `value` (minor units) of coin from `from` to `to`, splitting a
+ * stack when it holds more. Used for withdrawal (vault → owner) and cash
+ * settlement (payer → payee). False when `from` holds less.
  */
 async function moveCoins(
   from: Stuff & Container,
@@ -517,29 +501,24 @@ async function moveCoins(
   value: number,
   currency: string,
 ): Promise<boolean> {
-  const plan = Coinage.planSpend(currency, cashSupply(from, currency), value);
-  if (!plan) return false;
-  return takeCoins(from, plan, async (piece) => {
+  return takeCash(from, value, currency, async (piece) => {
     // The ledger has already moved — a purse or a pocket, else set down
     // where they stand; never refused after the ledger, never lost (W8).
     ContainmentApi.move(piece, to);
   });
 }
 
-/** Total cash-like value on hand in a container (Σ face-value × quantity). */
-function cashOnHand(holder: Stuff & Container): number {
+/** The value of `currency`'s coin held directly in a container, in minor units. */
+function cashOnHand(holder: Stuff & Container, currency: string): number {
   let total = 0;
-  for (const item of holder.getContents()) {
-    if (isCashLike(item)) total += Currency.stackValue(item.getCurrency(), item.getDenomination(), item.getQuantity());
-  }
+  for (const stack of cashStacks(holder, currency)) total += stack.getValueMinor();
   return total;
 }
 
 /**
  * Remove exactly `value` (minor units) of cash from `holder`, destroying the
- * coin (it leaves circulation). Returns whether the full value was drained
- * (false when the held denominations can't make it exactly). Used by the
- * on-ledger cash bridge (a cash payment with no physical till): coin is
+ * coin (it leaves circulation). False when the holder holds less. Used by
+ * the on-ledger cash bridge (a cash payment with no physical till): coin is
  * consumed, equal value credited on-ledger — supply-neutral.
  */
 async function drainCoins(
@@ -547,13 +526,7 @@ async function drainCoins(
   value: number,
   currency: string,
 ): Promise<boolean> {
-  const plan = Coinage.planSpend(
-    currency,
-    cashSupply(holder, currency),
-    value,
-  );
-  if (!plan) return false;
-  return takeCoins(holder, plan, (piece) =>
+  return takeCash(holder, value, currency, (piece) =>
     StuffApi.destruct(piece as unknown as Stuff),
   );
 }
@@ -643,12 +616,8 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
   ];
   for (const accountId of sources) {
     if (accountId === null || short <= 0) continue;
-    // ⭐ Cash is whole zorkmids: a branch holding a fraction (a power bill's
-    // hundredths) floats only its whole units — a fractional take threw in
-    // `Coinage.dispense` AFTER the ledger moved (found by the power-utility
-    // drive: `bank withdraw` answered *Coinage.dispense: 761 minor …*).
-    const per = Currency.of(amount.currency).minorPerUnit;
-    const take = Math.floor(Math.min(short, balanceMinor(accountId)) / per) * per;
+    // One coin at the ledger's unit (D5): any amount floats exactly.
+    const take = Math.min(short, balanceMinor(accountId));
     if (take <= 0) continue;
     await disburseImpl(accountId, vault, Money.of(take, amount.currency), "float");
     short -= take;
@@ -954,10 +923,6 @@ async function disburseImpl(
 ): Promise<Stuff> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.disburse: amount must be positive");
-  }
-  // Refused BEFORE the ledger moves: cash is whole zorkmids.
-  if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
-    throw new Error("BankingLogic.disburse: cash is whole zorkmids");
   }
   if (balanceMinor(accountId) < amount.minor) {
     throw new Error(
@@ -1461,15 +1426,14 @@ function autoLinkToWallet(actor: Stuff | null, accountId: string): void {
 }
 
 /**
- * ⭐ The cash leg's preconditions (first-hour W0) — the whole-zorkmid total
- * `amount` comes to in coin, when `payer` holds coin that makes it exactly;
- * else null. `settle`'s cash leg and every quote ask this one function.
+ * ⭐ The cash leg's preconditions (first-hour W0) — the total `amount` comes
+ * to in coin (exactly the amount: one coin at the ledger's unit, D5), when
+ * `payer` holds that much; else null. `settle`'s cash leg and every quote ask
+ * this one function.
  */
 function cashLegTotal(payer: Stuff, amount: Money): number | null {
   if (!MixinApi.isContainer(payer)) return null;
-  const total = Coinage.cashTotal(amount.currency, amount.minor);
-  if (cashOnHand(payer) < total) return null;
-  return Coinage.planSpend(amount.currency, cashSupply(payer, amount.currency), total) ? total : null;
+  return cashOnHand(payer, amount.currency) >= amount.minor ? amount.minor : null;
 }
 
 /**
@@ -1524,8 +1488,9 @@ async function quoteSettleImpl(amount: Money, reader: Stuff | null = null): Prom
 function cashOnHandImpl(holder: Stuff): Money {
   const who = holder.getIdentityPath();
   if (who && PlayerApi.isAvatarIdentityPath(who)) AccessApi.requireReader([who], "accounts-not-yours");
-  const minor = MixinApi.isContainer(holder) ? cashOnHand(holder) : 0;
-  return Money.of(minor, BankingApi.compactCurrency());
+  const currency = BankingApi.compactCurrency();
+  const minor = MixinApi.isContainer(holder) ? cashOnHand(holder, currency) : 0;
+  return Money.of(minor, currency);
 }
 
 /**
@@ -1562,11 +1527,8 @@ async function settleLegs(
     if (!MixinApi.isContainer(payer)) {
       throw new Refusal("cannot-hold-coin");
     }
-    // ⭐ Cash is whole zorkmids: a cash total rounds to the nearest one (a
-    // card pays exact) — the no-penny practice (currency-slate § the
-    // hundredth). The rounded total is what changes hands and what the
-    // bridge credits; the rounding lands on the main payee.
-    const cashTotal = Coinage.cashTotal(charge.amount.currency, charge.amount.minor);
+    // ⭐ One coin at the ledger's unit (D5): coin pays the amount exactly.
+    const cashTotal = charge.amount.minor;
     // Off-ledger handover to a physical receiver (a till, a person's hand).
     if (charge.payeeContainer) {
       const ok = await moveCoins(
@@ -1587,7 +1549,7 @@ async function settleLegs(
       throw new Refusal("needs-payee");
     }
     const payerC = payer as Stuff & Container;
-    if (cashOnHand(payerC) < cashTotal) {
+    if (cashOnHand(payerC, charge.amount.currency) < cashTotal) {
       throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
     }
     const cashSplits = charge.splits ?? [];
@@ -1598,15 +1560,15 @@ async function settleLegs(
     ) {
       throw new Refusal("splits-exceed");
     }
-    // Exact-cash-or-card: consume coins summing to exactly the charge, or
-    // refuse before any ledger leg posts (the caller falls back to the card).
+    // Consume exactly the charge in coin, or refuse before any ledger leg
+    // posts (the caller falls back to the card).
     const drained = await drainCoins(
       payerC,
       cashTotal,
       charge.amount.currency,
     );
     if (!drained) {
-      throw new Refusal("inexact-cash", { amount: charge.amount.render() });
+      throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
     }
     const bridgeLegs: LedgerLeg[] = [];
     const bridgeMain = cashTotal - cashSplitTotal;
@@ -2167,9 +2129,6 @@ async function issueCashImpl(
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.issueCash: amount must be positive");
   }
-  if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
-    throw new Error("BankingLogic.issueCash: cash is whole zorkmids");
-  }
   await postTransaction("mint", [
     {
     currency: amount.currency,
@@ -2185,35 +2144,30 @@ async function issueCashImpl(
 
 /**
  * Put `amount` of coin into `into` — the physical half of a cash movement
- * the ledger has already recorded (a mint to the bridge, or a withdrawal
- * to it). Dispense largest-first: a real till hands out efficient coins
- * (25s, then 5s, then 1s), not a heap of ones. Each denomination is its
- * own stack (they never merge — stack identity is `(currency, denomination)`).
+ * the ledger has already recorded (a mint to the bridge, or a withdrawal to
+ * it). One stack of the currency's one coin (D5); arriving, it merges with
+ * any stack of the same currency already there.
  */
 async function dispenseCoin(into: Stuff & Container, amount: Money): Promise<Stuff> {
-  const lines = Coinage.dispense(amount.currency, amount.minor);
-  let representative: Stuff | null = null;
-  for (const line of lines) {
-    const coin = await StuffApi.clone(COIN_PATH);
-    const stamped = coin as unknown as {
-      currency: string;
-      denomination: number;
-    };
-    stamped.currency = line.currency;
-    stamped.denomination = line.denomination;
-    (coin as unknown as Stackable).setQuantity(line.count);
-    // Cash the ledger has already moved (D-W7a): a purse or a pocket, else
-    // set down where they stand — never refused after the ledger, never lost.
-    const cash = coin as unknown as Stuff & Containable;
-    ContainmentApi.move(cash, into);
-    if (!representative) representative = coin;
+  const per = pieceMinor(amount.currency);
+  if (amount.minor <= 0 || amount.minor % per !== 0) {
+    throw new Error(
+      `BankingLogic.dispenseCoin: ${amount.render()} is not a whole number of coins`,
+    );
   }
-  // `dispense` yields ≥1 line for a positive amount; the largest is returned
-  // as a convenience handle (all stacks are already placed in `into`).
-  return representative as Stuff;
+  const coin = await StuffApi.clone(COIN_PATH);
+  if (!MixinApi.isCash(coin)) {
+    throw new Error(`BankingLogic.dispenseCoin: ${COIN_PATH} is not cash`);
+  }
+  coin.setCurrency(amount.currency);
+  coin.setQuantity(amount.minor / per);
+  // Cash the ledger has already moved (D-W7a): a purse or a pocket, else
+  // set down where they stand — never refused after the ledger, never lost.
+  ContainmentApi.move(coin as unknown as Stuff & Containable, into);
+  return coin;
 }
 
-/** Σ face value of live coin of `currency`, split vault vs circulating. */
+/** Σ value of live coin of `currency`, split vault vs circulating. */
 function liveCoinOf(currency: string): {
   circulating: number;
   vault: number;
@@ -2221,19 +2175,19 @@ function liveCoinOf(currency: string): {
   let circulating = 0;
   let vault = 0;
   for (const coin of StuffApi.findAllByTemplatePath(COIN_PATH)) {
-    if (!isCashLike(coin)) continue;
+    if (!MixinApi.isCash(coin)) continue;
     if (coin.getCurrency() !== currency) continue;
     const container = MixinApi.isContainable(coin)
       ? (coin.getContainer() as unknown as Stuff | null)
       : null;
-    if (container && MixinApi.isBank(container)) vault += Currency.stackValue(coin.getCurrency(), coin.getDenomination(), coin.getQuantity());
-    else circulating += Currency.stackValue(coin.getCurrency(), coin.getDenomination(), coin.getQuantity());
+    if (container && MixinApi.isBank(container)) vault += coin.getValueMinor();
+    else circulating += coin.getValueMinor();
   }
   return { circulating, vault };
 }
 
 /**
- * Σ face value of coin captured inside `holder_snapshots` for `currency`.
+ * Σ value of coin captured inside `holder_snapshots` for `currency`.
  *
  * ⚠⚠ **This is the term the audit was missing.** `findAllByTemplatePath`
  * reads the in-memory index, so it sees live instances only — and a
@@ -2268,10 +2222,9 @@ async function snapshotCoinOf(currency: string): Promise<number> {
     const obj = node as Record<string, unknown>;
     if (obj.templatePath === COIN_PATH) {
       const fields = collectCoinFields(obj);
-      if (fields.currency === currency && typeof fields.denomination === "number") {
-        total +=
-          Currency.faceValueOf(currency, fields.denomination) *
-          (fields.quantity ?? 1);
+      if (fields.currency === currency) {
+        // One coin at the ledger's unit (D5); W7 reads each entry's own.
+        total += pieceMinor(currency) * (fields.quantity ?? 1);
       }
     }
     for (const value of Object.values(obj)) visit(value);
@@ -2283,21 +2236,17 @@ async function snapshotCoinOf(currency: string): Promise<number> {
   return total;
 }
 
-/** Pull a captured coin's identity fields out of an opaque snapshot entry. */
+/** Pull a captured coin's currency and size out of an opaque snapshot entry. */
 function collectCoinFields(entry: Record<string, unknown>): {
   currency?: string;
-  denomination?: number;
   quantity?: number;
 } {
-  const out: { currency?: string; denomination?: number; quantity?: number } = {};
+  const out: { currency?: string; quantity?: number } = {};
   const scan = (node: unknown): void => {
     if (!node || typeof node !== "object") return;
     const obj = node as Record<string, unknown>;
     if (typeof obj.currency === "string" && out.currency === undefined) {
       out.currency = obj.currency;
-    }
-    if (typeof obj.denomination === "number" && out.denomination === undefined) {
-      out.denomination = obj.denomination;
     }
     if (typeof obj.quantity === "number" && out.quantity === undefined) {
       out.quantity = obj.quantity;
@@ -3140,7 +3089,7 @@ export class BankingLogic extends ApiLogic {
     bank: Stuff & Bank,
     coinStack: Stuff & Stackable,
   ): Promise<void> {
-    if (!isCashLike(coinStack)) {
+    if (!MixinApi.isCash(coinStack)) {
       throw new Error("BankingLogic.deposit: that isn't cash");
     }
     const owner = actingActorKey();
@@ -3148,7 +3097,7 @@ export class BankingLogic extends ApiLogic {
     if (!account) {
       throw new Error("BankingLogic.deposit: no account here — open one first");
     }
-    const value = Currency.stackValue(coinStack.getCurrency(), coinStack.getDenomination(), coinStack.getQuantity());
+    const value = coinStack.getValueMinor();
     // Coin physically enters the vault (merges with any resting stack); the
     // balance is credited — the two cancel (supply-neutral cash bridge).
     ContainmentApi.move(
@@ -3178,9 +3127,6 @@ export class BankingLogic extends ApiLogic {
     const account = await accountAtImpl(owner, bank.getBank());
     if (!account) {
       throw new Error("BankingLogic.withdraw: no account here");
-    }
-    if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
-      throw new Error("BankingLogic.withdraw: cash is whole zorkmids");
     }
     {
       const frozen = await frozenReasonOf(account.accountId);
@@ -3235,24 +3181,9 @@ export class BankingLogic extends ApiLogic {
     if (!principal || !MixinApi.isContainer(principal)) {
       throw new Error("BankingLogic.withdraw: nowhere to hand the cash");
     }
-    // Dispense largest-first, bounded by the till's denominations. The till
-    // can hold enough total value yet be unable to make the amount *exactly*
-    // (e.g. only 25s for a 10-credit pull) — a distinct, diegetic refusal from
-    // till-low, checked before the ledger moves so the debit never outruns the
-    // coin. Exact-cash-or-card: push the customer onto card / transfer.
+    // One coin at the ledger's unit (D5): a till holding the amount pays it
+    // exactly — there is no change to make.
     const bankContainer = bank as unknown as Stuff & Container;
-    if (
-      Coinage.planSpend(
-        amount.currency,
-        cashSupply(bankContainer, amount.currency),
-        amount.minor,
-      ) === null
-    ) {
-      throw new Error(
-        `BankingLogic.withdraw: the branch can't make ${amount.render()} ` +
-          `in exact change right now (try a card payment or transfer)`,
-      );
-    }
     await postTransaction("withdraw", [
       {
       currency: amount.currency,

@@ -32,4 +32,4 @@ articles:
           says.
         enforcement: wall
         cites: [conservation-of-money/1.3]
-        deliberation: ["Currency.faceValueOf — an unresolved (currency, denomination) throws"]
+        deliberation: ["CashMixin.getValueMinor — a coin whose currency entry does not resolve throws"]

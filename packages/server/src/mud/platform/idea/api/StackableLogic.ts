@@ -20,6 +20,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { MessageApi } from '../../../api/message';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
+import { Currency } from '../../../lib/banking/Currency';
 import type {
   ApplyQuantityResult,
   StackActionResult,
@@ -221,9 +222,17 @@ export class StackableLogic extends ApiLogic {
 
     const isCount = quantity.value.kind === 'count';
     const isStrict = quantity.mode === 'strict';
-    const requested = isCount
-      ? (quantity.value as { kind: 'count'; n: number }).n
+    // ⭐ Coin is named by VALUE (money-sweep PG2): a count of cash is read
+    // as the pieces that make that amount. A count that names no whole
+    // number of pieces matches nothing, as a fraction always did.
+    const pieces = isCount
+      ? piecesFor(candidates, (quantity.value as { kind: 'count'; n: number }).n)
       : Infinity;
+    if (pieces === null) {
+      notes.push({ kind: 'empty-result', field, query: opts.query ?? '' });
+      return { ok: false, applied: 0, status: 'declined', notes, payloads };
+    }
+    const requested = pieces;
 
     // Strict pre-check: under count + strict, sum total available units
     // and decline if short. The action never runs in that case.
@@ -323,6 +332,37 @@ export class StackableLogic extends ApiLogic {
 // ---------------------------------------------------------------------------
 // Helpers (module-private, off-class, not part of the public surface).
 // ---------------------------------------------------------------------------
+
+
+/**
+ * ⭐ The pieces a typed count names (money-sweep PG2). Cash is named by
+ * value: when every candidate is coin of one currency, `n` is an amount in
+ * that currency's units (`50` zorkmids, `0.5` a half), and the answer is the
+ * pieces of its one coin that make it. Anything else counts units as ever.
+ * Null when the count names no whole number of pieces.
+ */
+function piecesFor(candidates: readonly Stuff[], n: number): number | null {
+  const currency = candidates.every((c) => MixinApi.isCash(c))
+    ? cashCurrencyOf(candidates)
+    : null;
+  if (currency === null) return Number.isInteger(n) ? n : null;
+  const record = Currency.of(currency);
+  const exact = (n * record.minorPerUnit) / Currency.soleDenomination(currency).valueMinor;
+  const whole = Math.round(exact);
+  return Math.abs(exact - whole) < 1e-6 && whole > 0 ? whole : null;
+}
+
+/** The one currency every cash candidate shares, else null. */
+function cashCurrencyOf(candidates: readonly Stuff[]): string | null {
+  let currency: string | null = null;
+  for (const c of candidates) {
+    if (!MixinApi.isCash(c)) return null;
+    const own = c.getCurrency();
+    if (!own || (currency !== null && own !== currency)) return null;
+    currency = own;
+  }
+  return currency;
+}
 
 /**
  * Per-candidate unit contribution: a stackable's full quantity, else

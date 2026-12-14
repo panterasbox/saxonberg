@@ -63,15 +63,14 @@ async function fundedPayer(
 function coinsIn(holder: Stuff, qty: number): Coin {
   const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, "/stuff/thing/Coin");
   c.setMass(Quantity.of(0.01, "kg"));
   // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
   // mechanics and the cash faucet may resize a money stack), so a test
   // building a starting stack writes the field, it does not mint.
-  c.quantity = qty;
+  c.quantity = qty * 100; // `qty` zorkmids, in hundredth pieces (D5)
   ContainmentApi.move(c, holder as never);
   return c;
 }
@@ -88,8 +87,7 @@ function stubCoinClone(): void {
   vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
     const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, path);
     c.setMass(Quantity.of(0.01, "kg"));
@@ -115,7 +113,7 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
     const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
 
     const charge: Charge = {
-      amount: BankingApi.money(40), // cash is whole zorkmids
+      amount: BankingApi.money(40),
       reason: "drinks",
       presented: false,
       payeeAccountId: "",
@@ -129,7 +127,7 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
     const bobCoins = (bob as Stuff & Container).getContents().filter(
       (s) => s instanceof Coin
     ) as Coin[];
-    expect(bobCoins.reduce((n, c) => n + c.getQuantity(), 0)).toBe(40);
+    expect(bobCoins.reduce((n, c) => n + c.getValueMinor(), 0) / 100).toBe(40);
     // off-ledger: total supply unchanged (coin only moved)
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore);
   });
@@ -191,7 +189,7 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
     await asOwner(alice, () =>
       BankingApi.settle(
         {
-          amount: BankingApi.money(30), // cash is whole zorkmids
+          amount: BankingApi.money(30),
           reason: "cash gift",
           presented: false,
           payeeAccountId: bobAcct,
@@ -204,7 +202,7 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
     const bobCoins = (bob as Stuff & Container).getContents().filter(
       (s) => s instanceof Coin
     ) as Coin[];
-    expect(bobCoins.reduce((n, c) => n + c.getQuantity(), 0)).toBe(30);
+    expect(bobCoins.reduce((n, c) => n + c.getValueMinor(), 0) / 100).toBe(30);
   });
 
   it("routes a remittance split to a third account, conserving", async () => {

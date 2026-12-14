@@ -138,7 +138,7 @@ test('the launch world: lounge, the bar, Dave\'s ticket, Market Street and home 
     honest(await sayAwaiting(page, 'go north', /\S/), 'go north (Goodkin\'s)');
     honest(await sayAwaiting(page, 'apps install goodkin', /install Goodkin/i), 'apps install goodkin');
     honest(await sayAwaiting(page, 'bank open', /open an account with Goodkin/i), 'bank open');
-    await route('/auth/test-hand', { handle, template: '/stuff/thing/Coin', data: { currency: 'zorkmid', denomination: 1, quantity: 5 } });
+    await route('/auth/test-hand', { handle, template: '/stuff/thing/Coin', data: { currency: 'zorkmid', denomination: 1, quantity: 500 } });
     honest(await sayAwaiting(page, 'bank deposit coins', /deposit/i), 'bank deposit coins');
     honest(await sayAwaiting(page, 'bank balance', /balance is 5 zorkmids/i), 'bank balance');
 

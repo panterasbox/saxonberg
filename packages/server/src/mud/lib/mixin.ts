@@ -601,6 +601,8 @@ export const Mixins = {
   Persistable: 'PersistableMixin',
   Forkable: 'ForkableMixin',
   Stackable: 'StackableMixin',
+  /** ⭐ Conserved bearer value — a stack that is money (lib/banking/Cash.ts). */
+  Cash: 'CashMixin',
   /** Where a piece of matter was taken from — the provenance stamp. */
   Sampled: 'SampledMixin',
   Bulkable: 'BulkableMixin',

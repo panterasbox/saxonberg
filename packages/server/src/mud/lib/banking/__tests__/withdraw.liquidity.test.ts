@@ -6,7 +6,7 @@
  */
 
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Currency, BankingApi } from "../../../api/banking";
 import { Money } from "../Money";
 import BankCounter from "../../../platform/thing/BankCounter";
@@ -15,6 +15,7 @@ import { Idea } from "../../stuff/Idea";
 import { ContainerMixin } from "../../spatial/Container";
 import { ContainableMixin } from "../../spatial/Containable";
 import { ContainmentApi } from "../../../api/containment";
+import { StuffApi } from "../../../api/stuff";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import { Quantity } from "../../quantity";
 import type { Stuff } from "../../stuff/Stuff";
@@ -88,15 +89,14 @@ describe("Withdraw — till-liquidity bound (AC#13)", () => {
     // Float the branch with 50 physical coins (the till) ...
     const float = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, "/stuff/thing/Coin");
     float.setMass(Quantity.of(0.01, "kg"));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    float.quantity = 50;
+    float.quantity = 5000; // ⊙50, in hundredth pieces (D5)
     ContainmentApi.move(float, bank as never);
     // ... and credit a larger balance with no further cash.
     await BankingApi.mint(accountId, BankingApi.money(1000));
@@ -113,19 +113,25 @@ describe("Withdraw — till-liquidity bound (AC#13)", () => {
   });
 });
 
-describe("⭐ cash is whole zorkmids — refused before the ledger moves (power-utility drive)", () => {
+describe("⭐ one coin at the ledger's unit — any amount pays out exactly (D5)", () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     installBankingHarness();
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
   });
-  afterEach(() => teardownBankingHarness());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    teardownBankingHarness();
+  });
 
-  it("disburse refuses a fraction and leaves the account untouched", async () => {
+  it("disburse pays a fraction of a zorkmid in coin, exactly", async () => {
+    // The power-utility drive's ⊙7.61: once refused as "cash is whole
+    // zorkmids"; one coin worth a hundredth makes it exactly.
     const bank = makeBank();
     await BankingApi.mint("acct:branch", Money.of(761, BankingApi.compactCurrency()));
-    await expect(
-      BankingApi.disburse("acct:branch", bank as never, Money.of(761, BankingApi.compactCurrency()), "float"),
-    ).rejects.toThrow(/cash is whole zorkmids/);
-    expect(asSystem(() => BankingApi.balanceOf("acct:branch")).minor).toBe(761);
+    await BankingApi.disburse("acct:branch", bank as never, Money.of(761, BankingApi.compactCurrency()), "float");
+    expect(asSystem(() => BankingApi.balanceOf("acct:branch")).minor).toBe(0);
+    expect(bank.getTillLiquidity().minor).toBe(761);
   });
 });

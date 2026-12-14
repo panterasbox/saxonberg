@@ -125,15 +125,14 @@ describe("Banking controllers — verb wiring", () => {
     ContainmentApi.move(bank, loc);
     const coins = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, "/stuff/thing/Coin");
     coins.setMass(Quantity.of(0.01, "kg"));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coins.quantity = 100;
+    coins.quantity = 10000; // ⊙100, in hundredth pieces (D5)
     ContainmentApi.move(coins, giver);
 
     const runBank = (m: Record<string, unknown>, verb: string) =>
@@ -156,7 +155,7 @@ describe("Banking controllers — verb wiring", () => {
       { subcommand: "deposit", coins: { stuff: coins, raw: "coins" } as MqlOneResult },
       "bank"
     );
-    // 100 one-zorkmid coins = 10000 minor (the hundredth); `withdraw 100` types zorkmids.
+    // ⊙100 of coin = 10000 minor (the hundredth); `withdraw 100` types zorkmids.
     expect(asSystem(() => BankingApi.balanceOf(accountId!)).minor).toBe(10000);
     expect(bank.getTillLiquidity().minor).toBe(10000);
 
@@ -178,15 +177,14 @@ describe("Banking controllers — verb wiring", () => {
     ContainmentApi.move(bank, loc);
     const coins = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, "/stuff/thing/Coin");
     coins.setMass(Quantity.of(0.01, "kg"));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coins.quantity = 100;
+    coins.quantity = 10000; // ⊙100, in hundredth pieces (D5)
     ContainmentApi.move(coins, giver);
 
     const runBank = (m: Record<string, unknown>, verb: string) =>

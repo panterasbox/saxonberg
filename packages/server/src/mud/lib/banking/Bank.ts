@@ -37,7 +37,6 @@ import type { VetoResult } from "../errors";
 import { Money } from "./Money";
 import { Terms } from "./Terms";
 import type { TermsData } from "./Terms";
-import { Currency } from "./Currency";
 import { StuffApi } from "../../api/stuff";
 import type { Stackable } from "../stuff/Stackable";
 // eslint-disable-next-line no-restricted-imports -- the F4 branch face: a bank's deposit()/withdraw() forward into the banking logic singleton exactly as the api/banking facade does (the Combustible/Energized precedent)
@@ -87,24 +86,6 @@ export interface Bank {
   /** Close the vault-disbursement window. */
   _endDisbursing(): void;
 }
-
-/** Coin-shaped duck type — avoids a lib→obj import of the Coin class. */
-interface CashLike {
-  getCurrency(): string;
-  /** Face value in minor units — the denomination's identity. */
-  getDenomination(): number;
-  getQuantity(): number;
-}
-
-function isCashLike(stuff: unknown): stuff is CashLike {
-  const s = stuff as Partial<CashLike>;
-  return (
-    typeof s?.getCurrency === "function" &&
-    typeof s?.getDenomination === "function" &&
-    MixinApi.isStackable(stuff as Stuff)
-  );
-}
-
 
 export function BankMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   class BankMixin extends Base implements Bank {
@@ -178,7 +159,7 @@ export function BankMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     public getTillLiquidity(): Money {
       let total = 0;
       for (const item of (this as unknown as Stuff & Container).getContents()) {
-        if (isCashLike(item)) total += Currency.stackValue(item.getCurrency(), item.getDenomination(), item.getQuantity());
+        if (MixinApi.isCash(item)) total += item.getValueMinor();
       }
       return Money.of(total, BankingApi.compactCurrency());
     }
@@ -210,7 +191,7 @@ export function BankMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
     public canRemoveContainable(thing: Stuff & Containable): VetoResult {
       if (this._disbursing) return { ok: true };
-      if (isCashLike(thing)) {
+      if (MixinApi.isCash(thing)) {
         return {
           ok: false,
           reason: "The till is secured — withdraw through the teller.",

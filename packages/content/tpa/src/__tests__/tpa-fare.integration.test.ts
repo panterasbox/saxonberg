@@ -232,8 +232,7 @@ describe("TPA fare settlement (integration)", () => {
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
       const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, path);
       c.setMass(Quantity.of(0.01, "kg"));

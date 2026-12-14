@@ -41,11 +41,11 @@ class Coin extends StackableMixin(ContainableMixin(NamedMixin(Idea))) {
     quantity: { persistent: true },
     name: { persistent: true },
     tarnished: { persistent: true, stackIdentity: true },
-    denomination: { persistent: true, stackIdentity: true },
+    metal: { persistent: true, stackIdentity: true },
   };
 
   public tarnished: boolean = false;
-  public denomination: 'gold' | 'silver' | 'copper' = 'copper';
+  public metal: 'gold' | 'silver' | 'copper' = 'copper';
 }
 
 class PlainItem extends ContainableMixin(NamedMixin(Idea)) {
@@ -58,11 +58,11 @@ class TestContainer extends ContainerMixin(ContainableMixin(Idea)) {
 
 const COIN_PATH = '/obj/item/Coin';
 
-function makeCoinAt(path: string, qty: number, denom: Coin['denomination'] = 'copper'): Coin {
+function makeCoinAt(path: string, qty: number, metal: Coin['metal'] = 'copper'): Coin {
   const c = makeStuffAtPath(() => {
     const coin = new Coin();
     coin.setName('coin');
-    coin.denomination = denom;
+    coin.metal = metal;
     return coin;
   }, path);
   c.setQuantity(qty);
@@ -152,7 +152,7 @@ describe('StackableApi.split', () => {
     expect(source.getQuantity()).toBe(7);
     expect((splitoff as Coin).getContainer()).toBe(env);
     expect((splitoff as Coin).tarnished).toBe(true);
-    expect((splitoff as Coin).denomination).toBe('gold');
+    expect((splitoff as Coin).metal).toBe('gold');
   });
 
   it('returns source unchanged for whole-stack split (short circuit)', async () => {

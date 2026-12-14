@@ -1,9 +1,9 @@
 /**
- * Coin — the physical cash object. Covers the AC#1 guarantees:
- *   - it is a Stackable with mass (count / split / merge work);
- *   - a stack's total mass = per-coin mass × quantity, where the per-coin mass
- *     is DERIVED from `(currency, denomination)` ({@link Currency.perCoinMass})
- *     so a 25-value coin is heavier per coin than a 1-value piece;
+ * Coin — the physical cash object. Covers the AC#1 guarantees and D5:
+ *   - it is a cash Stackable with mass (count / split / merge work);
+ *   - one coin at the ledger's unit: a stack is worth its pieces × one
+ *     hundredth and weighs 0.02 g a piece (PG1) — ⊙500 weighs 1 kg;
+ *   - it presents by value — `a purse of coin (⊙18.00)`;
  *   - a large stack measurably reduces carry capacity through the shipped
  *     `LoadBearing` gauge (the cap on cash is the honest physics).
  */
@@ -29,24 +29,21 @@ import { bearerCreature } from "../../lib/encumbrance/__tests__/encumbrance-fixt
 
 const COIN_PATH = "/stuff/thing/Coin";
 
-// Per-coin masses, mirroring Coinage.DENOMINATIONS (kg).
-const CREDIT_KG = 0.002;
-const CROWN_KG = 0.004;
-const SOVEREIGN_KG = 0.008;
+/** One piece's mass (kg): 0.02 g (PG1). */
+const PIECE_KG = 0.00002;
 
 class TestContainer extends ContainerMixin(ContainableMixin(Idea)) {
   static _mixinName = "TestContainer";
 }
 
 /**
- * A registered Coin stack of `qty` of `denom`. Per-coin mass is derived from
- * the denomination (not set here) — that is the point of the coinage model.
+ * A registered Coin stack of `qty` pieces (hundredths). Mass and value are
+ * derived from the currency's coin list — that is the point of the model.
  */
-function makeCoins(qty: number, denom = 1, currency = "zorkmid"): Coin {
+function makeCoins(qty: number, currency = "zorkmid"): Coin {
   const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = currency;
-    coin.denomination = denom;
+    coin.setCurrency(currency);
     return coin;
   }, COIN_PATH);
   // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
@@ -64,8 +61,9 @@ describe("Coin — composition", () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  it("is Stackable, Tangible, and Containable", () => {
+  it("is Cash, Stackable, Tangible, and Containable", () => {
     const c = makeCoins(1);
+    expect(MixinApi.isCash(c)).toBe(true);
     expect(MixinApi.isStackable(c)).toBe(true);
     expect(MixinApi.hasMixin(c, Mixins.Stackable)).toBe(true);
     expect(MixinApi.isTangible(c)).toBe(true);
@@ -74,33 +72,37 @@ describe("Coin — composition", () => {
     expect(MixinApi.isContainer(c)).toBe(false);
   });
 
-  it("counts: getQuantity reflects the stack size", () => {
-    const c = makeCoins(50);
-    expect(c.getQuantity()).toBe(50);
-    expect(c.getDenomination()).toBe(1);
+  it("⭐ is worth its pieces at one hundredth each (D5)", () => {
+    const c = makeCoins(2000);
+    expect(c.getQuantity()).toBe(2000);
+    expect(c.getValueMinor()).toBe(2000); // ⊙20.00
   });
 });
 
-describe("Coin — mass scales with the stack and the denomination", () => {
+describe("Coin — presents by value, never by count", () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  it("getMass() = per-coin (denomination) mass × quantity", () => {
-    expect(makeCoins(1).getMass().rawValue()).toBeCloseTo(CREDIT_KG);
-    expect(makeCoins(1000).getMass().rawValue()).toBeCloseTo(
-      1000 * CREDIT_KG, // 2 kg
-    );
+  it("⭐ a purse reads its value to the hundredth", () => {
+    expect(makeCoins(1800).getPresentation()).toBe("a purse of coin (⊙18.00)");
+    expect(makeCoins(50).getPresentation()).toBe("a purse of coin (⊙0.50)");
+    expect(makeCoins(1).getPresentation()).toBe("a purse of coin (⊙0.01)");
   });
 
-  it("a higher denomination is heavier per coin, lighter per unit", () => {
-    // 25 zorkmids: one 25-coin (8 g) vs twenty-five 1-coins (50 g).
-    const oneSovereign = makeCoins(1, 25).getMass().rawValue();
-    const twentyFiveCredits = makeCoins(25).getMass().rawValue();
-    expect(oneSovereign).toBeCloseTo(SOVEREIGN_KG);
-    expect(twentyFiveCredits).toBeCloseTo(25 * CREDIT_KG);
-    expect(oneSovereign).toBeLessThan(twentyFiveCredits); // value-density
-    // Crown sits between.
-    expect(makeCoins(1, 5).getMass().rawValue()).toBeCloseTo(CROWN_KG);
+  it("answers to the currency's words", () => {
+    const words = makeCoins(100).getKeywords();
+    expect(words).toEqual(expect.arrayContaining(["zorkmid", "zorkmids", "purse"]));
+  });
+});
+
+describe("Coin — mass scales with value (PG1)", () => {
+  beforeEach(() => installV1QuantityMarshallers());
+  afterEach(() => StuffApi.clearAll());
+
+  it("getMass() = 0.02 g × pieces: ⊙20 is 40 g, ⊙500 is 1 kg", () => {
+    expect(makeCoins(1).getMass().rawValue()).toBeCloseTo(PIECE_KG, 8);
+    expect(makeCoins(2000).getMass().rawValue()).toBeCloseTo(0.04, 6);
+    expect(makeCoins(50_000).getMass().rawValue()).toBeCloseTo(1, 6);
   });
 });
 
@@ -111,41 +113,31 @@ describe("Coin — split / merge", () => {
     StuffApi.clearAll();
   });
 
-  it("splits a stack, preserving the per-coin (denomination) mass", async () => {
+  it("splits a stack, preserving the currency and the per-piece mass", async () => {
     // split clones at the source's templatePath; stub clone so the unit
     // test doesn't need the domain collection (the stack.test precedent).
-    // No setMass needed — mass derives from the copied `denomination`.
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
-      return makeStuffAtPath(() => {
-    const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
-    return coin;
-  }, path);
+      return makeStuffAtPath(() => new Coin(), path);
     }) as unknown as typeof StuffApi.clone);
 
-    const stack = makeCoins(100, 25);
+    const stack = makeCoins(2000);
     const env = makeStuff(() => new TestContainer());
     ContainmentApi.move(stack, env);
 
-    const splitoff = await asApiCaller(() => stack.split(30));
-    expect((splitoff as Coin).getQuantity()).toBe(30);
-    expect(stack.getQuantity()).toBe(70);
-    expect((splitoff as Coin).getDenomination()).toBe(25);
-    // per-coin mass intact → stack masses reflect the new counts
-    expect((splitoff as Coin).getMass().rawValue()).toBeCloseTo(
-      30 * SOVEREIGN_KG,
-    );
-    expect(stack.getMass().rawValue()).toBeCloseTo(70 * SOVEREIGN_KG);
+    const splitoff = await asApiCaller(() => stack.split(200));
+    expect((splitoff as Coin).getQuantity()).toBe(200);
+    expect(stack.getQuantity()).toBe(1800);
+    expect((splitoff as Coin).getCurrency()).toBe("zorkmid");
+    expect((splitoff as Coin).getValueMinor()).toBe(200);
+    expect(stack.getValueMinor()).toBe(1800);
+    expect((splitoff as Coin).getMass().rawValue()).toBeCloseTo(200 * PIECE_KG, 8);
+    expect(stack.getMass().rawValue()).toBeCloseTo(1800 * PIECE_KG, 8);
   });
 
-  it("merges same-denomination stacks; refuses different denominations", () => {
+  it("merges stacks of one currency", () => {
     const a = makeCoins(10);
     const b = makeCoins(5);
     expect(a.canMergeWith(b)).toBe(true);
-
-    const other = makeCoins(5, 5);
-    expect(a.canMergeWith(other)).toBe(false);
   });
 });
 
@@ -153,22 +145,22 @@ describe("Coin — mass → encumbrance coupling (AC#1)", () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  it("a large stack measurably reduces carry capacity headroom", () => {
+  it("⭐ ⊙500 in coin moves the encumbrance gauge", () => {
     // ⭐ Nothing sits loose on a body (size and carrying, the W7 flip): a
     // raw move onto a body is the `loose-on-body` veto. Each stack is
-    // received into a hand — the seat asks no weight, so the 200 kg stack
-    // is held and charged like the small one.
-    const small = bearerCreature(70);
-    small.seatInSlot(makeCoins(10), "hand:left");
-    const smallRatio = small.getLoadRatio();
+    // received into a hand — the seat asks no weight.
+    const light = bearerCreature(70);
+    light.seatInSlot(makeCoins(100), "hand:left"); // ⊙1, 2 g
+    const lightRatio = light.getLoadRatio();
 
+    const heavy = bearerCreature(70);
+    heavy.seatInSlot(makeCoins(50_000), "hand:left"); // ⊙500, 1 kg
+    expect(heavy.getLoadRatio()).toBeGreaterThan(lightRatio);
+  });
+
+  it("a fortune in coin blows past carry capacity", () => {
     const big = bearerCreature(70);
-    big.seatInSlot(makeCoins(100_000), "hand:left"); // 200 kg of coin
-    const bigRatio = big.getLoadRatio();
-
-    // Same bearer physiology; only the coin count differs. The heavy stack
-    // drives the load ratio far higher — the honest physics is the cap.
-    expect(bigRatio).toBeGreaterThan(smallRatio);
-    expect(bigRatio).toBeGreaterThan(1); // 200 kg blows past carry capacity
+    big.seatInSlot(makeCoins(10_000_000), "hand:left"); // ⊙100,000 — 200 kg
+    expect(big.getLoadRatio()).toBeGreaterThan(1);
   });
 });

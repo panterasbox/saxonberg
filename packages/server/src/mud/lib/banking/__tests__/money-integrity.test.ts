@@ -60,8 +60,8 @@ describe("⚠⚠ setQuantity on a coin is gated — no minting by assignment", (
   });
 
   // The positive direction — that the gate still ADMITS the stack mechanics —
-  // is covered by `obj/__tests__/Coin.test.ts` ("splits a stack, preserving
-  // the per-coin mass" / "merges same-denomination stacks"), which already
+  // is covered by `platform/__tests__/Coin.test.ts` (the split and merge
+  // cases), which already
   // carries the clone stub and container scaffolding a real split needs.
   // Those tests exercise the same gated method through `StackableApi`, so a
   // gate that denied a legitimate caller would fail there, loudly.
@@ -70,10 +70,13 @@ describe("⚠⚠ setQuantity on a coin is gated — no minting by assignment", (
     // @Unshadowable: a polymorph/disguise shadow must not be able to
     // reintroduce an ungated path to the same field.
     const stack = makeCoins(5);
-    const descriptor = Object.getOwnPropertyDescriptor(
-      Object.getPrototypeOf(stack),
-      "setQuantity"
-    );
+    // The gated override lives on `CashMixin` (one step up from `Coin`).
+    let proto: object | null = Object.getPrototypeOf(stack);
+    let descriptor: PropertyDescriptor | undefined;
+    while (proto && !descriptor) {
+      descriptor = Object.getOwnPropertyDescriptor(proto, "setQuantity");
+      proto = Object.getPrototypeOf(proto);
+    }
     expect(descriptor).toBeDefined();
   });
 });
@@ -91,12 +94,12 @@ describe("Coin identity includes the currency — no invisible mint by merge", (
       issuer: "test-mint",
       governorOffice: "test-mint-governor",
       minorPerUnit: 1,
-      denominations: [{ value: 1, massKg: 0.001 }],
+      denominations: [{ valueMinor: 1, massKg: 0.001 }],
     });
     try {
       const zorkmids = makeCoins(10, 1, "zorkmid");
       const testcoins = makeCoins(10, 1, "testcoin");
-      // Same face value, same template — different money. Merging them would
+      // Same coin value, same template — different money. Merging them would
       // create value out of a merge, with no ledger row and no error.
       expect(zorkmids.canMergeWith(testcoins)).toBe(false);
       expect(testcoins.canMergeWith(zorkmids)).toBe(false);
@@ -105,7 +108,7 @@ describe("Coin identity includes the currency — no invisible mint by merge", (
     }
   });
 
-  it("still merges same-currency, same-denomination stacks", () => {
+  it("still merges same-currency stacks of the one coin", () => {
     expect(makeCoins(10).canMergeWith(makeCoins(5))).toBe(true);
   });
 });
@@ -125,8 +128,9 @@ describe("An unresolvable coin throws rather than being valued at 1", () => {
     expect(blank.getPresentation()).toBe("a blank coin");
   });
 
-  it("throws for a denomination that is not in the currency's table", () => {
+  it("throws for an entry that is not on the currency's coin list", () => {
     const bogus = makeCoins(1, 7);
-    expect(() => bogus.getMass()).toThrow(/no denomination 7/);
+    expect(() => bogus.getMass()).toThrow(/no coin worth 7/);
+    expect(() => bogus.getValueMinor()).toThrow(/no coin worth 7/);
   });
 });

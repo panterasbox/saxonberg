@@ -45,9 +45,9 @@ class Coin extends StackableMixin(ContainableMixin(NamedMixin(Idea))) {
   static fieldMeta: FieldMeta = {
     quantity: { persistent: true },
     name: { persistent: true },
-    denomination: { persistent: true, stackIdentity: true },
+    metal: { persistent: true, stackIdentity: true },
   };
-  public denomination: 'gold' | 'silver' | 'copper' = 'copper';
+  public metal: 'gold' | 'silver' | 'copper' = 'copper';
 }
 
 class Sword extends ContainableMixin(NamedMixin(Idea)) {

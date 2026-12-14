@@ -1,12 +1,13 @@
 /**
  * Currency — the one place every currency-intrinsic fact lives.
  *
- * A currency is its **denomination table** (face value ⊕ per-coin mass, and
- * an optional issuer-chosen coin name), its **render vocabulary**, and its
- * **issuer** (who may mint it, and which office governs that). Nothing else.
+ * A currency is its **coin list** (each entry a value in minor units ⊕ a
+ * per-coin mass, and an optional issuer-chosen coin name), its **render
+ * vocabulary**, and its **issuer** (who may mint it, and which office
+ * governs that). Nothing else.
  *
  * ⚠⚠ **This record carries no rate, and no reference to another currency —
- * permanently.** A `pegRate` field beside the denominations would be the
+ * permanently.** A `pegRate` field beside the coin list would be the
  * world-oracle shape: every reader of the currency would get an
  * authoritative cross-currency rate for free, which makes a price a
  * *property of a thing* rather than *an event between two parties*
@@ -16,47 +17,40 @@
  * the money. See docs/slates/society/currency-slate.md § *A peg is a
  * promise, not a rate*.
  *
- * **Denomination identity is `(currency, faceValue)`** — structural, not an
- * authored name. `zorkmid` is the only authored money noun in the game;
- * coins present as *"a 25-zorkmid piece"*, derived. The optional `label` is
- * for an issuer who wants named coins (a corpo scrip will; the Compact does
- * not). Culture supplies "fiver".
+ * ⭐⭐ **One coin, at the ledger's unit** (money-sweep D5, Money Act 4.1).
+ * The zorkmid's list holds ONE entry: a piece worth one hundredth, weighing
+ * 0.02 g. With one piece every amount pays exactly, so there is no change
+ * to make and no rounding. The list stays a list (owner, 2026-12-13) so a
+ * second piece is a list entry plus the recorded change-making design —
+ * and {@link Currency.soleDenomination} is the single place a second entry
+ * fails loudly until that design is built.
  *
  * **A registry, not a catalogue.** Currency records are *code*, and code is
  * not a collection — which is what lets the test-only fixture currency exist
  * without any path by which it could reach `domain`. It is also sync, pure
- * and boot-order-free, which matters because {@link Currency.faceValueOf}
- * sits on the hot path of `Coin.getMass()` and the scope-walk keyword
- * getter, and now **throws** rather than guessing. Adding a currency is a
- * code edit at the wizard tier — the reserved-matter constraint in its
- * crudest honest form (a mint is Compact-level, never a locality's own
- * call).
- *
- * The home that holds what `Coinage` used to hardcode: `Coinage` is now the
- * pure make-change *algebra* and holds **no currency data at all**.
+ * and boot-order-free, which matters because a coin's value and mass are
+ * read from here on the hot path of `getMass()`, and the read **throws**
+ * rather than guessing. Adding a currency is a code edit at the wizard tier
+ * — the reserved-matter constraint in its crudest honest form (a mint is
+ * Compact-level, never a locality's own call).
  */
 
-import { Quantity } from "../quantity";
 import { AppApi } from "../../api/app";
 import { AppSettingKeys } from "../config/AppSettings";
 import { SecurityApi } from "../../api/security";
 
 /**
- * One coin denomination. Its **identity is its face value** within the
+ * One coin on a currency's list. Its **identity is its value** within the
  * currency — there is no name key, by design.
  */
 export interface Denomination {
-  /**
-   * Face value in whole **units** (zorkmids) — the structural identity half.
-   * ⚠ Not minor: a coin's face is what is stamped on it, and a 25 stays a 25
-   * whatever the currency's scale; {@link Currency.faceValueOf} converts.
-   */
-  readonly value: number;
-  /** Per-coin mass in kilograms. */
+  /** What one piece is worth, in the currency's MINOR units (hundredths). */
+  readonly valueMinor: number;
+  /** Per-piece mass in kilograms. */
   readonly massKg: number;
   /**
-   * Optional issuer-chosen coin name. Absent → the coin presents as
-   * `"a <value>-<unit> piece"`. The Compact declines to name its coins.
+   * Optional issuer-chosen coin name. The Compact declines to name its
+   * coin: a stack presents by its value (`a purse of coin (⊙18.00)`).
    */
   readonly label?: string;
 }
@@ -106,11 +100,9 @@ const ZORKMID: CurrencyRecord = {
   issuer: "central-bank",
   governorOffice: "central-bank-governor",
   minorPerUnit: 100,
-  denominations: [
-    { value: 25, massKg: 0.008 },
-    { value: 5, massKg: 0.004 },
-    { value: 1, massKg: 0.002 },
-  ],
+  // ⭐ One piece worth one hundredth, weighing 0.02 g (PG1): ⊙20 is 40 g,
+  // ⊙500 is 1 kg — the old one-zorkmid piece's weight per value.
+  denominations: [{ valueMinor: 1, massKg: 0.00002 }],
 };
 
 export class Currency {
@@ -142,65 +134,47 @@ export class Currency {
   }
 
 
-  private static denominationOf(
+  /**
+   * The ONE coin `currency` issues — what issuance, splits and payment
+   * speak. ⚠⚠ **Throws when the list holds more than one**: a second piece
+   * needs the change-making design (requirements Q1, recorded), and this is
+   * the single place it fails loudly until that is built.
+   */
+  public static soleDenomination(currency: string): Denomination {
+    const list = Currency.of(currency).denominations;
+    const sole = list[0];
+    if (!sole || list.length !== 1) {
+      throw new Error(
+        `Currency.soleDenomination: '${currency}' lists ${list.length} coins — ` +
+          `more than one needs the change-making design (money-sweep D5)`
+      );
+    }
+    return sole;
+  }
+
+  /**
+   * The list entry worth `valueMinor` — what a coin stack reads its value
+   * and mass from, by its own entry.
+   *
+   * ⚠⚠ **Throws on an unknown pair — deliberately.** The retired `?? 1`
+   * fallback silently revalued a coin on an unmigrated rename, *and the
+   * conservation audit still passed*, because its bottom-up term recomputed
+   * from the same broken lookup. Valuation must never guess.
+   */
+  public static denominationOf(
     currency: string,
-    denomination: number
+    valueMinor: number
   ): Denomination {
     const found = Currency.of(currency).denominations.find(
-      (d) => d.value === denomination
+      (d) => d.valueMinor === valueMinor
     );
     if (!found) {
       throw new Error(
-        `Currency: '${currency}' has no denomination ${denomination} — a coin ` +
-          `whose denomination does not resolve is a corrupt object, not a ` +
-          `coin worth 1 (did a migration not run?)`
+        `Currency: '${currency}' has no coin worth ${valueMinor} minor — a ` +
+          `coin whose entry does not resolve is a corrupt object, not a coin`
       );
     }
     return found;
-  }
-
-  /**
-   * The value **in minor units** of one coin of `denomination` — its face
-   * (whole units) times the currency's {@link CurrencyRecord.minorPerUnit}.
-   *
-   * ⚠⚠ **Throws on an unknown pair — deliberately.** The retired `?? 1`
-   * fallback silently revalued every high denomination to 1 on an
-   * unmigrated rename, *and the conservation audit still passed*, because
-   * its bottom-up term recomputed from the same broken lookup. Valuation
-   * must never guess.
-   */
-  public static faceValueOf(currency: string, denomination: number): number {
-    return (
-      Currency.denominationOf(currency, denomination).value *
-      Currency.of(currency).minorPerUnit
-    );
-  }
-
-  /** The per-coin mass of `denomination`. Throws on an unknown pair. */
-  public static perCoinMass(
-    currency: string,
-    denomination: number
-  ): Quantity<"kg"> {
-    return Quantity.of(
-      Currency.denominationOf(currency, denomination).massKg,
-      "kg"
-    );
-  }
-
-  /**
-   * The currency's base coin — the one-unit coin (face 1). Every currency
-   * must have one, or exact change in whole units is not generally makeable
-   * — asserted at registration. There is no coin below a unit: cash is
-   * whole units, and a cash total rounds to the nearest one (`Coinage`).
-   */
-  public static baseDenomination(currency: string): number {
-    const base = Currency.of(currency).denominations.find((d) => d.value === 1);
-    if (!base) {
-      throw new Error(
-        `Currency.baseDenomination: '${currency}' has no one-unit coin`
-      );
-    }
-    return base.value;
   }
 
   /**
@@ -212,11 +186,13 @@ export class Currency {
   /**
    * ⭐ An amount by its sign — `⊙12`, `⊙0.37` (first-hour): the board's
    * column and the sheet's money line. Whole units print bare; a fraction
-   * prints its hundredths.
+   * prints its hundredths. `fixed` always prints the hundredths — `⊙18.00`,
+   * the purse's line (money-sweep D5).
    *
-   * @internal the callable door is `Money.renderSign()`; its one caller.
+   * @internal the callable doors are `Money.renderSign()` and
+   * `Money.renderSignFixed()`.
    */
-  public static renderSign(minor: number, currency: string): string {
+  public static renderSign(minor: number, currency: string, fixed = false): string {
     const record = Currency.of(currency);
     const per = record.minorPerUnit;
     const abs = Math.abs(minor);
@@ -224,7 +200,7 @@ export class Currency {
     const whole = Math.floor(abs / per);
     const fraction = abs % per;
     const digits = String(per - 1).length;
-    return fraction === 0
+    return fraction === 0 && (!fixed || per === 1)
       ? `${sign}${record.sign}${whole}`
       : `${sign}${record.sign}${whole}.${String(fraction).padStart(digits, "0")}`;
   }
@@ -245,33 +221,14 @@ export class Currency {
   }
 
   /**
-   * How a coin of this denomination presents — the issuer's `label` when
-   * it chose one, else the derived `"25-zorkmid piece"`. No author writes
-   * a coin name; a second issuer's coins render correctly the moment its
-   * table exists.
-   *
-   * ⚠ **A STEM**, no article: the register supplies it. A `label` an
-   * issuer authors is a stem too.
-   */
-  public static describeDenomination(
-    currency: string,
-    denomination: number
-  ): string {
-    const record = Currency.of(currency);
-    const denom = Currency.denominationOf(currency, denomination);
-    return denom.label ?? `${denom.value}-${record.unit} piece`;
-  }
-
-  /**
    * Test seam — register an extra currency. The fixture currency exists
    * only through here, which is why it can never reach a live collection.
    */
   public static _registerForTesting(record: CurrencyRecord): void {
     SecurityApi.assertTestOnly("Currency._registerForTesting");
-    if (!record.denominations.some((d) => d.value === 1)) {
+    if (record.denominations.length === 0) {
       throw new Error(
-        `Currency._registerForTesting: '${record.key}' has no one-unit coin — ` +
-          `exact change would not be generally makeable`
+        `Currency._registerForTesting: '${record.key}' lists no coin`
       );
     }
     Currency._records.set(record.key, record);
@@ -281,24 +238,5 @@ export class Currency {
   public static _resetForTesting(): void {
     SecurityApi.assertTestOnly("Currency._resetForTesting");
     Currency._records = new Map([[ZORKMID.key, ZORKMID]]);
-  }
-
-  /**
-   * The value of a coin stack, in minor units.
-   *
-   * `value = faceValue(currency, denomination) × quantity`
-   *
-   * @internal ⚠ it was a module-private `stackValue` in BOTH `Bank.ts`
-   * and `BankingLogic.ts`, byte-identical. Taking three NUMBERS rather
-   * than the `CashLike` shape each file declared for itself is what let
-   * it move: the arithmetic is shared, the narrowing stays local to
-   * whichever file needs `Stuff & Stackable` and whichever needs less.
-   */
-  public static stackValue(
-    currency: string,
-    denomination: number,
-    quantity: number,
-  ): number {
-    return Currency.faceValueOf(currency, denomination) * quantity;
   }
 }

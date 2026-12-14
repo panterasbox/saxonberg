@@ -31,10 +31,12 @@
  *
  * ## The exemption, and how it was earned
  *
- * A class that DERIVES one of the two is not a gap. Exactly one does:
+ * A class that DERIVES one of the two is not a gap. Two do:
  * `Creature.getMass()` (`lib/creature/Creature.ts:549`) seeds from
  * `species.getBaseMass()` when the instance authored none, so a body's mass
- * is honest without a row stating it.
+ * is honest without a row stating it; and `CashMixin.getMass()`
+ * (`lib/banking/Cash.ts`) is the pieces × its currency's coin weight
+ * (money-sweep D5) — a coin row stating a mass would be a lie it ignores.
  *
  * ⚠⚠ **The clusters plan named `OrganismMixin` for this exemption and
  * that was wrong** — it derives nothing; `grep getMass lib/species/Organism.ts`
@@ -129,8 +131,8 @@ const MUD = join(SERVER_ROOT, 'src', 'mud');
 
 /** The mixin that makes a row matter. */
 const MATTER_MIXIN = 'TangibleMixin';
-/** The one verified deriver — see the header. */
-const DERIVES_MASS = 'class Creature';
+/** The verified derivers — see the header. */
+const DERIVES_MASS = ['class Creature', 'function CashMixin'];
 
 let _inheritIdx: InheritanceIndex | null = null;
 function inheritIdx(): InheritanceIndex {
@@ -276,7 +278,7 @@ function main(): void {
 
     let derived = derives.get(r.klass);
     if (derived === undefined) {
-      derived = reaches(r.klass, DERIVES_MASS, sources);
+      derived = DERIVES_MASS.some((needle) => reaches(r.klass, needle, sources));
       derives.set(r.klass, derived);
     }
     if (derived) continue;

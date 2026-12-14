@@ -151,7 +151,7 @@ suite('⭐ a refusal thrown deep in the bank', () => {
     expect(r.status).toBe('declined');
     expect(w).toMatch(/You haven't the coin for|You can't make .* exactly in coin/);
     expect(w).not.toMatch(/BankingLogic|settle:|Error/);
-    expect(refusedOf(r)?.reason).toMatch(/insufficient-coin|inexact-cash/);
+    expect(refusedOf(r)?.reason).toBe("insufficient-coin");
   });
 
   it('7. [instant · player] `on *` catches the thrown refusal like any other', async () => {

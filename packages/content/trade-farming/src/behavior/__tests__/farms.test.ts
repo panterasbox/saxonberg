@@ -190,8 +190,7 @@ describe('the farms beat — tend, pick, sell, home', () => {
       }
       const c = makeStuffAtPath(() => {
         const coin = new Coin();
-        coin.currency = 'zorkmid';
-        coin.denomination = 1;
+        coin.setCurrency('zorkmid');
         return coin;
       }, path);
       c.setMass(Quantity.of(0.008, 'kg'));

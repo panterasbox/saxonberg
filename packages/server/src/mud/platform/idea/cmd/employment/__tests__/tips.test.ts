@@ -99,13 +99,13 @@ async function asGiver<T>(giver: Stuff, fn: () => Promise<T>): Promise<T> {
   });
 }
 
-/** Total coin quantity held directly by `holder`. */
+/** Total coin held directly by `holder`, in whole zorkmids (one coin = a hundredth). */
 function coinIn(holder: Stuff): number {
   let n = 0;
   for (const c of (holder as Stuff & Container).getContents()) {
-    if (c instanceof Coin) n += c.getQuantity();
+    if (c instanceof Coin) n += c.getValueMinor();
   }
-  return n;
+  return n / 100;
 }
 
 /** Stub clone so partial coin-stack splits work without a domain collection. */
@@ -113,8 +113,7 @@ function stubCoinClone(): void {
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
     const c = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, path);
     c.setMass(Quantity.of(0.01, 'kg'));
@@ -156,15 +155,14 @@ describe('tips — the tip jar', () => {
     // At `/stuff/thing/Coin` so StackableApi.split can clone a sibling stack.
     const coins = makeStuffAtPath(() => {
     const coin = new Coin();
-    coin.currency = "zorkmid";
-    coin.denomination = 1;
+    coin.setCurrency("zorkmid");
     return coin;
   }, '/stuff/thing/Coin');
     coins.setMass(Quantity.of(0.01, 'kg'));
     // Raw fixture state: `setQuantity` on a Coin is gated (only the stack
     // mechanics and the cash faucet may resize a money stack), so a test
     // building a starting stack writes the field, it does not mint.
-    coins.quantity = qty;
+    coins.quantity = qty * 100; // `qty` zorkmids, in hundredth pieces
     ContainmentApi.move(coins, holder as never);
   }
 
@@ -237,7 +235,7 @@ describe('tips — the tip jar', () => {
     expect(TestHarnessApi.actAs(bartender, () => jar.collectBy(bartender))).toEqual({ ok: false, reason: 'not-on-shift' });
     expect(coinIn(jar)).toBe(6);
     bartender.onShiftAt = '/test/house/bar';
-    expect(TestHarnessApi.actAs(bartender, () => jar.collectBy(bartender))).toEqual({ ok: true, facts: { took: 6 } });
+    expect(TestHarnessApi.actAs(bartender, () => jar.collectBy(bartender))).toEqual({ ok: true, facts: { took: 600 } });
   });
 
   it('⭐ a jar no house keeps is nobody\'s to empty (fail closed)', async () => {

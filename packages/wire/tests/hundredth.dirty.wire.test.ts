@@ -33,10 +33,11 @@
  * ⚠ Not staged here, said so: piecework (no scaffold or shipped seat pays by
  * the piece over a verb a drive can reach in a blocking step), an EFT tip
  * (needs a `fulfills` seat on shift beside the patron — the bar's, which this
- * drive leaves to the bar's own drives), the cash-rounding of a FRACTIONAL
- * cash charge (no fractional charge a drive reaches settles in coin), the
- * local share of a sales tax (the testbed holds no locality treasury). Their
- * arithmetic is unit-tested (`Coinage.cashTotal`, `BankingLogic` tax split).
+ * drive leaves to the bar's own drives), a FRACTIONAL cash charge (coin pays
+ * it exactly since money-sweep D5; no fractional charge a drive reaches
+ * settles in coin), the local share of a sales tax (the testbed holds no
+ * locality treasury). Their arithmetic is unit-tested (`settlement.test`,
+ * `BankingLogic` tax split).
  *
  * `.dirty.`: it mints accounts, rents a stall on the Terminus square, issues
  * Arrival Notes, charters and berths the Hesper, rides the TPA, crosses the

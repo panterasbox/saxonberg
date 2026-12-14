@@ -4008,9 +4008,13 @@ function determinerWidth(positionals: WordToken[], pi: number, laterPreps: Reado
   return isDeterminer(lower) && name(at(pi + 1)) ? 2 : 1;
 }
 
-/** A count, `all`, or an ordinal — a word MQL reads as counting the name after it. */
+/**
+ * A count, `all`, or an ordinal — a word MQL reads as counting the name after
+ * it. ⭐ A count may carry a fraction: coin is named by value (`0.5
+ * zorkmids`, money-sweep PG2).
+ */
 function isDeterminer(lower: string): boolean {
-  return /^\d+$/.test(lower) || lower === 'all' || GrammarApi.ORDINAL_WORDS.has(lower) || GrammarApi.ORDINAL_NUMERIC.test(lower);
+  return /^\d+(?:\.\d+)?$/.test(lower) || lower === 'all' || GrammarApi.ORDINAL_WORDS.has(lower) || GrammarApi.ORDINAL_NUMERIC.test(lower);
 }
 
 /**

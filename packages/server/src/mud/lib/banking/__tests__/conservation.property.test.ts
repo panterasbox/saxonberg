@@ -7,9 +7,12 @@
  * batches. After every step the value in the world is computed
  * **independently of the audit** — by replaying the ledger's own rows, never
  * through `fullReconcile` — and checked against what the operations
- * declared. Every wave of the money sweep adds its rows to the table; this
- * is the W0 skeleton: transfer, mint, drain, first touch, and the racing
- * pairs the ordering of postings (D1) answers.
+ * declared. Every wave of the money sweep adds its rows to the table: W0's
+ * skeleton (transfer, mint, drain, first touch, and the racing pairs the
+ * ordering of postings answers, D1) and W1's coin (issue cash, pay in coin
+ * across the bridge and hand to hand, give part of a purse — one coin at
+ * the ledger's unit, D5). Coin in the world counts toward value beside the
+ * replayed balances.
  *
  * ⚠ The completeness guard runs in WARN mode until W8: a `BankingApi`
  * static in neither the operations table nor {@link READS} is listed, not
@@ -24,6 +27,14 @@ import { PlayerApi } from "../../../api/player";
 import { AppSettingKeys } from "../../config/AppSettings";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import { Idea } from "../../stuff/Idea";
+import { ContainerMixin } from "../../spatial/Container";
+import { ContainableMixin } from "../../spatial/Containable";
+import type { Container } from "../../spatial/Container";
+import type { Stuff } from "../../stuff/Stuff";
+import { StuffApi } from "../../../api/stuff";
+import { MixinApi } from "../../../api/mixin";
+import { ContainmentApi } from "../../../api/containment";
+import Coin from "../../../platform/thing/Coin";
 import { Money } from "../Money";
 import { Account } from "../Account";
 import AccountBalance from "../AccountBalance";
@@ -35,8 +46,19 @@ import { col, installBankingHarness, teardownBankingHarness } from "./banking-te
 const DAVE = "/platform/agent/Avatar/dave";
 const IFFY = "/platform/agent/Avatar/iffy";
 
-class TestOwner extends Idea {
+/** A person: an acting body that can carry coin. */
+class TestOwner extends ContainerMixin(ContainableMixin(Idea)) {
   static _mixinName = "TestOwner";
+}
+
+/** The body acting as `path` (made on first ask; a path is a singleton). */
+function actorAt(path: string): TestOwner {
+  let actor = actors.get(path);
+  if (!actor) {
+    actor = makeStuffAtPath(() => new TestOwner(), path);
+    actors.set(path, actor);
+  }
+  return actor;
 }
 
 const currency = (): string => BankingApi.compactCurrency();
@@ -46,15 +68,28 @@ const zm = (minor: number): Money => Money.of(minor, currency());
 const actors = new Map<string, TestOwner>();
 
 async function asActor<T>(path: string, fn: () => Promise<T>): Promise<T> {
-  let actor = actors.get(path);
-  if (!actor) {
-    actor = makeStuffAtPath(() => new TestOwner(), path);
-    actors.set(path, actor);
-  }
+  const actor = actorAt(path);
   return withRootContext(null, "conservation.property.test", () => {
-    ExecutionContextApi.tagActingAuthor(actor!);
+    ExecutionContextApi.tagActingAuthor(actor);
     return fn();
   });
+}
+
+/** Σ value of the coin the two people carry — counted off the objects. */
+function coinValue(): number {
+  let total = 0;
+  for (const who of [DAVE, IFFY]) {
+    for (const item of (actorAt(who) as unknown as Stuff & Container).getContents()) {
+      if (MixinApi.isCash(item)) total += item.getValueMinor();
+    }
+  }
+  return total;
+}
+
+/** A clone of the coin row with no domain collection behind it. */
+function stubCoinClone(): void {
+  vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+    makeStuffAtPath(() => new Coin(), path)) as unknown as typeof StuffApi.clone);
 }
 
 /** A small seeded generator (mulberry32) — a failing seed replays exactly. */
@@ -120,9 +155,10 @@ function replayLedger(): Replay {
 /** Every invariant the ledger owes after any step, given what the steps declared. */
 function assertConserved(declared: number, label: string): void {
   const replay = replayLedger();
-  // Value moved only by the declared mints and drains.
-  expect(replay.total, `${label}: Σ balances`).toBe(declared);
-  expect(replay.issued, `${label}: Σ issued`).toBe(declared);
+  const coin = coinValue();
+  // Value moved only by the declared mints and drains — in accounts or in coin.
+  expect(replay.total + coin, `${label}: Σ balances + coin`).toBe(declared);
+  expect(replay.issued + coin, `${label}: Σ issued`).toBe(declared);
   // The cache is the ledger's replay, and nothing is below the floor.
   for (const [accountId, balance] of replay.balances) {
     expect(AccountBalance.cachedBalance(accountId), `${label}: cache of ${accountId}`).toBe(balance);
@@ -186,7 +222,65 @@ const OPERATIONS: Record<string, Operation> = {
     await BankingApi.mint(id, zm(n), "property");
     return n;
   },
+  // ── W1: one coin at the ledger's unit (D5) ──
+  issueCash: async (_w, rand) => {
+    const n = amountFrom(rand);
+    const who = rand() < 0.5 ? DAVE : IFFY;
+    await BankingApi.issueCash(actorAt(who) as unknown as Stuff & Container, zm(n), "float");
+    return n;
+  },
+  "pay in coin across the bridge": (w, rand) =>
+    refusable(async () => {
+      const [from, to] = rand() < 0.5 ? [DAVE, IFFY] : [IFFY, DAVE];
+      const n = amountFrom(rand);
+      await asActor(from, () =>
+        BankingApi.settle(
+          { amount: zm(n), reason: "property", presented: true, payeeAccountId: w.people[to]! },
+          { kind: "cash" },
+        ),
+      );
+      return 0;
+    }),
+  "pay in coin hand to hand": (w, rand) =>
+    refusable(async () => {
+      const [from, to] = rand() < 0.5 ? [DAVE, IFFY] : [IFFY, DAVE];
+      const n = amountFrom(rand);
+      await asActor(from, () =>
+        BankingApi.settle(
+          {
+            amount: zm(n),
+            reason: "property",
+            presented: true,
+            payeeAccountId: w.people[to]!,
+            payeeContainer: actorAt(to) as unknown as Stuff & Container,
+          },
+          { kind: "cash" },
+        ),
+      );
+      return 0;
+    }),
+  "give part of a purse": async (_w, rand) => {
+    const [from, to] = rand() < 0.5 ? [DAVE, IFFY] : [IFFY, DAVE];
+    const purse = (actorAt(from) as unknown as Stuff & Container).getContents().find((c) => MixinApi.isCash(c));
+    if (!purse || !MixinApi.isCash(purse)) return 0;
+    const n = 1 + Math.floor(rand() * purse.getQuantity());
+    const part = await purse.split(n);
+    ContainmentApi.move(part as never, actorAt(to) as never);
+    return 0;
+  },
 };
+
+/**
+ * ⚠ Coin operations race only from W3: a split re-checks its source after
+ * its clone resolves, and a conversion takes its coin in one block (D4).
+ * Until then they run in the sequences, not the racing batches.
+ */
+const SEQUENTIAL_UNTIL_W3: ReadonlySet<string> = new Set([
+  "issueCash",
+  "pay in coin across the bridge",
+  "pay in coin hand to hand",
+  "give part of a purse",
+]);
 
 /** Fund the two people so a transfer has something to move. */
 async function fundPeople(w: World): Promise<number> {
@@ -214,7 +308,8 @@ const READS: ReadonlySet<string> = new Set([
 
 /** The doors covered so far — the operations table plus the racing pairs below. */
 const COVERED: ReadonlySet<string> = new Set([
-  ...Object.keys(OPERATIONS).filter((k) => k !== "first touch"),
+  ...Object.keys(OPERATIONS).filter((k) => !k.includes(" ")),
+  "settle",
   "escrowHold",
   "reconcilePerpetual",
   "payTerms",
@@ -226,8 +321,13 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
   beforeEach(() => {
     actors.clear();
     installBankingHarness();
+    stubCoinClone();
   });
-  afterEach(() => teardownBankingHarness());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    teardownBankingHarness();
+    StuffApi.clearAll();
+  });
 
   for (const seed of [1, 7, 42, 1337, 9001]) {
     it(`seed ${seed}: a sequence of operations moves value only by what it declares`, async () => {
@@ -250,7 +350,7 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
       const rand = seeded(seed);
       const world = await buildWorld();
       let declared = await fundPeople(world);
-      const names = Object.keys(OPERATIONS);
+      const names = Object.keys(OPERATIONS).filter((n) => !SEQUENTIAL_UNTIL_W3.has(n));
       for (let batch = 0; batch < 6; batch++) {
         const ops = Array.from({ length: 8 }, () => names[Math.floor(rand() * names.length)]!);
         const results = await Promise.all(ops.map((name) => OPERATIONS[name]!(world, rand)));
@@ -336,5 +436,50 @@ describe("⭐⭐ the order of postings (money-sweep D1) — racing pairs", () =>
     expect(a!.minted + b!.minted).toBe(a!.target);
     expect(BankingApi.moneySupply(currency()).minor).toBe(a!.target);
     assertConserved(a!.target, "perpetual");
+  });
+});
+
+describe("⭐ one coin at the ledger's unit (money-sweep D5)", () => {
+  beforeEach(() => {
+    actors.clear();
+    installBankingHarness();
+    stubCoinClone();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    teardownBankingHarness();
+    StuffApi.clearAll();
+  });
+
+  const purseOf = (who: string): Stuff | undefined =>
+    (actorAt(who) as unknown as Stuff & Container).getContents().find((c) => MixinApi.isCash(c));
+
+  it("a ⊙20.00 purse pays ⊙2.00 exactly and reads ⊙18.00", async () => {
+    const world = await buildWorld();
+    await BankingApi.issueCash(actorAt(DAVE) as unknown as Stuff & Container, zm(2000), "float");
+    expect(purseOf(DAVE)!.getPresentation()).toBe("a purse of coin (⊙20.00)");
+    await asActor(DAVE, () =>
+      BankingApi.settle(
+        { amount: zm(200), reason: "coffee", presented: true, payeeAccountId: world.people[IFFY]! },
+        { kind: "cash" },
+      ),
+    );
+    expect(purseOf(DAVE)!.getPresentation()).toBe("a purse of coin (⊙18.00)");
+    expect(AccountBalance.cachedBalance(world.people[IFFY]!)).toBe(200);
+    assertConserved(2000, "⊙2.00 coffee");
+  });
+
+  it("a fare priced in hundredths is paid exactly in coin", async () => {
+    const world = await buildWorld();
+    await BankingApi.issueCash(actorAt(DAVE) as unknown as Stuff & Container, zm(500), "float");
+    await asActor(DAVE, () =>
+      BankingApi.settle(
+        { amount: zm(237), reason: "fare", presented: true, payeeAccountId: world.people[IFFY]! },
+        { kind: "cash" },
+      ),
+    );
+    expect(AccountBalance.cachedBalance(world.people[IFFY]!)).toBe(237);
+    expect((await asActor(DAVE, async () => BankingApi.cashOnHand(actorAt(DAVE) as unknown as Stuff))).minor).toBe(263);
+    assertConserved(500, "⊙2.37 fare");
   });
 });

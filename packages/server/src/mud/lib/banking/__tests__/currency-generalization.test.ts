@@ -12,10 +12,10 @@
  * `Currency._registerForTesting` (which calls `SecurityApi.assertTestOnly`),
  * it lives in a `__tests__/` file no production module imports, and the
  * registry is code rather than a collection — so there is no persistence path
- * by which it could reach `domain` or any live database. Its denomination set
- * is deliberately NOT 1/5/25, and one denomination carries a `label`, so every
- * derived behaviour is exercised against a shape the zorkmid's constants
- * cannot accidentally satisfy.
+ * by which it could reach `domain` or any live database. Its coin is
+ * deliberately NOT the zorkmid's (another weight, a `label`, a scale of 1),
+ * so every derived behavior is exercised against a shape the zorkmid's
+ * constants cannot accidentally satisfy.
  */
 
 import "../../../../test-bootstrap";
@@ -42,10 +42,7 @@ const TEST_RECORD: CurrencyRecord = {
   issuer: "test-mint",
   governorOffice: "test-mint-governor",
   minorPerUnit: 1,
-  denominations: [
-    { value: 10, massKg: 0.005, label: "chit" },
-    { value: 1, massKg: 0.001 },
-  ],
+  denominations: [{ valueMinor: 1, massKg: 0.001, label: "chit" }],
 };
 
 /** Point the whole world at the fixture currency. */
@@ -113,15 +110,10 @@ describe("⭐⭐ acceptance — the substrate does not know the zorkmid", () => 
   it("renders and denominates off the fixture record, never the zorkmid", () => {
     expect(Money.of(1, TEST_CURRENCY).render()).toBe("1 testcoin");
     expect(Money.of(7, TEST_CURRENCY).render()).toBe("7 testcoins");
-    // The labelled denomination, and the derived one — neither is
-    // zorkmid-shaped.
-    expect(Currency.describeDenomination(TEST_CURRENCY, 10)).toBe("chit");
-    expect(Currency.describeDenomination(TEST_CURRENCY, 1)).toBe(
-      "1-testcoin piece"
-    );
-    // The fixture has no 5 and no 25 — the zorkmid's constants cannot be
-    // satisfying these by accident.
-    expect(() => Currency.faceValueOf(TEST_CURRENCY, 25)).toThrow();
+    expect(Money.of(7, TEST_CURRENCY).renderSignFixed()).toBe("T7");
+    // The fixture's own coin, never the zorkmid's.
+    expect(Currency.soleDenomination(TEST_CURRENCY).massKg).toBe(0.001);
+    expect(() => Currency.denominationOf(TEST_CURRENCY, 25)).toThrow();
   });
 });
 
@@ -238,7 +230,7 @@ describe("conservation is per-currency in the supply store", () => {
 
   it("issuance sentinels are currency-agnostic", () => {
     // The sentinels are shared across currencies by design — they are not
-    // accounts, so they carry no denomination of their own.
+    // accounts, so they carry no currency of their own.
     expect(Account.isSentinel(Account.ISSUANCE)).toBe(true);
     expect(Account.isSentinel(Account.CASH_BRIDGE)).toBe(true);
   });
