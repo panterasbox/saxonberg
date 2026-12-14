@@ -9,8 +9,8 @@
  * engine or a horse gin is a second implementer in its own pack and this
  * class is the model for it.
  *
- * It is the energy pack's appliance exactly as `ElectricLight` and
- * `ColdStore` are: the water pack ships no mover and no verb, and keeps
+ * It is the energy pack's appliance exactly as `ColdStore` and `Charger`
+ * are: the water pack ships no mover and no verb, and keeps
  * shipping none.
  *
  * ⭐ It affords `switch` in BOTH buckets itself — nothing else in the tree

@@ -807,6 +807,8 @@ export const Mixins = {
   Pumpable: 'PumpableMixin',
   Splittable: 'SplittableMixin',
   TravelNode: 'TravelNodeMixin',
+  // ⭐ A seat's `issuedBy` names it: hands a new hire something (alpha-places W11).
+  SeatIssuer: 'SeatIssuerMixin',
   AppWorks: 'AppWorksMixin',
   Cuttable: 'CuttableMixin',
   CutPlanner: 'CutPlannerMixin',
@@ -957,9 +959,12 @@ export const Mixins = {
   // rule is kept by composition rather than by a guard asking what
   // something is. The envelope reads it off a room's contents.
   SpaceHeating: 'SpaceHeatingMixin',
-  // ⭐⭐ PublicLighting — "the town lights this street". A PROPERTY of the
-  // street and prose beside it; nothing is minted. Nobody binds a street
-  // lamp, and every act that matters happens at street granularity.
+  // ⭐⭐ Lighting — "this place has fixed lights". A PROPERTY of the place
+  // and prose beside it; nothing is minted. Nobody binds a ceiling light or
+  // a street lamp, and every act that matters happens at place granularity.
+  Lighting: 'LightingMixin',
+  // ⭐⭐ PublicLighting — "the town runs this place's lights": a street's,
+  // lit after dusk while its extent pays (over `Lighting`'s spec).
   PublicLighting: 'PublicLightingMixin',
   // Magic — the anatomical casting faculty (mana reserve + serenity
   // recovery + composure read + overchannel strain). Composed on
@@ -1174,6 +1179,7 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   // capability IS: a thing that holds a fire and burns fuel.
   BurnerMixin: "{} won't hold a fire",
   SpaceHeatingMixin: "{} doesn't warm a room",
+  LightingMixin: "{} has no lights of its own",
   PublicLightingMixin: "{} isn't a street the town lights",
   // ⚠ A weak, general gate: nearly everything is Detailed, so this refusal
   // rarely fires — an object arg that also narrows by class (energy's

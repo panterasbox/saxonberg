@@ -1,9 +1,21 @@
 # The shop — how Market Street's shops are built — each one particular interior
 # (a Hall, one live instance per row): grey stone walls under
-# slate (eternal-city-slate § 6o). Each shop states its words, its
-# machine and its lights. ABSTRACT: a kind.
+# slate (eternal-city-slate § 6o). Each shop states its words and its
+# machine. ⭐ Its lights are a property of the shop (alpha-places W10: a
+# fixed light nobody binds is not an object) — two frosted globes, 800 lm
+# and 60 W each, on the Market Street main as the shop's one line *the
+# lights*; a shop with more states its own flux and draw. ABSTRACT: a kind.
 abstract: true
 extends: /stuff/place/granite-and-slate
 class: /platform/place/Hall
 data:
   register: definite
+  lighting:
+    flux: 1600
+    drawW: 120
+    detail: lights
+  details:
+    lights:
+      keywords: [light, lights, lamp, lamps, globe, globes, "ceiling light"]
+      description: |
+        Frosted glass globes on brass stems, hung from the ceiling on short chains.

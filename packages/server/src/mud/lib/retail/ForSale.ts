@@ -30,6 +30,7 @@ import { BankingApi } from "../../api/banking";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { Mml } from "../../api/mml";
+import { Refusal } from "../errors";
 
 /** One sale, as `buy` hands it to the seller. */
 export interface SaleRequest {
@@ -42,6 +43,13 @@ export interface SaleRequest {
    * will not answer. `null` when there is nobody to ask (a scripted caller).
    */
   ask: ((question: string) => Promise<string>) | null;
+  /**
+   * ⭐ How many they asked for (`buy flour 2`) — default 1. A seller that
+   * can sell several prices and hands over that many (a short shelf sells
+   * what it holds and says so); one that cannot REFUSES a count over 1 in
+   * words ({@link ForSale.countRefusal}) — never sells one and says nothing.
+   */
+  count?: number;
 }
 
 /** How a sale ended: what the buyer and the room are told, or the refusal. */
@@ -70,6 +78,15 @@ export interface ForSale {
    * the buyer. Cash always buys personally.
    */
   purchaserOf(buyer: Stuff, receipt: SettlementReceipt): Promise<Stuff>;
+  /**
+   * ⭐ The refusal for a count this seller does not take (alpha-places
+   * D14): a seller of one-of-a-kind goods (a consigned piece, a hull, a
+   * boat where she lies) asked for more than one says so — worded by the
+   * `count-not-taken` row at emit — or `null` when the count is one. The
+   * seller THROWS what this answers (a `Refusal`, the response envelope's
+   * refused path); nothing is sold.
+   */
+  countRefusal(sale: SaleRequest): Refusal | null;
   /**
    * ⭐ The house a buyer would pay for, read BEFORE money moves: the live
    * Business whose account the acting wallet routes from (the buyer ran
@@ -107,6 +124,12 @@ export function ForSaleMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         line: Mml.compose`"${sale.word}" isn't for sale here.`,
         note: { kind: "controller-rejected", reason: "not-on-shelf", detail: sale.word },
       };
+    }
+
+    /** @nothing a count of one asks nothing of a one-at-a-time seller. */
+    public countRefusal(sale: SaleRequest): Refusal | null {
+      if ((sale.count ?? 1) <= 1) return null;
+      return new Refusal("count-not-taken", { seller: (this as unknown as Stuff).getPresentation() });
     }
 
     public async purchaserOf(buyer: Stuff, receipt: SettlementReceipt): Promise<Stuff> {

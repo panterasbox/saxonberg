@@ -1,0 +1,8 @@
+# the Wine and Spirits Merchant — a state shop with no seats (eternal-city-slate § 6j): its counter
+# is a machine and the reset sweep keeps it stocked.
+extends: /platform/idea/kind/office-appointed
+data:
+  name: "the Wine and Spirits Merchant"
+  operatingLocations:
+    - /world/eternal-city/merchant/place/merchant
+    - /world/eternal-city/merchant/thing/merchant-counter

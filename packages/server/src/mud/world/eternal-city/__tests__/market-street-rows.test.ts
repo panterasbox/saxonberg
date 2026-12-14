@@ -11,9 +11,10 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
-const THING = '../../../../../../content/eternal-city/content/world/eternal-city/thing/';
-const ROOT = '/world/eternal-city/thing/';
-const KIND = `${ROOT}kind/trade-counter`;
+const CITY = '../../../../../../content/eternal-city/content/world/eternal-city/';
+const KIND = '/world/eternal-city/thing/kind/trade-counter';
+/** A shop's own things — each shop is a venue folder (alpha-places, at the !861 merge). */
+const root = (shop: string): string => `/world/eternal-city/${shop}/thing/`;
 
 interface Row {
   extends?: string;
@@ -27,11 +28,11 @@ interface Row {
 }
 
 function row(rel: string): Row {
-  return YAML.parse(readFileSync(fileURLToPath(new URL(THING + rel, import.meta.url)), 'utf-8')) as Row;
+  return YAML.parse(readFileSync(fileURLToPath(new URL(CITY + rel, import.meta.url)), 'utf-8')) as Row;
 }
 
 /**
- * § 6d, one entry per good (its path under `thing/`, by family folder), in
+ * § 6d, one entry per good (its path under its shop's `thing/`, by family folder), in
  * whole zorkmids.
  */
 const PRICE_LIST: Record<string, Record<string, number>> = {
@@ -64,14 +65,14 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
 
 describe('Market Street sells § 6d at § 6d prices, to the trade only', () => {
   it('the trade counter kind is a trade-only Stock', () => {
-    const kind = row('kind/trade-counter.yaml');
+    const kind = row('thing/kind/trade-counter.yaml');
     expect(kind.class).toBe('/trade/shopkeeping/thing/Stock');
     expect(kind.data?.tradeOnly).toBe(true);
   });
 
   for (const [shop, list] of Object.entries(PRICE_LIST)) {
     describe(shop, () => {
-      const counter = row(`${shop}-counter.yaml`);
+      const counter = row(`${shop}/thing/${shop}-counter.yaml`);
 
       it('is a trade counter that writes its refusal', () => {
         expect(counter.extends).toBe(KIND);
@@ -80,10 +81,10 @@ describe('Market Street sells § 6d at § 6d prices, to the trade only', () => {
 
       it('stocks every line of the list at its price, and nothing unpriced', () => {
         const stocked = (counter.data?.stockLines ?? []).map((l) => l.itemTemplatePath).sort();
-        const expected = Object.keys(list).map((g) => `${ROOT}${g}`).sort();
+        const expected = Object.keys(list).map((g) => `${root(shop)}${g}`).sort();
         expect(stocked).toEqual(expected);
         for (const [good, price] of Object.entries(list)) {
-          expect(counter.data?.prices?.[`${ROOT}${good}`], good).toBe(price);
+          expect(counter.data?.prices?.[`${root(shop)}${good}`], good).toBe(price);
         }
       });
     });

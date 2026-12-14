@@ -309,8 +309,16 @@ async function login(
       // socket the server had just closed (its keepAliveTimeout ran out while
       // the drive did something else for longer — moderation-go-live's step 18
       // follows a 15 s operator script). The request never reached the
-      // server, so sending it again is safe.
-      if (attempt >= 2 || (code !== 'UND_ERR_HEADERS_TIMEOUT' && code !== 'UND_ERR_SOCKET')) throw err;
+      // server, so sending it again is safe. ⚠ `ECONNRESET` is the same race
+      // seen from the read side (alpha-places step 14: a re-login every room,
+      // each after a look long enough for the socket to idle out). A test
+      // login re-homes the same handle, so a second send is harmless.
+      if (
+        attempt >= 2 ||
+        (code !== 'UND_ERR_HEADERS_TIMEOUT' && code !== 'UND_ERR_SOCKET' && code !== 'ECONNRESET')
+      ) {
+        throw err;
+      }
     }
   }
   if (!res.ok) {

@@ -536,7 +536,10 @@ describe('⭐ a secret vote never names a voter (D29)', () => {
       ),
       { numRuns: 25 },
     );
-  });
+    // 25 runs take ~4.4 s alone — under the default 5 s, but not with the
+    // box loaded by a full suite (it timed out there and its leftover polls
+    // failed the next test). A property's budget is its runs, not the clock.
+  }, 30_000);
 });
 
 describe('poll / poll <#> — the reads (G6)', () => {

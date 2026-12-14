@@ -1,0 +1,19 @@
+# The barista — the Buttonwood's one NPC, and the only one in Saxonberg
+# (alpha-places D17; saxonberg-city-slate § 8l: "an NPC exists only behind a
+# counter with real work at it"). ⭐ An `Extra`: a ROLE, not a person — no
+# name, no dossier, the indefinite article; a fresh body each shift, stood
+# behind the counter by the Buttonwood's roster (the assignee of its
+# `barista` seat at every hour). It answers to the Buttonwood, the house
+# whose roster holds it (lint:identity rule 4).
+#
+# Its words and its seat, and nothing else: it pours what is ordered.
+extends: /stuff/agent/person
+data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  shortDescription: barista
+  keywords: [barista, server]
+  longDescription: >-
+    A neat, quick figure with sleeves held up by nickel bands, moving
+    between the copper urns and the counter with the unhurried economy of
+    somebody who has poured ten thousand cups and means to pour ten
+    thousand more.

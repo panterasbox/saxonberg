@@ -200,11 +200,13 @@ export abstract class LocomotionControllerBase extends CommandController<Locomot
         context.note({ kind: 'controller-rejected', reason: 'engagement-conflict', detail: 'engagement-conflict' });
         return;
       }
+      // The act begins: the mover is told it has (the crossing takes real
+      // game seconds). The room reads the departure when they actually go
+      // — the crossing's own line, built from the move (W9).
       const way = exit.getDirection();
       MessageApi.scene(actor)
         .topic('act.deed')
         .toSelf(Mml.compose`You ${modeName} ${way}.`)
-        .toPeers(Mml.compose`${Mml.actor(actor)} ${modeName}s ${way}.`)
         .send();
       return;
     }

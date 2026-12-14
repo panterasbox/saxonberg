@@ -226,7 +226,7 @@ A `Locality` may declare `_publicLighting { costPerStreetNight,
 supplier }` — **one figure in one place**, because *a town does not
 track lamps; it funds a service, and finds out it is short when the
 streets go dark.* Which streets exist and in what order they are lit is
-the STREETS' business (`PublicLightingMixin.seniority`, on each row).
+the STREETS' business (the `seniority` in each street's `lighting:`).
 
 At each sunset `AddressApi.settleStreetLighting` walks the realm once,
 buckets every street that declares the service by its covering locality,

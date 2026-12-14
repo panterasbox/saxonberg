@@ -56,6 +56,8 @@ import { AppApi } from '@saxonberg/server/mud/api/app';
 import { WeatherApi } from '@saxonberg/server/mud/api/weather';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
+import { LocomotionApi } from '@saxonberg/server/mud/api/locomotion';
+import { Move } from '@saxonberg/server/mud/lib/locomotion/Move';
 import type { Stuff, EvictionContext } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type Place from '@saxonberg/server/mud/lib/stuff/Place';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
@@ -81,6 +83,8 @@ type MemberStuff = Stuff & Container;
 type ReachPlace = ReachPatch | ReachStop;
 
 const CATALOGUE_PATH = '/system/water/idea/WatercourseCatalogue';
+/** What the water and the place read of a body the river carries in (W9). */
+const CARRIED_ON = { out: '{{ mover }} is carried on.', in: '{{ mover }} comes in on the current.' };
 const PATCH_ZONE = '/system/water/place/reach/patch';
 const STOP_ZONE = '/system/water/place/reach/stop';
 const PATCH_ROW = '/system/water/place/reach/patch/water';
@@ -1009,8 +1013,14 @@ export default class ReachWarren extends ZoneMintingMixin(LaunchableMixin(Single
     for (const c of [...(patch as unknown as Stuff & Container).getContents()]) {
       if (!MixinApi.isContainable(c)) continue;
       try {
+        // ⭐ The river is the CAUSE and words the move (W9) for those who see
+        // it; the carried body reads nothing about having moved — the look
+        // on arrival shows where it is.
+        const move = new Move({ mover: c, from: patch as unknown as Stuff & Container, to: dest, cause: CARRIED_ON });
+        LocomotionApi.announceDeparture(move);
         ContainmentApi.move(c, dest);
-        this.tellOf(c, Mml.compose`The river carries you on, into ${dest.getPresentation() ?? 'the water ahead'}.`);
+        LocomotionApi.announceArrival(move);
+        if (MixinApi.isMobile(c)) await c.autoLookOnArrival();
       } catch (err) {
         console.warn(`ReachWarren: could not hand ${c.stuffId} into ${place.path}`, err);
       }

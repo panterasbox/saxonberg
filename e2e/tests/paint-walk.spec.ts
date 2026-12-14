@@ -94,11 +94,11 @@ test.describe('the paint build, in a browser', () => {
       await page.screenshot({ path: 'test-results/paint-walk/01-shop.png', fullPage: true });
 
       // ── The yard: the stones press oil and grind ochre ──
-      await sayAwaiting(page, 'north', /You leave to the north/i);
+      await sayAwaiting(page, 'north', /colorman's yard/i);
       expect(await sayAwaiting(page, 'mill flax', /catch what comes off in an oil jar|isn't|not|cannot/i, 120_000)).toMatch(/oil jar/);
       // ⚠ `clay`: a pot of ochre paint in hand also answers to "ochre".
       expect(await sayAwaiting(page, 'mill clay', /paper of yellow ochre|isn't|not|cannot/i, 120_000)).toMatch(/paper of yellow ochre/);
-      await sayAwaiting(page, 'south', /You leave to the south/i);
+      await sayAwaiting(page, 'south', /colorman's shop/i);
 
       // ── One pot makes the paint; the card names binder, pigment, color ──
       expect(await sayAwaiting(page, 'pour jar into me:i:kettle', /You pour|cannot|isn't|nothing/i)).toMatch(/You pour/);
@@ -116,7 +116,7 @@ test.describe('the paint build, in a browser', () => {
       expect(await lookFor(page, 'me:i:brush', /made of/)).toMatch(/handle[\s\S]*bristle[\s\S]*glued/);
 
       // ── From the towpath, the cottage is at hand ──
-      await sayAwaiting(page, 'go towpath', /You leave/i);
+      await sayAwaiting(page, 'go towpath', /towpath/i);
       const cottage = await lookFor(page, 'cottage', /cottage/i);
       expect(cottage).toMatch(/limewashed|painted|coat/i);
       // `survey` retired (W17): the why is `analyze condition`'s.
@@ -133,12 +133,12 @@ test.describe('the paint build, in a browser', () => {
       expect(await sayAwaiting(page, 'maintain cottage', /sound again|nothing that needs doing|brush's work/i)).not.toMatch(NOT_UNDERSTOOD);
 
       // ── Inside: `analyze rooms` reads the same building ──
-      await sayAwaiting(page, 'go door', /You leave/i);
+      await sayAwaiting(page, 'go door', /Obvious exits/i);
       expect(await sayAwaiting(page, 'analyze rooms', /fabric of the place/i)).not.toMatch(NOT_UNDERSTOOD);
-      await sayAwaiting(page, 'go towpath', /You leave/i);
+      await sayAwaiting(page, 'go towpath', /towpath/i);
 
       // ── A rag dipped in the pot ──
-      await sayAwaiting(page, 'go colorman', /You leave/i);
+      await sayAwaiting(page, 'go colorman', /colorman's shop/i);
       expect(await sayAwaiting(page, 'dip rags in me:i:kettle', /lower|dip|nothing to dip/i, 120_000)).not.toMatch(NOT_UNDERSTOOD);
       await page.screenshot({ path: 'test-results/paint-walk/04-end.png', fullPage: true });
     } finally {
@@ -168,8 +168,8 @@ test.describe('the paint build, in a browser', () => {
       console.log(`[paint-walk] first look at the Hesper from the mouth: ${first.trim().slice(0, 200)}`);
 
       // Aboard and back: she is alongside at the bar.
-      expect(await sayAwaiting(page, 'go aboard', /You leave|Nothing is alongside/i)).toMatch(/You leave/);
-      expect(await sayAwaiting(page, 'go ashore', /You leave/i)).toMatch(/You leave/);
+      expect(await sayAwaiting(page, 'go aboard', /Hesper's deck|Nothing is alongside/i)).toMatch(/Hesper's deck/i);
+      expect(await sayAwaiting(page, 'go ashore', /Obvious exits/i)).not.toMatch(/You leave/);
 
       // From where she lies, her hull is at hand: look binds her.
       const hull = await lookFor(page, 'hesper', /Hesper|ketch/i);

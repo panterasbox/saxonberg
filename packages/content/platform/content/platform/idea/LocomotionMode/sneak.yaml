@@ -10,6 +10,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: sneak
+  verb: sneaks
   speed: 0.5
   noiseLevel: quiet
   bodyProfile: crouched

@@ -555,7 +555,7 @@ export class NPC extends NPCBase {
     const here = self.getContainer();
     if (here !== place) {
       if (here && !this._fendingFrom) this._fendingFrom = here.getTemplatePath() ?? null;
-      self.teleport(place as Stuff & Container);
+      self.teleport(place as Stuff & Container, { errand: true });
     }
     return true;
   }
@@ -647,7 +647,7 @@ export class NPC extends NPCBase {
     this._fendingFrom = null;
     const place = StuffApi.findByTemplatePath(from);
     if (!place || !MixinApi.isContainer(place) || !MixinApi.isMobile(self)) return false;
-    self.teleport(place as Stuff & Container);
+    self.teleport(place as Stuff & Container, { errand: true });
     return true;
   }
 

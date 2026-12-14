@@ -1,0 +1,32 @@
+# The Greengrocer's wall of little doors — the shop's one self-service
+# counter, an automat (eternal-city-slate § 6o item 5, § 6d, § 6i).
+# Trade only; the reset sweep keeps it to par. Fruit comes by the bag
+# and the jar: trade pack sizes (§ 6d).
+extends: /world/eternal-city/thing/kind/trade-counter
+data:
+  shortDescription: wall of little doors
+  keywords: [doors, door, wall, counter, automat, machine, "little doors"]
+  register: definite
+  longDescription: |
+    Column after column of small glass doors, each in a polished brass frame no bigger than a hymnal, each lit from behind so whatever sits in it glows like a specimen. Every door has a brass knob and a slot beside it, and a little paper tag in a holder below. Beside the slot nearest the street a card is pinned: TRADE ONLY.
+  businessPath: /world/eternal-city/greengrocer/idea/greengrocer
+  skin:
+    tradeOnly: "The little doors stay shut. A card reads: TRADE ONLY."
+  stockLines:
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/limes, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/lemons, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/oranges, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/grapefruit, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/mint, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/cranberries, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/jar/olives, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/jar/cherries, par: 6 }
+  prices:
+    /world/eternal-city/greengrocer/thing/produce-bag/limes: 2
+    /world/eternal-city/greengrocer/thing/produce-bag/lemons: 2
+    /world/eternal-city/greengrocer/thing/produce-bag/oranges: 2
+    /world/eternal-city/greengrocer/thing/produce-bag/grapefruit: 2
+    /world/eternal-city/greengrocer/thing/produce-bag/mint: 1
+    /world/eternal-city/greengrocer/thing/produce-bag/cranberries: 2
+    /world/eternal-city/greengrocer/thing/jar/olives: 3
+    /world/eternal-city/greengrocer/thing/jar/cherries: 3

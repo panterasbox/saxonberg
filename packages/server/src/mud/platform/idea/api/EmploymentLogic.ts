@@ -43,6 +43,7 @@ import { CompactApi } from '../../../api/compact';
 import { FloorApi } from '../../../api/floor';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
+import { PersistableApi } from '../../../api/persistable';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { PerceptionApi } from '../../../api/perception';
@@ -54,10 +55,12 @@ import type {
   SettlementReceipt,
 } from '../../../api/banking';
 import { WorldClockApi } from '../../../api/worldclock';
-import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring } from '@saxonberg/types';
+import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring, RuntimeDiagnostic } from '@saxonberg/types';
 import { ContractApi } from '../../../api/contract';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
+import { LocomotionApi } from '../../../api/locomotion';
+import { Move } from '../../../lib/locomotion/Move';
 import type { ClockHandle } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import { DefaultCalendar } from '../../../lib/time/DefaultCalendar';
@@ -785,26 +788,92 @@ async function housesAttachedTo(path: string): Promise<void> {
   }
 }
 
-/** Hire `actor` into `business`'s `positionKey`. Returns the record, or null. */
+/**
+ * Hire `actor` into `business`'s `positionKey`. Returns the record and the
+ * lines the seat's issuers asked to tell the holder (told by `appoint`,
+ * after the admission notice), or null.
+ */
 async function hireImpl(
   organization: OrganizationStuff,
   actor: Stuff,
   positionKey: string,
-): Promise<Employment | null> {
+): Promise<{ record: Employment; issued: Mml[] } | null> {
   if (!MixinApi.isEmployed(actor)) return null;
   const record = organization.hire(
     actor as EmployedActor,
     positionKey,
     WorldClockApi.getNow().rawValue(),
   );
-  if (record) {
-    await issueHouseCardImpl(organization, actor, positionKey);
-    await startWorkForHiredNpcImpl(organization, actor, positionKey);
-    // ⭐ A seat with a moderation grant lights the line menu's Moderate
-    // item now, not at the next sign-in (moderation-go-live W9).
-    if (MixinApi.isCitizen(actor)) await actor.refreshModerates();
+  if (!record) return null;
+  await issueHouseCardImpl(organization, actor, positionKey);
+  const issued = await issueOnJoiningImpl(organization, actor, positionKey);
+  await startWorkForHiredNpcImpl(organization, actor, positionKey);
+  // ⭐ A seat with a moderation grant lights the line menu's Moderate
+  // item now, not at the next sign-in (moderation-go-live W9).
+  if (MixinApi.isCitizen(actor)) await actor.refreshModerates();
+  return { record, issued };
+}
+
+/**
+ * ⭐ **Ask the seat's issuers to hand the new holder what they issue**
+ * (alpha-places W11) — each path in the seat's `issuedBy`, stood up on
+ * use and asked through the `SeatIssuerMixin` protocol. Once per hire;
+ * never on the roster tick (`ensureRostered`), which re-asserts a standing
+ * state rather than marking a joining.
+ *
+ * ⚠ The hire is ALREADY recorded when this runs, and an issue is a
+ * hand-over that comes with the seat, not a condition of holding it — so
+ * an issuer that is missing, is not an issuer, or throws is a content
+ * error told to whoever holds title over the seat's organization, and the
+ * remaining issuers are still asked. Unwinding a recorded hire because a
+ * ticket could not be printed would be the worse failure.
+ *
+ * Answers the lines the issuers asked to tell the holder, in `issuedBy`
+ * order (G-W11a: *A TPA ticket to Saxonberg comes with your membership.*).
+ */
+async function issueOnJoiningImpl(
+  organization: OrganizationStuff,
+  actor: Stuff,
+  positionKey: string,
+): Promise<Mml[]> {
+  const lines: Mml[] = [];
+  const position = organization.getPosition(positionKey);
+  if (!position || position.issuedBy.length === 0) return lines;
+  const orgPath = organization.getOrganizationPath();
+  // Told to whoever holds title over the organization — a content error on its path.
+  const problem = (message: string): RuntimeDiagnostic => ({
+    path: orgPath,
+    channel: 'content-error',
+    severity: 'error',
+    message: `seat '${positionKey}' issuedBy: ${message}`,
+  });
+  const unrecorded = (err: unknown): void => console.warn('EmploymentLogic: issuedBy diagnostic not recorded:', err);
+  for (const path of position.issuedBy) {
+    let issuer: Stuff;
+    try {
+      issuer = await StuffApi.singleton<Stuff>(path);
+    } catch (err) {
+      void DiagnosticApi.record(
+        problem(`'${path}' did not stand up, so it issued nothing: ${err instanceof Error ? err.message : String(err)}`),
+      ).catch(unrecorded);
+      continue;
+    }
+    if (!MixinApi.isSeatIssuer(issuer)) {
+      void DiagnosticApi.record(
+        problem(`'${path}' is not a seat issuer (it composes no SeatIssuerMixin), so it issued nothing`),
+      ).catch(unrecorded);
+      continue;
+    }
+    try {
+      const line = await issuer.issueOnJoining(actor, organization, positionKey);
+      if (line !== null) lines.push(line);
+    } catch (err) {
+      void DiagnosticApi.record(
+        problem(`'${path}' failed to issue on a hire: ${err instanceof Error ? err.message : String(err)}`),
+      ).catch(unrecorded);
+    }
   }
-  return record;
+  return lines;
 }
 
 /**
@@ -869,7 +938,7 @@ async function startWorkForHiredNpcImpl(
     }
     const current = actor.getContainer();
     if (current && current.stuffId === where.stuffId) return;
-    actor.teleport(where);
+    actor.teleport(where, { errand: true });
   } catch (err) {
     console.error(
       `EmploymentLogic: could not send a hand to '${target}'`,
@@ -1529,7 +1598,7 @@ async function moveForShift(
     const dest = place;
     const current = actor.getContainer();
     if (current && current.stuffId === dest.stuffId) return targetPath;
-    actor.teleport(dest as Stuff & Container);
+    actor.teleport(dest as Stuff & Container, { errand: true });
     return targetPath;
   } catch (err) {
     console.error(
@@ -1566,7 +1635,7 @@ async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<st
       return null;
     });
     if (!dest || !MixinApi.isContainer(dest) || dest.isThing()) return null;
-    actor.teleport(dest as Stuff & Container);
+    actor.teleport(dest as Stuff & Container, { errand: true });
     return called;
   }
   if (answer.kind === 'home') {
@@ -1576,14 +1645,15 @@ async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<st
       return null;
     });
     if (!home || !MixinApi.isContainer(home) || home.isThing()) return null;
-    actor.teleport(home as Stuff & Container);
+    actor.teleport(home as Stuff & Container, { errand: true });
     return answer.path;
   }
   if (here === null) return '';
   // ⭐ The house's pieces back on the peg first (cast-in-winter D14).
   if (MixinApi.isEmployed(actor)) await actor.leavingShift();
-  // ⭐ Out of the narrative: the departure line, then null.
-  MessageApi.scene(actor).topic('act.move').toPeers(Mml.compose`${Mml.actor(actor)} leaves.`).send();
+  // ⭐ Out of the narrative: the errand's departure line (*Mara leaves.*),
+  // then null — there is no arrival to say.
+  LocomotionApi.announceDeparture(new Move({ mover: actor, from: here, to: null, errand: true }));
   ContainmentApi.move(actor as Stuff & Containable, null);
   return '';
 }
@@ -2667,11 +2737,21 @@ export class EmploymentLogic extends ApiLogic {
       const lacks = await organization.requirementRefusal(actor, positionKey);
       if (lacks !== null) return requirementRefusalOf(lacks, name, noun, organizationLabel);
     }
-    const employment = await hireImpl(organization, actor, positionKey);
-    if (employment === null) return { ok: false, reason: 'hiring-appoint-failed', facts: {} };
+    const hired = await hireImpl(organization, actor, positionKey);
+    if (hired === null) return { ok: false, reason: 'hiring-appoint-failed', facts: {} };
     const membership = position?.membership === true;
     const closed = await this.recordAppointment(organization, actor, positionKey, { noun, organizationLabel, membership });
-    return { ok: true, employment, name, noun, organizationLabel, membership, closed };
+    // What the seat's issuers handed over, told AFTER the admission notice
+    // (G-W11a) — to the holder's live body; an absent holder finds it in
+    // hand, so their body is captured now with the paper in it (a resident
+    // but unconnected body would otherwise keep it only until a restart).
+    const identity = actor.getIdentityPath() ?? '';
+    const body = hired.issued.length > 0 ? liveBodyOf(identity) : null;
+    if (body !== null) for (const line of hired.issued) MessageApi.scene(body).topic('session.notice').toSelf(line).send();
+    if (hired.issued.length > 0 && body === null && MixinApi.isPersistable(actor) && actor.shouldPersist()) {
+      await PersistableApi.capture(actor, PlayerApi.isAvatarIdentityPath(identity) ? identity : undefined);
+    }
+    return { ok: true, employment: hired.record, name, noun, organizationLabel, membership, closed };
   }
 
   /**

@@ -8,8 +8,8 @@ description: >-
   street-lighting settle); this pack owns what other packs' content NAMES —
   the `Feeder` a locality's grid is authored as, the `GridCatalogue` that
   compiles it to a reachability set and holds the one cut, the
-  `GridPowered` a consuming thing composes, the `ElectricLight` that emits
-  only while its premises is live, the `LineAccess` a lineman severs and
+  `GridPowered` a consuming thing composes, the meter keeper a place's own
+  lights are read and booked through, the `LineAccess` a lineman severs and
   splices, and the `FuelStore` an oil-lit town burns oil out of. Nothing
   here is specific to one town: a class or row that exists for Terminus
   alone belongs to Terminus. Electric now, gas later.

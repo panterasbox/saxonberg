@@ -1,0 +1,14 @@
+# The set's ON AIR sign, over the door (saxonberg-city-slate § 8l item 15)
+# — lit exactly while somebody on the set is on the air. Its light is
+# DERIVED when read (`OnAirSign`); this row authors only how bright it is.
+class: /platform/thing/OnAirSign
+data:
+  shortDescription: on-air sign
+  keywords: [sign, "on-air sign", "on air", "air sign"]
+  register: definite
+  longDescription: >-
+    A box of red glass over the door in a frame of black chrome, ON AIR
+    lettered across its face in tall narrow capitals.
+  emittedIntensity: 400
+  emittedColorTemperature: 1800
+  mass: 4

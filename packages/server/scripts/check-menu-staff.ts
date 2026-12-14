@@ -52,7 +52,24 @@ import YAML from 'yaml';
 import { Competence } from '../src/mud/lib/advancement/Competence';
 import { COMPETENCE_BANDS } from '../src/mud/lib/advancement/CompetenceBand';
 import { DIFFICULTIES } from '../src/mud/lib/advancement/ActSignature';
-import { effectiveDoc, inheritanceIndex, type InheritanceIndex } from './pack-roots';
+import {
+  composesMixin,
+  effectiveDoc,
+  inheritanceIndex,
+  packSources,
+  type InheritanceIndex,
+} from './pack-roots';
+
+/**
+ * ⭐ A ROLE (`Extra`, or a class extending it) keeps no competence of its
+ * own: it makes what its on-shift seat fulfils, at any difficulty
+ * (`CraftingLogic.canMakeImpl`, alpha-places D17), so its claim is never
+ * read.
+ */
+const EXTRA = '/platform/agent/Extra';
+const roleCache = new Map<string, boolean>();
+const isRole = (classPath: string): boolean =>
+  classPath === EXTRA || composesMixin(classPath, 'Extra', packSources(), roleCache);
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(SERVER_ROOT, '../..');
@@ -163,6 +180,8 @@ interface Holder {
   positionKey: string;
   fulfills: string[];
   bands: Map<string, string>;
+  /** A role makes by its seat; its bands are not read. */
+  role: boolean;
 }
 
 interface House {
@@ -305,11 +324,13 @@ function main(): void {
           bands.set(c.discipline, c.asserting);
         }
       }
+      const cls = typeof person?.raw.class === 'string' ? person.raw.class : '';
       holders.push({
         assignee,
         positionKey,
         fulfills: seatGrants.get(positionKey) ?? [],
         bands,
+        role: cls !== '' && isRole(cls),
       });
     }
     houses.push({
@@ -361,7 +382,7 @@ function main(): void {
       const able = house.holders.filter(
         (h) =>
           h.fulfills.some((f) => wants.has(f)) &&
-          licenses(h.bands.get(recipe.discipline) ?? '', recipe.difficulty),
+          (h.role || licenses(h.bands.get(recipe.discipline) ?? '', recipe.difficulty)),
       );
       if (!able.length) {
         shortfall++;

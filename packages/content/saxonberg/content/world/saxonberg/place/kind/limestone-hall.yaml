@@ -1,0 +1,24 @@
+# A Saxonberg limestone hall — a civic interior of pale limestone walls two
+# feet thick under a slate roof (the city's "marble": limestone dressed and
+# polished). It takes the slate roof of the commons' granite-and-slate and
+# replaces the granite walls with its own. The kind the Square's and the
+# Mall's stone premises extend: the Buttonwood, the Saxonberg Post, the Central Bank, the Courthouse and the
+# Prime Minister's office. The brick premises (the watch-house, B Street's
+# fronts) extend the commons' brick-and-slate, and the Archive its granite.
+#
+# Lit by its own electric lights — a property of the room, not lamp
+# objects (light.md § a place's own lights), drawing on its premises' meter
+# from the Saxonberg grid: one fitting's worth here (800 lm, 60 W), and a
+# hall with more fittings states its own flux and draw. Each hall's
+# `lights` detail says what the fittings are.
+#
+# ABSTRACT: a kind, never a place.
+abstract: true
+extends: /stuff/place/granite-and-slate
+class: /platform/place/Hall
+data:
+  enclosure: { material: /stuff/idea/material/rock/limestone, thicknessM: 0.6 }
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lights

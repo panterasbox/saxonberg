@@ -98,7 +98,7 @@ export const brain = class {
         if (house.getConditionWord() === 'sound') continue;
         const room = house.residentMembers()[0] ?? holding.entryRoom();
         if (!room || !MixinApi.isContainer(room)) continue;
-        keeper.teleport(room as Stuff & Container);
+        keeper.teleport(room as Stuff & Container, { errand: true });
         try {
           await keeper.forceCommand('maintain');
           done += 1;
@@ -110,7 +110,7 @@ export const brain = class {
     // Back to the desk. A property manager who ends the beat in
     // somebody's kitchen is a bug a player would report.
     if (where && MixinApi.isContainer(where)) {
-      keeper.teleport(where as Stuff & Container);
+      keeper.teleport(where as Stuff & Container, { errand: true });
     }
   }
 } satisfies BrainStatics;

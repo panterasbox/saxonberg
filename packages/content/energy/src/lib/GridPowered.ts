@@ -3,7 +3,9 @@
  * live.**
  *
  * A consuming device that draws grid power and does not care how the grid is
- * laid out: a residential lamp now, the cold-chain fridge later. It resolves
+ * laid out: the cold-chain fridge, the charger, the intake pump. (A place's
+ * own fixed lights are not a device: they are the place's property, read
+ * through the same gate — `GridCatalogue.lineLiveSync` — by the ledger.) It resolves
  * its premises' meter LAZILY on the first read — the covering parcel's power
  * band and feeder node (`ParcelApi.powerOf`) — and thereafter answers
  * `isPowered()` synchronously: the band is connected, the feeder node is
@@ -25,7 +27,8 @@
  *
  * ## ⚠ Composed only by things that DRAW
  *
- * On `ElectricLight` (and the later fridge), never on `Thing` / `LightSource` /
+ * On the cold store, the walk-in, the charger and the pump — never on
+ * `Thing` / `LightSource` /
  * `Switchable` / `BurnerMixin` — any of those would claim the hearth, the
  * lantern and the glowcap draw from a wire. Composing this IS the claim "I run
  * off the grid", so nothing needs a guard to re-narrow the host set (the
@@ -208,19 +211,14 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       if (this._powerBand === 'off-grid') return false;
       const cat = this.catalogue();
       if (cat === null) return false;
-      // ⭐ S11: carried by its premises' own source — alone, or a backup.
-      if (this._premises !== null && cat.isOnOwnSupplySync(this._premises)) {
-        return (
-          cat.ownSupplyLiveSync(this._premises) &&
-          !cat.isShedSync(this._premises, this.meterLineKey())
-        );
-      }
-      if (this._powerNodeRef === null) return false;
-      if (!cat.energizedAtSync(this._powerNodeRef)) return false;
-      // ⭐ The shed gate (D10): the utility switched this line — or the
-      // whole premises — off for want of supply. Its own switch is
-      // untouched; restored, it is whatever it was.
-      return this._premises === null || !cat.isShedSync(this._premises, this.meterLineKey());
+      return cat.lineLiveSync(
+        {
+          band: this._powerBand,
+          feeder: this._powerNodeRef ?? '',
+          premises: this._premises,
+        },
+        this.meterLineKey(),
+      );
     }
 
     public availablePowerW(): number {

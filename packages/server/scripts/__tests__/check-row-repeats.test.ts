@@ -319,12 +319,14 @@ describe("⭐ thing armed (thing-rows W9)", () => {
     expect(pastedLines(idx).get("thing") ?? 0).toBe(base);
   }, 120_000);
 
-  it("the thing fields are global, and move no other branch: agent 68, place 422", () => {
+  it("the thing fields are global, and move no other branch: agent 68, place 419", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(68);
     // 429, not 432: the idea pass made `cellSize` individual (D18), and
     // three water patch places state it — a measurement, not a family.
-    expect(counts.get("place")).toBe(422); // eternal-city W4: −7, open ground states the baseline biome
+    // 422: open ground states the baseline sky (eternal-city W4; alpha-places' open-air kind, folded into it at the !861 merge).
+    // 419: alpha-places W10 — `lighting` is a place's own calibration.
+    expect(counts.get("place")).toBe(419);
     expect(counts.get("thing")).toBeLessThanOrEqual(PASTED_CEILINGS.thing!);
   }, 120_000);
 });
@@ -425,11 +427,11 @@ describe("⭐ idea armed (idea-rows W8)", () => {
     );
   }, 120_000);
 
-  it("the idea fields move no other branch: agent 68, place 422, thing 846", () => {
+  it("the idea fields move no other branch: agent 68, place 419, thing 847", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(68);
-    expect(counts.get("place")).toBe(422); // eternal-city W4: −7, open ground states the baseline biome
-    expect(counts.get("thing")).toBe(846); // eternal-city W4: −5, the city gate kind and a cold store's default
+    expect(counts.get("place")).toBe(419);
+    expect(counts.get("thing")).toBe(847); // first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured)
     expect(counts.get("idea")).toBeLessThanOrEqual(PASTED_CEILINGS.idea!);
   }, 120_000);
 });

@@ -194,7 +194,15 @@ export default class CommerceMenu extends CommerceMenuBase {
           // a bag, else set down in front of you, and you are told.
           ContainmentApi.move(drink, by);
         }
-        return { ok: true, facts: { kind: 'drink', drink, tail: paid ? ` ${paid.tail}` : '' } };
+        // The recipe's serving words, said by the hand that made it; null
+        // (no words, no called hand) keeps the shipped line.
+        const recipe = CraftingApi.recipes().getRecipe(recipeId);
+        const charged = paid && price != null ? Money.of(price, BankingApi.compactCurrency()).render() : null;
+        const said = recipe && outcome.maker ? recipe.getServedLine(outcome.maker, charged) : null;
+        return {
+          ok: true,
+          facts: { kind: 'drink', drink, tail: paid ? ` ${paid.tail}` : '', ...(said ? { said } : {}) },
+        };
       },
     };
   }

@@ -325,9 +325,10 @@ suite('first hour — score and the TPA', () => {
     expect(board).toMatch(/The Yard +⊙[\d.]+ +✓ ticket/);
     const rode = await say(buyer, 'teleport yard');
     log('17', rode);
-    expect(rode).toMatch(/You hand over your ticket\./);
+    // ⭐ W9: the ride is its own news — nothing says the ticket was handed
+    // over; the inventory below shows it was taken.
+    expect(rode).not.toMatch(/hand over/);
     expect(rode).toMatch(/Your pass records The Yard\./);
-    expect(rode.indexOf('You hand over')).toBeLessThan(rode.indexOf('Your pass records'));
     expect(await say(buyer, 'teleport plaza')).not.toMatch(/records/);
     const again = await say(buyer, 'teleport yard');
     expect(again).not.toMatch(/hand over|records/);
@@ -347,7 +348,8 @@ suite('first hour — score and the TPA', () => {
     const f3 = await move(f2, PLAZA);
     const rode = await say(f3, 'teleport yard');
     log('18', rode);
-    expect(rode).toMatch(/You hand over your ticket\./);
+    // The ride took it (W9: nothing says so; the inventory does).
+    expect(await say(f3, 'i')).not.toMatch(/TPA ticket/);
     f3.close();
   }, 180_000);
 
@@ -383,8 +385,8 @@ suite('first hour — score and the TPA', () => {
     expect(await say(k, 'i')).toMatch(/TPA ticket \(Plaza Gate → The Yard\)/);
     const rode = await say(k, 'teleport yard');
     log('19 ride', rode);
-    expect(rode).toMatch(/You hand over your ticket\./);
     expect(rode).toMatch(/Your pass records The Yard\./);
+    expect(await say(k, 'i')).not.toMatch(/TPA ticket/);
     void BANK;
     void uniqueHandle;
   }, 600_000);

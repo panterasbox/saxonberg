@@ -20,6 +20,8 @@ import { openWorldAs, runCommand } from './helpers';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
 const GATE_A = '/world/terminus/city/terminal/place/departure-gate-a';
+/** The floor this walk reads the board against: Terminus's arrival gate, the lounge, the crossroads. */
+const BORN_WITH = '/world/terminus/city/terminal/thing/arrival-terminal,/world/lounge/thing/terminal,/world/newbie-wilds/crossroads/terminal';
 const DAY = 86_400;
 
 async function route(path: string, data: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -61,6 +63,16 @@ async function sayAwaiting(page: Page, cmd: string, reply: RegExp, timeout = 60_
 test.setTimeout(900_000);
 
 test('the first hour: score, the board at Gate A, a ticket from Tootie, the ride it buys', async ({ browser }) => {
+  // ⭐ The born-with floor is the platform's since alpha-places D22 (the
+  // lounge and the alpha's two booths); this walk reads a board where the
+  // crossroads is already on the pass, so it sets that floor itself, as the
+  // Prime Minister, before the traveler is minted.
+  const pm = await openWorldAs(browser, 'first-hour-pm', { offices: ['prime-minister'] });
+  try {
+    await sayAwaiting(pm.page, `config fasttravel.bornWithNodes ${BORN_WITH}`, /fasttravel\.bornWithNodes set to/);
+  } finally {
+    await pm.close();
+  }
   const { page, handle, close } = await openWorldAs(browser, 'first-hour', { startLocation: GATE_A });
   try {
     // 1 · `score`: the header and the glance; Body is the shelf's BODY row.
@@ -102,8 +114,8 @@ test('the first hour: score, the board at Gate A, a ticket from Tootie, the ride
     await sayAwaiting(page, 'go east', /Gate A|departure/i);
     await sayAwaiting(page, 'tpa', /Hinkley Hills\s+⊙[\d.]+\s+✓ ticket/);
     const rode = await sayAwaiting(page, 'teleport hinkley', /Your pass records Hinkley Hills\./, 120_000);
-    expect(rode).toMatch(/You hand over your ticket\./);
-    expect(rode.indexOf('You hand over')).toBeLessThan(rode.indexOf('Your pass records'));
+    // ⭐ W9: nothing says the ticket was handed over; the ride took it.
+    expect(rode).not.toMatch(/hand over/);
   } finally {
     await close();
   }

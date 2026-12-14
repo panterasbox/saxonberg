@@ -38,7 +38,7 @@ const A = '/world/_civic/high-street';
 const B = '/world/_civic/back-lane';
 const C = '/world/_civic/the-cut';
 
-type Street = Location & { publicLighting: unknown };
+type Street = Location & { setLighting(spec: unknown): void };
 
 let city: Locality;
 
@@ -62,7 +62,7 @@ function street(path: string, seniority: number): Street {
     path,
   ) as unknown as Street;
   zone.addLocation(s as unknown as Location, 0, 0, 0);
-  s.publicLighting = { flux: 400, detail: 'lamps', seniority };
+  s.setLighting({ flux: 400, detail: 'lamps', seniority });
   (s as unknown as { _lightingLocalityPath: string })._lightingLocalityPath =
     CITY;
   return s;

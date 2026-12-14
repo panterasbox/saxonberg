@@ -1,0 +1,21 @@
+# An agency on the Teleport Authority's record (fast-travel-slate § Ticket
+# agencies; alpha-places W11): an agent may hand out tickets from one
+# departure gate (`from`) to the stops it names, to the people `to` names —
+# a house's list (`{ list: <venue-list path> }`, handed over by hand by an
+# NPC of the house) or a seat's holders (`{ seat: <position key> }`, issued
+# by the Authority when somebody is hired into it).
+#
+# One document per agent, at `/system/tpa/agencies<agent's identity path>`,
+# shipped by the realm pack that wants the agency — in-tree: any file under
+# a directory named `agencies` lands at its content-relative path
+# (`content/system/tpa/agencies/world/lounge/idea/business.yaml` →
+# `/system/tpa/agencies/world/lounge/idea/business`). The path is under the
+# Authority's pen (`/system/tpa`), so no agent can grant itself a stop.
+# Read by the `AgencyGrant` value class, which refuses a malformed grant.
+title: TPA agency
+traits:
+  shipped: { in-tree: agencies }
+fields:
+  from: { type: string, required: true }
+  stops: { type: list, required: true }
+  to: { type: map, required: true }

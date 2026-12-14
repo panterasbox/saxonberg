@@ -631,6 +631,29 @@ export default class GridCatalogue
     return (this.ownSupplies.get(extent)?.dispatch.supplyW ?? 0) > 0;
   }
 
+  /**
+   * ⭐ Is a live supply reaching line `line` of the premises a power
+   * citation names, right now? Sync — the one gate an appliance's
+   * `isPowered` and a place's own lights both read (W10). Off the grid →
+   * no. A premises on its own source (S11) — alone, or a backup carrying it
+   * through a cut or a whole-premises shed — while that source makes
+   * anything and has not shed the line; otherwise its feeder node is
+   * energized and the utility has not shed the line or the premises (D10).
+   */
+  public lineLiveSync(
+    power: { band: string; feeder: string; premises: string | null },
+    line: string,
+  ): boolean {
+    if (power.band === 'off-grid') return false;
+    const premises = power.premises;
+    if (premises !== null && this.isOnOwnSupplySync(premises)) {
+      return this.ownSupplyLiveSync(premises) && !this.isShedSync(premises, line);
+    }
+    if (power.feeder === '') return false;
+    if (!this.energizedAtSync(power.feeder)) return false;
+    return premises === null || !this.isShedSync(premises, line);
+  }
+
   /** ⭐ The own supply carrying premises `extent` now, or `null` — what its meter words. */
   public ownSupplyOf(extent: string): OwnSupply | null {
     return this.ownSupplies.get(extent) ?? null;
@@ -982,13 +1005,13 @@ export default class GridCatalogue
         const street = StuffApi.findByTemplatePath(path);
         if (feeder === undefined || street === null || street === undefined) continue;
         if (!MixinApi.isPublicLighting(street)) continue;
-        const spec = street.getPublicLighting();
+        const spec = street.getLighting();
         if (spec === null || !(typeof spec.drawW === 'number' && spec.drawW > 0)) continue;
         posts.push({
           path,
           feeder,
           drawW: spec.drawW,
-          seniority: spec.seniority,
+          seniority: street.getLightingSeniority(),
           locality: street.getLightingLocalityPath() ?? '',
         });
       }

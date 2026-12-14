@@ -65,8 +65,6 @@ import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { LocomotionApi } from '@saxonberg/server/mud/api/locomotion';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
-import { MessageApi } from '@saxonberg/server/mud/api/message';
-import { Mml } from '@saxonberg/server/mud/api/mml';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import type { EngagementSlot, Engaged } from '@saxonberg/server/mud/lib/activity/Engaged';
@@ -294,31 +292,15 @@ export class Journey implements SustainedEngagement {
     if (this.legsRemaining() === 0) this.finish();
   }
 
-  /** Arrival — a completion, never an abort. */
+  /**
+   * Arrival — a completion, never an abort. ⭐ It says nothing (W9): the
+   * last leg's look told the driver where they are, and the room read the
+   * crossing's own line.
+   */
   private finish(): void {
     if (this.ended) return;
     this.ended = true;
-    try {
-      // ⚠ Guarded on `isSensor`, and this is not defensive padding: the
-      // `hauls` brain drives journeys with NPC carters, and an NPC has
-      // no sensorium. Unguarded, EVERY background haul's arrival would
-      // throw — swallowed by the emission's guard, but filing a
-      // diagnostic on every completed run in the realm. The shipped
-      // `sendCompletedEnvelope` asks the same question for the same
-      // reason.
-      const driver = this.driverStuff();
-      if (MixinApi.isSensor(driver)) {
-        MessageApi.scene(driver)
-          .topic('act.move')
-          .toSelf(Mml.compose`You arrive, and the journey is over.`)
-          .send();
-      }
-    } finally {
-      // ⚠ In a `finally`. A driver whose narration fails must not be
-      // left holding the reins of a journey that has already ended —
-      // the hands would never come free and no verb would say why.
-      SchedulerApi.complete(this);
-    }
+    SchedulerApi.complete(this);
   }
 
   /**

@@ -124,7 +124,7 @@ export const brain = class {
     // there and must still walk back to its own ground).
     const home = StuffApi.findByTemplatePath(homePath);
     if (!home || !MixinApi.isContainer(home)) return;
-    if (hand.getContainer() !== home) hand.teleport(home as Stuff & Container);
+    if (hand.getContainer() !== home) hand.teleport(home as Stuff & Container, { errand: true });
 
     const batch = positiveInt(ctx.config.batch, DEFAULT_BATCH);
     const waterAt = fraction(ctx.config.waterAt, DEFAULT_WATER_AT);
@@ -268,7 +268,7 @@ export const brain = class {
         0,
         Number.isFinite(headroom) ? (headroom as number) : undefined,
       );
-      hand.teleport(counterRoom as Stuff & Container);
+      hand.teleport(counterRoom as Stuff & Container, { errand: true });
       try {
         await hand.forceCommand('wallet use house');
         for (const good of goods) {
@@ -278,7 +278,7 @@ export const brain = class {
           await hand.forceCommand(`shelf consign ${CommandLineApi.word(kw)} --ask ${ask}`);
         }
       } finally {
-        hand.teleport(home as Stuff & Container);
+        hand.teleport(home as Stuff & Container, { errand: true });
       }
     }
 
@@ -356,15 +356,15 @@ async function fillCan(
     } finally {
       if (hand.getContainer() !== home) await hand.forceCommand(`go ${back}`);
       // A way that did not lead home still ends the beat at home.
-      if (hand.getContainer() !== home) hand.teleport(home);
+      if (hand.getContainer() !== home) hand.teleport(home, { errand: true });
     }
     return;
   }
-  hand.teleport(room as Stuff & Container);
+  hand.teleport(room as Stuff & Container, { errand: true });
   try {
     await hand.forceCommand(`fill can from ${CommandLineApi.word(from)}`);
   } finally {
-    hand.teleport(home);
+    hand.teleport(home, { errand: true });
   }
 }
 

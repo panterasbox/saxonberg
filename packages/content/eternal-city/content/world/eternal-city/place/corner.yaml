@@ -37,7 +37,7 @@ data:
   # cardinal: a named way inside one zone is refused at load.
   exits:
     north:
-      destination: /world/eternal-city/place/goodkin
+      destination: /world/eternal-city/goodkin/place/goodkin
       media: [ground]
     east:
       destination: /world/eternal-city/place/middle

@@ -1,7 +1,7 @@
 /**
  * The floor — the second body: the Moderators' Guild's government (floor
  * bodies plan W12, § The drive), driven over the real socket. The guild is
- * the `test-fixtures` pack's (D212): its organization row and its `body` document both
+ * the `saxonberg` pack's (alpha-places; it was test-fixtures' under D212): its organization row and its `body` document both
  * at `/guild/moderators`, one house of its members by heads, the elected
  * Guild Master its seat (the Clerk of the Courts' office caretaker until
  * then), no executive, the Clerk attesting, every rule number its own.
@@ -68,8 +68,9 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'floor-bodies.dirty.wire.test.ts',
-  // `test-fixtures` ships the guild (D212); `compact-law` the `law` kind a draft is.
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'compact-law'],
+  // `saxonberg` ships the guild (its hall on B Street) and `tpa` the Authority its
+  // member seat names in `issuedBy`; `compact-law` the `law` kind a draft is.
+  packs: ['platform', 'saxonberg', 'tpa', 'generic-objects', 'compact-law'],
   dirtyReason: DIRTY_REASON,
 });
 

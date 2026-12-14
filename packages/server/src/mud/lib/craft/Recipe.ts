@@ -31,6 +31,7 @@
 
 import { Grade, GRADE_BANDS } from './Grade';
 import { ContentError } from '../errors';
+import { GrammarApi } from '../../api/grammar';
 import { SoilSpecs, type SoilSpec } from '../cleanliness/SoilSpec';
 import { DIFFICULTIES } from '../advancement/ActSignature';
 import {
@@ -92,6 +93,9 @@ export type OutputApplication = 'bulk' | 'tangible' | 'edible';
  * Absent ⇒ dry: the fire reaches the food directly.
  */
 const MEDIUM_SHAPE = /^[a-z][a-z0-9-]*$/;
+
+/** Serving words: lowercase first, one space between words, no stop at the end. */
+const SERVED_SHAPE = /^[a-z][^\s]*(?: [^\s]+)*(?<![.!?])$/;
 
 /**
  * A residue output beside the main one (fermentation P11/D12):
@@ -203,6 +207,8 @@ export class Recipe {
     imparts: { persistent: true, spoiler: 1, spoilerName: 0 },
     volatiles: { persistent: true, spoiler: 1, spoilerName: 0 },
     soils: { persistent: true, spoiler: 1, spoilerName: 0 },
+    // What the hand that makes it says it does — table talk, not the recipe.
+    served: { persistent: true },
   };
 
   /** The document's path (`/generic-objects/recipes/martini`). */
@@ -388,6 +394,19 @@ export class Recipe {
   cure: RecipeCure | null = null;
 
   /**
+   * ⭐ **The serving words** — what the hand that makes this to order is
+   * said to do, as the phrase after its name: `pours you a coffee`. An
+   * `order` whose maker is called reads *The barista pours you a coffee.
+   * That's ⊙2.* (owner ruling, 2026-12-12: the verb had no honest source
+   * anywhere else, so the row authors it).
+   *
+   * Empty (the stored default, every cocktail) ⇒ the order keeps its
+   * shipped line, *a martini is set down in front of you*. A lowercase
+   * verb phrase with no closing stop; anything else is refused at READ.
+   */
+  served: string = '';
+
+  /**
    * Hydrate from a `kind: 'recipe'` document. Validates what the retired
    * `RecipeSeeder` validated — a non-empty `inputSlots` and a string
    * `outputTemplate` — so a malformed pack file fails at `read`.
@@ -526,6 +545,7 @@ export class Recipe {
     r.ice = Recipe.iceFrom(data.ice, r.recipeId);
     r.outputResidue = Recipe.residueFrom(data.outputResidue, r.recipeId);
     r.cure = Recipe.cureFrom(data.cure, r.recipeId);
+    r.served = Recipe.servedFrom(data.served, path);
     r.imparts = Recipe.impartsFrom(data.imparts, r.recipeId);
     r.volatiles = Recipe.volatilesFrom(data.volatiles, r.recipeId);
     r.soils = [...new SoilSpecs(data.soils, `Recipe '${r.recipeId}'`).entries];
@@ -682,6 +702,24 @@ export class Recipe {
     );
   }
 
+  /**
+   * Validate the serving words: a lowercase verb phrase that follows the
+   * maker's name and takes the sentence's stop from the line it joins. A
+   * capital or a stop of its own would print *The barista Pours you a
+   * coffee..*, so either is refused at READ.
+   */
+  private static servedFrom(v: unknown, path: string): string {
+    if (v === undefined || v === null || v === '') return '';
+    if (typeof v !== 'string' || !SERVED_SHAPE.test(v)) {
+      throw new ContentError(
+        path,
+        'served',
+        `'${String(v)}' is not serving words — a lowercase phrase after the maker, no closing stop (pours you a coffee)`,
+      );
+    }
+    return v;
+  }
+
   /** Validate an authored `ice` word. */
   private static iceFrom(v: unknown, id: string): RecipeIce {
     if (v === undefined || v === null || v === '') return 'none';
@@ -713,6 +751,7 @@ export class Recipe {
       ice: this.ice,
       cure: this.cure ? { ...this.cure } : null,
       imparts: this.imparts.map((i) => ({ ...i })),
+      served: this.served,
     };
   }
 
@@ -823,6 +862,24 @@ export class Recipe {
     return this.garnish;
   }
   /** The ice word (`none` when the drink takes none). */
+  /** The serving words (`pours you a coffee`); `''` when the row authors none. */
+  getServed(): string {
+    return this.served;
+  }
+
+  /**
+   * ⭐ The serve in the maker's words (owner ruling 2026-12-12): *The
+   * barista pours you a coffee. That's ⊙2.* — the hand that made it by its
+   * definite phrase (a role at its post is *the* barista, a named hand its
+   * name), the row's serving words, then the price when money moved.
+   * `null` when the row authors no words — the caller's shipped line stands.
+   */
+  getServedLine(maker: Stuff, price: string | null): string | null {
+    if (!this.served) return null;
+    const who = GrammarApi.cap(maker.presentationPhrase().definite());
+    return `${who} ${this.served}.${price ? ` That's ${price}.` : ''}`;
+  }
+
   getIce(): RecipeIce {
     return this.ice;
   }

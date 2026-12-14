@@ -46,7 +46,7 @@ export default class BankDepositController extends BankControllerBase {
     const what = deposited ?? `${BankingApi.money(units ?? 0).renderSignFixed()} in coin`;
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`You deposit ${what}.`)
+      .toSelf(this.voiced(at, Mml.compose`You deposit ${what}.`))
       .toPeers(Mml.compose`${Mml.actor(giver)} makes a deposit.`)
       .send();
   }

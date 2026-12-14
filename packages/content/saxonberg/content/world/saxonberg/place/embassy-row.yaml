@@ -1,0 +1,35 @@
+# Embassy Row (saxonberg-city-slate § 8l, the lots) — west beyond the
+# booth: plots behind granite curbs, a stone post on each with a blank
+# bronze plate, young trees with years to go — "a street of addresses with
+# no one at them". Embassies of other realms one day (a copy is a separate
+# sovereign). The city's.
+extends: /world/saxonberg/place/kind/street
+data:
+  coords: { x: -1, y: 0, z: 0 }
+  shortDescription: Embassy Row
+  keywords: [embassy, row, "embassy row", plots]
+  register: proper
+  longDescription: |
+    A broad, quiet street of plots laid out behind granite curbs, each one level and seeded with grass and nothing else. At the front of every plot stands a short stone post carrying a bronze plate, and every plate is blank. Young trees stand staked along the curb, thin as walking sticks, with years to go before they shade anything. It is a street of addresses with no one at them.
+
+    The Square is east, past the booth. The row is the city's, under the Prime Minister's office.
+  details:
+    plates:
+      keywords: [plates, plate, posts, post, bronze]
+      description: |
+        Short posts of gray granite at the front of each plot, each crowned with a bronze plate polished bright and engraved with nothing at all.
+    plots:
+      keywords: [plots, plot, curbs, curb, grass]
+      description: |
+        Level plots of new grass behind granite curbs, numbered on their curbstones and waiting. One day other realms may keep houses here.
+    trees:
+      keywords: [trees, tree, saplings, stakes]
+      description: |
+        Young plane trees tied to stakes with strips of canvas, a dozen leaves apiece.
+    lamps:
+      keywords: [lamps, lamp, standards, standard, lampposts, globes]
+      description: |
+        Bronze standards along the curb, each with an opal globe and a small enamel plate: SAXONBERG · EMBASSY ROW.
+  exits:
+    east:
+      destination: /world/saxonberg/place/square

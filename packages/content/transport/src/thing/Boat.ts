@@ -48,6 +48,8 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
+import { LocomotionApi } from '@saxonberg/server/mud/api/locomotion';
+import { Move } from '@saxonberg/server/mud/lib/locomotion/Move';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { MixinConstructor, FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
@@ -130,6 +132,8 @@ const SAIL_MIN_WIND_MPS = 1.5;
 
 /** Where the river's warren lives — what a boat asks about the water it is in. */
 const WARREN_PATH = '/system/water/idea/ReachWarren';
+/** What the boat and the water read of a body she spills (W9). */
+const INTO_THE_WATER = { out: '{{ mover }} goes into the water.', in: '{{ mover }} goes into the water.' };
 /** Where the river's own rules live — the one snag rule a ship asks too. */
 const WATERCOURSE_CATALOGUE_PATH = '/system/water/idea/WatercourseCatalogue';
 /** What a snag does to a boat run onto it in the dark. */
@@ -547,8 +551,14 @@ export default class Boat extends LiftSourceMixin(BoatBase) implements LiftSourc
     for (const c of [...this.getContents()]) {
       if (!MixinApi.isContainable(c) || !MixinApi.isOrganism(c)) continue;
       try {
+        // ⭐ What happened to them is theirs to read; the water and the
+        // boat read the move (W9), and the look says where they are.
+        const move = new Move({ mover: c, from: this as unknown as Stuff & Container, to: room as unknown as Stuff & Container, cause: INTO_THE_WATER });
+        LocomotionApi.announceDeparture(move);
         ContainmentApi.move(c, room as unknown as Stuff & Container);
+        LocomotionApi.announceArrival(move);
         MessageApi.scene(c).topic('act.deed').toSelf(Mml.compose`The water comes in over her gunwale and she goes down under you. You are in the water.`).send();
+        if (MixinApi.isMobile(c)) void c.autoLookOnArrival().catch((err: unknown) => console.warn('Boat: the look in the water failed:', err));
       } catch {
         /* it stays in */
       }
@@ -576,8 +586,14 @@ export default class Boat extends LiftSourceMixin(BoatBase) implements LiftSourc
       if (!MixinApi.isContainable(c)) continue;
       if (!MixinApi.isOrganism(c)) continue;
       try {
+        // ⭐ What happened to them is theirs to read; the water and the
+        // boat read the move (W9), and the look says where they are.
+        const move = new Move({ mover: c, from: this as unknown as Stuff & Container, to: room as unknown as Stuff & Container, cause: INTO_THE_WATER });
+        LocomotionApi.announceDeparture(move);
         ContainmentApi.move(c, room as unknown as Stuff & Container);
+        LocomotionApi.announceArrival(move);
         MessageApi.scene(c).topic('act.deed').toSelf(Mml.compose`${why} The boat goes over and you are in the water beside it.`).send();
+        if (MixinApi.isMobile(c)) void c.autoLookOnArrival().catch((err: unknown) => console.warn('Boat: the look in the water failed:', err));
       } catch {
         /* it stays in */
       }
