@@ -27,7 +27,7 @@ the requirements doc now says each.
 | package | `packages/mcp` | **yes**, with `@modelcontextprotocol/sdk` and `zod`. **`GameConnection` lives in `packages/mcp` and the wire harness imports it** — a test depends on the program, never the reverse |
 | Rodney | fold the stream tokens into one store | **no.** *"I don't know what rodney has to do with MCP. anyone can use MCP but rodney is just for livestreamers."* The fold (the first draft's W6 and D12) is dropped: no retirement of `stream-token`, no re-issue (C5) |
 
-## ⛔ Still open — one item, arrived with the master merge
+## ✅ G8 — arrived with the master merge (ruled; see the note at the end of this section)
 
 **G8 — the slate gained § 3b on master while this plan was being written, and the requirements do not have three
 things it rules** ([game-mcp-slate](../slates/platform/game-mcp-slate.md) § 3b, 2026-12-13):
