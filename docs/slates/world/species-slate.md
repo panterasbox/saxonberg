@@ -478,8 +478,7 @@ yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can 
 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.
 2. ~~**The binomial renames**~~ → elf **_Homo longaevus_** (was *eldarinus*), dwarf **_Homo robustus_** (was *khazadicus*), halfling **_Homo parvus_** (was *periannath*) — named for the body's one idea, never for where a people lives (that is culture). The owner, 2026-12-13: *"go with longaevus, robustus, parvus."*
-3. **The playable seam:** what char-gen reads to know a species is playable, and how a promotion
-   happens (a row change).
+3. ~~**The playable seam**~~ → **the char-gen list stays the seam** — the `species:` list in the platform pack's char-gen settings; a promotion is one line there, decided by whoever holds those settings (the PM at alpha). A species row carries no playable mark: the kit is one curated decision with one holder. The owner, 2026-12-13: *"keep the list."*
 4. **Reconciling race.md's "without ranking"** with the owner's asymmetry.
 
 ## Open questions (for requirements)
