@@ -35,6 +35,7 @@ import {
   type StandingHistoryReport,
   type PurgeReport,
   type MindReport,
+  type SoundReport,
   type ReserveReport,
   type TraitReport,
   type DyingReport,
@@ -61,6 +62,7 @@ export type {
   StandingHistoryReport,
   PurgeReport,
   MindReport,
+  SoundReport,
   ReserveReport,
   TraitReport,
   DyingReport,
@@ -261,6 +263,19 @@ export class TestHarnessApi {
   public static tire(body: string, pct: number): Promise<TireReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'tire', () =>
       logic().tire(body, pct), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Make a sound of a chosen level beside a body (species W3): one sound
+   * event at `db`, heard by each hearer it reaches at or above that hearer's
+   * own threshold — an elf hears what a human does not. `body` as
+   * {@link bodyReport}'s; it is the sound's source and is not told.
+   */
+  @TestOnly('In a test world, make a sound with `testharness sound <dB> <words>`.')
+  public static emitSound(body: string, db: number, words: string): Promise<SoundReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'emitSound', () =>
+      logic().emitSound(body, db, words), { acting: { system: 'test-harness' } },
     );
   }
 

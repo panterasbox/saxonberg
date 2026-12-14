@@ -25,6 +25,9 @@ import { ExpanseApi } from '../../../api/expanse';
 import { AddressApi } from '../../../api/address';
 import { WeatherApi } from '../../../api/weather';
 import { MixinApi } from '../../../api/mixin';
+import { MessageApi } from '../../../api/message';
+import { Mml } from '../../../api/mml';
+import { GrammarApi } from '../../../api/grammar';
 import { PersistableApi } from '../../../api/persistable';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
@@ -304,6 +307,16 @@ export interface BodyReport {
   readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
+}
+
+/** What `testharness sound` made heard (species W3). */
+export interface SoundReport {
+  /** The place it sounded in. */
+  readonly place: string;
+  /** Its level at the source, dB. */
+  readonly db: number;
+  /** What it was, as the room heard it. */
+  readonly heard: string;
 }
 
 /** What `testharness mind` staged or read (mind W1). */
@@ -754,6 +767,33 @@ export class TestHarnessLogic extends ApiLogic {
     const after = body.sleepLevelPct() ?? pct;
     if (MixinApi.isBehaved(body)) body.requestBeat();
     return { body: body.getPresentation(), sleepPct: Math.round(after * 10) / 10, asleep: body.isSleeping() };
+  }
+
+  /**
+   * See {@link TestHarnessApi.emitSound}. One sound event at `db` beside the
+   * body `handle` names, through the same audible gather every sound rides:
+   * each hearer — this room and the rooms the sound reaches — hears it if it
+   * ARRIVES at or above its own threshold (its kind's hearing, species D8).
+   * The body it sounds beside is its source and is not told.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async emitSound(handle: string, db: number, words: string): Promise<SoundReport> {
+    if (!(Number.isFinite(db) && db <= 194)) {
+      throw new Error(`testharness sound: a level in dB, 194 at most (got ${db})`);
+    }
+    const noun = GrammarApi.withoutArticle(words);
+    if (noun === '') throw new Error('testharness sound: say what the sound is (`sound 5 dropped pin`)');
+    const source = await this.bodyByHandle(handle, 'sound');
+    const place = MixinApi.isContainable(source) ? source.getEnclosingPlace() : null;
+    if (!place) throw new Error(`testharness sound: '${source.getPresentation()}' is not anywhere`);
+    const heard = `${GrammarApi.articleFor(noun)} ${noun}`;
+    MessageApi.scene(source)
+      .topic('sense.surroundings')
+      .modality('hearing')
+      .meta({ acousticDb: db })
+      .toAudible(Mml.compose`${GrammarApi.cap(heard)}.`, { descriptor: noun })
+      .send();
+    return { place: place.getPresentation(), db, heard };
   }
 
   /** See {@link TestHarnessApi.setMind}. */

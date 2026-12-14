@@ -259,8 +259,21 @@ export interface OlfactoryProfile {
 The nose multiplies a signal by it: `keen` ×10, `normal` ×1, `dull` ×0.1, and `none`
 reads nothing. See [§ One smell](#one-smell-source-air-nose).
 
-No `hearingProfile` / `tactileProfile` / `gustatoryProfile` yet —
-those land per content demand.
+⭐ **All five are a kind's (species D8, W3).** A species' `senses` map
+carries a profile per channel: the hearing profile `{ thresholdDb }` (the
+quietest arrival it hears; unstated, the human 10 dB) and the touch
+profile `{ acuity: fine | normal | coarse }` (unstated, `normal`). The
+body asks its kind through the `Perception` seams —
+`hearingThresholdDb()`, read by `listen` and by every audible arrival
+(`Scene.toAudible`); `touchAcuity()`, read by `Detailed.getDetailFor`,
+where a `coarse` hand (the troll's) resolves no per-detail touch prose
+and `feel` reads it the warmth only (a touch slot carries no fineness of
+its own, so the whole slot is what a coarse hand misses). The elf hears
+down to 0 dB. A body whose KIND lacks a channel is refused that sense's
+verb by `senseAnswer(sense)` and the row at `reasons/sense/no-<sense>`
+(a construct has no taste or smell; a shade only sees and hears) —
+asked first in each verb's `execute`; the organ gate below is separate
+and unchanged.
 
 ### Single-sense verbs: `smell` / `listen` / `feel` / `taste`
 
@@ -790,8 +803,9 @@ The four contact-family verbs upgrade their bare forms:
   `Species.olfactoryProfile.acuity` threshold (keen:1 / normal:10
   / dull:100 / none:Infinity ppm), renders prose with source
   attribution.
-- Bare `listen` reads `HearingModality.soundAt`, gates on a default
-  10 dB hearing threshold, renders prose with source attribution.
+- Bare `listen` reads `HearingModality.soundAt`, gates on the
+  listener's own hearing threshold (`hearingThresholdDb()` — its kind's,
+  10 dB for a human), renders prose with source attribution.
 - Bare `feel` prepends an ambient-temperature band line; targeted
   `feel <target>` with detailPath prepends per-detail temperature.
 - Bare `taste` unchanged (contact-only authoring this build).

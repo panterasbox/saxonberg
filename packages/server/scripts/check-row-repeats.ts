@@ -170,7 +170,11 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // the PAIR (two clusters of three where there were four of two to seven).
   // 1711 (species W2: −2): the half species retired and four peoples added;
   // the two that lack a name bank of their own blend one with the common.
-  idea: 1711,
+  // 1708 (species W3: −3): MEASUREMENT again — the elf's `senses` now carries
+  // its hearing, so its map no longer equals the two peoples that share its
+  // eye (a cluster of three gone); the shade's kingdom, flesh and XY ride
+  // the new `kind/animate` it shares with the animal kind (no new line).
+  idea: 1708,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

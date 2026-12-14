@@ -84,6 +84,11 @@ help: |
   `testharness vanish #<id>` takes a thing out of the world wherever it
   is — a wizard reaching into a character's shut pack.
 
+  `testharness sound <dB> <words>` makes one sound of that level in the
+  room you stand in (`sound 5 dropped pin`); you are its source and are
+  not told. Each other hearer it reaches hears it if it arrives at or
+  above that hearer's own threshold — a human's is 10 dB, an elf's lower.
+
   `testharness species <name or #id> <species path>` stages a resident
   character, or one body by id, as a body of another species, its mass re-seeded from it.
 
@@ -117,6 +122,8 @@ examples:
     note: Puncture the wolf's left eye
   - cmd: testharness daylight-pin 0.35
     note: Hold a winter's day
+  - cmd: testharness sound 5 dropped pin
+    note: A sound an elf hears and a human does not
 validators:
   - /lib/command/validators/requiresTestWorld
 options:
@@ -209,6 +216,17 @@ subcommands:
       - name: amount
         type: string
         required: false
+  sound:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessSoundController
+    description: "Make a sound in the room you stand in: `sound <dB> <words>` — each hearer it reaches hears it at or above its own threshold"
+    args:
+      - name: amount
+        type: string
+        required: true
+      - name: value
+        type: string
+        required: true
+        greedy: true
   mind:
     controller: /platform/idea/cmd/system/testharness/TestHarnessMindController
     description: "Stage a mind's equanimity: `mind <body> <steady|unsettled|frayed|ragged|0-100>` — with no level, report it"

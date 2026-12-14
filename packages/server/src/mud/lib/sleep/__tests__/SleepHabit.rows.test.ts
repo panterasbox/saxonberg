@@ -76,8 +76,9 @@ describe('species rows — how a kind sleeps', () => {
   const rows = speciesRows();
   // ⭐ idea-rows D8: `kind/animal`, `kind/plant` and `kind/fungus` state the
   // kingdom; the SLEEP kinds are build-3's seven, which extend `kind/animal`.
-  // The insect kind (species W1) names a class, not a sleep.
-  const FAMILY = new Set([`${KIND}animal`, `${KIND}plant`, `${KIND}fungus`, `${KIND}insect`]);
+  // The insect kind (species W1) names a class, not a sleep; the animate kind
+  // (species W3) is the kingdom the animal kind and the shade share.
+  const FAMILY = new Set([`${KIND}animate`, `${KIND}animal`, `${KIND}plant`, `${KIND}fungus`, `${KIND}insect`]);
   const sleepKind = (c: string): boolean => c.startsWith(KIND) && !FAMILY.has(c);
   const animals = rows.filter((r) => r.path.includes('/animalia/') || r.chain.some(sleepKind));
 

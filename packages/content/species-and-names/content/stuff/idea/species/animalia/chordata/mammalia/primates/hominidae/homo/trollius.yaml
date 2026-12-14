@@ -36,6 +36,10 @@ data:
       scotopicMin: very-dim
       photopicMax: bright
       bandShift: -1
+    # ⭐ The troll's hands are coarse (species D8): broad and thick-skinned,
+    # they tell warm from cold and nothing finer — the grain of a board
+    # and the edge of a coin go unread.
+    touch: { acuity: coarse }
   longDescription: >-
     A great, broad, heavy-built figure that fills a doorway, slate-grey
     of hide and slow in the way of something that has always been here

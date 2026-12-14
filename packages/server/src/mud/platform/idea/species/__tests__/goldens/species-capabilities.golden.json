@@ -48,6 +48,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -148,6 +157,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -222,6 +240,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -326,6 +353,15 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -512,6 +548,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 11,
@@ -643,6 +688,15 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 11,
@@ -866,6 +920,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 4,
@@ -1078,6 +1141,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 5,
@@ -1311,6 +1383,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 4,
@@ -1501,6 +1582,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -1664,6 +1754,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 13,
@@ -1873,6 +1972,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -1990,6 +2098,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 3,
@@ -2104,6 +2221,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 3,
@@ -2250,6 +2376,15 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 3,
@@ -2396,6 +2531,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -2572,6 +2716,15 @@
       "acuity": "keen"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -2704,6 +2857,15 @@
       "acuity": "keen"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -2834,6 +2996,15 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -2984,6 +3155,15 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -3164,6 +3344,15 @@
       "acuity": "keen"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -3294,6 +3483,17 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": {
+      "thresholdDb": 0
+    },
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -3425,6 +3625,15 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -3558,6 +3767,15 @@
       "acuity": "keen"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -3685,6 +3903,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -3816,6 +4043,15 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -3945,6 +4181,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -4119,6 +4364,15 @@
       "acuity": "keen"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -4248,6 +4502,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -4378,6 +4641,17 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": {
+      "acuity": "coarse"
+    },
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -4500,6 +4774,15 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 6,
@@ -4614,6 +4897,15 @@
     },
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 12,
@@ -4782,6 +5074,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -4906,6 +5207,15 @@
       "acuity": "dull"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -5061,6 +5371,15 @@
       "acuity": "dull"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -5220,6 +5539,15 @@
       "acuity": "keen"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 14,
@@ -5335,6 +5663,13 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "touch",
+      "vision"
+    ],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -5403,6 +5738,15 @@
       "acuity": "dull"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -5547,6 +5891,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "cathemeral",
@@ -5604,6 +5951,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -5659,6 +6009,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -5728,6 +6081,15 @@
       "acuity": "dull"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -5874,6 +6236,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -5929,6 +6294,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -5985,6 +6353,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6041,6 +6412,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6097,6 +6471,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6153,6 +6530,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6209,6 +6589,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6264,6 +6647,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6320,6 +6706,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6377,6 +6766,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6433,6 +6825,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6489,6 +6884,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6543,6 +6941,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6599,6 +7000,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6664,6 +7068,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6720,6 +7127,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6775,6 +7185,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6831,6 +7244,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6887,6 +7303,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6942,6 +7361,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -6997,6 +7419,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7052,6 +7477,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7107,6 +7535,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7161,6 +7592,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7226,6 +7660,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7281,6 +7718,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7336,6 +7776,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7391,6 +7834,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7446,6 +7892,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7501,6 +7950,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7556,6 +8008,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7611,6 +8066,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7666,6 +8124,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7721,6 +8182,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7776,6 +8240,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7831,6 +8298,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7896,6 +8366,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -7951,6 +8424,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -8005,6 +8481,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -8069,6 +8548,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -8124,6 +8606,9 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "aperiodic",
@@ -8181,6 +8666,12 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "vision"
+    ],
     "sleeps": false,
     "sleepHabit": null,
     "circadianBand": "",
@@ -8250,6 +8741,15 @@
       "acuity": "dull"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -8426,6 +8926,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 2,
@@ -8543,6 +9052,15 @@
       "acuity": "dull"
     },
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 8,
@@ -8699,6 +9217,15 @@
     "vision": null,
     "smell": null,
     "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
     "sleeps": true,
     "sleepHabit": {
       "needH": 10,

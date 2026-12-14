@@ -51,14 +51,28 @@ export interface OlfactoryProfile {
 
 const OLFACTORY_ACUITY_VALUES = ['keen', 'normal', 'dull'] as const;
 
-/** A hearing profile: the quietest level, dB, this kind hears (W3 reads it). */
+/**
+ * A hearing profile: the quietest level, dB SPL, a sound may ARRIVE at and
+ * still be heard by this kind (species D8). Unstated, a kind hears as a human
+ * does — `Sound.DEFAULT_HEARING_THRESHOLD_DB`. Read through the body
+ * (`Actor.hearingThresholdDb()`) by `listen` and every audible arrival.
+ */
 export interface HearingProfile {
   thresholdDb?: number;
 }
 
-/** A touch profile: how fine a hand of this kind resolves (W3 reads it). */
+/** How fine a hand resolves what it touches (species D8). */
+export type TouchAcuity = 'fine' | 'normal' | 'coarse';
+
+const TOUCH_ACUITY_VALUES = ['fine', 'normal', 'coarse'] as const;
+
+/**
+ * A touch profile: how fine a hand of this kind resolves. Unstated, a kind
+ * feels as a human does (`normal`). A `coarse` hand reads a thing's warmth
+ * and none of its per-detail touch prose (`Detailed.getDetailFor`).
+ */
 export interface TouchProfile {
-  acuity?: 'fine' | 'normal' | 'coarse';
+  acuity?: TouchAcuity;
 }
 
 /** The profile each channel carries. */
@@ -126,8 +140,9 @@ export function SensesMixin<TBase extends NestingConstructor<Species>>(Base: TBa
     /**
      * State the kind's channels. ⚠ Throws on a word that is not a sense
      * channel, on a channel set to anything but a profile object (`null`,
-     * `false`, `none` — absent is absent: leave the key out), and on a smell
-     * acuity outside the closed list (P3).
+     * `false`, `none` — absent is absent: leave the key out), on a smell or
+     * touch acuity outside its closed list, and on a hearing threshold that
+     * is not a finite number of dB (P3).
      */
     public setSenses(value: SensesMap | null): void {
       const out: SensesMap = {};
@@ -146,6 +161,20 @@ export function SensesMixin<TBase extends NestingConstructor<Species>>(Base: TBa
             throw new TypeError(
               `Species.setSenses: smell acuity must be one of ${OLFACTORY_ACUITY_VALUES.join(', ')}, got '${String(acuity)}'`,
             );
+          }
+        }
+        if (channel === 'touch') {
+          const acuity = (profile as Partial<TouchProfile>).acuity;
+          if (acuity !== undefined && !(TOUCH_ACUITY_VALUES as readonly string[]).includes(acuity)) {
+            throw new TypeError(
+              `Species.setSenses: touch acuity must be one of ${TOUCH_ACUITY_VALUES.join(', ')}, got '${String(acuity)}'`,
+            );
+          }
+        }
+        if (channel === 'hearing') {
+          const db = (profile as Partial<HearingProfile>).thresholdDb;
+          if (db !== undefined && !(typeof db === 'number' && Number.isFinite(db))) {
+            throw new TypeError(`Species.setSenses: hearing thresholdDb must be a number of dB, got '${String(db)}'`);
           }
         }
         (out as Record<string, unknown>)[channel] = { ...(profile as object) };

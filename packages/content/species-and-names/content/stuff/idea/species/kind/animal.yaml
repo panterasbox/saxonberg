@@ -1,21 +1,14 @@
 # ⭐ The ANIMAL kind — what every animal is before it is any animal in
-# particular (idea-rows D8): of the kingdom Animalia, alive or dead, made of
-# flesh, and sexed by an X and a Y unless its own kind says otherwise (a
-# bird's ZW, a bee's haplodiploidy). ⭐⭐ The KINGDOM is stated here and
-# nowhere else, so a species is an animal because of what it inherits — a
-# shade, a cat or a trout filed outside the taxonomy folders is animate all
-# the same. The folders stay as the classification's names and decide
-# nothing. build-3's mammal, bird, fish, amphibian and arthropod kinds extend
-# it, and so does the insect kind (species W1), which names its own class.
+# particular (idea-rows D8): animate (the kind it extends states the
+# kingdom Animalia, flesh and an X and a Y), and perceiving on all five
+# channels. build-3's mammal, bird, fish, amphibian and arthropod kinds
+# extend it, and so does the insect kind (species W1), which names its own
+# class.
 #
 # ABSTRACT: a kind, not a thing. Nothing clones it.
 abstract: true
-class: /platform/idea/species/Animal
+extends: /stuff/idea/species/kind/animate
 data:
-  kingdom: /stuff/idea/species/animalia
-  lifecycleStates: ["alive", "dead"]
-  _defaultMaterialPath: /stuff/idea/material/tissue/flesh
-  sexDeterminationSystem: xy
   # ⭐ An animal perceives on all five channels (species D8), each as keenly
   # as a human until its own row says otherwise — a row states only the
   # channel it differs on, and the map inherits by key. (Its mind, fed by

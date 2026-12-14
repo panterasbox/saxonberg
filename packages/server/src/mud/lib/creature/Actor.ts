@@ -74,7 +74,8 @@ import { Creature } from './Creature';
 import { SensorMixin } from '../message/Sensor';
 import { EngagedMixin } from '../activity/Engaged';
 import { MobileMixin } from '../spatial/Mobile';
-import { PerceptionMixin } from '../perception/Perception';
+import { PerceptionMixin, type SenseAnswer, type VerbSense } from '../perception/Perception';
+import type { TouchAcuity } from '../species/Senses';
 import { CombatantMixin } from '../combat/Combatant';
 import { LIGHT_BANDS, type LightBand, type VisibilityDetail } from '../perception/Light';
 import { MixinApi } from '../../api/mixin';
@@ -85,6 +86,14 @@ import type { FunctionBand } from '../vitals/BodyCapacity';
 
 /** What a wounded pair of eyes costs the perceived band (D11). */
 const EYE_BAND_COST: Partial<Record<FunctionBand, number>> = { impaired: 1, failing: 2 };
+
+/** The reason row a body whose kind lacks a sense is refused by (species D8). */
+const NO_SENSE_REASON: Record<VerbSense, Extract<SenseAnswer, { ok: false }>['reason']> = {
+  hearing: 'no-hearing',
+  smell: 'no-smell',
+  touch: 'no-touch',
+  taste: 'no-taste',
+};
 
 const ActorBase = CombatantMixin(
   PerceptionMixin(MobileMixin(EngagedMixin(SensorMixin(Creature)))),
@@ -117,6 +126,35 @@ export abstract class Actor extends ActorBase {
   public override getVisionProfile(): VisionProfile | null {
     const species = this.getSpecies();
     return MixinApi.hasSenses(species) ? species.senseProfile('vision') : null;
+  }
+
+  /**
+   * ⭐ The quietest arrival this body hears — its kind's hearing profile
+   * (species D8): an elf hears what a human cannot. No species, or a kind
+   * that states no threshold, hears as a human does.
+   */
+  public override hearingThresholdDb(): number {
+    const species = this.getSpecies();
+    const own = MixinApi.hasSenses(species) ? species.senseProfile('hearing')?.thresholdDb : undefined;
+    return own ?? super.hearingThresholdDb();
+  }
+
+  /** How fine this body's hand resolves — its kind's touch profile (species D8). */
+  public override touchAcuity(): TouchAcuity {
+    const species = this.getSpecies();
+    const own = MixinApi.hasSenses(species) ? species.senseProfile('touch')?.acuity : undefined;
+    return own ?? super.touchAcuity();
+  }
+
+  /**
+   * ⭐ A body whose KIND lacks a channel is refused that sense (species D8):
+   * a construct has no sense of taste. No species, or one with no `Senses`
+   * capability, perceives as a human does — every channel.
+   */
+  public override senseAnswer(sense: VerbSense): SenseAnswer {
+    const species = this.getSpecies();
+    if (!MixinApi.hasSenses(species) || species.hasSense(sense)) return { ok: true };
+    return { ok: false, reason: NO_SENSE_REASON[sense], facts: {} };
   }
 
   public override canSeeOverride(

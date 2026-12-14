@@ -34,6 +34,11 @@ data:
       scotopicMin: dim
       photopicMax: bright
       bandShift: -1
+    # ⭐ The elf's sense is its ear (species D8): it hears down to 0 dB —
+    # the quietest sound a young human ear catches at its very best
+    # pitch, where the everyday human threshold is 10. What a human
+    # strains for and misses, an elf hears.
+    hearing: { thresholdDb: 0 }
   longDescription: >-
     A tall, slender figure of unhurried grace, fine-featured and
     fair-skinned, with large keen eyes that seem to weigh the room and a

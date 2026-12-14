@@ -204,6 +204,10 @@ function answers(sp: Species): Record<string, unknown> {
     vision: senses?.senseProfile('vision') ?? null,
     smell: senses?.senseProfile('smell') ?? null,
     taste: senses?.senseProfile('taste') ?? null,
+    // W3: the hearing and touch profiles, and which channels the kind has at all.
+    hearing: senses?.senseProfile('hearing') ?? null,
+    touch: senses?.senseProfile('touch') ?? null,
+    channels: senses ? Object.keys(senses.getSenses()).sort() : [],
     // ── Sleep ──
     sleeps: sleep !== null,
     sleepHabit: sleep?.getSleepHabit() ?? null,
