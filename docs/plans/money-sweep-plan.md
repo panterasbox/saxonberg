@@ -799,7 +799,13 @@ alone. The property test grows every wave.
   room no longer hides its siblings' coin; circle coin is not counted.
 - **Commit:** `build(money-sweep W7): the boot audit — write-offs automatic, write-ups never, fail closed`
 
-### W8 — The drive, the soak file, the stale tests
+### W8 — The drive, the soak file, the stale tests ✅
+> ✅ Done 2026-12-14 (~9 h; see the drive record). The drive drove 16/16 (15 in fresh run 7, step 5 on its world
+> after the fix below); the walk passed. Defects the drive found, fixed: a ferry rider with nothing crossed free and a
+> drink whose settle lost a race was served free (`settleSale` answers null for a refusal too); the withdraw line read
+> *"(plus a fee of )"*; a deposit taught *"a purse of coin (⊙0.00) lies … not kept"*; a CMS save of a kind's row
+> (coin) answered 500 / 403; a stall's keeper took his own house's bounty (the issuer keyed by ROW, not identity); a
+> refused `house payroll` wrote a ⊙0 arrear. The completeness guard stays WARN — 12 doors uncovered (below).
 - **Goal:** the exit criterion.
 - **Files:** new `packages/wire/tests/money-sweep.dirty.wire.test.ts` (the 16 steps); new
   `packages/wire/tests/money-month.soak.dirty.wire.test.ts`; `hiring.dirty.wire.test.ts` (#215),
@@ -945,7 +951,48 @@ Read first, in this order: `docs/requirements/money-sweep-requirements.md` ·
 
 ## Drive record
 
-*(appended at build time)*
+**Blocking drive — `money-sweep.dirty.wire.test.ts`: 16/16 driven, 16 green.** Fresh run 7 (reset:db, own world on
+2033, 46 min): 15/16 green — step 5 failed (a stall's keeper was paid his own house's bounty: a defect, fixed in
+`fcf3bea50a`) and passed on run 7's world after the fix (runs 13–15). Halves not drivable over the wire, held by unit
+tests and said in the file's header: step 5's dead holder's house card (no scaffold seat deals a card a looter can
+find — `house-authority.test.ts`), step 9's authored Coin row (`lint:instanceable` + `coin-issued.test.ts`), step 14's
+foreign coin (no second currency reachable from the wire). Step 6's "no τ drawn" is read through the purse and cash
+in existence only (no player verb reads the gate's charge).
+
+Runs (wall time): 1 fresh 37 min · 2–3, 5–6, 8–15 iterations on a kept world (5–25 min each) · 4 fresh 45 min ·
+7 fresh 46 min. Step 13 alone is ~16 min (four restarts).
+
+**Defects found and fixed** (each re-driven): `f1d440a8c2` the ferry's free crossing + the race-lost free drink +
+the empty fee fact · `374564485a`/`0e44b82bc5` the blank receiving stack's keeping lesson · `731de35c12`/`d142233135`
+CMS writes to a kind's row (many live instances → 500; none → 403) · `03d7d0b7af` the ⊙0 arrear · `fcf3bea50a` the
+house's bounty keyed by identity.
+
+**B2 — every checkpoint made to fail once** (`MS_B2=1`: each step's key line asks for a sentence nobody says, the
+closing balance asks for the alarm; numeric checks ask for the wrong figure): run `b2` (steps 2, 3, 6, 8, 9, 16 red at
+their own checkpoint; 10's red left the row edited and broke issuance after it — the restore is a `finally` now) and
+run `b2b` on a fresh world (1, 4, 5, 10, 11, 12, 13, 14, 15 red at their own checkpoint). Step 7's B2 run timed out on
+`stall rent` before its checkpoint (25 concurrent first touches on a dirty world: `no dispatch-response within
+30 s`) — **B2 15/16**.
+
+**Walk — `e2e/tests/money-sweep-walk.spec.ts`: 1/1 passed** (25 s, dev stack on 2010/5173): a coffee in coin, the
+purse by value (⊙20.00 → ⊙18.00), a wage in coin at `clock off`, `reserve supply` *In balance.*
+
+**Soak — `money-month.soak.dirty.wire.test.ts`**: written, typechecks, not run (the soak lane runs it).
+
+**Census-A wire files** (run on fresh worlds, `census1` and `census2`; failures read): green — failure-model 10/10,
+work 10/10, avatar-family 6/6, first-hour 19/19, energy 6/6. Fixed in W8 and re-run — the-exchange 9/9 green (#229: legs at the
+ledger's unit — the cut is ⊙1 + 15% of ⊙10 = ⊙2.50, it floored to ⊙2 before hundredths), hiring (#215: 11/19, its
+other reds below), db-performance (the withdraw refusal is a row now), the four payroll files restaged (stand the
+arrear with the harness's `owe`). Red and NOT money-sweep's, by their first failing line: hiring / privacy-holes /
+economic-bootstrap (3/14 after its `owe` restaging; step 3 on) `house appoint <name> … → no-target`; harbors (the charter line has said *"2 zorkmids a day"* since `aa0c31677d`,
+the file expects *"2 a day"*); eternal-city 10–12 (Dave's Bar's account is short of the supply bounties —
+*"you can't fund that reward"*; not traced); potash, power-utility 9–22, storage-and-ice, tracts 6, metal-chain 1
+(the acting body reads *"Your hand passes through it"* / *"I don't understand 'buy'"* — a shade, on a world the
+earlier files had advanced by days); db-performance 2b (standing presence reads "?"). hundredth was skipped in
+`census2`.
+
+**Completeness guard** (`conservation.property.test.ts`): stays WARN — uncovered doors: advance, appropriate,
+escheat, escrowClose, escrowRelease, escrowRevert, indemnify, issueCard, payDraw, payWage, reclaim, recordShrinkage.
 
 ## Master ledger
 
