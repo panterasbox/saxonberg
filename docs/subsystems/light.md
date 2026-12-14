@@ -491,8 +491,10 @@ Now:
   altitude, and the cloud — because its biome says it is open to the
   sky. No row declares it, so no row can disagree with its own biome.
 - **A scope that is not open to the sky has no ambient at all**, and is
-  dark unless something in it is lit or light spills in through an
-  opening.
+  dark unless something in it is lit, light spills in through an
+  opening, or it states fixed lights of its own that its supply reaches
+  (§ *A fixed light is a PROPERTY of the place* — a lit room is a
+  `lighting:` spec, never an ambient number).
 - **The noon flux is derived too**: `light.sky.noonLux` (80) times the
   scope's own light-receiving area, so an unauthored room is lit
   correctly **for its size**. An authored `ambientIntensity` is a
@@ -812,31 +814,67 @@ authors a second celestial profile, and `lint:light-sources` clause (f)
 refuses the row — per-zone profiles are a named deferred seam rather
 than a silent half-truth.
 
-### The town's lamps are a PROPERTY of the street
+### ⭐⭐ A fixed light is a PROPERTY of the place (alpha-places W10)
 
-`PublicLightingMixin` on **`platform/place/Street`** — the singleton
-public way, which is the only kind of place a town lights. A street
-declares that the service runs here (`flux`, a `detail` id, and a `seniority`); whether it
-is burning is **derived** — funded, after dusk, therefore lit. The lamps
-themselves are prose: a dynamic detail saying *burning*, *standing cold*
-or *out; it is daylight*. **Nothing is minted**, and
-`check-light-sources` clause (e) refuses any class anywhere named for a
-street lamp.
+Every place may state its fixed lights — `lighting:` on the row, the
+`LightingMixin` spec on **`Location`** (every place a light is fitted to
+composes it): `flux` (lumens while they burn), `colorTemperature`, `drawW`
+(watts while they burn), the `detail` id the lamps answer to, and — a
+street's only — `seniority`. **One spec for a street's lamps and a room's
+ceiling lights** (C2). It merges **by key** down `extends:`, so a premises
+kind states one fitting's worth (Market Street's `premises`, Saxonberg's
+`limestone-hall`: 800 lm, 60 W, `detail: lights`) and a room with more
+fittings states only its own flux and draw. **No spec (the ordinary case)
+is no fixed lights** — the honest answer for a cave, a field or a mine
+heading — and resolves nothing. `setLighting` refuses a spec that cannot
+light anything (a negative flux or draw, no detail) by throwing.
+
+Whether they burn **right now** is derived, never authored, and WHO runs
+them decides how:
+
+- **A place's own lights** (a shop, a hall, an office, the caged bulb over
+  the alley's grille) burn while its **premises' supply** reaches them and
+  they are not shed — by day and by night, as a lit room does. The kernel
+  cannot read the grid, so it asks the power meter keeper — the kernel
+  `MeterKeeper` protocol, `lightsLiveAt(path)`, **sync** because the light
+  walk is — found by the `ReadingCatalogue` and resolved once at the
+  place's `onCreate` (load on use). The energy pack's ledger answers it
+  through the grid's one gate (`GridCatalogue.lineLiveSync`, the same gate an
+  appliance's `isPowered` reads) and books the lights' `drawW` on the
+  premises' meter as **one line, *the lights***, the first time it is asked
+  (see energy.md § Draw and load). No keeper installed → no supply → dark.
+- **A street's lamps** are the TOWN's service: `PublicLightingMixin` on
+  **`platform/place/Street`** — the singleton public way, which is the only
+  kind of place a town lights — overrides the read: funded, after dusk,
+  therefore lit. Its draw posts at dusk on the town's book, never on a
+  premises' meter, and a street that states no `seniority` is refused at
+  stand-up (the order is written in ADVANCE).
+
+The lamps themselves are **prose**: the spec's `detail` is the row's own
+words for its fittings (the pendants, the torchières, the mirror's bulbs),
+and the mixin appends the live sentence — a room's *The lights are on.* /
+*The lights are dark — no power reaches them.*; a street's *burning*,
+*standing cold* or *out; it is daylight*. ⚠ Never a state in the authored
+words: the fittings are described, the live line says whether they burn.
+**Nothing is minted**, and `check-light-sources` clause (e) refuses any
+class anywhere named for a street lamp and any STREET that places an
+emitter beside its service.
 
 ⭐ The test that decides object-or-property is *is it the target of a
 verb?* The clock tower is not an object; the floor **is** one, because
-`dig` has to bind it. Nobody binds a street lamp, and one identical
-fuelled object per street would be forty-one fuel reserves reconciling
-to produce the same number.
+`dig` has to bind it. Nobody binds a street lamp, and nobody binds a
+room's ceiling light either (the owner: *"a light setting on the room
+itself is just as good"*): the supply, the meter, the shed and the room
+being lit or dark all happen at place granularity. **A light is an object
+only where a verb binds it** — a lantern, a candle, a torch you carry, a
+hearth you feed. A lounge's sconces and a tavern's oil lamps stay objects;
+the spec is the WIRED light. ⏸ Deferred: a room light switch (darkness as
+a player's act) — nobody switches a room light today; when somebody does,
+the switch is the object, not the bulbs.
 
 ⚠ The escape hatch is forestry's four-representations pattern: if a
 later build wants **one** lamp smashed or climbed, that lamp becomes a
-prop at **that** spot and every other street keeps the property.
-
-⭐ The generalization: **a light is an object where somebody acts on it,
-and a property where the town runs it.** Indoors is where objects earn
-their place — a tavern's lamp and a hearth are things you ignite, feed
-and run out of.
+prop at **that** spot and every other place keeps the property.
 
 ## Out of scope (v1)
 

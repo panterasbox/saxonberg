@@ -4,6 +4,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: walk
+  verb: walks
   speed: 1.0
   requiresBodyPlanMode: [walk]
   costMultiplier: 1.0

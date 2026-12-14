@@ -209,11 +209,12 @@ describe('libations annexes — the floor rows fit the faucet', () => {
     }
     // bottling ships 9: seven mixers + the ice bag + the can of cola (the
     // 330 mL can is its own price point, not a smaller bottle).
-    // cooking: three sacks + the syrup bottle (the bar's syrup line is bought, not cooked)
+    // cooking: four sacks (tea joined coffee in alpha-places) + the syrup
+    // bottle (the bar's syrup line is bought, not cooked)
     // farming 10: the eight bar-fruit crates + the grape and juniper
     // crates. Winemaking and brewing: 0 — the switchover (their goods
     // are brain-made from empties now).
-    expect(floorRows.length).toBe(0 + 0 + 9 + 10 + 4 + 7 + 2);
+    expect(floorRows.length).toBe(0 + 0 + 9 + 10 + 5 + 7 + 2);
   });
 
   it('every floor row is a line, with a par, on a Stock on the CITY\'s premises', () => {

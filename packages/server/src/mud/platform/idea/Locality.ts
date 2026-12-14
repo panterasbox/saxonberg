@@ -79,7 +79,7 @@ export interface PublicLightingFunding {
    * {@link supply} names a physical store, the settle drains this many
    * litres from it per covered street; when it names the grid, it is
    * ignored (a wire consumes no litres; a street's draw is its own
-   * `publicLighting.drawW`).
+   * `lighting.drawW`).
    */
   fuelPerStreetNight?: number;
   /**
@@ -213,7 +213,7 @@ export default class Locality extends Idea {
    * simplification: *a town does not track lamps. It funds a service,
    * and finds out it is short when the streets go dark.* Which streets
    * exist and in what order they are lit is the STREETS' business
-   * (`PublicLightingMixin.seniority`); what it costs a night and who
+   * (the `seniority` on each street's `lighting`); what it costs a night and who
    * gets paid is the extent's.
    */
   protected _publicLighting: PublicLightingFunding | null = null;

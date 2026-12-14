@@ -581,20 +581,19 @@ function ownFlux(loc: Stuff & Container, skyFactor: number): FluxAccumulator {
     }
   }
 
-  // ⭐⭐ (a′) The TOWN's lamps — a property of the street, not an object
-  // on it. Nothing is minted: a street declares that the service runs
-  // here, and whether it is burning right now is derived from the hour
-  // and from whether the extent paid for this street tonight. The
-  // source ref is the STREET, so `analyze light` names the place rather
-  // than a lamp that does not exist.
-  if (MixinApi.isPublicLighting(loc)) {
-    const civic = loc.publicLightingFlux();
-    if (civic > 0) {
-      addContribution(acc, civic, {
+  // ⭐⭐ (a′) The place's own fixed lights — a property of the place, not
+  // objects in it (alpha-places W10). Nothing is minted: a place declares
+  // its lights, and whether they burn right now is derived — a room's from
+  // its premises' supply, a street's from the hour and whether the extent
+  // paid for it tonight. The source ref is the PLACE, so `analyze light`
+  // names the place rather than a lamp that does not exist.
+  if (MixinApi.isLighting(loc)) {
+    const fixed = loc.lightingFlux();
+    if (fixed > 0) {
+      addContribution(acc, fixed, {
         stuffId: id,
-        flux: civic,
-        colorTemperature:
-          loc.getPublicLighting()?.colorTemperature ?? null,
+        flux: fixed,
+        colorTemperature: loc.getLighting()?.colorTemperature ?? null,
       });
     }
   }

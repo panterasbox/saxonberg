@@ -1,0 +1,9 @@
+# The fenced lot's spur — off the main at Court Street, so its one
+# standard on the lot burns with the street.
+class: /system/energy/idea/Feeder
+data:
+  key: saxonberg-lot
+  name: the lot spur
+  branchesFrom: saxonberg-main:court
+  nodes:
+    - { name: lot, at: /world/saxonberg/place/fenced-lot }

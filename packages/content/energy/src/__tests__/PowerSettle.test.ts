@@ -47,7 +47,7 @@ import {
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
 import Utility from '../idea/Utility';
-import ElectricLight from '../thing/ElectricLight';
+import SwitchedAppliance from './switched-appliance';
 import type { SourceReading, TrunkDispatch } from '../idea/GridCatalogue';
 import Locality from '@saxonberg/server/mud/platform/idea/Locality';
 import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
@@ -130,7 +130,7 @@ async function store(l: PowerLedger, dark = false): Promise<void> {
   room.setShortDescription('general store');
   room.setRegister('definite');
   for (let i = 0; i < 3; i++) {
-    const lamp = makeStuffAtPath(() => new ElectricLight(), LIGHT) as ElectricLight;
+    const lamp = makeStuffAtPath(() => new SwitchedAppliance(), LIGHT) as SwitchedAppliance;
     ContainmentApi.move(lamp as never, room as never);
     const seam = lamp as unknown as { _resolved: boolean; _powerBand: string; _powerNodeRef: string | null };
     seam._resolved = true;
@@ -272,6 +272,77 @@ describe('⭐ money follows the pen (D2)', () => {
     await store(l, true); // its line never live: nothing drawn
     await l.settleIfDue(MIDNIGHT);
     expect(await memos(POWER_ACCT)).toEqual([]);
+  });
+});
+
+/**
+ * ⭐ The ground names who pays (the owner, 2026-12-12: *"treasury pays"* —
+ * Saxonberg's premises bill `/compact/treasury`, named once on the city's
+ * parcel and inherited down the walk). The citation carries it; the settle
+ * bills that account and never the holder's.
+ */
+describe('⭐ who pays — the payer the ground names', () => {
+  const TREASURY = '/compact/treasury';
+  function namePayer(payer: string | null): void {
+    vi.spyOn(ParcelApi, 'powerOf').mockImplementation((path: string) =>
+      path.startsWith(STORE)
+        ? { band: 'commercial', feeder: 'main:avenue', source: null, parcel: null, premises: STORE, payer }
+        : { band: 'off-grid', feeder: '', source: null, parcel: null, premises: null, payer: null },
+    );
+    vi.spyOn(BankingApi, 'treasuryAccountId').mockResolvedValue(TREASURY_ACCT);
+    vi.spyOn(BankingApi, 'ownerKeyOf').mockImplementation(async (id: string) => (id === TREASURY_ACCT ? TREASURY : null));
+  }
+
+  it('⭐ the Treasury pays a premises its ground names it for — the holder pays nothing and owes nothing', async () => {
+    namePayer(TREASURY);
+    await mint(TREASURY_ACCT, 10);
+    const l = ledger();
+    utility();
+    await store(l); // held by alice, whose account is empty
+    await l.settleIfDue(MIDNIGHT);
+    expect(balance(TREASURY_ACCT)).toBe(1000 - 6);
+    expect(balance(POWER_ACCT)).toBe(6);
+    expect(await memos(POWER_ACCT)).toEqual(['power: 0.4 kWh at the general store']);
+    expect(balance(ALICE_ACCT)).toBe(0);
+    expect(await ContractApi.arrearsOwed(ALICE, STORE)).toBeNull();
+    expect(l.premisesLoads()[0]!.arrears).toBe(false);
+  });
+
+  it('⭐ inside the utility\'s own pen, a utility that bills its own bills the Treasury (Saxonberg\'s executive premises)', async () => {
+    namePayer(TREASURY);
+    holders[STORE] = terminus; // the utility's pen — and a group, which keeps no account
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue();
+    await mint(TREASURY_ACCT, 10);
+    const l = ledger();
+    utility().setBillsOwn(true);
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    expect(balance(TREASURY_ACCT)).toBe(1000 - 6);
+    expect(await memos(POWER_ACCT)).toEqual(['power: 0.4 kWh at the general store']);
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it('⭐ a Treasury that cannot cover the day owes the arrears — never the holder', async () => {
+    namePayer(TREASURY);
+    const l = ledger();
+    utility();
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    expect(await memos(POWER_ACCT)).toEqual([]);
+    expect(await ContractApi.arrearsOwed(TREASURY, STORE)).toMatchObject({ owedMinor: 6 });
+    expect(await ContractApi.arrearsOwed(ALICE, STORE)).toBeNull();
+  });
+
+  it('⭐ ground that names no payer is billed to its holder, as before (Market Street, Terminus)', async () => {
+    namePayer(null);
+    await mint(ALICE_ACCT, 10);
+    await mint(TREASURY_ACCT, 10);
+    const l = ledger();
+    utility();
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    expect(balance(ALICE_ACCT)).toBe(1000 - 6);
+    expect(balance(TREASURY_ACCT)).toBe(1000);
   });
 });
 

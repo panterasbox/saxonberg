@@ -7,13 +7,16 @@ data:
   shortDescription: "pantry stock"
   keywords: [stock, pallet, cases, pantry]
   register: definite
-  longDescription: "Sacks on a pallet under a tarp: salt, coffee."
+  longDescription: "Sacks on a pallet under a tarp: salt, coffee, tea."
   businessPath: /world/terminus/city/goods-yards/pantry/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):
   # the reset sweep makes each one up to par here. The goods say nothing
   # about where they are made.
   stockLines:
     - { itemTemplatePath: /trade/cooking/thing/package/coffee-sack, par: 4 }
+    # The tea sack (alpha-places) is floor product like the coffee sack, so
+    # it has a faucet like the coffee sack.
+    - { itemTemplatePath: /trade/cooking/thing/package/tea-sack, par: 4 }
     - { itemTemplatePath: /trade/cooking/thing/package/salt-sack, par: 6 }
     # ⭐ (sugar D9) No sugar line: sugar comes from the Sugar House now,
     # pounded off a loaf — the pantry stopped conjuring it.

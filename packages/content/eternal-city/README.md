@@ -9,10 +9,15 @@ maintains it. Rows only, no `src/`. The path names the city; no prose does
 | where | what |
 |---|---|
 | `content/world/eternal-city.yaml` | the zone |
-| `content/stuff/idea/Locality/market-street.yaml` | the locality (grid-lit) |
-| `content/world/eternal-city/place/` | the corner, the middle, the far end (each *Market Street*), Goodkin's branch, the Greengrocer, the Grocer, the Wine and Spirits Merchant, the Trade Court, Restaurant Supply, an Alley; `kind/` the street, the shop, the yard |
-| `content/world/eternal-city/thing/` | the four self-service trade-only counters, Goodkin's machines, the TPA booth and its console, the free-standing freight console, the street's cell, the intertie, the cold case, the lights; a folder of imports per shop; `kind/` the produce bag, the jar, the street console |
-| `content/world/eternal-city/idea/` | `state-outfit` (the Prime Minister's office appoints), the four shops and Goodkin's branch under `business/`, the feeder and the Compact Utility under `grid/` |
+| `content/stuff/idea/Locality/terminus/market-street.yaml` | the locality (grid-lit) |
+| `content/world/eternal-city/place/` | the corner, the middle, the far end (each *Market Street*), an Alley; `kind/` the street, the shop |
+| `content/world/eternal-city/thing/` | the TPA booth and its console, the street's cell, the intertie; `kind/` the trade counter, the street console, the produce bag, the jar, the keg, the wine bottle |
+| `content/world/eternal-city/idea/grid/` | the feeder and the Compact Utility |
+| `content/world/eternal-city/<venue>/` | ⭐ **by venue** (alpha-places, at the !861 merge): `goodkin/`, `greengrocer/`, `grocer/`, `merchant/`, `restaurant-supply/`, `trade-court/` — each holds its room (`place/`), its counter and the imports it sells (`thing/`, a folder per family), and its Business (`idea/<venue>`); the Trade Court also the freight console, Market Street Carriers and the carter |
+
+The state's houses extend `/platform/idea/kind/office-appointed` (the
+Prime Minister's office appoints; they bank at Goodkin). A shop's light is
+a property of the shop (`lighting:` on the shop kind — alpha-places W10).
 
 Every good is an import labeled *Imported by <shop>, Market Street* (§ 6i),
 priced per § 6d; the counters sell to the trade only.

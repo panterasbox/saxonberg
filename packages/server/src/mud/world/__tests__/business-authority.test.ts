@@ -79,11 +79,22 @@ function effective(seed: Seed): { class?: string; data: Record<string, unknown> 
   return { class: seed.class ?? base.class, data: { ...base.data, ...(seed.data ?? {}) } };
 }
 
-/** Every pack row whose effective class is the concrete Business (kinds skipped). */
+/**
+ * The concrete Business class and the pack classes that extend it. ⭐ The
+ * Teleport Authority's row names the tpa pack's own `TeleportAuthority`
+ * (alpha-places W11 — a Business that also keeps the agencies), so a filter
+ * on the kernel class alone would silently drop it from every check here.
+ */
+const BUSINESS_CLASSES = new Set([
+  '/platform/idea/Business',
+  '/system/tpa/idea/TeleportAuthority',
+]);
+
+/** Every pack row whose effective class is a concrete Business (kinds skipped). */
 const businesses = [...seeds.values()]
   .filter((e) => e.seed && e.seed.abstract !== true)
   .map((e) => ({ rel: e.rel, eff: effective(e.seed) }))
-  .filter((e) => e.eff.class === '/platform/idea/Business')
+  .filter((e) => e.eff.class !== undefined && BUSINESS_CLASSES.has(e.eff.class))
   // ⭐ A SEED a verb mints from is not a shipped business: the rented
   // stall's row (economic bootstrap D15) authors no authority, no bank
   // and no premises because every one is the renter's, overlaid at

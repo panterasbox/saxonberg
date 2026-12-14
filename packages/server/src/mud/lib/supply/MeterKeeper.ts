@@ -177,6 +177,9 @@ export type MeterAnswer<F> = ActOutcome<F> | AnyActRefusal;
  */
 export const METER_KEEPER_INFIX = '/idea/meter/';
 
+/** The kind of meter a power keeper keeps — what the `power` verb and a lit place ask for. */
+export const POWER_METER_KIND = 'power';
+
 /** The `no-meter` refusal (a platform reason: it must word with no keeper installed). */
 const NO_METER: AnyActRefusal = { ok: false, reason: 'no-meter', facts: {} };
 
@@ -197,6 +200,14 @@ export interface MeterKeeper {
   enroll(giver: Stuff, where: MeterWhere): Promise<MeterAnswer<MeterEnrollmentFacts>>;
   /** Withdraw the premises `where` means from its utility's demand response. */
   withdraw(giver: Stuff, where: MeterWhere): Promise<MeterAnswer<MeterEnrollmentFacts>>;
+  /**
+   * ⭐ Is a live supply reaching the fixed lights of the place at
+   * `placePath` right now, and are they not shed (alpha-places W10: a
+   * place's light is a property of the place)? **Sync** — the light walk
+   * asks it. The keeper decides which meter and which line a place's lights
+   * are, and books their draw on that meter the first time it is asked.
+   */
+  lightsLiveAt(placePath: string): boolean;
 }
 
 export function MeterKeeperMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -232,6 +243,11 @@ export function MeterKeeperMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
       _where: MeterWhere,
     ): Promise<MeterAnswer<MeterEnrollmentFacts>> {
       return NO_METER;
+    }
+
+    /** @hook The default keeps no meter, so no supply reaches anything. */
+    public lightsLiveAt(_placePath: string): boolean {
+      return false;
     }
   };
 }

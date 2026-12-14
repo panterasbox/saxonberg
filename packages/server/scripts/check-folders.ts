@@ -26,7 +26,10 @@
  *   ends in that word. Two checks: (1) every row under a family folder IS
  *   that family; (2) a row whose nearest family has a folder inside the
  *   row's own `<root>/<branch>` sits under it. Folders that name no family
- *   are SUBJECT folders: counted, never judged. ⚠ Reported, not failing,
+ *   are ADDRESS folders when the path convention names them (a pack root
+ *   and the namespaces above it, a branch, a zone's own folder) and
+ *   SUBJECT folders otherwise: both counted, never judged; the subject
+ *   count is a ratchet. ⚠ Reported, not failing,
  *   until the folder pass has moved the tree (`ARM_F_HARD`).
  * - **Arm S — settings basenames.** Within one pack no two settings files
  *   share a basename (the record key is the basename, so a subsystem
@@ -76,7 +79,7 @@ export const ARM_F_HARD = true;
  * ⭐ Subject folders (named for no class, kind, verb or role) — census, then ratchet (row-folders W9).
  * It may fall, never rise: a new folder is named for the family it holds.
  */
-export const SUBJECT_FOLDER_CEILING = 854; // species W2: +5, the Linnaean folders the new peoples' binomials need (reptilia/squamata/sauridae/saurus, felidae/felis, constructa/constructa; constructa/metallica and metallica/tutor-bot removed) — owner ruling 2026-12-13. // master merge (!861): base 841, floor +1, eternal-city +7 → 849. // floor W4: +1, `/compact/legislature` — the legislature's branch (owner ruling 2026-12-11); its rows sit in folders named for their class (`/compact/legislature/floor-register/bill`). // +7 at the eternal-city pack (!861): a new world pack's own root/agent/idea/place/thing folders and Locality/terminus — owner-approved 2026-12-12. // +1 at the mind merge (!790): `/platform/idea/Condition/mind`, a subsystem folder beside its siblings `circulation/`, `metabolism/`, `thermal/` …
+export const SUBJECT_FOLDER_CEILING = 318; // master merge (!870, 2026-12-14): master 313 under its new counting rule + species W2 5 = 318, measured. // species W2: +5, the Linnaean folders the new peoples' binomials need (reptilia/squamata/sauridae/saurus, felidae/felis, constructa/constructa; constructa/metallica and metallica/tutor-bot removed) — owner ruling 2026-12-13. // master merge (!857, 2026-12-13), measured: alpha-places 311 + 2 the floor brought, under this branch's counting rule = 313. // master merge (!861): base 841, floor +1, eternal-city +7 → 849. // floor W4: +1, `/compact/legislature` — the legislature's branch (owner ruling 2026-12-11); its rows sit in folders named for their class (`/compact/legislature/floor-register/bill`). // +7 at the eternal-city pack (!861): a new world pack's own root/agent/idea/place/thing folders and Locality/terminus — owner-approved 2026-12-12. // +1 at the mind merge (!790): `/platform/idea/Condition/mind`, a subsystem folder beside its siblings `circulation/`, `metabolism/`, `thermal/` …
 
 /** The role words a `/platform/idea` singleton folder may be named for. */
 const ROLES = new Set(["registry", "catalogue", "source", "warden", "standings"]);
@@ -104,6 +107,8 @@ export interface FolderReport {
   familyFindings: string[];
   settingsFindings: string[];
   subjectFolders: string[];
+  /** Folders named for where their rows are (a pack root, a branch, a zone): counted, never judged. */
+  addressFolders: number;
   familyFolders: number;
 }
 
@@ -327,6 +332,7 @@ export function checkFolders(
   };
   const familyFindings: string[] = [];
   const subjectFolders: string[] = [];
+  let addressFolders = 0;
   let familyFolders = 0;
   const foldersByFamily = new Map<string, string[]>();
   const isFamily = (path: string, fam: string): boolean => {
@@ -347,11 +353,23 @@ export function checkFolders(
     const members = rows.filter((f) => isFamily(f.path, fam)).length;
     return members * 2 >= rows.length;
   };
+  // ⭐ An ADDRESS folder is named for where its rows are, which the path convention decides, not the
+  // author: a pack's root and the namespaces above it (`/world`, `/world/eternal-city`), a branch
+  // (`/world/x/place`) and a zone's folder (`/world/x/market-street`, its row beside it). A new
+  // locality must add them, so they are counted apart and never ratcheted (alpha-places: two
+  // localities, twelve such folders, none of them a subject anybody chose).
+  const packRoots = new Set<string>();
+  for (const m of packManifests(contentDir)) {
+    for (let d = m.root; d !== "/" && d.length > 0; d = dirOf(d)) packRoots.add(d);
+  }
+  const isAddress = (folder: string): boolean =>
+    packRoots.has(folder) || rootBranchOf(folder + "/x") === folder || idx.rows.has(folder);
   for (const folder of [...rowFolders].sort()) {
     const named = familyOf(folder);
     const fam = named !== null && (named === "kind" || memberShare(folder, named)) ? named : null;
     if (!fam) {
-      subjectFolders.push(folder);
+      if (isAddress(folder)) addressFolders++;
+      else subjectFolders.push(folder);
       continue;
     }
     familyFolders++;
@@ -418,6 +436,7 @@ export function checkFolders(
     familyFindings: familyFindings.sort(),
     settingsFindings,
     subjectFolders,
+    addressFolders,
     familyFolders,
   };
 }
@@ -447,7 +466,7 @@ function main(): void {
       if (process.argv.includes("--families")) for (const f of r.familyFindings) console.log(`  · ${f}`);
     }
   } else console.log(`${GATE}: every row is in its family's folder ✔`);
-  console.log(`${GATE}: ${r.familyFolders} family folder(s).`);
+  console.log(`${GATE}: ${r.familyFolders} family folder(s), ${r.addressFolders} address folder(s).`);
   ok =
     ratchet(
       GATE,

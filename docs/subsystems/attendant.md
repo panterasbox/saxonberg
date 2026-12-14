@@ -57,7 +57,15 @@ Authored on the seed, read by the substrate:
   elsewhere, never a lockout) or `self-service` (a bounded machine, no human).
 - **attendDurationMs** — 0 = instant (a soda) / a real dwell (a loan talk).
 - **skin** — the diegetic strings (the poke, the eviction nudges): the anti-grief
-  *is* the characterization.
+  *is* the characterization. ⭐ Three more keys are the counter's own voice
+  — one vocabulary (alpha-places D15 + eternal-city D3, joined at the !861
+  merge): `sale`, said before a sale's outcome, `served`, after it, and
+  `tradeOnly`, a trade-only counter's refusal — *The register rings. You
+  buy … There you go, neighbor.* No default: an unset key says nothing
+  (except `tradeOnly`, which a trade-only row must write). The shelf says
+  `sale` in its line, `Stock.sell` adds `served`; the bank verbs print
+  `sale` / `served` around theirs (`BankCounter` attends for it). See
+  [retail.md](./retail.md).
 
 ## The two anti-grief guards (completeness requirements, not options)
 
@@ -111,6 +119,8 @@ shape: the engine drives cadence and **informs** each point (`point.evictIdleLea
   at a bar, the bartender gets to you. `OrderController` consults the point
   before serving; instant, so behaviorally unchanged — it runs the substrate and
   earns the lease.
+- **A branch of machines** (Goodkin's on Market Street) — a `BankCounter`
+  that attends (`staffingPolicy: self-service`) so its row can carry a voice.
 - **The Goodkin bank** — reception; its being-attended for enrollment reuses the
   `DialogueConversation` engagement (the officer *receives* you), while quick
   service (a plain deposit) is instant. See [banking.md](./banking.md).

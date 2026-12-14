@@ -1,0 +1,10 @@
+# ⭐ The TPA's agency for the Moderators' Guild (fast-travel-slate § Ticket
+# agencies; alpha-places W11, the owner 2026-12-12: "automatic, they keep
+# it"): every member joining is issued a ticket from the lounge's terminal to
+# Saxonberg — the Authority hands it over at the hire (the `member` seat names
+# it in `issuedBy`). The first ride registers the stop for good; a member who
+# leaves keeps it. Filed under the Authority's pen, so the guild cannot grant
+# itself a stop.
+from: /world/lounge/thing/terminal
+stops: [/world/saxonberg/thing/console]
+to: { seat: member }

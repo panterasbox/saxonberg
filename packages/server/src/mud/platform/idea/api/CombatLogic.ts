@@ -4,6 +4,8 @@
 import type { Carrying, ReadyRefusal } from '../../../lib/slot/Carrying';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
+import { LocomotionApi } from '../../../api/locomotion';
+import { Move } from '../../../lib/locomotion/Move';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -3834,24 +3836,30 @@ async function bumRushImpl(
   const actorState = session.getState(actor);
   if (actorState) actorState.queuedGambit = null; // the rush spends the beat
 
-  // Narrate before the move (both rooms hear it). `room` is non-null here
-  // (the exit came from it), but narrow explicitly for the compiler.
-  const rushedName = presentationOf(target);
-  const rusherName = presentationOf(actor);
-  if (room) {
-    CombatNarration.narrateFlavor(
-      room,
-      `${rusherName} hurls ${rushedName} out through the ${direction} exit.`,
-    );
-  }
-
+  // ⭐ The rush is the CAUSE and words its own move (W9): the room left reads
+  // the throw, the room entered the sprawl; the thrown body reads the throw
+  // (the look cannot show who threw it), then the new room's look.
+  // The rusher is named as each viewer knows them (`{{ by }}`, `Mml.actor`).
+  const move = new Move({
+    mover: target,
+    from: target.getContainer(),
+    to: dest,
+    way: exit,
+    by: actor,
+    cause: {
+      out: '{{ by }} hurls {{ mover }} out through the {{ direction }} exit.',
+      in: '{{ mover }} comes sprawling in, thrown clear of a fight.',
+      self: Mml.compose`${Mml.actor(actor)} hurls you out through the ${direction} exit.`,
+    },
+  });
+  LocomotionApi.announceDeparture(move);
   session.removeParticipant(target); // leaves the fight (dissolves if empty)
   ContainmentApi.move(target as Stuff & Containable, dest as Stuff & Container);
   if (MixinApi.isPosed(target)) target.setPosture(Postures.Lie);
-  CombatNarration.narrateFlavor(
-    dest as Stuff,
-    `${rushedName} comes sprawling in, thrown clear of a fight.`,
-  );
+  LocomotionApi.announceArrival(move);
+  if (MixinApi.isMobile(target)) {
+    void target.autoLookOnArrival().catch((err: unknown) => console.warn('CombatLogic: the look after a bum-rush failed:', err));
+  }
   return { ok: true };
 }
 

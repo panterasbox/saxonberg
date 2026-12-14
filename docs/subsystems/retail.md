@@ -387,6 +387,49 @@ sells ONE piece off a stocked heap at the piece price, and a counter must
 be one of its house's `operatingLocations` (`lint:shopfronts`). The fish stall (`market/thing/fish-stall.yaml`) is a second
 consignment counter with no lines of its own — self-service, capacity 40.
 
+### ⭐⭐ Trade only, a count, a counter's own voice (alpha-places, 2026-12)
+
+Three rules the counter keeps, all inside `Stock.sell` (P11 — the counter
+decides; `BuyController` passes the count and prints what comes back):
+
+- **`tradeOnly: true`** (D13) — a trade counter; the rule as it ships is
+  [§ A counter may sell to the trade only](#-a-counter-may-sell-to-the-trade-only-eternal-city-2026-12)
+  (the wallet's paying house, refused before anything resolves or settles).
+- **`buy <good> [<count>]`** (D14) — `SaleRequest.count`, default 1, an
+  optional `count` argument after `thing` in `buy.yaml`. A positional number
+  reaches the controller as its raw word, so the controller reads it: a
+  whole number is the count; any other second word is the binder's own quote
+  hint (`buy dog loaf` → *quote a name with a space in it: buy "dog loaf"*),
+  exactly as before the argument existed. The shelf prices `count` pieces,
+  **settles once**, takes them off the heap and hands them over. A shelf
+  holding fewer sells what it holds, charges for that many, and adds the
+  `short-shelf` row — *You buy 4 bottles of gin for ⊙40 (charged to Dave's
+  Bar). That was all there was.* A seller of one-of-a-kind goods — a
+  consigned listing, a good sold where it lies, the hull book — answers a
+  count over one with `ForSale.countRefusal` (the `count-not-taken` row),
+  never one sold and nothing said. The `stocks` brain still buys one at a
+  time (it passes no count).
+- **The voice** (D15, one vocabulary with eternal-city D3) — the counter's
+  `skin` (`AttendantMixin`): `sale`, said before the outcome (the shelf's
+  `bought` leads with it), and `served`, said after it on the same line;
+  `tradeOnly` is a trade-only counter's refusal. An unset key says nothing;
+  a refusal is never voiced but by `tradeOnly`. The bank verbs say `sale`
+  and `served` around their own line
+  (`BankControllerBase.voiced`), so a branch of machines reads *Hello,
+  neighbor.* / *You deposit ⊙20. There you go, neighbor.* — `BankCounter`
+  composes `AttendantMixin` for it (its row states `staffingPolicy` and
+  `skin`).
+
+⭐ **The sale line is the requirements' words**: *You buy 2 sacks of flour
+for ⊙10 (charged to Dave's Bar).* — the whole price, and the house only
+when the purchase was for one (`ConsignmentShelf.bought`). It replaced
+*You buy a sack of flour for Dave's Bar. (⊙5, goodkin)*; the card
+network's corpo key is no longer said at the counter.
+
+⭐ **`tip` names the jar it found** (D16): *You drop ⊙5 into the Post's tips
+box.* — the jar's own name (`Mml.thing(jar)`), where it said *the tip jar*
+for every jar.
+
 ## Consignment — custody-vs-ownership (`shelf consign` / `shelf reclaim`)
 
 > ⭐ **The shelf and the rack are books, so their transactions are their

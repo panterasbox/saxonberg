@@ -3,6 +3,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: aerial
+  verb: flies
   speed: 3.0
   noiseLevel: loud
   bodyProfile: varied

@@ -35,7 +35,8 @@ describe('LocomotionMode', () => {
     // from `PropertiedMixin`; that mixin came off in the narrowing, so
     // the aggregate is now exactly the class's own thirteen — which is
     // the cleanest possible statement of what a reference singleton is.
-    // `hands` (size and carrying D20) is the free hands a mode takes.
+    // `hands` (size and carrying D20) is the free hands a mode takes;
+    // `verb` (alpha-places W9) is how a bystander reads the mode.
     const OWN = [
       'name',
       'speed',
@@ -50,6 +51,7 @@ describe('LocomotionMode', () => {
       'enablementMixin',
       'medium',
       'hands',
+      'verb',
       'refusals',
     ];
 

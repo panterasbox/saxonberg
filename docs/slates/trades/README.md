@@ -39,7 +39,7 @@ block, never this file. Back to [all slates](../README.md).
 | [waste](./waste-slate.md) | build | UNBUILT | whether waste must be COLLECTED and moved before it is destroyed · transformation on the way (composting, rotting, salvage) · who does the collecting · abandoned things' ownership … |
 | [wheelwright](./wheelwright-slate.md) | build | UNBUILT | `trade-wheelwright` · the wheel as an assembly with a role (`running gear`) · wood by grain · the dish … |
 
-## Partial — substrate shipped, the remainder below (58)
+## Partial — substrate shipped, the remainder below (59)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -79,6 +79,7 @@ block, never this file. Back to [all slates](../README.md).
 | [metal-chain](./metal-chain-slate.md) | build | PARTIAL | Stage B, below the water table — shaft/hoist/pump · the drainage commons, the district as an Organization + the hoist toll · sulfides, roasting and flux · beneficiation (the dressing floor + tailings) … |
 | [mining](./mining-slate.md) | build | PARTIAL | everything below the water table — shaft/hoist/pump (`LiftMixin`, the called cage) · the drainage commons + hoist toll · sulfides and roasting · collapse entrapment + the rescue clock + the timberman + sounding/convergence … |
 | [moulding](./moulding-slate.md) | tail | PARTIAL | `dry` (and bake) as a set process · the sand's re-tempering · lime blowing in the fired brick · dies as authority — the mint's coin dies, the seal matrix, the hallmark punch, standard weights cast from the master, counterfeit as the polity's (§ 8) … |
+| [photography](./photography-slate.md) | build | SEED | everything — the camera as an object, the render pipeline as a trade, the proof, consent, the print, the price. Open questions in § Open. |
 | [potash](./potash-slate.md) | tail | PARTIAL | rain spoiling open ash · bracken and straw as feedstock · spent ash on a field (waits on soil's potassium reserve) · the open sinks — bucking, the dye vat, fertilizer, saltpetre … |
 | [pottery](./pottery-slate.md) | tail | PARTIAL | the climbing kiln rung (§ 4) · the fuel's ash glazing the ware by itself (§ 4) · saggars (§ 4) · kintsugi (§ 6) … |
 | [power-utility](./power-utility-slate.md) | build | PARTIAL | durable cuts, the lineman's work orders, the regulator, the ownership fork, interior circuits, outage propagation over exit edges, gas as the second conduit commodity, the kitchen as residential demand. |

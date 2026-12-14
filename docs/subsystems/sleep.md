@@ -92,8 +92,8 @@ the cause:
 | `wake <body>`, harm | `shaken`, `harm` | `shaken`, `harm` |
 
 `disturbed` is told with the shipped default (*You wake.*). The arrival
-carries its pace on its own frame (`Mobile.announceArrival(to, exit,
-mode?)` → `meta.pace`; D10), so the place's sensors are exactly who hear
+carries its pace on its own frame (`LocomotionApi.announceArrival(move)`
+→ `meta.pace`; D10), so the place's sensors are exactly who hear
 it. ⚠ A shout now wakes any sleeper, a player included; `say` does not.
 A body with no species row rouses by a person's habit (deep).
 

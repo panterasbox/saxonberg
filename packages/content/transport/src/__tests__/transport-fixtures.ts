@@ -168,16 +168,17 @@ export function installGraph(c: Corridor): void {
 
 /** The two locomotion modes the fixtures use, as live singletons. */
 export function installModes(): void {
-  for (const [name, medium, speed] of [
-    ['walk', 'ground', 1.0],
-    ['wheeled', 'ground', 2.0],
-    ['sailed', 'water', 1.5],
+  for (const [name, medium, speed, verb] of [
+    ['walk', 'ground', 1.0, 'walks'],
+    ['wheeled', 'ground', 2.0, 'rolls'],
+    ['sailed', 'water', 1.5, 'sails'],
   ] as const) {
     const mode = makeStuffAtPath(
       () => new LocomotionMode(),
       `/platform/idea/LocomotionMode/${name}`,
     );
     mode.setName(name);
+    mode.setVerb(verb);
     mode.setMedium(medium);
     mode.setSpeed(speed);
   }

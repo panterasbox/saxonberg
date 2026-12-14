@@ -172,12 +172,11 @@ describe('GoController', () => {
       await goCmd(controller, avatar, locA, 'north');
       expect(avatar.getContainer()).toBe(locB);
 
+      // The lines are built from the move (alpha-places W9).
       const depText = JSON.stringify(peerInA.received);
-      expect(depText).toContain('leaves to the');
-      expect(depText).toContain('north');
+      expect(depText).toMatch(/walks .*north/);
       const arrText = JSON.stringify(peerInB.received);
-      expect(arrText).toContain('arrives from the');
-      expect(arrText).toContain('south');
+      expect(arrText).toMatch(/walks in from the .*south/);
     });
 
     it('round trip with south returns avatar to location A', async () => {
@@ -188,11 +187,10 @@ describe('GoController', () => {
 
     it('mover is excluded from peer broadcasts', async () => {
       await goCmd(controller, avatar, locA, 'north');
-      // The mover sees its own toSelf frames ("You leave...", "You
-      // arrive..."), but never the peer-broadcast frames that name
-      // the mover ("<player>Alice</player> leaves..."). Auto-emit
-      // command-outcome frames also land on the mover; filter to
-      // movement frames only.
+      // The mover never sees the peer-broadcast frames that name it
+      // ("<player>Alice</player> walks north"), and reads no self line
+      // either. Auto-emit command-outcome frames also land on the mover;
+      // filter to movement frames only.
       const movementFrames = avatar.received.filter(
         (f) =>
           typeof (f as { topic?: unknown })?.topic === 'string' &&
@@ -202,11 +200,11 @@ describe('GoController', () => {
         ((f as { body: string }).body ?? '').includes('Alice')
       );
       expect(peerLikeFrames).toEqual([]);
-      // Mover does receive its own self-perspective frames.
+      // ⭐ And no line tells the mover it moved (W9) — the look does.
       const selfFrames = movementFrames.filter((f) =>
-        ((f as { body: string }).body ?? '').includes('You ')
+        /You (leave|arrive|walk)/.test((f as { body: string }).body ?? '')
       );
-      expect(selfFrames.length).toBeGreaterThan(0);
+      expect(selfFrames).toEqual([]);
     });
   });
 
@@ -275,7 +273,7 @@ describe('GoController', () => {
   });
 
   describe('spherical zone with semantic exits', () => {
-    it('traverses explicit semantic exit and arrival degrades to "arrives"', async () => {
+    it('traverses explicit semantic exit and arrival degrades to "walks in"', async () => {
       const sphZone = makeStuff(() => new SphericalZone());
       const plaza = makeStuff(() => new SphericalLocation());
       plaza.setShortDescription('Plaza');
@@ -296,7 +294,7 @@ describe('GoController', () => {
       expect(visitor.getContainer()).toBe(office);
 
       const arrText = JSON.stringify(spherePeer.received);
-      expect(arrText).toContain('arrives');
+      expect(arrText).toContain('walks in');
       expect(arrText).not.toContain('from the');
     });
   });

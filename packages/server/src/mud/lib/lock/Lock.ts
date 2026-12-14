@@ -2,12 +2,15 @@
  * Lock — the value-object a lockable thing (a door) carries, plus the lock
  * **technology** vocabulary.
  *
- * A lock is `{ keyway, technology }`: an opaque **keyway** token (the lock's
+ * A lock is `{ keyway, technology, record }`: an opaque **keyway** token (the lock's
  * identity — re-keying mints a fresh one so old keys silently stop matching)
  * and a **technology** (a brass pin-tumbler won't accept a plastic keycard, and
  * vice-versa). A `KeyCredential` opens a lock iff it holds a bearer entry
  * matching BOTH the keyway and the technology — or a master for the technology.
- * The match itself lives on the credential ({@link KeyCredential.authorize});
+ * The match itself lives on the credential ({@link KeyCredential.authorize}).
+ * ⭐ The **record** is the lock's other secret: an {@link AccessRecord} of the
+ * seats and bodies it admits by name, read live — so a lock opens for whoever
+ * the record names OR whoever presents a key that fits.
  * this module owns the vocabulary + the lock value-object + the (pure) keyway
  * mint and the key's presentation prose.
  *
@@ -26,6 +29,7 @@ import { StuffApi } from "../../api/stuff";
 import { ContainmentApi } from "../../api/containment";
 import { TemplatePaths } from "../paths";
 import type { Stuff } from "../stuff/Stuff";
+import type { AccessRecord } from "./AccessRecord";
 import type { CommandGiver } from "../command/CommandGiver";
 import type { Container } from "../spatial/Container";
 import type { Containable } from "../spatial/Containable";
@@ -68,6 +72,11 @@ export class Lock {
     readonly keyway: string,
     /** The lock technology a key must match. */
     readonly technology: LockType,
+    /**
+     * Who this lock admits by name (a seat's holder, a body's member), or
+     * null — a lock with no record opens by key alone.
+     */
+    readonly record: AccessRecord | null = null,
   ) {}
 
   /**
@@ -83,7 +92,9 @@ export class Lock {
   }
 
   /**
-   * Whether `mover` presents a key that opens this lock — a
+   * Whether this lock opens for `mover`: ⭐ the record names them (a seat
+   * or a membership they hold right now), OR they present a key that
+   * fits. The key half is a
    * **synchronous** wallet scan over the MQL `person` pool (bearer
    * semantics: the keychain on the mover's line when a carrier shows it,
    * then a carried physical `Key` — never a key lying in the room), so it
@@ -91,6 +102,7 @@ export class Lock {
    * `canTraverse`. No matching key (or an empty keyway) → false.
    */
   opensFor(mover: Stuff): boolean {
+    if (this.record?.names(mover)) return true;
     if (!this.keyway) return false;
     const holder =
       MqlApi.resolveMany("~person", {

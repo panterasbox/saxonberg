@@ -92,8 +92,18 @@ const REPO = join(here, "..", "..", "..");
  *
  * ⭐ 18 → 16 (the floor, W1, 2026-12-10): the conviction store was deleted
  * whole, and its unconsumed reads went with it.
+ *
+ * ⭐ −2 (alpha-places W9, 2026-12-12; 18 → 16 on its branch). The two optional place hooks
+ * `Exitable.getDepartureMessage` / `getArrivalMessage` — implemented
+ * nowhere, probed by duck typing — were deleted: a place words its
+ * movement lines as row fields now (`messageOut` / `messageIn`).
+ *
+ * ⭐ −1 (alpha-places W10, 2026-12-12) — 15 at the !857 merge, measured. A street's lamp detail reads
+ * its locality's `getLightingSourceLabel()` by a typed call now, where it
+ * had probed it (`?.()`) through a cast — a place's light became a
+ * property of the place, and the street's read was rewritten with it.
  */
-const SEAM_CEILING = 16;
+const SEAM_CEILING = 15;
 
 /**
  * Seams that are deliberately extension-only: shipped for an author or a

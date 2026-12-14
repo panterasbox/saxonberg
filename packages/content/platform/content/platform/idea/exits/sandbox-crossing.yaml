@@ -1,7 +1,5 @@
 # The way INTO a circle — the sandbox's Layer-4 boundary, worn as an
 # exit. A fresh clone per placement: the crossing object moves, and the
-# exit goes with it.
+# exit goes with it. It has no movement words: a crossing moves nobody (the
+# field body parks where it stands, the wire body is minted inside).
 class: /platform/idea/SandboxCrossingExit
-data:
-  messageOut: "{{ mover }} steps through and is gone."
-  messageIn: "{{ mover }} steps out of nowhere."

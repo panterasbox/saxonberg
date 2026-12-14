@@ -1,0 +1,13 @@
+# ⭐ A GRID-LIT locality — one whose street lights draw on the electric
+# grid (energy.md § street lighting): its `_publicLighting` supply is the
+# grid catalogue, so the lamps burn while their feeder is live and go dark
+# when it is cut, with no fuel store to keep. A locality lit by lamp oil
+# names its own store instead and does not extend this (alpha-places: six
+# localities stated the same line).
+#
+# ABSTRACT: a kind is never a locality.
+abstract: true
+class: /platform/idea/Locality
+data:
+  _publicLighting:
+    supply: /system/energy/idea/GridCatalogue

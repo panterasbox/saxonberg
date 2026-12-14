@@ -21,7 +21,7 @@ import {
  * free on the Exchange, installed first (owner ruling 2026-12-03) — the
  * order, enrolling, six hours on; 7 the statement, and the store's meter read
  * from the banking hall with `--at`; 10 and 13 seen from inside the store
- * (the shop lights go out, the lights come back on); 22 money reads as before.
+ * (the lights go out, the lights come back on); 22 money reads as before.
  *
  * ⚠ ONE seated session that `goto`s the route (one mint; the energy walk's
  * shape). It is granted the general store at login (`parcels`, the test-login
@@ -206,14 +206,14 @@ test.describe('the power utility, in a browser', () => {
       expect(meter).toMatch(/The general store · commercial · terminus-main:avenue · the rate now is 0\.15 zorkmids a kWh/);
       expect(meter).toMatch(/Drawing [\d.]+ k?W now; [\d.]+ kWh today, [\d.]+ zorkmids\./);
       expect(meter).toMatch(/the cold room\s+[\d.]+ k?W/);
-      expect(meter).toMatch(/the shop lights\s+180 W/);
+      expect(meter).toMatch(/the lights\s+180 W/);
       expect(meter).toMatch(/the charger\s+\d+ W/);
       expect(meter).toMatch(/No posted order\.\s+Not enrolled in Terminus Power's demand response\./);
 
       // ── 5. the order, and enrolling ──
-      expect(await sayAwaiting(page, 'power order lights 1', /order/)).toMatch(/The shop lights are first in your order\./);
+      expect(await sayAwaiting(page, 'power order lights 1', /order/)).toMatch(/The lights are first in your order\./);
       expect(await sayAwaiting(page, 'power order charger 2', /order/)).toMatch(
-        /The charger is second in your order: 1 the shop lights · 2 the charger\./,
+        /The charger is second in your order: 1 the lights · 2 the charger\./,
       );
       expect(await sayAwaiting(page, 'power order freezer 1', /freezer/)).toMatch(/There's no appliance here called "freezer"\./);
       expect(await sayAwaiting(page, 'power enroll', /demand response/)).toMatch(
@@ -225,8 +225,8 @@ test.describe('the power utility, in a browser', () => {
       await route('/auth/test-clock', { advance: '6 hours' });
       const later = await sayAwaiting(page, 'power', /demand response/);
       expect(later).toMatch(/the cold room\s+[\d.]+ k?W\s+[\d.]+ kWh\s+[\d.]+/);
-      expect(later).toMatch(/the shop lights\s+180 W\s+[\d.]+ kWh\s+[\d.]+/);
-      expect(later).toMatch(/1 the shop lights · 2 the charger\.\s+Enrolled in Terminus Power's demand response\./);
+      expect(later).toMatch(/the lights\s+180 W\s+[\d.]+ kWh\s+[\d.]+/);
+      expect(later).toMatch(/1 the lights · 2 the charger\.\s+Enrolled in Terminus Power's demand response\./);
 
       // ── 7. past midnight: the statement ──
       await route('/auth/test-nourish', { handle });
@@ -238,9 +238,9 @@ test.describe('the power utility, in a browser', () => {
       // From anywhere: away from the store, `--at` names it among the city's premises this seat holds.
       const far = await sayAwaiting(page, 'power --at store', /demand response/);
       expect(far).toMatch(/The general store · commercial · terminus-main:avenue · the rate now is [\d.]+ zorkmids a kWh/);
-      expect(far).toMatch(/1 the shop lights · 2 the charger\.\s+Enrolled in Terminus Power's demand response\./);
+      expect(far).toMatch(/1 the lights · 2 the charger\.\s+Enrolled in Terminus Power's demand response\./);
 
-      // ── 10. from inside the store: the shop lights go out ──
+      // ── 10. from inside the store: the lights go out ──
       await goTo(page, STORE, /general store/i);
       await stage(WATERCOURSES, 'setFlowPin', CASCADE, 0.06);
       await stage(GRID, 'invalidateCache');
@@ -253,11 +253,11 @@ test.describe('the power utility, in a browser', () => {
       for (let i = 0; i < 8 && !shed; i++) {
         await stage(INTERTIE, 'setContractedW', Math.max(0, Math.round(w)));
         const p = await sayAwaiting(page, 'power', /Terminus Power|demand response/);
-        shed = /the shop lights\s+off \(shed by Terminus Power\)/.test(p);
+        shed = /the lights\s+off \(shed by Terminus Power\)/.test(p);
         w -= 60;
       }
-      expect(shed, 'the shop lights shed').toBe(true);
-      expect(await told(page, since, /The shop lights go out\./)).toMatch(/The shop lights go out\./);
+      expect(shed, 'the lights shed').toBe(true);
+      expect(await told(page, since, /The lights go out\./)).toMatch(/The lights go out\./);
 
       // ── 13. supply returns: the lights come back on ──
       const before13 = (await transcript(page)).length;

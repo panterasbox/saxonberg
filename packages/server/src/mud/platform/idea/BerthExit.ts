@@ -204,7 +204,10 @@ export default class BerthExit extends LockableMixin(DeferredDestinationExit) {
   }
 
 
-  /** ⭐ The keyway is hers, not this way's. */
+  /**
+   * ⭐ The keyway is hers, not this way's — and no record is passed: her
+   * gangway admits by key alone (alpha-places D11).
+   */
   public override getLock(): Lock {
     return new Lock(this.ship()?.getGangwayKeyway() ?? this.keywayWhenAsleep, 'pin-tumbler');
   }

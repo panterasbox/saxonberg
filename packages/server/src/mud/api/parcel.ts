@@ -95,6 +95,12 @@ export interface PowerCitation {
   source: string | null;
   parcel: ParcelRecord | null;
   premises: string | null;
+  /**
+   * ⭐ Who pays the premises' power bill (alpha-places) — the identity path
+   * the first row up the walk names (`powerPayer`), or `null`/absent: its
+   * title holder pays.
+   */
+  payer?: string | null;
 }
 
 export class ParcelApi {

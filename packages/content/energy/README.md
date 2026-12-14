@@ -18,9 +18,11 @@ packs' content *names*:
 - **`GridCatalogue`** *(B1)* — compiles the feeders to a reachability set,
   holds the one piece of state (the cuts), and answers whether a node is
   energized, the trace back to the source, and the epoch of a locality.
-- **`GridPowered` / `ElectricLight` / `LineAccess`** *(B2)* — the consumer
-  contract, a light that emits only while its premises is live, and the pole
-  a lineman `sever`s and `splice`s.
+- **`GridPowered` / `LineAccess`** *(B2)* — the consumer contract and the
+  pole a lineman `sever`s and `splice`s. A place's own fixed lights are not
+  an appliance: they are a property of the place (`lighting:`), read and
+  booked on its premises' meter through the ledger's `lightsLiveAt`
+  (alpha-places W10).
 
 ⭐ A second town's grid, a second producer, a third oil-lit locality are all
 **content** — rows and declarations — needing zero pack code. Instances are
