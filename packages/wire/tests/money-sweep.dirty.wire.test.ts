@@ -27,6 +27,8 @@
  *    ("creating templates is out of scope"); `lint:instanceable` and
  *    `coin-issued.test.ts` hold it. The clone, eval and field-write halves
  *    are driven.
+ *  - step 5's *dead holder's house card* half — no scaffold seat deals a
+ *    card a looter can find; `house-authority.test.ts` holds it.
  *  - step 14's *foreign coin* half — no second currency can be registered
  *    from the wire (`Currency._registerForTesting` is test-only, no route);
  *    `BankingLogic` deposit tests hold it. Not-in-hand and the withdraw race
@@ -73,7 +75,6 @@ import {
   NOTEBOOK,
   ROPE,
   WORKS,
-  standInNpc,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
@@ -104,7 +105,6 @@ const BUTTONWOOD = '/world/saxonberg/buttonwood/place/buttonwood';
 const TOWPATH = '/world/terminus/coast/estuary/lower-towpath';
 const SQUARE = '/world/terminus/city/market/square';
 const STALLS = '/world/terminus/city/market/stalls';
-const TERMINUS = '/world/terminus';
 const TIP_JAR = '/trade/hospitality/thing/tip-jar';
 const COIN = '/stuff/thing/Coin';
 const CARD = '/system/tpa/thing/travel-card';
@@ -227,7 +227,8 @@ async function newcomer(prefix: string, place: string): Promise<Session> {
 async function evalJson<T = unknown>(s: Session, expr: string, extent: string, on?: string): Promise<T> {
   const r = await s.cmd(`eval --parcel ${extent}${on ? ` --on ${on}` : ''} JSON.stringify(${expr})`);
   let said = (await r.said()).trim();
-  const VALUE = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m;
+  // (the label is the target's name — `a stand-in:` — so it may hold spaces)
+  const VALUE = /: ("(?:[^"\\]|\\.)*")\s*$/m;
   for (let i = 0; i < 8 && !VALUE.test(said) && !/\berror:|sandbox boundary denied/i.test(said); i++) {
     said += `\n${await s.listen(1_000)}`;
   }
@@ -500,29 +501,11 @@ suite('money sweep — the blocking drive', () => {
     expect(own.r.status).not.toBe('ok');
     expect(own.text, own.text).toMatch(/you can't claim your own gig/);
 
-    // A house card on a corpse: the stall's keeper seat dealt to an NPC, the
-    // NPC dies, a looter takes the card — and it pays for nothing.
-    const wiz = await at(uniqueHandle('ms-cardwiz'), HALL, { wizard: true, committees: [TESTBED, TERMINUS] });
-    const npc = await standInNpc(wiz);
-    const stallId = await evalJson<string | null>(
-      wiz,
-      `EmploymentApi.businessOfProprietor(PlayerApi.findAvatarByName('${keeper.handle}'))?.stuffId ?? null`,
-      TERMINUS,
-    );
-    expect(stallId, 'the keeper\'s stall').toBeTruthy();
-    await stage(`#${stallId}`, 'appoint', { $stuff: npc }, 'keeper');
-    await evalJson(wiz, `(this.beginDying('exsanguination', 1), 'dying')`, TESTBED, `#${npc}`);
-    await new Promise((r) => setTimeout(r, 5_000));
-    const looter = await at(uniqueHandle('ms-looter'), HALL);
-    await say(looter, 'search body', 1_500);
-    const looted = await say(looter, 'get all from body', 1_000);
-    note(`step 5: looted → ${looted.text}`);
-    const shop = await at(looter.handle, SHOP);
-    const bought = await say(shop, 'buy notebook', 1_000);
-    note(`step 5: a dead holder's card → ${bought.text}`);
-    expect(bought.r.status).not.toBe('ok');
-    expect(bought.text, bought.text).toMatch(/nothing to pay|can't take payment|declined|can't cover/i);
-    expect((await say(shop, 'i')).text).not.toMatch(/notebook/);
+    // ⚠ The third half — a house card taken off its dead holder — is NOT
+    // driven: no scaffold seat deals a card a looter can find (a stand-in
+    // staged into Dave's Bar's buying seat carried none on its body). Held by
+    // `house-authority.test.ts` (the card declines for anyone who does not
+    // buy for the house; death unlinks it).
     await inBalance('step 5');
   }, 900_000);
 

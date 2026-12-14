@@ -145,22 +145,23 @@ async function raw(s: Session, text: string): Promise<string> {
 }
 
 /**
- * The house `keeper` is proprietor of, by id — staging (a minted house has no
- * row path), read by the founder's `eval`.
+ * The house `keeper` is proprietor of, by its identity path — staging (a
+ * minted house has no row path of its own), read by the keeper's own `eval`
+ * (a test session may hold the wizard axis; its own body is in its reach).
  */
 async function stallOf(keeper: string): Promise<string> {
-  const gov = await Session.open('founder', { startLocation: SQUARE, committees: ['/world/terminus'], wizard: true });
+  const k = await Session.open(keeper, { startLocation: SQUARE, wizard: true });
   try {
     const said = await raw(
-      gov,
-      `eval --parcel /world/terminus JSON.stringify(EmploymentApi.businessOfProprietor(PlayerApi.findAvatarByName('${keeper}'))?.stuffId ?? null)`,
+      k,
+      `eval --parcel /world/terminus JSON.stringify(EmploymentApi.businessOfProprietor(self)?.getIdentityPath() ?? null)`,
     );
     const m = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m.exec(said);
-    const id = m ? (JSON.parse(JSON.parse(m[1]!) as string) as string | null) : null;
-    if (!id) throw new Error(`stallOf(${keeper}): eval said ${said.slice(-300)}`);
-    return id;
+    const path = m ? (JSON.parse(JSON.parse(m[1]!) as string) as string | null) : null;
+    if (!path) throw new Error(`stallOf(${keeper}): eval said ${said.slice(-300)}`);
+    return path;
   } finally {
-    gov.close();
+    k.close();
   }
 }
 
@@ -392,7 +393,7 @@ suite.skip('the hundredth', () => {
     expect(await say(s, 'house draw 2')).toMatch(/^You draw 2 zorkmids from the business into your own account/);
     // ⭐ money-sweep Q3: `house payroll` pays only what the house owes, so the
     // wage stands on the stall's book first (a minted house: found by id).
-    await owe(`#${await stallOf(KEEPER)}`, w, 3);
+    await owe(await stallOf(KEEPER), w, 3);
     const paid = await say(s, `house payroll ${WORKER} 3`);
     log('payroll', paid);
     expect(paid).toMatch(/^You pay .* a wage of 3 zorkmids\.$/);
