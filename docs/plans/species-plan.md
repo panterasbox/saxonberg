@@ -140,7 +140,7 @@ sound of a chosen level, or a place's light. The wolf agent row is `test-fixture
 | # | item | ledger |
 |---|---|---|
 | N1 | **the base** `lib/species/Species` (abstract; moved, not new) | *a kind of body* — decompose |
-| N2 | **capability mixins** in `lib/species/`, each with a `Mixins` constant and `MixinApi.has<X>`: `Personhood`, `Sentience`, `Mind`, `Temperament`, `Vision`, `Hearing`, `Olfaction`, `Tactility` (the slate's *Touch*), `Taste`, `Scent`, `Sleep`, `Tractability` (the slate's *Handling*), `Habitat` — and four that place fields the slate's table left unplaced: `Physiology`, `Phenology`, `NaturalWeapons`, `Gait` | the material pattern. `Sentience`, `Hearing`, `Tactility`, `Temperament` *genuinely new* (searched per the ledger); the rest are moves |
+| N2 | **the twelve capabilities** (the owner, 2026-12-13: *"yeah fold them, 12 is fine"* — species-slate § *The species decomposition*). Eleven mixins in `lib/species/`, each with a `Mixins` constant (`Mixins.Personhood` = `'PersonhoodMixin'`, …) and a `MixinApi.has<X>` predicate: `Personhood` · `Sentience` · `Mind` (feeds **and the kind's temperament**) · `Senses` (one capability, a profile per channel it has) · `Sleep` · `Tractability` (the slate's *Handling*) · `Habitat` · `Physiology` (vitals, blood, thermal strategy, moult, **and what the body smells of**) · `Phenology` · `NaturalWeapons` · `Gait`. The twelfth is field marks — `FieldMarkedMixin` (N5), on the species base and `Clade`. **No `Temperament`, `Vision`, `Hearing`, `Olfaction`, `Tactility`, `Taste` or `Scent` mixin exists.** | the material pattern. `Sentience`, the hearing and touch profiles and the temperament field are *genuinely new* (searched per the ledger); the rest are moves |
 | N3 | **species classes** in `platform/idea/species/`: `Animal`, `Insect`, `Domesticate`, `AquaticAnimal`, `Person`, `ConstructedPerson`, `Spirit`, `Plant`, `Fungus`; abstract `lib/species/Fauna` | the material classes |
 | N4 | `OrganismMixin.isPerson()` — the body's fail-closed answer | replaces `SpeciesApi.isSentient` (deleted) |
 | N5 | `FieldMarkedMixin` (`lib/species/FieldMarked.ts`) on `Species` base and `Clade`: `folkName`, `marks` | *genuinely new* (searched: mark · diagnostic · field guide · feature · tell) |
@@ -194,9 +194,9 @@ pattern, not a new surface.
 | mixin (hosts) | new methods | not P1 / P12 / P13 because |
 |---|---|---|
 | each capability (the classes that compose it) | the getters/setters that leave `Species`, names unchanged (`getSleepHabit`, `getVisionProfile`, `getMindFeeds`, `getHandlingRange`, `fitIn`, …) | a move; one home each |
-| `Hearing` | `getHearingProfile(): { thresholdDb: number } \| null` | the constant's per-kind form; `null` → the constant |
-| `Tactility` | `getTouchProfile(): { acuity: 'fine' \| 'normal' \| 'coarse' } \| null` | nothing reads the feeler today |
-| `Temperament` | `getTemperament(): readonly ClaimSeed[]` | reuses the shipped seed shape |
+| `Senses` | `hasSense(channel): boolean` · `senseProfile(channel)` — channel ∈ `vision · hearing · smell · touch · taste`; profiles: `VisionProfile`, `{ thresholdDb }`, `OlfactoryProfile`, `{ acuity: 'fine' \| 'normal' \| 'coarse' }`, `PalateProfile`. A channel the row does not list is absent; a listed channel with an empty profile reads the human default. Replaces `getVisionProfile` / `getOlfactoryProfile` / `getPalate` (deleted) | one read for five channels, where five mixins would have been one shape five times |
+| `Mind` | `getMindFeeds()` (moved) · `getTemperament(): readonly ClaimSeed[]` | only a thing with a mind has a temperament; reuses the shipped seed shape |
+| `Physiology` | `getSmells()` (moved, with the vitals, blood and thermal reads) | what a living body smells of is its physiology |
 | `Sentience` | none — composing it is the fact (`Edibility`'s precedent) | see D4 |
 | `Personhood` | `getNameBanks`, `suggestName`, `rerollName`, `getFacultyProfile` | moves |
 | `OrganismMixin` (every organism) | `isPerson(): boolean` | N4 |
@@ -235,8 +235,8 @@ have to be un-stamped then — review-questions P2's mirror). Read by path on fi
 | `folkName`, `marks` | Species base, Clade | ⚠ most rows at first: authored for the kit, the lounge's creatures, the everyday animals and their rungs (~45 nodes of ~115) — **P2 flag F3** |
 | `clade` | Species base | none (stated on kinds, inherited) |
 | `parent` | Clade | the four kingdoms |
-| `temperament` | `Temperament` (Animal, Person, ConstructedPerson) | the sixteen peoples author it; of ~40 animal rows only those the build writes (the lambret only — G6) — a data gap under arm (d), **P2 flag F4** |
-| `hearingProfile`, `touchProfile` | `Hearing`, `Tactility` (Fauna and below, ConstructedPerson, Spirit) | all but the rows the kit differentiates (elf, troll, a handful) — the requirements' own default (*perceives as a human does*), **P2 flag F5** |
+| `temperament` | `Mind` (Animal and below, ConstructedPerson, Spirit) | the sixteen peoples author it; of ~40 animal rows only those the build writes (the lambret only — G6) — a data gap under arm (d), **P2 flag F4** |
+| `senses` (a map: channel → profile) | `Senses` (Fauna and below, ConstructedPerson, Spirit) | the map itself: none (the kinds state the channels). The new `hearing` and `touch` **profiles**: empty on all but the rows the kit differentiates (elf, troll, a handful) — the requirements' own default (*perceives as a human does*), **P2 flag F5** |
 | `learned`, `toldBy`, `believedKind` | recognition records | `believedKind` empty on records about persons |
 | `depicts`, `recipe`, `recipeParent` | `MediaAsset` | `recipeParent` empty on the species plates (they are roots) |
 
@@ -262,7 +262,7 @@ species rung of `handlePhrase` · rows `semiorcus`, `semieldarinus`, and `mk-iv`
 | `introduce <creature or plant>` | `cmd/social/people/introduce.yaml` · `IntroduceController` | the `subject` arg's `requires:` widens from `class:Agent` to any organism the actor can perceive; the controller calls `actor.tellOf(subject)` or `introduceSelf` and renders; **nothing decided in the controller** |
 | `label <plant or thing> <text>` | `cmd/inventory/label.yaml` · `LabelController` | view unchanged; the arg's mixin requirement is met by every Thing (F2) |
 | `look`, the room list | `LookController` (the perceive chokepoint) | after rendering, one call `actor.noteSeen(targets)` on `BeliefStoreMixin` (encounters, the exercise); naming itself is `describeFor`'s |
-| `listen` · `feel` · `taste` | `ListenController`, `FeelController`, `TasteController` | each asks the body (`hearingThresholdDb()`, `touchAcuity()`, the existing palate read); a body with no `Taste` refuses with a reason row |
+| `listen` · `feel` · `taste` | `ListenController`, `FeelController`, `TasteController` | each asks the body (`hearingThresholdDb()`, `touchAcuity()`, the palate read) which asks its species' `Senses`; a body whose kind lacks the channel refuses with a reason row (`taste` on a constructed body) |
 | `say` / `chat --anon` | `ChannelCatalogue.fanOutPost` | the form table changes (D15); no view change |
 | `competence` | `CompetenceController` | prints a band's note when the row has one |
 | `wiki <species>` | `WikiReadController` · `lib/wiki/components/composition.ts` | pages are authored for the kit's species and the authored rungs (slug = the common name; `subject: { kind: template, ref }`); the composition renders the subject's own illustration and the three property lines. The resolver is unchanged |
@@ -270,10 +270,9 @@ species rung of `handlePhrase` · rows `semiorcus`, `semieldarinus`, and `mk-iv`
 
 ⚠ **Names checked:** `Person` (class) vs `PersonaMixin`, `/stuff/agent/person` (a row) — different branches, and *person*
 is the word the fiction uses; `Animal` vs `lib/material/Animal` (the abstract material node) — different folders, import
-aliases at the two files that could see both; `Domesticate` (noun), `Fauna` (noun) — no collision; `Touch` vs the value
-class `lib/perception/Touch` — **collision**: the capability is `Tactility` (file `lib/species/Tactility.ts`,
-`MixinApi.hasTactility`); `Vision`, `Hearing`, `Olfaction`, `Taste` have no value-class twin (`Light`, `Sound`, `Aroma`
-are the values); `Scent` vs `OdorMixin` (a material's) — different host, the slate's name; `Handling` vs
+aliases at the two files that could see both; `Domesticate` (noun), `Fauna` (noun) — no collision; `Senses` — no
+mixin, class or Api of that name (`lib/perception/` holds `Sensor`, `Perception`, the modalities; `senses.md` is the doc);
+its channel words are `SenseChannel`'s own, so no second vocabulary; `Handling` vs
 `lib/husbandry/Handling` (the **body's** mixin) — **collision**: the capability is `Tractability`; `Habitat` vs the
 `Habitat` interface in `Species.ts` — the interface moves into the mixin's file and keeps its name; `Sleep` vs
 `lib/sleep/*` — no `SleepMixin` exists. `natural-history` — no Discipline of that key. `acquainted` — no existing form.
@@ -287,12 +286,13 @@ Every reader of a field that moves (production sites; grep 2026-12-13), and the 
 | Personhood (`sentient`) | the table in § Grounding (17 sites + `check-identity`) | 13 (cull vs defeat, the crime row), 14 (slaughter refused on a person is a unit test; the trades' animals still slaughter) |
 | Mind | `Equanimity.ts:283,288,430`; `TestHarnessLogic.ts:719,765` | 13 (the wolf frightens), 12 (a construct's mind has no body feeds) |
 | Sleep | `Vitals.ts:2468,2474,2568`; `SleepRegulation.ts:502,516,663,682`; via `Vitals.doesSleep`: `Metabolic.ts:879,924`, `Exerting.ts:440`, `Character.ts:410`; dossier `SpeciesLogic.ts:153` | 12 (Stew never sleeps), 2 (a troll sleeps as before — `sleep` then wake) |
-| Vision | `Actor.ts:117`, `VisionModality.ts:219`, dossier `:163` | 8 (lights out) |
-| Olfaction | `Olfactory.ts:186`, `Bonded.ts:832`, dossier `:166` | 14 (`stay` a dog — the bond reads scent) |
-| Taste | `Palate.ts:367` | 12 |
-| Scent | `SmellModality.ts:301`; `check-aromas.ts:187`, `check-template-census.ts:978` | 14 (`smell` in the byre — add to the step) |
-| Hearing | `ListenController.ts:35`, `Scene.ts:394` | 11 |
-| Tactility | `FeelController`, `TouchModality` | 2 (`feel` as a troll and as a human — add to the step) |
+| Senses · vision | `Actor.ts:117` (`getVisionProfile` → `senseProfile('vision')`), `VisionModality.ts:219`, dossier `:163` | 8 (lights out) |
+| Senses · smell | `Olfactory.ts:186`, `Bonded.ts:832`, dossier `:166` | 14 (`stay` a dog — the bond reads scent) |
+| Senses · taste | `Palate.ts:367`; `TasteController` (the refusal) | 12 |
+| Senses · hearing | `ListenController.ts:35`, `Scene.ts:394` (the constant's two readers) | 11 |
+| Senses · touch | `FeelController`, `TouchModality` | 2 (`feel` as a troll and as a human — add to the step) |
+| Physiology · scent | `SmellModality.ts:301`; `check-aromas.ts:187`, `check-template-census.ts:978` | 14 (`smell` in the byre — add to the step) |
+| Mind · temperament | new: `DispositionedMixin` (the baseline, the seed) | 14 (the lambret's staged resting point), 2 (`traits`) |
 | Tractability | `lib/husbandry/Handling.ts:220`, `Bonded.ts:394,461`, `lib/behavior/feeds.ts`, `trade-ranching/src/idea/HerdRegistry.ts:759`; `check-kept-animals.ts` | 14 (`stay` a dog) |
 | Habitat | `lib/respiration/Respiration.ts:556-557`, `trade-fishing/src/agent/Fish.ts:117`, `water/src/idea/FisheryRegistry.ts:194,197,259,261,472`; `check-scaling.ts:62` | 14 (fish a reach) |
 | Physiology | `Vitals.ts` (vital profile ×2, blood `:2115,:2167`, moult), `ThermalRegulation`, `trade-medicine/src/idea/reading/BloodReading.ts:162-172` (⚠ globs `/stuff/idea/species/**` and duck-types `getBloodGroups` — narrowed to `hasPhysiology`) | 14 (milk a cow — the body's vitals run), 2 |
@@ -367,14 +367,14 @@ size-and-carrying}.dirty.wire.test.ts`, `e2e/tests/{idea-rows-walk,agent-rows-wa
 
   | class | composes | rows |
   |---|---|---|
-  | `Fauna` (abstract, `lib/`) | Sleep, Vision, Hearing, Olfaction, Tactility, Taste, Scent, Physiology, Phenology, NaturalWeapons, Gait | — |
+  | `Fauna` (abstract, `lib/`) | Senses, Sleep, Physiology, Phenology, NaturalWeapons, Gait | — |
   | `Insect` | Fauna + Tractability | bee, silkworm |
-  | `Animal` | Fauna + Mind, Sentience, Temperament | wolf, bullfrog, wild kinds |
+  | `Animal` | Fauna + Mind, Sentience | wolf, bullfrog, wild kinds |
   | `Domesticate` | Animal + Tractability | cat, dog, horses, cattle, goat, sheep, hen, hog, canary |
   | `AquaticAnimal` | Animal + Habitat, Tractability | the fishing rows, the bullfrog if its `habitatByStage` is read (it is: `Respiration.ts:556`) |
   | `Person` | Animal + Personhood | the peoples |
-  | `ConstructedPerson` | base + Personhood, Sentience, Mind, Temperament, Vision, Hearing, Tactility, Gait | the constructed people |
-  | `Spirit` | base + Personhood, Sentience, Mind, Vision, Hearing | the shade (stops extending sapiens; states its own) |
+  | `ConstructedPerson` | base + Personhood, Sentience, Mind, Senses (its row lists vision, hearing, touch), Gait | the constructed people |
+  | `Spirit` | base + Personhood, Sentience, Mind, Senses (vision, hearing) | the shade (stops extending sapiens; states its own) |
   | `Plant`, `Fungus` | base | 41 + 3 |
 
   The rule that keeps it small (race.md D16): a capability most members use moves **up**; a real minority is a named
@@ -391,18 +391,30 @@ size-and-carrying}.dirty.wire.test.ts`, `e2e/tests/{idea-rows-walk,agent-rows-wa
   base composes everything every predicate is true, so a separate narrowing wave is the same edit twice. The compile
   errors are the census; each site takes the branch the absent field's old default took.
 - **D7 — value preservation is proved, not argued.** W0 writes a golden: for every concrete species row, every public
-  getter's answer (through `rows:dump` + a getter snapshot test). W1 must reproduce it, except the lines W1 lists as
-  intended (the retired fields).
-- **D8 — senses.** `Hearing` carries `thresholdDb`; `Listen` and `Scene.toAudible` ask the listener
-  (`Actor.hearingThresholdDb()` → species profile → the constant). `Tactility` carries `acuity`; `FeelController` drops the
+  getter's answer (through `rows:dump` + a getter snapshot test), **recorded under stable value keys** (`vision`,
+  `smell`, `taste`, `smells`, `mindFeeds`, `sleepHabit`, …) rather than getter names, because the fold renames the reads
+  (`senseProfile('vision')`, `Physiology.getSmells`). W1 must reproduce it, except the lines W1 lists as intended (the
+  retired fields).
+- **D8 — one `Senses`.** The row field is a map, `senses: { vision: {…}, hearing: {}, smell: { acuity: keen }, touch: {},
+  taste: {} }` — **a channel is present by being a key; absent is absent per channel**, and a present channel's profile
+  may be empty (the human default). `kind/animal` states the five; the constructed people's row states three. Today's
+  `visionProfile`, `olfactoryProfile` and `palate` become the `vision`, `smell` and `taste` profiles, values unchanged (an
+  `olfactoryProfile: { acuity: none }` becomes *no `smell` key*). ⚠ W1 verifies how `extends:` merges the map — a child
+  restating one channel must not drop its parent's others; if maps do not merge by key, the setter takes the parent's map
+  as its base (`apply<Field>`), not the rows restating all five. The hearing profile carries `thresholdDb`; `Listen` and
+  `Scene.toAudible` ask the listener (`Actor.hearingThresholdDb()` → `senseProfile('hearing')` → the constant). The touch
+  profile carries `acuity`; `FeelController` drops the
   per-Detail touch prose a `coarse` hand cannot resolve (the Detail's own `fine` marking if one ships — W3 reads
   `senses.md § Touch` and the Detail slot map; if no fineness exists on a touch Detail, the coarse hand reads the band
-  line only). `Taste` is `palate`; a body whose species has no `Taste` answers `taste` with a refusal reason row.
+  line only). A body whose kind lacks a channel is refused that sense's verb with a reason row (`taste` on a constructed
+  body); the organ gate (`BodyPlan.getModalities`, senses.md) is unchanged and still decides whether an individual's
+  organ works — the capability says whether the **kind** has the sense and how keen it is.
 - **D9 — the mind's person gate.** `isPersonMind` = `hasMind && isPerson()`. `Equanimity.ts:928` keeps its person gate
   (an animal's temper weights are not designed) — the only place `Dispositioned`-on-`Actor` could have changed behavior,
   held still.
-- **D10 — temperament.** `TraitPosition.estimate` takes a per-axis baseline and returns `clamp(baseline + Σ)`. For a body
-  whose species has `Temperament` **without** `Personhood`, `DispositionedMixin` passes the species' values as the
+- **D10 — temperament.** `TraitPosition.estimate` takes a per-axis baseline and returns `clamp(baseline + Σ)`. There is **one trait mixin, `DispositionedMixin`, on the individual** (`Actor`, F1) and no species trait capability:
+  where a kind's traits start or rest is `Mind.temperament`. For a body
+  whose species has `Mind` **without** `Personhood`, `DispositionedMixin` passes the species' temperament as the
   baseline (a resting point: evidence decays back to it). **With** `Personhood` the baseline is zero and
   `seedSpeciesTemperament()` writes the values once as `claim` rows, `archetype: 'species'` (idempotent on that
   archetype) — called where a person's other claims are seeded: char-gen's commit and `BehavedMixin`'s NPC seed. No flag
@@ -457,7 +469,9 @@ size-and-carrying}.dirty.wire.test.ts`, `e2e/tests/{idea-rows-walk,agent-rows-wa
   holds the key; a body with none projects nothing and the client asks `rungFor`. **No prompt composition, no pen rows.**
 - **D19 — the gate.** `lint:species-classes`: (a) no production import of a species class except to extend it, and no
   `/idea/species/` folder-prefix sorting — 0; (b) no row key its class does not declare — 0; (c) no authored
-  not-applicable (`sleeps: false`, `mind: none`, `sentient: false`, empty profiles) — 0; (d) composed-but-unauthored
+  not-applicable (`sleeps: false`, `mind: none`, `sentient: false`, a `senses` channel set to `null` / `false` / `none`,
+  `smell: { acuity: none }`) — 0; ⚠ an **empty profile on a present channel is not a sentinel** (`hearing: {}` means
+  *has it, human-keen*), so arm (c) exempts `senses.<channel>: {}`, and arm (d) counts unauthored profiles per channel; (d) composed-but-unauthored
   capability fields ≤ a ceiling measured at W1's cut. Plus a census-then-ratchet arm (e): **non-person rows whose
   `shortDescription` contains one of their species' common names** (the prose leak D12 hides) — today's count is the
   ceiling.
@@ -471,8 +485,9 @@ size-and-carrying}.dirty.wire.test.ts`, `e2e/tests/{idea-rows-walk,agent-rows-wa
 | **F1** `DispositionedMixin` | `Character` → **`Actor`** | every acting body has a character derived from evidence, resting at its kind's temperament | persons: all. Animals: every `Animal`-class body reads a position; it is non-neutral only where the species authors a temperament — **4 of ~40 animal species in this build** |
 | **F2** `LabelledMixin` | Garment, Plant, 5 arcana classes → **the `Thing` base** | anything in the Thing branch can carry a tied label | can take one: 100 % (the requirements' rule). Carries one at any moment: few |
 | **F3** `FieldMarkedMixin` | Species base, Clade | every node of the tree can be told by something | authored: ~45 of ~115 nodes in this build |
-| **F4** `Temperament` | `Animal` (so Domesticate, AquaticAnimal, Person), ConstructedPerson | every minded animal has a breed temperament | authored: 16 peoples + ~4 animals of ~60 rows |
-| **F5** `Hearing`, `Tactility` | `Fauna`, ConstructedPerson, (Hearing) Spirit | every animal hears and feels to some keenness | authored: ~4 of ~60; the rest read the human default by the requirements' own rule |
+| **F4** `temperament`, a field of `Mind` | `Animal` (so Domesticate, AquaticAnimal, Person), ConstructedPerson, Spirit | everything with a mind has a temperament its kind starts or rests at | authored: 16 peoples + the lambret of ~60 minded rows |
+| **F5** the hearing and touch profiles, inside `Senses` | `Fauna`, ConstructedPerson, Spirit | every kind with the channel hears and feels to some keenness | the channel: stated by the kinds (100 %). A profile of its own: ~4 of ~60; the rest read the human default by the requirements' own rule |
+| `Senses` | Fauna, ConstructedPerson, Spirit | each perceives on at least one channel | 100 % (plants, fungi excluded by class) |
 | `Sentience` | Animal, ConstructedPerson, Spirit | each can suffer | 100 % (insects, plants, fungi excluded by class) |
 | `Mind` | the same three | each has a mind | 100 % — the two `none` rows left for `Insect` |
 | `Sleep` | Fauna | every animal sleeps | 100 % (the two `sleeps: false` rows left for classes without it) |
@@ -508,7 +523,7 @@ introduces itself by the same method with the setting's default.
 - **P3 refuse / skip / throw.** A typo in a mark's `sense`, `detail` or `skill`, a `clade:` naming no row, an unknown
   temperament axis: **throw at the setter** (a row error). A species with no marks: **skip** to its look. A cold
   `known-by-sight` read: load on first use; a missing list is an authored error recorded once (`DiagnosticApi`), and the
-  read continues with what the viewer learned. `taste` with no `Taste`: a **refusal** with a reason row.
+  read continues with what the viewer learned. `taste` on a kind with no `taste` channel: a **refusal** with a reason row.
 - **P4 no duck typing.** `api/mixin.ts:3313` (`getInnateMixins` duck-typed) and `BloodReading.ts:168` are narrowed to typed
   reads in W1.
 - **P5 controllers are IO.** No controller in this plan decides; `IntroduceController`, `LookController`,
@@ -561,12 +576,13 @@ list rewritten. *Acceptance:* `EmbodyController.peoples.rows.test` lists eight; 
 "eldarinus\|khazadicus\|periannath\|semiorcus\|semieldarinus\|half-orc\|half-elf" packages e2e` is empty; `lint:scaling`
 and `lint:anatomy` green for the six. *Commit:* `content(species): the basic kit`.
 
-**W3 — the senses** (D8). `Hearing`, `Tactility` read; the taste refusal; elf hearing, troll touch, the constructed
-people's missing Sleep / Taste / Olfaction verified through a body; `testharness sound`. *Acceptance:* unit — an arrival
+**W3 — the senses** (D8). `Senses` exists from W1 with the three moved profiles; this wave adds the hearing and touch
+profiles and their readers, the per-channel refusal, elf hearing, troll touch, and the constructed people's missing
+`taste` and `smell` channels (and missing Sleep) verified through a body; `testharness sound`. *Acceptance:* unit — an arrival
 between the two thresholds is heard by an elf and not a human; `taste` refuses on a constructed body; `sleep` refuses on
 one (the shipped *You do not sleep.*). *Commit:* `feat(senses): hearing and touch are a kind's`.
 
-**W4 — temperament** (D10; F1, F4 ruled yes). The estimator's baseline; `DispositionedMixin` on `Actor`;
+**W4 — temperament** (D10; F1, F4 ruled yes). `Mind.temperament`; the estimator's baseline; `DispositionedMixin` on `Actor`;
 `seedSpeciesTemperament` at the two seed moments; the sixteen seeds from the approved table (values: G5); a resting point on the lambret's row only (G6, ruled). *Acceptance:* unit — a non-person body with evidence decays to its
 baseline, not zero; a person's seed is a `claim` row with `archetype: species` and decays; `testharness trait` reads an
 animal. *Commit:* `feat(trait): a species temperament`.
