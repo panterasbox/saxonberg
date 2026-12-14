@@ -69,8 +69,26 @@ describe('AccessToken', () => {
 
   it('marks an act with its name, id and grant — frozen', () => {
     const mark = token().toMark();
-    expect(mark).toEqual({ token: 'laptop', id: 'a'.repeat(64), scopes: ['read', 'write:content', 'run'], extent: '/world/lot-7' });
+    expect(mark).toMatchObject({ token: 'laptop', id: 'a'.repeat(64), scopes: ['read', 'write:content', 'run'], extent: '/world/lot-7' });
     expect(Object.isFrozen(mark)).toBe(true);
     expect(Object.isFrozen(mark.scopes)).toBe(true);
+  });
+
+  it('the mark answers with the token\'s own rules: scope first, then extent', () => {
+    const mark = token().toMark();
+    expect(mark.allows('write:content')).toBe(true);
+    expect(mark.allows('write:source')).toBe(false);
+    expect(mark.covers('/world/lot-7/bench')).toBe(true);
+    expect(mark.covers('/world/lot-70')).toBe(false);
+    expect(mark.refusal('write:content', '/world/lot-7/bench')).toBeNull();
+    expect(mark.refusal('write:source', '/world/lot-7/bench')?.reason).toBe('token-scope-code');
+    expect(mark.refusal('write:document', '/world/lot-7')?.reason).toBe('token-scope-documents');
+    // A scope it holds, a path it does not reach.
+    const outside = mark.refusal('write:content', '/world/lot-70');
+    expect(outside?.reason).toBe('token-extent-path');
+    expect(outside?.facts).toEqual({ extent: '/world/lot-7' });
+    // `need` null asks the extent alone (a read).
+    expect(mark.refusal(null, '/world/lot-7')).toBeNull();
+    expect(mark.refusal(null, '/elsewhere')?.reason).toBe('token-extent-path');
   });
 });

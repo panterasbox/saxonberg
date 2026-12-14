@@ -1385,6 +1385,19 @@ async function enactLawImpl(billPath: string, kind: string): Promise<string> {
   return target;
 }
 
+/**
+ * ⭐ The document tree's agent gate (the MCP build, D5): through an access
+ * token, the plain save and delete write only with `write:document` and
+ * inside the token's extent. Throws the token's refusal; a hand passes.
+ * ⚠ Asked by the plain `save`/`delete` only — never the filing transports:
+ * a release an office files through `run` is the office's act, not
+ * authoring a document.
+ */
+function agentGate(path: string): void {
+  const refused = AccessApi.agentRefusal('write:document', path);
+  if (refused !== null) throw refused;
+}
+
 async function saveImpl(
   path: string,
   kind: string,
@@ -2033,12 +2046,14 @@ export class DocumentLogic extends ApiLogic {
     kind: string,
     data: Record<string, unknown>,
   ): Promise<void> {
+    agentGate(path);
     return saveImpl(path, kind, data);
   }
 
   /** See {@link DocumentApi.delete}. */
   @CallSecurity(DocumentApiCallers)
   public async delete(path: string): Promise<boolean> {
+    agentGate(path);
     return deleteImpl(path);
   }
 }

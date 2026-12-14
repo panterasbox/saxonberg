@@ -84,6 +84,9 @@ export class ProvenanceApi {
    * against the synthetic `/platform/idea/catalogue/BlueprintCatalogue/<blueprintId>` path — the
    * curated commons has no per-owner namespace, so the naming act is
    * attributed even though the blueprint record itself is commons-owned.
+   * `SourceTreeLogic` (`/platform/idea/api/source-tree`) is the fourth: the
+   * source tree's one write records every code-file write, against the
+   * file's sandbox display path (`/server/src/mud/…`).
    * Nothing else may append a row.
    */
   @CallSecurity(
@@ -91,6 +94,9 @@ export class ProvenanceApi {
       SecurityPolicies.FromTemplate('/platform/idea/api/template'),
       SecurityPolicies.FromTemplate('/platform/idea/api/document'),
       SecurityPolicies.FromTemplate('/platform/idea/api/studio'),
+      // The source tree's one write (the MCP build): every code-file write
+      // — the shell, the CMS, the Studio's scaffold — records here.
+      SecurityPolicies.FromTemplate('/platform/idea/api/source-tree'),
       // Governed eval (sandbox build): a field-parcel eval is a real,
       // receipted authoring act against the minted `_eval` template —
       // the governed channel made concrete for code.

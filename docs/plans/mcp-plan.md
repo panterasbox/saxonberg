@@ -951,6 +951,16 @@ a secret shown once`.
 
 ### W3 — the second way in, and the mark (D2–D5)
 
+> ✅ **W3 done.** `requireCaller` on the five CMS routes (a GET asks `read` at the door, a POST admits any valid token
+> — `admit`'s `need` is now nullable); the token's own character through the bridge, marked; `getActingAgent`, carried
+> by every continuation (and the detached command body); `agentRefusal` in every funnel and first in each `CmsLogic`
+> op; the four title predicates narrowed; `author` is the identity; the source write records authoring. Decided: the
+> mark answers itself (`allows`/`covers`/`refusal` on `AgentMark`, one rule); a frame naming another actor or a system
+> ends the mark's walk, command frames do not; a code path's extent is its namespace path (`moduleIdOfUrl`), so a
+> file under no namespace is outside every extent; `tree` outside the extent is refused (no ancestor browsing); a
+> source write's row is keyed on the sandbox display path; `agent-refused` landed now for the issue backstop (W4
+> reuses it). Not run: the curl acceptance (no world this wave — W6's drive).
+
 `AuthMiddleware.requireCaller`; `Backend.admitAccessToken`; `CmsSession.resolveSessionAvatar`'s token arm and the marked root (D3);
 `Acting.agent`, `getActingAgent`, the continuation carry (`execution-context.ts`); `AccessApi.agentRefusal` and its
 call sites (D5), the four title-predicate lines in `AccessRegistry`, `EvalController`; `sendCmsError` maps a

@@ -77,6 +77,7 @@ export class TemplateLogic extends ApiLogic {
     path: string,
     spec: TemplateSpec,
   ): Promise<TemplateWrite> {
+    await this._agentGate(path);
     if (!(await this._mayWrite(path))) {
       return { ok: false, reason: 'access-denied', path };
     }
@@ -90,6 +91,7 @@ export class TemplateLogic extends ApiLogic {
     path: string,
     data: Record<string, unknown>,
   ): Promise<TemplateWrite> {
+    await this._agentGate(path);
     if (!(await this._mayWrite(path))) {
       return { ok: false, reason: 'access-denied', path };
     }
@@ -109,6 +111,8 @@ export class TemplateLogic extends ApiLogic {
     src: string,
     dst: string,
   ): Promise<TemplateWrite> {
+    await this._agentGate(src);
+    await this._agentGate(dst);
     if (!(await this._mayWrite(src))) {
       return { ok: false, reason: 'access-denied', path: src };
     }
@@ -146,6 +150,8 @@ export class TemplateLogic extends ApiLogic {
     path: string,
     recursive: boolean,
   ): Promise<TemplateWrite> {
+    // A token's bounds first; what is beneath `path` is inside them too.
+    await this._agentGate(path);
     const tpl = await Template.findByPath(path);
     if (!tpl) return { ok: false, reason: 'no-template', path };
     // One read of what is beneath: `-r` takes it, a bare delete refuses it.
@@ -193,8 +199,22 @@ export class TemplateLogic extends ApiLogic {
     return AccessApi.canAtPath(giver, 'write-template', path);
   }
 
+  /**
+   * ⭐ The content tree's agent gate (the MCP build, D5): through an access
+   * token, a row is written or deleted only with `write:content` and
+   * inside the token's extent. Throws the token's refusal; a hand passes.
+   * Asked before the character's own title gate runs.
+   */
+  private async _agentGate(path: string): Promise<void> {
+    // Lazy: the access layer reaches templates; a static import is a cycle risk.
+    const { AccessApi } = await import('../../../api/access');
+    const refused = AccessApi.agentRefusal('write:content', path);
+    if (refused !== null) throw refused;
+  }
+
   /** The save itself — shared by `saveTemplate` and the gated writers (no self-calls through the gate). */
   private async _save(path: string, spec: TemplateSpec): Promise<string> {
+    await this._agentGate(path);
     const existing = await Template.findByPath(path);
     const classPath = spec.class;
     const data = spec.data;

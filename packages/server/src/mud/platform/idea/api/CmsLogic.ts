@@ -24,6 +24,7 @@ import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { Zone } from '../../../lib/zone/Zone';
 import { CmsError } from '../../../api/cms';
 import type { Stuff } from '../../../lib/stuff/Stuff';
+import type { TokenScope } from '../../../lib/identity/AccessToken';
 import type { TemplateSpec } from '../../../lib/stuff/Template';
 import { CMS_ABSENT_VERSION } from '@saxonberg/types';
 import type {
@@ -355,6 +356,25 @@ function actingActor(): Stuff | null {
   return (ExecutionContextApi.getActingAuthor() as Stuff | null) ?? null;
 }
 
+/** The write scope each CMS tree asks of an access token (D5). */
+const WRITE_SCOPES: Readonly<Record<CmsBackend, TokenScope>> = {
+  content: 'write:content',
+  document: 'write:document',
+  source: 'write:source',
+};
+
+/**
+ * ⭐ The access token's bounds (the MCP build, D5), asked FIRST by every
+ * CMS op so a token's caller hears the token's refusal before the
+ * character's: `need` null (a read, a listing) asks the extent alone — the
+ * `read` scope was asked at the door — and a write asks its tree's write
+ * scope. A hand passes. The funnels below ask again; the answer is the same.
+ */
+function agentGate(need: TokenScope | null, path: string): void {
+  const refused = AccessApi.agentRefusal(need, path);
+  if (refused !== null) throw refused;
+}
+
 /**
  * Read/list gate on the context-derived actor. Source is OPEN to any
  * signed-in avatar (wizard-axis D14 — reading is not authoring; the
@@ -464,6 +484,7 @@ export class CmsLogic extends ApiLogic {
     backend: CmsBackend,
     path: string
   ): Promise<CmsTreeListing> {
+    agentGate(null, path);
     await gateRead(backend, backend === 'document' ? path : undefined);
     const listing = await this.listTreeImpl(backend, path);
     // The document listing is already the reader's: `list` omits what they
@@ -597,6 +618,7 @@ export class CmsLogic extends ApiLogic {
     path: string,
     form: CmsRowForm = 'json'
   ): Promise<CmsReadResult> {
+    agentGate(null, path);
     await gateRead(backend, path);
     if (backend === 'content') {
       const tpl = await Template.findByPath(path);
@@ -693,6 +715,7 @@ export class CmsLogic extends ApiLogic {
     backend: CmsBackend,
     path: string
   ): Promise<CmsStatResult> {
+    agentGate(null, path);
     await gateRead(backend, path);
     if (backend === 'content') {
       const tpl = await Template.findByPath(path);
@@ -749,6 +772,7 @@ export class CmsLogic extends ApiLogic {
     // The acting principal is derived from context inside the private
     // writers (via the gate helpers), never passed by the caller.
     const actor = actingActor();
+    agentGate(WRITE_SCOPES[backend], path);
     // ⭐ A write names the version it READ (mcp D8), so the writer must be
     // one who may read it — and a refused stale write never tells a
     // fingerprint to someone the read gate would not.

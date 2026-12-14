@@ -429,6 +429,9 @@ function runDetachedBody(
   // ⭐ Rooted AT the giver (call-security pass): the detached body's
   // controller is the giver's own, exactly as on the synchronous path, and
   // `CommandController.execute` admits only the giver its context names.
+  // The access token's mark rides along (the MCP build, D4): the detached
+  // body is the same act, arrived the same way.
+  const agent = ExecutionContextApi.getActingAgent();
   void ExecutionContextApi.runRoot(ctx.commandGiver, 'executeAsyncBody', () => {
     ExecutionContextApi.tagCurrentFrame(FrameKind.Command);
     ExecutionContextApi.updateCurrentFrameMetadata({
@@ -437,7 +440,7 @@ function runDetachedBody(
       forced: false,
     });
     return fn();
-  }, { acting: { actor: ctx.commandGiver } });
+  }, { acting: agent !== null ? { actor: ctx.commandGiver, agent } : { actor: ctx.commandGiver } });
 }
 
 /** Bucket of a recency-stack entry — categorical metadata, not ordering. */

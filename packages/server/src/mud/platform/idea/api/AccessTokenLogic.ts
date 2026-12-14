@@ -30,6 +30,7 @@ import type { StoredDocument } from '../../../lib/document/StoredDocument';
 import {
   AccessToken,
   TOKEN_SCOPES,
+  TOKEN_SCOPE_REFUSALS,
   type AccessTokenRecord,
   type TokenScope,
 } from '../../../lib/identity/AccessToken';
@@ -56,18 +57,6 @@ const MAX_EXPIRY_S = 365 * DAY_S;
 
 /** `last used` is stamped at most once a minute per token (D9). */
 const LAST_USED_GRAIN_MS = 60_000;
-
-/**
- * The reason a token that lacks a scope is refused with — named for the
- * door (`read`, `run`) or for the tree a write scope writes (D5).
- */
-const SCOPE_REFUSALS: Readonly<Record<TokenScope, string>> = {
-  read: 'token-scope-read',
-  run: 'token-scope-run',
-  'write:content': 'token-scope-content',
-  'write:document': 'token-scope-documents',
-  'write:source': 'token-scope-code',
-};
 
 /** sha256 hex of a raw secret — what is stored and looked up. */
 function hashSecret(raw: string): string {
@@ -137,6 +126,11 @@ export class AccessTokenLogic extends ApiLogic {
   /** See {@link AccessTokenApi.issue}. */
   @CallSecurity(AccessTokenApiCallers)
   public async issue(spec: AccessTokenIssueSpec): Promise<{ secret: string; token: AccessToken }> {
+    // ⭐ A token never issues a token (D2) — the backstop behind the verb's
+    // own refusal, for any caller that is not the verb.
+    if (ExecutionContextApi.getActingAgent() !== null) {
+      throw new Refusal('agent-refused', { verb: 'token' });
+    }
     const holder = this.holder();
     const name = spec.name.trim();
     const scopes = this.scopesOf(spec.scopes);
@@ -188,7 +182,7 @@ export class AccessTokenLogic extends ApiLogic {
 
   /** See {@link AccessTokenApi.admit}. */
   @CallSecurity(AccessTokenApiCallers)
-  public async admit(secret: string, need: TokenScope): Promise<AccessToken> {
+  public async admit(secret: string, need: TokenScope | null): Promise<AccessToken> {
     if (!secret.startsWith(SECRET_PREFIX) || secret.length > 256) throw new Refusal('token-unknown', {});
     const token = tokenOf(await DocumentApi.read(`${ACCESS_TOKENS_BRANCH}/${hashSecret(secret)}`));
     if (token === null) throw new Refusal('token-unknown', {});
@@ -203,7 +197,7 @@ export class AccessTokenLogic extends ApiLogic {
     if (user === null || !user.playerIds.includes(token.getPlayerId())) throw new Refusal('token-unknown', {});
     const barred = await ModerationApi.entryRefusal(`account:${token.getUserId()}`, token.getPlayerId());
     if (barred !== null) throw barred;
-    if (!token.allows(need)) throw new Refusal(SCOPE_REFUSALS[need], {});
+    if (need !== null && !token.allows(need)) throw new Refusal(TOKEN_SCOPE_REFUSALS[need], {});
     await this.stampUse(token, now);
     return token;
   }

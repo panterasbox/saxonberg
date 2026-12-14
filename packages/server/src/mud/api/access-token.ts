@@ -68,10 +68,12 @@ export class AccessTokenApi {
    * be used now for `need` — known, unrevoked, unexpired, its account and
    * character still there and not barred, and allowing `need`. Throws the
    * `Refusal` that says why not. Stamps `last used` (at most once a minute).
-   * Asked only at the network's edge.
+   * Asked only at the network's edge. `need` null admits any valid token —
+   * the socket's sign-in, and a REST write, whose write scope its tree's
+   * funnel asks (D5).
    */
   @CallSecurity(SecurityPolicies.NetworkBoundary)
-  static admit(secret: string, need: TokenScope): Promise<AccessToken> {
+  static admit(secret: string, need: TokenScope | null): Promise<AccessToken> {
     return logic().admit(secret, need);
   }
 }

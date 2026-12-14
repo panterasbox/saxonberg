@@ -28,6 +28,7 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal, RefusalFacts } from '../lib/errors';
+import type { TokenScope } from '../lib/identity/AccessToken';
 import type { ParcelOwner } from '../lib/parcel/ParcelRecord';
 import type { PrivacyKind } from '../lib/social/Privacy';
 import { AccessLogic } from '../platform/idea/api/AccessLogic';
@@ -444,6 +445,23 @@ export class AccessApi {
       return `you hold no title over ${sourceLogical}`;
     }
     return null;
+  }
+
+  /**
+   * ⭐ **May the agent acting do `need` at `path`?** (the MCP build, D5) —
+   * `null` when no access token is acting, or when the token allows it;
+   * else the `Refusal` that says why: the token lacks the scope
+   * (`token-scope-<tree>`) or `path` is outside its extent
+   * (`token-extent-path`). `need` null asks the extent alone (a read).
+   *
+   * Asked FIRST by each tree's write funnel and by the CMS read gate; the
+   * character's own gates run after it, unchanged — ⚖ a token adds no
+   * trust, it only narrows. The same funnels serve an in-game writer
+   * reached through `run`, so `run` does not get around a missing write
+   * scope.
+   */
+  public static agentRefusal(need: TokenScope | null, path: string): Refusal | null {
+    return logic().agentRefusal(need, path);
   }
 
   /**

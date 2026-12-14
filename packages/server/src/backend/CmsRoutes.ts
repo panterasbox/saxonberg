@@ -16,11 +16,13 @@
  * gating is `CmsLogic`'s, mirrored verbatim from `WriteController` — the
  * REST layer adds no new authz surface.
  *
- * Every route is `requireAuth` this build (anon read-only is deferred —
- * see docs/subsystems/cms.md). Writes additionally require a CSRF
+ * The five data routes are `requireCaller` — a session OR a personal
+ * access token (the MCP build, D2); the CSRF mint is `requireAuth`
+ * (session only). A session write additionally requires a CSRF
  * double-submit token: the client fetches `/api/cms/csrf` once, then
  * sends the token back in the `X-CMS-CSRF` header on every write, where
- * it is compared against `req.session.cmsCsrf`.
+ * it is compared against `req.session.cmsCsrf`. A token write does not
+ * (a bearer header is never attached by a browser on its own).
  */
 
 import type { Express, Request, Response } from 'express';
@@ -40,6 +42,8 @@ import { SourceTreeSandboxError } from '../mud/api/source-tree';
 import { SecurityApi } from '../mud/api/security';
 import { AuthMiddleware } from '../services/auth/AuthMiddleware';
 import { CmsSession } from './CmsSession';
+import { Backend } from './Backend';
+import { Refusal } from '../mud/lib/errors';
 
 // Augment express-session so `req.session.cmsCsrf` is a typed slot
 // rather than a cast. Co-located with its only consumer.
@@ -55,12 +59,24 @@ const STALE_REASON = 'token-stale-version';
 
 /**
  * Map a thrown error onto an HTTP status + uniform `CmsErrorBody`.
+ *   - `Refusal`               → 403 `denied`, with its `reason` and its row's words
  *   - `CmsError`              → 403 (denied) / 404 (not-found) / 400 (invalid)
  *                               / 409 (stale — with `reason` and the current `version`)
  *   - `SourceTreeSandboxError` → 400 (sandbox escape)
  *   - anything else            → 500 (internal)
  */
-function sendCmsError(res: Response, e: unknown): void {
+async function sendCmsError(res: Response, e: unknown): Promise<void> {
+  if (e instanceof Refusal) {
+    // ⭐ A refusal is worded by its row (the MCP build): a token's scope or
+    // extent, a funnel's own — the caller reads the words, never a code.
+    const body: CmsErrorBody = {
+      error: 'denied',
+      reason: e.reason,
+      message: await Backend.wordRefusal(e),
+    };
+    res.status(403).json(body);
+    return;
+  }
   if (e instanceof CmsError) {
     if (e.code === 'stale') {
       const body: CmsErrorBody = {
@@ -108,6 +124,9 @@ export class CmsRoutes {
    */
   public static setup(app: Express): void {
     const requireAuth = AuthMiddleware.requireAuthApi;
+    // ⭐ The five data routes take a session OR an access token (the MCP
+    // build, D2); the CSRF mint stays session-only — a token has none.
+    const requireCaller = AuthMiddleware.requireCaller;
 
     // ---- CSRF token mint ------------------------------------------
     app.get('/api/cms/csrf', requireAuth, (req: Request, res: Response) => {
@@ -117,7 +136,7 @@ export class CmsRoutes {
     });
 
     // ---- reads ----------------------------------------------------
-    app.get('/api/cms/tree', requireAuth, async (req, res) => {
+    app.get('/api/cms/tree', requireCaller, async (req, res) => {
       const backend = parseBackend(req.query.backend);
       if (!backend) {
         res.status(400).json({ error: 'invalid', message: 'bad backend' });
@@ -130,11 +149,11 @@ export class CmsRoutes {
         );
         res.json(out);
       } catch (e) {
-        sendCmsError(res, e);
+        await sendCmsError(res, e);
       }
     });
 
-    app.get('/api/cms/read', requireAuth, async (req, res) => {
+    app.get('/api/cms/read', requireCaller, async (req, res) => {
       const backend = parseBackend(req.query.backend);
       if (!backend) {
         res.status(400).json({ error: 'invalid', message: 'bad backend' });
@@ -152,11 +171,11 @@ export class CmsRoutes {
         );
         res.json(out);
       } catch (e) {
-        sendCmsError(res, e);
+        await sendCmsError(res, e);
       }
     });
 
-    app.get('/api/cms/stat', requireAuth, async (req, res) => {
+    app.get('/api/cms/stat', requireCaller, async (req, res) => {
       const backend = parseBackend(req.query.backend);
       if (!backend) {
         res.status(400).json({ error: 'invalid', message: 'bad backend' });
@@ -169,7 +188,7 @@ export class CmsRoutes {
         );
         res.json(out);
       } catch (e) {
-        sendCmsError(res, e);
+        await sendCmsError(res, e);
       }
     });
 
@@ -177,7 +196,7 @@ export class CmsRoutes {
     // Binds 1:1 to the gated DiagnosticApi.list through the same
     // attribution bridge — no new authorization surface (the author-tier
     // gate + non-wizard compile redaction live in DiagnosticLogic).
-    app.get('/api/cms/diagnostics', requireAuth, async (req, res) => {
+    app.get('/api/cms/diagnostics', requireCaller, async (req, res) => {
       const q = req.query;
       const asStr = (v: unknown): string | undefined =>
         typeof v === 'string' && v.length > 0 ? v : undefined;
@@ -197,18 +216,23 @@ export class CmsRoutes {
         );
         res.json({ diagnostics: out });
       } catch (e) {
-        sendCmsError(res, e);
+        await sendCmsError(res, e);
       }
     });
 
     // ---- write (CSRF-protected) -----------------------------------
-    app.post('/api/cms/write', requireAuth, async (req, res) => {
-      // CSRF double-submit: header must match the session token.
-      const header = req.get('X-CMS-CSRF');
-      const expected = req.session.cmsCsrf;
-      if (!expected || !header || header !== expected) {
-        res.status(403).json({ error: 'denied', message: 'csrf' });
-        return;
+    app.post('/api/cms/write', requireCaller, async (req, res) => {
+      // CSRF double-submit: header must match the session token. Asked of a
+      // SESSION caller only (D2): the check defends a credential the browser
+      // attaches on its own (the cookie); a bearer header is attached by the
+      // caller's own code and nothing else, so a hostile page cannot send it.
+      if (req.accessGrant === undefined) {
+        const header = req.get('X-CMS-CSRF');
+        const expected = req.session.cmsCsrf;
+        if (!expected || !header || header !== expected) {
+          res.status(403).json({ error: 'denied', message: 'csrf' });
+          return;
+        }
       }
 
       const body = req.body as Partial<CmsWriteRequest> | undefined;
@@ -239,7 +263,7 @@ export class CmsRoutes {
         );
         res.json(out);
       } catch (e) {
-        sendCmsError(res, e);
+        await sendCmsError(res, e);
       }
     });
 

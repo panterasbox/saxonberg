@@ -940,6 +940,8 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
         causeId: carried?.causeId ?? null,
         commandId: carried?.commandId ?? null,
         author: carried?.author ?? null,
+        // Engine work the system names is nobody's agent's act.
+        agent: null,
         actor: { actor: null, system },
       });
     }

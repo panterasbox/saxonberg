@@ -22,6 +22,8 @@
  * different days for one expiry.
  */
 
+import { Refusal } from '../errors';
+
 /**
  * The five things a token may be allowed — a closed vocabulary the engine
  * defines. `read` and `run` are asked at the door; each write scope by the
@@ -33,16 +35,36 @@ export const TOKEN_SCOPES = ['read', 'write:content', 'write:document', 'write:s
 export type TokenScope = (typeof TOKEN_SCOPES)[number];
 
 /**
+ * The reason a token that lacks a scope is refused with — named for the
+ * door (`read`, `run`) or for the tree a write scope writes (D5).
+ */
+export const TOKEN_SCOPE_REFUSALS: Readonly<Record<TokenScope, string>> = {
+  read: 'token-scope-read',
+  run: 'token-scope-run',
+  'write:content': 'token-scope-content',
+  'write:document': 'token-scope-documents',
+  'write:source': 'token-scope-code',
+};
+
+/**
  * How an act arrived through a token — planted on a root's acting claim
- * and read back by the record. Frozen plain data: the token's name, its
- * id (the hash), and what it allows, so a funnel deep in the stack can
- * answer *may this agent write here* without reading the store again.
+ * and read back by the record. Frozen: the token's name, its id (the
+ * hash), and what it allows, so a funnel deep in the stack can answer
+ * *may this agent write here* without reading the store again — and it
+ * answers with the token's own rules ({@link AccessToken.allows},
+ * {@link AccessToken.covers}), so no reader compares scopes or paths.
  */
 export interface AgentMark {
   readonly token: string;
   readonly id: string;
   readonly scopes: readonly TokenScope[];
   readonly extent: string | null;
+  /** Does the token allow `scope`? */
+  allows(scope: TokenScope): boolean;
+  /** Does the token reach `path` (segment-wise)? */
+  covers(path: string): boolean;
+  /** Why the token may not do `need` at `path`, or null when it may. */
+  refusal(need: TokenScope | null, path: string): Refusal | null;
 }
 
 /** What one `access-token` document holds — never the secret. */
@@ -140,7 +162,23 @@ export class AccessToken {
       id: this.id,
       scopes: Object.freeze([...this.record.scopes]),
       extent: this.record.extent,
+      allows: (scope: TokenScope) => this.allows(scope),
+      covers: (path: string) => this.covers(path),
+      refusal: (need: TokenScope | null, path: string) => this.refusal(need, path),
     });
+  }
+
+  /**
+   * ⭐ Why this token may not do `need` at `path`, or null when it may (D5):
+   * the scope first (`token-scope-<tree>`), then the extent
+   * (`token-extent-path`). `need` null asks the extent alone (a read).
+   * Only the token's own bounds — the character's gates run after, and a
+   * token adds no trust.
+   */
+  public refusal(need: TokenScope | null, path: string): Refusal | null {
+    if (need !== null && !this.allows(need)) return new Refusal(TOKEN_SCOPE_REFUSALS[need], {});
+    if (!this.covers(path)) return new Refusal('token-extent-path', { extent: this.extentWords() });
+    return null;
   }
 
   /* ─────────────────────────── words ─────────────────────────── */

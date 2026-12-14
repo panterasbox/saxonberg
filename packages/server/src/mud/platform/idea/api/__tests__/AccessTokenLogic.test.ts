@@ -179,6 +179,23 @@ describe('issue', () => {
     await as(ben, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
   });
 
+  it('a token cannot issue a token: through an agent mark, issue is refused (D2\'s backstop)', async () => {
+    const { token } = await as(ana, () =>
+      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'run'], extent: null, expiresInS: null }),
+    );
+    const refused = await refusalOf(
+      ExecutionContextApi.runRoot(
+        null,
+        'test.token',
+        () => AccessTokenApi.issue({ name: 'phone', scopes: null, extent: null, expiresInS: null }),
+        { acting: { actor: ana, agent: token.toMark() } },
+      ),
+    );
+    expect(refused.reason).toBe('agent-refused');
+    expect(refused.facts).toEqual({ verb: 'token' });
+    expect((await as(ana, () => AccessTokenApi.mine())).map((t) => t.getName())).toEqual(['laptop']);
+  });
+
   it('refuses a guest: only a character with an account holds tokens', async () => {
     const guest = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/guest-1');
     const r = await refusalOf(as(guest, () => AccessTokenApi.issue({ name: 'x', scopes: null, extent: null, expiresInS: null })));
@@ -418,5 +435,11 @@ describe('the token verb', () => {
     expect(await words('token-revoked', { name: 'laptop' })).toBe('the token "laptop" is revoked.');
     expect(await words('token-expired', { name: 'laptop', date: '12 January' })).toBe('the token "laptop" expired on 12 January.');
     expect(await words('token-unknown', {})).toBe('the game does not know this token.');
+    // The write funnels' words (W3, D5).
+    expect(await words('token-scope-content', {})).toBe('this token cannot write content.');
+    expect(await words('token-scope-code', {})).toBe('this token cannot write code.');
+    expect(await words('token-extent-path', { extent: '/world/hinkley/lot-7' })).toBe(
+      'this token reaches only /world/hinkley/lot-7.',
+    );
   });
 });
