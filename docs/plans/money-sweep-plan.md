@@ -660,7 +660,18 @@ alone. The property test grows every wave.
   `denomination:` added leaves a live stack's value alone; a PM `config set reserve.*` leaves a deed.
 - **Commit:** `build(money-sweep W2): coin is issued, never cloned; the reserve's doors gated`
 
-### W3 — Conversions whole or nothing; the write-off where coin dies (D4)
+### W3 — Conversions whole or nothing; the write-off where coin dies (D4) ✅ (`86fde731cf`)
+> ✅ Done 2026-12-13. Every conversion prepares a zero receiving stack (moved in blank, then stamped) before it
+> posts and raises it after; coin→ledger takes then restores. `CashMixin.setQuantity(0)` is the accounted mark; a
+> zero or blank stack is worth and weighs nothing (blank no longer throws on mass). Beyond the plan: a dormant
+> host's coin is marked by `keepValueThroughDestruct` (the `keepTitleThroughDestruct` twin) in
+> `Container.cleanupOnDestruct`; vault removals go through the till window (`throughTill`); `deposit` takes an
+> amount in units off the stack (no split, so a refused deposit leaves one stack) and an amount reads
+> *"You deposit ⊙5.00 in coin."*; `insufficient-coin` now speaks the PG4(e) line (facts `amount`, `have`) and
+> `applyQuantity` refuses an over-count of carried coin in it (lenient and strict) — off a floor a strict shortfall
+> reports value units. ⚠ For W5: withdraw's own refusals are still bare Errors; the property test keeps
+> `clone a coin` sequential (a fixture artifact) and `windowRepay` (W5). ⚠ For W8: the wire regex in
+> `failure-model.wire.test.ts` step 6 is updated to the new line but not run.
 - **Goal:** no conversion can end with the coin and the ledger disagreeing; destroyed coin is on the record.
 - **Files:** `BL` (cash settle, `disburseImpl`, `issueCashImpl`, `deposit`, `withdraw`, coin-to-till);
   `lib/banking/Cash.ts` (`onDestruct`); `lib/banking/Transaction.ts` (a `drain` from the bridge);
@@ -883,11 +894,11 @@ Read first, in this order: `docs/requirements/money-sweep-requirements.md` ·
   FloorRegister, participation→consumer, forum collections) — none referenced by this branch's diff. Typecheck clean
   after the merge. · drive/walk: not yet run · suite: at /finalize · cost: 0. `reset:db` owed before W8's first drive.
 
-## Time to merge (updated 2026-12-13, W2 done)
+## Time to merge (updated 2026-12-13, W3 done)
 
 | remaining step | est. | basis |
 |---|---|---|
-| W3–W7 (five waves, sequential agents) | ~6–7 h | W0 1h15, W1 ~2h, W2 ~2h (box contention: one tsc at a time, a sibling's tsc ahead twice) |
+| W4–W7 (four waves, sequential agents) | ~5–6 h | W0 1h15, W1 ~2h, W2 ~2h, W3 ~1h45 (box contention: one tsc at a time, a sibling's tsc ahead twice) |
 | W8 drive + soak file + walk | ~2 h | the table in /build (drive and walk most of an hour each) |
 | lint:family at code-complete | 10 min | /build table |
 → ≈ 10–11 h to code-complete and the MR; the full suite waits for /finalize. Risk: W6 (persistence) and W4 (many
