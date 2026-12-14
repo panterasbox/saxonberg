@@ -1,6 +1,6 @@
 # Eternal City slate — the city stood up to supply the bar
 
-> **Maturity:** designed · 2026-12-11 (§ 6o room by room with the owner) — Market Street in requirements: [alpha-places](../../requirements/alpha-places-requirements.md); freight out
+> **Maturity:** designed · 2026-12-11 (§ 6o room by room with the owner) — Market Street **built** by !861 (eternal-city), then laid out by venue with its room light as a place setting by alpha-places (!870)
 
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.

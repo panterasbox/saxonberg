@@ -1,6 +1,6 @@
 # Saxonberg city slate — the demo capital, built now because the prison is
 
-> **Maturity:** designed · 2026-12-11 (§ 8k–8l room by room with the owner) — in requirements: [alpha-places](../../requirements/alpha-places-requirements.md)
+> **Maturity:** designed · 2026-12-11 (§ 8k–8l room by room with the owner) — **built** by alpha-places (MR !870, 2026-12-13): the alpha city, the Buttonwood, the Post, B Street's guild hall and studio, the keyed doors; what stays open is § 9 *Open after alpha-places*
 
 > ⭐ **2026-11-29: the city grows with the Compact** (§ 8d) — buildings open where their systems ship;
 > the rest are empty lots on the axis until theirs do. ⚠ Corrected the same day: `/world/saxonberg` is a
@@ -696,7 +696,7 @@ The build shipped the alpha city (§ 8k–8n). Left for the owner, each named in
 ## Reuse ledger for the plan
 <a id="reuse-ledger-for-the-plan"></a>
 
-For [alpha-places-requirements](../../requirements/alpha-places-requirements.md) (2026-12-11). Every row is one the plan
+For alpha-places (2026-12-11; built as MR !870 — its requirements and plan retired at /finalize). Every row is one the plan
 must account for.
 
 | concept | what already does it | this build |
