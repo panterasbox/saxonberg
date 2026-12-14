@@ -307,6 +307,147 @@ right now."*
   troll joins it.
 - **New rows:** lizardfolk, catfolk, centaur, and constructed people (from the tutor-bot's construct).
 
+### ⭐⭐ Species temperament — a resting point for animals, a fading seed for persons (2026-12-13) **[DECIDED — the owner: *"this sounds right"*]**
+
+The owner: *"we talk about phenotypes having traits and we don't really have that here … individual actors would still have
+their own trait, but if I remember traits move towards an equilibrium, and maybe that equilibrium should start from wherever the
+species trait is."*
+
+Today a trait's position is the sum of fading evidence, so everyone **drifts back toward neutral** ([trait.md](../../subsystems/trait.md)).
+A species baseline can enter two ways, and they differ: as a **resting point** (fading pulls you back toward the species, for life)
+or as a **starting seed** (a claim at birth that fades like any evidence while your own choices take over).
+
+1. **Animals — a resting point.** A breed's temperament is real, heritable biology; the lambret's kind is sociable and curious, and
+   each animal's own seeded history sits on top. ⚠ Decay toward a baseline instead of toward zero is a kernel change (build work).
+2. **Persons — a starting seed at most, never a resting point.** A person's character is theirs: what they chose, not what they
+   were born as. Player traits are hidden (the therapy design), so a lifelong species pull would let a char-gen choice shape the
+   mirror forever. The 19 axes are axes, not virtues, so a lean is no moral claim — but a pull that never ends is the essentialism
+   the owner was wary of. The seed row carries **`archetype: species`** (the field ships), so *how far a person has moved from
+   where their people start* stays computable. Uses shipped seeding machinery.
+3. **Animal versus person keys on the personhood flag** — today's `sentient` on the species row, which in practice means *person*
+   (you can bargain with it, it can be blamed). ⚠ The bestiary renames it: real sentience is the capacity to suffer, which a
+   tiger has without being a person ([bestiary-slate](./bestiary-slate.md) § 1). The line is clear in the data; only its name is
+   wrong until the sweep.
+4. **The values are content** — on the species row, whoever holds its pen (the species pack today, tier B).
+
+### ⭐⭐⭐ Identifying a creature — a rung, from marks, perception and two kinds of knowing (2026-12-13) **[DECIDED in shape — the owner: *"yeah okay write this down. we'll want to do it with our other species work"*]**
+
+The owner: *"being able to recognize which species an organism is needs to be discipline bound. but we also need the species
+themselves to have some sort of recognizable property … at some rungs of the living tree species blend together. none of this
+variance is modelled, and we'll wanna let people get better or worse at identifying things by the species."* And the question
+that completed it: *"why is it easy to know a troll is a troll … in this fantasy world different species walk around and everyone
+knows who's a what, even if they can't tell a daisy from a rose or an owl from an eagle."*
+
+**What ships:** the living tree is **already in the data** — every species row sits on its Linnaean path
+(`/stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae/…`), kingdom rows and family kinds along it; nothing reads
+the rungs. Identification exists **for items only** and is binary (`IdentifiableMixin`; the belief store's `IDENTIFICATION` realm,
+which can hold a **false** belief — `believedName`; [belief.md](../../subsystems/belief.md)). For creatures the handle chain names the
+true species to everyone ([presentation.md](../../subsystems/presentation.md)). No Discipline covers it.
+
+1. **Identifying yields a rung, not yes or no** — the deepest rung of the tree you can resolve: *an animal* → *a mammal* → *something
+   like a cat* → *a ringtail* → *a lambret*. Each rung's row carries a **folk name** for its level.
+2. **Every rung has field marks** (the birders' term) — its recognizable properties: diagnostic features as **data on the rung's
+   row, inherited down** (the ringed tail; the glowing rings; tusks). Each mark names the **sense** that reads it and its
+   **conditions** (seen close in good light; heard; smelled).
+3. **Three things decide the rung:** **what the creature shows** (its marks); **what you can perceive now** (light, distance, your
+   species' senses — the scent readers see more — concealment, disguise); **what you know** (below).
+4. **Blending falls out of the marks** — when two species share every mark you can perceive at your knowledge and in these
+   conditions, identification stops at their common ancestor. Sister species differ by one subtle mark only an expert sees, close, in
+   good light. Derivable, never looked up (lens 1).
+5. ⭐⭐ **Two ways of knowing — the deeper one decides:**
+   - **Familiarity — what you live among.** Everyone knows a dog from a cat without studying zoology; in a world where trolls, orcs
+     and elves share the streets, **everyone grows up knowing them** the same way. The cultural part: deep for what is common in your
+     life (the peoples, pets, livestock, the city's pigeons), shallow for the rest (*a bird*, maybe *an owl*). **That is why a troll is
+     easy** — no special case for peoples.
+   - **Competence — the naturalist's skill**, a Discipline: it **generalizes**, identifying what you have **never seen** from its
+     marks (the daisy against the rose, the owl against the eagle).
+6. **Where familiarity comes from:**
+   - **seeded by where you come from** — a culture or locality carries what its people know by sight: the peoples who live there,
+     the common animals and plants. ⚠ Lineage (the cultures list) is undesigned, so **at alpha everyone starts with the city's
+     common knowledge: all the realm's peoples and the everyday animals**. Someone from a remote hold, once lineage exists, may meet
+     a centaur and see only *"a horse with a man's body"*;
+   - **grown by encounters** — meet enough of a kind and you know it;
+   - ⭐ **passed on by telling** — Dave says *"that's Pilot — he's a lambret"*, and now you know (the `tell` beat is in the narrative
+     vocabulary — [narrative.md](../../subsystems/narrative.md)). Rare creatures become known in a community because someone who
+     knew said so: how real folk knowledge spreads.
+7. **You get better and worse** — competence grows by identifying and fades with disuse (derive-on-read, as all competence); ⭐ **and
+   you can be wrong**: an overconfident identification is a **false belief** (`believedName`), never a die roll — identification is
+   epistemic ([uncertainty.md](../../uncertainty.md)).
+8. **The Discipline: natural history** — the naturalist's, dominant for wild creatures; trades count for their own kinds (stockmanship
+   for breeds, horticulture for plants, fishing for fish). *Lean:* one Discipline, split by branch (zoology, botany, mycology) when a
+   trade needs the depth.
+9. **It shows in the client** — the species chip (the porter's **troll** — [image-provenance-slate](../platform/image-provenance-slate.md)
+   § 9) names **the rung you have identified** and opens that rung's card and its plate: the field guide's plates are the rungs'
+   portraits, so identification and the image genealogy are one system.
+
+**The culture axis — a sibling, designed with lineage.** Telling a German from a Swede is not the body (form) but **culture** — dress,
+speech, names, manners. Same reading shape (a ladder of marks, familiarity and competence) over **cultures** instead of bodies; it
+waits on the cultures list (§ *Form apart from culture*; [lineage-slate](../society/lineage-slate.md)).
+
+**Lens pass.** *Pedagogy* — taxonomy, field marks and observation conditions are real natural history; derivable from marks and
+conditions (invariant). *Expression* — a species is identifiable by writing its marks; inheritance gives the ancestors' free (grain).
+*Immersion* — the fiction never names what you could not know. *Participation* — the naturalist becomes a vocation (guide, appraiser,
+the field guide's authors). *Values* — being wrong is allowed and honest; an identification is never graded, only believed.
+*Continuity* — marks and senses hold at every epoch; instruments (a lens, later a DNA test) are higher rungs of the reading ladder.
+*Economy* — identification gates trade value (a rare kind is worth more to whoever can tell); appraisal and guiding become work.
+*Governance* — ⚠ a doctrine conflict, below.
+
+**Open:**
+1. ⚠ **Presentation doctrine** — `bare` and `handle` consult no perception gate (anonymity is declarative, disguise perceptual). A
+   viewer-relative species name is perceptual, so it belongs on the perceptual forms; **what an anonymous chat handle names** (*"a
+   troll says…"*) — the truth, or the viewer's rung — needs its own ruling.
+2. **One Discipline or several** — the lean above.
+3. **Each species' field marks** — written with the species work (the launch roster, sizes, missing anatomy).
+
+**Built with the other species work** (the roster switch with the new char-gen designs — § *The roster*).
+
+### ⭐⭐⭐ The species decomposition — capabilities, as materials did (2026-12-13) **[DECIDED in shape — the owner: *"slate it up … this needs to happen along with the other species stuff"*]**
+
+The owner: *"I'm actually wondering if that sentience thing should work as mixins on the species object … not all species are
+sentient, but this is the pattern we use for materials."*
+
+**The precedent — the material decomposition** ([race.md](../../subsystems/race.md) § *Material substrate*): the base class keeps
+only what every material has; everything else is a **capability** — a mixin named as a noun with a `MixinApi.hasX` predicate;
+**classes say what the substance is** by composing capabilities; **absent is absent** (no `edibility: false`); **consumers ask for
+capabilities, never classes** (`lint:material-classes`). `Species` today is the opposite — one fat singleton with a boolean
+`sentient`, sense profiles, sleep fields, the pets' dials, habitat and the taps all on one class.
+
+**The base class keeps** what every species has: binomial, common names, description, body plan, kingdom, size.
+
+**The capabilities** — nouns, composed only where true:
+
+| capability | today | carries |
+|---|---|---|
+| ⭐ **`Sentience`** — it can suffer | *(missing)* | welfare: what harm means to it; what cruelty, the clean kill and game law read ([bestiary-slate](./bestiary-slate.md) § 1) |
+| ⭐ **`Personhood`** — you can bargain with it | the `sentient: true` flag | name banks, the faculty profile, Compact eligibility, terms, consent, blame |
+| ⭐ **`Temperament`** — its trait baseline | *(new — § Species temperament)* | the baseline; **how it applies falls out** — with `Personhood` a fading seed, without it a resting point. No flag |
+| **`Vision`**, **`Olfaction`**, later `Hearing`, `Touch`, `Taste` | `visionProfile`, `olfactoryProfile` | each sense's profile |
+| **`Scent`** — what its body smells of | race.md § *What a kind of body smells of* | the smell it gives off |
+| **`Sleep`** | the sleep fields; the construct's `sleeps: false` | absent is absent — a construct has none |
+| **`Handling`** | the pets' dials on `Species` ([pets.md](../../subsystems/pets.md)) | handling range, biddability |
+| **`Production`** | `production[]` ([taps.md](../../subsystems/taps.md)) | what you can take from it on its schedule |
+| **`Habitat`** | the water needs | what it needs of a place |
+| **`Binding`** — what pays for its magic | *(new — the bestiary's rule, § 18a)* | the lambret's spring, the troll's food |
+
+**Species classes say what the creature is** — kingdom-level (`Animal`, `Plant`, `Fungus`, `Construct`) and a **people** class
+composing `Personhood`, `Sentience` and `Temperament`; consumers still ask `MixinApi.hasPersonhood(species)`, never the class.
+
+- ⭐ **The rename dissolves.** There is no flag to rename — two capabilities were folded into one boolean. A tiger composes
+  `Sentience` without `Personhood`; every people composes both.
+- **Field marks are not a species capability** — every **rung** has them (genus and family rows are not species), so they live on
+  whatever the tree node is (§ *Identifying a creature*).
+- **A schema change, not a key change** — it rewrites every species row's class and fields **without moving a path**.
+- **Built with the species work** — build list #3, the first ten minutes ([go-live-slate](../platform/go-live-slate.md) § *The build
+  list*): the launch-roster switch already touches every species row.
+
+**⭐ A constructed person suffers — but not pain** (the owner, 2026-12-13: *"yes they suffer, but they only register pain, they
+don't suffer it. suffering for them is something else"*). So `Sentience` is not one switch; **it says what a kind can suffer**:
+- **pain is a signal every body may register** — damage detected, located, reported (a construct knows its arm is broken);
+- **suffering is what reaches the mind** — in the [mind](../../subsystems/mind.md)'s terms, what drains **equanimity**. For the
+  organic peoples and the sentient animals, pain does; **for a construct it does not** — pain registers and stops there;
+- ⚠ **what a construct suffers instead is undesigned** — the owner's *"something else"*. Named here, not invented.
+The construct composes `Sentience` (harming one is a deed the tropes read, not property damage alone) with its own suffering sources.
+
 ### Open, from the roster
 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.

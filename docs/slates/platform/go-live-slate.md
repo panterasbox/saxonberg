@@ -30,14 +30,14 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 |---|---|---|---|---|
 | 1 | **Clips and VODs** — marking clippable moments live, the cut list, audience help later | ⭐ critical — *"this is actually really important"* | here; [shows/README](../../shows/README.md) chapter command | built — the broadcast, MR !791 ([livestream.md](../../subsystems/livestream.md)); viewer marks + hotspots (§ 1.5–6) left |
 | 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | built — MR !791; more sources (§ 2.3) left |
-| 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | built — MR !791 (sounds synthesized; real CC0 recordings to audition) |
-| 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | ✅ shipped MR !755 |
+| 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live · **hiring records under their organization** (`<org>/hires/<n>` — the path audit, the small ones) | here; broadcast-ready-slate § Alerts | built — MR !791 (sounds synthesized; real CC0 recordings to audition) |
+| 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live · **gigs under their board** — the runner jobs at `<board>/gigs/<n>`, the board's pen setting its rules (the path audit, the small ones) | moderation-slate § 19, § 25 | ✅ shipped MR !755 |
 | 5 | **Hiring mods** — review applications, follow-up, hire, onboard, fire | for go-live | moderation-slate § 25c–g | ✅ SHIPPED (MR !766) — ads, applications, the Moderators' Guild, the constable and show-moderator seats → [employment.md](../../subsystems/employment.md) |
 | 6 | **Court** — the owner as sole judge and clerk: docket, summons, court-day overlay, verdict | for go-live | moderation-slate § 14a | ✅ BUILT (MR !774) — the case filed in the act (`--propose`), plead/contest/decide by the jury pool, lapse, reversal rates, Court Day + the verdict line; `conduct appeal` retired ([court.md](../../subsystems/court.md)) |
-| 7 | **The night before** — the rundown into the game, the chapter button, the MCP as the prep agent's hands | for go-live | shows/README; game-mcp-slate | to design |
-| 8 | **Donations and goals** — the goal bar fed by the offering; the money panel on the real feed | for go-live | giving-slate (build 0b) | designed |
+| 7 | **The night before** — the rundown into the game, the chapter button, the MCP as the prep agent's hands | for go-live · ⭐ **settings by path** — legal parameters only, inherited, a child only tightens: each chamber's bounds and tuning live at its path ([legal-code-slate](../society/legal-code-slate.md) § *Settings by path*) · ⭐ **#247** — authorship keyed on the person, not the lineage path (every player shares one today, so no credit reaches anyone) | shows/README; game-mcp-slate | to design |
+| 8 | **Donations and goals** — the goal bar fed by the offering; the money panel on the real feed | for go-live · ⭐ **by path:** forum boards and channels (subjects ride the floor), **votes** under what asked them (forums-full § 6–7), **the wiki** and guild namespaces ([wiki-slate](./wiki-slate.md)), **groups** — a guild's roll under the guild ([groups-by-path-slate](./groups-by-path-slate.md)) | giving-slate (build 0b) | designed |
 | 9 | **Giving back** — a show purse, rewards for being in the game, a standing reserve (held) | for go-live | here; standing-mint-slate Open 4 | to design |
-| 10 | **Go-live notifications** (Discord, socials) | soon after go-live | here | to design |
+| 10 | **Go-live notifications** (Discord, socials) | soon after go-live · **court cases under the court's path** (`<court>/cases/<n>` — [courts-slate](../society/courts-slate.md) § *Courts by path*) | here | to design |
 | 11 | **Title and category sync** to Twitch / YouTube from `program` | soon after go-live | here | to design |
 | 12 | **Polls** (also court day's advisory jury) | soon after go-live | here | ✅ BUILT (MR !774) — one vote substrate (`Vote`/`Ballot`, secret or public) for the show, the jury and the legislature later; `poll ask` host-only until votes become a Subject surface ([votes.md](../../subsystems/votes.md)) |
 | — | **Raids and shoutouts** | later — *"raiding without any viewers is pointless"* | — | parked |
@@ -581,27 +581,49 @@ Each is a gap to decide, not a decision.
    walk) by early February. The faucet's gating chain is now hosting → a passed drill → the terms carrying § 8 item 9's
    statements → the first `standing post fund`.
 
-### ⭐ The build queue (2026-12-11) **[DECIDED — the owner: *"yes write it into the slate"*]**
+### ⭐⭐ The build list — the top 10 (2026-12-13) **[DECIDED — the owner: *"yeah this is a good list. put it somewhere, I'm gonna try to work off it this next week after we hit the weekly reset"*]**
 
-The order the orchestrator assigns from as lanes free up. In flight when written: the floor (build-1), data and
-capacity (!817), the first hour (!821), the capital faucet (!822).
+The owner's working list from the weekly reset on. It folds everything the owner named — the standing builds after the floor,
+finishing the bar and the lounge, client changes, a basic lineage for char gen, the species and CMS work, images generated through
+the real pipeline (*"being able to show not tell is better"*), forums and chat, the front page's demand line, real calendar events —
+into the existing queue, **bundled into ten builds**. The two dates still frame it: the **January soft open** (money that cannot
+break, a box that updates without dropping anyone) and the **public push after the Super Bowl** (what strangers test).
 
-| # | build | contents | why this slot |
+⭐⭐ **Keys before the public push** — the owner: *"I wanna do anything on this list, or anything that affects keys we use for
+long-term recognition."* Anything that changes a key long-lived records point at — a path move, a rename, a re-key — **lands before
+the public push**; after it, every such change is a migration of players' data. The key-moving items, wherever they ride: every
+path move from the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit* — all eight
+designed), **#247** (authorship keyed on the person), the **species binomial renames** (#3), the **personhood flag** — `sentient` splits into the `Sentience` and `Personhood` capabilities (the species decomposition, with #3), and descriptor banks as a document kind.
+
+**Right after the floor merges (small):** **office holders by path** — the Compact's Speakers onto its body as the Guild Master
+did, offices under any body (§ *The path audit* — *Office holders by path*; the half the floor left out of scope) · the small
+paths: **descriptor banks become a document kind**, **the blueprints cache is deleted**.
+
+**In flight, before any of these:** build-1 — **the floor** (!857) · build-2 — **the one clock** · build-4 — **alpha places** (!870,
+Market Street and Saxonberg) · build-3 — **the money audit**, planned, parked until the weekly reset.
+
+| # | build | what's in it | why here |
 |---|---|---|---|
-| 1 | **Hotfixes** | #263 — chat copies player-typed markup to the wire (closes #86, #87); **#269** — every card ride from the lounge posts the rider's money to a null account | security and money; small |
-| 2 | **The money audit** | the census is DONE (money-integrity-slate § Pass 1): the worklist is the **`money-audit`** issues — #269–#279 plus #209, #193, #191 — then passes 2–3 (the gates, the conservation property test) and the standing conservation check (Roundup gap 5). ⚠ #269 (null-account TPA fares from the lounge) and #271 (death duplicates coin) are launch-world criticals | money is real on launch night. ⭐ **Moved to 2 (the owner, 2026-12-11: "this is all critical path stuff")** — its posting serialization changes how every payment posts, and the launch world and 0c build on payments. #269 ships first as a hotfix |
-| 3 | **The launch world** | ⭐ **one test-only reference pack**: every placeholder locality folds into **`test-fixtures`** (already `testOnly: true` — refused outside a test world) — terminus, eternal-university, hearthworks, hearts-delight, hinkley-hills, hollow-mere, waponi-woo, rejection, newbie-wilds. The owner: *"I want one consistent reference implementation of all our systems that tests can use and its just there for tests and represents nothing else but a reference to be validated."* **Files keep their folders, so every template path stays** (the 133 wire drives in `/world/terminus/…` stand); what changes is pack ids in tests and pack lists, the merged manifests and dependencies, and the placeholder packs' `src/` moving under one pack. **Rescued first, into live packs:** the Moderators' Guild, the show's business (renamed **Pantera's Box Studios** — [brand README](../../design/brand/README.md)), any TPA stop the live world uses. **Then built live:** the small Market Street (shops, banking, its TPA gate). Trade packs' own venue rows are a later sweep. ⚠ Deploy: reset content (rows from earlier boots remain) | the live world becomes exactly the lounge, the bar and Market Street, and the placeholder world becomes the tests' one reference — without rewriting the tests |
-| 4 | **Live ops** | deploy by hot reload; the graceful restart (countdown, a shutdown save that finishes); the version in the game; the weekly notes document ([releases-slate](./releases-slate.md) § 4–5); #46, #47, #197, #255 | the box must update without kicking players before the January streams |
-| 5 | **The front door** | the age question (#261); the terms and privacy links; the **Link Twitch / Kick** buttons in Settings (the faucet credits linked identities); the starter phone posting on arrival; a fresh look at the forum client (Roundup gap 8) | what a newcomer touches first |
-| 6 | **0c — capital for the demo** | bounties, the time deposit, the escrowed raise ([capital-allocation-slate](../society/capital-allocation-slate.md)) | after the money audit — it moves zorkmids between members |
-| 7 | **Show night** | the rundown, `rodney agenda load`, the chapter button, the Stream Deck page (§ 7) | wanted for the January shows, not blocking |
-| 8 | **The labor record** (recording only, mints nothing) | the GitLab login link; the git projection of authorship over code and pack content (blame, recency, move detection) mapped to Compact characters; the census of past mechanical commits; the first `@law` wave on the clauses the alpha drives touch, with clause tests and the ratchet lint ([labor-standing-slate](../society/labor-standing-slate.md) § 9c *The backfill*) | Make runs at alpha with draw, not only merit awards and bounties; after the front door, before the walk |
-| 9 | **The launch walk** | one sweep of the whole launch world, fixing first-visit bugs as found (Roundup gap 6) | last — once 1–8 stand |
+| 1 | **The money audit** | the census is DONE (money-integrity-slate § Pass 1): the worklist is the **`money-audit`** issues — #269–#279 plus #209, #193, #191 — then passes 2–3 (the gates, the conservation property test) and the standing conservation check (Roundup gap 5). ⚠ #269 (null-account TPA fares from the lounge) and #271 (death duplicates coin) are launch-world criticals | planned; money has to be trustworthy before anyone holds it |
+| 2 | **Live ops** | deploy by hot reload; the graceful restart (countdown, a shutdown save that finishes); the version in the game; the weekly notes document ([releases-slate](./releases-slate.md) § 4–5); #46, #47, #197, #255 | the box must update without dropping people before the January streams |
+| 3 | **The first ten minutes** | the front door — the age question (#261), the terms and privacy links, the **Link Twitch / Kick** buttons, the starter phone posting on arrival · **the new char-gen design** · **the launch roster** — 8 playable, the half species retired, troll playable, dragonborn NPC-only, rows for lizardfolk, catfolk, centaur and the construct, the six missing sizes, the binomial renames ([species-slate](../world/species-slate.md) § *The roster*) · **a basic lineage** — a starting culture giving the name bank and what you know by sight ([lineage-slate](../society/lineage-slate.md)) · the starting outfit to match the portraits (jeans, canvas high-tops, a work shirt — [image-provenance-slate](./image-provenance-slate.md) § 7) · ⭐ **the species decomposition** — `Species` decomposed into capabilities as materials were (`Sentience`, `Personhood`, `Temperament`, the senses, `Sleep`, `Handling`, `Production`, `Habitat`, `Binding`; species-slate § *The species decomposition*) · **species identification** — field marks, the two ways of knowing (species-slate § *Identifying a creature*) | the owner's client changes, lineage and species work are one experience: a stranger's arrival |
+| 4 | **The bar and the lounge, finished** | lounge finishing — the cushioned floor, the restroom downstairs, the undershirt, the Steward tidying, the ticket agencies, **#301** (never `move()` a Mobile) · **the cellar** with the spring and **Pilot** the lambret · **Dave's room** behind the office ([daves-bar-slate](../world/daves-bar-slate.md)) · the bar's demand trace ([demand-slate](../society/demand-slate.md) § 6b) · the bar's things wired to their images | the reference venue — every room teaches something |
+| 5 | **Images in the engine** | the label, the image genealogy, the in-house pipeline, the CMS's image card and set ([image-provenance-slate](./image-provenance-slate.md) §§ 1–12) — **then the alpha's images regenerated through it** | *show, don't tell* on AI, done through the real thing |
+| 6 | **The MCP** | token auth on both doors; scoped tokens (`write:source` on a wizard's own, `illustrate` for the PM's seat); the five tools ([game-mcp-slate](./game-mcp-slate.md) § 3b) | the owner drives routine work — image commissions included — against prod |
+| 7 | **Standing — Make and Play** | the labor record ([labor-standing-slate](../society/labor-standing-slate.md) § 9c) + the consumer trope schedule — debt, milestones, receipts, the backtest ([standing-mint-slate](../society/standing-mint-slate.md) Part 14) | right after the floor, as the owner said |
+| 8 | **Forums and chat** | the forum editor, rich content, subjects by path, the reach classes for moderation ([forums-full-slate](./forums-full-slate.md)); chat's share ([chat-slate](../engine/chat-slate.md)) | where the Compact deliberates and strangers land |
+| 9 | **The front page and the calendars** | the demand line and the homepage's other bands ([front-page-slate](../client/front-page-slate.md), demand-slate § 6) · ⭐ **a public calendar** — the Compact's dates (elections, as the floor sets them) and the show's schedule (Saturday 10–12 PT) in every player's calendar and on the page. ⚠ A small **design gap**: only the personal calendar exists ([personal-calendar-slate](../engine/personal-calendar-slate.md)) | the demand line follows #4's trace |
+| 10 | **Consequences — the prison, waste and restrooms** | the basic cell block, intake, the 7-day cell hold, release ([prison-slate](../society/prison-slate.md) § 0) · real bodies, the lounge's reclaimer, the Tidewater's sewer ([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md) §§ 1a–1c, [bathroom-slate](../world/bathroom-slate.md)) | what strangers will test after the Super Bowl |
 
-#### Item 3's break list (the launch-world fold, 2026-12-11)
+**Just outside the ten** (swap freely): **show night** (the rundown, the chapter button, the Stream Deck page — wanted for the
+January shows) · **0c, capital for the demo** (bounties, the time deposit, the escrowed raise —
+[capital-allocation-slate](../society/capital-allocation-slate.md)) · screens and C-PAN · account links beyond GitLab
+· the handle and path audits · the Bun runtime · ⭐ **the launch walk**, always last.
 
-The fold left these live rows pointing at folded content. The owner accepted them as breaks, and fixing them is item 3's
-go-live work. Tracked in **#290**; the full table, with what each one does in the running live world, is in the
+#### The launch-world fold's break list (#290, 2026-12-11) — fixed by the build list's #4 and #3
+
+The fold left these live rows pointing at folded content. The owner accepted them as breaks, and fixing them is go-live
+work — the bar's and lounge's rows with **#4**, the new-player rows (`bornWithNodes`) with **#3**. Tracked in **#290**; the full table, with what each one does in the running live world, is in the
 fold's plan (§ The break list). The live world boots with no crash, and every command in the lounge and the bar
 answers honestly.
 
@@ -626,12 +648,9 @@ answers honestly.
     - the `title`, `government`, `map` and `house` views;
     - the `title` refusal.
 
-**After launch, or when a lane is idle:** the game MCP (tokens; contribution reporting —
-[publication-slate § 2](./publication-slate.md)), the moderation seats for the show's crew and the floor's deputies,
-the launch prison (labor attribution moved into the queue as item 8, 2026-12-12).
-
-**The owner's own:** the Twitch and Kick keys on the live box (#65); the Discord icon (the hex —
-[brand](../../design/brand/README.md)); registering the trademarks.
+**The owner's own, not builds:** a test run of the governance in the client once the floor merges (bills, the counts, Speaker
+elections, the Govern screen) · the NPCs' final names before alpha · the constitution's one clarification (*a chamber's measure is
+part of its method*) · the Twitch and Kick keys on the live box (#65) · the Discord icon · registering the trademarks.
 
 ### The phases — alpha, beta, Ratification (2026-12-11) **[DECIDED — the owner]**
 
