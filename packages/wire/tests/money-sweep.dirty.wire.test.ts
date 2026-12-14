@@ -463,6 +463,9 @@ suite('money sweep — the blocking drive', () => {
     const off = await say(boss, `house payroll "${strangerName}" 500`);
     expect(off.r.status).not.toBe('ok');
     expect(off.text, off.text).toContain(`${strangerName} doesn't work here.`);
+    // Staged: the hall's house can pay (a recorded appropriation).
+    founder = await at('founder', HALL);
+    expectOk((await say(founder, `treasury appropriate 20 to ${VENUE}`)).r);
     await owe(VENUE, iffy, 6);
     const over = await say(boss, `house payroll "${iffyName}" 9`);
     expect(over.r.status).not.toBe('ok');
@@ -477,9 +480,12 @@ suite('money sweep — the blocking drive', () => {
     const keeper = await newcomer('ms-keeper', BANK);
     expectOk((await say(keeper, 'bank open')).r);
     expect((await say(keeper, 'bank deposit 20 zorkmids')).text).toMatch(/You deposit ⊙20\.00 in coin\./);
+    await stage(STALLS, 'setPitches', 200);
     const stalled = await at(keeper.handle, SQUARE);
     expect((await say(stalled, 'stall rent')).text).toMatch(/You rent a stall on the square/);
     const poster = await at(keeper.handle, PLAZA);
+    await hand(poster, NOTEBOOK);
+    expectOk(await poster.cmd('drop notebook'));
     const posted = await say(poster, `job post deliver notebook to ${APPROACH} for 5 --bounty --business`);
     expectOk(posted.r);
     const gig = /\[([0-9a-zA-Z_-]{6,10})\]/.exec(posted.text)?.[1];
@@ -806,26 +812,23 @@ suite('money sweep — the blocking drive', () => {
     expect(after, 'sell-then-buy-back loses money').toBeLessThan(before);
     note(`step 15: the pump — sold at ${bid}, bought back at ${ask}`);
 
-    // Terms: a supplier's rope at ⊙1000 the house owes on sale; the buyer pays
-    // the shop's ⊙3 for THAT rope (named by id) — the house cannot pay.
+    // Terms: a supplier's coat at ⊙1000 on the shop's terms (the counter
+    // prices no coat, so it sells at the supplier's ask). The house nets the
+    // sale less its tax leg and its creditors' share, and owes the supplier
+    // the whole ⊙1000: the payment fails, and the debt stands on the book.
     await stage(COUNTER, 'setPurchasing', 'terms');
     try {
       const supplierH = uniqueHandle('ms-supplier');
       await fundedAccount(supplierH, 1, 'wire: money-sweep supplier');
       const supplier = await at(supplierH, SHOP);
-      const rope = await hand(supplier, ROPE);
-      const listed = await say(supplier, `shelf consign #${rope} --ask 1000 on counter`);
+      const coatId = await hand(supplier, COAT);
+      const listed = await say(supplier, `shelf consign #${coatId} --ask 1000 on counter`);
       expect(listed.text, listed.text).toMatch(/on the shop's terms/);
-      // No rope line now (nothing restocks it): the house's own ropes sell
-      // first, then the supplier's.
-      await stage(COUNTER, 'setStockLines', [{ itemTemplatePath: NOTEBOOK, par: 3 }]);
-      const shopper = await at(buyerH, SHOP);
-      const wizB = await at(uniqueHandle('ms-books'), SHOP, { committees: [TESTBED] });
-      for (let i = 0; i < 8 && !/arrears:/.test((await say(wizB, 'house book')).text); i++) {
-        const termsBuy = await say(shopper, 'buy rope');
-        note(`step 15: ${termsBuy.text}`);
-        if (!/You buy a rope for 3 zorkmids/.test(termsBuy.text)) break;
-      }
+      const shopper = await at(uniqueHandle('ms-coat'), SHOP);
+      await hand(shopper, COIN, coin(1100));
+      const termsBuy = await say(shopper, 'buy greatcoat', 1_500);
+      note(`step 15: ${termsBuy.text}`);
+      expect(termsBuy.text, termsBuy.text).toMatch(/You buy a heavy wool greatcoat for 1,?000 zorkmids/);
     } finally {
       await stage(COUNTER, 'setPurchasing', 'consignment');
     }
@@ -851,10 +854,12 @@ suite('money sweep — the blocking drive', () => {
       rider = await at(rider.handle, TOWPATH);
     }
     expect((await say(rider, 'look')).text, 'the ferryman is at his landing').toMatch(/ferryman/i);
-    let crossed = await say(rider, 'go across', 1_500);
+    // (The crossing's first line comes before its fare is asked: listen on.)
+    let crossed = await say(rider, 'go across', 6_000);
     for (let i = 0; i < 12 && /timetable|Boarding is called|far bank/.test(crossed.text); i++) {
+      if (/far bank/.test(crossed.text)) await say(rider, 'ring bell');
       await advanceWorldClock('10 minutes');
-      crossed = await say(rider, 'go across', 1_500);
+      crossed = await say(rider, 'go across', 6_000);
     }
     note(`step 16: ${crossed.text}`);
     expect(crossed.text, crossed.text).toMatch(ck(/That's ⊙2\.00 — you have ⊙0\.00\./));
