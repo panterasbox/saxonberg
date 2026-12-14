@@ -375,6 +375,16 @@ class CommandContextImpl implements CommandContext {
             (refusal.facts ?? {}) as RefusalFacts,
             refusal.at !== undefined ? { at: refusal.at } : undefined,
           );
+    // ⭐ The model's answer that the line did not fit the view's shape —
+    // the binder's own `shape-fall-through`, said exactly as the binder says
+    // it (the view's usage), because the shape a line needs can depend on
+    // what it names (bodies D138: a body of one house takes no house word,
+    // so the parser cannot require one, and the Compact's `election close`
+    // with none still answers what it answered when the parser did).
+    if (live.reason === 'shape-fall-through') {
+      this.note({ kind: 'command-rejected', reason: 'shape-fall-through', detail: this.command.getUsage() || this.verb });
+      return;
+    }
     // The first refusal is the one that stopped the command.
     this._refusal ??= live;
     this.note({

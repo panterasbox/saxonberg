@@ -35,7 +35,9 @@ describe('the documents indexes (path identity + the catalogue card)', () => {
 });
 
 describe('the reset policy over documents', () => {
-  it('keeps the whole collection — every row is of a declared kind (an undeclared one is refused)', () => {
-    expect(RESET_DISPOSITIONS[Collections.Documents].verb).toBe('keep');
+  it('keeps every row but one marked to go with the accounts (floor D32)', () => {
+    const d = RESET_DISPOSITIONS[Collections.Documents];
+    expect(d.verb).toBe('wipe-except');
+    expect(d.verb === 'wipe-except' ? d.keep : null).toEqual({ 'data.wipedWithAccounts': null });
   });
 });

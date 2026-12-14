@@ -1,0 +1,5 @@
+# `bill second` — the bill is on the floor (the requirements' transcript).
+facts:
+  n: number
+says: "Seconded bill {{ n }}. It is on the floor. (A second is not support.)"
+topic: system

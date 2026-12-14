@@ -1,0 +1,5 @@
+# `bill` — what left the floor lately (the requirements' transcript).
+facts:
+  items: text
+says: "Recently: {{ items }}"
+topic: system

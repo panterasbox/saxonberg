@@ -83,22 +83,24 @@ export const LIGHTABLE_SURFACES: readonly SubjectSurfaceName[] = [
  * The command that lights a surface up on a subject.
  *
  * Every one of these is a real verb a player could type — the client is
- * composing commands, never calling a private path. `forum on` takes
+ * composing commands, never calling a private path. A subject is named by
+ * its PATH (the floor build, D18), so the command never depends on its
+ * last word being unambiguous. `forum on` takes
  * `--ordered` for the claim-graph organizer; `chat on` takes the same
  * `--ordered` for the parked rules-of-order procedure — one word, both
  * axes, which is the point of the rename.
  */
 export function lightSurfaceCommand(
-  handle: string,
+  path: string,
   surface: SubjectSurfaceName,
 ): string | null {
   switch (surface) {
     case "open-forum":
-      return `forum on ${handle}`;
+      return `forum on ${path}`;
     case "ordered-forum":
-      return `forum on ${handle} --ordered`;
+      return `forum on ${path} --ordered`;
     case "open-chat":
-      return `chat on ${handle}`;
+      return `chat on ${path}`;
     case "ordered-chat":
       // Parked server-side. Returning null is what makes the control
       // render as unavailable rather than as a button that will refuse.
@@ -109,6 +111,18 @@ export function lightSurfaceCommand(
 /** Whether a surface renders a board (vs a live chat log). */
 export function isForumSurface(surface: SubjectSurfaceName): boolean {
   return surface === "ordered-forum" || surface === "open-forum";
+}
+
+/**
+ * Which of a subject's two boards a forum surface is — what a `board`
+ * subscription scope names beside the subject's path (D49).
+ */
+export function organizerOf(
+  surface: SubjectSurfaceName,
+): "open" | "ordered" | null {
+  if (surface === "ordered-forum") return "ordered";
+  if (surface === "open-forum") return "open";
+  return null;
 }
 
 /**

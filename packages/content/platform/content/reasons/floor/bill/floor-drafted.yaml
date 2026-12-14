@@ -1,0 +1,6 @@
+# `bill draft` — the draft made in your home (the requirements' transcript).
+facts:
+  path: text
+  name: text
+says: "Drafted {{ path }}. Write its text, then `bill file {{ name }}`."
+topic: system

@@ -1,0 +1,5 @@
+# `bill <n>` — its diff against the law it amends (the requirements' transcript: `[diff against the Standing Act …]`).
+facts:
+  law: text
+says: "  Diff against {{ law }}:"
+topic: system

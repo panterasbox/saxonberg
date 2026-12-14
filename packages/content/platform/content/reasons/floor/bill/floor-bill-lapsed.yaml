@@ -1,0 +1,5 @@
+# `bill second` / `bill file` on a bill that has lapsed (§ The words).
+facts:
+  n: number
+says: "Bill {{ n }} has lapsed."
+topic: shell.error

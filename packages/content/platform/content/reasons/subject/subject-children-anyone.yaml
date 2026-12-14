@@ -1,0 +1,4 @@
+# `subject children <subject> anyone` (D23). § The words.
+facts:
+  path: text
+says: "Anyone who can read {{ path }} may open subjects under it."

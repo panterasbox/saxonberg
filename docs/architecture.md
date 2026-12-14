@@ -638,10 +638,9 @@ Examples: `StuffApi`, `ConnectionApi`, `MixinApi`, `MessageApi`,
 to a `ForumsLogic` / `SubjectLogic` logic singleton; see
 [forums.md](./subsystems/forums.md)), `StandingApi` (standing for every
 chamber — the reads, the earning sources `ConsumerLogic` (Play — see
-[participation.md](./subsystems/participation.md)) and `LaborLogic` (Make),
+[consumer.md](./subsystems/consumer.md)) and `LaborLogic` (Make),
 and the standing ledger's `StandingLogic` — see
-[standing-ledger.md](./subsystems/standing-ledger.md)), `ConvictionApi` (→
-`ConvictionLogic`; the conviction spend half), `ProvenanceApi` (→
+[standing-ledger.md](./subsystems/standing-ledger.md)), `ProvenanceApi` (→
 `ProvenanceLogic`; the authorship ledger) — see
 [influence.md](./subsystems/influence.md) and
 [provenance.md](./subsystems/provenance.md). (`InfluenceApi`,

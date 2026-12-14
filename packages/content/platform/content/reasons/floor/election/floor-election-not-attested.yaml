@@ -1,0 +1,7 @@
+# `election attest` in a body that declares no attester (owner ruling
+# 2026-12-12, replacing W10's defect throw — D179): nobody attests its
+# elections.
+facts:
+  body: text
+says: "The {{ body }}'s elections are not attested."
+topic: shell.error

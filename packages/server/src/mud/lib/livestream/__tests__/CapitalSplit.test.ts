@@ -11,7 +11,7 @@ import { CapitalSplit } from '../CapitalSplit';
 
 function shipped(service: string): CapitalSplit {
   const url = new URL(`../../../../../../content/platform/content/compact/capital/splits/${service}.yaml`, import.meta.url);
-  return CapitalSplit.parse(parse(readFileSync(url, 'utf-8')) as Record<string, unknown>);
+  return new CapitalSplit(parse(readFileSync(url, 'utf-8')) as Record<string, unknown>);
 }
 
 const JAN = Date.parse('2026-01-09T20:00:00Z');
@@ -67,7 +67,7 @@ describe('the shipped splits', () => {
 });
 
 describe('dated entries', () => {
-  const split = CapitalSplit.parse({
+  const split = new CapitalSplit({
     service: 'twitch',
     channel: '42',
     effective: [
@@ -95,6 +95,6 @@ describe('a malformed row is a throw at parse (P3)', () => {
     [{ service: 'x', channel: '', effective: [{ from: '2026-01-01', products: { a: { netEach: 1, price: 2, label: 'a', words: 'w' } } }] }, /netEach and a price/],
     [{ service: 'x', channel: '', effective: [{ from: '2026-01-01', products: { a: { kept: 2, label: 'a', words: 'w' } } }] }, /share/],
   ])('%j', (data, message) => {
-    expect(() => CapitalSplit.parse(data as Record<string, unknown>)).toThrow(message);
+    expect(() => new CapitalSplit(data as Record<string, unknown>)).toThrow(message);
   });
 });

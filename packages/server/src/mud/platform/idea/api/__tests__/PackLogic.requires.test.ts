@@ -288,6 +288,23 @@ describe('the requires phase — titles', () => {
   });
 });
 
+describe('the requires phase — a claim states its readers (bodies D153, G-B5)', () => {
+  it('⭐ readers: private is set on the claimed extent once its holder stands; a claim without it sets nothing', async () => {
+    const set = vi.spyOn(AccessApi, 'setReadersForClaim').mockResolvedValue(undefined);
+    const root = writePack('guildish', [ROW('stuff/thing/x.yaml')], {
+      manifest: { requires: { title: [{ extent: '/stuff' }, { extent: '/stuff/guild', readers: 'private' }] } },
+    });
+    const [r] = await PackApi.install([root]);
+    expect(r!.failure).toBeNull();
+    expect(set.mock.calls).toEqual([['/stuff/guild', 'private']]);
+  });
+
+  it('a readers word that is neither fails at read', async () => {
+    const bad = writePack('d', [ROW('stuff/thing/x.yaml')], { manifest: { requires: { title: [{ extent: '/stuff', readers: 'members' }] } } });
+    await expect(PackApi.install([bad])).rejects.toThrow(/readers must be private or public/);
+  });
+});
+
 describe('the requires phase — coverage and the bounded reconcile', () => {
   it('a row outside every claim fails at requires-kernel; a row under a dependsOn host\'s claim passes', async () => {
     const stray = writePack('stray', [ROW('stuff/thing/gear/hat.yaml'), ROW('studio/elsewhere/x.yaml')], {

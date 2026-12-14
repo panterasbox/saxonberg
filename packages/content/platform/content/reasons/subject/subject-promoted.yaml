@@ -1,0 +1,4 @@
+# `forum promote` forked a thread into a child subject (D23). § The words.
+facts:
+  path: text
+says: "Promoted the thread to {{ path }}."

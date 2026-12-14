@@ -1,0 +1,28 @@
+# ⭐ The Moderators' Guild's government (floor bodies D146; owner
+# 2026-12-11, G-B1–G-B9) — the second body. One house: the guild's members
+# (the roll of the `member` seat of the organization that holds this path),
+# one member one vote. It elects its Guild Master (charter 2) by
+# nominations → close → ranked vote → seating; the Clerk of the Courts
+# attests. Its rules pass as bills under its own path by its own majority:
+# one house passes, no executive, no veto. It keeps its own rule numbers —
+# the placeholders' values (G-B4) — so the Prime Minister's `config` does
+# not reach them; whoever holds this path changes them. No crawl lines, no
+# floor subject, no room (G-B6, G-B9). Members-only readers: the pack's
+# claim (G-B5).
+path: /guild/moderators
+name: Moderators' Guild
+passes: 1
+laws: /guild/moderators/rules
+attests: { office: clerk-of-the-courts }
+rule:
+  carryShare: 0.3333
+  quorumShare: 0.3333
+  buildPeriodSeconds: 604800
+  secondLapseSeconds: 1209600
+  floorLapseSeconds: 5184000
+  certifyWindowSeconds: 259200
+  seatVoteSeconds: 604800
+houses:
+  - key: members
+    roll: { position: member }
+    seat: { title: Guild Master, name: Guild Master of the Moderators' Guild }

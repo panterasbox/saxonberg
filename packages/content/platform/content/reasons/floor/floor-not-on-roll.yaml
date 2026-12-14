@@ -1,0 +1,7 @@
+# An act in a body whose roll is its holder's (a seat's members, a group's)
+# by somebody not on that roll — drafting included (bodies D128; the
+# approved table: "You are not on the ‹body›'s roll.").
+facts:
+  body: text
+says: "You are not on the {{ body }}'s roll."
+topic: shell.error

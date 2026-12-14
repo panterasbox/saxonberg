@@ -1,0 +1,7 @@
+# A fluid body's withdrawal record — how much has come out of a reservoir,
+# and by whose straw (drilling D2; `BodyRegister`). Filed by the register,
+# never shipped. Named `fluid-body` since the floor's bodies took the word
+# `body` for a body that legislates (bodies plan W9, D164).
+title: Water body
+traits:
+  filed: register

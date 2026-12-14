@@ -1,0 +1,8 @@
+# `bill` — a bill passed and awaiting the Prime Minister, with the window's end (§ The words).
+facts:
+  n: number
+  title: text
+  until: text
+  executive: text
+says: "  {{ n }}  {{ title }} — the {{ executive }} has until {{ until }}"
+topic: system

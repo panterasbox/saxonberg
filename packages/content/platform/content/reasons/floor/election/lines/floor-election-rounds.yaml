@@ -1,0 +1,5 @@
+# `election <house>` — the rounds, joined (the requirements' transcript).
+facts:
+  rounds: text
+says: "  {{ rounds }}"
+topic: system

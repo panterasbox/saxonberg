@@ -102,13 +102,13 @@ export function castForumVote(entryId: string, direction: "up" | "down"): void {
 
 /** Post a thread; the multi-line body rides the `fields` side-channel. */
 export function postForumThread(
-  boardHandle: string,
+  subject: string,
   body: string,
   title?: string,
 ): void {
   const verb = title
-    ? `forum post ${boardHandle} --title ${quote(title)}`
-    : `forum post ${boardHandle}`;
+    ? `forum post ${subject} --title ${quote(title)}`
+    : `forum post ${subject}`;
   // The body field is dual-source; the GUI supplies it via `fields` (the
   // command string still carries a real verb + selectors).
   websocketClient.sendCommand(verb, { fields: { body } });
@@ -137,32 +137,29 @@ export function attachArgumentClaim(
   });
 }
 
-/** Mark an argument deliberation matured (owner-gated server-side). */
-export function matureArgument(boardHandle: string): void {
-  websocketClient.sendCommand(`forum mature ${boardHandle}`);
+/** Mark an ordered board matured (its holder only, server-side). */
+export function matureArgument(subject: string): void {
+  websocketClient.sendCommand(`forum mature ${subject}`);
 }
 
 /**
- * Navigate to a board's thread-list. Called from within the forum
- * layout (a board click in ForumView), so it sets only the nav target —
- * the layout is the server-authoritative `cockpit.layout` axis and is
- * not flipped here (no client-side auto-switch).
- */
-/**
- * Point the forum at a board.
+ * Point the forum at a board: a subject's PATH and which of its two boards
+ * (D49). Called from within the forum layout, so it sets only the nav
+ * target — the layout is the server-authoritative `cockpit.layout` axis
+ * and is not flipped here (no client-side auto-switch). An empty path is
+ * the landing list.
  *
- * ⚠ `boardId` is what the SUBSCRIPTION watches and `boardHandle` is what
- * COMMANDS are composed from. Passing only the handle is how the
- * Argument tab came to silently re-render the popularity board: one
- * handle, two boards, and a documented tie-break resolving it.
+ * ⚠ The organizer travels beside the path: a subject lighting both forum
+ * surfaces has one path and two boards, and a path-only subscription gets
+ * the server's default (the open one) however you got here.
  */
 export function openForumBoard(
-  boardHandle: string,
-  boardId?: string | null,
+  subject: string,
+  organizer?: "open" | "ordered" | null,
 ): void {
   useStore.getState().setForumNav({
-    boardHandle,
-    boardId: boardId ?? null,
+    subject: subject === "" ? null : subject,
+    organizer: organizer ?? null,
     threadId: null,
   });
 }

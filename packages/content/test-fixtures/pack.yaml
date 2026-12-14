@@ -71,6 +71,18 @@ requires:
     # precedent) — a premises with no citation reads unplumbed for ever.
     - { extent: /world/testbed, holder: { group: testbed }, waterSource: /world/testbed/thing/cistern }
     - { extent: /world/testbed/annex, holder: { group: testbed-annex } }
+    # ⭐ The Testbed Assembly (bodies D161): a private body its organization
+    # holds — the shape the Moderators' Guild's government takes.
+    - { extent: /world/testbed/assembly, holder: { organization: /world/testbed/idea/assembly }, readers: private }
+    # ⭐ The Moderators' Guild (floor bodies D148, owner G-B1): its own root,
+    # `/guild/moderators`, held by the guild's organization row at the same
+    # path — its government is the `body` document there. Members-only
+    # readers (G-B5, charter 0.4): a membership seat reads and does not
+    # write (D149), so the pen is the Guild Master's, or the caretaker's
+    # while the seat is vacant. `/guild` itself is unclaimed — nobody holds it.
+    # ⚠ Here, not in a live pack, by the launch-world fold (D212): the
+    # guild breaks in a live world until its rescue to Saxonberg.
+    - { extent: /guild/moderators, holder: { organization: /guild/moderators }, readers: private }
     # ⭐ Power (power-utility W5, drive step 21): the cottage runs on its own
     # source alone; the clinic is on the testbed line with a backup of its own.
     - { extent: /world/testbed/place/cottage, holder: { group: testbed }, powerBand: domestic, powerSource: /world/testbed/thing/mana-converter/cottage-converter }

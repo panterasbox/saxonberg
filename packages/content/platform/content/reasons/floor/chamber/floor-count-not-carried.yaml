@@ -1,0 +1,6 @@
+# `chamber certify` on a count that has not crossed, or no longer carries (§ The words).
+facts:
+  houseName: text
+  n: number
+says: "The {{ houseName }}'s count on bill {{ n }} is not carried."
+topic: shell.error

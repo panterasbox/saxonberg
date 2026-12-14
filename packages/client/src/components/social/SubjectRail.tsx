@@ -1,17 +1,19 @@
 /**
- * SubjectRail — the forum's navigation, at the grain the server has
- * always used.
+ * SubjectRail — the subjects a viewer may read, as a tree by path.
  *
- * ⭐⭐ **A Subject is one record: identity, audience, and the surfaces it
- * lights up.** The client only ever knew about *boards*, and a board is
- * one surface of a subject — so a subject lighting an argument board, a
- * popularity board and a chat channel appeared as three unrelated
- * things, and no arrangement of a board list can say otherwise.
+ * ⭐⭐ **A subject is a place to talk, kept at a path like any paper**
+ * (the floor build, D18): its path is its identity, its readers are the
+ * path's, and the surfaces it lights up (boards, a chat) are one record.
+ * The client used to know only *boards*, and a board is one surface of a
+ * subject — so a subject lighting two boards and a chat appeared as three
+ * unrelated things.
  *
- * ⭐ Topic-grain subjects nest under their parent rather than sitting
- * flat beside it. A promoted thread is *board-scoped* — its handle is
- * `parent/name` and its audience is inherited — so a flat list would
- * present it as a peer venue it is not.
+ * ⭐ **The rail is the tree.** A subject sits under the nearest subject
+ * above it (`parent`, the server's answer from the paths it may read): a
+ * law's subject under the floor, a bill under its law, a promoted thread
+ * under the subject it was forked from. A subject whose parent this
+ * viewer cannot read is a root — dropping it would hide a subject the
+ * readers check already allowed.
  *
  * The rail is live: it rides the `subjects` forum subscription, so a
  * subject appearing or a surface lighting up moves it without a reload.
@@ -63,7 +65,7 @@ const Label = styled.div`
   padding: 0 ${tokens.space.md} ${tokens.space.xs};
 `;
 
-const Row = styled.button<{ $on: boolean; $nested: boolean }>`
+const Row = styled.button<{ $on: boolean; $depth: number }>`
   appearance: none;
   text-align: left;
   background: ${(p) => (p.$on ? tokens.color.surfaceAlt : "transparent")};
@@ -74,7 +76,7 @@ const Row = styled.button<{ $on: boolean; $nested: boolean }>`
   font: inherit;
   cursor: pointer;
   padding: ${tokens.space.xs} ${tokens.space.md} ${tokens.space.xs}
-    ${(p) => (p.$nested ? "1.75rem" : tokens.space.md)};
+    calc(${tokens.space.md} + ${(p) => p.$depth}rem);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -98,6 +100,14 @@ const OpenCount = styled.span`
   font-family: ${tokens.font.mono};
   font-size: ${tokens.font.small};
   color: ${tokens.color.danger};
+`;
+
+/** The subject's path — how every command names it. */
+const PathLine = styled.span`
+  font-family: ${tokens.font.mono};
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.fgMuted};
+  overflow-wrap: anywhere;
 `;
 
 const Chips = styled.span`
@@ -149,34 +159,50 @@ export function useSubjectRail(): ForumSubjectRecord[] {
   return React.useMemo(() => asSubjects(records), [records]);
 }
 
-/** Order the rail: venues alphabetically, each followed by its topics. */
+/** One rail row: a subject and how deep it sits in the tree. */
+export interface RailRow {
+  subject: ForumSubjectRecord;
+  depth: number;
+}
+
+/**
+ * Order the rail as a tree: roots by path, each followed by its children
+ * (by path), depth first. A subject's parent is the record's `parent`; one
+ * whose parent is not among the records is a root.
+ */
 export function orderSubjects(
   subjects: readonly ForumSubjectRecord[],
-): ForumSubjectRecord[] {
-  const venues = subjects
-    .filter((s) => s.grain === "venue")
-    .sort((a, b) => a.title.localeCompare(b.title));
-  const topicsByParent = new Map<string, ForumSubjectRecord[]>();
+): RailRow[] {
+  const byPath = new Set(subjects.map((s) => s.path));
+  const children = new Map<string, ForumSubjectRecord[]>();
+  const roots: ForumSubjectRecord[] = [];
   for (const s of subjects) {
-    if (s.grain !== "topic") continue;
-    const key = s.parent ?? "";
-    const list = topicsByParent.get(key) ?? [];
-    list.push(s);
-    topicsByParent.set(key, list);
+    if (s.parent !== null && byPath.has(s.parent)) {
+      const list = children.get(s.parent) ?? [];
+      list.push(s);
+      children.set(s.parent, list);
+    } else {
+      roots.push(s);
+    }
   }
-  const out: ForumSubjectRecord[] = [];
-  for (const v of venues) {
-    out.push(v);
-    const kids = (topicsByParent.get(v.id) ?? []).sort((a, b) =>
-      a.title.localeCompare(b.title),
-    );
-    out.push(...kids);
-    topicsByParent.delete(v.id);
-  }
-  // A topic whose parent this viewer cannot see still belongs on screen —
-  // dropping it would hide a subject the audience check already allowed.
-  for (const orphans of topicsByParent.values()) out.push(...orphans);
+  const byPathOrder = (a: ForumSubjectRecord, b: ForumSubjectRecord) =>
+    a.path.localeCompare(b.path);
+  const out: RailRow[] = [];
+  const walk = (s: ForumSubjectRecord, depth: number): void => {
+    out.push({ subject: s, depth });
+    for (const kid of [...(children.get(s.path) ?? [])].sort(byPathOrder)) {
+      walk(kid, depth + 1);
+    }
+  };
+  for (const r of [...roots].sort(byPathOrder)) walk(r, 0);
   return out;
+}
+
+/** The part of a path below its parent's — what a nested row is called. */
+function leafOf(row: RailRow): string {
+  const { path, parent } = row.subject;
+  if (row.depth === 0 || parent === null) return path;
+  return path.startsWith(`${parent}/`) ? path.slice(parent.length + 1) : path;
 }
 
 export const SubjectRail: React.FC<SubjectRailProps> = ({
@@ -192,41 +218,41 @@ export const SubjectRail: React.FC<SubjectRailProps> = ({
       {ordered.length === 0 && (
         <Note>
           No subjects you can see yet. Make one with{" "}
-          <code>forum make &lt;name&gt;</code>.
+          <code>subject make &lt;name&gt;</code>.
         </Note>
       )}
-      {ordered.map((s) => (
-        <Row
-          key={s.id}
-          data-subject={s.id}
-          $on={s.id === selectedId}
-          $nested={s.grain === "topic"}
-          onClick={() => onSelect(s)}
-        >
-          <TitleLine>
-            <span>
-              {s.grain === "topic" ? "↳ " : ""}
-              {s.grain === "topic" ? s.title.split("/").pop() : s.title}
-            </span>
-            {s.openObjections > 0 && (
-              <Tip tip={hoverDoc("objections with nothing answering them")}><OpenCount>
-                {s.openObjections}
-              </OpenCount></Tip>
-            )}
-          </TitleLine>
-          <Chips>
-            {s.surfaces.map((surface: SubjectSurfaceName) => (
-              <Chip key={surface} $hue={SURFACE_HUE[surface]}>
-                {SURFACE_CHIP[surface]}
-              </Chip>
-            ))}
-          </Chips>
-        </Row>
-      ))}
+      {ordered.map((row) => {
+        const s = row.subject;
+        return (
+          <Row
+            key={s.path}
+            data-subject={s.path}
+            $on={s.path === selectedId}
+            $depth={row.depth}
+            onClick={() => onSelect(s)}
+          >
+            <TitleLine>
+              <span>{s.title}</span>
+              {s.openObjections > 0 && (
+                <Tip tip={hoverDoc("objections with nothing answering them")}><OpenCount>
+                  {s.openObjections}
+                </OpenCount></Tip>
+              )}
+            </TitleLine>
+            <PathLine>{row.depth === 0 ? s.path : `…/${leafOf(row)}`}</PathLine>
+            <Chips>
+              {s.surfaces.map((surface: SubjectSurfaceName) => (
+                <Chip key={surface} $hue={SURFACE_HUE[surface]}>
+                  {SURFACE_CHIP[surface]}
+                </Chip>
+              ))}
+            </Chips>
+          </Row>
+        );
+      })}
       <Note>
-        A Subject is one record: a title, an audience, and the surfaces it
-        lights up. Indented entries are thread-grain topics promoted out of
-        a parent.
+        A subject is a place to talk, kept at a path like any paper; whoever
+        holds the path keeps the subject; posts are its record.
       </Note>
     </Rail>
   );

@@ -49,7 +49,7 @@ An unknown trait or parameter is an error, never ignored:
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
-| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `stream-record`, `berth`, `edition`, `calendar` (closed: each is a security path) |
+| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `stream-record`, `berth`, `edition`, `calendar`, `readers`, `body` (closed: each is a security path) |
 | `paper` | how it prints: `{ template }`, Liquid |
 | `ledger` | writes may add, never alter: `immutable`, or `{ grows: [field…] }` |
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
@@ -88,10 +88,73 @@ lands at its content-relative path (`content/ops/archive/bucket.yaml` →
 page rather than its raw data. Read only by the seat that holds its title
 ([access.md § `/ops`](./access.md)).
 
-The nightly reset **keeps the whole collection** (`documents.yaml`
-`reset: verb: keep`): an undeclared kind is refused at the write, so every
-row is of a declared kind. `wiki` is deliberately not a document kind (a
-page has a revision log and a CAS edit path of its own).
+The nightly reset **keeps the collection** but for one marker
+(`documents.yaml` `reset: verb: wipe-except`, `keep: {
+data.wipedWithAccounts: null }` — the floor build, D32): an undeclared kind
+is refused at the write, so every row is of a declared kind, and every row
+is kept except a document whose data carries `wipedWithAccounts: true` —
+the legislature's papers (a bill, an election, a bill's subject), which go
+with the accounts whose standing weighed them. A law, a press release, a
+command view, Help and a player's subject survive (C-a4's document half,
+`record.documents-wipe.test.ts`). `wiki` is deliberately not a document
+kind (a page has a revision log and a CAS edit path of its own).
+
+⭐ **`subject` — a place to talk, at a path** (the floor build, 2026-12).
+A subject is a document of kind `subject` (`content/kinds/subject.yaml`:
+`titled`, `keyworded`, `tree: { parent: folder }`, `catalogued` per path by
+`SubjectCatalogue`): `title`, `description`, the lit `surfaces`,
+`children`, `closed`, `wipedWithAccounts`. Whoever holds the path keeps
+it; who reads it is the path's readers. Written by the plain `save` in the
+maker's frame, or — when the code that keeps it makes it (a party's chat,
+a committee's channel, a bill's subject) — by `DocumentApi.saveSubjectFor`,
+the subject logic's own door (gated to `SubjectLogic`, pinned to the kind).
+Packs ship subjects through `PackLogic`'s own subject strategy, each file
+naming its `path:`. Forums and chat ride it: [forums.md](./forums.md),
+[chat.md](./chat.md).
+
+⭐ **`body` — a body that legislates** (bodies at paths, 2026-12;
+[floor.md](./floor.md)). A document at the body's own path (the Compact's
+legislature at `/compact/legislature`), kept by whoever holds the path:
+its houses (each a key, names, whose roll it counts — a stock, a seat of
+the path's holder organization, the path's holder group — how a member
+weighs, and its seat: a Compact office or one the body keeps), how many
+houses pass a bill, its executive and attester (Compact offices, or
+absent), where its laws live, its rule, and whether its lines go to the
+crawl. `catalogued` by `BodyCatalogue` (per path; so anyone may name a
+body, whatever its path's readers), `shipped: { dir: bodies, at: path }`.
+Everything the body does is derived from its path, never declared.
+
+⭐ **`bill` and `election` — a body's books** (the floor build, 2026-12;
+bodies D132). Both are **`filed: body`**, written only through
+`DocumentApi.fileInBody(bodyPath, kind, data, { n, house? })` (*a member
+files; the body keeps the book*), gated to the floor's logic: the body
+must have its `body` document, the kind must be declared `filed: body`,
+the path is **derived** — `<body>/<kind>s/<n>`, or `<body>/<kind>s/<house>/<n>`
+for a house the body itself declares — and the owner stamped is the body
+document's. Nothing the caller passes can aim the write outside the body's
+branch. (Until bodies W10 they were `filed: register`, written by a
+`FloorRegister` row per book; the register and its rows are retired.)
+
+- **`bill`** at `<body>/bills/<n>` — `titled: { field: title
+  }`, `dated: { field: filedAtS }`, `ledger: { grows: [versions, events] }`;
+  fields `n`, `title`, `target`, `amends?`, `author` (an identity path,
+  `index: author` on its card — how a member's bills are found for the
+  owed notices), `filedAtS`, `versions`, `events`, `wipedWithAccounts`. A
+  version's `body` is a frozen `law` document's data; its only mutations
+  are appended versions and events.
+- **`election`** at `<body>/elections/<house key>/<n>` (the book is kept
+  by house) — `ledger: {
+  grows: [events] }`; fields `house`, `n`, `events`, `wipedWithAccounts`.
+
+Both carry `wipedWithAccounts: true` and so die at the nightly reset
+(below). ⭐ **The enactment is pinned to the body's own laws** (bodies
+D133): `DocumentApi.enactLaw` reads the bill's body (two folders above
+it), refuses a target outside that body's `laws`, and refuses `laws` that
+lie neither under the body's path nor under a path its holder holds — so
+a body declared at `/home/<x>` cannot enact into `/compact/law`. ⭐ **The `law` kind prints** (the law pack's `paper` template: the
+title, the preamble, each article and provision by id, a provision to a
+line) — `bill <n>` prints a version's text through it, and `read` of any
+law now shows its text where it showed a title line.
 
 ⭐ **Four decisions the declarations carry, and why** (naming overhaul):
 
@@ -743,6 +806,27 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
   `AllOf(FromMixin(Display), SelfSubject(0))` — only a screen asks, for
   itself — so `display.show({ path })` from another's code reads nothing
   its author could not ([display.md](./display.md)).
+- ⚠⚠ `DocumentApi.enactLaw(billPath, kind)` — **enactment**, a write
+  beside `save` in the funnel (`by: 'enactment'`), refused for a filed kind
+  (the floor build, D8, D77). Gated to `FloorLogic`; the path is pinned to
+  a `bill` document whose `enacted` event is already filed, and it writes
+  that version's frozen body to the bill's `target` — `status: in-force`,
+  `version` the next `vN` (`v1` for a new law), `enactment: { process:
+  'enacted', body: 'the legislature', when, deliberation: [the bill's
+  path] }`. It refuses a target holding another kind. The funnel's rule:
+  *`enactment` writes only the kind of the bill's frozen body* — the kernel
+  names `law` in one constant in `FloorLogic`, never here.
+- `DocumentApi.diffOf(path | null, kind, data)` → `DocumentDiff` — a body
+  that sits at no path (a bill's frozen version) read as paper beside the
+  document at `path` (or nothing, for a new law), compared line by line (a
+  longest common subsequence over lines): the body's text and its lines
+  marked same / added / removed (`lib/document/Edition.ts`, beside
+  `DocumentPages`).
+- ⚠⚠ `DocumentApi.saveSubjectFor(path, data)` — a `subject` document
+  written with no titleholder acting (the floor build): gated to
+  `SubjectLogic`, which calls it for a subject an institution's code makes,
+  its close, and a reader's fork under a parent whose children are
+  anyone's. The plain write's funnel, pinned to the kind.
 - ⚠⚠ `DocumentApi.saveReaders(path, data)` / `deleteReaders(path)` — the
   **`readers` transport**: a path's readers setting, filed at
   `/platform/readers<path>`, gated to `AccessRegistry` alone (§ The read

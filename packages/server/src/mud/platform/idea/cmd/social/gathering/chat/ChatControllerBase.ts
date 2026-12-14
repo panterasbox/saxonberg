@@ -22,13 +22,11 @@ import { PlayerApi } from '../../../../../../api/player';
 import type { SubjectSubscriber } from '../../../../../../lib/forum/SubjectSubscriber';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import type { CommandGiver } from '../../../../../../lib/command/CommandGiver';
-import type { ChannelRefusalReason } from '../../../../../../lib/social/Channel';
 
 export interface ChatModel extends CommandModel {
   channel?: string;
   name?: string;
   message?: string;
-  old_name?: string;
   new_name?: string;
   handle?: string;
   ordered?: boolean;
@@ -39,33 +37,6 @@ export interface ChatModel extends CommandModel {
 }
 
 export abstract class ChatControllerBase extends CommandController<ChatModel> {
-  /**
-   * The words for a channel act the catalogue refused (the gate is the
-   * catalogue's — controller-liquidity D9; the controller only words it).
-   */
-  protected refusalLine(reason: ChannelRefusalReason, name: string): string {
-    switch (reason) {
-      case 'no-such-channel':
-        return `No channel '${name}'.`;
-      case 'not-player-created':
-        return `'${name}' is not a player-created channel.`;
-      case 'no-subject':
-        return `'${name}' has no owner to answer for it.`;
-      case 'not-owner':
-        return `Only the owner of '${name}' may do that.`;
-      case 'not-member':
-        return `You are not in '${name}'.`;
-      case 'reserved-name':
-        return `'${name}' is a reserved subcommand; pick another.`;
-      case 'name-taken':
-        return `A channel named '${name}' already exists.`;
-      default: {
-        const never: never = reason;
-        return String(never);
-      }
-    }
-  }
-
   protected async tune(
     model: ChatModel,
     context: CommandContext,
@@ -76,15 +47,15 @@ export abstract class ChatControllerBase extends CommandController<ChatModel> {
     if (!PlayerApi.isAvatarStuff(actor)) {
       return this.fail(context, 'Only Avatars subscribe in v1.', 'avatar-required');
     }
-    const name = (model.name ?? '').trim();
-    const channel = await ChatApi.resolveByName(name);
-    if (!channel) return this.fail(context, `No channel '${name}'.`, 'no-such-channel');
+    const named = await ChatApi.resolveFor(actor, (model.name ?? '').trim());
+    if (!named.ok) return this.refuse(context, named);
+    const channel = named.channel;
     await actor.updateChannelSubscription(channel, { tunedIn });
     this.send(
       context,
       tunedIn
-        ? Mml.compose`\nTuned in to ${channel.name}.\n`
-        : Mml.compose`\nLeft ${channel.name}.\n`,
+        ? Mml.compose`\nTuned in to ${channel.getPath()}.\n`
+        : Mml.compose`\nLeft ${channel.getPath()}.\n`,
     );
   }
   protected async mute(
@@ -97,15 +68,15 @@ export abstract class ChatControllerBase extends CommandController<ChatModel> {
     if (!PlayerApi.isAvatarStuff(actor)) {
       return this.fail(context, 'Only Avatars mute in v1.', 'avatar-required');
     }
-    const name = (model.name ?? '').trim();
-    const channel = await ChatApi.resolveByName(name);
-    if (!channel) return this.fail(context, `No channel '${name}'.`, 'no-such-channel');
+    const named = await ChatApi.resolveFor(actor, (model.name ?? '').trim());
+    if (!named.ok) return this.refuse(context, named);
+    const channel = named.channel;
     await actor.updateChannelSubscription(channel, { muted });
     this.send(
       context,
       muted
-        ? Mml.compose`\nMuted ${channel.name}.\n`
-        : Mml.compose`\nUnmuted ${channel.name}.\n`,
+        ? Mml.compose`\nMuted ${channel.getPath()}.\n`
+        : Mml.compose`\nUnmuted ${channel.getPath()}.\n`,
     );
   }
 

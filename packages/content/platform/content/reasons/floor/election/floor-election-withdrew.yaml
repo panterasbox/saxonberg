@@ -1,0 +1,5 @@
+# `election withdraw` (§ The words).
+facts:
+  seatName: text
+says: "You no longer stand for {{ seatName }}."
+topic: system

@@ -104,17 +104,17 @@ function optNumber(v: unknown, what: string): number | undefined {
 }
 
 export class CapitalSplit {
-  private constructor(
-    public readonly service: string,
-    public readonly channel: string,
-    private readonly entries: readonly CapitalSplitEntry[],
-  ) {}
+  public readonly service: string;
+  public readonly channel: string;
+  private readonly entries: readonly CapitalSplitEntry[];
 
   /**
-   * Parse a `capital-split` row's data. A malformed row is a typed throw
+   * Read a `capital-split` row's data. A malformed row is a typed throw
    * here (P3) — the caller records the gift `unpriced` and warns.
+   * (Construction on the value class — a constructor, not a `parse`
+   * static: lint:lib-statics, the floor build's master merge.)
    */
-  static parse(data: Record<string, unknown>): CapitalSplit {
+  constructor(data: Record<string, unknown>) {
     const service = data['service'];
     const channel = data['channel'] ?? '';
     const effective = data['effective'];
@@ -156,8 +156,10 @@ export class CapitalSplit {
       return { from, fromMs, products };
     });
     entries.sort((a, b) => a.fromMs - b.fromMs);
+    this.service = service;
     // A handle is case-blind (the relay folds it so): kept folded, compared as is.
-    return new CapitalSplit(service, channel.trim().toLowerCase(), entries);
+    this.channel = channel.trim().toLowerCase();
+    this.entries = entries;
   }
 
   /** The entry in effect at `ms`, or null before the first. */

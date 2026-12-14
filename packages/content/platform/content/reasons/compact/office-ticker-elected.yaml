@@ -1,0 +1,14 @@
+# The livestream ticker's line when a house seats the Speaker it elected
+# (floor D27, E5) — beside the appointed and vacant rows, on the same
+# world-wide bus, never stored. The requirements' words (§ The words,
+# Elsewhere): "The Capital House elected Wren as its Speaker." A body
+# that keeps its own seat announces its seating with this row too (bodies
+# D156, G-B6): "The Moderators' Guild elected Wren as its Guild Master." —
+# the seat by its title, which is the body's word.
+facts:
+  body: text
+  name: text
+  office: text
+  seat: text
+says: "The {{ body }} elected {{ name }} as its {{ seat }}."
+topic: system

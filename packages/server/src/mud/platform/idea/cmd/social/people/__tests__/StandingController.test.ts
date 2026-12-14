@@ -1,18 +1,18 @@
 /**
- * StandingController — the self-view render. Asserts it surfaces the
- * influence BAND (register D6) and the qualitative participation/regard
- * lines, and that it leaks NO raw scalar (no digits) — the precise number
- * is reserved for the eventual ballot, never shown.
+ * StandingController — the self-view render. With the faucets off at
+ * go-live (floor G15, D28) its Play line is its row's words — `Play: the
+ * grant only` — and Make is `Make: none yet` while the account's labor is
+ * zero, its band once a merit award gives it some (D109); the presence/regard line is
+ * dropped (owner, 2026-12-11, D55). It leaks NO raw scalar but Fund's units.
  *
- * The three faucet reads are stubbed; the emitted scene body is captured
- * by stubbing `MessageApi.scene`.
+ * The faucet reads are stubbed; the reason rows are the shipped ones, read
+ * off disk; the emitted scene body is captured by stubbing `MessageApi.scene`.
  */
 
 import "../../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import StandingController from '../StandingController';
 import { StandingApi } from '../../../../../../api/standing';
-import { RenownApi } from '../../../../../../api/renown';
 import { CompactApi } from '../../../../../../api/compact';
 import { Band } from '../../../../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../../../../lib/standing/InfluenceStanding';
@@ -26,6 +26,10 @@ import {
 } from '../../../../../../lib/security/__tests__/test-setup';
 import type { CommandContext, CommandModel } from '../../../../../../api/command';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
+import { CommandApi } from '../../../../../../api/command';
+import { readFileSync, readdirSync } from 'fs';
+import { fileURLToPath } from 'url';
+import YAML from 'yaml';
 
 class Actor extends Idea {}
 
@@ -49,53 +53,67 @@ function ctxFor(actor: Idea): CommandContext {
   return { commandGiver: actor as never, note: vi.fn() } as unknown as CommandContext;
 }
 
-beforeEach(() => captureBody());
+/** Word the shipped reason rows, read off disk (the ConfigController precedent). */
+function wordShippedRows(): void {
+  vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string) => {
+    const root = fileURLToPath(new URL('../../../../../../../../../content/platform/content/reasons/', import.meta.url));
+    const rel = (readdirSync(root, { recursive: true }) as string[]).find((f) => f.endsWith(`/${code}.yaml`));
+    if (!rel) return null;
+    const row = YAML.parse(readFileSync(root + rel, 'utf8')) as { says: string; topic: string };
+    return { line: Mml.text(row.says), topic: row.topic };
+  }) as never);
+}
+
+beforeEach(() => {
+  captureBody();
+  wordShippedRows();
+});
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
 });
 
 /**
- * ⚠ Make standing reads through `StandingApi.standingForHost` — the
- * shared seam — while play still reads `bandOf`. A test that mocked only
- * `bandOf` would silently stop influencing the make line.
+ * ⚠ WHERE Make is shown reads through `StandingApi.standingForHost` — the
+ * shared seam; its band is no longer printed (floor G15), so a band set
+ * here must never appear in the body.
  */
-function mockMakeBand(band: Band): void {
+function mockMakeBand(band: Band, scalar = 0): void {
   vi.spyOn(StandingApi, 'standingForHost').mockImplementation((host, stock) => ({
     at: 'here',
     standing: new InfluenceStanding(
       host.getTemplatePath() ?? host.stuffId,
       stock,
-      0,
+      stock === 'labor' ? scalar : 0,
       band,
     ),
   }));
 }
 
 describe('StandingController render', () => {
-  it('shows the influence band and qualitative lines, with no raw scalar', async () => {
-    vi.spyOn(StandingApi, 'participationOf').mockReturnValue(10);
-    vi.spyOn(RenownApi, 'renownOf').mockReturnValue(2);
-    vi.spyOn(StandingApi, 'bandOf').mockReturnValue(Band.of('established'));
-    mockMakeBand(Band.of('established'));
+  it('⭐ prints the two ruled lines — Play: the grant only · Make: none yet (floor G15)', async () => {
+    mockMakeBand(Band.of('pillar'));
 
     const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/render');
     const ctrl = makeStuff(() => new StandingController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
 
     const body = captured!.toString();
-    expect(body).toContain('established'); // the band
-    expect(body).toContain('show up'); // positive participation line
-    expect(body).toContain('regards you well'); // positive renown line
-    // Register D6: a band, never a grindable number — no digits leak, but
-    // Fund's alpha units, which the capital terms print (capital-faucet W3).
+    expect(body).toContain('Play: the grant only');
+    expect(body).toContain('Make: none yet');
+    expect(body).toContain('Fund (capital):'); // the Fund line is the capital faucet's — still there
+    // No band stands in for either line any more.
+    expect(body).not.toContain('established');
+    expect(body).not.toContain('pillar');
+    // The presence/regard line is gone (D55), whatever the inputs.
+    expect(body).not.toContain('show');
+    expect(body).not.toContain('regard');
+    // Register D6: never a grindable number — no digits leak, but Fund's
+    // alpha units, which the capital terms print (capital-faucet W3).
     expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false);
   });
 
-  it('reads the not-shown-up + no-view lines at zero', async () => {
-    vi.spyOn(StandingApi, 'participationOf').mockReturnValue(0);
-    vi.spyOn(RenownApi, 'renownOf').mockReturnValue(0);
-    vi.spyOn(StandingApi, 'bandOf').mockReturnValue(Band.of('dormant'));
+  it('prints no presence or regard line at zero either (D55)', async () => {
     mockMakeBand(Band.of('dormant'));
 
     const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/zero');
@@ -103,37 +121,36 @@ describe('StandingController render', () => {
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
 
     const body = captured!.toString();
-    expect(body).toContain('dormant');
-    expect(body).toContain('not yet shown up');
-    expect(body).toContain('yet to form a view');
+    expect(body).toContain('Play: the grant only');
+    expect(body).not.toContain('shown up');
+    expect(body).not.toContain('form a view');
   });
 
-  it('shows all three stocks (play / make / fund) as distinct bands', async () => {
-    vi.spyOn(StandingApi, 'participationOf').mockReturnValue(3);
-    vi.spyOn(RenownApi, 'renownOf').mockReturnValue(1);
-    // Stock-aware: consumer (play) vs producer (make) read different bands.
-    vi.spyOn(StandingApi, 'bandOf').mockReturnValue(Band.of('familiar'));
-    mockMakeBand(Band.of('pillar'));
+  it('⭐ Make prints its band once the account has labor — a merit award (D109)', async () => {
+    mockMakeBand(Band.of('established'), 20);
 
-    const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/three');
+    const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/awarded');
     const ctrl = makeStuff(() => new StandingController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
 
     const body = captured!.toString();
-    expect(body).toContain('Play');
-    expect(body).toContain('familiar'); // consumer (play) band
-    expect(body).toContain('Make');
-    expect(body).toContain('pillar'); // producer (make) band
-    expect(body).toContain('Fund');
-    // Fund is the capital ledger's: its band as a bar and its alpha units (capital-faucet W3).
-    expect(body).toContain('Fund (capital): ▯▯▯▯▯ alpha — 0.00 units (it votes now; after Ratification, see `standing terms`).');
-    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false); // still no raw scalar but Fund's units
+    expect(body).toContain('Play: the grant only');
+    expect(body).toContain('Make (creation): established.');
+    expect(body).not.toContain('Make: none yet');
+    expect(/\d/.test(body.replace(/Fund \(capital\):[^\n]*/, ''))).toBe(false);
+  });
+
+  it('a row that will not word is a defect, never a quiet skip (P3)', async () => {
+    vi.spyOn(CommandApi, 'wordReason').mockResolvedValue(null);
+    mockMakeBand(Band.of('dormant'));
+    const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/unworded');
+    const ctrl = makeStuff(() => new StandingController());
+    await expect(
+      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor)),
+    ).rejects.toThrow(/standing-play-grant/);
   });
 
   it('on a character that is not the Compact character, says where Make and Fund are shown', async () => {
-    vi.spyOn(StandingApi, 'participationOf').mockReturnValue(3);
-    vi.spyOn(RenownApi, 'renownOf').mockReturnValue(1);
-    vi.spyOn(StandingApi, 'bandOf').mockReturnValue(Band.of('familiar'));
     vi.spyOn(StandingApi, 'standingForHost').mockReturnValue({
       at: 'compact-character',
       subject: '/platform/agent/Avatar/first',
@@ -146,7 +163,7 @@ describe('StandingController render', () => {
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
 
     const body = captured!.toString();
-    expect(body).toContain('familiar'); // play is still this character's
+    expect(body).toContain('Play: the grant only'); // play is still this character's
     expect(body).toContain("Make and Fund are your account");
     expect(body).toContain('shown on Odile Marsh, your Compact character');
     expect(body).not.toContain('Make (creation)');

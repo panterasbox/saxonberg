@@ -1,10 +1,9 @@
 /**
- * GroupListController — `group list` (and bare `group`): the groups you belong to (channel-backing groups hidden) (over {@link GroupControllerBase}).
+ * GroupListController — `group list` (and bare `group`): the groups you belong to (over {@link GroupControllerBase}). A subject mints no group (the floor build, D22), so every group listed is one somebody made.
  */
 
 import type { CommandContext } from '../../../../../../api/command';
 import { Mml } from '../../../../../../api/mml';
-import { ChatApi } from '../../../../../../api/chat';
 import { Group } from '../../../../../../lib/social/Group';
 import { GroupControllerBase, type GroupModel } from './GroupControllerBase';
 
@@ -12,12 +11,7 @@ export default class GroupListController extends GroupControllerBase {
   async execute(_model: GroupModel, context: CommandContext): Promise<void> {
     const avatar = this.avatarOf(context);
     if (!avatar) return;
-    const all = await Group.find({ memberIds: avatar.getIdentityPath() ?? '' });
-    // Hide channel-backing Groups — they're an implementation detail
-    // of chat, not "your groups." Chat owns this bookkeeping (Group
-    // itself knows nothing about chat).
-    const backing = await ChatApi.getBackingGroupIds();
-    const groups = all.filter((g) => !g._id || !backing.has(g._id));
+    const groups = await Group.find({ memberIds: avatar.getIdentityPath() ?? '' });
     if (groups.length === 0) {
       this.send(context, Mml.fromMarkup(`\nYou belong to no groups.\n`));
       return;

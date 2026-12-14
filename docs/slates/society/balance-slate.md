@@ -73,7 +73,7 @@ So count the mints:
 | `bank_ledger` | ✅ `postTransaction`, conservation-enforced ([banking.md](../../subsystems/banking.md)) |
 | `transcripts` (competence) | ❌ |
 | `renown_events` | ❌ |
-| `participation_events` | ❌ |
+| `consumer_events` | ❌ |
 | `producer_events` | ❌ **— this one is voting weight** |
 | `disposition_events` (traits) | ❌ |
 | `chronicles` | ❌ |
@@ -496,7 +496,7 @@ that **the blocker is smaller than stated and differently shaped.**
 | `accountability_events` | `locality` | address prefix | ❌ **never** — always `null` |
 | `transcripts` | — | — | ❌ no field |
 | `disposition_events` | — | — | ❌ no field |
-| `participation_events` | — | — | ❌ no field, **deliberately** |
+| `consumer_events` | — | — | ❌ no field, **deliberately** |
 | `chattel_events` | — | — | ❌ no field |
 
 ##### ⭐⭐⭐⭐⭐ Finding 1 — there are TWO prefix hierarchies and the ledgers mostly chose the wrong one
@@ -564,12 +564,12 @@ passed** — the anti-spoof contract."* The stamp must be derived, and
 
 ##### Finding 4 — the advancement axis has no spatial field at all
 
-`transcripts`, `disposition_events`, `participation_events`,
+`transcripts`, `disposition_events`, `consumer_events`,
 `chattel_events` carry nothing. These are exactly the ledgers Part 1's
 reframe named as the whole point (*"the boundary is any state written
 locally and consumed globally — which is the whole advancement axis"*).
 
-⚠ **`participation_events` is a deliberate refusal, not an oversight.**
+⚠ **`consumer_events` is a deliberate refusal, not an oversight.**
 `CommandDispatchedEvent` carries the location, and the participation
 consumer is documented as ignoring it so *"its rows are byte-identical
 whether present or not."* Stamping it **reverses a stated decision** and

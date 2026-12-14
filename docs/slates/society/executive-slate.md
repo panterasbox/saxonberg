@@ -95,7 +95,7 @@ before ratification is code, publication and exit* (XI).
 Ten append-only event ledgers ship: `accountability_events`,
 `authoring_events`, `chattel_events`, `contract_events`,
 `disposition_events`, `forum_events`, `parcel_events`,
-`participation_events`, `producer_events`, `renown_events`. **There is no
+`consumer_events`, `producer_events`, `renown_events`. **There is no
 executive one.** `reserve mint`, `office assign`, `config`, `pack
 install`, `eval`, `reload`, `wizard`, a CMS publish, a `git` push from
 inside the game — every act on the operator axis produces no row saying

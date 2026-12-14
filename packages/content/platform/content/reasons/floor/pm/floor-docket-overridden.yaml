@@ -1,0 +1,5 @@
+# `bill` — recently: the houses overrode the veto (§ The words).
+facts:
+  n: number
+says: "{{ n }} overridden — enacted."
+topic: system

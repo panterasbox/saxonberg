@@ -16,7 +16,7 @@
  * existing `group` verb suite (a committee IS a managed Group);
  * authority is exactly title (the access substrate, unchanged).
  * Committee chat channels ride the existing Subject binding
- * (`ChatApi.createBoundChannel`) — the audience walk resolves through
+ * (a subject at `/compact/committees/<name>`) — the audience walk resolves through
  * `GroupApi.membersOf` like any channel.
  *
  * Thin forwarding shell: the logic lives in the hot-reloadable
@@ -95,7 +95,7 @@ export interface CompactPublicFace {
   avatar?: string;
 }
 
-/** A committee's chat channel, by well-known name. */
+/** A committee's chat channel: `name` is its subject's path (`/compact/committees/<name>`). */
 export interface CommitteeChannelView {
   name: string;
 }
@@ -311,6 +311,31 @@ export class CompactApi {
   }
 
   /**
+   * ⭐ Narrow-entry mutation (floor S11, D27): seat a house's elected
+   * Speaker — the winner of its election, counted by the floor. Refused,
+   * as every seating is, for a character that is not its account's Compact
+   * character (`office-needs-compact-character`); a seat that is not
+   * elected is a defect (it has an appointer — `assignOffice`). Announced
+   * on the world-wide bus with the elected-seating row, naming the body
+   * that elected (`electedBy`, *the Capital House*) and the seat by its
+   * title (`seatTitle`, *Speaker* — the body's word). Gated to the floor's
+   * logic: the house elects, nobody appoints. ⭐ `bodyPath` is the body
+   * whose vote it counted: an office whose row names another body
+   * (`electedIn`), or none, is never seated by it — a defect, thrown
+   * (floor audit #1, D213).
+   */
+  @CallSecurity(SecurityPolicies.FromModule("/platform/idea/api/FloorLogic#FloorLogic"))
+  public static async seatElected(
+    officeKey: string,
+    playerId: string,
+    bodyPath: string,
+    electedBy: string,
+    seatTitle: string
+  ): Promise<OfficeAssignResult> {
+    return logic().seatElected(officeKey, playerId, bodyPath, electedBy, seatTitle);
+  }
+
+  /**
    * TEST-ONLY: seat `playerId` in `officeKey` — the same write
    * `assignOffice` makes, for the wire harness's `offices:` login option
    * (wizard-axis D13). It exists because `office assign` binds its target
@@ -443,11 +468,10 @@ export class CompactApi {
   }
 
   /**
-   * Ensure the committee's channel exists (idempotent): resolve by its
-   * well-known name, else mint a persistent channel whose Subject binds
-   * the committee group's ref (the promotion-path shape — the committee
-   * group pre-exists; chat owns nothing new). The mint's actor derives
-   * from execution context; with no acting command this only resolves.
+   * Ensure the committee's channel exists (idempotent): the subject at
+   * `/compact/committees/<name>`, else make it — chat lit, private, read by
+   * the committee's group (the committee group pre-exists; chat owns
+   * nothing new). With no acting command this only resolves.
    */
   public static async ensureCommitteeChannel(
     path: string
