@@ -10,6 +10,7 @@ import { withSaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import ChattelRegistry from "../../../platform/idea/registry/ChattelRegistry";
 import Good from "../../stuff/Good";
+import Coin from "../../../platform/thing/Coin";
 import { StuffApi } from "../../../api/stuff";
 import { ContainmentApi } from "../../../api/containment";
 import { ExecutionContextApi } from "../../../api/execution-context";
@@ -176,6 +177,24 @@ describe("custody derived by the movement primitive", () => {
     ContainmentApi.move(g as unknown as Stuff & Containable, yard as unknown as Stuff & Container);
     await settle();
     expect(await ownerOf(g)).toBe("/platform/agent/Avatar/bob");
+  });
+
+  it("⭐ a conversion's blank receiving stack is never the PAYER's — a tip dropped in a jar (money-sweep review)", async () => {
+    const alice = makeStuffAtPath(() => new Person(), ALICE);
+    const jar = room("/test/TipJar");
+    const blank = makeStuffAtPath(() => {
+      const c = new Coin();
+      c._stampForTesting({ currency: "zorkmid", quantity: 0 });
+      return c;
+    }, "/stuff/thing/Coin");
+    // Alice is paying: the stack moved in blank to receive her coin is not hers.
+    await withRootContext(null, "custody.test", async () => {
+      ExecutionContextApi.updateCurrentFrameMetadata({ causingAuthor: alice });
+      ContainmentApi.move(blank as unknown as Stuff & Containable, jar as unknown as Stuff & Container);
+      await settle();
+    });
+    await settle();
+    expect((blank as unknown as Stuff & Chattel).getChattelId()).toBe("");
   });
 
   it("⚠ a good that already EXISTS is never retitled by being moved — taking it is theft", async () => {

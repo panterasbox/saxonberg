@@ -225,7 +225,12 @@ export class ChattelLogic extends ApiLogic {
     // — a shop's stock, a room's props — is never retitled by being moved,
     // so taking it stays theft.
     if (arrival?.fresh && !good.getChattelId() && !isFungibleStack(item)) {
-      const owner = this.derivedTitle(item, arrival.to);
+      // ⭐ A blank coin stack is a conversion's receiving stack (money-sweep
+      // D4): the PAYER is acting, never its owner — a tip dropped in a jar
+      // was titled to the tipper, who was then told it lay unkept (review).
+      // Only the hands it lands in title it.
+      const receiving = MixinApi.isCash(item) && item.getValueMinor() === 0;
+      const owner = receiving ? this.handsTitle(arrival.to) : this.derivedTitle(item, arrival.to);
       if (owner) {
         const reg = lookupRegistry();
         if (reg) await reg.stamp(this.ensureId(good, reg), owner);
@@ -307,9 +312,8 @@ export class ChattelLogic extends ApiLogic {
     // the mule, and the next restart lost the saddle). Such a good stays
     // untitled and rides the body's own record, or falls to the acting
     // person below.
-    if (to !== null && to.isAgent() && (MixinApi.isEstate(to) || MixinApi.isOrganization(to))) {
-      return ownerKeyOf(to);
-    }
+    const hands = this.handsTitle(to);
+    if (hands) return hands;
     if (ExecutionContextApi.getCommandStack().length > 0) {
       // ⭐ Who is ACTING — a forced NPC's make is the NPC's (tropes D4).
       const acting = ExecutionContextApi.getActor();
@@ -324,6 +328,11 @@ export class ChattelLogic extends ApiLogic {
       if (maker) return { kind: "player", templatePath: maker };
     }
     return null;
+  }
+
+  /** Rung 2 of {@link derivedTitle}: a person's hands (an estate, an organization) title what lands in them. */
+  private handsTitle(to: Stuff | null): ChattelOwner | null {
+    return to !== null && to.isAgent() && (MixinApi.isEstate(to) || MixinApi.isOrganization(to)) ? ownerKeyOf(to) : null;
   }
 
   /**
