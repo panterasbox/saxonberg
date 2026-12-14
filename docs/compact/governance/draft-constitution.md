@@ -176,6 +176,14 @@
 > - ⚠ Art. IV and later still cite the old "Art. III §n" and "Art. I §n";
 >   fixed as each is taken up, and in the final renumbering.
 
+> ⚠ **[OPEN — 2026-12-12] A chamber's measure is part of its method.** Law pack II.1 leaves measuring influence to
+> ordinary law (*"each as the law measures it"* — any two houses), and III.4 protects only a chamber's *counting* method; so
+> labor and capital together could rewrite how the consumer is measured. The owner's ruling (standing-mint-slate Part 14
+> § *Who sets the terms*): **the law sets each chamber's shape and bounds, changed only with that chamber's pass plus a
+> second; within the bounds the chamber tunes alone.** The text needs one clarification — a chamber's measure is part of
+> its method (so III.4 protects it), and the law may let a chamber set parts of its own measure within bounds the law
+> fixes. Wording: its own conversation, word by word.
+
 ## Article IV — The Legislature — **FINAL (owner, 2026-12-06)**
 
 > The text is in the law pack (`constitution/IV.1`–`IV.6`), drafted fresh from

@@ -506,6 +506,9 @@ along a **moral axis the Compact agrees on**. That axis is the trope roster
 ([tropes-slate § 1a](./slates/engine/tropes-slate.md)), whose pen moves from whoever ships it
 (tier B) to the polity (tier C). Not yet a constitutional amendment; recorded here so the
 constitution's next revision takes it up.
+⭐ **Taken up 2026-12-12** — [standing-mint-slate](./slates/society/standing-mint-slate.md) Part 14: a trope
+writes consumer standing; the floor writes which tropes pay; positive only; renown out of the weight. Art. II.1 already
+leaves the measure to law, so no amendment is needed.
 
 ---
 

@@ -780,3 +780,89 @@ consumption at zero (flour, cheese, tomatoes imported on the run); Stew's parts 
 free; eating and watching feed the consumer chamber; Stew earns no standing · **7** characters only — except the shared
 screen, where a real stream reaches a room: ⭐ **the Constabulary moderates the lounge** (the owner: *"the constabulary
 does like anything that happens in a specific location that's outside anyones jurisdiction"*).
+
+## ⭐⭐ The bar's lambret — the cellar's creature (2026-12-13) **[DECIDED — the owner: *"write it all down, we'll build it when we get to it"*]**
+
+The owner: *"every little thing that happens in the bar teaches something about the game. the lounge isn't there to teach, it's
+just there to be a safe place to chat. but the bar is the game — as much of the game as we can cram into a small space."* And
+why it matters: *"imagine the game later on, successful, with hundreds of unique areas and thousands of players. but it all got
+built on a few starting rooms that have been there since the beginning … it's culture. so the character of this little guy at
+the bar is going to be something most players encounter at some point."* Not baby Yoda; the warmth of *Project Hail Mary*'s
+Rocky, if Rocky couldn't speak, wasn't rock and had fur — kept its own creature (it speaks in light, not chords).
+
+**What it is — a lambret** ([bestiary pilot](../../bestiary/pilot.md) § *Lambret*): an **adapted** real animal, the ringtail
+(*Bassariscus astutus*, the *miner's cat* — miners kept them in cabins and shafts to catch mice), with **one organ re-purposed**:
+its tail rings charge with mana by residence in a spring's field (the spring eel's precedent). The rings' light is its
+**language** — a slow warm pulse when content, a bright ripple nose to tail when someone it loves walks in, cool flickers when
+curious; it purrs and chirrs, **never words**.
+
+1. **It was there first.** The spring and its lambret predate the bar; **the bar was built over its spring** (cellar, § *The
+   cellar, designed* — the node is a spring). Dave did not bring a pet; he moved into its home. The bestiary's rule says why it
+   stays: *what pays for a binding decides where it lives* ([bestiary-slate](./bestiary-slate.md) § 18a).
+2. **Away from the spring it goes dark and silent** — its rings run only on the field, so carried off it loses its voice. A thief
+   is seen by everyone; nothing has to forbid it.
+3. **Its work is mousing**, what the miner's cat really did — ⚠ **not** fetching bottles: that is the bar back's job, a player's
+   (lens 3b — an NPC doing two jobs is a vacancy deleted).
+4. **It eats the bar's spent citrus peels** — the bar's waste is its food; the room's smell of orange is partly its doing.
+5. **Not shy — sociable.** It lives in the staff-only cellar and **comes up when it likes**: it perches at the end of the bar by
+   the taps (which drink from its cellar) and greets the people it knows.
+6. **It is a pet** (the pets subsystem — [pets.md](../../subsystems/pets.md)): Dave's, a `KeptAnimal`, an NPC animal with its own
+   traits, deciding in beats. ⭐ **The relationships are staged as a seeded history, never a slider** (the shipped seeding idiom):
+   - **Dave** — the oldest and deepest bond. He rarely goes down now, but he has been there longest; years of evidence keep it
+     (an entrenched position barely moves);
+   - **the cellar staff** — recent, frequent contact: they feed it the peels, it keeps them company;
+   - **regulars** — earned on its visits upstairs, by being around and by offering (it decides — *the offer is a moment*);
+   - **newcomers** — strangers to it.
+   The owner: *"a much better way to show off the relationship system than with the bartenders … they're richer experiences but
+   more complicated to form."*
+7. **Reading its light is a skill** — competence buys detail, never access: a newcomer sees *"its tail rings glow"*; a regular,
+   *"a bright ripple runs down its rings — it's glad to see you"*; the staff read its moods as they read each other's.
+8. **Its name.** **The bar knows it by Dave's name for it** — the culture's name. *Lambret* is the naturalists' and spring-folk's
+   word, esoteric because the animal is: lambrets live only at mana springs, and springs are scarce governed land. ⭐ Knowing it is
+   a lambret is **knowledge you earn** (the field guide) — *"oh, it's a lambret"* is a small reward. ⭐ **Dave's name for it: Pilot** (the owner,
+   2026-12-13 — a pilot light, the lamp always on). **Two portraits** — the lambret species plate (a field-guide pen) and Pilot himself
+   (Deco, drawn from the plate) — [image-provenance-slate](../platform/image-provenance-slate.md) § 9.
+9. **Copies need no law.** A relationship cannot be cloned — another author's lambret has none of Dave's years or the bar's
+   stories; the kind is free to any author **with a spring**, and without one a lambret is a ringtail with dead rings. Rarity is
+   protected upstream: springs are governed land.
+10. **It can suffer** (sentient, not a person — the bestiary's two properties): harming it is a deed the tropes read and the court
+    can judge.
+
+**Its portrait:** **school of Art Deco (poster)** — the owner: *"we'll wanna keep the art deco theme"*. Three drafts (after
+Audubon, after the Encyclopédie, Deco) are stored at `drafts/2026-12-13/` in the media bucket; the assets are regenerated once the
+content locks, with an image for the cellar itself.
+
+**Later, recorded:** it **dims when the spring is overdrawn** — the lounge's power and the TPA draw on the same node, so a
+brownout shows in its fur (the bestiary's *beasts interact through shared supplies*); and **mice and cellar spoilage** get
+modeled, so its one job has an economic effect (⚠ today it has none — the lens pass's gap).
+
+**Lens pass (summary).** *Pedagogy* — the bestiary's rule taught by where it lives; adapted biology is derivable; losing its
+voice away from the spring is a consequence you can work out. *Expression* — a second spring creature is rows. *Immersion* —
+diegetic light, never a *bond +1*. *Participation* — mousing, never the bar back's work. *Values* — it can suffer. *Continuity* — a
+field organ works at any epoch. *Economy* — eats the bar's waste; its mousing awaits a spoilage model. *Governance* — Dave's private
+premises; the cellar staff-only by grant of title.
+
+## ⭐⭐ Dave lives at the bar — his room behind the office (2026-12-13) **[DECIDED — the owner: *"this works for now, write it down"*]**
+
+The owner: *"I do want Dave to live at the bar/lounge area … the NPCs can live in town eventually but not Dave. one reason is I
+just don't want him to ever leave the lounge area ever, but also I think we could use Dave to teach the residency systems — if he
+has to take care of his space like you would your dorm room or home."*
+
+1. **His room is behind the office** — the inner sanctum one door deeper: the office by day, his room behind it at night. One
+   room, no new floor. (Weighed: **the cellar** — beside the spring and the lambret, but the cellar is the stockroom the staff work
+   in daily, a cot in a workplace; **upstairs over the bar** — the publican's flat, but a whole floor for one room.)
+2. ⭐ **He never leaves.** The roster's *"gone overnight"* (which sent him off the map, contradicting his own description — § *Meeting
+   Dave*) becomes: **at closing he says goodnight and goes back to his room; in the morning he comes out to the office.** He sleeps
+   in a bed like anyone ([sleep.md](../../subsystems/sleep.md) — every body sleeps by its species).
+3. **His room is a real home on the residence ladder's substrate** ([residence.md](../../subsystems/residence.md),
+   [holding.md](../../subsystems/holding.md)) — a bed, belongings kept by their container, **condition** that weathers, **dirt as a
+   state** ([cleanliness.md](../../subsystems/cleanliness.md)). He lives the same rules a player's dorm will.
+4. **It teaches through what people see**, because the room itself is private — closed even to staff:
+   - **his routine** — goodnight at closing, out to the office in the morning; he never vanishes;
+   - **upkeep that shows** — keeping his room is part of his day, and it surfaces in what he says, what the staff notice, and the
+     chronicle's tellings;
+   - ⭐ **the rare invitation** — a regular he trusts may be shown in: the *earned inner sanctum* pattern, one level deeper, and a
+     story players will tell.
+5. **The bar area, expanded:** the bar · the office, and Dave's room behind it · the cellar with its spring and the lambret · the
+   kitchen · the restroom below the lounge. Every room teaches something; Dave never needs to leave.
+

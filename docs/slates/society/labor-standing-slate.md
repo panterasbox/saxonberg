@@ -773,11 +773,20 @@ one-time migration: it is the static projection reading git, extended from code 
    codification bounty.
 7. **One recording-only build**: the GitLab login link, the git projection over code and pack content, the census of
    mechanical commits, and the first `@law` wave with its lint. Recording is not minting, so it lands before any Make faucet
-   — **in the alpha build queue** ([go-live-slate](../platform/go-live-slate.md) § *The build queue*, item 8), so Make runs at
+   — **in the alpha build queue** ([go-live-slate](../platform/go-live-slate.md) § *The build list*, #7 — *Standing — Make and Play*, with the consumer trope schedule), so Make runs at
    alpha with draw, not only merit awards and bounties.
 
 **Altitude:** git as the one record for packs, the backfill minting nothing, lapsed credit never redistributed — **invariant**;
 the first wave's coverage — **grain**.
+
+### ⭐⭐ Who sets labor's terms — the law bounds, the Labor House tunes (2026-12-12) **[DECIDED — the owner: *"this works"*]**
+
+Decided for all three chambers in [standing-mint-slate](./standing-mint-slate.md) Part 14 § *Who sets the terms*. For
+labor: **the shape is law** (changed only with the Labor House's own pass plus a second house) — the faucets and their
+invariants, the weekly pool **P** and its 70/20/10 split, the content/law split, the head floor, the half-life. **The
+tuning is the Labor House's alone, within those bounds** — clause weights (defaulting to support at enactment) and
+statutory award amounts. ⚠ This refines § *The binding's schema*: a clause's weight is **the Labor House's** to tune, not
+the whole floor's; its default still comes from the floor's support at enactment.
 
 ### The alpha, concretely
 
@@ -806,7 +815,7 @@ the first wave's coverage — **grain**.
 6. ✅ **Sizing** — designed (§ *Sizing the moderator bounty*, above).
 7. ✅ **Conflict rules for law-writers** — designed (§ *Conflict rules for law-writers*, above); the threshold is a legal parameter.
 8. ✅ **Receipts** — designed (§ *Receipts*, above).
-9. ✅ **The backfill** — designed (§ *The backfill*, above); built by the labor record build (go-live queue item 8).
+9. ✅ **The backfill** — designed (§ *The backfill*, above); built by the labor record build (go-live build list #7, *Standing — Make and Play*).
 
 ## 10. Open questions
 
