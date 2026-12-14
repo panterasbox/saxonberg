@@ -1090,7 +1090,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       return { ok: true, facts: { stop, gate } };
     }
 
-    /** An agency ticket is free only: the refusal when the ride to `ref` would cost `holder`, else null. */
+    /** @nothing a free ride asks nothing — an agency ticket is free only: the refusal when the ride to `ref` would cost `holder`, else null. */
     private async freeOrRefusal(holder: Stuff, ref: string): Promise<AgencyRefusal | null> {
       const p = (await this.priceRide(holder, ref, false)).places[0]!;
       if (p.total === 0) return null;
