@@ -173,9 +173,9 @@ closer look. Refusals: none new.
 - **A species with no hearing or touch of its own** perceives as a human does.
 - **A person's temperament seed fades** like any evidence; an animal's resting point holds for life.
 
-**The peoples' temperaments** (Q3 — the owner: *"b"*): **a light seed for each of the sixteen**, authored here and
-**shown to the owner before it lands** — one or two lateral leanings each, never a vice pole, fading like any evidence. The
-table is in species-slate § *Species temperament* once approved.
+**The peoples' temperaments** (Q3 — the owner: *"b"*): **a light seed for each of the sixteen**, approved by the owner
+(2026-12-13: *"thats fine"*) — one or two lateral leanings each, never a vice pole, fading like any evidence. The
+table: species-slate § *The kit's seeds*.
 
 ### Costs and who may
 

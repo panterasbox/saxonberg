@@ -331,6 +331,33 @@ or as a **starting seed** (a claim at birth that fades like any evidence while y
    wrong until the sweep.
 4. **The values are content** — on the species row, whoever holds its pen (the species pack today, tier B).
 
+#### The kit's seeds **[APPROVED — the owner, 2026-12-13: *"thats fine"*]**
+
+One or two leanings per people; only axes where **both poles are fine to be**; **never a vice pole and never a virtue pole**
+(*"the honest dwarves"* ranks as much as a vice does); small, and fading as the person acts. Each follows the people's one idea —
+what the body makes easy — where it can.
+
+| people | seed | why |
+|---|---|---|
+| human | ambitious | the striving majority — the baseline with an appetite |
+| elf | patient · curious | a long life makes waiting cheap and the world worth learning |
+| dwarf | stubborn · candid | dense and settled; says what it means |
+| halfling | gregarious · cautious | small in a big world: safety in company |
+| gnome | curious · impatient | small and clever — tinkerers who want it now |
+| orc | bold · candid | large and short-lived: no time to hedge |
+| tiefling | guarded | looks that draw stares; keeps its own counsel |
+| troll | patient · stubborn | big and rooted |
+| dragonborn | ambitious · bold | the breath and the bearing |
+| kobold | cautious · gregarious | tiny and nocturnal, safe in numbers |
+| ogre | patient · warm | the gentle heavy |
+| lizardfolk | patient · content | a day set by the sun's warmth, not a schedule |
+| catfolk | curious · aloof | senses that pull them in; company on their own terms |
+| attuned-born | curious · idealistic | hear the aether everyone else needs a device for |
+| constructed people | candid · patient | made, not raised: plain-spoken and unhurried |
+| centaur | gregarious · bold | herd bodies, open country |
+
+Ghoul and satyr are outside the kit and carry no seed; any author may add one.
+
 ### ⭐⭐⭐ Identifying a creature — a rung, from marks, perception and two kinds of knowing (2026-12-13) **[DECIDED in shape — the owner: *"yeah okay write this down. we'll want to do it with our other species work"*]**
 
 The owner: *"being able to recognize which species an organism is needs to be discipline bound. but we also need the species
