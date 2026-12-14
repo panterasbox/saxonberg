@@ -3,6 +3,8 @@
 > **Status: MEASURED, a lean** — the census and the semantic split ran 2026-12-13 (below); the owner: *"yeah run the analysis and
 > record it"*. Not designed further.
 > **Size:** small — six real constraints, a lint, and the reorders the lint asks for.
+> **When:** fitted in when convenient — the owner: *"we'll fit it whenever, probably when we do the CMS work"*
+> ([go-live-slate](../platform/go-live-slate.md) § *The build list*, just outside the ten).
 
 The owner: *"I feel like we need to give our mixin library each a priority, so that mixins are always composed in the same order
 on an object. that might backfire because sometimes you need a different composition, but I'm trying to find ways to avoid

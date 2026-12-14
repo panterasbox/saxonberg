@@ -618,7 +618,7 @@ Market Street and Saxonberg) · build-3 — **the money audit**, planned, parked
 **Just outside the ten** (swap freely): **show night** (the rundown, the chapter button, the Stream Deck page — wanted for the
 January shows) · **0c, capital for the demo** (bounties, the time deposit, the escrowed raise —
 [capital-allocation-slate](../society/capital-allocation-slate.md)) · screens and C-PAN · account links beyond GitLab
-· the handle and path audits · the Bun runtime · ⭐ **the launch walk**, always last.
+· the handle and path audits · the Bun runtime · **mixin order** — 6 real constraints, a lint, 119 mechanical reorders, the 18 repeated sets named as bases ([mixin-order-slate](../tech-debt/mixin-order-slate.md)); the owner: *"we'll fit it whenever, probably when we do the CMS work"* · ⭐ **the launch walk**, always last.
 
 #### The launch-world fold's break list (#290, 2026-12-11) — fixed by the build list's #4 and #3
 
