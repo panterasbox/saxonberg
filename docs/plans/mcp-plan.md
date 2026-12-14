@@ -584,11 +584,11 @@ Platform pack, `content/platform/cmd/`:
 | chat lines | `stream/tune-post.yaml` | whole view (`tune <target> <message>` posts a line) |
 | token | `shell/token.yaml` | whole verb — so an agent neither issues, lists nor revokes |
 
-**Not marked, on purpose, and each worth the owner's glance:** `forum post` / `forum reply` (writing, not on the
-ruled list), `inventory/throw-at.yaml` and the arcana pack's `cast` / `zap` at a target (acts that can start or
-join a fight, outside *`fight` and its acts*), `party` and `group` management, `bill draft`/`file`/`sign`/`veto`
-and `election stand` (office and candidacy acts — administering). A pack's own combat or speech verb is its
-author's to mark.
+**Also marked (lead's call by lens 4, 2026-12-13 — the owner did not answer; flagged for review):** `forum post` /
+`forum reply` (a post is speech in your name), `inventory/throw-at.yaml` and the arcana pack's `cast` / `zap` **when aimed
+at a target** (they start or join a fight — combat), and `election stand` (standing for office is a person's own
+political act). **Left allowed:** `party` and `group` management (organizing, not playing) and `bill draft` / `file` /
+`sign` / `veto` (office work, marked as the office's act). A pack's own combat or speech verb is its author's to mark.
 
 **D14 — a tree and a path; a content row as YAML** (G1). The tools' `tree` maps onto the CMS backend 1:1 —
 `code` → `source`, `content` → `content`, `documents` → `document` — in the program's `Rest.ts`; no path is

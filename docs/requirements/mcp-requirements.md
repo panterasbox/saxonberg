@@ -238,7 +238,9 @@ root — the Compact has none.
 - ⚖ **Commands are allowed through the MCP unless their view refuses agents** (owner, 2026-12-13: *"some commands refuse
   mcp"*; opt-out). Refused in this build, by lens 4 (*players stay players*: what IS playing is refused, operating and
   administering stay open): combat (`fight` and its acts), votes (`poll vote`, a juror's vote, any ballot), speech and
-  emotes (`say`, `shout`, `whisper`, emotes, `tell`/`dm`, chat lines), and `token`. An author can mark any verb they
+  emotes (`say`, `shout`, `whisper`, emotes, `tell`/`dm`, chat lines), forum posts and replies, throwing or casting
+  at a target, standing for election, and `token`. Party and group management and office acts (a bill's draft, sign,
+  veto) stay allowed (lead's call by lens 4, flagged for the owner's review). An author can mark any verb they
   write the same way.
 - ⚖ **Source writes only with the pen** (owner, 2026-12-13).
 - ⚖ **A source token has the same defaults as any other** (owner, 2026-12-13, reading § 3b.1's *"expires sooner, scoped to an extent"*: same as others).
