@@ -56,6 +56,11 @@ whether any of them joins this build.**
 
 ---
 
+> ✅ **G8 ruled (owner, 2026-12-13):** a `write:source` token has the same defaults as any other; `illustrate` is deferred to
+> the image-provenance build; *never given to another person* is a line on issue (*"for your own tools — never give it to
+> anyone."*) and a note owed to the law. The drafted refusal lines were read and agreed. A YAML content write naming a
+> `class:` meets the shipped code-trust gate (no extra refusal).
+
 ## Grounding
 
 Verified by opening each file, 2026-12-13, branch `reqs/mcp` at `706f3fe9ef` (the floor build !857 included).

@@ -49,6 +49,11 @@ the CMS and the game connection already do.
 
 ## Non-goals
 
+- **An `illustrate` scope for the PM's seat** (game-mcp-slate § 3b.2) → the image-provenance build, with the verb it
+  guards (owner, 2026-12-13).
+- **Enforcing "a token is never given to another person"** (§ 3b.1) → owed to the conduct code / law; the issue line says
+  it, and code does not pretend to enforce it (owner, 2026-12-13).
+
 - **Reporting workstation work to the alpha server** (publication-slate § 2, releases-slate § 0): not the MCP's job —
   the game server's own authoring record credits every act that lands through it (owner, 2026-12-13: *"wouldn't the
   game server's authoring service do everything?"*). Code written in git and landed by merge → its credit is
@@ -113,7 +118,7 @@ extension. ⚖ **A version is a short fingerprint of the file** (`3fa9c2e1`); no
 ```
 > token issue laptop --scope read,write:content,run --extent /world/hinkley/lot-7 --expires 30d
 Token "laptop" issued: read, write:content, run, within /world/hinkley/lot-7, until 12 January.
-  sbg_7Kq2…x9   ← shown once; keep it somewhere safe.
+  sbg_7Kq2…x9   ← shown once; for your own tools — never give it to anyone.
 
 > token list
   laptop   read, write:content, run   /world/hinkley/lot-7   until 12 January   last used 3 minutes ago
@@ -153,7 +158,7 @@ run "fire kiln" (an hour's work)   → the lines so far, then: Still running.
 You already have a token called laptop. Revoke it first.
 ```
 
-**Drafted at /plan — for the owner's read before /build.** The lines the transcript above did not have:
+**Drafted at /plan, read and agreed by the owner 2026-12-13.** The lines the transcript above did not have:
 
 ```
 > token revoke phone
@@ -224,6 +229,7 @@ root — the Compact has none.
 ## Surface decisions
 
 - ⚖ **Source writes only with the pen** (owner, 2026-12-13).
+- ⚖ **A source token has the same defaults as any other** (owner, 2026-12-13, reading § 3b.1's *"expires sooner, scoped to an extent"*: same as others).
 - ⚖ **A write scope per tree** — `write:content`, `write:document`, `write:source` (owner, 2026-12-13).
 - ⚖ **Run at any extent the character reaches, marked as the office's act; no new law now** (owner, 2026-12-13).
 - ⚖ **No reporting half** — the server's authoring record credits every act (owner, 2026-12-13).
