@@ -1,6 +1,3 @@
 # The way OUT of a vessel. See `vessel-in` — the same pre-mint-and-rebind
-# lifecycle, the other direction.
+# lifecycle, the other direction, and its words are the vessel's too.
 class: /platform/idea/Exit
-data:
-  messageOut: "{{ mover }} climbs down."
-  messageIn: "{{ mover }} climbs down."

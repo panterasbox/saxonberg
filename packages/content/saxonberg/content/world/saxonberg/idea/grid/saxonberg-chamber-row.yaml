@@ -1,0 +1,9 @@
+# The Chamber Row spur — off the main at the Square. The lampposts are
+# already standing on the row (saxonberg-city-slate § 8l, the lots).
+class: /system/energy/idea/Feeder
+data:
+  key: saxonberg-chamber-row
+  name: the Chamber Row spur
+  branchesFrom: saxonberg-main:square
+  nodes:
+    - { name: chamber-row, at: /world/saxonberg/place/chamber-row }

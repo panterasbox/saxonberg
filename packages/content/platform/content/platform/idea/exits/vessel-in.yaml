@@ -1,8 +1,7 @@
 # The way INTO a vessel — a cart's tailgate, a boat's gunwale. Pre-minted
 # once by `ExitableVessel.onCreate` and REBOUND as the vessel moves;
 # the vessel is a room that goes places, so its doorway joins a different
-# pair of rooms each time it stops.
+# pair of rooms each time it stops. Its words are the VESSEL's
+# (`ExitableVessel.exitWords`, a vessel row's `doorWords:`), said at
+# every rebind — none are authored here.
 class: /platform/idea/Exit
-data:
-  messageOut: "{{ mover }} climbs aboard."
-  messageIn: "{{ mover }} climbs aboard."

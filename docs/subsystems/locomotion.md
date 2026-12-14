@@ -13,7 +13,8 @@ mixins (`Climbable` / `Swimmable` / `Flyable`), the
 | `LocomotionMode` | `lib/locomotion/LocomotionMode.ts` | Singleton Idea — one per mode. Author-data: speed / noise / body-profile / ground-contact / cost / passthrough / conveyance + enablement mixin names / medium |
 | `Enablement` | `lib/locomotion/Enablement.ts` | Shared interface (axes + difficulty + capability gate) implemented by all three per-mode enablement mixins |
 | `Climbable` / `Swimmable` / `Flyable` | `lib/locomotion/{Climbable,Swimmable,Flyable}.ts` | Host capability mixins. Each exports its own `*_CAPABILITY_PROP` for the per-mode skill gate. ⚠ Nothing composed `Climbable` until the nutrition-and-fitness build shipped `platform/thing/Ladder` (`ClimbableMixin(Good)`) and rejection's winze ladder — the first climb in the game's history. `fly.yaml` is held on `base-class-narrowing-slate` (no `media: ['air']` exit, no flying species, so the refusal would point at nothing). ⭐ `swim` is LIVE since the maritime build: a `platform/place/Pool` is the first composer — the place IS the water (review, 2026-10-13, which retired the interim `StillWater` thing: the reachability sweep had already reversed one water-thing, `OpenWater`, and maritime reintroduced the shape) — and `ShoreMixin` affords the verb beside any water, the far-side rule letting you swim from a shore INTO a pool. `Flyable` still composes nothing |
-| `LocomotionApi` | `api/locomotion.ts` | Mode resolution, eligibility, engagement lifecycle, passthrough chain, emission walk, default-mode resolution |
+| `LocomotionApi` | `api/locomotion.ts` | Mode resolution, eligibility, engagement lifecycle, passthrough chain, emission walk, default-mode resolution, ⭐ the movement lines (`announceDeparture` / `announceArrival`) |
+| `Move` | `lib/locomotion/Move.ts` | ⭐ One change of place, described (who, from, to, the way, the mode, the cause) — the value every movement line is built from (alpha-places W9; [messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)). A mode row's `verb:` (*walks*) is what a bystander reads; a species may give its own (`movementVerbs`) |
 | `LocomotionControllerBase` | `platform/idea/cmd/movement/LocomotionControllerBase.ts` | Abstract base for the six per-mode verbs and refactored `go` |
 | `Walk` / `Climb` / `Swim` / `Fly` / `Ride` / `DriveController` | `platform/idea/cmd/*.ts` | Concrete controllers — override `modeName()` and (optionally) `composeRejection()` for verb-templated prose |
 
@@ -161,7 +162,7 @@ decides whether, and does it. A refusal is **returned** as a
 | 4 engage | `engageAround`: engaged mode, then exertion + limp **only if the crossing happened** | — |
 | 5 apply | `exit.applyTraversal(mover)` — an exit that handles the crossing itself (the wardrobe) | the exit (`@hook`) |
 | 6 the places' say | `canExit` on the source, `canEnter` on the destination (`VetoResult` → gate `veto`) | the rooms |
-| 7 the move | announce, `ContainmentApi.move`, the conveyance ripple + the tow, `onExited`/`onEntered`/`onTraversed`, hazards, concealment, the arrival sense | the rooms + the mover (`on*`) |
+| 7 the move | the departure line, `ContainmentApi.move`, the conveyance ripple + the tow + the led, the arrival line (one for the party — [messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)), `onExited`/`onEntered`/`onTraversed`, hazards, concealment, the arrival sense | the rooms + the mover (`on*`) |
 
 ⭐ **One question, one hook.** *May this mover pass, now?* is
 `Exit.canTraverse`, and it is async so it can read whatever moves. A

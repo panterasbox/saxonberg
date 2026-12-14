@@ -1,0 +1,25 @@
+# The Compact Utility, as it serves Saxonberg (alpha-places D25;
+# eternal-city-slate § 6k) — the state utility, its tariff a public price:
+# the Prime Minister's office appoints, as for Market Street's. It sells
+# what the Saxonberg main carries — today all of it imported through the
+# intertie, whose plate names it (COMPACT UTILITY · SAXONBERG INTERTIE) —
+# at a rate that moves with the import price and no margin, a public
+# enterprise's price. Its house is kept at the intertie, where the import
+# is metered.
+#
+# ⭐ The Treasury pays the capital's electricity (the owner, 2026-12-12):
+# every Saxonberg premises names `/compact/treasury` as its payer (the
+# `/world/saxonberg` claim's `powerPayer`), and the streets bill the
+# city's treasury, which is the Treasury's. So the utility bills its own
+# pen too (`billsOwn`) — the Prime Minister's office's premises are
+# metered and paid for like the rest, and what the Treasury pays is what
+# the intertie's import costs. Money moves Treasury → utility → beyond,
+# one leg each, on the ledger.
+extends: /platform/idea/kind/office-appointed
+class: /system/energy/idea/Utility
+data:
+  name: Compact Utility
+  billsOwn: true
+  feeders: [saxonberg-main]
+  operatingLocations:
+    - /world/saxonberg/thing/intertie

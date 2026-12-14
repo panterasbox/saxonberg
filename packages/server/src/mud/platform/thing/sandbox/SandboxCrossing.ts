@@ -206,7 +206,6 @@ export default class SandboxCrossing extends SandboxCrossingBase {
           // presentation-level only (an unlinked door names the wire).
           destinationPath: this.linkedSandboxPath || '/home',
           oneWay: true,
-          messageOut: '{{ mover }} steps into {{ exit }} and is gone.',
         },
         (e) => {
           e.setCrossingDirection('enter');

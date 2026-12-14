@@ -35,11 +35,15 @@ interface Doc {
   data: Record<string, unknown>;
 }
 
-/** A row as the world reads it: its `extends:` chain (this pack's kinds) merged. */
+/** Where a parent row is: this pack's content, else the platform's (the office-appointed kind). */
+const PARENT_ROOTS = [CONTENT, fileURLToPath(new URL('../../../platform/content/', import.meta.url))];
+
+/** A row as the world reads it: its `extends:` chain merged. */
 function doc(file: string): Doc {
   const own = YAML.parse(readFileSync(file, 'utf8')) as Doc;
-  const parentFile = own.extends ? `${CONTENT}${own.extends.replace(/^\//, '')}.yaml` : '';
-  if (!parentFile || !existsSync(parentFile)) return own;
+  const rel = own.extends ? `${own.extends.replace(/^\//, '')}.yaml` : '';
+  const parentFile = rel ? PARENT_ROOTS.map((r) => `${r}${rel}`).find((f) => existsSync(f)) ?? '' : '';
+  if (!parentFile) return own;
   const parent = doc(parentFile);
   return { ...parent, ...own, class: own.class ?? parent.class, data: { ...parent.data, ...(own.data ?? {}) } };
 }

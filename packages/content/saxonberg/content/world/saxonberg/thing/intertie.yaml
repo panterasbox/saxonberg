@@ -1,0 +1,15 @@
+# The Saxonberg intertie (alpha-places D25, G1) — where the line from
+# beyond the realm comes into the capital: at the fenced lot's edge of
+# Court Street, the one source the Saxonberg main names. An import: it
+# carries whatever the city asks, bought at its import price, and the money
+# leaves the realm. Read with `measure intertie`.
+class: /system/energy/thing/Intertie
+data:
+  shortDescription: Saxonberg intertie
+  keywords: [intertie, tie, "saxonberg intertie", cabinet, meter, grille]
+  register: definite
+  longDescription: |
+    A tall cabinet of green-painted cast iron, finned like a radiator, standing behind an iron grille against the mesh of the fenced lot. A thick black cable comes down to it on a line of tall poles from somewhere past the city's edge. A big meter sits in its door behind round glass, and a plate is riveted above it: COMPACT UTILITY · SAXONBERG INTERTIE · DANGER. It smells faintly of hot oil and ozone.
+  contractedW: 100000
+  importPrice: 0.09
+  mass: 6000

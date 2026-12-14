@@ -164,6 +164,11 @@ export interface Citizen {
    * the command this person typed runs again as their own — their words,
    * their body, nothing changed. Only the moderation logic may ask it, and
    * only with the text the record kept.
+   *
+   * ⚠ Not `releaseHeld`: that is `CarryingMixin`'s (let go of what the hands
+   * hold), which a person also composes — the gated one shadowed it, and a
+   * player going under threw a SecurityError out of Vitals and took the
+   * server down (alpha-places drive run 5).
    */
   releaseHeldLine(commandText: string): Promise<void>;
   /**

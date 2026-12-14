@@ -24,9 +24,12 @@
 # ⭐ CHARTERED (economic bootstrap D19): Goodkin may lend, take deposits
 # and present secured paper at the reserve's window. The one member of
 # the closed vocabulary; the only chartered bank at launch.
+# Every branch calls itself "Goodkin" on paper — the lender's name on every
+# loan it holds (alpha-places).
 abstract: true
 class: /platform/idea/Business
 data:
+  name: "Goodkin"
   appointingAuthority:
     kind: committee
     parcel: /corpo/goodkin

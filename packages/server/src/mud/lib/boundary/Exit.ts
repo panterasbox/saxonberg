@@ -1805,6 +1805,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
     // hand) — the destination is never resolved, so a locked gate pointing
     // at an unbuilt/dangling destination path is safe to veto.
     // ⭐⭐ **The bolt refuses, the key excuses.** A locked door admits
+    // whoever its record names (a seat's holder, a body's member), or
     // whoever presents a key that fits its keyway — or stands on its free
     // side (`Door.freeFrom`) — so a key-holder never has to `unlock` to get
     // through. ⚠ An empty keyway opens for nobody, so a row authoring
@@ -1819,7 +1820,17 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
         boundary.isLocked() &&
         !boundary.opensFor(mover)
       ) {
-        return { ok: false, gate: 'locked', reason: `${name} is locked.` };
+        // ⭐ A record lock's plate (alpha-places D12): *The door is
+        // locked. CONSTABLES ONLY.* — the shipped line, then the notice,
+        // which is the plate's own text (`CONSTABLES ONLY`) and is closed
+        // as a sentence here unless it already ends one.
+        const notice = boundary.getLock().record?.notice;
+        const plate = notice && !/[.!?]$/.test(notice) ? `${notice}.` : notice;
+        return {
+          ok: false,
+          gate: 'locked',
+          reason: plate ? `${name} is locked. ${plate}` : `${name} is locked.`,
+        };
       }
       // ⭐ Nothing crosses that its movement channel refuses: a shut door
       // (unless it swings shut behind you, `Door.closesBehind`), and a

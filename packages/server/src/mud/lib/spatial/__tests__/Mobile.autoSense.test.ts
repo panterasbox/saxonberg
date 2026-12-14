@@ -43,6 +43,27 @@ class CapturingMobile extends Base {
   }
 }
 
+/** An NPC's shape: a command giver that keeps no focus (`Character`-based). */
+const NpcBase = MobileMixin(
+  ContainerMixin(ContainableMixin(CommandGiverMixin(SensorMixin(NamedMixin(Idea))))),
+);
+
+class CapturingNpc extends NpcBase {
+  static fieldMeta: FieldMeta = {};
+  public forced: Array<{ text: string; forced: boolean }> = [];
+  public override async executeCommand(
+    text: string,
+    opts: ExecuteCommandOpts = {},
+  ): Promise<void> {
+    this.forced.push({ text, forced: opts.forced ?? false });
+  }
+}
+
+const Place = ContainerMixin(NamedMixin(Idea));
+class Room extends Place {
+  static fieldMeta: FieldMeta = {};
+}
+
 describe('Mobile.autoLookOnArrival', () => {
   it('forces the `look` verb (client-surface D10)', async () => {
     const mover = makeStuff(() => new CapturingMobile());
@@ -66,5 +87,29 @@ describe('Mobile.autoLookOnArrival', () => {
     const mover = makeStuff(() => new CapturingMobile());
     await mover.autoLookOnArrival();
     expect(mover.forced).toEqual([]);
+  });
+
+  // ⭐ Only a mover who reads a look gets one (alpha-places W9 fix): every
+  // NPC errand runs `teleport`, and a body with no focus could only decline
+  // the look (`empty-result[target]`).
+  it('an NPC (no focus) is forced no look', async () => {
+    const npc = makeStuff(() => new CapturingNpc());
+    await npc.autoLookOnArrival();
+    expect(npc.forced).toEqual([]);
+  });
+
+  it("an NPC's errand teleport dispatches no look; a player's does", async () => {
+    const from = makeStuff(() => new Room());
+    const to = makeStuff(() => new Room());
+    const npc = makeStuff(() => new CapturingNpc());
+    const player = makeStuff(() => new CapturingMobile());
+    npc.teleport(from, { silent: true });
+    player.teleport(from, { silent: true });
+    npc.teleport(to, { errand: true });
+    player.teleport(to);
+    await new Promise((r) => setImmediate(r));
+    expect(npc.getContainer()).toBe(to);
+    expect(npc.forced).toEqual([]);
+    expect(player.forced).toEqual([{ text: 'look', forced: true }]);
   });
 });

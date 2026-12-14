@@ -37,6 +37,7 @@ function meter(store: ColdStore, powered: boolean, cutAtS: number | null = null)
   p._powerNodeRef = powered ? 'terminus-main:avenue' : null;
   p._gridCatalogue = {
     energizedAtSync: () => powered && cutAtS === null,
+    lineLiveSync: () => powered && cutAtS === null,
     // ⚠ Matches GridCatalogue's (nodeRef, fromS, toS) — GridPowered passes
     // the node first.
     poweredTrajectory: (_node: string, fromS: number, toS: number): Piecewise => {

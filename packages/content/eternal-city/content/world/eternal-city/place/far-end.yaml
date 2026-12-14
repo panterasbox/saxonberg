@@ -33,10 +33,10 @@ data:
         A stone archway wide enough for a wagon, TRADE ENTRANCE cut into the keystone. Through it, cobbles.
   exits:
     north:
-      destination: /world/eternal-city/place/merchant
+      destination: /world/eternal-city/merchant/place/merchant
       media: [ground]
     south:
-      destination: /world/eternal-city/place/trade-court
+      destination: /world/eternal-city/trade-court/place/trade-court
       media: [ground]
     northeast:
       destination: /world/eternal-city/place/alley

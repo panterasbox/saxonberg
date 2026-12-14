@@ -36,10 +36,11 @@ import { Template } from '../../../lib/stuff/Template';
 import { MixinApi } from '../../../api/mixin';
 import { METER_KEEPER_INFIX, type MeterKeeper } from '../../../lib/supply/MeterKeeper';
 import type { VetoResult } from '../../../lib/errors';
+import { TemplatePaths } from '../../../lib/paths';
 import type { EvictionContext, Stuff } from '../../../lib/stuff/Stuff';
 
 /** Where this singleton lives. */
-export const READING_CATALOGUE_PATH = '/platform/idea/catalogue/ReadingCatalogue';
+export const READING_CATALOGUE_PATH = TemplatePaths.readingCatalogue;
 
 /** The branches this dictionary reads, under any root: readings, then meter keepers. */
 const DICTIONARY_INFIXES = [Reading.PATH_INFIX, METER_KEEPER_INFIX] as const;

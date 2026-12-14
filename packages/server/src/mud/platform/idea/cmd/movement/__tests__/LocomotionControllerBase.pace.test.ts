@@ -90,6 +90,7 @@ describe('LocomotionControllerBase — the run that breaks', () => {
     // at its own path (speed 2, twice the walk's watts).
     const run = makeStuffAtPath(() => new LocomotionMode(), '/platform/idea/LocomotionMode/run');
     run.setName('run');
+    run.setVerb('runs');
     run.setSpeed(2.0);
     run.setCostMultiplier(2.0);
     run.setMedium('ground');

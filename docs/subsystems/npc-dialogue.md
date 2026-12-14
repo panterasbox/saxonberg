@@ -113,9 +113,10 @@ interface DialogueGuard { fact: GuardFact; op: GuardOp; value: string|number|boo
   may not compel another's body, so the walk is the callee's own act, open
   only to someone holding a seat at a house he works for, to a place it
   operates; gated to an NPC caller). The TPA's **`tpa-ticket`**
-  `{agent, gate, stop, joins?}` (registered by `TpaTerminal.onCreate`) is an
-  Authority agency handing out a ticket (`FastTravel.issueTicket` — the
-  grant is `tpa.agencies`). ⭐ **A refusing effect THROWS** and the effects
+  `{agent, stop, joins?}` (registered by `TpaTerminal.onCreate`) is an
+  Authority agency handing out a ticket (`FastTravel.issueTicket`) — the
+  departure gate is the agency's own, read off the Authority's `tpa-agency`
+  document for `agent` (a `gate:` key is refused at validation). ⭐ **A refusing effect THROWS** and the effects
   after it never run, so order is the transaction: Dave's choice runs
   `tpa-ticket` (with `joins:` the runners' list) BEFORE `venue-list`, and a
   refused ticket lists nobody and says nothing — the newcomer can ask again.

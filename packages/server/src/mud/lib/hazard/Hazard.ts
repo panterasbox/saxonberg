@@ -44,6 +44,7 @@ import AccountabilityEvent from '../accountability/AccountabilityEvent';
 import { SpeciesApi } from '../../api/species';
 import { PerceptionApi } from '../../api/perception';
 import { LocomotionApi } from '../../api/locomotion';
+import { Move, type MoveWords } from '../locomotion/Move';
 import { ContainmentApi } from '../../api/containment';
 import { SchedulerApi } from '../../api/scheduler';
 import { StuffApi } from '../../api/stuff';
@@ -571,7 +572,13 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (belowPath && MixinApi.isContainable(mover)) {
         const below = StuffApi.findByTemplatePath(belowPath);
         if (below && MixinApi.isContainer(below)) {
+          // ⭐ The fall is the CAUSE and words its own move (W9): both rooms
+          // see it. The faller reads the harm and the room below, never a
+          // line saying they moved.
+          const move = new Move({ mover, from: mover.getContainer(), to: below, cause: FALL_WORDS });
+          LocomotionApi.announceDeparture(move);
           ContainmentApi.move(mover, below);
+          LocomotionApi.announceArrival(move);
         }
       }
       // The impact on landing — a blunt fall, dial-tuned.
@@ -594,6 +601,9 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
   };
 }
+
+/** What both rooms read of a body that drops through a trap. */
+const FALL_WORDS: MoveWords = { out: '{{ mover }} falls.', in: '{{ mover }} falls in from above.' };
 
 /** Read a numeric AppSettings dial with a seeded-literal fallback. */
 function readDial(key: string, fallback: number): number {

@@ -170,8 +170,8 @@ export default class LineAccess
    * a `markupAugmenter` (the Floor/Weapon shape) — the hook that reaches the
    * OBJECT's card. A `getDetail` override does NOT: it only answers a
    * `look <pole>.<sub-detail>`, which a top-level `look pole` never takes, so
-   * the state never rendered. (The ElectricLight twin of this, both found by
-   * the live browser drive.)
+   * the state never rendered. (The retired `ElectricLight` had the twin of
+   * this; both were found by the live browser drive.)
    */
   static markupAugmenters: MarkupAugmenter[] = [lineAccessStateAugmenter];
 

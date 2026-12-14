@@ -3,6 +3,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: fly
+  verb: flies
   speed: 1.5
   noiseLevel: quiet
   bodyProfile: horizontal

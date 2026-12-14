@@ -92,7 +92,7 @@ export class ParcelLogic extends ApiLogic {
     const reg = lookupRegistry();
     return reg
       ? reg.powerOf(path)
-      : { band: "off-grid", feeder: "", source: null, parcel: null, premises: null };
+      : { band: "off-grid", feeder: "", source: null, parcel: null, premises: null, payer: null };
   }
 
   /** See {@link ParcelApi.waterOf}. */

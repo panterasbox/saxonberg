@@ -27,6 +27,7 @@ import type {
   NoiseLevel,
 } from '../platform/idea/LocomotionMode';
 import type { Enablement } from '../lib/locomotion/Enablement';
+import type { Move } from '../lib/locomotion/Move';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { LocomotionLogic } from '../platform/idea/api/LocomotionLogic';
@@ -363,6 +364,34 @@ export class LocomotionApi {
    */
   public static defaultModeFor(actor: Stuff): string {
     return logic().defaultModeFor(actor);
+  }
+
+  // ── movement lines (alpha-places W9) ─────────────────────────────
+
+  /**
+   * ⭐ **Say a body is leaving** — before the move, to the room it stands
+   * in. The line is BUILT FROM THE MOVE (`Move`): the cause's words, else
+   * the way's, else the place's, else the derived default (*Wren walks
+   * north, leading a pack mule.*, *Wren is gone.*, *Mara leaves.*). A
+   * mount's rider names the line, and the party is one line.
+   *
+   * Anything that moves something calls this and {@link announceArrival}
+   * around its `ContainmentApi.move` — a walker's crossing, a teleport, a
+   * booth, moderation, a river, a fall. ⚠ The mover reads nothing about
+   * having moved (the new room's look says it) — only `cause.self`.
+   */
+  public static announceDeparture(move: Move): void {
+    logic().announceDeparture(move);
+  }
+
+  /**
+   * ⭐ **Say a body has arrived** — after the move (and after anything that
+   * moves with it), to the room it now stands in. See
+   * {@link announceDeparture}. Stamps the pace (`meta.pace`) a light
+   * sleeper wakes to.
+   */
+  public static announceArrival(move: Move): void {
+    logic().announceArrival(move);
   }
 
   // ── default-mode convenience ─────────────────────────────────────

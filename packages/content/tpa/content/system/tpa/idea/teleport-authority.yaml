@@ -31,10 +31,15 @@
 # scope here; recorded so nobody invents a staffing model this does not
 # need.
 #
+# ⭐ Its class is the pack's own `TeleportAuthority` (alpha-places W11): a
+# Business that also keeps the network's AGENCIES (`tpa-agency` documents
+# under `/system/tpa/agencies`) and issues a seat's tickets on joining — a
+# seat names it in `issuedBy`.
+#
 # `banksAt` is the authored custody fact — the TPA is NOT the state (the
 # CB banks only the treasury), so it banks commercially: Goodkin, v1's one
 # real branch, until the corpo banks land.
-class: /platform/idea/Business
+class: /system/tpa/idea/TeleportAuthority
 data:
   # Self-regulating: the committee over its OWN extent. Names no realm.
   appointingAuthority:

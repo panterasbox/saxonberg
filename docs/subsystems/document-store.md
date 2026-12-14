@@ -156,6 +156,17 @@ title, the preamble, each article and provision by id, a provision to a
 line) — `bill <n>` prints a version's text through it, and `read` of any
 law now shows its text where it showed a title line.
 
+⭐ **`tpa-agency` — a pack's in-tree kind that OTHER packs ship into its
+root** (alpha-places W11). The `tpa` pack declares it
+(`shipped: { in-tree: agencies }`, fields `from` · `stops` · `to`); a realm
+pack ships one document per agent under `content/system/tpa/agencies/…`, so
+the record lands under the Authority's pen (`/system/tpa`) while its file
+lives with the realm (the lounge's grant for Dave's Bar, Saxonberg's for the
+Moderators' Guild). The installer stamps it `sourcePack` of the shipping pack
+and `owner` its root; who may CHANGE it at runtime is title on its path —
+the Authority's. A shipping pack depends on `tpa` (the kind-declarer rule).
+Read by `AgencyGrant` ([fasttravel.md § Ticket agencies](./fasttravel.md)).
+
 ⭐ **Four decisions the declarations carry, and why** (naming overhaul):
 
 - **Validation is not a trait.** Shape is the declaration's `fields:`;

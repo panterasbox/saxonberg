@@ -44,7 +44,7 @@ import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/_
 import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
 import Utility from '../idea/Utility';
 import { PowerMeter } from '../lib/PowerMeter';
-import ElectricLight from '../thing/ElectricLight';
+import SwitchedAppliance from './switched-appliance';
 import type { MeterWhere } from '@saxonberg/server/mud/lib/supply/MeterKeeper';
 import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
 /**
@@ -95,9 +95,9 @@ function utility(pricing: 'moving' | 'free' = 'moving'): Utility {
 }
 
 /** An appliance in the shop, resolved on the main and drawing. */
-function appliance(path: string, short: string, keywords: string[], drawW: number): ElectricLight {
+function appliance(path: string, short: string, keywords: string[], drawW: number): SwitchedAppliance {
   const room = (StuffApi.findByTemplatePath(SHOP) as Place | null) ?? (makeStuffAtPath(() => new Place(), SHOP) as Place);
-  const l = makeStuffAtPath(() => new ElectricLight(), path) as ElectricLight;
+  const l = makeStuffAtPath(() => new SwitchedAppliance(), path) as SwitchedAppliance;
   l.setShortDescription(short);
   l.setKeywords(keywords);
   ContainmentApi.move(l as never, room as never);

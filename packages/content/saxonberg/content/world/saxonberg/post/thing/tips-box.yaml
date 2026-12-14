@@ -1,0 +1,15 @@
+# The Saxonberg Post's tips box (alpha-places D16, D28; saxonberg-city-slate
+# § 8l item 3) — money only; `tip` drops coin into it and names it. Its
+# house is the Post (the Business operating its front room), so the tips
+# are the Post's to `collect`. Named apart from any story desk on purpose:
+# this box takes money, not news.
+class: /platform/thing/TipJar
+data:
+  shortDescription: Post's tips box
+  keywords: [box, "tips box", tips, "tip box", slot]
+  register: definite
+  longDescription: >-
+    A squat box of riveted iron painted black, with a brass mouth in its lid
+    and a small brass plate on its front: TIPS — FOR THE MODERATORS.
+  _materialPath: /stuff/idea/material/alloy/cast-iron
+  mass: 30

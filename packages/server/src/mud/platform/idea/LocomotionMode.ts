@@ -195,6 +195,14 @@ export class LocomotionMode extends SingletonMixin(Idea) {
   protected hands: number = 0;
 
   /**
+   * ⭐ The word a bystander reads for a body moving this way (alpha-places
+   * W9): *Wren* ***walks*** *north.*, *runs*, *swims*. Third person,
+   * present. Every shipped mode row states its own; a species may give its
+   * own verb for a mode (`Species.movementVerbs` — a snake slithers).
+   */
+  protected verb: string = '';
+
+  /**
    * ⚠ **Deliberately untagged.** `speed`, `noiseLevel` and
    * `costMultiplier` are numbers, and the sweep that collapsed
    * `Material`'s and `Biome`'s stopped here on purpose.
@@ -222,6 +230,7 @@ export class LocomotionMode extends SingletonMixin(Idea) {
     enablementMixin: { persistent: true },
     medium: { persistent: true },
     hands: { persistent: true },
+    verb: { persistent: true },
     refusals: { persistent: true },
   };
 
@@ -245,6 +254,24 @@ export class LocomotionMode extends SingletonMixin(Idea) {
 
   public getName(): string {
     return this.name;
+  }
+
+  /**
+   * The bystander's verb for this mode (*walks*). ⚠ Throws for a mode row
+   * that states none — a mode a pack adds says how it reads, never a
+   * quiet default.
+   */
+  public getVerb(): string {
+    if (this.verb === '') {
+      throw new Error(`LocomotionMode '${this.name}' states no verb — its row must say how a bystander reads it`);
+    }
+    return this.verb;
+  }
+  public setVerb(value: string): void {
+    if (typeof value !== 'string' || value.trim() === '') {
+      throw new TypeError(`LocomotionMode.setVerb: a non-empty word, got ${String(value)}`);
+    }
+    this.verb = value.trim();
   }
   public setName(value: string): void {
     this.name = value;

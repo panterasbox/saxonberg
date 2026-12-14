@@ -1,0 +1,7 @@
+# A seller of one-of-a-kind goods asked for more than one (alpha-places
+# D14): a consigned piece, a hull, a boat where she lies. Refused in words,
+# never sold one and said nothing.
+facts:
+  seller: text
+says: "{{ seller | cap }} sells one at a time."
+topic: act.deed

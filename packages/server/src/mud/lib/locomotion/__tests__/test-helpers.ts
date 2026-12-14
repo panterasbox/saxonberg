@@ -35,6 +35,7 @@ function registerAtPath<T extends Stuff>(factory: () => T, path: string): T {
 
 interface ModeData {
   name: string;
+  verb?: string;
   speed?: number;
   noiseLevel?: 'silent' | 'quiet' | 'normal' | 'loud';
   bodyProfile?: 'prone' | 'crouched' | 'upright' | 'horizontal' | 'varied';
@@ -52,6 +53,7 @@ interface ModeData {
 const MODE_DEFAULTS: Record<string, ModeData> = {
   walk: {
     name: 'walk',
+    verb: 'walks',
     speed: 1.0,
     noiseLevel: 'normal',
     bodyProfile: 'upright',
@@ -64,6 +66,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   climb: {
     name: 'climb',
+    verb: 'climbs',
     speed: 0.5,
     noiseLevel: 'normal',
     bodyProfile: 'varied',
@@ -77,6 +80,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   stoop: {
     name: 'stoop',
+    verb: 'stoops',
     speed: 0.8,
     noiseLevel: 'normal',
     bodyProfile: 'crouched',
@@ -89,6 +93,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   crawl: {
     name: 'crawl',
+    verb: 'crawls',
     speed: 0.3,
     noiseLevel: 'quiet',
     bodyProfile: 'prone',
@@ -101,6 +106,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   swim: {
     name: 'swim',
+    verb: 'swims',
     speed: 0.5,
     noiseLevel: 'quiet',
     bodyProfile: 'horizontal',
@@ -113,6 +119,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   fly: {
     name: 'fly',
+    verb: 'flies',
     speed: 1.5,
     noiseLevel: 'quiet',
     bodyProfile: 'horizontal',
@@ -125,6 +132,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   ride: {
     name: 'ride',
+    verb: 'rides',
     requiresBodyPlanMode: [],
     costMultiplier: 1.0,
     passthrough: true,
@@ -134,6 +142,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   drive: {
     name: 'drive',
+    verb: 'drives',
     requiresBodyPlanMode: [],
     costMultiplier: 1.0,
     passthrough: true,
@@ -143,6 +152,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   wheeled: {
     name: 'wheeled',
+    verb: 'rolls',
     speed: 2.0,
     noiseLevel: 'loud',
     bodyProfile: 'upright',
@@ -154,6 +164,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   sailed: {
     name: 'sailed',
+    verb: 'sails',
     speed: 1.5,
     noiseLevel: 'quiet',
     bodyProfile: 'upright',
@@ -165,6 +176,7 @@ const MODE_DEFAULTS: Record<string, ModeData> = {
   },
   aerial: {
     name: 'aerial',
+    verb: 'flies',
     speed: 3.0,
     noiseLevel: 'loud',
     bodyProfile: 'varied',
@@ -191,6 +203,7 @@ export function buildMode(
     `/platform/idea/LocomotionMode/${name}`,
   );
   if (data.name !== undefined) mode.setName(data.name);
+  if (data.verb !== undefined) mode.setVerb(data.verb);
   if (data.speed !== undefined) mode.setSpeed(data.speed);
   if (data.noiseLevel !== undefined) mode.setNoiseLevel(data.noiseLevel);
   if (data.bodyProfile !== undefined) mode.setBodyProfile(data.bodyProfile);

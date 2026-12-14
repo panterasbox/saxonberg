@@ -11,9 +11,17 @@ data:
   longDescription: |
     A small whitewashed clinic with an electric lamp over the cot and a generator in a cupboard by the door. The door opens south onto the lane.
   coords: { x: -3, y: 0, z: 0 }
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lights
+  details:
+    lights:
+      keywords: [lamp, light, "electric lamp", lights]
+      description: |
+        A plain electric lamp on a bracket.
   exits:
     south:
       destination: /world/testbed/place/lane
   props:
     - /world/testbed/thing/mana-converter/generator
-    - /world/testbed/thing/electric-lamp

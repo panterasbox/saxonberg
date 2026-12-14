@@ -22,6 +22,15 @@ data:
     x: 0
     y: 0
     z: 0
+  lighting:
+    flux: 2400
+    drawW: 180
+    detail: lights
+  details:
+    lights:
+      keywords: [light, lights, lamp, "shop light", "shop lights"]
+      description: |
+        Three bare bulbs under enameled tin shades, hung on flexes from the ceiling over the shelves and the counter.
   exits:
     south:
       destination: /world/terminus/city/counting-houses/avenue-block
@@ -60,7 +69,6 @@ data:
     # shop lights — one row, so one line, *the shop lights* — and a charger
     # plugged in at the counter. With the walk-in cold room they are what a
     # holder sees on `power` and orders. ⚠ Placeholder content, and generic.
-    - { template: /world/terminus/city/general-store/thing/shop-light, count: 3 }
     - /world/terminus/city/general-store/thing/charger
   cast:
     - /world/terminus/city/general-store/agent/clerk

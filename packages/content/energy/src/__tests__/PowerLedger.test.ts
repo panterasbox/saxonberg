@@ -23,7 +23,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
-import ElectricLight from '../thing/ElectricLight';
+import SwitchedAppliance from './switched-appliance';
 import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
 /**
  * ⭐ The ledger's book-keeping methods admit only the grid and the ledger
@@ -49,11 +49,11 @@ function ledger(): PowerLedger {
   return l;
 }
 
-function shopWithLamps(n: number): ElectricLight[] {
+function shopWithLamps(n: number): SwitchedAppliance[] {
   const room = makeStuffAtPath(() => new Place(), SHOP) as Place;
-  const lamps: ElectricLight[] = [];
+  const lamps: SwitchedAppliance[] = [];
   for (let i = 0; i < n; i++) {
-    const l = makeStuffAtPath(() => new ElectricLight(), LAMP) as ElectricLight;
+    const l = makeStuffAtPath(() => new SwitchedAppliance(), LAMP) as SwitchedAppliance;
     ContainmentApi.move(l as never, room as never);
     const seam = l as unknown as {
       _resolved: boolean;

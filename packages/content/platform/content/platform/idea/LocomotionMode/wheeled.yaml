@@ -4,6 +4,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: wheeled
+  verb: rolls
   speed: 2.0
   noiseLevel: loud
   costMultiplier: 0.5

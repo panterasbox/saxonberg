@@ -99,6 +99,7 @@ function installStore(): void {
       class: '/platform/idea/LocomotionMode',
       data: {
         name: 'walk',
+        verb: 'walks',
         speed: 1.0,
         noiseLevel: 'normal',
         bodyProfile: 'upright',
