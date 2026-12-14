@@ -474,6 +474,18 @@ pens as a document kind, the CMS card and set, the label shown.
 yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can recognize, by familiarity and by the Discipline
 (§ *Identifying a creature*); the owner: *"that was also part of the species work … there's a discipline element to that too."*
 
+### ⭐ What this build adds to the body (2026-12-13) **[DECIDED — the owner]**
+
+- **Every sense is a capability** — `Vision`, `Olfaction`, `Hearing`, `Touch`, `Taste`. The owner: *"touch and taste in would be
+  nice … we should handle all senses."* The five channels already exist ([senses.md](../../subsystems/senses.md) — `look`,
+  `listen`, `smell`, `feel`, `taste`, each a channel any thing can carry a detail for); what a species lacks today is **how
+  well its kind perceives on each**. `Taste` absorbs today's `palate`; `Touch` is new (how fine, how much cold, heat and pain it
+  registers — a construct registers damage without suffering it, § *A constructed person suffers*).
+- **Sizes for the six** that fall back to the human's.
+- **The anatomy the marks point at** — tails, horns, hooves, scales — so field marks and portraits read the body, not a guess.
+- **The promoted eight get rows now and their mechanics at promotion** — the breath gland, the ectotherm, night vision, the
+  construct's body — each when that people becomes playable.
+
 ### Open, from the roster
 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.
