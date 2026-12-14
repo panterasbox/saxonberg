@@ -196,7 +196,7 @@ describe('a token on the CMS routes', () => {
       version: 'abc',
     }) as never);
     const app = makeApp();
-    const body = { backend: 'content', path: '/world/x', body: '{}', version: 'new' };
+    const body = { backend: 'content', path: '/test/x', body: '{}', version: 'new' };
     const res = await request(app).post('/api/cms/write').set('Authorization', `Bearer ${SECRET}`).send(body);
     expect(res.status).toBe(200);
     // A write admits any valid token; its tree's funnel asks the write scope.
@@ -218,7 +218,7 @@ describe('a token on the CMS routes', () => {
     const res = await request(makeApp())
       .post('/api/cms/write')
       .set('Authorization', `Bearer ${SECRET}`)
-      .send({ backend: 'content', path: '/world/x', body: '{}', version: 'new' });
+      .send({ backend: 'content', path: '/test/x', body: '{}', version: 'new' });
     expect(res.status).toBe(403);
     expect(res.body).toEqual({ error: 'denied', reason: 'token-scope-content', message: 'words for token-scope-content' });
   });

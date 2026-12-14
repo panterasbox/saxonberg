@@ -49,9 +49,9 @@ function col(name: string): Record<string, unknown>[] {
 }
 
 const LEAF = '/lib/place/Location';
-const ROW = '/world/gallery/mural';
-const ROW_ELSEWHERE = '/world/annex/sign';
-const ROW_SIBLING = '/world/gallery-two/mural';
+const ROW = '/test/gallery/mural';
+const ROW_ELSEWHERE = '/test/annex/sign';
+const ROW_SIBLING = '/test/gallery-two/mural';
 /** Every player's body is cloned from this one row (W0.1). */
 const BODY_ROW = '/platform/agent/PrimaryAvatar';
 const ALICE = '/platform/agent/Avatar/alice';
@@ -168,14 +168,14 @@ describe('AccessApi.agentRefusal (D5)', () => {
   it('passes a hand; refuses a missing scope, then a path outside the extent', async () => {
     const alice = person(ALICE);
     expect(await actingAs(alice, null, async () => AccessApi.agentRefusal('write:source', '/anywhere'))).toBeNull();
-    const lot = mark(['read', 'write:content'], '/world/gallery');
+    const lot = mark(['read', 'write:content'], '/test/gallery');
     expect(await actingAs(alice, lot, async () => AccessApi.agentRefusal('write:content', ROW))).toBeNull();
     expect((await actingAs(alice, lot, async () => AccessApi.agentRefusal('write:document', ROW)))?.reason).toBe(
       'token-scope-documents',
     );
     const outside = await actingAs(alice, lot, async () => AccessApi.agentRefusal('write:content', ROW_SIBLING));
     expect(outside?.reason).toBe('token-extent-path');
-    expect(outside?.facts).toEqual({ extent: '/world/gallery' });
+    expect(outside?.facts).toEqual({ extent: '/test/gallery' });
     expect((await actingAs(alice, lot, async () => AccessApi.agentRefusal(null, ROW_ELSEWHERE)))?.reason).toBe(
       'token-extent-path',
     );
@@ -196,7 +196,7 @@ describe('the write funnels hold a token (D5)', () => {
       (await refusalOf(() => actingAs(alice, readOnly, () => TemplateApi.saveTemplate(ROW, { class: LEAF, data: {} }))))
         ?.reason,
     ).toBe('token-scope-content');
-    const lot = mark(['write:content'], '/world/gallery');
+    const lot = mark(['write:content'], '/test/gallery');
     expect(
       (await refusalOf(() => actingAs(alice, lot, () => TemplateApi.saveTemplate(ROW_ELSEWHERE, { class: LEAF, data: {} }))))
         ?.reason,
@@ -242,7 +242,7 @@ describe('the write funnels hold a token (D5)', () => {
         expect((await refusalOf(() => actingAs(alice, contentOnly, op)))?.reason).toBe('token-scope-code');
       }
       // A token with an extent: a file under no namespace is outside it.
-      const bounded = mark(['write:source'], '/world/gallery');
+      const bounded = mark(['write:source'], '/test/gallery');
       expect((await refusalOf(() => actingAs(alice, bounded, () => SourceTreeApi.write(file, 'x'))))?.reason).toBe(
         'token-extent-path',
       );
@@ -264,18 +264,18 @@ describe('the CMS asks the token first (D5)', () => {
       ['document', 'token-scope-documents'],
       ['source', 'token-scope-code'],
     ] as const) {
-      const r = await refusalOf(() => actingAs(alice, readOnly, () => CmsApi.write(backend, '/world/gallery/x', '{}', 'new')));
+      const r = await refusalOf(() => actingAs(alice, readOnly, () => CmsApi.write(backend, '/test/gallery/x', '{}', 'new')));
       expect(r?.reason).toBe(reason);
     }
   });
 
   it('read, stat, tree and write outside the extent are refused', async () => {
     const alice = person(ALICE);
-    const lot = mark(['read', 'write:content'], '/world/gallery');
+    const lot = mark(['read', 'write:content'], '/test/gallery');
     for (const op of [
       () => CmsApi.read('content', ROW_SIBLING),
       () => CmsApi.stat('content', ROW_SIBLING),
-      () => CmsApi.listTree('content', '/world'),
+      () => CmsApi.listTree('content', '/test'),
       () => CmsApi.write('content', ROW_SIBLING, '{}', 'new'),
     ] as Array<() => Promise<unknown>>) {
       expect((await refusalOf(() => actingAs(alice, lot, op)))?.reason).toBe('token-extent-path');
@@ -287,7 +287,7 @@ describe('the CMS asks the token first (D5)', () => {
     vi.spyOn(AccessApi, 'isWizard').mockResolvedValue(true);
     vi.spyOn(AccessApi, 'can').mockResolvedValue(false);
     const err = await actingAs(alice, mark(['read', 'write:source']), () =>
-      CmsApi.write('source', '/world/gallery/Nope.ts', 'x', 'new'),
+      CmsApi.write('source', '/test/gallery/Nope.ts', 'x', 'new'),
     ).catch((e: unknown) => e);
     expect(err).not.toBeInstanceOf(Refusal);
     expect((err as Error).message).toMatch(/you hold no title over/);
@@ -295,15 +295,15 @@ describe('the CMS asks the token first (D5)', () => {
 
   it('diagnostics are held inside the extent', async () => {
     const alice = person(ALICE);
-    vi.spyOn(AccessApi, 'heldExtents').mockResolvedValue(['/world']);
+    vi.spyOn(AccessApi, 'heldExtents').mockResolvedValue(['/test']);
     col(Collections.Diagnostics).push(
       { _id: 'a', source: 'runtime', severity: 'error', channel: 'zone.world', path: ROW, ts: 1, message: 'in' },
       { _id: 'b', source: 'runtime', severity: 'error', channel: 'zone.world', path: ROW_SIBLING, ts: 2, message: 'out' },
     );
-    const lot = mark(['read'], '/world/gallery');
+    const lot = mark(['read'], '/test/gallery');
     const seen = await actingAs(alice, lot, () => DiagnosticApi.list({}));
     expect(seen.map((d) => d.path)).toEqual([ROW]);
-    expect((await refusalOf(() => actingAs(alice, lot, () => DiagnosticApi.list({ pathPrefix: '/world/annex' }))))?.reason)
+    expect((await refusalOf(() => actingAs(alice, lot, () => DiagnosticApi.list({ pathPrefix: '/test/annex' }))))?.reason)
       .toBe('token-extent-path');
   });
 });

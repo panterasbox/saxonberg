@@ -15,7 +15,7 @@ function token(over: Partial<AccessTokenRecord> = {}): AccessToken {
     userId: 'u-ana',
     name: 'laptop',
     scopes: ['read', 'write:content', 'run'],
-    extent: '/world/lot-7',
+    extent: '/test/lot-7',
     issuedAt: JAN_12 - 30 * 86_400_000,
     expiresAt: JAN_12,
     lastUsedAt: null,
@@ -25,11 +25,11 @@ function token(over: Partial<AccessTokenRecord> = {}): AccessToken {
 }
 
 describe('AccessToken', () => {
-  it('covers its extent segment-wise: /world/lot-7 does not cover /world/lot-70', () => {
+  it('covers its extent segment-wise: /test/lot-7 does not cover /test/lot-70', () => {
     const t = token();
-    expect(t.covers('/world/lot-7')).toBe(true);
-    expect(t.covers('/world/lot-7/thing/bench')).toBe(true);
-    expect(t.covers('/world/lot-70')).toBe(false);
+    expect(t.covers('/test/lot-7')).toBe(true);
+    expect(t.covers('/test/lot-7/thing/bench')).toBe(true);
+    expect(t.covers('/test/lot-70')).toBe(false);
     expect(t.covers('/world')).toBe(false);
     expect(token({ extent: null }).covers('/anything/at/all')).toBe(true);
     expect(token({ extent: '/' }).covers('/world')).toBe(true);
@@ -63,13 +63,13 @@ describe('AccessToken', () => {
     expect(token({ lastUsedAt: JAN_12 - 12 * 86_400_000 }).lastUsedWords(JAN_12)).toBe('last used 12 days ago');
     expect(token({ lastUsedAt: JAN_12 - 5 * 3_600_000 }).lastUsedWords(JAN_12)).toBe('last used 5 hours ago');
     expect(t.scopeWords()).toBe('read, write:content, run');
-    expect(t.extentWords()).toBe('/world/lot-7');
+    expect(t.extentWords()).toBe('/test/lot-7');
     expect(token({ extent: null }).extentWords()).toBe('everywhere');
   });
 
   it('marks an act with its name, id and grant — frozen', () => {
     const mark = token().toMark();
-    expect(mark).toMatchObject({ token: 'laptop', id: 'a'.repeat(64), scopes: ['read', 'write:content', 'run'], extent: '/world/lot-7' });
+    expect(mark).toMatchObject({ token: 'laptop', id: 'a'.repeat(64), scopes: ['read', 'write:content', 'run'], extent: '/test/lot-7' });
     expect(Object.isFrozen(mark)).toBe(true);
     expect(Object.isFrozen(mark.scopes)).toBe(true);
   });
@@ -78,17 +78,17 @@ describe('AccessToken', () => {
     const mark = token().toMark();
     expect(mark.allows('write:content')).toBe(true);
     expect(mark.allows('write:source')).toBe(false);
-    expect(mark.covers('/world/lot-7/bench')).toBe(true);
-    expect(mark.covers('/world/lot-70')).toBe(false);
-    expect(mark.refusal('write:content', '/world/lot-7/bench')).toBeNull();
-    expect(mark.refusal('write:source', '/world/lot-7/bench')?.reason).toBe('token-scope-code');
-    expect(mark.refusal('write:document', '/world/lot-7')?.reason).toBe('token-scope-documents');
+    expect(mark.covers('/test/lot-7/bench')).toBe(true);
+    expect(mark.covers('/test/lot-70')).toBe(false);
+    expect(mark.refusal('write:content', '/test/lot-7/bench')).toBeNull();
+    expect(mark.refusal('write:source', '/test/lot-7/bench')?.reason).toBe('token-scope-code');
+    expect(mark.refusal('write:document', '/test/lot-7')?.reason).toBe('token-scope-documents');
     // A scope it holds, a path it does not reach.
-    const outside = mark.refusal('write:content', '/world/lot-70');
+    const outside = mark.refusal('write:content', '/test/lot-70');
     expect(outside?.reason).toBe('token-extent-path');
-    expect(outside?.facts).toEqual({ extent: '/world/lot-7' });
+    expect(outside?.facts).toEqual({ extent: '/test/lot-7' });
     // `need` null asks the extent alone (a read).
-    expect(mark.refusal(null, '/world/lot-7')).toBeNull();
+    expect(mark.refusal(null, '/test/lot-7')).toBeNull();
     expect(mark.refusal(null, '/elsewhere')?.reason).toBe('token-extent-path');
   });
 });

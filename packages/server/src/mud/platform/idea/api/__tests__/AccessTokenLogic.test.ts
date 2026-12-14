@@ -134,11 +134,11 @@ afterEach(() => {
 describe('issue', () => {
   it('shows the secret once and stores only its hash', async () => {
     const { secret, token } = await as(ana, () =>
-      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'write:content', 'run'], extent: '/world/hinkley/lot-7', expires: null }),
+      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'write:content', 'run'], extent: '/test/hinkley/lot-7', expires: null }),
     );
     expect(secret).toMatch(/^sbg_[A-Za-z0-9_-]{43}$/);
     expect(token.getScopes()).toEqual(['read', 'write:content', 'run']);
-    expect(token.getExtent()).toBe('/world/hinkley/lot-7');
+    expect(token.getExtent()).toBe('/test/hinkley/lot-7');
     expect(rows).toHaveLength(1);
     const stored = JSON.stringify(rows);
     expect(stored).not.toContain(secret);
@@ -398,12 +398,12 @@ describe('the token verb', () => {
     const { frames } = await run(ana, TokenIssueController, {
       name: 'laptop',
       scope: 'read,write:content,run',
-      extent: '/world/hinkley/lot-7',
+      extent: '/test/hinkley/lot-7',
       expires: '30d',
     } as CommandModel);
     expect(frames).toHaveLength(2);
     expect(text(frames[0]!)).toMatch(
-      /^Token "laptop" issued: read, write:content, run, within \/world\/hinkley\/lot-7, until \d{1,2} [A-Z][a-z]+\.$/,
+      /^Token "laptop" issued: read, write:content, run, within \/test\/hinkley\/lot-7, until \d{1,2} [A-Z][a-z]+\.$/,
     );
     expect(frames[0]!.tags ?? []).not.toContain('record:never');
     expect(text(frames[1]!)).toMatch(/^ {2}sbg_[A-Za-z0-9_-]{43} {3}← shown once; for your own tools — never give it to anyone\.$/);
@@ -428,13 +428,13 @@ describe('the token verb', () => {
 
   it('list lays out the columns; no tokens says so', async () => {
     expect(text((await run(ana, TokenListController, {} as CommandModel)).frames[0]!)).toBe('You have no tokens.');
-    await run(ana, TokenIssueController, { name: 'laptop', scope: 'read,write:content,run', extent: '/world/hinkley/lot-7' } as CommandModel);
+    await run(ana, TokenIssueController, { name: 'laptop', scope: 'read,write:content,run', extent: '/test/hinkley/lot-7' } as CommandModel);
     await run(ana, TokenIssueController, { name: 'books', scope: 'read,run', expires: '60d' } as CommandModel);
     const body = text((await run(ana, TokenListController, {} as CommandModel)).frames[0]!);
     const lines = body.split('\n');
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatch(/^ {2}laptop {3}read, write:content, run {3}\/world\/hinkley\/lot-7 {3}until \d{1,2} [A-Z][a-z]+ +never used$/);
-    expect(lines[1]).toMatch(/^ {2}books {4}read, run {18}everywhere {13}until \d{1,2} [A-Z][a-z]+ +never used$/);
+    expect(lines[0]).toMatch(/^ {2}laptop {3}read, write:content, run {3}\/test\/hinkley\/lot-7 {3}until \d{1,2} [A-Z][a-z]+ +never used$/);
+    expect(lines[1]).toMatch(/^ {2}books {4}read, run {18}everywhere {12}until \d{1,2} [A-Z][a-z]+ +never used$/);
   });
 
   it('revoke tells its line', async () => {
@@ -466,8 +466,8 @@ describe('the token verb', () => {
     // The write funnels' words (W3, D5).
     expect(await words('token-scope-content', {})).toBe('this token cannot write content.');
     expect(await words('token-scope-code', {})).toBe('this token cannot write code.');
-    expect(await words('token-extent-path', { extent: '/world/hinkley/lot-7' })).toBe(
-      'this token reaches only /world/hinkley/lot-7.',
+    expect(await words('token-extent-path', { extent: '/test/hinkley/lot-7' })).toBe(
+      'this token reaches only /test/hinkley/lot-7.',
     );
   });
 });

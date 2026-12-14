@@ -209,13 +209,13 @@ describe('AccessApi.sourceWriteRefusal — the ONE source-write predicate (wizar
 
   it('⭐ a file under a namespace is titled by its namespace path; one under none is not (the MCP drive, step 10)', async () => {
     stub(true, false);
-    const atPath = vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async (_s, _a, path) => path === '/world/lounge/place/Bar');
+    const atPath = vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async (_s, _a, path) => path === '/test/lounge/place/Bar');
     expect(
-      await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, '/server/src/mud/world/lounge/place/Bar.ts'))
+      await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, '/server/src/mud/test/lounge/place/Bar.ts'))
     ).toBeNull();
-    expect(atPath).toHaveBeenCalledWith(someone, 'write-source', '/world/lounge/place/Bar');
+    expect(atPath).toHaveBeenCalledWith(someone, 'write-source', '/test/lounge/place/Bar');
     expect(
-      await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, '/server/src/mud/world/lounge/place/Lounge.ts'))
+      await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, '/server/src/mud/test/lounge/place/Lounge.ts'))
     ).toMatch(/no title/);
     atPath.mockResolvedValue(true);
     expect(
