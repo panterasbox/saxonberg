@@ -3,6 +3,8 @@
 > **Status: DESIGNED** — 2026-12-11 with the owner (*"yes to all four, record it"*). Nothing is built. Supersedes the
 > two-box plan in [deployment.md](../../deployment.md) § *Two instances* for the alpha.
 
+> ⚖ **Superseded 2026-12-13 (owner):** the MCP has no reporting half — *"wouldn't the gameservers authoring service do everything?"* Credit at the act is the game server's own authoring record for every act that lands through it; the MCP is only a client ([game-mcp-slate](./game-mcp-slate.md) § 5).
+
 ## 0. ⭐⭐ The destination — always running, always being debugged **[DECIDED — the owner, 2026-12-11]**
 
 The owner: *"my ideal scenario would be the game is stable enough so there are no weekly or even monthly releases.
