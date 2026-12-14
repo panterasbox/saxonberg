@@ -626,12 +626,17 @@ unknown axis / zero / >100 / twice / extra key throws); `TraitPosition` takes a 
 not evidence, adds no mass); `DispositionedMixin` on `Actor` reads the body's kind (`isOrganism` → `hasMind` ×
 `hasPersonhood`). Seed weight **±3** (G5): below every band (20/25), heavier than nothing, and a week of contrary acts
 outweighs it — one unit act a day nets −4.0 against it; even the most damped trope that writes 2 (falloff 0.5) nets
-negative. Decided: the NPC seed rides `seedDispositions` only (an NPC row with no `dispositions:` gets no people's seed),
-and that seed's guard ignores `archetype: species` claims; the trope skip is *the ledger key names this body alone*
-(`getDurableHandle() === getIdentityPath()`), so Extras stop pooling too. ⚠ `lint:species-classes` (d) rises 428 → 454
-(the new field × the 26 minded rows G6 leaves unauthored) — **not raised**, awaits a ruling.
-⭐ **W5 writes `temperament` on the lambret row when it creates it** (G6: *sociable, curious* — a resting point; W4 proved
-the rest on a test kind).
+negative. Decided: the dossier guard in `seedDispositions` ignores `archetype: species` claims; the trope skip is *the
+ledger key names this body alone* (`getDurableHandle() === getIdentityPath()`), so Extras stop pooling too.
+**Follow-up (`cd28c9349a`, owner rulings 2026-12-14):** *every animal a temperament* — the 23 minded non-person rows rest at a breed's
+leaning, ±30 (over `pronouncedThreshold` 25, so the lean is named at rest; band unformed; ~5 unit acts of fresh contrary
+evidence take it under the line and it decays back), the five fish through `kind/fish`; *every NPC person its people's
+seed* — `dispositions` is `seed: true, seedWhenAbsent: true` (a new `FieldMeta` flag: phase 3 at mint calls
+`seed<Field>` with the host's own value when the row states none), and `seedSpeciesTemperament` keeps a per-process
+settled set so an Extra's copies cost one ledger read. ⚠ `lint:species-classes` (d) 454 → **431**, not 428: the three
+person rows with no seed by the owner's earlier table (ghoul, satyr — *"outside the kit"* — and the shade, a player's
+dead body nothing seeds) — **not raised**, awaits a ruling.
+⭐ **W5 writes `temperament` on the lambret row when it creates it** (*sociable, curious*, ±30 — a resting point).
 
 **W5 — the tree and the read** (D11–D14, D16; F3 ruled yes). `Clade.parent`, `clade` on species (kingdom retired),
 `FieldMarkedMixin`, `FieldMark`; the rung rows, marks and folk names (D16); lambret, ringtail and a `pilot` agent row
@@ -737,8 +742,9 @@ The rulings, binding on the build (the questions as raised follow, for the recor
 - **G4** — `identification.familiarAfter` = **3 encounters on different game days**.
 - **G5** — a people's seed is small: **a week of contrary acts outweighs it**; it never reaches `traits.pronouncedThreshold`
   on its own, and player traits stay hidden as today.
-- **G6** — **only the lambret** gets a resting point in this build (*sociable, curious*); other breeds as their trades next
-  touch their rows.
+- **G6** — ~~only the lambret gets a resting point in this build~~ **REVERSED by the owner, 2026-12-14: *"give every animal
+  temperament"*** — every species with `Mind` and no `Personhood` rests at its breed's leaning (W4); the lambret's
+  (*sociable, curious*) lands with its row in W5.
 - **G7** — `competence` keeps today's rule and line: natural history appears once earned, in the standard form. No new
   sentence.
 - **G8** — `introduce` lines: unnamed creature *"That's a lambret."*; plant *"That's a rose."*; a high rung *"That's some kind
