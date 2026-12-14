@@ -621,6 +621,17 @@ Golden: three new keys (`hearing`, `touch`, `channels`); value changes are elf, 
 `seedSpeciesTemperament` at the two seed moments; the sixteen seeds from the approved table (values: G5); a resting point on the lambret's row only (G6, ruled). *Acceptance:* unit — a non-person body with evidence decays to its
 baseline, not zero; a person's seed is a `claim` row with `archetype: species` and decays; `testharness trait` reads an
 animal. *Commit:* `feat(trait): a species temperament`.
+✅ **Done** (`20cb9cbf05`). `Mind.temperament` (the shipped `ClaimSeed` shape; axis, sign = pole, size = weight;
+unknown axis / zero / >100 / twice / extra key throws); `TraitPosition` takes a baseline (position only — a baseline is
+not evidence, adds no mass); `DispositionedMixin` on `Actor` reads the body's kind (`isOrganism` → `hasMind` ×
+`hasPersonhood`). Seed weight **±3** (G5): below every band (20/25), heavier than nothing, and a week of contrary acts
+outweighs it — one unit act a day nets −4.0 against it; even the most damped trope that writes 2 (falloff 0.5) nets
+negative. Decided: the NPC seed rides `seedDispositions` only (an NPC row with no `dispositions:` gets no people's seed),
+and that seed's guard ignores `archetype: species` claims; the trope skip is *the ledger key names this body alone*
+(`getDurableHandle() === getIdentityPath()`), so Extras stop pooling too. ⚠ `lint:species-classes` (d) rises 428 → 454
+(the new field × the 26 minded rows G6 leaves unauthored) — **not raised**, awaits a ruling.
+⭐ **W5 writes `temperament` on the lambret row when it creates it** (G6: *sociable, curious* — a resting point; W4 proved
+the rest on a test kind).
 
 **W5 — the tree and the read** (D11–D14, D16; F3 ruled yes). `Clade.parent`, `clade` on species (kingdom retired),
 `FieldMarkedMixin`, `FieldMark`; the rung rows, marks and folk names (D16); lambret, ringtail and a `pilot` agent row
