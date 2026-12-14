@@ -748,12 +748,12 @@ suite('1–2. a wizard re-points a view: the same world in other words, and a co
     const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
     const read = (await (
       await fetch(`${base}/api/cms/read?backend=document&path=${encodeURIComponent(view)}`, { headers })
-    ).json()) as { content?: string; body?: string };
+    ).json()) as { content?: string; body?: string; version?: string };
     const data = JSON.parse(read.content ?? read.body ?? '') as Record<string, unknown>;
     const res = await fetch(`${base}/api/cms/write`, {
       method: 'POST',
       headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-      body: JSON.stringify({ backend: 'document', path: view, body: JSON.stringify({ ...data, controller }) }),
+      body: JSON.stringify({ backend: 'document', path: view, body: JSON.stringify({ ...data, controller }), version: read.version }),
     });
     expect(res.status, `the CMS took ${view}: ${await res.clone().text()}`).toBe(200);
   };

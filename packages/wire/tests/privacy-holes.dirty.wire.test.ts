@@ -208,10 +208,14 @@ async function cmsSave(s: Session, path: string, body: string): Promise<{ status
   const base = SERVER_URL();
   const headers = { cookie: s.cookie };
   const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
+  // A write names the version it read (mcp D8): stat for it ('new' when absent).
+  const { version } = (await (
+    await fetch(`${base}/api/cms/stat?backend=document&path=${encodeURIComponent(path)}`, { headers })
+  ).json()) as { version?: string };
   const res = await fetch(`${base}/api/cms/write`, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-    body: JSON.stringify({ backend: 'document', path, body }),
+    body: JSON.stringify({ backend: 'document', path, body, version: version ?? 'new' }),
   });
   return { status: res.status, json: (await res.json()) as Record<string, unknown> };
 }

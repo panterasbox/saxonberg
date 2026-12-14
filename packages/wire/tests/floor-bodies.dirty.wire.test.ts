@@ -118,10 +118,14 @@ async function write(s: Session, backend: 'document' | 'content', path: string, 
   const base = SERVER_URL();
   const headers = { cookie: s.cookie };
   const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
+  // A write names the version it read (mcp D8): stat for it ('new' when absent).
+  const { version } = (await (
+    await fetch(`${base}/api/cms/stat?backend=${backend}&path=${encodeURIComponent(path)}`, { headers })
+  ).json()) as { version?: string };
   const res = await fetch(`${base}/api/cms/write`, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-    body: JSON.stringify({ backend, path, body: JSON.stringify(data) }),
+    body: JSON.stringify({ backend, path, body: JSON.stringify(data), version: version ?? 'new' }),
   });
   return { status: res.status, text: await res.text() };
 }

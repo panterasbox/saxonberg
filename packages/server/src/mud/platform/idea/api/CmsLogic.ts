@@ -2,12 +2,14 @@
 // comment lives on the class declaration below so @internal lands on the
 // reflection TypeDoc emits, not on the module.)
 
+import { createHash } from 'crypto';
+import YAML from 'yaml';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { SourceTreeApi, SourceTreeSandboxError } from '../../../api/source-tree';
-import { TemplateApi } from '../../../api/template';
-import type { FillDescription } from '../../../api/template';
+import { TemplateApi, TemplateError } from '../../../api/template';
+import type { FillDescription, TemplateWrite } from '../../../api/template';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { HotReloadApi } from '../../../api/hot-reload';
 import { AccessApi } from '../../../api/access';
@@ -22,9 +24,12 @@ import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { Zone } from '../../../lib/zone/Zone';
 import { CmsError } from '../../../api/cms';
 import type { Stuff } from '../../../lib/stuff/Stuff';
+import type { TemplateSpec } from '../../../lib/stuff/Template';
+import { CMS_ABSENT_VERSION } from '@saxonberg/types';
 import type {
   CmsBackend,
   CmsNodeKind,
+  CmsRowForm,
   CmsTreeEntry,
   CmsTreeListing,
   CmsReadResult,
@@ -36,6 +41,134 @@ import type {
 const SCRIPT_KIND = 'msh';
 
 const CmsApiCallers = SecurityPolicies.FromModule('/api/cms#CmsApi');
+
+/** What a private writer returns: the result before its new version. */
+type CmsWritten = Omit<CmsWriteResult, 'version'>;
+
+/** How many hex digits of the sha256 a version keeps (mcp D8). */
+const VERSION_DIGITS = 12;
+
+/**
+ * JSON with every object's keys sorted, so a version does not move when
+ * nothing but the stored key order did (Mongo and a pack file may order a
+ * row's keys differently). `undefined` drops, as in `JSON.stringify`.
+ */
+function canonical(value: unknown): string {
+  const norm = (v: unknown): unknown => {
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(norm);
+    const out: Record<string, unknown> = {};
+    for (const k of Object.keys(v as Record<string, unknown>).sort()) {
+      out[k] = norm((v as Record<string, unknown>)[k]);
+    }
+    return out;
+  };
+  return JSON.stringify(norm(value));
+}
+
+/**
+ * ⭐ THE version function (mcp D8): the first {@link VERSION_DIGITS} hex
+ * digits of a sha256 over the stored thing's preimage — a content row's
+ * canonical raw row ({@link rowOf}), a document's canonical `{ kind, data }`,
+ * a source file's bytes. Nothing is counted or stored, so every writer of
+ * the thing moves it without knowing versions exist.
+ */
+function versionOf(preimage: string): string {
+  return createHash('sha256')
+    .update(preimage)
+    .digest('hex')
+    .slice(0, VERSION_DIGITS);
+}
+
+/**
+ * A content row as an author writes it in a pack — what this row ITSELF
+ * states (`own`), never the effective, merged values: `class` and
+ * `extends` when present, `abstract` when true, `data`. Both the YAML
+ * form and the version read this, so the two forms see one version.
+ */
+function rowOf(tpl: Template): TemplateSpec {
+  const row: TemplateSpec = { data: tpl.own.data };
+  if (tpl.own.class) row.class = tpl.own.class;
+  if (tpl.extends) row.extends = tpl.extends;
+  if (tpl.isAbstract()) row.abstract = true;
+  // Key order as an author writes it: class, extends, abstract, data.
+  const { data, ...head } = row;
+  return { ...head, data };
+}
+
+/** A content row's version. */
+function rowVersion(tpl: Template): string {
+  return versionOf(canonical(rowOf(tpl)));
+}
+
+/** A stored document's version. */
+function documentVersion(doc: StoredDocument): string {
+  return versionOf(canonical({ kind: doc.getKind(), data: doc.getData() }));
+}
+
+/** The keys a YAML row may state (a pack row's top level). */
+const ROW_KEYS: ReadonlySet<string> = new Set([
+  'class',
+  'extends',
+  'abstract',
+  'data',
+]);
+
+/**
+ * Parse a YAML row body into the spec `saveTemplate` takes — the whole
+ * row, as a pack file states it: what is absent is absent (a row that
+ * drops `extends:` stops extending). Throws `CmsError('invalid')` on bad
+ * YAML or a shape that is not a row.
+ */
+function parseRow(body: string): TemplateSpec {
+  let parsed: unknown;
+  try {
+    parsed = SourceTreeApi.parseYaml<unknown>(body);
+  } catch (err) {
+    throw new CmsError('invalid', `not YAML: ${(err as Error).message}`);
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new CmsError('invalid', 'a row is a mapping: class, extends, abstract, data');
+  }
+  const raw = parsed as Record<string, unknown>;
+  const stray = Object.keys(raw).filter((k) => !ROW_KEYS.has(k));
+  if (stray.length > 0) {
+    throw new CmsError(
+      'invalid',
+      `a row states only class, extends, abstract and data (not ${stray.join(', ')})`
+    );
+  }
+  for (const key of ['class', 'extends'] as const) {
+    if (raw[key] !== undefined && typeof raw[key] !== 'string') {
+      throw new CmsError('invalid', `${key} must be a path`);
+    }
+  }
+  if (raw.abstract !== undefined && typeof raw.abstract !== 'boolean') {
+    throw new CmsError('invalid', 'abstract must be true or false');
+  }
+  const data = raw.data ?? {};
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+    throw new CmsError('invalid', 'data must be a mapping');
+  }
+  return {
+    ...(raw.class !== undefined ? { class: raw.class as string } : {}),
+    ...(raw.extends !== undefined ? { extends: raw.extends as string } : {}),
+    ...(raw.abstract === true ? { abstract: true } : {}),
+    data: data as Record<string, unknown>,
+  };
+}
+
+/**
+ * The refusal a stale write meets — the transcript's words verbatim
+ * (mcp requirements), carrying the version now stored.
+ */
+function staleError(current: string): CmsError {
+  return new CmsError(
+    'stale',
+    `Not saved: changed since you read it (now version ${current}). Read it again.`,
+    { version: current }
+  );
+}
 
 /** Last segment of a backend path, for display. Root → ''. */
 function lastSegment(path: string): string {
@@ -301,7 +434,9 @@ function fillLines(fill: FillDescription): string[] {
  * `StuffApi.singletonSync`. Any module that grabs this singleton and
  * calls a method other than through the Api gets `SecurityError`.
  *
- * Stateless by construction (no `onCreate` override): it composes
+ * Stateless but for one thing (no `onCreate` override): the in-flight
+ * write per `backend:path`, the serial section a versioned write's compare
+ * and write share (mcp D8). It composes
  * `SourceTreeApi`, `TemplateApi`, `HotReloadApi`, and `AccessApi`. The
  * write gates mirror `WriteController._gateContentWrite` /
  * `_gateSourceWrite` verbatim and live as module-private free
@@ -315,6 +450,14 @@ function fillLines(fill: FillDescription): string[] {
  */
 @Unshadowable
 export class CmsLogic extends ApiLogic {
+  /**
+   * The tail of each `backend:path`'s write queue — a write's compare and
+   * its write run after the one before it settles, so two writers naming
+   * one version cannot both land. An entry is dropped when its queue
+   * drains.
+   */
+  private writeQueues: Map<string, Promise<unknown>> = new Map();
+
   /** See {@link CmsApi.listTree}. */
   @CallSecurity(CmsApiCallers)
   public async listTree(
@@ -375,6 +518,7 @@ export class CmsLogic extends ApiLogic {
           path: childPath,
           name: lastSegment(childPath),
           kind,
+          ...(kind === 'leaf' && tpl ? { version: rowVersion(tpl) } : {}),
         });
       }
       // Folders first, then leaves; alphabetical within each.
@@ -393,7 +537,7 @@ export class CmsLogic extends ApiLogic {
       // a synthetic folder (mirrors the content tree's namespace folders).
       const docs = await DocumentApi.list(path);
       const prefix = path === '/' ? '/' : path + '/';
-      const leafAtChild = new Set<string>();
+      const leafAtChild = new Map<string, StoredDocument>();
       // ⭐ Every folder is named, whoever may read inside it (D3).
       const folders = new Set<string>(await DocumentApi.foldersUnder(path));
       for (const doc of docs) {
@@ -403,16 +547,19 @@ export class CmsLogic extends ApiLogic {
         const slash = remainder.indexOf('/');
         const seg = slash === -1 ? remainder : remainder.slice(0, slash);
         const childPath = (path === '/' ? '' : path) + '/' + seg;
-        if (slash === -1) leafAtChild.add(childPath);
+        if (slash === -1) leafAtChild.set(childPath, doc);
         else folders.add(childPath);
       }
       const entries: CmsTreeEntry[] = [];
-      for (const childPath of new Set([...leafAtChild, ...folders])) {
+      for (const childPath of new Set([...leafAtChild.keys(), ...folders])) {
+        const doc = leafAtChild.get(childPath);
+        const isFolder = folders.has(childPath);
         entries.push({
           backend: 'document',
           path: childPath,
           name: lastSegment(childPath),
-          kind: folders.has(childPath) ? 'folder' : 'leaf',
+          kind: isFolder ? 'folder' : 'leaf',
+          ...(!isFolder && doc ? { version: documentVersion(doc) } : {}),
         });
       }
       entries.sort((a, b) =>
@@ -427,14 +574,19 @@ export class CmsLogic extends ApiLogic {
     // source — rooted at the mudlib; test folders hidden
     const abs = sourceAbs(path);
     const dirEntries = await SourceTreeApi.list(abs);
-    const entries: CmsTreeEntry[] = dirEntries
-      .filter((ent) => !isHiddenSourceEntry(ent.name))
-      .map((ent) => ({
-        backend: 'source' as const,
+    const entries: CmsTreeEntry[] = [];
+    for (const ent of dirEntries) {
+      if (isHiddenSourceEntry(ent.name)) continue;
+      entries.push({
+        backend: 'source',
         path: sourceCmsPath(ent.absolutePath),
         name: ent.name,
         kind: (ent.isDir ? 'folder' : 'leaf') as CmsNodeKind,
-      }));
+        ...(ent.isDir
+          ? {}
+          : { version: versionOf(await SourceTreeApi.read(ent.absolutePath)) }),
+      });
+    }
     return { backend, path, entries };
   }
 
@@ -442,7 +594,8 @@ export class CmsLogic extends ApiLogic {
   @CallSecurity(CmsApiCallers)
   public async read(
     backend: CmsBackend,
-    path: string
+    path: string,
+    form: CmsRowForm = 'json'
   ): Promise<CmsReadResult> {
     await gateRead(backend, path);
     if (backend === 'content') {
@@ -464,8 +617,15 @@ export class CmsLogic extends ApiLogic {
         // ⚠ The editable body is the RAW row — what this row itself
         // states. Handing back the merged data would mean the first
         // save flattened every inherited value into the child.
-        body: JSON.stringify(tpl.own.data, null, 2),
-        language: 'json',
+        // ⭐ The YAML form is the whole row as an author writes it in a
+        // pack (mcp D14); the JSON form is its `data`, the editor's.
+        body:
+          form === 'yaml'
+            ? YAML.stringify(rowOf(tpl))
+            : JSON.stringify(tpl.own.data, null, 2),
+        language: form === 'yaml' ? 'yaml' : 'json',
+        form,
+        version: rowVersion(tpl),
         templateMeta: {
           // The EFFECTIVE class: the Studio composer is describing what
           // this row clones into, which a child gets from its parent.
@@ -496,7 +656,14 @@ export class CmsLogic extends ApiLogic {
       // The record's `kind` drives the editable body + editor language
       // (script → plain-text source; other kinds → pretty-printed JSON).
       const { body, language } = documentBody(doc);
-      return { backend, path, kind: 'leaf', body, language };
+      return {
+        backend,
+        path,
+        kind: 'leaf',
+        body,
+        language,
+        version: documentVersion(doc),
+      };
     }
     // source — rooted at the mudlib
     const abs = sourceAbs(path);
@@ -516,6 +683,7 @@ export class CmsLogic extends ApiLogic {
       kind: 'leaf',
       body,
       language: languageForPath(path),
+      version: versionOf(body),
     };
   }
 
@@ -528,20 +696,29 @@ export class CmsLogic extends ApiLogic {
     await gateRead(backend, path);
     if (backend === 'content') {
       const tpl = await Template.findByPath(path);
-      if (!tpl) return { backend, path, exists: false };
+      if (!tpl) {
+        return { backend, path, exists: false, version: CMS_ABSENT_VERSION };
+      }
       const isFolder = await ZoneApi.isFolderClass(tpl.class);
       return {
         backend,
         path,
         exists: true,
         kind: isFolder ? 'folder' : 'leaf',
+        ...(isFolder ? {} : { version: rowVersion(tpl) }),
       };
     }
     if (backend === 'document') {
       const doc = await DocumentApi.read(path);
       return doc
-        ? { backend, path, exists: true, kind: 'leaf' }
-        : { backend, path, exists: false };
+        ? {
+            backend,
+            path,
+            exists: true,
+            kind: 'leaf',
+            version: documentVersion(doc),
+          }
+        : { backend, path, exists: false, version: CMS_ABSENT_VERSION };
     }
     // source — rooted at the mudlib
     const abs = sourceAbs(path);
@@ -549,9 +726,15 @@ export class CmsLogic extends ApiLogic {
       return { backend, path, exists: true, kind: 'folder' };
     }
     if (await SourceTreeApi.isFile(abs)) {
-      return { backend, path, exists: true, kind: 'leaf' };
+      return {
+        backend,
+        path,
+        exists: true,
+        kind: 'leaf',
+        version: versionOf(await SourceTreeApi.read(abs)),
+      };
     }
-    return { backend, path, exists: false };
+    return { backend, path, exists: false, version: CMS_ABSENT_VERSION };
   }
 
   /** See {@link CmsApi.write}. */
@@ -559,18 +742,84 @@ export class CmsLogic extends ApiLogic {
   public async write(
     backend: CmsBackend,
     path: string,
-    body: string
+    body: string,
+    version: string,
+    form: CmsRowForm = 'json'
   ): Promise<CmsWriteResult> {
     // The acting principal is derived from context inside the private
     // writers (via the gate helpers), never passed by the caller.
     const actor = actingActor();
+    // ⭐ A write names the version it READ (mcp D8), so the writer must be
+    // one who may read it — and a refused stale write never tells a
+    // fingerprint to someone the read gate would not.
+    await gateRead(backend, path);
+    return this._serially(`${backend}:${path}`, async () => {
+      const current = await this._currentVersion(backend, path);
+      if (current !== version) throw staleError(current);
+      const written =
+        backend === 'content'
+          ? await this._writeContent(actor, path, body, form)
+          : backend === 'document'
+            ? await this._writeDocument(path, body)
+            : await this._writeSource(actor, path, body);
+      return {
+        ...written,
+        version: await this._currentVersion(backend, path),
+      };
+    });
+  }
+
+  /**
+   * Run `step` after every earlier write to the same `key` has settled —
+   * the serial section a versioned write's compare and write share. A
+   * failed write does not poison the queue.
+   *
+   * Private — reached only from the gated `write` on the same receiver.
+   */
+  private async _serially<T>(key: string, step: () => Promise<T>): Promise<T> {
+    const before = this.writeQueues.get(key) ?? Promise.resolve();
+    const run = before.then(step, step);
+    const tail = run.then(
+      () => undefined,
+      () => undefined
+    );
+    this.writeQueues.set(key, tail);
+    try {
+      return await run;
+    } finally {
+      if (this.writeQueues.get(key) === tail) this.writeQueues.delete(key);
+    }
+  }
+
+  /**
+   * The version stored at `backend:path` now, or {@link CMS_ABSENT_VERSION}
+   * when nothing is there. Read fresh every time — what any other door
+   * wrote since is what the writer is compared against.
+   *
+   * Private — reached only from the gated `write` on the same receiver.
+   */
+  private async _currentVersion(
+    backend: CmsBackend,
+    path: string
+  ): Promise<string> {
     if (backend === 'content') {
-      return this._writeContent(actor, path, body);
+      const tpl = await Template.findByPath(path);
+      return tpl ? rowVersion(tpl) : CMS_ABSENT_VERSION;
     }
     if (backend === 'document') {
-      return this._writeDocument(path, body);
+      const doc = await DocumentApi.read(path);
+      return doc ? documentVersion(doc) : CMS_ABSENT_VERSION;
     }
-    return this._writeSource(actor, path, body);
+    const abs = sourceAbs(path);
+    if (await SourceTreeApi.isDir(abs)) {
+      throw new CmsError(
+        'invalid',
+        'directories have no editable body; list it instead'
+      );
+    }
+    return (await SourceTreeApi.isFile(abs))
+      ? versionOf(await SourceTreeApi.read(abs))
+      : CMS_ABSENT_VERSION;
   }
 
   /**
@@ -588,7 +837,7 @@ export class CmsLogic extends ApiLogic {
   private async _writeDocument(
     path: string,
     body: string
-  ): Promise<CmsWriteResult> {
+  ): Promise<CmsWritten> {
     const existing = await DocumentApi.read(path);
     // New docs default to the script kind (the runtime-authored one);
     // creating other kinds via the CMS is out of scope for v1.
@@ -625,9 +874,15 @@ export class CmsLogic extends ApiLogic {
   }
 
   /**
-   * Content write: parse → recover backing class → gate → persist →
-   * re-hydrate live instances. The editor edits `data` only, so the
-   * existing template's RAW `class`/`extends` round-trip unchanged.
+   * Content write: parse → gate → persist → re-hydrate live instances.
+   * The JSON form (the editor's) edits `data` only, so the existing row's
+   * RAW `class`/`extends` round-trip unchanged, and it cannot create (it
+   * names no class). The YAML form (mcp D14) is the whole row as an
+   * author writes it: on an existing row it replaces the row through the
+   * same gate and `saveTemplate`; at a path with no row it CREATES through
+   * `TemplateApi.writeTemplate`, the shell's `write -c` door, under that
+   * door's own title gate. Naming a class is a content field decided by
+   * title, as from `write --class` (access.md § the code-trust lockdown).
    *
    * Private — not gated; reached only from the gated `write` on the
    * same proxy receiver.
@@ -635,44 +890,75 @@ export class CmsLogic extends ApiLogic {
   private async _writeContent(
     actor: Stuff | null,
     path: string,
-    body: string
-  ): Promise<CmsWriteResult> {
+    body: string,
+    form: CmsRowForm
+  ): Promise<CmsWritten> {
     AccessApi.requireActor(actor);
-    let data: Record<string, unknown>;
-    try {
-      const parsed = JSON.parse(body) as unknown;
-      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new Error('body must be a JSON object');
+    const existing = await Template.findByPath(path);
+    let spec: TemplateSpec;
+    if (form === 'yaml') {
+      spec = parseRow(body);
+    } else {
+      let data: Record<string, unknown>;
+      try {
+        const parsed = JSON.parse(body) as unknown;
+        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('body must be a JSON object');
+        }
+        data = parsed as Record<string, unknown>;
+      } catch (err) {
+        throw new CmsError('invalid', (err as Error).message);
       }
-      data = parsed as Record<string, unknown>;
-    } catch (err) {
-      throw new CmsError('invalid', (err as Error).message);
+      if (!existing) {
+        throw new CmsError(
+          'not-found',
+          `no template at ${path} (the JSON form edits a row's data; create a row in the YAML form)`
+        );
+      }
+      // ⭐ The RAW row round-trips. The editor edits `data` only, and a
+      // child states no class — writing back the EFFECTIVE class would
+      // flatten it into a copy of its parent at the first CMS save.
+      spec = {
+        class: existing.own.class,
+        extends: existing.extends,
+        abstract: existing.isAbstract(),
+        data,
+      };
     }
 
     // Reject content that references a non-existent brain before it
     // can go live (the save-gate half of brain-path validation).
-    await validateBehaviorPaths(data);
+    await validateBehaviorPaths(spec.data);
 
-    const existing = await Template.findByPath(path);
     if (!existing) {
-      throw new CmsError(
-        'not-found',
-        `no template at ${path} (creating templates is out of scope)`
-      );
+      // ⭐ Create (YAML only): the gated create door, its own title gate.
+      let wrote: TemplateWrite;
+      try {
+        wrote = await TemplateApi.writeTemplate(path, spec);
+      } catch (err) {
+        if (err instanceof TemplateError) throw new CmsError('invalid', err.message);
+        throw err;
+      }
+      if (!wrote.ok) {
+        throw new CmsError('denied', "you don't have permission to write there");
+      }
+      return {
+        backend: 'content',
+        path,
+        reloaded: false,
+        reloadDetail: 'created',
+      };
     }
 
     const denial = await gateContentWrite(actor, path);
     if (denial) throw new CmsError('denied', denial);
 
-    // ⭐ The RAW row round-trips. The editor edits `data` only, and a
-    // child states no class — writing back the EFFECTIVE class would
-    // flatten it into a copy of its parent at the first CMS save.
-    await TemplateApi.saveTemplate(path, {
-      class: existing.own.class,
-      extends: existing.extends,
-      abstract: existing.isAbstract(),
-      data,
-    });
+    try {
+      await TemplateApi.saveTemplate(path, spec);
+    } catch (err) {
+      if (err instanceof TemplateError) throw new CmsError('invalid', err.message);
+      throw err;
+    }
 
     // Go-live: re-hydrate every live clone at this path so the new
     // `data` is observable in the running world.
@@ -704,7 +990,7 @@ export class CmsLogic extends ApiLogic {
     actor: Stuff | null,
     path: string,
     body: string
-  ): Promise<CmsWriteResult> {
+  ): Promise<CmsWritten> {
     // Gate on the mud-rooted source location (the one write predicate,
     // before any filesystem work).
     const display =

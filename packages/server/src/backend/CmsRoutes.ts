@@ -5,7 +5,7 @@
  * {@link CmsSession} attribution bridge:
  *
  *   GET  /api/cms/tree?backend=&path=   → CmsApi.listTree
- *   GET  /api/cms/read?backend=&path=   → CmsApi.read
+ *   GET  /api/cms/read?backend=&path=[&form=yaml] → CmsApi.read
  *   GET  /api/cms/stat?backend=&path=   → CmsApi.stat
  *   POST /api/cms/write                 → CmsApi.write   (CSRF-protected)
  *   GET  /api/cms/csrf                  → mint a double-submit token
@@ -26,6 +26,8 @@
 import type { Express, Request, Response } from 'express';
 import type {
   CmsBackend,
+  CmsErrorBody,
+  CmsRowForm,
   CmsWriteRequest,
   DiagnosticListFilter as CmsDiagFilter,
 } from '@saxonberg/types';
@@ -48,14 +50,28 @@ declare module 'express-session' {
   }
 }
 
+/** The reason a stale write's 409 body names (mcp D8). */
+const STALE_REASON = 'token-stale-version';
+
 /**
  * Map a thrown error onto an HTTP status + uniform `CmsErrorBody`.
  *   - `CmsError`              → 403 (denied) / 404 (not-found) / 400 (invalid)
+ *                               / 409 (stale — with `reason` and the current `version`)
  *   - `SourceTreeSandboxError` → 400 (sandbox escape)
  *   - anything else            → 500 (internal)
  */
 function sendCmsError(res: Response, e: unknown): void {
   if (e instanceof CmsError) {
+    if (e.code === 'stale') {
+      const body: CmsErrorBody = {
+        error: 'stale',
+        reason: STALE_REASON,
+        version: e.version ?? '',
+        message: e.message,
+      };
+      res.status(409).json(body);
+      return;
+    }
     const status =
       e.code === 'denied' ? 403 : e.code === 'not-found' ? 404 : 400;
     res.status(status).json({ error: e.code, message: e.message });
@@ -69,6 +85,12 @@ function sendCmsError(res: Response, e: unknown): void {
   res
     .status(500)
     .json({ error: 'internal', message: 'internal server error' });
+}
+
+/** Narrow a raw value to a row form: absent → `json`; anything else → null. */
+function parseForm(value: unknown): CmsRowForm | null {
+  if (value === undefined) return 'json';
+  return value === 'json' || value === 'yaml' ? value : null;
 }
 
 /** Narrow a raw query value to a valid backend, or null. */
@@ -118,10 +140,15 @@ export class CmsRoutes {
         res.status(400).json({ error: 'invalid', message: 'bad backend' });
         return;
       }
+      const form = parseForm(req.query.form);
+      if (!form) {
+        res.status(400).json({ error: 'invalid', message: 'bad form' });
+        return;
+      }
       const path = String(req.query.path ?? '/');
       try {
         const out = await CmsSession.runAsSessionPlayer(req, 'cms.read', () =>
-          CmsApi.read(backend, path)
+          CmsApi.read(backend, path, form)
         );
         res.json(out);
       } catch (e) {
@@ -190,11 +217,25 @@ export class CmsRoutes {
         res.status(400).json({ error: 'invalid', message: 'bad write request' });
         return;
       }
+      // ⭐ A write names the version it read (mcp D8) — none is refused.
+      const { version } = body;
+      if (typeof version !== 'string' || version.length === 0) {
+        res.status(400).json({
+          error: 'invalid',
+          message: 'a write names the version it read',
+        });
+        return;
+      }
+      const form = parseForm(body.form);
+      if (!form) {
+        res.status(400).json({ error: 'invalid', message: 'bad form' });
+        return;
+      }
       const { path } = body;
       const content = typeof body.body === 'string' ? body.body : '';
       try {
         const out = await CmsSession.runAsSessionPlayer(req, 'cms.write', () =>
-          CmsApi.write(backend, path, content)
+          CmsApi.write(backend, path, content, version, form)
         );
         res.json(out);
       } catch (e) {
