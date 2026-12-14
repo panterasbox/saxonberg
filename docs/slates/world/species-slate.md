@@ -396,7 +396,7 @@ the field guide's authors). *Values* — being wrong is allowed and honest; an i
 1. ⚠ **Presentation doctrine** — `bare` and `handle` consult no perception gate (anonymity is declarative, disguise perceptual). A
    viewer-relative species name is perceptual, so it belongs on the perceptual forms; **what an anonymous chat handle names** (*"a
    troll says…"*) — the truth, or the viewer's rung — needs its own ruling.
-2. **One Discipline or several** — the lean above.
+2. ~~**One Discipline or several**~~ → **one, natural history, for now; split by branch later** (the owner, 2026-12-13: *"one discipline for now, split later"*).
 3. **Each species' field marks** — written with the species work (the launch roster, sizes, missing anatomy).
 
 **Built with the other species work** (the roster switch with the new char-gen designs — § *The roster*).
