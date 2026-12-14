@@ -711,6 +711,167 @@ Answer each in the plan, in place, before W1:
 
 **Acceptance:** the twelve answers recorded here. **Commit:** `plan(mcp): W0 — the checks`.
 
+✅ **W0 done (2026-12-13).** Code reads plus one throwaway spike test (deleted). No product code. Surprises: the
+spike failed at the first receiver (the command's own controller); `findByKey` serves a secret kind; `--expires 3y`
+cannot reach the transcript's line through `type: duration`; `chat`'s line form has no subcommand to carry a key.
+
+**Answers (W0, 2026-12-13)**
+
+1. **Two players write the same `author`.** `actingAuthorPath()` reads `getActingAuthor().getTemplatePath()`
+   (`platform/idea/api/ProvenanceLogic.ts:32-37`, written at `:54-56`). Every character is cloned from one row,
+   `TemplatePaths.primaryAvatar` = `/platform/agent/PrimaryAvatar` (`lib/paths.ts:42`), with the per-player path on
+   the separate identity axis (`EmbodyController.ts:683-691`, `asIdentityPath`), so `getTemplatePath()` returns the
+   same row for everyone (`lib/stuff/Stuff.ts:568`, against `getIdentityPath()` at `:614`). **Not a stop:** every reader
+   goes through `ProvenanceApi.authorOf` (`eventsFor` has no production caller), and the readers already *expect* an
+   identity: `DiagnosticLogic.clear` compares the author to `subject.getIdentityPath()` (`:458-459`), and its `mine`
+   filter keys on identity (`:429`). `onlineAuthor` does `findByTemplatePath(author)` (`:204-210`), which on the row
+   path finds every resident body and throws (caught, so nobody is told). `ChattelLogic` (`:181-182`) turns the author
+   into a `player` owner keyed on identity elsewhere, and `CreditRouting.resolve` (`:62`) credits it. So the old key
+   is a live bug in all four readers and **the switch fixes them**. → D4: W3 switches to `getIdentityPath()` and fixes
+   the `AuthoringEvent.author` docstring (`lib/standing/AuthoringEvent.ts:16`, `:60`). The MR notes the
+   `authoring_events` wipe.
+2. **Spike: FAIL. W4 does not plant the bound.** The harness is a real `PrimaryAvatar` in a `Location` at
+   `/world/testbed/lot-1/yard`, with real views and controller rows seeded, running `av.executeCommand(line)` under
+   `runRoot(av, 'executeCommand', …, { acting: { actor: av }, jurisdictionBound: '/world/testbed/lot-1' })`. That is
+   `SandboxLogic.runGoverned`'s plant (`:875-881`) with the actor claim `handleCommand` uses. The same lines with no
+   bound dispatched cleanly. With the bound, **every verb failed at the same receiver**: `look`, `inventory`,
+   `say hello`, `get pebble`, `drop pebble`, `go north`, `clone /stuff/thing/pebble`, `ls /world/testbed/lot-1`, and
+   `title` (the staff verb). Parse, match and bind all passed. The failure was `SecurityError: sandbox boundary denied
+   onCreate()` on the **freshly cloned controller** (`CommandGiver.ts:2069`, `StuffApi.clone(controllerPath)`). A
+   controller's identity is its kernel row (`/platform/idea/cmd/…`). It is unhosted and stamped before register, so
+   no rung of `#inJurisdiction` admits it (`api/security.ts:1337-1352`; rung 3, the newborn rung, needs a null path).
+   `CommandController` declares no `boundaryRole`, so it is `place`. The engine cannot bound a command root today
+   without exempting controllers, which D6 forbids. → D6 and W4: no plant; the extent stays the `handleCommand` check
+   (`standsWithin`) plus D5's title narrowing. The finding goes to *Deferred seams*.
+3. **`findByKey` serves a secret kind.** `DocumentLogic.findByKey` → `onlyReadable(findByKeyImpl(…))` (`:1724-1730`,
+   `:183-189`, `:265-288`) filters only by `AccessApi.mayRead(path)`, with no secret check, and so does
+   `listOfKind` (`:1717-1720`, `:152-154`). `/platform` has no `readers:` setting, so it is **public**
+   (`AccessLogic.ts:157`). Any acting character, or a system root, therefore gets every `access-token` document from
+   `DocumentApi.findByKey('access-token', 'playerId', …)` or `listOfKind('access-token')`: a grant's scopes, extent,
+   name and hash, not the secret. Both Api statics are ungated consumer surface (`api/document.ts:318`, `:332`).
+   `ls` and the CMS tree **do** hide a secret kind: `list` filters it (`DocumentLogic.ts:148-149`), `foldersUnder`
+   excludes it (`:221-235`), and `LsController.ts:145` and `CmsLogic.ts:394-398` use only those two. A read by exact
+   path still serves it (`readGated` → public `mayRead`), which P23 accepts. → P23 and W2: `findByKey` and
+   `listOfKind` skip secret kinds in the logic, and `accessTokensOf` reads through the module-private `findByKeyImpl`.
+   One W2 test asserts it.
+4. **The record skip has a home, and tags reach it.** `Avatar.handleMessage` → `RecordApi.record(this, frame)`
+   (`lib/character/Avatar.ts:1880`) → `RecordLogic.record`, which already drops body-less frames
+   (`platform/idea/api/RecordLogic.ts:267`). `MessageFrame.tags` exists (`packages/types/src/index.ts:44`) and the
+   whole frame is passed. A scene sets tags with `Scene.tags([...])` (`lib/message/Scene.ts:117`), and the constants
+   live on `MessageApi`'s tag table (`api/message.ts:101-103`, `Privacy.Private`). → D10: the skip is one line beside
+   `:267`, and `record:never` joins that tag table.
+5. **The method can carry the rule.** The gate calls `#inJurisdiction(ctx.target, bound)` on the **raw** target
+   (`api/security.ts:1696`). Each hop is `#hostOf(raw)`, which calls `jurisdictionHost` on the raw object and unwraps
+   the result (`:1259-1272`), so the walk never re-enters the proxy gate. A `Stuff.standsWithin(extent)` built the same
+   way can be the one implementation, and the gate can call it on the raw target: unwrap at each hop
+   (`ProxyApi.unwrap` is already used at `Stuff.ts:569`), rung 1 on `getIdentityPath()`, rung 2 on each host's
+   `getTemplatePath()`, with `#underExtent` (`:1216-1218`) inlined. The newborn rung 3 stays in the gate. Mark it
+   `@Final` (a subclass override would be a jurisdiction escape, since the gate trusts it). → D6: no forwarding static
+   is needed. ⚠ Since W0.2 failed, W4's only asker is `handleCommand`'s extent check. Moving the rung into `Stuff` is
+   still the one-implementation rule, but W4 may decide to leave `#inJurisdiction` untouched and have the method call
+   nothing shared. Record the choice.
+6. **The option keys, and `--expires`.** Pinned option keys (`scripts/check-view-keys.ts:109-130`): `type`, `values`,
+   `granularity`, `min`, `max`, `default`, `description`, `validators`, `multiple`, `short`, and others. `--scope`,
+   `--extent` and `--expires` need nothing new. ⚠ `type: duration` **cannot** produce the transcript's two lines. Its
+   refusal is the shared `bad-duration` row (*"'soon' is not a length of time this takes — write it like 90s, 15m, 2
+   hours or a week."*, `CommandLogic.ts:3374-3386`, `reasons/…/bad-duration.yaml`), not *"Try 30d."*. Worse,
+   **there is no year unit** (`api/grammar.ts:125-132`: s · m · h · d · w · fortnight), so `--expires 3y` would read
+   as unparseable, never *"A token lasts a year at most."*. → W2: `--expires` is `type: string`. The controller parses
+   it with `GrammarApi.parseDuration` and refuses with two `token` rows (`token-expires-unreadable`,
+   `token-expires-max`). The year cap is checked in `AccessTokenLogic.issue`. For `3y` to reach the cap line, W2 adds
+   `y · year · years` (365 d) to `DURATION_UNITS`. That is a shared vocabulary change, harmless to every duration slot
+   (it only widens what parses), recorded as W2's decision. The alternative is the transcript changing to name days.
+7. **The SDK, installed** (`/tmp/claude-1000/s/158513120366/scratchpad/sdk-probe`; Node 22.14):
+   `@modelcontextprotocol/sdk` **1.32.2** (ESM + CJS, `engines.node >=18`, exports `./*` → `dist/esm/*`),
+   `zod` **4.6.7**, and the SDK's peer is `zod ^3.25 || ^4.0`. The repo has no `zod` today. An import smoke ran green.
+   - `import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'`: `new McpServer(serverInfo: { name,
+     version }, options?)`, then `registerTool(name, { title?, description?, inputSchema?: ZodRawShape | schema,
+     outputSchema?, annotations?, _meta? }, cb: (args, extra) => CallToolResult | Promise<…>)`. The result is
+     `{ content: [{ type: 'text', text }], isError? }`. `server.connect(transport)` and `server.close()` exist.
+     `tool(…)` is deprecated, so use `registerTool`.
+   - `import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'`: `new
+     StdioServerTransport(stdin?, stdout?, { maxBufferSize? })`, defaulting to the process's own streams.
+   - `import { Client } from '@modelcontextprotocol/sdk/client/index.js'`: `new Client({ name, version },
+     options?)`, then `connect(transport)`, `listTools()`, and `callTool({ name, arguments })`.
+   - `import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'`: `new StdioClientTransport({
+     command, args?, env?, stderr?, cwd? })`. ⚠ The child's env is **only** `HOME LOGNAME PATH SHELL TERM USER` plus
+     `env` (`dist/esm/client/stdio.js:26`, `:67-70`). The drive must pass `SAXONBERG_URL` and `SAXONBERG_TOKEN`
+     explicitly; it inherits nothing else, not even `NODE_OPTIONS`. `stderr` defaults to `'inherit'`. → D11 and D13
+     stand as written.
+8. **The hash.** `StreamLogic` imports `{ createHash, randomBytes } from 'node:crypto'` directly
+   (`platform/idea/api/StreamLogic.ts:45`): `hashToken` = sha256 hex (`:1532-1534`), and the secret is
+   `randomBytes(32).toString('base64url')` (`:445`). `platform/idea/api/**` may import outside the mudlib.
+   → `AccessTokenLogic` does the same; no `SecurityApi` route is needed.
+9. **No formatter fits; the two go on `AccessToken`.** Nothing words a **real** date as *"12 January"*. The game
+   calendar's months are invented (`lib/time/DefaultCalendar.ts:24-37`), and the one real date shown in game is
+   `toLocaleDateString('en-US')` (`WikiRegistry.ts:360`, *"1/12/2026"*). For *"3 minutes ago"*:
+   `GrammarApi.aboutSpan` is real-time but says *"about 3 minutes"* (`api/grammar.ts:620-635`).
+   `EmploymentLogic`'s `agoWords` runs on the game clock and is module-private (`:304-310`), and `ModerationLogic`'s
+   `ageWords` is module-private (`:1455`). → W2: the two words go on `AccessToken` as the plan's fallback says. W2
+   decides the time zone a real date is told in (server-local, as the wiki, or UTC) and records it.
+10. **A new row, the emitter, Rodney's line, and the prompt answer.**
+    - (a) `CmsLogic._writeContent` **refuses** a path with no row (`CmsError('not-found', '… creating templates is
+      out of scope')`, `platform/idea/api/CmsLogic.ts:656-662`). The shipped create door is
+      `TemplateApi.writeTemplate(path, { class, extends, data })`, which has its own title gate and is what the
+      shell's `write -c` uses (`platform/idea/cmd/shell/WriteController.ts:143-151`).
+    - (b) The mudlib has **no public YAML emitter**. `SourceTreeApi.parseYaml` (`api/source-tree.ts:198`) only
+      parses. `PackLogic` and `SourceTreeLogic` `import YAML from 'yaml'` and call `YAML.stringify`
+      (`PackLogic.ts:16`, `:2239`), which a logic singleton may do.
+    - (c) `RodneyControllerBase.tell(context, text)` takes **no tags** (`RodneyControllerBase.ts:110-117`); it
+      builds its own scene.
+    - (d) A typed answer reaches an open prompt as inbound **`prompt-response`** `{ promptId, response: string }`
+      (`backend/inbound/index.ts:61`, `inbound/prompt.ts:16-28` → `interactive.handlePromptResponse`). The harness
+      sends it with `Session.answerPrompt` (`wire/src/harness/session.ts:1365`). A prompt arrives as envelope type
+      `prompt` (`:847`).
+    - → D14 and W1: a YAML write at the absent version **creates** through `TemplateApi.writeTemplate`, never
+      `saveTemplate`, and `CmsLogic` imports `yaml` for the render. → D10 and W2: Rodney is untouched and his line
+      stays a deferred seam. → D15 and W4: the three inbound types are **`command` · `prompt-response` · `ping`**,
+      plus `prompt-cancel` (an answer may also be a cancel). The plan's word `prompt` meant `prompt-response`.
+11. **Where the drive edits, and the code-file gap.**
+    - *Content:* the annex lot, `/world/testbed/annex/place/lot` (`packages/content/test-fixtures/content/world/
+      testbed/annex/place/lot.yaml`). It is a `Locale` singleton whose `longDescription` `look` prints, and it sits
+      under `ANNEX`, *"the one title a drive may take"* (`wire/src/harness/scaffold.ts`, staged with
+      `Session.open(h, { parcels: [ANNEX] })`). The token's extent is `/world/testbed/annex`. No prop is needed: the
+      lot's only prop, its TPA terminal, lives at `/world/testbed/thing/…`, outside the annex.
+    - *Code:* ⚠ **no ready file.** Title over a source path is `can(actor, 'write',
+      resolveSourceFolderZone(path))` (`api/access.ts:431-447`). That walks up to the nearest row of a folder class
+      (`AccessRegistry.ts:483-505`), and a null slice is denied (`can`: `ownerOf('')` → null, `:176-179`). `/platform`
+      has no such row, so the PM seat's `/platform` title covers **no kernel `.ts`**. The annex has no code at all.
+      The test-fixtures `src/` files live under `/world/terminus/…` (pack root `/world/terminus`), titled to the
+      `terminus` group and other groups. → W6 chooses one of two things and records it. Either stage a title over
+      one terminus district that has a `src/` file (`/world/terminus/city/mayfield-row/agent/Walter.ts`, rewritten
+      with its own bytes, using `parcels:` beyond the annex), or have step 10's *with title* leg write a **new**
+      code file under a titled zone. The second is a hazard: a path under no pack root resolves into the kernel's
+      `src/mud/` and dirties the worktree. Not a product gap: the requirements say *"with title and the wizard flag
+      (staged)"*, and the staging is W6's.
+12. **D16's census.** Every view in D16's table exists at its path except `shell/token.yaml`, which W2 creates.
+    - *`court decide`* **casts**. `CourtDecideController` → `CourtApi.decide(case, verdict, duration)`: *"the jury
+      pool decides … uphold … lift … vary"* (`api/court.ts:229-238`) enters the verdict itself, so it is marked as
+      D16 said it would be. The advisory juror's vote is `poll vote` on the jury's poll, already marked.
+    - *`chat`* ⚠ The line-sending form is the **view's own fallthrough**: `chat <channel> <message>` →
+      `ChatPostController` is the view-level `controller` with `fallthrough: true` and args `channel` and `message`.
+      No subcommand exists to carry the key. A fallthrough reads the **view's** key, as `compellableFor(undefined)`
+      does (`lib/command/CommandDefinition.ts:378-381`). But a view-level `agents: refused` would also refuse every
+      open subcommand, because a subcommand's key only overrides when present. → D16 and W4: the key takes **two
+      values, `refused | allowed`**, the same shape as `compellable: never | consent` (P12). `chat` carries
+      `agents: refused` at the view, and each open subcommand (`list join leave mute unmute who on history anonymity
+      promote`) carries `agents: allowed`. `lint:view-keys` pins both values.
+    - *Emotes* reach the dispatcher in **two places, not three**. Bare and sigil emotes share one inline branch,
+      `CommandGiver._runChain`'s no-affordance fallback (`lib/command/CommandGiver.ts:1479-1530`): a catalog hit runs
+      `speaker.emote(…)`, and a sigil miss (`parsed.emotePrefixed`, set by `parsers/msh.ts:35`, `:58`) runs
+      `emoteFree`. Neither path has a view or a controller. `emote <text>` is an ordinary view (`EmoteController`).
+      → W4 asks the `emote` view's `agentsFor` once, at the top of that branch, as D16 says.
+    - *Help* prints `compellable` in `CommandDefinition.getHelpText` in two places: `:577-581` (view-level, verbs with
+      no subcommands) and `:604` (per subcommand). Both read the module constant `COMPELLABLE_LINE` (`:713`), and the
+      agents line goes beside them.
+    - *Packs:* `grep -rlE "vote|ballot" …/cmd/` outside platform finds nothing. No pack ships a speech or combat
+      view. `water`'s `social/pilot` (*"Pay a pilot for what they know"*) and arcana's `magic/*` are not playing in
+      D16's sense. Nothing to mark.
+    - ⚠ *Two table rows to reread at review* (lens 4, not changed here). `soul.yaml` is the emote **catalogue**
+      (*"list / show / search … make / edit / delete … for the soul committee"*), which is operating and
+      administering, not emoting. `hail.yaml` is *"Signal a sail in sight, or the harbor office"*, a harbor act. W4
+      marks them as the table says unless the owner rules otherwise.
+
 ### W1 — versions, and the content row as YAML (D8, D14)
 
 `packages/types/src/index.ts` (N12, `CMS_ABSENT_VERSION`) → `pnpm -C packages/types build`. `CmsLogic`: the version
@@ -720,6 +881,10 @@ section. `api/cms.ts`: the signature and `CmsError`'s `stale` code + `version`. 
 adopt the result's, and show the stale refusal inline (the same message string). The in-game callers of
 `CmsApi.write`, if any (`grep -rn "CmsApi.write"`), pass the version they read. D14's row form: `form` on the read
 route and the write request, the YAML render and parse in `CmsLogic`.
+
+⚠ W0.10: `_writeContent` refuses a path with no row, so a YAML write at the absent version creates through
+`TemplateApi.writeTemplate` (the shell's gated create door), not `saveTemplate`. The mudlib has no public YAML
+emitter: `CmsLogic` does `import YAML from 'yaml'`, as `PackLogic` does.
 
 **Tests:** `CmsLogic` unit — per backend: read→write passes and returns a new version; a second write with the old
 one is `stale` with the current version; a write by another door (`TemplateApi.saveTemplate`, `DocumentApi.save`, a
@@ -741,6 +906,14 @@ words of every line are the requirements' transcript, the drafted block included
 (`token-name-taken`); `mine` returns expired tokens, marked, and not revoked ones.
 `revoke`'s socket close is a stub until W4 (no token socket exists yet) — write the call, test it in W4.
 
+⚠ W0.3: `DocumentApi.findByKey` and `listOfKind` serve a `secret` kind to anyone `/platform`'s public readers admit,
+so both skip secret kinds in the logic and `accessTokensOf` reads through the private impl. ⚠ W0.6: `--expires` is
+`type: string`, parsed in the controller and worded by `token` rows (`type: duration`'s shared `bad-duration` row is
+not the transcript's line), and `y · year · years` is added to `DURATION_UNITS` so `3y` reaches the cap line.
+⚠ W0.9: the date and *ago* words go on `AccessToken`; record the time zone. ⚠ W0.10: Rodney's `tell` takes no tags,
+so Rodney is untouched (a deferred seam). ⚠ W0.4: the `record:never` skip goes beside `RecordLogic.ts:267`, and the
+tag joins `MessageApi`'s tag table.
+
 **Tests:** `AccessToken` unit (`covers` segment-wise: `/world/lot-7` does not cover `/world/lot-70`; scopes;
 expiry); logic unit under `test-bootstrap` — issue shows a secret once and stores no secret (scan the stored
 document and the frame store for the secret string); `mine` never returns one; revoke → `admit` refuses `revoked`
@@ -758,6 +931,10 @@ call sites (D5), the four title-predicate lines in `AccessRegistry`, `EvalContro
 `Refusal` to 403 `{ error: 'denied', reason, message }` (the row's words); `AuthoringEvent.agent` +
 `schema/authoring_events.yaml` + `pnpm gen:schema`; `ProvenanceLogic` (the mark; D4's key if W0 says so); the source
 write's `recordAuthoring` and the `StudioLogic` double; the five CMS routes move to `requireCaller`.
+
+⚠ W0.1: two players **do** collapse (every character's row is `/platform/agent/PrimaryAvatar`), and every reader
+already expects an identity, so `actingAuthorPath` switches to `getIdentityPath()`. The MR notes the `authoring_events`
+wipe.
 
 **Tests:** a token call with its character loaded answers each op as that character's session does; with the
 character **not** loaded, every op is denied (the bridge's rule, unchanged), and a token for character B does not
@@ -783,6 +960,14 @@ writes the trees as its character, marked`.
 `CommandDefinition.agentsFor`, the dispatcher's refusal, the reason row, the help line, and the key on every view
 in D16's table; `revoke` closes sockets; `Stuff.standsWithin` and the gate's call to it; the
 `jurisdictionBound` plant **only if** W0's spike passed.
+
+⚠ W0.2: **the spike failed**: every verb was denied at its own freshly cloned controller (`onCreate`). No plant;
+the extent is `handleCommand`'s `standsWithin` check plus D5's title narrowing. ⚠ W0.5: `standsWithin` walks raw
+targets (unwrap each hop) and is `@Final`. ⚠ W0.10/D15: the inbound types a token connection takes are `command`,
+`prompt-response`, `prompt-cancel` and `ping`. ⚠ W0.12: the `agents` key takes `refused | allowed` (a subcommand's
+`allowed` opens it under a refused view; `chat` needs it for its fallthrough line form). Bare and sigil emotes meet in
+one branch (`CommandGiver.ts:1479-1530`). The help line goes beside `COMPELLABLE_LINE` (`CommandDefinition.ts:577`,
+`:604`). `soul` and `hail` are flagged for a lens-4 reread.
 
 **Tests:** a wire file `packages/wire/tests/access-token-run.dirty.wire.test.ts` using a raw `ws` socket with the
 header: no body in the world → connect → a bystander `standIn` at the place sees the arrival; `look` answers; kill
@@ -815,6 +1000,10 @@ files (D11), D15's question and long-act handling in `Tools.ts` over `GameConnec
 Tool schemas follow the requirements' table (`tree` is an enum of the three words). Descriptions are drafted from
 its *does* column and listed in the MR description for the owner's read at review (G7).
 
+⚠ W0.7: SDK **1.32.2** and zod **4.6.7** (peer `^3.25 || ^4.0`). Use `registerTool` (`tool` is deprecated).
+`StdioClientTransport` passes the child only `HOME LOGNAME PATH SHELL TERM USER` plus `env`, so the drive passes
+`SAXONBERG_URL` and `SAXONBERG_TOKEN` explicitly. A prompt is answered with `prompt-response`.
+
 **Tests:** `packages/mcp` vitest — `Prose` gives every transcript line verbatim from its reason code, the drafted
 block included; a `Rest` error of each status maps to the right line; a fake socket proves D15 (a prompt returns the
 question and the next call is sent as its answer; a silent 60 s — the cap injected as a parameter, 50 ms in the test
@@ -834,6 +1023,11 @@ token arm; the *requires an in-world Avatar* sentence), `connection.md` (the bea
 (the kind, the transport), `testing.md` (`GameConnection`; driving through the MCP). Leave
 `CLAUDE.md`'s index line to the sweep. Open the MR with: the `authoring_events` note (D4), the tool descriptions
 (G7), D16's help line and its *not marked* list, and the list under *Risks & opens*.
+
+⚠ W0.11: step 3 edits the annex lot (`/world/testbed/annex/place/lot`, staged with `parcels: [ANNEX]`, extent
+`/world/testbed/annex`). Step 10 has **no ready code file**: the PM's `/platform` title covers no kernel `.ts` (no
+folder-class row on the path), and the annex has no code. Pick a staging (a terminus district with a `src/` file, or
+a new file under a pack root, never under no root) and record it.
 
 **Commit:** `test(mcp): the drive through the MCP, the walk` and `docs(mcp): …`.
 
@@ -957,7 +1151,7 @@ WIRE_KEEP_WORLD=1 WIRE_PORT=2013` and reboot only when source changed. `pnpm tes
 |---|---|---|
 | the mark on other ledgers (G5, ruled: later) | `ExecutionContextApi.getActingAgent()`, carried by every continuation; every ledger row already stamps `actId` | game-mcp-slate § 4, a new item |
 | a server-side confirmation for grave acts | `AccessTokenApi.admit` | game-mcp-slate § 4.2 (already there) |
-| the engine-held extent for `run` (if the spike fails) | the command root's `jurisdictionBound` | game-mcp-slate § 4, with the spike's findings |
+| the engine-held extent for `run` — ⚠ **the W0 spike failed** (W0.2): every verb under a bound is denied at its own cloned controller (`onCreate`; a controller is `place`, its identity a kernel row, stamped before register) | the command root's `jurisdictionBound`; a controller's boundary role | game-mcp-slate § 4, with the spike's findings |
 | versions for the Studio and the shell's writes | `CmsLogic`'s version function and serial section | cms-slate |
 | tombstone retention (revoked token documents) | `wipedWithAccounts` clears them nightly today | game-mcp-slate § 4.1 |
 | Rodney's tokens on this store; `rodney token`'s secret out of the frame store (if not one line) | `AccessTokenApi`; the `record:never` tag | the-show-as-a-pack-slate |
