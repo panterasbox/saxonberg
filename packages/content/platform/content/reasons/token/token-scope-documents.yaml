@@ -1,0 +1,5 @@
+# A document write through a token without `write:document` (D5). The MCP
+# says it after "Not saved: ".
+facts: {}
+says: "this token cannot write documents."
+topic: shell.error

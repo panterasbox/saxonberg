@@ -1,0 +1,69 @@
+# ⭐ `token` — your access tokens (the MCP build): the grants that let your
+# own tools — an MCP program beside your agent — act as this character.
+# Out of the fiction, like `client-layout`: innate, every person, anywhere.
+# Bare `token` lists. The secret `token issue` shows is shown ONCE and kept
+# nowhere — not in your scrollback, not in `recall`.
+verbs: [token]
+category: shell
+controller: /platform/idea/cmd/shell/token/TokenListController
+description: "Issue, list and revoke your access tokens"
+help: |
+  An access token lets your own tools — an MCP program beside your agent —
+  act as this character: read and write what you may, check what broke, and
+  run commands. Never more than you could do by typing, and only where its
+  extent reaches.
+
+    token issue <name>    make one; its secret is shown once
+    token list            your tokens (never a secret)
+    token revoke <name>   it stops working at once
+
+  Scopes, comma-separated (`--scope`, default `read`):
+    read             browse and read the trees, see what broke
+    write:content    write content rows
+    write:document   write documents
+    write:source     write code — only where you hold title and the wizard flag
+    run              run commands as you
+
+  `--extent <path>` keeps it to one place (default: everywhere you reach).
+  `--expires <duration>` — 30d by default, a year at most.
+
+  The secret is for your own tools — never give it to anyone. An expired
+  token stays on your list until you revoke it.
+examples:
+  - cmd: token issue laptop --scope read,write:content,run --extent /world/hinkley/lot-7 --expires 30d
+    note: A token for your laptop's agent, kept to one lot
+  - cmd: token list
+    note: Your tokens, their scopes, extent and expiry
+  - cmd: token revoke laptop
+    note: It stops working now
+subcommands:
+  issue:
+    controller: /platform/idea/cmd/shell/token/TokenIssueController
+    description: "Make a token and show its secret once"
+    args:
+      - name: name
+        type: string
+        required: true
+    options:
+      scope:
+        type: string
+        field: scope
+        description: "What it may do, comma-separated: read, write:content, write:document, write:source, run (default read)"
+      extent:
+        type: string
+        field: extent
+        description: "The path it reaches within (default: everywhere you reach)"
+      expires:
+        type: string
+        field: expires
+        description: "How long it lasts, like 30d (default 30d, at most a year)"
+  list:
+    controller: /platform/idea/cmd/shell/token/TokenListController
+    description: "Your tokens: name, scopes, extent, expiry, last used"
+  revoke:
+    controller: /platform/idea/cmd/shell/token/TokenRevokeController
+    description: "Revoke a token; it stops working at once"
+    args:
+      - name: name
+        type: string
+        required: true
