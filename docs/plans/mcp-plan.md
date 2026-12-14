@@ -1037,6 +1037,16 @@ its character's body` and `feat(command): a view can refuse agents`.
 
 ### W5 — the MCP program (D11, D14, D15)
 
+> ✅ **W5 done.** `packages/mcp`: `GameConnection` (moved out of `Session`, which extends it through three protected
+> hooks — `intercept`, `onCommandStart`, `onProseRead` — no Risk 10 fallback), `Rest`, `Prose`, `Tools` (an `Agent`
+> holding D15's state), `main`; 45 unit tests; a first cut of `mcp.dirty.wire.test.ts` (the five tools, green twice).
+> Decided: the dispatch slot is a FIFO (`dispatch()`; `cmd()` keeps one-in-flight), so a `run` mid-act is sent as typed;
+> a `run` answers every line since the last take (ambient lines too), and a door/agent refusal REPLACES the game's
+> fragment line with the prefixed one; outcome = the result's `isError` (no status word); code that did not reload is
+> *Saved, but not live*, content/documents always *live*; read/tree/diagnostics failures say *Refused:*, write failures
+> *Not saved:*, a 401 always *Refused:*; `diagnostics`' `tree` is accepted and unused (the filter has no tree). Surprise:
+> `--import tsx` resolves from the cwd, so the program runs from `packages/mcp` (README gives the repo-root form).
+
 Merge master first (`session.ts` moved in `build/alpha-places`). Create `packages/mcp` (`package.json` with
 `exports: { "./connection": "./src/GameConnection.ts" }`, `tsconfig.json`, `README.md` with the two-line setup for
 Claude Code). **Move** `Session`'s client half out of `packages/wire/src/harness/session.ts` into
