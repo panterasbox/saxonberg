@@ -241,7 +241,7 @@ mechanics at promotion.
 2. **Expression** — a species is a row naming its kind; a creature is identifiable by writing its marks, and its ancestors'
    marks come free. A new sense or capability is the only kernel change.
 3. **Immersion / participation** — the fiction never names what you could not know, and never marks your mistake; a channel
-   cannot see a body, so it names none. The naturalist becomes a role (guide, appraiser); Q1(b) makes teaching one.
+   cannot see a body, so it names none. The naturalist becomes a role (guide, appraiser); a player's way to tell is the follow-up.
 4. **Values** — diversity, not fairness: bodies differ by physics and pay for it. Personality as biology is refused: a people's
    seed is light, lateral, never a vice, and fades — you become what you do.
 5. **Continuity** — a body, its senses and its marks hold in every epoch; instruments are higher rungs of the same reading.
