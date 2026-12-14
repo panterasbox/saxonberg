@@ -881,6 +881,14 @@ cannot reach the transcript's line through `type: duration`; `chat`'s line form 
 
 ### W1 — versions, and the content row as YAML (D8, D14)
 
+> ✅ **W1 done** (`e80683edb0`). Version = 12-hex sha256 over the raw row (`class`, `extends`, `abstract`, `data`),
+> `{kind, data}` or the file's bytes, with sorted-key JSON; `CMS_ABSENT_VERSION = 'new'`. The write runs the read gate
+> first (a stale refusal never shows a version to someone who cannot read), then compares inside a per-`backend:path`
+> queue on `CmsLogic`. YAML is the whole row (only `class`, `extends`, `abstract`, `data`); a create goes through
+> `writeTemplate`; the JSON form cannot create. A `TemplateError` is now 400 `invalid`, not 500. Surprise: nine wire
+> tests posted unversioned writes and now stat or read first (not yet run — W6's world). For review: a row deleted
+> since the read says *"(now version new)"*; the editor has no reload button on a stale save (reopen the file).
+
 `packages/types/src/index.ts` (N12, `CMS_ABSENT_VERSION`) → `pnpm -C packages/types build`. `CmsLogic`: the version
 function; `read`/`stat`/`listTree` return it; `write(backend, path, body, version)` compares inside the serial
 section. `api/cms.ts`: the signature and `CmsError`'s `stale` code + `version`. `CmsRoutes`: pass `body.version`,
