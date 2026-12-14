@@ -745,9 +745,11 @@ suite('hiring — an ad, an application (W2)', () => {
           opened = true;
         }
         const said = (await say(iffy, 'bank')).text;
-        const held = /Your balance is (\d+) zorkmids?/.exec(said)?.[1];
+        // ⚠ #215: a balance reads in hundredths (`2.01 zorkmids`) since the
+        // ledger counts them — read it whole or decimal, return hundredths.
+        const held = /Your balance is (\d+(?:\.\d+)?) zorkmids?/.exec(said)?.[1];
         expect(held, said).toBeDefined();
-        return Number(held);
+        return Math.round(Number(held) * 100);
       };
       const before = await balance();
 
@@ -764,12 +766,13 @@ suite('hiring — an ad, an application (W2)', () => {
       expectOk(off.r);
       expect(off.text, off.text).toContain("You clock off at Pantera's Box Studios. The wage settles to your account");
       const after = await balance();
-      // About 2z: the rate times the game-hours stood (the clock may run a little past two).
-      expect(after - before, `before ${before}, after ${after}`).toBeGreaterThanOrEqual(2);
-      expect(after - before, `before ${before}, after ${after}`).toBeLessThanOrEqual(3);
+      // About 2z (200 hundredths): the rate times the game-hours stood (the
+      // clock may run a little past two).
+      expect(after - before, `before ${before}, after ${after} (hundredths)`).toBeGreaterThanOrEqual(200);
+      expect(after - before, `before ${before}, after ${after} (hundredths)`).toBeLessThanOrEqual(300);
       iffy.close();
       iffy = await Session.open(handle, { startLocation: MARKET });
-      note(`step 15: Iffy appointed show moderator, clocked on from the lounge, paid ${after - before}z for two game-hours`);
+      note(`step 15: Iffy appointed show moderator, clocked on from the lounge, paid ${((after - before) / 100).toFixed(2)}z for two game-hours`);
     }, 240_000);
   });
   /**

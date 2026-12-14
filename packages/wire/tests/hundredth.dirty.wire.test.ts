@@ -65,6 +65,7 @@ import {
   HALL,
   SHOP,
   realMsFor,
+  owe,
 } from '../src/harness';
 
 
@@ -141,6 +142,26 @@ async function say(s: Session, text: string): Promise<string> {
 async function raw(s: Session, text: string): Promise<string> {
   await s.drainProse();
   return plain(await (await s.cmd(text)).said());
+}
+
+/**
+ * The house `keeper` is proprietor of, by id — staging (a minted house has no
+ * row path), read by the founder's `eval`.
+ */
+async function stallOf(keeper: string): Promise<string> {
+  const gov = await Session.open('founder', { startLocation: SQUARE, committees: ['/world/terminus'], wizard: true });
+  try {
+    const said = await raw(
+      gov,
+      `eval --parcel /world/terminus JSON.stringify(EmploymentApi.businessOfProprietor(PlayerApi.findAvatarByName('${keeper}'))?.stuffId ?? null)`,
+    );
+    const m = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m.exec(said);
+    const id = m ? (JSON.parse(JSON.parse(m[1]!) as string) as string | null) : null;
+    if (!id) throw new Error(`stallOf(${keeper}): eval said ${said.slice(-300)}`);
+    return id;
+  } finally {
+    gov.close();
+  }
 }
 
 /** Sign out and let the sign-out land before anything else happens. */
@@ -369,6 +390,9 @@ suite.skip('the hundredth', () => {
     const s = await at(KEEPER, SQUARE);
     const w = await at(WORKER, SQUARE);
     expect(await say(s, 'house draw 2')).toMatch(/^You draw 2 zorkmids from the business into your own account/);
+    // ⭐ money-sweep Q3: `house payroll` pays only what the house owes, so the
+    // wage stands on the stall's book first (a minted house: found by id).
+    await owe(`#${await stallOf(KEEPER)}`, w, 3);
     const paid = await say(s, `house payroll ${WORKER} 3`);
     log('payroll', paid);
     expect(paid).toMatch(/^You pay .* a wage of 3 zorkmids\.$/);

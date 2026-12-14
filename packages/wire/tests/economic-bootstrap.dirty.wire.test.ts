@@ -13,6 +13,7 @@ import {
   expectNote,
   expectRefused,
   detailOf,
+  owe,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -242,6 +243,10 @@ describe('3. the first wage discharges the Note', () => {
     expectOk(await a.cmd('introduce'));
     expectOk(await founder.cmd(`house appoint me to officer at ${COUNTING_HOUSES}`));
     expectOk(await founder.cmd(`house appoint ${aName} to teller at ${COUNTING_HOUSES}`));
+    // ⭐ money-sweep Q3: `house payroll` pays only up to what the house owes
+    // the worker, so the wage stands on the book first — as a shift the
+    // house could not pay would have left it.
+    await owe(COUNTING_HOUSES, a, 5);
     const paid = await founder.prose(`house payroll ${aName} 5`);
     expect(paid).toMatch(/You pay .* a wage of 5 zorkmids/);
     const heard = await a.prose('wallet');
@@ -406,6 +411,9 @@ describe('8. a house cannot meet payroll', () => {
     // house refuses — and the wage is owed, not forgotten.
     // The founder is in the hall (step 7 walked them back).
     expect(await founder.prose('look')).toMatch(/banking hall/i);
+    // ⭐ money-sweep Q3: the wage is owed first (payroll pays only arrears),
+    // then paying it meets a house that cannot.
+    await owe(COUNTING_HOUSES, a, 100000);
     const refused = await founder.cmd(`house payroll ${aName} 100000`);
     expect(refused.status).not.toBe('ok');
     const said = await founder.prose(`house payroll ${aName} 100000`);

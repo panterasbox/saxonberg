@@ -915,6 +915,24 @@ export async function forceSnapshot(scope: string, owner: string, state: unknown
   if (!res.ok) throw new Error(`forceSnapshot('${scope}', '${owner}') failed (${res.status}): ${await res.text()}`);
 }
 
+/**
+ * ⭐ Stand a wage the house OWES `worker` on its book, `units` whole zorkmids
+ * (money-sweep Q3): `house payroll` pays only someone on the roster and only
+ * up to the arrears standing for them, so a drive that pays a wage by hand
+ * stands the debt first — as a shift the house could not pay would have.
+ * `house` is a path or `#<id>` (a minted house has only an id). The arrear
+ * is keyed by the worker's identity, `/platform/agent/Avatar/<playerId>`.
+ */
+export async function owe(house: string, worker: Session, units: number): Promise<void> {
+  if (!worker.playerId) throw new Error(`owe: ${worker.handle} has not entered the world`);
+  const at = await worldClockNow();
+  await stage(house, 'addPayrollArrear', {
+    workerKey: `/platform/agent/Avatar/${worker.playerId}`,
+    amountMinor: Math.round(units * 100),
+    at,
+  });
+}
+
 /* ──────────────────────── a long-lived world ──────────────────────── */
 
 /**
