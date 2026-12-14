@@ -373,6 +373,9 @@ describe('CmsApi — content backend', () => {
   it('write denied by can() throws CmsError(denied)', async () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(false);
     vi.spyOn(AccessApi, 'canMutateZone').mockResolvedValue(false);
+    // A row with no single live instance is answered by the row's own
+    // title (money-sweep W8: a kind's row, e.g. coin) — deny that too.
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
     await expect(
       CmsApi.write('content', '/cmstest/alpha', JSON.stringify({ hp: 1 }))
     ).rejects.toBeInstanceOf(CmsError);
