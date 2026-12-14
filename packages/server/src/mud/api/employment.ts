@@ -382,6 +382,19 @@ export class EmploymentApi {
   }
 
   /**
+   * ⭐⭐ **Who holds an organization's seat, on the durable record**
+   * (bodies plan B7, D127) — the un-ended appointments at the seat, unioned
+   * with live holders who have no record, as identity paths. A holder who
+   * is signed out is still one (`holdersOf` reads live bodies only). The
+   * same set the roster's members and the front page's count read. Gated
+   * to the vote substrate, which reads a body's roll through it.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'))
+  public static rollOf(organizationPath: string, positionKey: string): Promise<string[]> {
+    return logic().rollOf(organizationPath, positionKey);
+  }
+
+  /**
    * ⭐⭐ **An organization's roster, as the acting person may read it**
    * (hiring D7): for a guild, its members from the durable record — each
    * with since when and the kinds of work they said they want — and the

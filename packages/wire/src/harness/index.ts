@@ -73,6 +73,7 @@ export {
   WIRE_STOP_GRACE,
   lastShutdownReport,
   stageStandingHistory,
+  stageStanding,
   resetArchiveFixture,
   runArchiveTool,
   setSharesAside,

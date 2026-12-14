@@ -40,13 +40,22 @@ import type { CollectionPolicy } from './CollectionPolicy';
  */
 export type ResetKeepDerivation = 'declared-document-kinds';
 
+/**
+ * ⭐ A `wipe-except` filter written out: an equality on fields the rows
+ * themselves carry — a marker no other module owns (floor D32:
+ * `{ wipedWithAccounts: null }` keeps every row without the marker, which
+ * Mongo's `null` matches as absent). Scalars and `null` only: no operator,
+ * so the reset's `$nor` stays the one inversion.
+ */
+export type ResetKeepFilter = Readonly<Record<string, string | number | boolean | null>>;
+
 /** What the nightly reset does to one collection, as authored. */
 export type SchemaReset =
   | { readonly verb: 'wipe' }
   | { readonly verb: 'keep'; readonly because: string }
   | {
       readonly verb: 'wipe-except';
-      readonly keep: ResetKeepDerivation;
+      readonly keep: ResetKeepDerivation | ResetKeepFilter;
       readonly because: string;
     };
 
@@ -326,9 +335,24 @@ export class SchemaDoc {
     if (verb === 'keep') return { verb: 'keep', because: because.trim() };
 
     const keep = map.keep;
+    if (keep !== null && typeof keep === 'object' && !Array.isArray(keep)) {
+      const entries = Object.entries(keep as Record<string, unknown>);
+      const plain = (v: unknown): boolean =>
+        v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
+      if (entries.length === 0 || entries.some(([k, v]) => k.startsWith('$') || !plain(v))) {
+        return fail(
+          '`reset.keep` as a filter is an equality on fields — scalars or null, no operators'
+        );
+      }
+      return {
+        verb: 'wipe-except',
+        keep: Object.fromEntries(entries) as ResetKeepFilter,
+        because: because.trim(),
+      };
+    }
     if (typeof keep !== 'string' || !KEEP_DERIVATIONS.includes(keep)) {
       return fail(
-        `\`reset.keep\` must name a known derivation — one of ${KEEP_DERIVATIONS.join(', ')}`
+        `\`reset.keep\` must name a known derivation — one of ${KEEP_DERIVATIONS.join(', ')} — or be an equality filter`
       );
     }
     return {

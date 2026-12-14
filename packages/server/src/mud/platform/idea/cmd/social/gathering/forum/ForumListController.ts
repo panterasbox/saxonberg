@@ -4,6 +4,7 @@
 
 import type { CommandContext } from '../../../../../../api/command';
 import { Mml } from '../../../../../../api/mml';
+import { SubjectApi } from '../../../../../../api/subject';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import type { SubjectSubscriber } from '../../../../../../lib/forum/SubjectSubscriber';
 import type { CommandGiver } from '../../../../../../lib/command/CommandGiver';
@@ -20,9 +21,9 @@ export default class ForumListController extends ForumControllerBase {
       return;
     }
     const lines = ['Boards:'];
-    for (const { subject } of boards) {
-      const audience = subject.isOpen() ? 'open' : 'members';
-      lines.push(`  ${subject.getTitle()}  [${audience}]`);
+    for (const { subject, organizer } of boards) {
+      const readers = await SubjectApi.readersWord(subject.getPath());
+      lines.push(`  ${subject.getPath()}  [${readers}]${organizer === 'ordered' ? '  (ordered)' : ''}`);
     }
     this.send(context, Mml.fromMarkup(`\n${lines.join('\n')}\n`));
   }

@@ -92,7 +92,7 @@ const RAG = '/stuff/thing/rag';
 /** The office `reserve override` asks for (`requiresGovernor`). */
 const GOVERNOR = 'central-bank-governor';
 /** The three scoring services' collections: what an idle world must not touch. */
-const SCORING = /^\S+ (participation|participation_events|renown|renown_events|producer|labor_events)$/;
+const SCORING = /^\S+ (consumer|consumer_events|renown|renown_events|producer|labor_events)$/;
 /** One scheduled scoring pass, and a margin. */
 const PASS_MS = 65_000;
 
@@ -131,7 +131,7 @@ const sumWhere = (ops: Record<string, number>, re: RegExp): number =>
  * is its ops per command typed in the working phase.
  */
 const PATHS: Record<string, RegExp> = {
-  'H1 taps dedup': /^find (participation_events|labor_events)$/,
+  'H1 taps dedup': /^find (consumer_events|labor_events)$/,
   'H2 accounts and ledger': /^find (bank_accounts|bank_ledger)$/,
   'H3 competence bands': /^find transcripts$/,
   'H4 chattel place and stamp': /^(find|save|saveMany) (chattel|chattel_events)$/,
@@ -287,11 +287,15 @@ async function evalSelf(s: Session, expr: string): Promise<string> {
 async function participationOf(s: Session): Promise<number> {
   return Number(await evalSelf(s, 'StandingApi.participationOf(self.getIdentityPath())'));
 }
-/** `standing`'s play band and its presence line. */
+/**
+ * The play band `s`'s person reads under, and `standing`'s presence line.
+ * ⭐ `standing` prints no band since the floor build (G15: *Play: the grant
+ * only*), so the band is read where the roster reads it.
+ */
 async function standingOf(s: Session): Promise<{ band: string; presence: string; prose: string }> {
   const prose = await s.prose('standing');
   return {
-    band: /Play \(engagement\): ([^.\n]+)\./.exec(prose)?.[1]?.trim() ?? '?',
+    band: String(await evalSelf(s, "StandingApi.bandOf(self.getIdentityPath(), 'consumer').name")),
     presence: /You (have not yet shown up|show up and take part)/.exec(prose)?.[0] ?? '?',
     prose,
   };
@@ -355,7 +359,7 @@ suite('2 — a long-lived, quiet world', () => {
     // "No round trips beyond a constant" (the requirement): the passes
     // write nothing, and what is left does not scale with the 200 — a
     // whole-history pass was ~600 ops a service a minute.
-    const passWrites = sumWhere(ops, /^(save|saveMany) (participation|renown|producer)$/);
+    const passWrites = sumWhere(ops, /^(save|saveMany) (consumer|renown|producer)$/);
     claim(
       '2a idle scoring is constant',
       passWrites === 0 && measured.idleScoringOps <= 10,
@@ -363,7 +367,7 @@ suite('2 — a long-lived, quiet world', () => {
     );
   }, 600_000);
 
-  it('2b — one player acts across a pass: only that player is re-scored, and reads their own participation', async () => {
+  it('2b — one player acts across a pass: a pass stays cheap, and acting mints no participation (floor D28)', async () => {
     const p = await standIn(ROOM, 'dbp-one', { wizard: true, committees: [TESTBED] });
     try {
       const a = await stats();
@@ -381,13 +385,14 @@ suite('2 — a long-lived, quiet world', () => {
       say(`2b: one player, three lines, ~two passes → scoring ops ${measured.actingScoringOps} ${JSON.stringify(measured.actingScoringByOp)}`);
       // The PASSES' cost, not the acts': a player's own appends
       // (`save *_events`, the dedup reads) are what acting is.
-      const passOps = sumWhere(ops, /^(saveMany|save) (participation|renown|producer)$|^find (participation|renown|producer)$/) +
-        sumWhere(ops, /^find (participation_events|renown_events|labor_events)$/);
+      const passOps = sumWhere(ops, /^(saveMany|save) (consumer|renown|producer)$|^find (consumer|renown|producer)$/) +
+        sumWhere(ops, /^find (consumer_events|renown_events|labor_events)$/);
       claim('2b one act costs a few scoring ops', passOps <= 12, `${passOps} pass ops of ${measured.actingScoringOps} scoring ops (≤ 12)`);
       const st = await standingOf(p);
       const fig = await participationOf(p);
       say(`2b: standing "${st.presence}", play ${st.band}; participation by person ${fig.toFixed(3)}`);
-      claim('2b the player reads their own participation', fig > 0 && /show up and take part/.test(st.presence), `participation ${fig}, "${st.presence}"`);
+      // ⭐ The dispatch tap is gone (floor D28): acting writes no bucket.
+      claim('2b acting mints no participation', fig === 0 && /not yet shown up/.test(st.presence), `participation ${fig}, "${st.presence}"`);
     } finally {
       p.close();
     }
@@ -403,7 +408,7 @@ suite('4 — each person’s own standing, across death', () => {
   beforeAll(async () => {
     a = await standIn(ROOM, 'dbp-alice', { wizard: true, committees: [TESTBED] });
     b = await standIn(ROOM, 'dbp-bram', { wizard: true, committees: [TESTBED] });
-    // A participation row is one per person per bucket: short buckets, so
+    // A consumer-ledger row is one per person per bucket: short buckets, so
     // a death inside the step shows (db-performance D13). Restored in afterAll.
     expect(await founder.prose('config participation.bucketSeconds 2')).toMatch(/participation\.bucketSeconds/);
   }, 240_000);
@@ -414,7 +419,7 @@ suite('4 — each person’s own standing, across death', () => {
     b?.close();
   });
 
-  it('4 — two players read two figures; dying and acting as a shade continues one; the roster reads the person', async () => {
+  it('4 — two players act, die and act as a shade: no participation is minted; the roster reads the person', async () => {
     for (let i = 0; i < 5; i++) {
       await a.cmd(`say the first life, line ${i}`);
       await sleep(3_000);
@@ -425,7 +430,8 @@ suite('4 — each person’s own standing, across death', () => {
     const bLiving = await participationOf(b);
     const aStand = await standingOf(a);
     say(`4: alive — A ${aLiving.toFixed(3)} (${aStand.presence}, ${aStand.band}), B ${bLiving.toFixed(3)}`);
-    claim('4 two players are two figures', aLiving > 0 && bLiving > 0 && aLiving !== bLiving, `A ${aLiving}, B ${bLiving}`);
+    // ⭐ Acting mints no participation (floor D28) — alive or as a shade.
+    claim('4 acting alive mints nothing', aLiving === 0 && bLiving === 0, `A ${aLiving}, B ${bLiving}`);
 
     // Death: the body's own method through the eval receiver; the scheduler
     // performs the death outside the eval (mortality.spec.ts).
@@ -446,7 +452,7 @@ suite('4 — each person’s own standing, across death', () => {
     const aShade = await participationOf(a);
     const aShadeStand = await standingOf(a);
     say(`4: as a shade — A ${aShade.toFixed(3)} (${aShadeStand.presence}, ${aShadeStand.band})`);
-    claim('4 a shade continues the person', aShade > aLiving, `living ${aLiving} → shade ${aShade}`);
+    claim('4 acting as a shade mints nothing', aShade === 0, `living ${aLiving} → shade ${aShade}`);
 
     // The roster reads the person: logged out, A's band on the roster is
     // the band `standing` printed.
@@ -470,9 +476,9 @@ suite('4 — each person’s own standing, across death', () => {
       for (let i = 0; i < 3; i++) await parked.cmd('cockpit').catch(() => undefined);
       await sleep(1_000);
       const after = await stats();
-      const appended = sumWhere(opsBetween(before, after), /^(find|save) participation_events$/);
-      say(`4: three commands at the roster → participation ledger ops ${appended}`);
-      claim('4 a login screen earns nothing', appended === 0, `${appended} participation ledger ops from a login screen`);
+      const appended = sumWhere(opsBetween(before, after), /^(find|save) consumer_events$/);
+      say(`4: three commands at the roster → consumer-ledger ops ${appended}`);
+      claim('4 a login screen earns nothing', appended === 0, `${appended} consumer-ledger ops from a login screen`);
     } finally {
       parked.close();
     }

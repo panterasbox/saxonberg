@@ -1,0 +1,25 @@
+collection: consumer
+owner: ConsumerStanding
+ownerModule: /lib/standing/ConsumerStanding
+subsystem: consumer.md
+summary: >-
+  The materialized per-subject consumer standing — a rebuildable cache.
+purpose: |
+  The read-side aggregate over `consumer_events`: up to two rows per
+  subject. Scope `*` is the played figure (Compact-wide, decayed at read);
+  scope `grant` is the consumer grant (floor D29), a constant that never
+  decays. The column is otherwise shared with renown and producer standings.
+invariants:
+  - >-
+    Fully rebuildable from `consumer_events`.
+  - >-
+    SHADOW(skip) under the sandbox.
+sandbox:
+  verb: "shadow"
+  mode: "skip"
+reset: wipe
+indexes:
+  - keys: { subject: 1, scope: 1 }
+    why: |
+      The upsert key and the `warm()` load shape, shared with the other two
+      standing caches.

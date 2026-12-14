@@ -86,7 +86,11 @@ category — one module, one concept).
 - **`Office`** — an immutable value-object: `key` (stable slug),
   `displayName`, `branch`, `origin`, `createdBy`, and **`appointedBy`** — the key of
   the office that seats this one, or `null` for an **elected** seat
-  (`isElected()`). Accessors only, no persistence, no Stuff. There is
+  (`isElected()`); and **`electedIn`** — the path of the body whose vote
+  seats it (the three Speakers: `/compact/legislature`), or `null` — no
+  body's election seats it (the Prime Minister's is not built). A body's
+  `seat: { office }` is valid only in that body (floor audit #1, D213).
+  Accessors only, no persistence, no Stuff. There is
   **no `cardinality` and no `mustBeFilled`** field — every v1 office is
   singular, and a seat is held or vacant (§ Vacancy).
 - **`OfficeBranch`** = `executive | legislative` (+ `OFFICE_BRANCHES`).
@@ -106,7 +110,7 @@ category — one module, one concept).
   | key | displayName | branch | origin | appointedBy | createdBy |
   |---|---|---|---|---|---|
   | `prime-minister` | Prime Minister | executive | constituted | — (elected) | `constitution/IV.3` |
-  | `speaker-producer-house` | Speaker of the Producer House | legislative | constituted | — (elected) | `constitution/III.5` |
+  | `speaker-labor-house` | Speaker of the Labor House | legislative | constituted | — (elected) | `constitution/III.5` |
   | `speaker-capital-house` | Speaker of the Capital House | legislative | constituted | — (elected) | `constitution/III.5` |
   | `speaker-consumer-house` | Speaker of the Consumer House | legislative | constituted | — (elected) | `constitution/III.5` |
   | `central-bank-governor` | Governor of the Central Bank | executive | established | `prime-minister` | `offices-act/S.3` |
@@ -143,10 +147,16 @@ kind:
   whoever may exercise the office that seats it (the walk stops at a
   seat it has already walked, so `appointedBy` can never cycle). So a vacant
   Governorship still has a hand on `reserve`: the Prime Minister's.
-- **A vacant elected seat has no duties.** Nobody appoints it; seating
-  one is certifying its vote (the elections build). Until then a vacant
+- **A vacant elected seat has no duties.** Nobody appoints it; a vacant
   Speaker's seat is simply empty, and `holdsOffice` is false for
-  everybody.
+  everybody — so nobody certifies that house's counts early or holds them,
+  and the Prime Minister cannot stand in. **A house fills its own seat**
+  (the floor build, W6): nominations, a closing count, a ranked vote, and
+  `CompactApi.seatElected` at its close — see [floor.md](./floor.md)
+  § Elections of the Speakers. The Clerk of the Courts attests, and the
+  seating never waits on it. Which offices are the legislature's seats,
+  its executive and its attester is the legislature's **body** document's
+  declaration (`/compact/legislature`, floor.md), not code.
 
 `OfficeRegistry.holderOf` answers `seated` (the holder), `vacant`
 (`dutiesWith` — the appointing office's key, or `null` for an elected
@@ -245,8 +255,9 @@ untouched — any character, by play standing.
   whether this character is the one, with a line on what that means.
 - **The lock** (`CompactApi.designateCompactCharacter`): refused while the
   current Compact character is seated in an APPOINTED office
-  (`compact-seated`, naming it) or holds any conviction position
-  (`compact-vote-open` — a held stake is an open vote); an elected seat is
+  (`compact-seated`, naming it) or holds a position on an open floor vote
+  (`compact-vote-open` — `VoteApi.holdsOpenPosition`: a held ballot names
+  the character whose standing weighs it); an elected seat is
   no lock — the Prime Minister's seat held by rule follows the
   designation. Also `compact-no-account`
   (a guest), `compact-not-yours`, `compact-unchanged`. The write restamps
@@ -264,8 +275,9 @@ untouched — any character, by play standing.
   calls the same lock and relies on the first-character fallback; the
   ballot verb compares `CompactApi.compactCharacterOf(...)` with the voter
   before it casts. ⭐ That ballot is a `Ballot` on a `Vote` — the one vote
-  substrate ([votes.md](./votes.md)), whose weighted, continuous counting
-  rule is where `ConvictionApi.hold` folds in.
+  substrate ([votes.md](./votes.md)), counted by standing (`HouseCount`);
+  the conviction store folded into it (floor W1), and the lock asks
+  `VoteApi.holdsOpenPosition`.
 
 ## The Api / Logic surface
 
@@ -293,6 +305,14 @@ collapse the tier.)
   the Capital House (vacant)*). The roster (offices, branch, origin,
   current holder or vacancy) is **publicly readable** — governance is
   transparent by constitutional design (Art. VII).
+- **The elected seating** — `CompactApi.seatElected(officeKey, playerId,
+  electedBy)` (the floor build, D27, D86), gated to `FloorLogic`: the
+  Compact-character check and the same write `assignOffice` makes, then the
+  announcement through the one emitter of `Events.OfficeChanged`, worded by
+  `office-ticker-elected` (*The Capital House elected Wren as its
+  Speaker.* — `electedBy` names the body, which the office row cannot). An
+  appointed seat reaching it throws: nobody appoints an elected seat, and
+  nothing elects an appointed one.
 - **Gated mutations** — `CompactApi.assignOffice` / `vacateOffice` carry
   string-keyed `FromModule` narrow entries for
   `OfficeAssignController` / `OfficeVacateController` (string-keyed to
@@ -319,8 +339,10 @@ The `office` verb (the `governance` command category — controllers
 `OfficeListController` / `OfficeAssignController` /
 `OfficeVacateController` in `platform/idea/cmd/governance/`, the view in
 the platform pack's `cmd/governance/office.yaml`), afforded
-**universally** on `lib/character/Persona.ts` (every Avatar; the
-`group`-verb precedent):
+**universally** on `CitizenMixin` (`lib/governance/Citizen.ts` — every
+played body, a citizen of the Compact; moved off `Persona` with `court`,
+`committee`, `mod`, `conduct` and `government`, 2026-12-04; the floor's
+`bill`, `chamber` and `election` sit beside it):
 
 - `office list` (and bare `office`) — the **public** roster (any player).
   Each line reads `<Office> [<branch>/<origin>] — <holder>`, where the
@@ -431,19 +453,28 @@ actually refused — an ordinary command pays nothing for the lookup.
 
 ## Deferred
 
-- The **filling workflow** (investiture-by-bill, constructive
-  no-confidence, elections) — the democratic process by which the
-  constitution says offices are *really* filled.
+- The **filling workflow** for the executive (investiture-by-bill,
+  constructive no-confidence, the Prime Minister's election) — the
+  democratic process by which the constitution says offices are *really*
+  filled. The Speakers' elections shipped with the floor build
+  ([floor.md](./floor.md)).
 - **Sortition, panels, and any judiciary office** — a jury is a
   selection from a pool, not a seat (courts-slate); the pool itself is
   account tenure today ([court.md](./court.md)).
 - **Multi-seat bodies** (committees, boards) and any `body` cardinality.
 - **Authority consumption beyond the Governor** — the PM owning
   `archwizards` (the obvious next follow-on, the seat
-  [access.md](./access.md) deferred), a Speaker controlling a chamber's
-  floor. v1 ships the `holdsOffice` check surface those consult but wires
-  only the Governor.
-- **Chambers as populations**, **terms / tenure / term-limits**, and a
+  [access.md](./access.md) deferred). A Speaker's acts on the floor
+  (`chamber certify|hold|release`) ask `holdsOffice` since the floor build,
+  and the Speaker of the Capital House holds the pen over
+  `/compact/legislature/capital` through the organization
+  `/compact/legislature/organization/capital-house`, whose appointing
+  authority is the elected seat — so the pen follows the election with no
+  write, and the executive's override does not reach it (floor D84, D85;
+  [access.md](./access.md) § The house's pen). The Labor and Consumer
+  Speakers have no room or pen yet.
+- **Terms / tenure / term-limits** (the chambers shipped as the three
+  stocks' rolls — [floor.md](./floor.md)), and a
   *generic* "requires office X" validator. ⚠ **The condition this
   deferral named has been met**: the economic bootstrap shipped the
   second office-gated verb, and with it a second hand-written twin

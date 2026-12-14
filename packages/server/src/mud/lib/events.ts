@@ -172,11 +172,15 @@ export interface EventPayloads {
    */
   [Events.CourtVerdict]: CourtVerdictEvent;
   /**
-   * ⭐ An office changed hands (archive D6, P17), emitted only by
-   * `CompactLogic` from the appointment act (`office assign` / `office
-   * vacate`) — never from the registry write, so the harness's seats are
-   * silent. `line` is worded server-side by the `office-ticker-appointed`
-   * / `office-ticker-vacant` rows. The backend `BroadcastFeed` puts it on
+   * ⭐ An office changed hands (archive D6, P17). Two emitters:
+   * `CompactLogic` for the Compact's offices — the appointment act
+   * (`office assign` / `office vacate`) and a house seating its elected
+   * Speaker (floor D27) — and `FloorLogic` for a seat a body keeps itself,
+   * filled by its election (bodies D156; the owner's G-B6: *office
+   * appointments of any kind should be global events*). Never from the
+   * registry write, so the harness's seats are silent. `line` is
+   * worded server-side by the `office-ticker-appointed` /
+   * `office-ticker-vacant` / `office-ticker-elected` rows. The backend `BroadcastFeed` puts it on
    * every stream overlay's ticker (D37), exactly as a verdict; nothing
    * else is sent anything.
    */
@@ -185,7 +189,10 @@ export interface EventPayloads {
 
 /** Payload of {@link Events.OfficeChanged}. */
 export interface OfficeChangedEvent {
-  /** The office's key (its row at `/compact/offices/<key>`). */
+  /**
+   * The office's key (its row at `/compact/offices/<key>`) — or, for a seat
+   * a body keeps, `<body path>:<house key>` (`/guild/moderators:members`).
+   */
   officeKey: string;
   /** The new holder's player id, or `null` when the seat went vacant. */
   holderPlayerId: string | null;

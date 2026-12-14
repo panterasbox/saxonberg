@@ -337,13 +337,13 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       .split('\n')
       .map((l) => /^\s*(\S.*?)\s+\[/.exec(l)?.[1]?.toLowerCase())
       .filter((n): n is string => !!n);
-    expect(listed, text).toContain('help');
-    expect(listed, text).not.toContain('global');
-    expect(listed, text).not.toContain('chat');
-    // Retired is archived, never reaped: neither name answers a join.
+    // ⭐ A channel is listed by its subject's path (floor W2, D19).
+    expect(listed, text).toContain('/platform/help');
+    expect(listed.some((n) => /\/(global|chat)$/.test(n)), text).toBe(false);
+    // Neither retired name answers a join.
     for (const gone of ['global', 'chat']) {
       const join = await say(founder, `chat join ${gone}`, 300);
-      expect(join.text, join.text).toMatch(new RegExp(`No channel '${gone}'`, 'i'));
+      expect(join.text, join.text).toMatch(new RegExp(`No subject you can read is called ${gone}`, 'i'));
     }
     note('3 green: `chat list` shows Help; Global and Chat are gone and refuse a join (the restart is step 24)');
   }, 60_000);
@@ -600,7 +600,8 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(await founder.cmd(`mod mute --entry ${byLine} --lift`));
     live.splice(live.indexOf(byLine), 1);
     const board = `mglb${Date.now().toString(36)}`;
-    expectOk(await iffy.cmd(`forum make ${board}`));
+    expectOk(await iffy.cmd(`subject make ${board}`));
+    expectOk(await iffy.cmd(`forum on ${board}`));
 
     const act = await say(founder, `mod mute ${iffyName} --realm --emote-only --for 1h`);
     expectOk(act.r);
@@ -764,7 +765,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(await dee.cmd('introduce'));
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
     // Dee as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
-    expectOk(await founder.cmd(`house appoint ${deeName} to member at /world/saxonberg/guild-hall/idea/the-moderators-guild`));
+    expectOk(await founder.cmd(`house appoint ${deeName} to member at /guild/moderators`));
     expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
 
     const sentence = await say(dee, `mod ban ${beaName} --account --for 3d --yes`);

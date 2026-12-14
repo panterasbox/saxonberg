@@ -43,7 +43,7 @@ export default class OfficeCatalogue extends DocumentCatalogue<Office> {
   /** Validate an office row at `path` (the installer's validator too); throws naming what is wrong. */
   public parse(data: Record<string, unknown>, path: string): Office {
     const key = path.slice(path.lastIndexOf('/') + 1);
-    const { name, branch, origin, appointedBy, createdBy, keeps } = data;
+    const { name, branch, origin, appointedBy, createdBy, keeps, electedIn } = data;
     if (typeof name !== 'string' || name.trim() === '') throw new Error(`office '${path}': no name`);
     if (!OFFICE_BRANCHES.includes(branch as OfficeBranch)) {
       throw new Error(`office '${path}': branch '${String(branch)}' is not one of ${OFFICE_BRANCHES.join('|')}`);
@@ -60,6 +60,22 @@ export default class OfficeCatalogue extends DocumentCatalogue<Office> {
     if (keeps !== undefined && (!Array.isArray(keeps) || !keeps.every((k) => k === 'fund' || k === 'make' || k === 'play'))) {
       throw new Error(`office '${path}': keeps must list chambers (fund · make · play)`);
     }
-    return new Office(key, name, branch as OfficeBranch, origin as OfficeOrigin, appointedBy ?? null, createdBy, (keeps as string[] | undefined) ?? []);
+    // ⭐ D213: the body whose vote seats it — an absolute path, and only on an elected seat.
+    if (electedIn !== undefined) {
+      if (typeof electedIn !== 'string' || !electedIn.startsWith('/') || electedIn.length < 2) {
+        throw new Error(`office '${path}': electedIn must name the path of the body that elects it`);
+      }
+      if (appointedBy !== undefined) throw new Error(`office '${path}': an appointed office is elected in no body`);
+    }
+    return new Office(
+      key,
+      name,
+      branch as OfficeBranch,
+      origin as OfficeOrigin,
+      appointedBy ?? null,
+      createdBy,
+      (keeps as string[] | undefined) ?? [],
+      (electedIn as string | undefined)?.replace(/\/+$/, '') ?? null,
+    );
   }
 }

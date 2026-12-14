@@ -2,7 +2,7 @@
 title: The Moderators' Guild
 subject:
   kind: template
-  ref: /world/saxonberg/guild-hall/idea/the-moderators-guild
+  ref: /guild/moderators
 tags:
 - place
 - saxonberg
@@ -60,7 +60,7 @@ A member gets a TPA ticket to Saxonberg with their membership.
 A small board in the hall reads THE ROLL, and it shows **a number, never
 names**. The charter keeps the names for the members and for the bodies
 that hire from them. How many there are is anyone's to know.
-`house roster at the-moderators-guild` reads it from anywhere, and shows you
+`house roster at moderators` reads it from anywhere, and shows you
 as much as you are allowed to see.
 
 ## The members' room {#members-room}

@@ -29,3 +29,8 @@ fields:
   # The standing chambers whose ledger the seat keeps (fund · make · play):
   # it posts their terms, files and reverses their awards, lists their lines.
   keeps: { type: list }
+  # The path of the body whose vote seats it (`/compact/legislature` for a
+  # Speaker). A body's `seat: { office }` is valid only in the body named
+  # here, so no body seats itself in a Compact office by its own vote;
+  # absent, no body's election seats it (floor audit #1, D213).
+  electedIn: { type: string }

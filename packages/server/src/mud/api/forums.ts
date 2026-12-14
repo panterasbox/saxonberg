@@ -2,8 +2,9 @@
  * ForumsApi — thin facade over the ForumsLogic singleton.
  *
  * Stable caller-facing surface for the `forum` controller and the Wave 3
- * subscription engine. Board/Entry CRUD + thread promotion; identity +
- * audience defer to the {@link Subject} layer (`SubjectApi`). The live
+ * subscription engine. Entry CRUD + thread promotion over a
+ * subject's forum surface; identity, holder and readers defer to the
+ * subject at its path (`SubjectApi`, the floor build D21). The live
  * subscription surface (subscribe/unsubscribe/cancel) is folded in here
  * too — one forum-facing Api — forwarding to the separate
  * {@link ForumSubscriptionRegistry} runtime singleton.
@@ -17,12 +18,11 @@
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
-import type Board from '../lib/forum/Board';
 import type Entry from '../lib/forum/Entry';
 import type Subject from '../lib/forum/Subject';
-import type { BoardOrganizer } from '../lib/forum/Board';
+import type { BoardOrganizer } from '../lib/forum/Subject';
 import type { VoteValue } from '../lib/forum/Vote';
-import type { MakeSubjectOptions } from '../platform/idea/catalogue/SubjectCatalogue';
+import type { SubjectAnswer } from './subject';
 import { ForumsLogic } from '../platform/idea/api/ForumsLogic';
 
 /** Sort orders for the popularity organizer. */
@@ -31,11 +31,19 @@ export type EntrySort = 'new' | 'top' | 'hot' | 'controversial';
 /** The current vote state of an entry for one voter (`null` = no vote). */
 export type VoteState = VoteValue | null;
 
-/** A board paired with its owning subject — the common forum read unit. */
+/**
+ * A board — a subject's forum surface: the subject, and which of its two
+ * organizers (D21). The common forum read unit.
+ */
 export interface BoardView {
-  board: Board;
   subject: Subject;
+  organizer: BoardOrganizer;
 }
+
+/** A board named in a command: the board, or why none (`subject-*`, `forum-no-board`). */
+export type BoardNamed =
+  | { ok: true; board: BoardView }
+  | { ok: false; reason: string; facts: Record<string, unknown> };
 
 /** A thread root plus its full reply tree (flat, parent-linked). */
 export interface ThreadView {
@@ -52,13 +60,6 @@ export interface ThreadView {
 export interface ArgumentLensNode {
   entry: Entry;
   openObjection: boolean;
-}
-
-/** Options for `makeForum` — passthrough to the subject mint + board meta. */
-export interface MakeForumOptions extends MakeSubjectOptions {
-  description?: string;
-  /** Which organizer to light (default `'open'`). */
-  organizer?: BoardOrganizer;
 }
 
 /** The typed edges legal for the `'argument'` organizer (pro/con/neutral). */
@@ -83,34 +84,38 @@ function logic(): ForumsLogic {
 }
 
 export class ForumsApi {
-  static async createBoardOnSubject(
-    subject: Subject,
-    opts?: { description?: string; organizer?: BoardOrganizer },
-  ): Promise<Board> {
-    return logic().createBoardOnSubject(subject, opts ?? {});
+  /** `forum on` — light a board on the subject `word` names (the pen at its path). */
+  static async lightBoard(
+    actor: Stuff,
+    word: string,
+    organizer: BoardOrganizer = 'open',
+  ): Promise<SubjectAnswer> {
+    return logic().lightBoard(actor, word, organizer);
   }
 
-  static async makeForum(
-    creator: Stuff,
-    name: string,
-    opts?: MakeForumOptions,
-  ): Promise<BoardView> {
-    return logic().makeForum(creator, name, opts ?? {});
+  /**
+   * The board a word names (G3): its subject by path or leaf among those
+   * `actor` may read, its open forum when lit, else its ordered one
+   * (`organizer` asks for one).
+   */
+  static async resolveBoard(
+    actor: Stuff,
+    word: string,
+    organizer?: BoardOrganizer,
+  ): Promise<BoardNamed> {
+    return logic().resolveBoard(actor, word, organizer);
   }
 
-  static async resolveBoardByHandle(handle: string): Promise<BoardView | null> {
-    return logic().resolveBoardByHandle(handle);
-  }
-
-  static async getBoard(id: string): Promise<Board | null> {
-    return logic().getBoard(id);
+  /** The board an entry is posted on, or null when its subject is gone. */
+  static async boardOf(entry: Entry): Promise<BoardView | null> {
+    return logic().boardOf(entry);
   }
 
   static async getEntry(id: string): Promise<Entry | null> {
     return logic().getEntry(id);
   }
 
-  static async readBoard(board: Board, sort?: EntrySort): Promise<Entry[]> {
+  static async readBoard(board: BoardView, sort?: EntrySort): Promise<Entry[]> {
     return logic().readBoard(board, sort ?? 'new');
   }
 
@@ -119,7 +124,7 @@ export class ForumsApi {
   }
 
   /** The neutral default lens over a whole argument board (spine + tree). */
-  static async readArgumentLens(board: Board): Promise<ArgumentLensNode[]> {
+  static async readArgumentLens(board: BoardView): Promise<ArgumentLensNode[]> {
     return logic().readArgumentLens(board);
   }
 

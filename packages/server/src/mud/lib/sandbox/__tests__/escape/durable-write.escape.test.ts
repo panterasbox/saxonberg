@@ -181,12 +181,12 @@ describe('sandbox-escape: durable-write', () => {
     expect(store.get(Collections.BankLedger)).toEqual([]);
   });
 
-  it('REFUSE: a chattel stamp / conviction write throws from circle context', async () => {
+  it('REFUSE: a chattel stamp / ballot write throws from circle context', async () => {
     await expect(
       inScope(() => pm.save(Collections.Chattel, { chattelId: 'c1' }))
     ).rejects.toThrow(SandboxWriteRefusedError);
     await expect(
-      inScope(() => pm.save(Collections.Positions, { subject: 's' }))
+      inScope(() => pm.save(Collections.Ballots, { vote: 1 }))
     ).rejects.toThrow(SandboxWriteRefusedError);
     expect(store.get(Collections.Chattel) ?? []).toEqual([]);
   });

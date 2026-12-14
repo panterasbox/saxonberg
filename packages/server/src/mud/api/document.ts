@@ -37,7 +37,7 @@ import { fileURLToPath } from "url";
 import { CallSecurity } from "../lib/security/decorators";
 import { Mixins } from '../lib/mixin';
 import type { Registrar } from '../lib/document/Registrar';
-import type { DocumentPages, EditionRequest } from '../lib/document/Edition';
+import type { DocumentDiff, DocumentPages, EditionRequest } from '../lib/document/Edition';
 import type { Berthed } from '../platform/idea/BerthExit';
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { SecurityApi } from './security';
@@ -158,6 +158,17 @@ const BERTH_TRANSPORT_CALLERS = SecurityPolicies.AllOf(
  * where the decision of who may set lives (`AccessApi.setReaders`).
  */
 const READERS_TRANSPORT_CALLERS = SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry');
+
+/**
+ * ⭐ The subject logic alone writes a subject with no titleholder acting
+ * (floor D22–D24): a subject the code that keeps it makes (a party's chat, a
+ * committee's channel, a bill's), and a reader's fork under a subject whose
+ * children are anyone's.
+ */
+const SUBJECT_WRITE_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic');
+
+/** The legislature alone enacts a bill (floor S12, D8). */
+const ENACTMENT_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic');
 
 /**
  * A screen reading what it shows — the display itself, for itself
@@ -370,6 +381,55 @@ export class DocumentApi {
   }
 
   /**
+   * ⚠⚠ **Enact a bill** (floor S12, D8) — the `enactment` write: the
+   * enacted version's frozen text, written to the law the bill names, in
+   * force, its `version` the next and its `enactment` naming the legislature
+   * and the bill. Gated to `FloorLogic`, which calls it only for a bill it
+   * has just filed as enacted; the write refuses a bill whose record does
+   * not say so, and a target that holds another kind than `kind`. Returns
+   * the law's path. *Why not `save`:* nobody holds the pen at a law — only
+   * the enactment process writes one.
+   */
+  @CallSecurity(ENACTMENT_CALLERS)
+  static enactLaw(billPath: string, kind: string): Promise<string> {
+    return logic().enactLaw(billPath, kind);
+  }
+
+  /**
+   * ⚠⚠ **A body's books** (bodies plan B8, D132) — file (or file again)
+   * record `n` of a `filed: body` kind (`bill`, `election`) in the body at
+   * `bodyPath`. The path is DERIVED, never passed: `<body>/<kind>s/<n>`, or
+   * `<body>/<kind>s/<house>/<n>` for a record kept by house, the house a key
+   * of the body's own declaration. The body must have its `body` document;
+   * the owner stamped is that document's. The kind's `ledger` refuses any
+   * change but growth. A member files, the body keeps it; the plain `save`
+   * refuses the kind (`document-filed`). Gated to the floor's logic.
+   */
+  @CallSecurity(ENACTMENT_CALLERS)
+  static fileInBody(
+    bodyPath: string,
+    kind: string,
+    data: Record<string, unknown>,
+    where: { n: number; house?: string },
+  ): Promise<string> {
+    return logic().fileInBody(bodyPath, kind, data, where);
+  }
+
+  /**
+   * ⚠⚠ **Write a subject document with no titleholder acting** (floor S20's
+   * write half) — the plain write, find-or-create through the one funnel,
+   * pinned to the `subject` kind. Gated to `SubjectLogic`, which calls it
+   * only for a subject an institution's code makes (a party's chat, a
+   * committee's channel, a bill's subject), the close of one, and a fork by
+   * a reader whose parent lets anyone open children. *Why not `save`:* the
+   * writer does not hold the pen at the path — that is the point.
+   */
+  @CallSecurity(SUBJECT_WRITE_CALLERS)
+  static saveSubjectFor(path: string, data: Record<string, unknown>): Promise<void> {
+    return logic().saveSubjectFor(path, data);
+  }
+
+  /**
    * File or update a document in a **register** — a book a society keeps
    * about somebody else (`Registrar`).
    *
@@ -466,6 +526,18 @@ export class DocumentApi {
    */
   static pagesOf(path: string): Promise<DocumentPages | null> {
     return logic().pagesOf(path);
+  }
+
+  /**
+   * ⭐ A text set beside the document it would replace (floor S13, D9):
+   * `data`, read as a `kind` document, rendered as paper by the same
+   * renderer `pagesOf` uses, and the line diff from the document at `path`
+   * (none when `path` is null or holds nothing — a new law) into it. A
+   * longest common subsequence over whole lines. The read of `path` is the
+   * gated read: a path whoever is acting may not read refuses.
+   */
+  static diffOf(path: string | null, kind: string, data: Record<string, unknown>): Promise<DocumentDiff> {
+    return logic().diffOf(path, kind, data);
   }
 
   /**

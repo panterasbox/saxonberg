@@ -75,6 +75,12 @@ export interface RequiredTitle {
   demandResponse?: boolean;
   /** Who pays the power bill of the premises on this ground: an account owner's identity path (alpha-places). */
   powerPayer?: string;
+  /**
+   * Who reads the extent — `private` (its holder's people) or `public` —
+   * set when the path has no setting of its own, and never over one
+   * (bodies D153, the owner's G-B5: a guild's members-only body).
+   */
+  readers?: 'private' | 'public';
 }
 
 export interface PackRequires {

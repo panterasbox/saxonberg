@@ -942,6 +942,19 @@ class change (fee settlement, `banksAt`); `appoint` resolves online people only.
 >   0/0, 32/32). The earlier drive runs (12× clock) are void; the record below is the post-merge world.
 > - **Master merge `7631c87bfe` (2026-12-13, final verification):** brings `5fa375135c` (the one-clock retro — P28 in
 >   `docs/review-questions.md`), docs only: no source, so no tsc / `test:near` owed; the drive below runs on it.
+> - **The /finalize audit batch** (`7bff957a31`): the TPA import cycle broken (the Authority narrows its gate by the
+>   FastTravel mixin; FastTravel asks the Authority — imported at the call — so one reader of the agency record), the
+>   joining issue all-or-nothing, the arrival line names only the led that followed, a broke buyer's oversize count
+>   draws nothing from the store, `ExitableVessel.enclosesView`, loud setters, the river's self line gone, an absent
+>   appointee captured with the paper in hand.
+> - **Master merge (2026-12-13, to `91c9511cf0` — !857 the floor, `e33b50b3ac`, and its retro):** 25 conflicts, all the guild's path or a ratchet. The
+>   guild is `/guild/moderators` (owner G-B1), its rows (organization, body document, ad, test) now in the live
+>   `saxonberg` pack with the members-only claim (`readers: private`) moved out of test-fixtures; our B Street row
+>   deleted after merging into theirs what it lacked (`hiredBy` incl. the Post's moderator, W11b's `issuedBy`, the ad
+>   at `/world/saxonberg/ads/moderators-guild`). Repointed: the hall's and members' room's title holders, the members'
+>   door's `accessRecord`, the Post's `requires.member`, the agency document (now `/system/tpa/agencies/guild/moderators`),
+>   the wiki page, our drive, walk and tests (`house roster at moderators`). Ratchets re-pinned as measured: duck
+>   probes 443, subject folders 313, unconsumed seams 15. ⚠ Deploy: the guild's path keys `hires` — a reset.
 > - **The drive** (12 steps): the setup's born-with staging is gone. A newcomer now reaches Market Street on **Dave's
 >   ticket** (step 2 — the bar's own dialogue, at 15:00, eternal-city's helpers), and step 3's traveler is ana again
 >   (sasha dropped — her only job was a first jump, which step 2 proves). New step 5 is the guild's ticket (join in the

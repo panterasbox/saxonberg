@@ -5,13 +5,13 @@
  *
  * A plain `Document` (not Stuff): the row IS the signal. This is the MAKE
  * faucet's substrate — the third influence stock, sibling of consumer's
- * `participation_events` (PLAY) and the deferred capital stock (FUND).
+ * `consumer_events` (PLAY) and the deferred capital stock (FUND).
  * Production standing measures *current draw on an author's released
  * content*: when a player engages (issues a recognized command) inside a
  * zone whose covering content an author is credited for, that author earns
  * an attributed-engagement bucket.
  *
- * **Dumb store, smart consumer** (the renown / participation precedent).
+ * **Dumb store, smart consumer** (the renown / consumer precedent).
  * The row stores the RAW attributed-bucket fact — no score, no decay. The
  * value-function is applied at recompute (`LaborLogic`), so re-legislating
  * decay re-scores history without rewriting a row.
@@ -34,7 +34,7 @@ import type { FieldMeta } from '../mixin';
  * Provenance of a labor signal. Open vocabulary; `engagement` (a
  * recognized player command inside attributed content) is the v1 kind.
  */
-export type ProducerEventKind = 'engagement';
+export type LaborEventKind = 'engagement';
 
 /**
  * The fields a caller supplies to append one labor signal — the
@@ -52,7 +52,7 @@ export interface LaborEventFields {
   zonePath?: string;
   /** Credit weight (default 1; the co-authorship-split seam). */
   weight?: number;
-  kind?: ProducerEventKind;
+  kind?: LaborEventKind;
   /** Game-time SECONDS witness (parity only). */
   at?: number;
   /** Real-time epoch MILLISECONDS — the bucket key + decay clock. */
@@ -83,7 +83,7 @@ export default class LaborEvent extends Document {
   /** The real-time bucket key (`floor(realAt / bucketMs)`) — the dedup key. */
   bucket = 0;
   /** Signal provenance; `engagement` is the v1 kind. */
-  kind: ProducerEventKind = 'engagement';
+  kind: LaborEventKind = 'engagement';
   /** Game-time SECONDS witness — parity / correlation only. */
   at = 0;
   /** Real-time epoch MILLISECONDS — the bucket key + decay clock. */

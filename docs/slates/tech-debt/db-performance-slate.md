@@ -61,7 +61,7 @@ template, adds a subject that is never removed). This is
 the antipattern CLAUDE.md names (*Keying a PERSON on `getTemplatePath()`*;
 the fix is `getIdentityPath()`), the one that once cost a shared bank account.
 
-What to decide: the fix is one line twice, but existing `participation_events`
+What to decide: the fix is one line twice, but existing `consumer_events`
 and `renown_events` rows carry the collapsed key. Whether to rekey history or
 start fresh is the question (no migrations, per the standing rule; that may
 decide it). GitLab issue #126 carries the one-line fix.
@@ -328,4 +328,4 @@ Written at /requirements. Every row is one the plan must account for.
   CPU-side sibling of this slate.
 - [test-world-lifecycle-slate.md](./test-world-lifecycle-slate.md)
 - [deployment.md](../../deployment.md), [persistence.md](../../subsystems/persistence.md),
-  [renown.md](../../subsystems/renown.md), [participation.md](../../subsystems/participation.md)
+  [renown.md](../../subsystems/renown.md), [consumer.md](../../subsystems/consumer.md)

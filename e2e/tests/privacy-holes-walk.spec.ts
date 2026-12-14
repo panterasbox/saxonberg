@@ -36,7 +36,7 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
 const PLAZA = '/world/testbed/place/plaza';
 /** The guild a constable is admitted to before the Constabulary appoints them. */
-const GUILD = '/world/saxonberg/guild-hall/idea/the-moderators-guild';
+const GUILD = '/guild/moderators';
 const CONSTABULARY = '/compact/constabulary';
 const tag = Date.now().toString(36);
 

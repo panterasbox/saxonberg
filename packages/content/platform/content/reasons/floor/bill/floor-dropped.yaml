@@ -1,0 +1,5 @@
+# `bill drop` (§ The words).
+facts:
+  n: number
+says: "You no longer hold a position on bill {{ n }}."
+topic: system

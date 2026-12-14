@@ -25,8 +25,7 @@ export default class ForumVoteController extends ForumControllerBase {
     }
     const entry = await ForumsApi.getEntry(entryId);
     if (!entry) return this.fail(context, `No entry '${entryId}'.`, 'no-such-entry');
-    const view = await this.boardViewFor(entry.getBoard());
-    if (view?.board.getOrganizer() === 'ordered') {
+    if (entry.getOrganizer() === 'ordered') {
       return this.fail(
         context,
         'Voting is not available on an ordered board — nothing is ranked here.',

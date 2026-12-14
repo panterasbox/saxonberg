@@ -3,14 +3,14 @@
 # the guild staffs — THE CONSTABULARY, THE POST, THE SHOW, and empty columns
 # waiting), THE ROLL as a COUNT and never names (the guild's charter 0.4:
 # the roll is the members' and the hiring authorities'; anyone may read how
-# many — `house roster at the-moderators-guild`), the charter bound in green
+# many — `house roster at moderators`), the charter bound in green
 # cloth, and TO JOIN — READ THE CHARTER — ASK AT THE TABLE (the guild's ad,
 # `job apply`). The members' quiet room stays a door (MEMBERS, keyed by
 # membership — alpha-places D12). No NPC.
 #
 # The guild's title: a city grant at no rent (§ 8f item 1), written as
 # title because shell leasing is not a mechanic. The guild row is
-# `/world/saxonberg/guild-hall/idea/the-moderators-guild`, in this venue.
+# `/guild/moderators`, in this venue.
 extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
 data:
@@ -21,7 +21,7 @@ data:
   longDescription: |
     A long plain room of pale oak, like a meeting house waiting for its congregation. Oak tables run down the middle with benches drawn up to them, and the light falls evenly on all of it. One whole wall is a board, ruled into tall columns; beside it a smaller board is lettered THE ROLL. On a shelf at the end a single book stands bound in green cloth, and a card is propped against the nearest table. A door at the back is plated in brass.
 
-    The roll is the guild's — `house roster at the-moderators-guild`. This hall is the guild's, granted by the city at no rent.
+    The roll is the guild's — `house roster at moderators`. This hall is the guild's, granted by the city at no rent.
   lighting:
     flux: 2400
     drawW: 180
@@ -34,7 +34,7 @@ data:
     roll:
       keywords: [roll, "the roll", members, count]
       description: |
-        A small board lettered THE ROLL, with a single brass frame beneath the heading made to hold one number: how many members the guild has. It shows no names. The charter keeps the names for the members, and for those who hire from them; the count is anyone's. Both are read with `house roster at the-moderators-guild`.
+        A small board lettered THE ROLL, with a single brass frame beneath the heading made to hold one number: how many members the guild has. It shows no names. The charter keeps the names for the members, and for those who hire from them; the count is anyone's. Both are read with `house roster at moderators`.
     charter:
       keywords: [charter, book, "green cloth", shelf]
       description: |

@@ -5,7 +5,7 @@
  *     identical standings;
  *   - real-time decay reduces an old bucket's contribution.
  *
- * Mongo is faked with a COLLECTION-AWARE store (participation_events /
+ * Mongo is faked with a COLLECTION-AWARE store (consumer_events /
  * participation / app_settings must not bleed). Decay half-life is seeded
  * huge so fresh-event scores are pure bucket counts; the decay test seeds a
  * short half-life and an old `realAt`.
@@ -15,7 +15,7 @@ import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StandingApi } from '../../../../api/standing';
 import { AppSettings } from '../../../../lib/config/AppSettings';
-import ParticipationStanding from '../../../../lib/standing/ParticipationStanding';
+import ConsumerStanding from '../../../../lib/standing/ConsumerStanding';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { Collections, PersistenceManager } from '../../../../../backend/PersistenceManager';
 
@@ -71,7 +71,7 @@ beforeEach(async () => {
     return writes.length;
   });
   WorldClockApi._setNowProviderForTesting(() => 4242);
-  ParticipationStanding._resetForTesting();
+  ConsumerStanding._resetForTesting();
   await seedAppSettings({
     'participation.bucketSeconds': '600',
     'participation.decayHalfLife': HUGE_HALF_LIFE,
@@ -81,7 +81,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
   WorldClockApi._resetForTesting();
-  ParticipationStanding._resetForTesting();
+  ConsumerStanding._resetForTesting();
   AppSettings._resetForTesting();
 });
 
@@ -109,8 +109,8 @@ describe('ConsumerLogic.recompute', () => {
     const before = StandingApi.participationOf(S);
 
     // Drop the materialized aggregate + its cache; the log survives.
-    col(Collections.Participation).clear();
-    ParticipationStanding._resetForTesting();
+    col(Collections.Consumer).clear();
+    ConsumerStanding._resetForTesting();
     expect(StandingApi.participationOf(S)).toBe(0);
 
     await StandingApi.recompute('consumer', { full: true }); // replay the log

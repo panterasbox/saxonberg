@@ -7,14 +7,14 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type { Channel } from '../../../lib/social/Channel';
-import type { ChannelAnonymity } from '../../../lib/social/Channel';
 import type Subject from '../../../lib/forum/Subject';
+import type { ChannelAnonymity } from '../../../lib/forum/Subject';
+import type { SubjectAnswer } from '../../../api/subject';
 import type { AdHocChannel } from '../../../lib/social/AdHocChannel';
 import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
 import type {
-  ChannelActResult,
   ChannelHistoryResult,
+  ChannelNamed,
   ChannelSubscription,
 } from '../catalogue/ChannelCatalogue';
 import { TemplatePaths } from '../../../lib/paths';
@@ -53,10 +53,10 @@ const ChatActorCallers = SecurityPolicies.AnyOf(
  */
 @Unshadowable
 export class ChatLogic extends ApiLogic {
-  /** See {@link ChatApi.resolveByName}. */
+  /** See {@link ChatApi.resolveFor}. */
   @CallSecurity(ChatApiCallers)
-  public async resolveByName(name: string): Promise<Channel | null> {
-    return (await requireCatalogue()).resolveByName(name);
+  public async resolveFor(actor: Stuff, word: string): Promise<ChannelNamed> {
+    return (await requireCatalogue()).resolveFor(actor, word);
   }
 
   /** See {@link ChatApi.resolveHandleForActor}. */
@@ -81,98 +81,40 @@ export class ChatLogic extends ApiLogic {
   @CallSecurity(ChatActorCallers)
   public async postToChannel(
     speaker: Stuff,
-    channel: Channel,
+    channel: Subject,
     body: string,
     opts?: { anonymous?: boolean }
   ): Promise<void> {
-    return (await requireCatalogue()).postToChannel(
-      speaker,
-      channel,
-      body,
-      opts
-    );
+    return (await requireCatalogue()).postToChannel(speaker, channel, body, opts);
   }
 
-  /** See {@link ChatApi.createPlayerChannel}. */
+  /** See {@link ChatApi.attachChat}. */
   @CallSecurity(ChatApiCallers)
-  public async createPlayerChannel(
-    owner: Stuff,
-    name: string
-  ): Promise<Channel> {
-    return (await requireCatalogue()).createPlayerChannel(owner, name);
-  }
-
-  /** See {@link ChatApi.createBoundChannel}. */
-  @CallSecurity(ChatApiCallers)
-  public async createBoundChannel(
-    owner: Stuff,
-    name: string,
-    groupRef: string
-  ): Promise<Channel> {
-    return (await requireCatalogue()).createBoundChannel(owner, name, groupRef);
-  }
-
-  /** See {@link ChatApi.attachChatToSubject}. */
-  @CallSecurity(ChatApiCallers)
-  public async attachChatToSubject(
-    actor: Stuff,
-    subject: Subject,
-    procedure?: 'open' | 'ordered'
-  ): Promise<ChannelActResult> {
-    return (await requireCatalogue()).attachChatToSubject(
-      actor,
-      subject,
-      procedure
-    );
-  }
-
-  /** See {@link ChatApi.disbandPlayerChannel}. */
-  @CallSecurity(ChatApiCallers)
-  public async disbandPlayerChannel(
-    actor: Stuff,
-    name: string
-  ): Promise<ChannelActResult> {
-    return (await requireCatalogue()).disbandPlayerChannel(actor, name);
+  public async attachChat(actor: Stuff, word: string): Promise<SubjectAnswer> {
+    return (await requireCatalogue()).attachChat(actor, word);
   }
 
   /** See {@link ChatApi.setAnonymity}. */
   @CallSecurity(ChatApiCallers)
   public async setAnonymity(
     actor: Stuff,
-    name: string,
+    word: string,
     anonymity: ChannelAnonymity
-  ): Promise<ChannelActResult> {
-    return (await requireCatalogue()).setAnonymity(actor, name, anonymity);
-  }
-
-  /** See {@link ChatApi.renamePlayerChannel}. */
-  @CallSecurity(ChatApiCallers)
-  public async renamePlayerChannel(
-    actor: Stuff,
-    oldName: string,
-    newName: string
-  ): Promise<ChannelActResult> {
-    return (await requireCatalogue()).renamePlayerChannel(
-      actor,
-      oldName,
-      newName
-    );
+  ): Promise<SubjectAnswer> {
+    return (await requireCatalogue()).setAnonymity(actor, word, anonymity);
   }
 
   /** See {@link ChatApi.historyFor}. */
   @CallSecurity(ChatApiCallers)
-  public async historyFor(
-    reader: Stuff,
-    channelId: string
-  ): Promise<ChannelHistoryResult> {
-    return (await requireCatalogue()).historyFor(reader, channelId);
+  public async historyFor(reader: Stuff, word: string): Promise<ChannelHistoryResult> {
+    return (await requireCatalogue()).historyFor(reader, word);
   }
 
   /** See {@link ChatApi.visibleChannels}. */
   @CallSecurity(ChatActorCallers)
   public async visibleChannels(
     actor: Stuff
-  ): Promise<{ persistent: Channel[]; adHoc: AdHocChannel[] }> {
+  ): Promise<{ persistent: Subject[]; adHoc: AdHocChannel[] }> {
     return (await requireCatalogue()).visibleChannels(actor);
   }
 
@@ -180,7 +122,7 @@ export class ChatLogic extends ApiLogic {
   @CallSecurity(ChatActorCallers)
   public async getSubscription(
     avatar: Parameters<ChannelCatalogue['getSubscription']>[0],
-    channel: Channel
+    channel: Subject
   ): Promise<ChannelSubscription> {
     return (await requireCatalogue()).getSubscription(avatar, channel);
   }
@@ -189,36 +131,26 @@ export class ChatLogic extends ApiLogic {
   @CallSecurity(ChatActorCallers)
   public async setSubscription(
     avatar: Parameters<ChannelCatalogue['setSubscription']>[0],
-    channel: Channel,
+    channel: Subject,
     next: Partial<ChannelSubscription>
   ): Promise<ChannelSubscription> {
     return (await requireCatalogue()).setSubscription(avatar, channel, next);
   }
 
-  /** See {@link ChatApi.promoteAdHocToManaged}. */
+  /** See {@link ChatApi.promoteAdHoc}. */
   @CallSecurity(ChatApiCallers)
-  public async promoteAdHocToManaged(
+  public async promoteAdHoc(
     handle: string,
-    newName: string,
+    name: string,
     promoter: Stuff
-  ): Promise<Channel> {
-    return (await requireCatalogue()).promoteAdHocToManaged(
-      handle,
-      newName,
-      promoter
-    );
+  ): Promise<SubjectAnswer> {
+    return (await requireCatalogue()).promoteAdHoc(handle, name, promoter);
   }
 
   /** See {@link ChatApi.catalogue}. */
   @CallSecurity(ChatApiCallers)
   public async catalogue(): Promise<ChannelCatalogue> {
     return requireCatalogue();
-  }
-
-  /** See {@link ChatApi.getBackingGroupIds}. */
-  @CallSecurity(ChatApiCallers)
-  public async getBackingGroupIds(): Promise<ReadonlySet<string>> {
-    return (await requireCatalogue()).getBackingGroupIds();
   }
 }
 

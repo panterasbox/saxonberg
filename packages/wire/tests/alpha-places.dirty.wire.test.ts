@@ -127,7 +127,7 @@ const BAR = '/world/lounge/place/bar';
 /** The houses a step appoints into. */
 const POST_HOUSE = '/world/saxonberg/post/idea/saxonberg-post';
 const STUDIO = '/world/saxonberg/studio/idea/panteras-box-studios';
-const GUILD = '/world/saxonberg/guild-hall/idea/the-moderators-guild';
+const GUILD = '/guild/moderators';
 const CONSTABULARY = '/compact/constabulary';
 /** The studio is headed by its owner's account, named by his Twitch login (archive D52). */
 const SHOW_OWNER_TWITCH = 'Bobalu_Smallberries';
@@ -343,7 +343,7 @@ async function joinGuild(s: Session, where: string): Promise<void> {
   expect(applied.text, applied.text).toContain("Applied to join the Moderators' Guild.");
   const founder = await founderAt(where);
   expectOk(await s.cmd('introduce'));
-  const admitted = await say(founder, `house appoint ${nameOf(s)} to member at the-moderators-guild`);
+  const admitted = await say(founder, `house appoint ${nameOf(s)} to member at moderators`);
   expect(admitted.r.status, `house appoint ${nameOf(s)}: ${admitted.text}`).toBe('ok');
   expect(admitted.text, admitted.text).toMatch(new RegExp(`${named(s)} is now a member of the Moderators' Guild\\.`, 'i'));
 }

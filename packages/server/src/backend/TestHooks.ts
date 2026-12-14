@@ -93,7 +93,6 @@ import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { PlayerApi } from '../mud/api/player';
 import { AppApi } from '../mud/api/app';
 import { RecordApi, type WipeReport } from '../mud/api/record';
-import { ConvictionApi } from '../mud/api/conviction';
 import { StandingApi } from '../mud/api/standing';
 import { AppSettingKeys } from '../mud/lib/config/AppSettings';
 import Avatar from '../mud/lib/character/Avatar';
@@ -121,6 +120,7 @@ import { ContainmentApi } from '../mud/api/containment';
 import { ContractApi } from '../mud/api/contract';
 import type { IssueNoteResult } from '../mud/api/contract';
 import { VoteApi } from '../mud/api/vote';
+import type { Stock } from '../mud/lib/standing/InfluenceStanding';
 import type { VoteSecrecy } from '../mud/lib/vote/Vote';
 import { TRAUMA_BEHAVIOR } from '../mud/platform/idea/Condition';
 import { Quantity } from '../mud/lib/quantity';
@@ -840,12 +840,11 @@ export class TestHooks {
 
   /**
    * TEST-ONLY: the Capital House count's staged twin (capital-faucet W5,
-   * D18) — the floor's verbs are build-1's, so the drive asks the count the
-   * floor will ask: each named test account's Compact character holds a yea
-   * position on a scratch capital target, the conviction count reads the
-   * quorum weight (`StandingApi.standingOf(subject,'capital')` per holder —
-   * the one seam), and the positions are dropped. Answers the total and each
-   * account's weight.
+   * D18): each named test account's Compact character's capital standing,
+   * read as the world exactly as the house's roll reads it
+   * (`StandingApi.rollOf` → `standingOf(subject, 'capital')` — the one
+   * seam), and their total. The conviction store this first held a scratch
+   * position in is gone (floor W1); the count weighs the roll's figure.
    */
   public static async capitalCount(handles: string[]): Promise<{ total: number; each: Record<string, number> }> {
     TestHooks.#assertTestMode('capitalCount');
@@ -854,22 +853,15 @@ export class TestHooks {
       TestHooks,
       'capitalCount',
       async () => {
-        const target = `/test/capital-count/${Date.now()}`;
-        const subjects: Record<string, string> = {};
+        const each: Record<string, number> = {};
         for (const handle of handles) {
           const userId = await app.findOrCreateUserFromProvider('google', TestHooks.syntheticProfile(handle));
           const playerId = (await User.findById(userId))?.compactCharacterId();
           if (!playerId) throw new Error(`capitalCount: ${handle} has no Compact character`);
-          subjects[handle] = `/platform/agent/Avatar/${playerId}`;
+          const subject = `/platform/agent/Avatar/${playerId}`;
+          each[handle] = AccessApi.asWorld('roll', () => StandingApi.standingOf(subject, 'capital').scalar);
         }
-        const each: Record<string, number> = {};
-        for (const [handle, subject] of Object.entries(subjects)) {
-          await ConvictionApi.hold(subject, 'capital', target, { yea: 1, nay: 0 });
-          const before = await ConvictionApi.quorumWeight('capital', target);
-          each[handle] = before - Object.values(each).reduce((a, b) => a + b, 0);
-        }
-        const total = await ConvictionApi.quorumWeight('capital', target);
-        for (const subject of Object.values(subjects)) await ConvictionApi.drop(subject, 'capital', target);
+        const total = Object.values(each).reduce((a, b) => a + b, 0);
         return { total, each };
       },
       { acting: { system: 'test-harness' } },
@@ -1094,6 +1086,31 @@ export class TestHooks {
       ExecutionContextApi.tagActingAuthor(avatar);
       return { vote: await VoteApi.askForTest(question, answers, secrecy) };
     }, { acting: { actor: avatar } });
+  }
+
+  /**
+   * ⭐ TEST-ONLY: stage a character's standing in one stock (floor D31) —
+   * `StandingApi.stageStandingForTest`, which `eval` (rightly) never binds.
+   * `handle` names a resident character; its identity path is the subject
+   * every standing read asks about. `null` clears what was staged. Memory
+   * only: a restart drops it, and a drive restages.
+   *
+   * @throws when no resident character answers to `handle`.
+   */
+  public static stageStanding(
+    handle: string,
+    stock: Stock,
+    scalar: number | null,
+  ): { subject: string; stock: Stock; scalar: number | null } {
+    TestHooks.#assertTestMode('stageStanding');
+    return ExecutionContextApi.runRoot(TestHooks, 'stageStanding', () => {
+      const avatar = PlayerApi.findAvatarByName(handle);
+      if (!avatar) throw new Error(`no resident character named '${handle}'`);
+      const subject = avatar.getIdentityPath() ?? '';
+      if (subject === '') throw new Error(`'${handle}' has no identity to stage standing on`);
+      StandingApi.stageStandingForTest(subject, stock, scalar);
+      return { subject, stock, scalar };
+    }, { acting: { system: 'test-harness' } });
   }
 
   /**

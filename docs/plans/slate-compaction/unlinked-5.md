@@ -231,7 +231,7 @@ touch it and are flagged.
   + the twelve-row substrate table (73–88, 16) — every row shipped and
   documented: `mortality.md § The grave` (`interIn`, the eviction
   objection, `order burial` off a `Tariff`), `§ The corpse`, `§ The
-  shade`, `chattel.md`, `chronicle.md`, `participation.md`,
+  shade`, `chattel.md`, `chronicle.md`, `consumer.md`,
   `smallholding.md`; `analyze postmortem` + `forensics` per the files
   above. A five-line pointer replaces it; the heading and the *Therefore*
   paragraph stay (they frame the three stages)
@@ -254,7 +254,7 @@ touch it and are flagged.
   body; `chattel.md` is movables; `Postmortem` has no custody field;
   nothing models remains)
 - `## ⭐⭐⭐ Stage 2 — the rite… ATTENDED` (no attendance primitive;
-  `participation.md` records engagement, never *who was at an event*)
+  `consumer.md` records engagement, never *who was at an event*)
 - `## ⭐⭐ Stage 3 — remembrance, and who could pay` (no monument, no
   chronicle hook, no `masonry`)
 - `## ⭐ The money — and a burial club is the oldest insurance there is`

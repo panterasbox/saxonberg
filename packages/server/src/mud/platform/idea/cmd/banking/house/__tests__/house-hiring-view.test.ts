@@ -76,10 +76,8 @@ describe('house roster — bare, and `at` an organization (hiring W4)', () => {
     expect(m.organization).toBeUndefined();
   });
 
-  it("⭐ `house roster at the-moderators-guild` — the transcript's line — and a path", () => {
-    expect(bind('house roster at the-moderators-guild').organization).toBe('the-moderators-guild');
-    expect(bind('house roster at /test/idea/the-moderators-guild').organization).toBe(
-      '/test/idea/the-moderators-guild',
-    );
+  it("⭐ `house roster at moderators` — the guild by its last word (its row at `/guild/moderators`, floor bodies D148) — and a path", () => {
+    expect(bind('house roster at moderators').organization).toBe('moderators');
+    expect(bind('house roster at /guild/moderators').organization).toBe('/guild/moderators');
   });
 });

@@ -1,0 +1,5 @@
+path: /compact/legislature/floor
+name: The Floor
+description: Where the legislature argues its bills. Each law has its subject here, and each bill under the law it amends.
+board: true
+channel: true

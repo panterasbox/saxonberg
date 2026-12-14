@@ -1,0 +1,7 @@
+# `bill file` of a draft made by `bill amend` — the bill's next version (§ The words; G9, N3).
+facts:
+  n: number
+  version: number
+  onFloor: number
+says: "Filed version {{ version }} of bill {{ n }}. Its text is frozen. It needs a second; version {{ onFloor }} stays on the floor until then."
+topic: system

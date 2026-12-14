@@ -7,7 +7,9 @@ summary: >-
 purpose: |
   Board → Thread → Post is one recursive shape, so a thread and a post are
   both Entries and the tree is a parent pointer. A thread root is an entry
-  with a null parent.
+  with a null parent. A board is a subject's forum surface: every entry
+  carries its subject's PATH and the board's organizer (the floor build,
+  D21) — posts are the subject's record, read by its readers.
 
   Also one of `recall`'s three corpora, which is why it carries a text
   index.
@@ -20,9 +22,10 @@ invariants:
 sandbox: refuse
 reset: wipe
 indexes:
-  - keys: { board: 1 }
+  - keys: { subject: 1, organizer: 1 }
     why: |
-      A board's threads — the board listing read.
+      A board's threads — the board listing read (a subject's path and which
+      of its two boards).
   - keys: { parent: 1 }
     why: |
       A thread's posts. Null parent means a thread root, so this one index

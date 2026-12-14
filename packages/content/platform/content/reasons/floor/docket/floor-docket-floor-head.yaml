@@ -1,0 +1,5 @@
+# `bill` — the bills on the floor (the requirements' transcript); empty, it reads as the PM's list does.
+facts:
+  count: number
+says: "On the floor:{% if count == 0 %} none.{% endif %}"
+topic: system

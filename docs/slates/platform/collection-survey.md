@@ -54,7 +54,7 @@ start `packages/` or `docs/`.
 | parcel_events | ledger (incomplete) | `from`/`to`; `actor` ⚠ templatePath | no production reader | unbounded, slow | wipe |
 | parcels | **mixed**: content (pack titles) + state | `owner` + `grants[].holder` | engine-wide | bounded by extents | wipe (re-granted) |
 | participation | fold (+ a setting) | `subject` | public read | bounded | wipe |
-| participation_events | ledger (bucket-deduped) | `subject` | `eventsFor` ungated | unbounded | wipe |
+| consumer_events | ledger (bucket-deduped) | `subject` | `eventsFor` ungated | unbounded | wipe |
 | parties | state, no ledger | founder/captain/members | no read gate seen (unverified) | bounded | wipe |
 | player_frames | ephemeral (window of 2,000) | `owner` (playerId) | owner-only, by context; rows are others' speech | capped | wipe |
 | positions | state, no ledger (dormant) | `subject` | ungated | bounded | wipe |
@@ -240,11 +240,11 @@ start `packages/` or `docs/`.
   (`:567-569`) — half-lives and weights from `app_settings` (`:311-346`), emote valence from content (`:358`), decayed to now.
 - **Public/private:** `renownOf` public (`api/renown.ts:123`). **Growth:** subjects × scopes. **Reset:** wipe.
 
-### participation_events / participation
+### consumer_events / participation
 - **Events:** ledger, deduped per `{subject, bucket}` (10-min) by find-or-skip (`platform/idea/api/ConsumerLogic.ts:160-191`);
-  `subject` = identity path. Fires on private commands too (DMs, whispers), storing only the bucket (participation.md:45).
+  `subject` = identity path. Fires on private commands too (DMs, whispers), storing only the bucket (consumer.md:45).
   `ConsumerApi.eventsFor` ungated (`api/consumer.ts:93`) — an activity timeline. Unbounded; wipe.
-- **Fold:** `participation` (`ConsumerLogic.ts:240-280`), 60 s pass; needs the ledger + `participationDecayHalfLife`
+- **Fold:** `consumer` (`ConsumerLogic.ts:240-280`), 60 s pass; needs the ledger + `participationDecayHalfLife`
   (`:135`) + the clock. Public read. Bounded; wipe.
 
 ### producer_events / producer
@@ -545,7 +545,7 @@ start `packages/` or `docs/`.
 10. **Two ledger-ish writers swallow failures**: `accountability_events` (`AccountabilityLogic.ts:209-211`) and `beliefs`
     (`BeliefStore.ts:760-762`). A silent gap defeats a hash chain and a signed receipt.
 11. **Folds that need more than their ledger.** `renown` reads `app_settings` and the emote content
-    (`RenownLogic.ts:311-360,567-569`); `participation`/`producer` each need a half-life setting; `bank_accounts` refolds
+    (`RenownLogic.ts:311-360,567-569`); `consumer`/`producer` each need a half-life setting; `bank_accounts` refolds
     only per account and its registry fields are state (`BankingLogic.ts:264-296,2628`); `location_graph` needs
     `holder_snapshots` for copy nodes; `chattel` loses `bound` (`ChattelRegistry.ts:155-160`). Only `bank_supply` and
     `blueprints` rebuild cleanly.

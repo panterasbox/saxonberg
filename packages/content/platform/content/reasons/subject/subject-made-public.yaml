@@ -1,0 +1,5 @@
+# `subject make` at a path outside a home whose readers are public (D18).
+# § The words, `subject`.
+facts:
+  path: text
+says: "Made {{ path }} — public, like everything outside a home; `title readers {{ path }} private` closes it."

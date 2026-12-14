@@ -58,8 +58,8 @@ declareFile({
 
 const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
-/** The guild's path (W4 shipped the rows; on B Street since alpha-places D23). */
-const GUILD = '/world/saxonberg/guild-hall/idea/the-moderators-guild';
+/** The guild's path (W4 shipped the rows; its own root since floor bodies D148, in the `saxonberg` pack). */
+const GUILD = '/guild/moderators';
 /** What Iffy answers the guild's seven questions with, in order (§ 25c). */
 const IFFY_ANSWERS = [
   'constable, show moderator',
@@ -588,7 +588,7 @@ suite('hiring — an ad, an application (W2)', () => {
       const { iffyApp } = guildRun;
       // The transcript's words: the guild named by its key, not its path.
       expect(iffyApp, 'step 2 sets the application number').not.toBe('');
-      const admitted = await say(founder, `house appoint ${iffy!.handle} to member at the-moderators-guild`);
+      const admitted = await say(founder, `house appoint ${iffy!.handle} to member at moderators`);
       expectOk(admitted.r);
       expect(admitted.text, admitted.text).toMatch(
         new RegExp(`${named(iffy!)} is now a member of the Moderators' Guild\\. Their application is closed\\.`, 'i'),
@@ -609,7 +609,7 @@ suite('hiring — an ad, an application (W2)', () => {
     }, 120_000);
 
     it("step 6 [instant · player] — `house roster at` the guild shows Iffy with *wants: constable, show moderator*; Bea is refused it", async () => {
-      const roster = await say(founder, 'house roster at the-moderators-guild');
+      const roster = await say(founder, 'house roster at moderators');
       expectOk(roster.r);
       // ⚠ A dirty world keeps earlier runs' members: the count is read, not fixed.
       expect(roster.text, roster.text).toMatch(/The Moderators' Guild — \d+ members?/);
@@ -617,7 +617,7 @@ suite('hiring — an ad, an application (W2)', () => {
         new RegExp(`${named(iffy!)} since today wants: constable, show moderator`, 'i'),
       );
       // Bea is neither a member nor an employer's authority.
-      const refusedRoster = await say(bea, 'house roster at the-moderators-guild');
+      const refusedRoster = await say(bea, 'house roster at moderators');
       expect(reasonOf(refusedRoster.r)).toBe('hiring-roster-closed');
       expect(refusedRoster.text, refusedRoster.text).toContain("You can't read the roster of the Moderators' Guild.");
       expect(refusedRoster.text, refusedRoster.text).not.toMatch(new RegExp(named(iffy!), 'i'));
@@ -849,7 +849,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(iffyMine.text, iffyMine.text).toContain(
         `${guildRun.iffyApp} Moderators' Guild — member at the Moderators' Guild: appointed`,
       );
-      const roster = await say(founder, 'house roster at the-moderators-guild');
+      const roster = await say(founder, 'house roster at moderators');
       expect(roster.text, roster.text).toMatch(new RegExp(`${named(iffy)} since .+? wants: constable, show moderator`, 'i'));
       const constables = await say(founder, `house roster at ${CONSTABULARY}`);
       expect(constables.text, constables.text).toMatch(new RegExp(named(iffy), 'i'));

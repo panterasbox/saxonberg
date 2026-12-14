@@ -305,7 +305,7 @@ memory.**
 ### ⭐⭐⭐ Most long-term memory already exists, and it isn't prose
 
 `chronicle` (the append-only identity ledger — deed vs claim) · `belief`
-(+ the `DISCOVERY` realm) · `renown` · `participation` · `advancement` ·
+(+ the `DISCOVERY` realm) · `renown` · `consumer` · `advancement` ·
 `accountability_events` · `authoring_events` · `contacts` · `recall`.
 
 > **The digest holds only what no ledger keeps: loose ends and

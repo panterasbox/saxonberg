@@ -55,7 +55,7 @@ const dataOf = (path: string): Record<string, unknown> => {
 const LOUNGE = "/world/lounge/thing/terminal";
 const SAXONBERG = "/world/saxonberg/thing/console";
 const MARKET_STREET = "/world/eternal-city/thing/tpa-console";
-const GUILD = "/world/saxonberg/guild-hall/idea/the-moderators-guild";
+const GUILD = "/guild/moderators";
 const BAR = "/world/lounge/idea/business";
 
 class Node extends FastTravelMixin(Good) {
@@ -102,7 +102,7 @@ describe("⚠ the W11 risk — both agencies' hops are free", () => {
 
 describe("the agencies, as shipped", () => {
   it("the guild's member seat names the Authority in issuedBy", () => {
-    const row = yamlAt("saxonberg/content/world/saxonberg/guild-hall/idea/the-moderators-guild.yaml");
+    const row = yamlAt("saxonberg/content/guild/moderators.yaml");
     const [member] = ((row.data as { positions: Record<string, unknown>[] }).positions).map((p) => Position.fromData(p));
     expect(member!.key).toBe("member");
     expect(member!.issuedBy).toEqual([TpaPaths.authority]);

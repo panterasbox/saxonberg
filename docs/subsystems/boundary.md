@@ -653,7 +653,7 @@ accessRecord:
   notice: CONSTABLES ONLY.                      # the plate's words
   admits:
     - { organization: /compact/constabulary, position: constable }
-    - { organization: /world/saxonberg/guild-hall/idea/the-moderators-guild }   # every member
+    - { organization: /guild/moderators }   # every member
 ```
 
 `LockableMixin.setAccessRecord` builds an `AccessRecord`

@@ -11,10 +11,10 @@ title: Moderators' Guild
 lines:
   - Moderators keep conversations usable; they report, they don't punish — a constable acts on reports.
   - Members are hired from the guild's roster by the bodies that need moderators. The guild itself pays nothing.
-postedBy: /world/saxonberg/guild-hall/idea/the-moderators-guild
+postedBy: /guild/moderators
 realm: ooc
 jobs:
-  - { organization: /world/saxonberg/guild-hall/idea/the-moderators-guild, position: member }
+  - { organization: /guild/moderators, position: member }
 questions:
   - ask: What would you like to do?
     kind: any-of

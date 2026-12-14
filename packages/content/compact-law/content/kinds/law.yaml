@@ -38,6 +38,17 @@ title: Law
 # clauses) arrive with the first statute that needs one, and with the
 # clerk's check that a clause matches the code citing it.
 traits:
+  # ⭐ A law reads as its text (the floor build, D9): its title, its
+  # preamble, then every article and provision by its id — what `read`
+  # shows, and what a bill's diff compares line by line, a provision to a
+  # line.
+  paper:
+    template: |-
+      {{ title }}
+      {% if preamble %}{{ preamble }}{% endif %}
+      {% for a in articles %}
+      {{ a.id }}. {{ a.title }}{% if a.text %} {{ a.text }}{% endif %}{% for p in a.provisions %}
+      {{ p.id }} {{ p.text }}{% endfor %}{% endfor %}
   shipped: { dir: law }
   titled: { field: title }
 fields:

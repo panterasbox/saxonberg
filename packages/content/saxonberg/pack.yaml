@@ -44,12 +44,20 @@ requires:
     - { extent: /world/saxonberg/watch-house/place/watch-house, parentParcel: /world/saxonberg, holder: { organization: /compact/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
     - { extent: /world/saxonberg/watch-house/place/constables-room, parentParcel: /world/saxonberg, holder: { organization: /compact/constabulary }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
     - { extent: /world/saxonberg/archive/place/archive, parentParcel: /world/saxonberg, holder: { organization: /compact/archive }, landUse: civic, powerBand: commercial, feeder: saxonberg-main:court, waterSource: none }
+    # ⭐ The Moderators' Guild (floor bodies D148, owner G-B1): its own root,
+    # `/guild/moderators`, held by the guild's organization row at the same
+    # path — its government is the `body` document there. Members-only
+    # readers (G-B5, charter 0.4): a membership seat reads and does not
+    # write (D149), so the pen is the Guild Master's, or the caretaker's
+    # while the seat is vacant. `/guild` itself is unclaimed — nobody holds it.
+    # Live here with its hall (alpha-places D23), out of test-fixtures.
+    - { extent: /guild/moderators, holder: { organization: /guild/moderators }, readers: private }
     # B Street. The guild's hall is a city grant at no rent, written as
     # title (§ 8f item 1); the studios are the owner's company's premises
     # (§ 8k item 6). Both organizations are at their B Street paths from
     # W7 on.
-    - { extent: /world/saxonberg/guild-hall/place/guild-hall, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/guild-hall/idea/the-moderators-guild }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
-    - { extent: /world/saxonberg/guild-hall/place/members-room, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/guild-hall/idea/the-moderators-guild }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
+    - { extent: /world/saxonberg/guild-hall/place/guild-hall, parentParcel: /world/saxonberg, holder: { organization: /guild/moderators }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
+    - { extent: /world/saxonberg/guild-hall/place/members-room, parentParcel: /world/saxonberg, holder: { organization: /guild/moderators }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
     - { extent: /world/saxonberg/studio/place/set, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/studio/idea/panteras-box-studios }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
     - { extent: /world/saxonberg/studio/place/green-room, parentParcel: /world/saxonberg, holder: { organization: /world/saxonberg/studio/idea/panteras-box-studios }, landUse: commercial, powerBand: commercial, feeder: saxonberg-b-street:b-street, waterSource: none }
     # The Prime Minister's Office — the office of the Prime Minister, ex

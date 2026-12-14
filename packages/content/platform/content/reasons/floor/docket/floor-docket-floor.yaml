@@ -1,0 +1,8 @@
+# `bill` — a bill on the floor (the requirements' transcript).
+facts:
+  n: number
+  title: text
+  author: text
+  seconder: text
+says: "  {{ n }}  {{ title }}  — {{ author }} · seconded by {{ seconder }}"
+topic: system

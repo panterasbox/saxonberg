@@ -1,0 +1,24 @@
+# The Testbed Assembly (bodies plan D161) — a staged private body's holder,
+# shaped like the Moderators' Guild before that guild's row moves: an
+# organization whose one seat is a membership seat, which holds the
+# assembly's path (`/world/testbed/assembly`, a `readers: private` claim)
+# and is headed by the assembly's own elected seat — while that seat is
+# vacant, by its caretaker, the Clerk of the Courts' office (a guild
+# charter's rule). Its members are the assembly's roll; a member reads the
+# assembly's books and writes nothing (D149). ⚠ TEST-ONLY.
+class: /platform/idea/Organization
+data:
+  name: "the Testbed Assembly"
+  description: a staged private body's holder
+  appointingAuthority:
+    kind: body-seat
+    body: /world/testbed/assembly
+    house: members
+    caretaker: { kind: office, office: clerk-of-the-courts }
+  positions:
+    - key: member
+      noun: member
+      label: a member of the assembly
+      wageRate: 0
+      membership: true
+      hiring: reviewed

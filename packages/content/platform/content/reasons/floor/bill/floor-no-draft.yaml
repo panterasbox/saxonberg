@@ -1,0 +1,5 @@
+# `bill file` naming no draft of yours (§ The words).
+facts:
+  name: text
+says: "You have no draft called {{ name }}."
+topic: shell.error

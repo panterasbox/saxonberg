@@ -74,7 +74,7 @@ can be forbidden outright.
 | **`CreditRouting.resolve(locationTemplatePath): CreditShare[]`** — the labor faucet's routing input | ✅ ships, ⚠ **zone-grained** |
 | **`CreditRouting.isReleased`** — only `/home/…` is unreleased; `/platform/… + /stuff/…` and `/world/…` **earn** | ✅ ships |
 | **`CreditShare.weight`** — the fraction; **v1 always `1`**, the team-split seam | ⚠ seam only |
-| `participation_events`, real-time decay, the engagement×renown projection | ✅ ships |
+| `consumer_events`, real-time decay, the engagement×renown projection | ✅ ships |
 | `renown_events` — **reaction** (active, signed) + **reception** (passive being-heard), log-saturated, per-scope derive | ✅ ships |
 | the rating signal itself; any committee; any allocation | ⛔ nothing |
 
@@ -582,7 +582,7 @@ state what it read.** The asymmetry survives; it stops being invisible.
 - [measurement.md](../../measurement.md) — A15 (the evidence firewall),
   B4 (a declared standard is never a gauge), the Mara/Aletheia property.
 - [renown.md](../../subsystems/renown.md) /
-  [participation.md](../../subsystems/participation.md) — the measured
+  [consumer.md](../../subsystems/consumer.md) — the measured
   signals that **mint**, as distinct from the voted signals that
   **allocate**.
 - [land-compute-and-license.md](./land-compute-and-license.md) — the

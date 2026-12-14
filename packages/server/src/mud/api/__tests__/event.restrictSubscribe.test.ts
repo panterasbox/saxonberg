@@ -8,7 +8,7 @@
  * Originator detection rides the security-proxy frames, so the consumer /
  * intruder are real proxied Stuff (created via `StuffApi.create`) whose
  * methods call `EventApi.on` — the originator is the calling instance's
- * class, exactly as the renown / participation taps subscribe.
+ * class, exactly as the renown / consumer taps subscribe.
  */
 
 import "../../../test-bootstrap";

@@ -113,7 +113,7 @@ export const AppSettingKeys = {
    * renown's quality axis). The engine ships the active-bucket mechanism;
    * these are the tunable dials. The entrenched invariants (the
    * `engagement × renown` form, the `max(0, renown)` clamp, derive-don't-
-   * track) are CODE, never keys. See docs/subsystems/participation.md.
+   * track) are CODE, never keys. See docs/subsystems/consumer.md.
    */
   /**
    * Participation — the active-bucket width in REAL seconds. A member is
@@ -133,7 +133,7 @@ export const AppSettingKeys = {
    * mechanism; these are the tunable dials. The entrenched invariants
    * (engagement-only formula — no `× regard`, derive-don't-track, the
    * released-content gate) are CODE, never keys. See
-   * docs/subsystems/participation.md.
+   * docs/subsystems/consumer.md.
    */
   /**
    * Producer — the attributed-engagement bucket width in REAL seconds. An
@@ -153,12 +153,42 @@ export const AppSettingKeys = {
    */
   influenceBandThresholds: "influence.bandThresholds",
   /**
-   * Conviction — the linear build-up period in REAL seconds. A held
-   * position's weight ramps `clamp01((now − heldSince) / buildPeriod)`;
-   * full conviction is reached after one period of unbroken hold. A flip
-   * resets the clock (the spend half of influence; no verb yet).
+   * Conviction — the linear build-up period, in GAME seconds (Standing Act
+   * S.4; floor D10, D12). A position on a standing-counted vote weighs
+   * `scalar × clamp01((now − sinceS) / buildPeriod)`: full after one period
+   * held unbroken; a changed answer restarts it. Read by the floor's count
+   * (`VoteApi.houseCount` takes it as an argument).
    */
   convictionBuildPeriodSeconds: "conviction.buildPeriodSeconds",
+  /**
+   * The legislature (floor D10; requirements Questions 3 — placeholders
+   * until the Rules of the Floor are law). `carryShare`: a house carries a
+   * bill when support exceeds oppose AND reaches this share of the house's
+   * total weight. `quorumShare`: this share of the house's total weight must
+   * hold support or oppose.
+   */
+  legislatureCarryShare: "legislature.carryShare",
+  legislatureQuorumShare: "legislature.quorumShare",
+  /**
+   * A filed bill (or a filed version) with no second lapses after this many
+   * GAME seconds (14 days; floor D12 — the game clock, never the wall).
+   */
+  legislatureSecondLapseSeconds: "legislature.secondLapseSeconds",
+  /**
+   * A bill on the floor that has not passed lapses this many GAME seconds
+   * after it first went on the floor (60 days).
+   */
+  legislatureFloorLapseSeconds: "legislature.floorLapseSeconds",
+  /** The Prime Minister's window on a passed bill, in GAME seconds (7 days); silence enacts at its end. */
+  legislatureVetoWindowSeconds: "legislature.vetoWindowSeconds",
+  /**
+   * A house's count that crosses certifies itself this many GAME seconds
+   * later (3 days) if it still carries then, unless its Speaker certified
+   * it earlier or holds it.
+   */
+  legislatureCertifyWindowSeconds: "legislature.certifyWindowSeconds",
+  /** A Speaker election's vote is open this many GAME seconds from nominations closing (7 days). */
+  legislatureSpeakerVoteSeconds: "legislature.speakerVoteSeconds",
 
   /**
    * Traits — the disposition estimator dials (the personality layer). The
@@ -2989,6 +3019,13 @@ export const AppSettingTiers: Readonly<
   laborDecayHalfLife: "B",
   influenceBandThresholds: "B",
   convictionBuildPeriodSeconds: "B",
+  legislatureCarryShare: "B",
+  legislatureQuorumShare: "B",
+  legislatureSecondLapseSeconds: "B",
+  legislatureFloorLapseSeconds: "B",
+  legislatureVetoWindowSeconds: "B",
+  legislatureCertifyWindowSeconds: "B",
+  legislatureSpeakerVoteSeconds: "B",
   traitsDecayHalfLifeDays: "B",
   traitsDefinedThreshold: "B",
   traitsEntrenchedThreshold: "B",

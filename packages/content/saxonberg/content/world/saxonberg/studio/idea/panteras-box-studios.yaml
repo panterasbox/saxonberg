@@ -40,7 +40,7 @@ data:
       headcount: 3
       hiring: members
       requires:
-        member: /world/saxonberg/guild-hall/idea/the-moderators-guild
+        member: /guild/moderators
   operatingLocations:
     - /world/saxonberg/studio/place/set
     - /world/saxonberg/studio/place/green-room

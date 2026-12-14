@@ -1,0 +1,6 @@
+# `election <house>` — a candidate's share of a round (the requirements' transcript).
+facts:
+  name: text
+  share: number
+says: "{{ name }} {{ share }}%"
+topic: system

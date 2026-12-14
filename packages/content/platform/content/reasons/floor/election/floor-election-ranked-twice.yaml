@@ -1,0 +1,5 @@
+# `election vote` naming somebody twice (§ The words).
+facts:
+  name: text
+says: "You ranked {{ name }} twice."
+topic: shell.error

@@ -1,50 +1,38 @@
 /**
- * ChannelCatalogue ⇄ Subject retrofit. Covers the Wave 0 "chat must not
- * regress" + linking criteria at the catalogue level:
+ * ChannelCatalogue — a channel is a SUBJECT with its chat lit (the floor
+ * build, D21–D22):
  *
- *   - `createPlayerChannel` now mints a curated Subject; the Channel
- *     carries a `subject` ref and no longer its own `owner`/`groupRef`.
- *   - audience routes through the Subject's `groupRef` (removing a member
- *     from the backing managed group drops them from the audience).
- *   - chat subscription reads/writes map onto the per-subject store, and
- *     a legacy `chat.subscription.<channelId>` key migrates on first read.
+ *   - the audience is the subject's readers (`SubjectApi.audienceOf`, the
+ *     path's readers asked per person) who are tuned in and not muted —
+ *     taking a reader away drops them from the audience;
+ *   - the chat subscription reads/writes map onto the per-subject store,
+ *     keyed by the subject's PATH;
+ *   - a post's frames carry the path as the channel id and tag, and the
+ *     title as the line's name; a private subject's lines are private.
  *
- * Mongo + GroupApi are faked in-memory; the SubjectCatalogue singleton is
- * registered at its templatePath so `ChannelCatalogue` resolves it.
+ * The subject logic (its readers, its pen) is `SubjectApi`'s and is faked
+ * here at that seam; what is proved is the catalogue's own work over it.
  */
 
 import "../../../test-bootstrap";
-import { spySaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import ChannelCatalogue from '../idea/catalogue/ChannelCatalogue';
-import SubjectCatalogue from '../idea/catalogue/SubjectCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
-import { PropertiedMixin, Property, type PropValue } from '../../lib/stuff/Propertied';
+import { PropertiedMixin } from '../../lib/stuff/Propertied';
+import { SensorMixin } from '../../lib/message/Sensor';
 import { SubjectSubscriberMixin } from '../../lib/forum/SubjectSubscriber';
-import {
-  makeStuff,
-  makeStuffAtPath,
-} from '../../lib/security/__tests__/test-setup';
-import { PersistenceManager } from '../../../backend/PersistenceManager';
+import Subject from '../../lib/forum/Subject';
+import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../../api/stuff';
 import { PlayerApi } from '../../api/player';
-import { GroupApi } from '../../api/group';
+import { SubjectApi } from '../../api/subject';
+import { TestHarnessApi } from '../../api/test-harness';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type Avatar from '../../lib/character/Avatar';
+import type { MessageFrame } from '@saxonberg/types';
 
-let store: Map<string, Map<string, Record<string, unknown>>>;
-let idCounter: number;
-
-function col(name: string): Map<string, Record<string, unknown>> {
-  let c = store.get(name);
-  if (!c) {
-    c = new Map();
-    store.set(name, c);
-  }
-  return c;
-}
-
-class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {
+class FakeAvatar extends SubjectSubscriberMixin(SensorMixin(PropertiedMixin(Idea))) {
+  public frames: MessageFrame[] = [];
   private _playerId: string;
   constructor(playerId = 'p-anon') {
     super();
@@ -53,66 +41,34 @@ class FakeAvatar extends SubjectSubscriberMixin(PropertiedMixin(Idea)) {
   getPlayerId(): string {
     return this._playerId;
   }
+  override getIdentityPath(): string {
+    return `/platform/agent/Avatar/${this._playerId}`;
+  }
+  override onMessage(frame: MessageFrame): void {
+    this.frames.push(frame);
+  }
 }
 
-function makeAvatar(playerId: string): Avatar {
-  return makeStuff(() => new FakeAvatar(playerId)) as unknown as Avatar;
+function makeAvatar(playerId: string): Avatar & FakeAvatar {
+  return makeStuff(() => new FakeAvatar(playerId)) as unknown as Avatar & FakeAvatar;
 }
 
-let groupMembers: Map<string, Set<string>>;
-let avatarsByPlayerId: Map<string, Avatar>;
+const GOSSIP = new Subject('/home/p1/gossip', { title: 'gossip', surfaces: { 'open-chat': {} } });
+
+let everyone: Avatar[];
+let readers: Set<string>;
 
 beforeEach(() => {
   StuffApi.clearAll();
-  store = new Map();
-  idCounter = 0;
-  groupMembers = new Map();
-  avatarsByPlayerId = new Map();
-
-  const pm = PersistenceManager.get();
-  vi.spyOn(pm, 'isConnected').mockReturnValue(true);
-  vi.spyOn(pm, 'save').mockImplementation(
-    async (collection: string, doc: Record<string, unknown>) => {
-      const id = (doc._id as string | undefined) ?? `id-${idCounter++}`;
-      col(collection).set(id, { ...doc, _id: id });
-      return id;
-    }
+  everyone = [];
+  readers = new Set();
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation((s: unknown): s is Avatar => s instanceof FakeAvatar);
+  vi.spyOn(PlayerApi, 'getAllAvatars').mockImplementation(() => [...everyone]);
+  vi.spyOn(SubjectApi, 'audienceOf').mockImplementation(async (_s: Subject, candidates: readonly Stuff[]) =>
+    candidates.filter((c) => readers.has(c.getIdentityPath() ?? '')),
   );
-  spySaveMany(pm);
-  vi.spyOn(pm, 'find').mockImplementation(
-    async (collection: string, query: Record<string, unknown>) =>
-      [...col(collection).values()].filter((d) =>
-        Object.entries(query).every(([k, v]) => d[k] === v)
-      ) as never
-  );
-  vi.spyOn(pm, 'findById').mockImplementation(
-    async (collection: string, id: string) =>
-      (col(collection).get(id) ?? null) as never
-  );
-  vi.spyOn(pm, 'delete').mockImplementation(async (collection: string, id: string) => {
-    col(collection).delete(id);
-  });
-
-  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(
-    (s: unknown): s is Avatar => s instanceof FakeAvatar
-  );
-  vi.spyOn(PlayerApi, 'getAllAvatars').mockImplementation(
-    () => [...avatarsByPlayerId.values()]
-  );
-  vi.spyOn(GroupApi, 'parseRef').mockImplementation((ref: string) => {
-    const idx = ref.indexOf(':');
-    return { source: ref.slice(0, idx), id: ref.slice(idx + 1) };
-  });
-  vi.spyOn(GroupApi, 'isMember').mockImplementation(
-    async (playerId: string, ref: string) =>
-      groupMembers.get(ref)?.has(playerId) ?? false
-  );
-  vi.spyOn(GroupApi, 'membersOf').mockImplementation(async (ref: string) => {
-    const ids = groupMembers.get(ref) ?? new Set<string>();
-    return [...ids]
-      .map((id) => avatarsByPlayerId.get(id))
-      .filter((a): a is Avatar => a !== undefined) as unknown as Stuff[];
-  });
+  vi.spyOn(SubjectApi, 'mayPost').mockResolvedValue(null);
+  vi.spyOn(SubjectApi, 'readersWord').mockResolvedValue('private');
 });
 
 afterEach(() => {
@@ -120,86 +76,83 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-function setup(): { channels: ChannelCatalogue; subjects: SubjectCatalogue } {
-  const subjects = makeStuffAtPath(
-    () => new SubjectCatalogue(),
-    '/platform/idea/catalogue/SubjectCatalogue'
-  );
-  const channels = makeStuff(() => new ChannelCatalogue());
-  return { channels, subjects };
-}
-
-/** Mirror minted managed groups into the membership mock. */
-function syncGroups(): void {
-  for (const [id, doc] of col('groups')) {
-    groupMembers.set(`managed:${id}`, new Set((doc.memberIds as string[]) ?? []));
-  }
-}
-
-describe('ChannelCatalogue.createPlayerChannel (Subject retrofit)', () => {
-  it('mints a curated Subject; the Channel carries a subject ref, no owner/groupRef', async () => {
-    const { channels } = setup();
-    const owner = makeAvatar('p1');
-    const channel = await channels.createPlayerChannel(owner, 'Gossip');
-
-    expect(channel.kind).toBe('player-created');
-    expect(channel.subject).toBeTruthy();
-    expect(channel.procedure).toBe('open');
-    // The retrofitted Channel no longer carries identity/audience.
-    expect((channel as unknown as { owner?: unknown }).owner).toBeUndefined();
-    expect((channel as unknown as { groupRef?: unknown }).groupRef).toBeUndefined();
-
-    const subject = await channels.subjectFor(channel);
-    expect(subject?.getOwner()).toBe('p1');
-    expect(subject?.getGroupRef().startsWith('managed:')).toBe(true);
-    expect(subject?.hasManifestation('open-chat')).toBe(true);
-  });
-});
-
-describe('ChannelCatalogue.audienceFor (via Subject group)', () => {
-  it('drops a member once removed from the backing managed group', async () => {
-    const { channels } = setup();
+describe('ChannelCatalogue.audienceFor — the subject’s readers (D22)', () => {
+  it('is everyone in the world who may read the path, and drops one whose reading is taken away', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
     const owner = makeAvatar('p1');
     const member = makeAvatar('p2');
-    avatarsByPlayerId.set('p1', owner);
-    avatarsByPlayerId.set('p2', member);
+    const stranger = makeAvatar('p3');
+    everyone.push(owner, member, stranger);
+    readers = new Set([owner.getIdentityPath()!, member.getIdentityPath()!]);
 
-    const channel = await channels.createPlayerChannel(owner, 'Gossip');
-    syncGroups();
-    // Manually add p2 to the backing group.
-    const ref = (await channels.subjectFor(channel))!.getGroupRef();
-    groupMembers.get(ref)!.add('p2');
+    let audience = await channels.audienceFor(GOSSIP);
+    expect(audience).toEqual([owner, member]);
 
-    let audience = await channels.audienceFor(channel);
-    expect(audience).toContain(owner);
-    expect(audience).toContain(member);
+    readers.delete(member.getIdentityPath()!);
+    audience = await channels.audienceFor(GOSSIP);
+    expect(audience).toEqual([owner]);
+  });
 
-    // Remove p2 from the group → drops from the audience.
-    groupMembers.get(ref)!.delete('p2');
-    audience = await channels.audienceFor(channel);
-    expect(audience).toContain(owner);
-    expect(audience).not.toContain(member);
+  it('leaves out a reader who is muted or tuned out', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const a = makeAvatar('p1');
+    const b = makeAvatar('p2');
+    everyone.push(a, b);
+    readers = new Set([a.getIdentityPath()!, b.getIdentityPath()!]);
+    channels.setSubscription(b, GOSSIP, { muted: true });
+    expect(await channels.audienceFor(GOSSIP)).toEqual([a]);
+    channels.setSubscription(b, GOSSIP, { muted: false, tunedIn: false });
+    expect(await channels.audienceFor(GOSSIP)).toEqual([a]);
   });
 });
 
-describe('ChannelCatalogue subscription (per-subject mapping)', () => {
-  it('maps tunedIn/muted onto the per-subject store', async () => {
-    const { channels } = setup();
-    const owner = makeAvatar('p1');
-    const channel = await channels.createPlayerChannel(owner, 'Gossip');
+describe('ChannelCatalogue subscription (per-subject mapping, by path)', () => {
+  it('maps tunedIn/muted onto the per-subject store, keyed by the subject’s path', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
     const av = makeAvatar('p2');
 
-    expect(channels.getSubscription(av, channel)).toEqual({
-      tunedIn: true,
-      muted: false,
-    });
-    channels.setSubscription(av, channel, { muted: true });
-    expect(channels.getSubscription(av, channel)).toEqual({
-      tunedIn: true,
-      muted: true,
-    });
-    channels.setSubscription(av, channel, { tunedIn: false });
-    expect(channels.getSubscription(av, channel).tunedIn).toBe(false);
+    expect(channels.getSubscription(av, GOSSIP)).toEqual({ tunedIn: true, muted: false });
+    channels.setSubscription(av, GOSSIP, { muted: true });
+    expect(channels.getSubscription(av, GOSSIP)).toEqual({ tunedIn: true, muted: true });
+    expect(av.getSubjectSubscription('/home/p1/gossip')).toEqual({ followed: true, mutedSurfaces: ['open-chat'] });
+    channels.setSubscription(av, GOSSIP, { tunedIn: false });
+    expect(channels.getSubscription(av, GOSSIP).tunedIn).toBe(false);
+  });
+});
+
+describe('ChannelCatalogue.postToChannel — a subject’s chat on the wire', () => {
+  it('names the channel by its path, shows its title, and marks a private subject’s lines private', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const speaker = makeAvatar('p1');
+    const listener = makeAvatar('p2');
+    everyone.push(speaker, listener);
+    readers = new Set([speaker.getIdentityPath()!, listener.getIdentityPath()!]);
+
+    await channels.postToChannel(speaker, GOSSIP, 'hello');
+
+    const heard = listener.frames.find((f) => f.topic === 'speech.channel');
+    expect(heard?.meta?.channelId).toBe('/home/p1/gossip');
+    expect(heard?.tags).toContain('channel:/home/p1/gossip');
+    expect(heard?.tags).toContain('privacy:private');
+    expect(heard?.body).toContain('[gossip]');
+    expect((heard?.payload as { channelName?: string }).channelName).toBe('gossip');
   });
 
+  it('refuses a post the subject refuses (a closed subject, a non-reader) before any line goes out', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const speaker = makeAvatar('p1');
+    const listener = makeAvatar('p2');
+    everyone.push(speaker, listener);
+    readers = new Set([speaker.getIdentityPath()!, listener.getIdentityPath()!]);
+    const closed = new Error('subject-is-closed');
+    vi.mocked(SubjectApi.mayPost).mockResolvedValue(closed as never);
+
+    await expect(channels.postToChannel(speaker, GOSSIP, 'hello')).rejects.toBe(closed);
+    expect(listener.frames).toHaveLength(0);
+    const ring = await (async () => {
+      vi.spyOn(SubjectApi, 'resolve').mockResolvedValue({ ok: true, subject: GOSSIP });
+      return TestHarnessApi.actAs(speaker, () => channels.historyFor(speaker, '/home/p1/gossip'));
+    })();
+    expect(ring.ok && ring.frames).toEqual([]);
+  });
 });

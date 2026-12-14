@@ -8,9 +8,13 @@
  *  - **the reads** — a subject's standing in a stock (Play · Make · Fund =
  *    `consumer` · `producer` · `capital`), banded with one set of cutoffs,
  *    rolled up to the account, shown on the Compact character;
- *  - **the earning sources' doors** — Play's command tap and Make's engagement
- *    tap (`ConsumerLogic`, `LaborLogic`: internal; `append` / `recompute`
- *    / `eventsFor` are their staging and audit seams);
+ *  - **the earning sources' doors** — Play's and Make's logs
+ *    (`ConsumerLogic`, `LaborLogic`: internal; `append` / `recompute`
+ *    / `eventsFor` are their staging and audit seams). ⭐ No tap writes
+ *    either from play at go-live (floor D28): Play's one faucet is the
+ *    grant (`grant` / `regrant`, floor D29), Make's the merit awards;
+ *  - **the floor's reads** — `rollOf(stock)`, a house's roll, and the
+ *    test world's staged figure (`stageStandingForTest`, floor D31);
  *  - **the standing ledger** — the append-only `standing_ledger` every
  *    chamber's awards are lines of: Fund's gifts (recorded by the stream
  *    intake), an office's merit awards, reversals; per-chamber posted terms;
@@ -28,8 +32,8 @@ import { ConsumerLogic } from '../platform/idea/api/ConsumerLogic';
 import { LaborLogic } from '../platform/idea/api/LaborLogic';
 import { StandingLogic } from '../platform/idea/api/StandingLogic';
 import LedgerStandings from '../platform/idea/standings/LedgerStandings';
-import type ParticipationEvent from '../lib/standing/ParticipationEvent';
-import type { ParticipationEventFields } from '../lib/standing/ParticipationEvent';
+import type ConsumerEvent from '../lib/standing/ConsumerEvent';
+import type { ConsumerEventFields } from '../lib/standing/ConsumerEvent';
 import type LaborEvent from '../lib/standing/LaborEvent';
 import type { LaborEventFields } from '../lib/standing/LaborEvent';
 import type { BandName } from '../lib/standing/Band';
@@ -41,21 +45,25 @@ import type { Subscription } from './event';
 import { Events } from '../lib/events';
 import { ExecutionContextApi } from './execution-context';
 import type { ApiNeed } from './security';
-import { CallSecurity } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { RefusalFacts } from '../lib/errors';
 import type { CapitalSource } from '../lib/standing/StandingLine';
 import { InfluenceStanding } from '../lib/standing/InfluenceStanding';
 import type { Stock } from '../lib/standing/InfluenceStanding';
-import type { Band } from '../lib/standing/Band';
+import { Band } from '../lib/standing/Band';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type {
   AccountScoped,
   AccountSubjects,
 } from '../lib/standing/AccountScoped';
 import { SecurityApi } from './security';
+import { AccessApi } from './access';
+import { User } from '../lib/identity/User';
+import { TemplatePathPrefixes } from '../lib/paths';
+import type Avatar from '../lib/character/Avatar';
 
-export type { Stock, ParticipationEventFields, LaborEventFields };
+export type { Stock, ConsumerEventFields, LaborEventFields };
 
 /**
  * Which *level* a stock measures at.
@@ -140,6 +148,41 @@ export interface TermsPage {
   pages: string[];
 }
 
+/**
+ * ⭐ One member of a stock's roll (floor D13): the account, the Compact
+ * character's subject its standing is under, and that standing's scalar.
+ */
+export interface RollMember {
+  /** The account, as a ballot keys it (`account:<userId>`). */
+  readonly accountKey: string;
+  /** The account's Compact character's identity path. */
+  readonly subject: string;
+  /** Its standing in the stock — never zero on the roll. */
+  readonly scalar: number;
+}
+
+/**
+ * Who may read a whole stock's roll: the vote substrate alone (bodies
+ * plan W10 — `VoteApi.rollOf` is every roll's one door, the floor's
+ * included). It holds every account's standing, read as the world
+ * (privacy-holes D4), so it is no one else's.
+ */
+const RollReaders = SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic');
+
+/**
+ * ⭐ Who may grant (floor D29): an arriving body, for its OWN account only —
+ * the account key and the Compact subject it passes must be its own. The
+ * relational half sits behind the identity half (`AllOf` short-circuits),
+ * so it may read the caller as the body the first half proved it is.
+ */
+const FromTheArrivingAccount = SecurityPolicies.AllOf(
+  SecurityPolicies.FromModule('/lib/character/Avatar', { includeSubclasses: true }),
+  SecurityPolicies.Custom((caller, _target, _method, args) => {
+    const own = (caller as Avatar).getAccountSubjects();
+    return own?.compact !== undefined && own.compact.subject === args?.[1] && own.subject === args?.[2];
+  }, 'TheGrantIsItsOwnAccounts'),
+);
+
 /** One HMR-able logic singleton, resolved sync (the per-file `logic()` shape). */
 function singleton<T extends object>(path: string, file: string, name: string, Fallback: new () => T): T {
   return StuffApi.singletonSync(path, () => {
@@ -193,7 +236,7 @@ export class StandingApi {
     try {
       StandingApi.#loginSub = EventApi.on<{ playerId: string; userId: string }>(Events.PlayerLoggedIn, (p) => {
         void Promise.resolve(
-          ExecutionContextApi.runRoot(StandingApi, 'standing.login', () => ledgerLogic().answerLogin(p), {
+          ExecutionContextApi.runRoot(StandingApi, 'standing.login', () => StandingApi.#wrote(ledgerLogic().answerLogin(p)), {
             acting: { system: 'capital' },
           }),
         ).catch((err) => console.error('StandingApi: a login could not be answered', err));
@@ -205,12 +248,54 @@ export class StandingApi {
   }
 
   /**
+   * ⭐ Staged standing (floor D31): `<stock>|<subject>` → the scalar a test
+   * world set with {@link stageStandingForTest}. Memory only — lost at a
+   * restart, so a drive restages after one.
+   */
+  static #staged = new Map<string, number>();
+
+  /**
+   * ⭐ Every standing write in this process, counted (floor D108): an
+   * append, a grant or regrant, a scoring pass, a ledger line (a gift, an
+   * award, a reversal, a refold, an account's holders re-answered) and a
+   * staged figure. Read by {@link revision}; bumped after the write lands.
+   */
+  static #revision = 0;
+
+  /** Count one standing write once it has landed (floor D108). */
+  static async #wrote<T>(write: Promise<T>): Promise<T> {
+    try {
+      return await write;
+    } finally {
+      StandingApi.#revision += 1;
+    }
+  }
+
+  /**
+   * ⭐ How many standing writes this process has seen (floor D108) — a
+   * counter, never a figure: the floor keeps it with what its last walk left
+   * and walks again when it moves, so a standing change reaches the next
+   * read of the floor. It says only *something* changed, so it is the
+   * floor's alone. ⚠ Decay is not a write: a figure fading with time moves
+   * no counter (the floor's deadlines and writes still walk it).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'))
+  public static revision(): number {
+    return StandingApi.#revision;
+  }
+
+  /**
    * A subject's measured standing in `stock`, carrying the `stock` tag and
-   * its band. `'consumer'` reads Play's earning source (`ConsumerLogic`),
-   * `'labor'` Make's (`LaborLogic`) plus the ledger's merit awards,
-   * `'capital'` the standing ledger.
+   * its band. A figure a test world staged answers first; otherwise
+   * `'consumer'` reads Play's earning source (`ConsumerLogic`), `'labor'`
+   * Make's (`LaborLogic`) plus the ledger's merit awards, `'capital'` the
+   * standing ledger.
    */
   public static standingOf(subjectId: string, stock: Stock): InfluenceStanding {
+    const staged = StandingApi.#staged.get(`${stock}|${subjectId}`);
+    if (staged !== undefined) {
+      return new InfluenceStanding(subjectId, stock, staged, Band.fromScalar(staged));
+    }
     StandingApi.#armLoginListener();
     if (stock === 'consumer') return play().standingOf(subjectId);
     if (stock === 'labor') return ledgerLogic().withAwards(make().standingOf(subjectId), 'labor');
@@ -325,6 +410,52 @@ export class StandingApi {
     return scoped.getAccountSubjects();
   }
 
+  /**
+   * TEST-ONLY (floor D31, S9): stage `subject`'s standing in `stock` at
+   * `scalar` — what {@link standingOf} answers for it until cleared with
+   * `null`. Any stock: labor and play have no faucet at go-live, capital
+   * none in a test world without a stream, and a drive needs all three
+   * houses weighted. Held in memory only, so a restart drops it. The wire
+   * harness reaches it as `stageStanding(handle, stock, scalar)`
+   * (`POST /auth/test-standing`).
+   */
+  @TestOnly(
+    'Standing is earned, never set: in a test world, stage it with the ' +
+      "harness's `stageStanding(handle, stock, scalar)`.",
+  )
+  public static stageStandingForTest(subjectId: string, stock: Stock, scalar: number | null): void {
+    const key = `${stock}|${subjectId}`;
+    if (scalar === null) StandingApi.#staged.delete(key);
+    else StandingApi.#staged.set(key, scalar);
+    StandingApi.#revision += 1;
+  }
+
+  /**
+   * ⭐ A stock's roll — a house of the legislature (floor D13): every
+   * account whose Compact character has standing in `stock`, with that
+   * standing's scalar, read as the world (`AccessApi.asWorld`: a private
+   * standing still weighs). An account with no characters, or none in this
+   * stock, is not on it. A scan of the accounts — they are the roll's
+   * domain (floor C6) — so a caller that counts more than once in one turn
+   * memoizes it.
+   *
+   * Gated to the vote substrate (`VoteLogic`), whose `rollOf` is the one
+   * door every roll — a stock's, a seat's, a group's — is read through.
+   */
+  @CallSecurity(RollReaders)
+  public static async rollOf(stock: Stock): Promise<RollMember[]> {
+    const members: RollMember[] = [];
+    for (const user of await User.find<User>({})) {
+      const playerId = user.compactCharacterId();
+      const id = String(user._id ?? '');
+      if (playerId === null || id === '') continue;
+      const subject = `${TemplatePathPrefixes.avatar}${playerId}`;
+      const scalar = AccessApi.asWorld('roll', () => StandingApi.standingOf(subject, stock).scalar);
+      if (scalar > 0) members.push({ accountKey: `account:${id}`, subject, scalar });
+    }
+    return members;
+  }
+
   /** The band a subject sits in for `stock` (the player-facing surface). */
   public static bandOf(subjectId: string, stock: Stock): Band {
     return StandingApi.standingOf(subjectId, stock).band;
@@ -337,38 +468,80 @@ export class StandingApi {
     return play().participationOf(subjectId);
   }
 
-  /** Make's recency-decayed production scalar (the engagement tap's figure, before awards). */
+  /** Make's recency-decayed production scalar (the log's figure, before awards). */
   public static laborOf(authorId: string): number {
     return make().laborOf(authorId);
   }
 
   /**
    * Append one raw earning signal to Play's or Make's log (find-or-skip).
-   * The taps are the callers; exposed for staging and tests.
+   * No tap calls it at go-live (floor D28); the test harness stages
+   * history through it. ⭐ D220 (floor audit #5): a test seam — with the
+   * faucets off, a line here would mint house weight from nothing.
    */
-  public static async append(stock: 'consumer', fields: ParticipationEventFields): Promise<void>;
+  public static async append(stock: 'consumer', fields: ConsumerEventFields): Promise<void>;
   public static async append(stock: 'labor', fields: LaborEventFields): Promise<void>;
+  @TestOnly('Play and Make earn no standing from a log line at go-live: in a test world, stage history with the harness.')
   public static async append(
     stock: 'consumer' | 'labor',
-    fields: ParticipationEventFields | LaborEventFields,
+    fields: ConsumerEventFields | LaborEventFields,
   ): Promise<void> {
-    return stock === 'consumer'
-      ? play().append(fields as ParticipationEventFields)
-      : make().append(fields as LaborEventFields);
+    return StandingApi.#wrote(
+      stock === 'consumer'
+        ? play().append(fields as ConsumerEventFields)
+        : make().append(fields as LaborEventFields),
+    );
   }
 
-  /** Run Play's or Make's scoring pass now (`full` re-scores every subject). */
+  /**
+   * ⭐ A stock's grant (floor D29) — Play's (`'consumer'`) is the only one:
+   * one grant per ACCOUNT, written on `subject` — the account's Compact
+   * character's identity path — when its first character first arrives in
+   * the world, wherever that is. `account` is the account's key
+   * (`account:<userId>`). `true` when this call wrote it; `false` when the
+   * account already has one (its second character, a re-entry) or no store
+   * is connected. It counts a constant 1 in Play's projection, never
+   * decays, and is scored at once.
+   *
+   * Gated to the arriving body, for its own account
+   * (`Avatar.recordFirstArrival`).
+   */
+  @CallSecurity(FromTheArrivingAccount)
+  public static async grant(stock: 'consumer', subject: string, account: string): Promise<boolean> {
+    return StandingApi.#wrote(play().grant(subject, account));
+  }
+
+  /**
+   * ⭐ The grant follows the Compact character (floor G22): re-key
+   * `account`'s `stock` grant to `subject`, the identity path of the
+   * character it now takes part through. Nothing to move when the account
+   * has no grant.
+   *
+   * Gated to `CompactLogic` — called only for the account it is
+   * designating, as the designation is saved.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'))
+  public static async regrant(stock: 'consumer', account: string, subject: string): Promise<void> {
+    return StandingApi.#wrote(play().regrant(account, subject));
+  }
+
+  /**
+   * Run Play's or Make's scoring pass now (`full` re-scores every subject).
+   * A test seam (D220): the scoring pass runs on its own schedule (the
+   * standings singletons), and nothing in the game asks it out of turn.
+   */
+  @TestOnly('The scoring pass runs on its own schedule; nothing in the game runs it out of turn.')
   public static async recompute(stock: 'consumer' | 'labor', opts?: { full?: boolean }): Promise<void> {
-    return stock === 'consumer' ? play().recompute(opts) : make().recompute(opts);
+    return StandingApi.#wrote(stock === 'consumer' ? play().recompute(opts) : make().recompute(opts));
   }
 
   /** One subject's raw Play or Make log — theirs and the system's alone. */
-  public static async eventsFor(stock: 'consumer', subjectId: string): Promise<ParticipationEvent[]>;
+  public static async eventsFor(stock: 'consumer', subjectId: string): Promise<ConsumerEvent[]>;
   public static async eventsFor(stock: 'labor', subjectId: string): Promise<LaborEvent[]>;
   public static async eventsFor(
     stock: 'consumer' | 'labor',
     subjectId: string,
-  ): Promise<ParticipationEvent[] | LaborEvent[]> {
+  ): Promise<ConsumerEvent[] | LaborEvent[]> {
     return stock === 'consumer' ? play().eventsFor(subjectId) : make().eventsFor(subjectId);
   }
 
@@ -385,7 +558,7 @@ export class StandingApi {
     ),
   )
   public static async refoldLedger(): Promise<void> {
-    return ledgerLogic().recompute();
+    return StandingApi.#wrote(ledgerLogic().recompute());
   }
 
   /**
@@ -403,7 +576,7 @@ export class StandingApi {
   )
   public static async accountChanged(userId: string): Promise<void> {
     StandingApi.#armLoginListener();
-    return ledgerLogic().accountChanged(userId);
+    return StandingApi.#wrote(ledgerLogic().accountChanged(userId));
   }
 
   /**
@@ -416,7 +589,7 @@ export class StandingApi {
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'))
   public static async recordGift(entry: FundGift): Promise<void> {
     StandingApi.#armLoginListener();
-    return ledgerLogic().record(entry);
+    return StandingApi.#wrote(ledgerLogic().record(entry));
   }
 
   /**
@@ -447,7 +620,7 @@ export class StandingApi {
    * Receiver-General's act, asked of whoever is acting.
    */
   public static async reverse(line: string, reference: string, reason: string): Promise<StandingAnswer> {
-    return ledgerLogic().reverse(line, reference, reason);
+    return StandingApi.#wrote(ledgerLogic().reverse(line, reference, reason));
   }
 
   /**
@@ -457,7 +630,7 @@ export class StandingApi {
    * (Make: the Prime Minister), of whoever is acting.
    */
   public static async award(chamber: string, who: string, units: string, reason: string): Promise<StandingAnswer> {
-    return ledgerLogic().award(chamber, who, units, reason);
+    return StandingApi.#wrote(ledgerLogic().award(chamber, who, units, reason));
   }
 
   /**

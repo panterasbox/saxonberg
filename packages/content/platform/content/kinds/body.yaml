@@ -1,0 +1,33 @@
+# A body that legislates — kept at a path like any paper (floor
+# requirements § Bodies at paths; bodies plan B1): whoever holds the path
+# keeps the body, and everything it does lives under it — its bills
+# (`<body>/bills/<n>`), its elections (`<body>/elections/<house>/<n>`), its
+# floor's subjects and its houses' rooms. The Compact's legislature is the
+# body at /compact/legislature.
+#
+# The declaration is the body's shape, as data: its `houses` (each a `key`
+# — the word a command types — its `name` and `short`, whose `roll` it
+# counts, how a member `weighs`, and its `seat`, an office with the
+# `title` a line calls it), how many houses' certifications pass a bill
+# (`passes`), its `executive` (an office that signs or vetoes) and who
+# `attests` its elections (an office), where its `laws` live, its `rule`
+# (any value it states; the rest are the platform's settings) and whether
+# its lines go to the livestream `crawl`.
+#
+# Packs ship theirs from `content/bodies/<leaf>.yaml`, each naming its
+# `path:` — the file is named for the path's leaf.
+title: Body
+traits:
+  titled: { field: name }
+  keyworded: { leaf: true }
+  shipped: { dir: bodies, at: path }
+  catalogued: { by: /platform/idea/catalogue/BodyCatalogue, load: per-path }
+fields:
+  name: { type: string, required: true }
+  houses: { type: list, required: true }
+  passes: { type: number, required: true }
+  rule: { type: map }
+  executive: { type: map }
+  attests: { type: map }
+  laws: { type: string, required: true }
+  crawl: { type: boolean }

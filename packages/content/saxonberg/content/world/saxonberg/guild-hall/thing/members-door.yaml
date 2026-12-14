@@ -13,4 +13,4 @@ data:
   accessRecord:
     notice: MEMBERS
     admits:
-      - { organization: /world/saxonberg/guild-hall/idea/the-moderators-guild, position: member }
+      - { organization: /guild/moderators, position: member }

@@ -81,7 +81,7 @@ test("the alpha places: the guild's ticket, the lounge → Saxonberg, the first 
     try {
       await runCommand(page, 'introduce');
       await expect.poll(() => transcript(founder.page), { timeout: 15_000 }).toMatch(new RegExp(`introduces themselves as ${walker.handle}`, 'i'));
-      await runCommand(founder.page, `house appoint ${walker.handle} to member at the-moderators-guild`);
+      await runCommand(founder.page, `house appoint ${walker.handle} to member at moderators`);
       await expect.poll(() => transcript(page), { timeout: 30_000 }).toContain('A TPA ticket to Saxonberg comes with your membership.');
     } finally {
       await founder.context.close();

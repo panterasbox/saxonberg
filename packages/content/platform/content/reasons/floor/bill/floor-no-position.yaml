@@ -1,0 +1,5 @@
+# `bill drop` holding none (§ The words).
+facts:
+  n: number
+says: "You hold no position on bill {{ n }}."
+topic: shell.error

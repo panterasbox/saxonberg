@@ -1,0 +1,6 @@
+# `bill` — recently: a bill that lapsed on the floor without passing (§ The words).
+facts:
+  n: number
+  days: number
+says: "{{ n }} lapsed ({{ days }} days on the floor without passing)."
+topic: system

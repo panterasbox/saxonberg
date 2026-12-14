@@ -20,11 +20,8 @@ reset: wipe
 indexes:
   - keys: { subject: 1 }
     why: |
-      Events about one subject — the subscription's history read at the
-      subject level.
-  - keys: { board: 1 }
-    why: |
-      Events on one board.
+      Events about one subject (its path) — the subscription's history read
+      at the subject level and at each of its boards.
   - keys: { thread: 1 }
     why: |
       Events in one thread — the backfill a client asks for when it opens

@@ -122,7 +122,7 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
     opened.push(seat, bea);
     // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
     // the seat as a member first — the founder, as Prime Minister, carries the vacant Clerk of the Courts' duties as the guild's caretaker (archive D52).
-    expectOk(await founder.cmd(`house appoint ${seat.handle} to member at /world/saxonberg/guild-hall/idea/the-moderators-guild`));
+    expectOk(await founder.cmd(`house appoint ${seat.handle} to member at /guild/moderators`));
     expectOk(await founder.cmd(`house appoint ${seat.handle} to constable at /compact/constabulary`));
 
     const hold = await said(seat, `mod mute ${bea.handle} --realm --for 3w`);
