@@ -1,0 +1,923 @@
+# The game MCP — implementation plan
+
+Executes [mcp-requirements.md](../requirements/mcp-requirements.md): personal **access tokens** as the backend's second
+way in beside the session, acting as your character with no game tab, **versions** on every CMS read and write, the
+*through an agent* mark on the authorship record, and the MCP program with its five tools. **Kind:** infra (one small
+player-facing surface, the `token` verb). **Lead end:** kernel. Seeding slates:
+[game-mcp-slate](../slates/platform/game-mcp-slate.md) (§ 3, § 3a, § 5, the reuse ledger) and
+[cms-connectors-slate](../slates/platform/cms-connectors-slate.md) Parts 1–2.
+
+---
+
+## ⛔ Product gaps — for the owner, before `/build` (P16)
+
+Things a person or an agent perceives that the requirements' surface does not settle. None is decided here. Each
+names the waves it blocks; W0–W1 are blocked by none of them.
+
+| # | gap | why the surface does not settle it | blocks |
+|---|---|---|---|
+| **G1** | **How one `<path>` names its tree.** The tools take a bare path (`tree <path>`, `read <path>`). The CMS has three trees with **separate, overlapping** path spaces and no merged root (`/platform/thing/Thing` is a content row *and* `/platform/thing/Thing.ts` is a code file; a command view at `/platform/cmd/…` is a document). The transcript's content row is written `…/thing/bench.yaml`, but a row's stored path has no extension and the CMS serves its body as JSON. The choices: a `tree` parameter on each tool, a root prefix (`content/…`), or a rule by suffix. | [cms.md](../subsystems/cms.md) § *The unified-tree projection*: *"There is no merged namespace."* | W5 |
+| **G2** | **What a version looks like.** The transcript counts (`version 41` → `Now version 42`). D8 below derives a version as a short fingerprint of what was read (`Now version 3fa9c2e1`), because a count needs a stored number on every row and document, kept right by every writer, and cannot exist for a code file. Say *yes, a fingerprint* or *counts* (D8 states what counts cost). | transcript vs. D8 | W1 |
+| **G3** | **Lines the transcript does not have** — the table below. Each needs its words. | the transcript lists three verb lines and eight tool answers | W2, W5 |
+| **G4** | **`token issue <name>` when you already have a token of that name:** refuse, or replace it (the shipped `rodney token` replaces). | not on the sheet | W2 |
+| **G5** | **Where a `run` act that is not a save is marked.** The surface says every act through a token is *marked*, and an office's acts are *marked (the autopen)*; the acceptance criterion and drive step 11 name only the authorship record. An `office appoint` run through a token writes no authorship row. This plan builds the mark so that any record can read it (D4) and writes it to the authorship record only. | Goals vs. acceptance criteria | none (builds as the criteria read) |
+| **G6** | **What `run` answers when the command asks a question** (a prompt: *"Lock what?"*) **or runs long** (an act that takes real minutes). Five tools give an agent no way to answer a prompt. | not on the sheet | W5 |
+| **G7** | **The tools' own words.** The requirements call the tools' names, schemas and descriptions *"the contract an agent reads"* and give one line each. The parameter names, the description text, and how a `write` names a file that does not exist yet (it has no version to give) are unwritten. W5 drafts them from the table's words; they want a read before the MR. | *The author's surface* | W5 (review, not start) |
+
+**G3 — the lines owed.** The reason code is engineering and is fixed here; the words are not.
+
+| reason code | when | 
+|---|---|
+| `token-scope-content` | a write to a content row with no `write:content` (the transcript has the code and document lines, not this one) |
+| `token-scope-read` | `tree` / `read` / `diagnostics` with no `read` |
+| `token-scope-run` | `run` with no `run` |
+| `token-extent-path` | `tree` / `read` / `write` / `diagnostics` on a path outside the extent (the transcript has the line for `run` only) |
+| `token-expired` | any tool, the token past its expiry (the transcript has *revoked*) |
+| `token-unknown` | any tool, a secret the server does not know (it cannot name a token) |
+| `token-name-taken` | G4, if the ruling is *refuse* |
+| `token-no-such` | `token revoke <name>` naming no token of yours |
+| `token-bad-scope` | `--scope` with a word outside the five |
+| `token-bad-expiry` | `--expires` over a year, or not a duration |
+| `token-none` | `token list` with no tokens |
+| `token-no-account` | `token …` typed by a guest (a character with no account) |
+| `token-by-token` | `token issue` run **through** a token (D2: a token never issues a token) |
+| `token-not-live` | a `write` that saved but did not go live (a code file that fails to compile: the CMS reports *"not live"* today) |
+| *(list rule)* | whether `token list` shows a token after it expires |
+
+**Requirements, corrected by the survey** (the requirements doc should say each):
+
+1. *"There is no token of any kind"* is false. **Stream tokens ship** (`rodney token`, `rodney token --control`):
+   32 random bytes shown once, the sha256 stored as a `stream-token` document at `/platform/stream-tokens/<hex>`,
+   resolved at the socket upgrade (`StreamLogic.issueToken/resolveToken/revokeToken`,
+   `DocumentApi.saveStreamToken`). This plan builds access tokens on that shape and folds the stream tokens into the
+   one store (D12, W6). **The word *token* now names two verbs** — `token …` and `rodney token`; nothing here changes
+   `rodney token`'s surface.
+2. *Soak drive: "expiry, which step 12 stages"* — expiry is step **13**.
+
+---
+
+## Grounding
+
+Verified by opening each file, 2026-12-13, branch `reqs/mcp` at `706f3fe9ef` (the floor build !857 included).
+`origin/master` is 27 commits ahead of that; `git diff --stat HEAD...origin/master` over every file named in this
+section is empty, so nothing below is stale. The build merges master before W0.
+
+**Who is calling — HTTP**
+
+- `packages/server/src/services/auth/AuthMiddleware.ts` — two statics, `requireAuth` (redirect) and `requireAuthApi`
+  (401 JSON), both `req.isAuthenticated()`. Applied **per route, never app-wide**.
+- `packages/server/src/services/Server.ts:80-135` — CORS pinned to `CLIENT_URL` with credentials, then the Kick
+  webhook (before body parsing), `express.json`, cookies, `express-session` (`sameSite: lax`, `httpOnly`), passport.
+- `packages/server/src/backend/CmsRoutes.ts` — six routes; `/api/cms/write` checks `X-CMS-CSRF` against
+  `req.session.cmsCsrf` (minted at `/api/cms/csrf`). `sendCmsError` maps `CmsError.code` → 403/404/400,
+  `SourceTreeSandboxError` → 400, else 500. No authorization in the route layer.
+- `packages/server/src/backend/CmsSession.ts` — `runAsSessionPlayer(req, method, fn)`: session → `User.findById` →
+  the first of `user.playerIds` with a **registered** Avatar (`PlayerApi.findAvatarByPlayerId`), else `null`; then
+  `ExecutionContextApi.runRootGuarded(Backend, method, …, 'rethrow', { acting: actor ? { actor } : { boundary: 'cms' } })`
+  with `tagActingAuthor(actor)` and the body's circle scope. A null actor fails every gate closed.
+  Callers: `CmsRoutes` (5), `GitRoutes` (5), `StudioRoutes` (9), `AuthRoutes` `/auth/status` (the `isWizard` hint).
+- No `Authorization` header is read anywhere in `src/backend/` or `src/services/`.
+
+**Who is calling — the socket**
+
+- `packages/server/src/services/websocket/WebSocketService.ts:108-176` — `handleUpgrade`: `?broadcast=` / `?control=`
+  stream tokens are taken **first** (`acceptTokenSocket` → `Backend.resolveStreamToken` → `StreamApi.resolveToken`,
+  rooted `{ acting: { system: 'auth' } }`); otherwise `session.passport.user.id` or a 401.
+- `packages/server/src/backend/Application.ts:241-325` — `handleUserConnect(userId, sessionId, socketId, opts:
+  ConnectOptions)`; `kind: 'broadcast' | 'control'` sockets never become an `Interactive`. A player socket:
+  `User.findById` → `ConnectionManager.createInteractive` → `interactive.recordOrigin` /
+  `ModerationApi.noteAddress` / `setArrivedFrom` / `setArrivalWatching` → `new Login(interactive)` → `login.enter()`.
+- `packages/server/src/mud/platform/idea/Login.ts:204-255` — `enter()`: guest → `enterAsGuest`; a ban →
+  `entryRefusal` holds the account at the door; no characters → char-gen; else the roster, and `play <playerId>` →
+  `playCharacter(playerId)` (`:479`), which stands up **only the chosen body** (`PlayerApi.loadAvatarForUser`),
+  `transferTo(avatar)`, `avatar.enter(interactive)`, and destructs the Login.
+- Multiplexing: `PlayerApi.loadAvatarForUser` reuses a resident body, so a second connection lands on the same
+  Avatar; `Avatar.handleMessage` sends every frame to every Interactive ([connection.md](../subsystems/connection.md)
+  § *Multiplexing*).
+- Leaving: `Application.handleUserDisconnect(socketId, intentional)` writes `holder.setLeaveIntent(intentional)` on
+  **every** close (the last connection's own code decides); `intentional` is close code 4000. A deliberate leave is
+  `loggedOut` and the body leaves the world; a drop is held linkdead (two hours — [sleep.md](../subsystems/sleep.md)).
+- `packages/server/src/backend/inbound/command.ts` — `handleCommand`: holder must be a `CommandGiver`; runs
+  `giver.executeCommand(text, { interactive, bodyFields, barId })` inside
+  `runRootGuarded(giver, 'executeCommand', …, 'absorb', { acting: { actor: giver } })`.
+  `handleControlCommand` (same file) is the precedent for **a token running a command as its player**: no
+  Interactive, one verb (`rodney`), `rodney token` refused (*a control token must not mint tokens*).
+
+**The CMS core**
+
+- `packages/server/src/mud/api/cms.ts` (145 lines) → `packages/server/src/mud/platform/idea/api/CmsLogic.ts` (750).
+  `actingActor()` is `ExecutionContextApi.getActingAuthor()`. Gates: `gateRead` (source open to any actor; documents
+  `AccessApi.mayRead(path)`; templates the module-private `canRead`), `gateContentWrite` (`canMutateZone` /
+  `can('write', live)`), `gateSourceWrite` (`AccessApi.sourceWriteRefusal`). Writes: `_writeContent` →
+  `TemplateApi.saveTemplate`; `_writeDocument` → `ScriptApi.saveScript` (kind `script`) or `DocumentApi.save`;
+  `_writeSource` → `SourceTreeApi.write` then `HotReloadApi.reload`.
+- `packages/types/src/index.ts:6092-6173` — `CmsTreeEntry`, `CmsTreeListing`, `CmsReadResult`, `CmsStatResult`,
+  `CmsWriteRequest { backend, path, body }`, `CmsWriteResult { backend, path, reloaded, reloadDetail? }`,
+  `CmsErrorBody { error, message }`. **No version anywhere.**
+- `packages/server/src/mud/lib/stuff/Template.ts:274` (`path, extends, class, data`) and
+  `packages/server/src/mud/lib/document/StoredDocument.ts:55` (`path, owner, kind, data, keys`) carry **no revision
+  field**. The only compare-and-swap in the engine is the wiki's (`WikiPage.rev`, `baseRev` in
+  `platform/idea/registry/WikiRegistry.ts:672`).
+- `packages/client/src/components/cms/cmsClient.ts` is the editor's REST client (CSRF fetch + write).
+
+**Access**
+
+- `packages/server/src/mud/api/access.ts` → `platform/idea/registry/AccessRegistry.ts` (806). Every title predicate
+  keys the subject on `subject.getIdentityPath()` (`memberKeyOf`, `:524`): `can` (`:168`), `canAtPath` (`:190`),
+  `canMutateZone` (`:328`), `heldExtents` (`:347`). `AccessApi.sourceWriteRefusal` (`api/access.ts:431`) already
+  answers *"you hold no title over <path>"* — the transcript's words.
+- `AccessApi.requireActor(claimed)` passes only when `claimed` is `ExecutionContextApi.getActor()`.
+- `lint:wizard-axis` holds `isWizard` to two askers (`sourceWriteRefusal`, `eval`).
+
+**Extent, by location — already built**
+
+- `ExecutionContextApi` roots carry `jurisdictionBound` (`RunRootOpts`, `api/execution-context.ts:132-145`);
+  `SecurityApi`'s dispatch gate (`api/security.ts:1672-1722`) denies any field receiver for which
+  `#inJurisdiction(target, bound)` is false. The rule is **location, not lineage**
+  ([sandbox.md](../subsystems/sandbox.md) § *The jurisdiction host*): its own identity path is under the bound
+  (segment-wise), or its host is, transitively (`Stuff.jurisdictionHost()`, `getContainer()` by default, an exit's
+  source), or it is newborn. One caller today: `SandboxLogic.runGoverned` (`eval --parcel`).
+
+**Who is acting, and the record**
+
+- `ExecutionContextApi` (`api/execution-context.ts`): `Acting = { actor } | { system } | { boundary } |
+  { continuation }` (`:154`); `ContinuationClaim { actor, actId, causeId, commandId, author }` (`:181`);
+  `getActingAuthor()` (`:733`, command giver on an unforced single-giver chain, else the nearest `tagActingAuthor`
+  stamp); `captureContinuation()` (`:872`). Frame mutation is allowlisted to `backend/`, `mud/api/`,
+  `lib/security/`, `CommandGiver` and four named singletons (`:331-349`).
+- `packages/server/src/mud/lib/standing/AuthoringEvent.ts` — `path, author, kind, at, realAt`;
+  `packages/server/src/schema/authoring_events.yaml` — `reset: wipe`, sandbox `pass(mark)`.
+- One writer: `ProvenanceLogic.recordImpl` (`platform/idea/api/ProvenanceLogic.ts:47`), author from
+  `getActingAuthor().getTemplatePath()`. **Six producers call it** (gate `api/provenance.ts:91-97`):
+  `TemplateLogic.saveTemplate` (`:267`), `DocumentLogic` (`:598`, `:624`, `:688`, `:1317`), `StudioLogic` (`:1193`),
+  `EvalController` (`:243`). ⚠ `CmsLogic._writeSource` and `WriteController` (`:206`) write a source file through
+  `SourceTreeApi.write` and record **nothing**.
+- The frame store ([record-layer.md](../subsystems/record-layer.md)) records every frame delivered to a player in
+  `Avatar.handleMessage`; nothing skips a line. `RodneyTokenController` `tell`s its secret as an ordinary line.
+
+**The document store, and the token precedent**
+
+- `packages/server/src/schema/documents.yaml` — `reset: wipe-except`, kept unless `data.wipedWithAccounts`.
+  `packages/server/src/schema/users.yaml` — `reset: wipe`; `holder_snapshots.yaml` — `reset: wipe`.
+- `packages/content/platform/content/kinds/stream/stream-token.yaml` — `traits: { filed: stream-token, secret: true }`.
+  `secret` = never listed, never paper, never in the CMS tree, read by exact path
+  ([document-store.md](../subsystems/document-store.md) trait table). `filed` transports are the closed
+  `FILING_TRANSPORTS` list in `lib/document/DocumentKind.ts:57-72`.
+- `DocumentApi.findByKey(kind, key, q)` (`api/document.ts:332`) finds documents by a **catalogue card** key the kind
+  declares (`fields:` with `index:`), served by the `{ kind, keys.$** }` index.
+- `StreamLogic` (`platform/idea/api/StreamLogic.ts:430-477`, `hashToken` at `:1532`); the per-scope hash a streamer
+  holds is `BroadcastMixin.streamTokenHashes` (`lib/livestream/Broadcast.ts:268`), on the person's Rodney app.
+
+**Commands**
+
+- Out-of-fiction verbs live in `packages/content/platform/content/platform/cmd/shell/` (23 views today; the folder
+  limit is 25) with controllers under `packages/server/src/mud/platform/idea/cmd/shell/` (a verb with 3+ controllers
+  gets a verb folder — `client-card/`). `recall` is contributed by `Avatar` itself
+  (`lib/character/Avatar.ts:389`) *"because its subject IS the durable player identity"*.
+- Reason rows: `packages/content/platform/content/reasons/<family>/<code>.yaml` (`says:`, `facts:`, `topic:`).
+
+**The harness**
+
+- `packages/wire/src/harness/session.ts` — `Session`: `login()` posts `/auth/test-login`; `open()` =
+  `assertPacksPresent` → cookie → `new WebSocket(url, { headers: { cookie } })` → roster → `play <id>` → probe with
+  `look`. `cmd()` awaits the next `dispatch-response`; `said()` settles and returns MML-stripped prose;
+  `cmdOrPrompt()` cancels a prompt. `close()` is the deliberate leave (4000); `drop()` is not.
+  It imports `./registry` (prose census) and `./world` (test staging); `harness/assertions.ts` imports `vitest`.
+- `packages/wire/src/harness/world.ts` — `restartWorld()`, `stage()`, `forceDocument()`. The scaffold is
+  `/world/testbed` (`harness/scaffold.ts`); a drive stages with `Session.open(h, { parcels, wizard, offices })`.
+- `packages/rodney` is the precedent for a program in the repo beside the game. No `@modelcontextprotocol/*`
+  dependency exists; `tsx` is the server's.
+
+**In flight** — `git diff --stat origin/master...origin/build/<b>` over the files this plan touches:
+`build/money-sweep` — none; `build/alpha-places` — `packages/wire/src/harness/session.ts` (+12/−2) only. W5's
+extraction from that file merges master first.
+
+---
+
+## ⭐⭐ New substrate
+
+Each with its ledger row (the slate's *Reuse ledger for the plan*), then P10–P13 per item.
+
+| # | new thing | ledger row | P10 metadata is a Document | P11 no caller branches | P12 not a synonym | P13 fits its host's sentence |
+|---|---|---|---|---|---|---|
+| N1 | document kind **`access-token`** (`/platform/kinds/access-token`, `secret`, `filed: access-token`) | *who is calling* — generalizes the shipped `stream-token` kind, which W6 retires into it | yes — a document, with N2 over it | n/a | replaces `stream-token`; one kind after W6 | n/a |
+| N2 | value class **`AccessToken`** (`lib/identity/AccessToken.ts`) | *who is calling* | the value class over N1 (`Placement` is the shape) | `allows`/`covers` answer inside; no caller inspects scopes | new concept | *"a grant a person issued: what it may do, where, until when"* — every member is that |
+| N3 | **`AccessTokenApi`** + **`AccessTokenLogic`** (`api/access-token.ts`, `platform/idea/api/AccessTokenLogic.ts`, singleton `/platform/idea/api/access-token`) | *who is calling* — **genuinely new Api**; searched `token`, `credential`, `bearer`, `key`, `grant`, `secret` across `mud/api` and `docs/subsystems`: `CredentialApi` is in-fiction things you carry and present at a lock; `StreamApi`'s three token statics move here in W6 | n/a | `admit` decides for both doors | takes `StreamApi.issueToken/resolveToken/revokeToken`'s job; those forward and then go (W6) | one concept, two consumers (the game MCP; the stream's overlay and deck) |
+| N4 | `DocumentApi.fileAccessToken` / `stampAccessToken` / `accessTokensOf` — the `access-token` filing transport | *who is calling* — the `saveStreamToken`/`deleteStreamToken` pair, renamed and narrowed (W6 deletes the old pair) | n/a | n/a | replaces, does not sit beside | `DocumentApi`'s filing transports, each *"the one writer of the kinds declared `filed:` by its name"* |
+| N5 | `AuthMiddleware.requireCaller` | *who is calling* — *"through the same middleware"* | n/a | a route never asks which kind of caller it has | `requireAuthApi` stays the session-only gate; this one is the two-way gate | *"middleware for checking authentication status"* |
+| N6 | `CmsSession.runAsCaller` | *acting as the character* | n/a | the token/session fork is inside it | `runAsSessionPlayer` stays, session-only by name (git, studio, `/auth/status`) | *"the single run-as wrapper"* |
+| N7 | class **`Autopen`** (`platform/idea/Autopen.ts`) — a person's pen with no body in the world | *acting as the character* — **genuinely new**; searched for a bodiless principal: `Login` needs a socket; the sandbox's projection is a body; `storedViewOf` reads a record but is nobody | n/a | gates read `getIdentityPath()` as they do for a body | not an Avatar and never claims to be | see *Host placement* |
+| N8 | the **agent mark** on a root: `Acting`'s `{ actor, agent? }`, `ExecutionContextApi.getActingAgent()`, `ContinuationClaim.agent` | *the record of who wrote* | n/a | readers ask one getter | new fact (how the act arrived), beside `actingAuthor` (who) | *"who is acting on every root"* |
+| N9 | `AuthoringEvent.agent` (optional field) | *the record of who wrote* | a ledger row's field | n/a | n/a | *"one row per authoring act"* — how it arrived is of the act |
+| N10 | `AccessApi.agentRefusal(need, path)` | *the gate on code* — unchanged gates, one narrowing in front | n/a | the three write funnels call it identically | `sourceWriteRefusal`'s sibling: a worded refusal or null | *"who may do what where"* |
+| N11 | `Stuff.standsWithin(extent)` | **reuse** — the body of `SecurityApi.#inJurisdiction` rungs 1–2, moved onto the object so two askers share it | n/a | n/a | the existing rule, given a name | beside `jurisdictionHost()` on `Stuff` |
+| N12 | `version` on `CmsReadResult` / `CmsStatResult` / `CmsTreeEntry` / `CmsWriteRequest` / `CmsWriteResult`; `CmsError` code `stale`; `CmsErrorBody.reason`/`version` | *versions* — **genuinely new** | n/a | n/a | n/a | the CMS wire types |
+| N13 | `Interactive` credential (`getGrant()`) | *a second connection on one body* | n/a | n/a | n/a | see *Host placement* (a P2 flag) |
+| N14 | frame tag `record:never` read at the frame store's one producer | **genuinely new**; searched `record-layer.md` and `Avatar.handleMessage` for any skip | n/a | n/a | n/a | the record layer's own rule (*"the record layer keeps tags"*) |
+| N15 | package **`packages/mcp`** (`@saxonberg/mcp`) | *an MCP server* — **genuinely new** | n/a | n/a | n/a | ⚠ a new top-level workspace — see *Risks & opens* |
+| N16 | `GameConnection` (`packages/wire/src/harness/connection.ts`) | *running a command* — **reuse**: `Session`'s socket-and-envelope half, moved, `Session extends` it | n/a | n/a | not a copy | the harness |
+| N17 | view `shell/token.yaml`, three controllers, reason rows `reasons/token/*.yaml`, a help topic | the command sheet | n/a | n/a | n/a | n/a |
+
+P17 (events): **none new.** Revocation closes a token's sockets by a direct call on `ConnectionManager`, not an event.
+
+---
+
+## ⭐⭐⭐ The surface, by kind
+
+**Api statics**
+
+| static | on | why it is not P1 / P12 / P13 |
+|---|---|---|
+| `issue(spec: { name; scopes; extent; expiresInS }): Promise<{ secret: string; token: AccessToken }>` | `AccessTokenApi` | the issuer is **derived from context** (`ExecutionContextApi.getActor()` + the acting connection's user), never a parameter — `CmsApi`'s anti-spoof shape; so it is not an object-verb |
+| `mine(): Promise<AccessToken[]>` | `AccessTokenApi` | as above |
+| `revoke(name: string): Promise<AccessToken>` | `AccessTokenApi` | as above; also closes that token's sockets |
+| `admit(secret: string, need: TokenScope): Promise<AccessToken>` | `AccessTokenApi` | gated `FromModule` to `backend/` callers; **the one admission** for both doors; throws `Refusal` |
+| `agentRefusal(need: TokenScope \| null, path: string \| null): Refusal \| null` | `AccessApi` | reads `getActingAgent()`; null when no agent is acting. Not on `AccessTokenApi`: it is a pen question asked by the write funnels, which already ask `AccessApi` |
+| `fileAccessToken(hash, record)` · `stampAccessToken(hash, patch: { lastUsedAt } \| { revokedAt })` · `accessTokensOf(playerId)` | `DocumentApi` | the `filed: access-token` transport; gated `FromModule('/platform/idea/api/AccessTokenLogic#AccessTokenLogic')`. `stamp` changes one of two fields inside the document write funnel (P24) |
+| `getActingAgent(): AgentMark \| null` | `ExecutionContextApi` | walks to the nearest `actingAgent`, as `#actorBearer` walks |
+
+**Methods**
+
+| method | on | hosts |
+|---|---|---|
+| `standsWithin(extent: string): boolean` | `Stuff` | every Stuff (it already answers `jurisdictionHost()`) |
+| `getGrant(): AccessToken \| null` / `_setGrant` | `Interactive` | every connection — **P2 flag** |
+| `allows(scope)` · `covers(path)` · `isExpired(nowMs)` · `isRevoked()` · `getName()` · `getScopes()` · `getExtent()` · `getExpiresAt()` · `getLastUsedAt()` · `getPlayerId()` · `getUserId()` · `toMark()` | `AccessToken` | value class |
+| `getIdentityPath()` (override) · `getPlayerId()` | `Autopen` | one |
+
+**Value classes** — `AccessToken` (built only by `AccessTokenLogic` from a document's data); `AgentMark`
+(`{ token: string; id: string; scopes: readonly TokenScope[]; extent: string | null }`, frozen plain data, declared in
+`lib/identity/AccessToken.ts`); `TokenScope` = `'read' | 'write:content' | 'write:document' | 'write:source' | 'run'`
+plus, after W6, `'overlay' | 'control'` — a closed vocabulary the engine defines (P25: a table is right here).
+
+**Documents and kinds** — `access-token`: `fields:` `playerId` (string, required, `index: true`), `userId`, `name`,
+`scopes` (list), `extent` (string), `issuedAt`, `expiresAt`, `lastUsedAt`, `revokedAt` (numbers, real ms),
+`wipedWithAccounts` (boolean). A document, not an Idea: nothing runs on it, it is read by path (P10).
+
+**Fields**
+
+| field | on | empty on |
+|---|---|---|
+| `agent?: { token: string; id: string }` | `AuthoringEvent` | every row not made through a token — **absent**, never `''` |
+| the credential | `Interactive` (transient, not persisted) | null on every browser connection |
+| `agent: AgentMark \| null` | `ContinuationClaim` | null unless an agent began the act |
+
+**Retired** (W6) — `StreamLogic.issueToken/resolveToken/revokeToken` bodies and `hashToken`;
+`DocumentApi.saveStreamToken/deleteStreamToken`; `STREAM_TOKENS_BRANCH`, `STREAM_TOKEN_KIND`, `streamTokenPath` and
+the two `…Impl` functions in `DocumentLogic`; the `stream-token` filing transport and
+`content/kinds/stream/stream-token.yaml`; `Backend.resolveStreamToken`. ⚠ `saveProgram` and `saveStreamRecord` share
+the `STREAM_TOKEN_TRANSPORT_CALLERS` constant (`api/document.ts:136`): **rename it** (`STREAM_LOGIC_CALLERS`), do not
+delete it.
+
+**The command layer** — one view, `packages/content/platform/content/platform/cmd/shell/token.yaml`
+(`verbs: [token]`, `category: shell`), contributed by `Avatar`'s `self` list beside `recall`.
+
+| command (the sheet) | controller | args / options | does |
+|---|---|---|---|
+| `token issue <name> [--scope <list>] [--extent <path>] [--expires <duration>]` | `platform/idea/cmd/shell/token/TokenIssueController.ts` | `name: string` required; options `scope: string`, `extent: string`, `expires: string` | parses the list and the duration, calls `AccessTokenApi.issue`, tells the two transcript lines; the secret line carries `privacy:private` and `record:never` |
+| `token list` | `…/token/TokenListController.ts` | — | `AccessTokenApi.mine()`, one line each |
+| `token revoke <name>` | `…/token/TokenRevokeController.ts` | `name: string` required | `AccessTokenApi.revoke(name)`, tells the line |
+
+Controllers stay IO (P5): every refusal is a `Refusal` thrown by `AccessTokenLogic`, worded by its reason row
+(`this.refuse`). Bare `token` lists (the `client-card` shape: the top-level controller is the list controller).
+The transcript's three lines are the controllers' `tell`s; the rows under `reasons/token/` are G3's.
+
+**Names** — checked for collisions: *token* (MML tokens, `RawToken`, the client's design tokens, OAuth tokens,
+`rodney token`) → every code name says **access token** in full; *extent* is [access.md](../subsystems/access.md)'s
+word (`heldExtents`) and means the same thing here; *version* does not collide with `WikiPage.rev` (C5);
+*grant* is used in access.md for wizard conferral (`wizard grant`) → the Interactive member is `getGrant()` only
+because it returns the `AccessToken` the connection was granted by; if review reads it as a collision, `getAccessToken()`.
+*Autopen* is the requirements' own word for an office acting through a token.
+
+---
+
+## ⭐⭐ A shared mechanism changed — census its consumers
+
+**The mechanism: how the backend knows who is calling.** Every reader, from `grep -rnE
+"isAuthenticated\(|requireAuth|passport\?*\.user|req\.user\b|runAsSessionPlayer"` over `packages/server/src` and
+every `app.(get|post|use)` mount. **A token is accepted only where the last column says so; everything else is
+unchanged and stays session-only by construction** (the new middleware is opt-in per route, and
+`req.isAuthenticated()` is never made true by a token).
+
+| reader | routes | accepts a token? | drive step |
+|---|---|---|---|
+| `CmsRoutes` | `GET /api/cms/tree`, `/read`, `/stat`, `/diagnostics` | **yes** — scope `read` | 2, 6 |
+| `CmsRoutes` | `POST /api/cms/write` | **yes** — scope by tree; CSRF asked of a session caller only (D2) | 3, 4, 5, 9, 10 |
+| `CmsRoutes` | `GET /api/cms/csrf` | no — a token has no CSRF token to mint | 5 (the session side) |
+| `GitRoutes` | `/api/git/csrf`, `status`, `diff`, `log`, `publish`, `revert` | no — not among the five tools; publishing the box's tree is not a token's act | W3 test: 401 |
+| `StudioRoutes` | nine `/api/studio/*` | no | W3 test: 401 |
+| `HelpRoutes` | four `/api/help/*` | no | — |
+| `EmoteRoutes`, `PressRoutes /api/press/archive` | | no | — |
+| `AuthRoutes` | `/auth/status`, `/auth/logout`, the Google/Twitch/Kick link and unlink routes | **no — account routes never take a token** | W3 test: 401 / unauthenticated |
+| `GuestAuthRoutes`, `TestAuthRoutes` (`/auth/test-*`) | | no (test routes mint sessions in a test world only) | — |
+| `KickWebhookRoutes`, `FrontRoutes`, `PressRoutes` public, `ModerationRoutes`, `StreamRoutes`, `/healthz`, `/stats` | | read no caller | — |
+| `WebSocketService.handleUpgrade` | the socket | **yes** — `Authorization: Bearer` on the upgrade request, scope `run`; the query-string stream tokens stay as they are | 7, 8 |
+| `Application.handleUserConnect` → `Interactive` → `Login.enter` | | carries the credential; a token connection goes straight to its one character | 7 |
+| `inbound/command.ts handleCommand` | every typed command | admission re-checked per command on a token connection | 8, 12 |
+| the other inbound handlers (`mql`, `subscription`, `prompt`, `affordance`, `wiki`, `locality`, `reaction`, `clientState`) | | on a token connection: **refused** — `run` is commands; only `command`, `prompt` (cancel) and `ping` are taken | W4 test |
+| `ModerationApi.entryRefusal` (bans) | | asked at admission on **both** doors — a banned account's token does nothing | W2 test |
+| `ConnectionApi.endSessions(userId)` (moderation) | | ends token connections too (they are Interactives of that user) | W4 test |
+
+**Producers, not only readers (P28)**
+
+*An authorship record* — one writer (`ProvenanceLogic.recordImpl`), six producers (Grounding). The mark is derived
+inside the writer, so all six carry it with no change at any call site. ⚠ **A code-file write produces no record
+today** (`CmsLogic._writeSource`, `WriteController`): W3 adds `recordAuthoring` to the source write funnel
+(`SourceTreeLogic.write`, admitted to the gate at `api/provenance.ts:91`), because the acceptance criterion says
+*every* agent act shows. `StudioLogic:1186-1193` then records twice for one scaffold — delete its own call.
+
+*A changed row, document or file* (what a version protects against) — the versioned door is `CmsApi.write` alone
+(the agent and the editor). Every other producer stays last-write-wins **and, because a version is derived from the
+stored thing (D8), moves the version by writing**: the shell's `write`/`cp`/`mv`/`rm`/`mkdir`/`edit`, the Studio's
+`template`/`blueprint`/`scaffold`/`commit`, `git revert`, the pack installer, `title subdivide`, `script` saves,
+`SoulCatalogue`, `SubjectLogic`, `FloorLogic`, `eval`. So a stale `CmsApi.write` after any of them is refused.
+
+*A body's last connection closing* (the rule D7 adds: a token connection's close is always a deliberate leave) —
+close code 4000 (unchanged: leave), a browser's abnormal close (unchanged: held), `ConnectionApi.endSessions`
+(unchanged), the shutdown sweep (unchanged), **a token connection closing for any reason** (new: leave),
+**revocation** (new: the token's sockets are closed, then as the line above).
+
+*A root with someone acting* (where the mark must be planted or carried) — `handleCommand` (planted from the
+connection's credential), `CmsSession.runAsCaller` (planted), a continuation (`captureContinuation` carries it:
+scheduled work, an engagement's completion, a `do` script's later steps), a forced chain (`getActingAuthor` is null
+but the mark is on the root, so the narrowing still holds), `handleControlCommand` (the stream deck — a token acting,
+**left unmarked**: it can run only `rodney`, and marking it is G5's question).
+
+**Walks that reach a new class** — `Autopen` is created per request, holds no place, and is destructed in a
+`finally`; it never appears in a room's contents, `findByMixin`, or the residency sweep (verify in W3: it must not be
+counted by `lint:reachability` or harvested mid-request).
+
+---
+
+## ⭐⭐⭐ Convergence and divergence
+
+- **C1 — what already does this.** Tokens: the stream tokens (shape reused whole — hash, path, `secret`+`filed`
+  kind, shown once). A token running a command as its player: `handleControlCommand`. Holding work to an extent by
+  location: `jurisdictionBound` + `#inJurisdiction`. Reading a person with nobody stood up: `storedViewOf` (the
+  roster). Compare-and-swap: the wiki's `rev`/`baseRev`. Run-as for REST: `CmsSession`. A program beside the game:
+  `packages/rodney`, `packages/wire`.
+- **C2 — unifying, or adding a head.** *Token stores:* one after W6 (`stream-token` kind, transport and hash
+  function deleted). If W6 is cut, the survivor is the `stream-token` store, and it has no retirement — **that is
+  the multiheaded outcome; W6 is in this build for that reason.** *Run-as wrappers:* `runAsSessionPlayer` and
+  `runAsCaller` share one private runner; the first survives as the session-only door, deliberately. *Auth
+  middleware:* `requireAuthApi` survives as the session-only gate, deliberately. *The family a new piece joins:*
+  `DocumentApi`'s filing transports are a one-per-kind family (now thirteen); this adds none net (one in, one out).
+- **C3 — generic names.** *Token* alone is refused everywhere in code (Names, above). `AgentMark` says what it is.
+- **C4 — look-alikes after this build.** `AccessToken` vs. a `Credential` (in-fiction, carried, presented at a
+  lock) — intended; the requirements' *Collisions* names it. `version` (CMS) vs. `rev` (wiki) — two
+  compare-and-swap tokens; see C5. `Autopen` vs. `Login` (both bodiless principals) — `Login` is a connection
+  choosing a body; `Autopen` is a request with no connection.
+- **C5 — deliberate divergence.** The CMS version is derived, the wiki's is a stored counter: a wiki page has a
+  revision log that needs the number; the three CMS backends have no log and one of them is a file on disk.
+  Access tokens are not a `Credential` kind: nothing in the fiction presents one.
+- **C6 — fault lines for the Api pass** (log in api-normalization-slate Part 8 at the sweep): `CmsApi` has no
+  delete/rename, so the MCP has none; the Studio's and the shell's writes are unversioned doors to the same rows;
+  `CmsError` and `Refusal` are two refusal shapes at one boundary (W1/W3 map `Refusal` → `CmsErrorBody.reason`
+  rather than merging them).
+
+---
+
+## Plan-level decisions
+
+**D1 — the token is a document.** Kind `access-token`, at `/platform/access-tokens/<sha256 hex of the secret>`,
+written only by its transport, `secret`. *Why a document and not a collection:* the precedent is a document, the
+lookup from a raw secret is one read by path, a person's list is one card query (`findByKey('access-token',
+'playerId', { eq })`), and no new collection, index or schema doc is needed. *Hash:* sha256, unsalted — the secret
+is 32 random bytes (`sbg_` + 43 base64url characters), so a fast hash is correct and the hash must be the lookup
+key. *P6, the four things:* collection `documents`; its reset is `wipe-except` (kept); it depends on `users`, which
+is **wiped** — so every token document carries `wipedWithAccounts: true` and goes with the account it names (the
+floor build's marker, D32 there); a person with no token holds nothing. *Revocation keeps the document* and stamps
+`revokedAt`, so a later call can be told *the token "laptop" is revoked* (the transcript's line needs the name). A
+revoked or expired name may be issued again: a new secret is a new path.
+
+**D2 — the second way in.** `AuthMiddleware.requireCaller(req, res, next)`:
+
+1. An `Authorization: Bearer <secret>` header present → the request is a **token request and nothing else**: the
+   session, if any, is ignored for this request, and an unknown, revoked or expired token is a 401
+   (`{ error: 'token', reason, token? }`) — **never a fall-through to the session.** The middleware calls
+   `Backend.admitAccessToken(secret)` (a `runRoot` with `{ acting: { system: 'auth' } }`, as `resolveStreamToken`)
+   and puts the `AccessToken` on `req.accessGrant`.
+2. No bearer header → exactly `requireAuthApi`.
+
+*No session gate weakens:* `requireAuth` and `requireAuthApi` are not edited; a token never sets passport state;
+only the five CMS routes change middleware. The secret travels **only** in the header (REST and the socket upgrade),
+never in a URL, and is never logged.
+
+*CSRF, precisely:* the double-submit header defends a credential the browser attaches **on its own** (the session
+cookie). A bearer header is attached by the caller's own code and by nothing else — a hostile page cannot make a
+browser send it — so a request authenticated by rule 1 is not exposed to CSRF and the check does not apply to it.
+Enforced in one place, `POST /api/cms/write`: `if (!req.accessGrant) { …the existing X-CMS-CSRF check… }`. A
+request with a cookie and **no** bearer still needs the header, exactly as today.
+
+*A token never issues a token* (`handleControlCommand`'s rule): `AccessTokenLogic.issue` refuses when
+`getActingAgent()` is set. `mine` and `revoke` are allowed through a token (they only reduce power).
+
+**D3 — acting with no game tab: the Autopen.** A token REST call runs as a bodiless principal, **always** (whether
+or not the character is in the world — one path, not two): `CmsSession.runAsCaller(req, method, need, fn)` creates
+`new Autopen(token.getPlayerId())` with `StuffApi.create`, runs `fn` inside
+`runRootGuarded(Backend, method, …, 'rethrow', { acting: { actor: autopen, agent: token.toMark() } })` with
+`tagActingAuthor(autopen)` and **no circle scope** (field-scoped), and destructs it in a `finally`.
+`Autopen.getIdentityPath()` answers `/platform/agent/Avatar/<playerId>` — the key every title predicate already
+reads — and its own template path is not under `/platform/agent/Avatar/`, so `PlayerApi.isAvatarStuff` is false and
+nothing mistakes it for a body. *Why not the Avatar:* standing a body up puts it in the world
+(`retireIfSessionless`'s docstring: *"take a body nobody is playing out of the world"*), and the requirements bring
+the character into the world for `run` only. *Fail closed:* the token's user is gone, the character is no longer
+one of `user.playerIds`, the account or character is banned (`ModerationApi.entryRefusal`), or the Autopen cannot be
+made → 401, nothing runs. A session caller takes today's path unchanged.
+
+⚠ The risk in D3 is every reader that assumes the acting author is a body. W3 censuses the readers reachable from
+the five ops (`CmsLogic`, `AccessRegistry`, `DocumentLogic`, `TemplateLogic`, `ScriptLogic`, `SourceTreeLogic`,
+`HotReloadApi`, `DiagnosticLogic`, `ProvenanceLogic`, `ParcelLogic`/`ParcelRegistry`) and proves it with a **parity
+matrix**: each op, on each backend, once as a resident body through a session and once through a token with the
+body absent, same answer.
+
+**D4 — the agent mark.** A root's acting claim may carry it: `{ acting: { actor, agent: AgentMark } }`, planted as
+frame metadata `actingAgent`; `ExecutionContextApi.getActingAgent()` returns the nearest; `captureContinuation`
+copies it and `runAsContinuation` / a continuation root replants it. Only `backend/` plants one (the existing
+frame-mutator allowlist), from a credential the server resolved — it is never an argument. `ProvenanceLogic.recordImpl`
+writes `ev.agent = { token, id }` when it is set. ⚠ W0 checks what `author` holds today:
+`actingAuthorPath()` reads `getTemplatePath()`, and CLAUDE.md warns that every player Avatar shares one lineage
+path. If two players' rows carry the same `author`, switch it to `getIdentityPath()` in W3 (the antipattern's own
+fix; it is also what makes an Autopen's rows the character's) and note the `authoring_events` wipe on the MR.
+
+**D5 — scopes and extent are enforced where the write happens, not at the door.** `AccessApi.agentRefusal(need,
+path)`: null when no agent is acting; else `Refusal('token-scope-<tree>')` when the token lacks `need`, or
+`Refusal('token-extent-path', { extent })` when `path` is outside the extent (`AccessToken.covers`, segment-wise).
+Called first in the three write funnels, which know their tree — `TemplateLogic.saveTemplate` and its delete
+(`write:content`), `DocumentLogic`'s plain `save`/`delete` (`write:document`; **not** the filing transports — a
+release an office files through `run` is the office's act, not authoring), `SourceTreeLogic.write`/`mkdir`/`cp`/
+`mv`/`rm` (`write:source`) — and in `CmsLogic.gateRead` (`need` null: extent only) and `DiagnosticLogic.list`
+(the `pathPrefix` is forced inside the extent). Then the character's own gates run, unchanged: ⚖ *a token adds no
+trust.* The same funnels serve an in-game `write`/`cp`/`edit` reached through `run`, so **`run` does not get around
+a missing write scope.** `read` and `run` themselves are door scopes, asked by `admit`.
+
+Beside it, the title predicates narrow: in `AccessRegistry.can`, `canAtPath`, `canMutateZone` and `heldExtents`,
+when an agent with an extent is acting, a path outside the extent answers no. One line each, the same
+`AccessToken.covers`. This is what holds a title act reached through `run` (an appointment at a business elsewhere)
+to the extent.
+
+`eval` through a token: `EvalController` asks `agentRefusal('write:source', parcel)` before anything — it is
+authoring TypeScript. Under a token **with an extent**, an `eval` whose `--parcel` is outside the extent is refused
+`token-extent-path`; inside, `runGoverned` already bounds it. No new `isWizard` asker (`lint:wizard-axis`).
+
+**D6 — `run` is a real connection.** The MCP opens the game socket with `Authorization: Bearer` on the upgrade
+request (Node's `ws` sets headers; a browser cannot, and no browser is meant to). `handleUpgrade` takes a bearer
+header **before** the session check: `Backend.admitAccessToken(secret, 'run')` → 401 on any refusal → else
+`handleWebSocketConnect(ws, userId, 'token:<tokenId>:<uuid>', { kind: 'player', clientIp, grant })`.
+`handleUserConnect` sets the Interactive's credential before `Login`; `Login.enter()` on a token connection asks
+`entryRefusal(playerId)` and calls `playCharacter(grant.getPlayerId())` — no roster, one character, the token's.
+Everything after is the shipped path: a resident body gains a second connection; an absent one is stood up, enters
+and is seen arriving.
+
+`handleCommand`, on a connection with a credential, first calls `AccessTokenApi.admit(…, 'run')` again (revoked or
+expired since → the refusal, and the socket is closed) and then the extent check: a token with an extent refuses
+`token-extent` unless `giver.standsWithin(extent)`. A refusal answers as a `dispatch-response` with a `refused`
+note, so the caller's `cmd()` resolves. The command root carries `{ acting: { actor: giver, agent } }`.
+
+`Stuff.standsWithin(extent)` is rungs 1–2 of the shipped jurisdiction rule (own identity path under the extent, or
+a `jurisdictionHost()` up the chain is); `SecurityApi.#inJurisdiction` calls it and keeps rung 3 (newborn). One
+implementation, two askers. If the gate's raw-target call cannot go through the method (W0 checks), the method
+forwards to a static the gate also calls — still one implementation.
+
+*W0 spike, with a rule:* plant the token's extent as the command root's `jurisdictionBound` and run `look`, `go`,
+`say`, `get`/`drop`, `inventory`, `clone` and one staff verb inside the testbed lot. **If all pass unchanged**, W4
+plants it (every receiver outside the extent is then denied by the engine itself). **If any fails** (an ancestor
+zone, a locality, a catalogue read as an out-of-extent receiver), W4 does not plant it, widens no exemption, and
+the finding goes to the slate (*Deferred seams*). The plan does not rest on the spike passing.
+
+**D7 — leaving.** A token connection's close is **always** a deliberate leave: `handleUserDisconnect` treats
+`intentional` as `code === 4000 || interactive.getGrant() !== null`. When that connection is the body's last, the
+body leaves the world as at a logout; when a browser tab still holds the body, nothing happens. The MCP program
+also closes with 4000 on exit; the server rule covers a killed process. `AccessTokenApi.revoke` closes every
+connection carrying that token id (a live socket still *reads* what the body perceives, so *stops working at once*
+means closing it).
+
+**D8 — a version is derived.** `version` is an opaque string: the first 12 hex characters of a sha256 over the
+stored thing — content: `{ class, extends, data }` in the serializer `read` uses; document: `{ kind, data }`;
+source: the file's bytes. `CmsLogic` computes it in one module-private function used by `read`, `stat`, `listTree`
+(leaves) and `write`. `CmsWriteRequest.version` is **required**; a write to a path that does not exist names the
+reserved absent version (a constant, `CMS_ABSENT_VERSION`, exported from `@saxonberg/types`; its literal is G7's).
+`CmsLogic.write` compares and writes inside a per-`backend:path` serial section on the logic singleton, so two
+versioned writers cannot interleave; a mismatch throws `CmsError('stale', …, { version: current })` → **409**
+`{ error: 'stale', reason: 'token-stale-version', version, message }`. `CmsWriteResult.version` is the new one.
+*Why derived:* nothing is stored (no P6 line, no P22 question, no field on 1,500 rows), every other writer of a row
+moves it without knowing versions exist (the producer census above), and it is the only shape a file on disk can
+have. *What counts would cost* (G2): a `rev` on `Template` and `StoredDocument`, bumped in both `save()` and
+`toBatchWrite()` and safe against the installer writing a fresh object over a row (which resets a count and lets an
+old version match again), a `content` reset at deploy, and still a fingerprint for code files.
+
+**D9 — `last used` is one narrow write.** `admit` stamps `lastUsedAt` through `DocumentApi.stampAccessToken` at
+most once a minute per token (an in-memory last-stamp map on the logic singleton), so a tool call is one read and
+usually no write.
+
+**D10 — the secret is never kept in clear.** The `token issue` secret line is sent with tags `privacy:private`
+(an on-air streamer's client already redacts on it — [livestream.md](../subsystems/livestream.md)) and
+`record:never`, which `Avatar.handleMessage`'s frame-store write skips. `RodneyTokenController` gets the same two
+tags in the same wave (the same defect, one cause).
+
+**D11 — the MCP program.** `packages/mcp` (`@saxonberg/mcp`), a stdio MCP server on the official TypeScript SDK
+(`@modelcontextprotocol/sdk`, with `zod` for schemas), run as `node --import tsx packages/mcp/src/main.ts`.
+Configured by two environment variables, `SAXONBERG_URL` (default `http://localhost:2010`) and `SAXONBERG_TOKEN`.
+**stdout is the protocol and nothing else writes to it** (logs to stderr; never launched through `pnpm run`, whose
+banner corrupts the stream). Four files: `main.ts` (wiring, shutdown), `Tools.ts` (the five registrations),
+`Rest.ts` (the CMS client: bearer header, typed errors), `Prose.ts` (reason code → the transcript's words; the
+prefixes *Saved; live.* / *Not saved:* / *Refused:*). `run` opens one `GameConnection` lazily on its first call and
+holds it until exit. It depends on `@saxonberg/wire` for `GameConnection` and on `@saxonberg/types`.
+
+**D12 — one token store** (W6). `StreamApi`'s three token statics forward to `AccessTokenApi` with scopes `overlay`
+/ `control`; a stream token is an `access-token` document with **no name** (it is found by the hash its Rodney app
+holds, and rotated by `rodney token`), so `token list` and `token revoke`, which go by name, do not show or touch
+it — **no surface changes**. `?broadcast=` / `?control=` on the upgrade resolve through `admitAccessToken`. Stored
+stream tokens under `/platform/stream-tokens/` are not migrated (P22): after deploy, `rodney token` and
+`rodney token --control` are issued again and pasted into OBS and the deck — **noted on the MR**.
+
+**D13 — the drive runs through the MCP.** `packages/wire/tests/mcp.dirty.wire.test.ts` spawns the program with the
+SDK's `StdioClientTransport` against the run's own world and calls the tools as an agent would (*Test & gate
+strategy*).
+
+---
+
+## ⭐⭐ Host placement
+
+| new thing | host | what composing it claims about the rest of that host |
+|---|---|---|
+| the `token` verb | `Avatar`'s own `commandContributions.self` (beside `recall`) | every player's body affords it. NPCs do not compose `Avatar`, so *"an NPC holds none"* is structural. A **guest** is an Avatar with no account and is refused (G3 `token-no-account`). P13's third test: this is a connection-and-account fact (a token is an account's), which is what a player-only host is for. No field and no method lands on `Avatar` — the view line is all. |
+| a person's tokens | **no host** — documents, found by card key | a person who never issues one holds nothing (P2's opt-in rule) |
+| the credential (`getGrant`) | `Interactive` | ⚠ **P2 flag — the owner's to answer.** Of all connections, only an MCP's `run` socket answers non-null. The case for it: every connection was vouched for by something (a session or a token), `Interactive` already carries `sessionId`, `arrivedFrom` and `arrivalWatching` (per-connection facts, mostly null), and the alternative is a side map in `ConnectionManager` keyed by socket id. Share answering yes: token connections only. |
+| `standsWithin(extent)` | `Stuff` | ⚠ **P2 flag — the owner's to answer.** Every Stuff answers it, and every Stuff is already asked it (the dispatch gate asks each receiver under a jurisdiction bound). It is the shipped rule moved beside `jurisdictionHost()`. Share for which the answer is meaningful: all (anything with a path or a place). |
+| `Autopen` | a class of its own in `platform/idea/` (runtime-only, built with `StuffApi.create` like `Interactive` and `Login`; never template-stamped) | extends `Idea`; composes nothing. It carries two fields (`playerId`, the identity path it answers) and no state of the person. It is not a rung under `Avatar`, so nothing a body has is claimed for it. |
+| `agent` on `AuthoringEvent` | the ledger row | absent on rows made by hand |
+| the agent mark | root-frame metadata, beside `actingAuthor`, `circleScope`, `jurisdictionBound` | a root with nobody's agent has none |
+| `AccessToken` | `lib/identity/` (beside `User` and the provider profiles — who a caller is) | — |
+| reason rows | `content/reasons/token/` | a new family folder; under 25 |
+
+No guard re-narrows a host anywhere above. The one "no on most hosts" is the Interactive credential, flagged.
+
+---
+
+## Convention conformance
+
+- **Module categories** — Api (`api/access-token.ts`, ending `SecurityApi.decorateApiClass(AccessTokenApi)`), logic
+  singleton (`platform/idea/api/AccessTokenLogic.ts`, `extends ApiLogic`, methods gated
+  `FromModule('/api/access-token#AccessTokenApi')`), value class (`lib/identity/AccessToken.ts`), instanceable-less
+  runtime Stuff (`platform/idea/Autopen.ts`), controllers (`platform/idea/cmd/shell/token/`), command view, reason
+  rows, kind declaration. `backend/` and `services/` are outside the mudlib taxonomy. ⚠ **`packages/mcp` is a new
+  top-level workspace package** — outside `src/mud/` entirely, so no module category applies, but it is new ground:
+  flagged for the owner (*Risks & opens*).
+- **Import boundary** — nothing in `src/mud/` imports `backend/`; `backend/` calls `AccessTokenApi`. The mudlib
+  hashes with whatever `StreamLogic.hashToken` uses today (verify: `SecurityApi` or a `node:crypto` import inside
+  `platform/idea/api/**`, which may import outside `src/mud/`).
+- **Module scope** — declarations only; `AccessTokenApi`'s tail registration is the sanctioned exception.
+- **Verbs on objects** — no new static takes a world object first (`lint:object-verbs` stays 0): actors are
+  context-derived; `standsWithin` is a method.
+- **`.js` in imports** — relative imports carry none. ⚠ The MCP SDK's **package subpaths** end in `.js`
+  (`@modelcontextprotocol/sdk/server/mcp.js`) because its export map names them so; that is a package specifier,
+  not a file extension. Confined to `packages/mcp`.
+- **P3 refuse / skip / throw** — every token failure is a `Refusal` (reason row) or a 401/403/409 with a reason
+  code; a save that persisted but did not go live says so (`reloaded: false`, G3 `token-not-live`); `--expires`
+  over a year refuses rather than clamping.
+- **P4 no duck typing** — the Autopen is narrowed by class; the credential by `interactive.getGrant()`.
+- **P5 the model decides** — admission, scope and extent are decided in `AccessTokenLogic` / `AccessToken`;
+  routes, the inbound handler and the controllers ask and render.
+- **P6 persistence** — D1 (documents, kept, marked to go with accounts); `AuthoringEvent.agent` lands in
+  `authoring_events` (`reset: wipe`, depends on nothing kept); the credential and the Autopen are not persisted.
+- **P7 load on use** — a token is read by path at the call; no boot entry, no catalogue, no warm.
+- **P22 no shims** — D12's re-issue; D4's possible `author` key change (the collection wipes nightly).
+- **P23 a protected subtree** — `/platform/access-tokens/` sits under `/platform`, held by the executive's seat and
+  staff. W2 proves three things: a plain `DocumentApi.save`/`delete` there is refused to its titleholder (`filed`);
+  `ls`, the CMS tree and `findByKey` reached from a command do not list a `secret` kind (if generic `findByKey`
+  serves a secret kind to any caller, gate it — `accessTokensOf` is the only reader); and `title readers /platform
+  public` exposes nothing. A token document holds a hash and no secret, so a read by exact path discloses a grant's
+  shape, never a way in.
+- **P24 narrow writes** — `fileAccessToken` creates and refuses an existing path; `stampAccessToken` changes one of
+  two fields, read inside the document write funnel; both gated to one module, the path derived from the hash.
+- **P26** — W6 moves one kind file; census tests that compose `kinds/stream/stream-token` or
+  `/platform/stream-tokens` from pieces (`grep -rn "stream-token\|stream-tokens" packages/*/src packages/wire`).
+- **P27** — the bearer header is integration and ends in `backend/`; the record receives a neutral mark.
+- **Lint gates this build must pass** — `lint:family` whole, and by name: `lint:imports`, `lint:module-scope`,
+  `lint:object-verbs`, `lint:lib-statics`, `lint:wizard-axis`, `lint:schema` (after `pnpm gen:schema` for the
+  `authoring_events` doc change), `lint:command-views`, `lint:view-keys` (the three options' keys), `lint:one-word`,
+  `lint:folders` (`shell/` reaches 24 views), `lint:instanceable` (`Autopen` is never a row's `class:`),
+  `lint:data-ideas` (`Autopen` overrides a method — confirm it is not counted as a data Idea), `lint:untitled`
+  (the `/platform/access-tokens` branch is under the platform claim), `lint:wire-content`, `lint:test-bootstrap`,
+  `lint:mixin-names` (no new mixin), `lint:antipatterns`. ESLint's `no-restricted-syntax` (no exported helper) and
+  the client's own lint for the editor change.
+
+---
+
+## Waves
+
+Each ends at one commit, pushed. `pnpm test:near` + the touched packs' tests + `lint:family` gate every wave; the
+full suite runs at `/finalize` only.
+
+### W0 — checks and one spike (no product code)
+
+Answer each in the plan, in place, before W1:
+
+1. `authoring_events.author` for two different players after one save each — same string or not (D4).
+2. The `jurisdictionBound` spike (D6) and its rule.
+3. Does `DocumentApi.findByKey` return a `secret` kind's documents, and to whom (P23).
+4. `Avatar.handleMessage` → `RecordApi.record`: where a tag can skip the write; whether a frame's tags reach it (D10).
+5. `SecurityApi.#inJurisdiction` on a raw target vs. a method on `Stuff` (D6).
+6. `lint:view-keys`: the option keys `token issue` needs (`type: string`, `field:`); whether a duration arg type exists.
+7. Install `@modelcontextprotocol/sdk` in a scratch dir; confirm `McpServer`, `StdioServerTransport`, the client's
+   `StdioClientTransport`, and the tool-registration call against the installed version (do not write W5 from memory).
+8. How `StreamLogic.hashToken` hashes inside the mudlib (the import boundary).
+9. A real-time formatter for *"until 12 January"* / *"3 minutes ago"* — search `GrammarApi`, `lib/time`, the press's
+   date code; if none, the two functions go on `AccessToken`.
+10. Which scaffold place has a prop whose description the drive can edit and `look` shows; which code file the PM
+    seat may write (step 10 rewrites a file with its own bytes).
+
+**Acceptance:** the ten answers recorded here. **Commit:** `plan(mcp): W0 — the checks`.
+
+### W1 — versions (D8)
+
+`packages/types/src/index.ts` (N12, `CMS_ABSENT_VERSION`) → `pnpm -C packages/types build`. `CmsLogic`: the version
+function; `read`/`stat`/`listTree` return it; `write(backend, path, body, version)` compares inside the serial
+section. `api/cms.ts`: the signature and `CmsError`'s `stale` code + `version`. `CmsRoutes`: pass `body.version`,
+400 when absent, 409 on `stale`. Client: `cmsClient.ts` and the `cms` store slice keep the read's version, send it,
+adopt the result's, and show the stale refusal inline (the same message string). The in-game callers of
+`CmsApi.write`, if any (`grep -rn "CmsApi.write"`), pass the version they read.
+
+**Tests:** `CmsLogic` unit — per backend: read→write passes and returns a new version; a second write with the old
+one is `stale` with the current version; a write by another door (`TemplateApi.saveTemplate`, `DocumentApi.save`, a
+direct file write) between read and write is `stale`; two concurrent writes with one version → exactly one passes;
+a new path with the absent version passes and with any other is `stale`. Route test: 409 body shape.
+**Acceptance:** those green; the editor saves twice in a row in a dev world. **Commit:** `feat(cms): a version on
+every read, matched on every write`.
+
+### W2 — the access token and its verb (D1, D2's issue rule, D9, D10) — needs G3, G4
+
+Kind `content/kinds/…/access-token.yaml` (decide its folder with `lint:folders`; `kinds/shell/` exists);
+`FILING_TRANSPORTS` gains `access-token`; `DocumentApi`/`DocumentLogic` N4; `lib/identity/AccessToken.ts`;
+`api/access-token.ts` + `AccessTokenLogic.ts` (`issue`, `mine`, `revoke`, `admit`; `admit` asks
+`ModerationApi.entryRefusal`); the view, three controllers, `Avatar`'s contribution line, reason rows, a help topic
+if the harvest does not make one from the view; the `record:never` skip and both secret lines' tags.
+`revoke`'s socket close is a stub until W4 (no token socket exists yet) — write the call, test it in W4.
+
+**Tests:** `AccessToken` unit (`covers` segment-wise: `/world/lot-7` does not cover `/world/lot-70`; scopes;
+expiry); logic unit under `test-bootstrap` — issue shows a secret once and stores no secret (scan the stored
+document and the frame store for the secret string); `mine` never returns one; revoke → `admit` refuses `revoked`
+naming the token; expiry; default scope `read`, default expiry 30 days, a year's cap; a banned account's token is
+refused; P23's three proofs; issue through an agent mark is refused. Wire smoke: `token issue` / `list` / `revoke`
+answer `ok` and the envelope's notes carry the reason codes on refusals.
+**Acceptance:** drive step 1 passes by hand in a kept world. **Commit:** `feat(access-token): issue, list, revoke —
+a secret shown once`.
+
+### W3 — the second way in, the Autopen, the mark (D2–D5) — needs G3
+
+`AuthMiddleware.requireCaller`; `Backend.admitAccessToken`; `CmsSession.runAsCaller` + `platform/idea/Autopen.ts`;
+`Acting.agent`, `getActingAgent`, the continuation carry (`execution-context.ts`); `AccessApi.agentRefusal` and its
+call sites (D5), the four title-predicate lines in `AccessRegistry`, `EvalController`; `sendCmsError` maps a
+`Refusal` to 403 `{ error: 'denied', reason, message }` (the row's words); `AuthoringEvent.agent` +
+`schema/authoring_events.yaml` + `pnpm gen:schema`; `ProvenanceLogic` (the mark; D4's key if W0 says so); the source
+write's `recordAuthoring` and the `StudioLogic` double; the five CMS routes move to `requireCaller` /
+`runAsCaller`.
+
+**Tests:** the **parity matrix** (D3). The census table's *no* rows: a bearer on `/api/git/status`,
+`/api/studio/mixins`, `/auth/status`, `/api/cms/csrf` is not accepted. A bearer **and** a valid cookie with a
+revoked token → 401 (no fall-through). A cookie with no bearer and no CSRF header → 403 as today. Scope and extent:
+each tree's write without its scope; a path outside the extent for read, tree, write, diagnostics; `write:source`
+held but no title → the character's own refusal (*you hold no title over …*). The mark: a token write's row carries
+`agent`; a session write's does not; a continuation begun under a mark still reports it. `run`-less proof that the
+funnels hold an in-game writer: a unit test plants a command root with an agent mark lacking `write:content` and
+calls `WriteController`'s path.
+**Acceptance:** with `curl -H "Authorization: Bearer …"` against a dev world and **no character in the world**:
+tree, read, write (saved, live, a new version), diagnostics. **Commit:** `feat(access-token): a token reads and
+writes the trees as its character, marked`.
+
+### W4 — `run`: the token's game connection (D6, D7)
+
+`WebSocketService.handleUpgrade` (bearer before session); `ConnectOptions.grant`; `Interactive` credential;
+`Login.enter` straight to `playCharacter`; `handleCommand`'s admission, extent check and marked root;
+`Application.processUserMessage` refuses the non-command message types on a token connection;
+`handleUserDisconnect`'s leave rule; `revoke` closes sockets; `Stuff.standsWithin` and the gate's call to it; the
+`jurisdictionBound` plant **only if** W0's spike passed.
+
+**Tests:** a wire file `packages/wire/tests/access-token-run.dirty.wire.test.ts` using a raw `ws` socket with the
+header: no body in the world → connect → a bystander `standIn` at the place sees the arrival; `look` answers; kill
+the socket without 4000 → the bystander sees the leave (not a held body); with a browser session on the same body,
+the token socket's close leaves the body standing; a token without `run` → 401 on upgrade; extent: walk out, the
+next command is `token-extent`; revoke mid-connection → the socket closes; `mql-query` on a token socket is
+refused; a banned account → refused at the door; `ConnectionApi.endSessions` ends it.
+**Acceptance:** that file green twice on one world. **Commit:** `feat(access-token): run — a token's connection on
+its character's body`.
+
+### W5 — the MCP program (D11) — needs G1, G6, G7
+
+Merge master first (`session.ts` moved in `build/alpha-places`). Extract `GameConnection` to
+`packages/wire/src/harness/connection.ts`: the socket, `receive`/`splitFrames`, the pending dispatch, the prose
+buffer, `cmd`, `said`, `settle`, `cmdOrPrompt`, `close`, `plain`, and a static `connect(url, headers)`. **A pure
+move**: `Session extends GameConnection`, private members the subclass needs become `protected`, the prose census
+stays in `Session` through one overridable hook. Add `"./connection"` to `packages/wire/package.json` `exports` and
+move `ws` to `dependencies`. Then `packages/mcp` (D11): `package.json`, `tsconfig.json`, the four source files, a
+`README.md` with the two-line setup for Claude Code, unit tests for `Prose.ts` and the path handling.
+
+Tool schemas follow the requirements' table; descriptions are drafted from its *does* column and listed in the MR
+description for the owner (G7).
+
+**Tests:** `packages/mcp` vitest — `Prose` gives every transcript line verbatim from its reason code; a `Rest`
+error of each status maps to the right line. Regression for the move: `boundary.wire.test.ts`,
+`call-security-pass.wire.test.ts`, `client-surface.wire.test.ts` and W4's file, unchanged and green.
+**Acceptance:** from Claude Code's MCP inspector or the SDK client, all five tools answer against a dev world.
+**Commit:** `feat(mcp): the program — five tools over the token's two doors`.
+
+### W6 — one token store (D12)
+
+`StreamLogic`'s three statics forward to `AccessTokenApi`; the upgrade's query-token path resolves through
+`admitAccessToken` with scope `overlay`/`control`; delete everything under *Retired*; rename the shared callers
+constant; update `BroadcastMixin`'s docstrings (it still holds hashes). `lint:schema`/`gen:schema` if the kind list
+is generated anywhere.
+
+**Tests:** `broadcast-ready.wire.test.ts` and `broadcast.dirty.wire.test.ts` green unchanged (they issue and use
+both stream tokens); `rodney token` twice → the first stops working; `token list` shows no stream token; a
+`control` token on the game-socket bearer door is refused.
+**Acceptance:** `grep -rn "stream-token\|saveStreamToken\|STREAM_TOKEN" packages/server/src packages/content` is
+empty but for history notes. **Commit:** `refactor(access-token): stream tokens are access tokens — one store`.
+
+### W7 — the drive, the walk, the docs, the MR
+
+The drive file (*Test & gate strategy*); B2 (each checkpoint failed once on purpose, recorded);
+`e2e/tests/mcp-walk.spec.ts`; the subsystem docs — a new `docs/subsystems/access-tokens.md` (the token, the two
+doors, the Autopen, the mark, scopes and extent, the MCP program), and edits to `cms.md` (versions; the bridge's
+token arm; the *requires an in-world Avatar* sentence), `connection.md` (the bearer upgrade, the leave rule),
+`provenance.md` (the mark; the source-write row), `access.md` (`agentRefusal`, the narrowing), `document-store.md`
+(the kind, the transport), `livestream.md` (W6), `testing.md` (`GameConnection`; driving through the MCP). Leave
+`CLAUDE.md`'s index line to the sweep. Open the MR with: the re-issue note (D12), the `authoring_events` note (D4),
+the tool descriptions (G7), and the list under *Risks & opens*.
+
+**Commit:** `test(mcp): the drive through the MCP, the walk` and `docs(mcp): …`.
+
+---
+
+## Reachability wiring
+
+| capability | verb | affordance | data | load | arg gate |
+|---|---|---|---|---|---|
+| `token issue/list/revoke` | `shell/token.yaml` | `Avatar.commandContributions.self` | the `access-token` kind declaration must be installed or the first `fileAccessToken` is refused `document-kind-undeclared` | kinds stand at boot as `DocumentApi`'s `needs` (existing); a token is read by path on use | `name` required — ⚠ a required arg with no default fails closed and silent in some binders (instrumentation.md): the drive types bare `token issue` and expects words |
+| a token on REST | — | the five routes' middleware | the token document | by path, per call | scope per route; `version` required on write (400, not a silent overwrite) |
+| a token on the socket | `handleCommand` | the bearer branch in `handleUpgrade` | as above | `playCharacter` stands up the one body | `run` scope at upgrade and per command |
+| the mark | — | planted by `backend/` only | `AuthoringEvent.agent` | — | `ExecutionContextApi`'s frame-mutator allowlist already admits `backend/` |
+| the MCP tools | — | the agent's client config (`SAXONBERG_URL`, `SAXONBERG_TOKEN`) | — | the program exits with one stderr line when either is missing or the token is refused at first use | zod schemas |
+
+Each of these fails closed; the silent ones are the kind declaration (caught by W2's logic test) and the Avatar
+contribution line (caught by the wire smoke).
+
+---
+
+## Acceptance-criteria coverage
+
+| criterion | waves | drive steps |
+|---|---|---|
+| A person issues, lists and revokes access tokens; a secret is shown once and never again | W2 | 1, 12 |
+| An agent reads, writes, checks and runs exactly what scopes and extent allow, and nothing its character could not; refusals say why | W3, W4, W5 | 2, 3, 6, 7, 8, 9, 10 |
+| No write, from an agent or the CMS, overwrites a change it did not read | W1 | 4, 5 |
+| The authorship record shows every agent act as the character's, marked with the token | W3 | 11 |
+| A revoked or expired token does nothing; tokens survive a restart | W2, W3, W4 | 12, 13 |
+
+Unmapped: none. G5 is the one place the Goals ask for more than the criteria.
+
+---
+
+## Test & gate strategy
+
+**Unit** (vitest, `test-bootstrap` where wired): W1's compare-and-swap, `AccessToken`, `AccessTokenLogic`,
+`requireCaller`, the parity matrix, the funnels, the mark and its continuation, `Prose`.
+**Only the drive proves:** a real process speaking MCP over stdio to a real world; arrival and leave as a bystander
+sees them; a restart.
+
+**The blocking drive** — `packages/wire/tests/mcp.dirty.wire.test.ts`, on the run's own world, the scaffold only.
+`player` steps use player verbs and MCP tool calls; staged steps say what stages them. Every step is `instant`.
+
+| step | pace | how |
+|---|---|---|
+| 1 Issue | instant · player | `Session.open(h, { parcels: [lot], startLocation: <in the lot> })`; `token issue drive --scope read,write:content,run --extent <lot>`; read the secret from `said()`; `token list` has the name and not the secret; then `close()` (the body leaves) |
+| 2 Read | instant · player | spawn the program (`StdioClientTransport`, env from the run); `tree` the lot; `read` a row |
+| 3 Write | instant · player | `write` with that version; a second `Session` (a bystander at the place) `look`s and sees the change |
+| 4 Stale | instant · player | `write` with the old version → the transcript's refusal |
+| 5 CMS vs agent | instant · staged (a session cookie + `/api/cms/csrf`) | `POST /api/cms/write` with the old version → 409, the same reason |
+| 6 Diagnostics | instant · player | write a row that does not validate; `diagnostics` shows it; write it back |
+| 7 Run | instant · player | no session open for the character; `run "look"` → the room's lines; the bystander saw the arrival; close the program's client; the bystander sees the leave |
+| 8 Extent | instant · player | a fresh program; `run "go <the lot's way out>"`, then `run "look"` → *runs only within …* |
+| 9 Documents | instant · player | a token without `write:document` → refused; a second token with it → saved (the character holds the lot) |
+| 10 Source | instant · staged (`{ wizard: true }` without title, then `{ offices: ['prime-minister'] }`) | `write:source` token, no title → the character's own refusal; with the seat → a code file rewritten **with its own bytes** passes (the tree stays clean) |
+| 11 The record | instant · staged (`eval` / `stage()` reading `ProvenanceApi.eventsFor`) | step 3's row carries the token's name; step 5's session write carries none |
+| 12 Revoke | instant · player | a `Session` types `token revoke drive`; each of the five tools answers *revoked* |
+| 13 Restart | instant · staged (`restartWorld()`; `--expires 2s`) | a token issued before the restart still reads after it; a 2-second token is refused after 2 s |
+
+The drive restores every row it edits and removes the tokens it issued, so it runs twice on one world.
+⚠ `afterAll` asserts `git status --short packages/server/src` is empty (step 10 touches the source tree).
+**No span steps, so no staged twins and no staging tool owed.** **Soak drive: none** (the requirements).
+
+**The walk** — `e2e/tests/mcp-walk.spec.ts`, once at code-complete, because the client changes (W1): open the `cms`
+card, open a row, save; change the row behind the tab's back through the REST door; save again and see the stale
+refusal inline; type `token issue walk` and see the secret, `token list` and not see it. ⚠ `docs/testing.md`
+§ *The e2e suite is RED on master — validate it before believing it*: run one shipped walk first.
+
+**Pacing** — the drive file costs one boot (about six minutes) plus the run; iterate with `WIRE_BOOT=1
+WIRE_KEEP_WORLD=1 WIRE_PORT=2013` and reboot only when source changed. `pnpm test` runs at `/finalize` only.
+
+---
+
+## Risks & opens
+
+1. ⚠ **`packages/mcp` is a new top-level workspace package.** CLAUDE.md asks for sign-off on anything outside the
+   module categories. It sits outside `src/mud/`, beside `packages/wire` and `packages/rodney`, which is where the
+   requirements place it; it adds two third-party dependencies (`@modelcontextprotocol/sdk`, `zod`) and one
+   dependency edge that is new in kind — a shipped program on the test package (`@saxonberg/mcp` →
+   `@saxonberg/wire/connection`). **The owner should say yes to the package and to that edge before `/build`.** The
+   alternative for the edge is the reverse (`GameConnection` lives in `packages/mcp` and the harness imports it).
+2. **The Autopen** (D3) is the build's riskiest piece: any reader that assumes the acting author is a body breaks
+   only for token calls. The parity matrix is the guard; if it finds more than a handful of body-assuming readers
+   on the five ops' paths, stop and re-plan W3 in place rather than patching each.
+3. **`eval` through a token** (D5) is decided here as engineering — it needs `write:source`, and under an extent it
+   runs only as `eval --parcel` inside it. It adds no line. The owner may want to rule it out entirely.
+4. **Acts at a distance.** Standing inside its extent, a `run` token can still do what needs no title and no place
+   (`dm`, `pay`, a `tpa` ride out — after which it is refused everything). The position check and the pen narrowing
+   do not stop those; the jurisdiction bound would (D6's spike). Conduct rule 8 covers the rest, as the requirements
+   say (*enforced mostly by extent*).
+5. **A scoped `run` needs the character parked inside the extent.** A token connection brings the character in
+   where it last stood; outside the extent, the room sees it arrive and every command is then refused.
+6. **In-game writes reached through `run` carry no version** (`write`, `cp`, `edit` are not `CmsApi.write`). They
+   are held by scope and extent (D5) but are last-write-wins, as they are for a person typing them.
+7. **The Studio's saves stay unversioned** (the producer census). The requirements name the CMS editor.
+8. **Revoking closes the token's sockets**, so the character leaves if that was its last connection (D7). It
+   follows from *stops working at once*; it is also something that happens on its own.
+9. **W6 makes the owner re-issue both Rodney tokens after deploy** (OBS URL, the deck). If that is unwelcome before
+   a show, W6 can land in its own MR after — but then two token stores ship (C2).
+10. **The `GameConnection` extraction** touches the file every wire drive imports. It is a pure move with a named
+    regression set; if it needs more than the listed members, fall back to a `Session.openWithToken(url, secret)`
+    factory and import `Session` from a subpath, and record why.
+11. **Three P2 flags** are open for the owner: the Interactive credential, `Stuff.standsWithin`, and the verb on
+    `Avatar` (*Host placement*).
+12. **Stop and ask, do not guess:** any gap G1–G7 not ruled when its wave starts; W0.1 showing the authorship
+    record cannot tell two players apart **and** a reader besides `authorOf` depending on the old key; W0.3 showing
+    `secret` documents are enumerable by any command.
+
+---
+
+## Deferred seams
+
+| seam | attach point | leaves as |
+|---|---|---|
+| the mark on other ledgers (G5) | `ExecutionContextApi.getActingAgent()`, carried by every continuation; every ledger row already stamps `actId` | game-mcp-slate § 4, a new item |
+| a server-side confirmation for grave acts | `AccessTokenApi.admit` | game-mcp-slate § 4.2 (already there) |
+| the engine-held extent for `run` (if the spike fails) | the command root's `jurisdictionBound` | game-mcp-slate § 4, with the spike's findings |
+| versions for the Studio and the shell's writes | `CmsLogic`'s version function and serial section | cms-slate |
+| tombstone retention (revoked token documents) | `wipedWithAccounts` clears them nightly today | game-mcp-slate § 4.1 |
+| delete / rename tools | `CmsApi` has neither | cms-connectors-slate Part 3 |
+| a hosted MCP endpoint; an anonymous read-only MCP | — | the requirements' non-goals (nowhere) |
+| the Compact's provision on agents and tokens | — | owed to the law (the requirements) |
+
+---
+
+## Critical files
+
+Read first, in this order:
+
+1. `docs/requirements/mcp-requirements.md` — the surface, the transcript, the drive.
+2. `packages/server/src/backend/CmsSession.ts`, `CmsRoutes.ts`, `services/auth/AuthMiddleware.ts`.
+3. `packages/server/src/mud/platform/idea/api/CmsLogic.ts`, `mud/api/cms.ts`.
+4. `packages/server/src/mud/platform/idea/api/StreamLogic.ts:425-480`, `mud/api/document.ts:128-140, 620-695`,
+   `mud/platform/idea/api/DocumentLogic.ts:786-835`, `packages/content/platform/content/kinds/stream/stream-token.yaml`.
+5. `packages/server/src/services/websocket/WebSocketService.ts:100-215`, `backend/Application.ts:235-335`,
+   `backend/inbound/command.ts`, `mud/platform/idea/Login.ts:200-260, 479-515`.
+6. `packages/server/src/mud/api/execution-context.ts:126-200, 326-350, 420-490, 700-900`.
+7. `packages/server/src/mud/api/access.ts:355-450`, `mud/platform/idea/registry/AccessRegistry.ts:160-365, 505-600`.
+8. `packages/server/src/mud/api/security.ts:1665-1725` and `docs/subsystems/sandbox.md` § *The jurisdiction host*.
+9. `packages/server/src/mud/platform/idea/api/ProvenanceLogic.ts`, `mud/lib/standing/AuthoringEvent.ts`,
+   `src/schema/authoring_events.yaml`, `src/schema/documents.yaml`.
+10. `packages/wire/src/harness/session.ts`, `world.ts`, `scaffold.ts`; `docs/testing.md` § *Two tiers*,
+    § *The scaffold*, § *Attach or own*, § *Staging*.
+11. `packages/content/platform/content/platform/cmd/shell/client-card.yaml`, `privacy.yaml`;
+    `packages/server/src/mud/platform/idea/cmd/stream/rodney/RodneyTokenController.ts`;
+    `packages/server/src/mud/lib/character/Avatar.ts:380-400`.
+12. `docs/subsystems/cms.md`, `connection.md`, `provenance.md`, `access.md`, `document-store.md`,
+    `call-security.md`, `record-layer.md`, `livestream.md` § *Tokens and the two doors*.
+
+---
+
+## Time to merge (updated 2026-12-13, at plan time)
+
+| remaining step | depends on | est. | basis |
+|---|---|---|---|
+| rulings G1–G4, G6, the three P2 flags, the package | the owner | — | not the build's time |
+| W0 | — | 1 h | no basis (ten reads and one spike) |
+| W1 versions | W0 | 2 h | no basis |
+| W2 the token and its verb | G3, G4 | 3 h | no basis |
+| W3 the second way in | W2 | 4 h | no basis; the parity matrix is the unknown |
+| W4 run | W3 | 3 h | no basis |
+| W5 the program | W4, G1, G6 | 3 h | no basis |
+| W6 one token store | W2 | 1.5 h | no basis |
+| W7 drive (a boot + 13 instant steps, twice, plus B2) | W5 | 1.5 h | boot ≈ 6 min ([testing.md](../testing.md)); the rest unmeasured |
+| walk | W1 | 30 min | no basis |
+| `lint:family` · docs | — | 15 min · 1 h | no basis |
+
+→ ≈ 20 h of build to MR-ready, none of it measured yet. Risks that add time: the Autopen's reader census (+2–4 h
+if it re-plans), the harness extraction falling back (+1 h), a failed spike (0 — it is cut, not fixed).
+
+---
+
+## Drive record
+
+*(appended at build time)*
