@@ -244,6 +244,10 @@ export class ChattelLogic extends ApiLogic {
    */
   private async teachKept(good: Stuff & Chattel): Promise<void> {
     if (!MixinApi.isContainable(good)) return;
+    // ⭐ A blank coin stack is a conversion's receiving stack (money-sweep
+    // D4: moved in at zero, then raised) — nobody set it down, and the
+    // depositor was told "a purse of coin (⊙0.00)" lies unkept (W8 drive).
+    if (MixinApi.isCash(good) && good.getValueMinor() === 0) return;
     const at = good.getContainer();
     if (at === null || at.isAgent() || !MixinApi.isContainer(at) || at.isKept()) return;
     const owner = good.stampedOwner();
