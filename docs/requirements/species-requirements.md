@@ -114,7 +114,7 @@ the slate's (§ *Reuse ledger for the plan*, written with the plan).
 | verb | change |
 |---|---|
 | `introduce <creature or plant>` | extends today's `introduce <someone>` from persons to any living thing: everyone who perceives you is told **what you believe it is** — its name if it has one, and its kind at your rung. The listener holds a **told** belief, sourced to you; nothing checks how you know, and a wrong name travels as a wrong name. Telling teaches the name, not natural history |
-| `label <plant or thing> <text>` | unchanged verb; ⭐ **every plant and thing you can reach takes a label** (today things and a plant in a field). A label is a sign, not knowledge: others read *a bush, labelled "rose"* |
+| `label <plant or thing> <text>` | unchanged verb; ⭐ **every plant and thing you can reach takes a label** (today things and a plant in a field). A label **replaces the name** for everyone, as it does today (*rose*) — a sign someone wrote, not knowledge |
 
 **Introducing yourself on a channel** (the owner, 2026-12-13: *"we need to extend the 'introduce' setting so you automatically
 introduce yourself on channels as well as when you walk into a room … different settings but they both function similarly"*;
@@ -159,7 +159,7 @@ You point to the cat under the table. "That's Pilot — he's a lambret."
 
 > label bush rose
 You tie a label to the bush: "rose".
-                                         (anyone looking: "a flowering bush, labelled "rose"")
+                                         (anyone looking: "rose" — a label replaces the name, as for things)
 
 > look cat
 Pilot, a lambret, is curled under a table. …
@@ -175,7 +175,7 @@ Pilot, a lambret, is curled under a table. …
                                          (the setting off, to a reader who does not know him: "[lounge] Someone: Is the bar open?")
 
 > chat lounge --anon Anyone know when the TPA reopens?
-[lounge] Someone says, "Anyone know when the TPA reopens?"
+[lounge] Someone: Anyone know when the TPA reopens?
                                          (an NPC weaver posting anonymously: "A weaver says, …")
 
 > competence
@@ -220,12 +220,11 @@ table: species-slate § *The kit's seeds*.
 
 - **The playable list** is one line per people in char-gen's roster file, held by the executive (the PM at alpha).
 - **Species rows** are the species pack's, under its pen; a new species is a row anyone holding a pen may add.
-- Identification costs nothing but attention; natural history grows by identifying unfamiliar creatures and fades with disuse.
+- Identification costs nothing but attention; natural history grows by identifying unfamiliar creatures (capacity — it never fades on a clock).
 
 ### What happens on its own
 
 - **Familiarity grows by encounter**: meet enough of a kind and you know it.
-- **Competence fades** with disuse, like every Discipline.
 - **An animal's temperament** pulls its traits back toward its breed's over time; a person's seed fades.
 
 ### The law's notes
@@ -265,6 +264,16 @@ None — no institution, office or body is touched. (Personhood is what the crim
 The creature card (one inspection card): **its own portrait, or no picture and a species chip** naming the rung the viewer knows;
 the chip runs `wiki <species>`. The char-gen picker is unchanged apart from its eight entries.
 
+### The plan's gaps, ruled (2026-12-13)
+
+The owner: *"accept all, label replaces, binomials fine"* — the full list is the plan's § *Product gaps*. In short: a pet's
+name stays public and its kind reads at your rung · the known-by-sight list is every animal and crop with a row plus all
+eighteen peoples · familiar after 3 encounters on different days · a people's seed is outweighed by a week of contrary acts
+and stays hidden · only the lambret gets a resting point now · `competence` unchanged · `introduce` says *"That's a lambret."*,
+*"That's a rose."*, *"That's some kind of lizard."* · a label replaces the name · natural history never fades · the chip opens
+the nearest rung with a page · size words: tiny < 1 kg, small < 20 kg, large to 1 t, huge beyond · binomials: lizardfolk
+*Saurus apricus*, catfolk *Felis nyctops*, centaur *Hippanthropus*, constructed people *Constructa sapiens*.
+
 ## Surface decisions
 
 All recorded in [species-slate](../slates/world/species-slate.md), 2026-12-13: the sixteen as the basic kit, ghoul and satyr
@@ -303,7 +312,7 @@ mechanics at promotion.
 | 7 | A second newcomer with natural history raised (staged) `look`s: *a lambret*, untold | instant | staged |
 | 8 | Lights out: the same `look` drops to *some small animal* | instant | player |
 | 9 | Identifying unfamiliar creatures raises natural history in `competence` | short | player |
-| 10 | `chat --anon` as a player: *Someone says*; as a staged NPC weaver: *A weaver says* | instant | staged |
+| 10 | `chat --anon` as a player: *Someone:*; as a staged NPC weaver: *A weaver:* | instant | staged |
 | 10b | A player's first plain post introduces them to a stranger reader (default on), who then recognizes them in a room; with the setting off, the stranger reads *Someone* | instant | player |
 | 10c | The reader has a *strangers can't reach me* rule: the poster, known only from the channel, is still held by it; after the reader introduces themself back, it no longer applies | instant | player |
 | 11 | An elf and a human `listen` at a staged distant sound: the elf hears it | instant | staged |
@@ -318,7 +327,6 @@ mechanics at promotion.
 | # | step | pace |
 |---|---|---|
 | S1 | An animal's traits drift and return to its breed's temperament over weeks | span (twin: staged resting point read in step 14's animals) |
-| S2 | Natural history fades with weeks of disuse | span (twin: step 9) |
 | S3 | Familiarity grows from repeated encounters with an unfamiliar kind | span (twin: step 6's telling) |
 
 ## Acceptance criteria

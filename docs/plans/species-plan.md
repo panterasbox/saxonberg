@@ -663,7 +663,41 @@ the threshold unit). ⚠ **S2 cannot run**: competence does not fade (G12). `clo
 
 ## Risks & opens
 
-### Product gaps (P16) — for the owner; the build does not decide these
+### Product gaps (P16) — ✅ RULED by the owner, 2026-12-13 (*"accept all, label replaces, binomials fine"*)
+
+The rulings, binding on the build (the questions as raised follow, for the record):
+
+- **G1** — a named animal's name stays public (pets.md's rule holds); its **kind** reads at the viewer's rung: *Pilot, something
+  like a cat*. **G1b:** an authored description shows as today; only the species word is gated.
+- **G2** — the known-by-sight list is **every animal and crop with a species row in the realm** (sheep, hog, mule, pony,
+  canary, bee, duck and the common crops included) plus **all eighteen peoples** (the kit, ghoul, satyr). Pigeon and rat are
+  dropped until they have rows.
+- **G3** — steps 4, 6 and 12 run staged.
+- **G4** — `identification.familiarAfter` = **3 encounters on different game days**.
+- **G5** — a people's seed is small: **a week of contrary acts outweighs it**; it never reaches `traits.pronouncedThreshold`
+  on its own, and player traits stay hidden as today.
+- **G6** — **only the lambret** gets a resting point in this build (*sociable, curious*); other breeds as their trades next
+  touch their rows.
+- **G7** — `competence` keeps today's rule and line: natural history appears once earned, in the standard form. No new
+  sentence.
+- **G8** — `introduce` lines: unnamed creature *"That's a lambret."*; plant *"That's a rose."*; a high rung *"That's some kind
+  of lizard."*; otherwise introduce's existing forms (`--to` as it works today).
+- **G9** — **a label replaces the name**, as it does today for things, garments and arcana — now for plants too (*rose*).
+- **G10** — trades counting for their own kinds: **deferred** (species-slate § Identifying a creature).
+- **G11** — accepted: a hooded speaker on a channel reads by name to those who know them; the anonymous line keeps today's
+  shape, `[lounge] Someone: …`.
+- **G12** — **natural history does not fade** (capacity, never clock-decay); requirements and soak S2 corrected.
+- **G13** — the four new portraits are made in a design session with the owner; W7 ships rows without an illustration if
+  they are not ready. ⭐ The build **may read** the media bucket's `recipes/2026-12-13/` (read only) for the backfill.
+- **G14** — the chip opens the **nearest rung with a page**; a rung with no page anywhere above it gets a chip that opens
+  nothing.
+- **G15** — size words by mass: **tiny** < 1 kg · **small** < 20 kg · none to 200 kg · **large** to 1 t · **huge** beyond.
+- **G19** — binomials: lizardfolk ***Saurus apricus*** · catfolk ***Felis nyctops*** · centaur ***Hippanthropus*** ·
+  constructed people ***Constructa sapiens***.
+- **Host flags F1–F5** — all accepted as planned.
+
+#### As raised
+
 
 - **G1 — a pet's name stops being public.** The transcript reads a named animal as *something like a cat* until told;
   pets.md's rule (*it has a name, and names are public* — the route a lost animal gets home by) is reversed. **G1b:** an
