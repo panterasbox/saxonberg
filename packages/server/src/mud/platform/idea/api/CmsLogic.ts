@@ -950,6 +950,17 @@ export class CmsLogic extends ApiLogic {
       };
     }
 
+    // A YAML row may name a class (D14). One that does not load is refused
+    // here, at the authoring door, as a dangling `extends` is: saved, it
+    // would go live as a place nobody can enter (the MCP drive, step 6).
+    if (form === 'yaml' && spec.class !== undefined && spec.class !== existing?.own.class) {
+      try {
+        await StuffApi.loadClassByPath(spec.class);
+      } catch {
+        throw new CmsError('invalid', `there is no class ${spec.class}`);
+      }
+    }
+
     // Reject content that references a non-existent brain before it
     // can go live (the save-gate half of brain-path validation).
     await validateBehaviorPaths(spec.data);

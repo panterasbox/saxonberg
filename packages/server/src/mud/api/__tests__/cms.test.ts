@@ -729,6 +729,18 @@ describe('⭐ CmsApi — versions on the content backend', () => {
     expect(store.find((d) => d.path === '/vtest/row')?.class).toBe(ZONE_CLASS);
   });
 
+  it('a YAML write naming a class that does not load is invalid, and nothing is saved (the MCP drive, step 6)', async () => {
+    const { version } = await CmsApi.read('content', '/vtest/row');
+    await expect(
+      CmsApi.write('content', '/vtest/row', 'class: /platform/place/NoSuchClass\ndata: {}\n', version, 'yaml')
+    ).rejects.toMatchObject({ code: 'invalid', message: 'there is no class /platform/place/NoSuchClass' });
+    expect(store.find((d) => d.path === '/vtest/row')?.class).toBe(LEAF_CLASS);
+    await expect(
+      CmsApi.write('content', '/vtest/new-row', 'class: /platform/place/NoSuchClass\ndata: {}\n', CMS_ABSENT_VERSION, 'yaml')
+    ).rejects.toMatchObject({ code: 'invalid' });
+    expect(store.find((d) => d.path === '/vtest/new-row')).toBeUndefined();
+  });
+
   it('a YAML body that is not a row is invalid', async () => {
     const { version } = await CmsApi.read('content', '/vtest/row');
     await expect(
