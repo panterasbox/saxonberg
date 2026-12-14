@@ -74,7 +74,11 @@ function stage(opts: { grant?: Record<string, unknown> | null; listed?: string[]
   vi.spyOn(AccessApi, "requireActor").mockImplementation(() => {});
   vi.spyOn(MixinApi, "isContainable").mockReturnValue(true);
   records(opts.grant === undefined ? GRANT_DATA : opts.grant, opts.listed ?? ["/platform/agent/Avatar/r"]);
-  vi.spyOn(StuffApi, "singleton").mockResolvedValue({ getDestinationLabel: async () => "Market Street" } as never);
+  // The gate asks the Authority (the one reader of its record, real here — the record is mocked above).
+  const authority = Object.create(TeleportAuthority.prototype) as TeleportAuthority;
+  const stop = { getDestinationLabel: async () => "Market Street" };
+  vi.spyOn(StuffApi, "singleton").mockImplementation((async (p: string) =>
+    p === TpaPaths.authority ? authority : stop) as never);
   const ticket = { setTrip: vi.fn() };
   vi.spyOn(StuffApi, "clone").mockResolvedValue(ticket as never);
   const moves: Array<[unknown, unknown]> = [];

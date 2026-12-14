@@ -1009,9 +1009,10 @@ export default class ReachWarren extends ZoneMintingMixin(LaunchableMixin(Single
     for (const c of [...(patch as unknown as Stuff & Container).getContents()]) {
       if (!MixinApi.isContainable(c)) continue;
       try {
-        // ⭐ The river is the CAUSE and words the move (W9); the carried body
-        // reads that the river carried it — never where to: the look says it.
-        const move = new Move({ mover: c, from: patch as unknown as Stuff & Container, to: dest, cause: { ...CARRIED_ON, self: Mml.compose`The river carries you on.` } });
+        // ⭐ The river is the CAUSE and words the move (W9) for those who see
+        // it; the carried body reads nothing about having moved — the look
+        // on arrival shows where it is.
+        const move = new Move({ mover: c, from: patch as unknown as Stuff & Container, to: dest, cause: CARRIED_ON });
         LocomotionApi.announceDeparture(move);
         ContainmentApi.move(c, dest);
         LocomotionApi.announceArrival(move);

@@ -113,15 +113,12 @@ export default class LookController extends CommandController<LookModel> {
    * ⭐ Is `one` the view of where the giver is? It is when it IS what holds
    * them. And it is when it is their PLACE (`~here`, the bare look's
    * default — the place past a boat or a cart) while what holds them is a
-   * vessel that states an interior of its own — a cabin: the TPA booth, a
-   * coach, the diving bell. Its walls stand between you and the street, so
-   * what you see is the cabin (alpha-places drive run 3). An open boat
-   * states no interior, and in it you see the water you are on.
+   * vessel that encloses the view (the vessel decides: `enclosesView`).
    */
   private showsWhereYouAre(one: Stuff, context: CommandContext): boolean {
     const location = context.location;
     if (one === location) return true;
-    if (!(location instanceof ExitableVessel) || location.getInteriorVolume() === null) return false;
+    if (!(location instanceof ExitableVessel) || !location.enclosesView()) return false;
     const giver = context.commandGiver;
     return MixinApi.isContainable(giver) && giver.getEnclosingPlace() === one;
   }

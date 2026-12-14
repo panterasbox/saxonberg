@@ -34,7 +34,7 @@ import type { Mml } from "@saxonberg/server/mud/api/mml";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { AgencyGrant } from "../lib/AgencyGrant";
 import { TpaPaths } from "../lib/paths";
-import TpaTerminal from "../thing/TpaTerminal";
+import { FAST_TRAVEL_MIXIN, type FastTravel } from "../lib/FastTravel";
 
 /** Only employment asks an issuer to issue — the protocol's gate, kept on the override. */
 const FromEmployment = SecurityPolicies.FromModule("/platform/idea/api/EmploymentLogic#EmploymentLogic");
@@ -58,8 +58,9 @@ export default class TeleportAuthority extends SeatIssuerMixin(Business) {
    * @hook Issue a new holder of `organization`'s `positionKey` the tickets
    * the organization's agency grants that seat: one per stop, printed by
    * the grant's gate. Throws (a content error employment records) when the
-   * organization holds no agency for this seat or its gate is not a TPA
-   * terminal; answers the line the holder is told, or null when the holder
+   * organization holds no agency for this seat, its gate is not a TPA
+   * terminal, or the gate refuses any stop (then nothing is printed — the
+   * gate checks every stop first); answers the line the holder is told, or null when the holder
    * already has every stop (on the pass, or a ticket in hand).
    */
   @CallSecurity(FromEmployment)
@@ -76,18 +77,17 @@ export default class TeleportAuthority extends SeatIssuerMixin(Business) {
     if (!MixinApi.isEmployed(holder) || !organization.seatsOf(holder).some((p) => p.key === positionKey)) {
       throw new Error(`${orgPath}: the holder does not hold its '${positionKey}' seat`);
     }
-    const gate = await StuffApi.singleton<Stuff>(grant.from);
-    if (!(gate instanceof TpaTerminal)) {
+    const found = await StuffApi.singleton<Stuff>(grant.from);
+    if (!MixinApi.isActive(found, FAST_TRAVEL_MIXIN)) {
       throw new ContentError(grant.path, "from", `'${grant.from}' is not a TPA terminal`);
     }
-    const stops: string[] = [];
-    for (const stop of grant.stops) {
-      const issued = await gate.issueOnJoining(grant, holder, stop);
-      if (!issued.ok) {
-        throw new ContentError(grant.path, "stops", `${issued.reason} (${JSON.stringify(issued.facts ?? {})})`);
-      }
-      if (issued.facts.stop !== null) stops.push(issued.facts.stop);
+    const gate = found as Stuff & FastTravel;
+    // The gate checks every stop before it prints any (all or nothing).
+    const issued = await gate.issueOnJoining(grant, holder);
+    if (!issued.ok) {
+      throw new ContentError(grant.path, "stops", `${issued.reason} (${JSON.stringify(issued.facts ?? {})})`);
     }
+    const stops = issued.facts.stops;
     if (stops.length === 0) return null;
     const worded = await CommandApi.wordReason(JOINED_REASON, { stop: stops.join(", ") });
     return worded?.line ?? null;

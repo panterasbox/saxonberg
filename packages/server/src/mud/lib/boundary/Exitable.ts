@@ -452,9 +452,19 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
     protected messageIn: string | null = null;
 
     public getMessageOut(): string | null { return this.messageOut; }
-    public setMessageOut(value: string | null): void { this.messageOut = value ?? null; }
+    public setMessageOut(value: string | null): void {
+      if (value != null && typeof value !== 'string') {
+        throw new TypeError(`Exitable.messageOut must be a string, got ${JSON.stringify(value)}`);
+      }
+      this.messageOut = value ?? null;
+    }
     public getMessageIn(): string | null { return this.messageIn; }
-    public setMessageIn(value: string | null): void { this.messageIn = value ?? null; }
+    public setMessageIn(value: string | null): void {
+      if (value != null && typeof value !== 'string') {
+        throw new TypeError(`Exitable.messageIn must be a string, got ${JSON.stringify(value)}`);
+      }
+      this.messageIn = value ?? null;
+    }
 
     /**
      * Outbound exits awaiting mutual-exit verification. An exit lands

@@ -115,10 +115,26 @@ describe("the Teleport Authority issues on joining", () => {
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("agency-priced") }));
   });
 
+  it("all or nothing: a later stop that is priced stops the whole issue before any ticket is printed", async () => {
+    const STOP2 = "/test/agency/thing/stop-2";
+    const record = vi.spyOn(DiagnosticApi, "record").mockResolvedValue(undefined);
+    const w = world({
+      grant: new AgencyGrant(`${TpaPaths.agencies}${GUILD}`, { from: GATE, stops: [STOP, STOP2], to: { seat: "member" } }),
+    });
+    w.gate.applyRoutes([{ to: STOP }, { to: STOP2 }]);
+    vi.spyOn(TpaTerminal.prototype, "priceRide").mockImplementation((async (_h: unknown, ref: string) => ({
+      places: [{ total: ref === STOP2 ? 300 : 0 }],
+    })) as never);
+    expect((await w.guild.appoint(makeStuffAtPath(() => new Worker(), MARA), "member")).ok).toBe(true);
+    expect(StuffApi.clone).not.toHaveBeenCalled();
+    expect(w.moves).toEqual([]);
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("agency-priced") }));
+  });
+
   it("the gate's door is the Authority's alone — anyone else is refused by the gate", async () => {
     const w = world();
     const mara = makeStuffAtPath(() => new Worker(), MARA);
-    await expect(Promise.resolve().then(() => w.gate.issueOnJoining(seatGrant(), mara, STOP))).rejects.toThrow(
+    await expect(Promise.resolve().then(() => w.gate.issueOnJoining(seatGrant(), mara))).rejects.toThrow(
       /denied issueOnJoining/,
     );
   });

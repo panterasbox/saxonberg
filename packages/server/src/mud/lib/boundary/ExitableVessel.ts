@@ -152,7 +152,21 @@ export default class ExitableVessel extends ExitableVesselBase {
 
   public getDoorWords(): VesselDoorWords | null { return this.doorWords; }
   public setDoorWords(value: VesselDoorWords | null): void {
-    this.doorWords = value && typeof value === 'object' ? { ...value } : null;
+    if (value != null) {
+      const bad = (why: string): never => {
+        throw new TypeError(`ExitableVessel.doorWords: ${why}, got ${JSON.stringify(value)}`);
+      };
+      if (typeof value !== 'object' || Array.isArray(value)) bad('must be { out?, in? }');
+      for (const [side, words] of Object.entries(value)) {
+        if (side !== 'out' && side !== 'in') bad(`'${side}' is not a side (out · in)`);
+        if (words === null || typeof words !== 'object' || Array.isArray(words)) bad(`'${side}' must be { messageOut?, messageIn? }`);
+        for (const [key, line] of Object.entries(words as Record<string, unknown>)) {
+          if (key !== 'messageOut' && key !== 'messageIn') bad(`'${side}.${key}' is not messageOut or messageIn`);
+          if (typeof line !== 'string') bad(`'${side}.${key}' must be a string`);
+        }
+      }
+    }
+    this.doorWords = value != null ? { ...value } : null;
     this.restateExits();
   }
 
@@ -182,6 +196,18 @@ export default class ExitableVessel extends ExitableVesselBase {
   public getInteriorVolume(): Quantity<'m³'> | null {
     return this._interiorVolume;
   }
+
+  /**
+   * ⭐ Is this vessel what its occupant SEES, in place of the place past it?
+   * A vessel that states an interior of its own is a cabin — the TPA booth, a
+   * coach, the diving bell — whose walls stand between you and the street
+   * (alpha-places drive run 3). An open boat states none, and in it you see
+   * the water you are on.
+   */
+  public enclosesView(): boolean {
+    return this._interiorVolume !== null;
+  }
+
   public setInteriorVolume(value: Quantity<'m³'> | null): void {
     this.interiorVolume = value;
   }

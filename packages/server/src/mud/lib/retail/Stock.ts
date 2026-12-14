@@ -497,12 +497,20 @@ export default class Stock extends StockBase {
     if (trade) return trade;
     // ⭐ A store-fed line is brought up TO ORDER (storage-and-ice D8): a
     // shelf holding fewer than the count asked for asks the store for the
-    // rest before the counter sells, or says it is out.
-    await this.bringUpFor(word, sale.count ?? 1);
+    // rest before the counter sells, or says it is out. ⚠ Past one piece
+    // only for a buyer who could pay for the whole count — a draw takes the
+    // goods out of the store (an ice block out of the cold), so a broke
+    // buyer's `buy block 1000` draws nothing for the count and is refused
+    // for it, the shelf as it was.
+    const count = sale.count ?? 1;
+    const covers = this.buyerCovers(word, count);
+    await this.bringUpFor(word, covers ? count : 1);
     const candidate = this.resolveBuy(word);
     const listed = candidate && MixinApi.isChattel(candidate) ? this.listingFor(candidate.getChattelId()) !== null : false;
     const shelfGood = candidate && !listed ? candidate : null;
     const listItem = listed ? candidate : shelfGood ? null : this.resolveConsigned(word);
+    const each = shelfGood && !covers ? this.priceFor(shelfGood.getTemplatePath() ?? "") : null;
+    if (shelfGood && each != null) return this.refusedBroke(shelfGood, word, each * count, count);
     if (shelfGood) return this.sellShelfGood(sale, shelfGood);
     if (listItem) return this.sellListing(sale, listItem);
     // ⭐ A good too big for any shelf, lying in the counter's room: sold
@@ -757,6 +765,18 @@ export default class Stock extends StockBase {
       if (MixinApi.isContainable(g)) ContainmentApi.move(g, this as unknown as Stuff & Container);
     }
     return goods.length;
+  }
+
+  /**
+   * Could the person buying pay for `count` of the store-fed line `word`
+   * names? True for anything else (a shelf-only line is sold as it stands,
+   * short or not) and for an unpriced line (refused at the sale).
+   */
+  private buyerCovers(word: string, count: number): boolean {
+    const line = this.lineForWord(word);
+    if (line === null || this.sourceOf(line).kind !== "store") return true;
+    const price = this.priceFor(line.itemTemplatePath);
+    return price == null || BankingApi.canSettle(Money.of(price * count, BankingApi.compactCurrency()));
   }
 
   /**

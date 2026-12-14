@@ -178,18 +178,18 @@ export interface FastTravel {
     opts?: { joining?: string },
   ): Promise<ActOutcome<{ stop: string; gate: string }> | AgencyRefusal>;
   /**
-   * ⭐ The Authority issues `holder` a ticket to `ref` ON JOINING the seat
-   * `grant` names (alpha-places W11) — no hand: the paper goes straight to
-   * the holder, wherever they are. Free only, like every agency ticket.
-   * Idempotent: a holder whose pass already has the stop, or who already
-   * holds a ticket for it, gets nothing (`stop: null`). Only the Authority
-   * may call.
+   * ⭐ The Authority issues `holder` a ticket to every stop `grant` names ON
+   * JOINING the seat it names (alpha-places W11) — no hand: the paper goes
+   * straight to the holder, wherever they are. Free only, like every agency
+   * ticket. All or nothing: every stop is checked (covered, routed, free)
+   * before the first ticket is printed. Idempotent: a stop the holder's pass
+   * already has, or a ticket for which is already in hand, is skipped;
+   * `stops` names the ones printed. Only the Authority may call.
    */
   issueOnJoining(
     grant: AgencyGrant,
     holder: Stuff,
-    ref: string,
-  ): Promise<ActOutcome<{ stop: string | null }> | AgencyRefusal>;
+  ): Promise<ActOutcome<{ stops: string[] }> | AgencyRefusal>;
   /** The line a registration says: *Your pass records X.* / *Your pass already has X.* */
   passLine(done: RegisterDone): string;
 
@@ -1039,19 +1039,28 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     async issueOnJoining(
       grant: AgencyGrant,
       holder: Stuff,
-      ref: string,
-    ): Promise<ActOutcome<{ stop: string | null }> | AgencyRefusal> {
+    ): Promise<ActOutcome<{ stops: string[] }> | AgencyRefusal> {
       const here = this.ticketGatePath();
-      if (grant.seat === null || !grant.covers(here, ref) || !this.hasRoute(ref)) {
-        return { ok: false, reason: "/system/tpa/reasons/no-agency", facts: { stop: ref } };
-      }
-      // Idempotent: the pass already has the stop, or a ticket for it is in hand.
       const pass = MixinApi.isHasLine(holder) ? holder.getCredential("travel") : undefined;
-      if (pass?.isRegistered(ref) || this.ticketsOn(holder).some((t) => t.ridesFrom(here, ref))) {
-        return { ok: true, facts: { stop: null } };
+      // Every stop is checked before any is printed — no partial issuance.
+      const owed: string[] = [];
+      for (const ref of grant.stops) {
+        if (grant.seat === null || !grant.covers(here, ref) || !this.hasRoute(ref)) {
+          return { ok: false, reason: "/system/tpa/reasons/no-agency", facts: { stop: ref } };
+        }
+        // Idempotent: the pass already has the stop, or a ticket for it is in hand.
+        if (pass?.isRegistered(ref) || this.ticketsOn(holder).some((t) => t.ridesFrom(here, ref))) continue;
+        const priced = await this.freeOrRefusal(holder, ref);
+        if (priced !== null) return priced;
+        owed.push(ref);
       }
-      const handed = await this.handOver(holder, ref, null);
-      return handed.ok ? { ok: true, facts: { stop: handed.facts.stop } } : handed;
+      const stops: string[] = [];
+      for (const ref of owed) {
+        const handed = await this.handOver(holder, ref, null);
+        if (!handed.ok) throw new Error(`issueOnJoining: '${ref}' refused after its check passed (${handed.reason})`);
+        stops.push(handed.facts.stop);
+      }
+      return { ok: true, facts: { stops } };
     }
 
     /** This gate's path, as a ticket names where it rides from. */
@@ -1073,29 +1082,35 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       ref: string,
       hand: Stuff | null,
     ): Promise<ActOutcome<{ stop: string; gate: string }> | AgencyRefusal> {
-      const p = (await this.priceRide(holder, ref, false)).places[0]!;
-      if (p.total > 0) {
-        const amount = Money.of(p.total, BankingApi.compactCurrency()).renderSign();
-        return { ok: false, reason: "/system/tpa/reasons/agency-priced", facts: { amount } };
-      }
+      const priced = await this.freeOrRefusal(holder, ref);
+      if (priced !== null) return priced;
       const { ticket, stop, gate } = await this.printTicket(this.ticketGatePath(), ref);
       if (hand !== null) ContainmentApi.move(ticket, hand as Stuff & Container);
       ContainmentApi.move(ticket, holder as Stuff & Container);
       return { ok: true, facts: { stop, gate } };
     }
 
+    /** An agency ticket is free only: the refusal when the ride to `ref` would cost `holder`, else null. */
+    private async freeOrRefusal(holder: Stuff, ref: string): Promise<AgencyRefusal | null> {
+      const p = (await this.priceRide(holder, ref, false)).places[0]!;
+      if (p.total === 0) return null;
+      const amount = Money.of(p.total, BankingApi.compactCurrency()).renderSign();
+      return { ok: false, reason: "/system/tpa/reasons/agency-priced", facts: { amount } };
+    }
+
     /**
-     * The agency the Authority holds for `agentKey`, or null; a malformed
-     * record throws. Read off the Authority's record directly — the same
-     * document `TeleportAuthority.agencyOf` reads; this module cannot import
-     * the Authority's class (it would close an import cycle through
-     * `TpaTerminal`, which extends this mixin).
+     * The agency the Authority holds for `agentKey` — asked of the Authority,
+     * the one reader of its record. Its class is imported at the call, not at
+     * module scope: the Authority narrows its gates by this mixin, so a
+     * static import would close a cycle (Authority → FastTravel → Authority).
      */
     private async agencyOf(agentKey: string): Promise<AgencyGrant | null> {
-      if (agentKey === "") return null;
-      const path = `${TpaPaths.agencies}${agentKey}`;
-      const doc = await DocumentApi.read(path);
-      return doc === null ? null : new AgencyGrant(path, doc.getData());
+      const { default: TeleportAuthority } = await import("../idea/TeleportAuthority");
+      const authority = await StuffApi.singleton<Stuff>(TpaPaths.authority);
+      if (!(authority instanceof TeleportAuthority)) {
+        throw new ContentError(TpaPaths.authority, null, "is not the Teleport Authority");
+      }
+      return authority.agencyOf(agentKey);
     }
 
     /** Does the list document at `path` name `key`? */
@@ -1248,7 +1263,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // a teaching line, once (`teachOnce`, the shipped store). A room
       // reads the console's words for the move (the cause), or, from a
       // booth, the booth's own (its chime, its way out). An inbound
-      // traveller takes priority: a booth at the far end is cleared first,
+      // traveler takes priority: a booth at the far end is cleared first,
       // so an arrival never fails. A hitched cart rides the plate with its
       // hauler, hitch standing (`hauling: carry`, eternal-city D10).
       const fromBooth = this.housingOf(node);

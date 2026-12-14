@@ -20,6 +20,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import StockBase from "../Stock";
 import Stockpile from "../../../platform/thing/Stockpile";
 import Good from "../../../platform/thing/Good";
+import Place from "../../stuff/Place";
 import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
 import { EmploymentApi } from "../../../api/employment";
@@ -109,6 +110,33 @@ describe("a counter fed from a store", () => {
     expect(await counter.bringUpFor("block", 3)).toBe(3);
     expect(counter.onHand(BLOCK)).toBe(3);
     expect(await counter.bringUpFor("block", 2)).toBe(0);
+  });
+
+  it("⚠ a broke buyer's oversize count draws nothing for it — refused, the shelf as it was", async () => {
+    vi.spyOn(EmploymentApi, "ensureOperatorAt").mockResolvedValue(null as never);
+    vi.spyOn(BankingApi, "canSettle").mockReturnValue(false);
+    const settle = vi.spyOn(EmploymentApi, "settleSale");
+    counter.staffingPolicy = "self-service";
+    counter.attendDurationMs = 0;
+    await counter.reset();
+    const ann = makeStuffAtPath(() => new Place(), "/platform/agent/Avatar/ann");
+    const out = await counter.sell({ buyer: ann, word: "block", count: 1000, ask: null });
+    expect(out).toMatchObject({ ok: false, note: { reason: "no-means-of-payment" } });
+    expect(counter.onHand(BLOCK)).toBe(1);
+    expect(drawn).toBe(2);
+    expect(settle).not.toHaveBeenCalled();
+  });
+
+  it("a buyer who covers the count has it brought up to order", async () => {
+    vi.spyOn(EmploymentApi, "ensureOperatorAt").mockResolvedValue(null as never);
+    vi.spyOn(BankingApi, "canSettle").mockReturnValue(true);
+    vi.spyOn(EmploymentApi, "settleSale").mockResolvedValue(null as never); // the settle itself is not this test's
+    counter.staffingPolicy = "self-service";
+    counter.attendDurationMs = 0;
+    const ann = makeStuffAtPath(() => new Place(), "/platform/agent/Avatar/ann");
+    await counter.sell({ buyer: ann, word: "block", count: 3, ask: null });
+    expect(counter.onHand(BLOCK)).toBe(3);
+    expect(drawn).toBe(0);
   });
 
   it("⭐ dearer as the store's days of supply fall: base at the horizon, base × 1.5 empty", () => {

@@ -216,6 +216,27 @@ describe('movement lines — built from the move', () => {
       expect(left.lines()).toEqual(['Wren walks north, leading a pack mule.']);
     });
 
+    it('the arrival names only the led that followed — one left behind is not said', async () => {
+      const mule = makeStuff(() => new Body());
+      mule.setName('a pack mule');
+      const goat = makeStuff(() => new Body());
+      goat.setName('a goat');
+      ContainmentApi.move(mule, locA);
+      ContainmentApi.move(goat, locA);
+      vi.spyOn(MixinApi, 'isCarrying').mockImplementation((x: Stuff) => x === wren);
+      const host = wren as unknown as { heldThings(): Stuff[]; ledAnimals(): Stuff[] };
+      host.heldThings = () => [];
+      host.ledAnimals = () => [mule, goat];
+      const move = new Move({ mover: wren, from: locA, to: locB, way: north, mode: 'walk' });
+      LocomotionApi.announceDeparture(move);
+      ContainmentApi.move(wren, locB);
+      ContainmentApi.move(mule, locB); // the mule follows; the goat refused and stays
+      there.received = [];
+      LocomotionApi.announceArrival(move);
+      expect(left.lines()).toEqual(['Wren walks north, leading a pack mule and a goat.']);
+      expect(there.lines()).toEqual(['Wren walks in from the south, leading a pack mule.']);
+    });
+
     it('*…, carrying Sasha.* — a body in the hands', () => {
       const sasha = makeStuff(() => new Body());
       sasha.setName('Sasha');

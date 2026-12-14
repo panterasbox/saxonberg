@@ -42,6 +42,7 @@ import { EmploymentApi } from '../../../api/employment';
 import { CompactApi } from '../../../api/compact';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
+import { PersistableApi } from '../../../api/persistable';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { PerceptionApi } from '../../../api/perception';
@@ -2588,9 +2589,15 @@ export class EmploymentLogic extends ApiLogic {
     const membership = position?.membership === true;
     const closed = await this.recordAppointment(organization, actor, positionKey, { noun, organizationLabel, membership });
     // What the seat's issuers handed over, told AFTER the admission notice
-    // (G-W11a) — to the holder's live body; an absent holder finds it in hand.
-    const body = hired.issued.length > 0 ? liveBodyOf(actor.getIdentityPath() ?? '') : null;
-    if (body !== null) for (const line of hired.issued) MessageApi.scene(body).topic('system').toSelf(line).send();
+    // (G-W11a) — to the holder's live body; an absent holder finds it in
+    // hand, so their body is captured now with the paper in it (a resident
+    // but unconnected body would otherwise keep it only until a restart).
+    const identity = actor.getIdentityPath() ?? '';
+    const body = hired.issued.length > 0 ? liveBodyOf(identity) : null;
+    if (body !== null) for (const line of hired.issued) MessageApi.scene(body).topic('session.notice').toSelf(line).send();
+    if (hired.issued.length > 0 && body === null && MixinApi.isPersistable(actor) && actor.shouldPersist()) {
+      await PersistableApi.capture(actor, PlayerApi.isAvatarIdentityPath(identity) ? identity : undefined);
+    }
     return { ok: true, employment: hired.record, name, noun, organizationLabel, membership, closed };
   }
 

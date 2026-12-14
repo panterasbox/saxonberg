@@ -984,10 +984,16 @@ function partyOf(move: Move, logic: LocomotionLogic): Party {
       if (bodies.length > 0) clauses.push(Mml.compose`, carrying ${joinMml(bodies.map(nameOf))}`);
     }
   }
-  // The led: the subject's leads, and a beast's own when it is not the subject.
+  // The led: the subject's leads, and a beast's own when it is not the subject
+  // — only those standing where the subject stands (an animal that failed to
+  // follow stays behind, and the arrival line does not name it).
   const led = new Set<Stuff>();
+  const where = MixinApi.isContainable(subject) ? subject.getContainer() : null;
   for (const body of [subject, mover]) {
-    if (MixinApi.isCarrying(body)) for (const a of body.ledAnimals()) led.add(a);
+    if (!MixinApi.isCarrying(body)) continue;
+    for (const a of body.ledAnimals()) {
+      if (MixinApi.isContainable(a) && a.getContainer() === where) led.add(a);
+    }
   }
   if (led.size > 0) clauses.push(Mml.compose`, leading ${joinMml([...led].map(nameOf))}`);
   return { subject, verbMode, with: clauses.length === 0 ? '' : joinPlain(clauses) };

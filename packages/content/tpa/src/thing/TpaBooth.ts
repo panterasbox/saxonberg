@@ -15,7 +15,7 @@
  *   - **show-out** — an arrival who stays is chimed at after
  *     `arrivalWaitS`, then shown out after `showOutWaitS` more, on the
  *     GAME clock;
- *   - **an inbound traveller takes priority** — the ride calls
+ *   - **an inbound traveler takes priority** — the ride calls
  *     `clearForArrival()` first, so an arrival never fails.
  * And its LINES — the street's, never the rider's (alpha-places W9: the
  * mover reads no line saying they moved; the new room's look says it):
@@ -181,7 +181,7 @@ export default class TpaBooth extends BoothChassis {
   }
 
   /**
-   * ⭐ An inbound traveller takes priority (D6): whoever is inside is shown
+   * ⭐ An inbound traveler takes priority (D6): whoever is inside is shown
    * out now, so an arrival never fails.
    */
   public async clearForArrival(): Promise<void> {

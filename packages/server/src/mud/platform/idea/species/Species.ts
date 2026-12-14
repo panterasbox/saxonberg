@@ -1255,16 +1255,28 @@ export default class Species extends SingletonMixin(
     return this.getBodyPlan()?.getBaseMass() ?? 0;
   }
 
-  /** Typical adult stature in metres — own, else the plan's, else 0. */
   /** This kind's own verb for `mode` (a short name), or `null` when it names none. */
   public movementVerbFor(mode: string): string | null {
     const verb = this.movementVerbs[mode];
     return typeof verb === 'string' && verb.trim() !== '' ? verb.trim() : null;
   }
   public setMovementVerbs(value: Record<string, string> | null): void {
-    this.movementVerbs = value && typeof value === 'object' ? { ...value } : {};
+    if (value === null || value === undefined) {
+      this.movementVerbs = {};
+      return;
+    }
+    if (typeof value !== 'object' || Array.isArray(value)) {
+      throw new TypeError(`Species.setMovementVerbs: must be a map of mode → verb, got ${JSON.stringify(value)}`);
+    }
+    for (const [mode, verb] of Object.entries(value)) {
+      if (typeof verb !== 'string' || verb.trim() === '') {
+        throw new TypeError(`Species.setMovementVerbs: '${mode}' must name a verb, got ${JSON.stringify(verb)}`);
+      }
+    }
+    this.movementVerbs = { ...value };
   }
 
+  /** Typical adult stature in metres — own, else the plan's, else 0. */
   public getStature(): number {
     if (this.stature > 0) return this.stature;
     return this.getBodyPlan()?.getBaseStature() ?? 0;

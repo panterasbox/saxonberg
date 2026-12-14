@@ -392,12 +392,9 @@ consignment counter with no lines of its own — self-service, capacity 40.
 Three rules the counter keeps, all inside `Stock.sell` (P11 — the counter
 decides; `BuyController` passes the count and prints what comes back):
 
-- **`tradeOnly: true`** (D13) — a TRADE counter: it sells only to someone
-  buying for a business, i.e. whose `buysFor()` is not empty (they hold a
-  seat that purchases). Anyone else reads the `trade-only` row — *TRADE ONLY.
-  These doors open for the trade.* — **before** anything is resolved or
-  paid. It does not ask which account pays; that stays the wallet's
-  (`wallet use house`).
+- **`tradeOnly: true`** (D13) — a trade counter; the rule as it ships is
+  [§ A counter may sell to the trade only](#-a-counter-may-sell-to-the-trade-only-eternal-city-2026-12)
+  (the wallet's paying house, refused before anything resolves or settles).
 - **`buy <good> [<count>]`** (D14) — `SaleRequest.count`, default 1, an
   optional `count` argument after `thing` in `buy.yaml`. A positional number
   reaches the controller as its raw word, so the controller reads it: a

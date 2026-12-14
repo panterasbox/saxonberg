@@ -17,6 +17,8 @@ import type { Organization } from '../../../../lib/employment/Organization';
 import { Idea } from '../../../../lib/stuff/Idea';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../../api/stuff';
+import { PersistableApi } from '../../../../api/persistable';
+import { PersistableMixin } from '../../../../lib/persistence/Persistable';
 import { Mml } from '../../../../api/mml';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 
@@ -31,6 +33,10 @@ const KIT = '/test/issued/agent/kit';
 
 class Worker extends EmployedMixin(Idea) {
   static _mixinName = 'Worker';
+}
+
+class KeptWorker extends PersistableMixin(EmployedMixin(Idea)) {
+  static _mixinName = 'KeptWorker';
 }
 
 const calls: [string, string, string][] = [];
@@ -86,6 +92,22 @@ describe('a seat asks its issuers on hiring', () => {
       [MARA, GUILD, 'member'],
       [KIT, GUILD, 'member'],
     ]);
+  });
+
+  it('⭐ an absent holder finds the paper in hand: their body is captured with it in', async () => {
+    const capture = vi.spyOn(PersistableApi, 'capture').mockResolvedValue(undefined);
+    makeStuffAtPath(() => new TestIssuer(), ISSUER);
+    const guild = seedGuild([ISSUER]);
+    const mara = makeStuffAtPath(() => new KeptWorker(), MARA);
+    expect((await guild.appoint(mara, 'member')).ok).toBe(true);
+    expect(capture).toHaveBeenCalledWith(mara, undefined);
+  });
+
+  it('a hire that issued nothing captures nothing', async () => {
+    const capture = vi.spyOn(PersistableApi, 'capture').mockResolvedValue(undefined);
+    const guild = seedGuild([]);
+    expect((await guild.appoint(makeStuffAtPath(() => new KeptWorker(), MARA), 'member')).ok).toBe(true);
+    expect(capture).not.toHaveBeenCalled();
   });
 
   it('a path that is not an issuer is a content error and is skipped — the hire stands', async () => {
