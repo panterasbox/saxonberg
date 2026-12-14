@@ -36,7 +36,7 @@ data:
       headcount: 3
       hiring: members
       requires:
-        member: /stuff/idea/Organization/the-moderators-guild
+        member: /guild/moderators
   # Where the company banks — a commercial bank like any private account
   # (the city budget's `banksAt`).
   banksAt: goodkin

@@ -81,7 +81,7 @@ function stubOrganizationTitle(): void {
 
 /** Staff = the listed identity paths; head = the listed identity paths. */
 function stubChart(staff: string[], heads: string[]): void {
-  vi.spyOn(EmploymentLogic.prototype, "holdsPosition").mockImplementation(
+  vi.spyOn(EmploymentLogic.prototype, "holdsStaffPosition").mockImplementation(
     (subject: Stuff | null) =>
       subject !== null && staff.includes(subject.getIdentityPath() ?? ""),
   );
@@ -124,7 +124,7 @@ describe("an organization-held title", () => {
     mountOrganization();
     stubOrganizationTitle();
     const fired = makeAvatar("fired");
-    // holdsPosition already excludes exited holders; a stub that says "no"
+    // holdsStaffPosition already excludes exited holders; a stub that says "no"
     // is exactly what the one holder-resolution path answers after a fire.
     stubChart([], []);
     expect(await AccessApi.canAtPath(fired, "write-template", "/obj/x")).toBe(false);

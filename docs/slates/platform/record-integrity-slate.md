@@ -109,7 +109,7 @@ half the work) — **named, not scoped in.**
 ### ⭐ `positions` is the odd one out, and must be fixed first
 
 Every other influence collection is a **rebuildable cache over an
-append-only event log** — `participation_events`, `renown_events`,
+append-only event log** — `consumer_events`, `renown_events`,
 `producer_events`. **`positions` stores current state and mutates rows
 in place**, which a chain cannot sign: chains want immutable entries.
 

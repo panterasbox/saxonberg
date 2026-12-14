@@ -1,0 +1,5 @@
+# `bill` — recently: enacted by silence (§ The words).
+facts:
+  n: number
+says: "{{ n }} enacted by silence."
+topic: system

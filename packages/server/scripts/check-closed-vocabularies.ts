@@ -197,6 +197,12 @@ export const CLOSED_BY_DESIGN: Readonly<Record<string, string>> = {
     'question (consent-of-others, or none-needed). Each term is a branch ' +
     'of the move itself (`CapTable.refusalOf`), so a third term is new ' +
     'transfer code, never a row.',
+  SUBJECT_SURFACES:
+    'The surfaces a subject can light — {forum, chat} × {ordered, open} (the ' +
+    'floor build, D21): one axis asked twice, does a procedure govern what may ' +
+    'be said and when. Each surface is engine behavior — an organizer the ' +
+    'reply tree enforces, a chat the fan-out runs — so a fifth surface is ' +
+    'new forum or chat code, never a row.',
   OFFICE_BRANCHES:
     'The branches of the Compact as its constitution draws them: executive, ' +
     'legislative, and judicial — the last holding only the Clerk of the ' +

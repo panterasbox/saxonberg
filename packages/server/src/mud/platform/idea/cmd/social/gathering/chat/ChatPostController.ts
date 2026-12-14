@@ -24,31 +24,30 @@ export default class ChatPostController extends ChatControllerBase {
       return this.fail(context, 'message required', 'message-required');
     }
     const anon = model.anon === true;
-    const channel = await ChatApi.resolveByName(channelName);
-    if (!channel) {
+    // An ad-hoc (DM-group) handle first: a generated handle names nothing
+    // in the tree.
+    const ad = await speaker.resolveChatHandle(channelName);
+    if (ad) {
       // ⭐ An ad-hoc (DM-group) thread has no anonymity to grant — a
       // cohort you were added to BY NAME already knows who is in it —
       // but that is a reason to IGNORE the flag, not to refuse the
-      // message. You always get to speak; the channel decides whether
-      // your name shows. Told plainly below, never silently.
+      // message. You always get to speak. Told plainly, never silently.
       if (anon) {
         this.send(
           context,
           Mml.compose`\nA group message shows who is speaking — posted under your name.\n`,
         );
       }
-      // Try ad-hoc handle path.
-      const ad = await speaker.resolveChatHandle(channelName);
-      if (ad) {
-        if (this.heldInstead(speaker, context)) return;
-        // The fan-out and its admission question live on the catalogue
-        // (moderation-go-live D2): a refused post reaches no member.
-        const cat = await ChatApi.catalogue();
-        cat.postAdHoc(speaker, ad, body);
-        return;
-      }
-      return this.fail(context, `No channel '${channelName}'.`, 'no-such-channel');
+      if (this.heldInstead(speaker, context)) return;
+      // The fan-out and its admission question live on the catalogue
+      // (moderation-go-live D2): a refused post reaches no member.
+      const cat = await ChatApi.catalogue();
+      cat.postAdHoc(speaker, ad, body);
+      return;
     }
+    const named = await ChatApi.resolveFor(speaker, channelName);
+    if (!named.ok) return this.refuse(context, named);
+    const channel = named.channel;
     // ⭐⭐ **`--anon` is a REQUEST the channel may decline, not a
     // precondition that fails.** You always get to speak; the channel's
     // setting decides whether your name shows, and on a channel that
@@ -61,7 +60,7 @@ export default class ChatPostController extends ChatControllerBase {
     if (anon && !channel.permitsAnonymity()) {
       this.send(
         context,
-        Mml.compose`\n'${channel.name}' shows every poster's name — posted under yours.\n`,
+        Mml.compose`\n'${channel.getPath()}' shows every poster's name — posted under yours.\n`,
       );
     }
     if (this.heldInstead(speaker, context)) return;

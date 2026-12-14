@@ -575,8 +575,9 @@ export default class AccessRegistry extends AccessRegistryBase {
 
   /**
    * The `organization`-kind dispatch (wave 3, D2): the title is held by
-   * everyone holding a non-exited position in the organization
-   * (`EmploymentApi.holdsPosition`) and by its appointing authority
+   * everyone holding a non-exited position in the organization that is not
+   * a membership seat (`Organization.employsAsStaff`, bodies D149) and by
+   * its appointing authority
    * (`EmploymentApi.holdsAuthority` — for an office that is
    * `CompactApi.holdsOffice`, the vacancy rule included). The organization
    * is stood up here if it is not resident — a relation resolved at the
@@ -597,7 +598,10 @@ export default class AccessRegistry extends AccessRegistryBase {
       this.reportUnresolvedOrganization(owner.templatePath);
       return false;
     }
-    if (org.employs(subject)) return true;
+    // ⭐ D149 (R1, *a membership seat reads but does not write*): the
+    // organization's STAFF write what it holds — a member of a guild is a
+    // member, not an employee, and reads its books by the read rule alone.
+    if (org.employsAsStaff(subject)) return true;
     const authority = org.getAppointingAuthority();
     // ⚠ An organization whose appointing authority is the committee over
     // an extent IT holds would recurse (committee → organization → head →

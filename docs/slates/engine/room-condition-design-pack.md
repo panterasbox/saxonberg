@@ -247,7 +247,7 @@ vector → disease-slate.*
    aggregate** — the Part-5-of-the-fridge-pack social-credit line, here too.
 6. ⭐ **Where the attributed deposit/clear events land** (Part 1). Candidates:
    `transcripts` (the natural home for the *competence* half — clears are
-   advancement evidence), `participation_events`, or a producer-local log.
+   advancement evidence), `consumer_events`, or a producer-local log.
    Deposits fit none of them cleanly, since they are evidence of *living there*
    rather than of skill. *Unresolved, and it is a collection choice, not a
    design one* — the constraint that binds the build is the event **shape**

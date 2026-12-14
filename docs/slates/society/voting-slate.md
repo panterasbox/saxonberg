@@ -13,7 +13,7 @@ Related: [separation-of-powers-slate](./separation-of-powers-slate.md) (§ 7a th
 secret-ballot list, § 7q the Speakers and the first election),
 [draft-constitution](../../compact/governance/draft-constitution.md) (Art. I §4, Art. IV, Art. V §2,
 Art. VII §2), [influence.md](../../subsystems/influence.md) (conviction),
-[participation.md](../../subsystems/participation.md) (D6: standing shown as a band),
+[consumer.md](../../subsystems/consumer.md) (D6: standing shown as a band),
 [streaming.md](../../subsystems/streaming.md) and [livestream.md](../../subsystems/livestream.md)
 (the relay and the overlay), [uncertainty.md](../../uncertainty.md) (*what determinism cannot teach*),
 [journalism-slate](./journalism-slate.md), [notification-slate](../client/notification-slate.md).

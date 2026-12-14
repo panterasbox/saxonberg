@@ -1,16 +1,17 @@
 /**
- * SubjectHeader — a subject's identity, its audience, and its surfaces.
+ * SubjectHeader — a subject's path, its readers, and its surfaces.
  *
  * ⭐⭐ **The tabs are not navigation.** Switching between them changes the
  * *rendering*, not the room: one audience, one membership, one invite
  * list, whichever surface you are on. That is why the audience chip sits
  * next to the title rather than inside any one surface — it governs all
- * of them at once.
+ * of them at once. Its readers are its PATH's (the floor build, D22):
+ * `public` or `private`, set with `title readers`.
  *
  * ⭐ **An unlit surface is an affordance, not an absence.** A subject
  * with no ordered board shows `+ Ordered`, and it previews the real
- * command (`forum on <handle> --ordered`) like every other clickable.
- * The verb re-checks ownership on arrival; the control's job is to say
+ * command (`forum on <path> --ordered`) like every other clickable.
+ * The verb re-checks the pen at the path on arrival; the control's job is to say
  * what would be sent, not to decide who may send it.
  *
  * ⚠ `ordered-chat` is the exception, and it is a SERVER fact: the surface
@@ -61,7 +62,7 @@ const Tag = styled.span<{ $hue?: string }>`
   opacity: 0.9;
 `;
 
-const Handle = styled.div`
+const PathLine = styled.div`
   font-family: ${tokens.font.mono};
   font-size: ${tokens.font.small};
   color: ${tokens.color.fgMuted};
@@ -138,11 +139,6 @@ export const SubjectHeader: React.FC<SubjectHeaderProps> = ({
     <Head data-testid="subject-header">
       <TitleRow>
         <Title>{subject.title}</Title>
-        <Tag>
-          {subject.grain === "topic"
-            ? "topic · thread-grain"
-            : "venue · board-grain"}
-        </Tag>
         {/*
           ⭐ The audience sits beside the TITLE, not inside a surface,
           because it governs every surface at once. That placement is the
@@ -152,14 +148,24 @@ export const SubjectHeader: React.FC<SubjectHeaderProps> = ({
           {subject.audience.label}
         </Tag>
       </TitleRow>
-      <Handle>
-        handle {subject.handle}
-        {subject.grain === "topic" ? " · board-scoped" : " · flat-global"}
+      <PathLine data-testid="subject-path">
+        {subject.path}
         {subject.openObjections > 0 &&
           ` · ${subject.openObjections} open objection${
             subject.openObjections === 1 ? "" : "s"
           }`}
-      </Handle>
+      </PathLine>
+      {/*
+        A closed subject says so, in the words a post to it is refused
+        with (§ The words) — read-only, and where it continues.
+      */}
+      {subject.closed && (
+        <PathLine data-testid="subject-closed">
+          {subject.closed.continuesAt
+            ? `${subject.path} is closed. It continues at ${subject.closed.continuesAt}.`
+            : `${subject.path} is closed.`}
+        </PathLine>
+      )}
 
       <Tabs role="tablist">
         {SURFACE_ORDER.map((surface) => {
@@ -180,7 +186,7 @@ export const SubjectHeader: React.FC<SubjectHeaderProps> = ({
               </Tab>
             );
           }
-          const cmd = lightSurfaceCommand(subject.handle, surface);
+          const cmd = lightSurfaceCommand(subject.path, surface);
           if (cmd === null) {
             return (
               <Tip key={surface} tip={hoverDoc("Parked server-side — the procedure is not built yet.")}><Parked

@@ -30,11 +30,15 @@ const frame = (topic: string, extra: Partial<Frame> = {}): Frame => ({
 
 describe("framesFor", () => {
   const say = frame("speech.vocal");
-  const gossip = frame("speech.channel", { channelName: "gossip", tags: ["channel:gossip"] });
-  const general = frame("speech.channel", { channelName: "general", tags: ["channel:general"] });
+  // ⭐ A channel is named by its subject's PATH (the floor build, D21); its
+  // title is only what the line shows.
+  const help = frame("speech.channel", { channelId: "/platform/help", channelName: "Help", tags: ["channel:/platform/help"] });
+  const floor = frame("speech.channel", { channelId: "/compact/legislature/floor", channelName: "The Floor", tags: ["channel:/compact/legislature/floor"] });
   // ⭐ A backfilled chat line: the record layer kept its tags and nothing else.
-  const backfilled = frame("speech.channel", { tags: ["channel:gossip"] });
-  const all = [say, gossip, general, backfilled];
+  const backfilled = frame("speech.channel", { tags: ["channel:/platform/help"] });
+  // A live line whose tags were lost still matches by its payload's path.
+  const untagged = frame("speech.channel", { channelId: "/platform/help", channelName: "Help" });
+  const all = [say, help, floor, backfilled];
 
   it("`All` is no filter", () => {
     expect(framesFor(all, { view: "All" }, ctx())).toHaveLength(4);
@@ -42,17 +46,22 @@ describe("framesFor", () => {
 
   it("a view applies its saved facets", () => {
     expect(framesFor(all, { view: "Chat" }, ctx()).map((f) => f.id)).toEqual([
-      gossip.id,
-      general.id,
+      help.id,
+      floor.id,
       backfilled.id,
     ]);
   });
 
   it("⭐ a channel filters by its TAG — a backfilled line with no payload is kept", () => {
-    expect(framesFor(all, { channel: "gossip" }, ctx()).map((f) => f.id)).toEqual([
-      gossip.id,
+    expect(framesFor(all, { channel: "/platform/help" }, ctx()).map((f) => f.id)).toEqual([
+      help.id,
       backfilled.id,
     ]);
+  });
+
+  it("a channel matches a live line by its subject path, never its title", () => {
+    expect(framesFor([untagged], { channel: "/platform/help" }, ctx())).toEqual([untagged]);
+    expect(framesFor([untagged], { channel: "Help" }, ctx())).toEqual([]);
   });
 
   it("extra mutes drop a topic", () => {

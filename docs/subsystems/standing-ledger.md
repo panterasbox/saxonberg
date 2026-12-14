@@ -6,7 +6,7 @@ the earning sources' seams, and the **standing ledger** every chamber's awards a
 by the office whose row says it `keeps` that chamber — Fund the Receiver-General, Make the Prime Minister — which posts
 its terms, files and reverses its lines, and lists them (`standing terms|post|withdraw|award|lines|reverse`). An office's
 **merit award** (`standing award make <who> <units> <reason…>`) is a line held by the character's identity and adds to
-Make beside the engagement tap's figure. **Payment integration** — which channel receives, a platform's split, US
+Make beside the engagement log's figure (no tap writes it at go-live — floor D28). **Payment integration** — which channel receives, a platform's split, US
 dollars — is the stream intake's: it values a gift and hands the ledger a valued Fund gift.
 
 Real-dollar support given to the stream **while it is live** becomes **alpha capital standing** — a supporter's weight in

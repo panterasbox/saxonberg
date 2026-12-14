@@ -2820,22 +2820,24 @@ export interface MqlQueryErrorEnvelope {
 
 /**
  * What a forum subscription watches:
- *   - `subjects` — the Subjects the viewer can see, each with the
- *     surfaces it lights up; `id` is unused. This is the rail.
- *   - `index` — the set of boards the viewer can see (the forum landing
- *     list); `id` is unused.
- *   - `board` — a board's thread-list; `id` is the board `_id` or its flat
- *     title handle.
+ *   - `subjects` — the subjects the viewer may read, each with the surfaces
+ *     it lights up; `id` is unused. This is the rail.
+ *   - `index` — the boards the viewer may read (the forum landing list);
+ *     `id` is unused.
+ *   - `board` — a board's thread-list; `id` is the subject's PATH (the floor
+ *     build, D21), `organizer` which of its two boards (absent: its open
+ *     forum when lit, else its ordered one).
  *   - `thread` — a thread's post-tree; `id` is the thread-root entry `_id`.
  *
  * ⭐ `subjects` and `index` are not the same question. A board is one
  * SURFACE of a subject; the rail is a list of subjects, and a subject may
- * light up as many as four. Watching boards can only ever produce a flat
- * list of boards, which is the shape the client was stuck in.
+ * light up as many as four.
  */
 export interface ForumSubscriptionScope {
   kind: ForumScopeKind;
   id: string;
+  /** For a `board` scope: which of the subject's two boards. */
+  organizer?: 'open' | 'ordered';
 }
 
 /**
@@ -2844,10 +2846,7 @@ export interface ForumSubscriptionScope {
  * ⚠⚠ **Exported because the vocabulary had a second copy, and it
  * drifted.** The inbound WS handler listed the kinds literally as a
  * shape-check; adding `subjects` to the type and to the registry left
- * that list stale, and it **returned silently** — the client subscribed,
- * the server dropped the message with no error envelope, and the rail
- * rendered its honest empty state over a subject that existed. Nothing
- * failed, because the failure was the silence. Both sides read this now.
+ * that list stale, and it **returned silently**. Both sides read this now.
  */
 export const FORUM_SCOPE_KINDS = [
   'subjects',
@@ -2858,61 +2857,45 @@ export const FORUM_SCOPE_KINDS = [
 
 export type ForumScopeKind = (typeof FORUM_SCOPE_KINDS)[number];
 
-/** The audience a subject binds, projected for display. */
+/**
+ * Who reads a subject, projected for display: its path's readers (the floor
+ * build, D22) — `public`, everyone; `private`, its holder and whoever they
+ * allow.
+ */
 export interface SubjectAudience {
-  /**
-   * `open` — every player. `bound` — an existing group ref the subject
-   * consumes and did not mint. `curated` — a managed group minted
-   * alongside the subject, carrying owner/admin/member roles.
-   */
-  kind: 'open' | 'bound' | 'curated';
-  /** What to show beside the title: the ref, or a word for the kind. */
+  kind: 'public' | 'private';
+  /** What to show beside the title. */
   label: string;
 }
 
 /**
- * One Subject projected for the rail.
+ * One subject projected for the rail.
  *
- * ⭐ **A subject is ONE record: identity + audience + the surfaces it
- * lights up.** It is not a board — a board is one of the four surfaces a
- * subject can light. Which is why switching surfaces changes the
- * rendering and not the room: one audience, one membership, one invite
- * list, whichever surface you are looking at.
+ * ⭐ **A subject is ONE record: a path, its readers, and the surfaces it
+ * lights up** (the floor build, D18). It is not a board — a board is one of
+ * the four surfaces a subject can light. Every command names it by its path
+ * (or its last word, when that is unambiguous).
  */
 export interface ForumSubjectRecord {
+  /** The subject's path — its identity, and how every command names it. */
   id: string;
+  path: string;
   title: string;
   /**
-   * `venue` — board-grain, addressed by a flat-global handle.
-   * `topic` — a promoted thread, addressed by the board-scoped
-   * `parent/name` handle and inheriting the parent's audience.
+   * The nearest subject above this one in the tree (a promoted thread's
+   * parent, a bill's law), or null.
    */
-  grain: 'venue' | 'topic';
-  /** How every command addressing this subject names it. */
-  handle: string;
-  /** For a topic-grain subject, its parent subject's id. */
   parent: string | null;
   audience: SubjectAudience;
   /** The surfaces this subject has lit, in vocabulary order. */
   surfaces: SubjectSurfaceName[];
+  /** A closed subject: read-only, and where it continues (null: nowhere named). */
+  closed: { continuesAt: string | null } | null;
   /**
-   * The backing document id per lit surface — a `Board` for the forum
-   * surfaces, a `Channel` for the chat ones.
-   *
-   * ⚠⚠ **Without this the two forum surfaces are indistinguishable to a
-   * client.** A subject's handle addresses the SUBJECT, and
-   * `resolveBoardByHandle` resolves it to a board with a documented
-   * tie-break — *"Popularity wins the rare both-lit case."* That
-   * assumption held while no surface let you light both; the subject
-   * tabs invite exactly that, and switching to Argument then silently
-   * re-rendered the popularity board. Found by driving.
-   */
-  surfaceRefs: Partial<Record<SubjectSurfaceName, string>>;
-  /**
-   * Objections on this subject's argument board that nothing answers.
-   * Zero when there is no argument surface. ⚠ Derived from the SAME
-   * `openObjection` computation the entry projection uses — the badge and
-   * the rows must never be able to disagree.
+   * Objections on this subject's ordered board that nothing answers. Zero
+   * when there is no ordered board. ⚠ Derived from the SAME `openObjection`
+   * computation the entry projection uses — the badge and the rows must
+   * never be able to disagree.
    */
   openObjections: number;
 }
@@ -2936,7 +2919,8 @@ export interface ForumEntryRecord {
   id: string;
   /** Parent entry id, or null for a thread root. */
   parent: string | null;
-  board: string;
+  /** The path of the subject whose board this entry is on. */
+  subject: string;
   /** Author player reference (durable id; empty for anonymous guests). */
   author: string;
   /** Author display name captured at post time (the byline). */
@@ -2951,8 +2935,8 @@ export interface ForumEntryRecord {
   /** Anti-snowball display gate: the net score, or null while suppressed. */
   displayScore: number | null;
   state: 'active' | 'locked';
-  /** Promoted thread-subject id, or null. */
-  subject: string | null;
+  /** The path of the child subject this thread was promoted to, or null. */
+  promotedTo: string | null;
   /** Creation time (ms since epoch). */
   createdAt: number;
   /** Last-edit time (ms since epoch), or null — drives the "edited" marker. */
@@ -3029,6 +3013,8 @@ export const SUBSCRIPTION_SOURCES = {
   whereabouts: '/platform/idea/source/WhereaboutsSource',
   /** ⭐ What you can type here — the `which` answer, one change (key `answer`). */
   which: '/platform/idea/source/WhichSource',
+  /** ⭐ The legislature as the Govern screen shows it — one change per scope (floor S16). */
+  floor: '/platform/idea/source/FloorSource',
 } as const;
 
 /**
@@ -3179,6 +3165,12 @@ export interface SubscriptionSources {
     snapshot: WhichAnswer;
     fields: WhichAnswer;
   };
+  /** Change key: the scope's word, always `replace` — the whole answer re-read. */
+  '/platform/idea/source/FloorSource': {
+    params: FloorSubscriptionParams;
+    snapshot: FloorSnapshot;
+    fields: FloorSnapshot;
+  };
 }
 
 /**
@@ -3193,6 +3185,320 @@ export interface WhichSubscriptionParams {
   /** `which --clashes`. */
   clashes?: boolean;
 }
+
+// ============================================================================
+// ⭐ The floor — the Compact's legislature, as its reads answer (floor S1, S16)
+// ============================================================================
+
+/**
+ * One line of a bill's diff against the law it amends: kept (`' '`),
+ * removed (`'-'`) or added (`'+'`). The server's `DocumentDiffLine`.
+ */
+export interface FloorDiffLine {
+  op: ' ' | '-' | '+';
+  text: string;
+}
+
+/**
+ * ⭐ A house as a line names it (bodies W9): its key (the word a command
+ * types — `capital`), its short name (`Capital`), its name (`Capital
+ * House`; a house that is the whole body is the body's own name) and its
+ * seat's title (`Speaker`). The body declares them; nothing in code does.
+ */
+export interface HouseNames {
+  key: string;
+  house: string;
+  houseName: string;
+  seat: string;
+}
+
+/** One house's count of a bill's version on the floor, now — the figures its lines print. */
+export interface HouseFigures extends HouseNames {
+  /** The weight behind support, and behind oppose, now (ramped), whole. */
+  support: number;
+  oppose: number;
+  /** Each side's share of the house's total weight, a whole percent. */
+  supportShare: number;
+  opposeShare: number;
+  /** The standing of everyone holding support or oppose (no ramp), whole. */
+  present: number;
+  /** The house's whole weight, whole. */
+  total: number;
+  /** The weight a quorum needs, whole. */
+  needed: number;
+  quorumMet: boolean;
+  carries: boolean;
+  /** Where its certification stands for the version on the floor. */
+  certification: HouseCertificationView;
+}
+
+/**
+ * A house's certification of the version on the floor, in the floor's date
+ * words: still counting · carried and waiting (when it crossed, when it
+ * certifies itself) · held by its Speaker · certified.
+ */
+export type HouseCertificationView =
+  | { kind: 'counting' }
+  | { kind: 'waiting'; crossed: string; deadline: string }
+  | { kind: 'held'; reason: string; since: string }
+  | { kind: 'certified'; at: string; bySpeaker: boolean };
+
+/**
+ * The executive's part in a passed bill: the window open, or what they did
+ * — or silence. A body with no executive: its passing enacted the bill, on
+ * the day of its last certification (`passed`, with the body's name).
+ */
+export type PrimeMinisterView =
+  | { kind: 'window'; until: string }
+  | { kind: 'signed'; at: string }
+  | { kind: 'vetoed'; at: string; reason: string }
+  | { kind: 'silence'; at: string }
+  | { kind: 'passed'; at: string; body: string };
+
+/** One house as `chamber` shows it. */
+export interface ChamberView extends HouseNames {
+  /** Its Speaker by name (and since when, where the record says), or null while the seat is vacant. */
+  speaker: { name: string; since: string | null } | null;
+  /** How many members carry weight in it — its roll. */
+  members: number;
+  /** The weight a quorum needs, and the house's whole weight, whole. */
+  quorum: number;
+  total: number;
+  /** Its room, where one is kept, and whether everyone reads it. */
+  room: { path: string; readers: 'public' | 'private' } | null;
+  /** The counts carried and waiting certification: when each crossed, and when it certifies itself. */
+  waiting: Array<{ n: number; carried: string; deadline: string }>;
+  /** The counts its Speaker holds, with the public reason. */
+  held: Array<{ n: number; reason: string; since: string }>;
+}
+
+/**
+ * ⭐ One house as `chamber --in <body>` shows it to somebody who may not
+ * read the body's books (bodies R2, owner 2026-12-12): its seat's holder
+ * and how many are on its roll — and nothing else (no quorum, no counts
+ * waiting, no names of members). Charter 0.4: *anyone may read how many
+ * members it has*.
+ */
+export interface ChamberCountView extends HouseNames {
+  /** The seat's holder by name, or null while it is vacant. */
+  speaker: { name: string } | null;
+  /** How many are on its roll. */
+  members: number;
+}
+
+/** `chamber --in <body>` for somebody off its readers: each house's count (R2). */
+export interface ChamberCounts {
+  counts: ChamberCountView[];
+}
+
+/** One bill as the docket lists it. */
+export interface DocketBill {
+  n: number;
+  title: string;
+  /** The name of who filed the version in question. */
+  author: string;
+  /** When that version was filed, in the floor's date words. */
+  filed: string;
+  /** Who seconded the version on the floor, by name; null while it seeks a second. */
+  seconder: string | null;
+  /** Each house's count, on the floor; null while it seeks a second. */
+  houses: HouseFigures[] | null;
+  /** For a bill awaiting the Prime Minister: until when, in the floor's date words. */
+  pmUntil: string | null;
+}
+
+/** A bill that left the floor lately (or was vetoed), and how. */
+export interface RecentBill {
+  n: number;
+  how: 'lapsed-unseconded' | 'lapsed-floor' | 'signed' | 'enacted-by-silence' | 'vetoed' | 'overridden' | 'passed';
+  /** For a lapse: the days it had (to find a second, or on the floor). */
+  days?: number;
+  /** For a veto: the Prime Minister's reason. */
+  reason?: string;
+}
+
+/** The docket (`bill`): the four lists. */
+export interface FloorDocket {
+  /** The executive's office by name (`Prime Minister`), who signs a passed bill — null for a body with none. */
+  executive: string | null;
+  seeking: DocketBill[];
+  floor: DocketBill[];
+  awaiting: DocketBill[];
+  recently: RecentBill[];
+}
+
+/** One named position on a bill: whose, and its weight (whole) in each house that weighs it. */
+export interface BillPosition {
+  name: string;
+  weights: Array<{ house: string; houseName: string; weight: number }>;
+}
+
+/** A version by its number and filing date words. */
+export interface BillVersionLine {
+  version: number;
+  filed: string;
+}
+
+/** One bill in full (`bill <n>`). */
+export interface BillView {
+  n: number;
+  title: string;
+  /** The version shown: the one on the floor, else the one seeking a second. */
+  version: number;
+  author: string;
+  seconder: string | null;
+  /** The version on the floor and the earlier ones — null for a bill of one version. */
+  versions: { current: BillVersionLine; earlier: BillVersionLine[] } | null;
+  /** The version's text, line by line. */
+  text: string[];
+  /** The law it amends, by title — null for a new law (no diff). */
+  against: string | null;
+  diff: FloorDiffLine[];
+  /** Each house's count, on the floor; null while it seeks a second. */
+  houses: HouseFigures[] | null;
+  /** The Prime Minister's part, once the bill has passed; null before. */
+  pm: PrimeMinisterView | null;
+  /** The executive's office by name (`Prime Minister`) — null for a body with none. */
+  executive: string | null;
+  supporting: BillPosition[];
+  opposing: BillPosition[];
+  /**
+   * Its discussion's subject, by PATH (bodies D155) — a reader names it by
+   * the shortest part of the path no other subject they may read ends with
+   * (`forum bill-12`, or `forum standing-act/bill-12` beside another).
+   */
+  discussion: string;
+}
+
+/** A candidate for Speaker, by name, with their statement. */
+export interface ElectionCandidateView {
+  name: string;
+  statement: string;
+}
+
+/**
+ * The closing count of a round of nominations (E1), as its line prints it:
+ * the shares of the house's weight behind closing and behind keeping them
+ * open, a quorum or not, and — once it carries — when it certifies itself.
+ */
+export interface ClosingFigures {
+  support: number;
+  keep: number;
+  quorumMet: boolean;
+  carries: boolean;
+  /** When a crossing certifies itself, in the floor's date words; null while it does not carry. */
+  certifies: string | null;
+}
+
+/** One round of a ranked count, published without names of voters or weights (G5): each candidate's share, and who was dropped. */
+export interface ElectionRoundView {
+  shares: Array<{ name: string; share: number }>;
+  out: string[];
+}
+
+/**
+ * Why nominations are open again (owner, 2026-12-11): they closed with
+ * nobody standing · nobody voted · the winner could not take the seat
+ * (`name`) · nobody voted in the runoff.
+ */
+export interface ElectionReopenedView {
+  why: 'nobody-standing' | 'empty-vote' | 'winner-ineligible' | 'empty-runoff';
+  /** The winner who could not take the seat; null for every other reason. */
+  name: string | null;
+}
+
+/**
+ * A house's election of its Speaker, as `election` shows it: nominations
+ * open (who stands, the closing count) · the vote or its runoff open ·
+ * the seat filled by its election (the rounds, the rankings, the
+ * attestation) · or held with no election on the record (a seat filled by
+ * the test seam).
+ */
+export type ElectionView = HouseNames & {
+  /** The seat by its office's name (`Speaker of the Capital House`). */
+  seatName: string;
+} & (
+  | { kind: 'nominations'; candidates: ElectionCandidateView[]; closing: ClosingFigures | null; reopened: ElectionReopenedView | null }
+  | { kind: 'voting'; runoff: boolean; closed: string; until: string; candidates: ElectionCandidateView[] }
+  | {
+      kind: 'seated';
+      name: string;
+      /** When the winner was seated: the full time words, and the day alone. */
+      seated: string;
+      seatedDay: string;
+      attested: { by: string; at: string } | null;
+      rounds: ElectionRoundView[];
+      /** Every ballot's ranking, by candidate name — no voter, no weight. */
+      rankings: string[][];
+      candidates: ElectionCandidateView[];
+    }
+  | { kind: 'held'; name: string }
+);
+
+/**
+ * ⭐ What the Govern screen keeps current (`SUBSCRIPTION_SOURCES.floor`,
+ * floor S16): one scope per subscription — the docket, one bill by its
+ * number, the houses (one, by its word, or all three), the elections
+ * (one house's, or every seat's), the viewer's own part ({@link FloorMine}),
+ * or the bodies the viewer is on the roll of ({@link FloorBody}). Each is
+ * `FloorApi`'s own read.
+ */
+export type FloorSubscriptionParams = (
+  | { scope: 'docket' }
+  | { scope: 'bill'; bill: number }
+  | { scope: 'chamber'; house?: string }
+  | { scope: 'election'; house?: string }
+  | { scope: 'mine' }
+  | { scope: 'bodies' }
+) & {
+  /**
+   * The body the scope reads (bodies D141) — `--in`'s word: its path or a
+   * trailing part of it. Absent: the Compact's legislature.
+   */
+  in?: string;
+};
+
+/**
+ * ⭐ The viewer's OWN part of the floor (owner, 2026-12-11) — read for the
+ * session's own body and pushed to that session alone, never shared:
+ * the position they hold on each bill on the floor, the ranking they cast
+ * in each open Speaker vote (read back by their own slip; nobody else's is
+ * ever read), and the seats they hold, so the screen shows a seat's
+ * buttons only to its holder (the law still refuses everyone else).
+ */
+export interface FloorMine {
+  positions: Array<{ n: number; side: 'support' | 'oppose' }>;
+  /** Each ballot by its house's key. */
+  ballots: Array<{ key: string; names: string[] }>;
+  /** The keys of the houses whose seat the viewer holds. */
+  seats: string[];
+  /** Does the viewer hold the executive's seat? */
+  executive: boolean;
+}
+
+/**
+ * ⭐ A body the viewer is on the roll of (bodies D157, G-B7) — the Govern
+ * rail lists each by its name, the default body (the Compact's
+ * legislature) first. Read for the session's own body and pushed to that
+ * session alone (the `bodies` scope), as {@link FloorMine} is.
+ */
+export interface FloorBody {
+  /** The body's path — what `--in` sends for it. */
+  path: string;
+  /** Its name, without the article (`legislature`, `Moderators' Guild`). */
+  name: string;
+  /** Is it the default body — the one every command reads when no `--in` names another? */
+  isDefault: boolean;
+}
+
+/** A floor scope's answer, as its read gave it. */
+export type FloorSnapshot =
+  | { scope: 'docket'; docket: FloorDocket }
+  | { scope: 'bill'; bill: BillView }
+  | { scope: 'chamber'; chambers: ChamberView[] }
+  | { scope: 'election'; elections: ElectionView[] }
+  | { scope: 'mine'; mine: FloorMine }
+  | { scope: 'bodies'; bodies: FloorBody[] };
 
 // ============================================================================
 // The emote catalogue (what the picker draws)
@@ -3763,6 +4069,14 @@ export interface FrontResponse {
   links?: FrontLinks;
   /** Make's hiring block (hiring D15) — absent when no ad is open. */
   hiring?: FrontHiring;
+  /** Fund's row (floor G20): the Capital House's total capital and its member count — absent when unread. */
+  capitalHouse?: FrontCapitalHouse;
+}
+
+/** The Capital House's figures on the front page (floor G20): its total capital, its member count. */
+export interface FrontCapitalHouse {
+  capital: number;
+  members: number;
 }
 
 /** The running build's identity — null when the deploy did not stamp one. */
@@ -3822,6 +4136,7 @@ export type StreamCrawlSource =
   | "polls"
   | "verdict"
   | "office"
+  | "floor"
   | "terms"
   | "door";
 
@@ -3836,6 +4151,7 @@ export const STREAM_CRAWL_SOURCES: readonly StreamCrawlSource[] = [
   "polls",
   "verdict",
   "office",
+  "floor",
   "terms",
   "door",
 ];

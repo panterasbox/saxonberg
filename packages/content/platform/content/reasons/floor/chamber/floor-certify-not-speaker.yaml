@@ -1,0 +1,5 @@
+# `chamber certify` by anyone but a house's Speaker (§ The words).
+facts:
+  seat: text
+says: "Only the house's {{ seat }} certifies its count early."
+topic: shell.error

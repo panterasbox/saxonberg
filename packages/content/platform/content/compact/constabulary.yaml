@@ -51,7 +51,7 @@ data:
       headcount: 5
       hiring: members
       requires:
-        member: /stuff/idea/Organization/the-moderators-guild
+        member: /guild/moderators
       reportsTo: high-constable
       moderates:
         acts: [delete, mute, eject, ban, inspect]

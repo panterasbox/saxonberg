@@ -12,6 +12,7 @@ import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { AccessApi } from "../../../api/access";
 import { ParcelApi } from "../../../api/parcel";
+import type { ParcelOwner } from "../../../lib/parcel/ParcelRecord";
 import { ProvenanceApi } from "../../../api/provenance";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import {
@@ -36,6 +37,8 @@ import { createHash } from 'node:crypto';
 import { Release } from '../../../lib/press/Release';
 import {
   EDITIONS_DIR,
+  type DocumentDiff,
+  type DocumentDiffLine,
   type DocumentPages,
   type EditionData,
   type EditionRequest,
@@ -51,6 +54,12 @@ const CALENDAR_DOCUMENT_KIND = "calendar";
 
 const DocumentApiCallers = SecurityPolicies.FromModule("/api/document#DocumentApi",
 );
+
+/** The kind `enactLaw` reads its text from (floor S2). */
+const BILL_KIND = 'bill';
+
+/** The kind `saveSubjectFor` writes (floor S14). */
+const SUBJECT_KIND = 'subject';
 
 /* ─────────────────────────── impl ─────────────────────────── */
 //
@@ -413,8 +422,12 @@ async function vetDeclarationDelete(path: string): Promise<void> {
   }
 }
 
-/** Who writes: the plain save, or one of the filing transports. */
-type WriteBy = 'save' | FilingTransport;
+/**
+ * Who writes: the plain save, one of the filing transports, or the
+ * legislature's enactment (floor S12) — which writes a plain-saved kind
+ * (a law) with no titleholder acting.
+ */
+type WriteBy = 'save' | 'enactment' | FilingTransport;
 
 /**
  * ⭐⭐ **The one write.** Every transport keeps its own authority check and
@@ -440,7 +453,13 @@ async function writeDocument(req: {
   // save refuses (title on the path is not enough to write somebody's herd
   // record); a transport writing a kind it does not file is a defect.
   const filedBy = kind.filedBy();
-  if (req.by === 'save') {
+  if (req.by === 'enactment') {
+    // ⭐ D8: an enactment writes only the kind of the bill's frozen body —
+    // a plain-saved kind; a filed kind is its transport's alone.
+    if (filedBy !== null) {
+      throw new Error(`DocumentApi: an enactment cannot write a ${kind.getName()} (it is filed by ${filedBy})`);
+    }
+  } else if (req.by === 'save') {
     if (filedBy !== null) {
       throw new Refusal('document-filed', { path, kind: kind.getName(), transport: filedBy });
     }
@@ -1001,42 +1020,21 @@ async function readMapsImpl(
 }
 
 /**
- * Write a **herd** document, owned by the ranching trade's own branch.
+ * Write a document into a **register** (`DocumentApi.saveToRegister`) — a
+ * book a society keeps about somebody else, owned by the register's branch.
  *
- * ⚠⚠ **An ownership bypass by construction**, and — exactly as
- * `saveRelease` is — narrow only because of the shape of its signature
- * plus its gate. `save` gates on self-home / covering title, which
- * admits the *branch owner*; the herdbook's whole point is that its
- * subject is **not** the branch owner:
+ * ⚠⚠ **An ownership bypass by construction** — `save` gates on self-home /
+ * covering title, which admits the *branch owner*; a register's whole point
+ * is that its subject is **not** the branch owner:
  *
  * > **You file; you do not hold the pen.**
  *
- * A keeper must be able to draft a head out and turn it back in — which
- * writes the record — while remaining unable to rewrite what the record
- * SAYS about their animals. Routing those writes through a pinned
- * transport is how that is arranged, and it is the same arrangement the
- * press path makes for a comms director who is not a landowner.
+ * A keeper must be able to file about their own animals (a herd drafted
+ * out and turned back in) while remaining unable to rewrite what the
+ * record SAYS about them. Routing those writes through a pinned transport
+ * is how that is arranged — the same arrangement the press path makes for
+ * a comms director who is not a landowner.
  *
- * Four things keep it honest, and all four are load-bearing:
- *
- *   1. **It takes no owner.** The owner is the registry branch, fixed
- *      here, so there is no parameter to lie in.
- *   2. **It refuses a path outside the register.** A caller cannot stamp
- *      the trade's ownership anywhere else in the tree.
- *   3. **The `kind` is pinned here, not passed.** It cannot write
- *      anything but a herd.
- *   4. **The caller is gated to the registry singleton itself**, which
- *      is where the validation of what a legitimate herd looks like
- *      lives.
- *
- * ⚠ The kernel names a pack path in that gate, which is ordinarily the
- * tell of a mis-cut. It is not one here: a document KIND is a platform
- * act by construction (its consumer is code and the installer needs a
- * go-live hook), and naming the one consumer alongside the kind it was
- * declared for is the same act, not a second one. `lint:gates` resolves
- * the string, so a rename cannot silently orphan it.
- */
-/**
  * ⚠⚠ **Everything this refuses, it refuses structurally.** No allowlist,
  * no pack name: the branch, the owner and the kind all come off the
  * register, and the register may only administer a branch it lives under.
@@ -1083,6 +1081,46 @@ async function saveToRegisterImpl(
   }
 
   await writeDocument({ kind: kind, path, owner: owner, data: data, by: 'register' });
+}
+
+/** The kind a body that legislates is declared as (bodies plan B1). */
+const BODY_KIND = 'body';
+
+/**
+ * ⚠⚠ **A body's books** (bodies D132) — everything it refuses, it refuses
+ * structurally: the body is a `body` document at `bodyPath`; the kind is
+ * one declared `filed: body`; the path is derived from the body's own path,
+ * the kind and the number (and a house the body itself declares); the
+ * owner is the body document's. Nothing the caller passes can aim the write
+ * outside the body's own branch.
+ */
+async function fileInBodyImpl(
+  bodyPath: string,
+  kind: string,
+  data: Record<string, unknown>,
+  where: { n: number; house?: string },
+): Promise<string> {
+  const body = await StoredDocument.findByPath(bodyPath);
+  if (body === null || body.getKind() !== BODY_KIND) {
+    throw new Error(`DocumentApi.fileInBody: ${bodyPath} holds no body`);
+  }
+  if (kindNamed(kind)?.filedBy() !== 'body') {
+    throw new Error(`DocumentApi.fileInBody: ${kind} is not a body-filed kind (filed: body)`);
+  }
+  if (!Number.isInteger(where.n) || where.n < 1) {
+    throw new Error(`DocumentApi.fileInBody: ${String(where.n)} is not a record number`);
+  }
+  let folder = `${bodyPath}/${kind}s`;
+  if (where.house !== undefined) {
+    const houses = (body.getData().houses ?? []) as Array<{ key?: unknown }>;
+    if (!/^[a-z]+$/.test(where.house) || !houses.some((h) => h.key === where.house)) {
+      throw new Error(`DocumentApi.fileInBody: '${where.house}' is not a house of the body ${bodyPath}`);
+    }
+    folder = `${folder}/${where.house}`;
+  }
+  const path = `${folder}/${where.n}`;
+  await writeDocument({ kind, path, owner: body.getOwner(), data, by: 'body' });
+  return path;
 }
 
 /** Where every path's readers setting is filed — outside the branch it governs (D2). */
@@ -1135,6 +1173,118 @@ async function deleteReadersImpl(path: string): Promise<boolean> {
   if (!doc || doc.getKind() !== READERS_KIND) return false;
   await doc.delete();
   return true;
+}
+
+/**
+ * ⭐ A subject written by the code that keeps it (floor S20): the plain
+ * write's funnel, pinned to the `subject` kind, with no title gate — its
+ * one caller, `SubjectLogic`, asks its own rule first. Owned by whoever is
+ * acting, if anyone.
+ */
+async function saveSubjectForImpl(path: string, data: Record<string, unknown>): Promise<void> {
+  if (!path.startsWith('/')) throw new TypeError(`DocumentApi.saveSubjectFor: '${path}' is not a path`);
+  const existing = await StoredDocument.findByPath(path);
+  if (existing !== null && existing.getKind() !== SUBJECT_KIND) {
+    throw new Error(`DocumentApi.saveSubjectFor: ${path} holds a ${existing.getKind()}, not a subject`);
+  }
+  await writeDocument({
+    kind: SUBJECT_KIND,
+    path,
+    owner: actingAuthor()?.getIdentityPath() ?? '',
+    data,
+    by: 'save',
+    existing,
+  });
+}
+
+/**
+ * ⭐ The body a bill was filed in (`<body>/bills/<n>`), its name and its
+ * laws' root — refused unless the laws are the body's own: under its path,
+ * or under a path whose titleholder is the body path's (bodies D133).
+ */
+async function lawsOfBillImpl(billPath: string): Promise<{ name: string; laws: string }> {
+  const at = /^(\/.+)\/bills\/\d+$/.exec(billPath);
+  const bodyDoc = at === null ? null : await StoredDocument.findByPath(at[1]!);
+  if (at === null || bodyDoc === null || bodyDoc.getKind() !== BODY_KIND) {
+    throw new Error(`DocumentApi.enactLaw: ${billPath} was not filed in a body`);
+  }
+  const bodyPath = at[1]!;
+  const data = bodyDoc.getData();
+  const laws = typeof data.laws === 'string' ? data.laws.replace(/\/+$/, '') : '';
+  if (!laws.startsWith('/')) throw new Error(`DocumentApi.enactLaw: the body ${bodyPath} names no laws`);
+  if (laws !== bodyPath && !laws.startsWith(`${bodyPath}/`)) {
+    const [holder, lawsHolder] = await Promise.all([ParcelApi.ownerOf(bodyPath), ParcelApi.ownerOf(laws)]);
+    if (holder === null || lawsHolder === null || JSON.stringify(holderKeyOf(holder)) !== JSON.stringify(holderKeyOf(lawsHolder))) {
+      throw new Error(`DocumentApi.enactLaw: the body ${bodyPath} keeps its laws at ${laws}, which its holder does not hold`);
+    }
+  }
+  return { name: typeof data.name === 'string' ? data.name : '', laws };
+}
+
+/** A titleholder as one comparable value. */
+function holderKeyOf(owner: ParcelOwner): string {
+  return owner.kind === 'group' ? `group:${owner.ref ?? ''}:${owner.name ?? ''}` : `${owner.kind}:${owner.templatePath}`;
+}
+
+/**
+ * ⭐ Enact a bill (floor S12, D8): write its enacted version's frozen text to
+ * the bill's target, in force — the next version, its enactment naming the
+ * legislature and the bill. Pinned to a `bill` document on the record whose
+ * last word is `enacted` (its caller, `FloorLogic`, has just filed that); the
+ * target's existing document, if any, must be of `kind`. Returns the target.
+ */
+async function enactLawImpl(billPath: string, kind: string): Promise<string> {
+  const bill = await StoredDocument.findByPath(billPath);
+  if (bill === null || bill.getKind() !== BILL_KIND) {
+    throw new Error(`DocumentApi.enactLaw: ${billPath} is not a bill`);
+  }
+  const record = bill.getData() as {
+    target?: unknown;
+    versions?: Array<{ version: number; body: Record<string, unknown> }>;
+    events?: Array<{ kind: string; version?: number; atS?: number }>;
+  };
+  const enacted = (record.events ?? []).filter((e) => e.kind === 'enacted').at(-1);
+  if (enacted === undefined || typeof enacted.version !== 'number' || typeof enacted.atS !== 'number') {
+    throw new Error(`DocumentApi.enactLaw: bill ${billPath} has not been enacted`);
+  }
+  const body = (record.versions ?? []).find((v) => v.version === enacted.version)?.body;
+  const target = typeof record.target === 'string' ? record.target : '';
+  if (body === undefined || !target.startsWith('/')) {
+    throw new Error(`DocumentApi.enactLaw: bill ${billPath} names no text or no target`);
+  }
+  // ⭐⭐ D133: a body enacts only into its own laws — checked here, at the
+  // enactment, as well as when the floor reads the body (title moves). The
+  // bill's body is the document two folders above it; the target lies under
+  // that body's `laws`; and `laws` lies under the body's own path or under a
+  // path its holder holds. Otherwise anyone holding a path could declare
+  // `laws: /compact/law` and enact into it by their own majority.
+  const legislature = await lawsOfBillImpl(billPath);
+  if (target !== legislature.laws && !target.startsWith(`${legislature.laws}/`)) {
+    throw new Error(`DocumentApi.enactLaw: bill ${billPath} would enact ${target}, outside its body's laws (${legislature.laws})`);
+  }
+  const existing = await StoredDocument.findByPath(target);
+  if (existing !== null && existing.getKind() !== kind) {
+    throw new Error(`DocumentApi.enactLaw: ${target} holds a ${existing.getKind()}, not a ${kind}`);
+  }
+  const prior = existing !== null ? String(existing.getData().version ?? '') : '';
+  const priorN = /^v(\d+)$/.exec(prior);
+  const version = `v${priorN !== null ? Number(priorN[1]) + 1 : 1}`;
+  const calendar = DefaultCalendar.singleton();
+  const when = calendar.formatDate(Quantity.of(enacted.atS, 's'), '{day} {month} {year}');
+  await writeDocument({
+    kind,
+    path: target,
+    owner: existing?.getOwner() ?? '',
+    data: {
+      ...body,
+      status: 'in-force',
+      version,
+      enactment: { process: 'enacted', body: `the ${legislature.name}`, when, deliberation: [billPath] },
+    },
+    by: 'enactment',
+    existing,
+  });
+  return target;
 }
 
 async function saveImpl(
@@ -1257,12 +1407,26 @@ async function pagesOfImpl(path: string): Promise<DocumentPages | null> {
   if (doc === null) return null;
   const kind = kindNamed(doc.getKind());
   if (kind === null || kind.isSecret()) return null;
-  const data = doc.getData();
+  return renderPages(kind, path, doc.getData(), doc.getOwner(), summaryLine(doc));
+}
+
+/**
+ * A document's data rendered as paper by its kind — the one renderer
+ * {@link pagesOfImpl} and {@link diffOfImpl} share, so a stored document and
+ * a text that is not stored anywhere (a bill's frozen version) read the
+ * same. `summary` is what a kind with no `paper.template` prints.
+ */
+async function renderPages(
+  kind: DocumentKind,
+  path: string,
+  data: Record<string, unknown>,
+  owner: string,
+  summary: string,
+): Promise<DocumentPages | null> {
   const title = kind.titleOf(path, data);
   const template = kind.paperTemplate();
   let pages: string[];
   if (template !== null) {
-    const owner = doc.getOwner();
     const rendered = plainText(
       ProseApi.renderCompiled(ProseApi.compile(template), {
         ...data,
@@ -1277,7 +1441,7 @@ async function pagesOfImpl(path: string): Promise<DocumentPages | null> {
     );
     pages = rendered.split(PAGE_BREAK).map((p) => p.trim()).filter((p) => p !== '');
   } else {
-    pages = [summaryLine(doc)];
+    pages = [summary];
   }
   if (pages.length === 0) return null;
   const teaches = Array.isArray(data.teaches)
@@ -1286,6 +1450,74 @@ async function pagesOfImpl(path: string): Promise<DocumentPages | null> {
       ? [{ recipeId: data.recipeId, name: title }]
       : undefined;
   return { title, pages, ...(teaches ? { teaches } : {}) };
+}
+
+/** A rendering's lines, as a diff compares them: every page's lines, blank lines dropped. */
+function linesOf(pages: DocumentPages | null): string[] {
+  if (pages === null) return [];
+  return pages.pages.flatMap((p) => p.split('\n')).map((l) => l.trimEnd()).filter((l) => l.trim() !== '');
+}
+
+/**
+ * ⭐ The line diff of `before` into `after` (floor D9): a longest common
+ * subsequence over whole lines — every line of either, in order, kept
+ * (`' '`), removed (`'-'`) or added (`'+'`).
+ */
+function lineDiff(before: readonly string[], after: readonly string[]): DocumentDiffLine[] {
+  const n = before.length;
+  const m = after.length;
+  // lcs[i][j]: the common subsequence's length of before[i..] and after[j..].
+  const lcs: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      lcs[i]![j] = before[i] === after[j] ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
+    }
+  }
+  const out: DocumentDiffLine[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (before[i] === after[j]) {
+      out.push({ op: ' ', text: before[i]! });
+      i++;
+      j++;
+    } else if (lcs[i + 1]![j]! >= lcs[i]![j + 1]!) {
+      out.push({ op: '-', text: before[i]! });
+      i++;
+    } else {
+      out.push({ op: '+', text: after[j]! });
+      j++;
+    }
+  }
+  for (; i < n; i++) out.push({ op: '-', text: before[i]! });
+  for (; j < m; j++) out.push({ op: '+', text: after[j]! });
+  return out;
+}
+
+/**
+ * See {@link DocumentApi.diffOf}: the document at `path` (nothing, when
+ * `path` is null or holds none) against `data` read as a `kind` document —
+ * both rendered as paper by the same renderer, compared line by line.
+ */
+async function diffOfImpl(path: string | null, kindName: string, data: Record<string, unknown>): Promise<DocumentDiff> {
+  const kind = kindNamed(kindName);
+  if (kind === null) throw new Refusal('document-kind-undeclared', { path: path ?? '', kind: kindName });
+  if (kind.isSecret()) throw new Error(`DocumentApi.diffOf: a ${kindName} is never paper`);
+  const doc = path === null ? null : await readGated(path);
+  const beforeKind = doc === null ? null : kindNamed(doc.getKind());
+  const before =
+    doc === null || beforeKind === null || beforeKind.isSecret()
+      ? null
+      : await renderPages(beforeKind, doc.getPath(), doc.getData(), doc.getOwner(), summaryLine(doc));
+  const where = path ?? '';
+  const after = await renderPages(kind, where, data, '', kind.titleOf(where, data));
+  const beforeLines = linesOf(before);
+  const afterLines = linesOf(after);
+  return {
+    against: doc === null ? null : (before?.title ?? doc.getPath()),
+    text: afterLines,
+    lines: lineDiff(beforeLines, afterLines),
+  };
 }
 
 /**
@@ -1521,6 +1753,29 @@ export class DocumentLogic extends ApiLogic {
    * narrowing lives on the **Api static** for `saveRelease`'s reason
    * exactly.
    */
+  /** See {@link DocumentApi.enactLaw}. */
+  @CallSecurity(DocumentApiCallers)
+  public async enactLaw(billPath: string, kind: string): Promise<string> {
+    return enactLawImpl(billPath, kind);
+  }
+
+  /** See {@link DocumentApi.fileInBody}. */
+  @CallSecurity(DocumentApiCallers)
+  public async fileInBody(
+    bodyPath: string,
+    kind: string,
+    data: Record<string, unknown>,
+    where: { n: number; house?: string },
+  ): Promise<string> {
+    return fileInBodyImpl(bodyPath, kind, data, where);
+  }
+
+  /** See {@link DocumentApi.saveSubjectFor}. */
+  @CallSecurity(DocumentApiCallers)
+  public async saveSubjectFor(path: string, data: Record<string, unknown>): Promise<void> {
+    return saveSubjectForImpl(path, data);
+  }
+
   @CallSecurity(DocumentApiCallers)
   public async saveToRegister(
     register: Stuff & Registrar,
@@ -1625,6 +1880,12 @@ export class DocumentLogic extends ApiLogic {
   public async pagesOf(path: string): Promise<DocumentPages | null> {
     await readGated(path);
     return pagesOfImpl(path);
+  }
+
+  /** See {@link DocumentApi.diffOf}. */
+  @CallSecurity(DocumentApiCallers)
+  public async diffOf(path: string | null, kind: string, data: Record<string, unknown>): Promise<DocumentDiff> {
+    return diffOfImpl(path, kind, data);
   }
 
   /** See {@link DocumentApi.callUp}. */

@@ -1,0 +1,10 @@
+# `bill` — a house's count with a quorum, on its own line (the requirements' transcript). The figures are weights.
+facts:
+  house: text
+  support: number
+  supportWeight: text
+  oppose: number
+  opposeWeight: text
+  total: text
+says: "      {{ house }}: support {{ support }}% ({{ supportWeight }}) · oppose {{ oppose }}% ({{ opposeWeight }}) of {{ total }} · quorum met"
+topic: system

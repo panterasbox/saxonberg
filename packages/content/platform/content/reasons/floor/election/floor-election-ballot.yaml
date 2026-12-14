@@ -1,0 +1,6 @@
+# `election vote` — the ballot cast; `ballot` is its ranking, a `floor-election-ranked` part per name (the requirements' transcript).
+facts:
+  ballot: text
+  until: text
+says: "Your ballot: {{ ballot }}. You can change it until {{ until }}. It is secret; the count will publish every ranking without names or weights."
+topic: system

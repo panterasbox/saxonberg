@@ -1,0 +1,6 @@
+# `subject make` at a path in a private branch outside a home (D18). § The
+# words give the middle ("— private, like the branch it is in"); the tail is
+# the home case's, which says the same thing of a private path.
+facts:
+  path: text
+says: "Made {{ path }} — private, like the branch it is in; `title readers {{ path }} public` opens it."

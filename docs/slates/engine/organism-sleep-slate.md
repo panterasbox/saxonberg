@@ -105,7 +105,7 @@ want to be playing."*
    characters is kind of healthy. It allows you to experiment with your alt and makes you care more about your main"*). One
    **Compact character** per account carries the vote and the labor and capital standing, so an alt buys no political
    weight. ⚠ *Open (the owner: "we might want to revisit this!")*: **every character accrues its own consumer standing**
-   today ([participation.md](../../subsystems/participation.md)) — whether that should stay per character is a question for
+   today ([consumer.md](../../subsystems/consumer.md)) — whether that should stay per character is a question for
    the standing design ([standing-ledger.md](../../subsystems/standing-ledger.md)).
 4. **Naps** — real naps restore part of the pressure (20 minutes noticeably; 90 minutes a full cycle). At 4.25× a 90-minute
    game nap is ~21 real minutes: a marathoner's short break instead of a two-hour one.

@@ -1,0 +1,5 @@
+# A ballot on a vote of the floor that has closed — or whose time has come
+# and closes on this read (floor D11's shape). The requirements' words
+# (§ The words, `election vote`).
+says: "The vote is not open."
+topic: shell.error

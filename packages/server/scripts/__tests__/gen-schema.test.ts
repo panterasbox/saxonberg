@@ -100,6 +100,18 @@ describe('gen-schema', () => {
     expect(() => emitReset([bad])).toThrow(/unknown reset keep derivation/);
   });
 
+  it('⭐ a keep filter written out is emitted as it stands (floor D32); an operator in one is refused', () => {
+    const marked = fixture({
+      reset: { verb: 'wipe-except', keep: { wipedWithAccounts: null }, because: 'the floor dies with the accounts' },
+    });
+    const emitted = emitReset([marked]);
+    expect(emitted).toContain("verb: 'wipe-except'");
+    expect(emitted).toContain('wipedWithAccounts: null');
+    expect(() =>
+      fixture({ reset: { verb: 'wipe-except', keep: { n: { $gt: 1 } }, because: 'x' } })
+    ).toThrow(/equality on fields/);
+  });
+
   it('every generated file carries the do-not-edit banner', () => {
     for (const emitted of [
       emitCollections(docs),

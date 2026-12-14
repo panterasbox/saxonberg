@@ -761,4 +761,4 @@ can't hijack the tap. Exemplars: `ConsumerLogic` (`command.dispatched`),
 `RenownLogic` (`reaction.fired`, `comm.received`). The general bus stays
 the right tool — `restrictSubscribe` keeps its producer-ignorant
 decoupling while closing the leak. See
-[participation.md](./participation.md).
+[consumer.md](./consumer.md).

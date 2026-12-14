@@ -144,6 +144,11 @@ user named both:
 
 ### ⭐⭐⭐ 2. A token may NEVER carry source scope — and it is a RULE, not prudence
 
+> ⛔ **CORRECTED 2026-12-13** ([game-mcp-slate](./game-mcp-slate.md) § 3b.1) — the owner: *"you can absolutely write source from
+> the game, that's the whole point of HMR."* The agency rule below is about **another person** acting as Bob; a personal token
+> is **Bob's own tool**. A wizard's own token **may** carry `write:source`, through the CMS's own gate, shorter-lived and
+> extent-scoped by default; a token can never be given to another person. The argument below stands for delegation between people.
+
 Part 1 offers content-vs-source scoping and warns that a token which
 cannot express the distinction *"turns every author connector into a root
 connector."* [agency-slate](../engine/agency-slate.md) has the stronger form:
@@ -161,6 +166,9 @@ option to scope carefully — **it is forbidden by a rule we already hold.**
 > (Part 3), reached by a human with code trust — not by a delegation.
 
 ### ⭐ 3. A third scope Part 1 does not name: no image generation
+
+> ⚠ **Amended 2026-12-13** — the PM's seat is issued an `illustrate` scope at alpha (game-mcp-slate § 3b.2); creators' tokens
+> still have none until beta.
 
 Per [illustration-slate § 2a](./illustration-slate.md) — generation stays
 central because **BYO would convert private money into commons storage

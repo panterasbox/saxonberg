@@ -1,0 +1,6 @@
+# `bill` — recently: a body with no executive passed it, and passing enacts
+# (bodies D131, D158; the owner's G-B2: "3 passed — enacted.").
+facts:
+  n: number
+says: "{{ n }} passed — enacted."
+topic: system

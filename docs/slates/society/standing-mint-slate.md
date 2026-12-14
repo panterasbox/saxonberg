@@ -232,7 +232,7 @@ Tier 3.
 
 Talked through with the owner after the governance design
 ([separation-of-powers-slate](./separation-of-powers-slate.md)). Built today: consumer standing is
-**engagement × renown** ([participation.md](../../subsystems/participation.md) — recognized commands from a real
+**engagement × renown** ([consumer.md](../../subsystems/consumer.md) — recognized commands from a real
 player, decaying in real time; [renown.md](../../subsystems/renown.md) — how valued your presence is), labor standing
 from authorship ([influence.md](../../subsystems/influence.md), [provenance.md](../../subsystems/provenance.md)),
 capital from real money.
@@ -534,7 +534,7 @@ The fix forbids nothing:
 
 - ⭐ **Consideration voids credit** — draw from anyone the author paid within the period does not count for that author;
   *the author* includes their committee and their corpo, and payment includes routing through a third party. Computed
-  from the bank ledger and the participation log; evasion through intermediaries is for auditors and the court. Paying
+  from the bank ledger and the consumer log; evasion through intermediaries is for auditors and the court. Paying
   people stays legal — it buys no standing. The real analog: disclosure rules for paid endorsements — a paid review is not a
   review.
 - ⭐ **Staff do not count** — an author's employees working in their venue are staff, not visitors.
@@ -605,7 +605,7 @@ crown the richest before a vote). The obvious fix — sum every character — **
 double the weight).
 
 1. ⭐ **Play is the account's, counted once per moment.** Participation already credits *one credit per bucket* of time
-   ([participation.md](../../subsystems/participation.md)); the bucket is counted **per account, not per character**:
+   ([consumer.md](../../subsystems/consumer.md)); the bucket is counted **per account, not per character**:
    - playing **any** of your characters counts toward your one consumer standing — alts are not wasted;
    - **two characters at once count once** — multiboxing gains nothing;
    - **switching your Compact character changes nothing** — the standing is yours, not the body's.
@@ -621,6 +621,321 @@ double the weight).
    Sasha*. When two of an account's characters are active in one bucket, it is credited **once**, stamped to the one that
    acted first in it. ⚠ **Who may read the breakdown**: the player, of their own account, and analysis of the system — never
    other players (it would link alts).
+
+## Part 14 — ⭐⭐⭐ Consumer standing is minted by tropes (2026-12-12) **[DECIDED in shape — the owner: *"alright this works"*]**
+
+The owner, going back to basics: *"the thesis of the compact is that the age old tension between labor and capital can now
+be resolved by measuring the consumer at scale, which we can do for the first time with full duplex real time
+communication … labor wants the most compensation for the least work and capital wants the most work for the least
+compensation. neither is a morality choice, each agent is just acting in their own best interests. enter the consumer as a
+third party. we want them to decide, but we want them to decide based on what's good and right … so we want to award
+standing in a way that amplifies justice and fairness. these are moral equations … if we're going to talk about morality we
+need to talk about narratives, because that is where morality comes from. and narrative here comes from tropes."* And the
+two shapes of reward: *"an achievement like creating your character happens once ever … but some things happen over and
+over again and function more like microtransactions, where the aggregate is where the reward really comes from."*
+
+This takes up the open item in [compact-political-science.md](../../compact-political-science.md) (*how consumer influence
+is measured* — along a moral axis the Compact agrees on, the trope roster) and the morality engine
+([tropes-slate](../engine/tropes-slate.md) § 1a).
+
+**What ships today:** the floor build turns the participation tap off, leaving **one grant** — 1 unit, undecayed, on an
+account's first arrival — plus renown, recorded but multiplied by nothing. The `engagement × renown` formula is dormant.
+
+### The fit — the engine already draws the line here
+
+1. **Everything up to the beat is descriptive; the trope is the first prescriptive unit** (tropes-slate § 1a). The beats are
+   mostly **dealings between people** — `exchange`, `give`, `aid`, `harm`/`spare`, `promise`/`keep`/`break` — the record of
+   fair dealing the consumer's weight as a judge should rest on.
+2. **Micro and macro are already on every trope row.** `keep: once` is the achievement (the first arrival, a character's
+   making); `keep: every` with the row's `repeat` (diminishing returns as the pattern repeats) is the microtransaction — the
+   reward is the aggregate, each repeat worth less.
+3. ⭐ **The move is one more write.** A trope writes a trait, regard and renown today; it gains a fourth — **consumer
+   standing** — declared in law, never on the row (§ *The schema*, below). *(The first-arrival grant was first proposed as
+   a `once` trope; corrected in the schema — it is a statutory award.)*
+4. ⭐ **The code-vs-content question dissolves for this chamber.** Beats come only from ledger rows (the bank, the harm
+   ledger, contracts, the transcript) — code in `/lib/` and content in `/world/market-street/` produce them the same way,
+   and neither can produce a trope match directly. An author builds situations in which players choose; the trope reads the
+   choice. Authoring a place never authors standing.
+
+### The pen
+
+- **Anyone may author trope rows** — characterizing is expression (`morality-commons` and any other roster).
+- **The floor writes the schedule** of which tropes pay consumer standing, and how much. A trope row on the schedule is law;
+  off it, it characterizes and pays nothing.
+- **The Nazi test holds as § 1a frames it — it is about who holds the pen.** The kernel stays descriptive; another community
+  ships another roster and its polity writes its own schedule.
+- ⚠ **Entrenchment, stated carefully.** Art. II.1 leaves measuring influence to ordinary law (*"each as the law measures
+  it"* — a bill, two houses of three); III.4 protects a chamber's *counting method*. Read narrowly, labor and capital
+  together could rewrite how the consumer — their referee — is measured, without consumers. **The lean: the Standing Act
+  declares a chamber's measure part of its method**, so III.4 binds: a change needs the Consumer House **and** a second
+  house — no house writes a morality that weights itself alone, and the two parties cannot rewrite the referee. Confirmed
+  with the owner before it is written as law.
+
+### Rulings
+
+1. ⭐ **Nothing ever subtracts** (*no evil people* — alignment-slate): a deed can earn standing, and no deed takes standing
+   away. ⚠ **Refined the same day:** malign conduct records **standing debt**, which slows your rise and never shrinks your
+   voice (§ *Standing debt*, below).
+2. ⭐ **Renown comes out of the weight.** Multiplying a vote by how others react to you lets a faction vote down its rivals'
+   voting power. Trope-minted standing replaces the product; renown stays a public reputation. (Supersedes the
+   `engagement × renown` projection — participation.md, renown.md.)
+3. ⭐ **No standing for raw time.** Hours say nothing about fair dealing. A solo player earns through the solo tropes a
+   roster reads (perseverance, craft) — the roster's call, not a time faucet. Part 13's **account rule carries over**
+   (standing is the account's, a breakdown by character derivable, alts not linked); its per-bucket counting is superseded.
+
+### ⚠ The tension the floor will argue — crowding-out vs published weights
+
+Part 8: paying for generosity can destroy it (Titmuss — people give to earn, and the motive that made giving honest decays).
+Part 1: weights **must be published**, or the score is conditioning — social credit. So the schedule is public, and a public
+schedule is a price list for virtue. What softens it: standing pays **patterns**, not single acts; repeats diminish;
+spending something scarce is what makes a choice count (tropes-slate § 3.8). None removes it. Part 5: this layer is settled
+by evidence in play, never by design — and the wiki carries both sides (Part 9).
+
+### ⭐⭐ The schema — the write lives in law, not on the trope (2026-12-12) **[DECIDED — the owner: *"yeah write this down"*]**
+
+The trope row **never carries the amount**: anyone may author a trope, so an amount on the row would let its author mint
+standing — labor's split again (the clause's weight is the legislature's, never the code's). The write is **a schedule
+entry in law that names the trope**; the trope row is unchanged.
+
+```yaml
+# Standing Act — Schedule C, consumer tropes (each a provision; its numbers legal parameters)
+- id: C.2
+  text: "The Gift pays its giver {standing.consumer.the-gift.amount}, at most {…cap} a week."
+  trope: { roster: morality-commons, key: the-gift, version: <pinned> }
+  role: giver
+  pays: every            # once · once-per-other · every
+  parameter: { amount: 2, cap: 20 }
+```
+
+1. **An entry names a trope, a role, how often it pays, an amount and a weekly cap.** `pays` is the micro/macro split:
+   `once` — once per account ever (the achievement); `once-per-other` — once per counterparty; `every` — repeats,
+   diminishing at the trope's own `repeat`, stopping at the cap.
+2. ⭐ **The schedule pins the trope's version.** An edit to the row by its roster's author stops the entry paying until the
+   floor adopts the new version — otherwise the author could change what pays (loosen the pattern, slow the falloff) with no
+   vote. Adopting a version is how the floor takes the pen over that one row.
+3. **Only the chooser earns** — the roster's own lesson (tropes-slate § 6: a trope characterizes the chooser, never the
+   receiver of a reaction). The role must be a person on a player account; NPCs earn nothing.
+4. **No standing when both roles resolve to one account** — a gift to your own alt matches the pattern and pays nothing. The
+   system knows which characters share an account; nobody else learns it.
+5. **Pays on the match; a reversal reverses it** — when the ledger row behind a beat is undone (a refund, a court reversal of
+   a kept contract), a reversal line follows, as with labor.
+6. **Positive amounts only** (ruling 1).
+7. ⭐ **Two faucets, as labor has.** The first-arrival grant is **not** a trope: arriving is not a choice about how you treat
+   anyone, and it would need a new *arrive* beat in a versioned public vocabulary. It is a **statutory award** on a recorded
+   fact (an account's first arrival), paying 1, once — labor's award vocabulary ([labor-standing-slate](./labor-standing-slate.md)
+   § 9c). So consumer standing has **the trope schedule** (the moral reading) and **statutory awards** (recorded facts, a
+   closed list).
+
+**Altitude:** no amount on the row, version pinning, chooser-only, no same-account pay, positive only — **invariant**; the
+amounts and caps — **legal parameters** (item 2).
+
+### ⭐⭐⭐ Who sets the terms — the law bounds, the chamber tunes (2026-12-12) **[DECIDED — the owner: *"this works"*]**
+
+The owner: *"all this needs to be easily tunable, and the consumer chamber themselves will probably propose their own weights
+in time. the question is if this is compact law or if each chamber can dictate terms on how standing is awarded in its own
+chamber. the same question applies to labor too … capital is more straightforward but it also applies."*
+
+**Both pure answers fail.** *Compact law only* (a bill, any two houses — what II.1's *"each as the law measures it"* says
+today): labor and capital together could rewrite how their referee is measured. *Each chamber alone*: whoever holds a house
+writes measures that reward what they already do, and keeps holding it — incumbents drawing their own districts.
+
+**The answer — the pattern the Moderation Act already uses** (a moderator moves the automod values only within bounds the
+Act fixes — moderation 5.6, S.10):
+
+1. **The shape is law, changed only with the chamber's own pass plus a second house** — what kinds of thing earn (the
+   faucets and the invariants) and the **bounds**:
+   - **consumer** — the floor, the ceiling ratio, the half-life;
+   - **labor** — the pool and its split, the content/law split, the head floor;
+   - **capital** — the range of the rate.
+   No house changes its own shape alone; the other two cannot change it without that house.
+2. **The tuning is the chamber's alone, within the bounds — the rules of its own business** (III.5):
+   - **consumer** — which tropes are on the schedule, their amounts and caps;
+   - **labor** — clause weights (still defaulting to support at enactment) and statutory award amounts;
+   - **capital** — the terms the Receiver-General posts, which the Capital House may override within the range.
+   This is where *"the consumer chamber will propose their own weights"* happens — fast, one house's vote.
+3. **The bounds cap the damage of self-dealing** — a consumer majority can tilt the schedule toward its own habits, never
+   past the ceiling ratio the law fixes.
+
+**The constitution needs one clarification** (II.1 or III.4 of the law pack): a chamber's **measure** of its influence is
+part of its method, so III.4 protects it; and the law may let a chamber set parts of its own measure within bounds the law
+fixes. Recorded as [OPEN] in [draft-constitution.md](../../compact/governance/draft-constitution.md) Article III; its
+wording is its own conversation, word by word.
+
+### ⭐⭐ Sizing — no pool, a floor and a ceiling (2026-12-12) **[DECIDED — the owner: *"this works"*; starting values, tunable]**
+
+1. **No pool — a deed is worth a fixed amount.** Labor needs a pool because it divides a fixed draw among authors by play; a
+   consumer deed is one person's choice, and its worth should not depend on how many others did good that week. A house
+   votes by ratio, so its total size changes no outcome; each house is sized within itself.
+2. **One half-life** — a legal parameter, starting at **14 days** (participation's figure in the code).
+3. **A weekly cap per account across all tropes**, on top of each entry's own — it bounds the gap between the most active
+   fair dealer and everyone else: the ceiling is the cap × half-life ÷ ln 2.
+4. **A floor every account keeps** — the arrival grant, never fading: the voice you have by being a member.
+5. **No allowances** — the PM never grants consumer standing; choosing whose consumer voice counts is buying votes. At alpha
+   the statutory awards are the arrival grant alone.
+
+**The bounds — about 10 : 1** between the most active fair dealer and a newcomer (1 : 1 is a headcount, which the PM's
+election already is; unbounded rewards whoever has the most time):
+
+| | starting value |
+|---|---|
+| the arrival grant (the floor, never fades) | **10** |
+| the weekly cap, all tropes together | **35** — settles at a ceiling of ~100 |
+| per entry (set with the schedule) | small — the Gift 2 (cap 10), the Word Kept 3 (cap 15) |
+
+The ratio, floor and half-life are **the law's bounds**; the cap within them, and every entry, are **the Consumer House's
+tuning**.
+
+### ⭐⭐ Receipts — private lines, no traits, no pop-ups for repeated deeds (2026-12-12) **[DECIDED — the owner: *"do it"*]**
+
+1. **The same ledger, verbs and shape as labor's** ([labor-standing-slate](./labor-standing-slate.md) § 9c *Receipts*): an
+   `every` trope is **one line per trope per week**, drillable to each match; a `once` achievement and the arrival grant are
+   each their own line; `standing --ledger --chamber play` and `standing receipt <#line>`.
+2. **The four questions, in consumer terms:** **source** — the trope schedule or a statutory award; **rule** — the schedule
+   entry, with the trope version it pins; **act** — the acts whose beats closed the trope; **reason** — the trope's own
+   telling, already in your chronicle (*"you gave Mara something, and asked nothing back"*). The arithmetic shows:
+   diminishing repeats, the caps, decay, reversals.
+3. ⭐ **Your lines are yours alone, award lines included.** Labor's award lines are public because they are the government
+   spending a pool; a consumer line is a reading of one person's conduct, and publishing it would publish each person's
+   conduct score — the social-credit shape Part 1 forbids. **The schedule is public; your lines are private.**
+4. ⭐ **The receipt never shows a trait.** Traits are hidden from the player — the therapy design depends on it. A receipt
+   names the trope and its telling (the telling is in your chronicle, the roster is public); it **never shows the trait write
+   or your trait position.** Knowing one act read as generous is not seeing where you sit on generosity.
+5. ⭐⭐ **Achievements announce; repeated deeds never do** — the micro/macro split, and the strongest guard against
+   crowding-out (Part 8). A **once** achievement may tell you when it happens. A **repeated** deed is never announced — no
+   *+2 standing* at the moment you are kind; the telling, inside the fiction, is the moment, and the standing is there when
+   you look. A pop-up on every good act turns virtue into a slot machine — Titmuss's warning, built.
+
+**Altitude:** lines private, no trait shown, no pop-up for repeated deeds — **invariant**; a line's wording and how an
+achievement announces — **grain**.
+
+### ⭐⭐ Conflicts — who defines a good deed, and who can make one cheap (2026-12-12) **[DECIDED — the owner: *"this works"*]**
+
+Labor's conflicts are about who gets paid; the consumer's are about who defines a good deed, and who can make good deeds
+cheap.
+
+1. **A schedule vote is judged by a backtest** — before the Consumer House adds an entry or changes an amount, the proposal
+   runs over the record's past few weeks: who *would* have earned, and how much (Part 6's distributional impact statement,
+   computed exactly). **The public sees only its shape** (how many accounts, how the earnings spread); **each voter sees
+   their own stake**, nobody else's — consumer lines are private.
+2. **Recusal — labor's rule and threshold** ([labor-standing-slate](./labor-standing-slate.md) § 9c *Conflict rules*): a
+   voter whose backtested share of the entry is above the 20% legal parameter is recused. A trope anyone can do (a gift, a
+   kept word) is a class interest and everyone votes; a trope only a handful can ever match (a rare role, a place few reach)
+   is particular. A recused ballot is counted as recused **without its number** — the number would reveal conduct.
+3. **Authoring a trope is expression; pinning closes the loophole** — a roster author may write a trope that flatters their
+   own habits and campaign for it (ordinary interest representation — Part 5); version pinning stops them changing it after
+   adoption.
+4. ⭐ **Counterparties must be players unless the floor says otherwise** — the worldcrafting lever: an author could build an
+   NPC beggar who takes a coin a minute, making *the Gift* nearly free, while the traffic pays the author labor draw (the
+   guild slate's lever rule — a value written into the world that pays). So **a scheduled trope pays only when every
+   counterparty role is a player account**; the Consumer House may widen an entry to NPCs where the cost is real, read
+   relative to means (tropes-slate § 3.8).
+5. **Rings and shams go to the court** — friends passing gifts back and forth to farm *the Gift* is a reachable state (Part
+   7, Goodhart), and auditing it a real vocation. Already designed: same-account matches pay nothing; the falloff per
+   receiver, the per-entry and weekly caps. Beyond that, anyone may challenge a pattern as a sham — upheld, its lines are
+   reversed — and a roster author may tighten the trope (*"asked nothing back"* excluding a return gift within a window),
+   the floor adopting the new version.
+6. **No officer touches consumer standing** — no allowances; the PM, the moderators and the Receiver-General cannot award
+   it, so there is no official stake to recuse.
+
+**Altitude:** the backtest, recusal without a number, player-only counterparties by default, no officer awards —
+**invariant**; the 20% threshold — a **legal parameter**, shared with labor.
+
+### ⭐⭐ Standing debt — malign conduct slows your rise, never shrinks your voice (2026-12-12) **[DECIDED — the owner: *"yeah this is good"*]**
+
+The owner: *"I don't think we should remove standing, but I do think maybe we should issue standing debt for malign
+behavior. I dunno it feels a little mean, but negative reinforcement is just as viable as positive."* Refines ruling 1
+(*positive only*).
+
+1. **Debt is a separate balance; it never subtracts.** A malign trope on the schedule records a debt; standing you hold is
+   untouched, and your vote weight today is unchanged.
+2. **New earnings pay the debt down first** — until it clears, good deeds go to the debt, not your standing. Malign conduct
+   **slows your rise**, never shrinks your voice; nobody can engineer your weight down (renown's danger).
+3. **Debt fades at the same half-life** — forgiveness in the arithmetic: one lapse fades in weeks with nothing done, and good
+   deeds clear it faster. Redemption is the oldest trope there is.
+4. **The floor is never touched**, and the law bounds a **debt ceiling** — starting at one week's cap (**35**), so a bad week
+   buries nobody.
+5. **Which tropes create debt is the Consumer House's tuning, within the bounds** — the roster's candidates: **the Broken
+   Promise**, **Murder in Plain Sight** (a kill outside any sanctioned fight — the Fair Fight, duels and PvP venues are not
+   it), **the Slight**, **Abandoning Ship**. ⛔ **Walking Off the Job never creates debt** — quitting stays free (the
+   unfree-labor line): a vote is never the price of leaving work.
+6. **Only a durable beat creates debt** — a beat the court reverses reverses its debt; anyone may challenge a sham.
+7. **Debt lines are private**, like every consumer line — no public mark. ⭐ **Debt is announced once, when incurred**:
+   reinforcement needs feedback, and crowding-out is about paying for kindness, not being told you broke your word.
+
+**What it bumps into, recorded for the floor:**
+- **No evil people** (alignment-slate, 2026-11-28) — debt reads a **deed** (*you broke your word*), never a person (*you are
+  a liar*); it sits nearer that line than anything else here, and the owner chose it.
+- **Fines become prices** (Gneezy & Rustichini, the daycare) — *breaking a promise costs 3* invites paying 3 to break it;
+  small amounts and a low ceiling soften it, and the floor will argue it.
+- **Overlap with punishment** — the court and moderation sanction harm already; debt stays small enough to be a moral
+  reading, never a second sentence.
+
+**Altitude:** never subtracts, never touches the floor, quitting never creates debt, private — **invariant**; the ceiling
+and the amounts — **legal parameters**.
+
+### ⭐⭐ The alpha schedule — the lounge, the bar, Market Street, Saxonberg (2026-12-12) **[DECIDED — the owner: *"yep good with me"*; received law, starting values]**
+
+**Milestones and tropes are different things.** A trope reads **how you treat someone** — the *fair* half of a good judge. A
+milestone is **a fact about where you have been** — the *informed* half: a judge who has seen the bar, the bank and the
+courthouse knows what labor and capital are fighting over. Milestones are **statutory awards** on a recorded fact (the
+player's map — its `walked` channel); entering the lounge (the floor) and leaving it (the first milestone) differ in kind.
+⚠ Dave's Bar is **inside** the lounge (its north exit), so *leaving the lounge* is the first arrival on Market Street — at
+alpha the only way out for anyone not a moderator.
+
+**Statutory awards** (recorded facts):
+
+| award | amount | fades |
+|---|---|---|
+| first arrival — the floor | 10 | never |
+| first walked into Dave's Bar | 2 | yes |
+| **first left the lounge** — the first arrival on Market Street | 3 | yes |
+| first reached Saxonberg (moderators only, at alpha) | 3 | yes |
+
+**Tropes that pay** — every counterparty a player; ⭐ *the Word Kept* counts when the business's owner is a player **other
+than you** (a runner keeping a contract with the bar pays; the bar's owner running his own job pays nothing — the
+same-account rule):
+
+| trope | role | amount | pays | weekly cap |
+|---|---|---|---|---|
+| the Gift | giver | 2 | every | 10 |
+| **Standing a Round** (new — tropes-slate § 6a) | giver | 3 | every | 9 |
+| the Word Kept (a finished runner job) | promiser | 3 | every | 15 |
+| Tending the Stranger | helper | 3 | every | 12 |
+| Seeing It Through (solo) | worker | 2 | every | 6 |
+| Making an Acquaintance | teller | 1 | once per other | 5 |
+
+All tropes together capped at **35 a week**.
+
+**Tropes that create debt** (the same counterparty rule; debt ceiling 35):
+
+| trope | debt |
+|---|---|
+| the Broken Promise (a runner job taken and abandoned) | 3 |
+| the Slight (to a player) | 1 |
+
+**Off the alpha schedule — no alpha content fires them:** Murder in Plain Sight, Sparing the Fallen and the Fair Fight (the
+lounge allows no combat, and no alpha venue holds a fight); Abandoning Ship (no ships); the blood Gift (no blood bank); the
+Courtesy (only ever toward NPCs). They join when content fires them.
+
+**The math** (steady state = weekly inflow × half-life ÷ ln 2, 14-day half-life):
+
+| who | weekly inflow | where they settle |
+|---|---|---|
+| a newcomer, week one | the floor 10 + milestones (bar 2, Market Street 3) | ~15, the milestones fading over a couple of months |
+| a casual regular — a gift, an introduction, a runner job | ~8 a week | ~10 + 23 = **~33** |
+| a fair dealer at the cap | 35 a week | ~10 + 101 = **~111** — about 11× the floor |
+
+⚠ **The sparse alpha is honest.** Most tropes need a second player; with a handful of people, standing comes mostly from
+milestones and the solo tropes, so the Consumer House starts near a headcount and spreads as people deal with each other.
+
+### Still to work out — in this order
+
+1. ✅ **How a trope row declares its standing write** — designed (§ *The schema*, above).
+2. ✅ **The pool and its split** — no pool (§ *Sizing*, above).
+3. ✅ **Receipts** — designed (§ *Receipts*, above).
+4. ✅ **Conflicts** — designed (§ *Conflicts*, above).
+5. ✅ **The entrenchment reading** — the law bounds, the chamber tunes (§ *Who sets the terms*); the constitution's
+   clarification is [OPEN].
 
 ## Cross-references
 

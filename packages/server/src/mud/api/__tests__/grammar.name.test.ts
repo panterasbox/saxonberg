@@ -91,3 +91,40 @@ describe('GrammarApi.rank and scoreAll', () => {
     ]);
   });
 });
+
+describe('GrammarApi.pathAmong and shortestSuffix (bodies D154, D155 — G-B8)', () => {
+  const PATHS = ['/compact/legislature', '/guild/moderators', '/world/testbed/assembly', '/x/vice-moderators'];
+
+  it('a trailing part names one path, by whole segments, case aside', () => {
+    expect(GrammarApi.pathAmong('moderators', PATHS)).toEqual({ kind: 'one', one: '/guild/moderators' });
+    expect(GrammarApi.pathAmong('guild/moderators', PATHS)).toEqual({ kind: 'one', one: '/guild/moderators' });
+    expect(GrammarApi.pathAmong('Guild/Moderators/', PATHS)).toEqual({ kind: 'one', one: '/guild/moderators' });
+    expect(GrammarApi.pathAmong('testbed/assembly', PATHS)).toEqual({ kind: 'one', one: '/world/testbed/assembly' });
+  });
+
+  it('a word starting / is a whole path, and names only itself', () => {
+    expect(GrammarApi.pathAmong('/guild/moderators', PATHS)).toEqual({ kind: 'one', one: '/guild/moderators' });
+    expect(GrammarApi.pathAmong('/moderators', PATHS).kind).toBe('none');
+  });
+
+  it('none, and a tie in the paths’ order', () => {
+    expect(GrammarApi.pathAmong('nothing', PATHS)).toEqual({ kind: 'none', offered: PATHS });
+    expect(GrammarApi.pathAmong('erators', PATHS).kind).toBe('none');
+    expect(GrammarApi.pathAmong('', PATHS).kind).toBe('none');
+    const two = ['/a/bill-3', '/b/bill-3'];
+    expect(GrammarApi.pathAmong('bill-3', two)).toEqual({ kind: 'tie', tie: two, titles: two });
+  });
+
+  it('the shortest suffix no other path ends with — the whole path when every part is shared', () => {
+    expect(GrammarApi.shortestSuffix('/compact/legislature/floor/bill-12', ['/compact/legislature/floor/bill-12'])).toBe('bill-12');
+    expect(
+      GrammarApi.shortestSuffix('/compact/legislature/floor/standing-act/bill-12', [
+        '/compact/legislature/floor/standing-act/bill-12',
+        '/guild/moderators/bill-12',
+      ]),
+    ).toBe('standing-act/bill-12');
+    expect(GrammarApi.shortestSuffix('/a/b', ['/a/b', '/c/a/b'])).toBe('/a/b');
+    // A suffix that only shares letters is not shared.
+    expect(GrammarApi.shortestSuffix('/guild/moderators', ['/guild/moderators', '/x/vice-moderators'])).toBe('moderators');
+  });
+});

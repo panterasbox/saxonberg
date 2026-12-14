@@ -101,12 +101,14 @@ suite('⚠ the body of a look — the regression the suite could not see', () =>
 });
 
 suite('9–11 · ⭐ the new part — anonymity is a channel setting', () => {
-  // ⚠ The drive's own player owns the channel: an ordinary player can
-  // `chat make`, which is the whole loop, with no wizard anywhere in it.
+  // ⚠ The drive's own player holds the channel: an ordinary player can
+  // `subject make` in their home and `chat on` it, which is the whole loop,
+  // with no wizard anywhere in it.
   const CH = `pres${Date.now().toString(36).slice(-6)}`;
 
   it('a player can make a channel and set its anonymity', async () => {
-    await bar.cmd(`chat make ${CH}`);
+    await bar.cmd(`subject make ${CH}`);
+    await bar.cmd(`chat on ${CH}`);
     const said = plain(await (await bar.cmd(`chat anonymity ${CH} forbid`)).said());
     expect(said).not.toMatch(/don't understand|Unknown chat subcommand/i);
     expect(said).toMatch(/name/i);
@@ -146,7 +148,7 @@ suite('9–11 · ⭐ the new part — anonymity is a channel setting', () => {
     // A cohort you were added to BY NAME has no anonymity to grant —
     // which is a reason to ignore the flag, not to refuse the message.
     const result = await bar.cmd('chat dm-nonesuch --anon hello');
-    expect(plain(await result.said())).toMatch(/shows who is speaking|No channel/i);
+    expect(plain(await result.said())).toMatch(/shows who is speaking|No channel|No subject you can read/i);
   });
 });
 

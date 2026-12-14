@@ -167,6 +167,7 @@ becomes a tagged `PrincipalRef`:
 | `committee` | `CompactApi.isCommitteeMember` | nobody passes — no office holder sits on every committee (wizard-axis D18); an organization-held extent resolves through the organization's chart, so the executive's committee passes its PM |
 | `owners` | the majority holder of an organization's cap table | only if the majority holder's own authority does |
 | `account` | the Compact character of the account a linked login names (`PlayerApi.accountOfLogin`) | nobody passes — it is a person, and no seat stands in |
+| `body-seat` | a body's own seat (`FloorApi.seatHolder` — its election's record; `null` while vacant), `{ body, house, caretaker }` | **its `caretaker`** (required, never itself a body seat) — a guild's charter: the appointing authority carries the duties only until the first election |
 
 ⭐ **A person by a linked login (`account`)** (archive D52): `{kind:
 account, twitch: <login>}` (or `google: <email>`) names whoever's account
@@ -176,6 +177,22 @@ login → account read is `PlayerApi.accountOfLogin`, shared with the Prime
 Minister's seat by rule (D53). ⚠ Name a public handle in content, never an
 email: the repo is public. Bobalu Smallberries Productions is headed this
 way.
+
+⭐ **A body's own seat (`body-seat`)** (bodies W10, D150; the owner's
+G-B3: *the elected Guild Master takes over admissions*): `{ kind:
+body-seat, body: <path>, house: <key>, caretaker: <PrincipalRef> }` is held
+by whoever holds that house's seat of the body (`FloorApi.seatHolder`,
+which takes no turn, walks nothing and asks no reader — it is read from
+inside the access gates); while the seat is vacant, by whoever satisfies
+the caretaker. An organization a body's seat heads is outside the
+executive's override exactly as one an elected office heads.
+
+⭐ **A membership seat reads and does not write** (bodies D149; the
+owner's R1). The organization leg of the title write test counts the
+organization's **staff** — `Organization.employsAsStaff`, a non-exited
+seat that is not `membership: true` — and its head; the read rule
+(`opensBooksTo`) still counts every seat. A guild's members read what the
+guild holds and write none of it: its pen is its head's.
 
 ⭐ **Staff follows the seat.** Because the authority *is* the office, a
 handover moves who may appoint **with no employment or roster record
@@ -869,14 +886,25 @@ of an employer the guild's `hiredBy` names **and** whose seat requires the
 guild back; refused (`hiring-roster-closed`) otherwise. ⚠ `openingsFor` and
 `holdersOf` still read live bodies only.
 
-**Shipped:** the Moderators' Guild (`/stuff/idea/Organization/the-moderators-guild`,
-the `terminus` pack, `office: guild-master`, `realm: ooc`) and its ad
+⭐ **The durable seat roll — `EmploymentApi.rollOf(organization, seat)`**
+(bodies W10, D127): the people of the roster's members as identity paths
+— the appointed, un-ended `hires` rows at the seat, unioned with live
+holders who have no row. The roster, the front page's *members* and a
+body's roll (`VoteApi.rollOf`, [votes.md](./votes.md)) all stand on it,
+so they agree; gated to the vote substrate.
+
+**Shipped:** the Moderators' Guild (`/guild/moderators` — its own root, the
+`/corpo/<firm>` shape, floor bodies D148; the `terminus` pack; headed by a
+`body-seat`, its body's elected Guild Master with the Clerk of the Courts'
+office as caretaker; `realm: ooc`; the claim members-only) and its ad
 (`/world/terminus/ads/moderators-guild`); the Constabulary's constable
 (headcount 5, `hiring: members`); Bobalu Smallberries Productions
 (`/stuff/idea/Business/bobalu-smallberries-productions`, `office: show-owner`, no
 premises, `banksAt: goodkin`) and its show moderator (headcount 3,
 `hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
-(and the company's account) — moving them is a data migration.
+(and the company's account) — moving one is a `hires` reset at deploy (the
+guild's move from `/stuff/idea/Organization/the-moderators-guild` was one,
+bodies R4).
 
 ⭐ **An appropriation opens a business's account** (D12): `treasury
 appropriate` to a business that has never traded opens its account by the

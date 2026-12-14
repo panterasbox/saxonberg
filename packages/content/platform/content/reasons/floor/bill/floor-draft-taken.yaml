@@ -1,0 +1,5 @@
+# `bill draft` / `bill amend` — a draft of that name is already in your home (§ The words).
+facts:
+  name: text
+says: "You already have a draft called {{ name }}."
+topic: shell.error

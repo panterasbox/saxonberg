@@ -17,7 +17,8 @@ import {
 import { Idea } from "../../../../lib/stuff/Idea";
 import { StuffApi } from "../../../../api/stuff";
 import { PartyApi, DEFAULT_FORMATION_PATH } from "../../../../api/party";
-import { ChatApi } from "../../../../api/chat";
+import { SubjectApi } from "../../../../api/subject";
+import type Subject from "../../../../lib/forum/Subject";
 import { type FormationPolicy } from "../../../../lib/combat/Formation";
 import { PartyMemberMixin } from "../../../../lib/party/PartyMember";
 import { AdvancementMixin } from '../../../../lib/advancement/Advancement';
@@ -38,7 +39,7 @@ function member(): TestMember {
 }
 
 /** An ad-hoc Party seeded through the real Api surface (`form` swallows
- * the mocked channel mint), with `captain` as captain + active. The
+ * the faked chat subject), with `captain` as captain + active. The
  * party's mutation surface is participant/subsystem-gated now, so the
  * test drives the same path production does. */
 async function seedParty(captain: TestMember, side = ""): Promise<Party> {
@@ -62,11 +63,10 @@ beforeEach(() => {
     { path: '/platform/idea/Party', class: '/platform/idea/Party', data: {} },
   ]);
   StuffApi.clearAll();
-  // Party chat is out of scope for the unit test — make form's channel
-  // mint a fast, swallowed no-op.
-  vi.spyOn(ChatApi, "createBoundChannel").mockRejectedValue(
-    new Error("no chat in unit test"),
-  );
+  // Party chat (the floor build, N4): the subject the party's chat is,
+  // made and closed by the party logic — faked at the subject seam.
+  vi.spyOn(SubjectApi, "makeFor").mockResolvedValue({} as Subject);
+  vi.spyOn(SubjectApi, "closeFor").mockResolvedValue(undefined);
 });
 
 describe("PartyApi — the combat seam (sideOf / areAllied)", () => {
@@ -150,6 +150,24 @@ describe("PartyApi — lifecycle", () => {
     // Heir leaves → empty ad-hoc party is destructed from the graph.
     await heir.leaveParty();
     expect(StuffApi.findByTemplatePath(path)).toBeUndefined();
+  });
+
+  it("⭐ keeps the party's chat at /home/<leader>/party, read by the party, and closes it at disband (N4)", async () => {
+    const founder = member();
+    const res = await founder.formParty("Vanguard", false);
+    if (!res.ok) throw new Error(res.reason);
+    const home = founder.getIdentityPath()!.split("/").pop();
+    const chat = `/home/${home}/party`;
+    expect(SubjectApi.makeFor).toHaveBeenCalledWith(
+      chat,
+      { title: "Vanguard", surfaces: { "open-chat": {} } },
+      { mode: "private", allow: [res.party.partyRef()] },
+    );
+    expect(res.party.getChannelRef()).toBe(chat);
+    expect(SubjectApi.closeFor).not.toHaveBeenCalled();
+    const gone = await founder.disbandParty();
+    expect(gone.ok).toBe(true);
+    expect(SubjectApi.closeFor).toHaveBeenCalledWith(chat);
   });
 
   it("forms an ad-hoc party as an Idea in the graph, founder active + captain", async () => {

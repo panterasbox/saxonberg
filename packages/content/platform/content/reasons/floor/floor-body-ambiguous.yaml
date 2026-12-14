@@ -1,0 +1,8 @@
+# `--in` naming a trailing part two or more bodies' paths end with (bodies
+# D122; the approved table: "‹word› names more than one body: ‹path›,
+# ‹path›. Give the path."). The paths sorted, joined by commas.
+facts:
+  word: text
+  paths: text
+says: "{{ word }} names more than one body: {{ paths }}. Give the path."
+topic: shell.error

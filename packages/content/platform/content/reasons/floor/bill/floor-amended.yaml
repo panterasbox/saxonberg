@@ -1,0 +1,7 @@
+# `bill amend` — a new draft from the version on the floor (§ The words).
+facts:
+  path: text
+  name: text
+  n: number
+says: "Drafted {{ path }} from bill {{ n }}. Write its changes, then `bill file {{ name }}`."
+topic: system

@@ -838,6 +838,13 @@ export class StreamLogic extends ApiLogic {
     }
   }
 
+  /** See {@link StreamApi.offerRealmLine} — every on-air host's crawl, as the caller worded it (floor D26). */
+  @CallSecurity(StreamApiCallers)
+  public offerRealmLine(line: { key: string; source: 'floor'; text: string }): void {
+    const now = Date.now();
+    for (const host of onAirHosts()) host.offerCrawlLine({ key: line.key, source: line.source, text: line.text }, now);
+  }
+
   /** @hook A hot reload destructs the singleton: its listeners go with it. */
   public override onDestruct(): void {
     for (const sub of [this.chatSub, this.reactionSub, this.verdictSub, this.officeSub]) sub?.unsubscribe();
@@ -1997,7 +2004,7 @@ async function readSplit(service: string): Promise<CapitalSplit | null> {
   const doc = await DocumentApi.read(`${SPLITS_ROOT}/${service}`);
   if (!doc) return null;
   try {
-    return CapitalSplit.parse(doc.getData() as Record<string, unknown>);
+    return new CapitalSplit(doc.getData() as Record<string, unknown>);
   } catch (err) {
     // @quiet a malformed split row is warned; the channel receives nothing until it is fixed
     console.warn(`StreamLogic: the ${service} split row is malformed:`, err);

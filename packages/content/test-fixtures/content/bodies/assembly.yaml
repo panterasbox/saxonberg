@@ -1,0 +1,23 @@
+# The Testbed Assembly's body (bodies plan D161) — a body of one house of
+# heads, its members the roll of the seat its holder keeps (`member`), its
+# head a seat the body keeps itself (the Chair, elected), no executive (its
+# passing enacts), the Clerk of the Courts attesting, every rule number its
+# own (out of `config`'s reach), its laws under its own path. Private: only
+# its people read its books. ⚠ TEST-ONLY.
+path: /world/testbed/assembly
+name: Testbed Assembly
+passes: 1
+laws: /world/testbed/assembly/rules
+attests: { office: clerk-of-the-courts }
+rule:
+  carryShare: 0.34
+  quorumShare: 0.34
+  buildPeriodSeconds: 3600
+  secondLapseSeconds: 86400
+  floorLapseSeconds: 604800
+  certifyWindowSeconds: 7200
+  seatVoteSeconds: 86400
+houses:
+  - key: members
+    roll: { position: member }
+    seat: { title: Chair, name: Chair of the Testbed Assembly }

@@ -1,0 +1,6 @@
+# `bill sign` / `bill veto` after the window closed — silence enacted it (§ The words).
+facts:
+  n: number
+  date: text
+says: "The window to act on bill {{ n }} closed {{ date }}."
+topic: shell.error

@@ -88,7 +88,7 @@ function fromStream(entry: Partial<RawSupport>): Promise<void> {
     service: 'twitch', channel: 'bobalu', kind: 'sub', supporterId: '111', supporterDisplay: 'wren_tv',
     money: { tier: '1000' }, at: AT, onAir: ON_AIR, ...entry,
   };
-  const split = CapitalSplit.parse(splitRow(raw.service));
+  const split = new CapitalSplit(splitRow(raw.service));
   if (split.channel !== raw.channel) return Promise.resolve();
   const m = raw.money;
   const product = m.prime ? 'prime' : m.sticker ? 'supersticker' : raw.kind;

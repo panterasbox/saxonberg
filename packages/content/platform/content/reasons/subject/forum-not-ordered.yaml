@@ -1,0 +1,6 @@
+# `forum mature` of a subject whose board is open, not ordered. The words
+# `forum mature` always said, now a row.
+topic: shell.error
+facts:
+  word: text
+says: "Only an ordered forum can be matured."

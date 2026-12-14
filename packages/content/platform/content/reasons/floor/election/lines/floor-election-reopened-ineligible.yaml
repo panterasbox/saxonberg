@@ -1,0 +1,5 @@
+# `election <house>` — the winner could no longer take the seat; nominations open again (owner, 2026-12-11).
+facts:
+  name: text
+says: "  {{ name }} can no longer take the seat. Nominations are open again."
+topic: system

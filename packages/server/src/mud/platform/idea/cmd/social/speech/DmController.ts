@@ -84,7 +84,7 @@ export default class DmController extends CommandController<DmModel> {
         .toSelf(
           Mml.fromMarkup(
             `\nToo many recipients (${targets.length}; max ${DM_MAX_RECIPIENTS}). ` +
-            `Use a chat channel for groups this size — try \`chat make <name>\`.\n`,
+            `Use a chat channel for groups this size — try \`subject make <name>\`, then \`chat on <name>\`.\n`,
           ),
         )
         .send();

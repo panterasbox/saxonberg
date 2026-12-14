@@ -249,7 +249,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
       await sendUntil(
         page,
         'chat join help',
-        page.getByText(/tuned in to help/i).first()
+        page.getByText(/tuned in to \/platform\/help/i).first()
       );
       await expect(page.getByText(/no way to send a thought/i)).toHaveCount(0);
     } finally {
@@ -340,12 +340,12 @@ test.describe('sandbox: the wardrobe crossing', () => {
       await sendUntil(
         inside.page,
         'chat join help',
-        inside.page.getByText(/tuned in to help/i).first()
+        inside.page.getByText(/tuned in to \/platform\/help/i).first()
       );
       await sendUntil(
         outside.page,
         'chat join help',
-        outside.page.getByText(/tuned in to help/i).first()
+        outside.page.getByText(/tuned in to \/platform\/help/i).first()
       );
 
       await runCommand(inside.page, 'go wardrobe');

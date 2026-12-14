@@ -204,7 +204,7 @@ rule, and it is **the same line Phase B draws**:
 | `transcripts` | the prior | ← **this slate** |
 | `beliefs` (who knows whom) | no surface exists | ⚠ **gap** |
 | `renown_events` | no surface, plus a trap (below) | ⚠ **gap** |
-| `participation_events` | **excluded by design** — "an **interactive** origin (a real player, never NPC / programmatic)" | ✅ answered |
+| `consumer_events` | **excluded by design** — "an **interactive** origin (a real player, never NPC / programmatic)" | ✅ answered |
 | `producer_events`, `positions`, `office_holders` | excluded — an NPC holds no office and stakes no conviction | ✅ answered |
 | `accountability_events` | derive-on-read from producers; nothing to seed | ✅ n/a |
 | `bank_ledger`, `parcels`, `chattel` | registry rows, seedable today | ✅ mostly |
@@ -271,7 +271,7 @@ local keys, without either having heard of the other.
 |---|---|---|
 | **Portable** | `transcripts`, chronicle **claims**, (conditionally) `disposition_events` | facts about **you** — true regardless of which world you stand in |
 | **Attestable, inert** | chronicle **deeds** | facts about a **world** — displayable and attributed, deriving nothing locally |
-| **Never** | `bank_ledger`, `parcels`, `chattel`, `renown`, `participation`, `producer`, `office_holders`, `contracts`, `accountability_events` | claims against a **specific registry** — importing them is counterfeiting |
+| **Never** | `bank_ledger`, `parcels`, `chattel`, `renown`, `consumer`, `producer`, `office_holders`, `contracts`, `accountability_events` | claims against a **specific registry** — importing them is counterfeiting |
 
 **The line: skill is in your hands; standing is in other people's heads.**
 Your competence walks through the door with you. Your reputation cannot,
@@ -467,7 +467,7 @@ it is the artifact a prospective player (or a partner institution) reads.
   [npc-behavior-slate](./npc-behavior-slate.md) — the cast/crowd split
 - [advancement-slate](../society/advancement-slate.md) — the deferred NPC-floor
   mediocrity knob this gives a mechanism to
-- [participation.md](../../subsystems/participation.md) +
+- [consumer.md](../../subsystems/consumer.md) +
   [influence.md](../../subsystems/influence.md) — the ledgers that
   exclude NPCs by design, and the shared *"seeding the log does not move
   the figure"* warning

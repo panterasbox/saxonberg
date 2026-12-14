@@ -370,7 +370,7 @@ subcommands:
     examples:
     - cmd: house roster
       note: The chart of the house you keep here
-    - cmd: house roster at the-moderators-guild
+    - cmd: house roster at moderators
       note: A guild's members, and what each said they want
     args:
     - name: organization

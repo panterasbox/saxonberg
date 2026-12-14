@@ -7,7 +7,7 @@ summary: >-
 purpose: |
   The read-side aggregate over `labor_events`. The row's `subject` is the
   author and `scope` is the Compact-wide `*`, which keeps the shape
-  identical to the renown and participation caches so the three roll up
+  identical to the renown and consumer caches so the three roll up
   through one seam.
 invariants:
   - >-

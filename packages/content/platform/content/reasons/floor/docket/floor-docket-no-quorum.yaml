@@ -1,0 +1,7 @@
+# `bill` — one house with no quorum, as part of a line (the requirements' transcript: `Labor: no quorum (0 of 6)`).
+facts:
+  house: text
+  present: text
+  total: text
+says: "{{ house }}: no quorum ({{ present }} of {{ total }})"
+topic: system

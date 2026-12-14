@@ -69,8 +69,6 @@ export enum Collections {
   Beliefs = 'beliefs',
   /** The Studio's composition catalogue — one row per authored blueprint. */
   Blueprints = 'blueprints',
-  /** Chat channels — one row per named channel, of three kinds. */
-  Channels = 'channels',
   /** Per-instance ownership of movable things: one row per owned object. */
   Chattel = 'chattel',
   /**
@@ -83,6 +81,13 @@ export enum Collections {
    * recorded as claims.
    */
   Chronicles = 'chronicles',
+  /** The materialized per-subject consumer standing — a rebuildable cache. */
+  Consumer = 'consumer',
+  /**
+   * The append-only active-bucket log: when someone was actually present and
+   * doing something.
+   */
+  ConsumerEvents = 'consumer_events',
   /** The template tree — every authored row the world is cloned from. */
   Content = 'content',
   /** The append-only gig lifecycle chain: posted, claimed, delivered, settled. */
@@ -111,17 +116,10 @@ export enum Collections {
    * to command views.
    */
   Documents = 'documents',
-  /** One row per board — the forum manifestation of a subject. */
-  ForumBoards = 'forum_boards',
   /** The reply tree: threads and posts, one row each. */
   ForumEntries = 'forum_entries',
   /** The forums' append-only audit and archive log. */
   ForumEvents = 'forum_events',
-  /**
-   * The linking spine: the subject a board, a channel or an article can all be
-   * about.
-   */
-  ForumSubjects = 'forum_subjects',
   /** One row per (entry, voter) — the vote, and the enforcement of one vote. */
   ForumVotes = 'forum_votes',
   /** The Google OAuth profile behind an account, stored apart from it. */
@@ -179,13 +177,6 @@ export enum Collections {
   ParcelEvents = 'parcel_events',
   /** The real-property title registry: who holds title to which extent. */
   Parcels = 'parcels',
-  /** The materialized per-subject participation standing — a rebuildable cache. */
-  Participation = 'participation',
-  /**
-   * The append-only active-bucket log: when someone was actually present and
-   * doing something.
-   */
-  ParticipationEvents = 'participation_events',
   /** Durable party mirrors — the crews that outlive a session. */
   Parties = 'parties',
   /**
@@ -193,8 +184,6 @@ export enum Collections {
    * delivered.
    */
   PlayerFrames = 'player_frames',
-  /** Held conviction — one row per stake somebody currently holds. */
-  Positions = 'positions',
   /**
    * The materialized per-(subject, scope) renown standing — a cache, and
    * disposable.

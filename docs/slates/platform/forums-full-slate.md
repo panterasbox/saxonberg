@@ -157,7 +157,7 @@ when the surface is lit (it is the subject's audience, which exists; every surfa
 | **Public** — anyone can find and read | the full conduct code; the Constabulary's reach alongside the owner's |
 
 **Actual reach — who DOES come — decides how much is owed.** Staffing scales with measured reach (distinct people who
-read or posted over a recent window; the participation ledger counts them), in thresholds set by law:
+read or posted over a recent window; the consumer ledger counts them), in thresholds set by law:
 
 | actual reach | owed |
 |---|---|

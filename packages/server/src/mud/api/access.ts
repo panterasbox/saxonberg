@@ -297,6 +297,55 @@ export class AccessApi {
   }
 
   /**
+   * ⭐ **May `person` read `path`?** — the one read rule, asked for somebody
+   * who is not acting (floor D22: a subject's audience is its readers, asked
+   * per person, so a chat line reaches exactly who may read the subject).
+   * ⭐ Gated to its callers (D219, floor audit #8): asked of anyone, it
+   * would tell who is in a private body or a guild's membership — the
+   * subject logic (a chat line's audience), the forum source (a viewer's
+   * rail) and the floor's logic (who is told of a bill).
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'),
+      SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'),
+      SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+    ),
+  )
+  public static async mayReadAs(person: Stuff, path: string): Promise<boolean> {
+    return ExecutionContextApi.runRoot(AccessApi, 'access.query', () => logic().mayRead(path), {
+      acting: { actor: person },
+      circleScope: OMNI_SCOPE,
+    });
+  }
+
+  /**
+   * ⭐ **Set the readers of a subject the code has just made** (floor S20,
+   * P24) — the same change {@link setReaders} makes, by the code that made
+   * the subject rather than its holder: a party's chat (private, its party
+   * allowed), a committee's channel. Gated to the subject logic, which calls
+   * it only for the path it has just written. A path that is not one throws.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'))
+  public static async setReadersFor(path: string, change: ReadersChange): Promise<void> {
+    return asAuthorityQuery(() => logic().setReadersFor(path, change));
+  }
+
+  /**
+   * ⭐ **Set the readers a pack's title claim states** (bodies plan B14,
+   * D153; the owner's G-B5) — the pack-side twin of {@link setReadersFor}:
+   * the installer, applying a `requires.title` entry with `readers:`, sets
+   * that mode on the claimed extent **only when the extent has no setting
+   * of its own** (merge-missing — a holder's later `title readers` is never
+   * overwritten by a reinstall). Gated to the installer, which passes only
+   * the installing pack's own claims.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'))
+  public static async setReadersForClaim(extent: string, mode: 'private' | 'public'): Promise<void> {
+    return asAuthorityQuery(() => logic().setReadersForClaim(extent, mode));
+  }
+
+  /**
    * Path-targeted title check: may `subject` perform `action` at `path`
    * in a path-addressed tree? Resolves the covering title through
    * `ParcelApi.ownerOf` (rung 1 a parcel, rung 2 the self-home, rung 3

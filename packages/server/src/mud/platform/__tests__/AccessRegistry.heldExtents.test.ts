@@ -105,7 +105,7 @@ describe("AccessApi.heldExtents", () => {
     vi.spyOn(GroupApi, "isMember").mockImplementation(
       async (key: string, ref: string) => ref === "managed:lounge" && key === "/platform/agent/Avatar/alice",
     );
-    vi.spyOn(EmploymentLogic.prototype, "holdsPosition").mockImplementation(
+    vi.spyOn(EmploymentLogic.prototype, "holdsStaffPosition").mockImplementation(
       (s: Stuff | null) => s?.getIdentityPath() === "/platform/agent/Avatar/staffer",
     );
     vi.spyOn(EmploymentApi, "holdsAuthority").mockImplementation(

@@ -5,9 +5,10 @@
  *
  * `onCreate` warms the materialized aggregate read-cache
  * (`LaborStanding.warm()` — so the first reads are populated) and
- * then installs the ingestion tap(s) + the real-time recompute
- * schedule on the {@link LaborLogic} singleton. The tap/schedule
- * state (subscription + schedule handles) stays on the Logic — it is
+ * then installs the real-time recompute schedule on the
+ * {@link LaborLogic} singleton. No ingestion tap is armed any more
+ * (floor D28: labor has no faucet at go-live). The schedule state stays
+ * on the Logic — it is
  * entangled with the Logic's module internals and its hot-reload
  * re-assertion — so the install methods live there, their gates
  * widened to admit this singleton (P3's fallback arm).
@@ -23,10 +24,10 @@ import { StuffApi } from '../../../api/stuff';
 import type { VetoResult } from '../../../lib/errors';
 import type { EvictionContext } from '../../../lib/stuff/Stuff';
 
-const ProducerStandingsBase = Idea;
+const LaborStandingsBase = Idea;
 
-export default class LaborStandings extends ProducerStandingsBase {
-  /** Residency veto — the warm + taps; a culled singleton re-arms nothing. */
+export default class LaborStandings extends LaborStandingsBase {
+  /** Residency veto — the warm + schedule; a culled singleton re-arms nothing. */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
   }
@@ -43,8 +44,8 @@ export default class LaborStandings extends ProducerStandingsBase {
   }
 
   /**
-   * Warm the aggregate cache, then arm the taps + recompute schedule
-   * (all idempotent). Public so a pack go-live can re-warm.
+   * Warm the aggregate cache, then arm the recompute schedule
+   * (idempotent). Public so a pack go-live can re-warm.
    */
   public async warm(): Promise<void> {
     await LaborStanding.warm();
@@ -55,7 +56,6 @@ export default class LaborStandings extends ProducerStandingsBase {
       '/platform/idea/api/labor',
       () => new LaborLogic(),
     );
-    logic.installEngagementTap();
     logic.installRecomputeSchedule();
   }
 }

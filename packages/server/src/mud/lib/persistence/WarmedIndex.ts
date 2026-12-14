@@ -7,7 +7,7 @@
  * whole collection and replaces the map, a `cached()` that hands it out,
  * and a `putCached`/`removeCached` pair the writer keeps in step as it
  * posts. `AccountBalance`, `SupplyAggregate` and the three standings —
- * renown, producer, participation — were character-for-character the same
+ * renown, producer, consumer — were character-for-character the same
  * three methods.
  *
  * ## Why the shape exists at all
@@ -21,7 +21,7 @@
  *
  * ⚠ **And the index is never authoritative.** Every one of these
  * collections is itself a derived cache over an append-only log
- * (`bank_ledger`, `renown_events`, `participation_events`): dropping the
+ * (`bank_ledger`, `renown_events`, `consumer_events`): dropping the
  * collection and replaying the log reproduces it exactly. This index is
  * therefore a cache over a cache, and that is why a cold read returning
  * the neutral value is correct rather than alarming.

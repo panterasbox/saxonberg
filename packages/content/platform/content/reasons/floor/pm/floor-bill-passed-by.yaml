@@ -1,0 +1,9 @@
+# `bill <n>` — a body with no executive: where the executive's line stands,
+# the passing that enacted it, on the day its last certification came
+# (bodies D158; the owner's G-B2: "Passed by the ‹body›, 19 Teliminus;
+# enacted.").
+facts:
+  body: text
+  date: text
+says: "  Passed by the {{ body }}, {{ date }}; enacted."
+topic: system

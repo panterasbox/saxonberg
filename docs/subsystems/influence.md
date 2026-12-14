@@ -5,7 +5,7 @@ three stocks — **consumer** (play), **labor** (make), and **capital**
 (fund) — three dimensions of every member, each earned and spent
 independently. This doc covers the cross-stock substrate, the **labor**
 faucet, and the **conviction** spend half. The two halves of the consumer
-stock have their own docs: [participation.md](./participation.md) (the
+stock have their own docs: [consumer.md](./consumer.md) (the
 quantity faucet + the `engagement × renown` projection) and
 [renown.md](./renown.md) (the quality measure). The labor faucet's
 authorship input lives in [provenance.md](./provenance.md).
@@ -17,16 +17,24 @@ standing (the same review): `InfluenceApi` is **`StandingApi`**, and
 `ConsumerApi`, `ProducerApi` and `CapitalApi` are folded into it — see
 [standing-ledger.md](./standing-ledger.md).
 
-This build ships the labor faucet (measured standing only — it feeds no
-vote yet) and the conviction substrate (Api + tests, no verb). The ballot,
-the chambers, and the capital faucet are deferred.
+⭐ **At go-live only two things confer standing** (the floor build, G16,
+D28): the **consumer grant** (one per account, at its first character's
+first arrival — [consumer.md](./consumer.md)) and **capital**
+(build-4's faucet). The two taps that minted consumer participation and
+labor from every command are deleted; renown and authorship keep every
+writer and reader. So the labor stock below is a mechanism with **no
+faucet**: nothing writes `producer_events` but the test harness. Each stock
+weighs a house of the legislature — the Capital, Labor and Consumer
+Houses ([floor.md](./floor.md)); conviction — how a held position weighs —
+is the vote substrate's standing count ([votes.md](./votes.md) § The
+settings).
 
 ## `lib/standing/` — one home
 
 The standing value objects share one directory, `lib/standing/`:
-`Band`, `InfluenceStanding`, `ParticipationEvent`/`ParticipationStanding`
+`Band`, `InfluenceStanding`, `ConsumerEvent`/`ConsumerStanding`
 (consumer), `RenownEvent`/`RenownStanding` (renown), `LaborEvent`/
-`LaborStanding` (labor), `Position`/`ConvictionTally` (conviction),
+`LaborStanding` (labor),
 plus `AuthoringEvent` and `CreditRouting` (provenance). They are **one
 system** — how contribution and conduct become standing. Named `standing`
 (not `influence`) because the value objects already *are* `*Standing`, and
@@ -190,7 +198,7 @@ imports `StandingApi` (its `subscribableFields` read standing), so an
 import back — or to `PlayerApi`, which reaches `Avatar` through
 `PlayerLogic` — closes a module cycle. The capability is therefore an
 interface, `AccountScoped` in `lib/standing/AccountScoped.ts`, which
-`api/influence` already depends on and which depends on nothing.
+`api/standing` already depends on and which depends on nothing.
 
 ⚠ Narrowing is a `typeof` guard on a private static rather than
 `MixinApi.isX`, because no mixin owns account ownership — it is a fact
@@ -199,10 +207,16 @@ invent a subsystem concept nothing else needs. The guard is confined to
 one method so there is exactly one place to change if that stops being
 true.
 
-## The labor stock (the make faucet)
+## The labor stock (the make faucet — switched off)
 
-An author earns labor standing from **engagement their released content
-draws** — others spending time with what they built.
+An author was to earn labor standing from **engagement their released
+content draws** — others spending time with what they built. ⚠ **The
+faucet is off** (floor D28): `LaborLogic.installEngagementTap` and its
+arming call are deleted, so no dispatch writes a row. `StandingApi.append('labor', …)`
+stays (the test harness stages history through it), `CreditRouting` stays
+with no production caller (authorship's reader for labor credit, for when
+labor has a faucet), and the log, the aggregate and the formula below are
+unchanged — the shape a future faucet writes into.
 
 ```
 CommandDispatchedEvent ─► CreditRouting.resolve ─► labor_events ─► producer ─► InfluenceStanding
@@ -223,7 +237,7 @@ CommandDispatchedEvent ─► CreditRouting.resolve ─► labor_events ─► p
   weight-scaled attributed-bucket count. Drop it, replay the log, get
   identical standings. Its pass re-scores only the authors whose rows
   changed and its decay is applied at read — participation's shape
-  (participation.md § The pass scores who changed).
+  (consumer.md § The pass scores who changed).
 - **`StandingApi`** (`api/standing.ts`) → **`LaborLogic`**
   (`platform/idea/api/LaborLogic.ts`, `/platform/idea/api/labor`): `append('labor', …)` /
   `recompute('labor')` / `laborOf(authorId)` / `standingOf(authorId, 'labor')` /
@@ -241,127 +255,92 @@ The per-Player → User rollup (the franchise-gate sum, the Sybil anchor) is
 **not stored** — production doesn't dilute under a sum, so banking stays
 per-Player; the rollup is a deferred franchise-gate read.
 
-### The shared signal + the `restrictSubscribe` pair
+### The dispatch event keeps its lock (floor D35)
 
-Labor reuses the consumer's `CommandDispatchedEvent` (the recognized,
-interactive dispatch from `CommandGiverMixin._emitInputEcho`) — no second
-signal. The payload now carries two **optional** fields,
-`locationTemplatePath` and `actorIdentityPath` (the giver's location's
-templatePath + the giver's own identity — the person, never the lineage
-every player body shares; db-performance W1), read at the fire block; the consumer tap ignores them, so its
-participation rows are byte-identical whether present or not.
+Both taps on `CommandDispatchedEvent` are gone, but the event still fires
+and still has a listener: a settling `Ship` counts the acts aboard her. Its
+receive side stays locked — `ConsumerLogic.lockDispatchEvent` (was
+`installDispatchTap`, minus the subscription) holds the
+`restrictSubscribe` claim at boot and admits the ship — because an
+open-subscribe dispatch event would be a snooping channel on private
+commands ([consumer.md](./consumer.md)). The payload lost
+`locationTemplatePath` and `actorIdentityPath`, which only the labor tap
+read.
 
-Both `ConsumerLogic.installDispatchTap` and `LaborLogic.installEngagementTap`
-assert the **same full pair** `restrictSubscribe(KIND, ConsumerLogic,
-LaborLogic)`. This is load-bearing: `restrictSubscribe` clobbers the
-policy with the latest call's list and its owner-guard refuses a subset, so
-a single-class re-assert (after HMR, in any order) would silently evict the
-other tap. Asserting the full pair from both makes every re-assert the full
-set (a dedicated regression test guards it). The engagement tap routes credit
-via `CreditRouting.resolve(location)` and credits each share's author
-**unless `author === actor`** (the **A≠P** self-credit exclusion — engaging
-your own content earns you nothing).
+## Conviction (the spend half) → [votes.md](./votes.md)
 
-## Conviction (the spend half)
+A holder's position on a bill, weighing their standing by how long it has
+been held — a linear ramp a changed answer restarts — **is a ballot on the
+bill version's vote**, counted by standing: see [votes.md](./votes.md)
+§ The settings and § The count by standing (`HouseCount`), and § The
+conviction store, folded in. The floor build (W1) deleted `ConvictionApi`,
+`Position`, `ConvictionTally` and `positions`; what this doc still owns is
+the read the count weighs with: `StandingApi.standingOf`, and the roll
+`StandingApi.rollOf(stock)` — every account's Compact character with
+standing in the stock, read as the world (gated to `VoteLogic` and
+`FloorLogic`; floor D13, D41). A scan of the `users` rows: the accounts are
+the roll's domain. The floor reads each stock's roll once per walk and
+keeps it until the next (floor W8, D102); every standing write bumps
+`StandingApi.revision()`, which the floor keeps, so a standing change makes
+its next read walk (floor D108; [floor.md](./floor.md) § Reconcile on read).
 
-A holder commits standing toward a target (a bill / question); the **weight
-that commitment carries is derived from how long it has been held unbroken**
-(a linear ramp), never stored — so conviction rewards sustained commitment,
-and a flip restarts the clock. No verb consumes it yet (the chambers are
-population-deferred); this is the substrate + its tested clock seam.
+⭐ **Staged standing** (floor D31): `StandingApi.stageStandingForTest(subject,
+stock, scalar | null)` (`@TestOnly`) sets the figure `standingOf` answers
+first for that subject and stock — any stock, since capital has no faucet
+on this branch and labor none at go-live — held in a `#` static, **memory
+only, lost at a restart**. The wire harness reaches it as
+`stageStanding(handle, stock, scalar)` (`POST /auth/test-standing`).
 
-- **`Position`** (`positions`) — one row per `{subject, stock, target}`;
-  `{yea, nay, since, realSince}`. `subject` is the holder's durable
-  `templatePath` (the same key `StandingApi.standingOf` reads). No stored
-  weight is authoritative.
-- **`ConvictionTally`** — the immutable per-house bill number.
-- **`ConvictionApi`** (`api/conviction.ts`) → **`ConvictionLogic`**
-  (`platform/idea/api/ConvictionLogic.ts`, `/platform/idea/api/conviction`): `hold` / `flip` /
-  `drop` / `abstain` / `positionOf` / `tally` / `quorumWeight`. Every method
-  takes an optional `now` (real-time MS) defaulting to the wall clock — the
-  deterministic clock seam the tests drive. Gated
-  `FromModule('/api/conviction#ConvictionApi')`.
-
-The math:
-
-- `conviction = clamp01((now − realSince) / buildPeriod)` — a linear ramp
-  0→1 over one build period. A **new** position or a **net-direction flip**
-  (re)starts `realSince`; a same-direction re-hold keeps building. `flip`
-  swaps yea/nay and resets the clock; `drop` deletes the row.
-- `tally(stock, target)` = `Σ standingOf(holder, stock).scalar × conviction
-  × (yea − nay)` over the target's positions — the decision number.
-  **Full weight / no pool** (each position spends the holder's *whole*
-  standing scalar; `hold` never consults a holder's other targets) and
-  **non-fungible** (partitioned by `stock` — the three houses tally
-  independently; a consumer stake and a labor stake on one target are
-  distinct rows).
-
-  **Why no pool** (graduated from the cooperative slate, 2026-09): a
-  reservoir is a *simulated* scarcity stacked on a real one — attention —
-  and a budget turns politics into portfolio management, which is
-  swing-voter leverage moved one level up. No-pool is also what keeps the
-  system scale-invariant: `support = tally / totalStanding(stock)`, so
-  doubling everyone's standing doubles both sides and absolute magnitude
-  never appears anywhere; a reservoir reintroduces absolute numbers and a
-  permanent tuning burden. ⚠ The draft constitution's Art. IV §2/§7 and
-  the Schedule's `influence.cap_curve` / `regen_rate` still describe a
-  reservoir; the shipped, entrenched rule is this one.
-
-  **Why the weight is a fading number times a growing one** (graduated
-  from the legal-code slate's *The vote as spectacle*, 2026-09): the
-  tally multiplies **standing, which decays in real time** (all three
-  stocks — `participation.decayHalfLife`, `producer.decayHalfLife`,
-  renown's half-lives) by **conviction, which only builds**. Two
-  consequences fall out unaided: the obvious exploit dies — park a
-  position, walk away, return at maximum conviction, and find your
-  standing decayed out from under it, so **conviction rewards patience,
-  never absence**; and every chamber is structurally a chamber of the
-  currently present — veterans who left cannot hold the floor, and
-  nobody had to design a term limit.
-
-### Present vs absent (quorum) — abstain
-
-The **existence** of a `Position` row means the holder **cast a vote**
-(counts toward quorum); absence means **not voting** (absent). An
-**`abstain`** is a present, net-zero stake (`yea = nay = 0`): it counts for
-quorum at the holder's **full standing** but contributes 0 to the decision —
-so a founder with a supermajority can decline to take a side without starving
-quorum. `quorumWeight(stock, target)` = `Σ standingOf(holder, stock).scalar`
-over every present position (directional or abstain) — the participation
-numerator a passage rule measures against the total possible. Quorum presence
-is **conviction-independent** (you don't build conviction to show up);
-conviction scales only the decision weight. The constitution (draft Art. IV)
-sets the quorum-against-full-count rule this encodes.
+The reasoning that graduated with conviction holds unchanged: **full weight,
+no pool** (each position spends the holder's whole standing; a budget turns
+politics into portfolio management, and scale-invariance — every share is
+of the house's total — keeps absolute numbers out of it), **non-fungible**
+(each house counts its own stock), and **a fading number times a growing
+one** (standing decays, the ramp only builds — so conviction rewards
+patience, never absence, and every chamber is a chamber of the currently
+present). ⚠ What changed: the ramp is on the **game** clock, and there is no
+abstention (floor G6) — quorum is the standing of everyone holding support
+or oppose.
 
 ## The `standing` self-view
 
 `platform/idea/cmd/social/people/StandingController.ts` — a zero-arg, self-only,
 read-only self-view (afforded by `PersonaMixin`, sibling to `chronicle`).
-Renders all three stocks as **bands** — **Play** (`consumer`, with its
-participation + regard inputs described qualitatively), **Make** (`producer`),
-**Fund** (`capital`, "not yet earnable") — keyed on the actor's durable
-`templatePath`. Bands throughout, never raw scalars (D6).
+Renders all three stocks as **bands**, keyed on the actor's durable
+`templatePath`. Bands throughout, never raw scalars (D6). Since the floor
+build (G15) the Play line is a row, *Play: the grant only*
+(`standing-play-grant`); Make is *Make: none yet* (`standing-make-none`)
+while the account's labor is zero (`InfluenceStanding.isNone()`) and
+*Make (creation): <band>.* once an office's merit award has given it some
+(floor D109). The presence-and-regard line under Play is dropped (D55 —
+with no played bucket written it told everyone they had not shown up).
+**Fund** is the capital ledger's band and alpha units (`StandingApi.fundLine`);
+`--ledger` / `--held` read the capital ledger.
 
 ## Tuning (AppSettings, no code defaults)
 
-- `producer.bucketSeconds` / `producer.decayHalfLife` — the labor
+- `labor.bucketSeconds` / `labor.decayHalfLife` — the labor
   faucet's bucket width + real-time recency half-life (mirror participation).
-- `conviction.buildPeriodSeconds` — the linear conviction ramp period.
+- `conviction.buildPeriodSeconds` — the linear conviction ramp period, in
+  game seconds (read by the floor's count).
 - `influence.bandThresholds` — **reused**, stock-agnostic band cutoffs.
 
-New `Collections`: `labor_events`, `producer`, `positions`. The
+New `Collections`: `labor_events`, `labor` (`positions` retired by the
+floor build). The
 entrenched invariants (engagement-only labor formula, full-weight/no-pool,
 non-fungible, derive-don't-track / rebuildable) are **code, never keys**.
 
 ## Deferred (named, not built)
 
-The **ballot / chambers / 2-of-3 / delegation** (population-deferred); the
-**capital** faucet (Twitch intake); the **labor team / co-authorship
+**Delegation** (population-deferred) — the ballot, the chambers and the
+two-of-three passage shipped with the floor build ([floor.md](./floor.md));
+the **capital** faucet (build-4); a **labor faucet** at all, and the **labor team / co-authorship
 split** (the weighted `CreditShare[]` vector + the richer team-sandbox +
 explicit `release` action); the **second-order engagement** quality
-enrichment (register D2); the per-Player → User franchise rollup; a
-conviction verb. Labor feeds **no vote** this build — measured standing
-only.
+enrichment (register D2); the per-Player → User franchise rollup. The
+conviction verb is the floor's `bill support|oppose|drop`. Labor weighs
+the Labor House, which has no weight at go-live (no faucet) and so no
+quorum.
 
 
 ## The standing witness
@@ -398,7 +377,7 @@ is therefore a no-op.
 
 This is the trap that made a correctly-seeded character still read
 `dormant` through a whole live drive of the S1 build. The same holds for
-`participation` and `producer`. `transcripts` and `disposition_events`
+`consumer` and `producer`. `transcripts` and `disposition_events`
 are the opposite — they derive on read straight from the log, so seeded
 rows are live as soon as the fold runs.
 
@@ -411,9 +390,8 @@ default): `ConsumerLogic.standingOf` and `LaborLogic.standingOf` ask
 standing reads `renownOf` inside, so a stranger asking for a public
 standing whose renown is private is refused `renown-kept-private`.
 `standingForAccount` is the account's characters' and the system's only.
-The raw logs (`StandingApi.eventsFor('consumer'|'labor', …)`/`RenownApi.eventsFor`) and
-`ConvictionApi.positionsOf` (stakes) are fixed to the subject or the
-system (`standing-not-yours`); the tally and the quorum read each holder's
-weight as the world (`ConvictionLogic.weightOf`, `AccessApi.asWorld`), as
-does the Compact lock (`compactLockOf`). See [access.md § `isReader`](./access.md).
+The raw logs (`StandingApi.eventsFor('consumer'|'labor', …)`/`RenownApi.eventsFor`)
+are fixed to the subject or the system (`standing-not-yours`); a house's roll
+reads each member's weight as the world (`StandingApi.rollOf`, `AccessApi.asWorld`),
+gated to the counts that weigh with it. See [access.md § `isReader`](./access.md).
 `6a8386634f..HEAD`.

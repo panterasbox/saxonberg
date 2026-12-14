@@ -1,0 +1,15 @@
+# The Capital House — the organization through which the Speaker of the
+# Capital House holds the pen over the house's namespace,
+# /compact/legislature/capital (floor S17, D25; constitution S.2): the claim
+# in this pack's `title:` names it, and its appointing authority is the
+# Speaker's elected seat, so the pen follows whoever the house elects with
+# no write. While the seat is vacant nobody holds it — an elected seat has
+# no appointer whose holder carries its duties.
+#
+# No positions: the house's acts are its members' and its Speaker's.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: office
+    office: speaker-capital-house
+  name: "the Capital House"

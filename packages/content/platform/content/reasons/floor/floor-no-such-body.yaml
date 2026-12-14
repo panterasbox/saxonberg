@@ -1,0 +1,7 @@
+# An act or a read naming a body there is no `body` document for — a path
+# with no declaration answers this, never a fallback (bodies D121; the
+# approved table: "There is no body called ‹word›.").
+facts:
+  word: text
+says: "There is no body called {{ word }}."
+topic: shell.error

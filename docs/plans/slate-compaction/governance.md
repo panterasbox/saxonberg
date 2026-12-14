@@ -7,7 +7,7 @@ ORIGINAL file's. Original saved under the scratch dir `governance/orig/`
 for diffing. Code was verified in `packages/server/src/mud/**`,
 `packages/server/src/schema/*.yaml` and `packages/content/platform/**`;
 the docs read against were `governance.md`, `civics.md`, `access.md`,
-`influence.md`, `participation.md`, `renown.md`, `forums.md`, `press.md`,
+`influence.md`, `consumer.md`, `renown.md`, `forums.md`, `press.md`,
 `chat.md`, `banking.md`, `parcel.md`, `docs/compact/governance/draft-constitution.md`,
 `docs/compact/governance/founding-charter.md`, `docs/polity-decision-register.md`,
 and the sibling slates `legal-code`, `record-integrity`,
@@ -23,7 +23,7 @@ Five things a reviewer should know first:
    office-shaped sections are pointers now. Two SHIPPED · UNDOCUMENTED
    *whys* surfaced, both homed outside my list → **Handoff** (the no-pool
    rationale → `influence.md`; the `engagement × renown` product rationale
-   → `participation.md`, which today cites the slate for it).
+   → `consumer.md`, which today cites the slate for it).
 2. **The coordinator's ruling — a section the draft constitution
    restates is SHIPPED · DOCUMENTED with the constitution as the doc —
    accounts for most of the cut.** Every such cut names the Article. The
@@ -66,15 +66,15 @@ Five things a reviewer should know first:
 each replaced by a one-line pointer, because outside documents cite the
 headings (`founding-charter.md` → *§ Founding vs. amendment*,
 `polity-decision-register.md` → *§ Institutions are private actors* +
-*§ How territory is held*, `participation.md` → the consumer thesis,
+*§ How territory is held*, `consumer.md` → the consumer thesis,
 `governance.md` → the slate at large). The code that decided every class
 below: `lib/governance/Office.ts` + `OfficeHolder.ts` +
 `platform/idea/OfficeRegistry.ts` + `api/compact.ts` +
 `cmd/governance/office.yaml` (the Office substrate);
 `lib/standing/{Position,ConvictionTally,InfluenceStanding,ProducerEvent,
-ParticipationEvent,RenownStanding}.ts` + `platform/idea/api/{Conviction,
+ConsumerEvent,RenownStanding}.ts` + `platform/idea/api/{Conviction,
 Producer,Consumer}Logic.ts` (the influence substrate — `positions`,
-`producer_events`, `participation_events`, `renown_events` in
+`producer_events`, `consumer_events`, `renown_events` in
 `src/schema/`); `lib/forum/Board.ts` (`organizer: 'ordered'`) +
 `ForumsLogic.readArgumentLens` (the argument-map); `AccessRegistry.
 holdsPrimeMinister` (the PM backstop); `cmd/banking/reserve.yaml`
@@ -92,8 +92,8 @@ locality/group treasury beyond the municipal budget account.
 - `### Law 1 — Stake is not stock` → the provision, the no-lawyer why and the gets/never-gets bullets (190–202, 13) — doc: [draft constitution] Art. I §1, Art. VIII §2; the preamble's three-floor test carries *"can you operate this without a lawyer"*. The wording-discipline paragraph + closing quote (204–210) KEPT (doctrine)
 - `## Influence` intro *"assigned to a member and spent via voting"* (243–244, 2) — stale under no-pool; replaced by a pointer covering the three cut subsections
 - `### Three types, one per chamber, non-fungible` (247–273, 27) — code: `InfluenceStanding.stock ∈ consumer|producer|capital`, `ConvictionLogic.tally` partitioned by `stock` (three houses tally independently); doc: `influence.md § The three-stock output contract`, `§ Conviction` (*non-fungible* named as an entrenched invariant); Art. III §§1–2
-- `### Three kinds of contribution` (275–315, 41) — code: `ProducerLogic` (engagement-only draw, `A≠P` self-credit exclusion), `ConsumerLogic.standingOf` (`engagement × renown`); doc: `influence.md § The producer stock`, `participation.md`; the *code measures the measurable, humans judge the unmeasurable* split is Art. III §7
-- `### The faucets are decayed accumulators with hard rate caps` (472–485, 14) — code: `ParticipationEvent` find-or-skip `{subject, bucket}`, `RenownStanding` `receptionValence × ln(1 + Σ)`, `ProducerEvent` `{author, actor, bucket}`; doc: `participation.md` l.62, `renown.md` l.151, `influence.md § The producer stock` (*anti-inflation*) + *standing is a rate, not a total* (`influence.md § The formula: sum`)
+- `### Three kinds of contribution` (275–315, 41) — code: `ProducerLogic` (engagement-only draw, `A≠P` self-credit exclusion), `ConsumerLogic.standingOf` (`engagement × renown`); doc: `influence.md § The producer stock`, `consumer.md`; the *code measures the measurable, humans judge the unmeasurable* split is Art. III §7
+- `### The faucets are decayed accumulators with hard rate caps` (472–485, 14) — code: `ConsumerEvent` find-or-skip `{subject, bucket}`, `RenownStanding` `receptionValence × ln(1 + Σ)`, `ProducerEvent` `{author, actor, bucket}`; doc: `consumer.md` l.62, `renown.md` l.151, `influence.md § The producer stock` (*anti-inflation*) + *standing is a rate, not a total* (`influence.md § The formula: sum`)
 - `### Two merit channels` → the producer merit-pay bullet + its four sub-bullets (606–626, 21) — doc: Art. III §7 restates it item for item (producer only · minted and capped by the legislature · evaluated by competence · recusal · sub-decisive · public rationale · justiciable). ⚠ Unbuilt — cut under the constitution ruling, and named in `Left`. The consumer bullet (594–604) KEPT (see Uncertain); *Why the producer bank isn't a power-pump* + the asymmetry summary KEPT
 - `## The legislature — three co-equal chambers` body (647–684, 38) — doc: Art. IV §§1–3 (co-equal houses, majority of houses, one central floor, no originating house, per-house splittable voting); code: `positions` rows keyed `{subject, stock, target}` — a member's three stocks on one target are three rows
 - `### Near-empty chambers — abstain, full-count, fall back` (688–720, 33) — doc: Art. IV §3 (a house below `vote.quorum` abstains; passage against the full count; sub-viability → the caretaker floor) + Art. XI / `founding-charter.md` (the self-binding completion). Code: `ConvictionApi.abstain` is the position-level abstain only; house-level abstention has no code — carried by the constitution
@@ -169,7 +169,7 @@ locality/group treasury beyond the municipal budget account.
 - `### The franchise is the deepest power — and who holds it` (who measures the contribution that becomes the votes; box it from three sides)
 - `## Parties & delegation` intro (elections stripped out ⇒ parties lose their function) + `### Parties are delegation brands` + `### The design stance`
 - `### A hill, not a wall — and the hill *is* the game` (the friction stack IS the political gameplay)
-- `## Engagement — the substrate every guardrail rests on` (whole, incl. the 2026-07-31 correction box — *delegation relieves you of attention, not of presence*; standing decays with inactivity is shipped, `participation.md`)
+- `## Engagement — the substrate every guardrail rests on` (whole, incl. the 2026-07-31 correction box — *delegation relieves you of attention, not of presence*; standing decays with inactivity is shipped, `consumer.md`)
 - `## Deliberation` intro (Robert's Rules rations a serial floor the medium lacks)
 - `### Code-first enforcement` → the surveillance thesis (*a blueprint for legitimate surveillance*)
 - `### Rule-of-law enforcement — the mudcopping fix` (fusion → wiz abuse; the independent-prosecutor lean is Art. V §5)
@@ -191,7 +191,7 @@ locality/group treasury beyond the municipal budget account.
 - `### The reserve as central bank` → *The reserve is the only mint … every coin that enters is a legislative appropriation* — the mint chokepoint shipped (`banking.md`, `postTransaction`, `reserve mint` behind `requiresGovernor`) but the Governor mints by fiat; there is no appropriation gate. Half true; kept whole (one bullet)
 - `### Capital pools; influence individuates` — *influence individuates* shipped (standing keyed on the identity path); *capital pools at several levels* partly: person + organization accounts exist (`bank_accounts` `{owner, bank}`), the municipal budget account is a locality treasury of sorts (`civics.md` `Government.treasury` → `/world/terminus/budget`), a group treasury does not exist. Kept
 - `### The authorial subdivision is the shared coordinate` → the first paragraph — content ✓ (Locality / address), influence ✓ (`ProducerEvent.zonePath`, `CreditRouting` — `provenance.md`), capital ✗ (no reserve → locality seeding); and *zones give ownership + permissions (ownerGroup / accessGroups)* is stale — ownership is parcel title now (`parcel.md`). Kept (one mixed paragraph)
-- `### The consumer fault line — engaged consumption` — the two-axes product shipped and is documented (`participation.md`), the cooperative-wide scope shipped (`scope = '*'`, `participation.md` l.73), but **`participation.md` cites this slate for the thesis** and does not itself carry the *why* of the product form (popularity contest vs idle grind). Kept, NOT cut; the paragraph is in Handoff so it can be cut once inserted. The bylaw + two-guards paragraphs are unbuilt (D4)
+- `### The consumer fault line — engaged consumption` — the two-axes product shipped and is documented (`consumer.md`), the cooperative-wide scope shipped (`scope = '*'`, `consumer.md` l.73), but **`consumer.md` cites this slate for the thesis** and does not itself carry the *why* of the product form (popularity contest vs idle grind). Kept, NOT cut; the paragraph is in Handoff so it can be cut once inserted. The bylaw + two-guards paragraphs are unbuilt (D4)
 - `### Where it lives` (Amendment) — *the integrity branch attests the canonical text* is Art. VII §2 / XIII; *an amendment routes through the judiciary's dual-key greenlight before going live* is in **no** article and is the same open pre-ship/post-hoc question. Kept
 - `## Buildable now — the stake-ledger slice (v1)` — *tracking the two markers (lifetime total + current recurring rate)* is the reservoir design; under no-pool the ledger records buckets per patron and the two markers become chronicle honor + standing rate. *Identity binding rides the auth-providers keystone* — that keystone **shipped** (Twitch co-equal login + account linking, `connection.md`, `TwitchProfile.ts`); the dono/sub webhook did not (no EventSub `channel.subscribe` / cheer handler anywhere — only the chat reader). Kept whole; `Left` re-worded accordingly
 - `## Open problems` → *Delegation guardrails* (the cap is retracted, above) · *Deliberation — three-surface model settled* (the argument-map surface design shipped and the comms handoff happened — `forums.md` owns both organizers; convergence tuning stays open) · *The producer-contribution metric — how to weight is undesigned* (usage-weighting shipped; only D2 quality is open) · *Archives / integrity* (the same open thing as `record-integrity-slate` — kept in both) · *Employment & labor economics — moved to the economy slate* (see finding 5: the mediocrity margin did not move). Each kept; each partly answered
@@ -212,7 +212,7 @@ locality/group treasury beyond the municipal budget account.
 
   (The second sentence is from the kept `### And passage is scale-invariant anyway`, folded in so the insert is one paragraph; that section stays in the slate because the passage rule itself is unbuilt.)
 
-- → `participation.md` § The pipeline (or a short *Why the product* paragraph after the intro) — the rationale `participation.md` today cites the slate for, verbatim from the KEPT `### The consumer fault line` (2628–2632). Cut it from the slate once inserted:
+- → `consumer.md` § The pipeline (or a short *Why the product* paragraph after the intro) — the rationale `consumer.md` today cites the slate for, verbatim from the KEPT `### The consumer fault line` (2628–2632). Cut it from the slate once inserted:
 
   > The **product** is the point. Reputation alone is a *popularity contest*
   > (charisma wins, presence doesn't); engagement alone is an *idle-farm /
