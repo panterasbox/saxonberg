@@ -1430,7 +1430,6 @@ Steamer.fuelDebtKg = 0
 SteepableMixin.steepsInto = 0
 Stock.purchasing = 0
 Stock.stockLines = 0
-Stock.tradeOnly = 0
 StoreBookMixin.storePath = 0
 StoreMixin.acceptsLiveGoods = 0
 StoreMixin.acceptsPoolKeys = 0
