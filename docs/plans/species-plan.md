@@ -576,6 +576,14 @@ re-classed and stripped of sentinels (kinds name classes; bee and silkworm move 
 its own). `lint:species-classes` armed: a–c at 0, d at the measured ceiling. *Acceptance:* the golden reproduces except
 the listed retirements; `rows:diff` shows only class and removed-sentinel lines; every touched pack's vitest green.
 *Commit:* one (`refactor(species): capabilities, as materials did`) — not separable (race.md D15).
+✅ **Done** (`1c7c6d77b4`). Ten mixins (Gait omitted, D20), nine classes as D3 — no capability moved; the cricket
+fixture stays `Animal` (a minded arthropod), the whale and bullfrog are `AquaticAnimal`, the hog and the equids `Domesticate`.
+Decided: the animal six feeds became the `Animal` class's initializer (the `Mind` default is `[]`) so `kind/insect` can
+extend `kind/animal` without inheriting a key its class drops; `breeding` went to `Phenology`, `circadianBand` stays on the
+base (plants state it); the base is not TS-`abstract` (Material's precedent; 230 test sites); the shade extends `kind/animal`
+and so keeps all five sense channels (D3's vision+hearing needs it off that kind — W3); a kind with `Senses` and no `smell`
+channel smells nothing (mk-iv). Gate (d) 420, (e) 25. Golden diff = the listed retirements only. ⚠ Surprise: the sentient
+field was also a **beat param** a trope filters on (`murder-in-plain-sight`), renamed with it.
 
 **W2 — the roster and the bodies** (D17). Renames, retirements, four new rows, six sizes, anatomy; `char-gen.yaml` to
 eight; Augie → orc (row, keyword, description), Mara's path; the porter fixture → trollius (drive step 15); the P26 test
