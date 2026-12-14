@@ -60,8 +60,11 @@ export class ConnectionApi {
    * Run one inbound message from `socketId` in its lane, on a fresh
    * root frame carrying the socket's circle scope.
    *
-   * **Two lanes.** Ordinary messages process in arrival order, so a
-   * player's commands cannot overtake each other. A prompt reply
+   * **Two lanes, per account.** Ordinary messages process in arrival
+   * order across every socket of one account (a guest, or a socket
+   * before login, is its own lane), so a player's commands cannot
+   * overtake each other even from a second tab. A lane forgets itself
+   * when its last message settles, so a closed socket leaves nothing. A prompt reply
    * (`prompt-response` / `prompt-cancel`) rides a second lane: it is
    * addressed by `promptId` rather than by position — an interrupt,
    * which is what a prompt is — and a command awaiting a prompt cannot
@@ -88,11 +91,6 @@ export class ConnectionApi {
     run: () => Promise<void>,
   ): void {
     logic().sequenceInbound(socketId, messageType, run);
-  }
-
-  /** Drop a closed socket's lanes. Called on disconnect. */
-  public static clearInboundSequencing(socketId: string): void {
-    logic().clearInboundSequencing(socketId);
   }
 
   /**

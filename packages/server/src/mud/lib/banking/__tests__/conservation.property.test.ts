@@ -1,0 +1,340 @@
+/**
+ * ⭐⭐ The conservation property test (money-sweep D10) — the object-layer
+ * proof that value moves only by a declared mint or drain.
+ *
+ * Seeded sequences of operations from {@link OPERATIONS} run against the
+ * real ledger (over the in-memory store), sequentially and as racing
+ * batches. After every step the value in the world is computed
+ * **independently of the audit** — by replaying the ledger's own rows, never
+ * through `fullReconcile` — and checked against what the operations
+ * declared. Every wave of the money sweep adds its rows to the table; this
+ * is the W0 skeleton: transfer, mint, drain, first touch, and the racing
+ * pairs the ordering of postings (D1) answers.
+ *
+ * ⚠ The completeness guard runs in WARN mode until W8: a `BankingApi`
+ * static in neither the operations table nor {@link READS} is listed, not
+ * failed. W8 turns it into a failure.
+ */
+
+import "../../../../test-bootstrap";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { BankingApi } from "../../../api/banking";
+import { AppApi } from "../../../api/app";
+import { PlayerApi } from "../../../api/player";
+import { AppSettingKeys } from "../../config/AppSettings";
+import { ExecutionContextApi } from "../../../api/execution-context";
+import { Idea } from "../../stuff/Idea";
+import { Money } from "../Money";
+import { Account } from "../Account";
+import AccountBalance from "../AccountBalance";
+import { Refusal } from "../../errors";
+import { Collections } from "../../../../backend/PersistenceManager";
+import { makeStuffAtPath, withRootContext } from "../../security/__tests__/test-setup";
+import { col, installBankingHarness, teardownBankingHarness } from "./banking-test-harness";
+
+const DAVE = "/platform/agent/Avatar/dave";
+const IFFY = "/platform/agent/Avatar/iffy";
+
+class TestOwner extends Idea {
+  static _mixinName = "TestOwner";
+}
+
+const currency = (): string => BankingApi.compactCurrency();
+const zm = (minor: number): Money => Money.of(minor, currency());
+
+/** One acting body per path for the test's life (a path is a singleton). */
+const actors = new Map<string, TestOwner>();
+
+async function asActor<T>(path: string, fn: () => Promise<T>): Promise<T> {
+  let actor = actors.get(path);
+  if (!actor) {
+    actor = makeStuffAtPath(() => new TestOwner(), path);
+    actors.set(path, actor);
+  }
+  return withRootContext(null, "conservation.property.test", () => {
+    ExecutionContextApi.tagActingAuthor(actor!);
+    return fn();
+  });
+}
+
+/** A small seeded generator (mulberry32) — a failing seed replays exactly. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ───────────────────────────── the world ───────────────────────────── */
+
+interface World {
+  /** The two people's own accounts, by owner path. */
+  people: Record<string, string>;
+  /** Bare accounts the faucet and the drain touch. */
+  bare: string[];
+  /** Fresh ids handed out by first touch. */
+  fresh: number;
+}
+
+async function buildWorld(): Promise<World> {
+  const bank = BankingApi.defaultCustodianBank();
+  const people: Record<string, string> = {};
+  for (const who of [DAVE, IFFY]) {
+    people[who] = await asActor(who, () => BankingApi.ensureVenueAccount(who, bank, "", currency()));
+  }
+  return { people, bare: ["acct-a", "acct-b"], fresh: 0 };
+}
+
+/* ─────────────────────── value, computed independently ─────────────────────── */
+
+interface Replay {
+  /** Each real account's balance, replayed from the ledger rows. */
+  balances: Map<string, number>;
+  /** Σ over every real account. */
+  total: number;
+  /** Σ mint legs − Σ drain legs, from the same rows. */
+  issued: number;
+}
+
+function replayLedger(): Replay {
+  const balances = new Map<string, number>();
+  let issued = 0;
+  for (const row of col(Collections.BankLedger).values()) {
+    const from = String(row.fromAccount);
+    const to = String(row.toAccount);
+    const amount = Number(row.amount);
+    if (Account.isSentinel(from)) issued += amount;
+    else balances.set(from, (balances.get(from) ?? 0) - amount);
+    if (Account.isSentinel(to)) issued -= amount;
+    else balances.set(to, (balances.get(to) ?? 0) + amount);
+  }
+  let total = 0;
+  for (const v of balances.values()) total += v;
+  return { balances, total, issued };
+}
+
+/** Every invariant the ledger owes after any step, given what the steps declared. */
+function assertConserved(declared: number, label: string): void {
+  const replay = replayLedger();
+  // Value moved only by the declared mints and drains.
+  expect(replay.total, `${label}: Σ balances`).toBe(declared);
+  expect(replay.issued, `${label}: Σ issued`).toBe(declared);
+  // The cache is the ledger's replay, and nothing is below the floor.
+  for (const [accountId, balance] of replay.balances) {
+    expect(AccountBalance.cachedBalance(accountId), `${label}: cache of ${accountId}`).toBe(balance);
+    expect(balance, `${label}: ${accountId} below zero`).toBeGreaterThanOrEqual(0);
+  }
+  // One account row per account; one supply row for the currency, agreeing.
+  const ids = [...col(Collections.BankAccounts).values()].map((r) => String(r.accountId));
+  expect(new Set(ids).size, `${label}: duplicate account rows`).toBe(ids.length);
+  const supply = [...col(Collections.BankSupply).values()].filter((r) => r.currency === currency());
+  if (declared !== 0 || supply.length > 0) {
+    expect(supply.length, `${label}: supply rows`).toBe(1);
+    expect(Number(supply[0]!.minted) - Number(supply[0]!.drained), `${label}: supply row`).toBe(declared);
+  }
+}
+
+/* ───────────────────────────── the operations ───────────────────────────── */
+
+/**
+ * One operation: run it, return the value it DECLARES it created (+) or
+ * destroyed (−). A refusal declares nothing. Each wave adds rows here.
+ */
+type Operation = (world: World, rand: () => number) => Promise<number>;
+
+const amountFrom = (rand: () => number): number => 1 + Math.floor(rand() * 500);
+
+/** A refusal declares nothing; anything else is a failure of the test. */
+async function refusable(run: () => Promise<number>): Promise<number> {
+  try {
+    return await run();
+  } catch (err) {
+    if (err instanceof Refusal || /holds less than|balance under/.test(String(err))) return 0;
+    throw err;
+  }
+}
+
+const OPERATIONS: Record<string, Operation> = {
+  mint: async (w, rand) => {
+    const n = amountFrom(rand);
+    const to = w.bare[Math.floor(rand() * w.bare.length)]!;
+    await BankingApi.mint(to, zm(n), "property");
+    return n;
+  },
+  drain: (w, rand) =>
+    refusable(async () => {
+      const n = amountFrom(rand);
+      const from = w.bare[Math.floor(rand() * w.bare.length)]!;
+      await BankingApi.drain(from, zm(n), "property");
+      return -n;
+    }),
+  transfer: (w, rand) =>
+    refusable(async () => {
+      const [from, to] = rand() < 0.5 ? [DAVE, IFFY] : [IFFY, DAVE];
+      const n = amountFrom(rand);
+      await asActor(from, () => BankingApi.transfer(w.people[from]!, w.people[to]!, zm(n), "property"));
+      return 0;
+    }),
+  "first touch": async (w, rand) => {
+    const n = amountFrom(rand);
+    const id = `acct-fresh-${w.fresh++}`;
+    w.bare.push(id);
+    await BankingApi.mint(id, zm(n), "property");
+    return n;
+  },
+};
+
+/** Fund the two people so a transfer has something to move. */
+async function fundPeople(w: World): Promise<number> {
+  await BankingApi.mint(w.people[DAVE]!, zm(1000), "property");
+  await BankingApi.mint(w.people[IFFY]!, zm(1000), "property");
+  return 2000;
+}
+
+/* ─────────────────────── the completeness guard ─────────────────────── */
+
+/**
+ * `BankingApi` statics that move no money (reads, lookups, and account
+ * bookkeeping that posts nothing). A posting door is NEVER listed here — it
+ * goes in {@link OPERATIONS}.
+ */
+const READS: ReadonlySet<string> = new Set([
+  "compactCurrency", "money", "balanceOf", "moneySupply", "entriesFor", "latestDayOf",
+  "rebuildBalance", "recomputeSupply", "rewarm", "myAccountAt", "accountsOf", "accountIdsOf",
+  "primaryAccountIdOf", "corpoKeyOf", "ownerKeyOf", "bankFor", "canSettle", "quoteSettle",
+  "cashOnHand", "activeCredential", "escrowBalanceOf", "defaultCustodianBank", "branchOf",
+  "custodianOf", "profitAndLoss", "reconcile", "fullReconcile", "priceIndex", "reserveDashboard",
+  "treasuryAccountId", "ensureVenueAccount", "ensureCorpoTreasury", "openAccount", "linkAccount",
+  "unlinkAccount", "discardScopeOverlay", "enrollCircle",
+]);
+
+/** The doors covered so far — the operations table plus the racing pairs below. */
+const COVERED: ReadonlySet<string> = new Set([
+  ...Object.keys(OPERATIONS).filter((k) => k !== "first touch"),
+  "escrowHold",
+  "reconcilePerpetual",
+  "payTerms",
+]);
+
+/* ───────────────────────────────── tests ───────────────────────────────── */
+
+describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
+  beforeEach(() => {
+    actors.clear();
+    installBankingHarness();
+  });
+  afterEach(() => teardownBankingHarness());
+
+  for (const seed of [1, 7, 42, 1337, 9001]) {
+    it(`seed ${seed}: a sequence of operations moves value only by what it declares`, async () => {
+      const rand = seeded(seed);
+      const world = await buildWorld();
+      let declared = await fundPeople(world);
+      assertConserved(declared, "funded");
+      const names = Object.keys(OPERATIONS);
+      for (let step = 0; step < 40; step++) {
+        const name = names[Math.floor(rand() * names.length)]!;
+        declared += await OPERATIONS[name]!(world, rand);
+        assertConserved(declared, `seed ${seed} step ${step} (${name})`);
+      }
+      // A positive control: the sequence really moved money between people.
+      const transfers = [...col(Collections.BankLedger).values()].filter((r) => r.kind === "transfer");
+      expect(transfers.length).toBeGreaterThan(0);
+    });
+
+    it(`seed ${seed}: racing batches of operations conserve just the same`, async () => {
+      const rand = seeded(seed);
+      const world = await buildWorld();
+      let declared = await fundPeople(world);
+      const names = Object.keys(OPERATIONS);
+      for (let batch = 0; batch < 6; batch++) {
+        const ops = Array.from({ length: 8 }, () => names[Math.floor(rand() * names.length)]!);
+        const results = await Promise.all(ops.map((name) => OPERATIONS[name]!(world, rand)));
+        declared += results.reduce((a, b) => a + b, 0);
+        assertConserved(declared, `seed ${seed} batch ${batch} (${ops.join(", ")})`);
+      }
+    });
+  }
+
+  it("the completeness guard (WARN until W8): every BankingApi static is an operation or a read", () => {
+    const statics = Object.getOwnPropertyNames(BankingApi).filter(
+      (name) => !["length", "name", "prototype"].includes(name) &&
+        Object.getOwnPropertyDescriptor(BankingApi, name)?.value instanceof Function,
+    );
+    expect(statics.length).toBeGreaterThan(0);
+    const uncovered = statics.filter((s) => !COVERED.has(s) && !READS.has(s)).sort();
+    if (uncovered.length > 0) {
+      console.warn(
+        `conservation.property: ${uncovered.length} BankingApi door(s) not yet in the ` +
+          `operations table (fails from W8): ${uncovered.join(", ")}`,
+      );
+    }
+  });
+});
+
+describe("⭐⭐ the order of postings (money-sweep D1) — racing pairs", () => {
+  beforeEach(() => installBankingHarness());
+  afterEach(() => teardownBankingHarness());
+
+  it("⭐ #209: 25 concurrent first-touch mints leave one supply row, one account row each, cache = replay", async () => {
+    const houses = Array.from({ length: 25 }, (_, i) => `acct-house-${i}`);
+    // And five first touches of ONE account at once — the find-or-create
+    // that used to make a row per racer.
+    const shared = Array.from({ length: 5 }, () => "acct-shared");
+    await Promise.all([...houses, ...shared].map((id) => BankingApi.mint(id, zm(100), "opening")));
+    const accountRows = [...col(Collections.BankAccounts).values()].map((r) => String(r.accountId));
+    for (const id of [...houses, "acct-shared"]) {
+      expect(accountRows.filter((a) => a === id), id).toHaveLength(1);
+    }
+    expect(AccountBalance.cachedBalance("acct-shared")).toBe(500);
+    assertConserved(3000, "#209");
+  });
+
+  it("⭐ two whole-balance spends from one account: one posts, one refuses insufficient-funds", async () => {
+    await BankingApi.mint("acct-shop", zm(1000), "harness");
+    const [first, second] = await Promise.allSettled([
+      BankingApi.payTerms("acct-shop", "acct-supplier", zm(1000), "terms"),
+      BankingApi.payTerms("acct-shop", "acct-other", zm(1000), "terms"),
+    ]);
+    const outcomes = [first!, second!];
+    expect(outcomes.filter((o) => o.status === "fulfilled")).toHaveLength(1);
+    const refused = outcomes.find((o) => o.status === "rejected") as PromiseRejectedResult;
+    expect(refused.reason).toBeInstanceOf(Refusal);
+    expect((refused.reason as Refusal).reason).toBe("insufficient-funds");
+    expect(AccountBalance.cachedBalance("acct-shop")).toBe(0);
+    assertConserved(1000, "whole-balance spends");
+  });
+
+  it("two escrow holds that the issuer can cover only once: one holds, one refuses, one escrow row", async () => {
+    await BankingApi.mint("acct-issuer", zm(600), "harness");
+    const results = await Promise.all([
+      BankingApi.escrowHold("acct-issuer", "c-1", zm(400)),
+      BankingApi.escrowHold("acct-issuer", "c-1", zm(400)),
+    ]);
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(results.filter((r) => !r.ok && r.reason === "insufficient-funds")).toHaveLength(1);
+    const escrowId = Account.escrowAccountFor("c-1");
+    const rows = [...col(Collections.BankAccounts).values()].filter((r) => r.accountId === escrowId);
+    expect(rows).toHaveLength(1);
+    assertConserved(600, "escrow holds");
+  });
+
+  it("two treasury touches at once buy the perpetual's shortfall once", async () => {
+    const current = AppApi.setting.bind(AppApi);
+    vi.spyOn(AppApi, "setting").mockImplementation((k: string) =>
+      k === AppSettingKeys.reserveMoneyPerActiveMember ? "10" : current(k),
+    );
+    vi.spyOn(PlayerApi, "activeMemberCount").mockResolvedValue(3);
+    const [a, b] = await Promise.all([
+      BankingApi.reconcilePerpetual(currency()),
+      BankingApi.reconcilePerpetual(currency()),
+    ]);
+    expect(a!.minted + b!.minted).toBe(a!.target);
+    expect(BankingApi.moneySupply(currency()).minor).toBe(a!.target);
+    assertConserved(a!.target, "perpetual");
+  });
+});

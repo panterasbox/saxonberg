@@ -49,6 +49,7 @@ import type { Slotted } from "../../../lib/slot/Slotted";
 import type { Slottable } from "../../../lib/slot/Slottable";
 import type { ParcelOwner } from "../../../lib/parcel/ParcelRecord";
 import { Placement, Placements } from '../../../lib/spatial/Placement';
+import { SerialQueue } from "../../../lib/SerialQueue";
 
 const PersistableApiCallers = SecurityPolicies.FromModule(
   "/api/persistable#PersistableApi",
@@ -741,7 +742,7 @@ async function captureAtShutdownImpl(): Promise<ShutdownCaptureReport> {
   const t0 = Date.now();
   // A capture already queued for a record finishes first: the sweep's
   // write of that record must land after it, not beside it.
-  await Promise.allSettled([...recordWrites.values()]);
+  await recordWrites.allSettled();
   const queue: Stuff[] = [];
   for (const stuff of StuffApi.findByMixin('PersistableMixin')) {
     if (!MixinApi.isPersistable(stuff)) continue;
@@ -1245,7 +1246,7 @@ async function captureImpl(host: Stuff, key?: string): Promise<void> {
   const prepared = await prepareCapture(host, key);
   if (!prepared) return;
   try {
-    await serialRecordWrite(prepared.id, () => writeRecords([prepared]));
+    await recordWrites.run(prepared.id, () => writeRecords([prepared]));
     savedAgain(prepared.record.scope);
   } catch (err) {
     // ⭐ A refused save is TOLD (persistence-model D10): a diagnostic, and the
@@ -1427,21 +1428,11 @@ const SHUTDOWN_PREPARE_CONCURRENCY = 6;
 /** Records per shutdown `saveMany`. */
 const SHUTDOWN_WRITE_CHUNK = 25;
 
-/** Runtime: the in-flight record write per `(scope, owner)` — the queue {@link serialRecordWrite} keeps. */
-const recordWrites = new Map<string, Promise<void>>();
-
-/** Run `write` after any earlier write of the same record has settled — two captures of one record land in order. */
-function serialRecordWrite(id: string, write: () => Promise<void>): Promise<void> {
-  const prior = recordWrites.get(id) ?? Promise.resolve();
-  const mine = prior.catch(() => undefined).then(write);
-  recordWrites.set(id, mine);
-  void mine
-    .finally(() => {
-      if (recordWrites.get(id) === mine) recordWrites.delete(id);
-    })
-    .catch(() => undefined);
-  return mine;
-}
+/**
+ * Runtime: the record writes per `(scope, owner)`, in order — two captures
+ * of one record land in the order they were asked for.
+ */
+const recordWrites = new SerialQueue();
 
 async function materializeImpl(host: Stuff, key?: string): Promise<void> {
   if (optedOutOfPersistence(host)) return; // guest / opted-out host
@@ -1770,7 +1761,7 @@ export class PersistableLogic extends ApiLogic {
     }
     for (const row of rows) {
       const owner = row.getOwner();
-      await serialRecordWrite(`${scope}\u0000${owner}`, async () => {
+      await recordWrites.run(`${scope}\u0000${owner}`, async () => {
         // Read inside the queue and change ONE entry's level: a capture
         // that landed first is the base for every other reserve.
         const fresh = await PersistedRecord.findByScopeAndOwner(scope, owner);

@@ -186,6 +186,21 @@ from nowhere) **throws** — a programmatic conservation breach (the
 crafting/containment discipline: contract violations are exceptions, not
 boolean flags). The throw is pure (runs before persistence, DB or not).
 
+⭐⭐ **Postings are ordered, per currency** (money-sweep D1). The whole of a
+posting — the floor read, the rows, each account's find-or-create, the
+supply bump — runs as one section of a `SerialQueue` keyed by the posting's
+currency (`postings` in `BankingLogic`), so two postings of one currency
+never interleave: the floor reads a cache nobody is mid-way through
+changing, a first touch creates exactly one row, and the cache is the
+ledger's replay. In process, not a Mongo `$inc` — the world is one process
+and this is the single writer. A caller that must read and post as one
+step (the perpetual rule's check-then-mint, an escrow account's first hold)
+opens the section itself and calls `postWithin`, which never re-enters the
+queue. ⚠ A section is innermost: it never awaits another queue. A posting
+the floor refuses throws `Refusal('insufficient-funds')` — a lost race
+reads like any short balance. Proved by
+`lib/banking/__tests__/conservation.property.test.ts`.
+
 The **sentinels** (`lib/banking/Account.ts`) are non-account counterparties
 with no balance row: `Account.ISSUANCE` (mint source / drain sink — the only
 counterparty that moves supply) and `Account.CASH_BRIDGE` (deposit source /

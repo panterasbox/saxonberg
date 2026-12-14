@@ -67,6 +67,7 @@ import type { Containable } from "../../../lib/spatial/Containable";
 import type { Stackable } from "../../../lib/stuff/Stackable";
 import { Currency } from "../../../lib/banking/Currency";
 import { SecurityApi } from '../../../api/security';
+import { SerialQueue } from "../../../lib/SerialQueue";
 
 const BankingApiCallers = SecurityPolicies.FromModule("/api/banking#BankingApi",
 );
@@ -721,23 +722,28 @@ async function reconcilePerpetualImpl(
   const activeMembers = await PlayerApi.activeMemberCount();
   // The dial is whole zorkmids a member; the target is minor (D14).
   const target = BankingApi.money(perMember).minor * activeMembers;
-  const outstanding = await laneOutstandingImpl(currency, "perpetual");
-  let minted = 0;
-  if (active() && target > outstanding) {
-    const treasury = await treasuryAccountIdImpl(currency);
-    minted = target - outstanding;
-    await postTransaction("mint", [
-      {
-        currency,
-        from: Account.ISSUANCE,
-        to: treasury,
-        amount: minted,
-        memo: `perpetual: ${activeMembers} active member(s) at ${perMember}`,
-        category: "perpetual",
-      },
-    ]);
-  }
-  return { currency, activeMembers, target, outstanding: outstanding + minted, minted };
+  // ⚠ Check-then-mint is one section of the ledger's order (D1): two
+  // treasury touches at once must not both read the same shortfall and
+  // both buy it.
+  return postings.run(currency, async () => {
+    const outstanding = await laneOutstandingImpl(currency, "perpetual");
+    let minted = 0;
+    if (active() && target > outstanding) {
+      const treasury = await treasuryAccountIdImpl(currency);
+      minted = target - outstanding;
+      await postWithin("mint", [
+        {
+          currency,
+          from: Account.ISSUANCE,
+          to: treasury,
+          amount: minted,
+          memo: `perpetual: ${activeMembers} active member(s) at ${perMember}`,
+          category: "perpetual",
+        },
+      ]);
+    }
+    return { currency, activeMembers, target, outstanding: outstanding + minted, minted };
+  });
 }
 
 /**
@@ -1807,6 +1813,17 @@ async function escrowHoldImpl(
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.escrowHold: amount must be positive");
   }
+  // ⚠ The balance check, the escrow row's first creation and the hold are
+  // one section of the ledger's order (D1).
+  return postings.run(amount.currency, () => escrowHoldWithin(fromAccountId, contractId, amount));
+}
+
+/** {@link escrowHoldImpl}'s body — inside the currency's {@link postings} section. */
+async function escrowHoldWithin(
+  fromAccountId: string,
+  contractId: string,
+  amount: Money,
+): Promise<EscrowHoldResult> {
   if (balanceMinor(fromAccountId) < amount.minor) {
     return { ok: false, reason: "insufficient-funds" };
   }
@@ -1842,7 +1859,7 @@ async function escrowHoldImpl(
     await row.save();
     AccountBalance.putCached(escrowId, 0, amount.currency);
   }
-  const txId = await postTransaction("escrow-hold", [
+  const txId = await postWithin("escrow-hold", [
     {
     currency: amount.currency,
       from: fromAccountId,
@@ -2430,8 +2447,47 @@ async function issueCardImpl(
  * Returns the minted `txId` (empty when offline — no rows written) so a
  * consumer's own event chain can reference its money legs (the contract
  * events' `txId` link).
+ *
+ * ⭐⭐ **Ordered** (money-sweep D1): the whole posting — the floor read, the
+ * rows, every account's find-or-create, the supply bump — runs as one
+ * section of {@link postings}, keyed by the posting's currency, so no two
+ * postings of one currency ever interleave. A caller that must read and
+ * post as one step (the perpetual rule, an escrow account's first hold)
+ * opens its own section and calls {@link postWithin} inside it.
  */
-async function postTransaction(
+function postTransaction(
+  kind: LedgerKind,
+  legs: LedgerLeg[],
+  opts: { locality?: string | null } = {},
+): Promise<string> {
+  return postings.run(legs[0]?.currency ?? "", () => postWithin(kind, legs, opts));
+}
+
+/**
+ * ⭐⭐ **The ledger's order** (money-sweep D1) — one section per currency.
+ *
+ * Every posting runs inside `postings.run(currency, …)`, so the floor reads
+ * a cache no other posting is mid-way through changing, an account's or the
+ * supply's first row is created exactly once, and the cache equals the
+ * ledger's replay. Per currency, not per account: a posting's legs share one
+ * currency (the no-crossing rule), a per-account scheme would need lock
+ * ordering across legs, and conservation is already one domain per currency.
+ * In process, not a Mongo `$inc`: the world is one process and this is the
+ * single writer, and an atomic store write would bypass the persistence
+ * manager's save hooks.
+ *
+ * ⚠ Innermost, always: a section here never awaits another queue, and never
+ * calls {@link postTransaction} (it would wait on itself) — it calls
+ * {@link postWithin}.
+ */
+const postings = new SerialQueue();
+
+/**
+ * The body of a posting — ONLY ever called inside a {@link postings} section
+ * for the legs' currency (by {@link postTransaction}, or by a caller that
+ * holds the section already). See {@link postTransaction}.
+ */
+async function postWithin(
   kind: LedgerKind,
   legs: LedgerLeg[],
   opts: { locality?: string | null } = {},
@@ -2486,9 +2542,15 @@ async function postTransaction(
     if (delta >= 0) continue;
     const held = balanceMinor(accountId);
     if (held + delta < 0) {
-      throw new Error(
-        `BankingLogic.postTransaction: account '${accountId}' holds ${held} and ` +
-          `the posting takes ${-delta} — no account goes below zero (the floor)`,
+      // A lost race reads like any short balance (money-sweep D1): worded.
+      throw new Refusal(
+        "insufficient-funds",
+        { amount: Money.of(-delta, legs[0]!.currency).render() },
+        {
+          message:
+            `BankingLogic.postTransaction: account '${accountId}' holds ${held} and ` +
+            `the posting takes ${-delta} — no account goes below zero (the floor)`,
+        },
       );
     }
   }
@@ -2596,7 +2658,10 @@ function defaultCategory(kind: LedgerKind): PnlCategory {
   }
 }
 
-/** Find-or-create a real account's row, apply a signed delta, keep the cache. */
+/**
+ * Find-or-create a real account's row, apply a signed delta, keep the cache.
+ * Exact only inside the posting's {@link postings} section (first touch).
+ */
 async function applyDelta(
   accountId: string,
   delta: number,
@@ -2614,32 +2679,13 @@ async function applyDelta(
 }
 
 /**
- * The per-currency write queue for {@link bumpSupply}.
- *
- * ⚠⚠ **`bumpSupply` is read-modify-write across an `await`, and that is a
- * race.** Nine businesses opening their accounts during one boot posted nine
- * mints concurrently; every one of them ran `find` before any of them ran
- * `save`, every one found nothing, and every one created its own row — six
- * `bank_supply` documents for a single currency, and a money supply that read
- * a fraction of what had been minted.
- *
- * It never showed before because minting was RARE: a hand-typed
- * `reserve mint` and nothing else. Opening capital made it the common case
- * on the first boot of any world, which is exactly when nobody is watching.
- *
- * A promise chain per currency is the whole fix here: `postTransaction` is
- * the sealed, in-process, single-writer chokepoint, so serializing its
- * aggregate write against itself makes find→save atomic without inventing a
- * persistence-layer `$inc`. Keyed per currency because conservation is N
- * independent domains — a zorkmid posting must not wait behind a scrip one.
- */
-const _supplyWrites = new Map<string, Promise<void>>();
-
-/**
  * Find-or-create **this currency's** supply row, add the deltas, keep the
  * mirror. Conservation is N independent domains — one row per currency.
  *
- * Serialized per currency — see {@link _supplyWrites}.
+ * ⚠⚠ Read-modify-write across an `await`: it is exact only because it runs
+ * inside the posting's {@link postings} section. Before that section existed
+ * nine businesses opening at one boot posted nine concurrent mints and left
+ * six `bank_supply` rows for one currency (#209).
  */
 async function bumpSupply(
   currency: string,
@@ -2647,30 +2693,21 @@ async function bumpSupply(
   drained: number,
   lanes: Record<string, { minted: number; drained: number }> = {},
 ): Promise<void> {
-  const prior = _supplyWrites.get(currency) ?? Promise.resolve();
-  const next = prior
-    .catch(() => {
-      /* a failed predecessor must not poison the queue */
-    })
-    .then(async () => {
-      const [existing] = await SupplyAggregate.find<SupplyAggregate>({
-        currency,
-      });
-      const row = existing ?? new SupplyAggregate();
-      if (!existing) row.currency = currency;
-      row.minted += minted;
-      row.drained += drained;
-      const perLane = { ...(row.lanes ?? {}) };
-      for (const [category, delta] of Object.entries(lanes)) {
-        const cur = perLane[category] ?? { minted: 0, drained: 0 };
-        perLane[category] = { minted: cur.minted + delta.minted, drained: cur.drained + delta.drained };
-      }
-      row.lanes = perLane;
-      await row.save();
-      await SupplyAggregate.warm();
-    });
-  _supplyWrites.set(currency, next);
-  return next;
+  const [existing] = await SupplyAggregate.find<SupplyAggregate>({
+    currency,
+  });
+  const row = existing ?? new SupplyAggregate();
+  if (!existing) row.currency = currency;
+  row.minted += minted;
+  row.drained += drained;
+  const perLane = { ...(row.lanes ?? {}) };
+  for (const [category, delta] of Object.entries(lanes)) {
+    const cur = perLane[category] ?? { minted: 0, drained: 0 };
+    perLane[category] = { minted: cur.minted + delta.minted, drained: cur.drained + delta.drained };
+  }
+  row.lanes = perLane;
+  await row.save();
+  await SupplyAggregate.warm();
 }
 
 /** All ledger rows touching `accountId` on either side (dedup by `_id`). */

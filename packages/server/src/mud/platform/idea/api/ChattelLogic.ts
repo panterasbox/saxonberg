@@ -37,6 +37,7 @@ import type { ChattelBasis } from "../../../lib/chattel/ChattelEvent";
 import type ChattelRegistry from "../registry/ChattelRegistry";
 import { Stuff } from "../../../lib/stuff/Stuff";
 import { ContentsTitle } from "../../../lib/chattel/ContentsTitle";
+import { SerialQueue } from "../../../lib/SerialQueue";
 
 const REGISTRY_PATH = TemplatePaths.chattelRegistry;
 
@@ -203,20 +204,11 @@ export class ChattelLogic extends ApiLogic {
     // fires this without awaiting), and two in flight would let the second
     // see the first's place field before the first had written the
     // registry and the estate — and skip as "unchanged".
-    const key = item.stuffId;
-    const prior = this.custodyQueue.get(key) ?? Promise.resolve();
-    const next = prior
-      .catch(() => undefined)
-      .then(() => this.followCustodyOnce(item, arrival));
-    this.custodyQueue.set(key, next);
-    void next.finally(() => {
-      if (this.custodyQueue.get(key) === next) this.custodyQueue.delete(key);
-    }).catch(() => undefined);
-    return next;
+    return this.custody.run(item.stuffId, () => this.followCustodyOnce(item, arrival));
   }
 
   /** Records in flight, by good — see {@link followCustody}. */
-  private custodyQueue = new Map<string, Promise<void>>();
+  private custody = new SerialQueue();
 
   private async followCustodyOnce(
     item: Stuff,
