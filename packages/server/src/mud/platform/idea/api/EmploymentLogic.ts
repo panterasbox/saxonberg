@@ -2000,7 +2000,11 @@ async function refuseWage(
   why: string,
 ): Promise<void> {
   // The arrear is the NEW wage only — what was already owed stays owed.
-  business.addPayrollArrear({ workerKey, amountMinor, at: WorldClockApi.getNow().rawValue() });
+  // (`house payroll` pays arrears alone — a new wage of 0, which is no
+  // arrear: the book read "Iffy: 0 zorkmids" in the W8 drive.)
+  if (amountMinor > 0) {
+    business.addPayrollArrear({ workerKey, amountMinor, at: WorldClockApi.getNow().rawValue() });
+  }
   const currency = BankingApi.compactCurrency();
   const worker = StuffApi.findByTemplatePath(workerKey);
   const who = worker?.getPresentation() ?? workerKey;
