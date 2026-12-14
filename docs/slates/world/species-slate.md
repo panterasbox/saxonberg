@@ -469,7 +469,9 @@ the genealogy's **data half**:
 **The pipeline stays its own build** (go-live #5): commission and approve through the engine, the provider key, the media store,
 pens as a document kind, the CMS card and set, the label shown.
 
-**Lineage is not in this work** — no cultures, no starting culture (the owner: *"we're not doing lineage yet"*).
+**Char-gen's lineage is not in this work** — the parents, the household, the gallery (the owner: *"we're not doing lineage
+yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can recognize, by familiarity and by the Discipline
+(§ *Identifying a creature*); the owner: *"that was also part of the species work … there's a discipline element to that too."*
 
 ### Open, from the roster
 
