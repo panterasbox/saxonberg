@@ -687,6 +687,13 @@ function shortOfCoin(holder: Stuff & Container, amount: Money): Refusal {
   });
 }
 
+/** A branch whose till cannot hand `amount` over in coin — the row's words. */
+function tillLow(amount: Money): Refusal {
+  return new Refusal("withdraw-till-low", { amount: amount.render() }, {
+    message: `BankingLogic.withdraw: the branch can't cover ${amount.render()} in cash right now (till low)`,
+  });
+}
+
 /* ─────────────────────── Terms · fees · royalty ─────────────────────── */
 
 /** Game seconds in one calendar day (the quota window; DefaultCalendar). */
@@ -900,24 +907,34 @@ async function windowAdvanceImpl(
   ]);
 }
 
+/**
+ * ⭐ Returns what it DRAINED (money-sweep Q4): as much of `amount` as the
+ * bank's account holds, read and posted in one posting section, so two
+ * repayments landing at once never both read the same balance. The caller
+ * keeps whatever was not drained on its record — the bank's debt to the
+ * reserve (PG5) — rather than letting it vanish.
+ */
 async function windowRepayImpl(
   bankAccountId: string,
   amount: Money,
   contractId: string,
-): Promise<void> {
-  if (amount.minor <= 0) return;
-  const minor = Math.min(amount.minor, balanceMinor(bankAccountId));
-  if (minor <= 0) return;
-  await postTransaction("drain", [
-    {
-      currency: amount.currency,
-      from: bankAccountId,
-      to: Account.ISSUANCE,
-      amount: minor,
-      memo: `window: ${contractId}`,
-      category: "window",
-    },
-  ]);
+): Promise<number> {
+  if (amount.minor <= 0) return 0;
+  return postings.run(amount.currency, async () => {
+    const minor = Math.min(amount.minor, balanceMinor(bankAccountId));
+    if (minor <= 0) return 0;
+    await postWithin("drain", [
+      {
+        currency: amount.currency,
+        from: bankAccountId,
+        to: Account.ISSUANCE,
+        amount: minor,
+        memo: `window: ${contractId}`,
+        category: "window",
+      },
+    ]);
+    return minor;
+  });
 }
 
 /**
@@ -1551,9 +1568,19 @@ function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): 
   // apps a carrier shows count.
   const line = actor !== null && MixinApi.isHasLine(actor) && actor.lineReach(null).ok() ? actor : null;
   const apps: string[] = [];
+  // ⭐ An app whose works are down or whose license has lapsed does not bank
+  // (#191): the line's own answer, asked here as the dispatcher asks it.
+  const refused = new Map<string, Refusal>();
   for (const a of line?.getHostedApps() ?? []) {
-    if (a instanceof BankApp && !apps.includes(a.getBank())) apps.push(a.getBank());
+    if (!(a instanceof BankApp) || apps.includes(a.getBank())) continue;
+    apps.push(a.getBank());
+    const why = line!.appRefusal(a);
+    if (why !== null) refused.set(a.getBank(), why);
   }
+  const byApp = (bank: string): BankAnswer => {
+    const why = refused.get(bank);
+    return why ? { ok: false, reason: why.reason, facts: why.facts as Record<string, string> } : { ok: true, bank, counter: null };
+  };
   const list = (keys: string[]): string =>
     keys.length <= 1 ? (keys[0] ?? "") : `${keys.slice(0, -1).join(", ")} and ${keys[keys.length - 1]}`;
   if (word !== undefined && word.trim() !== "") {
@@ -1565,13 +1592,14 @@ function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): 
     );
     if (answer.kind === "one") {
       const bank = answer.one;
-      return { ok: true, bank, counter: counter !== null && counter.getBank() === bank ? counter : null };
+      if (counter !== null && counter.getBank() === bank) return { ok: true, bank, counter };
+      return byApp(bank);
     }
     if (answer.kind === "tie") return { ok: false, reason: "bank-which", facts: { banks: list(answer.tie) } };
     return { ok: false, reason: "bank-unknown", facts: { bank: word.trim(), banks: list(banks) } };
   }
   if (counter !== null) return { ok: true, bank: counter.getBank(), counter };
-  if (apps.length === 1) return { ok: true, bank: apps[0]!, counter: null };
+  if (apps.length === 1) return byApp(apps[0]!);
   if (apps.length > 1) return { ok: false, reason: "bank-which", facts: { banks: list(apps) } };
   return { ok: false, reason: "no-bank-here", facts: {} };
 }
@@ -1626,9 +1654,12 @@ function canSettleImpl(amount: Money, reader: Stuff | null = null): boolean {
  * (first-hour W0) — the credential first, then coin, as every caller that
  * falls back tries them. Null when neither would clear. Read-only.
  */
-async function quoteSettleImpl(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
-  const payer = ExecutionContextApi.getActor() as Stuff | null;
-  if (!payer) return null;
+async function quoteSettleImpl(payer: Stuff, amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+  // ⭐ Only the person acting reads their own money (#260): a board pushed to
+  // several readers prices nobody's purse but the actor's.
+  const actor = ExecutionContextApi.getActor() as Stuff | null;
+  const who = payer.getIdentityPath() ?? "";
+  if (PlayerApi.isAvatarIdentityPath(who) && actor?.stuffId !== payer.stuffId) return null;
   const by = await clearingLeg(payer, amount, reader);
   return by === null ? null : { by, pays: amount };
 }
@@ -1643,7 +1674,13 @@ async function quoteSettleImpl(amount: Money, reader: Stuff | null = null): Prom
 async function clearingLeg(payer: Stuff, amount: Money, reader: Stuff | null): Promise<SettleQuote["by"] | null> {
   const cred = reachableCredential(payer, reader);
   const account = cred?.getActiveAccount() ?? null;
-  if (cred && account && credentialLegClears(cred, account, amount) && !(await frozenReasonOf(account))) {
+  if (
+    cred &&
+    account &&
+    credentialLegClears(cred, account, amount) &&
+    !(await frozenReasonOf(account)) &&
+    !(await houseCardDeclines(payer, account))
+  ) {
     return "credential";
   }
   return cashLegTotal(payer, amount) === null ? null : "cash";
@@ -1810,6 +1847,11 @@ async function settleLegs(
   if (!cred.authorize(charge.amount)) {
     throw new Error(
       "BankingLogic.settle: the credential declined (frozen or over its cap)",
+    );
+  }
+  if (await houseCardDeclines(payer, routingAccount)) {
+    throw new Error(
+      "BankingLogic.settle: the credential declined — a house's account pays only for someone who buys for the house",
     );
   }
   {
@@ -2112,6 +2154,24 @@ async function frozenReasonOf(accountId: string): Promise<string | null> {
     return "the house is closed — its keeper is away";
   }
   return null;
+}
+
+/**
+ * ⭐⭐ **The house card works only for its holder** (money-sweep Q3) — DERIVED
+ * at the moment it is presented, never a field on the card: a credential
+ * routing to a house's account pays only for somebody who buys for that
+ * house (a `purchases` seat, or its proprietor — `buysFor`). A card lifted
+ * off a corpse, found on a floor or handed to a friend pays nothing. A
+ * personal account is untouched; a house that is not resident cannot be
+ * asked, and its card pays as before.
+ */
+async function houseCardDeclines(payer: Stuff, accountId: string): Promise<boolean> {
+  const owner = (await accountByIdImpl(accountId))?.owner ?? "";
+  if (!owner || PlayerApi.isAvatarIdentityPath(owner)) return false;
+  const house = StuffApi.findByTemplatePath(owner);
+  if (!house || !MixinApi.isBusiness(house)) return false;
+  if (!MixinApi.isEmployed(payer)) return true;
+  return !(await payer.buysFor()).some((b) => b === house);
 }
 
 async function payDrawImpl(
@@ -3060,7 +3120,7 @@ export class BankingLogic extends ApiLogic {
     bankAccountId: string,
     amount: Money,
     contractId: string,
-  ): Promise<void> {
+  ): Promise<number> {
     SecurityApi.assertNotFromEval("BankingApi.windowRepay", "the borrower's repayment (the contract face)");
     return windowRepayImpl(bankAccountId, amount, contractId);
   }
@@ -3354,16 +3414,21 @@ export class BankingLogic extends ApiLogic {
     const fee = terms.getTransactionFee();
     const balance = balanceMinor(account.accountId);
     if (balance < amount.minor + fee) {
-      throw new Error(
-        `BankingLogic.withdraw: your balance is under ${amount.render()}` +
-          (fee > 0 ? ` (plus a fee of ${Money.of(fee, amount.currency).render()})` : ""),
+      const words =
+        `your balance is under ${amount.render()}` +
+        (fee > 0 ? ` (plus a fee of ${Money.of(fee, amount.currency).render()})` : "");
+      throw new Refusal(
+        "withdraw-over-balance",
+        { amount: amount.render(), fee: fee > 0 ? Money.of(fee, amount.currency).render() : "" },
+        { message: `BankingLogic.withdraw: ${words}` },
       );
     }
     // Minimum-balance floor (Terms) — a withdrawal can't drop you below it.
     if (balance - amount.minor - fee < terms.getMinBalance()) {
-      throw new Error(
-        `BankingLogic.withdraw: that would drop you below the minimum of ${Money.of(terms.getMinBalance(), amount.currency).render()}`,
-      );
+      const minimum = Money.of(terms.getMinBalance(), amount.currency).render();
+      throw new Refusal("withdraw-below-minimum", { minimum }, {
+        message: `BankingLogic.withdraw: that would drop you below the minimum of ${minimum}`,
+      });
     }
     // Common-pool guard (anti-grief): a per-account daily cash cap so one
     // actor can't drain the shared till to deny others. Derive-on-read over
@@ -3374,10 +3439,13 @@ export class BankingLogic extends ApiLogic {
     if (cap > 0) {
       const already = await withdrawnTodayImpl(account.accountId);
       if (already + amount.minor > cap) {
-        throw new Error(
-          `BankingLogic.withdraw: that exceeds today's cash limit of ${Money.of(cap, amount.currency).render()} ` +
-            `(you've drawn ${Money.of(already, amount.currency).render()}) — pay by card or transfer instead`,
-        );
+        const limit = Money.of(cap, amount.currency).render();
+        const drawn = Money.of(already, amount.currency).render();
+        throw new Refusal("withdraw-over-limit", { limit, drawn }, {
+          message:
+            `BankingLogic.withdraw: that exceeds today's cash limit of ${limit} ` +
+            `(you've drawn ${drawn}) — pay by card or transfer instead`,
+        });
       }
     }
     // ⭐ A branch keeps its OWN reserves in its till (economic bootstrap
@@ -3390,10 +3458,7 @@ export class BankingLogic extends ApiLogic {
     // The diegetic limit (AC#13): a branch can run low on physical coin even
     // when the account is solvent — bounded by the actual till, not a gate.
     if (bank.getTillLiquidity().minor < amount.minor) {
-      throw new Error(
-        `BankingLogic.withdraw: the branch can't cover ${amount.render()} ` +
-          `in cash right now (till low)`,
-      );
+      throw tillLow(amount);
     }
     const principal = ExecutionContextApi.getActor() as Stuff | null;
     if (!principal || !MixinApi.isContainer(principal)) {
@@ -3412,10 +3477,7 @@ export class BankingLogic extends ApiLogic {
     const claim = takeCoin(bankContainer, amount.minor, amount.currency);
     if (!claim) {
       discardIfEmpty(hand);
-      throw new Error(
-        `BankingLogic.withdraw: the branch can't cover ${amount.render()} ` +
-          `in cash right now (till low)`,
-      );
+      throw tillLow(amount);
     }
     try {
       await postTransaction("withdraw", [
@@ -3507,8 +3569,8 @@ export class BankingLogic extends ApiLogic {
 
   /** See {@link BankingApi.quoteSettle}. */
   @CallSecurity(BankingApiCallers)
-  public quoteSettle(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
-    return quoteSettleImpl(amount, reader);
+  public quoteSettle(payer: Stuff, amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+    return quoteSettleImpl(payer, amount, reader);
   }
 
   /** See {@link BankingApi.cashOnHand}. */

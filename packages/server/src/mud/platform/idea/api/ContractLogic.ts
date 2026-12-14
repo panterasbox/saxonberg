@@ -808,7 +808,7 @@ async function claimImpl(contractId: string): Promise<ClaimResult> {
     return { ok: false, reason: "that gig isn't open" };
   }
   const key = claimer.getIdentityPath() ?? "";
-  if (key === record.issuer.templatePath) {
+  if (key === record.issuer.templatePath || (await isIssuingHousesOwn(record, claimer))) {
     return { ok: false, reason: "you can't claim your own gig" };
   }
   // ⭐⭐ Claimed BEFORE the stake is held (D3): two claims of one open gig
@@ -865,6 +865,21 @@ async function claimImpl(contractId: string): Promise<ClaimResult> {
   return { ok: true };
 }
 
+/**
+ * ⭐ Is `person` one of the issuing house's own people (money-sweep Q3)? A
+ * bounty a business posted is paid out of that house's account, so nobody
+ * who holds a seat there, or keeps it, may claim, fulfill or complete it —
+ * the house would be paying its own. The rule the house's books already
+ * keep ({@link Organization.opensBooksTo}): a seat here, or the
+ * proprietorship. Loaded on use: a posting house need not be resident.
+ */
+async function isIssuingHousesOwn(record: ContractRecord, person: Stuff): Promise<boolean> {
+  if (record.issuer.kind !== "business") return false;
+  const house = await StuffApi.singleton(record.issuer.templatePath);
+  if (!MixinApi.isOrganization(house)) return false;
+  return house.opensBooksTo(person);
+}
+
 async function abandonImpl(contractId: string): Promise<AbandonResult> {
   if (!active()) return { ok: false, reason: "no persistence connection" };
   const key = actorKey();
@@ -918,6 +933,9 @@ async function fulfillImpl(contractId: string): Promise<FulfillResult> {
   if (record.claimMode === "exclusive" && record.claimant !== key) {
     return { ok: false, reason: "that isn't your claim" };
   }
+  if (key === record.issuer.templatePath || (await isIssuingHousesOwn(record, presenter))) {
+    return { ok: false, reason: "you can't claim your own gig" };
+  }
   const condition = conditionOf(record);
   if (!condition) return { ok: false, reason: "that gig has no condition" };
 
@@ -952,6 +970,9 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
   const key = completer.getIdentityPath() ?? "";
   if (record.claimMode === "exclusive" && record.claimant !== key) {
     return { ok: false, reason: "that isn't your claim" };
+  }
+  if (key === record.issuer.templatePath || (await isIssuingHousesOwn(record, completer))) {
+    return { ok: false, reason: "you can't claim your own gig" };
   }
   const condition = conditionOf(record);
   if (!condition) return { ok: false, reason: "that gig has no condition" };
@@ -1580,8 +1601,10 @@ async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
   // The bank must hold the whole principal at the moment it advances; the
   // window refills (1 − h) of it a breath later. So a rung-1 lender whose
   // balance is between the haircut share and the principal is bridged by
-  // the window FIRST — the paper exists (the row is written below) before
-  // the mint, and the mint is memo'd to it.
+  // the window FIRST, memo'd to the paper's id.
+  // ⭐ The money moves before the row is written open (money-sweep #278): a
+  // loan that did not advance is never on anybody's book. An advance that
+  // fails returns the window's mint and writes nothing.
   const record = newInstrument(
     "loan",
     party("business", borrowerKey),
@@ -1597,11 +1620,19 @@ async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
       dischargeAfterGameDays: 0,
     },
   );
-  await saveRecord(record);
   if (windowAdvanceMinor > 0) {
     await BankingApi.windowAdvance(lenderAccount, Money.of(windowAdvanceMinor, currency), record.contractId);
   }
-  const txId = await BankingApi.advance(lenderAccount, borrowerAccount, Money.of(principalMinor, currency), `loan ${record.contractId}`);
+  let txId: string;
+  try {
+    txId = await BankingApi.advance(lenderAccount, borrowerAccount, Money.of(principalMinor, currency), `loan ${record.contractId}`);
+  } catch (err) {
+    if (windowAdvanceMinor > 0) {
+      await BankingApi.windowRepay(lenderAccount, Money.of(windowAdvanceMinor, currency), record.contractId);
+    }
+    throw err;
+  }
+  await saveRecord(record);
   await appendEvent(record.contractId, "advanced", {
     counterparty: borrowerKey,
     txId,
@@ -2066,9 +2097,14 @@ async function recordRepaymentImpl(contractId: string, amountMinor: number, txId
     const principalPaid = Math.min(amountMinor, r.terms.principalMinor);
     r.terms = { ...r.terms, principalMinor: Math.max(0, r.terms.principalMinor - principalPaid) };
     // The window: the bank repays the reserve the same fraction of the advance.
+    // ⭐ On a defaulted row the whole remainder is the bank's debt to the
+    // reserve already (PG5): every repayment that reaches the bank drains
+    // as much of it as the bank then holds.
     if (r.terms.windowAdvanceMinor > 0 && lenderAccount) {
       const originalPrincipal = r.terms.principalMinor + principalPaid;
-      windowShare = originalPrincipal > 0 ? Math.round(r.terms.windowAdvanceMinor * (principalPaid / originalPrincipal)) : 0;
+      windowShare = wasBreached
+        ? r.terms.windowAdvanceMinor
+        : originalPrincipal > 0 ? Math.round(r.terms.windowAdvanceMinor * (principalPaid / originalPrincipal)) : 0;
       if (windowShare > 0) {
         r.terms = { ...r.terms, windowAdvanceMinor: Math.max(0, r.terms.windowAdvanceMinor - windowShare) };
       }
@@ -2084,19 +2120,7 @@ async function recordRepaymentImpl(contractId: string, amountMinor: number, txId
   });
   if (!record) return;
   await appendEvent(contractId, "repaid", { txId, memo: `${amountMinor} of ${before}` });
-  if (windowShare > 0 && lenderAccount) {
-    try {
-      await BankingApi.windowRepay(lenderAccount, Money.of(windowShare, BankingApi.compactCurrency()), contractId);
-    } catch (err) {
-      // The reserve was not repaid: the window's share stands on the record.
-      await claimRecord(contractId, (r) => {
-        if (!r.terms) return false;
-        r.terms = { ...r.terms, windowAdvanceMinor: r.terms.windowAdvanceMinor + windowShare };
-        return true;
-      });
-      throw err;
-    }
-  }
+  if (windowShare > 0 && lenderAccount) await repayWindow(contractId, lenderAccount, windowShare);
   if (record.owedMinor > 0) return;
   if (wasBreached) {
     await appendEvent(contractId, "satisfied", {
@@ -2110,6 +2134,54 @@ async function recordRepaymentImpl(contractId: string, amountMinor: number, txId
   }
   await appendEvent(contractId, "settled", { memo: "repaid in full; the lien is released" });
   await appendToPapers(record, "Repaid in full. The lien is released.");
+}
+
+/**
+ * ⭐ The bank repays the reserve `share` of a loan's window advance — already
+ * taken off the record by the caller's claim — as far as its account holds
+ * it (money-sweep Q4, PG5). What it could not drain is put back on the
+ * record: the bank's debt to the reserve, drained by the next repayment that
+ * reaches it. Nothing is forgiven and nothing is created. A posting that
+ * throws puts the whole share back and propagates.
+ */
+async function repayWindow(contractId: string, lenderAccount: string, share: number): Promise<number> {
+  const putBack = (minor: number): Promise<ContractRecord | null> =>
+    claimRecord(contractId, (r) => {
+      if (!r.terms || minor <= 0) return false;
+      r.terms = { ...r.terms, windowAdvanceMinor: r.terms.windowAdvanceMinor + minor };
+      return true;
+    });
+  let drained: number;
+  try {
+    drained = await BankingApi.windowRepay(lenderAccount, Money.of(share, BankingApi.compactCurrency()), contractId);
+  } catch (err) {
+    await putBack(share);
+    throw err;
+  }
+  if (drained < share) await putBack(share - drained);
+  return drained;
+}
+
+/**
+ * ⭐ A loan in default: the window advance behind it is drained against the
+ * lending bank's account as far as that account covers it, and the rest
+ * stands on the row as the bank's debt to the reserve (money-sweep Q4, PG5)
+ * — drained as repayments reach the bank (`recordRepaymentImpl`). Claimed
+ * off the row first, so a repayment landing meanwhile takes it once.
+ */
+async function drainWindowOnDefault(loan: ContractRecord): Promise<void> {
+  if (!loan.holder || (loan.terms?.windowAdvanceMinor ?? 0) <= 0) return;
+  const lenderAccount = await accountOfParty(loan.holder);
+  if (!lenderAccount) return;
+  let share = 0;
+  const claimed = await claimRecord(loan.contractId, (r) => {
+    if (!r.terms || r.terms.windowAdvanceMinor <= 0) return false;
+    share = r.terms.windowAdvanceMinor;
+    r.terms = { ...r.terms, windowAdvanceMinor: 0 };
+    return true;
+  });
+  if (!claimed || share <= 0) return;
+  await repayWindow(loan.contractId, lenderAccount, share);
 }
 
 /** The newest inflow (a credit) to `accountId`, in game-seconds, or 0. */
@@ -2155,6 +2227,7 @@ async function reconcileLoansImpl(borrowerKey: string | null): Promise<number> {
       memo: `no inflows for ${GrammarApi.inWords(Math.floor(horizonDays))} game-days; window ${loan.terms.windowAdvanceMinor}`,
     });
     defaulted += 1;
+    await drainWindowOnDefault(loan);
     await repossess(loan);
     await appendToPapers(loan, "In default: no inflows for the horizon. The lender has acted on the security.");
   }

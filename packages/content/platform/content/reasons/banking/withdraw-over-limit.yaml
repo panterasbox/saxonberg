@@ -1,0 +1,6 @@
+# Over the per-account daily cash cap (the common-pool guard). The shipped
+# words, unchanged (money-sweep W5).
+facts:
+  limit: text
+  drawn: text
+says: "That exceeds today's cash limit of {{ limit }} (you've drawn {{ drawn }}) — pay by card or transfer instead"

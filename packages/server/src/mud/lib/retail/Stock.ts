@@ -276,6 +276,14 @@ export default class Stock extends StockBase {
    * supplier's price plus the Schedule's `retail.termsMargin`.
    */
   public override priceFor(key: string): number | null {
+    return this.askWith(key, 0);
+  }
+
+  /**
+   * {@link priceFor} with `added` more units on the shelf than it holds — the
+   * ask the shelf WOULD post once a unit the house is buying is on it.
+   */
+  private askWith(key: string, added: number): number | null {
     const base = this.basePriceFor(key);
     const line = this.lineFor(key);
     if (base === null) {
@@ -286,7 +294,7 @@ export default class Stock extends StockBase {
     if (line?.pricing !== "stocking" || line.par <= 0) return Math.round(base * dearer);
     const e = Stock.dial(AppSettingKeys.retailStockingElasticity, 0.5);
     // Never below one zorkmid: a stocking ask floors at the smallest posted price.
-    return Math.max(BankingApi.money(1).minor, Math.round(base * dearer * (1 + e * this.scarcityOf(line))));
+    return Math.max(BankingApi.money(1).minor, Math.round(base * dearer * (1 + e * this.scarcityOf(line, added))));
   }
 
   /**
@@ -325,7 +333,7 @@ export default class Stock extends StockBase {
    * against the house's own days of supply in the store (D8), measured
    * against `retail.stockingHorizonDays`, between 0 and 1.
    */
-  private scarcityOf(line: StockLine): number {
+  private scarcityOf(line: StockLine, added = 0): number {
     const src = this.sourceOf(line);
     if (src.kind === "store") {
       const store = this.storeAt(src.store);
@@ -335,7 +343,7 @@ export default class Stock extends StockBase {
         return Math.min(1, Math.max(0, 1 - days / horizon));
       }
     }
-    return 1 - this.onHand(line.itemTemplatePath) / line.par;
+    return 1 - (this.onHand(line.itemTemplatePath) + added) / line.par;
   }
 
   /**
@@ -344,11 +352,17 @@ export default class Stock extends StockBase {
    * the terms rung's markup run backwards). Derived, never authored — so
    * when ice is short the house both asks and pays more, which is the
    * price a harvester reads. `null` for a line the house does not buy.
+   *
+   * ⭐ Read off the ask WITH the bought unit on the shelf (money-sweep #278):
+   * the price the house will sell that unit back at. Bid against the ask
+   * before it, and an empty `stocking` line paid more than it then asked —
+   * sell, buy back, repeat, and the house (and the treasury lending behind
+   * it) was pumped dry.
    */
   public bidFor(itemTemplatePath: string): number | null {
     const line = this.lineFor(itemTemplatePath);
     if (!line || line.buys !== true) return null;
-    const ask = this.priceFor(itemTemplatePath);
+    const ask = this.askWith(itemTemplatePath, 1);
     if (ask === null) return null;
     const margin = Stock.dial(AppSettingKeys.retailTermsMargin, 0.25);
     const bid = Math.floor(ask / (1 + margin));
@@ -492,7 +506,8 @@ export default class Stock extends StockBase {
     if (candidate === null && (await this.bringUpFor(word)) > 0) candidate = this.resolveBuy(word);
     const listed = candidate && MixinApi.isChattel(candidate) ? this.listingFor(candidate.getChattelId()) !== null : false;
     const shelfGood = candidate && !listed ? candidate : null;
-    const listItem = listed ? candidate : shelfGood ? null : this.resolveConsigned(word);
+    // A listing a sale in flight holds gives way to another matching one (W5).
+    const listItem = listed && this.unclaimedPieces(candidate!) > 0 ? candidate : shelfGood ? null : this.resolveConsigned(word);
     if (shelfGood) return this.sellShelfGood(sale, shelfGood);
     if (listItem) return this.sellListing(sale, listItem);
     // ⭐ A good too big for any shelf, lying in the counter's room: sold
@@ -591,7 +606,7 @@ export default class Stock extends StockBase {
   /** {@link sellWhereItLies} once the good is claimed. */
   private async sellClaimedWhereItLies(sale: SaleRequest, item: Stuff & Containable, price: number): Promise<SaleOutcome> {
     const { buyer: giver, word } = sale;
-    const paid = await this.settleHere(price, price);
+    const paid = await this.settleHere(giver, price, price);
     if (!paid) return this.refusedBroke(item, word, price);
     const owner = await this.purchaserOf(giver, paid.receipt);
     if (MixinApi.isChattel(item)) {
@@ -631,7 +646,7 @@ export default class Stock extends StockBase {
     let item = shelfGood;
     // ⭐ The money, then the good (owner, 2026-11-15): a sale that does not
     // settle moves nothing — the heap is named as one.
-    const paid = await this.settleHere(price, price); // the whole price is the store's taxable revenue
+    const paid = await this.settleHere(giver, price, price); // the whole price is the store's taxable revenue
     if (!paid) return this.refusedBroke(item, word, price);
     // ⚠⚠ A price is per PIECE, and a restocked stackable sits on the shelf
     // as one heap: handing over the heap sold thirty staves for the price

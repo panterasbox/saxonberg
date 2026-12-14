@@ -7,6 +7,7 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { Refusal } from '../../errors';
 import { BankingApi } from '../../../api/banking';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
@@ -23,8 +24,12 @@ function app(bank: string): BankApp {
 }
 
 /** A person: the apps are their own (the line is the character's); `reached` is whether a carrier shows it. */
-function person(apps: BankApp[], reached = true): Stuff {
-  return { getHostedApps: () => apps, lineReach: () => ({ ok: () => reached }) } as unknown as Stuff;
+function person(apps: BankApp[], reached = true, refused: Map<BankApp, Refusal> = new Map()): Stuff {
+  return {
+    getHostedApps: () => apps,
+    lineReach: () => ({ ok: () => reached }),
+    appRefusal: (a: BankApp) => refused.get(a) ?? null,
+  } as unknown as Stuff;
 }
 
 const counter = (bank: string): Stuff & Bank => ({ getBank: () => bank }) as unknown as Stuff & Bank;
@@ -63,6 +68,16 @@ describe('bankFor', () => {
     const here = counter('testbed-bank');
     expect(BankingApi.bankFor(undefined, here)).toEqual({ ok: true, bank: 'testbed-bank', counter: here });
     expect(BankingApi.bankFor('goodkin', here)).toEqual({ ok: true, bank: 'goodkin', counter: null });
+  });
+
+  it('⭐ #191: an app whose license has lapsed does not bank — its own refusal, named or not', () => {
+    const lapsed = app('goodkin');
+    const why = new Refusal('license-lapsed', { app: 'Goodkin', listing: 'goodkin-bank' });
+    actAs(person([lapsed], true, new Map([[lapsed, why]])));
+    expect(BankingApi.bankFor(undefined, null)).toMatchObject({ ok: false, reason: 'license-lapsed' });
+    expect(BankingApi.bankFor('goodkin', null)).toMatchObject({ ok: false, reason: 'license-lapsed' });
+    // The counter here is the counter, whatever the app says.
+    expect(BankingApi.bankFor('goodkin', counter('goodkin'))).toMatchObject({ ok: true, bank: 'goodkin' });
   });
 
   it('a bank neither here nor on the line is unknown', () => {

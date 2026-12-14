@@ -39,6 +39,8 @@ import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { Mml } from '@saxonberg/server/mud/api/mml';
+import { CommandApi } from '@saxonberg/server/mud/api/command';
+import { Refusal } from '@saxonberg/server/mud/lib/errors';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
@@ -283,8 +285,19 @@ export default class FerryExit extends Exit {
     }
     const poler = this.polerFor(mover);
     if (this.fareMinor > 0 && poler !== mover) {
+      // ⭐ No fare, no ride (money-sweep #278): a fare that does not settle
+      // is refused in its row's words — the short-of-cash line — and the
+      // ferry stays where she is. A defect that is not a refusal propagates.
       const sourcePath = (this.getSource() as unknown as Stuff).getTemplatePath();
-      await EmploymentApi.settleSale(sourcePath, this.fareMinor, this.fareMinor, 'a ferry fare', []).catch(() => null);
+      try {
+        await EmploymentApi.settleSale(sourcePath, this.fareMinor, this.fareMinor, 'a ferry fare', []);
+      } catch (err) {
+        if (!(err instanceof Refusal)) throw err;
+        const worded = await CommandApi.wordReason(err.reason, err.facts);
+        if (worded === null) throw err;
+        MessageApi.scene(mover).topic(worded.topic).toSelf(worded.line).send();
+        return true;
+      }
     }
     const water = await this.waterNow().catch(() => null);
     const band = MixinApi.isAdvancing(poler) ? await poler.competenceBandFor('navigation') : 'untrained';

@@ -340,6 +340,21 @@ describe("the gate runs on mana", () => {
     );
   });
 
+  it("⭐ #278: a fare that does not clear gives the drawn τ back — the gate keeps nothing it was not paid for", async () => {
+    const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 4000, floor: 200 });
+    const t = await traveller("fay");
+    ContainmentApi.move(t as never, dRoom as never);
+    // A priced ride whose fare is refused at the till.
+    const gate = depart as unknown as { owedOn: () => number; settleFare: () => Promise<unknown> };
+    vi.spyOn(gate, "owedOn").mockReturnValue(5);
+    vi.spyOn(gate, "settleFare").mockResolvedValue({ ok: false, refusal: "you can't cover the fare", reason: "fare-declined" });
+    const before = depart.getStoredTau();
+    await ride(t, depart);
+    expect(notes).toContainEqual(expect.objectContaining({ kind: "controller-rejected", reason: "fare-declined" }));
+    expect(depart.getStoredTau()).toBeCloseTo(before, 6);
+    expect((t as unknown as { getContainer(): unknown }).getContainer()).toBe(dRoom);
+  });
+
   it("a cell in the bay tops the reservoir up on demand — one resolveSupply", async () => {
     // Armed (no floor to fall below) but SHORT for this ride, so the
     // top-up path is actually exercised.

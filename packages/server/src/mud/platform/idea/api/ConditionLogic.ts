@@ -25,6 +25,7 @@ import { Mml } from '../../../api/mml';
 import { SandboxApi } from '../../../api/sandbox';
 import { PersistableApi } from '../../../api/persistable';
 import { PlayerApi } from '../../../api/player';
+import { BankingApi } from '../../../api/banking';
 import { AccountabilityApi } from '../../../api/accountability';
 import { SpeciesApi } from '../../../api/species';
 import { SecurityApi } from '../../../api/security';
@@ -587,6 +588,11 @@ async function dieImpl(
 
     // ── async tail ──────────────────────────────────────────────────
     await recordDeathDeed(host, cause);
+    // ⭐ A house's account leaves the body's wallet at death, as it does on
+    // leaving the seat (money-sweep Q3): the card the corpse keeps pays
+    // nothing — and the rule at the till refuses it anyway, to anyone but
+    // somebody who buys for the house.
+    if (!host.isDestroyed()) await releaseHouseLinks(host);
     if (player) {
       await divideBody(player, cause, attribution === undefined);
       return;
@@ -607,6 +613,19 @@ async function dieImpl(
     await StuffApi.destruct(host);
   } finally {
     dying.delete(host.stuffId);
+  }
+}
+
+/**
+ * Take every house account the dying body buys for out of its wallet (Q3).
+ * Its seats are untouched — what a death does to a job is the employer's to
+ * read — only the money authority the card carried goes.
+ */
+async function releaseHouseLinks(host: Stuff): Promise<void> {
+  if (!MixinApi.isEmployed(host)) return;
+  for (const house of await host.buysFor()) {
+    const account = await BankingApi.primaryAccountIdOf(house.getAccountPath());
+    if (account && !host.isDestroyed()) BankingApi.unlinkAccount(host, account);
   }
 }
 

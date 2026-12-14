@@ -14,6 +14,7 @@ import Good from '../../../../thing/Good';
 import Avatar from '../../../../agent/PrimaryAvatar';
 import { StuffApi } from '../../../../../api/stuff';
 import { EmploymentApi } from '../../../../../api/employment';
+import { BankingApi } from '../../../../../api/banking';
 import { ContainmentApi } from '../../../../../api/containment';
 import { AppApi } from '../../../../../api/app';
 import { ExecutionContextApi } from '../../../../../api/execution-context';
@@ -129,6 +130,35 @@ describe('buy — two buyers of the last one (money-sweep D3)', () => {
     expect(broke.ok).toBe(false);
     expect((await sell(stock, buyer('bob'), 'lamp')).ok).toBe(true);
     expect(settle).toHaveBeenCalledTimes(2);
+  });
+
+  it('⭐ W5: two listings one word names — a buyer racing another for the first gets the second, not "just sold"', async () => {
+    const { stock } = counter();
+    vi.spyOn(BankingApi, 'primaryAccountIdOf').mockResolvedValue('acct-consignor');
+    const lamps = ['c-1', 'c-2'].map((id, i) => {
+      const lamp = makeStuffAtPath(() => {
+        const l = new Lamp();
+        l.setKeywords(['lamp']);
+        return l;
+      }, `${LAMP}-${i}`);
+      vi.spyOn(lamp, 'getChattelId').mockReturnValue(id);
+      vi.spyOn(lamp, 'chattelOwner').mockResolvedValue({ kind: 'player', templatePath: '/platform/agent/Avatar/cora' } as never);
+      vi.spyOn(lamp, 'transferChattel').mockResolvedValue({ ok: true, chattelId: id } as never);
+      ContainmentApi.move(lamp as never, stock as never);
+      stock.recordListing(id, '/platform/agent/Avatar/cora', 400);
+      return lamp;
+    });
+    const release = heldSettle(settle);
+    const first = sell(stock, buyer('ann'), 'lamp');
+    await vi.waitFor(() => expect(settle).toHaveBeenCalledTimes(1));
+    const second = sell(stock, buyer('bob'), 'lamp');
+    await vi.waitFor(() => expect(settle).toHaveBeenCalledTimes(2));
+    release();
+    expect((await first).ok).toBe(true);
+    expect((await second).ok).toBe(true);
+    // Each sold its own: both listings are gone, one hand-over each.
+    expect(stock.allListings()).toEqual([]);
+    expect(handOver.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(lamps));
   });
 
   it('⭐ a boat sold where she lies: two buyers, one sale', async () => {

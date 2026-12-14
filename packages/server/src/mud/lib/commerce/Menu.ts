@@ -25,6 +25,9 @@ import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { EmploymentApi } from '../../api/employment';
 import { MixinApi } from '../../api/mixin';
+import { BankingApi, Money } from '../../api/banking';
+import { StuffApi } from '../../api/stuff';
+import { Refusal } from '../errors';
 import type { Attendant } from '../attendant/Attendant';
 import type { Stuff } from '../stuff/Stuff';
 import type { ActDone } from '../craft/ActPlan';
@@ -149,6 +152,13 @@ export default class CommerceMenu extends CommerceMenuBase {
     // already on shift, not a no-maker decline.
     const venuePath = location?.getTemplatePath() ?? null;
     if (venuePath) await EmploymentApi.ensureOperatorAt(venuePath);
+    // ⭐ No money, no drink (money-sweep #312): a priced drink the customer
+    // cannot pay for is refused before anything is made, in the short-of-cash
+    // row's words.
+    const price = this.priceFor(recipeId);
+    if (price != null && price > 0 && !BankingApi.canSettle(Money.of(price, BankingApi.compactCurrency()))) {
+      throw this.shortOf(by, price);
+    }
     return {
       ok: true,
       durationMs: 0,
@@ -164,23 +174,39 @@ export default class CommerceMenu extends CommerceMenuBase {
           return { ok: false, reason: outcome.reason, facts: { craft: outcome, stage: 'make' } };
         }
         const drink = outcome.output;
+        // The drink purchase: if the menu prices this recipe, the venue takes
+        // payment through the one settle-a-sale path, BEFORE the drink is
+        // handed over. Unpriced recipes are served free. ⭐ A settlement that
+        // fails serves nothing (money-sweep #312): the drink is poured away
+        // and the refusal is said in its row's words — never served free and
+        // silent.
+        let paid: Awaited<ReturnType<typeof EmploymentApi.settleSale>> = null;
+        if (price != null) {
+          try {
+            paid = await EmploymentApi.settleSale(venuePath, price, price, 'a drink');
+          } catch (err) {
+            await StuffApi.destruct(drink);
+            throw err;
+          }
+        }
         if (MixinApi.isContainable(drink) && MixinApi.isContainer(by)) {
           // Made for you (D-W7a; W8): `move` routes it — to hand, a pocket,
           // a bag, else set down in front of you, and you are told.
           ContainmentApi.move(drink, by);
         }
-        // The drink purchase: if the menu prices this recipe, the venue takes
-        // payment through the one settle-a-sale path (credential → cash; the
-        // bar remits the demo tax). Unpriced recipes are served free. A failed
-        // settlement still serves the drink (the bar eats it / runs a tab).
-        const price = this.priceFor(recipeId);
-        const paid =
-          price != null
-            ? await EmploymentApi.settleSale(venuePath, price, price, 'a drink')
-            : null;
         return { ok: true, facts: { kind: 'drink', drink, tail: paid ? ` ${paid.tail}` : '' } };
       },
     };
+  }
+
+  /** The short-of-cash refusal for a price `by` cannot pay (PG4e's words). */
+  private shortOf(by: Stuff, priceMinor: number): Refusal {
+    const currency = BankingApi.compactCurrency();
+    const have = BankingApi.cashOnHand(by);
+    return new Refusal('insufficient-coin', {
+      amount: Money.of(priceMinor, currency).renderSignFixed(),
+      have: have.renderSignFixed(),
+    });
   }
 
   /** Append the offer to the description (sync; the `menu` verb renders the full view). */

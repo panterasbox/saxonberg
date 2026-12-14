@@ -1,0 +1,5 @@
+# `house payroll` to someone the house does not employ and owes nothing
+# (money-sweep Q3). The transcript's words.
+facts:
+  worker: text
+says: "{{ worker }} doesn't work here."

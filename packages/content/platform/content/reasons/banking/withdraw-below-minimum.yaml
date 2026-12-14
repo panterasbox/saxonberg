@@ -1,0 +1,5 @@
+# A withdrawal that would take the account under its Terms' minimum balance.
+# The shipped words, unchanged (money-sweep W5).
+facts:
+  minimum: text
+says: "That would drop you below the minimum of {{ minimum }}"

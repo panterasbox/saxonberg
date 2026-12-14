@@ -15,7 +15,7 @@ export default class AppsUninstallController extends AppsControllerBase {
     const typed = model.app ?? '';
     const path = await this.named(context, await line.appNamed(typed, 'installed'), 'installed app', typed);
     if (path === null) return;
-    const done = await line.uninstall(path.slice(path.lastIndexOf('/') + 1));
+    const done = await line.uninstall(path);
     if (!done.ok) return this.refuse(context, done);
     this.say(context, `You uninstall ${done.name}.`);
   }

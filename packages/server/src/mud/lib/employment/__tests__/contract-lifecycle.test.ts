@@ -549,6 +549,31 @@ describe("contract lifecycle", () => {
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
+  it("⭐ Q3: nobody claims, fulfills or completes a bounty their own house posted", async () => {
+    const BUSINESS = "/world/test/business";
+    const DAVE = "/world/test/npc/dave";
+    const { default: BusinessEntity } = await import("../../../platform/idea/Business");
+    const biz = makeStuffAtPath(() => new BusinessEntity(), BUSINESS);
+    biz.proprietorPath = DAVE;
+    biz.banksAt = BankingApi.defaultCustodianBank();
+    const dave = withHands(makeStuffAtPath(() => new Body(), DAVE));
+    const bizAcct = await BankingApi.ensureVenueAccount(biz.getAccountPath(), BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
+    await BankingApi.mint(bizAcct, Money.of(100, BankingApi.compactCurrency()));
+    const bounty = await as(dave, () => ContractApi.post(spec({ asBusiness: true, claimMode: "open-bounty" })));
+    const exclusive = await as(dave, () => ContractApi.post(spec({ asBusiness: true })));
+    const bountyId = bounty.ok ? bounty.contractId : "";
+    const exclusiveId = exclusive.ok ? exclusive.contractId : "";
+    const own = { ok: false, reason: "you can't claim your own gig" };
+    expect(await as(dave, () => ContractApi.claim(exclusiveId))).toEqual(own);
+    ContainmentApi.move(dave as never, bar);
+    deliver();
+    expect(await as(dave, () => ContractApi.fulfill(bountyId))).toEqual(own);
+    expect(await as(dave, () => ContractApi.complete(bountyId))).toEqual(own);
+    // Nothing left the house's escrow; a stranger still can.
+    expect(BankingApi.escrowBalanceOf(bountyId).minor).toBe(REWARD);
+    expect(await as(courier, () => ContractApi.complete(bountyId))).toEqual({ ok: true, paidMinor: REWARD });
+  });
+
   it("an unbanked player completer is refused before the terminal flip", async () => {
     // A walk-in under /platform/agent/Avatar/ (the player namespace) with NO account:
     // players are never silently signed up for a bank — the refusal is the

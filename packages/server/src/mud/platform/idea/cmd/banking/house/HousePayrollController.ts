@@ -1,6 +1,7 @@
 /**
  * HousePayrollController — `house payroll <worker> <amount>` — pays a
- * wage from the house account: arrears first, a working-capital draw
+ * worker on the roster what the house owes them (money-sweep Q3), up to
+ * that and no more: a working-capital draw
  * where the house's ledger has earned one, else a refusal on the book
  * with the reason (over {@link HouseControllerBase}).
  */
@@ -41,10 +42,10 @@ export default class HousePayrollController extends HouseControllerBase<HousePay
     }
     const house = await this.houseKept(context);
     if (!house) return;
-    // ⭐ The one way a house pays (economic bootstrap D18): arrears first,
-    // a working-capital draw where the house's ledger has earned one, else
-    // a refusal on the book with the reason.
-    const paid = await EmploymentApi.payHouseWage(house, workerKey, BankingApi.money(units).minor);
+    // ⭐ Only someone on the roster, up to what the house owes them
+    // (money-sweep Q3) — the house answers, refusing in its rows' words.
+    // The money goes the one way a house pays (economic bootstrap D18).
+    const paid = await EmploymentApi.payroll(house, worker!, BankingApi.money(units).minor);
     if (!paid.ok) {
       const currency = BankingApi.compactCurrency();
       const account = await BankingApi.primaryAccountIdOf(house.getAccountPath());

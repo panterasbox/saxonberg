@@ -28,6 +28,7 @@ import StockBase from "../../retail/Stock";
 import Crate from "../../../platform/thing/Crate";
 import PaymentCard from "../../../platform/thing/PaymentCard";
 import { ContainerMixin } from "../../spatial/Container";
+import { EmployedMixin } from "../Employed";
 import ChattelRegistry from "../../../platform/idea/registry/ChattelRegistry";
 import { ChattelApi } from "../../../api/chattel";
 import type { Stuff } from "../../stuff/Stuff";
@@ -54,7 +55,8 @@ const PATRON = "/platform/agent/Avatar/patron";
 const GAME_YEAR_S = 360 * 86_400;
 const GAME_DAY_S = 86_400;
 
-class Hands extends ContainerMixin(Idea) {
+/** A body that can hold a card and a seat — the house card pays only for who buys for the house (Q3). */
+class Hands extends EmployedMixin(ContainerMixin(Idea)) {
   static _mixinName = "Hands";
 }
 
@@ -90,6 +92,8 @@ async function standUp(): Promise<void> {
     b.banksAt = "goodkin";
     b.operatingLocations = [SHOP_COUNTER];
     b.positions = [{ key: "keeper", label: "keeping", wageRate: 0 }];
+    // The keeper who pays as the house keeps it (money-sweep Q3).
+    b.proprietorPath = "/test/credit/keeper";
     return b;
   }, SHOP);
   bank = makeStuffAtPath(() => {
@@ -208,6 +212,22 @@ describe("the credit ladder", () => {
     if (!short.ok) expect(short.reason).toBe("lender-short");
   });
 
+  it("⭐ #278: the loan is written open only once it advanced — an advance that fails returns the window and writes nothing", async () => {
+    await BankingApi.mint(bankAccount, zm(50), "harness");
+    await completeTerms(2);
+    const supply0 = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
+    const bank0 = asSystem(() => BankingApi.balanceOf(bankAccount)).minor;
+    const advance = vi.spyOn(BankingApi, "advance").mockRejectedValueOnce(new Error("the store went away"));
+    await expect(
+      ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 100, rung: 1 }),
+    ).rejects.toThrow(/went away/);
+    advance.mockRestore();
+    expect(await asSystem(() => ContractApi.instrumentsOf(SHOP))).toEqual([]);
+    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0);
+    expect(asSystem(() => BankingApi.balanceOf(bankAccount)).minor).toBe(bank0);
+    expect((await BankingApi.reserveDashboard(BankingApi.compactCurrency())).windowOutstanding).toBe(0);
+  });
+
   it("an unchartered lender and a counter with no rate refuse", async () => {
     await completeTerms(2);
     bank.setCharter([]);
@@ -324,19 +344,32 @@ describe("the credit ladder", () => {
     expect((await asSystem(() => ContractApi.contractById(granted.contractId)))?.state).toBe("open");
     // Past it, with no inflow since the advance: default.
     advanceClock(2 * GAME_DAY_S);
+    const lane0 = (await BankingApi.reserveDashboard(BankingApi.compactCurrency())).windowOutstanding;
+    expect(lane0).toBe(80);
+    const bankHeld = asSystem(() => BankingApi.balanceOf(bankAccount)).minor;
+    expect(bankHeld).toBe(30);
     expect(await ContractApi.reconcileLoans(SHOP)).toBe(1);
     const row = await asSystem(() => ContractApi.contractById(granted.contractId));
     expect(row?.state).toBe("breached");
+    // ⭐⭐ Q4/PG5: the window money is extinguished as far as the bank's
+    // account covers it — the lane falls by what the bank held — and the
+    // rest stands on the row as the bank's debt to the reserve.
+    const lane1 = (await BankingApi.reserveDashboard(BankingApi.compactCurrency())).windowOutstanding;
+    expect(lane1).toBe(lane0 - bankHeld);
+    expect(asSystem(() => BankingApi.balanceOf(bankAccount)).minor).toBe(0);
+    expect(row?.terms?.windowAdvanceMinor).toBe(80 - bankHeld);
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     const events = (await asSystem(() => ContractApi.eventsFor(granted.contractId))).map((e) => e.event);
     expect(events).toEqual(["advanced", "defaulted", "repossessed"]);
     // The shop's crate went to the bank's counter; the stranger's stayed.
     expect(bankCounter.getContents()).toContain(mine);
     expect(shopCounter.getContents()).toContain(theirs);
     expect(await mine.chattelOwner()).toEqual({ kind: "organization", templatePath: BANK });
+    // The rate reads what the reserve is STILL out of: the bank's debt.
     const rate = await ContractApi.windowDefaultRate(BankingApi.compactCurrency());
     expect(rate.advanced).toBe(80);
-    expect(rate.defaulted).toBe(80);
-    expect(rate.rate).toBe(1);
+    expect(rate.defaulted).toBe(50);
+    expect(rate.rate).toBe(50 / 80);
     // …and the borrower is barred from the ladder while it stands.
     await BankingApi.mint(bankAccount, zm(500), "harness");
     const again = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 10, rung: 1 });

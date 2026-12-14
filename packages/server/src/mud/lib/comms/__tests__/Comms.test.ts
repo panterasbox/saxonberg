@@ -170,7 +170,7 @@ describe('CommsMixin (on the person)', () => {
     const line = await openLineOf(alice);
     expect(implantOf(alice as unknown as AttunedActor).getManifestsAs()).toBe('known');
     expect(alice.sendOrHold('dm bob hi')).toBeNull();
-    expect(line.uninstallApp('messages')).toBe(true);
+    expect(line.uninstallApp(line.getInstalledApps().find((at) => at.endsWith('/messages'))!)).toBe(true);
     expect(alice.sendOrHold('dm bob hi')?.reason).toBe('aether-no-messages');
     await line.installApp(App.MESSAGES_PATH);
     expect(alice.sendOrHold('dm bob hi')).toBeNull();

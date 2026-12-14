@@ -350,13 +350,22 @@ const OPERATIONS: Record<string, Operation> = {
     return n;
   },
   windowRepay: async (w, rand) => {
-    // Clamped to what the bank holds (W5 makes it return what it drained).
+    // ⭐ W5 (Q4): clamped to what the bank holds, and it SAYS what it drained
+    // — read and posted in one section, so it races like any posting.
     const n = amountFrom(rand);
     const from = w.bare[Math.floor(rand() * w.bare.length)]!;
-    const drained = Math.min(n, AccountBalance.cachedBalance(from));
-    await asModule(DOOR_CALLERS.contractLogic, () => BankingApi.windowRepay(from, zm(n), "c-property"));
+    const drained = await asModule(DOOR_CALLERS.contractLogic, () => BankingApi.windowRepay(from, zm(n), "c-property"));
+    expect(drained).toBeLessThanOrEqual(n);
     return -drained;
   },
+  // ── W5: supplier terms a house cannot pay are refused, never overdrawn ──
+  "pay supplier terms": (w, rand) =>
+    refusable(async () => {
+      const [from, to] = rand() < 0.5 ? [DAVE, IFFY] : [IFFY, DAVE];
+      const n = amountFrom(rand) * 4;
+      await asModule(DOOR_CALLERS.powerLedger, () => BankingApi.payTerms(w.people[from]!, w.people[to]!, zm(n), "property"));
+      return 0;
+    }),
   disburse: (w, rand) =>
     refusable(async () => {
       const who = rand() < 0.5 ? DAVE : IFFY;
@@ -419,9 +428,6 @@ const SEQUENTIAL_ONLY: ReadonlySet<string> = new Set([
   // its cleanup cannot tell that blank from a conversion's receiving stack
   // in the instant before it is stamped.
   "clone a coin (refused at birth)",
-  // Not coin, but its declared amount is read before it posts: W5 makes
-  // `windowRepay` return what it drained, and then it may race.
-  "windowRepay",
 ]);
 
 /** Fund the two people so a transfer has something to move. */
@@ -465,6 +471,12 @@ describe("⭐⭐ conservation — the property (money-sweep D10)", () => {
     writeOffsExpected = 0;
     installBankingHarness();
     stubCoinClone();
+    // ⭐ A sales tax is set (W5): the `any` sale op carries its tax leg in the
+    // sale's own posting, so the tax is inside the property too.
+    const current = AppApi.setting.bind(AppApi);
+    vi.spyOn(AppApi, "setting").mockImplementation((k: string) =>
+      k === AppSettingKeys.bankingSalesTaxRate ? "0.1" : current(k),
+    );
     vi.spyOn(CompactApi, "holdsOffice").mockImplementation(async (who) => who === (GOVERNOR as never));
   });
   afterEach(() => {

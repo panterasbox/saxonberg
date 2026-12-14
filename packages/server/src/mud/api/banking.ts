@@ -179,7 +179,12 @@ export type DrawResult =
  */
 export type BankAnswer =
   | { ok: true; bank: string; counter: (Stuff & Bank) | null }
-  | { ok: false; reason: "no-bank-here" | "bank-which" | "bank-unknown"; facts: Record<string, string> };
+  | {
+      ok: false;
+      /** `no-bank-here` · `bank-which` · `bank-unknown`, or the bank app's own refusal (its works, its license — #191). */
+      reason: string;
+      facts: Record<string, string>;
+    };
 
 export class BankingApi {
   /**
@@ -323,13 +328,18 @@ export class BankingApi {
     return logic().windowAdvance(bankAccountId, amount, contractId);
   }
 
-  /** The window's reversal: the bank repays the reserve and the money is extinguished (a `drain`). */
+  /**
+   * The window's reversal: the bank repays the reserve and the money is
+   * extinguished (a `drain`) — as much of `amount` as the bank's account
+   * holds. Returns the minor units drained; the rest is the caller's to
+   * keep on its record (money-sweep Q4).
+   */
   @CallSecurity(FromContractLogic)
   public static async windowRepay(
     bankAccountId: string,
     amount: Money,
     contractId: string,
-  ): Promise<void> {
+  ): Promise<number> {
     return logic().windowRepay(bankAccountId, amount, contractId);
   }
 
@@ -662,15 +672,17 @@ export class BankingApi {
   }
 
   /**
-   * ⭐ Which leg settling `amount` would clear by, and what it would take
-   * (first-hour W0): `{ by: 'credential', pays }` exactly, else
-   * `{ by: 'cash', pays }` in whole zorkmids, else null. `reader` is the
+   * ⭐ Which leg `payer` settling `amount` would clear by, and what it would
+   * take (first-hour W0): `{ by: 'credential', pays }` exactly, else
+   * `{ by: 'cash', pays }`, else null. ⭐ Another person's money is private
+   * (#260): a player `payer` who is not the person acting is never read —
+   * the answer is null, as for nobody who could pay. `reader` is the
    * terminal the credential would be shown to, as on a `Charge`. The same
    * preconditions `settle` checks, the frozen holder included — read
    * without acting, so a price can be shown as the amount it will take.
    */
-  public static quoteSettle(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
-    return logic().quoteSettle(amount, reader);
+  public static quoteSettle(payer: Stuff, amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
+    return logic().quoteSettle(payer, amount, reader);
   }
 
   /**

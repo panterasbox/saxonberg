@@ -39,6 +39,7 @@ import { Freshness } from "../material/Freshness";
 import type { Chattel } from "../chattel/Chattel";
 import type { ActOutcome, ActRefusal } from "../craft/ActPlan";
 import { AccessApi } from "../../api/access";
+import { ContractApi } from "../../api/contract";
 import { ContentError, Refusal } from "../errors";
 
 /** Why `consignBy` refused — each a gate of the shelf's, in order. */
@@ -232,12 +233,13 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * broke line (a null here), never served on coin (D2).
      */
     protected async settleHere(
+      buyer: Stuff,
       amountMinor: number,
       taxableMinor: number,
       splits: RemittanceSplit[] = [],
     ): Promise<{ tail: string; receipt: SettlementReceipt } | null> {
       if (this.tradeOnly) {
-        const quote = await BankingApi.quoteSettle(Money.of(amountMinor, BankingApi.compactCurrency()));
+        const quote = await BankingApi.quoteSettle(buyer, Money.of(amountMinor, BankingApi.compactCurrency()));
         if (quote?.by !== "credential") return null;
       }
       const venuePath = (this as unknown as Stuff).getIdentityPath();
@@ -293,7 +295,11 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public resolveConsigned(keyword: string): (Stuff & Containable) | null {
-      return this.resolveHeld(keyword);
+      // ⭐ A listing a sale in flight has claimed is not the one a second
+      // buyer means when another matches their word (money-sweep W5): they
+      // get the other. Only with none left do they find the claimed one —
+      // and are told it just sold.
+      return this.resolveHeld(keyword, (item) => this.unclaimedPieces(item) > 0);
     }
 
     /* ──────────────── the offer protocol (`buy`) ──────────────── */
@@ -471,9 +477,9 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
         // post, kind `payment`, category `terms` (the shop's P&L reads it as
         // cogs, the supplier's as sales; the ladder's rung-1 gate counts it).
         // Two posts, one command.
-        paid = await this.settleHere(termsAsk, termsAsk);
+        paid = await this.settleHere(giver, termsAsk, termsAsk);
         if (!paid) return this.refusedBroke(item, sale.word, termsAsk);
-        await this.settleTerms(venuePath, consignorPrimary, listing.askMinor, item);
+        await this.settleTerms(venuePath, consignorPrimary, consignorKey, owner?.kind === "organization" ? "organization" : "player", listing.askMinor, item);
       } else {
         const ask = listing.askMinor;
         const commission = Math.round(ask * this.commissionRate());
@@ -489,6 +495,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
               ]
             : [];
         paid = await this.settleHere(
+          giver,
           ask,
           commission, // only the commission is the store's taxable revenue
           splits,
@@ -515,18 +522,26 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * house's own balance and the floor; a shop that cannot cover what it
      * owes keeps the debt on its book (`house book` lists it) rather than
      * failing the sale that funds it.
+     *
+     * ⭐ The debt is WRITTEN (money-sweep #278): a payment the house's account
+     * refuses becomes an arrears row — the house the debtor, the supplier the
+     * creditor, the counter the origin — which `house book` lists among what
+     * the house owes. It used to be logged and forgotten. A defect that is
+     * not a refusal propagates.
      */
     private async settleTerms(
       venuePath: string | null,
       supplierAccountId: string,
+      supplierKey: string,
+      supplierKind: "player" | "organization",
       owedMinor: number,
       item: Stuff,
     ): Promise<void> {
       if (!venuePath || owedMinor <= 0) return;
       const business = await EmploymentApi.ensureOperatorAt(venuePath);
       if (!business) return;
+      const account = await EmploymentApi.operatingAccountOf(business);
       try {
-        const account = await EmploymentApi.operatingAccountOf(business);
         await BankingApi.payTerms(
           account,
           supplierAccountId,
@@ -534,9 +549,15 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
           `terms: ${item.getPresentation()}`,
         );
       } catch (err) {
-        console.warn(
-          `ConsignmentShelf: the house could not pay its supplier's terms — ${String(err instanceof Error ? err.message : err)}`,
-        );
+        if (!(err instanceof Refusal)) throw err;
+        await ContractApi.writeArrears({
+          debtorKey: business.getAccountPath(),
+          debtorKind: "business",
+          creditorKey: supplierKey,
+          creditorKind: supplierKind,
+          origin: venuePath,
+          amountMinor: owedMinor,
+        });
       }
     }
 
