@@ -1,1 +1,4 @@
+# `path`: the subject posted to (floor W2) — not worded; the line is the board's.
+facts:
+  path: text?
 says: "You are not in this board’s audience."

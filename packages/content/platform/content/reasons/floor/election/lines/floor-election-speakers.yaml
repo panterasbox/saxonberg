@@ -1,0 +1,5 @@
+# `election` — its first line (the requirements' transcript).
+facts:
+  seats: text
+says: "{{ seats }}:"
+topic: system

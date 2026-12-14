@@ -72,10 +72,10 @@ fresh start does to it.
 **A first pass at the table, from the schema docs' names.** It is to be checked collection by collection in
 requirements; `?` marks a real question.
 
-- **Ledger:** `bank_ledger`, `renown_events`, `participation_events`, `producer_events`, `chronicles`,
+- **Ledger:** `bank_ledger`, `renown_events`, `consumer_events`, `producer_events`, `chronicles`,
   `moderation_events`, `accountability_events`, `authoring_events`, `disposition_events`, `contract_events`,
   `chattel_events`, `parcel_events`, `forum_events`, `transcripts`?, `court_cases`?, `ballots`?
-- **Fold:** `renown`, `participation`, `producer`, `bank_accounts` (balances), `bank_supply`, `location_graph`.
+- **Fold:** `renown`, `consumer`, `producer`, `bank_accounts` (balances), `bank_supply`, `location_graph`.
 - **State:** `users`, `google_profiles`, `twitch_profiles`, `kick_profiles`, `holder_snapshots`, `office_holders`,
   `parcels`, `groups`, `positions`, `contracts`, `chattel`, `app_settings`, `world_state`, `beliefs`, `hires`,
   `account_addresses`, `votes`?, forum boards/subjects/entries?
@@ -542,7 +542,7 @@ things"*). The list for requirements to work through:
 4. **Ledgers the nightly wipe empties** (`bank_ledger`, `chronicles`, the standing logs). That is fine while the wipe
    lasts. But a chained ledger can only be **closed and reopened**, so chaining and the wipe meet here. The wipe is
    temporary (ruling 2), so this ordering decides itself when chaining is built.
-5. **Folds kept as if they were records** (`renown`, `participation`, `producer`, the balances). Treat them as rebuilt
+5. **Folds kept as if they were records** (`renown`, `consumer`, `producer`, the balances). Treat them as rebuilt
    caches: never backed up, verified by refolding. Check each one really can be rebuilt from its ledger alone.
 6. **Which ledgers may write behind** (§ 5 lever 3). Money never does. The rest is a per-ledger decision.
 7. **Content edited live** (§ 1). Rows with no `sourcePack` stamp are state until write-back exists.

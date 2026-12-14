@@ -1,5 +1,5 @@
 /**
- * ⭐ The participation pass scores who changed, and decay is read, not
+ * ⭐ The consumer pass scores who changed, and decay is read, not
  * rewritten (db-performance W3 — D4, D5, D6). The proof the ANSWER did not
  * change: a standing read at any instant equals what a fresh full pass at
  * that instant stores, to 1e-9 relative, and every band agrees. And the
@@ -14,7 +14,7 @@ import { StandingApi } from '../../../../api/standing';
 import { PersistApi } from '../../../../api/persist';
 import { StuffApi } from '../../../../api/stuff';
 import { AppSettings } from '../../../../lib/config/AppSettings';
-import ParticipationStanding from '../../../../lib/standing/ParticipationStanding';
+import ConsumerStanding from '../../../../lib/standing/ConsumerStanding';
 import { Band } from '../../../../lib/standing/Band';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { installRecordTestDb, type RecordTestDb } from '../../../../lib/persistence/__tests__/record-test-db';
@@ -53,7 +53,7 @@ beforeEach(async () => {
   now = T0;
   vi.spyOn(Date, 'now').mockImplementation(() => now);
   WorldClockApi._setNowProviderForTesting(() => 4242);
-  ParticipationStanding._resetForTesting();
+  ConsumerStanding._resetForTesting();
   await settings(String(7 * 86_400));
   // A mix: A three old buckets, B one fresh, C five spread over a fortnight.
   for (const d of [1, 3, 9]) await StandingApi.append('consumer', { subject: A, realAt: T0 - d * DAY });
@@ -65,7 +65,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
   WorldClockApi._resetForTesting();
-  ParticipationStanding._resetForTesting();
+  ConsumerStanding._resetForTesting();
   AppSettings._resetForTesting();
   db.reset();
 });
@@ -115,7 +115,7 @@ describe('ConsumerLogic — the pass scores who changed; decay is read', () => {
   });
 
   it('5 — a point with no instant reads flat (the test seam, an old row)', () => {
-    ParticipationStanding._putForTesting(ParticipationStanding.key('/x', '*'), 2);
+    ConsumerStanding._putForTesting(ConsumerStanding.key('/x', '*'), 2);
     now = T0 + 30 * DAY;
     expect(StandingApi.participationOf('/x')).toBe(2);
   });
@@ -132,8 +132,8 @@ describe('ConsumerLogic — the pass scores who changed; decay is read', () => {
 
   it('a row written by an earlier pass (stored figure + instant) decays from its instant after a restart', async () => {
     // A fresh warm reads the rows as they are: the figure and its instant.
-    ParticipationStanding._resetForTesting();
-    await ParticipationStanding.warm();
+    ConsumerStanding._resetForTesting();
+    await ConsumerStanding.warm();
     now = T0 + 5 * DAY;
     const warmed = reads();
     await StandingApi.recompute('consumer', { full: true });

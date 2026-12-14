@@ -208,7 +208,7 @@ not the investor house. Stake, never stock.
 
 ## Influence — the keystone resource
 
-*(The three subsections below are pointers: the three stocks, their faucets and the no-pool conviction rule shipped → [influence.md](../../subsystems/influence.md), [participation.md](../../subsystems/participation.md), [renown.md](../../subsystems/renown.md); the provisions are Art. III of the [draft constitution](../../compact/governance/draft-constitution.md).)*
+*(The three subsections below are pointers: the three stocks, their faucets and the no-pool conviction rule shipped → [influence.md](../../subsystems/influence.md), [consumer.md](../../subsystems/consumer.md), [renown.md](../../subsystems/renown.md); the provisions are Art. III of the [draft constitution](../../compact/governance/draft-constitution.md).)*
 
 ### Three types, one per chamber, non-fungible
 
@@ -216,7 +216,7 @@ not the investor house. Stake, never stock.
 
 ### Three kinds of contribution
 
-*Cut 2026-09-19 — shipped: labor = engagement-only draw (`ProducerLogic`), consumer = `engagement × renown` (`ConsumerLogic`) → [influence.md](../../subsystems/influence.md) § The labor stock, [participation.md](../../subsystems/participation.md); the merit-pay exception is Art. III §7.*
+*Cut 2026-09-19 — shipped: labor = engagement-only draw (`ProducerLogic`), consumer = `engagement × renown` (`ConsumerLogic`) → [influence.md](../../subsystems/influence.md) § The labor stock, [consumer.md](../../subsystems/consumer.md); the merit-pay exception is Art. III §7.*
 
 ### Two markers: a stock and a flow
 
@@ -264,7 +264,7 @@ reasons are worth recording because they are load-bearing.
 
 ### The faucets are decayed accumulators with **hard rate caps**
 
-*Cut 2026-09-19 — shipped: participation one credit per `{subject, bucket}` ([participation.md](../../subsystems/participation.md)), renown log-saturated ([renown.md](../../subsystems/renown.md)), labor one credit per `{author, actor, bucket}` and “standing is a rate, not a total” ([influence.md](../../subsystems/influence.md)).*
+*Cut 2026-09-19 — shipped: participation one credit per `{subject, bucket}` ([consumer.md](../../subsystems/consumer.md)), renown log-saturated ([renown.md](../../subsystems/renown.md)), labor one credit per `{author, actor, bucket}` and “standing is a rate, not a total” ([influence.md](../../subsystems/influence.md)).*
 
 ### And passage is scale-invariant anyway
 
@@ -1090,7 +1090,7 @@ move) — so sync deliberation doubles as a retention mechanism, drawing people
 
 ### Reputation intersects the edges, never the structure
 
-*Cut 2026-09-19 — Art. III §6 of the [draft constitution](../../compact/governance/draft-constitution.md) (“reputation → bounded weight, never → authority”); the attention edge shipped as the circle highlight ([forums.md](../../subsystems/forums.md) § Delegated attention), the vote edge as `engagement × renown` ([participation.md](../../subsystems/participation.md)). Still open:*
+*Cut 2026-09-19 — Art. III §6 of the [draft constitution](../../compact/governance/draft-constitution.md) (“reputation → bounded weight, never → authority”); the attention edge shipped as the circle highlight ([forums.md](../../subsystems/forums.md) § Delegated attention), the vote edge as `engagement × renown` ([consumer.md](../../subsystems/consumer.md)). Still open:*
 
 - **Moderation** — notoriety informs *scrutiny* of a known bad actor, never
   an auto-discount of the argument (ad hominem stays a fallacy).
@@ -1724,7 +1724,7 @@ on **two axes** — quantity and quality — never one alone:
   susceptibility / notoriety; scoped cooperative-wide for governance —
   see below).
 
-*(The product rationale graduated to [participation.md](../../subsystems/participation.md) § Why the product, 2026-09.)* Two further
+*(The product rationale graduated to [consumer.md](../../subsystems/consumer.md) § Why the product, 2026-09.)* Two further
 properties fall out:
 
 - **Governance renown is cooperative-level; per-circle is a *social*
@@ -1917,7 +1917,7 @@ citizen. Parked until there's a population to govern:
   now built** — active-time-buckets (anti-AFK: idle buckets score nothing;
   anti-spam: a burst credits one), the consumer influence stock's
   participation faucet (see
-  [participation.md](../../subsystems/participation.md)). Still open: the
+  [consumer.md](../../subsystems/consumer.md)). Still open: the
   Goodhart dial on reputation (determines-vs-informs — provisionally
   *informs/gate*, see [polity-decision-register.md](../../polity-decision-register.md)
   D4), second-order engagement (D2), and the remaining reputation design.

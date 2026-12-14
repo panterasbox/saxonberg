@@ -611,7 +611,7 @@ missing boxes are the kill list's recruiting ground.**
   double-weighted, and phantoms).
 - **Mechanism:** contribution anchored to certified records, so the murders
   **zero out the contribution and let the form do the rest**; engagement
-  decays ([participation](../../subsystems/participation.md)), so the
+  decays ([participation](../../subsystems/consumer.md)), so the
   murders accelerate a fade the system already builds in.
 - **It implicates the player:** the form **flatters** you — *the
   comfortable flattery and the erasure are the same sentence.* You are its

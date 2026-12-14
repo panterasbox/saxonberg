@@ -5,9 +5,12 @@
  * It listens on the in-process `EventApi` bus for `ForumEventFired`
  * (fired by `ForumsLogic.record` after the durable `forum_events` row
  * lands — persist-then-fire), routes the event through a dependency index
- * (board / thread), `setImmediate`-batches the dirty subscriptions, and
- * **re-resolves the current-state `Board`/`Entry` Documents** for each
- * subscription's scope → diff → delta. It does NOT tail Mongo; the
+ * (subject path / thread), `setImmediate`-batches the dirty subscriptions,
+ * and **re-resolves the subject and `Entry` documents** for each
+ * subscription's scope → diff → delta. ⭐ Every read is the VIEWER's: a
+ * subject's readers are asked for the subscriber (`AccessApi.mayReadAs`),
+ * not for whoever happens to be acting when the forum moves (the floor
+ * build, D22). It does NOT tail Mongo; the
  * `forum_events` log is the durable twin, read only for history/audit.
  *
  * **Independent of MQL-subscription.** This is informed by
@@ -42,6 +45,11 @@ import type { Subscription } from '../../../api/event';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Sensor } from '../../../lib/message/Sensor';
 import { SubjectApi } from '../../../api/subject';
+import { GrammarApi } from '../../../api/grammar';
+import { AccessApi } from '../../../api/access';
+import type Subject from '../../../lib/forum/Subject';
+import { ORGANIZER_SURFACE, type BoardOrganizer } from '../../../lib/forum/Subject';
+import type { BoardView } from '../../../api/forums';
 import type {
   ForumSubscriptionScope,
   ForumEntryRecord,
@@ -90,6 +98,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     return { ok: false, reason: 'system singleton; never culled' };
   }
   private registry: Map<Interactive, Map<string, ForumSubState>> = new Map();
+  /** Board subscriptions, by their subject's path. */
   private byBoard: Map<string, Set<ForumSubState>> = new Map();
   private byThread: Map<string, Set<ForumSubState>> = new Map();
   /** Board-index subscriptions — re-resolved on any forum event. */
@@ -133,10 +142,9 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     const viewer = this.viewerOf(interactive);
     if (!viewer) return refuse('parse', 'subscription holder must compose Sensor');
 
-    // Normalize a board scope's `id`, which may be a board `_id` OR a
-    // flat subject-title handle (the GUI knows handles), to the canonical
-    // board `_id` so the dependency index keys match the event payloads.
-    const canonical = await this.normalizeScope(scope);
+    // Normalize a board scope to its subject's path and lit organizer, so
+    // the dependency index keys match the event payloads.
+    const canonical = await this.normalizeScope(scope, viewer);
     if (!canonical) return refuse('resolve', 'no such board/thread');
 
     let records: ForumProjectedRecord[] | null;
@@ -185,36 +193,31 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   }
 
   /**
-   * Resolve a scope's `id` to its canonical Document `_id`. A board
-   * scope's `id` may be a board `_id` or a flat board-title handle; a
-   * thread scope's `id` is a thread-root entry `_id`. Returns null when
-   * the target doesn't exist.
+   * Resolve a scope to its canonical form: a board scope's `id` is the
+   * subject's path (or a leaf the viewer reads unambiguously) and its
+   * `organizer` the board that is lit; a thread scope's `id` is a
+   * thread-root entry `_id`. Null when the target does not exist or the
+   * viewer may not read it.
    */
   private async normalizeScope(
     scope: ForumSubscriptionScope,
+    viewer: Stuff & Sensor,
   ): Promise<ForumSubscriptionScope | null> {
     if (scope.kind === 'subjects') {
-      // No backing doc — the rail watches the whole visible SUBJECT set.
+      // No backing doc — the rail watches the whole readable SUBJECT set.
       return { kind: 'subjects', id: '' };
     }
     if (scope.kind === 'index') {
-      // No backing doc — the index watches the whole visible board set.
+      // No backing doc — the index watches the whole readable board set.
       return { kind: 'index', id: '' };
     }
     if (scope.kind === 'thread') {
-      // `findById` THROWS a BSONError on a non-ObjectId string rather than
-      // returning null — swallow it so a malformed id resolves to null,
-      // not an unhandled rejection.
-      const root = await safeFind(() => ForumsApi.getEntry(scope.id));
-      return root ? scope : null;
+      const root = await ForumsApi.getEntry(scope.id);
+      if (!root || !(await AccessApi.mayReadAs(viewer, root.getSubject()))) return null;
+      return scope;
     }
-    // A board scope's `id` may be a board `_id` OR a flat title handle (the
-    // GUI knows handles). Try as an `_id` first (guarded against the
-    // BSONError), then fall back to the title-handle resolve.
-    const board = await safeFind(() => ForumsApi.getBoard(scope.id));
-    if (board) return scope;
-    const view = await ForumsApi.resolveBoardByHandle(scope.id);
-    return view ? { kind: 'board', id: view.board._id! } : null;
+    const board = await boardFor(scope.id, scope.organizer, viewer);
+    return board ? { kind: 'board', id: board.subject.getPath(), organizer: board.organizer } : null;
   }
 
   /** Drop a subscription's state from this source's own index. */
@@ -248,22 +251,24 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       return this.projectSubjects(viewer);
     }
     if (scope.kind === 'index') {
-      // The forum landing: the boards this viewer can see, each projected
-      // as a record whose `id` is the board's flat title handle (so the
-      // client opens it with `forum <handle>`).
-      const boards = MixinApi.isSubjectSubscriber(viewer)
-        ? await viewer.forumBoards()
-        : [];
-      return boards.map((v) => projectBoard(v.board, v.subject));
+      // The forum landing: the boards this viewer may read, each projected
+      // as a record whose `id` is the subject's path (so the client opens it
+      // with `forum <path>`).
+      const subjects = await SubjectApi.readableFor(viewer);
+      const out: ForumEntryRecord[] = [];
+      for (const subject of subjects) {
+        for (const organizer of ['open', 'ordered'] as const) {
+          if (subject.hasSurface(ORGANIZER_SURFACE[organizer])) out.push(projectBoard({ subject, organizer }));
+        }
+      }
+      return out;
     }
     if (scope.kind === 'board') {
-      const board = await ForumsApi.getBoard(scope.id);
+      const board = await boardFor(scope.id, scope.organizer, viewer);
       if (!board) return null;
       // Organizer-aware branch — the ONLY place the registry knows about
-      // the argument organizer. The scope-kind plumbing, dependency index,
-      // dirty-batch and diff are all reused verbatim; only the per-scope
-      // projection function changes. (MqlSubscriptionRegistry untouched.)
-      if (board.getOrganizer() === 'ordered') {
+      // the argument organizer.
+      if (board.organizer === 'ordered') {
         const nodes = await ForumsApi.readArgumentLens(board);
         return this.projectArgumentNodes(nodes, viewer);
       }
@@ -271,9 +276,8 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       return this.projectEntries(threads);
     }
     const root = await ForumsApi.getEntry(scope.id);
-    if (!root) return null;
-    const board = await ForumsApi.getBoard(root.getBoard());
-    if (board?.getOrganizer() === 'ordered') {
+    if (!root || !(await AccessApi.mayReadAs(viewer, root.getSubject()))) return null;
+    if (root.getOrganizer() === 'ordered') {
       const nodes = await ForumsApi.readArgumentThread(root);
       return this.projectArgumentNodes(nodes, viewer);
     }
@@ -299,40 +303,25 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   private async projectSubjects(
     viewer: Stuff & Sensor,
   ): Promise<ForumSubjectRecord[]> {
-    const subjects = MixinApi.isSubjectSubscriber(viewer)
-      ? await viewer.visibleSubjects()
-      : [];
-    const backing = await SubjectApi.getBackingGroupIds();
+    const subjects = await SubjectApi.readableFor(viewer);
+    const paths = new Set(subjects.map((s) => s.getPath()));
     const out: ForumSubjectRecord[] = [];
     for (const s of subjects) {
-      const argRef = s.manifestationRef('ordered-forum');
       let openObjections = 0;
-      if (argRef) {
-        const board = await safeFind(() => ForumsApi.getBoard(argRef));
-        if (board) {
-          const nodes = await ForumsApi.readArgumentLens(board);
-          openObjections = nodes.filter((n) => n.openObjection).length;
-        }
+      if (s.hasSurface('ordered-forum')) {
+        const nodes = await ForumsApi.readArgumentLens({ subject: s, organizer: 'ordered' });
+        openObjections = nodes.filter((n) => n.openObjection).length;
       }
+      const readers = await AccessApi.readersOf(s.getPath());
+      const continuesAt = s.continuesAt();
       out.push({
-        id: s._id ?? '',
+        id: s.getPath(),
+        path: s.getPath(),
         title: s.getTitle(),
-        grain: s.getGrain(),
-        // Both grains address by `title`: a venue's is flat-global, a
-        // topic's is already the board-scoped `parent/name` string.
-        handle: s.getTitle(),
-        parent: s.getParentSubject(),
-        audience: describeAudience(s.getGroupRef(), backing),
-        surfaces: SURFACE_ORDER.filter((surface) =>
-          s.hasManifestation(surface),
-        ),
-        // The backing doc per lit surface, so a client can address the
-        // ARGUMENT board of a subject that also lights a popularity one.
-        surfaceRefs: Object.fromEntries(
-          s
-            .getManifestations()
-            .map((m) => [m.surface, m.ref] as const),
-        ),
+        parent: nearestSubjectAbove(s.getPath(), paths),
+        audience: { kind: readers.mode, label: readers.mode },
+        surfaces: SURFACE_ORDER.filter((surface) => s.hasSurface(surface)),
+        closed: s.isClosed() ? { continuesAt } : null,
         openObjections,
       });
     }
@@ -360,7 +349,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       return {
         id: e._id ?? '',
         parent: e.getParent(),
-        board: e.getBoard(),
+        subject: e.getSubject(),
         author,
         authorName: names.get(author) ?? '',
         title: e.getTitle(),
@@ -370,7 +359,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         score: 0,
         displayScore: null,
         state: e.getState(),
-        subject: e.getSubject(),
+        promotedTo: e.getPromotedTo(),
         createdAt: e.createdAt.getTime(),
         editedAt: edited ? edited.getTime() : null,
         organizer: 'ordered',
@@ -401,7 +390,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     return {
       id: entry._id ?? '',
       parent: entry.getParent(),
-      board: entry.getBoard(),
+      subject: entry.getSubject(),
       author: entry.getAuthor(),
       authorName: names.get(entry.getAuthor()) ?? '',
       title: entry.getTitle(),
@@ -411,7 +400,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       score: entry.getScore(),
       displayScore,
       state: entry.getState(),
-      subject: entry.getSubject(),
+      promotedTo: entry.getPromotedTo(),
       createdAt: entry.createdAt.getTime(),
       editedAt: entry.getEditedAt() ? entry.getEditedAt()!.getTime() : null,
     };
@@ -466,14 +455,14 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
 
   private routeFire(payload: unknown): void {
     if (payload == null || typeof payload !== 'object') return;
-    const p = payload as { board?: string; thread?: string };
+    const p = payload as { subject?: string; thread?: string };
     // Index subscriptions watch the whole board set — any forum event
     // (a new board, a new thread, a vote that changes a board's tallies)
     // can affect the landing list, so re-resolve them all. The board set
     // is small, so this is cheap.
     for (const s of this.indexSubs) this.markDirty(s);
-    if (p.board) {
-      for (const s of this.byBoard.get(p.board) ?? []) this.markDirty(s);
+    if (p.subject) {
+      for (const s of this.byBoard.get(p.subject) ?? []) this.markDirty(s);
     }
     if (p.thread) {
       for (const s of this.byThread.get(p.thread) ?? []) this.markDirty(s);
@@ -571,68 +560,70 @@ const SURFACE_ORDER: readonly SubjectSurfaceName[] = [
 ];
 
 /**
- * Describe a subject's audience for display.
- *
- * ⭐ The three cases are genuinely different acts, not three labels: an
- * OPEN subject binds nothing, a BOUND one consumes a group that already
- * existed and mints nothing, and a CURATED one had a managed group minted
- * alongside it. `backing` is the catalogue's own record of which managed
- * groups it minted, so the curated case is recognised rather than
- * guessed at from the ref's shape.
+ * The nearest subject above `path` in the tree, among the ones the viewer
+ * reads — a promoted thread's parent, a bill's law — or null.
  */
-function describeAudience(
-  groupRef: string,
-  backing: ReadonlySet<string>,
-): SubjectAudience {
-  /*
-   * ⚠ The LABEL is "everyone", not "open".
-   *
-   * The rename made `open` a surface name, and the audience chip sits on
-   * the same header as the surface tabs — so a subject would have read
-   * `Gossip [open] … [Ordered] [Open]`, with one word meaning two
-   * different things a centimetre apart. The `kind` stays `'open'`
-   * (a distinct enum, never displayed); only what a reader sees changes,
-   * and "everyone" is the plainer word for it anyway.
-   */
-  if (groupRef === '') return { kind: 'open', label: 'everyone' };
-  const managedId = groupRef.startsWith('managed:')
-    ? groupRef.slice('managed:'.length)
-    : null;
-  if (managedId && backing.has(managedId)) {
-    return { kind: 'curated', label: 'managed group' };
+function nearestSubjectAbove(path: string, paths: ReadonlySet<string>): string | null {
+  for (let at = path.slice(0, path.lastIndexOf('/')); at.length > 0; at = at.slice(0, at.lastIndexOf('/'))) {
+    if (paths.has(at)) return at;
   }
-  return { kind: 'bound', label: groupRef };
+  return null;
+}
+
+/**
+ * The board a scope names for `viewer`: the subject at the path (or the one
+ * its leaf names among the subjects the viewer reads), with the lit board —
+ * `organizer` when asked for, else its open forum, else its ordered one.
+ */
+async function boardFor(
+  id: string,
+  organizer: BoardOrganizer | undefined,
+  viewer: Stuff & Sensor,
+): Promise<BoardView | null> {
+  let subject: Subject | null = null;
+  if (id.startsWith('/')) {
+    subject = await SubjectApi.subjectAt(id);
+    if (subject !== null && !(await AccessApi.mayReadAs(viewer, id))) subject = null;
+  } else {
+    const answer = GrammarApi.nameAmong(
+      id,
+      (await SubjectApi.readableFor(viewer)).map((s) => ({
+        value: s,
+        keywords: [s.getLeaf().toLowerCase()],
+        title: s.getPath(),
+      })),
+    );
+    subject = answer.kind === 'one' ? answer.one : null;
+  }
+  const lit = subject?.boardOrganizer(organizer) ?? null;
+  return subject !== null && lit !== null ? { subject, organizer: lit } : null;
 }
 
 /**
  * Project a board into the shared `ForumEntryRecord` shape for the
- * landing index. The record's `id` is the subject's flat title handle, so
- * the client opens it with `forum <handle>` / `openForumBoard(id)`;
- * `title` is the board name. Vote/score fields are inert (a board isn't
+ * landing index. The record's `id` is the subject's path, so the client
+ * opens it with `forum <path>`; `title` is the subject's title. Vote/score fields are inert (a board isn't
  * votable) — the client renders index rows as boards, not entries.
  */
-function projectBoard(
-  board: import('../../../lib/forum/Board').default,
-  subject: import('../../../lib/forum/Subject').default,
-): ForumEntryRecord {
+function projectBoard(board: BoardView): ForumEntryRecord {
   return {
-    id: subject.getTitle(),
+    id: board.subject.getPath(),
     parent: null,
-    board: board._id ?? '',
-    author: subject.getOwner(),
+    subject: board.subject.getPath(),
+    author: '',
     authorName: '',
-    title: board.getName() || subject.getTitle(),
-    body: board.getDescription(),
+    title: board.subject.getTitle(),
+    body: board.subject.getDescription(),
     up: 0,
     down: 0,
     score: 0,
     displayScore: 0,
     state: 'active',
-    subject: subject._id ?? null,
-    createdAt: board.createdAt.getTime(),
+    promotedTo: null,
+    createdAt: 0,
     // The index row carries the organizer so the client picks its render
     // mode (and can badge argument boards) without inferring.
-    organizer: board.getOrganizer(),
+    organizer: board.organizer,
   };
 }
 
@@ -676,20 +667,6 @@ function diffRecords(
   return changes;
 }
 
-/**
- * Run a `findById`-style lookup, returning null on the BSONError that
- * Mongo throws when an id string isn't a valid ObjectId (e.g. a board
- * title handle reaching `getBoard`). Without this the rejection would
- * propagate out of the async subscribe handler as an unhandled rejection.
- */
-async function safeFind<T>(fn: () => Promise<T | null>): Promise<T | null> {
-  try {
-    return await fn();
-  } catch {
-    return null;
-  }
-}
-
 /** A subject record, told apart from an entry record by its own shape. */
 function isSubjectRecord(r: ForumProjectedRecord): r is ForumSubjectRecord {
   return Array.isArray((r as ForumSubjectRecord).surfaces);
@@ -724,15 +701,14 @@ function subjectRecordsEqual(
 ): boolean {
   return (
     a.title === b.title &&
-    a.grain === b.grain &&
-    a.handle === b.handle &&
     a.parent === b.parent &&
     a.audience.kind === b.audience.kind &&
     a.audience.label === b.audience.label &&
     a.openObjections === b.openObjections &&
+    (a.closed?.continuesAt ?? null) === (b.closed?.continuesAt ?? null) &&
+    (a.closed === null) === (b.closed === null) &&
     a.surfaces.length === b.surfaces.length &&
-    a.surfaces.every((s, i) => s === b.surfaces[i]) &&
-    a.surfaces.every((s) => a.surfaceRefs[s] === b.surfaceRefs[s])
+    a.surfaces.every((s, i) => s === b.surfaces[i])
   );
 }
 
@@ -746,6 +722,7 @@ function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
     a.body === b.body &&
     a.state === b.state &&
     a.subject === b.subject &&
+    a.promotedTo === b.promotedTo &&
     // Argument-mode fields — so a delta fires when an open-objection
     // clears (a child attaches → the parent flips false), a body is
     // edited, or a per-viewer highlight changes.

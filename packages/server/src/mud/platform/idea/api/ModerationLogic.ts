@@ -26,7 +26,8 @@ import { CommandApi } from '../../../api/command';
 import { RecordApi } from '../../../api/record';
 import { ConnectionApi } from '../../../api/connection';
 import { Mml } from '../../../api/mml';
-import { Channel } from '../../../lib/social/Channel';
+import { SubjectApi } from '../../../api/subject';
+import type Subject from '../../../lib/forum/Subject';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import ModerationEvent, {
   type ModerationEvidence,
@@ -996,9 +997,9 @@ async function ruleRefusal(rule: number | null | undefined): Promise<Refusal | n
 
 /* ─────────────────────────── where, and who ───────────────────────── */
 
-/** A persistent channel's node key — the id its posts carry as `meta.channelId`. */
-function channelNodeOf(channel: Channel): ModerationNode {
-  return new ModerationNode(`channel:${channel._id ?? channel.name}`);
+/** A subject's chat's node key — its path, the id its posts carry as `meta.channelId` (floor D21). */
+function channelNodeOf(channel: Subject): ModerationNode {
+  return new ModerationNode(`channel:${channel.getPath()}`);
 }
 
 /** The node of a place: the place itself, or the place a thing stands in. */
@@ -1020,13 +1021,7 @@ async function nodeOfScope(scope: string): Promise<ModerationNode | null> {
   }
   if (!scope.startsWith('channel:')) return null;
   const id = scope.slice('channel:'.length);
-  if (/^[^\s:]+$/.test(id)) return new ModerationNode(`channel:${id}`);
-  const catalogue = await ChatApi.catalogue();
-  for (const channel of await Channel.find<Channel>({})) {
-    const subject = await catalogue.subjectFor(channel);
-    if (subject?.getGroupRef() === id) return channelNodeOf(channel);
-  }
-  return null;
+  return /^[^\s:]+$/.test(id) ? new ModerationNode(`channel:${id}`) : null;
 }
 
 /**
@@ -1035,8 +1030,8 @@ async function nodeOfScope(scope: string): Promise<ModerationNode | null> {
  */
 async function whereOf(node: ModerationNode): Promise<string> {
   if (node.kind() === 'channel' && PersistApi.isConnected()) {
-    const channel = await Channel.findById<Channel>(node.target()).catch(() => null);
-    if (channel) return channel.name;
+    const channel = node.target().startsWith('/') ? await SubjectApi.subjectAt(node.target()) : null;
+    if (channel) return channel.getTitle();
   }
   // A home is worded by its node (*a home*) — never by anything standing at its path (D12).
   if (node.kind() === 'place' && !node.isHome()) {
@@ -1104,9 +1099,9 @@ async function nodeOfRequest(
       if (!found.ok) return new Refusal('no-such-name', { what: request.channel, noun: 'Twitch chat', offered: '' });
       return new ModerationNode(`relay:twitch:${found.target.key}`);
     }
-    const channel = await ChatApi.resolveByName(request.channel);
-    if (!channel) return new Refusal('no-such-name', { what: request.channel, noun: 'channel', offered: '' });
-    return channelNodeOf(channel);
+    const named = await ChatApi.resolveFor(actor, request.channel);
+    if (!named.ok) return new Refusal('no-such-name', { what: request.channel, noun: 'channel', offered: '' });
+    return channelNodeOf(named.channel);
   }
   if (request.place !== undefined) {
     const typed = request.place.trim();
@@ -1319,9 +1314,8 @@ async function enforce(sanction: Sanction, where: string): Promise<void> {
       return;
     }
     case 'channel': {
-      const channel = PersistApi.isConnected()
-        ? await Channel.findById<Channel>(node.target()).catch(() => null)
-        : null;
+      const channel =
+        PersistApi.isConnected() && node.target().startsWith('/') ? await SubjectApi.subjectAt(node.target()) : null;
       if (!channel) return;
       const notice = await worded('moderation-ejected', facts, `You are put out of ${where}.`);
       for (const body of bodies) {

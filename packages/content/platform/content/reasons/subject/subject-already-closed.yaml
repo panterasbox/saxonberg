@@ -1,0 +1,5 @@
+# `subject close` of a closed subject. § The words.
+topic: shell.error
+facts:
+  path: text
+says: "{{ path }} is already closed."

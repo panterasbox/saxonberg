@@ -1,0 +1,5 @@
+# `election drop` (§ The words).
+facts:
+  house: text
+says: "You no longer hold a position on closing nominations."
+topic: system

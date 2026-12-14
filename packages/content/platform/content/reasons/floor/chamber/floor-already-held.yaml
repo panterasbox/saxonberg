@@ -1,0 +1,3 @@
+# `chamber hold` on a count already held (§ The words).
+says: "Already held."
+topic: shell.error

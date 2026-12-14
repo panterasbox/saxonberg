@@ -232,6 +232,8 @@ describe('OfficeRegistry', () => {
     }
     expect(office('prime-minister').getBranch()).toBe('executive');
     expect(office('speaker-labor-house').getBranch()).toBe('legislative');
+    // The law's owed rename (floor Q6): the Labor House, key and name.
+    expect(office('speaker-labor-house').getDisplayName()).toBe('Speaker of the Labor House');
     // No judiciary branch / jury office exists — the judge is the jury pool.
     expect(offices.some((o) => o.getKey().includes('jury') || o.getKey().includes('judic'))).toBe(false);
     // The value-object carries no cardinality / mustBeFilled.

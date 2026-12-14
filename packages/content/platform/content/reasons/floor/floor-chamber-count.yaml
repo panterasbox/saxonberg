@@ -1,0 +1,11 @@
+# `chamber --in <body>` for somebody who may not read the body's books — a
+# house's seat's holder and how many are on its roll, nothing else (owner
+# ruling R2, 2026-12-12; charter 0.4: "anyone may read how many members it
+# has"). No quorum, no counts waiting, no member's name.
+facts:
+  houseName: text
+  seat: text
+  speaker: text?
+  members: text
+says: "The {{ houseName }} — {{ seat }}: {% if speaker %}{{ speaker }}{% else %}vacant{% endif %} · members {{ members }}"
+topic: system

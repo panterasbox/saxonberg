@@ -297,7 +297,7 @@ The Transcript is append-only and competence is a **derive-on-read fold**
 over it ([advancement.md](../../subsystems/advancement.md)). Skill and
 knowledge fold every entry; a `conditioning` Discipline folds with a
 **half-life** — recent evidence counts, old evidence fades — the same
-shape [participation.md](../../subsystems/participation.md) already runs
+shape [consumer.md](../../subsystems/consumer.md) already runs
 for engagement. Nothing is mutated, nothing is stored; lay off and the
 band falls. ⭐ `alcohol-tolerance` becomes honest for free, and the
 channel's description stops being a lie it has told since June.

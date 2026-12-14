@@ -440,7 +440,7 @@ the truth), `isCharged` (⚠ **no channel reads this, ever**) and
 `fluidAt` (the charged body where its leg spans the depth, else the
 water table, else nothing).
 
-`BodyRegister` (`/system/ground/idea/BodyRegister`, the `body` document
+`BodyRegister` (`/system/ground/idea/BodyRegister`, the `fluid-body` document
 kind) holds each body's withdrawal **per straw**, because a reservoir
 spans holdings and two bores into one are two straws in one glass.
 Capacity is never stored; recharge is **zero**.

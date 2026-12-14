@@ -1,0 +1,5 @@
+# `chamber` — one count waiting certification, in a house's line (§ The words).
+facts:
+  n: number
+says: "bill {{ n }}"
+topic: system

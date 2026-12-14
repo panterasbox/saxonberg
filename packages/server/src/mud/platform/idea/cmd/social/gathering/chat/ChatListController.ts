@@ -4,6 +4,7 @@
 
 import type { CommandContext } from '../../../../../../api/command';
 import { Mml } from '../../../../../../api/mml';
+import { SubjectApi } from '../../../../../../api/subject';
 import type { SubjectSubscriber } from '../../../../../../lib/forum/SubjectSubscriber';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import type { CommandGiver } from '../../../../../../lib/command/CommandGiver';
@@ -20,7 +21,7 @@ export default class ChatListController extends ChatControllerBase {
     }
     const lines = ['Channels:'];
     for (const c of persistent) {
-      lines.push(`  ${c.name}  [${c.kind}]`);
+      lines.push(`  ${c.getPath()}  [${await SubjectApi.readersWord(c.getPath())}]`);
     }
     for (const ad of adHoc) {
       lines.push(`  ${ad.handle}  [ad-hoc, ${ad.members.size} members]`);

@@ -82,6 +82,7 @@ import {
   ChamberBody,
   ChamberText,
   FRONT_CHAMBERS,
+  CapitalHouseLine,
   SignInPanel,
   SmallNote,
   MuteNote,
@@ -102,6 +103,7 @@ import { ModerationLog } from "./front/ModerationLog";
 import { Seal } from "./frame/Seal";
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
+import { capitalHouseLine } from "./govern/floorWords";
 
 const Glyph = styled.svg`
   flex: none;
@@ -364,6 +366,7 @@ export const StartScreen: React.FC = () => {
   const show = useStore((s) => s.front?.show ?? null);
   const masthead = useStore((s) => s.front?.masthead ?? null);
   const links = useStore((s) => s.front?.links);
+  const capitalHouse = useStore((s) => s.front?.capitalHouse ?? null);
   // ⭐ `?archive` shows every notice in place of the bands (D31) — read
   // once, at mount: the archive and its back link are full navigations.
   const [archive] = useState(() => new URLSearchParams(window.location.search).has("archive"));
@@ -477,7 +480,7 @@ export const StartScreen: React.FC = () => {
                 <section aria-labelledby="fp-asks">
                   <FrontHeading id="fp-asks">What you&apos;re signing up for</FrontHeading>
                   {/* ⭐ Make's block is the hiring hall (hiring D16), real or
-                      absent; Fund's has no source yet, and Play's left with
+                      absent; Fund's is the Capital House's figures (floor G20), and Play's left with
                       demand (demand-slate) — absent, never a sample. */}
                   <ChamberList data-testid="chambers">
                     {FRONT_CHAMBERS.map((c) => (
@@ -492,9 +495,16 @@ export const StartScreen: React.FC = () => {
                             {c.rest}
                           </ChamberText>
                           {/* ⭐ Make's block: the hiring hall (hiring D16).
-                              Fund's goals and Play's demand have no source
-                              yet and stay absent — real or absent. */}
+                              Play's demand has no source
+                              yet and stays absent — real or absent. */}
                           {c.name === "Make" ? <Hiring /> : null}
+                          {/* ⭐ Fund's row (floor G20): the Capital House's
+                              total capital and its members, real or absent. */}
+                          {c.name === "Fund" && capitalHouse ? (
+                            <CapitalHouseLine data-testid="capital-house">
+                              {capitalHouseLine(capitalHouse.capital, capitalHouse.members)}
+                            </CapitalHouseLine>
+                          ) : null}
                         </ChamberBody>
                       </ChamberRow>
                     ))}

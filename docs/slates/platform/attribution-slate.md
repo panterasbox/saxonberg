@@ -892,7 +892,7 @@ called *"a permanent storage ratchet"*; under this split they are the
 **cheap** ratchet.
 
 > ⭐⭐⭐ **The expensive ratchet is the event collections** —
-> `authoring_events`, `renown_events`, `participation_events`, the ten
+> `authoring_events`, `renown_events`, `consumer_events`, the ten
 > `*_events` tables. Mongo, indexed, append-only. **The scary ratchet is
 > not images, it is the ledgers** — and the ledgers are what
 > derive-on-read *requires.*

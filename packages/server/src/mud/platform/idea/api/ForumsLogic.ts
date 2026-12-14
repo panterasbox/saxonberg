@@ -6,14 +6,12 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Mml } from '../../../api/mml';
-import { SubjectApi } from '../../../api/subject';
+import { SubjectApi, type SubjectAnswer } from '../../../api/subject';
+import { DocumentApi } from '../../../api/document';
 import { PlayerApi } from '../../../api/player';
 import { EventApi } from '../../../api/event';
 import { AppApi } from '../../../api/app';
 import { Refusal } from '../../../lib/errors';
-import Board, {
-  type BoardOrganizer,
-} from '../../../lib/forum/Board';
 import Entry, { type EntryRelation } from '../../../lib/forum/Entry';
 import Vote, { type VoteValue } from '../../../lib/forum/Vote';
 import ForumEvent, {
@@ -21,21 +19,20 @@ import ForumEvent, {
   type ForumEventKind,
   type ForumEventPayload,
 } from '../../../lib/forum/ForumEvent';
-import type Subject from '../../../lib/forum/Subject';
+import Subject, { ORGANIZER_SURFACE, type BoardOrganizer } from '../../../lib/forum/Subject';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { MixinApi } from '../../../api/mixin';
 import type {
   EntrySort,
   VoteState,
   BoardView,
+  BoardNamed,
   ThreadView,
   ArgumentLensNode,
-  MakeForumOptions,
   ArgumentRelation,
 } from '../../../api/forums';
 import { AccessApi } from '../../../api/access';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
-import { ModerationApi } from '../../../api/moderation';
 
 const ForumsApiCallers = SecurityPolicies.FromModule('/api/forums#ForumsApi');
 /** The F2 actor face (SubjectSubscriber hosts) forwards here as the actor. */
@@ -90,9 +87,9 @@ function refuseIfModerated(actor: Stuff, text: string): void {
  * ForumsLogic — the hot-reloadable logic singleton behind {@link ForumsApi}.
  *
  * Lives at `/platform/idea/api/forums`; `ForumsApi`'s public statics forward here.
- * Performs the Board/Entry Document CRUD directly (no separate catalogue
- * — boards are resolved through the {@link Subject} layer's
- * manifestations). All mutations are funneled here so the Wave 2
+ * Performs the Entry Document CRUD directly; a board is a subject's forum
+ * surface (`{ subject, organizer }`), the subject read through
+ * {@link SubjectApi} (the floor build, D21). All mutations are funneled here so the Wave 2
  * `record(event)` dual-write has a single home.
  *
  * Stateless by construction (no `onCreate` override).
@@ -101,75 +98,65 @@ function refuseIfModerated(actor: Stuff, text: string): void {
  */
 @Unshadowable
 export class ForumsLogic extends ApiLogic {
-  // --- Board lifecycle ----------------------------------------------
+  // --- Boards: a subject's forum surface ---------------------------
 
-  /** See {@link ForumsApi.createBoardOnSubject}. */
+  /** See {@link ForumsApi.lightBoard}. */
   @CallSecurity(ForumsApiCallers)
-  public async createBoardOnSubject(
-    subject: Subject,
-    opts: { description?: string; organizer?: BoardOrganizer } = {},
-  ): Promise<Board> {
-    return buildBoard(subject, opts);
+  public async lightBoard(
+    actor: Stuff,
+    word: string,
+    organizer: BoardOrganizer,
+  ): Promise<SubjectAnswer> {
+    AccessApi.requireActor(actor);
+    const answer = await SubjectApi.light(actor, word, ORGANIZER_SURFACE[organizer]);
+    if (!answer.ok) return answer;
+    // Wake the forum-index subscriptions so a freshly lit board shows up
+    // live on the landing list (lighting has no entry to drive it).
+    await recordEvent({
+      kind: 'board-created',
+      subject: answer.path,
+      thread: '',
+      entry: '',
+      actor: authorIdOf(actor),
+      data: { organizer },
+    });
+    return answer;
   }
 
-  /** See {@link ForumsApi.makeForum}. */
+  /** See {@link ForumsApi.resolveBoard}. */
   @CallSecurity(ForumsApiCallers)
-  public async makeForum(
-    creator: Stuff,
-    name: string,
-    opts: MakeForumOptions = {},
-  ): Promise<BoardView> {
-    // No intra-singleton self-call (it would fail the FromModule gate —
-    // the caller would be this logic module, not the Api). Both the
-    // public method and this sugar route through the off-class
-    // `buildBoard` helper, the ChatLogic precedent.
-    const { description, organizer, ...subjectOpts } = opts;
-    // A forum's name is read by everyone: the host's filter (D12).
-    const filtered = ModerationApi.hostFilterRefusal(name);
-    if (filtered !== null) throw filtered;
-    if (description) refuseIfModerated(creator, description);
-    const subject = await SubjectApi.makeSubject(creator, name, subjectOpts);
-    const board = await buildBoard(subject, { description, organizer });
-    return { board, subject };
+  public async resolveBoard(
+    actor: Stuff,
+    word: string,
+    organizer?: BoardOrganizer,
+  ): Promise<BoardNamed> {
+    const named = await SubjectApi.resolve(actor, word);
+    if (!named.ok) return named;
+    const lit = named.subject.boardOrganizer(organizer);
+    if (lit === null) {
+      // Asked for the ordered board of a subject whose board is open.
+      const reason = organizer === 'ordered' && named.subject.boardOrganizer() !== null
+        ? 'forum-not-ordered'
+        : 'forum-no-board';
+      return { ok: false, reason, facts: { word } };
+    }
+    return { ok: true, board: { subject: named.subject, organizer: lit } };
   }
 
-  /** See {@link ForumsApi.resolveBoardByHandle}. */
+  /** See {@link ForumsApi.boardOf}. */
   @CallSecurity(ForumsApiCallers)
-  public async resolveBoardByHandle(handle: string): Promise<BoardView | null> {
-    const subject = await SubjectApi.resolveByTitle(handle);
-    if (!subject) return null;
-    // A subject lights at most one forum surface in v1 practice; resolve
-    // whichever exists (the board carries its own organizer for callers
-    // that need to branch). Popularity wins the rare both-lit case.
-    const ref =
-      subject.manifestationRef('open-forum') ??
-      subject.manifestationRef('ordered-forum');
-    if (!ref) return null;
-    const board = await Board.findById(ref);
-    if (!board) return null;
-    return { board, subject };
-  }
-
-  /** See {@link ForumsApi.getBoard}. */
-  @CallSecurity(ForumsApiCallers)
-  public async getBoard(id: string): Promise<Board | null> {
-    return Board.findById(id);
+  public async boardOf(entry: Entry): Promise<BoardView | null> {
+    return boardOfEntry(entry);
   }
 
   /** See {@link ForumsApi.listBoards}. */
   @CallSecurity(ForumsActorCallers)
   public async listBoards(actor: Stuff): Promise<BoardView[]> {
-    const subjects = MixinApi.isSubjectSubscriber(actor)
-      ? await actor.visibleSubjects()
-      : [];
     const out: BoardView[] = [];
-    for (const subject of subjects) {
-      const ref =
-        subject.manifestationRef('open-forum') ??
-        subject.manifestationRef('ordered-forum');
-      if (!ref) continue;
-      const board = await Board.findById(ref);
-      if (board && !board.isArchived()) out.push({ board, subject });
+    for (const subject of await SubjectApi.readableBy(actor)) {
+      for (const organizer of ['open', 'ordered'] as const) {
+        if (subject.hasSurface(ORGANIZER_SURFACE[organizer])) out.push({ subject, organizer });
+      }
     }
     return out;
   }
@@ -180,19 +167,20 @@ export class ForumsLogic extends ApiLogic {
   @CallSecurity(ForumsActorCallers)
   public async postThread(
     actor: Stuff,
-    board: Board,
+    board: BoardView,
     title: string,
     body: string,
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
-    await refuseUnlessAudience(actor, board._id!);
+    await refuseUnlessMayPost(actor, board.subject);
     refuseIfModerated(actor, `${title}\n${body}`);
     const author = authorIdOf(actor);
     // On an argument board a root Entry is the prose **spine** — reputation-
     // blind, so it is never vote-seeded; the popularity thread is.
-    const isArgument = board.getOrganizer() === 'ordered';
+    const isArgument = board.organizer === 'ordered';
     const entry = new Entry();
-    entry.board = board._id!;
+    entry.subject = board.subject.getPath();
+    entry.organizer = board.organizer;
     entry.parent = null;
     entry.relation = 'reply';
     entry.author = author;
@@ -203,8 +191,7 @@ export class ForumsLogic extends ApiLogic {
     if (!isArgument) await seedAuthorVote(entry._id!, author);
     await recordEvent({
       kind: 'post-created',
-      subject: board.getSubject(),
-      board: board._id!,
+      subject: entry.subject,
       thread: entry._id!,
       entry: entry._id!,
       actor: author,
@@ -221,13 +208,12 @@ export class ForumsLogic extends ApiLogic {
     body: string,
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
-    await refuseUnlessAudience(actor, parent.board);
+    await refuseUnlessMayPost(actor, await subjectOfEntry(parent));
     refuseIfModerated(actor, body);
     if (parent.getState() === 'locked') {
       throw new Error('That thread is locked.');
     }
-    const board = await Board.findById(parent.board);
-    if (board && board.getOrganizer() === 'ordered') {
+    if (parent.getOrganizer() === 'ordered') {
       // Organizer-scoped vocabulary: a popularity `'reply'` is illegal on
       // an argument board — contribute with --pro/--con/--ask instead.
       throw new Error(
@@ -236,7 +222,8 @@ export class ForumsLogic extends ApiLogic {
     }
     const author = authorIdOf(actor);
     const entry = new Entry();
-    entry.board = parent.board;
+    entry.subject = parent.getSubject();
+    entry.organizer = parent.getOrganizer();
     entry.parent = parent._id!;
     entry.relation = 'reply';
     entry.author = author;
@@ -246,8 +233,7 @@ export class ForumsLogic extends ApiLogic {
     await seedAuthorVote(entry._id!, author);
     await recordEvent({
       kind: 'reply-created',
-      subject: await subjectIdOfBoard(parent.board),
-      board: parent.board,
+      subject: entry.subject,
       thread: await threadRootId(parent),
       entry: entry._id!,
       actor: author,
@@ -265,26 +251,25 @@ export class ForumsLogic extends ApiLogic {
     body: string,
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
-    await refuseUnlessAudience(actor, parent.board);
+    await refuseUnlessMayPost(actor, await subjectOfEntry(parent));
     refuseIfModerated(actor, body);
     if (parent.getState() === 'locked') {
       throw new Error('That claim is locked.');
     }
-    const board = await Board.findById(parent.board);
-    if (!board) throw new Error('The claim has no board.');
+    const organizer = parent.getOrganizer();
     // The single organizer-scoped vocabulary gate (contribution-time).
-    if (!legalRelationsFor(board.getOrganizer()).includes(relation)) {
+    if (!legalRelationsFor(organizer).includes(relation)) {
       throw new Error(
-        // ⚠ "an", not "a": the rename made BOTH organizer values
-        // vowel-initial (`ordered` / `open`), so a fixed article is
-        // correct for the whole closed vocabulary — it was `a` before,
-        // and read "a open board" the moment the rename landed.
-        `Relation '${relation}' is not valid on an ${board.getOrganizer()} board.`,
+        // ⚠ "an", not "a": both organizer values are vowel-initial
+        // (`ordered` / `open`), so a fixed article is correct for the whole
+        // closed vocabulary.
+        `Relation '${relation}' is not valid on an ${organizer} board.`,
       );
     }
     const author = authorIdOf(actor);
     const entry = new Entry();
-    entry.board = parent.board;
+    entry.subject = parent.getSubject();
+    entry.organizer = organizer;
     entry.parent = parent._id!;
     entry.relation = relation;
     entry.author = author;
@@ -294,8 +279,7 @@ export class ForumsLogic extends ApiLogic {
     await entry.save();
     await recordEvent({
       kind: 'argument-attached',
-      subject: await subjectIdOfBoard(parent.board),
-      board: parent.board,
+      subject: entry.subject,
       thread: await threadRootId(parent),
       entry: entry._id!,
       actor: author,
@@ -312,27 +296,24 @@ export class ForumsLogic extends ApiLogic {
     body: string,
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
-    // The author, or the board-subject's owner (controller-liquidity D9:
-    // asked here, of the actor, not in the controller).
-    const subject = await subjectOfBoard(entry.board);
+    // The author, or whoever holds the subject's path (controller-liquidity
+    // D9: asked here, of the actor, not in the controller).
     if (
       entry.getAuthor() !== authorIdOf(actor) &&
-      (!subject || subject.getOwner() !== authorIdOf(actor))
+      !(await DocumentApi.mayWrite(actor, entry.getSubject()))
     ) {
       throw new Refusal('not-entry-author');
     }
     refuseIfModerated(actor, body);
     // Edit-in-place on the Entry; the prior body is captured into the
-    // append-only `'entry-edited'` event so the trail is lossless (the
-    // grounded source the deferred dedup/summarization LLM layer reads).
+    // append-only `'entry-edited'` event so the trail is lossless.
     const priorBody = entry.getBody();
     entry.body = Mml.markdownToMml(body, undefined, FORUM_DIALECT).toString();
     entry.editedAt = new Date();
     await entry.save();
     await recordEvent({
       kind: 'entry-edited',
-      subject: await subjectIdOfBoard(entry.board),
-      board: entry.board,
+      subject: entry.getSubject(),
       thread: await threadRootId(entry),
       entry: entry._id!,
       actor: authorIdOf(actor),
@@ -351,9 +332,8 @@ export class ForumsLogic extends ApiLogic {
     direction: VoteValue,
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
-    await refuseUnlessAudience(actor, entry.board);
-    const board = await Board.findById(entry.board);
-    if (board && board.getOrganizer() === 'ordered') {
+    await refuseUnlessMayPost(actor, await subjectOfEntry(entry));
+    if (entry.getOrganizer() === 'ordered') {
       // Principle 1: nothing is ranked under the argument organizer, so
       // there is no vote to cast (up/down are never read here).
       throw new Error('Voting is not available on an argument board.');
@@ -390,8 +370,7 @@ export class ForumsLogic extends ApiLogic {
 
     await recordEvent({
       kind: 'vote-cast',
-      subject: await subjectIdOfBoard(entry.board),
-      board: entry.board,
+      subject: entry.getSubject(),
       thread: await threadRootId(entry),
       entry: entry._id!,
       actor: voter,
@@ -418,8 +397,8 @@ export class ForumsLogic extends ApiLogic {
 
   /** See {@link ForumsApi.readBoard}. */
   @CallSecurity(ForumsApiCallers)
-  public async readBoard(board: Board, sort: EntrySort = 'new'): Promise<Entry[]> {
-    const threads = await Entry.find({ board: board._id, parent: null });
+  public async readBoard(board: BoardView, sort: EntrySort = 'new'): Promise<Entry[]> {
+    const threads = await Entry.find({ ...boardKey(board), parent: null });
     return sortEntries(threads, sort);
   }
 
@@ -433,7 +412,7 @@ export class ForumsLogic extends ApiLogic {
     // not every comment in the board. Collect descendants by walking the
     // parent edges, then sort siblings within each parent. Order is
     // parent-before-child so the client can build the nesting in one pass.
-    const all = await Entry.find({ board: root.board });
+    const all = await Entry.find({ subject: root.getSubject(), organizer: root.getOrganizer() });
     const childrenOf = new Map<string, Entry[]>();
     for (const e of all) {
       if (e.parent === null) continue;
@@ -462,19 +441,19 @@ export class ForumsLogic extends ApiLogic {
 
   /** See {@link ForumsApi.readArgumentLens}. The whole board's claim-graph. */
   @CallSecurity(ForumsApiCallers)
-  public async readArgumentLens(board: Board): Promise<ArgumentLensNode[]> {
-    const all = await Entry.find({ board: board._id });
+  public async readArgumentLens(board: BoardView): Promise<ArgumentLensNode[]> {
+    const all = await Entry.find(boardKey(board));
     return buildArgumentLens(all, null);
   }
 
   /** See {@link ForumsApi.readArgumentThread}. The subtree rooted at `root`. */
   @CallSecurity(ForumsApiCallers)
   public async readArgumentThread(root: Entry): Promise<ArgumentLensNode[]> {
-    const all = await Entry.find({ board: root.board });
+    const all = await Entry.find({ subject: root.getSubject(), organizer: root.getOrganizer() });
     return buildArgumentLens(all, root._id ?? null);
   }
 
-  // --- Thread promotion ---------------------------------------------
+  // --- Thread promotion: a fork is a child path (D23) ----------------
 
   /** See {@link ForumsApi.promoteThread}. */
   @CallSecurity(ForumsActorCallers)
@@ -482,55 +461,46 @@ export class ForumsLogic extends ApiLogic {
     actor: Stuff,
     thread: Entry,
     threadName: string,
-  ): Promise<Subject> {
+  ): Promise<SubjectAnswer> {
+    AccessApi.requireActor(actor);
     if (!thread.isRoot()) {
       throw new Error('Only a thread root can be promoted.');
     }
-    if (thread.getSubject()) {
-      const existing = await SubjectApi.resolveById(thread.getSubject()!);
-      if (existing) return existing;
-    }
-    const board = await Board.findById(thread.board);
-    if (!board) throw new Error('The thread has no board.');
-    const parentSubject = await SubjectApi.resolveById(board.getSubject());
-    if (!parentSubject) throw new Error('The board has no subject.');
-    const threadSubject = await SubjectApi.makeThreadSubject(
-      actor,
-      parentSubject,
-      threadName,
-    );
-    thread.subject = threadSubject._id!;
+    const answer = await SubjectApi.fork(actor, thread.getSubject(), threadName);
+    if (!answer.ok) return answer;
+    thread.promotedTo = answer.path;
     await thread.save();
     await recordEvent({
       kind: 'thread-promoted',
-      subject: parentSubject._id!,
-      board: board._id!,
+      subject: thread.getSubject(),
       thread: thread._id!,
       entry: thread._id!,
       actor: authorIdOf(actor),
-      data: { threadSubject: threadSubject._id },
+      data: { promotedTo: answer.path },
     });
-    return threadSubject;
+    return answer;
   }
 
   // --- The mature → vote seam ---------------------------------------
 
   /** See {@link ForumsApi.matureArgument}. */
   @CallSecurity(ForumsActorCallers)
-  public async matureArgument(actor: Stuff, board: Board): Promise<void> {
-    // The decoupled handoff: emit a `mature` event and bind NOTHING. The
-    // vote / measure / docket consumer is the deferred governance layer;
-    // v1 fires the event into no consumer. Keys carry the spine (the
-    // earliest root) so a thread subscription re-resolves too.
-    const roots = await Entry.find({ board: board._id, parent: null });
+  public async matureArgument(actor: Stuff, board: BoardView): Promise<void> {
+    AccessApi.requireActor(actor);
+    if (!(await DocumentApi.mayWrite(actor, board.subject.getPath()))) {
+      throw new Refusal('subject-no-pen', { path: board.subject.getPath() });
+    }
+    // The decoupled handoff: emit a `mature` event and bind NOTHING. Keys
+    // carry the spine (the earliest root) so a thread subscription
+    // re-resolves too.
+    const roots = await Entry.find({ ...boardKey(board), parent: null });
     const spine =
       roots.sort(
         (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
       )[0] ?? null;
     await recordEvent({
       kind: 'mature',
-      subject: board.getSubject(),
-      board: board._id!,
+      subject: board.subject.getPath(),
       thread: spine?._id ?? '',
       entry: spine?._id ?? '',
       actor: authorIdOf(actor),
@@ -561,7 +531,6 @@ async function recordEvent(
   const payload: ForumEventPayload = { ...p, at };
   const row = new ForumEvent();
   row.subject = payload.subject;
-  row.board = payload.board;
   row.thread = payload.thread;
   row.entry = payload.entry;
   row.kind = payload.kind;
@@ -592,36 +561,33 @@ async function threadRootId(entry: Entry): Promise<string> {
   return cur._id!;
 }
 
-/** The Subject a board manifests, or null when it does not resolve. */
-async function subjectOfBoard(boardId: string): Promise<Subject | null> {
-  const board = await Board.findById(boardId);
-  if (!board) return null;
-  return SubjectApi.resolveById(board.getSubject());
+/** The query that finds one board's entries. */
+function boardKey(board: BoardView): { subject: string; organizer: BoardOrganizer } {
+  return { subject: board.subject.getPath(), organizer: board.organizer };
+}
+
+/** The subject an entry is posted on, or null when it no longer exists. */
+async function subjectOfEntry(entry: Entry): Promise<Subject | null> {
+  return SubjectApi.subjectAt(entry.getSubject());
+}
+
+/** The board an entry is on, or null when its subject is gone. */
+async function boardOfEntry(entry: Entry): Promise<BoardView | null> {
+  const subject = await subjectOfEntry(entry);
+  return subject ? { subject, organizer: entry.getOrganizer() } : null;
 }
 
 /**
  * ⭐ The board's audience gate, asked of the actor at the write
- * (controller-liquidity D9 — it lived in three controllers, fail-open on
- * a board whose Subject did not resolve). Fail-closed: no Subject
- * refuses.
+ * (controller-liquidity D9): the subject's readers, and a closed subject
+ * refuses. Fail-closed: a subject that no longer exists refuses.
  */
-async function refuseUnlessAudience(actor: Stuff, boardId: string): Promise<void> {
+async function refuseUnlessMayPost(actor: Stuff, subject: Subject | null): Promise<void> {
   // who is acting must be who is named (call-security pass D5)
   AccessApi.requireActor(actor);
-  const subject = await subjectOfBoard(boardId);
-  if (!subject) {
-    throw new Refusal('board-unowned');
-  }
-  const subjects = await SubjectApi.catalogue();
-  if (!(await subjects.isAudienceMember(actor, subject))) {
-    throw new Refusal('not-board-member');
-  }
-}
-
-/** The subject `_id` of a board (for the event dependency keys). */
-async function subjectIdOfBoard(boardId: string): Promise<string> {
-  const board = await Board.findById(boardId);
-  return board?.getSubject() ?? '';
+  if (!subject) throw new Refusal('board-unowned');
+  const refused = await SubjectApi.mayPost(actor, subject);
+  if (refused !== null) throw refused;
 }
 
 /**
@@ -762,46 +728,6 @@ function settingNumber(key: string, fallback: number): number {
   } catch {
     return fallback;
   }
-}
-
-/**
- * Build (or return the existing) popularity Board for a subject and light
- * its `popularity-forum` manifestation. Off-class so both the public
- * `createBoardOnSubject` method and the `makeForum` sugar reach it
- * without an intra-singleton self-call (which would fail the FromModule
- * gate — the caller would resolve to this logic module, not the Api).
- */
-async function buildBoard(
-  subject: Subject,
-  opts: { description?: string; organizer?: BoardOrganizer },
-): Promise<Board> {
-  const organizer: BoardOrganizer = opts.organizer ?? 'open';
-  const surface =
-    organizer === 'ordered' ? 'ordered-forum' : 'open-forum';
-  if (subject.hasManifestation(surface)) {
-    const ref = subject.manifestationRef(surface);
-    const existing = ref ? await Board.findById(ref) : null;
-    if (existing) return existing;
-  }
-  const board = new Board();
-  board.subject = subject._id!;
-  board.organizer = organizer;
-  board.name = subject.getTitle();
-  board.description = opts.description ?? '';
-  await board.save();
-  await SubjectApi.addManifestation(subject, surface, board._id!);
-  // Wake any forum-index subscriptions so a freshly-created board shows up
-  // live on the landing list (board creation has no entry to drive it).
-  await recordEvent({
-    kind: 'board-created',
-    subject: subject._id!,
-    board: board._id!,
-    thread: '',
-    entry: '',
-    actor: subject.getOwner(),
-    data: { name: board.name, organizer },
-  });
-  return board;
 }
 
 /**

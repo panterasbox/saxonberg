@@ -40,6 +40,7 @@ import { MqlApi } from '../../../api/mql';
 // gated methods below name a caller at all.
 import { EmploymentApi } from '../../../api/employment';
 import { CompactApi } from '../../../api/compact';
+import { FloorApi } from '../../../api/floor';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
@@ -185,6 +186,14 @@ async function holdsAuthorityImpl(
       const id = account?.compactCharacterId() ?? null;
       return id !== null && id === principal.getPlayerId();
     }
+    case 'body-seat':
+      // ⭐ D150: the seat's holder; while it is vacant, its caretaker (the
+      // charter's — the appointing authority until the first election).
+      {
+        const holder = await FloorApi.seatHolder(ref.body, ref.house);
+        if (holder === null) return holdsAuthorityImpl(principal, ref.caretaker, depth + 1);
+        return principal.getIdentityPath() === holder;
+      }
   }
 }
 
@@ -340,6 +349,8 @@ function authorityKeyOf(ref: PrincipalRef | null): string {
       return `owners:${ref.organization ?? ''}`;
     case 'account':
       return `account:${ref.twitch ?? ''}/${ref.google ?? ''}`;
+    case 'body-seat':
+      return `body-seat:${ref.body}/${ref.house}`;
   }
 }
 
@@ -468,15 +479,28 @@ function jobsInWords(jobs: readonly { noun: string; organizationLabel: string }[
  * ⚠ The override rides *on top of* an authority and is never one in its
  * own right — which is why there is no `author` `PrincipalRef` kind. For
  * an `entity` authority this is byte-identical to the shipped
- * `proprietorPath` check.
+ * `proprietorPath` check. ⚠ And it does not reach an organization headed by
+ * an elected seat (a house of the legislature, floor W6).
  */
 async function isProprietorOfImpl(
   subject: Stuff,
   organization: OrganizationStuff,
 ): Promise<boolean> {
-  if (await holdsAuthorityImpl(subject, organization.getAppointingAuthority())) {
+  const authority = organization.getAppointingAuthority();
+  if (await holdsAuthorityImpl(subject, authority)) {
     return true;
   }
+  // ⭐ An organization an ELECTED seat heads is its house's, not the
+  // executive's (floor D25, P23): the Prime Minister appoints no Speaker,
+  // so the override does not reach the Capital House's namespace — its pen
+  // follows the seat and nothing else.
+  if (authority?.kind === 'office' && (await CompactApi.office(authority.office))?.getAppointedBy() === null) {
+    return false;
+  }
+  // ⭐ D150: an organization a body's own seat heads is that body's, as one
+  // an elected office heads is its house's — while vacant its caretaker
+  // acts (the charter), never the executive's override.
+  if (authority?.kind === 'body-seat') return false;
   return CompactApi.holdsOffice(subject, 'prime-minister');
 }
 
@@ -2481,6 +2505,21 @@ export class EmploymentLogic extends ApiLogic {
     return holdsPositionImpl(principal, organization);
   }
 
+  /** See {@link Organization.employsAsStaff} (bodies D149): a seat held that is not a membership seat. */
+  @CallSecurity(OrgArg1Callers)
+  public holdsStaffPosition(
+    principal: Stuff | null,
+    organization: OrganizationStuff,
+  ): boolean {
+    if (principal === null) return false;
+    const who = principal.getIdentityPath() ?? principal.getTemplatePath();
+    if (!who) return false;
+    for (const [key, holders] of holdersByPositionImpl(organization)) {
+      if (holders.has(who) && organization.getPosition(key)?.membership !== true) return true;
+    }
+    return false;
+  }
+
   /** See {@link EmploymentApi.holdersOf}. */
   @CallSecurity(OrgCallers)
   public holdersOf(
@@ -3671,25 +3710,56 @@ export class EmploymentLogic extends ApiLogic {
   }
 
   /**
-   * ⭐⭐ **A guild's members — the one durable read** (D7): the appointed
-   * rows at its membership seat that have not ended (an absent member is
-   * still one — `holdersOf` reads live bodies only), unioned with live
-   * holders who have no row (members from before the record). Each with
-   * since when and every choose-any-of answer they gave (G10). The same
-   * read, counted, is the front page's *members* (W6).
+   * ⭐⭐ See {@link EmploymentApi.rollOf} (bodies plan B7, D127): who holds
+   * the seat on the durable record, as identity paths — exactly the people
+   * {@link membersOf} lists, so the front page's count, `house roster` and
+   * a body's roll agree. An organization that does not stand, or a seat it
+   * does not have, holds nobody.
    */
-  private async membersOf(organization: OrganizationStuff, seat: Position): Promise<RosterMember[]> {
+  @CallSecurity(EmploymentApiCallers)
+  public async rollOf(organizationPath: string, positionKey: string): Promise<string[]> {
+    const organization = await organizationAt(organizationPath);
+    if (organization === null || !MixinApi.isOrganization(organization)) return [];
+    if (organization.getPosition(positionKey) === undefined) return [];
+    const held = await this.seatHolders(organization as unknown as OrganizationStuff, positionKey);
+    return [...held.rows.map((r) => r.applicant), ...held.live];
+  }
+
+  /**
+   * ⭐⭐ **A seat's holders — the one durable read** (D7): the appointed
+   * rows at the seat that have not ended (an absent holder is still one —
+   * `holdersOf` reads live bodies only), one per person, earliest first,
+   * and the live holders who have no row (holders from before the record),
+   * by identity path.
+   */
+  private async seatHolders(organization: OrganizationStuff, positionKey: string): Promise<{ rows: Hire[]; live: string[] }> {
     const path = organization.getOrganizationPath();
-    const rows = await Hire.find<Hire>(
-      { organization: path, position: seat.key, state: 'appointed', endedAt: null },
+    const found = await Hire.find<Hire>(
+      { organization: path, position: positionKey, state: 'appointed', endedAt: null },
       { sort: { decidedAt: 1 } },
     );
-    const now = WorldClockApi.getNow().rawValue();
     const seen = new Set<string>();
-    const out: RosterMember[] = [];
-    for (const row of rows) {
+    const rows: Hire[] = [];
+    for (const row of found) {
       if (seen.has(row.applicant)) continue;
       seen.add(row.applicant);
+      rows.push(row);
+    }
+    const live = organization.holdersOf(positionKey).filter((key) => !seen.has(key));
+    return { rows, live: [...new Set(live)] };
+  }
+
+  /**
+   * ⭐⭐ **A guild's members** (D7) — the seat's durable holders
+   * ({@link seatHolders}), each with since when and every choose-any-of
+   * answer they gave (G10). The same read, counted, is the front page's
+   * *members* (W6).
+   */
+  private async membersOf(organization: OrganizationStuff, seat: Position): Promise<RosterMember[]> {
+    const held = await this.seatHolders(organization, seat.key);
+    const now = WorldClockApi.getNow().rawValue();
+    const out: RosterMember[] = [];
+    for (const row of held.rows) {
       const wants: string[] = [];
       for (const a of [...row.answers, ...row.supplement]) {
         if (a.kind !== 'any-of') continue;
@@ -3701,9 +3771,7 @@ export class EmploymentLogic extends ApiLogic {
         wants: wants.length > 0 ? wants.join(', ') : null,
       });
     }
-    for (const key of organization.holdersOf(seat.key)) {
-      if (seen.has(key)) continue;
-      seen.add(key);
+    for (const key of held.live) {
       const live = holderBody(key);
       out.push({ name: live ? personName(live) : 'someone', since: null, wants: null });
     }

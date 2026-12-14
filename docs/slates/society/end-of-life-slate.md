@@ -73,7 +73,7 @@ what your death costs **everybody still standing**.
 
 *(The substrate table was cut in the 2026-09-19 compaction — every row
 is shipped and documented: `mortality.md § The grave` / `§ The corpse` /
-`§ The shade`, `chattel.md`, `chronicle.md`, `participation.md`,
+`§ The shade`, `chattel.md`, `chronicle.md`, `consumer.md`,
 `smallholding.md`; the necropolis stub at
 `packages/content/terminus/content/world/terminus/necropolis/`.)*
 
@@ -121,7 +121,7 @@ its first consumer*: the wedding, the trial, the swearing-in and the
 harvest festival are all waiting on the same primitive, and a funeral is
 merely the one with a body in the room.
 
-⭐ `participation_events` is the obvious substrate to check first — it is
+⭐ `consumer_events` is the obvious substrate to check first — it is
 already the quantity half of influence and already answers *who was
 there, how much, decaying over time*.
 
@@ -261,7 +261,7 @@ open economics:
   `interIn`, and the Deferred list this slate takes two items from
 - `docs/subsystems/chronicle.md` — the ledger a monument would make
   physical, and which currently has no hook for one
-- `docs/subsystems/accountability.md` · `docs/subsystems/participation.md`
+- `docs/subsystems/accountability.md` · `docs/subsystems/consumer.md`
   — the two ledgers a death and an attendance would write to
 - `docs/settlement-model.md` — § 12 ceremony as a realm-wide hole; the
   `care` need; *"Colma is a plat book"*

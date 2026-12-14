@@ -35,6 +35,7 @@ import { MessageApi } from "../../api/message";
 import { ModerationApi } from "../../api/moderation";
 import { EmploymentApi } from "../../api/employment";
 import { CourtApi } from "../../api/court";
+import { FloorApi } from '../../api/floor';
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -1213,6 +1214,19 @@ export default abstract class Avatar extends AvatarBase {
     for (const notice of court) {
       MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
     }
+    // ⭐ A bill author's notices (floor D33, G12), the court's told-once
+    // shape: seconded, carried, law, vetoed or lapsed while they were away.
+    const identity = this.getIdentityPath();
+    const floor =
+      this.isGuest || identity === null
+        ? []
+        : await FloorApi.owedNotices(identity).catch((err: unknown) => {
+            console.warn(`Avatar.enter: could not read the floor's notices for ${identity}`, err);
+            return [];
+          });
+    for (const notice of floor) {
+      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
+    }
     // Whatever waited while you were gone (aether-devices D8).
     await this.flushHeld();
   }
@@ -1333,7 +1347,11 @@ export default abstract class Avatar extends AvatarBase {
     this.refreshCastingAffordance();
   }
 
-  /** Mint the once-ever first-arrival deed. */
+  /**
+   * Mint the once-ever first-arrival deed — and the account's consumer
+   * grant (floor D29), on its Compact character, the first time any of its
+   * characters arrives, wherever that is.
+   */
   private async recordFirstArrival(
     startingLocation: NonNullable<ReturnType<Avatar['getContainer']>>,
   ): Promise<void> {
@@ -1349,6 +1367,12 @@ export default abstract class Avatar extends AvatarBase {
       where: startingLocation.getIdentityPath() ?? null,
       tags: ["arrival"],
     });
+    // ⭐ The consumer grant (floor D29, G22): one per account, deduped by
+    // the account, so the first character's first arrival writes it and
+    // every later character and every re-entry is a no-op. A body with no
+    // account behind it (a guest) has nothing to be granted.
+    const account = this.getAccountSubjects();
+    if (account?.compact) await StandingApi.grant('consumer', account.compact.subject, account.subject);
   }
 
   /**

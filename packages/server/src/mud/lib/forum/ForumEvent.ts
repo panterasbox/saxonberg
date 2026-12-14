@@ -13,11 +13,11 @@
  * **Append-only** — never mutated or deleted in normal operation (the
  * tamper-evident substrate the deferred structure organizer will need).
  *
- * Every row populates all four dependency keys
- * (`subject`/`board`/`thread`/`entry`) so the Wave 3 forum subscription's
- * dependency index routes correctly even for events that nominally touch
- * one level (a `vote-cast` carries its entry's board + thread so a
- * board-list subscription re-resolves).
+ * Every row populates all three dependency keys (`subject`/`thread`/
+ * `entry`) so the forum subscription's dependency index routes correctly
+ * even for events that nominally touch one level (a `vote-cast` carries its
+ * entry's subject + thread so a board-list subscription re-resolves). The
+ * subject is a PATH (the floor build, D21).
  */
 
 import { Document } from '../persistence/Document';
@@ -25,7 +25,7 @@ import { Collections } from '../persistence/Collections';
 import type { FieldMeta } from '../mixin';
 
 export type ForumEventKind =
-  | 'board-created'
+  | 'board-created' // a forum surface lit on a subject
   | 'post-created'
   | 'reply-created'
   | 'vote-cast'
@@ -38,10 +38,8 @@ export type ForumEventKind =
 
 /** The dependency keys + provenance an event carries (shared with the DTO). */
 export interface ForumEventPayload {
-  /** Subject `_id` (the board's subject). */
+  /** The subject's path. */
   subject: string;
-  /** Board `_id`. */
-  board: string;
   /** Thread-root entry `_id`. */
   thread: string;
   /** The entry this event is about (`_id`). */
@@ -59,7 +57,6 @@ export default class ForumEvent extends Document {
   static collectionName = Collections.ForumEvents;
   static fieldMeta: FieldMeta = {
     subject: { persistent: true },
-    board: { persistent: true },
     thread: { persistent: true },
     entry: { persistent: true },
     kind: { persistent: true },
@@ -69,7 +66,6 @@ export default class ForumEvent extends Document {
   };
 
   subject = '';
-  board = '';
   thread = '';
   entry = '';
   kind: ForumEventKind = 'post-created';

@@ -1,0 +1,5 @@
+# `bill` — the houses with no quorum, on one line (the requirements' transcript).
+facts:
+  houses: text
+says: "      {{ houses }}"
+topic: system

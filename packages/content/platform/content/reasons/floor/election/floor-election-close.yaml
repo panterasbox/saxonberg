@@ -1,0 +1,5 @@
+# `election close` (the requirements' transcript).
+facts:
+  seatName: text
+says: "You support closing nominations for {{ seatName }}. Your support grows the longer you hold it."
+topic: system

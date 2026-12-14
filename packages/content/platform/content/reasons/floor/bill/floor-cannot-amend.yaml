@@ -1,0 +1,6 @@
+# `bill amend` on a bill enacted or lapsed (§ The words).
+facts:
+  n: number
+  stage: text
+says: "Bill {{ n }} is {{ stage }}; it cannot be amended."
+topic: shell.error

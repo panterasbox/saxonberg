@@ -80,6 +80,7 @@ export class Office {
   private readonly _appointedBy: string | null;
   private readonly _createdBy: string;
   private readonly _keeps: readonly string[];
+  private readonly _electedIn: string | null;
 
   constructor(
     key: string,
@@ -89,6 +90,7 @@ export class Office {
     appointedBy: string | null,
     createdBy: string,
     keeps: readonly string[] = [],
+    electedIn: string | null = null,
   ) {
     this._key = key;
     this._displayName = displayName;
@@ -97,6 +99,7 @@ export class Office {
     this._appointedBy = appointedBy;
     this._createdBy = createdBy;
     this._keeps = keeps;
+    this._electedIn = electedIn;
   }
 
   /** Stable slug — the join key to the handoff store + the verb arg. */
@@ -137,6 +140,19 @@ export class Office {
    */
   public getKeeps(): readonly string[] {
     return this._keeps;
+  }
+
+  /**
+   * ⭐ The path of the body whose election seats this office
+   * (`/compact/legislature` for a Speaker), or null — an office no body's
+   * vote may seat (an appointed one, or an elected one whose election is not
+   * built, as the Prime Minister's). A body's `seat: { office }` is valid
+   * only in the body named here (floor audit #1, D213): otherwise anyone
+   * holding a path could declare a body that seats itself in a Compact
+   * office by its own vote.
+   */
+  public getElectedIn(): string | null {
+    return this._electedIn;
   }
 
   /** An elected seat: nobody appoints it, and vacant it has no duties. */

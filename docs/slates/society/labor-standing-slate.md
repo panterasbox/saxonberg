@@ -210,7 +210,7 @@ entitlement is derived-on-read.*** **Authorship is title; the earning
 share is entitlement.**
 
 ⭐⭐⭐ And it **removes an anomaly rather than adding decay**: standing is
-already a rate, not a pool (`renown` and `participation` are both
+already a rate, not a pool (`renown` and `consumer` are both
 decayed; *standing = a RATE* is a standing correction). **A permanent
 earning share would have been the odd one out.**
 
@@ -300,7 +300,7 @@ about.
 | git — committer + diff + trailers | the act, its shape, who was claimed then | ✅ |
 | ⭐ `forum_events` + **template-as-Subject** | **review and discussion per artifact** | ⭐ needs the third `grain` |
 | `contract_events` | commissioned work, who was paid for what | ✅ |
-| `participation_events` | that somebody was present and active in the period | ✅ |
+| `consumer_events` | that somebody was present and active in the period | ✅ |
 | `chronicle` | prior claims and adjudications — **deed vs claim** | ✅ |
 
 > ⭐⭐⭐ **So "what else do we need to record" is: nothing. We need a

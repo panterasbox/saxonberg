@@ -180,6 +180,13 @@ export interface Organization {
   dismiss(actor: Stuff): Promise<void>;
   /** Does `subject` hold ANY non-exited position here? */
   employs(subject: Stuff | null): boolean;
+  /**
+   * Does `subject` hold a non-exited position here that is NOT a membership
+   * seat — its staff, who write what the organization holds (bodies D149)?
+   * A member is a member, not an employee: a membership seat reads the
+   * organization's books ({@link opensBooksTo}) and writes nothing.
+   */
+  employsAsStaff(subject: Stuff | null): boolean;
   /** May `subject` act as this organization's proprietor? */
   hasProprietor(subject: Stuff): Promise<boolean>;
   /** May `actor` see this organization's books? Its people: a seat or the proprietor. */
@@ -736,6 +743,14 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
     /** Does `subject` hold ANY non-exited position here? (the staff test) */
     public employs(subject: Stuff | null): boolean {
       return employmentLogic().holdsPosition(
+        subject,
+        this as unknown as OrganizationStuff,
+      );
+    }
+
+    /** See {@link Organization.employsAsStaff}. */
+    public employsAsStaff(subject: Stuff | null): boolean {
+      return employmentLogic().holdsStaffPosition(
         subject,
         this as unknown as OrganizationStuff,
       );

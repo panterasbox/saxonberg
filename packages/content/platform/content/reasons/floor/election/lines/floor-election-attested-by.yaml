@@ -1,0 +1,6 @@
+# `election <house>` — the attestation (§ The words).
+facts:
+  clerk: text
+  at: text
+says: "  Attested by {{ clerk }}, {{ at }}."
+topic: system

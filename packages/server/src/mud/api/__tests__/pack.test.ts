@@ -45,7 +45,7 @@ function stubPersist(): void {
   nextId = 1;
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
   // Collection-aware, like Mongo: a `{sourcePack}` query over
-  // `forum_subjects` must not answer with `content` rows (the subject
+  // `documents` must not answer with `content` rows (the subject
   // kind would plan an archive for a template — found at the sweep).
   const colOf = (r: Row): string => (r as Row & { __col?: string }).__col ?? 'content';
   vi.spyOn(PersistApi, 'find').mockImplementation(
