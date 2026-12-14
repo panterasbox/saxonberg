@@ -1282,6 +1282,16 @@ a failed spike (0 — it is cut, not fixed).
 
 ---
 
+## Master merges
+
+- master ..aff2e211bf (2026-12-14, `392e2a609e`): brings alpha-places !870 (416 source files — Market Street and
+  Saxonberg places, lighting renamed, TPA agencies as documents, the guild moved into the `saxonberg` pack, the
+  harness login retrying on `ECONNRESET`). One conflict, `lint:wire-content`'s ceiling (now 133, the merged count).
+  · drive/walk: the drive stands in the testbed annex, the lounge's `Bar.ts` and the substation's file, none of which
+  it touched; but it changed testbed place rows (`clinic`, `cottage`, the electric lamp) and the lighting the testbed
+  reads, so the drive is **re-run at /finalize** (unsure counts as touched) · suite: at /finalize · server, mcp and
+  wire tsc clean after `pnpm install` (the new pack).
+
 ## Drive record
 
 *(W6, 2026-12-13.)* The blocking drive is `packages/wire/tests/mcp.dirty.wire.test.ts` — fourteen checkpoints (steps
