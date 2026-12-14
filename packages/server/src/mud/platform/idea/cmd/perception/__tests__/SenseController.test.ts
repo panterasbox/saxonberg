@@ -34,7 +34,7 @@ import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { DetailedMixin } from '../../../../../lib/description/Detailed';
 import { VisibleMixin } from '../../../../../lib/description/Visible';
 import { OrganismMixin } from '../../../../../lib/species/Organism';
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
 import BodyPlan from '../../../species/BodyPlan';
 import type { SenseChannel } from '../../../../../lib/description/Perceiver';
 import { Idea } from '../../../../../lib/stuff/Idea';

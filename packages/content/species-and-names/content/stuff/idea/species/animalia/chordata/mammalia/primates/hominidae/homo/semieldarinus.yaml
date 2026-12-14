@@ -30,10 +30,11 @@ data:
     system: fae
   lifespanMax: 180
   circadianBand: diurnal
-  visionProfile:
-    scotopicMin: dim
-    photopicMax: bright
-    bandShift: 0
+  senses:
+    vision:
+      scotopicMin: dim
+      photopicMax: bright
+      bandShift: 0
   longDescription: >-
     A graceful but unmistakably human-built figure, fine-boned about the
     face with a faint upward sweep to the ears, carrying the watchful poise

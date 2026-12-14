@@ -21,10 +21,11 @@ data:
     system: giant
   lifespanMax: 120
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: dim
-    photopicMax: bright
-    bandShift: -1
+  senses:
+    vision:
+      scotopicMin: dim
+      photopicMax: bright
+      bandShift: -1
   longDescription: >-
     An enormous, lumbering figure two heads above the tallest in the room,
     thick-limbed and heavy-browed, slow of speech and movement, with a

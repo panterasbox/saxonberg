@@ -298,7 +298,8 @@ export class SmellModality extends Modality {
       if (decay) {
         addNote(into, decay.aroma, decay.ou * amount * heat);
       } else {
-        for (const tag of thing.getSpecies()?.getSmells() ?? []) {
+        const species = thing.getSpecies();
+        for (const tag of MixinApi.hasPhysiology(species) ? species.getSmells() : []) {
           addNote(into, tag.aroma, tag.strength * amount * heat);
         }
       }

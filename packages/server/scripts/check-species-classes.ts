@@ -29,9 +29,9 @@
  *       contains one of its species' common names names the kind to a viewer
  *       who cannot tell it (plan D12, G1b). Census, then ratchet.
  *
- * ⚠ W0 (species build): a CENSUS ONLY — it prints each arm's count and
- * exits 0 (`--report` lists every finding). W1 arms it: (a)–(c) at 0, (d)
- * and (e) at the counts measured at the cut.
+ * Armed at species W1: (a)–(c) fail above 0; (d) and (e) are ratchets at
+ * the counts measured at the cut (they may fall, never rise — and a fall
+ * re-pins the ceiling). `--report` lists every finding.
  */
 
 import { existsSync, readFileSync, readdirSync } from 'fs';
@@ -41,20 +41,51 @@ import {
   MUD,
   effectiveRow,
   fieldMetaKeys,
+  composesMixin,
+  extendsAny,
   inheritanceIndex,
   isAbstractRow,
   mudSourceFiles,
+  packSources,
+  ratchet,
   stripComments,
   type InheritanceIndex,
 } from './pack-roots';
 
+/**
+ * Arm (d)'s ceiling: composed capability fields no concrete species row has
+ * authored yet (species W1, measured at the cut). A class composes what its
+ * members HAVE, so an unauthored field is a gap in the data — each trade
+ * fills its own rows' (the hearing and touch profiles, temperament, field
+ * marks arrive as later waves author them). 420 at the cut: species-and-names
+ * 177 · trade-fishing 84 · trade-ranching 50 · test-fixtures 33 · transport
+ * 24 · trade-mining 23 · trade-sericulture 15 · trade-apiculture 14.
+ * ⚠ A field whose class initializer is the honest default (the animal
+ * mind's six feeds) counts here too while its rows state none.
+ */
+export const DATA_GAP_CEILING = 420;
+
+/**
+ * Arm (e)'s ceiling: non-person organism BODY rows (a class over
+ * `lib/creature/Creature` — a beast, a kept animal, a fish; never a seed
+ * packet or another thing that merely cites a species) whose
+ * `shortDescription` names their species (species W1, measured at the
+ * cut). The rung read (W5) hides the prose from a viewer who cannot tell
+ * the kind; the count falls as rows are reworded. 25 at the cut (W0's 111
+ * counted the seed packets and the potted plants, which name the crop they
+ * are and should).
+ */
+export const PROSE_LEAK_CEILING = 25;
+
 const GATE = 'check-species-classes';
 const LIB = join(MUD, 'lib', 'species');
 const CLASS_DIR = join(MUD, 'platform', 'idea', 'species');
-/** The base every species is — never a narrowing (it moves to `lib/species/` in W1). */
-const BASE = 'Species';
+/** The base every species is — never a narrowing; nothing instances it. */
+const BASE_CLASS = '/lib/species/Species';
+/** The body base an organism BODY row's class extends (arm e). */
+const CREATURE_CLASS = '/lib/creature/Creature';
 /** Files in the class dir that are not species classes. */
-const NOT_SPECIES_CLASSES = new Set(['BodyPlan', 'Clade', BASE]);
+const NOT_SPECIES_CLASSES = new Set(['BodyPlan', 'Clade']);
 /** The abstract species classes that live in `lib/species/` (plan N3). */
 const ABSTRACT_NODES = ['Fauna'];
 /** The twelve capabilities (plan N2): eleven mixins and field marks. */
@@ -62,8 +93,6 @@ const CAPABILITIES = [
   'Personhood', 'Sentience', 'Mind', 'Senses', 'Sleep', 'Tractability',
   'Habitat', 'Physiology', 'Phenology', 'NaturalWeapons', 'Gait', 'FieldMarked',
 ];
-/** The sense channels: W0's three profile fields, then W1's `senses` map keys. */
-const W0_CHANNEL_FIELDS: Record<string, string> = { visionProfile: 'vision', olfactoryProfile: 'smell', palate: 'taste' };
 
 /** Every field a capability mixin in `lib/species/` declares, by capability. */
 export function capabilityFields(): Map<string, string> {
@@ -78,14 +107,9 @@ export function capabilityFields(): Map<string, string> {
   return out;
 }
 
-/** The class paths a species row may resolve to: the base and every class beside it. */
-function speciesClassPaths(): Set<string> {
-  const out = new Set<string>([`/platform/idea/species/${BASE}`]);
-  for (const f of existsSync(CLASS_DIR) ? readdirSync(CLASS_DIR) : []) {
-    const name = f.replace(/\.ts$/, '');
-    if (f.endsWith('.ts') && !NOT_SPECIES_CLASSES.has(name)) out.add(`/platform/idea/species/${name}`);
-  }
-  return out;
+/** Is `cls` a species class — does it extend the base (a pack's own included)? */
+function isSpeciesClass(cls: string): boolean {
+  return extendsAny(cls, [BASE_CLASS]);
 }
 
 /** Arm (a): imports of a species class used anywhere but an `extends` clause. */
@@ -143,7 +167,6 @@ function sentinelsOf(own: Record<string, unknown>): string[] {
     if (isNone(v)) out.push(`${name}: ${String(v)}`);
     else if (v !== null && typeof v === 'object' && (v as { acuity?: unknown }).acuity === 'none') out.push(`${name}: { acuity: none }`);
   };
-  for (const [field, name] of Object.entries(W0_CHANNEL_FIELDS)) if (field in own) channel(name, own[field]);
   const senses = own.senses;
   if (senses !== null && typeof senses === 'object') {
     for (const [name, v] of Object.entries(senses as Record<string, unknown>)) channel(`senses.${name}`, v);
@@ -165,12 +188,11 @@ function namesOf(data: Record<string, unknown>): string[] {
   return [...new Set(words.filter((w): w is string => typeof w === 'string' && w.length > 0))];
 }
 
-/** Is the species at `path` a person? W0: `sentient: true`; W1: the class composes Personhood. */
-function isPersonSpecies(data: Record<string, unknown>, cls: string | null): boolean {
-  if (data.sentient === true) return true;
-  if (!cls) return false;
-  const leaf = cls.split('/').pop() ?? '';
-  return leaf === 'Person' || leaf === 'ConstructedPerson' || leaf === 'Spirit';
+const SOURCES = packSources();
+const COMPOSES = new Map<string, boolean>();
+/** Is the species a person — does its class compose Personhood? */
+function isPersonSpecies(cls: string | null): boolean {
+  return !!cls && composesMixin(cls, 'PersonhoodMixin', SOURCES, COMPOSES);
 }
 
 export interface RowFindings {
@@ -183,7 +205,6 @@ export interface RowFindings {
 
 /** Arms (b)–(e) over every species row and every row that cites one. */
 export function speciesRows(index: InheritanceIndex = inheritanceIndex()): RowFindings {
-  const classes = speciesClassPaths();
   const fields = capabilityFields();
   const orphan: string[] = [];
   const sentinel: string[] = [];
@@ -193,7 +214,7 @@ export function speciesRows(index: InheritanceIndex = inheritanceIndex()): RowFi
   const species = new Map<string, { data: Record<string, unknown>; cls: string | null }>();
   for (const [path, row] of index.rows) {
     const eff = effectiveRow(path, index.rows, index.rules);
-    if (eff.error || !eff.class || !classes.has(eff.class)) continue;
+    if (eff.error || !eff.class || !isSpeciesClass(eff.class)) continue;
     species.set(path, { data: eff.data, cls: eff.class });
     const declared = index.rules(eff.class);
     const own = (row.raw.data ?? {}) as Record<string, unknown>;
@@ -215,8 +236,10 @@ export function speciesRows(index: InheritanceIndex = inheritanceIndex()): RowFi
     const cited = eff.data._speciesPath;
     const short = eff.data.shortDescription;
     if (typeof cited !== 'string' || typeof short !== 'string') continue;
+    // ⭐ Bodies only: a seed packet names the crop it grows, and should.
+    if (!eff.class || !extendsAny(eff.class, [CREATURE_CLASS])) continue;
     const sp = species.get(cited);
-    if (!sp || isPersonSpecies(sp.data, sp.cls)) continue;
+    if (!sp || isPersonSpecies(sp.cls)) continue;
     const hit = namesOf(sp.data).find((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(short));
     if (hit) leak.push(`${path}: '${short}' names its kind ('${hit}') to anyone who sees it`);
   }
@@ -225,23 +248,27 @@ export function speciesRows(index: InheritanceIndex = inheritanceIndex()): RowFi
 
 function main(): void {
   const report = process.argv.includes('--report');
-  const list = (arm: string, what: string, findings: readonly string[]): void => {
-    console.log(`${GATE}: ${arm} ${findings.length} ${what}`);
-    if (report) for (const f of findings) console.log(`  · ${f}`);
+  let ok = true;
+  const zero = (arm: string, what: string, findings: readonly string[]): void => {
+    if (findings.length > 0) {
+      ok = false;
+      console.error(`${GATE}: ✗ ${arm} ${findings.length} ${what}:`);
+      for (const f of findings) console.error(`  ✗ ${f}`);
+    } else console.log(`${GATE}: ${arm} 0 ${what} ✔`);
   };
-  list('(a)', 'consumer(s) depending on a species class', classNarrowing());
+  zero('(a)', 'consumer(s) depending on a species class', classNarrowing());
   const { rows, orphan, sentinel, gaps, leak } = speciesRows();
-  list('(b)', 'orphan key(s)', orphan);
-  list('(c)', '"not applicable" value(s)', sentinel);
-  const caps = capabilityFields();
+  zero('(b)', 'orphan key(s)', orphan);
+  zero('(c)', '"not applicable" value(s)', sentinel);
   const total = [...gaps.values()].reduce((a, b) => a + b, 0);
-  if (caps.size === 0) console.log(`${GATE}: (d) no capability mixin in lib/species/ yet — 0 data gaps over ${rows} concrete species rows`);
-  else {
-    console.log(`${GATE}: (d) ${total} data gap(s) (composed, unauthored capability fields) over ${rows} concrete species rows`);
-    if (report) for (const [p, n] of [...gaps].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])) console.log(`  · ${p}: ${n}`);
-  }
-  list('(e)', 'non-person row(s) whose shortDescription names their species', leak);
-  console.log(`${GATE}: census only (species W0) — W1 arms (a)–(c) at 0 and (d)/(e) at the measured counts.`);
+  const perPack = [...gaps].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p}: ${n}`);
+  if (!ratchet(GATE, `(d) data gaps (composed, unauthored capability fields over ${rows} concrete species rows)`, total, DATA_GAP_CEILING, perPack,
+    'A species class composes what its members have; author the value on the row (each trade owns its rows), never move the capability off the class.')) ok = false;
+  if (report) for (const line of perPack) console.log(`  · ${line}`);
+  if (!ratchet(GATE, '(e) non-person body rows whose shortDescription names their species', leak.length, PROSE_LEAK_CEILING, leak,
+    'Describe the body by what a viewer sees, not by its kind — the kind is the rung read\'s to name (species D12).')) ok = false;
+  if (report) for (const f of leak) console.log(`  · ${f}`);
+  if (!ok) process.exitCode = 1;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

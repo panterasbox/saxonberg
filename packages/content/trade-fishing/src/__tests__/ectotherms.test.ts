@@ -11,7 +11,8 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
 import { parse } from 'yaml';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
+import AquaticAnimal from '@saxonberg/server/mud/platform/idea/species/AquaticAnimal';
 import BodyPlan from '@saxonberg/server/mud/platform/idea/species/BodyPlan';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
@@ -52,7 +53,7 @@ function ectotherm(row: Row): Creature {
   const plan = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-ecto-${id}`);
   setFlatParts(plan, [{ key: 'body.torso', parent: null, tissues: [{ tissuePath: '/stuff/idea/material/tissue/flesh', share: 1 }] }]);
   const species = makeStuffAtPath(() => {
-    const s = new Species();
+    const s = new AquaticAnimal();
     s.setBodyPlan(plan);
     s.setThermalStrategy('ectotherm');
     s.setVitalProfile(row.vitalProfile as never);

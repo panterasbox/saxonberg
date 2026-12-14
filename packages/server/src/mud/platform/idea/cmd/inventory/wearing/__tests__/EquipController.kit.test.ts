@@ -38,7 +38,7 @@ import { SensorMixin } from '../../../../../../lib/message/Sensor';
 import Good from '../../../../../../lib/stuff/Good';
 import Place from '../../../../../../lib/stuff/Place';
 import { Character } from '../../../../../../lib/character/Character';
-import Species from '../../../../species/Species';
+import Species from '../../../../../../lib/species/Species';
 import BodyPlan from '../../../../species/BodyPlan';
 import { Construction } from '../../../../../../lib/material/Construction';
 import { StuffApi } from '../../../../../../api/stuff';

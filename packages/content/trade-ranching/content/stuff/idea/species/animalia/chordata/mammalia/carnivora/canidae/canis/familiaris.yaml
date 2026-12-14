@@ -17,6 +17,7 @@
 # and it keeps deer off the crop. All three are the same animal being
 # where it is.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 13
   cover: [straw, basket]

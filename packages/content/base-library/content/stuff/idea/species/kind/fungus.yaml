@@ -8,7 +8,7 @@
 #
 # ABSTRACT: a kind, not a thing. Nothing clones it.
 abstract: true
-class: /platform/idea/species/Species
+class: /platform/idea/species/Fungus
 data:
   kingdom: /stuff/idea/species/fungi
   lifecycleStates: ["alive", "dead"]

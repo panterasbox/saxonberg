@@ -23,7 +23,7 @@ import { PerceptionApi } from '../../../../api/perception';
 import { ContainmentApi } from '../../../../api/containment';
 import { StuffApi } from '../../../../api/stuff';
 import { Creature } from '../../../../lib/creature/Creature';
-import Species from '../../species/Species';
+import Species from '../../../../lib/species/Species';
 import BodyPlan, { type BodyPart } from '../../species/BodyPlan';
 import Glass from '../../material/Glass';
 import Location from '../../../../lib/place/Location';

@@ -31,7 +31,7 @@ import Plant from '@saxonberg/server/mud/platform/thing/Plant';
 import Location from '@saxonberg/server/mud/lib/place/Location';
 import Exit from '@saxonberg/server/mud/lib/boundary/Exit';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import type { GrowthProfileData } from '@saxonberg/server/mud/lib/husbandry/Growing';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';

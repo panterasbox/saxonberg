@@ -15,10 +15,10 @@
 # because a honeybee is a fact about the world and belongs in the commons;
 # (quarrying once shipped a clay pot the same way; since the ceramics
 # build a fired pot is the potter's, made by `shape`.)
-extends: /stuff/idea/species/kind/animal
+extends: /stuff/idea/species/kind/insect
 data:
   # An insect holds no body heat of its own (idea-rows D10: physiology is
-  # the species'). It extends the animal kind, not the arthropod one,
+  # the species'). It extends the insect kind (an animal), not the arthropod one,
   # because it does not rest standing in half-hour torpors.
   thermalStrategy: ectotherm
   smells: [{ aroma: /base-library/aromas/living/animal/bee, strength: 3 }]
@@ -61,6 +61,3 @@ data:
   longDescription: >-
     A honeybee, furred and unbothered, working over a clover head with
     its back legs already loaded orange.
-  # ⭐ No mind (mind D2): a colony's worker and a reared silkworm feel no
-  # equanimity of their own, though they inherit the animal kind.
-  mind: none

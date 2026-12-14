@@ -12,7 +12,10 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Actor } from '../../creature/Actor';
 import { EquanimityMixin, EQUANIMITY_RESERVE_KEY } from '../Equanimity';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
+import Animal from '../../../platform/idea/species/Animal';
+import Person from '../../../platform/idea/species/Person';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
 import { MessageApi } from '../../../api/message';
@@ -43,10 +46,15 @@ let seq = 0;
 let lines: string[] = [];
 
 function species(o: { mind?: string[] | 'none' | null; sentient?: boolean } = {}): Species {
-  const s = makeStuff(() => new Species());
-  if (o.mind !== undefined) s.setMind(o.mind);
-  else s.setMind(['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'filth']);
-  s.setSentient(o.sentient ?? true);
+  // ⭐ No mind is a kind with no `Mind` (species W1); a person's kind composes
+  // Personhood over an animal's mind.
+  if (o.mind === 'none' || o.mind === null) {
+    const f = makeStuff(() => new Fauna());
+    stampTemplatePathForTest(f, `/stuff/idea/species/test/mind-${(seq += 1)}`);
+    return f;
+  }
+  const s = makeStuff(() => ((o.sentient ?? true) ? new Person() : new Animal()));
+  s.setMind(o.mind ?? ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'filth']);
   stampTemplatePathForTest(s, `/stuff/idea/species/test/mind-${(seq += 1)}`);
   return s;
 }

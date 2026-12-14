@@ -21,7 +21,7 @@ import { MarkedMixin } from '../../lib/description/Marked';
 import { SwitchableMixin } from '../../lib/boundary/Switchable';
 import { WieldableMixin } from '../../lib/slot/Wieldable';
 import { RingableMixin } from '../../lib/perception/Ringable';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import Location from '../../lib/place/Location';
 import Thing from '../../platform/thing/Thing';

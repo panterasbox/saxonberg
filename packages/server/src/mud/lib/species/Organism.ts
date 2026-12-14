@@ -43,15 +43,15 @@
 
 import { SEXES_BY_SYSTEM } from "./SexDetermination";
 import type { Body } from './Body';
-import type { BodyVariant } from '../../platform/idea/species/Species';
+import type { BodyVariant } from './Species';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
 import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
-import type Species from '../../platform/idea/species/Species';
-import type { LifeStage } from '../../platform/idea/species/Species';
+import type Species from './Species';
+import type { LifeStage } from './Species';
 import type { MarkupAugmenter } from '../../api/mml';
 import { ConditionApi } from '../../api/condition';
 import { SpeciesApi } from '../../api/species';
@@ -87,6 +87,14 @@ export interface Organism {
    */
   getSpeciesPath(): string | null;
   /**
+   * ⭐ Is this body a PERSON — does its species compose Personhood (species
+   * D5)? ⭐⭐ **Fails closed**: a body that CITES a species whose row is not
+   * resident answers `true` — the cautious branch (consent, blame, no cull)
+   * — never a thing. Only a body citing no species at all is not a person.
+   * The question every reader of the retired `sentient` flag was asking.
+   */
+  isPerson(): boolean;
+  /**
    * ⭐ Load the cited species row (load on use) and answer it — `null`
    * when the body cites none or the row does not stand up. Awaited where
    * a body comes into the world (created, restored), so the sync reads
@@ -113,7 +121,7 @@ export interface Organism {
   getLifeStage(): LifeStage | null;
   /** Has it reached breeding age? `false` when unmodelled or played. */
   isMature(): boolean;
-  /** Kill it if it is past its span — non-sentient animals only. */
+  /** Kill it if it is past its span — animals only, never a person. */
   reconcileSenescence(): void;
   getLifecycleState(): string;
   setLifecycleState(value: string): void;
@@ -307,6 +315,19 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this._speciesPath;
     }
 
+    public isPerson(): boolean {
+      const species = this.getSpecies();
+      // ⭐⭐ FAILS CLOSED (the scan sweep, 2026-10-14; moved here from
+      // `SpeciesLogic.isSentient`, species D5). A body that CITES a species
+      // whose row is not resident is treated as a person — the cautious
+      // branch (consent, blame, no cull) — never as a thing. It used to
+      // answer false, which let a collie be butchered on a cold world. The
+      // species is a constituent of the body, so it loads with it; this is
+      // the belt. Only a body with no species at all is not.
+      if (!species) return Boolean(this._speciesPath);
+      return MixinApi.hasPersonhood(species);
+    }
+
     public async ensureSpecies(): Promise<Species | null> {
       if (!this._speciesPath) return null;
       try {
@@ -403,10 +424,10 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * ⭐⭐ **Death of old age — for non-sentient animals only.**
+     * ⭐⭐ **Death of old age — never for a person.**
      *
      * Three conditions, all of which must hold: the body reads
-     * `senescent`, its species is **not sentient**, and it has passed
+     * `senescent`, its kind is **not a people**, and it has passed
      * `lifespanMax`. ⚠ The sentience test is not decoration — it is
      * precisely the boundary `race.md` drew when it decided lifespans
      * would not bite. The reservation was about the **succession
@@ -426,7 +447,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (this.getLifecycleState() === 'dead') return;
       if (this.getLifeStage() !== 'senescent') return;
       const species = this.getSpecies();
-      if (!species || species.isSentient()) return;
+      if (!species || this.isPerson()) return;
       const span = species.getLifespanMax();
       if (span <= 0) return;
       if (this.getAgeDays() < span * 365) return;
@@ -484,13 +505,13 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       AccessApi.requireActor(by);
       const self = this as unknown as Stuff & Organism;
       if (!this.isAlive()) return 'not-an-animal';
-      // ⚠⚠ Warm the species before asking it anything: `isSentient`
-      // answers FALSE for a species that is not resident, and the
-      // sentience refusal would fail OPEN.
+      // ⚠ Warm the species before asking it anything: `isPerson` fails
+      // closed on a cold species, so an unwarmed animal would be refused
+      // as a person rather than slaughtered.
       await SpeciesApi.preloadAnatomy(self);
       const species = this.getSpecies();
       if (!species) return 'unidentified-species';
-      if (SpeciesApi.isSentient(self)) return 'sentient';
+      if (this.isPerson()) return 'sentient';
       // ⭐⭐ A name arrives only when a player gives one to an animal that
       // chose to follow them — so this always fires on the dog called Moss.
       if (MixinApi.isNamed(self) && (self.getName() ?? '') !== '') return 'named-animal';

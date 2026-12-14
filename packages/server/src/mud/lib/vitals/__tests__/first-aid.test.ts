@@ -20,7 +20,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../../creature/Creature';
 import { AdvancementMixin } from '../../advancement/Advancement';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Good from '../../stuff/Good';
 import { ContainerMixin } from '../../spatial/Container';

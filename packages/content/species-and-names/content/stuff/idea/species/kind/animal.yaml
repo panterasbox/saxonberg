@@ -6,17 +6,19 @@
 # shade, a cat or a trout filed outside the taxonomy folders is animate all
 # the same. The folders stay as the classification's names and decide
 # nothing. build-3's mammal, bird, fish, amphibian and arthropod kinds extend
-# it.
+# it, and so does the insect kind (species W1), which names its own class.
 #
 # ABSTRACT: a kind, not a thing. Nothing clones it.
 abstract: true
-class: /platform/idea/species/Species
+class: /platform/idea/species/Animal
 data:
   kingdom: /stuff/idea/species/animalia
   lifecycleStates: ["alive", "dead"]
   _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   sexDeterminationSystem: xy
-  # ⭐ A mind, fed by the body (mind D2): the body states that slow its
-  # equanimity's recovery while they last. Filth is a person's discomfort,
-  # not an animal's (it is on the hominid kind).
-  mind: [hunger, thirst, tiredness, pain, cold, heat]
+  # ⭐ An animal perceives on all five channels (species D8), each as keenly
+  # as a human until its own row says otherwise — a row states only the
+  # channel it differs on, and the map inherits by key. (Its mind, fed by
+  # the body, is the `Animal` class's own: the six states every animal's
+  # equanimity minds. Filth is a person's discomfort — the hominid kind.)
+  senses: { vision: {}, hearing: {}, smell: {}, touch: {}, taste: {} }

@@ -15,7 +15,8 @@
 import { describe, expect, it } from 'vitest';
 import { effectiveRow, inheritanceIndex, isAbstractRow } from '../../../../../../scripts/pack-roots';
 
-const SPECIES = '/platform/idea/species/Species';
+/** A species class — every class that extends the base (species W1). */
+const SPECIES = /^\/platform\/idea\/species\/(Insect|Animal|Domesticate|AquaticAnimal|Person|ConstructedPerson|Spirit|Plant|Fungus)$/;
 const ROOT = '/stuff/idea/species/';
 const KINGDOMS = ['animalia', 'plantae', 'fungi', 'constructa'];
 
@@ -30,7 +31,7 @@ function rows(): { path: string; data: Record<string, unknown> }[] {
   const out: { path: string; data: Record<string, unknown> }[] = [];
   for (const path of idx.rows.keys()) {
     const eff = effectiveRow(path, idx.rows, idx.rules);
-    if (eff.error || eff.class !== SPECIES) continue;
+    if (eff.error || !SPECIES.test(eff.class ?? '')) continue;
     if (isAbstractRow(path, idx.rows)) continue;
     out.push({ path, data: eff.data as Record<string, unknown> });
   }

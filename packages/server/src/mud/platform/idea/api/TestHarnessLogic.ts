@@ -56,7 +56,7 @@ import { CelestialApi } from '../../../api/celestial';
 import { BODY_CAPACITIES } from '../../../lib/vitals/BodyCapacity';
 import { CHANNELS, type Channel } from '../../../lib/material/Channel';
 import type { Vitals } from '../../../lib/vitals/Vitals';
-import Species from '../species/Species';
+import Species from '../../../lib/species/Species';
 import ShipRegister from '../ShipRegister';
 import Ship from '../Ship';
 import ExpanseNode from '../ExpanseNode';

@@ -41,7 +41,6 @@ import { Mml } from '../../api/mml';
 import { ConditionApi } from '../../api/condition';
 import { AccountabilityApi } from '../../api/accountability';
 import AccountabilityEvent from '../accountability/AccountabilityEvent';
-import { SpeciesApi } from '../../api/species';
 import { PerceptionApi } from '../../api/perception';
 import { LocomotionApi } from '../../api/locomotion';
 import { ContainmentApi } from '../../api/containment';
@@ -494,12 +493,7 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       const victimId = AccountabilityEvent.partyIdOf(mover);
       if (!victimId) return;
       const self = this as unknown as Stuff;
-      let sentient = false;
-      try {
-        sentient = SpeciesApi.isSentient(mover);
-      } catch {
-        sentient = false;
-      }
+      const person = MixinApi.isOrganism(mover) && mover.isPerson();
       AccountabilityApi.record({
         kind: 'harm',
         sessionId: `trap:${self.stuffId}`,
@@ -512,7 +506,7 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
         // So only the victim's party resolves here.
         victimFor: AccountabilityEvent.partyForOf(mover),
         consented: false,
-        sentient,
+        person,
       });
     }
 

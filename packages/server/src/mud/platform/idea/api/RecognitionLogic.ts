@@ -462,10 +462,10 @@ function recognitionOf(viewer: Stuff | undefined, target: Stuff, baseline: strin
   // second route by which a lost animal gets home, and it costs nothing
   // but this narrowing.
   //
-  // ⚠ `isPersona` and not `isSentient`: the former is structural (a
-  // composition fact, true before anything warms), the latter reads a
-  // species Idea that answers `false` for an un-warmed species — which
-  // would make a person briefly nameless at boot.
+  // ⚠ `isPersona` and not the body's `isPerson()`: the former is
+  // structural (a composition fact, true before anything warms), the
+  // latter reads the species Idea's Personhood — a different question (a
+  // named animal is a persona and no person).
   if (MixinApi.isPersona(target)) {
     const referent = target.getIdentityPath();
     const instanceName =

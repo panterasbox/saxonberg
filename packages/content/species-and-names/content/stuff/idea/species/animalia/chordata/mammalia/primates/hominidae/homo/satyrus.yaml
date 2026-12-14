@@ -21,12 +21,13 @@ data:
     system: fae
   lifespanMax: 200
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: dim
-    photopicMax: bright
-    bandShift: 0
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    vision:
+      scotopicMin: dim
+      photopicMax: bright
+      bandShift: 0
+    smell:
+      acuity: keen
   longDescription: >-
     A lithe, sun-browned figure with a wild crown of curls, small curving
     horns, and the shaggy, cloven-hoofed legs of a goat below the waist,

@@ -41,7 +41,8 @@ import {
   makeStuffAtPath,
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 import '../../../platform/idea/registry/WorldClockRegistry';
@@ -185,7 +186,7 @@ describe('vitals couplings — characterization', () => {
     // the silent-and-closed one this build exists to end: an effect that
     // does nothing because nobody wrote the branch reads identical to one
     // that does nothing because the author said so.
-    const species = makeStuff(() => new Species());
+    const species = makeStuff(() => new Fauna());
     species.setVitalProfile({
       ...UNIVERSE_DEFAULT_VITAL_PROFILE,
       bloodVolume: { baseline: 0, survivableMin: 0, survivableMax: 0 },

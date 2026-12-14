@@ -77,6 +77,7 @@ import { MobileMixin } from '../spatial/Mobile';
 import { PerceptionMixin } from '../perception/Perception';
 import { CombatantMixin } from '../combat/Combatant';
 import { LIGHT_BANDS, type LightBand, type VisibilityDetail } from '../perception/Light';
+import { MixinApi } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
 import type { VisionProfile } from '../perception/Light';
@@ -114,7 +115,8 @@ export abstract class Actor extends ActorBase {
    * declared, not derived). No species, no profile — the human default.
    */
   public override getVisionProfile(): VisionProfile | null {
-    return this.getSpecies()?.getVisionProfile() ?? null;
+    const species = this.getSpecies();
+    return MixinApi.hasSenses(species) ? species.senseProfile('vision') : null;
   }
 
   public override canSeeOverride(

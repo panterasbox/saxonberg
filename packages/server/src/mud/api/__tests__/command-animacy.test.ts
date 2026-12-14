@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import requiresAnimate from '../../lib/command/validators/requiresAnimate';
 import { CommandApi, type CommandContext } from '../command';
 import { StuffApi } from '../stuff';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import Clade from '../../platform/idea/species/Clade';
 import { Character } from '../../lib/character/Character';
 import { Idea } from '../../lib/stuff/Idea';

@@ -37,7 +37,7 @@ import { OrganismMixin } from '../../lib/species/Organism';
 import { SplittableMixin } from '../../lib/ground/Splittable';
 import { ContainmentApi } from '../containment';
 import Clade from '../../platform/idea/species/Clade';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import { StuffApi } from '../stuff';
 import {

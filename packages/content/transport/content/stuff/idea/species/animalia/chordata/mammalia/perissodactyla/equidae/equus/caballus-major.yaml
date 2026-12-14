@@ -11,6 +11,7 @@
 # every ROAD has, and the functional half of an ecology belongs with the
 # system that needs it. A realm's own beasts belong to the realm.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 3
   sleepBout: 0.25

@@ -15,7 +15,7 @@
 
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
-import type { LifeStage } from '@saxonberg/server/mud/platform/idea/species/Species';
+import type { LifeStage } from '@saxonberg/server/mud/lib/species/Species';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { LarvalClock } from '../lib/LarvalClock';
 import { REARING_MIXIN, type Rearing } from '../lib/Rearing';

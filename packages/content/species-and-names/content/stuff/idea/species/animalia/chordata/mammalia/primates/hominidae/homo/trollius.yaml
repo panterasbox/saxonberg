@@ -25,10 +25,11 @@ data:
   lifecycleStates: ["alive", "dead"]
   lifespanMax: 300
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: very-dim
-    photopicMax: bright
-    bandShift: -1
+  senses:
+    vision:
+      scotopicMin: very-dim
+      photopicMax: bright
+      bandShift: -1
   longDescription: >-
     A great, broad, heavy-built figure that fills a doorway, slate-grey
     of hide and slow in the way of something that has always been here

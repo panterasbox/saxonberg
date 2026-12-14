@@ -396,7 +396,7 @@ describe('sandbox crossing', () => {
         killer: '/platform/agent/Avatar/forger',
         lethality: 'lethal',
         consented: false,
-        sentient: true,
+        person: true,
         realAt: 1,
         circleScope: marked ? SCOPE : null,
       });

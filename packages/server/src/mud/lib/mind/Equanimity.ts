@@ -59,7 +59,7 @@ import type { MetabolicMixin, CoupledConsumer } from '../metabolism/Metabolic';
 import type { BulkPayload } from '../bulk/Bulkable';
 import type Material from '../material/Material';
 import { HARM_DEFAULTS, type ActiveCondition } from '../../platform/idea/Condition';
-import type Species from '../../platform/idea/species/Species';
+import type Species from '../species/Species';
 import { Reserve } from '../reserve/Reserved';
 import { FeltLadder } from '../creature/FeltLadder';
 import { EQUANIMITY_BANDS, JOLTS, type EquanimityBand, type Jolt } from './MindFeed';
@@ -279,13 +279,19 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
       return this.getSpecies();
     }
 
+    /** Does this body's kind have a mind — does its species compose `Mind`? */
     public hasMind(): boolean {
-      return this.mindSpecies()?.hasMind() ?? false;
+      return MixinApi.hasMind(this.mindSpecies());
     }
 
-    /** The person half (D2): a sentient kind feels the word, can break and has its long acts stretched. */
+    /**
+     * The person half (D2): a PERSON's mind feels the word, can break and
+     * has its long acts stretched — a mind, and a body that is a person
+     * (species D9).
+     */
     private isPersonMind(): boolean {
-      return this.hasMind() && (this.mindSpecies()?.isSentient() ?? false);
+      const self = this as unknown as Stuff;
+      return this.hasMind() && MixinApi.isOrganism(self) && self.isPerson();
     }
 
     public installEquanimityReserve(): void {
@@ -427,7 +433,8 @@ export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TB
      * night restores the mind at the drunk rate (D8).
      */
     private mindThrottle(): number {
-      const feeds = this.mindSpecies()?.getMindFeeds() ?? [];
+      const species = this.mindSpecies();
+      const feeds = MixinApi.hasMind(species) ? species.getMindFeeds() : [];
       let t = 1;
       if (feeds.includes('hunger')) {
         const sat = this.reserves['satiation'];

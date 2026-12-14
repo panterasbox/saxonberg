@@ -37,7 +37,8 @@ class StubAvatar extends PersonaMixin(Idea) {
     return false;
   }
 }
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
+import Person from '../../../species/Person';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { StuffApi } from '../../../../../api/stuff';
 import { AppApi } from '../../../../../api/app';
@@ -106,7 +107,7 @@ describe('EmbodyController.commit → chronicle seeding', () => {
     });
     ctrl = makeStuff(() => new EmbodyConfirmController());
 
-    const species = makeStuff(() => new Species());
+    const species = makeStuff(() => new Person());
     species.setSexDeterminationSystem('dioecious');
     species.setCommonNames(['human']);
     species.setLongDescription('an ordinary-looking person');

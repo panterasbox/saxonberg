@@ -36,7 +36,7 @@ import { Construction } from '../../material/Construction';
 import Metal from '../../material/Metal';
 import { Quantity } from '../../quantity';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import Good from '../../stuff/Good';
 import Place from '../../stuff/Place';
@@ -46,7 +46,6 @@ import { MessageApi } from '../../../api/message';
 import { ContainmentApi } from '../../../api/containment';
 import { PerceptionApi } from '../../../api/perception';
 import { AccountabilityApi } from '../../../api/accountability';
-import { SpeciesApi } from '../../../api/species';
 import { LocomotionApi } from '../../../api/locomotion';
 import { BiomeApi } from '../../../api/biome';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -483,7 +482,7 @@ describe('HazardMixin — player-placed accountability (the trap producer)', () 
 
   it('a placed trap that springs on a non-consenting sentient derives a crime', async () => {
     installLedgerStore();
-    vi.spyOn(SpeciesApi, 'isSentient').mockReturnValue(true);
+    vi.spyOn(PlainMover.prototype, 'isPerson').mockReturnValue(true);
     const trap = makeTrap(benign, { trigger: 'traversal' });
     trap.setPlacedBy('/platform/agent/Avatar/trapper');
     const victim = plainMover('/platform/agent/Avatar/victim');
@@ -498,7 +497,7 @@ describe('HazardMixin — player-placed accountability (the trap producer)', () 
 
   it('a placed trap that springs on a beast is not a crime', async () => {
     installLedgerStore();
-    vi.spyOn(SpeciesApi, 'isSentient').mockReturnValue(false);
+    vi.spyOn(PlainMover.prototype, 'isPerson').mockReturnValue(false);
     const trap = makeTrap(benign, { trigger: 'traversal' });
     trap.setPlacedBy('/platform/agent/Avatar/trapper');
     const victim = plainMover('/obj/beast/boar');

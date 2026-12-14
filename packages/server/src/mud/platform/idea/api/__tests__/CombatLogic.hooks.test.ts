@@ -19,7 +19,7 @@ import { installV1QuantityMarshallers } from "../../../../lib/persistence/__test
 import { installCorpseMintStub } from "../../../../lib/mortality/__tests__/corpse-mint-test-helpers";
 import { Idea } from "../../../../lib/stuff/Idea";
 import { Character } from "../../../../lib/character/Character";
-import Species from "../../species/Species";
+import Species from "../../../../lib/species/Species";
 import BodyPlan from "../../species/BodyPlan";
 import Weapon from "../../../thing/equipment/Weapon";
 import Garment from "../../../thing/equipment/Garment";
@@ -53,6 +53,7 @@ import EventRegistry from "../../registry/EventRegistry";
 import { EventApi } from "../../../../api/event";
 import { standMaterials, TEST_TISSUES } from "../../../../lib/material/__tests__/materials";
 import { setFlatParts } from '../../../../lib/species/__tests__/flat-body';
+import Person from '../../species/Person';
 
 /* ───────────────────────── fixtures ───────────────────────── */
 
@@ -224,6 +225,8 @@ interface FighterOpts {
   weapon?: Weapon;
   ctor?: new () => Character;
   label?: string;
+  /** A person's kind (Personhood) rather than a beast's. */
+  person?: boolean;
 }
 
 function makeFighter(
@@ -260,7 +263,7 @@ function makeFighter(
   ]);
   stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/test-fighter-${id}`);
 
-  const species = makeStuff(() => new Species());
+  const species = makeStuff(() => (opts.person ? new Person() : new Species()));
   species.setBodyPlan(plan);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/fighter-${id}`);
 
@@ -1070,8 +1073,7 @@ describe("CombatLogic hooks — participant terminals", () => {
       weaponMaterial: steel(),
       label: "executioner",
     }) as HookedFighter;
-    const b = makeFighter(room, { weaponForm: "bladed", label: "victim" }) as HookedFighter;
-    b.getSpecies()!.setSentient(true);
+    const b = makeFighter(room, { weaponForm: "bladed", label: "victim", person: true }) as HookedFighter;
     const session = open(a, b, lethal, true);
     session.getState(b)!.poise.erode(0.85, 0);
 

@@ -162,7 +162,13 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // committee and bank as every testbed house does.
   // 1723 (eternal-city W4: −14): Goodkin's branch kind, the crown outfit
   // stating `banksAt` for its twenty houses.
-  idea: 1723,
+  // 1713 (species W1: −10): `sentient: true` left the hominid kind and the
+  // tutor-bot (−2); the shade states the biped plan its human row used to
+  // hand it (+1); and ⚠ −9 is MEASUREMENT, not dedup — `visionProfile` and
+  // `olfactoryProfile` folded into one `senses` map, and this arm compares a
+  // field's whole value, so the peoples' shared eye and nose now cluster on
+  // the PAIR (two clusters of three where there were four of two to seven).
+  idea: 1713,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

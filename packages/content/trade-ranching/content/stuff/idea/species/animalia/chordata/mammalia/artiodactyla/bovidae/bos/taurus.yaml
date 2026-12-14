@@ -12,6 +12,7 @@
 # rather than a date, and the calendar teaches by CONTRAST between the
 # two species rather than by a rule about either.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 4
   sleepBout: 0.5

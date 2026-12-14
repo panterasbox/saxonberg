@@ -7,7 +7,8 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
+import Fauna from '../../species/Fauna';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { StuffApi } from '../../../api/stuff';
@@ -31,7 +32,7 @@ function crab(moult = 60): Creature {
     { key: 'body.claw.right', parent: 'body.torso', severable: true, tissues: [{ tissuePath: FLESH, share: 0.1 }] },
   ]);
   const sp = makeStuffAtPath(() => {
-    const s = new Species();
+    const s = new Fauna();
     s._bodyPlanPath = plan.getTemplatePath();
     s.setMoultEveryDays(moult);
     return s;

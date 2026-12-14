@@ -21,7 +21,7 @@
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { Organism } from '../lib/species/Organism';
 import type Clade from '../platform/idea/species/Clade';
-import type Species from '../platform/idea/species/Species';
+import type Species from '../lib/species/Species';
 import type { SpeciesDossier } from '@saxonberg/types';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
@@ -114,24 +114,6 @@ export class SpeciesApi {
    */
   public static isAnimate(o: Stuff): boolean {
     return logic().isAnimate(o);
-  }
-
-  /**
-   * Sentient iff the Organism's species declares itself a self-aware
-   * moral person (`Species.isSentient`) — a beast is animate but not
-   * sentient; a rock is neither. Orthogonal to {@link isAnimate}.
-   *
-   * The load-bearing consumer is combat's three-case severity keying:
-   * killing a non-sentient target is a cull (the winning blow finishes
-   * it, no consent/blame), while a sentient target is only *defeated* by
-   * it — death is the separate, interruptible coup, and the attack
-   * carries consent + blame. Non-Organism Stuff is never sentient.
-   *
-   * ⭐ Fails CLOSED: a body citing a species whose row is not resident
-   * answers sentient (the scan sweep).
-   */
-  public static isSentient(o: Stuff): boolean {
-    return logic().isSentient(o);
   }
 
   /**

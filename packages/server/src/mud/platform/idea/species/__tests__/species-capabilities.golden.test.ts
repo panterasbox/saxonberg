@@ -13,11 +13,14 @@
  * `Physiology.getSmells`) and must reproduce these values except the lines
  * it lists as intended retirements (the sentinels; `sentient` → Personhood).
  *
- * ⚠ W1 owes three edits here and no others: `CLASSES` gains the new species
+ * ⭐ W1 made three edits here and no others: `CLASSES` holds the species
  * classes, `speciesRows` selects rows whose class extends the base, and
  * `answers` reads each key through its capability (absent capability →
  * the value the old default gave, which is the proof absent-is-absent did
- * not change behavior).
+ * not change behavior). The snapshot's W1 diff is exactly the listed
+ * retirements: `sentient` → `person`; `sleeps`/`sleepHabit` on the kinds
+ * that compose no `Sleep` (plants, fungi, the shade, the construct); and
+ * the shade, which stopped extending the human row and states its own.
  *
  * Cheap by construction: no database. Every constituent a row cites is
  * made resident from its own row (body plans with the two figures the
@@ -32,7 +35,17 @@
 
 import '../../../../../test-bootstrap';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import Species from '../Species';
+import Species from '../../../../lib/species/Species';
+import Insect from '../Insect';
+import Animal from '../Animal';
+import Domesticate from '../Domesticate';
+import AquaticAnimal from '../AquaticAnimal';
+import Person from '../Person';
+import ConstructedPerson from '../ConstructedPerson';
+import Spirit from '../Spirit';
+import Plant from '../Plant';
+import Fungus from '../Fungus';
+import { MixinApi } from '../../../../api/mixin';
 import BodyPlan from '../BodyPlan';
 import Clade from '../Clade';
 import TemplateApplier from '../../TemplateApplier';
@@ -45,13 +58,20 @@ import {
   isAbstractRow,
 } from '../../../../../../scripts/pack-roots';
 
-const SPECIES = '/platform/idea/species/Species';
 const BODY_PLAN = '/platform/idea/species/BodyPlan';
 const CLADE = '/platform/idea/species/Clade';
 
-/** Row class → constructor. ⚠ W1 adds the species classes here. */
+/** Row class → constructor: every species class (each extends the base). */
 const CLASSES: Record<string, () => Species> = {
-  [SPECIES]: () => new Species(),
+  '/platform/idea/species/Insect': () => new Insect(),
+  '/platform/idea/species/Animal': () => new Animal(),
+  '/platform/idea/species/Domesticate': () => new Domesticate(),
+  '/platform/idea/species/AquaticAnimal': () => new AquaticAnimal(),
+  '/platform/idea/species/Person': () => new Person(),
+  '/platform/idea/species/ConstructedPerson': () => new ConstructedPerson(),
+  '/platform/idea/species/Spirit': () => new Spirit(),
+  '/platform/idea/species/Plant': () => new Plant(),
+  '/platform/idea/species/Fungus': () => new Fungus(),
 };
 
 /** Fields whose setter warms a catalogue; applied through the fixture door instead. */
@@ -70,7 +90,7 @@ function rowData(path: string): { cls: string | undefined; data: Record<string, 
   return { cls: eff.class ?? undefined, data: (eff.data ?? {}) as Record<string, unknown> };
 }
 
-/** Every concrete species row. ⚠ W1: select rows whose class extends the base. */
+/** Every concrete species row: a row whose class extends the base (a species class). */
 function speciesRows(): SpeciesRow[] {
   const out: SpeciesRow[] = [];
   for (const path of index.rows.keys()) {
@@ -125,7 +145,7 @@ async function mint(row: SpeciesRow): Promise<Species> {
   await makeStuff(() => new TemplateApplier()).apply(sp, data, { mode: 'mint' });
   sp.applyBody((row.data.body as never) ?? null);
   sp.applyVariants((row.data.variants as never) ?? null);
-  sp.applyPhenology((row.data.phenology as never) ?? null);
+  if (MixinApi.hasPhenology(sp)) sp.applyPhenology((row.data.phenology as never) ?? null);
   return sp;
 }
 
@@ -139,6 +159,15 @@ function plain(v: unknown): unknown {
  * capability the plan (D2, N2) moves it to, so W1's diff reads by group.
  */
 function answers(sp: Species): Record<string, unknown> {
+  const person = MixinApi.hasPersonhood(sp) ? sp : null;
+  const mind = MixinApi.hasMind(sp) ? sp : null;
+  const senses = MixinApi.hasSenses(sp) ? sp : null;
+  const sleep = MixinApi.hasSleep(sp) ? sp : null;
+  const tract = MixinApi.hasTractability(sp) ? sp : null;
+  const habitat = MixinApi.hasHabitat(sp) ? sp : null;
+  const phys = MixinApi.hasPhysiology(sp) ? sp : null;
+  const phen = MixinApi.hasPhenology(sp) ? sp : null;
+  const weapons = MixinApi.hasNaturalWeapons(sp) ? sp : null;
   const a: Record<string, unknown> = {
     // ── the base (D2) ──
     binomial: sp.getBinomial(),
@@ -155,53 +184,53 @@ function answers(sp: Species): Record<string, unknown> {
     baseMass: sp.getBaseMass(),
     stature: sp.getStature(),
     body: sp.getBodyDelta(),
-    breeding: sp.getBreeding(),
+    breeding: phen?.getBreeding() ?? null,
     pays: sp.getPays(),
     ageCurve: sp.getAgeCurve(),
     lifespanMin: sp.getLifespanMin(),
     lifespanMax: sp.getLifespanMax(),
     diet: sp.getDiet(),
-    nameBanks: sp.getNameBanks(),
-    facultyProfile: sp.getFacultyProfile(),
+    nameBanks: person?.getNameBanks() ?? [],
+    facultyProfile: person?.getFacultyProfile() ?? null,
     innateMixins: sp.getInnateMixins(),
     shortDescription: sp.getShortDescription(),
     illustration: sp.getIllustration(),
-    // ── Personhood ──
-    sentient: sp.isSentient(),
+    // ── Personhood (was `sentient`) ──
+    person: person !== null,
     // ── Mind (feeds + temperament) ──
-    mind: sp.hasMind(),
-    mindFeeds: sp.getMindFeeds(),
+    mind: mind !== null,
+    mindFeeds: mind?.getMindFeeds() ?? [],
     // ── Senses (one capability, a profile per channel) ──
-    vision: sp.getVisionProfile(),
-    smell: sp.getOlfactoryProfile(),
-    taste: sp.getPalate(),
+    vision: senses?.senseProfile('vision') ?? null,
+    smell: senses?.senseProfile('smell') ?? null,
+    taste: senses?.senseProfile('taste') ?? null,
     // ── Sleep ──
-    sleeps: sp.doesSleep(),
-    sleepHabit: sp.getSleepHabit(),
+    sleeps: sleep !== null,
+    sleepHabit: sleep?.getSleepHabit() ?? null,
     circadianBand: sp.getCircadianBand(),
     // ── Tractability ──
-    handlingRange: sp.getHandlingRange(),
-    biddability: sp.getBiddability(),
-    feedingStyles: sp.getFeedingStyles(),
+    handlingRange: tract?.getHandlingRange() ?? null,
+    biddability: tract?.getBiddability() ?? null,
+    feedingStyles: tract?.getFeedingStyles() ?? null,
     // ── Habitat ──
-    habitat: sp.getHabitat(),
-    habitatByStage: sp.getHabitatByStage(),
+    habitat: habitat?.getHabitat() ?? null,
+    habitatByStage: habitat?.getHabitatByStage() ?? {},
     // ── Physiology (vitals, blood, thermal strategy, moult, scent) ──
-    vitalProfile: sp.getVitalProfile(),
-    bloodGroups: sp.getBloodGroups(),
-    thermalStrategy: sp.getThermalStrategy(),
-    moultEveryDays: sp.getMoultEveryDays(),
-    smells: sp.getSmells(),
+    vitalProfile: phys?.getVitalProfile() ?? null,
+    bloodGroups: phys?.getBloodGroups() ?? null,
+    thermalStrategy: phys?.getThermalStrategy() ?? 'endotherm',
+    moultEveryDays: phys?.getMoultEveryDays() ?? 0,
+    smells: phys?.getSmells() ?? [],
     // ── Phenology ──
-    phenology: sp.getPhenology(),
+    phenology: phen?.getPhenology() ?? [],
     // ── NaturalWeapons ──
-    naturalAttacks: sp.getNaturalAttacks(),
-    affordedGambits: sp.getAffordedGambits(),
+    naturalAttacks: weapons?.getNaturalAttacks() ?? [],
+    affordedGambits: weapons?.getAffordedGambits() ?? [],
   };
   return Object.fromEntries(Object.entries(a).map(([k, v]) => [k, plain(v)]));
 }
 
-describe('⭐⭐ species capabilities — every getter of every species, frozen at W0', () => {
+describe('⭐⭐ species capabilities — every getter of every species, frozen at W0 (read through capabilities since W1)', () => {
   const rows = speciesRows();
   const golden: Record<string, Record<string, unknown>> = {};
 

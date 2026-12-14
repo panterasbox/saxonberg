@@ -28,10 +28,11 @@ data:
     alleles: { A: 0.5, B: 0.4, O: 0.1 }
   lifespanMax: 120
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: dim
-    photopicMax: bright
-    bandShift: -1
+  senses:
+    vision:
+      scotopicMin: dim
+      photopicMax: bright
+      bandShift: -1
   longDescription: >-
     A lean figure of unsettling beauty, skin warm-hued and faintly
     flushed, with a pair of curving horns and slow-burning ember eyes

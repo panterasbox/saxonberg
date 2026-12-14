@@ -33,7 +33,7 @@ import { ConstructedMixin } from '@saxonberg/server/mud/lib/material/Constructed
 import { Construction } from '@saxonberg/server/mud/lib/material/Construction';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import Metal from '@saxonberg/server/mud/lib/material/Metal';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import BodyPlan from '@saxonberg/server/mud/platform/idea/species/BodyPlan';
 import Smoker from '../thing/Smoker';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';

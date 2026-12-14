@@ -43,8 +43,8 @@ import { CelestialApi } from '../../api/celestial';
 import { WorldClockApi } from '../../api/worldclock';
 import { EARTH_LIKE } from '../time/CelestialProfile';
 import { DEFAULT_CLIMATE_SITE } from '../weather/WeatherType';
-import type Species from '../../platform/idea/species/Species';
-import type { DressLine } from '../../platform/idea/species/Species';
+import type Species from '../species/Species';
+import type { DressLine } from '../species/Species';
 import type { Body, YieldLine } from '../species/Body';
 import type { Organism } from '../species/Organism';
 import type { FlawKind } from '../material/Flawed';
@@ -215,14 +215,14 @@ export function ButcherableMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
       });
       if (!MixinApi.isOrganism(body)) return refuse('unidentified-species');
       // ⚠⚠⚠ Warm the species before asking it anything, and FAIL CLOSED
-      // if it will not resolve: `isSentient` answers false for a species
-      // that is not resident, so D14 failed OPEN once.
+      // if it will not resolve (D14 failed OPEN once, when the old
+      // sentience read answered false for a cold species).
       await SpeciesApi.preloadAnatomy(body);
       const species = body.getSpecies();
       if (!species) return refuse('unidentified-species');
-      // ⚠⚠ D14 — not a clade walk: `sentient` is the line this game draws
-      // for lawful killing.
-      if (SpeciesApi.isSentient(body)) return refuse('sentient-corpse');
+      // ⚠⚠ D14 — not a clade walk: a PERSON is the line this game draws
+      // for lawful killing (species D5).
+      if (body.isPerson()) return refuse('sentient-corpse');
       if (body.isAlive() && MixinApi.isNamed(body) && (body.getName() ?? '') !== '') {
         return refuse('named-animal');
       }

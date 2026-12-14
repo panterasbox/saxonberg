@@ -17,7 +17,7 @@ import { PerceptionApi } from '../perception';
 import { PerceptionLogic } from '../../platform/idea/api/PerceptionLogic';
 import { SecurityError } from '../../lib/security/errors';
 import { StuffApi } from '../stuff';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../lib/species/Organism';
 import Good from '../../lib/stuff/Good';

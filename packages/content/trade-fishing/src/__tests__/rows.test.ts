@@ -16,7 +16,7 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import YAML from 'yaml';
-import { WATER_PARAMETERS, HABITAT_ROLES } from '@saxonberg/server/mud/platform/idea/species/Species';
+import { WATER_PARAMETERS, HABITAT_ROLES } from '@saxonberg/server/mud/lib/species/Habitat';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(HERE, '..', '..', 'content');
@@ -85,7 +85,7 @@ const species = () =>
   rowsUnder(SPECIES_DIR).map((r) => ({ file: r.file, row: effective(r.row) })).filter(
     (r) =>
       // Read through its kinds (organism-sleep D13, idea-rows D8).
-      r.row.class === '/platform/idea/species/Species' &&
+      r.row.class === '/platform/idea/species/AquaticAnimal' &&
       GILLED.has(r.row.data._bodyPlanPath as string),
   );
 

@@ -21,7 +21,7 @@ import Floor from '../../../thing/Floor';
 import Garment from '../../../thing/equipment/Garment';
 import { Construction } from '../../../../lib/material/Construction';
 import { Creature } from '../../../../lib/creature/Creature';
-import Species from '../../species/Species';
+import Species from '../../../../lib/species/Species';
 import BodyPlan from '../../species/BodyPlan';
 import Material from '../../../../lib/material/Material';
 import { StuffApi } from '../../../../api/stuff';

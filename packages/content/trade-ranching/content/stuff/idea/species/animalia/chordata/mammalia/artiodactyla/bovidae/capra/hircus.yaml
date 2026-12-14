@@ -12,6 +12,7 @@
 # ⚠ In the COMMONS, beside `bos` and `ovis`: a goat exists whether or not
 # anybody is ranching.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 5
   sleepBout: 0.5

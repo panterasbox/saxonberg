@@ -48,7 +48,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import { effectiveDoc, inheritanceIndex } from './pack-roots';
+import { effectiveDoc, extendsAny, inheritanceIndex } from './pack-roots';
 import { Body, type BodyDelta, type ModuleRef } from '../src/mud/lib/species/Body';
 import { BodyModule } from '../src/mud/lib/species/BodyModule';
 
@@ -240,7 +240,8 @@ export function clauseVariantsBuild(): Finding[] {
   };
   const plans = new Map(bodyPlanRows().map((r) => [r.path, r]));
   for (const row of allRows()) {
-    if (row.cls !== '/platform/idea/species/Species') continue;
+    // A species row: its class extends the base (species W1).
+    if (!row.cls || !extendsAny(row.cls, ['/lib/species/Species'])) continue;
     const data = row.doc as { _bodyPlanPath?: string; variants?: { sex?: Record<string, { body?: BodyDelta }>; stage?: Record<string, { body?: BodyDelta }> } };
     const forms = [...Object.entries(data.variants?.sex ?? {}), ...Object.entries(data.variants?.stage ?? {})];
     const plan = data._bodyPlanPath ? plans.get(data._bodyPlanPath) : undefined;

@@ -39,7 +39,7 @@ function fields(over: Partial<AccountabilityFields> = {}): AccountabilityFields 
     victim: '/platform/agent/Avatar/victim',
     killer: '/platform/agent/Avatar/killer',
     consented: false,
-    sentient: true,
+    person: true,
     ...over,
   };
 }

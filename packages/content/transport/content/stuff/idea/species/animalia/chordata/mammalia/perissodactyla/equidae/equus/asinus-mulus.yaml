@@ -3,6 +3,7 @@
 # panniers), bears what its own body bears (the burden model, never an
 # authored load), and is LED on a rope tied to its halter.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 3
   sleepBout: 0.25

@@ -30,12 +30,13 @@ data:
     system: giant
   lifespanMax: 60
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: very-dim
-    photopicMax: bright
-    bandShift: -1
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    vision:
+      scotopicMin: very-dim
+      photopicMax: bright
+      bandShift: -1
+    smell:
+      acuity: keen
   longDescription: >-
     A broad, heavy-shouldered figure well over the common height,
     green-grey of skin with a jutting jaw and prominent tusks, fierce-eyed

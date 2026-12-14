@@ -660,7 +660,8 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
 
     /** This body's habit — null when its kind does not sleep. */
     private sleepHabit(): SleepHabit | null {
-      return this.doesSleep() ? (this.getSpecies()?.getSleepHabit() ?? null) : null;
+      const species = this.getSpecies();
+      return this.doesSleep() && MixinApi.hasSleep(species) ? species.getSleepHabit() : null;
     }
 
     /** The stored `sleep` level, % (no reconcile) — null without the reserve. */
@@ -679,7 +680,8 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
      */
     public sleepOffStage(sec: number): void {
       if (!this.reserves[SLEEP_RESERVE_KEY]) return;
-      const habit = this.doesSleep() ? (this.getSpecies()?.getSleepHabit() ?? null) : null;
+      const species = this.getSpecies();
+      const habit = this.doesSleep() && MixinApi.hasSleep(species) ? species.getSleepHabit() : null;
       if (!habit) return;
       const hours = Math.min(sec, dial(AppSettingKeys.sleepNightSec, 28_800)) / 3600;
       const gain = dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * habit.refillScale() * hours;

@@ -444,6 +444,19 @@ export const Mixins = {
   Perception: 'PerceptionMixin',
   Tangible: 'TangibleMixin',
   Organism: 'OrganismMixin',
+  // ⭐ The species capabilities (species build, plan N2) — what a kind of
+  // body HAS, composed by the species classes; a consumer asks
+  // `MixinApi.has<X>(species)`, never the class (`lint:species-classes`).
+  Personhood: 'PersonhoodMixin',
+  Sentience: 'SentienceMixin',
+  Mind: 'MindMixin',
+  Senses: 'SensesMixin',
+  Sleep: 'SleepMixin',
+  Tractability: 'TractabilityMixin',
+  Habitat: 'HabitatMixin',
+  Physiology: 'PhysiologyMixin',
+  Phenology: 'PhenologyMixin',
+  NaturalWeapons: 'NaturalWeaponsMixin',
   Vitals: 'VitalsMixin',
   // Dirt by kind on the layer an act reached — garments, bodies (per
   // part), floors, panes, pots. No clock: only an act soils (cleanliness).

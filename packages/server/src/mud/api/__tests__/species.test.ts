@@ -4,7 +4,8 @@ import { SpeciesApi } from '../species';
 import { SpeciesLogic } from '../../platform/idea/api/SpeciesLogic';
 import { SecurityError } from '../../lib/security/errors';
 import { StuffApi } from '../stuff';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
+import Person from '../../platform/idea/species/Person';
 import Clade from '../../platform/idea/species/Clade';
 import { OrganismMixin } from '../../lib/species/Organism';
 import Good from '../../lib/stuff/Good';
@@ -35,10 +36,12 @@ function setupAnimaliaOrganism(): {
   animalia.setRank('kingdom');
 
   const sapiens = withTemplatePath(
-    makeStuff(() => new Species()),
+    makeStuff(() => new Person()),
     '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
   );
   sapiens.setKingdom('/stuff/idea/species/animalia');
+  // ⭐ Its kind's five channels, each the human default (kind/animal, species D8).
+  sapiens.setSenses({ vision: {}, hearing: {}, smell: {}, touch: {}, taste: {} });
 
   const organism = makeStuff(() => new OrganismThing());
   organism.setSpecies(sapiens);
@@ -206,10 +209,10 @@ describe('the dossier shows the effective sense (idea-rows W6)', () => {
    */
   it('an animal that authors no eye or nose reads the default ones', async () => {
     setupAnimaliaOrganism();
-    const sapiens = StuffApi.findByTemplatePath<Species>(
+    const sapiens = StuffApi.findByTemplatePath<Person>(
       '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
     )!;
-    expect(sapiens.getVisionProfile()).toBeNull();
+    expect(sapiens.senseProfile('vision')).toBeNull();
     const dossier = await SpeciesApi.buildDossier(sapiens, sapiens.getTemplatePath()!);
     const rows = dossier.sections.flatMap((s) => s.rows);
     expect(rows).toContainEqual({ label: 'Vision', value: 'baseline (pitch-black–blinding)' });

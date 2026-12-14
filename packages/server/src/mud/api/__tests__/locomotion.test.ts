@@ -61,7 +61,7 @@ class TestCart extends MobileCart {}
 // An Organism + Mobile + Containable actor (NPC-shaped) for the
 // body-plan default chain.
 import { OrganismMixin } from '../../lib/species/Organism';
-import Species from '../../platform/idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import { StuffApi } from '../stuff';
 import { LocomotionLogic } from '../../platform/idea/api/LocomotionLogic';

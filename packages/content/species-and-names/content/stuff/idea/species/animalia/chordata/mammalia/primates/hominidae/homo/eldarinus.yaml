@@ -29,10 +29,11 @@ data:
     system: fae
   lifespanMax: 750
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: dim
-    photopicMax: bright
-    bandShift: -1
+  senses:
+    vision:
+      scotopicMin: dim
+      photopicMax: bright
+      bandShift: -1
   longDescription: >-
     A tall, slender figure of unhurried grace, fine-featured and
     fair-skinned, with large keen eyes that seem to weigh the room and a

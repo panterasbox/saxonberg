@@ -9,7 +9,7 @@ import { OrganismMixin } from '../../species/Organism';
 import { SingletonMixin } from '../../stuff/Singleton';
 import { Idea } from '../../stuff/Idea';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
-import Species from '../../../platform/idea/species/Species';
+import Species from '../../species/Species';
 import { MixinApi } from '../../../api/mixin';
 import { Mixins } from '../../mixin';
 import { makeStuff } from '../../security/__tests__/test-setup';

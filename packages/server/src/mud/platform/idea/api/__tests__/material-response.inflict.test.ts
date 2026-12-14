@@ -12,7 +12,7 @@ import { ConditionApi } from '../../../../api/condition';
 import { MaterialApi } from '../../../../api/material';
 import { MixinApi } from '../../../../api/mixin';
 import { Creature } from '../../../../lib/creature/Creature';
-import Species from '../../species/Species';
+import Species from '../../../../lib/species/Species';
 import BodyPlan from '../../species/BodyPlan';
 import Garment from '../../../thing/equipment/Garment';
 import Weapon from '../../../thing/equipment/Weapon';

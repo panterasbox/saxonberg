@@ -11,6 +11,7 @@
 # haulage is a need EVERY mine has — the functional half of the ecology
 # split. This place's own crickets and delve-rats belong to the venue.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 3
   sleepBout: 0.25
@@ -43,9 +44,10 @@ data:
   lifespanMax: 30
   circadianBand: diurnal
   diet: herbivore
-  visionProfile:
-    # A pit pony works in lamplight for a living; its night vision is the
-    # reason it can. Not a bonus — a fact about horses.
-    scotopicMin: very-dim
-    photopicMax: bright
-    bandShift: 1
+  senses:
+    vision:
+      # A pit pony works in lamplight for a living; its night vision is the
+      # reason it can. Not a bonus — a fact about horses.
+      scotopicMin: very-dim
+      photopicMax: bright
+      bandShift: 1

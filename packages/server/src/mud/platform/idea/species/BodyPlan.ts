@@ -30,7 +30,7 @@
 import { Idea } from '../../../lib/stuff/Idea';
 import { SingletonMixin } from '../../../lib/stuff/Singleton';
 import type { SlotSpec } from '../../../lib/slot/Slotted';
-import type { TapSpec } from './Species';
+import type { TapSpec } from '../../../lib/species/Species';
 // ⚠ VALUE imports of two `as const` tuples — no class, no cycle. `BodyPlan`
 // stays free of `lib/vitals` CLASS imports (the `governs` comment's rule);
 // validating a key against a closed vocabulary needs the vocabulary.

@@ -40,7 +40,7 @@ import {
 } from "../../src/mud/lib/security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../src/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import { Character } from "../../src/mud/lib/character/Character";
-import Species from "../../src/mud/platform/idea/species/Species";
+import Species from "../../src/mud/lib/species/Species";
 import BodyPlan from "../../src/mud/platform/idea/species/BodyPlan";
 import { NaturalAttack } from "../../src/mud/lib/combat/NaturalAttack";
 import { StuffApi } from "../../src/mud/api/stuff";

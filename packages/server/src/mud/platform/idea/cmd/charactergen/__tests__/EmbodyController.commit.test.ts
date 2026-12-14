@@ -16,7 +16,8 @@ import Login from '../../../Login';
 import Interactive from '../../../Interactive';
 import Avatar from '../../../../../lib/character/Avatar';
 import PrimaryAvatar from '../../../../../platform/agent/PrimaryAvatar';
-import Species from '../../../species/Species';
+import Species from '../../../../../lib/species/Species';
+import Person from '../../../species/Person';
 import { WearableMixin } from '../../../../../lib/slot/Wearable';
 import { SlottableMixin } from '../../../../../lib/slot/Slottable';
 import { ContainableMixin } from '../../../../../lib/spatial/Containable';
@@ -99,7 +100,7 @@ describe('EmbodyController.commit', () => {
     });
     ctrl = makeStuff(() => new EmbodyConfirmController());
 
-    const species = makeStuff(() => new Species());
+    const species = makeStuff(() => new Person());
     species.setSexDeterminationSystem('dioecious');
     species.setCommonNames(['human']);
     species.setLongDescription('an ordinary-looking person');

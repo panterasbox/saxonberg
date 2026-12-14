@@ -1,6 +1,16 @@
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Species from '../Species';
+import Species from '../../../../lib/species/Species';
+import Fauna from '../../../../lib/species/Fauna';
+import Insect from '../Insect';
+import Animal from '../Animal';
+import Domesticate from '../Domesticate';
+import AquaticAnimal from '../AquaticAnimal';
+import Person from '../Person';
+import ConstructedPerson from '../ConstructedPerson';
+import Spirit from '../Spirit';
+import Plant from '../Plant';
+import Fungus from '../Fungus';
 import BodyPlan from '../BodyPlan';
 import Clade from '../Clade';
 import Material from '../../../../lib/material/Material';
@@ -88,65 +98,44 @@ describe('Species', () => {
     expect(sapiens.getBodyPlan()).toBeNull();
   });
 
-  it('visionProfile round-trips as a flat 3-scalar object', () => {
-    const s = makeStuff(() => new Species());
-    s.setVisionProfile({
-      scotopicMin: 'pitch-black',
-      photopicMax: 'blinding',
-      bandShift: -1,
-    });
-    expect(s.getVisionProfile()).toEqual({
-      scotopicMin: 'pitch-black',
-      photopicMax: 'blinding',
-      bandShift: -1,
-    });
-  });
-
-  describe('olfactoryProfile (senses build)', () => {
-    it('round-trips a valid profile', () => {
-      const s = makeStuff(() => new Species());
-      s.setOlfactoryProfile({ acuity: 'keen' });
-      expect(s.getOlfactoryProfile()).toEqual({ acuity: 'keen' });
+  describe('senses (one capability, a profile per channel — species D8)', () => {
+    it('a vision profile round-trips through the map', () => {
+      const s = makeStuff(() => new Fauna());
+      s.setSenses({ vision: { scotopicMin: 'pitch-black', photopicMax: 'blinding', bandShift: -1 } });
+      expect(s.senseProfile('vision')).toEqual({
+        scotopicMin: 'pitch-black',
+        photopicMax: 'blinding',
+        bandShift: -1,
+      });
     });
 
-    it('round-trips null', () => {
-      const s = makeStuff(() => new Species());
-      s.setOlfactoryProfile({ acuity: 'normal' });
-      s.setOlfactoryProfile(null);
-      expect(s.getOlfactoryProfile()).toBeNull();
+    it('a channel is present by being a key; an empty profile reads the default (null)', () => {
+      const s = makeStuff(() => new Fauna());
+      s.setSenses({ smell: { acuity: 'keen' }, hearing: {} });
+      expect(s.hasSense('smell')).toBe(true);
+      expect(s.senseProfile('smell')).toEqual({ acuity: 'keen' });
+      expect(s.hasSense('hearing')).toBe(true);
+      expect(s.senseProfile('hearing')).toBeNull();
+      expect(s.hasSense('vision')).toBe(false);
+      expect(s.senseProfile('vision')).toBeNull();
     });
 
-    it('defaults to null on construction', () => {
-      const s = makeStuff(() => new Species());
-      expect(s.getOlfactoryProfile()).toBeNull();
+    it('no senses on construction', () => {
+      const s = makeStuff(() => new Fauna());
+      expect(s.getSenses()).toEqual({});
     });
 
-    it('observable presence vs absence', () => {
-      const dog = makeStuff(() => new Species());
-      dog.setOlfactoryProfile({ acuity: 'keen' });
-      const rock = makeStuff(() => new Species());
-      // null indicates "no smell" for a species (a rock); a non-null
-      // value indicates the species has a smell sense.
-      expect(dog.getOlfactoryProfile()).not.toBeNull();
-      expect(rock.getOlfactoryProfile()).toBeNull();
+    it('a kind with no Senses capability has none (a plant)', () => {
+      const s = makeStuff(() => new Plant());
+      expect(MixinApi.hasSenses(s)).toBe(false);
     });
 
-    it('rejects unknown acuity value; per-field invariant', () => {
-      const s = makeStuff(() => new Species());
-      expect(() =>
-        s.setOlfactoryProfile({
-          // @ts-expect-error deliberately invalid value
-          acuity: 'bionic',
-        }),
-      ).toThrow(/acuity must be one of/);
-    });
-
-    it('rejects non-object profile', () => {
-      const s = makeStuff(() => new Species());
-      expect(() =>
-        // @ts-expect-error deliberately invalid value
-        s.setOlfactoryProfile('keen'),
-      ).toThrow(/must be null or a profile object/);
+    it('rejects an unknown acuity, an unknown channel and a not-applicable channel (P3)', () => {
+      const s = makeStuff(() => new Fauna());
+      expect(() => s.setSenses({ smell: { acuity: 'bionic' as never } })).toThrow(/smell acuity must be one of/);
+      expect(() => s.setSenses({ smell: { acuity: 'none' as never } })).toThrow(/smell acuity must be one of/);
+      expect(() => s.setSenses({ echolocation: {} } as never)).toThrow(/not a sense channel/);
+      expect(() => s.setSenses({ taste: null } as never)).toThrow(/must be a profile object/);
     });
   });
 
@@ -168,11 +157,11 @@ describe('Species', () => {
 
 describe('Species — vision profile (underwater browser walk)', () => {
   it('⭐ a profile that authors no bandShift shifts by nothing, never by undefined', () => {
-    const s = makeStuff(() => new Species());
-    s.setVisionProfile({ scotopicMin: 'very-dim', photopicMax: 'bright' } as never);
-    expect(s.getVisionProfile()?.bandShift).toBe(0);
-    s.setVisionProfile({ scotopicMin: 'very-dim', photopicMax: 'bright', bandShift: 1 });
-    expect(s.getVisionProfile()?.bandShift).toBe(1);
+    const s = makeStuff(() => new Fauna());
+    s.setSenses({ vision: { scotopicMin: 'very-dim', photopicMax: 'bright' } as never });
+    expect(s.senseProfile('vision')?.bandShift).toBe(0);
+    s.setSenses({ vision: { scotopicMin: 'very-dim', photopicMax: 'bright', bandShift: 1 } });
+    expect(s.senseProfile('vision')?.bandShift).toBe(1);
   });
 });
 
@@ -183,7 +172,7 @@ describe('Species — a sleep a body can live (organism-sleep finalize)', () => 
     // `sleepNeed: 1.5` over an inherited bout (the class default 8): each
     // setter is satisfied, and only the pair is wrong.
     const bad = await StuffApi.create(() => {
-      const s = new Species();
+      const s = new Fauna();
       s.setSleepNeed(1.5);
       return s;
     });
@@ -191,38 +180,51 @@ describe('Species — a sleep a body can live (organism-sleep finalize)', () => 
     expect(bad.getSleepHabit()).toBeNull();
   });
 
-  it('a row whose bout fits stands; so does a kind that does not sleep at all', async () => {
+  it('a row whose bout fits stands; a kind that does not sleep composes no Sleep', async () => {
     const ok = await StuffApi.create(() => {
-      const s = new Species();
+      const s = new Fauna();
       s.setSleepNeed(3);
       s.setSleepBout(0.25);
       return s;
     });
     expect(ok.getSleepHabit()?.boutH).toBe(0.25);
-    const shade = await StuffApi.create(() => {
-      const s = new Species();
-      s.setSleepNeed(1.5);
-      s.setSleeps(false);
-      return s;
-    });
-    expect(shade.getSleepHabit()).toBeNull();
+    const shade = await StuffApi.create(() => new Spirit());
+    expect(MixinApi.hasSleep(shade)).toBe(false);
   });
 });
 
 describe('Species — a mind (mind D2)', () => {
   afterEach(() => StuffApi.clearAll());
 
-  it('no mind by default; a list, [] and none round-trip; an unknown feed throws', () => {
-    const s = makeStuff(() => new Species());
-    expect(s.hasMind()).toBe(false);
+  it('no mind without the capability; an animal\'s six by default; a list and [] round-trip; an unknown feed throws', () => {
+    expect(MixinApi.hasMind(makeStuff(() => new Insect()))).toBe(false);
+    const s = makeStuff(() => new Animal());
+    expect(MixinApi.hasMind(s)).toBe(true);
+    expect(s.getMindFeeds()).toEqual(['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat']);
     s.setMind(['hunger', 'pain']);
-    expect(s.hasMind()).toBe(true);
     expect(s.getMindFeeds()).toEqual(['hunger', 'pain']);
     s.setMind([]);
-    expect(s.hasMind()).toBe(true);
+    expect(MixinApi.hasMind(s)).toBe(true);
     expect(s.getMindFeeds()).toEqual([]);
-    s.setMind('none');
-    expect(s.hasMind()).toBe(false);
+    expect(makeStuff(() => new ConstructedPerson()).getMindFeeds()).toEqual([]);
     expect(() => s.setMind(['dread'])).toThrow(/unknown feed 'dread'/);
+  });
+});
+
+describe('Species — the classes compose the capabilities (species D3)', () => {
+  it('each class has exactly its capabilities', () => {
+    const caps = (sp: Stuff): string[] =>
+      (['Personhood', 'Sentience', 'Mind', 'Senses', 'Sleep', 'Tractability', 'Habitat', 'Physiology', 'Phenology', 'NaturalWeapons'] as const)
+        .filter((c) => MixinApi.hasMixin(sp, Mixins[c]));
+    const fauna = ['Senses', 'Sleep', 'Physiology', 'Phenology', 'NaturalWeapons'];
+    expect(caps(makeStuff(() => new Plant()))).toEqual([]);
+    expect(caps(makeStuff(() => new Fungus()))).toEqual([]);
+    expect(caps(makeStuff(() => new Insect())).sort()).toEqual([...fauna, 'Tractability'].sort());
+    expect(caps(makeStuff(() => new Animal())).sort()).toEqual([...fauna, 'Mind', 'Sentience'].sort());
+    expect(caps(makeStuff(() => new Domesticate())).sort()).toEqual([...fauna, 'Mind', 'Sentience', 'Tractability'].sort());
+    expect(caps(makeStuff(() => new AquaticAnimal())).sort()).toEqual([...fauna, 'Mind', 'Sentience', 'Tractability', 'Habitat'].sort());
+    expect(caps(makeStuff(() => new Person())).sort()).toEqual([...fauna, 'Mind', 'Sentience', 'Personhood'].sort());
+    expect(caps(makeStuff(() => new ConstructedPerson())).sort()).toEqual(['Personhood', 'Sentience', 'Mind', 'Senses'].sort());
+    expect(caps(makeStuff(() => new Spirit())).sort()).toEqual(['Personhood', 'Sentience', 'Mind', 'Senses'].sort());
   });
 });

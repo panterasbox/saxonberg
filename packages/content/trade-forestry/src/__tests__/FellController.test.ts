@@ -32,7 +32,7 @@ import Fuel from '@saxonberg/server/mud/platform/thing/Fuel';
 import Seed from '@saxonberg/server/mud/platform/thing/Seed';
 import Thing from '@saxonberg/server/mud/platform/thing/Thing';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import Species from '@saxonberg/server/mud/lib/species/Species';
 import { AdvancementMixin } from '@saxonberg/server/mud/lib/advancement/Advancement';
 import { CommandGiverMixin } from '@saxonberg/server/mud/lib/command/CommandGiver';
 import { NamedMixin } from '@saxonberg/server/mud/lib/description/Named';

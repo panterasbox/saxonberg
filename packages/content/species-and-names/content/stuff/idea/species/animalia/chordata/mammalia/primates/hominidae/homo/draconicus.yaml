@@ -29,8 +29,9 @@ data:
     system: giant
   lifespanMax: 80
   circadianBand: diurnal
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    smell:
+      acuity: keen
   longDescription: >-
     A tall, powerfully built figure sheathed in fine overlapping scales,
     blunt-muzzled and ridge-browed, bearing themselves with the slow,

@@ -15,6 +15,7 @@
 # ⚠ The row lives in the COMMONS. A sheep exists whether or not anybody
 # ranches; the husbandry is the trade, the animal is a thing in the world.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 4
   sleepBout: 0.5

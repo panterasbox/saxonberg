@@ -26,12 +26,13 @@ data:
   lifecycleStates: ["alive", "dead"]
   lifespanMax: 150
   circadianBand: crepuscular
-  visionProfile:
-    scotopicMin: very-dim
-    photopicMax: bright
-    bandShift: -1
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    vision:
+      scotopicMin: very-dim
+      photopicMax: bright
+      bandShift: -1
+    smell:
+      acuity: keen
   longDescription: >-
     A lean, ash-pale figure, grey-skinned and cool to the touch, with a
     still, unhurried gravity and a flat, reading gaze that misses

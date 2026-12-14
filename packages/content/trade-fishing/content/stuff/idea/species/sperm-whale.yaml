@@ -4,6 +4,7 @@
 # off a whale derives from its body like any other animal's: blubber,
 # spermaceti, teeth, meat.
 extends: /stuff/idea/species/kind/cetacean
+class: /platform/idea/species/AquaticAnimal
 data:
   smells: [{ aroma: /base-library/aromas/food/flesh/fish, strength: 200 }]
   binomial: Physeter macrocephalus

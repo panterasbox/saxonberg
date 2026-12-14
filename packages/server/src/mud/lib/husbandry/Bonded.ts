@@ -45,7 +45,7 @@ import { NameTakingMixin } from '../description/NameTaking';
 import type { Stuff } from '../stuff/Stuff';
 import { MixinApi } from '../../api/mixin';
 import { AccessApi } from '../../api/access';
-import type { FeedingStyle } from '../../platform/idea/species/Species';
+import type { FeedingStyle } from '../species/Tractability';
 import type { MarkupAugmenter } from '../../api/mml';
 import type { CommandContributions } from '../../api/command';
 import { BulkableApi } from '../../api/bulk';
@@ -391,7 +391,8 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
     public wouldComply(person: Stuff): boolean {
       const self = this as unknown as Stuff;
       if (!MixinApi.isOrganism(self)) return false;
-      const biddability = self.getSpecies()?.getBiddability(self.getVariant());
+      const species = self.getSpecies();
+      const biddability = MixinApi.hasTractability(species) ? species.getBiddability(self.getVariant()) : null;
       if (biddability === null || biddability === undefined) return false;
       return biddability * this.bondWith(person) >= 0.5;
     }
@@ -458,7 +459,8 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
     public feedsBy(style: FeedingStyle): boolean {
       const self = this as unknown as Stuff;
       if (!MixinApi.isOrganism(self)) return false;
-      return self.getSpecies()?.feedsBy(style) ?? false;
+      const species = self.getSpecies();
+      return MixinApi.hasTractability(species) && species.feedsBy(style);
     }
 
     /**
@@ -828,8 +830,10 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
 
       if (MixinApi.isContaminable(food) && MixinApi.isOrganism(self)) {
-        const acuity =
-          self.getSpecies()?.getOlfactoryProfile()?.acuity ?? 'normal';
+        const species = self.getSpecies();
+        // A kind with no `smell` channel smells nothing (species D8).
+        const senses = MixinApi.hasSenses(species) ? species : null;
+        const acuity = senses && !senses.hasSense('smell') ? 'none' : (senses?.senseProfile('smell')?.acuity ?? 'normal');
         const threshold = NOSE_THRESHOLD[acuity] ?? null;
         if (threshold !== null) {
           const loads = Object.values(food.getPathogenLoads());

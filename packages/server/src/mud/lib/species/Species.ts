@@ -1,11 +1,23 @@
 /**
- * Species — taxonomic leaf carrying biological capability.
+ * Species — the base every kind of body is (species build, plan D2).
  *
- * Body plan (anatomy) lives on `BodyPlan`; capability (lifespan,
- * circadian band, vision profile, sex-determination system,
- * reproductive mode) lives on `Species`. Two species sharing a body
- * plan still differ on perception/lifecycle/breeding behavior — that's
- * the load-bearing reason capability isn't on the body plan.
+ * ⭐⭐ **A species has exactly the capabilities its kind of body has**
+ * (the material decomposition's pattern, race.md § Material substrate).
+ * This base carries only what a plant, a fungus, an animal and a construct
+ * can EACH state: its names and forms, its body plan and how its body
+ * differs, its kingdom, its default material, its life (states, span,
+ * curve, mass, stature), how it reproduces, what it eats, what holds it up
+ * past the square-cube limits, and the gated mixins it confers. Everything
+ * else is a **capability** in `lib/species/` (`Personhood`, `Sentience`,
+ * `Mind`, `Senses`, `Sleep`, `Tractability`, `Habitat`, `Physiology`,
+ * `Phenology`, `NaturalWeapons`) that a species CLASS in
+ * `platform/idea/species/` composes.
+ *
+ * ⛔ **Nothing instances this base** — no row names it (`lint:instanceable`;
+ * every species row's class is one in `platform/idea/species/`). A consumer
+ * never narrows on a species class: it asks `MixinApi.has<Capability>`
+ * (`lint:species-classes` arm a). Absent is absent: a species without a
+ * capability has no such field, and no row authors one as "not applicable".
  *
  * **Cross-references** (LOCKED — see implementation plan):
  *   - `_bodyPlanPath` → BodyPlan singleton
@@ -22,34 +34,22 @@
  * template resolves to one instance via `StuffApi.singleton(path)`.
  */
 
-import type { Body, BodyDelta } from '../../../lib/species/Body';
-import { type OdorTag } from '../../../lib/perception/Aroma';
-import type { PalateProfile } from '../../../lib/metabolism/Palate';
-import { Idea } from '../../../lib/stuff/Idea';
-import { SingletonMixin } from '../../../lib/stuff/Singleton';
-import { VisibleMixin } from '../../../lib/description/Visible';
-import { StuffApi } from '../../../api/stuff';
-import type BodyPlan from './BodyPlan';
-import type { BreathingSpec } from './BodyPlan';
-import Clade from './Clade';
-import type { Stuff } from '../../../lib/stuff/Stuff';
-import type Material from '../../../lib/material/Material';
-import type { VisionProfile } from '../../../lib/perception/Light';
-import type { FacultyProfile } from '../../../lib/magic/Faculty';
-import { Faculty } from '../../../lib/magic/Faculty';
-import type { NaturalAttackSpec } from '../../../lib/combat/NaturalAttack';
-import { NaturalAttack } from '../../../lib/combat/NaturalAttack';
-import type { FieldMeta } from '../../../lib/mixin';
-import { SleepHabit, SLEEP_DEPTHS, type SleepDepth } from '../../../lib/sleep/SleepHabit';
-import type { Season } from '../../../lib/time/CelestialProfile';
-import { ConditionApi } from '../../../api/condition';
-import { SpeciesApi } from '../../../api/species';
+import type { Body, BodyDelta } from './Body';
+import { Idea } from '../stuff/Idea';
+import { SingletonMixin } from '../stuff/Singleton';
+import { VisibleMixin } from '../description/Visible';
+import { StuffApi } from '../../api/stuff';
+import type BodyPlan from '../../platform/idea/species/BodyPlan';
+import Clade from '../../platform/idea/species/Clade';
+import type { Stuff } from '../stuff/Stuff';
+import type Material from '../material/Material';
+import type { FieldMeta } from '../mixin';
+import { SpeciesApi } from '../../api/species';
 
-import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
-import { PerceptionApi } from '../../../api/perception';
-import { MaterialApi } from '../../../api/material';
-import { MIND_FEEDS, type MindFeed } from '../../../lib/mind/MindFeed';
-/** A suggested character name (given + optional surname). */
+import type { BoundaryRole } from '../security/BoundaryRole';
+import { MaterialApi } from '../../api/material';
+import type { HandlingRange } from './Tractability';
+
 /**
  * ⭐ One line to dress (organism-biology D5): a row the body's materials
  * came off as, what it CLAIMS (a cut its muscles; any other row the
@@ -105,74 +105,6 @@ function finishFactor(fleshPct: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
-export interface SuggestedName {
-  name: string;
-  surname?: string;
-}
-
-function pick<T>(arr: readonly T[]): T | undefined {
-  if (arr.length === 0) return undefined;
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-/**
- * Pick a given name, preferring one that shares the real name's first
- * letter (the phonetic-riff bias). Falls back to any bank name, then to
- * the real name itself, then a neutral default. Module-level (not a
- * `#`-private method) because Species instances dispatch through the
- * call-security proxy, where `this.#x` throws.
- */
-function pickGiven(pool: readonly string[], realName?: string): string {
-  if (pool.length === 0) return realName?.trim() || 'Newcomer';
-  const initial = realName?.trim()?.[0]?.toLowerCase();
-  if (initial) {
-    const sameInitial = pool.filter((n) => n[0]?.toLowerCase() === initial);
-    if (sameInitial.length > 0) return pick(sameInitial)!;
-  }
-  return pick(pool)!;
-}
-
-/**
- * Per-species smell capability descriptor.
- *
- * v1 ships a single coarse `acuity` scalar — there's no propagation
- * walk yet (smell stays contact-only this build), so the field's
- * shape is the deliverable; no math consumes the value. When the
- * `PerceptionChannel` substrate lands (Wave 2+ per the senses
- * slate) and smell gains a propagation walk, this extracts to a
- * `lib/perception/Smell.ts` value-object module following the
- * `Light.ts` precedent (Quantity-based fields, parallel to
- * `VisionProfile`).
- *
- * Acuity values:
- *   - `'keen'`   — dog-class. Picks up faint trails.
- *   - `'normal'` — human-class baseline.
- *   - `'dull'`   — covid-recovery / hyposmic.
- *   - `'none'`   — anosmic / smell-less (a rock, a sea cucumber).
- */
-export interface OlfactoryProfile {
-  acuity: 'keen' | 'normal' | 'dull' | 'none';
-}
-
-const OLFACTORY_ACUITY_VALUES = ['keen', 'normal', 'dull', 'none'] as const;
-
-/**
- * One vital sign's healthy baseline + survivable band, per species
- * (Vitals substrate). Values are plain numbers in the sign's
- * canonical unit (K / bpm / mmHg / % / L). Leaving the band is what
- * eventually flips the lifecycle state (a future driver consumes it).
- * Shaped to admit a later age-curve without reshaping.
- */
-export interface VitalBand {
-  baseline: number;
-  survivableMin: number;
-  survivableMax: number;
-  // reserved: a per-sign age curve — still an empty seam. The
-  // WHOLE-ORGANISM age curve is {@link AgeCurveSpec} below; this one
-  // would be "how does a lamb's resting heart rate differ from a ewe's",
-  // which nothing asks yet.
-}
-
 /**
  * ⭐⭐ **The maturation curve — how long this species takes to become
  * itself** (farmstead D23).
@@ -225,151 +157,6 @@ export interface AgeCurveSpec {
   agedAt: number;
   /** Game-days at which it is at the end of its life. */
   senescentAt: number;
-}
-
-/**
- * ⭐⭐ **How far this species can be won over, and how far it slides back.**
- *
- * The handling axis (`HandlingMixin`) has always decayed to one module
- * constant and clamped to one ceiling, for every animal alike. Those two
- * numbers are the species' business: a farm collie ends up biddable and
- * stays that way; a cat can be won a long way and *slides back further*
- * when you stop; a wolf is not in this conversation at all.
- *
- * ⭐ Three states, and the third is the point of making it nullable:
- *
- *   - **absent** — the species does not participate. A wolf.
- *   - `{ floor: 0, ceiling: 0.2 }` — declared **unwinnable**, out loud.
- *     An author said so; nobody has to guess from a missing field.
- *   - a real range — **winnable**, this far, sliding back to here.
- *
- * ⚠ `floor` is where neglect stops, not zero: an animal that has known
- * people does not become a wild one. *It becomes harder, not feral.*
- */
-/**
- * ⭐⭐ **How food reaches this animal** — the rungs its species has, and
- * the ones it simply does not.
- *
- * Three of these are ways food arrives with no vessel at all, and three
- * name a KIND of feeding vessel. An animal eats by the ways its species
- * lists and by no others:
- *
- * | rung | what it means |
- * |---|---|
- * | `hand` | it will take food from an offered hand. ⭐ The rung that earns REGARD, and the only one that does |
- * | `ground` | it will eat what is lying on the floor |
- * | `graze` | it feeds off the land itself — declared, and nothing reads it yet |
- * | `bowl` · `trough` · `hopper` | it eats from a feeding vessel **of that kind** |
- *
- * ⚠⚠ **A canary has no `hand` rung, and that is not a shortfall.** It is
- * why the axis exists: a cat can be hand-fed and a canary cannot, ever,
- * however devoted. Before this, every animal fed identically and the
- * difference between a bird and a cat was nothing at all.
- *
- * ⚠ Absent means **not in this conversation**, exactly as the other two
- * species dials do — not "eats everything". A wolf declares none.
- */
-export const FEEDING_STYLES = [
-  'hand',
-  'ground',
-  'graze',
-  'bowl',
-  'trough',
-  'hopper',
-  /** an animal in water that comes up to the hand — a rung, not a vessel */
-  'surface',
-] as const;
-
-export type FeedingStyle = (typeof FEEDING_STYLES)[number];
-
-/** The vessel kinds — the subset of {@link FEEDING_STYLES} a `Feeder` is. */
-export const FEEDER_KINDS = ['bowl', 'trough', 'hopper'] as const;
-export type FeederKind = (typeof FEEDER_KINDS)[number];
-
-/**
- * ⭐ The closed vocabulary of what a body of water REPORTS. A reach
- * derives every word of it (the water pack's `waterStateAt`); a tank
- * will one day ledger the same words; a species authors tolerances
- * against them and nothing else. Adding a word here is a kernel MR —
- * that is the point: the wild water and the home tank speak one
- * language, so the tank build never reopens the river.
- *
- * `contamination` is the shipped contamination LEVEL (watershed.md),
- * carried in the same record so a species' sensitivity to it is one
- * more tolerance and not a second mechanism.
- */
-export const WATER_PARAMETERS = [
-  'temperatureK',
-  'currentMps',
-  'salinityPpt',
-  'oxygenMgL',
-  'pH',
-  'hardnessDgh',
-  'nitrateMgL',
-  'ammoniaMgL',
-  'nitriteMgL',
-  'contamination',
-] as const;
-export type WaterParameter = (typeof WATER_PARAMETERS)[number];
-
-/** One reading of a water — every parameter, always. */
-export type WaterState = Record<WaterParameter, number>;
-
-/**
- * A tolerance on one parameter: `1` inside `[min, max]`, falling
- * linearly to `0` across `margin` beyond either bound. An absent bound
- * is unbounded; an absent margin is a cliff. A toxin is a `max` with a
- * margin — that IS a dose response, and there is no second shape.
- */
-export interface Tolerance {
-  min?: number;
-  max?: number;
-  margin?: number;
-}
-
-/** Where a species sits in a water's food web. */
-export const HABITAT_ROLES = ['bait', 'forage', 'predator', 'apex'] as const;
-export type HabitatRole = (typeof HABITAT_ROLES)[number];
-
-/**
- * Where in the column a species feeds — what a float rig, a free line
- * and a ledger rig each put a bait in front of (fishing B8). Absent =
- * anywhere (unmodelled is not zero).
- */
-export const WATER_LAYERS = ['surface', 'mid', 'bottom'] as const;
-export type WaterLayer = (typeof WATER_LAYERS)[number];
-
-/**
- * What a species needs of a water, and what it is worth in one. A
- * species authors ONLY what distinguishes it: an absent parameter is
- * factor 1 (soil's rule — *unmodelled is not zero*).
- */
-export interface Habitat {
-  tolerances: Partial<Record<WaterParameter, Tolerance>>;
-  /** The seasons it is in the water at all; absent = all year. */
-  seasons?: Season[];
-  role: HabitatRole;
-  /** Individuals per km of reach at perfect fit. */
-  abundance: number;
-  /** `0..1` — what a hooked one does; drives the contest and the size band. */
-  fightRating: number;
-  /** Where in the column it feeds; absent = anywhere. */
-  feedsAt?: WaterLayer;
-}
-
-/** What `fitIn` answers: the fit, and the one thing that limits it. */
-export interface HabitatFit {
-  /** `0..1`. */
-  fit: number;
-  /** The parameter at the minimum, `'season'` out of season, `null` at a perfect fit. */
-  limiting: WaterParameter | 'season' | null;
-}
-
-export interface HandlingRange {
-  /** Handling never decays below this. The species' memory of people. */
-  floor: number;
-  /** Handling never rises above this, however much you work at it. */
-  ceiling: number;
 }
 
 /**
@@ -560,58 +347,6 @@ export type TapClosedReason =
    */
   | 'wrong-sex';
 
-/**
- * ⭐ **Breeding: a photoperiod SEASON, not a date** (D26, D11).
- *
- * Ewes are short-day breeders and lamb in late winter; cattle are
- * near-aseasonal; horses are long-day. **Lambing in spring is a
- * consequence of the calendar rather than a flavour decision anybody
- * authors** — the window is stated in daylength, and the calendar
- * decides when that happens.
- */
-/**
- * ⭐⭐ When a body carries a condition on a schedule (organism-biology D9):
- * a conjunction of the terms it authors. A term the world does not model
- * (no clock, no sex recorded, no age curve) reads as HOLDING — the taps'
- * tri-state rule. `stage` is *at or past* that stage (an aged cow still
- * milks). `season: breeding` is the species' own `breeding` band, never
- * re-authored. `event: true` is brought on and off by an ACT (freshening,
- * drying off), never by the reconcile.
- */
-export interface PhenologyTrigger {
-  daylightFrom?: number;
-  daylightTo?: number;
-  rising?: boolean;
-  season?: 'breeding';
-  coreBelowK?: number;
-  coreAboveK?: number;
-  sex?: string;
-  stage?: LifeStage;
-  /** Entire (not neutered) — a steer has no rut. */
-  entire?: boolean;
-  event?: boolean;
-}
-
-/** One scheduled condition: carried while its trigger holds, relieved when it stops. */
-export interface PhenologyEntry {
-  condition: string;
-  trigger: PhenologyTrigger;
-}
-
-export interface BreedingSpec {
-  /**
-   * The daylength band, as a fraction of the rotation, in which this
-   * species will conceive. A short-day breeder authors a LOW band; a
-   * near-aseasonal one authors `[0, 1]` and is never out of season.
-   */
-  daylightFrom: number;
-  daylightTo: number;
-  /** Gestation, in game days. */
-  gestationDays: number;
-  /** Young per birth. */
-  litter: number;
-}
-
 /** The life stages the curve resolves into, young to old. */
 export const LIFE_STAGES = [
   'newborn',
@@ -689,24 +424,6 @@ export interface SpeciesVariants {
   neutered?: NeuteredSpec;
   stage?: Partial<Record<LifeStage, VariantSpec>>;
 }
-
-/**
- * Per-species vital baselines + survivable bands. Keyed by the
- * `VitalSign` field names as literal keys deliberately — so `Species`
- * needs no import from `lib/vitals` (`VitalsMixin` maps its `VitalSign`
- * union onto these keys internally). Flat nested record → default
- * JSON serialization, no marshaller (same as `visionProfile`).
- */
-export interface VitalProfile {
-  coreTemperature: VitalBand; // K
-  heartRate: VitalBand; // bpm
-  respiratoryRate: VitalBand; // bpm
-  bloodPressureSystolic: VitalBand; // mmHg
-  bloodPressureDiastolic: VitalBand; // mmHg
-  spo2: VitalBand; // %
-  bloodVolume: VitalBand; // L
-}
-
 export default class Species extends SingletonMixin(
 // ⭐⭐ **NOT `PropertiedMixin`, and it was here until the base-class
 // narrowing (2026-09-30).** `Propertied` is a per-INSTANCE bag of
@@ -812,17 +529,6 @@ export default class Species extends SingletonMixin(
   protected lifespanMax: number = 0;
 
   /**
-   * Thermoregulatory strategy — physiology, so the species' (idea-rows D10;
-   * it was the body plan's). `endotherm` (the default) defends a setpoint by
-   * spending metabolism's reserves (the mammal/bird path); `ectotherm` lets
-   * its core float to the effective ambient (the reptile/amphibian path —
-   * cold → torpor, hot → critical-thermal-max death). The fish, amphibian
-   * and arthropod kinds state `ectotherm`. Read by `ThermalRegulationMixin`'s
-   * strategy branch and metabolism's Q10 `thermalMultiplier`.
-   */
-  protected thermalStrategy: 'endotherm' | 'ectotherm' = 'endotherm';
-
-  /**
    * ⭐⭐ **What a grown one of these weighs, in kg** — the species'
    * answer, and the one the body plan cannot give.
    *
@@ -861,25 +567,12 @@ export default class Species extends SingletonMixin(
   protected body: BodyDelta | null = null;
 
   /**
-   * ⭐ How often a body of this species moults, game-days (organism-biology
-   * D7) — a crab sheds its shell and a lost claw comes back at the next
-   * one. `0` = it does not moult.
-   */
-  protected moultEveryDays: number = 0;
-
-  /** When and how it breeds (D26), or `null` for a species that does not. */
-  protected breeding: BreedingSpec | null = null;
-
-  /**
    * ⭐ What holds this body up where the square-cube law would not
    * (organism-biology D12): `[{ limit, by }]` — a whale's water, a dragon's
    * magic. Read by `lint:scaling` (a species over a limit must say) and the
    * dossier; never a runtime refusal.
    */
   protected pays: { limit: string; by: string }[] = [];
-
-  /** ⭐ This species' schedule of conditions (D9) — the season, the rut, the milk, the den. */
-  protected phenology: PhenologyEntry[] = [];
 
   /**
    * `'diurnal'`, `'nocturnal'`, `'crepuscular'`, `'cathemeral'`,
@@ -892,78 +585,6 @@ export default class Species extends SingletonMixin(
    * `'photosynthesis'`). v1 has no consumer (DietApi deferred).
    */
   protected diet: string | null = null;
-
-  /**
-   * Per-species vision capability for the perception subsystem.
-   * `null` falls through to VisionModality's default. Flat 3-scalar record;
-   * default JSON serialization handles it (no marshaller needed).
-   */
-  protected visionProfile: VisionProfile | null = null;
-
-  /**
-   * Per-species smell capability — minimal `acuity` scalar.
-   * `null` for species with no notable smell (a rock, a vacuum-borne
-   * construct). v1 has no consumer of the value beyond shape; future
-   * smell-propagation work draws on it.
-   */
-  protected olfactoryProfile: OlfactoryProfile | null = null;
-  /** What a living body of this kind smells of (OU of one kilogram). */
-  protected smells: OdorTag[] = [];
-  /** How far apart this kind is born, and any word's own curve. */
-  protected palate: PalateProfile | null = null;
-
-  /**
-   * Per-species vital baselines + survivable bands (Vitals substrate).
-   * `null` falls back to the engine universe-default biological
-   * profile. Flat nested record; default JSON serialization handles it
-   * (no marshaller, like `visionProfile`).
-   */
-  protected vitalProfile: VitalProfile | null = null;
-
-  /**
-   * Per-species casting-faculty profile (the magic substrate): three
-   * banded attributes — `depth` (pool capacity), `serenity` (recovery
-   * rate), `composure` (the mental-axis resist substrate, read live
-   * against current reserve). `null` = the species has no casting
-   * faculty (composure then reads the neutral default band). Flat
-   * 3-band record; default JSON serialization handles it (the
-   * `visionProfile` precedent). A casting species pairs this with
-   * `innateMixins: ['CasterMixin']`. See docs/subsystems/magic.md.
-   */
-  protected facultyProfile: FacultyProfile | null = null;
-
-  /**
-   * ⭐ **The species' ABO allele frequencies** (blood build D2). A
-   * frequency table over `A`/`B`/`O` a member's blood type is rolled from
-   * (seeded on identity, never drawn). `null` = unauthored, and the
-   * engine default is *one allele `O` at frequency 1* — every member is
-   * `O` and compatible within its species. That is data, not a promise: a
-   * wolf has blood and one type until an author says otherwise.
-   *
-   * ⚠ Spoiler 1, like `vitalProfile`: what a species' blood is like is
-   * learned by testing it, not printed in a field guide. The frequencies
-   * are pure fiction; the ABO PATTERN is the transferable clinical
-   * judgment (D14).
-   *
-   * ⭐ **`system` (D3)** — an optional blood-system key this species shares
-   * with others. Two bodies are ABO-comparable iff their systems match, so
-   * authoring the same `system` on several species lets their members
-   * cross-transfuse (a `hominid` cluster over dwarf/halfling/human), while
-   * two members of species in different systems always react. Unauthored
-   * (`undefined`) = the species is its own system (its own path), which is
-   * the flat per-species behaviour every shipped species keeps.
-   */
-  protected bloodGroups: {
-    alleles: Record<string, number>;
-    system?: string;
-  } | null = null;
-
-  /**
-   * The `name-bank` documents this species draws names from, by path
-   * (`/species-and-names/name-banks/common`). The name suggester reads
-   * them and unions the pools. See {@link NameBank}.
-   */
-  protected nameBanks: string[] = [];
 
   /**
    * Gated mixins this species **intrinsically confers** (activates) —
@@ -985,144 +606,6 @@ export default class Species extends SingletonMixin(
    */
   protected innateMixins: string[] = [];
 
-  /**
-   * Whether members of this species are **sentient** — self-aware moral
-   * persons whose killing is a lawful act with consequences, as opposed
-   * to a beast whose culling is not. Distinct from `isAnimate` (a rock is
-   * inanimate; a wolf is animate-but-not-sentient; a person is both).
-   *
-   * The load-bearing consumer is combat's three-case severity keying:
-   * a non-sentient target is finished by the winning blow (the cull, no
-   * consent/blame), a sentient target is only *defeated* by it (the
-   * separate, interruptible two-stage coup + the attributed blame). See
-   * `SpeciesApi.isSentient` and the combat subsystem doc.
-   *
-   * Defaults false — a species is a beast unless it declares otherwise.
-   */
-  protected sentient: boolean = false;
-
-  /**
-   * ⭐ Whether members of this species **sleep** (sleep N3, S12). Default
-   * true; a construct's row says false. A body that does not sleep carries
-   * no sleepiness and refuses `sleep` (*"You do not sleep."*); its time
-   * away is out of time rather than a night. Read by `Vitals.doesSleep`.
-   */
-  protected sleeps: boolean = true;
-
-  /**
-   * ⭐ **How this kind sleeps** (organism-sleep D3, D21) — hours a day,
-   * hours a bout, whether on its feet, how deeply, and the words of what
-   * it beds down in. The code defaults are 8 · 8 · lying · `light`, and
-   * `light` is an animal's depth: a person is `deep`, stated once on the
-   * `hominid` kind row (D8). Each class's own values live on the abstract
-   * kind rows (`/stuff/idea/species/kind/*`) that species rows extend. Read
-   * through {@link getSleepHabit}.
-   */
-  protected sleepNeed: number = 8;
-  protected sleepBout: number = 8;
-  protected sleepsStanding: boolean = false;
-
-  /**
-   * ⭐ **Whether this kind has a mind, and what feeds it** (mind D2) — the
-   * body states that slow its equanimity's recovery (`MIND_FEEDS`). `null`
-   * (the class default) is *no mind*: a plant, a fungus, a colony. A row
-   * writes a list (`kind/animal` states the six, and every animal and person
-   * inherits it), `[]` (a mind with no body to feed it — the shade, a
-   * construct before the construct build) or `none` (over an inherited
-   * list — the bee, the silkworm). Read by `EquanimityMixin`; the person half
-   * (the word, the break) is gated separately on {@link sentient}.
-   */
-  protected mind: readonly MindFeed[] | null = null;
-  protected sleepDepth: SleepDepth = 'light';
-  protected cover: string[] = [];
-  /** Runtime cache of the habit built from the fields above. */
-  private _sleepHabit: SleepHabit | null | undefined = undefined;
-
-  /**
-   * How far this species can be handled, and how far it slides back.
-   * `null` — the default — means *not in the conversation*: a wolf.
-   * See {@link HandlingRange}.
-   */
-  protected handlingRange: HandlingRange | null = null;
-
-  /**
-   * ⭐ How readily a member of this species does what it is ASKED —
-   * `0..1`, `null` for a species nobody asks anything of.
-   *
-   * Read by the bond's `wouldComply`, multiplied by how well this
-   * particular animal knows you. ⚠ It is a *ceiling on askability*, not
-   * intelligence and not affection: a cat at `0.1` can be devoted to you
-   * and still not come when called, which is the whole point — *the word
-   * is for the dog, the door is for the cat.*
-   */
-  protected biddability: number | null = null;
-
-  /**
-   * The ways food reaches a member of this species. `null` — the default
-   * — means the species does not feed in any modelled way (a wolf).
-   * See {@link FEEDING_STYLES}.
-   */
-  protected feedingStyle: FeedingStyle[] | null = null;
-
-
-
-
-
-
-
-  /**
-   * What this species needs of a water (fishing D4). `null` — not in
-   * any water: the cat, the pig, the collie. See {@link Habitat}.
-   */
-  protected habitat: Habitat | null = null;
-
-  /** ⭐ What water a stage needs, where it differs from {@link habitat} (D21). */
-  protected habitatByStage: Partial<Record<LifeStage, Habitat>> = {};
-
-  /**
-   * The species' **natural attacks** — its innate combat vocabulary
-   * (bite / claw / tail…), each a `NaturalAttackSpec`
-   * `{key, channel, reach?, massKg?, lengthM?}`. Multiple attacks rotate
-   * deterministically by session beat in the combat engine; optional
-   * hints ride the weapon-profile curves, hint-less attacks derive their
-   * strike profile from `BodyPlan.baseMass` (neutral below
-   * `combat.natural.largeBodyMassKg`, ogre-reach at/above — see
-   * {@link NaturalAttack.deriveProfile}). Empty = the engine falls back
-   * to the legacy single-attack `CombatantMixin.naturalAttackChannel`.
-   * See docs/subsystems/combat-hooks.md § the species vocabulary and
-   * docs/subsystems/race.md.
-   */
-  protected naturalAttacks: NaturalAttackSpec[] = [];
-
-  /**
-   * Gambit keys this species affords **bodily** (existing gambit kinds
-   * only — a tailed species affords `sweep` without a hafted weapon).
-   * Read by combat's eligibility gate, where a listed key short-circuits
-   * only the two *equipment* gates (`affordedByForm` /
-   * `affordedByShield`); the instrument gate still stands (satisfied by
-   * a natural attack), and unknown keys are inert. See
-   * docs/subsystems/combat-hooks.md § the species vocabulary.
-   */
-  protected affordedGambits: string[] = [];
-
-  /**
-   * ⭐ **Natural history is open; the combat profile is level 1.**
-   *
-   * The split is what a field guide would print versus what you learn
-   * by meeting the thing. Diet, lifespan, circadian band, vision and
-   * scent, how it reproduces, whether it is sentient — a naturalist
-   * publishes all of that, and it is the education vertical's material.
-   * What it *hits you with* and *how hard it is to put down* is the
-   * other kind of knowledge.
-   *
-   * Level 1, so it is **collapsed, not forbidden**: a player who wants
-   * to read up before a fight can, in one click, and a player who
-   * would rather find out stays unspoiled by default.
-   *
-   * `spoilerName: 0` throughout — that a species HAS natural attacks
-   * is not the secret, and a page of blank rows would tell a reader
-   * nothing about what there is to learn.
-   */
   /**
    * This species' typical adult **stature** in metres, overriding the
    * plan's {@link BodyPlan.baseStature}. `0` = inherit the plan.
@@ -1152,78 +635,19 @@ export default class Species extends SingletonMixin(
     lifecycleStates: { persistent: true },
     sexDeterminationSystem: { persistent: true },
     reproductiveMode: { persistent: true },
-    thermalStrategy: { persistent: true, authorable: true },
     // ⚠ Rows have always authored these and the applier has always
     // written them — `authorable` gates the STUDIO schema, not YAML
     // hydration. Declaring it only makes the schema honest.
     lifespanMin: { persistent: true, authorable: true },
     lifespanMax: { persistent: true, authorable: true },
-    // ⭐⭐ **Spoiler 1 — what you learn by MEETING it**, beside
-    // `vitalProfile` and `facultyProfile`, and for the reason this whole
-    // build is built on: *you find out a cat will not come when called
-    // by calling it.* The game shows band words and never a figure —
-    // `handlingPhrase()`, three bond sentences, no number anywhere —
-    // and a wiki panel printing `biddability: 0.1` at level 0 would hand
-    // back exactly the number the in-game surface refuses to show, so a
-    // player reads the stat instead of the animal.
-    // ⚠ `spoilerName: 0` because the FIELD is not the secret: that a
-    // species has a biddability at all is ordinary natural history. The
-    // value is what has to be earned.
-    handlingRange: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0 },
-    biddability: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0 },
-    // ⭐ Level 0, unlike the two dials above: *cats eat from bowls and
-    // birds from hoppers* is ordinary natural history, not something you
-    // earn by keeping one. It is also the thing a would-be keeper most
-    // needs to look up.
-    feedingStyle: { persistent: true, authorable: true },
     adultMass: { persistent: true, authorable: true },
     ageCurve: { persistent: true, authorable: true },
     body: { persistent: true },
-    moultEveryDays: { persistent: true, authorable: true },
-    breeding: { persistent: true, authorable: true },
-    phenology: { persistent: true, authorable: true },
     pays: { persistent: true, authorable: true },
     circadianBand: { persistent: true },
     diet: { persistent: true },
-    visionProfile: { persistent: true },
-    olfactoryProfile: { persistent: true },
-    smells: { persistent: true },
-    palate: { persistent: true },
-    nameBanks: { persistent: true },
-    sentient: { persistent: true },
-    sleeps: { persistent: true },
-    sleepNeed: { persistent: true, authorable: true },
-    sleepBout: { persistent: true, authorable: true },
-    sleepsStanding: { persistent: true, authorable: true },
-    mind: { persistent: true, authorable: true },
-    sleepDepth: { persistent: true, authorable: true },
-    cover: { persistent: true, authorable: true },
-    // ⭐ Level 0: natural history a player is MEANT to learn — the whole
-    // pedagogy claim of the fishery is that where a species is found is
-    // derivable from what it needs (fishing D4). The game shows the
-    // limiter in words (*too warm for trout this month*) and never a
-    // number, and a wiki panel printing the tolerances is the field
-    // guide the angler is supposed to have read.
-    habitat: { persistent: true, authorable: true },
-    habitatByStage: { persistent: true, authorable: true },
-
     // ── What you learn by meeting it ──
-    vitalProfile: { persistent: true, spoiler: 1, spoilerName: 0 },
-    bloodGroups: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0 },
-    facultyProfile: { persistent: true, spoiler: 1, spoilerName: 0 },
     innateMixins: { persistent: true, spoiler: 1, spoilerName: 0 },
-    naturalAttacks: {
-      persistent: true,
-      authorable: true,
-      spoiler: 1,
-      spoilerName: 0,
-    },
-    affordedGambits: {
-      persistent: true,
-      authorable: true,
-      spoiler: 1,
-      spoilerName: 0,
-    },
   };
   // `shortDescription` / `longDescription` (the species' generic
   // appearance) come from VisibleMixin's own persistentFields. The
@@ -1353,7 +777,7 @@ export default class Species extends SingletonMixin(
    * neutered form (only on a body with a sex), the stage, then the neutered
    * form's own stage (a steer's adult is an ox).
    */
-  private formsOf(variant: BodyVariant | undefined): VariantSpec[] {
+  public formsOf(variant: BodyVariant | undefined): VariantSpec[] {
     const out: VariantSpec[] = [];
     if (variant?.sex) {
       const s = this.variants.sex?.[variant.sex];
@@ -1368,110 +792,6 @@ export default class Species extends SingletonMixin(
       if (ns) out.push(ns);
     }
     return out;
-  }
-
-  public isSentient(): boolean { return this.sentient; }
-  public setSentient(value: boolean): void { this.sentient = value; }
-  /** @see sleeps */
-  public doesSleep(): boolean { return this.sleeps; }
-  public setSleeps(value: boolean): void { this.sleeps = value; this._sleepHabit = undefined; }
-
-  /**
-   * ⭐ How this kind sleeps — built once from the row (cached); `null`
-   * when the species does not sleep.
-   *
-   * ⚠ A row whose bout is longer than its day's need (the cross-field rule
-   * neither setter can see, since `extends:` may hand a row one half) is
-   * REFUSED here: it reads as not sleeping and tells its author once, on
-   * the diagnostics channel — never a throw on every later read of every
-   * body of that kind (organism-sleep finalize). Shipped rows are pinned
-   * by `SleepHabit.rows.test`.
-   */
-  public getSleepHabit(): SleepHabit | null {
-    if (this._sleepHabit === undefined) {
-      if (this.sleeps && !(this.sleepBout <= this.sleepNeed)) {
-        this.reportBadSleepRow();
-        this._sleepHabit = null;
-      } else {
-        this._sleepHabit = this.sleeps
-          ? new SleepHabit({
-              needH: this.sleepNeed,
-              boutH: this.sleepBout,
-              standing: this.sleepsStanding,
-              depth: this.sleepDepth,
-              cover: this.cover,
-              band: this.circadianBand,
-            })
-          : null;
-      }
-    }
-    return this._sleepHabit;
-  }
-
-  /** The author's line for a sleep row no body can live (once per cache build). */
-  private reportBadSleepRow(): void {
-    const path = this.getTemplatePath() ?? String(this.stuffId);
-    import('../../../api/diagnostics').then(({ DiagnosticApi }) =>
-      DiagnosticApi.record({
-        path,
-        severity: 'error',
-        message:
-          `${path}: sleepBout ${this.sleepBout} is longer than sleepNeed ${this.sleepNeed} — a bout is at most ` +
-          `the hours a day the kind needs; the kind does not sleep until the row is fixed.`,
-      }),
-    ).catch(() => {
-      // @quiet a diagnostic that cannot be written must not take down the species it describes
-    });
-  }
-  /** @see sleepNeed — hours a day, above 0 and under 24. */
-  public setSleepNeed(value: number): void {
-    if (typeof value !== 'number' || !(value > 0 && value < 24)) throw new Error(`sleepNeed: ${String(value)} — hours a day, above 0 and under 24`);
-    this.sleepNeed = value;
-    this._sleepHabit = undefined;
-  }
-  /** @see sleepNeed — hours a bout, above 0. */
-  public setSleepBout(value: number): void {
-    if (typeof value !== 'number' || !(value > 0 && value < 24)) throw new Error(`sleepBout: ${String(value)} — hours, above 0 and under 24`);
-    this.sleepBout = value;
-    this._sleepHabit = undefined;
-  }
-  /** @see mind — does this kind have a mind at all? */
-  public hasMind(): boolean { return this.mind !== null; }
-  /** @see mind — the body states that feed it (empty for no mind). */
-  public getMindFeeds(): readonly MindFeed[] { return this.mind ?? []; }
-  /**
-   * @see mind — a list of feed words, `[]`, or `none` (no mind, over an
-   * inherited list). Throws on an unknown word (P3: a typo is a row error,
-   * never a silently mindless kind).
-   */
-  public setMind(value: readonly string[] | 'none' | null): void {
-    if (value === null || value === 'none') {
-      this.mind = null;
-      return;
-    }
-    if (!Array.isArray(value)) {
-      throw new Error(`Species.setMind: expected a list of feeds, [] or 'none', got ${JSON.stringify(value)}`);
-    }
-    for (const w of value) {
-      if (!(MIND_FEEDS as readonly string[]).includes(w)) {
-        throw new Error(`Species.setMind: unknown feed '${String(w)}' (one of ${MIND_FEEDS.join(', ')})`);
-      }
-    }
-    this.mind = Object.freeze([...value]) as readonly MindFeed[];
-  }
-  /** @see sleepNeed */
-  public setSleepsStanding(value: boolean): void { this.sleepsStanding = value === true; this._sleepHabit = undefined; }
-  /** @see sleepNeed — `light` or `deep`; a typo throws. */
-  public setSleepDepth(value: string): void {
-    if (!(SLEEP_DEPTHS as readonly string[]).includes(value)) throw new Error(`sleepDepth: '${value}' — a sleeper is \`light\` or \`deep\``);
-    this.sleepDepth = value as SleepDepth;
-    this._sleepHabit = undefined;
-  }
-  /** @see sleepNeed — the words of what this kind beds down in. */
-  public setCover(value: string[]): void {
-    if (!Array.isArray(value) || value.some((w) => typeof w !== 'string' || w === '')) throw new Error(`cover: expected a list of words, got ${JSON.stringify(value)}`);
-    this.cover = [...value];
-    this._sleepHabit = undefined;
   }
 
 
@@ -1564,131 +884,6 @@ export default class Species extends SingletonMixin(
     return out;
   }
 
-  /** See {@link Habitat}. `null` — the species lives in no water. */
-  public getHabitat(): Habitat | null {
-    return this.habitat;
-  }
-
-  /**
-   * ⭐ How well `habitat` lives with `value` of one water parameter, 0..1
-   * — the one tolerance curve, for a reader that has picked the habitat
-   * (a body's own stage, underwater D21). `1` where it authors none.
-   */
-  public toleranceIn(habitat: Habitat | null, word: WaterParameter, value: number): number {
-    const tol = habitat?.tolerances[word];
-    return tol ? Species.toleranceFactor(value, tol) : 1;
-  }
-
-  public getHabitatByStage(): Partial<Record<LifeStage, Habitat>> {
-    return { ...this.habitatByStage };
-  }
-
-  public setHabitatByStage(value: Partial<Record<LifeStage, Habitat>> | null): void {
-    const out: Partial<Record<LifeStage, Habitat>> = {};
-    for (const [stage, h] of Object.entries(value ?? {})) {
-      if (!(LIFE_STAGES as readonly string[]).includes(stage)) {
-        throw new TypeError(`Species.setHabitatByStage: '${stage}' is not a life stage`);
-      }
-      if (h) out[stage as LifeStage] = h;
-    }
-    this.habitatByStage = out;
-  }
-
-  /**
-   * Declare the habitat. ⚠ Refuses an unknown parameter word or role
-   * rather than dropping it, for `setFeedingStyle`'s reason: a typo'd
-   * tolerance would read as "this species does not care about that",
-   * which is indistinguishable from a deliberate omission and would be
-   * found only by a fish thriving in water that should kill it.
-   */
-  public setHabitat(value: Habitat | null): void {
-    if (!value) {
-      this.habitat = null;
-      return;
-    }
-    if (value.feedsAt !== undefined && !(WATER_LAYERS as readonly string[]).includes(value.feedsAt)) {
-      throw new Error(
-        `Species.setHabitat: '${String(value.feedsAt)}' is not a water ` +
-          `layer. One of: ${WATER_LAYERS.join(', ')}.`,
-      );
-    }
-    if (!(HABITAT_ROLES as readonly string[]).includes(value.role)) {
-      throw new Error(
-        `Species.setHabitat: '${String(value.role)}' is not a habitat ` +
-          `role. One of: ${HABITAT_ROLES.join(', ')}.`,
-      );
-    }
-    const tolerances: Partial<Record<WaterParameter, Tolerance>> = {};
-    for (const [word, tol] of Object.entries(value.tolerances ?? {})) {
-      if (!(WATER_PARAMETERS as readonly string[]).includes(word)) {
-        throw new Error(
-          `Species.setHabitat: '${word}' is not a water parameter. ` +
-            `One of: ${WATER_PARAMETERS.join(', ')}.`,
-        );
-      }
-      if (!tol) continue;
-      tolerances[word as WaterParameter] = {
-        ...(tol.min !== undefined ? { min: tol.min } : {}),
-        ...(tol.max !== undefined ? { max: tol.max } : {}),
-        ...(tol.margin !== undefined ? { margin: Math.max(0, tol.margin) } : {}),
-      };
-    }
-    this.habitat = {
-      tolerances,
-      ...(value.seasons ? { seasons: [...value.seasons] } : {}),
-      role: value.role,
-      abundance: Math.max(0, Number(value.abundance) || 0),
-      fightRating: Math.max(0, Math.min(1, Number(value.fightRating) || 0)),
-      ...(value.feedsAt !== undefined ? { feedsAt: value.feedsAt } : {}),
-    };
-  }
-
-  /**
-   * ⭐ How well this species fits a water — **the one law every RGO
-   * shares** (fishing D22): each authored tolerance is a factor in
-   * `0..1`, the season is `0/1`, and the fit is the MINIMUM of them —
-   * Liebig's law, the rule husbandry already takes over water, light
-   * and root. The minimum is what lets the read NAME the limiter (*too
-   * warm for trout this month*), which is the whole pedagogy of the
-   * field and of the tank; a product cannot say which factor and a mean
-   * hides it. Interactions live in the derivation of the STATE (warm
-   * water holds less oxygen), never in the combining rule.
-   *
-   * A `null` habitat is fit `0` — not in any water. An unauthored
-   * parameter is factor `1`. `season` omitted ⇒ the season is not
-   * checked.
-   */
-  public fitIn(state: WaterState, season?: Season): HabitatFit {
-    const habitat = this.habitat;
-    if (!habitat) return { fit: 0, limiting: null };
-    let fit = 1;
-    let limiting: HabitatFit['limiting'] = null;
-    if (season && habitat.seasons && !habitat.seasons.includes(season)) {
-      return { fit: 0, limiting: 'season' };
-    }
-    for (const word of WATER_PARAMETERS) {
-      const tol = habitat.tolerances[word];
-      if (!tol) continue;
-      const f = Species.toleranceFactor(state[word], tol);
-      if (f < fit) {
-        fit = f;
-        limiting = word;
-      }
-    }
-    return { fit, limiting };
-  }
-
-  /** `1` inside the band, linear to `0` across the margin beyond it. */
-  private static toleranceFactor(x: number, tol: Tolerance): number {
-    if (!Number.isFinite(x)) return 1;
-    const margin = tol.margin ?? 0;
-    let over = 0;
-    if (tol.min !== undefined && x < tol.min) over = tol.min - x;
-    else if (tol.max !== undefined && x > tol.max) over = x - tol.max;
-    if (over <= 0) return 1;
-    if (margin <= 0) return 0;
-    return Math.max(0, 1 - over / margin);
-  }
 
   public getBodyPlan(): BodyPlan | null {
     if (!this._bodyPlanPath) return null;
@@ -1766,19 +961,6 @@ export default class Species extends SingletonMixin(
     this.kingdom = value && value.length > 0 ? value : null;
   }
 
-  public getThermalStrategy(): 'endotherm' | 'ectotherm' {
-    return this.thermalStrategy;
-  }
-  public setThermalStrategy(value: 'endotherm' | 'ectotherm'): void {
-    if (value !== 'endotherm' && value !== 'ectotherm') {
-      throw new RangeError(
-        `Species.setThermalStrategy: expected 'endotherm' | 'ectotherm', ` +
-          `got ${String(value)}`,
-      );
-    }
-    this.thermalStrategy = value;
-  }
-
   public getDefaultMaterial(): Material | null {
     if (!this._defaultMaterialPath) return null;
     // A constituent of the species (load-on-use D2 a) — cold is loud.
@@ -1811,12 +993,6 @@ export default class Species extends SingletonMixin(
     this.reproductiveMode = value;
   }
 
-  /** How often a body of this species moults, game-days; 0 = never (D7). */
-  public getMoultEveryDays(): number { return this.moultEveryDays; }
-  public setMoultEveryDays(value: number): void {
-    this.moultEveryDays = Number.isFinite(value) && value > 0 ? value : 0;
-  }
-
   /** How this species' body differs from its plan (D1), or `null`. */
   public getBodyDelta(): BodyDelta | null { return this.body; }
 
@@ -1836,33 +1012,12 @@ export default class Species extends SingletonMixin(
     this.bodies = { of: null, byKey: new Map() };
   }
 
-  public getBreeding(): BreedingSpec | null { return this.breeding; }
-
   /** What pays for this body past the square-cube limits (D12). */
   public getPays(): readonly { limit: string; by: string }[] { return this.pays; }
   public setPays(value: { limit: string; by: string }[] | null): void {
     this.pays = (value ?? []).filter((p) => p && typeof p.limit === 'string' && typeof p.by === 'string');
   }
 
-  /** The species' schedule of conditions (D9). */
-  public getPhenology(): readonly PhenologyEntry[] { return this.phenology; }
-  /**
-   * Name the schedule. ⭐ Async (the `setVariants` shape): every condition
-   * it names is ensured, so a schedule naming no row throws at hydration
-   * (P3) rather than going silently inert.
-   */
-  public async setPhenology(value: PhenologyEntry[] | null): Promise<void> {
-    const entries = (value ?? []).filter((e) => e && typeof e.condition === 'string' && e.trigger && typeof e.trigger === 'object');
-    await Promise.all(entries.map((e) => ConditionApi.conditions().ensure(e.condition)));
-    this.applyPhenology(entries);
-  }
-  /** Name the schedule when its condition rows are already resident (a fixture; the setter above). */
-  public applyPhenology(value: PhenologyEntry[] | null): void {
-    this.phenology = [...(value ?? [])];
-  }
-  public setBreeding(value: BreedingSpec | null): void {
-    this.breeding = value ?? null;
-  }
 
   public getAdultMass(): number { return this.adultMass; }
   public setAdultMass(value: number): void {
@@ -1936,70 +1091,6 @@ export default class Species extends SingletonMixin(
     return 'senescent';
   }
 
-  /** See {@link HandlingRange}. `null` — the species does not participate. */
-  public getHandlingRange(variant?: BodyVariant): HandlingRange | null {
-    for (const f of this.formsOf(variant).reverse()) if (f.handlingRange) return f.handlingRange;
-    return this.handlingRange;
-  }
-
-  /**
-   * Declare the handling range. ⚠ Clamped into `0..1` and ordered, so a
-   * transposed or out-of-range authoring cannot produce a range that
-   * silently never applies.
-   */
-  public setHandlingRange(value: HandlingRange | null): void {
-    if (!value) {
-      this.handlingRange = null;
-      return;
-    }
-    const lo = Math.max(0, Math.min(1, value.floor));
-    const hi = Math.max(0, Math.min(1, value.ceiling));
-    this.handlingRange = { floor: Math.min(lo, hi), ceiling: Math.max(lo, hi) };
-  }
-
-  /** How readily this species does what it is asked, `0..1`, else `null`. */
-  public getBiddability(variant?: BodyVariant): number | null {
-    for (const f of this.formsOf(variant).reverse()) if (typeof f.biddability === 'number') return f.biddability;
-    return this.biddability;
-  }
-
-  /** Declare biddability; clamped into `0..1`. */
-  public setBiddability(value: number | null): void {
-    this.biddability = value === null ? null : Math.max(0, Math.min(1, value));
-  }
-
-  /** The ways food reaches this animal, or `null`. See {@link FEEDING_STYLES}. */
-  public getFeedingStyles(): readonly FeedingStyle[] | null {
-    return this.feedingStyle;
-  }
-
-  /** Whether this species feeds by `style`. `false` for a silent species. */
-  public feedsBy(style: FeedingStyle): boolean {
-    return this.feedingStyle?.includes(style) ?? false;
-  }
-
-  /**
-   * Declare the feeding rungs. ⚠ Refuses an unknown word rather than
-   * silently dropping it: a typo'd rung would read as "this animal does
-   * not eat that way", which is indistinguishable from a deliberate
-   * omission and would be found only by an animal quietly starving.
-   */
-  public setFeedingStyle(value: FeedingStyle[] | null): void {
-    if (value === null) {
-      this.feedingStyle = null;
-      return;
-    }
-    for (const style of value) {
-      if (!(FEEDING_STYLES as readonly string[]).includes(style)) {
-        throw new Error(
-          `Species.setFeedingStyle: '${String(style)}' is not a feeding ` +
-            `style. One of: ${FEEDING_STYLES.join(', ')}.`,
-        );
-      }
-    }
-    this.feedingStyle = [...value];
-  }
-
   public getLifespanMin(): number { return this.lifespanMin; }
   public setLifespanMin(value: number): void { this.lifespanMin = value; }
 
@@ -2007,120 +1098,10 @@ export default class Species extends SingletonMixin(
   public setLifespanMax(value: number): void { this.lifespanMax = value; }
 
   public getCircadianBand(): string { return this.circadianBand; }
-  public setCircadianBand(value: string): void { this.circadianBand = value; this._sleepHabit = undefined; }
+  public setCircadianBand(value: string): void { this.circadianBand = value; }
 
   public getDiet(): string | null { return this.diet; }
   public setDiet(value: string | null): void { this.diet = value; }
-
-  /**
-   * ⭐ A profile that authors no `bandShift` shifts by nothing (the
-   * underwater browser walk: two shipped rows omitted it, a shift by
-   * `undefined` made an undefined light band, and a creature of either
-   * kind seeing anything in daylight crashed the server). Read-side, so
-   * every stored row is covered.
-   */
-  public getVisionProfile(): VisionProfile | null {
-    const v = this.visionProfile;
-    if (v === null) return null;
-    return Number.isFinite(v.bandShift) ? v : { ...v, bandShift: 0 };
-  }
-  public setVisionProfile(value: VisionProfile | null): void {
-    this.visionProfile = value;
-  }
-
-  public getOlfactoryProfile(): OlfactoryProfile | null {
-    return this.olfactoryProfile;
-  }
-  public setOlfactoryProfile(value: OlfactoryProfile | null): void {
-    if (value !== null) {
-      if (typeof value !== 'object') {
-        throw new TypeError(
-          'Species.setOlfactoryProfile: must be null or a profile object',
-        );
-      }
-      if (
-        !(OLFACTORY_ACUITY_VALUES as readonly string[]).includes(value.acuity)
-      ) {
-        throw new TypeError(
-          `Species.setOlfactoryProfile: acuity must be one of ` +
-            `${OLFACTORY_ACUITY_VALUES.join(', ')}, got '${String(value.acuity)}'`,
-        );
-      }
-    }
-    this.olfactoryProfile = value;
-  }
-
-  /** This kind's reach over its people's palates, or `null` for the defaults. */
-  public getPalate(): PalateProfile | null {
-    return this.palate;
-  }
-
-  public getSmells(): readonly OdorTag[] {
-    return this.smells;
-  }
-
-  /** Loads each word's row, so a species naming a word nobody ships fails here. */
-  public async setSmells(value: readonly OdorTag[]): Promise<void> {
-    this.smells = await PerceptionApi.aromas().resolveOdorTags(value, 'Species.smells');
-  }
-
-  public getVitalProfile(): VitalProfile | null {
-    return this.vitalProfile;
-  }
-
-  /** The ABO allele frequency table, or `null` (unauthored → the engine
-   * default single-allele `O` species). See {@link bloodGroups}. */
-  public getBloodGroups(): {
-    alleles: Record<string, number>;
-    system?: string;
-  } | null {
-    return this.bloodGroups;
-  }
-  public setBloodGroups(
-    value: { alleles: Record<string, number>; system?: string } | null,
-  ): void {
-    this.bloodGroups = value;
-  }
-  public setVitalProfile(value: VitalProfile | null): void {
-    if (value !== null) {
-      if (typeof value !== 'object') {
-        throw new TypeError(
-          'Species.setVitalProfile: must be null or a profile object',
-        );
-      }
-      for (const [sign, band] of Object.entries(value)) {
-        if (
-          !band ||
-          typeof band !== 'object' ||
-          typeof (band as VitalBand).baseline !== 'number' ||
-          typeof (band as VitalBand).survivableMin !== 'number' ||
-          typeof (band as VitalBand).survivableMax !== 'number'
-        ) {
-          throw new TypeError(
-            `Species.setVitalProfile: band '${sign}' must have numeric ` +
-              `baseline / survivableMin / survivableMax`,
-          );
-        }
-      }
-    }
-    this.vitalProfile = value;
-  }
-
-  public getFacultyProfile(): FacultyProfile | null {
-    return this.facultyProfile;
-  }
-  public setFacultyProfile(value: FacultyProfile | null): void {
-    // Per-field invariant: Faculty.validateProfile throws on bad bands.
-    this.facultyProfile = Faculty.validateProfile(value);
-  }
-
-  public getNameBanks(): readonly string[] { return this.nameBanks; }
-  public setNameBanks(value: string[]): void {
-    if (!Array.isArray(value) || value.some((p) => typeof p !== 'string' || !p.startsWith('/'))) {
-      throw new TypeError('Species.setNameBanks: must be a list of name-bank document paths');
-    }
-    this.nameBanks = value;
-  }
 
   public getInnateMixins(): readonly string[] { return this.innateMixins; }
   public setInnateMixins(value: string[]): void {
@@ -2133,63 +1114,5 @@ export default class Species extends SingletonMixin(
       .map((s) => (typeof s === 'string' ? s.trim() : ''))
       .filter((s) => s.length > 0);
     this.innateMixins = [...new Set(cleaned)];
-  }
-
-  public getNaturalAttacks(): readonly NaturalAttackSpec[] {
-    return this.naturalAttacks;
-  }
-  public setNaturalAttacks(value: NaturalAttackSpec[]): void {
-    // Per-field invariant: NaturalAttack.validateSpecs throws on a
-    // malformed list (the Faculty.validateProfile precedent).
-    this.naturalAttacks = NaturalAttack.validateSpecs(value);
-  }
-
-  public getAffordedGambits(): readonly string[] {
-    return this.affordedGambits;
-  }
-  public setAffordedGambits(value: string[]): void {
-    if (!Array.isArray(value)) {
-      throw new TypeError('Species.setAffordedGambits: must be a string array');
-    }
-    // Per-field invariant: dedup + drop empties (unknown keys are inert
-    // by design — no gambit-roster coupling here).
-    const cleaned = value
-      .map((s) => (typeof s === 'string' ? s.trim() : ''))
-      .filter((s) => s.length > 0);
-    this.affordedGambits = [...new Set(cleaned)];
-  }
-
-  /**
-   * Suggest a fantasy name for a new member of this species. Resolves
-   * the species' `nameBanks` → the referenced {@link NameBank}
-   * pools, then phonetically *riffs* on the player's real given name
-   * (when provided) by preferring a bank given-name sharing its first
-   * letter — so the suggestion feels personally theirs while reading as
-   * the species. Surname is drawn from the bank pool. Always returns a
-   * given name when the bank is non-empty, so intake is never blocked.
-   *
-   * `realName` is the player's real (Google) given name; pass undefined
-   * for additional characters (draws straight from the bank).
-   */
-  public async suggestName(realName?: string): Promise<SuggestedName> {
-    const pools = await SpeciesApi.resolveNamePools(this.nameBanks);
-    const given = pickGiven(pools.given, realName);
-    const surname = pick(pools.surname);
-    const out: SuggestedName = { name: given };
-    if (surname) out.surname = surname;
-    return out;
-  }
-
-  /**
-   * Re-roll a fresh suggestion with no real-name bias (the player asked
-   * for another option, or it's an additional character).
-   */
-  public async rerollName(): Promise<SuggestedName> {
-    const pools = await SpeciesApi.resolveNamePools(this.nameBanks);
-    const given = pickGiven(pools.given, undefined);
-    const surname = pick(pools.surname);
-    const out: SuggestedName = { name: given };
-    if (surname) out.surname = surname;
-    return out;
   }
 }

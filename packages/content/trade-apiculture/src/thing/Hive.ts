@@ -39,7 +39,7 @@ import { SplittableMixin, type Splittable } from '@saxonberg/server/mud/lib/grou
 import type {
   TapClosedReason,
   TapSpec,
-} from '@saxonberg/server/mud/platform/idea/species/Species';
+} from '@saxonberg/server/mud/lib/species/Species';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import { HandledMixin } from '@saxonberg/content-trade-ranching/src/lib/Handled';
 import type { HandleReport } from '@saxonberg/content-trade-ranching/src/lib/Handled';

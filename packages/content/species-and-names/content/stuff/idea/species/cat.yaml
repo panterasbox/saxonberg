@@ -16,6 +16,7 @@
 # so an old cat READS old for a long time before anything happens to it.
 # The warning is the point; the death is the consequence of ignoring it.
 extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
 data:
   sleepNeed: 14
   sleepBout: 1.5
@@ -40,8 +41,9 @@ data:
   # ⭐ A keen nose is the instrument. A cat will refuse food carrying a
   # pathogen load a person cannot detect at all — and it refuses in
   # exactly the same words it uses when it simply is not hungry.
-  olfactoryProfile:
-    acuity: keen
+  senses:
+    smell:
+      acuity: keen
   # ⭐ A cat eats from a bowl and will take food from a hand once it
   # trusts one — and it will absolutely eat a scrap off the floor, which
   # is the rung that gets a stray from flighty to a hand in the first

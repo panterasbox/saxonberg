@@ -31,10 +31,11 @@ data:
     system: hominid
   lifespanMax: 400
   circadianBand: diurnal
-  visionProfile:
-    scotopicMin: pitch-black
-    photopicMax: bright
-    bandShift: -1
+  senses:
+    vision:
+      scotopicMin: pitch-black
+      photopicMax: bright
+      bandShift: -1
   longDescription: >-
     A short, broad-shouldered figure, thick through the chest and
     deep-rooted in stance, with the weathered, stone-patient look of

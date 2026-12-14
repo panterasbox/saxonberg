@@ -31,7 +31,7 @@ import type {
   BreathingSpec,
   SenseOrgan,
 } from '../../platform/idea/species/BodyPlan';
-import type { TapSpec } from '../../platform/idea/species/Species';
+import type { TapSpec } from './Species';
 import type { SlotSpec } from '../slot/Slotted';
 import type { SenseChannel } from '../description/Perceiver';
 

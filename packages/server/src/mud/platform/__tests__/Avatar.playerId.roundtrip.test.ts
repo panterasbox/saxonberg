@@ -24,7 +24,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Avatar from '../agent/PrimaryAvatar';
 import ShadeAvatar from '../agent/ShadeAvatar';
 import SandboxAvatar from '../agent/sandbox/SandboxAvatar';
-import Species from '../idea/species/Species';
+import Species from '../../lib/species/Species';
 import BodyPlan from '../idea/species/BodyPlan';
 import TemplateApplier from '../idea/TemplateApplier';
 import { Document } from '../../lib/persistence/Document';
