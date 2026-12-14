@@ -15,6 +15,11 @@ data:
   # 'balance' the cost away — incomparability is the point.
   adultMass: 73
   stature: 1.78
+  # ⭐ The body its portrait shows (species W2): a pair of horns and a tail.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/horn, as: [body.head.horn.left, body.head.horn.right], at: body.head }
+      - { module: /species-and-names/body-modules/tail, as: [body.tail], at: body.torso }
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 301, survivableMax: 315 }
     heartRate: { baseline: 70, survivableMin: 30, survivableMax: 220 }

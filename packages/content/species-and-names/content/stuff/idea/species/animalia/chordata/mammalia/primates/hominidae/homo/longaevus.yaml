@@ -1,20 +1,20 @@
-# Homo periannath — fantasy halfling. Same biped anatomy as sapiens,
-# scaled small; vision and lifespan stay close to human (~150 years).
-# Quick, comfortable, fond of a good meal and a warm hole.
+# Homo longaevus — fantasy elf. Same biped anatomy as sapiens; the
+# vision profile leans toward low light (keen-sighted in dim conditions)
+# and the lifespan stretches to ~750 years. Melodic, measured, watchful.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/periannath.png
-  binomial: Homo periannath
-  commonNames: ["halfling"]
+  illustration: species/longaevus.png
+  binomial: Homo longaevus
+  commonNames: ["elf"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`
-  # would inherit. ⭐ The fiction — *small, fond of a good meal* — FALLS OUT of the
+  # would inherit. ⭐ The fiction — *measured, watchful grace* — FALLS OUT of the
   # arithmetic rather than being asserted: girth = √(mass/stature)
-  # = 6.02 against the human's 6.32, so this one is near-human girth at 60% of the height, which is exactly what separates a halfling from a gnome.
+  # = 5.96 against the human's 6.32, so this one is tall and light.
   # ⚠ Paid for, deliberately: mass drives carry capacity, basal
   # drain, thermal mass and the mass-scaled fist alike. Do not
   # 'balance' the cost away — incomparability is the point.
-  adultMass: 38
-  stature: 1.05
+  adultMass: 64
+  stature: 1.8
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 301, survivableMax: 315 }
     heartRate: { baseline: 70, survivableMin: 30, survivableMax: 220 }
@@ -25,13 +25,18 @@ data:
     bloodVolume: { baseline: 5, survivableMin: 3.2, survivableMax: 5 }
   # ABO allele frequencies (blood build D2) — fiction; the PATTERN is the lesson.
   bloodGroups:
-    alleles: { A: 0.25, B: 0.15, O: 0.6 }
-    system: hominid
-  lifespanMax: 150
-  circadianBand: diurnal
+    alleles: { A: 0.5, B: 0.05, O: 0.45 }
+    system: fae
+  lifespanMax: 750
+  circadianBand: crepuscular
+  senses:
+    vision:
+      scotopicMin: dim
+      photopicMax: bright
+      bandShift: -1
   longDescription: >-
-    A small, soft-cheeked figure barely waist-high to a tall folk, with
-    quick bright eyes, nimble bare feet, and the easy, well-fed comfort
-    of someone never far from a warm hearth.
-  nameBanks: [/species-and-names/name-banks/halfling]
-  facultyProfile: { depth: low, serenity: mid, composure: high }
+    A tall, slender figure of unhurried grace, fine-featured and
+    fair-skinned, with large keen eyes that seem to weigh the room and a
+    stillness that reads as much older than it looks.
+  nameBanks: [/species-and-names/name-banks/elvish]
+  facultyProfile: { depth: high, serenity: high, composure: mid }

@@ -7,7 +7,7 @@
  * sources:
  *
  *   - `managed` — writable, persistent `Group` Documents.
- *   - `mql` — read-only, query-driven (`mql:species:khazadicus and online`).
+ *   - `mql` — read-only, query-driven (`mql:species:robustus and online`).
  *   - `contacts` — model-B per-Avatar (`contacts:<ownerId>:<label>`).
  *
  * Providers register themselves with `GroupRegistry` at boot. The
@@ -27,7 +27,7 @@ import type { GroupRole } from './Group';
  * `source:id` string with the source as the first colon-delimited
  * segment. Examples:
  *   - `'managed:<groupDocumentId>'`
- *   - `'mql:species:khazadicus'`
+ *   - `'mql:species:robustus'`
  *   - `'contacts:<ownerPlayerId>:friend'`
  */
 export type GroupRef = string;

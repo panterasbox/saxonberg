@@ -46,8 +46,10 @@ function byFolder(path: string): string | null {
 describe('the kingdom is inherited (idea-rows D8, census 1)', () => {
   const all = rows();
 
-  it('87 species ship, and every one has a kingdom', () => {
-    expect(all).toHaveLength(87);
+  // 87 until species W2 (D17): the half species and the tutor-bot's row
+  // retired (−3), four peoples added (+4).
+  it('88 species ship, and every one has a kingdom', () => {
+    expect(all).toHaveLength(88);
     const none = all.filter((r) => typeof r.data.kingdom !== 'string' || r.data.kingdom === '');
     expect(none.map((r) => r.path)).toEqual([]);
   });

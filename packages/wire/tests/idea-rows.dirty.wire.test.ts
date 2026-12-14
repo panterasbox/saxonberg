@@ -156,8 +156,8 @@ const SP = {
   animalia: '/stuff/idea/species/animalia',
 };
 
-/** The ten peoples `embody species` offers (`config/char-gen.yaml`). */
-const PEOPLES = ['human', 'elf', 'dwarf', 'halfling', 'half-orc', 'tiefling', 'dragonborn', 'gnome', 'half-elf', 'orc'];
+/** The eight peoples `embody species` offers (`config/char-gen.yaml`). */
+const PEOPLES = ['human', 'elf', 'dwarf', 'halfling', 'gnome', 'orc', 'tiefling', 'troll'];
 
 /** The words `requiresAnimate` refuses with (W0's step 0 record). */
 const INANIMATE = /not currently animate|not animate|inanimate/i;

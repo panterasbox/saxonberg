@@ -1757,6 +1757,194 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
+  "/stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops": {
+    "binomial": "Felis nyctops",
+    "commonNames": [
+      "catfolk"
+    ],
+    "variants": {},
+    "development": {},
+    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
+    "kingdom": "/stuff/idea/species/animalia",
+    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "lifecycleStates": [
+      "alive",
+      "dead",
+      "undead"
+    ],
+    "sexDeterminationSystem": "xy",
+    "reproductiveMode": "sexual",
+    "adultMass": 58,
+    "baseMass": 58,
+    "stature": 1.72,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/tail",
+          "as": [
+            "body.tail"
+          ],
+          "at": "body.torso"
+        }
+      ],
+      "integument": {
+        "body.torso": {
+          "coat": {
+            "material": "/stuff/idea/material/tissue/fur",
+            "depthM": 0.008,
+            "loft": 0.8
+          }
+        },
+        "body.head": {
+          "coat": {
+            "material": "/stuff/idea/material/tissue/fur",
+            "depthM": 0.008,
+            "loft": 0.8
+          }
+        },
+        "body.arm.left": {
+          "coat": {
+            "material": "/stuff/idea/material/tissue/fur",
+            "depthM": 0.008,
+            "loft": 0.8
+          }
+        },
+        "body.arm.right": {
+          "coat": {
+            "material": "/stuff/idea/material/tissue/fur",
+            "depthM": 0.008,
+            "loft": 0.8
+          }
+        },
+        "body.leg.left": {
+          "coat": {
+            "material": "/stuff/idea/material/tissue/fur",
+            "depthM": 0.008,
+            "loft": 0.8
+          }
+        },
+        "body.leg.right": {
+          "coat": {
+            "material": "/stuff/idea/material/tissue/fur",
+            "depthM": 0.008,
+            "loft": 0.8
+          }
+        },
+        "body.tail": {
+          "coat": {
+            "material": "/stuff/idea/material/tissue/fur",
+            "depthM": 0.008,
+            "loft": 0.8
+          }
+        }
+      }
+    },
+    "breeding": null,
+    "pays": [],
+    "ageCurve": null,
+    "lifespanMin": 0,
+    "lifespanMax": 90,
+    "diet": "omnivore",
+    "nameBanks": [
+      "/species-and-names/name-banks/sylvan",
+      "/species-and-names/name-banks/common"
+    ],
+    "facultyProfile": {
+      "depth": "mid",
+      "serenity": "mid",
+      "composure": "high"
+    },
+    "innateMixins": [
+      "CasterMixin"
+    ],
+    "shortDescription": "",
+    "illustration": null,
+    "person": true,
+    "mind": true,
+    "mindFeeds": [
+      "hunger",
+      "thirst",
+      "tiredness",
+      "pain",
+      "cold",
+      "heat",
+      "filth"
+    ],
+    "vision": null,
+    "smell": null,
+    "taste": null,
+    "sleeps": true,
+    "sleepHabit": {
+      "needH": 8,
+      "boutH": 8,
+      "standing": false,
+      "depth": "deep",
+      "cover": [],
+      "band": "crepuscular"
+    },
+    "circadianBand": "crepuscular",
+    "handlingRange": null,
+    "biddability": null,
+    "feedingStyles": null,
+    "habitat": null,
+    "habitatByStage": {},
+    "vitalProfile": {
+      "coreTemperature": {
+        "baseline": 311,
+        "survivableMin": 302,
+        "survivableMax": 316
+      },
+      "heartRate": {
+        "baseline": 80,
+        "survivableMin": 35,
+        "survivableMax": 230
+      },
+      "respiratoryRate": {
+        "baseline": 18,
+        "survivableMin": 6,
+        "survivableMax": 44
+      },
+      "bloodPressureSystolic": {
+        "baseline": 120,
+        "survivableMin": 70,
+        "survivableMax": 200
+      },
+      "bloodPressureDiastolic": {
+        "baseline": 80,
+        "survivableMin": 40,
+        "survivableMax": 130
+      },
+      "spo2": {
+        "baseline": 98,
+        "survivableMin": 70,
+        "survivableMax": 100
+      },
+      "bloodVolume": {
+        "baseline": 4.2,
+        "survivableMin": 2.7,
+        "survivableMax": 4.2
+      }
+    },
+    "bloodGroups": {
+      "alleles": {
+        "A": 0.4,
+        "B": 0.35,
+        "O": 0.25
+      }
+    },
+    "thermalStrategy": "endotherm",
+    "moultEveryDays": 0,
+    "smells": [],
+    "phenology": [],
+    "naturalAttacks": [
+      {
+        "key": "fist",
+        "channel": "blunt",
+        "massScaled": true
+      }
+    ],
+    "affordedGambits": []
+  },
   "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus": {
     "binomial": "Equus asinus mulus",
     "commonNames": [
@@ -2129,6 +2317,157 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
+  "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus": {
+    "binomial": "Hippanthropus",
+    "commonNames": [
+      "centaur"
+    ],
+    "variants": {},
+    "development": {},
+    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
+    "kingdom": "/stuff/idea/species/animalia",
+    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "lifecycleStates": [
+      "alive",
+      "dead",
+      "undead"
+    ],
+    "sexDeterminationSystem": "xy",
+    "reproductiveMode": "sexual",
+    "adultMass": 520,
+    "baseMass": 520,
+    "stature": 2.3,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.left.foot.hoof"
+          ],
+          "at": "body.leg.left.foot"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.right.foot.hoof"
+          ],
+          "at": "body.leg.right.foot"
+        },
+        {
+          "module": "/species-and-names/body-modules/tail",
+          "as": [
+            "body.tail"
+          ],
+          "at": "body.torso",
+          "weight": 0.03
+        }
+      ]
+    },
+    "breeding": null,
+    "pays": [],
+    "ageCurve": null,
+    "lifespanMin": 0,
+    "lifespanMax": 100,
+    "diet": "omnivore",
+    "nameBanks": [
+      "/species-and-names/name-banks/sylvan"
+    ],
+    "facultyProfile": {
+      "depth": "high",
+      "serenity": "mid",
+      "composure": "mid"
+    },
+    "innateMixins": [
+      "CasterMixin"
+    ],
+    "shortDescription": "",
+    "illustration": null,
+    "person": true,
+    "mind": true,
+    "mindFeeds": [
+      "hunger",
+      "thirst",
+      "tiredness",
+      "pain",
+      "cold",
+      "heat",
+      "filth"
+    ],
+    "vision": null,
+    "smell": null,
+    "taste": null,
+    "sleeps": true,
+    "sleepHabit": {
+      "needH": 8,
+      "boutH": 8,
+      "standing": false,
+      "depth": "deep",
+      "cover": [],
+      "band": "diurnal"
+    },
+    "circadianBand": "diurnal",
+    "handlingRange": null,
+    "biddability": null,
+    "feedingStyles": null,
+    "habitat": null,
+    "habitatByStage": {},
+    "vitalProfile": {
+      "coreTemperature": {
+        "baseline": 311,
+        "survivableMin": 302,
+        "survivableMax": 316
+      },
+      "heartRate": {
+        "baseline": 40,
+        "survivableMin": 20,
+        "survivableMax": 220
+      },
+      "respiratoryRate": {
+        "baseline": 12,
+        "survivableMin": 4,
+        "survivableMax": 60
+      },
+      "bloodPressureSystolic": {
+        "baseline": 125,
+        "survivableMin": 75,
+        "survivableMax": 200
+      },
+      "bloodPressureDiastolic": {
+        "baseline": 85,
+        "survivableMin": 45,
+        "survivableMax": 135
+      },
+      "spo2": {
+        "baseline": 98,
+        "survivableMin": 70,
+        "survivableMax": 100
+      },
+      "bloodVolume": {
+        "baseline": 38,
+        "survivableMin": 25,
+        "survivableMax": 38
+      }
+    },
+    "bloodGroups": {
+      "alleles": {
+        "A": 0.3,
+        "B": 0.3,
+        "O": 0.4
+      }
+    },
+    "thermalStrategy": "endotherm",
+    "moultEveryDays": 0,
+    "smells": [],
+    "phenology": [],
+    "naturalAttacks": [
+      {
+        "key": "fist",
+        "channel": "blunt",
+        "massScaled": true
+      }
+    ],
+    "affordedGambits": []
+  },
   "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus": {
     "binomial": "Homo draconicus",
     "commonNames": [
@@ -2149,7 +2488,55 @@
     "adultMass": 125,
     "baseMass": 125,
     "stature": 2,
-    "body": null,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/tail",
+          "as": [
+            "body.tail"
+          ],
+          "at": "body.torso",
+          "weight": 0.02
+        }
+      ],
+      "integument": {
+        "body.torso": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.head": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.arm.left": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.arm.right": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.leg.left": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.leg.right": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.tail": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        }
+      }
+    },
     "breeding": null,
     "pays": [],
     "ageCurve": null,
@@ -2258,137 +2645,6 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/eldarinus": {
-    "binomial": "Homo eldarinus",
-    "commonNames": [
-      "elf"
-    ],
-    "variants": {},
-    "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
-    "lifecycleStates": [
-      "alive",
-      "dead",
-      "undead"
-    ],
-    "sexDeterminationSystem": "xy",
-    "reproductiveMode": "sexual",
-    "adultMass": 64,
-    "baseMass": 64,
-    "stature": 1.8,
-    "body": null,
-    "breeding": null,
-    "pays": [],
-    "ageCurve": null,
-    "lifespanMin": 0,
-    "lifespanMax": 750,
-    "diet": "omnivore",
-    "nameBanks": [
-      "/species-and-names/name-banks/elvish"
-    ],
-    "facultyProfile": {
-      "depth": "high",
-      "serenity": "high",
-      "composure": "mid"
-    },
-    "innateMixins": [
-      "CasterMixin"
-    ],
-    "shortDescription": "",
-    "illustration": "species/eldarinus.png",
-    "person": true,
-    "mind": true,
-    "mindFeeds": [
-      "hunger",
-      "thirst",
-      "tiredness",
-      "pain",
-      "cold",
-      "heat",
-      "filth"
-    ],
-    "vision": {
-      "scotopicMin": "dim",
-      "photopicMax": "bright",
-      "bandShift": -1
-    },
-    "smell": null,
-    "taste": null,
-    "sleeps": true,
-    "sleepHabit": {
-      "needH": 8,
-      "boutH": 8,
-      "standing": false,
-      "depth": "deep",
-      "cover": [],
-      "band": "crepuscular"
-    },
-    "circadianBand": "crepuscular",
-    "handlingRange": null,
-    "biddability": null,
-    "feedingStyles": null,
-    "habitat": null,
-    "habitatByStage": {},
-    "vitalProfile": {
-      "coreTemperature": {
-        "baseline": 310,
-        "survivableMin": 301,
-        "survivableMax": 315
-      },
-      "heartRate": {
-        "baseline": 70,
-        "survivableMin": 30,
-        "survivableMax": 220
-      },
-      "respiratoryRate": {
-        "baseline": 16,
-        "survivableMin": 6,
-        "survivableMax": 40
-      },
-      "bloodPressureSystolic": {
-        "baseline": 120,
-        "survivableMin": 70,
-        "survivableMax": 200
-      },
-      "bloodPressureDiastolic": {
-        "baseline": 80,
-        "survivableMin": 40,
-        "survivableMax": 130
-      },
-      "spo2": {
-        "baseline": 98,
-        "survivableMin": 70,
-        "survivableMax": 100
-      },
-      "bloodVolume": {
-        "baseline": 5,
-        "survivableMin": 3.2,
-        "survivableMax": 5
-      }
-    },
-    "bloodGroups": {
-      "alleles": {
-        "A": 0.5,
-        "B": 0.05,
-        "O": 0.45
-      },
-      "system": "fae"
-    },
-    "thermalStrategy": "endotherm",
-    "moultEveryDays": 0,
-    "smells": [],
-    "phenology": [],
-    "naturalAttacks": [
-      {
-        "key": "fist",
-        "channel": "blunt",
-        "massScaled": true
-      }
-    ],
-    "affordedGambits": []
-  },
   "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ghulius": {
     "binomial": "Homo ghulius",
     "commonNames": [
@@ -2405,9 +2661,9 @@
     ],
     "sexDeterminationSystem": "xy",
     "reproductiveMode": "sexual",
-    "adultMass": 0,
-    "baseMass": 70,
-    "stature": 1.75,
+    "adultMass": 62,
+    "baseMass": 62,
+    "stature": 1.78,
     "body": null,
     "breeding": null,
     "pays": [],
@@ -2671,7 +2927,25 @@
     "adultMass": 73,
     "baseMass": 73,
     "stature": 1.78,
-    "body": null,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/horn",
+          "as": [
+            "body.head.horn.left",
+            "body.head.horn.right"
+          ],
+          "at": "body.head"
+        },
+        {
+          "module": "/species-and-names/body-modules/tail",
+          "as": [
+            "body.tail"
+          ],
+          "at": "body.torso"
+        }
+      ]
+    },
     "breeding": null,
     "pays": [],
     "ageCurve": null,
@@ -2782,137 +3056,6 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/khazadicus": {
-    "binomial": "Homo khazadicus",
-    "commonNames": [
-      "dwarf"
-    ],
-    "variants": {},
-    "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
-    "lifecycleStates": [
-      "alive",
-      "dead",
-      "undead"
-    ],
-    "sexDeterminationSystem": "xy",
-    "reproductiveMode": "sexual",
-    "adultMass": 68,
-    "baseMass": 68,
-    "stature": 1.35,
-    "body": null,
-    "breeding": null,
-    "pays": [],
-    "ageCurve": null,
-    "lifespanMin": 0,
-    "lifespanMax": 400,
-    "diet": "omnivore",
-    "nameBanks": [
-      "/species-and-names/name-banks/dwarvish"
-    ],
-    "facultyProfile": {
-      "depth": "mid",
-      "serenity": "low",
-      "composure": "high"
-    },
-    "innateMixins": [
-      "CasterMixin"
-    ],
-    "shortDescription": "",
-    "illustration": "species/khazadicus.png",
-    "person": true,
-    "mind": true,
-    "mindFeeds": [
-      "hunger",
-      "thirst",
-      "tiredness",
-      "pain",
-      "cold",
-      "heat",
-      "filth"
-    ],
-    "vision": {
-      "scotopicMin": "pitch-black",
-      "photopicMax": "bright",
-      "bandShift": -1
-    },
-    "smell": null,
-    "taste": null,
-    "sleeps": true,
-    "sleepHabit": {
-      "needH": 8,
-      "boutH": 8,
-      "standing": false,
-      "depth": "deep",
-      "cover": [],
-      "band": "diurnal"
-    },
-    "circadianBand": "diurnal",
-    "handlingRange": null,
-    "biddability": null,
-    "feedingStyles": null,
-    "habitat": null,
-    "habitatByStage": {},
-    "vitalProfile": {
-      "coreTemperature": {
-        "baseline": 310,
-        "survivableMin": 299,
-        "survivableMax": 316
-      },
-      "heartRate": {
-        "baseline": 60,
-        "survivableMin": 28,
-        "survivableMax": 210
-      },
-      "respiratoryRate": {
-        "baseline": 14,
-        "survivableMin": 5,
-        "survivableMax": 38
-      },
-      "bloodPressureSystolic": {
-        "baseline": 125,
-        "survivableMin": 70,
-        "survivableMax": 205
-      },
-      "bloodPressureDiastolic": {
-        "baseline": 82,
-        "survivableMin": 40,
-        "survivableMax": 135
-      },
-      "spo2": {
-        "baseline": 98,
-        "survivableMin": 68,
-        "survivableMax": 100
-      },
-      "bloodVolume": {
-        "baseline": 5.5,
-        "survivableMin": 3.6,
-        "survivableMax": 5.5
-      }
-    },
-    "bloodGroups": {
-      "alleles": {
-        "A": 0.05,
-        "B": 0.45,
-        "O": 0.5
-      },
-      "system": "hominid"
-    },
-    "thermalStrategy": "endotherm",
-    "moultEveryDays": 0,
-    "smells": [],
-    "phenology": [],
-    "naturalAttacks": [
-      {
-        "key": "fist",
-        "channel": "blunt",
-        "massScaled": true
-      }
-    ],
-    "affordedGambits": []
-  },
   "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/koboldus": {
     "binomial": "Homo koboldus",
     "commonNames": [
@@ -2930,10 +3073,58 @@
     ],
     "sexDeterminationSystem": "xy",
     "reproductiveMode": "sexual",
-    "adultMass": 0,
-    "baseMass": 70,
-    "stature": 1.75,
-    "body": null,
+    "adultMass": 18,
+    "baseMass": 18,
+    "stature": 0.9,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/tail",
+          "as": [
+            "body.tail"
+          ],
+          "at": "body.torso",
+          "weight": 0.01
+        }
+      ],
+      "integument": {
+        "body.torso": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.head": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.arm.left": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.arm.right": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.leg.left": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.leg.right": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.tail": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        }
+      }
+    },
     "breeding": null,
     "pays": [],
     "ageCurve": null,
@@ -3045,6 +3236,137 @@
     ],
     "affordedGambits": []
   },
+  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus": {
+    "binomial": "Homo longaevus",
+    "commonNames": [
+      "elf"
+    ],
+    "variants": {},
+    "development": {},
+    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
+    "kingdom": "/stuff/idea/species/animalia",
+    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "lifecycleStates": [
+      "alive",
+      "dead",
+      "undead"
+    ],
+    "sexDeterminationSystem": "xy",
+    "reproductiveMode": "sexual",
+    "adultMass": 64,
+    "baseMass": 64,
+    "stature": 1.8,
+    "body": null,
+    "breeding": null,
+    "pays": [],
+    "ageCurve": null,
+    "lifespanMin": 0,
+    "lifespanMax": 750,
+    "diet": "omnivore",
+    "nameBanks": [
+      "/species-and-names/name-banks/elvish"
+    ],
+    "facultyProfile": {
+      "depth": "high",
+      "serenity": "high",
+      "composure": "mid"
+    },
+    "innateMixins": [
+      "CasterMixin"
+    ],
+    "shortDescription": "",
+    "illustration": "species/longaevus.png",
+    "person": true,
+    "mind": true,
+    "mindFeeds": [
+      "hunger",
+      "thirst",
+      "tiredness",
+      "pain",
+      "cold",
+      "heat",
+      "filth"
+    ],
+    "vision": {
+      "scotopicMin": "dim",
+      "photopicMax": "bright",
+      "bandShift": -1
+    },
+    "smell": null,
+    "taste": null,
+    "sleeps": true,
+    "sleepHabit": {
+      "needH": 8,
+      "boutH": 8,
+      "standing": false,
+      "depth": "deep",
+      "cover": [],
+      "band": "crepuscular"
+    },
+    "circadianBand": "crepuscular",
+    "handlingRange": null,
+    "biddability": null,
+    "feedingStyles": null,
+    "habitat": null,
+    "habitatByStage": {},
+    "vitalProfile": {
+      "coreTemperature": {
+        "baseline": 310,
+        "survivableMin": 301,
+        "survivableMax": 315
+      },
+      "heartRate": {
+        "baseline": 70,
+        "survivableMin": 30,
+        "survivableMax": 220
+      },
+      "respiratoryRate": {
+        "baseline": 16,
+        "survivableMin": 6,
+        "survivableMax": 40
+      },
+      "bloodPressureSystolic": {
+        "baseline": 120,
+        "survivableMin": 70,
+        "survivableMax": 200
+      },
+      "bloodPressureDiastolic": {
+        "baseline": 80,
+        "survivableMin": 40,
+        "survivableMax": 130
+      },
+      "spo2": {
+        "baseline": 98,
+        "survivableMin": 70,
+        "survivableMax": 100
+      },
+      "bloodVolume": {
+        "baseline": 5,
+        "survivableMin": 3.2,
+        "survivableMax": 5
+      }
+    },
+    "bloodGroups": {
+      "alleles": {
+        "A": 0.5,
+        "B": 0.05,
+        "O": 0.45
+      },
+      "system": "fae"
+    },
+    "thermalStrategy": "endotherm",
+    "moultEveryDays": 0,
+    "smells": [],
+    "phenology": [],
+    "naturalAttacks": [
+      {
+        "key": "fist",
+        "channel": "blunt",
+        "massScaled": true
+      }
+    ],
+    "affordedGambits": []
+  },
   "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/ogrus": {
     "binomial": "Homo ogrus",
     "commonNames": [
@@ -3062,9 +3384,9 @@
     ],
     "sexDeterminationSystem": "xy",
     "reproductiveMode": "sexual",
-    "adultMass": 0,
-    "baseMass": 70,
-    "stature": 1.75,
+    "adultMass": 240,
+    "baseMass": 240,
+    "stature": 2.5,
     "body": null,
     "breeding": null,
     "pays": [],
@@ -3309,8 +3631,8 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/periannath": {
-    "binomial": "Homo periannath",
+  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/parvus": {
+    "binomial": "Homo parvus",
     "commonNames": [
       "halfling"
     ],
@@ -3348,7 +3670,7 @@
       "CasterMixin"
     ],
     "shortDescription": "",
-    "illustration": "species/periannath.png",
+    "illustration": "species/parvus.png",
     "person": true,
     "mind": true,
     "mindFeeds": [
@@ -3420,6 +3742,137 @@
         "A": 0.25,
         "B": 0.15,
         "O": 0.6
+      },
+      "system": "hominid"
+    },
+    "thermalStrategy": "endotherm",
+    "moultEveryDays": 0,
+    "smells": [],
+    "phenology": [],
+    "naturalAttacks": [
+      {
+        "key": "fist",
+        "channel": "blunt",
+        "massScaled": true
+      }
+    ],
+    "affordedGambits": []
+  },
+  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus": {
+    "binomial": "Homo robustus",
+    "commonNames": [
+      "dwarf"
+    ],
+    "variants": {},
+    "development": {},
+    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
+    "kingdom": "/stuff/idea/species/animalia",
+    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "lifecycleStates": [
+      "alive",
+      "dead",
+      "undead"
+    ],
+    "sexDeterminationSystem": "xy",
+    "reproductiveMode": "sexual",
+    "adultMass": 68,
+    "baseMass": 68,
+    "stature": 1.35,
+    "body": null,
+    "breeding": null,
+    "pays": [],
+    "ageCurve": null,
+    "lifespanMin": 0,
+    "lifespanMax": 400,
+    "diet": "omnivore",
+    "nameBanks": [
+      "/species-and-names/name-banks/dwarvish"
+    ],
+    "facultyProfile": {
+      "depth": "mid",
+      "serenity": "low",
+      "composure": "high"
+    },
+    "innateMixins": [
+      "CasterMixin"
+    ],
+    "shortDescription": "",
+    "illustration": "species/robustus.png",
+    "person": true,
+    "mind": true,
+    "mindFeeds": [
+      "hunger",
+      "thirst",
+      "tiredness",
+      "pain",
+      "cold",
+      "heat",
+      "filth"
+    ],
+    "vision": {
+      "scotopicMin": "pitch-black",
+      "photopicMax": "bright",
+      "bandShift": -1
+    },
+    "smell": null,
+    "taste": null,
+    "sleeps": true,
+    "sleepHabit": {
+      "needH": 8,
+      "boutH": 8,
+      "standing": false,
+      "depth": "deep",
+      "cover": [],
+      "band": "diurnal"
+    },
+    "circadianBand": "diurnal",
+    "handlingRange": null,
+    "biddability": null,
+    "feedingStyles": null,
+    "habitat": null,
+    "habitatByStage": {},
+    "vitalProfile": {
+      "coreTemperature": {
+        "baseline": 310,
+        "survivableMin": 299,
+        "survivableMax": 316
+      },
+      "heartRate": {
+        "baseline": 60,
+        "survivableMin": 28,
+        "survivableMax": 210
+      },
+      "respiratoryRate": {
+        "baseline": 14,
+        "survivableMin": 5,
+        "survivableMax": 38
+      },
+      "bloodPressureSystolic": {
+        "baseline": 125,
+        "survivableMin": 70,
+        "survivableMax": 205
+      },
+      "bloodPressureDiastolic": {
+        "baseline": 82,
+        "survivableMin": 40,
+        "survivableMax": 135
+      },
+      "spo2": {
+        "baseline": 98,
+        "survivableMin": 68,
+        "survivableMax": 100
+      },
+      "bloodVolume": {
+        "baseline": 5.5,
+        "survivableMin": 3.6,
+        "survivableMax": 5.5
+      }
+    },
+    "bloodGroups": {
+      "alleles": {
+        "A": 0.05,
+        "B": 0.45,
+        "O": 0.5
       },
       "system": "hominid"
     },
@@ -3582,10 +4035,51 @@
     ],
     "sexDeterminationSystem": "xy",
     "reproductiveMode": "sexual",
-    "adultMass": 0,
-    "baseMass": 70,
-    "stature": 1.75,
-    "body": null,
+    "adultMass": 63,
+    "baseMass": 63,
+    "stature": 1.7,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/horn",
+          "as": [
+            "body.head.horn.left",
+            "body.head.horn.right"
+          ],
+          "at": "body.head"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.left.foot.hoof"
+          ],
+          "at": "body.leg.left.foot"
+        },
+        {
+          "module": "/species-and-names/body-modules/hoof",
+          "as": [
+            "body.leg.right.foot.hoof"
+          ],
+          "at": "body.leg.right.foot"
+        }
+      ],
+      "integument": {
+        "body.leg.left": {
+          "coat": {
+            "material": "/stuff/idea/material/tissue/fur",
+            "depthM": 0.03,
+            "loft": 0.85
+          }
+        },
+        "body.leg.right": {
+          "coat": {
+            "material": "/stuff/idea/material/tissue/fur",
+            "depthM": 0.03,
+            "loft": 0.85
+          }
+        }
+      }
+    },
     "breeding": null,
     "pays": [],
     "ageCurve": null,
@@ -3698,272 +4192,6 @@
     ],
     "affordedGambits": []
   },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/semieldarinus": {
-    "binomial": "Homo semieldarinus",
-    "commonNames": [
-      "half-elf"
-    ],
-    "variants": {},
-    "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
-    "lifecycleStates": [
-      "alive",
-      "dead",
-      "undead"
-    ],
-    "sexDeterminationSystem": "xy",
-    "reproductiveMode": "sexual",
-    "adultMass": 67,
-    "baseMass": 67,
-    "stature": 1.78,
-    "body": null,
-    "breeding": null,
-    "pays": [],
-    "ageCurve": null,
-    "lifespanMin": 0,
-    "lifespanMax": 180,
-    "diet": "omnivore",
-    "nameBanks": [
-      "/species-and-names/name-banks/elvish",
-      "/species-and-names/name-banks/common"
-    ],
-    "facultyProfile": {
-      "depth": "mid",
-      "serenity": "high",
-      "composure": "mid"
-    },
-    "innateMixins": [
-      "CasterMixin"
-    ],
-    "shortDescription": "",
-    "illustration": "species/semieldarinus.png",
-    "person": true,
-    "mind": true,
-    "mindFeeds": [
-      "hunger",
-      "thirst",
-      "tiredness",
-      "pain",
-      "cold",
-      "heat",
-      "filth"
-    ],
-    "vision": {
-      "scotopicMin": "dim",
-      "photopicMax": "bright",
-      "bandShift": 0
-    },
-    "smell": null,
-    "taste": null,
-    "sleeps": true,
-    "sleepHabit": {
-      "needH": 8,
-      "boutH": 8,
-      "standing": false,
-      "depth": "deep",
-      "cover": [],
-      "band": "diurnal"
-    },
-    "circadianBand": "diurnal",
-    "handlingRange": null,
-    "biddability": null,
-    "feedingStyles": null,
-    "habitat": null,
-    "habitatByStage": {},
-    "vitalProfile": {
-      "coreTemperature": {
-        "baseline": 310,
-        "survivableMin": 301,
-        "survivableMax": 315
-      },
-      "heartRate": {
-        "baseline": 70,
-        "survivableMin": 30,
-        "survivableMax": 220
-      },
-      "respiratoryRate": {
-        "baseline": 16,
-        "survivableMin": 6,
-        "survivableMax": 40
-      },
-      "bloodPressureSystolic": {
-        "baseline": 120,
-        "survivableMin": 70,
-        "survivableMax": 200
-      },
-      "bloodPressureDiastolic": {
-        "baseline": 80,
-        "survivableMin": 40,
-        "survivableMax": 130
-      },
-      "spo2": {
-        "baseline": 98,
-        "survivableMin": 70,
-        "survivableMax": 100
-      },
-      "bloodVolume": {
-        "baseline": 5,
-        "survivableMin": 3.2,
-        "survivableMax": 5
-      }
-    },
-    "bloodGroups": {
-      "alleles": {
-        "A": 0.4,
-        "B": 0.08,
-        "O": 0.52
-      },
-      "system": "fae"
-    },
-    "thermalStrategy": "endotherm",
-    "moultEveryDays": 0,
-    "smells": [],
-    "phenology": [],
-    "naturalAttacks": [
-      {
-        "key": "fist",
-        "channel": "blunt",
-        "massScaled": true
-      }
-    ],
-    "affordedGambits": []
-  },
-  "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/semiorcus": {
-    "binomial": "Homo semiorcus",
-    "commonNames": [
-      "half-orc"
-    ],
-    "variants": {},
-    "development": {},
-    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
-    "kingdom": "/stuff/idea/species/animalia",
-    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
-    "lifecycleStates": [
-      "alive",
-      "dead",
-      "undead"
-    ],
-    "sexDeterminationSystem": "xy",
-    "reproductiveMode": "sexual",
-    "adultMass": 92,
-    "baseMass": 92,
-    "stature": 1.88,
-    "body": null,
-    "breeding": null,
-    "pays": [],
-    "ageCurve": null,
-    "lifespanMin": 0,
-    "lifespanMax": 80,
-    "diet": "omnivore",
-    "nameBanks": [
-      "/species-and-names/name-banks/orcish",
-      "/species-and-names/name-banks/common"
-    ],
-    "facultyProfile": {
-      "depth": "mid",
-      "serenity": "mid",
-      "composure": "low"
-    },
-    "innateMixins": [
-      "CasterMixin"
-    ],
-    "shortDescription": "",
-    "illustration": "species/semiorcus.png",
-    "person": true,
-    "mind": true,
-    "mindFeeds": [
-      "hunger",
-      "thirst",
-      "tiredness",
-      "pain",
-      "cold",
-      "heat",
-      "filth"
-    ],
-    "vision": {
-      "scotopicMin": "very-dim",
-      "photopicMax": "bright",
-      "bandShift": -1
-    },
-    "smell": {
-      "acuity": "keen"
-    },
-    "taste": null,
-    "sleeps": true,
-    "sleepHabit": {
-      "needH": 8,
-      "boutH": 8,
-      "standing": false,
-      "depth": "deep",
-      "cover": [],
-      "band": "crepuscular"
-    },
-    "circadianBand": "crepuscular",
-    "handlingRange": null,
-    "biddability": null,
-    "feedingStyles": null,
-    "habitat": null,
-    "habitatByStage": {},
-    "vitalProfile": {
-      "coreTemperature": {
-        "baseline": 310,
-        "survivableMin": 301,
-        "survivableMax": 315
-      },
-      "heartRate": {
-        "baseline": 70,
-        "survivableMin": 30,
-        "survivableMax": 220
-      },
-      "respiratoryRate": {
-        "baseline": 16,
-        "survivableMin": 6,
-        "survivableMax": 40
-      },
-      "bloodPressureSystolic": {
-        "baseline": 120,
-        "survivableMin": 70,
-        "survivableMax": 200
-      },
-      "bloodPressureDiastolic": {
-        "baseline": 80,
-        "survivableMin": 40,
-        "survivableMax": 130
-      },
-      "spo2": {
-        "baseline": 98,
-        "survivableMin": 70,
-        "survivableMax": 100
-      },
-      "bloodVolume": {
-        "baseline": 5,
-        "survivableMin": 3.2,
-        "survivableMax": 5
-      }
-    },
-    "bloodGroups": {
-      "alleles": {
-        "A": 0.25,
-        "B": 0.35,
-        "O": 0.4
-      },
-      "system": "hominid"
-    },
-    "thermalStrategy": "endotherm",
-    "moultEveryDays": 0,
-    "smells": [],
-    "phenology": [],
-    "naturalAttacks": [
-      {
-        "key": "fist",
-        "channel": "blunt",
-        "massScaled": true
-      }
-    ],
-    "affordedGambits": []
-  },
   "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus": {
     "binomial": "Homo sensitivus",
     "commonNames": [
@@ -3982,9 +4210,9 @@
     ],
     "sexDeterminationSystem": "xy",
     "reproductiveMode": "sexual",
-    "adultMass": 0,
-    "baseMass": 70,
-    "stature": 1.75,
+    "adultMass": 68,
+    "baseMass": 68,
+    "stature": 1.73,
     "body": null,
     "breeding": null,
     "pays": [],
@@ -4109,9 +4337,9 @@
     ],
     "sexDeterminationSystem": "xy",
     "reproductiveMode": "sexual",
-    "adultMass": 0,
-    "baseMass": 70,
-    "stature": 1.75,
+    "adultMass": 145,
+    "baseMass": 145,
+    "stature": 2.2,
     "body": null,
     "breeding": null,
     "pays": [],
@@ -4449,6 +4677,181 @@
     ],
     "phenology": [],
     "naturalAttacks": [],
+    "affordedGambits": []
+  },
+  "/stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus": {
+    "binomial": "Saurus apricus",
+    "commonNames": [
+      "lizardfolk"
+    ],
+    "variants": {},
+    "development": {},
+    "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
+    "kingdom": "/stuff/idea/species/animalia",
+    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "lifecycleStates": [
+      "alive",
+      "dead",
+      "undead"
+    ],
+    "sexDeterminationSystem": "xy",
+    "reproductiveMode": "sexual",
+    "adultMass": 85,
+    "baseMass": 85,
+    "stature": 1.85,
+    "body": {
+      "add": [
+        {
+          "module": "/species-and-names/body-modules/tail",
+          "as": [
+            "body.tail"
+          ],
+          "at": "body.torso",
+          "weight": 0.04
+        }
+      ],
+      "integument": {
+        "body.torso": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.head": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.arm.left": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.arm.right": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.leg.left": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.leg.right": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        },
+        "body.tail": {
+          "skin": {
+            "material": "/stuff/idea/material/tissue/scale"
+          }
+        }
+      }
+    },
+    "breeding": null,
+    "pays": [],
+    "ageCurve": null,
+    "lifespanMin": 0,
+    "lifespanMax": 90,
+    "diet": "omnivore",
+    "nameBanks": [
+      "/species-and-names/name-banks/draconic",
+      "/species-and-names/name-banks/common"
+    ],
+    "facultyProfile": {
+      "depth": "mid",
+      "serenity": "high",
+      "composure": "high"
+    },
+    "innateMixins": [
+      "CasterMixin"
+    ],
+    "shortDescription": "",
+    "illustration": null,
+    "person": true,
+    "mind": true,
+    "mindFeeds": [
+      "hunger",
+      "thirst",
+      "tiredness",
+      "pain",
+      "cold",
+      "heat",
+      "filth"
+    ],
+    "vision": null,
+    "smell": null,
+    "taste": null,
+    "sleeps": true,
+    "sleepHabit": {
+      "needH": 8,
+      "boutH": 8,
+      "standing": false,
+      "depth": "deep",
+      "cover": [],
+      "band": "diurnal"
+    },
+    "circadianBand": "diurnal",
+    "handlingRange": null,
+    "biddability": null,
+    "feedingStyles": null,
+    "habitat": null,
+    "habitatByStage": {},
+    "vitalProfile": {
+      "coreTemperature": {
+        "baseline": 308,
+        "survivableMin": 296,
+        "survivableMax": 316
+      },
+      "heartRate": {
+        "baseline": 60,
+        "survivableMin": 20,
+        "survivableMax": 200
+      },
+      "respiratoryRate": {
+        "baseline": 12,
+        "survivableMin": 4,
+        "survivableMax": 36
+      },
+      "bloodPressureSystolic": {
+        "baseline": 116,
+        "survivableMin": 66,
+        "survivableMax": 200
+      },
+      "bloodPressureDiastolic": {
+        "baseline": 76,
+        "survivableMin": 36,
+        "survivableMax": 130
+      },
+      "spo2": {
+        "baseline": 97,
+        "survivableMin": 68,
+        "survivableMax": 100
+      },
+      "bloodVolume": {
+        "baseline": 6,
+        "survivableMin": 3.9,
+        "survivableMax": 6
+      }
+    },
+    "bloodGroups": {
+      "alleles": {
+        "A": 0.15,
+        "B": 0.25,
+        "O": 0.6
+      }
+    },
+    "thermalStrategy": "endotherm",
+    "moultEveryDays": 0,
+    "smells": [],
+    "phenology": [],
+    "naturalAttacks": [
+      {
+        "key": "fist",
+        "channel": "blunt",
+        "massScaled": true
+      }
+    ],
     "affordedGambits": []
   },
   "/stuff/idea/species/brown-trout": {
@@ -4892,9 +5295,10 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv": {
-    "binomial": "Constructa metallica",
+  "/stuff/idea/species/constructa/constructa/sapiens": {
+    "binomial": "Constructa sapiens",
     "commonNames": [
+      "constructed person",
       "tutor-bot",
       "robot"
     ],
@@ -4910,9 +5314,9 @@
     ],
     "sexDeterminationSystem": "none",
     "reproductiveMode": "manufactured",
-    "adultMass": 0,
-    "baseMass": 70,
-    "stature": 1.75,
+    "adultMass": 95,
+    "baseMass": 95,
+    "stature": 1.8,
     "body": null,
     "breeding": null,
     "pays": [],

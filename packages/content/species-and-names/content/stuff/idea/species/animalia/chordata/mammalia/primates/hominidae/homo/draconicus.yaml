@@ -15,6 +15,19 @@ data:
   # 'balance' the cost away — incomparability is the point.
   adultMass: 125
   stature: 2.0
+  # ⭐ The body its portrait shows (species W2): scales over all of it, and
+  # a tail a little heavier than the common one.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/tail, as: [body.tail], at: body.torso, weight: 0.02 }
+    integument:
+      body.torso: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.head: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.arm.left: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.arm.right: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.leg.left: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.leg.right: { skin: { material: /stuff/idea/material/tissue/scale } }
+      body.tail: { skin: { material: /stuff/idea/material/tissue/scale } }
   vitalProfile:
     coreTemperature: { baseline: 312, survivableMin: 303, survivableMax: 318 }
     heartRate: { baseline: 72, survivableMin: 30, survivableMax: 225 }

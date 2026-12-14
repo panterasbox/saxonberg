@@ -238,8 +238,8 @@ describe("SocialLogic presence relay", () => {
     const v = makeViewer("v1");
     // The ONLY non-silent match is an MQL ref → excluded → falls to
     // everyone-else (silent) → no frame.
-    v.setNotifyRule("mql:species:khazadicus", { onConnect: "show" });
-    membership.add(`/platform/agent/Avatar/actor|mql:species:khazadicus`);
+    v.setNotifyRule("mql:species:robustus", { onConnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|mql:species:robustus`);
 
     await bootPresence();
     EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });

@@ -10,6 +10,12 @@ data:
   illustration: species/trollius.png
   binomial: Homo trollius
   commonNames: ["troll"]
+  # ── Size (species W2). ⭐ The simplest way to show mass matters: girth
+  # √(145/2.2) = 8.12 against the human's 6.32, and a head taller — a
+  # troll stoops through a common door. Kept under the 150 kg largeBody
+  # line, so its fist is a heavy fist, not an ogre's reach.
+  adultMass: 145
+  stature: 2.2
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 299, survivableMax: 317 }
     heartRate: { baseline: 60, survivableMin: 26, survivableMax: 200 }

@@ -3,9 +3,10 @@
  * loose is taken up (rubber build).
  *
  * The give is `elasticity × the worn fraction × the form's stretch`, read
- * off the WAIST detail's material when one is set. A half-orc (92 kg,
- * 1.88 m) on the human plan average (70 kg, 1.75 m) is the drive's body:
- * tight in a plain stock pair, not tight in an elastic one.
+ * off the WAIST detail's material when one is set. A broad body (92 kg,
+ * 1.88 m) on the human plan average (70 kg, 1.75 m) is tight in a plain
+ * stock pair and not tight in an elastic one; the drive's body is an orc
+ * (100 kg, 1.92 m — species W2 retired the half species).
  */
 
 import '../../../../test-bootstrap';
@@ -98,15 +99,24 @@ afterEach(() => {
 });
 
 describe('⭐ stretch takes up a misfit', () => {
-  it('a half-orc is tight in plain stock linen and not in an elastic waist', () => {
-    const halfOrc = wearer(92, 1.88);
+  it('a broad body is tight in plain stock linen and not in an elastic waist', () => {
+    const broad = wearer(92, 1.88);
     const linen = material('linen', 3);
     const rubber = material('rubber', 500);
-    const plain = trousers(linen).fitOn(halfOrc);
-    const elastic = trousers(linen, fabricPath('woven'), rubber).fitOn(halfOrc);
+    const plain = trousers(linen).fitOn(broad);
+    const elastic = trousers(linen, fabricPath('woven'), rubber).fitOn(broad);
     expect(plain.tightness).toBeGreaterThan(0.05);
     expect(elastic.tightness).toBeLessThan(0.05);
     expect(elastic.distance).toBeLessThan(plain.distance);
+  });
+
+  it("the drive's body, an orc, is tight in plain stock linen and not in an elastic waist", () => {
+    const orc = wearer(100, 1.92);
+    const linen = material('linen', 3);
+    const plain = trousers(linen).fitOn(orc);
+    const elastic = trousers(linen, fabricPath('woven'), material('rubber', 500)).fitOn(orc);
+    expect(plain.tightness).toBeGreaterThan(0.05);
+    expect(elastic.tightness).toBeLessThan(0.05);
   });
 
   it('⚠ the give is round the body, not along it: a tall thin body is still short in the leg', () => {

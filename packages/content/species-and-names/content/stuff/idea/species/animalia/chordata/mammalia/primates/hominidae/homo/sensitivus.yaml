@@ -9,6 +9,10 @@ data:
   illustration: species/sapiens.png
   binomial: Homo sensitivus
   commonNames: ["sensitive", "attuned-born"]
+  # ── Size (species W2): an ordinary build, a little slighter than the
+  # human — girth √(68/1.73) = 6.27.
+  adultMass: 68
+  stature: 1.73
   innateMixins: ["AetherMixin", "CasterMixin"]
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 301, survivableMax: 315 }

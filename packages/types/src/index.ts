@@ -5593,7 +5593,7 @@ export interface CharGenOption {
   /**
    * Optional illustration for the option, surfaced in the char-gen
    * detail card (3:4 portrait). A bucket-relative media key (e.g.
-   * `species/khazadicus.png`), or `null` when no asset exists (the
+   * `species/robustus.png`), or `null` when no asset exists (the
    * client renders a framed placeholder). The client prepends its
    * configured `MEDIA_BASE_URL` to resolve it — same key contract as
    * `StuffDetailRecord.illustration`.

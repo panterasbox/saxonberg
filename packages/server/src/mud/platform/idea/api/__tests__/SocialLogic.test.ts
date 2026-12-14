@@ -213,14 +213,14 @@ describe("SocialApi.ruleFor — strict ordered first-match", () => {
     const v = makeViewer();
     const p = makePerson("/platform/agent/Avatar/p1");
     // mql rule first, managed rule second; person is in both.
-    v.setNotifyRule("mql:species:khazadicus", { onMessage: "full" });
+    v.setNotifyRule("mql:species:robustus", { onMessage: "full" });
     v.setNotifyRule("managed:b", { onMessage: "summary" });
-    membership.add(`/platform/agent/Avatar/p1|mql:species:khazadicus`);
+    membership.add(`/platform/agent/Avatar/p1|mql:species:robustus`);
     membership.add(`/platform/agent/Avatar/p1|managed:b`);
 
     // Display path (no exclude): the mql rule is first and wins.
     const display = await v.resolveNotifyRule(p);
-    expect(display.groupRef).toBe("mql:species:khazadicus");
+    expect(display.groupRef).toBe("mql:species:robustus");
 
     // Notification path: mql excluded → resolves to the managed rule.
     const notify = await v.resolveNotifyRule(p, { excludeMql: true });

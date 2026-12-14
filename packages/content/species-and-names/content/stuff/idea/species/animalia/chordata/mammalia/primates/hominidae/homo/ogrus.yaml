@@ -7,6 +7,11 @@ data:
   illustration: species/ogrus.png
   binomial: Homo ogrus
   commonNames: ["ogre"]
+  # ── Size (species W2): two heads above the tallest in the room —
+  # girth √(240/2.5) = 9.80. Well over the 150 kg largeBody line, so its
+  # reach is a big body's.
+  adultMass: 240
+  stature: 2.5
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 300, survivableMax: 317 }
     heartRate: { baseline: 56, survivableMin: 24, survivableMax: 190 }

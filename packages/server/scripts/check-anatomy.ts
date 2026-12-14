@@ -233,6 +233,7 @@ export function clausePlansBuild(rows: ReturnType<typeof bodyPlanRows>): Finding
 export function clauseVariantsBuild(): Finding[] {
   const out: Finding[] = [];
   const docs = moduleDocs();
+  const materials = materialPaths();
   const resolveModule = (path: string): BodyModule => {
     const data = docs.get(path);
     if (!data) throw new Error(`cites module '${path}', which no pack ships`);
@@ -242,8 +243,16 @@ export function clauseVariantsBuild(): Finding[] {
   for (const row of allRows()) {
     // A species row: its class extends the base (species W1).
     if (!row.cls || !extendsAny(row.cls, ['/lib/species/Species'])) continue;
-    const data = row.doc as { _bodyPlanPath?: string; variants?: { sex?: Record<string, { body?: BodyDelta }>; stage?: Record<string, { body?: BodyDelta }> } };
-    const forms = [...Object.entries(data.variants?.sex ?? {}), ...Object.entries(data.variants?.stage ?? {})];
+    const data = row.doc as { _bodyPlanPath?: string; body?: BodyDelta; variants?: { sex?: Record<string, { body?: BodyDelta }>; stage?: Record<string, { body?: BodyDelta }> } };
+    // ⭐ The species' own `body:` (species W2: a tail, horns, hooves,
+    // scales) is a form too — every individual's — and the engine applies
+    // it beneath each variant's, so each form builds on top of it.
+    const own = data.body;
+    const forms: [string, { body?: BodyDelta } | undefined][] = [
+      ...(own ? [['(the species)', { body: own }] as [string, { body?: BodyDelta }]] : []),
+      ...Object.entries(data.variants?.sex ?? {}),
+      ...Object.entries(data.variants?.stage ?? {}),
+    ];
     const plan = data._bodyPlanPath ? plans.get(data._bodyPlanPath) : undefined;
     for (const [name, form] of forms) {
       if (!form?.body) continue;
@@ -251,16 +260,33 @@ export function clauseVariantsBuild(): Finding[] {
         out.push({ file: row.file, detail: `form '${name}' changes a body, but the species names no plan that builds` });
         continue;
       }
+      const deltas = form.body === own || !own ? [form.body] : [own, form.body];
+      const instances = (key: string): boolean =>
+        !!plan.modules?.some((r) => r.as.includes(key)) || deltas.some((d) => (d.add ?? []).some((r) => r.as.includes(key)));
       for (const key of Object.keys(form.body.scale ?? {})) {
         const known = plan.body?.getPart(key) ?? null;
         const added = (form.body.add ?? []).some((r) => r.as.includes(key));
         if (!known && !added) out.push({ file: row.file, detail: `form '${name}' scales '${key}', which this body does not have` });
       }
+      // An outside is overridden by an instance's `as` key: a key naming no
+      // instance would be silently ignored by the engine.
+      for (const key of Object.keys(form.body.integument ?? {})) {
+        if (!instances(key)) out.push({ file: row.file, detail: `form '${name}' overrides the outside of '${key}', which is no module instance of this body` });
+      }
       try {
-        const body = new Body({ modules: plan.modules }, resolveModule, [form.body]);
+        const body = new Body({ modules: plan.modules }, resolveModule, deltas);
         const sum = body.getParts().reduce((a, p) => a + p.tissues.reduce((b, t) => b + t.share, 0), 0);
-        if (body.getParts().length > 0 && Math.abs(sum - 1) > SUM_TOLERANCE) {
+        // An EMPTY body is exempt, as an empty plan is (a tree's tap gland on `sessile` weighs nothing).
+        const weighs = body.getParts().some((p) => p.tissues.length > 0);
+        if (weighs && Math.abs(sum - 1) > SUM_TOLERANCE) {
           out.push({ file: row.file, detail: `form '${name}' sums to ${sum.toFixed(4)}, not 1` });
+        }
+        // ⭐ Every outside layer and tissue a form adds names a real material (as clause 0c does for plans).
+        for (const part of body.getParts()) {
+          const layers = [part.integument?.skin, part.integument?.under, part.integument?.coat];
+          for (const m of [...part.tissues.map((t) => t.tissuePath), ...layers.flatMap((l) => (l ? [l.material] : []))]) {
+            if (!materials.has(m)) out.push({ file: row.file, detail: `form '${name}' part '${part.key}' names '${m}', which no pack ships` });
+          }
         }
       } catch (err) {
         out.push({ file: row.file, detail: `form '${name}' does not build: ${(err as Error).message}` });

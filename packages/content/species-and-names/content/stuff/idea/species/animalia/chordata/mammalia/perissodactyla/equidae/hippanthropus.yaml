@@ -1,0 +1,40 @@
+# Hippanthropus — the centaur (species W2; the name ruled G19, a genus
+# alone): a person whose lower body is a horse's, filed with the horses
+# because most of the body is one. Promoted later (species-slate § The
+# roster): its one idea is a different body PLAN — six limbs; stairs,
+# saddles and doorways change — and that plan arrives with the promotion.
+# Until then it stands on the biped plan, its hooves and tail stated
+# over it, and its mass is honestly a horse's. No portrait yet (G13).
+extends: /stuff/idea/species/kind/hominid
+data:
+  binomial: Hippanthropus
+  commonNames: ["centaur"]
+  # ── Size (species W2): a light horse's weight under a person's torso —
+  # girth √(520/2.3) = 15.04, far over the 150 kg largeBody line.
+  adultMass: 520
+  stature: 2.3
+  # ⭐ The body (species W2): hooves to stand on, and a horse's tail.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.left.foot.hoof], at: body.leg.left.foot }
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.right.foot.hoof], at: body.leg.right.foot }
+      - { module: /species-and-names/body-modules/tail, as: [body.tail], at: body.torso, weight: 0.03 }
+  vitalProfile:
+    coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
+    heartRate: { baseline: 40, survivableMin: 20, survivableMax: 220 }
+    respiratoryRate: { baseline: 12, survivableMin: 4, survivableMax: 60 }
+    bloodPressureSystolic: { baseline: 125, survivableMin: 75, survivableMax: 200 }
+    bloodPressureDiastolic: { baseline: 85, survivableMin: 45, survivableMax: 135 }
+    spo2: { baseline: 98, survivableMin: 70, survivableMax: 100 }
+    bloodVolume: { baseline: 38, survivableMin: 25, survivableMax: 38 }
+  # ABO allele frequencies (blood build D2) — fiction; the PATTERN is the lesson.
+  bloodGroups:
+    alleles: { A: 0.3, B: 0.3, O: 0.4 }
+  lifespanMax: 100
+  circadianBand: diurnal
+  longDescription: >-
+    A person to the waist and a horse below it — a broad, weathered torso
+    rising from a bay horse's shoulders — who stands taller than any
+    doorway was built for and carries the room's attention without trying.
+  nameBanks: [/species-and-names/name-banks/sylvan]
+  facultyProfile: { depth: high, serenity: mid, composure: mid }

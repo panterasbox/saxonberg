@@ -38,7 +38,7 @@ The audit of every reader (D2). Four sites changed from *not conscious* to
 | `CombatLogic` downed (`=== 'unconscious'`) | not downed |
 
 `Species.sleeps` (default true) says whether a kind of body sleeps; the
-construct row (`tutor-bot/mk-iv`) and the shade say false: no pressure,
+construct row (`constructa/sapiens`) and the shade say false: no pressure,
 `sleep` answers *"You do not sleep."*, and its time away is out of time.
 ⭐ **Only a living body sleeps**: `Vitals.doesSleep()` answers false for a
 body that is not living before it reads the species (a shade's row may not

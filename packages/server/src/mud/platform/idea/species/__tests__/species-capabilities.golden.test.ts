@@ -245,8 +245,10 @@ describe('⭐⭐ species capabilities — every getter of every species, frozen 
     StuffApi.clearAll();
   });
 
-  it('finds every concrete species row (87 at W0)', () => {
-    expect(rows).toHaveLength(87);
+  // 87 at W0; species W2 (D17): the half species and the tutor-bot's row
+  // retired (−3), four peoples added (+4).
+  it('finds every concrete species row (88 since W2)', () => {
+    expect(rows).toHaveLength(88);
   });
 
   it('every species answers every key', () => {

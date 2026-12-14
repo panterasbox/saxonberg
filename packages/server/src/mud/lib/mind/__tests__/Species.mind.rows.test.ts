@@ -21,7 +21,7 @@ const HOMINID = '/stuff/idea/species/kind/hominid';
 const ANIMAL_FEEDS = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat'];
 const NO_BODY = new Set([
   '/stuff/idea/species/shade',
-  '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv',
+  '/stuff/idea/species/constructa/constructa/sapiens',
 ]);
 
 interface Row { path: string; cls: string; data: Record<string, unknown>; chain: string[] }

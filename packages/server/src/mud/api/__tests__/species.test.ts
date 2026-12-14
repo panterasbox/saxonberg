@@ -58,7 +58,7 @@ function setupConstructaOrganism(): InstanceType<typeof OrganismThing> {
 
   const robot = withTemplatePath(
     makeStuff(() => new Species()),
-    '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv'
+    '/stuff/idea/species/constructa/constructa/sapiens'
   );
   robot.setKingdom('/stuff/idea/species/constructa');
 
@@ -222,7 +222,7 @@ describe('the dossier shows the effective sense (idea-rows W6)', () => {
   it('a species outside the animals claims no eye it lacks', async () => {
     setupConstructaOrganism();
     const robot = StuffApi.findByTemplatePath<Species>(
-      '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv'
+      '/stuff/idea/species/constructa/constructa/sapiens'
     )!;
     const dossier = await SpeciesApi.buildDossier(robot, robot.getTemplatePath()!);
     const labels = dossier.sections.flatMap((s) => s.rows).map((r) => r.label);

@@ -12,6 +12,10 @@ data:
   illustration: species/ghulius.png
   binomial: Homo ghulius
   commonNames: ["ghoul"]
+  # ── Size (species W2): lean and tall-ish — girth √(62/1.78) = 5.90,
+  # lighter than the human for nearly the same height.
+  adultMass: 62
+  stature: 1.78
   vitalProfile:
     coreTemperature: { baseline: 305, survivableMin: 296, survivableMax: 312 }
     heartRate: { baseline: 60, survivableMin: 28, survivableMax: 210 }

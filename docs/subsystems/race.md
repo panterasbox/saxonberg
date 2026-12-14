@@ -605,23 +605,24 @@ pack (`content/lib/species/**`), not the kernel seed tree — see
 | Path | Body plan | Kingdom | Notes |
 |---|---|---|---|
 | `animalia/.../homo/sapiens` | biped | Animalia | Human reference. |
-| `animalia/.../homo/khazadicus` | biped | Animalia | Dwarf — scotopic-shifted vision, 400-yr lifespan. |
-| `animalia/.../homo/draconicus` | biped | Animalia | Dragonborn (char-gen). |
-| `animalia/.../homo/eldarinus` | biped | Animalia | Elf (char-gen). |
-| `animalia/.../homo/infernalis` | biped | Animalia | Tiefling (char-gen). |
-| `animalia/.../homo/periannath` | biped | Animalia | Halfling (char-gen). |
-| `animalia/.../homo/semiorcus` | biped | Animalia | Half-orc (char-gen). |
+| `animalia/.../homo/robustus` | biped | Animalia | Dwarf (char-gen) — scotopic-shifted vision, 400-yr lifespan. |
+| `animalia/.../homo/draconicus` | biped | Animalia | Dragonborn (promoted later) — scales and a tail. |
+| `animalia/.../homo/longaevus` | biped | Animalia | Elf (char-gen). |
+| `animalia/.../homo/infernalis` | biped | Animalia | Tiefling (char-gen) — horns and a tail. |
+| `animalia/.../homo/parvus` | biped | Animalia | Halfling (char-gen). |
 | `animalia/.../homo/gnomus` | biped | Animalia | Gnome (char-gen) — small/wiry tinker-folk, low-light, ~350-yr; `gnomish` names. |
-| `animalia/.../homo/semieldarinus` | biped | Animalia | Half-elf (char-gen) — mild low-light, ~180-yr; `elvish`+`common` names. |
 | `animalia/.../homo/orcus` | biped | Animalia | Orc (char-gen) — broad, keen-nosed, short-lived ~60-yr; `orcish` names. |
-| `animalia/.../homo/trollius` | biped | Animalia | Troll (NPC-first) — big/rooted, sun-shy low-light, ~300-yr; the "brute" framing is slander, not biology. Katie's cast. |
+| `animalia/.../homo/trollius` | biped | Animalia | Troll (char-gen; 145 kg, 2.2 m) — big/rooted, sun-shy low-light, ~300-yr; the "brute" framing is slander, not biology. Katie's cast. |
 | `animalia/.../homo/ghulius` | biped | Animalia | Ghoul (NPC-first) — living people, runs cool, keen nose, `lifecycleStates: alive/dead` (the undead framing is slander). Dr. Vance's cast. |
 | `animalia/.../homo/ogrus` | biped | Animalia | Ogre (NPC-first) — enormous, slow, gentle heavy; the "dumb brute" framing is persona, not law. |
-| `animalia/.../homo/koboldus` | biped | Animalia | Kobold (NPC-first) — small, scaled, draconic-kin, nocturnal, runs cool. |
-| `animalia/.../homo/satyrus` | biped | Animalia | Satyr (NPC-first) — pastoral hedonist/reveler (bar texture), ~200-yr; `sylvan` names. |
+| `animalia/.../homo/koboldus` | biped | Animalia | Kobold (NPC-first) — small (18 kg, 0.9 m), scaled and tailed, draconic-kin, nocturnal, runs cool. |
+| `animalia/.../homo/satyrus` | biped | Animalia | Satyr (NPC-first) — pastoral hedonist/reveler (bar texture), ~200-yr; horns, hooves and shaggy legs; `sylvan` names. |
+| `animalia/.../sauridae/saurus/apricus` | biped | Animalia | Lizardfolk (promoted later) — scales and a heavy tail; the ectotherm arrives with the promotion. |
+| `animalia/.../felidae/felis/nyctops` | biped | Animalia | Catfolk (promoted later) — fur and a tail; night vision and scent arrive with the promotion. |
+| `animalia/.../equidae/hippanthropus` | biped (its own plan at promotion) | Animalia | Centaur (promoted later) — hooves and a tail, a horse's mass. |
 | `animalia/.../lithobates/catesbeianus` | quadruped | Animalia | American bullfrog — non-mammal entry. |
 | `plantae/.../spathiphyllum/wallisii` | sessile | Plantae | Peace lily; monoecious. |
-| `constructa/metallica/tutor-bot/mk-iv` | biped | Constructa | Robot — `lifecycleStates: powered/unpowered/destroyed`, `sexDeterminationSystem: 'none'`. |
+| `constructa/constructa/sapiens` | biped | Constructa | The constructed people (the tutor-bot folded in) — `lifecycleStates: powered/unpowered/destroyed`, `sexDeterminationSystem: 'none'`; sees, hears, feels; no sleep. |
 
 ### Why the roster is cast by persona
 

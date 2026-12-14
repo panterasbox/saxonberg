@@ -1,10 +1,12 @@
 /**
  * ⭐ idea-rows D9 — `adultMass` absorbed the species' `baseMass`, and no
  * people's body weighs a gram more or less for it. Each people's seeded
- * mass is pinned at its pre-build (W0) value, read off the SHIPPED rows
- * through their kinds: ten peoples stated `baseMass` (now `adultMass`),
- * six state neither and take the biped plan's 70 kg, and the shade
- * inherits the human's.
+ * mass is pinned, read off the SHIPPED rows through their kinds: ten
+ * peoples stated `baseMass` at the idea-rows build (now `adultMass`), and
+ * the six that stated neither gained a size of their own at species W2
+ * (troll, ghoul, kobold, ogre, satyr, the attuned-born) — so the table is
+ * W0's except those six and the W2 renames and retirements (the half
+ * species retired; elf, dwarf and halfling renamed for the body).
  */
 import "../../../../test-bootstrap";
 import { describe, it, expect, afterEach } from 'vitest';
@@ -16,14 +18,19 @@ import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/te
 import { effectiveRow, inheritanceIndex } from '../../../../../scripts/pack-roots';
 
 const HOMO = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/';
-/** The W0 table (`species-table-w0`): each people's `getBaseMass()` before the build. */
+/** Each people's `getBaseMass()`: W0's table, with species W2's six sizes. */
 const W0_KG: Record<string, number> = {
-  [HOMO + 'draconicus']: 125, [HOMO + 'eldarinus']: 64, [HOMO + 'ghulius']: 70,
-  [HOMO + 'gnomus']: 30, [HOMO + 'infernalis']: 73, [HOMO + 'khazadicus']: 68,
-  [HOMO + 'koboldus']: 70, [HOMO + 'ogrus']: 70, [HOMO + 'orcus']: 100,
-  [HOMO + 'periannath']: 38, [HOMO + 'sapiens']: 70, [HOMO + 'satyrus']: 70,
-  [HOMO + 'semieldarinus']: 67, [HOMO + 'semiorcus']: 92, [HOMO + 'sensitivus']: 70,
-  [HOMO + 'trollius']: 70, '/stuff/idea/species/shade': 70,
+  [HOMO + 'draconicus']: 125, [HOMO + 'longaevus']: 64, [HOMO + 'ghulius']: 62,
+  [HOMO + 'gnomus']: 30, [HOMO + 'infernalis']: 73, [HOMO + 'robustus']: 68,
+  [HOMO + 'koboldus']: 18, [HOMO + 'ogrus']: 240, [HOMO + 'orcus']: 100,
+  [HOMO + 'parvus']: 38, [HOMO + 'sapiens']: 70, [HOMO + 'satyrus']: 63,
+  [HOMO + 'sensitivus']: 68,
+  [HOMO + 'trollius']: 145, '/stuff/idea/species/shade': 70,
+  // species W2's four new peoples
+  '/stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae/saurus/apricus': 85,
+  '/stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops': 58,
+  '/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus': 520,
+  '/stuff/idea/species/constructa/constructa/sapiens': 95,
 };
 
 describe("a people's seeded mass is unchanged by adultMass (idea-rows D9)", () => {

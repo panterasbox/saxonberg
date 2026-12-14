@@ -1,5 +1,6 @@
 /**
- * ConstructedPerson — a person who was made: the tutor-bot.
+ * ConstructedPerson — a person who was made: the constructed people (the
+ * tutor-bot among them).
  *
  * A species CLASS (species build, plan D3): what the creature is.
  * Composes the base + `Personhood`, `Sentience`, `Mind`, `Senses` — and not

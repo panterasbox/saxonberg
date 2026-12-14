@@ -17,9 +17,9 @@
  * The gate is the body's `isPerson()` (its species composes Personhood —
  * the species build's name for what was the `sentient` flag), the line
  * combat draws between a cull and a coup. **Not a clade walk:**
- * `species/constructa/metallica/tutor-bot` is a person and sits nowhere
- * near `hominidae`, so a walk up the tree would cheerfully let a player
- * butcher the tutor-bot. Personhood is the line this game already draws
+ * `species/constructa/constructa/sapiens` (the constructed people) is a
+ * person and sits nowhere near `hominidae`, so a walk up the tree would
+ * cheerfully let a player butcher a construct. Personhood is the line this game already draws
  * for lawful killing, which is exactly the consistency the requirement
  * claims for itself. The refusal reads as the world having a view, never
  * as a validator saying no.

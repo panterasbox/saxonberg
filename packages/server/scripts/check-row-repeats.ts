@@ -168,7 +168,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // `olfactoryProfile` folded into one `senses` map, and this arm compares a
   // field's whole value, so the peoples' shared eye and nose now cluster on
   // the PAIR (two clusters of three where there were four of two to seven).
-  idea: 1713,
+  // 1711 (species W2: −2): the half species retired and four peoples added;
+  // the two that lack a name bank of their own blend one with the common.
+  idea: 1711,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

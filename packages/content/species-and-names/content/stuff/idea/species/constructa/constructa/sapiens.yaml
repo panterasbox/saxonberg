@@ -1,0 +1,40 @@
+# Constructa sapiens — the constructed people (species W2, G19): a person
+# who was made rather than born. The tutor-bot was the first of them; its
+# row folded into this one, and every construct in the realm (Stew among
+# them) is of this kind. A manufactured biped intelligence. Lifecycle is
+# power-state-shaped (powered / unpowered / destroyed). No SexedMixin on
+# instances (sexDeterminationSystem is 'none'). Default material is steel.
+#
+# ⭐ A constructed person (species W1): a person with a mind and senses,
+# and none of a living body's capabilities — a construct does not sleep
+# (sleep S12: no sleepiness, `sleep` refuses, its time away is out of time
+# rather than a night). Its mind has no body to feed it — the `Mind`
+# default — so nothing slows its recovery. Its promotion mechanics (no
+# metabolism, no blood, a different relationship with healing and death)
+# arrive when the people becomes playable (species-slate § The basic kit).
+class: /platform/idea/species/ConstructedPerson
+data:
+  # ⭐ The one Constructa species: no family kind fits one row (idea-rows
+  # X12), so it states its own kingdom.
+  kingdom: /stuff/idea/species/constructa
+  binomial: Constructa sapiens
+  commonNames: ["constructed person", "tutor-bot", "robot"]
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/biped
+  _defaultMaterialPath: /stuff/idea/material/alloy/steel
+  # ── Size (species W2): a person's height on a steel frame, so heavier
+  # than the flesh it is shaped like — a frame of steel tube and plate, not
+  # a solid casting.
+  adultMass: 95
+  stature: 1.8
+  lifecycleStates: ["powered", "unpowered", "destroyed"]
+  sexDeterminationSystem: none
+  reproductiveMode: manufactured
+  lifespanMax: 100
+  circadianBand: aperiodic
+  # ⭐ It sees, hears and feels — each as a human does (species D3, D8);
+  # it has no sense of smell or taste.
+  senses: { vision: {}, hearing: {}, touch: {} }
+  longDescription: >-
+    A made person in the shape of a person, jointed in steel and plate,
+    whose face is a careful approximation and whose attention is
+    entirely real.

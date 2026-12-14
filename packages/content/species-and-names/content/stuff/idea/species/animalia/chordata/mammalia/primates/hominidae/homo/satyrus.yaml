@@ -7,6 +7,20 @@ data:
   illustration: species/satyrus.png
   binomial: Homo satyrus
   commonNames: ["satyr"]
+  # ── Size (species W2): lithe — girth √(63/1.7) = 6.09, a shade
+  # slighter than the human.
+  adultMass: 63
+  stature: 1.7
+  # ⭐ The body its portrait shows (species W2): small horns, and a goat's
+  # shaggy legs that stand on hooves.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/horn, as: [body.head.horn.left, body.head.horn.right], at: body.head }
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.left.foot.hoof], at: body.leg.left.foot }
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.right.foot.hoof], at: body.leg.right.foot }
+    integument:
+      body.leg.left: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.03, loft: 0.85 } }
+      body.leg.right: { coat: { material: /stuff/idea/material/tissue/fur, depthM: 0.03, loft: 0.85 } }
   vitalProfile:
     coreTemperature: { baseline: 310, survivableMin: 301, survivableMax: 315 }
     heartRate: { baseline: 72, survivableMin: 30, survivableMax: 220 }

@@ -275,14 +275,14 @@ suite('⭐ 22 — rubber boots and gloves are on the general store\'s shelf (AC 
 // ───────────────────────── stretch (23) ─────────────────────────
 
 suite('⭐ 23 — an elastic waist fits a body a plain stock pair is tight on (AC 14)', () => {
-  it('a half-orc buys both pairs: the plain one is tight, the elastic one is not', async () => {
+  it('an orc buys both pairs: the plain one is tight, the elastic one is not', async () => {
     await toHour(10, 14);
-    // ⭐ A real newcomer, walked through intake as a half-orc (92 kg,
-    // 1.88 m against the plan's 70 kg / 1.75 m), who does what a newcomer
+    // ⭐ A real newcomer, walked through intake as an orc (100 kg,
+    // 1.92 m against the plan's 70 kg / 1.75 m), who does what a newcomer
     // does with the Arrival Note's twenty in coin: banks it (a counter
     // takes the account, not loose coin — "You can't cover …"), then shops.
-    const handle = uniqueHandle('half-orc');
-    const arrival = await Session.embody(handle, { species: 'half-orc' });
+    const handle = uniqueHandle('orc');
+    const arrival = await Session.embody(handle, { species: 'orc' });
     arrival.close();
     const bank = await at(handle, BANK_HALL);
     expectOk(await bank.cmd('bank open'));

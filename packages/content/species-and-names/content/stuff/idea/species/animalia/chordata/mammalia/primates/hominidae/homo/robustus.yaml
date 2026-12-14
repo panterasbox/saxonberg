@@ -1,12 +1,12 @@
-# Homo khazadicus — fantasy dwarf. Same biped anatomy as sapiens; the
+# Homo robustus — fantasy dwarf. Same biped anatomy as sapiens; the
 # vision profile shifts toward scotopic (better in low light), and the
 # lifespan stretches to ~400 years. Recommended pick over Homo elvicus
 # for v1 because the visual contrast against sapiens is sharper in
 # composition tables.
 extends: /stuff/idea/species/kind/hominid
 data:
-  illustration: species/khazadicus.png
-  binomial: Homo khazadicus
+  illustration: species/robustus.png
+  binomial: Homo robustus
   commonNames: ["dwarf"]
   # ── Size (textiles A4). Overrides the plan's 70 kg / 1.75 m; `0`
   # would inherit. ⭐ The fiction — *stone-sturdy and stout* — FALLS OUT of the

@@ -49,7 +49,8 @@ describe("fisticuffs — the humanoid clade carries the mass-scaled fist", () =>
   const files = readdirSync(HOMO).filter((f) => f.endsWith(".yaml"));
 
   it("finds the shipped homo rows", () => {
-    expect(files.length).toBeGreaterThanOrEqual(16);
+    // 14 since species W2 retired the half species.
+    expect(files.length).toBeGreaterThanOrEqual(14);
   });
 
   for (const file of files) {
