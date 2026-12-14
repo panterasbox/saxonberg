@@ -41,7 +41,7 @@ dossier), [physiology-slate](../engine/physiology-slate.md) (the worked example)
 
 ## The governing rules
 
-> **Graduated** to [race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ-without-ranking)
+> **Graduated** to [race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ--diversity-not-fairness)
 > — difference that costs vs. difference that ranks · incomparability ·
 > the quality criterion · interdependence · prejudice lives in the beholder.
 
@@ -161,7 +161,7 @@ anyone being written as unfriendly.**
 
 ## ⚠ What to refuse
 
-> **Graduated** to [race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ-without-ranking)
+> **Graduated** to [race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ--diversity-not-fairness)
 > (the refusal table + *a synergy is a tendency, a class is a prerequisite*).
 
 ## ⭐⭐⭐ The roster — two pools, a ratchet, and form apart from culture **[DECIDED in shape — the owner, 2026-11-17]**
@@ -189,7 +189,7 @@ needed their species first.
   there, because some species are just 'cool', and how do you measure that? Also we have a wide range
   of trades and not all of them call for the same kind of specialization. Players may find synergies
   that even we haven't anticipated."* ⚠ This revisits the graduated rule *"without ranking"*
-  ([race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ-without-ranking));
+  ([race.md § Why species differ without ranking](../../subsystems/race.md#why-species-differ--diversity-not-fairness));
   reconcile it at the build.
 - **Mass gives real advantages.** *"A certain body mass will probably give some species a real
   advantage over others, at least for some tasks that require strength or reach."* Already the plan:
@@ -479,7 +479,7 @@ yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.
 2. ~~**The binomial renames**~~ → elf **_Homo longaevus_** (was *eldarinus*), dwarf **_Homo robustus_** (was *khazadicus*), halfling **_Homo parvus_** (was *periannath*) — named for the body's one idea, never for where a people lives (that is culture). The owner, 2026-12-13: *"go with longaevus, robustus, parvus."*
 3. ~~**The playable seam**~~ → **the char-gen list stays the seam** — the `species:` list in the platform pack's char-gen settings; a promotion is one line there, decided by whoever holds those settings (the PM at alpha). A species row carries no playable mark: the kit is one curated decision with one holder. The owner, 2026-12-13: *"keep the list."*
-4. **Reconciling race.md's "without ranking"** with the owner's asymmetry.
+4. ~~**Reconciling race.md's "without ranking"**~~ → rewritten as **diversity, not fairness** (race.md § *Why species differ*; the owner, 2026-12-13: *"yeah rewrite it that way"*): difference comes from the physics, never a modifier; a species may be better at a task and pays elsewhere; refused — an authored bonus, personality as biology, a reputation stat, a task closed to a species its body could do.
 
 ## Open questions (for requirements)
 

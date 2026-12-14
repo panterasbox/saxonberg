@@ -659,36 +659,33 @@ OU of one kilogram, null on plants. `Species.palate` is optional: `spread` multi
 apart its people are born, and `curves` gives any word its own hedonic curve, which is how a
 realm authors a species with different tastes ([metabolism.md](./metabolism.md)).
 
-### Why species differ without ranking
+### Why species differ — diversity, not fairness
 
-The rule every species difference is judged by — the one the size pair
-(*paid for*), the no-lifespan-clock decision and the *worse-than-a-real-
-weapon* natural attack already obey: **difference that COSTS is
-character; difference that RANKS is essentialism.** Correlation was
-never the hazard; hierarchy is. The defence against essentialism is
-therefore not sameness but **incomparability** — *can work underwater*
-and *can work in the cold* cannot be ranked against each other, so the
-design leans harder into difference, not softer, provided the
-differences share no scale. The quality criterion: **a good species
-difference changes WHERE YOU CAN GO and WHO YOU NEED — never how hard
-you hit** (*possible-not-optimal*, applied to species); the best ones
-create interdependence — a reason to need someone not like you — and
-some make you need your own kind, and a world with both has real
-communities *and* real cosmopolitanism, which is what stops either
-being the message. Prejudice lives in the beholder: regard is
-per-viewer, so bigotry is authored into specific NPCs and localities
-and is a fact about the bigot; **a species with a low-reputation stat
-would be the game asserting the prejudice is warranted.** Refuse, for
-the same reason: stat modifiers (one scale, therefore a ranking);
-culture as biology (*naturally greedy / warlike* — the genuinely racist
-note); ⭐ a species being BEST at a job (*if a species is optimal for a
-role, species becomes class* — the moment a guild wants a particular
-species, the thing argued against has been built; a SYNERGY is a
-tendency, a CLASS is a prerequisite — water-breathers over-represented
-among divers is fine, a job a non-ideal species *cannot* do is not);
-and long lifespans as a player mechanic (§ *DECIDED — curves without
-lifespans*). Source: `species-slate` § The governing rules · § What to
-refuse.
+⭐ **Rewritten 2026-12-13** (the owner: *"yeah rewrite it that way"*), reconciling the earlier *"without ranking"* rule with
+the owner's 2026-11-17 direction: *"I'm okay with some asymmetry … I don't really care if some are 'worse' than others"*, and
+*"a certain body mass will probably give some species a real advantage … for tasks that require strength or reach."*
+
+**Difference comes from the physics, never from a modifier.** A species differs only by its body — mass, organs, senses,
+metabolism, what it can breathe — and the world's physics turns that body into consequences. So **a species can be better at a
+task** (a troll lifts more, a catfolk sees in the dark) because the body is better at it, **and pays for it elsewhere** (the troll
+eats more, fits worse, pays a higher fare). Nobody balances them: **diversity, not fairness.**
+
+The best differences still create interdependence — a reason to need someone not like you — and some make you need your own kind;
+a world with both has real communities *and* real cosmopolitanism. Prejudice lives in the beholder: regard is per-viewer, so
+bigotry is authored into specific NPCs and localities and is a fact about the bigot.
+
+**Still refused:**
+- **an authored bonus** — a stat modifier is one scale, therefore a ranking;
+- **personality as biology** (*naturally greedy / warlike*) — temperament is a fading seed for persons, never a law
+  ([species-slate](../slates/world/species-slate.md) § *Species temperament*);
+- **a reputation stat** — it would be the game asserting the prejudice is warranted;
+- ⭐ **a task closed to a species because of what it is**, unless the body truly cannot do it — a synergy is a tendency, never a
+  prerequisite (water-breathers over-represented among divers is fine; a guild that admits only one people is the bigot's, not the
+  world's);
+- **long lifespans as a player mechanic** (§ *DECIDED — curves without lifespans*).
+
+*Superseded:* *"never how hard you hit"* (mass already lands a harder fist) and the refusal of *a species being best at a job*.
+Source: [species-slate](../slates/world/species-slate.md) § The governing rules · § The roster.
 
 ---
 
