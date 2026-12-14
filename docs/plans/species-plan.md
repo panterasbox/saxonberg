@@ -566,13 +566,12 @@ people's missing Sleep / Taste / Olfaction verified through a body; `testharness
 between the two thresholds is heard by an elf and not a human; `taste` refuses on a constructed body; `sleep` refuses on
 one (the shipped *You do not sleep.*). *Commit:* `feat(senses): hearing and touch are a kind's`.
 
-**W4 — temperament** (D10; **needs F1, F4 answered**). The estimator's baseline; `DispositionedMixin` on `Actor`;
-`seedSpeciesTemperament` at the two seed moments; the sixteen seeds from the approved table (values: G5); resting points
-on the lambret, dog, cat and cattle rows (G6). *Acceptance:* unit — a non-person body with evidence decays to its
+**W4 — temperament** (D10; F1, F4 ruled yes). The estimator's baseline; `DispositionedMixin` on `Actor`;
+`seedSpeciesTemperament` at the two seed moments; the sixteen seeds from the approved table (values: G5); a resting point on the lambret's row only (G6, ruled). *Acceptance:* unit — a non-person body with evidence decays to its
 baseline, not zero; a person's seed is a `claim` row with `archetype: species` and decays; `testharness trait` reads an
 animal. *Commit:* `feat(trait): a species temperament`.
 
-**W5 — the tree and the read** (D11–D14, D16; **needs F3**). `Clade.parent`, `clade` on species (kingdom retired),
+**W5 — the tree and the read** (D11–D14, D16; F3 ruled yes). `Clade.parent`, `clade` on species (kingdom retired),
 `FieldMarkedMixin`, `FieldMark`; the rung rows, marks and folk names (D16); lambret, ringtail and a `pilot` agent row
 (inheriting, placed nowhere — go-live #4); the `known-by-sight` kind and row; the rung read; `presentationPhrase` rung 4
 and `handlePhrase`; the widened recognition gate (D13); `noteSeen`; `natural-history` + `bandNotes`; `Stuff.rungFor`;
@@ -581,7 +580,7 @@ and `handlePhrase`; the widened recognition gate (D13); `noteSeen`; `natural-his
 the mistaken read (knows ringtail, not lambret, cannot read the glow → *a ringtail*); a restart reads a told name back.
 *Commit:* `feat(identification): a creature is named to the rung you can tell`.
 
-**W6 — telling, marking, channels** (D15; **needs F2**). `introduce` over any living subject (`tellOf`); `learned` /
+**W6 — telling, marking, channels** (D15; F2 ruled yes). `introduce` over any living subject (`tellOf`); `learned` /
 `toldBy`; `LabelledMixin` on Thing; the label's rendering (G9); `acquainted`; `social.autoIntroduceChannels`;
 `metInPerson` and the *strangers* rule. *Acceptance:* unit — a muted reader learns nothing; `--anon` never introduces; a
 channel-only name is still a stranger to `notify`. *Commit:* `feat(social): tell, mark, and the channel introduction`.
