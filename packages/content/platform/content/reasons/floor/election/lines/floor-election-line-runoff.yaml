@@ -1,0 +1,8 @@
+# `election` — a seat in a runoff (§ The words). `full`: the line heads `election <house>`, unindented.
+facts:
+  houseName: text
+  until: text
+  names: text
+  full: text?
+says: "{% unless full %}  {% endunless %}{{ houseName }} — runoff until {{ until }}: {{ names }} (tied)."
+topic: system

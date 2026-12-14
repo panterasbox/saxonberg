@@ -324,6 +324,51 @@ export class GrammarApi {
   }
 
   /**
+   * ⭐⭐ Name one path among `paths` by a trailing part of it (bodies plan
+   * D154, the owner's G-B8: *the last-word rule generalized*) — the paths
+   * that equal `typed` or end with `/` + `typed`, segment by segment, so
+   * `moderators/bill-3` names `/guild/moderators/bill-3` and never
+   * `/x/vice-moderators/bill-3`. A `typed` starting `/` is a whole path and
+   * names only itself. Case is not significant; a trailing `/` is dropped.
+   * One · a tie (in `paths`' order) · none — it never prompts and never
+   * refuses (that is the caller's, as {@link nameAmong}'s is).
+   */
+  static pathAmong(typed: string, paths: readonly string[]): NameAnswer<string> {
+    const want = String(typed ?? '').trim().replace(/(.)\/+$/, '$1').toLowerCase();
+    if (want === '' || want === '/') return { kind: 'none', offered: [...paths] };
+    const found = paths.filter((p) => {
+      const path = p.toLowerCase();
+      return want.startsWith('/') ? path === want : path === want || path.endsWith(`/${want}`);
+    });
+    if (found.length === 0) return { kind: 'none', offered: [...paths] };
+    if (found.length === 1) return { kind: 'one', one: found[0]! };
+    return { kind: 'tie', tie: found, titles: found };
+  }
+
+  /**
+   * ⭐ The fewest trailing segments of `path` that name it alone among
+   * `paths` by {@link pathAmong} (bodies plan D155 — *every printed hint
+   * uses the shortest unambiguous suffix*): `bill-12` while no other path
+   * ends `/bill-12`, `standing-act/bill-12` beside a `moderators/bill-12`,
+   * and the whole path (with its leading `/`) when every shorter part is
+   * shared. `path` itself in `paths` is not another. Strings in, a string
+   * out: the caller chooses `paths` — those the reader may read — so the
+   * answer is that reader's, and never one to keep for another.
+   */
+  static shortestSuffix(path: string, paths: readonly string[]): string {
+    const own = String(path ?? '').replace(/(.)\/+$/, '$1');
+    const others = paths.filter((p) => p.toLowerCase() !== own.toLowerCase());
+    const segments = own.split('/').filter((s) => s.length > 0);
+    for (let n = 1; n <= segments.length; n++) {
+      const suffix = segments.slice(-n).join('/').toLowerCase();
+      if (!others.some((p) => p.toLowerCase() === suffix || p.toLowerCase().endsWith(`/${suffix}`))) {
+        return segments.slice(-n).join('/');
+      }
+    }
+    return own;
+  }
+
+  /**
    * Capitalize the first character. Operates on raw strings only —
    * passing a markup fragment will cap the leading `<`, which is
    * almost certainly not what the author wants. The common
@@ -560,6 +605,54 @@ export class GrammarApi {
     return rest < 100
       ? `${head} and ${GrammarApi.inWords(rest)}`
       : `${head}, ${GrammarApi.inWords(rest)}`;
+  }
+
+  /**
+   * ⭐ A span of REAL seconds as a person says it on the phone (one-clock
+   * D4): *"about 40 minutes"*, *"about 1 hour 25 minutes"*, *"about 9
+   * hours"*, *"about 3 days"*. Rounded to what the clock app may honestly
+   * claim — the nearest five minutes under three hours, the nearest hour
+   * under two days, whole days past that. Under five minutes it counts
+   * the minutes (*"about 2 minutes"*), and under one it says *"under a
+   * minute"* (never *"about 0 minutes"*). A negative or non-finite span is
+   * read as none. Digits, not words: it is a reading, like the clock.
+   */
+  static aboutSpan(realSeconds: number): string {
+    const s = Number.isFinite(realSeconds) ? Math.max(0, realSeconds) : 0;
+    const unit = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
+    if (s < 60) return 'under a minute';
+    if (s < 5 * 60) return `about ${unit(Math.max(1, Math.round(s / 60)), 'minute')}`;
+    const fives = Math.round(s / 300) * 5;
+    if (fives < 3 * 60) {
+      const h = Math.floor(fives / 60);
+      const m = fives % 60;
+      if (h === 0) return `about ${unit(m, 'minute')}`;
+      return m === 0 ? `about ${unit(h, 'hour')}` : `about ${unit(h, 'hour')} ${unit(m, 'minute')}`;
+    }
+    const hours = Math.round(s / 3600);
+    if (hours < 48) return `about ${unit(hours, 'hour')}`;
+    return `about ${unit(Math.round(s / 86_400), 'day')}`;
+  }
+
+  /**
+   * ⭐ A length of time as a person says it, in WORDS (one-clock W5): the
+   * nap's line — *"twenty minutes"*, *"an hour"*, *"an hour and a half"*,
+   * *"two hours and five minutes"*, *"forty-eight hours"*. Exact to the
+   * nearest minute and never under one (*"a minute"*); a negative or
+   * non-finite span reads as a minute. Units are the clock's own (seconds,
+   * any scale): {@link aboutSpan} words a real span on the phone, this one
+   * a length the speaker chose.
+   */
+  static spanInWords(seconds: number): string {
+    const total = Math.max(1, Math.round((Number.isFinite(seconds) ? seconds : 0) / 60));
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    const minutes = (n: number): string => (n === 1 ? 'a minute' : `${GrammarApi.inWords(n)} minutes`);
+    if (h === 0) return minutes(m);
+    const hours = h === 1 ? 'an hour' : `${GrammarApi.inWords(h)} hours`;
+    if (m === 0) return hours;
+    if (m === 30) return h === 1 ? 'an hour and a half' : `${GrammarApi.inWords(h)} and a half hours`;
+    return `${hours} and ${minutes(m)}`;
   }
 }
 

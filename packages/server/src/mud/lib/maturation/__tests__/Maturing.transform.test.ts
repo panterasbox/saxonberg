@@ -139,8 +139,7 @@ function milkVat(tempK = 300): Vat {
 beforeEach(() => {
   WorldClockApi._resetForTesting();
   setNow(0);
-  WorldClockApi._setNowProviderForTesting(() => now);
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
   standFixtures();
 });
 afterEach(() => {

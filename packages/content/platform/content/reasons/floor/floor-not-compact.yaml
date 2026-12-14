@@ -1,0 +1,6 @@
+# A Compact vote (a bill's position, a Speaker election's ballot) cast by
+# anyone but their account's Compact character — a guest, an NPC, another of
+# the account's characters (floor D14; Votes Act 2.1). The requirements'
+# words (§ The words, `bill`; `election vote` as `bill`).
+says: "Only your Compact character takes part in the Compact."
+topic: shell.error

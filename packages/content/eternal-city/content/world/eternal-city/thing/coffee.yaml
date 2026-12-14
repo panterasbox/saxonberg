@@ -1,0 +1,9 @@
+extends: /trade/cooking/thing/package/coffee-sack
+data:
+  shortDescription: bag of coffee
+  keywords: [coffee, bag, beans, "bag of coffee"]
+  primaryKeyword: bag
+  longDescription: "A half-kilo paper bag of roasted coffee beans, folded shut. Imported by the Grocer, Market Street."
+  interiorCapacity: 1
+  interiorAmount: 0.5
+  _materialPath: /stuff/idea/material/organic/paper

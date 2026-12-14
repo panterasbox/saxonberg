@@ -6,7 +6,7 @@
  * (`LaborLogic.recompute`) rebuilds every row from the raw
  * `labor_events` log, so dropping this collection and replaying the log
  * reproduces identical standings. Reads (`StandingApi.laborOf`) hit the
- * in-memory `_cache` warmed at boot (mirroring `ParticipationStanding` /
+ * in-memory `_cache` warmed at boot (mirroring `ConsumerStanding` /
  * `RenownStanding`), so the read surface never awaits.
  *
  * Labor has no scope partition — every standing is Compact-wide, the

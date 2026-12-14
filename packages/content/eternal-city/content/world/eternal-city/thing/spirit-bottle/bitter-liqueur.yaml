@@ -1,0 +1,4 @@
+extends: /trade/distilling/thing/spirit-bottle/bitter-liqueur
+data:
+  keywords: [liqueur, bitter-liqueur, bottle, "bitter liqueur", "bottle of bitter liqueur"]
+  longDescription: "A dark bottle of bitter liqueur under a paper label. Imported by the Wine and Spirits Merchant, Market Street."

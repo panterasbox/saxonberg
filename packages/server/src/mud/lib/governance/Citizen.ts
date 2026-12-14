@@ -74,11 +74,15 @@ import { Mml } from '../../api/mml';
 import { CommandApi, type CommandContributions } from '../../api/command';
 import { ModerationApi } from '../../api/moderation';
 import { MessageApi } from '../../api/message';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 
 /** Only the moderation logic releases a held line (with the text the record kept). */
 const FromModerationLogic = SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic');
+
+/** Only the floor's subscription source asks a body for its own part — for that body's own session. */
+const FromFloorSource = SecurityPolicies.FromModule('/platform/idea/source/FloorSource');
 
 /**
  * ⭐ One expression, as its producer composed it — what moderation needs
@@ -134,6 +138,15 @@ export interface Citizen {
    */
   owedNotices(): Promise<Mml[]>;
   /**
+   * ⭐ The floor as THIS body reads it, for its own session's Govern screen
+   * alone — the source's read run AS ITSELF: its own part (positions, its
+   * secret ballots read back by its own slip, its seats; owner, 2026-12-11)
+   * and any scope of a body named by `in`, read with this body's own right
+   * to read it (bodies D178: a private body's read is never one viewer's
+   * shared with another).
+   */
+  ownFloor<T>(read: () => Promise<T>): Promise<T>;
+  /**
    * ⭐ The place ban is the MOVER's say (D6): walking into a place an act
    * in force bars you from is refused here, at `traverse` step 2, before
    * anything moves — and before a fight's parting shot.
@@ -152,7 +165,7 @@ export interface Citizen {
    * their body, nothing changed. Only the moderation logic may ask it, and
    * only with the text the record kept.
    */
-  releaseHeld(commandText: string): Promise<void>;
+  releaseHeldLine(commandText: string): Promise<void>;
   /**
    * ⭐ Project whether this person holds a seat that may moderate onto the
    * `moderates` client-state key (moderation-go-live W9) — the line menu's
@@ -164,7 +177,7 @@ export interface Citizen {
 }
 
 export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
-  // Declared-then-returned (the Posed shape) so `releaseHeld` may carry its
+  // Declared-then-returned (the Posed shape) so `releaseHeldLine` may carry its
   // gate — a class EXPRESSION cannot carry a method decorator.
   class CitizenMixin extends Base implements Citizen {
     static _mixinName = 'CitizenMixin';
@@ -178,6 +191,15 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
         // are public. Nothing here opens a copy; that takes both key shares,
         // on the box.
         'platform/cmd/governance/archive.yaml',
+        // ⭐ The legislature's bills: innate to every citizen (the floor
+        // build) — everyone sits in all three houses; the acts are refused
+        // by the model, never hidden.
+        'platform/cmd/governance/bill.yaml',
+        // ⭐ The houses: anyone reads them; only a house's Speaker acts.
+        'platform/cmd/governance/chamber.yaml',
+        // ⭐ The houses' elections: anyone reads them; a member stands,
+        // closes nominations and votes; the Clerk of the Courts attests.
+        'platform/cmd/governance/election.yaml',
         'platform/cmd/system/committee.yaml',
         'platform/cmd/system/mod.yaml',
         'platform/cmd/system/conduct.yaml',
@@ -271,9 +293,9 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
       });
     }
 
-    /** See {@link Citizen.releaseHeld}. Run as this body's own command, so nothing compels it. */
+    /** See {@link Citizen.releaseHeldLine}. Run as this body's own command, so nothing compels it. */
     @CallSecurity(FromModerationLogic)
-    async releaseHeld(commandText: string): Promise<void> {
+    async releaseHeldLine(commandText: string): Promise<void> {
       const self = this as unknown as Stuff;
       MessageApi.scene(self)
         .topic('session.notice')
@@ -293,6 +315,17 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (made === undefined || made === null) return null;
       const ms = new Date(made).getTime();
       return Number.isFinite(ms) ? ms : null;
+    }
+
+    /**
+     * See {@link Citizen.ownFloor}. Run as this body itself, so the floor
+     * reads THIS body's position, slip and seats — and a body's books with
+     * THIS body's right to read them — and nobody else's. Only the floor's
+     * source calls it, with its own read.
+     */
+    @CallSecurity(FromFloorSource)
+    async ownFloor<T>(read: () => Promise<T>): Promise<T> {
+      return ExecutionContextApi.runAsSelf(read);
     }
 
     async owedNotices(): Promise<Mml[]> {

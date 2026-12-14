@@ -41,8 +41,7 @@ async function bootstrapEvents(): Promise<void> {
 }
 
 const atGameSeconds = (g: number): void => {
-  const scale = WorldClockApi.getScale();
-  WorldClockApi._setNowProviderForTesting(() => (g * 1000) / scale);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(g) * 1000);
 };
 
 describe('CalendarMixin', () => {

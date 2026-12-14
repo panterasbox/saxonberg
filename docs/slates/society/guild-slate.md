@@ -627,7 +627,7 @@ force decomposes into four world-native pieces:
 
 Citizenship stays deliberately thin: you are *of* the realm by
 **residence** (a lease or title in administered lands — the dorm gives
-every player this on day one) plus participation standing. Anything
+every player this on day one) plus consumer standing. Anything
 thicker is polity legislation later. Use-of-force rules are **realm
 law**; harm to *people* is **meta-state** (moderation) — the membrane.
 

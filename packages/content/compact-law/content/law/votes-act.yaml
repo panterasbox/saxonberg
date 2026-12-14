@@ -1,8 +1,10 @@
 # The Votes Act — received law written by the founder, in force since the
 # code implemented it (the court build, MR !774: Vote, Ballot, VoteLogic; one
 # vote substrate for every vote — the owner, 2026-12-04). Class form, codified
-# only. The legislature's votes, secrecy options chosen per kind of vote, and
-# polls on a forum subject are later builds (separation-of-powers § 7u, § 7v).
+# only. The legislature's votes shipped with the floor build (2026-12-11):
+# public, standing-counted bill votes and secret, ranked Speaker elections.
+# Secrecy options chosen per kind of vote, and polls on a forum subject, are
+# later builds (separation-of-powers § 7u, § 7v).
 title: The Votes Act
 instrument: structural
 status: draft
@@ -38,7 +40,7 @@ articles:
       text: While a poll is open its totals may be read live; a jury poll's totals are hidden
         until it closes. No one reads a secret ballot, the voter included.
       enforcement: wall
-      state: uncodified in part — any account can cast on a jury poll; nothing checks the electorate
+      state: uncodified in part — any account can cast on a jury poll (its electorate is `account`); only the floor's votes take `compact`
       deliberation:
       - readers — code census 2026-12-06 (Interpretation 5.1)
   - id: "1"
@@ -54,7 +56,7 @@ articles:
       - id: "1.2"
         text: >-
           A vote on a bill has two answers: yea and nay.
-        state: "uncodified — bills are not built"
+        state: "codified with different words — support and oppose (floor D6); the text says yea and nay"
         deliberation: [owner, 2026-12-06]
   - id: "2"
     title: Ballots
@@ -67,8 +69,7 @@ articles:
           Compact character. A vote of the Compact — on a bill, or to fill an
           office — takes only Compact characters; a poll takes any.
         enforcement: wall
-        state: "uncodified in part — VoteLogic accepts any character on every vote; the declaration and the Compact-character rule are owed"
-        deliberation: [VoteLogic.vote — poll-needs-account; Ballot unique (vote, voter); D29; owner 2026-11-28 — the Compact character casts the account's one vote; owner 2026-12-06 — an option on the vote, not a choice for the law]
+        deliberation: [VoteLogic.vote — poll-needs-account; Ballot unique (vote, voter); Vote.electorate account | compact; VoteLogic.cast — floor-not-compact (floor D14); D29; owner 2026-11-28 — the Compact character casts the account's one vote; owner 2026-12-06 — an option on the vote, not a choice for the law]
       - id: "2.2"
         text: >-
           Every vote is secret: nothing shows who voted how. When a vote is

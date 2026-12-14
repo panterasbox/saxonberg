@@ -1,0 +1,5 @@
+# Any `bill` command naming a number no bill has (§ The words).
+facts:
+  n: text
+says: "There is no bill {{ n }}."
+topic: shell.error

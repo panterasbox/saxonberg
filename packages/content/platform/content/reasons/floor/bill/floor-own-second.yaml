@@ -1,0 +1,4 @@
+# `bill second` by any character of the account that filed it (the requirements' transcript; D17).
+facts: {}
+says: "A bill needs a second from another member."
+topic: shell.error

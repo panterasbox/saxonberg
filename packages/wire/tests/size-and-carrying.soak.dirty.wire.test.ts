@@ -5,7 +5,7 @@
  *
  * The size-and-carrying soak drive (requirements § The drive, Soak drive):
  *
- *   1. *span* — Two real hours of an expedition at 12× (a game day): the
+ *   1. *span* — Twelve game hours of an expedition, walked in real time: the
  *      food and water carried are consumed on the body's own clock, and the
  *      pack lightens; the burden line follows.
  *
@@ -13,7 +13,7 @@
  * in a backpack on their back and walks the steading's ground through the
  * day, taking a meal and a drink at each stop the way a walker does — out
  * of the pack (`remove backpack`, `eat`, `drink`, `wear backpack`). The day
- * runs on the world's own clock at 12×: real time, not a jump. What the
+ * runs on the world's own clock: real time, not a jump. What the
  * drive holds the world to is that what was eaten and drunk is GONE from
  * the pack and the weight `query --ledger --weight me:I` gives falls stop by stop,
  * with the burden line in words never heavier than it was.
@@ -31,6 +31,7 @@ import {
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
+  realMsFor,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -39,7 +40,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'size-and-carrying.soak.dirty.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'newbie-wilds', 'species-and-names'],
+  packs: ['platform', 'generic-objects', 'test-fixtures', 'species-and-names'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -94,16 +95,17 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the soak drive', () => 
     await say(`wear #${pack}`);
   }, 600_000);
 
-  it('1. [span · player] a game day walking at 12×: what was eaten and drunk is gone from the pack, and the burden line follows', async () => {
+  it('1. [span · player] twelve game hours walking: what was eaten and drunk is gone from the pack, and the burden line follows', async () => {
     const start = await packRead();
     expect(Number.isFinite(start.kg), 'the pack has a weight').toBe(true);
     let last = start;
-    // Six stops through the day: every two real minutes is 24 game minutes;
-    // ten minutes of walking between stops is two game hours.
+    // Six stops through the day, two game hours of walking between them,
+    // walked in real time at the world's own scale.
+    const leg = await realMsFor(2 * 3600);
     for (let stop = 0; stop < 6; stop++) {
       const way = WAYS[stop % WAYS.length]!;
       await say(`go ${way}`);
-      await new Promise((r) => setTimeout(r, 10 * 60_000));
+      await new Promise((r) => setTimeout(r, leg));
       await say(`go ${BACK[way]}`);
       await say('remove backpack');
       await say('eat ration');
@@ -115,5 +117,6 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the soak drive', () => 
       last = now;
     }
     expect(last.kg).toBeLessThan(start.kg);
-  }, 9_000_000);
+    // The envelope holds the six legs at the slowest scale the world has run.
+  }, 14_400_000);
 });

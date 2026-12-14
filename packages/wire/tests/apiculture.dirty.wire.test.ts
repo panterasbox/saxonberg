@@ -73,10 +73,8 @@ declareFile({
     'trade-farming',
     'generic-objects',
     'base-library',
-    'terminus',
-    'world-seed',
-    'hearts-delight',
-  ],
+    'test-fixtures',
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

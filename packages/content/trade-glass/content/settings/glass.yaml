@@ -28,8 +28,8 @@ settings:
   # ⭐ The playtest knob dressed as thermal physics: a compact blob on a
   # pipe loses heat slower per kilogram than the open-mug geometry the
   # lumped R is tuned for, so its τ is lengthened by this factor — which
-  # is what makes "you have seconds" land near 40 real seconds. If the
-  # window feels too tight at the keyboard, this is the dial.
+  # is what makes "you have seconds" a window of about eight game minutes.
+  # If the window feels too tight at the keyboard, this is the dial.
   - { key: glass.hotwork.gatherRFactor, value: "10" }
   # Game-seconds between hot-work watch ticks (the glow-band narration).
   - { key: glass.hotwork.tickGameS, value: "45" }

@@ -16,6 +16,7 @@ import { withSaveMany } from './pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { PersistableApi } from '../../../api/persistable';
 import { StuffApi } from '../../../api/stuff';
+import { Document } from '../Document';
 import { ParcelApi } from '../../../api/parcel';
 import { MixinApi } from '../../../api/mixin';
 import { Mixins } from '../../mixin';
@@ -28,6 +29,8 @@ import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { OrganizationMixin } from '../../employment/Organization';
 import { OnCallMixin } from '../../employment/OnCall';
 import { MetabolicMixin } from '../../metabolism/Metabolic';
+import { VitalsMixin } from '../../vitals/Vitals';
+import { installV1QuantityMarshallers } from './quantity-marshaller-test-helpers';
 import { EatingMixin } from '../../metabolism/Eating';
 import { ChattelMixin } from '../../chattel/Chattel';
 import { MadeFromMixin } from '../../chattel/MadeFrom';
@@ -99,6 +102,7 @@ async function roundTrip<T extends Stuff>(
   await PersistableApi.capture(a);
   StuffApi.clearAll();
   makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
+  installV1QuantityMarshallers(); // a host with vitals reads quantities back
   const b = makeStuffAtPath(make, path);
   await PersistableApi.materialize(b);
   return b;
@@ -186,8 +190,17 @@ describe('WaterPlace → HaulOut', () => {
 });
 
 describe('Metabolic → Eating', () => {
+  // The vitals underneath persist quantities (one-clock D2 composes them).
+  beforeEach(() => {
+    Document.setMarshallerResolver(
+      (path) => StuffApi.findByTemplatePath(path) as never,
+      async (path) => StuffApi.findByTemplatePath(path) as never,
+    );
+    installV1QuantityMarshallers();
+  });
   class Eater extends PersistableMixin(
-    EatingMixin(MetabolicMixin(ContainerMixin(Idea))),
+    // A metabolism composes over a body's vitals (it chains their first aid, one-clock D2).
+    EatingMixin(MetabolicMixin(VitalsMixin(ContainerMixin(Idea)))),
   ) {}
 
   it("⭐ digestion's seven fields read back on an eating host", async () => {

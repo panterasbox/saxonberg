@@ -107,12 +107,12 @@ const JUROR_AGE_S = 10 * 365 * 86_400;
 declareFile({
   file: 'court.dirty.wire.test.ts',
   // `terminus` ships the Moderators' Guild a constable is hired from (hiring W4).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', ],
   dirtyReason: DIRTY_REASON,
 });
 
 /** The guild a constable is admitted to before the Constabulary appoints them (hiring W4). */
-const GUILD = '/stuff/idea/Organization/the-moderators-guild';
+const GUILD = '/guild/moderators';
 const CONSTABULARY = '/compact/constabulary';
 
 /**

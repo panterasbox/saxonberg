@@ -90,22 +90,28 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.AuthoringEvents]: { verb: 'wipe' },
   [Collections.Ballots]: {
-    verb: 'keep',
+    verb: 'wipe-except',
+    keep: {
+      wipedWithAccounts: null
+    },
     because:
-      'a nightly reset must never lose the ballots of a vote still open — ' +
-      'an advisory jury may stay open for days, and its ballots are ' +
-      'counted only when it ends — nor a closed vote\'s kept ballots, ' +
-      'which a recount reads',
+      'a nightly reset must never lose the ballots of a poll or a jury ' +
+      'still open — an advisory jury may stay open for days, and its ' +
+      'ballots are counted only when it ends — nor a closed one\'s kept ' +
+      'ballots, which a recount reads. A ballot on a legislature\'s vote ' +
+      'carries `wipedWithAccounts` and goes with the accounts it was cast ' +
+      'by (floor G18, D32)',
   },
   [Collections.BankAccounts]: { verb: 'wipe' },
   [Collections.BankLedger]: { verb: 'wipe' },
   [Collections.BankSupply]: { verb: 'wipe' },
   [Collections.Beliefs]: { verb: 'wipe' },
   [Collections.Blueprints]: { verb: 'wipe' },
-  [Collections.Channels]: { verb: 'wipe' },
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
   [Collections.Chronicles]: { verb: 'wipe' },
+  [Collections.Consumer]: { verb: 'wipe' },
+  [Collections.ConsumerEvents]: { verb: 'wipe' },
   [Collections.Content]: {
     verb: 'keep',
     because: 'the world itself; the seeder is insert-only and runs at boot',
@@ -125,21 +131,25 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.Diagnostics]: { verb: 'wipe' },
   [Collections.DispositionEvents]: { verb: 'wipe' },
   [Collections.Documents]: {
-    verb: 'keep',
+    verb: 'wipe-except',
+    keep: {
+      'data.wipedWithAccounts': null
+    },
     because:
       'every row is of a DECLARED document kind — an undeclared kind is ' +
-      'refused at the write (naming overhaul A1) — so the whole ' +
-      'collection is kept: pack-installed reference documents (emotes, ' +
-      'recipes, command views…), published press releases (the front door ' +
-      'reads them without an account), and the filed records (herds, ' +
-      'water rights, bills of lading, receipts, rate cards, maps) — a ' +
-      'record of something that happened, which nothing may erase because ' +
-      'a night went by.',
+      'refused at the write (naming overhaul A1) — so the collection is ' +
+      'kept: pack-installed reference documents (emotes, recipes, command ' +
+      'views…), published press releases (the front door reads them ' +
+      'without an account), the filed records (herds, water rights, bills ' +
+      'of lading, receipts, rate cards, maps) — a record of something ' +
+      'that happened, which nothing may erase because a night went by — ' +
+      'and every subject (Help, a law\'s, a player\'s). Except a document ' +
+      'marked `data.wipedWithAccounts`: the legislature\'s papers (a bill, ' +
+      'an election, a bill\'s subject) go with the accounts whose standing ' +
+      'weighed them (floor G18, D32).',
   },
-  [Collections.ForumBoards]: { verb: 'wipe' },
   [Collections.ForumEntries]: { verb: 'wipe' },
   [Collections.ForumEvents]: { verb: 'wipe' },
-  [Collections.ForumSubjects]: { verb: 'wipe' },
   [Collections.ForumVotes]: { verb: 'wipe' },
   [Collections.GoogleProfiles]: { verb: 'wipe' },
   [Collections.Groups]: { verb: 'wipe' },
@@ -187,11 +197,8 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.ParcelEvents]: { verb: 'wipe' },
   [Collections.Parcels]: { verb: 'wipe' },
-  [Collections.Participation]: { verb: 'wipe' },
-  [Collections.ParticipationEvents]: { verb: 'wipe' },
   [Collections.Parties]: { verb: 'wipe' },
   [Collections.PlayerFrames]: { verb: 'wipe' },
-  [Collections.Positions]: { verb: 'wipe' },
   [Collections.Renown]: { verb: 'wipe' },
   [Collections.RenownEvents]: { verb: 'wipe' },
   [Collections.StandingLedger]: {
@@ -204,11 +211,16 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.TwitchProfiles]: { verb: 'wipe' },
   [Collections.Users]: { verb: 'wipe' },
   [Collections.Votes]: {
-    verb: 'keep',
+    verb: 'wipe-except',
+    keep: {
+      wipedWithAccounts: null
+    },
     because:
-      'a nightly reset must never lose a vote, its ballots or its totals ' +
-      '— a jury\'s advice stands beside a verdict; the record is the ' +
-      'realm\'s, not the day\'s',
+      'a nightly reset must never lose a poll or a jury, its ballots or ' +
+      'its totals — a jury\'s advice stands beside a verdict; the record ' +
+      'is the realm\'s, not the day\'s. A legislature\'s vote (a bill\'s, an ' +
+      'election\'s) carries `wipedWithAccounts` and goes with the accounts ' +
+      'whose standing weighed it (floor G18, D32)',
   },
   [Collections.Wiki]: { verb: 'wipe' },
   [Collections.WikiRevisions]: { verb: 'wipe' },

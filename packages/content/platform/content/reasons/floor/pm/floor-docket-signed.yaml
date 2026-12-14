@@ -1,0 +1,5 @@
+# `bill` — recently: signed (§ The words).
+facts:
+  n: number
+says: "{{ n }} signed."
+topic: system

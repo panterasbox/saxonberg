@@ -1,0 +1,7 @@
+# To a bill's author: the Prime Minister vetoed it (G12) (§ The words).
+facts:
+  n: number
+  reason: text
+  executive: text
+says: "The {{ executive }} vetoed your bill {{ n }}: \"{{ reason }}\"."
+topic: system

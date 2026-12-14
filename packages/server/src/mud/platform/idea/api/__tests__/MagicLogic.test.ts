@@ -71,7 +71,6 @@ const SPELL_SEEDS_DIR = join(
   "../../../../../../../content/arcane-library/content/stuff/idea/magic/Spell",
 );
 
-const SCALE = 12;
 let real = 0;
 let seq = 0;
 

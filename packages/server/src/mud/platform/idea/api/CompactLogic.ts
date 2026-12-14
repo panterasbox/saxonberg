@@ -9,7 +9,7 @@ import { StuffApi } from "../../../api/stuff";
 import { StandingApi } from "../../../api/standing";
 import { ParcelApi } from "../../../api/parcel";
 import { GroupApi } from "../../../api/group";
-import { ChatApi } from "../../../api/chat";
+import { SubjectApi } from "../../../api/subject";
 import { PlayerApi } from "../../../api/player";
 import { ExecutionContextApi } from "../../../api/execution-context";
 import { EmploymentApi } from "../../../api/employment";
@@ -20,7 +20,7 @@ type OrganizationStuff = Stuff & Organization;
 import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
 import { User } from "../../../lib/identity/User";
 import { Refusal } from "../../../lib/errors";
-import { ConvictionApi } from "../../../api/conviction";
+import { VoteApi } from "../../../api/vote";
 import { PersistableApi } from "../../../api/persistable";
 import { Mixins } from "../../../lib/mixin";
 import type { Office } from "../../../lib/governance/Office";
@@ -32,7 +32,6 @@ import type {
   OfficeRefusal,
 } from "../../../lib/governance/Office";
 import type OfficeRegistry from "../registry/OfficeRegistry";
-import { AccessApi } from "../../../api/access";
 import { CommandApi } from "../../../api/command";
 import { EventApi } from "../../../api/event";
 import { Events, type OfficeChangedEvent } from "../../../lib/events";
@@ -137,7 +136,7 @@ async function characterName(playerId: string): Promise<string> {
   return typeof surname === "string" && surname ? `${given} ${surname}` : given;
 }
 
-/** The durable subject key a character's standing and positions are under. */
+/** The durable subject key a character's standing is under. */
 function identityPathOf(playerId: string): string {
   return `${TemplatePathPrefixes.avatar}${playerId}`;
 }
@@ -156,13 +155,15 @@ async function everyOffice(): Promise<Office[]> {
  * ⭐ The lock (D4): why the account's Compact character may not change now,
  * or `null` when it may. Seated in an APPOINTED office (the Prime
  * Minister's seat, held by rule, follows the designation, so it is not a
- * lock) — or holding a conviction position, which is an open vote.
+ * lock) — or the account holding a position on an open vote of the
+ * floor, whose ballot names this character as whose standing weighs it
+ * (floor D14).
  * The future character-deletion act asks the same question (D2).
  *
  * @nothing no seat and no open vote holds the designation: there is no
  * lock to name, and the caller goes on to designate.
  */
-async function compactLockOf(playerId: string): Promise<Refusal | null> {
+async function compactLockOf(playerId: string, accountKey: string): Promise<Refusal | null> {
   const name = await characterName(playerId);
   const reg = lookupOfficeRegistry();
   if (reg) {
@@ -177,10 +178,8 @@ async function compactLockOf(playerId: string): Promise<Refusal | null> {
       }
     }
   }
-  // ⭐ The account's Compact character may not be the body acting
-  // (privacy-holes W4): the world's read, and only "has it open stakes" leaves.
-  const open = await AccessApi.asWorld('compact', async () => (await ConvictionApi.positionsOf(identityPathOf(playerId))).length > 0);
-  if (open) return new Refusal("compact-vote-open", { name });
+  // ⭐ Only "does it hold one" leaves the vote substrate — never which, or how.
+  if (await VoteApi.holdsOpenPosition(accountKey)) return new Refusal("compact-vote-open", { name });
   return null;
 }
 
@@ -243,12 +242,14 @@ async function designateImpl(
   const current = user.compactCharacterId();
   if (current === target) return new Refusal("compact-unchanged", { name });
   if (current !== null) {
-    const lock = await compactLockOf(current);
+    const lock = await compactLockOf(current, `account:${String(user._id ?? "")}`);
     if (lock) return lock;
   }
   user.setCompactCharacter(target);
   await user.save();
   restampLiveAccounts(user, subject);
+  // ⭐ The consumer grant follows the Compact character (floor G22, D29).
+  await StandingApi.regrant("consumer", `account:${String(user._id ?? "")}`, identityPathOf(target));
   // The capital ledger answers the account's holders to its Compact
   // character: a new one carries the account's capital (capital-faucet D4).
   await StandingApi.accountChanged(String(user._id ?? ""));
@@ -363,6 +364,46 @@ async function assignOfficeImpl(
 }
 
 /**
+ * ⭐ Floor D27 — a house seats the Speaker it elected: the Compact-character
+ * check and the write (`seatImpl`), then the announcement with the
+ * elected-seating row — the one emitter of `Events.OfficeChanged`, as for
+ * every office change (E5). An appointed seat reaching here is a defect.
+ */
+async function seatElectedImpl(
+  officeKey: string,
+  playerId: string,
+  bodyPath: string,
+  electedBy: string,
+  seatTitle: string
+): Promise<OfficeAssignResult> {
+  const reg = lookupOfficeRegistry();
+  const office = await officeOf(officeKey);
+  if (!reg || !office) return noSuchOffice(officeKey);
+  if (office.getAppointedBy() !== null) {
+    throw new Error(`CompactApi.seatElected: ${officeKey} is appointed, not elected`);
+  }
+  // ⭐⭐ D213 (floor audit #1): only the body the office's row names seats
+  // it — the floor refuses such a body when it reads it, and this is the
+  // second lock, at the seating itself.
+  if (office.getElectedIn() !== bodyPath) {
+    throw new Error(
+      `CompactApi.seatElected: ${officeKey} is elected in ${office.getElectedIn() ?? "no body"}, not ${bodyPath}`
+    );
+  }
+  const id = playerId.trim();
+  const result = await seatImpl(reg, id, officeKey);
+  if (result.ok && result.changed) {
+    await announce(office, id, "office-ticker-elected", {
+      body: electedBy,
+      name: await characterName(id),
+      office: office.getDisplayName(),
+      seat: seatTitle,
+    });
+  }
+  return result;
+}
+
+/**
  * ⭐ D6 — an office changed hands: word the ticker's line from its row and
  * put it on the world-wide bus (the owner: *"this is something that should
  * go out far and wide"*). The appointment act's alone — the harness's
@@ -372,7 +413,7 @@ async function assignOfficeImpl(
 async function announce(
   office: Office,
   holderPlayerId: string | null,
-  row: "office-ticker-appointed" | "office-ticker-vacant",
+  row: "office-ticker-appointed" | "office-ticker-vacant" | "office-ticker-elected",
   facts: Record<string, string>
 ): Promise<void> {
   const worded = await CommandApi.wordReason(row, facts);
@@ -536,9 +577,13 @@ function organizationOf(
   return org && MixinApi.isOrganization(org) ? org : null;
 }
 
-/** The committee channel's well-known name for a committee. */
-function channelNameFor(committee: CommitteeView): string {
-  return `${committee.name}-committee`;
+/**
+ * ⭐ The committee channel's path (the floor build, G2):
+ * `/compact/committees/<name>`, the committee's name as one path word.
+ */
+function channelPathFor(committee: CommitteeView): string {
+  const leaf = committee.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return `/compact/committees/${leaf || 'committee'}`;
 }
 
 /**
@@ -641,9 +686,8 @@ export class CompactLogic extends ApiLogic {
   ): Promise<CommitteeChannelView | null> {
     const committee = await committeeOfImpl(path);
     if (!committee || committee.kind === "organization") return null;
-    const name = channelNameFor(committee);
-    const channel = await ChatApi.resolveByName(name);
-    return channel ? { name } : null;
+    const channelPath = channelPathFor(committee);
+    return (await SubjectApi.subjectAt(channelPath)) ? { name: channelPath } : null;
   }
 
   // ─────────────────────── the office face ───────────────────────
@@ -746,6 +790,18 @@ export class CompactLogic extends ApiLogic {
     return assignOfficeImpl(playerId, officeKey);
   }
 
+  /** See {@link CompactApi.seatElected}. */
+  @CallSecurity(CompactApiCallers)
+  public async seatElected(
+    officeKey: string,
+    playerId: string,
+    bodyPath: string,
+    electedBy: string,
+    seatTitle: string
+  ): Promise<OfficeAssignResult> {
+    return seatElectedImpl(officeKey, playerId, bodyPath, electedBy, seatTitle);
+  }
+
   /**
    * See {@link CompactApi.assignOfficeForTest}: the Compact-character
    * check and the write — no appointer, no announcement.
@@ -802,14 +858,17 @@ export class CompactLogic extends ApiLogic {
     const committee = await committeeOfImpl(path);
     // An organization's channel is its own concern — none minted here.
     if (!committee || committee.kind === "organization") return null;
-    const name = channelNameFor(committee);
-    const existing = await ChatApi.resolveByName(name);
-    if (existing) return { name };
-    // The mint is an act, so its actor derives from execution context —
-    // never a parameter. No acting command → no mint (reads stay pure).
-    const giver = ExecutionContextApi.getCurrentCommandContext()?.commandGiver;
-    if (!giver) return null;
-    await ChatApi.createBoundChannel(giver, name, committee.groupRef);
-    return { name };
+    const channelPath = channelPathFor(committee);
+    if (await SubjectApi.subjectAt(channelPath)) return { name: channelPath };
+    // The mint is an act: no acting command → no mint (reads stay pure).
+    if (!ExecutionContextApi.getCurrentCommandContext()?.commandGiver) return null;
+    // A subject the Compact keeps for the committee: chat lit, private, read
+    // by the committee's group (D22).
+    await SubjectApi.makeFor(
+      channelPath,
+      { title: `${committee.name}-committee`, surfaces: { 'open-chat': {} } },
+      { mode: 'private', allow: [committee.groupRef] },
+    );
+    return { name: channelPath };
   }
 }

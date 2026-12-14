@@ -17,7 +17,7 @@ import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/_
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import Fish from '../agent/Fish';
 
-let real = 100_000;
+let clockS = 1_200;
 const augment = (f: Fish, text = 'A fish.'): string =>
   (Fish as unknown as { markupAugmenters: Array<(t: string, h: Stuff, v: Stuff) => string> }).markupAugmenters.reduce(
     (t, a) => a(t, f as unknown as Stuff, f as unknown as Stuff),
@@ -29,8 +29,8 @@ beforeEach(() => {
   installV1QuantityMarshallers();
   makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
   WorldClockApi._resetForTesting();
-  real = 100_000;
-  WorldClockApi._setNowProviderForTesting(() => real);
+  clockS = 1_200;
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
 });
 afterEach(() => {
   WorldClockApi._resetForTesting();
@@ -85,7 +85,7 @@ describe('the turned line', () => {
     f.setLifecycleState('dead');
     f.markDeceasedAt(WorldClockApi.getNow().rawValue());
     expect(augment(f)).toMatch(/It is dead, and fresh\./);
-    real += (3 * 86_400 / 12) * 1000; // three game-days
+    clockS += 3 * 86_400; // three game-days
     expect(augment(f)).toMatch(/turned|rotten|beginning to turn/);
     expect(augment(f)).not.toMatch(/\d/);
   });

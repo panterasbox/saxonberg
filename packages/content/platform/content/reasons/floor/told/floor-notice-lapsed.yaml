@@ -1,0 +1,5 @@
+# To a bill's author: it lapsed (G12) (§ The words).
+facts:
+  n: number
+says: "Your bill {{ n }} lapsed."
+topic: system

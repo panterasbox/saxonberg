@@ -22,12 +22,14 @@ import TestHarnessAfflictController from '../TestHarnessAfflictController';
 import TestHarnessSpeciesController from '../TestHarnessSpeciesController';
 import TestHarnessRemoveController from '../TestHarnessRemoveController';
 import TestHarnessStandingHistoryController from '../TestHarnessStandingHistoryController';
-import TestHarnessBodyController from '../TestHarnessBodyController';
-import TestHarnessBodyWoundController from '../TestHarnessBodyWoundController';
-import TestHarnessBodySeverController from '../TestHarnessBodySeverController';
-import TestHarnessBodyKillController from '../TestHarnessBodyKillController';
+import TestHarnessBodyController from '../body/TestHarnessBodyController';
+import TestHarnessBodyWoundController from '../body/TestHarnessBodyWoundController';
+import TestHarnessBodySeverController from '../body/TestHarnessBodySeverController';
+import TestHarnessBodyKillController from '../body/TestHarnessBodyKillController';
 import TestHarnessDaylightPinController from '../TestHarnessDaylightPinController';
 import TestHarnessDaylightUnpinController from '../TestHarnessDaylightUnpinController';
+import TestHarnessBodyDyingController from '../body/TestHarnessBodyDyingController';
+import TestHarnessSoilMoistureController from '../TestHarnessSoilMoistureController';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { CommandApi } from '../../../../../../api/command';
@@ -94,6 +96,8 @@ describe('testharness controllers', () => {
     'body-kill': TestHarnessBodyKillController,
     'daylight-pin': TestHarnessDaylightPinController,
     'daylight-unpin': TestHarnessDaylightUnpinController,
+    'body-dying': TestHarnessBodyDyingController,
+    'soil-moisture': TestHarnessSoilMoistureController,
   } as const;
   const run = (m: Record<string, unknown>) => {
     const Ctrl = BY_WORD[m.subcommand as keyof typeof BY_WORD];
@@ -266,6 +270,33 @@ describe('testharness controllers', () => {
       expect(said.join('\n')).toMatch(/a cow is dead/);
     });
 
+    it('⭐ `body-dying <body> <cause>` forwards the bound body and says whether the window opened (one-clock W7)', async () => {
+      const wren = { name: 'Wren', stuffId: 'w1' };
+      const st = vi.spyOn(TestHarnessApi, 'stageDying').mockResolvedValueOnce({
+        body: 'Wren', asked: 'thirst', dying: true, cause: 'dehydration', remainingS: 3600,
+      });
+      await run({ subcommand: 'body-dying', target: { stuff: wren }, cause: 'thirst' });
+      expect(st).toHaveBeenCalledWith('#w1', 'thirst');
+      expect(said.at(-1)).toBe('Wren is dying of dehydration — 3600s left.');
+      st.mockResolvedValueOnce({ body: 'Wren', asked: 'hypothermia', dying: false, cause: null, remainingS: null });
+      await run({ subcommand: 'body-dying', target: { stuff: null, raw: 'Wren' }, cause: 'hypothermia' });
+      expect(st).toHaveBeenLastCalledWith('Wren', 'hypothermia');
+      expect(said.at(-1)).toBe('Wren is not dying — no hypothermia window opened.');
+      // A refusal comes back in its own words.
+      st.mockRejectedValueOnce(new Error("testharness body-dying: 'Wren' does not breathe"));
+      await run({ subcommand: 'body-dying', target: { stuff: wren }, cause: 'asphyxiation' });
+      expect(rejected()?.reason).toBe('test-refused');
+      expect(rejected()?.detail).toMatch(/does not breathe/);
+    });
+
+    it('⭐ `soil-moisture <pot> <fraction>` forwards the pot and the number (one-clock W7)', async () => {
+      const pot = { name: 'a small clay pot', stuffId: 'p1' };
+      const sm = vi.spyOn(TestHarnessApi, 'setSoilMoisture').mockResolvedValue({ pot: 'a small clay pot', fraction: 0, pct: 0 });
+      await run({ subcommand: 'soil-moisture', target: { stuff: pot }, amount: '0' });
+      expect(sm).toHaveBeenCalledWith('#p1', 0);
+      expect(said.at(-1)).toBe("a small clay pot's soil moisture — 0%.");
+    });
+
     it('`daylight-pin <fraction>` / `daylight-unpin` hold and release the day', async () => {
       const pin = vi.spyOn(TestHarnessApi, 'pinDaylight').mockImplementation(async (f) => ({ pin: f, bodies: 0 }));
       await run({ subcommand: 'daylight-pin', amount: '0.35' });
@@ -360,16 +391,27 @@ describe('testharness controllers', () => {
     });
 
     it('⭐ body · body-wound · body-sever · body-kill · daylight-pin (organism-biology D16)', () => {
-      expect(bind('testharness body cow perceiving Mara').controller).toBe(`${P}TestHarnessBodyController`);
+      expect(bind('testharness body cow perceiving Mara').controller).toBe(`${P}body/TestHarnessBodyController`);
       const w = bind('testharness body-wound wolf body.head.eye.left point 2');
-      expect(w.controller).toBe(`${P}TestHarnessBodyWoundController`);
+      expect(w.controller).toBe(`${P}body/TestHarnessBodyWoundController`);
       expect(w.model).toMatchObject({ part: 'body.head.eye.left', channel: 'point', amount: '2' });
-      expect(bind('testharness body-sever crab body.claw.left').controller).toBe(`${P}TestHarnessBodySeverController`);
-      expect(bind('testharness body-kill cow').controller).toBe(`${P}TestHarnessBodyKillController`);
+      expect(bind('testharness body-sever crab body.claw.left').controller).toBe(`${P}body/TestHarnessBodySeverController`);
+      expect(bind('testharness body-kill cow').controller).toBe(`${P}body/TestHarnessBodyKillController`);
       expect(bind('testharness daylight-pin 0.35').model).toMatchObject({ amount: '0.35' });
       expect(bind('testharness daylight-unpin').controller).toBe(`${P}TestHarnessDaylightUnpinController`);
       // ⛔ A channel that is not one is refused by the view's enum slot.
       expect(() => bind('testharness body-wound wolf body.head bite 2')).toThrow();
+    });
+
+    it('⭐ body-dying · soil-moisture (one-clock W7)', () => {
+      const d = bind('testharness body-dying wren exsanguination');
+      expect(d.controller).toBe(`${P}body/TestHarnessBodyDyingController`);
+      expect(d.model).toMatchObject({ cause: 'exsanguination' });
+      // ⛔ A crisis that is not one is refused by the view's enum slot.
+      expect(() => bind('testharness body-dying wren boredom')).toThrow();
+      const m = bind('testharness soil-moisture pot 0.25');
+      expect(m.controller).toBe(`${P}TestHarnessSoilMoistureController`);
+      expect(m.model).toMatchObject({ amount: '0.25' });
     });
 
     it('standing-history', () => {

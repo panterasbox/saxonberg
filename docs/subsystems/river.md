@@ -296,7 +296,7 @@ is told the next boat otherwise; the house's ferryman is never held to it,
 and his brain brings her over as soon as she is WANTED at the other landing
 — boarding called there, or its next departure within a crossing and the
 boarding window (`FerryService.wantedAt`; waiting for boarding to open was
-too late, a ten-minute window being under a minute at 12×) — and takes her
+too late, a ten-minute window being about two real minutes at 4.25×) — and takes her
 across at the departure. Out of its hours and season the service is on call and the
 bell rules. Nesbit's market boat runs at six and seven from the towpath; a
 second timetabled ferry is a second row.

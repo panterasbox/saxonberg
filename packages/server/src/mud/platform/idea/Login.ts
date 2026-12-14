@@ -62,6 +62,12 @@ import { SpeciesApi } from '../../api/species';
 import { ModerationApi } from '../../api/moderation';
 import { CourtApi } from '../../api/court';
 import { CommandApi } from '../../api/command';
+import { GrammarApi } from '../../api/grammar';
+import type { StoredRosterBody } from '../../api/player';
+import type { HostPlacement } from '../../lib/persistence/PersistenceSlice';
+
+/** One roster card's source (#303): a resident body, or a record. */
+type RosterBody = { live: Avatar } | { stored: StoredRosterBody };
 
 /** Random element of an array (undefined when empty). */
 function pickRandom<T>(arr: readonly T[]): T | undefined {
@@ -235,18 +241,18 @@ export default class Login extends LoginBase {
       return;
     }
 
-    const avatars = await PlayerApi.loadAvatarsForUser(interactive.getUser());
-    this.rosterBodies = avatars;
-
-    if (avatars.length === 0) {
+    const user = interactive.getUser();
+    if (user.playerIds.length === 0) {
       // New user (empty roster) → create a character via char-gen.
       await this.enterCharGen();
       return;
     }
 
     // Returning user → character-select roster. Login stays alive; the
-    // `play <playerId>` verb performs the handoff + destruct.
-    await this.presentRoster(avatars);
+    // `play <playerId>` verb performs the handoff + destruct. ⭐ Nothing is
+    // stood up to describe it (#303): a resident body is read live, every
+    // other off its record; only the pick materializes.
+    await this.presentRoster(await this.rosterBodiesFor(user));
   }
 
   /**
@@ -489,8 +495,8 @@ export default class Login extends LoginBase {
       return true;
     }
 
-    const avatars = await PlayerApi.loadAvatarsForUser(user);
-    const restored = avatars.find((a) => a.getPlayerId() === playerId);
+    // ⭐ Only the chosen body is stood up (#303).
+    const restored = await PlayerApi.loadAvatarForUser(user, playerId);
     if (!restored) return false;
     // An identity between bodies comes back as a shade, not as a fresh
     // body — logging out is not an escape hatch from death. Returns the
@@ -508,22 +514,55 @@ export default class Login extends LoginBase {
   }
 
   /**
+   * ⭐ The roster's bodies, in `user.playerIds` order, with NOTHING stood up
+   * (#303): a resident body (multiplexing, a linkdead return, a sign-out
+   * still settling) is claimed and read live, exactly as before; every other
+   * is read off its last record. A cold restore stands the body's whole
+   * surroundings up first — a minute at character select, measured — so the
+   * pick is the one materialize.
+   */
+  private async rosterBodiesFor(user: User): Promise<RosterBody[]> {
+    const out: RosterBody[] = [];
+    for (const playerId of user.playerIds) {
+      const live = PlayerApi.findAvatarByPlayerId(playerId);
+      if (live && !live.isDestroyed()) {
+        // A body on its way out comes back: this login has it now (D30).
+        live.claimForLogin();
+        this.rosterBodies.push(live);
+        out.push({ live });
+        continue;
+      }
+      const stored = await PlayerApi.storedRosterBodyOf(playerId);
+      // A character with no record has never been captured: it logs in on
+      // the seed's defaults, so the roster names it by nothing but its id.
+      out.push({
+        stored: stored ?? {
+          playerId,
+          fullName: '',
+          speciesPath: null,
+          shortDescription: '',
+          lastSeen: undefined,
+          place: null,
+        },
+      });
+    }
+    return out;
+  }
+
+  /**
    * Emit the character-select roster frame. Login stays alive awaiting
    * a `play <playerId>` (or `embody` to create a new character).
    */
-  private async presentRoster(avatars: Avatar[]): Promise<void> {
-    const characters: CharGenRosterEntry[] = avatars.map((a) => ({
-      playerId: a.getPlayerId(),
-      name: a.getFullName(),
-      species: a.getSpecies()?.getCommonNames()[0] ?? "unknown",
-      description: a.getShortDescription?.() ?? "",
-      ...this.rosterFigures(a),
-    }));
+  private async presentRoster(bodies: RosterBody[]): Promise<void> {
+    const characters: CharGenRosterEntry[] = [];
+    for (const body of bodies) {
+      characters.push('live' in body ? this.liveEntry(body.live) : await this.storedEntry(body.stored));
+    }
     const payload: CharGenRosterPayload = { characters };
     // ⭐ Which card is the account's face in the Compact (front-page-sources D13).
     const compactPlayerId = this.interactive.getUser().compactCharacterId();
     if (compactPlayerId) payload.compactPlayerId = compactPlayerId;
-    const account = this.accountFigures(avatars);
+    const account = this.accountFigures();
     if (account) payload.account = account;
     // The roster header names the PERSON — this screen's subject is the
     // account, not any one character on it.
@@ -534,6 +573,86 @@ export default class Login extends LoginBase {
       .toSelf(Mml.compose`Choose a character, or create a new one.`)
       .payload(payload)
       .send();
+  }
+
+  /** A resident body's roster entry, read live (unchanged by #303). */
+  private liveEntry(a: Avatar): CharGenRosterEntry {
+    return {
+      playerId: a.getPlayerId(),
+      name: a.getFullName(),
+      species: a.getSpecies()?.getCommonNames()[0] ?? "unknown",
+      description: a.getShortDescription(),
+      ...this.rosterFigures(a),
+    };
+  }
+
+  /**
+   * ⭐ A body that is not resident, off its record (#303) — the same fields
+   * `liveEntry` reads, from where the live body would have read them. The
+   * practice digest is the one figure omitted: it is a fold over the live
+   * owner, and a body just restored had not folded it either.
+   */
+  private async storedEntry(b: StoredRosterBody): Promise<CharGenRosterEntry> {
+    let species: Species | null = null;
+    if (b.speciesPath) {
+      try {
+        species = await StuffApi.singleton<Species>(b.speciesPath);
+      } catch (err) {
+        // @quiet the roster line degrades to no species; the sign-in must still complete (logged).
+        console.warn(`Login.storedEntry: species '${b.speciesPath}' did not stand`, err);
+      }
+    }
+    const entry: CharGenRosterEntry = {
+      playerId: b.playerId,
+      name: b.fullName,
+      species: species?.getCommonNames()[0] ?? "unknown",
+      description: b.shortDescription,
+    };
+    try {
+      if (b.lastSeen !== undefined) entry.lastSeen = b.lastSeen;
+      entry.playStanding = StandingApi.bandOf(Avatar.getTemplatePath(b.playerId), "consumer").name;
+      if (species) {
+        const binomial = species.getBinomial();
+        if (binomial) entry.binomial = binomial;
+        const plate = species.getIllustration();
+        if (plate) entry.portrait = plate;
+      }
+      const where = await this.storedPlaceName(b.place);
+      if (where) entry.lastLocation = where;
+    } catch (err) {
+      // Same rule as `rosterFigures`: a roster that throws is a login the
+      // player cannot complete. Degrade to the four base fields.
+      // @quiet a roster that throws is a login the player cannot complete (logged).
+      console.warn(`Login.storedEntry: figures for ${b.playerId} degraded`, err);
+    }
+    return entry;
+  }
+
+  /**
+   * Where a record says the body stands, as the live place presents itself:
+   * the place itself when it is standing, else its row's identity — a
+   * proper name, else its authored description in its register (the
+   * `presentationPhrase` ladder's rungs 2 and 3, the ones a place has).
+   * Nothing is stood up to answer.
+   *
+   * @nothing no place is recorded, or its row is gone.
+   */
+  private async storedPlaceName(place: HostPlacement | null): Promise<string | null> {
+    const path = place?.container ?? place?.startLocation;
+    if (!path) return null;
+    const live = StuffApi.findByTemplatePath(path);
+    if (live && !live.isDestroyed()) return live.getPresentation();
+    const row = await Template.findByPath(path);
+    if (!row) return null;
+    const data = row.data as Record<string, unknown>;
+    if (typeof data.name === "string" && data.name.trim() !== "") {
+      return GrammarApi.properPhrase(data.name).render();
+    }
+    if (typeof data.shortDescription === "string" && data.shortDescription.trim() !== "") {
+      const register = GrammarApi.isRegister(data.register) ? data.register : "indefinite";
+      return GrammarApi.phrase(data.shortDescription, register).render();
+    }
+    return null;
   }
 
   /**
@@ -567,9 +686,9 @@ export default class Login extends LoginBase {
    * W3): the same roll-up the Capital House count reads, sent for every
    * account — dormant until it has given.
    */
-  private accountFigures(avatars: Avatar[]): AccountStandingPayload | undefined {
+  private accountFigures(): AccountStandingPayload | undefined {
     try {
-      const subjects = avatars[0]?.getAccountSubjects();
+      const subjects = this.interactive.getUser().accountSubjects();
       if (!subjects) return undefined;
       const make = StandingApi.standingForAccount(
         subjects.subject,

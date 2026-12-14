@@ -66,9 +66,7 @@ declareFile({
     'platform',
     'base-library',
     'generic-objects',
-    'rejection',
-    'terminus',
-    'hearts-delight',
+    'test-fixtures',
     'trade-smelting',
     'trade-smithing',
     'trade-carpentry',
@@ -78,8 +76,7 @@ declareFile({
     'trade-dairying',
     'trade-chandlery',
     'trade-rubber',
-    'world-seed',
-  ],
+    ],
   dirtyReason: DIRTY_REASON,
 });
 

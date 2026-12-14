@@ -1,0 +1,3 @@
+# `election stand`, `close`, `keep` while the seat is held (§ The words).
+says: "The seat is held."
+topic: shell.error

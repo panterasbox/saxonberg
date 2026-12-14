@@ -49,7 +49,7 @@ function org(path: string) {
     getName: () => path,
     getPresentation: () => path,
     getAppointingAuthority: () => ({ kind: "office", office }) as PrincipalRef,
-    employs: () => false,
+    employsAsStaff: () => false,
     hasProprietor: async (a: Stuff) => a === pm,
     opensBooksTo: async (a: Stuff) => a === pm,
   };

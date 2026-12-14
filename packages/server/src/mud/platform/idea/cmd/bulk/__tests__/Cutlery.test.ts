@@ -40,6 +40,7 @@ import type { MqlManyResult, MqlOneResult } from "../../../../../api/mql";
 import { METABOLIC_DEFAULTS } from "../../../../../lib/metabolism/Metabolic";
 import { UTENSIL_KINDS } from "../../../../../lib/bulk/Cutlery";
 import { MetabolicMixin } from "../../../../../lib/metabolism/Metabolic";
+import { VitalsMixin } from "../../../../../lib/vitals/Vitals";
 import { EatingMixin } from "../../../../../lib/metabolism/Eating";
 import { Idea } from "../../../../../lib/stuff/Idea";
 import { existsSync } from "fs";
@@ -252,7 +253,7 @@ describe('⚠⚠ the verbs are actually AFFORDED (the binder, not the controller
     // ⭐ `eat` is the eater's (EatingMixin), `vomit` digestion's
     // (MetabolicMixin) — controllers-are-io D6.
     expect(selfOf(EatingMixin(Idea))).toContain('platform/cmd/bulk/eat.yaml');
-    expect(selfOf(MetabolicMixin(Idea))).toContain('platform/cmd/bulk/vomit.yaml');
+    expect(selfOf(MetabolicMixin(VitalsMixin(Idea)))).toContain('platform/cmd/bulk/vomit.yaml');
   });
 
   it('…and the shipped views those names point at exist', () => {

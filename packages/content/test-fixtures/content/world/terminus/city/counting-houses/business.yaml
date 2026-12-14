@@ -1,0 +1,78 @@
+# The Goodkin branch Business — a bank is a Business whose product is banking
+# (the budget.yaml precedent). Its own operating account (bank-banks-with-
+# itself: held at its own branch via ensureVenueAccount), staff on a roster (=
+# the branch's hours), a P&L. No local proprietor — corpo-owned, the corpo is
+# the parent above; Wenna and Halloran are both salaried employees (the roster
+# settles their wages at each shift boundary from the branch account).
+#
+# operatingLocations points at the BankCounter fixture, so
+# EmploymentApi.ensureOperatorAt(<counter>) stands this up lazily (fee income +
+# wages share the one account keyed on this Business path) and the Attendant /
+# banking layers resolve the branch here.
+#
+# The banking affiliation (corpoKey: goodkin) lives on the BankCounter fixture,
+# NOT here — a Business has no corpoKey (the map convention).
+extends: /corpo/goodkin/idea/kind/branch
+data:
+  # What the branch calls itself on paper — the lender's name on every loan
+  # it holds (`bank book`: *Goodkin holds: …*). Unnamed, a Business
+  # presents as "something", and so did the bank.
+  name: "Goodkin"
+  # Goodkin's committee appoints, the corpo is the parent, it is
+  # chartered and banks at itself: the branch kind (corpo-goodkin).
+  positions:
+    - key: teller
+      hiring: on-the-spot
+      noun: teller
+      label: working the Goodkin counter
+      wageRate: 5
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/blazer
+    - key: officer
+      hiring: on-the-spot
+      noun: officer
+      label: hosting the Goodkin Circle
+      wageRate: 6
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/blazer
+    # ⭐ The man on the arch (cleanliness D29) — he judges only on shift.
+    - key: doorman
+      hiring: on-the-spot
+      noun: doorman
+      label: on the Goodkin door
+      wageRate: 3
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /lib/behavior/doorman
+          trigger: arrival
+          config:
+            greets:
+              - "Good day to you."
+            regardAdmits: 60
+            dressCode:
+              turnsAway:
+                - { outer: [apron, smock, overall, overalls], where: torso, say: "Not in your working clothes, if you please. The Circle is through here." }
+                - { soiledAbove: marked, say: "I'm afraid not in that state. There's a bathhouse off the market." }
+                - { bare: [torso], say: "Not like that. Put something on." }
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/greatcoat
+  rosterSlots:
+    - positionKey: teller
+      assignee: /world/terminus/city/counting-houses/agent/teller
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
+    - positionKey: officer
+      assignee: /world/terminus/city/counting-houses/agent/officer
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
+    - positionKey: doorman
+      assignee: /world/terminus/city/counting-houses/agent/doorman
+      station: /world/terminus/city/counting-houses/banking-hall
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
+  operatingLocations:
+    - /world/terminus/city/counting-houses/bank-counter

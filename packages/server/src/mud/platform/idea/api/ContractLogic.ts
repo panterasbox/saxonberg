@@ -18,6 +18,7 @@ import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { StuffApi } from "../../../api/stuff";
 import LedgerEntry from "../../../lib/banking/LedgerEntry";
+import { Terms } from "../../../lib/banking/Terms";
 import { Template } from "../../../lib/stuff/Template";
 import { Zone } from "../../../lib/zone/Zone";
 import Locality from "../Locality";
@@ -58,6 +59,7 @@ import { ContainmentApi } from "../../../api/containment";
 import { DocumentApi } from "../../../api/document";
 import { AccessApi } from "../../../api/access";
 import { GrammarApi } from "../../../api/grammar";
+import { EARTH_LIKE } from "../../../lib/time/CelestialProfile";
 import type { Bank } from "../../../lib/banking/Bank";
 import type { Container } from "../../../lib/spatial/Container";
 import type { Containable } from "../../../lib/spatial/Containable";
@@ -997,8 +999,8 @@ function originOfPoster(poster: Stuff): string {
 
 /* ═══════════════════ the credit face (economic bootstrap) ═══════════════════ */
 
-/** Game-seconds in a game-year (the calendar's 360-day year at 86,400 game-s a day). */
-const GAME_YEAR_S = 360 * 86_400;
+/** Game-seconds in a game-year (the calendar's own year). */
+const GAME_YEAR_S = EARTH_LIKE.yearLengthDays * EARTH_LIKE.dayLengthSeconds;
 /** The Treasury organization — the Note's counterparty, the standing facility's lender. */
 const TREASURY_PATH = "/compact/treasury";
 /** The papers directory every instrument files under. */
@@ -1146,7 +1148,7 @@ function faceOf(record: ContractRecord): string {
     lines.push(
       `A loan. ${labelOfParty(record.issuer)} owes ${labelOfParty(record.holder ?? record.issuer)}.`,
       `Principal: ${money(t.principalMinor)}${t.rung === "opening" ? " — the Treasury's standing advance on a new house's first account" : ""}.`,
-      `Rate: ${t.ratePerGameYear > 0 ? `${percentInWords(t.ratePerGameYear)} per cent a game-year (a real month)` : "none"}.`,
+      `Rate: ${t.ratePerGameYear > 0 ? Terms.free().describeRatePerGameYear(t.ratePerGameYear) : "none"}.`,
       `Repaid as ${percentInWords(t.share)} per cent of each inflow to the borrower's account until principal and interest are cleared. No due date.`,
       `Secured by ${secured}.`,
       `Default: no inflows for the Schedule's horizon while a balance is outstanding; the lender may then act on the security. Nothing chases the borrower beyond it.`,

@@ -14,7 +14,7 @@ import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRequire } from 'module';
 import { dirname, join, relative } from 'path';
-import { readFileSync, readdirSync } from 'fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync } from 'fs';
 import YAML from 'yaml';
 import { PackApi } from '../../../../api/pack';
 import type { PackReconcileResult } from '../../../../api/pack';
@@ -30,10 +30,35 @@ import {
   cleanupPacks,
 } from './pack-harness';
 
-const ROOT = dirname(
-  createRequire(import.meta.url).resolve('@saxonberg/content-newbie-wilds/package.json'),
+// ⭐ The newbie-wilds pack folded into `test-fixtures` (launch-world-fold
+// W1). Its rows are still real, so this test rebuilds the old pack in a
+// tmp dir from them — the installer is still proven on real content, and
+// the subject is still the frontier's own rows, not the whole test world.
+const FIXTURES = join(
+  dirname(createRequire(import.meta.url).resolve('@saxonberg/content-test-fixtures/package.json')),
+  'content',
 );
-const CONTENT = join(ROOT, 'content');
+const CONTENT = FIXTURES;
+
+/** The old newbie-wilds pack, rebuilt from its folded rows. */
+function wildsPack(): string {
+  const root = writePack('newbie-wilds', [], {
+    dependsOn: ['generic-objects', 'platform'],
+    manifest: {
+      requires: {
+        groups: [{ name: 'newbie-wilds', purpose: "the frontier's own body" }],
+        title: [{ extent: '/world/newbie-wilds', holder: { group: 'newbie-wilds' } }],
+      },
+    },
+  });
+  cpSync(join(FIXTURES, 'world', 'newbie-wilds'), join(root, 'content', 'world', 'newbie-wilds'), { recursive: true });
+  mkdirSync(join(root, 'content', 'stuff', 'idea', 'Watercourse'), { recursive: true });
+  cpSync(
+    join(FIXTURES, 'stuff', 'idea', 'Watercourse', 'steading.yaml'),
+    join(root, 'content', 'stuff', 'idea', 'Watercourse', 'steading.yaml'),
+  );
+  return root;
+}
 
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
@@ -108,7 +133,7 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
         },
       },
     });
-    const results = await PackApi.install([platform, parent, ROOT]);
+    const results = await PackApi.install([platform, parent, wildsPack()]);
     return results.find((x) => x.packId === 'newbie-wilds')!;
   };
   /** The pack's own rows — the parent stand-in is not one of them. */
@@ -152,7 +177,7 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
         });
       }
     };
-    walk(join(CONTENT, 'world'));
+    walk(join(CONTENT, 'world', 'newbie-wilds'));
     expect(n).toBe(35);
 
     const r = await withParent();
@@ -163,8 +188,9 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
     expect(ownRows().every((row) => String(row._id).startsWith('seed-') && !row.sourcePack)).toBe(true);
   });
 
-  it('is discovered among the shipped packs', async () => {
+  it('ships in test-fixtures, and is no longer a pack of its own', async () => {
     const ids = (await PackApi.discoverPacks()).map((m) => m.id).sort();
-    expect(ids).toContain('newbie-wilds');
+    expect(ids).toContain('test-fixtures');
+    expect(ids).not.toContain('newbie-wilds');
   });
 });

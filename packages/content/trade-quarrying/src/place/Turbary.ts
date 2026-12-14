@@ -53,8 +53,7 @@ import { OpenWorkingMixin } from '../lib/OpenWorking';
  * Metres of peat a fully drained moss loses per game-day, at full drainage.
  *
  * ⭐ Slow, and it has to be: a real drained fen subsides a centimetre or two a
- * year for decades. At the shipped scale a game day is two real hours, so
- * 0.004 m/day is a metre of peat in about 250 game days of maintained drains —
+ * year for decades. In game days, 0.004 m/day is a metre of peat in about 250 game days of maintained drains —
  * a season's work destroying a generation's fuel, which is the right shape for
  * the lesson and is exactly what happened to the fens.
  */
@@ -95,7 +94,7 @@ export default class Turbary extends TurbaryBase {
   /**
    * How much peat is left, in metres: what the column says minus what was cut
    * minus what oxidised. ⭐ Reconciles on read, so a bank nobody has looked at
-   * for a real week has still been subsiding all that time.
+   * for a game month has still been subsiding all that time.
    */
   public async peatRemainingM(): Promise<number> {
     this.reconcileSubsidence();
@@ -111,7 +110,7 @@ export default class Turbary extends TurbaryBase {
    * ⚠⚠ **Integrate the subsidence over elapsed game-time, with NO far-past
    * guard.** The family clock's guard is for the inhabited body alone; land
    * changes over the whole absence, which is the entire point — a moss you
-   * drained and left for a real month has gone, and that is how the choice
+   * drained and left for a game season has gone, and that is how the choice
    * becomes irreversible rather than reversible-by-logging-out.
    */
   public reconcileSubsidence(): void {

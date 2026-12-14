@@ -120,6 +120,22 @@ describe('ProseApi.format — conditionals and filters', () => {
     ).toBe('She smiles.');
   });
 
+  it('⭐ cap on a presentation capitalizes the rendered name and keeps the markup (#307)', () => {
+    const obj = makeStuff(() => new Plain());
+    const tag = `<thing stuff-id="${obj.stuffId}">Something</thing>`;
+    // The thing itself, and the thing as an item — never `[Stuff id]`, never escaped markup.
+    expect(ProseApi.format('{{ x | cap }} is here.', { x: obj }).toString()).toBe(`${tag} is here.`);
+    expect(ProseApi.format('{{ x | item | cap }} is here.', { x: obj }).toString()).toBe(`${tag} is here.`);
+    // A plain string still capitalizes as text.
+    expect(ProseApi.format('{{ w | cap }}.', { w: 'a stand-in' }).toString()).toBe('A stand-in.');
+  });
+
+  it('Mml.capitalized raises the first letter of text past any leading tags, per viewer', () => {
+    expect(Mml.fromMarkup('<em> a <strong>b</strong></em>').capitalized().toString()).toBe('<em> A <strong>b</strong></em>');
+    expect(Mml.fromMarkup('&quot;hi&quot;').capitalized().toString()).toBe('&quot;hi&quot;');
+    expect(Mml.compose`${''}`.capitalized().toString()).toBe('');
+  });
+
   it('renders empty for the pronoun filter on non-Gendered stuff', () => {
     const obj = makeStuff(() => new Plain());
     expect(

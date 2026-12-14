@@ -17,7 +17,8 @@ captured in [Future work](#future-work) below).
 
 Added by the taps build (2026-10-01), and the reason is one sentence:
 **a world whose slow systems are reconcile-on-read cannot be DRIVEN
-without moving time.** A game day is two real hours, so every seasonal
+without moving time.** A game day is about five hours and forty real
+minutes (4.25×; two real hours when this was written, at 12×), so every seasonal
 behaviour the game has shipped — a lactation curve, a fleece's year, a
 nectar flow, a sap run — was invisible to any test or drive that
 finished. `taps.dirty.wire.test.ts` is the first drive in the repo that
@@ -168,55 +169,100 @@ deterministically — see *Test seams* below. It's `private nowMs`, not
 through the call-security proxy, where `#`-private slots are
 unreachable.
 
-Default scale is **12×** (2 real hours = 1 game day), a module
-constant `DEFAULT_SCALE`; the live value is clock state, persisted in
-`WorldClockState`, mutated at runtime by `setScale()` (author `eval`
-in v1 until an admin verb lands).
+The scale is **4.25×** (a game day ≈ 5 h 39 m real), the module
+constant `WorldClockApi.DEFAULT_SCALE`. ⭐ **It is a code constant, not
+clock state** (one-clock D5, 2026-12-12): it is not stored in
+`world_state` nor in the snapshot, and every boot and every `restore()`
+sets `DEFAULT_SCALE`. `setScale()` exists **for tests** — nothing in
+production calls it, and it refuses any caller that is not test code
+(`SecurityApi.assertTestOnly`, D18), and the clock's mutators refuse a quarantined
+caller (above). A live `world_state` row may still carry a stale
+`scale: 12` key from before; `Document` loads `fieldMeta` fields only,
+so it is never read, and no migration exists or is needed.
 
-### Why 12× — and what it costs to change
+### Why 4.25×
 
-> ⭐ **2026-10-29 → [pace-slate](../slates/engine/pace-slate.md)** — the pace ruling (encounter ·
-> session · absence · calendar) under which the scale changes the calendar alone; players see one
-> sentence: *the world turns twelve times faster than you do.*
-
-Reviewed and **held** 2026-07-31. The scale serves two experiences with
-different natural rates, and 12× is the only value that suits both:
+> The law cites this section: the Compact's *The World Clock*, provision
+> **1.2** — *"World time runs four and a quarter times faster than real
+> time while the server is up: a day is about five hours and forty
+> minutes, a season of 90 days about 21 real days, a year of 360 days
+> about 85 real days. A body's needs, and everything a person keeps, run
+> on world time."* Decided by the owner 2026-12-12 →
+> [pace-slate](../slates/engine/pace-slate.md) §§ 5a–5b, built by the
+> one-clock build.
 
 | Scale | Day | Season (90 d) | Year (360 d) |
 |---|---|---|---|
-| 6× | 4 h | 15 real days | 60 real days |
-| **12×** | **2 h** | **7.5 real days** | **30 real days** |
-| 24× | 1 h | 3.75 real days | 15 real days |
+| 12× (shipped until 2026-12) | 2 h | 7.5 real days | 30 real days |
+| **4.25×** | **5 h 39 m** | **≈ 21 real days** | **≈ 85 real days** |
+| 4× (rejected) | 6 h | 22.5 real days | 90 real days |
 
-- **Diurnal** — a 2-hour day gives ~1 hour of daylight, about one session's
-  worth, so a player sees a whole day-cycle in a sitting.
-- **Seasonal** — a crop cycle lands near a real week and a year near a real
-  month. At 6× winter becomes a 15-real-day dead season; at 24× a crop matures
-  in three days and daylight is half an hour.
-
-> **⚠ Scale is coupled to metabolism.** Metabolic rates are expressed *per
-> game-minute*, so `setScale` also changes how fast bodies get hungry and
-> thirsty **in real time** — doubling the scale halves the real-time hydration
-> budget. The world clock is the **diurnal + seasonal** authority; hunger and
-> thirst are a separate design decision that currently shares this one number.
-> **Retuning the scale requires re-deriving `METABOLIC_DEFAULTS` in the same
-> change.** See [metabolism.md § Rates](./metabolism.md).
+- **A game year is a real quarter.** 360 game days are about 85 real
+  days with no downtime — and ⭐ **the world clock stands still while the
+  server is down** (own-thing model, above), so downtime lengthens every
+  game year in real terms; with about a week of downtime a quarter the
+  year lands near 91 real days. The nominal year runs a little short so
+  the real one lands on a quarter, and game years can be reasoned about
+  as *2027Q3*.
+- **One clock for the world and the body.** An honest body fits a
+  session: a two-hour session is about 8½ game hours — about one meal —
+  so metabolism, the dying windows and everything a person keeps (plants,
+  animals) run on the world clock with honest physiological rates
+  ([metabolism.md § Rates](./metabolism.md),
+  [mortality.md](./mortality.md), [husbandry.md](./husbandry.md)). There
+  is no second "body clock" and no absence pace; a crisis is made fair by
+  *stabilize fast, treat slow*, not by a local clock.
+- **The hour drifts.** At exactly 4× a game day divides the real day
+  evenly, so a player who always plays at the same real time would see
+  the same time of day forever; at 4.25× they are a quarter-day later
+  each real day and see every hour over four days.
+- **Nobody converts 4.25× in their head** — so the phone's clock app
+  answers in real minutes (bare `calendar`,
+  [calendar.md](./calendar.md)), and every player-facing real span is
+  computed through `toRealSeconds` and worded by `GrammarApi.aboutSpan`,
+  never written out as a figure.
+- **Tests are independent of the scale.** No test assumes a value: a
+  real-time expectation goes through `WorldClockApi.toRealSeconds`, and
+  only the clock's own tests call `setScale` with a value of their
+  choosing (`lint:clock-scale`; [testing.md](../testing.md)).
+- **A later change is a constant and a law, nothing else.** The Compact
+  may revise the rate: the change is `DEFAULT_SCALE` and provision 1.2's
+  text, with no deploy step (no stored copy to edit) — the world keeps
+  its date and changes rate at the restart. ⚠ A change re-reads the
+  census below: everything on real seconds stays put, every engaged act
+  and every honest rate moves in real time with the scale.
 
 ```ts
 WorldClockApi.getNow(): Quantity<'s'>;   // game-seconds since epoch
 WorldClockApi.getScale(): number;
-WorldClockApi.setScale(scale: number): void;   // re-anchors; admin
+WorldClockApi.setScale(scale: number): void;   // re-anchors; tests only
+WorldClockApi.toRealSeconds(gameS: number): number;  // gameS / scale
+WorldClockApi.toGameSeconds(realS: number): number;  // realS * scale
 WorldClockApi.pause(): void;
 WorldClockApi.resume(): void;
 WorldClockApi.isPaused(): boolean;
 ```
 
+⭐ **`toRealSeconds` / `toGameSeconds` are the ONE conversion off the
+world clock.** A duration that must run on real seconds (a held breath,
+a standby draw in watts, the clock app's answer) converts here; no
+caller reads `getScale()` and does the arithmetic itself. Production
+`getScale()` is read only by the clock's own three files and
+`TimeReading` (`analyze time` prints it), and every production caller of
+the two conversions is listed, with its count and reason, in
+`lint:clock-scale` (`scripts/check-clock-scale.ts`) — **19 sites in 17
+files** after the one-clock build. A new real-time duration is a
+reviewed rise of that list; see
+[lint-family.md](../lint-family.md) and the census below.
+
 ### Persistence — `WorldClockState` + lifecycle
 
 `WorldClockState extends Document` (`lib/time/WorldClockState.ts`) — a
 plain Mongo record (NOT Stuff), `collectionName = 'world_state'`,
-persisting three scalars: `elapsedGameTimeS`, `scale`,
-`lastShutdownRealMs`. It is meta/config, which is the `Document`
+persisting two scalars: `elapsedGameTimeS` and
+`lastShutdownRealMs`. ⚠ **Not the scale** — it was stored here until the
+one-clock build (D5) and is a code constant now; `WorldClockSnapshot`
+carries no scale either. It is meta/config, which is the `Document`
 track's remit (D3).
 
 **Singleton via `find({})`, not a fixed id.** Mongo's `ObjectId`
@@ -232,7 +278,7 @@ The **lifecycle is owned by the Api**, invoked from the backend layer:
   register system schedules. Called once as a sequencer step in
   `AppBootstrap.run()` (after `BootstrapManager.run()`, so any Stuff
   re-establishing a schedule in `onCreate` has a live clock).
-  Fresh DB ⇒ zero clock at scale 12.
+  Fresh DB ⇒ zero clock; every boot runs at `DEFAULT_SCALE`.
 - `WorldClockApi.shutdown()` — pause + persist the snapshot. Called
   from `AppBootstrap.shutdown()` (the backend-layer teardown
   counterpart to `run()`), which `Server.stop()` invokes. Transport
@@ -252,8 +298,9 @@ Every in-world / `eval` / scheduled-callback / network context runs
 under a frame with a non-null target, so all of them are denied —
 nothing reachable from in-game can re-anchor the clock or freeze
 world-time. (Precedent: `StuffApi.forceDestruct` gates a static the
-same way.) `setScale` / `pause` / `resume` stay `Public` for now —
-their gating is deferred to the eventual admin-command layer (and
+same way.) `pause` / `resume` stay `Public` for now — their gating is
+deferred to the eventual admin-command layer; `setScale` is a test
+seam in practice (nothing in production calls it) (and
 `shutdown()` itself relies on `pause()` being callable from within
 its own frame).
 
@@ -359,6 +406,155 @@ renaming public fields. The world clock runs each fire inside its own
 `runRoot(WorldClockApi, 'heartbeat')`; the scheduler keeps its inner
 `#runAtRoot(SchedulerApi, …)` wrap so the privileged
 `_setEngagement` / `_clearEngagement` calls still pass `ApiOnly`.
+
+---
+
+## What runs on real seconds, and what was tuned at 12×
+
+The census the one-clock build took before the scale moved (one-clock W0, 2026-12-12). Everything that takes time is
+on the world clock unless it reads the scale to get off it; `WorldClockApi.toRealSeconds(gameS)` and
+`toGameSeconds(realS)` are the one conversion, and every reader below goes through them. A reference list, one line
+per item; paths are from the repo root. Taken at W0 and kept current through the build: the readers list is what
+`lint:clock-scale` holds (19 conversion sites in 17 files), and the ✅ marks say which items the build changed.
+
+### Real-time readers of the scale
+
+- `packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts` `elapsedFraction` — an engagement's progress is wall time since it started, raised to game ms against its game-ms duration (`toGameSeconds`).
+- `packages/server/src/mud/platform/idea/cmd/inventory/cordage/PullController.ts` — a haul's effort is reckoned in real seconds (time at the keyboard) and engaged as game ms (`toGameSeconds`).
+- `packages/server/src/mud/platform/idea/cmd/movement/LocomotionControllerBase.ts` — a swim's crossing is real seconds, as the breath is, engaged as game ms (`toGameSeconds`).
+- `packages/server/src/mud/lib/vitals/Vitals.ts` `payStandingBill` — a sustained working's standby draw is watts, real power, billed over real seconds (`toRealSeconds`).
+- `packages/server/src/mud/lib/vitals/Vitals.ts` the body alarm — the next transition is a game moment; the courtesy alarm is a real-ms `ScheduleApi.schedule` (`toRealSeconds`).
+- `packages/server/src/mud/lib/magic/Charged.ts` `reconcileCharge` — the always-on standby draw, real watts over real seconds (`toRealSeconds` into `Charge.standbyDraw`, which takes real seconds).
+- `packages/content/arcana/src/lib/ManaPowered.ts` `reconcileStandby` — the same standby draw for a mana-powered host; one-for-one when no clock runs.
+- `packages/server/src/mud/lib/respiration/Respiration.ts` `respirationNowSeconds` — a held breath is done at the keyboard, so the breath's own intervals run on real seconds (`toRealSeconds`). ⚠ Its **rescue window** is game seconds since one-clock W3, like every dying window.
+- `packages/server/src/mud/lib/respiration/RespirationDrain.ts` `breathBeatMs` — the breath's beat is a real interval written as a game-ms emission, never finer than one real interval (`toGameSeconds`).
+- `packages/server/src/mud/lib/spatial/Line.ts` `nowS` — a line's tug signals are read in real seconds, as the breath is (`toRealSeconds`).
+- `packages/content/trade-diving/src/behavior/tends.ts` — the tender counts a diver's silence in the line's real seconds (`toRealSeconds`).
+- `packages/content/transport/src/idea/FerryExit.ts` `crossingRealS` — the poling is game seconds, handed back as the real wait the crossing engages (`toRealSeconds`).
+- `packages/content/water/src/idea/ReachWarren.ts` `crossingSecondsFor` — a stroke through moving water is game seconds (the patch drifts in game time), returned as real (`toRealSeconds`).
+- `packages/content/transport/src/idea/cmd/movement/JourneyStatusController.ts` (`journey`) — prints the road left in game minutes and *"by the clock on the wall"* (`toRealSeconds`).
+- `packages/server/src/mud/platform/idea/cmd/social/gathering/calendar/CalendarController.ts` (bare `calendar`, one-clock W6) — the sun's next change and the house's next opening change, in real time (`toRealSeconds`, two sites).
+- `packages/server/src/mud/lib/calendar/CalendarEntry.ts` `realSecondsUntil` — how long until a game-time entry, in real time (one-clock W6).
+- `packages/server/src/mud/lib/banking/Terms.ts` `describeRatePerGameYear` — a rate quoted per game-year says what that is in real time (*"about 85 days in real time"*); the counter, a loan paper's face and the Governor's dashboard all word it here (one-clock W3).
+- `packages/server/src/backend/TestHooks.ts` — the wire harness's `/auth/test-clock` answers the scale (one-clock W1); test scaffolding, not a duration.
+- `packages/server/src/mud/platform/idea/reading/TimeReading.ts` (`analyze time`) — prints the scale; not a conversion.
+
+### Engaged-act durations (game ms)
+
+Every constant below is the length of a durative act in **game** milliseconds, run through
+`SchedulerRegistry.elapsedFraction`. Verdict for all: **unchanged in game time; takes 2.8× longer in real time at
+4.25×.** ⚠ marks the four whose comments stated a real-time intent (reworded in game time, W3 ✅).
+
+- `packages/server/src/mud/platform/idea/cmd/crafting/SteepController.ts` — `STEEP_MS`
+- `packages/server/src/mud/platform/idea/cmd/crafting/BatheController.ts` — `BATHE_MS`
+- `packages/server/src/mud/platform/idea/cmd/crafting/RepairController.ts` — `REPAIR_MS`
+- `packages/server/src/mud/platform/idea/cmd/device/FireController.ts` — `FIRE_MS`
+- `packages/server/src/mud/platform/idea/cmd/inventory/BrushController.ts` — `BRUSH_MS`
+- `packages/server/src/mud/platform/idea/api/MagicLogic.ts` — `MAGIC_DEFAULTS.PIN_DURATION_MS`
+- `packages/server/src/mud/platform/thing/GlazeTub.ts` — `DIP_MS`
+- `packages/server/src/mud/platform/thing/Tariff.ts` — `BATH_MS`
+- `packages/server/src/mud/lib/bulk/Bulkable.ts` — `STIR_LIQUID_MS`
+- `packages/server/src/mud/lib/cleanliness/Washable.ts` — `WASH_MS`
+- `packages/server/src/mud/lib/craft/HandWorked.ts` — `CHURN_MS`
+- `packages/server/src/mud/lib/craft/ManualBuild.ts` — `POUR_MS`, `STIR_MS`, `HEAT_MS`
+- `packages/server/src/mud/lib/material/Compounding.ts` — `KNEAD_MS`, `STIR_MS`
+- `packages/server/src/mud/lib/material/Keen.ts` — `KEEN_DEFAULTS.SHARPEN_MS` (setting `crafting.keenness.sharpenDurationMs`)
+- `packages/server/src/mud/lib/fire/Heated.ts` — `HOLD_MS`
+- `packages/server/src/mud/lib/fire/Burner.ts` — `GRATE_RAKE_MS`
+- `packages/server/src/mud/lib/fire/Flued.ts` — `FLUE_SWEEP_MS`
+- `packages/server/src/mud/lib/ground/Floor.ts` — `FLOOR_SWEEP_MS`
+- `packages/server/src/mud/lib/husbandry/Bonded.ts` — `APPROACH_MS` (the offer's engagement)
+- `packages/server/src/mud/lib/behavior/Behaved.ts` — `BEAT_MS` (a brain's engaged beat; the brain *cadences* `DEFAULT_BEAT_*` are real time and unaffected)
+- inline literals: `packages/server/src/mud/platform/thing/Rope.ts` (5 s), `packages/server/src/mud/lib/mould/Mould.ts` (2 min), `packages/server/src/mud/lib/material/Greenware.ts` (3 min), `packages/content/trade-papermaking/src/thing/PulpVat.ts` (20 s)
+- `packages/content/arcana/src/thing/Spellbook.ts` — `FULL_STUDY_MS`, `MIN_STUDY_MS`
+- `packages/content/trade-baking/src/thing/DoughTrough.ts` — `KNEAD_MS`
+- `packages/content/trade-carpentry/src/lib/PatternStock.ts` — `PATTERN_MS`
+- `packages/content/trade-ceramics/src/thing/Wheel.ts` — `THROW_MS`
+- `packages/content/trade-cooking/src/idea/cmd/crafting/PlateController.ts` — `PLATE_MS`
+- `packages/content/trade-dairying/src/thing/Wheel.ts` — `SPLIT_MS`
+- `packages/content/trade-drilling/src/thing/Wellhead.ts` — `SWING_MS`, `LINE_MS`
+- `packages/content/trade-dyeing/src/lib/DyeBath.ts` — `DYE_BASE_MS`, `MORDANT_BASE_MS`
+- `packages/content/trade-farming/src/place/Tract.ts` — `PLOW_BASE_MS`
+- `packages/content/trade-farming/src/thing/Field.ts` — `MOW_BASE_MS`
+- ⚠ `packages/content/trade-forestry/src/lib/Fellable.ts` — `FELL_MS` (comment was *"2.5 real seconds at the default 12×"*; ✅ reworded)
+- `packages/content/trade-forestry/src/thing/Bole.ts` — `CROSSCUT_MS`, `RIVE_MS`
+- `packages/content/trade-forestry/src/thing/SapStandard.ts` — `SET_SPILE_MS`
+- ⚠ `packages/content/trade-fuel/src/thing/CharcoalPit.ts` — `BURN_MS` (three game days; the fuel yard's comment prices it in real hours)
+- `packages/content/trade-glass/src/thing/Blowpipe.ts` — `SHAPE_MS`
+- `packages/content/trade-glass/src/thing/Gather.ts` — `CRACK_MS`, `REHEAT_MS`
+- `packages/content/trade-glass/src/thing/GlassSheet.ts` — `FLATTEN_MS`
+- ⚠ `packages/content/trade-glass/content/settings/glass.yaml` — `glass.hotwork.gatherRFactor` (comment was *"near 40 real seconds"*, ✅ reworded; a hot-work window, not an `_MS` constant)
+- `packages/content/trade-hospitality/src/idea/cmd/crafting/` — `GARNISH_MS`, `MUDDLE_MS`, `STRAIN_MS`
+- `packages/content/trade-mining/src/lib/Working.ts` — `HEW_MS`, `DRIVE_MS`, `SHORE_MS`, `DRAIN_MS` (`MIN_STEP_MS` the floor)
+- `packages/content/trade-quarrying/src/lib/OpenWorking.ts` — `ACT_MS`
+- `packages/content/trade-quarrying/src/thing/Block.ts` — `SPLIT_MS`
+- `packages/content/trade-sericulture/src/thing/Cocoons.ts` — `REEL_BASE_MS`
+- ⚠ `packages/content/trade-smelting/src/thing/SmeltingFurnace.ts` — `SMELT_MS` (comment was *"ten real seconds at the default clock scale"*; ✅ reworded)
+- `packages/content/trade-smithing/src/lib/Hammerable.ts` — `HAMMER_MS`
+- `packages/content/trade-smithing/src/lib/Quenchable.ts` — `QUENCH_MS`
+- `packages/content/trade-sugar/src/thing/SugarLoaf.ts` — `NIP_MS`
+- `packages/content/trade-tailoring/src/thing/CuttingTool.ts` — `BASE_MS`
+- `packages/content/trade-tailoring/src/thing/CutPieces.ts` — `SEW_BASE_MS`
+- `packages/content/trade-textiles/src/lib/TextileWork.ts` — `SCUTCH_BASE_MS`, `SPIN_BASE_MS`, `WEAVE_BASE_MS`
+
+Not act durations (same grep): game-ms emission ticks (`FishingEngagement.TICK_GAME_MS`, `Propel.BEAT_GAME_MS`)
+stay game time; the rest are real-time timeouts, sweeps, cadences and calendar spans (`AirPocket.POCKET_TICK_MS`,
+`ResidencyLogic`, `CardRegistry`, `Behaved.DEFAULT_BEAT_*`, `Avatar.DROP_GRACE_MS`, `WallTime`, …) and are
+unaffected.
+
+### Settings and text that cite 12× or a real span
+
+Verdicts: **W2** — text a player reads, changed when the scale moves; **W3** — a comment reworded in game terms, the
+value unchanged; **real** — real time by design, unaffected; **W3?** — a code comment stating 12× arithmetic that the
+plan's consumer table does not list (reword with W3's pass). **✅ — W3 done (one-clock W3):** every W3 item below is
+reworded in game time, its value unchanged unless it says so.
+
+Settings:
+- `packages/content/platform/content/settings/world/expanse.yaml` `expanse.watchGameHours` — W3 ✅ (reworded).
+- `packages/content/platform/content/settings/world/transport.yaml` `transport.defaultEdgeMinutes` — W3 ✅ (reworded).
+- `packages/content/platform/content/settings/world/ship.yaml` `ship.leak.*` — W3 ✅ (reworded); noted for playtest (a weekend is 10.6 game days now, not 24).
+- `packages/content/platform/content/settings/social/renown.yaml` `renown.receptionWindowS` — W3 ✅ (reworded).
+- `packages/content/platform/content/settings/economy/reserve.yaml` — W3 ✅ (reworded).
+- `packages/content/platform/content/settings/economy/husbandry.yaml` `husbandry.vigorTauSec` — W3 ✅ (172800, two game days).
+- `packages/content/platform/content/settings/economy/treasury.yaml` estate absence — real (real days by design).
+
+Law and player-facing text:
+- `packages/content/compact-law/content/law/rules/world-clock.yaml` l.5, l.16, l.31–34, l.37, l.42 — W2 ✅ (provision 1.2 replaced verbatim; *"five real minutes"* of the snapshot cadence is real and stays).
+- `packages/content/trade-ranching/content/trade/ranching/cmd/ranching/milk.yaml` help — W2 ✅.
+- `packages/content/trade-ranching/content/concepts/husbandry-clock.yaml` summary, l.15 — W2 ✅.
+- `packages/server/src/mud/lib/banking/Terms.ts` l.119–128 *"(a real month)"* — W3 ✅ (a game-year's real span computed through `toRealSeconds` + `GrammarApi.aboutSpan`, in `Terms.describeRatePerGameYear`).
+- `packages/server/src/mud/platform/idea/api/ContractLogic.ts:1149` *"(a real month)"* — W3 ✅ (a game-year's real span computed through `toRealSeconds` + `GrammarApi.aboutSpan`, in `Terms.describeRatePerGameYear`).
+- `packages/server/src/mud/platform/idea/cmd/banking/reserve/ReserveDashboardController.ts:57` — W3 ✅ (a game-year's real span computed through `toRealSeconds` + `GrammarApi.aboutSpan`, in `Terms.describeRatePerGameYear`).
+- ⚠ `packages/content/terminus/content/world/terminus/city/counting-houses/banking-hall.yaml:48` the rate board, *"A GAME-YEAR (A REAL MONTH)"* — W2 ✅ (the parenthesis dropped).
+- `packages/content/compact-law/content/law/interpretation-act.yaml:102`, `estate-act.yaml:5` — real (estate clocks in real days).
+
+Content comments:
+- `packages/content/trade-farming/content/trade/farming/thing/plant/peace-lily.yaml` l.3–7, l.39 — W3 ✅ (reworded, corrected to its 0.35 L pot).
+- `packages/content/trade-forestry/content/trade/forestry/thing/plant/oak-standard.yaml:8`, `ash-standard.yaml:8` — W3 ✅ (reworded).
+- `packages/content/trade-forestry/content/trade/forestry/thing/plant/hazel-stool.yaml:9` — W3 ✅ (reworded).
+- `packages/content/rejection/content/world/terminus/hills/rejection/thing/fuel-yard-panel.yaml:19` — W3 ✅ (reworded).
+- `packages/content/rejection/content/world/terminus/hills/rejection/place/fuel-yard.yaml:58` — W3 ✅ (reworded).
+- `packages/content/trade-distilling/content/maturation-profiles/whiskey-aging.yaml:13` — W3 ✅ (reworded).
+- `packages/content/generic-objects/content/stuff/thing/gear/hollis-pal.yaml:27` — W3 ✅ (reworded).
+- `packages/content/terminus/content/world/terminus/city/counting-houses/bank-counter.yaml:42` — W3 ✅ (reworded).
+- `packages/content/transport/content/archetypes/passenger-conveyance.yaml:6` *"five real minutes"* — W3 ✅ (reworded).
+- Business shift schedules, *"⭐ Real hours (envelope S8)"* (22 rows, 26 schedules, under `terminus`, `rejection`, `hearthworks`, `hearts-delight`, `trade-haulage`; `rejection/.../foundry-business.yaml:3`) — **game hours; no change.** *"Real"* there means *realistic*, not
+  wall-clock: the envelope build (S8, `277dc0584d`) moved 22 houses off `[0, 24]` onto a trade's hours of the game
+  day (a baker `[4, 14]`, works floors `[6, 18]`), read by `ShiftSchedule` against the world calendar's hour, so
+  the street empties at the game's night. A business's opening hours (one-clock W6) are the same calendar hours.
+
+Code comments:
+- `packages/server/src/mud/api/worldclock.ts:187`, `platform/idea/registry/WorldClockRegistry.ts:752–755`, `packages/server/src/backend/TestHooks.ts:48`, `packages/server/src/services/auth/TestAuthRoutes.ts:40` — W2 ✅ (W2 item 4).
+- `packages/server/src/mud/lib/respiration/Respiration.ts:160, 1527, 1564`, `RespirationDrain.ts:34` — W3 ✅ (the window is game seconds; no conversion there).
+- `packages/server/src/mud/lib/magic/Charge.ts:44`, `Charged.ts:92` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/supply/Battery.ts:29` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/husbandry/Producing.ts:32`, `Handling.ts:54`, `Growing.ts:148` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/ground/Improvable.ts:178–180, 454` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/metabolism/Metabolic.ts:284` — W3 ✅ (rates re-derived there).
+- `packages/server/src/mud/platform/idea/species/Species.ts:186–187` — W3 ✅ (reworded).
+- `packages/content/trade-quarrying/src/place/Turbary.ts:56, 98, 114` — W3 ✅ (reworded).
+- `packages/content/transport/src/idea/FerryService.ts:92` — W3 ✅ (reworded).
+- `packages/server/src/mud/lib/calendar/CalendarEntry.ts:16`, `lib/time/WallTime.ts:8`, `lib/character/Avatar.ts:2052, 2109`, `platform/idea/api/PlayerLogic.ts:330`, `api/player.ts:158`, `lib/config/AppSettings.ts:401–405` — real.
 
 ---
 
@@ -514,6 +710,8 @@ default.
   shifts 3) — a feature, asserted by tests.
 - `formatDate` (token string, default `'{weekday}, {day} {month} {year}
   {hh}:{mm}'`) / `parseDate` (inverse of the default shape) round-trip.
+  `{dayOrdinal}` words the day as `3rd` — the clock app's *Fourday the
+  3rd of Ingot* (one-clock W6).
 
 **`cron`** computes the next absolute game-time matching a partial
 pattern (`weekday`/`monthday`/`month`/`hour`/`minute`, names resolved
@@ -768,7 +966,8 @@ build); longitude time zones; per-actor locale subsystem; a second celestial
 profile (Narnia / fey realm) — ⚠ now **guarded**: `profileFor` throws on
 one while `skyFactorNow()` is global, so the seam fails loudly rather
 than half-working; weather; NPC schedules / routines; admin
-verbs for `setScale`/`pause`/`resume`; a best-effort crash snapshot on
+verbs for `pause`/`resume` (not `setScale` — a rate change is a
+constant and a law, § Why 4.25×); a best-effort crash snapshot on
 `uncaughtException`.
 
 The **academic calendar** (class schedule / exam dates) is its own
@@ -788,7 +987,9 @@ doesn't affect the substrate.
 - **World config is module constants, not settings (R8).** The slate/
   requirements framed `scale` / geography as `world.*` settings;
   `resolveSetting` can't resolve those in the clock's consumption
-  contexts, so they're constants. `Avatar.ts` is untouched.
+  contexts, so they're constants. `Avatar.ts` is untouched. (The scale
+  was also stored in `world_state` until the one-clock build made it a
+  constant only — § Why 4.25×.)
 - **Celestial year reconciled to 360 days (D7)** — aligns seasons with
   the calendar; the slate's 365.25 was dropped.
 - **Fixed-string id won't upsert** — Mongo rejects `ObjectId('world-clock')`,

@@ -31,7 +31,7 @@ claim — **the origin of the pattern**) ·
 [advancement.md](../../subsystems/advancement.md) (§ *Competence is
 expressed uniformly for players and NPCs* — where it is missing, and says
 so) · [renown.md](../../subsystems/renown.md) ·
-[participation.md](../../subsystems/participation.md) ·
+[consumer.md](../../subsystems/consumer.md) ·
 [influence.md](../../subsystems/influence.md) (⚠ the three that are
 booby-trapped) · [vitals.md](../../subsystems/vitals.md) ·
 [behavior.md](../../subsystems/behavior.md) (the shipped seeding path) ·

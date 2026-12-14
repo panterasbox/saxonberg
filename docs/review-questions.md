@@ -45,6 +45,11 @@ rights on the flats only because the owner asked.
 use: list the concept's synonyms and grep each (a poll is a *vote*: vote · ballot · position · tally · conviction).
 *Evidence:* court !774 built a poll store beside the shipped conviction engine's `positions`, the same per-voter,
 per-question record under a legislative name; review found it (*"I just want one solution for everything"*).
+⭐ **Answer the in-flight half with evidence, not a sentence** (2026-12-13): for every sibling branch, grep its
+requirements and plan for the build's nouns (`git grep -il '<noun>' origin/<branch> -- docs/requirements docs/plans`)
+and paste the hits, or the empty result, into *What already exists*. *Evidence:* launch world !861 and alpha places
+!870 built the same Market Street pack, booth and trade-only counters in parallel from the evening of 12-11. The
+requirements skipped the in-flight half, and the owner caught the overlap at review.
 
 ### R3. Would this make sense if the trade did not exist?
 If yes, it is a cross-cutting capability, and it gets its own build — never
@@ -420,6 +425,13 @@ guild, a company) belongs with that body, not in the polity's list. *Evidence:* 
 centralized list we hate."* Offices became `office` rows citing the law that creates each, and the Guild Master and the
 Show Owner left the Compact's list for their own bodies.
 
+⭐ **And answer it with a real second instance, not an argument.** Name one other thing that would use this (a guild
+beside the Compact, a second city beside Terminus) and show it needs no code: only rows. *"It is the engine's own
+vocabulary"* is the excuse to test, not the answer. *Evidence:* floor !857. The plan kept the Compact's three houses
+in a code table (`HOUSES`) and called them "the engine's own vocabulary"; at review the owner asked what a guild that
+runs its own government would get from it — nothing — and the legislature was rebuilt as bodies, documents at paths
+that declare their houses as data (a day of rework).
+
 ### P26. When a build moves files, does the plan list the tests that build those paths from pieces?
 
 A move's proof greps every old path as a whole literal. A test that builds the path from pieces cannot be found that
@@ -439,6 +451,27 @@ prices a platform's money or knows a platform's products is integration on the w
 !822 valued gifts inside the standing code; the owner: *"if it's a lot of wiring for donos and stream events then it's
 not about capital at all, it's about backend integration with payment systems"* — the valuation moved to the stream
 intake, which hands `StandingApi.recordGift` a valued gift.
+
+### P28. When a rule narrows how a state is reached, what else produces that state?
+*"Dying only while X"*, *"fails only when Y"*: a rule that adds a condition to a
+state lists **every producer** of the state, not only the one the build is
+about, and says what each producer does now. The plan's consumer census asks
+who *reads* a mechanism; this asks who *makes* the state. *Evidence:* one-clock
+!881 made bleeding out need a bleeding wound; a burn's weep also drains blood,
+and a body wept to empty could no longer die. Only the /finalize audit found it.
+
+### P29. When a substrate becomes something anyone with the pen can author, what can it reach that was the Compact's?
+
+Making a thing data — a document a player may write at a path they hold — hands its whole reach to every titleholder.
+List everything it touches that only the Compact's own rows reached before: offices and their seating, the realm's
+broadcasts (the crawl, world-wide events), the law tree, standing, money. Fence each one in the act that uses it (the
+office names the body that fills it; only the Compact's bodies speak on the crawl; a body enacts only into its own
+laws), and re-check it **at the act**, not only when the document is saved. And every field the act reads from a
+document the actor can edit (a draft, their own declaration) is re-checked at the act — never trusted because it was
+valid when written. *Evidence:* floor !857, the `/finalize` audit. Once a body was a document anyone could write in
+their home, a home-made body could seat itself into the Speaker's office, send forged lines to the stream's crawl and
+fire the world-wide office event; and a bill's `amends`, read from the author's editable draft, leaked any private
+document through the diff and could record an enactment that never landed.
 
 ## B — build
 

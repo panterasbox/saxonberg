@@ -1,0 +1,4 @@
+# `subject close <subject>` with no pointer (D23). § The words.
+facts:
+  path: text
+says: "Closed {{ path }}."

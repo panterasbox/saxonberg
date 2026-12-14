@@ -15,7 +15,8 @@
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
-import type { CommandContext, CommandModel } from '../../../../api/command';
+import { CommandApi, type CommandContext, type CommandModel } from '../../../../api/command';
+import { GrammarApi } from '../../../../api/grammar';
 import type { MqlOneResult, MqlManyResult } from '../../../../api/mql';
 import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
@@ -59,7 +60,9 @@ export abstract class ElementTreatmentControllerBase<
 
   /**
    * ⭐ The body decides what the element would help and does it, now;
-   * `nothing` is the refusal when it has nothing that wants it.
+   * `nothing` is the refusal when it has nothing that wants it. When it
+   * took a dying body out of its window (one-clock D2), the actor's line is
+   * `dyingRow`'s (facts `patient`, `they`) and the room's is `done.peers`.
    */
   protected async treatWith(
     context: CommandContext,
@@ -67,6 +70,7 @@ export abstract class ElementTreatmentControllerBase<
     element: ElementTreatment,
     nothing: string,
     done: ElementDoneWords,
+    dyingRow?: string,
   ): Promise<void> {
     if (!MixinApi.isVitals(target)) return;
     const plan = target.treatmentPlanFor({ by: context.commandGiver as unknown as Stuff, element });
@@ -74,7 +78,13 @@ export abstract class ElementTreatmentControllerBase<
     await this.engagePlan(context, plan, {
       beginSelf: () => Mml.compose``,
       onRefused: () => Mml.compose``,
-      onDone: () => done,
+      onDone: async (f) => {
+        if (!f.stoppedDying || dyingRow === undefined) return done;
+        const they = GrammarApi.pronoun(target) === 'they' ? { they: 'yes' } : {};
+        const w = await CommandApi.wordReason(dyingRow, { patient: target, ...they });
+        if (w === null) throw new Error(`ElementTreatmentControllerBase: the row '${dyingRow}' did not word`);
+        return { self: w.line, peers: done.peers };
+      },
     });
   }
 

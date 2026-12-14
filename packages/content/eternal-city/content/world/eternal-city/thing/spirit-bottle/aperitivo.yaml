@@ -1,0 +1,4 @@
+extends: /trade/distilling/thing/spirit-bottle/aperitivo
+data:
+  keywords: [aperitivo, bottle, "bottle of aperitivo"]
+  longDescription: "A tall bottle of red aperitivo under a paper label. Imported by the Wine and Spirits Merchant, Market Street."

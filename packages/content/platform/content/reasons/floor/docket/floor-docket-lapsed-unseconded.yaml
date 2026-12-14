@@ -1,0 +1,6 @@
+# `bill` — recently: a bill that lapsed with no second (the requirements' transcript).
+facts:
+  n: number
+  days: number
+says: "{{ n }} lapsed (no second in {{ days }} days)."
+topic: system

@@ -169,6 +169,9 @@ describe('circulation — shock, and the window before death', () => {
     try {
       const c = bleeder();
       c.setLifecycleState('alive');
+      // ⭐ Only while a wound still bleeds (one-clock R2): blood that is
+      // merely low is a body that is down, not dying.
+      c.afflict({ kind: 'trauma', type: 'laceration', site: 'body.torso', severity: 1, bleeding: true });
       // survivableMin 3.2 of a 5 L baseline = 36 % loss.
       bleedTo(c, 0.37);
       expect(hasShock(c)).toBe(true);

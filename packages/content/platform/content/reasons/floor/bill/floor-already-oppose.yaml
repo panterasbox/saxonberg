@@ -1,0 +1,5 @@
+# `bill oppose` when you already do (§ The words).
+facts:
+  n: number
+says: "You already oppose bill {{ n }}."
+topic: shell.error

@@ -1,10 +1,10 @@
 # The Charter of the Moderators' Guild — adopts the Model Guild Charter
 # (model-guild-charter), received law written by the founder, in force since
-# the code implemented it (the guild's row in the terminus pack:
-# /stuff/idea/Organization/the-moderators-guild). A PRIVATE guild (owner,
-# 2026-12-06): ⚠ owed to the code — the Guild Master leaves the Compact's
-# office list (lib/governance/Office.ts) and becomes the guild's own head.
-# Open: when the first election is held.
+# the code implemented it (the guild's row in the test-fixtures pack:
+# /guild/moderators). A PRIVATE guild (owner, 2026-12-06): the Guild Master
+# left the Compact's office list and is the guild's own head — a seat kept
+# by the guild's body, the `body` document at /guild/moderators (floor
+# bodies build, 2026-12-12). Open: when the first election is held.
 title: The Charter of the Moderators' Guild
 instrument: charter
 status: draft
@@ -15,7 +15,8 @@ enactment:
   when: ""
   deliberation:
     - docs/slates/society/moderation-slate.md § 25c, § 25e, § 25f, § 25h
-    - packages/content/terminus/content/stuff/idea/Organization/the-moderators-guild.yaml
+    - packages/content/test-fixtures/content/guild/moderators.yaml
+    - packages/content/test-fixtures/content/bodies/moderators.yaml
 cites: [model-guild-charter]
 articles:
   - id: '0'
@@ -63,7 +64,7 @@ articles:
           election the seat is vacant, and its duties rest with the guild's
           appointing authority.
         cites: [model-guild-charter/2]
-        state: "uncodified — today the Guild Master is a Compact office held by default; elections are not built"
+        state: "built (floor bodies, 2026-12-12) — the Guild Master is the seat the guild's body keeps (/guild/moderators), elected by its members (nominations, a closing count by heads, a ranked vote; the Clerk of the Courts attests); until the first election the seat is vacant and the appointing authority, the Clerk of the Courts' office, carries its duties as caretaker"
       - id: "3"
         text: >-
           Any member of the Compact may apply to join through the guild's posted

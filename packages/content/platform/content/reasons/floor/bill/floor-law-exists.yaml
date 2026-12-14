@@ -1,0 +1,6 @@
+# `bill file` — a new law's place under the body's laws is already a law's
+# (floor audit #3, D215): enacting it would overwrite that law.
+facts:
+  path: text
+says: "There is already a law at {{ path }}."
+topic: shell.error

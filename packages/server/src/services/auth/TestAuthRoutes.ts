@@ -37,8 +37,8 @@
  * `session.passport.user.id` check all work with no other changes.
  *
  * ⭐⭐ **Why the clock is a ROUTE and not a verb.** A game day is about
- * two real hours, so a seasonal system is unobservable to any test that
- * finishes. The taps build first reached for the `eval` sandbox, which
+ * five real hours and forty minutes, so a seasonal system is
+ * unobservable to any test that finishes. The taps build first reached for the `eval` sandbox, which
  * was a category error twice over: it dressed scaffolding as an in-world
  * authoring act, and it could not work anyway — an `eval` always runs
  * inside a sandbox boundary (a quarantined circle, or a parcel-bound
@@ -400,10 +400,11 @@ export class TestAuthRoutes {
         | undefined;
       const advance = body?.advance;
       // No `advance` is a pure READ, which is what a drive uses to
-      // assert the jump landed.
+      // assert the jump landed — and, with `scale`, to turn a game span
+      // into the real wait it takes.
       if (advance === undefined) {
         try {
-          res.json({ now: TestHooks.clockNow() });
+          res.json({ now: TestHooks.clockNow(), scale: TestHooks.clockScale() });
         } catch (err) {
           console.error('TestAuthRoutes: test-clock read failed:', err);
           res.status(500).json({ error: String(err) });
@@ -818,6 +819,34 @@ export class TestAuthRoutes {
         });
     });
 
+    // ⭐ Staged standing (floor D31): `{handle, stock, scalar}` — a scalar,
+    // or `null` to clear. Same mount gate and token check as its siblings;
+    // `TestHooks.stageStanding` refuses independently on `AUTH_MODE`, and
+    // `StandingApi.stageStandingForTest` on `@TestOnly`.
+    app.post('/auth/test-standing', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const body = req.body as { handle?: unknown; stock?: unknown; scalar?: unknown } | undefined;
+      const stock = body?.stock;
+      const scalar = body?.scalar;
+      if (
+        typeof body?.handle !== 'string' || body.handle === '' ||
+        (stock !== 'consumer' && stock !== 'capital' && stock !== 'labor') ||
+        (scalar !== null && (typeof scalar !== 'number' || !Number.isFinite(scalar)))
+      ) {
+        res.status(400).json({ error: "test-standing wants {handle, stock: 'consumer' | 'capital' | 'labor', scalar: number | null}" });
+        return;
+      }
+      try {
+        res.json(TestHooks.stageStanding(body.handle, stock, scalar));
+      } catch (err) {
+        console.error('TestAuthRoutes: test-standing failed:', err);
+        res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+
     app.post('/auth/test-ballots', (req: Request, res: Response) => {
       if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
         res.status(403).json({ error: 'forbidden' });
@@ -863,7 +892,7 @@ export class TestAuthRoutes {
 
     console.warn(
       'TestAuthRoutes: ⚠  /auth/test-login, /auth/test-clock, /auth/test-weather, ' +
-        '/auth/test-ship, /auth/test-stage, /auth/test-nourish, /auth/test-tire, /auth/test-arrive and /auth/test-hand are MOUNTED (test seams). Outside production only.'
+        '/auth/test-ship, /auth/test-stage, /auth/test-nourish, /auth/test-tire, /auth/test-arrive, /auth/test-standing and /auth/test-hand are MOUNTED (test seams). Outside production only.'
     );
   }
 }

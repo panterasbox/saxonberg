@@ -128,8 +128,7 @@ const surfaceL = (f: Floor): number => f.getBulkAmount('surface').rawValue();
  */
 function summerAfternoon(): void {
   let t = 0;
-  WorldClockApi._setNowProviderForTesting(() => t);
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(t) * 1000);
   t = 100 * 86_400 + 15 * 3600;
 }
 

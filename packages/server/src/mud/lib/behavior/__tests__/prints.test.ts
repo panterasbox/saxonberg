@@ -41,7 +41,7 @@ let now = 0;
 
 /** Set the clock to `gameSeconds` — the provider gives REAL ms, the clock scales them. */
 function atGameSeconds(gameSeconds: number): void {
-  now = (gameSeconds * 1000) / WorldClockApi.getScale();
+  now = WorldClockApi.toRealSeconds(gameSeconds) * 1000;
 }
 
 function ctxFor(state: Record<string, unknown>): BrainContext {

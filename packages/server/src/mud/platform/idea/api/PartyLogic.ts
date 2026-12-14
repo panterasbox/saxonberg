@@ -9,7 +9,7 @@ import type { Stuff } from "../../../lib/stuff/Stuff";
 import { MixinApi } from "../../../api/mixin";
 import { PlayerApi } from "../../../api/player";
 import { GroupApi } from "../../../api/group";
-import { ChatApi } from "../../../api/chat";
+import { SubjectApi } from "../../../api/subject";
 import { StuffApi } from "../../../api/stuff";
 import { SecurityApi } from "../../../api/security";
 import { Party, DEFAULT_FORMATION_PATH } from "../Party";
@@ -371,15 +371,20 @@ async function formImpl(
   party.admit(founder);
   await persistParty(party);
 
-  // Party chat: a channel bound to the party's own roster ref (chat is a
-  // consumer of the grouping facade — no managed group minted). Best-
-  // effort: a name clash never blocks party formation.
-  try {
-    await ChatApi.createBoundChannel(founder, trimmed, party.partyRef());
-    party.setChannelRef(trimmed);
+  // ⭐ Party chat (the floor build, N4): a subject in the leader's home,
+  // `/home/<leader>/party`, chat lit, private and read by the party (its
+  // roster ref — chat is a consumer of the grouping facade). It stays where
+  // it was made until the party disbands.
+  const home = founder.getIdentityPath()?.split('/').filter(Boolean).pop();
+  if (home) {
+    const chatPath = `/home/${home}/party`;
+    await SubjectApi.makeFor(
+      chatPath,
+      { title: trimmed, surfaces: { 'open-chat': {} } },
+      { mode: 'private', allow: [party.partyRef()] },
+    );
+    party.setChannelRef(chatPath);
     await persistParty(party);
-  } catch {
-    /* channel optional; party stands without it */
   }
   return { ok: true, party };
 }
@@ -506,16 +511,8 @@ async function disbandImpl(captain: Stuff): Promise<PartySimpleResult> {
     return { ok: false, reason: "not-the-captain" };
   }
   const path = party.getIdentityPath();
-  // The channel first, while the captain still holds the party's `owner`
-  // role — the catalogue asks it of the actor (controller-liquidity D9),
-  // and a captain who inherited the party is not the channel's founder.
-  if (party.getChannelRef()) {
-    try {
-      await ChatApi.disbandPlayerChannel(captain, party.getChannelRef());
-    } catch {
-      /* channel teardown best-effort */
-    }
-  }
+  // The party's chat closes with it (N4) — read-only, kept at its path.
+  if (party.getChannelRef()) await SubjectApi.closeFor(party.getChannelRef());
   // Stand every online member down (their pointer, the party acting).
   for (const id of [...party.getMemberIds()]) {
     const m = resolveMember(id);

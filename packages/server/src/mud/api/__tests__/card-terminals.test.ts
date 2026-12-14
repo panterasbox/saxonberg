@@ -16,6 +16,8 @@ import { MessageApi } from '../message';
 import { MixinApi } from '../mixin';
 import { SubscriptionApi } from '../subscription';
 import { ChatApi } from '../chat';
+import { SubjectApi } from '../subject';
+import Subject from '../../lib/forum/Subject';
 import { makeHarness, makeContext, type Harness } from './card-harness';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import type { CardPayload } from '@saxonberg/types';
@@ -33,15 +35,18 @@ beforeEach(() => {
     b.send = () => {};
     return b as never;
   });
-  // ⭐ A terminal on a channel asks the channel catalogue whether it is
-  // private (D8) — off the open, unawaited. The catalogue is a store read,
-  // so the test supplies one: `#secret` is a player-made channel, every
-  // other name an open band.
-  vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({
-    resolveByName: async (name: string) =>
-      name === 'secret' ? { kind: 'player-created' } : { kind: 'band' },
-    resolveHandle: () => null,
-  } as never);
+  // ⭐ A terminal on a channel asks whether it is private (D8) — off the
+  // open, unawaited. A channel is a subject's chat, named by its path (the
+  // floor build, D21), and private when its readers are: the test supplies
+  // the subject seam — `/home/p1/secret` is a home's (private), every other
+  // path a public band.
+  vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (path: string) =>
+    new Subject(path, { title: path.slice(path.lastIndexOf('/') + 1), surfaces: { 'open-chat': {} } }),
+  );
+  vi.spyOn(SubjectApi, 'readersWord').mockImplementation(async (path: string) =>
+    path.startsWith('/home/') ? 'private' : 'public',
+  );
+  vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({ resolveHandle: () => null } as never);
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -138,16 +143,16 @@ describe('cockpit terminal', () => {
     });
   });
 
-  it('⭐ a terminal on a player-made channel is marked private (D8)', async () => {
+  it('⭐ a terminal on a private subject’s chat is marked private (D8)', async () => {
     const h = await makeHarness();
     h.interactive.applyCardArrangement([], {});
     const id = terminals(h)[0]!.instanceId;
-    run(h, { target: '#secret' });
+    run(h, { target: '#/home/p1/secret' });
     await vi.waitFor(() => {
       const touched = h.ofType('card-touched').filter((e) => e.instanceId === id);
       expect((touched[touched.length - 1] as { private?: boolean } | undefined)?.private).toBe(true);
     });
-    run(h, { target: '#general' });
+    run(h, { target: '#/platform/help' });
     await vi.waitFor(() => {
       const touched = h.ofType('card-touched').filter((e) => e.instanceId === id);
       expect((touched[touched.length - 1] as { private?: boolean } | undefined)?.private).toBe(false);

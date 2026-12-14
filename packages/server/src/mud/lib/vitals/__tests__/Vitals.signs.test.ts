@@ -159,12 +159,13 @@ describe('VitalsMixin — derived readouts reflect substrate, never transition',
     expect(creature.getLifecycleState()).toBe(before);
   });
 
-  it('blood volume at/below the floor reads dying — still NO lifecycle change', () => {
+  it('blood volume at/below the floor, nothing bleeding, reads critical — still NO lifecycle change', () => {
     const creature = makeStuff(() => new Creature());
     creature.setVitalSign('bloodVolume', Quantity.of(2, 'L'));
-    // `dying`, not `dead`: a floored vital opens the rescuable window
-    // rather than ending the story (see Vitals.death-seam).
-    expect(creature.getConditionBand()).toBe('dying');
+    // `critical`, not `dying` or `dead`: with no wound bleeding the floor
+    // opens no window (one-clock R2), and the dying record is what says
+    // dying (see Vitals.death-seam).
+    expect(creature.getConditionBand()).toBe('critical');
     expect(creature.getLifecycleState()).not.toBe('dead');
   });
 

@@ -620,6 +620,34 @@ January shows) · **0c, capital for the demo** (bounties, the time deposit, the 
 [capital-allocation-slate](../society/capital-allocation-slate.md)) · screens and C-PAN · account links beyond GitLab
 · the handle and path audits · the Bun runtime · ⭐ **the launch walk**, always last.
 
+#### The launch-world fold's break list (#290, 2026-12-11) — fixed by the build list's #4 and #3
+
+The fold left these live rows pointing at folded content. The owner accepted them as breaks, and fixing them is go-live
+work — the bar's and lounge's rows with **#4**, the new-player rows (`bornWithNodes`) with **#3**. Tracked in **#290**; the full table, with what each one does in the running live world, is in the
+fold's plan (§ The break list). The live world boots with no crash, and every command in the lounge and the bar
+answers honestly.
+
+1. **The bar's 37 supply lines** go to the counting-house distributor, so the bar does not restock.
+2. **The lounge terminal's route** goes to Terminus's arrival terminal, so the board lists no departure.
+3. **`fasttravel.bornWithNodes`** is now test-only, so a new player is born with no nodes.
+4. **The Moderators' Guild** (named by the constabulary row and two charters) is absent, so its seats are vacant.
+5. **The show's business** is absent. Its destination: renamed **Pantera's Box Studios**, on Saxonberg's B Street
+   ([saxonberg-city-slate § 8k](../world/saxonberg-city-slate.md) item 6).
+6. **The Terminus Charter** stays law while its city is offline.
+7. **The four Terminus ships and their register** have no government or harbor.
+8. **The reserve's two Terminus counters** do not exist.
+9. **Trade venue rows** with no venue:
+   - the haulage depot and carrier;
+   - the textiles bale store;
+   - the smelting die;
+   - the diving tide almanac;
+   - the generic spike pit.
+10. **`hinkley-hills.lotCap`** is a residence setting for an absent development.
+11. **The `beast` wiki page** links to newbie-wilds places.
+12. **Help and example lines** name Terminus places, the guild and Hinkley Hills:
+    - the `title`, `government`, `map` and `house` views;
+    - the `title` refusal.
+
 **The owner's own, not builds:** a test run of the governance in the client once the floor merges (bills, the counts, Speaker
 elections, the Govern screen) · the NPCs' final names before alpha · the constitution's one clarification (*a chamber's measure is
 part of its method*) · the Twitch and Kick keys on the live box (#65) · the Discord icon · registering the trademarks.

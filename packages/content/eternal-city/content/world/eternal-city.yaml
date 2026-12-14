@@ -1,0 +1,8 @@
+# The /world/eternal-city zone — Market Street (eternal-city-slate § 6o).
+# The path names the city; no prose does (§ 0b): every street room is
+# just *Market Street*.
+class: /platform/idea/zone/CartesianZone
+data:
+  name: market street
+  _address: market-street
+  cellSize: 4.0

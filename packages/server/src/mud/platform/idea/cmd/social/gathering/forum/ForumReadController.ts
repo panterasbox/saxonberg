@@ -15,14 +15,15 @@ export default class ForumReadController extends ForumControllerBase {
     if (this.refuseUnlessForums(context)) return;
     const handle = (model.board ?? '').trim();
     if (!handle) return this.fail(context, 'board required', 'board-required');
-    const view = await ForumsApi.resolveBoardByHandle(handle);
-    if (!view) return this.fail(context, `No board '${handle}'.`, 'no-such-board');
+    const named = await ForumsApi.resolveBoard(context.commandGiver, handle);
+    if (!named.ok) return this.refuse(context, named);
+    const board = named.board;
     const sort = this.parseSort(model.sort);
 
     const threadId = (model.thread ?? '').trim();
     if (threadId) {
       const root = await ForumsApi.getEntry(threadId);
-      if (!root) return this.fail(context, `No thread '${threadId}'.`, 'no-such-thread');
+      if (!root || root.getSubject() !== board.subject.getPath()) return this.fail(context, `No thread '${threadId}'.`, 'no-such-thread');
       const { posts } = await ForumsApi.readThread(root, sort);
       const lines = [
         `${root.getTitle()} (#${root._id})  ${await this.scoreLabel(root)}`,
@@ -36,7 +37,7 @@ export default class ForumReadController extends ForumControllerBase {
       return;
     }
 
-    const threads = await ForumsApi.readBoard(view.board, sort);
+    const threads = await ForumsApi.readBoard(board, sort);
     if (threads.length === 0) {
       this.send(context, Mml.fromMarkup(`\nNo threads in ${handle}.\n`));
       return;

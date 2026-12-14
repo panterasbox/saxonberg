@@ -232,7 +232,7 @@ Tier 3.
 
 Talked through with the owner after the governance design
 ([separation-of-powers-slate](./separation-of-powers-slate.md)). Built today: consumer standing is
-**engagement × renown** ([participation.md](../../subsystems/participation.md) — recognized commands from a real
+**engagement × renown** ([consumer.md](../../subsystems/consumer.md) — recognized commands from a real
 player, decaying in real time; [renown.md](../../subsystems/renown.md) — how valued your presence is), labor standing
 from authorship ([influence.md](../../subsystems/influence.md), [provenance.md](../../subsystems/provenance.md)),
 capital from real money.
@@ -534,7 +534,7 @@ The fix forbids nothing:
 
 - ⭐ **Consideration voids credit** — draw from anyone the author paid within the period does not count for that author;
   *the author* includes their committee and their corpo, and payment includes routing through a third party. Computed
-  from the bank ledger and the participation log; evasion through intermediaries is for auditors and the court. Paying
+  from the bank ledger and the consumer log; evasion through intermediaries is for auditors and the court. Paying
   people stays legal — it buys no standing. The real analog: disclosure rules for paid endorsements — a paid review is not a
   review.
 - ⭐ **Staff do not count** — an author's employees working in their venue are staff, not visitors.
@@ -605,7 +605,7 @@ crown the richest before a vote). The obvious fix — sum every character — **
 double the weight).
 
 1. ⭐ **Play is the account's, counted once per moment.** Participation already credits *one credit per bucket* of time
-   ([participation.md](../../subsystems/participation.md)); the bucket is counted **per account, not per character**:
+   ([consumer.md](../../subsystems/consumer.md)); the bucket is counted **per account, not per character**:
    - playing **any** of your characters counts toward your one consumer standing — alts are not wasted;
    - **two characters at once count once** — multiboxing gains nothing;
    - **switching your Compact character changes nothing** — the standing is yours, not the body's.

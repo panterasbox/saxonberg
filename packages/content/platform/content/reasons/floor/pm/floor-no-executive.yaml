@@ -1,0 +1,7 @@
+# `bill sign` / `bill veto` in a body that declares no executive (owner
+# ruling 2026-12-12, replacing W10's defect throw — D179): its bills pass
+# by its own majority, with nobody to sign or veto.
+facts:
+  body: text
+says: "The {{ body }} has no executive. Its bills pass by its own majority."
+topic: shell.error

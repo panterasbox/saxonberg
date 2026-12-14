@@ -63,10 +63,9 @@ function makeModel(fields: ModelData): CommandModel {
 describe('TimeReading', () => {
   beforeEach(() => {
     WorldClockApi._resetForTesting();
-    // Noon on day 1 (Arienle 1), scale 1.
+    // Noon on day 1 (Arienle 1); a restore runs at the default scale.
     WorldClockApi.restore({
       elapsedGameTimeS: 43_200,
-      scale: 1,
       lastShutdownRealMs: 0,
     });
   });
@@ -89,6 +88,6 @@ describe('TimeReading', () => {
     const frame = avatar.received[0] as { body: string };
     expect(frame.body).toContain('Oneday, 1 Arienle 1 12:00');
     expect(frame.body).toContain('game-time: 43200s');
-    expect(frame.body).toContain('scale: 1x');
+    expect(frame.body).toContain('scale: 4.25x');
   });
 });

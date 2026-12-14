@@ -16,7 +16,7 @@
  * *someone*.
  *
  * ⚠⚠ **An ANIMAL is not an Extra**, and until the base-class narrowing
- * (2026-09-30) the newbie-wilds wolf was one. This docstring had grown
+ * (2026-09-30) the newbie-wilds wolf (now `test-fixtures`') was one. This docstring had grown
  * the sentence *"An animal answers to nobody forever"* and listed *a
  * rangy grey wolf* among the roles — a line about animals living in a
  * class about people, there only because a wolf was standing on it. An

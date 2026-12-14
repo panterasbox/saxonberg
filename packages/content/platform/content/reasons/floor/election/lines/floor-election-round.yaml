@@ -1,0 +1,7 @@
+# `election <house>` — one round of the ranked count; `shares` a `floor-election-share` part per candidate; the last round ends with the weight cast (the requirements' transcript).
+facts:
+  n: number
+  shares: text
+  out: text?
+says: "Round {{ n }}: {{ shares }}{% if out %} → {{ out }} out.{% else %} of the weight cast.{% endif %}"
+topic: system

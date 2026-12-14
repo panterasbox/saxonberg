@@ -1,0 +1,6 @@
+# A subject whose last word is a `subject` / `forum` / `chat` subcommand
+# word could not be named by it. § The words.
+topic: shell.error
+facts:
+  word: text
+says: "{{ word }} is a reserved word."

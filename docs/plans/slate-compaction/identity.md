@@ -126,7 +126,7 @@ four open questions plus the spine and one vocabulary note.
 - `#### ⚠⚠ SUPERSEDED — the mechanism is NOT an identity projection` (504–531, 28) — already self-marked; by `identity.md § Who answers for you`. Inside it, *"the institution resolves … else `ParcelApi.ownerOf(<declared home>)`, else null. Plan § D7a"* — the parcel tier was **dropped** in the build (`Employed.ts` § *Why there is no parcel tier*: async, no consumer, two of three owner kinds wrong); the shipped chain is authored → employer → `null`, as identity.md states. Named in the pointer line
 
 ### Kept (UNBUILT)
-- `## Open questions` Q2 (the materialized trio — `renownOf` still reads the warmed `renown` collection, `renown.ts` l.71–88; the warning still lives in `renown.md` l.258, `participation.md` l.200, `influence.md` l.333) · Q3 (a seeded condition's cause — no `history:` channel anywhere) · Q4 (dossiers for organizations — `institutionRecordFor` reads harm only, no authored history) · Q5 (char-gen convergence — `EnrollController.ts:764` and `Cast._seedDossier` both call `seedChronicleClaims`, neither knows the other)
+- `## Open questions` Q2 (the materialized trio — `renownOf` still reads the warmed `renown` collection, `renown.ts` l.71–88; the warning still lives in `renown.md` l.258, `consumer.md` l.200, `influence.md` l.333) · Q3 (a seeded condition's cause — no `history:` channel anywhere) · Q4 (dossiers for organizations — `institutionRecordFor` reads harm only, no authored history) · Q5 (char-gen convergence — `EnrollController.ts:764` and `Cast._seedDossier` both call `seedChronicleClaims`, neither knows the other)
 - `## Non-goals` (spine)
 - the captured framing, the user quote, *Read first*, *Substrates*, *Consumers waiting* (see-also spine)
 

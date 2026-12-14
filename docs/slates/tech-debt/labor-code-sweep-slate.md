@@ -36,7 +36,7 @@ accountability, energy and pack-boot "producers" are a different word and stay.
 - ⚠ **The collections rename drops the dev databases** — the standing rule (no migrations;
   a rename is a drop). Nothing live depends on standing yet (it begins at launch).
 - **Afterwards:** delete influence.md's note that code still says `producer`; rename the
-  docs' backticked identifiers (influence.md, participation.md, renown.md, sandbox.md,
+  docs' backticked identifiers (influence.md, consumer.md, renown.md, sandbox.md,
   identity.md, app-settings.md, governance.md, the cooperative, legal-code,
   api-normalization, antecedents and value-object-statics slates); the glossary row's
   *"pending a code sweep"* clause goes.

@@ -171,8 +171,8 @@ async function postTestRoute(path: string, body: unknown): Promise<Response> {
 /**
  * ⭐⭐ **Move world-time, from OUTSIDE the fiction.**
  *
- * A game day is about two real hours, so nothing a seasonal system does
- * is observable to a test that finishes. This posts to
+ * A game day takes real hours (`WorldClockApi.DEFAULT_SCALE`), so nothing
+ * a seasonal system does is observable to a test that finishes. This posts to
  * `/auth/test-clock`, a route mounted only when `AUTH_MODE === 'test'`
  * and backed by `TestHooks.advanceClock`.
  *
@@ -288,6 +288,26 @@ export async function worldClockNow(): Promise<number> {
     );
   }
   return body.now;
+}
+
+/**
+ * ⭐ **The real milliseconds a game span takes** at the world's own scale,
+ * read through the same test-only route. A drive that must WAIT for game
+ * time to pass in real time (a fishing tick, a watch, an idle body) asks
+ * here instead of dividing by a scale it assumed — the scale is the
+ * world's, and moves. Prefer {@link advanceWorldClock} wherever the drive
+ * may jump; this is for the waits that must be walked.
+ */
+export async function realMsFor(gameSeconds: number): Promise<number> {
+  const res = await postTestRoute('/auth/test-clock', {});
+  const body = (await res.json()) as { scale?: number; error?: string };
+  if (!res.ok || typeof body.scale !== 'number' || !(body.scale > 0)) {
+    throw new Error(
+      `realMsFor(${gameSeconds}) failed (${res.status}): ` +
+        `${body.error ?? JSON.stringify(body)}`
+    );
+  }
+  return (gameSeconds / body.scale) * 1000;
 }
 
 /**
@@ -612,7 +632,9 @@ export async function unpinWeather(scope: string): Promise<WeatherPinResult> {
  * `pond`, `invalidateCache`) on the Stuff at `path`, outside the eval
  * sandbox (a parcel-bound `eval` may not reach a realm-level Idea).
  * An argument `{ $stuff: '<id>' }` is the live object of that id (a setter
- * that takes a person — `setRegard(subject, n)`). Returns the method's
+ * that takes a person — `setRegard(subject, n)`); `{ $character: '<name>' }`
+ * a resident character by name. A house's `appoint` is stageable too (a seat
+ * no player path reaches). Returns the method's
  * result. Only in a world this run owns.
  */
 export async function stage(path: string, method: string, ...args: unknown[]): Promise<unknown> {
@@ -675,6 +697,25 @@ export async function askVoteForTest(
   const res = await postTestRoute('/auth/test-vote', { handle, question, answers, secrecy });
   if (!res.ok) throw new Error(`askVoteForTest(${secrecy}) failed (${res.status}): ${await res.text()}`);
   return ((await res.json()) as { vote: number }).vote;
+}
+
+/**
+ * ⭐ **Stage a character's standing** (floor D31) in one stock — `consumer`,
+ * `capital` or `producer` — at `scalar`, or clear it with `null`: what every
+ * standing read answers for that character until cleared. Capital has no
+ * faucet on this branch and labor none at go-live, so a drive that needs a
+ * house weighted stages it here (`POST /auth/test-standing`). Memory only:
+ * a `restartWorld` drops it, and the drive restages.
+ *
+ * @throws if the world refuses — no resident character by that handle.
+ */
+export async function stageStanding(
+  handle: string,
+  stock: 'consumer' | 'capital' | 'labor',
+  scalar: number | null,
+): Promise<void> {
+  const res = await postTestRoute('/auth/test-standing', { handle, stock, scalar });
+  if (!res.ok) throw new Error(`stageStanding(${handle}, ${stock}, ${scalar}) failed (${res.status}): ${await res.text()}`);
 }
 
 /** ⭐ Every row the ballot store holds for `vote`, exactly as stored (privacy-holes). */

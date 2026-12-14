@@ -19,12 +19,9 @@ import { MessageApi } from '../../../../../../api/message';
 import { Mml } from '../../../../../../api/mml';
 import { MixinApi } from '../../../../../../api/mixin';
 import { MqlApi } from '../../../../../../api/mql';
-import { ForumsApi } from '../../../../../../api/forums';
-import { SubjectApi } from '../../../../../../api/subject';
 import { PlayerApi } from '../../../../../../api/player';
 import type { Forums } from '../../../../../../lib/forum/Forums';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
-import type Subject from '../../../../../../lib/forum/Subject';
 import { Refusal } from '../../../../../../lib/errors';
 
 export interface ForumModel extends CommandModel {
@@ -34,9 +31,6 @@ export interface ForumModel extends CommandModel {
   thread?: string;
   title?: string;
   body?: string;
-  description?: string;
-  open?: boolean;
-  group?: string;
   ordered?: boolean;
   pro?: boolean;
   con?: boolean;
@@ -99,13 +93,6 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
       return '';
     }
   }
-  protected async boardViewFor(boardId: string) {
-    const board = await ForumsApi.getBoard(boardId);
-    if (!board) return null;
-    const subject = await SubjectApi.resolveById(board.getSubject());
-    if (!subject) return null;
-    return { board, subject };
-  }
   /**
    * Word a forum write that threw: a {@link Refusal} is passed on, its
    * reason row words it (the gate is the forum logic's — controller-
@@ -134,9 +121,5 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
   /** The actor's durable id (playerId for an Avatar, else stuffId). */
   protected actorId(actor: Stuff): string {
     return PlayerApi.isAvatarStuff(actor) ? actor.getPlayerId() : actor.stuffId;
-  }
-
-  protected ownsSubject(actor: Stuff, subject: Subject): boolean {
-    return subject.getOwner() === this.actorId(actor);
   }
 }

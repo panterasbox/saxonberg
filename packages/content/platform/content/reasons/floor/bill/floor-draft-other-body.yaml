@@ -1,0 +1,8 @@
+# `bill file <draft> --in <body>` naming a different body than the one the
+# draft was made for (owner ruling 2026-12-12): a draft names its body
+# (bodies D139), so a matching `--in` is fine and any other is refused.
+facts:
+  name: text
+  body: text
+says: "{{ name }} is a draft for the {{ body }}."
+topic: shell.error

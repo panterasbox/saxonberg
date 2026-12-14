@@ -60,7 +60,10 @@ The substrate ships these predicates:
    `null` when nothing covers the path), and dispatches on the owner
    kind: a **group** owner resolves to a ref and checks
    `GroupApi.isMember`; a **player** owner is an identity match; an
-   **organization** owner admits its staff (`EmploymentApi.holdsPosition`)
+   **organization** owner admits its staff — every non-exited seat that is
+   not a membership seat (`Organization.employsAsStaff`; ⭐ bodies D149, the
+   owner's R1: *a membership seat reads but does not write* — a guild's
+   members read what it holds, by the read rule, and write none of it) —
    and its appointing authority (`EmploymentApi.holdsAuthority` — the
    office holder, or while the seat is vacant the office that appoints
    it). **A `null` owner denies** —
@@ -568,8 +571,25 @@ its default.
   `title-not-held` (also `/` and a holder that cannot be found),
   `readers-already-public`, `readers-nobody-named`. A folder's first
   setting starts from what it followed, then the change applies; `inherit`
-  clears the folder's own setting first. `--allow` resolves a person in the
-  world to an identity path, else a managed group by name.
+  clears the folder's own setting first. `--allow` takes an identity path
+  or any group reference the grouping facade resolves (`party:`, `guild:`,
+  `contacts:`, `mql:`, `managed:` — generalized by the floor build, D22) as
+  given; else it resolves a person in the world to an identity path, else
+  a managed group by name.
+- ⭐ **A pack's title claim may state its readers** (bodies D153; the
+  owner's G-B5): `requires.title[]` takes `readers: private | public`,
+  applied by the installer through `AccessApi.setReadersForClaim` (gated
+  to the installer) once the claim's holder stands — and **only where the
+  extent has no setting of its own**, so a holder's later `title readers`
+  is never overwritten by a reinstall.
+- **`setReadersFor(path, change)`** (the floor build, S20) — the same
+  change, made by the code that has just made a subject at `path` (a
+  party's chat: private, its party allowed; a committee's channel: private,
+  its group allowed) with no holder acting. Gated to `SubjectLogic`, which
+  calls it only for the path it has just written.
+- **`mayReadAs(person, path)`** — the read rule asked for somebody who is
+  not acting (a subject's chat audience, asked per person; the forum
+  source's projections). Who may read a path is not secret.
 - **`mayRead(path)`** — the one rule for every document read. Public
   admits everyone (one trie lookup, no async work). Private admits, in
   order: the system; the holder (a home's member — an Avatar identity
@@ -626,6 +646,30 @@ once the seat is filled; the executive's press staff do not read
 the title gate's, unchanged: the PM cannot `title transfer` the share's
 extent once the seat is filled, since the Archive's authority is the
 Archivist's office.
+
+### The house's pen — `/compact/legislature/capital` (the floor build, 2026-12)
+
+The Capital House's room ([floor.md](./floor.md) § The room and the pen) is
+titled, by the platform pack's claim, to the organization
+`/compact/legislature/organization/capital-house`, whose appointing
+authority is the **elected** Speaker's seat (an office with no
+`appointedBy`). So the pen follows whoever the house elects, with no write,
+and nobody holds it while the seat is vacant — an elected seat has no
+appointer whose holder carries its duties.
+
+⭐ **The executive's override stops at an elected seat** (floor D85, P23).
+The proprietor test (`EmploymentLogic.isProprietorOf`) gives the Prime
+Minister every organization — that is the executive's override. An
+organization whose appointing authority is an office with no `appointedBy`
+now answers to its seat **alone**: the Prime Minister neither writes at
+`/compact/legislature/capital`, nor sets its readers, seated or vacant.
+Every other organization is unchanged. And since the nearest title decides,
+a readers setting the executive files at `/compact/legislature` or
+`/compact` does not govern the house's path once its Speaker has set one.
+Tested in `AccessRegistry.house-pen.test.ts` (the PM case fails without the
+change). The executive can still change the code and the claim — nothing
+here locks that (owner doctrine: the executive writes the code; its check
+is the court).
 
 ## Source-path → template-path resolution
 

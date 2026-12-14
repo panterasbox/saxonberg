@@ -271,13 +271,13 @@ export function ManaPoweredMixin<
       }
       this._reconcilingStandby = true;
       try {
-        let scale = 1;
+        let realS = elapsed;
         try {
-          scale = WorldClockApi.getScale();
+          realS = WorldClockApi.toRealSeconds(elapsed);
         } catch {
-          /* the default scale is fine */
+          /* no world clock — bill the interval one-for-one */
         }
-        const loss = Charge.standbyDraw(this.standbyWatts, elapsed, scale);
+        const loss = Charge.standbyDraw(this.standbyWatts, realS);
         if (loss > 0) this.host.spendCharge(Math.min(loss, this.host.getStoredTau()));
         this.standbyClockStamp = nowS;
       } finally {

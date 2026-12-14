@@ -1058,6 +1058,23 @@ platform drive:
   prove inheritance and removal — agent-taxonomy),
   a low door, a window, a keyless gate, a climb, a named Building, two
   Localities. It is never consumed: drives use it and stage around it.
+  ⭐ The same pack is also the **reference world** (launch-world-fold,
+  2026-12-11): Terminus and every placeholder locality — the ten former
+  packs terminus, eternal-university, hearthworks, hearts-delight,
+  hinkley-hills, hollow-mere, waponi-woo, rejection, newbie-wilds and
+  world-seed — folded in at their unchanged paths (root `/world/terminus`).
+  A content drive that still walks a Terminus place lists **`test-fixtures`**
+  in its `packs:`, never one of the old ids. A live world boots none of it.
+  To boot the **narrowed live world** (the deploy's own set: every root
+  `@saxonberg/content-*` dependency minus the `testOnly` packs) on a dropped
+  database — the recipe is the header of
+  `packages/wire/tests/launch-world-fold-live.dirty.wire.test.ts`:
+
+  ```bash
+  pnpm --filter @saxonberg/server reset:db
+  SAXONBERG_PACKS="$(node -e 'const fs=require("fs");const p=require("./package.json");console.log(Object.keys(p.dependencies).filter(k=>k.startsWith("@saxonberg/content-")).map(k=>k.slice(19)).filter(id=>!/^testOnly:\s*true/m.test(fs.readFileSync("packages/content/"+id+"/pack.yaml","utf8"))).join(","))')" \
+  WIRE_BOOT=1 WIRE_PORT=2033 WIRE_BOOT_TIMEOUT=1800000 pnpm -C packages/wire exec vitest run <file>
+  ```
   ⚠ The pack is `testOnly: true` — it installs only in a test world
   (`SAXONBERG_TEST_WORLD=1`, which every owned, kept, CI and soak world
   sets) and the live world refuses it on every boot
@@ -1312,18 +1329,49 @@ is now per file, out of process, on `reload` / `typecheck` / a CMS save
 ([diagnostics.md](./subsystems/diagnostics.md) § Producer 3). A world now
 binds its port as soon as it opens, and idles at ~600 MB.
 
+### ⭐ Tests are scale-free
+
+The world's scale is `WorldClockApi.DEFAULT_SCALE` — **4.25×** since the
+one-clock build ([time.md § Why 4.25×](./subsystems/time.md)), 12× before
+it — and ⭐ **no test may assume its value**, so a later change is a
+constant and a law, never a test sweep. `lint:clock-scale` holds it
+([lint-family.md](./lint-family.md)):
+
+- **A real-time expectation goes through the clock.** A test that needs
+  the real milliseconds a game span takes writes
+  `WorldClockApi.toRealSeconds(gameS) * 1000` at the point of use (read
+  when the test runs, never captured at module load) — never
+  `SCALE = 12`, `/ 12` or any 12-based shape (ceiling **0**).
+- **A provider test keeps a GAME-second counter and converts once.** A
+  test that drives a now-provider holds the game time it means
+  (`clockS += 3600`) and the provider converts it:
+  `() => WorldClockApi.toRealSeconds(clockS) * 1000`. ⚠ Summing
+  converted real-ms steps instead rounds under a host's own step (the
+  metabolism's 60 s at 4.25×) and silently skips reconciles — the W1
+  sweep found exactly that.
+- **`setScale` belongs to the clock's own tests**
+  (`mud/lib/time/__tests__/`), which set scales on purpose (the clock
+  app's arithmetic is pinned at two scales there). Elsewhere the
+  survivors pin `setScale(1)` so engaged-act arithmetic reads real ms as
+  game ms, at a file ceiling that may fall and never rise.
+- **Wire drives ask the world.** `POST /auth/test-clock` answers
+  `{ now, scale }` (`TestHooks.clockScale()`); a drive that must WAIT for
+  game time in real time uses the harness's `realMsFor(gameSeconds)`,
+  and a drive that may jump uses `advanceWorldClock`.
+
 ### ⚠ The clock ceiling — what a wire file cannot drive
 
-`WorldClockApi.DEFAULT_SCALE` is 12, so **one real minute is twelve game
-minutes** and there is no per-file override. That puts a hard ceiling on
-what a drive can reach through the socket:
+At 4.25× **one real minute is four and a quarter game minutes**, and
+there is no per-file override. That puts a hard ceiling on what a drive
+can reach through the socket by waiting (a world the runner owns can
+jump instead — `advanceWorldClock`):
 
-| the world's clock | real time | drivable? |
+| the world's clock | real time at 4.25× | drivable by waiting? |
 |---|---|---|
-| a smelt (two game minutes) | 10s | ✅ |
-| a forge working (four game hours) | **20 min** | ⚠ only by asserting the *start*, not the finish |
-| a charcoal burn (three game days) | ~6 hours | ❌ |
-| a growth arc, a maturation, a coppice rotation | days | ❌ |
+| a smelt (two game minutes) | ~28 s | ✅ |
+| a forge working (four game hours) | **~56 min** | ⚠ only by asserting the *start*, not the finish |
+| a charcoal burn (three game days) | ~17 hours | ❌ |
+| a growth arc, a maturation, a coppice rotation | days to weeks | ❌ |
 
 ⭐ So a wire drive proves the act **begins** honestly and a unit test
 proves the completion does the right thing — which is the same split the
@@ -1340,9 +1388,11 @@ Recorded as the ceiling, not as a plan — the group itself is tracked in
 ### ⭐⭐ A clock jump is LIVED time — feed the people in it
 
 `advanceWorldClock` jumps the world; every body in it integrates the
-whole gap on its next read, and integrates it honestly: hydration runs
-out in about two game days (then dehydration kills in eight hours),
-satiation in about three and a half. The ceramics drives jump weeks
+whole gap on its next read, and integrates it honestly: from full,
+hydration runs out in about eleven game hours (and dehydration kills
+about three game days after the last drink), satiation in about thirty
+(the one-clock rates, [metabolism.md § Rates](./subsystems/metabolism.md);
+the run-16 deaths below were at the older, slower rates). The ceramics drives jump weeks
 while bricks dry, and run 16 lost two characters to it — the potter
 died of **starvation**, the brickmaker of **hyperthermia** (no water,
 so no sweat, so the work's heat stayed in). Both read as broken

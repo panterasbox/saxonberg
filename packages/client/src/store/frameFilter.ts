@@ -5,8 +5,8 @@
  *
  * The filter's parts, in the order they answer different questions: a
  * named VIEW (a saved facet predicate + mutes from `console.tabs`; `All`
- * is no filter), a CHANNEL (the `channel:<name>` tag, so backfilled lines
- * count, else the live payload's name), extra MUTES and FACETS, then the
+ * is no filter), a CHANNEL (the `channel:<path>` tag, so backfilled lines
+ * count, else the live payload's subject path), extra MUTES and FACETS, then the
  * two display rules every view shares — a frame whose card is on screen
  * is not printed twice, and reaction lines can fold into their chips.
  */
@@ -55,7 +55,7 @@ export function framesFor(
   const { facets, muted, channel } = resolveFilter(filter, ctx.tabs);
   const tag = channel ? `channel:${channel}` : null;
   return frames.filter((f) => {
-    if (tag && !(f.tags?.includes(tag) || f.channelName === channel)) return false;
+    if (tag && !(f.tags?.includes(tag) || f.channelId === channel)) return false;
     const d = ctx.describe(f.topic);
     if (
       !facetFilterPasses(facets, {

@@ -21,11 +21,11 @@ export default class ForumPostController extends ForumControllerBase {
     const body = await this.resolveBody(model, context, 'Compose your post:');
     if (body === null) return; // needs-input, noted (a script has no editor)
     if (!body) return this.fail(context, 'body required', 'body-required');
-    const view = await ForumsApi.resolveBoardByHandle(handle);
-    if (!view) return this.fail(context, `No board '${handle}'.`, 'no-such-board');
+    const named = await ForumsApi.resolveBoard(actor, handle);
+    if (!named.ok) return this.refuse(context, named);
     const title = (model.title ?? this.deriveTitle(body)).trim();
     try {
-      const entry = await actor.postThread(view.board, title, body);
+      const entry = await actor.postThread(named.board, title, body);
       this.send(
         context,
         Mml.compose`\nPosted thread '${title}' (#${entry._id ?? '?'}).\n`,

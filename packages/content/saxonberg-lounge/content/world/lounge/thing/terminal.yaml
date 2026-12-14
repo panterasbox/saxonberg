@@ -1,7 +1,5 @@
 # The lounge's TPA node — the network's eager boot root (in bootstrap.ts).
-# Both-directional, comped; routes to the Terminus arrival gate on University
-# Avenue (the standalone University Avenue terminal is retired — Terminus
-# absorbs the campus-arrival role; walk across the avenue to campus).
+# Both-directional, comped; routes to Market Street's two consoles.
 # `seatIn` names the lounge Warren: the terminal seats ITSELF into the elastic
 # host on onCreate and registers to re-seat on host migration
 # (FixtureMixin) — which is also what makes its arrival room right with no
@@ -18,7 +16,7 @@
 # ⭐ There used to be a `LoungeTerminal` subclass here carrying exactly two
 # overrides: this label, and an arrival room that was already redundant. TPA
 # reform P6 retired it — a bespoke string is authored content, not a class.
-class: /system/tpa/thing/TpaTerminal
+extends: /system/tpa/thing/kind/city-gate
 data:
   seatIn: /world/lounge/idea/warren
   shortDescription: Teleport Authority terminal
@@ -31,7 +29,9 @@ data:
   # drains it. `standbyWatts: 0` — a gate somebody is feeding
   # continuously has no absence to bill for.
   mainsRef: /world/lounge/thing/mana-main
-  capacityTau: 4000
-  armingFloorTau: 200
+  # ⭐ Market Street (eternal-city plan W4): the corner booth for people,
+  # the Trade Court's free-standing console for freight. The ride out is
+  # free; the street's consoles charge the way back.
   routes:
-    - to: /world/terminus/city/terminal/thing/arrival-terminal
+    - to: /world/eternal-city/thing/tpa-console
+    - to: /world/eternal-city/thing/freight-console

@@ -279,6 +279,15 @@ export interface Trauma {
    * stitches to come out — stamped once when severity crosses the clot
    * line, and it re-anchors `openSince` so an overstay goes septic (D8). */
   sutureReadyAt?: number;
+  /**
+   * ⭐ **Held shut by hand until** (game-seconds, one-clock D12) — stamped
+   * by `pressure` when it stops this wound's bleed. Pressure holds a bleed
+   * only while it is held: when this time passes and the wound is still
+   * undressed, the reconcile re-opens it through the wound's own `reopen`
+   * (a wound that clotted meanwhile stays shut). A dressing in time ends the
+   * question. Rides the `conditions` collection like the other stamps.
+   */
+  pressedUntil?: number;
 }
 
 /**
@@ -292,12 +301,6 @@ export interface Trauma {
 export const HARM_DEFAULTS = {
   /** energy → severity (magnitude-only; mechanism is NOT scored in v1). */
   SEVERITY_PER_ENERGY: 1,
-  /**
-   * Nominal wound integration step (real-ms). Progression is
-   * reconcile-on-read (no live cadence), but tests advance the manual
-   * clock by this step; the DRAIN is computed in game-time.
-   */
-  TICK_INTERVAL_MS: 5_000,
   /** Laceration bleed: blood litres lost per game-second per unit severity. */
   BLEED_PER_SEC: 0.002,
   /** ⭐ Foreign-body bleed (D6): fraction of the laceration rate an
@@ -421,6 +424,12 @@ export const HARM_DEFAULTS = {
    * burn was a number that counted down and did nothing.
    */
   BURN_WEEP_L_PER_HOUR_PER_SEVERITY: 0.08,
+  /**
+   * ⭐ **How long a hand's pressure holds a bleed** (game-seconds, one-clock
+   * D12): a pressed wound left undressed bleeds again after this. Playtest
+   * default; long enough to fetch a dressing.
+   */
+  PRESSURE_HOLD_SEC: 30 * 60,
   /** Fracture at/above this severity disables its coupled slot. */
   FRACTURE_IMPAIR_SEVERITY: 0.5,
   /** Avulsion severity floor — "a severe laceration". */
@@ -634,10 +643,13 @@ export const HARM_DEFAULTS = {
    * enough that it is a scramble.
    */
   DYING_WINDOW_SEC_DEFAULT: 180,
-  /** Bleeding out: the fastest of them. */
-  EXSANGUINATION_DYING_WINDOW_SEC: 120,
-  /** Cardiac arrest from a fibrillating current — faster still. */
-  ELECTROCUTION_DYING_WINDOW_SEC: 90,
+  /**
+   * Bleeding out: five game minutes (the one-clock build) — about seventy
+   * real seconds, time for a bystander to press the wound.
+   */
+  EXSANGUINATION_DYING_WINDOW_SEC: 300,
+  /** Cardiac arrest from a fibrillating current: five game minutes too. */
+  ELECTROCUTION_DYING_WINDOW_SEC: 300,
   /**
    * ⭐⭐ **A vital organ is GONE** — a missing part that governs
    * consciousness, circulation or respiration (a severed head; a future
@@ -789,6 +801,28 @@ export interface DyingRecord {
    */
   accountability?: unknown;
 }
+
+/**
+ * ⭐ **What stops a dying body getting worse** (one-clock D2) — the quick
+ * act a crisis wants, named by the driver that owns the cause
+ * (`Vitals.firstAidFor`). The other half of *stabilize fast, treat slow*: a
+ * condition's `resolution` names what HEALS it; this names what holds it
+ * while the healing is still to come. Closed — each act is code in the
+ * driver that answers for it (`Vitals.giveFirstAid`).
+ *
+ * The first three are given by hand, at once, by anyone: a bleed is
+ * pressed, a stopped breath breathed into, a stopped heart pumped. The
+ * rest are brought by the verb that already brings them (`warm`, `cool`,
+ * `treat --with` water or food).
+ */
+export type StabilizingAct =
+  | 'pressure'
+  | 'rescue-breathing'
+  | 'chest-compressions'
+  | 'warmth'
+  | 'cooling'
+  | 'water'
+  | 'food';
 
 export type ActiveCondition =
   | AfflictionRecord

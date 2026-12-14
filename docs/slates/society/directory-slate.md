@@ -220,7 +220,7 @@ as operator under those conditions."*
 | `StreamLogic` + the Twitch/YouTube/Kick readers | stops a streamer's chat readers on logout |
 | `BroadcastFeed` | the overlay player count, and ⚠ *"a first arrival goes on every streamer's ticker"* |
 
-⚠ **The codebase already holds the argument against it**: participation.md locked the
+⚠ **The codebase already holds the argument against it**: consumer.md locked the
 command-dispatched event with `EventApi.restrictSubscribe` because the bus is open by default and
 author-reachable, so an ungated per-player event is a **snooping side-channel**. Connection events
 are the same case — any subscriber can watch every player come and go.

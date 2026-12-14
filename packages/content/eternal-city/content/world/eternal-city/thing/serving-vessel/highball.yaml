@@ -1,0 +1,3 @@
+extends: /trade/hospitality/thing/serving-vessel/highball
+data:
+  longDescription: "A tall straight-sided glass. A paper tag on a string reads: Imported by Restaurant Supply, Market Street."

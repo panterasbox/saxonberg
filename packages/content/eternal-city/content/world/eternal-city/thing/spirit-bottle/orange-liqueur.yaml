@@ -1,0 +1,4 @@
+extends: /trade/distilling/thing/spirit-bottle/orange-liqueur
+data:
+  keywords: [liqueur, orange-liqueur, bottle, "orange liqueur", "bottle of orange liqueur"]
+  longDescription: "A squat bottle of orange liqueur under a paper label. Imported by the Wine and Spirits Merchant, Market Street."

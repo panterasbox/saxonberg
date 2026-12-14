@@ -95,7 +95,7 @@ The data-flow is **acyclic in the dangerous direction** — that acyclicity
   (cold = neutral `0`, never throws) warmed at boot (`warm()`) and
   refreshed by each recompute. ⭐ The storage is the shared
   `WarmedIndex` (`lib/persistence/WarmedIndex.ts`) since 2026-09 —
-  labor and participation standing had the same `_cache`/`warm`/
+  labor and consumer standing had the same `_cache`/`warm`/
   `cached` triplet written out three times. ⚠ `cached()` hands back a
   `ReadonlyMap`: four tests were writing standings straight through the
   read accessor, and a read surface a caller can mutate is not one. `scope` is the
@@ -139,7 +139,7 @@ Surface:
   `CommReceivedEvent` carry per-actor activity (who-reacted-to-whom,
   who-heard-what), so their subscribe side is locked to `RenownLogic` — an
   open-subscribe broadcast would be a snooping side-channel. Emit stays
-  open. See [participation.md](./participation.md) for the apparatus.
+  open. See [consumer.md](./consumer.md) for the apparatus.
 
 ## The two signal kinds
 
@@ -229,7 +229,7 @@ of them, or to an emote's valence, makes the next pass a full one.
 The 60 s pass re-scores only the subjects whose events changed since the
 last one (all of them on the first pass after a start, or on a changed
 value function), writes their rows as ONE keyed `saveMany` and puts them
-in the read index; nothing changed → no round trip (participation.md has
+in the read index; nothing changed → no round trip (consumer.md has
 the full shape). Because renown's figure is not one exponential, each row
 stores the **three sums** it is built from, decayed to the pass's
 game-time instant: `esteem` (positive reactions, esteem half-life),
@@ -345,7 +345,7 @@ is therefore a no-op.
 
 This is the trap that made a correctly-seeded character still read
 `dormant` through a whole live drive of the S1 build. The same holds for
-`participation` and `producer`. `transcripts` and `disposition_events`
+`consumer` and `producer`. `transcripts` and `disposition_events`
 are the opposite — they derive on read straight from the log, so seeded
 rows are live as soon as the fold runs.
 

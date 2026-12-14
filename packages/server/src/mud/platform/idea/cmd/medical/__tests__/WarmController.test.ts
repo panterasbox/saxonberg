@@ -29,6 +29,17 @@ import { MixinApi } from '../../../../../api/mixin';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type { Trauma } from '../../../Condition';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { CommandApi } from '../../../../../api/command';
+import { Mml } from '../../../../../api/mml';
+import { WorldClockApi } from '../../../../../api/worldclock';
+import '../../../registry/WorldClockRegistry';
+import ReasonCatalogue from '../../../catalogue/ReasonCatalogue';
+import { TemplatePaths } from '../../../../../lib/paths';
+import { standShippedConditions } from '../../../../../lib/vitals/__tests__/conditions';
+import { installCorpseMintStub } from '../../../../../lib/mortality/__tests__/corpse-mint-test-helpers';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { parse as parseYaml } from 'yaml';
 
 class Firewood extends CombustibleMixin(
   WetMixin(ThermalMixin(ReservedMixin(Good))),
@@ -146,5 +157,48 @@ describe('WarmController', () => {
     expect(note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: 'nothing-to-warm' }),
     );
+  });
+
+  it('⭐ warms a body DYING of cold out of its window, in the row\'s words (one-clock D2)', async () => {
+    await standShippedConditions();
+    installCorpseMintStub();
+    WorldClockApi._setNowProviderForTesting(() => 100_000);
+    const said: string[] = [];
+    vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
+      const b: Record<string, unknown> = {};
+      b.topic = () => b;
+      b.toSelf = (m: unknown) => {
+        said.push(Mml.flatten(String(m)));
+        return b;
+      };
+      b.toPeers = () => b;
+      b.send = () => {};
+      return b as never;
+    });
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => {
+      const file = fileURLToPath(new URL(`../../../../../../../../content/platform/content/reasons/medicine/${code}.yaml`, import.meta.url));
+      const row = makeStuff(() => new ReasonCatalogue()).parse(
+        parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>,
+        `/platform/reasons/medicine/${code}`,
+      );
+      expect(row.mismatch(facts)).toBeNull();
+      return { line: row.say(facts), topic: row.getTopic() };
+    });
+    const room = makeStuff(() => new Place());
+    const me = makeStuff(() => new Creature());
+    const augie = makeStuff(() => new Creature());
+    augie.setLifecycleState('alive');
+    ContainmentApi.move(me, room);
+    ContainmentApi.move(augie, room);
+    ContainmentApi.move(burningLog(), room);
+    augie.afflict({ kind: 'affliction', templatePath: TemplatePaths.thermalHypothermia, stage: 0, elapsed: 0 });
+    augie.beginDying('hypothermia', 1800);
+    expect(augie.isDying()).toBe(true);
+    await ((ctx$) =>
+      TestHarnessApi.actAs(ctx$.commandGiver, () =>
+        makeStuff(() => new WarmController()).execute({ source: reachable(me), patient: { stuff: augie } } as never, ctx$),
+      ))(ctxFor(me));
+    expect(augie.isDying()).toBe(false);
+    expect(said.at(-1)).toBe(`You wrap ${augie.getPresentation()} close by the fire. It stops shivering toward the end.`);
   });
 });

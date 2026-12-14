@@ -8,9 +8,9 @@
  *
  * ⚠ **It cannot ask `Avatar` directly.** `Avatar` imports `StandingApi`
  * (its `subscribableFields` read standing), so an import from
- * `api/influence` back to `Avatar` — or to `api/player`, which reaches
+ * `api/standing` back to `Avatar` — or to `api/player`, which reaches
  * `Avatar` through `PlayerLogic` — closes a module cycle. This interface
- * is declared in `lib/standing/`, which `api/influence` already depends
+ * is declared in `lib/standing/`, which `api/standing` already depends
  * on and which depends on nothing, so the arrow only ever points one
  * way.
  *

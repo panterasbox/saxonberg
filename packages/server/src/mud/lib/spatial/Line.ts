@@ -478,8 +478,7 @@ export default class Line extends PullableMixin(TossableMixin(GoodBase)) {
   /** Real seconds now — game time over the world's rate (as the breath reads). */
   private nowS(): number {
     try {
-      const scale = WorldClockApi.getScale();
-      return WorldClockApi.getNow().rawValue() / (Number.isFinite(scale) && scale > 0 ? scale : 1);
+      return WorldClockApi.toRealSeconds(WorldClockApi.getNow().rawValue());
     } catch {
       return 0;
     }

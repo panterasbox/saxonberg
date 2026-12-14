@@ -177,7 +177,10 @@ describe('⭐ the metal faucets are closed', () => {
    * wanted for an off-take buyer is not needed at all.
    */
   it('no shipped row spawns or stocks copper from nowhere', () => {
-    expect(stockedFrom(/copper/i)).toEqual([]);
+    // The METAL: ore, ingot, or the element as a material. A good that is
+    // merely called copper (a bar's copper mug, a ServingVessel with no
+    // copper material) is not copper stock and smelts to nothing.
+    expect(stockedFrom(/copper-(ore|ingot)|material\/element\/copper/i)).toEqual([]);
   });
 
   /**

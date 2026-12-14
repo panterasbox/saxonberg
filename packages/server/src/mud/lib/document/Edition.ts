@@ -36,6 +36,24 @@ export interface DocumentPages {
   teaches?: EditionTeaching[];
 }
 
+/** One line of a diff: kept (`' '`), removed (`'-'`) or added (`'+'`). */
+export interface DocumentDiffLine {
+  op: ' ' | '-' | '+';
+  text: string;
+}
+
+/**
+ * A text read as paper beside the document it would replace
+ * (`DocumentApi.diffOf`, floor D9): its own lines, and the line diff from
+ * the document's into it. `against` is the replaced document's title, or
+ * null when there is none (a new law).
+ */
+export interface DocumentDiff {
+  against: string | null;
+  text: string[];
+  lines: DocumentDiffLine[];
+}
+
 /** What a printing asks `DocumentApi.freezeEdition` to freeze. */
 export interface EditionRequest {
   /** The document (or register prefix) this edition was printed from. */

@@ -152,7 +152,7 @@ async function run(
     ctx,
   ));
   now += 60_000;
-  WorldClockApi._advanceForTesting(60_000);
+  WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(60_000) * 1000);
   await new Promise<void>((resolve) => setTimeout(resolve, 0));
   return ctx;
 }
@@ -173,8 +173,7 @@ beforeEach(async () => {
   EventApi._setRegistryForTesting(reg);
   WorldClockApi._resetForTesting();
   now = 0;
-  WorldClockApi._setNowProviderForTesting(() => now);
-  WorldClockApi.setScale(1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
 });
 
 afterEach(() => {

@@ -28,7 +28,7 @@ authority is the office. Two positions carry a moderation grant
 - `constable` — filled by `house appoint <person> to constable at
   /compact/constabulary`; labeled *a constable*. ⭐ **Constables come from
   the Moderators' Guild** (the hiring build, 2026-12): five seats, `hiring:
-  members`, `requires: { member: /stuff/idea/Organization/the-moderators-guild }`
+  members`, `requires: { member: /guild/moderators }`
   — only a guild member may be appointed, and nobody applies to the seat
   itself; a person applies to join the guild through its ad, and the High
   Constable appoints from the guild's roster (`house roster at` the guild).
@@ -314,7 +314,7 @@ branches on nothing.
 It matches whole tokens — spaced, symbol-split and look-alike spellings
 included — never substrings (the Scunthorpe case passes). It is step 1 of the
 question and also guards every **name** a player writes (embody, `name`,
-contact and group lists, `chat make`, `forum make`, a field `mark`) and every
+contact and group lists, `subject make`, a field `mark`) and every
 relayed inbound line.
 
 **Automod** (D16): a `TokenBucket` per subject × node, repeats in a window,
@@ -322,7 +322,7 @@ first-hour limits (a link from a first-hour account), and a **breaker** that
 drops a node into slow mode, then emote-only, on a spike of lines or of new
 accounts. A flood writes a `slow` act (`moderation.automod.slowHold`) and a
 `flag` holding the command text; `mod entry <#> --release` runs the held line as
-its speaker (`CitizenMixin.releaseHeld`). Dials are settings
+its speaker (`CitizenMixin.releaseHeldLine`). Dials are settings
 (`moderation.automod.*`, bounded by `moderation.automod.bounds`); a seat with a
 realm mute grant tunes them in the **record** (`mod dial`, `tune` rows), and `config` sets
 the base. Every automod override (release, false positive, a flag's dismissal,

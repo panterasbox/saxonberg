@@ -44,7 +44,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'agent-taxonomy.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg-lounge', 'terminus', 'trade-cooking', 'trade-fuel'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg-lounge', 'trade-cooking', 'trade-fuel'],
   dirtyReason: DIRTY_REASON,
 });
 

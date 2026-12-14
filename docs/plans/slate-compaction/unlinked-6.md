@@ -139,8 +139,8 @@ by another build, not the odometer being built. ⚠ The batch brief called
 this *"a tail of the recent grain-chain build"*; nothing in the tree
 supports that — the grain chain shipped no counter — so it was treated as
 what the code shows: UNBUILT. The ledgers it would read exist
-(`participation_events`, `renown_events`, the chronicle;
-`participation.md:29,65`); the readout precedent it names (`score`) is
+(`consumer_events`, `renown_events`, the chronicle;
+`consumer.md:29,65`); the readout precedent it names (`score`) is
 `platform/cmd/social/score.yaml`. One cut.
 
 ### Cut (SHIPPED · DOCUMENTED)

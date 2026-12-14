@@ -51,14 +51,14 @@ export const DIRTY_REASON =
 declareFile({
   file: 'hiring.dirty.wire.test.ts',
   // `terminus` ships the Moderators' Guild, its ad and the realm's rows (W4).
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', ],
   dirtyReason: DIRTY_REASON,
 });
 
 const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
 /** Plan D10's paths (W4 ships the rows, in the `terminus` pack). */
-const GUILD = '/stuff/idea/Organization/the-moderators-guild';
+const GUILD = '/guild/moderators';
 /** What Iffy answers the guild's seven questions with, in order (§ 25c). */
 const IFFY_ANSWERS = [
   'constable, show moderator',
@@ -581,7 +581,7 @@ suite('hiring — an ad, an application (W2)', () => {
       const { iffyApp } = guildRun;
       // The transcript's words: the guild named by its key, not its path.
       expect(iffyApp, 'step 2 sets the application number').not.toBe('');
-      const admitted = await say(founder, `house appoint ${iffy!.handle} to member at the-moderators-guild`);
+      const admitted = await say(founder, `house appoint ${iffy!.handle} to member at moderators`);
       expectOk(admitted.r);
       expect(admitted.text, admitted.text).toMatch(
         new RegExp(`${named(iffy!)} is now a member of the Moderators' Guild\\. Their application is closed\\.`, 'i'),
@@ -602,7 +602,7 @@ suite('hiring — an ad, an application (W2)', () => {
     }, 120_000);
 
     it("step 6 [instant · player] — `house roster at` the guild shows Iffy with *wants: constable, show moderator*; Bea is refused it", async () => {
-      const roster = await say(founder, 'house roster at the-moderators-guild');
+      const roster = await say(founder, 'house roster at moderators');
       expectOk(roster.r);
       // ⚠ A dirty world keeps earlier runs' members: the count is read, not fixed.
       expect(roster.text, roster.text).toMatch(/The Moderators' Guild — \d+ members?/);
@@ -610,7 +610,7 @@ suite('hiring — an ad, an application (W2)', () => {
         new RegExp(`${named(iffy!)} since today wants: constable, show moderator`, 'i'),
       );
       // Bea is neither a member nor an employer's authority.
-      const refusedRoster = await say(bea, 'house roster at the-moderators-guild');
+      const refusedRoster = await say(bea, 'house roster at moderators');
       expect(reasonOf(refusedRoster.r)).toBe('hiring-roster-closed');
       expect(refusedRoster.text, refusedRoster.text).toContain("You can't read the roster of the Moderators' Guild.");
       expect(refusedRoster.text, refusedRoster.text).not.toMatch(new RegExp(named(iffy!), 'i'));
@@ -842,7 +842,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(iffyMine.text, iffyMine.text).toContain(
         `${guildRun.iffyApp} Moderators' Guild — member at the Moderators' Guild: appointed`,
       );
-      const roster = await say(founder, 'house roster at the-moderators-guild');
+      const roster = await say(founder, 'house roster at moderators');
       expect(roster.text, roster.text).toMatch(new RegExp(`${named(iffy)} since .+? wants: constable, show moderator`, 'i'));
       const constables = await say(founder, `house roster at ${CONSTABULARY}`);
       expect(constables.text, constables.text).toMatch(new RegExp(named(iffy), 'i'));
@@ -898,7 +898,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(hiring!.also, text).toContainEqual({
         title: 'Shop hands',
         where: 'the testbed chandlery',
-        path: '/world/testbed/ads/shop-hands',
+        path: '/world/terminus/ads/testbed/shop-hands',
       });
       // ⭐ The anonymous read carries no participant: no handle, no answer, no note.
       for (const word of [
@@ -925,19 +925,19 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(ad.text, ad.text).toContain("Moderators' Guild — posted by the Moderators' Guild");
       // ⭐ From anywhere: the Lamplighters' ad is on nobody's board (its one
       // seat is full), yet its path still reads.
-      const closed = await say(reader, 'job ad /world/testbed/ads/lamplighters-guild');
+      const closed = await say(reader, 'job ad /world/terminus/ads/testbed/lamplighters-guild');
       expectOk(closed.r);
       expect(closed.text, closed.text).toContain("Lamplighters' Guild — posted by the Lamplighters' Guild");
       const none = await say(reader, 'job ad /world/terminus/ads/no-such-ad');
       expect(reasonOf(none.r), none.text).toBe('hiring-no-such-ad');
       expect(none.text, none.text).toContain("There is no ad '/world/terminus/ads/no-such-ad' you can apply to from here");
       // Reading is not applying: the path does not apply from off the board.
-      const apply = await say(reader, 'job apply /world/testbed/ads/lamplighters-guild');
+      const apply = await say(reader, 'job apply /world/terminus/ads/testbed/lamplighters-guild');
       expect(reasonOf(apply.r), apply.text).toBe('hiring-no-such-ad');
 
       const { text, hiring } = await frontHiring();
       expect(hiring!.guilds.map((g) => g.name), text).not.toContain("the Lamplighters' Guild");
-      expect(text, 'a closed ad is listed nowhere').not.toContain('/world/testbed/ads/lamplighters-guild');
+      expect(text, 'a closed ad is listed nowhere').not.toContain('/world/terminus/ads/testbed/lamplighters-guild');
       note("step 19: `job ad <path>` read the guild's ad and the closed Lamplighters' ad by path; a path naming nothing refused, and no apply off the board; the full Lamplighters' Guild has no box");
     }, 120_000);
   });

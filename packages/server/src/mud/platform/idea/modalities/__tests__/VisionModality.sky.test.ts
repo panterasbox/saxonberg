@@ -30,7 +30,6 @@ const vision = (): VisionModality =>
 class AmbientLocation extends AmbientLitMixin(Location) {}
 
 const DAY = 86_400;
-const SCALE = 12; // the shipped clock scale: a game hour per 5 real minutes
 
 /**
  * Park the world clock at game-second `t`. `getNow()` is
@@ -38,7 +37,7 @@ const SCALE = 12; // the shipped clock scale: a game hour per 5 real minutes
  * provider value for a game second is `t / scale × 1000`.
  */
 function atGameSecond(t: number): void {
-  WorldClockApi._setNowProviderForTesting(() => (t / SCALE) * 1000);
+  WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(t) * 1000);
 }
 
 /**

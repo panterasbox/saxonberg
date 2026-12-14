@@ -104,7 +104,7 @@ the underlying API supplies a last-stitch fallback):
 | `pronoun`, `possessive` | strict — `Gendered` only |
 | `item`, `location`, `object`, `article` | lenient — any Stuff |
 | `direction` | non-empty string |
-| `cap` | any non-null value (coerced to string) |
+| `cap` | any non-null value — a string, an `Mml` fragment, or a Stuff (read as `\| item`) |
 | `quantity` | strict — value with a `toMml()` method (`Quantity`); emits `<quantity>` markup, else empty |
 | `quantity_canonical` | strict — value with a `formatMml()` method (`Quantity`); emits canonical `<quantity>` markup, else empty |
 | `money` | strict — an integer amount in minor units (hundredths of a zorkmid); `3 zorkmids`, `2.06 zorkmids`, else empty |
@@ -135,9 +135,12 @@ are spelled the same.
 
 ### Grammar (`GrammarApi`)
 
-`{{ text | cap }}` — capitalize the first character. Operates on raw
-strings only; passing an `Mml` fragment will cap the leading `<` and
-mangle the markup.
+`{{ text | cap }}` — capitalize the first character. On a string it is
+the string's first character; on an `Mml` fragment (`{{ x | item | cap }}`)
+or a Stuff (`{{ x | cap }}`, read as `| item | cap`) it is the first letter
+of the rendered TEXT, taken at render beside the viewer — the name each
+reader sees is capitalized, and the markup is left whole (`Mml.capitalized`;
+one-clock D10, #307 — it used to print `[Stuff id]` or escaped markup).
 
 `{{ stuff | pronoun }}` / `{{ stuff | pronoun: 'obj' }}` — return a
 pronoun for a `Gendered` stuff. Default kind is `'subj'`; other kinds

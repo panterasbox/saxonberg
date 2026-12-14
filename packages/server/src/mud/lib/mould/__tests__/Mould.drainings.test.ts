@@ -75,7 +75,7 @@ const advanceTo = (s: number): void => {
   const target = 1_000_000 + s;
   const by = target - now;
   // The clock reads the provider (`now`) as its start, so move it after.
-  WorldClockApi._advanceForTesting(by);
+  WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(by) * 1000);
   now = target;
 };
 
@@ -174,8 +174,7 @@ describe('⭐ the drainings are a transfer through the set (R1-D8)', () => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();
     setNow(0);
-    WorldClockApi._setNowProviderForTesting(() => now);
-    WorldClockApi.setScale(1000);
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(now) * 1000);
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       const c = makeStuff(() => new Provision());
       stampTemplatePathForTest(c, path);

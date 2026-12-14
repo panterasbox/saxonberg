@@ -63,6 +63,7 @@ import {
   backdateCopies,
   SERVER_URL,
   BANK,
+  realMsFor,
 } from '../src/harness';
 import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
@@ -346,8 +347,10 @@ suite('the archive — the blocking drive', () => {
     expect(restored.out).toMatch(/^Restored from \d+ \w{3} \d\d:\d\d's copy: [1-9][\d,]* rows added, 0 overwritten\. Logged\.$/);
     await restartWorld();
     await openAll();
-    // The late copy runs a game-minute after boot (about five real seconds).
-    await new Promise((r) => setTimeout(r, 20_000));
+    // The late copy runs a game-minute after boot: that minute in real
+    // time, and slack for the copy itself.
+    const lateCopy = (await realMsFor(60)) + 15_000;
+    await new Promise((r) => setTimeout(r, lateCopy));
     const a = await archive();
     expect(a).toMatch(/Last copy: \d\d:\d\d today \(late: the server was down at the hour\)/);
     expect(a).toMatch(/Last restore: \d\d:\d\d today · [1-9][\d,]* rows added, 0 overwritten · "the drill rows were lost"/);

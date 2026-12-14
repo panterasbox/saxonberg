@@ -1,0 +1,11 @@
+# The jar — the greengrocer's pack for what keeps in brine or syrup
+# (olives, cocktail cherries; eternal-city-slate § 6d). A glass jar
+# holding the fruit itself (`props:`). ABSTRACT: a kind; each jar row
+# states what is in it.
+abstract: true
+class: /platform/thing/Package
+data:
+  category: preserve-jar
+  primaryKeyword: jar
+  _materialPath: /stuff/idea/material/glass/glass
+  interiorCapacity: 1

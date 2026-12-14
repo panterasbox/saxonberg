@@ -1,0 +1,6 @@
+# `bill file` — a new bill, seeking a second (the requirements' transcript).
+facts:
+  n: number
+  title: text
+says: "Filed bill {{ n }}, \"{{ title }}\". Its text is frozen. It needs a second."
+topic: system
