@@ -560,6 +560,13 @@ once, at code-complete.
 (D7): `MUD/platform/idea/species/__tests__/species-capabilities.golden.test.ts` over every concrete row. Write
 `scripts/check-species-classes.ts` as a **census only** (`--report`). *Acceptance:* golden green on the untouched tree.
 *Commit:* `test(species): the capability golden and the class census`.
+✅ **Done** (`a8316850e0`). Master 0 behind (no merge; !870 not in — `Gait` carries no `movementVerbs` yet, D20). Golden:
+87 rows × 47 keys, minted through the real `TemplateApplier` (no DB: plans/kingdoms/aromas resident from their rows;
+`body`/`variants`/`phenology` via `apply<Field>`); W1 edits only `CLASSES`, the row filter and `answers`. Census
+registered as `lint:species-classes` (exits 0): (a) 0 · (b) 0 · (c) 4 (bee/silkworm `mind: none`, shade/mk-iv
+`sleeps: false`) · (d) 0 (no capability mixin yet) · (e) 111 (fish, plants **and seed packets** — W1 decides whether a
+seed is in scope). ⚠ Surprise for W1: **plants answer `sleeps: true` with a `sleepHabit`** today (85 of 87 rows), so
+`Plant` composing no `Sleep` is a listed retirement, not a reproduction.
 
 **W1 — the decomposition** (D1–D7, D9, D19, D20). Base to `lib/species/Species`; the capability mixins; the classes;
 `Mixins` + `MixinApi.has<X>`; `OrganismMixin.isPerson()`; every reader in the census narrowed; `SpeciesApi.isSentient`
