@@ -768,7 +768,27 @@ alone. The property test grows every wave.
   throws; every `restoreOrSeed` caller in the Grounding list still passes its own pack test.
 - **Commit:** `build(money-sweep W6): capture before destruct, the restore latch, death in order`
 
-### W7 — The boot audit (D9)
+### W7 — The boot audit (D9) ✅ (`ff93d60e31`)
+> ✅ Done 2026-12-13 (~1h30). `bootAuditImpl` runs per currency inside its posting section: ledger replay →
+> repair of the account/supply copies (logged) → `PersistableApi.snapshotCensus()` → proof (scan = the collection's
+> own `distinct(_id)` count, every coin entry valued, no unnamed ledger row, `stillQuiet()`: no restore in flight or
+> begun and no record snapshotted/deleted since the scan) → compare → one `write-off` drain, or `surplus`/`incomplete`
+> posting nothing; a throw is recorded `incomplete` (never bricks the boot). Called in `AppBootstrap` under
+> `runAsSystem('boot')` after the spawn sweep, before the roster pass; gated `SystemRootOf('boot')`. Beyond the
+> plan: `bootAudit({ dryRun })` (the property test's per-step identity check); the census answers residency by
+> `(scope, owner)` as a closure asked in the reader's own tick (so live coin and residency describe one instant);
+> coin in a record is an entry whose state carries the `CashMixin` slice (the class's composition as captured),
+> valued from that entry's Cash + Stackable fields; coin directly in a `BankMixin` state is vault and not counted;
+> `FullReconcileResult.surplus` (so the controller reads, not computes); the till float is a `transfer` to
+> `till:<bankPath>` with the coin raised through `payOutCoin`. `Warren.teardown` retires kept members with
+> `retire(m, { now: true })` (snapshot + destruct before it returns; marshallers taken as warm) — the FloorplanWarren
+> test now retires its warren. Staging: `killWorld()` (SIGKILL, no SIGTERM — `graceMs: 0` sends SIGTERM first, so a
+> sweep could start) and `forceSnapshot(scope, owner, state)` (`/auth/test-force-snapshot`). ⚠ For W8: the audit
+> fails closed on ANY restore in flight at boot — if drive 13 reads `incomplete`, check what restores after the pin
+> roll before loosening anything. Verified: tsc clean (server + wire); `test:near` 844 files / 8636 tests green;
+> packs test-fixtures 300, residence 62, energy 188, tpa 76 green; the 16 named gates green. `lint:whole-table` is red from W1 (`api/mql/desugar.ts:128`,
+> `Currency.all().find(sign)`) — the fix is a keyed read on `Currency`, which raises `lint:lib-statics` by one
+> (needs the caller audit).
 - **Goal:** after any restart `reserve supply` balances or says why not.
 - **Files:** `BL` (`floatTillImpl`, `liveCoinOf`, `snapshotCoinOf`, `fullReconcileImpl`, `bootAuditImpl`,
   `lastBootAudit`); `api/banking.ts`; `backend/AppBootstrap.ts`; `PL` (a read of records with their residency by
