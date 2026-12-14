@@ -684,7 +684,20 @@ alone. The property test grows every wave.
   posts none; two Arrival Notes asked at once issue one.
 - **Commit:** `build(money-sweep W3): conversions whole or nothing; destroyed coin posts its write-off`
 
-### W4 — State flips before money (D3)
+### W4 — State flips before money (D3) ✅ (`395e0c1871`)
+> ✅ Done 2026-12-13. One `contracts` SerialQueue in `CL` (`claimRecord`) carries claim/complete/breach/expiry/
+> `writeArrears`/`recordRepayment`; shifts end before they settle (a throw at `clock off` restores the shift);
+> `settle … any` picks the leg via `clearingLeg` (the quote's own read); tax legs fold into the sale's posting
+> (`Charge.taxAt`; a `deposit` may carry `tax` legs real→real; `remitDemoTax` retired, the law's `deliberation:`
+> names `salesTaxLegs`). Beyond the plan: the lost races THROW `Refusal` (the root words the row) — `job-already-
+> claimed`, `shift-already-settled`, `sold-just-now`, rows in `reasons/claims/`; the method is `hireOut`
+> (`hire` is the persisted field); `LicenseCredential.revoke` added for the claim's release; `_renewalTried` is
+> KEPT (the claim covers concurrency, the set keeps "tried and said once a term" — retiring it would nag every
+> command); `PlatBook`'s ladder also became `any`; `buyFrom` and `Payable`/`PowerLedger` re-read under the claim
+> (a stale pre-claim read otherwise pays twice). A non-`Refusal` from `settle` now propagates from settleSale,
+> PricedOffer and the fare (was swallowed into "on the house"). ⚠ For W5: a consigned word with two listings, one
+> claimed, still answers `sold-just-now` rather than the other; the property test's `any` sale op runs with no
+> tax rate (the racing-pair test sets one). `test:near` complete: 777 files / 7975 tests green; no W3 reds.
 - **Goal:** every racing pair ends in one money movement and one worded refusal.
 - **Files:** `CL` (complete, claim, breach, expiry, `recordRepaymentImpl` under a per-contract queue);
   `EL` (`settleShiftWageImpl` and its three callers claim the shift first; `payHouseWage` clears arrears before
