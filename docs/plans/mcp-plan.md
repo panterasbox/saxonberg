@@ -912,6 +912,17 @@ every read, matched on every write`.
 
 ### W2 — the access token and its verb (D1, D2's issue rule, D9, D10)
 
+> ✅ **W2 done** (`681f43ab2c`). The `access-token` kind and its transport, `AccessToken`, `AccessTokenApi`/Logic
+> (`admit` gated `NetworkBoundary`, as Backend roots pass), the `token` verb with 14 reason rows, the `record:never`
+> skip, a year unit in `DURATION_UNITS`; `findByKey`/`listOfKind` return nothing for a secret kind. Decided: an
+> expired, unrevoked token keeps its name (the requirements: *listed as expired until revoked*), so it must be revoked
+> before the name is reused — this narrows D1's last sentence; dates are told in UTC with no year; door refusal rows
+> are fragments the MCP prefixes (*Refused:* / *Not saved:*); all five scope codes have rows. Owed: `agents: refused`
+> on the view (W4), the issue-through-an-agent backstop (W3), revoke's socket close (W4). For review: a malformed
+> `--extent` is cleaned up rather than refused; no rule on a token name's shape; a gone account or character reads
+> *the game does not know this token*. The `/platform` titleholder can delete a token document (revoke, never forge)
+> — the executive's pen, not a hole (/finalize rule).
+
 Kind `content/kinds/…/access-token.yaml` (decide its folder with `lint:folders`; `kinds/shell/` exists);
 `FILING_TRANSPORTS` gains `access-token`; `DocumentApi`/`DocumentLogic` N4; `lib/identity/AccessToken.ts`;
 `api/access-token.ts` + `AccessTokenLogic.ts` (`issue`, `mine`, `revoke`, `admit`; `admit` asks
