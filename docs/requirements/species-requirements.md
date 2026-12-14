@@ -130,6 +130,13 @@ defaults and the record: *"channel on, room off, one record"*):
 - `--anon` never introduces. A channel that forbids anonymity names you to everyone, as today.
 - **One record:** a name learned on a channel is the same knowing as one learned face to face — meet Bobalu in a room after
   chatting, and you know him.
+- ⭐ **The record notes how a name was learned** — face to face, told by someone, or on a channel (the owner, 2026-12-13:
+  *"yeah record how it was learned"*). Naming reads the same whichever it was. But **attention rules** (`notify`'s *strangers*)
+  still treat someone you only received a channel introduction from as a stranger — until you meet them in person, introduce
+  yourself back, or add them to your contacts. Otherwise one post on a big channel would lift every reader's stranger rules for
+  the poster.
+- Only readers who **received** the line are introduced (a muted or blocking reader learns nothing); a deleted post does not
+  un-introduce, as a spoken word does not.
 
 ### How a person gets the verb
 
@@ -298,6 +305,7 @@ mechanics at promotion.
 | 9 | Identifying unfamiliar creatures raises natural history in `competence` | short | player |
 | 10 | `chat --anon` as a player: *Someone says*; as a staged NPC weaver: *A weaver says* | instant | staged |
 | 10b | A player's first plain post introduces them to a stranger reader (default on), who then recognizes them in a room; with the setting off, the stranger reads *Someone* | instant | player |
+| 10c | The reader has a *strangers can't reach me* rule: the poster, known only from the channel, is still held by it; after the reader introduces themself back, it no longer applies | instant | player |
 | 11 | An elf and a human `listen` at a staged distant sound: the elf hears it | instant | staged |
 | 12 | A construct (Stew) never sleeps, and `taste` answers it has no sense of taste | short | player |
 | 13 | Fight a staged wolf to the end: it is culled; fight a staged person: defeated, not killed — the crime rule unchanged | instant | staged |
