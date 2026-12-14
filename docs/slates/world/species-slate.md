@@ -393,9 +393,10 @@ the field guide's authors). *Values* — being wrong is allowed and honest; an i
 *Governance* — ⚠ a doctrine conflict, below.
 
 **Open:**
-1. ⚠ **Presentation doctrine** — `bare` and `handle` consult no perception gate (anonymity is declarative, disguise perceptual). A
-   viewer-relative species name is perceptual, so it belongs on the perceptual forms; **what an anonymous chat handle names** (*"a
-   troll says…"*) — the truth, or the viewer's rung — needs its own ruling.
+1. ~~⚠ **Presentation doctrine**~~ → **no species on a channel** (the owner, 2026-12-13: *"go with 3, no species on a
+   channel"*). The perceptual forms (someone you can see) name the **viewer's rung**; the `handle` (an anonymous message on a
+   channel) stays declarative and **drops species from its chain** — authored keyword → job → *someone*. A channel perceives no
+   body, so it cannot name one (lens 1). Moderation does not read the handle, so nothing there changes.
 2. ~~**One Discipline or several**~~ → **one, natural history, for now; split by branch later** (the owner, 2026-12-13: *"one discipline for now, split later"*).
 3. **Each species' field marks** — written with the species work (the launch roster, sizes, missing anatomy).
 
