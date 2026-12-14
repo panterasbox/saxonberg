@@ -98,7 +98,8 @@ strategic; strategy-by-proxy is faking*.
 2. **No reporting half** — *"I don't see why the mcp would be in charge of any of this. wouldn't the gameservers
    authoring service do everything?"* The server's authoring record credits every act that lands through it; the MCP is
    only a client.
-3. **`run` at any extent the character reaches**, an office's acts marked as the office's (the autopen); a provision on
+3. **A write scope per tree** — `write:content` · `write:document` · `write:source` (owner: *"what about write:document for the doc tree"*).
+4. **`run` at any extent the character reaches**, an office's acts marked as the office's (the autopen); a provision on
    acting through agents is owed to the law, not built now.
 
 ## Reuse ledger for the plan (2026-12-13)

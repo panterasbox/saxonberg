@@ -3,7 +3,7 @@
 **Kind:** infra (with a small player-facing surface: the `token` verb).
 **Leads from:** kernel. First consumers, in this build: the owner's caretaker acts through `run`; a creator writing a
 content row in their own parcel through `write`; this build's own drive, which drives the game through the MCP.
-**Scope estimate:** about 6 waves, a 12-step blocking drive, the platform pack plus a new client program beside the
+**Scope estimate:** about 6 waves, a 13-step blocking drive, the platform pack plus a new client program beside the
 game; one shared mechanism changes (how the backend knows who is calling: a second way in beside the session), so the
 plan censuses every route and gate that reads the caller.
 
@@ -84,7 +84,7 @@ the test harness does, and talks to any server by its address. The `token` verb 
 
 | command | does |
 |---|---|
-| `token issue <name> [--scope <list>] [--extent <path>] [--expires <duration>]` | makes a token and shows its secret **once**. Scopes: `read` · `write:content` · `write:source` · `run`, comma-separated. |
+| `token issue <name> [--scope <list>] [--extent <path>] [--expires <duration>]` | makes a token and shows its secret **once**. Scopes: `read` · `write:content` · `write:document` · `write:source` · `run`, comma-separated — one write scope per tree the CMS writes (content rows, the document tree, code). |
 | `token list` | your tokens: name, scopes, extent, expiry, last used. Never the secret. |
 | `token revoke <name>` | the token stops working at once. |
 
@@ -97,7 +97,7 @@ no account behind it (an NPC) has none.
 |---|---|---|
 | `tree <path>` | the folder listing, as the CMS shows it | `read` |
 | `read <path>` | the file and its **version** | `read` |
-| `write <path> <content> <version>` | saves and goes live, if the version still matches | `write:content`, or `write:source` for code |
+| `write <path> <content> <version>` | saves and goes live, if the version still matches | the scope for the path's tree: `write:content` (content rows), `write:document` (the document tree), `write:source` (code) |
 | `diagnostics [<path>]` | what broke, as the CMS's diagnostics pane shows it | `read` |
 | `run <command>` | runs the command as your character; returns what you would have seen | `run` |
 
@@ -122,6 +122,7 @@ What an agent's tool calls answer (prose the MCP returns):
 write /world/hinkley/lot-7/thing/bench.yaml (version 41)   → Saved; live. Now version 42.
 write … (version 41, but it is 42)                         → Not saved: changed since you read it (now version 42). Read it again.
 write /platform/… (no write:source)                        → Not saved: this token cannot write code.
+write /home/… (no write:document)                          → Not saved: this token cannot write documents.
 write /platform/… (write:source, but no title + wizard)    → Not saved: you hold no title over /platform/….
 run "look" (outside the extent)                            → Refused: this token runs only within /world/hinkley/lot-7.
 any tool (revoked or expired)                              → Refused: the token "laptop" is revoked.
@@ -131,7 +132,7 @@ run "look"                                                 → the same lines yo
 **What others see:** nothing marks an agent's command to bystanders — your character acts as you would. If `run`
 brings you into the world, the room sees you arrive and, when the MCP disconnects, leave.
 
-**Names:** *access token*; the scope words `read`, `write:content`, `write:source`, `run`; *extent*; *version*.
+**Names:** *access token*; the scope words `read`, `write:content`, `write:document`, `write:source`, `run`; *extent*; *version*.
 
 **Defaults and settings:** `--scope` defaults to `read`; `--extent` defaults to none (the token reaches what the
 character reaches); `--expires` defaults to 30 real days, at most a year. A token's secret is shown once and stored only
@@ -161,6 +162,7 @@ root — the Compact has none.
 ## Surface decisions
 
 - ⚖ **Source writes only with the pen** (owner, 2026-12-13).
+- ⚖ **A write scope per tree** — `write:content`, `write:document`, `write:source` (owner, 2026-12-13).
 - ⚖ **Run at any extent the character reaches, marked as the office's act; no new law now** (owner, 2026-12-13).
 - ⚖ **No reporting half** — the server's authoring record credits every act (owner, 2026-12-13).
 - **One MCP, five tools** (the slate § 2, *yes to all*).
@@ -202,12 +204,13 @@ On this worktree's own world, the MCP program pointed at it. `player` = player v
 7. **Run** (`instant`, player): with no game tab open, `run "look"` returns the room's lines; the room saw the character
    arrive; the MCP disconnects and the character leaves.
 8. **Extent** (`instant`, player): `run` a verb outside the lot: refused, *runs only within …*.
-9. **Source** (`instant`, staged): a token with `write:source` on a character with no title over a code path: the write
+9. **Documents** (`instant`, player): a token without `write:document` cannot save a document in the lot's document tree (*this token cannot write documents*); with it, the save passes under the shipped title gate.
+10. **Source** (`instant`, staged): a token with `write:source` on a character with no title over a code path: the write
    is refused; with title and the wizard flag (staged), it passes.
-10. **The record** (`instant`, staged): the authorship record shows the writes as the character's, marked with the
+11. **The record** (`instant`, staged): the authorship record shows the writes as the character's, marked with the
     token's name; a write through the CMS in a browser is unmarked.
-11. **Revoke** (`instant`, player): `token revoke drive`; every tool refuses, *revoked*.
-12. **Restart** (`instant`, staged): issue a token, restart the world; it still works; an expired one (staged) is
+12. **Revoke** (`instant`, player): `token revoke drive`; every tool refuses, *revoked*.
+13. **Restart** (`instant`, staged): issue a token, restart the world; it still works; an expired one (staged) is
     refused.
 
 Light: no new place.
