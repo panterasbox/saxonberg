@@ -1274,3 +1274,15 @@ recorded step 4 as skipped (1 ms, body not run). `.suite/drive-green` is written
 drive 12/12, walk 5/6, with the waiver.
 
 *launch-world-fold-walk* (live pack set, 53 s): **✓ green.** Lounge, the bar, Dave's ticket, Market Street, home again.
+
+*Re-verification after the /finalize audit batch and the !857 merge (2026-12-13, on `e1931f5106`; local Mongo, port
+2014, each drive on a fresh `reset:db`).* tsc clean (3 m 39 s); `test:near` 881 files / 9202 tests green (13 m 47 s);
+the tpa (84), saxonberg (15), energy (195), water (318) and test-fixtures (294) pack suites green; the named gates green.
+*The blocking drive*, **12 / 12 in one run** (1444 s: steps 1–12 at 5 · 189 · 9 · 13 · 19 · 98 · 22 · 24 · 88 · 39 ·
+150 · 180 s). Two earlier runs on the same code were red and are NOT this batch's: run 1 failed step 11 alone (`go booth`
+at the corner at night bound nothing; step 11 alone on a kept world was green), run 2 failed 2–10 because the newcomer
+stood in an unlit, wayless lounge — the lounge has no light of its own, and a body that lands in a room cloned from the
+template rather than the warren's host stands in the dark with no exits. Both are filed as gaps for the lounge's owner.
+*floor-bodies.dirty* (the guild's drive, packs re-declared for `saxonberg`): **13 / 13** (440 s). *The walk*: **5 / 6,
+station 4 waived** (#312, the owner's *"2 is fine"*) — two runs on one world, ✓ 13.3 s and ✓ 11.2 s.
+
