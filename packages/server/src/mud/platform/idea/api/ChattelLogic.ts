@@ -249,7 +249,8 @@ export class ChattelLogic extends ApiLogic {
     // depositor was told "a purse of coin (⊙0.00)" lies unkept (W8 drive).
     if (MixinApi.isCash(good) && good.getValueMinor() === 0) return;
     const at = good.getContainer();
-    if (at === null || at.isAgent() || !MixinApi.isContainer(at) || at.isKept()) return;
+    // (`== null`: a destroyed good answers `undefined` — the purge's destructs.)
+    if (at == null || at.isAgent() || !MixinApi.isContainer(at) || at.isKept()) return;
     const owner = good.stampedOwner();
     // ⭐ Who is ACTING in the fiction, never the labor-plane author (tropes D4).
     const acting = ExecutionContextApi.getActor();
