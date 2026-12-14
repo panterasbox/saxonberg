@@ -82,7 +82,7 @@ export interface CurrencyRecord {
    * of a zorkmid.
    */
   readonly minorPerUnit: number;
-  /** The coin spec, **largest-first** (the order make-change walks). */
+  /** The coin spec, **largest-first** (one entry today; a second piece is a list entry). */
   readonly denominations: readonly Denomination[];
   /**
    * ⭐ The ONE row this currency's coin is cloned from (money-sweep D6) —

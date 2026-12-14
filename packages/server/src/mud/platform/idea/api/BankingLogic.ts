@@ -3695,7 +3695,9 @@ export class BankingLogic extends ApiLogic {
         (fee > 0 ? ` (plus a fee of ${Money.of(fee, amount.currency).render()})` : "");
       throw new Refusal(
         "withdraw-over-balance",
-        { amount: amount.render(), fee: fee > 0 ? Money.of(fee, amount.currency).render() : "" },
+        // ⚠ An absent fee is OMITTED, never "": Liquid reads "" as true
+        // (the W8 drive read "(plus a fee of )").
+        { amount: amount.render(), ...(fee > 0 ? { fee: Money.of(fee, amount.currency).render() } : {}) },
         { message: `BankingLogic.withdraw: ${words}` },
       );
     }

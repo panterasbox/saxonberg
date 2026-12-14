@@ -188,6 +188,15 @@ export default class CommerceMenu extends CommerceMenuBase {
             await StuffApi.destruct(drink);
             throw err;
           }
+          // ⚠ `settleSale` answers null both for a house that takes no
+          // payment (served on the house) and for a settlement REFUSED — a
+          // purse emptied by the customer's other connection since the check
+          // above. Asked again: if the customer can no longer pay, the null
+          // was the refusal, and the drink is poured away (W8 drive).
+          if (paid === null && price > 0 && !BankingApi.canSettle(Money.of(price, BankingApi.compactCurrency()))) {
+            await StuffApi.destruct(drink);
+            throw this.shortOf(by, price);
+          }
         }
         if (MixinApi.isContainable(drink) && MixinApi.isContainer(by)) {
           // Made for you (D-W7a; W8): `move` routes it — to hand, a pocket,

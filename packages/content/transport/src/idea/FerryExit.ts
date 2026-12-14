@@ -36,6 +36,7 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
+import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { Mml } from '@saxonberg/server/mud/api/mml';
@@ -292,7 +293,17 @@ export default class FerryExit extends Exit {
       // ferry stays where she is. A defect that is not a refusal propagates.
       const sourcePath = (this.getSource() as unknown as Stuff).getTemplatePath();
       try {
-        await EmploymentApi.settleSale(sourcePath, this.fareMinor, this.fareMinor, 'a ferry fare', []);
+        const paid = await EmploymentApi.settleSale(sourcePath, this.fareMinor, this.fareMinor, 'a ferry fare', []);
+        // ⚠ `settleSale` answers null for a refused settlement as well as for
+        // a crossing nobody operates: the rider who cannot pay is the refusal
+        // (W8 drive — a rider with nothing crossed free).
+        const fare = Money.of(this.fareMinor, BankingApi.compactCurrency());
+        if (paid === null && !BankingApi.canSettle(fare)) {
+          throw new Refusal('insufficient-coin', {
+            amount: fare.renderSignFixed(),
+            have: BankingApi.cashOnHand(mover).renderSignFixed(),
+          });
+        }
       } catch (err) {
         if (!(err instanceof Refusal)) throw err;
         const worded = await CommandApi.wordReason(err.reason, err.facts);
