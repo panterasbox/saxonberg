@@ -711,7 +711,20 @@ alone. The property test grows every wave.
   it posted is not followed by a cash charge; one sale is one transaction id carrying its tax leg.
 - **Commit:** `build(money-sweep W4): the state flips before the money moves`
 
-### W5 — Authority and the smaller defects (Q2–Q4, #278, #279, #312, #193, #191, #260)
+### W5 — Authority and the smaller defects (Q2–Q4, #278, #279, #312, #193, #191, #260) ✅ (`519fd8fb53`)
+> ✅ Done 2026-12-13 (~1h15). `EmploymentApi.payroll` (new static) bounds `house payroll` to the roster and to the house's
+> ARREARS for the worker (owed = arrears; an open shift's accrual is not counted — paying it would double the shift
+> end); the house card is refused at `settle`/`clearingLeg` unless the presenter `buysFor` the account's house
+> (`houseCardDeclines`), and death unlinks it (`ConditionLogic.releaseHouseLinks`). An unbanked wage is `disburse`d
+> into the worker's hands (`WageOptions.coinTo`, clock on/off only); absent, it goes on the arrears book. Q4:
+> `windowRepay` returns the drained sum inside one posting section; the remainder goes back on the row
+> (`repayWindow`); default drains what the bank holds (`drainWindowOnDefault`); a breached row's whole remainder is
+> due at each repayment. Beyond the plan: ⚠ the TPA keeps draw-then-fare and RETURNS the τ on a declined fare
+> (`receiveCharge`) — money taken for a ride a later draw refused could not be returned; the ferry refuses by
+> telling the row's words and returning `handled` from `applyTraversal`; a bank app's own refusal answers `bankFor`;
+> `install(path, confirmed)` answers `PriceMoved` (no reason row — the controller re-asks); `uninstall` and
+> `uninstallApp` take full paths. ⚠ For W8: four wire files use `house payroll` to pay a NEW wage
+> (economic-bootstrap, hundredth, privacy-holes, db-performance) — now refused unless arrears stand; restage them.
 - **Goal:** the four rulings and every remaining row of the worklist.
 - **Files:** `EL` (`payHouseWage`: roster and wage-owed checks; the wage in coin through `disburse`; the house
   card dealt and unlinked on death and leaving; the card's derived rule in `authorize`'s caller); `CL`
