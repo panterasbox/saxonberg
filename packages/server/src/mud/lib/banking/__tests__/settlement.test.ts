@@ -234,3 +234,67 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
     expect(asSystem(() => BankingApi.balanceOf(TREASURY)).minor).toBe(10); // +10 (split)
   });
 });
+
+describe("Settlement — `any`: the leg is chosen once, before anything posts (money-sweep W4)", () => {
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    installBankingHarness();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    teardownBankingHarness();
+  });
+
+  function sale(payeeAccountId: string, units: number): Charge {
+    return { amount: BankingApi.money(units), reason: "a drink", presented: true, payeeAccountId, category: "sales" };
+  }
+
+  it("⭐ clears by the card when it would clear; coin is left alone", async () => {
+    stubCoinClone();
+    const { who: alice, accountId } = await fundedPayer("/platform/agent/Avatar/alice", 5000);
+    const coin = coinsIn(alice, 20);
+    const shop = await fundedPayer("/platform/agent/Avatar/shop", 1);
+    const receipt = await asOwner(alice, () => BankingApi.settle(sale(shop.accountId, 2), { kind: "any" }));
+    expect(receipt.method).toBe("credential");
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(4800);
+    expect(coin.getValueMinor()).toBe(2000);
+  });
+
+  it("⭐ with no card that clears, pays in coin; with neither, refuses short of coin and moves nothing", async () => {
+    stubCoinClone();
+    const alice = avatar("/platform/agent/Avatar/alice");
+    const coin = coinsIn(alice, 1);
+    const shop = await fundedPayer("/platform/agent/Avatar/shop", 1);
+    await expect(
+      asOwner(alice, () => BankingApi.settle(sale(shop.accountId, 2), { kind: "any" })),
+    ).rejects.toMatchObject({ reason: "insufficient-coin" });
+    expect(coin.getValueMinor()).toBe(100);
+    const paid = await asOwner(alice, () => BankingApi.settle(sale(shop.accountId, 1), { kind: "any" }));
+    expect(paid.method).toBe("cash");
+    expect(asSystem(() => BankingApi.balanceOf(shop.accountId)).minor).toBe(101);
+  });
+
+  it("⭐⭐ a card posting that throws AFTER it posted is never followed by a cash charge", async () => {
+    stubCoinClone();
+    const { who: alice, accountId } = await fundedPayer("/platform/agent/Avatar/alice", 5000);
+    const coin = coinsIn(alice, 20);
+    const shop = await fundedPayer("/platform/agent/Avatar/shop", 1);
+    const lender = await fundedPayer("/platform/agent/Avatar/lender", 1);
+    // A creditor's share rides the sale, and recording it fails — after the
+    // posting landed.
+    const { ContractApi } = await import("../../../api/contract");
+    vi.spyOn(ContractApi, "repaymentSplitsFor").mockResolvedValue([
+      { contractId: "loan-1", accountId: lender.accountId, amount: Money.of(50, BankingApi.compactCurrency()), category: "repayment" },
+    ] as never);
+    vi.spyOn(ContractApi, "recordRepayment").mockRejectedValue(new Error("the loan row could not be written"));
+    await expect(
+      asOwner(alice, () => BankingApi.settle(sale(shop.accountId, 2), { kind: "any" })),
+    ).rejects.toThrow(/could not be written/);
+    // Charged once, on the card — and not a hundredth of coin.
+    expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(4800);
+    expect(coin.getValueMinor()).toBe(2000);
+    // The ledger agrees with itself (the fixture's coin was laid, not issued).
+    const books = BankingApi.reconcile(BankingApi.compactCurrency());
+    expect(books.accountTotal).toBe(books.supply);
+  });
+});

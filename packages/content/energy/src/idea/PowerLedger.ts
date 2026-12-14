@@ -265,6 +265,9 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
    */
   private inArrears = new Set<string>();
 
+  /** Arrears rows a payment in flight has claimed, by contract id (money-sweep D3). Runtime. */
+  private collecting = new Set<string>();
+
   /** The grid's history is never culled — a system singleton, as the grid is. */
   public canEvict(): VetoResult {
     return { ok: false, reason: 'system singleton; never culled' };
@@ -1320,8 +1323,35 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     for (const owed of owedRows) {
       const to = await BankingApi.primaryAccountIdOf(owed.creditorKey);
       if (to === null) continue; // the row stands; it is collected when they bank again
-      const txId = await PowerLedger.payIfCovered(house, to, owed.owedMinor, `demand response credit paid for ${premises}`, currency);
-      if (txId !== null) await ContractApi.recordRepayment(owed.contractId, owed.owedMinor, txId);
+      await this.payArrearsOnce(
+        owed.contractId,
+        () => ContractApi.arrearsOwed(utility.getAccountPath(), extent, owed.creditorKey),
+        (owedMinor) => PowerLedger.payIfCovered(house, to, owedMinor, `demand response credit paid for ${premises}`, currency),
+      );
+    }
+  }
+
+  /**
+   * ⭐⭐ Pay one arrears row once (money-sweep D3): the row is claimed, then
+   * READ AGAIN under the claim — a payment of it that finished while the
+   * caller read has already reduced it — paid whole if covered, and the
+   * repayment recorded before the claim is let go. A row another payment
+   * holds is theirs.
+   */
+  private async payArrearsOnce(
+    contractId: string,
+    read: () => Promise<{ contractId: string; owedMinor: number } | null>,
+    pay: (owedMinor: number) => Promise<string | null>,
+  ): Promise<void> {
+    if (this.collecting.has(contractId)) return;
+    this.collecting.add(contractId);
+    try {
+      const fresh = await read();
+      if (fresh === null || fresh.contractId !== contractId || fresh.owedMinor <= 0) return;
+      const txId = await pay(fresh.owedMinor);
+      if (txId !== null) await ContractApi.recordRepayment(contractId, fresh.owedMinor, txId);
+    } finally {
+      this.collecting.delete(contractId);
     }
   }
 
@@ -1335,8 +1365,11 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   ): Promise<void> {
     const owed = await ContractApi.arrearsOwed(payer.key, origin);
     if (owed === null) return;
-    const txId = await PowerLedger.payIfCovered(payer.account, house, owed.owedMinor, memo, currency);
-    if (txId !== null) await ContractApi.recordRepayment(owed.contractId, owed.owedMinor, txId);
+    await this.payArrearsOnce(
+      owed.contractId,
+      () => ContractApi.arrearsOwed(payer.key, origin),
+      (owedMinor) => PowerLedger.payIfCovered(payer.account, house, owedMinor, memo, currency),
+    );
   }
 
   /**

@@ -178,6 +178,38 @@ async function saveRecord(record: ContractRecord): Promise<void> {
 }
 
 /**
+ * ⭐⭐ **The contract's order** (money-sweep D3). A stored record is re-read
+ * per call, so two commands, a tick and an NPC can each hold a copy: every
+ * transition that money follows — a claim, a completion, a breach, an
+ * expiry, a repayment — re-reads the record, checks it, flips it and saves
+ * it inside ONE section per contract, and the section ENDS before any money
+ * moves. A second arrival waits its turn, finds the flipped state, and
+ * answers that state's own refusal. A money refusal after the claim puts the
+ * record back; it never waits on another section to do it.
+ *
+ * ⚠ Innermost but for the ledger: a section here reads and writes contract
+ * rows only — never a posting, never another queue (SerialQueue's rule).
+ */
+const contracts = new SerialQueue();
+
+/**
+ * Claim a transition of `contractId` (D3): read it fresh, let `flip` check
+ * it and change it — `false` refuses and saves nothing — and save. The
+ * flipped record, or `null` when there is none or `flip` refused.
+ */
+function claimRecord(
+  contractId: string,
+  flip: (fresh: ContractRecord) => boolean,
+): Promise<ContractRecord | null> {
+  return contracts.run(contractId, async () => {
+    const fresh = await ContractRecord.findByContractId(contractId);
+    if (!fresh || !flip(fresh)) return null;
+    await saveRecord(fresh);
+    return fresh;
+  });
+}
+
+/**
  * Resolve the destination — live instance first, else the residency
  * re-clone path (`singletonOrClone`: an evicted room re-materializes on
  * demand). Null when the path names nothing buildable.
@@ -457,18 +489,41 @@ async function breachClaim(
   record: ContractRecord,
   reason: string,
   lapsed = false,
-): Promise<void> {
+): Promise<ContractRecord | null> {
   const claimant = record.claimant;
+  const { claimedAt, claimExpiresAt } = record;
   // ⭐ A lapse is the end of the claim's own act (tropes D5) — read from the
   // contract's events, never the reader whose touch noticed it.
   const claimedAct = lapsed ? await claimActOf(record) : undefined;
+  // ⭐ Claimed before the stake moves (D3): the claim this caller saw, and
+  // only it, is struck and the gig reopened — a second breach of the same
+  // claim (an abandon racing its own lapse) finds it gone and moves nothing.
+  const fresh = await claimRecord(record.contractId, (r) => {
+    if (r.state !== "claimed" || r.claimant !== claimant) return false;
+    r.claimant = "";
+    r.claimedAt = 0;
+    r.claimExpiresAt = 0;
+    r.state = "open";
+    return true;
+  });
+  if (!fresh) return null;
   let txId = "";
   if (BankingApi.escrowBalanceOf(record.contractId).minor > 0) {
-    txId = await BankingApi.escrowRevert(
-      record.contractId,
-      record.issuerAccountId,
-      Money.of(record.rewardMinor, BankingApi.compactCurrency()),
-    );
+    try {
+      txId = await BankingApi.escrowRevert(
+        record.contractId,
+        record.issuerAccountId,
+        Money.of(record.rewardMinor, BankingApi.compactCurrency()),
+      );
+    } catch (err) {
+      // The stake did not move: the claim stands as it was.
+      await claimRecord(record.contractId, (r) => {
+        if (r.state !== "open" || r.claimant !== "") return false;
+        Object.assign(r, { state: "claimed", claimant, claimedAt, claimExpiresAt });
+        return true;
+      });
+      throw err;
+    }
   }
   await appendEvent(record.contractId, "breached", {
     actor: claimant,
@@ -479,15 +534,11 @@ async function breachClaim(
   });
   // What the issuer thinks of it is a trope's reading of the `breached`
   // row (tropes W4 — *The Broken Promise*).
-  record.claimant = "";
-  record.claimedAt = 0;
-  record.claimExpiresAt = 0;
-  record.state = "open";
-  await saveRecord(record);
   await appendEvent(record.contractId, "released-back", {
     actor: claimant,
     ...(claimedAct ? { actId: claimedAct.actId, causeId: claimedAct.causeId } : {}),
   });
+  return fresh;
 }
 
 /** The act of the claim now standing — its latest `claimed` event's (tropes D5). */
@@ -509,37 +560,61 @@ async function claimActOf(
  */
 async function expireStale(record: ContractRecord): Promise<ContractRecord> {
   const now = WorldClockApi.getNow().rawValue();
+  let current = record;
   if (
-    record.state === "claimed" &&
-    record.claimExpiresAt > 0 &&
-    now >= record.claimExpiresAt
+    current.state === "claimed" &&
+    current.claimExpiresAt > 0 &&
+    now >= current.claimExpiresAt
   ) {
-    await breachClaim(record, "claim expired", true);
+    // Two touches of one lapsed claim breach it once (D3); the other reads
+    // the record as the first left it.
+    current =
+      (await breachClaim(current, "claim expired", true)) ??
+      (await ContractRecord.findByContractId(current.contractId)) ??
+      current;
   }
   if (
-    record.state === "open" &&
-    record.postingExpiresAt > 0 &&
-    now >= record.postingExpiresAt
+    current.state === "open" &&
+    current.postingExpiresAt > 0 &&
+    now >= current.postingExpiresAt
   ) {
-    let txId = "";
-    if (BankingApi.escrowBalanceOf(record.contractId).minor > 0) {
-      txId = await BankingApi.escrowRevert(
-        record.contractId,
-        record.issuerAccountId,
-        Money.of(record.rewardMinor, BankingApi.compactCurrency()),
-      );
+    const expired = await claimRecord(current.contractId, (r) => {
+      if (r.state !== "open" || !(r.postingExpiresAt > 0 && now >= r.postingExpiresAt)) return false;
+      r.state = "expired";
+      r.closedAt = now;
+      return true;
+    });
+    if (!expired) {
+      return (await ContractRecord.findByContractId(current.contractId)) ?? current;
     }
-    record.state = "expired";
-    record.closedAt = now;
-    await saveRecord(record);
-    await appendEvent(record.contractId, "reverted", {
-      counterparty: record.issuer.templatePath,
+    let txId = "";
+    if (BankingApi.escrowBalanceOf(expired.contractId).minor > 0) {
+      try {
+        txId = await BankingApi.escrowRevert(
+          expired.contractId,
+          expired.issuerAccountId,
+          Money.of(expired.rewardMinor, BankingApi.compactCurrency()),
+        );
+      } catch (err) {
+        // The stake did not move: the posting stands open as it was.
+        await claimRecord(expired.contractId, (r) => {
+          if (r.state !== "expired") return false;
+          r.state = "open";
+          r.closedAt = 0;
+          return true;
+        });
+        throw err;
+      }
+    }
+    await appendEvent(expired.contractId, "reverted", {
+      counterparty: expired.issuer.templatePath,
       txId,
       memo: "posting expired",
     });
-    await BankingApi.escrowClose(record.contractId);
+    await BankingApi.escrowClose(expired.contractId);
+    current = expired;
   }
-  return record;
+  return current;
 }
 
 /** Resolve the issuer party + funding account for a post (a player's
@@ -727,6 +802,8 @@ async function claimImpl(contractId: string): Promise<ClaimResult> {
   if (record.claimMode === "open-bounty") {
     return { ok: false, reason: "a bounty needs no claim — just deliver" };
   }
+  // ⭐ Somebody holds it: the state found, in words (money-sweep D3).
+  if (record.state === "claimed") throw new Refusal("job-already-claimed");
   if (record.state !== "open") {
     return { ok: false, reason: "that gig isn't open" };
   }
@@ -734,29 +811,55 @@ async function claimImpl(contractId: string): Promise<ClaimResult> {
   if (key === record.issuer.templatePath) {
     return { ok: false, reason: "you can't claim your own gig" };
   }
-  const held = await BankingApi.escrowHold(
-    record.issuerAccountId,
-    contractId,
-    Money.of(record.rewardMinor, BankingApi.compactCurrency()),
-  );
+  // ⭐⭐ Claimed BEFORE the stake is held (D3): two claims of one open gig
+  // flip it once — the second finds it claimed and is told so — and only
+  // the claim that holds the gig escrows its reward.
+  const now = WorldClockApi.getNow().rawValue();
+  let found = record.state as ContractRecord["state"];
+  const claimed = await claimRecord(contractId, (r) => {
+    found = r.state;
+    if (r.state !== "open") return false;
+    r.escrowAccountId = `escrow:contract:${contractId}`;
+    r.claimant = key;
+    r.claimedAt = now;
+    r.claimExpiresAt =
+      now + dial(AppSettingKeys.contractClaimExpiryGameHours, 48) * ONE_GAME_HOUR_S;
+    r.state = "claimed";
+    return true;
+  });
+  if (!claimed) {
+    if (found === "claimed") throw new Refusal("job-already-claimed");
+    return { ok: false, reason: "that gig isn't open" };
+  }
+  const released = (to: ContractRecord["state"]): Promise<ContractRecord | null> =>
+    claimRecord(contractId, (r) => {
+      if (r.state !== "claimed" || r.claimant !== key) return false;
+      r.claimant = "";
+      r.claimedAt = 0;
+      r.claimExpiresAt = 0;
+      r.state = to;
+      if (to === "expired") r.closedAt = WorldClockApi.getNow().rawValue();
+      return true;
+    });
+  let held: Awaited<ReturnType<typeof BankingApi.escrowHold>>;
+  try {
+    held = await BankingApi.escrowHold(
+      record.issuerAccountId,
+      contractId,
+      Money.of(record.rewardMinor, BankingApi.compactCurrency()),
+    );
+  } catch (err) {
+    await released("open");
+    throw err;
+  }
   if (!held.ok) {
     // Funds moved since posting — the board never advertises a check the
     // system can't cash: close the gig.
-    record.state = "expired";
-    record.closedAt = WorldClockApi.getNow().rawValue();
-    await saveRecord(record);
+    await released("expired");
     await appendEvent(contractId, "reverted", { memo: "unfundable" });
     await BankingApi.escrowClose(contractId);
     return { ok: false, reason: "the issuer can no longer fund this gig" };
   }
-  const now = WorldClockApi.getNow().rawValue();
-  record.escrowAccountId = `escrow:contract:${contractId}`;
-  record.claimant = key;
-  record.claimedAt = now;
-  record.claimExpiresAt =
-    now + dial(AppSettingKeys.contractClaimExpiryGameHours, 48) * ONE_GAME_HOUR_S;
-  record.state = "claimed";
-  await saveRecord(record);
   // ⭐ The promisee is on the row (tropes D13): a claim is a promise to the issuer.
   await appendEvent(contractId, "claimed", { actor: key, counterparty: record.issuer.templatePath, txId: held.txId });
   return { ok: true };
@@ -772,7 +875,10 @@ async function abandonImpl(contractId: string): Promise<AbandonResult> {
   if (record.state !== "claimed" || record.claimant !== key) {
     return { ok: false, reason: "you don't hold that claim" };
   }
-  await breachClaim(record, "abandoned");
+  // Lost to its own lapse meanwhile: the claim is not held any more (D3).
+  if ((await breachClaim(record, "abandoned")) === null) {
+    return { ok: false, reason: "you don't hold that claim" };
+  }
   return { ok: true };
 }
 
@@ -905,21 +1011,39 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
     );
   }
 
-  // The compare-and-set state guard: re-read, flip terminal, save — a
-  // concurrent second `complete` sees the terminal state and is refused.
-  const fresh = await ContractRecord.findByContractId(contractId);
-  if (!fresh || (fresh.state !== "open" && fresh.state !== "claimed")) {
-    return { ok: false, reason: "that gig is closed" };
+  // ⭐⭐ Claimed before the stake moves (D3): re-read, check, flip terminal
+  // and save in the contract's one section — a concurrent second
+  // `complete` waits, finds the gig settled, and is refused with the state
+  // it found. One release, never two.
+  let was: ContractRecord["state"] = record.state;
+  const fresh = await claimRecord(contractId, (r) => {
+    if (r.state !== "open" && r.state !== "claimed") return false;
+    if (r.claimMode === "exclusive" && r.claimant !== key) return false;
+    was = r.state;
+    r.state = "settled";
+    r.settledBy = key;
+    r.closedAt = WorldClockApi.getNow().rawValue();
+    return true;
+  });
+  if (!fresh) return { ok: false, reason: "that gig is closed" };
+  let txId: string;
+  try {
+    txId = await BankingApi.escrowRelease(
+      contractId,
+      payee,
+      Money.of(record.rewardMinor, BankingApi.compactCurrency()),
+    );
+  } catch (err) {
+    // The stake did not move: the gig stands as it was.
+    await claimRecord(contractId, (r) => {
+      if (r.state !== "settled" || r.settledBy !== key) return false;
+      r.state = was;
+      r.settledBy = "";
+      r.closedAt = 0;
+      return true;
+    });
+    throw err;
   }
-  fresh.state = "settled";
-  fresh.settledBy = key;
-  fresh.closedAt = WorldClockApi.getNow().rawValue();
-  await saveRecord(fresh);
-  const txId = await BankingApi.escrowRelease(
-    contractId,
-    payee,
-    Money.of(record.rewardMinor, BankingApi.compactCurrency()),
-  );
   await appendEvent(contractId, "settled", {
     actor: key,
     counterparty: key,
@@ -1718,12 +1842,20 @@ async function writeArrearsImpl(spec: ArrearsSpec): Promise<string | null> {
   const open = (await ContractRecord.findOpenByIssuer(spec.debtorKey, "arrears")).find(
     (r) => r.origin === spec.origin && r.holder?.templatePath === spec.creditorKey,
   );
-  if (open && open.terms) {
-    open.owedMinor += spec.amountMinor;
-    open.terms = { ...open.terms, principalMinor: open.terms.principalMinor + spec.amountMinor };
-    await saveRecord(open);
-    await appendEvent(open.contractId, "unpaid", { counterparty: spec.creditorKey, memo: `${spec.amountMinor} unpaid` });
-    return open.contractId;
+  // ⭐ Added in the row's own section (money-sweep D3): an unpaid day and a
+  // repayment landing at once each change it once.
+  const added =
+    open && open.terms
+      ? await claimRecord(open.contractId, (r) => {
+          if (r.state !== "open" || !r.terms) return false;
+          r.owedMinor += spec.amountMinor;
+          r.terms = { ...r.terms, principalMinor: r.terms.principalMinor + spec.amountMinor };
+          return true;
+        })
+      : null;
+  if (added) {
+    await appendEvent(added.contractId, "unpaid", { counterparty: spec.creditorKey, memo: `${spec.amountMinor} unpaid` });
+    return added.contractId;
   }
   const record = newInstrument(
     "arrears",
@@ -1911,50 +2043,73 @@ async function repaymentSplitsForImpl(
  */
 async function recordRepaymentImpl(contractId: string, amountMinor: number, txId: string): Promise<void> {
   if (!active()) return;
-  const record = await ContractRecord.findByContractId(contractId);
-  // `open` or a `breached` row still owed — the cure. Anything else is
-  // closed and takes nothing.
-  if (!record || !record.terms) return;
-  if (record.state !== "open" && !(record.state === "breached" && record.owedMinor > 0)) return;
-  accrue(record);
-  const before = record.owedMinor;
-  record.owedMinor = Math.max(0, record.owedMinor - amountMinor);
-  const principalPaid = Math.min(amountMinor, record.terms.principalMinor);
-  record.terms = { ...record.terms, principalMinor: Math.max(0, record.terms.principalMinor - principalPaid) };
+  // ⭐⭐ Claimed, then the window moves (money-sweep D3): what is owed is
+  // reduced and the window's share taken off the record in the contract's
+  // one section — two repayments landing at once each reduce it once — and
+  // the section ends before the reserve is repaid.
+  let before = 0;
+  let windowShare = 0;
+  let lenderAccount: string | null = null;
+  let wasBreached = false;
+  // The lender's account is read before the section (an account read is not a contract row).
+  const peek = await ContractRecord.findByContractId(contractId);
+  if (peek?.holder && (peek.terms?.windowAdvanceMinor ?? 0) > 0) lenderAccount = await accountOfParty(peek.holder);
+  const record = await claimRecord(contractId, (r) => {
+    // `open` or a `breached` row still owed — the cure. Anything else is
+    // closed and takes nothing.
+    if (!r.terms) return false;
+    if (r.state !== "open" && !(r.state === "breached" && r.owedMinor > 0)) return false;
+    accrue(r);
+    before = r.owedMinor;
+    wasBreached = r.state === "breached";
+    r.owedMinor = Math.max(0, r.owedMinor - amountMinor);
+    const principalPaid = Math.min(amountMinor, r.terms.principalMinor);
+    r.terms = { ...r.terms, principalMinor: Math.max(0, r.terms.principalMinor - principalPaid) };
+    // The window: the bank repays the reserve the same fraction of the advance.
+    if (r.terms.windowAdvanceMinor > 0 && lenderAccount) {
+      const originalPrincipal = r.terms.principalMinor + principalPaid;
+      windowShare = originalPrincipal > 0 ? Math.round(r.terms.windowAdvanceMinor * (principalPaid / originalPrincipal)) : 0;
+      if (windowShare > 0) {
+        r.terms = { ...r.terms, windowAdvanceMinor: Math.max(0, r.terms.windowAdvanceMinor - windowShare) };
+      }
+    }
+    if (r.owedMinor <= 0) {
+      r.closedAt = worldSeconds();
+      // ⭐⭐ A breached row is NOT `settled`: the default happened and the
+      // row keeps saying so for good. What changes is that nothing is owed
+      // on it any more, which is what lifts the bar on borrowing again.
+      if (!wasBreached) r.state = "settled";
+    }
+    return true;
+  });
+  if (!record) return;
   await appendEvent(contractId, "repaid", { txId, memo: `${amountMinor} of ${before}` });
-  // The window: the bank repays the reserve the same fraction of the advance.
-  if (record.terms.windowAdvanceMinor > 0 && record.holder) {
-    const lenderAccount = await accountOfParty(record.holder);
-    const originalPrincipal = record.terms.principalMinor + principalPaid;
-    const windowShare = originalPrincipal > 0 ? Math.round(record.terms.windowAdvanceMinor * (principalPaid / originalPrincipal)) : 0;
-    if (lenderAccount && windowShare > 0) {
+  if (windowShare > 0 && lenderAccount) {
+    try {
       await BankingApi.windowRepay(lenderAccount, Money.of(windowShare, BankingApi.compactCurrency()), contractId);
-      record.terms = { ...record.terms, windowAdvanceMinor: Math.max(0, record.terms.windowAdvanceMinor - windowShare) };
+    } catch (err) {
+      // The reserve was not repaid: the window's share stands on the record.
+      await claimRecord(contractId, (r) => {
+        if (!r.terms) return false;
+        r.terms = { ...r.terms, windowAdvanceMinor: r.terms.windowAdvanceMinor + windowShare };
+        return true;
+      });
+      throw err;
     }
   }
-  if (record.owedMinor <= 0) {
-    record.closedAt = worldSeconds();
-    if (record.state === "breached") {
-      // ⭐⭐ NOT `settled`: the default happened and the row keeps saying
-      // so for good. What changes is that nothing is owed on it any
-      // more, which is what lifts the bar on borrowing again.
-      await appendEvent(contractId, "satisfied", {
-        memo: "the shortfall after the security was paid in full; the default stands on the record",
-      });
-      await saveRecord(record);
-      await appendToPapers(
-        record,
-        "Satisfied: what the security did not cover has been paid. The default remains on this record — it is history, not a debt.",
-      );
-      return;
-    }
-    record.state = "settled";
-    await appendEvent(contractId, "settled", { memo: "repaid in full; the lien is released" });
-    await saveRecord(record);
-    await appendToPapers(record, "Repaid in full. The lien is released.");
+  if (record.owedMinor > 0) return;
+  if (wasBreached) {
+    await appendEvent(contractId, "satisfied", {
+      memo: "the shortfall after the security was paid in full; the default stands on the record",
+    });
+    await appendToPapers(
+      record,
+      "Satisfied: what the security did not cover has been paid. The default remains on this record — it is history, not a debt.",
+    );
     return;
   }
-  await saveRecord(record);
+  await appendEvent(contractId, "settled", { memo: "repaid in full; the lien is released" });
+  await appendToPapers(record, "Repaid in full. The lien is released.");
 }
 
 /** The newest inflow (a credit) to `accountId`, in game-seconds, or 0. */

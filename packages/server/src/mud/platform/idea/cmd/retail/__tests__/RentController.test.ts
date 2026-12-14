@@ -200,8 +200,33 @@ describe('rent — a boat by the day (harbors B3)', () => {
     expect(book.getLong()).toMatch(/past its day/);
   });
 
-  it('⛔ nothing but `rent` puts a boat on hire', () => {
-    const { canoe } = shed();
-    expect(() => canoe.hireTo(hirer(), NOW_S + DAY_S, LANDING, BOOK)).toThrow();
+  it('⛔ nothing but `rent` puts a boat on hire', async () => {
+    const { book, canoe } = shed();
+    await expect((async () => canoe.hireOut(hirer(), 1, book))()).rejects.toThrow();
+    expect(canoe.isHired()).toBe(false);
+  });
+
+  it('⭐⭐ two hirers of one boat at once: one hire, one payment, the other told she is out (money-sweep D3)', async () => {
+    const { book, canoe } = shed();
+    let release!: () => void;
+    settle.mockImplementation(() => new Promise((resolve) => {
+      release = () => resolve({ tail: '(paid)', receipt: { method: 'cash' } } as never);
+    }));
+    const ann = hirer();
+    const first = rent(ann, book, canoe, '1 day');
+    await vi.waitFor(() => expect(settle).toHaveBeenCalledTimes(1));
+    const second = await rent(ann, book, canoe, '1 day');
+    expect(rejection(second)).toBe('out-on-hire');
+    release();
+    expect(rejection(await first)).toBeNull();
+    expect(settle).toHaveBeenCalledTimes(1);
+    expect(canoe.isHired()).toBe(true);
+  });
+
+  it('⚠ a hire that does not clear is struck: she is free again, nothing paid', async () => {
+    const { book, canoe } = shed();
+    settle.mockResolvedValue(null as never);
+    expect(rejection(await rent(hirer(), book, canoe))).toBe('insufficient-funds');
+    expect(canoe.isHired()).toBe(false);
   });
 });

@@ -67,25 +67,23 @@ describe("the floor (D3)", () => {
   afterEach(() => teardownBankingHarness());
 
   it("⭐ refuses a posting that would take a real account below zero — whole, at the chokepoint, cache untouched", async () => {
-    // The demo tax has NO upstream solvency check (it runs after a sale
-    // landed) — so it reaches the chokepoint, and the chokepoint refuses.
-    withRows({ [AppSettingKeys.bankingSalesTaxRate]: "0.5" });
+    // Supplier terms have NO upstream solvency check (the shop pays what it
+    // owes) — so they reach the chokepoint, and the chokepoint refuses.
+    const terms = (from: string, n: number): Promise<string> =>
+      asModule(DOOR_CALLERS.powerLedger, () => BankingApi.payTerms(from, "acct-supplier", zm(n), "terms"));
     await BankingApi.mint("acct-seller", zm(10), "harness");
-    await expect(
-      BankingApi.remitDemoTax("acct-seller", zm(40)),
-    ).rejects.toThrow(/below zero/);
+    await expect(terms("acct-seller", 40)).rejects.toMatchObject({ reason: "insufficient-funds" });
     expect(asSystem(() => BankingApi.balanceOf("acct-seller")).minor).toBe(10);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     // Within its means, it posts.
-    await BankingApi.remitDemoTax("acct-seller", zm(20));
+    await terms("acct-seller", 10);
     expect(asSystem(() => BankingApi.balanceOf("acct-seller")).minor).toBe(0);
   });
 
   it("an account the ledger has never seen holds nothing — it cannot pay", async () => {
-    withRows({ [AppSettingKeys.bankingSalesTaxRate]: "0.5" });
     await expect(
-      BankingApi.remitDemoTax("acct-ghost", zm(40)),
-    ).rejects.toThrow(/below zero/);
+      asModule(DOOR_CALLERS.powerLedger, () => BankingApi.payTerms("acct-ghost", "acct-supplier", zm(40), "terms")),
+    ).rejects.toMatchObject({ reason: "insufficient-funds" });
   });
 
   it("⭐ a wage the employer cannot cover is REFUSED, never paid into the red", async () => {

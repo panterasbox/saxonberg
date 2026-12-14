@@ -359,6 +359,22 @@ describe('⭐⭐ clock — a shift is something you choose to start', () => {
     expect(alice.isOnShift()).toBe(true); // the shift is NOT lost
   });
 
+  it('⭐⭐ clock off racing the roster tick: the shift ends once — the late one is told it is settled (money-sweep D3, drive 4)', async () => {
+    await clock('on');
+    const real = StuffApi.singleton.bind(StuffApi);
+    // The tick's off-turn lands while `clock off` awaits its house: it ends
+    // (and pays) the shift first.
+    vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) => {
+      const got = await real(path);
+      if (path === BIZ && alice.isOnShift()) biz.endShift(alice as never);
+      return got;
+    }) as never);
+    // ⭐ No second settlement: this house authors no bank, so a clock off
+    // that reached the wage would throw /authors no banksAt/ instead.
+    await expect(clock('off')).rejects.toMatchObject({ reason: 'shift-already-settled' });
+    expect(alice.isOnShift()).toBe(false);
+  });
+
   it('⭐⭐ leaving the world ends the shift — a body away is not paid for the absence (the payroll gap)', async () => {
     // Live, before the fix: clocked on, logged out for two game days, back
     // and `clock off` — paid 72 hours for a few minutes in the world.

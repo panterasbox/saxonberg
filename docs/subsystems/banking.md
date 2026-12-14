@@ -373,8 +373,10 @@ A price shown must be the amount that will be taken, so three reads answer
   [employment.md](./employment.md); no longer `requiresWizard`) stays the manual override, resolving the venue's account
   via the covering Business (`EmploymentApi.businessAt`), now redundant for
   the normal loop.
-- **Demo sales tax** — `BankingApi.remitDemoTax(sellerAccount, saleAmount)`:
-  a **seller-collected** `tax`/`tax` posting seller → placeholder treasury at
+- **Demo sales tax** — ⭐ **legs of the sale's own posting** (money-sweep W4,
+  #278): a `Charge` carrying `taxableMinor` (and `taxAt`, the venue) posts its
+  tax in the SAME transaction id as the sale — no second posting to
+  half-fail. A **seller-collected** `tax` leg seller → treasury at
   the authored rate (`banking.salesTaxRate`, a Tier C dial the Minister of
   Finance sets with `treasury set`, on the record — app-settings.md
   § The tiers), so the tax shows in
@@ -384,9 +386,9 @@ A price shown must be the amount that will be taken, so three reads answer
   (see [retail.md](./retail.md)) is a second split consumer: one `settle`
   routes the ask's remainder to the consignor's primary account (a
   `consignment` `PnlCategory` leg) while the store keeps the commission as
-  its taxable revenue (`remitDemoTax` on the commission only) — the store
+  its taxable revenue (`taxableMinor` = the commission only) — the store
   fronts no coin, conservation holds.
-  - ⭐ **The local share** (energy build): `remitDemoTax` now splits a
+  - ⭐ **The local share** (energy build): the tax legs split a
     `banking.localTaxShare` fraction of the tax to the sale's **covering
     locality's own treasury** (resolved by address), so a town's budget fills
     from its own trade rather than only a realm-wide placeholder — the funding
@@ -515,7 +517,7 @@ tab + settle) → the bar's ledger accrues sales/wages → it runs red → the C
 mints subsidy to cover it → the P&L shows the deficit; `reconcile` holds
 throughout. The drink purchase is wired live: `OrderController`, after
 crafting, settles a **presented Charge** at the Menu's authored `priceFor`
-(silent pay from the credential's active account) and the bar `remitDemoTax`;
+(the leg chosen by `settle`'s `any` kind, its tax in the same posting);
 an unpriced recipe is served free (backward-compatible). The bar's P&L
 account is **lazily ensured** (`ensureVenueAccount`, owner = the venue's
 durable path) on first order/pnl/payroll — no boot seeder.

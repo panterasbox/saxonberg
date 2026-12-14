@@ -162,6 +162,10 @@ export class BankTransaction {
         }
         break;
       case "deposit":
+        // ⭐ A sale paid in coin carries its own tax (money-sweep W4, #278):
+        // the seller's account → a treasury, real to real, in the deposit's
+        // own transaction — never a second posting that could half-fail.
+        if (leg.category === "tax" && !fromSentinel && !toSentinel) break;
         if (leg.from !== Account.CASH_BRIDGE || toSentinel) {
           throw new Error(
             `BankTransaction: a 'deposit' leg must be the cash bridge → a ` +

@@ -55,7 +55,7 @@ import { Currency, BankingApi, Money } from "@saxonberg/server/mud/api/banking";
 import type { Charge } from "@saxonberg/server/mud/api/banking";
 import { AccessApi } from "@saxonberg/server/mud/api/access";
 import { DiagnosticApi } from "@saxonberg/server/mud/api/diagnostics";
-import { ContentError } from "@saxonberg/server/mud/lib/errors";
+import { ContentError, Refusal } from "@saxonberg/server/mud/lib/errors";
 import { MessageApi } from "@saxonberg/server/mud/api/message";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
@@ -1377,24 +1377,18 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         // build, D5): this terminal for a ride, the window for a sale.
         reader,
       };
-      // Credential first, then cash — a coin-holder rides too, and the split
-      // holds either way (cash crosses the bridge). The credential attempt
-      // swallows every error (no wallet, insufficient credential balance, …) and
-      // falls through to cash; the terminal cash failure is what surfaces to the
-      // player. A genuine banking fault (bad account, conservation) therefore
-      // reads as "you can't cover the fare" — acceptable at demo scale, matching
-      // the OrderController settle precedent.
+      // ⭐ The settlement chooses the leg, once (money-sweep W4): the
+      // credential when it would clear, else coin — a coin-holder rides too,
+      // and the split holds either way (cash crosses the bridge). A fare
+      // that does not clear is declined and moved nothing; a card posting
+      // that threw after it posted is never charged again in coin. A fault
+      // that is not a refusal is a defect and propagates as it is.
       try {
-        await BankingApi.settle(charge, { kind: "credential" });
+        await BankingApi.settle(charge, { kind: "any" });
         return null;
-      } catch {
-        /* fall through to cash */
-      }
-      try {
-        await BankingApi.settle(charge, { kind: "cash" });
-        return null;
-      } catch {
-        return nil("you can't cover the fare", "fare-declined");
+      } catch (err) {
+        if (err instanceof Refusal) return nil("you can't cover the fare", "fare-declined");
+        throw err;
       }
       }
 

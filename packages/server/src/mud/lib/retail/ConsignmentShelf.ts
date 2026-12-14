@@ -39,7 +39,7 @@ import { Freshness } from "../material/Freshness";
 import type { Chattel } from "../chattel/Chattel";
 import type { ActOutcome, ActRefusal } from "../craft/ActPlan";
 import { AccessApi } from "../../api/access";
-import { ContentError } from "../errors";
+import { ContentError, Refusal } from "../errors";
 
 /** Why `consignBy` refused — each a gate of the shelf's, in order. */
 export type ConsignRefusal =
@@ -148,6 +148,37 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** Authored per-shelf cap; null = the global dial. See the getter. */
     public listingCapOverride: number | null = null;
+
+    /**
+     * ⭐ Pieces claimed by a sale in flight, by the good's `stuffId`
+     * (money-sweep D3). Runtime: a claim lives exactly as long as the sale
+     * that made it.
+     */
+    private _claimedPieces: Map<string, number> = new Map();
+
+    /** The pieces of `item` no sale in flight has claimed — a heap's count, else one. */
+    protected unclaimedPieces(item: Stuff): number {
+      const pieces = MixinApi.isStackable(item) ? item.getQuantity() : 1;
+      return pieces - (this._claimedPieces.get(item.stuffId) ?? 0);
+    }
+
+    /**
+     * ⭐⭐ Claim before the money (money-sweep D3): `count` pieces of `item`
+     * are set aside for one sale, synchronously, so a second buyer of the
+     * last one is told so before either pays. False: not that many are left.
+     */
+    protected claimPieces(item: Stuff, count = 1): boolean {
+      if (count <= 0 || this.unclaimedPieces(item) < count) return false;
+      this._claimedPieces.set(item.stuffId, (this._claimedPieces.get(item.stuffId) ?? 0) + count);
+      return true;
+    }
+
+    /** The sale that claimed `count` pieces of `item` is over — committed or refused. */
+    protected releasePieces(item: Stuff, count = 1): void {
+      const left = (this._claimedPieces.get(item.stuffId) ?? 0) - count;
+      if (left > 0) this._claimedPieces.set(item.stuffId, left);
+      else this._claimedPieces.delete(item.stuffId);
+    }
 
     /**
      * ⭐ The counter sells to the TRADE only (eternal-city D1): a buyer
@@ -388,11 +419,28 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * the owner-stamp to the buyer, hand it over.
      */
     protected async sellListing(sale: SaleRequest, item: Stuff & Containable): Promise<SaleOutcome> {
-      const giver = sale.buyer;
       const listing = MixinApi.isChattel(item) ? this.listingFor(item.getChattelId()) : null;
       if (!listing) {
         return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "no-listing", sale.word);
       }
+      // ⭐ The listing is claimed before the money (money-sweep D3), with no
+      // await since it was found: two buyers of one listing, one sale.
+      const count = MixinApi.isStackable(item) ? item.getQuantity() : 1;
+      if (!this.claimPieces(item, count)) throw new Refusal("sold-just-now");
+      try {
+        return await this.sellClaimedListing(sale, item, listing);
+      } finally {
+        this.releasePieces(item, count);
+      }
+    }
+
+    /** {@link sellListing} once the listing is claimed. */
+    private async sellClaimedListing(
+      sale: SaleRequest,
+      item: Stuff & Containable,
+      listing: ConsignmentListing,
+    ): Promise<SaleOutcome> {
+      const giver = sale.buyer;
       // Pay the authoritative current owner (the consignor — the stamp never
       // moved during consignment); refuse if they've since closed their account.
       // Only a `player` owner names a payable account; a good resolving to a
@@ -422,7 +470,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
         // shop then pays the supplier what it is owed — a second, conserving
         // post, kind `payment`, category `terms` (the shop's P&L reads it as
         // cogs, the supplier's as sales; the ladder's rung-1 gate counts it).
-        // Two posts, one command — the `remitDemoTax` precedent.
+        // Two posts, one command.
         paid = await this.settleHere(termsAsk, termsAsk);
         if (!paid) return this.refusedBroke(item, sale.word, termsAsk);
         await this.settleTerms(venuePath, consignorPrimary, listing.askMinor, item);

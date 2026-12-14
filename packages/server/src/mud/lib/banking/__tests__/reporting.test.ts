@@ -1,8 +1,9 @@
 /**
  * Wages, demo tax, and the deficit P&L. Covers:
  *   - payWage moves coin employer → worker as a categorized `wages` line;
- *   - the demo sales tax remits seller → treasury at the authored/inert rate,
- *     visible as a `tax` line in the seller's P&L; the treasury accumulates;
+ *   - the demo sales tax rides the sale's own posting, seller → treasury at
+ *     the authored/inert rate, visible as a `tax` line in the seller's P&L;
+ *     the treasury accumulates;
  *   - the deficit-as-target P&L: cogs/sales/wages/tax run the bar red, and a
  *     logged CB subsidy mint covers it — a visible, accountable faucet.
  */
@@ -94,16 +95,43 @@ describe("Demo sales tax", () => {
     AppSettings._resetForTesting();
   });
 
-  it("remits seller → treasury at the inert rate; treasury accumulates", async () => {
+  /** A patron with a card and a funded account of their own. */
+  async function patronWith(funds: number): Promise<TestAvatar> {
+    const patron = avatar("/platform/agent/Avatar/patron");
+    const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+    ContainmentApi.move(card, patron as never);
+    const acct = await asOwner(patron, () =>
+      BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency())
+    );
+    await BankingApi.mint(acct, Money.of(funds, BankingApi.compactCurrency()));
+    return patron;
+  }
+
+  function saleOf(amount: number, barAcct: string): Charge {
+    return {
+      amount: Money.of(amount, BankingApi.compactCurrency()),
+      reason: "a drink",
+      presented: true,
+      payeeAccountId: barAcct,
+      category: "sales",
+      taxableMinor: amount,
+    };
+  }
+
+  it("⭐ a sale carries its tax in its OWN posting — seller → treasury, one transaction id (money-sweep W4, #278)", async () => {
     await seedTax("0.08");
     const { barAcct } = await barWith(1000);
+    const patron = await patronWith(1000);
 
-    const tax = await BankingApi.remitDemoTax(barAcct, Money.of(100, BankingApi.compactCurrency()));
-    expect(tax.minor).toBe(8); // floor(100 * 0.08)
+    const receipt = await asOwner(patron, () => BankingApi.settle(saleOf(100, barAcct), { kind: "any" }));
     // ⭐ The treasury is `/compact/treasury`'s REAL account at the CB
     // (economic bootstrap D9), never a raw string id nobody owns.
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
-    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(8);
+    expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(8); // floor(100 * 0.08)
+    expect(asSystem(() => BankingApi.balanceOf(barAcct)).minor).toBe(1092);
+    const taxRows = (await asSystem(() => BankingApi.entriesFor(treasury))).filter((e) => e.category === "tax");
+    expect(taxRows).toHaveLength(1);
+    expect(taxRows[0]!.txId).toBe(receipt.txId);
 
     const barPnl = await asSystem(() => BankingApi.profitAndLoss(barAcct));
     expect(barPnl.lines.tax).toBe(-8); // visible as a P&L line on the seller
@@ -111,14 +139,15 @@ describe("Demo sales tax", () => {
     expect(treasuryPnl.lines.tax).toBe(8); // accumulates
 
     // another sale accumulates more; the treasury only grows
-    await BankingApi.remitDemoTax(barAcct, Money.of(50, BankingApi.compactCurrency()));
+    await asOwner(patron, () => BankingApi.settle(saleOf(50, barAcct), { kind: "any" }));
     expect(asSystem(() => BankingApi.balanceOf(treasury)).minor).toBe(12);
   });
 
-  it("is inert when no rate is configured (no tax)", async () => {
+  it("is inert when no rate is configured (no tax leg)", async () => {
     const { barAcct } = await barWith(1000);
-    const tax = await BankingApi.remitDemoTax(barAcct, Money.of(100, BankingApi.compactCurrency()));
-    expect(tax.minor).toBe(0);
+    const patron = await patronWith(1000);
+    await asOwner(patron, () => BankingApi.settle(saleOf(100, barAcct), { kind: "any" }));
+    expect(asSystem(() => BankingApi.balanceOf(barAcct)).minor).toBe(1100);
   });
 });
 
@@ -161,9 +190,9 @@ describe("The floor — a house cannot run red (economic bootstrap D3)", () => {
       presented: true,
       payeeAccountId: barAcct,
       category: "sales",
+      taxableMinor: 60,
     };
     await asOwner(patron, () => BankingApi.settle(sale, { kind: "credential" }));
-    await BankingApi.remitDemoTax(barAcct, Money.of(60, BankingApi.compactCurrency()));
 
     // running balance: 200(float) − 150(cogs) + 60(sales) − 4(tax) = 106
     expect(asSystem(() => BankingApi.balanceOf(barAcct)).minor).toBe(106);

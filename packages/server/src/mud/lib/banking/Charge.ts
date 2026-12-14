@@ -47,14 +47,21 @@ export interface Charge {
   /** The P&L line the main leg rolls up into (default `sales`). */
   category?: PnlCategory;
   /**
-   * The part of the amount that is the payee's taxable revenue — the sales
-   * tax on it is remitted from the payee's account after the sale lands, so
-   * `settle` keeps that tax with the payee: a creditor's repayment share is
-   * taken from what is left, and a charge whose own splits leave the payee
-   * less than the tax is refused (`splits-exceed`) before any leg posts.
-   * Absent = nothing to keep (issue #128).
+   * The part of the amount that is the payee's taxable revenue — ⭐ the sales
+   * tax on it rides the SALE'S OWN posting (money-sweep W4): legs from the
+   * payee's account to the treasury, in the same transaction id, so a sale
+   * and its tax can never be half-posted. `settle` keeps that tax with the
+   * payee: a creditor's repayment share is taken from what is left, and a
+   * charge whose own splits leave the payee less than the tax is refused
+   * (`splits-exceed`) before any leg posts. Absent = no tax (issue #128).
    */
   taxableMinor?: number;
+  /**
+   * Where the sale happened (the venue fixture) — the tax's covering
+   * locality takes its share when it keeps a treasury of its own (energy
+   * build D12). Absent: the whole tax goes to the realm.
+   */
+  taxAt?: Stuff | null;
   /**
    * ⭐ The reader the payer shows their line to (the Exchange build, D4): a
    * terminal a restricted carrier — a travel card — shows the line to. Set
@@ -67,10 +74,14 @@ export interface Charge {
  * How a charge clears — the method is the parameter. `credential` may carry
  * a `fromBank` to route this one payment from a specific linked account
  * (the `pay --from <bank>` override) without disturbing the active setting.
+ * ⭐ `any` (money-sweep W4) lets the primitive choose: the credential when it
+ * would clear, else coin — chosen BEFORE anything posts, so a card posting
+ * that throws after it posted is never followed by a cash charge.
  */
 export type SettlementMethod =
   | { kind: "cash" }
-  | { kind: "credential"; fromBank?: string };
+  | { kind: "credential"; fromBank?: string }
+  | { kind: "any" };
 
 /**
  * ⭐ Which leg a settlement would clear by, and for how much (first-hour

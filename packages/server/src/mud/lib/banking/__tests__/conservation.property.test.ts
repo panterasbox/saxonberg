@@ -22,6 +22,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { BankingApi } from "../../../api/banking";
+import type { Charge } from "../../../api/banking";
 import { AppApi } from "../../../api/app";
 import { PlayerApi } from "../../../api/player";
 import { AppSettingKeys } from "../../config/AppSettings";
@@ -280,6 +281,19 @@ const OPERATIONS: Record<string, Operation> = {
             payeeContainer: actorAt(to) as unknown as Stuff & Container,
           },
           { kind: "cash" },
+        ),
+      );
+      return 0;
+    }),
+  // ── W4: the leg chosen once, the tax in the sale's own posting (D3) ──
+  "a sale by whichever leg clears": (w, rand) =>
+    refusable(async () => {
+      const [from, to] = rand() < 0.5 ? [DAVE, IFFY] : [IFFY, DAVE];
+      const n = amountFrom(rand);
+      await asActor(from, () =>
+        BankingApi.settle(
+          { amount: zm(n), reason: "property", presented: true, payeeAccountId: w.people[to]!, category: "sales", taxableMinor: n },
+          { kind: "any" },
         ),
       );
       return 0;
@@ -566,6 +580,56 @@ describe("⭐⭐ the order of postings (money-sweep D1) — racing pairs", () =>
     expect(a!.minted + b!.minted).toBe(a!.target);
     expect(BankingApi.moneySupply(currency()).minor).toBe(a!.target);
     assertConserved(a!.target, "perpetual");
+  });
+});
+
+describe("⭐⭐ state flips before money (money-sweep D3) — racing pairs", () => {
+  beforeEach(() => {
+    actors.clear();
+    installBankingHarness();
+    stubCoinClone();
+    const current = AppApi.setting.bind(AppApi);
+    vi.spyOn(AppApi, "setting").mockImplementation((k: string) =>
+      k === AppSettingKeys.bankingSalesTaxRate ? "0.1" : current(k),
+    );
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    teardownBankingHarness();
+    StuffApi.clearAll();
+  });
+
+  it("⭐ two taxed sales racing for one purse: one posts — sale and tax in ONE transaction — the other moves nothing", async () => {
+    const world = await buildWorld();
+    await BankingApi.issueCash(actorAt(DAVE) as unknown as Stuff & Container, zm(300), "float");
+    const sale = (): Charge => ({
+      amount: zm(200), reason: "property", presented: true, payeeAccountId: world.people[IFFY]!, category: "sales", taxableMinor: 200,
+    });
+    const outcomes = await Promise.allSettled([
+      asActor(DAVE, () => BankingApi.settle(sale(), { kind: "any" })),
+      asActor(DAVE, () => BankingApi.settle(sale(), { kind: "any" })),
+    ]);
+    const paid = outcomes.filter((o) => o.status === "fulfilled") as PromiseFulfilledResult<{ txId?: string }>[];
+    expect(paid).toHaveLength(1);
+    const lost = outcomes.find((o) => o.status === "rejected") as PromiseRejectedResult;
+    expect((lost.reason as Refusal).reason).toBe("insufficient-coin");
+    const rows = [...col(Collections.BankLedger).values()].filter((r) => r.txId === paid[0]!.value.txId);
+    expect(rows.filter((r) => r.category === "tax")).toHaveLength(1);
+    expect(rows.filter((r) => r.category === "tax")[0]!.amount).toBe(20);
+    expect(new Set([...col(Collections.BankLedger).values()].filter((r) => r.category === "tax").map((r) => r.txId)).size).toBe(1);
+    assertConserved(300, "taxed sales");
+  });
+
+  it("two releases of one held stake: one posts, the other refuses — escrow never below zero", async () => {
+    await BankingApi.mint("acct-issuer", zm(400), "harness");
+    await BankingApi.escrowHold("acct-issuer", "c-2", zm(400));
+    const results = await Promise.allSettled([
+      BankingApi.escrowRelease("c-2", "acct-payee", zm(400)),
+      BankingApi.escrowRelease("c-2", "acct-payee", zm(400)),
+    ]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(BankingApi.escrowBalanceOf("c-2").minor).toBe(0);
+    assertConserved(400, "escrow releases");
   });
 });
 

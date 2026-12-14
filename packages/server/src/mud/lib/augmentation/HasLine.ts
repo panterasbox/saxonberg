@@ -203,7 +203,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
     /** The works found at `openLine` (`exchange.worksPath`), or `null`. Runtime. */
     private _works: (Stuff & AppWorks) | null = null;
 
-    /** Subscriptions already tried at their current term's end — one attempt each. Runtime. */
+    /** Subscriptions already tried at their current term's end — one attempt (and one word) each. Runtime. */
     private _renewalTried: Set<string> = new Set();
 
     /* ── the line, and how it reaches you ── */
@@ -524,13 +524,18 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
 
     /**
      * Sell the license `listing` costs now, through the Exchange (the
-     * publisher's leg, its cut, the makers' royalty — one charge), then
-     * grant it. Returns a `Refusal` when the sale cannot clear — raised
-     * BEFORE anything posts (the settlement posts all its legs or none).
-     * ⚠ Anything thrown after posting propagates as it is: it is never
-     * re-worded into "nothing was charged".
+     * publisher's leg, its cut, the makers' royalty — one charge). Returns a
+     * `Refusal` when the sale cannot clear — raised BEFORE anything posts
+     * (the settlement posts all its legs or none). ⚠ Anything thrown after
+     * posting propagates as it is: it is never re-worded into "nothing was
+     * charged".
      *
-     * @nothing the sale cleared and the license is granted.
+     * ⭐⭐ The license is CLAIMED before the sale (money-sweep D3): granted
+     * first, with no await since it was read, so a second purchase of the
+     * same term running meanwhile finds it held and charges nothing; a sale
+     * that is refused puts the license back as it was.
+     *
+     * @nothing the license is held — bought by this call, or already.
      */
     private async buy(listing: StoreApp): Promise<Refusal | null> {
       const works = this.getWorks();
@@ -538,19 +543,9 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       if (!this.canBeCharged()) return new Refusal('app-unaffordable', { app: this.nameOf(listing.path), price: `${listing.price}z` });
       const { BankingApi } = await import('../../api/banking');
       const price = BankingApi.money(listing.price);
-      try {
-        await works.sell({
-          listing: listing.key,
-          price,
-          publisher: listing.publisher,
-          makers: this.lineReach(null).makers(),
-          reason: `app: ${this.nameOf(listing.path)}`,
-        });
-      } catch (err) {
-        if (err instanceof Refusal) return err;
-        throw err;
-      }
       const licenses = this.ensureCredential('license');
+      if (licenses.stateOf(listing.key, this.nowS()) === 'held') return null;
+      const prior = licenses.get(listing.key);
       if (listing.license === 'subscription') {
         licenses.grant({
           listing: listing.key,
@@ -560,6 +555,25 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
         });
       } else {
         licenses.grant({ listing: listing.key, app: listing.path, kind: 'owned' });
+      }
+      const putBack = (): void => {
+        if (prior) licenses.grant(prior);
+        else licenses.revoke(listing.key);
+      };
+      try {
+        await works.sell({
+          listing: listing.key,
+          price,
+          publisher: listing.publisher,
+          makers: this.lineReach(null).makers(),
+          reason: `app: ${this.nameOf(listing.path)}`,
+        });
+      } catch (err) {
+        if (err instanceof Refusal) {
+          putBack();
+          return err;
+        }
+        throw err;
       }
       return null;
     }
@@ -653,21 +667,22 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       if (!this.canBeCharged()) return;
       const due = this.dueUntried();
       if (due.length === 0 || this.getWorks() === null) return;
-      // ⚠ Marked tried BEFORE the first await: two overlapping calls never
-      // buy the same term twice.
+      // Marked tried at once: a renewal that does not clear is tried ONCE a
+      // term and said once, never at every command after. (Two overlapping
+      // purchases of one term are the license claim's to stop — `buy`.)
       for (const { mark } of due) this._renewalTried.add(mark);
-      let changed = false;
       for (const { listing } of due) {
         const row = (await this.listings()).find((l) => l.key === listing);
         if (!row || row.license !== 'subscription') continue;
         if ((await this.buy(row)) === null) {
-          changed = true;
+          // ⭐ Captured at once (money-sweep W4): a renewal paid is never a
+          // license a restart could lose while the next one is tried.
+          await PersistableApi.captureHostOf(this as unknown as Stuff);
           this.tellSelf(`Your ${this.nameOf(row.path)} subscription renewed: ${row.price}z for ${row.termDays} days.`);
         } else {
           this.tellSelf(`Your ${this.nameOf(row.path)} subscription lapsed — your account couldn't cover ${row.price}z. \`apps install ${listing}\` renews it.`);
         }
       }
-      if (changed) await PersistableApi.captureHostOf(this as unknown as Stuff);
     }
 
     /**

@@ -853,26 +853,6 @@ export class BankingApi {
     return logic().profitAndLoss(accountId);
   }
 
-  /**
-   * Remit the demo sales tax on a sale from the seller's account at the
-   * authored, inert rate — seller-collected, so it shows in the seller's P&L
-   * as a `tax` line. Returns the total tax remitted (zero when the rate is
-   * absent). The retail loop calls this at point of sale.
-   *
-   * ⭐ `at` (the venue fixture) lets the tax **split**: when the sale's
-   * covering locality holds its own treasury, `banking.localTaxShare` of the
-   * tax lands there and the remainder in the realm treasury (two `tax` legs);
-   * with no `at`, or a locality with no treasury of its own, the whole tax
-   * goes to the realm (one leg, as before). Conserving either way.
-   */
-  public static async remitDemoTax(
-    sellerAccountId: string,
-    saleAmount: Money,
-    at?: Stuff,
-  ): Promise<Money> {
-    return logic().remitDemoTax(sellerAccountId, saleAmount, at);
-  }
-
   /* ──────────────── reporting consumers ──────────────── */
 
   /**

@@ -1629,13 +1629,24 @@ function canSettleImpl(amount: Money, reader: Stuff | null = null): boolean {
 async function quoteSettleImpl(amount: Money, reader: Stuff | null = null): Promise<SettleQuote | null> {
   const payer = ExecutionContextApi.getActor() as Stuff | null;
   if (!payer) return null;
+  const by = await clearingLeg(payer, amount, reader);
+  return by === null ? null : { by, pays: amount };
+}
+
+/**
+ * ⭐ The leg `payer` would clear `amount` by — the credential when it would
+ * clear (not frozen, within its cap, its account holding it), else coin in
+ * hand — or null when neither would. Read without acting: the quote asks
+ * it, and `settle`'s `any` kind chooses by it BEFORE anything posts
+ * (money-sweep W4), so the choice is made once and never retried.
+ */
+async function clearingLeg(payer: Stuff, amount: Money, reader: Stuff | null): Promise<SettleQuote["by"] | null> {
   const cred = reachableCredential(payer, reader);
   const account = cred?.getActiveAccount() ?? null;
   if (cred && account && credentialLegClears(cred, account, amount) && !(await frozenReasonOf(account))) {
-    return { by: "credential", pays: amount };
+    return "credential";
   }
-  const total = cashLegTotal(payer, amount);
-  return total === null ? null : { by: "cash", pays: Money.of(total, amount.currency) };
+  return cashLegTotal(payer, amount) === null ? null : "cash";
 }
 
 /**
@@ -1680,6 +1691,25 @@ async function settleLegs(
   charge: Charge,
   method: SettlementMethod,
 ): Promise<SettlementReceipt> {
+  // ⭐⭐ `any` (money-sweep W4): the leg is CHOSEN, once, before anything
+  // posts — the credential when it would clear, else coin. A chosen leg that
+  // refuses or throws is never followed by the other: a card posting that
+  // threw after it posted must not be paid a second time in coin. With
+  // neither clearing, the cash leg words the refusal (short of coin).
+  if (method.kind === "any") {
+    const by = await clearingLeg(payer, charge.amount, charge.reader ?? null);
+    return settleLegs(payer, charge, { kind: by ?? "cash" });
+  }
+  // ⭐ The sale's tax rides its own posting (money-sweep W4): legs from the
+  // payee's account, read before any coin is taken. A coin handover to a
+  // till posts nothing, so it can carry no tax — asking it to is a defect.
+  const taxLegs =
+    (charge.taxableMinor ?? 0) > 0
+      ? await salesTaxLegs(charge.payeeAccountId, charge.taxableMinor ?? 0, charge.amount.currency, charge.taxAt)
+      : [];
+  if (taxLegs.length > 0 && method.kind === "cash" && charge.payeeContainer) {
+    throw new Error("BankingLogic.settle: a coin handover to a till posts nothing, so it cannot carry a sale's tax");
+  }
 
   if (method.kind === "cash") {
     if (!MixinApi.isContainer(payer)) {
@@ -1742,6 +1772,7 @@ async function settleLegs(
         memo: charge.reason,
       });
     }
+    bridgeLegs.push(...taxLegs);
     // ⭐⭐ Coin → ledger, whole or nothing (D4): the coin is taken FIRST, in
     // one block; a posting that fails puts it back in the tick it is caught.
     const take = takeCoin(payerC, cashTotal, currency);
@@ -1816,6 +1847,7 @@ async function settleLegs(
       memo: charge.reason,
     });
   }
+  legs.push(...taxLegs);
   const txId = await postTransaction("payment", legs);
   const corpoKey = (await accountByIdImpl(routingAccount))?.corpoKey ?? "";
   return { method: "credential", accountId: routingAccount, corpoKey, txId };
@@ -2189,91 +2221,60 @@ function demoTaxConfig(): { rate: number } {
   }
 }
 
-/**
- * Remit the demo sales tax on a sale of `saleAmount` from the seller's
- * account to the placeholder treasury — a `tax`/`tax` posting at the
- * authored, inert rate. The seller-collected model: the tax shows in the
- * seller's P&L (a `tax` line) and the treasury accumulates it beside the
- * perpetual (the Minister of Finance appropriates from it). Returns the
- * tax remitted (zero when the rate is absent). Runs after the sale landed;
- * the floor cannot fail it because a sale's charge carries `taxableMinor`
- * and `settle` keeps that tax with the seller (issue #128).
- */
-/** The demo sales tax on `taxableMinor` at the authored rate — one rule for `settle`'s reserve and the remit. */
+/** The demo sales tax on `taxableMinor` at the authored rate — one rule for `settle`'s reserve and the tax legs. */
 function salesTaxMinor(taxableMinor: number): number {
   if (taxableMinor <= 0) return 0;
   const { rate } = demoTaxConfig();
   return rate <= 0 ? 0 : Math.floor(taxableMinor * rate);
 }
 
-async function remitDemoTaxImpl(
+/**
+ * ⭐ The sales tax on a sale's taxable `taxableMinor`, as LEGS of the sale's
+ * own posting (money-sweep W4, #278): from the seller's account to the
+ * treasury at the authored, inert rate — seller-collected, so it shows in
+ * the seller's P&L as a `tax` line. One transaction id carries the sale and
+ * its tax; there is no second posting to half-fail. Empty when the rate is
+ * absent.
+ *
+ * ⭐ `at` (the venue fixture) lets the tax **split** (energy build D12): when
+ * the sale's covering locality holds its own treasury,
+ * `banking.localTaxShare` of the tax lands there and the rest at the realm —
+ * two `tax` legs; no `at`, or a locality with no treasury of its own → the
+ * whole tax to the realm, one leg. Conserving either way.
+ */
+async function salesTaxLegs(
   sellerAccountId: string,
-  saleAmount: Money,
-  at?: Stuff,
-): Promise<Money> {
-  const tax = salesTaxMinor(saleAmount.minor);
-  if (tax <= 0) return Money.zero(BankingApi.compactCurrency());
+  taxableMinor: number,
+  currency: string,
+  at?: Stuff | null,
+): Promise<LedgerLeg[]> {
+  const tax = salesTaxMinor(taxableMinor);
+  if (tax <= 0) return [];
   // ⭐ To the treasury's real account — `/compact/treasury`'s, at the CB
   // (economic bootstrap D9) — never a raw string id nobody owns.
-  const realmTreasury = await treasuryAccountIdImpl(saleAmount.currency);
-
-  // ⭐ The split (energy build D12): when the sale's covering locality holds
-  // its own treasury, `banking.localTaxShare` of the tax lands there and the
-  // rest at the realm — two `tax` legs, both from the seller (conserving). No
-  // `at`, or a locality with no treasury of its own → the whole tax to the
-  // realm, one leg, as before.
+  const realmTreasury = await treasuryAccountIdImpl(currency);
   let localAcct: string | null = null;
   if (at) {
     try {
-      localAcct = await AddressApi.localityOwnTreasuryAccountId(
-        at,
-        saleAmount.currency,
-      );
+      localAcct = await AddressApi.localityOwnTreasuryAccountId(at, currency);
     } catch {
       localAcct = null;
     }
   }
-
-  const legs: LedgerLeg[] = [];
-  if (localAcct && localAcct !== realmTreasury) {
-    const share = Math.min(
-      1,
-      dialNumber(AppSettingKeys.bankingLocalTaxShare),
-    );
-    const localTax = Math.floor(tax * share);
-    const realmTax = tax - localTax;
-    if (localTax > 0) {
-      legs.push({
-        currency: saleAmount.currency,
-        from: sellerAccountId,
-        to: localAcct,
-        amount: localTax,
-        category: "tax",
-        memo: "sales tax (local)",
-      });
-    }
-    if (realmTax > 0) {
-      legs.push({
-        currency: saleAmount.currency,
-        from: sellerAccountId,
-        to: realmTreasury,
-        amount: realmTax,
-        category: "tax",
-        memo: "sales tax",
-      });
-    }
-  } else {
-    legs.push({
-      currency: saleAmount.currency,
-      from: sellerAccountId,
-      to: realmTreasury,
-      amount: tax,
-      category: "tax",
-      memo: "sales tax",
-    });
+  if (!localAcct || localAcct === realmTreasury) {
+    return [{ currency, from: sellerAccountId, to: realmTreasury, amount: tax, category: "tax", memo: "sales tax" }];
   }
-  await postTransaction("tax", legs);
-  return Money.of(tax, BankingApi.compactCurrency());
+  const share = Math.min(1, dialNumber(AppSettingKeys.bankingLocalTaxShare));
+  const localTax = Math.floor(tax * share);
+  const realmTax = tax - localTax;
+  const legs: LedgerLeg[] = [];
+  if (localTax > 0) {
+    legs.push({ currency, from: sellerAccountId, to: localAcct, amount: localTax, category: "tax", memo: "sales tax (local)" });
+  }
+  if (realmTax > 0) {
+    legs.push({ currency, from: sellerAccountId, to: realmTreasury, amount: realmTax, category: "tax", memo: "sales tax" });
+  }
+  return legs;
 }
 
 /**
@@ -3630,16 +3631,6 @@ export class BankingLogic extends ApiLogic {
   public async profitAndLoss(accountId: string): Promise<ProfitAndLoss> {
     await requireBooksReader([await ownerOfAccount(accountId)]);
     return profitAndLossImpl(accountId);
-  }
-
-  /** See {@link BankingApi.remitDemoTax}. Seller → treasury at the inert rate. */
-  @CallSecurity(BankingApiCallers)
-  public async remitDemoTax(
-    sellerAccountId: string,
-    saleAmount: Money,
-    at?: Stuff,
-  ): Promise<Money> {
-    return remitDemoTaxImpl(sellerAccountId, saleAmount, at);
   }
 
   /** See {@link BankingApi.issueCash}. The central-bank physical cash faucet. */

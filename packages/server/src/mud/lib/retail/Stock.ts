@@ -53,7 +53,8 @@ import type { FieldMeta } from "../mixin";
 import type { Store } from "../storage/Store";
 import { AppApi } from "../../api/app";
 import { AppSettingKeys } from "../config/AppSettings";
-import { EmploymentApi } from "../../api/employment";
+import { EmploymentApi, type BusinessStuff } from "../../api/employment";
+import { Refusal } from "../errors";
 import { BankingApi, Currency, Money } from "../../api/banking";
 
 /**
@@ -404,13 +405,15 @@ export default class Stock extends StockBase {
    * names — the same matcher the sold-out refusal asks, so the two can
    * never disagree about a word.
    */
-  resolveBuy(keyword: string): (Stuff & Containable) | null {
+  resolveBuy(keyword: string, claimed = false): (Stuff & Containable) | null {
     // ⭐ By the one rule (naming overhaul D-C7): a good answers to its
     // keywords and to the line leaf the shelf list prints; alike goods are
-    // one choice (the first), so eleven loaves never prompt.
+    // one choice (the first), so eleven loaves never prompt. ⭐ A good whose
+    // every piece a sale in flight has claimed is not on offer (money-sweep
+    // D3) — unless `claimed`, which asks whether one WAS.
     const answer = GrammarApi.nameAmong(
       keyword,
-      this.offeredItems().map((item) => {
+      this.offeredItems().filter((item) => claimed || this.unclaimedPieces(item) > 0).map((item) => {
         const leaf = (item.getTemplatePath() ?? "").split("/").pop() ?? "";
         const words = MixinApi.isPerceptible(item) ? [...item.getKeywords()] : [];
         return { value: item, keywords: [...words, leaf, leaf.replace(/[-_]/g, " ")].map((k) => k.toLowerCase()), title: leaf };
@@ -500,6 +503,8 @@ export default class Stock extends StockBase {
     // description lists every line it carries, so refusing a bare shelf
     // with "isn't for sale here" contradicts what the player just read
     // (the fishing drive, live, run 2 — every new tackle line is `par: 1`).
+    // ⭐ The last one is in another buyer's hands right now (money-sweep D3).
+    if (this.resolveBuy(word, true) !== null) throw new Refusal("sold-just-now");
     if (this.carriesLine(word)) {
       return this.refused(
         Mml.compose`The shelf is bare of "${word}". It is sold here — there is just none of it today.`,
@@ -574,6 +579,18 @@ export default class Stock extends StockBase {
     const { buyer: giver, word } = sale;
     const price = this.priceFor(item.getTemplatePath() ?? "");
     if (price == null) return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "not-priced", word);
+    // ⭐ Claimed before the money (money-sweep D3): one buyer, one boat.
+    if (!this.claimPieces(item)) throw new Refusal("sold-just-now");
+    try {
+      return await this.sellClaimedWhereItLies(sale, item, price);
+    } finally {
+      this.releasePieces(item);
+    }
+  }
+
+  /** {@link sellWhereItLies} once the good is claimed. */
+  private async sellClaimedWhereItLies(sale: SaleRequest, item: Stuff & Containable, price: number): Promise<SaleOutcome> {
+    const { buyer: giver, word } = sale;
     const paid = await this.settleHere(price, price);
     if (!paid) return this.refusedBroke(item, word, price);
     const owner = await this.purchaserOf(giver, paid.receipt);
@@ -595,10 +612,23 @@ export default class Stock extends StockBase {
 
   /** Buy a fresh stock good — settle full, hand over, stamp the buyer. */
   private async sellShelfGood(sale: SaleRequest, shelfGood: Stuff & Containable): Promise<SaleOutcome> {
+    const price = this.priceFor(shelfGood.getTemplatePath() ?? "");
+    if (price == null) return this.refused(Mml.compose`${Mml.thing(shelfGood)} isn't for sale.`, "not-priced", sale.word);
+    // ⭐⭐ The piece is claimed before the money (money-sweep D3), with no
+    // await since it was found: two buyers of the last one — one pays and
+    // takes it, the other is told it went, and pays nothing.
+    if (!this.claimPieces(shelfGood)) throw new Refusal("sold-just-now");
+    try {
+      return await this.sellClaimedShelfGood(sale, shelfGood, price);
+    } finally {
+      this.releasePieces(shelfGood);
+    }
+  }
+
+  /** {@link sellShelfGood} once a piece is claimed. */
+  private async sellClaimedShelfGood(sale: SaleRequest, shelfGood: Stuff & Containable, price: number): Promise<SaleOutcome> {
     const { buyer: giver, word } = sale;
     let item = shelfGood;
-    const price = this.priceFor(item.getTemplatePath() ?? "");
-    if (price == null) return this.refused(Mml.compose`${Mml.thing(item)} isn't for sale.`, "not-priced", word);
     // ⭐ The money, then the good (owner, 2026-11-15): a sale that does not
     // settle moves nothing — the heap is named as one.
     const paid = await this.settleHere(price, price); // the whole price is the store's taxable revenue
@@ -762,6 +792,35 @@ export default class Stock extends StockBase {
     if (bid === null) return no("not-priced", "The house will not put a price on that.");
     const sellerAccount = await BankingApi.primaryAccountIdOf(who);
     if (!sellerAccount) return no("no-account", "You have no bank account to be paid into.");
+    // ⭐ Claimed before the house pays (money-sweep D3): the same good sold
+    // twice at once is bought once — the second finds it the house's.
+    const count = MixinApi.isStackable(item) ? item.getQuantity() : 1;
+    if (!this.claimPieces(item, count)) return no("not-yours", "That is not yours to sell.");
+    try {
+      return await this.buyClaimed(item, who, business, sellerAccount, bid, store);
+    } finally {
+      this.releasePieces(item, count);
+    }
+  }
+
+  /** {@link buyFrom} once the good is claimed: the house pays, then takes it. */
+  private async buyClaimed(
+    item: Stuff & Containable,
+    who: string,
+    business: BusinessStuff,
+    sellerAccount: string,
+    bid: number,
+    store: (Stuff & Store) | null,
+  ): Promise<BuyFromOutcome> {
+    const no = (reason: string, line: string): BuyFromOutcome => ({ ok: false, reason, line });
+    // Read again under the claim: a sale of this good that finished while
+    // this one awaited has made it the house's.
+    if (MixinApi.isChattel(item)) {
+      const owner = await item.chattelOwner();
+      if ((owner?.kind === "player" || owner?.kind === "organization") && owner.templatePath !== who) {
+        return no("not-yours", "That is not yours to sell.");
+      }
+    }
     let boughtTx = "";
     try {
       const houseAccount = await EmploymentApi.operatingAccountOf(business);
