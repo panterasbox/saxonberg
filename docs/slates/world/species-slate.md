@@ -397,7 +397,9 @@ true species to everyone ([presentation.md](../../subsystems/presentation.md)). 
    - **grown by encounters** — meet enough of a kind and you know it;
    - ⭐ **passed on by telling** — Dave says *"that's Pilot — he's a lambret"*, and now you know (the `tell` beat is in the narrative
      vocabulary — [narrative.md](../../subsystems/narrative.md)). Rare creatures become known in a community because someone who
-     knew said so: how real folk knowledge spreads.
+     knew said so: how real folk knowledge spreads. ⭐ **A player tells with `introduce <creature or plant>`** — sharing what they *believe*, sourced to
+     them, never their Discipline; **`label`** marks a plant or thing with a sign anyone reads (the owner, 2026-12-13: *"yeah
+     extend introduce, label for plants and things"*).
 7. **You get better and worse** — competence grows by identifying and fades with disuse (derive-on-read, as all competence); ⭐ **and
    you can be wrong**: an overconfident identification is a **false belief** (`believedName`), never a die roll — identification is
    epistemic ([uncertainty.md](../../uncertainty.md)).
