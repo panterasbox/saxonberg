@@ -15,7 +15,7 @@ purpose: |
 
   A row says how the act arrived, too: one made through an access token
   carries `agent` (the token's name and id, never its secret), and one made
-  by a hand carries none. The author is the same person either way.
+  by a hand carries `agent: null`. The author is the same person either way.
 invariants:
   - >-
     Append-only; nothing here is overwritten.
@@ -25,7 +25,7 @@ invariants:
     The author is the person's identity path (`/platform/agent/Avatar/<id>`
     for a player), never the row their body was cloned from.
   - >-
-    `agent` is present exactly when the act came through an access token,
+    `agent` is set (non-null) exactly when the act came through an access token,
     and is taken from the acting context like the author.
   - >-
     PASS(mark) under the sandbox: authorship inside a circle genuinely

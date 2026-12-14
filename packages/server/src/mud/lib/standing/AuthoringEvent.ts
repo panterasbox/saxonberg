@@ -81,7 +81,8 @@ export default class AuthoringEvent extends Document {
   /**
    * The access token the act came through — its name and id (the sha256 of
    * its secret, never the secret) — or absent when it was not through a
-   * token. Written only by the ledger's writer, from the acting context.
+   * token (stored as null — every persistent field is written). Written only
+   * by the ledger's writer, from the acting context.
    */
   agent?: AuthoringAgent;
 }
