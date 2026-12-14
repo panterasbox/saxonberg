@@ -420,6 +420,7 @@ capabilities, never classes** (`lint:material-classes`). `Species` today is the 
 |---|---|---|
 | ⭐ **`Sentience`** — it can suffer | *(missing)* | welfare: what harm means to it; what cruelty, the clean kill and game law read ([bestiary-slate](./bestiary-slate.md) § 1) |
 | ⭐ **`Personhood`** — you can bargain with it | the `sentient: true` flag | name banks, the faculty profile, Compact eligibility, terms, consent, blame |
+| ⭐ **`Mind`** — it has a mind | *(missing — the meter reads `sentient`)* | what the equanimity meter needs: whether fear and calm happen in it at all ([mind-slate](../engine/mind-slate.md)). Its own capability, not folded into `Sentience` (the owner, 2026-12-13: *"make Mind its own capability"*) — a wolf has one, a peace lily does not |
 | ⭐ **`Temperament`** — its trait baseline | *(new — § Species temperament)* | the baseline; **how it applies falls out** — with `Personhood` a fading seed, without it a resting point. No flag |
 | **`Vision`**, **`Olfaction`**, later `Hearing`, `Touch`, `Taste` | `visionProfile`, `olfactoryProfile` | each sense's profile |
 | **`Scent`** — what its body smells of | race.md § *What a kind of body smells of* | the smell it gives off |
