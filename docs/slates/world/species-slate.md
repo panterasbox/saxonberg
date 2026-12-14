@@ -10,6 +10,7 @@
 > roster*, 2026-11-17) · the form/culture split · retiring the half species · renaming the three
 > Tolkien-derived binomials
 > **Size:** a build
+> **Maturity:** designed · 2026-12-13 (the decomposition, the kit, identification, the image data half — ruled in one session)
 
 **Captured 2026-08-02**, as a tangent off the physiology slate's blood-type
 question. The prompt was direct:
