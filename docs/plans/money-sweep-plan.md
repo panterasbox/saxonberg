@@ -638,7 +638,17 @@ alone. The property test grows every wave.
   only `Currency`, `Cash` and the law.
 - **Commit:** `build(money-sweep W1): one coin at the ledger's unit, weighed`
 
-### W2 — Only the reserve makes coin (D6, D7)
+### W2 — Only the reserve makes coin (D6, D7) ✅ (`fafccee947`)
+> ✅ Done 2026-12-13. `CashMixin.onCreate` refuses a coin born outside `BankingLogic`/`StackableLogic`/
+> `PersistableLogic` (`coin-not-issued`); `quantity`/`currency`/`denomination` are closure-held instance accessors
+> (the seal) and `birthOnly`; `setCurrency` + a new restore door `setDenomination` are write-once, `assertWithin`-gated
+> and row-checked (`CurrencyRecord.coinRow`). Beyond the plan: the fixture seam `_stampForTesting` (instance, guarded
+> by `isTestRunner` — `assertTestOnly` loses the spec frame behind the proxy) replaced ~45 raw field writes in tests;
+> `asModule` (test-setup) stands in for a door's caller; the deed is written for Tier C writes too (the controller's
+> call served both seats); `payTerms` admits `FromMixin(Behaved)` for the ash round (a brain runs as its agent) and
+> does NOT check "payer is an organization" — `PowerLedger` bills a person's premises through it. A split that lost
+> its source mid-clone returns the source when exactly `n` is left. ⚠ For W3: the property test's new ops
+> `disburse`/`windowRepay`/coin-birth/seal/go-live are sequential-only (`windowRepay` until W5 returns the drained sum).
 - **Goal:** no row, clone, field write or `eval` makes or resizes coin; every reserve door names its callers.
 - **Files:** `lib/banking/Cash.ts` (birth check, the accessor seal, `birthOnly`); `api/security.ts`
   (`assertWithin`); `api/banking.ts` (the gates), `BL` (seat checks, `assertNotFromEval`); `api/stackable.ts` /
@@ -873,11 +883,11 @@ Read first, in this order: `docs/requirements/money-sweep-requirements.md` ·
   FloorRegister, participation→consumer, forum collections) — none referenced by this branch's diff. Typecheck clean
   after the merge. · drive/walk: not yet run · suite: at /finalize · cost: 0. `reset:db` owed before W8's first drive.
 
-## Time to merge (updated 2026-12-13, W1 done)
+## Time to merge (updated 2026-12-13, W2 done)
 
 | remaining step | est. | basis |
 |---|---|---|
-| W2–W7 (six waves, sequential agents) | ~7–8 h | W0 took 1h15, W1 ~2h (box contention: one tsc at a time) |
+| W3–W7 (five waves, sequential agents) | ~6–7 h | W0 1h15, W1 ~2h, W2 ~2h (box contention: one tsc at a time, a sibling's tsc ahead twice) |
 | W8 drive + soak file + walk | ~2 h | the table in /build (drive and walk most of an hour each) |
 | lint:family at code-complete | 10 min | /build table |
 → ≈ 10–11 h to code-complete and the MR; the full suite waits for /finalize. Risk: W6 (persistence) and W4 (many
