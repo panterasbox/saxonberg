@@ -254,7 +254,9 @@ afterAll(() => {
 
 suite('money sweep — the blocking drive', () => {
   beforeAll(async () => {
-    await inBalance('start');
+    const block = await supply();
+    note(`start: reserve supply → ${squash(block).slice(-260)}`);
+    expect(block, block).toMatch(/^In balance\.$/m);
   }, 300_000);
 
   it('step 1 [instant · player] — a coffee paid exactly in coin; ⊙1 refused; a fare paid exactly; ⊙500 weighs', async () => {
