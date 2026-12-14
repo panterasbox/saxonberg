@@ -28,11 +28,14 @@
 import type { CardId } from '@saxonberg/types';
 import { SourceTreeApi } from '../../api/source-tree';
 import { GrammarApi } from '../../api/grammar';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { Refusal } from '../errors';
 import type {
   CommandView,
   ViewDefaultAlias,
   SubcommandDefinition,
   Compellable,
+  AgentsRule,
   OptionDefinition,
   PositionalDefinition,
   CommandValidator,
@@ -117,6 +120,12 @@ export class CommandDefinition {
    */
   public readonly compellable: Compellable;
   /**
+   * ⭐ The view's half of "may an agent run this?" (the MCP build, D16) —
+   * {@link CommandView.agents}, `allowed` unless the view says `refused`.
+   * Read per subcommand by {@link agentsFor}.
+   */
+  public readonly agents: AgentsRule;
+  /**
    * ⭐ The cards this verb declares it opens (`opens_card:` in the
    * YAML), normalized to a list. `CardApi.open` refuses any card a
    * running command did not declare — see {@link CommandView.opens_card}.
@@ -170,6 +179,7 @@ export class CommandDefinition {
     this.async = view.async === true;
     this.testOnly = view.testOnly === true;
     this.compellable = view.compellable === 'consent' ? 'consent' : 'never';
+    this.agents = view.agents === 'refused' ? 'refused' : 'allowed';
     this.opensCards =
       view.opens_card === undefined
         ? []
@@ -380,6 +390,40 @@ export class CommandDefinition {
     return (own ?? this.compellable) === 'consent' ? 'consent' : 'never';
   }
 
+  /**
+   * ⭐ May an agent run `subcommand` (or the bare verb, or the view's own
+   * fallthrough form) through an access token (the MCP build, D16)? The
+   * subcommand's own `agents:`, else the verb's; `allowed` by default. The
+   * dispatcher asks it under an agent mark, before validators, binding and
+   * the controller.
+   */
+  agentsFor(subcommand?: string): AgentsRule {
+    const own = subcommand !== undefined ? this.subcommands[subcommand]?.agents : undefined;
+    return (own ?? this.agents) === 'refused' ? 'refused' : 'allowed';
+  }
+
+  /**
+   * ⭐ The dispatcher's one question (the MCP build, D16): under an access
+   * token's mark — read off the ROOT, so a line an alias expanded, a `do`
+   * script's statement and a bound dispatch are all held the same — the
+   * `agent-refused` refusal when this view (or `subcommand`) refuses
+   * agents, else null. Asked before validators, binding and the
+   * controller. `verb` is the word the refusal names.
+   */
+  agentRefusal(subcommand: string | undefined, verb: string): Refusal | null {
+    if (ExecutionContextApi.getActingAgent() === null) return null;
+    return this.agentsFor(subcommand) === 'refused' ? new Refusal('agent-refused', { verb }) : null;
+  }
+
+  /**
+   * Is the whole verb refused to agents — the view says `refused` and no
+   * subcommand re-opens itself? Then nothing the line says can make it
+   * allowed, and the dispatcher refuses before it binds a word.
+   */
+  refusesAgentsWholly(): boolean {
+    return this.agents === 'refused' && !Object.values(this.subcommands).some((s) => s.agents === 'allowed');
+  }
+
   hasSubcommands(): boolean {
     return Object.keys(this.subcommands).length > 0;
   }
@@ -579,6 +623,16 @@ export class CommandDefinition {
       lines.push(COMPELLABLE_LINE);
       lines.push('');
     }
+    // ⭐ A verb an agent cannot run says so (the MCP build, D16) — the whole
+    // verb once; a view whose own line form is refused while its
+    // subcommands stay open, that form (the subcommands say theirs below).
+    if (defs.some((d) => d.refusesAgentsWholly())) {
+      lines.push(AGENTS_LINE);
+      lines.push('');
+    } else if (defs.some((d) => d.agents === 'refused' && d.fallthrough)) {
+      lines.push(AGENTS_BARE_LINE);
+      lines.push('');
+    }
 
     // Authored prose, below the synthesized syntax — every view's, once.
     const prose = new Set<string>();
@@ -602,6 +656,7 @@ export class CommandDefinition {
           const body = `${indent}  `;
           if (sub.description) lines.push(`${body}${sub.description}`);
           if ((sub.compellable ?? d.compellable) === 'consent') lines.push(`${body}${COMPELLABLE_LINE}`);
+          if (!d.refusesAgentsWholly() && d.agentsFor(name) === 'refused') lines.push(`${body}${AGENTS_LINE}`);
           if (sub.help) {
             for (const line of sub.help.trimEnd().split('\n')) {
               lines.push(line ? `${body}${line}` : '');
@@ -711,6 +766,12 @@ const GRANULARITY_S: Readonly<Record<'minute' | 'hour' | 'day', number>> = {
 /** The help line a view with a `type: duration` slot carries. */
 /** The generated `help` line for a verb that may be asked of you (`compellable: consent`). */
 const COMPELLABLE_LINE = 'Another character may ask you to do this; you are always asked first.';
+
+/** The generated `help` line for a verb (or subcommand) that refuses agents (`agents: refused`). */
+const AGENTS_LINE = "This can't be run through an agent.";
+
+/** The generated `help` line for a view whose own line form refuses agents while its subcommands stay open. */
+const AGENTS_BARE_LINE = "The bare form can't be run through an agent.";
 
 const DURATION_FORMS =
   '  A duration is written 90s, 15m, 2h, 1h30m, 3d, 90 seconds, 2 hours or a week.';

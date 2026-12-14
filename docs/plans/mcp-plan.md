@@ -989,6 +989,22 @@ writes the trees as its character, marked`.
 
 ### W4 — the token's game connection, `run`, and commands that refuse agents (D6, D7, D16)
 
+> ✅ **W4 done.** The bearer upgrade (any valid token signs in; 401 otherwise, never the cookie), the grant fixed at the
+> `Interactive`'s construction (no `_setGrant`), `Login` straight to the token's character, `handleCommand`'s
+> re-admission + extent + marked root, commands-only on a token connection, its close always a leave, `revoke` and a
+> refused entry closing the token's sockets (`ConnectionApi.endTokenSessions`); `Stuff.standsWithin` is the one rung-1–2
+> walk and the gate calls it; D16 on schema, lint, `CommandDefinition.agentRefusal`, help and 25 views. Decided:
+> re-admission is `AccessTokenApi.readmit(tokenId, need)` (nothing keeps a secret; `admit` and `readmit` share one
+> admission by id); a token-connection refusal is said to THAT connection only (the row's line + a `refused` envelope);
+> every inbound root from a token connection carries the mark (a prompt's answer too); the gate is asked on the shape
+> that CLAIMS the line (so `tune`'s other shapes stay open) and also in the bound and script paths (`_dispatchBound`) —
+> the plan's "the root's mark covers `do`" was false, scripts skip `_runChain`; a bare emote names its word, a sigil
+> emote names `emote`; an extent of `/` reaches everything. Surprise: W2's `token` verb raised two ceilings
+> (`lint:subcommand-words` 61/59 — `token issue`, `rodney token`; `lint:controller-decisions` 492/489 — the token
+> controllers), not fixed here. A command sent before the body's `session.link` welcome finds no connection and is
+> dropped — the program (W5) waits for that frame. W2's smoke asserted three-space columns the wire delivers as one
+> (relaxed to ` +`). `access-token-run` green twice on one world.
+
 `WebSocketService.handleUpgrade` (bearer before session); `ConnectOptions.grant`; `Interactive` credential;
 `Login.enter` straight to `playCharacter`; `handleCommand`'s admission, extent check and marked root;
 `Application.processUserMessage` refuses every message type but `command`, `prompt` and `ping` on a token connection;

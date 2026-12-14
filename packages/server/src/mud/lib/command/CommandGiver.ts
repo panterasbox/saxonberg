@@ -302,6 +302,13 @@ const detachedContexts = new WeakSet<CommandContext>();
  */
 const ASKED = new WeakSet<CommandContext>();
 
+/**
+ * The `emote` view — what a bare (`smile`) or sigil (`;grins`) emote asks
+ * whether an agent may run it (the MCP build, D16): neither has a view of
+ * its own, so both answer as `emote` does.
+ */
+const EMOTE_VIEW = 'platform/cmd/social/speech/emote.yaml';
+
 
 /**
  * Assemble + fire the single dispatch-response envelope for a completed
@@ -1196,11 +1203,17 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
             dispatchId: outer.commandId,
             originInteractiveId,
           });
-          const resolved = await CommandApi.resolveModel(
-            parseResult.bound.model,
-            outer,
+          // The bound path is held as the typed one is (D16).
+          const boundSub = parseResult.bound.model.subcommand;
+          const agentRefused = parseResult.bound.command.agentRefusal(
+            typeof boundSub === 'string' ? boundSub : undefined,
+            outer.verb,
           );
-          if (!('result' in resolved)) {
+          const resolved = agentRefused === null
+            ? await CommandApi.resolveModel(parseResult.bound.model, outer)
+            : null;
+          if (agentRefused !== null) outer.refuse(agentRefused);
+          if (resolved !== null && !('result' in resolved)) {
             const boundSubcommand =
               typeof (resolved.resolved as { subcommand?: unknown })
                 .subcommand === 'string'
@@ -1494,6 +1507,20 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
               '../social/EmoteGrammar'
             );
             const emote = await SoulApi.resolve(parsed.verb);
+            // ⭐ An emote reached through an agent answers as `emote` does
+            // (the MCP build, D16) — asked only of a line that IS an emote,
+            // so an unknown word under an agent is still an unknown word.
+            if (emote || parsed.emotePrefixed) {
+              const verb = emote ? parsed.verb : 'emote';
+              const view = CommandApi.getCommand(EMOTE_VIEW);
+              const refused =
+                view !== null
+                  ? view.agentRefusal(undefined, verb)
+                  : ExecutionContextApi.getActingAgent() !== null
+                    ? new Refusal('agent-refused', { verb })
+                    : null;
+              if (refused !== null) throw refused;
+            }
             if (emote) {
               const rest = parsed.rawTokens
                 .slice(1)
@@ -1576,6 +1603,10 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
         return outer;
       }
 
+      // ⭐ How the line arrived (the MCP build, D16): under an access token's
+      // mark, a view that refuses agents is refused before validators,
+      // binding and the controller (`CommandDefinition.agentRefusal`).
+      const agent = ExecutionContextApi.getActingAgent();
       /** The first view that refused an argument, if a later one is tried. */
       let firstRefused: CommandContext | undefined;
       /** The first view whose only problem is a missing object — askable. */
@@ -1605,7 +1636,9 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
             const def = built.missing
               ? command.args.find((a) => a.name === built.missing)
               : undefined;
-            if (!askable && def && (def.type === 'object' || def.type === 'objects')) {
+            // (Never asked for a view an agent could not run anyway.)
+            const agentBarred = agent !== null && command.refusesAgentsWholly();
+            if (!askable && !agentBarred && def && (def.type === 'object' || def.type === 'objects')) {
               askable = { command, field: def.name };
             }
             if (quoteHint === undefined && built.quoteHint !== undefined) {
@@ -1652,6 +1685,16 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
           }
           outer.verb = parsed.verb;
           outer.command = command;
+          return outer;
+        }
+        // The view claimed the line (a verb with several shapes is refused
+        // only by the shape that claims it): the subcommand it named decides
+        // — its own key, else the view's, the fallthrough form included.
+        const agentRefused = command.agentRefusal(built.model.subcommand, parsed.verb);
+        if (agentRefused !== null) {
+          outer.verb = parsed.verb;
+          outer.command = command;
+          outer.refuse(agentRefused);
           return outer;
         }
         // Mint a fresh CommandContext for this attempt. Identity
@@ -2117,6 +2160,13 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
         // ⭐ A scripted `source::verb` names its source; otherwise the giver.
         commandSource: source ?? giver,
       });
+      // ⭐ A scripted statement is held as a typed line is (D16): a `do`
+      // script an agent started cannot reach a verb that refuses agents.
+      const agentRefused = command.agentRefusal(model.subcommand, command.getPrimaryVerb());
+      if (agentRefused !== null) {
+        ctx.refuse(agentRefused);
+        return ctx;
+      }
       const resolved = await CommandApi.resolveModel(model, ctx, prep);
       if ('result' in resolved) return ctx;
       const subcommand =

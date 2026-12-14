@@ -5,6 +5,7 @@
 # nowhere — not in your scrollback, not in `recall`.
 verbs: [token]
 category: shell
+agents: refused
 controller: /platform/idea/cmd/shell/token/TokenListController
 description: "Issue, list and revoke your access tokens"
 help: |

@@ -124,6 +124,7 @@ subcommands:
         greedy: true
         required: true
   decide:
+    agents: refused
     controller: /platform/idea/cmd/civics/CourtDecideController
     description: "The verdict on a case: uphold, lift, or vary <duration> (the jury pool)"
     examples:

@@ -1,5 +1,6 @@
 verbs: [tune]
 category: stream
+agents: refused
 controller: /platform/idea/cmd/stream/TunePostController
 description: "Post to a followed livestream's chat (Twitch)"
 help: |
