@@ -449,6 +449,28 @@ don't suffer it. suffering for them is something else"*). So `Sentience` is not 
 - ⚠ **what a construct suffers instead is undesigned** — the owner's *"something else"*. Named here, not invented.
 The construct composes `Sentience` (harming one is a deed the tropes read, not property damage alone) with its own suffering sources.
 
+### ⭐⭐ Model the image data now, build the pipeline later (2026-12-13) **[DECIDED — the owner]**
+
+The owner: *"we do want to start thinking about image assets. I agree we build the pipeline separately but I just want to make
+sure we're starting to model stuff we need for it with these architecture passes."*
+
+The species build rewrites every species row, and the image genealogy
+([image-provenance-slate](../platform/image-provenance-slate.md) § 9) hangs off exactly those rows. So the species work carries
+the genealogy's **data half**:
+
+- **`MediaAsset` gains `depicts`, a structured recipe, and the recipe's parent** — a recipe extends its parent like a row does
+  (subject facts · marks · pen · references · model settings); until pens are rows, the pen is a field on the recipe.
+- **The subject's facts are a read on the thing** — a species answers with its body, read off its capabilities.
+- **The projection carries `{ key, depicts }`** — an inherited image is never shown as the thing's own (an Extra: no picture, a
+  species chip).
+- **The shipped portraits get their recipes** in the new shape, from the preserved scripts (`recipes/2026-12-13/`); the new kit
+  species are painted as before and recorded the same way.
+
+**The pipeline stays its own build** (go-live #5): commission and approve through the engine, the provider key, the media store,
+pens as a document kind, the CMS card and set, the label shown.
+
+**Lineage is not in this work** — no cultures, no starting culture (the owner: *"we're not doing lineage yet"*).
+
 ### Open, from the roster
 
 1. **The cultures list:** which cultures exist, which forms they grew around, and their name banks.
