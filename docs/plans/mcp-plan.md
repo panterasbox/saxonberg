@@ -9,50 +9,50 @@ player-facing surface, the `token` verb). **Lead end:** kernel. Seeding slates:
 
 ---
 
-## ⛔ Product gaps — for the owner, before `/build` (P16)
+## Rulings before `/build` — RULED (the owner, 2026-12-13, relayed by the coordinator)
 
-Things a person or an agent perceives that the requirements' surface does not settle. None is decided here. Each
-names the waves it blocks; W0–W1 are blocked by none of them.
+The first draft of this plan listed seven product gaps, three host flags and a package question. All are ruled, and
+the requirements doc now says each.
 
-| # | gap | why the surface does not settle it | blocks |
-|---|---|---|---|
-| **G1** | **How one `<path>` names its tree.** The tools take a bare path (`tree <path>`, `read <path>`). The CMS has three trees with **separate, overlapping** path spaces and no merged root (`/platform/thing/Thing` is a content row *and* `/platform/thing/Thing.ts` is a code file; a command view at `/platform/cmd/…` is a document). The transcript's content row is written `…/thing/bench.yaml`, but a row's stored path has no extension and the CMS serves its body as JSON. The choices: a `tree` parameter on each tool, a root prefix (`content/…`), or a rule by suffix. | [cms.md](../subsystems/cms.md) § *The unified-tree projection*: *"There is no merged namespace."* | W5 |
-| **G2** | **What a version looks like.** The transcript counts (`version 41` → `Now version 42`). D8 below derives a version as a short fingerprint of what was read (`Now version 3fa9c2e1`), because a count needs a stored number on every row and document, kept right by every writer, and cannot exist for a code file. Say *yes, a fingerprint* or *counts* (D8 states what counts cost). | transcript vs. D8 | W1 |
-| **G3** | **Lines the transcript does not have** — the table below. Each needs its words. | the transcript lists three verb lines and eight tool answers | W2, W5 |
-| **G4** | **`token issue <name>` when you already have a token of that name:** refuse, or replace it (the shipped `rodney token` replaces). | not on the sheet | W2 |
-| **G5** | **Where a `run` act that is not a save is marked.** The surface says every act through a token is *marked*, and an office's acts are *marked (the autopen)*; the acceptance criterion and drive step 11 name only the authorship record. An `office appoint` run through a token writes no authorship row. This plan builds the mark so that any record can read it (D4) and writes it to the authorship record only. | Goals vs. acceptance criteria | none (builds as the criteria read) |
-| **G6** | **What `run` answers when the command asks a question** (a prompt: *"Lock what?"*) **or runs long** (an act that takes real minutes). Five tools give an agent no way to answer a prompt. | not on the sheet | W5 |
-| **G7** | **The tools' own words.** The requirements call the tools' names, schemas and descriptions *"the contract an agent reads"* and give one line each. The parameter names, the description text, and how a `write` names a file that does not exist yet (it has no version to give) are unwritten. W5 drafts them from the table's words; they want a read before the MR. | *The author's surface* | W5 (review, not start) |
+| # | was | ruling |
+|---|---|---|
+| G1 | how one path names its tree | each tool takes a **`tree`** — `code` · `content` · `documents`, the same split as the write scopes — and a path within it. A content row is read and written as **the YAML an author writes**; its path has no extension (D14) |
+| G2 | what a version looks like | a short **fingerprint** of the file (`3fa9c2e1`); no stored counter (D8) |
+| G3 | fourteen lines the transcript lacked | **drafted into the requirements' transcript**, marked *drafted at /plan — for the owner's read before /build*. An expired token is listed as *expired* until revoked |
+| G4 | `token issue` with a name you hold | **refused**: *You already have a token called laptop. Revoke it first.* |
+| G5 | the mark on acts that are not saves | **only the authorship record carries it**; other ledgers can read it later (*Deferred seams*) |
+| G6 | a question, a long act | a command that asks a question returns the question as text and **the next `run` is the answer**, the same as typing it; a long act returns after **60 real seconds** with what came back so far and *Still running.* (D15) |
+| G7 | the tools' own words | drafted in W5, read at review |
+| P2 | three host placements | **yes to all three**: the credential on `Interactive`, `Stuff.standsWithin`, the `token` verb on `Avatar` |
+| package | `packages/mcp` | **yes**, with `@modelcontextprotocol/sdk` and `zod`. **`GameConnection` lives in `packages/mcp` and the wire harness imports it** — a test depends on the program, never the reverse |
+| Rodney | fold the stream tokens into one store | **no.** *"I don't know what rodney has to do with MCP. anyone can use MCP but rodney is just for livestreamers."* The fold (the first draft's W6 and D12) is dropped: no retirement of `stream-token`, no re-issue (C5) |
 
-**G3 — the lines owed.** The reason code is engineering and is fixed here; the words are not.
+## ⛔ Still open — one item, arrived with the master merge
 
-| reason code | when | 
-|---|---|
-| `token-scope-content` | a write to a content row with no `write:content` (the transcript has the code and document lines, not this one) |
-| `token-scope-read` | `tree` / `read` / `diagnostics` with no `read` |
-| `token-scope-run` | `run` with no `run` |
-| `token-extent-path` | `tree` / `read` / `write` / `diagnostics` on a path outside the extent (the transcript has the line for `run` only) |
-| `token-expired` | any tool, the token past its expiry (the transcript has *revoked*) |
-| `token-unknown` | any tool, a secret the server does not know (it cannot name a token) |
-| `token-name-taken` | G4, if the ruling is *refuse* |
-| `token-no-such` | `token revoke <name>` naming no token of yours |
-| `token-bad-scope` | `--scope` with a word outside the five |
-| `token-bad-expiry` | `--expires` over a year, or not a duration |
-| `token-none` | `token list` with no tokens |
-| `token-no-account` | `token …` typed by a guest (a character with no account) |
-| `token-by-token` | `token issue` run **through** a token (D2: a token never issues a token) |
-| `token-not-live` | a `write` that saved but did not go live (a code file that fails to compile: the CMS reports *"not live"* today) |
-| *(list rule)* | whether `token list` shows a token after it expires |
+**G8 — the slate gained § 3b on master while this plan was being written, and the requirements do not have three
+things it rules** ([game-mcp-slate](../slates/platform/game-mcp-slate.md) § 3b, 2026-12-13):
 
-**Requirements, corrected by the survey** (the requirements doc should say each):
+1. § 3b.1 — a source token *"by default expires sooner and is scoped to an extent (your own paths)"*. The
+   requirements give one default for every token: 30 days, no extent. **How much sooner, and which extent, is
+   unwritten.**
+2. § 3b.2 — an **`illustrate` scope**, *"issued only to the PM's seat at alpha"*. It is not among the
+   requirements' five scope words, and what it lets a token do rests on the `illustrate` verb of
+   [image-provenance-slate](../slates/platform/image-provenance-slate.md), which is not built.
+3. § 3b.1 — a token *"can never be given to or used by another person"*. Nothing in code can tell who holds a
+   secret; this reads as a rule of conduct or of law, not a mechanism.
 
-1. *"There is no token of any kind"* is false. **Stream tokens ship** (`rodney token`, `rodney token --control`):
-   32 random bytes shown once, the sha256 stored as a `stream-token` document at `/platform/stream-tokens/<hex>`,
-   resolved at the socket upgrade (`StreamLogic.issueToken/resolveToken/revokeToken`,
-   `DocumentApi.saveStreamToken`). This plan builds access tokens on that shape and folds the stream tokens into the
-   one store (D12, W6). **The word *token* now names two verbs** — `token …` and `rodney token`; nothing here changes
-   `rodney token`'s surface.
-2. *Soak drive: "expiry, which step 12 stages"* — expiry is step **13**.
+This plan builds the requirements as they stand (five scopes, one default). None of the three blocks a wave: a sixth
+scope word is one entry in `TokenScope` and a default is one line in `AccessTokenLogic.issue`. **The owner says
+whether any of them joins this build.**
+
+**Requirements, corrected by the survey** (done in the requirements doc):
+
+1. *"There is no token of any kind"* was false: stream tokens ship (`rodney token`, `rodney token --control` — a
+   sha256 `stream-token` document at `/platform/stream-tokens/<hex>`, resolved at the socket upgrade by
+   `StreamLogic`). This plan copies that shape and leaves it alone. The word *token* names two verbs — `token …`
+   and `rodney token`.
+2. The soak note's *"step 12"* is step 13.
+3. The acceptance criterion on the record now says *every agent save* (G5).
 
 ---
 
@@ -192,6 +192,9 @@ section is empty, so nothing below is stale. The build merges master before W0.
 `build/money-sweep` — none; `build/alpha-places` — `packages/wire/src/harness/session.ts` (+12/−2) only. W5's
 extraction from that file merges master first.
 
+**Merged since** — `origin/master` merged into this branch on 2026-12-13 (`0558635c00`); it brought
+game-mcp-slate § 3b (G8 above) and touched none of the files named in this section.
+
 ---
 
 ## ⭐⭐ New substrate
@@ -200,10 +203,10 @@ Each with its ledger row (the slate's *Reuse ledger for the plan*), then P10–P
 
 | # | new thing | ledger row | P10 metadata is a Document | P11 no caller branches | P12 not a synonym | P13 fits its host's sentence |
 |---|---|---|---|---|---|---|
-| N1 | document kind **`access-token`** (`/platform/kinds/access-token`, `secret`, `filed: access-token`) | *who is calling* — generalizes the shipped `stream-token` kind, which W6 retires into it | yes — a document, with N2 over it | n/a | replaces `stream-token`; one kind after W6 | n/a |
+| N1 | document kind **`access-token`** (`/platform/kinds/access-token`, `secret`, `filed: access-token`) | *who is calling* — **genuinely new**, on the shipped `stream-token` kind's shape (searched: that kind is the only token store; it stays Rodney's — C5) | yes — a document, with N2 over it | n/a | a sibling of `stream-token`, deliberately (C5) | n/a |
 | N2 | value class **`AccessToken`** (`lib/identity/AccessToken.ts`) | *who is calling* | the value class over N1 (`Placement` is the shape) | `allows`/`covers` answer inside; no caller inspects scopes | new concept | *"a grant a person issued: what it may do, where, until when"* — every member is that |
-| N3 | **`AccessTokenApi`** + **`AccessTokenLogic`** (`api/access-token.ts`, `platform/idea/api/AccessTokenLogic.ts`, singleton `/platform/idea/api/access-token`) | *who is calling* — **genuinely new Api**; searched `token`, `credential`, `bearer`, `key`, `grant`, `secret` across `mud/api` and `docs/subsystems`: `CredentialApi` is in-fiction things you carry and present at a lock; `StreamApi`'s three token statics move here in W6 | n/a | `admit` decides for both doors | takes `StreamApi.issueToken/resolveToken/revokeToken`'s job; those forward and then go (W6) | one concept, two consumers (the game MCP; the stream's overlay and deck) |
-| N4 | `DocumentApi.fileAccessToken` / `stampAccessToken` / `accessTokensOf` — the `access-token` filing transport | *who is calling* — the `saveStreamToken`/`deleteStreamToken` pair, renamed and narrowed (W6 deletes the old pair) | n/a | n/a | replaces, does not sit beside | `DocumentApi`'s filing transports, each *"the one writer of the kinds declared `filed:` by its name"* |
+| N3 | **`AccessTokenApi`** + **`AccessTokenLogic`** (`api/access-token.ts`, `platform/idea/api/AccessTokenLogic.ts`, singleton `/platform/idea/api/access-token`) | *who is calling* — **genuinely new Api**; searched `token`, `credential`, `bearer`, `key`, `grant`, `secret` across `mud/api` and `docs/subsystems`: `CredentialApi` is in-fiction things you carry and present at a lock; `StreamApi`'s three token statics are the stream's own and stay (C5) | n/a | `admit` decides for both doors | not a synonym: `StreamApi`'s tokens name a stream scope and reach the feed only | one concept (a person's access tokens), five statics, two doors asking |
+| N4 | `DocumentApi.fileAccessToken` / `stampAccessToken` / `accessTokensOf` — the `access-token` filing transport | *who is calling* — the `saveStreamToken`/`deleteStreamToken` pair's shape, for the new kind | n/a | n/a | a fourteenth filing transport beside the thirteen (C2) | `DocumentApi`'s filing transports, each *"the one writer of the kinds declared `filed:` by its name"* |
 | N5 | `AuthMiddleware.requireCaller` | *who is calling* — *"through the same middleware"* | n/a | a route never asks which kind of caller it has | `requireAuthApi` stays the session-only gate; this one is the two-way gate | *"middleware for checking authentication status"* |
 | N6 | `CmsSession.runAsCaller` | *acting as the character* | n/a | the token/session fork is inside it | `runAsSessionPlayer` stays, session-only by name (git, studio, `/auth/status`) | *"the single run-as wrapper"* |
 | N7 | class **`Autopen`** (`platform/idea/Autopen.ts`) — a person's pen with no body in the world | *acting as the character* — **genuinely new**; searched for a bodiless principal: `Login` needs a socket; the sandbox's projection is a body; `storedViewOf` reads a record but is nobody | n/a | gates read `getIdentityPath()` as they do for a body | not an Avatar and never claims to be | see *Host placement* |
@@ -212,10 +215,11 @@ Each with its ledger row (the slate's *Reuse ledger for the plan*), then P10–P
 | N10 | `AccessApi.agentRefusal(need, path)` | *the gate on code* — unchanged gates, one narrowing in front | n/a | the three write funnels call it identically | `sourceWriteRefusal`'s sibling: a worded refusal or null | *"who may do what where"* |
 | N11 | `Stuff.standsWithin(extent)` | **reuse** — the body of `SecurityApi.#inJurisdiction` rungs 1–2, moved onto the object so two askers share it | n/a | n/a | the existing rule, given a name | beside `jurisdictionHost()` on `Stuff` |
 | N12 | `version` on `CmsReadResult` / `CmsStatResult` / `CmsTreeEntry` / `CmsWriteRequest` / `CmsWriteResult`; `CmsError` code `stale`; `CmsErrorBody.reason`/`version` | *versions* — **genuinely new** | n/a | n/a | n/a | the CMS wire types |
-| N13 | `Interactive` credential (`getGrant()`) | *a second connection on one body* | n/a | n/a | n/a | see *Host placement* (a P2 flag) |
+| N13 | `Interactive` credential (`getGrant()`) | *a second connection on one body* | n/a | n/a | n/a | see *Host placement* (P2, ruled yes) |
 | N14 | frame tag `record:never` read at the frame store's one producer | **genuinely new**; searched `record-layer.md` and `Avatar.handleMessage` for any skip | n/a | n/a | n/a | the record layer's own rule (*"the record layer keeps tags"*) |
-| N15 | package **`packages/mcp`** (`@saxonberg/mcp`) | *an MCP server* — **genuinely new** | n/a | n/a | n/a | ⚠ a new top-level workspace — see *Risks & opens* |
-| N16 | `GameConnection` (`packages/wire/src/harness/connection.ts`) | *running a command* — **reuse**: `Session`'s socket-and-envelope half, moved, `Session extends` it | n/a | n/a | not a copy | the harness |
+| N15 | package **`packages/mcp`** (`@saxonberg/mcp`) | *an MCP server* — **genuinely new** | n/a | n/a | n/a | a new top-level workspace, ruled yes |
+| N16 | `GameConnection` (`packages/mcp/src/GameConnection.ts`, exported as `@saxonberg/mcp/connection`) | *running a command* — **reuse**: `Session`'s socket-and-envelope half, moved; the harness's `Session extends` it | n/a | n/a | not a copy | the program's own client; the test imports the program |
+| N18 | the content tree's **row form** — `form: 'yaml'` on the CMS content read and write | *the CMS ops* — generalizes: the same read and write, a second body shape | n/a | `CmsLogic` picks the form; no caller converts | not a new op | `CmsApi.read`/`write` |
 | N17 | view `shell/token.yaml`, three controllers, reason rows `reasons/token/*.yaml`, a help topic | the command sheet | n/a | n/a | n/a | n/a |
 
 P17 (events): **none new.** Revocation closes a token's sockets by a direct call on `ConnectionManager`, not an event.
@@ -241,14 +245,14 @@ P17 (events): **none new.** Revocation closes a token's sockets by a direct call
 | method | on | hosts |
 |---|---|---|
 | `standsWithin(extent: string): boolean` | `Stuff` | every Stuff (it already answers `jurisdictionHost()`) |
-| `getGrant(): AccessToken \| null` / `_setGrant` | `Interactive` | every connection — **P2 flag** |
+| `getGrant(): AccessToken \| null` / `_setGrant` | `Interactive` | every connection (P2, ruled yes) |
 | `allows(scope)` · `covers(path)` · `isExpired(nowMs)` · `isRevoked()` · `getName()` · `getScopes()` · `getExtent()` · `getExpiresAt()` · `getLastUsedAt()` · `getPlayerId()` · `getUserId()` · `toMark()` | `AccessToken` | value class |
 | `getIdentityPath()` (override) · `getPlayerId()` | `Autopen` | one |
 
 **Value classes** — `AccessToken` (built only by `AccessTokenLogic` from a document's data); `AgentMark`
 (`{ token: string; id: string; scopes: readonly TokenScope[]; extent: string | null }`, frozen plain data, declared in
-`lib/identity/AccessToken.ts`); `TokenScope` = `'read' | 'write:content' | 'write:document' | 'write:source' | 'run'`
-plus, after W6, `'overlay' | 'control'` — a closed vocabulary the engine defines (P25: a table is right here).
+`lib/identity/AccessToken.ts`); `TokenScope` = `'read' | 'write:content' | 'write:document' | 'write:source' | 'run'` — a closed vocabulary the
+engine defines (P25: a table is right here).
 
 **Documents and kinds** — `access-token`: `fields:` `playerId` (string, required, `index: true`), `userId`, `name`,
 `scopes` (list), `extent` (string), `issuedAt`, `expiresAt`, `lastUsedAt`, `revokedAt` (numbers, real ms),
@@ -262,12 +266,7 @@ plus, after W6, `'overlay' | 'control'` — a closed vocabulary the engine defin
 | the credential | `Interactive` (transient, not persisted) | null on every browser connection |
 | `agent: AgentMark \| null` | `ContinuationClaim` | null unless an agent began the act |
 
-**Retired** (W6) — `StreamLogic.issueToken/resolveToken/revokeToken` bodies and `hashToken`;
-`DocumentApi.saveStreamToken/deleteStreamToken`; `STREAM_TOKENS_BRANCH`, `STREAM_TOKEN_KIND`, `streamTokenPath` and
-the two `…Impl` functions in `DocumentLogic`; the `stream-token` filing transport and
-`content/kinds/stream/stream-token.yaml`; `Backend.resolveStreamToken`. ⚠ `saveProgram` and `saveStreamRecord` share
-the `STREAM_TOKEN_TRANSPORT_CALLERS` constant (`api/document.ts:136`): **rename it** (`STREAM_LOGIC_CALLERS`), do not
-delete it.
+**Retired** — nothing. (The first draft retired the stream-token store; ruled out — C5.)
 
 **The command layer** — one view, `packages/content/platform/content/platform/cmd/shell/token.yaml`
 (`verbs: [token]`, `category: shell`), contributed by `Avatar`'s `self` list beside `recall`.
@@ -280,7 +279,7 @@ delete it.
 
 Controllers stay IO (P5): every refusal is a `Refusal` thrown by `AccessTokenLogic`, worded by its reason row
 (`this.refuse`). Bare `token` lists (the `client-card` shape: the top-level controller is the list controller).
-The transcript's three lines are the controllers' `tell`s; the rows under `reasons/token/` are G3's.
+The transcript's three lines are the controllers' `tell`s; the rows under `reasons/token/` word the refusals exactly as the requirements' transcript does.
 
 **Names** — checked for collisions: *token* (MML tokens, `RawToken`, the client's design tokens, OAuth tokens,
 `rodney token`) → every code name says **access token** in full; *extent* is [access.md](../subsystems/access.md)'s
@@ -341,7 +340,7 @@ close code 4000 (unchanged: leave), a browser's abnormal close (unchanged: held)
 connection's credential), `CmsSession.runAsCaller` (planted), a continuation (`captureContinuation` carries it:
 scheduled work, an engagement's completion, a `do` script's later steps), a forced chain (`getActingAuthor` is null
 but the mark is on the root, so the narrowing still holds), `handleControlCommand` (the stream deck — a token acting,
-**left unmarked**: it can run only `rodney`, and marking it is G5's question).
+**left unmarked**: it is Rodney's and untouched — C5).
 
 **Walks that reach a new class** — `Autopen` is created per request, holds no place, and is destructed in a
 `finally`; it never appears in a room's contents, `findByMixin`, or the residency sweep (verify in W3: it must not be
@@ -356,24 +355,30 @@ counted by `lint:reachability` or harvested mid-request).
   location: `jurisdictionBound` + `#inJurisdiction`. Reading a person with nobody stood up: `storedViewOf` (the
   roster). Compare-and-swap: the wiki's `rev`/`baseRev`. Run-as for REST: `CmsSession`. A program beside the game:
   `packages/rodney`, `packages/wire`.
-- **C2 — unifying, or adding a head.** *Token stores:* one after W6 (`stream-token` kind, transport and hash
-  function deleted). If W6 is cut, the survivor is the `stream-token` store, and it has no retirement — **that is
-  the multiheaded outcome; W6 is in this build for that reason.** *Run-as wrappers:* `runAsSessionPlayer` and
-  `runAsCaller` share one private runner; the first survives as the session-only door, deliberately. *Auth
-  middleware:* `requireAuthApi` survives as the session-only gate, deliberately. *The family a new piece joins:*
-  `DocumentApi`'s filing transports are a one-per-kind family (now thirteen); this adds none net (one in, one out).
+- **C2 — unifying, or adding a head.** *Token stores:* **two after this build, by the owner's ruling** — see C5;
+  the survivor (`stream-token`) retires or adopts when Rodney becomes a pack. *Run-as wrappers:*
+  `runAsSessionPlayer` and `runAsCaller` share one private runner; the first survives as the session-only door,
+  deliberately. *Auth middleware:* `requireAuthApi` survives as the session-only gate, deliberately. *The family a
+  new piece joins:* `DocumentApi`'s filing transports are a one-per-kind family, thirteen today, fourteen after —
+  a suspect family, logged under C6 rather than reshaped here.
 - **C3 — generic names.** *Token* alone is refused everywhere in code (Names, above). `AgentMark` says what it is.
 - **C4 — look-alikes after this build.** `AccessToken` vs. a `Credential` (in-fiction, carried, presented at a
   lock) — intended; the requirements' *Collisions* names it. `version` (CMS) vs. `rev` (wiki) — two
   compare-and-swap tokens; see C5. `Autopen` vs. `Login` (both bodiless principals) — `Login` is a connection
   choosing a body; `Autopen` is a request with no connection.
-- **C5 — deliberate divergence.** The CMS version is derived, the wiki's is a stored counter: a wiki page has a
+- **C5 — deliberate divergence.** ⭐ **Rodney's stream tokens are not folded into the access-token store** (the
+  owner, 2026-12-13: *"I don't know what rodney has to do with MCP. anyone can use MCP but rodney is just for
+  livestreamers."*). Rodney is slated to become a pack
+  ([the-show-as-a-pack-slate](../slates/platform/the-show-as-a-pack-slate.md)), so pulling its tokens into a kernel
+  store goes the wrong way; the pack may adopt access tokens later. Nothing of `StreamLogic`, the `stream-token`
+  kind, its transport or the `?broadcast=` / `?control=` doors changes. The CMS version is derived, the wiki's is a stored counter: a wiki page has a
   revision log that needs the number; the three CMS backends have no log and one of them is a file on disk.
   Access tokens are not a `Credential` kind: nothing in the fiction presents one.
 - **C6 — fault lines for the Api pass** (log in api-normalization-slate Part 8 at the sweep): `CmsApi` has no
   delete/rename, so the MCP has none; the Studio's and the shell's writes are unversioned doors to the same rows;
   `CmsError` and `Refusal` are two refusal shapes at one boundary (W1/W3 map `Refusal` → `CmsErrorBody.reason`
-  rather than merging them).
+  rather than merging them); `DocumentApi`'s filing transports are fourteen one-per-kind statics; two token
+  stores (C5).
 
 ---
 
@@ -496,13 +501,14 @@ means closing it).
 stored thing — content: `{ class, extends, data }` in the serializer `read` uses; document: `{ kind, data }`;
 source: the file's bytes. `CmsLogic` computes it in one module-private function used by `read`, `stat`, `listTree`
 (leaves) and `write`. `CmsWriteRequest.version` is **required**; a write to a path that does not exist names the
-reserved absent version (a constant, `CMS_ABSENT_VERSION`, exported from `@saxonberg/types`; its literal is G7's).
+reserved absent version (a constant, `CMS_ABSENT_VERSION`, exported from `@saxonberg/types`; its literal is part
+of the `write` tool's description, read at review).
 `CmsLogic.write` compares and writes inside a per-`backend:path` serial section on the logic singleton, so two
 versioned writers cannot interleave; a mismatch throws `CmsError('stale', …, { version: current })` → **409**
 `{ error: 'stale', reason: 'token-stale-version', version, message }`. `CmsWriteResult.version` is the new one.
 *Why derived:* nothing is stored (no P6 line, no P22 question, no field on 1,500 rows), every other writer of a row
 moves it without knowing versions exist (the producer census above), and it is the only shape a file on disk can
-have. *What counts would cost* (G2): a `rev` on `Template` and `StoredDocument`, bumped in both `save()` and
+have. Ruled (G2). *What counts would have cost:* a `rev` on `Template` and `StoredDocument`, bumped in both `save()` and
 `toBatchWrite()` and safe against the installer writing a fresh object over a row (which resets a count and lets an
 old version match again), a `content` reset at deploy, and still a fingerprint for code files.
 
@@ -512,8 +518,9 @@ usually no write.
 
 **D10 — the secret is never kept in clear.** The `token issue` secret line is sent with tags `privacy:private`
 (an on-air streamer's client already redacts on it — [livestream.md](../subsystems/livestream.md)) and
-`record:never`, which `Avatar.handleMessage`'s frame-store write skips. `RodneyTokenController` gets the same two
-tags in the same wave (the same defect, one cause).
+`record:never`, which `Avatar.handleMessage`'s frame-store write skips. `RodneyTokenController`'s secret line has
+the same defect: **if** its `tell` takes tags, so the fix is the two tags on that one line, W2 adds them; **if it
+needs anything more, Rodney is left untouched** and it is a deferred seam (C5).
 
 **D11 — the MCP program.** `packages/mcp` (`@saxonberg/mcp`), a stdio MCP server on the official TypeScript SDK
 (`@modelcontextprotocol/sdk`, with `zod` for schemas), run as `node --import tsx packages/mcp/src/main.ts`.
@@ -521,19 +528,38 @@ Configured by two environment variables, `SAXONBERG_URL` (default `http://localh
 **stdout is the protocol and nothing else writes to it** (logs to stderr; never launched through `pnpm run`, whose
 banner corrupts the stream). Four files: `main.ts` (wiring, shutdown), `Tools.ts` (the five registrations),
 `Rest.ts` (the CMS client: bearer header, typed errors), `Prose.ts` (reason code → the transcript's words; the
-prefixes *Saved; live.* / *Not saved:* / *Refused:*). `run` opens one `GameConnection` lazily on its first call and
-holds it until exit. It depends on `@saxonberg/wire` for `GameConnection` and on `@saxonberg/types`.
+prefixes *Saved; live.* / *Not saved:* / *Refused:*). A fifth file, `GameConnection.ts`, is the socket-and-envelope client (exported as `@saxonberg/mcp/connection`); `run`
+opens one lazily on its first call and holds it until exit. The package depends on `ws`, the SDK, `zod` and
+`@saxonberg/types`; **`@saxonberg/wire` depends on it**, never the reverse.
 
-**D12 — one token store** (W6). `StreamApi`'s three token statics forward to `AccessTokenApi` with scopes `overlay`
-/ `control`; a stream token is an `access-token` document with **no name** (it is found by the hash its Rodney app
-holds, and rotated by `rodney token`), so `token list` and `token revoke`, which go by name, do not show or touch
-it — **no surface changes**. `?broadcast=` / `?control=` on the upgrade resolve through `admitAccessToken`. Stored
-stream tokens under `/platform/stream-tokens/` are not migrated (P22): after deploy, `rodney token` and
-`rodney token --control` are issued again and pasted into OBS and the deck — **noted on the MR**.
+**D12 — withdrawn.** It folded Rodney's stream tokens into this store; ruled out (C5). The number is kept so D13–D15
+do not move.
 
 **D13 — the drive runs through the MCP.** `packages/wire/tests/mcp.dirty.wire.test.ts` spawns the program with the
 SDK's `StdioClientTransport` against the run's own world and calls the tools as an agent would (*Test & gate
 strategy*).
+
+**D14 — a tree and a path; a content row as YAML** (G1). The tools' `tree` maps onto the CMS backend 1:1 —
+`code` → `source`, `content` → `content`, `documents` → `document` — in the program's `Rest.ts`; no path is
+inspected to guess a tree. For `content`, the CMS gains a **row form**: `GET /api/cms/read?…&form=yaml` and
+`CmsWriteRequest.form: 'yaml'` (default `json`, the editor's, unchanged). In the YAML form the body is the row as an
+author writes it in a pack — `class:`, `extends:` when present, `data:` — rendered and parsed in `CmsLogic`
+(`SourceTreeApi.parseYaml` is the mudlib's parser; W0 finds its emitter). A YAML write passes `class`, `extends` and
+`data` to `TemplateApi.saveTemplate`, under its shipped gates: naming a class is a code-naming field and meets the
+code-trust lockdown ([access.md](../subsystems/access.md)) exactly as it does from the shell's `write --class`.
+The version is over the stored row, so both forms see one version. Converting in the server, not the program, keeps
+the program free of a YAML dependency and lets the editor adopt the form later. ⚠ W0 checks whether
+`CmsLogic._writeContent` creates a row at a path that has none (a YAML write with the absent version must).
+
+**D15 — `run`, a question and a long act** (G6). *A question:* when a `prompt` envelope arrives before the
+`dispatch-response`, `run` returns the lines so far and the question's text, and the program remembers the pending
+prompt; the **next** `run` is sent as that prompt's answer (the `prompt` inbound message), not as a command — what
+typing at an open prompt does. So a token connection takes three inbound message types: `command`, `prompt`, `ping`.
+*A long act:* `run` waits at most 60 real seconds for the `dispatch-response`, then returns the lines so far and
+*Still running.*; what arrives afterwards (the rest of the lines, the late envelope's outcome) is kept and returned
+at the front of the next `run`'s answer. One command in flight at a time stays the connection's rule: a `run` sent
+while an act is still running is sent to the game as typed, and the game answers as it would a person typing
+mid-act.
 
 ---
 
@@ -541,17 +567,17 @@ strategy*).
 
 | new thing | host | what composing it claims about the rest of that host |
 |---|---|---|
-| the `token` verb | `Avatar`'s own `commandContributions.self` (beside `recall`) | every player's body affords it. NPCs do not compose `Avatar`, so *"an NPC holds none"* is structural. A **guest** is an Avatar with no account and is refused (G3 `token-no-account`). P13's third test: this is a connection-and-account fact (a token is an account's), which is what a player-only host is for. No field and no method lands on `Avatar` — the view line is all. |
+| the `token` verb | `Avatar`'s own `commandContributions.self` (beside `recall`) | every player's body affords it. NPCs do not compose `Avatar`, so *"an NPC holds none"* is structural. A **guest** is an Avatar with no account and is refused (G3 `token-no-account`). P13's third test: this is a connection-and-account fact (a token is an account's), which is what a player-only host is for. No field and no method lands on `Avatar` — the view line is all. **P2 — ruled yes (2026-12-13).** |
 | a person's tokens | **no host** — documents, found by card key | a person who never issues one holds nothing (P2's opt-in rule) |
-| the credential (`getGrant`) | `Interactive` | ⚠ **P2 flag — the owner's to answer.** Of all connections, only an MCP's `run` socket answers non-null. The case for it: every connection was vouched for by something (a session or a token), `Interactive` already carries `sessionId`, `arrivedFrom` and `arrivalWatching` (per-connection facts, mostly null), and the alternative is a side map in `ConnectionManager` keyed by socket id. Share answering yes: token connections only. |
-| `standsWithin(extent)` | `Stuff` | ⚠ **P2 flag — the owner's to answer.** Every Stuff answers it, and every Stuff is already asked it (the dispatch gate asks each receiver under a jurisdiction bound). It is the shipped rule moved beside `jurisdictionHost()`. Share for which the answer is meaningful: all (anything with a path or a place). |
+| the credential (`getGrant`) | `Interactive` | **P2 — ruled yes (2026-12-13).** Of all connections, only an MCP's `run` socket answers non-null. The case for it: every connection was vouched for by something (a session or a token), `Interactive` already carries `sessionId`, `arrivedFrom` and `arrivalWatching` (per-connection facts, mostly null), and the alternative is a side map in `ConnectionManager` keyed by socket id. Share answering yes: token connections only. |
+| `standsWithin(extent)` | `Stuff` | **P2 — ruled yes (2026-12-13).** Every Stuff answers it, and every Stuff is already asked it (the dispatch gate asks each receiver under a jurisdiction bound). It is the shipped rule moved beside `jurisdictionHost()`. Share for which the answer is meaningful: all (anything with a path or a place). |
 | `Autopen` | a class of its own in `platform/idea/` (runtime-only, built with `StuffApi.create` like `Interactive` and `Login`; never template-stamped) | extends `Idea`; composes nothing. It carries two fields (`playerId`, the identity path it answers) and no state of the person. It is not a rung under `Avatar`, so nothing a body has is claimed for it. |
 | `agent` on `AuthoringEvent` | the ledger row | absent on rows made by hand |
 | the agent mark | root-frame metadata, beside `actingAuthor`, `circleScope`, `jurisdictionBound` | a root with nobody's agent has none |
 | `AccessToken` | `lib/identity/` (beside `User` and the provider profiles — who a caller is) | — |
 | reason rows | `content/reasons/token/` | a new family folder; under 25 |
 
-No guard re-narrows a host anywhere above. The one "no on most hosts" is the Interactive credential, flagged.
+No guard re-narrows a host anywhere above. The one "no on most hosts" is the Interactive credential, ruled.
 
 ---
 
@@ -561,9 +587,9 @@ No guard re-narrows a host anywhere above. The one "no on most hosts" is the Int
   singleton (`platform/idea/api/AccessTokenLogic.ts`, `extends ApiLogic`, methods gated
   `FromModule('/api/access-token#AccessTokenApi')`), value class (`lib/identity/AccessToken.ts`), instanceable-less
   runtime Stuff (`platform/idea/Autopen.ts`), controllers (`platform/idea/cmd/shell/token/`), command view, reason
-  rows, kind declaration. `backend/` and `services/` are outside the mudlib taxonomy. ⚠ **`packages/mcp` is a new
-  top-level workspace package** — outside `src/mud/` entirely, so no module category applies, but it is new ground:
-  flagged for the owner (*Risks & opens*).
+  rows, kind declaration. `backend/` and `services/` are outside the mudlib taxonomy. **`packages/mcp` is a new
+  top-level workspace package** — outside `src/mud/` entirely, so no module category applies; the owner said yes
+  to it and its two dependencies (2026-12-13).
 - **Import boundary** — nothing in `src/mud/` imports `backend/`; `backend/` calls `AccessTokenApi`. The mudlib
   hashes with whatever `StreamLogic.hashToken` uses today (verify: `SecurityApi` or a `node:crypto` import inside
   `platform/idea/api/**`, which may import outside `src/mud/`).
@@ -582,7 +608,7 @@ No guard re-narrows a host anywhere above. The one "no on most hosts" is the Int
 - **P6 persistence** — D1 (documents, kept, marked to go with accounts); `AuthoringEvent.agent` lands in
   `authoring_events` (`reset: wipe`, depends on nothing kept); the credential and the Autopen are not persisted.
 - **P7 load on use** — a token is read by path at the call; no boot entry, no catalogue, no warm.
-- **P22 no shims** — D12's re-issue; D4's possible `author` key change (the collection wipes nightly).
+- **P22 no shims** — D4's possible `author` key change (the collection wipes nightly). Nothing else stored moves.
 - **P23 a protected subtree** — `/platform/access-tokens/` sits under `/platform`, held by the executive's seat and
   staff. W2 proves three things: a plain `DocumentApi.save`/`delete` there is refused to its titleholder (`filed`);
   `ls`, the CMS tree and `findByKey` reached from a command do not list a `secret` kind (if generic `findByKey`
@@ -591,8 +617,8 @@ No guard re-narrows a host anywhere above. The one "no on most hosts" is the Int
   shape, never a way in.
 - **P24 narrow writes** — `fileAccessToken` creates and refuses an existing path; `stampAccessToken` changes one of
   two fields, read inside the document write funnel; both gated to one module, the path derived from the hash.
-- **P26** — W6 moves one kind file; census tests that compose `kinds/stream/stream-token` or
-  `/platform/stream-tokens` from pieces (`grep -rn "stream-token\|stream-tokens" packages/*/src packages/wire`).
+- **P26** — no file moves, except `Session`'s client half into `packages/mcp` (W5): every wire file imports
+  `Session` from `@saxonberg/wire/harness`, which keeps exporting it, so no importer changes.
 - **P27** — the bearer header is integration and ends in `backend/`; the record receives a neutral mark.
 - **Lint gates this build must pass** — `lint:family` whole, and by name: `lint:imports`, `lint:module-scope`,
   `lint:object-verbs`, `lint:lib-statics`, `lint:wizard-axis`, `lint:schema` (after `pnpm gen:schema` for the
@@ -625,34 +651,41 @@ Answer each in the plan, in place, before W1:
 8. How `StreamLogic.hashToken` hashes inside the mudlib (the import boundary).
 9. A real-time formatter for *"until 12 January"* / *"3 minutes ago"* — search `GrammarApi`, `lib/time`, the press's
    date code; if none, the two functions go on `AccessToken`.
-10. Which scaffold place has a prop whose description the drive can edit and `look` shows; which code file the PM
+10. Whether `CmsLogic._writeContent` creates a row at an empty path, and the mudlib's YAML emitter (D14); whether
+    `RodneyTokenController`'s `tell` takes tags (D10); how a typed answer reaches an open prompt on the socket (D15).
+11. Which scaffold place has a prop whose description the drive can edit and `look` shows; which code file the PM
     seat may write (step 10 rewrites a file with its own bytes).
 
-**Acceptance:** the ten answers recorded here. **Commit:** `plan(mcp): W0 — the checks`.
+**Acceptance:** the eleven answers recorded here. **Commit:** `plan(mcp): W0 — the checks`.
 
-### W1 — versions (D8)
+### W1 — versions, and the content row as YAML (D8, D14)
 
 `packages/types/src/index.ts` (N12, `CMS_ABSENT_VERSION`) → `pnpm -C packages/types build`. `CmsLogic`: the version
 function; `read`/`stat`/`listTree` return it; `write(backend, path, body, version)` compares inside the serial
 section. `api/cms.ts`: the signature and `CmsError`'s `stale` code + `version`. `CmsRoutes`: pass `body.version`,
 400 when absent, 409 on `stale`. Client: `cmsClient.ts` and the `cms` store slice keep the read's version, send it,
 adopt the result's, and show the stale refusal inline (the same message string). The in-game callers of
-`CmsApi.write`, if any (`grep -rn "CmsApi.write"`), pass the version they read.
+`CmsApi.write`, if any (`grep -rn "CmsApi.write"`), pass the version they read. D14's row form: `form` on the read
+route and the write request, the YAML render and parse in `CmsLogic`.
 
 **Tests:** `CmsLogic` unit — per backend: read→write passes and returns a new version; a second write with the old
 one is `stale` with the current version; a write by another door (`TemplateApi.saveTemplate`, `DocumentApi.save`, a
 direct file write) between read and write is `stale`; two concurrent writes with one version → exactly one passes;
-a new path with the absent version passes and with any other is `stale`. Route test: 409 body shape.
+a new path with the absent version passes and with any other is `stale`. Route test: 409 body shape. Row form: a
+YAML read parses back to the stored row; a YAML write of `data` alone equals the JSON write; both forms report one
+version; a YAML write naming another `class` meets the code-trust gate.
 **Acceptance:** those green; the editor saves twice in a row in a dev world. **Commit:** `feat(cms): a version on
 every read, matched on every write`.
 
-### W2 — the access token and its verb (D1, D2's issue rule, D9, D10) — needs G3, G4
+### W2 — the access token and its verb (D1, D2's issue rule, D9, D10)
 
 Kind `content/kinds/…/access-token.yaml` (decide its folder with `lint:folders`; `kinds/shell/` exists);
 `FILING_TRANSPORTS` gains `access-token`; `DocumentApi`/`DocumentLogic` N4; `lib/identity/AccessToken.ts`;
 `api/access-token.ts` + `AccessTokenLogic.ts` (`issue`, `mine`, `revoke`, `admit`; `admit` asks
 `ModerationApi.entryRefusal`); the view, three controllers, `Avatar`'s contribution line, reason rows, a help topic
-if the harvest does not make one from the view; the `record:never` skip and both secret lines' tags.
+if the harvest does not make one from the view; the `record:never` skip and the secret line's tags (and Rodney's line only under D10's condition). The
+words of every line are the requirements' transcript, the drafted block included; a name already held is refused
+(`token-name-taken`); `mine` returns expired tokens, marked, and not revoked ones.
 `revoke`'s socket close is a stub until W4 (no token socket exists yet) — write the call, test it in W4.
 
 **Tests:** `AccessToken` unit (`covers` segment-wise: `/world/lot-7` does not cover `/world/lot-70`; scopes;
@@ -664,7 +697,7 @@ answer `ok` and the envelope's notes carry the reason codes on refusals.
 **Acceptance:** drive step 1 passes by hand in a kept world. **Commit:** `feat(access-token): issue, list, revoke —
 a secret shown once`.
 
-### W3 — the second way in, the Autopen, the mark (D2–D5) — needs G3
+### W3 — the second way in, the Autopen, the mark (D2–D5)
 
 `AuthMiddleware.requireCaller`; `Backend.admitAccessToken`; `CmsSession.runAsCaller` + `platform/idea/Autopen.ts`;
 `Acting.agent`, `getActingAgent`, the continuation carry (`execution-context.ts`); `AccessApi.agentRefusal` and its
@@ -690,7 +723,7 @@ writes the trees as its character, marked`.
 
 `WebSocketService.handleUpgrade` (bearer before session); `ConnectOptions.grant`; `Interactive` credential;
 `Login.enter` straight to `playCharacter`; `handleCommand`'s admission, extent check and marked root;
-`Application.processUserMessage` refuses the non-command message types on a token connection;
+`Application.processUserMessage` refuses every message type but `command`, `prompt` and `ping` on a token connection;
 `handleUserDisconnect`'s leave rule; `revoke` closes sockets; `Stuff.standsWithin` and the gate's call to it; the
 `jurisdictionBound` plant **only if** W0's spike passed.
 
@@ -703,48 +736,42 @@ refused; a banned account → refused at the door; `ConnectionApi.endSessions` e
 **Acceptance:** that file green twice on one world. **Commit:** `feat(access-token): run — a token's connection on
 its character's body`.
 
-### W5 — the MCP program (D11) — needs G1, G6, G7
+### W5 — the MCP program (D11, D14, D15)
 
-Merge master first (`session.ts` moved in `build/alpha-places`). Extract `GameConnection` to
-`packages/wire/src/harness/connection.ts`: the socket, `receive`/`splitFrames`, the pending dispatch, the prose
-buffer, `cmd`, `said`, `settle`, `cmdOrPrompt`, `close`, `plain`, and a static `connect(url, headers)`. **A pure
-move**: `Session extends GameConnection`, private members the subclass needs become `protected`, the prose census
-stays in `Session` through one overridable hook. Add `"./connection"` to `packages/wire/package.json` `exports` and
-move `ws` to `dependencies`. Then `packages/mcp` (D11): `package.json`, `tsconfig.json`, the four source files, a
-`README.md` with the two-line setup for Claude Code, unit tests for `Prose.ts` and the path handling.
+Merge master first (`session.ts` moved in `build/alpha-places`). Create `packages/mcp` (`package.json` with
+`exports: { "./connection": "./src/GameConnection.ts" }`, `tsconfig.json`, `README.md` with the two-line setup for
+Claude Code). **Move** `Session`'s client half out of `packages/wire/src/harness/session.ts` into
+`packages/mcp/src/GameConnection.ts`: the socket, `receive`/`splitFrames`, the pending dispatch, the prose buffer,
+the prompt list, `cmd`, `said`, `settle`, `cmdOrPrompt`, `close`, `plain`, and a static `connect(url, headers)`.
+**A pure move**: `Session extends GameConnection` (imported from `@saxonberg/mcp/connection`), private members the
+subclass needs become `protected`, the prose census stays in `Session` through one overridable hook, and
+`harness/index.ts` keeps exporting `Session` and `plain` so no wire file changes. `packages/wire` gains
+`@saxonberg/mcp` (workspace) and `@modelcontextprotocol/sdk` as devDependencies. Then the program's other four
+files (D11), D15's question and long-act handling in `Tools.ts` over `GameConnection`, and unit tests for
+`Prose.ts` and the tree mapping.
 
-Tool schemas follow the requirements' table; descriptions are drafted from its *does* column and listed in the MR
-description for the owner (G7).
+Tool schemas follow the requirements' table (`tree` is an enum of the three words). Descriptions are drafted from
+its *does* column and listed in the MR description for the owner's read at review (G7).
 
-**Tests:** `packages/mcp` vitest — `Prose` gives every transcript line verbatim from its reason code; a `Rest`
-error of each status maps to the right line. Regression for the move: `boundary.wire.test.ts`,
-`call-security-pass.wire.test.ts`, `client-surface.wire.test.ts` and W4's file, unchanged and green.
-**Acceptance:** from Claude Code's MCP inspector or the SDK client, all five tools answer against a dev world.
-**Commit:** `feat(mcp): the program — five tools over the token's two doors`.
+**Tests:** `packages/mcp` vitest — `Prose` gives every transcript line verbatim from its reason code, the drafted
+block included; a `Rest` error of each status maps to the right line; a fake socket proves D15 (a prompt returns the
+question and the next call is sent as its answer; a silent 60 s — the cap injected as a parameter, 50 ms in the test
+— returns *Still running.* and the late lines lead the next answer). Regression for the move:
+`boundary.wire.test.ts`, `call-security-pass.wire.test.ts`, `client-surface.wire.test.ts` and W4's file, unchanged
+and green.
+**Acceptance:** from the SDK client, all five tools answer against a dev world. **Commit:** `feat(mcp): the program
+— five tools over the token's two doors`.
 
-### W6 — one token store (D12)
-
-`StreamLogic`'s three statics forward to `AccessTokenApi`; the upgrade's query-token path resolves through
-`admitAccessToken` with scope `overlay`/`control`; delete everything under *Retired*; rename the shared callers
-constant; update `BroadcastMixin`'s docstrings (it still holds hashes). `lint:schema`/`gen:schema` if the kind list
-is generated anywhere.
-
-**Tests:** `broadcast-ready.wire.test.ts` and `broadcast.dirty.wire.test.ts` green unchanged (they issue and use
-both stream tokens); `rodney token` twice → the first stops working; `token list` shows no stream token; a
-`control` token on the game-socket bearer door is refused.
-**Acceptance:** `grep -rn "stream-token\|saveStreamToken\|STREAM_TOKEN" packages/server/src packages/content` is
-empty but for history notes. **Commit:** `refactor(access-token): stream tokens are access tokens — one store`.
-
-### W7 — the drive, the walk, the docs, the MR
+### W6 — the drive, the walk, the docs, the MR
 
 The drive file (*Test & gate strategy*); B2 (each checkpoint failed once on purpose, recorded);
 `e2e/tests/mcp-walk.spec.ts`; the subsystem docs — a new `docs/subsystems/access-tokens.md` (the token, the two
 doors, the Autopen, the mark, scopes and extent, the MCP program), and edits to `cms.md` (versions; the bridge's
 token arm; the *requires an in-world Avatar* sentence), `connection.md` (the bearer upgrade, the leave rule),
 `provenance.md` (the mark; the source-write row), `access.md` (`agentRefusal`, the narrowing), `document-store.md`
-(the kind, the transport), `livestream.md` (W6), `testing.md` (`GameConnection`; driving through the MCP). Leave
-`CLAUDE.md`'s index line to the sweep. Open the MR with: the re-issue note (D12), the `authoring_events` note (D4),
-the tool descriptions (G7), and the list under *Risks & opens*.
+(the kind, the transport), `testing.md` (`GameConnection`; driving through the MCP). Leave
+`CLAUDE.md`'s index line to the sweep. Open the MR with: the `authoring_events` note (D4), the tool descriptions
+(G7), G8 if still open, and the list under *Risks & opens*.
 
 **Commit:** `test(mcp): the drive through the MCP, the walk` and `docs(mcp): …`.
 
@@ -772,10 +799,10 @@ contribution line (caught by the wire smoke).
 | A person issues, lists and revokes access tokens; a secret is shown once and never again | W2 | 1, 12 |
 | An agent reads, writes, checks and runs exactly what scopes and extent allow, and nothing its character could not; refusals say why | W3, W4, W5 | 2, 3, 6, 7, 8, 9, 10 |
 | No write, from an agent or the CMS, overwrites a change it did not read | W1 | 4, 5 |
-| The authorship record shows every agent act as the character's, marked with the token | W3 | 11 |
+| The authorship record shows every agent save as the character's, marked with the token | W3 | 11 |
 | A revoked or expired token does nothing; tokens survive a restart | W2, W3, W4 | 12, 13 |
 
-Unmapped: none. G5 is the one place the Goals ask for more than the criteria.
+Unmapped: none.
 
 ---
 
@@ -792,7 +819,7 @@ sees them; a restart.
 | step | pace | how |
 |---|---|---|
 | 1 Issue | instant · player | `Session.open(h, { parcels: [lot], startLocation: <in the lot> })`; `token issue drive --scope read,write:content,run --extent <lot>`; read the secret from `said()`; `token list` has the name and not the secret; then `close()` (the body leaves) |
-| 2 Read | instant · player | spawn the program (`StdioClientTransport`, env from the run); `tree` the lot; `read` a row |
+| 2 Read | instant · player | spawn the program (`StdioClientTransport`, env from the run); `tree content <lot>`; `read content <row>` → YAML and a version |
 | 3 Write | instant · player | `write` with that version; a second `Session` (a bystander at the place) `look`s and sees the change |
 | 4 Stale | instant · player | `write` with the old version → the transcript's refusal |
 | 5 CMS vs agent | instant · staged (a session cookie + `/api/cms/csrf`) | `POST /api/cms/write` with the old version → 409, the same reason |
@@ -807,6 +834,8 @@ sees them; a restart.
 
 The drive restores every row it edits and removes the tokens it issued, so it runs twice on one world.
 ⚠ `afterAll` asserts `git status --short packages/server/src` is empty (step 10 touches the source tree).
+The drive also asks one question through `run` (a bare verb the binder prompts on) and answers it with the next
+`run` (D15); the 60-second return is proved in the program's unit test, not here.
 **No span steps, so no staged twins and no staging tool owed.** **Soak drive: none** (the requirements).
 
 **The walk** — `e2e/tests/mcp-walk.spec.ts`, once at code-complete, because the client changes (W1): open the `cms`
@@ -821,12 +850,8 @@ WIRE_KEEP_WORLD=1 WIRE_PORT=2013` and reboot only when source changed. `pnpm tes
 
 ## Risks & opens
 
-1. ⚠ **`packages/mcp` is a new top-level workspace package.** CLAUDE.md asks for sign-off on anything outside the
-   module categories. It sits outside `src/mud/`, beside `packages/wire` and `packages/rodney`, which is where the
-   requirements place it; it adds two third-party dependencies (`@modelcontextprotocol/sdk`, `zod`) and one
-   dependency edge that is new in kind — a shipped program on the test package (`@saxonberg/mcp` →
-   `@saxonberg/wire/connection`). **The owner should say yes to the package and to that edge before `/build`.** The
-   alternative for the edge is the reverse (`GameConnection` lives in `packages/mcp` and the harness imports it).
+1. **`packages/mcp`** — ruled yes, with its two dependencies and the direction of the edge (the harness imports the
+   program). `ws` becomes the program's dependency.
 2. **The Autopen** (D3) is the build's riskiest piece: any reader that assumes the acting author is a body breaks
    only for token calls. The parity matrix is the guard; if it finds more than a handful of body-assuming readers
    on the five ops' paths, stop and re-plan W3 in place rather than patching each.
@@ -843,14 +868,17 @@ WIRE_KEEP_WORLD=1 WIRE_PORT=2013` and reboot only when source changed. `pnpm tes
 7. **The Studio's saves stay unversioned** (the producer census). The requirements name the CMS editor.
 8. **Revoking closes the token's sockets**, so the character leaves if that was its last connection (D7). It
    follows from *stops working at once*; it is also something that happens on its own.
-9. **W6 makes the owner re-issue both Rodney tokens after deploy** (OBS URL, the deck). If that is unwelcome before
-   a show, W6 can land in its own MR after — but then two token stores ship (C2).
+9. **Two token stores ship** (C5, ruled). `rodney token`'s secret line still lands in the frame store unless D10's
+   one-line condition holds.
 10. **The `GameConnection` extraction** touches the file every wire drive imports. It is a pure move with a named
-    regression set; if it needs more than the listed members, fall back to a `Session.openWithToken(url, secret)`
-    factory and import `Session` from a subpath, and record why.
-11. **Three P2 flags** are open for the owner: the Interactive credential, `Stuff.standsWithin`, and the verb on
-    `Avatar` (*Host placement*).
-12. **Stop and ask, do not guess:** any gap G1–G7 not ruled when its wave starts; W0.1 showing the authorship
+    regression set; if it needs more than the listed members, stop the move, write `GameConnection` in `packages/mcp` fresh from
+    the same code, leave `Session` as it is, and record the duplicate as debt with its retirement (the direction of
+    the edge is ruled; a program importing the harness is not a fallback).
+11. **G8 is open** (top of this plan): a source token's defaults, the `illustrate` scope, and *never another
+    person's* arrived on master in the slate and are not in the requirements. **A YAML content write can name a
+    class** (D14), which the CMS editor never could; it meets the shipped code-trust gate, and the owner may prefer
+    it refused.
+12. **Stop and ask, do not guess:** W0.1 showing the authorship
     record cannot tell two players apart **and** a reader besides `authorOf` depending on the old key; W0.3 showing
     `secret` documents are enumerable by any command.
 
@@ -860,11 +888,13 @@ WIRE_KEEP_WORLD=1 WIRE_PORT=2013` and reboot only when source changed. `pnpm tes
 
 | seam | attach point | leaves as |
 |---|---|---|
-| the mark on other ledgers (G5) | `ExecutionContextApi.getActingAgent()`, carried by every continuation; every ledger row already stamps `actId` | game-mcp-slate § 4, a new item |
+| the mark on other ledgers (G5, ruled: later) | `ExecutionContextApi.getActingAgent()`, carried by every continuation; every ledger row already stamps `actId` | game-mcp-slate § 4, a new item |
 | a server-side confirmation for grave acts | `AccessTokenApi.admit` | game-mcp-slate § 4.2 (already there) |
 | the engine-held extent for `run` (if the spike fails) | the command root's `jurisdictionBound` | game-mcp-slate § 4, with the spike's findings |
 | versions for the Studio and the shell's writes | `CmsLogic`'s version function and serial section | cms-slate |
 | tombstone retention (revoked token documents) | `wipedWithAccounts` clears them nightly today | game-mcp-slate § 4.1 |
+| Rodney's tokens on this store; `rodney token`'s secret out of the frame store (if not one line) | `AccessTokenApi`; the `record:never` tag | the-show-as-a-pack-slate |
+| the YAML row form in the editor | `form: 'yaml'` on the same routes | cms-slate |
 | delete / rename tools | `CmsApi` has neither | cms-connectors-slate Part 3 |
 | a hosted MCP endpoint; an anonymous read-only MCP | — | the requirements' non-goals (nowhere) |
 | the Compact's provision on agents and tokens | — | owed to the law (the requirements) |
@@ -897,23 +927,22 @@ Read first, in this order:
 
 ---
 
-## Time to merge (updated 2026-12-13, at plan time)
+## Time to merge (updated 2026-12-13, after the owner's rulings)
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| rulings G1–G4, G6, the three P2 flags, the package | the owner | — | not the build's time |
-| W0 | — | 1 h | no basis (ten reads and one spike) |
-| W1 versions | W0 | 2 h | no basis |
-| W2 the token and its verb | G3, G4 | 3 h | no basis |
+| G8 (three slate rulings not in the requirements) | the owner | — | blocks no wave |
+| W0 | — | 1 h | no basis (eleven reads and one spike) |
+| W1 versions + the YAML row form | W0 | 3 h | no basis |
+| W2 the token and its verb | W0 | 3 h | no basis |
 | W3 the second way in | W2 | 4 h | no basis; the parity matrix is the unknown |
 | W4 run | W3 | 3 h | no basis |
-| W5 the program | W4, G1, G6 | 3 h | no basis |
-| W6 one token store | W2 | 1.5 h | no basis |
-| W7 drive (a boot + 13 instant steps, twice, plus B2) | W5 | 1.5 h | boot ≈ 6 min ([testing.md](../testing.md)); the rest unmeasured |
+| W5 the program (the client moved in; questions and long acts) | W4 | 4 h | no basis |
+| W6 drive (a boot + 13 instant steps, twice, plus B2) | W5 | 1.5 h | boot ≈ 6 min ([testing.md](../testing.md)); the rest unmeasured |
 | walk | W1 | 30 min | no basis |
 | `lint:family` · docs | — | 15 min · 1 h | no basis |
 
-→ ≈ 20 h of build to MR-ready, none of it measured yet. Risks that add time: the Autopen's reader census (+2–4 h
+→ ≈ 20.5 h of build to MR-ready (the fold's 1.5 h out; the YAML form and D15 about 2 h in), none of it measured yet. Risks that add time: the Autopen's reader census (+2–4 h
 if it re-plans), the harness extraction falling back (+1 h), a failed spike (0 — it is cut, not fixed).
 
 ---

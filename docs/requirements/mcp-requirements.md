@@ -25,7 +25,9 @@ It never plays a character (conduct rule 8; the slate § 3a).
   once (two tabs). The test harness speaks it, but signs in only test characters.
 - **Authorship** ([provenance.md](../subsystems/provenance.md)): every save is recorded to the acting character. Nothing
   records *how* the act arrived.
-- **Sign-in**: Google, Twitch, Kick; nothing else. There is no token of any kind.
+- **Sign-in**: Google, Twitch, Kick; nothing else. The only tokens are a livestreamer's two (`rodney token`: the
+  overlay's and the stream deck's), which reach the stream and nothing else. ⚖ They stay Rodney's own and are not
+  part of this build (owner, 2026-12-13: *"anyone can use MCP but rodney is just for livestreamers"*).
 - **Law**: conduct rule 8 — *"nothing — an AI agent or a hidden script — plays a character for you."* The Compact has
   no provision on tokens or acting through tools.
 - **No MCP exists**; agents drive the live client through a browser today.
@@ -85,7 +87,7 @@ the test harness does, and talks to any server by its address. The `token` verb 
 | command | does |
 |---|---|
 | `token issue <name> [--scope <list>] [--extent <path>] [--expires <duration>]` | makes a token and shows its secret **once**. Scopes: `read` · `write:content` · `write:document` · `write:source` · `run`, comma-separated — one write scope per tree the CMS writes (content rows, the document tree, code). |
-| `token list` | your tokens: name, scopes, extent, expiry, last used. Never the secret. |
+| `token list` | your tokens: name, scopes, extent, expiry, last used. Never the secret. An expired token shows as *expired* until revoked. |
 | `token revoke <name>` | the token stops working at once. |
 
 **How a person gets it:** innate — every person, anywhere (an out-of-fiction verb, like `client-layout`). A character with
@@ -95,11 +97,16 @@ no account behind it (an NPC) has none.
 
 | tool | does | needs |
 |---|---|---|
-| `tree <path>` | the folder listing, as the CMS shows it | `read` |
-| `read <path>` | the file and its **version** | `read` |
-| `write <path> <content> <version>` | saves and goes live, if the version still matches | the scope for the path's tree: `write:content` (content rows), `write:document` (the document tree), `write:source` (code) |
-| `diagnostics [<path>]` | what broke, as the CMS's diagnostics pane shows it | `read` |
+| `tree <tree> <path>` | the folder listing, as the CMS shows it | `read` |
+| `read <tree> <path>` | the file and its **version** | `read` |
+| `write <tree> <path> <content> <version>` | saves and goes live, if the version still matches | the scope for the tree: `write:content`, `write:document` or `write:source` |
+| `diagnostics [<tree> <path>]` | what broke, as the CMS's diagnostics pane shows it | `read` |
 | `run <command>` | runs the command as your character; returns what you would have seen | `run` |
+
+⚖ **`<tree>` is `code` · `content` · `documents`** — the same split as the write scopes; a path is a path within its
+tree (owner, 2026-12-13). A content row is read and written as **the YAML an author writes**, and its path has no
+extension. ⚖ **A version is a short fingerprint of the file** (`3fa9c2e1`); nothing is counted or stored (owner,
+2026-12-13). The tools' descriptions are drafted with the program and read at review.
 
 **The transcript**
 
@@ -119,20 +126,75 @@ Token "laptop" revoked. It stops working now.
 What an agent's tool calls answer (prose the MCP returns):
 
 ```
-write /world/hinkley/lot-7/thing/bench.yaml (version 41)   → Saved; live. Now version 42.
-write … (version 41, but it is 42)                         → Not saved: changed since you read it (now version 42). Read it again.
-write /platform/… (no write:source)                        → Not saved: this token cannot write code.
-write /home/… (no write:document)                          → Not saved: this token cannot write documents.
-write /platform/… (write:source, but no title + wizard)    → Not saved: you hold no title over /platform/….
-run "look" (outside the extent)                            → Refused: this token runs only within /world/hinkley/lot-7.
-any tool (revoked or expired)                              → Refused: the token "laptop" is revoked.
-run "look"                                                 → the same lines you would see, then the outcome.
+write content /world/hinkley/lot-7/thing/bench (version 3fa9c2e1)  → Saved; live. Now version 9c41d07e.
+write … (version 3fa9c2e1, but it is 9c41d07e)                     → Not saved: changed since you read it (now version 9c41d07e). Read it again.
+write code /platform/… (no write:source)                           → Not saved: this token cannot write code.
+write documents /home/… (no write:document)                        → Not saved: this token cannot write documents.
+write code /platform/… (write:source, but no title + wizard)       → Not saved: you hold no title over /platform/….
+run "look" (outside the extent)                                    → Refused: this token runs only within /world/hinkley/lot-7.
+any tool (revoked)                                                 → Refused: the token "laptop" is revoked.
+run "look"                                                         → the same lines you would see, then the outcome.
 ```
+
+⚖ **A command that asks a question** returns the question as text, and the next `run` is the answer, the same as
+typing it. ⚖ **A long act** returns after 60 real seconds with what came back so far and *Still running.* (owner,
+2026-12-13):
+
+```
+run "lock"                         → Lock what?
+run "the gate"                     → You lock the gate.
+run "fire kiln" (an hour's work)   → the lines so far, then: Still running.
+```
+
+⚖ `token issue` with a name you already hold is refused (owner, 2026-12-13):
+
+```
+> token issue laptop
+You already have a token called laptop. Revoke it first.
+```
+
+**Drafted at /plan — for the owner's read before /build.** The lines the transcript above did not have:
+
+```
+> token revoke phone
+You have no token called phone.
+
+> token issue laptop --scope read,wrte
+"wrte" is not a scope. The scopes are read, write:content, write:document, write:source and run.
+
+> token issue laptop --expires soon
+"soon" is not a length of time. Try 30d.
+
+> token issue laptop --expires 3y
+A token lasts a year at most.
+
+> token list                                     (you have none)
+You have no tokens.
+
+> token list                                     (one has expired)
+  laptop   read, write:content, run   /world/hinkley/lot-7   until 12 January   last used 3 minutes ago
+  old      read                       everywhere             expired 2 December last used 12 days ago
+
+> token list                                     (typed by a guest)
+Only a character with an account can hold tokens.
+
+write content … (no write:content)               → Not saved: this token cannot write content.
+tree / read / diagnostics (no read)              → Refused: this token cannot read.
+run … (no run)                                   → Refused: this token cannot run commands.
+tree / read / diagnostics (outside the extent)   → Refused: this token reaches only /world/hinkley/lot-7.
+write … (outside the extent)                     → Not saved: this token reaches only /world/hinkley/lot-7.
+any tool (expired)                               → Refused: the token "laptop" expired on 12 January.
+any tool (a secret the game does not know)       → Refused: the game does not know this token.
+run "token issue …"                              → Refused: a token cannot issue a token.
+write code … (saved, but it does not compile)    → Saved, but not live: <what broke>. Now version 9c41d07e.
+```
+
+An expired token is listed as *expired* until it is revoked; a revoked one is gone from the list.
 
 **What others see:** nothing marks an agent's command to bystanders — your character acts as you would. If `run`
 brings you into the world, the room sees you arrive and, when the MCP disconnects, leave.
 
-**Names:** *access token*; the scope words `read`, `write:content`, `write:document`, `write:source`, `run`; *extent*; *version*.
+**Names:** *access token*; the scope words `read`, `write:content`, `write:document`, `write:source`, `run`; the tree words `code`, `content`, `documents`; *extent*; *version*.
 
 **Defaults and settings:** `--scope` defaults to `read`; `--extent` defaults to none (the token reaches what the
 character reaches); `--expires` defaults to 30 real days, at most a year. A token's secret is shown once and stored only
@@ -171,6 +233,13 @@ root — the Compact has none.
 - **`run` as a second connection on your body** (lens 3a — your character is in one place, acting once; no ghost
   actor).
 - **Versions refuse a stale write** rather than merging (lens 1 — what you read is what you change).
+- ⚖ **A tree and a path** — `code` · `content` · `documents`; content rows as YAML (owner, 2026-12-13).
+- ⚖ **A version is a fingerprint**, not a count (owner, 2026-12-13).
+- ⚖ **Only the authorship record carries the agent mark** in this build; other records can read it later (owner,
+  2026-12-13).
+- ⚖ **A taken name is refused; a question is answered by the next `run`; a long act returns after 60 seconds**
+  (owner, 2026-12-13).
+- ⚖ **Rodney's tokens are not folded in** (owner, 2026-12-13).
 
 ## Lens pass
 
@@ -217,7 +286,7 @@ Light: no new place.
 
 ### Soak drive
 
-None: nothing here runs on the clock beyond expiry, which step 12 stages.
+None: nothing here runs on the clock beyond expiry, which step 13 stages.
 
 ## Acceptance criteria
 
@@ -225,7 +294,7 @@ None: nothing here runs on the clock beyond expiry, which step 12 stages.
 - An agent with a token reads, writes, checks and runs exactly what the token's scopes and extent allow, and nothing its
   character could not do; refusals say why.
 - No write, from an agent or the CMS, overwrites a change it did not read.
-- The authorship record shows every agent act as the character's, marked with the token.
+- The authorship record shows every agent **save** as the character's, marked with the token.
 - A revoked or expired token does nothing; tokens survive a restart.
 
 ## Cross-references
