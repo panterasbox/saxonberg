@@ -125,7 +125,7 @@ function isCountToken(tok: string): boolean {
 function signedAmount(tok: string): { n: string; noun: string } | null {
   const m = /^(\D+?)(\d+(?:\.\d+)?)$/.exec(tok);
   if (!m) return null;
-  const record = Currency.all().find((r) => r.sign === m[1]);
+  const record = Currency.bySign(m[1]!);
   return record ? { n: m[2]!, noun: record.plural } : null;
 }
 

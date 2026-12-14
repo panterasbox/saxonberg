@@ -137,6 +137,18 @@ export class Currency {
     return Currency._records.has(key);
   }
 
+  /**
+   * The record whose sign is `sign` (`⊙`), or null — how a typed amount
+   * (`⊙0.50`) names its currency (money-sweep PG2). The owner answers the
+   * question rather than handing back its table (lint:whole-table).
+   */
+  public static bySign(sign: string): CurrencyRecord | null {
+    for (const record of Currency._records.values()) {
+      if (record.sign === sign) return record;
+    }
+    return null;
+  }
+
   /** Every registered record — what per-currency reports iterate. */
   public static all(): readonly CurrencyRecord[] {
     return [...Currency._records.values()];
