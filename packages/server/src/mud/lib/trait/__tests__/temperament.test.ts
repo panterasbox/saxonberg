@@ -27,6 +27,10 @@ import { TraitPosition, DEFAULT_TRAIT_DIALS } from '../TraitPosition';
 import Animal from '../../../platform/idea/species/Animal';
 import Person from '../../../platform/idea/species/Person';
 import Beast from '../../../platform/agent/Beast';
+import Extra from '../../../platform/agent/Extra';
+import Cast from '../../../platform/agent/Cast';
+import TemplateApplier from '../../../platform/idea/TemplateApplier';
+import { makeStuff } from '../../security/__tests__/test-setup';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -216,6 +220,48 @@ describe('a people\'s temperament is a light SEED that fades', () => {
     await withRootContext(b, 'seed', () => b.seedTraitClaims([{ disposition: 'patience', valence: 70 }]));
     const rows = await b.dispositionEntries();
     expect(rows.map((r) => r.disposition).sort()).toEqual(['ambition', 'patience']);
+  });
+});
+
+describe('every NPC person gets its people\'s seed at mint, dossier or none', () => {
+  const apply = (npc: Extra | Cast, data: Record<string, unknown>) =>
+    makeStuff(() => new TemplateApplier()).apply(npc, data, { mode: 'mint' });
+
+  it('a plain Extra row (no dispositions:) — its copies share one identity: one read, one seed', async () => {
+    const people = kind(() => new Person(), [{ disposition: 'candor', valence: SEED }]);
+    const path = `/world/_test/agent/porter-${seq++}`;
+    const reads = vi.spyOn(PersistenceManager.get(), 'find');
+    const before = reads.mock.calls.length;
+    for (let i = 0; i < 3; i++) {
+      const porter = makeStuffAtPath(() => new Extra(), path);
+      porter.setSpecies(people);
+      await apply(porter, {});
+    }
+    const rows = [...store.values()].filter((r) => r.owner === path);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: 'claim', archetype: SPECIES_SEED_ARCHETYPE, disposition: 'candor', valence: SEED });
+    expect(reads.mock.calls.length - before).toBe(1);
+  });
+
+  it('a Cast row with a dossier gets the dossier as today, and its people\'s seed', async () => {
+    const people = kind(() => new Person(), [{ disposition: 'ambition', valence: SEED }]);
+    const path = `/world/_test/agent/mara-${seq++}`;
+    const mara = makeStuffAtPath(() => new Cast(), path);
+    mara.setSpecies(people);
+    await apply(mara, { dispositions: [{ disposition: 'patience', valence: 70 }] });
+    const rows = await mara.dispositionEntries();
+    expect(rows.map((r) => [r.disposition, r.archetype ?? ''])).toEqual(
+      expect.arrayContaining([['patience', ''], ['ambition', SPECIES_SEED_ARCHETYPE]]),
+    );
+    expect(rows).toHaveLength(2);
+  });
+
+  it('an animal NPC gets no seed (it rests at its kind instead)', async () => {
+    const path = `/world/_test/agent/hound-${seq++}`;
+    const hound = makeStuffAtPath(() => new Extra(), path);
+    hound.setSpecies(kind(() => new Animal(), [{ disposition: 'sociability', valence: 30 }]));
+    await apply(hound, {});
+    expect(await hound.dispositionEntries()).toHaveLength(0);
   });
 });
 

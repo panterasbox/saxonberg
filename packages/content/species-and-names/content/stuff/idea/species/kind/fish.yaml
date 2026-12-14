@@ -15,3 +15,9 @@ data:
   senses:
     smell: {acuity: dull}
   circadianBand: "crepuscular"
+  # ── Temperament (species D10): where every fish's traits REST — wary of
+  # a shadow on the water. ±30 a leaning: over the pronounced line (25), so
+  # the breed's lean is named at rest; evidence moves a fish off it and it
+  # decays back. A baseline is not evidence: the band stays unformed.
+  temperament:
+    - { disposition: boldness, valence: -30 }

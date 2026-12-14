@@ -34,3 +34,6 @@ data:
   longDescription: >-
     A sperm whale, its great square head a third of its length, the skin
     behind it wrinkled like a raisin, blowing a single slanted spout.
+  temperament:
+    - { disposition: sociability, valence: 30 }
+    - { disposition: curiosity, valence: 30 }

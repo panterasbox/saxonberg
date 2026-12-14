@@ -32,7 +32,9 @@
  *      also required. This is an authored HISTORY being written into the
  *      ledger that owns it (a prologue into the chronicle, dispositions
  *      into the trait log, claims into renown and the transcript), which
- *      is why it is last and why it is mint-only.
+ *      is why it is last and why it is mint-only. A `seedWhenAbsent`
+ *      field is seeded from the host's own value when the row states
+ *      none (a person's people's temperament rides `dispositions`).
  *
  * ## The three modes
  *
@@ -393,8 +395,12 @@ export default class TemplateApplier extends Idea {
   ): Promise<void> {
     const target = host as unknown as Indexable;
     const constructor = host.constructor as { name: string };
+    const meta = MixinApi.getAllFieldMeta(host.constructor as never);
     for (const field of fields) {
-      if (!(field in data)) continue;
+      // ⭐ A `seedWhenAbsent` field seeds at mint from the host's own value
+      // when the row states none (species W4 — the people's temperament).
+      const absentSeed = !(field in data) && meta[field]?.seedWhenAbsent === true;
+      if (!(field in data) && !absentSeed) continue;
       const methodName = prefix + MixinApi.pascalCase(field);
       const method = target[methodName];
       if (typeof method !== 'function') {
@@ -407,7 +413,7 @@ export default class TemplateApplier extends Idea {
       }
       await (method as (v: unknown) => unknown | Promise<unknown>).call(
         target,
-        data[field]
+        absentSeed ? target[field] : data[field]
       );
     }
   }

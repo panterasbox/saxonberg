@@ -124,6 +124,15 @@ export interface Dispositioned {
 /** The archetype a people's temperament seed is stamped with (D10). */
 export const SPECIES_SEED_ARCHETYPE = 'species';
 
+/**
+ * The identities whose people's seed this process has already settled
+ * (written, or found written). An Extra row's copies share one identity,
+ * so each new copy's mint costs no second ledger read. A cache — losing it
+ * (a reload) costs one read, never a second write: the ledger's own
+ * archetype guard stays the idempotence.
+ */
+const SPECIES_SEED_SETTLED = new Set<string>();
+
 /* ────────── the estimator + mint path (module-private) ────────── */
 
 /** Persistence is a no-op unless Mongo is connected (tests, pre-boot). */
@@ -470,7 +479,10 @@ export function DispositionedMixin<TBase extends MixinConstructor>(
       const kind = kindOf(this as unknown as Stuff);
       if (!MixinApi.hasMind(kind) || !MixinApi.hasPersonhood(kind)) return;
       const temperament = kind.getTemperament();
-      if (!temperament.length) return;
+      if (!temperament.length || !active()) return;
+      const ownerId = ownerKey(this as unknown as Stuff);
+      if (!ownerId || SPECIES_SEED_SETTLED.has(ownerId)) return;
+      SPECIES_SEED_SETTLED.add(ownerId);
       const existing = await this.dispositionEntries();
       if (existing.some((e) => e.kind === 'claim' && e.archetype === SPECIES_SEED_ARCHETYPE)) return;
       await this.seedTraitClaims(

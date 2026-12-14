@@ -239,7 +239,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -30
+      },
+      {
+        "disposition": "sociability",
+        "valence": -30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -349,7 +358,12 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "patience",
+        "valence": 30
+      }
+    ],
     "vision": {
       "scotopicMin": "pitch-black",
       "photopicMax": "bright",
@@ -549,7 +563,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -30
+      },
+      {
+        "disposition": "sociability",
+        "valence": 30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -686,7 +709,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "sociability",
+        "valence": 30
+      },
+      {
+        "disposition": "curiosity",
+        "valence": 30
+      }
+    ],
     "vision": {
       "scotopicMin": "dim",
       "photopicMax": "blinding",
@@ -923,7 +955,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "patience",
+        "valence": 30
+      },
+      {
+        "disposition": "sociability",
+        "valence": 30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -1145,7 +1186,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "curiosity",
+        "valence": 30
+      },
+      {
+        "disposition": "boldness",
+        "valence": 30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -1388,7 +1438,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "sociability",
+        "valence": 30
+      },
+      {
+        "disposition": "boldness",
+        "valence": -30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -1588,7 +1647,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "curiosity",
+        "valence": 30
+      },
+      {
+        "disposition": "sociability",
+        "valence": 30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -1761,7 +1829,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "sociability",
+        "valence": 30
+      },
+      {
+        "disposition": "warmth",
+        "valence": 30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -2116,7 +2193,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -30
+      },
+      {
+        "disposition": "constancy",
+        "valence": 30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -2240,7 +2326,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "patience",
+        "valence": 30
+      },
+      {
+        "disposition": "boldness",
+        "valence": -30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -2392,7 +2487,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "patience",
+        "valence": 30
+      },
+      {
+        "disposition": "constancy",
+        "valence": 30
+      }
+    ],
     "vision": {
       "scotopicMin": "very-dim",
       "photopicMax": "bright",
@@ -4915,7 +5019,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -30
+      },
+      {
+        "disposition": "patience",
+        "valence": 30
+      }
+    ],
     "vision": {
       "scotopicMin": "pitch-black",
       "photopicMax": "pitch-black",
@@ -5039,7 +5152,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "curiosity",
+        "valence": 30
+      },
+      {
+        "disposition": "boldness",
+        "valence": -30
+      }
+    ],
     "vision": {
       "scotopicMin": "pitch-black",
       "photopicMax": "lit",
@@ -5362,7 +5484,12 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -30
+      }
+    ],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -5527,7 +5654,12 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -30
+      }
+    ],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -5696,7 +5828,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "curiosity",
+        "valence": 30
+      },
+      {
+        "disposition": "warmth",
+        "valence": -30
+      }
+    ],
     "vision": null,
     "smell": {
       "acuity": "keen"
@@ -5906,7 +6047,12 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -30
+      }
+    ],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -6253,7 +6399,12 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -30
+      }
+    ],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -8956,7 +9107,12 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": 30
+      }
+    ],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -9144,7 +9300,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "sociability",
+        "valence": 30
+      },
+      {
+        "disposition": "curiosity",
+        "valence": 30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,
@@ -9269,7 +9434,12 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": -30
+      }
+    ],
     "vision": null,
     "smell": {
       "acuity": "dull"
@@ -9437,7 +9607,16 @@
       "cold",
       "heat"
     ],
-    "temperament": [],
+    "temperament": [
+      {
+        "disposition": "boldness",
+        "valence": 30
+      },
+      {
+        "disposition": "sociability",
+        "valence": 30
+      }
+    ],
     "vision": null,
     "smell": null,
     "taste": null,

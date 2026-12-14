@@ -51,3 +51,6 @@ data:
       scotopicMin: very-dim
       photopicMax: bright
       bandShift: 1
+  temperament:
+    - { disposition: patience, valence: 30 }
+    - { disposition: constancy, valence: 30 }

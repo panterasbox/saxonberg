@@ -57,3 +57,5 @@ data:
       scotopicMin: pitch-black
       photopicMax: bright
       bandShift: 0
+  temperament:
+    - { disposition: patience, valence: 30 }

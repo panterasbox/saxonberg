@@ -55,3 +55,6 @@ data:
   longDescription: >-
     A long-backed sow with a straight tail and small clever eyes, working
     the ground over with her snout in a way that is clearly systematic.
+  temperament:
+    - { disposition: curiosity, valence: 30 }
+    - { disposition: sociability, valence: 30 }

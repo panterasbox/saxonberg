@@ -39,3 +39,6 @@ data:
   lifespanMax: 28
   circadianBand: diurnal
   diet: herbivore
+  temperament:
+    - { disposition: patience, valence: 30 }
+    - { disposition: boldness, valence: -30 }

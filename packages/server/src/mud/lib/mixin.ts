@@ -106,6 +106,16 @@ export interface FieldMetaEntry {
   seed?: true;
 
   /**
+   * ⭐ **Phase 3 runs at mint even when the row states nothing** (species
+   * W4): `seed<Field>` is called with the host's own value of the field
+   * (its class initializer). For a seed whose history is partly what the
+   * host IS rather than only what its row says — a person's people's
+   * temperament rides `dispositions` this way, so every NPC person gets
+   * its seed whether or not the row authors a dossier. Requires `seed`.
+   */
+  seedWhenAbsent?: true;
+
+  /**
    * ⭐⭐ **Applied when the instance is MINTED, never pushed by go-live.**
    *
    * The hazard this names is value-bearing authored state. A row authors

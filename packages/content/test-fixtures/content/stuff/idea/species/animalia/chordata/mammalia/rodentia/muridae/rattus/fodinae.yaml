@@ -31,3 +31,6 @@ data:
       scotopicMin: pitch-black
       photopicMax: lit
       bandShift: 2
+  temperament:
+    - { disposition: curiosity, valence: 30 }
+    - { disposition: boldness, valence: -30 }

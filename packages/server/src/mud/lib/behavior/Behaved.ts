@@ -225,7 +225,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
       // ⭐ `seed: true` adds the applier's phase 3; `persistent` keeps
       // the authored value on the instance, which is what the row
       // round-trips. The two are not alternatives.
-      dispositions: { persistent: true, authorable: true, seed: true },
+      dispositions: { persistent: true, authorable: true, seed: true, seedWhenAbsent: true },
     };
     public behaviors: BehaviorSpec[] = [];
 
@@ -415,17 +415,20 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
      * no trait ledger has nowhere to put it.
      */
     public async seedDispositions(seeds: readonly ClaimSeed[]): Promise<void> {
-      if (!seeds.length) return;
       const host = this as unknown as Stuff;
       if (!MixinApi.isDispositioned(host)) return;
-      const existing = await host.dispositionEntries();
-      // ⚠ The people's seed is not the dossier's: a species claim already
-      // filed must not stop the authored history being written.
-      if (!existing.some((e) => e.kind === 'claim' && e.archetype !== SPECIES_SEED_ARCHETYPE)) {
-        await host.seedTraitClaims([...seeds]);
+      if (seeds.length) {
+        const existing = await host.dispositionEntries();
+        // ⚠ The people's seed is not the dossier's: a species claim already
+        // filed must not stop the authored history being written.
+        if (!existing.some((e) => e.kind === 'claim' && e.archetype !== SPECIES_SEED_ARCHETYPE)) {
+          await host.seedTraitClaims([...seeds]);
+        }
       }
-      // ⭐ And the people's own leaning (species D10) — where a person's
-      // other claims are seeded; idempotent on its archetype.
+      // ⭐ And the people's own leaning (species D10) — every NPC person's,
+      // dossier or none (`seedWhenAbsent` runs this at mint for a row that
+      // authors no `dispositions:`). Once per identity: an Extra's copies
+      // share one, and the read is made once per identity per process.
       await host.seedSpeciesTemperament();
     }
 

@@ -55,3 +55,6 @@ data:
       scotopicMin: dim
       photopicMax: blinding
       bandShift: 0
+  temperament:
+    - { disposition: sociability, valence: 30 }
+    - { disposition: curiosity, valence: 30 }
