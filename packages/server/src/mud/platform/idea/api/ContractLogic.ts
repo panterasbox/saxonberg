@@ -666,7 +666,10 @@ async function resolveIssuer(
       ok: true,
       party: {
         kind: "business",
-        templatePath: business.getTemplatePath() ?? "",
+        // ⚠ The house's IDENTITY, never its row: every stall shares one row,
+        // so a stall's bounty was keyed to the row — its own keeper was not
+        // "the issuing house's own" and was paid it (W8 drive, Q3).
+        templatePath: business.getIdentityPath() ?? "",
       },
       accountId,
     };

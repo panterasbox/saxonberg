@@ -109,6 +109,7 @@ const TIP_JAR = '/trade/hospitality/thing/tip-jar';
 const COIN = '/stuff/thing/Coin';
 const CARD = '/system/tpa/thing/travel-card';
 const COAT = '/stuff/thing/clothes/greatcoat';
+const MITTENS = '/stuff/thing/clothes/mittens';
 
 /** Pieces of coin for `units` zorkmids (one coin is a hundredth). */
 const coin = (units: number): { quantity: number } => ({ quantity: Math.round(units * 100) });
@@ -490,7 +491,12 @@ suite('money sweep — the blocking drive', () => {
     expectOk(posted.r);
     const gig = /\[([0-9a-zA-Z_-]{6,10})\]/.exec(posted.text)?.[1];
     expect(gig, posted.text).toBeTruthy();
-    const own = await say(poster, `job complete ${gig}`);
+    // The house's own people deliver it — and are refused the bounty.
+    expectOk(await poster.cmd('get notebook'));
+    const carried = await at(keeper.handle, APPROACH);
+    expectOk(await carried.cmd('drop notebook'));
+    const back = await at(keeper.handle, PLAZA);
+    const own = await say(back, `job complete ${gig}`);
     expect(own.r.status).not.toBe('ok');
     expect(own.text, own.text).toMatch(/you can't claim your own gig/);
 
@@ -812,23 +818,24 @@ suite('money sweep — the blocking drive', () => {
     expect(after, 'sell-then-buy-back loses money').toBeLessThan(before);
     note(`step 15: the pump — sold at ${bid}, bought back at ${ask}`);
 
-    // Terms: a supplier's coat at ⊙1000 on the shop's terms (the counter
-    // prices no coat, so it sells at the supplier's ask). The house nets the
-    // sale less its tax leg and its creditors' share, and owes the supplier
-    // the whole ⊙1000: the payment fails, and the debt stands on the book.
+    // Terms: the shop prices mittens at ⊙1 (staged — a line no drive buys);
+    // a supplier leaves a pair on the shop's terms owed ⊙1000. The buyer pays
+    // the shop's ⊙1, and the house cannot pay the supplier: the debt stands
+    // on the book.
+    await stage(COUNTER, 'setPrice', MITTENS, 1);
     await stage(COUNTER, 'setPurchasing', 'terms');
     try {
       const supplierH = uniqueHandle('ms-supplier');
       await fundedAccount(supplierH, 1, 'wire: money-sweep supplier');
       const supplier = await at(supplierH, SHOP);
-      const coatId = await hand(supplier, COAT);
-      const listed = await say(supplier, `shelf consign #${coatId} --ask 1000 on counter`);
+      const pair = await hand(supplier, MITTENS);
+      const listed = await say(supplier, `shelf consign #${pair} --ask 1000 on counter`);
       expect(listed.text, listed.text).toMatch(/on the shop's terms/);
-      const shopper = await at(uniqueHandle('ms-coat'), SHOP);
-      await hand(shopper, COIN, coin(1100));
-      const termsBuy = await say(shopper, 'buy greatcoat', 1_500);
+      const shopper = await at(uniqueHandle('ms-mitts'), SHOP);
+      await hand(shopper, COIN, coin(5));
+      const termsBuy = await say(shopper, 'buy mittens', 1_500);
       note(`step 15: ${termsBuy.text}`);
-      expect(termsBuy.text, termsBuy.text).toMatch(/You buy a heavy wool greatcoat for 1,?000 zorkmids/);
+      expect(termsBuy.text, termsBuy.text).toMatch(/You buy a pair of wool mittens for 1 zorkmid/);
     } finally {
       await stage(COUNTER, 'setPurchasing', 'consignment');
     }
