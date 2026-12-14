@@ -642,18 +642,23 @@ suite('money sweep — the blocking drive', () => {
       headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
       body: JSON.stringify({ backend: 'content', path: COIN, body: JSON.stringify({ ...data, denomination: 100 }) }),
     });
-    const out = (await res.json()) as Record<string, unknown>;
-    note(`step 10: cms write → ${res.status} ${JSON.stringify(out).slice(0, 200)}`);
-    expect(res.status, JSON.stringify(out)).toBe(200);
-    expect(await purseOf(wiz), 'the live stack keeps ⊙7.00').toBe(B2 ? 700 : 7);
-    expect(cashInExistence(await supply(HALL))).toBe(before);
-    // Put the row back as it was.
-    const { token: t2 } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
-    await fetch(`${base}/api/cms/write`, {
-      method: 'POST',
-      headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': t2 },
-      body: JSON.stringify({ backend: 'content', path: COIN, body: row.body }),
-    });
+    try {
+      const out = (await res.json()) as Record<string, unknown>;
+      note(`step 10: cms write → ${res.status} ${JSON.stringify(out).slice(0, 200)}`);
+      expect(res.status, JSON.stringify(out)).toBe(200);
+      expect(await purseOf(wiz), 'the live stack keeps ⊙7.00').toBe(B2 ? 700 : 7);
+      expect(cashInExistence(await supply(HALL))).toBe(before);
+    } finally {
+      // Put the row back as it was — a coin row naming a piece the currency
+      // does not have refuses every issue after it.
+      const { token: t2 } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
+      const back = await fetch(`${base}/api/cms/write`, {
+        method: 'POST',
+        headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': t2 },
+        body: JSON.stringify({ backend: 'content', path: COIN, body: row.body }),
+      });
+      expect(back.status, 'the row is put back').toBe(200);
+    }
     await inBalance('step 10');
   }, 300_000);
 
