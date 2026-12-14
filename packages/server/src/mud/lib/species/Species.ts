@@ -622,18 +622,10 @@ export default class Species extends SingletonMixin(
    */
   protected stature: number = 0;
 
-  /**
-   * ⭐ This kind's own word for a mode, read by a bystander (alpha-places
-   * W9): `{ walk: slithers }` — *the adder slithers north.* A mode the
-   * species does not name reads the mode's own verb (*walks*).
-   */
-  protected movementVerbs: Record<string, string> = {};
-
   static fieldMeta: FieldMeta = {
     // ── What a field guide prints ──
     binomial: { persistent: true },
     stature: { persistent: true, authorable: true },
-    movementVerbs: { persistent: true, authorable: true },
     commonNames: { persistent: true },
     variants: { persistent: true },
     _bodyPlanPath: { persistent: true, ref: 'identity:constituent' },
@@ -677,27 +669,6 @@ export default class Species extends SingletonMixin(
   public getBaseMass(): number {
     if (this.adultMass > 0) return this.adultMass;
     return this.getBodyPlan()?.getBaseMass() ?? 0;
-  }
-
-  /** This kind's own verb for `mode` (a short name), or `null` when it names none. */
-  public movementVerbFor(mode: string): string | null {
-    const verb = this.movementVerbs[mode];
-    return typeof verb === 'string' && verb.trim() !== '' ? verb.trim() : null;
-  }
-  public setMovementVerbs(value: Record<string, string> | null): void {
-    if (value === null || value === undefined) {
-      this.movementVerbs = {};
-      return;
-    }
-    if (typeof value !== 'object' || Array.isArray(value)) {
-      throw new TypeError(`Species.setMovementVerbs: must be a map of mode → verb, got ${JSON.stringify(value)}`);
-    }
-    for (const [mode, verb] of Object.entries(value)) {
-      if (typeof verb !== 'string' || verb.trim() === '') {
-        throw new TypeError(`Species.setMovementVerbs: '${mode}' must name a verb, got ${JSON.stringify(verb)}`);
-      }
-    }
-    this.movementVerbs = { ...value };
   }
 
   /** Typical adult stature in metres — own, else the plan's, else 0. */

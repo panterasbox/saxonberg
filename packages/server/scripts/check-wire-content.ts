@@ -125,7 +125,9 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // drive) and this branch's 135 (alpha-places' drive, the five drives that
 // name the guild and the studio at /world/saxonberg) — less the alpha-places
 // soak drive, dropped at the merge (its restock and booth list went with !861).
-export const WIRE_CONTENT_CEILING = 137;
+// → 132 at the species merge of !870 (2026-12-14; test-only): measured on
+// the merged tree — a fall master landed without re-pinning.
+export const WIRE_CONTENT_CEILING = 132;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

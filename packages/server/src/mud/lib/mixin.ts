@@ -467,6 +467,7 @@ export const Mixins = {
   Physiology: 'PhysiologyMixin',
   Phenology: 'PhenologyMixin',
   NaturalWeapons: 'NaturalWeaponsMixin',
+  Gait: 'GaitMixin',
   Vitals: 'VitalsMixin',
   // Dirt by kind on the layer an act reached — garments, bodies (per
   // part), floors, panes, pots. No clock: only an act soils (cleanliness).

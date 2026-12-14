@@ -4,8 +4,8 @@
  *
  * A species CLASS node (species build, plan D3), abstract by placement (it
  * lives in `lib/`, so no row names it — `lint:instanceable`).
- * Composes `Senses`, `Sleep`, `Physiology`, `Phenology`, `NaturalWeapons`.
- * (`Gait` joins when `movementVerbs` lands — plan D20.) Consumers never
+ * Composes `Senses`, `Sleep`, `Physiology`, `Phenology`, `NaturalWeapons`,
+ * `Gait`. Consumers never
  * narrow on a species class — they ask for a capability
  * (`MixinApi.has<Capability>`).
  */
@@ -15,7 +15,8 @@ import { SleepMixin } from "./Sleep";
 import { PhysiologyMixin } from "./Physiology";
 import { PhenologyMixin } from "./Phenology";
 import { NaturalWeaponsMixin } from "./NaturalWeapons";
+import { GaitMixin } from "./Gait";
 
 export default class Fauna extends SensesMixin(
-  SleepMixin(PhysiologyMixin(PhenologyMixin(NaturalWeaponsMixin(Species)))),
+  SleepMixin(PhysiologyMixin(PhenologyMixin(NaturalWeaponsMixin(GaitMixin(Species))))),
 ) {}

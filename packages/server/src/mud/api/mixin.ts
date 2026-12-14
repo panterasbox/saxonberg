@@ -208,6 +208,7 @@ import type { HabitatCapability } from '../lib/species/Habitat';
 import type { Physiology } from '../lib/species/Physiology';
 import type { Phenology } from '../lib/species/Phenology';
 import type { NaturalWeapons } from '../lib/species/NaturalWeapons';
+import type { Gait } from '../lib/species/Gait';
 import type Species from '../lib/species/Species';
 import type { Toxicity } from '../lib/material/Toxicity';
 import type { Extraction } from '../lib/material/Extraction';
@@ -1699,6 +1700,11 @@ export class MixinApi {
   /** A kind that fights with its body. */
   public static hasNaturalWeapons(obj: Stuff | null | undefined): obj is Species & NaturalWeapons {
     return this.hasMixin(obj as Stuff, Mixins.NaturalWeapons);
+  }
+
+  /** A kind that moves in its own way — its word for a mode (*slithers*). */
+  public static hasGait(obj: Stuff | null | undefined): obj is Species & Gait {
+    return this.hasMixin(obj as Stuff, Mixins.Gait);
   }
 
   public static isVitals(obj: Stuff): obj is Stuff & Vitals {

@@ -198,7 +198,7 @@ export class LocomotionMode extends SingletonMixin(Idea) {
    * ⭐ The word a bystander reads for a body moving this way (alpha-places
    * W9): *Wren* ***walks*** *north.*, *runs*, *swims*. Third person,
    * present. Every shipped mode row states its own; a species may give its
-   * own verb for a mode (`Species.movementVerbs` — a snake slithers).
+   * own verb for a mode (`Gait.movementVerbs` — a snake slithers).
    */
   protected verb: string = '';
 
