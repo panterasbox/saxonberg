@@ -62,8 +62,12 @@ import {
  * 24 · trade-mining 23 · trade-sericulture 15 · trade-apiculture 14.
  * ⚠ A field whose class initializer is the honest default (the animal
  * mind's six feeds) counts here too while its rows state none.
+ * 420 → 428 at W2 (owner ruling 2026-12-13): one net new Person row (three
+ * peoples in, two half species out) carrying the eight person fields no row
+ * authors yet (sleepsStanding, cover, thermalStrategy, moultEveryDays,
+ * smells, breeding, phenology, affordedGambits).
  */
-export const DATA_GAP_CEILING = 420;
+export const DATA_GAP_CEILING = 428;
 
 /**
  * Arm (e)'s ceiling: non-person organism BODY rows (a class over
