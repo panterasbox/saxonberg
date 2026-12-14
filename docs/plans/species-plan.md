@@ -590,6 +590,17 @@ eight; Augie → orc (row, keyword, description), Mara's path; the porter fixtur
 list rewritten. *Acceptance:* `EmbodyController.peoples.rows.test` lists eight; `git grep -n
 "eldarinus\|khazadicus\|periannath\|semiorcus\|semieldarinus\|half-orc\|half-elf" packages e2e` is empty; `lint:scaling`
 and `lint:anatomy` green for the six. *Commit:* `content(species): the basic kit`.
+✅ **Done** (`e1dfcabb7a`). Three new body modules (`tail`, `horn`, `hoof`; scales and fur are integument overrides
+over the shipped `tissue/scale` and `tissue/fur`); anatomy per the portraits (tiefling horns+tail, dragonborn and kobold
+scales+tail — the portraits drew tails the rows lacked — satyr horns+hooves+shaggy legs, lizardfolk scales+heavy tail,
+catfolk fur+tail, centaur hooves+tail on the biped plan until promotion). New rows at their Linnaean folders
+(`reptilia/squamata/sauridae/saurus/apricus`, `carnivora/felidae/felis/nyctops`, `perissodactyla/equidae/hippanthropus`,
+`constructa/constructa/sapiens`); the new peoples got sizes too (centaur 520 kg). Troll 145 kg / 2.2 m — kept under the
+150 kg largeBody line so a playable troll has no ogre reach. `lint:anatomy` clause 0b now builds a species' own `body:`.
+⚠ Two ceilings rise from the new rows themselves and were **not** raised: `lint:species-classes` (d) 420 → 428 (one net
+new Person row × its eight unauthored fields) and `lint:folders` subject folders 849 → 854 (the taxonomy folders the
+binomials need). Both await a ruling. Row-repeats idea re-pinned 1713 → 1711. Surprise: the size bench read the retired
+`baseMass` and had silently become all-70 kg; it reads `adultMass` now.
 
 **W3 — the senses** (D8). `Senses` exists from W1 with the three moved profiles; this wave adds the hearing and touch
 profiles and their readers, the per-channel refusal, elf hearing, troll touch, and the constructed people's missing
