@@ -617,7 +617,16 @@ alone. The property test grows every wave.
   `insufficient-funds`; two frames from two sockets of one user run in arrival order.
 - **Commit:** `build(money-sweep W0): one order for every posting; commands per account`
 
-### W1 — One coin (D5; PG1–PG3 ruled)
+### W1 — One coin (D5; PG1–PG3 ruled) ✅ (`28a349e5d1`)
+> ✅ Done 2026-12-13. `CashMixin` carries currency + a one-value `denomination` + the gated `setQuantity`;
+> `setCurrency` stamps the sole entry with the currency (W2 makes it write-once). Coinage and `inexact-cash` are
+> gone; a short drain answers `insufficient-coin`. PG2 beyond the plan: desugar and the binder's determiner take a
+> decimal or `⊙`-signed count, and `StackableLogic.applyQuantity` reads a cash count as pieces (`piecesFor`);
+> `give` and `bank deposit` now honor an amount (they took the whole stack before). Surprises: TipJar reported
+> PIECES as minor (fixed — counts value); `lint:mass` learned `CashMixin` derives mass. ⚠ For W3: the property
+> test's coin operations run sequentially only (`SEQUENTIAL_UNTIL_W3`) — concurrent splits drive a stack negative,
+> exactly D4's split re-check; move them into the racing batches when W3 lands. ⚠ For W8: the transcript's
+> `give iffy 50 zorkmids` (recipient first, no `to`) does not bind — `give 50 zorkmids to iffy` does.
 - **Goal:** cash is one weighed stack per currency, worth the ledger's unit, shown by value.
 - **Files:** new `lib/banking/Cash.ts`; `lib/mixin.ts` (`Mixins.Cash`), `api/mixin.ts` (`isCash`);
   `platform/thing/Coin.ts`; `lib/banking/Currency.ts`, `Coinage.ts`, `Money.ts`, `Bank.ts`, `Charge.ts`,
@@ -864,11 +873,11 @@ Read first, in this order: `docs/requirements/money-sweep-requirements.md` ·
   FloorRegister, participation→consumer, forum collections) — none referenced by this branch's diff. Typecheck clean
   after the merge. · drive/walk: not yet run · suite: at /finalize · cost: 0. `reset:db` owed before W8's first drive.
 
-## Time to merge (updated 2026-12-13, W0 done)
+## Time to merge (updated 2026-12-13, W1 done)
 
 | remaining step | est. | basis |
 |---|---|---|
-| W1–W7 (seven waves, sequential agents) | ~8–9 h | W0 took 1h15 (two test:near at 6–8 min) |
+| W2–W7 (six waves, sequential agents) | ~7–8 h | W0 took 1h15, W1 ~2h (box contention: one tsc at a time) |
 | W8 drive + soak file + walk | ~2 h | the table in /build (drive and walk most of an hour each) |
 | lint:family at code-complete | 10 min | /build table |
 → ≈ 10–11 h to code-complete and the MR; the full suite waits for /finalize. Risk: W6 (persistence) and W4 (many
