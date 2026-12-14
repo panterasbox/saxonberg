@@ -742,7 +742,21 @@ alone. The property test grows every wave.
   lane's outstanding lower by what the bank's account held.
 - **Commit:** `build(money-sweep W5): roster, wage, bound; the wage in coin; the smaller defects`
 
-### W6 — Persistence and death (D8, D11)
+### W6 — Persistence and death (D8, D11) ✅ (`d74c2cd7a5`)
+> ✅ Done 2026-12-13 (~1h50). `PersistableApi.retire(host, {key?, unless?})`: warm (the only await), then snapshot the
+> host and every record it owns, `markForRevert`, destruct — one block — then the writes; sign-out (the login claim is
+> `unless`), the residency sweep, and the warren sleeps that captured-then-destructed (`ColumnWarren`, the Sea/Reach
+> stops, `MineWarren`'s held cells). Backstops deleted; a host that persists AND has a key, destructed any other way,
+> writes an `error` diagnostic naming its caller. Latch = `Persistable.latchRestore()` (`assertWithin` PL). Beyond the
+> plan: a SECOND Api static, `captureValueMove(from, to)` (gated to `ContainmentLogic`), asked when coin **or a thing
+> holding coin** changes keeping host; only established hosts are captured; any capture/retire of a host waits for its
+> queued value capture; a failed one drops the queue behind it (diagnostic). Dormant (D11) = persists, or reverting
+> with a key — a guest still spills. `MineWarren.secure` no longer re-restores (it threw the latch);
+> `MarketStalls.giveUp` marks its counter for revert; `PL` imports `Creature` lazily (the new static edge from
+> `ContainmentLogic` closed an import cycle). Property test: actors persist; sign-out/in, a second restore, die →
+> relog ×2 → return (sequential-only); 60 steps. ⚠ For W8: `Warren.teardown` (HMR, a test's reboot) destructs kept
+> members un-retired and now says so (11 lines in the suite); drive 8 needs a body that HOLDS its coin (a purse in a
+> hand) — a coin loose on a body is set down, and so is one a corpse with no free hand is handed.
 - **Goal:** no save, restore, sign-out, crash or death makes or loses coin without a record.
 - **Files:** `api/persistable.ts`, `PL` (`retire`, the latch, capture coalescing); `lib/persistence/Persistable.ts`;
   `lib/character/Avatar.ts` (sign-out through `retire`; `restore()` and the `onDestruct` save deleted);
