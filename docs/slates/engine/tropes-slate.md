@@ -526,7 +526,7 @@ and asserted beats content ships (`confess · slight · honor`). A trope using o
 
 | trope | from | plot | writes |
 |---|---|---|---|
-| ⭐ **Standing a Round** | Augie's *stands a round*; the staff's off-shift stay | `give` to **three or more different people in one sitting** | generosity, and regard from each person served — a social act, distinct from *The Gift* |
+| ⭐ **Standing a Round** — ✅ **on the alpha schedule** (2026-12-12; the owner: *"yep good with me"*; pays its giver consumer standing — [standing-mint-slate](../society/standing-mint-slate.md) Part 14 § *The alpha schedule*; the row is written by the trope-schedule build) | Augie's *stands a round*; the staff's off-shift stay | `give` to **three or more different people in one sitting** | generosity, and regard from each person served — a social act, distinct from *The Gift* |
 | ⭐ **The Stranger's Trust Kept** | Dave taking a chance on a newcomer runner | `promise` (claiming the run) then `keep` (turning it in), **the promisee a stranger to the promiser** | constancy for the runner, a larger regard from the one who took the chance |
 | **The Correction** | the Post's public editor | an asserted `confess` (*I got that wrong*) by an author about their own published piece | honesty — credibility as a track record |
 | **The Handoff** | the shift change the off-shift stay makes visible | `tell` from the outgoing bartender to the incoming one at a shift change | diligence — ⚠ *at a shift change* may need a small matcher condition |

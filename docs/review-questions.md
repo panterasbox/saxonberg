@@ -425,6 +425,13 @@ guild, a company) belongs with that body, not in the polity's list. *Evidence:* 
 centralized list we hate."* Offices became `office` rows citing the law that creates each, and the Guild Master and the
 Show Owner left the Compact's list for their own bodies.
 
+⭐ **And answer it with a real second instance, not an argument.** Name one other thing that would use this (a guild
+beside the Compact, a second city beside Terminus) and show it needs no code: only rows. *"It is the engine's own
+vocabulary"* is the excuse to test, not the answer. *Evidence:* floor !857. The plan kept the Compact's three houses
+in a code table (`HOUSES`) and called them "the engine's own vocabulary"; at review the owner asked what a guild that
+runs its own government would get from it — nothing — and the legislature was rebuilt as bodies, documents at paths
+that declare their houses as data (a day of rework).
+
 ### P26. When a build moves files, does the plan list the tests that build those paths from pieces?
 
 A move's proof greps every old path as a whole literal. A test that builds the path from pieces cannot be found that
@@ -452,6 +459,19 @@ about, and says what each producer does now. The plan's consumer census asks
 who *reads* a mechanism; this asks who *makes* the state. *Evidence:* one-clock
 !881 made bleeding out need a bleeding wound; a burn's weep also drains blood,
 and a body wept to empty could no longer die. Only the /finalize audit found it.
+
+### P29. When a substrate becomes something anyone with the pen can author, what can it reach that was the Compact's?
+
+Making a thing data — a document a player may write at a path they hold — hands its whole reach to every titleholder.
+List everything it touches that only the Compact's own rows reached before: offices and their seating, the realm's
+broadcasts (the crawl, world-wide events), the law tree, standing, money. Fence each one in the act that uses it (the
+office names the body that fills it; only the Compact's bodies speak on the crawl; a body enacts only into its own
+laws), and re-check it **at the act**, not only when the document is saved. And every field the act reads from a
+document the actor can edit (a draft, their own declaration) is re-checked at the act — never trusted because it was
+valid when written. *Evidence:* floor !857, the `/finalize` audit. Once a body was a document anyone could write in
+their home, a home-made body could seat itself into the Speaker's office, send forged lines to the stream's crawl and
+fire the world-wide office event; and a bill's `amends`, read from the author's editable draft, leaked any private
+document through the diff and could record an enactment that never landed.
 
 ## B — build
 

@@ -2138,6 +2138,25 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
 
 ---
 
+### Lambret *(INVENTED — adapted)* — /stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae/photobassaris/fonticola *(genus invented beside the real ringtail's* Bassariscus*)*
+
+> ⚠ **Everything below the real ringtail is invented** (2026-12-13, the owner — Dave's Bar's cellar creature,
+> [daves-bar-slate](../slates/world/daves-bar-slate.md) § *The bar's lambret*). Folk name: *lambret* — a naturalists' and
+> spring-folk's word, esoteric because the animal is. Binomial: *Photobassaris fonticola*, "light-fox of the spring".
+
+- **Quadrant · class** — fantasy (invented biology) · sentient, not a person · **adapted**.
+- **What it is** — A ringtail of *Bassariscus astutus*'s build: cat-sized, huge-eyed, a long ringed tail, a nimble climber with
+  clever paws, quiet. Its tail rings hold **lumicytes** (invented): cells that **charge with mana by residence**, as the spring
+  eel's thaumocytes do, and give it back as light. The animal runs on food; **only the rings run on the field.**
+- **Where it lives** — Only at **mana springs**, in the damp around the pool: its range is a map of springs, and springs are
+  scarce, so it is rare in fact.
+- **How it behaves** — Sociable with the people it knows, curious about strangers, nocturnal by nature but easy in a lit room
+  near its spring; a mouser, as the *miner's cat* was. **It speaks in light**: the rings pulse, ripple and flicker with its
+  moods; it purrs and chirrs, never words. Away from its spring the rings fade and it falls silent.
+- **Temperament** — a species resting point (sociable, curious) — the animal rule in [species-slate](../slates/world/species-slate.md)
+  § *Species temperament*.
+- **Diet** — omnivore; famously fond of citrus peel.
+
 ## Part IV — Batch 2: the classics
 
 ### Slime — suggested species path `/stuff/agent/species/myxomorpha/lentimyxa/vulgaris` *(invented genus; sibling of the gelatinous cube's `myxomorpha`)*
