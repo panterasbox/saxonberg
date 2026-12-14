@@ -461,6 +461,18 @@ capabilities, never classes** (`lint:material-classes`). `Species` today is the 
 | **`Habitat`** | the water needs | what it needs of a place |
 | **`Binding`** — what pays for its magic | *(new — the bestiary's rule, § 18a)* | the lambret's spring, the troll's food |
 
+⭐ **Consolidated to twelve (the owner, 2026-12-13: *"yeah fold them, 12 is fine"*)** — the owner asked why species and the
+agent needed different trait mixins: *"should there just be one mixin for traits."* So:
+- **One trait mixin**, on the individual body (the evidence ledger). **`Temperament` is not a capability** — where a kind's
+  traits start or rest is a field of **`Mind`** (only a thing with a mind has a temperament); Personhood decides resting point or
+  fading seed.
+- **One `Senses`** — the five channels (vision · hearing · smell · touch · taste) are one vocabulary already; a body lists the
+  channels it has, absent is absent.
+- **`Scent` folds into `Physiology`** — what a body smells of is a fact about the body.
+
+The twelve: Personhood · Sentience · Mind · Senses · Sleep · Tractability · Habitat · Physiology · Phenology ·
+NaturalWeapons · Gait · field marks (on every rung of the tree).
+
 **Species classes say what the creature is** — kingdom-level (`Animal`, `Plant`, `Fungus`, `Construct`) and a **people** class
 composing `Personhood`, `Sentience` and `Temperament`; consumers still ask `MixinApi.hasPersonhood(species)`, never the class.
 
