@@ -409,6 +409,8 @@ export class CommandDefinition {
    * `agent-refused` refusal when this view (or `subcommand`) refuses
    * agents, else null. Asked before validators, binding and the
    * controller. `verb` is the word the refusal names.
+   *
+   * @nothing no agent is acting, or this view lets agents run it: the line may proceed.
    */
   agentRefusal(subcommand: string | undefined, verb: string): Refusal | null {
     if (ExecutionContextApi.getActingAgent() === null) return null;

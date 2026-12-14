@@ -174,6 +174,8 @@ export class AccessToken {
    * (`token-extent-path`). `need` null asks the extent alone (a read).
    * Only the token's own bounds — the character's gates run after, and a
    * token adds no trust.
+   *
+   * @nothing the token's scope and extent allow it: the character's own gates decide.
    */
   public refusal(need: TokenScope | null, path: string): Refusal | null {
     if (need !== null && !this.allows(need)) return new Refusal(TOKEN_SCOPE_REFUSALS[need], {});
