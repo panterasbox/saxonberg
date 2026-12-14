@@ -52,7 +52,7 @@ the slate's (§ *Reuse ledger for the plan*, written with the plan).
 - **A species has a temperament**: an animal rests at its breed's; a person starts near their people's and moves by what they do.
 - **You name a creature only as far as you can identify it**, by what you live among, what you've been told, and how much
   natural history you know — and you can be wrong.
-- **An anonymous post never names a species.**
+- **An anonymous post never names a species**, and a plain post introduces you to the channel unless you turn it off.
 - **Every image says what it depicts and how it was made**, so the pipeline (go-live #5) builds on data that exists.
 
 ## Non-goals
@@ -116,6 +116,21 @@ the slate's (§ *Reuse ledger for the plan*, written with the plan).
 | `introduce <creature or plant>` | extends today's `introduce <someone>` from persons to any living thing: everyone who perceives you is told **what you believe it is** — its name if it has one, and its kind at your rung. The listener holds a **told** belief, sourced to you; nothing checks how you know, and a wrong name travels as a wrong name. Telling teaches the name, not natural history |
 | `label <plant or thing> <text>` | unchanged verb; ⭐ **every plant and thing you can reach takes a label** (today things and a plant in a field). A label is a sign, not knowledge: others read *a bush, labelled "rose"* |
 
+**Introducing yourself on a channel** (the owner, 2026-12-13: *"we need to extend the 'introduce' setting so you automatically
+introduce yourself on channels as well as when you walk into a room … different settings but they both function similarly"*;
+defaults and the record: *"channel on, room off, one record"*):
+
+| setting | default | does |
+|---|---|---|
+| `social.autoIntroduce` | off (unchanged) | arriving somewhere new introduces you to whoever there does not know you |
+| `social.autoIntroduceChannels` *(new)* | **on** | your first plain post on a channel introduces you to each reader who does not know you yet |
+
+- On a channel that permits anonymity, a reader who does not know you, and whom you have not introduced yourself to, reads a
+  plain post the way an anonymous one reads: your job, else *someone* — never your species.
+- `--anon` never introduces. A channel that forbids anonymity names you to everyone, as today.
+- **One record:** a name learned on a channel is the same knowing as one learned face to face — meet Bobalu in a room after
+  chatting, and you know him.
+
 ### How a person gets the verb
 
 Unchanged: every verb above is innate (or char-gen's). Identification is not a verb — **every `look` is an identification**.
@@ -147,6 +162,10 @@ Pilot, a lambret, is curled under a table. …
 
 > look                                   (the same room, lights out)
 … Some small animal is curled under a table.
+
+> chat lounge Is the bar open?             (first plain post; social.autoIntroduceChannels on, the default)
+[lounge] Bobalu: Is the bar open?        (every reader now knows Bobalu — in chat and in person)
+                                         (the setting off, to a reader who does not know him: "[lounge] Someone: Is the bar open?")
 
 > chat lounge --anon Anyone know when the TPA reopens?
 [lounge] Someone says, "Anyone know when the TPA reopens?"
@@ -278,6 +297,7 @@ mechanics at promotion.
 | 8 | Lights out: the same `look` drops to *some small animal* | instant | player |
 | 9 | Identifying unfamiliar creatures raises natural history in `competence` | short | player |
 | 10 | `chat --anon` as a player: *Someone says*; as a staged NPC weaver: *A weaver says* | instant | staged |
+| 10b | A player's first plain post introduces them to a stranger reader (default on), who then recognizes them in a room; with the setting off, the stranger reads *Someone* | instant | player |
 | 11 | An elf and a human `listen` at a staged distant sound: the elf hears it | instant | staged |
 | 12 | A construct (Stew) never sleeps, and `taste` answers it has no sense of taste | short | player |
 | 13 | Fight a staged wolf to the end: it is culled; fight a staged person: defeated, not killed — the crime rule unchanged | instant | staged |
@@ -300,7 +320,7 @@ mechanics at promotion.
 - No one sees a creature named beyond what they could identify; in the dark they see less; told once, they remember after a
   restart.
 - A natural historian names creatures a newcomer cannot, and their competence shows it.
-- No anonymous post names a species.
+- No channel post names a species; a plain post introduces its speaker to readers by default, and that name holds face to face.
 - An elf hears what a human does not; a construct neither sleeps nor tastes.
 - A wolf is culled and a person defeated exactly as before; every trade animal behaves as before.
 - A creature without its own portrait shows none, and its species chip leads to the species' portrait.
