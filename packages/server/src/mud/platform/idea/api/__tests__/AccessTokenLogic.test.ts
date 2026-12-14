@@ -134,7 +134,7 @@ afterEach(() => {
 describe('issue', () => {
   it('shows the secret once and stores only its hash', async () => {
     const { secret, token } = await as(ana, () =>
-      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'write:content', 'run'], extent: '/world/hinkley/lot-7', expiresInS: null }),
+      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'write:content', 'run'], extent: '/world/hinkley/lot-7', expires: null }),
     );
     expect(secret).toMatch(/^sbg_[A-Za-z0-9_-]{43}$/);
     expect(token.getScopes()).toEqual(['read', 'write:content', 'run']);
@@ -151,52 +151,52 @@ describe('issue', () => {
 
   it('defaults to read, everywhere, for 30 days; a year is the cap, refused beyond it', async () => {
     const before = Date.now();
-    const { token } = await as(ana, () => AccessTokenApi.issue({ name: 'books', scopes: null, extent: null, expiresInS: null }));
+    const { token } = await as(ana, () => AccessTokenApi.issue({ name: 'books', scopes: null, extent: null, expires: null }));
     expect(token.getScopes()).toEqual(['read']);
     expect(token.getExtent()).toBeNull();
     expect(token.extentWords()).toBe('everywhere');
     expect(token.getExpiresAt() - before).toBeGreaterThanOrEqual(30 * DAY_MS);
     expect(token.getExpiresAt() - before).toBeLessThan(30 * DAY_MS + 5_000);
-    await as(ana, () => AccessTokenApi.issue({ name: 'year', scopes: null, extent: null, expiresInS: 365 * 86_400 }));
+    await as(ana, () => AccessTokenApi.issue({ name: 'year', scopes: null, extent: null, expires: '365d' }));
     const r = await refusalOf(
-      as(ana, () => AccessTokenApi.issue({ name: 'long', scopes: null, extent: null, expiresInS: 365 * 86_400 + 1 })),
+      as(ana, () => AccessTokenApi.issue({ name: 'long', scopes: null, extent: null, expires: '366d' })),
     );
     expect(r.reason).toBe('token-expires-max');
   });
 
   it('refuses a word that is not a scope, naming it; orders and dedupes the rest', async () => {
-    const r = await refusalOf(as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'wrte'], extent: null, expiresInS: null })));
+    const r = await refusalOf(as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'wrte'], extent: null, expires: null })));
     expect(r.reason).toBe('token-scope-unknown');
     expect(r.facts).toEqual({ scope: 'wrte' });
     const { token } = await as(ana, () =>
-      AccessTokenApi.issue({ name: 'laptop', scopes: ['run', 'read', 'run'], extent: null, expiresInS: null }),
+      AccessTokenApi.issue({ name: 'laptop', scopes: ['run', 'read', 'run'], extent: null, expires: null }),
     );
     expect(token.getScopes()).toEqual(['read', 'run']);
   });
 
   it('refuses a name already held — expired too — and frees it once revoked', async () => {
-    await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: 60 }));
-    const taken = await refusalOf(as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null })));
+    await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: '60s' }));
+    const taken = await refusalOf(as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null })));
     expect(taken.reason).toBe('token-name-taken');
     expect(taken.facts).toEqual({ name: 'laptop' });
     vi.useFakeTimers({ now: Date.now() + 120_000, toFake: ['Date'] });
-    const stillTaken = await refusalOf(as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null })));
+    const stillTaken = await refusalOf(as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null })));
     expect(stillTaken.reason).toBe('token-name-taken');
     await as(ana, () => AccessTokenApi.revoke('laptop'));
-    await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
+    await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     // Another person's name is theirs.
-    await as(ben, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
+    await as(ben, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
   });
 
   it('a token cannot issue a token: through an agent mark, issue is refused (D2\'s backstop)', async () => {
     const { token } = await as(ana, () =>
-      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'run'], extent: null, expiresInS: null }),
+      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'run'], extent: null, expires: null }),
     );
     const refused = await refusalOf(
       ExecutionContextApi.runRoot(
         null,
         'test.token',
-        () => AccessTokenApi.issue({ name: 'phone', scopes: null, extent: null, expiresInS: null }),
+        () => AccessTokenApi.issue({ name: 'phone', scopes: null, extent: null, expires: null }),
         { acting: { actor: ana, agent: token.toMark() } },
       ),
     );
@@ -207,7 +207,7 @@ describe('issue', () => {
 
   it('refuses a guest: only a character with an account holds tokens', async () => {
     const guest = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/guest-1');
-    const r = await refusalOf(as(guest, () => AccessTokenApi.issue({ name: 'x', scopes: null, extent: null, expiresInS: null })));
+    const r = await refusalOf(as(guest, () => AccessTokenApi.issue({ name: 'x', scopes: null, extent: null, expires: null })));
     expect(r.reason).toBe('token-no-account');
     expect((await refusalOf(as(guest, () => AccessTokenApi.mine()))).reason).toBe('token-no-account');
   });
@@ -215,9 +215,9 @@ describe('issue', () => {
 
 describe('mine and revoke', () => {
   it('lists my unrevoked tokens, expired ones marked, never another person\'s, never a secret', async () => {
-    const one = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
-    await as(ana, () => AccessTokenApi.issue({ name: 'old', scopes: null, extent: null, expiresInS: 60 }));
-    await as(ben, () => AccessTokenApi.issue({ name: 'ben', scopes: null, extent: null, expiresInS: null }));
+    const one = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    await as(ana, () => AccessTokenApi.issue({ name: 'old', scopes: null, extent: null, expires: '60s' }));
+    await as(ben, () => AccessTokenApi.issue({ name: 'ben', scopes: null, extent: null, expires: null }));
     vi.useFakeTimers({ now: Date.now() + 120_000, toFake: ['Date'] });
     const mine = await as(ana, () => AccessTokenApi.mine());
     expect(mine.map((t) => t.getName())).toEqual(['laptop', 'old']);
@@ -227,7 +227,7 @@ describe('mine and revoke', () => {
   });
 
   it('revoke stamps the token; the door then refuses it by name; it is gone from the list', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
+    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     expect((await admit(secret)).getName()).toBe('laptop');
     const revoked = await as(ana, () => AccessTokenApi.revoke('laptop'));
     expect(revoked.getName()).toBe('laptop');
@@ -241,7 +241,7 @@ describe('mine and revoke', () => {
   it('⭐ revoke closes the token\'s open connections, and a connection signed in on it is refused at its next command', async () => {
     const closed = vi.spyOn(ConnectionApi, 'endTokenSessions').mockReturnValue(1);
     const { secret, token } = await as(ana, () =>
-      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'run'], extent: null, expiresInS: null }),
+      AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'run'], extent: null, expires: null }),
     );
     const signedIn = await admit(secret);
     expect((await readmit(signedIn, 'run')).getName()).toBe('laptop');
@@ -251,13 +251,13 @@ describe('mine and revoke', () => {
   });
 
   it('a connection whose token lacks `run` is refused `token-scope-run` at a command', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'reader', scopes: null, extent: null, expiresInS: null }));
+    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'reader', scopes: null, extent: null, expires: null }));
     const signedIn = await admit(secret);
     expect((await refusalOf(readmit(signedIn, 'run'))).reason).toBe('token-scope-run');
   });
 
   it('refuses revoking a name not held — another person\'s included', async () => {
-    await as(ben, () => AccessTokenApi.issue({ name: 'phone', scopes: null, extent: null, expiresInS: null }));
+    await as(ben, () => AccessTokenApi.issue({ name: 'phone', scopes: null, extent: null, expires: null }));
     const r = await refusalOf(as(ana, () => AccessTokenApi.revoke('phone')));
     expect(r.reason).toBe('token-not-held');
     expect(r.facts).toEqual({ name: 'phone' });
@@ -271,7 +271,7 @@ describe('admit — the door', () => {
   });
 
   it('an expired token is refused with its name and date', async () => {
-    const { secret, token } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: 60 }));
+    const { secret, token } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: '60s' }));
     vi.useFakeTimers({ now: Date.now() + 61_000, toFake: ['Date'] });
     const r = await refusalOf(admit(secret));
     expect(r.reason).toBe('token-expired');
@@ -279,15 +279,15 @@ describe('admit — the door', () => {
   });
 
   it('a token without the scope a door needs is refused', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: ['read'], extent: null, expiresInS: null }));
+    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: ['read'], extent: null, expires: null }));
     expect((await refusalOf(admit(secret, 'run'))).reason).toBe('token-scope-run');
-    const { secret: runOnly } = await as(ana, () => AccessTokenApi.issue({ name: 'agent', scopes: ['run'], extent: null, expiresInS: null }));
+    const { secret: runOnly } = await as(ana, () => AccessTokenApi.issue({ name: 'agent', scopes: ['run'], extent: null, expires: null }));
     expect((await refusalOf(admit(runOnly, 'read'))).reason).toBe('token-scope-read');
     expect((await admit(runOnly, 'run')).getName()).toBe('agent');
   });
 
   it('a banned account\'s token is refused with the ban\'s own refusal', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
+    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     const ban = new Refusal('moderation-banned', {});
     vi.mocked(ModerationApi.entryRefusal).mockResolvedValueOnce(ban);
     expect(await refusalOf(admit(secret))).toBe(ban);
@@ -295,7 +295,7 @@ describe('admit — the door', () => {
   });
 
   it('fails closed when the account is gone or no longer holds the character', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
+    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     users.get('u-ana')!.playerIds = [];
     expect((await refusalOf(admit(secret))).reason).toBe('token-unknown');
     users.delete('u-ana');
@@ -303,7 +303,7 @@ describe('admit — the door', () => {
   });
 
   it('stamps last used at most once a minute', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
+    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     const stamp = vi.spyOn(DocumentApi, 'stampAccessToken');
     await admit(secret);
     await admit(secret);
@@ -316,7 +316,7 @@ describe('admit — the door', () => {
   });
 
   it('is asked only at the network\'s edge', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
+    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     await expect((async () => as(ana, () => AccessTokenApi.admit(secret, 'read')))()).rejects.toThrow(/NetworkBoundary/);
   });
 });
@@ -337,7 +337,7 @@ describe('the store keeps a token to itself (P23)', () => {
   });
 
   it('findByKey and listOfKind never serve a secret kind; list never shows one', async () => {
-    await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expiresInS: null }));
+    await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     expect(await as(ben, () => DocumentApi.findByKey('access-token', 'playerId', { eq: 'ana' }))).toEqual([]);
     expect(await as(ana, () => DocumentApi.findByKey('access-token', 'playerId', { eq: 'ana' }))).toEqual([]);
     expect(await as(ben, () => DocumentApi.listOfKind('access-token'))).toEqual([]);
@@ -418,8 +418,9 @@ describe('the token verb', () => {
   });
 
   it('an unreadable --expires is refused in the transcript\'s words; 3y reaches the cap', async () => {
-    const soon = await run(ana, TokenIssueController, { name: 'laptop', expires: 'soon' } as CommandModel);
-    expect(soon.ctx.getRefusal()?.reason).toBe('token-expires-unreadable');
+    await expect(run(ana, TokenIssueController, { name: 'laptop', expires: 'soon' } as CommandModel)).rejects.toMatchObject({
+      reason: 'token-expires-unreadable',
+    });
     await expect(run(ana, TokenIssueController, { name: 'laptop', expires: '3y' } as CommandModel)).rejects.toMatchObject({
       reason: 'token-expires-max',
     });

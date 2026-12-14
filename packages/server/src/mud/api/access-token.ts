@@ -45,8 +45,8 @@ export class AccessTokenApi {
   /**
    * Issue a token for the acting character: `name` unique among their
    * unrevoked tokens, `scopes` from the five words (default `read`), an
-   * optional `extent` path, and `expiresInS` real seconds (default 30 days,
-   * at most a year). Returns the secret ONCE, with the token. Refused for
+   * optional `extent` path, and `expires` as typed — a length of time
+   * (`30d`, `2 weeks`, `1y`; default 30 days, at most a year). Returns the secret ONCE, with the token. Refused for
    * a character with no account behind it.
    */
   static issue(spec: AccessTokenIssueSpec): Promise<{ secret: string; token: AccessToken }> {
@@ -56,6 +56,15 @@ export class AccessTokenApi {
   /** The acting character's tokens — expired ones too, never revoked ones, never a secret. */
   static mine(): Promise<AccessToken[]> {
     return logic().mine();
+  }
+
+  /**
+   * `token list`'s lines: the acting character's tokens, one padded row
+   * each (name, scopes, extent, expiry, last used), or the line that says
+   * there are none. Never a secret.
+   */
+  static listing(): Promise<string[]> {
+    return logic().listing();
   }
 
   /** Revoke the acting character's token called `name`; it stops working at once. */

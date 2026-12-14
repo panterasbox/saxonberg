@@ -24,6 +24,7 @@ import { DocumentApi } from '../../../api/document';
 import { ModerationApi } from '../../../api/moderation';
 import { PlayerApi } from '../../../api/player';
 import { ConnectionApi } from '../../../api/connection';
+import { GrammarApi } from '../../../api/grammar';
 import { Refusal } from '../../../lib/errors';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { User } from '../../../lib/identity/User';
@@ -55,6 +56,9 @@ const DEFAULT_EXPIRY_S = 30 * DAY_S;
 
 /** The longest a token may last: a year. */
 const MAX_EXPIRY_S = 365 * DAY_S;
+
+/** The gap between the columns of `token list`. */
+const LIST_GAP = '   ';
 
 /** `last used` is stamped at most once a minute per token (D9). */
 const LAST_USED_GRAIN_MS = 60_000;
@@ -115,8 +119,8 @@ export interface AccessTokenIssueSpec {
   scopes: readonly string[] | null;
   /** The path the token reaches within, or null for everywhere. */
   extent: string | null;
-  /** How long it lasts, in real seconds, or null for the default (30 days). */
-  expiresInS: number | null;
+  /** How long it lasts, as typed (`30d`, `2 weeks`, `1y`), or null for the default (30 days). */
+  expires: string | null;
 }
 
 @Unshadowable
@@ -132,11 +136,10 @@ export class AccessTokenLogic extends ApiLogic {
     if (ExecutionContextApi.getActingAgent() !== null) {
       throw new Refusal('agent-refused', { verb: 'token' });
     }
+    const expiresInS = this.expiryOf(spec.expires);
     const holder = this.holder();
     const name = spec.name.trim();
     const scopes = this.scopesOf(spec.scopes);
-    const expiresInS = spec.expiresInS ?? DEFAULT_EXPIRY_S;
-    if (expiresInS > MAX_EXPIRY_S) throw new Refusal('token-expires-max', {});
     // ⭐ An unrevoked token keeps its name, expired or not — it is still on
     // the list until it is revoked (G4).
     if ((await this.held(holder)).some((t) => t.getName() === name)) {
@@ -196,6 +199,19 @@ export class AccessTokenLogic extends ApiLogic {
     // The id is a document leaf: refuse anything that is not one.
     if (!/^[0-9a-f]{64}$/.test(tokenId)) throw new Refusal('token-unknown', {});
     return this.admitById(tokenId, need);
+  }
+
+  /** See {@link AccessTokenApi.listing}. */
+  @CallSecurity(AccessTokenApiCallers)
+  public async listing(): Promise<string[]> {
+    const tokens = await this.held(this.holder());
+    if (tokens.length === 0) return ['You have no tokens.'];
+    const now = Date.now();
+    const rows = tokens.map((t) => [t.getName(), t.scopeWords(), t.extentWords(), t.expiryWords(now), t.lastUsedWords(now)]);
+    // Every column but the last (`last used`) is padded to its widest cell.
+    const last = rows[0]!.length - 1;
+    const widths = rows[0]!.map((_, col) => Math.max(...rows.map((r) => r[col]!.length)));
+    return rows.map((r) => `  ${r.map((cell, col) => (col < last ? cell.padEnd(widths[col]!) : cell)).join(LIST_GAP)}`);
   }
 
   /* ─────────────────────────── internals ─────────────────────────── */
@@ -269,6 +285,18 @@ export class AccessTokenLogic extends ApiLogic {
       asked.add(scope);
     }
     return TOKEN_SCOPES.filter((s) => asked.has(s));
+  }
+
+  /**
+   * `--expires` as real seconds — a length of time (`30d`, `2 weeks`,
+   * `1y`), 30 days when not given, a year at most.
+   */
+  private expiryOf(text: string | null): number {
+    if (text === null) return DEFAULT_EXPIRY_S;
+    const seconds = GrammarApi.parseDuration(text);
+    if (seconds === null || seconds <= 0) throw new Refusal('token-expires-unreadable', { text });
+    if (seconds > MAX_EXPIRY_S) throw new Refusal('token-expires-max', {});
+    return seconds;
   }
 
   /** An extent as a rooted path with no trailing slash, or null for everywhere. */
