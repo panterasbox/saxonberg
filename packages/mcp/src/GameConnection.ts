@@ -533,7 +533,13 @@ export class GameConnection {
    */
   takeProse(): string[] {
     this.captureLast = null;
+    // ⭐ The entities a client's renderer decodes (`Mml.text` escapes a
+    // quote), decoded once and `&amp;` last — an agent reads `"laptop"`,
+    // never `&quot;laptop&quot;`. `plain` itself keeps them: the wire
+    // drives assert the escaped form.
+    const entities: Record<string, string> = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' };
     const lines = plain(this.proseFrames.join('\n'))
+      .replace(/&(lt|gt|quot|apos|amp);/g, (_m, name: string) => entities[name] ?? _m)
       .split('\n')
       .map((l) => l.trimEnd())
       .filter((l) => l.trim() !== '');

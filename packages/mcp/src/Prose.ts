@@ -116,6 +116,44 @@ export class Prose {
   }
 
   /**
+   * What a typed line sends as the answer to `prompt` — what the client's
+   * own answer would be (D15: *the next `run` is the answer, the same as
+   * typing it*). The question lists choices and things by their LABELS, so
+   * a line naming one is sent as the choice's response or the thing's id —
+   * the click the client would send; a yes-or-no takes `y`/`yes`/`n`/`no`
+   * as the client's prompt bar does. Anything else is sent as typed.
+   */
+  static answerTo(prompt: PromptEnvelope, typed: string): string {
+    const bare = (text: string): string => text.trim().toLowerCase().replace(/^(a|an|the|some)\s+/, '');
+    const said = typed.trim().toLowerCase();
+    for (const n of prompt.outcome.notes) {
+      switch (n.kind) {
+        case 'prompt-confirm':
+          if (said === 'y' || said === 'yes') return 'yes';
+          if (said === 'n' || said === 'no') return 'no';
+          return typed;
+        case 'prompt-choice':
+          return (
+            n.choices.find((c) => bare(c.label) === bare(typed) || c.response.toLowerCase() === said)?.response ??
+            typed
+          );
+        case 'prompt-mql-object':
+          return n.matches.find((m) => bare(m.displayName) === bare(typed))?.stuffId ?? typed;
+        case 'prompt-mql-many':
+          return JSON.stringify(
+            typed
+              .split(',')
+              .map((part) => n.matches.find((m) => bare(m.displayName) === bare(part))?.stuffId)
+              .filter((id): id is string => id !== undefined)
+          );
+        default:
+          break;
+      }
+    }
+    return typed;
+  }
+
+  /**
    * A question the game asked: its label, and the answers it offers when it
    * offers some, one to a line — what the client shows at an open prompt.
    */

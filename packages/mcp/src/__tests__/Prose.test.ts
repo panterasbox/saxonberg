@@ -135,6 +135,31 @@ describe('Prose — the transcript, line by line', () => {
     expect(Prose.question(prompt)).toBe('Lock what?');
   });
 
+  it('an answer is sent as the client would send it: a yes or no, a choice by its label, a thing by its name', () => {
+    const ask = (note: unknown): PromptEnvelope =>
+      ({ type: 'prompt', frameId: 1, promptId: 'p1', outcome: { notes: [note] } }) as PromptEnvelope;
+    const confirm = ask({ kind: 'prompt-confirm', label: 'Buy it?', defaultAnswer: 'no', foreground: true });
+    expect(Prose.answerTo(confirm, 'No')).toBe('no');
+    expect(Prose.answerTo(confirm, 'y')).toBe('yes');
+    const choice = ask({
+      kind: 'prompt-choice',
+      label: 'Which style?',
+      choices: [{ label: 'Plain oak', response: 'oak' }],
+      foreground: true,
+    });
+    expect(Prose.answerTo(choice, 'plain oak')).toBe('oak');
+    const thing = ask({
+      kind: 'prompt-mql-object',
+      label: 'Lock what?',
+      matches: [{ stuffId: 's9', displayName: 'the gate' }],
+      foreground: true,
+    });
+    expect(Prose.answerTo(thing, 'gate')).toBe('s9');
+    expect(Prose.answerTo(thing, 'the door')).toBe('the door');
+    const text = ask({ kind: 'prompt-text', label: 'Why?', foreground: true });
+    expect(Prose.answerTo(text, 'because')).toBe('because');
+  });
+
   it('a refusal the game words itself is not the program’s', () => {
     expect(Prose.refusedRunOf([{ kind: 'refused', reason: 'locked', facts: {} }])).toBeNull();
   });

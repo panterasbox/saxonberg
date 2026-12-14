@@ -27,7 +27,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import type { DispatchResponseEnvelope, DiagnosticDoc } from '@saxonberg/types';
+import type { DispatchResponseEnvelope, DiagnosticDoc, PromptEnvelope } from '@saxonberg/types';
 import { ConnectRefused, type GameConnection } from './GameConnection';
 import { Prose } from './Prose';
 import { Rest, RestRefused, TREES, type Tree } from './Rest';
@@ -72,7 +72,7 @@ export class Agent {
   private readonly quietMs: number;
   private readonly quietCapMs: number;
   /** The question the game is waiting on — the next `run` answers it. */
-  private asking: { promptId: string; act: Act } | null = null;
+  private asking: { prompt: PromptEnvelope; act: Act } | null = null;
   /** Refusals that came after their `run` returned. */
   private late: LateRefusal[] = [];
   /** `run`s go one at a time: each reads the lines since the last. */
@@ -186,7 +186,7 @@ export class Agent {
       // ⭐ The game asked; this line is the answer, the same as typing it.
       act = this.asking.act;
       act.detached = false;
-      conn.answerPrompt(this.asking.promptId, command);
+      conn.answerPrompt(this.asking.prompt.promptId, Prose.answerTo(this.asking.prompt, command));
     } else {
       act = this.track(conn.dispatch(command));
     }
@@ -210,7 +210,7 @@ export class Agent {
     }
     if (how !== 'done') {
       act.detached = true;
-      this.asking = { promptId: how.promptId, act };
+      this.asking = { prompt: how, act };
       lines.push(Prose.question(how));
       return answer(lines);
     }
