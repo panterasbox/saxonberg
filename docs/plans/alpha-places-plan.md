@@ -1282,7 +1282,7 @@ the tpa (84), saxonberg (15), energy (195), water (318) and test-fixtures (294) 
 150 · 180 s). Two earlier runs on the same code were red and are NOT this batch's: run 1 failed step 11 alone (`go booth`
 at the corner at night bound nothing; step 11 alone on a kept world was green), run 2 failed 2–10 because the newcomer
 stood in an unlit, wayless lounge — the lounge has no light of its own, and a body that lands in a room cloned from the
-template rather than the warren's host stands in the dark with no exits. Both are filed as gaps for the lounge's owner.
+template rather than the warren's host stands in the dark with no exits. Both are reported as gaps (not filed): neither touches what this batch changed.
 *floor-bodies.dirty* (the guild's drive, packs re-declared for `saxonberg`): **13 / 13** (440 s). *The walk*: **5 / 6,
 station 4 waived** (#312, the owner's *"2 is fine"*) — two runs on one world, ✓ 13.3 s and ✓ 11.2 s.
 
