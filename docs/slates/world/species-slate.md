@@ -523,6 +523,49 @@ yet"*, meaning the char-gen design). ⭐ **Identification is** — what you can 
 3. ~~**The playable seam**~~ → **the char-gen list stays the seam** — the `species:` list in char-gen's roster file (today kernel config beside the starting outfit, not a settings document — the survey corrected this); a promotion is one line there, decided by whoever holds that file (the executive, the PM at alpha). A species row carries no playable mark: the kit is one curated decision with one holder. The owner, 2026-12-13: *"keep the list."*
 4. ~~**Reconciling race.md's "without ranking"**~~ → rewritten as **diversity, not fairness** (race.md § *Why species differ*; the owner, 2026-12-13: *"yeah rewrite it that way"*): difference comes from the physics, never a modifier; a species may be better at a task and pays elsewhere; refused — an authored bonus, personality as biology, a reputation stat, a task closed to a species its body could do.
 
+## Reuse ledger for the plan
+
+Written with [species-plan](../../plans/species-plan.md), 2026-12-13, from a code survey (paths verified at plan time).
+⚠ Two lines of this slate's own tables are corrected here: **`Production` is not a species capability** (taps already
+live on body modules — `produces:` on a `BodyModule`, read through `Body.producers()`; no species row states
+`production`), and **the living tree is NOT yet in the data** (four kingdom `Clade` rows exist; every intermediate
+Linnaean folder is empty, and cat, wolf and the fish sit at no folder at all).
+
+| concept | what does it today | this build |
+|---|---|---|
+| a kind of body, as a singleton Idea a body cites | `platform/idea/species/Species.ts` — one class, ~45 fields | **decompose**: the base moves to `lib/species/Species`, capabilities beside it, classes in `platform/idea/species/` |
+| capability = a noun mixin + `MixinApi.has<X>`; class = what it is; absent is absent | the material decomposition — `lib/material/*`, `platform/idea/material/*`, `lint:material-classes` arms a–d | **reuse the pattern whole**, gate included (`lint:species-classes`) |
+| family defaults rows inherit | the abstract kind rows (`/stuff/idea/species/kind/*`, `extends:`) | **reuse**; a kind names its class, a row may name a subclass |
+| "is it a person" | `Species.sentient` + `SpeciesApi.isSentient` (11 callers, fails closed) | **replace** with `Personhood`; the flag and the static are deleted |
+| "does it have a mind" | `Species.mind` (`MindFeed[] \| null`, the `none` sentinel), `EquanimityMixin.hasMind` | **move** to `Mind` (`feeds`); `none` goes — a mindless kind's class composes no `Mind` |
+| "can it suffer" | nothing | **genuinely new** — `Sentience` (searched: sentien · suffer · welfare · cruel · pain) |
+| how a kind sleeps | `sleeps` + five sleep fields + `circadianBand` → `SleepHabit` | **move** to `Sleep`; `sleeps: false` goes |
+| sight · smell · taste | `visionProfile` (`Actor.getVisionProfile`) · `olfactoryProfile` (`Olfactory`, `Bonded`) · `palate` (`Palate`) | **move** to `Vision` · `Olfaction` · `Taste` |
+| hearing | one constant, `Sound.DEFAULT_HEARING_THRESHOLD_DB` (two readers) | **generalize**: the constant becomes the fallback of a `Hearing` profile |
+| touch | `TouchModality` / `Touch` bands; nothing about the feeler | **genuinely new** profile — `Touch` (searched: touch · tactile · feel · acuity) |
+| what a body smells of | `Species.smells` (`SmellModality`) | **move** to `Scent` |
+| the pets' dials | `handlingRange`, `biddability`, `feedingStyle` (`Handling`, `Bonded`, `HerdRegistry`) | **move** to `Handling` |
+| what it needs of a water | `habitat`, `habitatByStage`, `fitIn`, `toleranceIn` | **move** to `Habitat` |
+| what you take from it on its schedule | `produces:` on body modules (`Producing`) | **nothing** — already off the species |
+| what pays for its magic | `Species.pays` (no row states it; `lint:scaling` + the dossier read it) | **left on the base**; `Binding` is the bestiary's, not this build's |
+| a kind's own movement word | `movementVerbs` (alpha-places !870, in flight) | **place** on `Gait` when it merges |
+| a trait baseline | none; position decays to zero (`TraitPosition`), seeds are `claim` rows with `archetype` (`DispositionedMixin.seedTraitClaims`, `BehavedMixin.dispositions`) | **reuse** claim seeding for persons (`archetype: species`); **generalize** the estimator with a baseline for animals |
+| the tree's rungs | `Clade` (a `Zone` singleton; kingdoms only) and `Species.kingdom` (a path) | **generalize**: `Clade` gains a parent and the ranks below kingdom; `kingdom` becomes `clade` (the nearest rung) |
+| a name a viewer holds, possibly false | the belief store's `IDENTIFICATION` realm (`typeKnown`, `believedName`), `RECOGNITION` (`knownAs`) | **reuse** both; records gain how the name was learned |
+| what a viewer calls a thing | `Stuff.describeFor` → `RecognitionLogic` (`recognitionOf` → `renderForm`); `Stuff.presentationPhrase` rung 4 (the species) | **generalize** rung 4 to the viewer's rung; no second naming path |
+| the anonymous handle | `Stuff.handlePhrase()` (keyword → job → species → stem) | **cut** the species rung |
+| telling | `introduce` (`IntroduceController`, `SoulMixin.introduceSelf`, `BeliefStoreMixin.learnIdentityOf`), `social.autoIntroduce`, `Mobile.autoIntroduceOnArrival`, the `introduces` brain | **extend** to any living subject and to channels; one sink |
+| marking | `label` + `LabelledMixin` (Garment, `Plant`, arcana's items) | **widen** the host |
+| knowing creatures as a skill | Disciplines (`horticulture`, `stockmanship`), `AdvancementMixin`, derive-on-read bands | **reuse** — one new row, `natural-history` |
+| the reading that competence deepens | instrumentation's ladder (*competence resolves detail, never access*) | **reuse the rule**; identification is the eye rung of it |
+| an image's record | `MediaAsset` (`media_assets`: key, prompt, model, …), `tools/illustrate.ts` (`ILLUSTRATE_SKIP_IMAGE=1` backfill) | **extend** with `depicts`, a recipe and its parent |
+| an image on the wire | `StuffDetailRecord.illustration` (a key) via `DETAIL_FIELDS` | **extend** to `{ key, depicts }` |
+| the playable list | `config/char-gen.yaml` `species:` (`EmbodyController.loadConfig`) | **reuse** (the seam, per the owner) |
+| staging a state | `testharness` (`species`, `trait`, `mind`, `daylight-pin`, `clock-advance`) | **reuse**; one subcommand owed (a competence band) |
+
+**Genuinely new, in short:** `Sentience`, the `Hearing` and `Touch` profiles, `Temperament`, field marks and folk
+names on the tree's rungs, the rung read itself, the known-by-sight list, `depicts` and the recipe.
+
 ## Open questions (for requirements)
 
 1. **How many differences per species?** *Leans few and legible* — one
