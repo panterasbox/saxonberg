@@ -1,5 +1,6 @@
 # MCP slate — one MCP for every agent that reaches the game from outside
 
+> **Maturity:** designed · 2026-12-13 (rulings recorded 11-29; §4 has two small opens)
 > **Status: DESIGNED** — 2026-11-29, out of capital demand ([budget-slate](./budget-slate.md) § *Driving the books*), and
 > folding in [cms-connectors-slate](./cms-connectors-slate.md) Part 2 (the authoring tools, 2026-09-01; promoted to *the
 > primary creator path* 2026-10-04). Nothing is built. Rulings — the owner: *"yes to all"*.
@@ -89,3 +90,28 @@ strategic; strategy-by-proxy is faking*.
 
 1. How the server holds a token, and where it may run (the owner's machine; beside the demo box).
 2. Whether any act wants a server-side confirmation beyond the client's prompt (an offering opening; a sentence).
+
+## 5. Rulings at requirements (owner, 2026-12-13)
+
+1. **`write:source` only with the pen** — a token adds no trust; a code write passes only where the character itself
+   holds title + the wizard flag over the path (settles the conflict with contribution-slate § 7).
+2. **No reporting half** — *"I don't see why the mcp would be in charge of any of this. wouldn't the gameservers
+   authoring service do everything?"* The server's authoring record credits every act that lands through it; the MCP is
+   only a client.
+3. **`run` at any extent the character reaches**, an office's acts marked as the office's (the autopen); a provision on
+   acting through agents is owed to the law, not built now.
+
+## Reuse ledger for the plan (2026-12-13)
+
+| concept | what does it today | this build |
+|---|---|---|
+| who is calling | the session (`AuthMiddleware.requireAuthApi`) | **generalize**: a token is a second way in beside the session, through the same middleware |
+| acting as the character | `CmsSession.runAsSessionPlayer` (needs a loaded Avatar; fails closed otherwise) | **generalize**: a token acts as its character with no game tab |
+| the CMS ops | `CmsApi.listTree/read/write`, `/api/cms/diagnostics` | **reuse** 1:1 for `tree`/`read`/`write`/`diagnostics` |
+| versions | none (`CmsReadResult`/`CmsWriteRequest` carry none; last-write-wins) | **genuinely new**: a version on read, matched on write |
+| CSRF | double-submit tied to the session cookie | a token call carries no cookie → the plan decides the token path's CSRF answer |
+| running a command | the wire harness: cookie → socket → `play <id>` → `cmd()` envelope | **reuse** the envelope loop; **generalize** sign-in beyond `/auth/test-login` |
+| a second connection on one body | multiplexing (`HasInteractiveMixin`) | **reuse** |
+| the record of who wrote | `authoring_events` (`path · author · kind · at`) | **generalize**: the *through an agent, token X* mark |
+| the gate on code | `AccessApi.sourceWriteRefusal` (title + wizard) | **reuse** unchanged under a token |
+| an MCP server | none in the repo | **genuinely new**: the program, beside the game like `packages/wire` |
