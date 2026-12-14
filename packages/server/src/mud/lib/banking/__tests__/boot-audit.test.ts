@@ -251,7 +251,7 @@ describe("⭐⭐ the boot audit (money-sweep D9)", () => {
       const b = new BankCounter();
       b.setCorpoKey("goodkin");
       return b;
-    }, "/world/test/goodkin-bank");
+    }, "/test/goodkin-bank");
     const alice = makeStuffAtPath(() => new Holder(), "/platform/agent/Avatar/alice");
     const asAlice = <T>(fn: () => Promise<T>): Promise<T> =>
       withRootContext(null, "boot-audit.test", () => {

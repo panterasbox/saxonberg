@@ -2925,7 +2925,9 @@ export class EmploymentLogic extends ApiLogic {
       // shift ends whether or not the wage could settle: a shift left open
       // is exactly what a later `clock off` paid the whole absence for.
       if (!actor.isDestroyed()) {
-        if (!actor.isOnShiftFor(employment.organizationPath)) continue;
+        // The shift's own state, re-read after the await (a state check, not
+        // a permission: `isOnShiftFor` is the staff-claim predicate).
+        if (!actor.getEmployment(employment.organizationPath)?.isOnShift()) continue;
         business.endShift(actor as EmployedActor);
       }
       try {

@@ -1086,6 +1086,7 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   // phrases are templates: neither of these reads well as a suffix.
   VisibleMixin: "you can't see {}",
   TangibleMixin: "{} isn't tangible",
+  CashMixin: "{} isn't coin",
 
   // ⭐ A launcher — "you can't shoot with the loaf of bread" beats the
   // generic sentence, because the useful information is what a launcher

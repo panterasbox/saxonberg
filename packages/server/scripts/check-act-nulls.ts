@@ -26,7 +26,7 @@ import { MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
 const REPO_ROOT = join(MUD, "../../../..");
 
 /** Act nulls — measured 2026-11-18 (failure-model W4). */
-export const ACT_NULLS_CEILING = 164; // floor (2026-12-11): fell 169 → 164 — the floor's refusal tests marked @nothing (no refusal = the act may proceed). // master merge (naming overhaul) + organism-biology: both fell, re-pinned at the merged floor.
+export const ACT_NULLS_CEILING = 163; // money-sweep: fell 164 → 163, re-pinned. // floor (2026-12-11): fell 169 → 164 — the floor's refusal tests marked @nothing (no refusal = the act may proceed). // master merge (naming overhaul) + organism-biology: both fell, re-pinned at the merged floor.
 
 const ACT_TYPE = /\b\w*(Refusal|Plan|Answer|Outcome|Choices)\b/;
 

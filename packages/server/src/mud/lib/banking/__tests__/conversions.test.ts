@@ -61,7 +61,7 @@ class Floor extends ContainerMixin(Idea) {
 }
 
 const ALICE = "/platform/agent/Avatar/alice";
-const BANK_PATH = "/world/test/conversions/bank";
+const BANK_PATH = "/test/conversions/bank";
 const zm = (minor: number): Money => Money.of(minor, BankingApi.compactCurrency());
 
 async function as<T>(who: Stuff, fn: () => Promise<T>): Promise<T> {
@@ -264,7 +264,7 @@ describe("⭐⭐ conversions whole or nothing (money-sweep D4)", () => {
   });
 
   it("drive 14: coin not in hand is refused, and nothing moves", async () => {
-    const floor = makeStuffAtPath(() => new Floor(), "/world/test/conversions/floor");
+    const floor = makeStuffAtPath(() => new Floor(), "/test/conversions/floor");
     const purse = alice.getContents().find((c) => MixinApi.isCash(c))!;
     ContainmentApi.move(purse as never, floor as never);
     const refused = await as(alice, () => bank.deposit(purse as never, 5)).catch((e: unknown) => e);
@@ -323,7 +323,7 @@ describe("⭐⭐ the write-off where coin dies (money-sweep D4)", () => {
   });
 
   it("a merge posts none", async () => {
-    const floor = makeStuffAtPath(() => new Floor(), "/world/test/writeoff/floor");
+    const floor = makeStuffAtPath(() => new Floor(), "/test/writeoff/floor");
     const one = await BankingApi.issueCash(floor as never, zm(100));
     const two = await BankingApi.issueCash(alice as never, zm(200));
     ContainmentApi.move(two as never, floor as never); // folds into `one` on arrival
@@ -404,7 +404,7 @@ describe("⭐ coin is spent by value, never clamped (money-sweep PG4(e))", () =>
   });
 
   it("coin that is not yours speaks value in a strict shortfall, never pieces", async () => {
-    const floor = makeStuffAtPath(() => new Floor(), "/world/test/value/floor");
+    const floor = makeStuffAtPath(() => new Floor(), "/test/value/floor");
     const purse = await BankingApi.issueCash(floor as never, zm(2000));
     const dave = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/dave");
     const result = await as(dave, () =>
