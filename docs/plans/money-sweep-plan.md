@@ -856,3 +856,20 @@ Read first, in this order: `docs/requirements/money-sweep-requirements.md` ·
 ## Drive record
 
 *(appended at build time)*
+
+## Master ledger
+
+- master `d5866a63c9..e33b50b3ac` (!857 the floor, 182 commits, 652 files): money files touched — `EmploymentLogic`
+  only (+85, hiring/authority; no settle or wage path). Renamed/removed names (InfluenceApi, ConvictionApi,
+  FloorRegister, participation→consumer, forum collections) — none referenced by this branch's diff. Typecheck clean
+  after the merge. · drive/walk: not yet run · suite: at /finalize · cost: 0. `reset:db` owed before W8's first drive.
+
+## Time to merge (updated 2026-12-13, W0 done)
+
+| remaining step | est. | basis |
+|---|---|---|
+| W1–W7 (seven waves, sequential agents) | ~8–9 h | W0 took 1h15 (two test:near at 6–8 min) |
+| W8 drive + soak file + walk | ~2 h | the table in /build (drive and walk most of an hour each) |
+| lint:family at code-complete | 10 min | /build table |
+→ ≈ 10–11 h to code-complete and the MR; the full suite waits for /finalize. Risk: W6 (persistence) and W4 (many
+  racing sites) are the largest waves.
