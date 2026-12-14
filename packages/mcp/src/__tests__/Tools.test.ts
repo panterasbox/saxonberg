@@ -171,6 +171,14 @@ describe('D15 — run, a question and a long act', () => {
           outcome: { notes: [{ kind: 'prompt-text', label: 'Lock what?', foreground: true }] },
         });
       } else {
+        // ⭐ The game first says the question was answered — a prompt frame
+        // that asks nothing (the MCP drive, step 7b) — then answers.
+        sock.frame({
+          type: 'prompt',
+          frameId: 3,
+          promptId: 'p1',
+          outcome: { notes: [{ kind: 'prompt-dismissed', reason: 'answered' }] },
+        });
         sock.line('You lock the gate.');
         sock.answer();
       }

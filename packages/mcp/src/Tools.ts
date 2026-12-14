@@ -254,8 +254,12 @@ export class Agent {
     const deadline = Date.now() + this.capMs;
     for (;;) {
       if (act.settled) return act.envelope ? 'done' : 'closed';
+      // ⚠ A prompt frame that asks nothing — the game's word that a question
+      // was answered or withdrawn (`prompt-dismissed`) — is not a question:
+      // taken for one, the answer to the real question came back empty and
+      // the next `run` read its lines (the MCP drive, step 7b).
       const prompt = conn.takePrompt();
-      if (prompt) return prompt;
+      if (prompt && Prose.asks(prompt)) return prompt;
       if (!conn.isOpen()) return 'closed';
       const left = deadline - Date.now();
       if (left <= 0) return 'cap';

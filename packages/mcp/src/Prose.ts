@@ -154,6 +154,16 @@ export class Prose {
   }
 
   /**
+   * Does this prompt frame ask something? A question, or a question asked
+   * again because its answer was refused (`prompt-validation-failed`, the
+   * prompt still open); never the word that one was answered or withdrawn
+   * (`prompt-dismissed`).
+   */
+  static asks(prompt: PromptEnvelope): boolean {
+    return prompt.outcome.notes.some((n) => n.kind.startsWith('prompt-') && n.kind !== 'prompt-dismissed' && n.kind !== 'prompt-refresh');
+  }
+
+  /**
    * A question the game asked: its label, and the answers it offers when it
    * offers some, one to a line — what the client shows at an open prompt.
    */
@@ -169,6 +179,8 @@ export class Prose {
         case 'prompt-text':
         case 'prompt-compose':
           return n.label;
+        case 'prompt-validation-failed':
+          return n.message;
         default:
           break;
       }
