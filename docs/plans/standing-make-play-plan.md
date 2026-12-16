@@ -1,24 +1,32 @@
 # Standing — Make and Play — implementation plan
 
-Executes [standing-make-play-requirements](../requirements/standing-make-play-requirements.md) (go-live build list #7).
-**Kind:** feature. **Leads from:** kernel; first consumers are the alpha's own content (the lounge, Dave's Bar, Market
-Street, Saxonberg) and its moderation roles. It makes Make and Play **earn**, as lines on the one standing ledger: Make by
-a rate per unit of play (content and code on separate lines) and by awards the law writes down; Play by milestones, a
-schedule of tropes written in law, and debt. It makes the law's numbers live, reads authorship of packs and code from
-git, binds a **probe** of four clauses to code, gives the Labor House its double majority, rebalances zorkmids against
-the bar, and renames the lounge.
+Executes [standing-make-play-requirements](../requirements/standing-make-play-requirements.md) **as revised 2026-12-16**
+(`a65deea885`; go-live build list #7). **Kind:** feature. **Leads from:** kernel; first consumers are the alpha's own
+content (Pantera's Box Lounge, Dave's Bar, Market Street, Saxonberg) and its moderation roles. It makes Make and Play
+**earn**, as lines on the one standing ledger: Make by a rate per unit of play (content and code on separate lines, a
+provisional meter) and by moderation pay; promised Make is **pledged** before it is minted, under a ceiling; Play by
+milestones, a schedule of tropes written in law, and debt. It makes the law's numbers live, reads authorship of packs
+and code from git through **account links**, binds a **probe** of four clauses to code, has each house count by a
+method cited from law — with the double majority, recusal and liquid delegation — gives the four moderation roles
+their powers, makes a missed deadline lapse, rebalances zorkmids, and renames the lounge.
 
-> ⛔ **Read § Risks & opens first.** Eleven **product gaps** were found at plan time (P16). Three of them stop a drive
-> step as the requirements wrote it (steps 4, 7, 9, 13). They are returned to the owner; nothing here decides them.
+> **Revision 2 (2026-12-16).** The first plan (`635f9f8f99`) found eleven product gaps; the owner ruled on each and the
+> requirements were rewritten. This revision drops executive bounties, the Organization-as-issuer change, *the Gift*
+> and *Standing a Round*, the fourth `occurred` seat, `gitlab_profiles` and the `heads:` house key; and adds pledges,
+> the moderation record as a beat source, account links, counting methods cited from law, `bill recuse`, delegation,
+> the roles' powers and the lapse rule. ⛔ **§ Risks & opens lists what is still open**: two product gaps and one
+> place where the requirements contradict standing repo policy.
 
-Seeding slates: labor-standing-slate § 9c · standing-mint-slate Part 14 · moderation-slate § 25a′ · tropes-slate § 6a ·
-daves-bar-slate § *Prices, wages and ordering* · tech-tree-slate § 6b, § 6d (the `@law` palette and the receipt recorder).
+Seeding slates: labor-standing-slate § 9c (incl. *Pledged standing*) · standing-mint-slate Part 14 · moderation-slate
+§§ 25a′–25a″ · delegation-slate · account-links-slate · agreement-slate (the lapse rule only) · metering-slate (parked)
+· tropes-slate § 6a · daves-bar-slate § *Prices, wages and ordering* · tech-tree-slate § 6b, § 6d · releases-slate
+(the open item).
 
 ---
 
 ## Grounding
 
-Verified 2026-12-16 on `build/standing` at `c527584422` (merged with `origin/master` `9fec6d9886`). Paths are under
+Verified 2026-12-16 on `build/standing` (`a65deea885`; `origin/master` `9fec6d9886` merged, not moved since). Two surveys: the first plan's, and a second for revision 2 (below). Paths are under
 `packages/server/src/mud/` (**S/**) or `packages/content/` (**C/**) unless written in full.
 
 ### Standing today
@@ -116,7 +124,7 @@ Verified 2026-12-16 on `build/standing` at `c527584422` (merged with `origin/mas
   every row carries `seat: {organization, position, label}` and `actorPlayerId`; a `resolve` row carries `resolution`
   and `refers`; a court outcome is a `court` row with `refers` and `court: {case, outcome}` written by `enterCourtImpl`
   (`ModerationLogic.ts:1966`). One writer, `append` (:433); no `afterSave`, no event. `moderation_events` is `reset:
-  keep`. **There is no challenge window of any kind in code or settings.** A court case exists only over a **hold**
+  keep`. There is no challenge window of any kind in code or settings (the requirements no longer use one). A court case exists only over a **hold**
   (`CourtLogic.isHold`), so a dismissal has no route to the court. Grants: `Position.moderates` read by `grantsOf`
   (:295); reach by `reachOf` (:361). Only the Constabulary's two positions carry a grant
   (`C/platform/content/compact/constabulary.yaml:36,56`). ⚠ **The Post's moderator seat and the studio's show-moderator
@@ -167,74 +175,161 @@ Verified 2026-12-16 on `build/standing` at `c527584422` (merged with `origin/mas
   `cellars.ts:124`; `farms.ts:73`; `delves.ts:51`; `consigns.ts:94`). No law row prints a changing number. Tests that
   move: `S/world/lounge/__tests__/bar-content.test.ts:131` (`reward: 30`) and
   `S/platform/thing/__tests__/Tariff.labour.test.ts:56–76` (wage 6). `eternal-city.dirty.wire` and
-  `market-street-rows.test.ts` assert only unchanged values. 12 stale *"(minor units)"* comments (list in W9).
+  `market-street-rows.test.ts` assert only unchanged values. 12 stale *"(minor units)"* comments (list in W11).
 - `saxonberg-lounge`: 130 hits in 86 files (docs 61, wire tests 31, server 21, content 11, root 6), plus the live
   `pack_installs.packId` and every row's `sourcePack` stamp. *The Lounge* as a display string is one value:
   `C/saxonberg-lounge/content/stuff/idea/Locality/the-lounge.yaml` `name: The Lounge`; the client's crumb reads it.
 
+### The second survey (revision 2)
+
+- **Account links** — the three profile classes are `Document`s: `S/lib/identity/{GoogleProfile,TwitchProfile,KickProfile}.ts`
+  (schema docs `packages/server/src/schema/{google,twitch,kick}_profiles.yaml`, each `sandbox: refuse`, **`reset:
+  wipe`**; `users.yaml` is `reset: wipe` too). Tokens are sealed by `EncryptedStringMarshaller` (AES-256-GCM,
+  `TOKEN_ENC_KEY`) only when saved **through the Document**; Google profiles are written by raw `PersistenceManager`
+  save (`Application.ts:537,547`). YouTube is not a provider: its refresh token and channel id sit on `GoogleProfile`
+  (`storeYoutubeStepUp`, `Application.ts:724`). `User.ts:40–46` holds the three foreign keys (string ObjectIds),
+  `profileFieldFor` (:55), `hasAnyProvider` (:169, uncalled). Login: `PassportConfig` verify →
+  `Backend.handleProviderAuth` (:378) → `Application.findOrCreateUserFromProvider` (:465) → `findOrCreate<P>Profile`
+  (:517/:561/:591) → `findOrCreateUser` (:617, `User.find({[fk]: id})`). `AUTH_MODE=test` always mints through Google
+  (`TestHooks.authenticate` :176, `#linkAccounts` :329).
+  **Readers (≈33 source files):** `AuthRoutes.ts` (granted scopes :71, link :315, YouTube step-up :403, reauth :462,
+  unlink :530; `/auth/status` :189 returns configured providers only — **no payload tells the client what is linked**);
+  `backend/TwitchClient.ts:597` (`tokenFor`, refresh); `backend/TwitchRelayReader.ts:184,225,310`;
+  `backend/TwitchStaging.ts`; `StreamLogic.ts` (:312 post, :1192 `resolveCharacter`, :1439 `provenChannel`, :1666
+  `linkedYoutubeLive`, :1936 `linkedAccountOf`, :2245 `followerGrantOf`, :2293 `arrivalKeysOf`); `StandingLogic.ts`
+  (:128 `accountOfIdentity`, :153 `identitiesOf`, :172 `answerOf`, :827 `holdersNamed`); `ModerationLogic.ts` (:2390
+  `resolveSubjectImpl`, :2866 `twitchIdOf`, :2883 `twitchProfileOf`, :2920 `twitchPlan`); `PlayerLogic.ts:324`
+  `accountOfLogin` (→ `OfficeRegistry.ts:376`, `EmploymentLogic.ts:182`, `Authority.ts:129` `kind: account`);
+  `HasInteractive.ts:214` (portrait); `Login.ts:777` (names); `TestHarnessLogic.ts:1414,1517`;
+  `scripts/purge-test-characters.ts`, `wire-world-census.ts:45`; `scripts/__fixtures__/field-meta-golden.json`;
+  the wire baselines `db-performance.baseline.json`, `audience-writes.baseline.json`; `packages/types/src/index.ts:4420–4632`.
+  **Tests:** 22 server unit files (largest `backend/__tests__/Application.providers.test.ts`), 13 wire files that stage
+  links through `test-login linked:{…}`, four e2e files, `SettingsPanel.test.tsx`. No provider catalogue, `provider`
+  kind or `account_links` exists.
+  ⚠ **Repo policy says nothing is ever migrated** (`docs/deployment.md:201–204`, `:381–387`; commit `65a400e375`
+  deleted every migration), and accounts are wiped by the reset — the account-links slate's *"accounts are not wiped
+  nightly"* is false against `ResetPolicy.ts:154–212`. See R-D1.
+  ⚠ A plain Twitch sign-in overwrites the stored tokens **and scopes** with the identity-only grant
+  (`findOrCreateTwitchProfile` :561) — a pre-existing defect the move must not carry over.
+- **The floor** — view `C/platform/content/platform/cmd/governance/bill.yaml` (option `in` at the verb, :64;
+  subcommands `draft file second support oppose drop amend sign veto`), controllers
+  `S/platform/idea/cmd/governance/bill/*.ts` with rows under `C/platform/content/platform/idea/cmd/governance/bill/`.
+  `FloorApi.hold`/`drop` (`S/api/floor.ts:189,194`) → `FloorLogic.hold` (:693) / `drop` (:721) → `VoteApi.cast`/`drop`;
+  a dropped position keeps an answerless `Ballot` row; `veto` (:799) refuses on `VoteApi.everCast` (:817). `countOf`
+  (:1692) builds `HouseCount(positions, roll, rule)`; `housesOf` (:2069) builds `HouseFigures`. `Body.ts:53`
+  `BodyHouse = {key, name, short, roll, weighs, seat}`; `BodyCatalogue.parse` (:52) accepts exactly those house keys
+  (:40) and defaults `weighs` from the roll. Bodies: `C/platform/content/bodies/legislature.yaml`,
+  `C/saxonberg/content/bodies/moderators.yaml`. Elections are a separate verb (`election.yaml`; the ranked cast at
+  `FloorLogic.ballot` :1068) — a bill's position comes only through `hold`. The Prime Minister is not elected in code.
+  The Votes Act has articles 0–4; no delegation article, no by-standing or by-heads provision.
+- **Moderation reach** — `reachOf` (`ModerationLogic.ts:360–368`) returns `realm` for the realm organization and
+  `place:<extent>` nodes otherwise; a channel's node is `channel:<subject path>` and `ModerationNode.covers`
+  (`S/lib/moderation/ModerationNode.ts:92–104`) lets **a place never cover a channel or a relay**. So only the realm
+  grant reaches Help, the floor or a relayed chat today; a relay node is already inside a constable's reach. Help is
+  `C/platform/content/subjects/help.yaml` (`path: /platform/help`, held by the platform pack's `/platform` claim);
+  **no other public chat subject exists** (the floor, the Capital House room and the law subjects are the
+  legislature's). `/platform/help` is a literal in 41 places across 18 files (one content row, 14 server-test lines,
+  3 wire, 13 client-test, 3 e2e, 4 doc); 39 more name it by the word `help`, which resolves by the path's last segment.
+  The Post's organization (`/world/saxonberg/post/idea/saxonberg-post`) holds title to two rooms only
+  (`C/saxonberg/pack.yaml:35–36`).
+- **The studio's seat** — `show-moderator` is cited in `C/saxonberg/content/guild/moderators.yaml:30,62`,
+  `C/saxonberg/content/ads/moderators-guild.yaml:21`, `C/compact-law/content/law/moderators-guild-charter.yaml:60`,
+  the studio's wiki page, `C/saxonberg/src/__tests__/moderators-guild.test.ts`, five server test files
+  (`FrontRoutes.test.ts`, `apply-clock.test.ts`, `hiring-apply.test.ts`, `hiring-seat.test.ts`,
+  `hiring-decide.test.ts`), **`packages/wire/tests/hiring.dirty.wire.test.ts`** (step 15, :725–773, appoints, clocks
+  on and is paid there), **`alpha-places.dirty.wire.test.ts`** (step 10, :730–780), `e2e/tests/hiring-walk.spec.ts`,
+  `FrontBlocks.test.tsx:263` and four docs. It is the only live waged seat that hires guild members.
+- **Offices** — rows `C/platform/content/compact/offices/*.yaml` (12); `OfficeCatalogue.ts:46–78` requires `name`,
+  `branch`, `origin`, a `createdBy` containing `/`; `appointedBy` and `electedIn` are exclusive. The Offices Act's
+  Schedule (`offices-act.yaml:93–148`) ends at S.8. The only legislature organization row is
+  `C/platform/content/compact/legislature/organization/capital-house.yaml`. `lint:openings` holds `hiredBy` ↔
+  `requires.member`.
+- **A claim past its deadline** — `expireStale` (`ContractLogic.ts:509–542`) calls `breachClaim(record, "claim
+  expired", true)` (:455–491): a `breached` row (so a `break` beat and *the Broken Promise*) and a `released-back`
+  row; **nobody is told**. `ContractEvent` has 17 event kinds and no `lapsed`. No term says a deadline binds.
+  `contract-lifecycle.test.ts:305–321` asserts the breach.
+- **The moderation record as a beat source** — `ModerationEvent` carries no `actId`/`causeId` and its `at` is
+  moderation-clock **milliseconds**; every beat source's `at` is game seconds and each stamps the act in its writer
+  from `ExecutionContextApi.getCurrentAct()` (`ContractLogic.ts:158`, `BankingLogic.ts:2504`). `append`
+  (`ModerationLogic.ts:433`) saves through `Document.save()`, so an `afterSave` override fires. ⚠ The class header
+  (:16–19) says *"Nothing in the world reads this record."* — the owner's ruling changes that sentence; measurement.md's
+  A15 (kernel omniscience never becomes diegetic evidence) is untouched, since the beat writes no belief, regard,
+  renown or trait.
+- **The merit award** — `awardImpl` (`StandingLogic.ts:786–821`) writes an `award` line that counts at once; nothing
+  vests.
+
 ### Siblings in flight
 
 `build/species` (touches `NarrativeLogic.fire`'s trait writes), `build/money-sweep` (the matcher queue → `SerialQueue`),
-`reqs/live-ops`. Merge risks only; none builds standing.
+`reqs/live-ops` on build-2 (the deploy pipeline — releases-slate's open item). Merge risks only; none builds standing.
+The **agreements build** follows this one and owns gifts, the `job` rework, boards and executive bounties.
 
 ---
 
 ## ⭐⭐ New substrate
 
-### The reuse ledger (the slates had none — written here)
+### The reuse ledger (the slates carry none — written here)
 
 | concept this build needs | what already does it | verdict |
 |---|---|---|
-| a credit a person can open and a court can reverse | `StandingLine` + `StandingLogic.writeLine`/`reverse` | **reuse** — every credit is a line; no second ledger |
-| standing that fades | `Decay.byHalfLife` (event logs) | **reuse**, applied in the fold |
-| an office-kept chamber | office rows' `keeps:` | **reuse**; Play has no row, which is the refusal |
-| a number the polity sets | `AppSettings` + tiers + `whoSets` | **generalize** — a law-named key is a third answer |
+| a credit a person can open and a court can reverse | `StandingLine` + `StandingLogic.writeLine`/`reverse` | **reuse** — every credit, pledge and release is a line |
+| a promise recorded before it is paid | nothing (searched *pledge · escrow · obligation · vest · pending* in `S/`) | *genuinely new*, as two line kinds |
+| standing that fades | `Decay.byHalfLife` | **reuse**, in the fold |
+| an office-kept chamber | office rows' `keeps:` | **reuse**; Play has no row |
+| a number the polity sets | `AppSettings` + tiers + `whoSets` | **generalize** — a law-named key |
 | a law's text | `law` documents, `FloorLogic` enactment | **reuse**; a reader of provisions is missing |
 | a catalogue of rows citing law | `OfficeCatalogue` | the shape for `LawCatalogue` |
-| a fact that pays | the moderation record, the map's `walked` channel, `contract_events`, the arrival | **reuse** each as a trigger; no new record |
+| a fact that pays | the map's `walked` channel, the moderation record, the arrival | **reuse** each as a trigger |
 | a moral reading of conduct | the trope matcher | **reuse**; one more write, declared in law |
+| a ledger whose saved rows are beats | `BeatSource` (five ledgers) | **reuse** — the moderation record is the sixth |
+| finality of a moderation act | `Sanction.isActiveAt`, the court's case states | **reuse**, as one derived read |
 | who a player is with | `User.playerIds`, `AccountSubjects` | **reuse** through one predicate |
+| an outside account | three profile collections + three `User` keys | **replace** with `account_links` (C2) |
+| a vocabulary nothing writes at runtime | documents + a catalogue (P10) | the shape for providers |
 | who wrote a path | `authoring_events` + `ProvenanceApi.authorOf` | **generalize** to shares; git fills packs |
-| who gets Make for a place | `CreditRouting` | **replace** (deleted, C2) |
-| one row per player per bucket | `LaborEvent` | **reshape** (it has no production rows) |
-| who is acting, and the act | `ExecutionContextApi` roots and continuations | **generalize** — a presence set on the root |
+| who gets Make for a place | `CreditRouting` | **replace** (deleted) |
+| one row per player per bucket | `LaborEvent` | **reshape** |
+| who is acting, and the act | `ExecutionContextApi` roots and continuations | **generalize** — a presence record on the root |
 | seeing every call | the call-security proxy | **reuse** — one flag check |
 | a wall-clock week | `WallTime`, `Program.nextShowAt` | **reuse** |
-| a job that re-arms itself on the wall clock | `ArchiveApi.armNightly` | the shape |
-| a wizard tool that forces a job | `testharness archive-night` | the shape |
-| linking an outside account | `twitch-link`, `Application.linkProvider` | the shape |
+| a self-re-arming wall-clock job; a tool that forces it | `ArchiveApi.armNightly`; `testharness archive-night` | the shapes |
 | a held credit under an unlinked identity | Fund's `twitch:<id>` holders and `--held` | **reuse** (`git:<email>`) |
-| counting a house | `HouseCount` + `HouseRule` | **generalize** the rule argument (floor.md's deferred seam) |
+| how a house counts | `HouseCount` + `HouseRule`; a house's `weighs` | **generalize**; `weighs` is replaced by a cited method |
+| a position on a bill | `Ballot` rows through `VoteApi` | **reuse**; a recusal and a delegation are not ballots |
+| an event on a bill's own record | `BillLedger` events | **reuse** for `recused` |
+| a contract that ends without fault | posting expiry (`reverted`) | the shape for a lapsed claim |
+| who a seat may moderate | `Position.moderates` + `reachOf` | **generalize** `reachOf` to channels under a held extent |
 | generated, committed, lint-checked data | `gen:schema` + `lint:schema` | the shape |
-| posting paid work | the gig board (`ContractApi`) | **reuse**; an Organization issuer is missing |
 
 ### What is new (P1), with P10–P13 per item
 
-| # | item | ledger / *genuinely new* | P10 metadata a document | P11 no caller branches | P12 no synonym | P13 right host |
+| # | item | ledger / *genuinely new* | P10 | P11 | P12 | P13 |
 |---|---|---|---|---|---|---|
-| N1 | **`Law`** value class (`S/lib/governance/Law.ts`) — a `law` document read as provisions: parameters, award clauses, schedule entries, clause weights | *genuinely new*; searched `LawCatalogue`, `parameter`, `articles` — no reader | ✓ a value class over a document | n/a | no — nothing parses provisions | `lib/governance/` holds `Body`, `Office` |
-| N2 | **`LawCatalogue`** (`S/platform/idea/catalogue/LawCatalogue.ts`) | `OfficeCatalogue` shape | ✓ reads documents | ✓ one index | no | `catalogue/` role folder |
-| N3 | **`law()` decorator + `Clause` ids** (`S/lib/security/Law.ts`) | *genuinely new*; designed tech-tree § 6b | n/a (annotation) | ✓ | no — `@hook` is a TSDoc tag, `@Final` gates | the Decorator category's home (sign-off S1) |
-| N4 | **the root's presence set** — `ExecutionContextApi.notePresence` / the root sink | *genuinely new*; nearest are frame metadata (top frame, allowlisted) and `CommandContext` notes (per command, not per root) | n/a | ✓ one sink | no | the root is the execution |
-| N5 | **`StandingWeek`** value class (`S/lib/standing/StandingWeek.ts`) | over `WallTime` | n/a | ✓ | no — `WallTime` has no "week closing at" | `lib/standing/` |
-| N6 | **`AuthorshipProjection`** (`S/platform/idea/catalogue/AuthorshipProjection.ts`) — the generated shares, read at boot | *genuinely new* | the data is a generated JSON file, never an Idea with rows | ✓ `ProvenanceApi.sharesOf` | replaces `CreditRouting` | catalogue singleton behind `ProvenanceApi` |
-| N7 | **`GitlabProfile`** (`S/lib/identity/GitlabProfile.ts`, collection `gitlab_profiles`) | the `TwitchProfile`/`KickProfile` family (P19 below) | ✓ a Document | ✓ | no | identity |
-| N8 | **StandingLine kinds** `draw`, `trope`, `close`; fields `rule act week parts debt debtPaid fades` | generalizes the line | ✓ | ✓ one `writeLine` | no | the ledger's record |
-| N9 | **the fold's decay, debt and once-set** (`LedgerFold`) | generalizes | n/a | ✓ | no | the fold |
-| N10 | **the play bucket** — `LaborEvent` reshaped: one row per (account, bucket) with presence | reuse | ✓ | ✓ | no | the labor log |
-| N11 | **beat `resolve`** (vocabulary v2) | *genuinely new* beat; searched the 14 — none reads a resolved report | ✓ `Beat.ts` vocabulary | ✓ | no | the beat vocabulary |
-| N12 | **trope `digest`**, cast test `distinctFrom`, `give` look-back | generalizes the matcher grammar | ✓ row fields | ✓ | no | `Trope` / `TropeCatalogue` |
-| N13 | **`HouseRule.heads`**, a house row's `heads:`, a seconded bill's stamped method | floor.md's *a house's own counting method* seam | ✓ body document data | ✓ `HouseCount` decides | no | the count's rule |
-| N14 | scripts **`gen-authorship.ts`**, **`gen-laws.ts`**, **`check-laws.ts`** (`lint:laws`) | `gen-schema` / `check-*` shapes | — | — | — | `packages/server/scripts/` |
-| N15 | **`lawTest`** (test helper, `S/lib/security/__tests__/lawTest.ts`) | *genuinely new* | — | — | — | tests |
-| N16 | `testharness close-week`; `ContractRecord.standing`; an Organization as gig issuer | `archive-night` shape; reuse | ✓ | ✓ `resolveIssuer` decides | no | the harness; the contract |
+| N1 | **`Law`** value class (`S/lib/governance/Law.ts`) — a `law` document read as provisions: parameters, award clauses, schedule entries, counting methods, clause weights | *genuinely new*; no reader of provisions exists | ✓ over a document | n/a | none | `lib/governance/` holds `Body`, `Office` |
+| N2 | **`LawCatalogue`** (`S/platform/idea/catalogue/LawCatalogue.ts`) | `OfficeCatalogue` shape | ✓ | ✓ | none | `catalogue/` |
+| N3 | **`law()` decorator + `LawClause` ids** (`S/lib/governance/LawBinding.ts`) | *genuinely new*; tech-tree § 6b; **the new module category the owner signed off** | n/a | ✓ | not `@hook`, not `@Final` | the category's one file |
+| N4 | **the root's presence record** — `ExecutionContextApi.notePresence` + a root sink | *genuinely new*; frame metadata is top-frame and allowlisted, `CommandContext` notes are per command | n/a | ✓ one sink | none | the root is the execution |
+| N5 | **`StandingWeek`** (`S/lib/standing/StandingWeek.ts`) | over `WallTime` | n/a | ✓ | `WallTime` has no "week opening at" | `lib/standing/` |
+| N6 | **`AuthorshipProjection`** (`S/platform/idea/catalogue/AuthorshipProjection.ts`) | *genuinely new*; replaces `CreditRouting` | a generated file, never an Idea with rows | ✓ `ProvenanceApi.sharesOf` | none | behind `ProvenanceApi` |
+| N7 | **`AccountLink`** (`S/lib/identity/AccountLink.ts`, collection `account_links`) | replaces three classes and three collections | ✓ a Document | ✓ login resolves one way for every provider | none | identity |
+| N8 | **`provider` document kind + `ProviderCatalogue`** | *genuinely new*; account-links § 3 | ✓ documents — **not** Idea rows at `/platform/idea/provider/…` as the slate sketched (P10, `lint:data-ideas`) | ✓ | none | `catalogue/` |
+| N9 | **StandingLine kinds** `draw`, `trope`, `pledge`, `release`, `close`; fields `rule act week body parts debt debtPaid fades` | generalizes the line | ✓ | ✓ one `writeLine` | none | the ledger's record |
+| N10 | **the fold's decay, debt, paid-once set and pledge book** (`LedgerFold`) | generalizes | n/a | ✓ | none | the fold |
+| N11 | **the play bucket** — `LaborEvent` reshaped: one row per (account, bucket), holding each act's raw facts | reuse | ✓ | ✓ | none | the labor log |
+| N12 | **beat `resolve`** (vocabulary v2); **`ModerationEvent` as a `BeatSource`** with `actId`, `causeId`, `gameAt` | the `BeatSource` family | ✓ | ✓ | none | the record's own row |
+| N13 | **trope `digest`** (derived, for the schedule's pin) | generalizes `TropeCatalogue.parse` | derived, not a field | ✓ | none | `Trope` |
+| N14 | **a house's `counts:`**; `HouseRule.method`; a seconded bill's stamped method | floor.md's *a house's own counting method* seam; **replaces `weighs`** | ✓ body data citing law | ✓ `HouseCount` decides | none | the count's rule |
+| N15 | **`Delegations`** value class (`S/lib/governance/Delegations.ts`) + the `delegations` document kind (one per body) | *genuinely new*; searched *delegat · proxy · follow* — nothing in code or law | ✓ a document | ✓ the count asks one resolver | not a ballot | governance |
+| N16 | BillLedger event **`recused`**; ContractEvent **`lapsed`** | reuse of each record's event list | ✓ | ✓ | `lapsed` is not `breached` — that is the point | each record |
+| N17 | scripts **`gen-authorship.ts`**, **`gen-laws.ts`**, **`check-laws.ts`** (`lint:laws`), **`move-account-links.ts`** | `gen-schema` / `check-*` shapes | — | — | — | `packages/server/scripts/` |
+| N18 | **`lawTest`** test helper; `testharness close-week`, `bucket-roll` | *genuinely new*; `archive-night` shape | — | — | — | tests; the harness |
 
-**No new Api, no new logic singleton, no new mixin, no new hook, no new event.** Every static lands on `StandingApi`,
-`ProvenanceApi`, `AppApi`, `ExecutionContextApi`, `ModerationApi` or `ContractApi`. One new collection (`gitlab_profiles`).
+**No new Api, no new logic singleton, no new mixin, no new hook, no new event.** New statics land on `StandingApi`,
+`ProvenanceApi`, `AppApi`, `ExecutionContextApi`, `ModerationApi` and `FloorApi`. One new collection
+(`account_links`, replacing three). One new module category (`lib/governance/` decorators), signed off.
 
-**P17 (events):** none added. The first walk, a stood resolution, a court reversal and a settled bounty each reach
-`StandingApi` by a direct, gated call from the one object whose state moved. `CommandDispatchedEvent` is not
-re-subscribed (D6).
+**P17 (events):** none added. The first walk, a resolution, a court outcome and a link each reach their consumer by a
+direct, gated call or by the row's own save. `CommandDispatchedEvent` is not re-subscribed.
 
 ---
 
@@ -244,176 +339,206 @@ re-subscribed (D6).
 
 | static | on | gate | not P1/P12/P13 because |
 |---|---|---|---|
-| `fact(fact: StandingFact): Promise<void>` — a recorded fact that may pay (`first-arrival`, `first-walk`, `report-stood`, `contract-settled`) | `StandingApi` | `AnyOf(FromModule Avatar ∧ own account, FromModule NavigationLogic, FromModule ModerationLogic, FromModule ContractLogic)` | replaces `grant` (deleted); one door for every statutory trigger |
-| `undo(act: string): Promise<void>` — reverse every line whose `act` is this reference | `StandingApi` | `FromModule ModerationLogic` | `reverse` is an office's act by line number; this is a source record undone |
+| `fact(fact: StandingFact): Promise<void>` — `first-arrival`, `first-walk`, `report-resolved` | `StandingApi` | `AnyOf(FromModule Avatar ∧ its own account, FromModule NavigationLogic, FromModule ModerationLogic)` | replaces `grant`; one door for every statutory trigger |
+| `settled(act: string, outcome: 'stands' \| 'lifted'): Promise<void>` | `StandingApi` | `FromModule ModerationLogic` | mints or releases a pledge, or reverses a Play line, by the act that caused it; `reverse` is an office's act by line number |
 | `tropeMatched(match: TropeMatch): Promise<void>` | `StandingApi` | `FromModule NarrativeLogic` | the fourth write of `fire`, declared in law |
-| `played(account, actor, presence): void` — the root sink | `StandingApi` | `FromModule ExecutionContextApi` (the sink's installer) | the draw's one input |
-| `closeWeek(week?: string): Promise<StandingAnswer>` | `StandingApi` | `AnyOf(system schedule, FromModule TestHarnessLogic)` | the weekly pass |
-| `receipt(line: string): Promise<StandingAnswer>`, `awards(opts)`, `debtOf(subject)` | `StandingApi` | none at the Api; the logic checks holder/public (as `ledger` does) | reads |
-| `terms(chamber)`, `ledger(which, chamber?)`, `lines(who, chamber?)` | `StandingApi` | unchanged | widened, same statics |
-| `sharesOf(path): CreditShare[]` | `ProvenanceApi` | none (authorship is public) | replaces `CreditRouting.resolve` |
-| `stageSharesForTest(path, shares)` | `ProvenanceApi` | `@TestOnly` | the drive's step 12 |
-| `notePresence(kind: 'place'\|'thing'\|'text'\|'clause', key: string): void`; `installRootSink(fn)` | `ExecutionContextApi` | `notePresence`: framework frame-mutator allowlist + `CommandGiver`, `SecurityApi`, `ReadController`, `WikiReadController`; `installRootSink`: `BootstrapManager` | no per-root accumulator exists |
-| `lawFor(key): string \| null` (the citation of the provision that sets a key) | `AppApi` | none | `whoSets`'s third answer |
-| `stoodSince(sinceMs, untilMs)` | `ModerationApi` | `FromModule StandingLogic` | a derived read of the record's own rows |
+| `played(account, actor, facts): void` | `StandingApi` | the root sink's installer only | draw's one input |
+| `closeWeek(week?: string)` | `StandingApi` | `AnyOf(system schedule, FromModule TestHarnessLogic)` | the weekly pass |
+| `receipt(line)`, `awards(opts)`, `pledges(body?)`, `debtOf(subject)` | `StandingApi` | none at the Api; the logic checks holder/public, as `ledger` does | reads |
+| `terms(chamber)`, `ledger(which, chamber?)`, `lines(who, chamber?)`, `award(…)` | `StandingApi` | unchanged | widened |
+| `sharesOf(path): CreditShare[]`; `stageSharesForTest` (`@TestOnly`) | `ProvenanceApi` | none (authorship is public) | replaces `CreditRouting.resolve` |
+| `notePresence(kind, key)`; `installRootSink(fn)` | `ExecutionContextApi` | the frame-mutator allowlist + `CommandGiver`, `SecurityApi`, `ReadController`, `WikiReadController`; `BootstrapManager` | no per-root accumulator exists |
+| `lawFor(key): string \| null` | `AppApi` | none | `whoSets`'s third answer |
+| `finalityOf(entries: number[])` → `'stands' \| 'lifted' \| 'pending'` each | `ModerationApi` | `FromModule StandingLogic` | a derived read of the record and the docket |
+| `recuse(which, houses, inBody?)`, `delegate(who, houses, inBody?)`, `undelegate(houses, inBody?)`, `delegations(inBody?)` | `FloorApi` | as `hold` (the actor is the execution context's; the Compact-character lock) | new acts beside `hold`/`drop` |
+| `sameAccount(a, b): Promise<boolean>` | `CompactApi` | `FromModule StandingLogic` | `accountOf` is module-private (C6) |
 
-`grant`, `regrant`, `participationOf`, `laborOf`, `append`, `recompute`, `eventsFor`, `fundLine` leave `StandingApi`
-(§ Retired). ⚠ `lint:lib-statics` / `lint:object-verbs`: `played` takes strings, not a world object.
+`grant`, `regrant`, `participationOf`, `laborOf`, `append`, `recompute`, `eventsFor`, `fundLine` leave `StandingApi`;
+`PlayerApi.accountOfLogin` keeps its signature over `AccountLink`.
 
 ### Mixin methods
 
-**None.** Nothing is added to `Avatar`, `Character`, `Persona`, `Citizen` or `Employed`. A milestone's announcement
-and a debt's are sent by `StandingLogic` through `MessageApi.scene(body).toSelf(…)` to the acting body when it is in
-the world. `Avatar.recordFirstArrival` changes one call (`StandingApi.grant` → `StandingApi.fact`).
+**None.** Nothing is added to `Avatar`, `Character`, `Persona`, `Citizen` or `Employed`. A milestone's line, a debt's
+and a lapse's are sent by the logic that found them through `MessageApi.scene(body).toSelf(…)` when the body is in
+the world. `Avatar.recordFirstArrival` changes one call.
 
 ### Protocols
 
-None new. `BeatSource` gains no implementer (D12).
+`BeatSource` gains one implementer (`ModerationEvent`). Nothing new.
 
 ### Value classes
 
 | class | concept | built by |
 |---|---|---|
-| `Law` + its provision types (`LawParameter`, `AwardClause`, `ScheduleEntry`) | a law document read as provisions | `LawCatalogue.parse` |
-| `StandingWeek` | a real-time week closing at a zoned weekday and hour: `of(ms, closes)`, `key`, `startMs`, `endMs`, `next()` | `StandingLogic` |
-| `Band` (existing) | gains the four new words in `BandName`; thresholds passed per chamber | unchanged |
-| `HouseCount` (existing) | `headsFor`, `headsAgainst`, `carriesByStanding()`, `carriesByHead()` | unchanged constructors |
+| `Law` + `LawParameter`, `AwardClause`, `ScheduleEntry`, `CountingMethod` | a law document read as provisions | `LawCatalogue.parse` |
+| `StandingWeek` | a real-time week opening at a zoned weekday and hour, named by its opening date | `StandingLogic` |
+| `Delegations` | one body's delegation rows; `resolve(positions, recused, roll, cap)` → the ballots that count, who carries whom, what counted for nothing | `FloorLogic.countOf` |
+| `Band` | four new words; thresholds passed per chamber | unchanged |
+| `HouseCount` | `headsFor`, `headsAgainst`, `carriesByStanding()`, `carriesByHead()`, `failedBy()` | unchanged constructors |
 
 ### Documents, kinds and catalogues
 
-- **`law` kind** gains typed provision blocks (the *"typed clauses arrive with the first statute that needs one"* of
-  `law.yaml:36`): `award:` and `trope:` beside `parameter:`, and `weight:` on a provision a binding cites. Documents,
-  not Ideas (P10): nothing writes them at runtime but enactment.
-- **`LawCatalogue`** reads **only** the Compact body's laws root (`/compact/law/**`), resolved through the body
-  document, never any body's (P29).
-- **`trope` kind**: `cast.<role>.distinctFrom`; the derived `digest` is not a field.
-- **`body` kind**: a house may carry `heads: { floor: <setting key> }`.
+- **`law` kind** — typed provision blocks (the *"typed clauses arrive with the first statute that needs one"* of
+  `law.yaml:36`): `award:`, `trope:`, `counting:` beside `parameter:`, and `weight:` on a provision a binding cites.
+- **`LawCatalogue`** reads the Compact body's laws root for parameters, awards and the schedule (P29). A counting
+  method resolves in the **citing body's own** laws root, then the Compact's — it governs only that body's count.
+- **`provider` kind** (platform pack, `content/providers/{google,twitch,kick,youtube,gitlab}.yaml`): `name`, `proofs`,
+  `oauth` (endpoints, id field, an optional verified-emails endpoint), `purposes`. Documents, not Ideas (P10).
+- **`delegations` kind** — one document per body at `<body path>/delegations`.
+- **`body` kind** — every house carries `counts: <leaf>/<id>`; `weighs` is retired.
+- **`subject`** — Help moves packs and path (D41).
 
 ### Fields, per host — and how many rows leave them empty (P2's quiet form, P6)
 
 | field | host | collection · reset | empty on |
 |---|---|---|---|
-| `rule` (citation + law version), `act`, `week` | `StandingLine` | `standing_ledger` · keep | every Fund gift/match/post line (all of today's rows); set on every line this build writes |
-| `parts` | `StandingLine` | same | all but `draw` lines (two per author per week) |
+| `rule`, `act`, `week` | `StandingLine` | `standing_ledger` · keep | every Fund gift/match/post line; set on every line this build writes |
+| `body` | `StandingLine` | same | all but `pledge` lines |
+| `parts` | `StandingLine` | same | all but `draw` lines |
 | `debt`, `debtPaid` | `StandingLine` | same | all but Play `trope` lines that record or pay debt |
-| `fades` | `StandingLine` | same | absent = by stock; stated `false` only on the membership line (one per account) |
-| `places things texts clauses account` | `LaborEvent` | `labor_events` · **wipe** | none — every row has a place |
-| `standing: {stock, units}` | `ContractRecord` | `contracts` | every contract but an executive bounty (**P2 flag F3**) |
-| `methods` | a bill's `SecondedEvent` (`S/lib/governance/BillLedger.ts:58`) | the bill's document | bills of bodies with no `heads` house |
-| `heads` | a house in a `body` document | content | 3 of the 4 shipped houses (**P2 flag F2**) |
-| `gitlabProfileId` | `User` | `users` · wiped with accounts | every account that never links GitLab (**P2 flag F1**) |
-| `gitlabId username emails linkedAt` | `GitlabProfile` | `gitlab_profiles` · as `twitch_profiles` | none |
+| `fades` | `StandingLine` | same | absent = by stock; `false` only on the membership line |
+| `account`, `paths`, `acts` | `LaborEvent` | `labor_events` · **keep** (was wipe — the raw facts must outlive the night; D8) | none |
+| `actId`, `causeId`, `gameAt` | `ModerationEvent` | `moderation_events` · keep | none on rows written from now; absent on old rows (read as no beat) |
+| `userId provider externalId handle displayName profileUrl avatarUrl proof purposes grants status` | `AccountLink` | `account_links` · wipe (as `users`) | `grants` empty on a link no purpose needs a token for |
+| `counts` | a house in a `body` document | content | **none — every house states it** |
+| `methods` | a bill's `seconded` event | the bill's document | none on bills seconded from now |
+| `recused` events | a bill's ledger | the bill's document | bills nobody recuses from |
+| `rows` | a body's `delegations` document | documents | — |
 
-⚠ **P6 dependency:** `standing_ledger` (keep) holds lines keyed on character identity paths, and `users` is wiped when
-the nightly reset is on — the shipped merit award's exposure, now every Play and award line's. Draw lines for a linked
-author are keyed the same way. See R3.
+`User` **loses** `googleProfileId`, `twitchProfileId`, `kickProfileId` and gains nothing. `ContractRecord` and
+`Ballot` are untouched. ⚠ **P6 dependencies:** `standing_ledger` and `labor_events` (keep) hold account-derived keys
+while `users` and `account_links` are wiped when the nightly reset is on (R3); a body's `delegations` document
+outlives the accounts in it — the count ignores a row whose account is off the roll.
 
 ### Retired (C2 — deleted in this build)
 
-- `ConsumerEvent`, `ConsumerStanding`, `LaborStanding`; collections `consumer_events`, `consumer`, `labor` (schema docs
-  removed, `gen:schema` rerun); `ConsumerLogic` except the dispatch lock, which moves to `LaborLogic` (the file is
-  deleted); `S/platform/idea/standings/{ConsumerStandings,LaborStandings}.ts`.
-- `CreditRouting` and its test; `GRANT_WEIGHT`; the `engagement × renown` projection; `STOCK_LEVEL.consumer:'character'`.
+- `GoogleProfile`, `TwitchProfile`, `KickProfile`; collections `google_profiles`, `twitch_profiles`, `kick_profiles`;
+  `User`'s three foreign keys, `profileFieldFor`, `hasAnyProvider`; the wire types' profile interfaces.
+- `ConsumerEvent`, `ConsumerStanding`, `LaborStanding`; collections `consumer_events`, `consumer`, `labor`;
+  `ConsumerLogic` (its dispatch lock moves to `LaborLogic`); `S/platform/idea/standings/{ConsumerStandings,LaborStandings}.ts`.
+- `CreditRouting`; `GRANT_WEIGHT`; the `engagement × renown` projection; `STOCK_LEVEL.consumer: 'character'`.
 - `StandingApi.grant`, `regrant`, `participationOf`, `laborOf`, `append`, `recompute`, `eventsFor`, `fundLine`;
-  `StandingLogic.withAwards*`; `TestHarnessLogic`'s labor/consumer append (:572, :590).
-- Settings `participation.bucketSeconds`, `participation.decayHalfLife` (file `participation.yaml`); their
-  `AppSettingKeys`; the three chamber readers of `influence.bandThresholds` (**the key stays, renown's alone** — C5).
-- Reason rows `standing-play-grant`, `standing-make-none`.
+  `StandingLogic.withAwards*`; `TestHarnessLogic`'s labor/consumer append.
+- Settings `participation.*` and their keys; the three chamber readers of `influence.bandThresholds` (the key stays,
+  renown's alone).
+- `BodyHouse.weighs` and its `BodyCatalogue` default.
+- The studio's `show-moderator` position; the guild's `hiredBy` line for it; the ad's choice; the charter's mention.
+- `C/platform/content/subjects/help.yaml` (moved).
+- Reason rows `standing-play-grant`, `standing-make-none`; `ModerationEvent`'s *"nothing in the world reads this
+  record"* sentence.
 - Standing Act arts. 1.1–1.4, 3.1's participation half, 4.1; S.1's participation key, S.3.
+- The breach on a claim's expiry (`breachClaim`'s `lapsed` parameter).
 
 ### The command layer
 
 | sheet row | view | controller | code |
 |---|---|---|---|
-| `standing` | `standing.yaml` (bare) | `StandingController` | three `standingForHost` reads + `debtOf`; one reason row per line |
-| `standing --ledger [--chamber]` | option `chamber` (string) | `StandingController` | `StandingApi.ledger('ledger', chamber)` |
-| `standing --held` | unchanged | same | the fold's `git:<email>` holders join the held list |
-| `standing receipt <#line>` | new subcommand `receipt`, arg `line` | `standing/StandingReceiptController` | `StandingApi.receipt`; pushes the `receipt` card |
-| `standing awards [--chamber] [--week]` | new subcommand `awards` | `standing/StandingAwardsController` | `StandingApi.awards` |
-| `standing terms [make\|fund\|play]` | existing subcommand | `StandingTermsController` | `StandingApi.terms` widened |
-| `standing award make …` | unchanged | unchanged | `awardImpl` reads the allowance cap first |
-| `standing lines <who…>` · `reverse` | `lines` gains option `chamber` (the transcript uses it) | unchanged | Play refused by `keeps('play')` finding no office |
-| `config` | unchanged | `ConfigSetController` | `AppLogic.setSetting`'s chain gains the law check first |
-| the account page | — | — | `SettingsPanel.tsx` + `/auth/gitlab/link` |
-| a bill's count line | — | — | `HouseFigures` + `floorWords.ts` |
+| `standing` | `standing.yaml` (bare) | `StandingController` | three host reads + `debtOf`; one reason row per line |
+| `--ledger [--chamber]` | option `chamber` | same | `StandingApi.ledger` |
+| `--held` | unchanged | same | `git:<email>` holders join the held list |
+| `standing receipt <#line>` | subcommand `receipt` | `standing/StandingReceiptController` | `StandingApi.receipt`; the `receipt` card |
+| `standing awards [--week]` | subcommand `awards` | `standing/StandingAwardsController` | `StandingApi.awards` |
+| `standing pledges [<body>]` | subcommand `pledges` | `standing/StandingPledgesController` | `StandingApi.pledges` |
+| `standing terms [chamber]` | existing | `StandingTermsController` | widened |
+| `standing award make …` | unchanged | unchanged | `awardImpl` writes a `pledge`, or refuses with what is left |
+| `standing lines` · `reverse` | `lines` gains option `chamber` | unchanged | Play refused; a `pledge` reverses as a `release` |
+| `bill recuse <n> [<house>…]` | subcommand `recuse` (`agents: refused`, as `support`) | `bill/BillRecuseController` | `FloorApi.recuse` |
+| `bill delegate <who> [<house>…]` · `--clear` | subcommand `delegate`, option `clear` | `bill/BillDelegateController` | `FloorApi.delegate` / `undelegate` |
+| `bill delegates` | subcommand `delegates` | `bill/BillDelegatesController` | `FloorApi.delegations` |
+| `bill <n>` | unchanged | `BillListController` | `HouseFigures` widened |
+| `config` | unchanged | `ConfigSetController` | the law check runs first in `AppLogic.setSetting` |
+| `job abandon` | unchanged | unchanged | — |
+| the account page | — | — | `SettingsPanel.tsx`, one list from `/auth/status` |
 
-Controllers stay IO (P5): every refusal is `{ok:false, reason, facts}` from `StandingLogic`, worded by a reason row.
-`lint:view-keys`, `lint:command-views`, `lint:subcommand-words`, `lint:reason-rows` apply.
+Controllers stay IO (P5). `lint:view-keys`, `lint:command-views`, `lint:subcommand-words`, `lint:one-word`,
+`lint:reason-rows`, `lint:controller-rows` apply. `--in` is already in scope for every `bill` subcommand.
 
 ### Names — checked
 
-`receipt` collides with `S/lib/storage/Receipt.ts` (a storage charge) and the *physics receipt* (tech-tree § 6d): the
-subcommand word is the requirements'; in code the read is `StandingLogic.receiptOf` and no class is named `Receipt`.
-`draw` (Make) vs `house draw` (banking): the line kind is `draw`, never a verb. `awards` vs `award`: sibling
-subcommands by design. `Clause` (the binding ids) vs `S/lib/employment/Clause.ts` (a contract clause): the new const is
-**`LawClause`**. `resolve` (beat) vs moderation's `resolve` kind: the same act, deliberately the same word.
+`receipt` vs `S/lib/storage/Receipt.ts`: no class is named `Receipt`; the read is `StandingLogic.receiptOf`.
+`pledge` — free (grep). `draw` vs `house draw`: a line kind, never a verb. `LawClause` (the binding ids) vs
+`S/lib/employment/Clause.ts`. `Law.ts` (the value class) vs the decorator: the decorator's file is `LawBinding.ts`.
+`Delegations` vs `EmploymentApi`'s `reportsTo` — unrelated. `lapsed` — also a court case state (`Case.ts:39`) and a
+`CourtOutcome`; here it is a `ContractEvent` kind, the same word for the same idea. `provider` — also
+`GroupProvider`; the kind's catalogue is `ProviderCatalogue`, and no class is named `Provider`.
 
 ---
 
 ## ⭐⭐ A shared mechanism changed — the consumer census
 
-**1. The standing ledger and `StandingApi`** (grep, 2026-12-16):
+Five mechanisms change; each consumer has a drive step or a named regression run.
 
-| consumer | reads | touched by | drive step |
-|---|---|---|---|
-| `StandingController` + six subcommand controllers | everything | W1, W7 | 1, 14, 15, 17 |
-| `ProfileLogic.selfDigest` (`score`) :455, :463 | labor host standing, consumer band | W1 | 1 (`score` beside `standing`) |
-| `Avatar.ts:659,683` subscribable `playStanding`/`makeStanding` → `Shelf.tsx:303,311` | bands | W1 | the walk |
-| `Login.ts:629,709,714,732` roster → `CharacterSelect.tsx:595–640` | account standing | W1 | 18 (restart, character select) |
-| `VoteLogic.readRoll` :476 → `rollOf` — **all three houses** | scalars | W1, W8 | 16 |
-| `FloorLogic.weighsSomewhere` :2236, `revision()` :1552 | any stock | W1 | 16 |
-| `StreamLogic.ts:2099,2533` (`recordGift`, ticker) | Fund | untouched; fold changes under it | regression test, no drive step (Fund's own drive is `capital-faucet`'s — the fold change touches what it exercises: **re-run its wire file once**) |
-| `FrontRoutes.ts:131` + `Terms.tsx` | `terms('fund')` | W1 (signature kept) | 15 |
-| `CompactLogic.ts:252,255`, `Application.ts:712` | `regrant`, `accountChanged` | W1, W5 | 18 |
-| `api/record.ts:278` `refoldLedger` | the fold | W1 | 18 |
-| `TestHooks.ts:862,1111`, `TestAuthRoutes`, wire `stageStanding` | staged figures | kept | 16 |
-| `packages/rodney/src/scenes/live/panels.tsx`; e2e `floor-walk`, `selfview`, `first-hour-walk` | words | W1 | the walk + those specs at the sweep |
+**1. The standing ledger and `StandingApi`**
 
-**2. The Labor House count** — `HouseCount` constructors: `VoteLogic.houseCount` :443, `FloorLogic.countOf` ~:1692;
-`ruleOf` :2465; `housesOf` :2069 → `HouseFigures` (`packages/types/src/index.ts` ~:3215) → `floorWords.ts`
-(`docketHouseLine` :152, `billHouseLine` :215), `GovernPage.tsx:134`, `BillPanel.tsx:130`, `BillListController.ts:175`.
-The Moderators' Guild's one house counts by heads through the same class and must be unchanged (unit test + drive 16
-reads a guild bill's line once).
+| consumer | touched by | drive step |
+|---|---|---|
+| `StandingController` + subcommand controllers | W1, W3, W9 | 1, 11, 15, 20 |
+| `ProfileLogic.selfDigest` (`score`) :455, :463 | W1 | 1 |
+| `Avatar.ts:659,683` → `Shelf.tsx:303,311` | W1 | the walk |
+| `Login.ts:629,709,714,732` → `CharacterSelect.tsx:595–640` | W1 | 22 |
+| `VoteLogic.readRoll` :476 → `rollOf` — all three houses | W1, W10 | 16 |
+| `FloorLogic.weighsSomewhere` :2236, `revision()` :1552 | W1 | 16 |
+| `StreamLogic.ts:2099,2533` (`recordGift`, the ticker) | the fold and `answerOf` change under it (W1, W6) | **re-run `capital-faucet.dirty.wire` once after W6** |
+| `FrontRoutes.ts:131` + `Terms.tsx` | W1 | 15 |
+| `CompactLogic.ts:252,255`, `Application.ts:712` | W1, W6 | 14, 22 |
+| `api/record.ts:278` `refoldLedger` | W1 | 22 |
+| `TestHooks`, `TestAuthRoutes`, wire `stageStanding` | kept | 16 |
+| `packages/rodney/…/panels.tsx`; e2e `floor-walk`, `selfview`, `first-hour-walk` | W1 | the walk; those specs at the sweep |
 
-**3. P28 — every producer of "a body has Play standing".** Today: the grant, and `renown × participation`. After: the
-membership line, milestones, schedule lines. `regrant` (the Compact character changed) is deleted because lines are
-held by the **account's Compact identity at write time**: W1 must show what a changed Compact character does — the
-fold's `answers` re-derive at `accountChanged`, as Fund's do.
+**2. How a house counts** — `HouseCount` constructors (`VoteLogic.houseCount` :443, `FloorLogic.countOf` :1692);
+`ruleOf` :2469; `housesOf` :2069 → `HouseFigures` (`packages/types/src/index.ts:3216`) → `floorWords.ts`
+(`docketHouseLine` :152, `billHouseLine` :215), `GovernPage.tsx:134`, `BillPanel.tsx:130`, `BillListController.ts:175`;
+`BodyCatalogue.parse` and both shipped body rows; `bindTitle` :2405. The Moderators' Guild's heads house must count
+exactly as before (unit test; `floor.dirty.wire`'s guild steps **re-run once after W10**). `veto`'s `everCast` (:817)
+— step 17 (a recusal keeps it) and a unit test (a delegation costs it).
 
-**4. The mixin/walk rule:** no host gains a composition. **5. P20:** no value moves off a row.
+**3. How login resolves an account** — the ≈33 files in § Grounding. Drive step 14; the 13 wire files that stage
+links go through the one harness seam (`packages/wire/src/harness/session.ts`, `TestHooks.#linkAccounts`), which W6
+rewrites — **re-run `capital-faucet`, `moderation-go-live`, `hiring`, `broadcast`, `stream-arrival`, `court`,
+`alpha-places` once after W6** (each stages a link; that is the overlap).
 
-**6. P26 — tests that build paths from pieces under a moved folder** (W10): grep `saxonberg-lounge` literal (130 hits,
-listed above) **and** the segments `"lounge", "thing"` / `join(CONTENT, …"lounge"` — the server tests under
-`S/world/lounge/__tests__/` (six files) and `scripts/check-location-classes.ts:501` compose the pack directory; each is
-read and rewritten in W10.
+**4. The moderation record** — its readers: the queue, the public log (`conduct log`, `PublicModerationRow`), the
+sanction fold (`foldActs` :450), the court (`CourtLogic`), `ModerationApi`'s reversal rates. New fields are additive;
+no entry number is consumed (no new row kind). Drive 8–10; `moderation-go-live.dirty.wire` re-run under 3.
+**`reachOf`'s new leg** — every organization holding title now also reaches channels whose subject path lies under an
+extent it holds. Census of subjects under a non-Compact extent today: **none** (grep `C/*/content/subjects`), so the
+leg changes nobody but the Post.
+
+**5. How a claim's deadline ends** — `expireStale`'s callers (`openGigsOn`, `claim`, `abandon`, `fulfill`,
+`complete`, `contractById`); `restocks`/`cellars` brains that post and re-post; `contract-lifecycle.test.ts:305`;
+`tropes.dirty.wire` (abandon — unchanged). Drive 7. **P28 — every producer of a `breached` row** after this build:
+`abandonImpl` only (plus a defaulted loan's own events, which are `defaulted`, not `breached`).
+
+**P28 — every producer of "a body has Play standing":** the membership line, milestones, schedule lines.
+**The walk rule:** no host gains a composition. **P20:** `weighs` leaves the house row — its one row-level reader is
+`BodyCatalogue.parse`. **P26 — tests that build moved paths from pieces:** the lounge pack's directory
+(`S/world/lounge/__tests__/` six files, `scripts/check-location-classes.ts:501`) in W12; `/platform/help` (41
+literals, listed above) in W4.
 
 ---
 
 ## ⭐⭐⭐ Convergence and divergence
 
-- **C1 — what already does this.** In the reuse ledger above, by reading standing-ledger.md, influence.md,
-  provenance.md, narrative.md, votes.md, floor.md, moderation.md, contract.md, app-settings.md.
-- **C2 — unifying, or adding a head.** Three earning stores (`consumer_events`, `labor_events`+`labor`, the ledger)
-  become **one ledger and one input log**; the two aggregates and `CreditRouting` are deleted in this build.
-  **Survivors:** (a) `labor_events` as the bucket log — an input, not a standing; it is the only thing `closeWeek`
-  reads. (b) `influence.bandThresholds` — renown's bands only; renown is a public reputation, not standing (Part 14
-  ruling 2). (c) The `Twitch/Kick/Google/GitlabProfile` family — a one-per-provider family of four. Asked: should it
-  be one? Each is keyed by its provider's id with provider-specific fields (tokens, scopes; GitLab's verified emails),
-  and `User.profileFieldFor` already treats them uniformly. Folding four collections is an identity refactor outside
-  this build → logged C6. (d) Settings yaml values for keys a law names: the law overwrites them; the yaml stays as the
-  platform's value in a world with no law pack for the **pre-existing** keys only — every key this build adds lives in
-  law alone.
-- **C3 — generic names.** `fact`, `undo`, `parts`, `act`: each is the ledger's own vocabulary (the requirements'
-  *source · rule · act · reason*). `AuthorshipProjection` is named for what it is.
-- **C4 — look-alikes after this build.** `LawCatalogue` beside `OfficeCatalogue`, `TropeCatalogue`: one per kind,
-  intended. `AuthorshipProjection` beside `authoring_events`: two sources of one answer behind `ProvenanceApi.sharesOf`
-  — intended (git for packs, the ledger for runtime content).
-- **C5 — deliberate divergence.** (1) The Play schedule's pay does not go through `StandingApi.fact`: a trope match
-  has a binding, a factor and debt; a fact does not. (2) Renown keeps the five old band words. (3) The law's projection
-  does not use the `settings` pack kind (merge-missing is the opposite policy).
-- **C6 — fault lines** (api-normalization-slate Part 8): `StandingApi`'s office acts carry no Api-level gate (inherited);
-  the provider-profile family; `PackLogic.principalOf` reads lineage, not identity; `CompactLogic.accountOf` is
-  module-private while four callers want it (this build adds `CompactApi.sameAccount`).
+- **C1** — the reuse ledger, from standing-ledger.md, influence.md, provenance.md, narrative.md, votes.md, floor.md,
+  moderation.md, court.md, contract.md, connection.md, app-settings.md.
+- **C2 — unifying, or adding a head.** Three earning stores become one ledger and one input log. Three profile
+  collections and three foreign keys become one collection. A house's `weighs` and a would-be `heads:` become one
+  cited method. **Survivors:** (a) `labor_events`, an input log; (b) `influence.bandThresholds`, renown's only;
+  (c) Google, Twitch and Kick keep bespoke strategy code where each truly differs (Google's library, Kick's PKCE,
+  Twitch's Helix profile) — the catalogue row carries what is generic, and GitLab is a row with no code; (d) settings
+  yaml values for **pre-existing** keys a law now names (the law overwrites; the yaml is the value in a world with no
+  law pack).
+- **C3 — generic names.** `fact`, `settled`, `parts`, `act`, `body`: the ledger's own vocabulary.
+- **C4 — look-alikes.** `LawCatalogue`, `ProviderCatalogue` beside 38 catalogues: one per kind, intended. A `pledge`
+  beside banking's escrow: deliberately not escrow — nothing is held, a promise is recorded. `recused` on the bill and
+  an answerless `Ballot`: different facts (one never took a position; one took and dropped it), and the veto rule
+  reads them apart.
+- **C5 — deliberate divergence.** The schedule's pay does not go through `fact` (a match has a binding, a factor and
+  debt). Renown keeps the old five words. The law's projection does not use the `settings` pack kind. Delegation is
+  not a ballot (a ballot is per bill; a delegation is standing instruction per house).
+- **C6 — fault lines** (api-normalization-slate Part 8): `StandingApi`'s office acts carry no Api-level gate;
+  `PackLogic.principalOf` reads lineage; `CompactLogic.accountOf` is private while several callers want it;
+  `FloorLogic` is 2,600 lines and grows by delegation.
 
 ---
 
@@ -421,197 +546,226 @@ read and rewritten in W10.
 
 **Law**
 
-- **D1 — one reader of law.** `LawCatalogue` parses every `law` document under the Compact body's laws root into `Law`
-  values and four indexes: `parameters` (key → `{value, citation, version}`), `awards` (trigger → clauses),
-  `schedule` (trope key → entries), `weights` (citation → number, default 1). Built on first use, dropped on any save
-  of a `law` document under that root (`DocumentLogic`'s law write calls `LawCatalogue.changed()`), re-read on next
-  use (P7). Both parameter shapes parse; a malformed provision is a boot diagnostic naming its citation, never a
-  silent skip (P3).
-- **D2 — projection is a write, at two moments.** After the pack install completes at boot, and after `enactLaw`,
-  `AppLogic.projectLaw()` writes every indexed parameter into `app_settings` (JSON-stringified when not a scalar) and
-  re-warms. It is the only writer that overwrites. Gate: `FromModule` `PackLogic` and `FloorLogic`. ⚠ P29: the
-  projection reads only the Compact's laws root, re-checked at the write — a guild body enacting into its own laws
-  moves no setting.
-- **D3 — `config` refuses first.** `AppLogic.setSetting` asks `LawCatalogue` before the tier check: a law-named key →
-  `{ok:false, reason:'set-by-law', facts:{key, citation, title}}`; `treasury set` and `reserve set` reach the same
-  refusal through the same method. `AppApi.whoSets` answers *the law*. Derived, never tagged (`law.yaml:107`).
-  ⚠ A provision carrying `setBy` + `range` delegates a dial (money-act S.1–S.4): those keys stay settable by their seat
-  inside the range — the check admits them, and the range check is added (`config-bad-value`).
-- **D4 — absent law, the faucet does not run.** Every number this build adds is read through
-  `LawCatalogue.parameter(key)`; absent → the pass skips with one diagnostic per boot (*no Standing Act: draw mints
-  nothing*). No code default, no settings-yaml twin. A polity without a Standing Act mints nothing, which is the
-  requirements' *its numbers are the polity's own law*.
-- **D5 — the Standing Act is rewritten in place** (received law, a new `version`): art. 1 (the three kinds, as lines),
-  art. 2 (the account's, shown on the Compact character — consumer included), art. 3 (decay; membership never fades),
-  art. 4 (band **and units** shown), art. 5 (conviction, unchanged), **Schedule A** (the week; draw's two rates),
-  **Schedule B** (award clauses), **Schedule C** (tropes and debt), **Schedule S** (periods, half-lives, per-chamber
-  bands, caps, ceilings). Retired provisions keep their ids, marked `repealed`. Votes Act 4.1–4.2 lose `state:
-  uncodified`; 4.3 keeps it (R-G6). The constitution's clarification is recorded in the Act's deliberation as owed.
+- **D1 — one reader of law.** `LawCatalogue` parses every `law` document under the Compact's laws root into `Law`
+  values and indexes: `parameters` (key → value, citation, version), `awards` (trigger → clauses), `schedule` (trope
+  key → entries), `weights`, `methods` (citation → `CountingMethod`). Built on first use, dropped on any save of a
+  `law` document, re-read on next use. Both parameter shapes parse. A malformed provision is a boot diagnostic naming
+  its citation.
+- **D2 — projection is a write, at two moments.** After the pack install at boot and after `enactLaw`,
+  `AppLogic.projectLaw()` writes every indexed parameter into `app_settings` and re-warms. Gate: `PackLogic` and
+  `FloorLogic`. P29: only the Compact's root projects, checked at the write.
+- **D3 — `config` refuses first.** `AppLogic.setSetting` asks `LawCatalogue` before the tier check: `{ok: false,
+  reason: 'set-by-law', facts: {key, citation, title}}`; `treasury set` and `reserve set` reach the same refusal. A
+  provision with `setBy` + `range` still delegates its dial, inside the range.
+- **D4 — absent law, the faucet does not run.** Every number this build adds is read from the law; absent → the pass
+  skips with one diagnostic a boot. No code default, no settings twin.
+- **D5 — the statutes.** *Standing Act*, rewritten in place (a new `version`; retired provisions keep their ids,
+  marked `repealed`): the three kinds as lines; the account's, shown on the Compact character; decay, membership
+  never fading; band **and units**; **Schedule A** (the week; the two draw rates; the meter, marked provisional);
+  **Schedule B** (B.1 moderation pay — 20, 400 a week, the bodies whose seats earn it; B.2 milestones; B.3 the merit
+  award and the executive's ceiling of 2,000); **Schedule C** (five paying tropes, two debts, the weekly cap, the debt
+  ceiling); **Schedule S** (periods, the half-life, per-chamber bands). *Votes Act*: 4.1–4.3 codified, each with its
+  `counting:` block; a by-standing provision (**4.4**) and a by-heads provision (**4.5**) for the houses that cite
+  them; a new **article 5, Delegation** (the model; the cap as a schedule parameter `votes.delegation.cap`). *Offices
+  Act*: **S.9**, the Sergeant at Arms. The moderators' guild charter loses its show-moderator mention. The
+  constitution's clarification is recorded in the Standing Act's deliberation as owed.
 
 **Recording play**
 
-- **D6 — the input is the root, not the event.** `ExecutionContextApi` keeps a lazily allocated presence set on the
-  root frame (four `Set<string>`: place, thing, text, clause). At root exit, if the set is non-empty **and** the root
-  was a genuine player command or a continuation of one, it is handed to the installed sink
-  (`BootstrapManager.installFrameworkWiring` → `StandingApi.played`). *Genuine* is the condition under which
-  `CommandGiver.ts:1373` emits `CommandDispatchedEvent` today; that site marks the root, and `ContinuationClaim`
-  carries the mark. `CommandDispatchedEvent` keeps its lock and its one listener.
+- **D6 — the input is the root.** `ExecutionContextApi` keeps a lazily allocated presence record on the root frame.
+  At root exit, if it is non-empty and the root was a genuine player command or a continuation of one, it goes to the
+  installed sink (`BootstrapManager.installFrameworkWiring` → `StandingApi.played`). *Genuine* is the condition under
+  which `CommandGiver.ts:1373` emits `CommandDispatchedEvent`; that site marks the root and `ContinuationClaim`
+  carries the mark.
 - **D7 — what is noted.** `CommandGiver`, after binding: the actor's Location template path (`place`) and each bound
-  Stuff argument's template path (`thing`). `ReadController` and `WikiReadController`: the document path (`text`) — a
-  release, a wiki page, a paper; never a chat or forum line (surface decision 3). The proxy: a flagged method's clause
-  id (`clause`) — D20.
-- **D8 — the bucket.** `LaborLogic` holds, per **account**, the open bucket: `{bucket, actor (first to act),
-  executions, places: Map<path, n>, things: Map<path, n>, texts: Map<path, n>, clauses: Map<id, n>}` where `n` is the
-  number of the bucket's executions whose set held the key (*laws-per-execution*, labor-standing § 9c *Share
-  derivation*). It is written as **one** `LaborEvent` row when the bucket rolls (the next execution in a later bucket),
-  at logout, at `closeWeek`, and at graceful shutdown. Two characters of one account in one bucket are one row (Part
-  13). A crash loses at most one open bucket per account (R5).
-- **D9 — the split of a player-bucket.** Content: the rate (`standing.make.draw.content`) splits across the bucket's
-  place, thing and text paths in proportion to `n`. Code: the rate (`standing.make.draw.code`) splits across the
-  **verified** clauses in proportion to `weight × n`; a bucket that ran none mints no code units. ⚠ The content split
-  applies the slate's stated rule for clauses to content, where the slate is silent — flagged for the owner's eye (R-E1).
-- **D10 — the week.** `standing.week.closes` = `{day: saturday, hour: 10, zone: America/Los_Angeles}` (Schedule A.1).
-  `StandingWeek` derives the key (the opening instant's local date, `2026-12-12`) from `WallTime`. `StandingApi.closeWeek`
-  is armed like `ArchiveApi.armNightly` (one `ScheduleApi.schedule` to the next close, re-armed after each) from
-  `WorldClockRegistry.registerSystemSchedules`, and **reconciles at boot**: every week that ended with no `close`
-  line is closed, oldest first. The `close` line (kind `close`, `week`, no holder) is the idempotence key. Inside
-  `serially`.
-- **D11 — what a close does.** (1) flush open buckets; (2) read the week's `LaborEvent` rows; (3) per row, resolve
-  each path to shares (`ProvenanceApi.sharesOf`) and each clause to its bindings' shares; drop a share whose account is
-  the row's own (*never your own content*); (4) accumulate per holder; write at most two `draw` lines each, `rule`
-  `standing-act/A.2` or `A.3`, with `parts`; an unlinked git identity gets its line under `git:<email>` with `outcome:
-  'unlinked'` and **no units** (the amount it would have been is in `parts`); (5) `ModerationApi.stoodSince` → the
-  award and trope facts of D13; (6) the `close` line. Nothing is scaled; nothing lapsed is redistributed.
+  Stuff argument's template path (`thing`). `ReadController`, `WikiReadController`: the document path (`text`). The
+  proxy: a flagged method's clause id (`clause`).
+- **D8 — the bucket keeps the raw facts.** `LaborLogic` holds, per **account**, the open bucket. It is written as one
+  `LaborEvent` row — `{account, actor, bucket, paths: string[], acts: [{place, things, texts, clauses}]}` with each
+  act's entries as indexes into `paths` — when the bucket rolls, at logout, at `closeWeek` and at graceful shutdown.
+  Any later meter can be recomputed from these rows, so `labor_events` becomes `reset: keep`. Two characters of one
+  account in one bucket are one row.
+- **D9 — the provisional meter.** Content: the rate splits across the bucket's place, thing and text paths in
+  proportion to how many of its acts touched each. Code: the rate splits across the **verified** clauses in
+  proportion to `weight ×` the acts that ran each; a bucket that ran none mints no code units. The rule's name
+  (`meter: provisional`) is a Schedule A parameter stamped on every draw line and printed on its receipt.
+- **D10 — the week.** `standing.week.opens` = `{day: saturday, hour: 10, zone: America/Los_Angeles}`. `StandingWeek`
+  names a week by its opening Saturday (`2026-12-19`). `closeWeek` is armed like `ArchiveApi.armNightly` from
+  `WorldClockRegistry.registerSystemSchedules` and **reconciles at boot**: every ended week with no `close` line is
+  closed, oldest first. The `close` line is the idempotence key.
+- **D11 — what a close does**, inside `serially`: flush open buckets; read the week's rows; resolve each path to
+  shares and each clause to its bindings' shares; drop a share whose account is the row's own; write at most two
+  `draw` lines per holder with `parts`; an unlinked git identity gets its line under `git:<email>` with `outcome:
+  'unlinked'` and no units; reconcile pledges (D14); **mint every executive pledge made before the close**; write the
+  `close` line.
 
-**Awards and the schedule**
+**Awards, pledges, the schedule**
 
-- **D12 — a fact is one call.** `StandingApi.fact({kind, subject, act, at, …})`. `StandingLogic` asks `LawCatalogue`
-  for the award clauses with that trigger, resolves the subject to an account (no account, or an NPC → nothing), and
-  writes one `award` line per matching clause: `rule`, `act`, `units`, and `outcome: 'capped'` with zero units past the
-  clause's weekly cap. A clause's `once` is enforced by the fold's `paid` set (`<holder>|<rule>|<act>`), rebuilt from
-  the ledger at warm, checked inside `serially`. The trigger kinds are a closed list in code (`StandingFactKind`) —
-  the engine's own vocabulary (the engine must produce the fact; labor-standing § 9c item 1).
-- **D13 — a resolution that stands.** `ModerationLogic.stoodSince(since, until)` reads the record: a resolution is an
-  `act` row answering a report, or a `resolve` row; it **stands** at `at + window` (`standing.make.bounty.windowSeconds`
-  — **R-G3: no value exists**) unless a `court` row with outcome `lifted` or `varied` refers to its act first. For each,
-  `StandingLogic` asks whether an award clause with trigger `report-stood` **names the seat's organization** (Schedule
-  B.1 lists `/compact/constabulary`; a second state body is a row — P25). If yes → `fact` (Make). If no →
-  `NarrativeApi.occurred` with a `resolve` beat `{roles: {resolver}, params: {own: <the resolver holds title to the
-  node>, reporter: 'player'|'other'}}` — the beat carries no reporter identity (moderation.md: *no read ever returns the
-  reporter*). One act, one chamber, by construction. ⚠ `occurred` gains a fourth seat (`ModerationLogic`): a
-  `lint:characterization` ceiling move — **sign-off S2**.
-- **D14 — a reversal follows its record.** `enterCourtImpl`, on `lifted`/`varied`, calls `StandingApi.undo('moderation:<entry>')`;
-  `StandingLogic` writes a `reversal` citing each line with that `act` (Make or Play), in `serially`. The same door
-  serves a breached-after-kept contract if one ever exists; no shipped ledger emits a refund row for a `give`, so a
-  refunded gift's reversal is a deferred seam.
-- **D15 — the schedule's write.** `fire` (after `castHolds` and the factor) calls `StandingApi.tropeMatched({key,
-  digest, binding, factor, actId, at})`. `StandingLogic`: entries for the key whose pinned `version` equals the digest
-  (else nothing — an unadopted edit pays nothing); the `role`'s filler must be a played character of an account; every
-  other bound role must resolve to a **different** account (an institution resolves to its proprietor through
-  `EmploymentApi`; no player → nothing); `pays` (`every` · `once` · `once-per-other`, the last two through the `paid`
-  set); `units = amount × factor`, cut to what the entry's weekly cap and the all-tropes cap leave (zero → an
-  `outcome: 'capped'` line). One `trope` line per match (D17).
-- **D16 — debt.** A `debt: true` entry writes a `trope` line with `debt` = the amount cut to what the ceiling leaves,
-  and announces it to the body (once per incurrence). An earning Play line written while debt is outstanding stamps
-  `debtPaid = min(units, debtNow)` and credits the rest. Debt at a moment is `Σ debt − Σ debtPaid`, each decayed from
-  its line's `at` — both fade at one half-life, so the fold keeps it as a second decayed sum. The membership line
-  (`fades: false`) never pays debt. Replay from the ledger is exact: every figure is stamped at the write.
-- **D17 — one line per match; the week is a view.** The ledger stays append-only. `--ledger` and `receipt` group a
-  holder's `trope` lines by (`rule`, `week`) and a holder's `report-stood` awards by (`rule`, `week`); the group is
-  named by its **first line's number**, and a receipt opened on any member shows the group. A court reversal cites the
-  one line it reverses. (An in-place weekly line would break append-only and make a reversal imprecise.)
-- **D18 — the fold.** Per `<stock>|<holder>`: a fading sum kept as `Σ units × 2^((at − T0)/H)` (read as `× 2^(−(now −
-  T0)/H)`, O(1), exact), a non-fading sum, the debt sum, and the `paid` set. `H` is `standing.halfLifeSeconds` (S.2);
-  capital never fades. A law change that moves `H` refolds. `standingOf` stays synchronous. `rollOf` is unchanged.
-- **D19 — bands.** `standing.bands.play|make|fund` (S.3), each the nine `{name, min}` pairs of the requirements'
-  table; `StandingLogic.bandFor(stock, scalar)` is the one reader. `BandName` gains `emerging regular prominent
-  luminary`.
+- **D12 — a fact is one call.** `StandingApi.fact({kind, subject, act, at, …})`: award clauses with that trigger; the
+  subject resolved to an account (none, or an NPC → nothing); one `award` line per clause (`rule`, `act`, `units`),
+  `outcome: 'capped'` with zero units past the clause's weekly cap. `once` is the fold's `paid` set, checked inside
+  `serially`. `StandingFactKind` is a closed list in code — the engine's own vocabulary (the engine must produce the
+  fact).
+- **D13 — a pledge is two line kinds.** `pledge` (`body`, `holder`, `units`, `rule`, `act`) counts toward nobody. It
+  closes by an `award` line or a `release` line whose `cites` is the pledge. The fold's pledge book is every pledge
+  with no closing line, by body. A clause's `ceiling` is checked against the body's outstanding sum inside `serially`;
+  past it → `{ok: false, reason: 'standing-pledge-ceiling', facts: {ceiling, outstanding, left}}`. Play is never
+  pledged.
+- **D14 — moderation pay.** When a seat an award clause names resolves a report, `ModerationLogic` calls
+  `fact({kind: 'report-resolved', act: 'moderation:<entry>', final})`. A dismissal, release, false-positive or an act
+  with no hold is final at once → an `award` line. A hold → a `pledge` (body: the seat's organization).
+  `ModerationApi.finalityOf` derives the rest from the record and the docket: **stands** when the case over the act
+  is `pleaded` or decided `upheld` or `varied`, or the hold has ended with no open case; **lifted** when decided
+  `lifted`. `enterCourtImpl` calls `StandingApi.settled` as it writes its row; a hold that simply ends is found by
+  **reconcile on read** — `pledges`, the holder's `ledger`, `closeWeek`. The weekly cap applies in the week of the
+  mint. No window, no number.
+- **D15 — the merit award.** `awardImpl` writes a `pledge` (body `/compact/executive`, `rule` `standing-act/B.3`),
+  refused past the ceiling. `closeWeek` mints it. `standing reverse` on an unminted pledge writes a `release`.
+- **D16 — the moderation record is a beat source.** `append` stamps `actId`, `causeId` (from `getCurrentAct()`) and
+  `gameAt` (game seconds). `ModerationEvent.afterSave` hands the row to `NarrativeApi.recorded`; `occurrences()`
+  returns one `resolve` beat for a `resolve` row or an `act` row answering a report: `{roles: {resolver}, params:
+  {entry, seat: <organization path>}, at: gameAt, durable: true}` — **no reporter, no subject** (moderation.md: no
+  read ever returns the reporter). `Beat.ts` gains `resolve: [resolver]`, durable; `BEAT_VOCABULARY_VERSION = 2`.
+  No `NarrativeApi.occurred` caller is added. *Keeping the Peace* is one plot step on `resolve`, with no writes and
+  no telling.
+- **D17 — one act, one chamber, and not your own space.** In `tropeMatched`, a `resolve` match pays nothing when an
+  award clause with trigger `report-resolved` names its `seat` (that act earned Make), or when the resolver holds
+  title to the node's path themselves (`ParcelApi.ownerOf`). A lifted act reverses its Play line through the same
+  `settled` call that releases a Make pledge.
+- **D18 — the schedule's write.** `fire` (after `castHolds` and the factor) calls `StandingApi.tropeMatched({key,
+  digest, binding, params, factor, actId, at})`. Entries for the key whose pinned `version` equals the trope's
+  `digest` (a hash of its cast, plot and repeat — an unadopted edit pays nothing); the `role`'s filler must be a
+  played character of an account; every other bound role must resolve to a **different** account (an institution
+  resolves to its proprietor through `EmploymentApi`; no player → nothing); `pays` (`every` · `once` ·
+  `once-per-other`); `units = amount × factor`, cut to what the entry's weekly cap and the all-tropes cap leave. One
+  `trope` line per match.
+- **D19 — debt.** A `debt: true` entry writes a `trope` line with `debt` = the amount cut to what the ceiling leaves,
+  and tells the body once. An earning Play line written while debt is outstanding stamps `debtPaid = min(units,
+  debtNow)` and credits the rest. Debt at a moment is `Σ debt − Σ debtPaid`, each decayed from its line's `at`. The
+  membership line never pays debt.
+- **D20 — one line per match; the week is a view.** `--ledger` and `receipt` group a holder's `trope` lines and
+  moderation-pay awards by (`rule`, `week`), named by the group's first line. A reversal cites the one line it
+  reverses.
+- **D21 — the fold.** Per `<stock>|<holder>`: a fading sum kept as `Σ units × 2^((at − T0)/H)`, a non-fading sum, the
+  debt sum, the `paid` set; per body, the pledge book. `H` is `standing.halfLifeSeconds`; capital never fades.
+  `standingOf` stays synchronous.
+- **D22 — bands and ids.** `standing.bands.play|make|fund` (S.3); `StandingLogic.bandFor(stock, scalar)` is the one
+  reader; `BandName` gains `emerging regular prominent luminary`. A line is still its ledger-wide `n`; `refOf` adds
+  the chamber's letter and `lineNumberOf` accepts `#m-0007`, `#0007` and `7`.
+- **D23 — a missed deadline lapses.** `expireStale` calls a new `lapseClaim`: revert the escrow, append `lapsed`
+  (no beat) and `released-back`, reopen. The claimant is told the requirements' line if their body is in the world
+  when the lapse is found; the record carries it either way. No term makes a deadline bind in this build — the
+  agreements build adds one, and `lapseClaim` is where it will be read.
 
 **The probe**
 
-- **D20 — the binding.** `@law(LawClause.X, { coverage?, credits? })` in `S/lib/security/Law.ts` calls
-  `SecurityApi._markLawMethod(ctor, name, id)` — a write-once metadata map, the `_markFinalMethod` shape — and returns
-  the descriptor unchanged. `SecurityApi.#proceed` and `#wrapStaticDescriptor` check the precomputed flag on the
-  already-resolved method record; a flagged call does `ExecutionContextApi.notePresence('clause', id)`. Unflagged calls
-  do nothing more. Nothing reads an annotation at runtime; no outcome depends on one (`lint:laws` asserts
-  `Law.ts` imports nothing but `SecurityApi` and is imported by no reader on the simulation path).
-- **D21 — the ids.** `LawClause` is a hand-written `as const` object beside the decorator for the probe's four
-  citations; `lint:laws` fails an id that resolves to no provision. (Generating the whole vocabulary from the law rows
-  belongs to the full binding build.)
-- **D22 — a clause test names its clause.** `*.law.test.ts`, written with `lawTest(LawClause.X, name, body)`: the
-  helper runs `body` in a root, reads the root's clause set, and on a pass appends `{clause, test, bindings}` to
-  `.law/run.json`. **Verification is derived:** `pnpm gen:laws` runs `vitest run` over `**/*.law.test.ts`, then writes
-  the committed `packages/server/src/schema/law-verification.json` — per binding `{clause, module, member, test,
-  bindingDigest, testDigest}` (sha1 of the member's source text and of the test file). `lint:laws` recomputes the
-  digests: a stale record fails the gate, so a binding or its test cannot change without re-running the test. A
-  failing clause test fails the suite like any test.
-- **D23 — the candidates.** (1) `money-act/2.1` on `BankingLogic.postTransaction` — exercised by the bar's `order`;
-  (2) `newton-cooling/<id>` on `ThermalMixin`'s cooling step — a poured drink cooling; (3) `votes-act/4.1` on
-  `VoteLogic.houseCount` (a Stuff method; `HouseCount` itself is not proxied); (4) `moderation/<id>` on the logic read
-  that finds a hold ended (the `Sanction.isActiveAt` caller in `ModerationLogic`). The build tests each and may swap any
-  that does not run inside a player's root; the swap and its reason are recorded in § Drive record.
+- **D24 — the binding.** `@law(LawClause.X, {coverage?, credits?})` calls `SecurityApi._markLawMethod` — a write-once
+  metadata map — and returns the descriptor unchanged. `SecurityApi.#proceed` and `#wrapStaticDescriptor` check the
+  precomputed flag on the method record already in hand; a flagged call does one `notePresence('clause', id)`.
+  `lint:laws` asserts `LawBinding.ts` imports nothing but `SecurityApi` and that nothing on the simulation path reads
+  the map.
+- **D25 — the ids.** `LawClause` is a hand-written `as const` object beside the decorator for the probe's citations;
+  `lint:laws` fails an id that resolves to no provision.
+- **D26 — a clause test names its clause.** `*.law.test.ts` with `lawTest(LawClause.X, name, body)`: the helper runs
+  `body` in a root, reads the root's clause set, and on a pass appends `{clause, test, bindings}` to `.law/run.json`.
+  `pnpm gen:laws` runs those tests and writes the committed `packages/server/src/schema/law-verification.json` — per
+  binding `{clause, module, member, test, bindingDigest, testDigest}`. `lint:laws` recomputes the digests, so a
+  binding or its test cannot change without the test re-running. The receipt's wording is the requirements': *"its
+  clause test passed in the suite at <commit>"* — the commit is the last to touch the binding or its test.
+- **D27 — the candidates.** `money-act/2.1` on `BankingLogic.postTransaction`; `newton-cooling/<id>` on
+  `ThermalMixin`'s cooling step; `votes-act/4.1` on `VoteLogic.houseCount` (`HouseCount` itself is not proxied); a
+  `moderation/<id>` provision on the `ModerationLogic` read that finds a hold ended. The build tests each and may swap
+  any that does not run inside a player's root, recording the swap in § Drive record.
 
-**Authorship**
+**Authorship and account links**
 
-- **D24 — the git pass is a deploy-time script.** `pnpm gen:authorship` (`packages/server/scripts/gen-authorship.ts`)
-  writes the **uncommitted** `packages/server/.generated/authorship.json`: `{commit, rows: {templatePath: [{id,
-  lines}]}, bindings: {citation: [{module, member, coverage, credits, verified, verifiedAt, test, shares: [{id,
-  lines}]}]}}`. Rows: `git blame -M -C -w --line-porcelain --ignore-revs-file` per pack row file, the row's template
-  path from `pack-roots.ts`' reader. Bindings: found with the TypeScript compiler API (decorators named `law`),
-  `blame -L` over the member's span. A blob-hash cache (`.generated/blame-cache.json`) re-blames only changed files.
-  Run by `deploy/dev/update.sh` after the checkout, by `tools/` wire-world setup, and on demand. `id` is the commit
-  author's email, lowercased. `verified` is the verification record's digest check; `verifiedAt` the last commit to
-  touch the binding's file or its test.
-- **D25 — three corrections.** *Mechanical commits:* a commit carrying the trailer `Mechanical: <what>` is ignored
-  (the script collects them with `git log --grep`), plus the committed `.git-blame-ignore-revs` for history — W5 does a
-  light census (subjects matching rename/format/sweep/move with a large file count), reviewed in the MR. *Agents:* the
-  credited identity is the commit **author**; if the author is on the committed agent-identity list
-  (`tools/authorship/agents.txt`), the human `Co-Authored-By` trailers share the commit equally. In-game commits
-  (`<playerId>@saxonberg.local`) map straight to that player. *Deletion* earns nothing (blame).
-- **D26 — the running game reads the file, once.** `AuthorshipProjection` loads the JSON through
-  `SourceTreeApi.readJsonResource` at first use; absent → every pack path has no shares and one boot diagnostic says
-  so (P3). `ProvenanceApi.sharesOf(path)`: the projection's row, else `authorOf(path)` at weight 1 (runtime content —
-  field-level shares are a deferred seam), else `[]`; `/home/…` is still unreleased. A share's `id` resolves to an
-  account by `GitlabProfile.emails` (or the `@saxonberg.local` form), then to its Compact identity.
-- **D27 — the link.** `gitlab-link` (an `OAuth2Strategy`, `read_user`) + `setupLinkRoutes(app, 'gitlab', 'gitlab-link')`;
-  the verify callback fetches `GET /user/emails` and keeps those with `confirmed_at`. `Application.linkProvider`
-  writes `GitlabProfile` and calls `StandingApi.accountChanged` (standing-ledger.md's pitfall). Env `GITLAB_CLIENT_ID`,
-  `GITLAB_CLIENT_SECRET`, `GITLAB_CALLBACK_URL` (docs/deployment.md, SSM). Link only — no GitLab login. The drive
-  stages the link through `TestAuthRoutes` (the OAuth application is the owner's to register).
-- **D28 — recency and the creator's floor are not built.** Shares are surviving lines, unweighted. Both are legal
-  parameters with no value in the requirements (R-G9).
+- **D28 — the git pass.** `pnpm gen:authorship` writes the uncommitted `packages/server/.generated/authorship.json`:
+  `{commit, rows: {templatePath: [{id, lines}]}, bindings: {citation: [{module, member, coverage, credits, verified,
+  verifiedAt, test, shares}]}}`. Rows: `git blame -M -C -w --line-porcelain --ignore-revs-file` per pack row file.
+  Bindings: found with the TypeScript compiler API, blamed over the member's span. A blob-hash cache re-blames only
+  changed files. Shares are surviving lines, **unweighted** (recency and the creator's floor are off at alpha).
+- **D29 — three corrections.** A commit carrying the trailer `Mechanical: <what>` is ignored, with a committed
+  `.git-blame-ignore-revs` for history (a light census, reviewed in the MR). The credited identity is the commit
+  **author**; an author on `tools/authorship/agents.txt` hands the commit to its human `Co-Authored-By` trailers
+  equally. In-game commits (`<playerId>@saxonberg.local`) map to that player. Deletion earns nothing.
+- **D30 — the running game reads the file, once.** `AuthorshipProjection` loads it through
+  `SourceTreeApi.readJsonResource`; absent → no shares and one boot diagnostic. `ProvenanceApi.sharesOf(path)`: the
+  projection's row, else `authorOf(path)` at weight 1, else `[]`; `/home/…` stays unreleased. An email resolves to
+  an account by an active `AccountLink` with purpose `contribution` holding it as a verified email, then to the
+  account's Compact identity.
+- **D31 — one record per link.** `AccountLink` (`userId provider externalId handle displayName profileUrl avatarUrl
+  proof purposes grants status`), unique on `(provider, externalId)`, indexed on `userId` and on
+  `grants.contribution.emails`. Token fields keep `EncryptedStringMarshaller`, and **every write goes through the
+  Document** (the raw-save path for Google is removed). **YouTube becomes its own link** (`provider: youtube`,
+  `externalId` the channel id, purpose `broadcast`), so `youtube:<channel>` holders resolve like every other. Login
+  resolves `(provider, externalId)` → link → `User.findById(userId)`. A re-login **merges** scopes into the link's
+  grant, never replaces them. `proof: claim`, per-character `display` and the presence and support purposes are not
+  built (not in the requirements' surface).
+- **D32 — providers are rows; code only where a site differs.** `ProviderCatalogue` reads the `provider` documents.
+  `PassportConfig` registers a generic `OAuth2Strategy` (login and link) for any row with an `oauth` block and
+  credentials in `<PROVIDER>_CLIENT_ID` / `_SECRET` / `_CALLBACK_URL`; Google, Twitch and Kick keep their bespoke
+  strategies and are named by their rows. GitLab is a row: `read_user`, userinfo `/api/v4/user`, verified emails from
+  `/api/v4/user/emails` (`confirmed_at`), purposes `contribution` (link only at alpha — no GitLab sign-in button is on
+  the surface). ⚠ The catalogue must be readable when the strategies are registered — W6 verifies boot order and, if
+  the packs install later, registers generic strategies after `AppBootstrap` (R6).
+- **D33 — every reader moves in one wave.** The ≈33 files read `AccountLink` statics (`of(provider, externalId)`,
+  `forUser(userId, provider?)`, `byHandle(provider, handle)`, `byEmail(email)`) — Document statics, as
+  `TwitchProfile.findByTwitchUserId` is today; no Api is added. `/auth/status` gains the signed-in account's own
+  links (`provider`, `handle`) so the account page can show one list.
+- **D34 — the one-time move.** `packages/server/scripts/move-account-links.ts`: reads the three old collections and
+  the `users` foreign keys by their literal names through the driver, writes `account_links` (re-sealing tokens),
+  unsets the keys; idempotent; run once at deploy. ⚠ This contradicts `docs/deployment.md` — see R-D1.
 
 **The floor**
 
-- **D29 — the double majority is the count's rule.** `HouseRule.heads?: { floor: number }`. With it, `carries()` also
-  requires `headsFor > headsAgainst`, a head being a counted position whose `scalar ≥ floor` (no ramp — a head is a
-  head). The head test does not move with time, so `nextCrossingS` returns null when it fails. `FloorLogic.ruleOf`
-  reads the house's `heads.floor` key; the legislature's labor house row gains `heads: { floor: votes.labor.headFloor }`.
-- **D30 — a bill keeps the method it opened under.** At second, the bill's `SecondedEvent` stamps `methods: {
-  <houseKey>: { headFloor } }` for each house with `heads`; `countOf` reads the stamp, never the live rule. A bill
-  seconded before this build has no stamp and counts by standing alone.
-- **D31 — the stake is shown; recusal is not built.** For a bill whose target diff changes a provision carrying
-  `award`, `trope`, `weight` or a `standing.make.*` parameter, each ballot row's `stake` is the holder's share of the
-  units paid under that provision's citation in the last closed week (a ledger sum by `rule`). `HouseFigures` carries
-  it; the bill card prints it. Counting a recused ballot toward neither test waits on R-G6.
+- **D35 — a house cites its method.** `counts: votes-act/4.1` on the Labor House, `votes-act/4.4` on the Capital and
+  Consumer Houses, `votes-act/4.5` on the guild's. `CountingMethod` is `{kind: 'standing' | 'double-majority' |
+  'heads', headFloor?: <key>, delegationCap?: <key>}`; the kinds are a closed list in code (what `HouseCount` can
+  compute). `BodyCatalogue.parse` requires `counts`, checks it resolves, and checks the method fits the roll (only a
+  stock roll weighs by standing). `FloorLogic.ruleOf` resolves the method and its parameters.
+- **D36 — the double majority.** With `double-majority`, `carries()` also requires `headsFor > headsAgainst`, a head
+  being a counted position whose `scalar ≥ headFloor` (no ramp). `failedBy()` answers `'standing' | 'head' |
+  'quorum' | null` for the count line. The head test does not move with time, so `nextCrossingS` is null when it
+  fails.
+- **D37 — a bill keeps the method it opened under.** At second, the `seconded` event stamps `methods: {<houseKey>:
+  {citation, version, kind, headFloor, delegationCap}}`; `countOf` reads the stamp. A bill seconded before this build
+  has none and counts by standing alone, with no delegation.
+- **D38 — recusal is the bill's.** `FloorApi.recuse` appends a `recused {by, houses}` event to the bill's ledger (all
+  the body's houses when none is named); `hold` in a recused house and `drop` both clear it. `countOf` excludes a
+  recused account from that house's positions, quorum and both tests, and lists it. No ballot is written, so
+  `everCast` is false and the veto survives. The 20 % threshold is not enforced (it binds from ratification).
+- **D39 — the stake.** For a bill whose target diff changes a provision carrying `award`, `trope`, `weight` or a
+  `standing.make.*` parameter, each listed account's `stake` is its share of the units paid under that provision's
+  citation in the last closed week (a ledger sum by `rule`). Shown on every such bill, recused or not.
+- **D40 — delegation.** One `delegations` document per body, written inside that body's floor turn: rows `{from:
+  account, to: account, house, sinceS}`. `Delegations.resolve` runs in `countOf`, per house: a roll member with no
+  own position and no recusal follows the chain to the first account with a position; a cycle, a dead end or a
+  recused delegate gives no position. The followed ballot weighs the **delegator's** scalar, and each delegator at or
+  over the head floor is a head. A delegate's carried standing past `delegationCap × total` counts for no position,
+  and the count line says how much. `veto` also refuses when the Prime Minister's delegation yields a position on
+  the bill. Elections never call the resolver. ⚠ Two readings the slate does not state, flagged R-E2: a followed
+  position ramps from the later of the delegate's `sinceS` and the delegation's; past the cap, the **earliest**
+  delegations count.
 
-**Bounties, money, names**
+**The roles, money, names**
 
-- **D32 — an executive bounty is a gig with a Make amount.** `ContractRecord.standing?: {stock: 'labor', units}`;
-  `ContractLogic.resolveIssuer` admits an **Organization** an award clause's `issuer` list names (Schedule B.2:
-  `/compact/executive`), posting from its operating account (opened by `treasury appropriate` — employment.md D12).
-  At `completeImpl`, after the state flip, `StandingApi.fact({kind: 'contract-settled', …})`; the clause supplies the
-  per-task and per-week caps. Zorkmids ride the shipped escrow. ⚠ The posting's syntax and how a free-form task
-  settles are R-G4; W3 builds the engine side only and step 13 cannot run until they close.
-- **D33 — the rebalance is values.** The requirements' table, plus the code defaults scaled by the bartender's ratio
-  (¼): `restocks.ts` `DEFAULT_REWARD` 24 → 3 (the row's own new value), `cellars.ts` 10 → 2.5, `farms.ts` 5 → 1.25,
-  `delves.ts` 8 → 2, `consigns.ts` 10 → 2.5. ⚠ `positiveInt(…)` readers must accept hundredths
-  (`BankingApi.money` does); the keg's 0.05 a litre is the proof case.
-- **D34 — the rename has no shim** (P22). `C/saxonberg-lounge` → `C/panterasbox-lounge` (`git mv`), the pack id, the
-  workspace package name, the lockfile; `/world/lounge` stays. `content` is `reset: keep`, so the MR notes **reset
-  `content` and `pack_installs` at deploy**.
-- **D35 — line ids.** A line is still its ledger-wide `n`. The requirements' `#m-0007` is `refOf` gaining the
-  chamber's letter (`m`/`p`/`f`); `lineNumberOf` accepts `#m-0007`, `#0007` and `7`.
+- **D41 — the Post reaches its channels.** `reachOf` gains one leg: an organization also reaches `channel:` nodes
+  whose subject path lies under an extent it holds. Help ships from the saxonberg pack at
+  `/world/saxonberg/post/channels/help`; the pack claims `/world/saxonberg/post/channels` for the Post. The Post's
+  `moderator` position gains `moderates: {acts: [delete, mute, eject], levels: [character]}`. The platform's
+  `help.yaml` is deleted and the 41 literals move. (*"The public channels"* beyond Help: none exists to move.)
+- **D42 — the studio and the Sergeant.** The `show-moderator` position and its citations are deleted; the wire steps
+  that prove a waged, members-only seat (`hiring` step 15, `alpha-places` step 10, `hiring-walk`) move to a
+  test-fixtures business with the same shape. The office row `sergeant-at-arms` (`branch: legislative`, `createdBy:
+  offices-act/S.9`) and an organization row `C/platform/content/compact/legislature/organization/sergeant-at-arms.yaml`
+  with a `floor-deputy` position (`requires: {member: /guild/moderators}`, `wageRate: 0`) are added, vacant; the
+  guild's `hiredBy` gains it; B.1 names the organization. ⚠ Four values on those rows are not in the requirements —
+  R-G1.
+- **D43 — the rebalance is values.** The requirements' table, plus the code defaults scaled by the bartender's ratio
+  (¼): `restocks.ts` 24 → 3, `cellars.ts` 10 → 2.5, `farms.ts` 5 → 1.25, `delves.ts` 8 → 2, `consigns.ts` 10 → 2.5.
+  `positiveInt(…)` readers must accept hundredths (`BankingApi.money` does).
+- **D44 — the rename has no shim.** `C/saxonberg-lounge` → `C/panterasbox-lounge` (`git mv`), the pack id, the
+  workspace package name, the lockfile; `/world/lounge` stays.
 
 ---
 
@@ -619,173 +773,185 @@ read and rewritten in W10.
 
 | what | host | what composing it claims | hosts answering yes |
 |---|---|---|---|
-| the presence set | the root frame of an execution | *every execution may have touched content* — allocated only on the first note | every player command root; no NPC brain root, no system root |
-| `law` flag | a method's security record | *this method computes a law* | 4 methods of ~1,900 gated ones — a per-method annotation, not a host field |
-| line fields | `StandingLine` | see the fields table | — |
-| the open bucket | `LaborLogic` (in memory), per account | *an account is playing now* | accounts online |
-| `standing` on a contract — **F3** | `ContractRecord` | *a contract may pay Make* | executive bounties only: **well under 1 % of contracts** |
-| `heads` on a house — **F2** | a house in a `body` document | *a house may count heads beside its weight* | **1 of 4** shipped houses |
-| `gitlabProfileId` — **F1** | `User` | *an account may be a git author* | **authors only — one account at alpha** |
-| `methods` | a bill's seconded event | *this bill opened under a stated method* | every bill of a body with a `heads` house |
-| milestones, seats that earn Make, issuers that may post bounties | **law rows** (Schedule B) | nothing on `Location`, `Position` or `Organization` | — |
+| the presence record | the root frame | *an execution may have touched content* — allocated on the first note | every player command root; no NPC or system root |
+| `law` flag | a method's security record | *this method computes a law* | four methods; an annotation, not a host field |
+| ledger fields | `StandingLine` | the fields table | — |
+| the open bucket | `LaborLogic`, per account, in memory | *an account is playing now* | accounts online |
+| a link | **its own row**, never the account's | *an account may have outside accounts* | `User` holds nothing; a link exists only where one was made |
+| `counts` | every house of every body | *a house counts by a method its law sets* | **all** — required |
+| `methods` | a bill's `seconded` event | *this bill opened under stated methods* | every bill seconded from now |
+| `recused` | a bill's ledger | *a member stood aside on this bill* | only where someone did — an event, not a field |
+| delegation rows | one document per body | *a body's members may delegate* | a row exists only where someone delegated |
+| `actId causeId gameAt` | `ModerationEvent` | *a moderation row belongs to an act, as every ledger row does* | all |
+| milestones, the seats that earn Make, ceilings, the schedule | **law rows** | nothing on `Location`, `Position`, `Organization` | — |
 
-- **No guard re-narrows a host.** The one candidate was a `worksFor: state` field on every organization — rejected:
-  the law lists the bodies it pays (P25, second instance: a second city's watch is one more path in B.1).
-- **P13 / P21.** Nothing lands on a body. `StandingLogic` grows by roughly 600 lines for five concerns (facts, the
-  schedule, debt, the close, receipts): the close and the receipt read are split into `LaborLogic` (the close's
-  arithmetic — it owns the bucket log) and kept `FromModule StandingApi`; the ledger writer stays one.
-- **P19 — `GitlabProfile` copies `TwitchProfile`.** The precedent's reason: a provider record looked up by the
-  provider's id, separate from `User` so a link can exist before and after an account. It holds: `git:<email>` holders
-  must resolve to an account by email, and a wiped account relinks to the same record.
-- ⛔ **F1–F3 are questions for the owner before `/build`** (review-questions P2).
+- **No guard re-narrows a host, and no field answers "no" on most hosts.** The first plan's three flags are gone:
+  `gitlabProfileId` on `User` (links are rows), `heads:` on a house (every house cites a method), `standing` on a
+  contract (bounties left; a promise is a pledge line).
+- **P13 / P21.** Nothing lands on a body. `StandingLogic` grows by roughly 700 lines across facts, pledges, the
+  schedule, debt and receipts; the close's arithmetic lives in `LaborLogic` (it owns the bucket log), and delegation's
+  arithmetic in the `Delegations` value class, not in `FloorLogic`.
+- **P19 — `ProviderCatalogue` copies `OfficeCatalogue`.** The precedent's reason: rows a pack ships, read by key,
+  validated at parse. It holds — and a second polity adds a provider with a row.
+- **P2 flags still open: none.**
 
 ---
 
 ## Convention conformance
 
-- **P3** — a law-named key refused (`set-by-law`); no office keeps Play (`standing-play-no-office`); the allowance cap
-  (`standing-award-cap`); a receipt not yours (`standing-receipt-not-yours`); absent law → skip + diagnostic; an
-  unlinked author → an `unlinked` line, never silence; a malformed provision → a boot diagnostic.
-- **P4** — no pack code changes but the rebalanced defaults; no cross-pack call.
-- **P5** — controllers render `StandingAnswer`s.
-- **P6** — the fields table; staged-or-live is not in play (no content row persists state).
-- **P7** — `LawCatalogue` and `AuthorshipProjection` load on first use; no boot entry is added. `closeWeek` is armed
-  from the existing system-schedules site.
-- **P22** — no shim for the retired collections, the old line shapes or the pack id.
-- **P23** — Play lines are private: `receiptOf`/`ledger` check the reader's account answers for the holder **at the
-  read**, and no office row can `keeps: [play]` its way in — `keeps('play')` is refused in code whatever a row says
-  (the Compact's office rows are the PM's pen).
-- **P24** — every ledger write is one line inside `serially`; `projectLaw` writes named keys only; the bucket write is
-  one row; `GitlabProfile` is written whole by its one writer, in `linkProvider`'s turn.
+- **P3** — `set-by-law`; `standing-play-no-office`; `standing-pledge-ceiling` (with what is left);
+  `standing-receipt-not-yours`; `floor-delegate-self`, `floor-delegate-no-such-member`, `floor-not-compact`; absent law
+  → skip + diagnostic; an unlinked author → an `unlinked` line; a malformed provision or an unresolved `counts:` → a
+  boot diagnostic naming it; a lapse told, never silent.
+- **P4** — no cross-pack call; the saxonberg pack ships rows only.
+- **P5** — controllers render answers.
+- **P6** — the fields table.
+- **P7** — `LawCatalogue`, `ProviderCatalogue`, `AuthorshipProjection` load on first use; a body's delegations load
+  with its floor state. No boot entry is added.
+- **P22** — no shim for the retired collections, line shapes, `weighs`, the pack id or `/platform/help`. The one
+  exception the requirements ask for is D34 (R-D1).
+- **P23** — Play lines are private at the read; `keeps('play')` is refused in code whatever an office row says.
+- **P24** — every ledger write is one line inside `serially`; the bucket write is one row; a link's token refresh
+  stamps the grant's own fields through the Document (never a whole-record rewrite from a stale read — MCP !886's
+  lesson); the delegations document is rewritten only inside its body's turn; `projectLaw` writes named keys.
 - **P25** — second instances: a second moderation body (a path in B.1), a second milestone (a provision), a second
-  trope (a schedule entry), a second bounty issuer (a path in B.2), a second counted-by-heads house (a `heads:` key).
-- **P27** — GitLab's API shape (emails, `confirmed_at`) stays in the auth service; standing receives verified emails.
-- **P29** — law is authorable by any body in its own laws root: only the Compact's root projects settings, pays awards
-  or schedules tropes, checked at each act.
-- **P30** — a receipt is sent to the asking connection's card, not to the body; the milestone and debt lines are the
-  body's (they are not secrets).
-- Module scope, `lint:imports` (the scripts use `fs`/`child_process`; the mudlib reads the JSON through
-  `SourceTreeApi`), American English, no `.js` imports, `Collections.GitlabProfiles` via `gen:schema`.
-- **Gates this build moves or must satisfy:** `lint:schema`, `lint:tropes` (gains: a shipped schedule pin matches a
-  shipped trope's digest), `lint:characterization` (S2), `lint:reason-rows`, `lint:view-keys`, `lint:command-views`,
-  `lint:subcommand-words`, `lint:lib-statics`, `lint:object-verbs`, `lint:person-keys`, `lint:lineage-keys`,
-  `lint:record-reads` (`check-record-reads.ts:49` names the ledger), `lint:data-ideas`, `lint:document-kinds`,
-  `lint:bills`, `lint:pm`, `lint:folders`, `lint:row-repeats`, `lint:test-seams`, `lint:closed-vocabularies`,
-  `lint:no-authored-faucet`, `lint:wire-content`, and the new `lint:laws`.
+  trope (an entry), a second pledging body (a clause with its ceiling), a second provider (a row), a second counted
+  house (a `counts:` line), a guild that wants the double majority (it cites 4.1).
+- **P27** — a provider's API shape stays in the auth service and its row; standing receives verified emails.
+- **P29** — any body may enact into its own laws: only the Compact's root projects settings, pays awards or schedules
+  tropes; a body's cited method governs only its own count; a delegation is re-resolved at every count, never trusted
+  as stored.
+- **P30** — a receipt goes to the asking connection's card; milestone, debt and lapse lines are the body's.
+- Module scope; `lint:imports` (scripts use `fs`/`child_process`; the mudlib reads JSON through `SourceTreeApi`);
+  American English; `Collections.AccountLinks` via `gen:schema`; CLAUDE.md's Module Categories table gains the
+  `lib/governance/` decorator row **in W8** (an index file — one line, in the wave that creates the file, as the
+  owner directed).
+- **Gates:** `lint:schema`, `lint:tropes` (gains: a shipped schedule pin matches a shipped trope's digest),
+  `lint:characterization` (**unmoved**), `lint:reason-rows`, `lint:view-keys`, `lint:command-views`,
+  `lint:subcommand-words`, `lint:one-word`, `lint:controller-rows`, `lint:lib-statics`, `lint:object-verbs`,
+  `lint:person-keys`, `lint:lineage-keys`, `lint:record-reads`, `lint:data-ideas`, `lint:document-kinds`,
+  `lint:bills`, `lint:openings`, `lint:folders`, `lint:row-repeats`, `lint:test-seams`, `lint:closed-vocabularies`,
+  `lint:no-authored-faucet`, `lint:wire-content`, `lint:field-meta` (the golden fixture), and the new `lint:laws`.
 
-**Sign-off items** (constraints with a compliant path taken; listed so nobody discovers them in review):
-
-- **S1** — the `law` decorator lives at `S/lib/security/Law.ts`, the Decorator category's own home. tech-tree § 6b asks
-  for *"its own module, apart from the security decorators"*; a folder of its own would be a new home for an exported
-  function. The plan takes the compliant path; moving it is the full binding build's call.
-- **S2** — `NarrativeApi.occurred`'s seat list 3 → 4 (`ModerationLogic`), a `lint:characterization` ceiling move. Caller
-  audit: the seat writes no trait, regard or renown; the beat derives from a durable record whose durability is a
-  function of time, so no row's save can carry it.
-- **S3** — one new collection, `gitlab_profiles`.
+**Noted for review** (each inside a ruling already made, listed so nobody discovers it): `labor_events` moves from
+`wipe` to `keep`; two new document kinds (`provider`, `delegations`); one new `ContractEvent` kind and one new
+`BillLedger` event kind; `BEAT_VOCABULARY_VERSION` 1 → 2; `reachOf`'s channel leg; `/auth/status` carries the
+account's own links.
 
 ---
 
 ## Waves
 
 Each ends at one commit, `build(standing W<n>): …`, with `pnpm test:near`, the touched packs' vitest and the gates the
-wave moved. Estimates are agent hours **with no measured basis** — this build has no prior runs.
+wave moved. Estimates are agent hours **with no measured basis**.
 
-### W0 — the law made live · ~4 h · D1–D5
+### W0 — the law made live · ~5 h · D1–D5
 
-`Law.ts`, `LawCatalogue.ts`; `AppLogic.projectLaw` + the `set-by-law` refusal + range check; `AppApi.lawFor`,
-`whoSets`; `PackLogic` and `FloorLogic` call the projection; `law.yaml` documents `award`, `trope`, `weight`; the
-Standing Act rewritten (D5) with every number of the requirements' defaults table; Votes Act 4.1–4.2 codified; reason
-row `C/platform/content/reasons/command/set-by-law.yaml`. `AppSettingKeys` gains the new keys (tier `B`; the law check
-runs first). **Accept:** unit — both parameter shapes project; `config set labor.bucketSeconds 300` refused citing
-`standing-act/S.1`; a guild body's law moves nothing; a `setBy` key still moves inside its range. Drive 15 (first half).
+`Law.ts`, `LawCatalogue.ts`; `AppLogic.projectLaw`, the `set-by-law` refusal, the range check; `AppApi.lawFor`;
+`law.yaml` documents `award`, `trope`, `counting`, `weight`; the Standing Act rewritten; the Votes Act's 4.1–4.5 and
+article 5; Offices Act S.9; `AppSettingKeys` for the new keys. **Accept:** both parameter shapes project; `config set
+labor.bucketSeconds 300` refused citing `standing-act/S.1`; a guild's law moves nothing. Drive 15.
 
-### W1 — one ledger for three chambers · ~6 h · D12 (shape), D17–D19, D35
+### W1 — one ledger for three chambers · ~6 h · D12 (shape), D20–D22
 
-`StandingLine` kinds and fields; the fold (decay, non-fading, debt, `paid`); `standingOf` for consumer and labor reads
-the ledger; `STOCK_LEVEL.consumer: 'account'`; `StandingApi.fact` with the `first-arrival` trigger (membership 10,
-`fades: false`); the allowance cap on `awardImpl`; `keeps('play')` refused; everything in § Retired; bare `standing`
-(band, units, debt, the Compact-character line), `--ledger --chamber`, `terms [chamber]`, `lines --chamber`; the two
-`StandingLogic` wordings fixed; `score`, the shelf, the roster. **Accept:** the consumer census's unit tests green;
-`Band` nine words; a fold replayed from the ledger equals the live fold; `capital-faucet`'s wire file re-run once.
-Drive 1, 14, 15 (second half).
+`StandingLine` kinds and fields; the fold; consumer and labor read the ledger; `STOCK_LEVEL.consumer: 'account'`;
+`fact` with `first-arrival` (membership 10, never fading); `keeps('play')` refused; the standing half of § Retired;
+bare `standing`, `--ledger --chamber`, `terms [chamber]`, `lines --chamber`; `score`, the shelf, the roster.
+**Accept:** a fold replayed from the ledger equals the live fold; nine band words. Drive 1.
 
-### W2 — Play earns · ~5 h · D13 (beat), D15, D16
+### W2 — Play earns · ~6 h · D16–D19, D23
 
-`NavigationLogic.growAndSave` → `StandingApi.fact({kind:'first-walk', place})` on a new `walked` place claim (the
-milestone clause matches a path prefix; the announcement is `reasons/standing/standing-milestone.yaml`);
-`CompactApi.sameAccount`; `Trope.digest`; `distinctFrom`; `give` look-back (`LedgerEntry` and `ChattelEvent` by giver
-within `within`); `fire` → `tropeMatched`; debt and its announcement; `C/morality-commons/content/tropes/standing-a-round.yaml`
-and `keeping-the-peace.yaml` (the latter writes no trait); Schedule C's pins; `lint:tropes`' pin check. **Accept:** unit
-— same account pays nothing; an NPC counterparty pays nothing; caps cut and say so; debt is paid first and never
-touches membership; an edited trope stops paying. Drive 2, 3, 4, 5, 6, 7 (4 and 7 as R-G1/R-G2 resolve).
+`NavigationLogic.growAndSave` → `fact({kind: 'first-walk'})` on a new `walked` place claim (the clause matches a path
+prefix; `reasons/standing/standing-milestone.yaml`); `CompactApi.sameAccount`; `Trope.digest`; `fire` →
+`tropeMatched`; debt; `ModerationEvent` as a beat source, the `resolve` beat, `Beat.ts`'s version pin;
+`C/morality-commons/content/tropes/keeping-the-peace.yaml`; Schedule C's pins and `lint:tropes`' check; `lapseClaim`
+and the `lapsed` event. **Accept:** same account pays nothing; an NPC counterparty pays nothing; caps cut and say so;
+debt is paid first and never touches membership; an edited trope stops paying; a constable's resolution fires the beat
+and pays no Play; an expired claim writes no `breached` row. Drive 2–7, 8 (after W4).
 
-### W3 — Make's awards · ~5 h · D13, D14, D32
+### W3 — pledges and moderation pay · ~5 h · D13–D15
 
-`ModerationLogic.stoodSince`; the `resolve` beat (`BEAT_VOCABULARY_VERSION = 2`, its pin test); the fourth `occurred`
-seat; `enterCourtImpl` → `StandingApi.undo`; `ContractRecord.standing`, the Organization issuer, the settle fact;
-Schedule B. **Accept:** unit — a Constabulary resolution pays Make and no Play; another seat's fires the beat and no
-Make; a `lifted` court row writes a reversal citing the bounty; the weekly cap at 400. Drive 8, 9, 10 (9 as R-G5
-resolves), 13 (as R-G4 resolves).
+The pledge book in the fold; `finalityOf`; `settled`; the `report-resolved` fact from `ModerationLogic`;
+`enterCourtImpl`'s call; `awardImpl` as a pledge with the ceiling; `closeWeek`'s mint of executive pledges (the close
+itself lands in W5 — until then `testharness` calls the mint directly); `standing pledges`. **Accept:** a hold's
+pledge mints when the hold ends with no case, when the case is pleaded, upheld or varied; releases when lifted; a
+dismissal pays at once; the cap at 400; an award past 2,000 is refused with what is left. Drive 9, 10, 11.
 
-### W4 — draw · ~5 h · D6–D11
+### W4 — the roles' powers · ~5 h · D41, D42
 
-The root presence set and sink; `CommandGiver`, `ReadController`, `WikiReadController` notes; the reshaped `LaborEvent`
-(schema doc, indexes `{bucket}`, `{account, bucket}` unique); the bucket accumulator and its four flushes;
-`StandingWeek`; `closeWeek` armed and reconciled; `testharness close-week`; the dispatch lock moved. Shares come from
-`ProvenanceApi.sharesOf` over the authoring ledger and staged shares only (the projection is W5). **Accept:** unit —
-the split arithmetic; own content excluded; two characters, one row; a week closes once however often asked; a missed
-week closes at boot. Drive 11 (content line).
+`reachOf`'s leg; Help's move and its 41 literals; the Post's grant and title claim; the studio's seat and every
+citation deleted; the fixture business and the three rewritten test flows; the Sergeant's office and organization
+rows. **Accept:** a Post moderator acts in Help and nowhere else; a constable still acts everywhere, a relayed chat
+included; `lint:openings`. Drive 8. ⚠ The largest test rework in the build (five server test files, two wire files,
+one e2e spec).
 
-### W5 — authorship from git · ~6 h · D24–D28
+### W5 — draw · ~5 h · D6–D11
 
-`gen-authorship.ts` + cache; `.git-blame-ignore-revs` + the `Mechanical:` trailer (documented in CLAUDE.md § Worktrees
-by the sweep, not here — index files are swept); `tools/authorship/agents.txt`; `AuthorshipProjection`;
-`GitlabProfile` + `gen:schema`; the strategy, routes, `linkProvider`; *Link GitLab* in `SettingsPanel.tsx`;
-`TestAuthRoutes` staging; `git:<email>` holders in the fold's `answers` and in `--held`; `deploy/dev/update.sh`.
-**Accept:** the script's output on this worktree names one identity for the lounge rows; a staged unlinked share writes
-an `unlinked` line that `--held` shows after a link. Drive 11 (the backfill line), 12.
+The root presence record and sink; the three noting sites; the reshaped `LaborEvent` (schema doc, `reset: keep`,
+indexes `{bucket}`, `{account, bucket}` unique); the accumulator and its four flushes; `StandingWeek`; `closeWeek`
+armed and reconciled; `testharness close-week`, `bucket-roll`; the dispatch lock moved. Shares from the authoring
+ledger and staged shares only. **Accept:** the split arithmetic; own content excluded; two characters, one row; a week
+closes once; a missed week closes at boot; the raw facts recompute the same line. Drive 12 (content line).
 
-### W6 — the probe · ~5 h · D20–D23
+### W6 — account links · ~8 h · D31–D34
 
-`Law.ts` + `SecurityApi._markLawMethod` + the two flag checks; `lawTest`; four `*.law.test.ts`; `gen-laws.ts`,
-`law-verification.json`, `check-laws.ts` (`lint:laws`); the bindings pass in `gen-authorship.ts`; code draw in
-`closeWeek`. ⚠ Bench the proxy before and after (`pnpm bench`, the ±6 % floor): the flag check is on the hottest path
-in the server. **Accept:** each clause test passes and names its binding; an edited binding fails `lint:laws`; an
-unverified clause mints nothing. Drive 11 (the developer line).
+`AccountLink` and its schema doc; the `provider` kind, five rows, `ProviderCatalogue`; the generic strategy;
+`Application`'s find-or-create, link, unlink and YouTube step-up over links; every reader in the census; `User`'s keys
+removed; the wire types; `/auth/status`; `SettingsPanel.tsx` as one list with *Link GitLab*; `TestHooks`,
+`TestAuthRoutes`, `TestHarnessLogic`, the two scripts; the golden fixture and the two wire baselines regenerated;
+`move-account-links.ts`. **Accept:** the 22 unit files green over links; a Twitch re-login keeps a streamer's scopes;
+a moved account signs in as itself. Drive 14, and the seven wire files of census 3 re-run once.
 
-### W7 — receipts and the award log · ~4 h
+### W7 — authorship from git · ~5 h · D28–D30
 
-`StandingLogic.receiptOf` (parts, acts, arithmetic: decay, caps, debt, reversals, era, the backfill mark with its
-commits; counts only — never a player, never a moment); `awards`; the two controllers; the `receipt` card
-(`card-surface.md`'s one birth path); reason rows. **Accept:** unit — a Play receipt opened by another account is
-refused; a Make award receipt is public; no receipt payload carries an identity path but the holder's. Drive 11, 17.
+`gen-authorship.ts` and its cache; `.git-blame-ignore-revs`; `tools/authorship/agents.txt`; `AuthorshipProjection`;
+`sharesOf` over it; `git:<email>` holders in the fold's `answers` and in `--held`; the staged GitLab link.
+**Accept:** the script names one identity for the lounge's rows; a staged unlinked share writes an `unlinked` line
+that `--held` shows after a link. Drive 12 (the *from git* line), 13.
 
-### W8 — the Labor House · ~3 h · D29–D31
+### W8 — the probe · ~5 h · D24–D27
 
-`HouseCount`; `ruleOf`; the stamp; `housesOf` → `HouseFigures` (`byHead`, `headsFor`, `headsAgainst`, `stakes`);
-`floorWords.ts`, `BillPanel.tsx`, `BillListController`; the legislature's house row. **Accept:** unit — yea by
-standing, nay by head, fails and says which; a guild's heads house unchanged; an unstamped bill counts as before.
-Drive 16.
+`LawBinding.ts`, `SecurityApi._markLawMethod`, the two flag checks; `lawTest`; four `*.law.test.ts`; `gen-laws.ts`,
+`law-verification.json`, `check-laws.ts`; the bindings pass in `gen-authorship.ts`; code draw in `closeWeek`;
+CLAUDE.md's category row. ⚠ Bench the proxy before and after (`pnpm bench`, the ±6 % floor). **Accept:** each clause
+test passes and names its binding; an edited binding fails `lint:laws`; an unverified clause mints nothing. Drive 12
+(the developer line).
 
-### W9 — the zorkmid rebalance · ~2 h · D33
+### W9 — receipts and the award log · ~4 h
 
-The table's rows; the five defaults; `REFERENCE_WAGE`; the twelve comments (`settings/economy/{banking.yaml:34,63,
+`StandingLogic.receiptOf` (parts, acts, arithmetic: decay, caps, debt, reversals, era, the meter's *provisional*, the
+git mark with its commits; a Play receipt shows the trope's name and provision, never its telling; counts only);
+`awards`; the controllers; the `receipt` card; reason rows. **Accept:** a Play receipt opened by another account is
+refused; no receipt payload carries an identity path but the holder's. Drive 12, 20.
+
+### W10 — the floor · ~8 h · D35–D40
+
+`counts:` on both body rows, `BodyCatalogue`, `ruleOf`; `HouseCount`'s head test; the stamp; `recuse`; the stake;
+the `delegations` kind, `Delegations`, `delegate`/`undelegate`/`delegations`; `veto`'s two rules; three controllers
+and their rows; `HouseFigures` (`method`, `byHead`, `failedBy`, `recused`, `delegates`, `uncounted`); `floorWords.ts`,
+`BillPanel.tsx`, `BillListController`. **Accept:** yea by standing, nay by head, fails and says which; a recused
+ballot counts in neither test and keeps the veto; a delegation follows until the member speaks; a chain follows
+through; a cycle counts nothing; the cap's excess counts for no position and is said; the guild's house unchanged; an
+unstamped bill counts as before. Drive 16–19.
+
+### W11 — the zorkmid rebalance · ~2 h · D43
+
+The table's rows; the five defaults; `REFERENCE_WAGE`; the twelve stale comments (`settings/economy/{banking.yaml:34,63,
 treasury.yaml:6,19, reserve.yaml:15,44}`, lounge `business.yaml:26`, `bar-menu.yaml:39` and its *"24 lines"* at :8,
-`panteras-box-studios.yaml:36`, `generic-objects` `Coin.yaml:4`, `farms.ts:43`, `consigns.ts:58`);
-`bar-content.test.ts:131`, `Tariff.labour.test.ts`. **Accept:** `order pint` charges 3; a keg run pays 3; the two tests.
+`generic-objects` `Coin.yaml:4`, `farms.ts:43`, `consigns.ts:58`; the studio's comment went with its seat);
+`bar-content.test.ts:131`, `Tariff.labour.test.ts`. Drive 21.
 
-### W10 — Pantera's Box Lounge · ~2 h · D34
+### W12 — Pantera's Box Lounge · ~2 h · D44
 
-`the-lounge.yaml` `name`, the mana main's line, the house rules' title; the directory, id, package and lockfile; the
-86 files. ⚠ After **every** later master merge: `ls packages/content/saxonberg-lounge` must not exist. **Accept:** drive
-1; `pnpm install` clean; `PackLogic.discover.test.ts`.
+`the-lounge.yaml` `name`, the mana main's line, the house rules' title; the directory, id, package, lockfile; the 86
+files. ⚠ After every later master merge: `ls packages/content/saxonberg-lounge` must not exist. Drive 1.
 
-### W11 — the drive and the walk · ~3 h plus fixes
+### W13 — the drive and the walk · ~4 h plus fixes
 
-`packages/wire/tests/standing-make-play.dirty.wire.test.ts`; `e2e/tests/standing-make-play-walk.spec.ts` (the receipt
-card, the bill row, *Link GitLab*); `standing-make-play.soak.dirty.wire.test.ts` named for the lane.
+`packages/wire/tests/standing-make-play.dirty.wire.test.ts` (22 steps); `e2e/tests/standing-make-play-walk.spec.ts`
+(the receipt card, the bill's house rows, the account page's list); `standing-make-play.soak.dirty.wire.test.ts`.
 
-**≈ 50 agent hours to code-complete.** The requirements estimated 8 waves; the honest count is 12.
+**≈ 70 agent hours to code-complete, 14 waves** (the requirements estimated ~13).
 
 ---
 
@@ -793,18 +959,20 @@ card, the bill row, *Link GitLab*); `standing-make-play.soak.dirty.wire.test.ts`
 
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
-| `standing receipt` / `awards` | subcommands of the shipped view | `standing` is innate and global | the ledger | `StandingApi`'s declared need warms the fold | `line` is a string; no `requires:` |
-| a milestone | none — `go` | — | Schedule B provisions | `LawCatalogue` on first `fact` | — |
-| a scheduled trope | none — `pay`, `job …` | — | Schedule C + the trope rows | `TropeCatalogue.closingOn`; `LawCatalogue` | — |
-| the bounty | none — `mod …` | the seat's grant | B.1 | at `closeWeek` | — |
-| draw | none — any command | — | A.2, A.3; `authorship.json` | `AuthorshipProjection` on first `sharesOf` | — |
-| the close | `testharness close-week` | `requiresTestWorld` | — | armed at `registerSystemSchedules` | — |
+| `standing receipt`/`awards`/`pledges` | subcommands of the shipped view | innate, global | the ledger | `StandingApi`'s declared need | strings; no `requires:` |
+| a milestone | `go` | — | B.2 | `LawCatalogue` on first `fact` | — |
+| a scheduled trope | `job complete`, `job abandon`, `mod resolve`, … | — | Schedule C + the trope rows | `TropeCatalogue.closingOn`; `LawCatalogue` | — |
+| moderation pay | `mod …` | the seat's grant | B.1 | on the resolution; on read | — |
+| the Post's reach | `mod …` | the Post's `moderates:` | the pack's title claim; Help's path | `reachOf` at the act | — |
+| draw | any command | — | A.2, A.3; `authorship.json` | `AuthorshipProjection` on first `sharesOf` | — |
+| the close | `testharness close-week` | `requiresTestWorld` | — | `registerSystemSchedules` | — |
 | the law refusal | `config` | the PM's seat | every `parameter` | `LawCatalogue` on first `setSetting` | — |
-| the link | the account page | signed in | env vars | `PassportConfig` at boot (skips, with a warning, when unset) | — |
-| the double majority | `bill support\|oppose` | the Compact character | the house's `heads:` | the body document | — |
+| a link | the account page | signed in | the provider's row; env credentials | `PassportConfig` (skips, with a warning, when a row's credentials are unset) | — |
+| `bill recuse`/`delegate`/`delegates` | subcommands of the shipped view | `CitizenMixin` (as `bill`) | the body's `counts:`; its delegations | the body's floor state | `which` a string; `who` resolved in `FloorLogic` |
+| a lapse | none | — | — | `expireStale` on every touch | — |
 
-⚠ Fail-closed-and-silent risks to check by hand in W11: a schedule entry whose pin drifted (pays nothing — `lint:tropes`
-holds it); a projection file missing on the box (the diagnostic); a clause id with no provision (`lint:laws`).
+⚠ Fail-closed-and-silent risks to check by hand in W13: a schedule pin that drifted; a missing projection file; a
+clause id with no provision; a `counts:` that resolves in no law; a provider row with no credentials.
 
 ---
 
@@ -812,120 +980,139 @@ holds it); a projection file missing on the box (the diagnostic); a clause id wi
 
 | AC | waves | proved by |
 |---|---|---|
-| 1 a player in the bar credits its author weekly | W4, W5 | drive 11; soak S1, S3 |
-| 2 the bounty; reversed; a private seat earns Play | W3 | drive 8, 9, 10 |
-| 3 gifts, a round, a kept job, a tended stranger; nothing in one account or for an NPC | W2 | drive 4, 5, 6; unit (the tended stranger and the kept job are unit-proved — no drive step asks them) |
-| 4 a debt, said once; earnings clear it; the floor untouched | W2 | drive 7 |
-| 5 every line opens as a receipt; no player, no trait | W7 | drive 11, 17; unit |
-| 6 a number changes only in law | W0 | drive 15 |
-| 7 the Labor House fails either test and says which | W8 | drive 16 |
-| 8 nobody is told when a repeated deed pays | W2 | drive 4 |
-| 9 restart | W1–W5 | drive 18 |
-| 10 the lounge's name | W10 | drive 1 |
+| 1 the bar's author, weekly, two lines | W5, W7, W8 | drive 12; soak S1 |
+| 2 moderation pay; nothing when lifted; a private seat earns Play | W2, W3, W4 | drive 8, 9, 10 |
+| 3 the four tropes; nothing in one account or for an NPC | W2 | drive 4, 5; unit (a tended stranger, a task seen through and an acquaintance are unit-proved — no step asks them) |
+| 4 a chosen abandon; a missed deadline; debt first; the floor untouched | W2 | drive 6, 7 |
+| 5 the pledge book; no body past its ceiling | W3 | drive 9, 11 |
+| 6 every line a receipt; no player, no trait | W9 | drive 12, 20 |
+| 7 a number changes only in law | W0 | drive 15 |
+| 8 either test fails and says which; recusal; delegation | W10 | drive 16–19 |
+| 9 signing in as before; a GitLab link credits authorship | W6, W7 | drive 14, 12, 13 |
+| 10 nothing said for a repeated deed | W2 | drive 4 |
+| 11 restart | all | drive 22 |
+| 12 the lounge's name; the bar's prices | W11, W12 | drive 1, 21 |
 
-Unmapped: none. **Blocked by a product gap as written:** AC 2's private-seat half (R-G5), and drive steps 4, 7, 13.
+Unmapped: none.
 
 ---
 
 ## Test & gate strategy
 
-**Unit** (colocated `__tests__/`, `test-bootstrap` where the runtime is wired): `Law` parsing; projection; the fold's
-decay/debt/replay; `StandingWeek` across a DST change; the split arithmetic; the schedule's every guard; `HouseCount`'s
-head test and `nextCrossingS`; `stoodSince`; `gen-authorship` against a fixture repo built in a temp directory.
-**Arithmetic proved here, never in the blocking drive:** a 14-day half-life over two weeks; a week boundary.
+**Unit:** `Law` parsing and projection; the fold's decay, debt, pledge book and replay; `StandingWeek` across a DST
+change; the meter's arithmetic and its recomputation from raw facts; the schedule's every guard; `finalityOf`'s five
+outcomes; `HouseCount`'s head test; `Delegations` (chains, cycles, the cap, recusal); `AccountLink`'s login and
+scope merge; `gen-authorship` against a fixture repo built in a temp directory. **Arithmetic proved here, never in
+the blocking drive:** a 14-day half-life over two weeks; a week boundary.
 
-**The blocking drive** — the requirements' 18 steps:
+**The blocking drive** — the requirements' 22 steps:
 
 | # | pace | staged twin / tool |
 |---|---|---|
-| 1–6, 14, 15, 17 | instant | — |
-| 7, 13 | short | — |
-| 8, 9, 10 | staged | `testharness sanction-clock` runs the moderation clock past the window; `close-week` |
-| 11 | staged | players typed through buckets with the test clock's real-time seam; `testharness close-week` |
-| 12 | staged | `ProvenanceApi.stageSharesForTest`; a staged link |
-| 16 | staged | wire `stageStanding` for the roll |
-| 18 | short (a restart) | — |
+| 1–3, 11, 15, 17, 18, 20 | instant | — |
+| 4, 5, 6, 21 | short | — |
+| 7 | short, staged | `testharness clock-advance` past the 48-game-hour claim |
+| 8 | instant, staged | a report filed in Help by a second session |
+| 9, 10 | staged | `testharness sanction-clock` ends the hold; the court's verbs lift the second |
+| 12 | staged | `testharness bucket-roll` then `close-week` |
+| 13 | staged | `ProvenanceApi.stageSharesForTest`; a staged link |
+| 14 | instant, staged | old-shape rows seeded by the harness, `move-account-links` run, then a sign-in |
+| 16, 19 | staged | wire `stageStanding` for the roll |
+| 22 | short (a restart) | — |
 
-The real-time bucket is the one state nothing stages today: the drive needs **`testharness bucket-roll`** (close every
-open bucket now) — a tool this build owes, in W4. Target wall time: under 25 minutes.
+Tools this build owes: `testharness close-week`, `testharness bucket-roll`, the harness's old-shape seed for step 14.
+Target wall time: under 30 minutes.
 
-**The soak drive** (the lane, after merge): S1 a real week closes itself; S2 two weeks of fading; S3 a second close.
-Their staged twins are steps 11 and the fold's unit test.
+**The soak drive:** S1 a real week closes itself; S2 two weeks of fading; S3 a hold ends on its own and its pledge
+mints at the next read. Staged twins: steps 12 and 9, and the fold's unit test.
 
-**B2:** each checkpoint is made to fail once (a schedule amount zeroed; the window not yet passed; the projection
-removed) before the record is trusted.
+**B2:** each checkpoint is made to fail once (a schedule amount zeroed; a hold still running; the projection removed;
+a delegation cleared) before the record is trusted.
 
-**Suite:** `pnpm test` at the sweep only (`tools/suite`). Mid-build: `test:near`, the packs touched
-(`morality-commons` has no tests; `saxonberg`, `trade-hospitality`, `trade-farming`, `trade-mining`,
-`trade-shopkeeping`, `trade-drilling`, `eternal-city`), and the gates each wave names.
+**Suite:** `pnpm test` at the sweep only (`tools/suite`). Mid-build: `test:near`, the packs touched (`saxonberg`,
+`trade-hospitality`, `trade-farming`, `trade-mining`, `trade-shopkeeping`, `trade-drilling`, `test-fixtures`), and
+each wave's gates. Other features' wire files are re-run **once**, where census 1–4 names the overlap.
 
 ---
 
 ## Risks & opens
 
-### Product gaps — back to the owner (P16; none is decided here)
+### Product gaps — back to the owner (P16; not decided here)
 
-- **R-G1 — `give 2z to mara` fires nothing.** Handing coin with `give` moves an unstamped object: no ledger row, no
-  beat, so *the Gift* cannot read it (`GiveController.ts:99`). `pay mara 2` is what writes the `transfer` leg the beat
-  comes from. The transcript's command and its line *"You give Mara 2z."* do not exist as written. Drive steps 4–6
-  run on `pay` until ruled; whether a hand-to-hand coin gift should count is the product question.
-- **R-G2 — `job quit 12` is the wrong verb.** `job quit` leaves an employer and emits nothing (and *Walking Off the
-  Job never creates debt*). The broken promise is **`job abandon`**. The transcript's line *"You walk away from the
-  run for Dave."* needs its real command; step 7 runs on `job abandon`.
-- **R-G3 — the challenge window has no length.** *"Past its challenge window"* names a number that is in no law,
-  setting or table. The mechanism reads `standing.make.bounty.windowSeconds`; the Act cannot be written without a
-  value and a provision. A dismissal, which no court can hear, needs it most.
-- **R-G4 — the executive bounty has no surface.** The command sheet lists no way to post one: no option for a Make
-  amount, no statement of who in the executive may post. And the board accepts only four engine-verified conditions
-  (`delivery`, `supply`, `watch`, `clean`); *"count the lounge's chairs"* is a free-form task with no way to settle.
-  The engine side (D32) is built; step 13 cannot run.
-- **R-G5 — the Post's moderators cannot moderate.** The Post's seat and the studio's show-moderator seat carry no
-  moderation grant, so step 9 (*P resolves a report in Help from the Post's seat*) has no path. Which acts and levels
-  a private paper's moderator holds is not in the requirements. Also: the show's moderator seats are the **studio's**
-  today, not the office's, so the PM's stream earns nothing under § 25a′ until they move; and the Sergeant at Arms has
-  no seat at all.
-- **R-G6 — there is no way to recuse.** Recusal before ratification is each member's choice, and no command makes
-  that choice. The stake is shown (D31); the count's exclusion is unbuilt until a verb or option exists.
-- **R-G7 — which date names a week.** The week runs Saturday 10:00 to Saturday 10:00 Pacific; the transcript's *"week
-  of 12-14"* is a Monday. The build labels a week by its opening date until told otherwise.
-- **R-G8 — a Play receipt's reason.** The slate says the reason is the trope's telling (*"you gave Mara something…"*);
-  AC 5 says no receipt names another player. The build shows the schedule provision's own text.
-- **R-G9 — recency and the creator's floor.** Both are legal parameters in the slate with no value in the
-  requirements; shares are surviving lines, unweighted (D28).
-- **R-G10 — *Standing a Round*'s sitting.** *"In one sitting"* needs a length on the trope row, and a rule for the
-  fourth and fifth person. The row ships with `within: 3600` (a game hour) and the trope's own `repeat`; both are the
-  roster author's to change.
-- **R-G11 — the Public Channels Act** is named in the law's notes and exists as no row: there is no grant to retire.
+- **R-G1 — the Sergeant at Arms' rows need four values the requirements do not give:** who seats the Sergeant (an
+  office row names `appointedBy` or `electedIn`); how many floor-deputy seats; which acts and levels a deputy's grant
+  carries; and what a deputy reaches (the floor's channel `/compact/legislature/floor` is the legislature's, held by
+  the executive's `/compact` claim — a deputy's organization holds no extent, so its reach is empty until one is
+  named). The rows ship vacant either way; W4 cannot write them without these.
+- **R-G2 — a lapse nobody is there to hear.** The transcript shows the lapse line; a claim usually lapses with the
+  claimant away, and a lapse is found lazily on the next touch. Whether an absent claimant is told later (and where)
+  is not on the surface. The build tells a body that is in the world and leaves the record otherwise.
+
+### Where the plan disagrees with the requirements
+
+- **R-D1 — the account-links migration contradicts standing repo policy.** The requirements ask that *"a player who
+  signed in before the migration signs in as the same account"* (step 14, AC 9), and the slate justifies a one-time
+  migration because *"accounts are not wiped nightly"*. In the code, `users` and all three profile collections are
+  `reset: wipe`; `docs/deployment.md:201–204` says *"Nothing is ever migrated … no migration code of any shape"*
+  and `:381–387` that in pre-alpha a reset is the whole database; commit `65a400e375` deleted every migration script.
+  The plan builds D34 as the requirements ask — one idempotent script, no boot code, deleted at the sweep after the
+  deploy — and step 14 as written. If the deploy drops the database anyway, D34 and step 14 are dead work (~2 h) and
+  AC 9's first half is met by construction. **The owner's call; W6 is otherwise unaffected.**
+- **R-D2 — *"Help and the public channels move"*:** only Help exists. The floor, the Capital House room and the law
+  subjects are the legislature's; no other public chat subject ships.
+- **R-D3 — 14 waves and ≈ 70 agent hours**, against *~13 waves*.
+- **R-D4 — providers are documents**, not Idea rows at `/platform/idea/provider/<key>` as the account-links slate
+  sketched (P10; `lint:data-ideas`).
+- **R-D5 — the account-links slate is built in part:** the collection, the catalogue, generic OAuth, the move and
+  GitLab. Claim proofs, per-character display, the presence and support purposes, unlink's hashed ban ids and a
+  GitLab sign-in button are not on the requirements' surface and are not built.
 
 ### For the owner's eye (engineering choices that show)
 
-- **R-E1 — how a player-bucket's 10 splits** between the place and the things used (D9): by how many of the bucket's
-  executions touched each. The slate gives this rule for clauses only.
-- **R-E2 — the P2 flags F1–F3**, and sign-offs S1–S3.
-- **R-E3 — the receipt's `verified at 4f2a…`** is the last commit touching the binding or its test, not a suite run.
-- **R-E4 — 12 waves, not 8.**
+- **R-E1 — the provisional meter's split** (D9), printed *provisional* on every receipt.
+- **R-E2 — two delegation readings the slate does not state** (D40): a followed position's conviction ramp starts at
+  the later of the delegate's position and the delegation; past the cap, the earliest delegations are the ones that
+  count.
+- **R-E3 — pay for a hold that simply ends is minted when somebody next reads** the pledge book, the holder's ledger
+  or the week's close — never by a timer (soak S3).
+- **R-E4 — `labor_events` is kept** from now on, so the raw facts survive the nightly reset.
+- **R-E5 — the hiring tests' subject moves to a fixture business**: after the studio's seat is deleted no live seat
+  is both waged and members-only.
 
 ### Engineering risks
 
-- **R1 — the proxy's hot path** (W6). One boolean on a record already in hand; benched before and after. If it costs
-  more than the noise floor, the fallback is `ProxyApi.registerInterceptor` for flagged classes only.
-- **R2 — the fold warms from the whole ledger.** Play writes up to ~35 lines an account a week. Fine at alpha; a
-  compaction of fully decayed lines is a deferred seam.
-- **R3 — kept ledger, wiped accounts.** With the nightly reset on, identity-keyed lines orphan. Unchanged from merit
-  awards; the alpha box's reset mode decides whether it matters. Not fixed here.
-- **R4 — the projection off the box's checkout.** `update.sh` must run `gen:authorship` before the server restarts; a
-  first run blames ~6,400 files (minutes; cached after). A prod image has no `.git` — the image build runs it.
+- **R1 — the proxy's hot path** (W8): one boolean on a record already in hand; benched. Fallback:
+  `ProxyApi.registerInterceptor` for flagged classes only.
+- **R2 — the fold warms from the whole ledger**; Play writes up to ~35 lines an account a week. A compaction of fully
+  decayed lines is a deferred seam.
+- **R3 — kept records, wiped accounts.** With the nightly reset on, identity-keyed lines, bucket rows and delegation
+  rows outlive their accounts. Unchanged in kind from shipped merit awards; releases-slate's open item 4.
+- **R4 — W6 is the widest change in the build** (≈33 source files, 22 unit files, the test seam under 13 wire files).
+  It lands in one wave on purpose (two shapes at once would be a shim); its regression is seven wire files.
 - **R5 — an open bucket lost to a crash** (at most 10 minutes an account).
-- **R6 — merge risk in `NarrativeLogic.fire`** with `build/species` and `build/money-sweep`: W2's change is one call
-  after `repetitionFactor`; merge master before W2 and again before W11.
-- **R7 — the Standing Act's rewrite is a large diff of received law.** It is the MR's most reviewable file; W0 lands
-  it whole so later waves cite stable ids.
-- **R8 — `content` reset at deploy** (D34) and the wipe of `labor_events`, `consumer_events`, `labor`, `consumer`.
+- **R6 — boot order of the provider catalogue against strategy registration** (D32).
+- **R7 — merge risk in `NarrativeLogic.fire`** with `build/species` and `build/money-sweep`: W2's change is one call
+  after `repetitionFactor`; merge master before W2 and before W13.
+- **R8 — `FloorLogic`** (2,606 lines) takes recusal, the stamp and delegation; the arithmetic stays in value classes
+  so the logic gains orchestration only.
+- **R9 — the Standing and Votes Acts are a large diff of received law**; W0 lands them whole so later waves cite
+  stable ids.
+
+### Deploy notes (recorded for releases-slate's open item; the pipeline is live-ops')
+
+1. Run `pnpm gen:authorship` at every update, before the restart (first run ≈ 6,400 files; cached after). An image
+   build runs it where there is no `.git`.
+2. Key moves need the installed content and pack records reset once: the lounge's pack id, Help's path and pack.
+3. `move-account-links.ts`, once — or nothing, if the database is dropped (R-D1).
+4. New environment: `GITLAB_CLIENT_ID`, `GITLAB_CLIENT_SECRET`, `GITLAB_CALLBACK_URL`.
+5. Dropped collections: `consumer_events`, `consumer`, `labor`, the three profile collections. `labor_events` changes
+   shape and reset rule.
+6. A law change is a content change: the law's numbers go live with the law.
 
 ### Stop and ask, rather than guess
 
-A worktree hazard; the GitLab OAuth application's credentials (staged in the drive; not a stop); any gap above that a
-wave reaches before it is ruled — build the engine side, leave the surface, record it.
+A worktree hazard; R-G1's four values when W4 reaches them (build the Post and the studio first; leave the Sergeant's
+rows for last); the GitLab OAuth application's credentials are staged in the drive and are not a stop.
 
 ---
 
@@ -933,47 +1120,52 @@ wave reaches before it is ruled — build the engine side, leave the surface, re
 
 | seam | attach point | leaves as |
 |---|---|---|
-| binding code to law in full; the generated clause vocabulary; maintainer overrides; the ratchet | `LawClause`, `lint:laws` | labor-standing-slate § 9c |
-| recency weighting, the creator's floor | `gen-authorship.ts` (it has every line's commit time) | labor-standing-slate § 9c *Share derivation* |
+| a term that makes a deadline bind; gifts, the `job` rework, boards, executive bounties (their Make a pledge) | `lapseClaim`; `fact`'s trigger list; a pledging body's clause | agreement-slate — the agreements build |
+| *the Gift*, *Standing a Round* on the schedule | Schedule C; the matcher grammar | agreement-slate; tropes-slate § 6a |
+| the meter in full | the bucket's raw facts; `meter:` in Schedule A | metering-slate |
+| recency weighting, the creator's floor | `gen-authorship.ts` | metering-slate |
+| binding code to law in full | `LawClause`, `lint:laws` | labor-standing-slate § 9c |
 | field-level shares for content authored in the game | `ProvenanceApi.sharesOf` | provenance-slate |
-| recusal's count; the backtest | `HouseBallot`, D31's stake | labor-standing-slate § 9c *Conflict rules*; standing-mint-slate Part 14 |
-| a refunded gift's reversal; a sham challenge in court | `StandingApi.undo` | standing-mint-slate Part 14 |
-| the thanks beat, *Answering the Question* | the beat vocabulary, Schedule C | build #8 |
-| per-case pay for juries and clerks; codification and fix bounties | `StandingFactKind` | labor-standing-slate § 9c *The statutory award vocabulary* |
+| the recusal threshold from ratification; the backtest | D39's stake | labor-standing-slate § 9c *Conflict rules* |
+| bill types narrowing a delegation | a delegation row's `house` | delegation-slate |
+| claim proofs, per-character display, presence and support links, account merge | `AccountLink.proof`, the provider rows | account-links-slate |
+| the thanks beat | the beat vocabulary, Schedule C | build #8 |
+| pay for juries and clerks; codification and fix bounties | `StandingFactKind` | labor-standing-slate § 9c |
 | ledger compaction | the fold's warm | standing-ledger.md § Pitfalls at the sweep |
-| the provider-profile family as one | `User.profileFieldFor` | api-normalization-slate Part 8 |
-| the prod image's projection | the Dockerfile | deployment.md |
 
 ---
 
 ## Critical files
 
-Read first, in this order:
-
 1. `docs/requirements/standing-make-play-requirements.md`, then this plan's § Risks & opens.
-2. `docs/subsystems/standing-ledger.md`, `influence.md`, `narrative.md`, `provenance.md`, `votes.md`, `app-settings.md`.
-3. `packages/server/src/mud/platform/idea/api/StandingLogic.ts`, `…/standings/LedgerStandings.ts`, `lib/standing/StandingLine.ts`, `api/standing.ts`.
-4. `packages/content/compact-law/content/kinds/law.yaml`, `…/law/standing-act.yaml`, `…/law/votes-act.yaml`.
-5. `packages/server/src/mud/platform/idea/api/NarrativeLogic.ts`, `lib/narrative/{Trope,Beat}.ts`, `platform/idea/catalogue/TropeCatalogue.ts`.
+2. `docs/subsystems/standing-ledger.md`, `influence.md`, `narrative.md`, `provenance.md`, `votes.md`, `floor.md`,
+   `moderation.md`, `court.md`, `contract.md`, `connection.md`, `app-settings.md`.
+3. `packages/server/src/mud/platform/idea/api/StandingLogic.ts`, `…/standings/LedgerStandings.ts`,
+   `lib/standing/StandingLine.ts`, `api/standing.ts`.
+4. `packages/content/compact-law/content/kinds/law.yaml`, `…/law/{standing-act,votes-act,offices-act}.yaml`.
+5. `packages/server/src/mud/platform/idea/api/NarrativeLogic.ts`, `lib/narrative/{Trope,Beat}.ts`,
+   `lib/moderation/{ModerationEvent,ModerationNode}.ts`.
 6. `packages/server/src/mud/api/{execution-context,security,proxy}.ts`; `lib/command/CommandGiver.ts` near :1373.
-7. `packages/server/src/mud/platform/idea/api/{LaborLogic,ConsumerLogic,AppLogic,ModerationLogic,ContractLogic,FloorLogic,VoteLogic}.ts`; `lib/vote/HouseCount.ts`.
-8. `packages/server/scripts/{gen-schema,pack-roots,check-tropes}.ts`; `deploy/dev/update.sh`.
-9. `packages/server/src/services/auth/{PassportConfig,AuthRoutes}.ts`; `packages/server/src/backend/Application.ts` near :751.
+7. `packages/server/src/mud/platform/idea/api/{LaborLogic,ConsumerLogic,AppLogic,ModerationLogic,CourtLogic,ContractLogic,FloorLogic,VoteLogic}.ts`;
+   `lib/vote/HouseCount.ts`; `lib/governance/{Body,BillLedger}.ts`; `platform/idea/catalogue/BodyCatalogue.ts`.
+8. `packages/server/src/backend/Application.ts` (:465–855), `packages/server/src/services/auth/{PassportConfig,AuthRoutes,TestAuthRoutes}.ts`,
+   `backend/TestHooks.ts`, `lib/identity/*.ts`.
+9. `packages/server/scripts/{gen-schema,pack-roots,check-tropes}.ts`; `deploy/dev/update.sh`; `docs/deployment.md` :195–210, :365–390.
 
 ---
 
-## Time to merge (updated 2026-12-16, plan time)
+## Time to merge (updated 2026-12-16, revision 2)
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| owner rules R-G1…R-G5, F1–F3, S1–S3 | — | — | blocks `/build` (P2) and four drive steps |
-| W0–W10 | the rulings | ≈ 47 h | none measured — first build of this shape |
-| W11 drive + walk | code-complete | ≈ 3 h + fixes | none measured |
+| the owner's read: R-G1, R-G2, R-D1 | — | — | R-G1 blocks one part of W4 only; nothing blocks W0–W3 |
+| W0–W12 | — | ≈ 66 h | none measured — first build of this shape |
+| W13 drive + walk | code-complete | ≈ 4 h + fixes | none measured |
 | review | MR open at code-complete | owner's | — |
 | `lint:family` · suite · sweep | review done | 10 · 45 min · 2 h | other builds' recent runs |
 
-→ ≈ 50 agent hours to the MR, then review · risks: each unruled gap adds a wave's rework (2–4 h); the proxy bench
-failing adds ~3 h; a sibling landing in `NarrativeLogic` adds a merge.
+→ ≈ 70 agent hours to the MR · risks: W6's regression finding a missed reader (+2–4 h); the proxy bench failing
+(+3 h); a sibling landing in `NarrativeLogic` or `FloorLogic` (a merge).
 
 ## Drive record
 
