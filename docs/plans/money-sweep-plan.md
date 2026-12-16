@@ -818,6 +818,17 @@ alone. The property test grows every wave.
 
 ---
 
+### W9 — The launch world's money, pulled in at review (owner, 2026-12-15: *"pull them in"*)
+- **Why:** soak's master runs (aff2e211bf, fresh worlds) show money failures that predate this branch:
+  eternal-city steps 10, 11, 12c, 12d (Dave's Bar: *"You can't cover a keg of ale just now."*, no supply posting on
+  the works board; the hand-truck / freight-plate steps `declined`) — the steps the owner waived in !861 with
+  *"money stuff waits for the audit"* — and economic-bootstrap 11/14 (the Treasury's advance against the Note at
+  `embody confirm`, crates carrying the shop's ask, the first wage discharging the Note, an NPC shop borrowing on the
+  float, the rate board, balances read as NaN / 0). Logs: `/tmp/claude-1000/s/067550342656/scratchpad/b3check/`.
+- **Goal:** both files green on a fresh world on this branch (or each remaining red shown to be a stale assertion,
+  fixed in the test, with the reason).
+- The coffee line: the shipped *"The barista pours you a coffee. That's 2 zorkmids."* is kept (owner).
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |

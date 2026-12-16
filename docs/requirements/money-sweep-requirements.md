@@ -94,7 +94,7 @@ Governor). Siblings in flight touch `EmploymentLogic` (floor: hiring; alpha-plac
 **The transcript**
 ```
 > order coffee                       (⊙20.00 in coin)                                        [Q1]
-You pay ⊙2.00 in coin. The clerk sets down a coffee.
+The barista pours you a coffee. That's 2 zorkmids.      (the shipped line, kept — owner 2026-12-15)
 > order coffee                       (⊙1.00 in coin, no card)
 That's ⊙2.00 — you have ⊙1.00.
 > i
