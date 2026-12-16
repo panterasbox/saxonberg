@@ -62,6 +62,11 @@ law's numbers made live; the Labor House's double majority; and the lounge renam
   nothing else can change it.
 - **The Labor House counts heads as well as standing.**
 - **The lounge is Pantera's Box Lounge.**
+- ⭐ **Zorkmids mean what they say** (2026-12-16, the owner: *"yes bring it into this build"*) — every authored money amount
+  is restated in **whole zorkmids** (it was authored as if the hundredth were the coin: the menu's martini renders as
+  *0.12 zorkmids*, the Arrival Note as *0.20*), then balanced against the owner's anchors — a drink 3z house · 4z premium ·
+  1z tip customary; soft drinks and coffee 1z; a bartender ~1z per game-hour plus tips; the Arrival Note 20z; the market
+  run 3z plus the fare (daves-bar-slate § *Prices, wages and ordering*). Pricing **by the tier poured** stays build #4's.
 
 ## Non-goals
 
