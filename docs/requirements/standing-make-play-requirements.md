@@ -475,7 +475,9 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* **G7** a week is named by its opening Saturday ("week of 12-20") · **G8** a Play receipt shows the
+*Settled 2026-12-16:* ⭐ **account links join the list** ([account-links-slate](../slates/platform/account-links-slate.md)) — one
+`account_links` collection, the provider catalogue, the migration off the three profile collections; **GitLab is its first
+new provider** (purpose `contribution`). F1 and S3 dissolve: no field on `User`, no `gitlab_profiles` · **G7** a week is named by its opening Saturday ("week of 12-20") · **G8** a Play receipt shows the
 trope's name and provision, never its telling (the telling stays in the chronicle) · **G9** recency weighting and the
 creator's floor are off at alpha (legal parameters for later) · **G10** *Standing a Round*'s sitting is one game hour; a
 round for three or ten is one match · **G11** the Public Channels Act line is dropped · ⭐ **liquid delegation** joins the list ([delegation-slate](../slates/society/delegation-slate.md)):
