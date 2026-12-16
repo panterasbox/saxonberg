@@ -552,6 +552,12 @@ suite('Market Street, in the live world', () => {
       expect(step.r.status, `${w}: ${step.said.slice(0, 200)}`).toBe('ok');
     }
     expect((await say(p, 'wallet use house')).said).toMatch(/Dave's Bar/);
+    // ⭐ Staged (money-sweep W9): the keg's money. The keeper escrows every
+    // order the house can fund (30 a line), so step 10's appropriation is
+    // spoken for by the time the runner reaches the merchant; a second
+    // recorded appropriation stands in for a live bar's takings.
+    const kegMoney = await say(stager, `treasury appropriate 40 to ${BAR_HOUSE}`);
+    expect(kegMoney.said, kegMoney.said).toMatch(/The Treasury appropriates 40 zorkmids to Dave's Bar/);
     const { r: bought, said: keg } = await say(p, 'buy ale');
     note('12c', `keg: ${keg.slice(0, 160)}`);
     expect(bought.status, keg).toBe('ok');
