@@ -1,0 +1,79 @@
+# Agreement slate — an exchange is two statements that match
+
+> **Status: DESIGNING** — captured 2026-12-16, in the *Standing — Make and Play* requirements conversation.
+> **Maturity:** sketched · 2026-12-16
+> **Left:** the verbs · the invoice · counters and withdrawal · what `give` and `pay` become · NPCs as a side · how it
+> carries auctions and barter ([auction-slate](./auction-slate.md), [markets-slate](./markets-slate.md))
+> **Size:** a build of its own, or joined to whichever build sequences it first — decided after the requirements list is
+> worked through (the owner, 2026-12-16)
+
+## The rule **[DECIDED — the owner]**
+
+The owner, working out how *the Gift* tells a gift from a sale: *"the big missing piece is both sides need to state, from
+their perspective, what the transaction is. and then if both players match, the transaction is executed … that seems to
+be at the root of all of this is just making sure two people are in agreement about an exchange of zorkmids. this should
+even cover the gift case."* And on the alternative — inferring after the fact: *"trying to derive this sounds ugly and
+imprecise … what about just building really good systems so that we don't have to derive things except in the most
+exceptional cases so as to make the value proposition change."*
+
+**An exchange between two people is two statements that match.** Each side says what the transaction is from where they
+stand; it executes only when they agree, as one act. The record then **knows** what it was — a gift, a sale, a barter, a
+payment — because both people said so. Derivation is for the exceptional case: a challenge in court.
+
+| it is | one side states | the other states | on a match |
+|---|---|---|---|
+| a gift | *I give Mara 2z* | *I accept Wren's gift of 2z* | money moves, recorded as a gift |
+| a sale | *I sell Mara the sword for 10z* | *I buy Wren's sword for 10z* | both halves move at once, recorded as a sale |
+| barter | *my sword for your shield* | *my shield for your sword* | both move at once |
+| a payment | *you owe me 5z for the haul* (an invoice) | *I pay Wren's invoice* | money moves, recorded against what it settled |
+
+## ⭐ One side may be stated in advance — most of the game already works this way
+
+| the standing statement | the matching act |
+|---|---|
+| a shop's posted price | `buy` · `order` |
+| a house's bid | `sell` |
+| a job posting | `job claim` |
+| a seat's tip policy (*I accept tips*) | `tip` |
+| an auction listing (to come) | a bid |
+
+What is missing is the case where **neither side is posted** — two people agreeing face to face, which today `give` and
+`pay` each do alone. Hence the owner's *"I don't really understand why we have both trade and pay"*: they are the same
+thing once each side states its half.
+
+## The value proposition — why people use it
+
+A matched exchange is **safe** (nothing moves until both agree, and then everything moves at once — nobody hands over a
+sword and is stiffed), **recorded** (a chain of title marked as a sale or a gift, which matters on resale and in a
+dispute), and **the only way a gift is a gift** for *the Gift* (standing-mint-slate Part 14). Going around it means
+trusting a stranger with no record.
+
+## Exploits when both sides coordinate
+
+1. **A trade dressed as two gifts** — gives up the safety (two one-way acts, no hold, no recourse), so only people who
+   already trust each other would; *the Gift* falls off per receiver, so a pair yields ~4 units a month — reaching the
+   weekly cap takes many partners, which is a ring.
+2. **Rings, and one person as many accounts** — the same limit as the Labor House's head count; one person, one account,
+   challenged in court. Nothing between one account's characters pays.
+3. **Only the giver earns** — the receiver's half of a collusion is a favor, not a farm.
+4. **A mismatch protects** — nobody becomes the receiver of a gift they did not accept; unsolicited money cannot buy
+   regard or drag you into someone's farming.
+5. **Under-declaring is harmless** — a sword "sold" for 0.01z is a gift that earns nothing.
+6. **Payment outside the game** — invisible; the caps bound it.
+
+## What it means for *Standing — Make and Play*
+
+*The Gift* reads **matched gifts only**. Today a lone `pay` writes a `give` beat and so pays *the Gift* — a defect; it
+stops. *Standing a Round* is a gift to three or more people in a sitting, so it reads matched gifts too. The rest of the
+Play schedule does not depend on it.
+
+## Open — to design, one at a time
+
+1. **The verbs** — one word for an offer and one for accepting (*one view, one word*); how a counter-offer reads; how an
+   offer is withdrawn or lapses.
+2. **The invoice** — what a payment settles, stated by the payee first.
+3. **What `give` and `pay` become** — `give` is also physical handing (a good to an NPC, a lend); which handings need a
+   statement from the receiver.
+4. **NPCs as a side** — a shop already states in advance; a person-NPC asked face to face (*will you buy this?*).
+5. **Tips** — a customary tip: a gift (generosity) or a payment for service? (tropes-slate § 6a left it open.)
+6. **Auctions and barter on top** — the auction slate's lots and the markets slate's bids as standing statements.
