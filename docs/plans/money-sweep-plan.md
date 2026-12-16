@@ -843,6 +843,13 @@ alone. The property test grows every wave.
 > outranks the work; that is cast-in-winter's, reported, not fixed here. eternal-city 12c now buys the keg; `put keg
 > in truck` is then declined (both hands on the truck, the keg set down) — not traced; 12d follows it.
 
+### W10 — The alpha's faucets (owner, 2026-12-16; requirements § The alpha's faucets)
+- **Goal:** only the four ruled faucets pay. The opening advance becomes per-business DATA, set by name on the
+  business's row (none by default), and only Dave's Bar's row carries one, sized to what it needs to operate (its
+  supply restock plus a working margin, measured from the bar's own stocking needs). The window (bank credit) and the
+  tariff indemnity are switched off at the door — they refuse in words by an existing row, never silently.
+- The funding-runs-out rule and the law are NOT this MR (a slate line).
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |

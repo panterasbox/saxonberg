@@ -197,6 +197,25 @@ blessed path for "coin in this chest" is a seeded float issued by the reserve.
 - **Q4 #279 — window money is extinguished:** the unpaid remainder on a default or a clamped repay is drained against
   the lending bank's reserve position.
 
+## The alpha's faucets (owner, 2026-12-16)
+
+*"do it in this MR, keep 1. 2 I want only going to dave's bar. this is what I mean by like we need to decide the law
+here. I dont want any other advances to any other businesses or at least we'll talk about each one indvidiaully. 3
+yes. 4 yes. 5 off. 6 off."* — and, of Dave's Bar: *"give dave's bar whatever funds it needs to operate but we'll need
+a plan for when those funds run out. and all of this needs a legal model … a later MR."*
+
+| # | faucet | alpha |
+|---|---|---|
+| 1 | the Arrival Note (⊙20 a newcomer) | **on** |
+| 2 | the opening advance | **Dave's Bar only**, sized to what it needs to operate; every other business gets none until the owner rules on it by name |
+| 3 | the Treasury top-up (the perpetual) | **on** |
+| 4 | Treasury appropriations (`treasury appropriate`) | **on** |
+| 5 | bank credit (the window) | **off** |
+| 6 | insurance payouts (the tariff indemnity) | **off** |
+
+A business with no advance opens with nothing; that is accepted for alpha. The funding rule for when Dave's Bar's money
+runs out, and the law behind all six, are a later MR's (a slate line in money-integrity-slate).
+
 ## Lens pass
 
 1. **Pedagogy** — an economy that conserves is the precondition of every economics lesson the platform teaches;
