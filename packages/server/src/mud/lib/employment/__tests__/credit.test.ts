@@ -177,7 +177,7 @@ describe("the credit ladder", () => {
     await completeTerms(2);
     const supply0 = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const refused = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 100, rung: 1 });
-    expect(refused).toMatchObject({ ok: false, reason: "shut" });
+    expect(refused).toMatchObject({ ok: false, reason: "window-shut" });
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0);
     expect(await asSystem(() => ContractApi.instrumentsOf(SHOP))).toEqual([]);
     expect((await BankingApi.reserveDashboard(BankingApi.compactCurrency())).windowOutstanding).toBe(0);

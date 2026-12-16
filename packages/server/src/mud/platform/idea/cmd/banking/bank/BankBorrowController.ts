@@ -47,13 +47,12 @@ export default class BankBorrowController extends BankControllerBase {
     });
     this.creditFinance(giver);
     if (!result.ok) {
+      // ⭐ The window shut (money-sweep W10): its row words it.
+      if (result.reason === "window-shut") return this.refuse(context, result);
       const why =
         result.reason === "ladder-gate"
           ? `${bank.getBank()} refuses: ${result.detail}.`
-          : // ⚠ `shut` — the window (bank credit off for the alpha, money-sweep
-            // W10) borrows the nearest shipped line until its own is
-            // worded — a product gap.
-            result.reason === "no-lending-terms" || result.reason === "shut"
+          : result.reason === "no-lending-terms"
             ? `${bank.getBank()} posts no loan rate — it does not lend.`
             : result.reason === "not-chartered"
               ? `${bank.getBank()} holds no bank charter — it may not lend.`

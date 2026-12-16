@@ -1155,7 +1155,8 @@ const TREASURY_PATH = "/compact/treasury";
 /** The papers directory every instrument files under. */
 const PAPERS_DIR = "papers";
 
-export type LoanRefusal = { ok: false; reason: string; detail: string };
+/** `facts`, when present, are the reason row's (a wordless refusal). */
+export type LoanRefusal = { ok: false; reason: string; detail: string; facts?: Record<string, unknown> };
 export type IssueLoanResult = { ok: true; contractId: string; advanced: number } | LoanRefusal;
 
 export interface IssueLoanSpec {
@@ -1551,7 +1552,7 @@ async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
     // 2026-12-16: bank credit off) — rung 1 is the rung the window funds,
     // so a shut window refuses it at the door, before any gate is read.
     if (dial(AppSettingKeys.reserveWindowOpen, 0) <= 0) {
-      return { ok: false, reason: "shut", detail: counter.getBank() };
+      return { ok: false, reason: "window-shut", detail: counter.getBank(), facts: { bank: counter.getBank() } };
     }
     const need = Math.max(0, Math.floor(dial(AppSettingKeys.reserveLadderTermsRequired, 3)));
     const have = await completedTermsOf(borrowerAccount);

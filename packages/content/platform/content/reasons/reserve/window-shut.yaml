@@ -1,0 +1,6 @@
+# Bank credit's first rung (`bank borrow … --for stock`) asked while the
+# reserve's window is shut (`reserve.windowOpen` 0 — the alpha's row;
+# money-sweep W10). `bank` is the lending counter's bank.
+facts:
+  bank: text
+says: "{{ bank }} refuses: the reserve's window is shut, and it finances no stock against it."

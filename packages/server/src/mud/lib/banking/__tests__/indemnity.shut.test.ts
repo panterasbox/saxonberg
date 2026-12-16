@@ -44,7 +44,7 @@ describe("the tariff indemnity (money-sweep W10)", () => {
     withRows({ [AppSettingKeys.bankingIndemnityOpen]: "0" });
     const { house, payee } = await accounts();
     const paid = await BankingApi.indemnify({ houseAccountId: house, housePath: HOUSE, payeeKey: PAYEE, amount: zm(300), memo: "cover: a jumper" });
-    expect(paid).toEqual({ ok: false, reason: "shut" });
+    expect(paid).toEqual({ ok: false, reason: "cover-shut" });
     expect(asSystem(() => BankingApi.balanceOf(house)).minor).toBe(1000);
     expect(asSystem(() => BankingApi.balanceOf(payee)).minor).toBe(0);
   });
@@ -52,7 +52,7 @@ describe("the tariff indemnity (money-sweep W10)", () => {
   it("unset reads shut — the door fails closed", async () => {
     const { house } = await accounts();
     const paid = await BankingApi.indemnify({ houseAccountId: house, housePath: HOUSE, payeeKey: PAYEE, amount: zm(300), memo: "cover: a jumper" });
-    expect(paid).toEqual({ ok: false, reason: "shut" });
+    expect(paid).toEqual({ ok: false, reason: "cover-shut" });
   });
 
   it("opened, the house pays its cover as before", async () => {

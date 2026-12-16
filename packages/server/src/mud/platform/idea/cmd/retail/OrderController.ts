@@ -147,7 +147,7 @@ export default class OrderController extends ManualBuildController<OrderModel> {
       beginSelf: (f) => OrderController.beginSelf(f),
       beginPeers: (f) => OrderController.beginPeers(f, giver),
       onRefused: (r) => OrderController.refusalWords(r),
-      onDone: (f) => OrderController.doneWords(f, giver),
+      onDone: async (f) => OrderController.doneWords(f, giver, await OrderController.coverLine(f)),
     });
   }
 
@@ -261,7 +261,20 @@ export default class OrderController extends ManualBuildController<OrderModel> {
     }
   }
 
-  private static doneWords(f: OrderDone, giver: Stuff): { self: Composed; peers: Composed } {
+  /**
+   * What the house says about its cover for a thing it ruined — a shut
+   * indemnity (money-sweep W10) is said by its reason row.
+   */
+  private static async coverLine(f: OrderDone): Promise<string> {
+    if (f.kind !== 'wash' || !f.cover) return '';
+    if (!f.cover.paid && f.cover.reason === 'cover-shut') {
+      const worded = await CommandApi.wordReason('cover-shut', {});
+      if (worded !== null) return Mml.flatten(worded.line.toString());
+    }
+    return coverWords(f.cover);
+  }
+
+  private static doneWords(f: OrderDone, giver: Stuff, cover: string): { self: Composed; peers: Composed } {
     const seen = Mml.compose`${Mml.actor(giver)} is seen to.`;
     const say = (line: string): Composed => OrderController.escaped(`${line}${f.tail}`);
     switch (f.kind) {
@@ -291,7 +304,6 @@ export default class OrderController extends ManualBuildController<OrderModel> {
           f.ruined.length === 0
             ? `${f.who} brings ${f.what} back ${f.band === 'clean' ? 'clean' : `still ${f.band}`}, wet from the line.`
             : `${f.who} brings ${f.what} back ${f.ruined.join(' and ')}. "I'm sorry — the house will make it good."`;
-        const cover = f.cover ? coverWords(f.cover) : '';
         return { self: OrderController.escaped(`${back}${f.tail}${cover ? ` ${cover}` : ''}`), peers: seen };
       }
       case 'transfusion':
@@ -325,9 +337,7 @@ function coverWords(cover: CoverOutcome): string {
       ? 'The house does not pay its own people for their own washing.'
       : cover.reason === 'no-account'
         ? `The house owes you ${money(cover.amount)} — you have no account to be paid into.`
-        : // ⚠ `shut` (the indemnity off for the alpha, money-sweep W10) borrows
-          // the nearest shipped line until its own is worded — a product gap.
-          cover.reason === 'no-house' || cover.reason === 'shut'
+        : cover.reason === 'no-house'
           ? 'The house owes you for it, and says so.'
           : `The house owes you ${money(cover.amount)}, and has not got it.`;
 }

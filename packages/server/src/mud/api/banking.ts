@@ -162,7 +162,7 @@ export type IndemnifyResult =
   | { ok: true }
   | {
       ok: false;
-      reason: "self-dealing" | "house-short" | "no-account" | "nothing-owed" | "no-persistence" | "shut";
+      reason: "self-dealing" | "house-short" | "no-account" | "nothing-owed" | "no-persistence" | "cover-shut";
     };
 
 /**

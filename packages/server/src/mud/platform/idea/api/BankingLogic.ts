@@ -1887,10 +1887,10 @@ async function settleLegs(
       "BankingLogic.settle: the credential declined (frozen or over its cap)",
     );
   }
+  // A house's account pays only for someone who buys for the house — a
+  // refusal the player reads (its row), never an engine error.
   if (await houseCardDeclines(payer, routingAccount)) {
-    throw new Error(
-      "BankingLogic.settle: the credential declined — a house's account pays only for someone who buys for the house",
-    );
+    throw new Refusal("house-card-declined");
   }
   {
     const frozen = await frozenReasonOf(routingAccount);
@@ -2006,7 +2006,7 @@ async function indemnifyImpl(req: IndemnifyRequest): Promise<IndemnifyResult> {
   if (req.amount.minor <= 0) return { ok: false, reason: "nothing-owed" };
   // ⭐ Shut for the alpha (money-sweep W10; owner, 2026-12-16: insurance
   // payouts off): the house pays no cover, and the verb says so.
-  if (dialNumber(AppSettingKeys.bankingIndemnityOpen) <= 0) return { ok: false, reason: "shut" };
+  if (dialNumber(AppSettingKeys.bankingIndemnityOpen) <= 0) return { ok: false, reason: "cover-shut" };
   try {
     const { EmploymentApi } = await import("../../../api/employment");
     if (EmploymentApi.employeesOf(req.housePath).includes(req.payeeKey)) {

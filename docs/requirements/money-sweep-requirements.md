@@ -127,6 +127,16 @@ Last boot audit (06:00): incomplete — nothing written off.
 (author) clone /stuff/thing/Coin
 Coin is issued by the reserve, not authored or cloned.
 ```
+
+**Added at review (owner, 2026-12-16)** — each said by its reason row:
+```
+> bank borrow 50                     (the reserve's window is shut — the alpha)
+Goodkin refuses: the reserve's window is shut, and it finances no stock against it.   (the lending bank's name)
+> order wash jumper                  (the house ruins it; the tariff indemnity is shut — the alpha)
+… The house pays no cover just now.
+> pay iffy 5                         (a house card, held by someone who does not buy for the house)
+That card doesn't draw on an account you can spend from.
+```
 *"That's ⊙2.00 — you have ⊙1.00."* is the short-of-cash wording everywhere (fares, hires, sales). One coin weighs
 0.02 g (⊙500 = 1 kg). Money Act 4.1 reads: *"Amounts are counted in hundredths. Coin is a single piece worth one
 hundredth, and weighs what its value says. Coin pays any amount exactly."* A defaulting bank's uncovered window

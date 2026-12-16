@@ -414,7 +414,7 @@ const OPERATIONS: Record<string, Operation> = {
       amount: zm(amountFrom(rand)),
       memo: "cover: property",
     });
-    expect(paid).toEqual({ ok: false, reason: "shut" });
+    expect(paid).toEqual({ ok: false, reason: "cover-shut" });
     return 0;
   },
   windowRepay: async (w, rand) => {

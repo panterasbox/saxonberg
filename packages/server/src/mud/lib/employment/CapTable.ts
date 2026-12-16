@@ -53,6 +53,7 @@ import { SecurityPolicies } from '../security/SecurityPolicies';
 import { DocumentApi } from '../../api/document';
 import type { Business } from '../../platform/idea/Business';
 import { BankingApi, Money } from '../../api/banking';
+import { Refusal } from '../errors';
 
 /** How units may move between holders. */
 export type TransferTerm = 'free' | 'consent';
@@ -285,6 +286,9 @@ export function CapTableMixin<TBase extends MixinConstructor>(Base: TBase) {
           // ⭐ Units and money together, or neither: the units go back.
           if (this.unitsHeldBy(sale.buyer) >= sale.units) this.move(sale.buyer, sale.seller, sale.units);
           else console.error(`CapTable: ${sale.units} units moved to ${sale.buyer.path} unpaid and could not move back`);
+          // A refusal (a declined card, short funds) is the buyer's to read,
+          // worded by its row.
+          if (err instanceof Refusal) throw err;
           return {
             ok: false,
             code: 'unpaid',

@@ -179,7 +179,11 @@ describe("⭐ Q3 — the house card pays only for who buys for the house", () =>
 
     const looter = person(STRANGER, "a looter");
     cardOn(looter);
-    await expect(as(looter, () => BankingApi.settle(charge(), { kind: "credential" }))).rejects.toThrow(/declined/);
+    // ⭐ A refusal the looter reads (its row), not an engine error.
+    await expect(as(looter, () => BankingApi.settle(charge(), { kind: "credential" }))).rejects.toMatchObject({
+      constructor: Refusal,
+      reason: "house-card-declined",
+    });
     // ⭐ `any` does not reach for the card at all: it is not a leg that clears.
     expect(await as(looter, () => BankingApi.quoteSettle(looter, zm(200)))).toBeNull();
     expect(asSystem(() => BankingApi.balanceOf(houseAccount)).minor).toBe(10_000 - 200);
@@ -190,7 +194,7 @@ describe("⭐ Q3 — the house card pays only for who buys for the house", () =>
     seat(hand, "buyer");
     cardOn(hand);
     hand.employments = [{ organizationPath: HOUSE, positionKey: "buyer", status: "quit", hiredAt: 0, onShiftSince: null }] as never;
-    await expect(as(hand, () => BankingApi.settle(charge(), { kind: "credential" }))).rejects.toThrow(/declined/);
+    await expect(as(hand, () => BankingApi.settle(charge(), { kind: "credential" }))).rejects.toBeInstanceOf(Refusal);
   });
 });
 
