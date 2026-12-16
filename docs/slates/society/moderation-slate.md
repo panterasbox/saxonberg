@@ -877,7 +877,7 @@ unable to keep its tone.
 
 | the Compact's | why |
 |---|---|
-| **Help** | a service — *nobody is ever stranded* is the Compact's promise — ⭐ **moderated by the Post** as one of the public channels it stewards (2026-11-29, saxonberg-city-slate § 8i), content-neutrally |
+| ~~**Help**~~ | ⚠ **moved off this list 2026-12-16** (§ 25a′): Help is the Post's — a private section, citizens helping each other as the front line |
 | **the gazette** | its own announcements: enactments, notices, rulings (the Federal Register) |
 | **the floor, and a Subject per bill on the floor** | deliberation — public forums by nature; a bill's Subject is archived when the bill is enacted or lapses |
 
@@ -1076,6 +1076,41 @@ I'd say both get paid in consumer but I dont like the idea of double dipping for
 
 The same person may earn both over time from **different** acts (a constable who also gives blood); only the
 same act cannot count twice.
+
+### 25a′. ⭐⭐⭐ The chamber is who you work for — the four alpha roles (2026-12-16) **[DECIDED — the owner]**
+
+Supersedes § 25a's test (*who funds the seat*) and its *state vs civilian* table. The owner: *"labor is absolutely not
+determined by job. it determines by who you're working for … if you're working for the state or are supporting the game
+itself as one unit of application space that needs constant maintenance and renewed content, that's labor. if you're doing
+something for private interests, it's consumer. you can't attach it to a job because jobs span interests."* **One act, one
+chamber** stands.
+
+| alpha role | moderates | works for | earns |
+|---|---|---|---|
+| **the Constabulary** | conduct in every place — the lounge, the bar, Market Street, anywhere | the state | **labor** |
+| **the Sergeant at Arms** | the floor | the state | **labor** |
+| **the Saxonberg Post** | the public chat and forums — its own sections, **Help included** | the Post, a private paper | **consumer** |
+| **Pantera's Box Studios** | the PM's stream chat Subject, plus Twitch and YouTube | the executive while the owner holds the PM's seat; the owner as a citizen after | **labor**, then **consumer** |
+
+1. **Places are not moderated by their authors.** Conduct anywhere is the Constabulary's, uniformly — the owner: *"expecting
+   every content author to moderate their conduct in their own content extent is dumb. we want people to specialize in
+   modding and we want it done uniformly across content domains"* — the kind of thing taxes would fund.
+2. ⭐ **The Post is WaPo, not the BBC** — a private paper; no public mandate, no arm's-length grant, no monopoly to defend.
+   A public mandate would make every channel it opens state work. Rivals compete on equal footing (journalism-slate
+   § *Not a monopoly*).
+3. ⭐ **Help stays the Post's** — the owner: *"if you move Help to public you're basically saying you rely on the state for
+   getting out of a jam, keeping it private means citizens are supposed to help each other at least as the front line."*
+   Help leaves the Compact's list of public forums (§ 24), so viewpoint neutrality no longer binds it; the conduct floor
+   still does. *Nobody is ever stranded* rests on the DM and the Constabulary, not on the state running Help.
+4. **Private moderation reaches consumer standing through a trope** — *Keeping the Peace* (standing-mint-slate Part 14
+   § *The alpha schedule*): consumer stays minted on conduct only.
+5. **The day the owner leaves the PM's seat:** the homepage slot, the office's stream Subject, its moderator seats and the
+   office's studio stay with the office; the owner's own stream moves to a Subject at his path under a private company,
+   off the homepage (the Twitch and YouTube channels are his and go with him); each moderator chooses a seat; the office's
+   seats are paid by an appropriation that must exist before the day; nothing is reversed — each act was logged under its
+   seat. *(Designing what Pantera's Box Studios IS — the office's studio or the owner's company — is open.)*
+6. **Set aside:** labor by reach (any space above the reach threshold) and the Clerk's public-moderator assignments — the
+   first attaches labor to the job; the second is § 25's long-term design, not alpha.
 
 ### 25b. ⭐⭐⭐ Moderators at launch — light on process (2026-11-29) **[DECIDED — the owner]**
 

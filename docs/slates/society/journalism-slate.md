@@ -634,6 +634,9 @@ standing to moderators"* — and then *"if I start up the Terminus Times I have 
   the editor earn labor; neither earns consumer standing (the conflict rule). ⭐ Refined the same day: the Post's
   moderators are **state** moderators — their seats funded by the arm's-length grant — while a community's own
   volunteers are **civilian** and earn consumer standing; one act, one chamber ([moderation-slate](./moderation-slate.md) § 25a).
+- ⚠⚠ **Superseded 2026-12-16** ([moderation-slate](./moderation-slate.md) § 25a′): the Post is **WaPo, not the BBC** — a
+  private paper whose moderators work for it and earn **consumer** standing; no public mandate, no arm's-length grant, and
+  Help is its own section. The chamber is decided by who you work for, never the job. The two bullets below are history.
 - ⭐ **The Post is paid for one thing only: stewarding the public channels** (moderation § 24 — the commons) —
   through the cascade, **at arm's length**: injected by the channels' **use**, never by judging content, the
   Compact appointing nobody. The Post shares it among whoever does commons work (the moderators, the editor as

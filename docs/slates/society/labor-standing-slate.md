@@ -385,6 +385,13 @@ The owner, before the alpha ships the lounge, Dave's Bar, Market Street and Saxo
 labor standing should I be entitled to? … what standing is awarded by 'the machine' and what is awarded by discretion …
 how do we know I did any of this? Are there records we need to keep and backfill?"*
 
+> ⚠ **Corrected 2026-12-16:** *"The draw ships"* below is stale — the floor build turned the labor tap off (floor D28:
+> no faucet writes the labor log). The pipe's pieces remain; nothing runs it.
+>
+> ⭐ **Draw stays morally blind — by design (2026-12-16, the owner).** Make pays **use**, Play pays **conduct**: content earns
+> by being played, whatever it is (frontier earns by use, 12-12). The legislature's levers are the law share's weights,
+> the conduct code and the court striking content — never a moral reading inside draw.
+
 ### What shipped, and why the owner has earned nothing
 
 The draw ships ([influence.md](../../subsystems/influence.md) § The labor stock): every **recognized command** a real

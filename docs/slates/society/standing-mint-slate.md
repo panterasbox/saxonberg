@@ -873,6 +873,20 @@ behavior. I dunno it feels a little mean, but negative reinforcement is just as 
 **Altitude:** never subtracts, never touches the floor, quitting never creates debt, private — **invariant**; the ceiling
 and the amounts — **legal parameters**.
 
+### ⭐⭐ Keeping the Peace — private moderation is conduct (2026-12-16) **[DECIDED — the owner: *"option 2"*]**
+
+Work for a private interest earns consumer standing ([moderation-slate](./moderation-slate.md) § 25a′), and consumer standing
+is minted on **conduct** only. So private moderation reaches it the way any conduct does — **a trope reads it**, never a
+statutory award for the work (which would make consumer a second labor chamber, and break the 10 : 1 bound).
+
+- **Keeping the Peace** (new, morality-commons): *a report you resolved, from a seat in a space you do not own, that stands*
+  — paid **whatever the outcome** (the incentive is attention, never severity — labor's bounty rule); the chooser is the
+  moderator. On the schedule with an entry like any other, inside the 35-a-week cap; debt and every Part 14 rule apply.
+- At alpha it pays the **Saxonberg Post's moderators** (Help and the public chat), and Pantera's Box Studios' once the
+  owner is no longer PM.
+- ⭐ **Units are never compared across chambers** — each house votes by ratio within itself. At alpha a moderator earning
+  ~15 consumer a week settles near +40 in a house where a regular sits near 33: a loud voice, not a consolation.
+
 ### ⭐⭐ The alpha schedule — the lounge, the bar, Market Street, Saxonberg (2026-12-12) **[DECIDED — the owner: *"yep good with me"*; received law, starting values]**
 
 **Milestones and tropes are different things.** A trope reads **how you treat someone** — the *fair* half of a good judge. A
