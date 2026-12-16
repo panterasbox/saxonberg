@@ -55,7 +55,7 @@ heals them at boot.
 (live · new things only · content · client · restart · reset), **derived from the files it changed** and raised (never
 lowered) by the build, that the box acts on; the `update` verb (read the version and what is waiting), the `reboot` verb (the in-game shutdown procedure every planned stop goes through, the box's own included);
 the countdown, the maintenance page and the self-refreshing client; the version shown in the
-client, on the front page, in `help` and on Bugs posts; the Friday notes draft with lineage; and four repairs: boot
+client, on the front page and in `help`; the Friday notes draft with lineage; and four repairs: boot
 drops undeclared indexes (#281), install never skips rows silently (#46), the deploy fails loudly when the world does
 not come up (#47), and two archive copies never share a name (#255).
 
@@ -88,6 +88,8 @@ not come up (#47), and two archive copies never share a name (#255).
 - **Crediting each contribution at the act** → the server's authoring record (publication-slate § 2); the MCP has no
   reporting half.
 - **Pack semantic versions** → publication-slate § 5.5.
+- **A version stamp on Bugs posts** → the forums and chat build (go-live build list #8), which creates the Bugs
+  subject; until then the version shows in the status bar, `help` and the front page (the owner, 2026-12-16).
 - **Replying "fixed in" on Bugs threads** → the orchestrator's triage (bug-tracking § 3). It reads the notes this
   build publishes.
 - **A general tool that migrates player state across a schema change** → data-and-backups-slate (*carry-over*),
@@ -193,6 +195,35 @@ The world reboots in 10 minutes. The last reboot took 4 minutes.
 The world reboots in 9 minutes — the floor opens.
 ```
 
+A second reboot replaces the first, and every player sees it move:
+
+```
+> reboot at quiet
+The reboot moves to 5:00 a.m. Pacific — the floor opens.
+```
+
+The PM's refusals:
+
+```
+> reboot in 30s
+A reboot needs at least a minute.
+> reboot at 3:00
+That time has passed.
+> reboot cancel
+No reboot is scheduled.
+```
+
+The PM's `update`, in the states the box can be in:
+
+```
+Live: !893 lamps — 14 files reloaded; new lamps get it, standing ones at the next reboot.
+Needs a reboot: !894 containers — reaches 380 files.
+Waiting behind !857: !890 trade glass.
+Client: the build for !889 failed — players keep the old client.
+The box can't follow master: <why>.
+Applied at the last reboot: !857 the floor.
+```
+
 A non-PM:
 
 ```
@@ -226,7 +257,8 @@ You set the axe to the oak.
 An act in progress at the reboot stops through the reason line it already has (*"Your stitching stops."*).
 
 While the world is down, the client's banner reads *"Rebooting — back in about 4 minutes"* instead of
-*"Reconnecting…"*. When the world returns:
+*"Reconnecting…"*. If the world has not come back within its bound, the banner and the maintenance page say *"Saxonberg is
+taking longer than usual to come back."*, with no estimate. When the world returns:
 
 ```
 The world is back. Saxonberg 2026.51 · alpha.
@@ -258,15 +290,17 @@ Waiting: src/…/Bar.ts has a live edit on the box; master's version is held unt
 **Saxonberg 2026.51 · alpha**: the year and ISO week of the **build that is running**, with the phase beside it
 (releases-slate § 2). **build 4c758d6** is the commit. **2026.51.N** is the Friday release's tag and the
 self-host image's tag. `.N`, the count of reboots in a week, appears only in the
-notes and the bug stamp. **update**, **reboot**, **the quiet hour**. The deploy needs, which the PM reads in `update`:
+notes. **update**, **reboot**, **the quiet hour**. The deploy needs, which the PM reads in `update`:
 **live** · **new things only** · **content** · **client** · **restart** · **reset**.
 
 ### Defaults and settings
 
 - Countdown marks at 10, 5 and 1 minutes. A reboot scheduled sooner than 10 minutes starts at its first mark.
-- **The quiet hour** is a setting, default 5 a.m. Pacific, chosen to clear the nightly copy and the wipe.
+- **The quiet hour** is a setting (`reboot.quietHour`), default 5 a.m. Pacific, chosen to clear the nightly copy and the wipe.
 - The box looks for new merges every 5 minutes.
-- **The phase label** (`alpha`) is a setting.
+- **The phase label** (`alpha`) is a setting (`version.phase`).
+- **A countdown the box starts** (a service stop, a machine reboot, the deploy) runs **10 minutes** unless it names
+  a shorter one.
 - The "back in about" estimate is **the last reboot's measured time**, never a constant (lens 4: never promise what
   you have not measured).
 - With nothing scheduled, a **restart** or **reset** need is never applied by itself; **live**, **new things only** and
@@ -353,10 +387,10 @@ Saxonberg 2026.52 — the week's changes            The Compact Press · Fri 25 
 ### The screen
 
 - **Status bar, right end:** `2026.51 · alpha`. The tooltip reads *"Saxonberg 2026.51 · alpha — build 4c758d6, 19
-  Dec. Bug reports carry this."* During a countdown the same spot reads *"Reboot in 5 min"*.
+  Dec."* During a countdown the same spot reads *"Reboot in 5 min"*.
+- **The phone** (no status bar): the version line in the pull-down menu; a countdown as a banner across the top.
 - **Front page footer:** the same line.
 - **`help`'s first line:** the same line.
-- **A Bugs post's header:** *"written in 2026.51+4c758d6"*, stamped when it is posted.
 - **The maintenance page:** one sentence, the estimate and the version coming back. No art.
 
 ## Surface decisions
@@ -374,7 +408,7 @@ Saxonberg 2026.52 — the week's changes            The Compact Press · Fri 25 
   | what changed | need |
   |---|---|
   | a command's controller, a brain, an Api's logic, a hook | **live** — takes effect on next use |
-  | a class or mixin | **new things only** — applied live; objects made from now on get it, standing ones at the next restart |
+  | a class or mixin | **new things only** — applied live with every file that imports it (dependent reload): objects made from now on get it, standing ones at the next restart. Only while the importers are few (about 40 files or fewer) and reach no Api, backend or boot file; otherwise **restart** |
   | content rows (places, things, views, reasons, help, wiki) | **content** — reconciled into the live world |
   | the client | **client** — a CI build, then *"A newer Saxonberg is ready"* |
   | an Api's surface, the server's routes, socket or auth, boot wiring, a new pack or dependency, a schema or index | **restart** |
@@ -407,7 +441,7 @@ Saxonberg 2026.52 — the week's changes            The Compact Press · Fri 25 
 2. **Creative expression.** In the ordinary case, an author merges and it goes live with no code and no click. In the
    bespoke case, a live edit on the box is never clobbered. Personalization: n/a.
 3. **Immersion and participation.** 3a: the reboot is plain and out of fiction, it never pretends to be weather, and
-   the world truly stands still. 3b: the bug stamp and the notes let a player's report become a cited fix, which is
+   the world truly stands still. 3b: the notes let a player's report become a cited fix, which is
    the SDLC-as-democracy loop the owner named.
 4. **Values.** What a deploy may destroy has no derivable answer, so the owner ruled it (rulings 2 and 3). The estimate is
    always measured, and the default fails closed.
@@ -426,7 +460,7 @@ Saxonberg 2026.52 — the week's changes            The Compact Press · Fri 25 
 On a local world unless marked. "Two clients" means two players connected, one of them seated as PM.
 
 1. `update` as a player: the version line, *No reboot is scheduled.* — `instant` · player
-2. The status bar, the front page footer and `help` show the same version. A post in Bugs shows the stamp. —
+2. The status bar, the phone's pull-down, the front page footer and `help` show the same version. —
    `instant` · player
 3. `reboot in 10m` as the non-PM is refused with the line above. — `instant` · player
 4. The PM runs `reboot in 2m --reason "test"`. Both clients get the countdown lines and the status bar counts; a
@@ -478,7 +512,7 @@ Light: no new place, so n/a. Restart: step 6.
    or applied twice. — `span`
 2. **The save trend:** each reboot's shutdown time is recorded, and it never exceeds the grace (#197's watch). —
    `span`
-3. **Friday:** the notes publish, and a Bugs report from that week finds its fix cited. The release is tagged and
+3. **Friday:** the notes publish, each line citing its merge. The release is tagged and
    its Docker image is published; `docker compose up` with `deploy/prod/` brings up a world. — `span`
 
 ## Acceptance criteria
@@ -490,7 +524,7 @@ Light: no new place, so n/a. Restart: step 6.
 - After every reboot, each connected player is where they stood with what they carried, and nobody is missing a
   handed item.
 - The countdown's estimate is within a factor of two of the reboot it announces.
-- Anyone can read the running version without signing in (front page), and a Bugs post shows it unasked.
+- Anyone can read the running version without signing in (front page).
 - `update` names every merge since the last reboot as live or waiting, and nothing is in neither list.
 - After a deploy, the live database's indexes are exactly those a fresh world builds. Each dropped index is in the
   boot report.
@@ -518,6 +552,15 @@ Light: no new place, so n/a. Restart: step 6.
    picks the bundle up, and players get the *refresh when convenient* notice.
 5. **Docker:** no prod box is planned, so `deploy-prod` retires. Each Friday's release is tagged and CI publishes a
    Docker image for anyone running a private copy; `deploy/prod/` stays as that self-hoster's compose example.
+6. **Dependent reload, bounded** (2026-12-16). A class or mixin change reloads every file that imports it, so new
+   objects get the new code and standing ones keep the old until remade — while the importers are few (about 40
+   files or fewer) and reach no Api, backend or boot file; otherwise it needs a reboot. `update` says which.
+7. **Merges apply in order**: a merge waiting for a reboot holds every merge behind it, and `update` names them.
+8. **The surface gaps the plan found**, taken as recommended: a box-started countdown runs 10 minutes; a second
+   reboot replaces the first; an agent may schedule a reboot (an office act); the `update` lines above; *"taking
+   longer than usual"*; the phone's pull-down and banner; the setting keys `reboot.quietHour` and `version.phase`;
+   the front door says *"Your characters and what they own are kept."*; no law text ships (the provision is owed
+   to the law, its own conversation). The Bugs stamp moves to the forums build.
 
 ## Cross-references
 
