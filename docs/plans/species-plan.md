@@ -675,6 +675,13 @@ realm's list; unit cases for each unknown-kind read (22 green). Arm (d) now deri
 count (no exempt-field list): **503**, of which exactly 29 are the lambret's and ringtail's unauthored capability
 fields (474 without them, measured) — not raised, awaits a ruling. Raised with caller audits: row-repeats idea 1745,
 subcommand-words 61, closed-vocabularies 4. *Bassariscus lucens* kept (owner).
+**Authored (`5f2536959b`, owner 2026-12-16):** the ringtail from the real animal (1 kg, nocturnal, dens in crevices,
+musk — a new `ringtail` aroma — bite and claw, spring litter of 3 after 52 days, curious/solitary); the lambret extends
+it (3 kg carnivore, Domesticate for Pilot's handling — `lint:kept-animals` had been red since W5). ⚠ Arm (d) reads
+**484**, not ≤ 474: each row keeps five gaps whose honest value IS the engine default (`mind` = the Animal class's six
+feeds, `thermalStrategy: endotherm`, `sleepsStanding: false`, `moultEveryDays: 0`, `affordedGambits: []`), and stating
+those is a row-repeats arm-D dead line (hard 0) — the two gates contradict here; not raised, awaits a ruling.
+Row-repeats idea 1744.
 
 **W6 — telling, marking, channels** (D15; F2 ruled yes). `introduce` over any living subject (`tellOf`); `learned` /
 `toldBy`; `LabelledMixin` on Thing; the label's rendering (G9); `acquainted`; `social.autoIntroduceChannels`;
