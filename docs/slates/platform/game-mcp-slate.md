@@ -1,6 +1,6 @@
 # MCP slate — one MCP for every agent that reaches the game from outside
 
-> **Maturity:** designed · 2026-12-13 (rulings recorded 11-29; §4 has two small opens)
+> **Maturity:** mostly built · 2026-12-14 (!886 built the core; § 4.3 lists what remains)
 > **Status: DESIGNED** — 2026-11-29, out of capital demand ([budget-slate](./budget-slate.md) § *Driving the books*), and
 > folding in [cms-connectors-slate](./cms-connectors-slate.md) Part 2 (the authoring tools, 2026-09-01; promoted to *the
 > primary creator path* 2026-10-04). Nothing is built. Rulings — the owner: *"yes to all"*.
@@ -116,6 +116,25 @@ strategic; strategy-by-proxy is faking*.
 
 1. ✅ How the server holds a token, and where it may run — **each person's own machine** (§ 3b.4).
 2. ✅ Server-side confirmation — **none at alpha** (§ 3b.5).
+
+3. **Built in !886 (2026-12-14)** — access tokens, the two doors, versions, the agent mark, `run`, commands that
+   refuse agents, the MCP program. See [access-tokens.md](../../subsystems/access-tokens.md). What remains open:
+   - **The mark on other ledgers** — only the authorship record carries it (ruled at /plan, G5). Every ledger row
+     already stamps `actId`, and `ExecutionContextApi.getActingAgent()` is carried by every continuation.
+   - **An engine-held extent for `run`** — the spike that would plant the token's extent as the command root's
+     `jurisdictionBound` failed: under a bound even `look` is refused, at its own freshly cloned controller (a
+     controller is a `place`-role object whose identity is a kernel row, stamped before register, with no host).
+     Today `run` is held by where the body stands and by the title narrowing; acts that need neither (`dm`, `pay`,
+     a ride out) still pass.
+   - **Tombstones** — revoked token documents are kept (so *"the token is revoked"* can name it) and cleared nightly
+     with the account (`wipedWithAccounts`); a retention rule is owed once accounts persist.
+   - **A content row has no diagnostics** a token held to an extent can read: runtime errors key to the controller
+     or the REST boundary, not the row.
+   - **A question with no candidates** (*"Lock what?"* when nothing is lockable) cannot be answered by name.
+   - Deferred issues from the /finalize audit: #339 (work begun under a token outlives it), #340 (versions protect
+     only CMS writers), #341 (reads through `run` ignore the extent and `read`), #342 (source listing cost).
+   - **The Compact owes a provision** on acting through agents and tokens; *never give a token to anyone* is a
+     line on issue and a note owed to the law.
 
 ## 5. Rulings at requirements (owner, 2026-12-13)
 
