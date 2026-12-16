@@ -644,7 +644,9 @@ let knownBySightLoad: Promise<void> | null = null;
 function warmKnownBySight(): Promise<void> {
   if (knownBySight !== null) return Promise.resolve();
   if (knownBySightLoad !== null) return knownBySightLoad;
-  knownBySightLoad = AccessApi.asWorld('identification', () => DocumentApi.read(KNOWN_BY_SIGHT_PATH))
+  // The realm's common knowledge is a public read (a path with no readers
+  // setting is public), so whoever is acting reads it — no elevation.
+  knownBySightLoad = DocumentApi.read(KNOWN_BY_SIGHT_PATH)
     .then((doc) => {
       const knows = doc?.getData().knows;
       if (!Array.isArray(knows)) throw new Error('no list of rungs (knows:) at the path');
@@ -664,7 +666,9 @@ function warmKnownBySight(): Promise<void> {
 
 /** The list, or empty while it is cold (and the read is started). */
 function realmKnows(): ReadonlySet<string> {
-  if (knownBySight === null) void warmKnownBySight();
+  if (knownBySight === null) {
+    void warmKnownBySight().catch((err: unknown) => console.error('identification: the known-by-sight warm failed', err));
+  }
   return knownBySight ?? EMPTY_KNOWN;
 }
 

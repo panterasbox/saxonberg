@@ -21,7 +21,7 @@ export default class TestHarnessCompetenceController extends TestHarnessControll
         model.condition ?? '',
         model.value ?? '',
       );
-      TestHarnessControllerBase.say(context, `${r.body} reads ${r.discipline} — ${r.band}.`);
+      TestHarnessControllerBase.say(context, `${r.body}: ${r.discipline} staged to ${r.band}.`);
     });
   }
 }

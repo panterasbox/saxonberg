@@ -328,7 +328,7 @@ export interface SoundReport {
 export interface CompetenceReport {
   readonly body: string;
   readonly discipline: string;
-  /** The band the body reads now — the staged one, or higher if it already was. */
+  /** The band the evidence was staged to (a body already higher reads higher). */
   readonly band: string;
 }
 
@@ -817,9 +817,12 @@ export class TestHarnessLogic extends ApiLogic {
   }
 
   /**
-   * See {@link TestHarnessApi.stageCompetence}. Claim evidence in one
-   * Discipline at the run its band asks (`Competence.seedRunFor`) — the
-   * rows a dossier writes at mint — appended to whatever the body has.
+   * See {@link TestHarnessApi.stageCompetence}. Evidence in one
+   * Discipline at the run its band asks (`Competence.seedRunFor`), recorded
+   * through the exercise door as deeds (only a dossier writes `claim` rows)
+   * and appended to whatever the body has. The band reported is the one
+   * staged: reading the body's own band back would be a world read of a
+   * private competence, which a staging tool has no need of.
    */
   @CallSecurity(TestHarnessApiCallers)
   public async stageCompetence(handle: string, discipline: string, band: string): Promise<CompetenceReport> {
@@ -832,14 +835,8 @@ export class TestHarnessLogic extends ApiLogic {
     if (!run) throw new Error(`testharness competence: no run of evidence reaches ${band}`);
     const exercise = Exercise.from('/platform/idea/cmd/system/testharness/TestHarnessCompetenceController', { discipline, difficulty: run.difficulty });
     if (exercise === null) throw new Error('testharness competence: name a Discipline');
-    for (let i = 0; i < run.count; i++) {
-      await body.creditSignature(
-        { discipline: [{ discipline, difficulty: run.difficulty, outcome: 'success' }] },
-        { kind: 'claim', when: null, archetype: 'test-harness' },
-      );
-    }
-    const now = await AccessApi.asWorld('test-harness', () => body.competenceBandFor(discipline));
-    return { body: body.getPresentation(), discipline, band: now };
+    for (let i = 0; i < run.count; i++) await body.recordExercise(exercise, { outcome: 'success' });
+    return { body: body.getPresentation(), discipline, band };
   }
 
   /**

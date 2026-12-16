@@ -182,7 +182,7 @@ export default class WikiRegistry extends WikiRegistryBase {
 
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.seedEditorsGroup();
-    await this.warmSubjectIndex();
+    await this.warmSubjectIndex().catch(reportColdIndex);
   }
 
   // ── Reads (ungated: the renderer resolves links + snippets) ──
@@ -244,13 +244,13 @@ export default class WikiRegistry extends WikiRegistryBase {
    */
   public templatePageRef(path: string): string | null {
     if (this.subjectIndex === null) {
-      void this.warmSubjectIndex();
+      void this.warmSubjectIndex().catch(reportColdIndex);
       return null;
     }
     return this.subjectIndex.get(path)?.ref ?? null;
   }
 
-  /** Load the template-subject index, once; a failed read leaves it cold. */
+  /** Load the template-subject index, once; a failed read leaves it cold and rejects. */
   private warmSubjectIndex(): Promise<void> {
     this.subjectIndexLoading ??= (async () => {
       try {
@@ -263,8 +263,6 @@ export default class WikiRegistry extends WikiRegistryBase {
           if (entry && !index.has(entry.path)) index.set(entry.path, entry.value);
         }
         this.subjectIndex = index;
-      } catch {
-        this.subjectIndex = null;
       } finally {
         this.subjectIndexLoading = null;
       }
@@ -1168,6 +1166,11 @@ export default class WikiRegistry extends WikiRegistryBase {
     await g.save();
   }
 
+}
+
+/** A template-subject index that would not load stays cold (the chip shows no link) — said, never swallowed. */
+function reportColdIndex(err: unknown): void {
+  console.error('wiki: the template-subject index could not be read', err);
 }
 
 /** A page's entry in the template-subject index, or `null` when it is not one. */
