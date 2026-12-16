@@ -5,6 +5,7 @@
  * and ConnectionManager.removeInteractive.
  */
 
+import "../../test-bootstrap";
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Application } from '../Application';
 import { ConnectionManager } from '../ConnectionManager';
