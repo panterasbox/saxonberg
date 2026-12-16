@@ -929,7 +929,9 @@ export default class Stock extends StockBase {
     try {
       const houseAccount = await EmploymentApi.operatingAccountOf(business);
       boughtTx = await BankingApi.payTerms(houseAccount, sellerAccount, Money.of(bid, BankingApi.compactCurrency()), `bought: ${item.getPresentation()}`);
-    } catch {
+    } catch (err) {
+      // ⭐ Only a refusal is the house not paying (P3); a defect propagates.
+      if (!(err instanceof Refusal)) throw err;
       this._shortOfMoney = true;
       return no("house-cannot-pay", "The house cannot pay for that just now.");
     }

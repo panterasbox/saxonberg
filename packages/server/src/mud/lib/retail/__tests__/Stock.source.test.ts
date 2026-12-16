@@ -16,6 +16,7 @@
  */
 
 import "../../../../test-bootstrap";
+import { Refusal } from "../../errors";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import StockBase from "../Stock";
 import Stockpile from "../../../platform/thing/Stockpile";
@@ -257,7 +258,7 @@ describe("⭐ the house buys what it says it buys (`sell`)", () => {
     vi.spyOn(store, "totalKg").mockReturnValue(10_000);
     expect(counter.getLong()).toMatch(/The house buys ice-block at 8/);
     // A sale fails on the house's money: the counter says so until a good one.
-    vi.spyOn(BankingApi, "payTerms").mockRejectedValueOnce(new Error("the shop holds less"));
+    vi.spyOn(BankingApi, "payTerms").mockRejectedValueOnce(new Refusal("insufficient-funds"));
     await counter.buyFrom(seller, mine() as never);
     expect(counter.getLong()).toMatch(/buying no ice-block just now — it is short of money/);
     await counter.buyFrom(seller, mine() as never);
@@ -268,8 +269,14 @@ describe("⭐ the house buys what it says it buys (`sell`)", () => {
   });
 
   it("a house that cannot pay keeps its money and the seller keeps the good", async () => {
-    vi.spyOn(BankingApi, "payTerms").mockRejectedValue(new Error("the shop holds less"));
+    vi.spyOn(BankingApi, "payTerms").mockRejectedValue(new Refusal("insufficient-funds"));
     expect(await counter.buyFrom(seller, mine() as never)).toMatchObject({ ok: false, reason: "house-cannot-pay" });
+    expect(received).toEqual([]);
+  });
+
+  it("finding 6: a defect in the house's payment propagates — it is not the house being short", async () => {
+    vi.spyOn(BankingApi, "payTerms").mockRejectedValue(new Error("the ledger is unreachable"));
+    await expect(counter.buyFrom(seller, mine() as never)).rejects.toThrow(/unreachable/);
     expect(received).toEqual([]);
   });
 });
