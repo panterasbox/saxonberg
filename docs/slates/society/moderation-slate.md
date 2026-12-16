@@ -1106,11 +1106,14 @@ chamber** stands.
    build #8, Forums and chat); the Post earns zorkmids from sponsors for running it well.
 4. **Private moderation reaches consumer standing through a trope** — *Keeping the Peace* (standing-mint-slate Part 14
    § *The alpha schedule*): consumer stays minted on conduct only.
-5. **The day the owner leaves the PM's seat:** the homepage slot, the office's stream Subject, its moderator seats and the
-   office's studio stay with the office; the owner's own stream moves to a Subject at his path under a private company,
-   off the homepage (the Twitch and YouTube channels are his and go with him); each moderator chooses a seat; the office's
-   seats are paid by an appropriation that must exist before the day; nothing is reversed — each act was logged under its
-   seat. *(Designing what Pantera's Box Studios IS — the office's studio or the owner's company — is open.)*
+5. ⭐ **Pantera's Box Studios is the founder's own** — the trade name of Bobalu Smallberries' broadcasting outfit, a
+   private business (positioning.md § Part 0a; it supersedes § 25d's *Bobalu Smallberries Productions*). **While the owner
+   holds the PM's seat the stream is the office's**: its chat Subject sits at the office's path and its moderator seats are
+   the office's — labor, paid by an appropriation; the studio is what broadcasts it. **The day he leaves the seat:** the
+   homepage slot, the office's Subject and its seats stay with the office; **the studio, and the Twitch and YouTube
+   channels, go with him**; his continuing stream gets a Subject at his own path under the studio, off the homepage; each
+   moderator chooses a seat — the studio's pay zorkmids from its own payroll and earn consumer (*Keeping the Peace*);
+   nothing is reversed — each act was logged under its seat.
 6. **Set aside:** labor by reach (any space above the reach threshold) and the Clerk's public-moderator assignments — the
    first attaches labor to the job; the second is § 25's long-term design, not alpha.
 
@@ -1179,6 +1182,9 @@ standing … there's no labor standing earned. they're not working for the game 
 - ✅ **Where the company's zorkmids come from** — closed the same day, § 25d.
 
 ### 25d. ⭐⭐ Bobalu Smallberries Productions (2026-11-29) **[DECIDED — the owner]**
+
+> ⚠ **Renamed 2026-12-16:** the company is **Pantera's Box Studios**, the trade name of the founder's broadcasting outfit
+> (§ 25a′ item 5). While he is PM, the homepage stream's moderator seats are the office's, not the studio's.
 
 1. **A Business owned by the owner's character** — its appointing authority — operating the studio on Market
    Street ([eternal-city-slate](../world/eternal-city-slate.md) § 6l): the show *reports to the owner directly*
