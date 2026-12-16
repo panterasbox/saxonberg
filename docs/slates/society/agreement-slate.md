@@ -166,7 +166,23 @@ board's listing rules.
 3. **Bare `job`** shows the wall board where you stand, then what you follow — a newcomer at Dave's board sees Dave's
    openings with no setup.
 
-Still to settle: who may post for an organization (`--for`) and who may run a board for one.
+## ⭐⭐ Who may act for an organization (2026-12-16) **[DECIDED — the owner: *"yes to all"*]**
+
+No new grant — the two shipped authorities:
+
+| act | who may | why |
+|---|---|---|
+| post a one-off opening for it (`job post … --for <org>`) | a seat with **`purchases`** | posting escrows its money — the same authority as buying with it |
+| post an ongoing opening (a seat) | its **appointing authority** | who would appoint to the seat; taking it is the application they accept |
+| run a board for it (`job board new … --for <org>`) | its **appointing authority** | a board speaks for the organization |
+| post an opening that pays **Make** | a seat in a body **the Standing Act names** (the executive, at alpha) | Make is minted by law; the law says who may offer it, within its caps |
+
+**Executive bounties are openings the executive posts** (`/compact/executive/jobs/<n>`): Make under the Standing Act's
+caps; **zorkmids from the treasury's funds, funded as needed** (the owner); listed on any board that wants them.
+⭐ **A free-form task settles on `confirmed`** — a fifth condition beside the four the engine checks: the poster marks it
+done. It is the one condition where a person judges — bounded by the caps, logged with who confirmed, reversible in
+court; under the agreement model it is honest (the poster stated what *done* means, the taker agreed, the confirmation is
+the poster's half).
 
 ## Open — to design, one at a time
 

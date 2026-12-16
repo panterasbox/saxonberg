@@ -475,7 +475,8 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* ⭐ **a resolved report stands** when its court case is pleaded or upheld, or its hold ends with no
+*Settled 2026-12-16:* ⭐ **executive bounties are openings the executive posts** (agreement-slate § *Who may act*): Make under
+the caps, zorkmids from the treasury's funds as needed, a free-form task settles on `confirmed` · ⭐ **a resolved report stands** when its court case is pleaded or upheld, or its hold ends with no
 case (lifted → no pay; varied → stands); a dismissal, release or false positive stands at once — the check on lazy
 dismissals is the seat's supervisor (the private mirror) and the moderator's assessed rung, never a number · executive
 bounties pay on the poster's confirmation, a court reversal writes a reversal line · the reserve's target stays 10,000z per active member — it sets only how much the treasury may
