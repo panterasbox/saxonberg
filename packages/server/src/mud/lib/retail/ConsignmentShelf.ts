@@ -192,7 +192,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      *
      * @hook overrides the custody base's yes.
      */
-    public override releases(item: Stuff): ActRefusal<"sold-just-now"> | null {
+    public releases(item: Stuff): ActRefusal<"sold-just-now"> | null {
       return (this._claimedPieces.get(item.stuffId) ?? 0) > 0 ? { ok: false, reason: "sold-just-now" } : null;
     }
 
