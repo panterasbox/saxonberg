@@ -44,7 +44,7 @@ it; a slate that straddles two goes where its *first build* would land.
 
 <!-- BEGIN GENERATED — ./tools/slate-index -->
 
-**500 slates in 7 folders.** Open a folder: its
+**501 slates in 7 folders.** Open a folder: its
 README lists every slate in it by status, with size and what is left.
 
 | folder | what is in it | unbuilt | partial | done? | no block |
@@ -52,7 +52,7 @@ README lists every slate in it by status, with size and what is left.
 | [tech-debt/](./tech-debt/README.md) | refactors, sweeps, census-and-ratchet gates, performance, test tooling | 14 | 40 | 1 | 4 |
 | [engine/](./engine/README.md) | the world's systems: bodies, senses, combat, movement, physics, NPCs, the command language | 46 | 78 | 3 | 3 |
 | [trades/](./trades/README.md) | industries and their supply chains: what is made, from what, by whom | 29 | 59 | 4 | 0 |
-| [society/](./society/README.md) | governance, law, money, institutions, education, faith, standing | 44 | 39 | 0 | 1 |
+| [society/](./society/README.md) | governance, law, money, institutions, education, faith, standing | 44 | 40 | 0 | 1 |
 | [world/](./world/README.md) | places, peoples, creatures, lore and story content | 24 | 19 | 1 | 3 |
 | [client/](./client/README.md) | the UI: cards, the shell, the map, rendering | 12 | 13 | 0 | 2 |
 | [platform/](./platform/README.md) | authoring tools, packs, hosting, integrations, the show and the business | 27 | 28 | 0 | 6 |

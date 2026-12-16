@@ -54,14 +54,14 @@ block, never this file. Back to [all slates](../README.md).
 | [wizardry](./wizardry-slate.md) | build | UNBUILT | ⭐ the **curriculum** → wizardry-curriculum-slate (§ 8a) · the seven Discipline rows + the noun extractor (rubric § 10) · the conferral logic · the band's disclosure rule … |
 | [wizardry-curriculum](./wizardry-curriculum-slate.md) | build | UNBUILT | the kind-of-content intake · the eight topics of W101 as lessons · the exemplar set (one per kind) · the detail-density mirror … |
 
-## Partial — substrate shipped, the remainder below (39)
+## Partial — substrate shipped, the remainder below (40)
 
 | slate | size | status | left |
 |---|---|---|---|
 | [acquisition](./acquisition-slate.md) | build | PARTIAL | forums leaving the default loadout · the payment credential required at hire · the conferral certificate · the journey-v2 route *(Dr. Limen's build is onboarding-slate's; this slate keeps its rulings on it — cluster pass 2026-09-21)* |
 | [advancement](./advancement-slate.md) | build | PARTIAL | ⛔ **retiring conferral** (the one live declaration, the mechanism, the doc) and the graduated-outcome + named-lift refusal that replaces it · the loadout (capacity-not-decay + warm-up) · guilds (venue, mentors, credential, membership-as-affordance; a seed Bartenders' Guild — the institution design is guild-slate's) · declared focus (the focus-tagged Transcript) … |
 | [affiliation](./affiliation-slate.md) | wave | PARTIAL | House as a provider plus its char-gen touch (the near-term, campus-tier axis — the only design still owned by this slate); Guild and Corp have no remaining design of their own here — each is now a pointer to the slate that owns it (guild-slate.md; corpos-slate.md) |
-| [agreement](./agreement-slate.md) | build | DESIGNING | the verbs · the invoice · counters and withdrawal · what `give` and `pay` become … |
+| [agreement](./agreement-slate.md) | build | DESIGNING | seats and gigs on one substrate · the verbs · the invoice · counters and withdrawal … |
 | [argument-map](./argument-map-slate.md) | wave | PARTIAL | claim dedup / canonicalization · integrity-grade map-summarization · automated convergence-detection (+ the anti-railroad floor) · mass-scale moderation of claim quality … |
 | [auction](./auction-slate.md) | build | PARTIAL | the `auction` + `bid` verbs · the lot-as-contract mapping · silent (sealed) mode first, then the live auctioneer `SustainedEngagement` with reset-on-bid · proxy/absentee maxima … |
 | [balance](./balance-slate.md) | build | PARTIAL | the jurisdiction stamp (#0a plant the parcel extent at the command root · #0b `actingParcelKey()` + delete `opts.locality` · #0c title/jurisdiction congruence) · the cross-jurisdiction enumeration … |
@@ -72,6 +72,7 @@ block, never this file. Back to [all slates](../README.md).
 | [corpos](./corpos-slate.md) | build | PARTIAL | the multipolar approval vector · competition + rival-tanking · sponsorship · approval→access gates … |
 | [credit](./credit-slate.md) | build | PARTIAL | ⭐⭐ risk — a rating, a bureau, risk-based pricing (Part 11) · ⚠ *the LABOR gap Part 11 named is closed — trades-and-labor shipped the openings, the criterion, the sign, `apply` and `clock on/off`, so an NPC house employing a player is a thing that happens now* · ⭐⭐ the secondary market (buying paper) · personal credit + guarantees … |
 | [currency](./currency-slate.md) | build | PARTIAL | a second issuer + who may authorize a mint, and whether one issuer mints every currency or each gets its own · opt-in acceptance lists / corpo scrip · the peg as a redeemable standing offer · the money-changer's mechanics (rate source, settlement, the `convert` seam) … |
+| [delegation](./delegation-slate.md) | ? | DESIGNED | bill types, so a delegation can narrow to some bills only (later — the owner) |
 | [demand](./demand-slate.md) | build | DESIGNED | the draw tag on everything that leaves a rail · the derived par and the shopping list it yields · the readers (§ 5) · the front page's line (§ 6) … |
 | [development](./development-slate.md) | wave | PARTIAL | FAR + a cell-counted efficiency ratio (`lettable cells ÷ built cells`, not the area-based one that shipped) · the `subdivide` ceiling correction (only productive children draw — still unbuilt, `childAreaTotal` sums every child) · the hard extent cap on over-draw (density stays soft; contradicts today's shipped/tested "over-draw is inert" behavior — unresolved, see the compaction ledger) · unused capacity as a land-banking/legislative dial … |
 | [economy](./economy-slate.md) | build | PARTIAL | faucet/sink + inflation balance · the safe bilateral trade handshake · bespoke barter clearing + NPC stances as characterization · observer-relative quality verdicts … |

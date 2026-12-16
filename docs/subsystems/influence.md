@@ -332,7 +332,7 @@ non-fungible, derive-don't-track / rebuildable) are **code, never keys**.
 
 ## Deferred (named, not built)
 
-**Delegation** (population-deferred) — the ballot, the chambers and the
+**Delegation** (designed 2026-12-16 — [delegation-slate](../slates/society/delegation-slate.md); unbuilt) — the ballot, the chambers and the
 two-of-three passage shipped with the floor build ([floor.md](./floor.md));
 the **capital** faucet (build-4); a **labor faucet** at all, and the **labor team / co-authorship
 split** (the weighted `CreditShare[]` vector + the richer team-sandbox +
