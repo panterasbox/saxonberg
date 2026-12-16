@@ -1,5 +1,7 @@
 # Releases slate — one box following master, a weekly summary, versions by date, notes in the game
 
+> **Maturity:** designed · 2026-12-16 (§ 0–5 decided; none built — live-ops requirements)
+
 > **Status: DESIGNED** — 2026-12-11 with the owner (*"yes to all four, record it"*). Nothing is built. Supersedes the
 > two-box plan in [deployment.md](../../deployment.md) § *Two instances* for the alpha.
 
