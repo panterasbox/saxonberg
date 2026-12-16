@@ -1,5 +1,7 @@
 # Labor standing slate — standing is individual, labor is collaborative
 
+> **Maturity:** designed · 2026-12-16 — requirements: [standing-make-play](../../requirements/standing-make-play-requirements.md)
+
 > **Status: UNBUILT, and one arm ships.** `CreditRouting` routes
 > attributed engagement at a location to that content's author and into
 > the labor stock; `CreditShare.weight` is hardcoded to `1` with the

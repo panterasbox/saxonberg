@@ -534,6 +534,9 @@ and asserted beats content ships (`confess · slight · honor`). A trope using o
 **Deliberately not:**
 - ⛔ **No trope for moderation acts** (a hold, a ban, a report) — writing character for enforcing is the *reward actions,
   breeds zeal* problem moderation-slate § 25 rules out; moderators' character comes from how they treat people.
+  ⚠ *Narrowed 2026-12-16:* **Keeping the Peace** (standing-mint-slate Part 14) reads a private seat's resolved report
+  and writes **no trait** — standing only, paid whatever the outcome (attention, never severity). The ban on writing
+  character for enforcing stands.
 - ⛔ **No trope that scales with how much you tip** — tipping already runs through *The Gift* (`give`), whose repeat rule
   (per receiver per window, with falloff) matches tipping's *the act, not the amount* (tipping-slate § 3).
 

@@ -1,5 +1,7 @@
 # Standing mint slate — what confers standing, who says so, and why the argument never ends
 
+> **Maturity:** designed · 2026-12-16 — requirements: [standing-make-play](../../requirements/standing-make-play-requirements.md)
+
 > **Status: PARTIAL** — the substrate it rides shipped (chronicle deeds,
 > per-scope renown derive) → [renown.md](../../subsystems/renown.md)
 > **Left:** published weights as readable content · the distributional
