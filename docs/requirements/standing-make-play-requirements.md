@@ -475,7 +475,9 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* ⭐ **S2 — the moderation record becomes a beat source** (as the bank, chattel, contract and harm
+*Settled 2026-12-16:* ⭐ **the meter is parked** ([metering-slate](../slates/society/metering-slate.md), due before beta): alpha
+ships a **provisional** meter, marked provisional on every receipt, recording the raw facts (which acts touched which paths
+and bound clauses, per player-bucket) any later meter can be computed from · ⭐ **S2 — the moderation record becomes a beat source** (as the bank, chattel, contract and harm
 ledgers are): a `resolve` row is the durable beat *Keeping the Peace* reads, reversed by the court's own row; no
 `NarrativeApi.occurred` caller is added and the `lint:characterization` ceiling does not move · ⭐ **S1 — a new module category, signed off by the owner**: decorators that bind code to law live in
 **`lib/governance/`** (the `law` decorator), not `lib/security/` — binding code to law is not a security concern; CLAUDE.md's

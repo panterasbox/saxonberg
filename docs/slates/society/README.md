@@ -54,7 +54,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wizardry](./wizardry-slate.md) | build | UNBUILT | ⭐ the **curriculum** → wizardry-curriculum-slate (§ 8a) · the seven Discipline rows + the noun extractor (rubric § 10) · the conferral logic · the band's disclosure rule … |
 | [wizardry-curriculum](./wizardry-curriculum-slate.md) | build | UNBUILT | the kind-of-content intake · the eight topics of W101 as lessons · the exemplar set (one per kind) · the detail-density mirror … |
 
-## Partial — substrate shipped, the remainder below (40)
+## Partial — substrate shipped, the remainder below (41)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -85,6 +85,7 @@ block, never this file. Back to [all slates](../README.md).
 | [legal-code](./legal-code-slate.md) | build | PARTIAL | the extent-rooted placement (`<extent>/law/`) + re-deriving the realm/city tier against the address model · the instrument taxonomy + the closed clause-`kind` vocabulary · received law (`process: founding`) · prose + typed clauses, the prose⊗clause authoring tooling (interpolated values) and its lint … |
 | [lineage](./lineage-slate.md) | build | PARTIAL | the age band — adult only, declared, moving only by the player's choice · person + household records · a `kind: 'gallery'` field + row payload · the gallery UI (grid / detail / pin / reroll) … |
 | [livelihood](./livelihood-slate.md) | build | PARTIAL | §1's death salience-by-place + the lethal-cost debt, and old age/succession · §2's whole adjudication stack (target standing × authorization legitimacy, institutions, liability-laundering, frontier law) + illicit arrangements · §3's systemic need-generator + NPC claiming, and the board's pricing + gating · §4's CB allocation + insolvency backstop for business credit, and a capital market … |
+| [metering](./metering-slate.md) | ? | OPEN | everything below. |
 | [moderation](./moderation-slate.md) | build | PARTIAL | NPCs under moderation (§ 27) · the raid dial's shape · what the mod queue shows · channel domains … |
 | [multi-currency](./multi-currency-slate.md) | tail | PARTIAL | whether a second currency needs its own cash/coinage · a combined cross-currency account statement · the changer's spread/fee home |
 | [policing](./policing-slate.md) | build | PARTIAL | Terminus as Peelers + the Tiebout spread of policing modes · the police bundle and the department roster (constable · sergeant · inspector … |
