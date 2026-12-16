@@ -633,17 +633,19 @@ suite('money sweep — the blocking drive', () => {
     const base = SERVER_URL();
     const headers = { cookie: wiz.cookie };
     const read = await fetch(`${base}/api/cms/read?backend=content&path=${encodeURIComponent(COIN)}`, { headers });
-    const row = (await read.json()) as { body?: string };
+    const row = (await read.json()) as { body?: string; version?: string };
     expect(read.status, JSON.stringify(row)).toBe(200);
     const data = JSON.parse(row.body ?? '{}') as Record<string, unknown>;
     const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
     const res = await fetch(`${base}/api/cms/write`, {
       method: 'POST',
       headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-      body: JSON.stringify({ backend: 'content', path: COIN, body: JSON.stringify({ ...data, denomination: 100 }) }),
+      body: JSON.stringify({ backend: 'content', path: COIN, version: row.version, body: JSON.stringify({ ...data, denomination: 100 }) }),
     });
+    let written: string | undefined;
     try {
       const out = (await res.json()) as Record<string, unknown>;
+      written = typeof out.version === 'string' ? out.version : undefined;
       note(`step 10: cms write → ${res.status} ${JSON.stringify(out).slice(0, 200)}`);
       expect(res.status, JSON.stringify(out)).toBe(200);
       expect(await purseOf(wiz), 'the live stack keeps ⊙7.00').toBe(B2 ? 700 : 7);
@@ -655,7 +657,7 @@ suite('money sweep — the blocking drive', () => {
       const back = await fetch(`${base}/api/cms/write`, {
         method: 'POST',
         headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': t2 },
-        body: JSON.stringify({ backend: 'content', path: COIN, body: row.body }),
+        body: JSON.stringify({ backend: 'content', path: COIN, version: written ?? row.version, body: row.body }),
       });
       expect(back.status, 'the row is put back').toBe(200);
     }
