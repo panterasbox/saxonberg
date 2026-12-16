@@ -68,6 +68,7 @@ export const FILING_TRANSPORTS = [
   'calendar',
   'readers',
   'body',
+  'access-token',
 ] as const;
 export type FilingTransport = (typeof FILING_TRANSPORTS)[number];
 

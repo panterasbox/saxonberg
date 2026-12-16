@@ -1,5 +1,6 @@
 verbs: [reply]
 category: social
+agents: refused
 controller: /platform/idea/cmd/social/speech/ReplyController
 description: "Reply to the cohort of your last-inbound DM. Defaults to reply-all; --one narrows to the original sender."
 help: |

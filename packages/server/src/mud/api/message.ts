@@ -101,6 +101,15 @@ const TAGS = {
   Privacy: {
     Private: 'privacy:private',
   },
+  /**
+   * ⭐ **The server's word that a frame is never kept** (the MCP build,
+   * D10) — a secret shown once (`token issue`). The record layer's frame
+   * store skips it, so scrollback and `recall` never hold it; the client
+   * shows it once like any line.
+   */
+  Record: {
+    Never: 'record:never',
+  },
 } as const;
 
 /**

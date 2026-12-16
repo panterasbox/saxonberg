@@ -1,5 +1,6 @@
 verbs: [whisper]
 category: social
+agents: refused
 controller: /platform/idea/cmd/social/speech/WhisperController
 description: "Whisper to someone — short-reach acoustic; overhearers see a redacted form"
 help: |

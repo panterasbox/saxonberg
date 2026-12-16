@@ -1299,6 +1299,9 @@ export interface ExampleDefinition {
 /** Whether another body's code may ask a body to run a verb (call-security pass D8). */
 export type Compellable = 'never' | 'consent';
 
+/** Whether an agent may run a verb through an access token (the MCP build, D16). */
+export type AgentsRule = 'refused' | 'allowed';
+
 export interface SubcommandDefinition {
   description?: string;
   /** Multi-line authored help prose for this subcommand. */
@@ -1308,6 +1311,8 @@ export interface SubcommandDefinition {
   controller?: string;
   /** This subcommand's own {@link CommandView.compellable}; the verb's when absent. */
   compellable?: Compellable;
+  /** This subcommand's own {@link CommandView.agents}; the verb's when absent. */
+  agents?: AgentsRule;
   args?: PositionalDefinition[];
   options?: Record<string, OptionDefinition>;
   /**
@@ -1433,6 +1438,14 @@ export interface CommandView {
    * only when the controller class also declares `static compellable`.
    */
   compellable?: Compellable;
+  /**
+   * ⭐ May an agent run this verb through an access token (the MCP build,
+   * D16)? `refused` — refused before validators, binding and the
+   * controller, however the line arrived (typed through `run`, an alias,
+   * a `do` script); `allowed` (the default). A subcommand's own key
+   * overrides it either way.
+   */
+  agents?: AgentsRule;
   /**
    * Default async-dispatch mode for this verb (default `false`). When
    * `true`, the controller body detaches from the giver's own input

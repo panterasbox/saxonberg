@@ -16,7 +16,6 @@ import { MixinApi } from '../../../api/mixin';
 import { ModuleApi } from '../../../api/module';
 import { CommandApi } from '../../../api/command';
 import type { AnyConstructor } from '../../../api/mixin';
-import { ProvenanceApi } from '../../../api/provenance';
 import { DocumentApi } from '../../../api/document';
 import { TemplateApi, TemplateError } from '../../../api/template';
 import { Template } from '../../../lib/stuff/Template';
@@ -1183,14 +1182,9 @@ export class StudioLogic extends ApiLogic {
       throw new StudioError('invalid', (err as Error).message);
     }
 
+    // The write records its own authoring row (the source tree's one write,
+    // the MCP build) — persisted, so recorded whatever the reload does.
     await SourceTreeApi.write(abs, source);
-
-    // The source is now persisted (committed) — attribute the authoring act
-    // to the context-derived author (never a param). `SourceTreeApi.write`
-    // bypasses the `saveTemplate` chokepoint, so it is recorded here (the
-    // `/platform/idea/api/studio` provenance transport). Recorded regardless of the
-    // reload outcome, since the file is persisted either way.
-    await ProvenanceApi.recordAuthoring({ path: targetPath });
 
     // Class-then-template ordering: only on `reloaded: true` may the client
     // then save a template referencing the new `class:`. A compile failure

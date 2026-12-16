@@ -21,6 +21,7 @@ import { Idea } from '../../lib/stuff/Idea';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { SecurityApi } from '../../api/security';
 import { ExecutionContextApi } from '../../api/execution-context';
+import { AccessToken } from '../../lib/identity/AccessToken';
 import { readdirSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -63,6 +64,28 @@ describe('EvalScript', () => {
   });
 
   describe('run()', () => {
+    it('⭐ through an access token without write:source, the code never runs', async () => {
+      const token = new AccessToken('d'.repeat(64), {
+        playerId: 'alice',
+        userId: 'u-alice',
+        name: 'laptop',
+        scopes: ['read', 'run'],
+        extent: null,
+        issuedAt: 0,
+        expiresAt: Number.MAX_SAFE_INTEGER,
+        lastUsedAt: null,
+        revokedAt: null,
+      });
+      script.setCode('this.marker = "ran"; return 1;');
+      const agent = makeStuff(() => new StubReceiver());
+      await expect(
+        ExecutionContextApi.runRoot(null, 'test', () => script.run(receiver), {
+          acting: { actor: agent, agent: token.toMark() },
+        }),
+      ).rejects.toMatchObject({ reason: 'token-scope-code' });
+      expect(receiver.marker).toBe('receiver');
+    });
+
     it('throws when the code body is empty', async () => {
       await expect(script.run(receiver)).rejects.toThrow(/no code/);
     });

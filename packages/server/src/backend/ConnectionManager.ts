@@ -15,6 +15,7 @@
 import Interactive from '../mud/platform/idea/Interactive';
 import { StuffApi } from '../mud/api/stuff';
 import type { User } from '../mud/lib/identity/User';
+import type { AccessToken } from '../mud/lib/identity/AccessToken';
 
 /**
  * ConnectionManager - Singleton for connection state management.
@@ -49,12 +50,15 @@ export class ConnectionManager {
    * @param socketId - WebSocket socket ID
    * @param sessionId - Express session ID
    * @param user - Authenticated User (already loaded by Application)
+   * @param grant - The access token a token connection signed in on (the
+   *   MCP build, D6); null for a session connection
    * @returns The created Interactive object
    */
   public async createInteractive(
     socketId: string,
     sessionId: string,
-    user: User
+    user: User,
+    grant: AccessToken | null = null
   ): Promise<Interactive> {
     if (this.interactivesBySocketId.has(socketId)) {
       console.warn(
@@ -64,7 +68,7 @@ export class ConnectionManager {
     }
 
     const interactive = await StuffApi.create(
-      () => new Interactive(socketId, sessionId, user)
+      () => new Interactive(socketId, sessionId, user, grant)
     );
 
     this.interactivesBySocketId.set(socketId, interactive);

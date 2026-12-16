@@ -97,6 +97,7 @@ AttendantMixin.businessPath = 0
 AttendantMixin.serverPositionKeys = 0
 AttendantMixin.skin = 0
 AttendantMixin.staffingPolicy = 0
+AuthoringEvent.agent = 0
 AuthoringEvent.at = 0
 AuthoringEvent.author = 0
 AuthoringEvent.kind = 0

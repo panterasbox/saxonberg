@@ -5,11 +5,15 @@
  * and ConnectionManager.removeInteractive.
  */
 
+import "../../test-bootstrap";
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Application } from '../Application';
 import { ConnectionManager } from '../ConnectionManager';
 import type { IBackend } from '../IBackend';
 import type Interactive from '../../mud/platform/idea/Interactive';
+import { Backend } from '../Backend';
+import { CommandApi } from '../../mud/api/command';
+import { Refusal } from '../../mud/lib/errors';
 
 interface FakeBackend extends IBackend {
   sent: Array<{ socketId: string; message: unknown }>;
@@ -38,6 +42,7 @@ function makeFakeInteractive(socketId: string): FakeInteractive {
   return {
     getSocketId: () => socketId,
     getHolder: () => null,
+    getGrant: () => null,
     nextFrameId: () => ++counter,
     teardownSubstrateState: () => {},
     handlePromptResponse: vi.fn(),
@@ -81,6 +86,25 @@ describe('Application — prompt routes', () => {
       payload: { promptId: 'p1' },
     });
     expect(spy).toHaveBeenCalledWith({ promptId: 'p1' });
+  });
+
+  it('⭐ on a token connection an answer is admitted again for run: a revoked token answers nothing, and is closed', async () => {
+    const interactive = makeFakeInteractive('sock-token');
+    (interactive as unknown as { getGrant: () => unknown }).getGrant = () => ({ getId: () => 'x' });
+    vi.spyOn(ConnectionManager.get(), 'getInteractive').mockReturnValue(interactive);
+    const readmit = vi
+      .spyOn(Backend, 'readmitAccessToken')
+      .mockRejectedValue(new Refusal('token-revoked', { name: 'laptop' }));
+    vi.spyOn(CommandApi, 'wordReason').mockResolvedValue(null);
+    vi.spyOn(app, 'sendEnvelopeToInteractive').mockImplementation(() => {});
+    const closed = vi.spyOn(app, 'closeInteractive').mockImplementation(() => {});
+    await app.processUserMessage('sock-token', { type: 'prompt-response', payload: { promptId: 'p1', response: 'yes' } });
+    await app.processUserMessage('sock-token', { type: 'prompt-cancel', payload: { promptId: 'p1' } });
+    expect(readmit).toHaveBeenCalledWith(expect.anything(), 'run');
+    expect(interactive.handlePromptResponse).not.toHaveBeenCalled();
+    expect(interactive.handlePromptCancel).not.toHaveBeenCalled();
+    expect(closed).toHaveBeenCalledWith(interactive);
+    vi.restoreAllMocks();
   });
 
   it('malformed prompt-response payload drops silently', () => {

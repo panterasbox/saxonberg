@@ -11,6 +11,7 @@ import '../../../../../test-bootstrap';
 import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CmsApi } from '../../../../api/cms';
+import { CMS_ABSENT_VERSION } from '@saxonberg/types';
 import { AccessApi } from '../../../../api/access';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { WorldClockApi } from '../../../../api/worldclock';
@@ -80,15 +81,15 @@ afterEach(() => {
 
 describe('⭐ a row and a document at one path (D148)', () => {
   it('each tree lists its own at the shared path, and each read answers its own', async () => {
-    await runAs(() => CmsApi.write('document', PAIR, 'ping'));
+    await runAs(() => CmsApi.write('document', PAIR, 'ping', CMS_ABSENT_VERSION));
     expect(documents.map((d) => d.path)).toEqual([PAIR]);
     // The row is still there, untouched by the document's write.
     expect(templates.map((t) => t.path)).toEqual([PAIR]);
 
     const content = await runAs(() => CmsApi.listTree('content', '/guild'));
-    expect(content.entries).toEqual([{ backend: 'content', path: PAIR, name: 'probe', kind: 'leaf' }]);
+    expect(content.entries).toEqual([{ backend: 'content', path: PAIR, name: 'probe', kind: 'leaf', version: expect.any(String) }]);
     const docs = await runAs(() => CmsApi.listTree('document', '/guild'));
-    expect(docs.entries).toEqual([{ backend: 'document', path: PAIR, name: 'probe', kind: 'leaf' }]);
+    expect(docs.entries).toEqual([{ backend: 'document', path: PAIR, name: 'probe', kind: 'leaf', version: expect.any(String) }]);
 
     const row = await runAs(() => CmsApi.read('content', PAIR));
     expect(JSON.parse(row.body)).toEqual({ name: 'the Probe Guild' });

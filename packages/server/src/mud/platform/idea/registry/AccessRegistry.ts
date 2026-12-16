@@ -50,6 +50,7 @@ import Avatar from '../../../lib/character/Avatar';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
 import { PathTrie } from '../../../lib/collections/PathTrie';
+import { ExecutionContextApi } from '../../../api/execution-context';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 /**
@@ -174,6 +175,7 @@ export default class AccessRegistry extends AccessRegistryBase {
     const memberKey = this.memberKeyOf(subject);
     if (memberKey === null) return false;
     const path = this.zoneOf(resource)?.getTemplatePath() ?? '';
+    if (this.outsideAgentExtent(path)) return false;
     const owner = await ParcelApi.ownerOf(path);
     // Untitled → nobody (content-packs wave 3: no state default).
     if (owner === null) return false;
@@ -193,6 +195,7 @@ export default class AccessRegistry extends AccessRegistryBase {
     path: string,
   ): Promise<boolean> {
     if (subject === null) return false;
+    if (this.outsideAgentExtent(path)) return false;
     const memberKey = this.memberKeyOf(subject);
     if (memberKey === null) return false;
     // ⭐ The self-home ROOT (controller-liquidity D9, lifted from `eval`):
@@ -333,6 +336,7 @@ export default class AccessRegistry extends AccessRegistryBase {
     if (!(zone instanceof Zone)) return false;
     const memberKey = this.memberKeyOf(subject);
     if (memberKey === null) return false;
+    if (this.outsideAgentExtent(zone.getTemplatePath() ?? '')) return false;
     const owner = await ParcelApi.ownerOf(zone.getTemplatePath() ?? '');
     if (owner === null) return false;
     return this.subjectHasOwnerRole(subject, memberKey, owner);
@@ -359,7 +363,7 @@ export default class AccessRegistry extends AccessRegistryBase {
     );
     const key = memberKey.split('/').filter(Boolean).pop();
     if (key && PlayerApi.isAvatarStuff(subject)) out.add(`/home/${key}`);
-    return [...out].sort();
+    return this.withinAgentExtent([...out]).sort();
   }
 
   /**
@@ -505,6 +509,34 @@ export default class AccessRegistry extends AccessRegistryBase {
   }
 
   // ── Private helpers ──
+
+  /**
+   * ⭐ Is `path` outside the extent of the access token acting? (the MCP
+   * build, D5.) The title predicates answer no there: a title act reached
+   * through a token's `run` — an appointment at a business elsewhere — is
+   * held to the token's extent. False when no token is acting.
+   */
+  private outsideAgentExtent(path: string): boolean {
+    const agent = ExecutionContextApi.getActingAgent();
+    return agent !== null && !agent.covers(path);
+  }
+
+  /**
+   * The extents held, narrowed to the acting token's: one inside the
+   * token's extent stays, one that contains it becomes the token's extent,
+   * any other goes. Unchanged when no token (or one with no extent) acts.
+   */
+  private withinAgentExtent(extents: string[]): string[] {
+    const agent = ExecutionContextApi.getActingAgent();
+    const bound = agent?.extent ?? null;
+    if (agent === null || bound === null) return extents;
+    const out = new Set<string>();
+    for (const e of extents) {
+      if (agent.covers(e)) out.add(e);
+      else if (bound.startsWith(`${e}/`) || e === '/') out.add(bound);
+    }
+    return [...out];
+  }
 
   /**
    * The uniform group-membership key for any subject — its **identity**

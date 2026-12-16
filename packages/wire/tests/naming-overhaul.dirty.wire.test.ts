@@ -95,10 +95,13 @@ suite("Stage A — documents declare their kinds", () => {
     const headers = { cookie: wiz.cookie };
     const base = process.env.WIRE_SERVER_URL!;
     const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
+    const { version } = (await (
+      await fetch(`${base}/api/cms/stat?backend=document&path=${encodeURIComponent(path)}`, { headers })
+    ).json()) as { version?: string };
     const res = await fetch(`${base}/api/cms/write`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "X-CMS-CSRF": token },
-      body: JSON.stringify({ backend: "document", path, body: JSON.stringify({ herdId: "wire-probe", name: "rewritten" }) }),
+      body: JSON.stringify({ backend: "document", path, body: JSON.stringify({ herdId: "wire-probe", name: "rewritten" }), version }),
     });
     const text = await res.text();
     record.push(`CMS write ${path} → ${res.status} · ${text.slice(0, 240)}`);

@@ -1,0 +1,7 @@
+# A tree, read, write or diagnostics call through a token, at a path
+# outside the token's extent (D5). The MCP says it after "Refused: " for a
+# read and "Not saved: " for a write.
+facts:
+  extent: text
+says: "this token reaches only {{ extent }}."
+topic: shell.error

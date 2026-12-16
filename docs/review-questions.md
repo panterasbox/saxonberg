@@ -412,6 +412,10 @@ audit found that any mind body could write any field of any player's record. It 
 from a read outside the queue, so a concurrent save could be overwritten with stale values. It became
 `storeReserveLevel`: one entry's level, changed inside the queue, callable only by a shade on its own person's
 equanimity.
+⭐ *Again:* MCP !886. The plan said the token's *last used* stamp changes one field inside the write funnel; the build
+read the record and rewrote its whole data, outside any queue. A stamp racing a revocation could write the record back
+without `revokedAt`, and the token worked again. **A stamp that rewrites the whole record can undo a concurrent write —
+stamp one field, or serialize every writer of that record.**
 
 ### P25. Is the build adding an entry to a code table of things a person, a body or a law creates in the world?
 
@@ -472,6 +476,16 @@ valid when written. *Evidence:* floor !857, the `/finalize` audit. Once a body w
 their home, a home-made body could seat itself into the Speaker's office, send forged lines to the stream's crawl and
 fire the world-wide office event; and a bill's `amends`, read from the author's editable draft, leaked any private
 document through the diff and could record an enactment that never landed.
+
+### P30. Is anything meant for one connection sent to the body instead?
+
+A body may have several connections at once: two browser tabs, a game tab and an agent's MCP connection. A line sent
+to the body goes to every one of them. Anything meant only for the connection that asked — a secret shown once, a
+one-time code, a reply that must not reach an agent — is sent to that connection (the command context's interactive),
+never to the body, and never to a connection an access token opened. *Evidence:* MCP !886. `token issue` told its
+secret to the body, so an agent's open MCP connection received the new token's secret, and `run` would hand it to the
+model: a `read`-only token could watch a broader token being minted. The `/finalize` audit found it; the plan had
+tagged the line `record:never`, which keeps it out of the record layer and nowhere else.
 
 ## B — build
 

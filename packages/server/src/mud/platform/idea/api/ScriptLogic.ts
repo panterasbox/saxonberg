@@ -624,6 +624,14 @@ export class ScriptLogic extends ApiLogic {
     sandbox: Record<string, unknown>,
     opts?: { timeoutMs?: number },
   ): Promise<unknown> {
+    // ⭐ Through an access token (the MCP build, D5): eval is authoring
+    // TypeScript, so it asks `write:source`, held to the token's extent by
+    // the jurisdiction it runs in. Every eval passes here — `eval`'s
+    // controller asks the same before it mints anything, so a refused
+    // line is told plainly; this is the guarantee behind it.
+    const jurisdiction = ExecutionContextApi.getJurisdictionBound() ?? ExecutionContextApi.getCircleScope() ?? '/';
+    const agentRefused = AccessApi.agentRefusal('write:source', jurisdiction);
+    if (agentRefused !== null) throw agentRefused;
     const budget = opts?.timeoutMs ?? DEFAULT_EVAL_TIMEOUT_MS;
     const started = Date.now();
     // ⛔ NOT `microtaskMode: 'afterEvaluate'`, though it would let V8

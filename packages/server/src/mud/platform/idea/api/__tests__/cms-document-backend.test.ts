@@ -15,6 +15,8 @@ import "../../../../../test-bootstrap";
 import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { CmsApi } from "../../../../api/cms";
+import { DocumentApi } from "../../../../api/document";
+import { CMS_ABSENT_VERSION } from "@saxonberg/types";
 import { AccessApi } from "../../../../api/access";
 import { ExecutionContextApi } from "../../../../api/execution-context";
 import { WorldClockApi } from "../../../../api/worldclock";
@@ -78,7 +80,7 @@ afterEach(() => {
 describe("CMS document backend (scripts as kind=msh)", () => {
   it("write creates a script and reports go-live", async () => {
     const result = await runAs(() =>
-      CmsApi.write("document", SCRIPT_PATH, "ping; stir"),
+      CmsApi.write("document", SCRIPT_PATH, "ping; stir", CMS_ABSENT_VERSION),
     );
     expect(result.backend).toBe("document");
     expect(result.reloaded).toBe(true);
@@ -88,7 +90,7 @@ describe("CMS document backend (scripts as kind=msh)", () => {
   });
 
   it("read returns the stored source as plain-text leaf", async () => {
-    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping; stir"));
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping; stir", CMS_ABSENT_VERSION));
     const read = await runAs(() => CmsApi.read("document", SCRIPT_PATH));
     expect(read.kind).toBe("leaf");
     expect(read.body).toBe("ping; stir");
@@ -96,7 +98,7 @@ describe("CMS document backend (scripts as kind=msh)", () => {
   });
 
   it("stat reflects existence", async () => {
-    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping"));
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
     const exists = await runAs(() => CmsApi.stat("document", SCRIPT_PATH));
     expect(exists).toMatchObject({ exists: true, kind: "leaf" });
     const missing = await runAs(() =>
@@ -112,13 +114,59 @@ describe("CMS document backend (scripts as kind=msh)", () => {
   });
 
   it("listTree lists immediate children of a prefix", async () => {
-    await runAs(() => CmsApi.write("document", "/home/test/scripts/greet", "ping"));
-    await runAs(() => CmsApi.write("document", "/home/test/scripts/wave", "ping"));
+    await runAs(() => CmsApi.write("document", "/home/test/scripts/greet", "ping", CMS_ABSENT_VERSION));
+    await runAs(() => CmsApi.write("document", "/home/test/scripts/wave", "ping", CMS_ABSENT_VERSION));
     const listing = await runAs(() =>
       CmsApi.listTree("document", "/home/test/scripts"),
     );
     const names = listing.entries.map((e) => e.name).sort();
     expect(names).toEqual(["greet", "wave"]);
     expect(listing.entries.every((e) => e.kind === "leaf")).toBe(true);
+  });
+});
+
+describe("⭐ versions on the document backend (mcp D8)", () => {
+  it("read → write passes with a new version; the old one is stale", async () => {
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
+    const { version: v1 } = await runAs(() => CmsApi.read("document", SCRIPT_PATH));
+    expect(v1).toMatch(/^[0-9a-f]{12}$/);
+    const listed = await runAs(() => CmsApi.listTree("document", "/home/test/scripts"));
+    expect(listed.entries[0]?.version).toBe(v1);
+    const out = await runAs(() => CmsApi.write("document", SCRIPT_PATH, "stir", v1));
+    expect(out.version).not.toBe(v1);
+    expect((await runAs(() => CmsApi.stat("document", SCRIPT_PATH))).version).toBe(out.version);
+    await expect(
+      runAs(() => CmsApi.write("document", SCRIPT_PATH, "again", v1)),
+    ).rejects.toMatchObject({ code: "stale", version: out.version });
+    expect((scripts[0]!.data as { source: string }).source).toBe("stir");
+  });
+
+  it("a write by another door between read and write is stale", async () => {
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
+    const { version } = await runAs(() => CmsApi.read("document", SCRIPT_PATH));
+    await runAs(() => DocumentApi.save(SCRIPT_PATH, "msh", { source: "by another door" }));
+    await expect(
+      runAs(() => CmsApi.write("document", SCRIPT_PATH, "mine", version)),
+    ).rejects.toMatchObject({ code: "stale" });
+    expect((scripts[0]!.data as { source: string }).source).toBe("by another door");
+  });
+
+  it("two concurrent writes naming one version — exactly one lands", async () => {
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
+    const { version } = await runAs(() => CmsApi.read("document", SCRIPT_PATH));
+    const settled = await Promise.allSettled([
+      runAs(() => CmsApi.write("document", SCRIPT_PATH, "left", version)),
+      runAs(() => CmsApi.write("document", SCRIPT_PATH, "right", version)),
+    ]);
+    expect(settled.filter((s) => s.status === "fulfilled")).toHaveLength(1);
+  });
+
+  it("a new path: the absent version creates; any other is stale", async () => {
+    await expect(
+      runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", "abcdefabcdef")),
+    ).rejects.toMatchObject({ code: "stale", version: CMS_ABSENT_VERSION });
+    expect(scripts).toHaveLength(0);
+    await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
+    expect(scripts).toHaveLength(1);
   });
 });

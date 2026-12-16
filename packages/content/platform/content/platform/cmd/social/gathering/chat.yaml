@@ -1,5 +1,6 @@
 verbs: [chat]
 category: social
+agents: refused
 # ⭐ One controller per subcommand (controllers-are-io D9); the fallthrough
 # bare post (`chat <channel> <message>`) is the verb-level controller.
 controller: /platform/idea/cmd/social/gathering/chat/ChatPostController
@@ -27,6 +28,7 @@ validators:
 fallthrough: true
 subcommands:
   list:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatListController
     description: "List channels visible to you"
     help: |
@@ -34,6 +36,7 @@ subcommands:
       you've already joined. Start here when you're new to find out
       what conversations exist.
   join:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatJoinController
     description: "Subscribe (tune in) to a channel"
     help: |
@@ -47,6 +50,7 @@ subcommands:
         type: string
         required: true
   leave:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatLeaveController
     description: "Unsubscribe from a channel"
     help: |
@@ -58,6 +62,7 @@ subcommands:
         type: string
         required: true
   mute:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatMuteController
     description: "Mute a channel (subscription kept; no frames delivered)"
     help: |
@@ -69,6 +74,7 @@ subcommands:
         type: string
         required: true
   unmute:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatUnmuteController
     description: "Unmute a channel"
     help: |
@@ -79,6 +85,7 @@ subcommands:
         type: string
         required: true
   who:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatWhoController
     description: "Show tuned-in members of a channel"
     help: |
@@ -89,6 +96,7 @@ subcommands:
         type: string
         required: true
   on:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatOnController
     description: "Light the chat on a subject where you hold the pen"
     options:
@@ -101,6 +109,7 @@ subcommands:
         type: string
         required: true
   history:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatHistoryController
     description: "Show recent posts in a channel"
     help: |
@@ -111,6 +120,7 @@ subcommands:
         type: string
         required: true
   anonymity:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatAnonymityController
     description: "Permit or forbid anonymous posts on a channel you hold"
     help: |
@@ -138,6 +148,7 @@ subcommands:
         values: [permit, forbid]
         required: true
   promote:
+    agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatPromoteController
     description: "A group DM becomes a subject in your home, chat lit"
     help: |

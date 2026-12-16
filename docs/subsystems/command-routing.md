@@ -809,6 +809,19 @@ pipeline run. Every refusal (`not-compellable`, `cannot-consent`,
 `compel-declined`) is thrown to the compelling code; no validator, binder
 or controller has run. See [call-security.md § Compulsion](./call-security.md).
 
+### ⭐ Stage 1¾ — refusing agents (the MCP build, 2026-12)
+
+Once the dispatcher has resolved the view and the shape that claims the
+line, and **before validators, binding and the controller**, it asks
+`CommandDefinition.agentRefusal(sub)` whenever
+`ExecutionContextApi.getActingAgent()` is set: the view's (or the
+subcommand's) `agents: refused` refuses `agent-refused` (`{ verb }`). It
+reads the **mark on the root**, not the connection, so the bound and script
+paths (`_dispatchBound`) ask it too, and the bare and sigil emote branch in
+`_runChain` asks the `emote` view's answer (a bare emote names its own
+word). See [access-tokens.md](./access-tokens.md) and
+[command-spec.md § `agents:`](./command-spec.md).
+
 ## Stage 2 — Parsing
 
 Delegated. The dispatcher resolves the actor's parser (`shell.parser`

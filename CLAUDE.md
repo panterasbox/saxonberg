@@ -302,6 +302,7 @@ behavior. Read the relevant doc before editing in its area.
   - [shell-author.md](./docs/subsystems/shell-author.md) — AuthorMixin lifecycle + code-execution verbs, the EvalScript sandbox
   - [document-store.md](./docs/subsystems/document-store.md) — the third path-addressed tree: StoredDocument kinds (the closed `DocumentKinds` vocabulary), DocumentApi, the parcel-title gate (`canAtPath`), the command-view code gate
   - [cms.md](./docs/subsystems/cms.md) — the REST CMS surface: unified tree over three backends, the session attribution bridge, Monaco, the save go-live split
+  - [access-tokens.md](./docs/subsystems/access-tokens.md) — personal access tokens (`token issue|list|revoke`, scopes + extent, a secret shown once), the bearer second way in on REST and the socket, the agent mark on the authorship record, views that refuse agents (`agents:`), and the MCP program (`packages/mcp`)
   - [diagnostics.md](./docs/subsystems/diagnostics.md) — author diagnostics: three producers, the DiagnosticApi store, the `errors` verb + CMS pane
   - [git-workflow.md](./docs/subsystems/git-workflow.md) — the in-runtime VCS: GitApi snapshot-and-push, the same-gate security spine, the `git` verb + CMS panel
   - [studio.md](./docs/subsystems/studio.md) — the mixin-aware composition surface: describeClass/blueprints, the `@authorable` schema, the catalogue-first client

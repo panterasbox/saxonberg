@@ -17,8 +17,10 @@ authoring act, `authorOf` *derives* the original author.
 
 - **`AuthoringEvent`** (`lib/standing/AuthoringEvent.ts`, `authoring_events`)
   — one append-only row per authoring act: `path` (the authored template
-  path), `author` (the authenticated author's durable `templatePath`),
-  `kind` (`'save'`, open vocab), `at`/`realAt`. Indexed on `path` (derive
+  path), `author` (the authenticated author's durable **identity path**,
+  `/platform/agent/Avatar/<playerId>` for a player), `kind` (`'save'`, open
+  vocab), `at`/`realAt`, and `agent` when the act came through an access
+  token (*§ The agent mark*). Indexed on `path` (derive
   authorship of a path) and `author` (a creator's body of work). Nothing is
   ever overwritten.
 - **`ProvenanceApi`** (`api/provenance.ts`) → **`ProvenanceLogic`**
@@ -51,8 +53,16 @@ stamps:
   downstream `@CallSecurity` gates resolve as the caller.
 
 `getActingAuthor` returns the principal (a `Stuff`) or `null`;
-`ProvenanceLogic` accepts it only if it carries a durable `templatePath` (a
-real authoring identity) — otherwise no row. The author is never read from
+`ProvenanceLogic` keys the row on its **`getIdentityPath()`** — otherwise no
+row.
+
+⚠ **Until the MCP build the key was `getTemplatePath()`**, and every player's
+body is cloned from one row (`/platform/agent/PrimaryAvatar`), so every
+player wrote the **same** author. Every reader already expected an identity
+(`DiagnosticLogic.clear` and its `mine` filter, `onlineAuthor`,
+`ChattelLogic`, `CreditRouting`), so all four were quietly wrong. The switch
+fixed them; rows written before it were wiped with `authoring_events` at
+deploy. The author is never read from
 the author-controlled `data` blob.
 
 ## The centralized, gated writer
@@ -84,6 +94,29 @@ writes are attributed today — **not** "safely unattributed until then"
 wizard-authority **code-field gate** reads to identify the CMS author (see
 [access.md § The code-trust lockdown](./access.md)); a context with no
 derivable actor still yields `null` → no row, never *misattribution*.
+
+## The agent mark
+
+A row says **how the act arrived** (the MCP build, D4). An act made through a
+personal access token carries `agent: { token, id }` — the token's name and
+its id (the sha256 of the secret, never the secret); an act made by a hand
+carries none. The author is the same person either way. Like the author, the
+mark is never a parameter: `ProvenanceLogic` reads
+`ExecutionContextApi.getActingAgent()`, the mark a `backend/` boundary planted
+on the root, carried by every continuation. See
+[access-tokens.md](./access-tokens.md).
+
+⚖ Only this record carries the mark in this build (owner, 2026-12-13); other
+ledgers stamp `actId` and can read it later.
+
+### Source writes are recorded
+
+A code write through the source tree records a row too (it did not before),
+keyed on the sandbox display path (`/server/src/mud/world/…/Foo.ts`). It is
+recorded in `SourceTreeLogic.write`, the source tree's one write, so the CMS,
+the Studio and the in-game verbs all reach it, and the Studio no longer
+records a second row of its own. The writers today are `TemplateLogic`,
+`DocumentLogic`, `SourceTreeLogic` and `eval`'s singleton path.
 
 ## CreditRouting — the labor faucet's routing input
 

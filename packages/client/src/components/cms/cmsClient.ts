@@ -26,10 +26,13 @@ import { SERVER_URL } from "../../config";
 /** Thrown on any non-2xx CMS response, carrying the server `CmsErrorBody`. */
 export class CmsClientError extends Error {
   public readonly code: string;
+  /** On a `stale` refusal (409): the version now stored. */
+  public readonly version?: string;
   public constructor(body: CmsErrorBody) {
     super(body.message);
     this.name = "CmsClientError";
     this.code = body.error;
+    if (body.version !== undefined) this.version = body.version;
   }
 }
 
@@ -99,17 +102,21 @@ export const cmsClient = {
   },
 
   /**
-   * Persist a leaf's body. `csrf` is the token from {@link getCsrf};
-   * the server compares the `X-CMS-CSRF` header against the session
-   * token and 403s on mismatch.
+   * Persist a leaf's body, if it is still `version` — the version the
+   * read reported (mcp D8). A write after somebody else's is refused 409
+   * `stale`, thrown as a {@link CmsClientError} whose message is the
+   * server's refusal. `csrf` is the token from {@link getCsrf}; the
+   * server compares the `X-CMS-CSRF` header against the session token
+   * and 403s on mismatch.
    */
   async write(
     backend: CmsBackend,
     path: string,
     body: string,
+    version: string,
     csrf: string,
   ): Promise<CmsWriteResult> {
-    const payload: CmsWriteRequest = { backend, path, body };
+    const payload: CmsWriteRequest = { backend, path, body, version };
     const res = await fetch(`${BASE}/write`, {
       method: "POST",
       credentials: "include",

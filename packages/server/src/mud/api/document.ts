@@ -32,7 +32,7 @@ import type { Business } from "../platform/idea/Business";
 import type { Stuff } from "../lib/stuff/Stuff";
 import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
-import { DocumentLogic } from "../platform/idea/api/DocumentLogic";
+import { DocumentLogic, type AccessTokenFiling, type AccessTokenStamp } from "../platform/idea/api/DocumentLogic";
 import { fileURLToPath } from "url";
 import { CallSecurity } from "../lib/security/decorators";
 import { Mixins } from '../lib/mixin';
@@ -135,6 +135,15 @@ const MAP_TRANSPORT_CALLERS = SecurityPolicies.FromModule(
  */
 const STREAM_TOKEN_TRANSPORT_CALLERS = SecurityPolicies.FromModule(
   "/platform/idea/api/StreamLogic#StreamLogic",
+);
+
+/**
+ * ⚠⚠ **The access-token transport's gate** — the access-token logic and
+ * nothing else (the MCP build, D1). A token record names the character an
+ * agent acts as; whoever can file one can act as anybody.
+ */
+const ACCESS_TOKEN_TRANSPORT_CALLERS = SecurityPolicies.FromModule(
+  "/platform/idea/api/AccessTokenLogic#AccessTokenLogic",
 );
 
 /**
@@ -314,7 +323,10 @@ export class DocumentApi {
     return logic().catalogueFor(kind);
   }
 
-  /** Every document of `kind` — e.g. every release, for a warm rebuild. */
+  /**
+   * Every document of `kind` — e.g. every release, for a warm rebuild. A
+   * `secret` kind answers nothing: its documents are read by exact path.
+   */
   static listOfKind(kind: string): Promise<StoredDocument[]> {
     return logic().listOfKind(kind);
   }
@@ -327,7 +339,8 @@ export class DocumentApi {
    * it), `q.prefix` to stay under one path, `q.limit` to cap. Not a second
    * identity: the path is the only name a document has; this is how it is
    * FOUND otherwise (`findByKey('release', 'date', {order: 'desc',
-   * limit: 30})` — the press, newest first).
+   * limit: 30})` — the press, newest first). A `secret` kind answers
+   * nothing (its own transport reads its card).
    */
   static findByKey(
     kind: string,
@@ -684,6 +697,48 @@ export class DocumentApi {
   @CallSecurity(READERS_TRANSPORT_CALLERS)
   static deleteReaders(path: string): Promise<boolean> {
     return logic().deleteReaders(path);
+  }
+
+  /**
+   * ⚠⚠ File an access token's record at `/platform/access-tokens/<hash>`
+   * (the MCP build, D1) — an ownership bypass, narrow by construction: gated
+   * to `AccessTokenLogic`, the path pinned to a sha256 hex, the kind pinned,
+   * the fields typed, and a path already filed refused. The secret is never
+   * stored; the record goes with its account at the nightly reset.
+   */
+  @CallSecurity(ACCESS_TOKEN_TRANSPORT_CALLERS)
+  static fileAccessToken(hash: string, record: AccessTokenFiling): Promise<void> {
+    return logic().fileAccessToken(hash, record);
+  }
+
+  /**
+   * Stamp one of two fields on a filed access token — `lastUsedAt` or
+   * `revokedAt` — and nothing else (P24); one stamp at a time per token, and
+   * never `lastUsedAt` over a revoked one. Whether a token was there.
+   */
+  @CallSecurity(ACCESS_TOKEN_TRANSPORT_CALLERS)
+  static stampAccessToken(hash: string, stamp: AccessTokenStamp): Promise<boolean> {
+    return logic().stampAccessToken(hash, stamp);
+  }
+
+  /**
+   * One filed access token by its id (the sha256 hex of its secret), or
+   * null — the transport's own exact-path read: `read` refuses an access
+   * token's record to every other reader.
+   */
+  @CallSecurity(ACCESS_TOKEN_TRANSPORT_CALLERS)
+  static accessTokenAt(hash: string): Promise<StoredDocument | null> {
+    return logic().accessTokenAt(hash);
+  }
+
+  /**
+   * Every access token filed for one character, revoked ones included — the
+   * one reader of a secret kind's card (`findByKey` and `listOfKind` skip
+   * secret kinds).
+   */
+  @CallSecurity(ACCESS_TOKEN_TRANSPORT_CALLERS)
+  static accessTokensOf(playerId: string): Promise<StoredDocument[]> {
+    return logic().accessTokensOf(playerId);
   }
 
   /** Revoke a stream token by its hash — the stream-token gate. */

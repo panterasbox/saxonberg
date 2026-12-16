@@ -24,6 +24,12 @@ export interface CmsOpenLeaf {
   language: string;
   /** The persisted body as last read/saved — the dirty baseline. */
   body: string;
+  /**
+   * The version that body is (mcp D8) — sent with a save, and replaced by
+   * the version the save reports. A save after somebody else's write is
+   * refused `stale`, inline, and keeps this one: the author reads again.
+   */
+  version: string;
   templateMeta?: {
     class: string;
     extends?: string;
@@ -155,6 +161,7 @@ export const createCmsSlice = (
             kind: result.kind,
             language: result.language,
             body: result.body,
+            version: result.version,
             ...(result.templateMeta
               ? { templateMeta: result.templateMeta }
               : {}),
@@ -195,6 +202,7 @@ export const createCmsSlice = (
         open.backend,
         open.path,
         draft,
+        open.version,
         csrf,
       );
       const notice = result.reloaded
@@ -208,8 +216,11 @@ export const createCmsSlice = (
         cms: {
           ...s.cms,
           saving: false,
-          // Adopt the draft as the new persisted baseline → no longer dirty.
-          open: s.cms.open ? { ...s.cms.open, body: draft } : null,
+          // Adopt the draft as the new persisted baseline, and the version
+          // it now is → no longer dirty, and the next save names it.
+          open: s.cms.open
+            ? { ...s.cms.open, body: draft, version: result.version }
+            : null,
           dirty: false,
           notice,
         },

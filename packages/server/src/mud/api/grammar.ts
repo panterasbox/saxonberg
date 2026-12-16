@@ -129,6 +129,8 @@ const DURATION_UNITS: Readonly<Record<string, number>> = {
   d: 86_400, day: 86_400, days: 86_400,
   w: 604_800, week: 604_800, weeks: 604_800,
   fortnight: 1_209_600, fortnights: 1_209_600,
+  // A year is 365 days — an access token's cap is written `1y` (the MCP build).
+  y: 31_536_000, year: 31_536_000, years: 31_536_000,
 };
 
 /** The number words a duration may be written with (`a week`, `two days`). */
