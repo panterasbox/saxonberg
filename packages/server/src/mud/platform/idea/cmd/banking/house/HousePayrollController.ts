@@ -6,6 +6,7 @@
  * with the reason (over {@link HouseControllerBase}).
  */
 
+import { Refusal } from "../../../../../lib/errors";
 import { HouseControllerBase } from "./HouseControllerBase";
 import type { CommandContext, CommandModel } from "../../../../../api/command";
 import type { MqlOneResult } from "../../../../../api/mql";
@@ -50,16 +51,18 @@ export default class HousePayrollController extends HouseControllerBase<HousePay
       const currency = BankingApi.compactCurrency();
       const account = await BankingApi.primaryAccountIdOf(house.getAccountPath());
       const held = account ? BankingApi.balanceOf(account).minor : 0;
-      MessageApi.scene(giver)
-        .topic(TOPIC)
-        .toSelf(
-          paid.reason === "no-account"
-            ? Mml.compose`${Mml.actor(worker!)} has no account to be paid into.`
-            : Mml.compose`Payroll refused: the house holds ${Money.of(held, currency).render()} and owes ${Mml.actor(worker!)} ${BankingApi.money(units).render()}; no working-capital line — ${paid.detail}. The wage stands on the book.`,
-        )
-        .send();
-      context.note({ kind: "controller-rejected", reason: paid.reason, detail: paid.detail });
-      return;
+      const who = worker!.getPresentation() ?? "";
+      return this.refuse(
+        context,
+        paid.reason === "no-account"
+          ? new Refusal("payroll-no-account", { worker: who })
+          : new Refusal("payroll-house-short", {
+              held: Money.of(held, currency).render(),
+              worker: who,
+              owed: BankingApi.money(units).render(),
+              why: paid.detail,
+            }),
+      );
     }
     const drew = paid.drewMinor > 0 ? ` (the house drew ${Money.of(paid.drewMinor, BankingApi.compactCurrency()).render()} of working capital to meet it)` : "";
     MessageApi.scene(giver)
