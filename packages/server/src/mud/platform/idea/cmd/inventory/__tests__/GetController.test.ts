@@ -66,7 +66,7 @@ class SecuredRack extends Rack {
   }
 }
 
-const COIN_PATH = '/obj/item/Coin';
+const COIN_PATH = '/stuff/thing/Coin'; // the zorkmid's coin row (Currency.coinRow)
 
 function stubCoinClone() {
   return vi
