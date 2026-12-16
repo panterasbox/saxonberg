@@ -14,6 +14,8 @@ import {
   expectRefused,
   detailOf,
   owe,
+  advanceToHour,
+  advanceWorldClock,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -32,6 +34,9 @@ const COUNTING_HOUSES = '/world/terminus/city/counting-houses/business';
 const DISTRIBUTOR = '/world/terminus/city/counting-houses/distributor/idea/business';
 const FARM_YARD = '/world/terminus/city/goods-yards/farm/place/yard';
 const PANTRY_FLOOR = '/world/terminus/city/goods-yards/pantry/place/floor';
+const FARM_HAND = '/world/terminus/city/goods-yards/farm/agent/hand';
+const PANTRY_HAND = '/world/terminus/city/goods-yards/pantry/agent/hand';
+const EDITOR = '/world/terminus/city/gazette/agent/editor';
 const SHOP_FLOOR = '/world/terminus/city/general-store/shop-floor';
 const STORE_COUNTER = '/world/terminus/city/general-store/counter';
 /** The goods, by the keyword only a crate of limes / a sack of coffee carries. */
@@ -49,16 +54,36 @@ const PARCEL = '--parcel /world/terminus';
 
 /**
  * Fire one of an NPC's cadence beats NOW rather than waiting out its
- * timer — the wizard goes to where the NPC stands and evals the beat on
- * it. The beat itself is untouched: it walks, buys, borrows and shelves
- * exactly as it would at the top of its cadence; only the clock is ours.
+ * timer — the wizard evals the beat on the NPC's live body. The beat
+ * itself is untouched: it walks, buys, borrows and shelves exactly as it
+ * would at the top of its cadence; only the clock is ours.
+ *
+ * ⚠ By PATH, and only once the NPC stands at its post (money-sweep W9). It
+ * was `goto <room>` + `eval --on <keyword>`, and the NPCs are people now:
+ * the farm hand goes to the baths to warm up between beats, so the
+ * keyword found nobody, the eval answered *"no targets matched"* — which
+ * the old check did not read as a failure — and no beat ever fired. A
+ * consigning hand only works from its own floor, so the drive waits
+ * (bounded, real time) for it to be there.
  */
-async function fire(npcRoom: string, npcKeyword: string, brain: string): Promise<void> {
-  expectOk(await wizard.cmd(`goto ${npcRoom}`));
+async function fire(npcRoom: string, npcPath: string, brain: string): Promise<void> {
+  const where = async (): Promise<string> =>
+    (await wizard.prose(
+      `eval ${PARCEL} return StuffApi.findByTemplatePath('${npcPath}')?.getContainer()?.getTemplatePath() ?? 'nowhere'`,
+    )).trim();
+  // ⚠ A hand cold on an open floor goes to the baths and stays a while
+  // (`fends`); the drive waits, and nudges the clock an hour (staged) at
+  // most three times — a shift change puts a rostered hand back at its post.
+  let there = false;
+  for (let i = 0; i < 4 && !there; i += 1) {
+    if (i > 0) await advanceWorldClock('1 hour');
+    there = await until(async () => (await where()).endsWith(npcRoom), 180_000);
+  }
+  expect(there, `${npcPath} at ${npcRoom}: ${await where()}`).toBe(true);
   const said = await wizard.prose(
-    `eval ${PARCEL} --on ${npcKeyword} return this.fireBeat('${brain}')`,
+    `eval ${PARCEL} return StuffApi.findByTemplatePath('${npcPath}')?.fireBeat('${brain}') ?? 'absent'`,
   );
-  expect(said).not.toMatch(/error|threw|denied/i);
+  expect(said, said).toMatch(/\btrue\b/);
 }
 
 /**
@@ -92,14 +117,14 @@ const CASH_AND_CARRY_COUNTER = '/world/terminus/city/counting-houses/distributor
  */
 async function fireUntil(
   npcRoom: string,
-  npcKeyword: string,
+  npcPath: string,
   brain: string,
   read: () => Promise<boolean>,
   beats = 5,
 ): Promise<boolean> {
   for (let i = 0; i < beats; i += 1) {
     if (await read()) return true;
-    await fire(npcRoom, npcKeyword, brain);
+    await fire(npcRoom, npcPath, brain);
     if (await until(read, 45_000)) return true;
   }
   return read();
@@ -139,6 +164,10 @@ beforeAll(async () => {
   const said = await founder.prose('config defaultStartLocation');
   startLocationBefore = said.match(/=\s*(\S+)/)?.[1] ?? '/world/lounge/idea/warren';
   expectOk(await founder.cmd(`config defaultStartLocation ${HALL}`));
+  // ⭐ Staged (money-sweep W9): the working day. A fresh world opens in the
+  // small hours, when every rostered hand is off shift and nowhere — the
+  // beats this drive fires have nobody to run on.
+  await advanceToHour(8);
 });
 
 afterAll(async () => {
@@ -196,7 +225,7 @@ describe('2. the cash-and-carry', () => {
   it('⭐ the crates carry the SHOP\'s ask; `look` says whose terms; a buy credits the shop, whose book shows what it still owes the farm', async () => {
     // The farm hand's consigning beat, fired now: the crates go up on the
     // distributor's terms — the outfit's PRICE, the shop's own ask.
-    expect(await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => (await onHand(CASH_AND_CARRY_COUNTER, LIMES)) > 0)).toBe(true);
+    expect(await fireUntil(FARM_YARD, FARM_HAND, CONSIGNS, async () => (await onHand(CASH_AND_CARRY_COUNTER, LIMES)) > 0)).toBe(true);
     // The newcomer banks the advance first — four fives cannot make eight
     // exactly, and the implant can — then walks: the hall → the avenue →
     // the cash-and-carry.
@@ -214,7 +243,7 @@ describe('2. the cash-and-carry', () => {
     // still fails this checkpoint.
     let crate = '';
     expect(
-      await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => {
+      await fireUntil(FARM_YARD, FARM_HAND, CONSIGNS, async () => {
         crate = await a.prose('look limes:[1]');
         return /Held on the farm outfit's terms/.test(crate);
       }),
@@ -318,8 +347,8 @@ describe('6. an NPC shop borrows', () => {
     // buying what the hands bring, crate by crate.
     const inTrade = async (kw: string): Promise<number> =>
       (await onHand(CASH_AND_CARRY_COUNTER, kw)) + (await onHand(STORE_COUNTER, kw));
-    expect(await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => (await inTrade(LIMES)) >= 3)).toBe(true);
-    expect(await fireUntil(PANTRY_FLOOR, 'hand', CONSIGNS, async () => (await inTrade(COFFEE)) >= 2)).toBe(true);
+    expect(await fireUntil(FARM_YARD, FARM_HAND, CONSIGNS, async () => (await inTrade(LIMES)) >= 3)).toBe(true);
+    expect(await fireUntil(PANTRY_FLOOR, PANTRY_HAND, CONSIGNS, async () => (await inTrade(COFFEE)) >= 2)).toBe(true);
     // ⭐ WATCH — the keeper's own clock does the rest (a beat every
     // ninety seconds), and the drive only reads. Beat one: the store
     // opened on the treasury's float (fifty) — less than a restocking beat
@@ -392,11 +421,13 @@ describe('7. the ladder, from the counter', () => {
     // Oranges, not limes: the farm grows four crates of each and the
     // general store's keeper has the limes.
     for (let i = 0; i < 3; i += 1) {
-      expect(await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => (await onHand(CASH_AND_CARRY_COUNTER, 'oranges')) > 0)).toBe(true);
+      expect(await fireUntil(FARM_YARD, FARM_HAND, CONSIGNS, async () => (await onHand(CASH_AND_CARRY_COUNTER, 'oranges')) > 0)).toBe(true);
       await walk(founder, 'east', 'south');
       expect(await founder.prose('buy oranges')).toMatch(/You buy/);
       await walk(founder, 'north', 'southwest');
-      const left = await founder.prose(`consign oranges --ask 6 on ${stem}`);
+      // ⚠ `shelf consign` since controllers-are-io W7 (92d60dc3ca, 2026-11-06):
+      // an institution transaction is a subcommand of its noun (money-sweep W9).
+      const left = await founder.prose(`shelf consign oranges --ask 6 on "${stem}"`);
       expect(left).toMatch(/on the shop's terms/);
       await walk(founder, 'northeast', 'west');
       expectOk(await wizard.cmd(`goto /world/terminus/city/market/square`));
@@ -439,7 +470,7 @@ describe('9. a borrower stops trading', () => {
     const stem = aName.toLowerCase();
     // The stall stocks on the advance: a crate bought as the house at the
     // cash-and-carry and put on the counter — the security the loan named.
-    expect(await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => (await onHand(CASH_AND_CARRY_COUNTER, 'oranges')) > 0)).toBe(true);
+    expect(await fireUntil(FARM_YARD, FARM_HAND, CONSIGNS, async () => (await onHand(CASH_AND_CARRY_COUNTER, 'oranges')) > 0)).toBe(true);
     // ⚠ A player WALKS — `goto` is a wizard's verb. Step 7 left her at
     // the window, so: out to the avenue, south to the wholesaler. Each
     // arrival is asserted, so a wrong turn fails AT the turn instead of
@@ -543,7 +574,7 @@ describe('12. the Gazette prints the index', () => {
     const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
     // The edition window shortened so a second edition may follow the first.
     expectOk(await founder.cmd('config press.indexEditionGameHours 0.001'));
-    await fire(AVENUE, 'hesper', '/lib/behavior/prints');
+    await fire(AVENUE, EDITOR, '/lib/behavior/prints');
     expect(await until(async () => /Prices: the basket stands at/.test(await wizard.prose('press')), 30_000)).toBe(true);
     const first = (await wizard.prose('press')).match(/Prices: the basket stands at [^\n]+/)?.[0] ?? '';
     // A shelf bought out: the general store's limes, three of them — the
@@ -554,7 +585,7 @@ describe('12. the Gazette prints the index', () => {
       if (bought.status !== 'ok') break;
     }
     expect(await onHand(STORE_COUNTER, LIMES)).toBe(0);
-    await fire(AVENUE, 'hesper', '/lib/behavior/prints');
+    await fire(AVENUE, EDITOR, '/lib/behavior/prints');
     expect(
       await until(async () => {
         const page = await wizard.prose('press');
