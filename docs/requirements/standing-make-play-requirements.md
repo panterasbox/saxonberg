@@ -475,7 +475,10 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* ⭐ **G5 — the four roles' powers** (moderation-slate § 25a″): the Post's seat moderates its channels, Help
+*Settled 2026-12-16:* ⭐ **G6 — `bill recuse <n> [<house>…]`** (all houses when none named): no position in those houses,
+counted toward neither test, shown as recused with the stake; `bill drop` clears it; a stake is shown on every bill that
+changes what pays someone (a draw rate, an award, a clause's weight), recused or not; recusing everywhere keeps the PM's
+veto · ⭐ **G5 — the four roles' powers** (moderation-slate § 25a″): the Post's seat moderates its channels, Help
 included (delete, mute, eject; character level), Help and the public channels moving under the Post's path; the stream is
 moderated by ordinary constables, the studio's show-moderator seats deleted; the Sergeant at Arms office and its floor
 deputies exist, vacant · ⭐ **executive bounties are openings the executive posts** (agreement-slate § *Who may act*): Make under
