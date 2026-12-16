@@ -10,7 +10,7 @@ something — and the first weekly notes (the week the build merges) are the fir
 **Seed maturity:** [releases-slate](../slates/platform/releases-slate.md) is **designed** (2026-12-11, § 0–5
 decided, none of it built). [go-live-slate § The build list](../slates/platform/go-live-slate.md), item 2 (*live ops*), is a
 one-line scope. Issues #197, #46, #47, #255 and #281 are written, with causes.
-**Scope estimate:** about 6 waves, 18 blocking-drive steps, the platform pack and the client, plus the box's deploy
+**Scope estimate:** about 6 waves, 19 blocking-drive steps, the platform pack and the client, plus the box's deploy
 tooling. One shared mechanism changes (the boot and install path: indexes and title drift), so the plan owes a
 census of who boots it.
 
@@ -81,8 +81,8 @@ not come up (#47), and two archive copies never share a name (#255).
   releases-slate, as a new open item added at `/finalize`.
 - **A restart without downtime** (two boxes, a staging server, hand-off) → releases-slate § 0, the destination,
   *"a much later world."*
-- **The immutable prod box and tagged releases** → retired by releases-slate § 1. Its deployment.md section is
-  rewritten at `/finalize`.
+- **The immutable prod box** → retired by releases-slate § 1; the `deploy-prod` job retires with it (ruling 5).
+  deployment.md's two-instance section is rewritten at `/finalize`.
 - **The box tracking an `authoring` branch for live edits** → deployment.md § In-runtime VCS, its own coordinated
   migration. This build only guarantees that following master never clobbers a live edit (see *Surface decisions*).
 - **Crediting each contribution at the act** → the server's authoring record (publication-slate § 2); the MCP has no
@@ -100,7 +100,7 @@ not come up (#47), and two archive copies never share a name (#255).
 **Kernel, platform pack.** Any private copy of the game needs to update without kicking players, show its version
 and heal its indexes, so this passes the step-0 test. The `update` verb's view belongs in the platform pack's
 `system` category, beside `config`. The weekly notes are content published under the Compact press office, which is
-the `compact` tree's and already exists. The box's deploy tooling lives with the deploy scripts. A second instance
+the `compact` tree's and already exists. The box's deploy tooling lives with the deploy scripts, and CI's pipeline changes with it (rulings 4–5). A second instance
 needs no code, only its own phase label and quiet hour.
 
 ## Collisions
@@ -254,7 +254,8 @@ Waiting: src/…/Bar.ts has a live edit on the box; master's version is held unt
 ### Names
 
 **Saxonberg 2026.51 · alpha**: the year and ISO week of the **build that is running**, with the phase beside it
-(releases-slate § 2). **build 4c758d6** is the commit. `.N`, the count of reboots in a week, appears only in the
+(releases-slate § 2). **build 4c758d6** is the commit. **2026.51.N** is the Friday release's tag and the
+self-host image's tag. `.N`, the count of reboots in a week, appears only in the
 notes and the bug stamp. **update**, **reboot**, **the quiet hour**. The deploy needs, which the PM reads in `update`:
 **live** · **new things only** · **content** · **client** · **restart** · **reset**.
 
@@ -266,15 +267,16 @@ notes and the bug stamp. **update**, **reboot**, **the quiet hour**. The deploy 
 - **The phase label** (`alpha`) is a setting.
 - The "back in about" estimate is **the last reboot's measured time**, never a constant (lens 4: never promise what
   you have not measured).
-- With nothing scheduled, a **restart** or **client** need is never applied by itself; **live**, **new things only** and
+- With nothing scheduled, a **restart** or **reset** need is never applied by itself; **live**, **new things only** and
   **content** apply as they land (ruling 1).
 
 ### Costs and who may
 
 - Reading the version: free, for everyone.
 - Scheduling a reboot: the PM. Its cost is the downtime, which the countdown states.
-- **A client change costs CI minutes**, because the box never builds the client (deployment.md). A server or content
-  change costs nothing on the runner: the box pulls it itself (ruling 1). A client build waits for the PM's `update`.
+- **A client change costs CI minutes**, because the box never builds the client (deployment.md); only a merge that
+  touches the client or its shared types pays them (ruling 4). A server or content change costs nothing on the runner:
+  the box pulls it itself (ruling 1). The Friday image costs one CI build a week (ruling 5).
 - A merge's deploy need: **derived** from its changed files by the table in *Surface decisions*. The build may raise it
   in the MR (*restart: the reserve's counters move*), never lower it.
 - Publishing the notes: whoever holds the Compact press office's publishing position. The PM appoints it and may
@@ -283,9 +285,18 @@ notes and the bug stamp. **update**, **reboot**, **the quiet hour**. The deploy 
 ### What happens on its own
 
 - **The box follows master.** It looks every 5 minutes and derives each new merge's need from its files. *live* and
-  *new things only* are applied in place; *content* is reconciled into the live world; *client*, *restart* and *reset*
-  wait for the PM's `update`. A merge whose code fails to load leaves the old code running and is reported in
+  *new things only* are applied in place; *content* is reconciled into the live world; *client* is built in CI and served
+  (ruling 4); *restart* and *reset* wait for the PM's `reboot`. A merge whose code fails to load leaves the old code running and is reported in
   `update`. No click and no CI minutes for what applies live (ruling 1).
+- **The client builds itself when it changed** (ruling 4). A merge to master that touches the client or its shared
+  types has its bundle built in CI automatically; the box picks it up and serves it, and a connected player gets
+  *"A newer Saxonberg is ready — refresh when convenient."* once. No other merge spends a CI minute on the client.
+- **Each Friday's release is tagged** with its version (`2026.51.N`), and CI publishes a **Docker image** of it — the
+  way to run a private copy of the game (ruling 5). Our box never runs the image; it follows master from its
+  checkout.
+- **CI no longer deploys.** The validation jobs (lint, tests, wire, build, pages, e2e) are unchanged. The SSH
+  deploy that fast-forwarded the box and restarted it is gone; a config change (the `.env` rendered from SSM) is a
+  manual CI job that writes the file, and it takes effect at the next reboot.
 - **A file the table does not classify reads as *restart*.** The safe reading wins, so an unknown kind of change
   costs a reboot and never an outage.
 - **Boot drops every index nothing declares** (never `_id`) and names each one in the boot report (#281).
@@ -420,6 +431,9 @@ On a local world unless marked. "Two clients" means two players connected, one o
    `update` lists it as waiting. — `instant` · staged
 9. A change stated *content* (a row's description) lands. It reconciles live, and `look` reads the new words. —
    `short` · staged
+9b. A change to the client lands on master: CI builds the bundle by itself, the box serves it within its next
+    look, both clients get the *refresh when convenient* line once, and a refresh shows the new client. A merge
+    that does not touch the client builds nothing. — `short` · staged
 10. A change to an Api's surface lands with nothing stated: its need is derived as *restart* and it waits. A class
     change lands: it is live for new objects, and the PM's `update` lists it under *new things only*. — `instant` · staged
 11. A change that fails to load lands. The old code runs, the world stays up, and `update` reports it. — `instant` ·
@@ -445,7 +459,8 @@ Light: no new place, so n/a. Restart: step 6.
    or applied twice. — `span`
 2. **The save trend:** each reboot's shutdown time is recorded, and it never exceeds the grace (#197's watch). —
    `span`
-3. **Friday:** the notes publish, and a Bugs report from that week finds its fix cited. — `span`
+3. **Friday:** the notes publish, and a Bugs report from that week finds its fix cited. The release is tagged and
+   its Docker image is published; `docker compose up` with `deploy/prod/` brings up a world. — `span`
 
 ## Acceptance criteria
 
@@ -462,12 +477,14 @@ Light: no new place, so n/a. Restart: step 6.
   boot report.
 - No install leaves a row out without naming it. A world that does not come up fails its deploy visibly.
 - Two archive copies never share a name.
+- A merge that does not touch the client spends no CI minutes on it; one that does reaches players without anyone
+  starting a job. Every Friday release has a Docker image under its tag.
 - A release for the week is in the press room every Friday, each line citing its merge.
 
 ## Owner rulings (2026-12-16)
 
 1. **Who starts a deploy:** the box pulls master itself and applies what goes live (live, new things only, content)
-   with no click and no CI minutes; client builds and restarts wait for the PM's `update`. The need is **derived from
+   with no click and no CI minutes; restarts wait for the PM's `reboot` (client builds: ruling 4). The need is **derived from
    the files a merge changed** (the table in *Surface decisions*), and a build may raise it, never lower it. A class
    or mixin change applies live for new things, *"but we also may use this as a reason to restart depending on what's
    changing."*
@@ -476,6 +493,10 @@ Light: no new place, so n/a. Restart: step 6.
    release at least 7 days ahead, under a new Record Act provision (owed to the law).
 3. **The nightly wipe** ends with this build's first deploy: it is disarmed on the box and the front door's copy
    changes in the same change, citing Record Act Art. 3's lapse.
+4. **The client build** runs in CI automatically, only on merges that touch the client or its shared types; the box
+   picks the bundle up, and players get the *refresh when convenient* notice.
+5. **Docker:** no prod box is planned, so `deploy-prod` retires. Each Friday's release is tagged and CI publishes a
+   Docker image for anyone running a private copy; `deploy/prod/` stays as that self-hoster's compose example.
 
 ## Cross-references
 
