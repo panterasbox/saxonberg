@@ -44,6 +44,8 @@ there not attached to anything except our own production infra … separate from
    keeps date versions (`YYYY.WW.N`). A release reads *Saxonberg 2027.6 ships terminus 2.3.0*.
 4. **The monorepo is not split yet** — packs are already separate packages; an outside pack lives in its own repo from
    day one. Revisit when a second outside pack exists.
+> ⚖ **Superseded 2026-12-13 (owner):** the MCP has no reporting half — *"wouldn't the gameservers authoring service do everything?"* Credit at the act is the game server's own authoring record for every act that lands through it; the MCP is only a client ([game-mcp-slate](./game-mcp-slate.md) § 5).
+
 5. **The game MCP moves up** ([game-mcp-slate](./game-mcp-slate.md)) — it is the wire between the workshop and the
    register: every authoring act is reported through it under the author's identity, and builds read the live record.
 6. **The destination is live authoring** (releases-slate § 0): source is written through the game's writers, gated by

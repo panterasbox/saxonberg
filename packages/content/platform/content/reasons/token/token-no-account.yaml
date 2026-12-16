@@ -1,0 +1,5 @@
+# `token issue|list|revoke` by a character with no account behind it — a
+# guest (an NPC never has the verb). A token is an account's (the MCP build).
+facts: {}
+says: "Only a character with an account can hold tokens."
+topic: shell.error

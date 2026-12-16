@@ -12,9 +12,12 @@ the code editor" front half, built against the backend that already exists
 (`SourceTreeApi`, `TemplateApi`, `HotReloadApi`, `AccessApi`). It is
 for **authors**: what each act may touch is decided per path by title,
 and only writing a code file asks for the wizard axis (the wizard-axis
-cleanup, 2026-11-05; it shipped wizard-tier). The lease model, content editors, versioning, git, the
+cleanup, 2026-11-05; it shipped wizard-tier). The lease model, content editors, history, git, the
 LSP, and the law==code review gate are **deferred** — see *Deferral
-boundary* below.
+boundary* below. Since the MCP build every read carries a **version** and
+every write names one (*§ Versions*), and a personal access token is the
+second way in beside the session (*§ The attribution bridge*;
+[access-tokens.md](./access-tokens.md)).
 
 ## Shape at a glance
 
@@ -22,9 +25,9 @@ boundary* below.
   client's one feed, each opened by its verb in `build` mode (see *§ The
   CMS is a CARD*; the `?surface=cms` second tab is gone). CMS data is
   **REST-only**: no CMS WebSocket message exists.
-- **Transport** — REST for CMS data (reusing express-session); every
-  request pays the **session→`runRoot` attribution bridge** so the op is
-  attributed to the acting player. No GraphQL.
+- **Transport** — REST for CMS data (reusing express-session, or a bearer
+  access token); every request pays the **`runRoot` attribution bridge** so
+  the op is attributed to the acting player. No GraphQL.
 - **Server surface** — a thin gated `CmsApi` → `CmsLogic` singleton
   forwarding to the four existing Apis; it reimplements none of them.
 - **Editor** — Monaco, lazy-loaded into its own Vite chunk (only the editor
@@ -85,10 +88,10 @@ to the hot-reloadable `CmsLogic` singleton at `/platform/idea/api/cms` (reached
 synchronously via `StuffApi.singletonSync`):
 
 ```
-listTree(backend, path)       → CmsTreeListing   // immediate children
-read(backend, path)           → CmsReadResult     // a leaf's body + language
-stat(backend, path)           → CmsStatResult     // existence/kind probe
-write(backend, path, body)    → CmsWriteResult    // gated + go-live
+listTree(backend, path)                     → CmsTreeListing  // immediate children, each leaf's version
+read(backend, path, form?)                  → CmsReadResult   // a leaf's body + language + version
+stat(backend, path)                         → CmsStatResult   // existence/kind probe + version
+write(backend, path, body, version, form?)  → CmsWriteResult  // compare, gate, go-live; the new version
 ```
 
 **There is no `actor` parameter — by design (the anti-spoof property).**
@@ -109,7 +112,8 @@ gets `SecurityError`.
 
 The wire types (`Cms*`) live in `@saxonberg/types`. The one
 application-level error, **`CmsError`** (with a `code: 'denied' |
-'not-found' | 'invalid'`), is exported from `mud/api/cms.ts` itself — homed
+'not-found' | 'invalid' | 'stale'`, and on `stale` the version now
+stored), is exported from `mud/api/cms.ts` itself — homed
 with the surface that throws it, no separate `lib/cms/` module. Sandbox
 escapes stay the existing `SourceTreeSandboxError`.
 
@@ -130,7 +134,15 @@ GET  /api/cms/diagnostics           → DiagnosticApi.list  (diagnostics.md § R
 Each route binds **1:1 to a gated `CmsApi` op through the bridge**. **No
 authz lives in the route layer** — it validates payload shape, calls the
 bridge, and maps the thrown errors onto HTTP status via `sendCmsError`
-(`CmsError.code` → 403/404/400, `SourceTreeSandboxError` → 400, else 500).
+(`CmsError.code` → 403/404/400/409, a `Refusal` → 403 with its row's words
+as `message`, `SourceTreeSandboxError` → 400, else 500). A write with no
+`version` is a 400, never a silent overwrite.
+
+The five data routes are **`AuthMiddleware.requireCaller`**: a session
+cookie, or `Authorization: Bearer <secret>` (a personal access token). A
+bearer header that does not admit is a 401 and never falls through to the
+cookie; a GET asks the token's `read` scope at the door. `/api/cms/csrf`
+stays session-only.
 This is the governing property: *any transport is just another entry path
 to the same gated core op*, so REST adds no new authorization surface.
 
@@ -138,9 +150,10 @@ to the same gated core op*, so REST adds no new authorization surface.
 field; discrete named REST routes map 1:1 to coarse gated ops, which fits
 the access model.
 
-**CSRF** — writes require a double-submit token: the client fetches
-`/api/cms/csrf` once (stored in `req.session.cmsCsrf`) and echoes it in the
-`X-CMS-CSRF` header on every write.
+**CSRF** — a session's writes require a double-submit token: the client
+fetches `/api/cms/csrf` once (stored in `req.session.cmsCsrf`) and echoes it
+in the `X-CMS-CSRF` header on every write. A bearer write needs none (no
+cookie rides it, so there is nothing to forge).
 
 **The WS split.** This build adds **no new WebSocket message**. CMS data is
 REST-only; the CMS tab opens no socket. The author→save→live loop still
@@ -174,9 +187,17 @@ only `backend/**` may push call frames (so only a backend boundary can
 stamp `tagActingAuthor`). The stamp is the **single channel** by which a
 REST op learns who is acting — feeding both the access gates and provenance
 attribution via `getActingAuthor`. A `null` actor (no in-world Avatar) fails
-closed → **CMS ops require an in-world Avatar in the session** (a CMS tab
-with no game tab in-world is denied — correct: you must be in-world to
-author).
+closed → **CMS ops require an in-world Avatar** (a CMS tab with no game tab
+in-world is denied — correct: you must be in-world to author).
+
+⭐ **The token arm** (the MCP build, D3). With a bearer token the bridge
+resolves **the token's own character** — one character, not any slot of the
+account — and it must already be loaded: the MCP program logs it in over a
+game connection when it starts (⚖ *you must be logged in to do anything*).
+The root it runs is **marked** with the token (`AgentMark`: name, id, scopes,
+extent), which `AccessApi.agentRefusal` reads first in every op and the
+authorship record keeps. A token for character B never acts as the same
+account's loaded character A. See [access-tokens.md](./access-tokens.md).
 
 ## Gating
 
@@ -195,6 +216,12 @@ is no author tier (content-packs wave 3; [access.md](./access.md)):
 | Source write | `AccessApi.sourceWriteRefusal(actor, path)` — a code file (`.ts`, `.js`, …): `isWizard` **and** `can('write', resolveSourceFolderZone(path))`; anything else (a pack's content YAML): title only |
 | Content write | live Zone → `canMutateZone(zone)`; else `can('write', liveAtPath)` |
 
+Through an access token, **`AccessApi.agentRefusal(need, path)` runs first**
+in every op: a read needs the path inside the token's extent, a write also
+needs the tree's write scope (`write:content` · `write:document` ·
+`write:source`). The gates above run after it, unchanged — a token only
+narrows.
+
 A `null` (unattributable) context fails every gate closed. Denials surface
 as `CmsError('denied')` → HTTP 403 → an inline error in the editor, never a
 silent no-op.
@@ -204,6 +231,47 @@ silent no-op.
 CMS launcher for non-wizards. This is a **non-authoritative UX hint** —
 the REST gates remain the authority, and the `cms` verb itself carries no
 validator, so anyone may open the card.
+
+## Versions
+
+Every read returns a **version** (`read`, `stat`, and each leaf of
+`listTree`), and every write names the version it read (the MCP build, D8).
+A version is a fingerprint, never a counter: the first 12 hex of a sha256
+over the stored thing — a row's raw `class`, `extends`, `abstract` and `data`,
+a document's `{ kind, data }`, a file's bytes — in sorted-key JSON. Nothing
+is stored. `new` (`CMS_ABSENT_VERSION`) is the version of a path with
+nothing there.
+
+`write` runs the read gate first (a stale refusal never shows a version to
+someone who cannot read), then compares and writes inside one serial section
+per `backend:path` on `CmsLogic`, so two writers naming one version cannot
+both land. A write by any other door between the read and the write
+(`TemplateApi.saveTemplate`, `DocumentApi.save`, a file written on disk)
+moves the fingerprint, so it is caught too. A stale write throws
+`CmsError('stale')` with the current version → 409, worded *"Not saved:
+changed since you read it (now version 9c41d07e). Read it again."* — the
+same line for the editor, a token, and the MCP.
+
+The editor keeps the read's version, sends it, adopts the result's, and shows
+the stale refusal inline. It has no reload button: reopen the file.
+
+⚠ Only `CmsApi.write` is versioned. The Studio's saves and the in-game
+`write`, `cp` and `edit` stay last-write-wins.
+
+### The YAML row form
+
+`form: 'yaml'` on `read` and `write` (content only) is the row **as an author
+writes it**: `class`, `extends`, `abstract` and `data`, and nothing else.
+Both forms report one version. A YAML write replaces an existing row through
+the same gate and `saveTemplate`; at the absent version it **creates** the
+row through `TemplateApi.writeTemplate`, the shell's `write -c` door, under
+that door's own title gate. Naming a `class` meets the shipped code-trust
+gate ([access.md](./access.md)); a `class` that does not load is refused
+`invalid` (*there is no class …*) before anything is saved, as a dangling
+`extends:` is — saved, it would go live as a place nobody can enter. The
+JSON form edits `data` only and cannot
+create. A body that does not parse, or a `TemplateError`, is a 400
+`invalid`. The editor still uses the JSON form; the MCP uses YAML.
 
 ## Save go-live (template vs source)
 

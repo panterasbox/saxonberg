@@ -1,5 +1,6 @@
 verbs: [emote]
 category: social
+agents: refused
 controller: /platform/idea/cmd/social/speech/EmoteController
 description: "Free-form emote — perform any expressive act in your own prose"
 help: |

@@ -1,0 +1,7 @@
+# `run` through a token whose body stands outside the token's extent (D6) —
+# asked of every command on a token's game connection, by where the body
+# STANDS. The MCP says it after "Refused: ".
+facts:
+  extent: text
+says: "this token runs only within {{ extent }}."
+topic: shell.error

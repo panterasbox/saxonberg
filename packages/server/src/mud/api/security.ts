@@ -1206,17 +1206,6 @@ export class SecurityApi {
     'setLeaveIntent',
   ]);
 
-  /** Containment-walk cap for the jurisdiction test — insurance, not policy. */
-  static readonly #JURISDICTION_WALK_CAP = 32;
-
-  /**
-   * Is `path` at or beneath `bound`? Segment-wise, so `/world/lounge`
-   * does not swallow `/world/loungewear`.
-   */
-  static #underExtent(path: string, bound: string): boolean {
-    return path === bound || path.startsWith(`${bound}/`);
-  }
-
   /**
    * One HOST hop, on the RAW object — *whose place is this receiver
    * in?* — via {@link Stuff.jurisdictionHost}.
@@ -1335,20 +1324,11 @@ export class SecurityApi {
    *      genuinely minted unstamped and unplaced mid-run.
    */
   static #inJurisdiction(target: Stuff, bound: string): boolean {
-    const path = target.getIdentityPath();
-    if (path !== null && SecurityApi.#underExtent(path, bound)) return true;
-
-    let host = SecurityApi.#hostOf(target);
-    const hosted = host !== null;
-    for (let hop = 0; host !== null; hop++) {
-      if (hop >= SecurityApi.#JURISDICTION_WALK_CAP) return false;
-      const hostPath = host.getTemplatePath();
-      if (hostPath !== null && SecurityApi.#underExtent(hostPath, bound)) {
-        return true;
-      }
-      host = SecurityApi.#hostOf(host);
-    }
-    return path === null && !hosted;
+    // Rungs 1–2 are the object's own answer (one implementation, two
+    // askers — the MCP build, D6): `Stuff.standsWithin`, which walks raw
+    // objects exactly as this gate must. Rung 3, the newborn, is the gate's.
+    if (target.standsWithin(bound)) return true;
+    return target.getIdentityPath() === null && SecurityApi.#hostOf(target) === null;
   }
 
   /**

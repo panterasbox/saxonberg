@@ -1,5 +1,6 @@
 verbs: [talk]
 category: social
+agents: refused
 controller: /platform/idea/cmd/social/speech/TalkController
 description: "Approach someone and strike up a conversation"
 help: |

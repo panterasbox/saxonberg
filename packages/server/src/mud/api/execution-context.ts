@@ -34,6 +34,7 @@ import { SecurityError, WalkWriteError } from '../lib/security/errors';
 import { SecurityApi } from './security';
 import { ModuleApi } from './module';
 import type { CommandContext } from './command';
+import type { AgentMark } from '../lib/identity/AccessToken';
 
 // NOTE: ExecutionContextApi deliberately does NOT call
 // `SecurityApi.decorateApiClass(...)` at module load — unlike StuffApi, MqlApi,
@@ -152,7 +153,9 @@ export interface RunRootOpts {
  * answers `null`) nor a system (no protective check admits it).
  */
 export type Acting =
-  | { actor: unknown }
+  // ⭐ `agent` (the MCP build, D4): the act arrived through an access token —
+  // planted only by `backend/` from a credential the server resolved.
+  | { actor: unknown; agent?: AgentMark }
   | { system: string }
   | { boundary: string }
   // A `null` continuation (nobody was acting to continue) throws at the root.
@@ -184,6 +187,8 @@ export interface ContinuationClaim {
   readonly causeId: string | null;
   readonly commandId: string | null;
   readonly author: unknown | null;
+  /** The token the act arrived through, or null (the MCP build, D4). */
+  readonly agent: AgentMark | null;
 }
 
 /**
@@ -440,6 +445,7 @@ function _actingMetadata(acting: Acting, method: string): Record<string, unknown
   // Read the claim's fields by value (the union's arms share no key).
   const claim = acting as {
     actor?: unknown;
+    agent?: AgentMark;
     system?: unknown;
     boundary?: unknown;
     continuation?: ContinuationClaim | null;
@@ -466,7 +472,9 @@ function _actingMetadata(acting: Acting, method: string): Record<string, unknown
   if (claim.actor == null) {
     throw new SecurityError(`runRoot('${method}'): the actor is null`);
   }
-  return { actor: claim.actor };
+  return claim.agent != null
+    ? { actor: claim.actor, actingAgent: claim.agent }
+    : { actor: claim.actor };
 }
 
 /** Does the claim name anybody — an actor, a system or a boundary? */
@@ -484,6 +492,8 @@ function _continuationMetadata(c: ContinuationClaim): Record<string, unknown> {
   if (c.actId != null) md.actId = c.actId;
   if (c.causeId != null) md.causeId = c.causeId;
   if (c.author != null) md.causingAuthor = c.author;
+  // The mark rides with the person it was planted beside, never a system.
+  if (c.agent != null && c.actor.actor != null) md.actingAgent = c.agent;
   return md;
 }
 
@@ -880,7 +890,32 @@ export class ExecutionContextApi {
       causeId: act?.causeId ?? null,
       commandId: ExecutionContextApi.getCurrentCausingCommandId(),
       author: ExecutionContextApi.getCausingAuthor(),
+      agent: ExecutionContextApi.getActingAgent(),
     });
+  }
+
+  /**
+   * ⭐ **How the act arrived** (the MCP build, D4): the access token's mark
+   * when the work running came in through a token — a REST call on the
+   * CMS bridge, a command on a token's game connection, or a continuation
+   * of either — else `null` (typed by a hand, or nobody's act).
+   *
+   * The nearest mark, from the top. A frame that names somebody else
+   * acting without a mark (an object acting as itself, a system, a
+   * boundary) ends the walk: an NPC's turn or a sweep run inside a marked
+   * act is not the agent's. Command frames do not end it — a forced chain
+   * under a marked root is still bounded by the token. Planted only by
+   * `backend/` (the frame-mutator allowlist), never an argument.
+   */
+  public static getActingAgent(): AgentMark | null {
+    for (let n = _als.getStore() ?? null; n !== null; n = n.parent) {
+      const md = n.frame.metadata;
+      if (md === undefined) continue;
+      if (md.actingAgent != null) return md.actingAgent as AgentMark;
+      if (md.actor != null || md.actingAuthor != null) return null;
+      if (typeof md.actingSystem === 'string' || typeof md.actingBoundary === 'string') return null;
+    }
+    return null;
   }
 
   /**

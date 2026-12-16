@@ -31,6 +31,10 @@ import { Refusal } from '../mud/lib/errors';
 import { ExecutionContextApi, type Acting } from '../mud/api/execution-context';
 import { SecurityApi } from '../mud/api/security';
 import { StreamApi } from '../mud/api/stream';
+import { AccessTokenApi } from '../mud/api/access-token';
+import { CommandApi } from '../mud/api/command';
+import { Mml } from '../mud/api/mml';
+import type { AccessToken, TokenScope } from '../mud/lib/identity/AccessToken';
 import type { ConnectOptions } from './Application';
 
 /**
@@ -204,6 +208,45 @@ export class Backend implements IBackend {
   }
 
   /**
+   * ⭐ **The second way in** (the MCP build, D2): admit a raw access-token
+   * secret for `need` — the `AccessToken` it names when the token may be
+   * used now, else the `Refusal` that says why (unknown, revoked, expired,
+   * the account or character gone or barred, the scope lacking). Rooted at
+   * this network boundary as the auth system, as `resolveStreamToken` is.
+   * `need` null admits any valid token (the socket's sign-in, a REST write
+   * whose write scope its tree's funnel asks). Static: a REST middleware
+   * asks it with no Backend in hand.
+   */
+  public static admitAccessToken(secret: string, need: TokenScope | null): Promise<AccessToken> {
+    return ExecutionContextApi.runRoot(Backend, 'admitAccessToken', () =>
+      AccessTokenApi.admit(secret, need), { acting: { system: 'auth' } },
+    );
+  }
+
+  /**
+   * {@link admitAccessToken} for a connection already signed in on `token`
+   * (the MCP build, D6): the token read afresh by its id, so a revocation,
+   * an expiry or a ban since is refused at the next command.
+   */
+  public static readmitAccessToken(token: AccessToken, need: TokenScope | null): Promise<AccessToken> {
+    return ExecutionContextApi.runRoot(Backend, 'readmitAccessToken', () =>
+      AccessTokenApi.readmit(token.getId(), need), { acting: { system: 'auth' } },
+    );
+  }
+
+  /**
+   * A refusal in its reason row's words, tags stripped — for a caller
+   * outside the game (a REST client, the MCP) that reads text, not MML.
+   * Falls back to the refusal's code when no row ships it.
+   */
+  public static async wordRefusal(refusal: Refusal): Promise<string> {
+    const worded = await ExecutionContextApi.runRoot(Backend, 'wordRefusal', () =>
+      CommandApi.wordReason(refusal.reason, refusal.facts), { acting: { system: 'auth' } },
+    );
+    return worded === null ? refusal.reason : Mml.stripTags(worded.line.toString());
+  }
+
+  /**
    * Handle WebSocket message from client.
    *
    * @param socketId - Socket ID
@@ -264,7 +307,11 @@ export class Backend implements IBackend {
   private actingFor(socketId: string): Acting {
     const interactive = ConnectionApi.getInteractive(socketId);
     const holder = interactive?.getHolder?.() ?? null;
-    return holder ? { actor: holder } : { boundary: 'connection' };
+    if (!holder) return { boundary: 'connection' };
+    // ⭐ A token connection's every message arrives through the token (the
+    // MCP build, D4, D6) — a prompt's answer as much as a command.
+    const grant = interactive?.getGrant() ?? null;
+    return grant !== null ? { actor: holder, agent: grant.toMark() } : { actor: holder };
   }
 
   private establishInboundScope(socketId: string): void {

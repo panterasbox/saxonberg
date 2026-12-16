@@ -1,5 +1,6 @@
 verbs: [react]
 category: social
+agents: refused
 controller: /platform/idea/cmd/social/speech/ReactController
 description: >
   React to something someone just said or did. A reaction is an emote

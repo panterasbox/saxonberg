@@ -589,8 +589,10 @@ describe('StudioLogic.commitClass — dispositions + ordering', () => {
       expect(out.reloaded).toBe(true); // the client's follow-on gate
       expect(fs.readFileSync(absFile, 'utf8')).toBe(source);
       expect(reload).toHaveBeenCalledWith(absFile);
-      // Attribution against the source path, author from context (no param).
-      expect(record).toHaveBeenCalledWith({ path: cmsPath });
+      // Attribution by the source tree's one write (the MCP build), once,
+      // against the sandbox display path; author from context (no param).
+      expect(record).toHaveBeenCalledTimes(1);
+      expect(record).toHaveBeenCalledWith({ path: `/server/src/mud${cmsPath}` });
     } finally {
       cleanup();
     }

@@ -122,6 +122,7 @@ subcommands:
         type: string
         required: false
   vote:
+    agents: refused
     controller: /platform/idea/cmd/governance/election/ElectionVoteController
     description: "Your ranked ballot for the house's Speaker, first choice first; changeable until the vote closes"
     examples:

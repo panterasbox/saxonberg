@@ -465,6 +465,9 @@ const FromDocumentLogic = SecurityPolicies.FromModule('/platform/idea/api/Docume
 /** The sign-in screen asks it of a guest's address (the guest door, D7). */
 const FromLogin = SecurityPolicies.FromModule('/platform/idea/Login');
 
+/** An access token's door asks the same question of the account it names (the MCP build, D3). */
+const FromAccessTokenLogic = SecurityPolicies.FromModule('/platform/idea/api/AccessTokenLogic#AccessTokenLogic');
+
 /**
  * A body asks about ITSELF: the caller composes `CitizenMixin` and the
  * id it names is its own (`Avatar.enter`, the `onMoved` witness).
@@ -630,11 +633,12 @@ export class ModerationApi {
    * ⭐ The door (D8): may this account — and, at `play`, this character —
    * come in? An account or network ban at the realm refuses the account
    * (the notice, no roster, only the court — `court plead` / `court contest`); a character's realm ban
-   * refuses that character.
+   * refuses that character. An access token's door asks it too: a banned
+   * account's token admits nothing.
    *
    * @nothing no realm ban in force holds them.
    */
-  @CallSecurity(FromLogin)
+  @CallSecurity(SecurityPolicies.AnyOf(FromLogin, FromAccessTokenLogic))
   public static entryRefusal(subjectKey: string, playerId: string | null): Promise<Refusal | null> {
     return logic().entryRefusal(subjectKey, playerId);
   }

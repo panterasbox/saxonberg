@@ -1,0 +1,5 @@
+# At the door: `run` through a token without `run`. The MCP says it after
+# "Refused: ".
+facts: {}
+says: "this token cannot run commands."
+topic: shell.error

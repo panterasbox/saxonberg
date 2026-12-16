@@ -72,6 +72,7 @@ export const PINNED_VIEW_KEYS: Readonly<Record<ViewSurface, Readonly<Record<stri
     opens_card: "the one card its controller may open (a declared gate, not the push)",
     async: "the controller detaches from the giver's input chain by default",
     compellable: "whether another body's code may ask you to run it (never, or consent — you are asked first; help says so)",
+    agents: "whether an agent may run it through an access token (refused, or allowed — the default; help says so)",
   },
   subcommand: {
     description: "the subcommand's one-line help",
@@ -82,6 +83,7 @@ export const PINNED_VIEW_KEYS: Readonly<Record<ViewSurface, Readonly<Record<stri
     options: "the subcommand's --flags",
     validators: "subcommand-level preconditions, after the verb's",
     compellable: "the subcommand's own answer to the verb's compellable",
+    agents: "the subcommand's own answer to the verb's agents (allowed re-opens one under a refused view)",
   },
   arg: {
     requires: "the mixin a bound object must compose (or `any`)",

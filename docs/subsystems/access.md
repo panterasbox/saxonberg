@@ -671,6 +671,37 @@ change). The executive can still change the code and the claim — nothing
 here locks that (owner doctrine: the executive writes the code; its check
 is the court).
 
+## ⭐ An access token only narrows — `agentRefusal` (the MCP build, 2026-12)
+
+A personal access token lets a person's own tools act as their character
+([access-tokens.md](./access-tokens.md)). ⚖ **It adds no trust.** Every gate
+in this doc still asks about the character; a token can only take things
+away, three ways.
+
+- **`AccessApi.agentRefusal(need, path)`** — `null` when no token is acting
+  or the token allows it; otherwise the `Refusal` that says why: the token
+  lacks the scope (`token-scope-read` · `-content` · `-documents` · `-code`)
+  or `path` is outside its extent (`token-extent-path`). `need` null asks the
+  extent alone. It is asked **first** by each tree's write funnel (template
+  saves and creates, the document store's writes, `SourceTreeLogic`'s write,
+  mkdir, copy, move and remove) and by the CMS's read gate; the character's
+  own gates run after it. The funnels serve an in-game writer reached through
+  `run` too, so `run` does not get around a missing write scope. A code path's
+  extent is read against its **namespace** path
+  (`ModuleApi.moduleIdOfUrl`), never the disk path.
+- **The title predicates narrow.** Inside a marked act, `AccessRegistry`
+  answers no for a title outside the token's extent, and `heldExtents` is cut
+  to the token's: an extent inside it stays, one that contains it becomes the
+  token's extent, any other goes. A title act reached through `run` (an
+  appointment at a business elsewhere) is held to the extent.
+- **`eval` needs `write:source`**, and under an extent it runs only as
+  `eval --parcel` inside it.
+
+The mark is `ExecutionContextApi.getActingAgent()`, planted only by
+`backend/` and carried by every continuation. The answer is the mark's own
+(`AgentMark.allows` / `covers` / `refusal`), so no caller compares scope
+lists or paths.
+
 ## Source-path → template-path resolution
 
 `resolveSourceFolderZone(sourcePath)` walks the source path
@@ -694,6 +725,20 @@ Workspace mutation controllers in source/mirror mode pass the
 resolved zone as the access resource; source paths inherit the
 filesystem-style convention (longer paths shadow shorter ones;
 the nearest extant FolderZone wins).
+
+⚠⚠ **The walk alone admitted no code write (found by the MCP drive,
+2026-12-13).** Every caller passes the sandbox **display** path
+(`/server/src/mud/world/lounge/place/Bar.ts`), which no template row sits
+at, and the venues stopped being FolderZones (the lounge is a grid now), so
+`resolveSourceFolderZone` returned `null` for every file and
+`sourceWriteRefusal` said *you hold no title* to everyone, the Prime
+Minister included. `sourceWriteRefusal` now has a second rung: a file under
+a **namespace** is titled by its namespace path
+(`ModuleApi.moduleIdOfUrl` — a kernel file and a pack's `src/` file both
+read as `/world/…`), asked as `canAtPath(actor, 'write-source', path)`, the
+covering parcel's title, as for the document tree. A file under no
+namespace (a pack's content YAML) keeps the walk alone. The wizard axis is
+still asked first for a code file.
 
 ## MQL is not a permission
 

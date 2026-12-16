@@ -24,6 +24,8 @@ import { makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
 import type { ParcelOwner } from "../../lib/parcel/ParcelRecord";
 import type { Stuff } from "../../lib/stuff/Stuff";
 import { EmploymentLogic } from '../idea/api/EmploymentLogic';
+import { ExecutionContextApi } from "../../api/execution-context";
+import { AccessToken } from "../../lib/identity/AccessToken";
 
 type Doc = Record<string, unknown> & { _id?: string };
 class OrganizationEntity extends OrganizationMixin(Idea) {}
@@ -120,5 +122,33 @@ describe("AccessApi.heldExtents", () => {
     expect(await AccessApi.heldExtents(pm)).toEqual(["/home/pm", "/obj", "/studio"]);
     expect(await AccessApi.heldExtents(nobody)).toEqual(["/home/nobody"]);
     expect(await AccessApi.heldExtents(null)).toEqual([]);
+  });
+
+  it("through an access token, the extents held are narrowed to the token's (the MCP build, D5)", async () => {
+    await boot();
+    const rows = [
+      record("/studio", { kind: "player", templatePath: "/platform/agent/Avatar/alice" }),
+      record("/plot/17", { kind: "player", templatePath: "/platform/agent/Avatar/alice" }),
+    ];
+    vi.spyOn(ParcelApi, "extentsHeldBy").mockImplementation((async (
+      admits: (owner: ParcelOwner) => Promise<boolean>,
+    ) => {
+      const out: string[] = [];
+      for (const r of rows) {
+        if (await admits(r.getOwner())) out.push(r.getExtent());
+      }
+      return out;
+    }) as never);
+    const alice = makeAvatar("alice");
+    expect(await AccessApi.heldExtents(alice)).toEqual(["/home/alice", "/plot/17", "/studio"]);
+    const agent = new AccessToken("f".repeat(64), {
+      playerId: "alice", userId: "u-1", name: "laptop", scopes: ["run"], extent: "/studio/lounge",
+      issuedAt: 0, expiresAt: Number.MAX_SAFE_INTEGER, lastUsedAt: null, revokedAt: null,
+    }).toMark();
+    // A held extent containing the token's becomes the token's; the rest go.
+    const narrowed = await ExecutionContextApi.runRoot(null, "test.token", () => AccessApi.heldExtents(alice), {
+      acting: { actor: alice, agent },
+    });
+    expect(narrowed).toEqual(["/studio/lounge"]);
   });
 });

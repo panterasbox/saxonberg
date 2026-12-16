@@ -1,0 +1,5 @@
+# A content-row write through a token without `write:content` (D5). The MCP
+# says it after "Not saved: ".
+facts: {}
+says: "this token cannot write content."
+topic: shell.error

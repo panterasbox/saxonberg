@@ -57,6 +57,7 @@ subcommands:
         greedy: true
         required: false
   vote:
+    agents: refused
     controller: /platform/idea/cmd/social/gathering/poll/PollVoteController
     validators:
       - /lib/command/validators/requiresAvatar

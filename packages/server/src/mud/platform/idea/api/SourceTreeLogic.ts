@@ -182,15 +182,7 @@ export class SourceTreeLogic extends ApiLogic {
   /** See {@link SourceTreeApi.toDisplayPath}. */
   @CallSecurity(SourceTreeApiCallers)
   public toDisplayPath(absolute: string): string {
-    const root = sandboxRoot();
-    if (absolute === root) return '/';
-    if (!absolute.startsWith(root + path.sep)) {
-      throw new SourceTreeSandboxError(
-        `'${absolute}' is not inside the sandbox root`,
-      );
-    }
-    const tail = absolute.slice(root.length).replaceAll(path.sep, '/');
-    return tail.startsWith('/') ? tail : '/' + tail;
+    return displayPathOf(absolute);
   }
 
   /** See {@link SourceTreeApi.exists}. */
@@ -336,16 +328,27 @@ export class SourceTreeLogic extends ApiLogic {
     }
   }
 
-  /** See {@link SourceTreeApi.write}. */
+  /**
+   * See {@link SourceTreeApi.write}. ⭐ The source tree's one write, so the
+   * authoring record is written here (the MCP build): every writer of a
+   * file — the shell, the CMS, the Studio — leaves a row, attributed to
+   * whoever is acting (nobody acting, no row).
+   */
   @CallSecurity(SourceTreeApiCallers)
   public async write(absolutePath: string, content: string): Promise<void> {
+    await agentGate(absolutePath);
     await fs.mkdir(path.dirname(absolutePath), { recursive: true });
     await fs.writeFile(absolutePath, content, 'utf8');
+    // A file outside the sandbox (a test's scratch dir) is nobody's authoring.
+    if (!absolutePath.startsWith(sandboxRoot() + path.sep)) return;
+    const { ProvenanceApi } = await import('../../../api/provenance');
+    await ProvenanceApi.recordAuthoring({ path: displayPathOf(absolutePath) });
   }
 
   /** See {@link SourceTreeApi.mkdir}. */
   @CallSecurity(SourceTreeApiCallers)
   public async mkdir(absolutePath: string): Promise<void> {
+    await agentGate(absolutePath);
     await fs.mkdir(absolutePath, { recursive: true });
   }
 
@@ -355,6 +358,7 @@ export class SourceTreeLogic extends ApiLogic {
     absolutePath: string,
     opts: { recursive?: boolean } = {},
   ): Promise<void> {
+    await agentGate(absolutePath);
     await fs.rm(absolutePath, {
       recursive: !!opts.recursive,
       force: true,
@@ -364,14 +368,56 @@ export class SourceTreeLogic extends ApiLogic {
   /** See {@link SourceTreeApi.cp}. */
   @CallSecurity(SourceTreeApiCallers)
   public async cp(src: string, dst: string): Promise<void> {
+    // The source is READ: its extent is asked, never a write scope.
+    await agentGate(src, null);
+    await agentGate(dst);
     await fs.cp(src, dst, { recursive: true });
   }
 
   /** See {@link SourceTreeApi.mv}. */
   @CallSecurity(SourceTreeApiCallers)
   public async mv(src: string, dst: string): Promise<void> {
+    await agentGate(src);
+    await agentGate(dst);
     await fs.rename(src, dst);
   }
+}
+
+/**
+ * ⭐ The code tree's agent gate (the MCP build, D5): through an access
+ * token, a file or folder is written, made, copied, moved or removed only
+ * with `write:source` and inside the token's extent — the extent read
+ * against the file's NAMESPACE path (`…/src/mud/world/x/Foo.ts` and a
+ * pack's `src/` file both as `/world/x/Foo`), never the disk path. A file
+ * under no namespace (a pack's content YAML, a doc) is outside every
+ * extent (`need` null — a file copied FROM — asks the extent alone).
+ * Throws the token's refusal; a hand passes. The character's own
+ * gate (`AccessApi.sourceWriteRefusal`, title and the wizard flag) is the
+ * caller's and runs as before — a token adds no trust.
+ */
+async function agentGate(absolutePath: string, need: 'write:source' | null = 'write:source'): Promise<void> {
+  // Lazy: the access and module layers sit above this low-level logic.
+  const { AccessApi } = await import('../../../api/access');
+  const { ModuleApi } = await import('../../../api/module');
+  const refused = AccessApi.agentRefusal(need, ModuleApi.moduleIdOfUrl(absolutePath));
+  if (refused !== null) throw refused;
+}
+
+/**
+ * A sandbox-rooted display path (`/server/src/mud/lib/…`) for an absolute
+ * one — the form a source write is gated and recorded under. Module-private
+ * so `toDisplayPath` and the write share it with no self-call.
+ */
+function displayPathOf(absolute: string): string {
+  const root = sandboxRoot();
+  if (absolute === root) return '/';
+  if (!absolute.startsWith(root + path.sep)) {
+    throw new SourceTreeSandboxError(
+      `'${absolute}' is not inside the sandbox root`,
+    );
+  }
+  const tail = absolute.slice(root.length).replaceAll(path.sep, '/');
+  return tail.startsWith('/') ? tail : '/' + tail;
 }
 
 /**
