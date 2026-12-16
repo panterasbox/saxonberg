@@ -94,9 +94,30 @@ once the players learn one system it becomes very hard to change."*
 4. **Nouns and verbs are designed once, for agreements** — not separately for jobs and gigs; different things get
    different nouns.
 
+## ⭐⭐ The `job` commands — one noun, verbs by what you do (2026-12-16) **[DECIDED — the owner: *"alright this is better"*]**
+
+`job` stays the noun — a person calls a seat and a gig both *a job*; the terms say which. Twelve subcommands in two
+families collapse to verbs by what the person does:
+
+| command | does | replaces |
+|---|---|---|
+| `job` | everything offered here — one-off tasks and open seats, each with its terms | `job`, `job ads` |
+| `job <#>` | one job's full terms: what it pays, what finishes it, **what ending it early costs** | `job ad` |
+| `job post <terms…>` | state your side — one-off (*deliver this by then, for this*) or ongoing (*hold this seat, for this an hour*) | `job post`, authored openings |
+| `job take <#>` | state the matching side; where the poster reviews, an application the poster accepts or declines | `job claim`, `job apply` |
+| `job fulfill` · `job complete` | deliver; turn in | unchanged |
+| `clock on` / `clock off` | a seat's shifts | unchanged |
+| `job leave [<#>]` | end your side — **the terms decide the cost**, told before it happens (*"Leaving breaks your word to Dave: the escrow goes back, and you carry a debt of 3."*) | `job quit`, `job abandon` |
+| `job withdraw <#>` | take back your own posting or pending application | `job withdraw` |
+| `job mine` | your jobs — held seats, claimed tasks, pending applications | `job application` |
+
+Unchanged: `house appoint` / `house dismiss` (the employer acting directly), `tip` / `collect` (open item 5). Every job
+shows its breach terms before it is taken. ⚠ A **rename of shipped verbs** — players learn commands once (the owner: *"once
+the players learn one system it becomes very hard to change"*), so it lands before the public push.
+
 ## Open — to design, one at a time
 
-1. **The verbs** — one word for an offer and one for accepting (*one view, one word*); how a counter-offer reads; how an
+1. **The verbs for agreements that are not work** (a gift, a sale, barter, an invoice) — one word for an offer and one for accepting (*one view, one word*); how a counter-offer reads; how an
    offer is withdrawn or lapses.
 2. **The invoice** — what a payment settles, stated by the payee first.
 3. **What `give` and `pay` become** — `give` is also physical handing (a good to an NPC, a lend); which handings need a
