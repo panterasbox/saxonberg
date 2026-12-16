@@ -10,7 +10,7 @@ something — and the first weekly notes (the week the build merges) are the fir
 **Seed maturity:** [releases-slate](../slates/platform/releases-slate.md) is **designed** (2026-12-11, § 0–5
 decided, none of it built). [go-live-slate § The build list](../slates/platform/go-live-slate.md), item 2 (*live ops*), is a
 one-line scope. Issues #197, #46, #47, #255 and #281 are written, with causes.
-**Scope estimate:** about 6 waves, 19 blocking-drive steps, the platform pack and the client, plus the box's deploy
+**Scope estimate:** about 6 waves, 20 blocking-drive steps, the platform pack and the client, plus the box's deploy
 tooling. One shared mechanism changes (the boot and install path: indexes and title drift), so the plan owes a
 census of who boots it.
 
@@ -181,7 +181,9 @@ The PM, with work waiting:
 Saxonberg 2026.51 · alpha — build 4c758d6, live since Sat 19 Dec 18:02.
 Live since the last reboot: !868 audience writes, !874 restrooms.
 New things only (live; standing objects keep the old code until a reboot): !889 lamps.
+Content: !889 applied; 2 rows held — edited live (pack status trade-glass).
 Waiting for a reboot: !857 the floor — needs a restart and a content reset.
+Waiting: !891 deletes the old tumbler row; 3 are in people's keeping — needs a migration or a content reset.
 No reboot is scheduled.
 
 > reboot in 10m --reason "the floor opens"
@@ -376,9 +378,22 @@ Saxonberg 2026.52 — the week's changes            The Compact Press · Fri 25 
   | content rows (places, things, views, reasons, help, wiki) | **content** — reconciled into the live world |
   | the client | **client** — a CI build, then *"A newer Saxonberg is ready"* |
   | an Api's surface, the server's routes, socket or auth, boot wiring, a new pack or dependency, a schema or index | **restart** |
+  | a pack's rows | **content** — `pack sync` of that pack only |
+  | a pack's own code (`src/`) | as kernel code: **live** or **new things only** |
+  | a pack's manifest (`requires`, `boot`, `maintainers`), a new or removed pack, a dependency | **restart** |
   | anything the table does not name | **restart** (fail closed, lens 4) |
 
   The merge's need is the highest of its files'. A build may raise it, never lower it.
+- **Packs ride the same machinery** (the owner, 2026-12-16: *"write it in as described"*):
+  - a pack's rows apply by syncing **that pack only**; changed rows reach their live instances, new rows appear;
+  - **a row edited live is never overwritten.** When both the live row and the pack's file changed, the live row is
+    kept and a conflict opens; the PM's `update` lists it (*"content: !889 applied; 2 rows held — edited live (pack
+    status trade-glass)"*);
+  - ⭐ **a deploy never destroys what a person holds or keeps** (ruling 2). Instances of a row the pack deleted that are
+    in a person's keeping — carried, at home, in their premises — stay, and the merge waits for its migration or a
+    content reset; instances in nobody's keeping go as today;
+  - **the nightly re-grant of pack titles ends with the wipe** (ruling 3): groups and titles persist, and a pack's
+    claims are re-granted at boot only when they changed (the title fix, #46, lands there).
 - **New things only applies live — and is a reason the PM may reboot.** *"apply live but we also may use this as a
   reason to restart depending on what's changing"* (the owner). `update` lists those merges apart, saying standing
   objects keep the old code, so the PM can see when a reboot would make a fix take everywhere.
@@ -434,6 +449,10 @@ On a local world unless marked. "Two clients" means two players connected, one o
 9b. A change to the client lands on master: CI builds the bundle by itself, the box serves it within its next
     look, both clients get the *refresh when convenient* line once, and a refresh shows the new client. A merge
     that does not touch the client builds nothing. — `short` · staged
+9c. **Packs:** a pack row changes on master and only that pack syncs; the row's live instance reads the new
+    words. A row an author edited live meanwhile is held, and the PM's `update` names it. A row the pack deletes,
+    with one instance in B's hands: B keeps it, the merge is listed as waiting, and an instance in an unowned room is
+    gone. — `short` · staged
 10. A change to an Api's surface lands with nothing stated: its need is derived as *restart* and it waits. A class
     change lands: it is live for new objects, and the PM's `update` lists it under *new things only*. — `instant` · staged
 11. A change that fails to load lands. The old code runs, the world stays up, and `update` reports it. — `instant` ·
@@ -477,6 +496,8 @@ Light: no new place, so n/a. Restart: step 6.
   boot report.
 - No install leaves a row out without naming it. A world that does not come up fails its deploy visibly.
 - Two archive copies never share a name.
+- No deploy destroys a thing a person holds or keeps, and no deploy overwrites a row someone edited live; both are
+  listed where the PM reads them.
 - A merge that does not touch the client spends no CI minutes on it; one that does reaches players without anyone
   starting a job. Every Friday release has a Docker image under its tag.
 - A release for the week is in the press room every Friday, each line citing its merge.
