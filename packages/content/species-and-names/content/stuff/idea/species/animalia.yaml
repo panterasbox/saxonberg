@@ -1,7 +1,10 @@
 # Animalia — kingdom of motile, multicellular heterotrophs. Holds every
 # v1 sapient species roster member except the robot. Folder template
 # (Clade extends Zone — picked up by ZoneApi.isFolderClass);
-# descendants are sub-clades and Species leaves.
+# descendants are sub-clades and Species leaves. Its folk name is the floor
+# of the rung read (species W5, D12): what anyone can say of an animal they
+# can place no closer — with a size word, *some small animal*.
 class: /platform/idea/species/Clade
 data:
   name: Animalia
+  folkName: an animal
