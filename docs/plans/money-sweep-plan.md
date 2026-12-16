@@ -829,6 +829,20 @@ alone. The property test grows every wave.
   fixed in the test, with the reason).
 - The coffee line: the shipped *"The barista pours you a coffee. That's 2 zorkmids."* is kept (owner).
 
+> ⚠ Done in part 2026-12-15 (`140325f8b6`, `522f6774e1`, `6025e226e0`, `68e94c7deb`, `2a860c42f4`). No branch
+> regression: both files matched master step for step on run 1. Fixed in code: a wage paid in coin now discharges the
+> Arrival Note (Treasury Credit Act 3.1; W5 had skipped it); the `hauls` carter walks (`ctx.goTo`) when no vehicle
+> affords `journey` (Market Street Carriers' carter got *unknown verb* on every leg). Fixed in the tests (stale):
+> economic-bootstrap's consigning brain path (moved 2026-09-23 — `fireBeat` matched nothing, silently), coin read by
+> value off `i`, the rate board's one-clock wording, `shelf consign`, beats fired by path at the NPC's post in working
+> hours; eternal-city's dockets read with `job` (a board's `look` never listed them), the bar's money staged by a
+> recorded appropriation (a fresh bar has the 50 float, 30 escrowed by 12a), 12c registering the Trade Court on foot
+> and riding the free-standing freight console (a booth takes walkers only). ⚠ **Still red, not money:** NPCs who are
+> cold do not work — the farm hand spends the day at the baths (economic-bootstrap 2 → 3, 6–12 cascade), and the
+> Market Street carter stands shivering at the Trade Court and never covers an order (eternal-city 10, 11). `fends`
+> outranks the work; that is cast-in-winter's, reported, not fixed here. eternal-city 12c now buys the keg; `put keg
+> in truck` is then declined (both hands on the truck, the keg set down) — not traced; 12d follows it.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
@@ -1001,6 +1015,15 @@ the file expects *"2 a day"*); eternal-city 10–12 (Dave's Bar's account is sho
 (the acting body reads *"Your hand passes through it"* / *"I don't understand 'buy'"* — a shade, on a world the
 earlier files had advanced by days); db-performance 2b (standing presence reads "?"). hundredth was skipped in
 `census2`.
+
+**W9 — the launch world's money (fresh worlds, `reset:db` before each, own world on 2033).** eternal-city
+**15/19** (master aff2e211bf: 15/19; this branch before W9: 15/19 — the same four): 10, 11 red on the carter (he
+walks now, but stands shivering at the Trade Court and never covers an order), 12c red at `put keg in truck` after
+the keg is bought, 12d follows. economic-bootstrap (master 3/14; this branch before W9: 3/14, the same steps): after
+the fixes, steps 1, 4a, 4b, 5, 7a green — 5 of the first 10 driven (run 2, stopped at step 9); step 2 red on the farm
+hand at the baths (run 3, the beat fired by path never found her at the yard), and 3, 6, 7b–12 cascade from it. No
+step green on master is red here. Runs: 1 (both files, 14 + 12 min), 2 (24 + 18 min, stopped), 3 (14 + 6 min,
+stopped), 4 (eternal-city, 22 min); probes on a kept world in between.
 
 **Completeness guard** (`conservation.property.test.ts`): stays WARN — uncovered doors: advance, appropriate,
 escheat, escrowClose, escrowRelease, escrowRevert, indemnify, issueCard, payDraw, payWage, reclaim, recordShrinkage.
