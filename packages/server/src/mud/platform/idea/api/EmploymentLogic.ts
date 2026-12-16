@@ -1898,14 +1898,23 @@ interface WageOptions {
  * ⭐⭐ `house payroll` (money-sweep Q3): the house pays only someone on its
  * roster, and only up to what it owes them — the wages on its book in
  * arrears. Paying more than is owed is a bonus, and a bonus is for whoever
- * appointed the payer, not the payer's own say-so. Refusals THROW, worded by
- * their rows: `payroll-not-on-roster`, `payroll-over-owed`.
+ * appointed the payer, not the payer's own say-so. Only whoever keeps the
+ * house pays from it. Refusals THROW, worded by their rows: `not-keeper`,
+ * `payroll-not-on-roster`, `payroll-over-owed`.
  */
 async function payrollImpl(
   business: BusinessStuff,
   worker: Stuff,
   amountMinor: number,
 ): Promise<WagePayment> {
+  // ⭐ Whoever pays from the house keeps it — its staff or its proprietor
+  // (P5: the house decides, not the verb that asked). A member's seat reads
+  // the books and writes nothing.
+  const payer: unknown = ExecutionContextApi.getActor();
+  const keeps =
+    payer instanceof Stuff &&
+    (business.employsAsStaff(payer) || (await business.hasProprietor(payer)));
+  if (!keeps) throw new Refusal('not-keeper', { window: business });
   const workerKey = worker.getIdentityPath() ?? '';
   const name = worker.getPresentation();
   const owed = business.arrearsOwedTo(workerKey)?.amountMinor ?? 0;

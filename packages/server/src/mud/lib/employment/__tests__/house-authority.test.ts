@@ -37,7 +37,8 @@ import { ContainableMixin } from "../../spatial/Containable";
 import { NamedMixin } from "../../description/Named";
 import { EmployedMixin } from "../Employed";
 import type { Stuff } from "../../stuff/Stuff";
-import { makeStuffAtPath, withRootContext, asSystem } from "../../security/__tests__/test-setup";
+import { makeStuffAtPath, makeStuff, withRootContext, asSystem, asModule } from "../../security/__tests__/test-setup";
+import { ModuleApi } from "../../../api/module";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { installBankingHarness, teardownBankingHarness } from "../../banking/__tests__/banking-test-harness";
 
@@ -80,6 +81,18 @@ async function as<T>(who: Stuff, fn: () => Promise<T>): Promise<T> {
   return withRootContext(null, "house-authority.test", () => {
     ExecutionContextApi.tagActingAuthor(who);
     return fn();
+  });
+}
+
+const PAYROLL = "/platform/idea/cmd/banking/house/HousePayrollController";
+
+/** `house payroll`, given by `who` — the controller the Api admits, acting as them. */
+async function payroll(who: Stuff, worker: Stuff, amountMinor: number): Promise<unknown> {
+  class PayrollCaller extends Idea {}
+  ModuleApi._stampForTest(PayrollCaller, PAYROLL);
+  return withRootContext(makeStuff(() => new PayrollCaller()), "house-authority.test", () => {
+    ExecutionContextApi.tagActingAuthor(who);
+    return EmploymentApi.payroll(house, worker, amountMinor);
   });
 }
 
@@ -129,9 +142,31 @@ afterEach(() => {
 });
 
 describe("⭐ Q3 — house payroll: roster, wage, bound", () => {
+  /** Dave, the proprietor — who keeps the house. */
+  const dave = (): Person => (StuffApi.findByTemplatePath(DAVE) as Person | null) ?? person(DAVE, "Dave");
+
+  it("finding 4: the Api admits only the payroll verb", async () => {
+    const hand = person(STRANGER, "Iffy");
+    seat(hand, "bartender");
+    house.addPayrollArrear({ workerKey: STRANGER, amountMinor: 600, at: 0 });
+    expect(() => asModule("/platform/idea/cmd/banking/bank/BankBorrowController", () =>
+      EmploymentApi.payroll(house, hand, 400))).toThrow(/denied EmploymentApi\.payroll/);
+    expect(asSystem(() => BankingApi.balanceOf(houseAccount)).minor).toBe(10_000);
+  });
+
+  it("finding 4: the house decides who keeps it — someone who does not keep it pays nothing", async () => {
+    const hand = person(STRANGER, "Iffy");
+    seat(hand, "bartender");
+    house.addPayrollArrear({ workerKey: STRANGER, amountMinor: 600, at: 0 });
+    const outsider = person("/test/authority/agent/outsider", "Moe");
+    const refused = await payroll(outsider, hand, 400).catch((e: unknown) => e);
+    expect(refused).toMatchObject({ reason: "not-keeper" });
+    expect(asSystem(() => BankingApi.balanceOf(houseAccount)).minor).toBe(10_000);
+  });
+
   it("refuses someone the house does not employ and owes nothing — Iffy doesn't work here", async () => {
     const stranger = person(STRANGER, "Iffy");
-    const refused = await EmploymentApi.payroll(house, stranger, 50_000).catch((e: unknown) => e);
+    const refused = await payroll(dave(), stranger, 50_000).catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(Refusal);
     expect(refused).toMatchObject({ reason: "payroll-not-on-roster", facts: { worker: "Iffy" } });
     expect(asSystem(() => BankingApi.balanceOf(houseAccount)).minor).toBe(10_000);
@@ -141,10 +176,10 @@ describe("⭐ Q3 — house payroll: roster, wage, bound", () => {
     const hand = person(STRANGER, "Iffy");
     seat(hand, "bartender");
     house.addPayrollArrear({ workerKey: STRANGER, amountMinor: 600, at: 0 });
-    const over = await EmploymentApi.payroll(house, hand, 900).catch((e: unknown) => e);
+    const over = await payroll(dave(), hand, 900).catch((e: unknown) => e);
     expect(over).toMatchObject({ reason: "payroll-over-owed", facts: { worker: "Iffy", owed: "⊙6.00" } });
     expect(house.arrearsOwedTo(STRANGER)?.amountMinor).toBe(600);
-    const paid = await EmploymentApi.payroll(house, hand, 400);
+    const paid = await payroll(dave(), hand, 400);
     expect(paid).toMatchObject({ ok: true, paidMinor: 400 });
     expect(house.arrearsOwedTo(STRANGER)?.amountMinor).toBe(200);
     expect(asSystem(() => BankingApi.balanceOf(houseAccount)).minor).toBe(10_000 - 400);
@@ -153,7 +188,7 @@ describe("⭐ Q3 — house payroll: roster, wage, bound", () => {
   it("a worker on the roster and owed nothing is owed ⊙0.00 — a bonus is the appointer's", async () => {
     const hand = person(STRANGER, "Iffy");
     seat(hand, "bartender");
-    expect(await EmploymentApi.payroll(house, hand, 100).catch((e: unknown) => e)).toMatchObject({
+    expect(await payroll(dave(), hand, 100).catch((e: unknown) => e)).toMatchObject({
       reason: "payroll-over-owed",
       facts: { owed: "⊙0.00" },
     });

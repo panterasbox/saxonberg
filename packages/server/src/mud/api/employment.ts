@@ -624,10 +624,12 @@ export class EmploymentApi {
   /**
    * ⭐ `house payroll` (money-sweep Q3): pay `worker` from the house's
    * account — only someone on its roster, and only up to what the house
-   * owes them (its wages in arrears). Throws `Refusal`
-   * (`payroll-not-on-roster`, `payroll-over-owed`); a worker with no account
+   * owes them (its wages in arrears), and only by whoever keeps it (its
+   * staff or its proprietor). Throws `Refusal` (`not-keeper`,
+   * `payroll-not-on-roster`, `payroll-over-owed`); a worker with no account
    * is paid in coin into their hands.
    */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/cmd/banking/house/HousePayrollController'))
   public static payroll(business: BusinessStuff, worker: Stuff, amountMinor: number): Promise<WagePayment> {
     return logic().payroll(business, worker, amountMinor);
   }
