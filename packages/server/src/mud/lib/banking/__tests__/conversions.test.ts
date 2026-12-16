@@ -98,6 +98,20 @@ function failNextLedgerWrite(): void {
   });
 }
 
+/** Run `fn` as the ledger's next row is written — something that happens while a posting awaits. */
+function onNextLedgerWrite(fn: () => void): void {
+  const pm = PersistenceManager.get();
+  const current = vi.mocked(pm.save).getMockImplementation()!;
+  let armed = true;
+  vi.mocked(pm.save).mockImplementation(async (c: string, doc: Record<string, unknown>) => {
+    if (armed && c === Collections.BankLedger) {
+      armed = false;
+      fn();
+    }
+    return current(c, doc);
+  });
+}
+
 /** Rows of one category on the ledger. */
 function rowsOf(category: string): Array<Record<string, unknown>> {
   return [...col(Collections.BankLedger).values()].filter((r) => r.category === category);
@@ -235,6 +249,55 @@ describe("⭐⭐ conversions whole or nothing (money-sweep D4)", () => {
     const debited = before.bal - balance(account);
     expect(handed).toBe(debited);
     expect(results.filter((r) => r.status === "fulfilled").length * 500).toBe(handed);
+  });
+
+  it("finding 3: a withdrawal whose receiver leaves while it posts is undone — never debited without the coin", async () => {
+    const purse = alice.getContents().find((c) => MixinApi.isCash(c))!;
+    await as(alice, () => bank.deposit(purse as never, 10)); // the till holds ⊙10.00
+    const before = { till: cashIn(bank), bal: balance(account) };
+    onNextLedgerWrite(() => StuffApi.destruct(alice)); // a sign-out mid-posting
+    await expect(as(alice, () => bank.withdraw(zm(400)))).rejects.toThrow(/undone/);
+    await settled();
+    expect({ till: cashIn(bank), bal: balance(account) }).toEqual(before);
+  });
+
+  it("finding 3: a deposit whose vault goes while it posts is undone — the coin back, nothing credited", async () => {
+    const purse = alice.getContents().find((c) => MixinApi.isCash(c))!;
+    onNextLedgerWrite(() => {
+      for (const c of bank.getContents()) if (MixinApi.isCash(c) && c.getQuantity() === 0) StuffApi.destruct(c);
+    });
+    await expect(as(alice, () => bank.deposit(purse as never, 5))).rejects.toThrow(/undone/);
+    expect(cashIn(alice)).toBe(2000);
+    expect(balance(account)).toBe(5000);
+  });
+
+  it("finding 7: the minimum balance is asked inside the posting — two withdrawals at once cannot both pass it", async () => {
+    bank.terms = { minBalance: 55 };
+    const purse = alice.getContents().find((c) => MixinApi.isCash(c))!;
+    await as(alice, () => bank.deposit(purse as never, 20)); // till ⊙20.00, balance ⊙70.00
+    const results = await Promise.allSettled([
+      as(alice, () => bank.withdraw(zm(1000))),
+      as(alice, () => bank.withdraw(zm(1000))),
+    ]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(balance(account)).toBe(6000);
+  });
+
+  it("finding 7: the withdrawal fee is posted in the withdrawal's own transaction, with the coin", async () => {
+    bank.terms = { transactionFee: 1 };
+    const purse = alice.getContents().find((c) => MixinApi.isCash(c))!;
+    await as(alice, () => bank.deposit(purse as never, 10));
+    const rows = () => [...col(Collections.BankLedger).values()];
+    const before = rows().length;
+    await as(alice, () => bank.withdraw(zm(500)));
+    const posted = rows().slice(before);
+    const coin = posted.find((r) => r.kind === "withdraw" && r.category === "withdraw");
+    const fee = posted.filter((r) => r.category === "fee");
+    expect(fee.length).toBeGreaterThan(0);
+    for (const r of fee) {
+      expect(r.kind).toBe("withdraw");
+      expect(r.txId).toBe(coin!.txId);
+    }
   });
 
   it("drive 14: foreign coin is refused in the currency's own words", async () => {

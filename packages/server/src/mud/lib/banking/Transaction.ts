@@ -174,6 +174,11 @@ export class BankTransaction {
         }
         break;
       case "withdraw":
+        // ⭐ A withdrawal carries its own fee (money-sweep finalize): the
+        // customer's account → the branch and the corpo, real to real, in
+        // the withdrawal's own transaction — charged with the coin, never
+        // after it is handed over.
+        if (leg.category === "fee" && !fromSentinel && !toSentinel) break;
         if (leg.to !== Account.CASH_BRIDGE || fromSentinel) {
           throw new Error(
             `BankTransaction: a 'withdraw' leg must be a real account → the ` +

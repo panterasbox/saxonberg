@@ -22,6 +22,7 @@ import type { Cash } from "../../../lib/banking/Cash";
 import { BankTransaction } from "../../../lib/banking/Transaction";
 import type { LedgerLeg } from "../../../lib/banking/Transaction";
 import type { Bank } from "../../../lib/banking/Bank";
+import type { Terms } from "../../../lib/banking/Terms";
 import { GrammarApi } from "../../../api/grammar";
 import BankApp from "../BankApp";
 import type { BankAnswer } from "../../../api/banking";
@@ -1425,12 +1426,27 @@ async function chargeFeeImpl(
   feeMinor: number,
   memo: string,
 ): Promise<void> {
-  if (feeMinor <= 0) return;
+  const legs = await feeLegsImpl(bank, customerAccountId, feeMinor, memo);
+  if (legs.length > 0) await postTransaction("transfer", legs);
+}
+
+/**
+ * {@link chargeFeeImpl}'s legs, resolved but not posted — for a posting that
+ * carries its own fee (a withdrawal: the fee and the coin in one
+ * transaction). Empty for a zero fee or a self-fee.
+ */
+async function feeLegsImpl(
+  bank: Stuff & Bank,
+  customerAccountId: string,
+  feeMinor: number,
+  memo: string,
+): Promise<LedgerLeg[]> {
+  if (feeMinor <= 0) return [];
   // The fee rides the customer's own money: a fee in currency X must reach a
   // branch account AND a corpo treasury in X, or the leg crosses and throws.
   const customerCurrency = AccountBalance.cachedCurrency(customerAccountId);
   const branchAccount = await resolveBranchAccountImpl(bank, customerCurrency);
-  if (branchAccount === customerAccountId) return;
+  if (branchAccount === customerAccountId) return [];
   const corpoKey = bank.getCorpoKey();
   const rate = royaltyRate();
   let royalty = 0;
@@ -1476,7 +1492,58 @@ async function chargeFeeImpl(
       memo,
     });
   }
-  if (legs.length > 0) await postTransaction("transfer", legs);
+  return legs;
+}
+
+/**
+ * Why `accountId` may not withdraw `amount` (plus `fee`) under `terms` and
+ * today's `cap` — thrown as the {@link Refusal} that words it, or nothing.
+ * Asked before the till is floated and again inside the posting's section.
+ */
+async function withdrawRefusal(
+  accountId: string,
+  terms: Terms,
+  amount: Money,
+  fee: number,
+  cap: number,
+): Promise<void> {
+  const balance = balanceMinor(accountId);
+  if (balance < amount.minor + fee) {
+    const words =
+      `your balance is under ${amount.render()}` +
+      (fee > 0 ? ` (plus a fee of ${Money.of(fee, amount.currency).render()})` : "");
+    throw new Refusal(
+      "withdraw-over-balance",
+      // ⚠ An absent fee is OMITTED, never "": Liquid reads "" as true
+      // (the W8 drive read "(plus a fee of )").
+      { amount: amount.render(), ...(fee > 0 ? { fee: Money.of(fee, amount.currency).render() } : {}) },
+      { message: `BankingLogic.withdraw: ${words}` },
+    );
+  }
+  // Minimum-balance floor (Terms) — a withdrawal can't drop you below it.
+  if (balance - amount.minor - fee < terms.getMinBalance()) {
+    const minimum = Money.of(terms.getMinBalance(), amount.currency).render();
+    throw new Refusal("withdraw-below-minimum", { minimum }, {
+      message: `BankingLogic.withdraw: that would drop you below the minimum of ${minimum}`,
+    });
+  }
+  // Common-pool guard (anti-grief): a per-account daily cash cap so one
+  // actor can't drain the shared till to deny others. Derive-on-read over
+  // the ledger; per-account, never collective (a bank run is a feature);
+  // over the cap → refuse and push onto the ledger (card/transfer). Scales
+  // with standing (Circle → higher cap).
+  if (cap > 0) {
+    const already = await withdrawnTodayImpl(accountId);
+    if (already + amount.minor > cap) {
+      const limit = Money.of(cap, amount.currency).render();
+      const drawn = Money.of(already, amount.currency).render();
+      throw new Refusal("withdraw-over-limit", { limit, drawn }, {
+        message:
+          `BankingLogic.withdraw: that exceeds today's cash limit of ${limit} ` +
+          `(you've drawn ${drawn}) — pay by card or transfer instead`,
+      });
+    }
+  }
 }
 
 /**
@@ -1492,7 +1559,15 @@ async function withdrawnTodayImpl(accountId: string): Promise<number> {
   const rows = await entriesForImpl(accountId);
   let total = 0;
   for (const r of rows) {
-    if (r.kind === "withdraw" && r.fromAccount === accountId && r.at >= dayStart) {
+    // The coin leg only — a withdrawal's fee rides the same transaction, and
+    // an undone deposit is filed as the deposit it was.
+    if (
+      r.kind === "withdraw" &&
+      r.category === "withdraw" &&
+      r.fromAccount === accountId &&
+      r.toAccount === Account.CASH_BRIDGE &&
+      r.at >= dayStart
+    ) {
       total += r.amount;
     }
   }
@@ -3659,22 +3734,40 @@ export class BankingLogic extends ApiLogic {
       discardIfEmpty(vault);
       throw shortOfCoin(holder, amount);
     }
+    // ⭐ The vault receives in the tick the posting lands, inside its
+    // section; a vault gone while it posted (the branch slept) has the
+    // posting undone and the coin goes back.
+    let received: boolean;
     try {
-      await postTransaction("deposit", [
-        {
-          from: Account.CASH_BRIDGE,
-          to: account.accountId,
-          amount: value,
-          currency: account.currency,
-        },
-      ]);
+      received = await postings.run(account.currency, async () => {
+        await postWithin("deposit", [
+          {
+            from: Account.CASH_BRIDGE,
+            to: account.accountId,
+            amount: value,
+            currency: account.currency,
+          },
+        ]);
+        if (!vault.isDestroyed() && !bank.isDestroyed()) {
+          settleTake(take);
+          raiseCoin(vault, value / per);
+          return true;
+        }
+        await postWithin("withdraw", [
+          // A deposit undone, not a withdrawal: today's cash limit skips it.
+          { currency: account.currency, from: account.accountId, to: Account.CASH_BRIDGE, amount: value, category: "deposit" },
+        ]);
+        return false;
+      });
     } catch (err) {
       await restoreCoin(take);
       discardIfEmpty(vault);
       throw err;
     }
-    settleTake(take);
-    raiseCoin(vault, value / per);
+    if (!received) {
+      await restoreCoin(take);
+      throw new Error("BankingLogic.deposit: the vault went while the deposit posted — the deposit was undone");
+    }
     // The convenience fee (Terms), conserved → branch + corpo royalty. Zero
     // for Goodkin (no-op); charged out of the just-credited balance.
     const fee = bank.getTerms().getTransactionFee();
@@ -3697,44 +3790,10 @@ export class BankingLogic extends ApiLogic {
     }
     const terms = bank.getTerms();
     const fee = terms.getTransactionFee();
-    const balance = balanceMinor(account.accountId);
-    if (balance < amount.minor + fee) {
-      const words =
-        `your balance is under ${amount.render()}` +
-        (fee > 0 ? ` (plus a fee of ${Money.of(fee, amount.currency).render()})` : "");
-      throw new Refusal(
-        "withdraw-over-balance",
-        // ⚠ An absent fee is OMITTED, never "": Liquid reads "" as true
-        // (the W8 drive read "(plus a fee of )").
-        { amount: amount.render(), ...(fee > 0 ? { fee: Money.of(fee, amount.currency).render() } : {}) },
-        { message: `BankingLogic.withdraw: ${words}` },
-      );
-    }
-    // Minimum-balance floor (Terms) — a withdrawal can't drop you below it.
-    if (balance - amount.minor - fee < terms.getMinBalance()) {
-      const minimum = Money.of(terms.getMinBalance(), amount.currency).render();
-      throw new Refusal("withdraw-below-minimum", { minimum }, {
-        message: `BankingLogic.withdraw: that would drop you below the minimum of ${minimum}`,
-      });
-    }
-    // Common-pool guard (anti-grief): a per-account daily cash cap so one
-    // actor can't drain the shared till to deny others. Derive-on-read over
-    // the ledger; per-account, never collective (a bank run is a feature);
-    // over the cap → refuse and push onto the ledger (card/transfer). Scales
-    // with standing (Circle → higher cap).
     const cap = withdrawalCapFor(account, ExecutionContextApi.getActor() as Stuff | null);
-    if (cap > 0) {
-      const already = await withdrawnTodayImpl(account.accountId);
-      if (already + amount.minor > cap) {
-        const limit = Money.of(cap, amount.currency).render();
-        const drawn = Money.of(already, amount.currency).render();
-        throw new Refusal("withdraw-over-limit", { limit, drawn }, {
-          message:
-            `BankingLogic.withdraw: that exceeds today's cash limit of ${limit} ` +
-            `(you've drawn ${drawn}) — pay by card or transfer instead`,
-        });
-      }
-    }
+    // Refused early, before the till is floated; asked again inside the
+    // posting's section, where no other posting can move the balance.
+    await withdrawRefusal(account.accountId, terms, amount, fee, cap);
     // ⭐ A branch keeps its OWN reserves in its till (economic bootstrap
     // D9's own consumer of `disburse`, never built until the water-supply
     // walk found a fresh world's till empty for everyone): when the till is
@@ -3751,14 +3810,19 @@ export class BankingLogic extends ApiLogic {
     if (!principal || !MixinApi.isContainer(principal)) {
       throw new Error("BankingLogic.withdraw: nowhere to hand the cash");
     }
+    // The convenience fee (Terms), conserved → branch + corpo royalty — zero
+    // for Goodkin. Resolved here, posted WITH the coin (money-sweep finalize).
+    const feeLegs = await feeLegsImpl(bank, account.accountId, fee, "withdrawal fee");
     // One coin at the ledger's unit (D5): a till holding the amount pays it
     // exactly — there is no change to make.
     //
     // ⭐⭐ Whole or nothing (money-sweep D4): the hand's stack is prepared,
     // the till's coin is CLAIMED in one block (a second withdrawal racing
-    // this one finds it gone), then the account is debited; a posting that
-    // fails puts the coin back in the till, and one that lands hands it over
-    // in the same tick.
+    // this one finds it gone), then — in ONE section of the ledger's order —
+    // the limits are asked again, the account is debited the amount and the
+    // fee in one transaction, and the coin is handed over in the same tick
+    // the posting lands. A posting that fails puts the coin back in the till;
+    // a receiver gone while it posted (a sign-out) has the posting undone.
     const bankContainer = bank as unknown as Stuff & Container;
     const hand = await receivingStack(principal, amount.currency);
     const claim = takeCoin(bankContainer, amount.minor, amount.currency);
@@ -3766,26 +3830,39 @@ export class BankingLogic extends ApiLogic {
       discardIfEmpty(hand);
       throw tillLow(amount);
     }
+    const coinLeg: LedgerLeg = {
+      currency: amount.currency,
+      from: account.accountId,
+      to: Account.CASH_BRIDGE,
+      amount: amount.minor,
+    };
+    let handed: boolean;
     try {
-      await postTransaction("withdraw", [
-        {
-          currency: amount.currency,
-          from: account.accountId,
-          to: Account.CASH_BRIDGE,
-          amount: amount.minor,
-        },
-      ]);
+      handed = await postings.run(amount.currency, async () => {
+        await withdrawRefusal(account.accountId, terms, amount, fee, cap);
+        await postWithin("withdraw", [coinLeg, ...feeLegs]);
+        if (!hand.isDestroyed() && !principal.isDestroyed()) {
+          raiseCoin(hand, amount.minor / pieceMinor(amount.currency));
+          // An emptied till stack leaves through the disbursement window.
+          settleTake(claim);
+          return true;
+        }
+        await postWithin("deposit", [
+          { currency: amount.currency, from: Account.CASH_BRIDGE, to: account.accountId, amount: amount.minor },
+        ]);
+        const refund = feeLegs.map((leg) => ({ ...leg, from: leg.to, to: leg.from, memo: `${leg.memo ?? ""} (undone)` }));
+        if (refund.length > 0) await postWithin("transfer", refund);
+        return false;
+      });
     } catch (err) {
       await restoreCoin(claim);
       discardIfEmpty(hand);
       throw err;
     }
-    raiseCoin(hand, amount.minor / pieceMinor(amount.currency));
-    // An emptied till stack leaves through the disbursement window.
-    settleTake(claim);
-    // The convenience fee (Terms), conserved → branch + corpo royalty. Zero
-    // for Goodkin (no-op). Charged after the cash is handed over.
-    await chargeFeeImpl(bank, account.accountId, fee, "withdrawal fee");
+    if (!handed) {
+      await restoreCoin(claim);
+      throw new Error("BankingLogic.withdraw: the cash had nobody to go to — the withdrawal was undone");
+    }
   }
 
   /** See {@link BankingApi.transfer}. Balance → balance (conserving). */
