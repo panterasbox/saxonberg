@@ -204,7 +204,10 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // stating the same `clade:` (equidae ×4, bovidae ×3), and the lambret +
   // ringtail beside the cat (quadruped plan, carnivore, nocturnal). None is
   // a value a kind could carry without a kind per rank or per family.
-  idea: 1745,
+  // 1744 (species W5, the lambret and ringtail authored — owner
+  // 2026-12-16): −1, measured; the lambret extends the ringtail and no
+  // longer pastes the quadruped plan or the nocturnal band.
+  idea: 1744,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
