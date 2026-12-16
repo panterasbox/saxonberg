@@ -171,7 +171,7 @@ describe('CmsRoutes', () => {
 
     const res = await agent
       .post('/api/cms/write')
-      .send({ backend: 'source', path: '/server/src/foo.ts', body: 'x' });
+      .send({ backend: 'source', path: '/server/src/foo.ts', body: 'x', version: 'new' });
     expect(res.status).toBe(403);
     expect(res.body.message).toBe('csrf');
   });
@@ -193,7 +193,7 @@ describe('CmsRoutes', () => {
     const res = await agent
       .post('/api/cms/write')
       .set('X-CMS-CSRF', token)
-      .send({ backend: 'source', path: '/server/src/foo.ts', body: 'x' });
+      .send({ backend: 'source', path: '/server/src/foo.ts', body: 'x', version: 'new' });
     expect(res.status).toBe(403);
     expect(res.body.error).toBe('denied');
   });
@@ -235,12 +235,84 @@ describe('CmsRoutes', () => {
       const res = await agent
         .post('/api/cms/write')
         .set('X-CMS-CSRF', token)
-        .send({ backend: 'source', path: cmsPath, body: 'hello cms' });
+        .send({ backend: 'source', path: cmsPath, body: 'hello cms', version: 'new' });
 
       expect(res.status).toBe(200);
       expect(res.body.reloaded).toBe(true);
       expect(reloadSpy).toHaveBeenCalledWith(absFile);
       expect(fs.readFileSync(absFile, 'utf8')).toBe('hello cms');
+      // ⭐ The result carries the new version, and the next save names it.
+      expect(res.body.version).toMatch(/^[0-9a-f]{12}$/);
+      const again = await agent
+        .post('/api/cms/write')
+        .set('X-CMS-CSRF', token)
+        .send({ backend: 'source', path: cmsPath, body: 'hello twice', version: res.body.version });
+      expect(again.status).toBe(200);
+      expect(again.body.version).not.toBe(res.body.version);
+    } finally {
+      fs.rmSync(absDir, { recursive: true, force: true });
+    }
+  });
+
+  /** A developer session on a temp source dir under the mudlib. */
+  async function developerSession(): Promise<{
+    agent: ReturnType<typeof request.agent>;
+    token: string;
+    cmsPath: string;
+    absDir: string;
+  }> {
+    const user = new User();
+    user.playerIds = ['p-1'];
+    vi.spyOn(User, 'findById').mockResolvedValue(user);
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(fakeAvatar('p-1'));
+    vi.spyOn(AccessApi, 'isWizard').mockResolvedValue(true);
+    vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
+    vi.spyOn(AccessApi, 'resolveSourceFolderZone').mockResolvedValue(null);
+    vi.spyOn(HotReloadApi, 'reload').mockResolvedValue(undefined as never);
+    const relDir = `cms-routes-stale-${Date.now()}`;
+    const absDir = path.join(SourceTreeApi.getSandboxRoot(), 'server', 'src', 'mud', relDir);
+    fs.mkdirSync(absDir, { recursive: true });
+    const agent = request.agent(makeApp());
+    await agent.post('/test-login').expect(200);
+    const token = (await agent.get('/api/cms/csrf')).body.token as string;
+    return { agent, token, cmsPath: `/${relDir}/f.txt`, absDir };
+  }
+
+  it('⭐ a write that names no version is refused 400 (mcp D8)', async () => {
+    const { agent, token, cmsPath, absDir } = await developerSession();
+    try {
+      const res = await agent
+        .post('/api/cms/write')
+        .set('X-CMS-CSRF', token)
+        .send({ backend: 'source', path: cmsPath, body: 'x' });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('invalid');
+      expect(fs.existsSync(path.join(absDir, 'f.txt'))).toBe(false);
+    } finally {
+      fs.rmSync(absDir, { recursive: true, force: true });
+    }
+  });
+
+  it('⭐ a stale write is 409 with the reason, the current version and the transcript line', async () => {
+    const { agent, token, cmsPath, absDir } = await developerSession();
+    try {
+      const first = await agent
+        .post('/api/cms/write')
+        .set('X-CMS-CSRF', token)
+        .send({ backend: 'source', path: cmsPath, body: 'one', version: 'new' });
+      expect(first.status).toBe(200);
+      const stale = await agent
+        .post('/api/cms/write')
+        .set('X-CMS-CSRF', token)
+        .send({ backend: 'source', path: cmsPath, body: 'two', version: 'new' });
+      expect(stale.status).toBe(409);
+      expect(stale.body).toEqual({
+        error: 'stale',
+        reason: 'token-stale-version',
+        version: first.body.version,
+        message: `Not saved: changed since you read it (now version ${first.body.version}). Read it again.`,
+      });
+      expect(fs.readFileSync(path.join(absDir, 'f.txt'), 'utf8')).toBe('one');
     } finally {
       fs.rmSync(absDir, { recursive: true, force: true });
     }

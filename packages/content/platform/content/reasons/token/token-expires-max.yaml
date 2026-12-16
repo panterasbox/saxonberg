@@ -1,0 +1,4 @@
+# `token issue … --expires` longer than a year — refused, never clamped.
+facts: {}
+says: "A token lasts a year at most."
+topic: shell.error

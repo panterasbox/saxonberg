@@ -1,0 +1,5 @@
+# At the door: a revoked token. The MCP says it after "Refused: ".
+facts:
+  name: text
+says: 'the token "{{ name }}" is revoked.'
+topic: shell.error

@@ -1,5 +1,6 @@
 verbs: [attack]
 category: combat
+agents: refused
 controller: /platform/idea/cmd/combat/AttackController
 description: "Start a fight with someone present"
 help: |

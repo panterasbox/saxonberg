@@ -1,5 +1,6 @@
 verbs: [intervene]
 category: combat
+agents: refused
 controller: /platform/idea/cmd/combat/InterveneController
 description: "Stay a killing stroke — stop a coup in progress"
 help: |

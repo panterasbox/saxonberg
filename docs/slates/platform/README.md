@@ -54,7 +54,7 @@ block, never this file. Back to [all slates](../README.md).
 | [data-and-backups](./data-and-backups-slate.md) | build | PARTIAL | the live steps of § 5b (the live bench → the tier, the first drill on the box, the budget); integrity — chained ledgers, published heads (§ 4); carry-over at the first fresh start (§ 3); the federated Record and the public git mirror (§ 8); `restore --into` for a future tier move (§ 5b). |
 | [forums](./forums-slate.md) | wave | PARTIAL | the ephemeral bill lifecycle + archive cascade + the governance trigger · notifications over aether (`world.forum.*` frames + the offline digest) · the latent collection-watch abstraction · the subscription query/pagination model … |
 | [forums-full](./forums-full-slate.md) | ? | DESIGNED | requirements and builds. Natural cut: (1) the editor engine + `rich` + references, (2) media ingest, (3) the Reddit-standard features, (4) moderation by reach (a law change plus a measurement). § Open lists what is still undecided. |
-| [game-mcp](./game-mcp-slate.md) | build | DESIGNED | scoped personal access tokens (the prerequisite — cms-connectors Part 1; ⚠ no non-session auth exists in the backend) · the server, beside the game · the five tools · versioned writes … |
+| [game-mcp](./game-mcp-slate.md) | build | DESIGNED | scoped personal access tokens — **token auth on both doors** is the build's core (§ 3b; ⚠ no non-session auth exists in the backend) · the server, beside the game · the five tools · versioned writes … |
 | [git-workflow](./git-workflow-slate.md) | wave | PARTIAL | finer-than-branch review + auto-open-MR (Wave 2) · reset/ force-push history rewrites and their admin-tier gating · the content/ document → git bridge (a Mongo→file export) · per-user `/home` submodules |
 | [groups-by-path](./groups-by-path-slate.md) | tail | DESIGNED | requirements and a build — the group document at a path, ownership as the path's title, the ref as the path, roster readers as the path's readers, packs ensuring by path. |
 | [help](./help-slate.md) | build | PARTIAL | Wave 2 — taxonomy/unit and mechanics projectors, `help` fields on immutable definitions, the Docs group in the shell's grouped search + the client typeahead slice, `{{help:…}}` transclusion, the inspection↔help bridge · Wave 3's pre-auth public face + the standalone `api-model` docs render · L3 source surfacing |
@@ -70,12 +70,13 @@ block, never this file. Back to [all slates](../README.md).
 | [wiki](./wiki-slate.md) | tail | PARTIAL | the level-3 source embed · the rest of the transclusion palette (page-card) · the diegetic narrative front · anonymous pre-auth read (Q5) … |
 | [youtube-relay](./youtube-relay-slate.md) | wave | PARTIAL | outbound `liveChatMessages.insert` · the quota accountant + coalescing and drop policy · per-player `youtube.force-ssl` OAuth · the `GoogleProfile` token extension + `google-reauth` |
 
-## ⚠ No readable status block — fix the block (5)
+## ⚠ No readable status block — fix the block (6)
 
 | slate | size | status | left |
 |---|---|---|---|
 | [collection-survey](./collection-survey.md) | ? | ? | — |
 | [go-live](./go-live-slate.md) | ? | ? | — |
+| [image-provenance](./image-provenance-slate.md) | ? | ? | — |
 | [publication](./publication-slate.md) | ? | ? | — |
 | [releases](./releases-slate.md) | ? | ? | — |
 | [the-show-as-a-pack](./the-show-as-a-pack-slate.md) | build | ? | — |

@@ -1,0 +1,6 @@
+# `token issue … --expires <duration>` that does not read as a length of
+# time (or reads as none at all).
+facts:
+  text: text
+says: '"{{ text }}" is not a length of time. Try 30d.'
+topic: shell.error

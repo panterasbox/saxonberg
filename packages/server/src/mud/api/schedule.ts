@@ -175,6 +175,9 @@ function captureAttribution(opts: ScheduleOptions | undefined): ContinuationClai
     causeId: keep ? carried.causeId : null,
     commandId: keep ? carried.commandId : null,
     author: keep ? carried.author : null,
+    // How the act arrived rides with WHO is acting (never severed with the
+    // act), and system work is nobody's agent's (the MCP build, D4).
+    agent: system !== undefined ? null : carried!.agent,
   });
 }
 

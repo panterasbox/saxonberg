@@ -4,6 +4,7 @@
 # default) however high you stand. Afforded by a `Helm`.
 verbs: [hail]
 category: social
+agents: refused
 controller: /platform/idea/cmd/social/speech/HailController
 description: "Signal a sail in sight, or the harbor office"
 help: |

@@ -39,7 +39,6 @@
 
 import WebSocket from 'ws';
 import type {
-  DispatchResponseEnvelope,
   MqlQueryResultEnvelope,
   MqlQueryErrorEnvelope,
   SubscriptionResultEnvelope,
@@ -48,13 +47,13 @@ import type {
   WikiExcerptResultEnvelope,
   LocalityFactsResultEnvelope,
   ActivityUpdateEnvelope,
-  PromptEnvelope,
   Note,
   StuffRefRecord,
   StuffDetailRecord,
   StuffDetailFocusRecord,
   ArrivalDoor,
 } from '@saxonberg/types';
+import { GameConnection, plain, type AnyFrame, type CommandResult } from '@saxonberg/mcp/connection';
 import { countProseRead } from './registry';
 import { assertPacksPresent } from './world';
 
@@ -85,29 +84,10 @@ export type QueryRecord =
   | StuffDetailRecord
   | StuffDetailFocusRecord;
 
-/** What `cmd()` hands back: the envelope, plus the lines it produced. */
-export interface CommandResult {
-  /** The dispatch's own outcome — the assertion surface for outcomes. */
-  status: DispatchResponseEnvelope['outcome']['status'];
-  /** Every note but the ubiquitous `prompt-refresh`. */
-  notes: Note[];
-  /** The command as typed, for failure messages. */
-  text: string;
-  /**
-   * The prose the frames carried, MML stripped.
-   *
-   * ⚠⚠ **`await` it, and await it before the next command.** Unlike the
-   * envelope, prose is not done when the dispatch is: scenes reach the
-   * socket independently, so a line can land *after* the
-   * dispatch-response that reports the outcome. This settles the socket
-   * first — see {@link Session.cmd}'s note — which is why it is async
-   * where everything else on this object is a plain value.
-   *
-   * ⚠ Reading it is a prose read and is COUNTED. Reach for `notes` or
-   * `query()` first.
-   */
-  said(): Promise<string>;
-}
+// The client half (the socket, the envelope, the prose, the prompt list)
+// is `GameConnection`, in the MCP program (the MCP build) — a test
+// depends on the program, never the reverse.
+export { plain, type CommandResult };
 
 interface Pending<T> {
   resolve: (value: T) => void;
@@ -129,76 +109,6 @@ export interface CapturedFrame {
   payload: unknown;
   tags: string[] | undefined;
 }
-
-/** A parsed frame off the socket — an envelope or a message frame. */
-type AnyFrame = {
-  type?: unknown;
-  topic?: unknown;
-  body?: unknown;
-  payload?: unknown;
-  queryId?: unknown;
-  subscriptionId?: unknown;
-  engagementId?: unknown;
-  promptId?: unknown;
-  outcome?: unknown;
-  result?: unknown;
-  reason?: unknown;
-  detail?: unknown;
-};
-
-/**
- * One socket message can carry several concatenated JSON objects, so
- * parse greedily rather than assuming one frame per message. (Kept from
- * `drive-cooking.ts`, where the assumption cost a debugging round.)
- */
-function splitFrames(raw: string): AnyFrame[] {
-  const out: AnyFrame[] = [];
-  let depth = 0;
-  let start = -1;
-  let inStr = false;
-  let esc = false;
-  for (let i = 0; i < raw.length; i++) {
-    const c = raw[i]!;
-    if (inStr) {
-      if (esc) esc = false;
-      else if (c === '\\') esc = true;
-      else if (c === '"') inStr = false;
-      continue;
-    }
-    if (c === '"') inStr = true;
-    else if (c === '{') {
-      if (depth === 0) start = i;
-      depth++;
-    } else if (c === '}') {
-      depth--;
-      if (depth === 0 && start >= 0) {
-        try {
-          out.push(JSON.parse(raw.slice(start, i + 1)) as AnyFrame);
-        } catch {
-          /* not a frame */
-        }
-        start = -1;
-      }
-    }
-  }
-  return out;
-}
-
-/**
- * Strip MML tags so a prose read sees what the player sees.
- *
- * ⚠ A tag becomes a SPACE, not nothing. Deleting it outright welds the
- * text on either side into one word: `<b>expert</b><i>business-admin</i>`
- * renders as `expertbusiness-admin`, and `\bexpert\b` then does not
- * match. That cost a real diagnosis — a competence sweep counted one
- * band where the world had answered with two — and it is the kind of
- * bug that makes a test wrong in the safe-looking direction.
- */
-export const plain = (s: string): string =>
-  s
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\\n/g, '\n')
-    .replace(/[ \t]{2,}/g, ' ');
 
 /** POST the test-auth seam and return the session cookie header. */
 /**
@@ -338,9 +248,7 @@ async function login(
   return cookie;
 }
 
-export class Session {
-  private ws!: WebSocket;
-  private readonly proseFrames: string[] = [];
+export class Session extends GameConnection {
   /** What the world said while this session entered (before the first probe). */
   private arrivalProse = '';
   /**
@@ -360,8 +268,6 @@ export class Session {
   private readonly diagnosticFrames: string[] = [];
   private readonly envelopeWaiters: (() => void)[] = [];
 
-  /** One command in flight per session — correlation is by ORDER (D2). */
-  private pendingDispatch: Pending<DispatchResponseEnvelope> | null = null;
   private readonly pendingSubscriptions = new Map<
     string,
     { resolve: (o: SubscribeOutcome) => void; timer: NodeJS.Timeout }
@@ -379,21 +285,11 @@ export class Session {
   private readonly pendingLocalityFacts = new Map<string, Pending<LocalityFactsResultEnvelope>>();
   private readonly activity: ActivityUpdateEnvelope[] = [];
   private readonly activityWaiters: (() => void)[] = [];
-  private readonly prompts: PromptEnvelope[] = [];
-  private readonly promptWaiters: (() => void)[] = [];
   /** Frames seen before anyone asked — the roster arrives unbidden. */
   private readonly identity: AnyFrame[] = [];
   private identityWaiters: (() => void)[] = [];
 
   private queryCounter = 0;
-  private closed = false;
-  /** When the socket last carried anything — the prose channel's clock. */
-  private lastFrameAt = 0;
-  /** Snapshot the in-flight command's prose before the buffer is drained. */
-  private captureLast: (() => void) | null = null;
-
-  /** The handle this session logged in as — for failure messages. */
-  public handle = '';
 
   /** The session cookie, for a wire file that drives a REST surface as this player. */
   public cookie = '';
@@ -709,17 +605,6 @@ export class Session {
     }
   }
 
-  /** Wait for the socket to fall quiet, so a probe reads its own answer. */
-  private async settle(quietMs = 400, capMs = 15_000): Promise<void> {
-    const deadline = Date.now() + capMs;
-    for (;;) {
-      const since = Date.now() - this.lastFrameAt;
-      if (this.lastFrameAt > 0 && since >= quietMs) return;
-      if (Date.now() > deadline) return;
-      await pause(Math.max(50, quietMs - since));
-    }
-  }
-
   /** Route one socket message into the channel that is waiting for it. */
   /**
    * ⭐ Every frame this session receives, raw, BEFORE any per-command
@@ -731,9 +616,6 @@ export class Session {
     return () => this.observers.delete(fn);
   }
   private readonly observers = new Set<(frame: Record<string, unknown>, bytes: number) => void>();
-
-  /** The last connection frame (`session.link`) this session received. */
-  private established: Record<string, unknown> | null = null;
 
   /** The client-state snapshot that rode the last connection frame. */
   connectionClientState(): Record<string, unknown> | null {
@@ -752,148 +634,132 @@ export class Session {
     return payload?.frameBackfill ?? [];
   }
 
-  private receive(raw: string): void {
-    this.lastFrameAt = Date.now();
-    for (const frame of splitFrames(raw)) {
-      if (this.observers.size > 0) {
-        const bytes = Buffer.byteLength(JSON.stringify(frame));
-        for (const fn of this.observers) fn(frame as Record<string, unknown>, bytes);
+  /**
+   * The channels this session keeps beyond the connection's own (the
+   * envelope, the prompt list, the prose): observers, the one-shot reads,
+   * subscriptions, activity, captured envelopes and frames, the roster and
+   * the command echo. `true` = handled here.
+   */
+  protected override intercept(frame: AnyFrame): boolean {
+    if (this.observers.size > 0) {
+      const bytes = Buffer.byteLength(JSON.stringify(frame));
+      for (const fn of this.observers) fn(frame as Record<string, unknown>, bytes);
+    }
+    const type = typeof frame.type === 'string' ? frame.type : null;
+    if (type === 'dispatch-response' || type === 'prompt') return false;
+    if (type === 'mql-query-result' || type === 'mql-query-error') {
+      const id = typeof frame.queryId === 'string' ? frame.queryId : '';
+      const p = this.pendingQueries.get(id);
+      if (!p) return true;
+      this.pendingQueries.delete(id);
+      clearTimeout(p.timer);
+      if (type === 'mql-query-error') {
+        p.reject(
+          new Error(
+            `wire: mql-query rejected (${String(frame.reason)})` +
+              (frame.detail ? `: ${String(frame.detail)}` : '')
+          )
+        );
+      } else {
+        p.resolve(frame as unknown as MqlQueryResultEnvelope);
       }
-      const type = typeof frame.type === 'string' ? frame.type : null;
-      if (type === 'dispatch-response') {
-        // ⚠ A FORCED command's envelope is not the answer to anything
-        // this harness sent. The auto-`sense` on arrival fires its own
-        // dispatch-response INSIDE `run`'s, before `run`'s own — so
-        // correlating by order alone read the sense's `[]` as the run's
-        // outcome and handed `run`'s real envelope (with its
-        // `pace-broken` note) to the NEXT command. Found by the
-        // nutrition-and-fitness drive; the server stamps `forced: true`
-        // on those envelopes and this skips them.
-        if ((frame as { forced?: boolean }).forced === true) continue;
-        const p = this.pendingDispatch;
-        this.pendingDispatch = null;
-        if (p) {
-          clearTimeout(p.timer);
-          p.resolve(frame as unknown as DispatchResponseEnvelope);
-        }
-        continue;
-      }
-      if (type === 'mql-query-result' || type === 'mql-query-error') {
-        const id = typeof frame.queryId === 'string' ? frame.queryId : '';
-        const p = this.pendingQueries.get(id);
-        if (!p) continue;
-        this.pendingQueries.delete(id);
-        clearTimeout(p.timer);
-        if (type === 'mql-query-error') {
-          p.reject(
-            new Error(
-              `wire: mql-query rejected (${String(frame.reason)})` +
-                (frame.detail ? `: ${String(frame.detail)}` : '')
-            )
-          );
-        } else {
-          p.resolve(frame as unknown as MqlQueryResultEnvelope);
-        }
-        continue;
-      }
-      if (
-        type === 'subscription-error' ||
-        type === 'subscription-result'
-      ) {
-        const id =
-          typeof frame.subscriptionId === 'string' ? frame.subscriptionId : '';
-        const p = this.pendingSubscriptions.get(id);
-        if (!p) {
-          // ⭐ Not one this session asked for: a server-opened subscription's
-          // answer — a card's RESUME snapshot (crowded-rooms D5). Kept for
-          // the assertions that read it; dropping it here hid the resume.
-          this.pushRing(this.envelopes, frame as CapturedEnvelope);
-          this.drain(this.envelopeWaiters);
-          continue;
-        }
-        this.pendingSubscriptions.delete(id);
-        clearTimeout(p.timer);
-        p.resolve(frame as unknown as SubscribeOutcome);
-        continue;
-      }
-      if (type === 'wiki-excerpt-result') {
-        const id = String((frame as { requestId?: unknown }).requestId ?? '');
-        const p = this.pendingExcerpts.get(id);
-        if (!p) continue;
-        this.pendingExcerpts.delete(id);
-        clearTimeout(p.timer);
-        p.resolve(frame as unknown as WikiExcerptResultEnvelope);
-        continue;
-      }
-      if (type === 'locality-facts-result') {
-        const id = String((frame as { requestId?: unknown }).requestId ?? '');
-        const p = this.pendingLocalityFacts.get(id);
-        if (!p) continue;
-        this.pendingLocalityFacts.delete(id);
-        clearTimeout(p.timer);
-        p.resolve(frame as unknown as LocalityFactsResultEnvelope);
-        continue;
-      }
-      if (type === 'affordance-result' || type === 'affordance-error') {
-        const id = typeof (frame as { requestId?: unknown }).requestId === 'string' ? (frame as unknown as { requestId: string }).requestId : '';
-        const p = this.pendingAffordances.get(id);
-        if (!p) continue;
-        this.pendingAffordances.delete(id);
-        clearTimeout(p.timer);
-        if (type === 'affordance-error') {
-          p.reject(new Error(`wire: affordance-resolve refused (${String(frame.reason)})`));
-        } else {
-          p.resolve(frame as unknown as AffordanceResultEnvelope);
-        }
-        continue;
-      }
-      if (type === 'activity-update') {
-        this.activity.push(frame as unknown as ActivityUpdateEnvelope);
-        this.drain(this.activityWaiters);
-        continue;
-      }
-      if (type === 'prompt') {
-        this.prompts.push(frame as unknown as PromptEnvelope);
-        this.drain(this.promptWaiters);
-        continue;
-      }
-      if (type !== null) {
-        // Some other envelope — kept for the assertions that read it.
+      return true;
+    }
+    if (
+      type === 'subscription-error' ||
+      type === 'subscription-result'
+    ) {
+      const id =
+        typeof frame.subscriptionId === 'string' ? frame.subscriptionId : '';
+      const p = this.pendingSubscriptions.get(id);
+      if (!p) {
+        // ⭐ Not one this session asked for: a server-opened subscription's
+        // answer — a card's RESUME snapshot (crowded-rooms D5). Kept for
+        // the assertions that read it; dropping it here hid the resume.
         this.pushRing(this.envelopes, frame as CapturedEnvelope);
         this.drain(this.envelopeWaiters);
-        continue;
+        return true;
       }
-
-      // A message frame. `shell.diagnostic` is the command ECHO — a
-      // drive that greps the raw stream matches its own input and reads
-      // as green. Drop only that; `shell.error` and `shell.result` are
-      // prose the player reads.
-      const topic = typeof frame.topic === 'string' ? frame.topic : '';
-      if (topic === 'session.link') {
-        // ⭐ Kept whole: the connection payload carries the client-state
-        // snapshot the first render reads (your settings, the navigation
-        // card's memory).
-        this.established = frame;
-      }
-      if (topic === 'session.identity') {
-        this.identity.push(frame);
-        this.drain(this.identityWaiters);
-        continue;
-      }
-      if (topic === 'shell.diagnostic') {
-        if (typeof frame.body === 'string') this.diagnosticFrames.push(frame.body);
-        continue;
-      }
-      if (typeof frame.body === 'string') this.proseFrames.push(frame.body);
-      const f = frame as { meta?: unknown; tags?: unknown };
-      this.pushRing(this.rawFrames, {
-        topic,
-        body: typeof frame.body === 'string' ? frame.body : '',
-        meta: (f.meta ?? undefined) as Record<string, unknown> | undefined,
-        payload: frame.payload,
-        tags: Array.isArray(f.tags) ? (f.tags as string[]) : undefined,
-      });
+      this.pendingSubscriptions.delete(id);
+      clearTimeout(p.timer);
+      p.resolve(frame as unknown as SubscribeOutcome);
+      return true;
     }
+    if (type === 'wiki-excerpt-result') {
+      const id = String((frame as { requestId?: unknown }).requestId ?? '');
+      const p = this.pendingExcerpts.get(id);
+      if (!p) return true;
+      this.pendingExcerpts.delete(id);
+      clearTimeout(p.timer);
+      p.resolve(frame as unknown as WikiExcerptResultEnvelope);
+      return true;
+    }
+    if (type === 'locality-facts-result') {
+      const id = String((frame as { requestId?: unknown }).requestId ?? '');
+      const p = this.pendingLocalityFacts.get(id);
+      if (!p) return true;
+      this.pendingLocalityFacts.delete(id);
+      clearTimeout(p.timer);
+      p.resolve(frame as unknown as LocalityFactsResultEnvelope);
+      return true;
+    }
+    if (type === 'affordance-result' || type === 'affordance-error') {
+      const id = typeof (frame as { requestId?: unknown }).requestId === 'string' ? (frame as unknown as { requestId: string }).requestId : '';
+      const p = this.pendingAffordances.get(id);
+      if (!p) return true;
+      this.pendingAffordances.delete(id);
+      clearTimeout(p.timer);
+      if (type === 'affordance-error') {
+        p.reject(new Error(`wire: affordance-resolve refused (${String(frame.reason)})`));
+      } else {
+        p.resolve(frame as unknown as AffordanceResultEnvelope);
+      }
+      return true;
+    }
+    if (type === 'activity-update') {
+      this.activity.push(frame as unknown as ActivityUpdateEnvelope);
+      this.drain(this.activityWaiters);
+      return true;
+    }
+    if (type !== null) {
+      // Some other envelope — kept for the assertions that read it.
+      this.pushRing(this.envelopes, frame as CapturedEnvelope);
+      this.drain(this.envelopeWaiters);
+      return true;
+    }
+
+    // A message frame: the roster and the command echo are this session's
+    // alone; every other frame is captured whole AND read as prose by the
+    // connection.
+    const topic = typeof frame.topic === 'string' ? frame.topic : '';
+    if (topic === 'session.identity') {
+      this.identity.push(frame);
+      this.drain(this.identityWaiters);
+      return true;
+    }
+    if (topic === 'shell.diagnostic') {
+      if (typeof frame.body === 'string') this.diagnosticFrames.push(frame.body);
+      return true;
+    }
+    const f = frame as { meta?: unknown; tags?: unknown };
+    this.pushRing(this.rawFrames, {
+      topic,
+      body: typeof frame.body === 'string' ? frame.body : '',
+      meta: (f.meta ?? undefined) as Record<string, unknown> | undefined,
+      payload: frame.payload,
+      tags: Array.isArray(f.tags) ? (f.tags as string[]) : undefined,
+    });
+    return false;
+  }
+
+  /** A command is about to be sent: drop the last one's captures. */
+  protected override onCommandStart(): void {
+    this.clearCaptures();
+  }
+
+  /** A prose read — counted, and the run reports the census per file. */
+  protected override onProseRead(): void {
+    countProseRead();
   }
 
   private pushRing<T>(ring: T[], item: T): void {
@@ -970,11 +836,6 @@ export class Session {
     return plain(this.diagnosticFrames.join('\n'));
   }
 
-  private drain(waiters: (() => void)[]): void {
-    const pending = waiters.splice(0, waiters.length);
-    for (const w of pending) w();
-  }
-
   /** Wait for the roster frame and return the `index`th character's id. */
   private async awaitRoster(index = 0): Promise<string> {
     const deadline = Date.now() + FRAME_TIMEOUT_MS;
@@ -999,107 +860,6 @@ export class Session {
         });
       });
     }
-  }
-
-  /**
-   * Type a command and await its dispatch-response.
-   *
-   * One command in flight per session: the prose buffer is drained
-   * before the send, so the frames this returns are this command's.
-   *
-   * ⚠⚠⚠ **The envelope ends the DISPATCH, not the OUTPUT — and this cost
-   * a long diagnosis twice.** `emitDispatchResponse` fires when the
-   * command finishes, but a controller's scenes travel to the socket on
-   * their own, so a line can arrive after the envelope that reports the
-   * outcome. Read the buffer the instant the envelope lands and you get
-   * the PREVIOUS command's tail: `fulfill` answered "you drop
-   * something", `read board` answered with a movement line, and `bank`
-   * answered nothing at all. It looked exactly like an off-by-one in
-   * the correlation — it is not; correlation is exact. Prose is simply
-   * a second, slower channel.
-   *
-   * So outcomes stay clock-free (the envelope is exact, and every
-   * `expectOk` / `expectNote` uses it) and only `said()` pays a bounded
-   * settle. A test that asserts structurally pays nothing at all, which
-   * is one more reason to prefer `notes` and `query()`.
-   */
-  /**
-   * @param opts.timeoutMs how long to wait for the dispatch-response
-   *   (default `WIRE_FRAME_TIMEOUT`, 30 s). The bench passes its own: on a
-   *   loaded box a slow answer is a measurement, not a hang.
-   */
-  async cmd(text: string, opts: { timeoutMs?: number } = {}): Promise<CommandResult> {
-    if (this.pendingDispatch) {
-      throw new Error(
-        `wire: '${text}' was sent while another command is still in ` +
-          `flight on session '${this.handle}'. Correlation is by ORDER, ` +
-          `so one command per session at a time — await the previous ` +
-          `cmd() first, or open a second session.`
-      );
-    }
-    this.captureLast?.();
-    this.captureLast = null;
-    this.proseFrames.length = 0;
-    this.clearCaptures();
-    const envelope = await new Promise<DispatchResponseEnvelope>(
-      (resolve, reject) => {
-        const timer = setTimeout(() => {
-          this.pendingDispatch = null;
-          // ⚠⚠ **An unanswered PROMPT is not a hang, and saying so is
-          // worth the six lines.** A prompt arrives on its own frame and
-          // lands in `this.prompts`; `pendingDispatch` is only ever
-          // resolved by a dispatch-response, so a command that asked the
-          // player a question waits out the full timeout and reports
-          // "no dispatch-response" — indistinguishable from a wedged
-          // server.
-          //
-          // It cost the base-class narrowing drive five rounds. `feel
-          // rations` answered in 887 ms on a street and never answered
-          // in the general store, which stocks `rations` at `par: 5` —
-          // so the binder found six and asked which. The drive went
-          // looking for a thermal defect that was never there.
-          const pending = this.prompts[this.prompts.length - 1];
-          const why = pending
-            ? `wire: '${text}' raised a PROMPT and is waiting for an ` +
-              `answer, not hanging (session '${this.handle}'). The ` +
-              `prompt was: ${JSON.stringify(
-                (pending as unknown as { payload?: unknown }).payload ??
-                  pending,
-              ).slice(0, 400)}\n` +
-              `    Answer it with awaitPrompt()/answerPrompt(), or make the ` +
-              `target unambiguous — an MQL seed like 'me:i:<keyword>' ` +
-              `binds to what you are carrying and nothing else.`
-            : `wire: no dispatch-response for '${text}' within ` +
-              `${opts.timeoutMs ?? FRAME_TIMEOUT_MS}ms (session '${this.handle}')`;
-          reject(new Error(why));
-        }, opts.timeoutMs ?? FRAME_TIMEOUT_MS);
-        this.pendingDispatch = { resolve, reject, timer };
-        this.ws.send(
-          JSON.stringify({ type: 'command', payload: { text } })
-        );
-      }
-    );
-    let snapshot: string[] | null = null;
-    const capture = (): void => {
-      if (snapshot === null) snapshot = this.proseFrames.slice();
-    };
-    // If the next command starts before anyone reads this one's prose,
-    // take what there is rather than losing it to the buffer drain.
-    this.captureLast = capture;
-
-    return {
-      status: envelope.outcome.status,
-      notes: envelope.outcome.notes.filter((n) => n.kind !== 'prompt-refresh'),
-      text,
-      said: async () => {
-        countProseRead();
-        if (snapshot === null) {
-          await this.settle(SETTLE_QUIET_MS, SETTLE_CAP_MS);
-          capture();
-        }
-        return plain((snapshot ?? []).join('\n'));
-      },
-    };
   }
 
   /**
@@ -1319,66 +1079,6 @@ export class Session {
     }
   }
 
-  /** The prompt the world is waiting on, if any has arrived. */
-  async awaitPrompt(timeoutMs = FRAME_TIMEOUT_MS): Promise<PromptEnvelope> {
-    const deadline = Date.now() + timeoutMs;
-    for (;;) {
-      const next = this.prompts.shift();
-      if (next) return next;
-      if (Date.now() > deadline) {
-        throw new Error(`wire: no prompt arrived within ${timeoutMs}ms`);
-      }
-      await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, 250);
-        this.promptWaiters.push(() => {
-          clearTimeout(timer);
-          resolve();
-        });
-      });
-    }
-  }
-
-  /** Cancel an open prompt the way the client's dismiss would (`prompt-cancel`). */
-  cancelPrompt(promptId: string): void {
-    this.ws.send(JSON.stringify({ type: 'prompt-cancel', payload: { promptId } }));
-  }
-
-  /**
-   * ⭐ Send a command whose honest answer may be a QUESTION. If the world
-   * asks (a prompt arrives before the response), the prompt is cancelled —
-   * the command then answers — and both come back: a prompt is proof the
-   * verb was understood, which is what a step asking "does this word exist"
-   * wants. Without a prompt it is exactly {@link cmd}.
-   */
-  async cmdOrPrompt(text: string, waitMs = 8_000): Promise<{ result: CommandResult; prompt: PromptEnvelope | null }> {
-    const before = this.prompts.length;
-    const pending = this.cmd(text);
-    const settled = pending.then(
-      () => true,
-      () => true,
-    );
-    const deadline = Date.now() + waitMs;
-    while (Date.now() < deadline) {
-      if (this.prompts.length > before) {
-        const prompt = this.prompts.splice(before, 1)[0]!;
-        this.cancelPrompt(prompt.promptId);
-        return { result: await pending, prompt };
-      }
-      if (await Promise.race([settled, new Promise<false>((r) => setTimeout(() => r(false), 200))])) break;
-    }
-    return { result: await pending, prompt: null };
-  }
-
-  /** Answer an open prompt the way the client's control would. */
-  answerPrompt(promptId: string, response: unknown): void {
-    this.ws.send(
-      JSON.stringify({
-        type: 'prompt-response',
-        payload: { promptId, response },
-      })
-    );
-  }
-
   /**
    * Wait for the socket to fall quiet and drop whatever is buffered.
    *
@@ -1447,35 +1147,6 @@ export class Session {
   /** …and on screen again: the server answers one fresh `subscription-result`. */
   resumeSubscription(subscriptionId: string): void {
     this.ws.send(JSON.stringify({ type: 'subscription-resume', payload: { subscriptionId } }));
-  }
-
-  /** Still connected — `close()` has not been called and the socket is open. */
-  isOpen(): boolean {
-    return !this.closed && this.ws.readyState === WebSocket.OPEN;
-  }
-
-  /**
-   * Sign out: the client's deliberate leave (close code `4000`). The body is
-   * saved and leaves the world, and the next login materializes it from what
-   * was saved (controllers-are-io D30). ⭐ This is what a finished test means.
-   */
-  close(): void {
-    this.closeSocket(4000);
-  }
-
-  /**
-   * ⚠ Lose the connection without signing out: the body stays where it stands,
-   * linkdead, and a new socket reconnects to it. Only for a test about exactly
-   * that, because each one leaves a body in the world for the rest of the run.
-   */
-  drop(): void {
-    this.closeSocket(1000);
-  }
-
-  private closeSocket(code: number): void {
-    if (this.closed) return;
-    this.closed = true;
-    this.ws.close(code);
   }
 }
 

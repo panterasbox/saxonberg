@@ -1,5 +1,6 @@
 verbs: [say]
 category: social
+agents: refused
 defaultAliases: [{name: "'"}]
 controller: /platform/idea/cmd/social/speech/SayController
 description: "Say something to everyone in your location"

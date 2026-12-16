@@ -1,0 +1,5 @@
+# `token revoke <name>` naming no token you hold (a revoked one is gone).
+facts:
+  name: text
+says: "You have no token called {{ name }}."
+topic: shell.error

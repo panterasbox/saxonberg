@@ -27,6 +27,23 @@ import { StuffApi } from '../../../../api/stuff';
 import { SecurityError } from '../../../../lib/security/errors';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
+import { AccessToken, type TokenScope } from '../../../../lib/identity/AccessToken';
+
+/** An access token's mark, acting: `scopes`, no extent. */
+function actingThrough(scopes: TokenScope[]): void {
+  const token = new AccessToken('e'.repeat(64), {
+    playerId: 'alice',
+    userId: 'u-alice',
+    name: 'laptop',
+    scopes,
+    extent: null,
+    issuedAt: 0,
+    expiresAt: Number.MAX_SAFE_INTEGER,
+    lastUsedAt: null,
+    revokedAt: null,
+  });
+  vi.spyOn(ExecutionContextApi, 'getActingAgent').mockReturnValue(token.toMark());
+}
 
 /** A fake acting avatar: getName/getPlayerId feed the synthetic --author. */
 const ACTOR = {
@@ -291,6 +308,17 @@ describe('GitApi.publish', () => {
       code: 'denied',
     });
   });
+
+  it('⭐ through an access token without write:source, publish is refused and nothing is committed', async () => {
+    actingThrough(['read', 'write:content']);
+    put(BAR_REL, 'export const bar = 1;\n');
+    const before = git(work, ['rev-parse', 'HEAD']).trim();
+    await expect(GitApi.publish('by agent')).rejects.toMatchObject({ reason: 'token-scope-code' });
+    expect(git(work, ['rev-parse', 'HEAD']).trim()).toBe(before);
+    // With the scope, the token adds nothing: the publish lands.
+    actingThrough(['write:source']);
+    expect((await GitApi.publish('by agent')).committed).toBe(true);
+  });
 });
 
 describe('GitApi.revert', () => {
@@ -314,6 +342,14 @@ describe('GitApi.revert', () => {
     await expect(GitApi.revert(sha)).rejects.toMatchObject({ code: 'denied' });
     // No new commit was created.
     expect(git(work, ['rev-parse', 'HEAD']).trim()).toBe(before);
+  });
+
+  it('⭐ through an access token without write:source, revert is refused', async () => {
+    put(BAR_REL, 'export const bar = 9;\n');
+    const sha = commitAll('change bar');
+    actingThrough(['read']);
+    await expect(GitApi.revert(sha)).rejects.toMatchObject({ reason: 'token-scope-code' });
+    expect(git(work, ['rev-parse', 'HEAD']).trim()).toBe(sha);
   });
 
   it('rejects a malformed ref (defense in depth)', async () => {

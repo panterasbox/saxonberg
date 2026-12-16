@@ -125,9 +125,13 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // drive) and this branch's 135 (alpha-places' drive, the five drives that
 // name the guild and the studio at /world/saxonberg) — less the alpha-places
 // soak drive, dropped at the merge (its restock and booth list went with !861).
-// → 132 at the species merge of !870 (2026-12-14; test-only): measured on
-// the merged tree — a fall master landed without re-pinning.
-export const WIRE_CONTENT_CEILING = 132;
+// → 133 after the MCP merge (2026-12-14; test-only, auto-approved; the count fell, re-pinned at it). The MCP drive (2026-12-13):
+// `mcp.dirty.wire` steps 6 and 10 write a CODE file under a title, and the
+// scaffold has no code — the testbed is rows only. It rewrites the kernel's
+// `/world/lounge/place/Bar.ts` with its own bytes (and names the substation's
+// file as one its character holds no title over); every content step
+// stands in the annex.
+export const WIRE_CONTENT_CEILING = 133;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

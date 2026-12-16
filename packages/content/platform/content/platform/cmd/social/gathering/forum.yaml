@@ -146,6 +146,7 @@ subcommands:
         type: string
         required: false
   vote:
+    agents: refused
     controller: /platform/idea/cmd/social/gathering/forum/ForumVoteController
     description: "Up/down vote an entry (toggles off if you repeat the same direction)"
     help: |

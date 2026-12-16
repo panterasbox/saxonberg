@@ -1,5 +1,6 @@
 verbs: [shoot]
 category: combat
+agents: refused
 controller: /platform/idea/cmd/combat/ShootController
 description: "Shoot at something with a launcher you are wielding"
 help: |

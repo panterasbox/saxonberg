@@ -221,6 +221,22 @@ export default class Login extends LoginBase {
       return;
     }
 
+    // ⭐ A token connection plays the token's one character (the MCP build,
+    // D6): no roster, no char-gen, straight in — a resident body gains a
+    // second connection, an absent one is stood up and arrives. A ban that
+    // holds the account or that character (admission asked it at the door;
+    // this asks again, as `play` does) is the notice and the close.
+    const grant = interactive.getGrant();
+    if (grant !== null) {
+      const refused = await this.entryRefusal(grant.getPlayerId());
+      if (refused === null && (await this.playCharacter(grant.getPlayerId()))) return;
+      if (refused !== null) {
+        MessageApi.scene(this).topic("session.notice").toSelf(await this.words(refused)).send();
+      }
+      ConnectionApi.endTokenSessions(grant.getId());
+      return;
+    }
+
     // ⭐ An account or network ban holds the account at the door (D8): the
     // notice, no roster, no char-gen — only the court. The session is NOT
     // ended, so the hold can be pleaded or contested from here.

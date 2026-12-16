@@ -146,7 +146,9 @@ entry with its **host** and a **one-line reason it is not P1 (a new
 thing doing an old job), P12 (a new name for an existing call) or P13
 (a concept on the wrong host)**:
 
-- **Api statics** — each new static, with its signature, on which Api;
+- **Api statics** — each new static, with its signature, on which Api, and **its gate** (the `@CallSecurity` policy and
+  who it admits — a static with none falls to the public fallback, which any authored code can call: MCP !886's
+  `AccessTokenApi.issue` let any script mint a player's token);
   and any new Api (why no existing one owns the concept).
 - **Mixin methods** — each new method, on which mixin, and the host set
   that mixin already has. Any new mixin, with its hosts.

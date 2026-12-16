@@ -669,6 +669,28 @@ compellable, whatever a view says — `lint:compellable` holds the class half
 and the never-list. Rule and refusals:
 [call-security.md § Compulsion](./call-security.md).
 
+### ⭐ `agents:` — may an agent run it? (the MCP build, 2026-12)
+
+`refused` or `allowed`, on the verb or on one subcommand; **absent means
+allowed** (opt-out, as ruled). A command reached through a personal access
+token — typed through the MCP's `run`, inside an alias, or in a `do`
+script an agent started — is refused before validators, binding and the
+controller when its view (or the subcommand that claims the line) says
+`refused`: *"Refused: `say` can't be run through an agent."* `allowed`
+exists only so a subcommand can reopen a view the view marks — `chat`
+refuses its line-sending fallthrough at the view and reopens `list`,
+`join`, `who` and the rest. `help` prints *"This can't be run through an
+agent."* beside the `compellable` line (or, for a view whose bare line form
+alone is refused, *"The bare form can't be run through an agent."*). `lint:view-keys` pins both values;
+a misspelled key would otherwise be silent.
+
+⚖ The rule for marking (lens 4, *players stay players*): what IS playing
+is refused — fighting, voting, speech and emotes, chat lines — and
+operating and administering stay open. The platform's marked views and the
+ones deliberately left open are listed in
+[access-tokens.md § Commands that refuse agents](./access-tokens.md). A
+pack marks its own playing verbs the same way.
+
 ### A manner is an option — `wash --hard`
 
 `scrub` was `wash` with more time in it, so it is `wash <x> --hard` (the
