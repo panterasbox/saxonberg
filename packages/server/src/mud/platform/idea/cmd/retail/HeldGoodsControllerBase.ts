@@ -87,6 +87,12 @@ export abstract class HeldGoodsControllerBase<
       return;
     }
 
+    // ⭐ The fixture decides whether it gives the good back now — a sale in
+    // flight has claimed it (money-sweep finalize). No await from here to
+    // the move, so no sale can claim it in between.
+    const held = shelf.releases(item);
+    if (held) return this.refuse(context, held);
+
     // Clear the listing (no chattel op — ownership never left), say it,
     // then custody → you: ⭐ handed back (owner, 2026-11-15) — onto you, or,
     // with nowhere for it, set down at your feet, the routing's line after.

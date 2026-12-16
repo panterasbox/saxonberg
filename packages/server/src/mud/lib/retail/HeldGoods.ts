@@ -101,6 +101,12 @@ export interface HeldGoodsShelf {
    */
   accepts(item: Stuff): HoldRefusal | null;
   /**
+   * ⭐ Will this fixture give `item` back right now? `null` = yes; else the
+   * refusal — a consignment shelf's good a sale in flight has claimed is
+   * the buyer's the moment their money lands (money-sweep finalize).
+   */
+  releases(item: Stuff): ActRefusal<"sold-just-now"> | null;
+  /**
    * ⭐ Check `item` in for `by`: what the fixture accepts, the owner-stamp
    * established (reclaim authorizes on it), custody moved here, the
    * holding recorded, and a claim ticket handed to `by`. Every refusal
@@ -203,6 +209,14 @@ export function HeldGoodsMixin<TBase extends MixinConstructor<Stuff>>(
      * (a check rack: discrete weapons only).
      */
     public accepts(_item: Stuff): HoldRefusal | null {
+      return null;
+    }
+
+    /**
+     * @hook The custody base gives any held good back; a host with a sale
+     * layer refuses one a sale in flight has claimed.
+     */
+    public releases(_item: Stuff): ActRefusal<"sold-just-now"> | null {
       return null;
     }
 

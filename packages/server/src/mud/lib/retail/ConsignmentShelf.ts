@@ -41,6 +41,15 @@ import type { ActOutcome, ActRefusal } from "../craft/ActPlan";
 import { AccessApi } from "../../api/access";
 import { ContractApi } from "../../api/contract";
 import { ContentError, Refusal } from "../errors";
+import { DiagnosticApi } from "../../api/diagnostics";
+import type { BusinessStuff } from "../../api/employment";
+
+/** {@link ConsignmentShelfMixin}'s supplier-terms payer: the house operating the counter, and its account. */
+interface TermsPayer {
+  business: BusinessStuff;
+  account: string;
+  venuePath: string;
+}
 
 /** Why `consignBy` refused — each a gate of the shelf's, in order. */
 export type ConsignRefusal =
@@ -173,6 +182,18 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
       if (count <= 0 || this.unclaimedPieces(item) < count) return false;
       this._claimedPieces.set(item.stuffId, (this._claimedPieces.get(item.stuffId) ?? 0) + count);
       return true;
+    }
+
+    /**
+     * ⭐ A good a sale in flight has claimed (any of its pieces) is not
+     * handed back: the buyer's money is on its way, and the good is theirs
+     * the moment it lands (money-sweep finalize — a consignor reclaiming
+     * mid-sale took the good the buyer was paying for).
+     *
+     * @hook overrides the custody base's yes.
+     */
+    public override releases(item: Stuff): ActRefusal<"sold-just-now"> | null {
+      return (this._claimedPieces.get(item.stuffId) ?? 0) > 0 ? { ok: false, reason: "sold-just-now" } : null;
     }
 
     /** The sale that claimed `count` pieces of `item` is over — committed or refused. */
@@ -482,10 +503,19 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
         // post, kind `payment`, category `terms` (the shop's P&L reads it as
         // cogs, the supplier's as sales; the ladder's rung-1 gate counts it).
         // Two posts, one command.
+        // ⭐ Who pays the supplier is decided BEFORE the buyer is charged
+        // (money-sweep finalize): a counter with no house to owe the debt
+        // cannot take the buyer's money for it.
+        const house = listing.askMinor > 0 ? await this.termsPayer(venuePath) : null;
+        if (listing.askMinor > 0 && !house) {
+          return this.refused(Mml.compose`${Mml.thing(item)} can't be sold right now.`, "no-operator", sale.word);
+        }
         charged = termsAsk;
         paid = await this.settleHere(giver, termsAsk, termsAsk);
         if (!paid) return this.refusedBroke(item, sale.word, termsAsk);
-        await this.settleTerms(venuePath, consignorPrimary, consignorKey, owner?.kind === "organization" ? "organization" : "player", listing.askMinor, item);
+        if (house) {
+          await this.settleTerms(house, consignorPrimary, consignorKey, owner?.kind === "organization" ? "organization" : "player", listing.askMinor, item);
+        }
       } else {
         const ask = listing.askMinor;
         charged = ask;
@@ -537,17 +567,14 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * not a refusal propagates.
      */
     private async settleTerms(
-      venuePath: string | null,
+      house: TermsPayer,
       supplierAccountId: string,
       supplierKey: string,
       supplierKind: "player" | "organization",
       owedMinor: number,
       item: Stuff,
     ): Promise<void> {
-      if (!venuePath || owedMinor <= 0) return;
-      const business = await EmploymentApi.ensureOperatorAt(venuePath);
-      if (!business) return;
-      const account = await EmploymentApi.operatingAccountOf(business);
+      const { business, account, venuePath } = house;
       try {
         await BankingApi.payTerms(
           account,
@@ -555,8 +582,22 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
           Money.of(owedMinor, BankingApi.compactCurrency()),
           `terms: ${item.getPresentation()}`,
         );
+        return;
       } catch (err) {
-        if (!(err instanceof Refusal)) throw err;
+        // ⭐ The buyer has paid: whatever stops the supplier's payment, the
+        // debt is written, never thrown back at a sale that took the money
+        // (money-sweep finalize). A defect that is not a refusal is said
+        // loudly as well.
+        if (!(err instanceof Refusal)) {
+          await DiagnosticApi.record({
+            path: venuePath,
+            severity: "error",
+            message: `supplier-terms payment failed after the sale (written as arrears): ${String(err)}`,
+            stack: err instanceof Error ? (err.stack ?? null) : null,
+          });
+        }
+      }
+      try {
         await ContractApi.writeArrears({
           debtorKey: business.getAccountPath(),
           debtorKind: "business",
@@ -565,7 +606,26 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
           origin: venuePath,
           amountMinor: owedMinor,
         });
+      } catch (err) {
+        await DiagnosticApi.record({
+          path: venuePath,
+          severity: "error",
+          message: `supplier-terms arrears of ${owedMinor} to ${supplierKey} could not be written after the sale: ${String(err)}`,
+          stack: err instanceof Error ? (err.stack ?? null) : null,
+        });
       }
+    }
+
+    /**
+     * The house that pays this counter's supplier, and the account it pays
+     * from — asked before the buyer is charged. `null`: nobody operates the
+     * counter, so nobody can owe the supplier.
+     */
+    private async termsPayer(venuePath: string | null): Promise<TermsPayer | null> {
+      if (!venuePath) return null;
+      const business = await EmploymentApi.ensureOperatorAt(venuePath);
+      if (!business) return null;
+      return { business, account: await EmploymentApi.operatingAccountOf(business), venuePath };
     }
 
     private commissionRate(): number {
