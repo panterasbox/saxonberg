@@ -85,7 +85,7 @@ interface ActRecord {
   commandId: string;
   subjectId: string;
   scope: string;
-  /** The form that signed the line for everyone (`bare` · `handle`), when one did. */
+  /** The form that signed the line (`bare` · `handle` for everyone, `acquainted` per reader), when a channel did. */
   form?: PresentationForm;
   createdAt: number;
   reactions: Map<string, ReactorReaction>;

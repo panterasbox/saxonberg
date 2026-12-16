@@ -59,9 +59,13 @@ function physicalSensorium(actor: Stuff): SenseChannel[] {
   const out: SenseChannel[] = [];
   for (const m of PerceptionApi.sensorium(actor)) {
     const organ = m.getModality();
-    if (physical.has(organ as SenseChannel)) {
-      out.push(organ as SenseChannel);
-    }
+    if (!physical.has(organ as SenseChannel)) continue;
+    const channel = organ as SenseChannel;
+    // ⭐ The body's KIND decides a channel, not its organs (species W3
+    // follow-up): a construct has a mouth and no sense of taste — the same
+    // answer `listen`/`feel`/`smell`/`taste` ask (`senseAnswer`).
+    if (channel !== 'vision' && MixinApi.isPerception(actor) && !actor.senseAnswer(channel).ok) continue;
+    out.push(channel);
   }
   return out;
 }

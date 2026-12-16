@@ -1,0 +1,193 @@
+/**
+ * ⭐⭐ The channel introduction (species W6, D15; the requirements'
+ * *Introducing yourself on a channel*).
+ *
+ *   - a plain post on a channel that permits anonymity signs `acquainted`:
+ *     your name to a reader who knows you, your handle (job, else
+ *     *someone* — never your species) to one who does not;
+ *   - with `social.autoIntroduceChannels` on (the default) the post
+ *     introduces you to each reader who TOOK it — so the first line already
+ *     names you — sourced `channel`; a muted or ignoring reader learns
+ *     nothing, and `--anon` never introduces;
+ *   - a name known only from a channel is still a stranger to the
+ *     *strangers* attention rule (`metInPerson`) until the reader meets the
+ *     speaker in person, introduces themself back, or keeps them as a contact.
+ */
+
+import "../../../test-bootstrap";
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import ChannelCatalogue from '../idea/catalogue/ChannelCatalogue';
+import { Idea } from '../../lib/stuff/Idea';
+import { PropertiedMixin } from '../../lib/stuff/Propertied';
+import { SensorMixin } from '../../lib/message/Sensor';
+import { SubjectSubscriberMixin } from '../../lib/forum/SubjectSubscriber';
+import { BeliefStoreMixin, RECOGNITION } from '../../lib/belief/BeliefStore';
+import { SoulMixin } from '../../lib/social/Soul';
+import { ContactsMixin } from '../../lib/social/Contacts';
+import { NamedMixin } from '../../lib/description/Named';
+import { OrganismMixin } from '../../lib/species/Organism';
+import { EnvironmentMixin } from '../../lib/shell/Environment';
+import Subject from '../../lib/forum/Subject';
+import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { StuffApi } from '../../api/stuff';
+import { PlayerApi } from '../../api/player';
+import { SubjectApi } from '../../api/subject';
+import type { Stuff } from '../../lib/stuff/Stuff';
+import type Avatar from '../../lib/character/Avatar';
+import type { MessageFrame } from '@saxonberg/types';
+
+class Person extends SoulMixin(
+  ContactsMixin(
+    BeliefStoreMixin(
+      EnvironmentMixin(SubjectSubscriberMixin(SensorMixin(PropertiedMixin(OrganismMixin(NamedMixin(Idea)))))),
+    ),
+  ),
+) {
+  public frames: MessageFrame[] = [];
+  private _playerId: string;
+  constructor(playerId = 'p-anon') {
+    super();
+    this._playerId = playerId;
+  }
+  getPlayerId(): string {
+    return this._playerId;
+  }
+  override getIdentityPath(): string {
+    return `/platform/agent/Avatar/${this._playerId}`;
+  }
+  override onMessage(frame: MessageFrame): void {
+    this.frames.push(frame);
+  }
+}
+
+const LOUNGE = new Subject('/home/p1/lounge', { title: 'lounge', surfaces: { 'open-chat': {} } });
+
+let everyone: Avatar[];
+let readers: Set<string>;
+
+function person(playerId: string, name: string): Avatar & Person {
+  const p = makeStuff(() => new Person(playerId)) as unknown as Avatar & Person;
+  p.setName(name);
+  everyone.push(p);
+  readers.add(p.getIdentityPath()!);
+  return p;
+}
+
+function lastLine(p: Person): string {
+  const f = [...p.frames].reverse().find((x) => x.topic === 'speech.channel');
+  return String(f?.body ?? '').replace(/<[^>]+>/g, '');
+}
+
+beforeEach(() => {
+  StuffApi.clearAll();
+  everyone = [];
+  readers = new Set();
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation((s: unknown): s is Avatar => s instanceof Person);
+  vi.spyOn(PlayerApi, 'getAllAvatars').mockImplementation(() => [...everyone]);
+  vi.spyOn(SubjectApi, 'audienceOf').mockImplementation(async (_s: Subject, candidates: readonly Stuff[]) =>
+    candidates.filter((c) => readers.has(c.getIdentityPath() ?? '')),
+  );
+  vi.spyOn(SubjectApi, 'mayPost').mockResolvedValue(null);
+  vi.spyOn(SubjectApi, 'readersWord').mockResolvedValue('public');
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+describe('a plain post introduces its speaker (the default on)', () => {
+  it('⭐ the first line already names the speaker, and the reader knows them after — sourced `channel`', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    await channels.postToChannel(bobalu, LOUNGE, 'Is the bar open?');
+    expect(lastLine(iffy)).toBe('[lounge] Bobalu: Is the bar open?');
+    expect(iffy.recognizes(bobalu)).toBe(true);
+    expect(iffy.recall(RECOGNITION, bobalu.getIdentityPath()!)?.payload.learned).toBe('channel');
+  });
+
+  it('with the setting off, a stranger reads *someone* and learns nothing', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    bobalu.setSetting('social.autoIntroduceChannels', false, bobalu);
+    await channels.postToChannel(bobalu, LOUNGE, 'Is the bar open?');
+    expect(lastLine(iffy)).toMatch(/^\[lounge\] someone: Is the bar open\?$/i);
+    expect(iffy.recognizes(bobalu)).toBe(false);
+  });
+
+  it('⭐ G11 — a reader who knows the speaker reads the name, with the setting off too', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    bobalu.setSetting('social.autoIntroduceChannels', false, bobalu);
+    iffy.learnIdentityOf(bobalu, 'Bobalu');
+    await channels.postToChannel(bobalu, LOUNGE, 'hello');
+    expect(lastLine(iffy)).toBe('[lounge] Bobalu: hello');
+  });
+
+  it('⭐ `--anon` never introduces, and reads *someone*', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    await channels.postToChannel(bobalu, LOUNGE, 'Anyone know when the TPA reopens?', { anonymous: true });
+    expect(lastLine(iffy)).toMatch(/^\[lounge\] someone: Anyone know when the TPA reopens\?$/i);
+    expect(iffy.recognizes(bobalu)).toBe(false);
+  });
+
+  it('⭐ a muted reader learns nothing', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    channels.setSubscription(iffy, LOUNGE, { muted: true });
+    await channels.postToChannel(bobalu, LOUNGE, 'hello');
+    expect(iffy.recognizes(bobalu)).toBe(false);
+  });
+
+  it('⭐ an ignoring reader learns nothing', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    vi.spyOn(iffy, 'ignores').mockImplementation((s: Stuff) => s === bobalu);
+    await channels.postToChannel(bobalu, LOUNGE, 'hello');
+    expect(iffy.recognizes(bobalu)).toBe(false);
+  });
+
+  it('a channel learning never overwrites a meeting', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    iffy.learnIdentityOf(bobalu, 'Bobalu');
+    iffy.forgetField(RECOGNITION, bobalu.getIdentityPath()!, 'knownAs');
+    await channels.postToChannel(bobalu, LOUNGE, 'hello');
+    expect(iffy.recall(RECOGNITION, bobalu.getIdentityPath()!)?.payload.learned).toBe('met');
+  });
+});
+
+describe('⭐ a channel-only name is still a stranger to `notify` (metInPerson)', () => {
+  it('until the reader introduces themself back', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    await channels.postToChannel(bobalu, LOUNGE, 'hello');
+    expect(iffy.recognizes(bobalu)).toBe(true);
+    expect(iffy.metInPerson(bobalu)).toBe(false);
+    // Iffy introduces herself in Bobalu's presence: he now holds a meeting of her.
+    bobalu.learnIdentityOf(iffy, 'Iffy');
+    expect(iffy.metInPerson(bobalu)).toBe(true);
+  });
+
+  it('or meets them in person, or keeps them as a contact', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    const mara = person('p3', 'Mara');
+    await channels.postToChannel(bobalu, LOUNGE, 'hello');
+    iffy.learnIdentityOf(bobalu, 'Bobalu'); // he introduced himself in a room
+    expect(iffy.metInPerson(bobalu)).toBe(true);
+    expect(mara.metInPerson(bobalu)).toBe(false);
+    vi.spyOn(mara, 'keepsContact').mockImplementation((s: Stuff) => s === bobalu);
+    expect(mara.metInPerson(bobalu)).toBe(true);
+  });
+});

@@ -405,6 +405,19 @@ function describeCore(
     return target.handlePhrase().render();
   }
   if (form === 'handle') return target.handlePhrase().render();
+  // ⭐ A plain channel post (species W6, D15): the name to a viewer who
+  // knows them — learned any way, a channel line included — else the
+  // handle. No body is seen, so no hood and no species reach it.
+  if (form === 'acquainted') {
+    if (viewer !== undefined && (viewer.stuffId === target.stuffId || (viewer.getIdentityPath() ?? '') === target.getIdentityPath())) {
+      return describeCore(viewer, target, 'bare');
+    }
+    const known =
+      viewer !== undefined && MixinApi.isBeliefStore(viewer)
+        ? viewer.knownNameOf(target.getIdentityPath() ?? '')
+        : null;
+    return known ?? target.handlePhrase().render();
+  }
 
   const rec = recognitionOf(viewer, target, baseline);
   // ⭐ The gates ran once; a rung read inside this render (a stranger's

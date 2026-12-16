@@ -223,7 +223,9 @@ describe('which — what can I type here (W1)', () => {
         expect(verbs).not.toContain('throw');
         expect(verbs).not.toContain('ring');
       }
-      expect(a.common).toBeUndefined();
+      // ⭐ species W6 (F2): every thing takes a label, so `label` is the one
+      // verb a floor thing and a fixture have in common.
+      expect(a.common?.verbs ?? []).toEqual(['label']);
       expect(a.usual?.verbs).toContain('throw');
     });
 
@@ -231,7 +233,7 @@ describe('which — what can I type here (W1)', () => {
       const n = note();
       ContainmentApi.move(n, me);
       const a = await ask();
-      expect(a.common?.verbs).toEqual(['ring']);
+      expect(a.common?.verbs).toEqual(['ring', 'label']);
     });
 
     it('the census: who contributes throw and ring, and to whom', () => {
@@ -239,7 +241,7 @@ describe('which — what can I type here (W1)', () => {
         CommandApi.collectContributions(ctor, b).map((d) => d.getPrimaryVerb());
       expect(of(Good, 'peers')).not.toContain('throw');
       expect(of(Good, 'peers')).not.toContain('ring');
-      expect(of(Good, 'environment')).toEqual(['ring']);
+      expect(of(Good, 'environment')).toEqual(['ring', 'label']);
       expect(of(Person, 'peers')).not.toContain('throw');
       expect(CommandApi.collectSelfDefs(Person).map((d) => d.getPrimaryVerb())).toContain('throw');
       expect(of(Location, 'environment')).not.toContain('throw');

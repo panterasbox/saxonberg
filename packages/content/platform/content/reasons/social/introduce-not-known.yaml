@@ -1,0 +1,7 @@
+# `introduce <someone or something>` with nothing to tell (species W6): a
+# person whose name you do not know, or a living thing you can neither name
+# nor tell the kind of. The words `introduce` has always said.
+facts:
+  subject: thing
+says: "You don't know {{ subject }} well enough to introduce them."
+topic: act.deed

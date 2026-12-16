@@ -62,18 +62,22 @@ export type Register = (typeof REGISTERS)[number];
  * |---|---|---|
  * | `bare` | the name alone | chat, when anonymity is off |
  * | `handle` | article + the short handle | chat, when anonymity is on |
+ * | `acquainted` | the name if the viewer knows them, else the handle | chat, a plain post where anonymity is permitted |
  * | `concise` | the ordinary identity | act lines, emotes — most prose |
  * | `presence` | + what they are doing | the room survey |
  * | `distinguishing` | + what they are wearing | targeting, disambiguation |
  * | `formal` | the full name, honorific and suffix | profiles, documents |
  *
- * ⚠ `bare` and `handle` consult **no perception gate**: a channel is not
- * looking at you, so a hood does not reach it. That is the whole of the
- * disguise/anonymity split.
+ * ⚠ `bare`, `handle` and `acquainted` consult **no perception gate**: a
+ * channel is not looking at you, so a hood does not reach it. That is the
+ * whole of the disguise/anonymity split. ⭐ `acquainted` (species W6) is a
+ * channel's plain post: it cannot see a body, so a stranger reads the
+ * handle — never a species — and somebody who knows you reads your name.
  */
 export const PRESENTATION_FORMS = [
   'bare',
   'handle',
+  'acquainted',
   'concise',
   'presence',
   'distinguishing',

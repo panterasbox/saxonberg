@@ -165,10 +165,11 @@ describe('the closed vocabularies', () => {
     expect([...REGISTERS]).toEqual(['proper', 'definite', 'indefinite']);
   });
 
-  it('there are exactly six forms', () => {
+  it('there are exactly seven forms (species W6 added `acquainted`)', () => {
     expect([...PRESENTATION_FORMS]).toEqual([
       'bare',
       'handle',
+      'acquainted',
       'concise',
       'presence',
       'distinguishing',

@@ -306,14 +306,11 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     //                        that fails: you always get to speak, and
     //                        the channel decides whether your name
     //                        shows. The controller says so out loud.
-    //   permitted + plain  → `concise`: exactly what every channel did
-    //                        before this field existed, byte-identical.
-    //                        ⚠ Which means a hooded speaker still reads
-    //                        as hooded here — a wart the requirements did
-    //                        not decide, recorded as a follow-up rather
-    //                        than guessed at, because fixing it is a
-    //                        VISIBLE change and this build's bar forbids
-    //                        one.
+    //   permitted + plain  → `acquainted` (species W6, D15): your NAME to
+    //                        a reader who knows you, your handle (job,
+    //                        else *someone* — never your species) to one
+    //                        who does not. A channel sees no body, so a
+    //                        hood does not reach it either way (G11).
     //   permitted + --anon → `handle`: "a weaver". No `stuff-id` on the
     //                        tag, and no speaker ref on the payload.
     // ⚠ The channel's setting is checked FIRST: a forbidding channel
@@ -322,7 +319,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const form: PresentationForm = anonymous
       ? 'handle'
       : channel.permitsAnonymity()
-        ? 'concise'
+        ? 'acquainted'
         : 'bare';
     // ⭐ A subject's chat is named by its PATH on the wire (D21): the
     // channel id, its tag and its reaction scope; its title is what a line
@@ -330,6 +327,16 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const channelId = channel.getPath();
     const channelName = channel.getTitle();
     const audience = await this.audienceFor(channel);
+    // ⭐ A plain post introduces its speaker to the readers who TAKE the
+    // line (D15): the audience is past the mute filter already, and a
+    // reader who ignores the speaker drops a named line in their own
+    // receive path (`Avatar.filterMessage`), so they learn nothing. Done
+    // before each reader's render, so the first line already names them.
+    // `--anon` never introduces (and its delivery is untouched: ignoring
+    // must never unmask an anonymous line by omission).
+    if (opts?.anonymous !== true && MixinApi.isSoul(speaker)) {
+      speaker.introduceOnChannel(audience.filter((a) => !(MixinApi.isContacts(a) && a.ignores(speaker))));
+    }
     const commandId = ExecutionContextApi.getCurrentCommandContext()?.commandId;
     const reactionScope = `channel:${channelId}`;
     const speakerName = Mml.actor(speaker, { form });
@@ -363,10 +370,10 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         commandId,
         subject: speaker,
         scope: reactionScope,
-        // A channel that signs the line one way for everyone says so: a
-        // personal list may name an anonymous speaker by line only when
-        // the line named them (moderation-go-live D25).
-        ...(form !== 'concise' ? { form } : {}),
+        // The channel says how it signed the line: a personal list may
+        // name an anonymous speaker by line only when the line named them
+        // (moderation-go-live D25).
+        form,
       });
     }
 

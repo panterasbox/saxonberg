@@ -2460,7 +2460,9 @@ function listSubjectOfLineImpl(commandId: string): ModerationSubject | Refusal {
     return { ...subject, name: speaker.describeFor(viewer instanceof Stuff ? viewer : undefined, 'bare') };
   }
   if (!(viewer instanceof Stuff) || !MixinApi.isBeliefStore(viewer)) return unknown;
-  if (MixinApi.isDisguisable(speaker) && (speaker.getDisguise()?.masksIdentity ?? false)) return unknown;
+  // A plain channel post (`acquainted`, species W6) saw no body: a hood
+  // did not reach it, so it does not hide the speaker here either.
+  if (info.form !== 'acquainted' && MixinApi.isDisguisable(speaker) && (speaker.getDisguise()?.masksIdentity ?? false)) return unknown;
   const known = viewer.knownNameOf(speaker.getIdentityPath() ?? '');
   return known === null ? unknown : { ...subject, name: known };
 }

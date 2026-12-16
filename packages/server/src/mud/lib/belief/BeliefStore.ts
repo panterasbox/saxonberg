@@ -229,6 +229,33 @@ export interface BeliefPayload {
   encounters?: number;
   /** The game day (game seconds ÷ 86 400) of the last counted encounter. */
   lastEncounterDay?: number;
+  /**
+   * Recognition realm: **how this viewer learned the name** (species W6,
+   * D15) — face to face (`met`), from somebody else (`told`), or from a
+   * channel line (`channel`). Naming reads the same whichever it was; the
+   * *strangers* rule does not ({@link BeliefStore.metInPerson}).
+   */
+  learned?: LearnedHow;
+  /** Recognition realm: who told this viewer, when `learned` is `told` — their identity path. */
+  toldBy?: string;
+}
+
+/**
+ * How a name was learned (species W6) — a CLOSED vocabulary. `met`: the
+ * person introduced themself in your presence (or you named the animal);
+ * `told`: someone else introduced them; `channel`: their first plain post
+ * on a channel you read.
+ */
+export type LearnedHow = 'met' | 'told' | 'channel';
+
+/** What {@link BeliefStore.learnIdentityOf} is told beside the name (species W6). */
+export interface LearnIdentityOptions {
+  /** How the name was learned. Absent: `met` (face to face). */
+  learned?: LearnedHow;
+  /** Who told it — the teller, when `learned` is `told`. */
+  toldBy?: Stuff;
+  /** The kind the teller said it is — a node path of the tree, true or not. */
+  believedKind?: string;
 }
 
 /**
@@ -324,7 +351,20 @@ export interface BeliefStore {
   setRegard(subject: Stuff, value: number): void;
   clearRegard(subject: Stuff): void;
   regardsHeld(): ReadonlyMap<string, number>;
-  learnIdentityOf(subject: Stuff, name: string | null): void;
+  /**
+   * Learn who `subject` is — the ONE write of a name into this viewer's
+   * memory. `opts` say how it was learned (species W6): `met` by default;
+   * a `channel` learning never overwrites a `met` or `told` one.
+   */
+  learnIdentityOf(subject: Stuff, name: string | null, opts?: LearnIdentityOptions): void;
+  /**
+   * ⭐ Has this viewer met `subject` in person (species W6, D15)? A name
+   * learned face to face or told by somebody present, this viewer having
+   * introduced themself to the subject, or the subject on this viewer's
+   * contacts. A name known only from a channel line is not a meeting — the
+   * *strangers* attention rule asks this, not {@link recognizes}.
+   */
+  metInPerson(subject: Stuff): boolean;
   /**
    * ⭐ This listener heard `speaker` assert a beat (tropes D21) — a
    * confession, a slight, a courtesy, named by a dialogue choice. Handed
@@ -702,6 +742,12 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
         if (update.believedKind !== undefined) existing.payload.believedKind = update.believedKind;
         if (update.encounters !== undefined) existing.payload.encounters = update.encounters;
         if (update.lastEncounterDay !== undefined) existing.payload.lastEncounterDay = update.lastEncounterDay;
+        // ⭐ species W6: how the name was learned — the sink computed it.
+        if (update.learned !== undefined) {
+          existing.payload.learned = update.learned;
+          if (update.toldBy !== undefined) existing.payload.toldBy = update.toldBy;
+          else delete existing.payload.toldBy;
+        }
         this._writeThrough(existing);
         return;
       }
@@ -722,6 +768,8 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (update.believedKind !== undefined) payload.believedKind = update.believedKind;
       if (update.encounters !== undefined) payload.encounters = update.encounters;
       if (update.lastEncounterDay !== undefined) payload.lastEncounterDay = update.lastEncounterDay;
+      if (update.learned !== undefined) payload.learned = update.learned;
+      if (update.toldBy !== undefined) payload.toldBy = update.toldBy;
       const record: BeliefRecord = {
         realm,
         referent,
@@ -852,21 +900,39 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
      * records a sighting without a name. Sealed; ungated (P5 parity —
      * the writers span introduce, dialogue auto-introduce and content
      * effects, principals no FromX policy can enumerate).
+     *
+     * ⭐ species W6: a NAME carries how it was learned (`opts.learned`,
+     * `met` by default) and, when told, who told it; a told kind rides
+     * beside it. A channel learning never overwrites a meeting — one post
+     * read must not undo having met somebody.
      */
     @Final
     @Unshadowable
-    public learnIdentityOf(subject: Stuff, name: string | null): void {
+    public learnIdentityOf(subject: Stuff, name: string | null, opts?: LearnIdentityOptions): void {
       const referent = subject.getIdentityPath();
       if (!referent) return;
-      this.know(RECOGNITION, referent, { knownAs: name });
+      const update: BeliefUpdate = { knownAs: name };
+      if (opts?.believedKind !== undefined) update.believedKind = opts.believedKind;
+      const learned = opts?.learned ?? 'met';
+      const prior = this.recall(RECOGNITION, referent)?.payload.learned;
+      const told = learned === 'told' || opts?.believedKind !== undefined;
+      if ((name !== null || told) && !(learned === 'channel' && prior !== undefined && prior !== 'channel')) {
+        update.learned = learned;
+        const teller = opts?.toldBy?.getIdentityPath();
+        if (learned === 'told' && teller) update.toldBy = teller;
+      }
+      this.know(RECOGNITION, referent, update);
       // ⭐ Someone TOLD this listener who they are (tropes D13: `tell`) —
       // only when a name is given and the one acting is the subject:
       // recognition (`name: null`) and a namer naming an animal are not a
       // telling.
       const self = (this as unknown as Stuff).getIdentityPath();
       const acting = ExecutionContextApi.getActor();
+      // A channel line is not a telling in person (species W6): one post
+      // read by a crowd is no acquaintance made with each of them.
       if (
         name !== null &&
+        learned !== 'channel' &&
         self &&
         self !== referent &&
         acting != null &&
@@ -962,6 +1028,22 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
         | { knownAs?: string | null }
         | undefined;
       return record?.knownAs ?? null;
+    }
+
+    /** See {@link BeliefStore.metInPerson}. */
+    public metInPerson(subject: Stuff): boolean {
+      const self = this as unknown as Stuff;
+      const referent = subject.getIdentityPath();
+      if (!referent) return false;
+      const record = this.recall(RECOGNITION, referent);
+      if (record?.knownAs && (record.payload.learned === 'met' || record.payload.learned === 'told')) return true;
+      // You introduced yourself to them: they hold a meeting of you.
+      const own = self.getIdentityPath();
+      if (own && MixinApi.isBeliefStore(subject)) {
+        const theirs = subject.recall(RECOGNITION, own);
+        if (theirs?.knownAs && theirs.payload.learned === 'met') return true;
+      }
+      return MixinApi.isContacts(self) && self.keepsContact(subject);
     }
 
     /** Does this viewer recognize `subject` (a named RECOGNITION record)? */

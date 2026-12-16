@@ -35,6 +35,10 @@ class NotifyHost extends NotifyPolicyMixin(Idea) {
   recognizes(subject: unknown): boolean {
     return subject instanceof Occupant ? subject.recognized : true;
   }
+  // The *strangers* rule's question (species W6).
+  metInPerson(subject: unknown): boolean {
+    return this.recognizes(subject);
+  }
 
   getPlayerId(): string {
     return "viewer";

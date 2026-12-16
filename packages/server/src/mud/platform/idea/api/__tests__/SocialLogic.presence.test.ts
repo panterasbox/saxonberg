@@ -55,6 +55,10 @@ class Viewer extends SensorMixin(NotifyPolicyMixin(Idea)) {
   recognizes(_subject: unknown): boolean {
     return true;
   }
+  // The *strangers* rule's question (species W6).
+  metInPerson(_subject: unknown): boolean {
+    return true;
+  }
 
   public received: MessageFrame[] = [];
   public connected = true;

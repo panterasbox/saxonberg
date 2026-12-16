@@ -27,7 +27,6 @@ import { ArcaneMixin } from '@saxonberg/server/mud/lib/magic/Arcane';
 import { ChargedMixin } from '@saxonberg/server/mud/lib/magic/Charged';
 import { CirculatingMixin } from '@saxonberg/server/mud/lib/residency/Circulating';
 import { IdentifiableMixin } from '@saxonberg/server/mud/lib/identification/Identifiable';
-import { LabelledMixin } from '@saxonberg/server/mud/lib/description/Labelled';
 import { BlessableMixin } from '@saxonberg/server/mud/lib/magic/Blessable';
 import { WearableMixin } from '@saxonberg/server/mud/lib/slot/Wearable';
 import { SlottableMixin } from '@saxonberg/server/mud/lib/slot/Slottable';
@@ -43,9 +42,7 @@ const RingBase = CirculatingMixin(
     SlottableMixin(
       BlessableMixin(
         IdentifiableMixin(
-          LabelledMixin(
-            ChargedMixin(ReservedMixin(ArcaneMixin(DurableMixin(Good)))),
-          ),
+          ChargedMixin(ReservedMixin(ArcaneMixin(DurableMixin(Good)))),
         ),
       ),
     ),

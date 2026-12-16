@@ -31,7 +31,8 @@ import {
 // module `recognizedDefault` pins it per test.
 let recognizedDefault = true;
 class NotifyHost extends BeliefStoreMixin(NotifyPolicyMixin(Idea)) {
-  override recognizes(_subject: Stuff): boolean {
+  // ⭐ species W6: the *strangers* rule asks whether you have MET them.
+  override metInPerson(_subject: Stuff): boolean {
     return recognizedDefault;
   }
 

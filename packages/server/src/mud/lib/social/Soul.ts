@@ -34,6 +34,9 @@ import {
   type SettingsSchemaEntry,
 } from '../shell/Environment';
 import type { Emote } from './Emote';
+import type { ActOutcome, ActRefusal } from '../craft/ActPlan';
+import { GrammarApi } from '../../api/grammar';
+import { ShellApi } from '../../api/shell';
 import { EmoteGrammarRunner } from './EmoteGrammar';
 
 export interface EmoteOptions {
@@ -79,6 +82,57 @@ export interface Soul {
    * name to give.
    */
   introduceSelf(): boolean;
+  /**
+   * ⭐ Say aloud what this body BELIEVES `subject` is (species W6, D15) —
+   * a person by the name you know them by; a creature by its name if it
+   * has one and its kind at the rung you can tell it to; a plant by its
+   * kind. Everyone who perceives you is told, and holds a `told` record
+   * sourced to you — true or not: telling teaches the name, not natural
+   * history. Refuses `introduce-not-known` when you have nothing to tell.
+   */
+  tellOf(subject: Stuff): TellAnswer;
+  /**
+   * ⭐ Your plain post reached `readers` (species W6, D15): with
+   * `social.autoIntroduceChannels` on, each one who does not know you
+   * learns your name, sourced `channel`. The channel calls it with the
+   * readers who ACCEPTED the line (past the mute and the ignore filters).
+   */
+  introduceOnChannel(readers: readonly Stuff[]): void;
+}
+
+/** What `tellOf` answers. */
+export type TellAnswer =
+  | ActOutcome
+  | ActRefusal<'introduce-not-known', { subject: Stuff }>;
+
+/** The contraction a told creature's pronoun takes before its kind. */
+const IS_CONTRACTION: Readonly<Record<string, string>> = { he: "he's", she: "she's", it: "it's", they: "they're" };
+
+/** `he's` / `she's` / `it's` — a person's pronouns, else an animal's sex. */
+function pronounIs(subject: Stuff): string {
+  let pronoun = 'it';
+  if (MixinApi.isGendered(subject)) pronoun = GrammarApi.pronoun(subject);
+  else if (MixinApi.isOrganism(subject)) {
+    const sex = subject.getSex();
+    if (sex === 'male') pronoun = 'he';
+    else if (sex === 'female') pronoun = 'she';
+  }
+  return IS_CONTRACTION[pronoun] ?? `${pronoun} is`;
+}
+
+/** Every perceiver where `teller` stands but the subject is told — `told`, sourced to the teller. */
+function teach(teller: Stuff, subject: Stuff, name: string | null, believedKind: string | null | undefined): void {
+  const env = MixinApi.isContainable(teller) ? teller.getContainer() : null;
+  if (!env) return;
+  for (const listener of MessageApi.getSensors(env)) {
+    if (listener.stuffId === subject.stuffId || listener.stuffId === teller.stuffId) continue;
+    if (!MixinApi.isBeliefStore(listener)) continue;
+    listener.learnIdentityOf(subject, name, {
+      learned: 'told',
+      toldBy: teller,
+      ...(believedKind ? { believedKind } : {}),
+    });
+  }
 }
 
 export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -160,6 +214,15 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
           'somewhere new, so the people there learn your name. Social ' +
           'NPCs (e.g. most bartenders) have this intrinsically via an ' +
           '`introduces` behavior instead of this setting.',
+      },
+      {
+        key: 'social.autoIntroduceChannels',
+        type: SettingTypes.Boolean,
+        default: true,
+        description:
+          'When on, your first plain post on a channel introduces you to ' +
+          'each reader who does not know you yet, so they learn your name. ' +
+          'A post made with --anon never introduces you.',
       },
     ];
 
@@ -251,6 +314,69 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
         }
       }
       return true;
+    }
+
+    tellOf(subject: Stuff): TellAnswer {
+      const actor = this as unknown as Stuff;
+      const notKnown: TellAnswer = { ok: false, reason: 'introduce-not-known', facts: { subject } };
+      // A person: the name you know them by — you can only vouch for that.
+      // ⚠ Keyed on the PERSON (`getIdentityPath()`), as the belief store
+      // writes it — every player shares one lineage.
+      if (MixinApi.isPersona(subject)) {
+        const name = MixinApi.isBeliefStore(actor) ? actor.knownNameOf(subject.getIdentityPath() ?? '') : null;
+        if (!name) return notKnown;
+        MessageApi.scene(actor)
+          .topic('act.deed')
+          .toSelf(Mml.compose`You introduce ${Mml.actor(subject)} as ${name}.`)
+          .toPeers(Mml.compose`${Mml.actor(actor)} introduces ${Mml.actor(subject)} as ${name}.`)
+          .send();
+        teach(actor, subject, name, undefined);
+        return { ok: true, facts: undefined };
+      }
+      if (!MixinApi.isOrganism(subject)) return notKnown;
+      // A living thing: its name is public (G1); its kind is what YOU can
+      // tell it to — a rung read, or a kind the tree does not read (a
+      // plant) by its common name. The floor (*some small animal*) is no kind.
+      const name = MixinApi.isNamed(subject) ? subject.getName() || null : null;
+      const read = subject.rungFor(actor);
+      let kind: string | null = null;
+      let believedKind: string | undefined;
+      if (read !== null && read.how !== 'floor') {
+        kind = read.phrase.render();
+        believedKind = read.node;
+      } else if (read === null) {
+        const common = subject.getCommonNames()[0];
+        if (common) kind = GrammarApi.phrase(common, 'indefinite').render();
+        believedKind = subject.getSpeciesPath() ?? undefined;
+      }
+      if (name === null && kind === null) return notKnown;
+      const said =
+        name === null ? `That's ${kind}.`
+          : kind === null ? `That's ${name}.`
+            : `That's ${name} — ${pronounIs(subject)} ${kind}.`;
+      // What you point at: the thing as you call it, and where it is.
+      const where = MixinApi.isContainable(subject) && subject.getPlacement() !== null ? ` ${subject.whereFor(actor)}` : '';
+      const it = `${subject.handlePhrase(actor).definite()}${where}`;
+      MessageApi.scene(actor)
+        .topic('act.deed')
+        .toSelf(Mml.compose`You point to ${it}. ${Mml.speech(said)}`)
+        .toPeers(Mml.compose`${Mml.actor(actor)} points to ${it}. ${Mml.speech(said)}`)
+        .send();
+      teach(actor, subject, name, believedKind ?? null);
+      return { ok: true, facts: undefined };
+    }
+
+    introduceOnChannel(readers: readonly Stuff[]): void {
+      const actor = this as unknown as Stuff;
+      if (ShellApi.resolveSetting<boolean>(actor, 'social.autoIntroduceChannels') !== true) return;
+      const name = MixinApi.isNamed(actor) ? actor.getName() || null : null;
+      if (!name) return;
+      const self = actor.getIdentityPath();
+      for (const reader of readers) {
+        if (reader.stuffId === actor.stuffId || (self !== null && reader.getIdentityPath() === self)) continue;
+        if (!MixinApi.isBeliefStore(reader) || reader.recognizes(actor)) continue;
+        reader.learnIdentityOf(actor, name, { learned: 'channel' });
+      }
     }
 
     emote(emote: Emote, opts?: EmoteOptions): void {
