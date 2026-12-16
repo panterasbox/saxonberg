@@ -687,6 +687,18 @@ Row-repeats idea 1744.
 `toldBy`; `LabelledMixin` on Thing; the label's rendering (G9); `acquainted`; `social.autoIntroduceChannels`;
 `metInPerson` and the *strangers* rule. *Acceptance:* unit — a muted reader learns nothing; `--anon` never introduces; a
 channel-only name is still a stranger to `notify`. *Commit:* `feat(social): tell, mark, and the channel introduction`.
+✅ **Done** (`1139118053`). `SoulMixin.tellOf` (person → today's third-party lines; creature → name + kind at the
+teller's rung; plant → its common name, the tree not reading plants; the floor is no kind) and
+`introduceOnChannel`; `IntroduceController` is IO and its two worded refusals are rows (`reasons/social/`, reason-rows
+961→960 / 568→566). `learnIdentityOf(…, opts)`: a name defaults to `met`; a `channel` learning never overwrites `met`/`told`;
+a channel learning fires no `tell` beat (one post is no acquaintance with each reader). `metInPerson` = a met/told record,
+the subject holding a `met` record of you (you introduced yourself), or a contact. `acquainted` = the viewer's known name
+(self → bare) else the handle; the reaction ring notes it and moderation's line lookup skips the hood check for it. The
+ignore filter for the introduction is `ContactsMixin.ignores` at the fan-out (delivery unchanged — an anonymous line is
+never dropped by omission); a forbidding channel's plain post introduces too. *He's*: a non-gendered organism's pronoun
+reads its sex (local to `tellOf`; Pilot's row gains `sex: male`). Placement in the line is `whereFor` only when placed.
+Surprise: `label` now shows in every thing's `which` (command-which census updated); `tellOf`'s helpers are module
+functions so `SoulMixin` stays one cluster (mixin-clusters 42). `sense` asks `senseAnswer` per channel (W3 follow-up).
 
 **W7 — the image's data and the client** (D18). `MediaAsset` fields + `ImageRecipe`; the backfill; the projection;
 `InspectionBody.tsx` — own portrait, or none and a chip (`rungFor`'s folk name) that sends `wiki <slug>`; the wiki pages
