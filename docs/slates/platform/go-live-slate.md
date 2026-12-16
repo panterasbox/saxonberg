@@ -595,6 +595,22 @@ the public push**; after it, every such change is a migration of players' data. 
 path move from the path audit ([api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit* — all eight
 designed), **#247** (authorship keyed on the person), the **species binomial renames** (#3), the **personhood flag** — `sentient` splits into the `Sentience` and `Personhood` capabilities (the species decomposition, with #3), and descriptor banks as a document kind.
 
+⭐ **The path audit on the alpha roadmap** — every candidate, where it rides, and its state (the owner, 2026-12-16: *"I wanna make
+sure this is on our alpha roadmap"*; [api-normalization-slate](../tech-debt/api-normalization-slate.md) § *The path audit*):
+
+| candidate | rides | state |
+|---|---|---|
+| forum subjects, boards and channels | the floor | ✅ **built** (merged 2026-12-14) |
+| office holders — the Compact's Speakers; offices under any body | right after the floor | half built (the floor did a body's elected seat) |
+| settings by path — legal parameters | **#7** | to build |
+| votes under what asked them | **#8** | to build |
+| the wiki by path, guild namespaces | **#8** | to build |
+| groups by path | **#8** | to build |
+| court cases under the court's path | **#10** | to build |
+| gigs under their board | **#4** | to build |
+| hires under their organization | **#3** | to build |
+| descriptor banks as a document kind · the blueprints cache deleted | right after the floor | to build |
+
 **Right after the floor merges (small):** **office holders by path** — the Compact's Speakers onto its body as the Guild Master
 did, offices under any body (§ *The path audit* — *Office holders by path*; the half the floor left out of scope) · the small
 paths: **descriptor banks become a document kind**, **the blueprints cache is deleted**.
@@ -618,7 +634,7 @@ Market Street and Saxonberg) · build-3 — **the money audit**, planned, parked
 **Just outside the ten** (swap freely): **show night** (the rundown, the chapter button, the Stream Deck page — wanted for the
 January shows) · **0c, capital for the demo** (bounties, the time deposit, the escrowed raise —
 [capital-allocation-slate](../society/capital-allocation-slate.md)) · screens and C-PAN · account links beyond GitLab
-· the handle and path audits · the Bun runtime · **mixin order** — 6 real constraints, a lint, 119 mechanical reorders, the 18 repeated sets named as bases ([mixin-order-slate](../tech-debt/mixin-order-slate.md)); the owner: *"we'll fit it whenever, probably when we do the CMS work"* · ⭐ **the launch walk**, always last.
+· the handle audit (logic on Ideas you find — the path audit is **in** the list, below) · the Bun runtime · **mixin order** — 6 real constraints, a lint, 119 mechanical reorders, the 18 repeated sets named as bases ([mixin-order-slate](../tech-debt/mixin-order-slate.md)); the owner: *"we'll fit it whenever, probably when we do the CMS work"* · ⭐ **the launch walk**, always last.
 
 #### The launch-world fold's break list (#290, 2026-12-11) — fixed by the build list's #4 and #3
 
