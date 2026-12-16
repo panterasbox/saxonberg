@@ -292,6 +292,14 @@ so where a beat does spend, its *cost* (N3) is read from three resources:
 - **Every beat carries its price:** what was spent, of which resource, against what means, with what
   attention.
 
+⭐ **Intensity, for standing — an option, not built (2026-12-16, the owner musing on *"major and minor versions of one
+trope … or some kind of intensity dial at runtime"*).** Both already exist: a beat's **degree** read by separate tropes
+(*the Small* and *the Great Courtesy*), and every occurrence's **price** — the amount and its share of what the chooser held.
+A Play schedule entry *could* pay by **intensity band** (a gift that cost the giver a real share of what they had pays more
+than a token from a rich player — the widow's mite). For: it rewards sacrifice and stops pocket change buying Play.
+Against: a harder schedule to read, and a lever to argue over. **The alpha schedule pays flat amounts**; intensity bands are
+the Consumer House's to adopt later, from data already recorded.
+
 ### 3.9 The labor plane mints nothing
 
 Out-of-fiction labor — authoring, worldcrafting, governance — is the labor plane (provenance,
