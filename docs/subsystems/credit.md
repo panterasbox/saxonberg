@@ -54,6 +54,14 @@ FLOOR](./banking.md).
 
 ## The ladder
 
+⚠ **The window is SHUT for the alpha** (money-sweep W10; owner,
+2026-12-16: bank credit off) — `reserve.windowOpen: 0`. Rung 1 is the
+rung the window funds, so `bank borrow … --for stock` is refused
+`shut` before any gate is read (worded, until its own line is,
+by the no-rate line), and `BankingApi.windowAdvance` throws if reached.
+The mechanism below is intact; the Governor opens it with `reserve set
+reserve.windowOpen 1`.
+
 A **shop** climbs it; a **person** climbs it the moment they keep a shop
 (a rented stall is one). Every gate is a **read of the borrower's own
 ledger** — nobody judges.
@@ -195,11 +203,17 @@ which is the same twenty zorkmids with a different sentence attached, and
 the sentence is the point: *no labor is ever owed*.
 
 The **standing facility** is the Note's sibling for a house: a business's
-first operating account is advanced `treasury.openingAdvance` at no rate
-(a `loan` row, `rung: opening`), repaid as a share of inflows. ⭐ It is a
-**float, not capital** — fifty, less than one restocking beat — so
-inventory is financed where the ladder puts it. At two thousand no shop
-in the world ever borrowed and the ladder was theater.
+first operating account is advanced **what its own row names**
+(`Business.openingAdvance`, whole zorkmids) at no rate (a `loan` row,
+`rung: opening`), repaid as a share of inflows. ⭐⭐ **Per house, by name
+(money-sweep W10; owner, 2026-12-16):** there is no global dial — a row
+that names none opens on nothing, and each house that gets one is an
+owner ruling somebody can point at. For the alpha only **Dave's Bar**
+names one: 1700, one full restock from an empty rail (its keeper's
+carriage bounties, 1560) plus a weekday's wages (104), derived on the row.
+What happens when it runs out, and the law behind it, are a later MR's.
+(It used to be a global `treasury.openingAdvance` of fifty for every
+house — a float sized to push shops onto the ladder, which is now shut.)
 
 ⚠ **Once, however many ask at once.** A house's account is opened by
 whoever touches it first — a wage at shift end, the keeper's order — and
@@ -385,9 +399,9 @@ refuse), the stamp cleared, and a scene that says the treasury paid.
 
 `reserve.*` — `moneyPerActiveMember`, `windowRatePerYear`, `haircut`,
 `ladder.termsRequired`, `ladder.loansRequired`, `ladder.workingCapitalCap`,
-`repaymentShareMin/Max`, `defaultHorizonGameDays`, `indexBasket` (the
-Governor's, via `reserve set` — and only these). `treasury.*` —
-`arrivalPrincipal`, `noteDischargeGameDays`, `openingAdvance`.
+`repaymentShareMin/Max`, `defaultHorizonGameDays`, `indexBasket`,
+`windowOpen` (the Governor's, via `reserve set` — and only these).
+`treasury.*` — `arrivalPrincipal`, `noteDischargeGameDays`.
 `estate.dormantAfterDays`, `estate.escheatAfterDays`,
 `employment.absenceVacatesAfterDays`. `retail.stockingElasticity`,
 `retail.termsMargin`. `press.indexEditionGameHours`. Every one lives in

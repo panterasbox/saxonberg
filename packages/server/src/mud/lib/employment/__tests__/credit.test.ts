@@ -41,6 +41,8 @@ import { installV1QuantityMarshallers } from "../../persistence/__tests__/quanti
 import {
   installBankingHarness,
   teardownBankingHarness,
+  asModule,
+  DOOR_CALLERS,
 } from "../../banking/__tests__/banking-test-harness";
 // The counter mechanism is kernel substrate; the instanceable twin is
 // the shopkeeping pack's, which the kernel may not import. A local
@@ -162,8 +164,27 @@ describe("the credit ladder", () => {
       [AppSettingKeys.reserveRepaymentShareMin]: "0.1",
       [AppSettingKeys.reserveRepaymentShareMax]: "0.5",
       [AppSettingKeys.reserveDefaultHorizonGameDays]: "30",
+      // The ladder's MECHANISM, with the window open; the alpha ships it
+      // shut (money-sweep W10 — the test below).
+      [AppSettingKeys.reserveWindowOpen]: "1",
     });
     await standUp();
+  });
+
+  it("⭐ the window SHUT (the alpha, money-sweep W10): rung 1 is refused at the door, nothing minted, nothing on the book; the door itself throws", async () => {
+    withRows({ [AppSettingKeys.reserveWindowOpen]: "0" });
+    await BankingApi.mint(bankAccount, zm(1000), "harness");
+    await completeTerms(2);
+    const supply0 = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
+    const refused = await ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 100, rung: 1 });
+    expect(refused).toMatchObject({ ok: false, reason: "shut" });
+    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0);
+    expect(await asSystem(() => ContractApi.instrumentsOf(SHOP))).toEqual([]);
+    expect((await BankingApi.reserveDashboard(BankingApi.compactCurrency())).windowOutstanding).toBe(0);
+    await expect(
+      asModule(DOOR_CALLERS.contractLogic, () => BankingApi.windowAdvance(bankAccount, zm(80), "c-shut")),
+    ).rejects.toThrow(/window is shut/);
+    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0);
   });
   afterEach(() => {
     vi.restoreAllMocks();

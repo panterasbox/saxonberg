@@ -16,11 +16,13 @@ import {
   owe,
   advanceToHour,
   advanceWorldClock,
+  stage,
 } from '../src/harness';
 
 export const DIRTY_REASON =
   'creates characters through char-gen (each signs an Arrival Note that stays on the book), ' +
-  'moves the start location and the Governor\'s Schedule rows and restores them, ' +
+  'moves the start location and the Governor\'s Schedule rows (the window opened) and restores them, ' +
+  'stages the general store\'s opening advance, ' +
   'and appropriates from the treasury — money that stays in the world';
 
 declareFile({
@@ -168,6 +170,14 @@ beforeAll(async () => {
   // small hours, when every rostered hand is off shift and nowhere — the
   // beats this drive fires have nobody to run on.
   await advanceToHour(8);
+  // ⭐ Staged (money-sweep W10): the credit ladder this drive exercises is
+  // SHUT in the alpha (`reserve.windowOpen: 0`, owner 2026-12-16) and no
+  // house but Dave's Bar is lent an opening advance. The mechanism is
+  // intact behind data, so the drive opens the window as the Governor
+  // would and gives the general store (a test fixture) its float by name;
+  // both are put back in afterAll.
+  expectOk(await founder.cmd('reserve set reserve.windowOpen 1'));
+  await stage('/world/terminus/city/general-store/business', 'setOpeningAdvance', 50);
 });
 
 afterAll(async () => {
@@ -177,6 +187,7 @@ afterAll(async () => {
   await founder.cmd('config estate.dormantAfterDays 30');
   await founder.cmd('config estate.escheatAfterDays 180');
   await founder.cmd('config employment.absenceVacatesAfterDays 14');
+  await founder.cmd('reserve set reserve.windowOpen 0');
   a?.close();
   wizard?.close();
   founder?.close();

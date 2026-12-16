@@ -925,6 +925,12 @@ async function windowAdvanceImpl(
   contractId: string,
 ): Promise<void> {
   if (amount.minor <= 0) return;
+  // ⭐ Shut for the alpha (money-sweep W10; owner, 2026-12-16: bank credit
+  // off). The loan's own door (`issueLoan`, rung 1) refuses first, in
+  // words; reaching here with the window shut is a caller's bug, thrown.
+  if (dialNumber(AppSettingKeys.reserveWindowOpen) <= 0) {
+    throw new Error(`BankingLogic.windowAdvance: the reserve's window is shut (reserve.windowOpen) — ${contractId}`);
+  }
   await postTransaction("mint", [
     {
       currency: amount.currency,
@@ -1998,6 +2004,9 @@ async function payWageImpl(
 async function indemnifyImpl(req: IndemnifyRequest): Promise<IndemnifyResult> {
   if (!active()) return { ok: false, reason: "no-persistence" };
   if (req.amount.minor <= 0) return { ok: false, reason: "nothing-owed" };
+  // ⭐ Shut for the alpha (money-sweep W10; owner, 2026-12-16: insurance
+  // payouts off): the house pays no cover, and the verb says so.
+  if (dialNumber(AppSettingKeys.bankingIndemnityOpen) <= 0) return { ok: false, reason: "shut" };
   try {
     const { EmploymentApi } = await import("../../../api/employment");
     if (EmploymentApi.employeesOf(req.housePath).includes(req.payeeKey)) {

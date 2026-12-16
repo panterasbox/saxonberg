@@ -122,6 +122,12 @@ export interface BusinessTrade {
   getCharters(): readonly Charter[];
   /** Does it hold `charter`? */
   isChartered(charter: Charter): boolean;
+  /**
+   * The Treasury's opening advance this house is lent when its account
+   * first opens (whole zorkmids), as its own row states it — 0 when the
+   * row names none, and then it opens on nothing.
+   */
+  getOpeningAdvance(): number;
   /** The wages it owes and could not pay (economic bootstrap D18), oldest first. */
   getPayrollArrears(): readonly PayrollArrear[];
   /** Record a wage it could not pay. */
@@ -210,6 +216,7 @@ export function BusinessMixin<
       banksAt: { persistent: true, authorable: true, authorPicker: 'Template', clock: false }, // not a time — the bank's path
       parLines: { persistent: true, authorable: true },
       charter: { persistent: true, authorable: true },
+      openingAdvance: { persistent: true, authorable: true, clock: false }, // not a time — whole zorkmids
       payrollArrears: { persistent: true },
       openingHours: { persistent: true, authorable: true },
     };
@@ -325,6 +332,32 @@ export function BusinessMixin<
 
     public getCharters(): readonly Charter[] {
       return [...this.charter];
+    }
+
+    /**
+     * ⭐ The Treasury's OPENING ADVANCE to this house, in whole zorkmids
+     * (money-sweep W10; owner, 2026-12-16: *"2 I want only going to dave's
+     * bar … we'll talk about each one individually"*). A 0% loan the
+     * Treasury lends once, when the house's account first opens with no
+     * entries (Treasury Credit Act 3.2), repaid as a share of inflows like
+     * any loan. **Per house, on its own row, by name** — never a global
+     * dial and never a code allowlist: each house that gets one is a
+     * decision somebody can point at. 0 (the default) = none; the house
+     * opens on nothing.
+     */
+    public openingAdvance = 0;
+
+    public getOpeningAdvance(): number {
+      return this.openingAdvance;
+    }
+
+    /** The applier's Phase-1 setter: a negative or non-numeric advance is refused loudly. */
+    public setOpeningAdvance(value: unknown): void {
+      const n = Number(value ?? 0);
+      if (!Number.isInteger(n) || n < 0) {
+        throw new Error(`Business.openingAdvance: '${String(value)}' is not a whole number of zorkmids`);
+      }
+      this.openingAdvance = n;
     }
 
     public isChartered(charter: Charter): boolean {

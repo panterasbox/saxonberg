@@ -458,15 +458,11 @@ suite('Market Street, in the live world', () => {
     await rest(p);
     await toHour(8);
     await rest(stager);
-    // ⭐ Staged (money-sweep W9): the house's money. A fresh world's bar
-    // opens on the Treasury's fifty float and nothing else — no patron has
-    // bought a drink — and by here the runners' ticket (12a) has escrowed
-    // thirty of it, so every flat bounty (24) the keeper posts is refused
-    // ("you can't fund that reward") and 12c's keg (30) cannot be bought.
-    // A recorded appropriation by the founder's Finance seat stands in for
-    // the takings a live bar would have, as the money-sweep drive does.
-    const funded = await say(stager, `treasury appropriate 300 to ${BAR_HOUSE}`);
-    expect(funded.said, funded.said).toMatch(/The Treasury appropriates 300 zorkmids to Dave's Bar/);
+    // ⭐ The house's money is the REAL path (money-sweep W10): the bar's own
+    // row names the Treasury's opening advance (1700 — one full restock
+    // from an empty rail plus a day's wages), lent when its account first
+    // opens. W9 staged an appropriation here because every house then
+    // opened on a fifty float; nothing is staged now.
     // ⚠ Staged by PATH, not `eval … --on mara` (fix round): the first run's
     // `--on mara` found nobody at 08:00 though Mara was live and acting —
     // her own beat posted (the server log) while the stager's reach-scoped
@@ -552,12 +548,9 @@ suite('Market Street, in the live world', () => {
       expect(step.r.status, `${w}: ${step.said.slice(0, 200)}`).toBe('ok');
     }
     expect((await say(p, 'wallet use house')).said).toMatch(/Dave's Bar/);
-    // ⭐ Staged (money-sweep W9): the keg's money. The keeper escrows every
-    // order the house can fund (30 a line), so step 10's appropriation is
-    // spoken for by the time the runner reaches the merchant; a second
-    // recorded appropriation stands in for a live bar's takings.
-    const kegMoney = await say(stager, `treasury appropriate 40 to ${BAR_HOUSE}`);
-    expect(kegMoney.said, kegMoney.said).toMatch(/The Treasury appropriates 40 zorkmids to Dave's Bar/);
+    // The keg's money is the house's own (money-sweep W10): the opening
+    // advance covers a full restock with a margin, and the keg is bought
+    // out of the margin — nothing staged.
     const { r: bought, said: keg } = await say(p, 'buy ale');
     note('12c', `keg: ${keg.slice(0, 160)}`);
     expect(bought.status, keg).toBe('ok');

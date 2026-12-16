@@ -226,6 +226,26 @@ data:
   # Where the house banks (an authored fact — Terms/fees follow it).
   # v1: Goodkin, the one real branch; a rival bank is one edit away.
   banksAt: goodkin
+  # ⭐⭐ The Treasury's OPENING ADVANCE to this house — the only one in the
+  # realm (money-sweep W10; owner, 2026-12-16: *"2 I want only going to
+  # dave's bar … give dave's bar whatever funds it needs to operate"*). A
+  # 0% loan lent once when the house's account first opens, repaid as a
+  # share of every sale like any loan (Treasury Credit Act 3.2). Whole
+  # zorkmids. Every other house names none and opens on nothing until the
+  # owner rules on it by name.
+  #
+  # Sized from the bar's own books, below: ONE FULL RESTOCK from an empty
+  # rail plus a day's wages.
+  #  - the restock: Mara's `restocks` beat posts one carriage bounty per
+  #    short par line — 44 flat lines at the duty's `reward: 30` (goods
+  #    plus carriage) = 1320, and the two kegs by the litre, 60 L × 2 =
+  #    120 each = 240 → 1560 escrowed when the rail is empty, as a fresh
+  #    realm boots it;
+  #  - the margin: a weekday's bartender wages, 26 rostered hours × 4 =
+  #    104 (Dave and the head-bartender seat draw none).
+  # 1560 + 104 = 1664, rounded up → 1700. When it runs out, and the law
+  # behind it, are a later MR's (money-integrity-slate).
+  openingAdvance: 1700
   operatingLocations:
     - /world/lounge/place/bar
     # ⚠ AFTER the room: index 0 is where the house stands its people.

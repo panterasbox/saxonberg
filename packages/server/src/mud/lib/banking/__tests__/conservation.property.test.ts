@@ -395,11 +395,27 @@ const OPERATIONS: Record<string, Operation> = {
       await asGovernor(DOOR_CALLERS.retireController, () => BankingApi.retire(from, zm(n), "property"));
       return -n;
     }),
-  windowAdvance: async (w, rand) => {
+  // ── W10: the window is shut for the alpha — its door refuses, mints nothing ──
+  "windowAdvance (shut)": async (w, rand) => {
     const n = amountFrom(rand);
     const to = w.bare[Math.floor(rand() * w.bare.length)]!;
-    await asModule(DOOR_CALLERS.contractLogic, () => BankingApi.windowAdvance(to, zm(n), "c-property"));
-    return n;
+    await expect(
+      asModule(DOOR_CALLERS.contractLogic, () => BankingApi.windowAdvance(to, zm(n), "c-property")),
+    ).rejects.toThrow(/window is shut/);
+    return 0;
+  },
+  // ── W10: the tariff indemnity is shut — the house pays nothing, says why ──
+  "indemnify (shut)": async (w, rand) => {
+    const [from, to] = rand() < 0.5 ? [DAVE, IFFY] : [IFFY, DAVE];
+    const paid = await BankingApi.indemnify({
+      houseAccountId: w.people[from]!,
+      housePath: "/test/property/house",
+      payeeKey: to,
+      amount: zm(amountFrom(rand)),
+      memo: "cover: property",
+    });
+    expect(paid).toEqual({ ok: false, reason: "shut" });
+    return 0;
   },
   windowRepay: async (w, rand) => {
     // ⭐ W5 (Q4): clamped to what the bank holds, and it SAYS what it drained

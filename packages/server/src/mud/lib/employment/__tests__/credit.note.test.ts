@@ -109,10 +109,12 @@ function standUpBank(charter: boolean): BusinessEntity {
   return bank;
 }
 
-function standUpShop(): BusinessEntity {
+function standUpShop(openingAdvance = 0): BusinessEntity {
   const shop = makeStuffAtPath(() => {
     const b = new BusinessEntity();
     b.banksAt = "goodkin";
+    // ⭐ The advance is the house's own row's (money-sweep W10) — none by default.
+    b.setOpeningAdvance(openingAdvance);
     b.operatingLocations = [SHOP_COUNTER];
     b.positions = [{ key: "keeper", label: "keeping", wageRate: 10 }];
     return b;
@@ -143,7 +145,6 @@ describe("the Arrival Note and the standing facility", () => {
       [AppSettingKeys.reserveMoneyPerActiveMember]: "1000",
       [AppSettingKeys.treasuryArrivalPrincipal]: "20",
       [AppSettingKeys.treasuryNoteDischargeGameDays]: "30",
-      [AppSettingKeys.treasuryOpeningAdvance]: "500",
       [AppSettingKeys.reserveLadderLoansRequired]: "0",
       [AppSettingKeys.reserveLadderWorkingCapitalCap]: "500",
       [AppSettingKeys.reserveRepaymentShareMin]: "0.1",
@@ -285,9 +286,20 @@ describe("the Arrival Note and the standing facility", () => {
     expect((await asSystem(() => ContractApi.contractById(issued.contractId)))?.state).toBe("settled");
   });
 
-  it("⭐ the standing facility: a business's first account is funded by a 0% loan from the treasury, once", async () => {
+  it("⭐ a house whose row names no opening advance opens on NOTHING (money-sweep W10)", async () => {
     standUpBank(true);
     const shop = standUpShop();
+    const account = await EmploymentApi.operatingAccountOf(shop);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(0);
+    expect(await asSystem(() => ContractApi.instrumentsOf(SHOP))).toEqual([]);
+    expect((await ContractApi.treasuryPaper(BankingApi.compactCurrency())).openingAdvancesOwed).toBe(0);
+    // Asked again, still nothing: no global dial stands behind it.
+    expect(await ContractApi.openingAdvance(SHOP)).toMatchObject({ ok: false, reason: "no-facility" });
+  });
+
+  it("⭐ the standing facility: a business's first account is funded by a 0% loan from the treasury, once — sized by its own row", async () => {
+    standUpBank(true);
+    const shop = standUpShop(500);
     const supply0 = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const account = await EmploymentApi.operatingAccountOf(shop);
     // In hundredths: the dials say 500 and 1000 zorkmids (D14).
@@ -320,7 +332,7 @@ describe("the Arrival Note and the standing facility", () => {
 
   it("⭐ three asks in the same tick still advance ONCE (sugar drive: a house took three)", async () => {
     standUpBank(true);
-    const shop = standUpShop();
+    const shop = standUpShop(500);
     const [account] = await Promise.all([
       EmploymentApi.operatingAccountOf(shop),
       EmploymentApi.operatingAccountOf(shop),
@@ -332,7 +344,7 @@ describe("the Arrival Note and the standing facility", () => {
 
   it("⭐ a wage the house cannot cover is REFUSED onto the book with the worker as creditor; the next settlement pays arrears first", async () => {
     standUpBank(true);
-    withRows({ [AppSettingKeys.treasuryOpeningAdvance]: "0", [AppSettingKeys.reserveLadderLoansRequired]: "1" });
+    withRows({ [AppSettingKeys.reserveLadderLoansRequired]: "1" });
     const shop = standUpShop();
     const account = await EmploymentApi.operatingAccountOf(shop);
     await BankingApi.mint(account, zm(12), "harness");
@@ -358,7 +370,6 @@ describe("the Arrival Note and the standing facility", () => {
   it("⭐⭐ the unpaid hand: works on past one refusal, walks off past the stand and SAYS so, and the seat opens (sugar D10)", async () => {
     standUpBank(true);
     withRows({
-      [AppSettingKeys.treasuryOpeningAdvance]: "0",
       [AppSettingKeys.reserveLadderLoansRequired]: "1",
       [AppSettingKeys.employmentUnpaidStandGameDays]: "3",
     });
@@ -391,7 +402,6 @@ describe("the Arrival Note and the standing facility", () => {
   it("⭐ a hand nobody is standing near is LOADED to decide — not skipped (sugar drive 7: the island estate)", async () => {
     standUpBank(true);
     withRows({
-      [AppSettingKeys.treasuryOpeningAdvance]: "0",
       [AppSettingKeys.reserveLadderLoansRequired]: "1",
       [AppSettingKeys.employmentUnpaidStandGameDays]: "3",
     });
@@ -419,7 +429,7 @@ describe("the Arrival Note and the standing facility", () => {
 
   it("with a working-capital line earned, a short house DRAWS and pays", async () => {
     const bank = standUpBank(true);
-    withRows({ [AppSettingKeys.treasuryOpeningAdvance]: "0", [AppSettingKeys.reserveLadderLoansRequired]: "0" });
+    withRows({ [AppSettingKeys.reserveLadderLoansRequired]: "0" });
     const shop = standUpShop();
     const account = await EmploymentApi.operatingAccountOf(shop);
     const bankAccount = await EmploymentApi.operatingAccountOf(bank);

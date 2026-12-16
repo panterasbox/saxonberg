@@ -1508,7 +1508,8 @@ function clampShare(posted: number): number {
  * own balance, then presents the paper at the window and is advanced
  * `(1 − h) × principal` back — so the bank need only hold the haircut
  * share. Rung 2 (working capital): from the bank's own balance only,
- * unsecured, bounded by the Schedule's cap.
+ * unsecured, bounded by the Schedule's cap. ⚠ Rung 1 is refused
+ * `shut` while `reserve.windowOpen` is 0 (the alpha's setting).
  */
 async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
   if (!active()) return { ok: false, reason: "offline", detail: "" };
@@ -1546,6 +1547,12 @@ async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
   let security: CreditSecurity = { kind: "none" };
   let windowAdvanceMinor = 0;
   if (rung === 1) {
+    // ⭐ The window is shut for the alpha (money-sweep W10; owner,
+    // 2026-12-16: bank credit off) — rung 1 is the rung the window funds,
+    // so a shut window refuses it at the door, before any gate is read.
+    if (dial(AppSettingKeys.reserveWindowOpen, 0) <= 0) {
+      return { ok: false, reason: "shut", detail: counter.getBank() };
+    }
     const need = Math.max(0, Math.floor(dial(AppSettingKeys.reserveLadderTermsRequired, 3)));
     const have = await completedTermsOf(borrowerAccount);
     if (have < need) {
@@ -1650,6 +1657,8 @@ async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
  * ADVANCE — a 0% loan from the Treasury on its first account, secured by
  * that account, repaid as a share of inflows like any loan. Refused (a
  * value) when the treasury cannot cover it. Idempotent per borrower.
+ * ⭐ Sized by the house's own row (`openingAdvance`, money-sweep W10): a
+ * house whose row names none is refused `no-facility` and opens on nothing.
  */
 async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult> {
   if (!active()) return { ok: false, reason: "offline", detail: "" };
@@ -1661,8 +1670,10 @@ async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult>
   const borrowerKey = business.getAccountPath();
   const already = (await ContractRecord.findOpenByIssuer(borrowerKey, "loan")).some((r) => r.terms?.rung === "opening");
   if (already) return { ok: false, reason: "already-advanced", detail: borrowerKey };
-  // The dial is whole zorkmids; the principal is minor (D14).
-  const principalMinor = BankingApi.money(Math.floor(dial(AppSettingKeys.treasuryOpeningAdvance, 0))).minor;
+  // ⭐ The house's OWN row says what it is advanced (money-sweep W10; owner,
+  // 2026-12-16) — whole zorkmids; the principal is minor (D14). None = no
+  // facility: the house opens on nothing.
+  const principalMinor = BankingApi.money(business.getOpeningAdvance()).minor;
   if (principalMinor <= 0) return { ok: false, reason: "no-facility", detail: "" };
   const currency = BankingApi.compactCurrency();
   await BankingApi.reconcilePerpetual(currency);

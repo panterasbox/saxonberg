@@ -1553,7 +1553,10 @@ why a role fielded by a body that does not trade (a watch) states its
   `Business.charter: [bank]` marks the one chartered lender.
 - **The opening advance**: `operatingAccountOf` asks
   `ContractApi.openingAdvance(businessPath)` on a history-less account — a
-  0% loan of `treasury.openingAdvance` (a FLOAT, fifty) from the treasury.
+  0% loan from the treasury of what the house's OWN row names
+  (`openingAdvance`, whole zorkmids; none = it opens on nothing). Only
+  Dave's Bar names one for the alpha (money-sweep W10) — see
+  [credit.md](./credit.md).
 - **`Business.getAccountPath()` and `Organization.getOrganizationPath()`
   read the IDENTITY path** (a content row's template path; a minted
   business's own — the rented stall), and the employment-record write

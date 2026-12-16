@@ -325,7 +325,9 @@ function coverWords(cover: CoverOutcome): string {
       ? 'The house does not pay its own people for their own washing.'
       : cover.reason === 'no-account'
         ? `The house owes you ${money(cover.amount)} — you have no account to be paid into.`
-        : cover.reason === 'no-house'
+        : // ⚠ `shut` (the indemnity off for the alpha, money-sweep W10) borrows
+          // the nearest shipped line until its own is worded — a product gap.
+          cover.reason === 'no-house' || cover.reason === 'shut'
           ? 'The house owes you for it, and says so.'
           : `The house owes you ${money(cover.amount)}, and has not got it.`;
 }

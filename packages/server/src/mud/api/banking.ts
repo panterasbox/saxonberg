@@ -162,7 +162,7 @@ export type IndemnifyResult =
   | { ok: true }
   | {
       ok: false;
-      reason: "self-dealing" | "house-short" | "no-account" | "nothing-owed" | "no-persistence";
+      reason: "self-dealing" | "house-short" | "no-account" | "nothing-owed" | "no-persistence" | "shut";
     };
 
 /**
@@ -320,7 +320,8 @@ export class BankingApi {
    * ⭐ The window — lane one: a chartered bank presents secured paper and
    * receives `amount` (the principal already cut by the haircut) as a
    * `mint` into its account, category `window`, memo the contract. The
-   * contract face is the only caller.
+   * contract face is the only caller. ⚠ Throws while the window is shut
+   * (`reserve.windowOpen` 0 — the alpha's setting); the loan refuses first.
    */
   @CallSecurity(FromContractLogic)
   public static async windowAdvance(
@@ -727,8 +728,9 @@ export class BankingApi {
    * ⭐ A house pays a customer for what it ruined (cleanliness D26) — the
    * laundress's posted cover; named generically so a warranty or an
    * insurer inherits it. Refused, in a reason, when the payee holds a seat
-   * at the paying house (self-dealing), the house is short, or the payee
-   * has no account.
+   * at the paying house (self-dealing), the house is short, the payee
+   * has no account, or the indemnity is shut (`banking.indemnityOpen`, 0
+   * for the alpha — `shut`).
    */
   public static async indemnify(req: IndemnifyRequest): Promise<IndemnifyResult> {
     return logic().indemnify(req);

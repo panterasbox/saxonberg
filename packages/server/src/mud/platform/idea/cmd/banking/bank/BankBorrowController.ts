@@ -50,7 +50,10 @@ export default class BankBorrowController extends BankControllerBase {
       const why =
         result.reason === "ladder-gate"
           ? `${bank.getBank()} refuses: ${result.detail}.`
-          : result.reason === "no-lending-terms"
+          : // ⚠ `shut` — the window (bank credit off for the alpha, money-sweep
+            // W10) borrows the nearest shipped line until its own is
+            // worded — a product gap.
+            result.reason === "no-lending-terms" || result.reason === "shut"
             ? `${bank.getBank()} posts no loan rate — it does not lend.`
             : result.reason === "not-chartered"
               ? `${bank.getBank()} holds no bank charter — it may not lend.`

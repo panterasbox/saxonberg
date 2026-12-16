@@ -66,6 +66,7 @@ import {
   SHOP,
   realMsFor,
   owe,
+  stage,
 } from '../src/harness';
 
 
@@ -232,7 +233,7 @@ suite.skip('the hundredth', () => {
 
   // ── 2 ───────────────────────────────────────────────────────────────────
   // pace: instant · staged (`arrive` is char-gen's `embody confirm` act)
-  it('step 2 — the Arrival Note is twenty zorkmids; a new house opens on the opening advance of 50', async () => {
+  it('step 2 — the Arrival Note is twenty zorkmids; a new house opens on nothing, and on its own advance once it names one', async () => {
     let s = await at(KEEPER, BANK);
     await arrive(s);
     const wallet = await say(s, 'wallet');
@@ -250,8 +251,16 @@ suite.skip('the hundredth', () => {
     log('stall rent', rented);
     expect(rented).toMatch(/You rent a stall on the square/);
     expect(await say(s, 'bank')).toMatch(/^Your balance is 15 zorkmids\.$/);
-    // The house's first paid act opens its account — on the Treasury's
-    // standing advance (`treasury.openingAdvance: 50`).
+    // The house's first paid act opens its account — on NOTHING (money-sweep
+    // W10): only Dave's Bar's row names a Treasury opening advance, and a
+    // stall's house names none, so the first draw is refused.
+    const refused = await say(s, 'house draw 1');
+    log('house draw 1 (no advance)', refused);
+    expect(refused).toMatch(/The business can't cover that draw\./);
+    // ⭐ Staged: the stall's own advance, as an owner ruling by name would
+    // set it on the house — the account still has no entries, so the next
+    // paid act takes it through the real path.
+    await stage(await stallOf(KEEPER), 'setOpeningAdvance', 50);
     const drew = await say(s, 'house draw 1');
     log('house draw 1', drew);
     expect(drew).toMatch(/^You draw 1 zorkmid from the business into your own account/);
