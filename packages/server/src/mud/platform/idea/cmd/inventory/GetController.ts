@@ -21,6 +21,7 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { Carrying, ReadiedOutcome } from '../../../../lib/slot/Carrying';
 import type { Container } from '../../../../lib/spatial/Container';
 import { ContainmentApi, ContainmentError } from '../../../../api/containment';
+import { Refusal } from '../../../../lib/errors';
 import { StackableApi, type ApplyQuantityResult } from '../../../../api/stackable';
 import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
@@ -663,8 +664,7 @@ export default class GetController extends CommandController<GetModel> {
         ? ((err.facts as { said?: string } | undefined)?.said ?? '')
         : '';
       if (said === '') throw err;
-      context.note({ kind: 'controller-rejected', reason: 'refused-by-container', detail: said });
-      MessageApi.scene(giver).topic('sense.survey').toSelf(Mml.fromMarkup(said)).send();
+      this.refuse(context, new Refusal('refused-by-container', { said }));
       return false;
     }
     const merged = operand.isDestroyed();

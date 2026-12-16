@@ -254,13 +254,11 @@ describe('GetController — bareword path (no quantity)', () => {
     const ctx = makeContext(giver, loc);
     await TestHarnessApi.actAs(ctx.commandGiver, () => controller.execute(makeModel(makeResult([sword], 'sword')), ctx));
     expect(sword.getContainer()).toBe(till);
-    expect(ctx.getNotes()).toContainEqual(
-      expect.objectContaining({
-        kind: 'controller-rejected',
-        reason: 'refused-by-container',
-        detail: 'The till is secured — withdraw through the teller.',
-      }),
-    );
+    // Refused through the `refused-by-container` row, which says the
+    // container's own sentence.
+    const refused = ctx.getNotes().find((n) => (n as { reason?: string }).reason === 'refused-by-container');
+    expect(refused).toBeDefined();
+    expect(JSON.stringify(refused)).toContain('The till is secured — withdraw through the teller.');
   });
 
   // ⭐ `get crock from kiln`: only what is in the named source is taken.
