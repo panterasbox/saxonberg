@@ -2,7 +2,7 @@
 
 > **Status: DESIGNING** — captured 2026-12-16, in the *Standing — Make and Play* requirements conversation.
 > **Maturity:** sketched · 2026-12-16
-> **Left:** the verbs · the invoice · counters and withdrawal · what `give` and `pay` become · NPCs as a side · how it
+> **Left:** seats and gigs on one substrate · the verbs · the invoice · counters and withdrawal · what `give` and `pay` become · NPCs as a side · how it
 > carries auctions and barter ([auction-slate](./auction-slate.md), [markets-slate](./markets-slate.md))
 > **Size:** a build of its own, or joined to whichever build sequences it first — decided after the requirements list is
 > worked through (the owner, 2026-12-16)
@@ -66,6 +66,33 @@ trusting a stranger with no record.
 *The Gift* reads **matched gifts only**. Today a lone `pay` writes a `give` beat and so pays *the Gift* — a defect; it
 stops. *Standing a Round* is a gift to three or more people in a sitting, so it reads matched gifts too. The rest of the
 Play schedule does not depend on it.
+
+## ⭐⭐ Seats, gigs and loans are one agreement with terms (2026-12-16) **[DECIDED — the owner]**
+
+The owner, on `job quit` beside `job abandon`: *"we should be using different nouns if they mean different things … is a
+gig and a job really different things? or should they only differ by contract terms? and then if that's true, it's the
+contract that dictates the trope that fires here not the verb."* And on timing: *"we need to do all of this now because
+once the players learn one system it becomes very hard to change."*
+
+1. **One thing — an agreement — whose terms differ.** The docs already say it (contract.md: *"gig and employment are two
+   shapes of one work system"*; employment.md: a wage is *"pay for holding a maintain clause"*, every business model
+   *"terms on the arrangement"*); the code still keeps two substrates (positions, shifts and the roster; contract records
+   for gigs, loans and escrow), which is why two verb families share one noun.
+
+   | agreement | its term | ending it early |
+   |---|---|---|
+   | a seat (bartender, constable) | hold it while you want; paid for time | **ends** — never a breach; quitting stays free |
+   | a gig (the market run) | deliver this by then | walking away **breaches** |
+   | a loan | repay this by then | defaulting **breaches** |
+
+2. **The trope reads the agreement, never the verb.** *The Broken Promise* already fires on the contract record's
+   `breached` event (from an abandon, an expiry, a defaulted loan). What creates debt is **what the terms call a
+   breach**.
+3. ⭐ **A missed deadline lapses by default** — no breach, no debt. It blocks the impossible-job trap (an issuer posting
+   work nobody can finish to grind claimers' standing down). An issuer who wants a deadline to bind writes it into the
+   terms, and the claimer sees it before accepting.
+4. **Nouns and verbs are designed once, for agreements** — not separately for jobs and gigs; different things get
+   different nouns.
 
 ## Open — to design, one at a time
 
