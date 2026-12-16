@@ -8,7 +8,8 @@
  *   - with `social.autoIntroduceChannels` on (the default) the post
  *     introduces you to each reader who TOOK it — so the first line already
  *     names you — sourced `channel`; a muted or ignoring reader learns
- *     nothing, and `--anon` never introduces;
+ *     nothing (muted, ignoring or blocking), and `--anon` never introduces;
+ *   - the speaker opens the line, so a handle reads capitalized.
  *   - a name known only from a channel is still a stranger to the
  *     *strangers* attention rule (`metInPerson`) until the reader meets the
  *     speaker in person, introduces themself back, or keeps them as a contact.
@@ -113,7 +114,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
     const iffy = person('p2', 'Iffy');
     bobalu.setSetting('social.autoIntroduceChannels', false, bobalu);
     await channels.postToChannel(bobalu, LOUNGE, 'Is the bar open?');
-    expect(lastLine(iffy)).toMatch(/^\[lounge\] someone: Is the bar open\?$/i);
+    expect(lastLine(iffy)).toBe('[lounge] Someone: Is the bar open?');
     expect(iffy.recognizes(bobalu)).toBe(false);
   });
 
@@ -132,7 +133,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     await channels.postToChannel(bobalu, LOUNGE, 'Anyone know when the TPA reopens?', { anonymous: true });
-    expect(lastLine(iffy)).toMatch(/^\[lounge\] someone: Anyone know when the TPA reopens\?$/i);
+    expect(lastLine(iffy)).toBe('[lounge] Someone: Anyone know when the TPA reopens?');
     expect(iffy.recognizes(bobalu)).toBe(false);
   });
 
@@ -151,6 +152,26 @@ describe('a plain post introduces its speaker (the default on)', () => {
     const iffy = person('p2', 'Iffy');
     vi.spyOn(iffy, 'ignores').mockImplementation((s: Stuff) => s === bobalu);
     await channels.postToChannel(bobalu, LOUNGE, 'hello');
+    expect(iffy.recognizes(bobalu)).toBe(false);
+  });
+
+  it('⭐ a blocking reader learns nothing — and still receives the line', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    vi.spyOn(iffy, 'blocks').mockImplementation((s: Stuff) => s === bobalu);
+    await channels.postToChannel(bobalu, LOUNGE, 'hello');
+    expect(iffy.recognizes(bobalu)).toBe(false);
+    expect(lastLine(iffy)).toBe('[lounge] Someone: hello');
+  });
+
+  it('⭐ a blocking reader of an anonymous line receives it as everyone does', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const bobalu = person('p1', 'Bobalu');
+    const iffy = person('p2', 'Iffy');
+    vi.spyOn(iffy, 'blocks').mockImplementation((s: Stuff) => s === bobalu);
+    await channels.postToChannel(bobalu, LOUNGE, 'psst', { anonymous: true });
+    expect(lastLine(iffy)).toBe('[lounge] Someone: psst');
     expect(iffy.recognizes(bobalu)).toBe(false);
   });
 

@@ -9,7 +9,7 @@ import type { PresentationForm } from '../../../lib/description/NounPhrase';
 import type { Sensor } from '../../../lib/message/Sensor';
 import type { Perception } from '../../../lib/perception/Perception';
 import { MixinApi } from '../../../api/mixin';
-import type { RefKind, RungRead } from '../../../lib/stuff/Stuff';
+import type { RefKind, RungRead, Telling } from '../../../lib/stuff/Stuff';
 import type Species from '../../../lib/species/Species';
 import type { FieldMark } from '../../../lib/species/FieldMark';
 import type { TreeNode } from '../../../lib/species/FieldMarked';
@@ -877,6 +877,51 @@ function rungReadImpl(viewer: Stuff, target: Stuff, gatePassed = false): RungRea
   return told?.read ?? walkChain(viewer, target, figureSeen);
 }
 
+/** The contraction a told creature's pronoun takes before its kind. */
+const IS_CONTRACTION: Readonly<Record<string, string>> = { he: "he's", she: "she's", it: "it's", they: "they're" };
+
+/** `he's` / `she's` / `it's` — a gendered body's pronoun, else an organism's sex. */
+function pronounIs(subject: Stuff): string {
+  let pronoun = 'it';
+  if (MixinApi.isGendered(subject)) pronoun = GrammarApi.pronoun(subject);
+  else if (MixinApi.isOrganism(subject)) {
+    const sex = subject.getSex();
+    if (sex === 'male') pronoun = 'he';
+    else if (sex === 'female') pronoun = 'she';
+  }
+  return IS_CONTRACTION[pronoun] ?? `${pronoun} is`;
+}
+
+/**
+ * ⭐ What `teller` says a living thing is (species W6, D15; `SoulMixin.tellOf`):
+ * its name is public (G1); its kind is what the TELLER can tell it to — the
+ * rung read, or for a tree the read does not reach (a plant) its common
+ * name. The floor (*some small animal*) is no kind. A person is not told
+ * this way (by name only — the soul's own belief read).
+ */
+function tellingImpl(teller: Stuff, subject: Stuff): Telling | null {
+  if (MixinApi.isPersona(subject) || !MixinApi.isOrganism(subject)) return null;
+  const name = MixinApi.isNamed(subject) ? subject.getName() || null : null;
+  // The object's own read (`rungFor`) — what the teller would see on `look`.
+  const read = subject.rungFor(teller);
+  let kind: string | null = null;
+  let believedKind: string | null = null;
+  if (read !== null && read.how !== 'floor') {
+    kind = read.phrase.render();
+    believedKind = read.node;
+  } else if (read === null) {
+    const common = subject.getCommonNames()[0];
+    if (common) kind = GrammarApi.phrase(common, 'indefinite').render();
+    believedKind = subject.getSpeciesPath() ?? null;
+  }
+  if (name === null && kind === null) return null;
+  const said =
+    name === null ? `That's ${kind}.`
+      : kind === null ? `That's ${name}.`
+        : `That's ${name} — ${pronounIs(subject)} ${kind}.`;
+  return { name, said, believedKind };
+}
+
 const VIEWERLESS: Recognition = { kind: 'viewerless' };
 
 /**
@@ -1129,5 +1174,13 @@ export class RecognitionLogic extends ApiLogic {
    */
   public warmRungRead(): Promise<void> {
     return warmKnownBySight();
+  }
+
+  /**
+   * The `tellingOf` face (species W6; `SoulMixin.tellOf`) — what this
+   * teller calls a living thing aloud. Same aperture as `rungOf`.
+   */
+  public tellingOf(teller: Stuff, subject: Stuff): Telling | null {
+    return SecurityApi.projectAcross(teller, subject, () => tellingImpl(teller, subject), this);
   }
 }

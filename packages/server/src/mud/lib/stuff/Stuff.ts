@@ -166,6 +166,20 @@ export interface RungRead {
 }
 
 /**
+ * ⭐ What a teller says a living thing (not a person) IS when they point it
+ * out (species W6, `SoulMixin.tellOf`) — worked out by the recognition face
+ * at the teller's own read: its `name` if it has one, its kind at the rung
+ * the teller can tell (a plant by its common name), and `said`, the line
+ * aloud (*That's Pilot — he's a lambret.*). `believedKind` is the node the
+ * listeners are told; `null` at the floor (*some small animal* is no kind).
+ */
+export interface Telling {
+  name: string | null;
+  said: string;
+  believedKind: string | null;
+}
+
+/**
  * The recognition engine's face — registered by
  * `BootstrapManager.installFrameworkWiring` (the registry-class-handoff
  * pattern: `RecognitionLogic` extends `Idea` extends `Stuff`, so a
@@ -205,6 +219,12 @@ export interface RecognitionFace {
   rungOf(viewer: Stuff, target: Stuff): RungRead | null;
   /** Read what the rung read needs that loads on use (the realm's list) — a look's preload. */
   warmRungRead(): Promise<void>;
+  /**
+   * ⭐ What `teller` says `subject` is when pointing it out (species W6) —
+   * `null` for a person (told by name, not by this), a thing that is not
+   * alive, or one the teller has nothing to say of.
+   */
+  tellingOf(teller: Stuff, subject: Stuff): Telling | null;
 }
 
 export abstract class Stuff {

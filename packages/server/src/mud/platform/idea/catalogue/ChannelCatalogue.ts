@@ -329,17 +329,22 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const audience = await this.audienceFor(channel);
     // ⭐ A plain post introduces its speaker to the readers who TAKE the
     // line (D15): the audience is past the mute filter already, and a
-    // reader who ignores the speaker drops a named line in their own
-    // receive path (`Avatar.filterMessage`), so they learn nothing. Done
+    // reader who ignores or blocks the speaker learns nothing (the
+    // requirements: *a muted or blocking reader learns nothing*). Done
     // before each reader's render, so the first line already names them.
-    // `--anon` never introduces (and its delivery is untouched: ignoring
-    // must never unmask an anonymous line by omission).
+    // `--anon` never introduces, and delivery is untouched here either
+    // way: dropping a line by omission would unmask an anonymous author.
     if (opts?.anonymous !== true && MixinApi.isSoul(speaker)) {
-      speaker.introduceOnChannel(audience.filter((a) => !(MixinApi.isContacts(a) && a.ignores(speaker))));
+      speaker.introduceOnChannel(
+        audience.filter((a) => !(MixinApi.isContacts(a) && (a.ignores(speaker) || a.blocks(speaker)))),
+      );
     }
     const commandId = ExecutionContextApi.getCurrentCommandContext()?.commandId;
     const reactionScope = `channel:${channelId}`;
-    const speakerName = Mml.actor(speaker, { form });
+    // The speaker opens the line, so a handle reads with its capital
+    // (*[lounge] Someone: …*, *[lounge] A weaver: …*) — taken after the
+    // name resolves per reader; a name is unchanged.
+    const speakerName = Mml.actor(speaker, { form }).capitalized();
     const safeBody = Mml.markdownToMml(
       body,
       Mml.perceiverMentionResolver(speaker),
