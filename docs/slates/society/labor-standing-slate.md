@@ -723,6 +723,29 @@ unit of play, **C** a pool per active member. **B is chosen:**
 **Starting values (received law):** content 10 per player-bucket; code 3 per player-bucket that ran a verified clause, split
 by clause weight. **Altitude:** per-play rates, two lines, no pool — **invariant** in shape; the rates — **legal parameters**.
 
+### ⭐⭐⭐ Pledged standing — promised before it is minted (2026-12-16) **[DECIDED — the owner: *"yes to all four"*]**
+
+The owner: *"I think we need a concept of standing escrow … a promise of standing recorded somewhere central so that we
+can always track our current total possible standing mint/debt, maybe even set a ceiling on it. this is where
+discretionary spending can also possibly show up … I don't think we wanna mint standing until a job is done but we want
+to do everything-but."* The precedent is public finance's **obligations** (encumbrances): a promise against a budget is
+recorded when made and paid when delivered — and the US Antideficiency Act's *no commitment beyond what you were given*.
+
+1. **A pledge is Make promised, not minted** — recorded centrally when the promise is made, counting toward nobody's vote.
+   It closes one of two ways: a **mint** line citing it (the work is done) or a **release** line (it lapsed or was
+   withdrawn).
+2. **Everything promised and not yet final is a pledge** — an executive bounty posted but not done; **moderation pay** for a
+   resolved report awaiting its case or hold; a discretionary award, pledged first and minted when it vests.
+3. **Always readable** — the outstanding total per chamber and per body that pledged it, beside what was minted this week.
+4. ⭐ **The ceiling — on outstanding pledges, per body**, set in law: a body may not pledge past it (the Antideficiency rule
+   for standing). **Discretion lives here** — the PM chooses what to pledge to; the law fixes how much. The ceiling
+   **replaces the allowance share and its cap**. Starting value (received law, the floor's to retune): **the executive,
+   2,000 Make outstanding**; moderation pay is bounded by its per-moderator weekly cap, not a body ceiling.
+5. **Play is never pledged** — it is read from conduct after the fact; debt stays a balance on a person.
+6. **An opening's `pays`** lists zorkmids (held in escrow) and Make (**pledged**) — never a standing field on a contract.
+
+**Altitude:** pledge-before-mint and the ceiling's existence — **invariant**; each body's ceiling — **legal parameter**.
+
 ### ⭐⭐ Conflict rules for law-writers (2026-12-12) **[DECIDED — the owner: *"write it up"*]**
 
 The cooperative slate's bar (*the unit of conflict is the pair (identity, matter), never the person* —

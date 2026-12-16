@@ -475,7 +475,10 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* ⭐ **each house cites its counting method from law** (`counts: <provision>` — the Labor House
+*Settled 2026-12-16:* ⭐ **pledged standing** (labor-standing-slate § 9c, *Pledged standing*): Make promised is a pledge until
+minted or released — bounties, moderation pay awaiting finality, discretionary awards; a ceiling on outstanding pledges per
+body (the executive 2,000 at alpha) replaces the allowance share; an opening's `pays` lists zorkmids (escrowed) and Make
+(pledged) — F3 · ⭐ **each house cites its counting method from law** (`counts: <provision>` — the Labor House
 `votes-act/4.1`, the others the by-standing provision); the head floor and the delegation cap are that provision's
 schedule parameters, never copied onto the row (F2) · ⭐ **account links join the list** ([account-links-slate](../slates/platform/account-links-slate.md)) — one
 `account_links` collection, the provider catalogue, the migration off the three profile collections; **GitLab is its first
