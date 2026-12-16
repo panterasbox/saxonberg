@@ -669,6 +669,12 @@ lines, sibling species' `clade:` lines, the new pair), subcommand-words 59 → 6
 `testharness light` — the plan's own names — collide with the flat `competence` / `light` verbs), closed-vocabularies
 3 → 4 (`COMPETENCE_BANDS` is now refused at a mark's `skill` and the harness's band — P3's typo throw). Folders
 subject ceiling fell 318 → 300, re-pinned. The organism-biology golden gained the two new bodies (additions only).
+**Follow-up (`4650638a44`, owner rulings 2026-12-16):** folk names *a fish* (actinopterygii), *something like a dog*
+(canidae), *something like a horse* (equidae), *some kind of cattle* (bovidae), each with a `detail` mark and on the
+realm's list; unit cases for each unknown-kind read (22 green). Arm (d) now derives the base's own mixins out of the
+count (no exempt-field list): **503**, of which exactly 29 are the lambret's and ringtail's unauthored capability
+fields (474 without them, measured) — not raised, awaits a ruling. Raised with caller audits: row-repeats idea 1745,
+subcommand-words 61, closed-vocabularies 4. *Bassariscus lucens* kept (owner).
 
 **W6 — telling, marking, channels** (D15; F2 ruled yes). `introduce` over any living subject (`tellOf`); `learned` /
 `toldBy`; `LabelledMixin` on Thing; the label's rendering (G9); `acquainted`; `social.autoIntroduceChannels`;
