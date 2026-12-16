@@ -46,6 +46,9 @@ const P = {
   lambret: `${SP}/lambret`,
   ringtail: `${SP}/ringtail`,
   cat: `${SP}/cat`,
+  fish: `${SP}/animalia/chordata/actinopterygii`,
+  canidae: `${SP}/animalia/chordata/mammalia/carnivora/canidae`,
+  equidae: `${SP}/animalia/chordata/mammalia/perissodactyla/equidae`,
 };
 
 /** A viewer: perceives, remembers, and keeps competence. */
@@ -105,7 +108,7 @@ let light: 'lit' | 'dim' = 'lit';
 
 beforeAll(async () => {
   vi.spyOn(DocumentApi, 'read').mockResolvedValue({
-    getData: () => ({ knows: [P.mammalia, P.procyonidae, P.cat] }),
+    getData: () => ({ knows: [P.mammalia, P.procyonidae, P.cat, P.fish, P.canidae, P.equidae] }),
   } as never);
   await Stuff._recognitionFace()!.warmRungRead();
 });
@@ -129,6 +132,16 @@ beforeEach(() => {
     { key: 'ringed-tail', words: 'a long tail ringed in bands', detail: 'detail' },
   ]);
   rung(P.felidae, 'Felidae', 'family', P.carnivora);
+  rung(P.fish, 'Actinopterygii', 'class', `${SP}/animalia/chordata`, 'a fish', [
+    { key: 'fins', words: 'a finned and scaled body', detail: 'detail' },
+  ]);
+  rung(P.canidae, 'Canidae', 'family', P.carnivora, 'something like a dog', [
+    { key: 'canid-muzzle', words: 'a long muzzle and upright ears', detail: 'detail' },
+  ]);
+  rung(`${SP}/animalia/chordata/mammalia/perissodactyla`, 'Perissodactyla', 'order', P.mammalia);
+  rung(P.equidae, 'Equidae', 'family', `${SP}/animalia/chordata/mammalia/perissodactyla`, 'something like a horse', [
+    { key: 'mane-and-hooves', words: 'a long face, a mane and single hooves', detail: 'detail' },
+  ]);
   const masked = { key: 'masked-face', words: 'a pale mask about the eyes', detail: 'detail', skill: 'novice' };
   lambret = kind(P.lambret, 'lambret', P.procyonidae, 3, [
     masked,
@@ -200,6 +213,23 @@ describe('the transcript — five viewers, five lines', () => {
     expect(mid.describeFor(viewer())).toBe('an animal');
     const big = body('/obj/ox', kind(`${SP}/ox`, 'ox', P.mammalia, 700));
     expect(big.describeFor(viewer())).toBe('some large animal');
+  });
+});
+
+describe('the owner\'s folk names (2026-12-16) — a kind you do not know, at its rung', () => {
+  it('a fish you cannot name reads *a fish*', () => {
+    const pike = body('/obj/pike', kind(`${SP}/pike`, 'pike', P.fish, 5));
+    expect(pike.describeFor(viewer())).toBe('a fish');
+  });
+
+  it('a dog-family animal you cannot name reads *something like a dog*', () => {
+    const jackal = body('/obj/jackal', kind(`${SP}/jackal`, 'jackal', P.canidae, 10));
+    expect(jackal.describeFor(viewer())).toBe('something like a dog');
+  });
+
+  it('a horse-family animal you cannot name reads *something like a horse*', () => {
+    const zebra = body('/obj/zebra', kind(`${SP}/zebra`, 'zebra', P.equidae, 350));
+    expect(zebra.describeFor(viewer())).toBe('something like a horse');
   });
 });
 

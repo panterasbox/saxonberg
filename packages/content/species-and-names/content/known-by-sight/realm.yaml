@@ -12,6 +12,10 @@ knows:
   - /stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae
   - /stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae
   - /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae
+  - /stuff/idea/species/animalia/chordata/actinopterygii
+  - /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae
+  - /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae
+  - /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae
   # The peoples, the shade, the animals and the crops.
   - /stuff/idea/species/animalia/chordata/amphibia/anura/ranidae/lithobates/catesbeianus
   - /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus

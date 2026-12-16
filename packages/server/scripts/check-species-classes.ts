@@ -24,7 +24,12 @@
  *       not a sentinel — it means *has it, human-keen*.
  *   (d) **data gaps ≤ ceiling** — composed-but-unauthored capability fields,
  *       per pack (census, then ratchet — docs/lint-family.md). Counted only
- *       over the capability mixins that exist in `lib/species/`.
+ *       over the capability mixins that exist in `lib/species/` AND that the
+ *       base does not compose itself: a mixin on the base (field marks) is a
+ *       slot EVERY species has, left empty by design on most (F3, owner
+ *       ruling 2026-12-16) — a capability gap is a field a CLASS chose to
+ *       compose and a row left unauthored. Derived from the base's own
+ *       `extends` clause, never a list of exempt fields.
  *   (e) **prose leak ≤ ceiling** — a non-person row whose `shortDescription`
  *       contains one of its species' common names names the kind to every
  *       viewer, whatever rung they can tell it to. ⚠ The rung read does NOT
@@ -108,10 +113,22 @@ const CAPABILITIES = [
   'Habitat', 'Physiology', 'Phenology', 'NaturalWeapons', 'Gait', 'FieldMarked',
 ];
 
-/** Every field a capability mixin in `lib/species/` declares, by capability. */
+/**
+ * The capability mixins the BASE composes itself (read off its own class
+ * clause) — a slot on every species, so never a class's gap (arm d).
+ */
+function baseComposed(): Set<string> {
+  const src = readFileSync(join(LIB, 'Species.ts'), 'utf8');
+  const clause = /export default class Species extends([\s\S]*?)\{\n/.exec(src)?.[1] ?? '';
+  return new Set([...clause.matchAll(/(\w+)Mixin\(/g)].map((m) => m[1]!));
+}
+
+/** Every field a capability mixin in `lib/species/` declares, by capability (the base's own excluded). */
 export function capabilityFields(): Map<string, string> {
   const out = new Map<string, string>();
+  const onBase = baseComposed();
   for (const name of CAPABILITIES) {
+    if (onBase.has(name)) continue;
     const file = join(LIB, `${name}.ts`);
     if (!existsSync(file)) continue;
     const src = readFileSync(file, 'utf8');

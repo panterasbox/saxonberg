@@ -1,8 +1,10 @@
-# A rung of the living tree (species W5, D11): a Clade a body's species
-# names or climbs through. No folk name — nobody calls a thing by this
-# rung, so the rung read passes over it.
+# Equidae — the horse family, the rung a person names *something like a
+# horse* (species W5, owner ruling 2026-12-16).
 class: /platform/idea/species/Clade
 data:
   name: Equidae
   rank: family
   parent: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla
+  folkName: something like a horse
+  marks:
+    - { key: mane-and-hooves, words: "a long face, a mane and single hooves", detail: detail }

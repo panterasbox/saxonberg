@@ -197,7 +197,14 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // the new `kind/animate` it shares with the animal kind (no new line).
   // 1699 (master merge, !870, 2026-12-14): master 1714 less species W1–W3's
   // −15, measured.
-  idea: 1699,
+  // 1745 (species W5, owner ruling 2026-12-16): +46, caller audit — every
+  // new line is the living tree's: 20 Clade rows stating their `rank`
+  // (family ×9, order ×6, class ×4) and `parent` (siblings share one —
+  // a tree's data, not a paste a kind could absorb), sibling species
+  // stating the same `clade:` (equidae ×4, bovidae ×3), and the lambret +
+  // ringtail beside the cat (quadruped plan, carnivore, nocturnal). None is
+  // a value a kind could carry without a kind per rank or per family.
+  idea: 1745,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
