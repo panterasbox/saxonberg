@@ -9,7 +9,17 @@ import type { PresentationForm } from '../../../lib/description/NounPhrase';
 import type { Sensor } from '../../../lib/message/Sensor';
 import type { Perception } from '../../../lib/perception/Perception';
 import { MixinApi } from '../../../api/mixin';
-import type { RefKind } from '../../../lib/stuff/Stuff';
+import type { RefKind, RungRead } from '../../../lib/stuff/Stuff';
+import type Species from '../../../lib/species/Species';
+import type { FieldMark } from '../../../lib/species/FieldMark';
+import type { TreeNode } from '../../../lib/species/FieldMarked';
+import type { Organism } from '../../../lib/species/Organism';
+import type { NounPhrase } from '../../../lib/description/NounPhrase';
+import { CompetenceBand, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
+import { AccessApi } from '../../../api/access';
+import { AppApi } from '../../../api/app';
+import { AppSettingKeys } from '../../../lib/config/AppSettings';
+import { DocumentApi } from '../../../api/document';
 import { StuffApi } from '../../../api/stuff';
 import { SecurityApi } from '../../../api/security';
 import { GrammarApi } from '../../../api/grammar';
@@ -276,7 +286,7 @@ function decorate(core: string, target: Stuff): string {
  * act lines; `salientFeaturesImpl` layers the distinguishing worn item on
  * top of it for the fuller presence / targeting surfaces.
  */
-function strangerStem(target: Stuff): string {
+function strangerStem(viewer: Stuff | undefined, target: Stuff): string {
   // ⭐⭐ ONE ladder, asked for the stranger's view — not a second copy of
   // it maintained here.
   //
@@ -291,15 +301,17 @@ function strangerStem(target: Stuff): string {
   // `presentationPhrase('stranger')` IS "the same rungs, minus the name
   // and the disguise". The object owns its ladder; this asks for a view
   // of it.
-  return target.presentationPhrase('stranger').render();
+  // ⭐ With the viewer, so rung 4 is what THEY can tell it to (species W5).
+  return target.presentationPhrase('stranger', viewer).render();
 }
 
 /** The `salientFeatures` face — see the object surface (Stuff/BeliefStore). */
 function salientFeaturesImpl(
+  viewer: Stuff | undefined,
   target: Stuff,
   covered: ReadonlySet<string> = EMPTY_COVERAGE
 ): string {
-  let stem = strangerStem(target);
+  let stem = strangerStem(viewer, target);
 
   // Most-notable worn item, unless the disguise covers the body region.
   if (covered.size === 0) {
@@ -394,8 +406,25 @@ function describeCore(
   }
   if (form === 'handle') return target.handlePhrase().render();
 
-  return renderForm(recognitionOf(viewer, target, baseline), target, form, baseline);
+  const rec = recognitionOf(viewer, target, baseline);
+  // ⭐ The gates ran once; a rung read inside this render (a stranger's
+  // rung 4) does not run them again (species W5 — the look bench).
+  const outer = gatedPair;
+  if (viewer !== undefined && rec.kind === 'persona') gatedPair = { viewer, target };
+  try {
+    return renderForm(rec, viewer, target, form, baseline);
+  } finally {
+    gatedPair = outer;
+  }
 }
+
+/**
+ * The viewer and target whose gates the render in progress already passed
+ * — a memo for ONE synchronous render, so the rung read a stranger's name
+ * reaches through `presentationPhrase` does not repeat them. Never outlives
+ * the call that set it.
+ */
+let gatedPair: { viewer: Stuff; target: Stuff } | null = null;
 
 /**
  * What `viewer` perceives `target` as, worked out ONCE — every perception
@@ -486,7 +515,353 @@ function recognitionOf(viewer: Stuff | undefined, target: Stuff, baseline: strin
   if (label.length > 0) {
     return { kind: 'thing', core: typeName ? `${label} (${typeName})` : label };
   }
+  // ⭐⭐ A living thing that is nobody (species W5, D12–D13; G1, G1b): its
+  // KIND reads at the rung this viewer can tell — its name stays public
+  // (*Pilot, something like a cat*), and an authored description shows as
+  // it always did. A tree whose kingdom names nothing (a plant, a fungus)
+  // is not read, and reads as before.
+  if (MixinApi.isOrganism(target)) {
+    const core = creatureCore(viewer, target);
+    if (core !== null) return { kind: 'thing', core };
+  }
   return { kind: 'thing', core: typeName ?? unidentifiedLook(viewer, target) ?? baseline };
+}
+
+/**
+ * The name of a non-person living thing for `viewer` — `null` to keep the
+ * old answer (an authored description, or a tree nobody reads).
+ */
+function creatureCore(viewer: Stuff, target: Stuff): string | null {
+  const told = toldOf(viewer, target);
+  const read = told?.read ?? rungReadImpl(viewer, target, true);
+  if (read === null) return null;
+  const name = told?.name ?? (MixinApi.isNamed(target) ? target.getName() : '');
+  if (name) return `${name}, ${read.folkName}`;
+  // G1b: an authored description shows as today; only the kind is gated.
+  if (MixinApi.isVisible(target) && target.getShortDescription()) return null;
+  return read.folkName;
+}
+
+/* ────────── the rung read (species W5, plan D12) ──────────
+ * What kind of living thing a viewer can tell this is: the deepest rung of
+ * the tree whose marks they perceive now and whose rung they know (by
+ * sight, by encounters, or by the natural-history band a mark asks); else
+ * the kingdom's folk name with a size word. Pure: it reads the viewer's
+ * memory and the light, and writes nothing — `look`'s perception moment
+ * (`BeliefStoreMixin.noteSeen`) is where seeing teaches.
+ */
+
+/** Where the realm's common knowledge is shipped (species-and-names). */
+const KNOWN_BY_SIGHT_PATH = '/species-and-names/known-by-sight/realm';
+
+/** The Discipline a mark's `skill` asks for. */
+const NATURAL_HISTORY = 'natural-history';
+
+/** Encounter days before a kind is known by sight, when no setting says (G4). */
+const DEFAULT_FAMILIAR_AFTER = 3;
+
+/** G15 — the size word at the floor, by mass (kg): below each bound. */
+const SIZE_WORDS: ReadonlyArray<{ below: number; word: string | null }> = [
+  { below: 1, word: 'tiny' },
+  { below: 20, word: 'small' },
+  { below: 200, word: null },
+  { below: 1000, word: 'large' },
+  { below: Infinity, word: 'huge' },
+];
+
+/** The realm's known-by-sight list once read; `null` until then. */
+let knownBySight: ReadonlySet<string> | null = null;
+/** The read in flight, so a cold burst starts one. */
+let knownBySightLoad: Promise<void> | null = null;
+
+/**
+ * Read the realm's list, once. A missing list is an authored error said
+ * once (`errors`), and the read goes on with what each viewer learned.
+ */
+function warmKnownBySight(): Promise<void> {
+  if (knownBySight !== null) return Promise.resolve();
+  if (knownBySightLoad !== null) return knownBySightLoad;
+  knownBySightLoad = AccessApi.asWorld('identification', () => DocumentApi.read(KNOWN_BY_SIGHT_PATH))
+    .then((doc) => {
+      const knows = doc?.getData().knows;
+      if (!Array.isArray(knows)) throw new Error('no list of rungs (knows:) at the path');
+      knownBySight = new Set(knows.filter((k): k is string => typeof k === 'string'));
+    })
+    .catch((err: unknown) => {
+      knownBySight = new Set();
+      void import('../../../api/diagnostics').then(({ DiagnosticApi }) => DiagnosticApi.record({
+        path: KNOWN_BY_SIGHT_PATH,
+        severity: 'error',
+        message: `The realm's known-by-sight list could not be read: ${String(err)}`,
+      })).catch(() => {});
+    })
+    .finally(() => { knownBySightLoad = null; });
+  return knownBySightLoad;
+}
+
+/** The list, or empty while it is cold (and the read is started). */
+function realmKnows(): ReadonlySet<string> {
+  if (knownBySight === null) void warmKnownBySight();
+  return knownBySight ?? EMPTY_KNOWN;
+}
+
+const EMPTY_KNOWN: ReadonlySet<string> = new Set();
+
+/** How many encounter days make a kind familiar (G4). */
+function familiarAfter(): number {
+  let raw = '';
+  try {
+    raw = AppApi.setting(AppSettingKeys.identificationFamiliarAfter);
+  } catch {
+    return DEFAULT_FAMILIAR_AFTER;
+  }
+  const n = raw ? Number(raw) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_FAMILIAR_AFTER;
+}
+
+/**
+ * The species and rungs `viewer` knows by sight: the realm's list, plus the
+ * kinds they have met on enough days. Read per call; nothing is cached on
+ * the viewer.
+ */
+function knows(viewer: Stuff, node: string, threshold: () => number): boolean {
+  if (realmKnows().has(node)) return true;
+  if (!MixinApi.isBeliefStore(viewer)) return false;
+  const met = viewer.recall(IDENTIFICATION, node)?.payload.encounters ?? 0;
+  return met > 0 && met >= threshold();
+}
+
+/**
+ * One node of the living tree as the read sees it — a species or a rung,
+ * through the tree protocol on `FieldMarkedMixin` (`treeNode()`), never by
+ * class (a value import of either class here closes a load cycle through
+ * the description layer).
+ */
+type Node = TreeNode;
+
+/** How far a chain may climb before it is an authored cycle. */
+const MAX_CHAIN = 16;
+
+/** The node at `path`, when one is resident. */
+function nodeAt(path: string | null): Node | null {
+  if (!path) return null;
+  const found = StuffApi.findByTemplatePath<Stuff>(path);
+  return MixinApi.isFieldMarked(found) ? found.treeNode() : null;
+}
+
+/** A node, then every node above it up to the kingdom, nearest first. */
+function chainOf(node: Node): Node[] {
+  const out: Node[] = [];
+  for (let at: Node | null = node; at !== null && out.length < MAX_CHAIN && !out.includes(at); at = nodeAt(at.parentPath)) {
+    out.push(at);
+  }
+  return out;
+}
+
+/** What one read can perceive of one target, memoized for the call. */
+class Senses {
+  private readonly seen = new Map<string, boolean>();
+  constructor(
+    private readonly viewer: Stuff,
+    private readonly target: Stuff,
+    /** The figure-level gate already passed (or the viewer knows it without looking). */
+    private readonly figureSeen: boolean,
+  ) {}
+
+  /** Does the viewer perceive `mark` on the target now? */
+  perceives(mark: FieldMark): boolean {
+    if (mark.sense === 'vision') return this.seesAt(mark.detail ?? 'detail');
+    return this.hasSense(mark.sense);
+  }
+
+  /** The light lets the viewer see the target at `detail`. */
+  seesAt(detail: 'shape' | 'figure' | 'detail' | 'fine'): boolean {
+    if ((detail === 'shape' || detail === 'figure') && this.figureSeen) return true;
+    const known = this.seen.get(detail);
+    if (known !== undefined) return known;
+    const vision = StuffApi.findByTemplatePath(VISION_PATH);
+    const ok =
+      !vision || !MixinApi.isSensor(this.viewer) || !MixinApi.isPerception(this.viewer)
+        ? true
+        : (vision as VisionModality).canSee(this.viewer, this.target, detail);
+    this.seen.set(detail, ok);
+    return ok;
+  }
+
+  /** The viewer's kind has the channel (a mark heard, smelled or felt). */
+  private hasSense(channel: 'hearing' | 'smell' | 'touch'): boolean {
+    if (!MixinApi.isOrganism(this.viewer)) return false;
+    const kind = this.viewer.getSpecies();
+    return MixinApi.hasSenses(kind) && kind.hasSense(channel);
+  }
+}
+
+/** The viewer's natural-history band — read as the world (the viewer's own mind). */
+function bandOf(viewer: Stuff): CompetenceBandName {
+  if (!MixinApi.isAdvancing(viewer)) return CompetenceBand.FLOOR;
+  try {
+    return AccessApi.asWorld('identification', () => viewer.competenceBandCached(NATURAL_HISTORY));
+  } catch {
+    return CompetenceBand.FLOOR;
+  }
+}
+
+/** A species, not a rung. */
+function isSpecies(node: Node): boolean {
+  return node.rank === 'species';
+}
+
+/** The node of the tree at `path`, when it is a resident species. */
+function speciesAt(path: string): Node | null {
+  const node = nodeAt(path);
+  return node !== null && isSpecies(node) ? node : null;
+}
+
+function readOf(node: Node, phrase: NounPhrase, marks: readonly FieldMark[], how: RungRead['how'], mistaken = false): RungRead {
+  return { node: node.path, folkName: phrase.render(), phrase, marks, how, mistaken };
+}
+
+/**
+ * ⭐ A record somebody gave this viewer — *that's Pilot, he's a lambret* —
+ * names the kind ahead of anything they can tell (D12 step 2), true or not.
+ */
+function toldOf(viewer: Stuff, target: Stuff): { name: string | null; read: RungRead } | null {
+  if (!MixinApi.isBeliefStore(viewer)) return null;
+  const referent = target.getIdentityPath();
+  if (!referent) return null;
+  const record = viewer.recall(RECOGNITION, referent);
+  const kind = record?.payload.believedKind;
+  if (!record || typeof kind !== 'string') return null;
+  const species = speciesAt(kind);
+  if (species === null || species.phrase === null) return null;
+  return { name: record.knownAs, read: readOf(species, species.phrase, [], 'told') };
+}
+
+/**
+ * D12 step 4 — the read stopped at rung `at` above the species: if the
+ * viewer knows exactly ONE species under it whose every mark they can
+ * check now the target also shows, they take it for that one.
+ * Candidates come from what the viewer knows (the realm's list and their
+ * own encounters) — never a search of content.
+ */
+function mistakenFor(viewer: Stuff, target: Node, at: Node, senses: Senses, threshold: () => number): Node | null {
+  const own = new Set<string>();
+  for (const node of chainOf(target)) {
+    for (const m of node.marks) own.add(m.key);
+    if (node === at) break;
+  }
+  const candidates = new Set<string>(realmKnows());
+  if (MixinApi.isBeliefStore(viewer)) {
+    for (const [path, record] of viewer.recallRealm(IDENTIFICATION)) {
+      if ((record.payload.encounters ?? 0) >= threshold()) candidates.add(path);
+    }
+  }
+  let found: Node | null = null;
+  for (const path of candidates) {
+    if (path === target.path) continue;
+    const species = speciesAt(path);
+    if (species === null) continue;
+    // ⭐ Cheap reject first: a kind whose own marks the target does not
+    // show is no look-alike — most of the list leaves here, unclimbed.
+    if (species.marks.length === 0 || !species.marks.every((m) => own.has(m.key))) continue;
+    const chain = chainOf(species);
+    const under = chain.indexOf(at);
+    if (under <= 0) continue;
+    // Its marks below the shared rung — each one the viewer can check now
+    // must be one the target shows. A kind with none to check is its look,
+    // which the target does not share.
+    const checkable = chain.slice(0, under).flatMap((n) => n.marks).filter((m) => senses.perceives(m));
+    if (checkable.length === 0 || !checkable.every((m) => own.has(m.key))) continue;
+    if (found !== null) return null; // two look-alikes: it stops at the rung
+    found = species;
+  }
+  return found;
+}
+
+/**
+ * ⭐⭐ **The rung read** (D12 steps 3–5), after the gates: walk the chain
+ * deepest first and stop at the first node the viewer resolves — one of
+ * its OWN marks perceived now (a node with no marks is its look, seen at
+ * `detail`), and the node known by sight or the mark read by the band it
+ * asks. A rung nobody names (no folk name) is passed over. Nothing
+ * resolved: the kingdom's folk name, with a size word (G15).
+ */
+function walkChain(viewer: Stuff, target: Stuff & Organism, figureSeen: boolean): RungRead | null {
+  const kind = target.getSpecies();
+  if (!kind) return null;
+  const species = kind.treeNode();
+  const senses = new Senses(viewer, target, figureSeen);
+  let threshold: number | null = null;
+  const after = (): number => (threshold ??= familiarAfter());
+  let band: CompetenceBandName | null = null;
+  const skill = (): CompetenceBandName => (band ??= bandOf(viewer));
+  // ⭐ Climbed lazily: most reads stop at the species (a people, an everyday
+  // animal), and every hop is a lookup and a call through the object gate.
+  const seenNodes: Node[] = [];
+  for (let node: Node | null = species; node !== null && seenNodes.length < MAX_CHAIN; node = nodeAt(node.parentPath)) {
+    if (seenNodes.includes(node)) break;
+    seenNodes.push(node);
+    if (node.rank === 'kingdom') {
+      // Nothing above resolved: the floor — or, for a tree whose kingdom
+      // names nothing (a plant, a fungus), no read at all (as before).
+      return node.folkName ? floorOf(target, kind, node) : null;
+    }
+    const phrase = node.phrase;
+    if (phrase === null) continue;
+    const marks = node.marks;
+    const seen = marks.length > 0 ? marks.filter((m) => senses.perceives(m)) : senses.seesAt('detail') ? [] : null;
+    if (seen === null || (marks.length > 0 && seen.length === 0)) continue;
+    let how: RungRead['how'] | null = null;
+    if (knows(viewer, node.path, after)) how = 'familiar';
+    else if (seen.some((m) => m.skill !== null && CompetenceBand.rank(skill()) >= CompetenceBand.rank(m.skill))) how = 'skill';
+    if (how === null) continue;
+    if (node !== species && !isSpecies(node)) {
+      const other = mistakenFor(viewer, species, node, senses, after);
+      if (other !== null && other.phrase !== null) return readOf(other, other.phrase, seen, 'familiar', true);
+    }
+    return readOf(node, phrase, seen, how);
+  }
+  return null;
+}
+
+/** D12 step 5 — the kingdom's folk name, sized: *some small animal*. */
+function floorOf(target: Stuff, species: Species, kingdom: Node): RungRead {
+  // A body that knows its own mass says it; one that reads none (an
+  // unweighed fixture) is its kind's adult.
+  const own = MixinApi.isTangible(target) ? target.getMass().rawValue() : 0;
+  const kg = own > 0 ? own : species.getBaseMass();
+  const word = SIZE_WORDS.find((s) => kg < s.below)?.word ?? null;
+  const folk = kingdom.folkName;
+  const words = word ? `some ${word} ${GrammarApi.withoutArticle(folk)}` : folk;
+  return readOf(kingdom, GrammarApi.properPhrase(words), [], 'floor');
+}
+
+/**
+ * The rung read with its gates (D12 step 1): no reading viewer → none; a
+ * target the viewer cannot see → the floor, as *someone* / *something*; a
+ * masked person → none (the presentation keeps the mask's word). Then what
+ * the viewer was told, then the walk.
+ */
+function rungReadImpl(viewer: Stuff, target: Stuff, gatePassed = false): RungRead | null {
+  if (!MixinApi.isOrganism(target)) return null;
+  if (!MixinApi.isSensor(viewer) || !MixinApi.isPerception(viewer)) return null;
+  let figureSeen = gatePassed || (gatedPair !== null && gatedPair.viewer === viewer && gatedPair.target === target);
+  if (!figureSeen) {
+    const known =
+      (MixinApi.isCarrying(viewer) && viewer.tierOf(target) !== 'elsewhere') ||
+      PerceptionApi.perceivedHow(viewer, target) === 'builder';
+    if (!known && !canSeeGate(viewer, target)) {
+      const species = target.getSpecies();
+      const kingdom = species?.getKingdom();
+      if (!species || !kingdom || !kingdom.getFolkName()) return null;
+      return readOf(kingdom.treeNode(), GrammarApi.properPhrase(obscured(target)), [], 'floor');
+    }
+    if (isMasked(target)) return null;
+    figureSeen = true;
+  }
+  // A person is never told a kind (W6 writes `believedKind` for creatures).
+  const told = MixinApi.isPersona(target) ? null : toldOf(viewer, target);
+  return told?.read ?? walkChain(viewer, target, figureSeen);
 }
 
 const VIEWERLESS: Recognition = { kind: 'viewerless' };
@@ -497,6 +872,7 @@ const VIEWERLESS: Recognition = { kind: 'viewerless' };
  */
 function renderForm(
   rec: Recognition,
+  viewer: Stuff | undefined,
   target: Stuff,
   form: PresentationForm,
   baseline: string
@@ -520,7 +896,7 @@ function renderForm(
   else if (typeName) core = typeName; // identified, not yet recognized
   // A true stranger: the bare stem, or the worn-augmented salient form
   // when the caller wants distinguishing features (targeting).
-  else core = form === 'distinguishing' ? salientFeaturesImpl(target) : strangerStem(target);
+  else core = form === 'distinguishing' ? salientFeaturesImpl(viewer, target) : strangerStem(viewer, target);
   return withStatus ? decorate(core, target) : core;
 }
 
@@ -550,7 +926,7 @@ function viewerlessForm(
     if (!MixinApi.isNamed(target)) return baseline;
     return target.getFullName() || baseline;
   }
-  if (form === 'distinguishing') return salientFeaturesImpl(target);
+  if (form === 'distinguishing') return salientFeaturesImpl(undefined, target);
   if (form === 'presence') return decorate(baseline, target);
   return baseline;
 }
@@ -602,8 +978,8 @@ function perceivedKeywordsImpl(viewer: Stuff, target: Stuff): string[] {
     // ⭐ Both forms from ONE recognition: every gate and recall once.
     const baseline = target.getPresentation();
     const rec = recognitionOf(viewer, target, baseline);
-    const plain = renderForm(rec, target, 'concise', baseline);
-    const worn = renderForm(rec, target, 'distinguishing', baseline);
+    const plain = renderForm(rec, viewer, target, 'concise', baseline);
+    const worn = renderForm(rec, viewer, target, 'distinguishing', baseline);
     const perceived = [
       ...new Set(
         [
@@ -723,5 +1099,22 @@ export class RecognitionLogic extends ApiLogic {
   /** The `kindOf` face — see the object surface (Stuff/BeliefStore). */
   public kindOf(viewer: Stuff | undefined, target: Stuff): RefKind {
     return kindOfImpl(viewer, target);
+  }
+
+  /**
+   * The `rungOf` face (species W5, D12; `Stuff.rungFor`) — same aperture as `describe`:
+   * naming a kind reads the far object's body and the light it stands in.
+   */
+  public rungOf(viewer: Stuff, target: Stuff): RungRead | null {
+    return SecurityApi.projectAcross(viewer, target, () => rungReadImpl(viewer, target), this);
+  }
+
+  /**
+   * Read the realm's known-by-sight list now, if it is cold — the
+   * perception moment's preload calls it, so the first look after a boot
+   * knows what everyone knows (load on use: no boot entry).
+   */
+  public warmRungRead(): Promise<void> {
+    return warmKnownBySight();
   }
 }

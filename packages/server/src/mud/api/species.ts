@@ -63,17 +63,10 @@ export class SpeciesApi {
   }
 
   /**
-   * Walk the species' template-path ancestors and return the first
-   * Clade whose `rank === 'kingdom'`. Returns `null` if no kingdom
-   * Clade is found in the chain (which means the species template was
-   * authored outside the canonical taxonomy, or no Clade at that rank
-   * is currently registered as a singleton).
-   *
-   * Walks the species' templatePath ancestors via
-   * `Template.ancestorPaths` and looks each one up via
-   * `findByTemplatePath`. Avoids needing a `parentClade` chain on the
-   * Clade class itself — kingdom-membership is a property of the
-   * template-tree position.
+   * The kingdom a body's species sits under: its `clade` rung's chain
+   * climbed by `parent` to the Clade whose `rank === 'kingdom'` (species
+   * D11). `null` when the species names no rung or the chain is not
+   * resident. The folder a species row sits in decides nothing.
    */
   public static getKingdom(o: Stuff & Organism): Clade | null {
     return logic().getKingdom(o);

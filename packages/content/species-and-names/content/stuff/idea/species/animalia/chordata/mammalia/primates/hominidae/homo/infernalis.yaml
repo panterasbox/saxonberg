@@ -46,3 +46,7 @@ data:
   facultyProfile: { depth: high, serenity: mid, composure: low }
   temperament:
     - { disposition: candor, valence: -3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: tiefling-figure, words: "horns curling from the brow and a long tail", detail: figure }

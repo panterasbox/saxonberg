@@ -1167,12 +1167,15 @@ suite.skipIf(!B2)('B2 — every checkpoint can fail', () => {
     await act(wiz!, `testharness species ${s.handle} ${cat}`);
     const ok1 = await act(s, 'say hello');
     notRefusedAsInanimate('say', ok1.r, ok1.said);
-    await stage(cat, 'setKingdom', null);
+    // ⭐ species W5: a species names its nearest rung; staging it away
+    // leaves it under no kingdom.
+    const rung = await ev<string | null>(TESTBED, `${byPath(cat)}.getCladePath()`);
+    await stage(cat, 'setClade', null);
     try {
       const spoke = await act(s, 'say hello');
       await red('1 · kingless species', () => notRefusedAsInanimate('say', spoke.r, spoke.said));
     } finally {
-      await stage(cat, 'setKingdom', SP.animalia);
+      await stage(cat, 'setClade', rung);
       s.close();
     }
   }, 600_000);

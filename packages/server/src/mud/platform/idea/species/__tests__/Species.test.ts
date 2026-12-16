@@ -82,7 +82,7 @@ describe('Species', () => {
 
     const sapiens = makeStuff(() => new Species());
     sapiens.setBodyPlan(biped);
-    sapiens.setKingdom('/stuff/idea/species/animalia');
+    sapiens.setClade('/stuff/idea/species/animalia');
     sapiens.setDefaultMaterial(flesh);
     expect(sapiens._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/biped');
     expect(sapiens.getKingdomPath()).toBe('/stuff/idea/species/animalia');
@@ -148,9 +148,9 @@ describe('Species', () => {
       '/stuff/idea/species/BodyPlan/_not-a-clade'
     );
     const s = makeStuff(() => new Species());
-    s.setKingdom(plan.getTemplatePath());
+    s.setClade(plan.getTemplatePath());
     expect(s.getKingdom()).toBeNull();
-    s.setKingdom('');
+    s.setClade('');
     expect(s.getKingdomPath()).toBeNull();
   });
 });

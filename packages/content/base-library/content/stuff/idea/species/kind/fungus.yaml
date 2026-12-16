@@ -10,7 +10,7 @@
 abstract: true
 class: /platform/idea/species/Fungus
 data:
-  kingdom: /stuff/idea/species/fungi
+  clade: /stuff/idea/species/fungi
   lifecycleStates: ["alive", "dead"]
   _bodyPlanPath: /stuff/idea/species/BodyPlan/sessile
   reproductiveMode: asexual

@@ -99,12 +99,12 @@ export class SpeciesLogic extends ApiLogic {
 
     const species = StuffApi.findByTemplatePath<Species>(speciesPath);
     if (!species) return;
-    // ⭐ The kingdom is the species' constituent (D8), not an ancestor
-    // folder: ensure the path it names.
-    const kingdomPath = species.getKingdomPath();
+    // ⭐ The rung is the species' constituent (D8, species D11), not an
+    // ancestor folder: ensure the path it names (its parents load with it).
+    const cladePath = species.getCladePath();
     const bodyPlanPath = species.getBodyPlanPath();
     await Promise.all(
-      [kingdomPath, bodyPlanPath].filter((p): p is string => !!p).map(ensure),
+      [cladePath, bodyPlanPath].filter((p): p is string => !!p).map(ensure),
     );
   }
 
@@ -253,8 +253,8 @@ export class SpeciesLogic extends ApiLogic {
 }
 
 /**
- * The kingdom Clade a body's species names (`Species.kingdom`, inherited
- * from its family kind — idea-rows D8). `null` when the body has no species
+ * The kingdom Clade a body's species sits under (the root of its `clade`
+ * chain — idea-rows D8, species D11). `null` when the body has no species
  * or the species names none. Module-private — shared by `getKingdom` and
  * `isAnimate` so there are no intra-singleton self-calls.
  */

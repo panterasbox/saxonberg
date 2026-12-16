@@ -10,6 +10,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/insect",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -130,6 +133,9 @@
     },
     "bodyPlan": "/stuff/idea/species/BodyPlan/insect",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -207,6 +213,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/insect",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -321,6 +330,9 @@
     },
     "bodyPlan": "/stuff/idea/species/BodyPlan/anuran",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -521,6 +533,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/fowl",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -677,6 +692,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/avian",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/aves",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -913,6 +931,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -1144,6 +1165,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -1376,6 +1400,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -1605,6 +1632,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/swine",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -1787,6 +1817,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/canid",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -1953,6 +1986,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "catfolk-figure",
+        "words": "a furred upright body with a cat's head and tail",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -2161,6 +2204,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -2294,6 +2340,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -2455,6 +2504,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -2589,6 +2641,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "centaur-figure",
+        "words": "a person's body rising from a horse's",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -2759,6 +2821,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "dragonborn-figure",
+        "words": "a scaled draconic head on a tall upright body",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -2955,6 +3027,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "ghoul-figure",
+        "words": "gaunt and gray-skinned, with long sharp-nailed hands",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -3096,6 +3178,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "gnome-figure",
+        "words": "knee-high to a human, quick-handed and big-nosed",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -3246,6 +3338,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "tiefling-figure",
+        "words": "horns curling from the brow and a long tail",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -3410,6 +3512,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "kobold-figure",
+        "words": "small and scaled, with a snouted head and a tail",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -3609,6 +3721,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "elf-figure",
+        "words": "tall and slight, with long pointed ears",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -3761,6 +3883,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "ogre-figure",
+        "words": "huge and heavy-bellied, twice a human's bulk",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -3911,6 +4043,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "orc-figure",
+        "words": "heavy-shouldered, with tusks jutting from the lower jaw",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -4063,6 +4205,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "halfling-figure",
+        "words": "child-high with a grown face and bare broad feet",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -4209,6 +4361,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "dwarf-figure",
+        "words": "short and broad as a doorway, heavily bearded",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -4361,6 +4523,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "human-figure",
+        "words": "an ordinary build and a bare face",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -4503,6 +4675,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "satyr-figure",
+        "words": "horned, with shaggy goat legs ending in hooves",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -4688,6 +4870,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "attuned-figure",
+        "words": "a human build with a far-off stillness about the eyes",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -4835,6 +5027,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "troll-figure",
+        "words": "hulking and long-armed, a head above most",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -4987,6 +5189,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -5120,6 +5325,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -5252,6 +5460,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "lizardfolk-figure",
+        "words": "an upright scaled body with a lizard's head and heavy tail",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -5447,6 +5665,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
@@ -5617,6 +5838,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
@@ -5791,6 +6015,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",
@@ -5938,6 +6165,16 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/constructa",
+    "clade": "/stuff/idea/species/constructa",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "constructed-figure",
+        "words": "a jointed body of metal and fitted plates",
+        "sense": "vision",
+        "detail": "figure"
+      }
+    ],
     "defaultMaterial": "/stuff/idea/material/alloy/steel",
     "lifecycleStates": [
       "powered",
@@ -6010,6 +6247,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
@@ -6183,6 +6423,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/fungi",
+    "clade": "/stuff/idea/species/fungi",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -6244,6 +6487,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/fungi",
+    "clade": "/stuff/idea/species/fungi",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": null,
     "lifecycleStates": [
       "alive",
@@ -6303,6 +6549,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/fungi",
+    "clade": "/stuff/idea/species/fungi",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": null,
     "lifecycleStates": [
       "alive",
@@ -6362,6 +6611,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
@@ -6528,6 +6780,111 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
+  "/stuff/idea/species/lambret": {
+    "binomial": "Bassariscus lucens",
+    "commonNames": [
+      "lambret"
+    ],
+    "variants": {},
+    "development": {},
+    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
+    "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "masked-face",
+        "words": "a pale mask about the eyes",
+        "sense": "vision",
+        "detail": "detail",
+        "skill": "novice"
+      },
+      {
+        "key": "glowing-rings",
+        "words": "a tail ringed in faintly glowing bands",
+        "sense": "vision",
+        "detail": "detail",
+        "skill": "novice"
+      }
+    ],
+    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "lifecycleStates": [
+      "alive",
+      "dead"
+    ],
+    "sexDeterminationSystem": "xy",
+    "reproductiveMode": "sexual",
+    "adultMass": 3,
+    "baseMass": 3,
+    "stature": 0,
+    "body": null,
+    "breeding": null,
+    "pays": [],
+    "ageCurve": null,
+    "lifespanMin": 0,
+    "lifespanMax": 12,
+    "diet": "carnivore",
+    "nameBanks": [],
+    "facultyProfile": null,
+    "innateMixins": [],
+    "shortDescription": "",
+    "illustration": null,
+    "person": false,
+    "mind": true,
+    "mindFeeds": [
+      "hunger",
+      "thirst",
+      "tiredness",
+      "pain",
+      "cold",
+      "heat"
+    ],
+    "temperament": [
+      {
+        "disposition": "sociability",
+        "valence": 30
+      },
+      {
+        "disposition": "curiosity",
+        "valence": 30
+      }
+    ],
+    "vision": null,
+    "smell": null,
+    "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
+    "sleeps": true,
+    "sleepHabit": {
+      "needH": 10,
+      "boutH": 2,
+      "standing": false,
+      "depth": "light",
+      "cover": [],
+      "band": "nocturnal"
+    },
+    "circadianBand": "nocturnal",
+    "handlingRange": null,
+    "biddability": null,
+    "feedingStyles": null,
+    "habitat": null,
+    "habitatByStage": {},
+    "vitalProfile": null,
+    "bloodGroups": null,
+    "thermalStrategy": "endotherm",
+    "moultEveryDays": 0,
+    "smells": [],
+    "phenology": [],
+    "naturalAttacks": [],
+    "affordedGambits": []
+  },
   "/stuff/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis": {
     "binomial": "Bryum custodis",
     "commonNames": [
@@ -6537,6 +6894,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -6596,6 +6956,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -6656,6 +7019,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -6716,6 +7082,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -6776,6 +7145,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -6836,6 +7208,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -6896,6 +7271,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -6955,6 +7333,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7015,6 +7396,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7076,6 +7460,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7136,6 +7523,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7196,6 +7586,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7254,6 +7647,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7314,6 +7710,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7374,6 +7773,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7443,6 +7845,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7502,6 +7907,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7562,6 +7970,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7622,6 +8033,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7681,6 +8095,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7740,6 +8157,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7799,6 +8219,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7858,6 +8281,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7916,6 +8342,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -7976,6 +8405,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8044,6 +8476,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8103,6 +8538,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8162,6 +8600,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8221,6 +8662,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8280,6 +8724,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8339,6 +8786,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8398,6 +8848,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8457,6 +8910,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8516,6 +8972,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8575,6 +9034,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8634,6 +9096,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8694,6 +9159,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8762,6 +9230,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8820,6 +9291,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8879,6 +9353,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8947,6 +9424,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/sessile",
     "kingdom": "/stuff/idea/species/plantae",
+    "clade": "/stuff/idea/species/plantae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/plant-tissue",
     "lifecycleStates": [
       "alive",
@@ -8996,6 +9476,95 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
+  "/stuff/idea/species/ringtail": {
+    "binomial": "Bassariscus astutus",
+    "commonNames": [
+      "ringtail"
+    ],
+    "variants": {},
+    "development": {},
+    "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
+    "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae",
+    "folkName": "",
+    "marks": [
+      {
+        "key": "masked-face",
+        "words": "a pale mask about the eyes",
+        "sense": "vision",
+        "detail": "detail",
+        "skill": "novice"
+      }
+    ],
+    "defaultMaterial": "/stuff/idea/material/tissue/flesh",
+    "lifecycleStates": [
+      "alive",
+      "dead"
+    ],
+    "sexDeterminationSystem": "xy",
+    "reproductiveMode": "sexual",
+    "adultMass": 1,
+    "baseMass": 1,
+    "stature": 0,
+    "body": null,
+    "breeding": null,
+    "pays": [],
+    "ageCurve": null,
+    "lifespanMin": 0,
+    "lifespanMax": 14,
+    "diet": "omnivore",
+    "nameBanks": [],
+    "facultyProfile": null,
+    "innateMixins": [],
+    "shortDescription": "",
+    "illustration": null,
+    "person": false,
+    "mind": true,
+    "mindFeeds": [
+      "hunger",
+      "thirst",
+      "tiredness",
+      "pain",
+      "cold",
+      "heat"
+    ],
+    "temperament": [],
+    "vision": null,
+    "smell": null,
+    "taste": null,
+    "hearing": null,
+    "touch": null,
+    "channels": [
+      "hearing",
+      "smell",
+      "taste",
+      "touch",
+      "vision"
+    ],
+    "sleeps": true,
+    "sleepHabit": {
+      "needH": 10,
+      "boutH": 2,
+      "standing": false,
+      "depth": "light",
+      "cover": [],
+      "band": "nocturnal"
+    },
+    "circadianBand": "nocturnal",
+    "handlingRange": null,
+    "biddability": null,
+    "feedingStyles": null,
+    "habitat": null,
+    "habitatByStage": {},
+    "vitalProfile": null,
+    "bloodGroups": null,
+    "thermalStrategy": "endotherm",
+    "moultEveryDays": 0,
+    "smells": [],
+    "phenology": [],
+    "naturalAttacks": [],
+    "affordedGambits": []
+  },
   "/stuff/idea/species/shade": {
     "binomial": "Umbra",
     "commonNames": [
@@ -9007,6 +9576,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/biped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "undead"
@@ -9070,6 +9642,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/crustacean",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
@@ -9263,6 +9838,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/cetacean",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/muscle",
     "lifecycleStates": [
       "alive",
@@ -9397,6 +9975,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/fish",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/actinopterygii",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/food/meat/fish-flesh",
     "lifecycleStates": [
       "alive",
@@ -9575,6 +10156,9 @@
     "development": {},
     "bodyPlan": "/stuff/idea/species/BodyPlan/quadruped",
     "kingdom": "/stuff/idea/species/animalia",
+    "clade": "/stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae",
+    "folkName": "",
+    "marks": [],
     "defaultMaterial": "/stuff/idea/material/tissue/flesh",
     "lifecycleStates": [
       "alive",

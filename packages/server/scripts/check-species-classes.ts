@@ -26,8 +26,11 @@
  *       per pack (census, then ratchet — docs/lint-family.md). Counted only
  *       over the capability mixins that exist in `lib/species/`.
  *   (e) **prose leak ≤ ceiling** — a non-person row whose `shortDescription`
- *       contains one of its species' common names names the kind to a viewer
- *       who cannot tell it (plan D12, G1b). Census, then ratchet.
+ *       contains one of its species' common names names the kind to every
+ *       viewer, whatever rung they can tell it to. ⚠ The rung read does NOT
+ *       hide it: the owner ruled (G1b, 2026-12-13) that an authored
+ *       description shows as today and only the species WORD is gated, so
+ *       the count falls only as rows are reworded. Census, then ratchet.
  *
  * Armed at species W1: (a)–(c) fail above 0; (d) and (e) are ratchets at
  * the counts measured at the cut (they may fall, never rise — and a fall
@@ -80,8 +83,9 @@ export const DATA_GAP_CEILING = 474;
  * `lib/creature/Creature` — a beast, a kept animal, a fish; never a seed
  * packet or another thing that merely cites a species) whose
  * `shortDescription` names their species (species W1, measured at the
- * cut). The rung read (W5) hides the prose from a viewer who cannot tell
- * the kind; the count falls as rows are reworded. 25 at the cut (W0's 111
+ * cut). The rung read (W5) does not hide the prose (G1b: an authored
+ * description shows as today), so the count falls only as rows are
+ * reworded — re-measured at W5, unchanged. 25 at the cut (W0's 111
  * counted the seed packets and the potted plants, which name the crop they
  * are and should).
  */

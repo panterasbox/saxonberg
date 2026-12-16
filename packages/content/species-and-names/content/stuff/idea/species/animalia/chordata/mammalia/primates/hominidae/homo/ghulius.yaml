@@ -44,3 +44,7 @@ data:
     deathly pallor as though from the dead themselves.
   nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: low, serenity: mid, composure: mid }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: ghoul-figure, words: "gaunt and gray-skinned, with long sharp-nailed hands", detail: figure }

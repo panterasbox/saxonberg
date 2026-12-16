@@ -1310,6 +1310,12 @@ export const AppSettingKeys = {
    */
   detectionWatchWeight: "detection.watchWeight",
   /**
+   * Identification — how many GAME DAYS a viewer must see a kind closely
+   * before they know it by sight (species W5, D14; G4: three). Encounters
+   * count once a game day, so a long stare is one. Read with a fallback.
+   */
+  identificationFamiliarAfter: "identification.familiarAfter",
+  /**
    * Detection — the active-attention bonus a broad `search` folds into
    * effective perception (on top of the passive baseline). A rank-0 seeker
    * reaches the `hidden` band by searching. Read with a seeded-literal
@@ -3300,6 +3306,7 @@ export const AppSettingTiers: Readonly<
   concealmentPassiveBaseline: "B",
   detectionCapacityPerBand: "B",
   detectionWatchWeight: "B",
+  identificationFamiliarAfter: "B",
   concealmentSearchBonus: "B",
   concealmentSearchDepthBonus: "B",
   concealmentSearchSeconds: "B",

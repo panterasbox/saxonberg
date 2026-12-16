@@ -2779,7 +2779,8 @@ function whichSourceOf(source: Stuff, viewer: Stuff, count = 1): WhichSource {
     const app = source.getAppName();
     return { id, handle: app.toLowerCase(), name: app, place: source.whereFor(viewer) };
   }
-  const phrase = source.handlePhrase();
+  // ⭐ Seen by `viewer` (species W5): a creature's kind at their rung.
+  const phrase = source.handlePhrase(viewer);
   const handle = phrase.bare();
   const name = count > 1 ? phrase.withCount(count).render() : phrase.definite();
   const here = MixinApi.isContainable(viewer) ? viewer.getContainer() : null;

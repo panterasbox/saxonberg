@@ -5,12 +5,12 @@
  * (the material decomposition's pattern, race.md § Material substrate).
  * This base carries only what a plant, a fungus, an animal and a construct
  * can EACH state: its names and forms, its body plan and how its body
- * differs, its kingdom, its default material, its life (states, span,
+ * differs, its place in the tree, its default material, its life (states, span,
  * curve, mass, stature), how it reproduces, what it eats, what holds it up
  * past the square-cube limits, and the gated mixins it confers. Everything
  * else is a **capability** in `lib/species/` (`Personhood`, `Sentience`,
  * `Mind`, `Senses`, `Sleep`, `Tractability`, `Habitat`, `Physiology`,
- * `Phenology`, `NaturalWeapons`) that a species CLASS in
+ * `Phenology`, `NaturalWeapons`, `Gait`) that a species CLASS in
  * `platform/idea/species/` composes.
  *
  * ⛔ **Nothing instances this base** — no row names it (`lint:instanceable`;
@@ -21,9 +21,10 @@
  *
  * **Cross-references** (LOCKED — see implementation plan):
  *   - `_bodyPlanPath` → BodyPlan singleton
- *   - `kingdom` → the kingdom Clade — stated by the family kinds
- *     (`/stuff/idea/species/kind/animal` · `plant` · `fungus`), so a species
- *     inherits it and its folder decides nothing (idea-rows D8)
+ *   - `clade` → the species' nearest rung (`Clade`) — a kingdom by default,
+ *     stated by the family kinds (`kind/animate` · `plant` · `fungus`), a
+ *     family or genus where a row names one (species W5, D11); its folder
+ *     decides nothing (idea-rows D8). The kingdom is the chain's root.
  *   - `_defaultMaterialPath` → bulk Material for a default member
  *
  * Each persists as a path string; the getter resolves on each call via
@@ -38,6 +39,9 @@ import type { Body, BodyDelta } from './Body';
 import { Idea } from '../stuff/Idea';
 import { SingletonMixin } from '../stuff/Singleton';
 import { VisibleMixin } from '../description/Visible';
+import { FieldMarkedMixin } from './FieldMarked';
+import { GrammarApi } from '../../api/grammar';
+import type { NounPhrase } from '../description/NounPhrase';
 import { StuffApi } from '../../api/stuff';
 import type BodyPlan from '../../platform/idea/species/BodyPlan';
 import Clade from '../../platform/idea/species/Clade';
@@ -445,7 +449,7 @@ export default class Species extends SingletonMixin(
 // (`BankingLogic`), an actor (`Climbable`/`Flyable`/`Swimmable`), a
 // slot occupant (`Drivable`) or `EventRegistry` itself. None is a
 // reference singleton.
-  VisibleMixin(Idea),
+  FieldMarkedMixin(VisibleMixin(Idea)),
 ) {
   /**
    * a body must be able to read its own species or it is not animate.
@@ -481,15 +485,15 @@ export default class Species extends SingletonMixin(
   public _bodyPlanPath: string | null = null;
 
   /**
-   * ⭐ The path of this species' **kingdom** Clade
-   * (`/stuff/idea/species/animalia`) — stated by the family kind every
-   * species extends (`kind/animal`, `kind/plant`, `kind/fungus`), so a row
-   * states none and its folder decides nothing (idea-rows D8). A path, not a
-   * word: the Clade is a constituent and loads with the species, loud when
-   * cold. `isAnimate` reads it; a shade, a cat or a trout outside the
-   * taxonomy folders is an animal because of what it inherits.
+   * ⭐ The path of this species' nearest **rung** (`Clade`) — the kingdom
+   * by default, stated by the family kind every species extends
+   * (`kind/animate`, `kind/plant`, `kind/fungus`), or a family a row names
+   * (`…/carnivora/felidae`) (species W5, D11). Its folder decides nothing
+   * (idea-rows D8). A path, not a word: the Clade is a constituent and
+   * loads with the species — and its parents with it — loud when cold.
+   * `getKingdom` walks it; the rung read climbs it.
    */
-  protected kingdom: string | null = null;
+  protected clade: string | null = null;
 
   /**
    * Path to the default bulk Material for a member of this species.
@@ -630,7 +634,7 @@ export default class Species extends SingletonMixin(
     variants: { persistent: true },
     _bodyPlanPath: { persistent: true, ref: 'identity:constituent' },
     development: { persistent: true, authorable: true },
-    kingdom: { persistent: true, ref: 'identity:constituent' },
+    clade: { persistent: true, ref: 'identity:constituent' },
     _defaultMaterialPath: { persistent: true, ref: 'identity:constituent' },
     lifecycleStates: { persistent: true },
     sexDeterminationSystem: { persistent: true },
@@ -720,7 +724,10 @@ export default class Species extends SingletonMixin(
     if (this.commonNames.includes(w)) return true;
     return !!sex && (this.variants.sex?.[sex]?.commonNames ?? []).includes(w);
   }
-  public setCommonNames(value: string[]): void { this.commonNames = value; }
+  public setCommonNames(value: string[]): void {
+    this.commonNames = value;
+    this.forgetTreeNode();
+  }
   /** This species' forms (D8). */
   public getVariants(): SpeciesVariants { return this.variants; }
 
@@ -941,24 +948,47 @@ export default class Species extends SingletonMixin(
     return this._bodyPlanPath;
   }
 
-  /** The kingdom Clade's template path, without resolving it. */
-  public getKingdomPath(): string | null {
-    return this.kingdom;
+  /** The nearest rung's template path, without resolving it. */
+  public getCladePath(): string | null {
+    return this.clade;
   }
 
   /**
-   * ⭐ This species' kingdom Clade — the one its family kind states (D8), or
-   * `null` when the path is unset or its row is not resident. A typed check,
-   * never a probe: anything at the path that is not a `Clade` is no kingdom.
+   * ⭐ This species' nearest rung, or `null` when the path is unset or its
+   * row is not resident. A typed check, never a probe: anything at the path
+   * that is not a `Clade` is no rung.
    */
-  public getKingdom(): Clade | null {
-    if (!this.kingdom) return null;
-    const found = StuffApi.findByTemplatePath<Stuff>(this.kingdom);
+  public getClade(): Clade | null {
+    if (!this.clade) return null;
+    const found = StuffApi.findByTemplatePath<Stuff>(this.clade);
     return found instanceof Clade ? found : null;
   }
 
-  public setKingdom(value: string | null): void {
-    this.kingdom = value && value.length > 0 ? value : null;
+  public setClade(value: string | null): void {
+    this.clade = value && value.length > 0 ? value : null;
+    this.forgetTreeNode();
+  }
+
+  /**
+   * ⭐ This species' kingdom — the root of its rung's chain (D11), or `null`
+   * when no rung is named or the chain is not resident.
+   */
+  public getKingdom(): Clade | null {
+    return this.getClade()?.getKingdom() ?? null;
+  }
+
+  /** The tree protocol (species W5): a species hangs from its rung. */
+  protected override treeParentPath(): string | null { return this.clade; }
+  protected override treeRank(): string { return 'species'; }
+  /** A species is called by its first common name — *a lambret*. */
+  protected override treePhrase(): NounPhrase | null {
+    const common = this.commonNames[0];
+    return common ? GrammarApi.phrase(common, 'indefinite') : null;
+  }
+
+  /** The kingdom's template path — `null` as {@link getKingdom}. */
+  public getKingdomPath(): string | null {
+    return this.getKingdom()?.getTemplatePath() ?? null;
   }
 
   public getDefaultMaterial(): Material | null {

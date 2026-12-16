@@ -209,6 +209,7 @@ import type { Physiology } from '../lib/species/Physiology';
 import type { Phenology } from '../lib/species/Phenology';
 import type { NaturalWeapons } from '../lib/species/NaturalWeapons';
 import type { Gait } from '../lib/species/Gait';
+import type { FieldMarked } from '../lib/species/FieldMarked';
 import type Species from '../lib/species/Species';
 import type { Toxicity } from '../lib/material/Toxicity';
 import type { Extraction } from '../lib/material/Extraction';
@@ -1705,6 +1706,11 @@ export class MixinApi {
   /** A kind that moves in its own way — its word for a mode (*slithers*). */
   public static hasGait(obj: Stuff | null | undefined): obj is Species & Gait {
     return this.hasMixin(obj as Stuff, Mixins.Gait);
+  }
+
+  /** A node of the living tree — a species or a rung (species W5, N5). */
+  public static isFieldMarked(obj: Stuff | null | undefined): obj is Stuff & FieldMarked {
+    return this.hasMixin(obj as Stuff, Mixins.FieldMarked);
   }
 
   public static isVitals(obj: Stuff): obj is Stuff & Vitals {

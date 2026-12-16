@@ -50,3 +50,7 @@ data:
   temperament:
     - { disposition: patience, valence: 3 }
     - { disposition: constancy, valence: 3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: troll-figure, words: "hulking and long-armed, a head above most", detail: figure }

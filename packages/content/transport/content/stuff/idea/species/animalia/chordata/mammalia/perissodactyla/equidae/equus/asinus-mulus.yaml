@@ -31,3 +31,5 @@ data:
   temperament:
     - { disposition: boldness, valence: -30 }
     - { disposition: constancy, valence: 30 }
+  # Its rung of the living tree (species W5, D11).
+  clade: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae

@@ -6,8 +6,10 @@
  * ancestors for a kingdom `Clade`, so eleven species filed outside the
  * taxonomy folders (the shade, the cat, the wolf, the hog and seven
  * fish) had none and read as not animate — a dead player's shade could
- * not open a door. It is now `Species.kingdom`, stated by the family
- * kinds (`kind/animal` · `kind/plant` · `kind/fungus`) and inherited (D8).
+ * not open a door. It is now the root of `Species.clade`'s chain — a rung
+ * the family kinds state (`kind/animate` · `kind/plant` · `kind/fungus`,
+ * the kingdom itself) or a row names nearer (species W5, D11), climbed by
+ * each rung's `parent` (D8).
  * The proof that no animate species stopped being so: every row whose
  * folder named a kingdom inherits exactly that kingdom, and the
  * folder-less rows are animals.
@@ -22,7 +24,7 @@ const KINGDOMS = ['animalia', 'plantae', 'fungi', 'constructa'];
 
 /** The species filed outside the taxonomy folders (the hog row is gone, D11). */
 const FOLDERLESS_ANIMALS = [
-  'shade', 'cat', 'wolf', 'brown-trout', 'carp', 'eel', 'grey-mullet',
+  'shade', 'cat', 'wolf', 'lambret', 'ringtail', 'brown-trout', 'carp', 'eel', 'grey-mullet',
   'shore-crab', 'sperm-whale', 'sturgeon',
 ];
 
@@ -38,6 +40,20 @@ function rows(): { path: string; data: Record<string, unknown> }[] {
   return out;
 }
 
+/** The kingdom a species' rung chain reaches (row data, `parent` by `parent`). */
+function kingdomOf(clade: unknown): string | null {
+  const idx = inheritanceIndex();
+  let at: unknown = clade;
+  for (let hops = 0; typeof at === 'string' && hops < 16; hops++) {
+    const eff = effectiveRow(at, idx.rows, idx.rules);
+    if (eff.error || eff.class !== '/platform/idea/species/Clade') return null;
+    const data = eff.data as { rank?: string; parent?: unknown };
+    if ((data.rank ?? 'kingdom') === 'kingdom') return at;
+    at = data.parent;
+  }
+  return null;
+}
+
 function byFolder(path: string): string | null {
   const first = path.slice(ROOT.length).split('/')[0] ?? '';
   return KINGDOMS.includes(first) && path.split('/').length > 5 ? ROOT + first : null;
@@ -48,16 +64,17 @@ describe('the kingdom is inherited (idea-rows D8, census 1)', () => {
 
   // 87 until species W2 (D17): the half species and the tutor-bot's row
   // retired (−3), four peoples added (+4).
-  it('88 species ship, and every one has a kingdom', () => {
-    expect(all).toHaveLength(88);
-    const none = all.filter((r) => typeof r.data.kingdom !== 'string' || r.data.kingdom === '');
+  // 88 until species W5 (D16): the lambret and the ringtail (+2).
+  it('90 species ship, and every one has a kingdom', () => {
+    expect(all).toHaveLength(90);
+    const none = all.filter((r) => kingdomOf(r.data.clade) === null);
     expect(none.map((r) => r.path)).toEqual([]);
   });
 
   it('⭐ a species whose folder named a kingdom inherits exactly that kingdom', () => {
     const wrong = all
-      .filter((r) => byFolder(r.path) !== null && r.data.kingdom !== byFolder(r.path))
-      .map((r) => `${r.path}: ${String(r.data.kingdom)}`);
+      .filter((r) => byFolder(r.path) !== null && kingdomOf(r.data.clade) !== byFolder(r.path))
+      .map((r) => `${r.path}: ${String(kingdomOf(r.data.clade))}`);
     expect(wrong).toEqual([]);
   });
 
@@ -65,7 +82,7 @@ describe('the kingdom is inherited (idea-rows D8, census 1)', () => {
     const folderless = all.filter((r) => byFolder(r.path) === null).map((r) => r.path).sort();
     expect(folderless).toEqual(FOLDERLESS_ANIMALS.map((n) => ROOT + n).sort());
     for (const r of all.filter((x) => byFolder(x.path) === null)) {
-      expect(r.data.kingdom, r.path).toBe(ROOT + 'animalia');
+      expect(kingdomOf(r.data.clade), r.path).toBe(ROOT + 'animalia');
     }
   });
 
@@ -76,7 +93,7 @@ describe('the kingdom is inherited (idea-rows D8, census 1)', () => {
 
   it('each kingdom a species names is a Clade row of rank kingdom', () => {
     const idx = inheritanceIndex();
-    for (const k of new Set(all.map((r) => r.data.kingdom as string))) {
+    for (const k of new Set(all.map((r) => kingdomOf(r.data.clade) as string))) {
       const eff = effectiveRow(k, idx.rows, idx.rules);
       expect(eff.class, k).toBe('/platform/idea/species/Clade');
       expect((eff.data as { rank?: string }).rank ?? 'kingdom', k).toBe('kingdom');

@@ -147,7 +147,7 @@ beforeEach(() => {
     },
     perceivedKeywords: () => [],
     kindOf: () => "npc" as const,
-    knowsTrueType: () => false,
+    knowsTrueType: () => false, rungOf: () => null, warmRungRead: async () => {},
   }));
   vi.spyOn(ShellApi, "resolveSetting").mockImplementation(
     (_h: unknown, key: string) =>

@@ -58,7 +58,7 @@ function species(): Species {
   plan.setSlots([{ name: 'cranial', accepts: 'SlottableMixin' }]);
   const s = makeStuff(() => new Species());
   stampTemplatePathForTest(s, `/stuff/idea/species/shade-${seq}`);
-  s.setKingdom('/stuff/idea/species/animalia');
+  s.setClade('/stuff/idea/species/animalia');
   s.setBodyPlan(plan);
   // The shade species is tuned by nature (aether-devices): `AetherMixin`
   // is innate, as on the shipped `/stuff/idea/species/shade` row.

@@ -111,7 +111,12 @@ function standConstituents(rows: readonly SpeciesRow[]): void {
     for (const d of Object.values((r.data.development ?? {}) as Record<string, { plan?: unknown }>)) {
       if (typeof d?.plan === 'string') plans.add(d.plan);
     }
-    if (typeof r.data.kingdom === 'string') clades.add(r.data.kingdom);
+    // ⭐ species W5: a species names its nearest rung; the chain above it stands too.
+    let c: unknown = r.data.clade;
+    while (typeof c === 'string' && !clades.has(c)) {
+      clades.add(c);
+      c = rowData(c).data.parent;
+    }
     // An aroma a species smells of: resident, so `setSmells` resolves it with no load.
     for (const t of (r.data.smells ?? []) as { aroma?: unknown }[]) {
       if (typeof t?.aroma === 'string') PerceptionApi.aromas().remember(t.aroma, { threshold: 1 }, null);
@@ -129,10 +134,11 @@ function standConstituents(rows: readonly SpeciesRow[]): void {
   }
   for (const c of clades) {
     const { cls, data } = rowData(c);
-    if (cls !== CLADE) throw new Error(`golden: ${c} is cited as a kingdom and is not a Clade (${String(cls)})`);
+    if (cls !== CLADE) throw new Error(`golden: ${c} is cited as a rung and is not a Clade (${String(cls)})`);
     makeStuffAtPath(() => {
       const clade = new Clade();
       if (typeof data.rank === 'string') clade.setRank(data.rank as never);
+      if (typeof data.parent === 'string') clade.setParent(data.parent);
       return clade;
     }, c);
   }
@@ -176,6 +182,10 @@ function answers(sp: Species): Record<string, unknown> {
     development: sp.getDevelopment(),
     bodyPlan: sp.getBodyPlanPath(),
     kingdom: sp.getKingdom()?.getTemplatePath() ?? null,
+    // ── the tree (species W5, D11) ──
+    clade: sp.getCladePath(),
+    folkName: sp.getFolkName(),
+    marks: sp.getMarks().map((m) => m.toSpec()),
     defaultMaterial: sp.getDefaultMaterialPath(),
     lifecycleStates: sp.getLifecycleStates(),
     sexDeterminationSystem: sp.getSexDeterminationSystem(),
@@ -253,8 +263,8 @@ describe('⭐⭐ species capabilities — every getter of every species, frozen 
 
   // 87 at W0; species W2 (D17): the half species and the tutor-bot's row
   // retired (−3), four peoples added (+4).
-  it('finds every concrete species row (88 since W2)', () => {
-    expect(rows).toHaveLength(88);
+  it('finds every concrete species row (90 since W5 — the lambret and the ringtail)', () => {
+    expect(rows).toHaveLength(90);
   });
 
   it('every species answers every key', () => {

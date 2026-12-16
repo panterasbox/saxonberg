@@ -49,7 +49,7 @@ function rowAt(path: string): { class?: string; extends?: string; data?: Record<
 
 /**
  * ⭐ A row as it clones — its own data over its kind's, the `extends:` chain
- * folded (idea-rows: a fish states no plan, flesh or kingdom; `kind/fish`
+ * folded (idea-rows: a fish states no plan, flesh or kingdom (its family rung, since species W5); `kind/fish`
  * and `kind/animal` do).
  */
 function effective(row: { class?: string; extends?: string; data?: Record<string, unknown> }): { class: string; data: Record<string, unknown> } {
@@ -97,7 +97,7 @@ describe('the species rows', () => {
       const d = row.data;
       expect(rowExists(d._bodyPlanPath as string), `${file}: body plan`).toBe(true);
       expect(rowExists(d._defaultMaterialPath as string), `${file}: material`).toBe(true);
-      expect(rowExists(d.kingdom as string), `${file}: kingdom`).toBe(true);
+      expect(rowExists(d.clade as string), `${file}: clade`).toBe(true);
       // ⭐ organism-biology W5: no yield list — what comes off derives from the body.
       expect(d.butcheryYield, `${file}: no yield list`).toBeUndefined();
     }

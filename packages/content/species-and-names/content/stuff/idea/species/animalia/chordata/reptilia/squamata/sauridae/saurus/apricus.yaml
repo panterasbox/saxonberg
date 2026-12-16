@@ -47,3 +47,8 @@ data:
   temperament:
     - { disposition: patience, valence: 3 }
     - { disposition: ambition, valence: -3 }
+  clade: /stuff/idea/species/animalia/chordata/reptilia/squamata/sauridae
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: lizardfolk-figure, words: "an upright scaled body with a lizard's head and heavy tail", detail: figure }

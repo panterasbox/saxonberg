@@ -1,0 +1,15 @@
+# Ringtail — the lambret's plain cousin (species W5, D16): the same rung,
+# the same masked face and banded tail, and no glow. Known by sight to
+# whoever has met a few; the pair the mistaken read is shown on.
+extends: /stuff/idea/species/kind/mammal
+data:
+  binomial: Bassariscus astutus
+  commonNames: ["ringtail"]
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
+  adultMass: 1
+  lifespanMax: 14
+  circadianBand: nocturnal
+  diet: omnivore
+  clade: /stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae
+  marks:
+    - { key: masked-face, words: a pale mask about the eyes, detail: detail, skill: novice }

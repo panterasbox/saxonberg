@@ -76,6 +76,11 @@ import type {
   HydrateOutcome,
 } from '../persistence/PersistenceSlice';
 import BeliefDocument from './BeliefDocument';
+import { Exercise } from '../advancement/Exercise';
+import type { Difficulty } from '../advancement/ActSignature';
+import type { CompetenceBandName } from '../advancement/CompetenceBand';
+import { TemplatePathPrefixes } from '../paths';
+import type { VisionModality } from '../../platform/idea/modalities/VisionModality';
 import {
   CallSecurity,
   Final,
@@ -206,6 +211,24 @@ export interface BeliefPayload {
    * makes it inert with no sweep (checked on read).
    */
   foundOn?: string;
+  /**
+   * Recognition realm: **the kind this viewer was told this referent is**
+   * (species W5, D12) — a species path, true or not. The rung read names
+   * it ahead of anything the viewer could tell for themselves: being told
+   * is how a rare creature becomes known in a community. A VALUE, a
+   * planned divergence (a wrong name travels as a wrong name). Written by
+   * whoever tells; W6's `introduce` is the verb.
+   */
+  believedKind?: string;
+  /**
+   * Identification realm, on a SPECIES' record: **how many game days this
+   * viewer has seen one closely** (species W5, D14). Familiarity is
+   * derived from it on read — `identification.familiarAfter` days and the
+   * kind is known by sight — never stored as a flag.
+   */
+  encounters?: number;
+  /** The game day (game seconds ÷ 86 400) of the last counted encounter. */
+  lastEncounterDay?: number;
 }
 
 /**
@@ -309,6 +332,14 @@ export interface BeliefStore {
    * defines is a stated skip (logged once per key), never a guess.
    */
   heardAssertion(speaker: Stuff, beat: string, degree: "slight" | "plain" | "great"): Promise<void>;
+  /**
+   * ⭐ What one look taught this viewer about the living things it saw
+   * (species W5, D14) — called once per look by the perception moment,
+   * never by the naming path. A kind seen closely counts an encounter (one
+   * a game day); a kind told apart by skill, unfamiliar, is one
+   * natural-history exercise.
+   */
+  noteSeen(targets: readonly Stuff[]): Promise<void>;
   recognizes(subject: Stuff): boolean;
   /**
    * ⭐ The name this viewer knows the person at `identityPath` by, or
@@ -344,6 +375,9 @@ function isLearned(record: BeliefRecord): boolean {
   return (
     record.knownAs !== null ||
     record.payload.typeKnown === true ||
+    // ⭐ species W5: a told kind and a count of encounters are learned.
+    typeof record.payload.believedKind === 'string' ||
+    (record.payload.encounters ?? 0) > 0 ||
     // A bare regard record (null knownAs) is still worth persisting; a
     // neutral/absent regard is not (matches "absent or 0 = no opinion").
     (record.payload.regard !== undefined && record.payload.regard !== 0)
@@ -466,6 +500,26 @@ const REGARD_MAX = 100;
 /** Clamp to the normative -100..+100 range. */
 function clampRegard(value: number): number {
   return Math.max(REGARD_MIN, Math.min(REGARD_MAX, value));
+}
+
+/** Game seconds in a game day — the unit an encounter is counted in. */
+const GAME_DAY_S = 86_400;
+
+/** The Discipline a creature told apart by its marks exercises (species W5, N13). */
+const NATURAL_HISTORY = 'natural-history';
+
+/** How hard it was to tell, by the band the mark asks. */
+const DIFFICULTY_OF_SKILL: Readonly<Record<CompetenceBandName, Difficulty>> = {
+  untrained: 'trivial',
+  novice: 'easy',
+  competent: 'standard',
+  proficient: 'hard',
+  expert: 'formidable',
+};
+
+/** The vision modality, when the perception substrate is loaded. */
+function visionModality(): VisionModality | null {
+  return StuffApi.findByTemplatePath<VisionModality>(`${TemplatePathPrefixes.perceptionModalities}vision`) ?? null;
 }
 
 /** Asserted beats already reported as undefined this process (logged once per key). */
@@ -642,6 +696,12 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
         if (update.learnedGeneration !== undefined) {
           existing.payload.learnedGeneration = update.learnedGeneration;
         }
+        // ⭐ species W5: the latest telling of a kind wins (a wrong name is
+        // corrected by a better one, never by forgetting); the encounter
+        // count is computed by its one writer (`noteSeen`) and overwrites.
+        if (update.believedKind !== undefined) existing.payload.believedKind = update.believedKind;
+        if (update.encounters !== undefined) existing.payload.encounters = update.encounters;
+        if (update.lastEncounterDay !== undefined) existing.payload.lastEncounterDay = update.lastEncounterDay;
         this._writeThrough(existing);
         return;
       }
@@ -659,6 +719,9 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (update.believedName !== undefined) {
         payload.believedName = update.believedName;
       }
+      if (update.believedKind !== undefined) payload.believedKind = update.believedKind;
+      if (update.encounters !== undefined) payload.encounters = update.encounters;
+      if (update.lastEncounterDay !== undefined) payload.lastEncounterDay = update.lastEncounterDay;
       const record: BeliefRecord = {
         realm,
         referent,
@@ -823,6 +886,34 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
             durable: false,
           }),
         ).catch((err: unknown) => console.error("narrative: a beat was not read", err));
+      }
+    }
+
+    /** See {@link BeliefStore.noteSeen}. */
+    @Final
+    @Unshadowable
+    public async noteSeen(targets: readonly Stuff[]): Promise<void> {
+      const self = this as unknown as Stuff;
+      const day = Math.floor(WorldClockApi.getNow().rawValue() / GAME_DAY_S);
+      const vision = visionModality();
+      for (const target of targets) {
+        if (target === self || !MixinApi.isOrganism(target)) continue;
+        const kind = target.getSpeciesPath();
+        if (!kind) continue;
+        const read = target.rungFor(self);
+        if (read === null || read.how === 'floor') continue;
+        // An encounter is a CLOSE look — the light lets you see it in detail.
+        if (vision !== null && MixinApi.isSensor(self) && MixinApi.isPerception(self) && !vision.canSee(self, target, 'detail')) continue;
+        const prior = this.recall(IDENTIFICATION, kind)?.payload;
+        if (prior?.lastEncounterDay === day) continue;
+        this.know(IDENTIFICATION, kind, { encounters: (prior?.encounters ?? 0) + 1, lastEncounterDay: day });
+        // ⭐ Told apart by skill, unfamiliar: the Discipline was exercised —
+        // once a game day per kind, as the encounter is (no grind by looking
+        // twice). A familiar kind exercises nothing.
+        if (read.how !== 'skill' || !MixinApi.isAdvancing(self) || !self.holdsCompetence()) continue;
+        const skill = read.marks.find((m) => m.skill !== null)?.skill ?? 'untrained';
+        const exercise = Exercise.from(read.node, { discipline: NATURAL_HISTORY, difficulty: DIFFICULTY_OF_SKILL[skill] });
+        if (exercise !== null) await self.recordExercise(exercise, { outcome: 'success' });
       }
     }
 

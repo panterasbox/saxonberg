@@ -37,3 +37,7 @@ data:
   temperament:
     - { disposition: curiosity, valence: 3 }
     - { disposition: worldview, valence: 3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: attuned-figure, words: "a human build with a far-off stillness about the eyes", detail: figure }

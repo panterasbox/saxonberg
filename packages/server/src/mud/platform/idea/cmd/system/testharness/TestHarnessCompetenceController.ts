@@ -1,0 +1,27 @@
+/**
+ * TestHarnessCompetenceController — `testharness competence <body>
+ * <discipline> <band>` — stage a body's band in one Discipline as `claim`
+ * evidence, the rows a dossier writes (species W5: the staged natural
+ * historian who names a lambret untold). IO only; the logic judges the
+ * body, the Discipline and the band (over {@link TestHarnessControllerBase}).
+ */
+
+import type { CommandContext } from '../../../../../api/command';
+import { TestHarnessApi } from '../../../../../api/test-harness';
+import {
+  TestHarnessControllerBase,
+  type TestHarnessModel,
+} from './TestHarnessControllerBase';
+
+export default class TestHarnessCompetenceController extends TestHarnessControllerBase {
+  async execute(model: TestHarnessModel, context: CommandContext): Promise<void> {
+    return this.staged(context, async () => {
+      const r = await TestHarnessApi.stageCompetence(
+        TestHarnessControllerBase.bodyOf(model),
+        model.condition ?? '',
+        model.value ?? '',
+      );
+      TestHarnessControllerBase.say(context, `${r.body} reads ${r.discipline} — ${r.band}.`);
+    });
+  }
+}

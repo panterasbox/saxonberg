@@ -21,3 +21,5 @@ data:
   # decays back. A baseline is not evidence: the band stays unformed.
   temperament:
     - { disposition: boldness, valence: -30 }
+  # ⭐ Its rung of the living tree (species W5, D11) — a row names a nearer one.
+  clade: /stuff/idea/species/animalia/chordata/actinopterygii

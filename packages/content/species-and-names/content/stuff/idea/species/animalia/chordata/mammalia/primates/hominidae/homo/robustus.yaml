@@ -45,3 +45,7 @@ data:
   temperament:
     - { disposition: constancy, valence: 3 }
     - { disposition: candor, valence: 3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: dwarf-figure, words: "short and broad as a doorway, heavily bearded", detail: figure }

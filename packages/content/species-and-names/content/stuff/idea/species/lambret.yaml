@@ -1,0 +1,23 @@
+# Lambret — a small ring-tailed carnivore of the realm's cellars and
+# warehouses, kept for the rats it clears (species W5, D16). ⭐ The rare
+# creature you cannot name until somebody tells you: it shares the
+# ringtail's rung and its masked face, and only its own mark — the tail's
+# rings glow faintly — tells the two apart. A newcomer reads *something like
+# a cat*; one who knows only the ringtail reads *a ringtail*, and is wrong.
+extends: /stuff/idea/species/kind/mammal
+data:
+  binomial: Bassariscus lucens
+  commonNames: ["lambret"]
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
+  adultMass: 3
+  lifespanMax: 12
+  circadianBand: nocturnal
+  diet: carnivore
+  clade: /stuff/idea/species/animalia/chordata/mammalia/carnivora/procyonidae
+  marks:
+    - { key: masked-face, words: a pale mask about the eyes, detail: detail, skill: novice }
+    - { key: glowing-rings, words: a tail ringed in faintly glowing bands, detail: detail, skill: novice }
+  # A resting point (G6 reversed, W4): sociable and curious.
+  temperament:
+    - { disposition: sociability, valence: 30 }
+    - { disposition: curiosity, valence: 30 }

@@ -51,3 +51,4 @@ data:
   temperament:
     - { disposition: boldness, valence: 30 }
     - { disposition: sociability, valence: 30 }
+  clade: /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae

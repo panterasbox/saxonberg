@@ -139,9 +139,12 @@ describe('observe — a thing', () => {
   it('a person looked at is tracked; a thing is not', async () => {
     const ruth = makeStuff(() => new Chest());
     const learn = vi.spyOn(viewer, 'learnIdentityOf');
+    // ⭐ species W5: the look also tells the viewer what its kind taught them.
+    const noted = vi.spyOn(viewer, 'noteSeen').mockResolvedValue(undefined);
     vi.spyOn(MixinApi, 'isOrganism').mockImplementation(((o: unknown) => o === ruth) as never);
     await observe(ruth);
     expect(learn).toHaveBeenCalledWith(ruth, null);
+    expect(noted).toHaveBeenCalledWith([ruth]);
     learn.mockClear();
     await observe(makeStuff(() => new Chest()));
     expect(learn).not.toHaveBeenCalled();

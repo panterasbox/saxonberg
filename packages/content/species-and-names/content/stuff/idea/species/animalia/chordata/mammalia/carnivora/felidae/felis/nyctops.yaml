@@ -45,3 +45,8 @@ data:
   temperament:
     - { disposition: curiosity, valence: 3 }
     - { disposition: warmth, valence: -3 }
+  clade: /stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: catfolk-figure, words: "a furred upright body with a cat's head and tail", detail: figure }

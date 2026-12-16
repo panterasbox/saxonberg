@@ -67,6 +67,11 @@ import { Expanse } from '../../../lib/expanse/Expanse';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { FramePos } from '../../../lib/expanse/Frame';
 import { AccessApi } from '../../../api/access';
+import { Competence } from '../../../lib/advancement/Competence';
+import { COMPETENCE_BANDS, type CompetenceBandName } from '../../../lib/advancement/CompetenceBand';
+import { Exercise } from '../../../lib/advancement/Exercise';
+import { LIGHT_BANDS, type LightBand } from '../../../lib/perception/Light';
+import type { VisionModality } from '../modalities/VisionModality';
 import {
   WEATHER_PROFILES,
   type WeatherPinMode,
@@ -317,6 +322,21 @@ export interface SoundReport {
   readonly db: number;
   /** What it was, as the room heard it. */
   readonly heard: string;
+}
+
+/** What `testharness competence` staged (species W5). */
+export interface CompetenceReport {
+  readonly body: string;
+  readonly discipline: string;
+  /** The band the body reads now — the staged one, or higher if it already was. */
+  readonly band: string;
+}
+
+/** What `testharness light` pinned (species W5). */
+export interface LightPinReport {
+  readonly place: string;
+  /** The band pinned; `null` once released. */
+  readonly band: string | null;
 }
 
 /** What `testharness mind` staged or read (mind W1). */
@@ -794,6 +814,50 @@ export class TestHarnessLogic extends ApiLogic {
       .toAudible(Mml.compose`${GrammarApi.cap(heard)}.`, { descriptor: noun })
       .send();
     return { place: place.getPresentation(), db, heard };
+  }
+
+  /**
+   * See {@link TestHarnessApi.stageCompetence}. Claim evidence in one
+   * Discipline at the run its band asks (`Competence.seedRunFor`) — the
+   * rows a dossier writes at mint — appended to whatever the body has.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageCompetence(handle: string, discipline: string, band: string): Promise<CompetenceReport> {
+    const body = await this.bodyByHandle(handle, 'competence');
+    if (!MixinApi.isAdvancing(body)) throw new Error(`testharness competence: '${body.getPresentation()}' keeps no competence`);
+    if (!(COMPETENCE_BANDS as readonly string[]).includes(band)) {
+      throw new Error(`testharness competence: a band is ${COMPETENCE_BANDS.join(', ')} (got '${band}')`);
+    }
+    const run = Competence.seedRunFor(band as CompetenceBandName);
+    if (!run) throw new Error(`testharness competence: no run of evidence reaches ${band}`);
+    const exercise = Exercise.from('/platform/idea/cmd/system/testharness/TestHarnessCompetenceController', { discipline, difficulty: run.difficulty });
+    if (exercise === null) throw new Error('testharness competence: name a Discipline');
+    for (let i = 0; i < run.count; i++) {
+      await body.creditSignature(
+        { discipline: [{ discipline, difficulty: run.difficulty, outcome: 'success' }] },
+        { kind: 'claim', when: null, archetype: 'test-harness' },
+      );
+    }
+    const now = await AccessApi.asWorld('test-harness', () => body.competenceBandFor(discipline));
+    return { body: body.getPresentation(), discipline, band: now };
+  }
+
+  /**
+   * See {@link TestHarnessApi.pinLight}. Every viewer in the place the body
+   * stands in reads `band` until released — the lamps and the sky are not
+   * touched.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async pinLight(handle: string, band: string | null): Promise<LightPinReport> {
+    const body = await this.bodyByHandle(handle, 'light');
+    const place = MixinApi.isContainable(body) ? body.getEnclosingPlace() : null;
+    if (!place) throw new Error(`testharness light: '${body.getPresentation()}' is not anywhere`);
+    if (band !== null && !(LIGHT_BANDS as readonly string[]).includes(band)) {
+      throw new Error(`testharness light: a band is ${LIGHT_BANDS.join(', ')} or clear (got '${band}')`);
+    }
+    const vision = PerceptionApi.modalityByName('vision') as VisionModality;
+    vision.pinBand(place, band as LightBand | null);
+    return { place: place.getPresentation(), band };
   }
 
   /** See {@link TestHarnessApi.setMind}. */

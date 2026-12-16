@@ -39,7 +39,7 @@ function setupAnimaliaOrganism(): {
     makeStuff(() => new Person()),
     '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens'
   );
-  sapiens.setKingdom('/stuff/idea/species/animalia');
+  sapiens.setClade('/stuff/idea/species/animalia');
   // ⭐ Its kind's five channels, each the human default (kind/animal, species D8).
   sapiens.setSenses({ vision: {}, hearing: {}, smell: {}, touch: {}, taste: {} });
 
@@ -60,7 +60,7 @@ function setupConstructaOrganism(): InstanceType<typeof OrganismThing> {
     makeStuff(() => new Species()),
     '/stuff/idea/species/constructa/constructa/sapiens'
   );
-  robot.setKingdom('/stuff/idea/species/constructa');
+  robot.setClade('/stuff/idea/species/constructa');
 
   const organism = makeStuff(() => new OrganismThing());
   organism.setSpecies(robot);
@@ -145,7 +145,7 @@ describe('SpeciesApi', () => {
         makeStuff(() => new Species()),
         '/stuff/idea/species/plantae/.../wallisii'
       );
-      peace.setKingdom('/stuff/idea/species/plantae');
+      peace.setClade('/stuff/idea/species/plantae');
       const plant = makeStuff(() => new OrganismThing());
       plant.setSpecies(peace);
       plant.setLifecycleState('alive');

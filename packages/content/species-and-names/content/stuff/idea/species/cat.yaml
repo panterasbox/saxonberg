@@ -58,3 +58,4 @@ data:
   temperament:
     - { disposition: curiosity, valence: 30 }
     - { disposition: warmth, valence: -30 }
+  clade: /stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae

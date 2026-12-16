@@ -40,3 +40,7 @@ data:
   # contrary acts outweighs it (species-slate § The kit's seeds).
   temperament:
     - { disposition: ambition, valence: 3 }
+  # ⭐ Its field mark (species W5, D16): what tells one in any light you can
+  # see a figure by — so a stranger knows the people as everyone does.
+  marks:
+    - { key: human-figure, words: "an ordinary build and a bare face", detail: figure }

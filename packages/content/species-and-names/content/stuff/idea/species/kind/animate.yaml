@@ -15,7 +15,7 @@
 abstract: true
 class: /platform/idea/species/Animal
 data:
-  kingdom: /stuff/idea/species/animalia
+  clade: /stuff/idea/species/animalia
   lifecycleStates: ["alive", "dead"]
   _defaultMaterialPath: /stuff/idea/material/tissue/flesh
   sexDeterminationSystem: xy

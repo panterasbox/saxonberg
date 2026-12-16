@@ -1,0 +1,16 @@
+# Pilot — the lambret who keeps a cellar clear (species W5; go-live #4
+# places him in Dave's Bar). ⭐ His row states only what is his own: his
+# name and how he looks; what he IS — the masked face, the glowing rings —
+# he inherits from his species, and a viewer reads it at their own rung:
+# *Pilot, something like a cat* to a newcomer, *Pilot, a lambret* to
+# somebody told. His name is public (pets.md, G1); his kind is not.
+# Placed nowhere yet: a drive clones him where it needs him.
+class: /platform/agent/KeptAnimal
+extends: /stuff/agent/animal
+data:
+  _speciesPath: /stuff/idea/species/lambret
+  name: Pilot
+  primaryKeyword: cat
+  keywords: [cat, animal]
+  longDescription: >-
+    Sleek and long-bodied, with a tail ringed in faintly glowing bands.

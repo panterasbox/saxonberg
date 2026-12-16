@@ -149,12 +149,12 @@ describe('butchery — the act, over the shipped rows', () => {
     // `hominidae`. A clade walk would let a player butcher it.
     const bot = makeStuffAtPath(() => {
       const sp = new ConstructedPerson();
-      sp.setKingdom('/stuff/idea/species/constructa');
+      sp.setClade('/stuff/idea/species/constructa');
       return sp;
     }, '/stuff/idea/species/_test/tutorbot');
     const beast = makeStuffAtPath(() => {
       const sp = new Animal();
-      sp.setKingdom('/stuff/idea/species/animalia');
+      sp.setClade('/stuff/idea/species/animalia');
       return sp;
     }, '/stuff/idea/species/_test/beast');
     expect(MixinApi.hasPersonhood(bot)).toBe(true);

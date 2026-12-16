@@ -58,3 +58,5 @@ data:
   temperament:
     - { disposition: curiosity, valence: 30 }
     - { disposition: sociability, valence: 30 }
+  # Its rung of the living tree (species W5, D11).
+  clade: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae
