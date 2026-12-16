@@ -1282,6 +1282,13 @@ a failed spike (0 — it is cut, not fixed).
 
 ---
 
+## Owner rulings at review (2026-12-15)
+
+- **Code writes titled by namespace path (`48d7824330`): confirmed.** The Prime Minister and title-holding wizards
+  write code under their title.
+- **`lint:subcommand-words` raised 59 → 61:** `token issue` (beside medicine's `issue`) and `rodney token` (beside
+  the bare `token`) stay as agreed; the ruling is recorded in the ceiling comment.
+
 ## Master merges
 
 - master ..aff2e211bf (2026-12-14, `392e2a609e`): brings alpha-places !870 (416 source files — Market Street and
