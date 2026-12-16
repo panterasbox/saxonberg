@@ -475,7 +475,9 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* ⭐ **pledged standing** (labor-standing-slate § 9c, *Pledged standing*): Make promised is a pledge until
+*Settled 2026-12-16:* ⭐ **S1 — a new module category, signed off by the owner**: decorators that bind code to law live in
+**`lib/governance/`** (the `law` decorator), not `lib/security/` — binding code to law is not a security concern; CLAUDE.md's
+Module Categories table gains the row in the build · ⭐ **pledged standing** (labor-standing-slate § 9c, *Pledged standing*): Make promised is a pledge until
 minted or released — bounties, moderation pay awaiting finality, discretionary awards; a ceiling on outstanding pledges per
 body (the executive 2,000 at alpha) replaces the allowance share; an opening's `pays` lists zorkmids (escrowed) and Make
 (pledged) — F3 · ⭐ **each house cites its counting method from law** (`counts: <provision>` — the Labor House
