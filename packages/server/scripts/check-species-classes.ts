@@ -66,8 +66,14 @@ import {
  * peoples in, two half species out) carrying the eight person fields no row
  * authors yet (sleepsStanding, cover, thermalStrategy, moultEveryDays,
  * smells, breeding, phenology, affordedGambits).
+ * 428 → 431 at W4 (owner ruling 2026-12-14): every animal authors a
+ * temperament; the three left are ghoul, satyr and the shade, unseeded by the
+ * owner's own table. 431 → 474 at the master merge (owner ruling
+ * 2026-12-15): !870's movementVerbs on Gait, unauthored on all 43 Fauna and
+ * ConstructedPerson rows — an empty map reads the mode's own verb, and its one
+ * reader is the bystander's movement line (LocomotionLogic.verbFor).
  */
-export const DATA_GAP_CEILING = 428;
+export const DATA_GAP_CEILING = 474;
 
 /**
  * Arm (e)'s ceiling: non-person organism BODY rows (a class over
