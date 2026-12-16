@@ -1,11 +1,13 @@
 /**
  * WikiApi — the wiki's one door for code outside the `wiki` verb.
  *
- * ⭐ It has exactly one reader: a tooltip's glossary term (tooltips D4).
- * Everything else about the wiki — reading, editing, history, moderation —
- * is the `wiki` verb, whose controllers reach the registry directly. This
- * exists because the backend may only call an Api, and the excerpt must go
- * through the wiki's own reveal gate rather than a second reader beside it.
+ * ⭐ It has two readers: a tooltip's glossary term (tooltips D4), and the
+ * creature card's chip, which asks which page is about a node of the
+ * living tree (species D18, G14). Everything else about the wiki — reading,
+ * editing, history, moderation — is the `wiki` verb, whose controllers
+ * reach the registry directly. This exists because the backend may only
+ * call an Api, and the excerpt must go through the wiki's own reveal gate
+ * rather than a second reader beside it.
  *
  * ⚠ It takes no reader. The reader is the ACTING character, derived by the
  * renderer from the execution context exactly as `wiki <page>` derives it —
@@ -36,6 +38,17 @@ export class WikiApi {
   static async excerpt(ref: string): Promise<TooltipDoc | null> {
     const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
     return registry.excerptFor(ref);
+  }
+
+  /**
+   * The reference `wiki <ref>` opens the canonical article about the
+   * template at `path` by (*troll*), or `null` when none is written.
+   * Synchronous — a projection asks it — so it answers from the index the
+   * registry keeps; nothing is read here.
+   */
+  static pageAbout(path: string): string | null {
+    const registry = StuffApi.findByTemplatePath<WikiRegistry>(TemplatePaths.wikiRegistry);
+    return registry ? registry.templatePageRef(path) : null;
   }
 }
 

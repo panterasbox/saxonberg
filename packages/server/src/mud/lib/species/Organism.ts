@@ -56,6 +56,9 @@ import type { MarkupAugmenter } from '../../api/mml';
 import { ConditionApi } from '../../api/condition';
 import { SpeciesApi } from '../../api/species';
 import { AccessApi } from '../../api/access';
+import { WikiApi } from '../../api/wiki';
+import type { SubscribableFieldDescriptor } from '../../api/subscription';
+import type { RungChip } from '@saxonberg/types';
 
 /** The part whose loss before maturity makes a male neutered (D8). */
 const NEUTERING_PART = 'gonads';
@@ -192,12 +195,51 @@ function ageAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/** How far the chip's page walk climbs before it gives up — a tree is shallower. */
+const MAX_PAGE_WALK = 32;
+
+/**
+ * The chip for `stuff` as `viewer` reads it — `undefined` for a body with
+ * its own picture (it shows that instead) or one the viewer cannot place.
+ * ⭐ G14: the chip opens the NEAREST rung at or above the read with a page;
+ * with none anywhere above, it carries no page and opens nothing.
+ */
+function rungChipOf(stuff: Stuff, viewer: Stuff): RungChip | undefined {
+  if (MixinApi.isVisible(stuff) && stuff.getIllustration()) return undefined;
+  const read = stuff.rungFor(viewer);
+  if (!read) return undefined;
+  let page: string | null = null;
+  const seen = new Set<string>();
+  for (let path: string | null = read.node; path && !seen.has(path) && seen.size < MAX_PAGE_WALK; ) {
+    seen.add(path);
+    page = WikiApi.pageAbout(path);
+    if (page) break;
+    const node: Stuff | undefined = StuffApi.findByTemplatePath<Stuff>(path);
+    path = MixinApi.isFieldMarked(node) ? node.treeNode().parentPath : null;
+  }
+  return { folkName: read.phrase.bare(), node: read.node, ...(page ? { page } : {}) };
+}
+
 export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class OrganismMixin extends Base {
     static _mixinName = 'OrganismMixin';
 
     /** The age line an old body shows on `look`. See {@link ageAugmenter}. */
     static markupAugmenters: MarkupAugmenter[] = [ageAugmenter];
+
+    /**
+     * ⭐ The card's species chip (species D18, G14) — `rung`, for a body
+     * with no picture of its own: the rung this viewer reads it at
+     * (`Stuff.rungFor`) and the wiki page the chip opens. Per viewer, and
+     * a sight field: what you cannot see you cannot place.
+     */
+    static subscribableFields: SubscribableFieldDescriptor[] = [
+      {
+        name: 'rung',
+        sense: 'vision',
+        read: (stuff, viewer) => rungChipOf(stuff, viewer),
+      },
+    ];
     static fieldMeta: FieldMeta = {
       _speciesPath: { persistent: true, authorable: true, authorPicker: 'Species', ref: 'identity:constituent' },
       bornAt: { persistent: true, authorable: true, clock: 's' },

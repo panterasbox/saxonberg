@@ -1941,6 +1941,31 @@ export interface LookSegment {
 /** A segment of a thing's own description — prose or a state line. */
 export type ProseSegment = LookSegment & { shape: 'prose' | 'state' };
 
+/**
+ * ⭐ An illustration on the wire (species D18; image-provenance-slate § 9):
+ * the bucket-relative media `key` (e.g. `location/duncan-hall-lobby.png`;
+ * the client prepends its media base URL) and the path of the node it
+ * `depicts` — the one whose own `illustration` holds the key. Never the key
+ * alone.
+ */
+export interface IllustrationRef {
+  key: string;
+  depicts: string;
+}
+
+/**
+ * ⭐ The rung a viewer reads a creature at, as the card's chip (species
+ * D18, G14): the rung's words as the viewer would say them (*troll*,
+ * *something like a cat*), the tree node, and the wiki page the chip opens
+ * — the nearest rung at or above it that has one. No `page`: the chip
+ * opens nothing.
+ */
+export interface RungChip {
+  folkName: string;
+  node: string;
+  page?: string;
+}
+
 /** The declared shape of an illustration; the client never crops it. */
 export type IllustrationShape = 'wide' | 'tall' | 'square';
 
@@ -2611,13 +2636,19 @@ export interface StuffDetailRecord extends StuffRefRecord {
   shortDescription?: string;
   longDescription?: string;
   /**
-   * Bucket-relative media key for this thing's illustration (e.g.
-   * `location/duncan-hall-lobby.png`), omitted when none is set. The
-   * client prepends its configured media base URL to render it.
+   * This thing's OWN illustration, omitted when it has none — never a
+   * picture borrowed from its species or a parent row (species D18).
    */
-  illustration?: string;
+  illustration?: IllustrationRef;
   /** The illustration's declared shape (client-surface D10). */
   illustrationShape?: IllustrationShape;
+  /**
+   * ⭐ The rung of the living tree this viewer reads a creature at, for a
+   * creature with no picture of its own (species D18, G14) — the card shows
+   * it as a chip in place of a picture. Omitted for a thing with its own
+   * picture, a thing that is not alive, or one the viewer cannot place.
+   */
+  rung?: RungChip;
   details?: WireDetailEntry[];
   bulkMaterial?: MaterialSummary | null;
   mass?: { value: number; unit: 'kg' };

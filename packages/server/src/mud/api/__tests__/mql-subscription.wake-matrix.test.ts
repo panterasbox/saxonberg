@@ -146,6 +146,7 @@ const RESIDUAL: Record<string, string> = {
   placed: 'the host’s own field — covered by the desk case below',
   present: 'a PLACE’s field (who is here) — covered by "a live place card says who is here" below',
   path: 'static — a thing\u2019s template path never changes for its life (tooltips D6)',
+  rung: 'Organism (species D18) — a creature fixture, read per viewer; no fire site (census: none — a new name told or a kind learned shows on the card\u2019s next resolve)',
 };
 
 /** The fields a REF row of the thing depends on — what a place card shows of it. */

@@ -32,6 +32,16 @@ without touching content. `Species` composes `Visible`, so a *kind*
 carries its portrait the same way an instance does (the char-gen race
 picker reads `species.getIllustration()`).
 
+⭐⭐ **An illustration is a thing's OWN** (species D18;
+[image-provenance-slate](../slates/platform/image-provenance-slate.md)
+§ 9). A member never borrows its species' picture — there is no
+fallback, and the `Organism` override the old comments promised was never
+written. A body with no picture of its own shows **none**, and the card
+names the rung of the tree the viewer reads it at instead (the porter: no
+picture, a **troll** chip). An inherited image is never presented as the
+thing's own — by species, by kind or by `extends:` (a census on
+2026-12-16: none of the 17 illustrated rows inherits its key).
+
 ### ⭐ The declared shape — `illustrationShape`
 
 A picture has a shape, and the client never crops it (client-surface
@@ -73,7 +83,18 @@ set with `player avatar <key>` / `--clear`.
 (`api/subscription.ts`); `VisibleMixin` contributes the
 `SubscribableFieldDescriptor` exactly as the descriptions do, and it
 lands on `StuffDetailRecord.illustration` (`@saxonberg/types`). The wire
-carries the **key**, same as it carries `longDescription` prose.
+carries **`{ key, depicts }`** — never the key alone: `depicts` is the
+path of the node whose own `illustration` holds the key (the thing's row).
+
+⭐ **`rung`** rides beside it (`StuffDetailRecord.rung`, a per-viewer
+`OrganismMixin` descriptor): for a creature with no picture of its own,
+`{ folkName, node, page? }` — the rung `Stuff.rungFor(viewer)` reads, and
+the wiki page the chip opens. ⭐ **G14: the nearest rung at or above the
+read that has a page**, found through `WikiApi.pageAbout` (a synchronous
+read of the wiki registry's template-subject index); with none anywhere
+above, the chip has no `page` and opens nothing. Omitted for a thing with
+its own picture, a thing that is not alive, and one the viewer cannot
+place.
 `illustrationShape` rides beside it the same way — a `DETAIL_FIELDS`
 entry, a `subscribableFields` descriptor on `VisibleMixin`, and
 `StuffDetailRecord.illustrationShape?` (present for any Visible
@@ -92,7 +113,9 @@ base** — one contract for every surface:
   is letterboxed on paper, never cropped. At unit width a tall or square
   picture floats beside the prose and a wide one spans the card; cut to
   fit, the picture collapses to *picture ▸* first (B27). `onError` hides
-  it; `alt` from `shortDescription`.
+  it; `alt` from `shortDescription`. With no picture of its own, a
+  creature's card shows the **species chip** from `rung` — a button that
+  sends `wiki <page>`, or, with no page, the same words inert.
 - `CharGenStage.tsx` — the race picker's portrait plate is **4:5**,
   `object-fit: contain`, rendering `mediaUrl(option.image)`.
 
@@ -115,7 +138,33 @@ one image: `sourceContentHash` (sha256 of the model-derived prompt) makes
 drift detectable when the model an image was rendered from changes;
 `styleVersion` lets a style-bible bump sweep "regenerate everything older
 than vN"; `prompt` + `model` + `size`/`quality` make a regenerate
-deterministic. All fields are scalars (no marshaller wired).
+deterministic.
+
+⭐ **What it depicts and what made it** (species D18): `depicts` — the
+node whose own `illustration` holds the key; `recipe` — an `ImageRecipe`
+(`lib/media/ImageRecipe.ts`: `subjectFacts` · `marks` · `pen` ·
+`references` · `model` · `size` · `quality`, each optional, validated by
+`setRecipe`, stored as its plain data — no marshaller); `recipeParent` —
+the key of the asset whose recipe it extends (empty on a root, a species
+plate). ⭐ **A recipe extends its parent's as a row extends its parent**:
+`ImageRecipe.resolve(chain)` folds the parents (nearest first) at read —
+scalars nearest-wins, `subjectFacts` key by key, `marks` and `references`
+accumulated ancestor-first — and the stored record is never flattened.
+Nothing composes a prompt from a recipe yet (go-live #5). `media_assets`
+is `reset: keep`, so the three fields land on existing rows only when the
+backfill runs.
+
+**The backfill.** `src/tools/recipes/species-2026-12-12.json` holds the
+fourteen species plates of 2026-12-12, each recipe reconstructed from the
+generator that made it (the bucket's `recipes/2026-12-13/`
+`generator-scripts.tgz` — gen8, gen9, gen10 — over the rows they read);
+the troll's equals the prompt recorded in `set2-prompts.json`.
+`ILLUSTRATE_SKIP_IMAGE=1` writes a listed key's recipe and `depicts` from
+it, and otherwise records what the harness asks. ⚠ The elf, dwarf and
+halfling keys were renamed (`longaevus` · `robustus` · `parvus`) while
+the bucket's objects still carry the old names (`eldarinus` ·
+`khazadicus` · `periannath`) — those three plates 404 until the objects
+are copied.
 
 ## Generation: model-driven
 

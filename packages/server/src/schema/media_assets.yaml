@@ -9,7 +9,9 @@ purpose: |
   One row per generated image — what was asked for, which model answered,
   and the URL `mediaUrl()` resolves for a `Visible.illustration`. It is a
   provenance record, not a blob store; the bytes live wherever the pipeline
-  put them.
+  put them. Each row also says what the image DEPICTS (the node whose own
+  `illustration` holds the key) and the RECIPE that made it, extending its
+  `recipeParent`'s at read (media.md).
 
   Its only writer is the offline `illustrate` CLI. Nothing reachable from
   play writes here, which is why it is both REFUSE under the sandbox and a

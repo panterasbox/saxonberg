@@ -719,7 +719,7 @@ function PlaceIllustration({
 }: {
   record: StuffDetailRecord | undefined;
 }): React.ReactElement | null {
-  const illustration = record?.illustration;
+  const illustration = record?.illustration?.key;
   if (!illustration) return null;
   return (
     <CardIllustration
