@@ -291,6 +291,30 @@ bounty** · **executive bounty** · **membership** (Play's floor) · **debt** ·
 | the recusal threshold | 20% | Votes Act 4.3 |
 | bands | **per chamber** — Play: nascent 1 · familiar 10 · established 30 · pillar 80; Make: nascent 1 · familiar 100 · established 1,000 · pillar 5,000; Fund unchanged | Standing Act S.3 |
 
+### The zorkmid rebalance (2026-12-16) **[DECIDED — the owner: *"yes use those values"*]**
+
+Every amount is whole zorkmids (they always were). Against the owner's anchors:
+
+| what | was | becomes |
+|---|---|---|
+| Dave's Bar — every spirit drink, pint, glass of wine | 3–12 by recipe | **3** (premium 4 arrives with #4's pricing by the bottle poured) |
+| Dave's Bar — soft drink, coffee | 3 | **1** |
+| bartender wage | 4 a game-hour | **1** |
+| the restock run's reward | 30 a line | **3** a run (plus the fare) |
+| keg carriage | 2 a litre | **0.05** a litre (3 a keg) |
+| the state carter's wage (Market Street) | 5 a game-hour | **1.25** |
+| the drilling roustabout's wage | 4 a game-hour | **1** |
+| the tariff's reference wage (code default) | 6 | **1.5** |
+| default consignment asks (code defaults: cellars, farms, delves, consigns) | 5–10 | scaled to the same ladder by the plan |
+
+**Unchanged, checked:** Market Street's wholesale (a well pour costs ~0.67z, a premium ~1.2z, a pint ~0.3z, a glass of wine
+~1z) · the TPA fare 1 + the network fee 1 · Buttonwood's coffee and tea 2 · the Arrival Note 20 · the opening advance 50 ·
+the withdrawal caps 500 / 2,000 · the till float 500 · the working-capital cap 5,000 · show moderators 1 a game-hour · every
+state seat 0. The law rows that print these values move with them. The stale *"(minor units)"* comments are corrected.
+
+**What it means:** a bartender's 8-game-hour shift (~2 real hours) earns 8z — two or three drinks with tips, *"enough to
+drink off shift"*; the bar's payroll falls by three-quarters.
+
 ### Costs and who may
 
 Every reading is free and self-only, except the award log and a public line's receipt. No merit awards at alpha (cap 0);
@@ -426,6 +450,8 @@ owner's Compact character O, staged with a GitLab link.
 
 ## For the owner — open before `/plan`
 
+- **The reserve's target per active member** — 10,000z (about 500 Arrival Notes a member): sized for money that will
+  exist, or arbitrary? *(Open, 2026-12-16.)*
 3. **Recusal before ratification** — labor-standing § 9c says the conflict rules *"apply in full at ratification"*. Do they
    bind at alpha (the owner recused on the content share's votes, where his stake is ~99%), or only from ratification?
 4. **Zorkmid wages for state seats** — my lean: 0 until there are taxes; the bounty is their pay.
