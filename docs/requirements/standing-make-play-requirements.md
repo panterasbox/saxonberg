@@ -61,6 +61,16 @@ law's numbers made live; the Labor House's double majority; and the lounge renam
 - **The numbers are the law's** — every amount, cap, share and half-life this build uses is read from a statute, and
   nothing else can change it.
 - **The Labor House counts heads as well as standing.**
+- ⭐ **The probe — laws that pay the code's author** (owner, 2026-12-16): a handful of clauses are bound to the code that
+  enforces them; an act records which ran; a binding counts once a test of its clause passes; draw's law share pays those
+  clauses' authors, read from git. Its job is **to find good candidates** — the starting four are money conserved in a sale
+  (the bar's `order`), a law of nature the bar exercises (drinking or cooling), the Votes Act's double majority, and a
+  moderation hold ending itself; the plan tests them and may swap any.
+- ⭐ **Executive bounties** (owner, 2026-12-16) — any task the executive needs a human to do: posted on the shipped gig
+  board, paid when it settles, the pay **chosen by the posting — Make, zorkmids, or both** (*"either"*); Make from the
+  statutory share under a bounty clause capping each task and each week; zorkmids from the treasury by appropriation.
+  Whoever takes one works for the state.
+- **Fund's founder match and +1 are unchanged** — they ship; only their receipts are new.
 - **The lounge is Pantera's Box Lounge.**
 - ⭐ **Zorkmids mean what they say** (2026-12-16, the owner: *"yes bring it into this build"*) — every authored money amount
   is restated in **whole zorkmids** (it was authored as if the hundredth were the coin: the menu's martini renders as
@@ -72,7 +82,8 @@ law's numbers made live; the Labor House's double majority; and the lounge renam
 
 | not in this build | goes to |
 |---|---|
-| **Binding code to law** — `@law`, the projection of clauses, the per-act record of laws that ran, verification by clause tests, maintainer shares from git blame, the binding lint. Draw's **law share falls back to content** on every receipt until it lands | its own build, after a few worked examples by hand (owner, 2026-12-15) — to be added to the go-live list |
+| **Binding code to law, in full** — every clause bound, the binding lint's ratchet, maintainer overrides. ⭐ **A probe is IN** (below); every clause it does not bind falls back to content on the receipt | its own build, once the probe has found the shape (owner, 2026-12-16: *"this is the point of the probe to find good candidates"*) |
+| **Discretionary standing** — the founding grant, the PM's bonus, allowance awards | nowhere at alpha (owner, 2026-12-16: *"I don't need any discretionary standing minted right now"*) |
 | **Recusal by measured code stake** | with binding code to law |
 | **The backtest** before a schedule vote | with the schedule's first amendment |
 | **Help read by the helped** — the `thank` emote, channel emotes, *Answering the Question* | build #8, Forums and chat |
@@ -405,8 +416,7 @@ owner's Compact character O, staged with a GitLab link.
 
 ## For the owner — open before `/plan`
 
-1. **The founding grant** — its amount and the weeks it spreads over.
-2. **The PM's bonus at alpha** — zero until the floor sets it, or a received starting value?
+1. **The allowance share** — leave the split at 70/20/10 with allowances lapsing unused (my pick), or write 80/20/0?
 3. **Recusal before ratification** — labor-standing § 9c says the conflict rules *"apply in full at ratification"*. Do they
    bind at alpha (the owner recused on the content share's votes, where his stake is ~99%), or only from ratification?
 4. **Zorkmid wages for state seats** — my lean: 0 until there are taxes; the bounty is their pay.
