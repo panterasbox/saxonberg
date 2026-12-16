@@ -28,6 +28,7 @@ import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import type {
   CmsBackend,
+  CmsRowForm,
   CmsTreeListing,
   CmsReadResult,
   CmsStatResult,
@@ -37,6 +38,7 @@ import type {
 export type {
   CmsBackend,
   CmsNodeKind,
+  CmsRowForm,
   CmsTreeEntry,
   CmsTreeListing,
   CmsReadResult,
@@ -47,23 +49,32 @@ export type {
 } from '@saxonberg/types';
 
 /**
- * The single error class the CMS surface throws for the three
+ * The single error class the CMS surface throws for the four
  * application-level failure modes. The REST layer maps `code` to an
  * HTTP status:
  *   - `denied`    → 403
  *   - `not-found` → 404
  *   - `invalid`   → 400
+ *   - `stale`     → 409 — the write named a version that has moved since;
+ *     `version` carries the one now stored (mcp D8)
  *
  * Sandbox escapes stay the existing `SourceTreeSandboxError` (which
  * propagates unchanged). No new `lib/cms/` module: this error lives
  * with the surface that throws it.
  */
 export class CmsError extends Error {
-  public readonly code: 'denied' | 'not-found' | 'invalid';
-  constructor(code: 'denied' | 'not-found' | 'invalid', message: string) {
+  public readonly code: 'denied' | 'not-found' | 'invalid' | 'stale';
+  /** On `stale`: the version now stored. */
+  public readonly version?: string;
+  constructor(
+    code: 'denied' | 'not-found' | 'invalid' | 'stale',
+    message: string,
+    detail: { version?: string } = {}
+  ) {
     super(message);
     this.name = 'CmsError';
     this.code = code;
+    if (detail.version !== undefined) this.version = detail.version;
   }
 }
 
@@ -103,17 +114,20 @@ export class CmsApi {
   }
 
   /**
-   * Read the editable body of one leaf. Content → pretty-printed JSON of
-   * `template.data` + `templateMeta`; source → raw file bytes + a language
-   * hint. Read-gated on the context-derived actor. Throws
-   * `CmsError('not-found')` / `('invalid')` for missing/folder targets;
-   * lets `SourceTreeSandboxError` propagate.
+   * Read the editable body of one leaf, with its **version** (mcp D8).
+   * Content → pretty-printed JSON of the row's own `data` +
+   * `templateMeta`, or with `form: 'yaml'` the whole row as an author
+   * writes it; source → raw file bytes + a language hint. Read-gated on
+   * the context-derived actor. Throws `CmsError('not-found')` /
+   * `('invalid')` for missing/folder targets; lets
+   * `SourceTreeSandboxError` propagate.
    */
   public static read(
     backend: CmsBackend,
-    path: string
+    path: string,
+    form: CmsRowForm = 'json'
   ): Promise<CmsReadResult> {
-    return logic().read(backend, path);
+    return logic().read(backend, path, form);
   }
 
   /** Lightweight existence/kind probe (no body); read-gated. */
@@ -125,20 +139,29 @@ export class CmsApi {
   }
 
   /**
-   * Author one leaf — save-is-authoritative. The acting principal is
-   * derived from context (never passed); gates verbatim from
-   * `WriteController` (source → wizard, content → write-permission),
-   * persists, then runs the per-backend go-live step. Throws
-   * `CmsError('denied')` on access denial, `('not-found')` for an absent
-   * content template, `('invalid')` for malformed JSON; lets
-   * `SourceTreeSandboxError` propagate.
+   * Author one leaf, **if it is still the version the writer read**
+   * (mcp D8): `version` is what `read`/`stat`/`listTree` reported, or
+   * `CMS_ABSENT_VERSION` to create. The compare and the write run in one
+   * serial section per backend and path, so two writers naming one version
+   * cannot both land. The acting principal is derived from context (never
+   * passed); the per-backend write gates apply unchanged; then the
+   * go-live step runs. A content `body` is the row's `data` as JSON, or
+   * with `form: 'yaml'` the whole row as an author writes it (a YAML write
+   * at the absent version creates the row). Throws `CmsError('stale')`
+   * (carrying the current version) when it has moved,
+   * `('denied')` on access denial, `('not-found')` for an absent content
+   * row written as JSON, `('invalid')` for a malformed body; lets
+   * `SourceTreeSandboxError` propagate. The result carries the new
+   * version.
    */
   public static write(
     backend: CmsBackend,
     path: string,
-    body: string
+    body: string,
+    version: string,
+    form: CmsRowForm = 'json'
   ): Promise<CmsWriteResult> {
-    return logic().write(backend, path, body);
+    return logic().write(backend, path, body, version, form);
   }
 }
 

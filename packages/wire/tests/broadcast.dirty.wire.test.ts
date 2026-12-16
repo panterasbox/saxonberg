@@ -122,7 +122,8 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'broadcast.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures'],
+  // `saxonberg` ships the Moderators' Guild the constable is hired from (alpha-places D23).
+  packs: ['platform', 'test-fixtures', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
 

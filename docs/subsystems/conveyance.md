@@ -78,7 +78,9 @@ during the locomotion build to avoid colliding with
 ## Conveyance ripple
 
 Lives in `Mobile.traverse` (not in Mountable / Drivable). After
-`ContainmentApi.move(mover, destination)` and `announceArrival`,
+`ContainmentApi.move(mover, destination)` (and before the party's one
+arrival line — *Wren rides north on a gray mule, leading a pack mule.*,
+[messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)),
 the host walks the immediate level of its own slot map and ripples
 each occupant according to its capability:
 
@@ -107,8 +109,9 @@ if (MixinApi.isSlotted(mover)) {
 ```
 
 **Mobile vs. inert occupants.** A rider on a horse is itself a
-`Mobile` — calling its `traverse(exit, mode)` produces the rider's
-own arrival narration ("Joe arrives from the west") and, because
+`Mobile` — calling its `traverse(exit, mode, { carriedBy })` runs the
+rider's own hooks and look (and no line of its own: the host's one line
+names the rider — *Joe rides in from the west on a bay horse.*) and, because
 `traverse` runs the same ripple, recursively ripples whatever the
 rider has in its own slots (so the saddle-on-horse-with-rider-and-
 backpack chain just works without an explicit recursion here).
@@ -320,7 +323,9 @@ end whose far end is on a handless or haltered body in the same place
 (`Mobile.ledAnimals`) is led: the animal's own `canTraverse` is asked
 first and its refusal refuses the leader (*"The pack mule won't follow
 you: its canvas panniers won't go through — take them off first."*),
-then it follows by `traverseWithDefault`. A `canid` dog, whose mouth is
+then it follows by its own `traverse(exit, mode, { partyOf: leader })` —
+every gate, no line of its own: the leader's line says it (*…, leading a
+pack mule.*). A `canid` dog, whose mouth is
 a hand, is led on its collar. The rope's length is not modeled across
 rooms. See [carrying.md](./carrying.md).
 

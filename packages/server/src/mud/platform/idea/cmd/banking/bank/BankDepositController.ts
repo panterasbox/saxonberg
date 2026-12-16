@@ -45,7 +45,7 @@ export default class BankDepositController extends BankControllerBase {
     }
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`You deposit ${deposited}.`)
+      .toSelf(this.voiced(at, Mml.compose`You deposit ${deposited}.`))
       .toPeers(Mml.compose`${Mml.actor(giver)} makes a deposit.`)
       .send();
   }

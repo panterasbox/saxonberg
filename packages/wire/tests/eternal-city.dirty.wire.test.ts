@@ -52,7 +52,7 @@ declareFile({
 const LOUNGE = '/world/lounge/idea/warren';
 const BAR = '/world/lounge/place/bar';
 const CORNER = '/world/eternal-city/place/corner';
-const GOODKIN = '/world/eternal-city/place/goodkin';
+const GOODKIN = '/world/eternal-city/goodkin/place/goodkin';
 const BAR_HOUSE = '/world/lounge/idea/business';
 const RUNNERS = '/world/lounge/idea/business/records/runners';
 const INTERTIE = '/world/eternal-city/thing/intertie';
@@ -245,9 +245,10 @@ suite('Market Street, in the live world', () => {
     const { r, said: rode } = await say(p, 'teleport market');
     note('2/12b', rode.slice(0, 300));
     expect(r.status, rode).toBe('ok');
-    expect(rode).toMatch(/You hand over your ticket\./);
+    // ⭐ The rider reads no line about the ride itself (alpha-places W9).
+    expect(rode).not.toMatch(/You hand over your ticket\.|The console chimes\./);
     expect(rode).toMatch(/Your pass records Market Street\./);
-    // ⭐ A character's first jump ever: the long line, once, in place of the chime.
+    // ⭐ A character's first jump ever: the long line, once (teaching).
     expect(rode).toMatch(/You pull the lever/);
     const { said: inv } = await say(p, 'inventory');
     expect(inv, 'the ticket is gone').not.toMatch(/TPA ticket/);
@@ -439,9 +440,10 @@ suite('Market Street, in the live world', () => {
     await advanceWorldClock('70 seconds');
     heard += ` ${squash(await p.listen(4_000, { sinceDrain: true }))}`;
     note('9a', `ask + show-out: ${heard.slice(0, 200)}`);
-    expect(heard).toMatch(/The console chimes\./);
-    expect(heard).toMatch(/The console chimes twice and the door folds open\./);
-    expect(heard.indexOf('The console chimes.')).toBeLessThan(heard.indexOf('chimes twice'));
+    // ⭐ The ask is the occupant's one line (a warning before the move); the
+    // show-out itself tells them nothing — the street's look does (W9).
+    expect(heard).toMatch(/The console chimes twice: please step out\./);
+    expect(heard).not.toMatch(/door folds open/);
     const { said: outside } = await say(p, 'look');
     expect(outside).toMatch(/Market Street begins here/);
     // Now the second player may step in, and back out.

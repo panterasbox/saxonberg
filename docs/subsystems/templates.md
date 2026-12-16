@@ -373,7 +373,9 @@ difference and nothing else.
     sleep families under them), `/platform/idea/Condition/kind/{toxin,
     infection}`, `/platform/idea/Discipline/kind/knowledge`,
     `/system/arcana/idea/Discipline/kind/magic`,
-    `/world/terminus/idea/crown-outfit`. A kind may carry the figure most
+    `/world/terminus/idea/crown-outfit` over `/platform/idea/kind/office-appointed`,
+    `/corpo/goodkin/idea/kind/branch`, `/system/energy/idea/kind/grid-lit`,
+    `/system/tpa/thing/kind/city-gate`, `/stuff/place/open-ground`. A kind may carry the figure most
     of its members share (wood's ignition and heat); a member that differs
     states its own. ⚠ The seven constants a placeholder gets copied in
     (`specificHeat`, `thermalConductivity`, `electricalConductivity`,

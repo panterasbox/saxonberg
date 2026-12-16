@@ -1,0 +1,8 @@
+# the Grocer — a state shop with no seats (eternal-city-slate § 6j): its counter
+# is a machine and the reset sweep keeps it stocked.
+extends: /platform/idea/kind/office-appointed
+data:
+  name: "the Grocer"
+  operatingLocations:
+    - /world/eternal-city/grocer/place/grocer
+    - /world/eternal-city/grocer/thing/grocer-counter

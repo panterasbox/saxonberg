@@ -155,25 +155,23 @@ describe('Exit', () => {
 
       const peerATexts = bodiesOf(peerInA.received);
       expect(peerATexts.length).toBe(1);
-      expect(peerATexts[0]).toContain('leaves to the');
-      expect(peerATexts[0]).toContain('north');
+      expect(peerATexts[0]).toMatch(/Alice.* walks (<direction>)?north/);
 
       const peerBTexts = bodiesOf(peerInB.received);
       expect(peerBTexts.length).toBe(1);
-      expect(peerBTexts[0]).toContain('arrives from the');
-      expect(peerBTexts[0]).toContain('south');
+      expect(peerBTexts[0]).toMatch(/walks in from the (<direction>)?south/);
     });
 
-    it('⭐ a ladder reads "leaves down" and "arrives from above", never "to the down"', async () => {
+    it('⭐ a ladder reads "walks down" and "walks in from above", never "to the down"', async () => {
       // Found driving the rubber build's flooded substation in a browser:
       // "You leave to the down. You arrive from the up."
       const exit = makeStuff(() => new Exit({ direction: 'down', source: locA, destination: locB }));
       await mover.traverse(exit, 'walk');
       const left = bodiesOf(peerInA.received)[0]!;
-      expect(left).toMatch(/leaves (<direction>)?down/);
+      expect(left).toMatch(/walks (<direction>)?down/);
       expect(left).not.toContain('to the');
       const came = bodiesOf(peerInB.received)[0]!;
-      expect(came).toContain('arrives from above');
+      expect(came).toContain('walks in from above');
     });
 
     it('uses custom messageIn/messageOut when provided', async () => {
@@ -211,7 +209,7 @@ describe('Exit', () => {
       const exit = makeStuff(() => new Exit({ direction: 'office', source: locA, destination: locB }));
       await mover.traverse(exit, 'walk');
       const arrText = bodiesOf(peerInB.received)[0]!;
-      expect(arrText).toContain('arrives');
+      expect(arrText).toContain('walks in');
       expect(arrText).not.toContain('from the');
     });
 

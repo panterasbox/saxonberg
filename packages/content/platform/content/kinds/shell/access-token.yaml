@@ -1,0 +1,25 @@
+# A personal access token (the MCP build, D1) — one per token at
+# `/platform/access-tokens/<sha256 hex of the secret>`. The secret itself is
+# never stored: the hash is the path, so the door finds a token by one read.
+# `token issue` files it, `token revoke` stamps `revokedAt` (the document is
+# kept, so a later call can be told the token is revoked), and each use
+# stamps `lastUsedAt` at most once a minute. A person's own list is a key
+# read on `playerId`. Written only by AccessTokenLogic; never listed.
+#
+# `wipedWithAccounts` marks it for the nightly reset, which takes it with
+# the account it names (accounts are wiped; documents are kept).
+title: Access token
+traits:
+  filed: access-token
+  secret: true
+fields:
+  playerId: { type: string, required: true, index: playerId }
+  userId: { type: string, required: true }
+  name: { type: string, required: true }
+  scopes: { type: list, required: true }
+  extent: { type: string }
+  issuedAt: { type: number, required: true }
+  expiresAt: { type: number, required: true }
+  lastUsedAt: { type: number }
+  revokedAt: { type: number }
+  wipedWithAccounts: { type: boolean }

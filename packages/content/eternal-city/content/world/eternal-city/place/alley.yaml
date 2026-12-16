@@ -13,7 +13,17 @@ data:
     A shoulder-wide alley runs back beside the merchant's wall to a dead end at the high grey wall. The air smells of hot oil and ozone, and a low hum fills it. Behind an iron grille at the end stands a finned green cabinet, and a thick black cable comes down to it over the top of the high wall, the only thing on Market Street that arrives from the other side.
 
     The street is back out to the south.
+  # The wall lamp over the dock / the grille is the place's light
+  # (alpha-places W10): 800 lm, 60 W on the Market Street main.
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lamp
   details:
+    lamp:
+      keywords: [lamp, light, globe, bracket, "wall lamp"]
+      description: |
+        A frosted glass globe in a wire cage on a green iron bracket, high on the wall.
     wall:
       keywords: [wall, "high wall", stone]
       description: |
@@ -24,4 +34,3 @@ data:
       media: [ground]
   props:
     - /world/eternal-city/thing/intertie
-    - /world/eternal-city/thing/wall-lamp

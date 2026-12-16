@@ -79,7 +79,9 @@ export default class TipController extends CommandController<TipModel> {
         await BankingApi.settle(charge, { kind: 'cash' });
         MessageApi.scene(giver)
           .topic(TOPIC)
-          .toSelf(Mml.compose`You drop ${BankingApi.money(units).render()} into the tip jar.`)
+          // ⭐ The jar it found, by its own name (alpha-places D16): *the
+          // Post's tips box*, *the jar FOR THE CREW*.
+          .toSelf(Mml.compose`You drop ${BankingApi.money(units).render()} into ${Mml.thing(jar)}.`)
           .toPeers(Mml.compose`${Mml.actor(giver)} drops a tip in the jar.`)
           .send();
         dropped = true;

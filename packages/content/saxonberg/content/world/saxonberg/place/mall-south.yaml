@@ -1,0 +1,40 @@
+# The Mall — the south half (saxonberg-city-slate § 8l item 17): close
+# lawn between double rows of American elms meeting overhead, raked
+# gravel, A Street off to the west (not built in the alpha — the owner: no
+# residences yet; § 8l item 12), and down the middle nothing at all —
+# monuments are the Compact's to place. The city's.
+extends: /world/saxonberg/place/kind/street
+data:
+  coords: { x: 0, y: 1, z: 0 }
+  shortDescription: Mall (south)
+  keywords: [mall, lawn, south]
+  register: definite
+  floor: { material: /stuff/idea/material/earth/loam }
+  longDescription: |
+    A long green lawn, close-cut and very level, runs north between double rows of American elms whose crowns meet overhead in a single vault of leaves. Raked gravel paths edge the grass on either side, white as salt. To the west a row of lindens stands behind an iron fence where a street will one day open; for now there is no way through. Down the middle the grass is broken by nothing at all — whatever stands here will be the Compact's to place.
+
+    The Square is south. North, the Mall runs on to the Pool.
+
+    The Mall is the city's, under the Prime Minister's office.
+  details:
+    elms:
+      keywords: [elms, elm, trees, vault, leaves, crowns]
+      description: |
+        American elms in double rows, tall and vase-shaped, their branches reaching across the Mall to meet the branches reaching back. Underneath, the light comes down green.
+    gravel:
+      keywords: [gravel, paths, path]
+      description: |
+        White gravel raked into fine parallel lines along the edges of the lawn. It crunches the same for everyone.
+    lindens:
+      keywords: [lindens, linden, fence, "a street", west]
+      description: |
+        Lindens behind a low iron fence to the west, where a street of row houses is drawn on the city's plan and not yet laid. The fence has no gate in it.
+    lamps:
+      keywords: [lamps, lamp, standards, standard, lampposts, globes]
+      description: |
+        Low bronze standards stand along the gravel at even intervals, each with one opal globe and a small enamel plate: SAXONBERG · THE MALL.
+  exits:
+    south:
+      destination: /world/saxonberg/place/square
+    north:
+      destination: /world/saxonberg/place/mall-pool

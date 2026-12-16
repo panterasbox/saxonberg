@@ -97,10 +97,10 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'privacy-holes.dirty.wire.test.ts',
-  // `terminus` ships the Moderators' Guild a constable is hired from (the
-  // court drive's precedent); `generic-objects` the person kind the testbed
-  // teller extends.
-  packs: ['platform', 'test-fixtures', 'generic-objects', ],
+  // `saxonberg` ships the Moderators' Guild a constable is hired from (the
+  // court drive's precedent; alpha-places D23); `generic-objects` the person
+  // kind the testbed teller extends.
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -208,10 +208,14 @@ async function cmsSave(s: Session, path: string, body: string): Promise<{ status
   const base = SERVER_URL();
   const headers = { cookie: s.cookie };
   const { token } = (await (await fetch(`${base}/api/cms/csrf`, { headers })).json()) as { token: string };
+  // A write names the version it read (mcp D8): stat for it ('new' when absent).
+  const { version } = (await (
+    await fetch(`${base}/api/cms/stat?backend=document&path=${encodeURIComponent(path)}`, { headers })
+  ).json()) as { version?: string };
   const res = await fetch(`${base}/api/cms/write`, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
-    body: JSON.stringify({ backend: 'document', path, body }),
+    body: JSON.stringify({ backend: 'document', path, body, version: version ?? 'new' }),
   });
   return { status: res.status, json: (await res.json()) as Record<string, unknown> };
 }

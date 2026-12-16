@@ -49,11 +49,11 @@ An unknown trait or parameter is an error, never ignored:
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
-| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `stream-record`, `berth`, `edition`, `calendar`, `readers`, `body` (closed: each is a security path) |
+| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `access-token`, `program`, `stream-record`, `berth`, `edition`, `calendar`, `readers`, `body` (closed: each is a security path) |
 | `paper` | how it prints: `{ template }`, Liquid |
 | `ledger` | writes may add, never alter: `immutable`, or `{ grows: [field…] }` |
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
-| `secret` | never listed, never paper, never in the CMS tree; read by exact path only |
+| `secret` | never listed, never paper, never in the CMS tree; read by exact path only — and `findByKey` / `listOfKind` return nothing for a secret kind (the MCP build, W0.3), so no command can enumerate one; its own logic reads it through the private implementation |
 
 ⚠ **No trait is a class a document becomes.** The only code a declaration
 names is a service (`catalogued.by`, resolved with the class-file rule at
@@ -155,6 +155,17 @@ a body declared at `/home/<x>` cannot enact into `/compact/law`. ⭐ **The `law`
 title, the preamble, each article and provision by id, a provision to a
 line) — `bill <n>` prints a version's text through it, and `read` of any
 law now shows its text where it showed a title line.
+
+⭐ **`tpa-agency` — a pack's in-tree kind that OTHER packs ship into its
+root** (alpha-places W11). The `tpa` pack declares it
+(`shipped: { in-tree: agencies }`, fields `from` · `stops` · `to`); a realm
+pack ships one document per agent under `content/system/tpa/agencies/…`, so
+the record lands under the Authority's pen (`/system/tpa`) while its file
+lives with the realm (the lounge's grant for Dave's Bar, Saxonberg's for the
+Moderators' Guild). The installer stamps it `sourcePack` of the shipping pack
+and `owner` its root; who may CHANGE it at runtime is title on its path —
+the Authority's. A shipping pack depends on `tpa` (the kind-declarer rule).
+Read by `AgencyGrant` ([fasttravel.md § Ticket agencies](./fasttravel.md)).
 
 ⭐ **Four decisions the declarations carry, and why** (naming overhaul):
 
@@ -793,6 +804,16 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
   through the one funnel with `by: 'stream-record'`. *Why not `save`:* the
   writer is not the path's titleholder — a signal or a support event has
   no command frame to stand in.
+- ⚠⚠ The `access-token` transport (the MCP build, D1): one document per
+  personal access token at `/platform/access-tokens/<sha256 of the
+  secret>`, kind `access-token` (`filed: access-token`, `secret`,
+  `playerId` carrying `index: playerId`), filed by `DocumentApi.fileAccessToken` for `AccessTokenLogic`
+  alone — issue files it, revoke stamps `revokedAt` and keeps it, a use
+  stamps `lastUsedAt` at most once a minute. The secret is never stored:
+  the hash is the path, so the door finds a token in one read. A person's
+  own list is a key read on `playerId` through the private
+  implementation. `wipedWithAccounts` takes it in the nightly reset with
+  its account. See [access-tokens.md](./access-tokens.md).
 - The other filing transports — `saveAsBusiness`, `saveInstrument`,
   `saveMap`, `saveStreamToken`, `saveProgram`, `freezeEdition` — each the
   one writer of the kinds declared `filed:` by its name. `saveProgram`
@@ -1027,8 +1048,10 @@ drives the editor treatment:
   and persists via `DocumentApi.save` under the doc's existing kind (no
   live re-hydration consumer yet — that lands with dorm).
 
-A `secret` kind (the stream tokens) never appears in the tree, nor in any
-`list` / prefix scan — it is read by exact path only. Author-tier read
+A `secret` kind (the stream tokens, the access tokens) never appears in
+the tree, nor in any `list` / prefix scan — it is read by exact path only.
+Since the MCP build a document read returns its **version** and a write
+names it ([cms.md § Versions](./cms.md)): a fingerprint of `{ kind, data }`. Author-tier read
 gate (like content). Wired end-to-end: the REST
 `parseBackend` admits `'document'`, and the client explorer lists the
 `documents` root.

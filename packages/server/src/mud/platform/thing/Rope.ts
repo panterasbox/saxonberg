@@ -82,6 +82,8 @@ import { MessageApi } from '../../api/message';
 import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
 import { Mml } from '../../api/mml';
+import { LocomotionApi } from '../../api/locomotion';
+import { Move } from '../../lib/locomotion/Move';
 import { CraftingApi } from '../../api/crafting';
 
 /** What whoever holds a rope, or stands by one, can do with it. */
@@ -941,8 +943,19 @@ export default class Rope extends CuttableMixin(
         return;
       }
     }
+    let moved = false;
     if (below !== null && MixinApi.isContainable(climber) && climber.getContainer() !== below) {
+      moved = true;
+      // ⭐ The fall words its own move (W9): both rooms see it.
+      const move = new Move({
+        mover: climber,
+        from: climber.getContainer(),
+        to: below,
+        cause: { out: '{{ mover }} falls.', in: '{{ mover }} falls in from above.' },
+      });
+      LocomotionApi.announceDeparture(move);
       ContainmentApi.move(climber, below);
+      LocomotionApi.announceArrival(move);
     }
     const energy = dial(AppSettingKeys.hazardDropFallEnergy, 4);
     const site = HazardDelivery.from({
@@ -951,7 +964,11 @@ export default class Rope extends CuttableMixin(
       siteSelector: ['body.torso', 'body.leg.left', 'body.leg.right'],
     }).resolveSite(climber);
     if (site && energy > 0) ConditionApi.inflict(climber, { mechanism: 'blunt', site, energy });
+    // The harm is what the look cannot show; then the look says where they lie.
     this.say(climber, 'You fall, and hit the bottom hard.');
+    if (moved && MixinApi.isMobile(climber)) {
+      void climber.autoLookOnArrival().catch((err: unknown) => console.warn('Rope: the look after a fall failed:', err));
+    }
   }
 
   /** The belays on whoever `climber` is — the ropes round them somebody is holding. */

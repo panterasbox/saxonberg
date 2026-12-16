@@ -6088,12 +6088,31 @@ export interface PersistableConstructor<T extends Persistable> {
 export type CmsBackend = 'content' | 'source' | 'document';
 export type CmsNodeKind = 'folder' | 'leaf';
 
+/**
+ * How a content row's body is spoken: `json` (the editor's — the row's
+ * `data` alone) or `yaml` (the row as an author writes it in a pack —
+ * `class:`, `extends:` when present, `abstract:` when true, `data:`).
+ * Only the content backend has a row form; the other two ignore it.
+ */
+export type CmsRowForm = 'json' | 'yaml';
+
+/**
+ * ⭐ The reserved version a write names for a path that does NOT exist yet
+ * (mcp D8). A real version is a 12-hex-digit fingerprint of what is stored,
+ * so this word can never collide with one. A read or stat of an absent path
+ * reports it; a write naming it creates, and is `stale` if something is
+ * there.
+ */
+export const CMS_ABSENT_VERSION = 'new';
+
 /** One entry in a directory/folder listing. */
 export interface CmsTreeEntry {
   backend: CmsBackend;
   path: string; // backend-local canonical path
   name: string; // last segment, for display
   kind: CmsNodeKind;
+  /** A leaf's version (mcp D8); absent on a folder. */
+  version?: string;
 }
 
 /** Result of listTree — the children of one node. */
@@ -6114,6 +6133,15 @@ export interface CmsReadResult {
   body: string;
   /** Editor language hint: 'json' | 'typescript' | 'yaml' | 'plaintext'. */
   language: string;
+  /**
+   * ⭐ A short fingerprint of what is stored (mcp D8) — content: the raw
+   * row; document: its kind and data; source: the file's bytes. Nothing is
+   * counted or kept; any writer that changes the thing moves it. A write
+   * names it back, and is refused `stale` if it has moved.
+   */
+  version: string;
+  /** Content only: the form `body` is in (default `json`). */
+  form?: CmsRowForm;
   /** Content-only: the template's EFFECTIVE backing class (what the row
    *  clones into), plus its parent and the resolved chain when the row
    *  `extends` another. The editable `body` is the RAW row. Absent for
@@ -6149,6 +6177,9 @@ export interface CmsStatResult {
   path: string;
   exists: boolean;
   kind?: CmsNodeKind;
+  /** A leaf's version; {@link CMS_ABSENT_VERSION} when nothing is there;
+   *  absent on a folder. */
+  version?: string;
 }
 
 /** write request body (REST POST). */
@@ -6156,6 +6187,11 @@ export interface CmsWriteRequest {
   backend: CmsBackend;
   path: string;
   body: string; // JSON (content) | raw bytes (source)
+  /** The version the writer read — {@link CMS_ABSENT_VERSION} to create.
+   *  Required: a write that names none is refused. */
+  version: string;
+  /** Content only: the form `body` is in (default `json`). */
+  form?: CmsRowForm;
 }
 
 /** write result — what went live. */
@@ -6164,12 +6200,18 @@ export interface CmsWriteResult {
   path: string;
   reloaded: boolean; // did the go-live step run
   reloadDetail?: string; // human note, e.g. 're-hydrated 1 live instance'
+  /** The version now stored — what the next write names. */
+  version: string;
 }
 
 /** Uniform error body for the REST surface. */
 export interface CmsErrorBody {
-  error: string; // machine code: 'denied' | 'not-found' | 'invalid' | 'sandbox' | 'internal'
+  error: string; // machine code: 'denied' | 'not-found' | 'invalid' | 'stale' | 'sandbox' | 'internal'
   message: string; // human detail
+  /** On `stale`: the reason row's code, `token-stale-version`. */
+  reason?: string;
+  /** On `stale`: the version now stored. */
+  version?: string;
 }
 
 // ============================================================================

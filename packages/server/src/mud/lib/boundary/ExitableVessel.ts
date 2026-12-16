@@ -83,6 +83,28 @@ import type { FieldMeta } from '../mixin';
  */
 const VESSEL_WALL_M = 0.01;
 
+/**
+ * The four sentences a vessel's two ways say (see
+ * {@link ExitableVessel.exitWords}): for each way, what the room being LEFT
+ * reads (`messageOut`) and what the room being ENTERED reads (`messageIn`).
+ * `{{ mover }}` is the one who moves.
+ */
+export interface VesselExitWords {
+  /** The way `out`, into the vessel's environment. */
+  out: { messageOut: string; messageIn: string };
+  /** The way `in`, from the environment into the vessel. */
+  in: { messageOut: string; messageIn: string };
+}
+
+/**
+ * A vessel ROW's own words for its two ways (`doorWords:`), any of the four
+ * sentences — what it states wins over the derived ones (alpha-places W9).
+ */
+export interface VesselDoorWords {
+  out?: { messageOut?: string; messageIn?: string };
+  in?: { messageOut?: string; messageIn?: string };
+}
+
 // `Atmospheric` innermost of the additions: `Adornable` and `Exitable`
 // read nothing off it, and `openExteriorOpenings` needs `isExitable` to
 // be true of the COMPOSED class, which it is at any order.
@@ -117,7 +139,36 @@ export default class ExitableVessel extends ExitableVesselBase {
       marshaller: QuantityMarshaller.pathFor('m³'),
       authorable: true,
     },
+    doorWords: { persistent: true, authorable: true },
   };
+
+  /**
+   * ⭐ The row's own words for its two ways (alpha-places W9) — the WAY tier
+   * of a movement line, stated on the vessel because its doorway is minted
+   * and rebound, never authored: *Sasha steps into the TPA booth.* `null`
+   * for a vessel that says what every vessel says (*Sasha enters the coach.*).
+   */
+  protected doorWords: VesselDoorWords | null = null;
+
+  public getDoorWords(): VesselDoorWords | null { return this.doorWords; }
+  public setDoorWords(value: VesselDoorWords | null): void {
+    if (value != null) {
+      const bad = (why: string): never => {
+        throw new TypeError(`ExitableVessel.doorWords: ${why}, got ${JSON.stringify(value)}`);
+      };
+      if (typeof value !== 'object' || Array.isArray(value)) bad('must be { out?, in? }');
+      for (const [side, words] of Object.entries(value)) {
+        if (side !== 'out' && side !== 'in') bad(`'${side}' is not a side (out · in)`);
+        if (words === null || typeof words !== 'object' || Array.isArray(words)) bad(`'${side}' must be { messageOut?, messageIn? }`);
+        for (const [key, line] of Object.entries(words as Record<string, unknown>)) {
+          if (key !== 'messageOut' && key !== 'messageIn') bad(`'${side}.${key}' is not messageOut or messageIn`);
+          if (typeof line !== 'string') bad(`'${side}.${key}' must be a string`);
+        }
+      }
+    }
+    this.doorWords = value != null ? { ...value } : null;
+    this.restateExits();
+  }
 
   /**
    * The accessor pair owns the invariant (the project rule); the
@@ -145,6 +196,18 @@ export default class ExitableVessel extends ExitableVesselBase {
   public getInteriorVolume(): Quantity<'m³'> | null {
     return this._interiorVolume;
   }
+
+  /**
+   * ⭐ Is this vessel what its occupant SEES, in place of the place past it?
+   * A vessel that states an interior of its own is a cabin — the TPA booth, a
+   * coach, the diving bell — whose walls stand between you and the street
+   * (alpha-places drive run 3). An open boat states none, and in it you see
+   * the water you are on.
+   */
+  public enclosesView(): boolean {
+    return this._interiorVolume !== null;
+  }
+
   public setInteriorVolume(value: Quantity<'m³'> | null): void {
     this.interiorVolume = value;
   }
@@ -275,7 +338,7 @@ export default class ExitableVessel extends ExitableVesselBase {
       this.entryCacheEnvId = null;
       return;
     }
-    const vesselName = (this as unknown as Stuff).getPresentation();
+    const words = this.exitWords();
     const outOpts = {
       direction: 'out',
       source: this as unknown as Stuff & Container,
@@ -284,8 +347,8 @@ export default class ExitableVessel extends ExitableVesselBase {
       // row has made (the river drive's three canoes on a shingle, and
       // `go canoe` crashed "expected singleton, found 3").
       keepLiveDestination: true,
-      messageOut: `{{ mover }} leaves the <thing>${vesselName}</thing>.`,
-      messageIn: `{{ mover }} emerges from the <thing>${vesselName}</thing>.`,
+      messageOut: words.out.messageOut,
+      messageIn: words.out.messageIn,
     };
     const entryOpts = {
       direction: 'in',
@@ -293,8 +356,8 @@ export default class ExitableVessel extends ExitableVesselBase {
       destination: this as unknown as Stuff & Container,
       keepLiveDestination: true,
       media: this.entryMediaIn(env),
-      messageOut: `{{ mover }} enters the <thing>${vesselName}</thing>.`,
-      messageIn: `{{ mover }} enters from outside.`,
+      messageOut: words.in.messageOut,
+      messageIn: words.in.messageIn,
     };
     if (out.isBound()) out.rebind(outOpts);
     else out.bind(outOpts);
@@ -302,6 +365,38 @@ export default class ExitableVessel extends ExitableVesselBase {
     else entry.bind(entryOpts);
     this.outCacheEnvId = env.stuffId;
     this.entryCacheEnvId = env.stuffId;
+  }
+
+  /**
+   * @hook The four sentences the vessel's two ways say, read at every
+   * rebind: the row's own {@link doorWords} where it states them, else the
+   * derived sentence, which keeps the vessel's NAME (a coach, a boat, a
+   * bell). A vessel whose words turn on its state (a booth's console that
+   * chimes for an arrival) overrides it, and calls {@link restateExits}
+   * when its answer has changed.
+   */
+  protected exitWords(): VesselExitWords {
+    const vesselName = (this as unknown as Stuff).getPresentation();
+    const row = this.doorWords ?? {};
+    return {
+      out: {
+        messageOut: row.out?.messageOut ?? `{{ mover }} leaves the <thing>${vesselName}</thing>.`,
+        messageIn: row.out?.messageIn ?? `{{ mover }} emerges from the <thing>${vesselName}</thing>.`,
+      },
+      in: {
+        messageOut: row.in?.messageOut ?? `{{ mover }} enters the <thing>${vesselName}</thing>.`,
+        messageIn: row.in?.messageIn ?? `{{ mover }} enters from outside.`,
+      },
+    };
+  }
+
+  /**
+   * Re-say the two ways now — {@link exitWords} has changed its answer.
+   * A no-op while the vessel is nowhere (they are said again when it
+   * lands).
+   */
+  protected restateExits(): void {
+    this.rebindVesselExits(this.getContainer());
   }
 
   /**

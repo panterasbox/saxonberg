@@ -19,6 +19,21 @@ import { StuffApi } from "../../api/stuff";
 import { PersistenceManager } from "../../../backend/PersistenceManager";
 import { makeStuffAtPath } from "../../lib/security/__tests__/test-setup";
 import type { Stuff } from "../../lib/stuff/Stuff";
+import { ExecutionContextApi } from "../../api/execution-context";
+import { AccessToken, type AgentMark } from "../../lib/identity/AccessToken";
+
+/** An access token's mark reaching only `extent` (the MCP build, D5). */
+function markWithin(extent: string): AgentMark {
+  return new AccessToken("f".repeat(64), {
+    playerId: "alice", userId: "u-1", name: "laptop", scopes: ["run"], extent,
+    issuedAt: 0, expiresAt: Number.MAX_SAFE_INTEGER, lastUsedAt: null, revokedAt: null,
+  }).toMark();
+}
+
+/** Run `fn` as `actor` through a token's mark — the root a token's call plants. */
+function throughToken<T>(actor: Stuff, agent: AgentMark, fn: () => Promise<T>): Promise<T> {
+  return ExecutionContextApi.runRoot(null, "test.token", fn, { acting: { actor, agent } });
+}
 
 type Doc = Record<string, unknown> & { _id?: string };
 
@@ -116,5 +131,20 @@ describe("AccessApi.canAtPath", () => {
     expect(await AccessApi.canAtPath(null, "write-document", "/emotes/grin")).toBe(false);
     const npc = makeStuffAtPath(() => new Idea(), "/obj/NPC/x") as unknown as Stuff;
     expect(await AccessApi.canAtPath(npc, "write-document", "/emotes/grin")).toBe(false);
+  });
+
+  it("through an access token, a title outside the token's extent answers no (the MCP build, D5)", async () => {
+    await bootRegistry();
+    const alice = makeAvatar("alice");
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", name: "mine" } as never);
+    vi.spyOn(ParcelApi, "resolveOwnerRef").mockResolvedValue("managed:mine");
+    vi.spyOn(GroupApi, "isMember").mockResolvedValue(true);
+    // By hand, the title answers yes on both paths.
+    expect(await AccessApi.canAtPath(alice, "write-document", "/world/mine/x")).toBe(true);
+    expect(await AccessApi.canAtPath(alice, "write-document", "/world/mine-two/x")).toBe(true);
+    // Through a token reaching /world/mine, only inside it (segment-wise).
+    const agent = markWithin("/world/mine");
+    expect(await throughToken(alice, agent, () => AccessApi.canAtPath(alice, "write-document", "/world/mine/x"))).toBe(true);
+    expect(await throughToken(alice, agent, () => AccessApi.canAtPath(alice, "write-document", "/world/mine-two/x"))).toBe(false);
   });
 });

@@ -91,6 +91,8 @@ export interface TitleClaim {
   powerOrder?: string[];
   /** Whether its meter starts enrolled — see {@link ParcelRecord.demandResponse}. */
   demandResponse?: boolean;
+  /** Who pays this ground's power bill — see {@link ParcelRecord.powerPayer}. */
+  powerPayer?: string;
   /**
    * Is the content on this ground ready to be walked into? Omitted
    * means `true` — see {@link ParcelRecord.published}.
@@ -172,6 +174,7 @@ export class ParcelRecord extends Document {
     powerSource: { persistent: true },
     powerOrder: { persistent: true },
     demandResponse: { persistent: true },
+    powerPayer: { persistent: true },
     published: { persistent: true },
   };
 
@@ -353,6 +356,18 @@ export class ParcelRecord extends Document {
   powerOrder: string[] = [];
   demandResponse: boolean = false;
 
+  /**
+   * ⭐ **Who pays this ground's power bill** (alpha-places, the owner
+   * 2026-12-12: *"treasury pays"*) — the identity path of the account owner
+   * the utility bills for a premises on this ground (`/compact/treasury`
+   * for the Treasury, a house's path for a house), or `''` to **inherit**
+   * the covering parcel's; nothing up the walk means the title holder pays,
+   * as before. Declared once on a city's parcel, it covers every premises
+   * under it — Saxonberg's is the Treasury's. The kernel carries the
+   * string; the energy pack's midnight settle resolves it to an account.
+   */
+  powerPayer: string = "";
+
   getExtent(): string {
     return this.extent;
   }
@@ -476,6 +491,25 @@ export class ParcelRecord extends Document {
 
   setDemandResponse(value: boolean): void {
     this.demandResponse = value === true;
+  }
+
+  /** Who pays this ground's power bill — an identity path, or `''` to inherit. */
+  getPowerPayer(): string {
+    return this.powerPayer;
+  }
+
+  /**
+   * Name who pays this ground's power bill: an absolute identity path, or
+   * `''` to inherit — anything else throws naming the value.
+   */
+  setPowerPayer(value: string): void {
+    const v = typeof value === "string" ? value.trim() : "";
+    if (v !== "" && !v.startsWith("/")) {
+      throw new RangeError(
+        `ParcelRecord.setPowerPayer: '${value}' is neither '' nor an absolute identity path`,
+      );
+    }
+    this.powerPayer = v;
   }
 
   getKeyway(): string {

@@ -11,7 +11,8 @@
  *
  * The bridge does two things, both mandatory for the REST handlers:
  *
- *   1. Resolve THE acting Avatar for the session (the session carries a
+ *   1. Resolve THE acting Avatar for the session (a token request: the
+ *      token's own character, loaded — the MCP build, D3; else the session carries a
  *      *userId*; a `User` owns `playerIds[]`; the in-world Avatar is the
  *      already-loaded clone at `/platform/agent/Avatar/<playerId>`). This Avatar is
  *      threaded as the `subject` into `AccessApi`, so the same gating
@@ -35,6 +36,7 @@ import { PlayerApi } from '../mud/api/player';
 import { User } from '../mud/lib/identity/User';
 import type Avatar from '../mud/lib/character/Avatar';
 import { Backend } from './Backend';
+import { Refusal } from '../mud/lib/errors';
 
 export class CmsSession {
   private constructor() {}
@@ -53,6 +55,9 @@ export class CmsSession {
     fn: () => Promise<T>
   ): Promise<T> {
     const actor = await CmsSession.resolveSessionAvatar(req);
+    // ⭐ A token request with its character not in the game runs NOTHING:
+    // it is refused outright, never run unmarked as the CMS boundary.
+    if (req.accessGrant !== undefined && actor === null) throw new Refusal('token-not-in-game', {});
     // Guarded with 'rethrow': a throwing REST op is recorded as a runtime
     // diagnostic AND re-thrown, so `sendCmsError` still maps it to an HTTP
     // status. ('rethrow' never yields undefined — it returns fn's value or
@@ -88,8 +93,16 @@ export class CmsSession {
       'rethrow',
       // ⭐ Who is acting (tropes D3): the session's avatar; an anonymous
       // request is the CMS boundary — never a system, which protective
-      // checks admit for anyone.
-      { acting: actor ? { actor } : { boundary: 'cms' } }
+      // checks admit for anyone. ⭐ Through an access token (the MCP build,
+      // D3/D4) the avatar acts MARKED with the token — the mark is what
+      // narrows every write funnel and what the authorship record carries.
+      {
+        acting: actor === null
+          ? { boundary: 'cms' }
+          : req.accessGrant !== undefined
+            ? { actor, agent: req.accessGrant.toMark() }
+            : { actor },
+      }
     ) as Promise<T>;
   }
 
@@ -107,6 +120,13 @@ export class CmsSession {
   private static async resolveSessionAvatar(
     req: Request
   ): Promise<Avatar | null> {
+    // ⭐ A token request (the MCP build, D3): the token's OWN character,
+    // loaded — never "the first loaded" of the account's, and never a body
+    // stood up for the call. Not in the world → null, and the request is
+    // refused (`runAsSessionPlayer`): you must be logged in.
+    if (req.accessGrant !== undefined) {
+      return PlayerApi.findAvatarByPlayerId(req.accessGrant.getPlayerId()) ?? null;
+    }
     const userId =
       (req.session as { passport?: { user?: { id?: string } } }).passport?.user
         ?.id ?? null;

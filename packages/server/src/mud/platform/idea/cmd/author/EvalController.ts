@@ -73,6 +73,15 @@ export default class EvalController extends CommandController<EvalModel> {
     const playerKey = giver instanceof Avatar ? giver.getPlayerId() : giver.stuffId;
     const parcel = this.normalizeParcel(model.parcel) ?? `/home/${playerKey}`;
 
+    // ⭐ Through an access token (the MCP build, D5): `eval` is authoring
+    // TypeScript, so it asks `write:source`, and a parcel outside the
+    // token's extent is refused before anything is minted. The sandbox's
+    // one run (`ScriptApi.runSandboxed`) asks again — the guarantee; this
+    // is the plain refusal, told before the jurisdiction's root, where a
+    // throw would be recorded as a runtime error.
+    const agentRefused = AccessApi.agentRefusal('write:source', parcel);
+    if (agentRefused !== null) return this.refuse(context, agentRefused);
+
     // The gate: authority over the parcel — the access layer's own dispatch (controller-liquidity D9, C87):
     // player title incl. the self-home root, group membership,
     // organization staff-or-head — never a hand copy here.

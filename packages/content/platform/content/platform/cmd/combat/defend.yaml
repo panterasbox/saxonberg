@@ -1,5 +1,6 @@
 verbs: [defend]
 category: combat
+agents: refused
 controller: /platform/idea/cmd/combat/DefendController
 description: "Cover up, stay a killing stroke, or interpose for an ally"
 help: |

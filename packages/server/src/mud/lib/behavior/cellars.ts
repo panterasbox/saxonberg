@@ -220,7 +220,7 @@ export const brain = class {
     // Home is the AUTHORED floor — never "wherever the hand is now".
     const home = StuffApi.findByTemplatePath(homePath);
     if (!home || !MixinApi.isContainer(home)) return;
-    if (hand.getContainer() !== home) hand.teleport(home as Stuff & Container);
+    if (hand.getContainer() !== home) hand.teleport(home as Stuff & Container, { errand: true });
 
     const beats = ((ctx.state.beats as number | undefined) ?? 0) + 1;
     ctx.state.beats = beats;
@@ -333,7 +333,7 @@ export const brain = class {
 
     const counterRoom = StuffApi.findByTemplatePath(counterRoomPath);
     if (!counterRoom || !MixinApi.isContainer(counterRoom)) return;
-    hand.teleport(counterRoom as Stuff & Container);
+    hand.teleport(counterRoom as Stuff & Container, { errand: true });
     try {
       await hand.forceCommand('wallet use house');
       for (const vessel of filled) {
@@ -341,7 +341,7 @@ export const brain = class {
         await hand.forceCommand(`shelf consign ${CommandLineApi.word(vk)} --ask ${ask}`);
       }
     } finally {
-      hand.teleport(home);
+      hand.teleport(home, { errand: true });
     }
   }
 
@@ -360,12 +360,12 @@ export const brain = class {
     // The row cites the recipe by PATH; the hand orders it the way a
     // player would, by its word (the path's leaf).
     await hand.forceCommand(`order ${CommandLineApi.word(leg.recipe.slice(leg.recipe.lastIndexOf('/') + 1))}`);
-    hand.teleport(cold as Stuff & Container);
+    hand.teleport(cold as Stuff & Container, { errand: true });
     try {
       await hand.forceCommand(`pour bucket into vat`);
       await hand.forceCommand(`pour jar into vat`);
     } finally {
-      hand.teleport(home);
+      hand.teleport(home, { errand: true });
     }
   }
 
@@ -516,7 +516,7 @@ export const brain = class {
     if (filled.length === 0) return false;
     const counterRoom = StuffApi.findByTemplatePath(counterRoomPath);
     if (!counterRoom || !MixinApi.isContainer(counterRoom)) return false;
-    hand.teleport(counterRoom as Stuff & Container);
+    hand.teleport(counterRoom as Stuff & Container, { errand: true });
     try {
       await hand.forceCommand('wallet use house');
       for (const vessel of filled) {
@@ -524,7 +524,7 @@ export const brain = class {
         await hand.forceCommand(`shelf consign ${CommandLineApi.word(vk)} --ask ${ask}`);
       }
     } finally {
-      hand.teleport(home);
+      hand.teleport(home, { errand: true });
     }
     return true;
   }
@@ -549,7 +549,7 @@ export const brain = class {
     const keywords = buys
       .map((b) => str(b.keyword))
       .filter((k) => k.length > 0);
-    hand.teleport(counterRoom as Stuff & Container);
+    hand.teleport(counterRoom as Stuff & Container, { errand: true });
     try {
       await hand.forceCommand('wallet use house');
       for (const b of buys) {
@@ -562,7 +562,7 @@ export const brain = class {
         }
       }
     } finally {
-      hand.teleport(home);
+      hand.teleport(home, { errand: true });
       // Set the goods down where the work can reach them.
       // Everything carried (W9: a bought good may be pocketed, not held).
       for (const c of [...hand.getCarriedContents()]) {

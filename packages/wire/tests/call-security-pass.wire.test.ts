@@ -115,7 +115,7 @@ suite("⭐⭐ a protective act decides on who is acting", () => {
         `${base}/api/cms/read?backend=document&path=${encodeURIComponent(NAME_VIEW)}`,
         { headers },
       )
-    ).json()) as { content?: string; body?: string };
+    ).json()) as { content?: string; body?: string; version?: string };
     const data = JSON.parse(read.content ?? read.body ?? "") as Record<
       string,
       unknown
@@ -131,6 +131,7 @@ suite("⭐⭐ a protective act decides on who is acting", () => {
         backend: "document",
         path: NAME_VIEW,
         body: JSON.stringify({ ...data, controller }),
+        version: read.version,
       }),
     });
     expect(

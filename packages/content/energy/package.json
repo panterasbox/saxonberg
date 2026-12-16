@@ -2,7 +2,7 @@
   "name": "@saxonberg/content-energy",
   "version": "0.1.0",
   "private": true,
-  "description": "Energy — the /system/energy pack: the grid mechanism (Feeder, GridCatalogue, GridPowered, ElectricLight, LineAccess), the town's fuel store, and the verbs that operate them.",
+  "description": "Energy — the /system/energy pack: the grid mechanism (Feeder, GridCatalogue, GridPowered, LineAccess), the town's fuel store, and the verbs that operate them.",
   "type": "module",
   "scripts": {
     "build": "tsc",

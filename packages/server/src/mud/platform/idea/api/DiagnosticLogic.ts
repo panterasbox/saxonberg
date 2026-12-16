@@ -399,6 +399,20 @@ export class DiagnosticLogic extends ApiLogic {
     if (!connected()) return [];
     const subject = actor();
     if (subject === null) return [];
+    // ⭐ Through an access token with an extent (the MCP build, D5), the
+    // listing is held inside it: no prefix reads as the extent, a prefix
+    // above the extent narrows to it, and one outside it is refused.
+    const agent = ExecutionContextApi.getActingAgent();
+    const bounded = agent !== null && agent.extent !== null ? agent : null;
+    if (bounded !== null && bounded.extent !== null) {
+      const asked = filter.pathPrefix;
+      if (asked === undefined || (!bounded.covers(asked) && bounded.extent.startsWith(asked))) {
+        filter = { ...filter, pathPrefix: bounded.extent };
+      } else {
+        const refused = AccessApi.agentRefusal(null, asked);
+        if (refused !== null) throw refused;
+      }
+    }
     // The within-your-extent pattern (content-packs wave 3): a row is
     // yours to read when its path is under an extent you hold, or it is
     // a pack's channel and you maintain that pack. No author tier.
@@ -438,6 +452,8 @@ export class DiagnosticLogic extends ApiLogic {
     });
     const out: DiagnosticDoc[] = [];
     for (const row of rows.map(toDoc)) {
+      // The prefix match is by string; the extent is by segment.
+      if (bounded !== null && (row.path === null || !bounded.covers(row.path))) continue;
       if (filter.mine || (await readable(row))) out.push(row);
     }
     return out;

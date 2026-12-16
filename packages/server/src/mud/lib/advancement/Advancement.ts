@@ -366,6 +366,12 @@ export interface Advancing {
    * (who has none) answers the floor. See the implementation.
    */
   seededBandFor(discipline: string): Promise<CompetenceBandName>;
+  /**
+   * ⭐ Whether this body keeps competence of its OWN — true for a person,
+   * false for a role (an `Extra`), whose competence is its post's. See the
+   * implementation.
+   */
+  holdsCompetence(): boolean;
   bestBandFor(disciplines: string[]): Promise<CompetenceBandName>;
   competenceBands(): Promise<DisciplineBand[]>;
   conferredVerbs(): Promise<string[]>;
@@ -724,6 +730,24 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
       // what an author wrote down does not get worse because the character
       // is hurt.
       return Competence.bandOf(entries);
+    }
+
+    /**
+     * ⭐ Whether this body keeps a competence of its own (alpha-places D17).
+     *
+     * A person does — lived, or written down in their dossier. ⭐ A ROLE
+     * does not: *a* barista is whichever body fills the post tonight, so
+     * nothing it could have learned or been written as belongs to it, and
+     * a row that stands up a role has no `competence:` to author (that
+     * field is the `Cast` rung's). The post is the competence: a role is
+     * as able as the seat it is on shift in (`CraftingLogic.canMakeImpl`
+     * reads this, and then the seat).
+     *
+     * @hook `Extra` answers false — the rung declaring the fact that names
+     * it, as `keepsPersonalRegard()` is.
+     */
+    public holdsCompetence(): boolean {
+      return true;
     }
 
     /**

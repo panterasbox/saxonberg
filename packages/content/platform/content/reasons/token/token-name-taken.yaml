@@ -1,0 +1,6 @@
+# `token issue <name>` with a name you already hold, expired or not — an
+# unrevoked token keeps its name until it is revoked (G4, owner 2026-12-13).
+facts:
+  name: text
+says: "You already have a token called {{ name }}. Revoke it first."
+topic: shell.error

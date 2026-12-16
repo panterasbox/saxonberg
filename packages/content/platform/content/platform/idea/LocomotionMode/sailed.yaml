@@ -3,6 +3,7 @@
 class: /platform/idea/LocomotionMode
 data:
   name: sailed
+  verb: sails
   speed: 1.5
   noiseLevel: quiet
   groundContact: partial

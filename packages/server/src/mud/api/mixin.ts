@@ -187,6 +187,7 @@ import type { Greenware } from '../lib/material/Greenware';
 import type { Burner } from '../lib/fire/Burner';
 import type { SpaceHeating } from '../lib/thermal/SpaceHeating';
 import type { PublicLighting } from '../lib/perception/PublicLighting';
+import type { Lighting } from '../lib/perception/Lighting';
 import type { Respiration } from '../lib/respiration/Respiration';
 import type { Radioactivity } from '../lib/material/Radioactivity';
 import type { Odor } from '../lib/material/Odor';
@@ -319,6 +320,7 @@ import type { OnCall } from '../lib/employment/OnCall';
 import type { Pumpable } from '../lib/pump/Pumpable';
 import type { Splittable } from '../lib/ground/Splittable';
 import type { TravelNode } from '../lib/travel/TravelNode';
+import type { SeatIssuer } from '../lib/employment/SeatIssuer';
 import type { Cuttable } from '../lib/craft/Cuttable';
 import type { CutPlanner } from '../lib/craft/CutPlanner';
 import type { WaterDrawable } from '../lib/bulk/WaterDrawable';
@@ -2049,11 +2051,20 @@ export class MixinApi {
   }
 
   /**
-   * ⭐ "Does the town light this street?" — a property of the street,
-   * never an object on it. The light walk and the extent's nightly
-   * settle both narrow with this.
+   * ⭐ "Can this place state fixed lights?" — a property of the place,
+   * never an object in it (every `Location`). The light walk narrows with
+   * this; a place with no spec reads dark.
    */
-  public static isPublicLighting(obj: Stuff): obj is Stuff & PublicLighting {
+  public static isLighting(obj: Stuff): obj is Stuff & Lighting {
+    return this.hasMixin(obj, Mixins.Lighting);
+  }
+
+  /**
+   * ⭐ "Does the town light this street?" — the town's service over the
+   * place's lighting spec. The extent's nightly settle and the grid's
+   * street posts narrow with this.
+   */
+  public static isPublicLighting(obj: Stuff): obj is Stuff & Lighting & PublicLighting {
     return this.hasMixin(obj, Mixins.PublicLighting);
   }
 
@@ -2767,6 +2778,11 @@ export class MixinApi {
   /** ⭐ A stop on some travel network — `teleport` (`TravelNodeMixin`, a protocol). */
   public static isTravelNode(obj: Stuff): obj is Stuff & TravelNode {
     return this.hasMixin(obj, Mixins.TravelNode);
+  }
+
+  /** ⭐ Hands a new hire something on a seat's behalf — `issuedBy` (`SeatIssuerMixin`, a protocol). */
+  public static isSeatIssuer(obj: Stuff): obj is Stuff & SeatIssuer {
+    return this.hasMixin(obj, Mixins.SeatIssuer);
   }
 
   /** ⭐ Comes apart a piece per act — `split` (`SplittableMixin`, a protocol). */

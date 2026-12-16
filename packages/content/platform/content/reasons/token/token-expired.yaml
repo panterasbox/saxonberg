@@ -1,0 +1,7 @@
+# At the door: a token past its expiry (the date in UTC). The MCP says it
+# after "Refused: ".
+facts:
+  name: text
+  date: text
+says: 'the token "{{ name }}" expired on {{ date }}.'
+topic: shell.error

@@ -1,0 +1,6 @@
+# At the door: a secret the game does not know — never issued, malformed,
+# or naming an account or character that is no longer there (fail closed,
+# D3). The MCP says it after "Refused: ".
+facts: {}
+says: "the game does not know this token."
+topic: shell.error

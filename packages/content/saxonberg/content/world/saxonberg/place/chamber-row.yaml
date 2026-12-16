@@ -1,0 +1,36 @@
+# Chamber Row (saxonberg-city-slate § 8l, the lots) — south of the Square:
+# three halls as full-sized scaffolding hung with pale canvas, white stone
+# to a man's height and stopping, painted boards LABOR · CAPITAL · CONSUMER,
+# a smaller sheeted structure at heel (the Sergeant at Arms's office), the
+# lampposts already standing. Described as a lot, never "coming soon" (the
+# owner: *"describe them as lots"*). The city's.
+extends: /world/saxonberg/place/kind/street
+data:
+  coords: { x: 0, y: -1, z: 0 }
+  shortDescription: Chamber Row
+  keywords: [chamber, row, "chamber row", halls, scaffolding]
+  register: proper
+  longDescription: |
+    Three great halls stand along the south side of the row as scaffolding, full-sized, hung from top to bottom with pale canvas laced tight to the poles. Where the sheeting parts, white stone shows to a man's height and stops in a clean, waiting line. A painted board is nailed to the scaffold of each: LABOR · CAPITAL · CONSUMER. At the heel of the middle hall a smaller structure stands sheeted the same way. The lampposts are already up, and the paving is already laid.
+
+    The Square is north. The row is the city's, under the Prime Minister's office.
+  details:
+    halls:
+      keywords: [halls, hall, scaffolding, scaffold, canvas, sheeting, stone]
+      description: |
+        Scaffolding of steel pipe the size of the finished buildings, every level boarded and every face hung in pale canvas. Behind the canvas the walls of white stone rise to a man's height and stop, coursed and pointed, the top course dressed level for the next.
+    boards:
+      keywords: [boards, board, labor, capital, consumer]
+      description: |
+        Three painted boards, one to a hall, lettered in tall plain capitals: LABOR, CAPITAL, CONSUMER. Nothing else is written on them.
+    structure:
+      keywords: [structure, office, "smaller structure", heel, sergeant]
+      description: |
+        A smaller building at the heel of the middle hall, sheeted like the rest, its doorway framed in timber. A stenciled plate on the frame: SERGEANT AT ARMS.
+    lamps:
+      keywords: [lamps, lamp, standards, standard, lampposts, globes]
+      description: |
+        Bronze standards along the row, the same as the Square's, crowned with opal globes over the empty stone: SAXONBERG · CHAMBER ROW, on a small enamel plate at eye height.
+  exits:
+    north:
+      destination: /world/saxonberg/place/square

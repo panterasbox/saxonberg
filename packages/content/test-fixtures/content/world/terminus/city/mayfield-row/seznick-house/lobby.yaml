@@ -28,12 +28,15 @@ data:
   props:
     # ⭐ The residential consumer the grid readies (energy build) — lit because
     # the line reaches this premises, dark when a cut upstream takes it.
-    - /world/terminus/city/mayfield-row/seznick-house/thing/hall-light
     # ⭐ The agency's boxroom: a former tenant's things go here at the end of
     # a lease (persistence-model D11).
     - { template: /world/terminus/city/mayfield-row/seznick-house/thing/storeroom, as: storeroom }
   cast:
     - /world/terminus/city/mayfield-row/agent/walter
+  lighting:
+    flux: 800
+    drawW: 60
+    detail: lights
   details:
     board:
       keywords: [board, letting, list]
@@ -43,3 +46,7 @@ data:
       keywords: [pigeonholes, post, mail]
       description: |
         A grid of little wooden mouths, most empty. The post comes twice a day whether anyone writes or not.
+    lights:
+      keywords: [light, lamp, bulb, fixture, lights]
+      description: |
+        A frosted glass shade on a brass fitting over the stairs, wired into the house.

@@ -1,0 +1,7 @@
+# A command whose view says `agents: refused`, reached through an access
+# token (D16) — and the backstop behind `token issue` for any caller that
+# is not the verb (D2). The MCP says it after "Refused: ".
+facts:
+  verb: text
+says: "`{{ verb }}` can't be run through an agent."
+topic: shell.error

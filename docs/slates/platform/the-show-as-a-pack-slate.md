@@ -80,6 +80,9 @@ saxonberg players to have on their phones that's made just for interacting with 
 - **Is the envelope seam one more head?** It must replace the feed's show-specific branches, not sit beside them (C2).
 - **CalendarMixin** is the same pattern on the body (exchange.md, deferred) — the calendar app's move is a smaller,
   separate one and can go first as the rehearsal for the app-hook seam.
+- **Rodney's tokens** (from the MCP build, !886): `rodney token`'s secret line is still kept by the record layer
+  (its `tell` takes no tags; the MCP's `record:never` tag would keep it out), and the stream tokens are a second
+  token store beside access tokens. The pack may adopt access tokens when it moves.
 
 ## Cross-references
 

@@ -119,15 +119,18 @@ test.describe('the energy build, in a browser', () => {
     });
     const { page } = w;
     try {
-      // ── 1. The home reads electric, and its hall light is lit ──
+      // ── 1. The home reads electric, and its lobby's lights are on ──
       const lobby = await sayAwaiting(page, 'analyze grid', /locality/i);
       expect(lobby).toMatch(/electric locality/i);
       expect(lobby).toMatch(/domestic/i);
       expect(lobby).toMatch(/live/i);
-      expect(await lookFor(page, 'light', /It is lit\./)).toMatch(/It is lit\./);
-      // (The switch on/off toggle is kernel Switchable, not the energy build's
-      // concern; the power-state demonstration below — lit → sever darkens →
-      // splice relights — is the energy contribution and does not depend on it.)
+      // ⭐ The lobby's light is a property of the room (alpha-places W10): a
+      // room DETAIL, so it renders to the TRANSCRIPT, not an inspection card.
+      // The power-state demonstration below — on → sever darkens → splice
+      // relights — is the energy contribution.
+      expect(await sayAwaiting(page, 'look light', /The lights are on\./)).toMatch(
+        /The lights are on\./,
+      );
 
       // ── 2. A trimmed street: the line is a Detail, not an object ──
       // The square lost its pole; the overhead line is a ROOM DETAIL now, so it
@@ -152,7 +155,7 @@ test.describe('the energy build, in a browser', () => {
         /clear back to its source|the line:/i,
       );
 
-      // ── 4. Sever at the avenue → the lobby light goes dark → splice ──
+      // ── 4. Sever at the avenue → the lobby's lights go dark → splice ──
       await goTo(page, AVENUE, /avenue|counting/i);
       expect(await sayAwaiting(page, 'analyze grid', /locality/i)).toMatch(
         /live/i,
@@ -165,12 +168,12 @@ test.describe('the energy build, in a browser', () => {
       expect(await sayAwaiting(page, 'analyze grid', /locality/i)).toMatch(
         /dark/i,
       );
-      await lookFor(page, 'light', /no power/i);
+      await sayAwaiting(page, 'look light', /no power/i);
 
       await goTo(page, AVENUE, /avenue|counting/i);
       await sayAwaiting(page, 'splice', /splice|restore|join|back/i);
       await goTo(page, LOBBY, /lobby|Seznick/i);
-      await lookFor(page, 'light', /It is lit\./);
+      await sayAwaiting(page, 'look light', /The lights are on\./);
 
       // ── 5. The epoch is derived — gas-lit valley, off-grid hills ──
       await goTo(page, VALLEY_GATE, /valley|gate|delight/i);

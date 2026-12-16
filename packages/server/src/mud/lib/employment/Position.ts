@@ -308,6 +308,14 @@ export interface PositionData {
    * else. Absent = none.
    */
   hiredBy?: readonly SeatRef[];
+  /**
+   * ⭐ The issuers this seat asks to hand its holder something on hiring,
+   * by path — each a `SeatIssuerMixin` (the Teleport Authority hands a
+   * guild member the ticket the guild's agency grants). Asked once per
+   * hire, never on the roster tick; a path that is not an issuer is a
+   * content error and is skipped (the hire stands). Absent = none.
+   */
+  issuedBy?: readonly string[];
 }
 
 /**
@@ -391,6 +399,8 @@ export class Position {
     public readonly membership: boolean = false,
     /** The employers that hire from this guild. See {@link PositionData.hiredBy}. */
     public readonly hiredBy: readonly SeatRef[] = [],
+    /** Who hands the holder something on hiring. See {@link PositionData.issuedBy}. */
+    public readonly issuedBy: readonly string[] = [],
   ) {
     // ⭐ The cross-field rules of D3, here so both factories hold them.
     if (hiring === 'members' && !requires?.member) {
@@ -434,6 +444,7 @@ export class Position {
       Position.coerceQuestions(data.questions),
       Position.coerceMembership(data.membership),
       Position.coerceHiredBy(data.hiredBy),
+      Position.coerceIssuedBy(data.issuedBy),
     );
   }
 
@@ -486,6 +497,7 @@ export class Position {
       Position.coerceQuestions(data.questions),
       Position.coerceMembership(data.membership),
       Position.coerceHiredBy(data.hiredBy),
+      Position.coerceIssuedBy(data.issuedBy),
     );
   }
 
@@ -553,6 +565,20 @@ export class Position {
         );
       }
       return { organization: raw.organization, position: raw.position };
+    });
+  }
+
+  /** A seat's issuers, coerced; anything but a list of Stuff paths THROWS. */
+  private static coerceIssuedBy(value: unknown): readonly string[] {
+    if (value == null) return [];
+    if (!Array.isArray(value)) {
+      throw new Error(`Position.issuedBy: expected a list of issuer paths, got ${typeof value}`);
+    }
+    return value.map((p, i) => {
+      if (typeof p !== 'string' || !p.startsWith('/') || p.trim() !== p || p.length < 2) {
+        throw new Error(`Position.issuedBy[${i}]: expected an issuer's path, got ${JSON.stringify(p)}`);
+      }
+      return p;
     });
   }
 
@@ -851,6 +877,7 @@ export class Position {
       ...(this.questions.length > 0 ? { questions: this.questions.map((q) => q.serialize()) } : {}),
       ...(this.membership ? { membership: true } : {}),
       ...(this.hiredBy.length > 0 ? { hiredBy: this.hiredBy.map((h) => ({ ...h })) } : {}),
+      ...(this.issuedBy.length > 0 ? { issuedBy: [...this.issuedBy] } : {}),
     };
   }
 }

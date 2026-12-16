@@ -1,29 +1,11 @@
 /**
  * MobileMixin — locomotion for creatures and vehicles.
  *
- * Mobile owns movement messaging. The mover composes the Scene at
- * `act.move` (when an Exit is in hand) or
- * `act.move` (no exit). Scene.send() auto-stamps
- * `commandId` / `causingCommandId` from the active ExecutionContext,
- * so a `go north` command and any aftermath the mover triggers all
- * carry the same attribution.
- *
- * Optional override hooks let game content tailor the message bodies
- * without rewriting the full announcement:
- *
- *   - `Exit.messageOut` / `Exit.messageIn` (Liquid template with
- *     `{{ mover }}` available) — simplest path, applies to a single exit.
- *   - `Exitable.getDepartureMessage?(mover, exit)` /
- *     `Exitable.getArrivalMessage?(mover, exit)` returning
- *     `{ self?, peers? }` — fine-grained, per-location overrides.
- *   - `Container.getTeleportOutMessage?(mover)` /
- *     `Container.getTeleportInMessage?(mover)` returning
- *     `{ self?, peers? }` — used when there is no Exit (teleport, admin
- *     placement).
- *
- * Resolution precedence: messageOut/messageIn → location hook → Mobile
- * defaults. Anything missing in a hook's return falls back to Mobile's
- * default for that audience.
+ * ⭐ Mobile MOVES; it does not own the movement lines (alpha-places W9).
+ * A crossing and a teleport each build a `Move` and hand it to
+ * `LocomotionApi.announceDeparture` / `announceArrival`, the one kernel
+ * piece every mover calls — a booth, moderation, a river, a fall. The
+ * mover reads no line saying that it moved: the new room's look says it.
  *
  * Base-class constraint: the Base must already produce
  * `Stuff & Containable` instances. A mobile thing that cannot be
@@ -38,6 +20,7 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Container } from './Container';
 import type { Containable } from './Containable';
 import type { VetoResult } from '../errors';
+import type { EntryVeto } from '../boundary/Exitable';
 import type Exit from '../boundary/Exit';
 import type { TraversalGuard } from '../boundary/Exit';
 import type { Slotted } from '../slot/Slotted';
@@ -48,12 +31,10 @@ import { ContainmentApi } from '../../api/containment';
 import { MessageApi } from '../../api/message';
 import type { Soul } from '../social/Soul';
 import { Mml } from '../../api/mml';
-import { ProseApi } from '../../api/prose';
-import { NavigationApi } from '../../api/navigation';
 import { CommandApi, type CommandContributions } from '../../api/command';
 import type { DefaultAliasEntry } from '../shell/Alias';
 import { LocomotionApi } from '../../api/locomotion';
-import { GrammarApi } from '../../api/grammar';
+import { Move, type MoveWords } from '../locomotion/Move';
 import type { CommandGiver } from '../command/CommandGiver';
 import type Interactive from '../../platform/idea/Interactive';
 import {
@@ -78,24 +59,26 @@ export interface TraverseOptions {
    * `beforeTraverse`, no exertion.
    */
   carriedBy?: Stuff;
+  /**
+   * This mover crosses as part of somebody else's crossing (an animal on
+   * its lead): it walks on its own legs, through every gate, and the
+   * leader's one line says it — it says none of its own.
+   */
+  inParty?: boolean;
 }
 
 export interface Mobile {
   /** The one authoritative crossing; a refusal is returned, never thrown. */
   traverse(exit: Exit, mode: string, opts?: TraverseOptions): Promise<TraversalGuard>;
   teleport(destination: Stuff & Container, opts?: TeleportOptions): void;
-  announceDeparture(from: Stuff & Container, exit?: Exit): void;
-  /** `mode` — the pace it came at, stamped on the scene (`meta.pace`):
-   * a light sleeper wakes to it (organism-sleep D10). None wakes nobody. */
-  announceArrival(to: Stuff & Container, exit?: Exit, mode?: string): void;
   /**
    * Fire `look` on this mover as a forced command. Used by the
    * traversal pipeline (after a successful move) and by the goto
    * verb's raw-move fallback (`-l` flag re-fires this when
-   * Mobile.teleport's polished path was bypassed). No-op for
-   * movers that aren't CommandGivers — scripted NPCs can move
-   * without auto-sensing. Errors are swallowed: a flaky sense
-   * shouldn't fail the movement.
+   * Mobile.teleport's polished path was bypassed). No-op for a
+   * mover with no focus (an NPC): the look's target is `$focus`, so
+   * only a body that keeps one reads a look. Errors are swallowed: a
+   * flaky sense shouldn't fail the movement.
    *
    * Switched from `look` to `sense` by the senses build so the
    * mover perceives the new room across every channel they possess
@@ -157,49 +140,25 @@ export interface Mobile {
 export interface TeleportOptions {
   silent?: boolean;
   /**
-   * The lines the CALLER says instead of the defaults, per side (`out`
-   * as you leave, `in` as you arrive) and per audience. An audience
-   * left out keeps its default; `null` says nothing to it. A travel
-   * network's ride narrates its own jump this way rather than staging
-   * around `teleport` (eternal-city D7).
+   * ⭐ An errand whose walk the world skips (an NPC sent to work, home, the
+   * cellar): bystanders read *Mara leaves.* / *Mara arrives.*, never the
+   * jump's *is gone* / *is suddenly here*.
    */
-  narration?: { out?: TeleportLines; in?: TeleportLines };
+  errand?: boolean;
+  /**
+   * What moved them, in its own words — the CAUSE tier (`Move.cause`). A
+   * terminal's first ride gives the one line the mover reads (`self`).
+   * Ignored when `silent`.
+   */
+  cause?: MoveWords;
   /**
    * What happens to a hitched cart: `sever` (the default — the hitch
    * slips and the cart stays) or `carry` (it goes with you, still
    * hitched). Only a ride that moves the cart's place too passes `carry`
    * (eternal-city D10, the TPA's plate). A seat is severed either way.
+   * A carried cart is said in the move's line (*…, with a handcart*).
    */
   hauling?: 'sever' | 'carry';
-}
-
-/** One side's lines for {@link TeleportOptions.narration}; `null` = silence. */
-export interface TeleportLines {
-  self?: Mml | null;
-  peers?: Mml | null;
-}
-
-
-/**
- * Bodies returned by movement-message resolution. Either or both may
- * be absent — Mobile fills in defaults for any audience the resolver
- * skipped.
- */
-export interface MovementBodies {
-  self?: Mml;
-  peers?: Mml;
-}
-
-/**
- * Optional hook on a source/destination location. Implementations
- * decide how to render movement for that specific space. Anything
- * they don't supply gets Mobile's default.
- */
-export interface MovementHookProvider {
-  getDepartureMessage?(mover: Stuff, exit: Exit): MovementBodies;
-  getArrivalMessage?(mover: Stuff, exit: Exit): MovementBodies;
-  getTeleportOutMessage?(mover: Stuff): MovementBodies;
-  getTeleportInMessage?(mover: Stuff): MovementBodies;
 }
 
 export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>(Base: TBase) {
@@ -359,11 +318,9 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
     ];
 
     /**
-     * Movement-message templates. Schema-defaulted; player-overridable
-     * via the `settings` command on Avatars (which compose
-     * EnvironmentMixin); NPCs render at the schema default through
-     * `resolveSetting`'s non-Environment fallback. Liquid syntax —
-     * see `docs/subsystems/prose.md`.
+     * The mover's movement settings: the standing pace and what runs on
+     * arrival. Player-overridable via `settings`; NPCs read the schema
+     * default through `resolveSetting`'s non-Environment fallback.
      */
     static settings: SettingsSchemaEntry[] = [
       {
@@ -387,56 +344,6 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
           'you see of a place by default. `look` (the default), anything ' +
           'else you would type, or empty for nothing. It echoes like any ' +
           'command you run.',
-      },
-      {
-        key: 'messages.movement.departSelf',
-        type: SettingTypes.String,
-        default: 'You leave {{ toward }}.',
-        description: 'Message you see when you leave a room.',
-      },
-      {
-        key: 'messages.movement.departPeers',
-        type: SettingTypes.String,
-        default: '{{ mover }} leaves {{ toward }}.',
-        description: 'Message peers see when you leave a room.',
-      },
-      {
-        key: 'messages.movement.arriveSelf',
-        type: SettingTypes.String,
-        default:
-          'You arrive{% if from %} {{ from }}{% endif %}.',
-        description: 'Message you see when arriving in a room.',
-      },
-      {
-        key: 'messages.movement.arrivePeers',
-        type: SettingTypes.String,
-        default:
-          '{{ mover }} arrives{% if from %} {{ from }}{% endif %}.',
-        description: 'Message peers see when you arrive in a room.',
-      },
-      {
-        key: 'messages.movement.teleportOutSelf',
-        type: SettingTypes.String,
-        default: 'The world dissolves around you.',
-        description: 'Message you see when teleporting out.',
-      },
-      {
-        key: 'messages.movement.teleportOutPeers',
-        type: SettingTypes.String,
-        default: '{{ mover }} vanishes.',
-        description: 'Message peers see when you teleport out.',
-      },
-      {
-        key: 'messages.movement.teleportInSelf',
-        type: SettingTypes.String,
-        default: 'You materialize.',
-        description: 'Message you see when teleporting in.',
-      },
-      {
-        key: 'messages.movement.teleportInPeers',
-        type: SettingTypes.String,
-        default: '{{ mover }} appears out of nowhere.',
-        description: 'Message peers see when you teleport in.',
       },
     ];
 
@@ -464,8 +371,9 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      *      crossing itself (the wardrobe) takes it here.
      *   6. **the places' say** — `canExit` on the source, `canEnter` on
      *      the destination.
-     *   7. **the move** — announce, `ContainmentApi.move`, the conveyance
-     *      ripple and the tow, then the `on*` witnesses, hazards,
+     *   7. **the move** — the departure line, `ContainmentApi.move`, the
+     *      conveyance ripple, the tow and the led, the arrival line (one
+     *      for the whole party), then the `on*` witnesses, hazards,
      *      concealment and the arrival sense.
      *
      * `carriedBy` is the conveyance ripple's: a rider moved by its mount
@@ -481,7 +389,8 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
       if (opts?.carriedBy) {
         const guard = await exit.canTraverse(this, mode);
         if (!guard.ok) return guard;
-        return crossExit(this, exit, mode);
+        // A rider is said in its mount's line, never its own.
+        return crossExit(this, exit, mode, false);
       }
 
       await LocomotionApi.preloadActorAnatomy(this);
@@ -526,7 +435,7 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         ? this.getEngagements().filter((e) => (e as Partial<ExerciseActivity>).exercise instanceof Exercise)
         : [];
       const result = await LocomotionApi.engageAround(this, engaged, exit, async () => {
-        const crossed = await crossExit(this, exit, mode);
+        const crossed = await crossExit(this, exit, mode, opts?.inParty !== true);
         if (crossed.ok && host) await host.afterEnabledTraverse(this, exit.getDirection(), exit);
         return crossed;
       });
@@ -597,11 +506,18 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         }
         scene.send();
       }
-      if (!silent && previous) {
-        this.dispatchMovementScene(
-          overlayLines(this.resolveDepartureMessage(previous, undefined), opts?.narration?.out),
-        );
-      }
+      // ⭐ The jump's lines are built from the move (alpha-places W9): the
+      // rooms read *is gone* / *is suddenly here* (or *leaves* / *arrives*
+      // for an errand) unless the cause words its own; the mover reads
+      // only the cause's own line — the new room's look says the rest.
+      const move = new Move({
+        mover: self,
+        from: previous,
+        to: destination,
+        errand: opts?.errand === true,
+        ...(opts?.cause ? { cause: opts.cause } : {}),
+      });
+      if (!silent && previous) LocomotionApi.announceDeparture(move);
       ContainmentApi.move(this as unknown as Stuff & Containable, destination);
       // ⭐ A carried cart goes where its hauler went, hitch standing (D10).
       if (carried && MixinApi.isContainable(carried)) {
@@ -630,9 +546,7 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         }
       }
       if (!silent) {
-        this.dispatchMovementScene(
-          overlayLines(this.resolveArrivalMessage(destination, undefined), opts?.narration?.in),
-        );
+        LocomotionApi.announceArrival(move);
         // Auto-sense on arrival, same as `traverse`. Fire-and-forget
         // because `teleport` keeps a synchronous signature; failures
         // in the sense (rare — same room rendering) are swallowed.
@@ -640,25 +554,6 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         this.autoIntroduceOnArrival();
       }
       if (MixinApi.isSaxonbergClient(self)) self.refreshDisplays();
-    }
-
-    /**
-     * Compose and dispatch the departure scene. Mover is the Scene
-     * actor; `from` is mover's current environment for the duration
-     * of this call.
-     */
-    announceDeparture(from: Stuff & Container, exit?: Exit): void {
-      const bodies = this.resolveDepartureMessage(from, exit);
-      this.dispatchMovementScene(bodies, exit);
-    }
-
-    /**
-     * Compose and dispatch the arrival scene. Mover has just been
-     * moved into `to` — its environment is now `to`.
-     */
-    announceArrival(to: Stuff & Container, exit?: Exit, mode?: string): void {
-      const bodies = this.resolveArrivalMessage(to, exit);
-      this.dispatchMovementScene(bodies, exit, mode);
     }
 
     /**
@@ -674,11 +569,15 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      * identically because the augmenter's filter ∩ sensorium =
      * vision for any room with no `<sense>` regions authored.
      *
-     * No-op for movers that aren't CommandGivers — scripted NPCs
-     * can move without auto-sensing. Errors are swallowed: a flaky
-     * sense shouldn't fail the movement; the mover already received
-     * an arrival narration from `announceArrival`, so the
-     * auto-sense is additive context.
+     * ⭐ Only a mover who READS a look gets one: a Focused command
+     * giver — the player's shell body. The look's target is `$focus`,
+     * so a body that keeps no focus (every NPC, `Character`-based)
+     * could only decline it (`empty-result[target]` — 583 in one drive
+     * world after W9 sent every errand through here); it learns where
+     * it is from its brain, not a transcript. Errors are swallowed: a flaky
+     * sense shouldn't fail the movement. ⭐ This look IS how the mover
+     * learns where they are — no line tells them they moved (alpha-places
+     * W9) — so every path that changes a player's room ends in it.
      *
      * Resets focus to "here" first when the mover is Focused —
      * bare `sense` is `default: "$focus"`, so without the reset the
@@ -689,8 +588,8 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      */
     async autoLookOnArrival(interactive?: Interactive): Promise<void> {
       const self = this as unknown as Stuff;
-      if (!MixinApi.isCommandGiver(self)) return;
-      if (MixinApi.isFocused(self)) self.clearFocus();
+      if (!MixinApi.isCommandGiver(self) || !MixinApi.isFocused(self)) return;
+      self.clearFocus();
       try {
         // ⭐ `look`, not `sense` (client-surface D10, #52): arriving shows
         // the room exactly as `look` does — band, notices, presence, the
@@ -753,308 +652,21 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
         // Best-effort — a failed introduce must not break movement.
       }
     }
-
-    /**
-     * Departure-message resolver. Override in subclasses to change
-     * the precedence chain or inject defaults; per-location overrides
-     * should go on the location via `getDepartureMessage`.
-     */
-    protected resolveDepartureMessage(
-      from: Stuff & Container,
-      exit?: Exit
-    ): MovementBodies {
-      const self = this as unknown as Stuff;
-
-      // 1. Custom messageOut on the Exit.
-      const messageOut = exit?.getMessageOut();
-      if (exit && messageOut) {
-        // ⭐ The authored line is what OTHERS see ("walker goes down
-        // through the water"); the mover is told in the second person,
-        // as by every other way (the underwater browser walk: the mover
-        // read their own move as a stranger's). `{{ direction }}` is the
-        // way taken.
-        const fragment = ProseApi.format(messageOut, {
-          mover: Mml.actor(self),
-          direction: exit.getDirection(),
-        });
-        return { self: this.defaultDepartureSelf(exit), peers: fragment };
-      }
-
-      // 2. Per-location hook with an Exit in hand.
-      const fromHook = (from as MovementHookProvider).getDepartureMessage;
-      if (exit && typeof fromHook === 'function') {
-        const result = fromHook.call(from, self, exit);
-        return {
-          self: result.self ?? this.defaultDepartureSelf(exit),
-          peers: result.peers ?? this.defaultDeparturePeers(exit),
-        };
-      }
-
-      // 3. Per-location hook for a teleport-out (no Exit).
-      const teleportHook = (from as MovementHookProvider).getTeleportOutMessage;
-      if (!exit && typeof teleportHook === 'function') {
-        const result = teleportHook.call(from, self);
-        return {
-          self: result.self ?? this.defaultTeleportOutSelf(),
-          peers: result.peers ?? this.defaultTeleportOutPeers(),
-        };
-      }
-
-      // 4. Mobile defaults.
-      return {
-        self: exit
-          ? this.defaultDepartureSelf(exit)
-          : this.defaultTeleportOutSelf(),
-        peers: exit
-          ? this.defaultDeparturePeers(exit)
-          : this.defaultTeleportOutPeers(),
-      };
-    }
-
-    /**
-     * Arrival-message resolver. Mirrors `resolveDepartureMessage`.
-     */
-    protected resolveArrivalMessage(
-      to: Stuff & Container,
-      exit?: Exit
-    ): MovementBodies {
-      const self = this as unknown as Stuff;
-
-      const messageIn = exit?.getMessageIn();
-      if (exit && messageIn) {
-        const fragment = ProseApi.format(messageIn, {
-          mover: Mml.actor(self),
-          direction: exit.getDirection(),
-        });
-        return { self: this.defaultArrivalSelf(exit), peers: fragment };
-      }
-
-      const toHook = (to as MovementHookProvider).getArrivalMessage;
-      if (exit && typeof toHook === 'function') {
-        const result = toHook.call(to, self, exit);
-        return {
-          self: result.self ?? this.defaultArrivalSelf(exit),
-          peers: result.peers ?? this.defaultArrivalPeers(exit),
-        };
-      }
-
-      const teleportHook = (to as MovementHookProvider).getTeleportInMessage;
-      if (!exit && typeof teleportHook === 'function') {
-        const result = teleportHook.call(to, self);
-        return {
-          self: result.self ?? this.defaultTeleportInSelf(),
-          peers: result.peers ?? this.defaultTeleportInPeers(),
-        };
-      }
-
-      return {
-        self: exit
-          ? this.defaultArrivalSelf(exit)
-          : this.defaultTeleportInSelf(),
-        peers: exit
-          ? this.defaultArrivalPeers(exit)
-          : this.defaultTeleportInPeers(),
-      };
-    }
-
-    /**
-     * Build the Scene at the right topic and dispatch self + peers
-     * frames. Mobile is constrained to Containable bases, so toPeers
-     * is always the right broadcast scope (see Vessel rule §7.3 —
-     * Containable wins).
-     */
-    protected dispatchMovementScene(
-      bodies: MovementBodies,
-      exit?: Exit,
-      pace?: string,
-    ): void {
-      const self = this as unknown as Stuff;
-      const topic = exit
-        ? 'act.move'
-        : 'act.move';
-      const scene = MessageApi.scene(self).topic(topic);
-      if (pace !== undefined) scene.meta({ pace });
-
-      // toSelf only when the mover is actually a Sensor — a future
-      // vehicle that carries passengers might not be.
-      if (MixinApi.isSensor(self) && bodies.self) {
-        scene.toSelf(bodies.self);
-      }
-      if (bodies.peers) {
-        scene.toPeers(bodies.peers);
-      }
-      scene.send();
-    }
-
-    // ───────── Default body factories ─────────
-
-    protected defaultDepartureSelf(exit: Exit): Mml {
-      const tpl = ShellApi.resolveSetting<string>(
-        this as unknown as Stuff,
-        'messages.movement.departSelf',
-      ) ?? '';
-      const d = exit.getDirection();
-      return ProseApi.format(tpl, { direction: Mml.direction(d), toward: towardPhrase(d) });
-    }
-
-    protected defaultDeparturePeers(exit: Exit): Mml {
-      const tpl = ShellApi.resolveSetting<string>(
-        this as unknown as Stuff,
-        'messages.movement.departPeers',
-      ) ?? '';
-      return ProseApi.format(tpl, {
-        mover: Mml.actor(this as unknown as Stuff),
-        direction: Mml.direction(exit.getDirection()),
-        toward: towardPhrase(exit.getDirection()),
-      });
-    }
-
-    protected defaultArrivalSelf(exit: Exit): Mml {
-      const tpl = ShellApi.resolveSetting<string>(
-        this as unknown as Stuff,
-        'messages.movement.arriveSelf',
-      ) ?? '';
-      const dir = arriveDirection(exit);
-      return ProseApi.format(
-        tpl,
-        dir ? { direction: Mml.direction(dir), from: fromPhrase(dir) } : {},
-      );
-    }
-
-    protected defaultArrivalPeers(exit: Exit): Mml {
-      const tpl = ShellApi.resolveSetting<string>(
-        this as unknown as Stuff,
-        'messages.movement.arrivePeers',
-      ) ?? '';
-      const dir = arriveDirection(exit);
-      const ctx: Record<string, Mml> = {
-        mover: Mml.actor(this as unknown as Stuff),
-      };
-      if (dir) {
-        ctx.direction = Mml.direction(dir);
-        ctx.from = fromPhrase(dir);
-      }
-      return ProseApi.format(tpl, ctx);
-    }
-
-    protected defaultTeleportOutSelf(): Mml {
-      const tpl = ShellApi.resolveSetting<string>(
-        this as unknown as Stuff,
-        'messages.movement.teleportOutSelf',
-      ) ?? '';
-      return ProseApi.format(tpl, {});
-    }
-
-    protected defaultTeleportOutPeers(): Mml {
-      const tpl = ShellApi.resolveSetting<string>(
-        this as unknown as Stuff,
-        'messages.movement.teleportOutPeers',
-      ) ?? '';
-      return ProseApi.format(tpl, { mover: Mml.actor(this as unknown as Stuff) });
-    }
-
-    protected defaultTeleportInSelf(): Mml {
-      const tpl = ShellApi.resolveSetting<string>(
-        this as unknown as Stuff,
-        'messages.movement.teleportInSelf',
-      ) ?? '';
-      return ProseApi.format(tpl, {});
-    }
-
-    protected defaultTeleportInPeers(): Mml {
-      const tpl = ShellApi.resolveSetting<string>(
-        this as unknown as Stuff,
-        'messages.movement.teleportInPeers',
-      ) ?? '';
-      return ProseApi.format(tpl, { mover: Mml.actor(this as unknown as Stuff) });
-    }
   };
 }
 
-/**
- * Resolve the inbound direction for an arrival message. Prefers an
- * explicit `inverse.direction` on the Exit when set; otherwise asks
- * NavigationApi for the canonical inversion of the outbound direction.
- * Returns `undefined` when the topology has no inverse — the bland
- * arrival message is used in that case.
- */
-/**
- * Ways named by an adverb, not a place: *You leave downstream*, never
- * "to the downstream" (the river's browser walk).
- */
-const ADVERB_WAYS: ReadonlySet<string> = new Set(['upstream', 'downstream', 'across', 'ashore', 'aboard', 'overboard']);
-
-/**
- * ⭐ The way a mover leaves, as a phrase: *to the north*, but *up* and
- * *down* — "You leave to the down" was what a ladder said (found driving
- * the rubber build's flooded substation in a browser).
- */
-function towardPhrase(direction: string): Mml {
-  if (direction === 'up' || direction === 'down' || direction === 'in' || direction === 'out' || ADVERB_WAYS.has(direction)) {
-    return Mml.direction(direction);
-  }
-  return Mml.compose`to the ${Mml.direction(direction)}`;
-}
-
-/**
- * Where an arrival came from, given the way BACK (the inverse exit's
- * direction): back up means you came *from above*, not "from the up".
- */
-function fromPhrase(wayBack: string): Mml {
-  switch (wayBack) {
-    case 'up':
-      return Mml.compose`from above`;
-    case 'down':
-      return Mml.compose`from below`;
-    case 'out':
-      return Mml.compose`from outside`;
-    case 'in':
-      return Mml.compose`from inside`;
-    default:
-      return ADVERB_WAYS.has(wayBack)
-        ? Mml.compose`from ${Mml.direction(wayBack)}`
-        : Mml.compose`from the ${Mml.direction(wayBack)}`;
-  }
-}
-
-function arriveDirection(exit: Exit): string | undefined {
-  return exit.getInverse()?.getDirection() ?? NavigationApi.invertDirection(exit.getDirection());
-}
-
-/**
- * Optional-method dispatcher — uses `typeof === 'function'` so a
- * shadow defining the hook participates without a `MixinApi.hasMixin`
- * pre-check on the host. Mirrors the `MovementHookProvider` precedent
- * already in this file.
- */
 /**
  * Steps 5–7 of {@link Mobile.traverse} — apply, the places' vetoes, the
  * move. Module-private so nothing can reach the move without the gates:
  * the only callers are `traverse` itself (inside its engagement) and the
  * carried branch.
  */
-/**
- * ⭐ On hands and knees, what you hold goes ahead of you (size and carrying
- * D19/D21): a body moving `prone` with things in its hands is told it
- * pushes them along, and so is the room. Narration, not a verb.
- */
-function pushAhead(mover: Stuff & Containable & Mobile, mode: string): void {
-  if (LocomotionApi.modeOf(mode)?.getBodyProfile() !== 'prone') return;
-  if (!MixinApi.isCarrying(mover)) return;
-  const held = mover.heldThings();
-  if (held.length === 0) return;
-  const words = GrammarApi.joinList(held.map((t) => t.presentationPhrase().definite()));
-  const scene = MessageApi.scene(mover)
-    .topic('act.move')
-    .toPeers(Mml.compose`${Mml.actor(mover)} pushes ${words} ahead.`);
-  if (MixinApi.isSensor(mover)) scene.toSelf(Mml.compose`You push ${words} ahead of you.`);
-  scene.send();
-}
-
 async function crossExit(
   mover: Stuff & Containable & Mobile,
   exit: Exit,
   mode: string,
+  /** Whether this crossing says its line — not for a rider or a led animal, whose party's line says them. */
+  spoken: boolean,
 ): Promise<TraversalGuard> {
   // Traversal-application seam (sandbox Decision H): an exit
   // subclass may fully handle the traversal (the wardrobe passage
@@ -1062,9 +674,16 @@ async function crossExit(
   // Consulted BEFORE destination resolution / announcements: a
   // handled traversal has no destination to resolve and no
   // departure to announce (the body stays where it is).
-  if (await exit.applyTraversal(mover)) return { ok: true };
-
   const source = exit.getSource();
+  if (await exit.applyTraversal(mover)) {
+    // ⭐ An exit that moved the body itself (swept off a ford, landed
+    // downstream) said its own words; the look is still how the body
+    // learns where it is (W9). A crossing that moved nobody (the wardrobe)
+    // shows nothing new.
+    if (spoken && (mover.getContainer() as Stuff | null) !== (source as Stuff)) await mover.autoLookOnArrival();
+    return { ok: true };
+  }
+
   // Lazy-resolve the destination via the singleton cache. For Exits
   // authored with a live ref this is a no-op; for path-only exits
   // it routes through `StuffApi.singleton(path)` which clones if
@@ -1092,27 +711,27 @@ async function crossExit(
     if (!out.ok) return out;
   }
   if (MixinApi.isExitable(destination)) {
-    const into = vetoGuard(callTraverseHook(destination, 'canEnter', [mover, exit]), mode);
+    const into = await entryGuard(callTraverseHook<EntryVeto>(destination, 'canEnter', [mover, exit]), mode);
     if (!into.ok) return into;
   }
 
-  mover.announceDeparture(source, exit);
-  pushAhead(mover, mode);
+  // ⭐ One line for the whole party, built from the move (alpha-places W9):
+  // the departure before anything moves, the arrival once the riders, the
+  // cart and the led are all across.
+  const move = spoken ? new Move({ mover, from: source, to: destination, way: exit, mode }) : null;
+  if (move !== null) LocomotionApi.announceDeparture(move);
   ContainmentApi.move(mover, destination);
-  mover.announceArrival(destination, exit, mode);
 
   // Conveyance ripple: anything occupying a slot on the mover
   // (rider in mount:1, saddle on horse with rider, etc.) moves
   // with the host.
   //
-  // Mobile occupants `traverse(exit, mode)` so they announce their
-  // own arrival ("Joe arrives from the west") and run their normal
-  // traversal hooks — and recursively ripple THEIR own slot
-  // occupants. The ride/walk message distinction lives in the
-  // future locomotion-plurality slate; for v1 the rider produces
-  // the same exit message as a normal traverser. A veto on the
-  // rider's canTraverse leaves them behind silently rather than
-  // tanking the host's traverse.
+  // Mobile occupants `traverse(exit, mode)` carried, so they run their
+  // normal traversal hooks — and recursively ripple THEIR own slot
+  // occupants — but say no line: the mount's line names its rider
+  // (*Wren rides north on a gray mule*). A veto on the rider's
+  // canTraverse leaves them behind silently rather than tanking the
+  // host's traverse.
   //
   // Non-Mobile occupants (a saddlebag fixture, an immobile crash
   // test dummy on a bicycle) fall back to ContainmentApi.move,
@@ -1175,17 +794,20 @@ async function crossExit(
   }
 
   // ⭐ The led animals follow, each crossing on its own legs — its own
-  // announcements, its own hooks, its rope with it. One that cannot now
-  // (a gate that changed since the pre-check) stays, and says nothing.
+  // gates and hooks, its rope with it — and said in the leader's line
+  // (*…, leading a pack mule.*). One that cannot now (a gate that changed
+  // since the pre-check) stays, and says nothing.
   for (const animal of led) {
     if (!MixinApi.isMobile(animal) || !MixinApi.isContainable(animal)) continue;
-    const went = await LocomotionApi.traverseWithDefault(animal, exit).catch(
-      (err: Error) => ({ ok: false as const, reason: err.message }),
-    );
+    const went = await animal
+      .traverse(exit, LocomotionApi.defaultModeFor(animal), { inParty: true })
+      .catch((err: Error) => ({ ok: false as const, reason: err.message }));
     if (!went.ok) {
       console.warn(`lead: ${animal.stuffId} did not follow ${mover.stuffId}: ${went.reason ?? '?'}`);
     }
   }
+
+  if (move !== null) LocomotionApi.announceArrival(move);
 
   // Post-move traversal notifications.
   if (MixinApi.isExitable(source)) {
@@ -1268,6 +890,23 @@ function callTraverseHook<T>(
   return (fn as (...a: unknown[]) => T).apply(obj, args);
 }
 
+/**
+ * A place's `canEnter` as the crossing's refusal: a worded veto as
+ * {@link vetoGuard}, a refusal worded by its row here (the hook is sync).
+ */
+async function entryGuard(result: EntryVeto | undefined, mode: string): Promise<TraversalGuard> {
+  if (!result || result.ok) return { ok: true };
+  if (result.reason !== undefined) return vetoGuard(result, mode);
+  const worded = await CommandApi.wordReason(result.refusal.reason, result.refusal.facts);
+  return {
+    ok: false,
+    gate: 'veto',
+    mode,
+    refusal: result.refusal,
+    ...(worded ? { reason: worded.line.toString() } : {}),
+  };
+}
+
 /** A witness's `VetoResult` as the crossing's refusal; `ok` when it said nothing. */
 function vetoGuard(result: VetoResult | undefined, mode: string): TraversalGuard {
   if (!result || result.ok) return { ok: true };
@@ -1275,24 +914,6 @@ function vetoGuard(result: VetoResult | undefined, mode: string): TraversalGuard
 }
 
 
-
-/**
- * A caller's {@link TeleportLines} over the resolved bodies: an audience
- * it names is replaced (`null` silences it), the rest keep their default.
- */
-function overlayLines(bodies: MovementBodies, lines: TeleportLines | undefined): MovementBodies {
-  if (!lines) return bodies;
-  const out: MovementBodies = { ...bodies };
-  if (lines.self !== undefined) {
-    if (lines.self === null) delete out.self;
-    else out.self = lines.self;
-  }
-  if (lines.peers !== undefined) {
-    if (lines.peers === null) delete out.peers;
-    else out.peers = lines.peers;
-  }
-  return out;
-}
 
 /**
  * Sever whatever `mover` is coupled to, and name it for the prose.

@@ -567,7 +567,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       // `this.onHeartbeat()` inherits the caller's execution context, so
       // an `advance` run from inside the `eval` sandbox fired the
       // street-lighting tick *in the eval's circle scope*. It hit the
-      // sandbox boundary (`getPublicLighting` — context scope
+      // sandbox boundary (`getPublicLighting`, now `getPublicLightingFunding` — context scope
       // `/home/<player>` vs receiver scope `field`), threw an unhandled
       // rejection, and **took the server process down.**
       //
@@ -940,6 +940,8 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
         causeId: carried?.causeId ?? null,
         commandId: carried?.commandId ?? null,
         author: carried?.author ?? null,
+        // Engine work the system names is nobody's agent's act.
+        agent: null,
         actor: { actor: null, system },
       });
     }

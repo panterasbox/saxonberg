@@ -4,7 +4,7 @@
 # retrofit administration (terminus-city.md §8 — a chartered municipal
 # corporation, commission under charter). Everything addressed
 # `terminus/city/...` that no finer Locality claims resolves here.
-class: /platform/idea/Locality
+extends: /system/energy/idea/kind/grid-lit
 data:
   # ⭐⭐ The town's street-lighting service (envelope W5). ONE FIGURE IN
   # ONE PLACE: a town does not track lamps, it funds a service and finds
@@ -22,8 +22,6 @@ data:
   # swapped from the general store's oil to the Wharfside line). A lit street
   # is a LOAD on its feeder (power-utility S14), and its money is the metered
   # book's: none moves while the streets and the utility are one pen.
-  _publicLighting:
-    supply: /system/energy/idea/GridCatalogue
   # Display name "Terminus City" (navigation card, 2026-11-20): the realm
   # root is "Terminus", and a breadcrumb that read *Terminus › Terminus*
   # named two places with one word. The departures board names a

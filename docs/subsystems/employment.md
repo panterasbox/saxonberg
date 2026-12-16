@@ -175,7 +175,7 @@ that login links — accounts link their logins, so any of them finds the
 same person — and resolves to that account's Compact character. The one
 login → account read is `PlayerApi.accountOfLogin`, shared with the Prime
 Minister's seat by rule (D53). ⚠ Name a public handle in content, never an
-email: the repo is public. Bobalu Smallberries Productions is headed this
+email: the repo is public. Pantera's Box Studios is headed this
 way.
 
 ⭐ **A body's own seat (`body-seat`)** (bodies W10, D150; the owner's
@@ -231,8 +231,7 @@ and those get filled by the founder tentatively until there's a userbase.
 but besides seating those offices nothing should be looking at whether
 someone is founder or not."* An organization with nobody yet to run it
 names an **office** — the Moderators' Guild `{kind: office, office:
-guild-master}`, Bobalu Smallberries Productions `{kind: office, office:
-show-owner}` — whose duties rest with the Prime Minister while the seat
+guild-master}` — whose duties rest with the Prime Minister while the seat
 is vacant, until the Prime Minister seats a holder with `office assign`
 (governance.md § Vacancy). ⚠ A private owner who is a player other than an office
 holder is still an `entity` no row can author — the open fault line.
@@ -245,10 +244,16 @@ that `appointingAuthority` overrides when both are present.
 ⭐ **The crown houses state their authority once.** The twenty Terminus
 businesses whose officers the realm's prime minister appoints extend the
 `crown-outfit` kind (`/world/terminus/idea/crown-outfit`, the terminus
-pack's), which carries `{kind: office, office: prime-minister}`; a new
-crown house is one `extends:` line (idea-rows D14). Each house still
-names its own bank (`banksAt`): a realm-level house bank is undesigned
-(banking.md). An organization has **one** name field, `name` — the old
+pack's), which extends the platform's **office-appointed** kind
+(`/platform/idea/kind/office-appointed`) carrying `{kind: office, office:
+prime-minister}` and `banksAt: goodkin`; a new crown house is one
+`extends:` line (idea-rows D14). Market Street's state shops and
+Saxonberg's own houses extend the same kind (alpha-places). ⚠ The bank
+moved onto the kind because every such house named Goodkin, not because a
+realm-level house bank was designed — that is still banking.md's open
+question, and a house that banks elsewhere states its own `banksAt`.
+Goodkin's own branches extend `/corpo/goodkin/idea/kind/branch` (the
+board appoints, inside the company, chartered). An organization has **one** name field, `name` — the old
 `label` (16 rows) folded into it, and a publisher's byline reads the
 house's name.
 
@@ -806,8 +811,9 @@ browser until the live drive found it. See
   candidates are the houses operating the room, plus the actor's employers
   that are Businesses with an empty `operatingLocations` (each loaded off
   the actor's own record). Two candidates still refuse `ambiguous-house`,
-  and `clock on at <house>` answers it. Bobalu Smallberries Productions is
-  the shipped one: its show moderators clock on from wherever they are.
+  and `clock on at <house>` answers it. ⚠ Pantera's Box Studios operates the
+  set and the green room on B Street (alpha-places), but its show-moderator
+  seat fulfils nothing, so its holders still clock on from wherever they are.
 
 ## ⭐⭐ Hiring — ads, applications and guilds (the hiring build, 2026-12)
 
@@ -894,17 +900,20 @@ body's roll (`VoteApi.rollOf`, [votes.md](./votes.md)) all stand on it,
 so they agree; gated to the vote substrate.
 
 **Shipped:** the Moderators' Guild (`/guild/moderators` — its own root, the
-`/corpo/<firm>` shape, floor bodies D148; the `terminus` pack; headed by a
+`/corpo/<firm>` shape, floor bodies D148; the `saxonberg` pack, its hall and
+members' room on B Street by title (alpha-places D23); headed by a
 `body-seat`, its body's elected Guild Master with the Clerk of the Courts'
 office as caretaker; `realm: ooc`; the claim members-only) and its ad
-(`/world/terminus/ads/moderators-guild`); the Constabulary's constable
-(headcount 5, `hiring: members`); Bobalu Smallberries Productions
-(`/stuff/idea/Business/bobalu-smallberries-productions`, `office: show-owner`, no
-premises, `banksAt: goodkin`) and its show moderator (headcount 3,
+(`/world/saxonberg/ads/moderators-guild`); the Constabulary's constable
+(headcount 5, `hiring: members`); Pantera's Box Studios
+(`/world/saxonberg/studio/idea/panteras-box-studios`, headed by its owner's account,
+operating the set and the green room on B Street, `banksAt: goodkin`) and its
+show moderator (headcount 3,
 `hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
 (and the company's account) — moving one is a `hires` reset at deploy (the
 guild's move from `/stuff/idea/Organization/the-moderators-guild` was one,
-bodies R4).
+bodies R4; alpha-places moved the studio from the commons, and its account
+starts empty).
 
 ⭐ **An appropriation opens a business's account** (D12): `treasury
 appropriate` to a business that has never traded opens its account by the
@@ -1198,6 +1207,33 @@ and settlement never checks that the payer *owns* the routing account
   (`issueHouseCardImpl`, idempotent, `UNCAPPED` — seat authority, not a
   number). Same credential kind, same `wallet use house`, same `buy`.
   Players get nothing minted.
+- ⭐ **`issuedBy`** (alpha-places W11) — what a seat may ask an **issuer**
+  to hand its holder on hiring: `issuedBy: [<path>, …]` on the
+  `Position`, named beside `hiredBy` (a list of `/`-rooted paths; a
+  non-list or a non-path entry throws at the factory). `hireImpl`, after
+  the house card, stands each path up on use (`StuffApi.singleton`) and
+  asks it through the kernel protocol **`SeatIssuerMixin`**
+  (`lib/employment/SeatIssuer.ts`, `_mixinKind = 'protocol'`,
+  `MixinApi.isSeatIssuer`): `issueOnJoining(holder, organization,
+  positionKey)`, which answers the one line the holder is told of it (or
+  `null`) — `appoint` tells each line to the holder's live body AFTER the
+  admission notice (an absent holder finds the thing in hand; nothing is
+  owed at sign-in). What is handed over, and whether the holder qualifies,
+  are the issuer's own business — employment names no issuer's class.
+  Once per hire (`house appoint`, `job apply` decided); **never** on the
+  roster tick (`ensureRostered`), which re-asserts a standing state rather
+  than marking a joining. No event. ⚠ The hire is already recorded when
+  the issuers are asked, and an issue comes WITH the seat rather than
+  gating it — so a path that is not an issuer, does not stand up, or
+  throws is a `content-error` diagnostic on the organization's path and
+  the next issuer is still asked; the hire stands. The protocol's default
+  throws (a seat naming an issuer that answers nothing is a content
+  error). ⭐ **The TPA Authority is the first issuer** (`TeleportAuthority`,
+  the tpa pack's Business): the Moderators' Guild's `member` seat names it,
+  and a new member is handed the ticket to Saxonberg the guild's agency
+  grants ([fasttravel.md § Ticket agencies](./fasttravel.md)). The kernel's
+  own seat issues (keys, the house card) stay where their data lives;
+  folding them in is open.
 
 **`house`** (`HouseBookController` · `HousePnlController` · `HousePayrollController` · `HouseRosterController`, over `HouseControllerBase`) no longer carries `requiresWizard` — that
 is the TypeScript code-trust axis and nothing else; venue authority is

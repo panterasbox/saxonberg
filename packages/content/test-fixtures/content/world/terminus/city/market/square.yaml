@@ -25,7 +25,7 @@ data:
   # lamps are burning right now is DERIVED — the service is funded, it is
   # after dusk, therefore they burn.
   # The square is lit SECOND: if the money runs short it is the square that goes dark, and that order was written down in advance.
-  publicLighting:
+  lighting:
     flux: 400
     colorTemperature: 2200
     detail: lamps

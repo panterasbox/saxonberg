@@ -37,6 +37,13 @@ purpose: |
   gated field data, interpreted by the energy pack, which stands the source
   up on use.
 
+  ⭐ `powerPayer` (alpha-places, the owner 2026-12-12) — who pays the
+  power bill of a premises on this ground: an account owner's identity
+  path (`/compact/treasury`, a house's path), or `''` to inherit the
+  covering parcel's; nothing named up the walk means the title holder
+  pays. Declared once on a city's parcel (Saxonberg's names the
+  Treasury). Title-gated field data the energy pack's settle resolves.
+
   ⭐ `powerOrder` and `demandResponse` (power-utility S11) — seeds a
   premises' power meter is read from ONCE, when its book is opened: the
   order its posted loads start in (appliance template paths) and whether

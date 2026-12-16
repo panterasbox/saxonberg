@@ -131,7 +131,7 @@ match, the carter journeys to `at` (the place the console stands in), `go
 <enter>` when it stands in a booth, `tpa register`, `wallet use house`,
 `teleport <stop>`, `go out` when he lands in a vessel, and journeys on — every
 step a typed verb, the tpa pack never imported. Market Street Carriers'
-carter (`/world/eternal-city/agent/carter`, on the Trade Court) uses it to
+carter (`/world/eternal-city/trade-court/agent/carter`, on the Trade Court) uses it to
 buy the bar's short lines at the street's trade-only counters on his
 carrier's account and put them on the bar's receiving bench. A supply order
 is bought **to its measure** (units of whatever answers the category until

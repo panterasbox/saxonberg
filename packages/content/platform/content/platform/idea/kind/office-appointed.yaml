@@ -1,0 +1,18 @@
+# ⭐ An OFFICE-APPOINTED house — one the Prime Minister's office appoints
+# for, and which banks at Goodkin, the realm's one chartered bank. The
+# authority is the office, never a person, so a handover moves who appoints
+# with no row touched (the `executive` shape). Every house the realm itself
+# runs extends it: Terminus's crown outfits, Market Street's state shops and
+# its utility, and Saxonberg's own houses (the Buttonwood, the Post, the
+# Compact Utility as it serves Saxonberg). A house that appoints otherwise
+# states nothing of the kind (alpha-places: the three packs' kinds folded
+# into this one).
+#
+# ABSTRACT: a kind is never an organization.
+abstract: true
+class: /platform/idea/Business
+data:
+  appointingAuthority:
+    kind: office
+    office: prime-minister
+  banksAt: goodkin
