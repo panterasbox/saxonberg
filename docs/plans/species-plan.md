@@ -705,6 +705,22 @@ functions so `SoulMixin` stays one cluster (mixin-clusters 42). `sense` asks `se
 (N19) with the subject's portrait and property lines; the stale fallback comments in `Visible.ts` corrected; `@saxonberg/types` rebuilt. *Acceptance:* a record per species portrait with
 `depicts` and a recipe; the porter's card has no `<img>` and a chip. *Commit:* `feat(media): an image says what it
 depicts`.
+✅ **Done** (`226cf4b2b8`). `ImageRecipe` (parts each optional, validated; `resolve(chain)` nearest-first, laid down
+farthest-first — scalars nearest-wins, facts key by key, marks/references accumulate) and `MediaAsset.depicts` ·
+`recipe` (stored as plain data, `setRecipe` validates) · `recipeParent`; `media_assets` is **`reset: keep`**. The
+backfill: the bucket's `recipes/2026-12-13/` was readable — `full-prompts.json` is NOT the shipped set's (no clothing
+or backdrop), so the 14 plates' recipes were **reconstructed from the generators that made them** (gen8/9/10, parsed
+without running, over the rows at `84c62e2c`); the troll's equals `set2-prompts.json` byte for byte
+(`src/tools/recipes/species-2026-12-12.json`, written by `ILLUSTRATE_SKIP_IMAGE=1`). The projection: `illustration`
+is `{ key, depicts }` (no fallback — the promised `Organism` override never existed); `rung` is a per-viewer
+`OrganismMixin` descriptor (`{ folkName, node, page? }`, only for a body with no picture of its own); G14's page is
+the nearest at or above the rung through `WikiApi.pageAbout`, a **sync** read of a template-subject index the
+`WikiRegistry` keeps (warmed when stood, updated by every write) — a projection cannot await `articleFor`. Client:
+the chip sends `wiki <page>`, inert without one. 28 pages (18 peoples by common name, lambret, ringtail, 8 folk-named
+clades by their clade name); `<composition>` opens with the subject's OWN illustration and the property line.
+Decided: the attuned-born's row now names its own plate (`species/sensitivus.png`, in the bucket) — it named the
+human's, an image presented as another node's. ⚠ The bucket still holds the elf/dwarf/halfling plates under their
+old names (`eldarinus` · `khazadicus` · `periannath`): those three 404 until copied. Gates: no ceiling moved; two test lists gained `rung` (DETAIL_FIELDS shape, wake-matrix residual — no fire site).
 
 **W8 — drive, walk, MR.** The blocking drive (`packages/wire/tests/species.dirty.wire.test.ts`), each checkpoint made to
 fail once; the browser walk (`e2e/tests/species-walk.spec.ts`); `pnpm test`; the MR, with the content-reset note and
