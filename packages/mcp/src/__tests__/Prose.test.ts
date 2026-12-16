@@ -1,7 +1,6 @@
 /**
- * ⭐ Every line of the requirements' transcript that the program says,
- * verbatim, from its reason code (docs/requirements/mcp-requirements.md §
- * The transcript, the drafted block included) — and the fragments the
+ * ⭐ Every line of the agreed transcript that the program says, verbatim,
+ * from its reason code (docs/subsystems/access-tokens.md) — and the fragments the
  * program prefixes held to the game's own reason rows on disk.
  */
 

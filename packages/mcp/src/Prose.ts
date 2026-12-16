@@ -1,6 +1,6 @@
 /**
- * The program's own words — what a tool call answers, as the requirements'
- * transcript says it (docs/requirements/mcp-requirements.md § The surface).
+ * The program's own words — what a tool call answers, as the agreed
+ * transcript says it (docs/subsystems/access-tokens.md).
  *
  * The game words every refusal (a reason row, `content/reasons/<family>/`)
  * and sends the words; the program decides only the PREFIX, by what was
