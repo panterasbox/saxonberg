@@ -905,6 +905,16 @@ in a private bar).
    thanks); the Post as a business — **zorkmids** from in-game sponsors and ads (*presence, never physics* —
    moderation-slate § 25d); its writers — labor, by draw (labor-standing-slate § 9c, *What draw pays for*).
 
+5. ⭐ **`thank` is an emote** (the owner: *"it actually needs to be an emote so it can be directed on channels"*) — and the
+   emote system cannot carry it yet: **no emote reaches a channel's members** (emotes.md § *What's deferred*), and **an emote
+   records nothing** (*"mutates zero world state"*), while a beat that pays standing must be a **durable row** — reversible,
+   challengeable. The shape: `thank` stays an emote, its row declares the beat it asserts (`asserts: thank`), and performed
+   at a person it **also writes one asserted-beat row** (who thanked whom, the channel or place, the act) — the one kind of
+   emote that leaves a record, and only because its row says so. The trope reads that row.
+6. ⭐ **Where it ships: build #8, Forums and chat** (2026-12-16, the owner: *"move it to 8"*) — the channel emote path, the
+   durable asserted-beat row, the `thank` emote and *Answering the Question* together. Channels are #8's subject; shipping
+   the trope alone in *Standing — Make and Play* would be a feature nothing can trigger.
+
 **Altitude:** the receiver's say-so as the only evidence, and no speech ever read — **invariant**; the trope chosen and its
 amount — **legal parameters** on the schedule.
 

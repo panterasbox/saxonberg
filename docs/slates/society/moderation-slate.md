@@ -1102,8 +1102,8 @@ chamber** stands.
    getting out of a jam, keeping it private means citizens are supposed to help each other at least as the front line."*
    Help leaves the Compact's list of public forums (§ 24), so viewpoint neutrality no longer binds it; the conduct floor
    still does. *Nobody is ever stranded* rests on the DM and the Constabulary, not on the state running Help. ⭐ Help is
-   read by the helped: the asker's thanks is a beat a trope pays (standing-mint-slate Part 14, *the thanks beat*); the
-   Post earns zorkmids from sponsors for running it well.
+   read by the helped: the asker's thanks is a beat a trope pays (standing-mint-slate Part 14, *the thanks beat* — ships with
+   build #8, Forums and chat); the Post earns zorkmids from sponsors for running it well.
 4. **Private moderation reaches consumer standing through a trope** — *Keeping the Peace* (standing-mint-slate Part 14
    § *The alpha schedule*): consumer stays minted on conduct only.
 5. **The day the owner leaves the PM's seat:** the homepage slot, the office's stream Subject, its moderator seats and the
