@@ -475,7 +475,9 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* ⭐ **account links join the list** ([account-links-slate](../slates/platform/account-links-slate.md)) — one
+*Settled 2026-12-16:* ⭐ **each house cites its counting method from law** (`counts: <provision>` — the Labor House
+`votes-act/4.1`, the others the by-standing provision); the head floor and the delegation cap are that provision's
+schedule parameters, never copied onto the row (F2) · ⭐ **account links join the list** ([account-links-slate](../slates/platform/account-links-slate.md)) — one
 `account_links` collection, the provider catalogue, the migration off the three profile collections; **GitLab is its first
 new provider** (purpose `contribution`). F1 and S3 dissolve: no field on `User`, no `gitlab_profiles` · **G7** a week is named by its opening Saturday ("week of 12-20") · **G8** a Play receipt shows the
 trope's name and provision, never its telling (the telling stays in the chronicle) · **G9** recency weighting and the
