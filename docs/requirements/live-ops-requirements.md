@@ -1,8 +1,7 @@
 # Live ops — requirements
 
-> **Status:** DRAFT for the owner's review — nothing agreed. Every transcript line, name and default below is a
-> proposal. Forks the lenses decide are decided and name the limb; the true owner forks are the **Owner questions**
-> at the end.
+> **Status:** the owner's rulings are in (2026-12-16, *Owner rulings* at the end); the surface is for the owner's
+> read before `/plan`. Forks the lenses decide are decided and name the limb.
 
 **Kind:** infra
 **Leads from:** kernel. The first consumers are the live box's next deploys — everything merged since the last deploy
@@ -52,8 +51,9 @@ heals them at boot.
 - **The MCP** (!886, merged): an agent acts through a logged-in character; a pause disconnects its game connection
   like any other, and the program reopens it once on its next tool call.
 
-**Therefore what is genuinely new here is:** the box following master by itself; a stated **deploy need** on every
-merge (live · new things only · content · restart · reset) that the box acts on; the `update` verb (read the version,
+**Therefore what is genuinely new here is:** the box following master by itself; a **deploy need** on every merge
+(live · new things only · content · client · restart · reset), **derived from the files it changed** and raised (never
+lowered) by the build, that the box acts on; the `update` verb (read the version,
 schedule a pause); the countdown, the maintenance page and the self-refreshing client; the version shown in the
 client, on the front page, in `help` and on Bugs posts; the Friday notes draft with lineage; and four repairs: boot
 drops undeclared indexes (#281), install never skips rows silently (#46), the deploy fails loudly when the world does
@@ -72,8 +72,8 @@ not come up (#47), and two archive copies never share a name (#255).
   line cites its merge and, where they exist, its issue, law, bill and case.
 - A deploy never leaves the live database in a state a fresh world would not reach. Undeclared indexes are dropped
   and named. Rows are never skipped silently. A world that does not come up fails the deploy and shows why.
-- What a deploy owes the live database is **data on the merge**, so the "read every MR's deploy note" step is no
-  longer done by memory.
+- What a merge needs is **derived from the files it changed**, so the "read every MR's deploy note" step is no
+  longer done by memory; a build may raise the need, never lower it.
 
 ## Non-goals
 
@@ -91,7 +91,7 @@ not come up (#47), and two archive copies never share a name (#255).
 - **Replying "fixed in" on Bugs threads** → the orchestrator's triage (bug-tracking § 3). It reads the notes this
   build publishes.
 - **A general tool that migrates player state across a schema change** → data-and-backups-slate (*carry-over*),
-  sized by Owner question 2.
+  — member state never drops at a deploy (ruling 2); a build that would lose it carries its own migration.
 - **Making the shutdown save faster** beyond "it always finishes and reports its time" → db-performance-slate. #197
   stays open as the trend.
 
@@ -115,7 +115,7 @@ needs no code, only its own phase label and quiet hour.
 - **`reload` and live edits on the box.** An author's edit in the box's working tree and master's version of the same
   file can disagree. Following master must never overwrite the edit (lens 2, below).
 - **The nightly copy and the nightly wipe** run at fixed hours. The quiet-hour pause must not land on either, and the
-  wipe's own status is Owner question 3.
+  wipe ends with this build's first deploy (ruling 3).
 - **The Saturday show.** A pause during a broadcast is the PM's call. Nothing blocks it, and the countdown says what
   is coming.
 - **The stream overlay's build card** already reads the build stamp. It moves to the same version wording as
@@ -157,6 +157,7 @@ The PM, with work waiting:
 > update
 Saxonberg 2026.51 · alpha — build 4c758d6, live since Sat 19 Dec 18:02.
 Live since the last pause: !868 audience writes, !874 restrooms.
+New things only (live; standing objects keep the old code until a restart): !889 lamps.
 Waiting for a pause: !857 the floor — needs a restart and a content reset.
 No pause is scheduled.
 
@@ -215,7 +216,7 @@ Waiting: src/…/Bar.ts has a live edit on the box; master's version is held unt
 **Saxonberg 2026.51 · alpha**: the year and ISO week of the **build that is running**, with the phase beside it
 (releases-slate § 2). **build 4c758d6** is the commit. `.N`, the count of pauses in a week, appears only in the
 notes and the bug stamp. **update**, **pause**, **the quiet hour**. The deploy needs, which the PM reads in `update`:
-**live** · **new things only** · **content** · **restart** · **reset**.
+**live** · **new things only** · **content** · **client** · **restart** · **reset**.
 
 ### Defaults and settings
 
@@ -225,26 +226,28 @@ notes and the bug stamp. **update**, **pause**, **the quiet hour**. The deploy n
 - **The phase label** (`alpha`) is a setting.
 - The "back in about" estimate is **the last pause's measured time**, never a constant (lens 4: never promise what
   you have not measured).
-- With nothing scheduled, nothing waiting is ever applied by itself. Whether that holds is Owner question 1.
+- With nothing scheduled, a **restart** or **client** need is never applied by itself; **live**, **new things only** and
+  **content** apply as they land (ruling 1).
 
 ### Costs and who may
 
 - Reading the version: free, for everyone.
 - Scheduling a pause: the PM. Its cost is the downtime, which the countdown states.
 - **A client change costs CI minutes**, because the box never builds the client (deployment.md). A server or content
-  change costs nothing on the runner if the box pulls it itself. Owner question 1 decides who spends this.
-- Stating a merge's deploy need: the build that wrote it, in the MR. Review checks it like any other line.
+  change costs nothing on the runner: the box pulls it itself (ruling 1). A client build waits for the PM's `update`.
+- A merge's deploy need: **derived** from its changed files by the table in *Surface decisions*. The build may raise it
+  in the MR (*restart: the reserve's counters move*), never lower it.
 - Publishing the notes: whoever holds the Compact press office's publishing position. The PM appoints it and may
   hold it.
 
 ### What happens on its own
 
-- **The box follows master.** Each new merge is read for its stated need. *live* and *new things only* are applied in
-  place. *content* is reconciled into the live world. *restart* and *reset* wait for a pause. A merge whose code fails
-  to load leaves the old code running and is reported in `update`. Whether any of this needs the PM's word first is
-  Owner question 1.
-- **A merge with no stated need is treated as needing a restart.** The safe reading wins, so a forgotten note costs a
-  pause and never an outage.
+- **The box follows master.** It looks every 5 minutes and derives each new merge's need from its files. *live* and
+  *new things only* are applied in place; *content* is reconciled into the live world; *client*, *restart* and *reset*
+  wait for the PM's `update`. A merge whose code fails to load leaves the old code running and is reported in
+  `update`. No click and no CI minutes for what applies live (ruling 1).
+- **A file the table does not classify reads as *restart*.** The safe reading wins, so an unknown kind of change
+  costs a pause and never an outage.
 - **Boot drops every index nothing declares** (never `_id`) and names each one in the boot report (#281).
 - **Install never skips a row silently.** A pack title held by a former pack holder, and by no person or organization
   of the realm, is the pack's, and it is re-granted. A title held by a person or organization is a sale, and the
@@ -269,14 +272,16 @@ out.
 - **IV.7 (emergency)**: a crash restart, or a security fix pushed without the countdown, is an emergency act. The
   notes record it.
 - **Record Act Art. 3**: *"the nightly reset ends when the durable record lands"*. The archive landed (!799). Owed:
-  confirm the lapse on the box (Owner question 3).
-- **Owed, unless Owner question 2 says otherwise**: no provision today authorizes a *deploy* to drop member state. Art.
+  the lapse lands with this build's first deploy (ruling 3).
+- **Owed to the law** (ruling 2): a provision that a deploy never drops member state, and that a deliberate wipe is
+  announced at least 7 days ahead by a release. Today no provision authorizes a *deploy* to drop member state; Art.
   3 covers only the nightly reset.
 
 ### The author's surface
 
-The build's author states the **deploy need** on the merge, as one of the five words plus a line saying why. The
-plan decides where it lives. This replaces the free-text *"deploy needs a content reset"* notes.
+The need is derived; the build's author only **raises** it, when the files undersell the change (a content row whose
+new meaning needs a reset), as one of the six words plus a line saying why. The plan decides where it lives. This
+replaces the free-text *"deploy needs a content reset"* notes.
 
 ### The examples it ships
 
@@ -311,8 +316,21 @@ Saxonberg 2026.52 — the week's changes            The Compact Press · Fri 25 
 - **No hot reload is announced in the scroll.** **Lens 3a** decided this, and the notes carry the story.
 - **The client refreshes itself after a pause and only offers to after a hot reload.** **Lens 3a** decided this. A
   pause has already interrupted the player, and a hot reload should not.
-- **A missing deploy need reads as *restart*.** This is the honest default and makes an outage unwriteable (lens 4:
-  fail closed).
+- **The need is derived from the files a merge changed** (ruling 1, the owner, 2026-12-16):
+
+  | what changed | need |
+  |---|---|
+  | a command's controller, a brain, an Api's logic, a hook | **live** — takes effect on next use |
+  | a class or mixin | **new things only** — applied live; objects made from now on get it, standing ones at the next restart |
+  | content rows (places, things, views, reasons, help, wiki) | **content** — reconciled into the live world |
+  | the client | **client** — a CI build, then *"A newer Saxonberg is ready"* |
+  | an Api's surface, the server's routes, socket or auth, boot wiring, a new pack or dependency, a schema or index | **restart** |
+  | anything the table does not name | **restart** (fail closed, lens 4) |
+
+  The merge's need is the highest of its files'. A build may raise it, never lower it.
+- **New things only applies live — and is a reason the PM may pause.** *"apply live but we also may use this as a
+  reason to restart depending on what's changing"* (the owner). `update` lists those merges apart, saying standing
+  objects keep the old code, so the PM can see when a pause would make a fix take everywhere.
 - **Title drift: no person deprived means no sale.** **Lens 7**: title protects a holder, and a former pack holder
   is nobody's property.
 
@@ -325,11 +343,11 @@ Saxonberg 2026.52 — the week's changes            The Compact Press · Fri 25 
 3. **Immersion and participation.** 3a: the pause is plain and out of fiction, it never pretends to be weather, and
    the world truly stands still. 3b: the bug stamp and the notes let a player's report become a cited fix, which is
    the SDLC-as-democracy loop the owner named.
-4. **Values.** What a deploy may destroy has no derivable answer, so it is Owner questions 2 and 3. The estimate is
+4. **Values.** What a deploy may destroy has no derivable answer, so the owner ruled it (rulings 2 and 3). The estimate is
    always measured, and the default fails closed.
 5. **Continuity.** Versions by date survive every phase (alpha → beta → Ratification), and `update` answers the same
    in every one.
-6. **Economy.** It consumes CI minutes and downtime, and the owner pays (Owner question 1). It produces nothing
+6. **Economy.** It consumes CI minutes and downtime, and the owner pays; live applies cost nothing on the runner (ruling 1). It produces nothing
    minted. A pause counts no play, which is correct.
 7. **Governance.** It judges no person. The PM's power to pause comes from IV.5, and an emergency restart comes from
    IV.7 and is recorded in the notes. Entrenchment: grain (tier C). The countdown marks and the quiet hour are
@@ -355,10 +373,12 @@ On a local world unless marked. "Two clients" means two players connected, one o
    `short` · staged
 7. **Hot reload:** a reloadable change (a verb's wording) lands on the followed branch. Within 5 minutes it is live,
    neither client dropped, and the version's commit changed. — `short` · staged
-8. A change stated *restart* lands. It is not applied, and the PM's `update` lists it as waiting. — `instant` · staged
+8. A change the build raises to *restart* (a content row it says needs one) lands. It is not applied, and the PM's
+   `update` lists it as waiting. — `instant` · staged
 9. A change stated *content* (a row's description) lands. It reconciles live, and `look` reads the new words. —
    `short` · staged
-10. A change with no stated need lands. It waits as *restart*. — `instant` · staged
+10. A change to an Api's surface lands with nothing stated: its need is derived as *restart* and it waits. A class
+    change lands: it is live for new objects, and the PM's `update` lists it under *new things only*. — `instant` · staged
 11. A change that fails to load lands. The old code runs, the world stays up, and `update` reports it. — `instant` ·
     staged
 12. A live edit on the box, then master changes the same file. The edit stands, and `update` names the held file. —
@@ -399,23 +419,18 @@ Light: no new place, so n/a. Restart: step 6.
 - Two archive copies never share a name.
 - A release for the week is in the press room every Friday, each line citing its merge.
 
-## Owner questions
+## Owner rulings (2026-12-16)
 
-1. **Who starts a deploy?** Context: releases-slate § 1 says *"a merge goes live"*. On 2026-12-11 you said deploys
-   happen only on your word, because they cost money. **Recommend:** the box pulls master itself and applies what
-   reloads live with no runner (server code and content: no CI minutes, no disconnect). Anything needing a client
-   build or a restart waits for the PM's `update`. *Alternatives:* (a) every deploy on the PM's word, as today;
-   (b) everything automatic, including restarts at the quiet hour.
-2. **May a deploy still drop the live database once the alpha opens?** Context: in pre-alpha a reset is the whole
-   database (your ruling, 12-11), and no law authorizes a deploy to drop member state. **Recommend:** from the first
-   January stream, a deploy may reconcile or reset content but never member state. A build that would lose member
-   state carries its own migration, or waits. A deliberate wipe is announced by a release at least 7 days ahead,
-   under a new Record Act provision. *Alternatives:* (a) whole-database resets allowed until the Reddit post;
-   (b) allowed any time, with the same notice.
-3. **The nightly wipe.** Context: Record Act Art. 3 says it ends when the durable record lands (the archive, !799,
-   12-08), and you said it goes before launch. **Recommend:** this build's first deploy disarms it on the box and
-   changes the front door's copy in the same change, citing Art. 3's lapse. *Alternatives:* (a) keep it until the
-   first January stream; (b) keep it until the Reddit post.
+1. **Who starts a deploy:** the box pulls master itself and applies what goes live (live, new things only, content)
+   with no click and no CI minutes; client builds and restarts wait for the PM's `update`. The need is **derived from
+   the files a merge changed** (the table in *Surface decisions*), and a build may raise it, never lower it. A class
+   or mixin change applies live for new things, *"but we also may use this as a reason to restart depending on what's
+   changing."*
+2. **Member state:** from the first January stream, a deploy may reconcile or reset content but **never member
+   state**. A build that would lose it carries its own migration, or waits. A deliberate wipe is announced by a
+   release at least 7 days ahead, under a new Record Act provision (owed to the law).
+3. **The nightly wipe** ends with this build's first deploy: it is disarmed on the box and the front door's copy
+   changes in the same change, citing Record Act Art. 3's lapse.
 
 ## Cross-references
 
