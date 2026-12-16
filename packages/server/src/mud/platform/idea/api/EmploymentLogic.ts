@@ -1969,12 +1969,14 @@ async function payClaimedWage(
   }
   if (coinTo !== null) {
     // The wage in coin, whole or nothing (D4): the house's account to the
-    // worker's hands in one conversion. No account landed, so no Arrival
-    // Note discharges on it.
+    // worker's hands in one conversion.
     await BankingApi.disburse(account, coinTo, Money.of(due, currency), category === 'piecework' ? 'piecework' : 'wages');
-    return { ok: true, paidMinor: due, drewMinor, discharged: [], inCoin: true };
+  } else {
+    await BankingApi.payWage(account, workerKey, Money.of(due, currency), category, memo);
   }
-  await BankingApi.payWage(account, workerKey, Money.of(due, currency), category, memo);
+  // ⭐ A wage in coin is a wage that landed (Treasury Credit Act 3.1:
+  // "forgiven when the character's first wage lands") — the Note discharges
+  // on either path (money-sweep W9; W5 had skipped it for coin).
   const discharged = await ContractApi.onWageLanded(workerKey);
   if (discharged.length > 0) {
     const worker = StuffApi.findByTemplatePath(workerKey);
@@ -1987,7 +1989,7 @@ async function payClaimedWage(
         .send();
     }
   }
-  return { ok: true, paidMinor: due, drewMinor, discharged, inCoin: false };
+  return { ok: true, paidMinor: due, drewMinor, discharged, inCoin: coinTo !== null };
 }
 
 /** Record an unpaid wage as an arrear and tell the proprietor, if resident. */

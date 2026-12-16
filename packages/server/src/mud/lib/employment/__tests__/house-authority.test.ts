@@ -17,6 +17,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { BankingApi, Money } from "../../../api/banking";
 import type { Charge } from "../../../api/banking";
 import { EmploymentApi } from "../../../api/employment";
+import { ContractApi } from "../../../api/contract";
 import { PlayerApi } from "../../../api/player";
 import { StuffApi } from "../../../api/stuff";
 import { MixinApi } from "../../../api/mixin";
@@ -202,6 +203,15 @@ describe("⭐ Q2/PG6 — the wage of a worker with no account is paid in coin", 
     expect(coinOn(iffy)).toBe(600);
     expect(await BankingApi.primaryAccountIdOf(IFFY)).toBeNull();
     expect(asSystem(() => BankingApi.balanceOf(houseAccount)).minor).toBe(10_000 - 600);
+  });
+
+  it("a wage in coin is a wage that landed: the Arrival Note discharges on it (Treasury Credit Act 3.1)", async () => {
+    const landed = vi.spyOn(ContractApi, "onWageLanded").mockResolvedValue([]);
+    const iffy = person(IFFY, "Iffy");
+    seat(iffy, "bartender", "on-shift", now - 2 * HOUR);
+    const off = await as(iffy, () => iffy.clockOff(HOUSE));
+    expect(off).toMatchObject({ ok: true, paidInCoinMinor: 600 });
+    expect(landed).toHaveBeenCalledWith(IFFY);
   });
 
   it("away when the wage settles: owed on the book, then paid in coin at the next clock on", async () => {
