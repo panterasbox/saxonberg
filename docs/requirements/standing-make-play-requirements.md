@@ -84,7 +84,7 @@ law's numbers made live; the Labor House's double majority; and the lounge renam
 
 | not in this build | goes to |
 |---|---|
-| **Binding code to law, in full** — every clause bound, the binding lint's ratchet, maintainer overrides. ⭐ **A probe is IN** (below); every clause it does not bind falls back to content on the receipt | its own build, once the probe has found the shape (owner, 2026-12-16: *"this is the point of the probe to find good candidates"*) |
+| **Binding code to law, in full** — every clause bound, the binding lint's ratchet, maintainer overrides. ⭐ **A probe is IN** (below); code bound to no clause earns nothing by draw (model B — content and code mint separately) | its own build, once the probe has found the shape (owner, 2026-12-16: *"this is the point of the probe to find good candidates"*) |
 | **Discretionary standing** — the founding grant, the PM's bonus, allowance awards | nowhere at alpha (owner, 2026-12-16: *"I don't need any discretionary standing minted right now"*) |
 | **Recusal by measured code stake** | with binding code to law |
 | **The backtest** before a schedule vote | with the schedule's first amendment |
@@ -294,7 +294,7 @@ bounty** · **executive bounty** · **membership** (Play's floor) · **debt** ·
 ### The bands (2026-12-16) **[DECIDED — the owner: *"you'll have to figure what makes sense … more bands is better"*]**
 
 `standing` shows each chamber's units **and** a word — the mirror read at a glance. One shared ladder (1 / 5 / 20 / 100)
-fit no chamber once the numbers changed, so each chamber has its own, **the same eight words**, spaced roughly evenly on
+fit no chamber once the numbers changed, so each chamber has its own — *dormant* and **the same eight words**, spaced roughly evenly on
 a log scale and anchored to points a person can recognize:
 
 | word | Play | Make | Fund |
@@ -402,7 +402,8 @@ account page gains *Link GitLab*. No other screen changes.
 3. **Written content earns draw; conversation never** — reading a release or a wiki page credits its author.
 4. **Units are shown** — the mirror shows you (measurement.md), and each chamber's bands are its own.
 5. **Play has no office** — no one lists, awards or reverses a Play line but the court.
-6. **Binding code to law is its own build**; until then the law share goes to content, said on every receipt.
+6. **Make is a rate per unit of play** (model B) — content and code each mint at their own rate, on their own lines;
+   binding code to law in full is its own build, after this build's probe.
 
 ## Lens pass
 
@@ -437,7 +438,7 @@ owner's Compact character O, staged with a GitLab link.
 | 8 | C resolves a report from the Constabulary seat; staged past its challenge window — a Make bounty line; the award log shows it | staged | staged |
 | 9 | P resolves a report in Help from the Post's seat, past its window — a Play *Keeping the Peace* line, **no** Make line | staged | staged |
 | 10 | The court reverses C's resolution — a reversal line cites the bounty | staged | staged |
-| 11 | Players spend buckets in the bar and lounge; the week is **closed by a wizard tool** — O's draw line; `standing receipt` splits by path, law to content, no player named | staged | staged |
+| 11 | Players spend buckets in the bar and lounge; the week is **closed by a wizard tool** — O's two draw lines (content author, developer); `standing receipt` splits content by path and code by clause, no player named | staged | staged |
 | 12 | A pack row authored by an unlinked git identity — its credit **held for an unlinked author** on the receipt; `standing --held` | staged | staged |
 | 13 | The executive posts a bounty paying Make and zorkmids; B takes it, it settles — B's Make line and zorkmids, on the award log | short | player |
 | 14 | The PM's merit award — refused, the allowance cap is 0 | instant | player |
