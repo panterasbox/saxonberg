@@ -115,6 +115,28 @@ Unchanged: `house appoint` / `house dismiss` (the employer acting directly), `ti
 shows its breach terms before it is taken. ⚠ A **rename of shipped verbs** — players learn commands once (the owner: *"once
 the players learn one system it becomes very hard to change"*), so it lands before the public push.
 
+## ⭐⭐⭐ The opening, the board, the surface (2026-12-16) **[DECIDED — the owner: *"yes the model holds"*]**
+
+The owner, on bounties needing a physical board: *"what if I wanted a job that exists only on my phone? I can't put it up
+because there's no physical board? no that's dumb. also it marries two things which is someone creating an opening and
+then someone else publishing a list of openings. they aren't necessarily the same person."*
+
+1. **The opening** — what someone offers: a job (one-off or ongoing, with its terms) is a **document at the poster's own
+   path**, `<poster>/jobs/<n>` — yours under you, the bar's under the bar, the executive's under the executive. It exists
+   when posted, listed anywhere or nowhere. It is an agreement's statement in advance; taking it is the matching half.
+2. **The board** — a list of openings **somebody runs**, at the runner's path, by the runner's rules: what it shows (a
+   rule — *every public opening in Saxonberg*, *everything Dave's Bar posts* — or what is submitted and accepted, as
+   classifieds are), who may read it (everyone, or a group by path), what a listing costs. Anyone may run one — a guild,
+   the Post's classifieds, the Compact, a player. An opening may be on many boards, or none.
+3. **The surface** — where a board is read, never the board itself: a thing on a wall (one board, where you stand — the
+   display model: *a screen shows X*), an app on your phone (the boards you follow, anywhere), a client card, the Post's
+   classifieds page.
+
+Seats and one-off tasks are one kind of opening (seats' ads already were documents read from anywhere; only gigs were
+tied to a board). ⚠ **Supersedes the path audit's `<board>/gigs/<n>`** (api-normalization-slate § *The small ones*,
+2026-12-12): the opening is the poster's, the board only lists it; *"the board's pen sets its rules"* survives as the
+board's listing rules.
+
 ## Open — to design, one at a time
 
 1. **The verbs for agreements that are not work** (a gift, a sale, barter, an invoice) — one word for an offer and one for accepting (*one view, one word*); how a counter-offer reads; how an
