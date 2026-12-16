@@ -850,6 +850,25 @@ alone. The property test grows every wave.
   tariff indemnity are switched off at the door — they refuse in words by an existing row, never silently.
 - The funding-runs-out rule and the law are NOT this MR (a slate line).
 
+> ✅ Done 2026-12-16 (`b1f7283509`). The global `treasury.openingAdvance` dial is gone: `Business.openingAdvance`
+> (whole zorkmids, on the house's own row; none = it opens on nothing) is what `ContractLogic.openingAdvance` lends.
+> Dave's Bar names **1700** — one full restock from an empty rail (44 flat bounties at the duty's `reward: 30` = 1320,
+> two kegs at 60 L × 2 = 240 → 1560) plus a weekday's wages (26 h × 4 = 104), derived on the row; a content test holds
+> it the only row that names one. The window and the indemnity are shut by DATA, not deleted: `reserve.windowOpen`
+> (Governor, 0) refuses `bank borrow --for stock` as `shut` before any gate and `windowAdvance` throws if reached;
+> `banking.indemnityOpen` (Minister of Finance, 0) makes `indemnify` answer `shut` and pay nothing. Both reuse the
+> existing `shut` code (a new code would have raised `lint:reason-rows`' unrowed ceiling) and borrow the nearest
+> shipped sentence — **product gaps**, below. eternal-city drops both W9 staged appropriations; economic-bootstrap
+> opens the window and gives the general store (a fixture) its float by name, restoring the window after;
+> hundredth stages the stall's advance after proving it opens on nothing.
+> Drive (fresh world, `w10`): eternal-city **15/19, the same four reds as W9's r1–r4** — and none of them money now:
+> step 10's board posts every bounty out of the real advance (no staging) and stops at the cold carter; 12c buys the
+> keg on the house card out of the margin and stops at `put keg in truck`, as W9 recorded.
+> ⚠ **Not this wave's:** the Treasury Credit Act's 3.2 and S.3 still say every house is lent a scheduled advance —
+> the law is the later MR's (owner); `lint:reason-rows`' legacy-wordings arm is red at 569 / 568 from `1f738deb56`
+> (the review fix to `get`), not W10; `HouseAccount.test.ts` throws two unhandled rejections (an un-awaited
+> `biz.appoint` saving after teardown) that make `test:near` exit 1 — reproduced with W10's source reverted.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
