@@ -65,7 +65,7 @@ import type {
 } from "../lib/banking/Charge";
 import { type SettleRefusalReason } from "../lib/banking/Charge";
 import type AccountBalance from "../lib/banking/AccountBalance";
-import type { Stuff } from "../lib/stuff/Stuff";
+import { Stuff } from "../lib/stuff/Stuff";
 import type { Stackable } from "../lib/stuff/Stackable";
 import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
@@ -122,8 +122,17 @@ const PayTermsCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromMixin(Mixins.ConsignmentShelf),
   FromPowerLedger,
   // ⚠ The potash ash round: a brain runs as its agent (`runAsSelf`), so the
-  // caller a gate sees is the NPC, never the brain module.
-  SecurityPolicies.FromMixin(Mixins.Behaved),
+  // caller a gate sees is the NPC, never the brain module — and an NPC pays
+  // only from its OWN account (the round's hand buys with his own coin), never
+  // from an account somebody else holds.
+  SecurityPolicies.FromMixin(Mixins.Behaved, {
+    where: async (caller, _target, _method, args) => {
+      const payer = args[0];
+      if (typeof payer !== "string" || !(caller instanceof Stuff)) return false;
+      const self = caller.getIdentityPath();
+      return self !== null && (await BankingApi.ownerKeyOf(payer)) === self;
+    },
+  }),
 );
 const DisburseCallers = SecurityPolicies.AnyOf(
   FromContractLogic,
