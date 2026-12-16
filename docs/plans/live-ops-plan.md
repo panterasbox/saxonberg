@@ -11,62 +11,32 @@ in *New substrate* below).
 
 ---
 
-## ⛔ For the owner before `/build` — one conflict, the product gaps, two host flags
+## The owner's rulings on what this plan opened (2026-12-16) — applied
 
-The build does not start until these are answered. None is decided below; where the plan needs a value to be
-executable it names the gap (`G3`) and the build leaves it as a named constant or row to fill.
+The first version of this plan opened one conflict, ten gaps and two host flags. The owner ruled on all of them and
+the requirements carry the rulings (*Owner rulings* 6–8, the derivation table's class/mixin row, the new transcript
+blocks, *The screen*, the non-goals). What each became here:
 
-### A requirements conflict (not a gap — the requirements say something the engine cannot do)
-
-**C-1. "A class or mixin → new things only, applied live" is true only for a file the engine resolves by path when it
-is used, and that no other source file imports.** Verified at plan time with a three-file probe under the repo's own
-`tsx` (a leaf importing a mixin; reload the mixin, then reload the leaf: the leaf still composes the **old** mixin,
-because a re-evaluated module resolves its imports from the module cache). `HotReloadApi.reload` re-evaluates one
-file; it does not re-wire the files that import it. So:
-
-| what changed | what the engine can do today | share (regex census, plan time) |
+| was | ruling | where in this plan |
 |---|---|---|
-| a leaf class a row's `class:` names, imported by nothing | new things only — as the table says | ≈ 447 of 729 class files |
-| a mixin, a value class, an abstract base (`lib/**`) | **nothing live** — every composer was already evaluated against the old one | 847 files, all of them |
-| a class, controller or logic file that another file imports (a base controller, a shared base) | **nothing live** for the importers | ≈ 282 of 729 classes · 92 of 777 controllers · 27 of 87 logic files |
+| C-1: a mixin or an imported file cannot reload live | **bounded dependent reload, in this build** — reload the file with every file that imports it; over the bound, or reaching an Api, backend or boot file, the merge needs a reboot | D17, W5, S12–S13 |
+| C-2: merges apply in order | accepted; `update` names them (*Waiting behind !857: …*) | D5 |
+| G1 box-started countdown | 10 minutes unless it names a shorter one | D10 |
+| G2 a second reboot; the refusals | the second replaces the first (*The reboot moves to …*); *A reboot needs at least a minute.* · *That time has passed.* · *No reboot is scheduled.* | W3's reason rows |
+| G3 agents | an agent may schedule: no `agents: refused` on `reboot` | the command layer |
+| G4 `update`'s state lines | the six lines in the requirements' transcript | W6 |
+| G5 past the bound | *Saxonberg is taking longer than usual to come back.*, no estimate | D16, W4 |
+| G6 the phone | the version in the pull-down; the countdown a banner across the top | W4 |
+| G7 the Bugs stamp | **moved to the forums build (#8)** — `writtenIn`, the subject key, the Bugs subject and both host flags are gone from this plan | — |
+| G8 setting keys | `reboot.quietHour`, `version.phase` | W1, W3 |
+| G9 the front door | *Your characters and what they own are kept.* | D20 |
+| G10 the law | no law text ships | *Deferred seams* |
 
-The plan as written takes the requirements' own last row (*anything the table does not name → restart, fail closed*):
-a changed file with a static importer reads as **restart**, and the table's *live* and *new things only* rows apply
-only to files the engine resolves at use (D4). The alternative, re-evaluating a mixin's whole dependent graph in place,
-is new engine work on the loader hook with duplicated module state as its hazard; it is not in this plan (*Deferred
-seams*). **The owner rules:** accept the narrowed rows (the PM sees mixin merges waiting for a reboot), or return to
-requirements for the graph reload.
-
-**C-2. Merges are applied in order, so one waiting merge holds every merge behind it.** A later merge's files may
-depend on the waiting one's (a controller calling a new Api static), and nothing derives that. The goal *"a merge that
-can go live without a restart is live within minutes"* therefore holds only while no restart is waiting. The plan
-applies in order (D5); its line is gap G4.
-
-### Product gaps (P16) — perceivable things the surface does not list
+**No P2 host flag remains.** **One product gap remains (P16):**
 
 | # | gap | where it bites |
 |---|---|---|
-| G1 | **The countdown's length when the box starts it** (a service stop, a machine reboot, the deploy script run with no duration). The sheet gives the PM's `in`/`at` and a 1-minute minimum, nothing for the box. | W3, drive 6b |
-| G2 | **A second `reboot in`/`at` while one is scheduled** — replace it or refuse — and the lines for: a duration under `1m`; a time that does not parse or has passed; `reboot cancel` with nothing scheduled. | W3 |
-| G3 | **May an agent schedule or cancel a reboot** through an access token (`agents:` on the view; the default is *allowed*). | W3 |
-| G4 | **`update` lines for four states the transcript lacks:** a merge that could go live but sits behind a waiting one (C-2); a client merge whose bundle CI has not built, or failed to build; the box's checkout unable to fetch or diverged from master; a merge applied by the last reboot. | W5 |
-| G5 | **What the maintenance page and the client's banner say when the world has not come back within its bound** (drive 15's state, seen from outside the box). | W3, W7 |
-| G6 | **The phone has no status bar** (client-shell.md: absent below the breakpoint). Where the version and the *Reboot in 5 min* countdown show there. | W4 |
-| G7 | **The Bugs subject is not shipped.** No `bugs` subject exists in any pack (21 subjects ship; Help is `/platform/help`). Its path, readers and lit surfaces; and the **name of the subject key** that makes its posts carry the version. | W4, drive 2 |
-| G8 | **The two settings' key names** (the quiet hour; the phase label). | W1, W3 |
-| G9 | **The front door's sentence once the wipe ends** (*"citing Record Act Art. 3's lapse"* — no line is given; today, with no policy set, the front door says nothing about resets). | W7 |
-| G10 | **The Record Act provision** (ruling 2: never member state; a wipe announced 7 days ahead). Law text is the owner's, one provision per conversation; this plan ships none. | — |
-
-### P2 host flags — each a question to the owner, with the share that answers yes
-
-| flag | host | share that answers yes |
-|---|---|---|
-| H1 | `writtenIn` on a forum `Entry` | posts in **1 of 21** shipped subjects (Bugs). Stored **absent**, not empty, everywhere else (D17). |
-| H2 | the stamp key on a `subject` document | **1 of 21** subjects states it. |
-
-Nothing else in the plan puts a member on a host that mostly answers no: the reboot's state is the app's (one app),
-the version is the build's (one build), and the two seams that consult the schedule (`Avatar.enter`, the scheduler's
-`start`) call a read and hold nothing.
+| G11 | **`update`'s *Needs a reboot* line when the reason is not the count.** The transcript gives *"— reaches 380 files."* A merge can also need a reboot because its importers reach an Api, backend or boot file, because a file in the set holds state of its own, or because the table reads the file as *restart* outright (a schema, a dependency) or a build raised it. The clause for those is not on the surface. Until it is answered the row carries the cause as a word (`size` · `reach` · `state` · `table` · `raised`) and W6 leaves the wording as one reason row per cause to fill. | W6 |
 
 ---
 
@@ -155,7 +125,29 @@ the same-for-everyone precedent, its snapshot riding `connection-established`.
 `StuffApi.clone` reads the registry, so controllers (cloned per command), brains (re-resolved per beat) and rows'
 leaf classes pick it up. A logic singleton needs reload **and** destruct of `/platform/idea/api/<feature>`; a hook
 needs `HotReloadApi.reloadHookManifest()`. It never type-checks (the `reload` verb does, out of process). Api classes
-are not reloadable. See C-1 for what it does not reach.
+are not reloadable.
+
+**What a reload does not reach — probed.** A three-file probe under the repo's own `tsx` (a leaf importing a mixin;
+reload the mixin, then the leaf): the leaf still composes the **old** mixin, because a re-evaluated module resolves
+its imports from the module cache. `services/loader/loader-hook.js` (58 lines, registered by `src/preload.js`,
+skipped under Vitest) exports **`load` only — no `resolve`**, so nothing re-points an import today.
+hot-reload.md § Composition validation says *"reload the leaf module too — that re-evaluates the class expression
+against the new mixin"*; the probe says it does not, and that paragraph is corrected at `/finalize`.
+
+**How big the importer sets are — a first census** (a regex scan of `import … from` and literal `import()` over
+`packages/server/src` and every pack's `src/`, tests excluded, the Api → its own logic file edge ignored; W0 repeats
+it with the real graph). For each file: itself plus every transitive importer, against the bound of 40.
+
+| kind | files | qualifies | qualifies by size, but a file in the set has module-level state | reaches an Api / backend file | over 40 |
+|---|---|---|---|---|---|
+| `lib/**` (mixins, value classes, bases) | 847 | 367 | 91 | 6 | 383 |
+| class files | 729 | 640 | 37 | 10 | 42 |
+| controllers | 777 | 768 | 6 | 1 | 2 |
+| logic singletons | 87 | 30 | 38 (their own cached refs — reloadable today by design) | 5 | 14 |
+| brains | 70 | 67 | 1 | 0 | 2 |
+
+So about 43 % of `lib/` files and 88 % of class files could reload with their importers under the bound; the median
+`lib/` file has 23 importers.
 
 **Git in the runtime.** `GitApi` → `GitLogic` (`simple-git` over the checkout): `status` (the dirty set is staged ∪
 unstaged ∪ untracked), `diff`, `log`, `publish`, `revert`. Master's merge commits carry `See merge request
@@ -184,7 +176,7 @@ Each line: the ledger row, or *genuinely new* and what was searched. P10–P13 (
 
 | # | item | kind | ledger row | P10 metadata is a document | P11 no caller branches | P12 not a synonym | P13 on the right host |
 |---|---|---|---|---|---|---|---|
-| S1 | `DeployNeed` (`lib/update/DeployNeed.ts`) | value class + the six-word vocabulary + the path → need table | *deciding what a merge needs* — **genuinely new** (searched: `tools/source-fingerprint`, `scripts/test-near.ts`, `HotReloadApi`, `PackLogic.staleCodeOf`; none maps a path to a consequence) | The table is **code**, not a document: it is the engine's own statement of what it can reload, and a row an author could edit would let content lower a need (ruling 1: never lowered) | One read, `DeployNeed.of(files, importers)`; no caller inspects a file's kind | No existing call classifies a path | Its sentence is *what a changed file costs the running world* — all it holds |
+| S1 | `DeployNeed` (`lib/update/DeployNeed.ts`) | value class + the six-word vocabulary + the path → need table | *deciding what a merge needs* — **genuinely new** (searched: `tools/source-fingerprint`, `scripts/test-near.ts`, `HotReloadApi`, `PackLogic.staleCodeOf`; none maps a path to a consequence) | The table is **code**, not a document: it is the engine's own statement of what it can reload, and a row an author could edit would let content lower a need (ruling 1: never lowered) | One read, `DeployNeed.of(files, graph)`; no caller inspects a file's kind | No existing call classifies a path | Its sentence is *what a changed file costs the running world* — all it holds |
 | S2 | `BuildVersion` (`lib/update/BuildVersion.ts`) | value class | *the version stamp* — reuse the stamp; the class is the one wording | n/a (computed) | — | Replaces `BroadcastFeed.buildStamp` and the `0.1.0` literal, both deleted | *the build that is running, in words* |
 | S3 | `update_events` + `UpdateEvent` (`lib/update/UpdateEvent.ts`) | collection + its Document | **genuinely new** (searched: `archive_events`, `diagnostics`, `world_state` — one row by invariant — and the `documents` store, which is title-gated paper; nothing records a boot, a stop or an applied merge) | A ledger the system appends, not a vocabulary read by name → a collection (P10's own line: history is a ledger) | — | — | One row per boot, planned stop or applied merge |
 | S4 | `MasterFollower` (`backend/MasterFollower.ts`) | backend class | *pulling master and swapping in a build* — **generalize** `update.sh` | n/a | — | — | Integration with the outside (git's remote, the bundle store) ends here (P27); it hands the mudlib classified merges |
@@ -192,21 +184,22 @@ Each line: the ledger row, or *genuinely new* and what was searched. P10–P13 (
 | S6 | five controllers, two views (`update`, `reboot`) | command layer | *a PM-only system verb* — reuse the gate | views are documents | — | — | IO only (P5) |
 | S7 | `restart`, the sixth framework abort reason | vocabulary member | activity.md reserved it | engine vocabulary (`AbortReasonRegistry`) | — | Not `cancelled`: nobody chose it | the scheduler's |
 | S8 | `MaintenanceListener` (`services/MaintenanceListener.ts`) | transport class, outside `src/mud/` | *a plain maintenance page* — **genuinely new** (searched `services/`, `backend/*Routes.ts`) | — | — | — | Holds the port while there is no world |
-| S9 | the stamp key on `subject`, `Entry.writtenIn` | kind key + field | *the Bugs stamp* — generalize | the key is on the document | The entry is stamped by the subject's own answer at `create`; no caller asks which subject it is | — | H1/H2 — the owner's |
+| S12 | `ImportGraph` (`lib/update/ImportGraph.ts`) | value class | **genuinely new** (searched: `scripts/test-near.ts` maps a changed file to its tests by path convention, `lint:imports` reads specifiers one file at a time; nothing holds who-imports-whom) | n/a (computed from source) | `dependentsOf(files)` is the one question; `DeployNeed` and the follower both ask it | — | *who imports whom, and therefore what a change reaches* |
+| S13 | `HotReloadApi.reloadSet(paths)` + a `resolve` hook in `services/loader/loader-hook.js` | Api static + loader hook | *applying a code change in place* — **generalize** `HotReloadApi.reload`: the single-file reload stays as the one-file case of the same registry commit | — | The caller hands a set and never decides an order; ESM evaluates dependencies first | Not a synonym for `reload`: `reload` re-evaluates one file against cached imports; this re-points the imports | the blueprint registry is `HotReloadApi`'s |
 | S10 | `deploy/needs/<branch>.yaml` | tracked file, one per raising build | *the author's surface* — the plan decides where it lives (D6) | a file in the diff, read from git | — | — | — |
 | S11 | box tooling: `deploy/dev/prepare.sh`, `update.sh` (rewritten), `tools/release-notes` | scripts | *a deploy that waits* — fix; *the weekly notes* — the draft is new | — | — | — | — |
 
-**The slate's reuse ledger, row by row:** applying code in place → reuse `HotReloadApi.reload` (D7), narrowed by C-1 ·
+**The slate's reuse ledger, row by row:** applying code in place → `HotReloadApi.reload`, generalized to a set (S13, D17) ·
 applying content in place → reuse `PackApi.sync` (D7, D13) · what a merge needs → S1, genuinely new · pulling master →
 S4 + S11, `update.sh` generalized · the version stamp → S2, one wording, the stamp read from the checkout (D3) · a
 PM-only verb → the seat check in the write, `setSetting`'s (S6) · the countdown → `ScheduleApi` and a line per
 connection (D10) · the shutdown save → `PersistableApi.captureAtShutdown`, unchanged, its report on the `stop` row ·
 the client coming back → the reconnect machine + S5 · the weekly notes → `press post --kind changelog`, the draft is
-S11 · the Bugs stamp → S9 · undeclared indexes → D8 · title drift → D14 · a deploy that waits → D11 · archive names →
+S11 · the Bugs stamp → **moved to the forums build** (ruling 8) · undeclared indexes → D8 · title drift → D14 · a deploy that waits → D11 · archive names →
 W2 · the nightly wipe → disarmed on the box, D20.
 
 **No new Api, no new mixin, no new logic singleton, no new boot entry, no new hook, no new registry, no new document
-kind.** New statics go on `AppApi`, `GitApi`, `PersistableApi` and `SchedulerApi` (tables below).
+kind.** New statics go on `AppApi`, `GitApi`, `HotReloadApi`, `PersistableApi` and `SchedulerApi` (tables below).
 
 P17, per broadcast: **the countdown and closing lines** go to every connection because every connection is its
 audience (a reboot stops everyone; the MCP's `run` returns them); they are sent per `Interactive`, never per body, so
@@ -230,6 +223,8 @@ null, …)`, the press ticker's shape. **No `EventApi.emit` is added.**
 | `head(): Promise<{ sha: string; at: string } \| null>` | `GitApi` | **`SecurityPolicies.SystemRootOf('boot', 'update')`** — the boot sequence and the follower's tick; `null` with no checkout | the one read the version needs; `log` is an author's, gated on what they may read |
 | `upstream(): Promise<UpstreamRead>` | `GitApi` | **`SecurityPolicies.SystemRootOf('update')`** — only a root that names the system `update` (the follower's tick) | `GitLogic` already runs git in the checkout; a second git door in `backend/` would be two |
 | `advanceTo(sha: string): Promise<void>` · `rewindTo(sha: string): Promise<void>` | `GitApi` | **`SystemRootOf('update')`** | fast-forward and `reset --keep`; `publish`/`revert` are an author's acts on their own edits, these move the tree |
+| `reloadSet(paths: readonly string[]): Promise<ReloadSetReport>` | `HotReloadApi` | **`SecurityPolicies.SystemRootOf('update')`** plus the sandbox guard `reload` carries (`SecurityApi.assertFieldMutation`). Not opened to authors: the surface has no verb or option for it | the registry's all-or-nothing commit for a set (D17) |
+| `isCurrent(path: string): boolean` | `HotReloadApi` | **Public** — a read: is the registered blueprint's `versionId` the file's hash | `pack sync`'s code tail asks it so it never re-evaluates, one file at a time against stale imports, a class the set reload just swapped |
 | `recordsCiting(templatePaths: readonly string[]): Promise<Map<string, number>>` | `PersistableApi` | **`FromModule('/platform/idea/api/PackLogic#PackLogic')`** | only `PersistableLogic` may interpret a record's `state` |
 | `cancelForRestart(): number` | `SchedulerApi` | **`FromModule('/platform/idea/api/AppLogic#AppLogic')`** | `cancelAll` takes one actor; this is the scheduler told the world is stopping |
 
@@ -246,30 +241,28 @@ borrow it. W1's first test is that gate refusing a plain call and admitting the 
 | `cancelForRestart()` | `SchedulerRegistry` | — | it owns `engagementsById` |
 | the drift rule inside `grant`, outcome `regranted` | `ParcelRegistry` | — | P11: the registry decides; `PackLogic` does not branch on who holds the title |
 | the reboot line at the end of `enter` | `Avatar` | the player's body | a connection's event (P13); one call, no member |
-| `stampsBuild(): boolean` | `Subject` (`lib/forum/Subject.ts`, value class) | every subject | reads the document's key (H2) |
 
 ### Protocols / interfaces — none new.
 
 ### Value classes
 
-`DeployNeed` (S1) — built by `MasterFollower` per merge. `BuildVersion` (S2) — built by `MasterFollower` at boot and
+`DeployNeed` (S1) — built by `MasterFollower` per merge. `ImportGraph` (S12) — built by `MasterFollower` once per
+`HEAD` from the source it scans, and handed to `DeployNeed.of`; pure, no file read of its own. `BuildVersion` (S2) — built by `MasterFollower` at boot and
 after each advance: `{ year, week, phase, sha, at, restartsThisWeek }`, with `label()` (*Saxonberg 2026.51 · alpha*),
 `short()` (*2026.51 · alpha*), `stamp()` (*2026.51+4c758d6*), `tag()` (*2026.51.N*).
 
 ### Documents, kinds and catalogues
 
-- `content/subjects/bugs.yaml` in the platform pack — a `subject` document (path, readers, surfaces: **G7**).
-- `content/kinds/subject.yaml` gains the stamp key (name: **G7**).
 - `BuildSource`'s row; the two views; reason rows `content/platform/reasons/reboot-*.yaml` and `update-*.yaml`
-  (the lines the transcript gives; the lines it does not give are **G2/G4**); two settings rows (**G8**).
+  (the transcript's lines, one row per code; G11's clauses are the only rows left to word); two settings rows,
+  `reboot.quietHour` (whole number 0–23, default `5`) and `version.phase` (default `alpha`).
 - `update_events` is a collection, not a document (S3).
 
 ### Fields
 
 | field | host | collection · reset | empty on |
 |---|---|---|---|
-| `writtenIn` | `Entry` | `forum_entries` · `wipe` (the rule in the schema doc is unchanged; ruling 3 disarms the job on the box) | absent on every entry outside a stamping subject — **H1** |
-| `kind` · `at` · `sha` · `version` · and per kind: `reason`, `by`, `saved`, `saveMs`, `planned` (stop); `tookMs`, `crash` (boot); `iid`, `title`, `need`, `outcome`, `held`, `kept`, `error` (apply) | `UpdateEvent` | `update_events` · **keep** · sandbox `refuse` | per-kind fields are absent, not empty, on the other kinds |
+| `kind` · `at` · `sha` · `version` · and per kind: `reason`, `by`, `saved`, `saveMs`, `planned` (stop); `tookMs`, `crash` (boot); `iid`, `title`, `need`, `cause`, `outcome`, `reloaded`, `reaches`, `held`, `kept`, `error` (apply) | `UpdateEvent` | `update_events` · **keep** · sandbox `refuse` | per-kind fields are absent, not empty, on the other kinds |
 | conflict reason `deleted-vs-kept`, with `kept: number` | a pack's install record | `pack_installs` · `keep` | absent on every other conflict |
 
 No state in a kept collection mirrors a wiped one: `update_events` cites shas and MR numbers, nothing in the database.
@@ -294,14 +287,15 @@ where there is no checkout to read.
 
 Both views state `category: system`. The views carry **no** `requiresPrimeMinister` validator: its sentence is
 `config`'s, the refusal's row (`reboot-not-pm`) is the transcript's, and the write is the gate. Controllers call the
-static and `this.refuse(context, answer)` or render; none decides. `agents:` on `reboot` is **G3**.
+static and `this.refuse(context, answer)` or render; none decides. `reboot` carries no `agents:` key: an agent may schedule (ruling 8), and the seat check is the
+write's whoever types it.
 
 ### ⚠ Names — checked
 
 `update` and `reboot`: no view, alias or subcommand uses either word (`pack sync`, `reload`, `config` are the
-neighbors). `DeployNeed`, `BuildVersion`, `UpdateEvent`, `MasterFollower`, `BuildSource`, `MaintenanceListener`: no
+neighbors). `DeployNeed`, `ImportGraph`, `BuildVersion`, `UpdateEvent`, `MasterFollower`, `BuildSource`, `MaintenanceListener`: no
 class of those names; `Version` alone is avoided (the MCP's protocol versions). `lib/update/` is a new subsystem
-folder holding three value/record classes — the subsystem doc is `docs/subsystems/live-ops.md`, written at
+folder holding four value/record classes — the subsystem doc is `docs/subsystems/live-ops.md`, written at
 `/finalize`. The need words are the requirements' six.
 
 ---
@@ -343,6 +337,14 @@ folder holding three value/record classes — the subsystem doc is `docs/subsyst
 - **The client's reconnect machine** — every drop. Reboot mode is entered only on a closing line the server sent; a
   network blip and a crash keep today's backoff and banner.
 - **`SchedulerRegistry.start`** — every act; one static read added.
+- **The reload path** (S13 changes it). Readers of `HotReloadApi`: the `reload` verb (single file — unchanged, and
+  still type-checks out of process); `PackLogic`'s code tail in `pack sync` (now skips a file `isCurrent`);
+  `StuffApi.clone` and every logic `logic()` factory (`getCurrentExport` — unchanged read, more entries);
+  `SchedulerApi.reloadActivity`; `reloadHookManifest`. The loader hook gains `resolve`, which every module load in
+  the process now passes through: it must return `nextResolve`'s answer untouched unless the importer's URL carries
+  `?hmr=` — W5's first test boots a wire world and reads the cold-boot time against W0's reading. ⚠ **Vitest does not
+  run the loader hook** (`preload.js` skips it), so no unit test in the suite can exercise re-pointing: those tests
+  spawn `tsx` on a fixture tree (*Test & gate strategy*).
 - **Path-built tests (P26):** the build moves no file. `deploy/dev/update.sh` changes meaning; grep `update.sh` and
   `dist.incoming` (docs only at plan time).
 
@@ -391,29 +393,27 @@ with neither, `BuildVersion` is the null build and every surface omits the line 
 ISO week of the commit's date **in Pacific time**, the one zone the surface names (lens 1: a reader derives it from
 the dates the game prints). The zone is one constant in `lib/update/`.
 
-**D4 — What the classifier may call *live* or *new things only*.** `DeployNeed.of(files, importers)`:
+**D4 — The classifier.** `DeployNeed.of(files, graph)`:
 
 | path | need |
 |---|---|
 | `packages/content/<pack>/content/**` | **content** (that pack) |
-| `packages/content/<pack>/pack.yaml`, any `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, a pack directory added or removed | **restart** |
+| `packages/content/<pack>/pack.yaml`, any `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, a pack directory added or removed | **restart** (cause `table`) |
 | `packages/client/**`, `packages/types/**` | **client** — and `packages/types/**` also **restart** (the server imports it) |
-| `packages/server/src/schema/**`, `src/backend/**`, `src/services/**`, `src/index.ts`, `src/preload.js`, `src/mud/api/**` | **restart** |
-| a controller (`…/idea/cmd/**`), a brain (`…/behavior/**`), a logic singleton (`platform/idea/api/**`), a hook (`platform/idea/hooks/**`) — kernel or a pack's `src/` | **live**, *if* no source file but its own Api imports it; else **restart** |
-| any other class file under `platform/<branch>/**` or a pack's `src/<branch>/**` | **new things only**, *if* nothing imports it; else **restart** |
-| `lib/**` (kernel or pack) | **restart** (C-1) |
+| `packages/server/src/schema/**`, `src/backend/**`, `src/services/**`, `src/index.ts`, `src/preload.js`, `src/mud/api/**` | **restart** (`table`) |
+| any other source file under `src/mud/**` or a pack's `src/**` | by its **reload set** (D17): the file and every transitive importer. The set qualifies → **live** when it holds only controllers, brains, logic singletons and hooks; **new things only** when it holds any class, mixin or value class. The set does not qualify → **restart**, with the cause: `size` (more than `DeployNeed.DEPENDENT_LIMIT` = 40 importers), `reach` (an Api, backend, services or boot-wiring file is in it), `state` (D17's two checks) |
 | `docs/**`, `*.md`, `e2e/**`, `packages/wire/**`, `packages/rodney/**`, `tools/**`, `deploy/**`, `.gitlab-ci.yml`, `.claude/**`, `**/__tests__/**`, `packages/server/scripts/**` | **live** with nothing to apply (not part of the running world) |
-| `deploy/needs/*.yaml` added in the merge | raises to the word it states (D6) |
-| anything else | **restart** |
+| `deploy/needs/*.yaml` added in the merge | raises to the word it states (D6; cause `raised`) |
+| anything else | **restart** (`table`) |
 
-`importers` is a scan of `import … from` over the kernel `src/mud` and every pack `src/` (non-type imports, tests
-excluded), built once per `HEAD` by `MasterFollower` and handed in — `DeployNeed` reads no file. A merge's need is the
-highest of its files' (`live < new things only < content < client < restart < reset`). `reset` is never derived; only
-a raise states it.
+A merge's reload set is the **union** over its changed source files, and the bound is on the union. A merge's need is
+the highest of its files' (`live < new things only < content < client < restart < reset`). `reset` is never derived;
+only a raise states it. `DEPENDENT_LIMIT` is a constant on `DeployNeed`, not a setting: it is the engine's statement
+of what it has been tested to reload, and W0 may move it (down only without the owner).
 
 **D5 — Merges apply in order; the tree never passes a waiting merge.** The tick: `GitApi.upstream()` (fetch, the
 first-parent merges ahead of `HEAD`, the dirty set) → for each merge in order: classify → if `restart`/`reset`, stop
-(it and everything behind it wait) → if a file it changes is dirty on the box, stop (held; the line names the file) →
+(it waits for a reboot, and every merge behind it is listed *Waiting behind !<iid>* — ruling 7) → if a file it changes is dirty on the box, stop (held; the line names the file) →
 if it needs a client bundle that is not fetchable yet, stop until the next look → `advanceTo(merge)` → apply (D7) →
 append an `apply` row. Disk and memory agree at every step, which is what makes a later reload honest.
 
@@ -424,15 +424,18 @@ file's shape. Lowering is impossible by construction: the file's word is combine
 `tools/release-notes` when it tags the week.
 
 **D7 — Applying one merge.** In this order, under `ExecutionContextApi.runAsSystem('update', …)`:
-1. each changed `src/` file by kind: `HotReloadApi.reload(abs)`; for a logic singleton also destruct
-   `/platform/idea/api/<feature>` if resident; for a hook `HotReloadApi.reloadHookManifest()` once;
-2. for each pack with changed `content/**`: `PackApi.sync(packId)` — and **only** those packs. A pack's changed
-   `src/` was already reloaded in step 1; the sync's own `staleCodeOf` reload then finds the hashes current;
+1. `HotReloadApi.reloadSet(set)` for the merge's reload set (D17) — all-or-nothing; then, for each logic singleton
+   in the set, destruct `/platform/idea/api/<feature>` if resident, and `HotReloadApi.reloadHookManifest()` once if
+   a hook is in it;
+2. for each pack with changed `content/**`: `PackApi.sync(packId)` — and **only** those packs. The sync's own code
+   tail skips every file `HotReloadApi.isCurrent` (step 1 swapped it);
 3. the client bundle, if any (D15), then `SubscriptionApi.poke(BuildSource, null, …)`.
-A throw in step 1 **rolls the merge back**: `GitApi.rewindTo(previous)` (`git reset --keep`, which refuses to touch a
-dirty file), reload again each file step 1 had already swapped, append an `apply` row with `outcome: 'failed'` and the
-error, and stop following until `HEAD..upstream` changes or a reboot. The old code is running and the tree says so.
-The follower never type-checks: a type error that still evaluates goes live, as it does at a cold boot under `tsx`.
+A throw in step 1 leaves the registry untouched (D17), so the old code is still running; the follower then
+**rolls the tree back** — `GitApi.rewindTo(previous)` (`git reset --keep`, which refuses to touch a dirty file) —
+appends an `apply` row with `outcome: 'failed'` and the error, and stops following until `HEAD..upstream` changes or
+a reboot. The follower never type-checks: a type error that still evaluates goes live, as it does at a cold boot
+under `tsx`. The `apply` row carries `reloaded` (the set's size) or `reaches` (the size that disqualified it), which
+is what `update` prints.
 
 **D8 — The index drop is the server boot's act, not `connect()`'s.** `PersistenceManager.dropUndeclaredIndexes()` is
 called by `AppBootstrap.run` right after `connect`, walks **only** the collections the schema docs name, compares
@@ -450,10 +453,12 @@ run; (3) `SchedulerApi.cancelForRestart()`; (4) the closing line to every `Inter
 `rebooting`; (5) `Backend.requestStop()` → `Server.stop()`: the clock, the flush, the capture **with sockets still
 open** (today's proven order — a body is captured connected, as every restart drive has it), an `UpdateEvent` `stop`
 row with the count and time, `MaintenanceListener`'s state file, then sockets, then the HTTP server, then `exit(0)`.
-The PM's `reboot` enters at the countdown. **SIGTERM** enters through `AppApi.planStop()` — but only when the process
+The PM's `reboot` enters at the countdown; a second `reboot in`/`at` cancels the first's marks and arms
+the new ones, and every connection gets *The reboot moves to …*. **SIGTERM** enters through `AppApi.planStop()` — but only when the process
 is armed (`SAXONBERG_PLANNED_STOP=1`, set in the unit file): unarmed, SIGTERM runs step 5 at once, as today, so the
 harness, `tsx watch` and CI are unchanged. `planStop` reads `deploy/dev/update.sh`'s request file
-(`<root>/var/stop-request.json`: `inMs`, `reason`) when there is one; with none, the length is **G1**. With no
+(`<root>/var/stop-request.json`: `inMs`, `reason`) when there is one; with none, 10 minutes
+(ruling 8); `update.sh --in <duration>` names a shorter one, never under a minute. With no
 connection open there is nobody to warn and the countdown is skipped. A second SIGTERM during a countdown is ignored.
 `SIGINT` stays immediate.
 
@@ -504,12 +509,66 @@ closes; `Server` answers the same page from zero until it exits. Both render fro
 (`estimateMs`, `since`), written at zero. For the seconds between two processes, `deploy/dev/Caddyfile` gains
 `handle_errors` serving `<root>/var/maintenance.html`, the same page written at the same moment. The estimate is the
 last planned reboot's measured span — the newest `boot` row's `tookMs` (zero to `world open`) — and with no measured
-reboot yet, the line omits *"Back in about…"* rather than state a constant.
+reboot yet, the line omits *"Back in about…"* rather than state a constant. Past **twice the estimate** (the
+acceptance's factor of two) the page and the client's banner read *Saxonberg is taking longer than usual to come
+back.* with no estimate: the page computes it from `since` + `estimateMs` in the file, the client from the same two
+numbers it received at zero.
 
-**D17 — The Bugs stamp is the subject's statement.** A subject document states the key (G7); `Entry` creation asks
-`Subject.stampsBuild()` and writes `writtenIn = AppApi.version().stamp()` then, never later. Stored, not derived: the
-build at a past instant would need an `apply` row per sha change to reconstruct, and the requirement is *stamped when
-it is posted*.
+**D17 — Dependent reload, bounded.** The engineering of ruling 6.
+
+*The graph.* `MasterFollower` builds an `ImportGraph` once per `HEAD`: for every source file under
+`packages/server/src/**` and each pack's `src/**` (tests excluded), the files it imports — static `import`/`export …
+from` that is not type-only, and `import('<literal>')` — resolved the way the server resolves them (relative, and
+`@saxonberg/server/mud/…`). It is a static scan, so it over-counts (an import used only as a type but written
+without `type` is an edge) and that errs toward a reboot. One edge is left out on purpose: an Api file importing its
+own logic file, which it resolves through `getCurrentExport` at every call. `ImportGraph.dependentsOf(files)` is the
+transitive closure.
+
+*What qualifies.* A reload set (the changed files and their dependents) qualifies when **all** hold:
+1. at most `DEPENDENT_LIMIT` (40) dependents;
+2. no file of it is under `src/mud/api/`, `src/backend/`, `src/services/`, is `index.ts`/`preload.js`, or is on
+   `lint:module-scope`'s allowlist of files with module-scope statements (the five branch files — boot wiring);
+3. **no file of it holds state of its own outside `platform/idea/api/`**: a module-level `let`, or a module-level or
+   `static` `Map`/`Set`/`WeakMap`/`WeakSet`/array/object literal that is written after declaration. A second copy of
+   such a module would be a second registry beside the first. (Logic files are exempt: they re-find their state on
+   use by design, and reload singly today.) The check is a scan in `ImportGraph`, deliberately crude and closed: a
+   file it cannot read as stateless is stateful;
+4. **no export of it is an `instanceof` target** anywhere in the scanned source: a standing object would stop being
+   an instance of the class the new code tests against.
+
+*The reload.* `HotReloadApi.reloadSet(paths)` takes one generation number `G`, writes the set's absolute paths to
+`<os.tmpdir()>/saxonberg-hmr-<pid>/<G>.json`, and imports **every** file of the set as `<url>?hmr=G`. The new
+`resolve` hook in `loader-hook.js` calls `nextResolve` and returns its answer untouched unless the importer's URL
+carries `?hmr=G` **and** the resolved file is in generation `G`'s list (read once, cached in the hook's thread), in
+which case it appends `?hmr=G`. So inside the set every import — static or `import()` — lands on the generation's
+fresh copy, each evaluated once (the module cache is keyed by URL), dependencies first (ESM's own order, cycles as at
+boot); every import that leaves the set lands on the standing module, so shared state is shared. Only when every
+import has resolved does `reloadSet` commit: each file's class exports become the registry's `current` (its old
+`current` the `previous`) in one synchronous pass, and one `ModuleReloaded` is emitted per file. A throw anywhere —
+a syntax error, a top-level throw, a `@Final` violation at stamping — commits nothing and emits `ModuleReloadFailed`
+for the file that threw; the half-evaluated generation is unreferenced garbage.
+
+*What gets the new code.* Everything that resolves a class at use: `StuffApi.clone` (new objects, controllers,
+hooks at the next manifest reload), the logic factories, brains, the scheduler's capture-at-start. A leaf re-evaluated
+in the set is a new class composed from the new mixin, so the next clone is the new code all the way down.
+*What keeps the old:* every standing object — its prototype chain is the old generation's. That is the requirement's
+sentence, and it has a sharp edge: new code that calls a method an old standing object lacks throws at that call
+(*Risks*).
+
+*Identity.* hot-reload.md's list, each answered: `instanceof` (check 4); mixin predicates go by `_mixinName`, not
+identity, and survive; `MixinApi.assertComposable` memoizes on constructor identity, so every re-evaluated leaf
+re-validates on its first instance — a composition the new mixin forbids fails at the first clone, which W5 tests;
+`ModuleApi` stamps by class object under the same module id (the path, query stripped), so `FromModule` gates keep
+admitting the reloaded callers — single-file reload already depends on this; `import.meta.url` carries the query,
+and every use of it resolves a relative URL, which drops it.
+
+*Memory.* Each generation leaves the previous one's modules reachable for as long as a standing object uses them.
+The `apply` row records `heapUsed` after the reload; W0 measures 100 generations of a 40-file set; there is no cap
+unless W0's number says the box (2 GB) needs one — and then the cap is a reboot the PM is told to schedule, which is
+a surface question, so stop and ask.
+
+*The existing verb.* `reload` is unchanged: one file, type-checked, against cached imports. Giving authors the set
+reload is a new option on a verb — not on the surface, not here.
 
 **D18 — `.N` counts boots.** `restartsThisWeek` = the `boot` rows in the running build's ISO week, less one; a crash
 restart is a restart. `tools/release-notes` names the week's crash boots (`crash: true`) as a line (IV.7).
@@ -518,9 +577,13 @@ restart is a restart. `tools/release-notes` names the week's crash boots (`crash
 sustained, or durative with more time to run than is left; the line goes to the actor as the act's own lines do
 (`toSelf` — it answers a command and holds no secret, so P30 does not narrow it). The act starts.
 
-**D20 — The wipe's notice follows the wipe.** `AuthRoutes` sends `resetPolicy` only while `world.reset.mode` is
-`enforce` — the warden's own *armed together or not at all*. Disarming on the box (`config world.reset.mode off`,
-effective at the reboot that is the first deploy) then retracts the notice in the same act, with no key to clear.
+**D20 — The front door says what is true of this box.** `AuthRoutes` sends `resetPolicy` only while
+`world.reset.mode` is `enforce` — the warden's own *armed together or not at all* — and otherwise sends `kept: true`.
+`StartScreen` renders the reset notice on the first and *Your characters and what they own are kept.* on the second
+(the same slot, `data-testid="kept-notice"`); with neither fact (the world still booting) it renders nothing, the
+file's standing rule. Disarming on the box (`config world.reset.mode off`, effective at the reboot that is the first
+deploy) therefore changes the sentence in the same act, with no key to clear. The test asserts each sentence is
+**absent** in the other state.
 
 **D21 — The Friday tag is a scheduled pipeline.** A `tag-release` job (rule: a pipeline schedule) reads the live
 box's `/auth/status` for the running `sha` and `tag`, and creates that tag on that commit through the API with a
@@ -540,8 +603,6 @@ press officer edits and posts, and the repository's version history.
 | the last-minute warning | inside `SchedulerRegistry.start` | every act passes it and every act can be cut off; no field on `EngagedMixin`, no guard narrowing the host (a body with no sensor simply hears nothing) |
 | `restart` | the framework's five intrinsic reasons | every engagement accepts it, as it accepts `host-destroyed` |
 | the reboot line at login | `Avatar.enter` | a connection's moment (the third test: only a connection can mean it); an NPC never logs in |
-| `writtenIn` | `Entry` | **H1** — 1 subject in 21 |
-| the stamp key | `subject` document | **H2** — 1 subject in 21 |
 | the drift rule | `ParcelRegistry.grant` | every grant meets it; it acts only on a conflict |
 | `deleted-vs-kept` | the reconcile's planner | every deleted domain row is asked; `isKept()` is already every container's |
 | `build` on `connection-established` | every session | every session shows the version |
@@ -555,7 +616,7 @@ Nothing is added to `Creature`, `Character`, `Avatar` (one call, no member), `Th
 - **`props:`/`cast:`, Locations:** no place, prop or cast is added.
 - **Persistence per content (P6):** two stored fields and one collection, in *Fields* above with collection, reset
   rule, dependency and empty share.
-- **Namespace axes:** every row is the platform pack's (`/platform/...`); the Bugs subject's path is G7.
+- **Namespace axes:** every row is the platform pack's (`/platform/...`); no subject, place or thing is added.
 - **Module scope declares:** `lib/update/*` declare only; arming is `MasterFollower.boot()` and `AppLogic`'s
   schedule.
 - **Import boundary:** `child_process`/`fs`/`simple-git` stay in `backend/`, `services/`, `GitLogic` and
@@ -565,7 +626,7 @@ Nothing is added to `Creature`, `Character`, `Avatar` (one call, no member), `Th
   controllers; one source; backend and services classes outside the mudlib's taxonomy. **No free helper, no new
   category.**
 - **Verbs on objects:** the new Api statics take no world object first.
-- **P3 refuse / skip / throw.** Refuse: not the PM, G2's cases. Skip: `update` with no checkout, a bundle not yet
+- **P3 refuse / skip / throw.** Refuse: not the PM, under a minute, a time that has passed, nothing to cancel. Skip: `update` with no checkout, a bundle not yet
   built. Throw: `advanceTo` on a non-fast-forward, a malformed `deploy/needs` file (also a lint failure). Every failed
   apply is a row and a line; no path drops a merge silently.
 - **P4 no duck typing:** none; the follower reaches packs through `PackApi`.
@@ -577,7 +638,7 @@ Nothing is added to `Creature`, `Character`, `Avatar` (one call, no member), `Th
 - **P22:** no shim; `atOf`'s two grains are the archive's own immutable names.
 - **P23:** n/a (no subtree is exempted).
 - **P24 narrowest write:** `apply`/`boot`/`stop` are inserts; `regranted` changes one parcel's owner inside the
-  registry's own method; `writtenIn` is set once at create; a `deleted-vs-kept` conflict is one entry pushed through
+  registry's own method; a `deleted-vs-kept` conflict is one entry pushed through
   the record's existing save.
 - **P25:** no table of things the world creates. The need table is the engine's statement about itself; the second
   instance test — a self-hoster's box — needs only its unit file's two variables and two settings.
@@ -597,8 +658,8 @@ Nothing is added to `Creature`, `Character`, `Avatar` (one call, no member), `Th
 
 | P | answer |
 |---|---|
-| P1 | *New substrate*: eleven items, three genuinely new (S1, S3, S8) with what was searched; nothing generalized leaves its specific twin standing (`buildStamp`, the CD jobs and the old `update.sh` flow are deleted). No one-per-X family is joined without saying so (C2: the event ledgers). |
-| P2 | Two flags, H1 and H2, each 1 of 21, put to the owner at the top; nothing accepted here. No opt-in capability's state is on a body. |
+| P1 | *New substrate*: twelve items, four genuinely new (S1, S3, S8, S12) with what was searched; nothing generalized leaves its specific twin standing (`buildStamp`, the CD jobs and the old `update.sh` flow are deleted). No one-per-X family is joined without saying so (C2: the event ledgers). |
+| P2 | No flag remains: the two the first version raised left with the Bugs stamp (ruling 8). Every new member is on a one-instance host (the app, the registry, the blueprint registry) or is a call that holds nothing. |
 | P3 | *Convention conformance* — refuse / skip / throw, and every failed apply is a row and a line. |
 | P4 | None: the follower reaches packs only through `PackApi`; no `?.()` on an undeclared name. |
 | P5 | The seat check, the PM-only half of `update`, the keeping split and the drift rule are on the model; five controllers render. |
@@ -606,13 +667,13 @@ Nothing is added to `Creature`, `Character`, `Avatar` (one call, no member), `Th
 | P7 | No boot entry (D1), no roster, no reverse search — except D13's one pass over records, which is a deploy-time read of what no reference points at, named as such in *Risks*. |
 | P8, P9, P14, P15 | Moved to requirements (R6–R9); held through P16. |
 | P10–P13 | Per item, in the *New substrate* table. |
-| P16 | Ten gaps and one conflict (two parts) at the top; nothing perceivable is decided in this plan. |
+| P16 | The first version's ten gaps and the conflict are ruled and applied; one gap remains (G11), undecided here. |
 | P17 | Two broadcasts, each with its audience, under *New substrate*; no new event. |
 | P18 | No content line is deleted for equaling a default. |
 | P19 | `update_events` copies `archive_events` (the reason holds, C1); `BuildSource` copies `PressFeedSource` (same-for-everyone state, snapshot on `connection-established` — holds); `reboot`'s write copies `setSetting` (the acting author's seat — holds). `MasterFollower` copies the relay readers' *boot unconditionally, inert unless configured* — holds. |
 | P20 | No value moves off a row. |
 | P21 | No cluster on a composition class; `AppLogic`'s reboot is bounded at a dozen methods, with the move named if it passes. |
-| P22 | No shim. `atOf` reading two name grains is reading immutable archives. Old `forum_entries` without `writtenIn` simply have none. |
+| P22 | No shim. `atOf` reading two name grains is reading immutable archives. |
 | P23 | No subtree is exempted from a rule. |
 | P24 | Four write paths, each the narrowest (*Convention conformance*); none rewrites a whole record from a read outside its queue. `regranted` is inside the registry's own serialized method. |
 | P25 | No code table of things the world creates. The second-instance test: a self-hoster needs a unit file and two settings. |
@@ -631,20 +692,35 @@ Each ends at a commit and is landable alone. Every wave adds its drive steps to
 
 ### W0 — probes (no product code)
 
-1. Re-run the C-1 probe inside a dev world (`reload` a mixin, `reload` a composing leaf, `clone`, read).
-2. `curl` an anonymous generic-package download from this project (upload a scratch file by hand first).
-3. `docker build .` as the Dockerfile stands; record what fails.
-4. On the box (read-only, the owner's word for anything else): the unit's time zone, the last stop's
+1. **The real importer sets.** Build the import graph from the running process's point of view (a throwaway
+   `resolve` hook logging `parentURL → url` through one cold boot of a dev world) and compare it with the static
+   scan for a sample: ten mixins (`Containable`, `Thermal`, `Soilable`, `Maturing`, `Mould`, `Tappable`, a pack's
+   `ManaPowered`, …), ten classes with subclasses (`Furniture`, `Boundary`, `Firebox`, …), five controller bases.
+   Record each sample's set size both ways. The scan must never be **smaller** than the real set; if it is anywhere,
+   the scan's rules change before W5. Re-run the plan-time census with the final scan and amend *Grounding*'s table.
+2. **The loader can re-point imports.** The three-file probe again with a `resolve` hook registered after `tsx`'s:
+   reload the mixin and the leaf as one generation; the leaf must compose the new mixin. Then the same through a
+   literal `import()`, through a two-file cycle, and with a file outside the set importing a file inside it (it must
+   keep the old one — the reason the set is closed over importers). Confirm `tsx`'s own `load` accepts the query on a
+   dependency, not only on the root.
+3. **Module ids survive.** A class reloaded in a set still passes a `FromModule` gate naming it.
+4. **Memory.** 100 generations of a 40-file fixture set; `heapUsed` before and after a forced GC.
+5. **The stateful and `instanceof` checks.** List what checks 3 and 4 of D17 disqualify; read the list for a file
+   that is plainly stateless (the check is then too crude and loses reloads) and report the count.
+6. `curl` an anonymous generic-package download from this project (upload a scratch file by hand first).
+7. `docker build .` as the Dockerfile stands; record what fails.
+8. On the box (read-only, the owner's word for anything else): the unit's time zone, the last stop's
    `shutdown captured … in <ms>`, the boot's span from the journal — the first measured basis for the estimate (R11:
    measured where the product runs).
-5. `git log --first-parent -1 --format=%H -- packages/client packages/types` on master returns a merge commit.
-**Ends:** `plan(live-ops): W0 — the probes' readings` (this file's *Grounding* amended).
+9. `git log --first-parent -1 --format=%H -- packages/client packages/types` on master returns a merge commit.
+**Ends:** `plan(live-ops): W0 — the probes' readings` (this file's *Grounding* amended). ⛔ If check 2 fails — `tsx`
+will not let a later hook re-point a dependency — W5 is re-planned before any of it is built (*Risks*).
 
 ### W1 — the version and the ledger
 
 `lib/update/BuildVersion.ts`, `UpdateEvent.ts`; `schema/update_events.yaml` + `pnpm gen:schema`; `MasterFollower`
 (the build read only: `build()`, over the new `GitApi.head()`); `AppApi.version()`; the `boot` row and the crash reading in `AppBootstrap.run`;
-`BroadcastFeed` reads `AppApi.version()` and `StreamBuild` gains `version`; the two settings rows (G8); `/auth/status`
+`BroadcastFeed` reads `AppApi.version()` and `StreamBuild` gains `version`; the two settings rows (`reboot.quietHour`, `version.phase`); `/auth/status`
 gains `build`. **Decisions:** D2, D3, D9 (the row half), D18. **Acceptance:** unit tests for the week arithmetic at
 both year edges and the Pacific boundary; a wire world's second boot writes a `boot` row reading the first's stop.
 **Commit:** `feat(live-ops): the running build has a version, and the box keeps a ledger`.
@@ -664,32 +740,52 @@ drive 13, 14, 16; `PackLogic.requires.test.ts` re-read and extended; the archive
 `cancelForRestart`, the last-minute warning; `Avatar.enter`'s line; `Server`: armed SIGTERM, `/healthz`'s `world`,
 the page from zero; `Backend.requestStop()`; `MaintenanceListener`; the `stop` row and the estimate;
 `BuildSource` + its row + `connection-established.build`; the `reboot` view and four controllers, `update`'s view and
-controller (version, *live since*, the schedule); the reason rows. **Decisions:** D10, D12, D16, D19, G1–G3, G5.
+controller (version, *live since*, the schedule); the reason rows. **Decisions:** D10, D12, D16, D19, rulings 8's lines (the
+move, the three refusals, the 10-minute box countdown).
 **Acceptance:** drive 1, 3, 4, 5, 6 (server half), 6b (SIGTERM with `SAXONBERG_PLANNED_STOP=1`); the maritime restart
 test by name; `test:near`. **Commit:** `feat(live-ops): reboot — the countdown, the save that finishes, the page`.
 
-### W4 — the client and the stamp
+### W4 — the client
 
-`websocket.ts`: reboot mode (on the closing state, retry on a fixed short interval with no give-up until twice the
-estimate, then G5's state), the self-refresh when the first `connection-established` after a reboot carries a
-different client build, the once-only *newer Saxonberg* notice when `BuildSource` reports a client build other than
-the bundle's own (`VITE_BUILD_SHA`); `StatusBar.tsx` right end (version, tooltip through the one tooltip, countdown);
-`DroppedRow`/`CommandBar`/`ReconnectBanner` wording in reboot mode; `StartScreen`'s footer line; `help`'s first line
-(the bare-help controller under `cmd/system/help/`); the subject key, `Subject.stampsBuild()`, `Entry.writtenIn`, the
-post header; `content/subjects/bugs.yaml`; the overlay card's wording. **Decisions:** D17, G6, G7.
-**Acceptance:** drive 2 and the client half of 6; the e2e walk (below). **Commit:**
-`feat(client): the version on every surface; a reboot says it is a reboot`.
+`websocket.ts`: reboot mode (on the closing state, retry on a fixed short interval with no give-up; past twice the
+estimate the banner reads *Saxonberg is taking longer than usual to come back.* and keeps retrying), the
+self-refresh when the first `connection-established` after a reboot carries a different client build, the once-only
+*newer Saxonberg* notice when `BuildSource` reports a client build other than the bundle's own (`VITE_BUILD_SHA`);
+`StatusBar.tsx` right end (version, tooltip through the one tooltip, countdown); **the phone**: the version line in
+the pull-down (`PhoneShell`'s pull-down, client-shell.md § The pull-down) and the countdown as a banner across the
+top; `DroppedRow`/`CommandBar`/`ReconnectBanner` wording in reboot mode; `StartScreen`'s footer line and the kept
+notice (D20's client half); `help`'s first line (the bare-help controller under `cmd/system/help/`); the overlay
+card's wording. **Decisions:** D16, D20. **Acceptance:** drive 2 and the client half of 6; the e2e walk (below), at
+desktop and phone widths. **Commit:** `feat(client): the version on every surface; a reboot says it is a reboot`.
 
-### W5 — following master
+### W5 — dependent reload
+
+`lib/update/ImportGraph.ts` (the scan's rules as pure functions over source text; `dependentsOf`; the stateful and
+`instanceof` checks); `loader-hook.js`'s `resolve`; `HotReloadApi.reloadSet` and `isCurrent`; `PackLogic`'s code tail
+asking `isCurrent`. No follower yet: the wave is the engine capability, proved on fixtures and on one real mixin.
+**Decisions:** D17. **Acceptance:**
+- a `tsx`-spawned fixture test (Vitest cannot run the hook): mixin + leaf, a three-deep chain, a cycle, a literal
+  `import()`, a file outside the set keeping the old copy, a throw in the last file committing nothing;
+- unit tests of `ImportGraph` on a fixture tree (type-only imports, `export … from`, the Api → own-logic edge, both
+  checks);
+- a wire step: in a running world, edit a real mixin with a small set (W0 names one), `reloadSet` through the
+  `testharness` verb (`testharness reload-set <path>` — a tool this build owes; test worlds only), clone a composer
+  and read the new behavior, and read that an object standing before the reload kept the old;
+- the cold-boot time with the `resolve` hook against W0's reading (no more than the ±6 % noise floor apart);
+- `MixinApi.assertComposable` firing on a re-evaluated leaf whose new mixin forbids the composition.
+**Commit:** `feat(hot-reload): a change reloads with every file that imports it`.
+
+### W6 — following master
 
 `lib/update/DeployNeed.ts`; `GitApi.upstream`/`advanceTo`/`rewindTo` (+ `GitLogic`); `MasterFollower`: the tick, the
-importer scan, D5's loop, D7's apply and rollback, `apply` rows; `AppApi.updateStatus()` and `update`'s PM lists;
+source scan that feeds `ImportGraph`, D5's loop, D7's apply and rollback, `apply` rows; `AppApi.updateStatus()` and `update`'s PM lists;
 `deploy/needs/` + `lint:deploy-needs` + `/build` and `/finalize` skill lines replacing the free-text deploy note;
 the follow harness (`packages/wire/src/harness/follow.ts`, see *Test & gate strategy*). **Decisions:** D1, D4–D7,
-C-1, C-2, G4. **Acceptance:** drive 7, 8, 10, 11, 12; a table-driven unit test of `DeployNeed.of` with one row per
+D17 (the classifier's use of it). The six `update` state lines of the requirements, and G11's rows left to word.
+**Acceptance:** drive 7, 8, 10, 11, 12; a table-driven unit test of `DeployNeed.of` with one row per
 line of D4 and of the requirements' table. **Commit:** `feat(live-ops): the box follows master`.
 
-### W6 — packs
+### W7 — packs
 
 `PackLogic`: `deleted-vs-kept` in the planner (live split + `PersistableApi.recordsCiting`), the unkept destruct,
 `resolve`'s `force`; the follower's per-pack sync and its `held`/`kept` counts on the `apply` row; `update`'s
@@ -697,7 +793,7 @@ line of D4 and of the requirements' table. **Commit:** `feat(live-ops): the box 
 **Acceptance:** drive 9, 9c; unit tests over a kept room, a carried good, a locker in a plain room, an unloaded
 player's record. **Commit:** `feat(packs): a sync never destroys what somebody keeps`.
 
-### W7 — the box and CI
+### W8 — the box and CI
 
 `deploy/dev/prepare.sh`, `update.sh`, `saxonberg.service`, `Caddyfile`; the follower's bundle fetch and swap (D15);
 `.gitlab-ci.yml`: `build-client` (default branch, `changes:` `packages/client/**/*`, `packages/types/**/*`; build with
@@ -706,14 +802,13 @@ reboot), `tag-release` (schedule), `build-image` narrowed to version tags with t
 `deploy-dev-ship`, `deploy-prod` deleted; `workflow:rules` admits schedules; `Dockerfile` (the stamp `ARG`s; whatever
 W0 found); `deploy/prod/docker-compose.yml` as the self-hoster's example (`stop_grace_period`, the version tag);
 `AuthRoutes` (D20); `tools/release-notes`; deployment.md's runbook for the first deploy. **Decisions:** D11, D15,
-D20, D21, G9. **Acceptance:** drive 9b (staged), 15, 17; `docker build` green locally; the CI config validated
+D20 (the server half), D21. **Acceptance:** drive 9b (staged), 15, 17; `docker build` green locally; the CI config validated
 (below). **Commit:** `ci(live-ops): the client builds itself, the box updates itself, CI stops deploying`.
 
-### W8 — the drive, the walk, the first notes
+### W9 — the drive, the walk, the first notes
 
 Run the blocking drive end to end; `e2e/tests/live-ops-walk.spec.ts` (the status bar's version and tooltip, a
-countdown on screen, the reboot banner through a real restart, the self-refresh, the front page footer, a Bugs post's
-header, the news card showing a changelog); B2 — each checkpoint failed once on purpose; the first weekly notes
+countdown on screen, the reboot banner through a real restart, the self-refresh, the front page footer and kept notice, the phone's pull-down and banner, the news card showing a changelog); B2 — each checkpoint failed once on purpose; the first weekly notes
 drafted with `tools/release-notes` as the MR's content. **Commit:** `plan(live-ops): the drive record`.
 
 ---
@@ -726,13 +821,12 @@ drafted with `tools/release-notes` as the MR's content. **Commit:** `plan(live-o
 | `reboot` (read) | `system/reboot.yaml`, bare shape | innate | `AppApi.scheduledReboot()` | same | none |
 | `reboot in/at/cancel` | subcommands of the same view | innate; the seat is the write's | `AppApi.scheduleReboot` / `cancelReboot` | same | `duration` required (a missing required arg must refuse with the usage line — instrumentation.md's silent-fail note: test the bare `reboot in`); `time` required |
 | the version on screen | — | `BuildSource` subscribed at connect; `/auth/status` for the front page | `AppApi.version()` | the source's row in the platform pack; stood up on first subscribe | — |
-| the Bugs stamp | `forum`'s post path | the subject's key | `Entry.writtenIn` | the subject document, read on use by `SubjectCatalogue` | — |
 | following | none (on its own) | `SAXONBERG_FOLLOW` in the unit file | `GitApi.upstream()` | `MasterFollower.boot()` in `AppBootstrap.run` | — |
 | the raise | none | a file in the MR | `deploy/needs/*.yaml` in the merge's diff | read from git by the follower | `lint:deploy-needs` |
 | the planned stop from the box | none | `SAXONBERG_PLANNED_STOP=1` | `var/stop-request.json` | `Server`'s handler | — |
 
 Each row's silent failure and its check: an unarmed box follows nothing (`update` as PM says so in its first line when
-no ref is followed — the transcript's *No reboot is scheduled.* stands, and the lists are simply absent; W5 asserts
+no ref is followed — the transcript's *No reboot is scheduled.* stands, and the lists are simply absent; W6 asserts
 the armed path in the drive); a source with no row refuses the subscribe (W3's wire step reads the status bar's
 figure).
 
@@ -742,20 +836,21 @@ figure).
 
 | criterion | waves |
 |---|---|
-| never disconnected except by a warned reboot or a recorded crash | W3, W5; `boot` rows' `crash` (W1) |
-| nothing on the box stops the server without the countdown; the closing line before the drop | W3 (D10), W7 (the unit) |
+| never disconnected except by a warned reboot or a recorded crash | W3, W6; `boot` rows' `crash` (W1) |
+| nothing on the box stops the server without the countdown; the closing line before the drop | W3 (D10), W8 (the unit) |
 | after every reboot each player is where they stood with what they carried | W3 (capture order unchanged), drive 6 |
 | the estimate within a factor of two | W3 (D16: the last measured span) |
-| the version readable without signing in; a Bugs post shows it | W1, W4 |
-| `update` names every merge since the last reboot as live or waiting | W5 (`apply` rows + `HEAD..upstream`), W6 |
+| the version readable without signing in | W1, W4 |
+| `update` names every merge since the last reboot as live or waiting | W6 (`apply` rows + `HEAD..upstream`), W7 |
 | the live indexes are exactly a fresh world's; each drop in the boot report | W2 |
-| no install leaves a row out without naming it; a world that does not come up fails its deploy | W2, W7 (D11) |
+| no install leaves a row out without naming it; a world that does not come up fails its deploy | W2, W8 (D11) |
 | two archive copies never share a name | W2 |
-| no deploy destroys what a person keeps or overwrites a live-edited row; both listed | W6 (D13; the existing `both-changed`), W5 (dirty files) |
-| a non-client merge spends no CI minutes on the client; one that does reaches players unasked; a Friday image | W7 |
-| a release in the press room every Friday, each line citing its merge | W7 (`tools/release-notes`), W8 (the first) |
+| no deploy destroys what a person keeps or overwrites a live-edited row; both listed | W7 (D13; the existing `both-changed`), W6 (dirty files) |
+| a non-client merge spends no CI minutes on the client; one that does reaches players unasked; a Friday image | W8 |
+| a release in the press room every Friday, each line citing its merge | W8 (`tools/release-notes`), W9 (the first) |
 
-Unmapped: none. ⚠ Two criteria are true only as C-1 and C-2 narrow them; that is the owner's ruling to make.
+Unmapped: none. *"`update` names every merge … as live or waiting"* reads with rulings 6 and 7: a merge over the
+bound is *Needs a reboot*, one behind it *Waiting behind*.
 
 ---
 
@@ -772,7 +867,7 @@ thing's engagement, the importer scan on a fixture tree.
 |---|---|---|
 | 1, 2, 3, 5, 16, 17 | instant | — (17: the draft tool run against the worktree's own history) |
 | 4 | short | a third wire client logging in mid-countdown |
-| 6, 6b | short · staged | `restartWorld`; 6b boots the world with `SAXONBERG_PLANNED_STOP=1` and sends SIGTERM (G1's value as the request file's `inMs`) |
+| 6, 6b | short · staged | `restartWorld`; 6b boots the world with `SAXONBERG_PLANNED_STOP=1` and sends SIGTERM (the request file names a 1-minute countdown; a second run with no file reads the 10-minute first mark and cancels) |
 | 7, 8, 9, 9c, 10, 11, 12 | short/instant · staged | **the follow harness** |
 | 9b | short · staged | the harness plus a bundle placed at a `file://` bundle root (`SAXONBERG_CLIENT_BUNDLES`) |
 | 13 | short · staged | `PersistenceManager` test hook creating a stale unique index, then `restartWorld` |
@@ -784,7 +879,9 @@ and without a second database (one worktree, one database). The harness: `git sw
 local ref `refs/drive/follow` (`SAXONBERG_FOLLOW=refs/drive/follow`; a local ref skips the fetch); each staged change
 is a merge-shaped commit built with a temporary index (`GIT_INDEX_FILE`) and `git commit-tree`, so the working tree
 moves only when the **server** advances it; teardown `git switch <branch>`. Staged changes are real files: a reason
-row's wording (7, 9), a `deploy/needs` raise (8), a comment in `api/app.ts` (10a), a test-fixtures class (10b), a
+row's wording (7, 9), a `deploy/needs` raise (8), a comment in `api/app.ts` (10a), a test-fixtures class with a small set (10b — *Live: … N files reloaded*), a
+comment in a widely imported mixin (10c — *Needs a reboot: … reaches N files*, and the next staged merge *Waiting
+behind* it), a
 controller with a syntax error (11), a file the drive dirtied first (12), a test-fixtures row changed, edited live
 and deleted (9c). ⚠ A crashed drive leaves the worktree detached on a drive commit: `git switch <branch>` recovers;
 the harness prints that line on any failure. The follow interval is an env override for the drive (seconds, not 5
@@ -793,7 +890,7 @@ minutes).
 **The soak drive** (the lane, after merge): 1 — a week of `apply` rows against `git log --first-parent` (none
 missing, none twice); 2 — each `stop` row's `saveMs` under the unit's bound (#197's trend); 3 — Friday: the notes,
 the tag, the image, `docker compose up` from `deploy/prod/`. Staged twins: 1 → drive 7–12; 2 → drive 6's report;
-3 → `docker build` in W7 and drive 17.
+3 → `docker build` in W8 and drive 17.
 
 **CI changes cannot be driven locally. Each is verified this way:**
 
@@ -814,9 +911,22 @@ the tag, the image, `docker compose up` from `deploy/prod/`. Staged twins: 1 →
 
 ## Risks & opens
 
-- **C-1 and C-2** change how much goes live. If the owner wants the table as written, the build stops at W4 and
-  requirements reopen for the graph reload.
-- **The first deploy is by hand.** This build's merge deletes the job that would deploy it. The runbook (W7,
+- **Dependent reload rests on three things W0 can overturn.** (1) *`tsx` lets a later `resolve` hook re-point a
+  dependency* — if not, the fallback is to rewrite the set's import specifiers in our own `load` hook (the transform
+  already rewrites source), which is +1 day; if neither works the row falls back to *restart* and requirements
+  reopen. (2) *The static scan is never smaller than the real graph* — if dynamic, computed imports hide importers,
+  the graph comes from the hook's own log instead (+½ day) or those files read as `reach`. (3) *The census holds*
+  — if the real sets are much larger than the scan's (it over-counts, so this is unlikely) or checks 3–4 disqualify
+  most of `lib/`, the capability ships but buys less than the 43 % / 88 % the plan-time table shows; say the new
+  numbers to the owner, do not move the bound up to recover them.
+- **New code meeting old standing objects.** After a dependent reload a standing object has the old class. New code
+  that calls a method the old class lacks, or reads a field the old one never set, throws at use — on a registry or a
+  catalogue singleton that is every use until the reboot. The requirement accepts *standing ones at the next
+  restart*; the mitigation is the `update` line and the PM's reboot. W6 does **not** try to detect it.
+- **A second copy of module state** is what checks 3 and 4 exist to prevent; they are heuristics. A miss shows as a
+  split registry (two things each believing it is the only one). W5's wire step and the soak's first week are the
+  detectors; the kill switch below stops all following.
+- **The first deploy is by hand.** This build's merge deletes the job that would deploy it. The runbook (W8,
   deployment.md): on the box, stop the service; fast-forward; install the new unit file and Caddyfile; the whole-
   database reset every merged build since 12-11 is owed (the owner's standing pre-alpha ruling, and the owner's word
   for the deploy itself); start; `config world.reset.mode off`; `archive keygen` as after any drop. From then on a
@@ -825,7 +935,7 @@ the tag, the image, `docker compose up` from `deploy/prod/`. Staged twins: 1 →
   fast-forwards or `reset --keep`s; it stops at the first failure; every act is a row. Kill switch: remove
   `SAXONBERG_FOLLOW` from the unit and reboot — in the runbook.
 - **A logic file with module-scope state** (`ParcelLogic`'s cached registry ref is one) re-evaluates with that state
-  fresh. Every such file re-finds its state on use by design; W5 greps `platform/idea/api/*.ts` for module-level
+  fresh. Every such file re-finds its state on use by design; W6 greps `platform/idea/api/*.ts` for module-level
   `let` and reads each.
 - **`isKept()` is wider than "a person's"** (D13): a pack that deletes a row staged as a prop in a kept venue waits
   for `pack resolve`. Correct by ruling 2's letter, possibly noisy; the count in `update` is the meter.
@@ -840,14 +950,17 @@ the tag, the image, `docker compose up` from `deploy/prod/`. Staged twins: 1 →
 
 ## Deferred seams
 
-- **Graph reload** (a mixin or base reaching new things live) → releases-slate, new open item, with C-1's probe.
+- **Reload past the bound** (re-making standing objects on a new class; sets that reach an Api) → releases-slate,
+  new open item, with W0's census. **The set reload for authors** (`reload` with its dependents) → the same item.
+- **The Bugs subject and the version stamp on its posts** → the forums and chat build (#8); `AppApi.version().stamp()`
+  is the attach point.
 - **Resuming an act across a reboot** → releases-slate (the requirements' non-goal); `restart` is the attach point.
 - **The follower type-checking before it applies** → releases-slate; `typecheck-child.mjs` is the attach point.
 - **The instance's time zone as a setting** → releases-slate; one constant today (D3).
 - **Migrations for member state** → data-and-backups-slate (*carry-over*); `deleted-vs-kept` is where one would clear.
 - **Folding the per-institution event ledgers; `AppApi` under the handle audit; `requiresOffice`** →
   api-normalization-slate Part 8 (C6).
-- **The Record Act provision** (G10) → the law's own session.
+- **The Record Act provision** (ruling 2; no law text ships here) → the law's own session.
 - **The box on an `authoring` branch** → deployment.md § In-runtime VCS, unchanged; `SAXONBERG_FOLLOW` is the one
   value that migration flips.
 
@@ -859,7 +972,9 @@ Read first, in this order:
 2. `packages/server/src/services/Server.ts` · `src/index.ts` · `src/backend/AppBootstrap.ts`.
 3. `packages/server/src/mud/api/app.ts` · `platform/idea/api/AppLogic.ts` · `cmd/system/config/*` and
    `content/platform/cmd/system/config*.yaml` (the shape `reboot` follows).
-4. `packages/server/src/mud/api/hot-reload.ts` · `docs/subsystems/hot-reload.md`.
+4. `packages/server/src/mud/api/hot-reload.ts` · `packages/server/src/services/loader/loader-hook.js` ·
+   `src/preload.js` · `docs/subsystems/hot-reload.md` (§ Composition validation is wrong about a leaf reload — see
+   *Grounding*).
 5. `packages/server/src/mud/platform/idea/api/PackLogic.ts` (`reconcilePack`, `rehydrate`, `applyRequiresFor`,
    `soldPredicateFor`) · `platform/idea/registry/ParcelRegistry.ts` (`grant`) · `lib/parcel/ParcelEvent.ts`.
 6. `packages/server/src/backend/PersistenceManager.ts` (`createIndexes`, `plannedIndexes`, `ensureIndex`) ·
@@ -874,24 +989,26 @@ Read first, in this order:
 12. `.gitlab-ci.yml` · `deploy/dev/*` · `Dockerfile` · `deploy/prod/*` · `docs/deployment.md` § Build + deploy.
 13. `packages/wire/src/runner/boot.ts` (`WIRE_STOP_GRACE`, `restartWorld`) · `docs/testing.md`.
 
-## Time to merge (updated 2026-12-16, plan time)
+## Time to merge (updated 2026-12-16, after the owner's rulings)
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| the owner's answers (C-1, C-2, G1–G10, H1–H2) | — | the owner's | — |
-| W0 probes | answers | 1 h | no basis; five small checks |
+| G11 (one clause's wording) | — | the owner's; blocks only W6's last reason rows | — |
+| W0 probes | — | 3 h | no basis; nine checks, four of them the reload's |
 | W1 version + ledger | W0 | 3 h | no basis for this build |
 | W2 boot repairs | W1 | 4 h | no basis |
 | W3 the reboot | W1 | 7 h | no basis; each restart step costs ~9 min (cold boot 245–251 s measured + a loaded save ~300 s, #197) |
-| W4 client + stamp | W3 | 5 h | no basis |
-| W5 following | W1, W3 | 8 h | no basis; the harness is new |
-| W6 packs | W5 | 4 h | no basis |
-| W7 box + CI | W5 | 5 h | no basis |
-| W8 drive + walk + notes | all | 4 h | six restarts ≈ 1 h of wall time alone |
+| W4 client | W3 | 5 h | no basis (the stamp left, the phone came in) |
+| W5 dependent reload | W0 | 10 h | no basis; the probe took minutes, the fixture harness under `tsx` is new |
+| W6 following | W1, W3, W5 | 8 h | no basis; the follow harness is new |
+| W7 packs | W6 | 4 h | no basis |
+| W8 box + CI | W6 | 5 h | no basis |
+| W9 drive + walk + notes | all | 4 h | six restarts ≈ 1 h of wall time alone |
 | `lint:family` · `test:near` per wave · the suite once | — | 10 min · 5 min · 45 min | other builds' recent runs |
 
-→ **≈ 42 h of build time, about four build days to an MR**, then review. Risks: C-1 ruled the other way (+2–3 days
-and a return to requirements); the Dockerfile (unknown until W0, +2–4 h); a follower defect found by the drive
+→ **≈ 54 h of build time, about five build days to an MR**, then review (was 42 h; the dependent reload adds 10 h and
+2 h of probes, the Bugs stamp leaving and the phone arriving cancel). Risks: W0 check 2 failing (+1 day for the
+`load`-hook fallback); the Dockerfile (unknown until W0, +2–4 h); a follower or reload defect found by the drive
 (+2 h a round, each round a restart).
 
 ## Drive record
