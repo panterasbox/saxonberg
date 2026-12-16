@@ -475,7 +475,9 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* ⭐ **S1 — a new module category, signed off by the owner**: decorators that bind code to law live in
+*Settled 2026-12-16:* ⭐ **S2 — the moderation record becomes a beat source** (as the bank, chattel, contract and harm
+ledgers are): a `resolve` row is the durable beat *Keeping the Peace* reads, reversed by the court's own row; no
+`NarrativeApi.occurred` caller is added and the `lint:characterization` ceiling does not move · ⭐ **S1 — a new module category, signed off by the owner**: decorators that bind code to law live in
 **`lib/governance/`** (the `law` decorator), not `lib/security/` — binding code to law is not a security concern; CLAUDE.md's
 Module Categories table gains the row in the build · ⭐ **pledged standing** (labor-standing-slate § 9c, *Pledged standing*): Make promised is a pledge until
 minted or released — bounties, moderation pay awaiting finality, discretionary awards; a ceiling on outstanding pledges per

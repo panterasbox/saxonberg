@@ -884,6 +884,8 @@ statutory award for the work (which would make consumer a second labor chamber, 
 - **Keeping the Peace** (new, morality-commons): *a report you resolved, from a seat in a space you do not own, that stands*
   — paid **whatever the outcome** (the incentive is attention, never severity — labor's bounty rule); the chooser is the
   moderator. On the schedule with an entry like any other, inside the 35-a-week cap; debt and every Part 14 rule apply.
+- ⭐ **Its beat is durable** (2026-12-16): the moderation record becomes a **beat source** like the bank, chattel, contract
+  and harm ledgers — the `resolve` row is the beat, and the court's own row reverses it.
 - At alpha it pays the **Saxonberg Post's moderators** (Help and the public chat), and Pantera's Box Studios' once the
   owner is no longer PM.
 - ⭐ **Units are never compared across chambers** — each house votes by ratio within itself. At alpha a moderator earning
