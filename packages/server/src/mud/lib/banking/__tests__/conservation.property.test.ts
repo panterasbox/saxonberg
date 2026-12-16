@@ -120,7 +120,7 @@ function coinValue(): number {
  * fresh body from that record). Returns the new body.
  */
 async function signOutAndIn(who: string): Promise<TestOwner> {
-  await PersistableApi.retire(actorAt(who), { key: who });
+  await asModule('/platform/idea/api/ResidencyLogic#ResidencyLogic', () => PersistableApi.retire(actorAt(who), { key: who }));
   return relog(who);
 }
 

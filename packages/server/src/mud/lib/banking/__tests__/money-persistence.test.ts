@@ -30,7 +30,7 @@ import type { Stuff } from "../../stuff/Stuff";
 import Coin from "../../../platform/thing/Coin";
 import TemplateApplier from "../../../platform/idea/TemplateApplier";
 import { Money } from "../Money";
-import { makeStuffAtPath } from "../../security/__tests__/test-setup";
+import { makeStuffAtPath, asModule } from "../../security/__tests__/test-setup";
 import { col, installBankingHarness, teardownBankingHarness } from "./banking-test-harness";
 import { Collections } from "../../../../backend/PersistenceManager";
 import { Document } from "../../persistence/Document";
@@ -114,9 +114,9 @@ describe("persistence makes and loses no coin (money-sweep D8)", () => {
     const part = await purse.split(5_000);
     ContainmentApi.move(part as never, iffy as never);
     // Dave signs out on the spot; Iffy later.
-    expect(await PersistableApi.retire(dave, { key: DAVE })).toBe(true);
+    expect(await asModule('/platform/idea/api/ResidencyLogic#ResidencyLogic', () => PersistableApi.retire(dave, { key: DAVE }))).toBe(true);
     expect(dave.isDestroyed()).toBe(true);
-    await PersistableApi.retire(iffy, { key: IFFY });
+    await asModule('/platform/idea/api/ResidencyLogic#ResidencyLogic', () => PersistableApi.retire(iffy, { key: IFFY }));
     crash(dave, iffy);
 
     expect(worth(await login(DAVE))).toBe(5_000);
@@ -211,7 +211,7 @@ describe("persistence makes and loses no coin (money-sweep D8)", () => {
     ContainmentApi.move(dave as never, room as never);
     await issue(dave, 400);
     const before = [...col(Collections.BankLedger).values()].length;
-    expect(await PersistableApi.retire(dave, { key: DAVE })).toBe(true);
+    expect(await asModule('/platform/idea/api/ResidencyLogic#ResidencyLogic', () => PersistableApi.retire(dave, { key: DAVE }))).toBe(true);
     await drain();
     expect(worth(room)).toBe(0);
     expect([...col(Collections.BankLedger).values()].filter((r) => r.category === "shrinkage")).toHaveLength(0);
@@ -225,17 +225,24 @@ describe("persistence makes and loses no coin (money-sweep D8)", () => {
     chest.setPersistenceKey(CHEST);
     ContainmentApi.move(chest as never, dave as never);
     await issue(chest, 600);
-    expect(await PersistableApi.retire(dave, { key: DAVE })).toBe(true);
+    expect(await asModule('/platform/idea/api/ResidencyLogic#ResidencyLogic', () => PersistableApi.retire(dave, { key: DAVE }))).toBe(true);
     await drain();
     expect(chest.isDestroyed()).toBe(true);
     expect([...col(Collections.BankLedger).values()].filter((r) => r.category === "shrinkage")).toHaveLength(0);
     expect(await PersistableApi.hasRecord(CHEST, CHEST)).toBe(true);
   });
 
+  it("finding 4: retire is refused to anything but a body, a warren and the residency sweep", async () => {
+    const dave = standUp(DAVE);
+    expect(() => asModule("/platform/idea/cmd/inventory/DropController#DropController", () =>
+      PersistableApi.retire(dave, { key: DAVE }))).toThrow(/denied PersistableApi\.retire/);
+    expect(dave.isDestroyed()).toBe(false);
+  });
+
   it("retire stands down when asked inside its block — nothing written, nothing destructed", async () => {
     const dave = standUp(DAVE);
     await issue(dave, 300);
-    expect(await PersistableApi.retire(dave, { key: DAVE, unless: () => true })).toBe(false);
+    expect(await asModule('/platform/idea/api/ResidencyLogic#ResidencyLogic', () => PersistableApi.retire(dave, { key: DAVE, unless: () => true }))).toBe(false);
     expect(dave.isDestroyed()).toBe(false);
     expect(await PersistableApi.hasRecord(DAVE, DAVE)).toBe(false);
   });

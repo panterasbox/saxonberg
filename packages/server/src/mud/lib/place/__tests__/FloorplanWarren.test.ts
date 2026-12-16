@@ -29,7 +29,7 @@ import type { Stuff } from '../../stuff/Stuff';
 import type { Container } from '../../spatial/Container';
 import type { Exitable } from '../../boundary/Exitable';
 import { PersistenceManager } from '../../persistence/__tests__/backend-store';
-import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { makeStuffAtPath, asModule } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
 type MemberStuff = Stuff & Container;
@@ -208,7 +208,7 @@ describe('FloorplanWarren (harbors P1)', () => {
 
     const deck = w.entryRoom()!;
     // The one capture and the destruct share a tick (money-sweep D8): retired.
-    await PersistableApi.retire(w as unknown as Stuff);
+    await asModule('/platform/idea/api/ResidencyLogic#ResidencyLogic', () => PersistableApi.retire(w as unknown as Stuff));
     expect(col('holder_snapshots').length).toBeGreaterThanOrEqual(3);
     // The rooms followed the warren down — whole, never room-by-room.
     expect(deck.isDestroyed()).toBe(true);

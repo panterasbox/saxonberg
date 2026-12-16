@@ -67,6 +67,18 @@ function logic(): PersistableLogic {
   );
 }
 
+/**
+ * Who takes a kept host out of the world on its record — the ways a kept
+ * host leaves, and nothing else: a body signing out, a warren taking a
+ * member or a holding down (its own teardown, a reap, a sleep — a pack's
+ * warren included), the residency sweep culling the cold tail.
+ */
+const RetireCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/lib/character/Avatar', { includeSubclasses: true }),
+  SecurityPolicies.FromModule('/lib/place/Warren#Warren', { includeSubclasses: true }),
+  SecurityPolicies.FromModule('/platform/idea/api/ResidencyLogic#ResidencyLogic'),
+);
+
 export class PersistableApi {
   /**
    * Capture `host`'s current runtime state into its {@link
@@ -104,6 +116,7 @@ export class PersistableApi {
    * Any OTHER destruct of a host that still persists writes a diagnostic
    * naming its caller — there is no capture-on-destruct backstop.
    */
+  @CallSecurity(RetireCallers)
   static retire(host: Stuff, opts?: RetireOptions): Promise<boolean> {
     ExecutionContextApi.wouldWrite(`retire ${host.stuffId}`);
     return logic().retire(host, opts);
