@@ -137,6 +137,37 @@ tied to a board). ⚠ **Supersedes the path audit's `<board>/gigs/<n>`** (api-no
 2026-12-12): the opening is the poster's, the board only lists it; *"the board's pen sets its rules"* survives as the
 board's listing rules.
 
+## ⭐⭐ The commands for openings and boards (2026-12-16) **[DECIDED — the owner: *"yes to all three"*]**
+
+**Openings, under `job`** (with § *The `job` commands*):
+
+| command | does |
+|---|---|
+| `job` | the openings you can see from here — the board on the wall where you stand, then the boards you follow |
+| `job <#>` | one opening's full terms, what leaving costs included |
+| `job post <what> for <pay> [--on <board>…] [--to <who>] [--for <org>]` | creates the opening at your path (or the organization's, `--for`); `--on` submits it to boards (a board whose rule matches lists it anyway); **`--to` offers it to one named person** — visible only to them and the poster, on no board |
+| `job take <#>` · `job fulfill` · `job complete` · `job leave [<#>]` · `job withdraw <#>` · `job mine` | as settled |
+
+**Boards, under `job board`** — never a `board` verb (that word is for boarding a coach or a ship):
+
+| command | does |
+|---|---|
+| `job boards` | the boards here and the ones you follow |
+| `job board <name>` | read one board |
+| `job board follow <name>` · `job board unfollow <name>` | read it on your phone, anywhere |
+| `job board new <name> [--shows <rule>] [--members <group>] [--fee <n>]` | run a board — with `--shows`, every opening matching the rule; without, only what is submitted and accepted |
+| `job board submit <#> to <board>` | list an opening you posted (the later form of `post --on`) |
+| `job board queue [<board>]` · `job board accept <#>` · `job board decline <#>` | a curated board's runner |
+
+1. **A board on a wall** is a thing that shows one board, named on its row by the place's author — Dave's Bar's works
+   board shows *Dave's Bar's openings*.
+2. **Following needs an app** — reading from afar is the aether's, through a tuner; a free **Jobs** app ships on the
+   starter phone, so `follow` works for everyone from day one.
+3. **Bare `job`** shows the wall board where you stand, then what you follow — a newcomer at Dave's board sees Dave's
+   openings with no setup.
+
+Still to settle: who may post for an organization (`--for`) and who may run a board for one.
+
 ## Open — to design, one at a time
 
 1. **The verbs for agreements that are not work** (a gift, a sale, barter, an invoice) — one word for an offer and one for accepting (*one view, one word*); how a counter-offer reads; how an
