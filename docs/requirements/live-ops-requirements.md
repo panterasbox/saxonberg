@@ -218,6 +218,10 @@ The PM's `update`, in the states the box can be in:
 ```
 Live: !893 lamps — 14 files reloaded; new lamps get it, standing ones at the next reboot.
 Needs a reboot: !894 containers — reaches 380 files.
+Needs a reboot: !895 banking — changes the server's core.
+Needs a reboot: !896 weather — keeps state a live copy would split.
+Needs a reboot: !897 — a new pack.
+Needs a reboot: !898 — the build asks for one: <its reason>.
 Waiting behind !857: !890 trade glass.
 Client: the build for !889 failed — players keep the old client.
 The box can't follow master: <why>.
@@ -561,6 +565,9 @@ Light: no new place, so n/a. Restart: step 6.
    longer than usual"*; the phone's pull-down and banner; the setting keys `reboot.quietHour` and `version.phase`;
    the front door says *"Your characters and what they own are kept."*; no law text ships (the provision is owed
    to the law, its own conversation). The Bugs stamp moves to the forums build.
+9. **Why a merge needs a reboot** (G11, the owner: *"yes use those lines"*): *reaches N files* · *changes the server's
+   core* (an Api, the backend or boot wiring) · *keeps state a live copy would split* · the change's kind (*a new
+   pack*, *a schema change*, *a new dependency*, *a pack's manifest*) · *the build asks for one: <its reason>*.
 
 ## Cross-references
 

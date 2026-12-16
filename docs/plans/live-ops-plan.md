@@ -36,7 +36,7 @@ blocks, *The screen*, the non-goals). What each became here:
 
 | # | gap | where it bites |
 |---|---|---|
-| G11 | **`update`'s *Needs a reboot* line when the reason is not the count.** The transcript gives *"— reaches 380 files."* A merge can also need a reboot because its importers reach an Api, backend or boot file, because a file in the set holds state of its own, or because the table reads the file as *restart* outright (a schema, a dependency) or a build raised it. The clause for those is not on the surface. Until it is answered the row carries the cause as a word (`size` · `reach` · `state` · `table` · `raised`) and W6 leaves the wording as one reason row per cause to fill. | W6 |
+| G11 ✅ ruled (2026-12-16, requirements ruling 9: *reaches N files* · *changes the server's core* · *keeps state a live copy would split* · the change's kind · *the build asks for one: <reason>*) | **`update`'s *Needs a reboot* line when the reason is not the count.** The transcript gives *"— reaches 380 files."* A merge can also need a reboot because its importers reach an Api, backend or boot file, because a file in the set holds state of its own, or because the table reads the file as *restart* outright (a schema, a dependency) or a build raised it. The clause for those is not on the surface. Until it is answered the row carries the cause as a word (`size` · `reach` · `state` · `table` · `raised`) and W6 leaves the wording as one reason row per cause to fill. | W6 |
 
 ---
 
@@ -667,7 +667,7 @@ Nothing is added to `Creature`, `Character`, `Avatar` (one call, no member), `Th
 | P7 | No boot entry (D1), no roster, no reverse search — except D13's one pass over records, which is a deploy-time read of what no reference points at, named as such in *Risks*. |
 | P8, P9, P14, P15 | Moved to requirements (R6–R9); held through P16. |
 | P10–P13 | Per item, in the *New substrate* table. |
-| P16 | The first version's ten gaps and the conflict are ruled and applied; one gap remains (G11), undecided here. |
+| P16 | The first version's ten gaps and the conflict are ruled and applied; G11 ruled (requirements ruling 9). |
 | P17 | Two broadcasts, each with its audience, under *New substrate*; no new event. |
 | P18 | No content line is deleted for equaling a default. |
 | P19 | `update_events` copies `archive_events` (the reason holds, C1); `BuildSource` copies `PressFeedSource` (same-for-everyone state, snapshot on `connection-established` — holds); `reboot`'s write copies `setSetting` (the acting author's seat — holds). `MasterFollower` copies the relay readers' *boot unconditionally, inert unless configured* — holds. |
@@ -993,7 +993,7 @@ Read first, in this order:
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| G11 (one clause's wording) | — | the owner's; blocks only W6's last reason rows | — |
+| G11 (one clause's wording) | — | ruled (requirements ruling 9) | — |
 | W0 probes | — | 3 h | no basis; nine checks, four of them the reload's |
 | W1 version + ledger | W0 | 3 h | no basis for this build |
 | W2 boot repairs | W1 | 4 h | no basis |
