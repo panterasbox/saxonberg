@@ -1396,6 +1396,24 @@ a second `GET /api/cms/csrf` in the same session rotates the tab's token, so a t
 **Product gaps, continued:** 4. the explorer cannot reach a nested parcel's rows (above). 5. A CMS tab whose CSRF
 token was rotated by another request in the same session says only *csrf*.
 
+**/finalize re-run** (2026-12-15/16, at `ebbc370ffa` — after the audit batch and the alpha-places master merge; box
+load ~13 for the drive). Nothing needed fixing: the drive and the walk passed as written against the audit's changes
+(the secret on the typing connection, the mark with no id, the bearer refusal, prompt re-admission).
+
+| run | world | result | wall | notes |
+|---|---|---|---|---|
+| 1 | fresh (`reset:db`, `WIRE_BOOT=1 WIRE_KEEP_WORLD=1 WIRE_PORT=2013`) | **14/14** | 974 s (tests 550 s) | step 13's restart 416 s, step 6 37 s; the rest under 16 s each |
+| 2 | run 1's (`WIRE_REUSE=1`, no reset) | **14/14** | 275 s | step 13's restart 236 s, step 6 18 s |
+| walk | fresh (`reset:db`), :2012 `AUTH_MODE=test SAXONBERG_TEST_WORLD=1`, vite :5173 | **1 passed** (8 s) | boot 92 s | second try — see below |
+
+⚠ The walk's first try never ran: the test-world server on :2012 hung in boot — last boot line *[archive] no late
+copy*, never *Ready*, the event loop alive (residency sweeps logging) — for ~12 h, until the waiting loop's `curl`
+(no timeout) gave up; Playwright then started its own `pnpm dev` (the default world), which died on master content:
+*failed to clone '/world/terminus/city/counting-houses/cash-and-carry': ThermalMixin.setThermalClockStamp: expected a
+finite number >= 0, got -31.26* (the clock restored at 0 s on a fresh database). The retry — same reset, same clock at
+0 s — booted in 92 s and passed. The hang did not reproduce; the cash-and-carry clone failure is master's, not this
+branch's (the branch touches no thermal or clock code).
+
 ## /finalize audit
 
 Each finding was checked in the code before it was fixed.
