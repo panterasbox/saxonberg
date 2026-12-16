@@ -648,6 +648,27 @@ and `handlePhrase`; the widened recognition gate (D13); `noteSeen`; `natural-his
 `describeFor`; gate arm (e). *Acceptance:* unit — the transcript's five `look` lines from five staged viewers;
 the mistaken read (knows ringtail, not lambret, cannot read the glow → *a ringtail*); a restart reads a told name back.
 *Commit:* `feat(identification): a creature is named to the rung you can tell`.
+✅ **Done** (`08c82e3b7f`). 20 Clade rows (folk names only the five the requirements give: *an animal* on animalia,
+*a mammal*, *a bird*, *something like a cat* on procyonidae, *some kind of lizard* on sauridae; every other rung is
+passed over), marks on the 18 peoples (a `figure`-level silhouette, so a people reads in dim light as before), the
+hominid rung, the five-named rungs, lambret + ringtail (at the species root beside cat/wolf — no new folder), `pilot`
+in generic-objects. The read walks the tree **as a protocol** (`FieldMarked.treeNode()`, a cached record cleared by
+its setters): a value import of `Species`/`Clade` into `RecognitionLogic` closes a load cycle through `Visible`.
+Decided: a tree whose kingdom names no folk name (plants, fungi, constructs) is **not read** — named as before; a
+named animal reads `Name, <rung>` (G1); an authored description shows as before (G1b) so arm (e) stays 25 (its prose
+corrected); `noteSeen` runs in `PerceptionApi.observe` (the perception moment, controller-liquidity W8), not the
+controller; one encounter **and at most one exercise** per kind per game day; the list's path is
+`/species-and-names/known-by-sight/realm` (a pack's documents root at its id, not `/stuff`); `handlePhrase(viewer?)`
+replaces "move to `describeFor`" for `whereFor`/`whichSourceOf` (they need the definite/bare forms) — `Stuff.ts:364`
+is the handle form itself and `LineReach.nameOf` has no viewer: both stay viewer-less. ⚠ **Bench** (no look bench
+ships; a scratch micro-bench of 40 targets × 500 `describeFor`, light mocked, CPU): before ≈1.84 s, after ≈2.5–2.8 s
+(+40–55 %) — persons ≈ flat, everyday animals +20–50 %, unfamiliar creatures 2–3× (the proxied calls of the walk and
+the look-alike scan). A finding. ⚠ Gates not raised: species-classes (d) 474 → 663 (FieldMarked counted: `folkName`
+on every species — never read there — and `marks` on most), row-repeats idea 1699 → 1745 (the rungs' `rank`/`parent`
+lines, sibling species' `clade:` lines, the new pair), subcommand-words 59 → 61 (`testharness competence` /
+`testharness light` — the plan's own names — collide with the flat `competence` / `light` verbs), closed-vocabularies
+3 → 4 (`COMPETENCE_BANDS` is now refused at a mark's `skill` and the harness's band — P3's typo throw). Folders
+subject ceiling fell 318 → 300, re-pinned. The organism-biology golden gained the two new bodies (additions only).
 
 **W6 — telling, marking, channels** (D15; F2 ruled yes). `introduce` over any living subject (`tellOf`); `learned` /
 `toldBy`; `LabelledMixin` on Thing; the label's rendering (G9); `acquainted`; `social.autoIntroduceChannels`;
