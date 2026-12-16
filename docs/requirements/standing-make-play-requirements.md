@@ -475,7 +475,10 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* ⭐ **liquid delegation** joins the list ([delegation-slate](../slates/society/delegation-slate.md)):
+*Settled 2026-12-16:* **G7** a week is named by its opening Saturday ("week of 12-20") · **G8** a Play receipt shows the
+trope's name and provision, never its telling (the telling stays in the chronicle) · **G9** recency weighting and the
+creator's floor are off at alpha (legal parameters for later) · **G10** *Standing a Round*'s sitting is one game hour; a
+round for three or ten is one match · **G11** the Public Channels Act line is dropped · ⭐ **liquid delegation** joins the list ([delegation-slate](../slates/society/delegation-slate.md)):
 `bill delegate <who> [<house>…]`, per house, liquid chains, a 10% cap per delegate, public, never for elections · ⭐ **G6 — `bill recuse <n> [<house>…]`** (all houses when none named): no position in those houses,
 counted toward neither test, shown as recused with the stake; `bill drop` clears it; a stake is shown on every bill that
 changes what pays someone (a draw rate, an award, a clause's weight), recused or not; recusing everywhere keeps the PM's
