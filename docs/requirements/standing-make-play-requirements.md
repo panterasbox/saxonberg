@@ -82,7 +82,9 @@ powers; the zorkmid rebalance; Pantera's Box Lounge.
   catalogue; **GitLab** joins as the first new provider (purpose *contribution*), and its verified emails credit git
   authorship to the Compact character.
 - **The four moderation roles work** — the Constabulary (the realm, the stream included), the Post (its channels, Help
-  included), the Sergeant at Arms (its seats, vacant).
+  included), the Sergeant at Arms (seated by the Speakers — the PM while there are none; **3** floor-deputy seats,
+  delete/mute/eject at the character level, reaching the floor's channels, which the legislature now holds title to; all
+  vacant).
 - **A missed deadline lapses** — a contract whose deadline passes ends without a breach unless its terms say otherwise.
 - **Zorkmids balanced against the bar** and **the lounge is Pantera's Box Lounge**.
 
@@ -127,7 +129,8 @@ powers; the zorkmid rebalance; Pantera's Box Lounge.
 - **Fund** — unchanged; `--ledger` and `terms` widen to all three chambers.
 - **The PM's merit award** — now **pledged**, minted at the week's close, under the executive's ceiling.
 - **The floor** — the Labor House's count changes; a bill already open keeps counting by the method it opened under.
-- **Login** — every Google, Twitch and Kick account moves to `account_links` once; a player signs in as before.
+- **Login** — Google, Twitch and Kick become `account_links` rows. ⚠ **Nothing is migrated** (deployment.md: *"the database
+  is dropped and the packs reconcile it back"*) — accounts are wiped at deploy, as they already are on reset.
 - **The moderation record** — becomes a beat source, as the bank, chattel, contract and harm ledgers are.
 - **Contracts** — a missed deadline lapses instead of breaching; *the Broken Promise* now fires only on a chosen
   `job abandon` (or a term that says a deadline binds).
@@ -225,7 +228,7 @@ Play   emerging  15   debt 3 — clears as you earn, or fades on its own.
 **A missed deadline — nothing:**
 
 ```
-The run for Dave has lapsed: its time ran out. The escrow goes back to him.
+The run for Dave lapsed while you were away; the escrow went back to him. No harm done.   ← owed, said at your next sign-in
 ```
 
 **Moderation pay — pledged, then minted:**
@@ -341,7 +344,7 @@ found …"*) · **receipt** · **the award log** · **Schedule C** · *Keeping t
 | debt | the Broken Promise 3 · the Slight 1 · ceiling 35 | Schedule C |
 | the Labor House's method | the double majority, the head floor **100** Make | Votes Act 4.1–4.2 |
 | the recusal threshold | 20% — **from ratification**; before it, recusal is each member's choice | Votes Act 4.3 |
-| the delegation cap | a delegate carries at most **10%** of a house's standing | Votes Act (delegation) |
+| the delegation cap | a delegate carries at most **10%** of a house's standing; past it, **every delegation is scaled down evenly** | Votes Act (delegation) |
 | bands | per chamber — *The bands* | Standing Act S.3 |
 
 ### The bands
@@ -397,7 +400,8 @@ identity **lapses each week**, never redistributed; linking is not claimable bac
 - **On a first walk:** a milestone pays and announces once.
 - **On a trope match:** a scheduled trope pays its chooser (never announced) or records a debt (announced once); new
   earnings pay debt first; a reversed record reverses its line.
-- **On a missed deadline:** the contract lapses — no breach, no debt.
+- **On a missed deadline:** the contract lapses — no breach, no debt; the claimant is told, at their next sign-in if away
+  (the court's owed-notice pattern).
 - **Continuously:** standing and debt fade at the half-life.
 
 ### The law's notes
@@ -486,12 +490,12 @@ character O, linked to GitLab (staged).
 | 11 | The PM awards Wren 50 — pledged; an award past the ceiling — refused with what's left | instant | player |
 | 12 | Players spend buckets in the bar and lounge; the week is **closed by a wizard tool** — O's two draw lines; the merit award mints; `standing receipt` splits content by path and code by clause, provisional, no player named | staged | staged |
 | 13 | A pack row authored by an unlinked git identity — **held for an unlinked author**; `standing --held` | staged | staged |
-| 14 | A player who signed in with Twitch before the migration signs in again — the same account | instant | player |
+| 14 | O links GitLab on the account page (OAuth staged) — the link shows beside Twitch in one list; O's git authorship credits O | instant | staged |
 | 15 | `config set labor.bucketSeconds 300` — refused, citing the provision; `standing terms play` shows Schedule C | instant | player |
 | 16 | A Labor House vote: yea by standing, nay by head — fails, and says which | staged | staged |
 | 17 | O recuses from it in Labor — counted toward neither test, the stake shown | instant | player |
 | 18 | A delegates Labor to B; B supports a bill A has no position on — A's ballot follows; A opposes — A's own counts | instant | player |
-| 19 | A delegate past the 10% cap — the excess counts for no position, said on the count line | staged | staged |
+| 19 | A delegate past the 10% cap — every delegation scaled down evenly, said on the count line | staged | staged |
 | 20 | B tries `standing receipt` on A's Play line — refused | instant | player |
 | 21 | Prices: a pint at the bar is 3z, a coffee 1z; the bartender's shift pays 1z a game-hour | short | player |
 | 22 | **Restart** — every line, pledge, debt, delegation, milestone's once-ness and held credit come back; nothing re-announces | short | staged |
@@ -519,7 +523,7 @@ character O, linked to GitLab (staged).
 7. Changing any number this build uses is refused anywhere but the law.
 8. The Labor House fails a measure that loses either test and says which; a recused ballot counts toward neither; a
    delegation follows its delegate until the member speaks for themselves.
-9. Every player signs in as before after account links; a GitLab link credits git authorship to the Compact character.
+9. Account links are one list on the account page; a GitLab link credits git authorship to the Compact character.
 10. Nobody is told anything when a repeated good deed pays.
 11. After a restart, every line, pledge, debt, delegation and milestone is as it was.
 12. The lounge is *Pantera's Box Lounge* everywhere a player reads it, and the bar's prices are the owner's.

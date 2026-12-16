@@ -32,8 +32,9 @@ In the Labor House, bills where you hold no position follow Mara's.
 | **granularity** | **per house, per body** — Labor may follow one person, Consumer another. ⏳ **Bill types** — narrowing a delegation to certain bills — come later (the owner) |
 | **chains** | **liquid** — if Mara delegates to Kestrel, your position follows Kestrel's through her; a cycle is ignored; the count shows the chain |
 | **the head test** | each delegator is a head — a delegate carrying five counts five heads, by the delegators' own standing |
-| **the cap** | a delegate carries at most **10%** of a house's standing through delegation — a **legal parameter**; delegations past it count for **no position**, never redistributed (the super-hub answer) |
+| **the cap** | a delegate carries at most **10%** of a house's standing through delegation — a **legal parameter**; ⭐ past it, **every delegation is scaled down evenly** (each delegator counts for the same fraction — nobody's voice depends on when they clicked; owner, 2026-12-16) |
 | **public** | who carries whose delegation is shown on every bill — positions are already public by name, and a delegate exercises power (lens 7) |
+| **conviction** | a followed position builds weight from the later of the delegate's position and the delegation — you never inherit time you were not following |
 | **recusal** | a delegate's recusal is their own; their delegators fall back to no position on that bill, not to recusal |
 | **presence** | standing fades as ever, so an absent delegator's weight fades with them — **no re-affirmation** step (lens 2: no new chore) |
 | **elections** | **never delegated** — choosing a Speaker or a Prime Minister is your own ballot |

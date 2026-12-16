@@ -1133,7 +1133,9 @@ Constabulary), otherwise what its organization holds title over; the moderator's
    own stream is still the Constabulary's, as conduct everywhere is.
 3. **The Sergeant at Arms** — an office of the legislature that **hires moderators from the guild for the floor** (the
    floor deputies). The office and its deputy seats exist now and stand **vacant**, to be filled by drafting one of the
-   guild's moderators, as the other seats are.
+   guild's moderators, as the other seats are. ⭐ *Values (2026-12-16):* seated by **the Speakers** (the PM while there are none,
+   the vacant-office rule); **3** floor-deputy seats; **delete, mute and eject at the character level**; reaching **the
+   floor's channels**, whose title moves from the executive's `/compact` claim to the legislature.
 4. **The Constabulary** — unchanged.
 
 So at alpha, **Make** goes to constables (the realm, the stream included) and floor deputies when seated; **Play**

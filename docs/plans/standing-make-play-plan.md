@@ -1035,6 +1035,21 @@ each wave's gates. Other features' wire files are re-run **once**, where census 
 
 ---
 
+## ⭐ Owner rulings on the revision (2026-12-16) — these override the text below where they differ
+
+- **R-D1 → no migration.** `move-account-links.ts` and D34 are **dropped**; accounts are wiped at deploy, as
+  deployment.md requires (*"nothing is ever migrated"*). Drive step 14 is now *O links GitLab on the account page (OAuth
+  staged); the link shows in the one list; O's git authorship credits O* — the harness's old-shape seed is not built.
+- **R-G1 → the Sergeant at Arms:** seated by **the Speakers** (the PM while there are none — the vacant-office rule); **3**
+  floor-deputy seats; grant **delete, mute, eject at the character level**; reach **the floor's channels**, whose title
+  moves from the executive's `/compact` claim to the legislature (a small key move, like Help's). All seats vacant.
+- **R-G2 → an owed notice:** a lapse found while the claimant is away is told at their next sign-in (the court's
+  owed-notice pattern): *"The run for Dave lapsed while you were away; the escrow went back to him. No harm done."*
+- **R-E2 / D40 → even scaling:** past the 10% cap **every delegation is scaled down evenly** (not earliest-first); a
+  followed position's conviction ramp starts at the later of the delegate's position and the delegation (accepted).
+- Accepted as written: R-D2 (only Help exists), R-D4 (providers are documents), R-D5 (account links built only as far as
+  this surface), 14 waves, D14 (mint on read), `labor_events` kept across the wipe, D17.
+
 ## Risks & opens
 
 ### Product gaps — back to the owner (P16; not decided here)
