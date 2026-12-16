@@ -11,7 +11,8 @@ Labor House's count — so the plan owes a consumer census of both.
 
 Go-live build list #7 ([go-live-slate](../slates/platform/go-live-slate.md) § *The build list*). Fund (capital) already
 runs. This build makes the other two chambers **earn**: **Make** pays the people who built what is played — a fixed weekly
-pool divided by play, plus awards the law writes down (the moderator bounty, the founding grant); **Play** pays fair
+rate per unit of play — content and code each at their own rate — plus awards the law writes down (the moderator
+bounty, executive bounties); **Play** pays fair
 dealing — a schedule of tropes written in law, first-visit milestones, and a debt for malign conduct that slows your rise
 and never shrinks your voice. Every credit is a line on the one standing ledger, and every line opens as a receipt.
 
@@ -41,9 +42,9 @@ Surveyed 2026-12-15 on master `aff2e211bf` (the plan's Grounding has the paths):
 - **The Labor House** counts by standing, with a quorum; no head count.
 - **Account links** — Google, Twitch, Kick. **No GitLab link**, no verified emails.
 
-**Therefore what is genuinely new here is:** Make's draw (weekly pool, paid by play to the authors of the place and the
+**Therefore what is genuinely new here is:** Make's draw (a rate per unit of play, paid to the authors of the place and the
 things used, and of written content read); statutory awards on recorded facts (the moderator bounty, milestones, the
-founding grant); Play's schedule (tropes paying standing, caps, debt, two new tropes); ledger lines for every chamber with
+executive bounties); Play's schedule (tropes paying standing, caps, debt, two new tropes); ledger lines for every chamber with
 receipts and a public award log; authorship of pack content and code read from git, credited through a GitLab link; the
 law's numbers made live; the Labor House's double majority; and the lounge renamed.
 
@@ -68,15 +69,16 @@ law's numbers made live; the Labor House's double majority; and the lounge renam
   moderation hold ending itself; the plan tests them and may swap any.
 - ⭐ **Executive bounties** (owner, 2026-12-16) — any task the executive needs a human to do: posted on the shipped gig
   board, paid when it settles, the pay **chosen by the posting — Make, zorkmids, or both** (*"either"*); Make from the
-  statutory share under a bounty clause capping each task and each week; zorkmids from the treasury by appropriation.
+  bounty clause capping each task and each week; zorkmids from the treasury by appropriation.
   Whoever takes one works for the state.
 - **Fund's founder match and +1 are unchanged** — they ship; only their receipts are new.
 - **The lounge is Pantera's Box Lounge.**
-- ⭐ **Zorkmids mean what they say** (2026-12-16, the owner: *"yes bring it into this build"*) — every authored money amount
-  is restated in **whole zorkmids** (it was authored as if the hundredth were the coin: the menu's martini renders as
-  *0.12 zorkmids*, the Arrival Note as *0.20*), then balanced against the owner's anchors — a drink 3z house · 4z premium ·
-  1z tip customary; soft drinks and coffee 1z; a bartender ~1z per game-hour plus tips; the Arrival Note 20z; the market
-  run 3z plus the fare (daves-bar-slate § *Prices, wages and ordering*). Pricing **by the tier poured** stays build #4's.
+- ⭐ **Zorkmids balanced against the bar** (2026-12-16, the owner: *"yes bring it into this build"*) — every authored money
+  amount (142 live rows; all read as whole zorkmids) is rebalanced against the owner's anchors — a drink 3z house · 4z
+  premium · 1z tip customary; soft drinks and coffee 1z; a bartender ~1z per game-hour plus tips; the Arrival Note 20z; the
+  market run 3z plus the fare (daves-bar-slate § *Prices, wages and ordering*). The stale *"(minor units)"* comments go.
+  Pricing **by the tier poured** stays build #4's. *(Corrected the same day: the first line here said amounts were stored
+  100× small — they are not; `BankingApi.money` converts whole zorkmids.)*
 
 ## Non-goals
 
@@ -97,8 +99,8 @@ law's numbers made live; the Labor House's double majority; and the lounge renam
 - **Kernel** — the ledger, draw, statutory awards, the schedule's reading of tropes, receipts, the Labor House's count,
   the law's numbers made live, authorship from git. A private copy of the game wants all of it: it is how any polity on
   the platform measures its chambers; its **numbers** are the polity's own law.
-- **compact-law** — the received law: the Standing Act's schedules (Make's pool and split, the award clauses, Play's
-  Schedule C), the founding grant's private act, the Votes Act's art. 4 codified.
+- **compact-law** — the received law: the Standing Act's schedules (Make's two draw rates, the award clauses, Play's
+  Schedule C), the Votes Act's art. 4 codified.
 - **morality-commons** — the two new trope rows (*Standing a Round*, *Keeping the Peace*). A second polity ships its own
   roster and writes its own schedule.
 - **The lounge's pack** — renamed `saxonberg-lounge` → **`panterasbox-lounge`**; the path `/world/lounge` stays.
@@ -108,8 +110,8 @@ law's numbers made live; the Labor House's double majority; and the lounge renam
 ## Collisions
 
 - **Fund** — its lines, verbs and terms are unchanged; `--ledger` and `terms` widen to all three chambers.
-- **The PM's merit award** (`standing award make`) — now paid out of Make's allowance share (10% of the pool), and refused
-  past it.
+- **The PM's merit award** (`standing award make`) — ships; no discretionary standing at alpha, so it is **closed** by a
+  weekly allowance cap of 0 in law (a later legislature opens it by one parameter).
 - **The floor** — the Labor House's count changes; every bill already open keeps counting by the method it opened under.
 - **The money audit** (build-3, in flight) — touches the trope matcher's queue; no standing overlap.
 - **The MCP** (!886, in review) — adds an agent field to authorship records; an agent's work credits the person behind it
@@ -135,9 +137,9 @@ All subcommands of the one noun a person recognizes — `standing`.
 | `standing --held` | anyone | unchanged (Fund) — plus Make credit **held for an unlinked author** |
 | **`standing receipt <#line>`** | the line's holder; anyone, for a public line | one line opened: its parts, then the acts behind them (a card in the client) |
 | **`standing awards [--chamber make] [--week <date>]`** | anyone | the public award log — every Make award line: clause, act, recipient, amount, scaling |
-| `standing terms [make\|fund\|play]` | anyone | a chamber's terms (was Fund only): Fund's posted terms; Make's pool, split, award clauses and half-life; Play's schedule, caps, floor and debt ceiling — each citing its provision |
+| `standing terms [make\|fund\|play]` | anyone | a chamber's terms (was Fund only): Fund's posted terms; Make's two draw rates, award clauses and half-life; Play's schedule, caps, floor and debt ceiling — each citing its provision |
 | `standing post fund` · `standing withdraw fund` | the Receiver-General | unchanged |
-| `standing award make <who> <units> <reason…>` | the PM | unchanged syntax; **out of the week's allowance share**, refused past it |
+| `standing award make <who> <units> <reason…>` | the PM | unchanged syntax; **refused while the allowance cap is 0** (alpha) |
 | `standing lines <who…>` · `standing reverse <line> <reference> <reason…>` | a chamber's office | unchanged for **Fund and Make**; **Play has no office** — no one lists or reverses Play lines but the court |
 
 **Outside `standing`:**
@@ -198,15 +200,21 @@ Play   nascent   12   debt 3 — clears as you earn, or fades on its own.
 
 ```
 > standing receipt #m-0007
-Draw, week of 12-14 · provisional (alpha)
-  Pool 10,000 · draw 7,000 · yours 6,950 (99.3%)
-  Content (75%, + law's 25% — no verified law bindings yet, so it goes to content):
-    Dave's Bar            4,120   212 player-hours · 31 players
-    Pantera's Box Lounge  1,980
-    Market Street           610
-    the things used          240   (the pint glass, the tea sack, …)
+Draw as content author, week of 12-14 · provisional (alpha)
+  1,272 player-buckets touched your content × 10 = 12,720
+    Dave's Bar            7,540   754 buckets · 31 players
+    Pantera's Box Lounge  3,620
+    Market Street         1,120
+    the things used          440   (the pint glass, the tea sack, …)
   Credited to Bobalu as the author of record — backfilled from git (commits on the line's card).
-  Decay: minted 6,950 · worth 6,950 now (half-life 14 days).
+  Decay: minted 12,720 · worth 12,720 now (half-life 14 days).
+> standing receipt #m-0008
+Draw as developer, week of 12-14 · provisional (alpha)
+  1,180 player-buckets ran a bound clause × 3 = 3,540, by clause weight:
+    Money Act § sale conserves        1,610   your share 100% (git) · verified at 4f2a… by money-sale.law.test
+    Votes Act 4.1 the double majority    90   verified
+    …
+  Clauses with no verified binding earn nothing here — the rest of the code earns through fixes, not draw.
 ```
 *(Never a player's name, never when a single act happened — counts by path and week.)*
 
@@ -214,10 +222,10 @@ Draw, week of 12-14 · provisional (alpha)
 
 ```
 > standing --ledger --chamber make
-#m-0031  week of 12-14  moderator bounty  +160  Standing Act — a report resolved and standing · 8 × 20, at 1.0
+#m-0031  week of 12-14  moderator bounty  +160  Standing Act — a report resolved and standing · 8 × 20
 > standing receipt #m-0031
 … 8 reports resolved from your Constabulary seat, each past its challenge window.
-… the statutory share was not exceeded this week (paid at 1.0).
+… under the weekly cap (400).
 ```
 
 **A Post moderator — the same work, for a private paper:** the resolution is read by *Keeping the Peace*; it shows as a
@@ -227,17 +235,17 @@ Play line (`#p-…  week of 12-14  Keeping the Peace  +9  Schedule C.7 · 3 matc
 
 ```
 > standing awards
-Week of 12-14 · statutory share 2,000 · used 1,340
+Week of 12-14
   moderator bounty   Kestrel   160   8 reports · Standing Act Sched. B.1
   moderator bounty   Juno       60   3 reports
-  founding grant     Bobalu    1,120  week 3 of n · private act PA-1
+  executive bounty   Wren       50   task #31 settled — "count the lounge's chairs" · Sched. B.2
 ```
 
 **Refusals:**
 
 ```
-> standing award make wren 900 the survey
-That would exceed this week's allowance share (1,000; 300 left). Award 300 or less, or wait for next week.
+> standing award make wren 50 the survey
+The law allows no merit awards this week (the allowance cap is 0 — Standing Act).
 > standing lines mara --chamber play
 No office keeps Play standing — it is read from conduct by law. Only the court reverses a Play line.
 > config set labor.bucketSeconds 300
@@ -258,8 +266,8 @@ spend time in what you built, or by an award the law writes down."*
 
 ### Names
 
-*Make* · *Play* · *Fund* (shipped) · **draw** · **the pool** · **statutory award** · **allowance** · **the moderator
-bounty** · **the founding grant** · **membership** (Play's floor) · **debt** · **milestone** (shown as *"You've found …"*)
+*Make* · *Play* · *Fund* (shipped) · **draw as content author** · **draw as developer** · **statutory award** · **the moderator
+bounty** · **executive bounty** · **membership** (Play's floor) · **debt** · **milestone** (shown as *"You've found …"*)
 · **receipt** · **the award log** · **Schedule C** (Play's tropes) · *Standing a Round* · *Keeping the Peace* ·
 **Pantera's Box Lounge** · **`panterasbox-lounge`** (the pack).
 
@@ -268,8 +276,10 @@ bounty** · **the founding grant** · **membership** (Play's floor) · **debt** 
 | | value | provision |
 |---|---|---|
 | the week | real time, closing **Monday 00:00 Pacific** | Standing Act |
-| Make's pool **P** | 10,000 a week | Standing Act |
-| the split | draw 70% (content 75 / law 25) · statutory 20% · allowances 10% | Standing Act |
+| draw — content | **10** per player-bucket (10 minutes of one player's activity) touching your content | Standing Act |
+| draw — code | **3** per player-bucket that ran a verified clause, split by clause weight | Standing Act |
+| executive bounties | the posting's amount, at most 200 a task and 1,000 a week per person | Standing Act |
+| the allowance cap | **0** a week (no discretionary standing at alpha) | Standing Act |
 | the half-life (Make and Play) | 14 days | Standing Act S.2 |
 | the moderator bounty | 20 per report resolved and standing, at most 400 a week | Standing Act |
 | Play's floor | **10** on first arrival, never fades (was 1) | Standing Act |
@@ -283,14 +293,14 @@ bounty** · **the founding grant** · **membership** (Play's floor) · **debt** 
 
 ### Costs and who may
 
-Every reading is free and self-only, except the award log and a public line's receipt. The PM awards Make from the
-allowance share; the court reverses Play lines; nobody awards Play. Credit for an unlinked git identity **lapses each
+Every reading is free and self-only, except the award log and a public line's receipt. No merit awards at alpha (cap 0);
+the court reverses Play lines; nobody awards Play. Credit for an unlinked git identity **lapses each
 week**, never redistributed; linking is not claimable backward.
 
 ### What happens on its own
 
-- **Weekly, at the close:** draw is divided and each author's line written; statutory awards past their window are paid
-  (scaled if the share is exceeded); the founding grant's week is paid; unspent allowance and statutory share **lapse**.
+- **Weekly, at the close:** each author's two draw lines are written (content, developer); statutory awards past their
+  window are paid, each under its own cap — no pool, nothing scaled.
 - **On a recorded fact:** a milestone (first walk) pays and announces once; a report resolution that stands pays its
   bounty (Make) or *Keeping the Peace* (Play), by the seat it was taken from.
 - **On a trope match:** a scheduled trope pays its chooser (never announced) or records a debt (announced once); new
@@ -299,11 +309,9 @@ week**, never redistributed; linking is not claimable backward.
 
 ### The law's notes
 
-- **Standing Act** — gains Make's shape (the pool, the split, the bounty clause, milestones), Play's floor, cap and debt
+- **Standing Act** — gains Make's shape (the two draw rates, the bounty clauses, the allowance cap, milestones), Play's floor, cap and debt
   ceiling, and **Schedule C**; the participation and renown parameters retire with the formula. Every amount cited by
   provision on every receipt.
-- **A private act** — the founding grant, naming the owner's Compact character by identity, its reason written out,
-  amortized over weeks. ⚠ Its amount and weeks are open.
 - **Votes Act art. 4** — 4.1–4.3 codified (the double majority, the head floor, recusal).
 - **The constitution's clarification** — *a chamber's measure is part of its method* — stays [OPEN]; this build writes
   the shape as ordinary received law and records the clarification as owed.
@@ -332,7 +340,8 @@ Each is a consumer the next build will copy, so each is content:
 | the Gift, a round stood, a kept runner job | fair dealing between players is what makes a good judge | 4 |
 | the Broken Promise's debt | a lapse slows you, never silences you; it fades | 4 |
 | *You've found Dave's Bar* | an informed judge has seen where things happen | 1 |
-| the founding grant | discretion used once, in law, by name, with its reason | 7 |
+| an executive bounty | the state asks a person for a task, and the law bounds what it may offer | 7 |
+| your two draw lines | the platform's developer and the content's author earn on their own terms, even when one person | 6 |
 
 ### The screen
 
@@ -358,7 +367,8 @@ account page gains *Link GitLab*. No other screen changes.
    diegetic. **3b. Participation** — the floor tunes every number; the Consumer House adopts tropes.
 4. **Values** — draw blind, Play conduct-only, nothing subtracts, debt never touches the floor, Play private.
 5. **Continuity** — epoch-free; it reads records, not objects.
-6. **Economy** — a fixed pool: a growing game does not inflate Make; lapse is never redistributed.
+6. **Economy** — a rate per unit of play: Make grows with real play, authors are not competing for a fixed pie, and
+   an incumbent reviewing a newcomer's work loses nothing by approving it.
 7. **Governance** — every award names its clause and act; recusal is measured, never declared; the double majority keeps a
    few heavyweights from passing what most laborers oppose.
 
@@ -383,8 +393,8 @@ owner's Compact character O, staged with a GitLab link.
 | 10 | The court reverses C's resolution — a reversal line cites the bounty | staged | staged |
 | 11 | Players spend buckets in the bar and lounge; the week is **closed by a wizard tool** — O's draw line; `standing receipt` splits by path, law to content, no player named | staged | staged |
 | 12 | A pack row authored by an unlinked git identity — its credit **held for an unlinked author** on the receipt; `standing --held` | staged | staged |
-| 13 | A week of bounties past 2,000 — every bounty paid at its scale, shown | staged | staged |
-| 14 | The PM's award past the allowance share — refused with what's left | instant | player |
+| 13 | The executive posts a bounty paying Make and zorkmids; B takes it, it settles — B's Make line and zorkmids, on the award log | short | player |
+| 14 | The PM's merit award — refused, the allowance cap is 0 | instant | player |
 | 15 | `config set labor.bucketSeconds 300` — refused, citing the provision; `standing terms play` shows Schedule C | instant | player |
 | 16 | A Labor House vote: yea by standing, nay by head — fails; the count line shows both tests | staged | staged |
 | 17 | B tries `standing receipt` on A's Play line — refused | instant | player |
@@ -396,7 +406,7 @@ owner's Compact character O, staged with a GitLab link.
 |---|---|---|
 | S1 | A real week closes on its own — draw and the statutory awards written without a wizard | span |
 | S2 | Two weeks pass — Make and Play standing and A's debt fade at the half-life | span |
-| S3 | The founding grant pays its second week by itself | span |
+| S3 | A second real week — both draw lines written again with no one acting | span |
 
 ## Acceptance criteria
 
@@ -416,7 +426,6 @@ owner's Compact character O, staged with a GitLab link.
 
 ## For the owner — open before `/plan`
 
-1. **The allowance share** — leave the split at 70/20/10 with allowances lapsing unused (my pick), or write 80/20/0?
 3. **Recusal before ratification** — labor-standing § 9c says the conflict rules *"apply in full at ratification"*. Do they
    bind at alpha (the owner recused on the content share's votes, where his stake is ~99%), or only from ratification?
 4. **Zorkmid wages for state seats** — my lean: 0 until there are taxes; the bounty is their pay.

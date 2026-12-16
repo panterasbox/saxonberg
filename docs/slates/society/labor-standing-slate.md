@@ -666,7 +666,7 @@ use* — [publication-slate](../platform/publication-slate.md)): **the content s
 frontier place or sword credit you, law or no law; **the law share is for law-bound code**; an outlaw with a better idea
 **proposes the law** that would make it standard, then builds to it.
 
-### ⭐⭐ The pool and its split (2026-12-12) **[DECIDED — the owner: *"yes write it up"*]**
+### ⭐⭐ The pool and its split (2026-12-12) **[SUPERSEDED 2026-12-16 — § *Make is a rate per unit of play*]**
 
 Already ruled: **one labor pool per period, split among the faucets by law** (standing-mint Part 11), and awards as **a share
 of the period's labor standing, not a fixed number** — scale-invariant ([separation-of-powers-slate](./separation-of-powers-slate.md)
@@ -694,6 +694,34 @@ underpaid?* is one amendment):
    **spreads it over a stated number of weeks**: drawn from the pool, visible on every week's receipts, never minted outside it.
 5. **At alpha** — draw is all the owner's; the mods' bounties from the statutory share; the PM's bonus and the founding grant
    amortized there; allowances are the PM's merit awards.
+
+### ⭐⭐⭐ Make is a rate per unit of play — content and code on their own terms (2026-12-16) **[DECIDED — the owner: *"yes model B, separate lines"*]**
+
+**Supersedes § *The pool and its split*** (the fixed weekly pool P and its 70/20/10 split). The owner: *"we need to allow for
+some inflation of make standing"* — and *"there's a split between what I get as a core code author … but then there's the
+content that someone is creating with that code … each needs to earn on their own terms."*
+
+Three models were weighed (requirements, *standing-make-play*): **A** a fixed pool (zero-sum among authors), **B** a rate per
+unit of play, **C** a pool per active member. **B is chosen:**
+
+1. **Each player-bucket of real activity mints at fixed rates**, set in law: so much to **the content it touched** (the place
+   and the things used — the instance; by presence), and so much to **the clauses that ran** (the code that enforces them; by
+   clause weight, laws-per-execution). **Neither comes out of the other** — the 75/25 split of one unit is gone.
+2. **Two lines a week** for an author who is both: *draw as content author* and *draw as developer* — even when one person.
+3. **Why B** — lens 7: under a fixed pool every reviewer of new content loses by approving it (at alpha the founder is the
+   only author and the only reviewer); under B an incumbent loses nothing to a newcomer. Lens 6: pay follows play that was
+   really there; authors cooperate rather than compete for a fixed pie. And it matches Play — both chambers are per-act
+   rates, each house sized within itself.
+4. **What B costs** — farming play mints Make; the guards are Play's: activity from real accounts other than the author's,
+   nothing between one account's characters, buckets per player, sham play is the court's.
+5. **Statutory awards are fixed amounts with per-person caps** — no share, nothing scaled down in a busy week. The **allowance
+   cap** is a weekly number in law — **0 at alpha** (no discretionary standing).
+6. **Decay still bounds every stock** — standing settles near recent inflow × half-life ÷ ln 2, so growth never piles up.
+7. **What earns as code** — only code bound to a clause, wherever it lives (`/lib` or a pack's `src/`); plumbing that
+   enforces no law earns through fixes, not draw. Rows — places, things, recipes, wiki pages — are content.
+
+**Starting values (received law):** content 10 per player-bucket; code 3 per player-bucket that ran a verified clause, split
+by clause weight. **Altitude:** per-play rates, two lines, no pool — **invariant** in shape; the rates — **legal parameters**.
 
 ### ⭐⭐ Conflict rules for law-writers (2026-12-12) **[DECIDED — the owner: *"write it up"*]**
 
