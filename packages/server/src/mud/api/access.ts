@@ -28,6 +28,7 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal, RefusalFacts } from '../lib/errors';
+import type { TokenScope } from '../lib/identity/AccessToken';
 import type { ParcelOwner } from '../lib/parcel/ParcelRecord';
 import type { PrivacyKind } from '../lib/social/Privacy';
 import { AccessLogic } from '../platform/idea/api/AccessLogic';
@@ -440,10 +441,39 @@ export class AccessApi {
       return `${sourceLogical} is TypeScript, and authoring code asks for the wizard axis`;
     }
     const slice = await AccessApi.resolveSourceFolderZone(sourceLogical);
-    if (!(await AccessApi.can(actor, action, slice))) {
-      return `you hold no title over ${sourceLogical}`;
-    }
-    return null;
+    if (await AccessApi.can(actor, action, slice)) return null;
+    // ⭐ A file under a namespace is titled by its NAMESPACE path:
+    // `/server/src/mud/world/lounge/place/Bar.ts` and a
+    // pack's `src/` file both read as `/world/…`, and title over that path
+    // is the covering parcel's, as for the document tree. The slice walk
+    // above starts from the sandbox display path, which no template row
+    // ever sits at, and needs a FolderZone the venues no longer are — so
+    // without this rung no title anywhere admitted a code write. A file
+    // under no namespace (a pack's content YAML) keeps the walk alone.
+    const { SourceTreeApi } = await import('./source-tree');
+    const { ModuleApi } = await import('./module');
+    const absolute = SourceTreeApi.resolvePath('/', sourceLogical, { home: '/' });
+    const namespacePath = ModuleApi.moduleIdOfUrl(absolute);
+    const underNamespace = namespacePath !== absolute.replace(/\.(ts|tsx|js|mjs|cjs)$/, '');
+    if (underNamespace && (await AccessApi.canAtPath(actor, 'write-source', namespacePath))) return null;
+    return `you hold no title over ${sourceLogical}`;
+  }
+
+  /**
+   * ⭐ **May the agent acting do `need` at `path`?** (the MCP build, D5) —
+   * `null` when no access token is acting, or when the token allows it;
+   * else the `Refusal` that says why: the token lacks the scope
+   * (`token-scope-<tree>`) or `path` is outside its extent
+   * (`token-extent-path`). `need` null asks the extent alone (a read).
+   *
+   * Asked FIRST by each tree's write funnel and by the CMS read gate; the
+   * character's own gates run after it, unchanged — ⚖ a token adds no
+   * trust, it only narrows. The same funnels serve an in-game writer
+   * reached through `run`, so `run` does not get around a missing write
+   * scope.
+   */
+  public static agentRefusal(need: TokenScope | null, path: string): Refusal | null {
+    return logic().agentRefusal(need, path);
   }
 
   /**

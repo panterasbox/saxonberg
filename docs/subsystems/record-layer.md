@@ -41,6 +41,15 @@ because every guest is a NEW owner key, the per-owner window that bounds
 everyone else would never bound them. That is an unbounded set of small
 leaks rather than a bounded one.
 
+⭐ **A frame tagged `record:never` is delivered and never stored** (the
+MCP build, D10). `RecordLogic` skips it beside the guest skip, so it is
+never in `recall`, a scrollback reload or another device's backfill. One
+producer uses it: the line of `token issue` that shows an access token's
+secret, which is shown once and kept nowhere
+([access-tokens.md](./access-tokens.md)). The tag is in `MessageApi`'s
+tag table (`MessageApi.Tags.Record.Never`). Rodney's `rodney token` line
+does not carry it yet (its `tell` takes no tags; a deferred seam).
+
 ### ⚠⚠ The write is off the render hot path
 
 `RecordApi.record` is **synchronous, allocation-cheap and does no I/O**:

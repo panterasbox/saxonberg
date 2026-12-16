@@ -18,6 +18,7 @@ import { AppApi } from '../../../api/app';
 import { PersistApi } from '../../../api/persist';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { Mml } from '../../../api/mml';
+import { MessageApi } from '../../../api/message';
 
 const RecordApiCallers = SecurityPolicies.FromModule('/api/record#RecordApi');
 
@@ -265,6 +266,8 @@ export class RecordLogic extends ApiLogic {
      * would still have paid for the rows.
      */
     if (!frame.body || !frame.body.trim()) return;
+    // ⭐ A frame tagged never-kept (a secret shown once, D10) is not scrollback.
+    if (frame.tags?.includes(MessageApi.Tags.Record.Never)) return;
     const now = Date.now();
     const prev = this.lastSeq.get(owner) ?? 0;
     const seq = now > prev ? now : prev + 1;

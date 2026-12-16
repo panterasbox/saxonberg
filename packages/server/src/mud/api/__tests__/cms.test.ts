@@ -31,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { CmsApi, CmsError } from '../cms';
 import { CmsLogic } from '../../platform/idea/api/CmsLogic';
 import { TemplateApi } from '../template';
+import { SourceTreeApi } from '../source-tree';
 import { HotReloadApi } from '../hot-reload';
 import { AccessApi } from '../access';
 import { ExecutionContextApi } from '../execution-context';
@@ -44,8 +45,21 @@ import {
   Collections,
 } from '../../../backend/PersistenceManager';
 import type { Stuff } from '../../lib/stuff/Stuff';
+import { CMS_ABSENT_VERSION } from '@saxonberg/types';
+import type { CmsBackend, CmsWriteResult } from '@saxonberg/types';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+
+/** A write that names the version a `stat` reports now (mcp D8) — the
+ *  shape every pre-version test here meant. */
+async function writeAt(
+  backend: CmsBackend,
+  at: string,
+  body: string
+): Promise<CmsWriteResult> {
+  const { version } = await CmsApi.stat(backend, at);
+  return CmsApi.write(backend, at, body, version ?? CMS_ABSENT_VERSION);
+}
 const SANDBOX_ROOT = findPackagesRoot(HERE);
 
 /** A stand-in acting principal. Its identity is irrelevant — the access
@@ -226,7 +240,7 @@ describe('CmsApi — content backend', () => {
       .spyOn(TemplateApi, 'restoreFromTemplate')
       .mockResolvedValue(undefined);
 
-    const out = await CmsApi.write(
+    const out = await writeAt(
       'content',
       '/cmstest/alpha',
       JSON.stringify({ hp: 99 })
@@ -244,14 +258,14 @@ describe('CmsApi — content backend', () => {
   it('write with malformed JSON throws CmsError(invalid)', async () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
     await expect(
-      CmsApi.write('content', '/cmstest/alpha', '{ not json')
+      writeAt('content', '/cmstest/alpha', '{ not json')
     ).rejects.toMatchObject({ code: 'invalid' });
   });
 
   it('write rejects an unresolvable brain path (behavior save-gate)', async () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
     await expect(
-      CmsApi.write(
+      writeAt(
         'content',
         '/cmstest/alpha',
         JSON.stringify({
@@ -267,7 +281,7 @@ describe('CmsApi — content backend', () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
     vi.spyOn(AccessApi, 'canMutateZone').mockResolvedValue(true);
     vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
-    const out = await CmsApi.write(
+    const out = await writeAt(
       'content',
       '/cmstest/alpha',
       JSON.stringify({
@@ -282,7 +296,7 @@ describe('CmsApi — content backend', () => {
   it('write rejects a dialogue tree with a dangling node target', async () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
     await expect(
-      CmsApi.write(
+      writeAt(
         'content',
         '/cmstest/alpha',
         JSON.stringify({
@@ -306,7 +320,7 @@ describe('CmsApi — content backend', () => {
   it('write rejects a dialogue tree with an unknown effect verb', async () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
     await expect(
-      CmsApi.write(
+      writeAt(
         'content',
         '/cmstest/alpha',
         JSON.stringify({
@@ -336,7 +350,7 @@ describe('CmsApi — content backend', () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
     vi.spyOn(AccessApi, 'canMutateZone').mockResolvedValue(true);
     vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
-    const out = await CmsApi.write(
+    const out = await writeAt(
       'content',
       '/cmstest/alpha',
       JSON.stringify({
@@ -366,7 +380,7 @@ describe('CmsApi — content backend', () => {
   it('write to a missing template throws CmsError(not-found)', async () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
     await expect(
-      CmsApi.write('content', '/cmstest/nope', JSON.stringify({ hp: 1 }))
+      writeAt('content', '/cmstest/nope', JSON.stringify({ hp: 1 }))
     ).rejects.toMatchObject({ code: 'not-found' });
   });
 
@@ -377,7 +391,7 @@ describe('CmsApi — content backend', () => {
     // title (money-sweep W8: a kind's row, e.g. coin) — deny that too.
     vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
     await expect(
-      CmsApi.write('content', '/cmstest/alpha', JSON.stringify({ hp: 1 }))
+      writeAt('content', '/cmstest/alpha', JSON.stringify({ hp: 1 }))
     ).rejects.toBeInstanceOf(CmsError);
   });
 
@@ -513,7 +527,7 @@ describe('CmsApi — source backend', () => {
       .spyOn(HotReloadApi, 'reload')
       .mockResolvedValue(undefined);
 
-    const out = await CmsApi.write(
+    const out = await writeAt(
       'source',
       `${tempLogical}/new.ts`,
       'export const y = 2;'
@@ -532,7 +546,7 @@ describe('CmsApi — source backend', () => {
       new Error('compile boom')
     );
 
-    const out = await CmsApi.write(
+    const out = await writeAt(
       'source',
       `${tempLogical}/bad.ts`,
       'syntax((('
@@ -548,8 +562,288 @@ describe('CmsApi — source backend', () => {
   it('write by a non-developer throws CmsError(denied)', async () => {
     vi.spyOn(AccessApi, 'isWizard').mockResolvedValue(false);
     await expect(
-      CmsApi.write('source', `${tempLogical}/x.ts`, 'export {}')
+      writeAt('source', `${tempLogical}/x.ts`, 'export {}')
     ).rejects.toMatchObject({ code: 'denied' });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// ⭐ Versions (mcp D8) and the content row as YAML (mcp D14)
+// ---------------------------------------------------------------------------
+
+/** Settle two promises and say which way each went. */
+async function race2<T>(a: Promise<T>, b: Promise<T>): Promise<PromiseSettledResult<T>[]> {
+  return Promise.allSettled([a, b]);
+}
+
+describe('⭐ CmsApi — versions on the content backend', () => {
+  let store: Doc[];
+
+  beforeEach(() => {
+    StuffApi.clearAll();
+    vi.spyOn(ExecutionContextApi, 'getActingAuthor').mockReturnValue(ACTOR);
+    vi.spyOn(ExecutionContextApi, 'getActor').mockReturnValue(ACTOR);
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
+    vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
+    vi.spyOn(AccessApi, 'canMutateZone').mockResolvedValue(true);
+    vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
+    store = installInMemoryStore([
+      { path: '/vtest', class: ZONE_CLASS, data: {} },
+      { path: '/vtest/row', class: LEAF_CLASS, data: { hp: 1, keywords: ['a', 'b'] } },
+    ]);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  it('read, stat and listTree report one version — a 12-hex fingerprint', async () => {
+    const read = await CmsApi.read('content', '/vtest/row');
+    expect(read.version).toMatch(/^[0-9a-f]{12}$/);
+    expect((await CmsApi.stat('content', '/vtest/row')).version).toBe(read.version);
+    const listed = (await CmsApi.listTree('content', '/vtest')).entries.find(
+      (e) => e.path === '/vtest/row'
+    );
+    expect(listed?.version).toBe(read.version);
+    expect((await CmsApi.stat('content', '/vtest/none')).version).toBe(CMS_ABSENT_VERSION);
+  });
+
+  it('read → write passes and returns a new version; the old one is then stale', async () => {
+    const { version: v1 } = await CmsApi.read('content', '/vtest/row');
+    const out = await CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 2 }), v1);
+    expect(out.version).toMatch(/^[0-9a-f]{12}$/);
+    expect(out.version).not.toBe(v1);
+    expect((await CmsApi.read('content', '/vtest/row')).version).toBe(out.version);
+    await expect(
+      CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 3 }), v1)
+    ).rejects.toMatchObject({
+      code: 'stale',
+      version: out.version,
+      message: `Not saved: changed since you read it (now version ${out.version}). Read it again.`,
+    });
+    expect(store.find((d) => d.path === '/vtest/row')?.data).toEqual({ hp: 2 });
+  });
+
+  it('a write by another door between read and write is stale', async () => {
+    const { version } = await CmsApi.read('content', '/vtest/row');
+    await TemplateApi.saveTemplate('/vtest/row', { class: LEAF_CLASS, data: { hp: 7 } });
+    await expect(
+      CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 8 }), version)
+    ).rejects.toMatchObject({ code: 'stale' });
+    expect(store.find((d) => d.path === '/vtest/row')?.data).toEqual({ hp: 7 });
+  });
+
+  it('two concurrent writes naming one version — exactly one lands', async () => {
+    const { version } = await CmsApi.read('content', '/vtest/row');
+    const settled = await race2(
+      CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 10 }), version),
+      CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 20 }), version)
+    );
+    expect(settled.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
+    const lost = settled.find((s) => s.status === 'rejected') as PromiseRejectedResult;
+    expect(lost.reason).toMatchObject({ code: 'stale' });
+  });
+
+  it('a new path: the absent version creates (YAML); any other is stale', async () => {
+    const row = `class: ${LEAF_CLASS}\ndata:\n  hp: 5\n`;
+    await expect(
+      CmsApi.write('content', '/vtest/fresh', row, 'abcdefabcdef', 'yaml')
+    ).rejects.toMatchObject({ code: 'stale', version: CMS_ABSENT_VERSION });
+    const out = await CmsApi.write('content', '/vtest/fresh', row, CMS_ABSENT_VERSION, 'yaml');
+    expect(out.version).toMatch(/^[0-9a-f]{12}$/);
+    const stored = store.find((d) => d.path === '/vtest/fresh');
+    expect(stored?.class).toBe(LEAF_CLASS);
+    expect(stored?.data).toEqual({ hp: 5 });
+    // ...and the absent version is now stale there.
+    await expect(
+      CmsApi.write('content', '/vtest/fresh', row, CMS_ABSENT_VERSION, 'yaml')
+    ).rejects.toMatchObject({ code: 'stale', version: out.version });
+  });
+
+  it('the JSON form cannot create — it names no class', async () => {
+    await expect(
+      CmsApi.write('content', '/vtest/fresh', JSON.stringify({ hp: 1 }), CMS_ABSENT_VERSION)
+    ).rejects.toMatchObject({ code: 'not-found' });
+  });
+
+  it('a YAML create is the create door\'s, under its title gate', async () => {
+    vi.spyOn(AccessApi, 'canAtPath').mockImplementation(
+      async (_s, action) => action === 'read'
+    );
+    await expect(
+      CmsApi.write('content', '/vtest/fresh', `class: ${LEAF_CLASS}\ndata: {}\n`, CMS_ABSENT_VERSION, 'yaml')
+    ).rejects.toMatchObject({ code: 'denied' });
+    expect(store.find((d) => d.path === '/vtest/fresh')).toBeUndefined();
+  });
+
+  // ---- the row form ----
+
+  it('a YAML read is the row as an author writes it, and parses back to the stored row', async () => {
+    const read = await CmsApi.read('content', '/vtest/row', 'yaml');
+    expect(read.form).toBe('yaml');
+    expect(read.language).toBe('yaml');
+    expect(read.body.startsWith('class: ')).toBe(true);
+    expect(SourceTreeApi.parseYaml(read.body)).toEqual({
+      class: LEAF_CLASS,
+      data: { hp: 1, keywords: ['a', 'b'] },
+    });
+  });
+
+  it('both forms report one version', async () => {
+    const json = await CmsApi.read('content', '/vtest/row');
+    const yaml = await CmsApi.read('content', '/vtest/row', 'yaml');
+    expect(yaml.version).toBe(json.version);
+  });
+
+  it('a YAML write of the row with new data equals the JSON write of that data', async () => {
+    const { version } = await CmsApi.read('content', '/vtest/row');
+    const viaYaml = await CmsApi.write(
+      'content',
+      '/vtest/row',
+      `class: ${LEAF_CLASS}\ndata:\n  hp: 42\n`,
+      version,
+      'yaml'
+    );
+    const afterYaml = { ...store.find((d) => d.path === '/vtest/row') };
+    // Back to the start, then the same data as JSON.
+    const { version: v2 } = await CmsApi.read('content', '/vtest/row');
+    await CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 1 }), v2);
+    const { version: v3 } = await CmsApi.read('content', '/vtest/row');
+    const viaJson = await CmsApi.write('content', '/vtest/row', JSON.stringify({ hp: 42 }), v3);
+    const afterJson = store.find((d) => d.path === '/vtest/row');
+    expect(afterJson?.class).toBe(afterYaml.class);
+    expect(afterJson?.data).toEqual(afterYaml.data);
+    expect(viaJson.version).toBe(viaYaml.version);
+  });
+
+  it('a YAML write naming another class meets the title gate (the code-trust lockdown: naming code is content)', async () => {
+    const { version } = await CmsApi.read('content', '/vtest/row');
+    const renamed = `class: ${ZONE_CLASS}\ndata:\n  hp: 1\n`;
+    vi.spyOn(AccessApi, 'can').mockResolvedValue(false);
+    vi.spyOn(AccessApi, 'canMutateZone').mockResolvedValue(false);
+    await expect(
+      CmsApi.write('content', '/vtest/row', renamed, version, 'yaml')
+    ).rejects.toMatchObject({ code: 'denied' });
+    expect(store.find((d) => d.path === '/vtest/row')?.class).toBe(LEAF_CLASS);
+    // With title, the class is the author's to name.
+    vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
+    await CmsApi.write('content', '/vtest/row', renamed, version, 'yaml');
+    expect(store.find((d) => d.path === '/vtest/row')?.class).toBe(ZONE_CLASS);
+  });
+
+  it('a YAML create without title is denied before any class is loaded', async () => {
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
+    const load = vi.spyOn(StuffApi, 'loadClassByPath');
+    await expect(
+      CmsApi.write('content', '/vtest/new-row', 'class: /platform/place/NoSuchClass\ndata: {}\n', CMS_ABSENT_VERSION, 'yaml')
+    ).rejects.toMatchObject({ code: 'denied' });
+    expect(load).not.toHaveBeenCalled();
+    expect(store.find((d) => d.path === '/vtest/new-row')).toBeUndefined();
+  });
+
+  it('a YAML write naming a class that does not load is invalid, and nothing is saved', async () => {
+    const { version } = await CmsApi.read('content', '/vtest/row');
+    await expect(
+      CmsApi.write('content', '/vtest/row', 'class: /platform/place/NoSuchClass\ndata: {}\n', version, 'yaml')
+    ).rejects.toMatchObject({ code: 'invalid', message: 'there is no class /platform/place/NoSuchClass' });
+    expect(store.find((d) => d.path === '/vtest/row')?.class).toBe(LEAF_CLASS);
+    await expect(
+      CmsApi.write('content', '/vtest/new-row', 'class: /platform/place/NoSuchClass\ndata: {}\n', CMS_ABSENT_VERSION, 'yaml')
+    ).rejects.toMatchObject({ code: 'invalid' });
+    expect(store.find((d) => d.path === '/vtest/new-row')).toBeUndefined();
+  });
+
+  it('a YAML body that is not a row is invalid', async () => {
+    const { version } = await CmsApi.read('content', '/vtest/row');
+    await expect(
+      CmsApi.write('content', '/vtest/row', `class: ${LEAF_CLASS}\npath: /x\ndata: {}\n`, version, 'yaml')
+    ).rejects.toMatchObject({ code: 'invalid' });
+    await expect(
+      CmsApi.write('content', '/vtest/row', '- a\n- b\n', version, 'yaml')
+    ).rejects.toMatchObject({ code: 'invalid' });
+  });
+});
+
+describe('⭐ CmsApi — versions on the source backend', () => {
+  let tempDir: string;
+  let tempLogical: string;
+
+  beforeEach(async () => {
+    StuffApi.clearAll();
+    vi.spyOn(ExecutionContextApi, 'getActingAuthor').mockReturnValue(ACTOR);
+    vi.spyOn(ExecutionContextApi, 'getActor').mockReturnValue(ACTOR);
+    vi.spyOn(AccessApi, 'isWizard').mockResolvedValue(true);
+    vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
+    vi.spyOn(AccessApi, 'resolveSourceFolderZone').mockResolvedValue(null);
+    vi.spyOn(HotReloadApi, 'reload').mockResolvedValue(undefined);
+    const name = `.tmp-cms-v-${Date.now()}`;
+    tempDir = path.join(SANDBOX_ROOT, 'server', 'src', 'mud', name);
+    await fs.mkdir(tempDir, { recursive: true });
+    tempLogical = `/${name}`;
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+    await fs.rm(tempDir, { recursive: true, force: true });
+  });
+
+  it('read → write passes with a new version; the old one is stale', async () => {
+    await fs.writeFile(path.join(tempDir, 'a.txt'), 'one');
+    const at = `${tempLogical}/a.txt`;
+    const { version: v1 } = await CmsApi.read('source', at);
+    const listed = (await CmsApi.listTree('source', tempLogical)).entries.find((e) => e.name === 'a.txt');
+    expect(listed?.version).toBe(v1);
+    const out = await CmsApi.write('source', at, 'two', v1);
+    expect(out.version).not.toBe(v1);
+    await expect(CmsApi.write('source', at, 'three', v1)).rejects.toMatchObject({
+      code: 'stale',
+      version: out.version,
+    });
+    expect(await fs.readFile(path.join(tempDir, 'a.txt'), 'utf8')).toBe('two');
+  });
+
+  it('a direct file write between read and write is stale', async () => {
+    await fs.writeFile(path.join(tempDir, 'a.txt'), 'one');
+    const at = `${tempLogical}/a.txt`;
+    const { version } = await CmsApi.read('source', at);
+    await fs.writeFile(path.join(tempDir, 'a.txt'), 'by hand');
+    await expect(CmsApi.write('source', at, 'mine', version)).rejects.toMatchObject({ code: 'stale' });
+    expect(await fs.readFile(path.join(tempDir, 'a.txt'), 'utf8')).toBe('by hand');
+  });
+
+  it('two concurrent writes naming one version — exactly one lands', async () => {
+    await fs.writeFile(path.join(tempDir, 'a.txt'), 'one');
+    const at = `${tempLogical}/a.txt`;
+    const { version } = await CmsApi.read('source', at);
+    const settled = await race2(
+      CmsApi.write('source', at, 'left', version),
+      CmsApi.write('source', at, 'right', version)
+    );
+    expect(settled.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
+  });
+
+  it('two spellings of one file share one section — exactly one of two concurrent writes lands', async () => {
+    await fs.writeFile(path.join(tempDir, 'a.txt'), 'one');
+    const at = `${tempLogical}/a.txt`;
+    const { version } = await CmsApi.read('source', at);
+    const settled = await race2(
+      CmsApi.write('source', at, 'left', version),
+      CmsApi.write('source', `${tempLogical}/./sub/../a.txt`, 'right', version)
+    );
+    expect(settled.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
+  });
+
+  it('a new path: the absent version creates; any other is stale', async () => {
+    const at = `${tempLogical}/new.txt`;
+    expect((await CmsApi.stat('source', at)).version).toBe(CMS_ABSENT_VERSION);
+    await expect(CmsApi.write('source', at, 'x', 'abcdefabcdef')).rejects.toMatchObject({
+      code: 'stale',
+      version: CMS_ABSENT_VERSION,
+    });
+    const out = await CmsApi.write('source', at, 'x', CMS_ABSENT_VERSION);
+    expect(out.version).toBe((await CmsApi.stat('source', at)).version);
   });
 });
 

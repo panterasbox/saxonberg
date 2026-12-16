@@ -196,6 +196,11 @@ async function onlyReadable(docs: StoredDocument[]): Promise<StoredDocument[]> {
  */
 async function readGated(path: string): Promise<StoredDocument | null> {
   const doc = await readImpl(path);
+  // ⭐ An access token's record is its transport's alone, by exact path too:
+  // it names whom a token acts as. Its logic reads it through
+  // `accessTokenAt`; every other reader is refused, whatever the branch's
+  // readers say.
+  if (doc !== null && kindNamed(doc.getKind())?.filedBy() === 'access-token') throw readDenied(path);
   if (doc !== null && readsRegardless(doc, true)) return doc;
   if (!(await AccessApi.mayRead(path))) throw readDenied(path);
   return doc;
@@ -832,6 +837,114 @@ async function deleteStreamTokenImpl(hash: string): Promise<boolean> {
   return true;
 }
 
+/** The branch every access token lives under (the MCP build, D1). */
+const ACCESS_TOKENS_BRANCH = '/platform/access-tokens';
+
+/** The document kind an access token is stored as. */
+const ACCESS_TOKEN_KIND = 'access-token';
+
+/** What an access token's record holds — the transport's typed fields. */
+export interface AccessTokenFiling {
+  playerId: string;
+  userId: string;
+  name: string;
+  scopes: readonly string[];
+  extent: string | null;
+  issuedAt: number;
+  expiresAt: number;
+}
+
+/** An access token's document path — `null` for anything that is not a sha256 hex. */
+function accessTokenPath(hash: string): string | null {
+  return /^[0-9a-f]{64}$/.test(hash) ? `${ACCESS_TOKENS_BRANCH}/${hash}` : null;
+}
+
+/**
+ * ⚠⚠ **The access-token transport** (the MCP build, D1, P24) — the access
+ * token logic, filing its own book, and nothing else.
+ *
+ * The door has only the raw secret: it hashes it and READS the path, so the
+ * record cannot live on the person's own branch, and no person may hold
+ * the pen on `/platform/access-tokens/` (they could file a grant naming
+ * somebody else). Rails, all structural: the Api face is gated to
+ * `AccessTokenLogic`, the path is pinned to a sha256 hex under the branch,
+ * the kind is pinned, the fields are typed, and filing INSERTS — a path
+ * already filed is a defect, never an overwrite. Every token is marked to
+ * go with the account it names at the nightly reset.
+ */
+async function fileAccessTokenImpl(hash: string, record: AccessTokenFiling): Promise<void> {
+  const path = accessTokenPath(hash);
+  if (!path) throw new Error('DocumentApi.fileAccessToken: not a sha256 hex');
+  if (record.playerId.length === 0) throw new Error('DocumentApi.fileAccessToken: no player');
+  const existing = await StoredDocument.findByPath(path);
+  if (existing) throw new Error('DocumentApi.fileAccessToken: that token is already filed');
+  await writeDocument({
+    kind: ACCESS_TOKEN_KIND,
+    path,
+    owner: ACCESS_TOKENS_BRANCH,
+    data: {
+      playerId: record.playerId,
+      userId: record.userId,
+      name: record.name,
+      scopes: [...record.scopes],
+      ...(record.extent !== null ? { extent: record.extent } : {}),
+      issuedAt: record.issuedAt,
+      expiresAt: record.expiresAt,
+      wipedWithAccounts: true,
+    },
+    by: 'access-token',
+    existing: null,
+  });
+}
+
+/**
+ * One stamp on a filed access token (P24): when it was last used (the
+ * door, at most once a minute) or when it was revoked (`token revoke`).
+ */
+export interface AccessTokenStamp {
+  field: 'lastUsedAt' | 'revokedAt';
+  at: number;
+}
+
+/**
+ * ⚠⚠ Stamp ONE field on a filed token (P24). Read inside the funnel;
+ * nothing else on the record changes. Stamps on one token run one at a
+ * time (`DocumentLogic.stampAccessToken`), so each reads what the last
+ * wrote. ⭐ A revoked token stays revoked: `last used` is never written
+ * over a record that carries `revokedAt`. Whether a token was there.
+ */
+async function stampAccessTokenImpl(hash: string, stamp: AccessTokenStamp): Promise<boolean> {
+  const path = accessTokenPath(hash);
+  if (!path) return false;
+  const existing = await StoredDocument.findByPath(path);
+  if (!existing || existing.getKind() !== ACCESS_TOKEN_KIND) return false;
+  const data = existing.getData();
+  if (stamp.field === 'lastUsedAt' && typeof data.revokedAt === 'number') return true;
+  await writeDocument({
+    kind: ACCESS_TOKEN_KIND,
+    path,
+    owner: ACCESS_TOKENS_BRANCH,
+    data: { ...data, [stamp.field]: stamp.at },
+    by: 'access-token',
+    existing,
+  });
+  return true;
+}
+
+/** One filed token by its id (the hash) — the transport's own exact-path read. */
+async function accessTokenAtImpl(hash: string): Promise<StoredDocument | null> {
+  const path = accessTokenPath(hash);
+  if (!path) return null;
+  const doc = await readImpl(path);
+  return doc !== null && doc.getKind() === ACCESS_TOKEN_KIND ? doc : null;
+}
+
+/** Every token filed for one character — a key read on the card, never listed. */
+async function accessTokensOfImpl(playerId: string): Promise<StoredDocument[]> {
+  if (playerId.length === 0) return [];
+  return findByKeyImpl(ACCESS_TOKEN_KIND, 'playerId', { eq: playerId });
+}
+
 /** The document kind a program is stored under (stream arrival D10). */
 const PROGRAM_KIND = 'program';
 
@@ -1287,6 +1400,19 @@ async function enactLawImpl(billPath: string, kind: string): Promise<string> {
   return target;
 }
 
+/**
+ * ⭐ The document tree's agent gate (the MCP build, D5): through an access
+ * token, the plain save and delete write only with `write:document` and
+ * inside the token's extent. Throws the token's refusal; a hand passes.
+ * ⚠ Asked by the plain `save`/`delete` only — never the filing transports:
+ * a release an office files through `run` is the office's act, not
+ * authoring a document.
+ */
+function agentGate(path: string): void {
+  const refused = AccessApi.agentRefusal('write:document', path);
+  if (refused !== null) throw refused;
+}
+
 async function saveImpl(
   path: string,
   kind: string,
@@ -1647,6 +1773,9 @@ async function shownOnImpl(
  */
 @Unshadowable
 export class DocumentLogic extends ApiLogic {
+  /** The stamp in flight per access token — the serial section its stamps share. */
+  private accessTokenStamps: Map<string, Promise<void>> = new Map();
+
   /** See {@link DocumentApi.checkMeaning}. */
   @CallSecurity(DocumentApiCallers)
   public checkMeaning(kind: DocumentKind, data: Record<string, unknown>, path: string): Promise<void> {
@@ -1710,6 +1839,9 @@ export class DocumentLogic extends ApiLogic {
   /** See {@link DocumentApi.listOfKind}. */
   @CallSecurity(DocumentApiCallers)
   public async listOfKind(kind: string): Promise<StoredDocument[]> {
+    // ⭐ A secret kind is never listed (P23): its documents are read by
+    // their exact path, or by the one transport that keeps them.
+    if (kindNamed(kind)?.isSecret() === true) return [];
     return onlyReadable(await listOfKindImpl(kind));
   }
 
@@ -1720,6 +1852,8 @@ export class DocumentLogic extends ApiLogic {
     key: string,
     q: DocumentKeyQuery = {},
   ): Promise<StoredDocument[]> {
+    // ⭐ A secret kind is never found by its card from outside (P23).
+    if (kindNamed(kind)?.isSecret() === true) return [];
     return onlyReadable(await findByKeyImpl(kind, key, q));
   }
 
@@ -1827,6 +1961,47 @@ export class DocumentLogic extends ApiLogic {
     return saveStreamTokenImpl(hash, record);
   }
 
+  /** See {@link DocumentApi.fileAccessToken}. Rails in `fileAccessTokenImpl`. */
+  @CallSecurity(DocumentApiCallers)
+  public async fileAccessToken(hash: string, record: AccessTokenFiling): Promise<void> {
+    return fileAccessTokenImpl(hash, record);
+  }
+
+  /**
+   * See {@link DocumentApi.stampAccessToken}. ⭐ Stamps on one token run one
+   * at a time, each after the last has settled: a stamp reads the whole
+   * record and writes it back, so two at once could each write over the
+   * other's field — a `last used` landing after a revoke would un-revoke.
+   */
+  @CallSecurity(DocumentApiCallers)
+  public async stampAccessToken(hash: string, stamp: AccessTokenStamp): Promise<boolean> {
+    const before = this.accessTokenStamps.get(hash) ?? Promise.resolve();
+    const step = (): Promise<boolean> => stampAccessTokenImpl(hash, stamp);
+    const run = before.then(step, step);
+    const tail = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.accessTokenStamps.set(hash, tail);
+    try {
+      return await run;
+    } finally {
+      if (this.accessTokenStamps.get(hash) === tail) this.accessTokenStamps.delete(hash);
+    }
+  }
+
+  /** See {@link DocumentApi.accessTokenAt}. */
+  @CallSecurity(DocumentApiCallers)
+  public async accessTokenAt(hash: string): Promise<StoredDocument | null> {
+    return accessTokenAtImpl(hash);
+  }
+
+  /** See {@link DocumentApi.accessTokensOf}. */
+  @CallSecurity(DocumentApiCallers)
+  public async accessTokensOf(playerId: string): Promise<StoredDocument[]> {
+    return accessTokensOfImpl(playerId);
+  }
+
   /** See {@link DocumentApi.deleteStreamToken}. */
   @CallSecurity(DocumentApiCallers)
   public async deleteStreamToken(hash: string): Promise<boolean> {
@@ -1909,12 +2084,14 @@ export class DocumentLogic extends ApiLogic {
     kind: string,
     data: Record<string, unknown>,
   ): Promise<void> {
+    agentGate(path);
     return saveImpl(path, kind, data);
   }
 
   /** See {@link DocumentApi.delete}. */
   @CallSecurity(DocumentApiCallers)
   public async delete(path: string): Promise<boolean> {
+    agentGate(path);
     return deleteImpl(path);
   }
 }

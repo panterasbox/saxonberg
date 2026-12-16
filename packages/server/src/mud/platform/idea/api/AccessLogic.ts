@@ -29,6 +29,7 @@ import { DiagnosticApi } from '../../../api/diagnostics';
 import { ModerationApi } from '../../../api/moderation';
 import { EmploymentApi } from '../../../api/employment';
 import { Refusal, type RefusalFacts } from '../../../lib/errors';
+import type { TokenScope } from '../../../lib/identity/AccessToken';
 
 const REGISTRY_PATH = TemplatePaths.accessRegistry;
 
@@ -719,6 +720,12 @@ export class AccessLogic extends ApiLogic {
     if (!reg) return false;
     if (!PlayerApi.isAvatarStuff(subject)) return false;
     return reg.canMutateZone(subject, zone);
+  }
+
+  /** See {@link AccessApi.agentRefusal}. */
+  @CallSecurity(AccessApiCallers)
+  public agentRefusal(need: TokenScope | null, path: string): Refusal | null {
+    return ExecutionContextApi.getActingAgent()?.refusal(need, path) ?? null;
   }
 
   /** See {@link AccessApi.heldExtents}. */

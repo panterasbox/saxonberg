@@ -11,6 +11,7 @@ import { PersistApi } from '../../../api/persist';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { AccessApi } from '../../../api/access';
 import { Refusal } from '../../../lib/errors';
+import { Stuff } from '../../../lib/stuff/Stuff';
 
 const ProvenanceApiCallers = SecurityPolicies.FromModule('/api/provenance#ProvenanceApi'
 );
@@ -21,19 +22,23 @@ function active(): boolean {
 }
 
 /**
- * Derive the authenticated author's durable `templatePath` from the
+ * Derive the authenticated author's durable **identity** path from the
  * dispatched execution context — NEVER from a caller-supplied value. The
  * acting principal (a Command-frame giver, or a REST `runRoot`'s Avatar
  * principal) is resolved by {@link ExecutionContextApi.getActingAuthor}; we
- * accept it only if it carries a durable `templatePath` (a real authoring
- * identity). `null` for an unattributable context (forced / cross-actor /
- * non-avatar principal) → the save proceeds, just unattributed.
+ * accept it only if it is a `Stuff` with a durable identity. `null` for an
+ * unattributable context (forced / cross-actor / non-Stuff principal) → the
+ * save proceeds, just unattributed.
+ *
+ * ⚠ The identity, never the lineage (`getTemplatePath`): every player's
+ * body is cloned from one row, so a lineage key wrote one author for every
+ * player. Every reader already expected an identity.
  */
 function actingAuthorPath(): string | null {
-  const principal = ExecutionContextApi.getActingAuthor() as {
-    getTemplatePath?(): string | null;
-  } | null;
-  return principal?.getTemplatePath?.() ?? null;
+  const principal: unknown = ExecutionContextApi.getActingAuthor();
+  if (!(principal instanceof Stuff)) return null;
+  const identity = principal.getIdentityPath();
+  return identity === null || identity === '' ? null : identity;
 }
 
 /**
@@ -57,6 +62,10 @@ async function recordImpl(fields: AuthoringEventFields): Promise<void> {
   ev.kind = fields.kind ?? 'save';
   ev.at = fields.at ?? WorldClockApi.getNow().rawValue();
   ev.realAt = fields.realAt ?? Date.now();
+  // ⭐ How the act arrived (the MCP build, D4): through an access token, the
+  // row names the token — the hand and the agent are one author, told apart.
+  const agent = ExecutionContextApi.getActingAgent();
+  if (agent !== null) ev.agent = { token: agent.token };
   await ev.save();
 }
 

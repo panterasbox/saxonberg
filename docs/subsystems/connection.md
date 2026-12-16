@@ -308,6 +308,28 @@ stream arrival; boot warns if it is still set). A bad,
 revoked or wrong-scope token is a 401 — never a fallback to a shared
 feed. See [livestream.md § Tokens and the two doors](./livestream.md).
 
+⭐ **A personal access token signs in as its character** (the MCP build,
+D6–D7). Before the session check, `handleUpgrade` reads an
+`Authorization: Bearer <secret>` header. Any valid token
+(`AccessTokenApi.admit`: known, not revoked, not expired, the account not
+banned) is accepted; anything else is a 401 — never a fall-through to the
+cookie. The token is fixed on the `Interactive` when it is built
+(`ConnectOptions.grant`; there is no setter), and `Login.enter` goes
+**straight to the token's character** with no roster: an absent body is stood
+up and the room sees it arrive, a body a browser already plays gains a second
+connection. On that connection:
+
+- only `command`, `prompt-response`, `prompt-cancel` and `ping` are taken;
+  any other message is refused *takes commands only*;
+- `handleCommand` admits every command again (`AccessTokenApi.readmit`: the
+  `run` scope, revoked, expired), holds it to the token's extent by where
+  the body **stands** (`Stuff.standsWithin`), and runs it under a root
+  **marked** with the token; a refusal is said to that connection only;
+- a command sent before the body's `session.link` welcome finds no connection
+  and is dropped, so a program waits for that frame.
+
+See [access-tokens.md](./access-tokens.md).
+
 The `WebSocketServer` is configured with `noServer: true` and
 `maxPayload: 50MB` (`WebSocketService.ts:44-48`). `ws` does not bind
 its own listener; the manual `upgrade` interception is what lets
@@ -863,6 +885,14 @@ ws 'close' (code) → Backend.handleWebSocketClose(socketId, code)
                        └─ interactivesBySocketId.delete(socketId)
 ```
 
+⭐ **The leave rule for a token connection** (the MCP build, D7): its close
+is **always a deliberate leave**, whatever the close code. Nothing waits for
+a program to come back, so a killed MCP program does not leave a linkdead
+body standing. If a browser still holds the same body, the body stays.
+Revoking a token, or ending the account's sessions, closes its token
+connections (`ConnectionApi.endTokenSessions`), and the character leaves if
+that was its last connection.
+
 ### Per-Interactive substrate teardown
 
 Before the Interactive is removed, `handleUserDisconnect` calls
@@ -1077,7 +1107,8 @@ taxonomy and how `FrameKind`/`runRoot` plant frames.
 
 `ConnectionApi.endSessions(userId, notice)` sends the notice to each of the
 account's live Interactives and ends them — used by `mod eject --realm` and by an
-account ban. **The door:** `Login.enter` asks
+account ban. A token connection is one of them, and its token is refused at the
+door afterwards (`admit` asks `ModerationApi.entryRefusal`). **The door:** `Login.enter` asks
 `ModerationApi.entryRefusal(subjectKey, playerId)`; a banned account stays at
 the sign-in screen with the notice (what, rule, seat, until, how to contest
 it), **no roster is stood up**, `embody` and `play` are refused, and `court

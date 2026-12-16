@@ -1,5 +1,6 @@
 verbs: [broadcast]
 category: social
+agents: refused
 controller: /platform/idea/cmd/social/speech/BroadcastController
 description: "Send a message to everyone under an extent you hold"
 help: |

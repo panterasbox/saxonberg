@@ -387,6 +387,10 @@ export default abstract class Avatar extends AvatarBase {
       // identity — `recall --scope frames` reads a store keyed on
       // `playerId`, which nothing without one has.
       "platform/cmd/shell/recall.yaml",
+      // ⭐ Your access tokens (the MCP build) — out of the fiction, like
+      // `client-layout`: a token is the account's, issued for this body's
+      // player, so it is the person's verb; a guest is refused by its rows.
+      "platform/cmd/shell/token.yaml",
       "platform/cmd/stream/tune.yaml",
       // ⭐ `tune <target>` and `tune <target> <message>` — two more shapes,
       // AFTER `tune.yaml` so its subcommand words are tried first (W7a).

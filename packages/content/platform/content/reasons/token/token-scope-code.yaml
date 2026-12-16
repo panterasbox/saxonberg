@@ -1,0 +1,5 @@
+# A code write through a token without `write:source` (D5). The MCP says it
+# after "Not saved: ".
+facts: {}
+says: "this token cannot write code."
+topic: shell.error

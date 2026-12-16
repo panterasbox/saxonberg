@@ -13,12 +13,13 @@
  * (see docs/slates/platform/provenance-slate.md); the contributor-set / team
  * split is the deferred enrichment behind the same derivation seam.
  *
- * `author` is the authenticated author's durable `templatePath` — but it is
+ * `author` is the authenticated author's durable identity path — but it is
  * **never supplied by the caller**: the `ProvenanceLogic` write derives it
  * from the dispatched execution context (`ExecutionContextApi.getActingAuthor`),
  * so it cannot be spoofed and is never read from the author-controlled `data`
  * blob. `path` is the authored template path; the collection is indexed on
- * both.
+ * both. `agent` says how the act arrived: through an access token (its
+ * name), or absent when a hand did it (the MCP build, D4).
  */
 
 import { Document } from '../persistence/Document';
@@ -45,6 +46,15 @@ export interface AuthoringEventFields {
   realAt?: number;
 }
 
+/**
+ * How an authoring act arrived through an access token (D4): its name, as
+ * its holder issued it — never its id (the hash names the token's record,
+ * and this ledger is read by others).
+ */
+export interface AuthoringAgent {
+  token: string;
+}
+
 export default class AuthoringEvent extends Document {
   static collectionName = Collections.AuthoringEvents;
   static fieldMeta: FieldMeta = {
@@ -53,11 +63,15 @@ export default class AuthoringEvent extends Document {
     kind: { persistent: true },
     at: { persistent: true },
     realAt: { persistent: true },
+    agent: { persistent: true },
   };
 
   /** The authored template path — indexed (derive authorship of a path). */
   path = '';
-  /** The authenticated author's durable `templatePath` — indexed. */
+  /**
+   * The authenticated author's durable identity path
+   * (`/platform/agent/Avatar/<playerId>` for a player) — indexed.
+   */
   author = '';
   /** Authoring-act provenance; `save` is the v1 kind. */
   kind: AuthoringEventKind = 'save';
@@ -65,4 +79,11 @@ export default class AuthoringEvent extends Document {
   at = 0;
   /** Real-time epoch MILLISECONDS — the earliest-row ordering key. */
   realAt = 0;
+  /**
+   * The access token the act came through — its name, never its id or its
+   * secret — or absent when it was not through a
+   * token (stored as null — every persistent field is written). Written only
+   * by the ledger's writer, from the acting context.
+   */
+  agent?: AuthoringAgent;
 }

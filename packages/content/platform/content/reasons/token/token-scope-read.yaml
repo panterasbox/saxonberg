@@ -1,0 +1,5 @@
+# At the door: `tree`, `read` or `diagnostics` through a token without
+# `read`. The MCP says it after "Refused: ".
+facts: {}
+says: "this token cannot read."
+topic: shell.error

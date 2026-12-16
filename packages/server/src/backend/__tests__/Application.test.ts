@@ -71,6 +71,7 @@ function makeFakeInteractive(
   return {
     getSocketId: () => socketId,
     getHolder: () => holder,
+    getGrant: () => null,
     nextFrameId: () => ++counter,
   } as unknown as Interactive;
 }

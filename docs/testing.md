@@ -1196,6 +1196,31 @@ checkpoints and `drive-identity` 6 of 18. Porting the Playwright specs
 found a third (`job post` had grown a required condition clause). A
 drive nobody runs decays silently, and decays fast.
 
+### ⭐ The harness's client half lives in the MCP (the MCP build, 2026-12)
+
+The socket half of the harness's `Session` — the socket, the envelope
+parsing, the pending dispatch, the prose buffer, the prompt list, `cmd`,
+`said`, `settle`, `cmdOrPrompt`, `close`, `plain` — is
+**`GameConnection`** in `packages/mcp`, exported as
+`@saxonberg/mcp/connection`. `Session` extends it through three protected
+hooks (`intercept`, `onCommandStart`, `onProseRead`) and keeps everything
+that is test-only: the test login, staging, the prose census. ⭐ **The
+direction is ruled: a test depends on the program, never the reverse.**
+`packages/wire` takes `@saxonberg/mcp` and `@modelcontextprotocol/sdk` as
+devDependencies.
+
+⭐ **A drive can drive the game through the MCP** instead of a socket of
+its own: spawn the program with the SDK's `StdioClientTransport` and call
+the five tools as an agent calls them (`mcp.dirty.wire.test.ts` is the
+first). ⚠ Two traps: the SDK's stdio child inherits only `HOME LOGNAME
+PATH SHELL TERM USER`, so pass `SAXONBERG_URL` and `SAXONBERG_TOKEN` in
+`env` explicitly; and `node --import tsx` resolves `tsx` from the working
+directory, so run the program with `cwd: packages/mcp`. Issue the token in
+a `Session` first (`token` refuses agents), and read a refused start's line
+from the child's stderr (`stderr: 'pipe'`). The program's prose read
+(`takeProse`) decodes the MML entities a client would; `plain` does not,
+because the wire drives assert the escaped form.
+
 ## ⭐⭐ The quiet box — timing is evidence only here (crowded-rooms, 2026-11)
 
 A round trip is honest only on an idle box. Every number written into a

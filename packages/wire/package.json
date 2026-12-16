@@ -11,6 +11,8 @@
     "wire:soak": "WIRE_SOAK=1 vitest run"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@saxonberg/mcp": "workspace:*",
     "@saxonberg/types": "workspace:*",
     "@types/node": "^20.0.0",
     "@types/ws": "^8.5.10",

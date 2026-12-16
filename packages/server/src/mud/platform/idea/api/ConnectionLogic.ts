@@ -189,6 +189,16 @@ export class ConnectionLogic extends ApiLogic {
     return ending.length;
   }
 
+  /** See {@link ConnectionApi.endTokenSessions}. */
+  @CallSecurity(ConnectionApiCallers)
+  public endTokenSessions(tokenId: string): number {
+    const ending = ConnectionManager.get()
+      .getAllInteractives()
+      .filter((i) => i.getGrant()?.getId() === tokenId);
+    for (const interactive of ending) Application.get().closeInteractive(interactive);
+    return ending.length;
+  }
+
   /** See {@link ConnectionApi.getAllInteractives}. */
   @CallSecurity(ConnectionApiCallers)
   public getAllInteractives(): Interactive[] {

@@ -105,6 +105,7 @@ subcommands:
         type: string
         required: true
   support:
+    agents: refused
     controller: /platform/idea/cmd/governance/bill/BillPositionController
     description: "Support a bill on the floor, in every house at once"
     args:
@@ -112,6 +113,7 @@ subcommands:
         type: string
         required: true
   oppose:
+    agents: refused
     controller: /platform/idea/cmd/governance/bill/BillPositionController
     description: "Oppose a bill on the floor, in every house at once"
     args:

@@ -385,6 +385,13 @@ completions, and pushes — the server validates + gates on push.
 
 ---
 
+- **From the MCP build (!886, 2026-12-14)** — the CMS now carries a version on every read and refuses a stale save
+  (cms.md). Still open: **versions for the Studio's and the shell's writes** (they stay last-write-wins; #340); the
+  **YAML row form in the editor** (`form: yaml` exists on the routes; the editor still edits JSON); a **reload
+  action** on a stale save (today you reopen the file); a **second `GET /api/cms/csrf` in one session rotates the
+  open tab's token**, so its next save fails with a bare *"csrf"*; the **explorer cannot reach a nested parcel's
+  rows** (the content root lists only `wiki` for the annex's titleholder).
+
 ## Build order
 
 **Wave 1 — shipped** → [cms.md](../../subsystems/cms.md), [git-workflow.md](../../subsystems/git-workflow.md), [diagnostics.md](../../subsystems/diagnostics.md), [studio.md](../../subsystems/studio.md); the engine-typed TS service + the LSP-shaped intelligence did NOT ship → [authoring-intelligence-slate.md](./authoring-intelligence-slate.md).

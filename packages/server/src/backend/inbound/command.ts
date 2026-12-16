@@ -17,7 +17,11 @@ import { MixinApi } from '../../mud/api/mixin';
 import { PromptApi } from '../../mud/api/prompt';
 import type { Stuff } from '../../mud/lib/stuff/Stuff';
 import type { CommandGiver } from '../../mud/lib/command/CommandGiver';
-import type { InboundClientMessage, InboundHandler } from './index';
+import type { HandlerContext, InboundClientMessage, InboundHandler } from './index';
+import { Backend } from '../Backend';
+import { CommandApi } from '../../mud/api/command';
+import { Refusal } from '../../mud/lib/errors';
+import type { AccessToken, AgentMark } from '../../mud/lib/identity/AccessToken';
 import { CommandLineApi } from '../../mud/api/command-line';
 import { BroadcastFeed } from '../BroadcastFeed';
 
@@ -82,6 +86,30 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
 
   const giver = holder as Stuff & CommandGiver;
 
+  // ⭐ A token connection (the MCP build, D6): admitted again for `run` on
+  // every command — a token revoked or expired since, or a ban since, is
+  // refused here and the connection closed (a token lacking `run` stays
+  // open: it may only have signed in to read) — then held to its extent
+  // by where its body STANDS: a body outside it runs nothing (D5's title
+  // narrowing holds the acts themselves). The command is rooted with the
+  // token's mark, so every gate below knows how the line arrived.
+  let agent: AgentMark | null = null;
+  let admitted: AccessToken | null = null;
+  if (interactive.getGrant() !== null) {
+    const readmitted = await readmitToRun(ctx);
+    if (!readmitted.ok) return;
+    admitted = readmitted.token;
+  }
+  if (admitted !== null) {
+    const extent = admitted.getExtent();
+    // (An extent of `/` reaches everything — `AccessToken.covers`.)
+    if (extent !== null && extent !== '/' && !giver.standsWithin(extent)) {
+      await refuseOnConnection(ctx, new Refusal('token-extent', { extent }));
+      return;
+    }
+    agent = admitted.toMark();
+  }
+
   // executeCommand's outcome rides the dispatch-response envelope (fired
   // through the Sensor pipeline). Authored-content controller throws are
   // absorbed *inside* executeCommand into `controller-error` notes (the
@@ -107,9 +135,60 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
         barId,
       });
     },
-    'absorb', { acting: { actor: giver } }
+    'absorb', { acting: agent !== null ? { actor: giver, agent } : { actor: giver } }
   );
 };
+
+/**
+ * Answer a command a token connection may not run (the MCP build, D6) —
+ * the refusal's row's line, to THIS connection only (it is about the
+ * token, not something the body did), then the dispatch-response with
+ * the `refused` note, so the caller's command resolves as any refused
+ * command does.
+ */
+/**
+ * ⭐ A token connection's line — a command, or the answer to a question a
+ * command asked — is admitted again for `run` (the MCP build, D6): a token
+ * revoked or expired since, or a ban since, is refused and the connection
+ * closed (a token lacking `run` stays open: it may only have signed in to
+ * read). A browser's connection passes with no token. `ok: false` when it
+ * was refused — already told on the connection.
+ */
+export async function readmitToRun(
+  ctx: HandlerContext,
+): Promise<{ ok: true; token: AccessToken | null } | { ok: false }> {
+  const grant = ctx.interactive.getGrant();
+  if (grant === null) return { ok: true, token: null };
+  try {
+    return { ok: true, token: await Backend.readmitAccessToken(grant, 'run') };
+  } catch (err) {
+    if (!(err instanceof Refusal)) throw err;
+    await refuseOnConnection(ctx, err);
+    if (!err.reason.startsWith('token-scope-')) ctx.application.closeInteractive(ctx.interactive);
+    return { ok: false };
+  }
+}
+
+async function refuseOnConnection(ctx: HandlerContext, refusal: Refusal): Promise<void> {
+  const worded = await CommandApi.wordReason(refusal.reason, refusal.facts);
+  if (worded !== null) {
+    ctx.application.sendMessageToInteractive(ctx.interactive, {
+      id: SecurityApi.uuid(),
+      topic: worded.topic,
+      body: worded.line.toString(),
+      meta: { timestamp: Date.now() },
+    });
+  }
+  const facts: Record<string, string | number> = {};
+  for (const [name, value] of Object.entries(refusal.facts)) {
+    if (typeof value === 'string' || typeof value === 'number') facts[name] = value;
+  }
+  ctx.application.sendEnvelopeToInteractive(ctx.interactive, {
+    type: 'dispatch-response',
+    dispatchId: SecurityApi.uuid(),
+    outcome: { status: 'declined', notes: [{ kind: 'refused', reason: refusal.reason, facts }] },
+  });
+}
 
 export type { InboundClientMessage };
 

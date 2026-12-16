@@ -154,6 +154,18 @@ describe('the frame store', () => {
     expect(rows[0]!.body).toBe('a bell rings');
   });
 
+  it('⚠⚠ keeps a frame tagged record:never out of the store (a secret shown once)', async () => {
+    const avatar = makeAvatar('p1');
+    deliver(avatar, { ...frame('  sbg_secretsecret', 'shell.result'), tags: ['privacy:private', 'record:never'] });
+    deliver(avatar, frame('a bell rings'));
+    await RecordApi.flush();
+
+    const rows = storedFor('p1');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.body).toBe('a bell rings');
+    expect(JSON.stringify(db.all(Collections.PlayerFrames))).not.toContain('sbg_secretsecret');
+  });
+
   it('keeps a guest out of the store', async () => {
     const guest = makeAvatar('g1');
     (guest as unknown as { isGuest: boolean }).isGuest = true;

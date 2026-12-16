@@ -23,6 +23,8 @@ import { HotReloadApi } from './hot-reload';
 import { ConnectionLogic } from '../platform/idea/api/ConnectionLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 const LOGIC_PATH = '/platform/idea/api/connection';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -160,6 +162,24 @@ export class ConnectionApi {
    */
   public static endSessions(userId: string, notice: Mml): Promise<number> {
     return logic().endSessions(userId, notice);
+  }
+
+  /**
+   * ⭐ Close every connection signed in on one access token (the MCP build,
+   * D7) — at revocation, so a revoked token *stops working at once* (a live
+   * socket would still read what its body perceives), and when its
+   * character may not come in. No notice: the person who revoked it was
+   * told, and the program reads the close. Each close is a deliberate
+   * leave. Returns how many were closed.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/AccessTokenLogic#AccessTokenLogic'),
+      SecurityPolicies.FromModule('/platform/idea/Login'),
+    ),
+  )
+  public static endTokenSessions(tokenId: string): number {
+    return logic().endTokenSessions(tokenId);
   }
 
 
