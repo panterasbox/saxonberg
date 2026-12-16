@@ -80,8 +80,12 @@ import {
  * 2026-12-15): !870's movementVerbs on Gait, unauthored on all 43 Fauna and
  * ConstructedPerson rows — an empty map reads the mode's own verb, and its one
  * reader is the bystander's movement line (LocomotionLogic.verbFor).
+ * 474 → 484 at W5 (owner ruling 2026-12-16): the lambret and ringtail,
+ * authored in full; their ten unwritten fields (mind, thermalStrategy,
+ * sleepsStanding, moultEveryDays, affordedGambits on each) are the engine
+ * defaults, which row-repeats arm D forbids stating.
  */
-export const DATA_GAP_CEILING = 474;
+export const DATA_GAP_CEILING = 484;
 
 /**
  * Arm (e)'s ceiling: non-person organism BODY rows (a class over
