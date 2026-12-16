@@ -699,6 +699,28 @@ never dropped by omission); a forbidding channel's plain post introduces too. *H
 reads its sex (local to `tellOf`; Pilot's row gains `sex: male`). Placement in the line is `whereFor` only when placed.
 Surprise: `label` now shows in every thing's `which` (command-which census updated); `tellOf`'s helpers are module
 functions so `SoulMixin` stays one cluster (mixin-clusters 42). `sense` asks `senseAnswer` per channel (W3 follow-up).
+**W6 fixes (`fe9154d707`):** a reader who BLOCKS the speaker learns nothing from a channel introduction (beside mute
+and ignore; delivery unchanged); the speaker slot opens the line, so a handle reads capitalized (`[lounge] Someone: …`,
+`[lounge] A weaver: …` — `Mml.capitalized()` on the actor, taken after the name resolves); telling's naming moved onto
+the recognition face (`RecognitionFace.tellingOf` → `RecognitionLogic`, which reads `rungFor` so a test's stubbed read
+still flows) — `Soul.ts` has no free helpers, mixin-clusters 42 held. Every named gate held. **Shipped-rows test
+(`1ca82a047a`):** `RecognitionLogic.rows.test.ts` mints the real rungs + cat/lambret/ringtail rows as the golden does,
+with the shipped realm list: *something like a cat* lit, *some small animal* dark — fails without the kingdom's folk
+name (checked).
+⭐ **Perf (`38785b1409`) — the rung read memoized per scene.** A FRAME is one message rendered for one viewer:
+`Mml.toString(viewer)` opens it at the outermost render (`enterFrame`/`leaveFrame` on the face); within it each body's
+recognition and walk are worked once across forms, tree nodes and the realm's look-alike candidates resolve once, the
+familiarity setting is read once; the viewer's encounters stay fresh. Outside a frame nothing is memoized. Look bench
+(`RecognitionLogic.look.bench.test.ts`, `GYM_TESTS`; 40 bodies × 3 forms × 200 frames, CPU median of 7, load 5–21):
+| group | merge-base | W6 (before) | after, in a frame | after, direct `describeFor` |
+|---|---|---|---|---|
+| people (20) | 985–1154 | 1190 | 650 | 1008 |
+| everyday animals (10) | 356–391 | 605 | 252 | 509 |
+| unfamiliar (10) | 371–387 | 2462 | 368 | 2150 |
+| room (40) | 1692–1964 | 4185 | 1277 | 3341 |
+In a frame every group is at or under the merge-base (the memo also dedups recognition the merge-base repeated per
+form). ⚠ Outside a frame (chips, keyword matching call `describeFor` one at a time) animals stay ≈ +40–65 % and
+unfamiliar creatures ≈ 6× — the look-alike scan resolves the realm's ~90 paths per read; a finding, not fixed.
 
 **W7 — the image's data and the client** (D18). `MediaAsset` fields + `ImageRecipe`; the backfill; the projection;
 `InspectionBody.tsx` — own portrait, or none and a chip (`rungFor`'s folk name) that sends `wiki <slug>`; the wiki pages
