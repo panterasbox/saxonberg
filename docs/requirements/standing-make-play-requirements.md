@@ -168,7 +168,7 @@ Dave's Bar
 …
 You've found Dave's Bar.                                   ← the milestone's announcement, once ever (grain)
 > standing
-Play   nascent   12   — you hold 10 by membership, and 2 from where you've been.
+Play   emerging  12   — you hold 10 by membership, and 2 from where you've been.
 Make   dormant    0
 Fund   dormant    0
 These are shown on Wren, your Compact character.
@@ -193,7 +193,7 @@ Mara has given you nothing in return, and you asked for nothing.   ← the trope
 You walk away from the run for Dave.
 You broke your word to Dave. Your Play standing carries a debt of 3; what you earn next pays it first.
 > standing
-Play   nascent   12   debt 3 — clears as you earn, or fades on its own.
+Play   emerging  12   debt 3 — clears as you earn, or fades on its own.
 ```
 
 **A receipt — Make's draw, the owner's week:**
@@ -289,7 +289,29 @@ bounty** · **executive bounty** · **membership** (Play's floor) · **debt** ·
 | debt | the Broken Promise 3 · the Slight 1 · ceiling 35 | Schedule C |
 | the head floor | 100 units of Make | Votes Act 4.2 |
 | the recusal threshold | 20% | Votes Act 4.3 |
-| bands | **per chamber** — Play: nascent 1 · familiar 10 · established 30 · pillar 80; Make: nascent 1 · familiar 100 · established 1,000 · pillar 5,000; Fund unchanged | Standing Act S.3 |
+| bands | **eight words, per chamber** (owner, 2026-12-16: *"more bands is better here, finer granularity"*) — see *The bands* below | Standing Act S.3 |
+
+### The bands (2026-12-16) **[DECIDED — the owner: *"you'll have to figure what makes sense … more bands is better"*]**
+
+`standing` shows each chamber's units **and** a word — the mirror read at a glance. One shared ladder (1 / 5 / 20 / 100)
+fit no chamber once the numbers changed, so each chamber has its own, **the same eight words**, spaced roughly evenly on
+a log scale and anchored to points a person can recognize:
+
+| word | Play | Make | Fund |
+|---|---|---|---|
+| dormant | 0 | 0 | 0 |
+| nascent | 1 | 1 | 1 |
+| emerging | 10 — a newcomer's membership | 30 — half an hour of players in your work | 5 |
+| familiar | 15 — membership plus the first places found | 100 — **the head floor** (counts by head in the Labor House) | 10 |
+| regular | 25 | 300 | 25 |
+| established | 35 — a casual regular's settle point | 1,000 — a moderator at the weekly bounty cap | 50 |
+| prominent | 55 | 3,000 | 100 |
+| pillar | 80 | 10,000 | 250 |
+| luminary | 100 — a fair dealer at the weekly cap | 30,000 | 500 |
+
+Make's anchors use the draw rate (10 a player-bucket: an hour of one player in your work is 60) and the 14-day half-life
+(a weekly inflow settles near 2.9 × itself). Fund's units are dollars at the posted rate. Every threshold is a **legal
+parameter** (grain) in the Standing Act's schedule.
 
 ### The zorkmid rebalance (2026-12-16) **[DECIDED — the owner: *"yes use those values"*]**
 
@@ -450,7 +472,7 @@ owner's Compact character O, staged with a GitLab link.
 
 ## For the owner — open before `/plan`
 
-1. **The bands** — per chamber, at the values above?
+None — the surface is complete for the owner's read.
 
 *Settled 2026-12-16:* the reserve's target stays 10,000z per active member — it sets only how much the treasury may
 spend, never who is paid · **the Arrival Note stays** (20z, a loan, every newcomer) · state seats' wages stay 0 at alpha (the rebalance) · ⭐ **recusal before ratification is each
