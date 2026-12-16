@@ -134,20 +134,109 @@ skipped under Vitest) exports **`load` only — no `resolve`**, so nothing re-po
 hot-reload.md § Composition validation says *"reload the leaf module too — that re-evaluates the class expression
 against the new mixin"*; the probe says it does not, and that paragraph is corrected at `/finalize`.
 
-**How big the importer sets are — a first census** (a regex scan of `import … from` and literal `import()` over
-`packages/server/src` and every pack's `src/`, tests excluded, the Api → its own logic file edge ignored; W0 repeats
-it with the real graph). For each file: itself plus every transitive importer, against the bound of 40.
+**How big the importer sets are — the census, re-run by W0 with D17's final rules** (the static scan: `import …
+from` / `export … from` that is not type-only, side-effect `import '…'`, literal `import()`, resolved relative and by
+`@saxonberg/…` package specifier, over `packages/server/src` and every pack's `src/`, tests excluded, the Api → its
+own logic edge left out; then D17's four checks in order — size, reach, state, `instanceof`). For each file: itself
+plus every transitive importer, against the bound of 40. Each file counts once, under the first check that stops it.
 
-| kind | files | qualifies | qualifies by size, but a file in the set has module-level state | reaches an Api / backend file | over 40 |
-|---|---|---|---|---|---|
-| `lib/**` (mixins, value classes, bases) | 847 | 367 | 91 | 6 | 383 |
-| class files | 729 | 640 | 37 | 10 | 42 |
-| controllers | 777 | 768 | 6 | 1 | 2 |
-| logic singletons | 87 | 30 | 38 (their own cached refs — reloadable today by design) | 5 | 14 |
-| brains | 70 | 67 | 1 | 0 | 2 |
+| kind | files | qualifies | over 40 | reaches an Api / backend / boot file | state (check 3) | an `instanceof` target in the set (check 4) |
+|---|---|---|---|---|---|---|
+| `lib/**` (mixins, value classes, bases) | 849 | **284** | 409 | 8 | 0 | 148 (10 of them also state) |
+| class files | 735 | **522** | 53 | 10 | 1 | 149 (7 also state) |
+| controllers | 777 | **772** | 2 | 1 | 0 | 2 |
+| logic singletons | 87 | **64** | 18 | 5 | — (exempt) | 0 |
+| brains | 70 | **65** | 2 | 0 | 0 | 3 |
+| hooks | 1 | 1 | 0 | 0 | 0 | 0 |
 
-So about 43 % of `lib/` files and 88 % of class files could reload with their importers under the bound; the median
-`lib/` file has 23 importers.
+So **33 %** of `lib/` files and **71 %** of class files reload with their importers (the plan-time table, which had
+no `instanceof` column, read 43 % / 88 %); the median `lib/` file has 27 importers. **Check 4 is what costs**: it
+stops 302 sets that pass every other check, and it is accurate rather than crude — 1,308 `instanceof` tests in the
+scanned source, 131 files blocking some set, of which only 2 are `Error`/`Refusal` subclasses (plainly safe: nothing
+stands as an instance of an error across a reload); the rest are live classes a standing object would stop matching
+(`book instanceof Spellbook`, `c instanceof Coin`, `window instanceof Window`). **Check 3 costs almost nothing**: 22
+files outside `platform/idea/api/` hold state of their own, but only 3 sit in a set under the bound, and only one set
+— `TemplateApplier`'s own — is stopped by state alone, by a warn-once `#reported` set (a false positive: a second copy
+only warns twice). Written `static` scalars (counters), which check 3 does not name, would stop no further set.
+Per the *Risks* rule the bound stays at 40; these are the numbers to give the owner.
+
+### W0 — the probes' readings (2026-12-16)
+
+Probe code lived in the session scratchpad and is not committed; every reading below is reproducible from the
+description.
+
+1. **The real importer sets.** A logging `resolve` hook (`parentURL → url`) through one cold boot of a dev world
+   (`reset:db`, port 2013, boot to listening **57 s** with the hook, under a box load of ~21) and ~3 min of play-free
+   running: **42,803 edges** — 12,535 static, 15,129 literal `import()`, 2,334 the loader's own stamp import, and
+   12,756 **computed**. Every computed edge leaves a registry loader or an Api: `api/stuff.ts` (`loadClassByPath`,
+   11,600), `CommandLogic` (controllers, 1,010), `api/hot-reload.ts` (40), and one per Api for its own logic file
+   (`getCurrentExport`, the edge D17 leaves out). **No class, mixin, controller or brain imports by computed path.**
+   Of the literal edges, **the scan lacks none (0 of 27,664)** — it is never smaller than the real graph. The sample,
+   dependents by the scan · by the boot's real edges:
+
+   | file | scan | real | qualifies? |
+   |---|---|---|---|
+   | `Containable` · `Container` · `Thermal` · `Soilable` · `Visible` · `Bulkable` · `Wearable` | 932 · 926 · 922 · 922 · 922 · 922 · 922 | 616 · 584 · 358 · 252 · 751 · 488 · 192 | over 40 |
+   | `Maturing` · `Producing` (the taps) · arcana's `ManaPowered` | 14 · 12 · 7 | 13 · 12 · 7 | no — `instanceof` (`SugarCopper`; `Livestock`/`Hive`/`SapStandard`; `TeleportAuthority`) |
+   | `lib/mould/Mould` | 5 | 5 | **yes** — W5's wire step uses it |
+   | `Furniture` · `Boundary` · `Firebox` · `Thing` | 4 · 3 · 3 · 9 | 2 · 3 · 3 · 8 | no — `instanceof` (`Tub`; `Window`; `SmeltingFurnace`; `DeedDesk`/`TicketWindow`) |
+   | `Hob` · `Vessel` · `Door` · `Exit` | 3 · 0 · 0 · 0 | 3 · 0 · 0 · 0 | yes |
+   | `Good` · `Location` | 922 · 46 | 132 · 32 | over 40 |
+   | `RodneyControllerBase` · `WikiControllerBase` · `PartyControllerBase` · `LocomotionControllerBase` | 18 · 17 · 15 · 14 | the same | yes |
+   | `ManualBuildController` | 46 | 46 | over 40 |
+
+   The scan over-counts where the real graph is partial (files a boot never loads) — it errs toward a reboot, as D17
+   intends. The census above is the re-run.
+2. **The loader can re-point imports — PASSED, as planned (no fallback needed).** A `resolve` hook registered after
+   `tsx`'s (the `preload.js` order), which appends `?hmr=G` when the importer carries `?hmr=G` and the resolved file is
+   in generation G's list: the reloaded leaf composes the **new** mixin; so do a three-deep chain (`Deeper → Mid →
+   Leaf`, each the generation's own class), a literal `import()`, and a two-file cycle (entered from either end); a
+   file outside the set keeps the **old** mixin; a module outside the set (the base, a shared `Map`) is shared, not
+   copied; each file of the set evaluates **exactly once** per generation. Without the hook (the control) every one
+   reads the old mixin. `tsx`'s `load` accepts the query on a dependency (a TS-only dependency compiled under
+   `?hmr=1`), and so does our `load` hook's stamp transform. ⚠ A leaf's module-level side effect into a shared
+   module runs again (a write to the shared registry happened twice) — exactly what check 3 exists for.
+3. **Module ids — FAILED, and the defect is already live.** A class reloaded in a set (and, equally, by today's
+   single-file `HotReloadApi.reload`) stamps as **`/lib/Decay.ts?hmr=1#Decay`**, not `/lib/Decay#Decay`:
+   `ModuleApi.#normaliseUrl` strips the extension with an end-anchored regex and never drops the query, so
+   `FromModule('/lib/Decay#Decay')` admits the standing class and **refuses the reloaded one**. Today that means any
+   reloaded controller or class loses every `FromModule` gate naming it. The fix is one line in `api/module.ts`
+   (drop `?…` before the extension strip — both sides of `stamp`'s caller check normalise alike, so it holds); W5
+   owns it and tests it (below).
+4. **Memory.** 100 generations of a 40-file fixture set (484 KB of TypeScript, ~12 KB a file): heap after forced GC
+   **14.4 → 192.1 MB**, linear (58.9 · 103.3 · 147.8 · 192.1 at 25/50/75/100), **≈1.8 MB per generation, never
+   reclaimed** — Node's ESM module map keeps every evaluated module; RSS 113 → 339 MB. One generation imports in 205
+   ms median (p95 473 ms) on the loaded box. A real qualifying `lib`/class set of more than five files is ~100 KB of
+   source at the median (571 KB at the largest), so ≈0.4 MB a reload typical, ≈2 MB worst. Only a reboot returns it;
+   the box already peaks at 1.0–1.3 GB with up to 700 MB in swap (below). See *Risks*.
+5. **The stateful and `instanceof` checks.** Read in the census paragraph above: check 3 flags 22 files, of which 8
+   are plainly harmless to duplicate (warn-once sets — `TemplateApplier`, `TopicCatalogue`, `Perceiver`, `Place`,
+   `BeliefStore`; pure memos — `DescriptorBank`, `Appearance`, `ClientState`) and the rest are real registries
+   (`Stuff`'s branch tables, `KeyedHosts`, `DocumentCatalogue`, `Currency`, `DialogueEffects`, `AromaCatalogue`,
+   energy's `GridCatalogue`, …); **1** set is lost to a false positive. Check 4: 131 blocking files, **2** false
+   positives (error classes). Neither check needs to change; W5 may exempt `extends Error` from check 4.
+6. **The generic package registry downloads anonymously.** A scratch file PUT to
+   `projects/panterasbox%2Fsaxonberg/packages/generic/scratch-probe/0.0.1/` (`201`), then `curl` with no token: `200`,
+   byte-identical. The project is public with the package registry enabled. The scratch package was deleted.
+7. **`docker build .` succeeds** (exit 0, 92 s) — and the image would not run the game: `pnpm install
+   --frozen-lockfile` reports *"Scope: all 5 workspace projects"* (root, types, server, client, e2e), so **none of
+   the 71 content packs gets a `node_modules`**, and the root's `@saxonberg/content-*` links are not made; a
+   capability pack's `@saxonberg/server/mud/…` import has nothing to resolve through. `.git` is excluded by
+   `.dockerignore` too (the follower needs a checkout — the image is the example, not the box). W8: copy every
+   workspace `package.json` before the install (or install after `COPY . .`), and run the image once against a local
+   Mongo before the Friday tag.
+8. **The box** (read-only, as `saxonberg@mud.panterasbox.com`). Time zone **`Etc/UTC`** — every Pacific reading
+   (the week, the quiet hour) is computed, never the system zone. Unit: `TimeoutStopSec=30`, `Restart=on-failure`,
+   `ExecStart=run-server.sh` → `exec pnpm --filter @saxonberg/server start`. **The last `shutdown captured` line is
+   2026-11-13** (157 hosts, the older line with no ms); of the seven December stops, **three were SIGKILLed** at the
+   30 s timeout (12-09 06:29, 12-12 00:59, 12-12 04:50 — *"State 'final-sigterm' timed out"*) and the other four
+   end with pnpm's *"Command failed with signal SIGTERM"* and no capture line at all; node logs *"SIGTERM received"*
+   two or three times per stop (pnpm and `tsx` both forward it). So no December stop is known to have saved. Boot
+   spans, first line to *listening*: 12-09 **410 s**; 12-12 **550 · 483 · 462 · 491 · 609 s** — median **≈490 s
+   (8 min)**, against 57 s locally (W3's estimate's first basis; R11). 12-12 01:06–01:44 is a crash loop of nine boots
+   (exit 1 each). Memory peaks 1.0–1.3 GB with 290–700 MB of swap.
+9. `git log origin/master --first-parent -1 --format=%H -- packages/client packages/types` → `c423c60b29`, a
+   **merge commit** (two parents; *"Merge branch 'build/mcp' into 'master'"*, !886). D6's rule holds.
 
 **Git in the runtime.** `GitApi` → `GitLogic` (`simple-git` over the checkout): `status` (the dirty set is staged ∪
 unstaged ∪ untracked), `diff`, `log`, `publish`, `revert`. Master's merge commits carry `See merge request
@@ -716,6 +805,12 @@ Each ends at a commit and is landable alone. Every wave adds its drive steps to
 **Ends:** `plan(live-ops): W0 — the probes' readings` (this file's *Grounding* amended). ⛔ If check 2 fails — `tsx`
 will not let a later hook re-point a dependency — W5 is re-planned before any of it is built (*Risks*).
 
+✅ **Done (2026-12-16).** Check 2 passed, so W5 stands as planned (*Grounding* § W0 — the probes' readings). Two
+surprises it now carries: **check 3 failed** — a reloaded class's module id keeps `?hmr=N`, a live defect in today's
+`reload` too, fixed in W5 by one line in `api/module.ts`; and **the checks buy less than the plan-time census said**
+(33 % of `lib/`, 71 % of classes, not 43 % / 88 % — the `instanceof` check, which is accurate). Memory grows ≈1.8 MB
+per 40-file generation and is never returned. The box: UTC, no December stop known to have saved, boots ≈490 s.
+
 ### W1 — the version and the ledger
 
 `lib/update/BuildVersion.ts`, `UpdateEvent.ts`; `schema/update_events.yaml` + `pnpm gen:schema`; `MasterFollower`
@@ -771,7 +866,12 @@ asking `isCurrent`. No follower yet: the wave is the engine capability, proved o
 - a wire step: in a running world, edit a real mixin with a small set (W0 names one), `reloadSet` through the
   `testharness` verb (`testharness reload-set <path>` — a tool this build owes; test worlds only), clone a composer
   and read the new behavior, and read that an object standing before the reload kept the old;
-- the cold-boot time with the `resolve` hook against W0's reading (no more than the ±6 % noise floor apart);
+- the cold-boot time with the `resolve` hook against the same boot without it, **measured A/B in one session on a
+  quiet box** (W0's 57 s was taken with a logging hook under load ~21 and is not a baseline; no more than the ±6 %
+  noise floor apart);
+- **W0 check 3's fix**: `ModuleApi.#normaliseUrl` drops a `?…` query before the extension strip, so a class reloaded
+  singly or in a set stamps as its plain module id; a test reloads a fixture class and passes a `FromModule` gate
+  naming it (the fixture test above, under the real loader hook);
 - `MixinApi.assertComposable` firing on a re-evaluated leaf whose new mixin forbids the composition.
 **Commit:** `feat(hot-reload): a change reloads with every file that imports it`.
 
@@ -919,6 +1019,11 @@ the tag, the image, `docker compose up` from `deploy/prod/`. Staged twins: 1 →
   — if the real sets are much larger than the scan's (it over-counts, so this is unlikely) or checks 3–4 disqualify
   most of `lib/`, the capability ships but buys less than the 43 % / 88 % the plan-time table shows; say the new
   numbers to the owner, do not move the bound up to recover them.
+- **A reload's memory is never returned** (W0 check 4: ≈1.8 MB per 40-file generation, linear; Node keeps every
+  evaluated module). A typical qualifying set costs ≈0.4 MB, so a week of merges is tens of MB on a box that already
+  swaps — tolerable while the PM reboots weekly. Nothing on the surface says *"needs a reboot"* for accumulated
+  reloads; if the soak shows growth that matters, that is a requirements question (a sixth reason), not a build
+  decision.
 - **New code meeting old standing objects.** After a dependent reload a standing object has the old class. New code
   that calls a method the old class lacks, or reads a field the old one never set, throws at use — on a registry or a
   catalogue singleton that is every use until the reboot. The requirement accepts *standing ones at the next
