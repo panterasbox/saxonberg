@@ -29,6 +29,17 @@ export type { AccessTokenIssueSpec } from '../platform/idea/api/AccessTokenLogic
 export type { AgentMark, TokenScope } from '../lib/identity/AccessToken';
 
 const LOGIC_PATH = '/platform/idea/api/access-token';
+
+/**
+ * ⚠ The `token` verb's three controllers, and nothing else: issuing,
+ * listing and revoking act for whoever is acting, so authored code running
+ * in a player's root must not reach them.
+ */
+const FromTokenVerb = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/cmd/shell/token/TokenIssueController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/shell/token/TokenListController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/shell/token/TokenRevokeController'),
+);
 const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/AccessTokenLogic', import.meta.url));
 
 /** Resolve the HMR-able AccessTokenLogic singleton (sync). */
@@ -49,11 +60,13 @@ export class AccessTokenApi {
    * (`30d`, `2 weeks`, `1y`; default 30 days, at most a year). Returns the secret ONCE, with the token. Refused for
    * a character with no account behind it.
    */
+  @CallSecurity(FromTokenVerb)
   static issue(spec: AccessTokenIssueSpec): Promise<{ secret: string; token: AccessToken }> {
     return logic().issue(spec);
   }
 
   /** The acting character's tokens — expired ones too, never revoked ones, never a secret. */
+  @CallSecurity(FromTokenVerb)
   static mine(): Promise<AccessToken[]> {
     return logic().mine();
   }
@@ -63,11 +76,13 @@ export class AccessTokenApi {
    * each (name, scopes, extent, expiry, last used), or the line that says
    * there are none. Never a secret.
    */
+  @CallSecurity(FromTokenVerb)
   static listing(): Promise<string[]> {
     return logic().listing();
   }
 
   /** Revoke the acting character's token called `name`; it stops working at once. */
+  @CallSecurity(FromTokenVerb)
   static revoke(name: string): Promise<AccessToken> {
     return logic().revoke(name);
   }

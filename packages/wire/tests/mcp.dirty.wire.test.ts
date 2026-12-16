@@ -14,13 +14,13 @@
  * so the world's address and the token are passed explicitly; `--import
  * tsx` resolves from the cwd, so the program runs from `packages/mcp`.
  *
- * Staging (the plan, W0.11 and W6):
+ * Staging:
  * - step 3 edits the annex lot, the one title a drive may take
  *   (`parcels: [ANNEX]`); every row it edits is written back;
  * - steps 6 and 10 write a KERNEL code file, `/world/lounge/place/Bar.ts`,
  *   as a wizard staged with the lounge's title (`parcels: ['/world/lounge']`)
  *   — the annex has no code, and a content row has no diagnostics an
- *   extent-held token can read (the W6 drive record). The file is written
+ *   extent-held token can read. The file is written
  *   back with its own bytes, and `afterAll` asserts the source tree clean;
  * - step 9's document is written at the same path every run (read for its
  *   version first), so a second run finds and rewrites it;
@@ -336,7 +336,7 @@ suite('the MCP — the blocking drive', () => {
     expect((await call(agent!, 'diagnostics')).text).toBe('No diagnostics.');
     expect(parsed(await call(agent!, 'read', { tree: 'content', path: LOT })).version).toBe(v1);
 
-    // Code: a wizard staged with the lounge's title (W6's staging), its own token.
+    // Code: a wizard staged with the lounge's title, its own token.
     const s = await Session.open(coder, { startLocation: LOT, wizard: true, parcels: [CODE_TITLE] });
     const { secret } = await issue(s, 'token issue src --scope read,write:source');
     issued.push({ handle: coder, name: 'src' });

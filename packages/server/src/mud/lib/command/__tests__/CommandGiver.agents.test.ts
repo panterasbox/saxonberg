@@ -1,5 +1,5 @@
 /**
- * ⭐ A view can refuse agents (the MCP build, W4 — D16): under an access
+ * ⭐ A view can refuse agents (the MCP build, D16): under an access
  * token's mark, a verb whose view says `agents: refused` is refused
  * `agent-refused` before validators, binding and the controller — typed,
  * inside an alias, as a `do` script's statement, and as a bare or sigil

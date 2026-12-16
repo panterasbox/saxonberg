@@ -35,6 +35,10 @@ if (secret === '') {
   fail('SAXONBERG_TOKEN is not set: issue a token in the game (token issue <name>) and set it.');
 }
 
+// The bearer goes over https, or plain http only to this machine.
+const urlRefused = Rest.urlRefusal(url);
+if (urlRefused !== null) fail(urlRefused);
+
 const agent = new Agent({
   rest: new Rest(url, secret),
   open: () => GameConnection.connect(url, { authorization: `Bearer ${secret}` }),

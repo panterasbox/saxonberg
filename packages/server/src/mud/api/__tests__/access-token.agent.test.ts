@@ -1,5 +1,5 @@
 /**
- * The agent mark (the MCP build, W3 — D4, D5): an act through an access
+ * The agent mark (the MCP build, D4, D5): an act through an access
  * token carries the token's mark on its root, a continuation keeps it, and
  * every write funnel narrows to the token's scopes and extent BEFORE the
  * character's own gates — so an in-game writer reached through a token's
@@ -52,7 +52,7 @@ const LEAF = '/lib/place/Location';
 const ROW = '/test/gallery/mural';
 const ROW_ELSEWHERE = '/test/annex/sign';
 const ROW_SIBLING = '/test/gallery-two/mural';
-/** Every player's body is cloned from this one row (W0.1). */
+/** Every player's body is cloned from this one row. */
 const BODY_ROW = '/platform/agent/PrimaryAvatar';
 const ALICE = '/platform/agent/Avatar/alice';
 const BOB = '/platform/agent/Avatar/bob';
@@ -249,6 +249,12 @@ describe('the write funnels hold a token (D5)', () => {
       // With the scope and no extent, the token adds nothing: the write lands.
       await actingAs(alice, mark(['write:source']), () => SourceTreeApi.write(file, 'ok'));
       expect(readFileSync(file, 'utf8')).toBe('ok');
+      // A copy reads its source: one from outside the extent into it is refused.
+      const inside = path.join(SourceTreeApi.getSandboxRoot(), 'server', 'src', 'mud', 'test', 'gallery', 'Copied.ts');
+      expect((await refusalOf(() => actingAs(alice, bounded, () => SourceTreeApi.cp(file, inside))))?.reason).toBe(
+        'token-extent-path',
+      );
+      expect(existsSync(inside)).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -318,14 +324,14 @@ describe('the authorship record (D4)', () => {
     const rows = col(Collections.AuthoringEvents);
     const byToken = rows.find((r) => r.path === ROW);
     const byHand = rows.find((r) => r.path === ROW_SIBLING);
-    expect(byToken?.agent).toEqual({ token: 'laptop', id: 'f'.repeat(64) });
+    expect(byToken?.agent).toEqual({ token: 'laptop' });
     expect(byHand?.agent).toBeUndefined();
     // One author either way: the hand and the agent are the same person.
     expect(byToken?.author).toBe(ALICE);
     expect(byHand?.author).toBe(ALICE);
   });
 
-  it('keys the author on the person, never the body row every player shares (W0.1)', async () => {
+  it('keys the author on the person, never the body row every player shares', async () => {
     const alice = person(ALICE);
     const bob = person(BOB);
     await actingAs(alice, null, () => TemplateApi.saveTemplate(ROW, { class: LEAF, data: {} }));

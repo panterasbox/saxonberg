@@ -85,7 +85,7 @@ export type QueryRecord =
   | StuffDetailFocusRecord;
 
 // The client half (the socket, the envelope, the prose, the prompt list)
-// is `GameConnection`, in the MCP program (the MCP build, W5) — a test
+// is `GameConnection`, in the MCP program (the MCP build) — a test
 // depends on the program, never the reverse.
 export { plain, type CommandResult };
 

@@ -150,8 +150,10 @@ describe('WebSocketService access-token door', () => {
     expect(admit).toHaveBeenCalledWith('sbg_secret', null);
     expect(connects).toHaveLength(1);
     expect(connects[0]!.userId).toBe('u-ana');
-    expect(connects[0]!.sessionId).toMatch(new RegExp(`^token:${'b'.repeat(64)}:`));
+    // The session id names no part of the token — not the secret, not its id.
+    expect(connects[0]!.sessionId).toMatch(/^token:/);
     expect(connects[0]!.sessionId).not.toContain('sbg_secret');
+    expect(connects[0]!.sessionId).not.toContain('b'.repeat(64));
     expect(connects[0]!.opts).toMatchObject({ kind: 'player', grant: token });
   });
 
@@ -164,7 +166,7 @@ describe('WebSocketService access-token door', () => {
     );
     expect(connects).toHaveLength(0);
     // ⭐ The 401 carries the refusal's words, shaped as the CMS door's
-    // body, so a program can say WHY (the MCP drive, step 12).
+    // body, so a program can say WHY.
     const sent = String(socket.end.mock.calls.at(-1)?.[0] ?? '');
     expect(sent).toMatch(/^HTTP\/1\.1 401 Unauthorized\r\n/);
     expect(JSON.parse(sent.split('\r\n\r\n')[1]!)).toEqual({
@@ -172,6 +174,27 @@ describe('WebSocketService access-token door', () => {
       reason: 'token-revoked',
       message: 'the token "laptop" is revoked.',
     });
+  });
+
+  it('refuses a token that may neither read nor run: the socket hears what its body perceives', async () => {
+    const writeOnly = new AccessToken('c'.repeat(64), {
+      playerId: 'p-ana',
+      userId: 'u-ana',
+      name: 'writer',
+      scopes: ['write:content'],
+      extent: null,
+      issuedAt: now,
+      expiresAt: now + 86_400_000,
+      lastUsedAt: null,
+      revokedAt: null,
+    });
+    vi.spyOn(Backend, 'admitAccessToken').mockResolvedValue(writeOnly);
+    vi.spyOn(Backend, 'wordRefusal').mockResolvedValue('this token cannot read.');
+    await upgrade({ authorization: 'Bearer sbg_writer' });
+    expect(connects).toHaveLength(0);
+    const sent = String(socket.end.mock.calls.at(-1)?.[0] ?? '');
+    expect(sent).toMatch(/^HTTP\/1\.1 401 Unauthorized\r\n/);
+    expect(JSON.parse(sent.split('\r\n\r\n')[1]!)).toMatchObject({ reason: 'token-scope-read' });
   });
 
   it('another scheme is not a token: the session door, as before', async () => {

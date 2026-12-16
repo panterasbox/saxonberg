@@ -32,7 +32,7 @@ import type { Business } from "../platform/idea/Business";
 import type { Stuff } from "../lib/stuff/Stuff";
 import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
-import { DocumentLogic, type AccessTokenFiling } from "../platform/idea/api/DocumentLogic";
+import { DocumentLogic, type AccessTokenFiling, type AccessTokenStamp } from "../platform/idea/api/DocumentLogic";
 import { fileURLToPath } from "url";
 import { CallSecurity } from "../lib/security/decorators";
 import { Mixins } from '../lib/mixin';
@@ -713,14 +713,22 @@ export class DocumentApi {
 
   /**
    * Stamp one of two fields on a filed access token — `lastUsedAt` or
-   * `revokedAt` — and nothing else (P24). Whether a token was there.
+   * `revokedAt` — and nothing else (P24); one stamp at a time per token, and
+   * never `lastUsedAt` over a revoked one. Whether a token was there.
    */
   @CallSecurity(ACCESS_TOKEN_TRANSPORT_CALLERS)
-  static stampAccessToken(
-    hash: string,
-    patch: { lastUsedAt: number } | { revokedAt: number },
-  ): Promise<boolean> {
-    return logic().stampAccessToken(hash, patch);
+  static stampAccessToken(hash: string, stamp: AccessTokenStamp): Promise<boolean> {
+    return logic().stampAccessToken(hash, stamp);
+  }
+
+  /**
+   * One filed access token by its id (the sha256 hex of its secret), or
+   * null — the transport's own exact-path read: `read` refuses an access
+   * token's record to every other reader.
+   */
+  @CallSecurity(ACCESS_TOKEN_TRANSPORT_CALLERS)
+  static accessTokenAt(hash: string): Promise<StoredDocument | null> {
+    return logic().accessTokenAt(hash);
   }
 
   /**

@@ -67,9 +67,10 @@ describe('AccessToken', () => {
     expect(token({ extent: null }).extentWords()).toBe('everywhere');
   });
 
-  it('marks an act with its name, id and grant — frozen', () => {
+  it('marks an act with its name and grant, never its id — frozen', () => {
     const mark = token().toMark();
-    expect(mark).toMatchObject({ token: 'laptop', id: 'a'.repeat(64), scopes: ['read', 'write:content', 'run'], extent: '/test/lot-7' });
+    expect(mark).toMatchObject({ token: 'laptop', scopes: ['read', 'write:content', 'run'], extent: '/test/lot-7' });
+    expect(Object.keys(mark)).not.toContain('id');
     expect(Object.isFrozen(mark)).toBe(true);
     expect(Object.isFrozen(mark.scopes)).toBe(true);
   });

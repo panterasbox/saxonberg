@@ -777,7 +777,11 @@ export class CmsLogic extends ApiLogic {
     // one who may read it — and a refused stale write never tells a
     // fingerprint to someone the read gate would not.
     await gateRead(backend, path);
-    return this._serially(`${backend}:${path}`, async () => {
+    // ⭐ Keyed on the path as the backend resolves it: two spellings of one
+    // source file (`/a/../b.ts`, `/b.ts`) share one section. Rows and
+    // documents are found by their exact path, so it is already theirs.
+    const section = backend === 'source' ? `source:${sourceAbs(path)}` : `${backend}:${path}`;
+    return this._serially(section, async () => {
       const current = await this._currentVersion(backend, path);
       if (current !== version) throw staleError(current);
       const written =
@@ -950,9 +954,19 @@ export class CmsLogic extends ApiLogic {
       };
     }
 
+    // ⭐ The title gate FIRST — the create door's own (`writeTemplate` asks
+    // it again) or the edit's — so a writer who may not write here loads
+    // nothing and learns nothing of which classes load.
+    if (existing) {
+      const denial = await gateContentWrite(actor, path);
+      if (denial) throw new CmsError('denied', denial);
+    } else if (!(await AccessApi.canAtPath(actor, 'write-template', path))) {
+      throw new CmsError('denied', "you don't have permission to write there");
+    }
+
     // A YAML row may name a class (D14). One that does not load is refused
     // here, at the authoring door, as a dangling `extends` is: saved, it
-    // would go live as a place nobody can enter (the MCP drive, step 6).
+    // would go live as a place nobody can enter.
     if (form === 'yaml' && spec.class !== undefined && spec.class !== existing?.own.class) {
       try {
         await StuffApi.loadClassByPath(spec.class);
@@ -984,9 +998,6 @@ export class CmsLogic extends ApiLogic {
         reloadDetail: 'created',
       };
     }
-
-    const denial = await gateContentWrite(actor, path);
-    if (denial) throw new CmsError('denied', denial);
 
     try {
       await TemplateApi.saveTemplate(path, spec);

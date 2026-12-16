@@ -48,15 +48,14 @@ export const TOKEN_SCOPE_REFUSALS: Readonly<Record<TokenScope, string>> = {
 
 /**
  * How an act arrived through a token — planted on a root's acting claim
- * and read back by the record. Frozen: the token's name, its id (the
- * hash), and what it allows, so a funnel deep in the stack can answer
+ * and read back by the record. Frozen: the token's name and what it
+ * allows — never its id (the hash, the record's path) — so a funnel deep in the stack can answer
  * *may this agent write here* without reading the store again — and it
  * answers with the token's own rules ({@link AccessToken.allows},
  * {@link AccessToken.covers}), so no reader compares scopes or paths.
  */
 export interface AgentMark {
   readonly token: string;
-  readonly id: string;
   readonly scopes: readonly TokenScope[];
   readonly extent: string | null;
   /** Does the token allow `scope`? */
@@ -159,7 +158,6 @@ export class AccessToken {
   public toMark(): AgentMark {
     return Object.freeze({
       token: this.record.name,
-      id: this.id,
       scopes: Object.freeze([...this.record.scopes]),
       extent: this.record.extent,
       allows: (scope: TokenScope) => this.allows(scope),

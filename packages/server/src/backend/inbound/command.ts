@@ -94,17 +94,13 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
   // narrowing holds the acts themselves). The command is rooted with the
   // token's mark, so every gate below knows how the line arrived.
   let agent: AgentMark | null = null;
-  const grant = interactive.getGrant();
-  if (grant !== null) {
-    let admitted: AccessToken;
-    try {
-      admitted = await Backend.readmitAccessToken(grant, 'run');
-    } catch (err) {
-      if (!(err instanceof Refusal)) throw err;
-      await refuseOnConnection(ctx, err);
-      if (!err.reason.startsWith('token-scope-')) application.closeInteractive(interactive);
-      return;
-    }
+  let admitted: AccessToken | null = null;
+  if (interactive.getGrant() !== null) {
+    const readmitted = await readmitToRun(ctx);
+    if (!readmitted.ok) return;
+    admitted = readmitted.token;
+  }
+  if (admitted !== null) {
     const extent = admitted.getExtent();
     // (An extent of `/` reaches everything — `AccessToken.covers`.)
     if (extent !== null && extent !== '/' && !giver.standsWithin(extent)) {
@@ -150,6 +146,29 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
  * the `refused` note, so the caller's command resolves as any refused
  * command does.
  */
+/**
+ * ⭐ A token connection's line — a command, or the answer to a question a
+ * command asked — is admitted again for `run` (the MCP build, D6): a token
+ * revoked or expired since, or a ban since, is refused and the connection
+ * closed (a token lacking `run` stays open: it may only have signed in to
+ * read). A browser's connection passes with no token. `ok: false` when it
+ * was refused — already told on the connection.
+ */
+export async function readmitToRun(
+  ctx: HandlerContext,
+): Promise<{ ok: true; token: AccessToken | null } | { ok: false }> {
+  const grant = ctx.interactive.getGrant();
+  if (grant === null) return { ok: true, token: null };
+  try {
+    return { ok: true, token: await Backend.readmitAccessToken(grant, 'run') };
+  } catch (err) {
+    if (!(err instanceof Refusal)) throw err;
+    await refuseOnConnection(ctx, err);
+    if (!err.reason.startsWith('token-scope-')) ctx.application.closeInteractive(ctx.interactive);
+    return { ok: false };
+  }
+}
+
 async function refuseOnConnection(ctx: HandlerContext, refusal: Refusal): Promise<void> {
   const worded = await CommandApi.wordReason(refusal.reason, refusal.facts);
   if (worded !== null) {

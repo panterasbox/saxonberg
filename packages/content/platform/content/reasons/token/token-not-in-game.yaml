@@ -1,0 +1,7 @@
+# A tree, read, write or diagnostics call through a token whose character
+# is not in the game — the request is refused outright, never run
+# unattributed. The MCP signs its character in when it starts. The MCP
+# says it after "Refused: ".
+facts: {}
+says: "your character is not in the game; the MCP signs it in."
+topic: shell.error

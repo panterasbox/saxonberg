@@ -1,5 +1,5 @@
 /**
- * ⭐ `Stuff.standsWithin(extent)` (the MCP build, D6; W0.5) — the
+ * ⭐ `Stuff.standsWithin(extent)` (the MCP build, D6) — the
  * jurisdiction rule's two "where is it" rungs, as one method two askers
  * share: the sandbox gate, and a token connection's extent check on the
  * body that would run a command. The path you ANSWER TO (identity, never

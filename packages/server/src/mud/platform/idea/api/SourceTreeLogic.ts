@@ -368,6 +368,8 @@ export class SourceTreeLogic extends ApiLogic {
   /** See {@link SourceTreeApi.cp}. */
   @CallSecurity(SourceTreeApiCallers)
   public async cp(src: string, dst: string): Promise<void> {
+    // The source is READ: its extent is asked, never a write scope.
+    await agentGate(src, null);
     await agentGate(dst);
     await fs.cp(src, dst, { recursive: true });
   }
@@ -388,15 +390,16 @@ export class SourceTreeLogic extends ApiLogic {
  * against the file's NAMESPACE path (`…/src/mud/world/x/Foo.ts` and a
  * pack's `src/` file both as `/world/x/Foo`), never the disk path. A file
  * under no namespace (a pack's content YAML, a doc) is outside every
- * extent. Throws the token's refusal; a hand passes. The character's own
+ * extent (`need` null — a file copied FROM — asks the extent alone).
+ * Throws the token's refusal; a hand passes. The character's own
  * gate (`AccessApi.sourceWriteRefusal`, title and the wizard flag) is the
  * caller's and runs as before — a token adds no trust.
  */
-async function agentGate(absolutePath: string): Promise<void> {
+async function agentGate(absolutePath: string, need: 'write:source' | null = 'write:source'): Promise<void> {
   // Lazy: the access and module layers sit above this low-level logic.
   const { AccessApi } = await import('../../../api/access');
   const { ModuleApi } = await import('../../../api/module');
-  const refused = AccessApi.agentRefusal('write:source', ModuleApi.moduleIdOfUrl(absolutePath));
+  const refused = AccessApi.agentRefusal(need, ModuleApi.moduleIdOfUrl(absolutePath));
   if (refused !== null) throw refused;
 }
 

@@ -1,5 +1,5 @@
 /**
- * ⭐ `run` — a token's game connection (the MCP build, W4: D6, D7, D16).
+ * ⭐ `run` — a token's game connection (the MCP build, D6, D7, D16).
  *
  * A program signs in with `Authorization: Bearer <secret>` on the socket's
  * upgrade and plays the token's one character: an absent body is stood up
@@ -10,7 +10,7 @@
  * the account's sessions, closes it; a banned account is refused at the
  * door. And a command whose view refuses agents is refused through it.
  *
- * A raw `ws` socket with the header (the program itself, W5, is
+ * A raw `ws` socket with the header (the program itself is
  * `mcp.dirty.wire.test.ts`). Fresh characters every run, so it runs twice
  * on one world. Dirty: it bans an account (and lifts the ban after).
  */

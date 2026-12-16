@@ -36,6 +36,7 @@ import { PlayerApi } from '../mud/api/player';
 import { User } from '../mud/lib/identity/User';
 import type Avatar from '../mud/lib/character/Avatar';
 import { Backend } from './Backend';
+import { Refusal } from '../mud/lib/errors';
 
 export class CmsSession {
   private constructor() {}
@@ -54,6 +55,9 @@ export class CmsSession {
     fn: () => Promise<T>
   ): Promise<T> {
     const actor = await CmsSession.resolveSessionAvatar(req);
+    // ⭐ A token request with its character not in the game runs NOTHING:
+    // it is refused outright, never run unmarked as the CMS boundary.
+    if (req.accessGrant !== undefined && actor === null) throw new Refusal('token-not-in-game', {});
     // Guarded with 'rethrow': a throwing REST op is recorded as a runtime
     // diagnostic AND re-thrown, so `sendCmsError` still maps it to an HTTP
     // status. ('rethrow' never yields undefined — it returns fn's value or
@@ -118,8 +122,8 @@ export class CmsSession {
   ): Promise<Avatar | null> {
     // ⭐ A token request (the MCP build, D3): the token's OWN character,
     // loaded — never "the first loaded" of the account's, and never a body
-    // stood up for the call. Not in the world → null → every gate fails
-    // closed, as a CMS tab with no game tab does: you must be logged in.
+    // stood up for the call. Not in the world → null, and the request is
+    // refused (`runAsSessionPlayer`): you must be logged in.
     if (req.accessGrant !== undefined) {
       return PlayerApi.findAvatarByPlayerId(req.accessGrant.getPlayerId()) ?? null;
     }

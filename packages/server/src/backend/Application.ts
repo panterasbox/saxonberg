@@ -40,6 +40,7 @@ import { KickProfile } from '../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { YoutubeClient } from './YoutubeClient';
 import { StuffApi } from '../mud/api/stuff';
+import { PlayerApi } from '../mud/api/player';
 import { ModerationApi } from '../mud/api/moderation';
 import { Refusal } from '../mud/lib/errors';
 import { CallSecurity } from '../mud/lib/security/decorators';
@@ -361,14 +362,15 @@ export class Application {
       // ⚠ Written on EVERY close, not only the deliberate one: the last
       // connection's own code decides, so one tab signing out and another
       // dropping later is a drop.
-      const holder = interactive.getHolder() as {
-        setLeaveIntent?: (intentional: boolean) => void;
-      } | null;
       // ⭐ A token connection's close is ALWAYS a deliberate leave (the MCP
       // build, D7): a program has no tab to come back to, so its body never
       // waits linkdead for it — when it was the last connection, the body
       // leaves as at a logout; a browser tab still holding it keeps it.
-      holder?.setLeaveIntent?.(intentional || interactive.getGrant() !== null);
+      // (A Login holder has no body to leave.)
+      const holder = interactive.getHolder();
+      if (holder !== null && PlayerApi.isAvatarStuff(holder)) {
+        holder.setLeaveIntent(intentional || interactive.getGrant() !== null);
+      }
       interactive.teardownSubstrateState();
     }
 

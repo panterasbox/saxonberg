@@ -32,4 +32,4 @@ path; from `packages/mcp` it is `node --import tsx src/main.ts`.)
 - `src/GameConnection.ts` — the socket and its envelopes; exported as
   `@saxonberg/mcp/connection`, which the wire harness's `Session` extends.
 
-The design is [docs/plans/mcp-plan.md](../../docs/plans/mcp-plan.md) (D11, D14, D15).
+How tokens work is [docs/subsystems/access-tokens.md](../../docs/subsystems/access-tokens.md).

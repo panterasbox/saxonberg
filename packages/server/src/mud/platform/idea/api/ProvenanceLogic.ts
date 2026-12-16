@@ -32,7 +32,7 @@ function active(): boolean {
  *
  * ⚠ The identity, never the lineage (`getTemplatePath`): every player's
  * body is cloned from one row, so a lineage key wrote one author for every
- * player (the MCP build, W0.1). Every reader already expected an identity.
+ * player. Every reader already expected an identity.
  */
 function actingAuthorPath(): string | null {
   const principal: unknown = ExecutionContextApi.getActingAuthor();
@@ -65,7 +65,7 @@ async function recordImpl(fields: AuthoringEventFields): Promise<void> {
   // ⭐ How the act arrived (the MCP build, D4): through an access token, the
   // row names the token — the hand and the agent are one author, told apart.
   const agent = ExecutionContextApi.getActingAgent();
-  if (agent !== null) ev.agent = { token: agent.token, id: agent.id };
+  if (agent !== null) ev.agent = { token: agent.token };
   await ev.save();
 }
 

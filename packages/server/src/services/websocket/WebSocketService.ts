@@ -229,12 +229,14 @@ export class WebSocketService {
   }
 
   /**
-   * ⭐ Admit a token socket (the MCP build, D6): ANY valid token signs in —
-   * a `read`-only one too; `run` is asked of each command, so its first
-   * command is refused `token-scope-run`. The socket is the token's
-   * character's connection, the token riding on it as its grant. A refusal
-   * (unknown, revoked, expired, the account or character gone or barred)
-   * is a 401. The secret is never logged.
+   * ⭐ Admit a token socket (the MCP build, D6): a token that may `read` or
+   * `run` signs in — a `read`-only one too; `run` is asked of each command,
+   * so its first command is refused `token-scope-run`. A token with
+   * neither is refused here: the connection receives everything its body
+   * perceives, which is a read. The socket is the token's character's
+   * connection, the token riding on it as its grant. A refusal (unknown,
+   * revoked, expired, the account or character gone or barred, neither
+   * scope) is a 401. The secret is never logged.
    */
   private async acceptAccessTokenSocket(
     request: IncomingMessage,
@@ -245,13 +247,14 @@ export class WebSocketService {
     let grant: AccessToken;
     try {
       grant = await Backend.admitAccessToken(secret, null);
+      if (!grant.allows('read') && !grant.allows('run')) throw new Refusal('token-scope-read', {});
     } catch (err) {
       const why = err instanceof Refusal ? err.reason : 'token admission failed';
       if (!(err instanceof Refusal)) console.error('WebSocketService: token admission failed', (err as Error).message);
       console.warn(`WebSocketService: token upgrade rejected - ${why}`);
       // ⭐ The refusal's words ride the 401, shaped as the CMS door's
       // (`{ error, reason, message }`): a program can only say *the token
-      // "laptop" is revoked* if the game told it so (the MCP drive, step 12).
+      // "laptop" is revoked* if the game told it so.
       const body =
         err instanceof Refusal
           ? JSON.stringify({
@@ -272,8 +275,9 @@ export class WebSocketService {
     }
     const clientIp = this.clientIpOf(request);
     const userId = grant.getUserId();
-    // The principal names the token by its id (the hash), never the secret.
-    const sessionId = `token:${grant.getId()}:${SecurityApi.uuid()}`;
+    // The session names no part of the token — not the secret, and not its
+    // id (the hash, the record's path): the grant rides on the Interactive.
+    const sessionId = `token:${SecurityApi.uuid()}`;
     this.wss!.handleUpgrade(request, socket, head, (ws) => {
       console.info(`WebSocketService: token upgrade successful - userId=${userId}, token=${grant.getName()}`);
       this.backend.handleWebSocketConnect(ws, userId, sessionId, { kind: 'player', clientIp, grant });

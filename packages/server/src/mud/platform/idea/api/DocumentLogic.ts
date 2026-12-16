@@ -195,6 +195,11 @@ async function onlyReadable(docs: StoredDocument[]): Promise<StoredDocument[]> {
  */
 async function readGated(path: string): Promise<StoredDocument | null> {
   const doc = await readImpl(path);
+  // ⭐ An access token's record is its transport's alone, by exact path too:
+  // it names whom a token acts as. Its logic reads it through
+  // `accessTokenAt`; every other reader is refused, whatever the branch's
+  // readers say.
+  if (doc !== null && kindNamed(doc.getKind())?.filedBy() === 'access-token') throw readDenied(path);
   if (doc !== null && readsRegardless(doc, true)) return doc;
   if (!(await AccessApi.mayRead(path))) throw readDenied(path);
   return doc;
@@ -892,29 +897,45 @@ async function fileAccessTokenImpl(hash: string, record: AccessTokenFiling): Pro
 }
 
 /**
- * ⚠⚠ Stamp ONE of two fields on a filed token (P24): `lastUsedAt` (the
- * door, at most once a minute) or `revokedAt` (`token revoke`). Read inside
- * the funnel; nothing else on the record changes. Whether a token was there.
+ * One stamp on a filed access token (P24): when it was last used (the
+ * door, at most once a minute) or when it was revoked (`token revoke`).
  */
-async function stampAccessTokenImpl(
-  hash: string,
-  patch: { lastUsedAt: number } | { revokedAt: number },
-): Promise<boolean> {
+export interface AccessTokenStamp {
+  field: 'lastUsedAt' | 'revokedAt';
+  at: number;
+}
+
+/**
+ * ⚠⚠ Stamp ONE field on a filed token (P24). Read inside the funnel;
+ * nothing else on the record changes. Stamps on one token run one at a
+ * time (`DocumentLogic.stampAccessToken`), so each reads what the last
+ * wrote. ⭐ A revoked token stays revoked: `last used` is never written
+ * over a record that carries `revokedAt`. Whether a token was there.
+ */
+async function stampAccessTokenImpl(hash: string, stamp: AccessTokenStamp): Promise<boolean> {
   const path = accessTokenPath(hash);
   if (!path) return false;
   const existing = await StoredDocument.findByPath(path);
   if (!existing || existing.getKind() !== ACCESS_TOKEN_KIND) return false;
-  const stamp =
-    'revokedAt' in patch ? { revokedAt: patch.revokedAt } : { lastUsedAt: patch.lastUsedAt };
+  const data = existing.getData();
+  if (stamp.field === 'lastUsedAt' && typeof data.revokedAt === 'number') return true;
   await writeDocument({
     kind: ACCESS_TOKEN_KIND,
     path,
     owner: ACCESS_TOKENS_BRANCH,
-    data: { ...existing.getData(), ...stamp },
+    data: { ...data, [stamp.field]: stamp.at },
     by: 'access-token',
     existing,
   });
   return true;
+}
+
+/** One filed token by its id (the hash) — the transport's own exact-path read. */
+async function accessTokenAtImpl(hash: string): Promise<StoredDocument | null> {
+  const path = accessTokenPath(hash);
+  if (!path) return null;
+  const doc = await readImpl(path);
+  return doc !== null && doc.getKind() === ACCESS_TOKEN_KIND ? doc : null;
 }
 
 /** Every token filed for one character — a key read on the card, never listed. */
@@ -1758,6 +1779,9 @@ async function shownOnImpl(
  */
 @Unshadowable
 export class DocumentLogic extends ApiLogic {
+  /** The stamp in flight per access token — the serial section its stamps share. */
+  private accessTokenStamps: Map<string, Promise<void>> = new Map();
+
   /** See {@link DocumentApi.checkMeaning}. */
   @CallSecurity(DocumentApiCallers)
   public checkMeaning(kind: DocumentKind, data: Record<string, unknown>, path: string): Promise<void> {
@@ -1949,13 +1973,33 @@ export class DocumentLogic extends ApiLogic {
     return fileAccessTokenImpl(hash, record);
   }
 
-  /** See {@link DocumentApi.stampAccessToken}. */
+  /**
+   * See {@link DocumentApi.stampAccessToken}. ⭐ Stamps on one token run one
+   * at a time, each after the last has settled: a stamp reads the whole
+   * record and writes it back, so two at once could each write over the
+   * other's field — a `last used` landing after a revoke would un-revoke.
+   */
   @CallSecurity(DocumentApiCallers)
-  public async stampAccessToken(
-    hash: string,
-    patch: { lastUsedAt: number } | { revokedAt: number },
-  ): Promise<boolean> {
-    return stampAccessTokenImpl(hash, patch);
+  public async stampAccessToken(hash: string, stamp: AccessTokenStamp): Promise<boolean> {
+    const before = this.accessTokenStamps.get(hash) ?? Promise.resolve();
+    const step = (): Promise<boolean> => stampAccessTokenImpl(hash, stamp);
+    const run = before.then(step, step);
+    const tail = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.accessTokenStamps.set(hash, tail);
+    try {
+      return await run;
+    } finally {
+      if (this.accessTokenStamps.get(hash) === tail) this.accessTokenStamps.delete(hash);
+    }
+  }
+
+  /** See {@link DocumentApi.accessTokenAt}. */
+  @CallSecurity(DocumentApiCallers)
+  public async accessTokenAt(hash: string): Promise<StoredDocument | null> {
+    return accessTokenAtImpl(hash);
   }
 
   /** See {@link DocumentApi.accessTokensOf}. */

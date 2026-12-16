@@ -1,6 +1,6 @@
 /**
- * ⭐ Access tokens — the `token` verb over the real socket (the MCP build,
- * W2's smoke): issue, list and revoke answer `ok`, the secret line comes
+ * ⭐ Access tokens — the `token` verb over the real socket (the MCP build):
+ * issue, list and revoke answer `ok`, the secret line comes
  * once on its own frame, and each refusal carries its reason code on the
  * envelope's notes. The drive (step 1 onward, through the MCP itself) is
  * `mcp.dirty.wire.test.ts`.

@@ -18,8 +18,8 @@
  * from the dispatched execution context (`ExecutionContextApi.getActingAuthor`),
  * so it cannot be spoofed and is never read from the author-controlled `data`
  * blob. `path` is the authored template path; the collection is indexed on
- * both. `agent` says how the act arrived: through an access token (its name
- * and id), or absent when a hand did it (the MCP build, D4).
+ * both. `agent` says how the act arrived: through an access token (its
+ * name), or absent when a hand did it (the MCP build, D4).
  */
 
 import { Document } from '../persistence/Document';
@@ -46,12 +46,13 @@ export interface AuthoringEventFields {
   realAt?: number;
 }
 
-/** How an authoring act arrived through an access token (D4). */
+/**
+ * How an authoring act arrived through an access token (D4): its name, as
+ * its holder issued it — never its id (the hash names the token's record,
+ * and this ledger is read by others).
+ */
 export interface AuthoringAgent {
-  /** The token's name, as its holder issued it. */
   token: string;
-  /** The token's id: the sha256 hex of its secret. */
-  id: string;
 }
 
 export default class AuthoringEvent extends Document {
@@ -79,8 +80,8 @@ export default class AuthoringEvent extends Document {
   /** Real-time epoch MILLISECONDS — the earliest-row ordering key. */
   realAt = 0;
   /**
-   * The access token the act came through — its name and id (the sha256 of
-   * its secret, never the secret) — or absent when it was not through a
+   * The access token the act came through — its name, never its id or its
+   * secret — or absent when it was not through a
    * token (stored as null — every persistent field is written). Written only
    * by the ledger's writer, from the acting context.
    */

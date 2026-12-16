@@ -10,6 +10,8 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { SourceTreeApi } from '../../../api/source-tree';
 import { AccessApi } from '../../../api/access';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { ModuleApi } from '../../../api/module';
+import type { Refusal } from '../../../lib/errors';
 import { GitError } from '../../../api/git';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type {
@@ -134,6 +136,17 @@ async function gateSourceWrite(
   sourceLogical: string
 ): Promise<string | null> {
   return AccessApi.sourceWriteRefusal(actor, sourceLogical, 'write');
+}
+
+/**
+ * ⭐ Through an access token (the MCP build, D5), a file is published or
+ * reverted only with `write:source` and inside the token's extent — the
+ * extent read against the file's NAMESPACE path, as the source tree's own
+ * write reads it. `null` when no token is acting or it allows the file; a
+ * token adds no trust, so the character's own gate is asked as well.
+ */
+function agentRefusalFor(repoRel: string): Refusal | null {
+  return AccessApi.agentRefusal('write:source', ModuleApi.moduleIdOfUrl(path.join(repoRoot(), repoRel)));
 }
 
 /** The avatar-scoped commit author: `<Name> <playerId@saxonberg.local>`.
@@ -308,8 +321,15 @@ export class GitLogic extends ApiLogic {
       // A `null` logical (path outside packages/) still flows in → the
       // gate resolves it to core-owned → denied unless you hold it.
       const denial = await gateSourceWrite(actor, logical ?? f.path);
-      if (denial === null) committedPaths.push(f.path);
-      else skippedPaths.push(f.path);
+      if (denial !== null) {
+        skippedPaths.push(f.path);
+        continue;
+      }
+      // A file the character may publish is never quietly left behind by
+      // the token: the whole publish is refused.
+      const refused = agentRefusalFor(f.path);
+      if (refused !== null) throw refused;
+      committedPaths.push(f.path);
     }
 
     if (committedPaths.length === 0) {
@@ -392,6 +412,8 @@ export class GitLogic extends ApiLogic {
       .map((p) => p.trim())
       .filter((p) => p.length > 0);
     for (const p of touched) {
+      const refused = agentRefusalFor(p);
+      if (refused !== null) throw refused;
       const denial = await gateSourceWrite(actor, toSourceLogical(p) ?? p);
       if (denial !== null) {
         throw new GitError(

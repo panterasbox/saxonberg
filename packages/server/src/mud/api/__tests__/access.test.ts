@@ -207,7 +207,7 @@ describe('AccessApi.sourceWriteRefusal — the ONE source-write predicate (wizar
     expect(await TestHarnessApi.actAs(someone, () => AccessApi.sourceWriteRefusal(someone, '/server/src/mud/lib/x', 'mkdir'))).toBeNull();
   });
 
-  it('⭐ a file under a namespace is titled by its namespace path; one under none is not (the MCP drive, step 10)', async () => {
+  it('⭐ a file under a namespace is titled by its namespace path; one under none is not', async () => {
     stub(true, false);
     const atPath = vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async (_s, _a, path) => path === '/test/lounge/place/Bar');
     expect(

@@ -442,8 +442,8 @@ export class AccessApi {
     }
     const slice = await AccessApi.resolveSourceFolderZone(sourceLogical);
     if (await AccessApi.can(actor, action, slice)) return null;
-    // ⭐ A file under a namespace is titled by its NAMESPACE path (the MCP
-    // drive, step 10): `/server/src/mud/world/lounge/place/Bar.ts` and a
+    // ⭐ A file under a namespace is titled by its NAMESPACE path:
+    // `/server/src/mud/world/lounge/place/Bar.ts` and a
     // pack's `src/` file both read as `/world/…`, and title over that path
     // is the covering parcel's, as for the document tree. The slice walk
     // above starts from the sandbox display path, which no template row

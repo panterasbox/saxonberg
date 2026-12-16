@@ -1395,3 +1395,43 @@ a second `GET /api/cms/csrf` in the same session rotates the tab's token, so a t
 
 **Product gaps, continued:** 4. the explorer cannot reach a nested parcel's rows (above). 5. A CMS tab whose CSRF
 token was rotated by another request in the same session says only *csrf*.
+
+## /finalize audit
+
+Each finding was checked in the code before it was fixed.
+
+1. **Token Api ungated.** Confirmed. `issue`/`mine`/`listing`/`revoke` are gated to the three `token` controllers.
+2. **A racing stamp could undo a revoke.** Confirmed. The PM has no single-field update, so stamps on one token now
+   run one at a time (`DocumentLogic.stampAccessToken`). `lastUsedAt` is never written over a `revokedAt`. The stamp
+   is `{ field, at }` (the `'revokedAt' in patch` probe is gone).
+3. **The secret reached every connection the body has.** Confirmed. `token issue` sends the secret frame straight to
+   the connection that typed the command, past the body and the record. A line on a token's connection, or on
+   none, is refused `agent-refused` and issues nothing.
+4. **A socket token with neither `read` nor `run`.** Confirmed. Refused at the upgrade (`token-scope-read`, 401).
+5. **A bearer request whose character is not loaded ran unmarked.** Confirmed. Now refused 403 with a new row,
+   `token-not-in-game` (product line: *your character is not in the game; the MCP signs it in.*).
+6. **(a)** An exact-path `read` of an access token's record is refused to everyone. The logic reads it through a
+   new transport read, `DocumentApi.accessTokenAt`. Stream tokens and the broadcast log are the same shape and are
+   untouched (C5). **(b)** `id` was dropped from `AgentMark` and `AuthoringEvent.agent` (now `{ token }`) and from
+   the socket session id (`token:<uuid>`). `endTokenSessions` already matched on the grant.
+7. **Prompt answers on a token connection.** Confirmed. `prompt-response`/`prompt-cancel` are readmitted for `run`
+   (shared `readmitToRun`). Scheduled continuations are filed separately.
+8. **CMS serial-section key.** Confirmed. A source path is keyed on its resolved absolute path. Rows and documents
+   are found by exact path, so their key was already canonical.
+10. **`cp` gated only the destination.** Confirmed. The source's extent is now asked too.
+11. **git publish/revert under a mark.** Confirmed. `write:source` and the extent are asked per file in GitLogic.
+    For eval, the one funnel (`ScriptLogic.runSandboxed`, reached only by `EvalScript`) now asks it. The
+    controller's gate stays as the plain refusal before the scratch is minted: a throw inside the jurisdiction's
+    root is recorded as a runtime diagnostic.
+12. **YAML create loaded a class before the title gate.** Confirmed. The title gate (create or edit) runs first.
+14. **`lastStamped` grew forever.** Confirmed. Entries past their minute are pruned on each stamp.
+15. **Emote reach.** Not a hole. A script statement that is a bare emote word is `unknown-verb` (the binder
+    matches views only), `emote` is a view checked in `_dispatchBound`, and the bound path is checked. Chat under
+    a mark: the post (fallthrough) is refused. `list`, `join`, `leave`, `mute`, `unmute`, `who`, `on`, `history`,
+    `anonymity` and `promote` are allowed.
+16. **Probes.** `setLeaveIntent` is now called through `PlayerApi.isAvatarStuff`. `holder()` reads the typed
+    fields.
+17. **Leftovers.** The dead studio provenance gate and its doc are gone. Wave and step references were removed
+    from code comments. The MCP README links the subsystem doc.
+18. **Bearer over plain http.** Confirmed. The MCP refuses at start (`Rest.urlRefusal`). Product line:
+    *SAXONBERG_URL must be https:// unless it is this machine.*

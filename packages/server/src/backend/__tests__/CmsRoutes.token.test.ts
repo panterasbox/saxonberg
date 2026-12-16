@@ -1,12 +1,12 @@
 /**
- * The second way in (the MCP build, W3 — D2, D3): a personal access token
+ * The second way in (the MCP build, D2, D3): a personal access token
  * on the five CMS routes, through the same middleware as the session.
  *
  * Proves the transport contract:
  *   - a token call with its character loaded answers as that character's
  *     session does, and the root it runs on carries the token's mark;
- *   - with the character NOT loaded, the op is denied (the bridge's shipped
- *     rule: you must be logged in), and a token for character B never acts
+ *   - with the character NOT loaded, the op is refused and never runs (you
+ *     must be logged in), and a token for character B never acts
  *     as the same account's loaded character A;
  *   - a bearer is a token request and nothing else — a revoked token with
  *     a valid session cookie is a 401, never a fall-through;
@@ -129,23 +129,28 @@ describe('a token on the CMS routes', () => {
     expect(admit).toHaveBeenCalledWith(SECRET, 'read');
     expect(seen).toHaveLength(1);
     expect(seen[0]!.author).toBe(a);
-    expect(seen[0]!.agent).toMatchObject({ token: 'laptop', id: 'f'.repeat(64) });
+    expect(seen[0]!.agent).toMatchObject({ token: 'laptop' });
   });
 
-  it('with its character NOT loaded, every op is denied — nothing is stood up', async () => {
+  it('with its character NOT loaded, every op is refused and none runs — nothing is stood up', async () => {
     account({});
     vi.spyOn(Backend, 'admitAccessToken').mockResolvedValue(tokenFor('A', ['read', 'write:source']));
+    const seen = spyListTree();
+    const write = vi.spyOn(CmsApi, 'write');
     const app = makeApp();
     for (const url of ['/api/cms/tree?backend=source&path=/', '/api/cms/read?backend=source&path=/api/cms.ts', '/api/cms/stat?backend=source&path=/']) {
       const res = await request(app).get(url).set('Authorization', `Bearer ${SECRET}`);
       expect(res.status).toBe(403);
-      expect(res.body.error).toBe('denied');
+      expect(res.body).toEqual({ error: 'denied', reason: 'token-not-in-game', message: 'words for token-not-in-game' });
     }
-    const write = await request(app)
+    const written = await request(app)
       .post('/api/cms/write')
       .set('Authorization', `Bearer ${SECRET}`)
       .send({ backend: 'source', path: '/x.ts', body: 'x', version: 'new' });
-    expect(write.status).toBe(403);
+    expect(written.status).toBe(403);
+    expect(written.body.reason).toBe('token-not-in-game');
+    expect(seen).toHaveLength(0);
+    expect(write).not.toHaveBeenCalled();
   });
 
   it('a token for character B never acts as the account\'s loaded character A', async () => {
@@ -160,9 +165,10 @@ describe('a token on the CMS routes', () => {
     expect((await agent.get('/api/cms/tree?backend=content&path=/')).status).toBe(200);
     expect(seen[0]!.author).toBe(a);
     expect(seen[0]!.agent).toBeNull();
-    // … and B's token, with that session's cookie on it, acts as nobody.
-    await agent.get('/api/cms/tree?backend=content&path=/').set('Authorization', `Bearer ${SECRET}`);
-    expect(seen[1]?.author ?? null).toBeNull();
+    // … and B's token, with that session's cookie on it, runs nothing.
+    const asB = await agent.get('/api/cms/tree?backend=content&path=/').set('Authorization', `Bearer ${SECRET}`);
+    expect(asB.status).toBe(403);
+    expect(seen).toHaveLength(1);
   });
 
   it('a revoked token with a valid session cookie is a 401 — never a fall-through', async () => {

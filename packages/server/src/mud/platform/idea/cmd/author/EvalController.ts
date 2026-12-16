@@ -75,7 +75,10 @@ export default class EvalController extends CommandController<EvalModel> {
 
     // ⭐ Through an access token (the MCP build, D5): `eval` is authoring
     // TypeScript, so it asks `write:source`, and a parcel outside the
-    // token's extent is refused before anything runs.
+    // token's extent is refused before anything is minted. The sandbox's
+    // one run (`ScriptApi.runSandboxed`) asks again — the guarantee; this
+    // is the plain refusal, told before the jurisdiction's root, where a
+    // throw would be recorded as a runtime error.
     const agentRefused = AccessApi.agentRefusal('write:source', parcel);
     if (agentRefused !== null) return this.refuse(context, agentRefused);
 

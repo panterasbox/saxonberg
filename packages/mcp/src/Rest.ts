@@ -43,6 +43,21 @@ export class Rest {
     documents: 'document',
   };
 
+  /** This machine's names — plain http to one of them never leaves it. */
+  private static readonly LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+  /**
+   * Why the bearer may not be sent to `url`, or null: it goes over https,
+   * or over plain http only to this machine — never in the clear across a
+   * network.
+   */
+  static urlRefusal(url: string): string | null {
+    const target = URL.canParse(url) ? new URL(url) : null;
+    if (target === null || target.protocol === 'https:') return null;
+    if (target.protocol === 'http:' && Rest.LOCAL_HOSTS.has(target.hostname)) return null;
+    return 'SAXONBERG_URL must be https:// unless it is this machine.';
+  }
+
   constructor(
     private readonly baseUrl: string,
     private readonly secret: string,

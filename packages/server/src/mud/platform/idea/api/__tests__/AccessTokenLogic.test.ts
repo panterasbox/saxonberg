@@ -1,5 +1,5 @@
 /**
- * Access tokens (the MCP build, W2): `issue` shows a secret once and stores
+ * Access tokens (the MCP build): `issue` shows a secret once and stores
  * only its hash, `mine` never returns one, `revoke` makes the door refuse
  * the token by name, expiry and the defaults hold, a banned account's token
  * is refused, and the `access-token` kind is never listed (P23's proofs).
@@ -15,6 +15,7 @@ import { withSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { MessageFrame } from '@saxonberg/types';
 import { AccessTokenApi } from '../../../../api/access-token';
+import { AccessTokenLogic } from '../AccessTokenLogic';
 import { DocumentApi } from '../../../../api/document';
 import { AccessApi } from '../../../../api/access';
 import { ModerationApi } from '../../../../api/moderation';
@@ -89,6 +90,19 @@ function as<T>(who: Avatar, fn: () => Promise<T>): Promise<T> {
   return TestHarnessApi.actAs(who, fn);
 }
 
+/**
+ * As `who`, through the `token` verb — the only callers `issue`, `mine`,
+ * `listing` and `revoke` admit: a root on one of its controllers, `who`
+ * acting.
+ */
+function asVerb<T>(who: Avatar, fn: () => Promise<T>): Promise<T> {
+  const verb = makeStuff(() => new TokenIssueController());
+  return ExecutionContextApi.runRoot(verb, 'execute', () => {
+    ExecutionContextApi.tagActingAuthor(who);
+    return fn();
+  }, { acting: { actor: who } });
+}
+
 /** A class the mud loader never stamped — what the backend's door is. */
 class EdgeDoor {}
 
@@ -133,7 +147,7 @@ afterEach(() => {
 
 describe('issue', () => {
   it('shows the secret once and stores only its hash', async () => {
-    const { secret, token } = await as(ana, () =>
+    const { secret, token } = await asVerb(ana, () =>
       AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'write:content', 'run'], extent: '/test/hinkley/lot-7', expires: null }),
     );
     expect(secret).toMatch(/^sbg_[A-Za-z0-9_-]{43}$/);
@@ -151,50 +165,59 @@ describe('issue', () => {
 
   it('defaults to read, everywhere, for 30 days; a year is the cap, refused beyond it', async () => {
     const before = Date.now();
-    const { token } = await as(ana, () => AccessTokenApi.issue({ name: 'books', scopes: null, extent: null, expires: null }));
+    const { token } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'books', scopes: null, extent: null, expires: null }));
     expect(token.getScopes()).toEqual(['read']);
     expect(token.getExtent()).toBeNull();
     expect(token.extentWords()).toBe('everywhere');
     expect(token.getExpiresAt() - before).toBeGreaterThanOrEqual(30 * DAY_MS);
     expect(token.getExpiresAt() - before).toBeLessThan(30 * DAY_MS + 5_000);
-    await as(ana, () => AccessTokenApi.issue({ name: 'year', scopes: null, extent: null, expires: '365d' }));
+    await asVerb(ana, () => AccessTokenApi.issue({ name: 'year', scopes: null, extent: null, expires: '365d' }));
     const r = await refusalOf(
-      as(ana, () => AccessTokenApi.issue({ name: 'long', scopes: null, extent: null, expires: '366d' })),
+      asVerb(ana, () => AccessTokenApi.issue({ name: 'long', scopes: null, extent: null, expires: '366d' })),
     );
     expect(r.reason).toBe('token-expires-max');
   });
 
   it('refuses a word that is not a scope, naming it; orders and dedupes the rest', async () => {
-    const r = await refusalOf(as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'wrte'], extent: null, expires: null })));
+    const r = await refusalOf(asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'wrte'], extent: null, expires: null })));
     expect(r.reason).toBe('token-scope-unknown');
     expect(r.facts).toEqual({ scope: 'wrte' });
-    const { token } = await as(ana, () =>
+    const { token } = await asVerb(ana, () =>
       AccessTokenApi.issue({ name: 'laptop', scopes: ['run', 'read', 'run'], extent: null, expires: null }),
     );
     expect(token.getScopes()).toEqual(['read', 'run']);
   });
 
   it('refuses a name already held — expired too — and frees it once revoked', async () => {
-    await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: '60s' }));
-    const taken = await refusalOf(as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null })));
+    await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: '60s' }));
+    const taken = await refusalOf(asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null })));
     expect(taken.reason).toBe('token-name-taken');
     expect(taken.facts).toEqual({ name: 'laptop' });
     vi.useFakeTimers({ now: Date.now() + 120_000, toFake: ['Date'] });
-    const stillTaken = await refusalOf(as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null })));
+    const stillTaken = await refusalOf(asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null })));
     expect(stillTaken.reason).toBe('token-name-taken');
-    await as(ana, () => AccessTokenApi.revoke('laptop'));
-    await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    await asVerb(ana, () => AccessTokenApi.revoke('laptop'));
+    await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     // Another person's name is theirs.
-    await as(ben, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    await asVerb(ben, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+  });
+
+  it('only the token verb may issue, list or revoke: authored code acting as the player is denied', async () => {
+    await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    await expect((async () => as(ana, () => AccessTokenApi.issue({ name: 'phone', scopes: null, extent: null, expires: null })))()).rejects.toThrow(/denied/);
+    await expect((async () => as(ana, () => AccessTokenApi.mine()))()).rejects.toThrow(/denied/);
+    await expect((async () => as(ana, () => AccessTokenApi.listing()))()).rejects.toThrow(/denied/);
+    await expect((async () => as(ana, () => AccessTokenApi.revoke('laptop')))()).rejects.toThrow(/denied/);
+    expect((await asVerb(ana, () => AccessTokenApi.mine())).map((t) => t.getName())).toEqual(['laptop']);
   });
 
   it('a token cannot issue a token: through an agent mark, issue is refused (D2\'s backstop)', async () => {
-    const { token } = await as(ana, () =>
+    const { token } = await asVerb(ana, () =>
       AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'run'], extent: null, expires: null }),
     );
     const refused = await refusalOf(
       ExecutionContextApi.runRoot(
-        null,
+        makeStuff(() => new TokenIssueController()),
         'test.token',
         () => AccessTokenApi.issue({ name: 'phone', scopes: null, extent: null, expires: null }),
         { acting: { actor: ana, agent: token.toMark() } },
@@ -202,24 +225,24 @@ describe('issue', () => {
     );
     expect(refused.reason).toBe('agent-refused');
     expect(refused.facts).toEqual({ verb: 'token' });
-    expect((await as(ana, () => AccessTokenApi.mine())).map((t) => t.getName())).toEqual(['laptop']);
+    expect((await asVerb(ana, () => AccessTokenApi.mine())).map((t) => t.getName())).toEqual(['laptop']);
   });
 
   it('refuses a guest: only a character with an account holds tokens', async () => {
     const guest = makeStuffAtPath(() => new Avatar(), '/platform/agent/Avatar/guest-1');
-    const r = await refusalOf(as(guest, () => AccessTokenApi.issue({ name: 'x', scopes: null, extent: null, expires: null })));
+    const r = await refusalOf(asVerb(guest, () => AccessTokenApi.issue({ name: 'x', scopes: null, extent: null, expires: null })));
     expect(r.reason).toBe('token-no-account');
-    expect((await refusalOf(as(guest, () => AccessTokenApi.mine()))).reason).toBe('token-no-account');
+    expect((await refusalOf(asVerb(guest, () => AccessTokenApi.mine()))).reason).toBe('token-no-account');
   });
 });
 
 describe('mine and revoke', () => {
   it('lists my unrevoked tokens, expired ones marked, never another person\'s, never a secret', async () => {
-    const one = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
-    await as(ana, () => AccessTokenApi.issue({ name: 'old', scopes: null, extent: null, expires: '60s' }));
-    await as(ben, () => AccessTokenApi.issue({ name: 'ben', scopes: null, extent: null, expires: null }));
+    const one = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    await asVerb(ana, () => AccessTokenApi.issue({ name: 'old', scopes: null, extent: null, expires: '60s' }));
+    await asVerb(ben, () => AccessTokenApi.issue({ name: 'ben', scopes: null, extent: null, expires: null }));
     vi.useFakeTimers({ now: Date.now() + 120_000, toFake: ['Date'] });
-    const mine = await as(ana, () => AccessTokenApi.mine());
+    const mine = await asVerb(ana, () => AccessTokenApi.mine());
     expect(mine.map((t) => t.getName())).toEqual(['laptop', 'old']);
     expect(mine[1]!.expiryWords(Date.now())).toMatch(/^expired \d{1,2} [A-Z][a-z]+$/);
     expect(mine[0]!.expiryWords(Date.now())).toMatch(/^until \d{1,2} [A-Z][a-z]+$/);
@@ -227,38 +250,38 @@ describe('mine and revoke', () => {
   });
 
   it('revoke stamps the token; the door then refuses it by name; it is gone from the list', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    const { secret } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     expect((await admit(secret)).getName()).toBe('laptop');
-    const revoked = await as(ana, () => AccessTokenApi.revoke('laptop'));
+    const revoked = await asVerb(ana, () => AccessTokenApi.revoke('laptop'));
     expect(revoked.getName()).toBe('laptop');
     const r = await refusalOf(admit(secret));
     expect(r.reason).toBe('token-revoked');
     expect(r.facts).toEqual({ name: 'laptop' });
-    expect(await as(ana, () => AccessTokenApi.mine())).toEqual([]);
+    expect(await asVerb(ana, () => AccessTokenApi.mine())).toEqual([]);
     expect(rows).toHaveLength(1); // the document is kept, stamped
   });
 
   it('⭐ revoke closes the token\'s open connections, and a connection signed in on it is refused at its next command', async () => {
     const closed = vi.spyOn(ConnectionApi, 'endTokenSessions').mockReturnValue(1);
-    const { secret, token } = await as(ana, () =>
+    const { secret, token } = await asVerb(ana, () =>
       AccessTokenApi.issue({ name: 'laptop', scopes: ['read', 'run'], extent: null, expires: null }),
     );
     const signedIn = await admit(secret);
     expect((await readmit(signedIn, 'run')).getName()).toBe('laptop');
-    await as(ana, () => AccessTokenApi.revoke('laptop'));
+    await asVerb(ana, () => AccessTokenApi.revoke('laptop'));
     expect(closed).toHaveBeenCalledWith(token.getId());
     expect((await refusalOf(readmit(signedIn, 'run'))).reason).toBe('token-revoked');
   });
 
   it('a connection whose token lacks `run` is refused `token-scope-run` at a command', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'reader', scopes: null, extent: null, expires: null }));
+    const { secret } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'reader', scopes: null, extent: null, expires: null }));
     const signedIn = await admit(secret);
     expect((await refusalOf(readmit(signedIn, 'run'))).reason).toBe('token-scope-run');
   });
 
   it('refuses revoking a name not held — another person\'s included', async () => {
-    await as(ben, () => AccessTokenApi.issue({ name: 'phone', scopes: null, extent: null, expires: null }));
-    const r = await refusalOf(as(ana, () => AccessTokenApi.revoke('phone')));
+    await asVerb(ben, () => AccessTokenApi.issue({ name: 'phone', scopes: null, extent: null, expires: null }));
+    const r = await refusalOf(asVerb(ana, () => AccessTokenApi.revoke('phone')));
     expect(r.reason).toBe('token-not-held');
     expect(r.facts).toEqual({ name: 'phone' });
   });
@@ -271,7 +294,7 @@ describe('admit — the door', () => {
   });
 
   it('an expired token is refused with its name and date', async () => {
-    const { secret, token } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: '60s' }));
+    const { secret, token } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: '60s' }));
     vi.useFakeTimers({ now: Date.now() + 61_000, toFake: ['Date'] });
     const r = await refusalOf(admit(secret));
     expect(r.reason).toBe('token-expired');
@@ -279,15 +302,15 @@ describe('admit — the door', () => {
   });
 
   it('a token without the scope a door needs is refused', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: ['read'], extent: null, expires: null }));
+    const { secret } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: ['read'], extent: null, expires: null }));
     expect((await refusalOf(admit(secret, 'run'))).reason).toBe('token-scope-run');
-    const { secret: runOnly } = await as(ana, () => AccessTokenApi.issue({ name: 'agent', scopes: ['run'], extent: null, expires: null }));
+    const { secret: runOnly } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'agent', scopes: ['run'], extent: null, expires: null }));
     expect((await refusalOf(admit(runOnly, 'read'))).reason).toBe('token-scope-read');
     expect((await admit(runOnly, 'run')).getName()).toBe('agent');
   });
 
   it('a banned account\'s token is refused with the ban\'s own refusal', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    const { secret } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     const ban = new Refusal('moderation-banned', {});
     vi.mocked(ModerationApi.entryRefusal).mockResolvedValueOnce(ban);
     expect(await refusalOf(admit(secret))).toBe(ban);
@@ -295,15 +318,29 @@ describe('admit — the door', () => {
   });
 
   it('fails closed when the account is gone or no longer holds the character', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    const { secret } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     users.get('u-ana')!.playerIds = [];
     expect((await refusalOf(admit(secret))).reason).toBe('token-unknown');
     users.delete('u-ana');
     expect((await refusalOf(admit(secret))).reason).toBe('token-unknown');
   });
 
+  it('a last-used stamp never un-revokes: one stamp at a time, and last used never over a revoke', async () => {
+    const { token } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    const transport = makeStuff(() => new AccessTokenLogic());
+    const asTransport = <T,>(fn: () => Promise<T>): Promise<T> =>
+      ExecutionContextApi.runRoot(transport, 'test', fn, { acting: { system: 'auth' } });
+    await Promise.all([
+      asTransport(() => DocumentApi.stampAccessToken(token.getId(), { field: 'revokedAt', at: 5 })),
+      asTransport(() => DocumentApi.stampAccessToken(token.getId(), { field: 'lastUsedAt', at: 6 })),
+    ]);
+    const data = rows.find((r) => r.path === `/platform/access-tokens/${token.getId()}`)!.data as Record<string, unknown>;
+    expect(data.revokedAt).toBe(5);
+    expect(data.lastUsedAt).toBeUndefined();
+  });
+
   it('stamps last used at most once a minute', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    const { secret } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     const stamp = vi.spyOn(DocumentApi, 'stampAccessToken');
     await admit(secret);
     await admit(secret);
@@ -311,13 +348,13 @@ describe('admit — the door', () => {
     vi.useFakeTimers({ now: Date.now() + 61_000, toFake: ['Date'] });
     await admit(secret);
     expect(stamp).toHaveBeenCalledTimes(2);
-    const [mine] = await as(ana, () => AccessTokenApi.mine());
+    const [mine] = await asVerb(ana, () => AccessTokenApi.mine());
     expect(mine!.lastUsedWords(Date.now())).toBe('last used less than a minute ago');
   });
 
   it('is asked only at the network\'s edge', async () => {
-    const { secret } = await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
-    await expect((async () => as(ana, () => AccessTokenApi.admit(secret, 'read')))()).rejects.toThrow(/NetworkBoundary/);
+    const { secret } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    await expect((async () => asVerb(ana, () => AccessTokenApi.admit(secret, 'read')))()).rejects.toThrow(/NetworkBoundary/);
   });
 });
 
@@ -337,7 +374,7 @@ describe('the store keeps a token to itself (P23)', () => {
   });
 
   it('findByKey and listOfKind never serve a secret kind; list never shows one', async () => {
-    await as(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
     expect(await as(ben, () => DocumentApi.findByKey('access-token', 'playerId', { eq: 'ana' }))).toEqual([]);
     expect(await as(ana, () => DocumentApi.findByKey('access-token', 'playerId', { eq: 'ana' }))).toEqual([]);
     expect(await as(ben, () => DocumentApi.listOfKind('access-token'))).toEqual([]);
@@ -345,10 +382,19 @@ describe('the store keeps a token to itself (P23)', () => {
     expect(await as(ben, () => DocumentApi.foldersUnder('/platform'))).not.toContain('/platform/access-tokens');
   });
 
+  it('an exact-path read of a token\'s record is refused to everyone, its holder too', async () => {
+    const { token } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'laptop', scopes: null, extent: null, expires: null }));
+    const at = `/platform/access-tokens/${token.getId()}`;
+    for (const who of [ben, ana]) {
+      expect((await refusalOf(as(who, () => DocumentApi.read(at)))).reason).toBe('document-read-denied');
+    }
+  });
+
   it('the transport is the access-token logic\'s alone', async () => {
     await expect((async () => as(ana, () => DocumentApi.accessTokensOf('ana')))()).rejects.toThrow(/denied/);
+    await expect((async () => as(ana, () => DocumentApi.accessTokenAt('a'.repeat(64))))()).rejects.toThrow(/denied/);
     await expect(
-      (async () => as(ana, () => DocumentApi.stampAccessToken('a'.repeat(64), { revokedAt: 1 })))(),
+      (async () => as(ana, () => DocumentApi.stampAccessToken('a'.repeat(64), { field: 'revokedAt', at: 1 })))(),
     ).rejects.toThrow(/denied/);
     await expect(
       (async () => as(ana, () => DocumentApi.fileAccessToken('a'.repeat(64), {
@@ -360,7 +406,13 @@ describe('the store keeps a token to itself (P23)', () => {
 
 /* ───────────────────────────── the verb ───────────────────────────── */
 
-function context(giver: Avatar, verb = 'token'): CommandContext {
+/** The connection a line arrived on — what it is sent, and whether a token signed it in. */
+interface Connection {
+  sent: MessageFrame[];
+  grant: AccessToken | null;
+}
+
+function context(giver: Avatar, on: Connection | null, verb = 'token'): CommandContext {
   return CommandApi.createCommandContext({
     commandGiver: giver as never,
     location: makeStuff(() => new Place()) as never,
@@ -369,6 +421,14 @@ function context(giver: Avatar, verb = 'token'): CommandContext {
     commandId: 'test',
     verb,
     command: CommandDefinition.fromYaml(`verbs: [${verb}]\ncontroller: NoopController\ndescription: stub\n`, '<test>'),
+    ...(on !== null
+      ? {
+          interactive: {
+            getGrant: () => on.grant,
+            sendMessage: (f: MessageFrame) => on.sent.push(f),
+          } as never,
+        }
+      : {}),
   });
 }
 
@@ -377,39 +437,64 @@ function text(f: MessageFrame): string {
   return Mml.stripTags(f.body);
 }
 
-/** Run a controller as the giver; the frames it delivered to them. */
+/**
+ * Run a controller as the giver, on a browser's connection (or `on`); the
+ * frames it delivered to the body (every connection the body has), and
+ * what it sent to the typing connection alone.
+ */
 async function run(
   giver: Avatar,
   Ctrl: new () => CommandController,
   model: CommandModel,
-): Promise<{ frames: MessageFrame[]; ctx: CommandContext }> {
+  on: Connection | null = { sent: [], grant: null },
+): Promise<{ frames: MessageFrame[]; own: MessageFrame[]; ctx: CommandContext }> {
   const frames: MessageFrame[] = [];
   const spy = vi.spyOn(RecordApi, 'record').mockImplementation((_owner, f) => {
     frames.push(f);
   });
-  const ctx = context(giver);
-  await TestHarnessApi.actAs(giver, () => makeStuff(() => new Ctrl()).execute(model as never, ctx));
-  spy.mockRestore();
-  return { frames, ctx };
+  const ctx = context(giver, on);
+  try {
+    await TestHarnessApi.actAs(giver, () => makeStuff(() => new Ctrl()).execute(model as never, ctx));
+  } finally {
+    spy.mockRestore();
+  }
+  return { frames, own: on?.sent ?? [], ctx };
 }
 
 describe('the token verb', () => {
   it('issue tells the transcript\'s line, and the secret on its own frame, private and never kept', async () => {
-    const { frames } = await run(ana, TokenIssueController, {
+    const { frames, own } = await run(ana, TokenIssueController, {
       name: 'laptop',
       scope: 'read,write:content,run',
       extent: '/test/hinkley/lot-7',
       expires: '30d',
     } as CommandModel);
-    expect(frames).toHaveLength(2);
+    expect(frames).toHaveLength(1);
     expect(text(frames[0]!)).toMatch(
       /^Token "laptop" issued: read, write:content, run, within \/test\/hinkley\/lot-7, until \d{1,2} [A-Z][a-z]+\.$/,
     );
     expect(frames[0]!.tags ?? []).not.toContain('record:never');
-    expect(text(frames[1]!)).toMatch(/^ {2}sbg_[A-Za-z0-9_-]{43} {3}← shown once; for your own tools — never give it to anyone\.$/);
-    expect(frames[1]!.tags).toEqual(expect.arrayContaining(['privacy:private', 'record:never']));
-    const secret = text(frames[1]!).trim().split(/\s+/)[0]!;
+    // ⭐ The secret goes to the typing connection alone — never through the
+    // body, which would hand it to every connection the body has.
+    expect(own).toHaveLength(1);
+    expect(text(own[0]!)).toMatch(/^ {2}sbg_[A-Za-z0-9_-]{43} {3}← shown once; for your own tools — never give it to anyone\.$/);
+    expect(own[0]!.tags).toEqual(expect.arrayContaining(['privacy:private', 'record:never']));
+    const secret = text(own[0]!).trim().split(/\s+/)[0]!;
     expect(JSON.stringify(rows)).not.toContain(secret);
+    expect(JSON.stringify(frames)).not.toContain(secret);
+  });
+
+  it('issue on a token\'s connection, or on none, is refused and issues nothing', async () => {
+    const { token } = await asVerb(ana, () => AccessTokenApi.issue({ name: 'agent', scopes: ['run'], extent: null, expires: null }));
+    const socket: Connection = { sent: [], grant: token };
+    await expect(run(ana, TokenIssueController, { name: 'laptop' } as CommandModel, socket)).rejects.toMatchObject({
+      reason: 'agent-refused',
+    });
+    expect(socket.sent).toEqual([]);
+    await expect(run(ana, TokenIssueController, { name: 'laptop' } as CommandModel, null)).rejects.toMatchObject({
+      reason: 'agent-refused',
+    });
+    expect((await asVerb(ana, () => AccessTokenApi.mine())).map((t) => t.getName())).toEqual(['agent']);
   });
 
   it('issue with no extent says nothing of one', async () => {
@@ -463,7 +548,7 @@ describe('the token verb', () => {
     expect(await words('token-revoked', { name: 'laptop' })).toBe('the token "laptop" is revoked.');
     expect(await words('token-expired', { name: 'laptop', date: '12 January' })).toBe('the token "laptop" expired on 12 January.');
     expect(await words('token-unknown', {})).toBe('the game does not know this token.');
-    // The write funnels' words (W3, D5).
+    // The write funnels' words (D5).
     expect(await words('token-scope-content', {})).toBe('this token cannot write content.');
     expect(await words('token-scope-code', {})).toBe('this token cannot write code.');
     expect(await words('token-extent-path', { extent: '/test/hinkley/lot-7' })).toBe(

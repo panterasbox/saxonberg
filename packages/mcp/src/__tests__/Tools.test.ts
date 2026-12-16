@@ -100,6 +100,17 @@ describe('the tree mapping', () => {
   });
 });
 
+describe('where the bearer may go', () => {
+  it('https anywhere, plain http only to this machine', () => {
+    for (const ok of ['https://game.example', 'http://localhost:2010', 'http://127.0.0.1:2010', 'http://[::1]:2010']) {
+      expect(Rest.urlRefusal(ok)).toBeNull();
+    }
+    for (const bad of ['http://game.example', 'http://10.0.0.5:2010', 'ws://game.example']) {
+      expect(Rest.urlRefusal(bad)).toBe('SAXONBERG_URL must be https:// unless it is this machine.');
+    }
+  });
+});
+
 describe('a CMS status → its line', () => {
   const cases: Array<[string, number, unknown, string]> = [
     ['saved', 200, { backend: 'content', path: '/a', reloaded: true, version: '9c41d07e' }, 'Saved; live. Now version 9c41d07e.'],
@@ -172,7 +183,7 @@ describe('D15 — run, a question and a long act', () => {
         });
       } else {
         // ⭐ The game first says the question was answered — a prompt frame
-        // that asks nothing (the MCP drive, step 7b) — then answers.
+        // that asks nothing — then answers.
         sock.frame({
           type: 'prompt',
           frameId: 3,

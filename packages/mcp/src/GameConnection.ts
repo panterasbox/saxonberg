@@ -1,7 +1,7 @@
 /**
  * The game connection — one socket, the envelopes a command produces, the
  * lines a body perceives. The client half of the wire harness's `Session`
- * (moved here by the MCP build, W5): the program's `run` rides it, and the
+ * (moved here by the MCP build): the program's `run` rides it, and the
  * harness's `Session` extends it — a test depends on the program, never the
  * reverse.
  *
@@ -189,7 +189,7 @@ export class GameConnection {
    * `Authorization: Bearer …`) and wait for its body's welcome.
    *
    * ⚠ A command sent before the body's `session.link` frame finds no
-   * connection to run on and is dropped (the MCP build, W4) — so this
+   * connection to run on and is dropped (the MCP build) — so this
    * resolves only once that frame has come, then lets the arrival's own
    * lines (the welcome, the room) settle and drops them. A refusal at the
    * door rejects with {@link ConnectRefused}. If the socket closes, every

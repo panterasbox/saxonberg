@@ -729,7 +729,17 @@ describe('⭐ CmsApi — versions on the content backend', () => {
     expect(store.find((d) => d.path === '/vtest/row')?.class).toBe(ZONE_CLASS);
   });
 
-  it('a YAML write naming a class that does not load is invalid, and nothing is saved (the MCP drive, step 6)', async () => {
+  it('a YAML create without title is denied before any class is loaded', async () => {
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
+    const load = vi.spyOn(StuffApi, 'loadClassByPath');
+    await expect(
+      CmsApi.write('content', '/vtest/new-row', 'class: /platform/place/NoSuchClass\ndata: {}\n', CMS_ABSENT_VERSION, 'yaml')
+    ).rejects.toMatchObject({ code: 'denied' });
+    expect(load).not.toHaveBeenCalled();
+    expect(store.find((d) => d.path === '/vtest/new-row')).toBeUndefined();
+  });
+
+  it('a YAML write naming a class that does not load is invalid, and nothing is saved', async () => {
     const { version } = await CmsApi.read('content', '/vtest/row');
     await expect(
       CmsApi.write('content', '/vtest/row', 'class: /platform/place/NoSuchClass\ndata: {}\n', version, 'yaml')
@@ -807,6 +817,17 @@ describe('⭐ CmsApi — versions on the source backend', () => {
     const settled = await race2(
       CmsApi.write('source', at, 'left', version),
       CmsApi.write('source', at, 'right', version)
+    );
+    expect(settled.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
+  });
+
+  it('two spellings of one file share one section — exactly one of two concurrent writes lands', async () => {
+    await fs.writeFile(path.join(tempDir, 'a.txt'), 'one');
+    const at = `${tempLogical}/a.txt`;
+    const { version } = await CmsApi.read('source', at);
+    const settled = await race2(
+      CmsApi.write('source', at, 'left', version),
+      CmsApi.write('source', `${tempLogical}/./sub/../a.txt`, 'right', version)
     );
     expect(settled.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
   });

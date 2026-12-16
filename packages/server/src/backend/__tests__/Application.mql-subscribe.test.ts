@@ -12,6 +12,7 @@ import { SubscriptionApi } from '../../mud/api/subscription';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import type { IBackend } from '../IBackend';
 import type Interactive from '../../mud/platform/idea/Interactive';
+import { PlayerApi } from '../../mud/api/player';
 
 interface FakeBackend extends IBackend {
   sent: Array<{ socketId: string; message: unknown }>;
@@ -198,6 +199,7 @@ describe('Application — MQL subscription routes', () => {
     const interactive = makeFakeInteractive('sock-tab');
     const setLeaveIntent = vi.fn();
     (interactive as unknown as { getHolder: () => unknown }).getHolder = () => ({ setLeaveIntent });
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(true);
     (interactive as unknown as { teardownSubstrateState: () => void }).teardownSubstrateState = vi.fn();
     const getSpy = vi.spyOn(ConnectionManager.get(), 'getInteractive').mockReturnValue(interactive);
     const removeSpy = vi.spyOn(ConnectionManager.get(), 'removeInteractive').mockReturnValue(true);
@@ -213,6 +215,7 @@ describe('Application — MQL subscription routes', () => {
     const interactive = makeFakeInteractive('sock-token');
     const setLeaveIntent = vi.fn();
     (interactive as unknown as { getHolder: () => unknown }).getHolder = () => ({ setLeaveIntent });
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(true);
     (interactive as unknown as { getGrant: () => unknown }).getGrant = () => ({ getId: () => 'x' });
     const getSpy = vi.spyOn(ConnectionManager.get(), 'getInteractive').mockReturnValue(interactive);
     const removeSpy = vi.spyOn(ConnectionManager.get(), 'removeInteractive').mockReturnValue(true);

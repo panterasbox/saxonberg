@@ -14,7 +14,7 @@ purpose: |
   path, and what has this person made.
 
   A row says how the act arrived, too: one made through an access token
-  carries `agent` (the token's name and id, never its secret), and one made
+  carries `agent` (the token's name — never its id or its secret), and one made
   by a hand carries `agent: null`. The author is the same person either way.
 invariants:
   - >-

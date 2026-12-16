@@ -79,21 +79,16 @@ export class ProvenanceApi {
    * authoring for *its own* paths (template paths vs `/home/…`/`/world/…`
    * document paths); the chokepoint guarantee per kind is preserved.
    *
-   * `StudioLogic` (`/platform/idea/api/studio`) is a third authoring transport: its
-   * `publishBlueprint` (the composition-naming act #2) records authoring
-   * against the synthetic `/platform/idea/catalogue/BlueprintCatalogue/<blueprintId>` path — the
-   * curated commons has no per-owner namespace, so the naming act is
-   * attributed even though the blueprint record itself is commons-owned.
-   * `SourceTreeLogic` (`/platform/idea/api/source-tree`) is the fourth: the
-   * source tree's one write records every code-file write, against the
-   * file's sandbox display path (`/server/src/mud/…`).
+   * `SourceTreeLogic` (`/platform/idea/api/source-tree`) is the third: the
+   * source tree's one write records every code-file write — the shell's,
+   * the CMS's, the Studio's — against the file's sandbox display path
+   * (`/server/src/mud/…`). A governed `eval` is the fourth (below).
    * Nothing else may append a row.
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromTemplate('/platform/idea/api/template'),
       SecurityPolicies.FromTemplate('/platform/idea/api/document'),
-      SecurityPolicies.FromTemplate('/platform/idea/api/studio'),
       // The source tree's one write (the MCP build): every code-file write
       // — the shell, the CMS, the Studio's scaffold — records here.
       SecurityPolicies.FromTemplate('/platform/idea/api/source-tree'),

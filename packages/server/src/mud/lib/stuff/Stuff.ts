@@ -730,7 +730,7 @@ export abstract class Stuff {
 
   /**
    * ⭐ **Do I stand within `extent`?** — the jurisdiction rule's two rungs
-   * that say where a thing IS (the MCP build, D6; W0.5):
+   * that say where a thing IS (the MCP build, D6):
    *
    *   1. the path I answer to — {@link getIdentityPath}, never the lineage
    *      (an avatar's lineage is the one row every character is cloned

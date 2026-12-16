@@ -177,7 +177,7 @@ export class AccessTokenLogic extends ApiLogic {
     const wanted = name.trim();
     const token = (await this.held(holder)).find((t) => t.getName() === wanted);
     if (token === undefined) throw new Refusal('token-not-held', { name: wanted });
-    await DocumentApi.stampAccessToken(token.getId(), { revokedAt: Date.now() });
+    await DocumentApi.stampAccessToken(token.getId(), { field: 'revokedAt', at: Date.now() });
     this.lastStamped.delete(token.getId());
     // ⭐ It stops working NOW (D7): its open game connections close — a live
     // socket would still read what its body perceives. Each close is a
@@ -222,7 +222,7 @@ export class AccessTokenLogic extends ApiLogic {
    * is seen at once.
    */
   private async admitById(id: string, need: TokenScope | null): Promise<AccessToken> {
-    const token = tokenOf(await DocumentApi.read(`${ACCESS_TOKENS_BRANCH}/${id}`));
+    const token = tokenOf(await DocumentApi.accessTokenAt(id));
     if (token === null) throw new Refusal('token-unknown', {});
     if (token.isRevoked()) throw new Refusal('token-revoked', { name: token.getName() });
     const now = Date.now();
@@ -249,13 +249,12 @@ export class AccessTokenLogic extends ApiLogic {
     if (!(actor instanceof Stuff) || !PlayerApi.isAvatarStuff(actor) || actor.getIsGuest()) {
       throw new Refusal('token-no-account', {});
     }
-    const user = actor.getUser();
-    const playerId = actor.getPlayerId() ?? '';
-    const userId = user ? String(user._id ?? '') : '';
-    if (user === undefined || user.anonymous || playerId === '' || userId === '') {
+    const user: User | undefined = actor.getUser();
+    const playerId: string | null = actor.getPlayerId();
+    if (user === undefined || user.anonymous || user._id === undefined || user._id === '' || !playerId) {
       throw new Refusal('token-no-account', {});
     }
-    return { playerId, userId };
+    return { playerId, userId: user._id };
   }
 
   /**
@@ -307,11 +306,19 @@ export class AccessTokenLogic extends ApiLogic {
     return bare.startsWith('/') ? bare : `/${bare}`;
   }
 
-  /** Write `last used`, at most once a minute per token (D9). */
+  /**
+   * Write `last used`, at most once a minute per token (D9). The cache
+   * keeps only the stamps still inside their minute — an older one throttles
+   * nothing (the record's own `lastUsedAt` answers) — so it holds the tokens
+   * used in the last minute, never every token ever used.
+   */
   private async stampUse(token: AccessToken, now: number): Promise<void> {
+    for (const [id, at] of this.lastStamped) {
+      if (now - at >= LAST_USED_GRAIN_MS) this.lastStamped.delete(id);
+    }
     const last = this.lastStamped.get(token.getId()) ?? token.getLastUsedAt() ?? 0;
     if (now - last < LAST_USED_GRAIN_MS) return;
     this.lastStamped.set(token.getId(), now);
-    await DocumentApi.stampAccessToken(token.getId(), { lastUsedAt: now });
+    await DocumentApi.stampAccessToken(token.getId(), { field: 'lastUsedAt', at: now });
   }
 }
