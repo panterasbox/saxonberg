@@ -450,13 +450,14 @@ owner's Compact character O, staged with a GitLab link.
 
 ## For the owner — open before `/plan`
 
-- **The reserve's target per active member** — 10,000z (about 500 Arrival Notes a member): sized for money that will
-  exist, or arbitrary? *(Open, 2026-12-16.)*
-3. **Recusal before ratification** — labor-standing § 9c says the conflict rules *"apply in full at ratification"*. Do they
-   bind at alpha (the owner recused on the content share's votes, where his stake is ~99%), or only from ratification?
-4. **Zorkmid wages for state seats** — my lean: 0 until there are taxes; the bounty is their pay.
-5. **The week's close** — Monday 00:00 Pacific (my pick: it falls after the Saturday show's tail), or another time?
-6. **The bands** — per chamber, at the values above?
+1. **The reserve's target per active member** — 10,000z (about 500 Arrival Notes a member): sized for money that will
+   exist, or arbitrary? *(Open, 2026-12-16.)*
+2. **Recusal before ratification** — labor-standing § 9c says the conflict rules *"apply in full at ratification"*. Do they
+   bind at alpha (the owner recused on votes setting the draw rates, where his stake is ~99%), or only from ratification?
+3. **The week's close** — Monday 00:00 Pacific (my pick: it falls after the Saturday show's tail), or another time?
+4. **The bands** — per chamber, at the values above?
+
+*Settled 2026-12-16: state seats' wages stay 0 at alpha (the rebalance).*
 
 ## Cross-references
 
