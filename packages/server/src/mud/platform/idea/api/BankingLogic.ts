@@ -628,42 +628,46 @@ function raiseCoin(stack: CashStack, pieces: number): CashStack {
 }
 
 /**
- * The ledger has recorded a conversion to coin: raise the prepared stack.
- * A prepared stack destroyed meanwhile (it was worth nothing — nothing was
- * lost) is prepared again; the value waits on the bridge for that one await.
- */
-async function deliverCoin(
-  stack: CashStack,
-  into: Stuff & Container,
-  amount: Money,
-): Promise<CashStack> {
-  const pieces = amount.minor / pieceMinor(amount.currency);
-  const live = stack.isDestroyed() ? await receivingStack(into, amount.currency) : stack;
-  return raiseCoin(live, pieces);
-}
-
-/**
  * ⭐⭐ Ledger → coin, whole or nothing (D4): the receiving stack is prepared
- * before `post` runs; a failed posting leaves no coin (the empty stack
- * goes); a posting that lands is followed by the coin, synchronously.
+ * before the posting; a failed posting leaves no coin (the empty stack
+ * goes); a posting that lands is followed by the coin in the same tick,
+ * inside the posting's section. A receiver gone while it posted (a
+ * sign-out, the stack folded away) has the posting undone in that section —
+ * money never moves without its coin, and nothing throws after it moved.
  */
 async function payOutCoin(
   into: Stuff & Container,
   amount: Money,
-  post: () => Promise<unknown>,
+  kind: "transfer" | "withdraw" | "mint",
+  legs: LedgerLeg[],
 ): Promise<CashStack> {
   if (amount.minor <= 0 || amount.minor % pieceMinor(amount.currency) !== 0) {
     throw new Error(`BankingLogic: ${amount.render()} is not a whole number of coins`);
   }
   const stack = await receivingStack(into, amount.currency);
+  let landed: CashStack | null;
   try {
-    await post();
+    landed = await postings.run(amount.currency, async () => {
+      await postWithin(kind, legs);
+      if (!stack.isDestroyed() && !into.isDestroyed()) {
+        return raiseCoin(stack, amount.minor / pieceMinor(amount.currency));
+      }
+      const back = legs.map((leg) => ({ ...leg, from: leg.to, to: leg.from, memo: `${leg.memo ?? ""} (undone)` }));
+      await postWithin(UNDO_KIND[kind], back);
+      return null;
+    });
   } catch (err) {
     discardIfEmpty(stack);
     throw err;
   }
-  return deliverCoin(stack, into, amount);
+  if (landed === null) {
+    throw new Error(`BankingLogic: ${amount.render()} in coin had nobody to go to — the posting was undone`);
+  }
+  return landed;
 }
+
+/** The posting that undoes each kind {@link payOutCoin} posts: the same legs, reversed. */
+const UNDO_KIND = { transfer: "transfer", withdraw: "deposit", mint: "drain" } as const;
 
 /** The value of `currency`'s coin held directly in a container, in minor units. */
 function cashOnHand(holder: Stuff & Container, currency: string): number {
@@ -802,18 +806,16 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
     const to = till;
     // Whole or nothing (D4): the receiving stack is in the vault before the
     // ledger moves, and raised only once the transfer has posted.
-    await payOutCoin(vault, Money.of(take, amount.currency), () =>
-      postTransaction("transfer", [
-        {
-          currency: amount.currency,
-          from: accountId,
-          to,
-          amount: take,
-          memo: "till float",
-          category: "float",
-        },
-      ]),
-    );
+    await payOutCoin(vault, Money.of(take, amount.currency), "transfer", [
+      {
+        currency: amount.currency,
+        from: accountId,
+        to,
+        amount: take,
+        memo: "till float",
+        category: "float",
+      },
+    ]);
     short -= take;
   }
 }
@@ -1142,18 +1144,16 @@ async function disburseImpl(
     );
   }
   // Whole or nothing (D4): the stack is in `into` before the ledger moves.
-  return payOutCoin(into, amount, () =>
-    postTransaction("withdraw", [
-      {
-        currency: amount.currency,
-        from: accountId,
-        to: Account.CASH_BRIDGE,
-        amount: amount.minor,
-        memo: "disbursement",
-        category,
-      },
-    ]),
-  );
+  return payOutCoin(into, amount, "withdraw", [
+    {
+      currency: amount.currency,
+      from: accountId,
+      to: Account.CASH_BRIDGE,
+      amount: amount.minor,
+      memo: "disbursement",
+      category,
+    },
+  ]);
 }
 
 export interface PriceIndex {
@@ -2468,18 +2468,16 @@ async function issueCashImpl(
     throw new Error("BankingLogic.issueCash: amount must be positive");
   }
   // Whole or nothing (D4): the stack is in `into` before the ledger moves.
-  return payOutCoin(into, amount, () =>
-    postTransaction("mint", [
-      {
-        currency: amount.currency,
-        from: Account.ISSUANCE,
-        to: Account.CASH_BRIDGE,
-        amount: amount.minor,
-        memo: "cash issuance",
-        category,
-      },
-    ]),
-  );
+  return payOutCoin(into, amount, "mint", [
+    {
+      currency: amount.currency,
+      from: Account.ISSUANCE,
+      to: Account.CASH_BRIDGE,
+      amount: amount.minor,
+      memo: "cash issuance",
+      category,
+    },
+  ]);
 }
 
 /**

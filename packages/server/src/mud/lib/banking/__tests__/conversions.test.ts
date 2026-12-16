@@ -271,6 +271,17 @@ describe("⭐⭐ conversions whole or nothing (money-sweep D4)", () => {
     expect(balance(account)).toBe(5000);
   });
 
+  it("finding 3: a disbursement whose receiver leaves while it posts is undone — the balance whole", async () => {
+    onNextLedgerWrite(() => StuffApi.destruct(alice));
+    await expect(
+      asModule(DOOR_CALLERS.contractLogic, () =>
+        BankingApi.disburse(account, alice as never, zm(700), "arrival"),
+      ),
+    ).rejects.toThrow(/undone/);
+    await settled();
+    expect(balance(account)).toBe(5000);
+  });
+
   it("finding 7: the minimum balance is asked inside the posting — two withdrawals at once cannot both pass it", async () => {
     bank.terms = { minBalance: 55 };
     const purse = alice.getContents().find((c) => MixinApi.isCash(c))!;
