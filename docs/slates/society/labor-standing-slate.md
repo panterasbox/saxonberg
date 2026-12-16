@@ -748,6 +748,8 @@ rest ([guild-slate](./guild-slate.md) § *Authors' conflict of interest*).
 6. **When everyone near the matter is conflicted, the status quo holds.** The other houses decide; if no voter without a stake
    remains anywhere, the current value stands and the attempt is logged. A conflicted floor cannot raise its own pay, and
    governance does not stall on anything else — the cooperative slate's *degrade gracefully, never fail closed or wide open*.
+⚠ *Refined 2026-12-16 (the owner: "I'll recuse when I want to and won't when I don't"):* **before ratification recusal is
+   each member's choice**; the stake is still shown on every ballot. Rules 3–6 bind from ratification.
 7. **Received law is the largest conflict, and ratification cures it.** The founder wrote the received clauses that pay him
    (the founding grant, the alpha content share). At ratification these rules apply in full: he is recused on the founding
    grant's private act, which names him, and on any weight vote where his stake is particular; pre-ratification standing is

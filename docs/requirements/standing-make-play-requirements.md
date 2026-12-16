@@ -275,7 +275,7 @@ bounty** · **executive bounty** · **membership** (Play's floor) · **debt** ·
 
 | | value | provision |
 |---|---|---|
-| the week | real time, closing **Monday 00:00 Pacific** | Standing Act |
+| the week | real time, closing **Saturday 10:00 Pacific** — each week opens with the show, and the show can read last week's numbers (owner, 2026-12-16) | Standing Act |
 | draw — content | **10** per player-bucket (10 minutes of one player's activity) touching your content | Standing Act |
 | draw — code | **3** per player-bucket that ran a verified clause, split by clause weight | Standing Act |
 | executive bounties | the posting's amount, at most 200 a task and 1,000 a week per person | Standing Act |
@@ -452,12 +452,12 @@ owner's Compact character O, staged with a GitLab link.
 
 1. **The reserve's target per active member** — 10,000z (about 500 Arrival Notes a member): sized for money that will
    exist, or arbitrary? *(Open, 2026-12-16.)*
-2. **Recusal before ratification** — labor-standing § 9c says the conflict rules *"apply in full at ratification"*. Do they
-   bind at alpha (the owner recused on votes setting the draw rates, where his stake is ~99%), or only from ratification?
-3. **The week's close** — Monday 00:00 Pacific (my pick: it falls after the Saturday show's tail), or another time?
-4. **The bands** — per chamber, at the values above?
+2. **The bands** — per chamber, at the values above?
 
-*Settled 2026-12-16: state seats' wages stay 0 at alpha (the rebalance).*
+*Settled 2026-12-16:* state seats' wages stay 0 at alpha (the rebalance) · ⭐ **recusal before ratification is each
+member's choice** — the owner: *"I'll recuse when I want to and won't when I don't"*; from ratification the conflict rules
+apply as written; **every ballot still shows the voter's measured stake** (the transparency floor) · the week closes
+**Saturday 10:00 Pacific**.
 
 ## Cross-references
 
