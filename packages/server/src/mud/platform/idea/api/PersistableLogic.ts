@@ -1418,6 +1418,9 @@ async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolea
     if (tree.includes(h) || h.isDestroyed()) return;
     tree.push(h);
     for (const d of h.dependentPersistables()) walk(d);
+    // ⭐ A kept host it holds (a chest in a room) is destructed in the same
+    // cascade: its record is taken in the same block, or its coin is lost.
+    for (const n of nestedKeptHostsOf(h)) walk(n);
   };
   walk(host);
   const owners = new Map<Stuff, string | null>();
@@ -1432,9 +1435,16 @@ async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolea
     const owner = owners.get(h);
     if (owner === null || owner === undefined) continue;
     const p = snapshotCapture(h, owner);
-    if (p) prepared.push(p);
+    if (p) {
+      prepared.push(p);
+      // ⭐⭐ The record just taken holds this coin: it is kept through the
+      // destruct below (money-sweep finalize). Only here — a host destructed
+      // any other way may hold coin its record never saw.
+      keepCapturedCoin(h);
+    }
   }
-  host.markForRevert();
+  // Its record stands for it now, and for every kept host taken with it.
+  for (const h of tree) h.markForRevert();
   StuffApi.destruct(host);
   // …and the writes, each in its own record's queue.
   let failure: unknown = null;
@@ -1448,6 +1458,51 @@ async function retireImpl(host: Stuff, opts: RetireOptions = {}): Promise<boolea
   }
   if (failure !== null) throw failure;
   return true;
+}
+
+/**
+ * Is `item` captured into its container's record as content? The two
+ * skips `ContainerMixin.captureSlice` makes for things that are nobody's
+ * content — a person, a cast hand.
+ */
+function isRecordedContent(item: Stuff): boolean {
+  return !MixinApi.isHasInteractive(item) && !MixinApi.isBehaved(item);
+}
+
+/**
+ * The kept hosts `host` holds, at any depth short of another kept host —
+ * each established (it has a key, so a record) and still persisting.
+ */
+function nestedKeptHostsOf(host: Stuff): (Stuff & Persistable)[] {
+  const out: (Stuff & Persistable)[] = [];
+  if (!MixinApi.isContainer(host)) return out;
+  for (const item of host.getContents()) {
+    if (!isRecordedContent(item)) continue;
+    if (MixinApi.isPersistable(item)) {
+      if (item.shouldPersist() && item.getPersistenceKey() !== null) out.push(item);
+      continue;
+    }
+    out.push(...nestedKeptHostsOf(item));
+  }
+  return out;
+}
+
+/**
+ * Mark the coin `host`'s record holds — its content, at any depth short of
+ * another kept host (that one's record is its own) — as kept through the
+ * destruct that follows. Coin born in a circle is never recorded and never
+ * written off; it is left alone.
+ */
+function keepCapturedCoin(host: Stuff): void {
+  if (!MixinApi.isContainer(host)) return;
+  for (const item of host.getContents()) {
+    if (!isRecordedContent(item)) continue;
+    if (MixinApi.isCash(item)) {
+      if (item.getCircleScope() === null) item.keepValueThroughDestruct();
+      continue;
+    }
+    if (!MixinApi.isPersistable(item)) keepCapturedCoin(item);
+  }
 }
 
 /**

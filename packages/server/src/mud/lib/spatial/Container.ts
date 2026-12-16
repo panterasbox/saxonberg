@@ -933,9 +933,11 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
             if (MixinApi.isPersistable(host) && MixinApi.isChattel(item) && item.isStamped()) {
               item.keepTitleThroughDestruct();
             }
-            // ⭐ …and its record holds its coin: a dormant host's coin is not
-            // written off (money-sweep D4).
-            if (dormant && MixinApi.isCash(item)) item.keepValueThroughDestruct();
+            // ⚠ Its coin is NOT kept here: only a retire, which has just
+            // snapshotted the record, knows the record holds it
+            // (`PersistableApi.retire` marks it). A keyed host destructed any
+            // other way — a let ended, a provisional cell forgotten — may hold
+            // coin its record never saw, so the coin posts its write-off.
             StuffApi.destruct(item);
           }
         } catch (err) {

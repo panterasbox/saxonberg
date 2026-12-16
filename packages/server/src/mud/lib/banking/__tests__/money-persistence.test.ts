@@ -179,19 +179,57 @@ describe("persistence makes and loses no coin (money-sweep D8)", () => {
     await expect(PersistableApi.restoreOrSeed(fresh, CHEST)).rejects.toThrow(/already been restored/);
   });
 
-  it("D11: a host reverting to its record never spills — its coin goes with it and posts no write-off", async () => {
+  it("D11: a host reverting to its record never spills — and its coin, which no retire recorded, is written off", async () => {
     const room = standUp("/test/money-persistence/room");
     const dave = standUp(DAVE);
     ContainmentApi.move(dave as never, room as never);
     await issue(dave, 400);
     await PersistableApi.capture(dave, DAVE);
-    const before = [...col(Collections.BankLedger).values()].length;
     dave.markForRevert();
     StuffApi.destruct(dave);
+    expect(worth(room)).toBe(0);
+    await drain();
+    const shrinkage = [...col(Collections.BankLedger).values()].filter((r) => r.category === "shrinkage");
+    expect(shrinkage).toHaveLength(1);
+  });
+
+  it("finding 1+2: a keyed host destructed outside a retire writes its coin off — the end of a let", async () => {
+    const unit = standUp("/test/money-persistence/unit");
+    await PersistableApi.capture(unit, "/test/money-persistence/unit");
+    await issue(unit, 250); // arrived after the record was taken
+    unit.markForRevert(); // the let ends: dropHolding({ revert: true })
+    StuffApi.destruct(unit);
+    await PersistableApi.deleteAllFor("/test/money-persistence/unit");
+    await drain();
+    const shrinkage = [...col(Collections.BankLedger).values()].filter((r) => r.category === "shrinkage");
+    expect(shrinkage).toHaveLength(1);
+  });
+
+  it("finding 1+2: a retire keeps the coin its record just took — no write-off — and the record holds it", async () => {
+    const room = standUp("/test/money-persistence/room");
+    const dave = standUp(DAVE);
+    ContainmentApi.move(dave as never, room as never);
+    await issue(dave, 400);
+    const before = [...col(Collections.BankLedger).values()].length;
+    expect(await PersistableApi.retire(dave, { key: DAVE })).toBe(true);
+    await drain();
     expect(worth(room)).toBe(0);
     expect([...col(Collections.BankLedger).values()].filter((r) => r.category === "shrinkage")).toHaveLength(0);
     expect([...col(Collections.BankLedger).values()].length).toBe(before);
     expect(worth(await login(DAVE))).toBe(400);
+  });
+
+  it("finding 2: a retire takes the record of a kept host it holds, and keeps that host's coin too", async () => {
+    const dave = standUp(DAVE);
+    const chest = standUp(CHEST);
+    chest.setPersistenceKey(CHEST);
+    ContainmentApi.move(chest as never, dave as never);
+    await issue(chest, 600);
+    expect(await PersistableApi.retire(dave, { key: DAVE })).toBe(true);
+    await drain();
+    expect(chest.isDestroyed()).toBe(true);
+    expect([...col(Collections.BankLedger).values()].filter((r) => r.category === "shrinkage")).toHaveLength(0);
+    expect(await PersistableApi.hasRecord(CHEST, CHEST)).toBe(true);
   });
 
   it("retire stands down when asked inside its block — nothing written, nothing destructed", async () => {

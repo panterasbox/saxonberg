@@ -107,10 +107,11 @@ export interface Cash {
    */
   _stampForTesting(fields: { currency?: string; denomination?: number; quantity?: number }): void;
   /**
-   * ⭐ Its keeping host is going dormant, not away: the destruct that
-   * follows is the host's, and the host's record still holds this coin —
-   * so it posts no write-off. Called only by a persistable container's
-   * destruct cascade (the {@link Chattel.keepTitleThroughDestruct} twin).
+   * ⭐ Its keeping host is going dormant, not away: the host's record was
+   * snapshotted holding this coin in the same tick as the destruct that
+   * follows — so it posts no write-off. Called only by
+   * `PersistableApi.retire`, the one place that knows the record was just
+   * taken; any other destruct of coin is a loss and is written off.
    */
   keepValueThroughDestruct(): void;
 }
@@ -187,7 +188,7 @@ export function CashMixin<
      */
     private _sealOpen = false;
 
-    /** Set by {@link keepValueThroughDestruct}: a dormant host's record holds this coin. */
+    /** Set by {@link keepValueThroughDestruct}: a retiring host's fresh record holds this coin. */
     private _valueOutlivesThis = false;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -352,10 +353,9 @@ export function CashMixin<
       this.unsealed(() => super.setQuantity(n));
     }
 
-    // Only the destruct cascade: `ContainerMixin.cleanupOnDestruct` is a
-    // static run inside `StuffApi.destruct`, so the frame it calls from is
-    // StuffApi's — there is no container instance to name.
-    @CallSecurity(SecurityPolicies.FromModule("/api/stuff#StuffApi"))
+    // Only a retire, between its snapshot and its destruct (money-sweep
+    // finalize): the one caller that knows the record holds this coin.
+    @CallSecurity(SecurityPolicies.FromModule("/platform/idea/api/PersistableLogic#PersistableLogic"))
     @Final
     @Unshadowable
     public keepValueThroughDestruct(): void {
