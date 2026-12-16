@@ -1117,6 +1117,28 @@ chamber** stands.
 6. **Set aside:** labor by reach (any space above the reach threshold) and the Clerk's public-moderator assignments — the
    first attaches labor to the job; the second is § 25's long-term design, not alpha.
 
+### 25a″. ⭐⭐ The four roles' powers (2026-12-16) **[DECIDED — the owner]**
+
+Refines § 25a′. A seat's grant is `moderates: {acts, levels}`; its reach is the realm for the realm's organization (the
+Constabulary), otherwise what its organization holds title over; the moderator's assessed band caps what they use.
+
+1. **The Saxonberg Post** — its moderator seat is granted **delete, mute and eject, at the character level** (account and
+   network stay the Constabulary's), reaching **the Post's channels, Help included**. ⚠ **Help and the public channels
+   move under the Post's path** — a key move, before the public push.
+2. ⭐ **The stream is moderated by ordinary constables** — the owner: *"if we give them labor standing they should work for
+   the executive … just use regular constables for it, get rid of the entire position."* The studio's `show-moderator`
+   seats are **deleted**; the Constabulary's realm-wide reach already covers the office's stream channel and the relayed
+   Twitch and YouTube chat. Pantera's Box Studios holds no moderation seats. Supersedes § 25a′ item 5's moderator
+   choices and § 25d's show moderators, their wage and their tip pool: if the owner leaves the PM's seat, conduct on his
+   own stream is still the Constabulary's, as conduct everywhere is.
+3. **The Sergeant at Arms** — an office of the legislature that **hires moderators from the guild for the floor** (the
+   floor deputies). The office and its deputy seats exist now and stand **vacant**, to be filled by drafting one of the
+   guild's moderators, as the other seats are.
+4. **The Constabulary** — unchanged.
+
+So at alpha, **Make** goes to constables (the realm, the stream included) and floor deputies when seated; **Play**
+(*Keeping the Peace*) goes to the Post's moderators.
+
 ### 25b. ⭐⭐⭐ Moderators at launch — light on process (2026-11-29) **[DECIDED — the owner]**
 
 The owner, on a proposal to make the pool a self-declared, derived list nobody holds: *"if it's who gets to

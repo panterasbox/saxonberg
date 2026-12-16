@@ -475,7 +475,10 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* ⭐ **executive bounties are openings the executive posts** (agreement-slate § *Who may act*): Make under
+*Settled 2026-12-16:* ⭐ **G5 — the four roles' powers** (moderation-slate § 25a″): the Post's seat moderates its channels, Help
+included (delete, mute, eject; character level), Help and the public channels moving under the Post's path; the stream is
+moderated by ordinary constables, the studio's show-moderator seats deleted; the Sergeant at Arms office and its floor
+deputies exist, vacant · ⭐ **executive bounties are openings the executive posts** (agreement-slate § *Who may act*): Make under
 the caps, zorkmids from the treasury's funds as needed, a free-form task settles on `confirmed` · ⭐ **a resolved report stands** when its court case is pleaded or upheld, or its hold ends with no
 case (lifted → no pay; varied → stands); a dismissal, release or false positive stands at once — the check on lazy
 dismissals is the seat's supervisor (the private mirror) and the moderator's assessed rung, never a number · executive
