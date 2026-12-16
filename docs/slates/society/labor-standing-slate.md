@@ -422,6 +422,16 @@ nowhere — the pipe works; nobody's name is on the work.
    apt"* — and the legislature decides what is valued by writing law: the pen, all the way down. Every receipt names clauses
    (*this unit: 60% the bar; 25% Teleport §2, Commerce §4; 15% the sword's maker*).
 
+### ⭐⭐ What draw pays for — written content, never conversation (2026-12-16) **[DECIDED — the owner: *"yes … write it up"*]**
+
+Draw pays the authors of what is played, and content is *the game itself* — so it is labor **whoever owns it**, a private
+paper included. Closes journalism-slate's gap (*whether reading a release counts*).
+
+- **Written content pays draw** — an article, a release, a published guide, a wiki page: the game's renewed content. A
+  private paper's writers earn labor for it; writing and moderating are different acts, so *one act, one chamber* holds.
+- **Conversation never pays draw** — chat lines, forum replies, Help answers. Those reach **consumer** through tropes (the
+  thanks beat — standing-mint-slate Part 14). Otherwise every reply is a labor faucet and volume is how you earn.
+
 ### The binding — code to law, expressive
 
 The decorator that binds code to a clause declares (the owner: *"that declaration wants to express some weight as to how much

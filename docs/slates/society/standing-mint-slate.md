@@ -887,6 +887,27 @@ statutory award for the work (which would make consumer a second labor chamber, 
 - ⭐ **Units are never compared across chambers** — each house votes by ratio within itself. At alpha a moderator earning
   ~15 consumer a week settles near +40 in a house where a regular sits near 33: a loud voice, not a consolation.
 
+### ⭐⭐ Help is read by the helped — the thanks beat (2026-12-16) **[DECIDED — the owner: *"yes … write it up"*]**
+
+The Post runs Help as a private helpdesk; citizens are the front line, and the law reads their help like any conduct.
+**The measure is the Compact's, the space anyone's** — instrumenting help does not make Help public (*the Gift* already pays
+in a private bar).
+
+1. **Beats come from the record, never from reading speech.** A chat answer fires nothing; the record is **the asker's own
+   say-so** — `thank <who>`, or accepting an answer in a Help thread (Stack Overflow's accepted answer). It is an **asserted
+   beat, by the receiver** (as *the Slight* is asserted), with the helper as the chooser — a new beat in the versioned
+   vocabulary.
+2. **A trope reads it** — *Tending the Stranger* (role `helper`, which exists) or a new *Answering the Question*; the
+   roster's author chooses, the schedule adopts it. Anyone who helps earns — on the Post's staff or not.
+3. **The guards are Part 14's:** no pay between characters on one account; the asker must be a player; repeat thanks from
+   one asker diminish; the entry's cap and the weekly cap; a thanks ring is a sham anyone may challenge.
+4. **What the Post earns for a good helpdesk:** its moderators — consumer (*Keeping the Peace*); its helpers — consumer (the
+   thanks); the Post as a business — **zorkmids** from in-game sponsors and ads (*presence, never physics* —
+   moderation-slate § 25d); its writers — labor, by draw (labor-standing-slate § 9c, *What draw pays for*).
+
+**Altitude:** the receiver's say-so as the only evidence, and no speech ever read — **invariant**; the trope chosen and its
+amount — **legal parameters** on the schedule.
+
 ### ⭐⭐ The alpha schedule — the lounge, the bar, Market Street, Saxonberg (2026-12-12) **[DECIDED — the owner: *"yep good with me"*; received law, starting values]**
 
 **Milestones and tropes are different things.** A trope reads **how you treat someone** — the *fair* half of a good judge. A

@@ -652,8 +652,8 @@ standing to moderators"* — and then *"if I start up the Terminus Times I have 
   would starve a paper, and that choice is the node's — a story, not a bug. A paper's releases live under its
   publisher's feed in that extent. Plus the fiction's money for each paper's business.
 - **Stewardship follows the job** — the polity may charter the commons to another outlet (*not a monopoly*).
-- ⚠ **Gap:** draw today credits players *acting in a place*; whether reading a release counts needs checking
-  at requirements.
+- ✅ **Closed 2026-12-16:** reading a release **pays draw** to its writers (written content); chat and forum replies never
+  do (labor-standing-slate § 9c, *What draw pays for*).
 - **The prison test, the same rule:** a conduct sentence from the root binds a real account — moderation,
   labor, even in a diegetic cell; a town's lockup under its own law binds only a character — play, paid in
   the fiction's money by that town.
