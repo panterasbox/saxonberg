@@ -83,3 +83,27 @@ When a change cannot hot-reload it needs a restart, so the game owes, before the
 - **The version in the client, the front page and `help`.**
 - **The release document** — generated draft from merged MRs, published by the PM's office, lineage links.
 - **The graceful restart** (§ 4).
+
+## Reuse ledger for the plan (live ops, 2026-12-16)
+
+From the [live-ops requirements](../../requirements/live-ops-requirements.md). Every concept the build needs, and what
+already does it — the plan accounts for each row.
+
+| concept | already does it | reuse or new |
+|---|---|---|
+| applying a code change in place | `HotReloadApi` / `reload` ([hot-reload.md](../../subsystems/hot-reload.md)): logic singletons, controllers, brains re-resolve on next use; classes reach new instances | **reuse** — the box calls the same reload per changed module |
+| applying content in place | `pack sync` (`PackApi` reconcile, [content-packs.md](../../subsystems/content-packs.md)) | **reuse** |
+| deciding what a merge needs from its files | nothing; nearest are `tools/source-fingerprint`'s path rules and `test:near`'s file mapping | **genuinely new** — a path → need table, one place, read by the box |
+| pulling master and swapping in a build | `deploy/dev/update.sh` + the manual `deploy-dev` CI job ([deployment.md § Build + deploy](../../deployment.md)) | **generalize** — the box pulls on its own for live/content; CI builds only the client |
+| the version stamp | the deploy's build stamp (commit + time), read today only by the stream overlay's card | **reuse** — one wording everywhere |
+| a PM-only system verb | `config` (`system/config*.yaml`) | **reuse the gate**; `update` is a new view beside it |
+| the countdown | the scheduler (`ScheduleApi`, the world clock's `at`) and a line to every connected player | **reuse** |
+| the shutdown save | the shutdown capture (`PersistableApi.capture` over every persistable host, [persistence.md](../../subsystems/persistence.md)) | **reuse** — it must finish and report its time (#197) |
+| the client coming back | the reconnect machine ([client-shell.md](../../subsystems/client-shell.md)) | **generalize** — an *Updating* banner, a self-refresh after a pause, an offer after a hot reload |
+| the weekly notes | `press post --kind changelog` under the Compact press office ([press.md](../../subsystems/press.md)) | **reuse** — the draft with lineage is new |
+| the Bugs stamp | the Bugs forum subject ([forums.md](../../subsystems/forums.md)) | **generalize** — a version stamped on a post |
+| dropping undeclared indexes | the generated `Collections` index tables loaded at boot ([persistence.md](../../subsystems/persistence.md)) | **generalize** — boot also drops what nothing declares (#281) |
+| install title drift | the pack installer's title check (`PackApi`, [parcel.md](../../subsystems/parcel.md)) | **fix** (#46) |
+| a deploy that waits for the world | the `deploy-dev` job | **fix** (#47) |
+| archive copy names | `archive copy` ([archive.md](../../subsystems/archive.md)) | **fix** (#255) |
+| the nightly wipe | the nightly reset ([record-layer.md](../../subsystems/record-layer.md)) | **retire on the box** at the first deploy (ruling 3) |
