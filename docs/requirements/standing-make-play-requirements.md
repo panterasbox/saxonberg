@@ -450,11 +450,10 @@ owner's Compact character O, staged with a GitLab link.
 
 ## For the owner — open before `/plan`
 
-1. **The reserve's target per active member** — 10,000z (about 500 Arrival Notes a member): sized for money that will
-   exist, or arbitrary? *(Open, 2026-12-16.)*
-2. **The bands** — per chamber, at the values above?
+1. **The bands** — per chamber, at the values above?
 
-*Settled 2026-12-16:* state seats' wages stay 0 at alpha (the rebalance) · ⭐ **recusal before ratification is each
+*Settled 2026-12-16:* the reserve's target stays 10,000z per active member — it sets only how much the treasury may
+spend, never who is paid · **the Arrival Note stays** (20z, a loan, every newcomer) · state seats' wages stay 0 at alpha (the rebalance) · ⭐ **recusal before ratification is each
 member's choice** — the owner: *"I'll recuse when I want to and won't when I don't"*; from ratification the conflict rules
 apply as written; **every ballot still shows the voter's measured stake** (the transparency floor) · the week closes
 **Saturday 10:00 Pacific**.
