@@ -249,6 +249,22 @@ describe("the credit ladder", () => {
     expect((await BankingApi.reserveDashboard(BankingApi.compactCurrency())).windowOutstanding).toBe(0);
   });
 
+  it("finding 8: an advance that fails while the bank cannot drain the whole window writes what it still owes the reserve", async () => {
+    await BankingApi.mint(bankAccount, zm(50), "harness");
+    await completeTerms(2);
+    const advance = vi.spyOn(BankingApi, "advance").mockRejectedValueOnce(new Error("the store went away"));
+    const repay = vi.spyOn(BankingApi, "windowRepay").mockResolvedValueOnce(30);
+    await expect(
+      ContractApi.issueLoan({ borrower: shop as never, counter: bankCounter, principalMinor: 100, rung: 1 }),
+    ).rejects.toThrow(/went away/);
+    advance.mockRestore();
+    repay.mockRestore();
+    // The borrower owes nothing and is not barred; the reserve is out 80 − 30.
+    expect(await asSystem(() => ContractApi.instrumentsOf(SHOP))).toEqual([]);
+    const rate = await asSystem(() => ContractApi.windowDefaultRate(BankingApi.compactCurrency()));
+    expect(rate.defaulted).toBe(50);
+  });
+
   it("an unchartered lender and a counter with no rate refuse", async () => {
     await completeTerms(2);
     bank.setCharter([]);

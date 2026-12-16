@@ -1639,7 +1639,19 @@ async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
     txId = await BankingApi.advance(lenderAccount, borrowerAccount, Money.of(principalMinor, currency), `loan ${record.contractId}`);
   } catch (err) {
     if (windowAdvanceMinor > 0) {
-      await BankingApi.windowRepay(lenderAccount, Money.of(windowAdvanceMinor, currency), record.contractId);
+      // ⭐ The window's mint goes back as far as the bank's account holds it
+      // (money-sweep finalize): what it could not drain is the bank's debt
+      // to the reserve, and it is written — on this paper, which advanced
+      // nothing to the borrower and stands breached for the window alone.
+      const drained = await BankingApi.windowRepay(lenderAccount, Money.of(windowAdvanceMinor, currency), record.contractId);
+      const stillOwed = windowAdvanceMinor - drained;
+      if (stillOwed > 0 && record.terms) {
+        record.terms = { ...record.terms, principalMinor: 0, windowAdvanceMinor: stillOwed };
+        record.owedMinor = 0;
+        record.state = "breached";
+        await saveRecord(record);
+        await appendEvent(record.contractId, "defaulted", { memo: `the advance failed; window ${stillOwed}` });
+      }
     }
     throw err;
   }
