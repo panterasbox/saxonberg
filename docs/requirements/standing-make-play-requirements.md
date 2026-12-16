@@ -475,7 +475,10 @@ owner's Compact character O, staged with a GitLab link.
 
 None — the surface is complete for the owner's read.
 
-*Settled 2026-12-16:* the reserve's target stays 10,000z per active member — it sets only how much the treasury may
+*Settled 2026-12-16:* ⭐ **a resolved report stands** when its court case is pleaded or upheld, or its hold ends with no
+case (lifted → no pay; varied → stands); a dismissal, release or false positive stands at once — the check on lazy
+dismissals is the seat's supervisor (the private mirror) and the moderator's assessed rung, never a number · executive
+bounties pay on the poster's confirmation, a court reversal writes a reversal line · the reserve's target stays 10,000z per active member — it sets only how much the treasury may
 spend, never who is paid · **the Arrival Note stays** (20z, a loan, every newcomer) · state seats' wages stay 0 at alpha (the rebalance) · ⭐ **recusal before ratification is each
 member's choice** — the owner: *"I'll recuse when I want to and won't when I don't"*; from ratification the conflict rules
 apply as written; **every ballot still shows the voter's measured stake** (the transparency floor) · the week closes
