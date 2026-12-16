@@ -81,3 +81,20 @@ When a change cannot hot-reload it needs a restart, so the game owes, before the
 - **The version in the client, the front page and `help`.**
 - **The release document** — generated draft from merged MRs, published by the PM's office, lineage links.
 - **The graceful restart** (§ 4).
+
+## ⏳ Open — publishing changes between now and beta (2026-12-16)
+
+The owner: *"we're also shipping right now a big ops engine for changing our deploy process … we'll have to take our work
+here and our work on build-2 for ops and figure out how we want to publish future changes to the game between now and
+beta."* To be worked out across **live-ops** (build-2) and ***Standing — Make and Play*** together. What the standing work
+needs from the pipeline, recorded so neither side guesses:
+
+1. **The git authorship projection** — generated at every update, before the code it describes goes live (a first run reads
+   ~6,400 files; cached after). The box has the checkout today; a production image has no `.git`, so an image build
+   would run it.
+2. **Key moves** — the lounge's pack `saxonberg-lounge` → `panterasbox-lounge` and Help moving under the Post's path need
+   the installed content and the installed-pack records reset once (pre-alpha: no shims).
+3. **The law's numbers go live with the law** — a statute's parameters are read from the law rows, so publishing a law
+   change is publishing a content change.
+4. **The nightly wipe** keeps `standing_ledger` and wipes `users` — identity-keyed lines can orphan (already true of
+   merit awards); whether the alpha box wipes nightly decides whether it matters.
