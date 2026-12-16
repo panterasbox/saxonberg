@@ -36,6 +36,13 @@ const SHOP_FLOOR = '/world/terminus/city/general-store/shop-floor';
 const STORE_COUNTER = '/world/terminus/city/general-store/counter';
 /** The goods, by the keyword only a crate of limes / a sack of coffee carries. */
 const LIMES = 'limes';
+/**
+ * The hands' consigning duty. ⚠ Was `/lib/behavior/consigns` — the brain
+ * moved into trade-shopkeeping on 2026-09-23 (ac96b0a429) and `fireBeat`
+ * on the old path matched nothing and returned false, silently: no crate
+ * ever went up and steps 2, 6, 7 and 9 starved (money-sweep W9).
+ */
+const CONSIGNS = '/trade/shopkeeping/behavior/consigns';
 const COFFEE = 'coffee';
 /** The eval jurisdiction: the realm — a governed eval may touch only what its parcel contains. */
 const PARCEL = '--parcel /world/terminus';
@@ -153,8 +160,10 @@ describe('1. a new player creates a character', () => {
     a = await Session.embody(aHandle, { name: aName });
     // Coin in hand — disbursed, not minted (the supply line does not move
     // for it; the perpetual's purchase is what moves it).
-    const coins = await a.query('~inventory:i:[keyword.coin]');
-    expect(coins.length).toBeGreaterThan(0);
+    // ⚠ Read off `i` by VALUE (money-sweep W9): coin is one stack shown as
+    // "a purse of coin (⊙20.00)" since money-sweep W1, and the old
+    // `~inventory:i:[keyword.coin]` asked for coin INSIDE something carried.
+    expect(await a.prose('i')).toMatch(/a purse of coin \(⊙20\.00\)/);
     // The wallet lists the paper, in words, with no digits in the terms.
     const wallet = await a.prose('wallet');
     expect(wallet).toMatch(/You hold an Arrival Note for twenty zorkmids, at no interest, to the Treasury/);
@@ -187,7 +196,7 @@ describe('2. the cash-and-carry', () => {
   it('⭐ the crates carry the SHOP\'s ask; `look` says whose terms; a buy credits the shop, whose book shows what it still owes the farm', async () => {
     // The farm hand's consigning beat, fired now: the crates go up on the
     // distributor's terms — the outfit's PRICE, the shop's own ask.
-    expect(await fireUntil(FARM_YARD, 'hand', '/lib/behavior/consigns', async () => (await onHand(CASH_AND_CARRY_COUNTER, LIMES)) > 0)).toBe(true);
+    expect(await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => (await onHand(CASH_AND_CARRY_COUNTER, LIMES)) > 0)).toBe(true);
     // The newcomer banks the advance first — four fives cannot make eight
     // exactly, and the implant can — then walks: the hall → the avenue →
     // the cash-and-carry.
@@ -205,7 +214,7 @@ describe('2. the cash-and-carry', () => {
     // still fails this checkpoint.
     let crate = '';
     expect(
-      await fireUntil(FARM_YARD, 'hand', '/lib/behavior/consigns', async () => {
+      await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => {
         crate = await a.prose('look limes:[1]');
         return /Held on the farm outfit's terms/.test(crate);
       }),
@@ -309,8 +318,8 @@ describe('6. an NPC shop borrows', () => {
     // buying what the hands bring, crate by crate.
     const inTrade = async (kw: string): Promise<number> =>
       (await onHand(CASH_AND_CARRY_COUNTER, kw)) + (await onHand(STORE_COUNTER, kw));
-    expect(await fireUntil(FARM_YARD, 'hand', '/lib/behavior/consigns', async () => (await inTrade(LIMES)) >= 3)).toBe(true);
-    expect(await fireUntil(PANTRY_FLOOR, 'hand', '/lib/behavior/consigns', async () => (await inTrade(COFFEE)) >= 2)).toBe(true);
+    expect(await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => (await inTrade(LIMES)) >= 3)).toBe(true);
+    expect(await fireUntil(PANTRY_FLOOR, 'hand', CONSIGNS, async () => (await inTrade(COFFEE)) >= 2)).toBe(true);
     // ⭐ WATCH — the keeper's own clock does the rest (a beat every
     // ninety seconds), and the drive only reads. Beat one: the store
     // opened on the treasury's float (fifty) — less than a restocking beat
@@ -350,9 +359,11 @@ describe('7. the ladder, from the counter', () => {
     expect(detailOf(note!)).toMatch(/completed supplier terms are required; you have (zero|one|two)/);
     const book = await founder.prose('bank book');
     expect(book).toMatch(/no paper here with your name|holds:/);
-    // The rate board quotes per game-year with the real-month equivalent.
+    // The rate board quotes per game-year. ⚠ The real-month gloss
+    // "(A REAL MONTH)" left the board with one-clock (853567009a,
+    // 2026-12-12): a game-year is no longer a real month (money-sweep W9).
     const board = await founder.prose('look board');
-    expect(board).toMatch(/FIVE PER CENT A GAME-YEAR \(A REAL MONTH\)/);
+    expect(board).toMatch(/FIVE PER CENT A GAME-YEAR/);
   });
 
   it('⭐⭐ a player opens a stall, is refused at Goodkin with the number, completes the Schedule\'s terms, and is lent', async () => {
@@ -381,7 +392,7 @@ describe('7. the ladder, from the counter', () => {
     // Oranges, not limes: the farm grows four crates of each and the
     // general store's keeper has the limes.
     for (let i = 0; i < 3; i += 1) {
-      expect(await fireUntil(FARM_YARD, 'hand', '/lib/behavior/consigns', async () => (await onHand(CASH_AND_CARRY_COUNTER, 'oranges')) > 0)).toBe(true);
+      expect(await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => (await onHand(CASH_AND_CARRY_COUNTER, 'oranges')) > 0)).toBe(true);
       await walk(founder, 'east', 'south');
       expect(await founder.prose('buy oranges')).toMatch(/You buy/);
       await walk(founder, 'north', 'southwest');
@@ -428,7 +439,7 @@ describe('9. a borrower stops trading', () => {
     const stem = aName.toLowerCase();
     // The stall stocks on the advance: a crate bought as the house at the
     // cash-and-carry and put on the counter — the security the loan named.
-    expect(await fireUntil(FARM_YARD, 'hand', '/lib/behavior/consigns', async () => (await onHand(CASH_AND_CARRY_COUNTER, 'oranges')) > 0)).toBe(true);
+    expect(await fireUntil(FARM_YARD, 'hand', CONSIGNS, async () => (await onHand(CASH_AND_CARRY_COUNTER, 'oranges')) > 0)).toBe(true);
     // ⚠ A player WALKS — `goto` is a wizard's verb. Step 7 left her at
     // the window, so: out to the avenue, south to the wholesaler. Each
     // arrival is asserted, so a wrong turn fails AT the turn instead of
