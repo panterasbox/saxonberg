@@ -211,6 +211,13 @@ export class AuthRoutes {
       } catch {
         /* same */
       }
+      try {
+        // The running build (live-ops): absent when there is none to name.
+        const v = AppApi.version();
+        if (v.isKnown()) response.build = { sha: v.sha, at: v.at, version: v.short() };
+      } catch {
+        /* same */
+      }
 
       if (req.isAuthenticated() && req.user) {
         const user = req.user as { id: string };

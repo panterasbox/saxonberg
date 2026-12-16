@@ -62,6 +62,7 @@ import { CourtApi } from '../mud/api/court';
 import { VoteApi } from '../mud/api/vote';
 import { PlayerApi } from '../mud/api/player';
 import { SocialApi } from '../mud/api/social';
+import { AppApi } from '../mud/api/app';
 import { MixinApi } from '../mud/api/mixin';
 import {
   ReactionScopeDeltaEvent,
@@ -107,9 +108,6 @@ export class BroadcastFeed {
    * Interactive, so the feed owns the ordering primitive.
    */
   private frameCounters: Map<string, number> = new Map();
-
-  /** The build stamp, read once from env (D7). `undefined` = unread. */
-  private build: StreamBuild | null | undefined = undefined;
 
   /** One-shot guard for the EventApi subscriptions (installed lazily on
    *  first connection, well after boot — so the EventRegistry is live). */
@@ -451,16 +449,13 @@ export class BroadcastFeed {
   }
 
   /**
-   * The running build (D7): `SAXONBERG_BUILD_SHA` + `SAXONBERG_BUILD_AT`,
-   * written by the deploy. Unset → null, and the overlay hides the line —
-   * never a fabricated date.
+   * The running build (D7; live-ops D3): `AppApi.version()` — read from the
+   * checkout at boot and after each advance. The null build → null, and the
+   * overlay hides the line — never a fabricated date.
    */
   private buildStamp(): StreamBuild | null {
-    if (this.build !== undefined) return this.build;
-    const sha = (process.env.SAXONBERG_BUILD_SHA ?? '').trim();
-    const at = (process.env.SAXONBERG_BUILD_AT ?? '').trim();
-    this.build = sha && at && !Number.isNaN(Date.parse(at)) ? { sha, at } : null;
-    return this.build;
+    const v = AppApi.version();
+    return v.isKnown() ? { sha: v.sha, at: v.at, version: v.short() } : null;
   }
 
   private hasSocketsFor(playerId: string): boolean {

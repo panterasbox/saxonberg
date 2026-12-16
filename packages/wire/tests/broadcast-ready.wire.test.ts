@@ -62,7 +62,7 @@ interface Show {
   current: number;
   client: { foreground: string | null; mode: string | null; layout: string | null; lastVerb: string | null } | null;
   playersOnline: number;
-  build: { sha: string; at: string } | null;
+  build: { sha: string; at: string; version: string } | null;
   panels: { key: string }[];
 }
 
@@ -356,12 +356,11 @@ suite('broadcast-ready — the blocking drive (wire)', () => {
   it('step 15 — the feed carries the running build’s stamp (or null, never a made-up date)', async () => {
     const shows = feed.shows();
     const latest = shows[shows.length - 1]!;
-    if (process.env.SAXONBERG_BUILD_SHA) {
-      expect(latest.build?.sha).toBe(process.env.SAXONBERG_BUILD_SHA);
-      expect(Number.isNaN(Date.parse(latest.build!.at))).toBe(false);
-    } else {
-      expect(latest.build).toBeNull();
-    }
+    // A wire world runs from a checkout, so the build is read from it
+    // (live-ops D3): the commit, its date and the version in words.
+    expect(latest.build?.sha).toMatch(/^[0-9a-f]{40}$/);
+    expect(Number.isNaN(Date.parse(latest.build!.at))).toBe(false);
+    expect(latest.build?.version).toMatch(/^\d{4}\.\d{2}( · \S+)?$/);
   });
 
   it('step 16 — typing `smelt the ore` tells the overlay the verb and never the arguments', async () => {

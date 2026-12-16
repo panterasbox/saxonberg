@@ -4079,10 +4079,18 @@ export interface FrontCapitalHouse {
   members: number;
 }
 
-/** The running build's identity — null when the deploy did not stamp one. */
+/**
+ * The running build's identity (live-ops D3) — null when there is no build
+ * to name (no checkout, no image stamp). Rides the overlay's show and the
+ * front door's `/auth/status`.
+ */
 export interface StreamBuild {
+  /** The commit's full sha. */
   sha: string;
+  /** The commit's committer date, ISO-8601. */
   at: string;
+  /** The version in its short form: `2026.51 · alpha`. */
+  version: string;
 }
 
 /**
@@ -5919,6 +5927,12 @@ export interface AuthStatusResponse {
    * resetting or it is not rendered.
    */
   resetPolicy?: string;
+  /**
+   * The build that is running (live-ops): the version line the front page's
+   * footer shows (`Saxonberg 2026.51 · alpha`). Absent when there is no
+   * build to name — the client then shows no line.
+   */
+  build?: StreamBuild;
   /**
    * The login providers this server has configured (env-gated strategy
    * registration). Drives start-screen button *enablement* only — the

@@ -28,6 +28,8 @@ import { HotReloadApi } from './hot-reload';
 import { GitLogic } from '../platform/idea/api/GitLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type {
   GitStatusResult,
   GitDiffResult,
@@ -111,6 +113,21 @@ export class GitApi {
    */
   public static diff(pathArg?: string): Promise<GitDiffResult> {
     return logic().diff(pathArg);
+  }
+
+  /**
+   * ⭐ The checkout's `HEAD`: its full sha and committer date (ISO-8601) —
+   * the one read the running build's version is made from (live-ops D3).
+   * `null` off a git working tree (the Docker image has none).
+   *
+   * Gated to the system roots that read the build: the boot sequence
+   * (`runAsSystem('boot', …)`) and the follower's tick (`'update'`). Only
+   * the framework, the Api tier and `backend/` may plant such a root, so
+   * world code can neither call it nor borrow a caller that may.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf('boot', 'update'))
+  public static head(): Promise<{ sha: string; at: string } | null> {
+    return logic().head();
   }
 
   /** Recent commits (whole-branch, or path-filtered). Wizard-tier. */

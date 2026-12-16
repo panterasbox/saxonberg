@@ -264,6 +264,19 @@ export class GitLogic extends ApiLogic {
     };
   }
 
+  /**
+   * See {@link GitApi.head}. No actor: the gate on the Api static admits only
+   * the boot sequence and the follower's tick. `null` off a git working tree
+   * (the image), never a throw — the version then falls to the image's stamp.
+   */
+  @CallSecurity(GitApiCallers)
+  public async head(): Promise<{ sha: string; at: string } | null> {
+    if (!(await git().checkIsRepo().catch(() => false))) return null;
+    const out = (await git().raw(['log', '-1', '--format=%H %cI'])).trim();
+    const [sha, at] = out.split(' ');
+    return sha && at ? { sha, at } : null;
+  }
+
   /** See {@link GitApi.diff}. */
   @CallSecurity(GitApiCallers)
   public async diff(pathArg?: string): Promise<GitDiffResult> {

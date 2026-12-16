@@ -120,6 +120,7 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.StandingLedger]: { verb: 'refuse' },
   [Collections.Transcripts]: { verb: 'stamp' },
   [Collections.TwitchProfiles]: { verb: 'refuse' },
+  [Collections.UpdateEvents]: { verb: 'refuse' },
   [Collections.Users]: { verb: 'refuse' },
   [Collections.Votes]: { verb: 'refuse' },
   [Collections.Wiki]: { verb: 'pass' },

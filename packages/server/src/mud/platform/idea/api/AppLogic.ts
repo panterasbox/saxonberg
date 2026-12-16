@@ -16,6 +16,7 @@ import {
 import { ExecutionContextApi } from '../../../api/execution-context';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { SettingWrite } from '../../../api/app';
+import type { BuildVersion } from '../../../lib/update/BuildVersion';
 
 /** The Prime Minister's seat — Tier B's setter (wizard-axis D12). */
 const PRIME_MINISTER = 'prime-minister';
@@ -34,6 +35,7 @@ const AppApiCallers = SecurityPolicies.FromModule('/api/app#AppApi');
 const WHOLE_NUMBER_KEYS: ReadonlyMap<string, { min: number; max: number }> = new Map([
   [AppSettingKeys.courtJuryTenure, { min: 0, max: Number.MAX_SAFE_INTEGER }],
   [AppSettingKeys.archiveCopyHour, { min: 0, max: 23 }],
+  [AppSettingKeys.rebootQuietHour, { min: 0, max: 23 }],
 ]);
 
 /** Does `value` fit `key`'s shape? A key with no shape takes anything. */
@@ -103,6 +105,16 @@ export class AppLogic extends ApiLogic {
   @CallSecurity(AppApiCallers)
   public setting(key: string): string {
     return AppSettings.getCached().getValue(key) ?? AppSettingFallbacks[key] ?? '';
+  }
+
+  /**
+   * See {@link AppApi.version}: the recorded build under the phase label as
+   * the `version.phase` setting stands now (the PM may move it any time).
+   */
+  @CallSecurity(AppApiCallers)
+  public version(recorded: BuildVersion): BuildVersion {
+    if (!recorded.isKnown()) return recorded;
+    return recorded.withPhase(AppSettings.getCached().getValue(AppSettingKeys.versionPhase) ?? '');
   }
 
   /** See {@link AppApi.settings}. */

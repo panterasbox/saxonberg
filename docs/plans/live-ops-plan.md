@@ -820,6 +820,20 @@ gains `build`. **Decisions:** D2, D3, D9 (the row half), D18. **Acceptance:** un
 both year edges and the Pacific boundary; a wire world's second boot writes a `boot` row reading the first's stop.
 **Commit:** `feat(live-ops): the running build has a version, and the box keeps a ledger`.
 
+✅ **Done (2026-12-16).** As planned, plus three things the plan implied but did not list: **(1)** a second static,
+`AppApi.recordVersion(v)` gated `SystemRootOf('boot','update')` — the follower's handoff into `AppApi.#version`
+(`version()` re-reads the `version.phase` setting at each call, so a `config` takes at once); **(2)** the **`stop` row
+is written now**, in `AppBootstrap.shutdown` (`saved`, `saveMs`, `planned: false`) — without it every harness stop
+reads as a crash and the acceptance cannot pass; W3 adds `reason`/`by`/`planned: true`; **(3)** a stub
+`docs/subsystems/live-ops.md`, because `lint:schema` requires the schema doc's subsystem to exist. `.N` counts the
+`boot` rows whose `version` starts with the build's week and whose `at` precedes this process
+(`performance.timeOrigin`), so one rule serves boot and every later advance. `UpdateEvent` has no statics (the
+`lib-statics` ceiling holds at 333): rows are `new UpdateEvent().fill({...})`, reads the inherited `find`. Surprises:
+a `@CallSecurity` static throws **synchronously**; `SystemRootOf` needs a root with nothing above it, so the boot
+plants one with `runRoot(…, { acting: { system: 'boot' } })` rather than `runAsSystem`; `lint:object-verbs` flagged
+`recordVersion(BuildVersion)` and `BuildVersion` joined its value-object list; `broadcast-ready`'s step 15 asserted a
+null build without the env stamp — a checkout now always names one, and the step says so.
+
 ### W2 — the boot repairs (#281, #46, #255)
 
 `PersistenceManager.dropUndeclaredIndexes()` and its call; the drift rule in `ParcelRegistry.grant`; `PackLogic`'s

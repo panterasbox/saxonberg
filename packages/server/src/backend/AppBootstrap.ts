@@ -20,6 +20,7 @@ import { PersistenceManager } from './PersistenceManager';
 import { TwitchRelayReader } from './TwitchRelayReader';
 import { YoutubeRelayReader } from './YoutubeRelayReader';
 import { KickRelayReader } from './KickRelayReader';
+import { MasterFollower } from './MasterFollower';
 import { BootstrapManager } from './BootstrapManager';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { CommandApi } from '../mud/api/command';
@@ -37,6 +38,7 @@ import { Document } from '../mud/lib/persistence/Document';
 import { StuffApi } from '../mud/api/stuff';
 import { SecurityApi, type ApiNeed } from '../mud/api/security';
 import type { Marshaller } from '../mud/lib/persistence/Marshaller';
+import UpdateEvent from '../mud/lib/update/UpdateEvent';
 // Registers the live `online`/`world` provider so MQL queries against
 // admin-tier seeds reflect connected interactives. Imported here (off
 // the eager command/MqlApi chain) to avoid the `ConnectionApi →
@@ -91,6 +93,7 @@ export class AppBootstrap {
    *      must be complete; failures here prevent boot.
    */
   public static async run(config: AppBootstrapConfig): Promise<void> {
+    const startedAt = Date.now();
     // Framework cross-module wiring (registry-class handoffs, the
     // security/shadow/command/stack seams). Idempotent; `BootstrapManager.run`
     // re-invokes it. Branch registration is NOT here — the five branch
@@ -121,6 +124,13 @@ export class AppBootstrap {
     console.info(`Connecting to MongoDB database '${config.dbName}'...`);
     await PersistenceManager.get().connect(config.mongoUri, config.dbName);
     console.info('MongoDB connection successful');
+
+    // ⭐ The crash reading (live-ops D9): the box's ledger before this boot
+    // writes to it. A stop on purpose always leaves a `stop` row; any other
+    // newest row means the last process ended without one. A ledger with no
+    // rows is the box's first boot — no reading at all.
+    const [last] = await UpdateEvent.find<UpdateEvent>({}, { sort: { at: -1 }, limit: 1 });
+    const crash = last === undefined ? undefined : last.kind !== 'stop';
 
     // Content packs — reconcile every shipped `@saxonberg/content-*` pack
     // into the DB: the platform (pack zero — controllers, registries,
@@ -273,6 +283,29 @@ export class AppBootstrap {
     // the first beat any brain runs meets a complete world.
     AppApi.openWorld();
     console.info('AppBootstrap: world open — the cast may act');
+
+    // ⭐ The build that is running, read from the checkout (live-ops D3),
+    // and this boot on the box's ledger (D9's row half): how long it took
+    // and whether the stop before it was a crash.
+    // A root of its own: `GitApi.head` admits only a root that names `boot`
+    // with nothing above it.
+    const version = await ExecutionContextApi.runRoot(null, 'system:boot', () => MasterFollower.get().build(), {
+      acting: { system: 'boot' },
+    });
+    const tookMs = Date.now() - startedAt;
+    await new UpdateEvent().fill({
+      kind: 'boot',
+      at: startedAt,
+      sha: version.sha,
+      version: version.stamp(),
+      tookMs,
+      ...(crash !== undefined ? { crash } : {}),
+    }).save();
+    console.info(
+      `AppBootstrap: ${version.isKnown() ? `${version.label()} — build ${version.shortSha()}` : 'no build to name'}` +
+        ` · booted in ${Math.round(tookMs / 1000)} s` +
+        (crash === undefined ? ' · first boot on this ledger' : crash ? ' · the last stop was a CRASH' : ''),
+    );
   }
 
   /**
@@ -320,5 +353,22 @@ export class AppBootstrap {
     console.info(
       `AppBootstrap: shutdown captured ${r.captured} persistable host(s) in ${r.ms} ms (${r.failed} failed)`,
     );
+    // ⭐ The stop on the box's ledger (live-ops S3): the next boot reads it
+    // and knows this was not a crash. `planned` is false until the reboot
+    // countdown exists (W3) — a signal stop is not a warned one.
+    try {
+      const version = AppApi.version();
+      await new UpdateEvent().fill({
+        kind: 'stop',
+        at: Date.now(),
+        sha: version.sha,
+        version: version.stamp(),
+        saved: r.captured,
+        saveMs: r.ms,
+        planned: false,
+      }).save();
+    } catch (err) {
+      console.error('AppBootstrap: the stop row was not written (the next boot will read a crash):', err);
+    }
   }
 }

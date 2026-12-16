@@ -31,6 +31,9 @@ import { AppLogic } from "../platform/idea/api/AppLogic";
 import type { SettingTier } from "../lib/config/AppSettings";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { BuildVersion } from '../lib/update/BuildVersion';
 
 /**
  * What {@link AppApi.setSetting} answers: the value it replaced, or a
@@ -114,6 +117,35 @@ export class AppApi {
   /** Open the world: the cast may act. */
   static openWorld(): void {
     AppApi.#worldOpen = true;
+  }
+
+  /**
+   * ⭐ The running build (live-ops D2, D3) — set by the backend's
+   * `MasterFollower` at boot and after every advance, read by every surface
+   * that names the version. Api state, beside `#worldOpen`: the Api class is
+   * not reloadable, so a reload of `AppLogic` keeps it.
+   */
+  static #version: BuildVersion = BuildVersion.NONE;
+
+  /**
+   * ⭐ **The build that is running**: *Saxonberg 2026.51 · alpha* and its
+   * other forms. The null build (`isKnown()` false) when nothing could be
+   * read — every surface then omits the line. The phase is the
+   * `version.phase` setting as it stands now. A read, the same for a guest.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static version(): BuildVersion {
+    return logic().version(AppApi.#version);
+  }
+
+  /**
+   * Record the running build — the follower's read of the checkout, at boot
+   * and after each advance. Only the boot sequence and the follower's tick
+   * (system roots `boot` · `update`) may say which build runs.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf('boot', 'update'))
+  static recordVersion(version: BuildVersion): void {
+    AppApi.#version = version;
   }
 
   private constructor() {}

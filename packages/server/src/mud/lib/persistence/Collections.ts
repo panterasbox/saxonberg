@@ -207,6 +207,8 @@ export enum Collections {
   Transcripts = 'transcripts',
   /** The Twitch OAuth profile behind an account, and the relay's token store. */
   TwitchProfiles = 'twitch_profiles',
+  /** The box's ledger: every boot, planned stop and applied merge, append-only. */
+  UpdateEvents = 'update_events',
   /** One row per human account — the identity every character hangs off. */
   Users = 'users',
   /**

@@ -1,0 +1,45 @@
+collection: update_events
+owner: UpdateEvent
+ownerModule: /lib/update/UpdateEvent
+subsystem: live-ops.md
+summary: >-
+  The box's ledger: every boot, planned stop and applied merge,
+  append-only.
+purpose: |
+  One row per boot of the server (how long it took, and whether the stop
+  before it was a crash), per stop (what the shutdown save captured, and
+  whether the reboot was planned), and per merge the box applied in
+  place, held, or failed to apply. Every row names the running build — its
+  sha and its version stamp (`2026.51+4c758d6`).
+
+  The release notes read it for the week's reboots and crashes, and the
+  version's `.N` (the reboots in a week) is counted from its `boot` rows.
+
+  ⚠ Out of the fiction: nothing in the world reads this record.
+invariants:
+  - >-
+    Append-only: nothing is ever edited or deleted. A failed apply is a
+    row of its own, with its error.
+  - >-
+    A field that belongs to another kind is absent, never empty: a `boot`
+    row has no `saved`, a `stop` row no `crash`.
+  - >-
+    It cites shas and merge request numbers and nothing in the database,
+    so no wipe can leave it pointing at a row that is gone.
+  - >-
+    REFUSE under the sandbox: a circle may not write the box's ledger.
+sandbox: refuse
+reset:
+  verb: keep
+  because: |
+    the box's own history; a wipe that erased it would read the next boot
+    as a crash and lose the week's reboot count
+indexes:
+  - keys: { at: -1 }
+    why: |
+      The newest row before a boot (the crash reading), and the ledger
+      newest first.
+  - keys: { kind: 1, version: 1 }
+    why: |
+      The week's `boot` rows, counted for `.N` (the version stamp begins
+      with the week).

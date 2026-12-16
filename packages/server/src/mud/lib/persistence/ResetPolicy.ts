@@ -209,6 +209,12 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.Transcripts]: { verb: 'wipe' },
   [Collections.TwitchProfiles]: { verb: 'wipe' },
+  [Collections.UpdateEvents]: {
+    verb: 'keep',
+    because:
+      'the box\'s own history; a wipe that erased it would read the next ' +
+      'boot as a crash and lose the week\'s reboot count',
+  },
   [Collections.Users]: { verb: 'wipe' },
   [Collections.Votes]: {
     verb: 'wipe-except',

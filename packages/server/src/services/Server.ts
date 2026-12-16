@@ -40,6 +40,7 @@ import { ConnectionApi } from '../mud/api/connection';
 import { StuffApi } from '../mud/api/stuff';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { PersistApi } from '../mud/api/persist';
+import { AppApi } from '../mud/api/app';
 
 /**
  * Server - Main application server.
@@ -289,7 +290,8 @@ export class Server {
         res.json({
           message: 'Saxonberg 2.0 Server',
           status: 'running',
-          version: '0.1.0',
+          // The running build (live-ops); absent when there is none to name.
+          ...(AppApi.version().isKnown() ? { version: AppApi.version().label() } : {}),
           timestamp: new Date().toISOString(),
         });
       });
