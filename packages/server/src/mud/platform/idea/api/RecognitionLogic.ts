@@ -390,8 +390,6 @@ function describeCore(
   target: Stuff,
   form: PresentationForm
 ): string {
-  const baseline = target.getPresentation();
-
   // ⭐⭐ `bare` and `handle` short-circuit EVERY gate below, and that is
   // the disguise/anonymity split in two lines of code. A disguise works
   // because somebody is LOOKING AT YOU; a channel is not looking. So a
@@ -419,7 +417,7 @@ function describeCore(
     return known ?? target.handlePhrase().render();
   }
 
-  const rec = recognitionOf(viewer, target, baseline);
+  const { baseline, rec } = recognized(viewer, target);
   // ⭐ The gates ran once; a rung read inside this render (a stranger's
   // rung 4) does not run them again (species W5 — the look bench).
   const outer = gatedPair;
@@ -429,6 +427,27 @@ function describeCore(
   } finally {
     gatedPair = outer;
   }
+}
+
+/**
+ * The baseline and what `viewer` perceives `target` as — worked out once a
+ * FRAME (a sentence renders the same body in several forms, and nothing
+ * writes while it renders), else fresh.
+ */
+function recognized(viewer: Stuff | undefined, target: Stuff): FrameSight {
+  const memo = viewer !== undefined && frame !== null && frame.viewer === viewer ? frame.sights : null;
+  const known = memo?.get(target);
+  if (known !== undefined) return known;
+  const baseline = target.getPresentation();
+  const sight: FrameSight = { baseline, rec: recognitionOf(viewer, target, baseline) };
+  memo?.set(target, sight);
+  return sight;
+}
+
+/** One body as a frame saw it: its viewer-blind baseline and the recognition. */
+interface FrameSight {
+  readonly baseline: string;
+  readonly rec: Recognition;
 }
 
 /**
@@ -546,7 +565,8 @@ function recognitionOf(viewer: Stuff | undefined, target: Stuff, baseline: strin
  */
 function creatureCore(viewer: Stuff, target: Stuff): string | null {
   const told = toldOf(viewer, target);
-  const read = told?.read ?? rungReadImpl(viewer, target, true);
+  // The gates are passed and the told name read: straight to the walk.
+  const read = told?.read ?? (MixinApi.isOrganism(target) ? walkOnce(viewer, target) : null);
   if (read === null) return null;
   const name = told?.name ?? (MixinApi.isNamed(target) ? target.getName() : '');
   if (name) return `${name}, ${read.folkName}`;
@@ -563,6 +583,36 @@ function creatureCore(viewer: Stuff, target: Stuff): string | null {
  * memory and the light, and writes nothing — `look`'s perception moment
  * (`BeliefStoreMixin.noteSeen`) is where seeing teaches.
  */
+
+/**
+ * ⭐ **One frame** (the look bench, species W6): the render of ONE message
+ * for ONE viewer — `Mml.toString(viewer)` opens it and closes it. Nothing
+ * writes while a sentence renders, so within it the rung read of a target
+ * is the same every time it is asked (a look names a body three ways: its
+ * chip, its presence line, its distinguishing form), the tree's nodes do
+ * not move, and the realm's look-alike candidates resolve once. Outside a
+ * frame every read is worked out fresh, as before. Never outlives the
+ * render that opened it (the `gatedPair` discipline, one level up).
+ */
+interface Frame {
+  readonly viewer: Stuff;
+  /** Nested renders for the same viewer (a fragment inside a fragment). */
+  depth: number;
+  /** What the viewer perceives each target as (every form renders from it). */
+  readonly sights: Map<Stuff, FrameSight>;
+  /** The walk's answer per target (after the gates). */
+  readonly walks: Map<Stuff, RungRead | null>;
+  /** Each tree node by path, as resolved this frame. */
+  readonly nodes: Map<string, Node | null>;
+  /** The realm list's resident species that carry marks — the look-alike candidates. */
+  realmSpecies: readonly Node[] | null;
+  /** The familiarity threshold (a setting read). */
+  threshold: number | null;
+}
+
+/** The frame being rendered, if any; an outer one for another viewer waits beneath it. */
+let frame: Frame | null = null;
+const outerFrames: Frame[] = [];
 
 /** Where the realm's common knowledge is shipped (species-and-names). */
 const KNOWN_BY_SIGHT_PATH = '/species-and-names/known-by-sight/realm';
@@ -622,6 +672,12 @@ const EMPTY_KNOWN: ReadonlySet<string> = new Set();
 
 /** How many encounter days make a kind familiar (G4). */
 function familiarAfter(): number {
+  if (frame !== null) return (frame.threshold ??= readFamiliarAfter());
+  return readFamiliarAfter();
+}
+
+/** The setting itself. */
+function readFamiliarAfter(): number {
   let raw = '';
   try {
     raw = AppApi.setting(AppSettingKeys.identificationFamiliarAfter);
@@ -658,6 +714,18 @@ const MAX_CHAIN = 16;
 /** The node at `path`, when one is resident. */
 function nodeAt(path: string | null): Node | null {
   if (!path) return null;
+  if (frame !== null) {
+    const known = frame.nodes.get(path);
+    if (known !== undefined) return known;
+    const node = resolveNode(path);
+    frame.nodes.set(path, node);
+    return node;
+  }
+  return resolveNode(path);
+}
+
+/** The node at `path` now — a registry lookup and one call through the gate. */
+function resolveNode(path: string): Node | null {
   const found = StuffApi.findByTemplatePath<Stuff>(path);
   return MixinApi.isFieldMarked(found) ? found.treeNode() : null;
 }
@@ -763,17 +831,20 @@ function mistakenFor(viewer: Stuff, target: Node, at: Node, senses: Senses, thre
     for (const m of node.marks) own.add(m.key);
     if (node === at) break;
   }
-  const candidates = new Set<string>(realmKnows());
+  // The realm's kinds (resolved once a frame), then the viewer's own —
+  // read fresh: a sighting can make a kind familiar between two frames.
+  const realm = realmKnows();
+  const candidates: Node[] = [...realmCandidates()];
   if (MixinApi.isBeliefStore(viewer)) {
     for (const [path, record] of viewer.recallRealm(IDENTIFICATION)) {
-      if ((record.payload.encounters ?? 0) >= threshold()) candidates.add(path);
+      if (realm.has(path) || (record.payload.encounters ?? 0) < threshold()) continue;
+      const species = speciesAt(path);
+      if (species !== null) candidates.push(species);
     }
   }
   let found: Node | null = null;
-  for (const path of candidates) {
-    if (path === target.path) continue;
-    const species = speciesAt(path);
-    if (species === null) continue;
+  for (const species of candidates) {
+    if (species.path === target.path) continue;
     // ⭐ Cheap reject first: a kind whose own marks the target does not
     // show is no look-alike — most of the list leaves here, unclimbed.
     if (species.marks.length === 0 || !species.marks.every((m) => own.has(m.key))) continue;
@@ -789,6 +860,18 @@ function mistakenFor(viewer: Stuff, target: Node, at: Node, senses: Senses, thre
     found = species;
   }
   return found;
+}
+
+/** The realm list's resident species — memoized for the frame, else resolved now. */
+function realmCandidates(): readonly Node[] {
+  if (frame !== null && frame.realmSpecies !== null) return frame.realmSpecies;
+  const out: Node[] = [];
+  for (const path of realmKnows()) {
+    const species = speciesAt(path);
+    if (species !== null) out.push(species);
+  }
+  if (frame !== null) frame.realmSpecies = out;
+  return out;
 }
 
 /**
@@ -858,7 +941,7 @@ function floorOf(target: Stuff, species: Species, kingdom: Node): RungRead {
 function rungReadImpl(viewer: Stuff, target: Stuff, gatePassed = false): RungRead | null {
   if (!MixinApi.isOrganism(target)) return null;
   if (!MixinApi.isSensor(viewer) || !MixinApi.isPerception(viewer)) return null;
-  let figureSeen = gatePassed || (gatedPair !== null && gatedPair.viewer === viewer && gatedPair.target === target);
+  const figureSeen = gatePassed || (gatedPair !== null && gatedPair.viewer === viewer && gatedPair.target === target);
   if (!figureSeen) {
     const known =
       (MixinApi.isCarrying(viewer) && viewer.tierOf(target) !== 'elsewhere') ||
@@ -870,11 +953,40 @@ function rungReadImpl(viewer: Stuff, target: Stuff, gatePassed = false): RungRea
       return readOf(kingdom.treeNode(), GrammarApi.properPhrase(obscured(target)), [], 'floor');
     }
     if (isMasked(target)) return null;
-    figureSeen = true;
   }
   // A person is never told a kind (W6 writes `believedKind` for creatures).
   const told = MixinApi.isPersona(target) ? null : toldOf(viewer, target);
-  return told?.read ?? walkChain(viewer, target, figureSeen);
+  return told?.read ?? walkOnce(viewer, target);
+}
+
+/**
+ * The walk, past the gates (so the figure is seen) — asked once per target
+ * within a frame, else worked out fresh.
+ */
+function walkOnce(viewer: Stuff, target: Stuff & Organism): RungRead | null {
+  if (frame === null || frame.viewer !== viewer) return walkChain(viewer, target, true);
+  const memo = frame.walks.get(target);
+  if (memo !== undefined) return memo;
+  const read = walkChain(viewer, target, true);
+  frame.walks.set(target, read);
+  return read;
+}
+
+/** Open a frame for `viewer` (or go one deeper in the open one). */
+function enterFrameImpl(viewer: Stuff): void {
+  if (frame !== null && frame.viewer === viewer) {
+    frame.depth++;
+    return;
+  }
+  if (frame !== null) outerFrames.push(frame);
+  frame = { viewer, depth: 1, sights: new Map(), walks: new Map(), nodes: new Map(), realmSpecies: null, threshold: null };
+}
+
+/** Close one level of `viewer`'s frame; the last one drops it. */
+function leaveFrameImpl(viewer: Stuff): void {
+  if (frame === null || frame.viewer !== viewer) return;
+  if (--frame.depth > 0) return;
+  frame = outerFrames.pop() ?? null;
 }
 
 /** The contraction a told creature's pronoun takes before its kind. */
@@ -1174,6 +1286,16 @@ export class RecognitionLogic extends ApiLogic {
    */
   public warmRungRead(): Promise<void> {
     return warmKnownBySight();
+  }
+
+  /** The `enterFrame` face — see {@link RecognitionFace.enterFrame}. */
+  public enterFrame(viewer: Stuff): void {
+    enterFrameImpl(viewer);
+  }
+
+  /** The `leaveFrame` face — see {@link RecognitionFace.enterFrame}. */
+  public leaveFrame(viewer: Stuff): void {
+    leaveFrameImpl(viewer);
   }
 
   /**

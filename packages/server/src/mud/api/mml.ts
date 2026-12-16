@@ -51,7 +51,7 @@
  * gates this; grep `from '.*api/mml/'` to audit.
  */
 
-import type { Stuff } from '../lib/stuff/Stuff';
+import { Stuff as StuffBase, type Stuff } from '../lib/stuff/Stuff';
 import type { ProseSegment, SegmentSource } from '@saxonberg/types';
 import type { PresentationForm } from '../lib/description/NounPhrase';
 import type { Sensor } from '../lib/message/Sensor';
@@ -362,6 +362,9 @@ export interface RefOpts {
   /** A palette key the client tints the identity tag with. */
   color?: string;
 }
+
+/** The viewer whose recognition frame the render in progress opened (see `Mml.toString`). */
+let framing: Stuff | undefined;
 
 /**
  * `Mml.list(items)` switches from inline (comma + "and") to block
@@ -1159,6 +1162,30 @@ export class Mml {
    * shipped `toMml` implementations.
    */
   toString(viewer?: Stuff & Sensor): string {
+    if (this.payload.kind === 'eager') return this.payload.raw;
+    // ⭐ One message rendered for one viewer is ONE FRAME of recognition
+    // (the look bench, species W6): opened at the outermost render, so a
+    // body named three ways in it is read once. Nested renders for the
+    // same viewer ride the open frame without crossing into the face.
+    if (viewer !== undefined && framing !== viewer) {
+      const face = StuffBase._recognitionFace();
+      if (face !== null) {
+        const outer = framing;
+        framing = viewer;
+        face.enterFrame(viewer);
+        try {
+          return this.render(viewer);
+        } finally {
+          face.leaveFrame(viewer);
+          framing = outer;
+        }
+      }
+    }
+    return this.render(viewer);
+  }
+
+  /** {@link toString}'s body — the render itself, inside whatever frame is open. */
+  private render(viewer?: Stuff & Sensor): string {
     if (this.payload.kind === 'eager') return this.payload.raw;
     if (this.payload.kind === 'ref') {
       const { tag: wire, stuff } = this.payload;

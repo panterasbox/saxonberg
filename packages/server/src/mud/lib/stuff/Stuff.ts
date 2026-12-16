@@ -225,6 +225,15 @@ export interface RecognitionFace {
    * alive, or one the teller has nothing to say of.
    */
   tellingOf(teller: Stuff, subject: Stuff): Telling | null;
+  /**
+   * ⭐ Open (`enterFrame`) and close (`leaveFrame`) one FRAME — the render
+   * of one message for one viewer (`Mml.toString(viewer)`). Nothing writes
+   * while a sentence renders, so within a frame the rung read answers once
+   * per target however many forms ask (the look bench). Paired; nested
+   * calls for the same viewer go one deeper.
+   */
+  enterFrame(viewer: Stuff): void;
+  leaveFrame(viewer: Stuff): void;
 }
 
 export abstract class Stuff {
