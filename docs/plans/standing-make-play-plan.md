@@ -1198,6 +1198,15 @@ literals, listed above) in W4.
 - **Build decision W9-12 — `lint:template-scans` was red at HEAD (`b7f4627a3e`, W8):** `scripts/check-laws.ts` parses
   content YAML without the row reader; it reads `law` documents, not template rows, so it joins `NON_ROW_READERS`
   (`DOCS("law")`). And `CreditShare.commit` moved `ProvenanceLogic.test`'s exact expectation (updated).
+- **Build decision W9-13 — moderation pay's receipt splits by how each resolution stood** (fix batch, 12-17): a new
+  record read `ModerationApi.howStoodOf(entries)` (gated to `StandingLogic`, as `finalityOf`) derives, per entry,
+  `unchallenged` · `pleaded` · `upheld` · `varied` · `lapsed` · `dismissed` · `false-positive` · `released` · `mode` ·
+  `at-once` · `lifted` · `pending`; `finalityOf` now reads it (same answers — the law test and `lint:laws` pass). The
+  seat line prints the transcript's three words only (*N reports resolved from your Constabulary seat: 5 holds ended
+  unchallenged, 2 pleaded, 1 dismissal.*); counts only. ⚠ **Product gap:** upheld, varied and lapsed cases, a false
+  positive, a release, a mode and an act that stood at once (delete, eject, sentence) are in the total and named
+  nowhere — none is identical in meaning to a transcript word (a lapsed case was challenged; an upheld one is not
+  pleaded). The board label is *Pantera's Box Lounge* (the requirements' name), no leading *The*.
 
 
 **Build decisions (W10)**

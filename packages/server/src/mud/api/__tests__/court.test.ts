@@ -558,6 +558,10 @@ describe('what a resolution earns — the record says when it is final (standing
     ExecutionContextApi.runRoot(makeStuff(() => new StandingLogic()), 'test', () => ModerationApi.finalityOf(entries), {
       acting: { system: 'test' },
     });
+  const howStood = (entries: number[]) =>
+    ExecutionContextApi.runRoot(makeStuff(() => new StandingLogic()), 'test', () => ModerationApi.howStoodOf(entries), {
+      acting: { system: 'test' },
+    });
 
   it('⭐ an act answering a report reports it resolved: a hold pledged, an eject final; the court settles the hold', async () => {
     const fact = vi.spyOn(StandingApi, 'fact').mockResolvedValue(1);
@@ -597,10 +601,19 @@ describe('what a resolution earns — the record says when it is final (standing
     // The hold ends unchallenged: it stands, with nobody having read anything.
     await ModerationApi.setClockOffsetForTest(DAY + MIN);
     expect((await finality([plain.entry]))[plain.entry]).toBe('stands');
+    // How each stood — the receipt's split (standing W9): the same read, by kind.
+    expect(await howStood([out.entry, plain.entry, pleaded.entry, lifted.entry, 999])).toEqual({
+      [out.entry]: 'at-once',
+      [plain.entry]: 'unchallenged',
+      [pleaded.entry]: 'pleaded',
+      [lifted.entry]: 'lifted',
+      999: 'pending',
+    });
   });
 
   it('⛔ only the standing ledger asks', async () => {
     await expect(as(constable, async () => ModerationApi.finalityOf([1]))).rejects.toThrow(/denied/);
+    await expect(as(constable, async () => ModerationApi.howStoodOf([1]))).rejects.toThrow(/denied/);
   });
 });
 

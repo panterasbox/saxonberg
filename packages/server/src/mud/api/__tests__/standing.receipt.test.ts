@@ -162,6 +162,7 @@ beforeEach(async () => {
   vi.spyOn(LawCatalogue.prototype, 'awards').mockResolvedValue([]);
   vi.spyOn(LawCatalogue.prototype, 'schedule').mockResolvedValue([]);
   vi.spyOn(ModerationApi, 'finalityOf').mockResolvedValue({});
+  vi.spyOn(ModerationApi, 'howStoodOf').mockResolvedValue({});
   vi.spyOn(ProvenanceApi, 'sharesOf').mockImplementation(async (path: string) => shares.get(path) ?? []);
   vi.spyOn(User, 'findById').mockImplementation((async (id: string) => USERS.find((u) => String(u._id) === id) ?? null) as never);
   vi.spyOn(User, 'find').mockImplementation((async (q: { playerIds?: string }) =>
@@ -288,6 +289,33 @@ describe('⭐ who may open a receipt', () => {
     expect(JSON.stringify(theirs)).not.toContain('Wren');
     const own = opened(await asPerson('a', () => StandingApi.receipt(String(pay.n))));
     expect(own.lines[0]).toBe('  2 reports resolved from your Constabulary seat.');
+  });
+
+  it('⭐ the seat\'s resolutions split by how each stood, in the transcript\'s words — counts only', async () => {
+    const stood = { 1: 'unchallenged', 2: 'unchallenged', 3: 'unchallenged', 4: 'unchallenged', 5: 'unchallenged', 6: 'pleaded', 7: 'pleaded', 8: 'dismissed' } as const;
+    vi.mocked(ModerationApi.howStoodOf).mockResolvedValue({ ...stood });
+    let first: StandingLine | undefined;
+    for (const entry of Object.keys(stood)) {
+      const l = await line({ stock: 'labor', kind: 'award', holder: `${AV}a`, units: 2000, rule: 'standing-act/B.1', act: `moderation:${entry}`, body: CONSTABULARY, week: WEEK });
+      first ??= l;
+    }
+    const own = opened(await asPerson('a', () => StandingApi.receipt(String(first!.n))));
+    expect(own.lines.slice(0, 2)).toEqual([
+      '  8 reports resolved from your Constabulary seat: 5 holds ended unchallenged, 2 pleaded, 1 dismissal.',
+      '  8 × 20 = 160, under the weekly cap (400).',
+    ]);
+    expect(vi.mocked(ModerationApi.howStoodOf)).toHaveBeenCalledWith([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it('a way of standing the transcript has no word for is counted and named nowhere', async () => {
+    vi.mocked(ModerationApi.howStoodOf).mockResolvedValue({ 1: 'upheld', 2: 'false-positive', 3: 'unchallenged' });
+    let first: StandingLine | undefined;
+    for (const entry of [1, 2, 3]) {
+      const l = await line({ stock: 'labor', kind: 'award', holder: `${AV}a`, units: 2000, rule: 'standing-act/B.1', act: `moderation:${entry}`, body: CONSTABULARY, week: WEEK });
+      first ??= l;
+    }
+    const theirs = opened(await asPerson('b', () => StandingApi.receipt(String(first!.n))));
+    expect(theirs.lines[0]).toBe('  3 reports resolved from the Constabulary seat: 1 hold ended unchallenged.');
   });
 
   it('⭐ no receipt payload carries an identity path', async () => {

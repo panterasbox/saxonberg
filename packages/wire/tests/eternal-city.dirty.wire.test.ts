@@ -222,7 +222,7 @@ suite('Market Street, in the live world', () => {
     note('12a', `dave: ${handed.slice(0, 240)}`);
     expect(handed).toMatch(/On the house\. Don't get lost\./);
     const { said: inv } = await say(p, 'inventory');
-    expect(inv, 'the ticket is in the newcomer\'s hands').toMatch(/TPA ticket \(The Pantera's Box Lounge → Market Street\)/);
+    expect(inv, 'the ticket is in the newcomer\'s hands').toMatch(/TPA ticket \(Pantera's Box Lounge → Market Street\)/);
     const listed = (await evalRead<string[]>(`(await DocumentApi.read('${RUNNERS}'))?.getData().subjects ?? []`)) ?? [];
     note('12a', `runners' list ${listedBefore.length} → ${listed.length}`);
     expect(listed.length, 'the runners\' list names the newcomer').toBe(listedBefore.length + 1);
@@ -402,7 +402,7 @@ suite('Market Street, in the live world', () => {
     const before = await balance(p);
     const { said: board } = await say(p, 'tpa');
     note('9', board.slice(0, 200));
-    expect(board).toMatch(/The Pantera's Box Lounge ⊙1 ✓/);
+    expect(board).toMatch(/Pantera's Box Lounge ⊙1 ✓/);
     const { r, said } = await say(p, 'teleport lounge');
     note('9', said.slice(0, 200));
     expect(r.status, said).toBe('ok');

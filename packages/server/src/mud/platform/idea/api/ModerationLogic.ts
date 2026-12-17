@@ -89,6 +89,7 @@ import type {
   TwitchOffer,
   ExternalAsk,
   Finality,
+  HowStood,
 } from '../../../api/moderation';
 
 const ModerationApiCallers = SecurityPolicies.FromModule('/api/moderation#ModerationApi');
@@ -1999,7 +2000,32 @@ async function reportResolved(actor: Stuff, entry: number, organization: string,
  */
 async function finalityOfImpl(entries: readonly number[]): Promise<Record<number, Finality>> {
   requireRecord('finalityOf');
+  const how = await howStoodImpl(entries);
   const out: Record<number, Finality> = {};
+  for (const n of entries) {
+    const stood = how[n] ?? 'pending';
+    out[n] = stood === 'lifted' || stood === 'pending' ? stood : 'stands';
+  }
+  return out;
+}
+
+/** A report answered without an act, as {@link HowStood} tells it. */
+const RESOLVED_AS: Record<'release' | 'dismiss' | 'false-positive', HowStood> = {
+  dismiss: 'dismissed',
+  'false-positive': 'false-positive',
+  release: 'released',
+};
+
+/**
+ * How each resolving entry stood (standing W9), the derivation
+ * {@link finalityOfImpl} reads: a court's last outcome on an act wins; a
+ * seat's own lift is `lifted`; an act that held nothing or entered a
+ * sentence stood `at-once`; a hold in force is `pending`, an ended one with
+ * no case over it `unchallenged`. A row that is no act says what answered
+ * the report (a dismissal, a false positive, a release, a mode).
+ */
+async function howStoodImpl(entries: readonly number[]): Promise<Record<number, HowStood>> {
+  const out: Record<number, HowStood> = {};
   if (entries.length === 0) return out;
   const rows = await ModerationEvent.find<ModerationEvent>({ n: { $in: [...entries] } });
   const acts = rows.filter((r) => r.kind === 'act' && r.act !== null);
@@ -2016,14 +2042,15 @@ async function finalityOfImpl(entries: readonly number[]): Promise<Record<number
     }
     const sanction = sanctions.get(n);
     if (!sanction) {
-      out[n] = 'stands';
+      out[n] = row.kind === 'mode' ? 'mode' : row.kind === 'resolve' ? RESOLVED_AS[row.resolution ?? 'dismiss'] : 'at-once';
       continue;
     }
     const last = courts.filter((c) => c.refers === n).sort((a, b) => b.n - a.n)[0];
-    if (last?.court?.outcome === 'lifted' || sanction.isLifted()) out[n] = 'lifted';
-    else if (last?.court) out[n] = 'stands';
-    else if (!sanction.isRestriction() || sanction.classOf() === 'sentence') out[n] = 'stands';
-    else out[n] = sanction.isActiveAt(at) ? 'pending' : 'stands';
+    const outcome = last?.court?.outcome;
+    if (outcome === 'lifted' || sanction.isLifted()) out[n] = 'lifted';
+    else if (outcome) out[n] = outcome;
+    else if (!sanction.isRestriction() || sanction.classOf() === 'sentence') out[n] = 'at-once';
+    else out[n] = sanction.isActiveAt(at) ? 'pending' : 'unchallenged';
   }
   return out;
 }
@@ -3185,6 +3212,13 @@ export class ModerationLogic extends ApiLogic {
   @law(LawClause.PledgedUntilFinal)
   public finalityOf(entries: readonly number[]): Promise<Record<number, Finality>> {
     return finalityOfImpl(entries);
+  }
+
+  /** See {@link ModerationApi.howStoodOf}. */
+  @CallSecurity(ModerationApiCallers)
+  public howStoodOf(entries: readonly number[]): Promise<Record<number, HowStood>> {
+    requireRecord('howStoodOf');
+    return howStoodImpl(entries);
   }
 
   /** See {@link ModerationApi.enterCourt}. */

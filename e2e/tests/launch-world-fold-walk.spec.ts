@@ -109,7 +109,7 @@ test('the launch world: lounge, the bar, Dave\'s ticket, Market Street and home 
     honest(await pick(page, /^\d+\. Looking for work\?$/, /Dave comes out from the back\./), 'a bartender');
     await sayAwaiting(page, 'talk dave', /Dave/);
     honest(await pick(page, /^\d+\. Looking for work\?$/, /On the house\. Don't get lost\./), 'dave');
-    await sayAwaiting(page, 'inventory', /TPA ticket \(The Pantera's Box Lounge → Market Street\)/);
+    await sayAwaiting(page, 'inventory', /TPA ticket \(Pantera's Box Lounge → Market Street\)/);
 
     // The lounge terminal lists Market Street on the ticket; the ride.
     honest(await sayAwaiting(page, 'go south', /Pantera's Box Lounge/), 'go south');
@@ -146,7 +146,7 @@ test('the launch world: lounge, the bar, Dave\'s ticket, Market Street and home 
     // Back into the booth, and home on the posted fare.
     honest(await sayAwaiting(page, 'go south', /Market Street begins here/), 'go south');
     honest(await sayAwaiting(page, 'go booth', /TPA booth|Market Street/), 'go booth');
-    await sayAwaiting(page, 'tpa', /The Pantera's Box Lounge\s+⊙1\s+✓/);
+    await sayAwaiting(page, 'tpa', /Pantera's Box Lounge\s+⊙1\s+✓/);
     honest(await sayAwaiting(page, 'teleport lounge', /Pantera's Box Lounge/), 'teleport lounge');
     honest(await sayAwaiting(page, 'bank balance', /balance is 4 zorkmids/i), 'the fare was paid');
   } finally {

@@ -90,7 +90,7 @@ test('the first hour: score, the board at Gate A, a ticket from Tootie, the ride
     // read with coin in hand (whole zorkmids in ones: coin pays a fare exactly).
     await route('/auth/test-hand', { handle, template: '/stuff/thing/Coin', data: { currency: 'zorkmid', denomination: 1, quantity: 40 } });
     const board = await sayAwaiting(page, 'tpa', /Ride with `teleport <stop>`\./);
-    expect(board).toMatch(/The Pantera's Box Lounge\s+free\s+✓/);
+    expect(board).toMatch(/Pantera's Box Lounge\s+free\s+✓/);
     expect(board).toMatch(/The Last Counted Mile\s+⊙[\d.]+\s+✓/);
     expect(board).toMatch(/Hinkley Hills\s+⊙[\d.]+\s+✗ not yet — reach it once on foot, or ride on a ticket/);
     expect(board).toMatch(/\(The Last Counted Mile ⊙[\d.]+: gate [\d.]+ · network [\d.]+ · arrival [\d.]+ · mana [\d.]+/);

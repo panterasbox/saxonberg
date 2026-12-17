@@ -49,6 +49,7 @@ import { TemplateApi } from '../../../api/template';
 import { StandingWeek } from '../../../lib/standing/StandingWeek';
 import type { StandingWeekSpan } from '../../../lib/standing/StandingWeek';
 import { ModerationApi } from '../../../api/moderation';
+import type { HowStood } from '../../../api/moderation';
 import type { Pledge } from '../standings/LedgerStandings';
 import type { ScheduleEntry } from '../../../lib/governance/Law';
 import { MessageApi } from '../../../api/message';
@@ -2372,6 +2373,25 @@ function tabulateRight(rows: readonly string[][]): string[] {
 }
 
 /**
+ * How a seat's resolutions stood, in the transcript's words and order
+ * (*5 holds ended unchallenged, 2 pleaded, 1 dismissal*). ⚠ Only those
+ * three have words: an upheld, varied or lapsed case, a false positive, a
+ * release, a mode and an act that stood at once are counted in the total
+ * and named nowhere (a product gap, standing plan W9).
+ */
+function stoodWords(how: readonly (HowStood | undefined)[]): string {
+  const count = (k: HowStood): number => how.filter((h) => h === k).length;
+  const held = count('unchallenged');
+  const pleaded = count('pleaded');
+  const dismissed = count('dismissed');
+  const parts: string[] = [];
+  if (held > 0) parts.push(`${countWords(held)} hold${held === 1 ? '' : 's'} ended unchallenged`);
+  if (pleaded > 0) parts.push(`${countWords(pleaded)} pleaded`);
+  if (dismissed > 0) parts.push(`${countWords(dismissed)} dismissal${dismissed === 1 ? '' : 's'}`);
+  return parts.join(', ');
+}
+
+/**
  * ⭐ Moderation pay's receipt (the transcript's `#m-0031`): the week's
  * resolutions by the seat they were resolved from — *your* seat to its
  * holder, *the* seat to anyone else (the award log is public) — the
@@ -2379,14 +2399,18 @@ function tabulateRight(rows: readonly string[][]): string[] {
  */
 async function payReceipt(fold: LedgerFold, group: readonly StandingLine[], clause: AwardClause, yours: boolean): Promise<string[]> {
   const out: string[] = [];
-  const bySeat = new Map<string, number>();
+  const bySeat = new Map<string, StandingLine[]>();
   let unnamed = 0;
   for (const l of group) {
-    if (l.body) bySeat.set(l.body, (bySeat.get(l.body) ?? 0) + 1);
+    if (l.body) bySeat.set(l.body, [...(bySeat.get(l.body) ?? []), l]);
     else unnamed += 1;
   }
-  for (const [body, n] of bySeat) {
-    out.push(`  ${countWords(n)} report${n === 1 ? '' : 's'} resolved from ${yours ? 'your' : 'the'} ${await seatName(body)} seat.`);
+  const entries = group.map((l) => entryOf(l.act)).filter((e): e is number => e !== null);
+  const how = entries.length > 0 ? await ModerationApi.howStoodOf(entries) : {};
+  for (const [body, lines] of bySeat) {
+    const n = lines.length;
+    const split = stoodWords(lines.map((l) => how[entryOf(l.act) ?? -1]));
+    out.push(`  ${countWords(n)} report${n === 1 ? '' : 's'} resolved from ${yours ? 'your' : 'the'} ${await seatName(body)} seat${split ? `: ${split}` : ''}.`);
   }
   if (unnamed > 0) out.push(`  ${countWords(unnamed)} report${unnamed === 1 ? '' : 's'} resolved and standing.`);
   const paid = group.reduce((sum, l) => sum + (l.units ?? 0), 0);
