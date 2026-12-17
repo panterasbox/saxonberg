@@ -337,8 +337,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       .split('\n')
       .map((l) => /^\s*(\S.*?)\s+\[/.exec(l)?.[1]?.toLowerCase())
       .filter((n): n is string => !!n);
-    // ⭐ A channel is listed by its subject's path (floor W2, D19).
-    expect(listed, text).toContain('/platform/help');
+    // ⭐ A channel is listed by its subject's path (floor W2, D19) — Help's
+    // is the Post's since standing W4 (D41), under its channels extent.
+    expect(listed.some((n) => n.endsWith('/post/channels/help')), text).toBe(true);
     expect(listed.some((n) => /\/(global|chat)$/.test(n)), text).toBe(false);
     // Neither retired name answers a join.
     for (const gone of ['global', 'chat']) {

@@ -70,10 +70,10 @@ articles:
         text: >-
           A holder is whoever holds title to an extent. A moderator is a seat to
           which a holder has granted the pen to moderate, naming which acts of
-          the act table it may take. A moderator's reach is the places within
-          its holder's extent; the moderators of the Compact reach the whole
-          realm, its places, channels and relays.
-        deliberation: [ModerationLogic.reachOf, grantsOf; Position.moderates]
+          the act table it may take. A moderator's reach is the places and
+          the channels within its holder's extent; the moderators of the
+          Compact reach the whole realm, its places, channels and relays.
+        deliberation: [ModerationLogic.reachOf, grantsOf; Position.moderates; standing plan D41 — the channels leg (the Post's channels, the floor's)]
       - id: "1.2"
         text: >-
           An act falls on a person at a node: the realm, a place and the places

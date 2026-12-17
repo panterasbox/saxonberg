@@ -1,0 +1,11 @@
+# The Sergeant at Arms — the legislature's officer who keeps order in its
+# channels and heads the floor deputies (Offices Act S.9; moderation-slate
+# § 25a″ item 3; standing plan D42, owner ruling R-G1). Seated by the
+# Speakers: any Speaker who holds a seat may appoint. While there are none
+# the vacant-office rule puts the seat's duties with the Prime Minister,
+# who seats it (governance.md § Vacancy). Vacant at the alpha.
+name: Sergeant at Arms
+branch: legislative
+origin: statute
+appointedBy: [speaker-capital-house, speaker-labor-house, speaker-consumer-house]
+createdBy: offices-act/S.9

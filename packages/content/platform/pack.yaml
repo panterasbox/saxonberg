@@ -60,6 +60,12 @@ requires:
     # the Speaker's elected seat: the pen follows the seat (floor D25,
     # constitution S.2). Vacant, nobody holds it.
     - { extent: /compact/legislature/capital, holder: { organization: /compact/legislature/organization/capital-house } }
+    # The floor's channels — the floor, each law's subject and each bill's
+    # under it — the legislature's, held through the Sergeant at Arms'
+    # organization (standing plan D42, owner ruling R-G1): its floor deputies
+    # reach them, and the pen follows the Sergeant's seat (the Speakers',
+    # the Prime Minister's while there are none).
+    - { extent: /compact/legislature/floor, holder: { organization: /compact/legislature/organization/sergeant-at-arms } }
     # The alpha capital terms, the platforms' split rows and the stream's
     # receiving accounts — the Receivership's, so they follow the
     # Receiver-General's seat (capital-faucet D10).

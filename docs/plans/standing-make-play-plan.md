@@ -924,6 +924,48 @@ literals, listed above) in W4.
   reversal line (*"Reversed: −50.00 units from Wren's line #m-0012 of … (the platform reference …)."*); a minted
   award reverses as any award.
 
+**Build decisions (W4)**
+
+- **Build decision W4-1 — the channels leg is a REACH node, `channels:<path>`** (a fifth `ModerationNode` kind,
+  covering every `channel:` whose subject path is at or beneath it), returned by `reachOf` beside each held extent's
+  `place:` node. Not an enumeration of the subjects under an extent (a document read per reach) and not a widening of
+  `place:` coverage (a place sanction would have started covering the party chats under `/home/<leader>`). A line
+  never lands on one; nothing writes it to a row.
+- **Build decision W4-2 — the place leg stays**: Moderation Act 1.1 gives a private holder's moderators the places of
+  its extent (the House Rules Act's latitude), so a Post moderator also reaches the Post's two rooms. "Help and
+  nowhere else" is read as *nowhere the Post does not hold*: not the realm, not another holder's channel, not a
+  relay. 1.1's text gains *"and the channels"*.
+- **Build decision W4-3 — "seated by the Speakers" = `appointedBy` may be a list** (any one of them may seat), and
+  the vacant-office rule's residual: when none of an office's appointers can carry its duties (every one an elected
+  seat standing vacant), they rest with the Prime Minister. `OfficeRegistry.appointersNow` is the one read
+  (`dutiesWith` is its first; `office assign` asks it; `office vacate` reports it). Behavior-preserving for every
+  shipped single-appointer office (all the Prime Minister's). The `office` kind's field is `type: any`; the
+  catalogue checks the shape.
+- **Build decision W4-4 — the floor's title is held through the Sergeant at Arms' organization**
+  (`/compact/legislature/organization/sergeant-at-arms`, the Capital House's precedent) — the one row that can make
+  the deputies' reach the floor's channels. A legislative seat's organization is out of the executive's proprietor
+  override (`EmploymentLogic.isProprietorOf`), so the pen is the Sergeant's — the Speakers' while vacant, the Prime
+  Minister's only while there are none. ⚠ Floor deputies are staff of the title holder, so they hold the pen at
+  `/compact/legislature/floor` (lighting, closing, making subjects) as the Post's moderators do at the Post's.
+- **Build decision W4-5 — the floor-deputy headcount is the row's `3`, held equal to Offices Act S.9's
+  `legislature.floorDeputySeats` by a test** (`LawCatalogue.test`) — a `Position.headcount` read from a setting is a
+  kernel seam this wave does not need. The noun is `floor-deputy` (`lint:presentation`: one word).
+- **Build decision W4-6 — the waged, members-only seat moves to a staged PAIR in test-fixtures**: the Criers' Guild
+  (`/world/testbed/idea/criers-guild`, no ad) and the testbed newsroom (`crier`, 1z a game-hour, three seats,
+  office-appointed, no premises). A test business alone could not require the Moderators' Guild: `lint:openings`
+  needs the guild row (the saxonberg pack's) to name it back, and a shipped row may not cite test content.
+  `hiring` steps 14–15 run on it (Iffy admitted to the Criers' Guild, then appointed); `hiring-walk` and `hiring`
+  step 18 assert the Post's and the Sergeant's unpaid seats instead (a paid employer's line stays the client's
+  `FrontBlocks` test). `alpha-places` step 10 keeps the studio's door and its ON AIR sign and drops the payroll —
+  that drive does not install test-fixtures, and the pay is `hiring`'s proof.
+- **Build decision W4-7 — kernel and client unit tests take `/test/help`**, not the new path: they used Help's path
+  as a sample subject, and naming `/world/saxonberg/…` would add `lint:test-content` offenders. Wire and e2e (the
+  real world) take the Post's path; the two wire drives assert it by its tail (`…/post/channels/help`) so
+  `lint:wire-content` does not rise.
+- **Build decision W4-8 — the guild's ad drops *show moderator*** from *What would you like to do?* (now
+  *constable, the Post, the floor*); the studio's wiki page loses *Who works here*; the guild's page names the
+  Sergeant at Arms among its employers.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1096,6 +1138,19 @@ citation deleted; the fixture business and the three rewritten test flows; the S
 rows. **Accept:** a Post moderator acts in Help and nowhere else; a constable still acts everywhere, a relayed chat
 included; `lint:openings`. Drive 8. ⚠ The largest test rework in the build (five server test files, two wire files,
 one e2e spec).
+
+> ✅ **W4 done (2026-12-16).** A seat's reach is its organization's places AND the channels under them (`channels:`
+> reach nodes); the Post's moderator is granted delete · mute · eject at the character level and holds
+> `/world/saxonberg/post/channels`, where Help now lives (the platform's `help.yaml` deleted; no `/platform/help`
+> literal left in `packages/` or `e2e/`). The studio's show-moderator seat and every citation are gone. The Sergeant
+> at Arms ships as an office seated by the Speakers (`appointedBy` a list; the Prime Minister while none sits) and
+> an organization with three vacant floor-deputy seats that holds the floor's title. Drive 8's Post half: a Post
+> moderator dismisses a Help report — the ledger is told from the Post's seat (no Make, no pledge) and the row's
+> `resolve` beat names it (Keeping the Peace pays Play). Build decisions W4-1…8. Surprised by: `lint:openings` made
+> a lone fixture business impossible (it became a fixture guild + business pair), and the floor deputies get the
+> floor's pen as staff of its title holder. ⚠ **For the owner:** with its seats deleted, nobody passes the studio's
+> green-room door (it admits the studio's seat holders) — a consequence, not built around. ⚠ **Owed (W13):** the
+> rewritten `hiring` steps 1, 14, 15, 17, 18, `alpha-places` step 10 and `hiring-walk` step 1 are written, not run.
 
 ### W5 — draw · ~5 h · D6–D11
 

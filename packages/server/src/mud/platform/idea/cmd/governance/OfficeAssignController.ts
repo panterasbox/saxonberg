@@ -47,11 +47,11 @@ export default class OfficeAssignController extends OfficeControllerBase {
       );
     }
 
-    // Only an appointed seat gets here: the Compact refuses an elected one.
-    const by = (await CompactApi.office(office.getAppointedBy() ?? ''))?.getDisplayName();
+    // Only an appointed seat gets here: the Compact refuses an elected one,
+    // and names the office the seat was filled through.
     this.send(
       context,
-      Mml.compose`\n${target.getPresentation()} is now the ${office.getDisplayName()}, appointed by the ${by ?? ''}.\n`,
+      Mml.compose`\n${target.getPresentation()} is now the ${office.getDisplayName()}, appointed by the ${result.appointer ?? ''}.\n`,
     );
   }
 }

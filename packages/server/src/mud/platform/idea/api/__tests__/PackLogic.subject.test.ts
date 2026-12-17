@@ -48,18 +48,18 @@ afterEach(() => {
 describe('the subject kind — a document at its path', () => {
   it('channel only: one subject document at the named path, owned by pack:<id>, chat lit', async () => {
     const root = writePack('platform', [], { root: '/platform' });
-    writeSubjectFile(root, 'help', { path: '/platform/help', name: 'Help', description: 'Q&A', channel: true });
+    writeSubjectFile(root, 'help', { path: '/test/help', name: 'Help', description: 'Q&A', channel: true });
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
     expect(r!.inserted).toEqual(['/subjects/help']);
-    expect(at('/platform/help')).toMatchObject({
+    expect(at('/test/help')).toMatchObject({
       kind: 'subject',
       owner: 'pack:platform',
       sourcePack: 'platform',
       data: { title: 'Help', description: 'Q&A', surfaces: { 'open-chat': {} } },
     });
     // Found by its leaf through the kind's card.
-    expect((at('/platform/help')!.keys as { word?: string[] }).word).toContain('help');
+    expect((at('/test/help')!.keys as { word?: string[] }).word).toContain('help');
     // Nothing else is written: no subject, board or channel record.
     for (const gone of ['forum_subjects', 'forum_boards', 'channels']) expect(rowsIn(gone)).toHaveLength(0);
     expect(recordOf('platform')!.rows['/subjects/help']!.kind).toBe('subject');
@@ -139,9 +139,9 @@ describe('archive-never-reap', () => {
 describe('flat-key over subjects', () => {
   it('a path claimed by two packs fails the second claimant', async () => {
     const a = writePack('a', [], { root: '/a' });
-    writeSubjectFile(a, 'help', { path: '/platform/help', name: 'Help', channel: true });
+    writeSubjectFile(a, 'help', { path: '/test/help', name: 'Help', channel: true });
     const b = writePack('b', [], { root: '/b' });
-    writeSubjectFile(b, 'support', { path: '/platform/help', name: 'Support', channel: true });
+    writeSubjectFile(b, 'support', { path: '/test/help', name: 'Support', channel: true });
     const [ra, rb] = await PackApi.install([a, b]);
     expect(ra!.failure).toBeNull();
     expect(rb!.failure?.step).toBe('flat-key');
@@ -153,17 +153,17 @@ describe('a subject document nobody stamped is refused, never adopted', () => {
     store.rows.push({
       _id: 'doc-help',
       __col: 'documents',
-      path: '/platform/help',
+      path: '/test/help',
       kind: 'subject',
       owner: '/home/p1',
       data: { title: 'Mine', surfaces: {} },
     });
     const root = writePack('platform', [], { root: '/platform' });
-    writeSubjectFile(root, 'help', { path: '/platform/help', name: 'Help', channel: true });
+    writeSubjectFile(root, 'help', { path: '/test/help', name: 'Help', channel: true });
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.step).toBe('reconcile');
     expect(r!.failure?.error).toMatch(/no sourcePack stamp/);
     expect(subjects()).toHaveLength(1);
-    expect(at('/platform/help')).toMatchObject({ _id: 'doc-help', owner: '/home/p1' });
+    expect(at('/test/help')).toMatchObject({ _id: 'doc-help', owner: '/home/p1' });
   });
 });

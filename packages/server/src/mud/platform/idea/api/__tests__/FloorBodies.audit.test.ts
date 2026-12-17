@@ -65,7 +65,7 @@ function fixture(patch: Record<string, unknown> = {}, path = ASSEMBLY): Body {
 const SPEAKER_HOUSE = { key: 'members', roll: { stock: 'capital' }, seat: { office: 'speaker-capital-house', title: 'Speaker' } };
 
 const speaker = (electedIn: string | null) =>
-  new Office('speaker-capital-house', 'Speaker of the Capital House', 'legislative', 'constituted', null, 'constitution/III.5', [], electedIn);
+  new Office('speaker-capital-house', 'Speaker of the Capital House', 'legislative', 'constituted', [], 'constitution/III.5', [], electedIn);
 
 /** The raw logic, each method run in a frame rooted at its own proxy (as the facade's call runs it). */
 function logic(): FloorLogic {

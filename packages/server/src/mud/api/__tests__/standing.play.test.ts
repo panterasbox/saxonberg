@@ -268,6 +268,14 @@ describe('Keeping the Peace (D16, D17)', () => {
     expect(saved[0]).toMatchObject({ kind: 'trope', holder: A, units: 300, rule: 'standing-act/C.7' });
   });
 
+  it("⭐ drive 8: one Post resolution in Help — a Play line, no Make and no pledge (standing W4)", async () => {
+    // The two writes a resolution makes: the ledger's fact, then the beat's match.
+    expect(await fact({ kind: 'report-resolved', subject: A, act: 'moderation:7', seat: '/test/post/idea/post', final: false })).toBe(0);
+    expect(await resolve('/test/post/idea/post')).toBe(1);
+    expect(saved.map((l) => [l.kind, l.stock, l.rule])).toEqual([['trope', 'consumer', 'standing-act/C.7']]);
+    expect(saved.some((l) => l.kind === 'pledge' || l.stock === 'labor')).toBe(false);
+  });
+
   it('⭐ a constable\'s resolution pays no Play — the seat earns Make (one act, one chamber)', async () => {
     expect(await resolve('/compact/constabulary')).toBe(0);
     expect(saved).toHaveLength(0);

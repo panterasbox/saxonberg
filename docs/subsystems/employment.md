@@ -811,9 +811,8 @@ browser until the live drive found it. See
   candidates are the houses operating the room, plus the actor's employers
   that are Businesses with an empty `operatingLocations` (each loaded off
   the actor's own record). Two candidates still refuse `ambiguous-house`,
-  and `clock on at <house>` answers it. ⚠ Pantera's Box Studios operates the
-  set and the green room on B Street (alpha-places), but its show-moderator
-  seat fulfils nothing, so its holders still clock on from wherever they are.
+  and `clock on at <house>` answers it. (The staged testbed newsroom —
+  test-fixtures, standing W4 — is the drive's premises-less waged seat.)
 
 ## ⭐⭐ Hiring — ads, applications and guilds (the hiring build, 2026-12)
 
@@ -905,15 +904,16 @@ members' room on B Street by title (alpha-places D23); headed by a
 `body-seat`, its body's elected Guild Master with the Clerk of the Courts'
 office as caretaker; `realm: ooc`; the claim members-only) and its ad
 (`/world/saxonberg/ads/moderators-guild`); the Constabulary's constable
-(headcount 5, `hiring: members`); Pantera's Box Studios
-(`/world/saxonberg/studio/idea/panteras-box-studios`, headed by its owner's account,
-operating the set and the green room on B Street, `banksAt: goodkin`) and its
-show moderator (headcount 3,
-`hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
-(and the company's account) — moving one is a `hires` reset at deploy (the
-guild's move from `/stuff/idea/Organization/the-moderators-guild` was one,
-bodies R4; alpha-places moved the studio from the commons, and its account
-starts empty).
+(headcount 5, `hiring: members`); the Saxonberg Post's moderator (headcount
+2); the Sergeant at Arms' floor deputy (headcount 3, Offices Act S.9 —
+`/compact/legislature/organization/sergeant-at-arms`). All unpaid. ⭐ The
+standing build (W4, D42) **deleted Pantera's Box Studios' show-moderator
+seat** — the stream is moderated by ordinary constables (moderation-slate
+§ 25a″ item 2) — so the alpha has no waged guild seat; the drives prove one
+on the staged Criers' Guild and its testbed newsroom (`crier`, 1z a
+game-hour, test-fixtures). ⚠ The guild's path keys employment records —
+moving it is a `hires` reset at deploy (its move from
+`/stuff/idea/Organization/the-moderators-guild` was one, bodies R4).
 
 ⭐ **An appropriation opens a business's account** (D12): `treasury
 appropriate` to a business that has never traded opens its account by the

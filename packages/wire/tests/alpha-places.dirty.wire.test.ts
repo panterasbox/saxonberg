@@ -29,20 +29,22 @@
  *   a stranger in Saxonberg, refused at every keyed door; tips from the
  *   Arrival Note's coin.
  * - **mo** — joins the guild (8), holds the Post's moderator seat (8), a
- *   constable's seat (9) and the studio's crew seat (10).
+ *   constable's seat (9).
  * - **gil** — joins the guild and leaves it, and still rides on its ticket (9).
  * - **host** — a broadcaster on the set (10).
  * - **founder** — the Prime Minister (by default the holder of every office a
  *   step names: the guild master, the High Constable, the Post's and the
- *   Buttonwood's appointing authority) and the studio's owner (its Twitch).
+ *   Buttonwood's appointing authority).
  *
  * ⚠ Every checkpoint asserts the SENTENCE (B2) — the booth's, the counters',
  * the doors' plates — never only "not refused".
  *
  * Staged, and only these (the rest is played): the world clock (Dave's hours,
- * a pay tick, night) and the rest a long jump of it owes a body, a re-homed
- * connection, the studio funded by the Treasury's appropriation, and
- * `restartWorld()`.
+ * night) and the rest a long jump of it owes a body, a re-homed connection,
+ * and `restartWorld()`. ⭐ The studio holds no seats since standing W4 (D42 —
+ * the stream is the constables'), so its crew's pay left this drive: a
+ * waged, members-only seat is proven by `hiring.dirty.wire` (steps 14–15,
+ * the staged newsroom).
  *
  * Run: `WIRE_BOOT=1 WIRE_PORT=2019 WIRE_BOOT_TIMEOUT=2400000 npx vitest run
  * tests/alpha-places.dirty.wire.test.ts`.
@@ -56,7 +58,6 @@ import {
   plain,
   expectOk,
   expectRefused,
-  advanceWorldClock,
   advanceToHour,
   restartWorld,
   tire,
@@ -126,7 +127,6 @@ const BAR = '/world/lounge/place/bar';
 
 /** The houses a step appoints into. */
 const POST_HOUSE = '/world/saxonberg/post/idea/saxonberg-post';
-const STUDIO = '/world/saxonberg/studio/idea/panteras-box-studios';
 const GUILD = '/guild/moderators';
 const CONSTABULARY = '/compact/constabulary';
 /** The studio is headed by its owner's account, named by his Twitch login (archive D52). */
@@ -453,10 +453,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   // Every seat this run filled is handed back, so a rerun's seats have room
-  // (the Post's two moderators, the studio's three).
+  // (the Post's two moderators).
   for (const [s, house] of [
     [mo, POST_HOUSE],
-    [mo, STUDIO],
     [mo, CONSTABULARY],
     [mo, GUILD],
   ] as const) {
@@ -727,31 +726,13 @@ suite('alpha places — Saxonberg', () => {
     note(`step 9: a former member rode on the guild's ticket — ${rode.text.slice(0, 160)}`);
   }, 300_000);
 
-  it("step 10 [instant · staged] — the studio: the green room opens for the crew's seat only; the set's ON AIR sign lit while live; the payroll pays its crew", async () => {
-    // The crew's seat, and the studio's account (the Treasury appropriates).
-    mo = await at(mo.handle, SET);
-    await appoint(mo, 'show-moderator', STUDIO, SET, new RegExp(`${named(mo)} is now show-moderator at Pantera's Box Studios\\.`, 'i'));
-    const founder = await founderAt(SET);
-    const funded = await say(founder, `treasury appropriate 20 to ${STUDIO}`);
-    expectOk(funded.r);
-    expect(funded.text, funded.text).toContain("The Treasury appropriates 20 zorkmids to Pantera's Box Studios.");
-
-    // The stranger is refused; the crew passes.
+  it("step 10 [instant · staged] — the studio: the green room refuses a stranger (it holds no seats — the stream is the constables'); the set's ON AIR sign lit while live", async () => {
+    // The stranger is refused: the door admits the studio's seat holders, and
+    // since standing W4 (D42) it has none.
     tia = await at(tia.handle, SET);
     const refused = await say(tia, 'go back');
     expectRefused(refused.r);
     expect(refused.text, refused.text).toMatch(/\b(?:The|A) [\w -]*door is locked\. CREW ONLY\./);
-
-    // mo's balance before the shift, at Goodkin's (a wage settles to the worker's own account).
-    mo = await at(mo.handle, GOODKIN);
-    await say(mo, 'bank open');
-    const paidBefore = await balance(mo);
-    mo = await at(mo.handle, SET);
-    expectOk((await say(mo, 'go back')).r);
-    expect(await looks(mo)).toContain(phraseOf(GREEN_ROOM));
-    const on = await say(mo, 'clock on');
-    expectOk(on.r);
-    expect(on.text, on.text).toContain("You clock on at Pantera's Box Studios. 1 zorkmid a game-hour.");
 
     // Off air: the set's sign is dark.
     expect((await say(tia, 'look sign')).text).toContain("It is dark — nobody in here is on the air.");
@@ -767,17 +748,7 @@ suite('alpha places — Saxonberg', () => {
     expect((await say(tia, 'look sign')).text).toContain('It is LIT — somebody in here is on the air.');
     expectOk(await host.cmd('rodney off'));
     expect((await say(tia, 'look sign')).text).toContain('It is dark — nobody in here is on the air.');
-
-    // The pay tick: two game-hours on shift, connected throughout.
-    await advanceWorldClock('2 hours');
-    const off = await say(mo, 'clock off');
-    expectOk(off.r);
-    expect(off.text, off.text).toContain("You clock off at Pantera's Box Studios. The wage settles to your account");
-    mo = await at(mo.handle, GOODKIN);
-    const paidAfter = await balance(mo);
-    expect(paidAfter - paidBefore, `${paidBefore} → ${paidAfter}`).toBeGreaterThanOrEqual(2);
-    expect(paidAfter - paidBefore, `${paidBefore} → ${paidAfter}`).toBeLessThanOrEqual(3);
-    note(`step 10: the crew paid ${paidAfter - paidBefore}z for two game-hours`);
+    note('step 10: the green room refused a stranger; the ON AIR sign lit and went dark');
   }, 600_000);
 
   it('step 11 [short · staged] — at night, every street room of both places and each premises reads — none dark', async () => {

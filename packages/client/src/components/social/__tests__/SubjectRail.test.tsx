@@ -25,14 +25,14 @@ describe("orderSubjects", () => {
     const standing = subject("/compact/legislature/floor/standing-act", floor.path, "The Standing Act");
     const access = subject("/compact/legislature/floor/access-act", floor.path, "The Access Act");
     const bill = subject("/compact/legislature/floor/standing-act/bill-12", standing.path);
-    const help = subject("/platform/help", null, "Help");
+    const help = subject("/test/help", null, "Help");
     const rows = orderSubjects([help, bill, standing, floor, access]);
     expect(rows.map((r) => [r.subject.path, r.depth])).toEqual([
       ["/compact/legislature/floor", 0],
       ["/compact/legislature/floor/access-act", 1],
       ["/compact/legislature/floor/standing-act", 1],
       ["/compact/legislature/floor/standing-act/bill-12", 2],
-      ["/platform/help", 0],
+      ["/test/help", 0],
     ]);
   });
 

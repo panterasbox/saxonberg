@@ -359,7 +359,10 @@ async function moderatesImpl(bodyId: string): Promise<boolean> {
 
 /**
  * ⭐ A grant's reach (D5): the realm when its organization is the one the
- * setting names; else each extent the organization holds title over.
+ * setting names; else each extent the organization holds title over — its
+ * places, and (standing plan D41, Moderation Act 1.1) the channels whose
+ * subject path lies at or beneath it: the Post's moderators reach Help,
+ * the floor deputies the floor's channels.
  */
 async function reachOf(grant: ModerationGrant): Promise<ModerationNode[]> {
   const realm = settingOr(AppSettingKeys.moderationRealmOrganization, FALLBACK.realmOrganization);
@@ -367,7 +370,7 @@ async function reachOf(grant: ModerationGrant): Promise<ModerationNode[]> {
   const extents = await ParcelApi.extentsHeldBy(async (owner) =>
     owner.kind === 'organization' && owner.templatePath === grant.organization,
   );
-  return extents.map((e) => new ModerationNode(`place:${e}`));
+  return extents.flatMap((e) => [new ModerationNode(`place:${e}`), new ModerationNode(`channels:${e}`)]);
 }
 
 /**

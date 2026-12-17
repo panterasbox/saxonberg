@@ -51,8 +51,11 @@ export default class OfficeCatalogue extends DocumentCatalogue<Office> {
     if (!OFFICE_ORIGINS.includes(origin as OfficeOrigin)) {
       throw new Error(`office '${path}': origin '${String(origin)}' is not one of ${OFFICE_ORIGINS.join('|')}`);
     }
-    if (appointedBy !== undefined && (typeof appointedBy !== 'string' || !KEY.test(appointedBy))) {
-      throw new Error(`office '${path}': appointedBy '${String(appointedBy)}' is not an office key`);
+    // An office key, or a list of them — any one of whose holders seats it
+    // (the Sergeant at Arms, seated by the Speakers: standing plan R-G1).
+    const appointers = appointedBy === undefined ? [] : Array.isArray(appointedBy) ? appointedBy : [appointedBy];
+    if (appointedBy !== undefined && (appointers.length === 0 || !appointers.every((k) => typeof k === 'string' && KEY.test(k)))) {
+      throw new Error(`office '${path}': appointedBy '${String(appointedBy)}' is not an office key or a list of them`);
     }
     if (typeof createdBy !== 'string' || !createdBy.includes('/')) {
       throw new Error(`office '${path}': createdBy must cite a provision (<leaf>/<id>)`);
@@ -72,7 +75,7 @@ export default class OfficeCatalogue extends DocumentCatalogue<Office> {
       name,
       branch as OfficeBranch,
       origin as OfficeOrigin,
-      appointedBy ?? null,
+      appointers as string[],
       createdBy,
       (keeps as string[] | undefined) ?? [],
       (electedIn as string | undefined)?.replace(/\/+$/, '') ?? null,

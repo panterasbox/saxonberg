@@ -50,14 +50,6 @@ holds one of its seats, and follows the seat live. See
 On the console sits a jar marked FOR THE CREW. `tip` in the green room
 drops money into it, and the tips go to the studios.
 
-## Who works here {#crew}
-
-The show's moderators are the studios' crew. They are hired from the
-[[main:moderators-guild|Moderators' Guild]], and only a member may hold
-the seat. They are paid by the hour they are clocked on, out of the
-company's own account, which is funded by a declared appropriation and
-never the stream's real money. A show moderator clocks on from anywhere.
-
 ## See also {#see-also}
 
-`help program`, `help rodney`, `help tip`, `help clock`.
+`help program`, `help rodney`, `help tip`.

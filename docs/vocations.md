@@ -306,8 +306,9 @@ design: [moderation-slate](./slates/society/moderation-slate.md) §§ 25–25i.
 |---|---|---|---|---|
 | **moderator** | designed | post (deputized) + guild membership | the application + a human's assessment; placement exam to band 2 | presides; earns labor in a state seat, consumer as a civilian volunteer |
 | **constable (the Constabulary)** | designed | post | band + deputization | holds only, reach at the root for its jurisdiction; **no tips** |
-| **floor deputy** | designed | post | band + deputization | under the Sergeant at Arms, once a Speaker exists |
-| **show moderator** | designed | post (a private firm's) | the owner's | Bobalu Smallberries Productions — zorkmids + consumer standing |
+| **floor deputy** | shipped (vacant) | post | guild membership | three seats under the Sergeant at Arms (seated by the Speakers; the Prime Minister while there are none) — the floor's channels, Make |
+| **Post moderator** | shipped (vacant) | post (a private paper's) | guild membership | two seats at the Saxonberg Post — its channels, Help included; Play (*Keeping the Peace*) |
+| ~~**show moderator**~~ | deleted (standing W4) | — | — | the stream is the constables' (moderation-slate § 25a″ item 2) |
 
 ⚠ **Two constables.** This table's Constabulary moderates **real conduct** (it binds a real account — labor); the
 *Civic & public service* table's **constable** ([policing](./slates/society/policing-slate.md)) is the **fiction's**

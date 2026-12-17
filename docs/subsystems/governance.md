@@ -105,7 +105,7 @@ category — one module, one concept).
   replace, or abolish them — Art. VIII §3); *statute* offices are created
   by an act of the law pack (the Archivist, by the Archive statute).
   (`established` was `founder-established` until the archive build.)
-- **The shipped rows** — eleven seats, the Compact's own (a private body heads itself; see below):
+- **The shipped rows** — thirteen seats, the Compact's own (a private body heads itself; see below):
 
   | key | displayName | branch | origin | appointedBy | createdBy |
   |---|---|---|---|---|---|
@@ -120,6 +120,14 @@ category — one module, one concept).
   | `high-constable` | High Constable | executive | established | `prime-minister` | `offices-act/S.7` |
   | `clerk-of-the-courts` | Clerk of the Courts | judicial | constituted | `prime-minister` | `constitution/V.5` |
   | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
+  | `sergeant-at-arms` | Sergeant at Arms | legislative | statute | `[speaker-capital-house, speaker-labor-house, speaker-consumer-house]` | `offices-act/S.9` |
+
+  ⭐ **`appointedBy` may be a list** (the standing build, W4 — owner ruling
+  R-G1): the Sergeant at Arms is seated by *the Speakers*, any one of whom
+  may seat it. Its organization (`/compact/legislature/organization/sergeant-at-arms`)
+  heads the three floor deputies and holds the floor's title for the
+  legislature; being a legislative seat's, the executive's proprietor
+  override does not reach it (`EmploymentLogic.isProprietorOf`).
 
   ⚠ The Archive statute is not yet written, so the Archivist cites
   the constitutional rule it serves (VI.5, the record in more hands than
@@ -141,12 +149,18 @@ row — so a new row (a statute creating an office) never touches a seat.
 A seat is **seated** or **vacant**. What a vacancy means is the seat's
 kind:
 
-- **A vacant appointed seat's duties rest with its appointer** — for
+- **A vacant appointed seat's duties rest with its appointers** — for
   every executive seat, the Prime Minister. `holdsOffice(player,
   office)` is true for the holder, and, while the seat is vacant, for
-  whoever may exercise the office that seats it (the walk stops at a
+  whoever may exercise an office that seats it (the walk stops at a
   seat it has already walked, so `appointedBy` can never cycle). So a vacant
   Governorship still has a hand on `reserve`: the Prime Minister's.
+  ⭐ **When none of its appointers can carry them** — every one an elected
+  seat standing vacant — **they rest with the Prime Minister** (the
+  vacant-office rule; standing R-G1): the Sergeant at Arms is the Prime
+  Minister's to seat until a Speaker sits, and then the Speakers' alone.
+  `OfficeRegistry.appointersNow` is the one read (`dutiesWith` is its first);
+  `office assign` asks it, and `office vacate` says whose the duties became.
 - **A vacant elected seat has no duties.** Nobody appoints it; a vacant
   Speaker's seat is simply empty, and `holdsOffice` is false for
   everybody — so nobody certifies that house's counts early or holds them,

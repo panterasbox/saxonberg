@@ -2175,7 +2175,7 @@ function subjectKind(): DocumentKind {
  * with the pack, the preimage `{ data }` like every document. Why not the
  * generic `shipped` trait: it lands a file at `<root>/<dir>/<leaf>` or under
  * a directory of the kind's name, and the ruled paths
- * (`/compact/legislature/floor/<leaf>`, `/platform/help`) are neither.
+ * (`/compact/legislature/floor/<leaf>`, `/world/saxonberg/post/channels/help`) are neither.
  * `onVanish: 'archive'`: a vanished file closes its subject, never deletes it
  * (its posts are its record).
  */

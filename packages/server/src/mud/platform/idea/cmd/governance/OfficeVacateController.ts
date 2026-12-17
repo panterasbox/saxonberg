@@ -16,11 +16,11 @@ export default class OfficeVacateController extends OfficeControllerBase {
     if (!office) return;
     const result = await CompactApi.vacateOffice(office.getKey());
     if (!result.ok) return this.refuse(context, result);
-    // Only an appointed seat gets here: the Compact refuses an elected one.
-    const duties = (await CompactApi.office(office.getAppointedBy() ?? ''))?.getDisplayName();
+    // Only an appointed seat gets here: the Compact refuses an elected one,
+    // and says whose its duties now are.
     this.send(
       context,
-      Mml.compose`\nThe ${office.getDisplayName()}'s seat is vacant; its duties return to the ${duties ?? ''}.\n`,
+      Mml.compose`\nThe ${office.getDisplayName()}'s seat is vacant; its duties return to the ${result.dutiesWith}.\n`,
     );
   }
 }

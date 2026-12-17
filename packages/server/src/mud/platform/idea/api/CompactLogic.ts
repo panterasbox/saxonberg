@@ -311,21 +311,37 @@ async function appointerRefusal(
   reg: OfficeRegistry,
   office: Office
 ): Promise<OfficeRefusal | null> {
-  const appointedBy = office.getAppointedBy();
-  if (appointedBy === null) {
+  if (office.isElected()) {
     return { ok: false, reason: "office-elected", facts: { office: office.getDisplayName() } };
   }
-  const appointer = await officeOf(appointedBy);
+  return (await appointingOffice(reg, office)) === null
+    ? {
+        ok: false,
+        reason: "office-not-appointer",
+        facts: { appointer: await appointerWords(reg, office) },
+      }
+    : null;
+}
+
+/**
+ * The office through which the acting character may seat `office` now —
+ * the first of its appointers they may exercise (the Sergeant at Arms: a
+ * seated Speaker, else the Prime Minister) — or null.
+ */
+async function appointingOffice(reg: OfficeRegistry, office: Office): Promise<Office | null> {
   const actor = ExecutionContextApi.getActor();
   const actorId = actor instanceof Stuff ? playerIdOfQuick(actor) : null;
-  if (actorId === null || !(await reg.holdsOffice(actorId, appointedBy))) {
-    return {
-      ok: false,
-      reason: "office-not-appointer",
-      facts: { appointer: appointer?.getDisplayName() ?? appointedBy },
-    };
+  if (actorId === null) return null;
+  for (const key of await reg.appointersNow(office.getKey())) {
+    if (await reg.holdsOffice(actorId, key)) return officeOf(key);
   }
   return null;
+}
+
+/** Who seats `office` now, in words — its first appointer able to (`office-not-appointer`'s fact). */
+async function appointerWords(reg: OfficeRegistry, office: Office): Promise<string> {
+  const [first] = await reg.appointersNow(office.getKey());
+  return first === undefined ? "" : ((await officeOf(first))?.getDisplayName() ?? first);
 }
 
 /**
@@ -343,6 +359,7 @@ async function assignOfficeImpl(
   if (!reg || !office) return noSuchOffice(officeKey);
   const refused = await appointerRefusal(reg, office);
   if (refused) return refused;
+  const by = (await appointingOffice(reg, office))?.getDisplayName() ?? "";
   const id = playerId.trim();
   // (A Prime Minister is always an account's Compact character, so asking
   // two hands before the Compact-character check refuses the same people.)
@@ -355,12 +372,12 @@ async function assignOfficeImpl(
   const result = await seatImpl(reg, id, officeKey);
   if (result.ok && result.changed) {
     await announce(office, id, "office-ticker-appointed", {
-      appointer: (await officeOf(office.getAppointedBy() ?? ""))?.getDisplayName() ?? "",
+      appointer: by,
       name: await characterName(id),
       office: office.getDisplayName(),
     });
   }
-  return result;
+  return result.ok ? { ...result, appointer: by } : result;
 }
 
 /**
@@ -379,7 +396,7 @@ async function seatElectedImpl(
   const reg = lookupOfficeRegistry();
   const office = await officeOf(officeKey);
   if (!reg || !office) return noSuchOffice(officeKey);
-  if (office.getAppointedBy() !== null) {
+  if (!office.isElected()) {
     throw new Error(`CompactApi.seatElected: ${officeKey} is appointed, not elected`);
   }
   // ⭐⭐ D213 (floor audit #1): only the body the office's row names seats
@@ -442,7 +459,9 @@ async function vacateOfficeImpl(officeKey: string): Promise<OfficeVacateResult> 
     return { ok: false, reason: "office-already-vacant", facts: { office: office.getDisplayName() } };
   }
   await announce(office, null, "office-ticker-vacant", { office: office.getDisplayName() });
-  return { ok: true, priorHolderId: prior };
+  const held = await reg.holderOf(office.getKey());
+  const duties = held.kind === "vacant" && held.dutiesWith !== null ? await officeOf(held.dutiesWith) : null;
+  return { ok: true, priorHolderId: prior, dutiesWith: duties?.getDisplayName() ?? "" };
 }
 
 /** A day, in ms: an account's age is real time, never game time. */

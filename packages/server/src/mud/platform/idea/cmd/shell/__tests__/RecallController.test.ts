@@ -190,7 +190,7 @@ describe('recall', () => {
     db.seed(Collections.ForumEntries, [
       {
         _id: 'e1',
-        subject: '/platform/help',
+        subject: '/test/help',
         organizer: 'open',
         parent: null,
         title: 'On the tithe',
@@ -209,7 +209,7 @@ describe('recall', () => {
     const { body } = await run({ terms: 'tithe', scope: 'forums' });
     expect(body).toContain('On the tithe');
     // Every clickable previews exactly what it sends: the subject by its path.
-    expect(body).toContain('forum read /platform/help e1');
+    expect(body).toContain('forum read /test/help e1');
     // A post is its subject's record, read by its readers: another's home is not.
     expect(body).not.toContain('My tithe secret');
   });

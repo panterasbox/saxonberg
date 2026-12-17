@@ -403,7 +403,11 @@ room or pen yet (a deferred seam).
 
 The floor's discussion rides the subject layer ([forums.md](./forums.md)
 § The Subject layer, [chat.md](./chat.md)): the floor is
-`/compact/legislature/floor`; each law's subject sits under it
+`/compact/legislature/floor` — ⭐ the legislature's title, held through the
+Sergeant at Arms' organization (standing W4, D42; it was the executive's
+`/compact` claim), so the pen follows the Sergeant's seat (the Speakers',
+the Prime Minister's while there are none) and the floor deputies reach its
+channels ([moderation.md](./moderation.md) § The seat); each law's subject sits under it
 (`…/floor/standing-act`); **a bill's subject** (D24) is
 `…/floor/<law leaf>/bill-<n>` for an amendment or `…/floor/bill-<n>` for a
 new law, made by `FloorLogic` at filing through `SubjectApi.makeFor`, the
