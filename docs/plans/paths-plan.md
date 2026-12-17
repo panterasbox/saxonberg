@@ -752,7 +752,7 @@ vitest + the lints named. `pnpm gen:schema` runs in any wave that touches `packa
   collections for `retired:`: `descriptor_banks`, `blueprints`.
 
 **W2 — the kept transport; hires under their organization.** *Implements D2, D3, D7. The transport lands here
-because hires are its first new consumer; bills move onto it in the same wave.*
+because hires are its first new consumer; bills move onto it in the same wave.* **✅ done (d503f76d87)**
 1. `filed: kept` in `DocumentKind`'s `FILING_TRANSPORTS`; `fileKept`/`readKept`/`listKept`/`findKept` and the
    sequencer in `DocumentLogic`; `bill` and `election` re-declared `filed: kept`; `FloorLogic` onto `fileKept`;
    delete `fileInBody`, `highestNumber`, the `body` transport.
@@ -765,6 +765,16 @@ because hires are its first new consumer; bills move onto it in the same wave.*
   test that the organization's holder cannot widen a hire's readers, at the setter and at the read; the floor's
   existing tests green on `fileKept`.
 - *Commit:* `build(paths W2): the kept transport and one sequencer; hires under their organization (#195)`.
+- *Note (W2):* D3's keeper check lives at the **Api face** (`KEPT_CALLERS` = per kind `AllOf(FromModule(keeper),
+  Custom(args[0] === kind))`), so no per-keeper statics. The sequencer reads the store **inside the folder's
+  turn** (no in-memory top) — so a wiped folder numbers from 1 again, as the floor's bills did. D7 vs the
+  requirements: *"only two people"* wins over *"the organization's holder reads as holder"* — a kept record's
+  own setting reads by the org's **seat** (the `/ops` rule), never its staff/members; `title readers` refuses
+  only **kept** paths (not every filed kind — nothing else files readers). A filing across two houses is two
+  hires and `job apply` prints one transcript line per house; `job withdraw <#>` / `house application <#>`
+  refuse a number two houses share (`at <house>` resolves by `pathAmong`, then name). Hire seats are mutable (no
+  `events` ledger). Surprise: every unit test that appoints at a reviewed seat now needs the kept fake
+  (`lib/document/__tests__/kept-fake.ts`); the wiki-spoiler snapshot had been stale since W1.
 
 **W3 — groups by path.** *Implements D5, D6, S6. Needs Q3.*
 1. `content/kinds/group.yaml`; `GroupLogic` and the managed provider onto documents; `GroupRegistry` routing;
