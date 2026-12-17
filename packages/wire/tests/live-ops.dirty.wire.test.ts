@@ -449,6 +449,7 @@ suite('live ops — W3: the reboot', () => {
     expect(notices(A).join(' | ')).toMatch(/The world reboots in \d+ seconds?; this will stop when it does\./);
 
     const before = await worldClockNow();
+    const beforeAt = Date.now();
     A.clearCaptures();
     B.clearCaptures();
     expect(await told(B, /^The world reboots now\. Where you stand and what you carry are kept\./, 90_000)).toBeTruthy();
@@ -497,7 +498,10 @@ suite('live ops — W3: the reboot', () => {
     const after = await worldClockNow();
     const openAt = boot.at + Number(boot.tookMs);
     const scale = (60 * 1000) / (await realMsFor(60));
-    const allowed = ((Date.now() - openAt + 30_000) / 1000) * scale;
+    // The clock runs until the zero (`before` is read in the last minute)
+    // and again from the open — never between (the clock stands still while
+    // the world is down, the boot included).
+    const allowed = ((stop.at - beforeAt + (Date.now() - openAt) + 30_000) / 1000) * scale;
     expect(after - before, `the clock moved ${after - before} game s; it may move ${allowed}`).toBeLessThan(allowed);
     // `update` shows live since now.
     A = await Session.open(aHandle);
