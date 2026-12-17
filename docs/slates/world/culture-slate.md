@@ -170,6 +170,60 @@ custom cultures for your own local content but there's a canonical list of game 
   we can start talking about specific requirements is satisfying those cultural ambitions."*
 - **The first is the dwarf's culture**, because it carries alpha's one language.
 
+## ⭐⭐⭐ Cultures scope the beta (2026-12-17) **[DECIDED — the owner, except where marked]**
+
+The owner: *"the alpha is just there to set up the beta … the beta has Terminus and Eternal University. that's the
+economic hub of the game … certain economic factors want certain trades to exist and trades are largely cultural, dwarf
+miners aren't just a cliche."*
+
+**The chain:** an economic need → a resource site → a trade practiced there for generations → a people shaped by those
+conditions → a culture. It is this slate's definition applied to the settlement model (Terminus is the clearing house;
+the realm is von Thünen's rings; site-driven towns; [settlement-model.md](../../settlement-model.md) § 8). A culture is
+the supply map with people in it. It is not the species: the hold is mostly dwarves, not only dwarves.
+
+**Scoping beta content works outward from the economy.** What does Terminus need that it cannot make? Where does each
+need come from? Which trades work that site? Which culture formed there, and what does it carry? Each culture's
+ambitions become requirements on systems.
+
+**Homelands are not built by us** (the owner: *"I actually kind of like not building the homelands and making like
+bounties for someone else to come along and give their take on how those systems should work"*):
+- **A culture is met in the Eternal City first**, through its goods (imports name their origin) and its people living
+  in the city (a smith's shop, a quarter, a festival on the calendar).
+- **A homeland is a locality on the map, unbuilt, and a bounty.** An outside author at beta builds their take on it
+  and its systems. This rides the capital-allocation slate's bounties.
+- **Content the economy needs is built fresh, as nobody's homeland** (the owner: *"we may need to build our own 'hold'
+  content for economic reasons but it doesn't have to be anyone's homelands it can just be part of Terminus or its own
+  thing"*). A mine is built where the economy needs ore. It is not a culture's homeland.
+- ⛔ **Rejection and the rest of the old Terminus are test harness only** (the owner: *"rejection should all be test
+  harness shit now along with the rest of terminus"*). Nothing for beta builds on them. If a homeland is ever built,
+  it is a fresh look.
+
+**A first sketch of beta's cultures, one per economic role** *(the owner: "I like this"; the grain is not separately
+ruled)*:
+
+| culture | homeland and its conditions | its trades | mostly |
+|---|---|---|---|
+| the hold | underground, ore-rich, food-poor | mining, smelting, smithing, quarrying | dwarves, gnomes |
+| the highland herders | high pasture, cold, sparse | ranching, dairying, tanning, textiles | orcs, centaurs, humans |
+| the woods | forest | forestry, carpentry, charcoal, potash | elves, humans, halflings |
+| the river and coast | water | fishing, boats, cordage, diving | lizardfolk, humans, catfolk |
+| the lowland farms | the near ring, good soil | farming, milling, brewing, baking | halflings, humans, ogres |
+| the Eternal City *(never named)* | the clearing house | shopkeeping, banking, printing, hospitality, the university | everyone |
+
+### The hold, the first culture **[the owner: "all of this is fine"]**
+
+Underground and long-lived. **Scarce:** daylight and lamp oil, farmland, space (every room is cut), timber and fuel.
+**Abundant:** stone, ore, metal, a constant temperature, safety, and time (about 400-year lives).
+- **They work by touch.** Light is dear.
+- **Their script is carved and read by touch.** Stone is plentiful and paper is not; the shipped embossed form reads in
+  the dark.
+- **A trading people, so a contract culture.** That is where the seed *Candid* comes from: the stated word.
+- **Things are built to outlast you.** That is where *Stubborn* comes from.
+- **Dress:** wool and leather in earth tones; wealth worn as metal (clasps, braid rings, heirloom buckles).
+- **Food:** preserved and traded for: cheese, cured meat, dark-grown mushrooms, beer from bought grain.
+- **Language:** hard consonants that carry in tunnels. It is alpha's one language.
+- **Names:** a personal name plus the hall the family cut. A surname is a place in the hold.
+
 ## Research notes (2026-12-17)
 
 What other games offer, as summarized in the conversation:
