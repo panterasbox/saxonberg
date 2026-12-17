@@ -22,7 +22,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: import.meta.url,
-  packs: ['platform', 'test-fixtures', 'saxonberg-lounge'],
+  packs: ['platform', 'test-fixtures', 'panterasbox-lounge'],
   dirtyReason: DIRTY_REASON,
 });
 

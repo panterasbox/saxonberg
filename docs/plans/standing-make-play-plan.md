@@ -1252,6 +1252,15 @@ literals, listed above) in W4.
 - **Build decision W11-3 — the drilling `Bailer`'s fallback seat follows the outfit row** (wage 4 → 1), and
   `Bank.ts`'s `CashLike` comment (a 13th stale *"minor units"*) is corrected; test-fixture wages are left alone.
 
+**Build decisions (W12)**
+
+- **Build decision W12-1 — what is history.** Retired/other builds' plans, `slate-compaction/`, and the sentences that
+  *describe the rename itself* (requirements § Placement, releases-slate, go-live-slate, pack-seams' cut note) keep
+  `saxonberg-lounge`; every live doc names `panterasbox-lounge`. Test fixtures that author their own "The Lounge"
+  (`destination-naming`, `tpa-cascade`, the client's `fillAndSections`) are fixture data, not the pack, and stay.
+- **Build decision W12-2 — the mana main's "line" is its header comment.** The row states no player-read string naming
+  the lounge (its words are inherited), so only the header changed; the player reads the name through the Locality.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -1587,6 +1596,16 @@ treasury.yaml:6,19, reserve.yaml:15,44}`, lounge `business.yaml:26`, `bar-menu.y
 
 `the-lounge.yaml` `name`, the mana main's line, the house rules' title; the directory, id, package, lockfile; the 86
 files. ⚠ After every later master merge: `ls packages/content/saxonberg-lounge` must not exist. Drive 1.
+
+> ✅ **W12 done (2026-12-17).** `git mv` to `packages/content/panterasbox-lounge`; pack id, package name, root
+> `package.json` + test-fixtures' dependency, the lockfile (`pnpm install`); every code/test/wire reference (31 wire
+> pack lists, 11 server tests/comments, `check-location-classes.ts`, the saxonberg pack's `guild-agency.test.ts`, two
+> settings comments). The Locality's `name` → *Pantera's Box Lounge* (the crumb and the board read it), the house
+> rules' title → *House Rules of Pantera's Box Lounge and Dave's Bar*, the mana main's header line. `/world/lounge`
+> unchanged; no alias for the old id. Live docs (subsystems, slates, design specimens) updated; history (retired
+> plans, slate-compaction, the rename's own sentences in requirements / releases / go-live / pack-seams) keeps the
+> old name. Build decisions W12-1…2. Surprised by: the terminal's `boardLabel` already read *"The Pantera's Box
+> Lounge"* (left as authored — not in the plan's list).
 
 ### W13 — the drive and the walk · ~4 h plus fixes
 

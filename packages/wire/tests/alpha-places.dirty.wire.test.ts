@@ -71,7 +71,7 @@ declareFile({
   file: 'alpha-places.dirty.wire.test.ts',
   packs: [
     'platform',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'eternal-city',
     'saxonberg',
     'tpa',

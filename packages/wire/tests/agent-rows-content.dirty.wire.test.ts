@@ -16,7 +16,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'agent-rows-content.dirty.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'saxonberg-lounge', 'test-fixtures', 'transport', ],
+  packs: ['platform', 'generic-objects', 'panterasbox-lounge', 'test-fixtures', 'transport', ],
   dirtyReason: DIRTY_REASON,
 });
 

@@ -1,0 +1,10 @@
+# Pantera's Box Lounge — the social-hub Locality (Dave's Bar). Names the
+# lounge node on departures boards (D13) and in the client's breadcrumb.
+# The lounge arrival room is a Warren host (a runtime role) that may not
+# carry a stable address; if it doesn't, the lounge Locality won't resolve
+# and the board falls back to the lounge terminal's authored `boardLabel`
+# ([DECIDE-ADDR]).
+class: /platform/idea/Locality
+data:
+  name: Pantera's Box Lounge
+  _address: lounge

@@ -1,4 +1,4 @@
-# lounge — application settings shipped by the saxonberg-lounge pack (the
+# lounge — application settings shipped by the panterasbox-lounge pack (the
 # `settings` kind: merge-missing — a key the app_settings singleton lacks
 # is merged in; a value the operator changed via `config` is never touched).
 settings:

@@ -64,7 +64,7 @@ declareFile({
   packs: [
     'trade-farming',
     'test-fixtures',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'trade-hospitality',
     'arcane-library',
     'generic-objects',

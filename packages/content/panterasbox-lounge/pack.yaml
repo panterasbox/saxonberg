@@ -1,4 +1,4 @@
-id: saxonberg-lounge
+id: panterasbox-lounge
 version: 0.2.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /world/lounge
 description: >-

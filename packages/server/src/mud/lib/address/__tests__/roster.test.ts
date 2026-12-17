@@ -38,7 +38,7 @@ const __filename = fileURLToPath(import.meta.url);
 const PLATFORM_DIR = join(dirname(__filename), '../../../../../../content/platform/content/platform/idea/Locality');
 const TERMINUS_DIR = join(dirname(__filename), '../../../../../../content/test-fixtures/content/platform/idea/Locality');
 const SEEDS_DIR = join(dirname(__filename), '../../../../../../content/test-fixtures/content/stuff/idea/Locality');
-const LOUNGE_DIR = join(dirname(__filename), '../../../../../../content/saxonberg-lounge/content/stuff/idea/Locality');
+const LOUNGE_DIR = join(dirname(__filename), '../../../../../../content/panterasbox-lounge/content/stuff/idea/Locality');
 const ROOTS = [SEEDS_DIR, LOUNGE_DIR, TERMINUS_DIR];
 
 interface AddressSeed {

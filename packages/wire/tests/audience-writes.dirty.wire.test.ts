@@ -51,7 +51,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'audience-writes.dirty.wire.test.ts',
-  packs: ['platform', 'saxonberg-lounge', 'tpa', 'test-fixtures'],
+  packs: ['platform', 'panterasbox-lounge', 'tpa', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 

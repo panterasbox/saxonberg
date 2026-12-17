@@ -21,7 +21,7 @@
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-residence": "workspace:*",
     "@saxonberg/content-saxonberg": "workspace:*",
-    "@saxonberg/content-saxonberg-lounge": "workspace:*",
+    "@saxonberg/content-panterasbox-lounge": "workspace:*",
     "@saxonberg/content-species-and-names": "workspace:*",
     "@saxonberg/content-test-fixtures": "workspace:*",
     "@saxonberg/content-exchange": "workspace:*",

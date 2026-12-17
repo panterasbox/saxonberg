@@ -1,4 +1,4 @@
-# saxonberg-lounge
+# panterasbox-lounge
 
 The lounge — Dave's Bar and its warren — as ONE content pack (content
 packs wave 4b). Root `/world/lounge`; the `lounge` group holds title over

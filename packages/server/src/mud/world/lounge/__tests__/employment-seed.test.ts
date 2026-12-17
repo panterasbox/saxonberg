@@ -24,7 +24,7 @@ import { StuffApi } from '../../../api/stuff';
 import { makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 
 const SEED = fileURLToPath(
-  new URL('../../../../../../content/saxonberg-lounge/content/world/lounge/idea/business.yaml', import.meta.url),
+  new URL('../../../../../../content/panterasbox-lounge/content/world/lounge/idea/business.yaml', import.meta.url),
 );
 const BUSINESS = '/world/lounge/idea/business';
 const DAVE = '/world/lounge/agent/dave';

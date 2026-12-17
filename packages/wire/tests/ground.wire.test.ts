@@ -61,7 +61,7 @@ import {
 declareFile({
   file: 'ground.wire.test.ts',
   packs: [
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'test-fixtures',
     'trade-forestry',
     'generic-objects',

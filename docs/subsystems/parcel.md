@@ -332,7 +332,7 @@ areaM2? }` (the shape checks `ParcelSeeder` used to run now live in
 | Outcome | When | Effect |
 |---|---|---|
 | `granted` | no row at `extent` | row written + a `grant` event (`ParcelEvent.event` is `subdivide \| transfer \| grant`) |
-| `kept` | the row exists under the **same** holder | untouched — two packs may claim one extent for one holder (`world-seed` and `saxonberg-lounge` both name `/world/lounge` for `lounge`) |
+| `kept` | the row exists under the **same** holder | untouched — two packs may claim one extent for one holder (`world-seed` and `panterasbox-lounge` both name `/world/lounge` for `lounge`) |
 | `conflict` | the row exists under a **different** holder — whoever that is | untouched; the installer records it and the pack reconciles bounded (its rows under that extent are `skip-sold`) |
 
 There is **no migration outcome** (wave 4a deleted wave 3's `migrated`
@@ -531,7 +531,7 @@ explicit `requires.title` entry, there is no implicit root claim). Today:
   with `/ops/archive/share-archivist` for the organization `/compact/archive`,
   whose appointing authority is the Archivist's office; and `/wiki` for
   the `wiki-editors` group.
-- **`saxonberg-lounge`** — `/stuff/idea/lounge` + `/world/lounge` → the `lounge`
+- **`panterasbox-lounge`** — `/stuff/idea/lounge` + `/world/lounge` → the `lounge`
   group.
 - **`world-seed`** (transitional) — `/world/lounge` again for `lounge`
   (`kept`), the Terminus municipality's ground (`/world/terminus/city/terminal`,

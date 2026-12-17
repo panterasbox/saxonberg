@@ -27,7 +27,7 @@ export const DIRTY_REASON = 'needs a world whose packs omit every test-only pack
 
 declareFile({
   file: import.meta.url,
-  packs: ['platform', 'saxonberg-lounge', 'tpa', 'eternal-city'],
+  packs: ['platform', 'panterasbox-lounge', 'tpa', 'eternal-city'],
   dirtyReason: DIRTY_REASON,
 });
 

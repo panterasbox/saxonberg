@@ -75,7 +75,7 @@ declareFile({
   packs: [
     'trade-cooking',
     'test-fixtures',
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'generic-objects',
   ],
   dirtyReason: DIRTY_REASON,

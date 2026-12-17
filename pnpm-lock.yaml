@@ -59,6 +59,9 @@ importers:
       '@saxonberg/content-morality-commons':
         specifier: workspace:*
         version: link:packages/content/morality-commons
+      '@saxonberg/content-panterasbox-lounge':
+        specifier: workspace:*
+        version: link:packages/content/panterasbox-lounge
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:packages/content/platform
@@ -68,9 +71,6 @@ importers:
       '@saxonberg/content-saxonberg':
         specifier: workspace:*
         version: link:packages/content/saxonberg
-      '@saxonberg/content-saxonberg-lounge':
-        specifier: workspace:*
-        version: link:packages/content/saxonberg-lounge
       '@saxonberg/content-species-and-names':
         specifier: workspace:*
         version: link:packages/content/species-and-names
@@ -653,6 +653,51 @@ importers:
         specifier: workspace:*
         version: link:../../types
 
+  packages/content/panterasbox-lounge:
+    dependencies:
+      '@saxonberg/content-arcana':
+        specifier: workspace:*
+        version: link:../arcana
+      '@saxonberg/content-compact-law':
+        specifier: workspace:*
+        version: link:../compact-law
+      '@saxonberg/content-corpo-aevex':
+        specifier: workspace:*
+        version: link:../corpo-aevex
+      '@saxonberg/content-corpo-goodkin':
+        specifier: workspace:*
+        version: link:../corpo-goodkin
+      '@saxonberg/content-corpo-veshko':
+        specifier: workspace:*
+        version: link:../corpo-veshko
+      '@saxonberg/content-corpo-vionne':
+        specifier: workspace:*
+        version: link:../corpo-vionne
+      '@saxonberg/content-distribution':
+        specifier: workspace:*
+        version: link:../distribution
+      '@saxonberg/content-eternal-city':
+        specifier: workspace:*
+        version: link:../eternal-city
+      '@saxonberg/content-generic-objects':
+        specifier: workspace:*
+        version: link:../generic-objects
+      '@saxonberg/content-platform':
+        specifier: workspace:*
+        version: link:../platform
+      '@saxonberg/content-tpa':
+        specifier: workspace:*
+        version: link:../tpa
+      '@saxonberg/content-trade-hospitality':
+        specifier: workspace:*
+        version: link:../trade-hospitality
+      '@saxonberg/server':
+        specifier: workspace:*
+        version: link:../../server
+      '@saxonberg/types':
+        specifier: workspace:*
+        version: link:../../types
+
   packages/content/platform:
     dependencies:
       '@saxonberg/server':
@@ -736,51 +781,6 @@ importers:
         specifier: ^2.8.2
         version: 2.9.0
 
-  packages/content/saxonberg-lounge:
-    dependencies:
-      '@saxonberg/content-arcana':
-        specifier: workspace:*
-        version: link:../arcana
-      '@saxonberg/content-compact-law':
-        specifier: workspace:*
-        version: link:../compact-law
-      '@saxonberg/content-corpo-aevex':
-        specifier: workspace:*
-        version: link:../corpo-aevex
-      '@saxonberg/content-corpo-goodkin':
-        specifier: workspace:*
-        version: link:../corpo-goodkin
-      '@saxonberg/content-corpo-veshko':
-        specifier: workspace:*
-        version: link:../corpo-veshko
-      '@saxonberg/content-corpo-vionne':
-        specifier: workspace:*
-        version: link:../corpo-vionne
-      '@saxonberg/content-distribution':
-        specifier: workspace:*
-        version: link:../distribution
-      '@saxonberg/content-eternal-city':
-        specifier: workspace:*
-        version: link:../eternal-city
-      '@saxonberg/content-generic-objects':
-        specifier: workspace:*
-        version: link:../generic-objects
-      '@saxonberg/content-platform':
-        specifier: workspace:*
-        version: link:../platform
-      '@saxonberg/content-tpa':
-        specifier: workspace:*
-        version: link:../tpa
-      '@saxonberg/content-trade-hospitality':
-        specifier: workspace:*
-        version: link:../trade-hospitality
-      '@saxonberg/server':
-        specifier: workspace:*
-        version: link:../../server
-      '@saxonberg/types':
-        specifier: workspace:*
-        version: link:../../types
-
   packages/content/species-and-names:
     dependencies:
       '@saxonberg/content-base-library':
@@ -825,15 +825,15 @@ importers:
       '@saxonberg/content-ground':
         specifier: workspace:*
         version: link:../ground
+      '@saxonberg/content-panterasbox-lounge':
+        specifier: workspace:*
+        version: link:../panterasbox-lounge
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
       '@saxonberg/content-residence':
         specifier: workspace:*
         version: link:../residence
-      '@saxonberg/content-saxonberg-lounge':
-        specifier: workspace:*
-        version: link:../saxonberg-lounge
       '@saxonberg/content-species-and-names':
         specifier: workspace:*
         version: link:../species-and-names

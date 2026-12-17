@@ -288,7 +288,7 @@ difference and nothing else.
    known placeholder in that count.
 5. **Copy the structure of the reference rows, never their values.** The
    bar's five staff,
-   `packages/content/saxonberg-lounge/content/world/lounge/agent/`, are
+   `packages/content/panterasbox-lounge/content/world/lounge/agent/`, are
    the rows to read first.
 6. **A place starts from how it is built, or from its building.** A
    place row extends a **construction kind** — an abstract row in the

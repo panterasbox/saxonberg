@@ -56,7 +56,7 @@ import {
 declareFile({
   file: 'template-inheritance.wire.test.ts',
   packs: [
-    'saxonberg-lounge',
+    'panterasbox-lounge',
     'test-fixtures',
     'trade-hospitality',
     'trade-farming',
