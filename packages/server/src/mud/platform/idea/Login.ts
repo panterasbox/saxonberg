@@ -626,7 +626,8 @@ export default class Login extends LoginBase {
     };
     try {
       if (b.lastSeen !== undefined) entry.lastSeen = b.lastSeen;
-      entry.playStanding = StandingApi.bandOf(Avatar.getTemplatePath(b.playerId), "consumer").name;
+      const play = this.accountPlayBand(b.playerId);
+      if (play) entry.playStanding = play;
       if (species) {
         const binomial = species.getBinomial();
         if (binomial) entry.binomial = binomial;
@@ -720,17 +721,29 @@ export default class Login extends LoginBase {
     }
   }
 
+  /**
+   * The account's Play band when `playerId` is its Compact character, else
+   * undefined — Play is the account's, shown on that one character
+   * (standing plan W1). The same roll-up `standing` and the shelf read.
+   */
+  private accountPlayBand(playerId: string): string | undefined {
+    const user = this.interactive.getUser();
+    if (user.compactCharacterId() !== playerId) return undefined;
+    const subjects = user.accountSubjects();
+    if (!subjects) return undefined;
+    return StandingApi.standingForAccount(subjects.subject, subjects.members, "consumer").band.name;
+  }
+
   private rosterFigures(a: Avatar): Partial<CharGenRosterEntry> {
     const out: Partial<CharGenRosterEntry> = {};
     try {
       const lastSeen = a.getLastSeen();
       if (lastSeen !== undefined) out.lastSeen = lastSeen;
 
-      // The person, never the lineage every player body shares (D1).
-      const subject = a.getIdentityPath();
-      if (subject) {
-        out.playStanding = StandingApi.bandOf(subject, "consumer").name;
-      }
+      // ⭐ Play is the account's (standing plan W1): carried on the
+      // account's Compact character's entry only.
+      const play = this.accountPlayBand(a.getPlayerId());
+      if (play) out.playStanding = play;
 
       // Species presentation: the binomial the dossier prints, and the
       // species plate. ⚠ The plate is a bucket-relative key (the

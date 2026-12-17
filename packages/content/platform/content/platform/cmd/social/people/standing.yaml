@@ -1,72 +1,70 @@
 verbs: [standing]
 category: social
 controller: /platform/idea/cmd/social/people/StandingController
-description: "See where you stand in all three chambers; read Fund's terms; a chamber's office keeps its ledger"
+description: "See where you stand in all three chambers; read your lines and a chamber's terms; a chamber's office keeps its ledger"
 help: |
-  `standing` reads back your own influence standing in the cooperative
-  across its three stocks — three dimensions of every member, each earned
-  independently:
+  `standing` reads back your account's standing in the cooperative's three
+  chambers — each as its units and its band (`dormant`, then `nascent`,
+  `emerging`, `familiar`, `regular`, `established`, `prominent`, `pillar`,
+  `luminary`; each chamber climbs its own ladder, set by the Standing Act):
 
-  - **Play** (engagement): `engagement × renown` — how much you show up and
-    take part, times how others have received you. Showing up with nobody
-    valuing it, or being valued while absent, leaves you near the bottom;
-    the band rises only when real participation meets real regard.
-    Net-negative regard zeroes it out (the polity stops listening), never
-    below nothing.
-  - **Make** (creation): the engagement your released content draws — others
-    spending time with what you built. Engagement-only; you earn nothing for
-    engaging your own content.
-  - **Fund** (capital): money given to support the stream while it is
-    live, under the posted alpha capital terms (see `standing terms`) —
-    at net, at the posted rate, from the accounts you have linked. It
-    votes now; whether it counts after Ratification is decided at Ratification.
-    Shown as a band and its alpha units.
+  - **Play** — taking part. Membership on your first arrival (it never
+    fades), milestones for the places you find, and what the law reads from
+    your conduct. No office keeps Play; only the court reverses a Play line.
+  - **Make** — building. Draw when players spend time in what you built,
+    and the pay the law writes down; an office's merit awards.
+  - **Fund** — money given to support the stream while it is live, under
+    the posted alpha capital terms (`standing terms fund`), from the
+    accounts you have linked. It votes now; whether it counts after
+    Ratification is decided at Ratification.
 
-  Play is your character's own. Make and Fund are your ACCOUNT's — every
-  one of your characters earns toward one figure — and they are shown on
-  one character only: your Compact character (see `help compact`). On any
-  of your other characters, `standing` says which character they are
-  shown on instead.
+  Make and Play fade over the Standing Act's half-life; Fund and membership
+  never do. Every number is the law's.
 
-  It's a read-only, self-only view — each stock shown as a band, not a
-  precise score (Fund adds its alpha units).
+  Standing is your ACCOUNT's — every one of your characters counts toward
+  one figure — and it is shown on one character only: your Compact
+  character (see `help compact`). On any other character, `standing` says
+  which character it is shown on.
 
-  `standing --ledger` lists your capital ledger: one line per gift or
-  reversal, newest first, with what was paid, what the platform kept,
-  what reached the project, the rate and the broadcast. `standing --held`
-  lists the gifts under your linked accounts that earn nothing — given off
-  air, before terms were posted, or not in US dollars.
+  `standing --ledger` lists your lines, newest first, every chamber —
+  `--chamber make|fund|play` for one. `standing --held` lists the gifts
+  under your linked accounts that earn nothing — given off air, before
+  terms were posted, or not in US dollars.
 
-  The standing ledger is kept chamber by chamber, each by its office: Fund
-  by the Receiver-General (the stream's money until Pantera's Box is
-  incorporated), Make by the Prime Minister. `standing terms` reads Fund's
-  terms — the same page as panterasbox.com/terms — and the office posts
-  and withdraws them (`standing post fund`, `standing withdraw fund`):
-  support given while the stream is live earns standing only while terms
-  are posted. The Prime Minister awards Make standing for merit
-  (`standing award make …`). A chamber's office lists a holder's lines
-  (`standing lines`) and reverses one (`standing reverse`). While a seat
-  is vacant its duties are the Prime Minister's.
+  `standing terms make|fund|play` reads a chamber's terms: Fund's posted
+  capital terms (the same page as panterasbox.com/terms), or the law's own
+  provisions for Make and Play, each citing itself. Fund is kept by the
+  Receiver-General, who posts and withdraws its terms (`standing post
+  fund`, `standing withdraw fund`); Make by the Prime Minister, who awards
+  Make for merit (`standing award make …`). A chamber's office lists a
+  holder's lines (`standing lines`) and reverses one (`standing reverse`).
+  While a seat is vacant its duties are the Prime Minister's.
 options:
   ledger:
     type: boolean
     field: ledger
-    description: "Your capital ledger, one line per gift or reversal"
+    description: "Your lines, newest first, every chamber"
   held:
     type: boolean
     field: held
     description: "Gifts under your linked accounts that earn no standing"
+  chamber:
+    type: string
+    field: chamber
+    description: "One chamber: make, fund or play (with --ledger, or standing lines)"
 subcommands:
   terms:
     controller: /platform/idea/cmd/social/people/standing/StandingTermsController
-    description: "Read a chamber's posted terms (Fund's; the draft, until they are posted)"
+    description: "Read a chamber's terms: Fund's posted terms, or the law's for Make and Play"
     help: |
-      Fund's terms — what support given while the stream is live earns —
-      with their version and when they took effect; before any are posted,
-      the draft, marked not in effect; after a withdrawal, the last version,
-      marked withdrawn. Only Fund has terms; `fund` is the default.
+      A chamber's terms. Fund's — what support given while the stream is
+      live earns — with their version and when they took effect; before any
+      are posted, the draft, marked not in effect; after a withdrawal, the
+      last version, marked withdrawn. Make's and Play's are the law's own
+      provisions — what pays each, how much, and how it fades — each citing
+      its provision. `fund` is the default.
     args:
-      - name: chamber
+      - name: which
         type: string
         required: false
   post:
@@ -81,7 +79,7 @@ subcommands:
       - cmd: standing post fund
         note: Put Fund's drafted terms in effect
     args:
-      - name: chamber
+      - name: which
         type: string
         required: true
   withdraw:
@@ -92,7 +90,7 @@ subcommands:
       until terms are posted again. Standing already earned is unchanged.
       Only the Receiver-General withdraws.
     args:
-      - name: chamber
+      - name: which
         type: string
         required: true
   award:
@@ -108,7 +106,7 @@ subcommands:
       - cmd: standing award make wren 5 built the harbor survey
         note: Five units of Make standing to Wren, for the survey
     args:
-      - name: chamber
+      - name: which
         type: string
         required: true
       - name: who
@@ -126,8 +124,9 @@ subcommands:
     description: "One holder's ledger lines with their ids (a chamber's office)"
     help: |
       List one holder's standing lines in the chambers whose office you
-      hold, newest first, with each line's id and the total — so a reversal
-      can name its line. Name a character who is in the world, or a
+      hold (or the one `--chamber` names), newest first, with each line's
+      id and the total — so a reversal can name its line. Play has no
+      office, so no one lists its lines. Name a character who is in the world, or a
       platform handle (`twitch:name`, `youtube:name`, `kick:name`), which
       finds a giver who never linked an account by the name they gave
       under. `standing lines twitch:prime` lists the Prime subs, which

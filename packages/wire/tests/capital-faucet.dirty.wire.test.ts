@@ -158,7 +158,7 @@ const extras: Session[] = [];
 /** The Fund line's units on `standing`. */
 async function fundUnits(s: Session): Promise<number> {
   const out = await said(s, 'standing');
-  const m = /Fund \(capital\): [▮▯]{5} alpha — (\d+\.\d\d) units/.exec(out);
+  const m = /^Fund +\w+ +(\d+(?:\.\d+)?)$/m.exec(out);
   if (!m) throw new Error(`no Fund line in: ${out}`);
   return Number(m[1]);
 }
@@ -232,7 +232,7 @@ suite('capital faucet — the blocking drive', () => {
     await onAir();
     await twitchSupport('sub', { id: linkedId(fanHandle), login: fanLogin });
     await until('the held line', async () => (await said(fan, 'standing --held')).includes('no terms were posted'));
-    expect(await said(fan, 'standing --held')).toMatch(/^#\d{4} \d{4}-\d\d-\d\d sub \(tier 1\) — no terms were posted: support, earns no standing$/);
+    expect(await said(fan, 'standing --held')).toMatch(/^#f-\d{4} \d{4}-\d\d-\d\d sub \(tier 1\) — no terms were posted: support, earns no standing$/);
     expect(await fundUnits(fan)).toBe(0);
     expect(await said(fan, 'standing post fund')).toBe("Posting the terms is the Receiver-General's act.");
   }, 180_000);
@@ -250,13 +250,13 @@ suite('capital faucet — the blocking drive', () => {
     await until('the minted line', async () => (await said(fan, 'standing --ledger')).includes('$2.49 reached the project'));
     const ledger = await said(fan, 'standing --ledger');
     expect(ledger).toContain('Your capital ledger — alpha capital standing. It votes now.');
-    expect(ledger).toMatch(/#\d{4} \d{4}-\d\d-\d\d .+ · sub \(tier 1\) paid \$4\.99 on Twitch · Twitch kept \$2\.50 · \$2\.49 reached the project · ×1 → 2\.49 units/);
+    expect(ledger).toMatch(/#f-\d{4} \d{4}-\d\d-\d\d .+ · sub \(tier 1\) paid \$4\.99 on Twitch · Twitch kept \$2\.50 · \$2\.49 reached the project · ×1 → 2\.49 units/);
     expect(await fundUnits(fan)).toBe(2.49);
   }, 60_000);
 
   it("step 4 (staged) — the founder's matched-plus-one line for that gift", async () => {
     const ledger = await said(founder, 'standing --ledger');
-    expect(ledger).toMatch(/matched: .+'s sub \(tier 1\) \(#\d{4}\), founding charter term 3 → 2\.49 units/);
+    expect(ledger).toMatch(/matched: .+'s sub \(tier 1\) \(#f-\d{4}\), founding charter term 3 → 2\.49 units/);
     expect(ledger).toMatch(/plus one: the founder's majority, founding charter term 3 → 1\.00 unit/);
   }, 60_000);
 
@@ -312,7 +312,7 @@ suite('capital faucet — the blocking drive', () => {
     const s = await Session.embody(late, { name: `Fen${RUN.slice(-2).replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!)}z` }, { linked: { twitch: lateLogin } });
     extras.push(s);
     await until('the attached line', async () => (await said(s, 'standing --ledger')).includes('300 bits'));
-    expect(await said(s, 'standing --ledger')).toMatch(/#\d{4} \d{4}-\d\d-\d\d .+ · 300 bits \$3\.00 reached the project .* → 3\.00 units/);
+    expect(await said(s, 'standing --ledger')).toMatch(/#f-\d{4} \d{4}-\d\d-\d\d .+ · 300 bits \$3\.00 reached the project .* → 3\.00 units/);
     expect(await said(s, 'standing --held')).toBe("Nothing held — your linked accounts' support is all counted.");
   }, 90_000);
 
@@ -359,7 +359,7 @@ suite('capital faucet — the blocking drive', () => {
     await until('the rate-2 line', async () => (await said(fan, 'standing --ledger')).includes('×2 → 2.00 units'));
     const after = await said(fan, 'standing --ledger');
     expect(after).toContain('100 bits $1.00 reached the project (Twitch pays a cent a bit) · ×2 → 2.00 units');
-    for (const line of before.split(/(?=#\d{4} )/).filter((l) => /^#\d{4}/.test(l))) expect(after).toContain(line.trim());
+    for (const line of before.split(/(?=#f-\d{4} )/).filter((l) => /^#f-\d{4}/.test(l))) expect(after).toContain(line.trim());
   }, 60_000);
 
   it('step 11 (staged) — standing withdraw fund: a gift on air mints nothing; the page says withdrawn', async () => {

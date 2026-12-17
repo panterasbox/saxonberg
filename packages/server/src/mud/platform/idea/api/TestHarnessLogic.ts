@@ -28,7 +28,6 @@ import { MixinApi } from '../../../api/mixin';
 import { PersistableApi } from '../../../api/persistable';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
-import { StandingApi } from '../../../api/standing';
 import { RenownApi } from '../../../api/renown';
 import { Quantity } from '../../../lib/quantity';
 import { BankingApi } from '../../../api/banking';
@@ -551,11 +550,11 @@ export class TestHarnessLogic extends ApiLogic {
   /**
    * See {@link TestHarnessApi.stageStandingHistory}. For each of `count`
    * past players (`/platform/agent/Avatar/dbp-past-<i>`, nobody's body),
-   * append through the three ledgers' own doors: three participation
-   * buckets, three renown receptions and one producer credit, spread over
-   * the past week. Idempotent: participation and producer dedup their
-   * bucket, and a subject that already has its three receptions gets no
-   * more. Touches no standing row — the scoring passes fold what it wrote.
+   * append three renown receptions through renown's own door, spread over
+   * the past week. Idempotent: a subject that already has its three
+   * receptions gets no more. (Play and Make are standing-ledger lines now —
+   * standing plan W1 — so there is no participation or producer log to
+   * stage.)
    */
   @CallSecurity(TestHarnessApiCallers)
   public async stageStandingHistory(count: number): Promise<StandingHistoryReport> {
@@ -567,11 +566,6 @@ export class TestHarnessLogic extends ApiLogic {
     let rows = 0;
     const one = async (i: number): Promise<void> => {
       const subject = `${PAST_PLAYER_PREFIX}${i}`;
-      for (let d = 1; d <= 3; d++) {
-        const realAt = now - d * 2 * DAY_MS - i * 1000;
-        await StandingApi.append('consumer', { subject, kind: 'command', realAt, at: gameNow - d * 2 * 86_400 });
-        rows++;
-      }
       // A test world's staging reads a past player's log (privacy-holes W4):
       // the world's read, and only the count leaves.
       const have = await AccessApi.asWorld('test-harness', async () =>
@@ -587,13 +581,6 @@ export class TestHarnessLogic extends ApiLogic {
         });
         rows++;
       }
-      await StandingApi.append('labor', {
-        author: subject,
-        actor: `${PAST_PLAYER_PREFIX}${(i + 1) % count}`,
-        realAt: now - 3 * DAY_MS - i * 1000,
-        at: gameNow - 3 * 86_400,
-      });
-      rows++;
     };
     let next = 0;
     const worker = async (): Promise<void> => {

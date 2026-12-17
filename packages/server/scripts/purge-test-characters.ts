@@ -41,7 +41,7 @@
  *
  * ## What it does NOT delete
  *
- * The append-only ledgers (`renown_events`, `consumer_events`,
+ * The append-only ledgers (`renown_events`, `standing_ledger`,
  * `bank_ledger`, `accountability_events`, …). Rows keyed to a dead
  * subject are inert — nothing resolves them — and `bank_ledger` in
  * particular is the conservation chokepoint, where deleting legs to

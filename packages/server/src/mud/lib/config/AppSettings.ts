@@ -109,47 +109,14 @@ export const AppSettingKeys = {
   renownReceptionWindowS: "renown.receptionWindowS",
 
   /**
-   * Participation — the consumer-influence QUANTITY axis (the sibling of
-   * renown's quality axis). The engine ships the active-bucket mechanism;
-   * these are the tunable dials. The entrenched invariants (the
-   * `engagement × renown` form, the `max(0, renown)` clamp, derive-don't-
-   * track) are CODE, never keys. See docs/subsystems/consumer.md.
-   */
-  /**
-   * Participation — the active-bucket width in REAL seconds. A member is
-   * credited once per bucket in which they take a recognized action
-   * (anti-AFK: idle buckets score nothing; anti-spam: a burst credits one).
-   */
-  participationBucketSeconds: "participation.bucketSeconds",
-  /**
-   * Participation — the recency-decay half-life in REAL seconds (the
-   * divergence from renown's game-time decay: participation measures a
-   * human showing up). "Present and contributing *now*."
-   */
-  participationDecayHalfLife: "participation.decayHalfLife",
-  /**
-   * Producer — the third influence stock, the MAKE faucet (the sibling of
-   * the consumer PLAY faucet). The engine ships the attributed-engagement
-   * mechanism; these are the tunable dials. The entrenched invariants
-   * (engagement-only formula — no `× regard`, derive-don't-track, the
-   * released-content gate) are CODE, never keys. See
-   * docs/subsystems/consumer.md.
-   */
-  /**
-   * Producer — the attributed-engagement bucket width in REAL seconds. An
-   * author is credited once per `{author, actor, bucket}` (anti-inflation:
-   * one player engaging one author's content can't pad a bucket).
+   * The play bucket — the width, in REAL seconds, of one player's activity
+   * that draw counts once (Standing Act S.1; set by law).
    */
   laborBucketSeconds: "labor.bucketSeconds",
   /**
-   * Producer — the recency-decay half-life in REAL seconds (real-time, the
-   * participation divergence: production standing measures *current* draw).
-   */
-  laborDecayHalfLife: "labor.decayHalfLife",
-  /**
-   * Influence — JSON `[{name, min}]` band cutoffs mapping the influence
-   * scalar to its qualitative tier (display-only; register D6). Stock-
-   * agnostic — the same bands serve every stock.
+   * Renown's band cutoffs — JSON `[{name, min}]` mapping a renown scalar to
+   * its tier. The chambers band on their own ladders (Standing Act S.3,
+   * `standing.bands.*`); this key is renown's alone.
    */
   influenceBandThresholds: "influence.bandThresholds",
   /**
@@ -3051,10 +3018,7 @@ export const AppSettingTiers: Readonly<
   renownQualityWeight: "B",
   renownReceptionValence: "B",
   renownReceptionWindowS: "B",
-  participationBucketSeconds: "B",
-  participationDecayHalfLife: "B",
   laborBucketSeconds: "B",
-  laborDecayHalfLife: "B",
   influenceBandThresholds: "B",
   convictionBuildPeriodSeconds: "B",
   standingWeekOpens: "B",

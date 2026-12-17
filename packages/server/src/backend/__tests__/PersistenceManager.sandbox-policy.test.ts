@@ -104,7 +104,6 @@ describe('PersistenceManager sandbox policy seam', () => {
           Collections.BankLedger,
           Collections.Transcripts,
           Collections.RenownEvents,
-          Collections.ConsumerEvents,
           Collections.DispositionEvents,
         ].sort()
       );

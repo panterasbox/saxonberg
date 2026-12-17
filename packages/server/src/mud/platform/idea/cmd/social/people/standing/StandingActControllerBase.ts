@@ -4,7 +4,7 @@
  * calling one `StandingApi` static and laying out the lines it answers, or
  * passing its refusal to the reason row.
  *
- *   - `standing terms [fund]` — a chamber's terms (`StandingTermsController`);
+ *   - `standing terms [make|fund|play]` — a chamber's terms (`StandingTermsController`);
  *   - `standing post|withdraw fund` — the switch, by the chamber's office;
  *   - `standing award make <who> <units> <reason…>` — an office's merit award;
  *   - `standing lines <who>` / `standing reverse …` — the keeping office's
@@ -24,6 +24,9 @@ import { Refusal } from '../../../../../../lib/errors';
 const TOPIC = 'shell.result';
 
 export type StandingActModel = CommandModel & {
+  /** The chamber a subcommand names (`terms make`, `award make …`). */
+  which?: string;
+  /** `--chamber` (`standing lines <who> --chamber make`). */
   chamber?: string;
   line?: string;
   reference?: string;

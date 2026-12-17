@@ -81,13 +81,6 @@ export enum Collections {
    * recorded as claims.
    */
   Chronicles = 'chronicles',
-  /** The materialized per-subject consumer standing — a rebuildable cache. */
-  Consumer = 'consumer',
-  /**
-   * The append-only active-bucket log: when someone was actually present and
-   * doing something.
-   */
-  ConsumerEvents = 'consumer_events',
   /** The template tree — every authored row the world is cloned from. */
   Content = 'content',
   /** The append-only gig lifecycle chain: posted, claimed, delivered, settled. */
@@ -144,8 +137,6 @@ export enum Collections {
    * store.
    */
   KickProfiles = 'kick_profiles',
-  /** The materialized per-author producer standing — a rebuildable cache. */
-  Labor = 'labor',
   /**
    * The append-only attributed-engagement log: whose work someone else spent
    * time on.

@@ -8,6 +8,6 @@ import { StandingActControllerBase, type StandingActModel } from './StandingActC
 
 export default class StandingWithdrawController extends StandingActControllerBase {
   async execute(model: StandingActModel, context: CommandContext): Promise<void> {
-    this.answer(context, await StandingApi.withdraw(model.chamber ?? ''));
+    this.answer(context, await StandingApi.withdraw(model.which ?? ''));
   }
 }

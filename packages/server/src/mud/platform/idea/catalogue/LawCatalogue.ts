@@ -146,7 +146,8 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
         const p = (raw ?? {}) as Record<string, unknown>;
         const id = p.id === undefined || p.id === null ? '' : String(p.id);
         if (id === '') throw new Error(`law ${path}: a provision has no id`);
-        const ref: ProvisionRef = { citation: `${leaf}/${id}`, provision: id, title, version };
+        const text = typeof p.text === 'string' ? p.text.trim() : '';
+        const ref: ProvisionRef = { citation: `${leaf}/${id}`, provision: id, title, version, text };
         const bad = (why: string): never => {
           throw new Error(`law ${ref.citation}: ${why}`);
         };

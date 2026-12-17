@@ -1,10 +1,12 @@
 /**
- * LedgerStandings — the self-warming home of the capital standing fold
- * (capital-faucet D3): the fourth `*Standings` singleton, stood at boot as
- * `StandingApi`'s declared need.
+ * LedgerStandings — the self-warming home of the standing ledger's fold
+ * (capital-faucet D3; one ledger for three chambers, standing plan W1),
+ * stood at boot as `StandingApi`'s declared need.
  *
- * It holds, in memory, everything the capital ledger folds into: the units
- * each holder (a platform identity) has earned, per era; the Compact
+ * It holds, in memory, everything the ledger folds into: the units each
+ * holder (a platform identity, a character's identity) has in each chamber
+ * — Fund per era, Make and Play as fading sums (D21); the clauses that pay
+ * once and have paid; the Compact
  * subject each holder answers to (derived from who has linked it — never
  * stored on a line, D2); each era's weight; the terms' state (the newest
  * `post` or `withdraw` line — posting is the switch, D8); and the ledger's
@@ -33,13 +35,31 @@ export type TermsState =
   | { state: 'posted'; version: number; rate: number; era: string; at: number; edition: string; line: number }
   | { state: 'withdrawn'; version: number; at: number; line: number };
 
+/** One holder's fading standing in one chamber (D21): the sum kept against a fixed origin. */
+interface FadingSum {
+  /** Σ centi × 2^((at − origin)/H), at the half-life `h` it was summed under. */
+  sum: number;
+  h: number;
+  /** Each line's own instant and centi-units — kept so a changed half-life refolds. */
+  entries: Array<[number, number]>;
+}
+
 /**
- * The capital ledger, folded (see the module header). A plain value the
+ * The standing ledger, folded (see the module header). A plain value the
  * singleton owns; every field is the logic's to read and move.
+ *
+ * ⭐ Make and Play fade (standing plan D21): a holder's fading units are kept
+ * as one sum against a fixed origin, `Σ units × 2^((at − T0)/H)`, so a read
+ * at `now` is one multiplication — `sum × 2^(−(now − T0)/H)` — and stays
+ * synchronous. Fund and a line written `fades: false` (membership) never fade.
  */
 export class LedgerFold {
-  /** `<stock>|<holder>` → era → centi-units. */
+  /** `<stock>|<holder>` → era → centi-units that never fade (Fund; membership). */
   readonly units = new Map<string, Map<string, number>>();
+  /** `<stock>|<holder>` → the fading sum. */
+  readonly fading = new Map<string, FadingSum>();
+  /** The origin every fading sum is kept against (real ms). */
+  origin = Date.now();
   /** Holder → the Compact subject it answers to (null: nobody). */
   readonly answers = new Map<string, string | null>();
   /** Era → weight (absent → 1 until a row says otherwise). */
@@ -50,6 +70,10 @@ export class LedgerFold {
   readonly reversedBy = new Map<number, number>();
   /** A line → its holder, for every line that carries units. */
   readonly holderOf = new Map<number, string>();
+  /** A fading line → its instant (a reversal fades from the line it reverses). */
+  readonly fadesFrom = new Map<number, number>();
+  /** `<rule>|<act>` for every line a clause that pays once has paid (D12). */
+  readonly paid = new Set<string>();
   /** Holder → the broadcast its first minted gift was given during (the deed's words, D12). */
   readonly firstMinted = new Map<string, string>();
   terms: TermsState = { state: 'draft' };
@@ -69,11 +93,15 @@ export class LedgerFold {
   /** Forget everything (a recompute starts here). */
   clear(): void {
     this.units.clear();
+    this.fading.clear();
+    this.origin = Date.now();
     this.answers.clear();
     this.eraWeight.clear();
     this.matchOf.clear();
     this.reversedBy.clear();
     this.holderOf.clear();
+    this.fadesFrom.clear();
+    this.paid.clear();
     this.firstMinted.clear();
     this.terms = { state: 'draft' };
     this.posts = 0;
@@ -84,7 +112,7 @@ export class LedgerFold {
     this.zone = null;
   }
 
-  /** Add `centi` units to `holder` in `stock`'s chamber, in `era` ('' — none, weight 1). */
+  /** Add `centi` never-fading units to `holder` in `stock`'s chamber, in `era` ('' — none, weight 1). */
   add(stock: Stock, holder: string, era: string, centi: number): void {
     const key = `${stock}|${holder}`;
     let byEra = this.units.get(key);
@@ -92,18 +120,45 @@ export class LedgerFold {
     byEra.set(era, (byEra.get(era) ?? 0) + centi);
   }
 
-  /** A holder's weighted units in `stock` (centi-units × era weight). */
-  weighted(stock: Stock, holder: string): number {
+  /** Add `centi` units to `holder` in `stock`, fading from `at` (real ms) at half-life `h` seconds. */
+  addFading(stock: Stock, holder: string, at: number, centi: number, h: number): void {
+    const key = `${stock}|${holder}`;
+    let f = this.fading.get(key);
+    if (!f) this.fading.set(key, (f = { sum: 0, h, entries: [] }));
+    if (f.h !== h) this.resum(f, h);
+    f.entries.push([at, centi]);
+    f.sum += centi * LedgerFold.grow(at - this.origin, h);
+  }
+
+  /** A holder's weighted units in `stock` at `now` (centi-units): never-fading × era weight, plus the fading sum decayed. */
+  weighted(stock: Stock, holder: string, now: number, h: number): number {
     let total = 0;
     for (const [era, centi] of this.units.get(`${stock}|${holder}`) ?? []) total += centi * (this.eraWeight.get(era) ?? 1);
+    const f = this.fading.get(`${stock}|${holder}`);
+    if (f) {
+      if (f.h !== h) this.resum(f, h);
+      total += f.sum / LedgerFold.grow(now - this.origin, h);
+    }
     return total;
   }
 
-  /** A subject's weighted units in `stock`, over every holder that answers to it. */
-  weightedForSubject(subject: string, stock: Stock): number {
+  /** A subject's weighted units in `stock` at `now`, over every holder that answers to it. */
+  weightedForSubject(subject: string, stock: Stock, now: number, h: number): number {
     let total = 0;
-    for (const [holder, answer] of this.answers) if (answer === subject) total += this.weighted(stock, holder);
+    for (const [holder, answer] of this.answers) if (answer === subject) total += this.weighted(stock, holder, now, h);
     return total;
+  }
+
+  /** Re-sum a fading sum under a new half-life (the law changed it). */
+  private resum(f: FadingSum, h: number): void {
+    f.h = h;
+    f.sum = 0;
+    for (const [at, centi] of f.entries) f.sum += centi * LedgerFold.grow(at - this.origin, h);
+  }
+
+  /** 2^(Δms / H): what a unit written Δ after the origin counts against it (H = ∞ — never fades). */
+  private static grow(deltaMs: number, h: number): number {
+    return Number.isFinite(h) && h > 0 ? Math.pow(2, deltaMs / 1000 / h) : 1;
   }
 }
 

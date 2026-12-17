@@ -2691,8 +2691,13 @@ export type StuffExitRecord = WayRecord;
  */
 export interface SelfFigureRecord {
   stuffId: string;
-  /** Influence earned by living in the world. Band NAME, not a value object. */
-  playStanding?: { band: string };
+  /**
+   * Influence earned by taking part — the ACCOUNT's band (standing plan
+   * W1), shown on its **Compact character** only, as `makeStanding` is: on
+   * any other body `{ elsewhere: true }`. Absent when the account could not
+   * be resolved.
+   */
+  playStanding?: { band: string } | { elsewhere: true };
   /**
    * Influence earned by building — the ACCOUNT's band, summed across
    * its characters. It is shown on the account's **Compact character**
@@ -5707,7 +5712,10 @@ export interface CharGenRosterEntry {
    */
   /** Epoch ms of this character's last logout. Absent = never played. */
   lastSeen?: number;
-  /** Play standing band — per-character, unlike make standing. */
+  /**
+   * Play standing band — the ACCOUNT's (standing plan W1), carried on the
+   * account's Compact character's entry only; absent on every other entry.
+   */
   playStanding?: string;
   /** Where you left them, as a display name. */
   lastLocation?: string;

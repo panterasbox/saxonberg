@@ -1367,7 +1367,7 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       // event's RECEIVE side stays locked via `EventApi.restrictSubscribe`
       // (it fires on private commands too — inventory / settings / whisper /
       // dm / char-gen — so an open-subscribe broadcast would be a snooping
-      // side-channel); see `ConsumerLogic.lockDispatchEvent`.
+      // side-channel); see `LaborLogic.lockDispatchEvent`.
       if (args.verb !== undefined && args.originInteractiveId !== undefined) {
         EventApi.fire(
           new CommandDispatchedEvent({

@@ -110,8 +110,6 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.Chattel]: { verb: 'wipe' },
   [Collections.ChattelEvents]: { verb: 'wipe' },
   [Collections.Chronicles]: { verb: 'wipe' },
-  [Collections.Consumer]: { verb: 'wipe' },
-  [Collections.ConsumerEvents]: { verb: 'wipe' },
   [Collections.Content]: {
     verb: 'keep',
     because: 'the world itself; the seeder is insert-only and runs at boot',
@@ -162,7 +160,6 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.HolderSnapshots]: { verb: 'wipe' },
   [Collections.KickProfiles]: { verb: 'wipe' },
-  [Collections.Labor]: { verb: 'wipe' },
   [Collections.LaborEvents]: { verb: 'wipe' },
   [Collections.LocationGraph]: {
     verb: 'keep',

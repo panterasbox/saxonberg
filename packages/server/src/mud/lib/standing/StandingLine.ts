@@ -1,9 +1,10 @@
 /**
  * StandingLine — one line of the **`standing_ledger`**: one real-dollar fact
- * the stream's channels reported, or one act on the alpha capital terms
- * (capital-faucet D1).
+ * the stream's channels reported, one act on the alpha capital terms
+ * (capital-faucet D1), or standing in Make or Play the law pays.
  *
- * Six kinds:
+ * The kinds (every chamber's — Play, Make and Fund are lines of one ledger,
+ * standing plan W1):
  *
  *   - `gift` — money given on a receiving channel, with what was paid, what
  *     the platform kept and what reached the project, and an `outcome`:
@@ -15,9 +16,19 @@
  *     match;
  *   - `reversal` — a refund or chargeback, citing the line it reverses, with
  *     the platform's own reference and negative units;
- *   - `award` — an office's merit award: its holder, its units, its reason;
+ *   - `award` — standing the law pays for a recorded fact (`rule` cites the
+ *     clause, `act` names the fact — membership on first arrival), or an
+ *     office's merit award (no `rule`; its reason);
  *   - `post` / `withdraw` — the Receiver-General's two acts on the terms; the
- *     newest of them is the terms' state (posting is the switch, D8).
+ *     newest of them is the terms' state (posting is the switch, D8);
+ *   - `draw` · `trope` · `pledge` · `release` · `close` — the week's draw, a
+ *     scheduled trope's pay or debt, a promise of Make before it mints and
+ *     its release, and the week's close (written by the waves that build
+ *     them; the shape is the ledger's).
+ *
+ * ⭐ Make and Play fade at the Standing Act's half-life from the line's own
+ * `at`; a line with `fades: false` (membership) and every Fund line never
+ * fade (the fold, standing plan D21).
  *
  * ⭐ A line is keyed on the giver's PLATFORM identity (`holder`,
  * `<service>:<id>`), never an account: an account answers for the lines of
@@ -38,7 +49,29 @@ import type { FieldMeta } from '../mixin';
 import type { Stock } from './InfluenceStanding';
 
 /** What a line records. `award` is an office's merit award (Make, the Prime Minister). */
-export type StandingLineKind = 'gift' | 'award' | 'match' | 'plus-one' | 'reversal' | 'post' | 'withdraw';
+export type StandingLineKind =
+  | 'gift'
+  | 'award'
+  | 'match'
+  | 'plus-one'
+  | 'reversal'
+  | 'post'
+  | 'withdraw'
+  | 'draw'
+  | 'trope'
+  | 'pledge'
+  | 'release'
+  | 'close';
+
+/** One part of a line's arithmetic — a path, a clause or a count it was paid for (a draw's receipt). */
+export interface StandingLinePart {
+  /** What the part is for: a content path, a clause citation, a count's name. */
+  key: string;
+  /** Centi-units the part carries. */
+  units: number;
+  /** How many (buckets, acts, matches) it counts. */
+  count?: number;
+}
 
 /** What a gift became. Only `minted` carries units. */
 export type CapitalOutcome = 'minted' | 'off-air' | 'no-terms' | 'not-usd' | 'unpriced' | 'anonymous';
@@ -94,7 +127,7 @@ export interface CapitalHands {
 
 /** The fields a line is written with. */
 export interface StandingLineFields {
-  /** The chamber the line is in: `capital` (Fund, the default) or `labor` (Make). */
+  /** The chamber the line is in: `capital` (Fund, the default), `labor` (Make) or `consumer` (Play). */
   stock?: Stock;
   n: number;
   day: string;
@@ -125,11 +158,28 @@ export interface StandingLineFields {
   edition?: string;
   version?: number;
   rate?: number;
+  /** The provision the line was paid under (`standing-act/B.4`). */
+  rule?: string;
+  /** The act (or fact) behind it — the `once` key of a clause that pays once. */
+  act?: string;
+  /** The standing week it falls in, named by its opening date (`2026-12-19`). */
+  week?: string;
+  /** The body a pledge is made by (`/compact/executive`). */
+  body?: string;
+  /** A draw's arithmetic, part by part. */
+  parts?: StandingLinePart[];
+  /** Play debt recorded by this line (centi-units). */
+  debt?: number;
+  /** Play debt this line's earnings paid (centi-units). */
+  debtPaid?: number;
+  /** `false` — never fades (membership); absent — fades as its chamber does. */
+  fades?: boolean;
 }
 
 const PERSISTENT_FIELDS = [
   'stock', 'n', 'day', 'at', 'kind', 'holder', 'display', 'source', 'money', 'split', 'broadcast', 'terms', 'era',
   'units', 'outcome', 'cites', 'reference', 'reason', 'words', 'label', 'by', 'edition', 'version', 'rate',
+  'rule', 'act', 'week', 'body', 'parts', 'debt', 'debtPaid', 'fades',
 ] as const;
 
 /**
@@ -168,6 +218,14 @@ export default class StandingLine extends Document {
   declare edition?: string;
   declare version?: number;
   declare rate?: number;
+  declare rule?: string;
+  declare act?: string;
+  declare week?: string;
+  declare body?: string;
+  declare parts?: StandingLinePart[];
+  declare debt?: number;
+  declare debtPaid?: number;
+  declare fades?: boolean;
 
   /** A new line, unsaved. Absent fields stay absent. */
   static of(fields: StandingLineFields): StandingLine {

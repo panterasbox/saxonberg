@@ -54,6 +54,8 @@ export interface ProvisionRef {
   title: string;
   /** The law's version when it was read — `v1`. */
   version: string;
+  /** The provision's own text, as written (its `{placeholders}` unfilled). */
+  text: string;
 }
 
 /**
@@ -92,6 +94,11 @@ export class LawParameter {
   /** `<leaf>/<id>` of the provision that sets it. */
   getCitation(): string {
     return this._ref.citation;
+  }
+
+  /** The provision's reference (law title, id, version, text). */
+  getRef(): ProvisionRef {
+    return this._ref;
   }
 
   /** The provision's id — `S.1`. */
@@ -154,7 +161,7 @@ export class AwardClause {
     return this._ref.citation;
   }
 
-  /** The provision's reference (law title, id, version). */
+  /** The provision's reference (law title, id, version, text). */
   getRef(): ProvisionRef {
     return this._ref;
   }
@@ -238,7 +245,7 @@ export class ScheduleEntry {
     return this._ref.citation;
   }
 
-  /** The provision's reference (law title, id, version). */
+  /** The provision's reference (law title, id, version, text). */
   getRef(): ProvisionRef {
     return this._ref;
   }
@@ -301,7 +308,7 @@ export class CountingMethod {
     return this._ref.citation;
   }
 
-  /** The provision's reference (law title, id, version). */
+  /** The provision's reference (law title, id, version, text). */
   getRef(): ProvisionRef {
     return this._ref;
   }

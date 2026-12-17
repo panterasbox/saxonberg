@@ -2883,36 +2883,6 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/server/src/mud/lib/standing/ConsumerEvent.ts",
-    "index": 0,
-    "className": "ConsumerEvent",
-    "persistentFields": [
-      "subject",
-      "bucket",
-      "kind",
-      "at",
-      "realAt"
-    ],
-    "fieldMarshallers": {},
-    "instructionFields": [],
-    "stackIdentityFields": []
-  },
-  {
-    "file": "packages/server/src/mud/lib/standing/ConsumerStanding.ts",
-    "index": 0,
-    "className": "ConsumerStanding",
-    "persistentFields": [
-      "subject",
-      "scope",
-      "value",
-      "recomputedAt",
-      "recomputedRealAt"
-    ],
-    "fieldMarshallers": {},
-    "instructionFields": [],
-    "stackIdentityFields": []
-  },
-  {
     "file": "packages/server/src/mud/lib/standing/Position.ts",
     "index": 0,
     "className": "Position",

@@ -21,7 +21,7 @@
  *
  * ⚠ **And the index is never authoritative.** Every one of these
  * collections is itself a derived cache over an append-only log
- * (`bank_ledger`, `renown_events`, `consumer_events`): dropping the
+ * (`bank_ledger`, `renown_events`): dropping the
  * collection and replaying the log reproduces it exactly. This index is
  * therefore a cache over a cache, and that is why a cold read returning
  * the neutral value is correct rather than alarming.

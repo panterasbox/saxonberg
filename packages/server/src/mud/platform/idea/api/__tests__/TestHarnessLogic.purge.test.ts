@@ -122,7 +122,7 @@ describe('testharness purge', () => {
 
   it('never deletes from an append-only ledger', async () => {
     await TestHarnessApi.purgeTestLitter();
-    const ledgers = [Collections.BankLedger, Collections.RenownEvents, Collections.ConsumerEvents];
+    const ledgers = [Collections.BankLedger, Collections.RenownEvents, Collections.StandingLedger];
     expect(deleted.some((d) => (ledgers as string[]).includes(d.collection))).toBe(false);
   });
 });

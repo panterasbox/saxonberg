@@ -813,6 +813,40 @@ literals, listed above) in W4.
 - **Build decision W0-11 — `LawCatalogue` declares no `boundaryRole`**: nothing sandboxed reads it in W0, and the
   commons ceiling stays 46.
 
+**Build decisions (W1)**
+
+- **Build decision W1-1 — the dispatch lock stays on a boot-list singleton.** `ConsumerStandings` is deleted, but
+  `LaborStandings` is kept (stripped to `LaborLogic.lockDispatchEvent`): the lock needs the event registry, which
+  stands in the manifest AFTER the Apis' declared needs, so `StandingApi`'s need cannot claim it.
+- **Build decision W1-2 — `once` is keyed by the fact's act, `<kind>:<account>`** (`first-arrival:account:<id>`), held
+  in the fold's paid set `<rule>|<act>` and rebuilt by a refold. Keying on the holder would pay a re-designated Compact
+  character a second membership. The line's holder is the account's Compact character at the time; every chamber's
+  account figure sums ALL the account's characters' lines, so nothing moves on a re-designation (`regrant` retired).
+- **Build decision W1-3 — the fading sum** keeps `Σ centi × 2^((at − T0)/H)` per `<stock>|<holder>` with each line's
+  `[at, centi]` beside it, re-summed if the law changes `H`. A reversal fades from the line it reverses (they cancel
+  exactly). Absent `standing.halfLifeSeconds`, nothing fades; absent a chamber's `standing.bands.*`, every figure
+  reads `dormant` (D4: no code default).
+- **Build decision W1-4 — `standing` reads through one Api read, `StandingApi.readout()`** (self-only, built on
+  `standingForHost` ×3, so `standing`, `score` and the shelf cannot disagree), replacing `fundLine` — the logic lays the
+  columns out and splits Play into membership and places; the controller only words rows (`standing-play`,
+  `standing-chamber`, `standing-shown-on`, `standing-unresolved`). Make/Play print whole units, Fund to the cent.
+- **Build decision W1-5 — `standing --ledger`** lists every chamber newest first: Make and Play in the transcript's
+  columns (`#p-1101  12-21  membership  +10  Standing Act — first arrival · never fades`), Fund in its shipped words
+  with the new `#f-` reference; the capital heading prints only for `--chamber fund`. Refs carry the chamber letter
+  everywhere (`#f-0002`, `#m-0002`); `lineNumberOf` takes `#m-0007`, `#0007`, `7`.
+- **Build decision W1-6 — `standing terms make|play`** prints the Compact law's own provisions for that chamber
+  (parameters keyed `standing.<chamber>.*`, its band ladder, the half-life, Make's week; awards in that chamber; Play's
+  Schedule C), placeholders filled from the law, each as `<text> (Standing Act <id>)`; `TermsPage.state` gains `law`.
+  `ProvisionRef` carries the provision's `text`; `LawParameter.getRef()`.
+- **Build decision W1-7 — the subcommands' chamber argument is named `which`** (`terms`, `post`, `withdraw`, `award`):
+  a verb option `--chamber` and a subcommand arg `chamber` collide in the view loader. The typed words are unchanged.
+- **Build decision W1-8 — Play on the shelf and the roster follows Make**: `playStanding` is `{elsewhere: true}` on a
+  non-Compact body; the roster carries `playStanding` on the Compact character's entry only (the client says where it
+  is shown on the others). `score` omits Play there and says *"Play, Make and Fund are your account's — …"*.
+- **Build decision W1-9 — `labor.decayHalfLife` retired** with `participation.*` (the half-life is the law's
+  `standing.halfLifeSeconds`); `labor.bucketSeconds` stays (S.1). `StandingApi.rollOf` reads each account's roll-up
+  (a staged figure first).
+
 ---
 
 ## ⭐⭐ Host placement
@@ -918,6 +952,19 @@ labor.bucketSeconds 300` refused citing `standing-act/S.1`; a guild's law moves 
 `fact` with `first-arrival` (membership 10, never fading); `keeps('play')` refused; the standing half of § Retired;
 bare `standing`, `--ledger --chamber`, `terms [chamber]`, `lines --chamber`; `score`, the shelf, the roster.
 **Accept:** a fold replayed from the ledger equals the live fold; nine band words. Drive 1.
+
+> ✅ **W1 done (2026-12-16).** Make and Play are standing-ledger lines folded with Fund's (fading at S.2, membership and
+> Fund never); `StandingApi.fact` pays membership (B.4) once per account on first arrival; `STOCK_LEVEL` is `account`
+> for all three; `keeps('play')` is refused (`standing-play-no-office`); the consumer/labor aggregates, `CreditRouting`,
+> `participation.*` and the grant are gone (their deletions landed early, swept into `05ea9ef8ec`). Bare `standing`,
+> `--ledger [--chamber]`, `terms [chamber]`, `lines --chamber`, `score`, the shelf and the roster read the one fold
+> (Build decisions W1-1…9). Proved: a replayed fold equals the live one; nine band words. Surprised by: the lock could
+> not ride the Api's need (boot order), and `--chamber` collided with the subcommands' `chamber` arg. ⚠ **Product
+> gaps (not invented, worded minimally and flagged):** the empty `--ledger --chamber play` line, the unresolved-body
+> `standing` line, and the line form/heading of `standing terms make|play` are not in the transcript. ⚠ **Owed:**
+> `db-performance.wire` still measures the retired participation log (W5's bucket reshapes it); `capital-faucet`,
+> `capital-month`, `front-page-sources`, `privacy-holes`, `selfview` and `db-performance-walk` were edited for the new
+> lines, not run.
 
 ### W2 — Play earns · ~6 h · D16–D19, D23
 

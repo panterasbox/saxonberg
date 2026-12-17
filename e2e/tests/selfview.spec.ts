@@ -36,7 +36,7 @@ test('`standing` reports the go-live baseline for a fresh avatar', async ({
     await sendUntil(
       page,
       'standing',
-      page.getByText(/Play: the grant only/).first()
+      page.getByText(/These are shown on .+, your Compact character\./).first()
     );
   } finally {
     await close();

@@ -5,8 +5,10 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import StandingLine, { CHARTER_MATCH_HOLDER, PRIME_HOLDER } from '../../../lib/standing/StandingLine';
-import { Band, DEFAULT_BAND_THRESHOLDS } from '../../../lib/standing/Band';
-import type { BandName, BandThreshold } from '../../../lib/standing/Band';
+import { Band } from '../../../lib/standing/Band';
+import type { BandThreshold } from '../../../lib/standing/Band';
+import type LawCatalogue from '../catalogue/LawCatalogue';
+import type { AwardClause, ProvisionRef } from '../../../lib/governance/Law';
 import { InfluenceStanding } from '../../../lib/standing/InfluenceStanding';
 import { CHAMBER_OF_STOCK, STOCK_OF_CHAMBER } from '../../../lib/standing/InfluenceStanding';
 import type { Chamber, Stock } from '../../../lib/standing/InfluenceStanding';
@@ -27,7 +29,8 @@ import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import type LedgerStandings from '../standings/LedgerStandings';
 import { LedgerFold } from '../standings/LedgerStandings';
 import type { StandingLineFields } from '../../../lib/standing/StandingLine';
-import type { StandingAnswer, FundGift, TermsPage } from '../../../api/standing';
+import type { StandingAnswer, FundGift, TermsPage, StandingFact, StandingFactKind, PlayParts, ChamberFigure } from '../../../api/standing';
+import type { BandName } from '../../../lib/standing/Band';
 import type { CapitalOutcome } from '../../../lib/standing/StandingLine';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -73,17 +76,57 @@ function active(): boolean {
   return PersistApi.isConnected();
 }
 
-/** The band cutoffs from AppSettings (stock-agnostic), or the fallback. */
-function bandThresholds(): readonly BandThreshold[] {
+/** Where the one reader of law stands (standing plan N2). */
+const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
+
+/** The one reader of law, stood up on first use (imported on use: the document layer it stands on loads later). */
+async function laws(): Promise<LawCatalogue> {
+  const { default: Catalogue } = await import('../catalogue/LawCatalogue');
+  return StuffApi.singletonSync(LAW_CATALOGUE, () => new Catalogue());
+}
+
+/** A setting the law projects, or null before settings warm or where no law sets it (D4). */
+function lawSetting(key: string): string | null {
   try {
-    const raw = AppApi.setting(AppSettingKeys.influenceBandThresholds);
-    if (!raw) return DEFAULT_BAND_THRESHOLDS;
-    const parsed = JSON.parse(raw) as BandThreshold[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_BAND_THRESHOLDS;
+    return AppApi.setting(key) ?? null;
   } catch {
-    // @quiet a malformed band setting falls back to the shared default bands, as every stock's reader does
-    return DEFAULT_BAND_THRESHOLDS;
+    // @quiet settings not warmed (a unit test, pre-boot): no law read yet, so nothing fades and no ladder bands
+    return null;
   }
+}
+
+/**
+ * The half-life of Make and Play, in seconds (Standing Act S.2). Absent law
+ * — nothing fades (D4: no code default).
+ */
+function halfLifeS(): number {
+  const n = Number(lawSetting(AppSettingKeys.standingHalfLifeSeconds));
+  return Number.isFinite(n) && n > 0 ? n : Number.POSITIVE_INFINITY;
+}
+
+/** Each chamber's ladder key (Standing Act S.3). */
+const BANDS_KEY: Readonly<Record<Stock, string>> = {
+  consumer: AppSettingKeys.standingBandsPlay,
+  labor: AppSettingKeys.standingBandsMake,
+  capital: AppSettingKeys.standingBandsFund,
+};
+
+/** A chamber's ladder from the law (Standing Act S.3); absent law — none, so every figure reads dormant (D4). */
+function bandsOf(stock: Stock): readonly BandThreshold[] {
+  const raw = lawSetting(BANDS_KEY[stock]);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as BandThreshold[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    // @quiet a ladder the law wrote that is not JSON bands nothing; the law's own parse names it at projection
+    return [];
+  }
+}
+
+/** The one band reader (D22): a chamber's figure on its own ladder. */
+function bandFor(stock: Stock, scalar: number): Band {
+  return Band.fromScalar(scalar, bandsOf(stock));
 }
 
 /** Centi-units → units. */
@@ -91,29 +134,24 @@ function unitsOf(centi: number): number {
   return centi / 100;
 }
 
-function standingOfImpl(subject: string): InfluenceStanding {
+/** A subject's figure in `stock`, from the fold, now. */
+function standingOfImpl(subject: string, stock: Stock): InfluenceStanding {
   const fold = foldOrNull();
-  const scalar = fold ? unitsOf(fold.weightedForSubject(subject, 'capital')) : 0;
-  return new InfluenceStanding(subject, 'capital', scalar, Band.fromScalar(scalar, bandThresholds()));
+  const scalar = fold ? unitsOf(fold.weightedForSubject(subject, stock, Date.now(), halfLifeS())) : 0;
+  return new InfluenceStanding(subject, stock, scalar, bandFor(stock, scalar));
 }
 
-/** An account's roll-up: the members' figures summed (only its Compact subject holds any). */
-function standingForAccountImpl(subject: string, members: readonly string[]): InfluenceStanding {
+/** An account's roll-up in `stock`: its characters' figures summed (D21 — one ledger for three chambers). */
+function standingForAccountImpl(subject: string, members: readonly string[], stock: Stock): InfluenceStanding {
   const fold = foldOrNull();
   let centi = 0;
-  if (fold) for (const m of members) centi += fold.weightedForSubject(m, 'capital');
+  if (fold) {
+    const now = Date.now();
+    const h = halfLifeS();
+    for (const m of members) centi += fold.weightedForSubject(m, stock, now, h);
+  }
   const scalar = unitsOf(centi);
-  return new InfluenceStanding(subject, 'capital', scalar, Band.fromScalar(scalar, bandThresholds()));
-}
-
-/** A stock's earned figure plus the ledger's awards in that chamber, banded again. */
-function withAwardsImpl(base: InfluenceStanding, members: readonly string[], stock: Stock): InfluenceStanding {
-  const fold = foldOrNull();
-  let centi = 0;
-  if (fold) for (const m of members) centi += fold.weightedForSubject(m, stock);
-  if (centi === 0) return base;
-  const scalar = base.scalar + unitsOf(centi);
-  return new InfluenceStanding(base.subject, stock, scalar, Band.fromScalar(scalar, bandThresholds()));
+  return new InfluenceStanding(subject, stock, scalar, bandFor(stock, scalar));
 }
 
 // ─────────────────────────── identities ───────────────────────────
@@ -247,6 +285,9 @@ async function seatKeeping(chamber: Chamber): Promise<string | null> {
  * itself: it is never asked about anyone else.
  */
 async function keeps(chamber: Chamber): Promise<string | null> {
+  // ⭐ Play has no office (Standing Act 1.7, P23): whatever an office row
+  // says, no seat keeps it — only the court reverses a Play line.
+  if (chamber === 'play') return null;
   const actor = actingStuff();
   if (!actor) return null;
   const seat = await seatKeeping(chamber);
@@ -271,7 +312,7 @@ async function writeLine(fold: LedgerFold, fields: Omit<StandingLineFields, 'n' 
   const n = Math.max(fold.lastN, await StandingLine.lastNumber()) + 1;
   const line = StandingLine.of({ ...rest, n, day: stampOf(rest.at, zoneOf(fold, zone)).day });
   await line.save();
-  foldLine(fold, line);
+  foldLine(fold, line, halfLifeS());
   if (zone) fold.zone = zone;
   if (line.holder !== undefined && !fold.answers.has(line.holder)) {
     fold.answers.set(line.holder, await answerOf(line.holder));
@@ -316,9 +357,11 @@ function termsRefusal(chamber: string): StandingAnswer | null {
     : refused('standing-no-chamber', { chamber });
 }
 
-async function termsImpl(chamber: string): Promise<TermsPage | Extract<StandingAnswer, { ok: false }>> {
-  const no = termsRefusal(chamber);
-  if (no && !no.ok) return no;
+async function termsImpl(chamberWord: string): Promise<TermsPage | Extract<StandingAnswer, { ok: false }>> {
+  const chamber = chamberOf(chamberWord);
+  if (chamber === null) return { ok: false, reason: 'standing-no-chamber', facts: { chamber: chamberWord } };
+  // Make's and Play's terms are the law's own provisions (W1); Fund's the posted capital terms.
+  if (chamber !== 'fund') return lawTermsImpl(chamber);
   const fold = foldOrNull();
   const draft = await readDraft();
   const state = fold?.terms ?? { state: 'draft' as const };
@@ -557,9 +600,9 @@ async function actingAccount(): Promise<User | null> {
   return null;
 }
 
-/** A line's id as the ledger prints it (`#1031`, `#0001`). */
-function refOf(n: number): string {
-  return `#${String(n).padStart(4, '0')}`;
+/** A line's id as the ledger prints it: its chamber's letter and its number (`#f-1031`, `#m-0007`, `#p-0001`; D22). */
+function refOf(n: number, stock: Stock): string {
+  return `#${CHAMBER_OF_STOCK[stock][0]}-${String(n).padStart(4, '0')}`;
 }
 
 /** Centi-units as units (`2.49 units`, `1.00 unit`, `−2.49 units`). */
@@ -580,7 +623,7 @@ async function nameOfHolder(fold: LedgerFold, holder: string | undefined, displa
 
 /** One ledger line in the terms' words. */
 async function wordLine(fold: LedgerFold, line: StandingLine, byN: Map<number, StandingLine>): Promise<string> {
-  const head = `${refOf(line.n)}  ${line.day}`;
+  const head = `${refOf(line.n, line.stock ?? 'capital')}  ${line.day}`;
   const units = line.units ?? 0;
   switch (line.kind) {
     case 'gift': {
@@ -595,7 +638,7 @@ async function wordLine(fold: LedgerFold, line: StandingLine, byN: Map<number, S
       const gift = line.cites !== undefined ? byN.get(line.cites) : undefined;
       const who = gift ? await nameOfHolder(fold, gift.holder, gift.display) : 'a supporter';
       const what = gift?.label ?? 'gift';
-      return `${head}  matched: ${who}'s ${what} (${line.cites !== undefined ? refOf(line.cites) : '?'}), founding charter term 3 → ${unitWords(units)}`;
+      return `${head}  matched: ${who}'s ${what} (${line.cites !== undefined ? refOf(line.cites, 'capital') : '?'}), founding charter term 3 → ${unitWords(units)}`;
     }
     case 'award': {
       const office = line.by?.seat ? await CompactApi.seatWords(line.by.seat) : 'an office';
@@ -606,7 +649,7 @@ async function wordLine(fold: LedgerFold, line: StandingLine, byN: Map<number, S
     case 'reversal': {
       const filed = line.by ? ', filed by the Receiver-General' : '';
       const ref = line.reference ? ` (${line.reference})` : '';
-      return `${head}  reversal of ${line.cites !== undefined ? refOf(line.cites) : '?'}: ${line.reason ?? 'reversed'}${ref}${filed} → ${unitWords(units)}`;
+      return `${head}  reversal of ${line.cites !== undefined ? refOf(line.cites, line.stock ?? 'capital') : '?'}: ${line.reason ?? 'reversed'}${ref}${filed} → ${unitWords(units)}`;
     }
     default:
       return `${head}  ${line.kind}`;
@@ -616,22 +659,17 @@ async function wordLine(fold: LedgerFold, line: StandingLine, byN: Map<number, S
 /** The holders the acting account answers for: its linked identities, and the charter's match when it receives it. */
 async function holdersOfAccount(user: User): Promise<string[]> {
   const holders = await identitiesOf(user);
-  // Awards are held by the account's Compact character (ruling 16).
+  // Make and Play lines are held by the account's characters (ruling 16):
+  // its Compact character's, and every other's (D21 — the account's).
   const compact = subjectOfUser(user);
   if (compact) holders.push(compact);
+  for (const id of user.playerIds ?? []) {
+    const subject = `${AVATAR_IDENTITY_PREFIX}${id}`;
+    if (subject !== compact) holders.push(subject);
+  }
   const beneficiary = await CompactApi.charterBeneficiary();
   if (beneficiary && beneficiary.userId === String(user._id ?? '')) holders.push(CHARTER_MATCH_HOLDER);
   return holders;
-}
-
-/** The five-step bar a band reads as. */
-const BAND_ORDER = ['dormant', 'nascent', 'familiar', 'established', 'pillar'] as const;
-
-/** The Fund line: its band as a bar, and its alpha units (the requirements' transcript). */
-function fundLineImpl(units: number, band: BandName): string {
-  const filled = units > 0 ? BAND_ORDER.indexOf(band) + 1 : 0;
-  const bar = '▮'.repeat(filled) + '▯'.repeat(BAND_ORDER.length - filled);
-  return `Fund (capital): ${bar} alpha — ${units.toFixed(2)} units (it votes now; after Ratification, see \`standing terms\`).`;
 }
 
 const LEDGER_HEAD = [
@@ -639,31 +677,256 @@ const LEDGER_HEAD = [
   'that is decided at Ratification. Your gift and your founding-supporter mark are permanent.',
 ];
 
-async function ledgerImpl(which: 'ledger' | 'held'): Promise<string[]> {
+/** What each fact the law pays for is called on a line (the requirements' names). */
+const FACT_LABEL: Readonly<Record<StandingFactKind, string>> = {
+  'first-arrival': 'membership',
+};
+
+/** A law's title as a line cites it — *Standing Act*. */
+function shortTitle(title: string): string {
+  return title.replace(/^The\s+/, '');
+}
+
+/** Signed units as a Make or Play line prints them (`+10`, `−2.5`). */
+function signedUnits(centi: number): string {
+  const abs = Math.abs(centi) / 100;
+  const words = Number.isInteger(abs) ? String(abs) : String(Number(abs.toFixed(2)));
+  return `${centi < 0 ? '−' : '+'}${words}`;
+}
+
+/** The award clause a line was paid under (its citation and, for a fact, its trigger), or null. */
+function clauseOf(clauses: readonly AwardClause[], line: StandingLine): AwardClause | null {
+  return clauses.find((c) => c.getCitation() === line.rule) ?? null;
+}
+
+/** A Make or Play line's columns: id · date · what · units · why (the requirements' transcript). */
+async function columnsOf(line: StandingLine, clauses: readonly AwardClause[]): Promise<string[]> {
+  const stock = line.stock ?? 'capital';
+  const date = line.day.slice(5);
+  const units = signedUnits(line.units ?? 0);
+  const clause = clauseOf(clauses, line);
+  if (line.kind === 'award' && clause) {
+    const trigger = clause.getTrigger() as StandingFactKind;
+    const label = FACT_LABEL[trigger] ?? clause.getRef().provision;
+    const fact = trigger.replace(/-/g, ' ');
+    const why = `${shortTitle(clause.getRef().title)} — ${fact}${line.fades === false ? ' · never fades' : ''}`;
+    return [refOf(line.n, stock), date, label, units, why];
+  }
+  if (line.kind === 'award') {
+    const office = line.by?.seat ? await CompactApi.seatWords(line.by.seat) : 'an office';
+    return [refOf(line.n, stock), date, 'merit award', units, `"${line.reason ?? ''}" · ${office}`];
+  }
+  if (line.kind === 'reversal') {
+    const of = line.cites !== undefined ? refOf(line.cites, stock) : '?';
+    return [refOf(line.n, stock), date, `reversal of ${of}`, units, line.reason ?? ''];
+  }
+  return [refOf(line.n, stock), date, line.kind, units, ''];
+}
+
+/** Rows of columns, each column padded to its widest cell (two spaces between). */
+function tabulate(rows: readonly string[][]): string[] {
+  const widths: number[] = [];
+  for (const row of rows) row.forEach((cell, i) => (widths[i] = Math.max(widths[i] ?? 0, cell.length)));
+  return rows.map((row) =>
+    row
+      .map((cell, i) => (i === row.length - 1 ? cell : cell.padEnd((widths[i] ?? 0) + 2)))
+      .join('')
+      .trimEnd(),
+  );
+}
+
+/** Is the line one a ledger lists (not a terms act; a gift only when minted)? */
+function listed(l: StandingLine): boolean {
+  return l.kind === 'gift' ? l.outcome === 'minted' : l.kind !== 'post' && l.kind !== 'withdraw' && l.kind !== 'close';
+}
+
+/**
+ * The acting person's own lines (`standing --ledger [--chamber]`), newest
+ * first, every chamber — or one; `held`, Fund's gifts that earn nothing.
+ * Make and Play lines in columns; Fund's in its terms' words (D20, D22).
+ */
+async function ledgerImpl(which: 'ledger' | 'held', chamberWord?: string): Promise<StandingAnswer> {
+  const chamber = chamberWord === undefined ? null : chamberOf(chamberWord);
+  if (chamberWord !== undefined && chamber === null) return refused('standing-no-chamber', { chamber: chamberWord });
   const fold = foldOrNull();
   const user = await actingAccount();
   const lines = fold && user && active() ? await StandingLine.ofHolders(await holdersOfAccount(user)) : [];
-  const counted = lines.filter((l) => (l.kind === 'gift' ? l.outcome === 'minted' : l.kind !== 'post' && l.kind !== 'withdraw'));
-  const held = lines.filter((l) => l.kind === 'gift' && l.outcome !== 'minted');
   if (which === 'held') {
-    if (held.length === 0) return ["Nothing held — your linked accounts' support is all counted."];
-    return Promise.all(held.map((l) => wordLine(fold!, l, new Map())));
+    const held = lines.filter((l) => l.kind === 'gift' && l.outcome !== 'minted');
+    if (held.length === 0) return { ok: true, lines: ["Nothing held — your linked accounts' support is all counted."] };
+    return { ok: true, lines: await Promise.all(held.map((l) => wordLine(fold!, l, new Map()))) };
+  }
+  const stocks: Stock[] = chamber ? [STOCK_OF_CHAMBER[chamber]] : ['consumer', 'labor', 'capital'];
+  const counted = lines.filter((l) => listed(l) && stocks.includes(l.stock ?? 'capital')).sort((a, b) => b.n - a.n);
+  if (counted.length === 0) {
+    if (chamber === 'fund') {
+      return { ok: true, lines: ["No capital yet. Support given while the stream is live, from an account you've linked, counts here."] };
+    }
+    return refused('standing-ledger-empty', { chamber: chamber ?? 'make' });
   }
   const cited = await Promise.all(
     [...new Set(counted.map((l) => l.cites).filter((n): n is number => n !== undefined))].map((n) => StandingLine.numbered(n)),
   );
   const byN = new Map(cited.filter((l): l is StandingLine => l !== null).map((l) => [l.n, l]));
-  // Fund's lines under the terms' heading; another chamber's awards under their own (one standing).
-  const fund = counted.filter((l) => (l.stock ?? 'capital') === 'capital');
-  const awards = counted.filter((l) => (l.stock ?? 'capital') !== 'capital');
-  const out: string[] = fund.length === 0
-    ? ["No capital yet. Support given while the stream is live, from an account you've linked, counts here."]
-    : [...LEDGER_HEAD, ...(await Promise.all(fund.map((l) => wordLine(fold!, l, byN))))];
-  if (awards.length > 0) {
-    out.push('Merit awards — standing an office awarded you, and its corrections:');
-    out.push(...(await Promise.all(awards.map((l) => wordLine(fold!, l, byN)))));
+  // Make and Play in columns (one table), Fund in its own words — kept in order, newest first.
+  const table = counted.filter((l) => (l.stock ?? 'capital') !== 'capital');
+  const clauses = table.some((l) => l.rule !== undefined) ? await (await laws()).awards() : [];
+  const rows = tabulate(await Promise.all(table.map((l) => columnsOf(l, clauses))));
+  const rowOf = new Map(table.map((l, i) => [l.n, rows[i] ?? '']));
+  const out: string[] = chamber === 'fund' ? [...LEDGER_HEAD] : [];
+  for (const l of counted) out.push(rowOf.get(l.n) ?? (await wordLine(fold!, l, byN)));
+  return { ok: true, lines: out };
+}
+
+// ─────────────────────────── facts the law pays for (D12) ───────────────────────────
+
+/**
+ * ⭐ A fact the law pays for (D12): every award clause whose trigger is the
+ * fact's kind writes one `award` line — its `rule` the clause, its `act` the
+ * fact — held by `subject` (the account's Compact character). A clause that
+ * pays `once` pays once per act, ever (the fold's paid set, checked inside
+ * the one writer); a `fades: false` clause's line never fades. Absent law —
+ * nothing is paid (D4). Answers how many lines it wrote.
+ */
+async function factImpl(fact: StandingFact): Promise<number> {
+  const fold = foldOrNull();
+  if (!fold || !active()) return 0;
+  const clauses = await (await laws()).awards(fact.kind);
+  if (clauses.length === 0) return 0;
+  const act = `${fact.kind}:${fact.account}`;
+  return serially(async () => {
+    let wrote = 0;
+    for (const clause of clauses) {
+      const amount = clause.getAmount();
+      const chamber = chamberOf(clause.getChamber());
+      if (amount === null || !(amount > 0) || chamber === null || chamber === 'fund') continue;
+      if (clause.isOnce() && fold.paid.has(`${clause.getCitation()}|${act}`)) continue;
+      await writeLine(fold, {
+        stock: STOCK_OF_CHAMBER[chamber],
+        at: Date.now(),
+        kind: 'award',
+        holder: fact.subject,
+        units: Math.round(amount * 100),
+        rule: clause.getCitation(),
+        act,
+        ...(clause.fades() ? {} : { fades: false }),
+      });
+      wrote += 1;
+    }
+    return wrote;
+  });
+}
+
+/**
+ * What an account's Play is made of, now (`standing`'s Play line): its
+ * membership, and what its milestones still count — each decayed as the fold
+ * decays it (D21). Read off the account's own lines.
+ */
+async function playPartsImpl(members: readonly string[]): Promise<PlayParts> {
+  if (!active() || members.length === 0) return { membership: 0, places: 0 };
+  const clauses = await (await laws()).awards();
+  const triggerOf = new Map(clauses.map((c) => [c.getCitation(), c.getTrigger()]));
+  const now = Date.now();
+  const h = halfLifeS();
+  const lines = (await StandingLine.ofHolders(members)).filter((l) => l.stock === 'consumer' && l.kind === 'award');
+  let membership = 0;
+  let places = 0;
+  for (const l of lines) {
+    const trigger = l.rule !== undefined ? triggerOf.get(l.rule) : undefined;
+    const centi = l.units ?? 0;
+    const worth = l.fades === false || !Number.isFinite(h) ? centi : centi * Math.pow(2, -(now - l.at) / 1000 / h);
+    if (trigger === 'first-arrival') membership += worth;
+    else if (trigger === 'first-walk') places += worth;
   }
-  return out;
+  return { membership: Math.round(unitsOf(membership)), places: Math.round(unitsOf(places)) };
+}
+
+/** A chamber as `standing` names it. */
+const CHAMBER_NAME: Readonly<Record<Chamber, string>> = { play: 'Play', make: 'Make', fund: 'Fund' };
+
+/**
+ * `standing`'s three figures in columns — the chamber, its band, its units
+ * — each column as wide as its widest (the requirements' transcript: `Play
+ * emerging  12`). Make and Play print whole units (they fade continuously),
+ * Fund to the cent.
+ */
+function laidOutImpl(figures: ReadonlyArray<{ chamber: Chamber; band: BandName; units: number }>): ChamberFigure[] {
+  const cells = figures.map((f) => [
+    CHAMBER_NAME[f.chamber],
+    f.band,
+    f.chamber === 'fund' ? String(Number(f.units.toFixed(2))) : String(Math.round(f.units)),
+  ]);
+  const name = Math.max(0, ...cells.map((c) => c[0]!.length)) + 3;
+  const band = Math.max(0, ...cells.map((c) => c[1]!.length)) + 2;
+  const units = Math.max(0, ...cells.map((c) => c[2]!.length));
+  return figures.map((f, i) => {
+    const [n, b, u] = cells[i]!;
+    return { ...f, figures: `${n!.padEnd(name)}${b!.padEnd(band)}${u!.padStart(units)}` };
+  });
+}
+
+// ─────────────────────────── a chamber's terms in law (Make, Play) ───────────────────────────
+
+/** Does a parameter key belong to `chamber`'s terms? */
+function termsKey(chamber: 'make' | 'play', key: string): boolean {
+  return (
+    key.startsWith(`standing.${chamber}.`) ||
+    key === `standing.bands.${chamber}` ||
+    key === AppSettingKeys.standingHalfLifeSeconds ||
+    (chamber === 'make' && key === AppSettingKeys.standingWeekOpens)
+  );
+}
+
+/** A law value as a provision's sentence says it. */
+function valueWords(value: unknown): string {
+  if (Array.isArray(value)) {
+    return value
+      .map((v) => {
+        const band = v as { name?: unknown; min?: unknown };
+        return typeof band.name === 'string' && typeof band.min === 'number' ? `${band.name} ${band.min}` : valueWords(v);
+      })
+      .join(', ');
+  }
+  if (value !== null && typeof value === 'object') {
+    const w = value as { day?: unknown; hour?: unknown; zone?: unknown };
+    if (typeof w.day === 'string' && typeof w.hour === 'number' && typeof w.zone === 'string') {
+      return `${w.day.charAt(0).toUpperCase()}${w.day.slice(1)} at ${String(w.hour).padStart(2, '0')}:00 (${w.zone})`;
+    }
+    return Object.entries(value as Record<string, unknown>).map(([k, v]) => `${k} ${valueWords(v)}`).join(', ');
+  }
+  return String(value);
+}
+
+/**
+ * Make's or Play's terms (`standing terms make|play`): every provision of the
+ * Compact's law that sets that chamber's numbers, pays it or schedules it,
+ * in the law's own words with its numbers filled in, each citing its
+ * provision. Fund's terms are the posted capital terms (`termsImpl`).
+ */
+async function lawTermsImpl(chamber: 'make' | 'play'): Promise<TermsPage | Extract<StandingAnswer, { ok: false }>> {
+  const catalogue = await laws();
+  const params = await catalogue.parameters();
+  const valueOf = new Map(params.map((p) => [p.getKey(), p.getValue()]));
+  const byCitation = new Map<string, { ref: ProvisionRef; fill: Record<string, unknown> }>();
+  const add = (ref: ProvisionRef, fill: Record<string, unknown>): void => {
+    if (!byCitation.has(ref.citation) && ref.text !== '') byCitation.set(ref.citation, { ref, fill });
+  };
+  for (const p of params) if (termsKey(chamber, p.getKey())) add(p.getRef(), {});
+  for (const a of await catalogue.awards()) {
+    if (a.getChamber() === chamber) add(a.getRef(), { amount: a.getAmount(), cap: a.getCap(), ceiling: a.getCeiling() });
+  }
+  if (chamber === 'play') {
+    for (const e of await catalogue.schedule()) add(e.getRef(), { amount: e.getAmount(), cap: e.getCap() });
+  }
+  if (byCitation.size === 0) return { ok: false, reason: 'standing-no-terms', facts: { chamber } };
+  const lines = [...byCitation.values()].map(({ ref, fill }) => {
+    const text = ref.text.replace(/\{([A-Za-z0-9_.-]+)\}/g, (whole, key: string) => {
+      const v = key in fill ? fill[key] : valueOf.get(key);
+      return v === undefined || v === null ? whole : valueWords(v);
+    });
+    return `${text} (${shortTitle(ref.title)} ${ref.provision})`;
+  });
+  return { ok: true, state: 'law', heading: '', tickerLine: '', pages: lines };
 }
 
 // ─────────────────────────── the deed (D12) ───────────────────────────
@@ -698,9 +961,9 @@ async function grantDeed(fold: LedgerFold, subject: string): Promise<void> {
 /** A service's name as a line prints it. */
 const SERVICE_WORDS: Record<string, string> = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick' };
 
-/** `#1031` or `1031` → 1031, else null. */
+/** `#m-0007`, `#0007` or `7` → 7, else null (D22). */
 function lineNumberOf(word: string): number | null {
-  const m = /^#?0*(\d+)$/.exec(word.trim());
+  const m = /^#?(?:[pmf]-)?0*(\d+)$/i.exec(word.trim());
   return m ? Number(m[1]) : null;
 }
 
@@ -708,7 +971,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
   const actor = actingStuff();
   // Not a keeper of any chamber: refused before a line is looked up (nothing
   // about the ledger is told to someone with no seat over it).
-  if (!actor || !(await keeps('fund') ?? await keeps('make') ?? await keeps('play'))) {
+  if (!actor || !(await keeps('fund') ?? await keeps('make'))) {
     return refused('standing-reverse-not-seat');
   }
   const fold = foldOrNull();
@@ -717,6 +980,8 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
   return serially(async () => {
     const line = await StandingLine.numbered(n);
     if (!line) return refused('standing-no-line', { line: n });
+    // ⭐ Only the court reverses a Play line (P23).
+    if (line.stock === 'consumer') return refused('standing-play-no-office');
     // The line's chamber's office reverses it (ruling 15).
     const seat = await keeps(CHAMBER_OF_STOCK[line.stock ?? 'capital']);
     if (!seat) return refused('standing-reverse-not-seat');
@@ -764,7 +1029,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
     return {
       ok: true,
       lines: [
-        `Reversed: ${unitWords(reversal.units ?? 0)} from ${who}'s line ${refOf(n)} of ${line.day} (${service} reference ${reference}).`,
+        `Reversed: ${unitWords(reversal.units ?? 0)} from ${who}'s line ${refOf(n, line.stock ?? 'capital')} of ${line.day} (${service} reference ${reference}).`,
         'Both lines stay on the ledger.',
       ],
     };
@@ -785,9 +1050,10 @@ function centiOf(word: string): number | null {
  */
 async function awardImpl(chamberWord: string, who: string, unitsWord: string, reason: string): Promise<StandingAnswer> {
   const actor = actingStuff();
-  const chamber = (['play', 'make', 'fund'] as const).find((c) => c === chamberWord);
+  const chamber = chamberOf(chamberWord);
   if (!chamber) return refused('standing-no-chamber', { chamber: chamberWord });
   if (chamber === 'fund') return refused('standing-fund-not-awarded');
+  if (chamber === 'play') return refused('standing-play-no-office');
   const seat = await keeps(chamber);
   if (!actor || !seat) return refused('standing-award-not-seat', { chamber });
   const centi = centiOf(unitsWord);
@@ -813,7 +1079,7 @@ async function awardImpl(chamberWord: string, who: string, unitsWord: string, re
     const name = body.getPresentation();
     return {
       ok: true,
-      lines: [`Awarded: ${unitWords(centi)} of ${chamberWords(chamber)} standing to ${name} (${refOf(line.n)}) — ${line.reason}.`],
+      lines: [`Awarded: ${unitWords(centi)} of ${chamberWords(chamber)} standing to ${name} (${refOf(line.n, line.stock ?? 'capital')}) — ${line.reason}.`],
     };
   });
 }
@@ -821,6 +1087,11 @@ async function awardImpl(chamberWord: string, who: string, unitsWord: string, re
 /** A chamber as a line names it. */
 function chamberWords(chamber: Chamber): string {
   return chamber === 'make' ? 'Make' : chamber === 'play' ? 'Play' : 'Fund';
+}
+
+/** A chamber a person typed (`make`, `play`, `fund`), or null — the closed word, as the view's argument is. */
+function chamberOf(word: string): Chamber | null {
+  return (['play', 'make', 'fund'] as const).find((c) => c === word) ?? null;
 }
 
 /** The holders `who` names: a character's account's linked identities, a platform handle's, or `twitch:prime`. */
@@ -849,10 +1120,16 @@ async function holdersNamed(who: string): Promise<{ holders: string[]; lines: St
   return { holders: await holdersOfAccount(user), lines: [] };
 }
 
-async function linesImpl(who: string): Promise<StandingAnswer> {
+async function linesImpl(who: string, chamberWord?: string): Promise<StandingAnswer> {
   const actor = actingStuff();
+  const asked = chamberWord === undefined ? null : chamberOf(chamberWord);
+  if (chamberWord !== undefined && asked === null) return refused('standing-no-chamber', { chamber: chamberWord });
+  // ⭐ Play has no office (P23): nobody lists a Play holder's lines.
+  if (asked === 'play') return refused('standing-play-no-office');
   const keptStocks: Stock[] = [];
-  for (const chamber of ['fund', 'make', 'play'] as const) if (await keeps(chamber)) keptStocks.push(STOCK_OF_CHAMBER[chamber]);
+  for (const chamber of asked ? [asked] : (['fund', 'make'] as const)) {
+    if (await keeps(chamber)) keptStocks.push(STOCK_OF_CHAMBER[chamber]);
+  }
   if (!actor || keptStocks.length === 0) return refused('standing-lines-not-seat');
   const fold = foldOrNull();
   if (!fold || !active()) return refused('standing-no-holder', { who });
@@ -873,7 +1150,7 @@ async function linesImpl(who: string): Promise<StandingAnswer> {
   return {
     ok: true,
     lines: [
-      `Capital lines under ${who}, newest first:`,
+      `${keptStocks.map((k) => chamberWords(CHAMBER_OF_STOCK[k])).join(' and ')} lines under ${who}, newest first:`,
       ...(await Promise.all(lines.map((l) => wordLine(fold, l, cited)))),
       `Total: ${unitWords(total)}.`,
     ],
@@ -882,8 +1159,13 @@ async function linesImpl(who: string): Promise<StandingAnswer> {
 
 // ─────────────────────────── the fold ───────────────────────────
 
-/** Fold one line into the bookkeeping (not the holder answers). */
-function foldLine(fold: LedgerFold, line: StandingLine): void {
+/**
+ * Fold one line into the bookkeeping (not the holder answers), its fading
+ * units at half-life `h` (D21): Make and Play fade from the line's own
+ * instant — a reversal from the line it reverses, so the two cancel exactly
+ * — and Fund and a `fades: false` line (membership) never fade.
+ */
+function foldLine(fold: LedgerFold, line: StandingLine, h: number): void {
   fold.lastN = Math.max(fold.lastN, line.n);
   switch (line.kind) {
     case 'post':
@@ -917,8 +1199,21 @@ function foldLine(fold: LedgerFold, line: StandingLine): void {
       }
       break;
   }
+  if (line.rule !== undefined && line.act !== undefined) fold.paid.add(`${line.rule}|${line.act}`);
   if (line.holder !== undefined && line.units !== undefined && line.units !== 0) {
-    fold.add(line.stock ?? 'capital', line.holder, line.era ?? '', line.units);
+    const stock = line.stock ?? 'capital';
+    const from =
+      line.kind === 'reversal'
+        ? (line.cites !== undefined ? fold.fadesFrom.get(line.cites) : undefined)
+        : stock !== 'capital' && line.fades !== false
+          ? line.at
+          : undefined;
+    if (from !== undefined) {
+      fold.addFading(stock, line.holder, from, line.units, h);
+      fold.fadesFrom.set(line.n, from);
+    } else {
+      fold.add(stock, line.holder, line.era ?? '', line.units);
+    }
     fold.holderOf.set(line.n, line.holder);
   }
   if (line.holder !== undefined && !fold.answers.has(line.holder)) fold.answers.set(line.holder, null);
@@ -937,14 +1232,15 @@ async function recomputeImpl(): Promise<void> {
       return;
     }
     const lines = await StandingLine.all();
+    const h = halfLifeS();
     const scratch = new LedgerFold();
-    for (const line of lines) foldLine(scratch, line);
+    for (const line of lines) foldLine(scratch, line, h);
     await readEraWeights(scratch, [...new Set(lines.map((l) => l.era).filter((e): e is string => !!e))]);
     const answers = new Map<string, string | null>();
     for (const holder of scratch.answers.keys()) answers.set(holder, await answerOf(holder));
     // The swap: synchronous from here.
     fold.clear();
-    for (const line of lines) foldLine(fold, line);
+    for (const line of lines) foldLine(fold, line, h);
     for (const [era, weight] of scratch.eraWeight) fold.eraWeight.set(era, weight);
     for (const [holder, answer] of answers) fold.answers.set(holder, answer);
     fold.warmed = true;
@@ -1007,29 +1303,44 @@ export class StandingLogic extends ApiLogic {
 
   /** See {@link StandingApi.standingOf}. */
   @CallSecurity(StandingApiCallers)
-  public standingOf(subject: string): InfluenceStanding {
+  public standingOf(subject: string, stock: Stock): InfluenceStanding {
     // A person's standing is shown by their `privacy.standing` (D8).
     AccessApi.requireShown(subject, 'standing');
-    return standingOfImpl(subject);
-  }
-
-  /** A stock's earned figure plus its ledger awards (Make's merit awards). See {@link StandingApi.standingOf}. */
-  @CallSecurity(StandingApiCallers)
-  public withAwards(base: InfluenceStanding, stock: Stock): InfluenceStanding {
-    return withAwardsImpl(base, [base.subject], stock);
-  }
-
-  /** The account roll-up's twin of {@link withAwards}. */
-  @CallSecurity(StandingApiCallers)
-  public withAwardsForAccount(base: InfluenceStanding, members: readonly string[], stock: Stock): InfluenceStanding {
-    return withAwardsImpl(base, members, stock);
+    return standingOfImpl(subject, stock);
   }
 
   /** See {@link StandingApi.standingForAccount}. */
   @CallSecurity(StandingApiCallers)
-  public standingForAccount(subject: string, members: readonly string[]): InfluenceStanding {
+  public standingForAccount(subject: string, members: readonly string[], stock: Stock): InfluenceStanding {
+    // An account's roll-up is its own (privacy-holes D8): its characters'
+    // and the system's — no single character's setting speaks for it.
     AccessApi.requireReader(members, 'standing-not-yours');
-    return standingForAccountImpl(subject, members);
+    return standingForAccountImpl(subject, members, stock);
+  }
+
+  /** The band a figure in `stock` sits in, on that chamber's own ladder (D22). */
+  @CallSecurity(StandingApiCallers)
+  public bandFor(stock: Stock, scalar: number): Band {
+    return bandFor(stock, scalar);
+  }
+
+  /** See {@link StandingApi.fact}. */
+  @CallSecurity(StandingApiCallers)
+  public async fact(fact: StandingFact): Promise<number> {
+    return factImpl(fact);
+  }
+
+  /** See {@link StandingApi.readout} — the three figures laid out in columns. */
+  @CallSecurity(StandingApiCallers)
+  public laidOut(figures: ReadonlyArray<{ chamber: Chamber; band: BandName; units: number }>): ChamberFigure[] {
+    return laidOutImpl(figures);
+  }
+
+  /** See {@link StandingApi.readout} — what an account's Play is made of. */
+  @CallSecurity(StandingApiCallers)
+  public async playParts(members: readonly string[]): Promise<PlayParts> {
+    AccessApi.requireReader(members, 'standing-not-yours');
+    return playPartsImpl(members);
   }
 
   /** See {@link StandingApi.recompute}. The standings' warm calls it directly (it runs inside the Api's need). */
@@ -1046,14 +1357,8 @@ export class StandingLogic extends ApiLogic {
 
   /** See {@link StandingApi.ledger}. */
   @CallSecurity(StandingApiCallers)
-  public async ledger(which: 'ledger' | 'held'): Promise<string[]> {
-    return ledgerImpl(which);
-  }
-
-  /** See {@link StandingApi.fundLine}. */
-  @CallSecurity(StandingApiCallers)
-  public fundLine(units: number, band: BandName): string {
-    return fundLineImpl(units, band);
+  public async ledger(which: 'ledger' | 'held', chamber?: string): Promise<StandingAnswer> {
+    return ledgerImpl(which, chamber);
   }
 
   /** See {@link StandingApi.award}. */
@@ -1070,8 +1375,8 @@ export class StandingLogic extends ApiLogic {
 
   /** See {@link StandingApi.lines}. */
   @CallSecurity(StandingApiCallers)
-  public async lines(who: string): Promise<StandingAnswer> {
-    return linesImpl(who);
+  public async lines(who: string, chamber?: string): Promise<StandingAnswer> {
+    return linesImpl(who, chamber);
   }
 
   /** See {@link StandingApi.record}. */

@@ -4,8 +4,9 @@
  * `labor_events` collection.
  *
  * A plain `Document` (not Stuff): the row IS the signal. This is the MAKE
- * faucet's substrate — the third influence stock, sibling of consumer's
- * `consumer_events` (PLAY) and the deferred capital stock (FUND).
+ * faucet's substrate. ⚠ Since standing plan W1 no standing is scored from
+ * it — every chamber is lines of the standing ledger — and W5 reshapes it
+ * into the play bucket's raw facts.
  * Production standing measures *current draw on an author's released
  * content*: when a player engages (issues a recognized command) inside a
  * zone whose covering content an author is credited for, that author earns

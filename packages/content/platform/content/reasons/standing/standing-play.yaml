@@ -1,0 +1,10 @@
+# `standing`'s Play line (the requirements' transcript): its figures, then
+# what it is made of — membership, and the milestones' Play — when it holds
+# any: "Play   emerging  12   — you hold 10 by membership, and 2 from where
+# you've been."
+facts:
+  figures: text
+  membership: number
+  places: number
+says: "{{ figures }}{% if membership > 0 %}   — you hold {{ membership }} by membership{% if places > 0 %}, and {{ places }} from where you've been{% endif %}.{% endif %}"
+topic: act.deed

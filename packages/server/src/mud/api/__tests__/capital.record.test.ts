@@ -8,7 +8,7 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { StandingApi, type FundGift } from '../standing';
+import { StandingApi, type FundGift, type StandingAnswer } from '../standing';
 import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
 import { PlayerApi } from '../player';
@@ -267,37 +267,40 @@ describe('who the match goes to (ruling 11) and Prime (ruling 10)', () => {
 });
 
 describe('the ledger, in the terms’ words (W3)', () => {
-  function asPerson(userId: string, fn: () => Promise<string[]>): Promise<string[]> {
+  async function asPerson(userId: string, fn: () => Promise<StandingAnswer>): Promise<string[] | StandingAnswer> {
     const body = makeStuffAtPath(() => new Avatar(), `/platform/agent/Avatar/${users[userId]}`);
     vi.spyOn(body, 'getUser').mockReturnValue(userRow(userId));
-    return ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: { actor: body } }) as Promise<string[]>;
+    const answer = await (ExecutionContextApi.runRoot(Stuff, 'test', fn, { acting: { actor: body } }) as Promise<StandingAnswer>);
+    return answer.ok ? answer.lines : answer;
   }
 
   it('a supporter reads their minted lines, newest first, after the terms’ heading', async () => {
     await fromStream({ eventId: 'e1' });
     await fromStream({ eventId: 'e2', kind: 'bits', money: {}, count: 500 });
-    const lines = await asPerson('u1', () => StandingApi.ledger('ledger'));
+    const lines = (await asPerson('u1', () => StandingApi.ledger('ledger', 'fund'))) as string[];
     expect(lines.slice(0, 2)).toEqual([
       'Your capital ledger — alpha capital standing. It votes now. It may not count after Ratification —',
       'that is decided at Ratification. Your gift and your founding-supporter mark are permanent.',
     ]);
-    expect(lines[2]).toBe('#0005  2026-01-02  The Bobalu Show · 500 bits  $5.00 reached the project (Twitch pays a cent a bit) · ×1 → 5.00 units');
-    expect(lines[3]).toBe('#0002  2026-01-02  The Bobalu Show · sub (tier 1)  paid $4.99 on Twitch · Twitch kept $2.50 · $2.49 reached the project · ×1 → 2.49 units');
+    expect(lines[2]).toBe('#f-0005  2026-01-02  The Bobalu Show · 500 bits  $5.00 reached the project (Twitch pays a cent a bit) · ×1 → 5.00 units');
+    expect(lines[3]).toBe('#f-0002  2026-01-02  The Bobalu Show · sub (tier 1)  paid $4.99 on Twitch · Twitch kept $2.50 · $2.49 reached the project · ×1 → 2.49 units');
   });
 
   it("the founder's ledger carries the matches and the plus one", async () => {
     await fromStream({ eventId: 'e1' });
     const lines = await asPerson('founder', () => StandingApi.ledger('ledger'));
-    expect(lines).toContain("#0003  2026-01-02  matched: Wren's sub (tier 1) (#0002), founding charter term 3 → 2.49 units");
-    expect(lines).toContain("#0004  2026-01-02  plus one: the founder's majority, founding charter term 3 → 1.00 unit");
+    // Every chamber, newest first, Fund's in its terms' words (W1: no heading without --chamber fund).
+    expect(lines).toContain("#f-0003  2026-01-02  matched: Wren's sub (tier 1) (#f-0002), founding charter term 3 → 2.49 units");
+    expect(lines).toContain("#f-0004  2026-01-02  plus one: the founder's majority, founding charter term 3 → 1.00 unit");
   });
 
   it('--held lists what earns nothing, with why', async () => {
     await fromStream({ onAir: null, kind: 'bits', money: {}, count: 500 });
     expect(await asPerson('u1', () => StandingApi.ledger('held'))).toEqual([
-      '#0002  2026-01-02  500 bits on Twitch — given off air: support, earns no standing',
+      '#f-0002  2026-01-02  500 bits on Twitch — given off air: support, earns no standing',
     ]);
-    expect(await asPerson('u1', () => StandingApi.ledger('ledger'))).toEqual([
+    expect(await asPerson('u1', () => StandingApi.ledger('ledger'))).toMatchObject({ ok: false, reason: 'standing-ledger-empty' });
+    expect(await asPerson('u1', () => StandingApi.ledger('ledger', 'fund'))).toEqual([
       "No capital yet. Support given while the stream is live, from an account you've linked, counts here.",
     ]);
   });
@@ -349,7 +352,7 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
     expect(answer).toEqual({
       ok: true,
       lines: [
-        "Reversed: −2.49 units from wren_tv's line #0002 of 2026-01-02 (Twitch reference TW-REF-88231).",
+        "Reversed: −2.49 units from wren_tv's line #f-0002 of 2026-01-02 (Twitch reference TW-REF-88231).",
         'Both lines stay on the ledger.',
       ],
     });
@@ -384,9 +387,9 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
     await fromStream({ eventId: 'p2', money: { tier: '1000', prime: true } });
     const answer = await asSeat(() => StandingApi.lines('twitch:prime'));
     expect(answer.ok && answer.lines).toEqual([
-      'Capital lines under twitch:prime, newest first:',
-      '#0003  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
-      '#0002  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
+      'Fund and Make lines under twitch:prime, newest first:',
+      '#f-0003  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
+      '#f-0002  2026-01-02  The Bobalu Show · Prime sub  Twitch paid $2.50 for it (Prime Gaming) · held by Twitch, counts for nobody · ×1 → 2.50 units',
       'Total: 5.00 units.',
     ]);
   });
@@ -397,7 +400,7 @@ describe("the Receiver-General's filing (W4, D14; ruling 12)", () => {
       saved.filter((l) => l.source?.service === service && l.display?.toLowerCase() === name.toLowerCase()));
     await fromStream({ supporterId: '555', supporterDisplay: 'BlueHeron_TV' });
     const answer = await asSeat(() => StandingApi.lines('twitch:blueheron_tv'));
-    expect(answer.ok && answer.lines[1]).toMatch(/^#0002 .* sub \(tier 1\)/);
+    expect(answer.ok && answer.lines[1]).toMatch(/^#f-0002 .* sub \(tier 1\)/);
     expect(await asSeat(() => StandingApi.lines('twitch:nobody'))).toMatchObject({ reason: 'standing-no-holder', facts: { who: 'twitch:nobody' } });
   });
 });
@@ -422,7 +425,7 @@ describe('a merit award (ruling 16)', () => {
   it('the Prime Minister awards Make standing: a line held by the character, added to Make', async () => {
     const answer = await asPm(() => StandingApi.award('make', 'wren', '5', 'built the harbor survey'));
     // ⭐ Named as the office typed it — never the account's Compact character (an alt stays unlinked).
-    expect(answer.ok && answer.lines[0]).toBe(`Awarded: 5.00 units of Make standing to ${wren.getPresentation()} (#0002) — built the harbor survey.`);
+    expect(answer.ok && answer.lines[0]).toBe(`Awarded: 5.00 units of Make standing to ${wren.getPresentation()} (#m-0002) — built the harbor survey.`);
     expect(answer.ok && answer.lines[0]).not.toContain('Wren (');
     expect(saved[0]).toMatchObject({ stock: 'labor', kind: 'award', holder: '/platform/agent/Avatar/wren', units: 500 });
     // Make reads the award beside the engagement tap's figure (here none); Fund is untouched.

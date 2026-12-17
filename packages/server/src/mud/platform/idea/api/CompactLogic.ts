@@ -248,8 +248,8 @@ async function designateImpl(
   user.setCompactCharacter(target);
   await user.save();
   restampLiveAccounts(user, subject);
-  // ⭐ The consumer grant follows the Compact character (floor G22, D29).
-  await StandingApi.regrant("consumer", `account:${String(user._id ?? "")}`, identityPathOf(target));
+  // (Make and Play are the account's — every character's lines count, so
+  // nothing moves when the Compact character does; standing plan W1.)
   // The capital ledger answers the account's holders to its Compact
   // character: a new one carries the account's capital (capital-faucet D4).
   await StandingApi.accountChanged(String(user._id ?? ""));
