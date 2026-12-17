@@ -131,7 +131,12 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // `/world/lounge/place/Bar.ts` with its own bytes (and names the substation's
 // file as one its character holds no title over); every content step
 // stands in the annex.
-export const WIRE_CONTENT_CEILING = 133;
+// → 134 (standing W13, 2026-12-17; test-only, auto-approved): the standing
+// drive's milestones ARE the alpha's places (B.2 pays first walks into Dave's
+// Bar, Market Street and Saxonberg), its moderation steps act in the Post's
+// Help and the watch-house, and its prices are the bar's — nothing the
+// scaffold can stand for. Its runs and its floor stand in the testbed.
+export const WIRE_CONTENT_CEILING = 134;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
