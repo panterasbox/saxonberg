@@ -228,6 +228,49 @@ these are kinds of conditions, not the cultures)*:
 - **Each bartender's upbringing is one particular culture** with a name of its own (to choose). It is never "the" culture
   of their species or trade.
 
+### ⭐⭐ The culture toolkit **[DECIDED in shape — the owner: "having like a toolkit to build cultures from is what I'm looking for here"]**
+
+A culture is built from parts. An author picks what the content needs and leaves the rest empty.
+
+| part | what it is |
+|---|---|
+| **conditions** | its homeland's kind of land and its scarcities (the table above); where the rest is derived from |
+| **ethos** | what the society prizes (below) |
+| **seed** | the starting disposition of a person raised in it, on any axis (fiction cultures only; it fades) |
+| **naming** | its pattern (a hall, a boat, a mother's name, a season…) and its **bank**. A bank's size is the culture's own: a large people writes a long one, a small village a few names |
+| **language** | optional: a phonology and a lexicon ([language-slate](../engine/language-slate.md)). Most cultures speak the trade tongue |
+| **practices** | greetings (emotes), holidays (the calendar), dress, food. Each is a row an existing system reads |
+| **relations** | optional links to other cultures: grew up within, broke away from, blended from. Never a hierarchy |
+
+**Banks belong to cultures** (the owner: *"if name banks become a part of cultures that's fine … there's gonna be a lot
+more cultures than species but also some are gonna want larger banks than others"*). The species-named banks
+(`dwarvish`, `elvish`, …) are the old framing. ⚠ The `dwarvish` bank carries Tolkien's names (Durin, Thrain, Bofur),
+which no bank may hold.
+
+#### The ethos: what a society prizes **[the owner: "this sounds fun"]**
+
+After Stellaris's empire ethics (opposed, values-neutral axes; every pole a legitimate way to live; points spread
+across them), cut for what this game simulates. Distinct from the seed: the seed is personal temperament, the ethos is
+collective values. An insular hold can be full of gregarious people.
+
+| axis | poles | connects to |
+|---|---|---|
+| **Openness** | Open ↔ Insular | who is welcome (the owner's xenophile and xenophobe; *"neither is more valuable"*) |
+| **Authority** | Egalitarian ↔ Hierarchical | how standing and decisions are shared; the committee-models menu |
+| **Property** | Communal ↔ Proprietary | commons or title |
+| **Change** | Traditional ↔ Innovative | which epochs a people adopts; the realms that refuse a technology |
+| **The arcane** | Arcane ↔ Mundane | whether magic is embraced or refused (magic is a flag, apart from technology) |
+
+- **Two points per culture**, three for a strongly defined one. Any pole may be taken **fiercely** (Stellaris's
+  fanatic). *(Lean; not separately ruled.)*
+- **What it is for is not settled.** The owner: *"I'm not exactly sure how we'd use it."* The leans: it **describes**
+  (a fingerprint comparable across hundreds of cultures, readable in the wiki), and it **suggests defaults about the
+  culture's own places and practices**. A Traditional people's locality refuses a later epoch, an Egalitarian town's
+  bodies default to a cooperative model, a Communal people's land to commons, and Open suggests a Trusting seed.
+- ⛔ **It never makes the engine treat a person differently by identity.** An insular hold's NPCs may be *written* wary
+  of strangers, but no kernel rule reads *Insular* and lowers anyone's regard. This is the no-degree rule and the Nazi
+  test above, unchanged.
+
 ### The head bartender's hold, the first culture designed **[the owner: "all of this is fine"]**
 
 *One hold among many, not the dwarves' culture.*
