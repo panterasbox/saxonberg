@@ -569,6 +569,11 @@ Light: no new place, so n/a. Restart: step 6.
    core* (an Api, the backend or boot wiring) · *keeps state a live copy would split* · the change's kind (*a new
    pack*, *a schema change*, *a new dependency*, *a pack's manifest*) · *the build asks for one: <its reason>*.
 
+10. **Memory is a reason too** (2026-12-16, the owner: *"the main thing is keeping the game stable and usable, so if
+   memory needs a reboot then reboot. it really depends"*). Live reloads keep their old code in memory until the next
+   reboot; when what they hold passes a limit set from the box's memory, the next merge that would reload waits for a
+   reboot instead: *"Needs a reboot: !902 — the server needs fresh memory."*
+
 ## Cross-references
 
 - Seeds: [releases-slate](../slates/platform/releases-slate.md) § 0–5;

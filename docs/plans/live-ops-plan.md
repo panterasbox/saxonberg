@@ -40,6 +40,14 @@ blocks, *The screen*, the non-goals). What each became here:
 
 ---
 
+### Ruling 10 (2026-12-16, after W0) — memory needs a reboot
+
+W0 measured ~1.8 MB per 40-file generation, never freed. The owner: memory is a reason a merge needs a reboot. W6:
+the follower tracks the heap held since boot by reload generations (heapUsed after the last cold boot settled vs now);
+past a limit (`DeployNeed.MEMORY_LIMIT_MB`, 256 on the 2 GB box — an engineering constant, re-set from the soak's
+readings) a merge that would reload classifies as *restart* with cause `memory`, worded *"— the server needs fresh
+memory."* (a reason row beside G11's five).
+
 ## Grounding
 
 Verified by opening the files, 2026-12-16, on `reqs/live-ops` (master merged).
