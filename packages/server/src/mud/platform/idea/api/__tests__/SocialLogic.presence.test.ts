@@ -156,7 +156,7 @@ beforeEach(async () => {
     salientFeaturesOf: () => "the actor",
     perceivedKeywords: () => [],
     kindOf: () => "npc" as const,
-    knowsTrueType: () => false, rungOf: () => null, warmRungRead: async () => {}, tellingOf: () => null, enterFrame: () => {}, leaveFrame: () => {},
+    knowsTrueType: () => false, rungOf: () => null, warmRungRead: async () => {}, tellingOf: () => null, floorOf: () => null, enterFrame: () => {}, leaveFrame: () => {},
   }));
 
   await makeRegistry();

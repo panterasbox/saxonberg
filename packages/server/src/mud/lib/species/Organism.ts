@@ -131,14 +131,23 @@ declare module '../stuff/Stuff' {
      * alive, or one the teller has nothing to say of.
      */
     tellingOf(teller: Stuff, subject: Stuff): Telling | null;
+    /**
+     * ⭐ The floor a living thing that is NOT a person reads at when its
+     * kind cannot be told (D12 step 5, G15) — its kingdom's folk name,
+     * sized by its mass: *some small animal*. `null` for a person (who is
+     * *someone*), a thing that is not alive, or a tree whose kingdom names
+     * nothing (a plant).
+     */
+    floorOf(target: Stuff): NounPhrase | null;
   }
 }
 
 /**
- * What a body is called when nothing names it. `RecognitionLogic.obscured`
- * has always answered `someone` for a body and `something` for a thing.
+ * What a PERSON is called when nothing names them. ⭐ `someone` is a
+ * person's word: an animal nothing names reads at its floor (*some small
+ * animal*).
  */
-const UNNAMED_BODY = 'someone';
+const UNNAMED_PERSON = 'someone';
 
 /** The part whose loss before maturity makes a male neutered (D8). */
 const NEUTERING_PART = 'gonads';
@@ -463,9 +472,13 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       return common ? GrammarApi.phrase(common, 'indefinite') : null;
     }
 
-    /** A body nothing names is `someone` (the `Stuff.unnamedPhrase` hook). */
+    /**
+     * What nothing names (the `Stuff.unnamedPhrase` hook): an animal its
+     * floor (*some small animal*) — an animal never reads `someone`; a
+     * person, or a body whose kind names no floor, `someone`.
+     */
     public unnamedPhrase(): NounPhrase {
-      return GrammarApi.properPhrase(UNNAMED_BODY);
+      return StuffBase._recognitionFace()?.floorOf(this as unknown as Stuff) ?? GrammarApi.properPhrase(UNNAMED_PERSON);
     }
 
     public getSpeciesPath(): string | null {

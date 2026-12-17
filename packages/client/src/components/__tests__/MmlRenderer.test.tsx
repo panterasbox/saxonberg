@@ -376,3 +376,21 @@ describe("⚠⚠ the dye colour vocabulary resolves — no silent grey", () => {
     expect(hues.size).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe("⭐ a wiki article's picture renders (species walk station 15)", () => {
+  it("<image key> is an <img> from the media bucket", () => {
+    const { container } = render(
+      <MmlRenderer text={'<h1>Troll</h1><image key="species/trollius.png"/>'} onCommandClick={() => {}} onCommandPreview={() => {}} />,
+    );
+    const img = container.querySelector("img");
+    expect(img).not.toBeNull();
+    expect(img!.getAttribute("src")).toMatch(/species\/trollius\.png$/);
+  });
+
+  it("a key that leaves the bucket is not fetched", () => {
+    const { container } = render(
+      <MmlRenderer text={'<image key="https://evil.example/x.png"/>'} onCommandClick={() => {}} onCommandPreview={() => {}} />,
+    );
+    expect(container.querySelector("img")).toBeNull();
+  });
+});

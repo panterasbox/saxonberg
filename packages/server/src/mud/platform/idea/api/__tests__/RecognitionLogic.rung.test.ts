@@ -104,7 +104,7 @@ let ringtail: AnimalKind;
 let cat: AnimalKind;
 
 /** The light, as `canSee` answers it: `lit` sees every detail, `dim` a figure only. */
-let light: 'lit' | 'dim' = 'lit';
+let light: 'lit' | 'dim' | 'dark' = 'lit';
 
 beforeAll(async () => {
   vi.spyOn(DocumentApi, 'read').mockResolvedValue({
@@ -119,7 +119,7 @@ beforeEach(() => {
   installV1QuantityTagTables();
   buildModality('vision');
   vi.spyOn(VisionModality.prototype, 'canSee').mockImplementation(
-    (_v, _t, detail = 'figure') => light === 'lit' || detail === 'shape' || detail === 'figure',
+    (_v, _t, detail = 'figure') => light === 'lit' || (light === 'dim' && (detail === 'shape' || detail === 'figure')),
   );
   vi.spyOn(Viewer.prototype, 'competenceBandCached').mockImplementation(function (this: Viewer) {
     return BANDS.get(this) ?? 'untrained';
@@ -190,6 +190,21 @@ describe('the transcript — five viewers, five lines', () => {
     const beast = body('/obj/lambret', lambret);
     expect(beast.describeFor(viewer('expert'))).toBe('some small animal');
     expect(beast.rungFor(viewer())?.how).toBe('floor');
+  });
+
+  it('⭐ too dark to make out: an animal is its floor, never *someone* (a person\'s word)', () => {
+    light = 'dark';
+    const pilot = body('/obj/pilot', lambret, 'Pilot');
+    const read = pilot.rungFor(viewer());
+    expect(read?.how).toBe('floor');
+    expect(read?.folkName).toBe('some small animal');
+    expect(pilot.describeFor(viewer())).not.toMatch(/someone/);
+    expect(pilot.describeFor(viewer())).toMatch(/some small animal/);
+  });
+
+  it('an animal nothing names, with no viewer, is its floor — not *someone*', () => {
+    const nameless = body('/obj/nameless', kind(`${SP}/nameless`, '', P.procyonidae, 3));
+    expect(nameless.unnamedPhrase().render()).toBe('some small animal');
   });
 
   it('an everyday cat is named outright — known by sight to everyone', () => {
@@ -308,6 +323,34 @@ describe('what is remembered', () => {
     expect(result.outcome).toBe('success');
   });
 
+  it('⭐ count the attempt (owner 2026-12-16) — a newcomer who cannot name it is exercised, at the easiest grade', async () => {
+    const beast = body('/obj/lambret', lambret);
+    const v = viewer();
+    expect(beast.describeFor(v)).toBe('something like a cat');
+    const spy = vi.spyOn(Viewer.prototype, 'recordExercise').mockResolvedValue(undefined);
+    await v.noteSeen([beast]);
+    await v.noteSeen([beast]); // still once a game day per kind
+    expect(spy).toHaveBeenCalledTimes(1);
+    const [exercise, result] = spy.mock.calls[0]!;
+    expect(exercise.lines[0]).toEqual({ discipline: 'natural-history', difficulty: 'trivial' });
+    expect(exercise.definition).toBe(P.lambret);
+    expect(result.outcome).toBe('success');
+    WorldClockApi.advance('1 day');
+    await v.noteSeen([beast]);
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('⭐ the floor seen closely is an encounter and an exercise — nothing resolved, still looked at', async () => {
+    const lancelet = body('/obj/lancelet', kind(`${SP}/lancelet`, 'lancelet', `${SP}/animalia/chordata`, 0.01));
+    const v = viewer();
+    expect(lancelet.rungFor(v)?.how).toBe('floor');
+    const spy = vi.spyOn(Viewer.prototype, 'recordExercise').mockResolvedValue(undefined);
+    await v.noteSeen([lancelet]);
+    expect(v.recall(IDENTIFICATION, `${SP}/lancelet`)?.payload.encounters).toBe(1);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0]![0].lines[0]).toEqual({ discipline: 'natural-history', difficulty: 'trivial' });
+  });
+
   it('a familiar kind exercises nothing', async () => {
     const v = viewer('expert');
     const spy = vi.spyOn(Viewer.prototype, 'recordExercise').mockResolvedValue(undefined);
@@ -319,7 +362,8 @@ describe('what is remembered', () => {
 describe('the channel handle has no species (D15 / no species on a channel)', () => {
   it('handlePhrase() with no viewer never names the kind; with one it is their rung', () => {
     const beast = body('/obj/lambret', lambret);
-    expect(beast.handlePhrase().render()).toBe('someone');
+    // An animal is never *someone* (a person's word): with no viewer, its floor.
+    expect(beast.handlePhrase().render()).toBe('some small animal');
     expect(beast.handlePhrase(viewer()).render()).toBe('something like a cat');
   });
 });

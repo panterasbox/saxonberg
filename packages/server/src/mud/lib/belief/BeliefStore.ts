@@ -376,8 +376,8 @@ export interface BeliefStore {
    * ⭐ What one look taught this viewer about the living things it saw
    * (species W5, D14) — called once per look by the perception moment,
    * never by the naming path. A kind seen closely counts an encounter (one
-   * a game day); a kind told apart by skill, unfamiliar, is one
-   * natural-history exercise.
+   * a game day); an unfamiliar kind seen closely is one natural-history
+   * exercise, named or not (graded by how deep the read went).
    */
   noteSeen(targets: readonly Stuff[]): Promise<void>;
   recognizes(subject: Stuff): boolean;
@@ -967,18 +967,25 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
         const kind = target.getSpeciesPath();
         if (!kind) continue;
         const read = target.rungFor(self);
-        if (read === null || read.how === 'floor') continue;
-        // An encounter is a CLOSE look — the light lets you see it in detail.
+        if (read === null) continue;
+        // An encounter is a CLOSE look — the light lets you see it in detail
+        // (which also leaves out the floor a viewer who cannot see reads).
+        if (vision === null && read.how === 'floor') continue;
         if (vision !== null && MixinApi.isSensor(self) && MixinApi.isPerception(self) && !vision.canSee(self, target, 'detail')) continue;
         const prior = this.recall(IDENTIFICATION, kind)?.payload;
         if (prior?.lastEncounterDay === day) continue;
         this.know(IDENTIFICATION, kind, { encounters: (prior?.encounters ?? 0) + 1, lastEncounterDay: day });
-        // ⭐ Told apart by skill, unfamiliar: the Discipline was exercised —
-        // once a game day per kind, as the encounter is (no grind by looking
-        // twice). A familiar kind exercises nothing.
-        if (read.how !== 'skill' || !MixinApi.isAdvancing(self) || !self.holdsCompetence()) continue;
-        const skill = read.marks.find((m) => m.skill !== null)?.skill ?? 'untrained';
-        const exercise = Exercise.from(read.node, { discipline: NATURAL_HISTORY, difficulty: DIFFICULTY_OF_SKILL[skill] });
+        // ⭐ An unfamiliar kind looked at closely: the Discipline was
+        // exercised whether or not the viewer could name it (owner ruling
+        // 2026-12-16, "count the attempt") — once a game day per kind, as
+        // the encounter is (no grind by looking twice). Graded by how deep
+        // the read went: the band the resolving mark asks, the easiest
+        // grade at the floor. A kind known by sight exercises nothing.
+        const familiar = read.how === 'familiar' && !read.mistaken && read.node === kind;
+        if (familiar || !MixinApi.isAdvancing(self) || !self.holdsCompetence()) continue;
+        const skill = read.how === 'skill' ? (read.marks.find((m) => m.skill !== null)?.skill ?? 'untrained') : 'untrained';
+        const studied = read.how === 'skill' ? read.node : kind;
+        const exercise = Exercise.from(studied, { discipline: NATURAL_HISTORY, difficulty: DIFFICULTY_OF_SKILL[skill] });
         if (exercise !== null) await self.recordExercise(exercise, { outcome: 'success' });
       }
     }

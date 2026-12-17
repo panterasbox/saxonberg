@@ -28,6 +28,7 @@ import { ContactsMixin } from '../../lib/social/Contacts';
 import { NamedMixin } from '../../lib/description/Named';
 import { OrganismMixin } from '../../lib/species/Organism';
 import { EnvironmentMixin } from '../../lib/shell/Environment';
+import { PerceptibleMixin } from '../../lib/description/Perceptible';
 import Subject from '../../lib/forum/Subject';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../../api/stuff';
@@ -60,6 +61,9 @@ class Person extends SoulMixin(
     this.frames.push(frame);
   }
 }
+
+/** An NPC whose row authored her handle first (the testbed smith's `keywords: [smith, …]`). */
+class Smith extends PerceptibleMixin(Person) {}
 
 const LOUNGE = new Subject('/home/p1/lounge', { title: 'lounge', surfaces: { 'open-chat': {} } });
 
@@ -135,6 +139,18 @@ describe('a plain post introduces its speaker (the default on)', () => {
     await channels.postToChannel(bobalu, LOUNGE, 'Anyone know when the TPA reopens?', { anonymous: true });
     expect(lastLine(iffy)).toBe('[lounge] Someone: Anyone know when the TPA reopens?');
     expect(iffy.recognizes(bobalu)).toBe(false);
+  });
+
+  it('⭐ an NPC posting `--anon` is signed by her handle — *A smith*, never her name or a species', async () => {
+    const channels = makeStuff(() => new ChannelCatalogue());
+    const hedda = makeStuff(() => new Smith('npc-hedda')) as unknown as Avatar & Smith;
+    hedda.setName('Hedda');
+    hedda.setKeywords(['smith', 'hedda', 'person']);
+    everyone.push(hedda);
+    const iffy = person('p2', 'Iffy');
+    await channels.postToChannel(hedda, LOUNGE, 'Looms are quiet today.', { anonymous: true });
+    expect(lastLine(iffy)).toBe('[lounge] A smith: Looms are quiet today.');
+    expect(iffy.recognizes(hedda)).toBe(false);
   });
 
   it('⭐ a muted reader learns nothing', async () => {

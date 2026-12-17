@@ -114,6 +114,12 @@ function mostNotableWorn(target: Stuff): string | null {
  * someone (3)*.
  */
 function obscured(target: Stuff): string {
+  // ⭐ `someone` is a PERSON's word (species review, 2026-12-16): an animal
+  // the viewer cannot make out is its floor — *some small animal* — as the
+  // transcript's lights-out line reads. A plant (no folk name) stays
+  // `something`, and a person `someone`.
+  const floor = floorPhraseOf(target);
+  if (floor !== null) return floor.render();
   return target.isAgent() ? 'someone' : 'something';
 }
 
@@ -937,8 +943,22 @@ function floorOf(target: Stuff, species: Species, kingdom: Node): RungRead {
 }
 
 /**
+ * The floor of a living thing that is not a person, with no viewer in it
+ * (the mass and the kingdom are the body's own) — `null` for a person, a
+ * thing that is not alive, or a kingdom with no folk name.
+ */
+function floorPhraseOf(target: Stuff): NounPhrase | null {
+  if (!MixinApi.isOrganism(target) || target.isPerson()) return null;
+  const species = target.getSpecies();
+  const kingdom = species?.getKingdom();
+  if (!species || !kingdom || !kingdom.getFolkName()) return null;
+  return floorOf(target, species, kingdom.treeNode()).phrase;
+}
+
+/**
  * The rung read with its gates (D12 step 1): no reading viewer → none; a
- * target the viewer cannot see → the floor, as *someone* / *something*; a
+ * target the viewer cannot see → the floor (*some small animal*; a person
+ * *someone*); a
  * masked person → none (the presentation keeps the mask's word). Then what
  * the viewer was told, then the walk.
  */
@@ -954,6 +974,7 @@ function rungReadImpl(viewer: Stuff, target: Stuff, gatePassed = false): RungRea
       const species = target.getSpecies();
       const kingdom = species?.getKingdom();
       if (!species || !kingdom || !kingdom.getFolkName()) return null;
+      if (!target.isPerson()) return floorOf(target, species, kingdom.treeNode());
       return readOf(kingdom.treeNode(), GrammarApi.properPhrase(obscured(target)), [], 'floor');
     }
     if (isMasked(target)) return null;
@@ -1308,5 +1329,10 @@ export class RecognitionLogic extends ApiLogic {
    */
   public tellingOf(teller: Stuff, subject: Stuff): Telling | null {
     return SecurityApi.projectAcross(teller, subject, () => tellingImpl(teller, subject), this);
+  }
+
+  /** The `floorOf` face — see {@link RecognitionFace.floorOf}. */
+  public floorOf(target: Stuff): NounPhrase | null {
+    return floorPhraseOf(target);
   }
 }
