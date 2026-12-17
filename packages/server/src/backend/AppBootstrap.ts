@@ -290,6 +290,9 @@ export class AppBootstrap {
 
     // ⭐ …and the world opens HERE, with every subsystem above booted, so
     // the first beat any brain runs meets a complete world.
+    // The clock starts with it: it held at its restored instant through the
+    // boot (the clock stands still while the world is down).
+    WorldClockApi.resume();
     AppApi.openWorld();
     console.info('AppBootstrap: world open — the cast may act');
 
