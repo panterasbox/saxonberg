@@ -866,3 +866,51 @@ has to take care of his space like you would your dorm room or home."*
 5. **The bar area, expanded:** the bar · the office, and Dave's room behind it · the cellar with its spring and the lambret · the
    kitchen · the restroom below the lounge. Every room teaches something; Dave never needs to leave.
 
+
+## ⭐⭐ The bartenders, detailed (2026-12-17) **[IN PROGRESS — the owner, topic by topic]**
+
+> **The owner, 2026-12-17:** *"I wanna start detailing the bar staff … not stew and not Pilot, just the bartenders.
+> we'll start with their shift schedule and then their gender/species and we'll kinda go from there. we want to figure
+> out all of their traits and then start crafting their routine. we also need to talk about their outfit and probably
+> set some general guidelines for npcs in the process."* On Dave: *"I dont want him to work bar ever unless for some
+> reason he has to cover someone in an emergency. but he does come out from his office to greet regulars and
+> micromanage the staff (quietly)."*
+
+The order: **shifts → gender and species → traits → routine → outfit (plus general NPC guidelines) → Dave's routine.**
+
+### 1. The shift schedule **[DECIDED]**
+
+**What changes:** the clock runs at 4.25×. An 8-hour shift is about 1 hour 53 minutes of real time, and a game week
+is about 39½ real hours. Someone who plays at the same real hour every day lands 6 game hours later each time.
+⚠ So *"which bartender you meet depends on when you live in the game"* (The cast, above) no longer holds: **every
+player meets the whole crew within a few real days.** What a player notices instead is the rhythm: who opens, who
+closes, who doubles on the busy night, and who is sitting at the end of the rail on their day off.
+
+**Three 8-hour shifts:** open 6–14, swing 14–22, close 22–6. Each bartender has a home shift and two days off in a row.
+
+| | shifts | home | days off | per week |
+|---|---|---|---|---|
+| **Mara** | open Mon–Fri | open | Sat–Sun | 5 |
+| **Remy** | swing Tue–Sat | swing | Sun–Mon | 5 |
+| **Sloane** | close, Sun–Thu nights | close | Fri–Sat nights | 5 |
+| **Augie** | open Sat–Sun, plus the Friday double swing | weekend open | Mon–Thu | 3 (semi-retired, for real) |
+| **the fifth bartender** *(new; who they are comes next)* | swing Sun–Mon, close Fri–Sat nights | floater | Tue–Thu | 4 |
+
+- **Every hour of the week has a rostered bartender.** The old schedule had Augie working 18-hour weekend days and
+  Sloane working all seven nights. Both are gone.
+- **The double is Friday's swing (Remy and Augie).** 19–22 is the regulars' hour, so the second pair of hands goes
+  where the fiction is busy. The 12–14 lunch overlap is retired: at this clock a lunch rush means nothing to players.
+- **Headcount rises from 5 to 6.** Five seats are filled by NPCs, and the sixth stays open, because it is what the
+  help-wanted sign reads and where a player is hired once hiring opens.
+
+**Inventory and Dave** (the owner: *"dave only does inventory when the normal person is out"*):
+- **Inventory is the open shift's job, and it always has a normal holder.** Mara holds the clipboard Mon–Fri.
+  **Augie holds it on his weekend opens.** He is the clipboard's previous holder (Leadership, above), so the weekend is
+  the lineage made visible. *(Chosen for the cast's coherence; lenses 2 and 3a.)*
+- **Dave does inventory only when the rostered holder is absent.** He never does it on their days off: no rostered
+  holder means the inventory waits.
+- **Dave tends the bar only in an emergency.** The cover rule already steps him behind an empty rail only when no
+  rostered bartender is on shift. With every hour now rostered, that happens only when someone is missing.
+- ⚠ **A code change for a build:** `coveredBy: proprietor` today means *"cover whenever nobody holding the seat is on
+  shift"*, which made Dave the clipboard's holder 14–6 every day. The ruling needs *"cover only a rostered slot whose
+  holder is absent."* The bartending cover already behaves this way.
